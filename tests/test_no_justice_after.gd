@@ -137,7 +137,7 @@ func test_story_lines_and_a_surrender_stay_up_over_barks() -> void:
 		return
 	var p := _player()
 	var w := p.wounds
-	w._lines.clear()  # (the door's own lines off)
+	w.clear_lines()  # (the door's own lines off)
 	m.prompt("The red shirt's barred himself in the shack.", 0.5)
 	check(w.line_left_s() >= FaceSpeech.read_seconds("The red shirt's barred himself in the shack.") - 0.05,
 			"a story prompt's up for its reading time, not its 0.5 s (%.2f)" % w.line_left_s())
@@ -179,16 +179,14 @@ func test_the_door_by_the_fire_and_its_hint_under_the_crosshair() -> void:
 	p.camera.rotation.x = atan2(look.y, Vector2(look.x, look.z).length())
 	await physics_frames(2)
 	check(m.aimed_at_door(p), "the door's under the crosshair (cam %s)" % p.camera.global_position)
-	p.wounds._lines.clear()
-	p.wounds._draw_lines()
+	p.wounds.clear_lines()
 	await wait_until(func() -> bool: return _shown_has("kick the door"), 60)
 	check(_shown_has("Closer, right up to it"), "from 2.5 m: closer first (%s)" % [shown.slice(-3)])
 	# Within a kick's reach: F.
 	var reach := m.hideout._shack_door(0.7)
 	p.global_position.x = reach.x
 	p.global_position.z = reach.z
-	p.wounds._lines.clear()
-	p.wounds._draw_lines()
+	p.wounds.clear_lines()
 	await wait_until(func() -> bool: return _shown_has("F: kick the door"), 60)
 	check(_shown_has("F: kick the door"), "in reach: F (%s)" % [shown.slice(-3)])
 	# Looking away, it doesn't.

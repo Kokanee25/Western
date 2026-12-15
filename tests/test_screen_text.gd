@@ -127,3 +127,20 @@ func test_its_clock_stops_while_paused() -> void:
 	get_tree().paused = false
 	await physics_frames(5)
 	check(st.clock > t0, "and runs again after")
+
+
+## #1873: the bottom lines are one label. A line joining it (or leaving it) doesn't log the others as
+## gone: each line's own time up, so a "short" is a line that really went too soon.
+func test_one_label_s_lines_each_their_own() -> void:
+	var l := _label("First line here.")
+	st.step(1.0)
+	st.clock += 1.0
+	l.text = "First line here.\nSecond line now."
+	st.step(1.0)
+	st.clock += 2.0
+	l.text = "Second line now."
+	st.step(1.0)
+	var gone := st.gone.map(func(e: Dictionary) -> String: return "%s %.1f" % [e.text, e.up_s])
+	check_eq(gone, ["First line here. 3.0"], "only the first line went, after its whole 3 s")
+	check(_texts().has("Second line now."), "the second still up")
+	check(st.report().text.all(func(e: Dictionary) -> bool: return (e.overlapped as Dictionary).is_empty()), "a label's lines don't overlap each other")

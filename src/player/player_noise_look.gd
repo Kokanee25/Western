@@ -62,6 +62,18 @@ func _on_noise(where: Vector3, loudness: float, what: StringName, source: Node) 
 	age = 0.0
 
 
+## A sound the screen says you heard, however far (a scene's voice told as "A man's voice, down the
+## road": #1873, the sheriff's calls are shown from 360 m but a shout's noise carries 40): kept to look
+## toward as any loud sound you couldn't see.
+func hear(where: Vector3, what: StringName) -> void:
+	if player == null or not player.is_inside_tree() or looking or _seen(where):
+		return
+	heard = true
+	at = where
+	kind = what
+	age = 0.0
+
+
 ## You made it (your gun, your feet, your shove): you know where that was.
 func _yours(source: Node) -> bool:
 	return source != null and (source == player or player.is_ancestor_of(source))

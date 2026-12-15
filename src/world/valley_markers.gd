@@ -74,6 +74,12 @@ var bridge_t: RoadBridge
 var town: ValleyTown
 ## The town's greybox (G5); `-- --no-town`: the markers without it (the bench's before).
 static var town_default := not "--no-town" in OS.get_cmdline_user_args()
+## Water in the creek's bed at its fords (#1873).
+var ford_water: ValleyFordWater
+## The posts and their names shown (#1873: a blind player read "Salt Creek (town)" floating by the
+## saloon, and a red post on the road): a test's aid, never the game's. Off in play; `--posts` (or
+## `show_posts`, the tools that plan the valley) puts them up. `posts` is filled either way.
+static var posts_default := "--posts" in OS.get_cmdline_user_args()
 var body: StaticBody3D
 var build_ms := {}
 
@@ -106,6 +112,8 @@ func _ready() -> void:
 	u = Time.get_ticks_usec()
 	_find_places()
 	_build_posts()
+	ford_water = ValleyFordWater.build(layout, ground)
+	add_child(ford_water)
 	build_ms["posts"] = (Time.get_ticks_usec() - u) / 1000.0
 
 
@@ -701,13 +709,23 @@ func _build_posts() -> void:
 		label.outline_size = 12
 		label.visibility_range_end = LABEL_RANGE
 		label.position = p.at + Vector3.UP * (POST_SIZE.y + 0.6)
+		label.visible = posts_default
+		label.add_to_group(&"valley_posts")
 		add_child(label)
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "Posts"
 	mmi.multimesh = mm
 	var mat := _vertex_material()
 	mmi.material_override = mat
+	mmi.visible = posts_default
+	mmi.add_to_group(&"valley_posts")
 	add_child(mmi)
+
+
+## The posts and their names up or down (the tools' and the bridge's: `show_posts`).
+func show_posts(on: bool) -> void:
+	for n: Node in get_tree().get_nodes_in_group(&"valley_posts"):
+		(n as Node3D).visible = on
 
 
 # --- The roads' grades -------------------------------------------------------------------------

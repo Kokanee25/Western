@@ -103,6 +103,15 @@ func _build() -> void:
 		_sliders[key] = slider
 		_values[key] = value
 	_build_fov(outer)
+	# The test keys (Ctrl + a letter, the F keys): a debug build's always; a release build's only when
+	# ticked here (#1873), so a player never sets one off.
+	if not OS.is_debug_build():
+		var tk := CheckBox.new()
+		tk.name = "TestKeys"
+		tk.text = "Test keys (Ctrl + a letter, F2-F11: for testing only)"
+		tk.button_pressed = Controls.debug_keys
+		tk.toggled.connect(func(on: bool) -> void: Controls.save_test_keys(on))
+		outer.add_child(tk)
 	var buttons := HBoxContainer.new()
 	outer.add_child(buttons)
 	var back := Button.new()

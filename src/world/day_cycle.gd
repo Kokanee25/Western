@@ -18,6 +18,13 @@ var time_scale := 1.0
 var held := false
 
 var _scale_index := 0
+## The last change of speed or hour was the key's (T, 7): the overlay shows it then, never for a
+## scene's own change (#1873: "Time running x1.0 (T: faster)" over the opening's end card).
+var last_by_key := false
+## A fast clock from T: the game hours it's run fast (back to x1 at config.fast_most_hours).
+var fast_by_key := false
+var fast_hours := 0.0
+var _key_ms := -100000
 var _stop_index := -1
 var _sky_sent := {}  # sky uniform -> the value last sent (see _send_sky)
 var _drift_seconds := 0.0  # real seconds of cloud drift
@@ -45,7 +52,10 @@ func _process(delta: float) -> void:
 
 func _process_step(_delta: float) -> void:
 	if Input.is_action_just_pressed(&"debug_time_scale"):
-		cycle_time_scale()
+		var now := Time.get_ticks_msec()
+		if now - _key_ms >= int(config.key_gap_s * 1000.0):  # (one press, however it bounced: #1873)
+			_key_ms = now
+			cycle_time_scale()
 	if Input.is_action_just_pressed(&"debug_hour"):
 		next_hour_stop()
 
@@ -66,7 +76,13 @@ func _physics_step(delta: float) -> void:
 func advance(real_seconds: float) -> void:
 	if held:
 		return
-	pass_hours(real_seconds * time_scale * 24.0 / config.day_length_seconds)
+	var hours := real_seconds * time_scale * 24.0 / config.day_length_seconds
+	pass_hours(hours)
+	if fast_by_key and time_scale > 1.0:
+		fast_hours += hours
+		if fast_hours >= config.fast_most_hours:
+			_scale_index = maxi(config.debug_time_scales.find(1.0), 0)
+			_set_scale(1.0, true)
 
 
 ## Move the clock on by game hours, announcing each hour and day it crosses.
@@ -96,8 +112,16 @@ func set_time(hour: float) -> void:
 ## Run the clock at this speed (lets a held clock go: the soak, the labs and the bridge set a speed
 ## to have time pass).
 func set_time_scale(scale: float) -> void:
+	_scale_index = config.debug_time_scales.find(scale)  # (-1 off the list: T's next is its first)
+	_set_scale(scale, false)
+
+
+func _set_scale(scale: float, by_key: bool) -> void:
 	time_scale = scale
 	held = false
+	fast_by_key = by_key and scale > 1.0
+	fast_hours = 0.0
+	last_by_key = by_key
 	Events.time_scale_changed.emit(scale)
 
 
@@ -114,14 +138,18 @@ func cycle_time_scale() -> void:
 			_scale_index = 0
 			if config.hold_clock:
 				time_scale = scales[0]
-				set_held(true)
+				fast_by_key = false
+				last_by_key = true
+				held = true
+				Events.time_scale_changed.emit(time_scale)
 				return
-	set_time_scale(scales[_scale_index])
+	_set_scale(scales[_scale_index], true)
 
 
 ## Hold the clock or let it run (Events.time_scale_changed tells the overlay).
 func set_held(on: bool) -> void:
 	held = on
+	last_by_key = false
 	Events.time_scale_changed.emit(time_scale)
 
 
@@ -132,6 +160,7 @@ func next_hour_stop() -> void:
 		return
 	_stop_index = (_stop_index + 1) % stops.size()
 	set_time(stops[_stop_index])
+	last_by_key = true
 	Events.time_scale_changed.emit(time_scale)
 
 

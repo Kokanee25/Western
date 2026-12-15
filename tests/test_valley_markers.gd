@@ -279,3 +279,121 @@ func test_the_road_network_is_the_plan_s() -> void:
 		check(not j.is_empty(), "a way to %s" % id)
 		if not j.is_empty():
 			check_near(float(j.length), float(table[id]), maxf(5.0, float(table[id]) * 0.01), "%s %.0f m by road (the plan's %d)" % [id, j.length, table[id]])
+
+
+## #1873: a blind player read "Salt Creek (town)" floating by the saloon and found a red post on the
+## road. The posts and their names are a test's aid: built (`posts` filled, for the tools) but not
+## shown in play.
+func test_no_post_or_name_shows_in_play() -> void:
+	var mk := _markers()
+	check(not ValleyMarkers.posts_default, "posts off in play (no --posts)")
+	check(mk.posts.size() > 10, "the posts are known (%d)" % mk.posts.size())
+	var shown := []
+	for n: Node in mk.find_children("*", "Label3D", true, false):
+		if (n as Label3D).is_visible_in_tree() and n.is_in_group(&"valley_posts"):
+			shown.append((n as Label3D).text)
+	var posts := mk.get_node_or_null(^"Posts") as Node3D
+	check(posts != null and not posts.is_visible_in_tree(), "the posts' mesh is hidden")
+	check(shown.is_empty(), "no place's name floats in the valley: %s" % [shown])
+	for p: Dictionary in mk.posts:
+		check(String(p.cat) != "mission", "no mission's post (%s)" % p.name)
+
+
+## #1873: "North, past the ford" and the critic saw a dip with a rock. Water lies in Salt Creek's bed
+## at Harlan's ford (and every Salt Creek ford): over the bed's middle where his track crosses, shallow
+## (under knee deep), never rising downstream; the arroyo's fords stay dry.
+func test_water_at_the_creek_s_fords() -> void:
+	var mk := _markers()
+	var w := mk.ford_water
+	check(w != null and w.mesh != null, "the fords' water is built")
+	var roads := w.fords.map(func(f: Dictionary) -> String: return String(f.road))
+	check("harlan_ford_path" in roads, "Harlan's ford has water (%s)" % [roads])
+	for f: Dictionary in ValleyMarks.fords(mk.layout):
+		if not "Salt Creek" in String(f.what):
+			check(not String(f.road) in roads, "%s's ford (%s) is dry" % [f.road, f.what])
+	var line := mk.layout.water_line("creek")
+	for f: Dictionary in w.fords:
+		var s0 := ValleyFordWater.along_of(line, f.at)
+		var wet := 0
+		var n := 0
+		var deepest := 0.0
+		for k in range(-20, 21, 2):
+			var pd := ValleyFordWater.point_at(line, s0 + k)
+			var c: Vector2 = pd[0]
+			var g := mk.ground(c.x, c.y)
+			n += 1
+			# The surface over this point (the mesh's rows are each STEP m: the nearest is within 0.2 m).
+			var y := _water_y(w, c)
+			if y > g + 0.03:
+				wet += 1
+				deepest = maxf(deepest, y - g)
+		print("  %s's ford: wet at %d of %d points within 20 m, deepest %.2f m" % [f.road, wet, n, deepest])
+		check(wet >= n * 0.6, "%s: water you can see over most of the bed by the crossing (%d of %d)" % [f.road, wet, n])
+		check(deepest < 0.5, "%s: shallow, a ford (%.2f m)" % [f.road, deepest])
+
+
+## The water's surface height nearest `c` on the mesh (its vertices).
+func _water_y(w: ValleyFordWater, c: Vector2) -> float:
+	var arr := w.mesh.surface_get_arrays(0)
+	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var best := INF
+	var y := -INF
+	for v in verts:
+		var d := Vector2(v.x - c.x, v.z - c.y).length()
+		if d < best:
+			best = d
+			y = v.y
+	return y
+
+
+## #1873: at saloon B's corner door a hitched horse kept its head in the blind player's face. No horse
+## tied at a rail has its head (its bit) within HEAD_CLEAR m of any outside door's way through, nor of
+## a lot's steps up to its door (valley.json's walk `door_x`); and saloon B's corner door, from the
+## street up its steps, lets you in.
+const HEAD_CLEAR := 1.8
+
+
+func test_no_hitched_horse_s_head_in_a_doorway() -> void:
+	var doors := Doors.find(get_tree())
+	check(doors != null and doors.leaves.size() > 20, "the town's doors (%d)" % (doors.leaves.size() if doors else 0))
+	var ways: Array[Vector3] = []
+	for d: DoorLeaf in doors.leaves:
+		if d.outside:
+			ways.append(d.middle())
+	var lot := ValleyLayout.main().lot("saloon")
+	var walk: Dictionary = lot.get("walk", {})
+	check(walk.has("door_x"), "saloon B's walk has its door's steps")
+	var horses := 0
+	for h: Node in get_tree().get_nodes_in_group(&"horses"):
+		var horse := h as Horse
+		if horse == null or not horse.tied:
+			continue
+		horses += 1
+		var head: Vector3 = (horse.bits()[0] + horse.bits()[1]) * 0.5 if horse.bits().size() >= 2 else horse.tie_point
+		for w: Vector3 in ways:
+			var flat := Vector2(head.x - w.x, head.z - w.z).length()
+			check(flat >= HEAD_CLEAR, "%s's head %.2f m from a door at %s" % [horse.name, flat, w])
+		check(absf(head.x - float(walk.door_x)) >= HEAD_CLEAR + 1.0 or absf(head.z) > 12.0,
+				"%s's head %.2f m along from saloon B's door steps" % [horse.name, absf(head.x - float(walk.door_x))])
+	check(horses >= 8, "the town's hitched horses (%d)" % horses)
+
+
+func test_saloon_b_s_corner_door_lets_you_in_from_the_street() -> void:
+	var p := get_tree().get_first_node_in_group(&"player") as Player
+	check(p != null, "a player in the valley")
+	if p == null:
+		return
+	var clock := get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
+	var door_x := float(ValleyLayout.main().lot("saloon").walk.door_x)
+	for hour: float in [9.5, 20.0, 1.0]:
+		if clock:
+			clock.set_time(hour)
+		await physics_frames(130)  # (the doors stand by the hour, every second or two)
+		p.global_position = Vector3(door_x, 0.4, -6.0)
+		p.velocity = Vector3.ZERO
+		p.rotation.y = 0.0  # facing -Z: up the steps, at the corner door
+		await physics_frames(3)
+		Input.action_press(&"move_forward")
+		await physics_frames(300)
+		Input.action_release(&"move_forward")
+		check(p.global_position.z < -12.5, "at %02d:%02d up the steps and in through the corner door (z %.2f)" % [int(hour), int(fmod(hour, 1.0) * 60), p.global_position.z])

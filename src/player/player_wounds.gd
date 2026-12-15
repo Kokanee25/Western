@@ -208,7 +208,7 @@ func _on_spoke(speaker: Node, text: String) -> void:
 		# Up as long as he takes to say it (his mouth, FaceSpeech), and a moment more. A man giving up is
 		# kept up over the fight's barks (#1953: "I quit! Don't shoot!" went under three shouts and he
 		# was shot after it).
-		_show("%s: \"%s\"" % [who, text], FaceSpeech.read_seconds(text), false, pin_next_talk or _gives_up(speaker))  # (#1845)
+		_show("%s: \"%s\"" % [who, text], FaceSpeech.read_seconds(text), false, pin_next_talk or _gives_up(speaker), true)  # (#1845)
 
 
 ## He's given himself up and isn't taken yet (his words then matter more than the fight's).
@@ -245,10 +245,12 @@ func say(text: String, seconds := 3.0, hold := false, pin := false) -> void:
 	shown.emit(text)
 
 
-## A key's hint (what E does here, again and again): only on an empty line, never over what's being
-## said or told (#1845: "E: take him up" wrote over the sheriff's "Christ! That's it. Keep on it.").
+## A key's hint (what E does here, again and again): only in a free line under what's up, never over
+## or in place of what's being said or told (#1845: "E: take him up" wrote over the sheriff's "Christ!
+## That's it. Keep on it."); not while a line waits or a held line keeps talk off (#1873: a scene's talk
+## kept the screen from ever being empty, and the hint never came).
 func hint(text: String, seconds := 1.5) -> bool:
-	if _message_time > 0.0:
+	if _held > 0.0 or not _waiting.is_empty() or _lines.size() >= MAX_LINES:
 		return false
 	say(text, seconds)
 	return true
@@ -264,31 +266,79 @@ func held_s() -> float:
 
 
 ## A new line goes under any still up, each kept for its own time (#1845: a line said, then a prompt the
-## same tick, and the first was gone before it could be read); at most MAX_LINES, the oldest out first,
-## but a pinned line only for another pinned one (talk with only pinned lines up isn't shown, #1953).
-func _show(text: String, seconds: float, hold := false, pin := false) -> void:
-	_lines = _lines.filter(func(l: Array) -> bool: return float(l[1]) > 0.0 and String(l[0]) != text)
-	_lines.append([text, seconds, pin])
-	while _lines.size() > MAX_LINES:
-		var i := _lines.find_custom(func(l: Array) -> bool: return not bool(l[2]))
-		_lines.remove_at(i if i >= 0 else 0)
-	_draw_lines()
+## same tick, and the first was gone before it could be read); at most MAX_LINES. Each is up at least
+## `floor_s` (#1873: "Closer: kneel by his wound" flashed for 0.35 s and 1.25 s, pushed off by newer
+## lines). When the screen's full a line already read (and not pinned) makes room; a pinned line (a
+## story's prompt, a man giving up: #1953) may push talk off; otherwise the new line waits for room,
+## and talk with only pinned lines up isn't shown (#1953).
+func _show(text: String, seconds: float, hold := false, pin := false, talk := false) -> void:
+	seconds = maxf(seconds, floor_s(text))
 	if hold:
 		_held = maxf(_held, seconds)  # (a later unheld line doesn't end it)
+	for l: Array in _lines:
+		if String(l[0]) == text:
+			l[1] = maxf(float(l[1]), seconds)  # (said again: kept up, not put back at the bottom)
+			l[4] = bool(l[4]) or pin
+			return
+	_waiting = _waiting.filter(func(w: Array) -> bool: return String(w[0]) != text)
+	if _lines.size() >= MAX_LINES:
+		var room := _room_for(pin)
+		if room < 0:
+			if pin or not _lines.all(func(l: Array) -> bool: return bool(l[4])):
+				_waiting.append([text, seconds, pin, talk])
+			return
+		_lines.remove_at(room)
+	_lines.append([text, seconds, 0.0, floor_s(text), pin])
+	_draw_lines()
+
+
+## Which line up makes room for a new one (-1: none yet): one up its least time and not pinned, then
+## for a pinned line any not pinned, then one pinned and up its least time. Pressed for room a line
+## goes once it's been up MIN_LINE_S; its longer floor (more words) is kept only while there's room
+## (#1873: a scene's run of pinned lines each held its slot its whole floor, and the screen fell 10 s
+## behind the scene).
+func _room_for(pin: bool) -> int:
+	for i in _lines.size():
+		if not bool(_lines[i][4]) and float(_lines[i][2]) >= MIN_LINE_S:
+			return i
+	if pin:
+		for i in _lines.size():
+			if not bool(_lines[i][4]):
+				return i
+		for i in _lines.size():
+			if float(_lines[i][2]) >= MIN_LINE_S:
+				return i
+	return -1
+
+
+## The least time a line is up (s): MIN_LINE_S, and longer for more words (a slow reader's pace from
+## a standing start).
+static func floor_s(text: String) -> float:
+	return maxf(MIN_LINE_S, 1.0 + 0.3 * float(text.split(" ", false).size()))
+
+
+## Every line off the screen, and none waiting (the tests' clean screen).
+func clear_lines() -> void:
+	_lines.clear()
+	_waiting.clear()
+	_draw_lines()
 
 
 ## Lines pinned up now (story prompts, a man giving up).
 func pinned_lines() -> PackedStringArray:
 	var out: PackedStringArray = []
 	for l: Array in _lines:
-		if bool(l[2]):
+		if bool(l[4]):
 			out.append(String(l[0]))
 	return out
 
 
-## The lines up now, oldest first: [text, seconds left, pinned].
+## The lines up now, oldest first: [text, seconds left, seconds up, its floor, pinned].
 var _lines: Array = []
+## Lines waiting for room: [text, seconds, pinned, talk (dropped once its time's run out waiting)].
+var _waiting: Array = []
 const MAX_LINES := 3
+const MIN_LINE_S := 1.5
 
 
 func _draw_lines() -> void:
@@ -297,12 +347,14 @@ func _draw_lines() -> void:
 	for l: Array in _lines:
 		texts.append(String(l[0]))
 		_message_time = maxf(_message_time, float(l[1]))
+	for w: Array in _waiting:
+		_message_time = maxf(_message_time, float(w[1]))
 	_message.text = "\n".join(texts)
 
 
-## Each line's own time down; gone lines off the screen.
+## Each line's own time down; gone lines off the screen, and the waiting in their room.
 func _lines_step(delta: float) -> void:
-	if _lines.is_empty():
+	if _lines.is_empty() and _waiting.is_empty():
 		if _message_time > 0.0:
 			_message_time -= delta
 			if _message_time <= 0.0:
@@ -311,8 +363,25 @@ func _lines_step(delta: float) -> void:
 	var n := _lines.size()
 	for l: Array in _lines:
 		l[1] = float(l[1]) - delta
+		l[2] = float(l[2]) + delta
 	_lines = _lines.filter(func(l: Array) -> bool: return float(l[1]) > 0.0)
-	if _lines.size() != n:
+	# Talk that waited out its own time is gone unshown, a scene's pinned talk too (the voice was heard;
+	# shown late it holds the screen past the scene, #1873); a prompt waits.
+	for w: Array in _waiting:
+		if bool(w[3]):
+			w[1] = float(w[1]) - delta
+	_waiting = _waiting.filter(func(w: Array) -> bool: return not bool(w[3]) or float(w[1]) > 0.0)
+	var changed := _lines.size() != n
+	while not _waiting.is_empty():
+		if _lines.size() >= MAX_LINES:
+			var room := _room_for(bool(_waiting[0][2]))
+			if room < 0:
+				break
+			_lines.remove_at(room)
+		var w: Array = _waiting.pop_front()
+		_lines.append([w[0], maxf(float(w[1]), floor_s(String(w[0]))), 0.0, floor_s(String(w[0])), w[2]])
+		changed = true
+	if changed:
 		_draw_lines()
 	else:
 		_message_time = maxf(_message_time - delta, 0.0)
