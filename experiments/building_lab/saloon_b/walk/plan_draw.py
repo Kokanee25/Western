@@ -104,13 +104,15 @@ def things(d, level):
                     out.append((x - 0.34, z - 1.57, x + 0.53, z + 1.57, "thing", "bar" if i == 1 else "", True))
                 else:
                     out.append((x - hx, z - hz, x + hx, z + hz, "thing", "back bar" if i == 1 else "", True))
-        for f in d["furniture"]:
-            x, z = f["at"]
-            out.append((x - 0.55, z - 0.55, x + 0.55, z + 0.55, "table", f.get("id", "") and "No Law", True))
-            for k in range(f.get("chairs", 0)):
-                a = math.radians((f.get("facing", 0) or 0) + 90 * k)
-                cx, cz = x + 0.78 * math.cos(a), z + 0.78 * math.sin(a)
-                out.append((cx - 0.22, cz - 0.22, cx + 0.22, cz + 0.22, "chair", "", True))
+    for f in d["furniture"]:
+        if f.get("level", "ground") != level:
+            continue
+        x, z = f["at"]
+        out.append((x - 0.55, z - 0.55, x + 0.55, z + 0.55, "table", f.get("id", "") and "No Law", True))
+        for k in range(f.get("chairs", 0)):
+            a = math.radians((f.get("facing", 0) or 0) + 90 * k)
+            cx, cz = x + 0.78 * math.cos(a), z + 0.78 * math.sin(a)
+            out.append((cx - 0.22, cz - 0.22, cx + 0.22, cz + 0.22, "chair", "", True))
     for batch in d["dressing"]["batches"].values():
         for p in batch:
             k = p.get("kit")
@@ -128,7 +130,7 @@ def things(d, level):
         for x, z in d["posts"]["free"]:
             if z < 13.36:
                 out.append((x - 0.1, z - 0.1, x + 0.1, z + 0.1, "thing", "", True))
-    if level == "upper":
+    if level == d["stage"].get("level", "upper"):   # (#1917: on the ground floor since A2)
         s = d["stage"]
         x0, z0, x1, z1 = s["rect"]
         out.append((x0, z0, x1, z1, "stage", "stage", True))
@@ -156,7 +158,7 @@ def stair_rects(d, level):
         out.append(one(s["head"], s["dir"], s["width"], s["risers"], s["going"], s["id"], s["from"], s["to"]))
     st = d["stage"]
     for s in st["steps"]:
-        out.append(one(s["head"], s["dir"], s["width"], s["risers"], s["going"], s["id"] + " steps", "upper", "stage"))
+        out.append(one(s["head"], s["dir"], s["width"], s["risers"], s["going"], s["id"] + " steps", st.get("level", "upper"), "stage"))
     c = d["cellar"]["stair"]
     out.append(one(c["head"], c["dir"], c["width"], c["risers"], c["going"], "cellar stair", "cellar", "ground"))
     return out
@@ -203,10 +205,10 @@ def blocked_grid(d, level, extra=()):
     for r in stair_rects(d, level):
         x0, z0, x1, z1, label, foot, top, frm, to = r
         lv = {0.0: "street"}.get(frm, frm)
-        if (frm == level or to == level or (level == "upper" and to == "stage")) and "steps" not in label:
+        if (frm == level or to == level or (level == d["stage"].get("level", "upper") and to == "stage")) and "steps" not in label:
             if level == "ground" and label == "cellar stair":
                 continue
-            box(x0, z0, x1, z1, pad=0.0)   # the stair's own floor: its run is walked on the stair, not the floor
+            box(x0, z0, x1, z1)   # the stair's own floor: its run is walked on the stair, not the floor (#1917: and a man stands clear of its sides)
     if level == "upper":
         wx0, wz0, wx1, wz1 = d["galleries"]["well"]
         box(wx0 - 0.06, wz0, wx1 + 0.06, wz1 + 0.06)          # the well and its rail
@@ -330,7 +332,7 @@ def draw_floor(sh, k, d, level, R=None, X=None, Z=None, m=0.0, problems=()):
             sh.text(k, (x0 + x1) / 2, (z0 + z1) / 2, label, fill=(255, 255, 255) if kind in ("stage", "thing") else (0, 0, 0))
     for r in stair_rects(d, level):
         x0, z0, x1, z1, label, foot, top, frm, to = r
-        on = frm == level or to == level or (level == "upper" and to == "stage") or (level == "ground" and frm == 0.0)
+        on = frm == level or to == level or (level == d["stage"].get("level", "upper") and to == "stage") or (level == "ground" and frm == 0.0)
         if level == "ground" and label == "cellar stair":
             on = False
         if level == "cellar" and label == "cellar stair":

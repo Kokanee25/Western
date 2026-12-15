@@ -392,7 +392,19 @@ static func rebuild(m: StructureMember) -> void:
 
 
 static func _drawable(m: StructureMember) -> bool:
-	return is_instance_valid(m) and not m.broken and cracked(m) and not (m.voxels != null and not m.holes.is_empty())
+	return is_instance_valid(m) and not m.broken and cracked(m) and not (m.voxels != null and not m.holes.is_empty()) \
+			and not shaped(m)
+
+
+## Drawn as a shape, not its box (a kit member's `draw`: a top cut round, a turned leg, a curved rim; or
+## a `dress` laid on it: baize): the cracks are built on the box, so redrawn it lost its shape and its
+## strips set over came up through the baize (#1921: the card table's green top turned to bare boards,
+## its rim to straight sticks). Its cracks stay in its record (they weaken it, are saved, throw chips).
+static func shaped(m: StructureMember) -> bool:
+	if not m.has_meta(&"kit"):
+		return false
+	var spec: Variant = m.get_meta(&"kit")
+	return spec is Dictionary and ((spec as Dictionary).has("draw") or (spec as Dictionary).has("dress"))
 
 
 ## Drawn again on a worker (`build` is pure: a cracked board's few thousand vertices are a few ms of

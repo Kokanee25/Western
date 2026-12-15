@@ -47,6 +47,12 @@ var torso := PlayerTorso.new()
 var loco := LocomotionTuning.current()
 
 var _dip := Spring.new()
+## The foot's own dip (steps, a push off and a stop's last foot): longer and gentler than a landing's.
+var _foot := Spring.new()
+## The lateral carry (a strafe's or reversal's momentum) and last frame's grade.
+var _carry := Spring.new()
+var _grade_prev := 0.0
+var _pushing := false
 var _eye := Spring.new()
 var _roll := Spring.new()
 var _tilt := Spring.new()
@@ -72,6 +78,8 @@ var _last_speed := 0.0
 var _braking := false
 var _planted := false
 var _aim_k := 1.0
+## The view's turn this frame (degrees/s, + right): a hard turn on a footfall scuffs the sole.
+var turn_rate := 0.0
 
 
 ## A damped spring (natural frequency in Hz, damping ratio 1 = no overshoot) for one number.
@@ -92,6 +100,8 @@ class Spring:
 ## The body was lifted onto a step this frame: the eyes follow it up over a moment.
 func stepped(gained: float) -> void:
 	_step_lag = maxf(_step_lag - gained, -0.3)
+	# The leg takes the lift: the head drops as the body goes up (#1936: a step up had no compression).
+	_foot.kick(-gained * loco.step_up_dip)
 
 
 ## A blow landing through you (your shove or kick meeting something): the head jolts down by
@@ -197,9 +207,12 @@ func step(t: PlayerTuning, delta: float, local_velocity: Vector3, on_floor: bool
 	# The weight landing on each foot drops the head a little more; a landing a lot more; a plant
 	# (braking out of a jog or a run) by how hard you were going.
 	if footfall:
-		_dip.kick(-t.step_thud * strength * lerpf(1.0, 1.6, run_k) * loco.head_keeps_bob)
+		_foot.kick(-t.step_thud * strength * lerpf(1.0, 1.6, run_k) * loco.head_keeps_bob * k.thud_mult)
 		if plant > 0.0:
-			_dip.kick(-t.step_thud * k.plant_dip * clampf(plant / maxf(t.run_speed, 0.01), 0.0, 1.0))
+			_foot.kick(-t.step_thud * k.plant_dip * clampf(plant / maxf(t.run_speed, 0.01), 0.0, 1.0))
+		elif footfall_kind == &"settle":
+			# A stop's last foot takes the weight: a readable settle, by the pace he came from.
+			_foot.kick(-k.stop_dip * t.step_thud * 4.0 * clampf(_recent / maxf(t.run_speed, 0.01), 0.15, 1.0))
 	landed = 0.0
 	if on_floor and not _was_on_floor and fall_speed > 0.5:
 		last_landing = fall_speed
@@ -207,7 +220,8 @@ func step(t: PlayerTuning, delta: float, local_velocity: Vector3, on_floor: bool
 		var depth := minf(fall_speed * t.land_dip, t.land_dip_max)
 		_dip.kick(-depth * TAU * t.head_hz)
 	_was_on_floor = on_floor
-	var dip := _dip.step(0.0, delta, t.head_hz, t.head_damping)
+	var dip := _dip.step(0.0, delta, t.head_hz, t.head_damping) \
+			+ _foot.step(0.0, delta, t.head_hz * k.foot_hz_mult, t.head_damping + k.foot_damping_add)
 	# Crouching sinks, standing rises: a spring, so heavier settles slower and overshoots a touch.
 	var target_eye := t.crawl_eye_height if crawling else (t.crouch_eye_height if crouching else t.stand_eye_height)
 	if seated:
@@ -225,10 +239,24 @@ func step(t: PlayerTuning, delta: float, local_velocity: Vector3, on_floor: bool
 	var a_fwd := -accel.z if on_floor else 0.0  # + speeding up forward, - braking
 	var push := a_fwd * k.surge * (k.surge_push if a_fwd > 0.0 else lerpf(0.5, 1.0, clampf(_recent / maxf(t.run_speed, 0.01), 0.0, 1.0)))
 	var surge := _surge.step(clampf(push, -k.surge_max, k.surge_max), delta, k.surge_hz, k.surge_damping)
-	head_pos = Vector3(side * loco.head_keeps_side, bob * loco.head_keeps_bob + dip + heave + _step_lag, surge)
+	# A push off: the weight goes forward onto the front foot (once, as the push begins).
+	if on_floor and a_fwd > 1.5 and not _pushing and _recent < t.walk_speed * 1.2:
+		_pushing = true
+		_foot.kick(-k.push_dip * clampf(a_fwd / 6.0, 0.3, 1.0))
+	elif a_fwd < 0.5:
+		_pushing = false
+	# A reversal or strafe change carries the head on the old way.
+	var carry_to := clampf(-accel.x * k.lateral_carry, -k.lateral_max, k.lateral_max) if on_floor else 0.0
+	var carry := _carry.step(carry_to, delta, k.surge_hz * 0.6, 0.9)
+	head_pos = Vector3(side * loco.head_keeps_side + carry, bob * loco.head_keeps_bob + dip + heave + _step_lag, surge)
+	# A slope that changes gives the view a nod (the crest, the foot of a rise).
+	if on_floor:
+		_tilt.kick(-absf(grade - _grade_prev) * k.slope_nod)
+	_grade_prev = grade
 	# Lean: roll into a strafe and into a turn (turning right at speed, he leans right); pitch down a
 	# touch into a push off, and a nod as a stop brakes you (the head's weight going on), then back.
 	var yaw_rate := _look.x / maxf(delta, 0.001) if on_floor else 0.0
+	turn_rate = yaw_rate
 	var turn := clampf(yaw_rate / 180.0, -2.0, 2.0) * clampf(speed / maxf(t.run_speed, 0.01), 0.0, 1.0)
 	var stride_roll := sin(PI * steps) * t.bob_roll * strength
 	var roll_target := -local_velocity.x * t.strafe_lean - turn * t.turn_lean \

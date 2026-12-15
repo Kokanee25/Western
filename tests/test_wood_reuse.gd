@@ -172,3 +172,48 @@ func test_a_kicked_rail_cracks() -> void:
 	check(WoodFracture.cracked(m), "and cracks along its grain")
 	check(float(two.get("dmg", 0.0)) > float(one.get("dmg", 0.0)), "a second kick adds to it")
 	check((rail.to_dict().get("cracks", {}) as Dictionary).has(m.member_id), "its structure keeps its cracks")
+
+
+## Sean, on wood-1921d's film: the card table "changed from a green table top to different coloured wood
+## boards". A cracked top board keeps its shape (cut round) and its baize; the boards beside it keep theirs.
+func test_a_cracked_table_keeps_its_baize() -> void:
+	var t := await _table(Vector3(0, 0, -2.0))
+	t.rests = true  # (as the valley's are: at rest, drawn with its neighbours, PropBatch)
+	await physics_frames(60)
+	print("  resting %s, in a PropBatch %s" % [t.resting, t._prop_batch != null and t._prop_batch.has(t)])
+	var b: StructureMember = null
+	for m in _top_boards(t):
+		if String(m.member_id).ends_with("top_c"):
+			b = m
+	var felt_before := _felt_drawn(t)
+	WoodFracture.blow(b, b.global_position + Vector3.UP * 0.014, Vector3.DOWN, 600.0, 647.0)
+	WoodFracture.finish()
+	await physics_frames(3)
+	var felt_after := _felt_drawn(t)
+	var mi := b.drawn_node()
+	print("  after: resting %s, joined %s, the board batched %s, its node shown %s" % [t.resting, t._prop_batch != null and t._prop_batch.has(t), b in t._batched, mi.is_visible_in_tree()])
+	print("  felt drawn on %d boards before, %d after; the cracked board's mesh %s, its extent %s" % [
+			felt_before, felt_after, mi.mesh, mi.mesh.get_aabb().size if mi.mesh else Vector3.ZERO])
+	check(WoodFracture.cracked(b), "the board cracked")
+	check(felt_after == felt_before and felt_before == 5, "the baize still on every board (%d of %d)" % [felt_after, felt_before])
+	check(is_equal_approx(mi.mesh.get_aabb().size.y, b.size.y), "the board still cut round under it, not redrawn as a box (%s)" % [mi.mesh.get_aabb().size])
+
+
+## How many top boards' baize is drawn: in the prop's dress batch, or on a board drawn on its own.
+func _felt_drawn(t: KitProp) -> int:
+	var n := 0
+	for m in _top_boards(t):
+		var mi := m.drawn_node()
+		var own := mi.visible and m.is_visible_in_tree()
+		var joined := t._prop_batch != null and is_instance_valid(t._prop_batch) and t._prop_batch.has(t)
+		var dress_shown := false
+		for d: Variant in t._dress.values():
+			dress_shown = dress_shown or (is_instance_valid(d) and (d as MeshInstance3D).is_visible_in_tree())
+		for c in mi.get_children():
+			if c is MeshInstance3D and c.name.begins_with("Dress") and (c as MeshInstance3D).mesh != null:
+				if own and (c as MeshInstance3D).visible:
+					n += 1
+				elif m in t._batched and (joined or dress_shown):
+					n += 1
+	return n
+

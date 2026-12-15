@@ -29,6 +29,8 @@ var roll := 0.0
 ## Each fist's offset from where it hangs (m, camera space) and its turn (degrees), [right, left].
 var arm_pos: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 var arm_rot: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+## How open each fist is (-1 closed at the back of its swing .. 1 open at the front; × the swing), [right, left].
+var fist: Array[float] = [0.0, 0.0]
 ## How much the arms swing (0 still .. 1 a full run), dying away after a stop.
 var swing := 0.0
 
@@ -111,20 +113,26 @@ func _arms(k: LocomotionTuning, delta: float, steps: float, moving: bool, run_k:
 		var right := i == 0
 		var s := 1.0 if right else -1.0
 		var late := 0.0 if right else k.left_phase_late * 2.0  # (a stride is two steps)
-		var reach := k.swing_reach * swing * (1.0 if right else 1.0 - k.left_reach_less)
+		# Each arm's reach wanders a little over several strides (the two never the same, never mirrored).
+		var vary := 1.0 + k.swing_vary * sin(_clock * 0.37 * TAU * 0.5 + (0.0 if right else 2.1))
+		var reach := k.swing_reach * swing * vary * (1.0 if right else 1.0 - k.left_reach_less)
 		var th := PI * (_clock - late)
 		var f := _ease(s * sin(th), k.swing_ease)  # 1: this fist at the front of its swing
 		var fr := s * sin(th - PI * _rate * k.rise_delay)  # the height, a little behind
 		var front := maxf(f, 0.0)
-		var target := Vector3(-s * k.swing_inward * swing * front * front,
-				k.swing_rise * swing * (fr + 1.0) * 0.5,
+		var back := maxf(-f, 0.0)
+		var target := Vector3(-s * k.swing_inward * swing * front * front + s * k.elbow_out * swing * back,
+				k.swing_rise * swing * (fr + 1.0) * 0.5 + k.swing_arc * swing * f * f,
 				-reach * f + k.elbow_flex * swing * front) + shoulder(right)
 		var a: Array = _arm[i]
 		arm_pos[i] = Vector3((a[0] as PlayerMotion.Spring).step(target.x, delta, k.arm_hz, k.arm_damping),
 				(a[1] as PlayerMotion.Spring).step(target.y, delta, k.arm_hz, k.arm_damping),
 				(a[2] as PlayerMotion.Spring).step(target.z, delta, k.arm_hz, k.arm_damping))
 		var wr := (_wrist[i] as PlayerMotion.Spring).step(-k.wrist_deg * f * swing, delta, k.wrist_hz, k.wrist_damping)
-		arm_rot[i] = Vector3(k.swing_deg * f * swing + wr, -twist * 0.5, roll * 0.5)
+		# The forearm rolls a quarter stride behind the swing; the fist opens as it comes forward.
+		var rl := k.wrist_roll * swing * sin(th - PI * 0.5) * s
+		arm_rot[i] = Vector3(k.swing_deg * f * swing + wr, -twist * 0.5, roll * 0.5 + rl)
+		fist[i] = f * swing
 
 
 ## The ends of the swing linger: `u` -1..1 pushed out towards its ends by `ease`.

@@ -217,6 +217,8 @@ func test_a_man_down_the_gawk_ring_and_the_dutiful_kneel() -> void:
 		return true, 60 * 4)
 	check(ok, "they all see him standing there")
 	var f0 := Engine.get_physics_frames()
+	victim.body.prone = true  # (on the floor, and hurt: a man the doctor's fetched for, #1677)
+	victim.body.physiology.wounds += 1
 	Events.person_fell.emit(victim.body, false)
 	await physics_frames(int(3.0 * 60))
 	var all: Array[CivilianBrain] = gawkers.duplicate()

@@ -90,8 +90,8 @@ func _shoot(toward := 0, off := Vector3(-0.85, 0.2, 0.0)) -> Dictionary:
 		q.exclude = [p.get_rid()]
 		var hit := space.intersect_ray(q)
 		if hit.is_empty() or not hit.collider is StructureMember or (hit.collider as StructureMember).kind == &"glass" \
-				or not room.inside(hit.position, 0.6):
-			continue
+				or not room.inside(hit.position, 0.6) or "/Furnishings/" in str((hit.collider as Node).get_path()):
+			continue  # (a wall's, not a fixture's: #1917's back bar stood in the first line, its frame shot through to the wall)
 		p.rotation.y = atan2(-dir.x, -dir.z)
 		await physics_frames(20)  # (turned to it: the men see you as you are)
 		var seers := _seers()

@@ -1,0 +1,70 @@
+# #1921 (again: in 1921d the man landed on the table's edge and slid off, and the cracked boards came up through
+# the baize, fixed: a shaped member keeps its drawing). Sean's two cases for the reuse: wood brought in cracks by WoodFracture whatever breaks it. On the saloon's
+# hitching rail in the valley (Rail_saloon_0, x 9.55-16.45, z -6.75, its top y 1.28): A, a shot square on, the voxel
+# hole (normal speed, then close); B, a shot grazing along its grain at a low angle, at a quarter speed from beside:
+# it splits the rail (a furrow and splinters), no neat hole; then close and along it. In saloon B: C, a man limp and
+# thrown down onto a card table (ValleySaloonCardTable12, 10.86 -20.25), at a quarter speed from beside, then its
+# boards close (cracks along their grain, splinters, it goes over). No townsfolk (gunfire in town would start a fight).
+@start --size=1280x720 --fps=30 --movie=$OUT/frames/f.png --game-args=--world=valley,--no-folk
+wait 3
+time 11
+weapon revolver
+goto 13.0 0.14 -4.9 0
+wait 1.5
+screenshot $OUT/a0_the_rail.png
+hold aim
+wait 1.2
+look 13.0 1.235 -6.75
+wait 0.8
+shoot 1
+wait 1.2
+release aim
+wait 0.6
+screenshot $OUT/a1_square_shot.png
+camera 13.0 1.42 -6.2 13.0 1.23 -6.75 35
+wait 2.5
+screenshot $OUT/a2_square_hole_close.png
+camera player
+goto 6.6 0.14 -6.75 90
+wait 1
+camera 11.0 1.6 -7.7 12.0 1.27 -6.75 50
+wait 0.8
+hold aim
+wait 1.2
+look 12.0 1.262 -6.75
+wait 0.5
+slow 0.25
+shoot 1
+wait 1.5
+slow 1
+release aim
+screenshot $OUT/b1_grazing_quarter_speed.png
+camera 12.25 1.55 -7.25 12.0 1.27 -6.75 35
+wait 2.5
+screenshot $OUT/b2_grazing_split_close.png
+camera 10.2 1.45 -6.75 12.5 1.27 -6.75 40
+wait 2.5
+screenshot $OUT/b3_along_the_rail.png
+camera player
+weapon none
+goto 8.2 1.11 -17.6 140
+wait 1.5
+camera 9.0 2.3 -18.3 10.86 1.3 -20.2 55
+wait 1.5
+screenshot $OUT/c0_the_table.png
+slow 0.25
+fall 10.86 2.15 -20.25 4.5 90
+wait 3
+slow 1
+wait 2
+screenshot $OUT/c1_man_onto_the_table.png
+read frame
+camera 11.9 2.3 -19.1 10.9 1.5 -20.25 50
+wait 2.5
+screenshot $OUT/c2_the_boards_close.png
+camera 9.0 2.6 -21.8 10.9 1.4 -20.2 55
+wait 2.5
+screenshot $OUT/c3_from_the_far_side.png
+@stop
+@encode $OUT/frames $OUT/wood_1921g.mp4 30
+@post 1921

@@ -364,7 +364,9 @@ func _strike() -> void:
 	if hit.is_empty() and kick:
 		# Looking low at a door's foot from a stride off, the look's line runs past the reach while the
 		# boot, driven out level at its own height, lands on it (#1882's playtest: "nothing within reach").
-		hit = _find(player.global_position + Vector3.UP * tu.kick_height - flat * 0.45, flat, reach)
+		# (From 0.3 m behind your middle it reaches as far as a kick may land, reach + 0.15 (`_find`); from 0.45
+		# it fell 3 cm short, and a door that had given a little at the first kick was missed by the next, #1921.)
+		hit = _find(player.global_position + Vector3.UP * tu.kick_height - flat * 0.3, flat, reach)
 	var info := {"move": move, "speed": v, "mass": m_e, "one_hand": _one_hand}
 	if hit.is_empty():
 		info.what = &"miss"
@@ -497,6 +499,10 @@ func _on_member(m: StructureMember, at: Vector3, flat: Vector3, kick: bool, m_e:
 		info.result = (s as KitProp).take_blow(m, at, flat * m_e * v, m_e)
 		GameAudio.play(player, &"impact_wood", at, {"volume_db": -4.0})
 		Events.noise.emit(at, 10.0, &"crash", player)
+		if info.result != &"held":
+			# Knocked over or broken, the prop itself the deed's target (#1677: a chair's answers are
+			# TownManners' chair rows; nobody's "My glass!" for it): who did it is known (TownManners._who_did).
+			Events.deed.emit(player, &"damage", s, at)
 		player.motion.thump(minf(m_e * v * tuning.thump_per_ns * 0.5, tuning.thump_max))
 		_tell(info)
 		return
@@ -511,7 +517,7 @@ func _on_member(m: StructureMember, at: Vector3, flat: Vector3, kick: bool, m_e:
 		info.result = &"broke"
 		# Heard and seen (#1213: the store's door glass broke and nobody turned).
 		Events.noise.emit(at, 14.0, &"crash", player)
-		Events.deed.emit(player, &"damage", null, at)
+		Events.deed.emit(player, &"damage", m, at)  # (what broke: its keeper's words fit it, #1677)
 		_tell(info)
 		return
 	if kick and s is Structure and e > BodyImpacts.capacity(s as Structure, m):
@@ -521,7 +527,7 @@ func _on_member(m: StructureMember, at: Vector3, flat: Vector3, kick: bool, m_e:
 		info.joules = e
 		GameAudio.play(player, &"timber_crack", at, {"volume_db": -4.0})
 		Events.noise.emit(at, 14.0, &"crash", player)
-		Events.deed.emit(player, &"damage", null, at)
+		Events.deed.emit(player, &"damage", m, at)
 		player.motion.thump(0.3)
 		_contact(0.25, flat)
 		_tell(info)

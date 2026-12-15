@@ -196,3 +196,113 @@ func test_the_arms_dials_hide_them_at_every_pace() -> void:
 		await get_tree().physics_frame
 		most = maxf(most, player.arm_swing.amount)
 	check(most == 0.0, "all three at 0, running empty-handed shows no arm (%.2f)" % most)
+
+
+# --- #1936: weight, footsteps, the sprinting arms, the restrained sprint carry ---
+
+func test_the_footsteps_have_eight_takes_a_surface_and_clothes_and_leather() -> void:
+	for surface in ["dirt", "boards"]:
+		for i in 8:
+			check(StringName("step_%s_%d" % [surface, i]) in SynthSounds.ALL, "step_%s_%d is made ahead" % [surface, i])
+	for id in [&"scuff_dirt", &"scuff_boards", &"cloth_0", &"cloth_3", &"leather_0", &"leather_3"]:
+		check(id in SynthSounds.ALL and SynthSounds.get_sound(id) != null, "%s exists" % id)
+	var seen := {}
+	var takes := []
+	Input.action_press(&"move_forward")
+	Input.action_press(&"run")
+	for i in 900:
+		await get_tree().physics_frame
+		if player.motion.footfall:
+			seen[player._step_take] = true
+			takes.append(player._step_take)
+	check(seen.size() >= 6, "at least six of the eight takes heard in a run (%d)" % seen.size())
+	var near_repeats := 0
+	for i in range(2, takes.size()):
+		if takes[i] == takes[i - 2]:
+			near_repeats += 1
+	check(near_repeats == 0, "never the take before last either (%s)" % str(takes))
+
+
+func test_the_dirt_takes_are_softer_than_the_boards() -> void:
+	# Dirt: a slow attack, no hard transient (Sean: "a pronounced repetitive impact on dirt").
+	var d := SynthSounds.get_sound(&"step_dirt_0").data
+	var b := SynthSounds.get_sound(&"step_boards_0").data
+	var rise := func(bytes: PackedByteArray) -> float:
+		var first := 0.0
+		var peak := 0.0
+		for i in range(0, bytes.size() - 1, 2):
+			var v := absf(float(bytes.decode_s16(i))) / 32768.0
+			peak = maxf(peak, v)
+			if i < 2 * 44100 * 0.003:
+				first = maxf(first, v)
+		return first / maxf(peak, 0.0001)
+	check(rise.call(d) < rise.call(b), "dirt's first 3 ms are quieter against its peak than the boards' (%.2f, %.2f)" % [rise.call(d), rise.call(b)])
+
+
+func test_a_stop_settles_readably_and_the_bob_is_no_bigger() -> void:
+	Input.action_press(&"move_forward")
+	await wait_until(func() -> bool: return player.get_horizontal_speed() > player.tuning.walk_speed * 0.99, 300)
+	var lo := 9.0
+	var hi := -9.0
+	for i in 120:
+		await get_tree().physics_frame
+		lo = minf(lo, player.motion.head_pos.y)
+		hi = maxf(hi, player.motion.head_pos.y)
+	check(hi - lo < 0.045, "walking, the head's peak to peak is %.1f mm (no more than before)" % ((hi - lo) * 1000.0))
+	Input.action_release(&"move_forward")
+	var low := 9.0
+	for i in 90:
+		await get_tree().physics_frame
+		low = minf(low, player.motion.head_pos.y)
+	check(low < -0.003, "the stop's last foot dips the head %.1f mm: readable" % (-low * 1000.0))
+	check(low > -0.05, "and not big")
+
+
+func test_a_step_up_is_met_with_a_dip_not_only_the_eyes_lag() -> void:
+	var m := PlayerMotion.new()
+	m.stepped(0.25)
+	var low := 0.0
+	var t := player.tuning
+	for i in 40:
+		m.step(t, 1.0 / 60.0, Vector3.ZERO, true, false, false, 0.0, 0.0)
+		low = minf(low, m.head_pos.y)
+	m = PlayerMotion.new()
+	m.loco = LocomotionTuning.new()
+	m.loco.step_up_dip = 0.0
+	m.stepped(0.25)
+	var lag_only := 0.0
+	for i in 40:
+		m.step(t, 1.0 / 60.0, Vector3.ZERO, true, false, false, 0.0, 0.0)
+		lag_only = minf(lag_only, m.head_pos.y)
+	check(low < lag_only - 0.003, "the lift gives a compression beyond the lag's (%.3f vs %.3f m)" % [low, lag_only])
+
+
+func test_the_sprint_carry_travels_a_third_less() -> void:
+	# Before #1936 the rifle's run pose was 0.058 m and 17.9° (the length of its change) from its walk's.
+	for kind in [&"rifle", &"pistol"]:
+		var c := GunCarry.new(kind)
+		var dpos := (c.vec("run_pos") - c.vec("walk_pos")).length()
+		var drot := (c.vec("run_rot") - c.vec("walk_rot")).length()
+		var old_pos := 0.0583 if kind == &"rifle" else 0.0640
+		var old_rot := 20.7 if kind == &"rifle" else 15.6
+		check(dpos <= old_pos * 0.7, "%s: the run pose is %.3f m from the walk's (was %.3f)" % [kind, dpos, old_pos])
+		check(drot <= old_rot * 0.72, "%s: and %.1f° (was %.1f°)" % [kind, drot, old_rot])
+
+
+func test_the_sprinting_arms_are_asymmetric_with_loose_fists() -> void:
+	var k := LocomotionTuning.current()
+	k.arms_sprint = 1.0
+	Input.action_press(&"move_forward")
+	Input.action_press(&"run")
+	await wait_until(func() -> bool: return player.get_horizontal_speed() > player.tuning.run_speed * 0.99, 300)
+	var differ := 0
+	var open_max := 0.0
+	for i in 240:
+		await get_tree().physics_frame
+		var tor := player.motion.torso
+		if absf(absf(tor.arm_pos[0].z) - absf(tor.arm_pos[1].z)) > 0.003:
+			differ += 1
+		open_max = maxf(open_max, absf(tor.fist[0]))
+	check(differ > 100, "the two fists don't travel alike (%d of 240 frames)" % differ)
+	check(open_max > 0.3, "the fists open and close through the stride (%.2f)" % open_max)
+	check(k.curl_index < k.curl_little and k.curl_little < 100.0, "loosely curled: the index least, the little most")

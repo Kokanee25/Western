@@ -388,7 +388,8 @@ func _kit() -> void:
 	for f: Dictionary in bu.spec.furniture:
 		if not f.has("kit"):
 			continue
-		var at := Vector3(f.at[0], f0, f.at[1])
+		# On its own floor (#1917: saloon B's card room table upstairs), the ground floor's by default.
+		var at := Vector3(f.at[0], (bu._lv[String(f.level)] as float) if f.has("level") else f0, f.at[1])
 		_spawn(StringName(f.kit), at, float(f.get("facing", 15.0)))
 		if f.kit == "card_table" or f.has("chairs"):
 			for k in int(f.get("chairs", 0)):

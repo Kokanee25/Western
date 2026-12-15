@@ -732,8 +732,8 @@ func past_door(place: StringName, at: Vector3) -> bool:
 func knock(place: StringName, by: Node, at: Vector3) -> Array:
 	return indoors.knock(place, by, at)
 
-func _on_damage(actor: Node, kind: StringName, _target: Node, at: Vector3) -> void:
-	indoors._on_damage(actor, kind, _target, at)
+func _on_damage(actor: Node, kind: StringName, target: Node, at: Vector3) -> void:
+	indoors._on_damage(actor, kind, target, at)
 
 func shop_open(place: StringName) -> bool:
 	return indoors.shop_open(place)
