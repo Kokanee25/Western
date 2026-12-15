@@ -970,7 +970,13 @@ func _tell_gun() -> void:
 				if not_now != "" and (not_now != _gun_why or now - _gun_told > 1.0):
 					_gun_why = not_now
 					_gun_told = now
-					say(not_now.substr(0, 1).to_upper() + not_now.substr(1) + ".", 2.5)
+					# A hint, only on an empty line (#1957's playtest: "Work the lever." after every shot held
+					# the box 2-5 s over surrenders and barks); out of cartridges is said.
+					var words := not_now.substr(0, 1).to_upper() + not_now.substr(1) + "."
+					if not_now.contains("cartridges"):
+						say(words, 2.5)
+					else:
+						hint(words, 2.0)
 				return
 	var tried := false
 	# (Only keys that were yours: 1 picking a place on the ride's list isn't the revolver, #1944.)
@@ -1243,6 +1249,7 @@ func _come_round() -> void:
 	var by: Node = hit_by if is_instance_valid(hit_by) else null
 	var by_name := _name_of(by)
 	var was_dead := not physiology.alive
+	var worst := _worst_for_doctor()  # (before the patching clears it: #1957)
 	_patch_up()
 	out_cold = 0.0
 	if player.has_meta(&"last_hit_by"):
@@ -1275,11 +1282,30 @@ func _come_round() -> void:
 		lines.append("They say you were as good as dead.")
 	if not left_town.is_empty():
 		lines.append("%s rode out while you were under." % _and_list(left_town))
+	# The doctor's word follows the worst of it (#1957: "your leg's splinted, right in a day" beside the
+	# card's "A lung's holed"): what he mended first, then what's still on you (all mended in a day, #1125).
+	if worst != "":
+		lines.append(worst)
 	var left := _what_still_hurts()
 	if left != "":
 		lines.append(left)
 		lines.append("The doctor says you'll be right in a day.")
 	say("\n".join(lines), 10.0, true)
+
+
+## The worst thing you came in with, as the doctor tells it ("" if nothing past a bleed bound up):
+## read from the physiology before `_patch_up` clears it.
+func _worst_for_doctor() -> String:
+	var p := physiology
+	if not p.lung_damage.is_empty():
+		return "A ball holed your lung. The doctor's sealed it; every breath tells you where."
+	if p.gut_seconds >= 0.0:
+		return "You were gut-shot. The doctor's sewn the gut shut."
+	if p.neck_seconds >= 0.0:
+		return "Your throat was torn. The doctor's stitched it."
+	if p.blood_loss() > 0.35:
+		return "You came in near bled white. The doctor says another minute and you'd not have."
+	return ""
 
 
 ## What the patching did: every bleed tied off and bound, the belts off, a holed lung sealed, the
