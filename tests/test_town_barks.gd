@@ -9,7 +9,9 @@ extends TestCase
 
 const ONS := ["pass", "chat", "chat.reply", "knock", "knock.wait", "react.shot_far", "react.flee", "react.ring", "react.doc", "react.gun", "react.back", "react.back.saw", "react.back.you", "react.shove", "react.arrest", "react.jailed", "react.let_go", "undertaker", "room.toast", "room.hail", "room.leave", "room.answer", "room.glass", "room.heckle", "room.not_funny", "bar.round.thanks", "bar.alone", "bar.deputy", "bar.drunk", "jibe.first", "jibe", "jibe.nod", "jibe.shake", "jibe.shove", "jibe.drink", "jibe.drink.again", "jibe.lead", "jibe.let_go", "jibe.jail", "jibe.heard", "tank.lead", "tank.let_go", "tank.jail", "react.jailed_drunk", "react.looked_away", "react.looked_away.theft", "react.steady.shot", "react.steady.fire", "react.steady.blast", "react.steady.hat", "react.steady.down", "react.steady.brawl", "heard", "heard.you",
 	# The small happenings (#993): each line is its own moment, said by TownHappenings.
-	"happen.debt.0", "happen.debt.1", "happen.debt.2", "happen.grudge.0", "happen.grudge.1", "happen.grudge.2", "happen.spill.0", "happen.spill.1", "happen.spill.2", "happen.walk", "happen.shove", "happen.settled", "happen.cowed", "happen.theft.cry.mine", "happen.theft.cry", "happen.theft.missed", "happen.theft.tell.mine", "happen.theft.tell", "happen.theft.tell.nobody.mine", "happen.theft.tell.nobody", "happen.theft.caught", "happen.theft.let_go"]
+	"happen.debt.0", "happen.debt.1", "happen.debt.2", "happen.grudge.0", "happen.grudge.1", "happen.grudge.2", "happen.spill.0", "happen.spill.1", "happen.spill.2", "happen.walk", "happen.shove", "happen.settled", "happen.cowed", "happen.theft.cry.mine", "happen.theft.cry", "happen.theft.missed", "happen.theft.tell.mine", "happen.theft.tell", "happen.theft.tell.nobody.mine", "happen.theft.tell.nobody", "happen.theft.caught", "happen.theft.let_go",
+	# Pushing by (#1939, PlayerGiveWay): the man nudged aside grumbles; again and again, it's rude.
+	"give_way.nudge", "give_way.rude"]
 const KNOWN := ["on", "once", "regard", "view", "fact", "day", "hour", "spot", "at", "whom", "who_you", "shaken", "indoors", "opinion", "you", "sober", "law"]
 const FACTS := ["news.", "nolaw.", "sheriff.", "nojustice.", "kett.", "day1."]
 
@@ -309,3 +311,13 @@ func test_nobody_hears_a_chat_line_twice_in_a_day() -> void:
 		var w1 := c.words_for(id, 7, ["harlan"], 1)
 		check(w1 != "" and w1 != w0, "%s: the next wording once he's heard '%s' (%s)" % [id, w0, w1])
 		break
+
+
+func test_a_man_pushed_by_grumbles() -> void:
+	# #1939 (PlayerGiveWay): a townsman nudged aside has a grumble; a woman hers; again and again, it's rude.
+	var man := TownBarks.fitting("give_way.nudge", _ctx("m"))
+	check(not man.is_empty() and man[0] == "give_way.nudge", "a townsman's grumble (%s)" % [man])
+	var woman := TownBarks.fitting("give_way.nudge", _ctx("w", {"pools": ["townswoman"]}))
+	check(not woman.is_empty() and woman[0] == "give_way.nudge.woman", "a woman's (%s)" % [woman])
+	var rude := TownBarks.fitting("give_way.rude", _ctx("m"))
+	check(not rude.is_empty() and rude[0] == "give_way.rude", "pushed by again: rude (%s)" % [rude])
