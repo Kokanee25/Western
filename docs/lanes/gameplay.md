@@ -65,7 +65,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   leaf swings, latched or locked by hours, saved; E opens/shuts. Open: the jail's cage doors; keys can't be taken.
 - **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`; `doors.json` "kick"): a slow, heavy beat;
   one crack that grows; only the hold breaks; any wood cracks; a dressed board split through tears its baize. Open: the
-  recordings; a man thrown on a valley card table: no crack below ~4.3 m/s, smashed above. Trap: `wait` counts frames.
+  recordings. Trap: `wait` counts frames.
+- **Falling on furniture** (#1962; `KitProp.take_landing`, `test_fall_on_furniture`): by how hard he lands (chair breaks
+  by ~4 m/s; card table cracks, splits and tears ~3, smashes 4.5+). Trap: Jolt's contact impulses read ~2x.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
   #1944: `next_by`; the rescue held by `nolaw.carry`/`nolaw.up`; nothing written while `SaveGame.load_waits()`.

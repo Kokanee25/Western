@@ -692,8 +692,26 @@ func _in_codys_line(m: NoLawMurder) -> void:
 	var warned := await wait_until(func() -> bool: return _lines_of("cody").has("Out of the way."), 60 * 8)
 	check(warned, "Cody: 'Out of the way.' (%s; in his way: %s)" % [_lines_of("cody"), m.in_the_way])
 	check(m.in_the_way == p, "you're the one in his way (%s)" % m.in_the_way)
-	await physics_frames(60 * 2)
-	check_eq(m.shots, 0, "he holds his fire while you're in his line")
+	# You stand in his line as it is: Earl's body can still settle under his gun (#1962's CI: a chair giving
+	# under him moved his head, the line off you, and Cody fired, rightly), so you keep to it, and a shot
+	# with you in it is the game's fault.
+	# Your own step doesn't carry you off it either (#1962's CI again: put down over Earl's body, your step
+	# out of it can take you off his line in the frame he looks): you're held where you're put meanwhile.
+	var aim0 := m._aim_point()
+	var off_line := 0.0
+	p.set_physics_process(false)
+	for i in 60 * 2:
+		muzzle = gun.muzzle.global_position
+		at = muzzle.lerp(m._aim_point(), 0.75)
+		p.global_position = Vector3(at.x, p.global_position.y, at.z)
+		p.velocity = Vector3.ZERO
+		await physics_frames(1)
+		var flat := Vector2(p.global_position.x - at.x, p.global_position.z - at.z)
+		off_line = maxf(off_line, flat.length())
+		if m.shots > 0:
+			break
+	p.set_physics_process(true)
+	check_eq(m.shots, 0, "he holds his fire while you're in his line (in his way: %s; Earl's head moved %.2f m; you off the line up to %.2f m; %s)" % [m.in_the_way, aim0.distance_to(m._aim_point()), off_line, m.result().get("events")])
 	var off := Vector3(p.global_position.x - m.victim.global_position.x, 0.0, p.global_position.z - m.victim.global_position.z)
 	var side := off.cross(Vector3.UP).normalized()
 	p.global_position += side * 1.6

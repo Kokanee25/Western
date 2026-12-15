@@ -107,11 +107,13 @@ func test_a_man_falling_onto_a_table_cracks_its_boards() -> void:
 	var t := await _table(Vector3(0, 0, -2.0))
 	var man := HumanBody.new()
 	world.add_child(man)
-	man.global_transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0, 1.85, -1.15))  # (lying along -z, over the top)
+	# (Lying along -z, over the top, landing ~3 m/s: from 1.85 m at 3.5 he came down at ~5.6 and, since
+	# #1962 breaks it by how hard he lands, smashed it.)
+	man.global_transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0, 1.0, -1.15))
 	await physics_frames(2)
 	man.go_limp()
 	for rb: Variant in man.parts.values():
-		(rb as RigidBody3D).linear_velocity = Vector3(0, -3.5, 0)
+		(rb as RigidBody3D).linear_velocity = Vector3(0, -2.5, 0)
 	await physics_frames(90)
 	var cracked := 0
 	var split := 0

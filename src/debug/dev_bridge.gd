@@ -43,7 +43,7 @@ const HELP := {
 	"preset": "preset FILE -> apply a look preset (JSON)",
 	"spawn": "spawn outlaw|townsman X Y Z [YAW] -> a person there",
 	"fall": "fall X Y Z [SPEED] [YAW] -> a man limp, lying flat there (his length along YAW), thrown down at SPEED m/s (3.5): a man falling onto something (#1921)",
-	"cracks": "cracks X Y Z [R] -> the wood within R m (0.8) that's cracked: each member's cracks, split its length or not, its dress torn; the structures there; the card tables near, broken or not (#1954)",
+	"cracks": "cracks X Y Z [R] -> the wood within R m (0.8) that's cracked: each member's cracks, split its length or not, its dress torn; the structures there; the card tables near, broken or not (#1954), and the chairs within R + 0.5 (#1962)",
 	"gang": "gang -> the three riders come in from the west on their day",
 	"fight": "fight [NAME] -> the gang (or one man) turn on you, as if you'd shot at them",
 	"dynamite": "dynamite X Y Z [FUSE] [STICKS] -> a lit stick there (a bundle of STICKS)",
@@ -1117,17 +1117,19 @@ func _cmd_cracks(a: Array) -> Dictionary:
 	for m: StructureMember in found:
 		var sp := m.get_parent() as Node3D
 		names[String(m.member_id).get_slice("/", 0)] = _arr(sp.global_position) if sp else []
-	for t in get_tree().root.find_children("*CardTable*", "KitProp", true, false):
+	var chairs := {}
+	for t in get_tree().root.find_children("*", "KitProp", true, false):
 		var kp := t as KitProp
-		if kp.global_position.distance_to(at) < radius + 2.0:
+		var table := String(kp.name).contains("CardTable")
+		if (table or String(kp.name).contains("Chair")) and kp.global_position.distance_to(at) < radius + (2.0 if table else 0.5):
 			var broken := 0
 			var cr := 0
 			for m: StructureMember in kp.members.values():
 				broken += int(m.broken)
 				cr += int(WoodFracture.cracked(m))
-			others[String(kp.name)] = {"at": _arr(kp.global_position), "yaw": snappedf(rad_to_deg(kp.global_rotation.y), 0.1), "loose": kp.loose,
+			(others if table else chairs)[String(kp.name)] = {"at": _arr(kp.global_position), "yaw": snappedf(rad_to_deg(kp.global_rotation.y), 0.1), "loose": kp.loose,
 					"broken": broken, "cracked": cr}
-	return {"cracked": out, "near": found.size(), "of": names, "tables": others}
+	return {"cracked": out, "near": found.size(), "of": names, "tables": others, "chairs": chairs}
 
 
 var _moment: Moment
