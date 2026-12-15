@@ -563,6 +563,8 @@ var first_shot := ""
 
 
 var _their_shot_t := -1.0
+## Each of their men's last shot (t, by instance id): a man who fired lately isn't out of it (#1957).
+var _shot_at := {}
 ## Shots fired since it started: yours, Joe's, theirs.
 var shots := {"you": 0, "joe": 0, "them": 0}
 
@@ -574,6 +576,7 @@ func _on_shot(_o: Vector3, _d: Vector3, shooter: Node) -> void:
 	shots[who] += 1
 	if who == "them":
 		_their_shot_t = t
+		_shot_at[shooter.get_instance_id()] = t
 	if first_shot != "":
 		return
 	# A man's ears can have it before this does (the same shot's signal): still yours.
@@ -931,6 +934,10 @@ func is_out(g: Dictionary) -> bool:
 		return true
 	if b.mood == OutlawBrain.Mood.FLEEING:
 		return _flat(man.global_position, centre) > float(data.get("fled_m", 90.0)) or man.held_gun == null
+	# Still in it (#1957's playtest: "It's quiet out here" with Boyd armed and shooting): getting back up
+	# (knocked down, not beat), or a gun in his hand he's fired in the last `fought_s`.
+	if man.rising or man.held_gun != null and t - float(_shot_at.get(man.get_instance_id(), -INF)) < float(data.get("fought_s", 12.0)):
+		return false
 	if (man.limp or man.prone) and (man.held_gun == null or not b.mood in [OutlawBrain.Mood.FIGHTING, OutlawBrain.Mood.RELOADING]):
 		return true
 	return man.held_gun == null and b.mood != OutlawBrain.Mood.FIGHTING
@@ -984,7 +991,8 @@ func _down_step() -> void:
 	if not _spoken.has("retry") and t - _down_t > float(data.get("retry_after_s", 16.0)):
 		_spoken["retry"] = t
 		var text := String(_prompts().get("retry", ""))
-		prompt(("%s\n%s" % [down_line, text]) if down_line != "" else text, 12.0, true)
+		# (Told as what put you down, past: the doctor's had it since, #1957.)
+		prompt(("What put you down: %s\n%s" % [down_line, text]) if down_line != "" else text, 12.0, true)
 	if _spoken.has("retry") and Input.is_action_just_pressed(&"mission_retry"):
 		retry()
 

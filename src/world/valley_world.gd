@@ -106,6 +106,7 @@ func _ready() -> void:
 			Farmhouse.add_valley_places(markers.places, markers.way_end("widow_lane"), markers.join)
 		u = _took(&"markers", u)
 		_make_buildings()
+		_add_yard_ways()
 		_make_church()
 		_make_cemetery()
 		_make_homesteads()
@@ -464,6 +465,70 @@ func _make_farmhouse() -> void:
 ## Every town lot with its building's spec (valley.json's `spec`: the building lab's builder, #765)
 ## built on it in place of its block: set on its lot's `at` and `facing`, its floor at its walk's top
 ## (ValleyTown's: the lot's `walk.h` over the street's edge), on the pad the bake dug for it.
+## A walled yard's gates as ways (#1957's playtest: walked into the jail's yard by its front gate,
+## the way out was nowhere in the places and every walk out ran into its front wall's corner): each
+## gate a place out on the street side and one in, joined; the ins joined to the yard's middle
+## (`<lot>_yard`); each out joined to the nearest place within YARD_JOIN_M.
+const YARD_JOIN_M := 16.0
+const YARD_GATE_OUT := 1.5
+
+
+func _add_yard_ways() -> void:
+	var places := markers.places if markers else null
+	if places == null:
+		return
+	for id: String in buildings.keys():
+		var b := buildings[id] as Node3D
+		var sp: Variant = b.get(&"spec")
+		if not sp is Dictionary:
+			continue
+		var yw: Dictionary = (sp as Dictionary).get("yard_walls", {})
+		var lot: Dictionary = (sp as Dictionary).get("lot", {})
+		var yard: Array = lot.get("yard", [])
+		if yw.is_empty() or yard.size() < 4:
+			continue
+		var t := float(yw.get("thick", 0.45))
+		var on := func(l: Vector3) -> Vector3:
+			var w := b.global_transform * l
+			var g := get_node_or_null(^"Ground") as Ground
+			w.y = (g.height_at(w.x, w.z) if g and g.has_method(&"height_at") else w.y) + 0.05
+			return w
+		var mid := StringName("%s_yard" % id)
+		var c := Vector3((float(yard[0]) + float(yard[2])) * 0.5, 0.0, (float(yard[1]) + float(yard[3])) * 0.5)
+		var ins: Array[StringName] = []
+		for wall: Dictionary in yw.get("walls", []):
+			var line: Array = wall.line
+			var a := Vector3(float(line[0][0]), 0.0, float(line[0][1]))
+			var e := Vector3(float(line[1][0]), 0.0, float(line[1][1]))
+			var along := (e - a).normalized()
+			var out := {"-z": Vector3.FORWARD, "+z": Vector3.BACK, "-x": Vector3.LEFT, "+x": Vector3.RIGHT}.get(String(wall.out), Vector3.ZERO) as Vector3
+			for g: Dictionary in wall.get("gates", []):
+				var at := a + along * float(g.at)
+				var k := ins.size()
+				var gin := StringName("%s_gate%d_in" % [id, k])
+				var gout := StringName("%s_gate%d_out" % [id, k])
+				places.add(gin, on.call(at - out * (t + YARD_GATE_OUT)))
+				places.add(gout, on.call(at + out * YARD_GATE_OUT))
+				places.link(gin, gout)
+				var near := &""
+				var nd := YARD_JOIN_M
+				for n: StringName in places.points:
+					if String(n).begins_with("%s_gate" % id) or String(n).begins_with("horse_"):
+						continue
+					var d := places.at(n).distance_to(places.at(gout))
+					if d < nd:
+						nd = d
+						near = n
+				if near != &"":
+					places.link(gout, near)
+				ins.append(gin)
+		if ins.is_empty():
+			continue
+		places.add(mid, on.call(c))
+		for gin: StringName in ins:
+			places.link(gin, mid)
+
+
 func _make_buildings() -> void:
 	if markers == null or markers.town == null or not buildings_default:
 		return

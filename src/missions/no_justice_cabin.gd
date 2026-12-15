@@ -1025,11 +1025,24 @@ func joe_down() -> bool:
 	return joe.physiology.alive and (joe.limp or joe.prone) and not joe.rising
 
 
+## Down for your aid, as the game tells you (#1957's playtest: "Joe's down" said as he stood and fought):
+## down `aid_told_after_s` running, and not knocked off his feet unhurt (`rise_ok`: he's getting up).
+func joe_down_for_aid() -> bool:
+	if not joe_down() or _joe_down_s < float(data.get("aid_told_after_s", 2.5)):
+		return false
+	return not (joe.limp and joe.rise_ok and joe.physiology.can_stand())
+
+
+var _joe_down_s := 0.0
+
+
 ## E is your hands on Joe's wound while he's down and you're by it (PlayerShove: no kick on letting go),
 ## or your hand on the storeroom's latch by its shut door (#1250).
 func claims_use(p: Player) -> bool:
 	if not done and store_shut() and _by_store_door(p.global_position, 1.1):
 		return true
+	if not done and state == &"horses" and _kett_wont and _by_kett_wound(p):
+		return true  # (#1957: your hands on Kett's wound before the ride)
 	return not done and answer == "" and joe != null and is_instance_valid(joe) and joe_down() and _by_joe(p)
 
 
@@ -1138,14 +1151,16 @@ func _joe_wound() -> StringName:
 func _aid_step(p: Player, delta: float) -> void:
 	if not joe_down():
 		aid_s = 0.0
+		_joe_down_s = 0.0
 		return
+	_joe_down_s += delta
 	# His minute up (#1876): he gets himself up on it, CompanionBrain's `_get_back_up` ("I can walk").
 	if joe_up_at >= 0.0 and t >= joe_up_at:
 		joe_up_at = -1.0
 		joe.physiology.brace()
 		_note("Joe's minute: up on it (can stand: %s)" % joe.physiology.can_stand())
 	var near := _flat(p.global_position, joe.global_position) < float(data.get("aid_told_m", 8.0))
-	if near and not aided and t - _aid_told_t > float(data.get("aid_told_every_s", 12.0)):
+	if near and not aided and joe_down_for_aid() and t - _aid_told_t > float(data.get("aid_told_every_s", 12.0)):
 		_aid_told_t = t
 		prompt(String(_prompts().get("joe_down", "Joe's down. Kneel by his wound and hold E.")), 4.0)
 	var tap_s := p.tuning.carry_tap_s if p.tuning else 0.35
@@ -1414,11 +1429,131 @@ func _horses_step(p: Player, delta: float) -> void:
 			_joe_told_t = t
 			prompt(String(_prompts().get("horses_joe", "")), 5.0)
 		return
+	if _kett_holds_the_ride(p, delta):
+		return
 	again_done("joe_horses")
 	_ride_back()
 
 
 var _joe_told_t := -INF
+
+
+# --- Kett's wounds on the ride (#1957) ------------------------------------------------------------
+
+## The ride's seconds: the shack to the jail at a walk (`jail.mps`).
+func _ride_seconds() -> float:
+	var jd: Dictionary = data.get("jail", {})
+	var bs: Variant = street.get(&"buildings") if street else null
+	var jail: Node3D = (bs as Dictionary).get(String(jd.get("building", "jail"))) if bs is Dictionary else null
+	if jail == null:
+		return 0.0
+	return _flat(shack.global_position, jail.global_position) / float(jd.get("mps", 1.8))
+
+
+## Would he bleed out over the ride as he is (a copy of his body run on the ride's seconds)?
+func kett_wont_last() -> bool:
+	if kett == null or not is_instance_valid(kett) or not kett.physiology.alive:
+		return false
+	var ph := kett.physiology
+	var copy := Physiology.new(ph.tuning, ph.anatomy)
+	copy.from_dict(ph.to_dict())
+	copy.roll_rng.seed = 1957  # (the copy's packing rolls, not his: the real ride rolls its own)
+	copy.pass_time(_ride_seconds())
+	return not copy.alive
+
+
+var _kett_warned_t := -INF
+var _kett_first_warned := -1.0
+var _kett_check_t := -INF
+var _kett_wont := false
+## His outside bleeds bound by you (E held by his wound for `aid_s`).
+var kett_aided := false
+var _kett_aid_s := 0.0
+var _kett_aid_e := 0.0
+
+
+## At the horses with Kett bleeding his life away: the screen says so and holds the ride (from the
+## first word, `kett_hold_s`; past it you ride, and he may die on the trail), while E held by his
+## wound binds him. True while it holds.
+func _kett_holds_the_ride(p: Player, delta: float) -> bool:
+	if kett_aided or not kett.physiology.alive:
+		return false
+	if t - _kett_check_t >= 1.0:
+		_kett_check_t = t
+		_kett_wont = kett_wont_last()
+	if not _kett_wont:
+		return false
+	if _kett_first_warned < 0.0:
+		_kett_first_warned = t
+	if t - _kett_warned_t > float(data.get("aid_told_every_s", 12.0)):
+		_kett_warned_t = t
+		prompt(String(_prompts().get("kett_bleeding", "")), 5.0)
+	_kett_aid_step(p, delta)
+	return not kett_aided and t - _kett_first_warned < float(data.get("kett_hold_s", 25.0)) * _pace()
+
+
+func _kett_wound() -> StringName:
+	var ph := kett.physiology
+	var worst: Dictionary = {}
+	for b: Dictionary in ph.bleeds:
+		if b.get("kind", &"ooze") != &"internal" and not b.get(&"bandaged", false) \
+				and (worst.is_empty() or ph.bleed_rate(b) > ph.bleed_rate(worst)):
+			worst = b
+	return StringName(worst.segment) if not worst.is_empty() else &""
+
+
+func _by_kett_wound(p: Player) -> bool:
+	if kett == null or not is_instance_valid(kett) or not kett.physiology.alive or kett_aided:
+		return false
+	var seg := _kett_wound()
+	if seg == &"":
+		return false
+	var n := kett.parts.get(seg) as Node3D
+	var at := n.global_position if n != null else kett.global_position
+	return _flat(p.global_position, at) <= float(data.get("aid_reach_m", 2.0)) and absf(p.global_position.y - at.y) < 2.0
+
+
+## E held by his worst outside bleed (past a tap): pressure on it, and in `aid_s` every outside bleed
+## bound (Physiology.bind_up), as Joe's.
+func _kett_aid_step(p: Player, delta: float) -> void:
+	var tap_s := p.tuning.carry_tap_s if p.tuning else 0.35
+	var holding := p.input_enabled and Input.is_action_pressed(&"interact") and _by_kett_wound(p) \
+			and (p.carry == null or not p.carry.carrying())
+	_kett_aid_e = _kett_aid_e + delta if holding else 0.0
+	if _kett_aid_e <= tap_s:
+		return
+	var seg := _kett_wound()
+	if seg != &"":
+		kett.physiology.apply_pressure(seg)
+	_kett_aid_s += delta
+	if _kett_aid_s >= float(data.get("aid_s", 5.0)):
+		bind_kett()
+
+
+## Every outside bleed of his bound up.
+func bind_kett() -> void:
+	var ph := kett.physiology
+	var segs := {}
+	for b: Dictionary in ph.bleeds:
+		if b.get("kind", &"ooze") != &"internal":
+			segs[StringName(b.segment)] = true
+	for seg: StringName in segs:
+		ph.bind_up(seg)
+	kett_aided = true
+	_kett_aid_s = 0.0
+	_kett_wont = false
+	prompt(String(_prompts().get("kett_bound_up", "")), 3.0)
+	_note("Kett's wounds bound (%s)" % ", ".join(segs.keys().map(func(k: StringName) -> String: return String(k))))
+
+
+## The ride's seconds on each of you (RideThere does yours the same): bleeds clot or bleed on.
+func _run_the_ride(seconds: float) -> void:
+	for man: HumanBody in [kett, joe]:
+		if man != null and is_instance_valid(man) and man.physiology.alive:
+			man.physiology.pass_time(seconds)
+	var p := player()
+	if p and p.wounds and p.wounds.physiology and p.wounds.physiology.alive:
+		p.wounds.physiology.pass_time(seconds)
 
 ## The ride back's a card (riding isn't built, #478): the shack to the jail at a walk, the clock on.
 func _ride_back() -> void:
@@ -1436,6 +1571,10 @@ func _ride_back() -> void:
 	if joe.physiology.is_conscious() and not _spoken.has("joe_horses"):
 		_say_once(joe, "joe_horses")
 		back = "\"%s\"\n\n%s" % [line_preview("joe_horses"), back]
+	_run_the_ride(_ride_s)
+	if not kett.physiology.alive:
+		back += "\n\n" + String(_prompts().get("ride_died", "Kett bled out on the trail."))
+		_note("Kett died on the ride (%s)" % kett.physiology.cause_of_death)
 	card(back, float(data.get("card_s", 8.0)) * _pace())
 	var c := clock()
 	if c:
