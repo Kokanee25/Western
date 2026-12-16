@@ -1,0 +1,113 @@
+{
+  "_doc": "The rooms the room walker's quick walk (tools/walk_rooms.gd --quick --cell=0.4) reaches in each slice building (#1849): tests/test_walk_rooms.gd fails if one isn't reached any more. Remade by the same command with --baseline=config/walk_rooms.json when a room is meant to change.",
+  "cell": 0.4,
+  "buildings": {
+    "doctor": [
+      "ground/front_office",
+      "ground/hall",
+      "ground/surgery",
+      "ground/dispensary",
+      "ground/sick_room",
+      "ground/sitting_room",
+      "ground/bedroom",
+      "ground/kitchen",
+      "upper/loft"
+    ],
+    "store": [
+      "ground/shop",
+      "ground/storeroom",
+      "cellar/cellar",
+      "upper/loft",
+      "upper/hall",
+      "upper/room_1",
+      "upper/room_2",
+      "upper/room_3"
+    ],
+    "jail": [
+      "ground/office",
+      "ground/sheriff_room",
+      "ground/guard_room",
+      "upper/roof"
+    ],
+    "hotel": [
+      "ground/bar",
+      "ground/lobby",
+      "ground/office",
+      "ground/parlour",
+      "ground/dining",
+      "ground/grand_hall",
+      "ground/stair_hall",
+      "ground/sample",
+      "upper/hall",
+      "upper/gallery",
+      "upper/passage",
+      "upper/room_1",
+      "upper/room_2",
+      "upper/room_3",
+      "upper/suite_parlour",
+      "upper/suite_bed",
+      "upper/room_4",
+      "upper/room_5",
+      "upper/room_6",
+      "upper/back_stair_up",
+      "upper/landlady_sit",
+      "upper/landlady_bed",
+      "cellar/beer_cellar",
+      "cellar/stores",
+      "cellar/passage",
+      "cellar/coal",
+      "cellar/ice_room",
+      "cellar/wine_room",
+      "ground/back_hall",
+      "ground/store",
+      "ground/cook",
+      "ground/serving",
+      "ground/scullery",
+      "ground/kitchen",
+      "upper/room_9",
+      "upper/bath",
+      "upper/corridor",
+      "upper/room_10",
+      "upper/room_11",
+      "upper/room_12"
+    ],
+    "church": [],
+    "railroad_saloon": [
+      "ground/bar_room"
+    ],
+    "line_shack": [
+      "ground/store",
+      "ground/shack"
+    ],
+    "harlan_cabin": [
+      "ground/cabin"
+    ],
+    "harlan_barn": [
+      "ground/barn"
+    ],
+    "saloon_b": [
+      "ground/bar_room",
+      "ground/stair_hall",
+      "ground/change_room",
+      "ground/kitchen",
+      "ground/store_room",
+      "upper/dance_hall",
+      "upper/card_room",
+      "upper/gallery",
+      "upper/upper_hall",
+      "upper/office",
+      "upper/room_4",
+      "upper/room_5",
+      "upper/room_6"
+    ],
+    "undertaker": [
+      "ground/showroom",
+      "ground/viewing",
+      "ground/workroom",
+      "ground/body_room",
+      "ground/stock_room",
+      "ground/his_room",
+      "cellar/cellar"
+    ]
+  }
+}
