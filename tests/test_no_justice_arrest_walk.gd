@@ -201,7 +201,7 @@ func test_e_takes_kett_up_stood_over_his_shot_thighs() -> void:
 	at2.y = p.global_position.y
 	_put(at2, thighs)
 	await physics_frames(60 * 3)
-	check(p.wounds._lines.any(func(l: Array) -> bool: return String(l[0]) == "E: take him up"), "still up 3 s on")
+	check_eq(p.wounds.hint_up(), "E: take him up", "still up 3 s on")
 	check_eq(p.carry.use(), &"took", "a tap takes him up")
 	check(p.carry.carrying(k), "on your shoulder")
 	# Still not through a wall (#1980): the reach is to his body, his hands still need a clear line.
