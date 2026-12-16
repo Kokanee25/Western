@@ -729,8 +729,11 @@ func to_undertaker(id: StringName) -> void:
 	var man := vf.roster.folk_man(id)
 	vf.people.erase(id)
 	vf.state[id] = &"buried"
-	if man != null:
+	# (#1984: one who goes through the body's stages is kept at the shop, laid out, not freed)
+	if man != null and not (vf.stages != null and vf.stages.take(id, man)):
 		man.queue_free()
+	elif man == null and vf.stages != null:
+		vf.stages.take(id, null)
 	if id == &"earl":
 		_story("nolaw.earl", "undertaker")
 		var md: Dictionary = vf.data.get("morning", {})
@@ -1144,13 +1147,15 @@ func _chat_step() -> void:
 ## A story's scene is on (No Law's murder, the funeral, any act holding a man): the town's small talk
 ## keeps out of it (#1184: the barkeep's "You drinking, or holding my bar up?" before his lines in No Law's night).
 ## `in_room` (the bar, #1527): only an act whose man is in the saloon's room counts (day 2's deathbed at the
-## doctor's, waiting on you, held the barkeep all evening).
+## doctor's, waiting on you, held the barkeep all evening). The bar isn't held by No Law's first night
+## before the murder's begun (#1841: since #1830 it waits for you to sit, so the window was the whole
+## evening and every E and G was "He's busy"); the Loudmouth's bit doesn't hold him either (not in it).
 func _story_on(in_room := false) -> bool:
 	for m: Moment in [vf.murder, vf.funeral]:
 		if m != null and is_instance_valid(m) and not m.done:
 			return true
-	# No Law's first night, the murder still to come: its room is the script's.
-	if ValleyFolk.murder_auto and not vf._murder_data.is_empty() and not StoryState.has_fact("nolaw.murder") \
+	# No Law's first night, the murder still to come: its room's talk is the script's (not the bar's).
+	if not in_room and ValleyFolk.murder_auto and not vf._murder_data.is_empty() and not StoryState.has_fact("nolaw.murder") \
 			and in_hours(hour(), [float(vf._murder_data.get("earliest", 20.0)) - 1.5, float(vf._murder_data.get("until", 2.0))]):
 		return true
 	if not in_room or vf.room == null:

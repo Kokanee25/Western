@@ -204,6 +204,7 @@ static func _apply_section(tree: SceneTree, world: Node3D, section: String, sd: 
 		"story":
 			StoryState.restore(sd)
 			StoryState.checkpoint = (sd.get("checkpoint", {}) as Dictionary).duplicate(true)
+			CoffinStock.sync(tree)  # (#1744: a coffin carried out for a burial isn't in his showroom)
 		"clock":
 			var clock := _clock(tree)
 			if clock and not (sd as Dictionary).is_empty():
@@ -313,6 +314,7 @@ static func apply_laid(tree: SceneTree, d: Dictionary) -> void:
 	var folk := _folk(tree)
 	if folk and not (d.get("folk", {}) as Dictionary).is_empty():
 		folk.load_laid(d.folk)
+	BodyStages.sync(tree)  # (#1984: the dead at the undertaker's laid out as their stage has them)
 
 
 static func _apply_player(p: Player, sd: Dictionary) -> void:

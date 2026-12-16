@@ -260,6 +260,7 @@
  "test_valley_street_dressing.gd": 30.7,
  "test_valley_town.gd": 389.2,
  "test_voxel_damage.gd": 0.1,
+ "test_walk_rooms.gd": 260.0,
  "test_walk_home.gd": 0.5,
  "test_walk_steps.gd": 13.1,
  "test_wall_clock.gd": 0.3,

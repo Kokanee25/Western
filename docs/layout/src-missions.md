@@ -129,6 +129,9 @@
   #1526: it starts `gather_h` (2) before its hour; a man taken or borrowed comes out at his own door and
   walks up (at his spot only if you can't see it: `_spot_seen`); `_arrive_step` puts one still on his way
   at his spot while neither is in your view; the service waits for its hour and for the `stays` men.
+  #1744: the box is the sheriff's own coffin from the undertaker's showroom (`CoffinStock`, LAYOUT "src/people"):
+  `bearers` (the undertaker, the townsman) fetch it at his door and carry it (`CoffinCarry`) to `carry_to`, it's
+  set on the boards and lowered; the service waits for it (`gather_s` at most). The PineBox block only off the valley.
 - **No Justice's doctor's and camp** (#859, step 2 of #843's plan; `src/missions/no_justice_camp.gd`,
   `NoJusticeCamp`, an `Act`; data `config/moments/no_justice_camp.json`, lines from `docs/scripts/no_justice.json`;
   `tests/test_no_justice_camp.gd`): Joe (`CompanionBrain.make_joe`, `held`: the scene walks him while it's quiet),

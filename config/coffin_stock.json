@@ -1,0 +1,15 @@
+{
+	"_doc": "The undertaker's coffins as stock (#1744; the first piece of #1743, work changes the world; CoffinStock). His showroom's coffins on their trestles (config/buildings/undertaker.json's dressing, batch U1) are what he has to sell: each death sent to his shop claims one, in the order they came (`dead`: who, the fact that says he's at the undertaker's, the coffin he's given if it's still there), else the first of `stock` not spoken for, else the one half made on his trestles in the workroom (`trestles`), finished for him. Saved as facts: coffin.<dead> = the prop's dressing id (his), coffin_out.<prop> = the dead (carried out of the shop for good: every build of the shop, a load's or a retry's, puts it away). The window's stood-up samples aren't stock. The casket shown open (display_3) is the best he has and nobody in the slice is buried in it. Rebuilding stock (boards, carcass, a new coffin a day) is #1743, after the slice.",
+	"building": "undertaker",
+	"stock": ["display_1_coffin", "display_2_coffin"],
+	"showroom": ["display_1_coffin", "display_2_coffin", "display_3_coffin"],
+	"trestles": "carcass",
+	"dead": [
+		{"id": "earl", "fact": ["nolaw.earl", "undertaker"], "prefer": "display_1_coffin", "_doc": "Earl, carried in the night of the murder (#1526): the pine box, nobody paying for better"},
+		{"id": "sheriff", "fact": ["nolaw.sheriff_body", "undertaker"], "prefer": "display_2_coffin", "_doc": "the sheriff, the day he dies: the stained coffin, the town burying its lawman"}
+	],
+	"_carry_doc": "The funeral's morning (Funeral, config/moments/funeral.json `bearers`): its bearers fetch it from the shop's front door and carry it on their shoulders (`shoulder_m` from their feet to its bottom, `apart_m` between them, feet first) up to the grave's boards.",
+	"shoulder_m": 1.38,
+	"apart_m": 2.1,
+	"pace": 1.0
+}

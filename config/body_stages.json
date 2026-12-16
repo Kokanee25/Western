@@ -1,0 +1,43 @@
+{
+	"_doc": "The body's stages at the undertaker's (#1984; Sean's two additions on #1744; step 1 of #1747, the dead stay dead: built per body so #1747 extends `dead` to everyone the undertaker takes). Each stage is a saved fact (`body.<dead>` = its id, StoryState.when its start) with a visible state built from the shop's own props (config/buildings/undertaker.json's dressing). Watched (you in the room his body or its next place is in, or, for the window, in front of it on the street) the undertaker does it: called out of his day, he walks to the stage's `work` use point and works `work_s` there (pose `tend`: finer motions after the mocap week); a change in one room is made in front of you, a move between rooms once you're in neither (he asks you to step out, once). Unwatched the clock moves it on (`after_h` from the stage's start; the window from `from_h`; carried out on the funeral's morning from `out_h`), as many stages as the hours cover. BodyStages (src/people/body_stages.gd); Earl's coffin is CoffinStock's claim, his carry CoffinCarry's.",
+	"building": "undertaker",
+	"dead": ["earl"],
+	"stages": [
+		{"id": "in", "where": "trap", "after_h": 0.5, "work": "trap", "work_s": 25.0, "sheet": "all", "_doc": "carried in (#1526): on the body room's floor on the trap's shut leaves, the doctor's sheet over him, the hoist's fall over him"},
+		{"id": "cellar", "where": "board", "after_h": 2.0, "work": "ice", "work_s": 40.0, "sheet": "all", "ice": true, "_doc": "lowered through the trap to the cellar, onto the cooling board, ice from the bin in a pan under it (1882: iced and buried quickly, not embalmed)"},
+		{"id": "dressed", "where": "board", "after_h": 2.0, "work": "cool", "work_s": 60.0, "sheet": "shroud", "ice": true, "_doc": "washed and dressed: a white shroud from the shelf to his chin, his face shown, the ice still under him"},
+		{"id": "coffined", "where": "coffin", "from_h": 17.0, "work": "coffins", "work_s": 40.0, "sheet": "shroud", "_doc": "in his coffin (CoffinStock's claim: Earl's pine box), up in the showroom on its trestles, its lid off"},
+		{"id": "window", "where": "window", "out_h": 6.5, "work": "choose", "work_s": 30.0, "sheet": "shroud", "_doc": "in the showroom's long window from the night after the murder to the funeral's morning: his coffin on its trestles moved to the glass and tilted to the street on wedges, its lid off, a lamp at its head lit by night (OilLamp, `lamp_hours`), the middle sample coffin and the sheeted board moved aside"},
+		{"id": "carried", "where": "carried", "_doc": "carried out on the funeral's morning (`out_h`, before the sheriff's gathers at 8), the lid on, by the undertaker and his help (CoffinCarry, the funeral's bearers) up Church Lane past the church to his grave (`grave_xz` from the sheriff's); unseen, he's there"},
+		{"id": "buried", "where": "grave", "_doc": "buried the same morning: his coffin out of the showroom for good (coffin_out), a fresh mound on the hill once nobody sees it go in. His marker and what he's buried with are #1747's step 4"}
+	],
+	"places": {
+		"trap": {"room": "body_room", "feet": [9.34, 0.0, 10.35], "head": [0.0, 0.0, -1.0], "_doc": "the trap's leaves, along z, his head to the hoist's wall"},
+		"board": {"prop": "cooling_board", "feet": [0.86, 0.715, 0.0], "head": [-1.0, 0.0, 0.0], "hide": ["sheet"], "_doc": "the cooling board's slats, his head on its head block; the board's own stand-in sheet put away while he's on it"},
+		"coffin": {"prop": "coffin", "feet": [0.86, 0.022, 0.0], "head": [-1.0, 0.0, 0.0], "lid": "off", "_doc": "his coffin's floor, head to its shoulder end"},
+		"window": {"at": [10.25, 0.0, 0.5], "facing": 0.0, "tilt_deg": 18.0, "trestles": "display_1", "aside": {"window_2": [5.6, 0.0, 4.95, 90.0], "window_body": [6.9, 0.0, 5.75, 0.0]}, "lamp": [8.95, 0.0, 0.35], "lamp_hours": [17, 7], "_doc": "the long window (3.1 m, sill 0.3 m): his coffin along the glass on display_1's trestles, rolled `tilt_deg` toward the street on two wedges; window_2 to display_1's empty place, the sheeted board against the showroom's back wall; the lamp on a crate at his head. The long window has no blind to raise (none was built: its `drawn` is 0), so it stands open as it does every day"}
+	},
+	"lie_up": 0.11,
+	"ice_blocks": [[-0.55, 0.12, 0.0], [0.0, 0.12, 0.05], [0.55, 0.12, -0.03]],
+	"grave_xz": [3.4, 2.8],
+	"respect_stay": 0.15,
+	"_respect_doc": "following him down (the cellar, while a body's on the board and he's there): his `undertaker.down` line; your respect in his eyes (TownRegard.opinions) at `respect_stay` or more, he lets you stay (`stay`); else he asks you upstairs (`upstairs`) and won't work while you're down there",
+	"pass": {"m": 4.5, "see_m": 9.0, "stop_s": [6.0, 14.0], "away_nerve": 0.35, "stare_nosy": 0.65, "stare_s": [14.0, 22.0], "_doc": "townsfolk walking past the window while he's in it (within `m` of the glass, outside): each stops once a day, turns to it and says his remark by his card's regard of the dead (`likes` him: fond, `ties` enemy or `dislikes`: hard, `owed`: owed), else by his dials (nerve under `away_nerve`: a glance and he walks on; nosy at `stare_nosy`: he stares longer), else plain"},
+	"regard": {
+		"_doc": "How each takes the dead man, from his card (docs/story/people.json): `likes` him, fond; `dislikes` or a tie of `enemy`, hard; `owed`, owed. Everyone else by his dials (`pass`).",
+		"earl": {"barkeep": "fond", "saloon_girl": "fond", "drifter": "owed", "miner": "hard", "cody": "hard"}
+	},
+	"lines": {
+		"status": "PROPOSED (#1984): not in the scripts yet",
+		"undertaker.down": ["This is no place for you, Deputy."],
+		"undertaker.stay": ["Stay, then, if you've the stomach for it. Mind the floor, it's wet."],
+		"undertaker.upstairs": ["Wait upstairs. I'll call you when he's fit to be seen."],
+		"undertaker.step_out": ["I'll move him now, Deputy. Give me the room."],
+		"pass.fond": ["Poor old Earl. Never hurt a soul but at cards.", "He'd leave the dime on the bar. Every time.", "Look at him. Somebody ought to have bought him a better box."],
+		"pass.hard": ["There's your card sharp. Dealt his last.", "Cheated one man too many.", "Don't expect me to take my hat off."],
+		"pass.owed": ["Two dollars he owed me. Well. Keep it, Earl."],
+		"pass.plain": ["That's the one Cody shot.", "They'll have him in the ground by tomorrow noon.", "Nobody can give his other name, I hear.", "Laid out in the window like a ham. That's the custom."],
+		"pass.stare": ["Ball went in by the collarbone, they say. You can't see it.", "Waxy, ain't he. Like a candle."],
+		"pass.away": [""]
+	}
+}

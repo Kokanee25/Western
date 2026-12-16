@@ -1007,19 +1007,25 @@
      "type": "door",
      "at": 2.55,
      "width": 0.81,
-     "height": 2.03
+     "height": 2.03,
+     "leaf": "outward",
+     "_leaf": "#1849: into the room, not across the 1.2 m hall (open into it, a leaf left the hall 0.39 m: the room walker found the family rooms cut off)"
     },
     {
      "type": "door",
      "at": 7.8999999999999995,
      "width": 0.81,
-     "height": 2.03
+     "height": 2.03,
+     "leaf": "outward",
+     "_leaf": "#1849: into the room, not across the 1.2 m hall (open into it, a leaf left the hall 0.39 m: the room walker found the family rooms cut off)"
     },
     {
      "type": "door",
      "at": 12.75,
      "width": 0.81,
-     "height": 2.03
+     "height": 2.03,
+     "leaf": "outward",
+     "_leaf": "#1849: into the room, not across the 1.2 m hall (open into it, a leaf left the hall 0.39 m: the room walker found the family rooms cut off)"
     }
    ]
   },

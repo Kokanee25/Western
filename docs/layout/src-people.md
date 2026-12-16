@@ -530,3 +530,28 @@ the barkeep's morning word; the doctor's word after a missed funeral (`nolaw.doc
   (`run.*` strike the notebook's list, `day1.*`). In `talks_first`: E at the man beats the door behind him
   (PlayerKnock). `FolkDayBook._story_on` skips act men `taken_in` (the sheriff on the cot held the town's
   talk all afternoon). Test `test_day_one.gd`.
+
+**The undertaker's stock** (#1744, the first piece of #1743; `CoffinStock` `src/people/coffin_stock.gd`, `CoffinCarry`
+`src/people/coffin_carry.gd`, data `config/coffin_stock.json`): his showroom's coffins on trestles (undertaker.json's
+U1 `display_*_coffin`) are stock. `claim(dead)`: the dead before him in `dead` (by their facts) claim first; his `prefer`,
+else `stock`'s first free, else `trestles` (the carcass, finished); fact `coffin.<dead>`. `take_out(shop, dead)` marks
+`coffin_out.<prop>` and hands over the prop. `on_dressed` (BuildingFurnishing._dressing, every build) and `sync`
+(SaveGame's story section) put away what's out (hidden, PROCESS_MODE_DISABLED: no collision). `in_showroom` counts.
+CoffinCarry: `fetch` (both to the shop's door; waits up to 60 s if you can see the coffin inside), `carry` (out of
+physics, on their shoulders `shoulder_m` up, feet first; the help held and walked `apart_m` behind, the leader held
+while he falls back), `down` (on the boards). Unseen (men, coffin and grave), it's at the grave. Test `test_funeral_coffin.gd`.
+
+**The body's stages** (#1984, step 1 of #1747; `BodyStages` `src/people/body_stages.gd`, data `config/body_stages.json`,
+`ValleyFolk.stages`): a dead man in `dead` (Earl) the undertaker takes (`FolkDayBook.to_undertaker` calls `take`) is
+kept, not freed: limp, his parts frozen where he's laid (`_lay`: `lay_straight` under a rig, FREEZE_MODE_STATIC); a
+body made of his card if none came (`_restoring` so nobody sees him fall). Stages (fact `body.<dead>`, `when` its start):
+in (the trap's leaves, a sheet), cellar (the cooling board, its stand-in sheet put by, ice), dressed (a shroud to his
+chin), coffined (CoffinStock's claim, lid member hidden), window (coffin and display_1's trestles at the glass, rolled
+`tilt_deg` on two wedges, window_2 and window_body aside, a crate and an OilLamp lit `lamp_hours`), carried (CoffinCarry
+with the funeral's bearers to `grave_xz` off the sheriff's grave), buried (coffin_out, a mound). `_advance`: due by
+`after_h`, `from_h`, `out_h` (the funeral's day); past the funeral's gather, straight to buried. Watched (`room_at`: the
+spec's `rooms` by level; "street" in front of the window) the undertaker's called to the stage's `work` use point
+(`tend` for `work_s`); between rooms only once you're in neither (`undertaker.step_out`). `_down_step`: you in the cellar
+with him and a body there: `undertaker.down`, then stay or upstairs by `TownRegard` respect (`barred`: he won't work).
+`_passers`: folk within `pass.m` outside the window stop once a day (held, faced, `stop_s`), remark by `regard` or dials.
+`sync` after SaveGame's people (`apply_laid`): the save's own Earl found by id and laid again. Test `test_body_stages.gd`.

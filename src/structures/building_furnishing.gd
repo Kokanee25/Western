@@ -421,6 +421,8 @@ func _dressing() -> void:
 		var batch := StaticBatch.new()
 		batch.name = "DressingBatch"
 		bu._furnish.add_child(batch)
+	# The undertaker's coffins as the story has them (#1744): one carried out for a burial isn't back.
+	CoffinStock.on_dressed(bu)
 
 
 func _spawn(id: StringName, at: Vector3, yaw: float) -> KitProp:
