@@ -13,6 +13,9 @@
   "old_graves": [[-8.0, -6.0], [-5.2, -6.4], [-2.4, -6.0], [5.0, -6.2], [8.0, -5.8], [-7.0, 6.5], [-4.0, 6.9]],
   "you_start": {"_doc": "`--mission=funeral`: you on Church Lane below the church, looking up it.", "at": [-64.0, -131.0]},
   "lane": {"_doc": "Church Lane's points (config/valley.json way `church_lane`) added to the folk's places, so the town can walk up and back.", "line": [[0, -60], [0, -95], [-30, -120], [-62, -128], [-85, -165], [-95, -185]], "out": 0},
+  "bearers": ["undertaker", "townsman"],
+  "_bearers": "#1744: the sheriff's coffin is one of the undertaker's showroom coffins (CoffinStock, config/coffin_stock.json): on the morning he and his help (the first two here, mourners both) fetch it at his shop's front door and carry it up Church Lane on their shoulders to `carry_to` ([east, south] of the grave, the leader's place as they set it on the boards); then they go to their places. The service waits for it as it waits for the widow.",
+  "carry_to": [2.0, 1.0],
   "mourners": [
     {"id": "wife", "how": "take", "spot": [0.3, -1.6], "stays": true},
     {"id": "doctor", "how": "take", "spot": [1.4, -1.8], "stays": true},
