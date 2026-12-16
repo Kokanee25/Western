@@ -173,8 +173,8 @@ func step(delta: float) -> void:
 	if not work.is_empty():
 		_work_step(delta)
 	_look -= delta
-	if _look > 0.0:
-		return
+	if _look > 0.0 or SaveGame.load_waits():
+		return  # (a save coming in, #2001: its clock and bodies aren't on yet; no burial starts on the fresh valley's noon)
 	_look = LOOK_EVERY
 	for dead: String in dead_ids():
 		var st := stage_of(dead)

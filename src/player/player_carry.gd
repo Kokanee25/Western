@@ -38,6 +38,8 @@ var last_why := &""
 var _from := Vector3.ZERO
 var _wounds_n := 0
 const LOOK_EVERY := 0.25
+## A man down that a scene wants got up (meta; NoLawCarry's Earl): E takes him even with a glass in hand.
+const RESCUE := &"rescue"
 var _look_t := 0.0
 var _near: HumanBody
 
@@ -78,8 +80,9 @@ func man_here() -> HumanBody:
 		return null
 	if player.seat != null and player.seat.seated():
 		return null
-	if player.drink != null and player.drink.holding():
-		return null  # a glass in your hand: E's for it (#1292)
+	# A glass in your hand: E's for it (#1292), but for a man down a scene wants got up (`RESCUE`, #2001:
+	# by Earl with a glass, E dropped the glass and only the next took him up).
+	var glass := player.drink != null and player.drink.holding()
 	var t := player.tuning
 	var fwd := player.get_forward()
 	fwd.y = 0.0
@@ -89,6 +92,8 @@ func man_here() -> HumanBody:
 	for n: Node in player.get_tree().get_nodes_in_group(&"people"):
 		var m := n as HumanBody
 		if m == null or not is_down(m) or (m.dragged_by != null and m.dragged_by != player):
+			continue
+		if glass and not m.has_meta(RESCUE):
 			continue
 		var at := collar(m)
 		var to := at - player.global_position
@@ -263,6 +268,8 @@ func take(m: HumanBody) -> bool:
 		return false
 	if carrying():
 		_drop(&"another")
+	if player.drink != null and player.drink.holding():
+		player.drink.set_down()  # (the rescue's E, #2001: the glass set down by you, or let fall: its spill and shards kept)
 	him = m
 	him.dragged_by = player
 	_tear_t = 0.0

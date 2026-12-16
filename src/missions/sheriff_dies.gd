@@ -329,12 +329,14 @@ func _physics_process(delta: float) -> void:
 		_runner_step(delta)
 		_after_step(delta)
 		return
+	if _broken_t < 0.0 and _cast_lost():
+		_on_hold_broken(&"cast_gone")
 	if _broken_t >= 0.0:
 		_broken_step()
 		return
-	for m: HumanBody in [doctor, wife, sheriff, runner]:
-		if m != null and is_instance_valid(m):
-			m.wake()
+	for m: Variant in [doctor, wife, sheriff, runner]:
+		if is_instance_valid(m):
+			(m as HumanBody).wake()
 	_hold_poses(delta)
 	_runner_step(delta)
 	var p := player()
@@ -364,6 +366,15 @@ func _physics_process(delta: float) -> void:
 			_by_earl(p)
 		&"room":
 			_room_step(p, delta)
+
+
+## One of its men freed under it (#2001: a load put the town back after the scene had taken them): the
+## scene can't go on with him, so it goes as broken does (he dies on its clock, it ends), never a stall.
+func _cast_lost() -> bool:
+	for m: Variant in [doctor, wife, sheriff]:
+		if typeof(m) == TYPE_OBJECT and not is_instance_valid(m):  # (a freed man reads == null; a null one is TYPE_NIL)
+			return true
+	return false
 
 
 func _hold_poses(delta: float) -> void:
@@ -579,6 +590,7 @@ func _beat_list() -> Array:
 	b.append(["sheriff", "last", voice])
 	b.append(["do", "die", ""])
 	b.append(["doctor", "gone", "any"])
+	b.append(["do", "gone_told", ""])  # (#2001: the notebook writes the death once he's said it)
 	b.append(["wife", "sit", "any"])
 	b.append(["doctor", "acting", "any"])
 	if String(StoryState.get_fact("nolaw.seen_from", "")) == "table":
@@ -615,12 +627,15 @@ func _room_step(p: Player, delta: float) -> void:
 				return
 			if _wait != &"answer" or gesture == null:
 				gesture = HeadGesture.new()
-			var pr: Dictionary = data.get("prompts", {})
-			prompt(String(pr.get(String(b[1]), "")), 12.0 if b[1] == "answer" else float(data.get("hold_wait_s", 12.0)))
+			# (The hold's key is a hint kept up by `_hold_hint` while you wait: "Hold E" only once E will
+			# work there, "closer" till then: #2001, it showed at 2.9 m and E did nothing.)
+			if _wait != &"hold":
+				var pr: Dictionary = data.get("prompts", {})
+				prompt(String(pr.get(String(b[1]), "")), 12.0)
 		"do":
 			_do(String(b[1]))
 		_:
-			var who: HumanBody = {"wife": wife, "doctor": doctor, "sheriff": sheriff}[String(b[0])]
+			var who: Variant = {"wife": wife, "doctor": doctor, "sheriff": sheriff}[String(b[0])]
 			var beat := String(b[1])
 			if beat == "answer":
 				beat = "nod" if answer == "nod" else "shake"
@@ -640,6 +655,7 @@ func _room_step(p: Player, delta: float) -> void:
 func _wait_step(p: Player, delta: float, near: bool) -> void:
 	match _wait:
 		&"hold":
+			_hold_hint(p)
 			if Input.is_action_pressed(&"interact") and claims_use(p):
 				_hold_s += delta
 			_say(doctor, again("hold", _hold_s == 0.0))  # (#1874, 4.4: "Hold him, I said!")
@@ -654,6 +670,19 @@ func _wait_step(p: Player, delta: float, near: bool) -> void:
 				_answered(String(g))
 			elif _wait_t > float(data.get("answer_s", 25.0)):
 				_answered("none")
+
+
+## The hold's key, on the hint's line while it's waited for: what E does from where you stand.
+func _hold_hint(p: Player) -> void:
+	if p == null or p.wounds == null:
+		return
+	var pr: Dictionary = data.get("prompts", {})
+	p.wounds.hint(String(pr.get("hold" if claims_use(p) else "hold_closer", "")), 0.4)
+
+
+## E holds him from here (`hold_m`, by the cot's side): the hint's "Hold E" and `claims_use` agree.
+func hold_reach(p: Player) -> bool:
+	return p != null and cot != null and is_instance_valid(cot) and _flat(p.global_position, cot.global_position) < float(data.get("hold_m_cot", 2.2))
 
 
 func _answered(g: String) -> void:
@@ -676,7 +705,7 @@ func ride_refusal() -> String:
 
 
 func claims_use(p: Player) -> bool:
-	return not done and _wait == &"hold" and p != null and cot != null and _flat(p.global_position, cot.global_position) < 2.2
+	return not done and _wait == &"hold" and hold_reach(p)
 
 
 ## The things done between the lines: the badge, the revolver, his death, the end.
@@ -696,7 +725,7 @@ func _do(what: String) -> void:
 			prompt(String(pr.get("pistol", "")), 4.0)
 			_next_t = t + 2.5
 		"die":
-			var phys := sheriff.physiology if sheriff else null
+			var phys := sheriff.physiology if is_instance_valid(sheriff) else null
 			if phys:
 				# His gut's clock run out: the body's own death (Physiology: gut_wound).
 				phys.gut_seconds = phys.tuning.gut_death_game_hours * phys.tuning.game_hour_seconds
@@ -705,10 +734,15 @@ func _do(what: String) -> void:
 			fact("death.sheriff", String(data.get("sheriff_death", "The sheriff.")))
 			_note("the sheriff dies (%s)" % (String(phys.cause_of_death) if phys else "?"))
 			_next_t = t + 3.0
+		"gone_told":
+			fact("nolaw.gone_told", true)
+			_next_t = t + 0.3
 		"funeral_told":
 			fact("nolaw.funeral_told", true)
 			_next_t = t + 0.3
 		"end":
+			if not StoryState.has_fact("nolaw.gone_told"):
+				fact("nolaw.gone_told", true)  # (broken, or his cast gone: dead all the same, the notebook says so)
 			fact("nolaw.acting", "doctor")
 			_finish(&"done")
 
@@ -733,9 +767,10 @@ func _pace() -> float:
 	return clampf(float(opts.get("pace", 1.0)), 0.05, 4.0)
 
 
-func _say(man: HumanBody, text: String) -> void:
-	if text == "" or man == null or not is_instance_valid(man):
-		return
+func _say(who: Variant, text: String) -> void:
+	if text == "" or not is_instance_valid(who):
+		return  # (untyped: a freed man passed here is skipped, not a script error each frame: #2001)
+	var man := who as HumanBody
 	speak(man, text)
 	_note("%s: %s" % [man.person_id, text])
 
@@ -855,9 +890,10 @@ func _after_step(delta: float) -> void:
 
 
 ## An act's man out of the world back to the folk (a day man to his day), once you can't see him.
-func _gone_unseen(man: HumanBody, id: StringName, seen_m: float) -> bool:
-	if man == null or not is_instance_valid(man) or folk.state.get(id) != &"act":
+func _gone_unseen(who: Variant, id: StringName, seen_m: float) -> bool:
+	if not is_instance_valid(who) or folk.state.get(id) != &"act":
 		return true
+	var man := who as HumanBody
 	if folk._you_see(man.global_position, seen_m):
 		return false
 	if hold != null and man in hold.cast:

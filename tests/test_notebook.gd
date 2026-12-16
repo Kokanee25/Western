@@ -113,8 +113,15 @@ func test_the_slice_has_an_entry_at_every_beat_each_saying_what_next() -> void:
 	check_eq(_top(), "summoned", "_top(), 'summoned'")
 	StoryState.set_fact("nolaw.deputy", true, 2, 8.0)
 	StoryState.set_fact("nolaw.sheriff", "dead", 2, 8.1)
-	check(book.write(2, 8.1), "book.write(2, 8.1)")
+	# (#2001: written when Doc says it, not 2.5 s before; the funeral's hour when he announces it, not 24 s before)
+	check(not book.write(2, 8.1), "his body's died: nothing written till Doc says so")
+	StoryState.set_fact("nolaw.gone_told", true, 2, 8.12)
+	check(book.write(2, 8.12), "Doc's 'He's gone': written")
 	check_eq(_top(), "sheriff_dead", "_top(), 'sheriff_dead'")
+	check(not String(Notebook.written()[0].next).contains("ten o'clock"), "not the funeral's hour before Doc's said it")
+	StoryState.set_fact("nolaw.funeral_told", true, 2, 8.2)
+	check(book.write(2, 8.2), "Doc's announced the funeral: written")
+	check_eq(_top(), "funeral_set", "_top(), 'funeral_set'")
 	var next := String(Notebook.written()[0].next)
 	check(next.contains("ten o'clock") and next.contains("church"), "the funeral's when and where: %s" % next)
 	# Day 3: the funeral.
@@ -130,7 +137,7 @@ func test_the_slice_has_an_entry_at_every_beat_each_saying_what_next() -> void:
 	check(not book.write(3, 14.0), "the funeral's day is free")
 	check(book.write(4, 9.0), "book.write(4, 9.0)")
 	check_eq(_top(), "doc_word", "_top(), 'doc_word'")
-	check_eq(Notebook.written().size(), 13, "every beat written once (#1869: supply day at home, then the road)")
+	check_eq(Notebook.written().size(), 14, "every beat written once (#1869: supply day at home, then the road; #2001: Doc's death and funeral words apart)")
 
 
 func test_left_on_the_road_and_earl_saved_have_their_own_words() -> void:
@@ -203,7 +210,13 @@ func test_earl_dead_at_doc_s_door_after_the_knock_waits_for_doc() -> void:
 	check(String(Notebook.written()[0].next).contains("Doc"), "wait for Doc: %s" % Notebook.written()[0].next)
 	check(not String(book.cued[-1]).contains("breathing"), "never 'he's breathing' after he's dead")
 	_no_sleep("Doc at the door")
-	check(not book.write(1, 22.9), "Doc's lines, his word to carry him in: nothing new")
+	check(not book.write(1, 22.9), "Doc's first lines: nothing new")
+	# (#2001: "Doc's coming to the door" stood after he'd answered: his word for the front room is written.)
+	StoryState.set_fact("nolaw.lay_asked", true, 1, 22.95)
+	check(book.write(1, 22.95), "Doc asks for the front room: written")
+	check_eq(_top(), "lay_asked", "the front room's entry")
+	check(String(Notebook.written()[0].next).contains("front room"), "carry him in: %s" % Notebook.written()[0].next)
+	_no_sleep("Doc's asked for the front room")
 	# Laid in the front room: then the night's over, once.
 	StoryState.set_fact("nolaw.earl", "doctor's", 1, 23.0)
 	StoryState.set_fact("nolaw.carry", "laid", 1, 23.0)

@@ -78,7 +78,10 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
   #1944: `next_by`; the rescue held by `nolaw.carry`/`nolaw.up`; nothing written while `SaveGame.load_waits()`.
   #1970: Earl dead while the carry's on is `earl_died_carrying`/`earl_dead_door` (no sleep till laid or left).
+  #2001: the death at Doc's "gone" (`nolaw.gone_told`), the funeral at his word (`funeral_told`), `lay_asked`.
   Open: the blind run to the funeral (stalls on the T clock at x180, #1873); no entry for the sheriff's clue.
+- **A load (#2001):** nothing starts while `SaveGame.load_waits()`; SheriffDies ends as broken if its cast is freed.
+  `PlayerSeat.up_first`, `PlayerCarry.RESCUE`: the rescue's E over a glass.
 - **Saving by sleeping** (#1154; LAYOUT "src/save"): `SaveGame`, `PlayerSleep`, `ContinueCard`. Open: Harlan's bed (#1126).
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
@@ -86,11 +89,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Scenes that hold their cast** (#1050, `SceneHold`; LAYOUT "src/people"): not the hideout or the funeral.
 - **One cast between the acts** (#1526, `test_cast_holds.gd`): open: the dead aren't in the undertaker's; a save between
   days 1 and 2 loads the folk's own sheriff.
-- **The room walker** (#1849; `docs/walks/README.md`): CI `test_walk_rooms.gd` vs `config/walk_rooms.json` (remake it when a room is meant to change).
-- **Bodies and memory** (#1327): `test_valley` fails past 80% of `max_bodies`.
-- **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`. Stairs: #1733; warm-up: #1624.
-- **No stutter** (#1624, `ShaderWarmup`): `world` 19 s cold; `-- --no-warmup` for bridge runs here.
-- **Lines by their facts** (#1529, `test_wrong_lines.gd`): a wording's `need`.
+- **The room walker** (#1849): `test_walk_rooms.gd` vs `config/walk_rooms.json` (remake it when a room changes).
+- **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`. No stutter: #1624 (`--no-warmup`).
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes every floor after rooms, furniture or routines change.
 
 ## Open problems

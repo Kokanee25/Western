@@ -98,10 +98,10 @@ func vessel_here() -> GlassProp:
 func claims_use(p: Player) -> bool:
 	if p != player:
 		return false
+	if player.carry != null and (player.carry.carrying() or player.carry.near_man() != null):
+		return false  # (a man down for a rescue has E even over a glass in hand: PlayerCarry.man_here, #2001)
 	if holding():
 		return true
-	if player.carry != null and (player.carry.carrying() or player.carry.near_man() != null):
-		return false
 	return vessel_here() != null or bar_here() != null
 
 
@@ -139,7 +139,9 @@ func _e_input(delta: float) -> void:
 	if player.seat != null and player.seat.seated():
 		# Sat (#1284): E takes up a glass set before you; with one in hand, E held throws it and a tap is the
 		# chair's (PlayerSeat).
-		if Input.is_action_just_pressed(&"interact") and not holding():
+		if player.seat.up_first and not player.seat.held():
+			_e_t = -1.0  # (a scene wants you up, #2001: E is the chair's, the glass left or set down)
+		elif Input.is_action_just_pressed(&"interact") and not holding():
 			var v := vessel_here()
 			if v != null:
 				take(v)
@@ -158,8 +160,10 @@ func _e_input(delta: float) -> void:
 	if Input.is_action_just_pressed(&"interact"):
 		_e_t = 0.0
 		_e_for = &"hand" if holding() else (&"glass" if vessel_here() != null else (&"bar" if bar_here() != null else &""))
-		if _e_for != &"hand" and player.carry != null and (player.carry.carrying() or player.carry.man_here() != null):
-			_e_for = &""  # a man down by you has E first (PlayerCarry)
+		if player.carry != null and (player.carry.carrying() or player.carry.man_here() != null):
+			_e_for = &""  # a man down by you has E first (PlayerCarry; with a glass in hand only a rescue's man, #2001)
+		elif player.seat != null and absi(Engine.get_physics_frames() - player.seat.e_used_frame) <= 1:
+			_e_for = &""  # (that press stood you up or sat you: not the glass before the chair as well, #2001)
 	elif _e_t >= 0.0 and Input.is_action_pressed(&"interact"):
 		var was := _e_t
 		_e_t += delta

@@ -41,6 +41,12 @@ var _told_ago := INF  # since "E: sit" was last said (s): not again within SIT_T
 const SIT_TOLD_GAP := 6.0
 var _near: KitProp
 var _stand_soon := false
+## A scene wants you up (#2001: Cody let go of your chair with Earl down; E took up the glass before you,
+## the next E stood you holding it, and near Earl E went to the glass again): E's tap stands you, a glass
+## before you left on the table and one in your hand set down first. Cleared once you're up.
+var up_first := false
+## The physics frame E last stood you or sat you (PlayerDrink doesn't take that press as well).
+var e_used_frame := -1
 
 
 func _ready() -> void:
@@ -156,14 +162,22 @@ func _physics_process(delta: float) -> void:
 		# one set before you, E takes it up.
 		var glass := player.drink != null and player.drink.holding() and seated()
 		if Input.is_action_just_pressed(&"interact"):
-			if glass:
+			if up_first and seated() and not held():
+				if glass:
+					player.drink.set_down()  # (on the table before you; with none there it falls: its spill and shards kept)
+				_e_t = -1.0
+				e_used_frame = Engine.get_physics_frames()
+				use()
+			elif glass:
 				_e_t = 0.0
 			elif not (seated() and player.drink != null and player.drink.vessel_here() != null):
+				e_used_frame = Engine.get_physics_frames()
 				use()  # (a glass set before you sat: E takes it up, PlayerDrink)
 		elif _e_t >= 0.0 and Input.is_action_pressed(&"interact"):
 			_e_t += delta
 		elif _e_t >= 0.0:
 			if _e_t < player.drink.throw_hold_s():
+				e_used_frame = Engine.get_physics_frames()
 				use()
 			_e_t = -1.0
 
@@ -245,6 +259,7 @@ func stand() -> void:
 			c.leave()
 		player.global_position = _clear_spot(c)
 	chair = null
+	up_first = false
 	player.stand_up_from_seat()
 	last = &"stood"
 	stood.emit(c)

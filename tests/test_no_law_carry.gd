@@ -306,6 +306,36 @@ func test_by_a_chair_e_takes_the_man_not_the_seat() -> void:
 	check(not p.seat.seated(), "and didn't sit you down")
 
 
+## A glass in your hand by a man down (#2001: by Earl with the poker glass, E dropped the glass, a shard cut
+## your shin, and only the next E took him up): a man the rescue wants (PlayerCarry.RESCUE) has E, the glass
+## set down by you (or let fall); any other man down, E's still the glass's.
+func test_a_glass_in_hand_by_the_rescue_s_man_e_takes_him_up() -> void:
+	await _at(21.0)
+	var earl := await _downed(&"earl")
+	check(earl != null, "Earl down")
+	if earl == null:
+		return
+	var p := _player()
+	await _by(earl)
+	var g := _folk().service.give_glass(p.global_position + p.get_forward() * 0.3 + Vector3.UP * 0.9, p)
+	check(g != null and p.drink.take(g), "a glass in your hand")
+	p.carry._look_t = 0.0
+	await physics_frames(20)
+	check(p.carry.man_here() == null, "a man down, not the rescue's: E's the glass's (#1292)")
+	check(p.drink.claims_use(p), "the drink has E")
+	earl.set_meta(PlayerCarry.RESCUE, true)
+	p.carry._look_t = 0.0
+	await physics_frames(20)
+	check(p.carry.man_here() == earl, "the rescue's man: E's his (%s)" % p.carry.report())
+	check(not p.drink.claims_use(p), "not the glass's")
+	await _tap_e()
+	await physics_frames(5)
+	check(p.carry.carrying(earl), "one E took him up (%s)" % p.carry.report())
+	check(not p.drink.holding() and p.drink.last in [&"set", &"dropped"], "the glass out of your hand, set down or let fall (%s)" % p.drink.last)
+	check(not g.held, "the glass no longer held")
+	earl.remove_meta(PlayerCarry.RESCUE)
+
+
 ## A man down who could get up (not hurt past standing) doesn't get up off your shoulder while you
 ## stand still with him (#1081: CI, held at a step with Earl still on your shoulder, he rose, you
 ## lost him and he walked home).
