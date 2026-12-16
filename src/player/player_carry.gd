@@ -95,15 +95,8 @@ func man_here() -> HumanBody:
 			continue
 		if glass and not m.has_meta(RESCUE):
 			continue
-		var at := collar(m)
-		var to := at - player.global_position
-		if absf(to.y) > 1.6:
-			continue
-		to.y = 0.0
-		var d := to.length()
+		var d := _grip_m(m, fwd, t.carry_view_deg)
 		if d > t.carry_reach or d >= best_d:
-			continue
-		if d > 0.5 and rad_to_deg(fwd.angle_to(to / d)) > t.carry_view_deg:
 			continue
 		if not reach_clear(player, m):
 			continue
@@ -112,6 +105,39 @@ func man_here() -> HumanBody:
 	if best != null and _door_over(best):
 		return null
 	return best
+
+
+## How far (flat, m) your hands are from the nearest part of him you'd take hold of that's before you (within
+## `view_deg` of `fwd`, or under you within GRIP_UNDER_M), INF if none. Any of them, not only his collar (#1987,
+## the #1980 playtest: stood over Kett at his shot thighs, his neck was 1.4 m off or behind you, and E sat you
+## in the shack's chair instead).
+func _grip_m(m: HumanBody, fwd: Vector3, view_deg: float) -> float:
+	var best := INF
+	for sid: StringName in GRIP_PARTS:
+		var n := m.parts.get(sid) as Node3D
+		if n == null:
+			continue
+		var to := n.global_position - player.global_position
+		if absf(to.y) > 1.6:
+			continue
+		to.y = 0.0
+		var d := to.length()
+		if d >= best:
+			continue
+		if d > GRIP_UNDER_M and rad_to_deg(fwd.angle_to(to / d)) > view_deg:
+			continue
+		best = d
+	if best == INF and m.parts.is_empty():
+		var to := collar(m) - player.global_position
+		to.y = 0.0
+		best = to.length()
+	return best
+
+
+## The parts you'd take a man down by (`_grip_m`): his collar, his body, his thighs.
+const GRIP_PARTS: Array[StringName] = [&"neck", &"chest", &"abdomen", &"pelvis", &"thigh_l", &"thigh_r"]
+## Within this (flat, m) a part's under you, whichever way you face.
+const GRIP_UNDER_M := 0.5
 
 
 ## Your hands can get to him: nothing solid (the world's walls, a shut door) between your eye and one of
@@ -238,7 +264,8 @@ func _physics_process(delta: float) -> void:
 	# The key's hint while it's what E does (#1985, #1850's critic: "E: take him up" showed once for
 	# 1.5 s, "E: put him down" went under the doctor's talk, and he couldn't tell he had him): up while
 	# a man's down by you, or while you have him (not at a door: E bangs on it then).
-	if player.wounds == null or e_claimed():
+	# (#1987: never under a card, when you can't act.)
+	if player.wounds == null or e_claimed() or not player.input_enabled:
 		return
 	if carrying():
 		if player.knock == null or player.knock.door_here().is_empty():

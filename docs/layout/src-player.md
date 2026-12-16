@@ -45,7 +45,8 @@
   `stand`; `read player`'s `seat`.
 - `PlayerCarry` (`player_carry.gd`, #1057; carried, not dragged, Sean 2026-11-18; dials PlayerTuning `carry_*`):
   a tap of E (let go within `carry_tap_s`; held E is a scene's) by a man down (`is_down`: limp or prone, not
-  rising; his collar, `collar()`, within `carry_reach`, in `carry_view_deg` of your view; at a knock door only with
+  rising; the nearest of his `GRIP_PARTS`, collar to thighs, within `carry_reach` and in `carry_view_deg` of your view or
+  under you, `_grip_m`, #1987; its hint kept up while he's in reach, never under a card; at a knock door only with
   the crosshair within `AIM_DEG` of a part of him, else E's the door's and PlayerKnock bangs, #1525; never through a
   wall: `reach_clear`, a clear line on `Layers.WORLD` from your eye to one of `REACH_PARTS`, #1980) takes him up (`take`,
   `dragged_by`, `HumanBody.carried`, a `carry` deed; prone, he goes limp): his abdomen kinematic over your right
@@ -119,7 +120,12 @@
   headway for `nudge_after_s`, `nudge()` (take_push, a stagger; not V's shove, no `shove` deed) and his grumble
   (TownBarks `give_way.nudge`/`give_way.rude`); the `rude_after`-th in `rude_window_s` is a `rude` deed and the
   regard's `manners_jostle`. Meta on a man: `hostile`, `drunk`, `busy`, `no_give_way`. Tests `test_give_way.gd`
-  (Doc in his doorway, a packed saloon B door to bar).
+  (Doc in his doorway, a packed saloon B door to bar). #1987 (`test_no_justice_arrest_walk.gd`): the squeeze goes
+  round a man away from where he's stepping (his spot, or how he's moved since asked: Joe's own brain steps him) and
+  where the way goes on (`_goes_on`), the other side once if pinned on the world (`_on_the_world`); pressed to a wall
+  with no headway (by where you've got to) for `gap_after_s`, `_to_gap` walks you to where the way through starts
+  (`_gap_spot`: back off it up to 1.25 m, along it within `gap_m`, then on through; a loose piece, any RigidBody3D, or a
+  man's blocker isn't a wall). Open: from the kicked leaf's hinge side its open leaf boxes you.
 
 Even steps (#643): `tests/test_walk_steps.gd` walks 30 steps down Main Street headless (each step's
 length to `user://walk_steps.csv`; none over 1.15x the median, no tick's travel over 1.15x). A
