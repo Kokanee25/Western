@@ -224,6 +224,22 @@ func test_he_stoops_under_a_low_beam_not_at_a_wall() -> void:
 	check(not w.ok and w.stooped == 0, "a wall stops him and he doesn't stoop at it (stooped %d frames)" % w.stooped)
 
 
+## He stands still on a flight's middle, no key held, and doesn't slide (Sean on the church's: "slides
+## back down even when jumping onto them").
+func _stands_on(id: String) -> void:
+	var s := _stair(id)
+	if s.is_empty():
+		return
+	var mid: Vector3 = (s[0] + s[1]) * 0.5
+	player.global_position = mid + Vector3.UP * 0.1
+	player.velocity = Vector3.ZERO
+	await physics_frames(20)
+	var at := player.global_position
+	await physics_frames(60)
+	var drift := Vector2(player.global_position.x - at.x, player.global_position.z - at.z).length()
+	check(drift < 0.03, "%s: he stands still on it (slid %.3f m in a second)" % [id, drift])
+
+
 ## The building's doors hung and opened, as the room walker opens them (tools/walk_rooms.gd).
 func _doors_open() -> void:
 	var ds = load("res://src/structures/doors.gd").new()
@@ -243,6 +259,7 @@ func _doors_open() -> void:
 func test_the_churchs_front_steps_and_in_through_its_door() -> void:
 	await _build("church")
 	await _doors_open()
+	await _stands_on("stair/front")
 	await _flight("stair/front")
 	var s := _stair("stair/front")
 	if s.is_empty():
@@ -265,6 +282,7 @@ func test_the_churchs_front_steps_and_in_through_its_door() -> void:
 ## is on the other side).
 func test_saloon_bs_stage_steps() -> void:
 	await _build("saloon_b")
+	await _stands_on("stair/stage")
 	await _flight("stair/stage", false)
 	var s := _stair("stair/stage")
 	if s.is_empty():
