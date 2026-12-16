@@ -267,7 +267,7 @@ func test_a_line_stays_up_long_enough_to_read() -> void:
 	check(PlayerWounds.floor_s(short) >= 1.5, "a short line's floor %.2f s" % PlayerWounds.floor_s(short))
 	check(PlayerWounds.floor_s("one") >= 1.5, "never under 1.5 s")
 	check(PlayerWounds.floor_s(short + " and then hold E on it till it's packed") > PlayerWounds.floor_s(short), "longer for more words")
-	w.hint(short, 0.3)
+	w.say(short, 0.3)
 	var up := 0.0
 	var seen := {}
 	# Four more lines straight after it: the screen holds three; the first isn't pushed off.

@@ -261,6 +261,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	add_to_group(&"valley_folk")
+	add_to_group(&"story_clock")  # (the night's scene: the debug keys' fast clock stops for it, #1985)
 	add_to_group(&"knock_doors")  # its places' doors (PlayerKnock)
 	add_to_group(&"timed_beats")  # what comes due while you ride (RideThere, #1120)
 	add_to_group(&"shout_takers")  # G at the jail's cell: let go (TownLaw, #1433)
@@ -663,6 +664,11 @@ func set_up_no_law(hour: float) -> void:
 
 func room_place() -> StringName:
 	return daybook.room_place()
+
+## The story's next beat for the debug keys' fast clock (DayCycle.story_stop_within, #1985).
+func story_window(_clock: DayCycle) -> Dictionary:
+	return daybook.story_window() if daybook != null else {}
+
 
 func start_murder(options := {}) -> Moment:
 	return daybook.start_murder(options)

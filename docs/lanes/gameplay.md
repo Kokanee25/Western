@@ -28,11 +28,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   #1953, #1957, #1966, #1975; tests `test_no_justice_{arrest,after,leftovers,fight_leftovers}.gd`): the storeroom, the
   walk to the picket line, the ride's card; "quiet" held by any man still up (`still_up_in_it`). Open: C8 (fight hard);
   Kett on a horse and in a cell are cards; words PROPOSED.
-  Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. Every ending closes (#1848, `endings`); a quit man's
-  death is kept (#1865). **The arrest** (#1876, `test_no_justice_arrest.gd`): bound in the storeroom Kett's led out
-  (`store_way`, `OutlawBrain.lead_through`); taken, the walk to the gang's picket line (`horses`), then the ride's card;
-  Joe dressed gets up `joe_up_s` on (`Physiology.brace`). Leftovers fixed: #1953, #1957/#1966, #1975 (`test_no_justice_*`:
-  `still_up_in_it`). Open: C8 (fight hard); Kett on a horse and in a cell are cards; words PROPOSED.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered; nobody carries the body.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
@@ -59,6 +54,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Controls** (#1868; `Controls`, `tests/test_controls.gd`; LAYOUT "src/player"): E only interacts, F kicks, V shoves,
   held Tab looks toward an unseen loud sound (`PlayerNoiseLook`); test keys Ctrl + a letter, only in a debug build or
   with Esc's "Test keys" box (#1873, `Controls.debug_keys`). A line's floor: `PlayerWounds.floor_s`. Open: pad layout.
+  A key's hint has its own line under the talk (#1985, `PlayerWounds.hint`/`hint_up`), up while it's what E does. The
+  test keys' fast clock (Ctrl+T, the hour key) stops at a story's start (`DayCycle.story_stop_within`, group `story_clock`).
 - **Guns carried on the move** (#1885; `GunCarry`, `config/gun_carry.json`). **Locomotion** (#1911-#1961;
   `docs/briefs/locomotion.md`, `config/locomotion.tres`): seven layers, 1-5 first pass; round 4's blind A-D presets
   (`experiments/locomotion/presets/`, Ctrl+6 cycles them). Open: Sean picks (`round4_key.json`), film 1, a jog key.
@@ -83,7 +80,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
   No Law's night is in saloon B's bar room (#1230; `ValleyFolk.floor_under` for its floor).
 - **Scenes that hold their cast** (#1050, `SceneHold`; LAYOUT "src/people"): not the hideout or the funeral.
-- **One cast between the acts** (#1526, `test_cast_holds.gd`): open: a save between days 1 and 2 loads the folk's own sheriff.
 - **One cast between the acts** (#1526, `test_cast_holds.gd`): open: the dead aren't in the undertaker's; a save between
   days 1 and 2 loads the folk's own sheriff.
 - **The room walker** (#1849; `docs/walks/README.md`): CI `test_walk_rooms.gd` vs `config/walk_rooms.json` (remake it when a room is meant to change).
@@ -107,8 +103,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - A collapse that changes with test order: Jolt solves in body-id order and reuses freed ids (#1357, #1755).
 - A man down for no reason: log his `take_blow`s (#1364).
 - A red only CI shows: `python3 tools/run_shard.py --replay-shard=K --run=<id>` (#1412, `--repeat=N`); #1568, #1676.
-- A test placing you: mind E's reach (carry 1.4 m, knock 1.8 m); indoors use `floor_under`, never `ground` (the land under the floor, #1726).
-- A `-s` script `load()`s the game's classes when it runs, never names them (autoloads; tools/walk_rooms.gd), GameQuit too.
 - E is `interact`, never `shove` (V, #1868), in tests and playthrough scripts (`key E`, #1970). Mind E's reach (carry 1.4 m, knock 1.8 m); indoors `floor_under`, never `ground` (#1726).
 - A `-s` script can't build a structure (autoloads): probe through a test or the bridge; it must `load()` GameQuit.
 - Never measure two games at once. `--deterministic` keeps the workers' merges off: threaded crashes need runs without it.

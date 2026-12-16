@@ -605,6 +605,16 @@ func _maybe_murder(h: float) -> void:
 	start_murder({"why": "seated" if seated else "hour"})
 
 
+## The first night's scene for the debug keys (#1985: Ctrl+T's x30 ran past dusk and the scene played
+## with Harlan in the street): from `earliest` to `until`, while it's still to come or on.
+func story_window() -> Dictionary:
+	if not ValleyFolk.murder_auto or vf._murder_data.is_empty() or StoryState.has_fact("nolaw.murder"):
+		return {}
+	var d := vf._murder_data
+	return {"from": float(d.get("earliest", 20.0)), "to": float(d.get("until", 2.0)),
+			"why": String(d.get("clock_stop", "the card game's on at the New Occidental"))}
+
+
 ## You sat at the card table with a hand dealt you, under way (cards in your hand, before the next deal).
 func you_at_hand() -> bool:
 	var p := vf.get_tree().get_first_node_in_group(&"player") as Player if vf.is_inside_tree() else null

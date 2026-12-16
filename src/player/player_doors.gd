@@ -14,7 +14,6 @@ var aimed: DoorLeaf
 var last := &""
 var _look_t := 0.0
 const LOOK_EVERY := 0.2
-var _told: DoorLeaf
 var _push_t := 0.0
 ## A walk into a shut door opens it as a hand would (the dev bridge's `walk`, the playtest and the
 ## critic's walks through doorways, #1849): off in play, where E does.
@@ -81,11 +80,10 @@ func _physics_process(delta: float) -> void:
 		return
 	_look_t = LOOK_EVERY
 	aimed = _aim()
-	if aimed != null and aimed != _told and player.wounds and not _other_e():
-		_told = aimed
+	# Up while you look at it (#1985: the store's glass door "has no prompt": told once, 1.2 s, and
+	# never again while you stood at it); the hint's own line says it once a showing (#1975).
+	if aimed != null and player.wounds and not _other_e():
 		player.wounds.hint("E: %s the door" % ("shut" if not aimed.is_shut() else "open"), 1.2)
-	elif aimed == null:
-		_told = null
 	if pressed and aimed != null and not _other_e():
 		use(aimed)
 
