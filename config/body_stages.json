@@ -1,7 +1,20 @@
 {
-	"_doc": "The body's stages at the undertaker's (#1984; Sean's two additions on #1744; step 1 of #1747, the dead stay dead: built per body so #1747 extends `dead` to everyone the undertaker takes). Each stage is a saved fact (`body.<dead>` = its id, StoryState.when its start) with a visible state built from the shop's own props (config/buildings/undertaker.json's dressing). Watched (you in the room his body or its next place is in, or, for the window, in front of it on the street) the undertaker does it: called out of his day, he walks to the stage's `work` use point and works `work_s` there (pose `tend`: finer motions after the mocap week); a change in one room is made in front of you, a move between rooms once you're in neither (he asks you to step out, once). Unwatched the clock moves it on (`after_h` from the stage's start; the window from `from_h`; carried out on the funeral's morning from `out_h`), as many stages as the hours cover. BodyStages (src/people/body_stages.gd); Earl's coffin is CoffinStock's claim, his carry CoffinCarry's.",
+	"_doc": "The body's stages at the undertaker's (#1984; Sean's two additions on #1744; step 1 of #1747, the dead stay dead: built per body #1747 puts everyone the undertaker takes through it: `_who`). Each stage is a saved fact (`body.<dead>` = its id, StoryState.when its start) with a visible state built from the shop's own props (config/buildings/undertaker.json's dressing). Watched (you in the room his body or its next place is in, or, for the window, in front of it on the street) the undertaker does it: called out of his day, he walks to the stage's `work` use point and works `work_s` there (pose `tend`: finer motions after the mocap week); a change in one room is made in front of you, a move between rooms once you're in neither (he asks you to step out, once). Unwatched the clock moves it on (`after_h` from the stage's start; the window from `from_h`; carried out on the funeral's morning from `out_h`), as many stages as the hours cover. BodyStages (src/people/body_stages.gd); Earl's coffin is CoffinStock's claim, his carry CoffinCarry's.",
 	"building": "undertaker",
-	"dead": ["earl"],
+	"_who": "#1747: everyone the undertaker takes (FolkDayBook.to_undertaker: Earl, and every townsman `_dead_step` takes in) goes through, `never` excepted (the sheriff: his burying is the story's own act). `with_funeral` keep the sheriff's funeral's time (Earl: in the window till its morning, buried before its mourners set out); the rest are buried at their own burial (`burial`).",
+	"never": ["dying_sheriff", "sheriff", "joe"],
+	"with_funeral": ["earl"],
+	"burial": {"_doc": "#1747: each dead man not `with_funeral` is buried `days_after` the day he's taken in (fact burial_due.<dead>), at his own burial (Burial, config/moments/burial.json) from `hours`[0] (its mourners set out `gather_h` before). His coffin waits in the shop till then: in the window if nobody else is in it (one at a time), else where it stands (a made one in the viewing room). Past `hours`[1] with none run, he's buried without one (burial.<dead> = missed).", "days_after": 2, "hours": [15.0, 16.5], "gather_h": 1.0},
+	"talk": {"_doc": "#1747: the town speaks of him (BodyStages.mention, FolkDayBook's talk as you pass, before the barks): for `days` town days from his death, each townsman once, by how he took him (`regard_of`: fond, hard, owed, plain); lines `talk.<kind>`, {name} his short name.", "days": 3},
+	"marker": {"_doc": "#1747: his grave's marker at its head (west, as the yard's): `kit` with his name and his years painted on it (a Label3D `words_up` up, `face_m` off its face). Stand-in lettering: the prop lab's call.", "kit": "headboard", "west_m": 1.1, "face_m": 0.04, "words_up": 0.62, "pixel": 0.0016},
+	"year": 1882,
+	"nobody": "Unknown",
+	"nobody_talk": "the stranger",
+	"with_plain": ["the clothes he stood in"],
+	"_with_doc": "#1747: what he's buried with (grave.<dead>.with, in the save): his card's `owns.pockets` (docs/story/people.json), else `with_plain`. The box lies `box_down_m` under the grave in the Ground (Ground.bury `grave_<dead>`): dug down to, it's found (Events.ground_uncovered) and the town hears of it if anyone saw (TownNews `grave_robbed`).",
+	"box_down_m": 1.4,
+	"plots_xz": [[6.4, 2.8], [9.2, 2.8], [6.4, 5.6], [9.2, 5.6]],
+	"_plots_doc": "where there's no Cemetery (the old street): plots [east, south] of the sheriff's grave; in the valley, the cemetery's free plots (Cemetery.free_plots) not taken",
 	"stages": [
 		{"id": "in", "where": "trap", "after_h": 0.5, "work": "trap", "work_s": 25.0, "sheet": "all", "_doc": "carried in (#1526): on the body room's floor on the trap's shut leaves, the doctor's sheet over him, the hoist's fall over him"},
 		{"id": "cellar", "where": "board", "after_h": 2.0, "work": "ice", "work_s": 40.0, "sheet": "all", "ice": true, "_doc": "lowered through the trap to the cellar, onto the cooling board, ice from the bin in a pan under it (1882: iced and buried quickly, not embalmed)"},
@@ -12,7 +25,8 @@
 		{"id": "buried", "where": "grave", "_doc": "buried the same morning: his coffin out of the showroom for good (coffin_out), a fresh mound on the hill once nobody sees it go in. His marker and what he's buried with are #1747's step 4"}
 	],
 	"places": {
-		"trap": {"room": "body_room", "feet": [9.34, 0.0, 10.35], "head": [0.0, 0.0, -1.0], "_doc": "the trap's leaves, along z, his head to the hoist's wall"},
+		"trap": {"room": "body_room", "feet": [9.34, 0.0, 10.35], "head": [0.0, 0.0, -1.0], "next_m": 0.75, "_doc": "the trap's leaves, along z, his head to the hoist's wall; a second man beside him (`next_m` west)"},
+		"table": {"prop": "embalming_table", "_doc": "#1747: the cooling board's one man's; the next lies on the embalming table, along its long side"},
 		"board": {"prop": "cooling_board", "feet": [0.86, 0.715, 0.0], "head": [-1.0, 0.0, 0.0], "hide": ["sheet"], "_doc": "the cooling board's slats, his head on its head block; the board's own stand-in sheet put away while he's on it"},
 		"coffin": {"prop": "coffin", "feet": [0.86, 0.022, 0.0], "head": [-1.0, 0.0, 0.0], "lid": "off", "_doc": "his coffin's floor, head to its shoulder end"},
 		"window": {"at": [10.25, 0.0, 0.5], "facing": 0.0, "tilt_deg": 18.0, "trestles": "display_1", "aside": {"window_2": [5.6, 0.0, 4.95, 90.0], "window_body": [6.9, 0.0, 5.75, 0.0]}, "lamp": [8.95, 0.0, 0.35], "lamp_hours": [17, 7], "_doc": "the long window (3.1 m, sill 0.3 m): his coffin along the glass on display_1's trestles, rolled `tilt_deg` toward the street on two wedges; window_2 to display_1's empty place, the sheeted board against the showroom's back wall; the lamp on a crate at his head. The long window has no blind to raise (none was built: its `drawn` is 0), so it stands open as it does every day"}
@@ -28,7 +42,7 @@
 		"earl": {"barkeep": "fond", "saloon_girl": "fond", "drifter": "owed", "miner": "hard", "cody": "hard"}
 	},
 	"lines": {
-		"status": "PROPOSED (#1984): not in the scripts yet",
+		"status": "PROPOSED (#1984; window.* and talk.* #1747): not in the scripts yet",
 		"undertaker.down": ["This is no place for you, Deputy."],
 		"undertaker.stay": ["Stay, then, if you've the stomach for it. Mind the floor, it's wet."],
 		"undertaker.upstairs": ["Wait upstairs. I'll call you when he's fit to be seen."],
@@ -38,6 +52,16 @@
 		"pass.owed": ["Two dollars he owed me. Well. Keep it, Earl."],
 		"pass.plain": ["That's the one Cody shot.", "They'll have him in the ground by tomorrow noon.", "Nobody can give his other name, I hear.", "Laid out in the window like a ham. That's the custom."],
 		"pass.stare": ["Ball went in by the collarbone, they say. You can't see it.", "Waxy, ain't he. Like a candle."],
-		"pass.away": [""]
+		"pass.away": [""],
+		"window.fond": ["Oh, {name}. Look at him.", "They might've shut his mouth for him, at least.", "I'll miss him. I'll say it."],
+		"window.hard": ["Well. There's {name}.", "I'll not pretend I'm sorry.", "He had it coming, some would say. I'm one."],
+		"window.owed": ["He owed me. Well."],
+		"window.plain": ["That's {name}, in the window.", "In the ground the day after tomorrow, they say.", "Laid out in the window like a ham. That's the custom."],
+		"window.stare": ["Waxy, ain't he. Like a candle.", "You can't see where it went in."],
+		"window.away": [""],
+		"talk.fond": ["We'll miss {name}. I keep looking for him.", "Did you see {name} laid out? He looked a deal better than he did alive.", "I keep thinking of {name}. That's all."],
+		"talk.hard": ["{name}'s dead, then. I won't be wearing black.", "They're burying {name}. Good riddance, I say, and I'll say it at the grave."],
+		"talk.owed": ["{name} died owing me. Who do I send the bill to now?"],
+		"talk.plain": ["You heard about {name}?", "Shame about {name}.", "They took {name} up the hill. That's another."]
 	}
 }
