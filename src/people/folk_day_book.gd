@@ -1053,6 +1053,9 @@ func _talk_step() -> void:
 			if not l.is_empty() and vf.barks:
 				vf.barks.mark(String(id), String(l[0]), day, vf._ran)
 				vf.barks.hear(who, TownBarks.key_of(String(l[0]), String(l[1])), day)
+		# The town's dead (#1747): a word about one taken to the undertaker's these last days, once a man.
+		if l.is_empty() and vf.stages and calm and pd.has("day") and not (vf.barks and vf.barks.blocked(man.global_position, vf._ran)) and not _story_on():
+			l = vf.stages.mention(id)
 		if l.is_empty() and vf.barks and calm and pd.has("day") and not vf.barks.blocked(man.global_position, vf._ran) and not _story_on() and not _room_night(man):
 			l = vf.barks.pick("pass", bark_ctx(id, man), day, vf._ran)
 		if l.is_empty() or String(l[1]) == "":

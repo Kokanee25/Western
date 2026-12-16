@@ -13,9 +13,12 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   under the crosshair; the doctor leads at your pace. Open: Earl laid on the floor, not "on the table"; carry.street,
   morning.coat and the undertaker's lines unwired; the bridge's `walk` can't route into a building's rooms.
   **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass, sat still. Open: no chair to throw.
-- **The undertaker's** (#1744 `CoffinStock`, `CoffinCarry`; #1984 `BodyStages`, `config/body_stages.json`): coffins are stock; Earl's
-  body kept and staged (trap, ice, shroud, pine box, the window to the funeral's morning, buried), saved facts `body.<dead>`;
-  passers-by remark; "no place for you" by respect. Open: #1747 (every body); lines PROPOSED.
+- **The dead** (#1744 `CoffinStock`, `CoffinCarry`; #1984/#1747 `BodyStages`, `Burial`; `config/body_stages.json`,
+  `config/moments/burial.json`): every body the undertaker takes is kept and staged (trap, ice, shroud, coffin, the
+  window one at a time); Earl buried by the funeral's clock, the rest at their own burial 2 days on (mourners and
+  lines from the cards; strangers `nobody_knew`); marker with name and dates; `grave.<dead>` in the save; the box in
+  the Ground; the town mentions him 3 days. Open: the undertaker can miss his own burial (busy: the box put down
+  unseen); lines PROPOSED. Trap: a burial waits for its hour (tests set the clock).
 - **The first night** (#810; `RoomMurmur`, `LoudmouthBit`): the room's talk at its men; 20:30 the Loudmouth's bit at
   the piano corner; the murder waits for you sat with a hand dealt (fallback 22:00); the bar serves till it runs (#1841). Lines PROPOSED. Open: the dancer
   (stretch).
@@ -31,7 +34,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   death said at once, and once he's dead only a man still fighting holds the fight's end. Open (the #1980 playtest): "E: take
   him up" hard to find over Kett legs shot; stuck in the shack's doorway; Kett still carried after the ride; C8; words PROPOSED.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
-  react.fight*, body_child, kett.meal untriggered; nobody carries the body.
+  react.fight*, body_child, kett.meal untriggered.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
   prisoner (meta `no_let_go`). Lines PROPOSED.
 - **Small happenings** (#993, `TownHappenings`; LAYOUT "src/people"): a dispute and a minor theft, at most two an
