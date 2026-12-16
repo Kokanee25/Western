@@ -244,6 +244,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if answer == "" and state in [&"barred", &"down", &"in", &"knife"] or state == &"horses":
 		_aid_step(p, delta)
+	if ending == "" and state in [&"barred", &"down", &"in", &"knife", &"ask"]:
+		_kett_tend_step(p, delta)
 	_store_step(p)
 	_bound_step()
 	_warning_step()
@@ -1043,6 +1045,9 @@ func claims_use(p: Player) -> bool:
 		return true
 	if not done and state == &"horses" and _kett_wont and _by_kett_wound(p) and (p.carry == null or not p.carry.carrying()):
 		return true  # (#1957: your hands on Kett's wound before the ride)
+	if not done and ending == "" and kett != null and is_instance_valid(kett) and (kett.limp or kett.prone) \
+			and not kett_aided and _hands().by_him(p, float(data.get("aid_reach_m", 2.0))) and (p.carry == null or not p.carry.carrying()):
+		return true  # (#1980: before it's ended, down and bleeding)
 	return not done and answer == "" and joe != null and is_instance_valid(joe) and joe_down() and _by_joe(p)
 
 
@@ -1506,8 +1511,11 @@ var _kett_check_t := -INF
 var _kett_wont := false
 ## His outside bleeds bound by you (E held by his wound for `aid_s`).
 var kett_aided := false
-var _kett_aid_s := 0.0
-var _kett_aid_e := 0.0
+## Your hands on him (#1980: WoundAid, what they do said on the screen).
+var kett_hands: WoundAid
+var _kett_aid_s: float:
+	get:
+		return kett_hands.pressed_s if kett_hands != null else 0.0
 
 
 ## At the horses with Kett bleeding his life away: the screen says so and holds the ride (from the
@@ -1556,66 +1564,53 @@ func _kett_near_down(p: Player) -> bool:
 
 
 func _kett_wound() -> StringName:
-	var ph := kett.physiology
-	var worst: Dictionary = {}
-	for b: Dictionary in ph.bleeds:
-		if b.get("kind", &"ooze") != &"internal" and not b.get(&"bandaged", false) \
-				and (worst.is_empty() or ph.bleed_rate(b) > ph.bleed_rate(worst)):
-			worst = b
-	return StringName(worst.segment) if not worst.is_empty() else &""
+	return _hands().wound() if kett != null and is_instance_valid(kett) else &""
+
+
+func _hands() -> WoundAid:
+	if kett_hands == null or kett_hands.man != kett:
+		kett_hands = WoundAid.new(kett)
+	return kett_hands
 
 
 func _by_kett_wound(p: Player) -> bool:
 	if kett == null or not is_instance_valid(kett) or not kett.physiology.alive or kett_aided:
 		return false
-	var seg := _kett_wound()
-	if seg == &"":
-		return false
-	var n := kett.parts.get(seg) as Node3D
-	var at := n.global_position if n != null else kett.global_position
-	return _flat(p.global_position, at) <= float(data.get("aid_reach_m", 2.0)) and absf(p.global_position.y - at.y) < 2.0
+	return _hands().wound() != &"" and _hands().by_him(p, float(data.get("aid_reach_m", 2.0)))
 
 
 ## E held by his worst outside bleed (past a tap): pressure on it, and in `aid_s` every outside bleed
-## bound (Physiology.bind_up), as Joe's.
+## bound (Physiology.bind_up), as Joe's. #1980: what your hands do is said ("Pressing on his wound...",
+## the bind's line, or that it's inside him and your hands can't stop it).
 func _kett_aid_step(p: Player, delta: float) -> void:
-	var tap_s := p.tuning.carry_tap_s if p.tuning else 0.35
-	var holding := p.input_enabled and Input.is_action_pressed(&"interact") and _by_kett_wound(p) \
-			and (p.carry == null or not p.carry.carrying())
-	if not holding and _kett_aid_e > tap_s:
-		_kett_hands_off()
-	_kett_aid_e = _kett_aid_e + delta if holding else 0.0
-	if _kett_aid_e <= tap_s:
+	if kett_aided or kett == null or not is_instance_valid(kett) or not kett.physiology.alive:
 		return
-	var seg := _kett_wound()
-	if seg != &"":
-		kett.physiology.apply_pressure(seg)
-	_kett_aid_s += delta
-	if _kett_aid_s >= float(data.get("aid_s", 5.0)):
-		bind_kett()
+	match _hands().step(p, delta, float(data.get("aid_reach_m", 2.0)), float(data.get("aid_s", 5.0))):
+		&"pressing":
+			prompt(String(_prompts().get("kett_pressing", "Pressing on his wound...")), 2.5)
+		&"inside":
+			prompt(String(_prompts().get("kett_inside", "")), 4.0)
+		&"bound":
+			bind_kett()
 
 
-## Your hands off his wound (#1966): what isn't bound bleeds on.
-func _kett_hands_off() -> void:
-	for b: Dictionary in kett.physiology.bleeds:
-		if not b.get(&"bandaged", false):
-			b.pressure = false
+## Before it's ended (#1980: tended at the shack, before the door, nothing on the screen): your hands on
+## him whenever he's down and bleeding, not just on the walk to the horses.
+func _kett_tend_step(p: Player, delta: float) -> void:
+	if kett_aided or not kett.physiology.alive or not (kett.limp or kett.prone) or kett.rising:
+		return
+	_kett_aid_step(p, delta)
 
 
-## Every outside bleed of his bound up.
+## Every outside bleed of his bound up; the screen says if that's not enough (#1980: he'd still not last
+## the ride, bleeding inside).
 func bind_kett() -> void:
-	var ph := kett.physiology
-	var segs := {}
-	for b: Dictionary in ph.bleeds:
-		if b.get("kind", &"ooze") != &"internal":
-			segs[StringName(b.segment)] = true
-	for seg: StringName in segs:
-		ph.bind_up(seg)
+	var segs := _hands().bind()
 	kett_aided = true
-	_kett_aid_s = 0.0
 	_kett_wont = false
-	prompt(String(_prompts().get("kett_bound_up", "")), 3.0)
-	_note("Kett's wounds bound (%s)" % ", ".join(segs.keys().map(func(k: StringName) -> String: return String(k))))
+	var enough := not kett_wont_last()
+	prompt(String(_prompts().get("kett_bound_up" if enough else "kett_bound_not_enough", "")), 3.5)
+	_note("Kett's wounds bound (%s; he'd last the ride: %s)" % [", ".join(segs.map(func(k: StringName) -> String: return String(k))), enough])
 
 
 ## The ride's seconds on each of you (RideThere does yours the same): bleeds clot or bleed on.

@@ -68,8 +68,13 @@ func _start() -> NoJusticeCabin:
 	return m
 
 
-## Kett, his right femoral cut, down on the ground (out cold) away from the horses.
+## Kett, his right femoral cut, down on the ground (out cold) away from the horses: out of the shack, as
+## he'd be on the walk (#1980: left in the storeroom, the test bound him through its wall).
 func _kett_down_bleeding(m: NoJusticeCabin) -> void:
+	var out := m.hideout._shack_door(4.0)
+	out.y = NoJusticeHideout._ground(out.x, out.z) + 0.3
+	m.kett.global_position = out
+	await physics_frames(2)
 	var ph := m.kett.physiology
 	ph._add_bleed(&"femoral_artery_r", &"thigh_r", 8.0, &"artery")
 	ph._add_bleed(&"hand_r_cut", &"hand_r", 0.6, &"vein")  # (a hand too: the bridge's `tend` went to it)

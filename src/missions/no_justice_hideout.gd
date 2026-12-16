@@ -618,6 +618,7 @@ func _physics_process(delta: float) -> void:
 			_kett_step(delta)
 		&"fight":
 			_kett_step(delta)
+			_kett_tend_step(p, delta)
 			_joe_aid_step(p, delta)
 			if done:
 				return
@@ -644,6 +645,18 @@ var _joe_aid_e := 0.0
 var joe_aid_s := 0.0
 ## Times you've bound him up in the fight.
 var joe_tended := 0
+
+
+## Bound by you since he went down (his outside bleeds all bound): "Joe's down" isn't said again.
+var joe_bound_down := false
+
+
+## An outside bleed on him not bound up (a new wound since you bound him).
+func joe_wound_open() -> bool:
+	for b: Dictionary in joe.physiology.bleeds:
+		if b.get("kind", &"ooze") != &"internal" and not b.get(&"bandaged", false):
+			return true
+	return false
 
 
 ## His worst outside bleed's part, else his head (out cold), else his chest.
@@ -677,11 +690,17 @@ func _joe_aid_step(p: Player, delta: float) -> void:
 		_joe_down_s = 0.0
 		joe_aid_s = 0.0
 		_joe_aid_e = 0.0
+		joe_bound_down = false
 		return
 	_joe_down_s += delta
 	if not joe_down_for_aid():
 		return
-	if _flat(p.global_position, joe.global_position) < float(data.get("aid_told_m", 8.0)) \
+	# Bound and still down (#1980, the #1975 playtest: "Bound up ... lie low till it's over" and "Joe's
+	# down. Kneel by his wound and hold E." took turns every 12 s for minutes): nothing more for your
+	# hands, so not said again, till a new wound bleeds him.
+	if joe_bound_down and joe_wound_open():
+		joe_bound_down = false
+	if not joe_bound_down and _flat(p.global_position, joe.global_position) < float(data.get("aid_told_m", 8.0)) \
 			and t - _joe_told_t > float(data.get("aid_told_every_s", 12.0)):
 		_joe_told_t = t
 		prompt(String(_prompts().get("joe_down", "Joe's down. Kneel by his wound and hold E.")), 4.0)
@@ -712,13 +731,52 @@ func _joe_aid_step(p: Player, delta: float) -> void:
 	if joe_brain:
 		joe_brain.tended()
 	var up := ph.can_stand()
+	joe_bound_down = true
 	prompt(String(_prompts().get("joe_bound" if up else "joe_bound_down", "")), 3.0)
 	_note("Joe bound up in the fight (%s; can stand %s)" % [", ".join(segs.keys().map(func(k: StringName) -> String: return String(k))), up])
 
 
-## E is your hands on Joe's wound while he's down in the fight and you're by it (no shove on letting go).
+## E is your hands on Joe's wound while he's down in the fight and you're by it (no shove on letting go),
+## or on Kett's (#1980).
 func claims_use(p: Player) -> bool:
+	if not done and state == &"fight" and _kett_tendable() and kett_hands.by_him(p, float(data.get("aid_reach_m", 2.0))):
+		return true
 	return not done and state == &"fight" and joe != null and is_instance_valid(joe) and joe_down_for_aid() and _by_joe_wound(p)
+
+
+# --- Kett down in the fight (#1980) ------------------------------------------------------------
+
+## Your hands on Kett (WoundAid).
+var kett_hands: WoundAid
+## Times you've bound him up here.
+var kett_tended := 0
+
+
+## Down, alive and bleeding: E held by his worst wound is your hands on it.
+func _kett_tendable() -> bool:
+	if kett == null or not is_instance_valid(kett) or not kett.physiology.alive or not (kett.limp or kett.prone) or kett.rising:
+		return false
+	if kett_hands == null or kett_hands.man != kett:
+		kett_hands = WoundAid.new(kett)
+	return kett_hands.needs_hands()
+
+
+## #1980 (the #1975 playtest: 28 s of E at his thigh, nothing on the screen): pressing, bound (or that
+## it's not enough), or that it's inside him, said as your hands do it.
+func _kett_tend_step(p: Player, delta: float) -> void:
+	if not _kett_tendable():
+		return
+	match kett_hands.step(p, delta, float(data.get("aid_reach_m", 2.0)), float(data.get("aid_s", 5.0))):
+		&"pressing":
+			prompt(String(_prompts().get("kett_pressing", "Pressing on his wound...")), 2.5)
+		&"inside":
+			prompt(String(_prompts().get("kett_inside", "")), 4.0)
+		&"bound":
+			var segs := kett_hands.bind()
+			kett_tended += 1
+			var still := kett_hands.inside_rate() > WoundAid.INSIDE_MLS
+			prompt(String(_prompts().get("kett_bound_not_enough" if still else "kett_bound", "")), 3.5)
+			_note("Kett bound up in the fight (%s; still bleeding %.2f ml/s)" % [", ".join(segs.map(func(k: StringName) -> String: return String(k))), kett.physiology.total_bleed_rate()])
 
 
 ## From the camp: on along the trail with Joe, and the card.
@@ -943,6 +1001,33 @@ func _kett_dead() -> void:
 	fact("nojustice.kett", kett_state)
 	if kett_state == DEAD_OUTSIDE and kett_killer == player() and joe.physiology.is_conscious():
 		_say_once(joe, "mine")
+	# Said (#1980, the #1975 playtest: he died three times, bled out in the open and smothered in the
+	# shack, and the screen said nothing): his death and how, on the screen when it comes.
+	_note("Kett dead (%s, %s)" % [kett_state, kett.physiology.cause_of_death])
+	prompt(kett_dead_line(), 6.0)
+
+
+## Kett's death as the screen says it: the red shirt's dead, and how ("" for a cause it doesn't name).
+func kett_dead_line() -> String:
+	var how: Dictionary = (_prompts().get("kett_dead_how", {}) as Dictionary) if _prompts().get("kett_dead_how") is Dictionary else {}
+	var text := String(_prompts().get("kett_dead", "The red shirt's dead."))
+	var why := String(how.get(String(kett.physiology.cause_of_death), ""))
+	return (text + " " + why) if why != "" else text
+
+
+## Kett dead: only a man still fighting you holds the end (#1980: with nothing left to guard, game 1 of
+## the #1975 playtest waited four minutes on Dutch standing calm with his gun 96 m off, who'd lost you).
+func kett_gone() -> bool:
+	return kett_state in [DEAD_OUTSIDE, DEAD_INSIDE]
+
+
+func _holds_the_end(g: Dictionary) -> bool:
+	if not still_up_in_it(g):
+		return false
+	if not kett_gone():
+		return true
+	var b := g.brain as OutlawBrain
+	return b.mood in [OutlawBrain.Mood.FIGHTING, OutlawBrain.Mood.RELOADING]
 
 
 ## A man of the crew yells after him (fight.runs): the nearest still in it.
@@ -988,7 +1073,7 @@ func _fight_step(p: Player, _delta: float) -> void:
 			and (not kett.physiology.can_stand() or not kett.physiology.is_conscious())
 	# Over: every man out of it, or none of them has fired in `quiet_s` and none is still up in it.
 	var quiet := t - maxf(_their_shot_t, alarm_t) > float(data.get("quiet_s", 20.0)) * _pace() \
-			and not crew.any(still_up_in_it)
+			and not crew.any(_holds_the_end)
 	if (crew_out() >= crew.size() or quiet) and kett_settled:
 		if _over_t < 0.0:
 			_over_t = t
