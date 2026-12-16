@@ -203,9 +203,10 @@ func test_the_sheriff_carried_in_through_the_door() -> void:
 
 
 ## 2. Doc's hall (#1944's replay: "Doc's open door blocks his hall"): the front office's door into the
-## hall stands open, and swung into the hall it stood 0.3 m off the hall's east wall, across the
-## surgery's door. Hung into the office (config/buildings/doctor.json): from the street door you walk
-## through the office into the hall and on into the surgery, and down the hall to its end.
+## hall stands open, and hung on its east jamb it stood 0.3 m off the hall's east wall, across the
+## surgery's door. Hung on its west jamb (config/buildings/doctor.json) it lies along the hall's west wall:
+## from the street door you walk through the office into the hall, into the surgery and the dispensary, and
+## down the hall to its end.
 func test_doc_s_hall_is_clear() -> void:
 	await _valley()
 	_clock().set_time(14.0)
@@ -221,14 +222,15 @@ func test_doc_s_hall_is_clear() -> void:
 	var tip: Vector3 = xf * (leaf.hinge + leaf.dir_at(leaf.deg) * leaf.width)
 	var hinge: Vector3 = xf * leaf.hinge
 	var dd := valley.folk.door(&"doctor")
-	check(tip.z > hinge.z, "swung into the office, toward the street (hinge z %.2f, tip z %.2f)" % [hinge.z, tip.z])
+	check(tip.x < dd.x - 0.3 and absf(tip.x - hinge.x) < 0.1, "along the hall's west wall (hinge %s, tip %s)" % [hinge, tip])
 	var front := ds.door_of(&"doctor", dd)
-	for side: Vector3 in [Vector3(1.78, 0, -5.21), Vector3(0.05, 0, -14.0)]:
+	# The surgery's door (east), the dispensary's (west), the hall's end.
+	for side: Vector3 in [Vector3(1.78, 0, -5.21), Vector3(-1.72, 0, -5.81), Vector3(0.05, 0, -14.0)]:
 		_put(dd + Vector3(0, 0, 2.0), dd)
 		if front != null and front.is_shut():
 			ds.open(front, _player())
 		await physics_frames(40)
-		var ok := await _walk([dd + Vector3(-0.045, 0, -3.15), dd + Vector3(-0.02, 0, -4.15), dd + Vector3(0.03, 0, side.z if side.x > 1.0 else -8.5), dd + side])
+		var ok := await _walk([dd + Vector3(-0.045, 0, -3.15), dd + Vector3(-0.02, 0, -4.15), dd + Vector3(0.03, 0, side.z if absf(side.x) > 1.0 else -8.5), dd + side])
 		check(ok, "walked from the street door to %s" % (dd + side))
 
 

@@ -633,7 +633,7 @@
    "ribbon": false
   },
   {
-   "_doc": "The front office's back wall: the way into the hall (a door standing open, into the front office: #1985, swung into the hall it stood 0.3 m off its east wall across the surgery's door), the dispensary's hatch (he hands a bottle through it and takes the money; a counter on its sill, no glass).",
+   "_doc": "The front office's back wall: the way into the hall (a door standing open, hung on its west jamb: #1985, on its east one it stood 0.3 m off the hall's east wall across the surgery's door), the dispensary's hatch (he hands a bottle through it and takes the money; a counter on its sill, no glass).",
    "id": "office_back",
    "line": [
     [
@@ -664,7 +664,8 @@
      "at": 4.61,
      "width": 0.91,
      "height": 2.13,
-     "leaf": "inward"
+     "leaf": "outward",
+     "hinge": "end"
     },
     {
      "type": "hatch",
