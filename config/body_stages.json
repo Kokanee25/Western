@@ -62,6 +62,6 @@
 		"talk.fond": ["We'll miss {name}. I keep looking for him.", "Did you see {name} laid out? He looked a deal better than he did alive.", "I keep thinking of {name}. That's all."],
 		"talk.hard": ["{name}'s dead, then. I won't be wearing black.", "They're burying {name}. Good riddance, I say, and I'll say it at the grave."],
 		"talk.owed": ["{name} died owing me. Who do I send the bill to now?"],
-		"talk.plain": ["You heard about {name}?", "Shame about {name}.", "They took {name} up the hill. That's another."]
+		"talk.plain": ["You heard about {name}?", "Shame about {name}.", "{name}. That's another one gone."]
 	}
 }

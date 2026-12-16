@@ -185,7 +185,10 @@ func test_the_shove_is_news_he_tells_on_and_says_to_your_face() -> void:
 	var w: StringName = s.saw[0]
 	var to_you := news.line_of(w, rid, TownNews.HARLAN)
 	print("  %s to Harlan: %s" % [w, to_you])
-	check(to_you.contains("rancher") and (to_you.begins_with("You") or to_you.begins_with("That was you")), "to your face: you, and whom")
+	# Whom by what the town calls him (#2003: "Don Anselmo"), "the rancher" where it has no name for him.
+	var whom := BodyStages.called_of("rancher")
+	whom = whom if whom != "" else "rancher"
+	check(to_you.contains(whom) and (to_you.begins_with("You") or to_you.begins_with("That was you")), "to your face: you, and whom (%s)" % whom)
 	var his := news.line_of(&"rancher", rid, TownNews.HARLAN)
 	print("  the rancher to Harlan: %s" % his)
 	check(his.contains(" me"), "the man shoved says 'me'")
