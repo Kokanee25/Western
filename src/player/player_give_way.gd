@@ -129,6 +129,8 @@ func _steer(wish: Vector3, delta: float) -> Vector3:
 	var flat := Vector3(wish.x, 0.0, wish.z)
 	if flat.length() < 0.1 or player == null or not player.is_on_floor() or player.ladder != null:
 		_stuck_t = 0.0
+		_gap_t = 0.0
+		_gap_to = Vector3.INF
 		contact = null
 		return wish
 	var way := flat.normalized()
@@ -164,11 +166,13 @@ func _steer(wish: Vector3, delta: float) -> Vector3:
 	if near_man == null:
 		contact = null
 		_stuck_t = 0.0
-		return wish
+		return _to_gap(wish, way, flat.length(), delta)
+	_gap_to = Vector3.INF
 	if near_man != contact:
 		contact = near_man
 		_stuck_t = 0.0
 		_side = 0.0
+		_flipped = false
 		_brush(near_man)
 	var n := near_man.global_position - me
 	n.y = 0.0
@@ -186,10 +190,149 @@ func _steer(wish: Vector3, delta: float) -> Vector3:
 		_stuck_t += delta
 	else:
 		_stuck_t = maxf(_stuck_t - delta, 0.0)
+	# Pinned between him and the world going round him on the side he's stepped to himself (Joe's brain steps him:
+	# #1987, you followed him into the shack's corner), the other side with room: that side, once. (A man who hasn't
+	# moved, in a narrow way, is the gentle push's.)
+	if _stuck_t >= _nudge_after_s * 0.5 and not _flipped and _on_the_world() and _moved_my_way(near_man, tangent) \
+			and _through(player.global_transform, -tangent.normalized() * 0.5, false):
+		_flipped = true
+		_side = -_side
 	if _stuck_t >= _nudge_after_s:
 		_stuck_t = 0.0
 		nudge(near_man, way)
 	return turned.normalized() * flat.length() * _squeeze_pace
+
+
+## Pressed against a wall (or the broken door's leaf or pieces) with a way through a short step off (a doorway
+## you're not lined up on: #1987, the #1980 playtest's ~30 s in the shack's door, out only "by lining up on the
+## door's middle"): no headway for `gap_after_s`, you step to where the way through starts (back off the wall if
+## need be, then along it, within `gap_m`), and your walk carries you on through. None near: the wall stops you as
+## ever (looked for again once you've moved `GAP_AGAIN_M` or turned).
+func _to_gap(wish: Vector3, way: Vector3, stick: float, delta: float) -> Vector3:
+	var me := player.global_position
+	# Headway by where you've got to, not your speed: wedged in a corner the slide has you moving and you don't.
+	var moved := Vector2(me.x - _gap_from.x, me.z - _gap_from.z).length() / maxf(delta, 0.001)
+	_gap_from = me
+	if _gap_to != Vector3.INF:
+		var to := _gap_to - me
+		to.y = 0.0
+		_gap_t += delta
+		if to.length() < GAP_THERE_M or _gap_t > GAP_MOST_S or way.dot(_gap_way_at) < 0.7:
+			_gap_to = Vector3.INF
+			_gap_t = 0.0
+			return wish
+		return to.normalized() * stick
+	if not player.is_on_wall() or player.get_wall_normal().dot(way) > _n("gap_square", 0.2) or moved >= _stuck_mps:
+		_gap_t = 0.0
+		return wish
+	_gap_t += delta
+	if _gap_t < _n("gap_after_s", 0.15):
+		return wish
+	_gap_t = 0.0
+	# Looked for once a spot (none there: a plain wall you're walking into costs one look, not one a beat).
+	if Vector2(me.x - _gap_none_at.x, me.z - _gap_none_at.z).length() < GAP_AGAIN_M and way.dot(_gap_way_at) > 0.9:
+		return wish
+	_gap_way_at = way
+	var at := _gap_spot(way)
+	if at != Vector3.INF:
+		_gap_to = at
+		_gap_none_at = Vector3.INF
+	else:
+		_gap_none_at = me
+	return wish
+
+
+## Where the way through the wall before you starts (INF: none within `gap_m`): a hand or two back off it (pressed
+## to it, in a bay between its studs, by a bracket or behind a leaf, a step along it touches them), a step along
+## it clear, and from there a step on through clear. The nearest first.
+func _gap_spot(way: Vector3) -> Vector3:
+	var side := Vector3(-way.z, 0.0, way.x)
+	var most := _n("gap_m", 0.75)
+	for back_m: float in GAP_BACKS:
+		var back := -way * back_m
+		if not _through(player.global_transform, back):
+			break
+		var xf := player.global_transform.translated(back)
+		var open := {1.0: true, -1.0: true}  # (a side stops at its first step that isn't clear)
+		var at := GAP_STEP_M
+		while at <= most + 0.01 and (open[1.0] or open[-1.0]):
+			for sgn: float in [1.0, -1.0]:
+				if not open[sgn]:
+					continue
+				var off := side * sgn * at
+				if not _through(xf, off):
+					open[sgn] = false
+				elif _through(xf.translated(off), way * (0.45 + back_m)):
+					return xf.origin + off
+			at += GAP_STEP_M
+	return Vector3.INF
+
+
+## A step `aside` from `xf` clear, and from there a metre on along `way`.
+func _goes_on(xf: Transform3D, aside: Vector3, way: Vector3) -> bool:
+	return _through(xf, aside) and _through(xf.translated(aside), way * SQUEEZE_ON_M)
+
+
+const SQUEEZE_ON_M := 1.0
+
+
+## `on` from `xf` is clear of what's fixed (walls, studs, a bracket): loose pieces lying about (the broken door's, its
+## rubble: your walk steps over or shoves them) and, `past_men`, men (asked to give way once they're in your way)
+## don't count.
+func _through(xf: Transform3D, on: Vector3, past_men := true) -> bool:
+	var q := PhysicsTestMotionParameters3D.new()
+	q.from = xf
+	q.motion = on
+	q.margin = player.safe_margin
+	var ex: Array[RID] = []
+	for i in 4:
+		q.exclude_bodies = ex
+		var r := PhysicsTestMotionResult3D.new()
+		if not PhysicsServer3D.body_test_motion(player.get_rid(), q, r):
+			return true
+		var c := r.get_collider()
+		var co := c as CollisionObject3D
+		# A loose piece (a RigidBody3D, frozen asleep or not) or a man (his blocker: he's asked to give way once
+		# he's in your way) isn't a wall; walls, studs and a hung leaf are StaticBody3D of the world.
+		if co == null or not (c is RigidBody3D or past_men and co.get_parent() is HumanBody):
+			return false
+		ex.append(co.get_rid())
+	return false
+
+
+var _gap_t := 0.0
+var _gap_from := Vector3.ZERO
+var _gap_to := Vector3.INF
+var _gap_way_at := Vector3.ZERO
+const GAP_AGAIN_M := 0.1
+var _gap_none_at := Vector3.INF
+const GAP_BACKS: Array[float] = [0.15, 0.3, 0.45, 0.65, 0.85, 1.05, 1.25]
+const GAP_STEP_M := 0.15
+const GAP_THERE_M := 0.08
+const GAP_MOST_S := 3.0
+
+
+## Your walk's against something of the world now (not a man's blocker).
+func _on_the_world() -> bool:
+	for k in player.get_slide_collision_count():
+		var c := player.get_slide_collision(k).get_collider() as Node
+		if c != null and not c.get_parent() is HumanBody and absf(player.get_slide_collision(k).get_normal().y) < 0.5:
+			return true
+	return false
+
+
+var _flipped := false
+
+
+## He's moved `MOVED_M` or more along `side` since he was asked (the way you're going round him).
+func _moved_my_way(man: HumanBody, side: Vector3) -> bool:
+	var from: Vector3 = (aside.get(man, {}) as Dictionary).get("from", Vector3.INF)
+	if from == Vector3.INF:
+		return false
+	return (man.global_position - from).dot(side.normalized()) > MOVED_M
+
+
+const MOVED_M := 0.3
 
 
 ## The man's blocker's radius (HumanBody._new_blocker).
@@ -257,7 +400,7 @@ func _ask(man: HumanBody, way: Vector3) -> void:
 		return
 	stats.asked += 1
 	var pace := _n("step_mps", 1.3) * (_n("drunk_pace", 0.6) if drunk(man) else 1.0)
-	aside[man] = {"t": -react_s(man), "way": way, "spot": Vector3.INF, "refused": false, "pace": pace}
+	aside[man] = {"t": -react_s(man), "way": way, "spot": Vector3.INF, "refused": false, "pace": pace, "from": man.global_position}
 
 
 ## The men stepping aside, this tick: each walks to his spot once his reaction's done (his own walk held), and is
@@ -373,12 +516,32 @@ func _turn_side_on(m: HumanBody, way: Vector3) -> void:
 ## Round him by the side you're on; dead on, the side with more room for you.
 func _pick_side(man: HumanBody, way: Vector3, n: Vector3) -> float:
 	var t := Vector3(-n.z, 0.0, n.x)
+	# He's stepping aside to one side (to his spot, or his own way: Joe's brain steps him), round him by the other
+	# (#1987: in the shack's doorway you both went left, and you were pinned between him and the wall).
+	var e: Dictionary = aside.get(man, {})
+	var spot: Vector3 = e.get("spot", Vector3.INF)
+	var from: Vector3 = e.get("from", Vector3.INF)
+	var going := spot - man.global_position if spot != Vector3.INF else (man.global_position - from if from != Vector3.INF else Vector3.ZERO)
+	going.y = 0.0
+	if going.length() > 0.1:
+		var his := going.dot(t)
+		if absf(his) > 0.1:
+			var s0 := -1.0 if his > 0.0 else 1.0
+			if _goes_on(player.global_transform, t * s0 * 0.5, way) or not _goes_on(player.global_transform, -t * s0 * 0.5, way):
+				return s0
 	var lat := (man.global_position - player.global_position)
 	lat.y = 0.0
 	var cross := way.cross(lat).y
-	if absf(cross) > 0.06:
-		return -1.0 if cross > 0.0 else 1.0
 	var xf := player.global_transform
+	if absf(cross) > 0.06:
+		# Round him on the side away from him, unless that's a wall and the other isn't (#1987: in the shack's
+		# doorway the squeeze turned you into its jamb).
+		# Round him where the way goes on: a step aside clear and a metre on from there (#1987: round Joe on the
+		# hinge side of the kicked door's leaf put you behind it).
+		var s := -1.0 if cross > 0.0 else 1.0
+		if not _goes_on(xf, t * s * 0.5, way) and _goes_on(xf, -t * s * 0.5, way):
+			s = -s
+		return s
 	var l := 0.0 if player.test_move(xf, t * 0.5) else 1.0
 	var r := 0.0 if player.test_move(xf, -t * 0.5) else 1.0
 	return 1.0 if l >= r else -1.0
