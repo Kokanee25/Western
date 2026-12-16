@@ -220,7 +220,10 @@ func _on_spoke(speaker: Node, text: String) -> void:
 	if _held > 0.0:
 		return  # what you're being told matters more than what's said round you
 	# (A man giving up is heard further: #1953's second playtest lost two surrenders from 50 m.)
-	if speaker is Node3D and (speaker as Node3D).global_position.distance_to(player.global_position) < (70.0 if _gives_up(speaker) else 45.0):
+	# Where he is, his body (#2007: Kett carried into town, his root still back at the hideout where he fell, 2 km
+	# off: his lines in town were never shown).
+	var at := FolkDayBook._body_at(speaker as HumanBody) if speaker is HumanBody else (speaker as Node3D).global_position if speaker is Node3D else Vector3.INF
+	if at != Vector3.INF and at.distance_to(player.global_position) < (70.0 if _gives_up(speaker) else 45.0):
 		var who := _name_of(speaker) if speaker is HumanBody else "Someone"
 		# Up as long as he takes to say it (his mouth, FaceSpeech), and a moment more. A man giving up is
 		# kept up over the fight's barks (#1953: "I quit! Don't shoot!" went under three shouts and he
@@ -1107,6 +1110,28 @@ func _law_cue(delta: float) -> void:
 const BIND_LINE := "%s's given up. G: bind him."
 const BOUND_LINE := "%s's bound. He follows you; G again and he waits."
 const BOUND_DOWN_LINE := "%s's bound. He can't walk; E: take him up."
+## After the bind, how long (s) "He follows you" is watched: down in it, it's taken back and BOUND_DOWN_LINE said.
+const BOUND_WATCH_S := 3.0
+var _bound_watch: HumanBody = null
+var _bound_watch_s := 0.0
+
+
+## The bound man watched after "He follows you" (`_arrest`): down, or can't stand, it's put right.
+func _bound_watch_step(delta: float) -> void:
+	if _bound_watch == null:
+		return
+	_bound_watch_s -= delta
+	var h := _bound_watch
+	if not is_instance_valid(h) or _bound_watch_s <= 0.0 or not h.physiology.is_conscious() \
+			or (player.carry != null and player.carry.carrying(h)):
+		_bound_watch = null
+		return
+	if h.physiology.can_stand() and not PlayerCarry.is_down(h):
+		return
+	_bound_watch = null
+	var who := _name_of(h)
+	unsay(BOUND_LINE % who)
+	say(BOUND_DOWN_LINE % who, 4.0, false, true)
 const FOLLOWS_LINE := "(%s follows you.)"
 const WAITS_LINE := "(%s waits. G: he follows.)"
 
@@ -1118,11 +1143,17 @@ func _arrest(h: HumanBody) -> void:
 		return
 	# What G did, on the screen (#1953: the bind showed nothing, and a second G made him wait unseen).
 	var who := _name_of(h)
+	# (Down and can't stand, he follows nobody: #1987's playtest.)
+	var down := not h.physiology.can_stand() or PlayerCarry.is_down(h)
 	if not again:
 		say("\"Hands behind your back.\"", 2.5)
-		# (Down and can't stand, he follows nobody: #1987's playtest.)
-		var down := not h.physiology.can_stand() or PlayerCarry.is_down(h)
 		say((BOUND_DOWN_LINE if down else BOUND_LINE) % who, 4.0, false, true)
+		# Watched a moment on (#2007: bound lying with a ball through his pelvis and thigh, "He follows you": on his way
+		# up or down at that tick): down in it, the line's put right.
+		_bound_watch = null if down else h
+		_bound_watch_s = BOUND_WATCH_S
+	elif down:
+		say(BOUND_DOWN_LINE % who, 3.0, false, true)  # (#2007: no "Come on. Walk." to a man who can't)
 	elif b.follow:
 		say("\"Come on. Walk.\" " + FOLLOWS_LINE % who, 3.0, false, true)
 	else:
@@ -1215,6 +1246,7 @@ func _physics_step(delta: float) -> void:
 	mat.set_shader_parameter(&"throb_t", _throb_t)
 	mat.set_shader_parameter(&"black", clampf(out_cold / 1.5, 0.0, 1.0) if out_cold > 0.0 else clampf((p.shock() - 0.8) * 2.0, 0.0, 0.6))
 	_held = maxf(_held - delta, 0.0)
+	_bound_watch_step(delta)
 	_lines_step(delta)
 	if _hint_time > 0.0:
 		_hint_time -= delta
