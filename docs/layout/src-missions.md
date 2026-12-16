@@ -141,6 +141,8 @@
   #1744: the box is the sheriff's own coffin from the undertaker's showroom (`CoffinStock`, LAYOUT "src/people"):
   `bearers` (the undertaker, the townsman) fetch it at his door and carry it (`CoffinCarry`) to `carry_to`, it's
   set on the boards and lowered; the service waits for it (`gather_s` at most). The PineBox block only off the valley.
+  #1994: a day man indoors on his book (freed as he went in, so not `_waiting` to borrow) is `seize`d at his door:
+  the undertaker in his shop at 14:00 bears his own burials' box.
 - **No Justice's doctor's and camp** (#859, step 2 of #843's plan; `src/missions/no_justice_camp.gd`,
   `NoJusticeCamp`, an `Act`; data `config/moments/no_justice_camp.json`, lines from `docs/scripts/no_justice.json`;
   `tests/test_no_justice_camp.gd`): Joe (`CompanionBrain.make_joe`, `held`: the scene walks him while it's quiet),
