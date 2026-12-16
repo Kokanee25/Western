@@ -24,6 +24,8 @@ var last_by_key := false
 ## A fast clock from T: the game hours it's run fast (back to x1 at config.fast_most_hours).
 var fast_by_key := false
 var fast_hours := 0.0
+## Why the key's fast clock last stopped for a story ("" : it didn't), for the toast (#1985).
+var stopped_for := ""
 var _key_ms := -100000
 var _stop_index := -1
 var _sky_sent := {}  # sky uniform -> the value last sent (see _send_sky)
@@ -77,12 +79,49 @@ func advance(real_seconds: float) -> void:
 	if held:
 		return
 	var hours := real_seconds * time_scale * 24.0 / config.day_length_seconds
+	if fast_by_key and time_scale > 1.0:
+		var stop := story_stop_within(hours)
+		if not stop.is_empty():
+			pass_hours(float(stop.ahead))
+			stop_for_story(String(stop.why))
+			return
 	pass_hours(hours)
 	if fast_by_key and time_scale > 1.0:
 		fast_hours += hours
 		if fast_hours >= config.fast_most_hours:
 			_scale_index = maxi(config.debug_time_scales.find(1.0), 0)
 			_set_scale(1.0, true)
+
+
+## A story's beat the debug keys never run past (#1985: Ctrl+T's x30 from noon played the night's
+## scene without Harlan): the nodes in the group `story_clock` each give their next beat's window,
+## `story_window(clock) -> {"from": hour, "to": hour, "why": text}` ({} : none). Within `hours` game hours
+## ahead: {"ahead": hours to its start (0 inside its window), "why"}; {} if none is so near.
+func story_stop_within(hours: float) -> Dictionary:
+	var best := {}
+	var best_ahead := hours
+	if not is_inside_tree():
+		return best
+	for n: Node in get_tree().get_nodes_in_group(&"story_clock"):
+		if not n.has_method(&"story_window"):
+			continue
+		var w: Dictionary = n.call(&"story_window", self)
+		if w.is_empty():
+			continue
+		var from := float(w.get("from", 0.0))
+		var ahead := 0.0 if FolkDayBook.in_hours(time_of_day, [from, float(w.get("to", from))]) \
+				else fposmod(from - time_of_day, 24.0)
+		if ahead <= best_ahead:
+			best_ahead = ahead
+			best = {"ahead": ahead, "why": String(w.get("why", ""))}
+	return best
+
+
+## The key's fast clock back to x1 at a story's start, and the toast says why (#1985).
+func stop_for_story(why: String) -> void:
+	_scale_index = maxi(config.debug_time_scales.find(1.0), 0)
+	stopped_for = why
+	_set_scale(1.0, true)
 
 
 ## Move the clock on by game hours, announcing each hour and day it crosses.
@@ -119,6 +158,8 @@ func set_time_scale(scale: float) -> void:
 func _set_scale(scale: float, by_key: bool) -> void:
 	time_scale = scale
 	held = false
+	if scale > 1.0:
+		stopped_for = ""
 	fast_by_key = by_key and scale > 1.0
 	fast_hours = 0.0
 	last_by_key = by_key
@@ -159,6 +200,14 @@ func next_hour_stop() -> void:
 	if stops.is_empty():
 		return
 	_stop_index = (_stop_index + 1) % stops.size()
+	var stop := story_stop_within(fposmod(float(stops[_stop_index]) - time_of_day, 24.0))
+	if not stop.is_empty():
+		# Not past a story's start either (#1985): to it, and no further.
+		set_time(time_of_day + float(stop.ahead))
+		stopped_for = String(stop.why)
+		last_by_key = true
+		Events.time_scale_changed.emit(time_scale)
+		return
 	set_time(stops[_stop_index])
 	last_by_key = true
 	Events.time_scale_changed.emit(time_scale)
@@ -166,6 +215,8 @@ func next_hour_stop() -> void:
 
 ## "Time held at 12:00" / "Time x30": the overlay's toast.
 func describe_speed() -> String:
+	if stopped_for != "" and not held and time_scale <= 1.0:
+		return "Time back to x1 at %s: %s" % [get_clock_text(), stopped_for]
 	if held:
 		return "Time held at %s (Ctrl+T to let it run)" % get_clock_text()
 	return "Time running x%s at %s (Ctrl+T: %s)" % [str(time_scale), get_clock_text(),

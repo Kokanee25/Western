@@ -36,7 +36,6 @@ var _lift_from := Transform3D()  # his belly where you took him up from
 var last := &""
 var last_why := &""
 var _from := Vector3.ZERO
-var _told_for: HumanBody
 var _wounds_n := 0
 const LOOK_EVERY := 0.25
 var _look_t := 0.0
@@ -64,7 +63,6 @@ func start_over() -> void:
 	last_why = &""
 	_e_held = 0.0
 	_lift_t = 0.0
-	_told_for = null
 	_near = null
 
 
@@ -258,12 +256,17 @@ func _physics_process(delta: float) -> void:
 		return
 	_look_t = LOOK_EVERY
 	_near = null if carrying() else man_here()
-	var here := _near
-	_told_for = here
-	# Kept up while he's in reach, as the door's is (#1987, the #1980 playtest: said once, from the doorway,
-	# and never again standing over him). PlayerWounds.hint keeps a line that's up and says it once a showing.
-	if here != null and player.wounds and player.input_enabled and not e_claimed():
-		player.wounds.hint("E: take him up", 1.5)
+	# The key's hint while it's what E does (#1985, #1850's critic: "E: take him up" showed once for
+	# 1.5 s, "E: put him down" went under the doctor's talk, and he couldn't tell he had him): up while
+	# a man's down by you, or while you have him (not at a door: E bangs on it then).
+	# (#1987: never under a card, when you can't act.)
+	if player.wounds == null or e_claimed() or not player.input_enabled:
+		return
+	if carrying():
+		if player.knock == null or player.knock.door_here().is_empty():
+			player.wounds.hint("E: put him down", 0.6)
+	elif _near != null:
+		player.wounds.hint("E: take him up", 0.6)
 
 
 ## What E does here: lay him down (unless you're at a door: PlayerKnock bangs on it), or take the man
@@ -298,7 +301,7 @@ func take(m: HumanBody) -> bool:
 		player.weapon.put_away()
 	last = &"took"
 	if player.wounds:
-		player.wounds.say("E: put him down", 1.5)
+		player.wounds.hint("E: put him down", 1.5)
 	Events.deed.emit(player, &"carry", m, collar(m))
 	took.emit(m)
 	return true
