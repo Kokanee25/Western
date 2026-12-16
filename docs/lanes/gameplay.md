@@ -16,7 +16,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **The funeral's coffin** (#1744; `CoffinStock`, `CoffinCarry`): the sheriff's is the showroom's stained coffin, carried up by the
   undertaker and the townsman, one fewer after (saved). Open: no hands on it; Earl's stays in the showroom (the window, #1744's comments).
 - **The first night** (#810; `RoomMurmur`, `LoudmouthBit`): the room's talk at its men; 20:30 the Loudmouth's bit at
-  the piano corner; the murder waits for you sat with a hand dealt (fallback 22:00). Lines PROPOSED. Open: the dancer
+  the piano corner; the murder waits for you sat with a hand dealt (fallback 22:00); the bar serves till it runs (#1841). Lines PROPOSED. Open: the dancer
   (stretch).
 - **The scripts' lines (#1060):** callbacks gated on facts. Left: `docs/scripts/CHANGES.md` (parts 8-9 wait on #1385).
 - **The direction pass** (#1874, `docs/scripts/direction.md`, Script OK #1915): every beat's line in its owner, said
