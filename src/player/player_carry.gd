@@ -89,14 +89,21 @@ func man_here() -> HumanBody:
 	fwd = fwd.normalized()
 	var best: HumanBody = null
 	var best_d := INF
+	var was := near_man()
 	for n: Node in player.get_tree().get_nodes_in_group(&"people"):
 		var m := n as HumanBody
 		if m == null or not is_down(m) or (m.dragged_by != null and m.dragged_by != player):
 			continue
 		if glass and not m.has_meta(RESCUE):
-			continue
-		var d := _grip_m(m, fwd, t.carry_view_deg)
-		if d > t.carry_reach or d >= best_d:
+			continue  # (a glass in hand: only the rescue's man has E over it, #2001)
+		# Your crosshair on him (looking down at him, #2000: from 1.9 m the hint went and E did nothing), any
+		# part of him is before you and he's a step further; the man E was already for is kept a little past
+		# where he'd be found, so the hint doesn't come and go at the edge of your reach.
+		var aimed := _aimed_at(m)
+		var held := m == was
+		var d := _grip_m(m, fwd, 180.0 if aimed else t.carry_view_deg + (HOLD_DEG if held else 0.0))
+		var reach := t.carry_reach + (AIM_STEP_M if aimed else 0.0) + (HOLD_M if held else 0.0)
+		if d > reach or d >= best_d:
 			continue
 		if not reach_clear(player, m):
 			continue
@@ -132,6 +139,29 @@ func _grip_m(m: HumanBody, fwd: Vector3, view_deg: float) -> float:
 		to.y = 0.0
 		best = to.length()
 	return best
+
+
+## Your crosshair's on him: within AIM_DEG of one of his parts (as at a door, `_door_over`).
+func _aimed_at(m: HumanBody) -> bool:
+	if player.camera == null:
+		return false
+	var eye := player.camera.global_position
+	var view := -player.camera.global_basis.z
+	for sid: StringName in GRIP_PARTS:
+		var n := m.parts.get(sid) as Node3D
+		if n == null:
+			continue
+		var to := n.global_position - eye
+		if to.length() > 0.01 and rad_to_deg(view.angle_to(to)) < AIM_DEG:
+			return true
+	return false
+
+
+## Your crosshair on him, he's this much further in reach (m): a step in to him.
+const AIM_STEP_M := 0.6
+## The man E's already for is kept this much further (m) and this much wider of your view (degrees).
+const HOLD_M := 0.3
+const HOLD_DEG := 25.0
 
 
 ## The parts you'd take a man down by (`_grip_m`): his collar, his body, his thighs.
@@ -307,7 +337,9 @@ func take(m: HumanBody) -> bool:
 	if player.weapon:
 		player.weapon.put_away()
 	last = &"took"
+	_near = null
 	if player.wounds:
+		player.wounds.unsay("E: take him up")  # (the bind's "He can't walk; E: take him up.": done, #2000)
 		player.wounds.hint("E: put him down", 1.5)
 	Events.deed.emit(player, &"carry", m, collar(m))
 	took.emit(m)
@@ -405,6 +437,12 @@ func _shoulder(m: HumanBody, on: bool) -> void:
 		var fwd := player.get_forward()
 		fwd.y = 0.0
 		fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3.FORWARD
+		# In front of you if your hands can put him there, else to a side or behind you; with a wall all
+		# round, at your feet (#2000: facing the shack's storeroom partition he was laid on its far side).
+		var face := fwd
+		var put := _put_way(fwd)
+		var near_m := 0.0 if put == Vector3.ZERO else -1.0
+		fwd = put if put != Vector3.ZERO else fwd
 		# Clear of you, all of him: his body hangs down your back as he comes off the shoulder, and
 		# with nothing of you to push him (a limp man goes through you, HumanBody._through_the_player)
 		# a pelvis set 0.7 m out left his chest inside you, to fold back through you (#1092).
@@ -415,17 +453,18 @@ func _shoulder(m: HumanBody, on: bool) -> void:
 		# Laid out straight on his back (#1872), across in front of you where there's room for him: laid
 		# as he hung, the fold turned flat on its side settled as a knot, his legs back over him, an arm
 		# under him (Sean's play, 2026-12-10). Only with no room anywhere is the fold laid as it hung.
-		var along := _lay_way(fwd)
+		var lay := _lay_way(fwd) if near_m < 0.0 else [Vector3.ZERO, 0.0]
+		var along: Vector3 = lay[0]
 		if along != Vector3.ZERO:
 			var up := Vector3.UP
 			var rig := Basis(along.cross(-up).normalized(), along, -up)  # his head along `along`, his front up
 			var mid := m.anatomy.segment_center(&"pelvis").y
-			var at := player.global_position + fwd * (player.tuning.radius + LAY_CLEAR_M + LAY_HALF_W)
+			var at := player.global_position + fwd * (player.tuning.radius + LAY_CLEAR_M + LAY_HALF_W) + along * float(lay[1])
 			m.lay_straight(Transform3D(rig, at - along * mid))
 			ValleyFolk.move_body(m, Vector3(at.x, player.global_position.y, at.z))
 			return
 		var pivot := belly.global_position
-		var turn := Basis(fwd, deg_to_rad(LAY_TURN_DEG))
+		var turn := Basis(face, deg_to_rad(LAY_TURN_DEG))
 		for v: Variant in m.parts.values():
 			var n := v as Node3D
 			if n != null:
@@ -435,28 +474,125 @@ func _shoulder(m: HumanBody, on: bool) -> void:
 		var back := 0.0
 		for v: Variant in m.parts.values():
 			back = minf(back, ((v as Node3D).global_position - from).dot(fwd))
-		var to := player.global_position + fwd * maxf(0.7, player.tuning.radius + LAY_CLEAR_M - back)
+		var far := maxf(0.7, player.tuning.radius + LAY_CLEAR_M - back) if near_m < 0.0 else near_m
+		var to: Vector3
+		# All of him on your side of the walls (#2000: in the storeroom's corner, laid as he hung, his head went
+		# through its back wall): there, else nearer, else to a side or behind you; with no room, at your feet.
+		var spot := _fold_spot(m, from, fwd, far)
+		to = spot if spot != Vector3.INF else player.global_position
 		ValleyFolk.move_body(m, Vector3(to.x, player.global_position.y, to.z))
 
 
-## The way his length goes, laid out in front of you (his head that way): across your view either way,
-## or slanted, the first with a man's length clear of walls both ways from where his hips go; ZERO if none.
-func _lay_way(fwd: Vector3) -> Vector3:
-	var space := player.get_world_3d().direct_space_state if player.is_inside_tree() else null
-	if space == null:
-		return fwd.cross(Vector3.UP).normalized()
-	var mid := player.global_position + fwd * (player.tuning.radius + LAY_CLEAR_M + LAY_HALF_W) + Vector3.UP * 0.3
+## Which way from you he's laid (ZERO: none): `fwd` first, then your sides, then behind you; the first with
+## nothing of the world between you and the far side of him laid there, a hand over the floor.
+func _put_way(fwd: Vector3) -> Vector3:
+	var space := player.get_world_3d().direct_space_state
 	var right := fwd.cross(Vector3.UP).normalized()
-	for d: Vector3 in [-right, right, (fwd - right).normalized(), (fwd + right).normalized(), fwd]:
-		var clear := true
-		for k: float in [1.0, -1.0]:
-			var q := PhysicsRayQueryParameters3D.create(mid, mid + d * k * LAY_HALF_L, Layers.WORLD)
-			if not space.intersect_ray(q).is_empty():
-				clear = false
-				break
-		if clear:
+	var from := player.global_position + Vector3.UP * PUT_UP_M
+	for d: Vector3 in [fwd, right, -right, -fwd]:
+		var far := from + d * (player.tuning.radius + LAY_CLEAR_M + 2.0 * LAY_HALF_W)
+		var q := PhysicsRayQueryParameters3D.create(from, far, Layers.WORLD)
+		q.exclude = [player.get_rid()]
+		if space.intersect_ray(q).is_empty():
 			return d
 	return Vector3.ZERO
+
+
+## Where his hips go laid folded (`from` where they are now, his parts as they'll lie about them): along `fwd` out
+## to `far`, then nearer, then the other ways; the first with every part of him in sight of you a hand over the
+## floor, else the one with the most (#2000: in the storeroom's corner a foot always touches the leaf, and at your
+## feet his legs went through the partition); INF if none has any.
+func _fold_spot(m: HumanBody, from: Vector3, fwd: Vector3, far: float) -> Vector3:
+	var space := player.get_world_3d().direct_space_state
+	var eye := player.global_position + Vector3.UP * PUT_UP_M
+	var right := fwd.cross(Vector3.UP).normalized()
+	var best := Vector3.INF
+	var best_n := 0
+	for d: Vector3 in [fwd, right, -right, -fwd]:
+		var at_m := far
+		while at_m >= -0.01:
+			var to := player.global_position + d * maxf(at_m, 0.0)
+			var n := 0
+			for v: Variant in m.parts.values():
+				var at := (v as Node3D).global_position - from + to
+				at.y = eye.y
+				var out := at - eye
+				at += out.normalized() * FOLD_CLEAR_M if out.length() > 0.01 else Vector3.ZERO  # (its own width past it)
+				var q := PhysicsRayQueryParameters3D.create(eye, at, Layers.WORLD)
+				q.exclude = [player.get_rid()]
+				if space.intersect_ray(q).is_empty():
+					n += 1
+			if n == m.parts.size():
+				return to
+			if n > best_n:
+				best = to
+				best_n = n
+			at_m -= 0.05
+	return best
+
+
+## Laid folded, each part clear of the world this far past its middle (m), so none settles into a wall (the
+## storeroom's corner is 1.28 m deep, the fold ~1.1 m long).
+const FOLD_CLEAR_M := 0.08
+
+
+## How high over the floor `_put_way` looks (m): his body's height lying, over a sill or a floor board's edge.
+const PUT_UP_M := 0.3
+
+
+## The way his length goes, laid out in front of you (his head that way), and how far along it his hips are slid
+## from straight in front of you (m), as [way, slide]: across your view either way, or slanted, the first with a
+## man's length clear of walls both ways from where his hips go, slid along it up to LAY_SLIDE_M to find it (#2006:
+## in the storeroom, 1.4 m deep, its floor 2.4 m clear along it, he was never laid straight from where you stood a
+## hand off its west wall, and folded he went through it); [ZERO, 0] if none.
+func _lay_way(fwd: Vector3) -> Array:
+	var space := player.get_world_3d().direct_space_state if player.is_inside_tree() else null
+	if space == null:
+		return [fwd.cross(Vector3.UP).normalized(), 0.0]
+	var mid := player.global_position + fwd * (player.tuning.radius + LAY_CLEAR_M + LAY_HALF_W) + Vector3.UP * 0.3
+	var right := fwd.cross(Vector3.UP).normalized()
+	var reach := LAY_HALF_L + LAY_SLIDE_M
+	# Across your view, then turned a little either way (#2006: stood a few degrees off square in the storeroom,
+	# across was slanted into its back wall), then slanted, then ahead.
+	var ways: Array[Vector3] = [-right, right]
+	for deg: float in [15.0, -15.0, 30.0, -30.0]:
+		ways.append_array([(-right).rotated(Vector3.UP, deg_to_rad(deg)), right.rotated(Vector3.UP, deg_to_rad(deg))])
+	ways.append_array([(fwd - right).normalized(), (fwd + right).normalized(), fwd])
+	for d: Vector3 in ways:
+		var room := []  # clear along +d (his head's way), then -d (his feet's) (m)
+		for k: float in [1.0, -1.0]:
+			var q := PhysicsRayQueryParameters3D.create(mid, mid + d * k * reach, Layers.WORLD)
+			var hit := space.intersect_ray(q)
+			room.append(reach if hit.is_empty() else mid.distance_to(hit.position))
+		# Straight in front of you, his length's room each way (LAY_HALF_L); slid, his head's and his feet's own
+		# (#2006: the storeroom's floor is 2.08 m clear from its west wall's brace to a sack). The slide s keeps
+		# both ends clear: room[0] - s >= head and room[1] + s >= feet; the least that does.
+		var head := LAY_HALF_L
+		var feet := LAY_HALF_L
+		if minf(float(room[0]), float(room[1])) < LAY_HALF_L:
+			head = LAY_HEAD_M
+			feet = LAY_FEET_M
+		var lo := feet - float(room[1])
+		var hi := float(room[0]) - head
+		if lo > hi:
+			continue
+		var slide := clampf(0.0, lo, hi)
+		if absf(slide) > LAY_SLIDE_M:
+			continue
+		if slide != 0.0 and not _lay_side_clear(space, mid + d * slide, d):
+			continue
+		return [d, slide]
+	return [Vector3.ZERO, 0.0]
+
+
+## Slid along his length, his hips' sides clear (his half-width and a hand each way across it).
+func _lay_side_clear(space: PhysicsDirectSpaceState3D, at: Vector3, d: Vector3) -> bool:
+	var across := d.cross(Vector3.UP).normalized()
+	for k: float in [1.0, -1.0]:
+		var q := PhysicsRayQueryParameters3D.create(at, at + across * k * (LAY_HALF_W + 0.05), Layers.WORLD)
+		if not space.intersect_ray(q).is_empty():
+			return false
+	return true
 
 
 ## Laid down, his nearest part this far (m) past your capsule.
@@ -465,6 +601,11 @@ const LAY_CLEAR_M := 0.15
 ## clear each way from his hips along his length (m: his feet ~0.95 from them, his head ~0.85).
 const LAY_HALF_W := 0.22
 const LAY_HALF_L := 1.05
+## How far along his length his hips may be slid from in front of you to lay him straight (m: a step).
+const LAY_SLIDE_M := 0.9
+## Slid to fit, the room his head and his feet need from his hips along his length (m: ~0.85 and ~0.95, and a hand).
+const LAY_HEAD_M := 0.92
+const LAY_FEET_M := 1.02
 ## Laid down: the hang's fold turned this far onto his side (degrees about your forward).
 const LAY_TURN_DEG := 90.0
 
