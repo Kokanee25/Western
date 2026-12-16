@@ -207,7 +207,7 @@ func _steer(wish: Vector3, delta: float) -> Vector3:
 ## you're not lined up on: #1987, the #1980 playtest's ~30 s in the shack's door, out only "by lining up on the
 ## door's middle"): no headway for `gap_after_s`, you step to where the way through starts (back off the wall if
 ## need be, then along it, within `gap_m`), and your walk carries you on through. None near: the wall stops you as
-## ever, looked at again `GAP_AGAIN_S` later.
+## ever (looked for again once you've moved `GAP_AGAIN_M` or turned).
 func _to_gap(wish: Vector3, way: Vector3, stick: float, delta: float) -> Vector3:
 	var me := player.global_position
 	# Headway by where you've got to, not your speed: wedged in a corner the slide has you moving and you don't.
@@ -228,12 +228,17 @@ func _to_gap(wish: Vector3, way: Vector3, stick: float, delta: float) -> Vector3
 	_gap_t += delta
 	if _gap_t < _n("gap_after_s", 0.15):
 		return wish
-	_gap_t = -GAP_AGAIN_S  # (none found: not looked for again till this has run out)
+	_gap_t = 0.0
+	# Looked for once a spot (none there: a plain wall you're walking into costs one look, not one a beat).
+	if Vector2(me.x - _gap_none_at.x, me.z - _gap_none_at.z).length() < GAP_AGAIN_M and way.dot(_gap_way_at) > 0.9:
+		return wish
+	_gap_way_at = way
 	var at := _gap_spot(way)
 	if at != Vector3.INF:
 		_gap_to = at
-		_gap_way_at = way
-		_gap_t = 0.0
+		_gap_none_at = Vector3.INF
+	else:
+		_gap_none_at = me
 	return wish
 
 
@@ -248,11 +253,16 @@ func _gap_spot(way: Vector3) -> Vector3:
 		if not _through(player.global_transform, back):
 			break
 		var xf := player.global_transform.translated(back)
+		var open := {1.0: true, -1.0: true}  # (a side stops at its first step that isn't clear)
 		var at := GAP_STEP_M
-		while at <= most + 0.01:
+		while at <= most + 0.01 and (open[1.0] or open[-1.0]):
 			for sgn: float in [1.0, -1.0]:
+				if not open[sgn]:
+					continue
 				var off := side * sgn * at
-				if _through(xf, off) and _through(xf.translated(off), way * (0.45 + back_m)):
+				if not _through(xf, off):
+					open[sgn] = false
+				elif _through(xf.translated(off), way * (0.45 + back_m)):
 					return xf.origin + off
 			at += GAP_STEP_M
 	return Vector3.INF
@@ -294,7 +304,8 @@ var _gap_t := 0.0
 var _gap_from := Vector3.ZERO
 var _gap_to := Vector3.INF
 var _gap_way_at := Vector3.ZERO
-const GAP_AGAIN_S := 0.5
+const GAP_AGAIN_M := 0.1
+var _gap_none_at := Vector3.INF
 const GAP_BACKS: Array[float] = [0.15, 0.3, 0.45, 0.65, 0.85, 1.05, 1.25]
 const GAP_STEP_M := 0.15
 const GAP_THERE_M := 0.08

@@ -33,7 +33,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   your hands on them (`WoundAid`), never through a wall (`PlayerCarry.reach_clear`); Kett's death said at once. The walk
   (#1987, `test_no_justice_arrest_walk.gd`): E finds a man down by any of his body (`_grip_m`), `kett_left` when he
   won't come, set down at the ride's card; the doorway (`PlayerGiveWay._to_gap`). Open: C8; words PROPOSED; behind the
-  kicked leaf's hinge side you're boxed in.
+  kicked leaf's hinge side you're boxed in; carrying him in the back room you're stuck (#1987's playtest).
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
