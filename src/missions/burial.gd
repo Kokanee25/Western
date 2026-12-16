@@ -148,6 +148,23 @@ func _cast() -> void:
 var _beats_of: Array = []
 
 
+## (#1994) His bearers first off any call: the undertaker held `called` by his stage work in the shop on
+## the burial's day never came (a called man isn't gathered), and nobody carried the box. The burial
+## outranks the work (it waits for him after, an act having him). Not off the shop's own carry.
+func _gather() -> void:
+	for id: String in data.get("bearers", []):
+		var sid := StringName(id)
+		if id == "" or folk.state.get(sid) != &"called":
+			continue
+		var m := folk.folk_man(sid)
+		if stages.carry != null and m != null and (stages.carry.lead == m or stages.carry.help == m):
+			continue
+		if not stages.work.is_empty() and stages.work.get("man") == m:
+			stages._work_over()
+		folk.roster.call_over(sid)
+	super._gather()
+
+
 func _service_beats() -> Array:
 	return _beats_of
 
