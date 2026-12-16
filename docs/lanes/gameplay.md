@@ -28,11 +28,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   #1953, #1957, #1966, #1975; tests `test_no_justice_{arrest,after,leftovers,fight_leftovers}.gd`): the storeroom, the
   walk to the picket line, the ride's card; "quiet" held by any man still up (`still_up_in_it`). Open: C8 (fight hard);
   Kett on a horse and in a cell are cards; words PROPOSED.
-  Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. Every ending closes (#1848, `endings`); a quit man's
-  death is kept (#1865). **The arrest** (#1876, `test_no_justice_arrest.gd`): bound in the storeroom Kett's led out
-  (`store_way`, `OutlawBrain.lead_through`); taken, the walk to the gang's picket line (`horses`), then the ride's card;
-  Joe dressed gets up `joe_up_s` on (`Physiology.brace`). Leftovers fixed: #1953, #1957/#1966, #1975 (`test_no_justice_*`:
-  `still_up_in_it`). Open: C8 (fight hard); Kett on a horse and in a cell are cards; words PROPOSED.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered; nobody carries the body.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
@@ -67,7 +62,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   path step aside (a doorway: back out), you squeeze round a man at 0.6 pace, a held-forward nudge (no `shove` deed;
   the third in 90 s `rude`). Open: a walking man isn't stopped for you; numbers and grumbles PROPOSED.
 - **Doors** (#1883; `Doors`, `DoorLeaf`, `PlayerDoors`, `config/doors.json`; LAYOUT "src/structures"): every valley
-  leaf swings, latched or locked by hours, saved; E opens/shuts. Open: the jail's cage doors; keys can't be taken.
+  leaf swings, latched or locked by hours, saved; E opens/shuts. The jail's gate and cells are iron leaves (#1995, `cells`
+  key, locked both ways). Open: keys can't be taken; saloon B's corner pair isn't a leaf (`_mission_door` vs an empty `_barred`).
 - **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`; `doors.json` "kick"): a slow, heavy beat;
   one crack that grows; only the hold breaks; any wood cracks; a dressed board split through tears its baize. Open: the
   recordings. Trap: `wait` counts frames.

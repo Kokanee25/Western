@@ -944,19 +944,20 @@
   },
   {
    "id": "party",
-   "_doc": "#1995 (Sean's 4A on #1988; docs/walks/store/sense.md): the party wall down the shop's middle, front to back, so the 55 ft shop reads as a double store, each half a store's usual 27 ft with its own counter, show window and lamp: two stores knocked through. Not bearing (the loft's joists cross it on the beams either side). It stops short of the front, 1.75 m behind the recessed door (clear of its leaf): the entry one lobby to both halves; then one wide arch, 12 ft, cased; then solid to the shop's back wall.",
+   "_doc": "#1995 (Sean's 4A on #1988; docs/walks/store/sense.md): the party wall down the shop's middle, front to back, so the 55 ft shop reads as a double store, each half a store's usual 27 ft with its own counter, show window and lamp: two stores knocked through. Not bearing: the loft's joists cross it on the beams either side, clear of it (`gap`); it stands over a ground-floor joist (x 8.265, the shop's middle less 11 cm), its studs never on a board alone. It stops short of the front, 1.75 m behind the recessed door (clear of its leaf): the entry one lobby to both halves; then one wide arch, 12 ft, cased; then solid to 1.3 m short of the shop's back wall, where its back door (on the same middle line) swings in: a passage to the storeroom for both halves.",
    "line": [
     [
-     8.38,
+     8.265,
      2.95
     ],
     [
-     8.38,
-     10.75
+     8.265,
+     9.45
     ]
    ],
    "partition": true,
    "level": "ground",
+   "gap": 0.02,
    "inside": [
     {
      "side": "-",

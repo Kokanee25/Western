@@ -27,6 +27,10 @@
       "ground/office",
       "ground/sheriff_room",
       "ground/guard_room",
+      "ground/corridor",
+      "ground/cell_1",
+      "ground/cell_2",
+      "ground/cell_3",
       "upper/roof"
     ],
     "hotel": [
@@ -107,6 +111,7 @@
       "ground/body_room",
       "ground/stock_room",
       "ground/his_room",
+      "upper/loft",
       "cellar/cellar"
     ]
   }

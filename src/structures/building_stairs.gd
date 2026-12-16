@@ -267,6 +267,7 @@ func _gallery_rails() -> void:
 func _ladders() -> void:
 	for l: Dictionary in bu.spec.get("ladders", []):
 		if l.get("inside", false):
+			bu.band = int(l.get("band", 2))  # (standing on the ground floor's boards: FORMAT.md "Bands")
 			inside_ladder(bu, l)  # (#1995: the undertaker's, up through the workroom's scuttle)
 			continue
 		if not bu.walls.has(l.wall):
