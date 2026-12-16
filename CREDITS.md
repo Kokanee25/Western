@@ -87,6 +87,10 @@ adds its own lines.
   retargeted onto our rig in `assets/animations/cmu_gait/` (made by `experiments/mocap_walk/`, an experiment, off by default). Since #539 also the library clips in `assets/animations/library/` (a walk, a run, walking
   backwards and sideways, a creeping walk, standing: which take each is in its `manifest.json`),
   by `tools/blender/library_motion.py`, fetched by `tools/blender/fetch_library.sh`.
+  The backward brace uses part of 104_13 (StumbleWalk), converted to additive torso,
+  head and free-arm turns by `experiments/mocap_walk/brace_recoil.py`.
+  The free backward recovery uses the opening of 76_11 (quick large steps backwards),
+  converted into additive turns and step timing by `experiments/mocap_walk/back_step.py`.
 - **Uthana text-to-motion** (`uthana/text-to-motion-diffusion-v2`, run on Replicate under its
   terms by the Studio, 2026-10-24): the card cheat's four clips in `assets/animations/` (a walk,
   a kick, a draw, standing over a man) were generated from text for this project and retargeted

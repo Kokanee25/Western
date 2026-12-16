@@ -379,6 +379,8 @@ var _rig: Node3D
 var _blocker: StaticBody3D
 var _rng := RandomNumberGenerator.new()
 var _flinch := {}  ## segment -> [offset degrees, velocity]
+var _step_stance: StaggerStep
+var _step_shift := Vector3.ZERO
 var _stumble := {}  ## the ball that's taking him down: segment, where on it, direction, momentum
 var _stumble_lean := {}  ## segment -> degrees he's folded by as he stumbles (on top of the pose)
 var _legs_gone := false  ## the stumble ended because his legs gave: no column, his knees go first
@@ -1861,6 +1863,7 @@ const THUMB_ACROSS_SIGN := -1.0
 ## sever_finger), and whether they were set for open hands.
 var _fingers_dirty := true
 var _fingers_open := false
+var _rail_grip := 0.0
 
 
 ## Hands up, the relaxed curl is only this share of itself: the hands open, fingers loose (Sean,
@@ -1872,13 +1875,20 @@ func _pose_fingers() -> void:
 	var open := pose == &"hands_up" and not limp
 	# Nothing to do till a finger node turns (curl_hand) or comes off, or his hands go up or down:
 	# 30 bones' reads a man a tick were ~0.6 ms of the street's 25 townsfolk (#881).
-	if not _fingers_dirty and open == _fingers_open:
+	# Transient rail grip only. Leave the underlying finger nodes alone so
+	# interrupting the stagger restores the occupied or relaxed hand.
+	var hold: StaggerCatch = _stumble.get("catch") if stumbling > 0.0 and not limp else null
+	var grip := (hold.grip if hold.side == "l" else -hold.grip) if hold != null else 0.0
+	if not _fingers_dirty and open == _fingers_open and grip == _rail_grip:
 		return
 	_fingers_dirty = false
 	_fingers_open = open
+	_rail_grip = grip
 	for e: FingerBone in _finger_rig:
 		var gone := not fingers.has(e.fid)
 		var z: float = INF if gone else (finger_bones[e.fid][e.k] as Node3D).rotation.z
+		if not gone and grip * e.sx > 0.0:
+			z = lerpf(z, e.sx * deg_to_rad(17.0 if e.thumb else [13.0, 43.0, 24.0][e.k]), absf(grip))
 		if z == e.z and open == e.open:
 			continue
 		e.z = z
@@ -2127,9 +2137,20 @@ func _physics_step(delta: float) -> void:
 	if not limp:
 		if not pose_ahead:
 			_favour_step(delta)
+		# Sway is a visual offset for one frame only. Never move the collision root.
+		if _step_shift != Vector3.ZERO:
+			_rig.position -= _step_shift
+			_step_shift = Vector3.ZERO
 		_apply_pose(delta, false, pose_ahead)
+		if _step_stance != null:
+			if stumbling > 0.0 or prone or rising or not physiology.can_stand() or not _step_stance.hold(self, delta):
+				_step_stance = null
 		if stumbling > 0.0:
-			pass  # he's going down already
+			var hand: StaggerCatch = _stumble.get("catch")
+			if hand != null:
+				hand.apply(self)
+			elif _stumble.has("step"):
+				(_stumble.step as StaggerStep).apply(self)
 		elif not physiology.can_stand() and not prone and not rising and pose != &"on_back":
 			# (Laid on his back in a bed he stays there, alive or dead: No Law's sheriff, #796.)
 			if _can_crawl():
@@ -4755,7 +4776,7 @@ func _reach_step() -> void:
 ## pose: two-bone IK on the shoulder and elbow, the elbow out and down, then the hand turned to lie
 ## across the hole palm in. False if it's out of his reach. `on_seg`: the part of him it's on, if any
 ## (his neck and trunk take the hand more level).
-func _arm_to(side: String, at: Vector3, n: Vector3, k: float, on_seg := &"", pole_hint := Vector3.ZERO) -> bool:
+func _arm_to(side: String, at: Vector3, n: Vector3, k: float, on_seg := &"", pole_hint := Vector3.ZERO, tangent := Vector3.ZERO) -> bool:
 	var up := pivots.get(StringName("upper_arm_" + side)) as Node3D
 	var fa := pivots.get(StringName("forearm_" + side)) as Node3D
 	var hd := pivots.get(StringName("hand_" + side)) as Node3D
@@ -4767,7 +4788,7 @@ func _arm_to(side: String, at: Vector3, n: Vector3, k: float, on_seg := &"", pol
 	var sh := up.global_position
 	# The hand lies across the hole the way the arm comes to it, along the skin; on his neck and
 	# trunk more level than that (fingers round the side of the neck, not up over his chin).
-	var along := at - sh
+	var along := at - sh if tangent == Vector3.ZERO else tangent
 	var high: bool = on_seg in [&"neck", &"head"]
 	if high:
 		# Up from in front, his fingers round the side of his neck toward the back, elbow down.
@@ -5328,6 +5349,8 @@ func take_blow(collider: Node3D, joules: float, point: Vector3, dir := Vector3.D
 ## The stagger's braking (m/s²): a shove's 0.7 m/s is taken out over about a step back, ~0.25 m in
 ## ~0.7 s (a man's backward recovery steps; numbers to try in experiments/kick_shove).
 const STAGGER_BRAKE := 1.0
+const StaggerStep = preload("res://src/bodies/stagger_step.gd")
+const StaggerCatch = preload("res://src/bodies/stagger_catch.gd")
 ## ... below this (m/s) he's caught it.
 const STAGGER_DONE := 0.05
 ## ... his feet dropping this far below where it began (m: under a stair's riser) and he's gone off
@@ -5369,7 +5392,15 @@ func take_push(point: Vector3, dir: Vector3, momentum: float, joules := 0.0, by:
 	else:
 		var speed := momentum / _body_mass()
 		var sat := String(pose).begins_with("sit")
-		if speed > catch_speed() or prone or rising or flat.length() < 0.2:
+		var limit := catch_speed()
+		var hand: StaggerCatch
+		var straight_down := prone or rising or flat.length() < 0.2
+		if not straight_down and not sat and not carried and dragged_by == null and physiology.can_stand() \
+				and speed >= 0.55 and speed <= limit * 1.22:
+			hand = StaggerCatch.new()
+			if not hand.find(self, flat.normalized(), speed, limit):
+				hand = null
+		if straight_down or (speed > limit and hand == null):
 			go_limp()
 			_tip(dir, momentum, point)
 			brace()
@@ -5381,9 +5412,16 @@ func take_push(point: Vector3, dir: Vector3, momentum: float, joules := 0.0, by:
 			flat = flat.normalized()
 			var local := global_basis.inverse() * flat
 			stumbling = 10.0
+			_stumble_lean.clear()
 			_stumble = {"stagger": true, "seg": seg, "at": (parts[seg] as Node3D).global_transform.affine_inverse() * point,
 					"dir": flat, "given": 0.0, "speed": speed, "from_y": global_position.y,
 					"lean": Vector3(local.z, 0.0, -local.x) * STAGGER_LEAN}
+			if hand != null:
+				_stumble["catch"] = hand
+			elif speed >= 0.45 and local.z > 0.80 and not straight_down and not carried and dragged_by == null and physiology.can_stand():
+				var step := StaggerStep.new()
+				step.start(self, point, speed, limit)
+				_stumble["step"] = step
 			result = &"stagger"
 	var info := {"person": self, "person_id": person_id, "segment": seg, "hits": [], "position": point,
 			"direction": dir, "exit": null, "lodged": false, "kind": &"blow", "harm": harm, "joules": joules,
@@ -5431,7 +5469,13 @@ func _stagger_on(delta: float) -> void:
 	var k := clampf(v / maxf(catch_speed(), 0.1), 0.0, 1.0)
 	for sid: StringName in [&"abdomen", &"chest"]:
 		_stumble_lean[sid] = (_stumble.lean as Vector3) * k * (0.4 if sid == &"abdomen" else 0.6)
-	var way := _stagger_way(dir, v)
+	var hand: StaggerCatch = _stumble.get("catch")
+	if hand != null:
+		v = hand.advance(self, delta, v)
+		if hand.failed:
+			_stagger_down()
+			return
+	var way := _stagger_way(dir, v) if v > 0.0 else &"stop"
 	if way == &"over" or float(_stumble.from_y) - global_position.y > STAGGER_DROP:
 		_stagger_down()
 		return
@@ -5441,12 +5485,20 @@ func _stagger_on(delta: float) -> void:
 	if way == &"stop" or (want.length() > 1e-4 and moved.length() < want.length() * 0.5):
 		# Against something fixed at his hips or above (a rail, the bar, a wall): it stops him there,
 		# on his feet.
-		_stumble.speed = 0.0
-	gait = &"walk"
+		v = 0.0
+	var step: StaggerStep = _stumble.get("step")
+	if step != null and v <= STAGGER_DONE:
+		v = 0.0
+	if step != null:
+		step.advance(self, delta, v)
+	gait = &"walk" if hand == null and step == null else &""
 	move_speed = moved.length() / maxf(delta, 1e-4)
 	_moved_this_tick = true
-	_stumble.speed = v - STAGGER_BRAKE * delta
-	if float(_stumble.speed) <= STAGGER_DONE or limp:
+	_stumble.speed = maxf(0.0, v - STAGGER_BRAKE * delta)
+	if limp or (float(_stumble.speed) <= STAGGER_DONE and (hand == null or hand.done()) and (step == null or step.done())):
+		if step != null and not limp:
+			_step_stance = step
+			step.rest_at(self)
 		stumbling = 0.0
 		_stumble.clear()
 		_stumble_lean.clear()
@@ -6025,6 +6077,11 @@ func drop_gun() -> void:
 ## part keeps the velocity it had (a running man falls on along his run); `push` is added to all
 ## of them (a blast's wind). A hit's own push goes on the part it hit, after (take_bullet).
 func go_limp(push := Vector3.ZERO) -> void:
+	_step_stance = null
+	if _stumble.has("catch") or _stumble.has("step"):
+		stumbling = 0.0
+		_stumble.clear()
+		_stumble_lean.clear()
 	_pose_unlive()
 	if limp:
 		return

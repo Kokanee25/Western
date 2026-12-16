@@ -418,3 +418,113 @@ func test_the_contact_jars_nods_rebounds_and_settles() -> void:
 	check(on.eye > 0.05, "the eye never into the wall (%.2f m off its face)" % on.eye)
 	check(absf(off.nod) < 0.001 and absf(off.sink) < 0.001 and off.back < 0.001, "View kick 0: no jolt (%s)" % [off])
 
+
+
+func test_open_floor_recovery_plants_one_boot_before_the_other() -> void:
+	var man := _man(Vector3.ZERO)
+	await physics_frames(32)
+	var support := (man.pivots.foot_r as Node3D).global_position
+	var lead := man.pivots.foot_l as Node3D
+	var ankle := lead.global_position
+	var height := (man.parts.pelvis as Node3D).global_position.y
+	check_eq(man.take_push(_chest(man) + Vector3(-0.06, 0.03, -0.12), Vector3.BACK, 60.0), &"stagger", "recoverable shove")
+	var step: Variant = man._stumble.get("step")
+	if step == null or step._clip == null:
+		check(false, "standing man has a backward step capture")
+		return
+	check(not man._stumble.has("catch") and step.lead == "l", "no hand catch")
+	check(step._clip.root.is_empty() and step._clip.frames.size() == 43, "no captured root path")
+	await physics_frames(20)
+	check(lead.global_position.y > ankle.y + 0.045, "first boot lifts")
+	check((man.pivots.foot_r as Node3D).global_position.distance_to(support) < 0.01, "other ankle stays planted")
+	await physics_frames(17)
+	var plant := lead.global_position
+	check(plant.z - ankle.z > 0.30, "first step reaches beyond his travel")
+	check((man.parts.pelvis as Node3D).global_position.y < height - 0.065, "his knees take weight")
+	await physics_frames(10)
+	check(lead.global_position.distance_to(plant) < 0.01, "the first boot carries him")
+	check((man.pivots.foot_r as Node3D).global_position.y > support.y + 0.03, "second boot lifts")
+	await physics_frames(48)
+	check(man.stumbling == 0.0 and not man.limp and man._stumble_lean.is_empty(), "back in his stance")
+	check(absf(man.global_position.z - 0.286) < 0.01, "shove determines travel")
+
+
+func test_recovery_reverses_with_hit_side_and_yields_to_ragdoll() -> void:
+	var man := _man(Vector3.ZERO)
+	await physics_frames(20)
+	man.take_push(_chest(man) + Vector3(0.09, 0, 0), Vector3.BACK, 56.0)
+	var step: Variant = man._stumble.get("step")
+	await physics_frames(20)
+	check(step != null and step.lead == "r", "right side steps first")
+	check((man.pivots.foot_r as Node3D).global_position.y > (man.pivots.foot_l as Node3D).global_position.y + 0.02, "right boot is up")
+	man.take_push(_chest(man), Vector3.BACK, 110.0)
+	check(man.limp and man._stumble.is_empty() and man._stumble_lean.is_empty(), "a second impact takes over")
+
+
+func test_open_step_leaves_a_busy_arm_free_of_counter_swing() -> void:
+	var man := _man(Vector3.ZERO)
+	await physics_frames(18)
+	man.take_push(_chest(man), Vector3.BACK, 55.0)
+	for tick in 18:
+		man.reach_to("l", Vector3(-0.23, 1.14, -0.28))
+		await physics_frames(1)
+	check(man._stumble.has("step") and not man._stumble_lean.has(&"upper_arm_l"), "the reach owns that arm")
+
+
+func test_open_floor_fallback_without_library() -> void:
+	var previous := Settings.library_motion
+	Settings.library_motion = false
+	var man := _man(Vector3.ZERO)
+	await physics_frames(20)
+	man.take_push(_chest(man), Vector3.BACK, 55.0)
+	var step: Variant = man._stumble.get("step")
+	check(step != null and step._clip == null, "no motion clip")
+	await physics_frames(95)
+	Settings.library_motion = previous
+	check(not man.limp and man.stumbling == 0.0 and man.position.z > 0.2, "fallback completes")
+
+
+func test_open_floor_hit_arm_folds_before_the_balance_arm() -> void:
+	var a := _man(Vector3(-2, 0, 0))
+	var b := _man(Vector3(2, 0, 0))
+	await physics_frames(26)
+	a.take_push(_chest(a) + Vector3(-0.07, 0.03, -0.12), Vector3.BACK, 60.0)
+	b.take_push(_chest(b) + Vector3(0.07, 0.03, -0.12), Vector3.BACK, 60.0)
+	await physics_frames(12)
+	for man: HumanBody in [a, b]:
+		var near := "l" if man == a else "r"
+		var far := "r" if man == a else "l"
+		var fold: Vector3 = man._stumble_lean.get("forearm_" + near, Vector3.ZERO)
+		var other: Vector3 = man._stumble_lean.get("forearm_" + far, Vector3.ZERO)
+		check(fold.x > other.x + 10.0, "elbow folds first on " + near)
+		check(absf(other.x) < 5.0, "opposite arm waits")
+	await physics_frames(23)
+	for man: HumanBody in [a, b]:
+		var far := "r" if man == a else "l"
+		var open: Vector3 = man._stumble_lean.get("upper_arm_" + far, Vector3.ZERO)
+		check(absf(open.z) > 20.0, "far arm now counters the lean")
+	await physics_frames(55)
+	for man: HumanBody in [a, b]:
+		check(not man.limp and man.stumbling == 0.0 and man._stumble_lean.is_empty(), "no stale offsets")
+
+
+func test_stagger_support_holds_until_move() -> void:
+	var man := _man(Vector3.ZERO)
+	await physics_frames(32)
+	man.take_push(_chest(man) + Vector3(-0.06, 0.03, -0.12), Vector3.BACK, 60.0)
+	await physics_frames(36)
+	var anchor := (man.pivots.foot_l as Node3D).global_position
+	var belt := (man.parts.pelvis as Node3D).global_position
+	check(belt.x < -0.035, "mass crosses onto stepping leg")
+	await physics_frames(25)
+	var trail := (man.pivots.foot_r as Node3D).global_position
+	for tick in 64:
+		await physics_frames(1)
+		check((man.pivots.foot_l as Node3D).global_position.distance_to(anchor) < 0.012, "first plant holds")
+		check((man.pivots.foot_r as Node3D).global_position.distance_to(trail) < 0.012, "second plant holds")
+	check(man.stumbling == 0.0 and man._step_stance != null, "free to act while planted")
+	check(man._step_shift.is_zero_approx(), "no accumulated sideways drift")
+	for tick in 14:
+		man.walk_to(Vector3(0, 0, -3), 1.0, 1.0 / 60.0)
+		await physics_frames(1)
+	check(man._step_stance == null, "walking takes over")

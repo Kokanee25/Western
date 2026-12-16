@@ -127,6 +127,13 @@ static func preload_clips() -> void:
 			_means[k] = _mean_turns(c)
 	for k: StringName in _clips:
 		_native_add(k, _clips[k])
+	# Only a live recovery samples these additive turns. Skip gait registration.
+	var step := MotionClip.load_clip(&"back_step")
+	if step != null and not step.frames.is_empty():
+		_clips[&"back_step"] = step
+	var recoil := MotionClip.load_clip(&"brace_recoil")
+	if recoil != null and not recoil.frames.is_empty():
+		_clips[&"brace_recoil"] = recoil
 
 
 ## Each arm joint's mean turn over the clip (a normalised sum, the signs lined up with the first).
@@ -263,7 +270,9 @@ func now(body: HumanBody, delta: float) -> Dictionary:
 ## builds the frame from them in script, PoseCore natively (`HumanBody._pose_native_job`).
 func plan(body: HumanBody, delta: float) -> MotionClip:
 	switched = false
-	var off: bool = body.limp or body.prone or body.rising or body.stumbling > 0.0 or body.dragged_by != null \
+	# Preserve the idle stance under a brace or recovery step. The boots plant in world space.
+	var bracing := body.stumbling > 0.0 and (body._stumble.has("catch") or body._stumble.has("step"))
+	var off: bool = body.limp or body.prone or body.rising or (body.stumbling > 0.0 and not bracing) or body.dragged_by != null \
 			or body.gait == &"limp" or body.gait == &"crawl"
 	var armed: bool = body.held_gun != null and not body.gun_holstered
 	var moving: bool = body.move_speed >= MOVE_FROM and (body.gait == &"walk" or body.gait == &"run")
@@ -299,7 +308,8 @@ func plan(body: HumanBody, delta: float) -> MotionClip:
 		_phase = fposmod(_phase + delta * body.move_speed / maxf(stride, 0.1), 1.0)
 		at = _phase * length
 	else:
-		_t += delta
+		if not bracing:
+			_t += delta
 		at = fposmod(_t, length) if c.loop and length > 0.0 else minf(_t, length)
 	if force_at >= 0.0:
 		at = minf(force_at, length)
