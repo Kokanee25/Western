@@ -111,6 +111,15 @@
   `-- --world=valley --mission=sheriff_dies [--care=..]` or `moment sheriff_dies set_up=1 care=..`.
   #1526: Earl went to the undertaker's overnight, so the doctor's `body` line is said at the door
   (`door_lines`); after the death, `_after_step` (the body to the undertaker's, `nolaw.sheriff_body`).
+- **A burial** (#1747; `src/missions/burial.gd`, `Burial extends Funeral`; data `config/moments/burial.json`; test
+  `tests/test_dead_stay_dead.gd`): every dead townsman not buried with the sheriff's funeral, started by
+  `BodyStages._burial_step` on his `burial_due.<dead>` day (one at a time, `ValleyFolk.burial`; past its hours
+  unseen, buried without one). `_cast` builds the data from his card (docs/story/people.json): mourners (the speakers
+  of `if_dies.lines`, family/friend ties, likes, who holds him fond; alive with a day; `most`, `spots`), the preacher
+  (`churchman`), the undertaker and a bearer (`bearers_from`); beats prayer, lower, commit, his card's lines by who
+  came, amen (`_service_beats`, Funeral's hook); a stranger, rider or outlaw (`if_dies.card` or no lines) gets
+  `nobody_knew`'s. `_carry_for` his claimed coffin; `_tally` burial.<dead> and grave.<dead>.mourners; `_fill` ->
+  `BodyStages.to_buried` (mound and marker).
 - **The funeral** (#868, No Law beat 6; `src/missions/funeral.gd`, `Funeral`, an `Act`; data
   `config/moments/funeral.json`; `tests/test_funeral.gd`): started by `ValleyFolk._funeral_step` the day after
   nolaw.sheriff = dead (`days_after`, `hours`; before it nolaw.funeral_due = tomorrow / today, which the
