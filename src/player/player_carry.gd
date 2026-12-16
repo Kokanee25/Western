@@ -100,11 +100,42 @@ func man_here() -> HumanBody:
 			continue
 		if d > 0.5 and rad_to_deg(fwd.angle_to(to / d)) > t.carry_view_deg:
 			continue
+		if not reach_clear(player, m):
+			continue
 		best = m
 		best_d = d
 	if best != null and _door_over(best):
 		return null
 	return best
+
+
+## Your hands can get to him: nothing solid (the world's walls, a shut door) between your eye and one of
+## the parts you'd take hold of (#1980, the #1975 playtest: E took Kett up through the barred shack's
+## siding, the door never kicked). Any of them will do: a man lying against a wall is reached by his chest.
+static func reach_clear(p: Player, m: HumanBody) -> bool:
+	for sid: StringName in REACH_PARTS:
+		var n := m.parts.get(sid) as Node3D
+		# (A hand's width over him: the ground he lies on isn't between, a wall still is.)
+		if n != null and point_clear(p, n.global_position + Vector3.UP * REACH_OVER_M):
+			return true
+	return false
+
+
+## Nothing solid between your eye and `at` (the world's layer).
+static func point_clear(p: Player, at: Vector3) -> bool:
+	if p == null or not p.is_inside_tree():
+		return false
+	var eye := p.camera.global_position if p.camera != null else p.global_position + Vector3.UP * 1.5
+	var q := PhysicsRayQueryParameters3D.create(eye, at, Layers.WORLD)
+	q.exclude = [p.get_rid()]
+	return p.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+## How far over a part `reach_clear` aims (m): #1980's first try aimed at the part and the ground under
+## a man lying in the dirt was "between" (test_no_justice_loose_ends).
+const REACH_OVER_M := 0.3
+## The parts `reach_clear` looks for (the collar's and the body's).
+const REACH_PARTS: Array[StringName] = [&"neck", &"chest", &"abdomen", &"pelvis", &"head"]
 
 
 ## At a door (PlayerKnock's, worth banging on or not) with a man down by it, E is the man's only

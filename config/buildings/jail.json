@@ -1034,7 +1034,7 @@
   }
  ],
  "cells": {
-  "_doc": "NEW: three riveted strap-iron cages (the period's factory cells, shipped knocked down by rail and riveted up in the room), free-standing on the flags along the ell's east side, a 4 ft 6 in corridor along the west; each 7 ft deep (x), 8 ft long (z), 7 ft high, sharing their side lattices, a barred door on the corridor side; inside each a plank bunk hung on two chains from the back lattice, a bucket. The lattice: flat straps 2 1/2 x 1/4 in, 4 in apart vertical and 12 in horizontal (drawn as members, the riveting the look's). The grille gate across the corridor's north end, inside the strapped door.",
+  "_doc": "NEW: three riveted strap-iron cages (the period's factory cells, shipped knocked down by rail and riveted up in the room), free-standing on the flags along the ell's east side, a 4 ft 6 in corridor along the west; each 7 ft deep (x), 8 ft long (z), 7 ft high, sharing their side lattices, a barred door on the corridor side; inside each a plank bunk hung on two chains from the back lattice, a bucket. The lattice: flat straps 2 1/2 x 1/4 in, 4 in apart vertical and 12 in horizontal (drawn as members, the riveting the look's). The grille gate across the corridor's north end, inside the strapped door. The gate and the cells' doors are hung (#1995): iron, locked, opened with the deputy's keys.",
   "x": [
    8.12,
    10.25
@@ -1053,8 +1053,11 @@
   "vertical_every": 0.152,
   "horizontal_every": 0.305,
   "door": {
+   "_doc": "#1995 (Sean's 1A on #1988): each cage's door hung (a Doors iron leaf: its own flat-bar stiles and the lattice's straps, a lock box), on the corridor side outside its double-strap jambs, hinged at the gap's north end; it swings out and lies back along the cage (`open_deg`), the corridor kept clear. Locked: the deputy's key ring (`key`, config/doors.json).",
    "width": 0.76,
-   "side": "-x"
+   "side": "-x",
+   "key": "cells",
+   "open_deg": 175.0
   },
   "bunk": {
    "width": 0.6,
@@ -1062,11 +1065,13 @@
    "height": 0.45
   },
   "gate": {
+   "_doc": "#1995: hung on the corridor's west wall, swinging in along it; locked, the same key ring.",
    "z": 14.45,
    "x": [
     6.65,
     8.02
-   ]
+   ],
+   "key": "cells"
   }
  },
  "yard_walls": {

@@ -49,6 +49,13 @@ var start_deg := 0.0
 var start_lock := &"latch"
 ## Its lock was shot or kicked off (#1882): it never locks again until mended.
 var lock_broken := false
+## A strap-iron leaf (#1995: the jail's cell doors and its corridor gate; meta `iron`): heavy (its own
+## swing, Doors' `iron`), it clangs, and a boot or a ball can't break it or its lock.
+var iron := false
+## Locked against both sides (`door_lock` "locked" with `iron`): only its key opens it, and it locks
+## again as it's slammed (a cell's spring lock). A cell's (`door_cell`): no townsman opens it in passing.
+var locks_in := false
+var cell := false
 ## Its kicks (#1882, DoorKick): made on its first, kept (what they did stays in the wood).
 var kick: DoorKick = null
 ## Who opened it last (a node), and when (World.now()): a man's own door he shuts behind him.
@@ -86,6 +93,11 @@ static func of(b: Structure, m: StructureMember, more: Array[StructureMember] = 
 	d.into = d.open_dir
 	if m.has_meta(&"into"):
 		d.into = m.get_meta(&"into")
+	d.iron = bool(m.get_meta(&"iron", false))
+	d.cell = bool(m.get_meta(&"door_cell", false))
+	if m.has_meta(&"door_key"):
+		d.key = StringName(String(m.get_meta(&"door_key")))
+	d.locks_in = d.iron and m.has_meta(&"door_lock")
 	for p in d.members:
 		d._built.append(p.transform)
 	d.deg = d.built_deg
@@ -164,6 +176,8 @@ func refuses(side: int, holds_key := false) -> bool:
 		return false
 	match lock:
 		&"locked":
+			if locks_in:
+				return not holds_key  # (a cell: locked in as well as out)
 			return side < 0 and not holds_key  # (from inside, its bolt drawn back: nobody's locked in)
 		&"barred":
 			return side < 0

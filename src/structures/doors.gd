@@ -72,8 +72,8 @@ func _ready() -> void:
 ## shot off, and it locks nothing more (its latch still holds it to: E, or a push, opens it).
 func _on_bullet(info: Dictionary) -> void:
 	var d := leaf_of(info.get("collider") as Node) if info.get("collider") is Node else null
-	if d == null or d.lock_broken or d.broken():
-		return
+	if d == null or d.lock_broken or d.broken() or d.iron:
+		return  # (an iron lock box: the ball flattens on it)
 	var at: Vector3 = info.get("position", Vector3.INF)
 	var p := d.building.global_transform.affine_inverse() * at
 	var along := (p - d.hinge).dot(d.dir_at(d.deg))
@@ -115,7 +115,14 @@ static func leaves_of(b: Structure) -> Array[DoorLeaf]:
 		d.lock = &"latch" if d.outside and d.walled else &"none"
 		d.start_deg = 0.0 if d.outside and d.walled else d.built_deg
 		d.start_lock = d.lock
-		if _mission_door(b, String(m.get_meta(&"door_wall", ""))):
+		if m.has_meta(&"door_lock"):
+			# (its own: the jail's iron doors, #1995, shut and locked, its key on its member; in no wall,
+			# so not a mission's: an empty `_barred`'s "" wall would match it)
+			d.outside = false
+			d.lock = StringName(String(m.get_meta(&"door_lock")))
+			d.start_deg = 0.0
+			d.start_lock = d.lock
+		elif _mission_door(b, String(m.get_meta(&"door_wall", ""))):
 			continue
 		out.append(d)
 	return out
@@ -257,6 +264,8 @@ func swing(d: DoorLeaf, deg: float, by: Node = null) -> bool:
 		return false
 	if absf(deg) > 1.0 and d.lock == &"locked" and d.is_shut():
 		d.lock = &"latch"  # (his key turned)
+	if d.locks_in and absf(deg) < 1.0 and not d.lock_broken:
+		d.lock = &"locked"  # (slammed to, its spring lock shot: #1995)
 	deg = clampf(deg, -d.max_deg if d.both_ways else 0.0, d.max_deg)
 	if absf(d.target - deg) < 0.5 and absf(d.deg - deg) < 0.5:
 		return true
@@ -269,7 +278,16 @@ func swing(d: DoorLeaf, deg: float, by: Node = null) -> bool:
 	swings += 1
 	if GameAudio.enabled() and d.building.is_inside_tree():
 		var at := d.latch_point()
-		if was_shut and absf(deg) > 1.0:
+		if d.iron:
+			# Strap iron on its pins (#1995): the lock's clack and the frame's ring opening; shut, a clang.
+			var io: Dictionary = cfg.get("iron", {})
+			if was_shut and absf(deg) > 1.0:
+				GameAudio.play(d.building, &"close", at, {"volume_db": -4.0, "pitch": 0.8})
+				GameAudio.play(d.building, &"impact_metal", at, {"volume_db": float(io.get("open_db", -14.0)), "pitch": 0.55, "after": 0.12})
+			elif not was_shut and absf(deg) < 1.0:
+				GameAudio.play(d.building, &"impact_metal", at, {"volume_db": float(io.get("clang_db", -2.0)), "pitch": 0.5,
+						"after": float(io.get("clang_after_s", 0.6))})
+		elif was_shut and absf(deg) > 1.0:
 			GameAudio.play(d.building, &"close", at, {"volume_db": -8.0, "pitch": 1.25})
 		elif not was_shut and absf(deg) < 1.0:
 			GameAudio.play(d.building, &"thump", at, {"volume_db": -6.0, "pitch": 1.1})
@@ -341,8 +359,17 @@ func _step_swings(delta: float) -> void:
 		if d.broken():
 			_moving.erase(d)
 			continue
-		var acc := k * (d.target - d.deg) - c * d.speed
-		var v := clampf(d.speed + acc * delta, -top, top)
+		var kk := k
+		var cc := c
+		var tt := top
+		if d.iron:
+			# Heavy (#1995): a slower spring and a lower top speed, as `iron` says.
+			var io: Dictionary = cfg.get("iron", {})
+			kk = float(io.get("stiff", k))
+			cc = 2.0 * sqrt(kk) * float(io.get("damp", sw.get("damp", 1.0)))
+			tt = float(io.get("max_speed", top))
+		var acc := kk * (d.target - d.deg) - cc * d.speed
+		var v := clampf(d.speed + acc * delta, -tt, tt)
 		var next := d.deg + v * delta
 		if player != null and _in_sweep(d, d.deg, next, player.global_position, 0.32):
 			d.speed = 0.0  # (against you: it stops there)
@@ -406,6 +433,11 @@ func kicked(d: DoorLeaf, at: Vector3, dir: Vector3, joules: float, boot_y: float
 			d.speed = signf(to - d.deg) * float((cfg.get("swing", {}) as Dictionary).get("max_speed", 170.0)) * 2.0
 			_start(d)
 		return {"stage": &"swung"}
+	if d.iron:
+		# Strap iron riveted up (#1995): the boot rings it on its pins and stops dead; nothing gives.
+		if GameAudio.enabled() and d.building.is_inside_tree():
+			GameAudio.play(d.building, &"impact_metal", at, {"volume_db": float((cfg.get("iron", {}) as Dictionary).get("kick_db", 0.0)), "pitch": 0.6})
+		return {"worth": 0.0, "stage": &"held", "hold": 0.0, "iron": true}
 	_moving.erase(d)
 	var r := DoorKick.of(d).take(at, dir, joules, boot_y, by)
 	if d.kick.burst:
@@ -452,7 +484,7 @@ func _folk_step(dt: float) -> void:
 						continue
 					if dist < clear:
 						near[d] = true
-					if dist < reach and d.target < 10.0 and not d.broken():
+					if dist < reach and d.target < 10.0 and not d.broken() and not d.cell:
 						if open(d, man):
 							_opened_by_folk[d] = 0.0
 	var after := float(fc.get("shut_after_s", 1.6))

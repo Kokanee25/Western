@@ -46,7 +46,8 @@
 - `PlayerCarry` (`player_carry.gd`, #1057; carried, not dragged, Sean 2026-11-18; dials PlayerTuning `carry_*`):
   a tap of E (let go within `carry_tap_s`; held E is a scene's) by a man down (`is_down`: limp or prone, not
   rising; his collar, `collar()`, within `carry_reach`, in `carry_view_deg` of your view; at a knock door only with
-  the crosshair within `AIM_DEG` of a part of him, else E's the door's and PlayerKnock bangs, #1525) takes him up (`take`,
+  the crosshair within `AIM_DEG` of a part of him, else E's the door's and PlayerKnock bangs, #1525; never through a
+  wall: `reach_clear`, a clear line on `Layers.WORLD` from your eye to one of `REACH_PARTS`, #1980) takes him up (`take`,
   `dragged_by`, `HumanBody.carried`, a `carry` deed; prone, he goes limp): his abdomen kinematic over your right
   shoulder (`shoulder_xform`: `carry_shoulder_up`/`_side`/`_fwd`, eased up over `carry_lift_s`), the rest of his
   ragdoll hanging off it (head down your back, legs down your front, clear of the ground), his parts touching
@@ -55,6 +56,10 @@
   jump or gun (PlayerWounds `busy_why`); a tap again lays him down 0.7 m in front of you (`ValleyFolk.move_body`;
   at a door PlayerKnock has E), as do a hit, going down, a seat, a ladder, him up, or him past `carry_tear_m` for
   `TEAR_S` (`let_go(man, why)`). Seats yield E to it (`PlayerSeat.chair_here`). `read player`'s `carry`.
+- `WoundAid` (`wound_aid.gd`, #1980): your hands on a downed man's wound, for an act that lets you tend him (No
+  Justice's Kett, both acts): `step` each tick says `pressing` (held past a tap at his worst open outside bleed, reached),
+  `bound` (`aid_s` pressed in all; the act calls `bind`), `inside` (nothing outside to press, bleeding inside); letting go
+  takes your hands off (`hands_off`). Tests `test_no_justice_kett_faults.gd`.
 - `PlayerKnock` (`player_knock.gd`, #1057; `knock_reach`): E at a door (a `knock_doors` node's `door_near`:
   ValleyFolk's `door_places`, homes and day `in`s) bangs on it: three `thump`s there, a `knock` deed, the owner's
   `knock(place, by, at)` (ValleyFolk: `knocked(place, inside, by, at)`, the book's rows inside, `knocks`).

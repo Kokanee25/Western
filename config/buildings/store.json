@@ -943,6 +943,42 @@
    "_doc": "the shop's back wall; the two bearing lines' beams butt it"
   },
   {
+   "id": "party",
+   "_doc": "#1995 (Sean's 4A on #1988; docs/walks/store/sense.md): the party wall down the shop's middle, front to back, so the 55 ft shop reads as a double store, each half a store's usual 27 ft with its own counter, show window and lamp: two stores knocked through. Not bearing: the loft's joists cross it on the beams either side, clear of it (`gap`); it stands over a ground-floor joist (x 8.265, the shop's middle less 11 cm), its studs never on a board alone. It stops short of the front, 1.75 m behind the recessed door (clear of its leaf): the entry one lobby to both halves; then one wide arch, 12 ft, cased; then solid to 1.3 m short of the shop's back wall, where its back door (on the same middle line) swings in: a passage to the storeroom for both halves.",
+   "line": [
+    [
+     8.265,
+     2.95
+    ],
+    [
+     8.265,
+     9.45
+    ]
+   ],
+   "partition": true,
+   "level": "ground",
+   "gap": 0.02,
+   "inside": [
+    {
+     "side": "-",
+     "finish": "boards"
+    },
+    {
+     "side": "+",
+     "finish": "boards"
+    }
+   ],
+   "openings": [
+    {
+     "type": "arch",
+     "at": 2.05,
+     "width": 3.6,
+     "height": 3.0,
+     "_doc": "the arch between the halves (z 3.2-6.8, between the shop's post lines)"
+    }
+   ]
+  },
+  {
    "id": "loft_back",
    "line": [
     [
@@ -1326,23 +1362,25 @@
     2.6
    ],
    "look": [
-    8.4,
-    6.0
-   ]
+    11.2,
+    4.9
+   ],
+   "_doc": "#1995: in the lobby before the party wall, looking into the dry-goods half (was down the shop's middle)"
   },
   {
    "id": "browse_2",
    "use": "stand",
    "who": "anyone",
    "at": [
-    8.4,
+    7.75,
     1.1,
     7.4
    ],
    "look": [
-    8.4,
-    9.5
-   ]
+    6.7,
+    10.4
+   ],
+   "_doc": "#1995: off the party wall's line, in the grocery half, at the barrels by the back wall"
   },
   {
    "id": "wait_1",
@@ -3780,10 +3818,11 @@
      "id": "hanging_lamp_1",
      "kit": "hanging_lamp",
      "at": [
-      8.4,
+      10.4,
       2.56,
-      6.2
+      6.6
      ],
+     "_why": "#1995 (gameplay, in art's dressing): off the party wall's line (it hung where the arch's jamb now stands), by the stove's chairs; for the prop lab to place again (docs/walks/store/sense.md's list)",
      "facing": 0,
      "light": 0.33,
      "shadows": false,

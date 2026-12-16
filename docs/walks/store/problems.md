@@ -1,10 +1,10 @@
 # store: the walker's numbers (#1849)
 
-Walked with the player's own body (radius 0.3 m, 1.78 m standing, step 0.3 m, floors to 46 degrees) on a 0.25 m grid from the street door: 852.5 m2 of floor to stand on, 691.1 m2 reached (84384 steps walked, 767 s). Plans: `plan_cellar.png`, `plan_ground.png`, `plan_upper.png`.
+Walked with the player's own body (radius 0.3 m, 1.78 m standing, step 0.3 m, floors to 46 degrees) on a 0.25 m grid from the street door: 850.0 m2 of floor to stand on, 688.6 m2 reached (84004 steps walked, 531 s). Plans: `plan_cellar.png`, `plan_ground.png`, `plan_upper.png`.
 
 | Room | Level | Floor m2 | Stand m2 | Reached m2 | Cut off m2 |
 |---|---|---|---|---|---|
-| shop | ground | 176.4 | 120.13 | 119.75 | 0.38 |
+| shop | ground | 176.4 | 117.63 | 117.25 | 0.38 |
 | storeroom | ground | 101.3 | 89.31 | 89.31 | 0.0 |
 | cellar | cellar | 134.0 | 117.06 | 0.88 | 116.19 |
 | loft | upper | 176.4 | 163.0 | 163.0 | 0.0 |
