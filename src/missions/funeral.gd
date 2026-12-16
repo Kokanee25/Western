@@ -304,6 +304,11 @@ func _gather() -> void:
 			man = folk.folk_man(id)
 			if man == null:
 				man = folk.take(id, from, look) if kind == "take" else folk.borrow(id, from, look)
+				if man == null and kind == "borrow":
+					# (#1994: a day man gone indoors on his book was freed as he went in, so he isn't
+					# waiting to be borrowed: made again at his door, as `seize` does. The undertaker at
+					# his shop at 14:00 never came to bear his own burials' box.)
+					man = folk.seize(id, from, look)
 			elif folk.state.get(id) == &"act":
 				# The last scene's (his wife, the doctor), still in the world: he walks up from there,
 				# or he's here now if you'd see neither.
@@ -391,7 +396,7 @@ func _carry_step(delta: float) -> void:
 ## Set down: the bearers are mourners again, off to their places by the grave.
 func _carried() -> void:
 	coffin = carry.coffin
-	_note("the coffin's on its boards (%s)" % CoffinStock.coffin_of("sheriff"))
+	_note("the coffin's on its boards (%s)" % CoffinStock.coffin_of(carry.dead))
 	for id: String in data.get("bearers", []):
 		var br := _brain(StringName(id))
 		if br:
