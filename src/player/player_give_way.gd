@@ -131,6 +131,7 @@ func _steer(wish: Vector3, delta: float) -> Vector3:
 		_stuck_t = 0.0
 		_gap_t = 0.0
 		_gap_to = Vector3.INF
+		_gap_legs.clear()
 		contact = null
 		return wish
 	var way := flat.normalized()
@@ -168,6 +169,7 @@ func _steer(wish: Vector3, delta: float) -> Vector3:
 		_stuck_t = 0.0
 		return _to_gap(wish, way, flat.length(), delta)
 	_gap_to = Vector3.INF
+	_gap_legs.clear()
 	if near_man != contact:
 		contact = near_man
 		_stuck_t = 0.0
@@ -211,16 +213,32 @@ func _steer(wish: Vector3, delta: float) -> Vector3:
 func _to_gap(wish: Vector3, way: Vector3, stick: float, delta: float) -> Vector3:
 	var me := player.global_position
 	# Headway by where you've got to, not your speed: wedged in a corner the slide has you moving and you don't.
-	var moved := Vector2(me.x - _gap_from.x, me.z - _gap_from.z).length() / maxf(delta, 0.001)
+	var step := Vector3(me.x - _gap_from.x, 0.0, me.z - _gap_from.z)
+	var moved := step.length() / maxf(delta, 0.001)
+	# Square to what stops you, sliding off along it isn't headway: only the way you're going counts (#2000: at
+	# the kicked front leaf's end you slid along it into the pocket on its hinge side).
+	if player.is_on_wall() and player.get_wall_normal().dot(way) < -GAP_SQUARE_ON:
+		if step.dot(way) < GAP_ALONG_SHARE * step.length():
+			moved = 0.0
 	_gap_from = me
 	if _gap_to != Vector3.INF:
 		var to := _gap_to - me
 		to.y = 0.0
 		_gap_t += delta
-		if to.length() < GAP_THERE_M or _gap_t > GAP_MOST_S or way.dot(_gap_way_at) < 0.7:
+		if way.dot(_gap_way_at) < 0.7 or _gap_t > GAP_MOST_S:
 			_gap_to = Vector3.INF
+			_gap_legs.clear()
 			_gap_t = 0.0
 			return wish
+		if to.length() < GAP_THERE_M:
+			# There: on to the next leg (back off the wall, then along it), or your walk takes you through.
+			if _gap_legs.is_empty():
+				_gap_to = Vector3.INF
+				_gap_t = 0.0
+				return wish
+			_gap_to = _gap_legs.pop_front()
+			to = _gap_to - me
+			to.y = 0.0
 		return to.normalized() * stick
 	if not player.is_on_wall() or player.get_wall_normal().dot(way) > _n("gap_square", 0.2) or moved >= _stuck_mps:
 		_gap_t = 0.0
@@ -233,22 +251,27 @@ func _to_gap(wish: Vector3, way: Vector3, stick: float, delta: float) -> Vector3
 	if Vector2(me.x - _gap_none_at.x, me.z - _gap_none_at.z).length() < GAP_AGAIN_M and way.dot(_gap_way_at) > 0.9:
 		return wish
 	_gap_way_at = way
-	var at := _gap_spot(way)
-	if at != Vector3.INF:
-		_gap_to = at
+	var legs := _gap_spot(way)
+	if not legs.is_empty():
+		_gap_to = legs.pop_front()
+		_gap_legs = legs
 		_gap_none_at = Vector3.INF
 	else:
 		_gap_none_at = me
 	return wish
 
 
-## Where the way through the wall before you starts (INF: none within `gap_m`): a hand or two back off it (pressed
-## to it, in a bay between its studs, by a bracket or behind a leaf, a step along it touches them), a step along
-## it clear, and from there a step on through clear. The nearest first.
-func _gap_spot(way: Vector3) -> Vector3:
+## The way to where the way through the wall before you starts ([]: none within `gap_m` along it): a hand or two
+## back off it (pressed to it, in a bay between its studs, by a bracket or behind a leaf, a step along it touches
+## them), a step along it clear, and from there clear on past where you stood (GAP_ON_M): the points to walk to, back then along
+## (straight at the second from the wall, behind a leaf you'd walk into the leaf). The nearest first. Boxed in
+## behind an open leaf on its hinge side (#2000: the storeroom's corner where Kett hides, the leaf to your side,
+## the partition before you), the way round is back past the leaf's end: as far back as `GAP_BACK_MOST_M`.
+func _gap_spot(way: Vector3) -> Array[Vector3]:
 	var side := Vector3(-way.z, 0.0, way.x)
 	var most := _n("gap_m", 0.75)
-	for back_m: float in GAP_BACKS:
+	var back_m := GAP_BACK_STEP_M
+	while back_m <= GAP_BACK_MOST_M + 0.01:
 		var back := -way * back_m
 		if not _through(player.global_transform, back):
 			break
@@ -262,10 +285,11 @@ func _gap_spot(way: Vector3) -> Vector3:
 				var off := side * sgn * at
 				if not _through(xf, off):
 					open[sgn] = false
-				elif _through(xf.translated(off), way * (0.45 + back_m)):
-					return xf.origin + off
+				elif _through(xf.translated(off), way * (back_m + GAP_ON_M)):
+					return [xf.origin, xf.origin + off] as Array[Vector3]
 			at += GAP_STEP_M
-	return Vector3.INF
+		back_m += GAP_BACK_STEP_M
+	return []
 
 
 ## A step `aside` from `xf` clear, and from there a metre on along `way`.
@@ -306,10 +330,20 @@ var _gap_to := Vector3.INF
 var _gap_way_at := Vector3.ZERO
 const GAP_AGAIN_M := 0.1
 var _gap_none_at := Vector3.INF
-const GAP_BACKS: Array[float] = [0.15, 0.3, 0.45, 0.65, 0.85, 1.05, 1.25]
+var _gap_legs: Array[Vector3] = []
+## Backed off the wall in these steps (m), as far as GAP_BACK_MOST_M (an open leaf's length and a man's width).
+const GAP_BACK_STEP_M := 0.1
+const GAP_BACK_MOST_M := 1.3
 const GAP_STEP_M := 0.15
+## Square on (your way within ~37 degrees of the wall's face square): a slide less than GAP_ALONG_SHARE of it along
+## your way counts as no headway (`_to_gap`).
+const GAP_SQUARE_ON := 0.8
+const GAP_ALONG_SHARE := 0.6
+## From the way's start, clear this far (m) past where you stood: through, not into the pocket behind a leaf
+## (#2000: 0.45 m on found the kicked front leaf's hinge side "a way through", and walked you into it).
+const GAP_ON_M := 0.95
 const GAP_THERE_M := 0.08
-const GAP_MOST_S := 3.0
+const GAP_MOST_S := 5.0
 
 
 ## Your walk's against something of the world now (not a man's blocker).
