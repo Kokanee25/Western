@@ -467,12 +467,11 @@ func _shoulder(m: HumanBody, on: bool) -> void:
 		for v: Variant in m.parts.values():
 			back = minf(back, ((v as Node3D).global_position - from).dot(fwd))
 		var far := maxf(0.7, player.tuning.radius + LAY_CLEAR_M - back) if near_m < 0.0 else near_m
-		var to := player.global_position + fwd * far
+		var to: Vector3
 		# All of him on your side of the walls (#2000: in the storeroom's corner, laid as he hung, his head went
 		# through its back wall): there, else nearer, else to a side or behind you; with no room, at your feet.
 		var spot := _fold_spot(m, from, fwd, far)
-		if spot != Vector3.INF:
-			to = spot
+		to = spot if spot != Vector3.INF else player.global_position
 		ValleyFolk.move_body(m, Vector3(to.x, player.global_position.y, to.z))
 
 
@@ -491,18 +490,21 @@ func _put_way(fwd: Vector3) -> Vector3:
 	return Vector3.ZERO
 
 
-## Where his hips go laid folded (`from` where they are now, his parts as they'll lie about them) with every part
-## of him in sight of you a hand over the floor: along `fwd` out to `far`, then nearer, then the other ways; INF if
-## nowhere (then at your feet).
+## Where his hips go laid folded (`from` where they are now, his parts as they'll lie about them): along `fwd` out
+## to `far`, then nearer, then the other ways; the first with every part of him in sight of you a hand over the
+## floor, else the one with the most (#2000: in the storeroom's corner a foot always touches the leaf, and at your
+## feet his legs went through the partition); INF if none has any.
 func _fold_spot(m: HumanBody, from: Vector3, fwd: Vector3, far: float) -> Vector3:
 	var space := player.get_world_3d().direct_space_state
 	var eye := player.global_position + Vector3.UP * PUT_UP_M
 	var right := fwd.cross(Vector3.UP).normalized()
+	var best := Vector3.INF
+	var best_n := 0
 	for d: Vector3 in [fwd, right, -right, -fwd]:
 		var at_m := far
 		while at_m >= -0.01:
 			var to := player.global_position + d * maxf(at_m, 0.0)
-			var clear := true
+			var n := 0
 			for v: Variant in m.parts.values():
 				var at := (v as Node3D).global_position - from + to
 				at.y = eye.y
@@ -510,17 +512,20 @@ func _fold_spot(m: HumanBody, from: Vector3, fwd: Vector3, far: float) -> Vector
 				at += out.normalized() * FOLD_CLEAR_M if out.length() > 0.01 else Vector3.ZERO  # (its own width past it)
 				var q := PhysicsRayQueryParameters3D.create(eye, at, Layers.WORLD)
 				q.exclude = [player.get_rid()]
-				if not space.intersect_ray(q).is_empty():
-					clear = false
-					break
-			if clear:
+				if space.intersect_ray(q).is_empty():
+					n += 1
+			if n == m.parts.size():
 				return to
-			at_m -= 0.1
-	return Vector3.INF
+			if n > best_n:
+				best = to
+				best_n = n
+			at_m -= 0.05
+	return best
 
 
-## Laid folded, each part clear of the world this far past its middle (m): a limb's width, so none settles into a wall.
-const FOLD_CLEAR_M := 0.2
+## Laid folded, each part clear of the world this far past its middle (m), so none settles into a wall (the
+## storeroom's corner is 1.28 m deep, the fold ~1.1 m long).
+const FOLD_CLEAR_M := 0.08
 
 
 ## How high over the floor `_put_way` looks (m): his body's height lying, over a sill or a floor board's edge.

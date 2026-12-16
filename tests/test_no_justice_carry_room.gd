@@ -158,6 +158,12 @@ func test_out_of_the_store_corner_with_kett_on_your_shoulder() -> void:
 	await physics_frames(60)
 	var laid := PlayerCarry.collar(k)
 	check(m.hideout.in_storeroom(laid), "laid in the storeroom, not through its wall (%s)" % (m.shack.global_transform.affine_inverse() * laid))
+	var out_of_it := []
+	for sid: StringName in k.parts:
+		var at := m.shack.global_transform.affine_inverse() * (k.parts[sid] as Node3D).global_position
+		if at.z < 5.0 or at.z > 6.45 or at.x < 0.05:
+			out_of_it.append("%s %s" % [sid, at])
+	check(out_of_it.is_empty(), "all of him on your side of its walls (%s)" % [out_of_it])
 	_face(PlayerCarry.collar(k))
 	await physics_frames(10)
 	check_eq(p.carry.use(), &"took", "taken up again")
@@ -301,7 +307,7 @@ func test_kett_carried_to_the_jail_door() -> void:
 	check(jailed, "carried to the door, locked up (%s)" % m.result())
 
 
-## Fault 5: Joe in the doorway, you off the door's middle on the kicked leaf's side: out within 8 s (#1987's
+## Fault 5: Joe in the doorway, you off the door's middle on the kicked leaf's side: out within 12 s (#1987's
 ## test did the other side; on this one the leaf's end boxed you).
 func test_out_the_shack_door_on_the_leafs_side() -> void:
 	var m := await _start()
@@ -328,11 +334,12 @@ func test_out_the_shack_door_on_the_leafs_side() -> void:
 		_put(inside, inside + out * 3.0 + Vector3.UP * 1.5)
 		await physics_frames(10)
 		Input.action_press(&"move_forward")
-		var got_out := await wait_until(func() -> bool: return (m.shack.global_transform.affine_inverse() * p.global_position).z < -0.6, 60 * 8)
+		# (12 s: round the leaf's end is longer than the #1987 side's 8 s, and the kicked door's pieces lie on the sill.)
+		var got_out := await wait_until(func() -> bool: return (m.shack.global_transform.affine_inverse() * p.global_position).z < -0.6, 60 * 12)
 		var against := _against(p)
 		Input.action_release(&"move_forward")
 		await physics_frames(20)
-		check(got_out, "%.2f m off the door's middle on the leaf's side: out within 8 s (you %s, Joe %s, against %s)" % [off,
+		check(got_out, "%.2f m off the door's middle on the leaf's side: out within 12 s (you %s, Joe %s, against %s)" % [off,
 				_here(m), m.shack.global_transform.affine_inverse() * m.joe.global_position, against])
 		await physics_frames(20)
 

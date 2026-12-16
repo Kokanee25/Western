@@ -59,8 +59,8 @@
   `TEAR_S` (`let_go(man, why)`). Seats yield E to it (`PlayerSeat.chair_here`). `read player`'s `carry`. #2000
   (`test_no_justice_carry_room.gd`): your crosshair on him (`_aimed_at`, `AIM_DEG`) any part of him counts and he's
   `AIM_STEP_M` further; the man E's for is kept `HOLD_M`/`HOLD_DEG` past where he's found (no flicker at the edge);
-  laid where your hands put him, never past a wall (`_put_way`: before you, your sides, behind; folded, `_fold_spot`
-  every part on your side, else at your feet); taking him up takes down a line saying to (`PlayerWounds.unsay`). The
+  laid where your hands put him, never past a wall (`_put_way`: before you, your sides, behind; folded, `_fold_spot`:
+  every part on your side, else the spot with the most of him); taking him up takes down a line saying to (`PlayerWounds.unsay`). The
   key's hint (`PlayerWounds.hint`) isn't shown while a line already says it; the chair's "E: sit down" is a hint too.
 - `WoundAid` (`wound_aid.gd`, #1980): your hands on a downed man's wound, for an act that lets you tend him (No
   Justice's Kett, both acts): `step` each tick says `pressing` (held past a tap at his worst open outside bleed, reached),
