@@ -15,7 +15,14 @@ extends RefCounted
 ##
 ## Simulate what's seen, let time do what isn't (CLAUDE.md's performance rule): his body is limp and
 ## its parts frozen where it's laid (a dead man in a box doesn't move), ticked as the resting dead are.
-## Only the dead in `dead` go through it now (Earl); #1747 adds everyone else.
+##
+## Everyone the undertaker takes goes through them (#1747; `never` excepted: the sheriff's burying is the
+## story's own), in the order they came (the facts `body.<dead>`). The sheriff's funeral keeps the time of
+## those `with_funeral` (Earl: buried before its mourners set out); everyone else is buried `burial.days_after`
+## the day he's taken in, at his own burial (Burial, config/moments/burial.json): his coffin waits in
+## the shop (in the window if it's free: one at a time) till the burial's bearers fetch it. Buried, his grave
+## has a marker with his name and dates, and what he's buried with is in the save (`grave.<dead>`); the
+## box lies in the Ground till it's dug up. The town speaks of him for `talk.days` (`mention`).
 
 const PATH := "res://config/body_stages.json"
 const ORDER: Array[String] = ["in", "cellar", "dressed", "coffined", "window", "carried", "buried"]
@@ -33,6 +40,11 @@ var _shown := {}
 var _extra := {}
 ## The undertaker at a stage in front of you: {dead, stage, t, sent, said}.
 var work := {}
+## Who's in the window (one at a time), on the cooling board (the next on the embalming table).
+var _in_window := ""
+var _on_board := ""
+## pid:dead -> true: he's spoken of him to you (`mention`).
+var _mentioned := {}
 ## The carry to the grave (CoffinCarry) and whose it is.
 var carry: CoffinCarry
 var carry_dead := ""
@@ -58,14 +70,50 @@ static func data() -> Dictionary:
 
 func _init(folk: ValleyFolk) -> void:
 	vf = folk
+	Events.ground_uncovered.connect(_on_uncovered)
 
 
 static func stage_of(dead: String) -> String:
 	return String(StoryState.get_fact("body.%s" % dead, ""))
 
 
+## Does a dead man the undertaker takes go through the stages? Everyone but `never`.
 static func goes_through(dead: String) -> bool:
-	return dead in (data().get("dead", []) as Array)
+	return dead != "" and not dead in (data().get("never", []) as Array)
+
+
+## Buried by the sheriff's funeral's clock (Earl), not his own burial.
+static func with_funeral(dead: String) -> bool:
+	return dead in (data().get("with_funeral", []) as Array)
+
+
+## Every dead man at the stages (`body.<dead>` facts), in the order he came.
+static func dead_ids() -> Array:
+	var out: Array = []
+	for k: String in StoryState.facts:
+		if k.begins_with("body."):
+			out.append([_abs_of(StoryState.when.get(k, [1, 0.0])), k.substr(5)])
+	out.sort()
+	return out.map(func(x: Array) -> String: return String(x[1]))
+
+
+# --- The cards (docs/story/people.json) --------------------------------------------------------------
+
+const CARDS := "res://docs/story/people.json"
+static var _cards := {}
+
+
+static func cards() -> Dictionary:
+	if _cards.is_empty():
+		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(CARDS)) if FileAccess.file_exists(CARDS) else null
+		_cards = j if j is Dictionary else {"people": {}}
+	return _cards
+
+
+static func card(id: String) -> Dictionary:
+	var ps: Dictionary = cards().get("people", {})
+	var a: Dictionary = cards().get("aliases", {})
+	return ps.get(id, ps.get(String(a.get(id, "")), {}))
 
 
 static func _stage(id: String) -> Dictionary:
@@ -103,6 +151,9 @@ func take(id: StringName, man: HumanBody) -> bool:
 		var c := _clock()
 		_set_stage(dead, "in", c.day if c else 1, _hour())
 		log.append(["in", dead])
+		if not with_funeral(dead) and not StoryState.has_fact("burial_due.%s" % dead):
+			var bd: Dictionary = data().get("burial", {})
+			StoryState.set_fact("burial_due.%s" % dead, (c.day if c else 1) + int(bd.get("days_after", 2)), c.day if c else 1, _hour())
 		# Come in so late the story's past his showing (a mission set up past it, a long sleep): buried.
 		_catch_up(dead)
 	_look = 0.0  # (shown on the next physics frame: a body's made and laid there, not in _process)
@@ -125,15 +176,19 @@ func step(delta: float) -> void:
 	if _look > 0.0:
 		return
 	_look = LOOK_EVERY
-	for d: Variant in data().get("dead", []):
-		var dead := String(d)
+	for dead: String in dead_ids():
 		var st := stage_of(dead)
 		if st == "" or (st == "buried" and _shown.get(dead, "") == "buried"):
 			continue
 		if _shown.get(dead, "") != st:
 			if not _show(dead, st):
 				continue
-		if st == "carried" and carry == null and not _watched(dead, "window") and not _watched(dead, "buried"):
+		if st == "buried":
+			continue
+		if not with_funeral(dead):
+			if _burial_step(dead):
+				continue
+		elif st == "carried" and carry == null and not _watched(dead, "window") and not _watched(dead, "buried"):
 			_go(dead, "buried", _abs_now())  # (carried up while you slept: a load lands after it)
 			continue
 		_advance(dead)
@@ -151,8 +206,10 @@ static func sync(tree: SceneTree) -> void:
 
 
 func refresh() -> void:
-	for d: Variant in data().get("dead", []):
-		_shown[String(d)] = ""
+	for d: String in dead_ids():
+		_shown[d] = ""
+	_in_window = ""
+	_on_board = ""
 	work.clear()
 	_look = 0.0
 
@@ -186,8 +243,12 @@ func _funeral_day() -> int:
 	return died + int(vf._funeral_data.get("days_after", 1))
 
 
-## When the funeral's mourners set out (hours[0] - gather_h) on its day, absolute.
-func _gather_abs() -> float:
+## When the funeral's mourners set out (hours[0] - gather_h) on its day, absolute; for one buried at his
+## own burial, when its mourners set out (`burial`'s hours on his `burial_due.<dead>` day).
+func _gather_abs(dead := "earl") -> float:
+	if not with_funeral(dead):
+		var bd: Dictionary = data().get("burial", {})
+		return burial_abs(dead) + float((bd.get("hours", [15.0, 16.5]) as Array)[0]) - float(bd.get("gather_h", 1.0))
 	var fd := _funeral_day()
 	if fd < 0:
 		return INF
@@ -195,9 +256,20 @@ func _gather_abs() -> float:
 	return float(fd) * 24.0 + float(hours[0]) - float(vf._funeral_data.get("gather_h", 2.0))
 
 
-## When stage `st` (begun at `from`, absolute hours) falls due to end: INF while it can't yet.
-func _due_at(st: String, from: float) -> float:
+## His burial's day's midnight (absolute hours), INF if none's due.
+static func burial_abs(dead: String) -> float:
+	if not StoryState.has_fact("burial_due.%s" % dead):
+		return INF
+	return float(int(StoryState.get_fact("burial_due.%s" % dead))) * 24.0
+
+
+## When stage `st` (begun at `from`, absolute hours) falls due to end: INF while it can't yet. One buried at
+## his own burial waits in his coffin (in the window, or where it stands while another has the window)
+## till the burial's bearers fetch it.
+func _due_at(st: String, from: float, dead := "earl") -> float:
 	var s := _stage(st)
+	if not with_funeral(dead) and (st == "window" or (st == "coffined" and window_holder() not in ["", dead])):
+		return INF
 	if s.has("after_h"):
 		return from + float(s.after_h)
 	if s.has("from_h"):
@@ -220,12 +292,12 @@ func _advance(dead: String) -> void:
 		if st in ["carried", "buried", ""]:
 			return
 		var from := _abs_of(StoryState.when.get("body.%s" % dead))
-		var due := _due_at(st, from)
+		var due := _due_at(st, from, dead)
 		var now := _abs_now()
 		if now < due:
 			return
 		var nxt := _next(st)
-		if st == "window" and now >= _gather_abs():
+		if with_funeral(dead) and st == "window" and now >= _gather_abs(dead):
 			nxt = "buried"  # (the funeral's mourners on their way: he went in before them, unseen)
 		if _watched(dead, st) or _watched(dead, nxt):
 			_call_to_work(dead, st)
@@ -242,7 +314,7 @@ func _go(dead: String, nxt: String, at: float) -> void:
 	_set_stage(dead, nxt, day, at2 - float(day) * 24.0)
 	log.append([nxt, dead])
 	work.clear()
-	if nxt == "carried":
+	if nxt == "carried" and with_funeral(dead):
 		_start_carry(dead)
 	elif nxt == "buried":
 		_bury(dead)
@@ -252,10 +324,136 @@ func _go(dead: String, nxt: String, at: float) -> void:
 ## Taken in past his showing (the funeral's mourners already set out: a mission set up past it, a
 ## long sleep): buried at once, unseen, his box out of the showroom (unless you're in it to see it go).
 func _catch_up(dead: String) -> void:
-	if (StoryState.has_fact("nolaw.funeral") or _abs_now() >= _gather_abs()) and not _watched(dead, "coffined"):
+	if not with_funeral(dead):
+		_advance(dead)
+		return  # (his own burial, `_burial_step`, takes him on when its hour's come or gone)
+	if (StoryState.has_fact("nolaw.funeral") or _abs_now() >= _gather_abs(dead)) and not _watched(dead, "coffined"):
 		_go(dead, "buried", _abs_now())
 		return
 	_advance(dead)
+
+
+# --- His burial (Burial, config/moments/burial.json) ----------------------------------------------
+
+## One not buried with the funeral: his burial's begun once its mourners set out (`burial.hours`[0] less
+## `gather_h` on his day), one burial at a time; past its hours with none run (a sleep, a load), buried
+## without one (`burial.<dead>` = missed). True while it's the burial's (nothing more for the clock to do).
+func _burial_step(dead: String) -> bool:
+	var st := stage_of(dead)
+	var running := vf.burial != null and is_instance_valid(vf.burial) and not vf.burial.done
+	if running and String(vf.burial.opts.get("dead", "")) == dead:
+		return true
+	if st == "carried":
+		if not running:
+			_go(dead, "buried", _abs_now())  # (carried up while you slept, or a load mid-burial)
+		return true
+	var now := _abs_now()
+	var from := _gather_abs(dead)
+	if now < from:
+		return false
+	var bd: Dictionary = data().get("burial", {})
+	var end := burial_abs(dead) + float((bd.get("hours", [15.0, 16.5]) as Array)[1])
+	if now >= end:
+		if not StoryState.has_fact("burial.%s" % dead):
+			StoryState.set_fact("burial.%s" % dead, "missed", _day(), _hour())
+		_go(dead, "buried", now)
+		return true
+	if running:
+		return true  # (another's burial first: his waits for it, in its hours)
+	vf.burial = Moment.start_named(&"burial", vf.get_parent() as Node3D, null, {"dead": dead,
+			"wait_hour": now < burial_abs(dead) + float((bd.get("hours", [15.0, 16.5]) as Array)[0]), "pace": burial_pace})
+	log.append(["burial", dead])
+	return true
+
+
+## Tests: the burial's pace (Funeral's `pace`).
+var burial_pace := 1.0
+
+
+## The burial's bearers have come for him (Burial): the lid on, out of the window, his body in the box.
+func to_carried(dead: String) -> void:
+	if stage_of(dead) in ["carried", "buried"]:
+		return
+	var bu := shop()
+	var p := CoffinStock.prop(bu, CoffinStock.claim(dead, _day(), _hour())) if bu else null
+	_go(dead, "carried", _abs_now())
+	if p != null:
+		_lid(p, true)
+	_free_body(dead)
+
+
+## Lowered and the grave filled (Burial), or buried without one.
+func to_buried(dead: String) -> void:
+	if stage_of(dead) != "buried":
+		_go(dead, "buried", _abs_now())
+
+
+# --- The town speaks of him (`talk`) -------------------------------------------------------------
+
+## A line about the dead for `pid` to say to you as you pass (FolkDayBook's talk): the latest dead taken
+## in within `talk.days` town days he hasn't spoken of to you, by how he took him (`regard_of`): [id,
+## words] or []. Once a man, a dead man.
+func mention(pid: StringName) -> Array:
+	var td: Dictionary = data().get("talk", {})
+	var today := vf.daybook.town_day()
+	var ids := dead_ids()
+	ids.reverse()
+	for dead: String in ids:
+		if dead == String(pid) or _mentioned.has("%s:%s" % [pid, dead]):
+			continue
+		var when: Array = StoryState.when.get("body.%s" % dead, [today, 0.0]) if StoryState.when.get("body.%s" % dead) is Array else [today, 0.0]
+		var first: Array = StoryState.when.get("death.%s" % dead, when) if StoryState.when.get("death.%s" % dead) is Array else when
+		if today - int(first[0]) > int(td.get("days", 3)):
+			continue
+		var kind := regard_of(pid, dead)
+		var key := "talk.%s" % kind
+		if not (data().get("lines", {}) as Dictionary).has(key):
+			key = "talk.plain"
+		var l := _line(key, String(pid) + dead)
+		if l == "":
+			continue
+		_mentioned["%s:%s" % [pid, dead]] = true
+		log.append(["mention", String(pid), dead, kind])
+		return ["dead.%s.%s" % [dead, kind], l.replace("{name}", short_name(dead))]
+	return []
+
+
+## How `pid` took him: `regard`'s table, else the cards (his `likes` or a friend or family tie either way:
+## fond; `dislikes` or enemy: hard; owed him: owed), else plain.
+static func regard_of(pid: StringName, dead: String) -> String:
+	var r: Dictionary = (data().get("regard", {}) as Dictionary).get(dead, {})
+	if r.has(String(pid)):
+		return String(r[String(pid)])
+	var c := card(String(pid))
+	for e: Variant in c.get("likes", []):
+		if e is Dictionary and String(e.get("id", "")) == dead:
+			return "fond"
+	for e: Variant in c.get("dislikes", []):
+		if e is Dictionary and String(e.get("id", "")) == dead:
+			return "hard"
+	var kinds := {}
+	for e: Variant in c.get("ties", []):
+		if e is Dictionary and String(e.get("id", "")) == dead:
+			kinds[String(e.get("kind", ""))] = true
+	for e: Variant in card(dead).get("ties", []):
+		if e is Dictionary and String(e.get("id", "")) == String(pid):
+			kinds[{"owes": "owed", "owed": "owes"}.get(String(e.get("kind", "")), String(e.get("kind", "")))] = true
+	if kinds.has("family") or kinds.has("friend"):
+		return "fond"
+	if kinds.has("enemy"):
+		return "hard"
+	if kinds.has("owed"):
+		return "owed"
+	return "plain"
+
+
+## How the town speaks of him: his card's `called` if it's short (Mr. Peck), else his name, else "the dead man".
+func short_name(dead: String) -> String:
+	var called := String(card(dead).get("called", ""))
+	if called != "" and called.length() <= 24 and not ";" in called:
+		return called
+	var n := name_of(dead)
+	return n if n != String(data().get("nobody", "Unknown")) else String(data().get("nobody_talk", "the stranger"))
 
 
 # --- Watched -----------------------------------------------------------------------------------------
@@ -308,7 +506,7 @@ func _watched(dead: String, st: String) -> bool:
 	if st == "coffined" and mine == "street":
 		return _you_see_body(dead)
 	if st in ["carried", "buried"]:
-		return vf._you_see(_grave_at(), 60.0)
+		return vf._you_see(_grave_at(dead), 60.0)
 	return false
 
 
@@ -355,7 +553,7 @@ func _work_step(delta: float) -> void:
 	if float(work.t) < float(_stage(st).get("work_s", 30.0)):
 		return
 	var nxt := _next(st)
-	if st == "window" and _abs_now() >= _gather_abs():
+	if with_funeral(dead) and st == "window" and _abs_now() >= _gather_abs(dead):
 		nxt = "buried"
 	# One room: done in front of you. Between rooms: once you're in neither (he asks for the room once).
 	var same := room_of(st) == room_of(nxt) and room_of(st) != ""
@@ -397,8 +595,8 @@ func _down_step() -> void:
 	if _down_said:
 		return
 	var body_down := false
-	for d: Variant in data().get("dead", []):
-		if room_of(stage_of(String(d))) == "cellar":
+	for d: String in dead_ids():
+		if room_of(stage_of(d)) == "cellar":
 			body_down = true
 	var u := vf.roster.folk_man(&"undertaker")
 	var bu := shop()
@@ -425,8 +623,8 @@ func _line(key: String, who: String) -> String:
 	return String(lines[TownScript.seed_of(who, key + str(vf.daybook.town_day())) % lines.size()])
 
 
-func _say(b: CivilianBrain, key: String) -> void:
-	var t := _line(key, String(b.body.person_id))
+func _say(b: CivilianBrain, key: String, nm := "") -> void:
+	var t := _line(key, String(b.body.person_id)).replace("{name}", nm)
 	if t != "":
 		b.say_line(t)
 		log.append(["said", String(b.body.person_id), key, t])
@@ -436,9 +634,9 @@ func _say(b: CivilianBrain, key: String) -> void:
 
 ## How he takes the dead man: by his card (`regard`), else his dials.
 func remark_kind(pid: StringName, dead: String, dials: Dictionary) -> String:
-	var r: Dictionary = (data().get("regard", {}) as Dictionary).get(dead, {})
-	if r.has(String(pid)):
-		return String(r[String(pid)])
+	var k := regard_of(pid, dead)
+	if k != "plain":
+		return k
 	var pd: Dictionary = data().pass
 	if float(dials.get("nerve", 0.5)) < float(pd.get("away_nerve", 0.35)):
 		return "away"
@@ -478,7 +676,7 @@ func _passers(dead: String) -> void:
 		man.face(glass + Vector3.UP * 0.8)
 		man.set_pose(&"stand")
 		_stopped[pid] = [lerpf(float(span[0]), float(span[1]), u), b]
-		_say(b, "pass." + kind)
+		_say(b, ("pass." if with_funeral(dead) else "window.") + kind, short_name(dead))
 
 
 func _stop_step(delta: float) -> void:
@@ -541,8 +739,22 @@ func _show(dead: String, st: String) -> bool:
 	var coffin := CoffinStock.prop(bu, CoffinStock.claim(dead, _day(), _hour())) if where in ["coffin", "window"] else null
 	if where == "carried":
 		coffin = CoffinStock.prop(bu, CoffinStock.claim(dead, _day(), _hour()))
-	_set_window(bu, where in ["window", "carried"], coffin)
-	_set_board(bu, where == "board")
+	# The window and the cooling board are one man's at a time (#1747): the next is laid on the embalming table.
+	var his_window := where == "window" or (where == "carried" and with_funeral(dead))
+	if his_window:
+		_set_window(bu, true, coffin)
+		_in_window = dead
+	elif _in_window == dead:
+		_set_window(bu, false, null)
+		_in_window = ""
+	if where == "board" and _on_board in ["", dead]:
+		_on_board = dead
+		_set_board(bu, true)
+	elif _on_board == dead:
+		_on_board = ""
+		_set_board(bu, false)
+	if where == "board" and _on_board != dead:
+		where = "table"
 	if coffin != null and bu.is_ancestor_of(coffin):
 		_lid(coffin, where == "carried")
 	_shown[dead] = st
@@ -565,7 +777,8 @@ func _show(dead: String, st: String) -> bool:
 	match where:
 		"trap":
 			var pl: Dictionary = places.trap
-			feet = furnish.global_transform * (PropKit.vec(pl.feet) + Vector3.UP * ft)
+			var k := _trap_slot(dead)
+			feet = furnish.global_transform * (PropKit.vec(pl.feet) + Vector3.UP * ft + Vector3.LEFT * float(pl.get("next_m", 0.75)) * k)
 			head = furnish.global_basis * PropKit.vec(pl.head)
 			floor_y = feet.y
 		"board", "coffin", "window":
@@ -578,6 +791,19 @@ func _show(dead: String, st: String) -> bool:
 			head = prop.global_basis * PropKit.vec(pl.head)
 			up = prop.global_basis.y.normalized()
 			floor_y = feet.y
+		"table":
+			# The embalming table (the board's taken): along its long side, on its top.
+			var table := CoffinStock.prop(bu, String((places.get("table", {}) as Dictionary).get("prop", "embalming_table"))) as KitProp
+			if table == null:
+				return true
+			var bb := PropKit.bounds(table.definition)
+			var along := Vector3.RIGHT if bb.size.x >= bb.size.z else Vector3.BACK
+			var c := bb.get_center()
+			var half := (bb.size.x if bb.size.x >= bb.size.z else bb.size.z) * 0.5 - 0.15
+			feet = table.global_transform * (Vector3(c.x, bb.end.y, c.z) + along * half)
+			head = table.global_basis * -along
+			up = table.global_basis.y.normalized()
+			floor_y = feet.y
 	head = head.normalized()
 	var z := -up
 	var rig := Transform3D(Basis(head.cross(z), head, z).orthonormalized(), feet + up * float(data().get("lie_up", 0.11)))
@@ -585,11 +811,22 @@ func _show(dead: String, st: String) -> bool:
 	var cover := String(s.get("sheet", ""))
 	if cover != "":
 		_sheet(ex, man, cover == "shroud", floor_y)
-	if s.get("ice", false):
+	if s.get("ice", false) and where == "board":
 		_ice(ex, CoffinStock.prop(bu, String((places.board as Dictionary).prop)))
 	if where == "window":
 		_window_extras(ex, bu, coffin)
 	return true
+
+
+## His place on the trap's leaves: 0 the first, then side by side (`next_m`) for each before him there.
+func _trap_slot(dead: String) -> int:
+	var k := 0
+	for d: String in dead_ids():
+		if d == dead:
+			return k
+		if stage_of(d) == "in":
+			k += 1
+	return k
 
 
 func _day() -> int:
@@ -736,9 +973,17 @@ func _set_window(bu: Node3D, his: bool, coffin: Node3D) -> void:
 
 
 func _who_of(coffin: Node3D) -> String:
-	for d: Variant in data().get("dead", []):
-		if CoffinStock.prop(shop(), CoffinStock.coffin_of(String(d))) == coffin:
-			return String(d)
+	for d: String in dead_ids():
+		if CoffinStock.prop(shop(), CoffinStock.coffin_of(d)) == coffin:
+			return d
+	return ""
+
+
+## The dead man in the window now ("" if nobody): one at a time.
+static func window_holder() -> String:
+	for d: String in dead_ids():
+		if stage_of(d) == "window":
+			return d
 	return ""
 
 
@@ -795,12 +1040,60 @@ func _free_body(dead: String) -> void:
 
 # --- To the grave ----------------------------------------------------------------------------------
 
-func _grave_at() -> Vector3:
+## His grave's middle: Earl's off the sheriff's (`grave_xz`); anyone else's the cemetery's next free plot
+## not taken (Cemetery.free_plots; `grave.<dead>`.at once claimed, saved), else along `plots_xz` off the
+## sheriff's where there's no cemetery.
+func _grave_at(dead := "earl") -> Vector3:
 	var g: Array = vf._funeral_data.get("grave", [-104.0, -197.0])
-	var o: Array = data().get("grave_xz", [-7.5, -1.5])
-	var x := float(g[0]) + float(o[0])
-	var z := float(g[1]) + float(o[1])
-	return Vector3(x, vf.ground(x, z), z)
+	var xz := Vector2.INF
+	if with_funeral(dead):
+		var o: Array = data().get("grave_xz", [-7.5, -1.5])
+		xz = Vector2(float(g[0]) + float(o[0]), float(g[1]) + float(o[1]))
+	else:
+		var gr: Dictionary = grave(dead)
+		if gr.has("at"):
+			xz = Vector2(float(gr.at[0]), float(gr.at[1]))
+		else:
+			xz = _claim_plot(dead, Vector2(float(g[0]), float(g[1])))
+	return Vector3(xz.x, vf.ground(xz.x, xz.y), xz.y)
+
+
+## What's kept of his grave (`grave.<dead>`): at [x, z], name, born, died (the town day), with (what he's
+## buried with), dug (dug up).
+static func grave(dead: String) -> Dictionary:
+	var g: Variant = StoryState.get_fact("grave.%s" % dead, {})
+	return (g as Dictionary).duplicate(true) if g is Dictionary else {}
+
+
+func _set_grave(dead: String, g: Dictionary) -> void:
+	StoryState.set_fact("grave.%s" % dead, g, _day(), _hour())
+
+
+func _claim_plot(dead: String, sheriff: Vector2) -> Vector2:
+	var taken: Array[Vector2] = []
+	var o: Array = data().get("grave_xz", [3.4, 2.8])
+	taken.append(sheriff)
+	taken.append(sheriff + Vector2(float(o[0]), float(o[1])))
+	for k: String in StoryState.facts:
+		var v: Variant = StoryState.facts[k]
+		if k.begins_with("grave.") and v is Dictionary and (v as Dictionary).has("at"):
+			taken.append(Vector2(float(v.at[0]), float(v.at[1])))
+	var plots: Array[Vector2] = []
+	var cem := vf.get_tree().root.find_child("Cemetery", true, false) as Cemetery if vf.is_inside_tree() else null
+	if cem != null:
+		plots = cem.free_plots.duplicate()
+	else:
+		for a: Array in data().get("plots_xz", [[6.4, 2.8]]):
+			plots.append(sheriff + Vector2(float(a[0]), float(a[1])))
+	var pick := plots[plots.size() - 1] if not plots.is_empty() else sheriff + Vector2(10.0, 4.0)
+	for p: Vector2 in plots:
+		if taken.all(func(q: Vector2) -> bool: return absf(q.x - p.x) > 2.2 or absf(q.y - p.y) > 1.1):
+			pick = p
+			break
+	var g := grave(dead)
+	g["at"] = [snappedf(pick.x, 0.01), snappedf(pick.y, 0.01)]
+	_set_grave(dead, g)
+	return pick
 
 
 ## The lid on, his body in the box: the undertaker and his help (the funeral's bearers) carry it up.
@@ -818,7 +1111,7 @@ func _start_carry(dead: String) -> void:
 	c.dead = dead
 	var b: Array = vf._funeral_data.get("bearers", ["undertaker", "townsman"])
 	c.door = vf.door(&"undertaker", vf._person(StringName(String(b[0]))))
-	var g := _grave_at()
+	var g := _grave_at(dead)
 	c.near = g + Vector3(1.6, 0.05, 0.0)
 	c.rest = Transform3D(Basis.IDENTITY, g + Vector3.UP * 0.06)
 	c.lead = vf.roster.call_out(StringName(String(b[0])), true)
@@ -833,7 +1126,7 @@ func _carry_step(delta: float) -> void:
 			or not carry._ok(carry.lead) or not carry._ok(carry.help):
 		carry.put_down(vf.get_parent(), _day(), _hour())  # (nobody to carry it: there, unseen)
 	else:
-		carry.step(vf.get_parent(), delta, _day(), _hour(), not vf._you_see(_grave_at(), 60.0))
+		carry.step(vf.get_parent(), delta, _day(), _hour(), not vf._you_see(_grave_at(carry_dead), 60.0))
 	if not carry.done():
 		return
 	var dead := carry_dead
@@ -855,13 +1148,100 @@ func _bury(dead: String) -> void:
 		if id != "" and not CoffinStock.is_out(id):
 			StoryState.set_fact("coffin_out.%s" % id, dead, _day(), _hour())
 		var p := CoffinStock.prop(bu, id)
-		if p != null and not bu.is_ancestor_of(p):
-			CoffinStock._show(p, false)  # (carried up: into the ground)
-		_set_window(bu, false, null)
+		if p != null:
+			CoffinStock._show(p, false)  # (carried up: into the ground; or out of the shop unseen)
+		if _in_window == dead or window_holder() == "":
+			_set_window(bu, false, null)
+			_in_window = ""
 		CoffinStock.on_dressed(bu)
 	_free_body(dead)
+	_into_grave(dead)
 
 
+## The grave's record (in the save: name, dates, what he's buried with) and his box in the Ground, to be
+## found if it's dug (Events.ground_uncovered).
+func _into_grave(dead: String) -> void:
+	var g := grave(dead)
+	if g.has("died"):
+		return
+	var at := _grave_at(dead)
+	g = grave(dead)
+	g["at"] = [snappedf(at.x, 0.01), snappedf(at.z, 0.01)]
+	g["name"] = name_of(dead)
+	var c := card(dead)
+	g["born"] = int(c.born) if c.get("born") is float or c.get("born") is int else 0
+	g["died"] = int((StoryState.when.get("burial_due.%s" % dead, StoryState.when.get("body.%s" % dead, [_day(), 0.0])) as Array)[0])
+	g["with"] = buried_with(dead)
+	_set_grave(dead, g)
+	var gr := Ground.of(vf.get_tree()) if vf.is_inside_tree() else null
+	if gr != null:
+		gr.bury(StringName("grave_%s" % dead), at + Vector3.DOWN * float(data().get("box_down_m", 1.4)))
+	log.append(["grave", dead])
+
+
+## The name the town has for him (his card's, else his folk name; `nobody` for a man nobody knew).
+func name_of(dead: String) -> String:
+	var c := card(dead)
+	if c.get("name") is String and String(c.name) != "":
+		return String(c.name)
+	var p := vf.roster._person(StringName(dead)) if vf.roster else {}
+	if String((c.get("if_dies", {}) as Dictionary).get("card", "")) == "stranger" or p.is_empty():
+		return String(data().get("nobody", "Unknown"))
+	return String(p.get("name", dead))
+
+
+## What he goes into the ground with: his card's pockets (`owns.pockets`, by its semicolons), else `with_plain`.
+static func buried_with(dead: String) -> Array:
+	var pockets := String((card(dead).get("owns", {}) as Dictionary).get("pockets", ""))
+	var out: Array = []
+	for bit: String in pockets.trim_suffix(".").split(";", false):
+		if bit.strip_edges() != "":
+			out.append(bit.strip_edges())
+	return out if not out.is_empty() else (data().get("with_plain", ["the clothes he stood in"]) as Array).duplicate()
+
+
+## His marker's words: name, then born and died (the year: `year`).
+func marker_text(dead: String) -> String:
+	var g := grave(dead)
+	var born := int(g.get("born", 0))
+	var y := int(data().get("year", 1882))
+	return "%s\n%s - %d" % [String(g.get("name", name_of(dead))).to_upper(), str(born) if born > 0 else "?", y]
+
+
+## Ground's dig reached a grave's box (Events.ground_uncovered): the box is there in the hole, what he
+## was buried with in it (`grave.<dead>`.dug), and the town's word if any of them saw you at it.
+func _on_uncovered(id: StringName, at: Vector3) -> void:
+	var sid := String(id)
+	if not sid.begins_with("grave_"):
+		return
+	var dead := sid.substr(6)
+	var g := grave(dead)
+	g["dug"] = true
+	_set_grave(dead, g)
+	log.append(["dug", dead])
+	var host := vf.get_parent()
+	if host != null and host.get_node_or_null(NodePath("Box_%s" % dead)) == null:
+		var box := PropKit.spawn(&"coffin_pine", StringName("grave_box_%s" % dead))
+		box.name = "Box_%s" % dead
+		host.add_child(box)
+		box.global_position = at + Vector3.DOWN * 0.45
+	var p := vf.get_tree().get_first_node_in_group(&"player") as Node3D
+	var seen := false
+	for pid: StringName in vf.people:
+		var man: HumanBody = vf.people[pid]
+		var b := man.get_node_or_null(^"Brain") as CivilianBrain if man != null and is_instance_valid(man) else null
+		if b != null and b.senses != null and p != null and man.physiology.is_conscious() and b.senses.sees(p):
+			seen = true
+			break
+	if seen:
+		StoryState.set_fact("news.grave_robbed", dead, _day(), _hour())
+		if vf.news != null:
+			vf.news.happen(&"grave_robbed", null, null, at, dead, [], [p], p)
+		log.append(["robbed_seen", dead])
+
+
+## A mound where he went in (east-west, as the yard's graves) and his marker at its head: a headboard
+## with his name and dates painted on it (`marker_text`).
 func _mound(dead: String) -> void:
 	var host := vf.get_parent()
 	if host == null or host.get_node_or_null(NodePath("Grave_%s" % dead)) != null:
@@ -869,14 +1249,38 @@ func _mound(dead: String) -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = "Grave_%s" % dead
 	var bm := BoxMesh.new()
-	bm.size = Vector3(0.95, 0.3, 2.1)
+	bm.size = Vector3(2.1, 0.3, 0.95)
 	mi.mesh = bm
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.3, 0.24, 0.18)
 	mat.roughness = 1.0
 	mi.material_override = mat
 	host.add_child(mi)
-	mi.global_position = _grave_at() + Vector3.UP * 0.1
+	var at := _grave_at(dead)
+	mi.global_position = at + Vector3.UP * 0.1
+	var m: Dictionary = data().get("marker", {})
+	var board := PropKit.spawn(StringName(String(m.get("kit", "headboard"))), StringName("grave_marker_%s" % dead))
+	board.name = "Marker"
+	mi.add_child(board)
+	board.global_position = at + Vector3(-float(m.get("west_m", 1.1)), 0.0, 0.0)
+	board.rotation.y = deg_to_rad(90.0)
+	var words := Label3D.new()
+	words.name = "Words"
+	words.text = marker_text(dead)
+	words.pixel_size = float(m.get("pixel", 0.0016))
+	words.font_size = 48
+	words.outline_size = 0
+	words.modulate = Color(0.12, 0.1, 0.08)
+	words.double_sided = false
+	mi.add_child(words)
+	words.global_position = at + Vector3(-float(m.get("west_m", 1.1)) + float(m.get("face_m", 0.04)), float(m.get("words_up", 0.62)), 0.0)
+	words.rotation.y = deg_to_rad(90.0)
+
+
+## His grave's marker (tests), or null.
+func marker(dead: String) -> Node3D:
+	var m := mound(dead)
+	return m.get_node_or_null(^"Marker") as Node3D if m else null
 
 
 ## His grave's mound (tests), or null.

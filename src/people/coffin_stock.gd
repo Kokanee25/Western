@@ -16,6 +16,9 @@ const PATH := "res://config/coffin_stock.json"
 ## puts it back if the story it goes back to hadn't taken it).
 const HOME := &"coffin_home"
 
+## A coffin made up for a man once the showroom's stock is spoken for (#1747): `made_<dead>`.
+const MADE := "made_"
+
 static var _data := {}
 
 
@@ -41,10 +44,13 @@ static func _is_shop(bu: Node) -> bool:
 	return String((bu.get(&"spec") as Dictionary).get("id", "")) == String(data().get("building", "undertaker"))
 
 
-## A dressing prop of the shop by its id (`display_2_coffin`), or null.
+## A dressing prop of the shop by its id (`display_2_coffin`), or null. A made one (`made_<dead>`, #1747)
+## is put out on its own trestles the first time it's asked for (never once it's out of the shop).
 static func prop(bu: Node3D, id: String) -> Node3D:
 	if bu == null or not ("dressed" in bu):
 		return null
+	if id.begins_with(MADE):
+		return _made(bu, id)
 	var dressed: Dictionary = bu.get(&"dressed")
 	for b: String in dressed:
 		var n: Variant = (dressed[b] as Dictionary).get(id)
@@ -98,6 +104,8 @@ static func claim(dead: String, day := 1, hour := -1.0) -> String:
 		if id != "" and not _claimed(id) and not is_out(id):
 			pick = id
 			break
+	if pick == "" and dead != "":
+		pick = MADE + dead  # (#1747: the showroom's gone: one made up off his rack, `made`)
 	if pick != "":
 		StoryState.set_fact("coffin.%s" % dead, pick, day, hour)
 	return pick
@@ -118,6 +126,43 @@ static func take_out(bu: Node3D, dead: String, day := 1, hour := -1.0) -> Node3D
 		p.set_meta(HOME, [p.get_parent(), p.transform])
 	_show(p, true)
 	return p
+
+
+## A made coffin (`made`: its kit on trestles at the next free spot of `made.at`, the viewing room first), kept
+## on the shop (meta `made_coffins`). Null if there's no shop's dressing to stand it by.
+static func _made(bu: Node3D, id: String) -> Node3D:
+	var made: Dictionary = bu.get_meta(&"made_coffins", {})
+	var n: Variant = made.get(id)
+	if n != null and is_instance_valid(n):
+		return n as Node3D
+	if is_out(id) and not made.has(id):
+		return null  # (buried before this build of the shop: nothing to put back)
+	var near := prop(bu, String((data().get("stock", ["display_1_coffin"]) as Array)[0]))
+	var parent: Node = near.get_parent() if near != null else bu.get(&"_furnish")
+	if parent == null:
+		return null
+	var md: Dictionary = data().get("made", {})
+	var spots: Array = md.get("at", [[2.25, 4.7, 0.0]])
+	var used := 0
+	for k: String in made:
+		if made[k] != null and is_instance_valid(made[k]):
+			used += 1
+	var a: Array = spots[mini(used, spots.size() - 1)]
+	var ft := float(bu.get(&"floor_top"))
+	var basis := Basis(Vector3.UP, deg_to_rad(float(a[2])))
+	var tr := PropKit.spawn(StringName(String(md.get("trestles", "trestles"))), StringName("undertaker_%s_trestles" % id))
+	tr.name = "%s_trestles" % id
+	parent.add_child(tr)
+	tr.transform = Transform3D(basis, Vector3(float(a[0]), ft, float(a[1])))
+	var c := PropKit.spawn(StringName(String(md.get("kit", "coffin_pine"))), StringName("undertaker_%s" % id))
+	c.name = id
+	parent.add_child(c)
+	c.transform = Transform3D(basis, Vector3(float(a[0]), ft + float(md.get("up", 0.56)), float(a[1])))
+	made[id] = c
+	bu.set_meta(&"made_coffins", made)
+	if is_out(id):
+		_show(c, false)
+	return c
 
 
 ## The shop's coffins still in the showroom (`showroom`'s, not carried out).

@@ -553,9 +553,7 @@ func _physics_process(delta: float) -> void:
 					carry.put_down(street, _day(), _hour())
 					_carried()
 			if state_t > float(data.get("gather_min_s", 6.0)) * _pace() and ready and (near or waited > float(data.get("gather_s", 150.0)) * _pace()):
-				_beats = [["say", "prayer"], ["do", "lower"], ["say", "commit"], ["do", "lowered"], ["say", "amen"], ["say", "town_1"], ["say", "town_2"], ["walk", "baron"],
-						["say", "offer"], ["say", "refuse"], ["say", "baron_pardon"], ["do", "tally"], ["do", "baron_out"], ["say", "baron_you"],
-						["say", "baron_spring"], ["say", "foreman"], ["do", "baron_gone"], ["say", "you_came"], ["say", "doc_tomorrow"], ["do", "to_grave"], ["do", "end"]]
+				_beats = _service_beats()
 				_beat = 0
 				_next_t = t + 1.5 * _pace()
 				_counting = true
@@ -566,6 +564,13 @@ func _physics_process(delta: float) -> void:
 			if state_t > 5.0:
 				_tally()
 				_end()
+
+
+## The service's beats in order ([kind, what]: say a line, walk a man, do a thing); Burial has its own.
+func _service_beats() -> Array:
+	return [["say", "prayer"], ["do", "lower"], ["say", "commit"], ["do", "lowered"], ["say", "amen"], ["say", "town_1"], ["say", "town_2"], ["walk", "baron"],
+			["say", "offer"], ["say", "refuse"], ["say", "baron_pardon"], ["do", "tally"], ["do", "baron_out"], ["say", "baron_you"],
+			["say", "baron_spring"], ["say", "foreman"], ["do", "baron_gone"], ["say", "you_came"], ["say", "doc_tomorrow"], ["do", "to_grave"], ["do", "end"]]
 
 
 ## Where you stood while it was said: near the grave, or off where they could see you.

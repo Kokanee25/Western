@@ -8,6 +8,7 @@
 		{"id": "earl", "fact": ["nolaw.earl", "undertaker"], "prefer": "display_1_coffin", "_doc": "Earl, carried in the night of the murder (#1526): the pine box, nobody paying for better"},
 		{"id": "sheriff", "fact": ["nolaw.sheriff_body", "undertaker"], "prefer": "display_2_coffin", "_doc": "the sheriff, the day he dies: the stained coffin, the town burying its lawman"}
 	],
+	"made": {"_doc": "#1747: once `stock` and the carcass are spoken for, each man gets a plain box made up off his rack (`made_<dead>`, CoffinStock._made): `kit` on its own `trestles` (`up` the coffin's height on them), at the next of `at` ([x, z, facing] in the shop's dressing space): the viewing room's two sides of the bier, then the workroom", "kit": "coffin_pine", "trestles": "trestles", "up": 0.56, "at": [[2.25, 4.7, 0.0], [2.25, 0.75, 0.0], [5.2, 9.2, 0.0], [5.2, 10.6, 0.0]]},
 	"_carry_doc": "The funeral's morning (Funeral, config/moments/funeral.json `bearers`): its bearers fetch it from the shop's front door and carry it on their shoulders (`shoulder_m` from their feet to its bottom, `apart_m` between them, feet first) up to the grave's boards.",
 	"shoulder_m": 1.38,
 	"apart_m": 2.1,

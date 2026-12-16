@@ -13,9 +13,12 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   under the crosshair; the doctor leads at your pace. Open: Earl laid on the floor, not "on the table"; carry.street,
   morning.coat and the undertaker's lines unwired; the bridge's `walk` can't route into a building's rooms.
   **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass, sat still. Open: no chair to throw.
-- **The undertaker's** (#1744 `CoffinStock`, `CoffinCarry`; #1984 `BodyStages`, `config/body_stages.json`): coffins are stock; Earl's
-  body kept and staged (trap, ice, shroud, pine box, the window to the funeral's morning, buried), saved facts `body.<dead>`;
-  passers-by remark; "no place for you" by respect. Open: #1747 (every body); lines PROPOSED.
+- **The dead** (#1744 `CoffinStock`, `CoffinCarry`; #1984/#1747 `BodyStages`, `Burial`; `config/body_stages.json`,
+  `config/moments/burial.json`): every body the undertaker takes is kept and staged (trap, ice, shroud, coffin, the
+  window one at a time); Earl buried by the funeral's clock, the rest at their own burial 2 days on (mourners and
+  lines from the cards; strangers `nobody_knew`); marker with name and dates; `grave.<dead>` in the save; the box in
+  the Ground; the town mentions him 3 days. Open: the undertaker can miss his own burial (busy: the box put down
+  unseen); lines PROPOSED. Trap: a burial waits for its hour (tests set the clock).
 - **The first night** (#810; `RoomMurmur`, `LoudmouthBit`): the room's talk at its men; 20:30 the Loudmouth's bit at
   the piano corner; the murder waits for you sat with a hand dealt (fallback 22:00); the bar serves till it runs (#1841). Lines PROPOSED. Open: the dancer
   (stretch).
@@ -28,8 +31,14 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   #1953, #1957, #1966, #1975; tests `test_no_justice_{arrest,after,leftovers,fight_leftovers}.gd`): the storeroom, the
   walk to the picket line, the ride's card; "quiet" held by any man still up (`still_up_in_it`). Open: C8 (fight hard);
   Kett on a horse and in a cell are cards; words PROPOSED.
+  Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. Every ending closes (#1848, `endings`). **The arrest**
+  (#1876): bound in the storeroom, led out, walked to the gang's horses, the ride's card. Kett's and Joe's wounds
+  (#1957-#1980, `test_no_justice_{leftovers,loose_ends,fight_leftovers,kett_faults}.gd`): wounds run on over the ride;
+  your hands on Kett or Joe (`WoundAid`) bind them, said; never through a wall (`PlayerCarry.reach_clear`); Kett's
+  death said at once, and once he's dead only a man still fighting holds the fight's end. Open (the #1980 playtest): "E: take
+  him up" hard to find over Kett legs shot; stuck in the shack's doorway; Kett still carried after the ride; C8; words PROPOSED.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
-  react.fight*, body_child, kett.meal untriggered; nobody carries the body.
+  react.fight*, body_child, kett.meal untriggered.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
   prisoner (meta `no_let_go`). Lines PROPOSED.
 - **Small happenings** (#993, `TownHappenings`; LAYOUT "src/people"): a dispute and a minor theft, at most two an
@@ -79,7 +88,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
   No Law's night is in saloon B's bar room (#1230; `ValleyFolk.floor_under` for its floor).
 - **Scenes that hold their cast** (#1050, `SceneHold`; LAYOUT "src/people"): not the hideout or the funeral.
-- **One cast between the acts** (#1526, `test_cast_holds.gd`): open: a save between days 1 and 2 loads the folk's own sheriff.
 - **One cast between the acts** (#1526, `test_cast_holds.gd`): open: the dead aren't in the undertaker's; a save between
   days 1 and 2 loads the folk's own sheriff.
 - **The room walker** (#1849; `docs/walks/README.md`): CI `test_walk_rooms.gd` vs `config/walk_rooms.json` (remake it when a room is meant to change).
@@ -103,7 +111,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - A collapse that changes with test order: Jolt solves in body-id order and reuses freed ids (#1357, #1755).
 - A man down for no reason: log his `take_blow`s (#1364).
 - A red only CI shows: `python3 tools/run_shard.py --replay-shard=K --run=<id>` (#1412, `--repeat=N`); #1568, #1676.
-- A test placing you: mind E's reach (carry 1.4 m, knock 1.8 m); indoors use `floor_under`, never `ground` (the land under the floor, #1726).
 - A `-s` script `load()`s the game's classes when it runs, never names them (autoloads; tools/walk_rooms.gd), GameQuit too.
 - E is `interact`, never `shove` (V, #1868), in tests and playthrough scripts (`key E`, #1970). Mind E's reach (carry 1.4 m, knock 1.8 m); indoors `floor_under`, never `ground` (#1726).
 - A `-s` script can't build a structure (autoloads): probe through a test or the bridge; it must `load()` GameQuit.

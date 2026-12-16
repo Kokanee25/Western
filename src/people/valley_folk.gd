@@ -204,6 +204,8 @@ var regard: TownRegard
 var barks: TownBarks
 ## The body's stages at the undertaker's (#1984, BodyStages): Earl kept, laid out, shown in the window.
 var stages: BodyStages
+## A dead townsman's burial going on (#1747, Burial; one at a time), or null.
+var burial: Moment
 ## The town's side of the law's verbs (#1433, TownLaw): an arrest answered (news, regard, lines); the
 ## jail (a man walked in and kept on its book) and let go.
 var law: TownLaw
