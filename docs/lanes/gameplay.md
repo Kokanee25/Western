@@ -27,6 +27,10 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   again on a stall (`Stalls`, `Act.again`); the town's word (`TownDirection`: the foreman's man at dusk, the doctor at
   sundown, the barkeep closing). Open: the stand-off (#1887). Traps: an again-line is `lines.<beat>_again`; R11 (no townsman says Harlan's name).
 - **No Justice: steps 1-4 done** (#843; LAYOUT "src/missions"; bridge `moment <m> set_up=1`): camp, hideout, cabin;
+  Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`; every ending closes (#1848). The arrest and after (#1876,
+  #1953, #1957, #1966, #1975; tests `test_no_justice_{arrest,after,leftovers,fight_leftovers}.gd`): the storeroom, the
+  walk to the picket line, the ride's card; "quiet" held by any man still up (`still_up_in_it`). Open: C8 (fight hard);
+  Kett on a horse and in a cell are cards; words PROPOSED.
   Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. Every ending closes (#1848, `endings`). **The arrest**
   (#1876): bound in the storeroom, led out, walked to the gang's horses, the ride's card. Kett's and Joe's wounds
   (#1957-#1980, `test_no_justice_{leftovers,loose_ends,fight_leftovers,kett_faults}.gd`): wounds run on over the ride;
@@ -66,11 +70,10 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Never stuck behind a man** (#1939; `PlayerGiveWay`, `config/give_way.json`; LAYOUT "src/player"): men stood in your
   path step aside (a doorway: back out), you squeeze round a man at 0.6 pace, a held-forward nudge (no `shove` deed;
   the third in 90 s `rude`). Open: a walking man isn't stopped for you; numbers and grumbles PROPOSED.
-- **Doors** (#1883; `Doors`, `DoorLeaf`, `PlayerDoors`, `config/doors.json`; LAYOUT "src/structures"): every valley
-  leaf swings, latched or locked by hours, saved; E opens/shuts. Open: the jail's cage doors; keys can't be taken.
-- **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`; `doors.json` "kick"): a slow, heavy beat;
-  one crack that grows; only the hold breaks; any wood cracks; a dressed board split through tears its baize. Open: the
-  recordings. Trap: `wait` counts frames.
+- **Doors** (#1883, #1995; `Doors`, `DoorLeaf`, `config/doors.json`): leaves swing, lock by hours, save; E opens/shuts;
+  the jail's gate and cells iron (`cells` key). Open: keys can't be taken; saloon B's corner pair isn't a leaf (`_mission_door`).
+- **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`): one crack that grows; only the hold breaks; a
+  dressed board split through tears its baize. Open: the recordings. Trap: `wait` counts frames.
 - **Falling on furniture** (#1962; `KitProp.take_landing`, `test_fall_on_furniture`): by how hard he lands (chair breaks
   by ~4 m/s; card table cracks, splits and tears ~3, smashes 4.5+). Trap: Jolt's contact impulses read ~2x.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries

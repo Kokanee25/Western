@@ -568,37 +568,18 @@ func _tin() -> void:
 				b.add_member("roof/%s/tin_%02d_%02d" % [f.id, i, k], &"board", IRON, Vector3(e - a - 0.004, th, d - c - 0.004), Vector3((a + e) * 0.5, top + th * 0.5, (c + d) * 0.5))
 
 
-## An inside ladder up through a hatch (the game's Ladder, with stiles and rungs as members).
+## An inside ladder up through a hatch (BuildingStairs.inside_ladder, the wood buildings' too).
 func _ladders() -> void:
 	for l: Dictionary in spec.get("ladders", []):
-		if not l.get("inside", false):
-			continue
-		var face: Vector3 = b._axis(String(l.face))
-		var across := Vector3(absf(face.z), 0, absf(face.x))
-		var foot := Vector3(l.at[0], float(l.from), l.at[1])
-		var h := float(l.to) - float(l.from)
-		var lw := float(l.width)
-		for e in 2:
-			var c := foot + across * (lw * 0.5 * (1 if e == 0 else -1)) + Vector3.UP * (h * 0.5 + 0.45)
-			b.add_member("ladder/%s/stile_%d" % [l.id, e], &"post", &"framing", across * 0.05 + Vector3.UP * (h + 0.9) + face.abs() * 0.07, c)
-		var y := 0.3
-		var k := 0
-		while y < h + 0.8:
-			b.add_member("ladder/%s/rung_%d" % [l.id, k], &"trim", &"framing", across * lw + Vector3.UP * 0.035 + face.abs() * 0.035, foot + Vector3.UP * y)
-			y += 0.3
-			k += 1
-		var ld := Ladder.new()
-		ld.name = "Ladder_" + String(l.id)
-		ld.height = h
-		ld.width = lw
-		ld.transform = Transform3D(Basis.looking_at(face, Vector3.UP), foot)
-		b._furnish.add_child(ld)
+		if l.get("inside", false):
+			BuildingStairs.inside_ladder(b, l)
 
 
 # --- the cells ------------------------------------------------------------------------------------
 
 ## Three strap-iron cages (spec.cells): the lattice's verticals on the flags, its horizontals woven
-## on them, straps over the top; a door on the corridor side; the bunk; the corridor's grille gate.
+## on them, straps over the top; a hung door on the corridor side; the bunk; the corridor's grille gate
+## (both Doors' iron leaves, #1995).
 func _cells() -> void:
 	var c: Dictionary = spec.get("cells", {})
 	if c.is_empty():
@@ -637,12 +618,18 @@ func _cells() -> void:
 			var p := a + (e - a) * i / n
 			var in_door := false
 			for gp: Vector2 in gaps:
-				if p > gp.x - 0.01 and p < gp.y + 0.01:
+				if p > gp.x - sw_ and p < gp.y + sw_:
 					in_door = true
-			# A door's straps are the lattice's own (they rest as the lattice does), named for it.
+			if in_door:
+				continue  # (the door's own leaf, hung below, and its jambs)
 			var size := Vector3(sw_, hgt, stt) if along_x else Vector3(stt, hgt, sw_)
 			var at := Vector3(p, y0 + hgt * 0.5, fixed) if along_x else Vector3(fixed, y0 + hgt * 0.5, p)
-			b.add_member("cells/%s/%s%02d" % [f[0], "door_v" if in_door else "v", i], &"stud", IRON, size, at)
+			b.add_member("cells/%s/v%02d" % [f[0], i], &"stud", IRON, size, at)
+		# A door's jambs: a double strap either side of it, the leaf hung on the corridor side (#1995).
+		for gp: Vector2 in gaps:
+			for j in 2:
+				var zj := gp.x - sw_ * 0.5 if j == 0 else gp.y + sw_ * 0.5
+				b.add_member("cells/%s/jamb_%d" % [f[0], j], &"stud", IRON, Vector3(stt * 2.0, hgt, sw_), Vector3(fixed, y0 + hgt * 0.5, zj))
 		# The horizontals, on the verticals' inside (a strap's thickness in), cut at the door.
 		var rows := maxi(2, ceili(hgt / hz))
 		for r in rows + 1:
@@ -652,11 +639,12 @@ func _cells() -> void:
 				spans = [Vector2(a, gp.x - 0.02), Vector2(gp.x, gp.y), Vector2(gp.y + 0.02, e)]
 			for si in spans.size():
 				var s: Vector2 = spans[si]
-				var in_door := gaps.size() > 0 and si == 1
-				var inset := stt if not along_x else stt
+				if gaps.size() > 0 and si == 1:
+					continue  # (the door's)
+				var inset := stt
 				var size := Vector3(s.y - s.x, sw_, stt) if along_x else Vector3(stt, sw_, s.y - s.x)
 				var at := Vector3((s.x + s.y) * 0.5, y, fixed + inset) if along_x else Vector3(fixed + (inset if fixed < (x0 + x1) * 0.5 else -inset), y, (s.x + s.y) * 0.5)
-				b.add_member("cells/%s/%s%d_%d" % [f[0], "door_h" if in_door else "h", r, si], &"plate", IRON, size, at)
+				b.add_member("cells/%s/h%d_%d" % [f[0], r, si], &"plate", IRON, size, at)
 	# Over the top: straps across the cages (x) at the horizontal spacing, laid on the top rails.
 	var top := y0 + hgt
 	var za0 := float(zs[0])
@@ -677,11 +665,64 @@ func _cells() -> void:
 		var ga := float(gt.x[0])
 		var gb := float(gt.x[1])
 		var gz := float(gt.z)
-		var m := maxi(2, roundi((gb - ga) / vx))
-		for i in m + 1:
-			b.add_member("cells/gate/v%02d" % i, &"stud", IRON, Vector3(sw_, hgt, stt), Vector3(ga + 0.03 + (gb - ga - 0.06) * i / m, y0 + hgt * 0.5, gz))
-		for r in 3:
-			b.add_member("cells/gate/h%d" % r, &"plate", IRON, Vector3(gb - ga - 0.04, sw_, stt), Vector3((ga + gb) * 0.5, y0 + 0.05 + (hgt - 0.1) * r / 2.0, gz + stt))
+		# Hung on the corridor's west wall, swinging in along it (#1995).
+		_iron_leaf("cells/gate", Vector3(ga + 0.02, y0, gz), Vector3.RIGHT, Vector3.BACK, Vector3.BACK, gb - ga - 0.04, hgt, 3,
+				gt, 88.0, 90.0, false)
+	# Each cage's door (#1995, Sean's 1A on #1988): hung outside its jambs, on the corridor side, its hinge
+	# at the gap's north end; it swings out and lies back along the cage (the corridor kept clear).
+	var dd: Dictionary = c.door
+	for k in zs.size() - 1:
+		var gp: Vector2 = doors[k]
+		_iron_leaf("cells/cage%d/door" % (k + 1), Vector3(x0 - 0.03, y0, gp.x), Vector3.BACK, Vector3.LEFT, Vector3.RIGHT,
+				gp.y - gp.x, hgt - 0.02, maxi(2, ceili(hgt / hz)), dd, float(dd.get("open_deg", 175.0)), 178.0, true)
+
+
+## A strap-iron door's leaf (#1995: the cells' doors, the corridor's gate), built shut: its hinge stile
+## `<id>/panel` at `hinge`, lying `shut` from it, opening toward `open`; flat-bar stiles, the lattice's
+## straps between, `rows` + 1 horizontals on the `into` side, a lock box at the latch. A Doors leaf (its
+## swing's metas): iron (heavy, it clangs, a boot can't break it), locked by `spec.key`'s holders from
+## either side and locked again as it's slammed; a cell's (`cell`) a townsman doesn't open in passing.
+func _iron_leaf(id: String, hinge: Vector3, shut: Vector3, open: Vector3, into: Vector3, w: float, h: float, rows: int,
+		spec_d: Dictionary, open_deg: float, max_deg: float, cell: bool) -> void:
+	var st: Array = spec.cells.strap
+	var sw_ := float(st[0])
+	var stt := float(st[1])
+	var y0 := hinge.y + 0.01
+	var mid := y0 + h * 0.5
+	var flat := open.abs()  # (the leaf's thickness)
+	var size_v := func(along: float, thick: float) -> Vector3: return shut.abs() * along + Vector3.UP * h + flat * thick
+	var panel: StructureMember = b.add_member(id + "/panel", &"stud", IRON, size_v.call(sw_, stt * 2.0),
+			hinge + shut * (sw_ * 0.5) + Vector3.UP * (mid - hinge.y))
+	b.add_member(id + "/stile", &"stud", IRON, size_v.call(sw_, stt * 2.0), hinge + shut * (w - sw_ * 0.5) + Vector3.UP * (mid - hinge.y))
+	var vx := float(spec.cells.vertical_every)
+	var m := maxi(2, roundi((w - sw_) / vx))
+	for i in range(1, m):
+		b.add_member(id + "/v%02d" % i, &"stud", IRON, size_v.call(sw_, stt), hinge + shut * (sw_ * 0.5 + (w - sw_) * i / m) + Vector3.UP * (mid - hinge.y))
+	for r in rows + 1:
+		var y := y0 + 0.05 + (h - 0.1) * r / rows
+		b.add_member(id + "/h%d" % r, &"plate", IRON, shut.abs() * w + Vector3.UP * sw_ + flat * stt,
+				hinge + shut * (w * 0.5) + into * (stt * 1.5) + Vector3.UP * (y - hinge.y))
+	# The lock box on the latch stile, on the corridor's side (a key from either).
+	b.add_member(id + "/lock", &"plate", IRON, shut.abs() * 0.13 + Vector3.UP * 0.2 + flat * 0.045,
+			hinge + shut * (w - 0.08) - into * 0.03 + Vector3.UP * (y0 + 1.05 - hinge.y))
+	if panel == null:
+		return
+	panel.set_meta(&"use_role", 3.0)
+	panel.set_meta(&"hinge", hinge)
+	panel.set_meta(&"shut", shut)
+	panel.set_meta(&"latch", open)
+	panel.set_meta(&"into", into)
+	panel.set_meta(&"leaf_w", w)
+	panel.set_meta(&"leaf_h", h)
+	panel.set_meta(&"leaf_y0", y0)
+	panel.set_meta(&"open_deg", open_deg)
+	panel.set_meta(&"max_deg", max_deg)
+	panel.set_meta(&"posed_deg", 0.0)
+	panel.set_meta(&"iron", true)
+	panel.set_meta(&"door_lock", "locked")
+	panel.set_meta(&"door_key", String(spec_d.get("key", "cells")))
+	if cell:
+		panel.set_meta(&"door_cell", true)
 
 
 # --- the yard's walls -----------------------------------------------------------------------------
