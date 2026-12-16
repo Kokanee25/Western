@@ -67,6 +67,18 @@ func _start(opts := {}) -> NoJusticeCabin:
 	holder = Node.new()
 	holder.name = "Main"
 	add_child(holder)
+	# `shift`: that many bodies made before the valley, far off under it, so every body of the valley's has
+	# another id and Jolt solves them in another order (as another building's members do, #1752).
+	for i in int(opts.get("shift", 0)):
+		var b := StaticBody3D.new()
+		b.collision_layer = 0
+		b.collision_mask = 0
+		var cs := CollisionShape3D.new()
+		cs.shape = BoxShape3D.new()
+		b.add_child(cs)
+		b.position = Vector3(i * 2.0, -500.0, 0.0)
+		holder.add_child(b)
+	opts.erase("shift")
 	valley = load("res://scenes/valley.tscn").instantiate()
 	holder.add_child(valley)
 	await physics_frames(5)
@@ -243,6 +255,27 @@ func test_out_the_shack_door_off_its_middle_with_joe_in_it() -> void:
 	var m := await _start()
 	if m == null or not await _in_and_given_up(m):
 		return
+	await _out_the_door(m, [0.0, -0.3, -0.45, -0.6])
+
+
+## #1752 (Sean): a man in a doorway always gives way, whatever order the physics found its bodies in. On CI
+## another building's four more members (the church's steps) left Joe stood just outside the door in your way
+## at -0.6 m; by the open leaf's hinge (+0.6 m) the way round its end was past the gap's reach and cut across it. The valley's body
+## order shifted (bodies made before it), each time out at -0.6, 0 and +0.6 m off the door's middle.
+func test_out_the_shack_door_whatever_the_body_order() -> void:
+	for shift: int in [1, 7, 23]:
+		var m := await _start({"shift": shift})
+		if m == null or not await _in_and_given_up(m):
+			return
+		await _out_the_door(m, [-0.6, 0.0, 0.6], "shift %d: " % shift)
+		Input.action_release(&"move_forward")
+		holder.queue_free()
+		holder = null
+		await physics_frames(5)
+
+
+## Kett carried out of the shack's door, from `offs` off its middle, with Joe stood in the doorway each time.
+func _out_the_door(m: NoJusticeCabin, offs: Array, label := "") -> void:
 	var p := _player()
 	_put(m._store_door(0.9), m.kett.global_position + Vector3.UP * 1.0)
 	await physics_frames(5)
@@ -255,7 +288,7 @@ func test_out_the_shack_door_off_its_middle_with_joe_in_it() -> void:
 	var out := (h._shack_door(3.0) - h._shack_door(0.0))
 	out.y = 0.0
 	out = out.normalized()
-	for off: float in [0.0, -0.3, -0.45, -0.6]:
+	for off: float in offs:
 		m.joe.global_position = m.shack.global_transform * Vector3(m.shack.width * 0.5, m.shack.floor_top + 0.05, 0.35)  # (on its floor, in the doorway)
 		var inside := m._local([2.1 + off, 1.6])
 		inside.y = p.global_position.y
@@ -265,7 +298,7 @@ func test_out_the_shack_door_off_its_middle_with_joe_in_it() -> void:
 		var got_out := await wait_until(func() -> bool: return (m.shack.global_transform.affine_inverse() * p.global_position).z < -0.6, 60 * 8)
 		var against := _against(p)
 		Input.action_release(&"move_forward")
-		check(got_out, "%.2f m off the door's middle: out within 8 s (you %s, Joe %s, against %s)" % [off,
+		check(got_out, "%s%.2f m off the door's middle: out within 8 s (you %s, Joe %s, against %s)" % [label, off,
 				m.shack.global_transform.affine_inverse() * p.global_position, m.shack.global_transform.affine_inverse() * m.joe.global_position, against])
 		await physics_frames(20)
 
