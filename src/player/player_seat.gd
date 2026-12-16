@@ -171,13 +171,12 @@ func _physics_process(delta: float) -> void:
 			elif glass:
 				_e_t = 0.0
 			elif not (seated() and player.drink != null and player.drink.vessel_here() != null):
-				e_used_frame = Engine.get_physics_frames()
-				use()  # (a glass set before you sat: E takes it up, PlayerDrink)
+				if use() in [&"sat", &"stood"]:  # (a glass set before you sat: E takes it up, PlayerDrink)
+					e_used_frame = Engine.get_physics_frames()
 		elif _e_t >= 0.0 and Input.is_action_pressed(&"interact"):
 			_e_t += delta
 		elif _e_t >= 0.0:
 			if _e_t < player.drink.throw_hold_s():
-				e_used_frame = Engine.get_physics_frames()
 				use()
 			_e_t = -1.0
 
