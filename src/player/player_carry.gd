@@ -37,9 +37,7 @@ var last := &""
 var last_why := &""
 var _from := Vector3.ZERO
 var _told_for: HumanBody
-var _told_ago := INF
 var _wounds_n := 0
-const TOLD_GAP := 6.0
 const LOOK_EVERY := 0.25
 var _look_t := 0.0
 var _near: HumanBody
@@ -94,15 +92,8 @@ func man_here() -> HumanBody:
 		var m := n as HumanBody
 		if m == null or not is_down(m) or (m.dragged_by != null and m.dragged_by != player):
 			continue
-		var at := collar(m)
-		var to := at - player.global_position
-		if absf(to.y) > 1.6:
-			continue
-		to.y = 0.0
-		var d := to.length()
+		var d := _grip_m(m, fwd, t.carry_view_deg)
 		if d > t.carry_reach or d >= best_d:
-			continue
-		if d > 0.5 and rad_to_deg(fwd.angle_to(to / d)) > t.carry_view_deg:
 			continue
 		if not reach_clear(player, m):
 			continue
@@ -111,6 +102,39 @@ func man_here() -> HumanBody:
 	if best != null and _door_over(best):
 		return null
 	return best
+
+
+## How far (flat, m) your hands are from the nearest part of him you'd take hold of that's before you (within
+## `view_deg` of `fwd`, or under you within GRIP_UNDER_M), INF if none. Any of them, not only his collar (#1987,
+## the #1980 playtest: stood over Kett at his shot thighs, his neck was 1.4 m off or behind you, and E sat you
+## in the shack's chair instead).
+func _grip_m(m: HumanBody, fwd: Vector3, view_deg: float) -> float:
+	var best := INF
+	for sid: StringName in GRIP_PARTS:
+		var n := m.parts.get(sid) as Node3D
+		if n == null:
+			continue
+		var to := n.global_position - player.global_position
+		if absf(to.y) > 1.6:
+			continue
+		to.y = 0.0
+		var d := to.length()
+		if d >= best:
+			continue
+		if d > GRIP_UNDER_M and rad_to_deg(fwd.angle_to(to / d)) > view_deg:
+			continue
+		best = d
+	if best == INF and m.parts.is_empty():
+		var to := collar(m) - player.global_position
+		to.y = 0.0
+		best = to.length()
+	return best
+
+
+## The parts you'd take a man down by (`_grip_m`): his collar, his body, his thighs.
+const GRIP_PARTS: Array[StringName] = [&"neck", &"chest", &"abdomen", &"pelvis", &"thigh_l", &"thigh_r"]
+## Within this (flat, m) a part's under you, whichever way you face.
+const GRIP_UNDER_M := 0.5
 
 
 ## Your hands can get to him: nothing solid (the world's walls, a shut door) between your eye and one of
@@ -211,7 +235,6 @@ func pace(_wish := Vector3.ZERO) -> float:
 func _physics_process(delta: float) -> void:
 	if player == null:
 		return
-	_told_ago += delta
 	if carrying():
 		_hold(delta)
 	elif him != null:
@@ -236,11 +259,11 @@ func _physics_process(delta: float) -> void:
 	_look_t = LOOK_EVERY
 	_near = null if carrying() else man_here()
 	var here := _near
-	if here != _told_for:
-		_told_for = here
-		if here != null and _told_ago > TOLD_GAP and player.wounds and not e_claimed() \
-				and player.wounds.hint("E: take him up", 1.5):
-			_told_ago = 0.0
+	_told_for = here
+	# Kept up while he's in reach, as the door's is (#1987, the #1980 playtest: said once, from the doorway,
+	# and never again standing over him). PlayerWounds.hint keeps a line that's up and says it once a showing.
+	if here != null and player.wounds and player.input_enabled and not e_claimed():
+		player.wounds.hint("E: take him up", 1.5)
 
 
 ## What E does here: lay him down (unless you're at a door: PlayerKnock bangs on it), or take the man
