@@ -178,6 +178,52 @@ func test_out_of_the_store_corner_with_kett_on_your_shoulder() -> void:
 	check(p.carry.carrying(k), "still on your shoulder")
 
 
+## #2006 (CI: laid in the corner, a hand 0.4 m through the storeroom's west wall): put down there eight ways (where
+## you stand, a hand either way, and which way you face, 20 degrees either way of the partition), all of him on
+## your side of its walls each time: laid out straight along it, not folded as he hung (a hung fold's sprawl
+## settles differently run to run).
+func test_laid_down_in_the_store_corner_eight_ways() -> void:
+	var m := await _start()
+	if m == null or not await _in_and_given_up(m):
+		return
+	var p := _player()
+	var k := m.kett
+	_put(m._local([2.1, 0.6]), m._local([1.35, 1.3]))
+	await physics_frames(5)
+	check(await _walk_keys(m, [[1.35, 1.3], [1.3, 3.0], [1.15, 4.4]], 10.0), "down the lane to the storeroom's door")
+	m._open_store("by E")
+	await physics_frames(5)
+	p.wounds._arrest(k)
+	await physics_frames(5)
+	_thighs(m)
+	if not k.limp:
+		k.go_limp()
+	await physics_frames(120)
+	check(await _walk_keys(m, [[1.15, 5.6], [0.9, 6.25], [0.35, 6.0], [0.35, 5.5]], 12.0), "in behind the leaf (%s)" % _here(m))
+	var out_of_it := []
+	for i in 8:
+		_face(PlayerCarry.collar(k))
+		await physics_frames(10)
+		if p.carry.use() != &"took":
+			# (Laid along the storeroom, a step from where you stood: by his neck, toward its middle.)
+			var cl := m.shack.global_transform.affine_inverse() * PlayerCarry.collar(k)
+			_put(m._local([clampf(cl.x, 0.4, 3.0), clampf(cl.z - 0.55, 5.35, 6.0)]))
+			_face(PlayerCarry.collar(k))
+			await physics_frames(10)
+			p.carry.use()
+		check(p.carry.carrying(k), "taken up (%d: %s)" % [i, _here(m)])
+		await physics_frames(20 + 9 * i)
+		_put(m._local([0.33 + 0.03 * (i % 5), 5.3 + 0.03 * (i % 3)]))
+		p.rotation.y = deg_to_rad(-20.0 + 40.0 * float(i) / 7.0)
+		await physics_frames(10)
+		p.carry.drop()
+		await physics_frames(60)
+		for sid: StringName in k.parts:
+			var at := m.shack.global_transform.affine_inverse() * (k.parts[sid] as Node3D).global_position
+			if at.z < 5.0 or at.z > 6.45 or at.x < 0.05:
+				out_of_it.append("%d: %s %s" % [i, sid, at])
+	check(out_of_it.is_empty(), "all of him on your side of its walls each time (%s)" % [out_of_it.slice(0, 4)])
+
 ## Fault 2: over him bound and down, by the front room's bench and chairs, whichever way you face: never two E
 ## prompts on the screen at once; the bind's "E: take him up" goes once you have him.
 func test_one_e_prompt_over_kett() -> void:

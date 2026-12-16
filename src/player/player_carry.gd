@@ -446,12 +446,13 @@ func _shoulder(m: HumanBody, on: bool) -> void:
 		# Laid out straight on his back (#1872), across in front of you where there's room for him: laid
 		# as he hung, the fold turned flat on its side settled as a knot, his legs back over him, an arm
 		# under him (Sean's play, 2026-12-10). Only with no room anywhere is the fold laid as it hung.
-		var along := _lay_way(fwd) if near_m < 0.0 else Vector3.ZERO
+		var lay := _lay_way(fwd) if near_m < 0.0 else [Vector3.ZERO, 0.0]
+		var along: Vector3 = lay[0]
 		if along != Vector3.ZERO:
 			var up := Vector3.UP
 			var rig := Basis(along.cross(-up).normalized(), along, -up)  # his head along `along`, his front up
 			var mid := m.anatomy.segment_center(&"pelvis").y
-			var at := player.global_position + fwd * (player.tuning.radius + LAY_CLEAR_M + LAY_HALF_W)
+			var at := player.global_position + fwd * (player.tuning.radius + LAY_CLEAR_M + LAY_HALF_W) + along * float(lay[1])
 			m.lay_straight(Transform3D(rig, at - along * mid))
 			ValleyFolk.move_body(m, Vector3(at.x, player.global_position.y, at.z))
 			return
@@ -532,24 +533,59 @@ const FOLD_CLEAR_M := 0.08
 const PUT_UP_M := 0.3
 
 
-## The way his length goes, laid out in front of you (his head that way): across your view either way,
-## or slanted, the first with a man's length clear of walls both ways from where his hips go; ZERO if none.
-func _lay_way(fwd: Vector3) -> Vector3:
+## The way his length goes, laid out in front of you (his head that way), and how far along it his hips are slid
+## from straight in front of you (m), as [way, slide]: across your view either way, or slanted, the first with a
+## man's length clear of walls both ways from where his hips go, slid along it up to LAY_SLIDE_M to find it (#2006:
+## in the storeroom, 1.4 m deep, its floor 2.4 m clear along it, he was never laid straight from where you stood a
+## hand off its west wall, and folded he went through it); [ZERO, 0] if none.
+func _lay_way(fwd: Vector3) -> Array:
 	var space := player.get_world_3d().direct_space_state if player.is_inside_tree() else null
 	if space == null:
-		return fwd.cross(Vector3.UP).normalized()
+		return [fwd.cross(Vector3.UP).normalized(), 0.0]
 	var mid := player.global_position + fwd * (player.tuning.radius + LAY_CLEAR_M + LAY_HALF_W) + Vector3.UP * 0.3
 	var right := fwd.cross(Vector3.UP).normalized()
-	for d: Vector3 in [-right, right, (fwd - right).normalized(), (fwd + right).normalized(), fwd]:
-		var clear := true
+	var reach := LAY_HALF_L + LAY_SLIDE_M
+	# Across your view, then turned a little either way (#2006: stood a few degrees off square in the storeroom,
+	# across was slanted into its back wall), then slanted, then ahead.
+	var ways: Array[Vector3] = [-right, right]
+	for deg: float in [15.0, -15.0, 30.0, -30.0]:
+		ways.append_array([(-right).rotated(Vector3.UP, deg_to_rad(deg)), right.rotated(Vector3.UP, deg_to_rad(deg))])
+	ways.append_array([(fwd - right).normalized(), (fwd + right).normalized(), fwd])
+	for d: Vector3 in ways:
+		var room := []  # clear along +d (his head's way), then -d (his feet's) (m)
 		for k: float in [1.0, -1.0]:
-			var q := PhysicsRayQueryParameters3D.create(mid, mid + d * k * LAY_HALF_L, Layers.WORLD)
-			if not space.intersect_ray(q).is_empty():
-				clear = false
-				break
-		if clear:
-			return d
-	return Vector3.ZERO
+			var q := PhysicsRayQueryParameters3D.create(mid, mid + d * k * reach, Layers.WORLD)
+			var hit := space.intersect_ray(q)
+			room.append(reach if hit.is_empty() else mid.distance_to(hit.position))
+		# Straight in front of you, his length's room each way (LAY_HALF_L); slid, his head's and his feet's own
+		# (#2006: the storeroom's floor is 2.08 m clear from its west wall's brace to a sack). The slide s keeps
+		# both ends clear: room[0] - s >= head and room[1] + s >= feet; the least that does.
+		var head := LAY_HALF_L
+		var feet := LAY_HALF_L
+		if minf(float(room[0]), float(room[1])) < LAY_HALF_L:
+			head = LAY_HEAD_M
+			feet = LAY_FEET_M
+		var lo := feet - float(room[1])
+		var hi := float(room[0]) - head
+		if lo > hi:
+			continue
+		var slide := clampf(0.0, lo, hi)
+		if absf(slide) > LAY_SLIDE_M:
+			continue
+		if slide != 0.0 and not _lay_side_clear(space, mid + d * slide, d):
+			continue
+		return [d, slide]
+	return [Vector3.ZERO, 0.0]
+
+
+## Slid along his length, his hips' sides clear (his half-width and a hand each way across it).
+func _lay_side_clear(space: PhysicsDirectSpaceState3D, at: Vector3, d: Vector3) -> bool:
+	var across := d.cross(Vector3.UP).normalized()
+	for k: float in [1.0, -1.0]:
+		var q := PhysicsRayQueryParameters3D.create(at, at + across * k * (LAY_HALF_W + 0.05), Layers.WORLD)
+		if not space.intersect_ray(q).is_empty():
+			return false
+	return true
 
 
 ## Laid down, his nearest part this far (m) past your capsule.
@@ -558,6 +594,11 @@ const LAY_CLEAR_M := 0.15
 ## clear each way from his hips along his length (m: his feet ~0.95 from them, his head ~0.85).
 const LAY_HALF_W := 0.22
 const LAY_HALF_L := 1.05
+## How far along his length his hips may be slid from in front of you to lay him straight (m: a step).
+const LAY_SLIDE_M := 0.9
+## Slid to fit, the room his head and his feet need from his hips along his length (m: ~0.85 and ~0.95, and a hand).
+const LAY_HEAD_M := 0.92
+const LAY_FEET_M := 1.02
 ## Laid down: the hang's fold turned this far onto his side (degrees about your forward).
 const LAY_TURN_DEG := 90.0
 
