@@ -1696,7 +1696,8 @@ func _at_jail() -> void:
 	joe.global_position = ja + Vector3.UP * 0.05
 	joe.rotation.y = HumanBody.yaw_toward(ja, door)
 	_let_joe_go()
-	prompt(String(_prompts().get("jail", "")), 6.0)
+	var down := kett.limp and not kett.physiology.can_stand()
+	prompt(String(_prompts().get("jail_carry" if down else "jail", "")), 6.0)
 	_go(&"jail")
 
 
@@ -1716,8 +1717,22 @@ func _jail_step(p: Player) -> void:
 		_say_once(joe, "back_joe_kett")
 	var door := _jail_local(jd.get("door", [5.49, -0.6]))
 	var near := float(jd.get("near_m", 3.0))
-	var kett_there := _flat(kett.global_position, door) < float(jd.get("kett_near_m", 4.5)) or not kett.physiology.can_stand()
-	if _flat(p.global_position, door) < near and kett_there:
+	# He's locked up once he's at the door himself (#2000: locked in while he stood 1.8 m behind you, never walked
+	# in): on his feet, you at the door, he's walked on to it (you hold it for him); down, you carry him to it.
+	var at_door := _flat(p.global_position, door) < near
+	var carried := p.carry != null and p.carry.carrying(kett)
+	var walks := kett.physiology.can_stand() and not PlayerCarry.is_down(kett) and not carried
+	if walks and at_door and kett_brain != null and kett_brain.arrested_by == p:
+		kett_brain.follow = false  # (his own following stops short of you: he's walked in)
+		_kett_walked_in = true
+		kett.set_pose(&"hands_bound")
+		kett.walk_to(door, float(jd.get("kett_in_mps", 1.0)), get_physics_process_delta_time())
+	elif _kett_walked_in and not at_door and kett_brain != null:
+		kett_brain.follow = true  # (you walked off from the door: he follows you again)
+		_kett_walked_in = false
+	var kett_at := PlayerCarry.collar(kett) if kett.limp else kett.global_position  # (a limp man's root stays where he fell)
+	var kett_there := _flat(kett_at, door) < float(jd.get("kett_door_m", 1.0)) and (walks or carried)
+	if at_door and kett_there:
 		card(String((data.get("cards", {}) as Dictionary).get("jailed", "You lock Kett in a cell.")), 4.0 * _pace())
 		fact("nojustice.jail", "in")
 		prompt(String(_prompts().get("jailed", "")), 8.0)
@@ -1727,6 +1742,10 @@ func _jail_step(p: Player) -> void:
 		if kett_brain != null:
 			kett_brain.follow = false  # (#1876's playtest: locked up, he still walked after you outside its wall)
 		_go(&"after")
+
+
+## Kett's being walked on to the jail's door by the mission (you at it), not following you (`_jail_step`).
+var _kett_walked_in := false
 
 
 ## A townsman by you, up and able to talk (the folk's; not Joe or Kett), or null.
