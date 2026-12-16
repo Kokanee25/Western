@@ -112,9 +112,11 @@ func test_the_showroom_has_one_fewer_after_and_a_load_keeps_it() -> void:
 	check(m.coffin == his, "the coffin buried is the one from the showroom (%s)" % m.coffin)
 	check(not his.visible, "in the ground")
 	check(not shop.is_ancestor_of(his), "out of the shop")
-	check_eq(CoffinStock.in_showroom(shop).size(), 2, "the showroom has one fewer")
+	# (#1984: Earl, taken in on the clock's jump past his showing, went into the ground that morning too.)
+	check_eq(BodyStages.stage_of("earl"), "buried", "Earl buried before him (the body's stages)")
+	check_eq(CoffinStock.in_showroom(shop).size(), 1, "the showroom has the sheriff's and Earl's fewer")
 	check_eq(StoryState.get_fact("coffin_out.display_2_coffin"), "sheriff", "saved as the story")
-	check(CoffinStock.prop(shop, "display_1_coffin").visible, "Earl's pine box still there, him in it")
+	check_eq(StoryState.get_fact("coffin_out.display_1_coffin"), "earl", "Earl's pine box out with him")
 	# Saved, and loaded into a new game.
 	var saved := SaveGame.save(get_tree(), SLOT)
 	check_eq(saved.error, OK, "it saves")
@@ -135,7 +137,7 @@ func test_the_showroom_has_one_fewer_after_and_a_load_keeps_it() -> void:
 	await physics_frames(5)
 	shop = _shop()
 	var left := CoffinStock.in_showroom(shop)
-	check_eq(left.size(), 2, "loaded: still one fewer")
+	check_eq(left.size(), 1, "loaded: still the two fewer")
 	var gone := CoffinStock.prop(shop, "display_2_coffin")
 	check(gone != null and not gone.visible and gone.process_mode == Node.PROCESS_MODE_DISABLED, "the stained coffin isn't there to see or knock into")
 	# And loaded onto a world that had it (the bridge's load, a retry with the world kept): put away too.
@@ -146,7 +148,7 @@ func test_the_showroom_has_one_fewer_after_and_a_load_keeps_it() -> void:
 	await _valley()
 	check_eq(CoffinStock.in_showroom(_shop()).size(), 3, "fresh: three")
 	SaveGame.apply(get_tree(), d)
-	check_eq(CoffinStock.in_showroom(_shop()).size(), 2, "the save applied on it: two")
+	check_eq(CoffinStock.in_showroom(_shop()).size(), 1, "the save applied on it: one")
 
 
 ## Watched: on the morning the undertaker and his help come to the shop's door, the coffin comes

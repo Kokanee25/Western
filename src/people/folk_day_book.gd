@@ -729,8 +729,11 @@ func to_undertaker(id: StringName) -> void:
 	var man := vf.roster.folk_man(id)
 	vf.people.erase(id)
 	vf.state[id] = &"buried"
-	if man != null:
+	# (#1984: one who goes through the body's stages is kept at the shop, laid out, not freed)
+	if man != null and not (vf.stages != null and vf.stages.take(id, man)):
 		man.queue_free()
+	elif man == null and vf.stages != null:
+		vf.stages.take(id, null)
 	if id == &"earl":
 		_story("nolaw.earl", "undertaker")
 		var md: Dictionary = vf.data.get("morning", {})

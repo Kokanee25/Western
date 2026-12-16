@@ -202,6 +202,8 @@ var _news_day := -1
 ## town's script's lines picked by their `if`, with the brief's limits (data `barks`).
 var regard: TownRegard
 var barks: TownBarks
+## The body's stages at the undertaker's (#1984, BodyStages): Earl kept, laid out, shown in the window.
+var stages: BodyStages
 ## The town's side of the law's verbs (#1433, TownLaw): an arrest answered (news, regard, lines); the
 ## jail (a man walked in and kept on its book) and let go.
 var law: TownLaw
@@ -273,6 +275,7 @@ func _ready() -> void:
 		layout = ValleyLayout.main()
 	data = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 	regard = TownRegard.new(self, data.get("regard", {}))
+	stages = BodyStages.new(self)
 	barks = TownBarks.new(data.get("barks", {}))
 	barks.hearers_of = daybook.hearers_of  # who'd hear a man speak (#1426: nobody hears the same words twice a day)
 	law = TownLaw.new(self, data.get("law", {}))
@@ -412,6 +415,10 @@ func _physics_process(delta: float) -> void:
 		Prof.stop(&"happenings", th)
 	if direction:
 		direction.step(delta)
+	if stages:
+		var tb := Prof.start()
+		stages.step(delta)
+		Prof.stop(&"valley_folk", tb)
 	# The drunk and his notes (#1312): on the physics frame, as their sight and rays ask.
 	if drunk or notes:
 		var dt := Prof.start()
