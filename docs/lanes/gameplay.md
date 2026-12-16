@@ -15,7 +15,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass, sat still. Open: no chair to throw.
 - **The undertaker's** (#1744 `CoffinStock`, `CoffinCarry`; #1984 `BodyStages`, `config/body_stages.json`): coffins are stock; Earl's
   body kept and staged (trap, ice, shroud, pine box, the window to the funeral's morning, buried), saved facts `body.<dead>`;
-  passers-by remark; his "no place for you" by respect. Open: #1747 for every body; no hands on a coffin; lines PROPOSED.
+  passers-by remark; "no place for you" by respect. Open: #1747 (every body); lines PROPOSED.
 - **The first night** (#810; `RoomMurmur`, `LoudmouthBit`): the room's talk at its men; 20:30 the Loudmouth's bit at
   the piano corner; the murder waits for you sat with a hand dealt (fallback 22:00). Lines PROPOSED. Open: the dancer
   (stretch).
@@ -49,12 +49,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   (`_looks_at_wound`); the doctor follows and holds his door; the cot (#1872, `SheriffDies.lay_on`). His hail and every
   call shown as heard give Tab his place (#1873, `PlayerNoiseLook.hear`). Open: the doctor's on his round till noon; no
   horse rearing at the shot.
-- **Day 1's supply run** (#1850; `DayOne`, `config/day_one.json`, lines `docs/scripts/day_one.md`; LAYOUT "src/people"):
-  the sheriff's ask on the cot (#1874 C), the foreman's man and the editor come up to you; E at Hollis (on the book,
-  he comes to his counter) and Hiram; the barber's knock and bath (an hour, `PlayerSleep.pass_time`); Z sat lets the
-  day go to 19:30; the notebook's list struck by `run.*`; a man's talk beats a horse's E (#1944). #1970: a beat's `by`
-  words by the story (walked past the sheriff: nobody credits you); an approach's man walking off is `leaving`, not
-  `cur` (E is Hollis's). Lines PROPOSED. Open: no pad button for Z; stand-in men.
+- **Day 1's supply run** (#1850, #1944, #1970; `DayOne`, `config/day_one.json`, lines `docs/scripts/day_one.md`): the
+  sheriff's ask, the foreman's man and the editor come up to you; Hollis, Hiram, the barber's bath; Z sat to 19:30; the
+  notebook's list struck by `run.*`. Lines PROPOSED. Open: no pad button for Z; stand-in men.
 - **Combat** (C1-C9): C1-C4 done (faults #1459); Sean's card waits (#1460). Traps: `--jobs=3`; frames need `--wallclock`.
 - **Sixty people** (#1323): render CPU ~7 at Sean's; caps wait on #1783.
 
@@ -62,9 +59,10 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Controls** (#1868; `Controls`, `tests/test_controls.gd`; LAYOUT "src/player"): E only interacts, F kicks, V shoves,
   held Tab looks toward an unseen loud sound (`PlayerNoiseLook`); test keys Ctrl + a letter, only in a debug build or
   with Esc's "Test keys" box (#1873, `Controls.debug_keys`). A line's floor: `PlayerWounds.floor_s`. Open: pad layout.
-- **Guns carried on the move** (#1885; `GunCarry`, `config/gun_carry.json`): per gun. **Locomotion** (#1911, #1927;
-  `docs/briefs/locomotion.md`, `config/locomotion.tres`): seven layers; 1-5 first pass (head contact path, stop on a foot
-  or plant, braking's carry, stairs' steps, footstep takes), arms by pace (`arms_*`, bridge `loco`). #1936: weight dials, 8 footstep takes, B's arms. Round 4 (#1961): four blind unarmed movements, `experiments/locomotion/presets/`, Ctrl+6 in the game (test keys) cycles 1-4, `tools/locomotion_measure.gd`; open: Sean picks (key in `round4_key.json`, unread), film 1 not made. Also open: Sean's eye on films 3 A/B/C and a jog key. Trap: two GPU films a run (the 130 min limit).
+- **Guns carried on the move** (#1885; `GunCarry`, `config/gun_carry.json`). **Locomotion** (#1911-#1961;
+  `docs/briefs/locomotion.md`, `config/locomotion.tres`): seven layers, 1-5 first pass; round 4's blind A-D presets
+  (`experiments/locomotion/presets/`, Ctrl+6 cycles them). Open: Sean picks (`round4_key.json`), film 1, a jog key.
+  Trap: two GPU films a run (the 130 min limit).
 - **Never stuck behind a man** (#1939; `PlayerGiveWay`, `config/give_way.json`; LAYOUT "src/player"): men stood in your
   path step aside (a doorway: back out), you squeeze round a man at 0.6 pace, a held-forward nudge (no `shove` deed;
   the third in 90 s `rude`). Open: a walking man isn't stopped for you; numbers and grumbles PROPOSED.
