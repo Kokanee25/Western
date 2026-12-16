@@ -33,10 +33,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   your hands on Kett or Joe (`WoundAid`) bind them, said; never through a wall (`PlayerCarry.reach_clear`); Kett's
   death said at once, and once he's dead only a man still fighting holds the fight's end. Open (the #1980 playtest): "E: take
   him up" hard to find over Kett legs shot; stuck in the shack's doorway; Kett still carried after the ride; C8; words PROPOSED.
-  Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`; every ending closes (#1848). The arrest and after (#1876,
-  #1953, #1957, #1966, #1975; tests `test_no_justice_{arrest,after,leftovers,fight_leftovers}.gd`): the storeroom, the
-  walk to the picket line, the ride's card; "quiet" held by any man still up (`still_up_in_it`). Open: C8 (fight hard);
-  Kett on a horse and in a cell are cards; words PROPOSED.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
