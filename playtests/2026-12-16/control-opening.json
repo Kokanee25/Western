@@ -1,0 +1,81 @@
+{
+  "summary": {
+    "chunk": "opening",
+    "script": "tools/playthroughs/opening/1_press_the_wound.txt",
+    "run": "1_press_the_wound",
+    "title": "Kneels and presses on his wound, then leads him in across his horse",
+    "commit": "e924eae39f75bb30499a671cededaf07c99a3826",
+    "finished": false,
+    "stuck_at": "Kneeling by the sheriff, pressing on the wound",
+    "error": "the game didn't answer `tend sheriff 9` (crashed?)",
+    "cut_s": 0.0,
+    "film_s": 89.3,
+    "wall_s": 330.6,
+    "beats": [
+      {
+        "t": 0.23,
+        "kind": "beat",
+        "text": "1/7  Waking at the homestead at dawn"
+      },
+      {
+        "t": 8.47,
+        "kind": "beat",
+        "text": "2/7  North past the ford, to where the shot came from"
+      },
+      {
+        "t": 89.33,
+        "kind": "beat",
+        "text": "3/7  Kneeling by the sheriff, pressing on the wound"
+      }
+    ],
+    "notes": [
+      {
+        "t": 89.27,
+        "kind": "note",
+        "text": "The game stopped answering: the game didn't answer `tend sheriff 9` (crashed?)"
+      }
+    ],
+    "line": "Stuck at Kneeling by the sheriff, pressing on the wound (the game didn't answer `tend sheriff 9` (crashed?)). 1:29 of play, 1 note, commit e924eae."
+  },
+  "observations": [
+    {
+      "row": 1,
+      "cmd": "moment_result",
+      "t": 0.13,
+      "ok": true,
+      "state": "home",
+      "done": false,
+      "moment": "the_sheriff",
+      "care": "",
+      "timeline": [
+        [
+          0.0,
+          "fact sheriff.morning = true"
+        ],
+        [
+          0.0,
+          "begin"
+        ]
+      ],
+      "answer": "",
+      "packed": false,
+      "loss_at_doctor": -1.0,
+      "handed_in": false,
+      "taken_in_by": ""
+    },
+    {
+      "row": 2,
+      "cmd": "walk sheriff",
+      "t": 89.0,
+      "ok": true,
+      "at": [
+        531.06,
+        -5.33,
+        127.61
+      ],
+      "carrying": false,
+      "arrived": true,
+      "walked_m": 7.7
+    }
+  ]
+}

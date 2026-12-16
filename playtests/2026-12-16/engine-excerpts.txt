@@ -1,0 +1,41 @@
+Original build • scene reloads from the same Day Two save
+Counts are repeated log lines over different observation periods.
+
+Load 1
+5 occurrences. First example follows.
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+          at: SheriffDies._room_step (res://src/missions/sheriff_dies.gd:623)
+          GDScript backtrace (most recent call first):
+              [0] _room_step (res://src/missions/sheriff_dies.gd:623)
+              [1] _physics_process (res://src/missions/sheriff_dies.gd:366)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+
+3574 occurrences. First example follows.
+SCRIPT ERROR: Invalid type in function '_say' in base 'Node (SheriffDies)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: SheriffDies._wait_step (res://src/missions/sheriff_dies.gd:645)
+          GDScript backtrace (most recent call first):
+              [0] _wait_step (res://src/missions/sheriff_dies.gd:645)
+              [1] _room_step (res://src/missions/sheriff_dies.gd:598)
+              [2] _physics_process (res://src/missions/sheriff_dies.gd:366)
+
+Load 2
+960 occurrences. First example follows.
+SCRIPT ERROR: Invalid type in function '_say' in base 'Node (SheriffDies)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: SheriffDies._wait_step (res://src/missions/sheriff_dies.gd:645)
+          GDScript backtrace (most recent call first):
+              [0] _wait_step (res://src/missions/sheriff_dies.gd:645)
+              [1] _room_step (res://src/missions/sheriff_dies.gd:598)
+              [2] _physics_process (res://src/missions/sheriff_dies.gd:366)
+
+5 occurrences. First example follows.
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+          at: SheriffDies._room_step (res://src/missions/sheriff_dies.gd:623)
+          GDScript backtrace (most recent call first):
+              [0] _room_step (res://src/missions/sheriff_dies.gd:623)
+              [1] _physics_process (res://src/missions/sheriff_dies.gd:366)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+
+Diagnostic copy • temporary delay
+No SCRIPT ERROR lines.
+[QA] deferred sheriff start h=12.0 coming_in=false loading=false
+[QA] starting sheriff h=7.50414814814898

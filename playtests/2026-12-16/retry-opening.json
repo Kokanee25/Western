@@ -1,0 +1,370 @@
+{
+  "summary": {
+    "chunk": "opening",
+    "script": "tools/playthroughs/opening/1_press_the_wound.txt",
+    "run": "1_press_the_wound",
+    "title": "Kneels and presses on his wound, then leads him in across his horse",
+    "commit": "e924eae39f75bb30499a671cededaf07c99a3826",
+    "finished": true,
+    "stuck_at": "",
+    "error": "",
+    "cut_s": 0.0,
+    "film_s": 181.5,
+    "wall_s": 175.2,
+    "beats": [
+      {
+        "t": 0.27,
+        "kind": "beat",
+        "text": "1/7  Waking at the homestead at dawn"
+      },
+      {
+        "t": 8.5,
+        "kind": "beat",
+        "text": "2/7  North past the ford, to where the shot came from"
+      },
+      {
+        "t": 89.3,
+        "kind": "beat",
+        "text": "3/7  Kneeling by the sheriff, pressing on the wound"
+      },
+      {
+        "t": 102.67,
+        "kind": "beat",
+        "text": "4/7  His horse: across the saddle and into town"
+      },
+      {
+        "t": 106.93,
+        "kind": "beat",
+        "text": "5/7  At the doctor's"
+      },
+      {
+        "t": 148.7,
+        "kind": "beat",
+        "text": "6/7  Carrying him in after the doctor"
+      },
+      {
+        "t": 172.9,
+        "kind": "beat",
+        "text": "7/7  The day's your own"
+      }
+    ],
+    "notes": [
+      {
+        "t": 83.15,
+        "kind": "note",
+        "text": "Too quick to read (6.8 s): \"The sheriff: \"Harlan. You're Harlan, from up the creek. I'm\u2026\""
+      },
+      {
+        "t": 89.88,
+        "kind": "note",
+        "text": "Too quick to read (1.0 s): \"Packing the wound: hold E, 6 s more\""
+      },
+      {
+        "t": 90.87,
+        "kind": "note",
+        "text": "Too quick to read (1.0 s): \"Packing the wound: hold E, 5 s more\""
+      },
+      {
+        "t": 91.88,
+        "kind": "note",
+        "text": "Too quick to read (1.0 s): \"Packing the wound: hold E, 4 s more\""
+      },
+      {
+        "t": 92.88,
+        "kind": "note",
+        "text": "Too quick to read (1.0 s): \"Packing the wound: hold E, 3 s more\""
+      },
+      {
+        "t": 93.88,
+        "kind": "note",
+        "text": "Too quick to read (1.0 s): \"Packing the wound: hold E, 2 s more\""
+      },
+      {
+        "t": 94.88,
+        "kind": "note",
+        "text": "Too quick to read (1.0 s): \"Packing the wound: hold E, 1 s more\""
+      },
+      {
+        "t": 143.83,
+        "kind": "note",
+        "text": "Took 40 s to get \"take him up\""
+      },
+      {
+        "t": 147.73,
+        "kind": "note",
+        "text": "Too quick to read (1.5 s): \"E: take him up\""
+      }
+    ],
+    "line": "Finished. 3:01 of play, 9 notes, commit e924eae."
+  },
+  "observations": [
+    {
+      "row": 1,
+      "cmd": "moment_result",
+      "t": 0.17,
+      "ok": true,
+      "state": "home",
+      "done": false,
+      "moment": "the_sheriff",
+      "care": "",
+      "timeline": [
+        [
+          0.0,
+          "fact sheriff.morning = true"
+        ],
+        [
+          0.0,
+          "begin"
+        ]
+      ],
+      "answer": "",
+      "packed": false,
+      "loss_at_doctor": -1.0,
+      "handed_in": false,
+      "taken_in_by": ""
+    },
+    {
+      "row": 2,
+      "cmd": "walk sheriff",
+      "t": 88.97,
+      "ok": true,
+      "at": [
+        531.2,
+        -5.33,
+        127.49
+      ],
+      "carrying": false,
+      "arrived": true,
+      "walked_m": 7.6
+    },
+    {
+      "row": 3,
+      "cmd": "tend sheriff 9",
+      "t": 98.95,
+      "ok": true,
+      "held_s": 9.0
+    },
+    {
+      "row": 4,
+      "cmd": "walk sheriffs_horse",
+      "t": 106.2,
+      "ok": true,
+      "at": [
+        536.28,
+        -5.23,
+        122.02
+      ],
+      "carrying": false,
+      "arrived": true,
+      "walked_m": 7.5
+    },
+    {
+      "row": 5,
+      "cmd": "key E",
+      "t": 106.62,
+      "ok": true,
+      "key": "E"
+    },
+    {
+      "row": 6,
+      "cmd": "walk sheriff",
+      "t": 148.03,
+      "ok": true,
+      "at": [
+        75.51,
+        -0.3,
+        -4.86
+      ],
+      "carrying": false,
+      "arrived": true,
+      "walked_m": 2.1
+    },
+    {
+      "row": 7,
+      "cmd": "key E",
+      "t": 148.62,
+      "ok": true,
+      "key": "E"
+    },
+    {
+      "row": 8,
+      "cmd": "walk doctor",
+      "t": 160.2,
+      "ok": true,
+      "at": [
+        74.62,
+        0.73,
+        -9.04
+      ],
+      "carrying": true,
+      "arrived": true,
+      "walked_m": 4.4
+    },
+    {
+      "row": 9,
+      "cmd": "walk 74.3 -12.0",
+      "t": 163.1,
+      "ok": true,
+      "at": [
+        74.34,
+        0.73,
+        -11.59
+      ],
+      "carrying": true,
+      "arrived": true,
+      "walked_m": 2.6
+    },
+    {
+      "row": 10,
+      "cmd": "key E",
+      "t": 163.52,
+      "ok": true,
+      "key": "E"
+    },
+    {
+      "row": 11,
+      "cmd": "moment_result",
+      "t": 181.2,
+      "ok": true,
+      "state": "done",
+      "done": true,
+      "moment": "the_sheriff",
+      "care": "good",
+      "timeline": [
+        [
+          134.28,
+          "shown: Shot in the belly. Help me get him up the steps."
+        ],
+        [
+          134.28,
+          "doctor: clear"
+        ],
+        [
+          140.03,
+          "shown: Somebody packed that wound, and packed it right. That's bought him some hours."
+        ],
+        [
+          146.28,
+          "-> take_in"
+        ],
+        [
+          146.28,
+          "the doctor leads the way in"
+        ],
+        [
+          146.28,
+          "shown: Bring him in. Through here."
+        ],
+        [
+          146.28,
+          "shown: Help Doc get him inside: tap E at him to take him up, carry him in after Doc and let him down there."
+        ],
+        [
+          161.3,
+          "again: bring_in"
+        ],
+        [
+          161.3,
+          "shown: In here, man. The cot by the window."
+        ],
+        [
+          163.38,
+          "taken in (you)"
+        ],
+        [
+          166.3,
+          "shown: Leave him with me now. Look in at sundown, if you like."
+        ],
+        [
+          172.3,
+          "card: The doctor takes him in. His horse is put up at the livery.\n\nThe rest of the day's your own. Tonight there's a card game at the New Occidental, on the corner of Main Street."
+        ]
+      ],
+      "answer": "nod",
+      "packed": true,
+      "loss_at_doctor": 0.098,
+      "handed_in": true,
+      "taken_in_by": "you"
+    },
+    {
+      "row": 12,
+      "cmd": "story",
+      "t": 181.37,
+      "ok": true,
+      "facts": {
+        "cue.horse": true,
+        "cue.shot": true,
+        "known.harlan_homestead": true,
+        "known.town": true,
+        "note._told": true,
+        "note.home": true,
+        "note.road": true,
+        "sheriff.answer": "nod",
+        "sheriff.blood_loss": 0.098,
+        "sheriff.care": "good",
+        "sheriff.morning": true,
+        "sheriff.packed": true,
+        "sheriff.shook": false,
+        "sheriff.shot": true
+      },
+      "when": {
+        "cue.horse": [
+          1,
+          10.23
+        ],
+        "cue.shot": [
+          1,
+          10.05
+        ],
+        "known.harlan_homestead": [
+          1,
+          10.0
+        ],
+        "known.town": [
+          1,
+          12.0
+        ],
+        "note._told": [
+          1,
+          10.0
+        ],
+        "note.home": [
+          1,
+          10.0
+        ],
+        "note.road": [
+          1,
+          10.05
+        ],
+        "sheriff.answer": [
+          1,
+          11.22
+        ],
+        "sheriff.blood_loss": [
+          1,
+          11.22
+        ],
+        "sheriff.care": [
+          1,
+          11.22
+        ],
+        "sheriff.morning": [
+          1,
+          10.0
+        ],
+        "sheriff.packed": [
+          1,
+          11.22
+        ],
+        "sheriff.shook": [
+          1,
+          11.22
+        ],
+        "sheriff.shot": [
+          1,
+          10.05
+        ]
+      }
+    }
+  ]
+}
