@@ -314,6 +314,7 @@ static func apply_laid(tree: SceneTree, d: Dictionary) -> void:
 	var folk := _folk(tree)
 	if folk and not (d.get("folk", {}) as Dictionary).is_empty():
 		folk.load_laid(d.folk)
+	BodyStages.sync(tree)  # (#1984: the dead at the undertaker's laid out as their stage has them)
 
 
 static func _apply_player(p: Player, sd: Dictionary) -> void:
