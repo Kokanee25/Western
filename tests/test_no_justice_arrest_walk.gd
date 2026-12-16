@@ -260,7 +260,7 @@ func test_out_the_shack_door_off_its_middle_with_joe_in_it() -> void:
 
 ## #1752 (Sean): a man in a doorway always gives way, whatever order the physics found its bodies in. On CI
 ## another building's four more members (the church's steps) left Joe stood just outside the door in your way
-## at -0.6 m; by the open leaf's hinge (+0.6 m) the way round its end was past the gap's reach and cut across it. The valley's body
+## at -0.6 m; by the open leaf's hinge (+0.6 m) the way is back round its end (#2000's gap step). The valley's body
 ## order shifted (bodies made before it), each time out at -0.6, 0 and +0.6 m off the door's middle.
 func test_out_the_shack_door_whatever_the_body_order() -> void:
 	for shift: int in [1, 7, 23]:

@@ -269,6 +269,11 @@ func say(text: String, seconds := 3.0, hold := false, pin := false) -> void:
 ## Said once a showing (#1975: the door's hint, renewed each tick, went to `shown` and the bridge's
 ## `events` ~100 times in 2 s): while it's still up it's only kept up.
 func hint(text: String, seconds := 1.5) -> bool:
+	# A line up already says it (#2000: "Kett's bound. He can't walk; E: take him up." over "E: take him up": two
+	# E prompts at once): the line's enough.
+	for l: Array in _lines:
+		if String(l[0]).contains(text):
+			return true
 	if _hint_time > 0.0 and _hint.text == text:
 		_hint_time = maxf(_hint_time, seconds)
 		return true
@@ -342,6 +347,16 @@ func _room_for(pin: bool) -> int:
 ## a standing start).
 static func floor_s(text: String) -> float:
 	return maxf(MIN_LINE_S, 1.0 + 0.3 * float(text.split(" ", false).size()))
+
+
+## A line up (or waiting) that has `part` in it taken down: what it told you is done (#2000: "Kett's bound. He
+## can't walk; E: take him up." still up with "E: put him down" once you had him: two E prompts at once).
+func unsay(part: String) -> void:
+	var n := _lines.size()
+	_lines = _lines.filter(func(l: Array) -> bool: return not String(l[0]).contains(part))
+	_waiting = _waiting.filter(func(w: Array) -> bool: return not String(w[0]).contains(part))
+	if _lines.size() != n:
+		_draw_lines()
 
 
 ## Every line off the screen, and none waiting (the tests' clean screen).
