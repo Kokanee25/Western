@@ -56,7 +56,16 @@
   no smear: `carried`); his collar's and belly's blood on you (`blood_on_you`). A walk at `carry_speed`, no run,
   jump or gun (PlayerWounds `busy_why`); a tap again lays him down 0.7 m in front of you (`ValleyFolk.move_body`;
   at a door PlayerKnock has E), as do a hit, going down, a seat, a ladder, him up, or him past `carry_tear_m` for
-  `TEAR_S` (`let_go(man, why)`). Seats yield E to it (`PlayerSeat.chair_here`). `read player`'s `carry`.
+  `TEAR_S` (`let_go(man, why)`). Seats yield E to it (`PlayerSeat.chair_here`). `read player`'s `carry`. #2000
+  (`test_no_justice_carry_room.gd`): your crosshair on him (`_aimed_at`, `AIM_DEG`) any part of him counts and he's
+  `AIM_STEP_M` further; the man E's for is kept `HOLD_M`/`HOLD_DEG` past where he's found (no flicker at the edge);
+  laid where your hands put him, never past a wall (`_put_way`: before you, your sides, behind; folded, `_fold_spot`:
+  every part on your side, else the spot with the most of him); laid straight (`_lay_way`) his hips slide up to
+  `LAY_SLIDE_M` along his length, and across turns 15/30 degrees, to fit a tight room (#2006: the storeroom); taking him up takes down a line saying to (`PlayerWounds.unsay`). The
+  key's hint (`PlayerWounds.hint`) isn't shown while a line already says it; the chair's "E: sit down" is a hint too.
+  #2007 (`test_no_justice_say_true.gd`): talk is heard from the speaker's body (`PlayerWounds._on_spoke`, his pelvis: a
+  limp man's root stays where he fell); the bind's "He follows you" is watched `BOUND_WATCH_S` and put right if he's
+  down; a G again over a man who can't walk says so. RideThere says nothing coming up to a horse while you carry.
 - `WoundAid` (`wound_aid.gd`, #1980): your hands on a downed man's wound, for an act that lets you tend him (No
   Justice's Kett, both acts): `step` each tick says `pressing` (held past a tap at his worst open outside bleed, reached),
   `bound` (`aid_s` pressed in all; the act calls `bind`), `inside` (nothing outside to press, bleeding inside); letting go
@@ -124,8 +133,10 @@
   round a man away from where he's stepping (his spot, or how he's moved since asked: Joe's own brain steps him) and
   where the way goes on (`_goes_on`), the other side once if pinned on the world (`_on_the_world`); pressed to a wall
   with no headway (by where you've got to) for `gap_after_s`, `_to_gap` walks you to where the way through starts
-  (`_gap_spot`: back off it up to 1.25 m, along it within `gap_m`, then on through; a loose piece, any RigidBody3D, or a
-  man's blocker isn't a wall). Open: from the kicked leaf's hinge side its open leaf boxes you.
+  (`_gap_spot`: back off it in `GAP_BACK_STEP_M` steps up to `GAP_BACK_MOST_M`, along it within `gap_m`, then clear
+  `GAP_ON_M` past where you stood: walked to back then along, `_gap_legs`; a loose piece, any RigidBody3D, or a man's
+  blocker isn't a wall). #2000: square to it (`GAP_SQUARE_ON`), a slide mostly sideways isn't headway (the kicked
+  front leaf's end slid you into the pocket on its hinge side); behind the storeroom's leaf you're taken round its end.
 
 Even steps (#643): `tests/test_walk_steps.gd` walks 30 steps down Main Street headless (each step's
 length to `user://walk_steps.csv`; none over 1.15x the median, no tick's travel over 1.15x). A

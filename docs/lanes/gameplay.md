@@ -31,10 +31,11 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. Every ending closes (#1848, `endings`). **The arrest**
   (#1876): bound in the storeroom, led out, walked to the gang's horses, the ride's card. Kett's and Joe's wounds
   (#1957-#1980, `test_no_justice_{leftovers,loose_ends,fight_leftovers,kett_faults}.gd`): wounds run on over the ride;
-  your hands on them (`WoundAid`), never through a wall (`PlayerCarry.reach_clear`); Kett's death said at once. The walk
-  (#1987, `test_no_justice_arrest_walk.gd`): E finds a man down by any of his body (`_grip_m`), `kett_left` when he
-  won't come, set down at the ride's card; the doorway (`PlayerGiveWay._to_gap`). Open: C8; words PROPOSED; behind the
-  kicked leaf's hinge side you're boxed in; carrying him in the back room you're stuck (#1987's playtest).
+  your hands on them (`WoundAid`), never through a wall (`PlayerCarry.reach_clear`). The walk (#1987, #2000, #2007;
+  `test_no_justice_{arrest_walk,carry_room,say_true}.gd`): E by any of him (`_grip_m`, crosshair, held), one E prompt
+  (`hint`), laid on your side of walls (`_put_way`; `_lay_way` slides him along a tight room; `_fold_spot`);
+  `_to_gap` round a leaf's end; walked or carried to the jail. #2007: lines true to his legs (G watched 3 s); a limp
+  man heard from his body, not his root (`_on_spoke`). Open: C8; words PROPOSED.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
@@ -52,8 +53,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   call shown as heard give Tab his place (#1873, `PlayerNoiseLook.hear`). Open: the doctor's on his round till noon; no
   horse rearing at the shot.
 - **Day 1's supply run** (#1850, #1944, #1970; `DayOne`, `config/day_one.json`, lines `docs/scripts/day_one.md`): the
-  sheriff's ask, the foreman's man and the editor come up to you; Hollis, Hiram, the barber's bath; Z sat to 19:30; the
-  notebook's list struck by `run.*`. Lines PROPOSED. Open: no pad button for Z; stand-in men.
+  sheriff's ask, the foreman's man and the editor come up to you; Hollis, Hiram, the barber's bath; Z sat to 19:30.
+  Lines PROPOSED. Open: no pad button for Z; stand-in men.
 - **Combat** (C1-C9): C1-C4 done (faults #1459); Sean's card waits (#1460). Traps: `--jobs=3`; frames need `--wallclock`.
 - **Sixty people** (#1323): render CPU ~7 at Sean's; caps wait on #1783.
 
@@ -78,7 +79,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   by ~4 m/s; card table cracks, splits and tears ~3, smashes 4.5+). Trap: Jolt's contact impulses read ~2x.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
-  #1944: `next_by`; the rescue held by `nolaw.carry`/`nolaw.up`; nothing written while `SaveGame.load_waits()`.
   #1970: Earl dead while the carry's on is `earl_died_carrying`/`earl_dead_door` (no sleep till laid or left).
   Open: the blind run to the funeral (stalls on the T clock at x180, #1873); no entry for the sheriff's clue.
 - **Saving by sleeping** (#1154; LAYOUT "src/save"): `SaveGame`, `PlayerSleep`, `ContinueCard`. Open: Harlan's bed (#1126).
@@ -90,8 +90,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   days 1 and 2 loads the folk's own sheriff.
 - **The room walker** (#1849; `docs/walks/README.md`): CI `test_walk_rooms.gd` vs `config/walk_rooms.json` (remake it when a room is meant to change).
 - **Bodies and memory** (#1327): `test_valley` fails past 80% of `max_bodies`.
-- **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`. Stairs: #1733; warm-up: #1624.
-- **No stutter** (#1624, `ShaderWarmup`): `world` 19 s cold; `-- --no-warmup` for bridge runs here.
+- **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`.
+- **No stutter** (#1624, `ShaderWarmup`): `-- --no-warmup` for bridge runs here.
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`): a wording's `need`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes every floor after rooms, furniture or routines change.
 

@@ -272,6 +272,13 @@ func _physics_process(delta: float) -> void:
 		&"jail":
 			_jail_step(p)
 		&"after":
+			# The script's jail.kett as the cell shuts (Joe has no word here in it), once the lock-up's card is down
+			# (#2007: said under the card, it was gone before you could read it).
+			if ending == ARREST and StoryState.has_fact("nojustice.jail") and not _spoken.has("jail_kett"):
+				if card_up():
+					return
+				_say_once(kett, "jail_kett")
+				state_t = 0.0  # (the end's wait from his word: read before Joe's)
 			# The revenge's end once he's gone (he bleeds out from it: #966's playtest had "it's over"
 			# up while he lived).
 			if ending == REVENGE and kett.physiology.alive and state_t < float(data.get("dies_within_s", 120.0)):
@@ -1435,7 +1442,10 @@ func _to_horses() -> void:
 func _tell_horses(seconds: float) -> void:
 	var p := player()
 	var m := roundi(_flat(p.global_position, horses_near(p.global_position)))
-	prompt(String(_prompts().get("horses", "")).replace("{m}", str(m)), seconds)
+	# On your shoulder, or down and can't come, he's carried, not walked (#2007: "Walk Kett down" said over your shoulder).
+	var carried := (p.carry != null and p.carry.carrying(kett)) or (kett.physiology.alive and _kett_cant_come())
+	var said := String(_prompts().get("horses_carry" if carried else "horses", ""))
+	prompt(said.replace("{m}", str(m)), seconds)
 
 
 ## Walking Kett down: at the line with him by you (and Joe up, or down for good), the ride's card.
@@ -1696,7 +1706,8 @@ func _at_jail() -> void:
 	joe.global_position = ja + Vector3.UP * 0.05
 	joe.rotation.y = HumanBody.yaw_toward(ja, door)
 	_let_joe_go()
-	prompt(String(_prompts().get("jail", "")), 6.0)
+	var down := kett.limp and not kett.physiology.can_stand()
+	prompt(String(_prompts().get("jail_carry" if down else "jail", "")), 6.0)
 	_go(&"jail")
 
 
@@ -1716,17 +1727,48 @@ func _jail_step(p: Player) -> void:
 		_say_once(joe, "back_joe_kett")
 	var door := _jail_local(jd.get("door", [5.49, -0.6]))
 	var near := float(jd.get("near_m", 3.0))
-	var kett_there := _flat(kett.global_position, door) < float(jd.get("kett_near_m", 4.5)) or not kett.physiology.can_stand()
-	if _flat(p.global_position, door) < near and kett_there:
+	# He's locked up once he's at the door himself (#2000: locked in while he stood 1.8 m behind you, never walked
+	# in): on his feet, you at the door, he's walked on to it (you hold it for him); down, you carry him to it.
+	var at_door := _flat(p.global_position, door) < near
+	var carried := p.carry != null and p.carry.carrying(kett)
+	var walks := kett.physiology.can_stand() and not PlayerCarry.is_down(kett) and not carried
+	if walks and at_door and kett_brain != null and kett_brain.arrested_by == p:
+		kett_brain.follow = false  # (his own following stops short of you: he's walked in)
+		_kett_walked_in = true
+		kett.set_pose(&"hands_bound")
+		kett.walk_to(door, float(jd.get("kett_in_mps", 1.0)), get_physics_process_delta_time())
+	elif _kett_walked_in and not at_door and kett_brain != null:
+		kett_brain.follow = true  # (you walked off from the door: he follows you again)
+		_kett_walked_in = false
+	var kett_at := PlayerCarry.collar(kett) if kett.limp else kett.global_position  # (a limp man's root stays where he fell)
+	var kett_there := _flat(kett_at, door) < float(jd.get("kett_door_m", 1.0)) and (walks or carried)
+	if at_door and kett_there:
 		card(String((data.get("cards", {}) as Dictionary).get("jailed", "You lock Kett in a cell.")), 4.0 * _pace())
 		fact("nojustice.jail", "in")
 		prompt(String(_prompts().get("jailed", "")), 8.0)
-		_say_once(kett, "jail_kett")  # (the script's jail.kett; Joe has no word here in it)
+		# (#2007: carried in, he was still on your shoulder as he was moved to his cell, his ragdoll yanked after its held
+		# belly: his skull crushed and the ending turned to "outside". Off your shoulder first; down, his parts held
+		# still for the move: he's out of sight, the stand-in.)
+		if carried:
+			p.carry.drop(&"jail")
+		if kett.limp:
+			for v: Variant in kett.parts.values():
+				var rb := v as RigidBody3D
+				if rb != null:
+					rb.freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+					rb.freeze = true
 		kett.visible = false  # (in his cell: the stand-in)
-		kett.global_position = _jail_local([8.9, 16.0]) + Vector3.UP * 0.7
+		var cell := _jail_local([8.9, 16.0])
+		kett.global_position = cell + Vector3.UP * 0.7
+		if kett.limp:
+			ValleyFolk.move_body(kett, cell)  # (his parts, moved with his root by its jump from where he fell: to it)
 		if kett_brain != null:
 			kett_brain.follow = false  # (#1876's playtest: locked up, he still walked after you outside its wall)
 		_go(&"after")
+
+
+## Kett's being walked on to the jail's door by the mission (you at it), not following you (`_jail_step`).
+var _kett_walked_in := false
 
 
 ## A townsman by you, up and able to talk (the folk's; not Joe or Kett), or null.

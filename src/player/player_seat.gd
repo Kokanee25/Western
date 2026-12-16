@@ -150,7 +150,9 @@ func _physics_process(delta: float) -> void:
 		_told = true
 		if _told_ago > SIT_TOLD_GAP:
 			_told_ago = 0.0
-			player.wounds.say("E: sit down" + _buy_in_words(here), 2.0)
+			# The key's hint, in its one slot (#2000: the line "E: sit down" stayed up 2 s under "E: take him up" by
+			# a man down by the chair: two E prompts at once).
+			player.wounds.hint("E: sit down" + _buy_in_words(here), 2.0)
 	if player.input_enabled:
 		# A glass in your hand sat (#1284): E held throws it (PlayerDrink), so the chair's E is on a tap's release;
 		# one set before you, E takes it up.
