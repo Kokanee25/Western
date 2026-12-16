@@ -27,14 +27,13 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   again on a stall (`Stalls`, `Act.again`); the town's word (`TownDirection`: the foreman's man at dusk, the doctor at
   sundown, the barkeep closing). Open: the stand-off (#1887). Traps: an again-line is `lines.<beat>_again`; R11 (no townsman says Harlan's name).
 - **No Justice: steps 1-4 done** (#843; LAYOUT "src/missions"; bridge `moment <m> set_up=1`): camp, hideout, cabin;
-  Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. Every ending closes (#1848, `endings`). **The arrest**
-  (#1876): bound in the storeroom, led out, walked to the gang's horses, the ride's card. Kett's and Joe's wounds
-  (#1957-#1980, `test_no_justice_{leftovers,loose_ends,fight_leftovers,kett_faults}.gd`): wounds run on over the ride;
-  your hands on them (`WoundAid`), never through a wall (`PlayerCarry.reach_clear`). The walk (#1987, #2000, #2007;
-  `test_no_justice_{arrest_walk,carry_room,say_true}.gd`): E by any of him (`_grip_m`, crosshair, held), one E prompt
-  (`hint`), laid on your side of walls (`_put_way`; `_lay_way` slides him along a tight room; `_fold_spot`);
-  `_to_gap` round a leaf's end; walked or carried to the jail. #2007: lines true to his legs (G watched 3 s); a limp
-  man heard from his body, not his root (`_on_spoke`). Open: C8; words PROPOSED.
+  Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. Every ending closes (#1848). **The arrest** (#1876):
+  bound, led out, the horses, the ride's card, walked or carried to the cell. Wounds (#1957-#1980): run on over the
+  ride; your hands on them (`WoundAid`), never through a wall. The walk (#1987-#2007; `test_no_justice_{arrest_walk,
+  carry_room,say_true}.gd`): E by any of him, one E prompt, laid on your side of walls (`_put_way`, `_lay_way`); lines
+  true to his legs; a limp man heard from his body. #2010 (`test_no_justice_screen_truth.gd`): the carry's hint not
+  for the downed gang (`hint_for`), a ball in the air isn't shooting a man who'd quit (`quit_seen_s`), a live round
+  levered out said, a dying Kett said once (`kett_dying_s`). Open: C8; words PROPOSED.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
