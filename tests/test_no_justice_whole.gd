@@ -251,10 +251,11 @@ func _the_fight(h: NoJusticeHideout, kett_out := false) -> NoJusticeCabin:
 		await wait_until(func() -> bool: return _lines_of("joe").has("How do you want it? Creep in, or shoot from here?") or h.alarm_t >= 0.0, _frames(40))
 		# Down toward their fire till they see you, then at him as he breaks for the shack.
 		await _walk_to(h.spot([-22.0, -5.0]), 0.4, 60.0, func() -> bool: return h.alarm_t >= 0.0)
-		# (Down outside, still alive: shot again where he lies, as you would; 16 shots left him down but
-		# alive on some runs, #1012.)
+		# Till he's down outside (or barred in). Shooting him again where he lies held you up in the open
+		# while the crew shot back: 32 more shots and Amos's ball put you down first (PR #1999's CI, the
+		# hideout then over with Kett down, never dead); he dies of what he has below, as the crew do.
 		for i in 32:
-			if not h.kett.physiology.alive or h.kett_state == NoJusticeHideout.HOLED_UP:
+			if not h.kett.physiology.alive or h.kett_state in [NoJusticeHideout.HOLED_UP, NoJusticeHideout.DOWN_OUTSIDE]:
 				break
 			var chest := (h.kett.parts[&"chest"] as Node3D).global_position
 			await _shoot(p.camera.global_position, chest)
@@ -265,9 +266,9 @@ func _the_fight(h: NoJusticeHideout, kett_out := false) -> NoJusticeCabin:
 		# kill them (_crew_down). The scene must still read him dead outside, below.
 		if h.kett.physiology.alive and h.kett_state == NoJusticeHideout.DOWN_OUTSIDE:
 			h.kett.physiology._die(&"blood_loss")
+		_put(h.spot([-120.0, -45.0]))  # (back up the slope at once, out of the crew's fire)
 		var dead := await wait_until(func() -> bool: return h.kett_state == NoJusticeHideout.DEAD_OUTSIDE, 60 * 10)
 		check(dead, "the red shirt dead outside (%s)" % h.result())
-		_put(h.spot([-120.0, -45.0]))
 	else:
 		await _open_fire(h)
 		var holed := await wait_until(func() -> bool: return h.kett_state == NoJusticeHideout.HOLED_UP, 60 * 30)
