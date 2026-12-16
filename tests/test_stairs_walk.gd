@@ -98,7 +98,7 @@ func _walk(path: Array) -> Dictionary:
 
 func _walked(label: String, path: Array) -> Dictionary:
 	var r := await _walk(path)
-	check(r.ok and r.stall < STALL_FRAMES, "%s: walked without stopping (got there %s, longest stall %d frames)" % [label, r.ok, r.stall])
+	check(r.ok and r.stall < STALL_FRAMES, "%s: walked without stopping (got there %s, longest stall %d frames, ended at %s)" % [label, r.ok, r.stall, player.global_position.snappedf(0.01)])
 	return r
 
 
@@ -222,3 +222,118 @@ func test_he_stoops_under_a_low_beam_not_at_a_wall() -> void:
 	check(not player.stooping and not player.is_crouching, "past it he stands again")
 	var w := await _walk([Vector3(6, 0, 0), Vector3(6, 0, -8)])
 	check(not w.ok and w.stooped == 0, "a wall stops him and he doesn't stoop at it (stooped %d frames)" % w.stooped)
+
+
+## The building's doors hung and opened, as the room walker opens them (tools/walk_rooms.gd).
+func _doors_open() -> void:
+	var ds = load("res://src/structures/doors.gd").new()
+	ds.name = "Doors"
+	lab.add_child(ds)
+	ds.add_buildings({lab.building.name: lab.building})
+	var deg := float((ds.cfg.get("swing", {}) as Dictionary).get("open_deg", 88.0))
+	for d in ds.leaves:
+		d.lock = &"latch"
+		ds.put(d, maxf(deg, d.open_to) if d.open_to > 100.0 else deg)
+	await physics_frames(3)
+
+
+## The stairs the buildings boxed in (#1752): each one walked on and off its foot and its head the way
+## a player comes to it. The church's front steps (three 12 1/2 in risers were a 48 degree slope: Sean
+## slid back down them; five now), up and in through the tower's door to the nave, and back out.
+func test_the_churchs_front_steps_and_in_through_its_door() -> void:
+	await _build("church")
+	await _doors_open()
+	await _flight("stair/front")
+	var s := _stair("stair/front")
+	if s.is_empty():
+		return
+	var up: Vector3 = s[2]
+	var foot: Vector3 = s[0] - up * 1.2
+	var on_lo: Vector3 = s[0] + up * 0.15
+	var on_hi: Vector3 = s[1] - up * 0.15
+	# Through the tower's door (the head of the steps), across the porch and into the nave behind it.
+	var porch: Vector3 = s[1] + up * 1.5
+	var nave: Vector3 = Vector3(porch.x, porch.y, 2.0)
+	await _walked("the church: up its steps, in through the tower to the nave", [foot, on_lo, on_hi, porch, nave])
+	check(player.global_position.y > 0.9, "he's on the nave's floor (y %.2f)" % player.global_position.y)
+	await _walked("the church: out of the nave and down its steps", [nave, porch, on_hi, on_lo, foot])
+	check(player.global_position.y < 0.1, "he's back on the ground (y %.2f)" % player.global_position.y)
+
+
+## Saloon B's stage steps: four risers now (three of 10 in on 9 in treads he stopped at), between the
+## bar's end and the girder's post: straight on, and from the room's side past the post (the bar's end
+## is on the other side).
+func test_saloon_bs_stage_steps() -> void:
+	await _build("saloon_b")
+	await _flight("stair/stage", false)
+	var s := _stair("stair/stage")
+	if s.is_empty():
+		return
+	var up: Vector3 = s[2]
+	var wide: Vector3 = s[0] - up * 1.3 + Vector3.RIGHT * 0.7
+	await _walked("stair/stage up, on at an angle from the room", [wide, s[0] + up * 0.15, s[1] - up * 0.15, s[1] + up * 0.9])
+	await _walked("stair/stage down, off at an angle into the room", [s[1] + up * 0.9, s[1] - up * 0.15, s[0] + up * 0.15, wide])
+
+
+## The hotel's back stair: its foot 1.3 m from the stair hall's front wall now (0.18 m before). Its
+## foot is beside the hall's west wall, so he comes onto it straight or from the hall's east side.
+func test_the_hotels_back_stair() -> void:
+	await _build("hotel")
+	var s := _stair("stair/back")
+	if s.is_empty():
+		return
+	var up: Vector3 = s[2]
+	var across: Vector3 = s[3]
+	var foot: Vector3 = s[0] - up * 0.6  # (0.3 m off the hall's front wall)
+	var east: Vector3 = s[0] - up * 0.5 + Vector3.RIGHT * 1.2  # (into the hall, toward the bar's door)
+	var on_lo: Vector3 = s[0] + up * 0.15
+	var on_hi: Vector3 = s[1] - up * 0.15
+	var r := await _walked("stair/back up from straight in front of its foot", [foot, on_lo, on_hi, s[1] - up * 0.05])
+	check(r.fastest < player.tuning.walk_speed * 1.05, "stair/back: up at a walk (%.2f m/s at most)" % r.fastest)
+	await _walked("stair/back down and off its foot, straight on", [on_hi, on_lo, foot])
+	await _walked("stair/back: on its foot from the hall's side, up", [east, s[0] - up * 0.3, on_lo, on_hi])
+	await _walked("stair/back: down and off its foot to the hall's side", [on_hi, on_lo, s[0] - up * 0.3, east])
+
+
+## The Silver Spike's outside stair, moved to the back gable (Sean's A on #1988): up from the yard's
+## corner, onto the landing and in at the dance floor's door; and back down.
+func test_the_silver_spikes_stair_to_the_dance_floor() -> void:
+	await _build("railroad_saloon")
+	await _doors_open()
+	await _flight("stair/outside")
+	var s := _stair("stair/outside")
+	if s.is_empty():
+		return
+	var up: Vector3 = s[2]
+	var foot: Vector3 = s[0] - up * 1.2
+	var on_lo: Vector3 = s[0] + up * 0.15
+	var on_hi: Vector3 = s[1] - up * 0.15
+	var landing := Vector3(5.75, s[1].y, s[1].z)  # (before the door: 5.3-6.1 in the back gable)
+	var door := Vector3(5.7, s[1].y, 9.35)
+	var floor_ := Vector3(5.7, s[1].y, 7.8)
+	await _walked("the Silver Spike: up the stair, the landing, in at the door", [foot, on_lo, on_hi, landing, door, floor_])
+	check(player.global_position.y > 3.1, "he's on the dance floor (y %.2f)" % player.global_position.y)
+	await _walked("the Silver Spike: out at the door and down the stair", [floor_, door, landing, on_hi, on_lo, foot])
+	check(player.global_position.y < 0.1, "he's back on the ground (y %.2f)" % player.global_position.y)
+
+
+## The farmhouse's loft stair (the defence's loft window is up it, src/missions/farmhouse.gd): up its
+## middle, clear of the back gable truss's tie, and off its head into the loft.
+func test_the_farmhouses_loft_stair() -> void:
+	await _build("farmhouse")
+	var s := _stair("stair/loft")
+	if s.is_empty():
+		return
+	var up: Vector3 = s[2]
+	# Its foot is by the bedroom's wall: he comes to it from the front room, past its newel.
+	var room := Vector3(5.05, s[0].y, 3.0)
+	var foot: Vector3 = s[0] - up * 0.3
+	var on_lo: Vector3 = s[0] + up * 0.15
+	var on_hi: Vector3 = s[1] - up * 0.15
+	var head: Vector3 = s[1] + up * 0.6
+	var loft := Vector3(1.2, s[1].y, 3.0)  # (the mission's farm_loft)
+	var r := await _walked("the farmhouse: up the loft stair and into the loft", [room, foot, on_lo, on_hi, head, loft])
+	check(r.fastest < player.tuning.walk_speed * 1.05, "stair/loft: up at a walk (%.2f m/s at most)" % r.fastest)
+	check(player.global_position.y > 3.0, "he's in the loft (y %.2f)" % player.global_position.y)
+	await _walked("the farmhouse: out of the loft and down its stair", [loft, head, on_hi, on_lo, foot, room])
+	check(player.global_position.y < 0.7, "he's back in the front room (y %.2f)" % player.global_position.y)
