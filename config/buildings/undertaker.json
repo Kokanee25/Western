@@ -388,11 +388,12 @@
 			"openings": [
 				{
 					"id": "scuttle",
+					"_doc": "#1995 (Sean's 3A on #1988): the way up, a framed hatch in the workroom's ceiling under the ridge (headers across the cut joists on the trimmers either side), 2 ft 9 in by 2 ft 7 in: a man and a coffin board through it; the ladder (`ladders` loft) spiked to its back header",
 					"rect": [
-						5.6,
-						10.4,
-						6.4,
-						11.0
+						5.5,
+						10.15,
+						6.35,
+						10.95
 					],
 					"leaves": 1
 				}
@@ -991,6 +992,21 @@
 				}
 			],
 			"openings": []
+		}
+	],
+	"ladders": [
+		{
+			"_doc": "#1995 (Sean's 3A on #1988): the loft ladder, standing free in the workroom up through the scuttle as the jail's goes through its roof hatch (inside), spiked to the scuttle's back header, the climber facing the back partition; clear of the glue stove and the boards leant on the partition",
+			"id": "loft",
+			"inside": true,
+			"at": [
+				5.925,
+				10.8
+			],
+			"face": "+z",
+			"from": 1.15,
+			"to": 4.76,
+			"width": 0.45
 		}
 	],
 	"stairs": [

@@ -266,6 +266,9 @@ func _gallery_rails() -> void:
 ## to `to` (a loft door's sill), with stiles and rungs as members on the wall's studs.
 func _ladders() -> void:
 	for l: Dictionary in bu.spec.get("ladders", []):
+		if l.get("inside", false):
+			inside_ladder(bu, l)  # (#1995: the undertaker's, up through the workroom's scuttle)
+			continue
 		if not bu.walls.has(l.wall):
 			continue
 		var wall: Dictionary = bu.walls[l.wall].dict
@@ -295,3 +298,29 @@ func _ladders() -> void:
 		ld.width = lw
 		ld.transform = Transform3D(Basis.looking_at(-out, Vector3.UP), foot)
 		bu._furnish.add_child(ld)
+
+
+## A ladder standing free in a room (`inside`: the jail's up through its roof hatch, the undertaker's
+## through the workroom's scuttle, #1995): its foot at `at` [x, z] on `from`, up to `to`, the climber
+## facing `face`; spiked to the hatch's trimmer. The game's Ladder, with stiles and rungs as members.
+static func inside_ladder(b: Node, l: Dictionary) -> void:
+	var face: Vector3 = b._axis(String(l.face))
+	var across := Vector3(absf(face.z), 0, absf(face.x))
+	var foot := Vector3(l.at[0], float(l.from), l.at[1])
+	var h := float(l.to) - float(l.from)
+	var lw := float(l.width)
+	for e in 2:
+		var c := foot + across * (lw * 0.5 * (1 if e == 0 else -1)) + Vector3.UP * (h * 0.5 + 0.45)
+		b.add_member("ladder/%s/stile_%d" % [l.id, e], &"post", &"framing", across * 0.05 + Vector3.UP * (h + 0.9) + face.abs() * 0.07, c)
+	var y := 0.3
+	var k := 0
+	while y < h + 0.8:
+		b.add_member("ladder/%s/rung_%d" % [l.id, k], &"trim", &"framing", across * lw + Vector3.UP * 0.035 + face.abs() * 0.035, foot + Vector3.UP * y)
+		y += 0.3
+		k += 1
+	var ld := Ladder.new()
+	ld.name = "Ladder_" + String(l.id)
+	ld.height = h
+	ld.width = lw
+	ld.transform = Transform3D(Basis.looking_at(face, Vector3.UP), foot)
+	b._furnish.add_child(ld)
