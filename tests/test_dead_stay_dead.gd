@@ -122,6 +122,11 @@ func test_a_townsman_killed_at_noon_is_kept_coffined_and_buried() -> void:
 	check("loudmouth" in names, "Mapes, his friend (his card)")
 	check(names.size() >= 4, "his own (%s)" % [names])
 	await physics_frames(60 * 3)
+	# (#1994) The undertaker bears his own burials' box with his help: both gathered, both on it.
+	var bearers: Array = b.data.get("bearers", [])
+	check(b.men.has(&"undertaker"), "the undertaker came (%s; %s)" % [b.men.keys(), f.state.get(&"undertaker")])
+	check(bearers.size() == 2 and b.men.has(StringName(bearers[1])), "and his help, %s" % [bearers])
+	check(b.carry != null and b.carry.lead != null and b.carry.lead.person_id == &"undertaker", "he leads the box")
 	_clock().set_time(15.02)  # (its hour: the gathered mourners' service begins)
 	var n := 0
 	while n < 60 * 150 and BodyStages.stage_of("townsman") != "buried":
@@ -131,6 +136,7 @@ func test_a_townsman_killed_at_noon_is_kept_coffined_and_buried() -> void:
 			f.stages._look = 0.0
 	print("  burial: %s" % [b.timeline.slice(-12)])
 	check_eq(BodyStages.stage_of("townsman"), "buried", "buried")
+	check(b.carry != null and b.carry.borne, "the box fetched and carried by its bearers, not set down by nobody")
 	check(StoryState.has_fact("burial.townsman"), "the burial's told (%s)" % [StoryState.get_fact("burial.townsman")])
 	await physics_frames(60)
 	var g := BodyStages.grave("townsman")
@@ -194,3 +200,35 @@ func test_two_dead_one_window_and_nobody_knew_him() -> void:
 		print("  stranger's lines: %s" % [texts])
 		check(texts.any(func(t: String) -> bool: return "no name" in t or "stranger" in t or "If any man here knew him" in t), "nobody knew him (%s)" % [texts])
 		bu.reset()
+
+
+## The blind playtest (#1994): on the burial's day the undertaker was held `called` in his shop (his stage
+## work) and never came; nobody carried the box. The burial calls him off it: he and his help bear it.
+func test_the_undertaker_called_away_still_bears_the_box() -> void:
+	var f := valley.folk
+	await _at(2, 12.0, 60 * 3)
+	if f.folk_man(&"townsman") == null:
+		check(false, "Mr. Peck out at noon")
+		return
+	await _kill(&"townsman")
+	_away()
+	f.data["dead"]["walk_at_most_s"] = 3.0
+	await _at(2, 21.0, 60 * 8)
+	check(f.gone_for_good.has(&"townsman"), "taken in by night")
+	f.stages.burial_pace = 0.08
+	await _at(4, 13.5, 60)
+	f.roster.call_out(&"undertaker", true)  # (held at the shop, as the playtest found him)
+	check_eq(String(f.state.get(&"undertaker")), "called", "he's called")
+	await _at(4, 14.2, 60 * 3)
+	var b := f.burial as Burial
+	check(b != null, "his burial begun")
+	if b == null:
+		return
+	check(b.men.has(&"undertaker"), "the undertaker came (%s; %s)" % [b.men.keys(), f.state.get(&"undertaker")])
+	_clock().set_time(15.02)
+	var n := 0
+	while n < 60 * 150 and BodyStages.stage_of("townsman") != "buried":
+		await physics_frames(60)
+		n += 60
+	check_eq(BodyStages.stage_of("townsman"), "buried", "buried")
+	check(b.carry != null and b.carry.borne, "the box borne by its bearers")
