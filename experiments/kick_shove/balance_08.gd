@@ -7,6 +7,7 @@ var room: Node3D
 var label: Label
 var tick := 0
 var previous := false
+var control := false
 var mirrored := false
 var saved_cast := false
 var smoke := false
@@ -78,6 +79,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and not smoke:
 		if event.keycode == KEY_M:
 			previous = not previous
+			control = false
+		elif event.keycode == KEY_B:
+			control = not control
+			previous = false
 		elif event.keycode == KEY_F:
 			mirrored = not mirrored
 		elif event.keycode != KEY_R:
@@ -93,10 +98,13 @@ func _physics_process(_delta: float) -> void:
 		moved = man._stumble.has("step") and not man._stumble.has("catch")
 		if previous:
 			man._stumble.erase("step")
+		elif moved:
+			man._stumble.step.upper_recovery = not control
 	var state := "Recovering" if man.stumbling > 0.0 else "Standing"
 	if tick >= 82 and tick < 89:
 		state = "Shove"
-	label.text = "BALANCE %s    /    %s     60 N·s\nR  Replay     M  Compare     F  Other side" % ["07A" if previous else "08B", state]
+	var version := "07A" if previous else ("08B" if control else "08C")
+	label.text = "BALANCE %s    /    %s     60 N·s\nR Replay    B 08B/08C    M 07A    F Mirror" % [version, state]
 	if smoke and tick == 205:
 		var ok := moved and outcome == &"stagger" and not man.limp and man.stumbling == 0.0 and man.position.z > 0.2
 		print("Open floor recovery passed=", ok, " travel=", man.position.z)

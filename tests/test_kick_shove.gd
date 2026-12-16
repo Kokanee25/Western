@@ -528,3 +528,26 @@ func test_stagger_support_holds_until_move() -> void:
 		man.walk_to(Vector3(0, 0, -3), 1.0, 1.0 / 60.0)
 		await physics_frames(1)
 	check(man._step_stance == null, "walking takes over")
+
+
+func test_open_floor_looks_up_before_straightening() -> void:
+	var a := _man(Vector3(-2, 0, 0))
+	var b := _man(Vector3(2, 0, 0))
+	await physics_frames(40)
+	for man: HumanBody in [a, b]:
+		var x := -0.058 if man == a else 0.058
+		man.take_push(_chest(man) + Vector3(x, 0.032, -0.12), Vector3.BACK, 60.0)
+	await physics_frames(46)
+	for man: HumanBody in [a, b]:
+		var face := -(man.pivots.head as Node3D).global_basis.z
+		var front := -(man.pivots.chest as Node3D).global_basis.z
+		check(face.y > front.y + 0.25, "head comes up while the chest is folded")
+		check(face.dot(Vector3.FORWARD) > 0.93, "faces the source on either side")
+	await physics_frames(45)
+	for man: HumanBody in [a, b]:
+		check(man.stumbling == 0.0 and man._stumble_lean.is_empty(), "settling does not lock out movement")
+	await physics_frames(44)
+	for man: HumanBody in [a, b]:
+		var face := -(man.pivots.head as Node3D).global_basis.z
+		var front := -(man.pivots.chest as Node3D).global_basis.z
+		check(absf(face.y - front.y) < 0.16, "temporary head correction is gone")

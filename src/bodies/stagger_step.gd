@@ -5,6 +5,7 @@ extends RefCounted
 const Catch = preload("res://src/bodies/stagger_catch.gd")
 const END := 1.45
 var lead := "l"
+var upper_recovery := true  ## Switch off in the lab for the 08B control.
 var elapsed := 0.0
 var _clip: MotionClip
 var _pose := {}
@@ -26,12 +27,17 @@ var _lag := 0.0
 var _shift := Vector3.ZERO
 var _rest := Transform3D.IDENTITY
 var _release := 0.0
+var _source := Vector3.ZERO
+var _after := 0.0
 var _second := Vector3.ZERO
 var _targets := [Transform3D.IDENTITY, Transform3D.IDENTITY]
 
 
 func start(man: HumanBody, point: Vector3, speed: float, limit: float) -> void:
 	_origin = man.global_position
+	# Approximate the source from the shove. No dependency on a live partner.
+	_source = point - (man._stumble.dir as Vector3) * 0.65
+	_source.y = (man.parts.head as Node3D).global_position.y
 	_base_y = man._rig.position.y
 	var offset := man.to_local(point)
 	_strength = clampf(speed / limit, 0.0, 1.0)
@@ -110,6 +116,14 @@ func advance(man: HumanBody, dt: float, speed: float) -> void:
 			_turn * 0.64 * fade + twist, 0.57 * roll + sign_side * 4.0 * flinch)
 	lean[&"neck"] = _turn_at("neck", 0.20) + Vector3(-0.54 * pitch - 5.0 * load - 8.0 * flinch + 6.0 * check_back,
 			-_turn * fade - 0.80 * twist - 0.35 * belt - 3.0 * sign_side * check_back, -roll * 0.6 - 3.0 * sign_side * flinch)
+	if upper_recovery:
+		# The belt changes direction before the shoulders. Keep the chest turned
+		# a little longer, then let the far shoulder lead the return.
+		var brace_turn := smoothstep(land - 0.19, land + 0.21, _clock)
+		var unwind := smoothstep(trail - 0.08, trail + 0.42, _clock)
+		var follow := (brace_turn - unwind) * _strength * tail
+		lean[&"abdomen"] += Vector3(4.0, -2.5 * sign_side, 2.0 * sign_side) * follow
+		lean[&"chest"] += Vector3(-5.5, 11.0 * sign_side, -6.0 * sign_side) * follow
 	_arm(man, lead, true)
 	_arm(man, "r" if lead == "l" else "l", false)
 	# Two separate impulses into the knees, with a visible rise between them.
@@ -160,6 +174,45 @@ func _arm(man: HumanBody, side: String, near: bool) -> void:
 	lean[wrist] = _turn_at("hand_" + source, 0.58) * follow + Vector3(-9.0, 0.0, 5.0 * outward) * loose * _strength
 
 
+# Apply after the live pose so the head compensates for both trunk rotation
+# and the underlying idle. Release without extending the gameplay stagger.
+func _recover(man: HumanBody, t: float, weight: float) -> void:
+	if not upper_recovery or man.pose != &"stand" or t >= 2.10 or man._clip != null:
+		return
+	var attention := smoothstep(0.39, 0.73, t) * (1.0 - smoothstep(1.27, 1.93, t)) * weight
+	if attention > 0.0:
+		var head := man.pivots.head as Node3D
+		var neck := man.pivots.neck as Node3D
+		var look := (_source - head.global_position).normalized()
+		var front := -head.global_basis.z.normalized()
+		if front.dot(look) > 0.4:
+			var delta := Quaternion(front, look)
+			var angle := minf(delta.get_angle(), deg_to_rad(34.0))
+			if angle > 0.0001:
+				var axis := delta.get_axis()
+				neck.global_basis = Basis(axis, angle * attention * 0.51) * neck.global_basis
+				head.global_basis = Basis(axis, angle * attention * 0.37) * head.global_basis
+	# One open hand stays between them briefly. The other swings back to
+	# rest sooner. Respect a reach or a newly occupied hand immediately.
+	for side: String in ["l", "r"]:
+		var near := side == lead
+		var sign_side := -1.0 if side == "l" else 1.0
+		if man.hand_busy(side) or not man._hand_free(side):
+			continue
+		var upper := man.pivots["upper_arm_" + side] as Node3D
+		var lower := man.pivots["forearm_" + side] as Node3D
+		var wrist := man.pivots["hand_" + side] as Node3D
+		var rise := smoothstep(0.36 if near else 0.79, 0.70 if near else 1.12, t)
+		var drop := smoothstep(1.26 if near else 1.14, 1.89 if near else 1.54, t)
+		var bend := rise * (1.0 - drop) * _strength * weight
+		var delay := 0.14 if near else 0.10
+		var loose := rise * (1.0 - smoothstep(1.26 if near else 1.14, 1.95 if near else 1.58, t - delay)) * _strength * weight
+		upper.rotate_object_local(Vector3.RIGHT, deg_to_rad((13.0 if near else 6.0) * bend))
+		upper.rotate_object_local(Vector3.BACK, deg_to_rad(sign_side * (9.0 if near else 5.0) * bend))
+		lower.rotate_object_local(Vector3.RIGHT, deg_to_rad((25.0 if near else 12.0) * loose))
+		wrist.rotate_object_local(Vector3.RIGHT, deg_to_rad(-10.0 * loose))
+
+
 func apply(man: HumanBody) -> void:
 	man._step_shift = _shift
 	man._rig.position += _shift
@@ -181,6 +234,7 @@ func apply(man: HumanBody) -> void:
 		boot.origin = target
 		_targets[0 if side == "l" else 1] = boot
 	_plant(man, 1.0)
+	_recover(man, elapsed, 1.0)
 
 
 func _plant(man: HumanBody, weight: float) -> void:
@@ -217,6 +271,9 @@ func hold(man: HumanBody, dt: float) -> bool:
 		return false
 	man._rig.position.y = lerpf(man._rig.position.y, _base_y - _depth, mix)
 	_plant(man, mix)
+	if upper_recovery and END + _after < 2.10:
+		_recover(man, END + _after, mix)
+		_after += dt
 	return true
 
 
