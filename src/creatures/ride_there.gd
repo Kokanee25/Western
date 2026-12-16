@@ -587,7 +587,8 @@ func _physics_process(delta: float) -> void:
 		h = null  # (the man's E, and his prompt: the horse's once you turn from him)
 	# A man over your shoulder or down by you: E is his (PlayerCarry), and you're told why not.
 	var carry_has_e := p.carry != null and (p.carry.carrying() or p.carry.man_here() != null)
-	if h != _told_for:
+	# (Not while you can't act: a card's up, #1987: "Not with a man over your shoulder." came over the ride's card.)
+	if h != _told_for and p.input_enabled:
 		_told_for = h
 		if h != null and p.wounds:
 			p.wounds.say("Not with a man over your shoulder." if p.carry != null and p.carry.carrying() else "E: ride somewhere", 1.5)

@@ -1091,6 +1091,7 @@ func _law_cue(delta: float) -> void:
 
 const BIND_LINE := "%s's given up. G: bind him."
 const BOUND_LINE := "%s's bound. He follows you; G again and he waits."
+const BOUND_DOWN_LINE := "%s's bound. He can't walk; E: take him up."
 const FOLLOWS_LINE := "(%s follows you.)"
 const WAITS_LINE := "(%s waits. G: he follows.)"
 
@@ -1104,7 +1105,9 @@ func _arrest(h: HumanBody) -> void:
 	var who := _name_of(h)
 	if not again:
 		say("\"Hands behind your back.\"", 2.5)
-		say(BOUND_LINE % who, 4.0, false, true)
+		# (Down and can't stand, he follows nobody: #1987's playtest.)
+		var down := not h.physiology.can_stand() or PlayerCarry.is_down(h)
+		say((BOUND_DOWN_LINE if down else BOUND_LINE) % who, 4.0, false, true)
 	elif b.follow:
 		say("\"Come on. Walk.\" " + FOLLOWS_LINE % who, 3.0, false, true)
 	else:

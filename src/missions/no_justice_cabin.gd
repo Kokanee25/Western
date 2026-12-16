@@ -1452,13 +1452,16 @@ func _horses_step(p: Player, delta: float) -> void:
 	if not there or not kett_there or joe_may_come():
 		# His bleeding's watched on the walk too (#1966): E by his wound binds him wherever he is.
 		_kett_watch(p, delta, not there and _kett_near_down(p))
-		if there and not kett_there and kett.physiology.alive and not kett.physiology.can_stand() \
+		# (#1987, the #1980 playtest: both thighs shot, "wait till he comes up": down, whatever his legs might
+		# do, he's not coming; `_kett_cant_come`.)
+		var cant_come := _kett_cant_come()
+		if there and not kett_there and kett.physiology.alive and cant_come \
 				and t - _kett_left_t > float(data.get("aid_told_every_s", 12.0)):
 			_kett_left_t = t
 			prompt(String(_prompts().get("kett_left", "")), 5.0)
 		# #1975 (the #1966 playtest: at the horses, no card, nothing said, till you walked back to him):
 		# on his feet and behind you, the ride waits for him, and the screen says so.
-		elif there and not kett_there and kett.physiology.alive and kett.physiology.can_stand() \
+		elif there and not kett_there and kett.physiology.alive and not cant_come \
 				and t - _kett_left_t > float(data.get("aid_told_every_s", 12.0)):
 			_kett_left_t = t
 			prompt(String(_prompts().get("kett_behind", "")), 5.0)
@@ -1477,6 +1480,12 @@ func _horses_step(p: Player, delta: float) -> void:
 
 var _joe_told_t := -INF
 var _kett_left_t := -INF
+
+
+## Kett won't walk to you: he can't stand, or he's lying down and not getting up (a splinted leg's
+## `can_stand` still has him on the floor: he's carried, not waited for).
+func _kett_cant_come() -> bool:
+	return not kett.physiology.can_stand() or PlayerCarry.is_down(kett)
 
 
 # --- Kett's wounds on the ride (#1957) ------------------------------------------------------------
@@ -1638,6 +1647,10 @@ func _ride_back() -> void:
 	if joe.physiology.is_conscious() and not _spoken.has("joe_horses"):
 		_say_once(joe, "joe_horses")
 		back = "\"%s\"\n\n%s" % [line_preview("joe_horses"), back]
+	# (#1987, the #1980 playtest: off your shoulder and on his horse for the ride; you'd carried him 2 km into town.)
+	var p := player()
+	if p.carry != null and p.carry.carrying(kett):
+		p.carry.drop(&"ride")
 	_run_the_ride(_ride_s)
 	if not kett.physiology.alive:
 		back += "\n\n" + String(_prompts().get("ride_died", "Kett bled out on the trail."))
@@ -1646,7 +1659,7 @@ func _ride_back() -> void:
 	var c := clock()
 	if c:
 		c.set_time(c.time_of_day + _ride_s / 3600.0)
-	player().input_enabled = false
+	p.input_enabled = false
 	_go(&"ride")
 
 
@@ -1668,8 +1681,17 @@ func _at_jail() -> void:
 	p.rotation.y = atan2(-to.x, -to.z)
 	var ka := _jail_local(jd.get("kett", [6.6, -8.4]))
 	if kett.limp:
+		# Down (#1987: set down off your shoulder for the ride): lifted off his horse here, then up if he can
+		# stand (his ragdoll moved first: a man getting up isn't moved by his position).
+		var along := door - ka
+		along.y = 0.0
+		along = along.normalized() if along.length() > 0.01 else Vector3.FORWARD
+		var rig := Basis(along.cross(Vector3.DOWN).normalized(), along, Vector3.DOWN)  # his head to the door, his front up
+		kett.lay_straight(Transform3D(rig, ka + Vector3.UP * 0.15 - along * kett.anatomy.segment_center(&"pelvis").y))
+		ValleyFolk.move_body(kett, ka)
 		kett.get_up()
-	kett.global_position = ka + Vector3.UP * 0.05
+	else:
+		kett.global_position = ka + Vector3.UP * 0.05
 	var ja := _jail_local(jd.get("joe", [4.1, -8.2]))
 	joe.global_position = ja + Vector3.UP * 0.05
 	joe.rotation.y = HumanBody.yaw_toward(ja, door)
