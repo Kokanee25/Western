@@ -27,16 +27,13 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   again on a stall (`Stalls`, `Act.again`); the town's word (`TownDirection`: the foreman's man at dusk, the doctor at
   sundown, the barkeep closing). Open: the stand-off (#1887). Traps: an again-line is `lines.<beat>_again`; R11 (no townsman says Harlan's name).
 - **No Justice: steps 1-4 done** (#843; LAYOUT "src/missions"; bridge `moment <m> set_up=1`): camp, hideout, cabin;
-  Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`; every ending closes (#1848). The arrest and after (#1876,
-  #1953, #1957, #1966, #1975; tests `test_no_justice_{arrest,after,leftovers,fight_leftovers}.gd`): the storeroom, the
-  walk to the picket line, the ride's card; "quiet" held by any man still up (`still_up_in_it`). Open: C8 (fight hard);
-  Kett on a horse and in a cell are cards; words PROPOSED.
   Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. Every ending closes (#1848, `endings`). **The arrest**
   (#1876): bound in the storeroom, led out, walked to the gang's horses, the ride's card. Kett's and Joe's wounds
   (#1957-#1980, `test_no_justice_{leftovers,loose_ends,fight_leftovers,kett_faults}.gd`): wounds run on over the ride;
-  your hands on Kett or Joe (`WoundAid`) bind them, said; never through a wall (`PlayerCarry.reach_clear`); Kett's
-  death said at once, and once he's dead only a man still fighting holds the fight's end. Open (the #1980 playtest): "E: take
-  him up" hard to find over Kett legs shot; stuck in the shack's doorway; Kett still carried after the ride; C8; words PROPOSED.
+  your hands on them (`WoundAid`), never through a wall (`PlayerCarry.reach_clear`); Kett's death said at once. The walk
+  (#1987, `test_no_justice_arrest_walk.gd`): E finds a man down by any of his body (`_grip_m`), `kett_left` when he
+  won't come, set down at the ride's card; the doorway (`PlayerGiveWay._to_gap`). Open: C8; words PROPOSED; behind the
+  kicked leaf's hinge side you're boxed in.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
