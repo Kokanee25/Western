@@ -165,6 +165,18 @@ func _add_ways() -> void:
 		places.add(n, at, links)
 		prev = n
 		i += 1
+	# Through the yard's own gate (#2003: the lane's foot is 8 m east of it, outside the south fence; three
+	# mourners leaving the grave stood pressed to the pickets at z -186.2 for two minutes): a point
+	# outside the gate and one inside it, from the Cemetery's own numbers (config/cemetery.json).
+	var yard := folk.get_tree().root.find_child("Cemetery", true, false) as Cemetery if folk.is_inside_tree() else null
+	if yard != null and prev != &"":
+		var c: Dictionary = yard.cfg if not yard.cfg.is_empty() else Cemetery.load_config()
+		var gx := yard.global_position.x + float((c.get("gate", {}) as Dictionary).get("centre", 0.0))
+		var hz := float((c.get("half", [0.0, 0.0]) as Array)[1])
+		for g: Array in [[&"funeral_gate_out", 1.5], [&"funeral_gate_in", -2.0]]:
+			var gz := yard.global_position.z + hz + float(g[1])
+			places.add(g[0], Vector3(gx, folk.ground(gx, gz) + 0.05, gz), [prev])
+			prev = g[0]
 	if prev != &"":
 		places.add(&"funeral_grave", spot([0.0, 5.0], 0.05), [prev])
 
