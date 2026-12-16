@@ -68,6 +68,9 @@ var _message_time := 0.0
 ## heard; a clearer exchange isn't written over by a fainter one while it shows.
 var _heard: Label
 var _heard_time := 0.0
+## The key's hint (what E does here): its own line at the screen's foot, under what's said (#1985).
+var _hint: Label
+var _hint_time := 0.0
 var _heard_clarity := 0.0
 var _heard_ex := ""
 ## The last overheard subtitle: [who, the words as shown, clarity] (the tests, the bridge).
@@ -180,6 +183,20 @@ func _ready() -> void:
 	_heard.add_theme_color_override(&"font_outline_color", Color.BLACK)
 	_heard.add_theme_constant_override(&"outline_size", 4)
 	layer.add_child(_heard)
+	# The key's hint at the very foot, under the lines (#1985: prompts were hidden while anyone talked).
+	_hint = Label.new()
+	_hint.name = "KeyHint"
+	_hint.anchor_left = 0.1
+	_hint.anchor_right = 0.9
+	_hint.anchor_top = 1.0
+	_hint.anchor_bottom = 1.0
+	_hint.offset_top = -32.0
+	_hint.offset_bottom = -8.0
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.add_theme_color_override(&"font_color", Color(1.0, 0.86, 0.55))
+	_hint.add_theme_color_override(&"font_outline_color", Color.BLACK)
+	_hint.add_theme_constant_override(&"outline_size", 4)
+	layer.add_child(_hint)
 	Events.spoke.connect(_on_spoke)
 	Events.overheard.connect(_on_overheard)
 	Events.scorched.connect(_on_scorched)
@@ -245,20 +262,25 @@ func say(text: String, seconds := 3.0, hold := false, pin := false) -> void:
 	shown.emit(text)
 
 
-## A key's hint (what E does here, again and again): only in a free line under what's up, never over
-## or in place of what's being said or told (#1845: "E: take him up" wrote over the sheriff's "Christ!
-## That's it. Keep on it."); not while a line waits or a held line keeps talk off (#1873: a scene's talk
-## kept the screen from ever being empty, and the hint never came).
+## A key's hint (what E does here, again and again): its own line at the screen's foot, under what's
+## up, never over or in place of what's being said or told (#1845: "E: take him up" wrote over the
+## sheriff's "Christ! That's it. Keep on it."), and never kept off by it either (#1873, #1985: a scene's
+## talk kept the screen full, and the hint never came; Cues: prompts and speech both readable).
 ## Said once a showing (#1975: the door's hint, renewed each tick, went to `shown` and the bridge's
 ## `events` ~100 times in 2 s): while it's still up it's only kept up.
 func hint(text: String, seconds := 1.5) -> bool:
-	if _lines.any(func(l: Array) -> bool: return String(l[0]) == text):
-		_show(text, seconds)
+	if _hint_time > 0.0 and _hint.text == text:
+		_hint_time = maxf(_hint_time, seconds)
 		return true
-	if _held > 0.0 or not _waiting.is_empty() or _lines.size() >= MAX_LINES:
-		return false
-	say(text, seconds)
+	_hint.text = text
+	_hint_time = maxf(seconds, MIN_LINE_S)
+	shown.emit(text)
 	return true
+
+
+## The key's hint up now ("" : none).
+func hint_up() -> String:
+	return _hint.text if _hint_time > 0.0 else ""
 
 
 ## Seconds a line's still up for (and whether people's talk is kept off it: `held_s`).
@@ -326,6 +348,8 @@ static func floor_s(text: String) -> float:
 func clear_lines() -> void:
 	_lines.clear()
 	_waiting.clear()
+	_hint_time = 0.0
+	_hint.text = ""
 	_draw_lines()
 
 
@@ -1174,6 +1198,10 @@ func _physics_step(delta: float) -> void:
 	mat.set_shader_parameter(&"black", clampf(out_cold / 1.5, 0.0, 1.0) if out_cold > 0.0 else clampf((p.shock() - 0.8) * 2.0, 0.0, 0.6))
 	_held = maxf(_held - delta, 0.0)
 	_lines_step(delta)
+	if _hint_time > 0.0:
+		_hint_time -= delta
+		if _hint_time <= 0.0:
+			_hint.text = ""
 	if _heard_time > 0.0:
 		_heard_time -= delta
 		if _heard_time <= 0.0:

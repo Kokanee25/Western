@@ -666,6 +666,15 @@ func _answered(g: String) -> void:
 
 
 ## E here: by the cot while he's held down (the bridge's `use` and PlayerShove ask).
+## Riding's yours till you're at his door (#1985: Day 2 at home the horse said "Not now: there's something
+## here to see through" while the notebook said stay about town): the runner finds you in town, so riding
+## in is the way to him; from his word at the door on (led in, the room) you stay for it.
+func ride_refusal() -> String:
+	if state in [&"send", &"go"]:
+		return ""
+	return super()
+
+
 func claims_use(p: Player) -> bool:
 	return not done and _wait == &"hold" and p != null and cot != null and _flat(p.global_position, cot.global_position) < 2.2
 
