@@ -555,3 +555,14 @@ spec's `rooms` by level; "street" in front of the window) the undertaker's calle
 with him and a body there: `undertaker.down`, then stay or upstairs by `TownRegard` respect (`barred`: he won't work).
 `_passers`: folk within `pass.m` outside the window stop once a day (held, faced, `stop_s`), remark by `regard` or dials.
 `sync` after SaveGame's people (`apply_laid`): the save's own Earl found by id and laid again. Test `test_body_stages.gd`.
+**Every body** (#1747): `dead_ids()` is every `body.<dead>` fact (everyone `to_undertaker` takes, `never` excepted);
+`with_funeral` (Earl) keeps the sheriff's funeral's clock, the rest `burial_due.<dead>` (`burial.days_after` from
+the day taken) and their own Burial (`_burial_step`; `to_carried`, `to_buried`). The window one at a time
+(`window_holder`; the next waits `coffined` where his coffin stands), the cooling board one (`_on_board`; the next on
+the embalming table, `places.table`), the trap side by side (`_trap_slot`). Coffins past the stock: `made_<dead>`
+(CoffinStock `_made`, coffin_stock.json `made`). Buried: `_into_grave` keeps `grave.<dead>` {at (a Cemetery
+free plot, `_claim_plot`), name, born, died, with (`buried_with`: his card's pockets), mourners, dug} and Ground.bury
+`grave_<dead>` `box_down_m` down; `_mound` a mound and a `marker` (headboard, Label3D `marker_text`); a dig to it
+(`_on_uncovered`) puts the box in the hole, `dug`, and news.grave_robbed / TownNews `grave_robbed` if a townsman saw.
+`mention(pid)` (FolkDayBook's talk, before the barks): `talk.days` after a death, each man once, by `regard_of`
+(the `regard` table, else the cards). FolkDayBook `dead.seen_h` 5 (about half a day before he's taken).
