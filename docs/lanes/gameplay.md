@@ -13,8 +13,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   under the crosshair; the doctor leads at your pace. Open: Earl laid on the floor, not "on the table"; carry.street,
   morning.coat and the undertaker's lines unwired; the bridge's `walk` can't route into a building's rooms.
   **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass, sat still. Open: no chair to throw.
-- **The funeral's coffin** (#1744; `CoffinStock`, `CoffinCarry`): the sheriff's is the showroom's stained coffin, carried up by the
-  undertaker and the townsman, one fewer after (saved). Open: no hands on it; Earl's stays in the showroom (the window, #1744's comments).
+- **The undertaker's** (#1744 `CoffinStock`, `CoffinCarry`; #1984 `BodyStages`, `config/body_stages.json`): coffins are stock; Earl's
+  body kept and staged (trap, ice, shroud, pine box, the window to the funeral's morning, buried), saved facts `body.<dead>`;
+  passers-by remark; his "no place for you" by respect. Open: #1747 for every body; no hands on a coffin; lines PROPOSED.
 - **The first night** (#810; `RoomMurmur`, `LoudmouthBit`): the room's talk at its men; 20:30 the Loudmouth's bit at
   the piano corner; the murder waits for you sat with a hand dealt (fallback 22:00). Lines PROPOSED. Open: the dancer
   (stretch).
@@ -23,14 +24,10 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   again on a stall (`Stalls`, `Act.again`); the town's word (`TownDirection`: the foreman's man at dusk, the doctor at
   sundown, the barkeep closing). Open: the stand-off (#1887). Traps: an again-line is `lines.<beat>_again`; R11 (no townsman says Harlan's name).
 - **No Justice: steps 1-4 done** (#843; LAYOUT "src/missions"; bridge `moment <m> set_up=1`): camp, hideout, cabin;
-  Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. Every ending closes (#1848, `endings`); a quit man's
-  death is kept (#1865). **The arrest** (#1876, `test_no_justice_arrest.gd`): bound in the storeroom Kett's led out
-  (`store_way`, `OutlawBrain.lead_through`); taken, the walk to the gang's picket line (`horses`), then the ride's card;
-  Joe dressed gets up `joe_up_s` on (`Physiology.brace`). #1953 (`test_no_justice_after.gd`): prompts pinned (`Act.prompt`),
-  G named per man, never quiet over `quiet_s`. #1957/#1966 (`test_no_justice_leftovers.gd`, `_loose_ends`): wounds run on
-  over the ride; Kett bleeding is bound by E held at his worst wound anywhere on the walk (carried: "set him down"); the card by a horse.
-  #1975 (`test_no_justice_fight_leftovers.gd`): "quiet" held by any man up and not out (`still_up_in_it`: men who lost
-  you stand down CALM, armed); `kett_behind` at the horses; a hint once a showing. Open: C8 (fight hard); Kett on a horse and in a cell are cards; words PROPOSED.
+  Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`; every ending closes (#1848). The arrest and after (#1876,
+  #1953, #1957, #1966, #1975; tests `test_no_justice_{arrest,after,leftovers,fight_leftovers}.gd`): the storeroom, the
+  walk to the picket line, the ride's card; "quiet" held by any man still up (`still_up_in_it`). Open: C8 (fight hard);
+  Kett on a horse and in a cell are cards; words PROPOSED.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered; nobody carries the body.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
@@ -83,8 +80,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
   No Law's night is in saloon B's bar room (#1230; `ValleyFolk.floor_under` for its floor).
 - **Scenes that hold their cast** (#1050, `SceneHold`; LAYOUT "src/people"): not the hideout or the funeral.
-- **One cast between the acts** (#1526, `test_cast_holds.gd`): open: the dead aren't in the undertaker's; a save between
-  days 1 and 2 loads the folk's own sheriff.
+- **One cast between the acts** (#1526, `test_cast_holds.gd`): open: a save between days 1 and 2 loads the folk's own sheriff.
 - **Bodies and memory** (#1327): `test_valley` fails past 80% of `max_bodies`.
 - **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`. Stairs: #1733; warm-up: #1624.
 - **No stutter** (#1624, `ShaderWarmup`): `world` 19 s cold; `-- --no-warmup` for bridge runs here.

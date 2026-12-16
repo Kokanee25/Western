@@ -249,8 +249,12 @@ func _go(dead: String, nxt: String, at: float) -> void:
 	_show(dead, nxt)
 
 
-## Taken in past his showing (the funeral's morning come): buried at once, unseen.
+## Taken in past his showing (the funeral's mourners already set out: a mission set up past it, a
+## long sleep): buried at once, unseen, his box out of the showroom (unless you're in it to see it go).
 func _catch_up(dead: String) -> void:
+	if (StoryState.has_fact("nolaw.funeral") or _abs_now() >= _gather_abs()) and not _watched(dead, "coffined"):
+		_go(dead, "buried", _abs_now())
+		return
 	_advance(dead)
 
 
