@@ -17,8 +17,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   `config/moments/burial.json`): every body the undertaker takes is kept and staged (trap, ice, shroud, coffin, the
   window one at a time); Earl buried by the funeral's clock, the rest at their own burial 2 days on (mourners and
   lines from the cards; strangers `nobody_knew`); marker with name and dates; `grave.<dead>` in the save; the box in
-  the Ground; the town mentions him 3 days. Open: the undertaker can miss his own burial (busy: the box put down
-  unseen); lines PROPOSED. Trap: a burial waits for its hour (tests set the clock).
+  the Ground; the town mentions him 3 days; the undertaker and his help bear the box (#1994). Open: the undertaker's
+  bark says "the townsman", not his name; lines PROPOSED. Trap: a burial waits for its hour (tests set the clock).
 - **The first night** (#810; `RoomMurmur`, `LoudmouthBit`): the room's talk at its men; 20:30 the Loudmouth's bit at
   the piano corner; the murder waits for you sat with a hand dealt (fallback 22:00); the bar serves till it runs (#1841). Lines PROPOSED. Open: the dancer
   (stretch).

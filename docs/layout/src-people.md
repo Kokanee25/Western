@@ -539,7 +539,8 @@ else `stock`'s first free, else `trestles` (the carcass, finished); fact `coffin
 (SaveGame's story section) put away what's out (hidden, PROCESS_MODE_DISABLED: no collision). `in_showroom` counts.
 CoffinCarry: `fetch` (both to the shop's door; waits up to 60 s if you can see the coffin inside), `carry` (out of
 physics, on their shoulders `shoulder_m` up, feet first; the help held and walked `apart_m` behind, the leader held
-while he falls back), `down` (on the boards). Unseen (men, coffin and grave), it's at the grave. Test `test_funeral_coffin.gd`.
+while he falls back), `down` (on the boards). Unseen (men, coffin and grave), it's at the grave. `borne`: taken up by both
+bearers (not set down by nobody, a bearer never come). Test `test_funeral_coffin.gd`.
 
 **The body's stages** (#1984, step 1 of #1747; `BodyStages` `src/people/body_stages.gd`, data `config/body_stages.json`,
 `ValleyFolk.stages`): a dead man in `dead` (Earl) the undertaker takes (`FolkDayBook.to_undertaker` calls `take`) is
