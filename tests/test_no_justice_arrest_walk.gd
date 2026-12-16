@@ -256,16 +256,17 @@ func test_out_the_shack_door_off_its_middle_with_joe_in_it() -> void:
 	out.y = 0.0
 	out = out.normalized()
 	for off: float in [0.0, -0.3, -0.45, -0.6]:
-		m.joe.global_position = h._shack_door(-0.3) + Vector3.UP * 0.05
+		m.joe.global_position = m.shack.global_transform * Vector3(m.shack.width * 0.5, m.shack.floor_top + 0.05, 0.35)  # (on its floor, in the doorway)
 		var inside := m._local([2.1 + off, 1.6])
 		inside.y = p.global_position.y
 		_put(inside, inside + out * 3.0 + Vector3.UP * 1.5)
 		await physics_frames(10)
 		Input.action_press(&"move_forward")
 		var got_out := await wait_until(func() -> bool: return (m.shack.global_transform.affine_inverse() * p.global_position).z < -0.6, 60 * 8)
+		var against := _against(p)
 		Input.action_release(&"move_forward")
-		check(got_out, "%.2f m off the door's middle: out within 8 s (you %s, Joe %s)" % [off,
-				m.shack.global_transform.affine_inverse() * p.global_position, m.shack.global_transform.affine_inverse() * m.joe.global_position])
+		check(got_out, "%.2f m off the door's middle: out within 8 s (you %s, Joe %s, against %s)" % [off,
+				m.shack.global_transform.affine_inverse() * p.global_position, m.shack.global_transform.affine_inverse() * m.joe.global_position, against])
 		await physics_frames(20)
 
 
@@ -301,3 +302,14 @@ func test_the_rides_card_takes_kett_off_your_shoulder() -> void:
 	check(not p.carry.carrying(), "not carrying him in town")
 	var kat := PlayerCarry.collar(m.kett)
 	check(NoJusticeCabin._flat(kat, p.global_position) < 6.0, "he's there with you (%.1f m)" % NoJusticeCabin._flat(kat, p.global_position))
+
+
+## What you're pressed against (for a failure's words).
+func _against(p: Player) -> String:
+	var out := []
+	for k in p.get_slide_collision_count():
+		var c := p.get_slide_collision(k).get_collider()
+		var rb := c as RigidBody3D
+		out.append("%s %s%s" % [c.name if c is Node else "?", c.get_class() if c else "", " %.0f kg rubble=%s" % [rb.mass, rb.is_in_group(&"rubble")] if rb else ""])
+	return ", ".join(out)
+

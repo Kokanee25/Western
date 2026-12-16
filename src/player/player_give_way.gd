@@ -172,6 +172,7 @@ func _steer(wish: Vector3, delta: float) -> Vector3:
 		contact = near_man
 		_stuck_t = 0.0
 		_side = 0.0
+		_flipped = false
 		_brush(near_man)
 	var n := near_man.global_position - me
 	n.y = 0.0
@@ -189,6 +190,13 @@ func _steer(wish: Vector3, delta: float) -> Vector3:
 		_stuck_t += delta
 	else:
 		_stuck_t = maxf(_stuck_t - delta, 0.0)
+	# Pinned between him and the world going round him on the side he's stepped to himself (Joe's brain steps him:
+	# #1987, you followed him into the shack's corner), the other side with room: that side, once. (A man who hasn't
+	# moved, in a narrow way, is the gentle push's.)
+	if _stuck_t >= _nudge_after_s * 0.5 and not _flipped and _on_the_world() and _moved_my_way(near_man, tangent) \
+			and _through(player.global_transform, -tangent.normalized() * 0.5, false):
+		_flipped = true
+		_side = -_side
 	if _stuck_t >= _nudge_after_s:
 		_stuck_t = 0.0
 		nudge(near_man, way)
@@ -258,9 +266,10 @@ func _goes_on(xf: Transform3D, aside: Vector3, way: Vector3) -> bool:
 const SQUEEZE_ON_M := 1.0
 
 
-## `on` from `xf` is clear of what's fixed (walls, studs, a bracket) and of men: loose pieces lying about (the broken
-## door's, its rubble: your walk steps over or shoves them) don't count.
-func _through(xf: Transform3D, on: Vector3) -> bool:
+## `on` from `xf` is clear of what's fixed (walls, studs, a bracket): loose pieces lying about (the broken door's, its
+## rubble: your walk steps over or shoves them) and, `past_men`, men (asked to give way once they're in your way)
+## don't count.
+func _through(xf: Transform3D, on: Vector3, past_men := true) -> bool:
 	var q := PhysicsTestMotionParameters3D.new()
 	q.from = xf
 	q.motion = on
@@ -271,10 +280,13 @@ func _through(xf: Transform3D, on: Vector3) -> bool:
 		var r := PhysicsTestMotionResult3D.new()
 		if not PhysicsServer3D.body_test_motion(player.get_rid(), q, r):
 			return true
-		var rb := r.get_collider() as RigidBody3D
-		if rb == null:
-			return false  # (walls, studs, a hung leaf: StaticBody3D; a loose piece is a RigidBody3D, frozen asleep or not)
-		ex.append(rb.get_rid())
+		var c := r.get_collider()
+		var co := c as CollisionObject3D
+		# A loose piece (a RigidBody3D, frozen asleep or not) or a man (his blocker: he's asked to give way once
+		# he's in your way) isn't a wall; walls, studs and a hung leaf are StaticBody3D of the world.
+		if co == null or not (c is RigidBody3D or past_men and co.get_parent() is HumanBody):
+			return false
+		ex.append(co.get_rid())
 	return false
 
 
@@ -287,6 +299,29 @@ const GAP_BACKS: Array[float] = [0.15, 0.3, 0.45, 0.65, 0.85, 1.05, 1.25]
 const GAP_STEP_M := 0.15
 const GAP_THERE_M := 0.08
 const GAP_MOST_S := 3.0
+
+
+## Your walk's against something of the world now (not a man's blocker).
+func _on_the_world() -> bool:
+	for k in player.get_slide_collision_count():
+		var c := player.get_slide_collision(k).get_collider() as Node
+		if c != null and not c.get_parent() is HumanBody and absf(player.get_slide_collision(k).get_normal().y) < 0.5:
+			return true
+	return false
+
+
+var _flipped := false
+
+
+## He's moved `MOVED_M` or more along `side` since he was asked (the way you're going round him).
+func _moved_my_way(man: HumanBody, side: Vector3) -> bool:
+	var from: Vector3 = (aside.get(man, {}) as Dictionary).get("from", Vector3.INF)
+	if from == Vector3.INF:
+		return false
+	return (man.global_position - from).dot(side.normalized()) > MOVED_M
+
+
+const MOVED_M := 0.3
 
 
 ## The man's blocker's radius (HumanBody._new_blocker).
@@ -354,7 +389,7 @@ func _ask(man: HumanBody, way: Vector3) -> void:
 		return
 	stats.asked += 1
 	var pace := _n("step_mps", 1.3) * (_n("drunk_pace", 0.6) if drunk(man) else 1.0)
-	aside[man] = {"t": -react_s(man), "way": way, "spot": Vector3.INF, "refused": false, "pace": pace}
+	aside[man] = {"t": -react_s(man), "way": way, "spot": Vector3.INF, "refused": false, "pace": pace, "from": man.global_position}
 
 
 ## The men stepping aside, this tick: each walks to his spot once his reaction's done (his own walk held), and is
@@ -470,6 +505,19 @@ func _turn_side_on(m: HumanBody, way: Vector3) -> void:
 ## Round him by the side you're on; dead on, the side with more room for you.
 func _pick_side(man: HumanBody, way: Vector3, n: Vector3) -> float:
 	var t := Vector3(-n.z, 0.0, n.x)
+	# He's stepping aside to one side (to his spot, or his own way: Joe's brain steps him), round him by the other
+	# (#1987: in the shack's doorway you both went left, and you were pinned between him and the wall).
+	var e: Dictionary = aside.get(man, {})
+	var spot: Vector3 = e.get("spot", Vector3.INF)
+	var from: Vector3 = e.get("from", Vector3.INF)
+	var going := spot - man.global_position if spot != Vector3.INF else (man.global_position - from if from != Vector3.INF else Vector3.ZERO)
+	going.y = 0.0
+	if going.length() > 0.1:
+		var his := going.dot(t)
+		if absf(his) > 0.1:
+			var s0 := -1.0 if his > 0.0 else 1.0
+			if _goes_on(player.global_transform, t * s0 * 0.5, way) or not _goes_on(player.global_transform, -t * s0 * 0.5, way):
+				return s0
 	var lat := (man.global_position - player.global_position)
 	lat.y = 0.0
 	var cross := way.cross(lat).y
