@@ -25,6 +25,8 @@ var state := &"fetch"
 var t := 0.0
 var _sent := false
 var _waits := false
+## Taken up by both bearers at the door (#1994), not set down at the grave by nobody (a bearer never came).
+var borne := false
 
 
 static func _cfg(k: String, d: float) -> float:
@@ -116,6 +118,7 @@ func step(street: Node3D, delta: float, day: int, hour: float, grave_unseen: boo
 				lb.go_to(near)
 				hb.held = true
 				state = &"carry"
+				borne = true
 		&"carry":
 			if not _seen(lead.global_position) and not _seen(help.global_position) and not _seen(coffin.global_position) and grave_unseen:
 				put_down(street, day, hour)

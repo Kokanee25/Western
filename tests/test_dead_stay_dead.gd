@@ -122,6 +122,11 @@ func test_a_townsman_killed_at_noon_is_kept_coffined_and_buried() -> void:
 	check("loudmouth" in names, "Mapes, his friend (his card)")
 	check(names.size() >= 4, "his own (%s)" % [names])
 	await physics_frames(60 * 3)
+	# (#1994) The undertaker bears his own burials' box with his help: both gathered, both on it.
+	var bearers: Array = b.data.get("bearers", [])
+	check(b.men.has(&"undertaker"), "the undertaker came (%s; %s)" % [b.men.keys(), f.state.get(&"undertaker")])
+	check(bearers.size() == 2 and b.men.has(StringName(bearers[1])), "and his help, %s" % [bearers])
+	check(b.carry != null and b.carry.lead != null and b.carry.lead.person_id == &"undertaker", "he leads the box")
 	_clock().set_time(15.02)  # (its hour: the gathered mourners' service begins)
 	var n := 0
 	while n < 60 * 150 and BodyStages.stage_of("townsman") != "buried":
@@ -131,6 +136,7 @@ func test_a_townsman_killed_at_noon_is_kept_coffined_and_buried() -> void:
 			f.stages._look = 0.0
 	print("  burial: %s" % [b.timeline.slice(-12)])
 	check_eq(BodyStages.stage_of("townsman"), "buried", "buried")
+	check(b.carry != null and b.carry.borne, "the box fetched and carried by its bearers, not set down by nobody")
 	check(StoryState.has_fact("burial.townsman"), "the burial's told (%s)" % [StoryState.get_fact("burial.townsman")])
 	await physics_frames(60)
 	var g := BodyStages.grave("townsman")
