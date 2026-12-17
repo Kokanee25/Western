@@ -107,7 +107,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592) pushes only with `PR_BOT_TOKEN`.
 
 ## Traps
-- A collapse that changes with test order: Jolt solves in body-id order and reuses freed ids (#1357, #1755).
+- A collapse that changes with test order: Jolt solves in body-id order and reuses freed ids (#1357, #1755);
+  you put inside furniture fall through the floor in one order (#1752). A scene walking its men: `cast_give_way: false`.
 - A man down for no reason: log his `take_blow`s (#1364).
 - A red only CI shows: `python3 tools/run_shard.py --replay-shard=K --run=<id>` (#1412, `--repeat=N`); #1568, #1676.
 - E is `interact`, never `shove` (V, #1868), in tests and playthrough scripts (`key E`, #1970). Mind E's reach (carry 1.4 m, knock 1.8 m); indoors `floor_under`, never `ground` (#1726).
