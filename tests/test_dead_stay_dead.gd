@@ -232,3 +232,85 @@ func test_the_undertaker_called_away_still_bears_the_box() -> void:
 		n += 60
 	check_eq(BodyStages.stage_of("townsman"), "buried", "buried")
 	check(b.carry != null and b.carry.borne, "the box borne by its bearers")
+
+
+## The blind playtest (#2003): a day and a half after the killing nobody on the street named him, though
+## `mention` worked in the test. Walk past the townsfolk the next morning: one says his line, by name.
+func test_a_man_you_pass_the_day_after_speaks_of_him() -> void:
+	var f := valley.folk
+	await _at(2, 12.0, 60 * 3)
+	if f.folk_man(&"townsman") == null:
+		check(false, "Mr. Peck out at noon")
+		return
+	await _kill(&"townsman")
+	_away()
+	f.data["dead"]["walk_at_most_s"] = 3.0
+	await _at(2, 21.0, 60 * 8)
+	check(f.gone_for_good.has(&"townsman"), "taken in by night")
+	await _at(3, 10.5, 60 * 2)
+	var heard := []
+	var tried := []
+	for pd: Dictionary in f.data.people:
+		var id := StringName(pd.id)
+		if not pd.has("day") or pd.has("act") or f.state.get(id) != &"in":
+			continue
+		var man := f.folk_man(id)
+		if man == null or not man.physiology.is_conscious():
+			continue
+		tried.append(id)
+		var n0: int = f.heard.size()
+		for i in 25:  # (about 40 s by him: his first word, then his gap)
+			_put(man.global_position + Vector3(1.6, 0.0, 0.0), man.global_position)
+			await physics_frames(100)
+		for h: Array in f.heard.slice(n0):
+			if String(h[1]).begins_with("dead.townsman") or (String(h[1]).begins_with("news.") and ("Peck" in String(h[2]) or "townsman" in String(h[2]))):
+				heard.append(h)
+		if heard.any(func(h: Array) -> bool: return String(h[1]).begins_with("dead.")):
+			break
+	print("  tried %s; heard %s" % [tried, heard])
+	check(heard.any(func(h: Array) -> bool: return String(h[1]).begins_with("dead.townsman")), "a man you pass speaks of him the day after (%s)" % [heard])
+	check(not heard.is_empty() and heard.all(func(h: Array) -> bool: return "Peck" in String(h[2]) and not "townsman" in String(h[2])), "by name, never 'the townsman'")
+	# The undertaker's word over him has his name too (his bark's {whom}: "Mr. Peck. Shot. ...").
+	check_eq(String((f.news_of_down(&"loudmouth", &"townsman").get("slots", {}) as Dictionary).get("whom", "")), "Mr. Peck", "the man down named as the town calls him")
+
+
+## The blind playtest (#2003): three mourners walking down from a burial stood pressed to the cemetery's
+## south fence (z -186.2) for two minutes: the lane's foot was 8 m east of the gate. A man at the graves
+## sent home walks out through the gate and off the hill.
+func test_mourners_leave_the_yard_by_its_gate() -> void:
+	var f := valley.folk
+	await _at(2, 10.0, 60)
+	var bu := Moment.start_named(&"burial", f.get_parent() as Node3D, null, {"dead": "cowboy", "wait_hour": true}) as Burial
+	check(bu != null, "a burial: the lane in the folk's places")
+	var yard := get_tree().root.find_child("Cemetery", true, false) as Cemetery
+	check(yard != null and f.places.has(&"funeral_gate_in"), "the gate on the lane")
+	if bu == null or yard == null:
+		return
+	var gate_x := yard.global_position.x + float(yard.cfg.gate.centre)
+	var fence_z := yard.global_position.z + float(yard.cfg.half[1])
+	var out: Array = []
+	for id: StringName in [&"liveryman", &"storekeeper", &"landlady"]:
+		var man := f.folk_man(id)
+		var b := man.get_node_or_null(^"Brain") as CivilianBrain if man else null
+		if b == null:
+			continue
+		var post := b.post
+		# At the graves, a stride apart, then home as the burial sends its day folk (Funeral._leave).
+		var at := Vector3(gate_x + 6.0 + out.size() * 1.2, 0.0, fence_z - 9.0)
+		at.y = f.ground(at.x, at.z) + 0.05
+		man.global_position = at
+		b.go_to(post)
+		out.append([id, man])
+	_away()
+	var crossed := {}
+	for s in 90:
+		await physics_frames(60)
+		for e: Array in out:
+			var m: HumanBody = e[1]
+			if not crossed.has(e[0]) and m.global_position.z > fence_z + 0.5:
+				crossed[e[0]] = [snappedf(m.global_position.x, 0.1), s]
+	print("  out of the yard: %s (gate x %.1f)" % [crossed, gate_x])
+	check_eq(crossed.size(), out.size(), "all out of the yard within 90 s (%s)" % [crossed])
+	for k: StringName in crossed:
+		check(absf(float(crossed[k][0]) - gate_x) < 2.5, "%s out by the gate (x %s)" % [k, crossed[k][0]])
+	bu.reset()

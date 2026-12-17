@@ -1312,7 +1312,14 @@ func news_of_down(pid: StringName, whom: StringName) -> Dictionary:
 	var v := vf.news.version_of(pid, int(r.id)) if not r.is_empty() else {}
 	var knows: bool = not v.is_empty() and v.whom == whom
 	return {"whom": knows, "who_you": not v.is_empty() and v.who == TownNews.HARLAN,
-			"slots": {"whom": vf.news.name_of(whom)} if knows else {}}
+			"slots": {"whom": _down_name(whom)} if knows else {}}
+
+
+## The name a man who knows him gives the man down: what the town calls him (BodyStages.called_of, "Mr.
+## Peck"), else the news's ("the townsman"): #2003, the undertaker called Lyman Peck "the townsman".
+func _down_name(whom: StringName) -> String:
+	var c := BodyStages.called_of(String(whom))
+	return c if c != "" else vf.news.name_of(whom)
 
 
 ## The undertaker at a body (`_dead_step`): his line, by what his own version holds of the man.

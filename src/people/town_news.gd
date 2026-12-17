@@ -1468,7 +1468,11 @@ func _doer(v: Dictionary, to: StringName) -> String:
 
 
 func _whom(v: Dictionary) -> String:
-	return name_of(v.whom) if v.whom != &"" else "a man"
+	if v.whom == &"":
+		return "a man"
+	# The man hit by what the town calls him (#2003: "Somebody's killed the townsman" of Lyman Peck).
+	var c := BodyStages.called_of(String(v.whom)) if not PROPER.has(v.whom) and v.whom != HARLAN else ""
+	return c if c != "" else name_of(v.whom)
 
 
 static func _cap(t: String) -> String:
