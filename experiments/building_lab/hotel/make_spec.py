@@ -124,7 +124,7 @@ W_PASS = wx(52)                                       # 8.534: the upper passage
 BS_X = 17.17
 BS_HEAD_Z = 15.0   # (its head at the back wall: the stringers land on its ribbon, the well wall to wall)
 BS_RISERS = 22
-BS_GOING = 0.28
+BS_GOING = 0.24   # (#1752: steep, a servants' stair; on 0.28 its foot was 0.18 m from the hall's front wall)
 BS_WELL = [17.12, BACK_Z, 18.42, r3(D - 0.1)]
 
 UP_FRONT_Z = 6.1   # the upper hall's front wall: front rooms 20 ft deep, the hall 8 ft
@@ -477,7 +477,7 @@ spec["stairs"] = [
      "curtail": {"steps": 3, "flare": 0.45}, "look": "wood:int_oak", "stringer_look": "wood:int_timber"},
     {"_doc": "the grand stair's east return: 4 ft, 9 risers from the landing forward to the gallery along the stair hall's east wall, railed on the well's side", "id": "grand_e", "head": [r3(SH_E + 0.106), GALLERY_Z], "dir": "-z", "width": R_WIDTH[0], "from": LAND_TOP, "to": "upper", "risers": 9, "going": R_GOING, "rail": "+x", "look": "wood:int_oak", "stringer_look": "wood:int_timber"},
     {"_doc": "the grand stair's west return, along the back stair hall's wall", "id": "grand_w", "head": [r3(16.97 - R_WIDTH[1]), GALLERY_Z], "dir": "-z", "width": R_WIDTH[1], "from": LAND_TOP, "to": "upper", "risers": 9, "going": R_GOING, "rail": "-x", "look": "wood:int_oak", "stringer_look": "wood:int_timber"},
-    {"_doc": "The back stair (the servants'): 22 risers up the stair hall's west wall from the back door's hall, rising to the back wall, to the upper back stair hall", "id": "back", "head": [BS_X, BS_HEAD_Z], "dir": "+z", "width": 1.15, "from": "ground", "to": "upper", "risers": BS_RISERS, "going": BS_GOING, "rail": "+x", "look": "wood:int_timber"},
+    {"_doc": "The back stair (the servants'): 22 risers up the stair hall's west wall from the back door's hall, rising to the back wall, to the upper back stair hall; steep, a servants' stair (9 1/2 in treads, 38 degrees: #1752, on 11 in its foot landed 0.18 m from the hall's front wall, now 1.3 m)", "id": "back", "head": [BS_X, BS_HEAD_Z], "dir": "+z", "width": 1.15, "from": "ground", "to": "upper", "risers": BS_RISERS, "going": BS_GOING, "rail": "+x", "look": "wood:int_timber"},
     {"_doc": "the back door's steps to the yard", "id": "back_door", "head": [18.7, r3(D + 1.2)], "dir": "-z", "width": 1.2, "from": 0.0, "to": "ground", "risers": 4, "going": 0.28, "wood": "weathered_pine", "stoop": [18.7, D, 19.9, r3(D + 1.2)]},
     {"_doc": "NEW (#1226): the wing's yard door's steps", "id": "yard_door", "head": [10.3, r3(WZ + 1.2)], "dir": "-z", "width": 1.2, "from": 0.0, "to": "ground", "risers": 4, "going": 0.28, "wood": "weathered_pine", "stoop": [10.3, WZ, 11.5, r3(WZ + 1.2)]},
     {"_doc": "NEW (#1226): the kitchen's lane door's steps", "id": "lane_door", "head": [-1.2, 19.0], "dir": "+x", "width": 1.2, "from": 0.0, "to": "ground", "risers": 4, "going": 0.28, "wood": "weathered_pine", "stoop": [-1.2, 19.0, 0.0, 20.2]},

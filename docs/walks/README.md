@@ -50,27 +50,26 @@ open, so a door that blocks the way is one that blocks it when open.
 | Doctor's | 153 / 131 m2 (the rest under the loft's eaves) | Every room. The sitting room's kitchen door swung into the table: **fixed**. | tweak: a consulting room; a loft scuttle | tweak |
 | Store | 557 / 440 m2 | The family's three rooms were cut off by their own doors swinging across the 1.2 m hall: **fixed**. The cellar is cut off at its stair's foot: the rail, the newel and a post leave the turn into it barely his width (the 0.25 m walk missed it, CI's 0.4 m walk squeezed through) (#1752). **#1995:** the party wall and its arch walked: both halves, the lobby and the back passage to the storeroom reached. | the shop is 55 ft wide by 35 deep: **now a double store** (#1995, Sean's 4A) | the cellar stair in #1752 |
 | Jail | 251 / 249 m2 | Every room since #1995: the grille gate and the cells' doors hung (iron, locked, the deputy's keys), the corridor and each cell walked (a hand's breadth by each cage's back, under its top straps, left). | sound | none |
-| Hotel | 762 / 760 m2 | Every room. The back stair's foot lands 0.18 m from the stair hall's wall (#1752). | tweak: the landlady's blind sitting room; rooms 7 and 8 missing | tweak |
-| Church | 56 / **0** m2 | **Nothing inside can be reached**: the tower's three front steps can't be climbed (#1752, Sean's report). | tweak: 8-9 pews a side; a vestry | #1752 |
-| Silver Spike | 96 / 42 m2 | **The dance floor can't be reached**: the outside stair runs under the roof's eave, 1.13 m of headroom at its head, and he stops 0.15 m short of the landing. | tweak: a lean-to with a cot | **re-plan the stair** |
+| Hotel | 762 / 760 m2 | Every room. The back stair's foot landed 0.18 m from the stair hall's wall: **fixed** (#1752, 9 1/2 in treads). | tweak: the landlady's blind sitting room; rooms 7 and 8 missing | tweak |
+| Church | 56 / **0** m2 | Nothing inside could be reached: the tower's three front steps (48 degrees) couldn't be climbed: **fixed** (#1752, five steps; the porch, nave and chancel reached). | tweak: 8-9 pews a side; a vestry | tweak |
+| Silver Spike | 96 / 42 m2 | The dance floor couldn't be reached (the outside stair under the eave): **fixed** (#1752, Sean's A on #1988: the stair moved to the back gable). | tweak: a lean-to with a cot | tweak |
 | Line shack | 11 / 9 m2 | Every room and use point. | sound | none |
 | Harlan's cabin | 9 / 9 m2 | Every spot. | sound | none |
 | Harlan's barn | 24 / 24 m2 | Every spot. | sound (a hay door) | none |
-| Saloon B (confirm) | 385 / 383 m2 | Every room since A2 (the cellar's way is tight: CI's 0.4 m walk misses it). The stage's steps can't be climbed: he stops at their foot (#1752). | (#1880) | #1752 |
+| Saloon B (confirm) | 385 / 383 m2 | Every room since A2 (the cellar's way is tight: CI's 0.4 m walk misses it). The stage's steps (48 degrees) couldn't be climbed: **fixed** (#1752, 10 in treads, 45 degrees). | (#1880) | none |
 | Undertaker's (confirm) | 269 / 231 m2 | Every room and use point since #1995: a ladder up through the workroom's scuttle into the loft (reached its length under the ridge; the low eaves and the coffin boards' bearers are what's left). | (#1857) | none |
 
 **Town-wide:** no privy is placed on any lot but the jail's (spec'd, built "with the props, later"). Every
 Sanborn-mapped lot of the period had one out back. This is for Sean and the prop lab after the slice.
 
-## Stair faults for #1752 (listed, not fixed here)
+## Stair faults for #1752
 
-- The church's tower steps (rise 0.95 m): he stops at the first riser. They are the only way in.
-- The Silver Spike's outside stair: the eave over its head; see above.
-- Saloon B's stage steps (rise 0.76 m): he stops at their foot.
+Fixed and walked in `tests/test_stairs_walk.gd` (#1752): the church's tower steps, the Silver Spike's outside
+stair, saloon B's stage steps, the hotel's back stair, and the farmhouse's loft stair (not walked here: under the back
+gable truss's tie at its head). Left:
+
 - The store's cellar stair: at its foot the rail, the newel and a cellar post close the turn into the cellar,
   so 116 m2 of cellar is cut off.
-- The hotel's back stair: its foot lands 0.18 m from the stair hall's front wall. Coming down, he walks into
-  the wall and has to turn off the bottom tread.
 
 ## Sources for the sense notes
 

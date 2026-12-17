@@ -69,7 +69,7 @@
 			"joists": "x",
 			"breaks": [5.6],
 			"rough": [[0.1, 0.1, 8.9, 5.1]],
-			"openings": [{"id": "stair", "rect": [2.1, 4.25, 4.75, 5.05]}]
+			"openings": [{"id": "stair", "rect": [2.1, 3.98, 4.75, 5.05]}]
 		}
 	],
 	"walls": [
@@ -190,17 +190,17 @@
 	],
 	"stairs": [
 		{
-			"_doc": "A steep box stair up the front room's back wall to the loft, climbing west: 12 risers of 8 3/8 in on 8 1/2 in treads, 2 ft 7 in wide, its rail on the room's side.",
+			"_doc": "A steep box stair up the front room's back wall to the loft, climbing west: 12 risers of 8 3/8 in on 8 1/2 in treads, 3 ft 5 in wide, its rail on the room's side (#1752: at 2 ft 7 in a man on it ran his head into the back gable truss's tie, z 5.0, 0.69 m over the loft floor; now he climbs its middle, clear of it)",
 			"id": "loft",
 			"dir": "-x",
-			"width": 0.8,
+			"width": 1.05,
 			"from": "ground",
 			"to": "upper",
 			"risers": 12,
 			"going": 0.215,
 			"rail": "-z",
 			"look": "wood:int_timber",
-			"head": [2.1, 4.27]
+			"head": [2.1, 4.0]
 		},
 		{
 			"_doc": "Three steps from the yard to the lean-to's back door.",

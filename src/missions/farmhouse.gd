@@ -236,9 +236,10 @@ static func add_house_places(w: Waypoints, below: StringName) -> void:
 	w.add(&"farm_bedroom_s", p.call(6.8, g, 1.6), [&"farm_bedroom_mid"])
 	w.add(&"farm_bedroom_e", p.call(8.3, g, 1.95), [&"farm_bedroom_s"])  # off a seam between boards
 	# Up the stair (its foot at x 4.47, climbing west along the back wall to its head at x 2.1; its
-	# newel at the foot and its rail up its room side are passed wide).
-	w.add(&"farm_stair_foot", p.call(5.05, g, 4.65), [&"farm_room_e"])
-	w.add(&"farm_stair_head", p.call(1.7, u, 4.65), [&"farm_stair_foot"])
+	# newel at the foot and its rail up its room side are passed wide; up its middle, clear of the
+	# back gable truss's tie, #1752).
+	w.add(&"farm_stair_foot", p.call(5.05, g, 4.5), [&"farm_room_e"])
+	w.add(&"farm_stair_head", p.call(1.7, u, 4.5), [&"farm_stair_foot"])
 	w.mark_stair(&"farm_stair_foot", &"farm_stair_head")
 	w.add(&"farm_loft", p.call(1.2, u, 3.0), [&"farm_stair_head"])
 	w.add(&"farm_loft_window", p.call(4.5, u, 0.8), [&"farm_loft"])

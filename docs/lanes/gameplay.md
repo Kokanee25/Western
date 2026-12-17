@@ -92,6 +92,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **One cast between the acts** (#1526, `test_cast_holds.gd`): open: the dead aren't in the undertaker's; a save between
   days 1 and 2 loads the folk's own sheriff.
 - **The room walker** (#1849; `docs/walks/README.md`): `test_walk_rooms.gd` vs `config/walk_rooms.json` (remake on a room change).
+- **The room walker** (#1849; `docs/walks/README.md`): CI `test_walk_rooms.gd` vs `config/walk_rooms.json` (remake it when a room is meant to change).
+  Every slice stair walked on and off (#1752, `test_stairs_walk.gd`; `_stands_on`: no slide). Open: the store's cellar stair's foot is tight.
 - **Bodies and memory** (#1327): `test_valley` fails past 80% of `max_bodies`.
 - **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`. No stutter: #1624 (`--no-warmup`).
 - **No stutter** (#1624, `ShaderWarmup`): `-- --no-warmup` for bridge runs here.

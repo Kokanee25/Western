@@ -49,9 +49,9 @@ s["identity"] = {
 s["lot"] = {
     "_doc": "valley.json's `church` place (the rise north-west of town, +7.5 m): the front wall's outer face on z -135.5, its east corner at world x -57.735, facing the lane (south). Placed by ValleyWorld._make_church; the pad is the lot's.",
     "valley_place": "church", "side": "north", "at": [-57.735, 7.5, -135.5], "facing": 180, "width": W, "depth": D,
-    "yard": [-3.0, -6.0, W + 3.0, D + 3.0], "footprint_with_stair": [0.0, -5.0, W, D]}
+    "yard": [-3.0, -6.0, W + 3.0, D + 3.0], "footprint_with_stair": [0.0, -5.3, W, D]}
 s["levels"] = {
-    "_doc": "The floor 3 ft up (three steps); 15 ft of wall to the plate (a church's); the nave open to its roof on four queen-post trusses (#1203); 12/12 roof (45 degrees, #1170: the sheet's steep roof).",
+    "_doc": "The floor 3 ft up (five steps, #1752); 15 ft of wall to the plate (a church's); the nave open to its roof on four queen-post trusses (#1203); 12/12 roof (45 degrees, #1170: the sheet's steep roof).",
     "ground": {"top": FLOOR}, "upper": {"top": UPPER, "_doc": "no floor: where the walls' inside boards stop, under the plates (the gables boarded on up to the roof)"},
     "plate": PLATE, "false_front": 0.0, "roof_pitch": 45.0, "roof_from": -0.35, "roof_to": D + 0.35,
     "roof_tight": True}  # (the boards butted: seen from the open nave the 3 mm gaps were sky, #867's fault)
@@ -124,13 +124,13 @@ s["tower"] = {
     "louvre": {"from": BELFRY_FLOOR + 0.6, "to": BELFRY_TOP - 0.3, "step": 0.13, "gap": [CX - 0.55, CX + 0.55, BELFRY_FLOOR + 0.85, BELFRY_TOP - 0.4]},
     "shingle": 0.22, "finial": 1.8, "opening": 1.0, "spring_down": 1.0,
     "hood": {"_doc": "a small shingled gable over the doors on two brackets (#1170)", "width": 2.2, "out": 0.75, "y": FLOOR + 2.25 + 0.75 + 0.2, "pitch": 40.0},
-    "handrails": {"_doc": "an iron pipe rail either side of the three steps, set in the ground (#1170)", "half": 1.2, "run": 0.95, "top": FLOOR, "height": 0.85}}
+    "handrails": {"_doc": "an iron pipe rail either side of the five steps, set in the ground (#1170; #1752)", "half": 1.2, "run": 1.5, "top": FLOOR, "height": 0.85}}
 s["trim"] = {"_doc": "wide flat casings (5 1/2 in), a drip cap over each pointed head, thick sloped stools standing out (#1170; the blind judge's fourth note)",
              "width": 0.14, "hood": 0.05, "sill": 0.065, "sill_out": 0.09}
 s["eaves"] = {"_doc": "boxed eaves on the side walls (#1170): fascia, soffit and frieze, white (ChurchTower._boxed_eaves)", "walls": ["yard", "lane"],
               "fascia": 0.24, "frieze": 0.22, "past": 0.3}
-s["stairs"] = [{"_doc": "the three plank steps to the tower's door (7 in risers, 11 in treads), as wide as the doors with room on either side", "id": "front",
-                "head": [CX - 1.1, TZ], "dir": "+z", "width": 2.2, "from": 0.0, "to": "ground", "risers": 3, "going": 0.28, "wood": "painted_white", "rail": "none"}]
+s["stairs"] = [{"_doc": "the five plank steps to the tower's door (7 1/2 in risers, 11 in treads), as wide as the doors with room on either side (#1752: three steps made 12 1/2 in risers, a slope of 48 degrees the player slid back down)", "id": "front",
+                "head": [CX - 1.1, TZ], "dir": "+z", "width": 2.2, "from": 0.0, "to": "ground", "risers": 5, "going": 0.28, "wood": "painted_white", "rail": "none"}]
 s["stage"] = {
     "_doc": "the chancel's platform, a step up (a foot) across the back, with a step down at its front: legs, bearers and joists, the boards, a boarded skirt.",
     "level": "ground", "rect": [CX - 2.6, D - 2.7, CX + 2.6, D - 0.12], "height": 0.3, "leg": 0.1, "bearer": [0.1, 0.1], "joist": [0.05, 0.1],
