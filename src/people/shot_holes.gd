@@ -29,6 +29,8 @@ var told := {}
 var charged := {}
 ## Every telling: {rid, by, line, text, day, wrong, how}.
 var log: Array = []
+## The ball the last hole was made by (Ballistics' `ball`): its next hits are the same hole.
+var _last_ball := 0
 
 
 func _init(f: ValleyFolk = null, data: Dictionary = {}) -> void:
@@ -52,6 +54,12 @@ func _on_hit(info: Dictionary) -> void:
 	if not folk.room.inside(at, _n("margin_m", 0.6)):
 		return
 	var harlan := shooter as Node3D
+	# One ball, one hole as the room tells it (#2020's run: a ball through a wall's inside board and on into
+	# the siding behind it was two holes, as it got there or not with the room's state that evening).
+	var ball := int(info.get("ball", 0))
+	if ball != 0 and ball == _last_ball:
+		return
+	_last_ball = ball
 	var r := folk.news.hole(harlan, at, info.get("normal", Vector3.UP), _fired_at(harlan, at), StringName(info.get("member_id", &"")))
 	r["keeper"] = String(d.get("keeper", ""))
 

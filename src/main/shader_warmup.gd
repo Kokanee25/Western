@@ -490,6 +490,14 @@ func _members() -> void:
 		draws.append([mesh, own, false])
 		draws.append([mesh, PixelArt.hole_material(own), false])
 		draws.append([mesh, member._fresh_material(), false])
+		# A shot's hole (#2020): its faces as a board in the library shader's raw wood (CarvedSkin.inner's
+		# layout), and the chips and torn faces on a box in it.
+		var cube := MemberMesh.box(Vector3(0.1, 0.05, 0.02))
+		var hole_faces := ArrayMesh.new()
+		hole_faces.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, CarvedSkin.inner(MemberMesh.arrays_of(cube),
+				CarvedSkin.box_frame(Vector3(0.1, 0.05, 0.02)), Vector3(0.1, 0.05, 0.02), []), [], {}, CarvedSkin.INNER_FORMAT)
+		draws.append([hole_faces, member._fresh_material(), false])
+		draws.append([cube, member._fresh_material(), false])
 		draws.append([mesh, Structure.char_material(Vector2(0.5, 0.5)), true])
 	if batch_mesh and batch_mesh is ArrayMesh:
 		# A batch with a burning member in it is built with each vertex's place in CUSTOM2
