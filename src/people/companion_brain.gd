@@ -256,10 +256,10 @@ func told(by: Node3D) -> String:
 
 # --- Never against you ------------------------------------------------------------------------
 
-func _provoked(by: Node) -> void:
+func _provoked(by: Node, close := true) -> void:
 	if by == leader and not turned:
 		return
-	super._provoked(by)
+	super._provoked(by, close)
 
 
 func _on_deed(actor: Node, kind: StringName, deed_target: Node, at: Vector3) -> void:

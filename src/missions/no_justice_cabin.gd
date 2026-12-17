@@ -111,7 +111,7 @@ func begin() -> void:
 	var ks := String(StoryState.get_fact("nojustice.kett")) if StoryState.has_fact("nojustice.kett") else hideout.kett_state
 	_note("from the hideout: Kett %s" % ks)
 	if not kett.physiology.alive or ks in [NoJusticeHideout.DEAD_OUTSIDE, NoJusticeHideout.DEAD_INSIDE]:
-		_end(OUTSIDE, hideout.kett_killer == p)
+		_end(OUTSIDE, killer() == p)
 		return
 	if ks == NoJusticeHideout.DOWN_OUTSIDE or not hideout.in_shack(kett.global_position):
 		forced_by = "down"
@@ -304,6 +304,7 @@ func _physics_process(delta: float) -> void:
 ## At the barred door: his bluff as you come up, the kicks adding up (`_on_kick`), in when it's open.
 func _barred_step(p: Player) -> void:
 	door_leaf()  # (hung as a door the boot finds: PlayerShove.door_leaf_of)
+	_door_was_open = _door_was_open or door_open()
 	var off := _flat(p.global_position, hideout._shack_door(0.0))
 	# (#1874, 6.9) Joe first, as it's gone quiet: what's to do.
 	if not _spoken.has("joe_barred") and kicks == 0 and _flat(p.global_position, joe.global_position) < float(data.get("joe_says_m", 30.0)):
@@ -321,7 +322,11 @@ func _barred_step(p: Player) -> void:
 		# missed from 1.4-1.6 m with "F" up).
 		var reach := (p.shove.tuning.kick_reach if p.shove and p.shove.tuning else 1.0) + float(data.get("door_kick_slack_m", 0.1))
 		var near := _flat(p.global_position, hideout._shack_door(0.0)) <= reach
-		p.wounds.hint(String(_prompts().get("door_hint" if near else "door_hint_closer", "F: kick the door")), 1.0)
+		var key := "door_hint_closer"
+		if near:
+			# Only what the boot would meet (#2011: F up while the kicks broke the jamb, the door unmarked).
+			key = "door_hint" if kick_lands_on_door(p) else "door_hint_square"
+		p.wounds.hint(String(_prompts().get(key, "F: kick the door")), 1.0)
 	# E at it before a kick's landed (#1630: the playtest never found that it wants a kick): told once.
 	if kicks == 0 and not Cues.told("kick") and p.input_enabled and Input.is_action_just_pressed(&"interact") \
 			and _flat(p.global_position, hideout._shack_door(0.0)) < float(Cues.data("kick").get("door_m", 1.8)):
@@ -340,16 +345,23 @@ func door_where(p: Player) -> String:
 	var door := hideout._shack_door(0.0)
 	var to := door - p.global_position
 	to.y = 0.0
+	var dir := dir_words(p, door)
+	var w: Dictionary = _prompts().get("door_where", {})
+	var key := "front" if on_the_front(p.global_position) else "round"
+	return String(w.get(key, "{dir}")).format({"dir": dir, "m": maxi(roundi(to.length()), 1)})
+
+
+## Which way `at` is from where you face: ahead of you, behind you, to your right or left.
+static func dir_words(p: Player, at: Vector3) -> String:
+	var to := at - p.global_position
+	to.y = 0.0
 	var basis := p.camera.global_basis if p.camera else p.global_basis
 	var fwd := -basis.z
 	fwd.y = 0.0
 	var right := basis.x
 	right.y = 0.0
 	var ang := rad_to_deg(atan2(to.dot(right.normalized()), to.dot(fwd.normalized())))
-	var dir := "ahead of you" if absf(ang) < 35.0 else "behind you" if absf(ang) > 145.0 else "to your right" if ang > 0.0 else "to your left"
-	var w: Dictionary = _prompts().get("door_where", {})
-	var key := "front" if on_the_front(p.global_position) else "round"
-	return String(w.get(key, "{dir}")).format({"dir": dir, "m": maxi(roundi(to.length()), 1)})
+	return "ahead of you" if absf(ang) < 35.0 else "behind you" if absf(ang) > 145.0 else "to your right" if ang > 0.0 else "to your left"
 
 
 ## Your crosshair on the shack's door (its leaf, from the front), within `door_hint_m`.
@@ -367,6 +379,16 @@ func aimed_at_door(p: Player) -> bool:
 	var hit := o + d * k
 	var r := shack.door_rect
 	return absf(hit.x - r.get_center().x) <= r.size.x * 0.5 + 0.15 and hit.y >= r.position.y - 0.3 and hit.y <= r.end.y + 0.2
+
+
+## A kick now would land on the door's own leaf (PlayerShove.kick_would_hit), not its jamb, trim or wall.
+func kick_lands_on_door(p: Player) -> bool:
+	if p.shove == null:
+		return true
+	var hit := p.shove.kick_would_hit()
+	var m := hit.get("collider") as StructureMember if hit.get("collider") is StructureMember else null
+	var leaf := door_leaf()
+	return m != null and leaf != null and p.shove.door_leaf_of(m) == leaf
 
 
 ## Out in front of the shack's door wall (its own -z side), where the door can be seen.
@@ -412,6 +434,16 @@ func _on_kick(info: Dictionary) -> void:
 	if not _in_doorway(at):
 		_wrong_wall(at)
 		return
+	# (The kick that bursts it finds it open already: PlayerShove's door takes it before this is told.)
+	var was_open := _door_was_open
+	_door_was_open = _door_was_open or door_open()
+	if was_open:
+		# Already in (#2011: five kicks after it gave each said "The door gives." again, under PlayerShove's "It
+		# doesn't give. Your foot does: bruised." off the jamb: the player couldn't tell it was open): said, once a while.
+		if t - _open_told_t > float(data.get("open_told_s", 6.0)):
+			_open_told_t = t
+			prompt(String(_prompts().get("door_open", "The door's open. Go in.")), 3.0)
+		return
 	var e := 0.5 * float(info.get("mass", 0.0)) * pow(float(info.get("speed", 0.0)), 2.0)
 	var share := kick_share(float(info.get("speed", 0.0)))
 	var leaf := door_leaf()
@@ -440,8 +472,14 @@ func _on_kick(info: Dictionary) -> void:
 	var p := player()
 	forced_by = "kick"
 	prompt(String(_prompts().get("gives", "")), 3.0)  # (over the kick's own "it holds")
+	_door_was_open = true
 	Events.noise.emit(hideout._shack_door(0.0), 30.0, &"crash", p)
 	_note("the door gives: %s" % [leaf.kick.how if leaf and leaf.kick else {}])
+
+
+var _open_told_t := -INF
+## The door open as of the last kick or tick (a kick at the doorway after that isn't the one that gave it).
+var _door_was_open := false
 
 
 ## A kick at `speed` m/s as a share of a sound standing kick (the shove's own kick_speed): its
@@ -583,7 +621,8 @@ func _bound_wait(p: Player, delta: float) -> void:
 		return
 	if not _spoken.has("bound_wait"):
 		_say_once(kett, "bound_wait")
-		prompt(String(_prompts().get("bound", "")), 5.0)
+		_joe_was_m = INF
+		prompt(bound_line(p, "bound"), 5.0)
 		_note("Kett bound before Joe asked")
 		_quiet_t = 0.0
 		return
@@ -593,9 +632,37 @@ func _bound_wait(p: Player, delta: float) -> void:
 	_quiet_t += delta
 	if _quiet_t > float(data.get("quiet_s", 6.0)) * _pace():
 		_quiet_t = 0.0
-		var m := roundi(_flat(joe.global_position, kett.global_position))
-		var key := "bound_joe_far" if m > float(data.get("joe_near_m", 7.0)) else "bound_joe_here"
-		prompt(String(_prompts().get(key, "")).replace("{m}", str(m)), 4.0)
+		prompt(bound_line(p, ""), 4.0)
+
+
+## Joe from you when it was last said (m): coming is only said if he's closer since.
+var _joe_was_m := INF
+
+
+## What's true while Kett's bound and Joe's still to have his say (#2011, the screen-truth playtest: "Joe's coming"
+## and "Joe's here. Kett waits, bound." with Joe 15 m off at the shack and Kett following you): Joe by YOU, here
+## (within `joe_near_m`), coming (closer since it was last said), else where he is; Kett following you or waiting.
+## `first`: the line's opening ("bound": "Kett's bound."), else just the rest.
+func bound_line(p: Player, first: String) -> String:
+	var pr := _prompts()
+	var m := _flat(joe.global_position, p.global_position)
+	var joe_part := ""
+	if m <= float(data.get("joe_near_m", 7.0)):
+		joe_part = String(pr.get("bound_joe_here", "Joe's here."))
+	elif _joe_was_m != INF and m < _joe_was_m - float(data.get("joe_coming_m", 1.5)) and not joe_down():
+		joe_part = String(pr.get("bound_joe_far", "Joe's on his way ({m} m)."))
+	else:
+		joe_part = String(pr.get("bound_joe_still", "Joe's {m} m off, {dir}: bring Kett to him."))
+	_joe_was_m = m
+	joe_part = joe_part.replace("{m}", str(roundi(m))).replace("{dir}", dir_words(p, joe.global_position))
+	var follows := kett_brain != null and is_instance_valid(kett_brain) and kett_brain.follow and kett.physiology.can_stand()
+	var kett_part := String(pr.get("bound_kett_follows" if follows else "bound_kett_waits", ""))
+	var head := String(pr.get(first, "")) if first != "" else ""
+	var parts: PackedStringArray = []
+	for x: String in [head, joe_part, kett_part]:
+		if x != "":
+			parts.append(x)
+	return " ".join(parts)
 
 
 func _loose_gesture() -> HeadGesture:
@@ -838,6 +905,7 @@ func _cut(sd: Dictionary) -> void:
 	var r := float((kett.anatomy.segments[seg] as Dictionary).get("radius", 0.1)) if kett.anatomy.segments.has(seg) else 0.1
 	var skin := part.global_position - dir * (r + 0.01)
 	kett.set_meta(&"last_hit_by", joe)
+	kett.set_meta(&"wounded_by", joe)
 	if slash:
 		var across := dir.cross(Vector3.UP).normalized()
 		kett.take_knife(part, skin - across * float(sd.get("slash_m", 0.09)) * 0.5, dir, false, 0.03, across, float(sd.get("slash_m", 0.09)))
@@ -1318,7 +1386,7 @@ func _warning_step() -> void:
 func _kett_died() -> bool:
 	if ending != "" or kett.physiology.alive:
 		return false
-	var by: Variant = kett.get_meta(&"last_hit_by") if kett.has_meta(&"last_hit_by") else null
+	var by: Variant = killer()
 	if shot_him and (by == player() or state == &"shot"):
 		_end(MURDER)
 	elif state == &"revenge" or by == joe:
@@ -1330,13 +1398,25 @@ func _kett_died() -> bool:
 	return true
 
 
+## Who killed Kett, once, for every line and card after (#2011: the cabin read his `last_hit_by`, the card the
+## hideout's `kett_killer`; game 2 had Joe's "That was mine to take." and his "I'll tell her I did." both): the
+## hideout's, else whoever wounded him last (`NoJusticeHideout.wounded_by`), kept there.
+func killer() -> Node:
+	if hideout == null:
+		return NoJusticeHideout.wounded_by(kett)
+	if hideout.kett_killer == null or not is_instance_valid(hideout.kett_killer):
+		hideout.kett_killer = NoJusticeHideout.wounded_by(kett)
+	return hideout.kett_killer
+
+
 ## Taken and dead before the cell (#1957's playtest: he bled out at the horses, nothing said, no
 ## ending): said, and it ends as the red shirt dead (`outside`), of your ball if it was yours.
 func _kett_died_taken() -> bool:
 	if ending != ARREST or kett.physiology.alive or not state in [&"horses", &"ride", &"jail"]:
 		return false
-	var by: Variant = kett.get_meta(&"last_hit_by") if kett.has_meta(&"last_hit_by") else null
+	var by: Variant = killer()
 	_note("Kett died taken (%s, %s)" % [state, kett.physiology.cause_of_death])
+	gang_horses_ours(false)
 	ending = ""
 	_end(OUTSIDE, by == player())
 	prompt(String(_prompts().get("died_taken", "Kett's dead. He bled out before you got him to a cell.")), 6.0)
@@ -1437,16 +1517,57 @@ func _to_horses() -> void:
 	if joe.physiology.is_conscious():
 		_say_once(joe, "joe_horses")
 	_tell_horses(8.0)
+	gang_horses_ours(true)
 	_go(&"horses")
 
 
-func _tell_horses(seconds: float) -> void:
+## The gang's horses are the walk's (the act's ride card takes you from them), not RideThere's (#2011: "E: ride
+## somewhere" came up by them, and E did nothing: the ride had gone already). Theirs again once it's ridden.
+func gang_horses_ours(on: bool) -> void:
+	for h: Node3D in hideout.horses:
+		if not is_instance_valid(h):
+			continue
+		if on:
+			h.set_meta(&"not_to_ride", true)
+		elif h.has_meta(&"not_to_ride"):
+			h.remove_meta(&"not_to_ride")
 	var p := player()
-	var m := roundi(_flat(p.global_position, horses_near(p.global_position)))
+	if on and p != null and p.wounds != null:
+		p.wounds.unsay("E: ride somewhere")
+
+
+func _tell_horses(seconds: float, strayed := false) -> void:
+	var p := player()
+	var at := horses_near(p.global_position)
+	var m := roundi(_flat(p.global_position, at))
+	_horses_told_m = float(m)
+	_horses_quiet_t = 0.0
 	# On your shoulder, or down and can't come, he's carried, not walked (#2007: "Walk Kett down" said over your shoulder).
 	var carried := (p.carry != null and p.carry.carrying(kett)) or (kett.physiology.alive and _kett_cant_come())
-	var said := String(_prompts().get("horses_carry" if carried else "horses", ""))
-	prompt(said.replace("{m}", str(m)), seconds)
+	var said := String(_prompts().get("horses_strayed" if strayed else "horses_carry" if carried else "horses", ""))
+	prompt(said.replace("{m}", str(m)).replace("{dir}", dir_words(p, at)), seconds)
+
+
+## How far the horses were when the way to them was last said (m), and the screen's empty time since (s).
+var _horses_told_m := INF
+var _horses_quiet_t := 0.0
+
+
+## #2011 (the screen-truth playtest, game 1: "east of the shack (69 m)" up 8 s, then "(139 m)" as you went the wrong
+## way, then nothing for 3.5 minutes): on the walk down the way's said again, which way and how far, whenever
+## the screen's been empty `horses.quiet_s` (x pace), and at once once you're `horses.strayed_m` further off.
+func horses_way_step(p: Player, delta: float) -> void:
+	var hd: Dictionary = data.get("horses", {})
+	var m := _flat(p.global_position, horses_near(p.global_position))
+	if m > _horses_told_m + float(hd.get("strayed_m", 15.0)):
+		_tell_horses(5.0, true)
+		return
+	if p.wounds == null or p.wounds.line_left_s() > 0.0:
+		_horses_quiet_t = 0.0
+		return
+	_horses_quiet_t += delta
+	if _horses_quiet_t > float(hd.get("quiet_s", 10.0)) * _pace():
+		_tell_horses(5.0)
 
 
 ## Walking Kett down: at the line with him by you (and Joe up, or down for good), the ride's card.
@@ -1460,6 +1581,8 @@ func _horses_step(p: Player, delta: float) -> void:
 	if again("joe_horses", not there) != "":
 		_say_again(joe, "joe_horses_again")
 		_tell_horses(6.0)
+	if not there:
+		horses_way_step(p, delta)
 	if not there or not kett_there or joe_may_come():
 		# His bleeding's watched on the walk too (#1966): E by his wound binds him wherever he is.
 		_kett_watch(p, delta, not there and _kett_near_down(p))
@@ -1660,6 +1783,7 @@ func _run_the_ride(seconds: float) -> void:
 
 ## The ride back's a card (riding isn't built, #478): the shack to the jail at a walk, the clock on.
 func _ride_back() -> void:
+	gang_horses_ours(false)
 	var jd: Dictionary = data.get("jail", {})
 	var bs: Variant = street.get(&"buildings") if street else null
 	_jail = (bs as Dictionary).get(String(jd.get("building", "jail"))) if bs is Dictionary else null
@@ -1814,7 +1938,7 @@ func _townsman_near(p: Player) -> HumanBody:
 func _ending_entry() -> Dictionary:
 	var ed: Dictionary = data.get("endings", {})
 	var key := ending
-	if ending == OUTSIDE and hideout and hideout.kett_killer == player() and ed.has("outside_yours"):
+	if ending == OUTSIDE and killer() == player() and ed.has("outside_yours"):
 		key = "outside_yours"
 	return ed.get(key, {})
 
@@ -1942,10 +2066,20 @@ func _say_once(man: HumanBody, beat: String) -> void:
 	_say_again(man, beat)
 
 
+## The lines a beat is said from for `man` (#2011, the screen-truth playtest: "Stay out! I got a gun! I'll use
+## it!" from a Kett with no gun, then "I ain't heeled"): his barred bluff only with a gun in his hand, else
+## `<beat>_unarmed`, the words true to him.
+func line_beat(man: HumanBody, beat: String) -> String:
+	if man == kett and kett != null and is_instance_valid(kett) and kett.held_gun == null \
+			and (data.get("lines", {}) as Dictionary).has(beat + "_unarmed"):
+		return beat + "_unarmed"
+	return beat
+
+
 ## Said again (the beat's next line, the last kept).
 func _say_again(man: HumanBody, beat: String) -> void:
 	_spoken[beat] = t
-	var text := line(beat)
+	var text := line(line_beat(man, beat))
 	if text == "" or man == null or not is_instance_valid(man) or not man.physiology.is_conscious():
 		return
 	speak(man, text)

@@ -62,6 +62,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   from the town lived (`tools/footfall.sh`, ~2 min; re-run after rooms, furniture or routines change); the jail keeps the guess. Traps: scan_wood only (plaster's
   rubble_stone not yet); 8 sources (stoves first); a `wear_debug` switch recompiles every shader; a room on lavapipe ~20 min a view: panels on
   software, rooms on the GPU (a pod may be 2x slower: ~45 min).
+- **A lighting rig shared by every building** (#2019, from the props lane; audit in `docs/briefs/buildings/barber-plan.md` "Lighting audit"): five lamp paths with three defaults, fill and shadows tuned per building; proposed steps R1 rules file and check, R2 one lamp path (gameplay), R3 a fill probe a room, R4 the shadow rule (saloon B, hotel, undertaker first), R5 new buildings from their plans. Waits on Sean (#2019's issue).
 
 - **Mixed widths** (#1707): an entry's `board_mix` (`PropKit.mixed_boards`). Trap: wider members overload floors; narrower overrun the hotel's 16k.
 - **Joints shut** (#1725): `joint_close`. Trap: a gap over 4 mm brings the moiré back (valley only).
