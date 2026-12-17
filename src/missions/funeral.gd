@@ -18,6 +18,8 @@ const DISTANCE := "distance"
 const MISSED := "missed"
 ## The beats said to you, only if you came and stood near.
 const TO_YOU := ["baron_you", "baron_spring", "foreman", "you_came", "doc_tomorrow"]
+## The Baron's to the widow: said only with her there (`listener_here`).
+const TO_HER := ["offer", "baron_pardon"]
 
 var folk: ValleyFolk
 var grave: Vector3
@@ -58,6 +60,12 @@ var _called := false
 var _no_show := {}
 ## When the service's hour came (state_t), for `gather_s`.
 var _gather_t := 0.0
+## A mourner walking out of the building he's in to the street (#2016: the widow at Doc's bedside on
+## Day 3's Continue; the town's ways don't reach inside its rooms): id -> the points left (world).
+var _out_of: Dictionary = {}
+## The Baron's offer not made (the widow not at the grave): her refusal isn't said either.
+var _no_offer := false
+var _waited_widow := false
 
 
 func begin() -> void:
@@ -348,6 +356,10 @@ func _gather() -> void:
 				man.add_child(brain)
 				man.move_child(brain, 0)
 		brain.go_to(at, look)
+		var out := way_out_of(man)
+		if not out.is_empty():
+			_out_of[id] = out
+			brain.go_to(out[0], out[1] if out.size() > 1 else at)
 		brain.rest_pose = StringName(m.get("pose", "mourn"))
 		_hat(man, false)
 		men[id] = man
@@ -440,6 +452,7 @@ func _spot_seen(at: Vector3) -> bool:
 ## While they gather (#1526): a man still on his way, out of your view and his spot out of it too, is
 ## at his spot (nobody sees him arrive); else he walks on.
 func _arrive_step() -> void:
+	_out_step()
 	for id: StringName in men:
 		var m := man(id)
 		if m == null or not m.is_inside_tree() or how.get(id) == "day" and folk.state.get(id) != &"act" or _bears(id):
@@ -450,9 +463,64 @@ func _arrive_step() -> void:
 		if folk._you_see(m.global_position, 120.0) or _spot_seen(at):
 			continue
 		m.global_position = at
+		_out_of.erase(id)
 		var br := m.get_node_or_null(^"Brain") as CivilianBrain
 		if br:
 			br.go_to(at, grave + Vector3.UP * 0.3)
+
+
+## A man walking out of a building (`_out_of`): point by point to its street door, then up to his spot.
+func _out_step() -> void:
+	for id: StringName in _out_of.keys():
+		var m := man(id)
+		var br := _brain(id)
+		var pts: Array = _out_of[id]
+		if m == null or br == null or pts.is_empty():
+			_out_of.erase(id)
+			continue
+		if _flat(m.global_position, pts[0]) > 0.35:
+			continue
+		pts.pop_front()
+		if pts.is_empty():
+			_out_of.erase(id)
+			br.go_to(spot(_spot_xz(id), 0.05), grave + Vector3.UP * 0.3)
+		else:
+			br.go_to(pts[0], pts[1] if pts.size() > 1 else pts[0])
+
+
+## His way out to the street from the room he's in (world points), from `ways_out`: a building's rooms
+## each with its points in the building's own space, the last outside its street door. Empty if he's in
+## none of them.
+func way_out_of(m: HumanBody) -> Array:
+	var bs: Variant = street.get(&"buildings") if street else null
+	if not bs is Dictionary:
+		return []
+	for key: String in (data.get("ways_out", {}) as Dictionary):
+		if key.begins_with("_"):
+			continue
+		var b := (bs as Dictionary).get(key) as Node3D
+		if b == null or not "spec" in b:
+			continue
+		var lp := b.global_transform.affine_inverse() * m.global_position
+		var ways: Dictionary = data.ways_out[key]
+		for room: Dictionary in (b.get(&"spec") as Dictionary).get("rooms", []):
+			var r: Array = room.get("rect", [])
+			if r.size() < 4 or not ways.has(String(room.id)) or String(room.get("level", "ground")) != "ground":
+				continue
+			if lp.x < float(r[0]) or lp.x > float(r[2]) or lp.z < float(r[1]) or lp.z > float(r[3]) or absf(lp.y - 0.95) > 1.2:
+				continue
+			# In steps under 1.2 m: a brain asks the town's ways for a post farther than 1.5 m off
+			# (CivilianBrain._far_from_post), and they don't reach in here.
+			var out: Array = []
+			var was := Vector3(lp.x, 0.95, lp.z)
+			for xz: Array in ways[String(room.id)]:
+				var q := Vector3(float(xz[0]), 0.95, float(xz[1]))
+				var n := ceili(was.distance_to(q) / 1.2)
+				for k in range(1, n + 1):
+					out.append(b.global_transform * was.lerp(q, float(k) / float(n)))
+				was = q
+			return out
+	return []
 
 
 ## The ones who stay by the grave (`stays`: the widow, the doctor, the preacher) at their places.
@@ -562,6 +630,13 @@ func _physics_process(delta: float) -> void:
 			# (Not without the widow, the preacher and the doctor at the grave, #1526: walking up, they're
 			# waited for, `gather_s` at most.)
 			var ready := waited > float(data.get("gather_s", 150.0)) * _pace() or _stayers_there()
+			# (#2016: nor without his widow while she's on her way up: Day 3 slept through, her walk from
+			# Doc's took the town's long way round; waited for `widow_wait_s` at most.)
+			if ready and _widow_coming() and waited <= float(data.get("widow_wait_s", 360.0)) * _pace():
+				ready = false
+				if not _waited_widow:
+					_waited_widow = true
+					_note("waiting for the widow")
 			# (Nor without him: the coffin on its boards; waited for as long as the rest, then it's there.)
 			if carry and not carry.done():
 				if waited <= float(data.get("gather_s", 150.0)) * _pace():
@@ -627,6 +702,12 @@ func _service_step(p: Player) -> void:
 			var who := man(StringName((data.get("speakers", {}) as Dictionary).get(what, "")))
 			if what == "foreman" and not foreman_knows_you():
 				return
+			if what in TO_HER and not listener_here():
+				_note("%s: she isn't there to hear it" % what)
+				_no_offer = true
+				return  # (#2016: the Baron's offer and his pardon to an empty spot by the grave)
+			if what == "refuse" and _no_offer:
+				return  # (no offer made, nothing to refuse)
 			if what in TO_YOU and (outcome != ATTENDED or who == null or _flat(p.global_position, who.global_position) > float(data.get("prayer_m", 25.0))):
 				return  # for the one who came
 			if who == null or not who.physiology.is_conscious():
@@ -651,6 +732,8 @@ func _service_step(p: Player) -> void:
 			var id := StringName(what)
 			var br := _brain(id)
 			var w := man(StringName((data.get("speakers", {}) as Dictionary).get("refuse", "wife")))
+			if id == &"baron" and not listener_here():
+				return  # (nobody to go to)
 			if br:
 				var to := spot(data.get("baron_to", [1.5, -2.9]), 0.05)
 				br.rest_pose = &"stand"
@@ -658,6 +741,20 @@ func _service_step(p: Player) -> void:
 				_walk = [id, to, t + float(data.get("walk_wait_s", 25.0))]
 		"do":
 			_do(what, p)
+
+
+## The widow at her place by the grave, awake: the one the Baron's offer is to (`refuse`'s speaker).
+func listener_here() -> bool:
+	var id := StringName((data.get("speakers", {}) as Dictionary).get("refuse", "wife"))
+	var w := man(id)
+	return w != null and w.physiology.is_conscious() and _flat(w.global_position, spot(_spot_xz(id))) < float(data.get("listener_m", 3.0))
+
+
+## The widow among the mourners, on her feet and not yet at her place.
+func _widow_coming() -> bool:
+	var id := StringName((data.get("speakers", {}) as Dictionary).get("refuse", "wife"))
+	var w := man(id)
+	return w != null and w.physiology.is_conscious() and not listener_here()
 
 
 ## The line a beat says, by what you did before (docs/scripts/no_law.json scene funeral, #1060): the

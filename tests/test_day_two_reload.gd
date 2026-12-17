@@ -131,10 +131,13 @@ func test_continue_at_dawn_waits_for_07_30_then_the_scene_with_its_cast() -> voi
 		out.y = 0.0
 		p.global_position = m.cot.global_position + out.normalized() * 1.5
 		await physics_frames(5)
+		p.sleep.refused = ""
 		Input.action_press(&"interact")
 		await wait_until(func() -> bool: return m._wait != &"hold", 60 * 6)
 		Input.action_release(&"interact")
 		check(m.held_him, "held him")
+		# (#2016: the playtest's hold by the cot also got the bed's "Not now: there's something going on.")
+		check_eq(p.sleep.refused, "", "the bed said nothing over the hold")
 	var over := await wait_until(func() -> bool: return m.done, 60 * 180)
 	check(over, "it plays out (%s)" % m.result())
 	check_eq(StoryState.get_fact("nolaw.sheriff"), "dead", "he dies")

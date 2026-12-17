@@ -193,8 +193,18 @@ func _physics_process(delta: float) -> void:
 		if here != null and player.wounds and player.input_enabled and _told_ago > TOLD_GAP and why_not() == "":
 			_told_ago = 0.0
 			player.wounds.say("E: sleep till morning (saves the game)", 2.0)
-	if here != null and pressed:
+	if here != null and pressed and not scene_has_e():
 		sleep(here)
+
+
+## A scene's E here (#2016: the sheriff's hold by Doc's spare cot; E said "Not now: there's something
+## going on." over the hold the scene took): the bed says nothing.
+func scene_has_e() -> bool:
+	for n: Node in player.get_tree().get_nodes_in_group(&"claims_use"):
+		if n is Moment and not (n as Moment).done and n.has_method(&"claims_use") \
+				and n.get_method_argument_count(&"claims_use") == 1 and bool(n.call(&"claims_use", player)):
+			return true
+	return false
 
 
 ## Sat in a chair (#1850): Z lets the time pass; said once a day as you sit, when it could.

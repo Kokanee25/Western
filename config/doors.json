@@ -53,12 +53,13 @@
   ]
  },
  "swing": {
-  "_doc": "A leaf's swing: a spring to where it's going (stiff, 1/s^2) damped (`damp`, of critical), at most `max_speed` deg/s: a hand's swing takes about a second, not a snap. `open_deg` a door opened by hand; `push_deg` how far a walk into an ajar leaf swings it on.",
+  "_doc": "A leaf's swing: a spring to where it's going (stiff, 1/s^2) damped (`damp`, of critical), at most `max_speed` deg/s: a hand's swing takes about a second, not a snap. `open_deg` a door opened by hand; `push_deg` how far a walk into an ajar leaf swings it on; a leaf open less than `ajar_deg` is ajar (#2016: a walk into Doc's open sick room door swung it to 17.8 deg, across the doorway, and the save kept it so): E opens it the rest of the way and a townsman coming to it opens it, as they would a shut one.",
   "stiff": 30.0,
   "damp": 1.0,
   "max_speed": 170.0,
   "open_deg": 88.0,
-  "push_deg": 70.0
+  "push_deg": 70.0,
+  "ajar_deg": 45.0
  },
  "iron": {
   "_doc": "The jail's strap-iron doors (#1995: the corridor's grille gate and the three cells' doors, DoorLeaf.iron; their spec jail.json cells.door/gate): the deputy's key ring (`cells`, `keys`), locked against both sides and locked again as they're slammed, never opened by a townsman in passing (a cell's), never kicked or shot in (the boot rings off them). Heavy on their pins: a slower spring (`stiff`, 1/s^2, `damp` of critical) and `max_speed` deg/s; a clang `clang_db` as one shuts, `clang_after_s` into the swing, a ring `open_db` as one's opened, a kick's `kick_db`. PROPOSED numbers.",
