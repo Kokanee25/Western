@@ -241,7 +241,8 @@
   the outside is the member's own mesh as built (kept on its node, meta `carve_src`), every channel
   carried, split along the voxel grid's planes through each hole and the pieces over carved cells
   dropped (on the box's faces by the carver's outside quads, off it by `runs`); its material, frame
-  and texels unchanged. The hole's faces (`Carved`, the carver's inner surface) are a board in the
+  and texels unchanged; its dress layers (baize) cut the same way, kept where wood is under them
+  (`layer`). The hole's faces (`Carved`, the carver's inner surface) are a board in the
   member's frame (a library board's own seed and warp, so they bend with it), drawn in raw wood:
   `scan_wood.gdshader`'s `raw_cut` from its own library material or its wood's (`_fresh_material`,
   `CarvedSkin.raw_material`; WoodFracture's torn faces and the chips too; stone keeps its tile); `section_left`/`weakest_t`/`weight` read the

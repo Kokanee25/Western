@@ -74,8 +74,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   the jail's gate and cells iron (`cells` key). Open: keys can't be taken; saloon B's corner pair isn't a leaf (`_mission_door`).
 - **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`): one crack that grows; only the hold breaks; a
   dressed board split through tears its baize. Open: the recordings. Trap: `wait` counts frames.
-- **A shot board's look** (#2020, `CarvedSkin`): its own mesh and texels, the hole cut out, raw wood inside (`raw_cut`).
-  Open: a turned member's hole walls are its box's.
+- **A shot board's look** (#2020, `CarvedSkin`): own mesh, texels, baize, the hole cut out, raw wood inside (`raw_cut`).
+  Open: a turned member's hole walls are its box's; a shot and a split each redraw from its own first mesh.
 - **Falling on furniture** (#1962; `KitProp.take_landing`, `test_fall_on_furniture`): by how hard he lands (chair breaks
   by ~4 m/s; card table cracks, splits and tears ~3, smashes 4.5+). Trap: Jolt's contact impulses read ~2x.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
