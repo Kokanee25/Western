@@ -68,3 +68,11 @@ ChatGPT's revision (the Studio's `Props/Furniture/OiledSet/`): kits `saloon_chai
   the set. The cause is ours: PropBatch joins only texel-grid looks.
 - Critic: table and chairs now one set, wear good (rings, tallies); still "ash-grey" by lamplight beside the warm
   floor (likely the 0.5 roughness sheen), no edge grime; the shot board and white splinters are ours.
+
+### Pass 2 of the oiled set
+
+ChatGPT's second pass after one more note (the same files replaced): top albedo mean sRGB (94, 64, 39), roughness
+0.69 on the top (was 0.51), darker edges; chair seat edges rounded 2.25 mm. The same shapes: the tests' numbers
+unchanged. Lamplight renders in `experiments/prop_lab/results/2026-12-17_chatgpt_furniture_v4b/` (`compare_*`:
+pass 1, pass 2, ours). A little darker and warmer, less sheen; beside our chairs the same tone. No critic round
+(the change is small; the last round's remaining faults were its tone and ours).
