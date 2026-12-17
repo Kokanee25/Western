@@ -21,8 +21,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   his help bear the box (#1994); mourners walk through the yard's gate. Open: lines PROPOSED. Trap: a burial waits
   for its hour (tests set the clock).
 - **The first night** (#810; `RoomMurmur`, `LoudmouthBit`): the room's talk at its men; 20:30 the Loudmouth's bit at
-  the piano corner; the murder waits for you sat with a hand dealt (fallback 22:00); the bar serves till it runs (#1841). Lines PROPOSED. Open: the dancer
-  (stretch).
+  the piano corner; the murder waits till you sit with a hand dealt (fallback 22:00); the bar serves (#1841). Open: the
+  dancer (stretch).
 - **The scripts' lines (#1060):** callbacks gated on facts. Left: `docs/scripts/CHANGES.md` (parts 8-9 wait on #1385).
 - **The direction pass** (#1874, `docs/scripts/direction.md`, Script OK #1915): every beat's line in its owner, said
   again on a stall (`Stalls`, `Act.again`); the town's word (`TownDirection`: the foreman's man at dusk, the doctor at
@@ -91,11 +91,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Scenes that hold their cast** (#1050, `SceneHold`; LAYOUT "src/people"): not the hideout or the funeral.
 - **One cast between the acts** (#1526, `test_cast_holds.gd`): open: the dead aren't in the undertaker's; a save between
   days 1 and 2 loads the folk's own sheriff.
-- **The room walker** (#1849): `test_walk_rooms.gd` vs `config/walk_rooms.json` (remake it when a room changes).
-- **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`. No stutter: #1624 (`--no-warmup`).
-- **The room walker** (#1849; `docs/walks/README.md`): CI `test_walk_rooms.gd` vs `config/walk_rooms.json` (remake it when a room is meant to change).
+- **The room walker** (#1849; `docs/walks/README.md`): `test_walk_rooms.gd` vs `config/walk_rooms.json` (remake on a room change).
 - **Bodies and memory** (#1327): `test_valley` fails past 80% of `max_bodies`.
-- **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`.
+- **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`. No stutter: #1624 (`--no-warmup`).
 - **No stutter** (#1624, `ShaderWarmup`): `-- --no-warmup` for bridge runs here.
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`): a wording's `need`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes every floor after rooms, furniture or routines change.
@@ -114,7 +112,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - A collapse that changes with test order: Jolt solves in body-id order and reuses freed ids (#1357, #1755).
 - A man down for no reason: log his `take_blow`s (#1364).
 - A red only CI shows: `python3 tools/run_shard.py --replay-shard=K --run=<id>` (#1412, `--repeat=N`); #1568, #1676.
-- E is `interact`, never `shove` (V, #1868), in tests and playthrough scripts (`key E`, #1970). Mind E's reach (carry 1.4 m, knock 1.8 m); indoors `floor_under`, never `ground` (#1726).
+- E is `interact`, never `shove` (V, #1868), in tests and scripts (`key E`, #1970). E's reach: carry 1.4 m, knock 1.8 m; indoors `floor_under`, not `ground` (#1726).
 - A `-s` script can't build a structure (autoloads): probe through a test or the bridge; it must `load()` GameQuit.
 - Never measure two games at once. `--deterministic` keeps the workers' merges off: threaded crashes need runs without it.
 - After merging main: `godot --headless --import` (a new class_name breaks every script). A `.gd` copy under `build/`
