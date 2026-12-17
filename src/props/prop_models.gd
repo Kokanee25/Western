@@ -710,6 +710,12 @@ static func pbr(model: String) -> StandardMaterial3D:
 			m.metallic = 1.0
 			m.metallic_texture = orm
 			m.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
+		# A tangent-space normal map (OpenGL, +Y) if the model ships one (#1940: ChatGPT's chair and
+		# table, `<model>_normal.png`); its meshes need tangents (PropKit.model_part keeps the GLB's).
+		var normal_path := dir + "normal." + ext
+		if ResourceLoader.exists(normal_path):
+			m.normal_enabled = true
+			m.normal_texture = load(normal_path)
 		m.resource_name = key
 		_materials[key] = m
 	return _materials[key]
