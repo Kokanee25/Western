@@ -23,8 +23,9 @@ const MID := Vector3(7.35, 1.35, 2.7)
 const VIEWS := {
 	# Both sets from ~3 m, from the front windows into the room (the stove's behind them).
 	"pair_3m": [Vector3(7.35, 2.35, 0.5), Vector3(7.35, 1.2, 3.1)],
-	# Both from ~10 m, down the room from the bar's far end.
-	"pair_10m": [Vector3(2.4, 2.55, 11.4), Vector3(7.35, 1.25, 2.7)],
+	# Both from ~12 m, from the gallery's back corner over the rail (saloon B's `gallery` camera): the floor's
+	# crowded with tables between, so the far view is from above them.
+	"pair_far": [Vector3(12.24, 6.55, 12.9), Vector3(7.35, 1.1, 2.7)],
 	# Each at 1 m, the same angle: the near chair, the table's corner and top.
 	"close_ours": [OURS + Vector3(0.75, 1.0, -0.55), OURS + Vector3(0.0, 0.62, 0.15)],
 	"close_theirs": [THEIRS + Vector3(0.75, 1.0, -0.55), THEIRS + Vector3(0.0, 0.62, 0.15)],
@@ -204,12 +205,14 @@ func _break(b: Node3D, valley: Node3D) -> void:
 		var square = _member(table, pair[1])
 		var graze = _member(table, pair[2])
 		var top: float = square.global_position.y + square.size.y * 0.5
-		var c: Vector3 = square.global_position + square.global_basis.x * 0.12
+		# (a little along its length, off the middle: a round top's boards run along z, theirs along x)
+		var c: Vector3 = square.global_position + (square.global_basis.x if square.size.x >= square.size.z else square.global_basis.z) * 0.12
 		ballistics.fire(c + Vector3(0.05, 1.2, 0.0), Vector3(-0.05, -1.2, 0.0).normalized(), t.muzzle_velocity, t.bullet_mass, t.bullet_diameter)
 		# Along its grain (its box's long axis), just over its top, a few degrees down.
 		var g: Vector3 = graze.global_position
 		var along: Vector3 = (graze.global_basis * Vector3(1, 0, 0) if graze.size.x >= graze.size.z else graze.global_basis * Vector3(0, 0, 1)).normalized()
-		var from: Vector3 = g - along * 1.6 + Vector3(0, 0.25 + (top - g.y), 0)
+		# (from inside the ring of chairs: they sit on the table's axes, and from further the ball met a crest)
+		var from: Vector3 = g - along * 0.7 + Vector3(0, 0.1 + (top - g.y), 0)
 		var to: Vector3 = g + along * 0.1 + Vector3(0, top - g.y - 0.004, 0)
 		ballistics.fire(from, (to - from).normalized(), t.muzzle_velocity, t.bullet_mass, t.bullet_diameter)
 		for i in 8:

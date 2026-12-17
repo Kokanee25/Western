@@ -269,6 +269,9 @@ func test_a_square_shot_holes_a_plank_and_a_grazing_one_splits_it() -> void:
 			WoodFracture.split_at(gr) > -INF, DressTear.torn(gr)])
 	check((not sq.holes.is_empty() or sq.voxels != null) and not WoodFracture.cracked(sq), "square on: a hole, no split")
 	check(WoodFracture.cracked(gr) and gr.holes.is_empty(), "grazing: split along its grain, no neat hole")
+	var torn := gr.drawn_node()
+	check(DressTear.torn(gr) and torn.mesh != null and (torn.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TANGENT) != 0,
+			"the split shows (its plank's mesh cut along it), its tangents made again for the normal map")
 
 
 ## Sean (#1921): a man falling on a table cracks its planks, they split at their joints, a leg can
