@@ -295,8 +295,21 @@ func _physics_process(delta: float) -> void:
 	if carrying():
 		if player.knock == null or player.knock.door_here().is_empty():
 			player.wounds.hint("E: put him down", 0.6)
-	elif _near != null:
+	elif _near != null and hint_for(_near):
 		player.wounds.hint("E: take him up", 0.6)
+
+
+## Whether "E: take him up" is offered for `m` (#2010, the #2007 playtest: it showed 4 s as you walked past
+## the downed gang before Kett was found). A downed outlaw only once he's yours (bound by you) or the act
+## marks him for it (meta `carry_hint`, Kett's); anyone else down (Joe, the town) always. E still takes any
+## man down: only the offer is held back.
+func hint_for(m: HumanBody) -> bool:
+	if m == null:
+		return false
+	if m.has_meta(&"carry_hint"):
+		return bool(m.get_meta(&"carry_hint"))
+	var b := m.get_node_or_null(^"Brain") as OutlawBrain
+	return b == null or b is CompanionBrain or b.arrested_by == player  # (Joe's brain is an OutlawBrain too)
 
 
 ## What E does here: lay him down (unless you're at a door: PlayerKnock bangs on it), or take the man
