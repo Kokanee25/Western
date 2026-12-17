@@ -68,30 +68,30 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   `docs/briefs/locomotion.md`, `config/locomotion.tres`): seven layers, 1-5 first pass; round 4's blind A-D presets
   (`experiments/locomotion/presets/`, Ctrl+6 cycles them). Open: Sean picks (`round4_key.json`), film 1, a jog key.
   Trap: two GPU films a run (the 130 min limit).
-- **Never stuck behind a man** (#1939; `PlayerGiveWay`, `config/give_way.json`; LAYOUT "src/player"): men stood in your
-  path step aside (a doorway: back out), you squeeze round a man at 0.6 pace, a held-forward nudge (no `shove` deed;
-  the third in 90 s `rude`). Open: a walking man isn't stopped for you; numbers and grumbles PROPOSED.
+- **Never stuck behind a man** (#1939; `PlayerGiveWay`, `config/give_way.json`): men in your path step aside (a
+  doorway: back out), you squeeze round at 0.6 pace, a held-forward nudge (the third in 90 s `rude`). Open: a walking man isn't stopped for you; numbers and grumbles PROPOSED.
 - **Doors** (#1883, #1995; `Doors`, `DoorLeaf`, `config/doors.json`): leaves swing, lock by hours, save; E opens/shuts;
   the jail's gate and cells iron (`cells` key). Open: keys can't be taken; saloon B's corner pair isn't a leaf (`_mission_door`).
 - **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`): one crack that grows; only the hold breaks; a
   dressed board split through tears its baize. Open: the recordings. Trap: `wait` counts frames.
+- **A shot board's look** (#2020, `CarvedSkin`): its own mesh and texels, the hole cut out, raw wood inside (`raw_cut`).
+  Open: a turned member's hole walls are its box's.
 - **Falling on furniture** (#1962; `KitProp.take_landing`, `test_fall_on_furniture`): by how hard he lands (chair breaks
   by ~4 m/s; card table cracks, splits and tears ~3, smashes 4.5+). Trap: Jolt's contact impulses read ~2x.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
-  #1970: Earl dead while the carry's on is `earl_died_carrying`/`earl_dead_door` (no sleep till laid or left).
-  Open: the blind run to the funeral (stalls on the T clock at x180, #1873); no entry for the sheriff's clue.
-- **Saving by sleeping** (#1154; LAYOUT "src/save"): `SaveGame`, `PlayerSleep`, `ContinueCard`. Open: Harlan's bed (#1126).
+  #1970: Earl dead mid-carry is `earl_died_carrying`/`earl_dead_door`. Open: the blind run to the funeral (stalls on
+  the T clock at x180, #1873); no entry for the sheriff's clue.
+- **Saving by sleeping** (#1154): `SaveGame`, `PlayerSleep`, `ContinueCard`. Open: Harlan's bed (#1126).
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
   No Law's night is in saloon B's bar room (#1230; `ValleyFolk.floor_under` for its floor).
-- **Scenes that hold their cast** (#1050, `SceneHold`; LAYOUT "src/people"): not the hideout or the funeral.
+- **Scenes that hold their cast** (#1050, `SceneHold`): not the hideout or the funeral.
 - **One cast between the acts** (#1526, `test_cast_holds.gd`): open: the dead aren't in the undertaker's; a save between
   days 1 and 2 loads the folk's own sheriff.
-- **The room walker** (#1849; `docs/walks/README.md`): CI `test_walk_rooms.gd` vs `config/walk_rooms.json` (remake it when a room is meant to change).
-  Every slice stair walked on and off (#1752, `test_stairs_walk.gd`; `_stands_on`: no slide). Open: the store's cellar stair's foot is tight.
-- **Bodies and memory** (#1327): `test_valley` fails past 80% of `max_bodies`.
-- **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`.
+- **The room walker** (#1849; `docs/walks/README.md`): `test_walk_rooms.gd` vs `config/walk_rooms.json` (remake it when a room
+  changes). Every slice stair walked (#1752, `test_stairs_walk.gd`). Open: the store's cellar stair's foot is tight.
+- **Bodies, memory, leaks** (#1327, #1326): `test_valley` fails past 80% of `max_bodies`; a new world static is cleared in `GameReset.clear_world`.
 - **No stutter** (#1624, `ShaderWarmup`): `-- --no-warmup` for bridge runs here.
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`): a wording's `need`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes every floor after rooms, furniture or routines change.

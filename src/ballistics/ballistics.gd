@@ -198,7 +198,8 @@ func _impact(b: Bullet, hit: Dictionary, remaining: float) -> float:
 	var collider: Object = hit.collider
 	var e_before := b.energy()
 	var info := {"position": hit.position, "normal": hit.normal, "direction": dir, "collider": collider,
-			"member_id": &"", "penetrated": false, "energy_before": e_before, "energy_after": 0.0, "mass": b.mass}
+			"member_id": &"", "penetrated": false, "energy_before": e_before, "energy_after": 0.0, "mass": b.mass,
+			"ball": b.get_instance_id()}  # (which ball: its hits one after another, ShotHoles' one hole a ball)
 	if collider != null and collider.has_meta(&"human_body"):
 		var person: Node = collider.get_meta(&"human_body")  # HumanBody, or the player's PlayerWounds
 		var travelled: float = b.path[0].distance_to(hit.position) if not b.path.is_empty() else 99.0

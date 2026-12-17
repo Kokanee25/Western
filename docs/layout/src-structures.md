@@ -237,8 +237,14 @@
   (`carve_hit`: the channel at the projectile's size, plus spall from the energy spent and the
   muzzle blast, split along the grain, ragged, the wood round it torn: fresh-cut faces), chips
   thrown (DEBRIS, frozen after 2.5 s), meshed on the plugin's workers and swapped in by
-  `VoxelWorks` (one per structure: the outside keeps its material, carved and torn faces are
-  fresh wood, collision a ConcavePolygonShape3D); `section_left`/`weakest_t`/`weight` read the
+  `VoxelWorks` (one per structure; collision a ConcavePolygonShape3D). Drawn (#2020, `CarvedSkin`):
+  the outside is the member's own mesh as built (kept on its node, meta `carve_src`), every channel
+  carried, split along the voxel grid's planes through each hole and the pieces over carved cells
+  dropped (on the box's faces by the carver's outside quads, off it by `runs`); its material, frame
+  and texels unchanged. The hole's faces (`Carved`, the carver's inner surface) are a board in the
+  member's frame (a library board's own seed and warp, so they bend with it), drawn in raw wood:
+  `scan_wood.gdshader`'s `raw_cut` from its own library material or its wood's (`_fresh_material`,
+  `CarvedSkin.raw_material`; WoodFracture's torn faces and the chips too; stone keeps its tile); `section_left`/`weakest_t`/`weight` read the
   voxels (holes within the member's depth along the grain count together). No plugin (web) or
   `enabled` off: holes drawn by `member_holes.gdshader` as before.
   **A body thrown into timber** (`BodyImpacts`, one per limp man, since 2026-10-21): near any
