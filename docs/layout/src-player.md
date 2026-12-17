@@ -66,6 +66,7 @@
   #2007 (`test_no_justice_say_true.gd`): talk is heard from the speaker's body (`PlayerWounds._on_spoke`, his pelvis: a
   limp man's root stays where he fell); the bind's "He follows you" is watched `BOUND_WATCH_S` and put right if he's
   down; a G again over a man who can't walk says so. RideThere says nothing coming up to a horse while you carry.
+  #2010: "E: take him up" (`hint_for`) not for a downed outlaw unless bound by you or the act's (meta `carry_hint`); E still takes him.
 - `WoundAid` (`wound_aid.gd`, #1980): your hands on a downed man's wound, for an act that lets you tend him (No
   Justice's Kett, both acts): `step` each tick says `pressing` (held past a tap at his worst open outside bleed, reached),
   `bound` (`aid_s` pressed in all; the act calls `bind`), `inside` (nothing outside to press, bleeding inside); letting go

@@ -79,6 +79,8 @@
   "aid_told_m": 8.0,
   "aid_told_every_s": 12.0,
   "aid_reach_m": 2.0,
+  "kett_dying_s": 60.0,
+  "quit_seen_s": 0.25, "_quit_seen_s": "#2010: a ball counts as shot after he gave up only if fired this long after (a man's reaction: the ball that broke him, or one in the air, doesn't).",
   "aid_s": 5.0,
   "prompts": {
     "trail": "Their trail goes on south-east, toward the rimrock: follow it with Joe.",
@@ -90,6 +92,9 @@
     "over_holed_up": "It's quiet out here. The red shirt's barred in the shack.",
     "over_dead": "It's quiet. The red shirt's dead.",
     "over_down": "It's quiet. The red shirt's down in the dirt, alive.",
+    "kett_dying": "The red shirt's bleeding bad. He'll not last long like that.",
+    "kett_dying_inside": "The red shirt's bleeding bad in there. He'll not last long.",
+    "_kett_dying": "#2010: a Kett who'd bleed out within kett_dying_s (60) said once, in time to act; _inside while he's in the shack and you're not. PROPOSED.",
     "kett_dead": "The red shirt's dead.",
     "kett_dead_how": {"blood_loss": "He bled out.", "suffocation": "He choked on his own blood.", "gut_wound": "The gut wound took him.", "brain": "", "broken_neck": "His neck's broken."},
     "_kett_dead": "#1980: Kett dies any time in the hideout act (in the open, in the shack): said at once, with how (kett_dead_how by Physiology.cause_of_death). Once he's dead only a man still FIGHTING or RELOADING holds the fight's end. PROPOSED.",
