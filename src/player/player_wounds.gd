@@ -24,6 +24,13 @@ const TEND_TOURNIQUET_SECONDS := 4.0
 ## Out cold, you come round this many game hours later, with this share of your blood still
 ## missing and your wounds' pain eased to this share of disabling.
 const OUT_HOURS := 6
+## The line as you go under (#2011).
+const BLACKED_OUT := "You black out."
+## After you come round, this long (s) a key's complaint about the gun isn't said (#2011: "Your gun's put away."
+## three times under the doctor's lines, read as said while you were out).
+const WOKE_QUIET_S := 10.0
+## Cartridges left on the belt that are said (#2011: nothing till the dry click, mid-fight).
+const LOW_BELT := 6
 const WAKE_BLOOD_LOSS := 0.2
 const WAKE_PAIN := 0.6
 ## Your mending (#1125, Sean on #1093: the player's wounds don't last; fully recovered within a day,
@@ -56,6 +63,8 @@ var stays_down := false
 ## Why the gun in your hand can't be used, as last told (so it's said once, and again only when tried).
 var _gun_why := ""
 var _gun_told := -INF
+var _woke_t := -INF
+var _belt_seen := {}
 
 var _rng := RandomNumberGenerator.new()
 var _flash := 0.0
@@ -217,7 +226,7 @@ var pin_next_talk := false
 
 
 func _on_spoke(speaker: Node, text: String) -> void:
-	if _held > 0.0:
+	if _held > 0.0 or not physiology.is_conscious():
 		return  # what you're being told matters more than what's said round you
 	# (A man giving up is heard further: #1953's second playtest lost two surrenders from 50 m.)
 	# Where he is, his body (#2007: Kett carried into town, his root still back at the hideout where he fell, 2 km
@@ -475,8 +484,29 @@ func take_bullet(_collider: Node3D, pos: Vector3, dir: Vector3, energy: float, b
 	var info := {"person": player, "person_id": &"player", "segment": first.segment, "hits": hits,
 			"position": xf * entry_local, "direction": dir, "exit": exit_world, "lodged": res.exit == null}
 	Events.body_hit.emit(info)
-	say(words, 3.5)
+	_say_hit(words)
 	return {"segment": first.segment, "exit": exit_world, "energy_out": res.energy_out, "hits": hits}
+
+
+## A ball's line (#2011, the No Justice playtest: "Hit in the pelvis" up 1.5 s, pushed off by Joe's shout, and two
+## hits in one moment two lines one over the other): pinned (talk waits), up `HIT_S`, and a second ball within
+## `HIT_JOIN_S` joins the first's line ("Again: ...") instead of stacking another.
+const HIT_S := 4.5
+const HIT_JOIN_S := 1.0
+var _hit_line := ""
+var _hit_t := -INF
+
+
+func _say_hit(words: String) -> void:
+	if words == "":
+		return
+	if _hit_line != "" and _throb_t - _hit_t < HIT_JOIN_S and _lines.any(func(l: Array) -> bool: return String(l[0]) == _hit_line):
+		var first := _hit_line
+		_lines = _lines.filter(func(l: Array) -> bool: return String(l[0]) != first)
+		words = "%s Again: %s" % [first, words.trim_prefix("Hit ")]
+	_hit_line = words
+	_hit_t = _throb_t
+	say(words, HIT_S, false, true)
 
 
 ## Flying glass: a shallow slice where it hits (see HumanBody.take_cut).
@@ -1007,8 +1037,13 @@ func _tell_gun() -> void:
 	if w == null or not w.selected or not physiology.is_conscious():
 		_gun_why = ""
 		return
-	var why := w.why_not_usable() if w.armed else ""
+	_tell_belt(w)
 	var now := _throb_t  # (game time)
+	# Just come round to the doctor's lines: nothing about the gun (#2011).
+	if now - _woke_t < WOKE_QUIET_S:
+		_gun_why = ""
+		return
+	var why := w.why_not_usable() if w.armed else ""
 	if why == "" and w.armed and player.input_enabled:
 		# A reload or a shot that does nothing: out of cartridges, the gun put away (#607).
 		for a: StringName in [&"reload", &"fire"]:
@@ -1041,6 +1076,34 @@ func _tell_gun() -> void:
 		var line := "You can't hold the gun: %s." % why
 		# What hit you (said the tick before) stays on with it.
 		say(line, 4.0)  # (what hit you, said the tick before, stays on above it: `_show`)
+
+
+## Cartridges on the belt for `gun` (-1: not a gun with a belt).
+static func belt_of(gun: Node) -> int:
+	if gun is RevolverViewmodel and (gun as RevolverViewmodel).state != null:
+		return (gun as RevolverViewmodel).state.belt
+	if gun is Winchester73Viewmodel and (gun as Winchester73Viewmodel).state != null:
+		return (gun as Winchester73Viewmodel).state.belt()
+	return -1
+
+
+## The belt running low, said once as it goes under `LOW_BELT` and once as it's empty (#2011's playtest: no
+## word till "You're out of cartridges." at the dry click, in the middle of a fight).
+func _tell_belt(w: WeaponViewmodel) -> void:
+	if w == null or not w.armed or not w.selected:
+		return
+	var n := belt_of(w)
+	if n < 0:
+		return
+	var key := w.get_instance_id()
+	var was := int(_belt_seen.get(key, n))
+	_belt_seen[key] = n
+	if n >= was:
+		return
+	if n == 0:
+		say("That's the last off your belt: what's in the gun is all you've got.", 3.0)
+	elif n <= LOW_BELT and was > LOW_BELT:
+		say("%d cartridges left on your belt." % n, 3.0)
 
 
 ## Arm's reach of a man who's given himself up (or one you've arrested), in front of you: the
@@ -1232,6 +1295,10 @@ func _physics_step(delta: float) -> void:
 		gun.arm_why = "" if not gun.arm_disabled else p.why_cant_hold("r") if p.why_cant_hold("r") != "" else p.why_cant_hold("l")
 	_tell_gun()
 	if not p.is_conscious():
+		if out_cold <= 0.0:
+			# Said (#2011: "you blacked out" was in the bridge's events only, and Joe's "Stay low" came over it): held, so
+			# no talk's shown over it while you're under.
+			say(BLACKED_OUT, 4.0, true, true)
 		out_cold += delta
 		if out_cold > 4.0 and not stays_down:
 			_come_round()
@@ -1327,6 +1394,8 @@ func _limb_top(seg: StringName) -> StringName:
 ## the hours.
 func _come_round() -> void:
 	knocked_out.emit()
+	_woke_t = _throb_t
+	_hit_line = ""
 	# Whoever hit you last may be long freed: read the meta untyped and check it's still there.
 	var hit_by: Variant = player.get_meta(&"last_hit_by") if player.has_meta(&"last_hit_by") else null
 	var by: Node = hit_by if is_instance_valid(hit_by) else null

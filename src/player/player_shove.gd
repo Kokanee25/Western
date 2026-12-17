@@ -417,6 +417,22 @@ func _strike() -> void:
 		_held_fast(at, kick, v, info)
 
 
+## What a kick now would land on, as `_strike` finds it ({collider, point}, or {} for a miss): a prompt for a
+## kick names what the boot would meet, not what the crosshair's near (#2011: "F: kick the door" up while the
+## kicks landed on its jamb).
+func kick_would_hit() -> Dictionary:
+	var tu := tuning
+	if tu == null or player.camera == null:
+		return {}
+	var fwd := -player.camera.global_basis.z
+	var flat := Vector3(fwd.x, 0.0, fwd.z)
+	flat = flat.normalized() if flat.length() > 0.01 else player.get_forward()
+	var hit := _find(_eye(), fwd, tu.kick_reach)
+	if hit.is_empty():
+		hit = _find(player.global_position + Vector3.UP * tu.kick_height - flat * 0.3, flat, tu.kick_reach)
+	return hit
+
+
 ## What `m_e` kg of you at `v` m/s gives something of `big_m` kg it meets and moves on with (an
 ## inelastic knock): its momentum (N*s), and for a kick the energy that is to the part it lands on
 ## (a shove's is a push and harms nothing). The lab works out its pushes here too.

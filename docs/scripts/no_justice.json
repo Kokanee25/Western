@@ -1041,8 +1041,8 @@
           "delivery": "Shouted, grabbing a rifle.",
           "words": [
             {
-              "text": "Riders! On the hill!",
-              "status": "built"
+              "text": "There! On the hill!",
+              "status": "proposed"
             },
             {
               "text": "Somebody's out there!",
@@ -1051,7 +1051,8 @@
           ],
           "takes": [],
           "was": [
-            "We got company!"
+            "We got company!",
+            "Riders! On the hill! (#2011: you're on foot; there were no riders)"
           ]
         },
         {
@@ -1328,7 +1329,7 @@
           "speaker": "kett",
           "trigger": "You're at the barred door",
           "when": "any",
-          "condition": "terrified, bluffing",
+          "condition": "terrified, bluffing (with a gun in his hand only)",
           "delivery": "Too high, too fast; the bluff of a man with no gun.",
           "words": [
             {
@@ -1344,6 +1345,26 @@
           "was": [
             "First man through that door gets it!"
           ]
+        },
+        {
+          "id": "cabin.barred_unarmed",
+          "speaker": "kett",
+          "trigger": "You're at the barred door, and he has no gun (#2011)",
+          "when": "any",
+          "condition": "terrified",
+          "delivery": "Too high, too fast; a man with nothing in his hands.",
+          "words": [
+            {
+              "text": "Stay out! Stay out of here, damn you!",
+              "status": "proposed"
+            },
+            {
+              "text": "Go away! You ain't coming in! You hear me?",
+              "status": "proposed"
+            }
+          ],
+          "takes": [],
+          "was": []
         },
         {
           "id": "cabin.surrender",

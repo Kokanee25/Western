@@ -32,9 +32,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   bound, led out, the horses, the ride's card, walked or carried to the cell. Wounds (#1957-#1980): run on over the
   ride; your hands on them (`WoundAid`), never through a wall. The walk (#1987-#2007; `test_no_justice_{arrest_walk,
   carry_room,say_true}.gd`): E by any of him, one E prompt, laid on your side of walls (`_put_way`, `_lay_way`); lines
-  true to his legs; a limp man heard from his body. #2010 (`test_no_justice_screen_truth.gd`): the carry's hint not
-  for the downed gang (`hint_for`), a ball in the air isn't shooting a man who'd quit (`quit_seen_s`), a live round
-  levered out said, a dying Kett said once (`kett_dying_s`). Open: C8; words PROPOSED.
+  true to his legs; a limp man heard from his body. #2010, #2011 (`test_no_justice_screen_{truth,says}.gd`): what the
+  screen says checked against what's so (LAYOUT). Open: Joe can stand at the shack after the bind (said true now, not
+  fixed); a bound Kett follows at a walk; C8; words PROPOSED.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
