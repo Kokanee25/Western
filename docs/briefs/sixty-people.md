@@ -243,7 +243,7 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    70-88 ms frames whose heaviest timer was 2-5 ms, the machine stalling. Five runs of one build (main 0256af90), fights
    passing by the game's part (by the whole frame): the workspace, a slower box today (scale 1.79, 1.63): **8 (5), 10
    (8)**; GitHub (Xeon 6975P, 0.85, 0.94): **10 (9), 10 (10)**; the first runner 5 by the frame (its parts unlogged). A run moves ~3 fights.
-   **Every run:** hold s2's `outlaw_brain` 59-220 ms (#1672). Not seen over the gate: step 10's `civilian_brain` way,
+   **Every run:** hold s2's `outlaw_brain` 59-220 ms (#1672; gone by 2026-12-17, #1796's spread rescue ways: ≤ 11 ms as the workspace's in hold s2, push s4, hold s1, cover s3, two runs each). Not seen over the gate: step 10's `civilian_brain` way,
    its `people_body`. By hand on a branch: dispatch with `legs=saloon_b`.
 
 12. **The cap: at most ~12 men in full near you** (#1670; Sean's call A, #1668). **Done (2026-12-07):**
