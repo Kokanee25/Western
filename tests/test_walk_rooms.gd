@@ -12,7 +12,7 @@ const WalkRooms := preload("res://tools/walk_rooms.gd")
 func _walk(id: String) -> void:
 	var base: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BASELINE))
 	check((base.buildings as Dictionary).has(id), "%s is in the list" % id)
-	var want: Array = (base.buildings as Dictionary).get(id, [])  # (none yet: the church's steps, #1752)
+	var want: Array = (base.buildings as Dictionary).get(id, [])
 	var r: Dictionary = await WalkRooms.walk_one(self, id, float(base.cell), true)
 	print("  ", WalkRooms.summary(r))
 	var got := WalkRooms.reached_rooms(r)
