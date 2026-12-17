@@ -23,8 +23,9 @@ const MID := Vector3(7.35, 1.35, 2.7)
 const VIEWS := {
 	# Both sets from ~3 m, from the front windows into the room (the stove's behind them).
 	"pair_3m": [Vector3(7.35, 2.35, 0.5), Vector3(7.35, 1.2, 3.1)],
-	# Both from ~9 m at a man's eye, from the bar room's back by the piano, past the other tables' chairs.
-	"pair_far": [Vector3(11.5, 2.55, 11.0), Vector3(7.35, 1.2, 2.7)],
+	# Both from ~10 m, from in front of the bar's far end, 2.2 m up (over the other tables' chair backs; the
+	# stair and the gallery hide them from the room's other side).
+	"pair_far": [Vector3(4.2, 3.15, 12.0), Vector3(7.35, 1.2, 2.7)],
 	# Each at 1 m, the same angle: the near chair, the table's corner and top.
 	"close_ours": [OURS + Vector3(0.75, 1.0, -0.55), OURS + Vector3(0.0, 0.62, 0.15)],
 	"close_theirs": [THEIRS + Vector3(0.75, 1.0, -0.55), THEIRS + Vector3(0.0, 0.62, 0.15)],
