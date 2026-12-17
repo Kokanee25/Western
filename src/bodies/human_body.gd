@@ -5494,7 +5494,8 @@ func _stagger_on(delta: float) -> void:
 	gait = &"walk" if hand == null and step == null else &""
 	move_speed = moved.length() / maxf(delta, 1e-4)
 	_moved_this_tick = true
-	_stumble.speed = maxf(0.0, v - STAGGER_BRAKE * delta)
+	var brake := step.brake if step != null else STAGGER_BRAKE
+	_stumble.speed = maxf(0.0, v - brake * delta)
 	if limp or (float(_stumble.speed) <= STAGGER_DONE and (hand == null or hand.done()) and (step == null or step.done())):
 		if step != null and not limp:
 			_step_stance = step

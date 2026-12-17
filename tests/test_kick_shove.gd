@@ -551,3 +551,50 @@ func test_open_floor_looks_up_before_straightening() -> void:
 		var face := -(man.pivots.head as Node3D).global_basis.z
 		var front := -(man.pivots.chest as Node3D).global_basis.z
 		check(absf(face.y - front.y) < 0.16, "temporary head correction is gone")
+
+
+func test_balance_09_open_floor_step_counts_and_limits() -> void:
+	var men := [_man(Vector3(-4, 0, 0)), _man(Vector3.ZERO), _man(Vector3(4, 0, 0))]
+	var over := _man(Vector3(8, 0, 0))
+	await physics_frames(40)
+	var starts := []
+	for i in 3:
+		var man: HumanBody = men[i]
+		starts.append([(man.pivots.foot_l as Node3D).global_position.y, (man.pivots.foot_r as Node3D).global_position.y])
+		var point := _chest(man) + Vector3(-0.058, 0.032, -0.12)
+		check_eq(man.take_push(point, Vector3.BACK, [38.0, 60.0, 63.0][i]), &"stagger", "recoverable")
+	check_eq(over.take_push(_chest(over), Vector3.BACK, 66.0), &"down", "existing fall threshold holds")
+	var contacts := [[0, 0], [0, 0], [0, 0]]
+	var lifted := [[false, false], [false, false], [false, false]]
+	var ended := [0, 0, 0]
+	for frame in 132:
+		await physics_frames(1)
+		for i in 3:
+			var man: HumanBody = men[i]
+			if man.stumbling == 0 and ended[i] == 0:
+				ended[i] = frame + 1
+			for j in 2:
+				var boot := man.pivots["foot_l" if j == 0 else "foot_r"] as Node3D
+				var y: float = boot.global_position.y - starts[i][j]
+				if y > 0.028:
+					lifted[i][j] = true
+				elif y < 0.009 and lifted[i][j]:
+					contacts[i][j] += 1
+					lifted[i][j] = false
+	for i in 3:
+		var man: HumanBody = men[i]
+		check(not man.limp and man.stumbling == 0 and man._stumble_lean.is_empty(), "recovers cleanly")
+		check(contacts[i] == [[1, 0], [1, 1], [2, 1]][i], "separate plants for trial %d, got %s" % [i, str(contacts[i])])
+		check(absf(man.position.z - [0.116, 0.287, 0.505][i]) < 0.012, "travel matches effort")
+	check(ended[0] > 0 and ended[0] < ended[1] and ended[1] < ended[2], "recovery times follow load")
+
+
+func test_balance_09_mirrored_scramble_can_be_interrupted() -> void:
+	var man := _man(Vector3.ZERO)
+	await physics_frames(40)
+	man.take_push(_chest(man) + Vector3(0.058, 0.032, -0.12), Vector3.BACK, 63.0)
+	await physics_frames(14)
+	check((man.pivots.foot_r as Node3D).global_position.y > (man.pivots.foot_l as Node3D).global_position.y + 0.025, "other leg leads")
+	await physics_frames(37)
+	man.take_push(_chest(man), Vector3.BACK, 110.0)
+	check(man.limp and man._stumble.is_empty() and man._step_stance == null, "fall owns the pose during third step")
