@@ -133,6 +133,12 @@ func test_the_slice_has_an_entry_at_every_beat_each_saying_what_next() -> void:
 	check(book.write(3, 11.5), "book.write(3, 11.5)")
 	check_eq(_top(), "buried", "the newest of two written at once is on top")
 	check_eq(String(Notebook.written()[1].id), "baron_offer", "String(Notebook.written()[1].id), 'baron_offer'")
+	# (#2016: the burial isn't Doc's word: on a reload Doc never reached the grave and the notebook sent
+	# you to his office all the same.)
+	check(not Notebook.next_of(Notebook.written()[0]).contains("Doc"), "buried, no word from Doc yet: %s" % Notebook.next_of(Notebook.written()[0]))
+	check(not book.write(4, 9.0), "and no call to his office the next day without it")
+	StoryState.set_fact("nolaw.doc_word", "funeral", 3, 11.6)
+	check(Notebook.next_of(Notebook.written()[0]).contains("Doc wants me"), "Doc's word: his office tomorrow")
 	# Day 4: No Justice's day.
 	check(not book.write(3, 14.0), "the funeral's day is free")
 	check(book.write(4, 9.0), "book.write(4, 9.0)")
