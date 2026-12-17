@@ -51,3 +51,20 @@ critic's notes in `critic/`). The sheet is the `waiting on Sean` issue. In short
 - Critic: the top reads raw new pine (yellow by day, grey at night), no wear, table and chairs don't match;
   a shot board turns dark brown under the voxel carve (ours to fix if taken).
 - Verdict: FIX.
+
+## The oiled set (chair v3, table v4), after the fix note
+
+ChatGPT's revision (the Studio's `Props/Furniture/OiledSet/`): kits `saloon_chair_v3`, `saloon_table_v4`
+(in_game false), no normal maps. The tests run both sets; renders `--set=v4`, in
+`experiments/prop_lab/results/2026-12-17_chatgpt_furniture_v4/` (critic in `critic/`). In short:
+
+- Colour as asked: table albedo mean sRGB (97, 68, 44) (was 140, 110, 82), chair (95, 66, 42); roughness 0.51.
+- Sitting: thighs clear the apron by 2.6 cm at 0.65 m (was 0.6), 6.6 cm at 0.85 m.
+- A chair leg under a sitting man snaps at 64 N·s (v2 and ours: 48, a boot's kick): the 40 mm legs.
+- A man dropped: as v3 (pine planks split at 1.5 m/s; at 6 m/s one apron breaks, it stands).
+- Memory and triangles as v3/v2 (the same meshes). Video memory: table 5.6 MB (was 11.2), chair 5.6 (was ~2.8, now 2K).
+- A valley of them on today's main (GPU pod): draws 9,045 → 10,845, triangles 55.9M → 69.0M, render CPU
+  13.2 → 14.9 ms; the same meshes as v2/v3, so the rise over last run's +8.5% is the scene (more in view), not
+  the set. The cause is ours: PropBatch joins only texel-grid looks.
+- Critic: table and chairs now one set, wear good (rings, tallies); still "ash-grey" by lamplight beside the warm
+  floor (likely the 0.5 roughness sheen), no edge grime; the shot board and white splinters are ours.

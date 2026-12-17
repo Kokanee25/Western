@@ -4,10 +4,12 @@ extends TestCase
 ## not in the game (in_game false), each beside ours: they load as kits drawn from their own meshes (with
 ## tangents for their normal maps); a man sits at the table and stands up with his thighs clear of its
 ## apron; kicked, shot square on and grazing, a man dropped on the table, a leg kicked out under a man.
-## The results are printed (the sheet reads them); the checks are what must hold for a pass.
+## The results are printed (the sheet reads them); the checks are what must hold for a pass. Both sets:
+## the first (chair v2, table v3) and the oiled set after the fix note (chair v3, table v4, no normal maps).
 
-const CHAIR := &"saloon_chair_v2"
-const TABLE := &"saloon_table_v3"
+## [chair, table, ships a normal map]
+const SETS := [[&"saloon_chair_v2", &"saloon_table_v3", true], [&"saloon_chair_v3", &"saloon_table_v4", false]]
+const TABLES := [&"saloon_table_v3", &"saloon_table_v4"]
 
 var world: Node3D
 var ballistics: Ballistics
@@ -63,7 +65,16 @@ static func _tris(mesh: Mesh) -> int:
 ## named part of the GLB, the part inside the member's box (a few mm over for the turned stock's bulge),
 ## with tangents (the normal map needs them) and the model's normal map on its look.
 func test_they_load_as_kits_drawn_from_their_own_meshes() -> void:
-	for id: StringName in [CHAIR, TABLE]:
+	for set: Array in SETS:
+		_load_check(set[0], set[1], set[2])
+	for ours: StringName in [&"chair", &"card_table"]:
+		var p := PropLibrary.spawn(ours)
+		check(p is KitProp and (p as KitProp).definition.id == String(ours), "ours still the game's %s" % ours)
+		p.free()
+
+
+func _load_check(chair: StringName, table: StringName, normal: bool) -> void:
+	for id: StringName in [chair, table]:
 		var def := PropKit.definition(id)
 		check(not bool(def.get("in_game", true)), "%s: not in the game" % id)
 		var tris := 0
@@ -83,19 +94,16 @@ func test_they_load_as_kits_drawn_from_their_own_meshes() -> void:
 		print("  %s: %d members, %d triangles, the parts off their boxes by %.1f mm at most, tangents %s, normal map %s" % [
 				id, def.members.size(), tris, worst * 1000.0, tangents, mat.normal_enabled])
 		check(worst < 0.03, "%s: each part fills its member's box (%.1f mm off at most)" % [id, worst * 1000.0])
-		check(tangents, "%s: tangents kept for the normal map" % id)
-		check(mat.normal_enabled and mat.normal_texture != null, "%s: its look has its normal map" % id)
-	check_eq(PropKit.definition(CHAIR).members.size(), 13, "the chair: 13 members, ours member for member")
-	check_eq(PropKit.definition(TABLE).members.size(), 12, "the table: 4 planks, 4 aprons, 4 legs")
-	for ours: StringName in [&"chair", &"card_table"]:
-		var p := PropLibrary.spawn(ours)
-		check(p is KitProp and (p as KitProp).definition.id == String(ours), "ours still the game's %s" % ours)
-		p.free()
+		if normal:
+			check(tangents, "%s: tangents kept for the normal map" % id)
+		check(mat.normal_enabled == normal and (mat.normal_texture != null) == normal, "%s: its look has its normal map: %s" % [id, normal])
+	check_eq(PropKit.definition(chair).members.size(), 13, "the chair: 13 members, ours member for member")
+	check_eq(PropKit.definition(table).members.size(), 12, "the table: 4 planks, 4 aprons, 4 legs")
 
 
 ## Built and standing: on its feet, no member falling, each drawn by the model (not a box).
 func test_they_stand_built() -> void:
-	for id: StringName in [CHAIR, TABLE]:
+	for id: StringName in [SETS[0][0], SETS[0][1], SETS[1][0], SETS[1][1]]:
 		var p := await _place(id, Vector3(0, 0, 0))
 		await physics_frames(30)
 		var boxes := 0
@@ -149,13 +157,15 @@ static func _clearance(man: HumanBody, p: KitProp, only: Array = []) -> Array:
 func test_he_sits_at_the_table_and_stands_with_his_thighs_clear_of_the_apron() -> void:
 	for dist: float in [0.65, 0.85]:
 		var ours := await _sit_at(&"chair", &"card_table", dist)
-		var r := await _sit_at(CHAIR, TABLE, dist)
-		check(r.sat, "%.2f m: he sits" % dist)
-		check(float(r.thighs[0]) > 0.0, "%.2f m: his thighs clear of the apron (%.1f cm)" % [dist, float(r.thighs[0]) * 100.0])
-		check(float(r.down[0]) > float(ours.down[0]) - 0.02 and float(r.up[0]) > float(ours.up[0]) - 0.02,
-				"%.2f m: sitting down and getting up, no more than 2 cm deeper into their table than into ours (%.1f, %.1f cm; ours %.1f, %.1f)" % [
-				dist, float(r.down[0]) * 100.0, float(r.up[0]) * 100.0, float(ours.down[0]) * 100.0, float(ours.up[0]) * 100.0])
-		check(not r.knocked, "%.2f m: nothing knocked over" % dist)
+		for set: Array in SETS:
+			var r := await _sit_at(set[0], set[1], dist)
+			var t := "%s, %.2f m" % [set[1], dist]
+			check(r.sat, "%s: he sits" % t)
+			check(float(r.thighs[0]) > 0.0, "%s: his thighs clear of the apron (%.1f cm)" % [t, float(r.thighs[0]) * 100.0])
+			check(float(r.down[0]) > float(ours.down[0]) - 0.02 and float(r.up[0]) > float(ours.up[0]) - 0.02,
+					"%s: sitting down and getting up, no more than 2 cm deeper into their table than into ours (%.1f, %.1f cm; ours %.1f, %.1f)" % [
+					t, float(r.down[0]) * 100.0, float(r.up[0]) * 100.0, float(ours.down[0]) * 100.0, float(ours.up[0]) * 100.0])
+			check(not r.knocked, "%s: nothing knocked over" % t)
 
 
 func _sit_at(chair_id: StringName, table_id: StringName, dist: float) -> Dictionary:
@@ -196,7 +206,7 @@ func _sit_at(chair_id: StringName, table_id: StringName, dist: float) -> Diction
 		var c := _clearance(man, table)
 		if float(c[0]) < float(down[0]):
 			down = c
-	var thighs := _clearance(man, table, ["apron"] if table_id == TABLE else ["top", "rim", "cleat"])
+	var thighs := _clearance(man, table, ["apron"] if table_id in TABLES else ["top", "rim", "cleat"])
 	var back := _clearance(man, chair, ["crest", "spindle", "post_back"])
 	Seating.stand_up(man, chair)
 	for i in 60:
@@ -206,7 +216,7 @@ func _sit_at(chair_id: StringName, table_id: StringName, dist: float) -> Diction
 			up = c
 	var knocked := table.loose or chair.loose
 	print("  %s at %s, %.2f m out: sat %s; seated, %s %.1f cm from him (%s), the chair's back %.1f cm (%s); the table's closest walking up %.1f cm (%s), sitting %.1f cm (%s), getting up %.1f cm (%s)%s" % [
-			chair_id, table_id, dist, sat, "the apron" if table_id == TABLE else "the top's underside", float(thighs[0]) * 100.0, thighs[1],
+			chair_id, table_id, dist, sat, "the apron" if table_id in TABLES else "the top's underside", float(thighs[0]) * 100.0, thighs[1],
 			float(back[0]) * 100.0, back[1], float(walk[0]) * 100.0, walk[1], float(down[0]) * 100.0, down[1], float(up[0]) * 100.0, up[1],
 			", knocked over" if knocked else ""])
 	here.queue_free()
@@ -217,33 +227,45 @@ func _sit_at(chair_id: StringName, table_id: StringName, dist: float) -> Diction
 ## Kicked, empty: the chair skids whole as ours does (the same members); the table moves or holds,
 ## whole. A kick at a front leg under a sitting man snaps it, as ours.
 func test_kicked() -> void:
-	for id: StringName in [&"chair", CHAIR]:
-		var c := await _place(id, Vector3(0, 0, 0) if id == &"chair" else Vector3(0, 0, 2.0))
+	for id: StringName in [&"chair", SETS[0][0], SETS[1][0]]:
+		var c := await _place(id, Vector3(0, 0, 0) if id == &"chair" else Vector3(0, 0, 2.0 if id == SETS[0][0] else 4.0))
 		var leg := _m(c, "leg_front_l")
 		var r := c.take_blow(leg, leg.global_position, Vector3(48.0, 0, 0))
 		print("  %s kicked empty (48 N·s at a front leg): %s" % [id, r])
 		check_eq(r, &"moved", "%s: an empty chair kicked goes skidding" % id)
-	for k: Array in [[&"card_table", "pedestal"], [TABLE, "leg_fl"]]:
-		var tt := await _place(k[0], Vector3(3.0, 0, 3.0 if k[0] == TABLE else 0.0))
+	for k: Array in [[&"card_table", "pedestal"], [TABLES[0], "leg_fl"], [TABLES[1], "leg_fl"]]:
+		var tt := await _place(k[0], Vector3(3.0, 0, [0.0, 3.0, 6.0][[&"card_table", TABLES[0], TABLES[1]].find(k[0])]))
 		var lg := _m(tt, k[1])
 		var rr := tt.take_blow(lg, Vector3(lg.global_position.x, 0.3, lg.global_position.z), Vector3(48.0, 0, 0))
 		await physics_frames(30)
 		var cracked := tt.get_members().filter(func(m: StructureMember) -> bool: return WoodFracture.cracked(m)).size()
 		print("  %s kicked at a leg, 0.3 m up (48 N·s): %s, cracked %d, went over %s" % [k[0], rr, cracked, tt.loose])
 		check(rr in [&"moved", &"held", &"broke"], "%s takes the kick (%s)" % [k[0], rr])
-	var t := await _place(TABLE, Vector3(3.0, 0, -3.0))
-	var apron := _m(t, "apron_front")
-	var r2 := t.take_blow(apron, apron.global_position, Vector3(0, 0, -80.0))
-	await physics_frames(30)
-	print("  the table kicked hard at its front apron (80 N·s): %s; the apron cracked %s, broken %s" % [r2, WoodFracture.cracked(apron), apron.broken or apron.has_meta(&"snapped")])
-	var under := await _place(CHAIR, Vector3(-3.0, 0, 0))
-	var man := HumanBody.new()
-	world.add_child(man)
-	man.global_position = Seating.spot(under)
-	await physics_frames(2)
-	under.sit(man)
-	var leg2 := _m(under, "leg_front_l")
-	check_eq(under.take_blow(leg2, leg2.global_position, Vector3(48.0, 0, 0)), &"broke", "pinned under a man, its leg snaps")
+	for i in 2:
+		var t := await _place(TABLES[i], Vector3(3.0, 0, -3.0 - 3.0 * i))
+		var apron := _m(t, "apron_front")
+		var r2 := t.take_blow(apron, apron.global_position, Vector3(0, 0, -80.0))
+		await physics_frames(30)
+		print("  %s kicked hard at its front apron (80 N·s): %s; the apron cracked %s, broken %s" % [TABLES[i], r2, WoodFracture.cracked(apron), apron.broken or apron.has_meta(&"snapped")])
+		# A front leg kicked under a sitting man, harder each time on a fresh chair: the least that snaps it
+		# (ours and v2, the same 35 mm legs: 48 N·s, a boot's kick; v3's 40 mm legs are sturdier).
+		var snapped_at := -1.0
+		for j in 4:
+			var kick: float = [48.0, 64.0, 80.0, 100.0][j]
+			var under := await _place(SETS[i][0], Vector3(-3.0 - 1.5 * j, 0, -3.0 * i))
+			var man := HumanBody.new()
+			world.add_child(man)
+			man.global_position = Seating.spot(under)
+			await physics_frames(2)
+			under.sit(man)
+			var leg2 := _m(under, "leg_front_l")
+			if under.take_blow(leg2, leg2.global_position, Vector3(kick, 0, 0)) == &"broke":
+				snapped_at = kick
+				break
+		print("  %s: a front leg kicked under a sitting man snaps at %.0f N·s" % [SETS[i][0], snapped_at])
+		check(snapped_at > 0.0, "%s pinned under a man, a hard kick snaps its leg" % SETS[i][0])
+		if i == 0:
+			check_eq(snapped_at, 48.0, "v2's leg, ours, snaps at a boot's kick")
 
 
 func _fire(from: Vector3, to: Vector3) -> void:
@@ -255,11 +277,16 @@ func _fire(from: Vector3, to: Vector3) -> void:
 ## A ball square on through a plank: a hole (the voxel carve), no split. One grazing along its grain:
 ## the plank splits (WoodFracture), no neat hole, and the split shows (its drawn shape cut, DressTear).
 func test_a_square_shot_holes_a_plank_and_a_grazing_one_splits_it() -> void:
-	var t := await _place(TABLE, Vector3(0, 0, -2.0))
+	for i in 2:
+		await _shots(TABLES[i], SETS[i][2], -2.0 - 4.0 * i)
+
+
+func _shots(table: StringName, normal: bool, z: float) -> void:
+	var t := await _place(table, Vector3(0, 0, z))
 	var sq := _m(t, "plank_2")
 	var top := sq.global_position.y + sq.size.y * 0.5
 	await _fire(sq.global_position + Vector3(0.1, 1.2, 0.0), sq.global_position + Vector3(0.1, 0, 0.0))
-	var t2 := await _place(TABLE, Vector3(4.0, 0, -2.0))
+	var t2 := await _place(table, Vector3(4.0, 0, z))
 	var gr := _m(t2, "plank_2")
 	var c := gr.global_position
 	# Along the grain (x), just over its top, coming down a few degrees.
@@ -267,14 +294,17 @@ func test_a_square_shot_holes_a_plank_and_a_grazing_one_splits_it() -> void:
 	WoodFracture.finish()
 	DressTear.finish()
 	await physics_frames(3)
-	print("  square: holes %d, carved %s, cracked %s; grazing: holes %d, cracked %s, split its length %s, drawn torn %s" % [
-			sq.holes.size(), sq.voxels != null, WoodFracture.cracked(sq), gr.holes.size(), WoodFracture.cracked(gr),
+	print("  %s square: holes %d, carved %s, cracked %s; grazing: holes %d, cracked %s, split its length %s, drawn torn %s" % [
+			table, sq.holes.size(), sq.voxels != null, WoodFracture.cracked(sq), gr.holes.size(), WoodFracture.cracked(gr),
 			WoodFracture.split_at(gr) > -INF, DressTear.torn(gr)])
 	check((not sq.holes.is_empty() or sq.voxels != null) and not WoodFracture.cracked(sq), "square on: a hole, no split")
 	check(WoodFracture.cracked(gr) and gr.holes.is_empty(), "grazing: split along its grain, no neat hole")
 	var torn := gr.drawn_node()
-	check(DressTear.torn(gr) and torn.mesh != null and (torn.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TANGENT) != 0,
-			"the split shows (its plank's mesh cut along it), its tangents made again for the normal map")
+	check(DressTear.torn(gr) and torn.mesh != null and (not normal or (torn.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_TANGENT) != 0),
+			"%s: the split shows (its plank's mesh cut along it), its tangents made again for a normal map" % table)
+	t.queue_free()
+	t2.queue_free()
+	await physics_frames(2)
 
 
 ## Sean (#1921): a man falling on a table cracks its planks, they split at their joints, a leg can
@@ -282,15 +312,17 @@ func test_a_square_shot_holes_a_plank_and_a_grazing_one_splits_it() -> void:
 ## (the round card table) beside: what broke, split, cracked.
 func test_a_man_dropped_on_the_table() -> void:
 	var rows := {}
-	for id: StringName in [&"card_table", TABLE]:
+	for id: StringName in [&"card_table", TABLES[0], TABLES[1]]:
 		for v: float in [1.5, 3.0, 6.0]:
 			rows["%s %.1f" % [id, v]] = await _drop(id, v)
-	var soft: Dictionary = rows["%s 1.5" % TABLE]
-	var mid: Dictionary = rows["%s 3.0" % TABLE]
-	var hard: Dictionary = rows["%s 6.0" % TABLE]
-	check((soft.snapped as Array).is_empty(), "a slump onto it breaks nothing")
-	check(not (mid.split as Array).is_empty() or not (mid.cracked as Array).is_empty(), "at 3 m/s its planks crack or split")
-	check(not (hard.snapped as Array).is_empty() or hard.loose, "at 6 m/s something of it breaks")
+	for table: StringName in TABLES:
+		var soft: Dictionary = rows["%s 1.5" % table]
+		var mid: Dictionary = rows["%s 3.0" % table]
+		var hard: Dictionary = rows["%s 6.0" % table]
+		check((soft.snapped as Array).is_empty(), "%s: a slump onto it breaks nothing" % table)
+		check(not (mid.split as Array).is_empty() or not (mid.cracked as Array).is_empty(), "%s: at 3 m/s its planks crack or split" % table)
+		check(not (hard.snapped as Array).is_empty() or hard.loose, "%s: at 6 m/s something of it breaks" % table)
+	var TABLE: StringName = TABLES[0]
 	# The same table in our card table's oak (is the difference its timber or its 44 mm planks?), and in
 	# oak with a period top's 25 mm planks (the fix note's: the top's underside kept, the apron under it).
 	var oak := PropKit.definition(TABLE).duplicate(true)
@@ -355,7 +387,12 @@ func _drop(prop: StringName, speed: float) -> Dictionary:
 ## drawn): kicked short of breaking they crack in their record; a crack isn't drawn on a shaped member
 ## until it runs its length (then its mesh is cut along it, DressTear). Printed for the sheet.
 func test_turned_spindles_and_legs_crack() -> void:
-	var c := await _place(CHAIR)
+	for set: Array in SETS:
+		await _turned(set[0])
+
+
+func _turned(chair: StringName) -> void:
+	var c := await _place(chair)
 	var sp := _m(c, "spindle2")
 	var leg := _m(c, "leg_front_r")
 	var r1 := WoodFracture.blow(sp, sp.global_position, Vector3.FORWARD, 30.0, 60.0)
@@ -363,8 +400,10 @@ func test_turned_spindles_and_legs_crack() -> void:
 	WoodFracture.finish()
 	DressTear.finish()
 	await physics_frames(3)
-	print("  a spindle struck: cracked %s, split %s, torn drawn %s (%s); a front leg: cracked %s, split %s, torn drawn %s" % [
-			WoodFracture.cracked(sp), WoodFracture.split_at(sp) > -INF, DressTear.torn(sp), r1.keys(),
+	print("  %s: a spindle struck: cracked %s, split %s, torn drawn %s (%s); a front leg: cracked %s, split %s, torn drawn %s" % [
+			chair, WoodFracture.cracked(sp), WoodFracture.split_at(sp) > -INF, DressTear.torn(sp), r1.keys(),
 			WoodFracture.cracked(leg), WoodFracture.split_at(leg) > -INF, DressTear.torn(leg)])
 	check(WoodFracture.takes(sp) and WoodFracture.takes(leg), "turned oak takes cracks like any kit wood")
-	check(WoodFracture.cracked(sp) or WoodFracture.cracked(leg), "struck, they crack")
+	check(WoodFracture.cracked(sp) or WoodFracture.cracked(leg), "%s: struck, they crack" % chair)
+	c.queue_free()
+	await physics_frames(2)

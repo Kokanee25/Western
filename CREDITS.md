@@ -82,7 +82,9 @@ adds its own lines.
   (`assets/props/models/saloon_chair_v2*`, `assets/props/kit/saloon_chair_v2.json`) and the square card
   table v3, variant 04, on its 2K pine atlas (`saloon_table_v3_04.glb`, `saloon_table_v3_*.png`,
   `assets/props/kit/saloon_table_v3.json`). Their READMEs: all meshes, maps and previews original to the
-  work, no external art, no third-party asset licence.
+  work, no external art, no third-party asset licence. Its revision after the fix note, the oiled set
+  (chair v3, table v4, variant 04; `saloon_chair_v3*`, `saloon_table_v4*` and their kit files), made by
+  ChatGPT, 2026-12, from the same original work (the Studio's `Props/Furniture/OiledSet/`).
 
 ## Motion (the gameplay session)
 
