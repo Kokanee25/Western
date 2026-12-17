@@ -24,4 +24,6 @@ before the last E. **Not right yet:** the crash is no louder than the frenzy bef
 of each, -11.4 and -11.2 dB). Two fixes tried (the frenzy's touch at 0.8; the forearms rolled over 40 ms,
 not one spike), and the limiter levels them both times. It should still stand out by its sound (low,
 wide, ringing, the snap), not its level. Next, if wanted: let the crash clip the limiter's ceiling on
-purpose, or the frenzy down a further 3 dB. Not yet heard.
+purpose, or the frenzy down a further 3 dB.
+
+**Heard** (Sean, 2026-12-17): "Hahaha fantastic". Kept as it is; the crash wasn't raised.
