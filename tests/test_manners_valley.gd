@@ -126,7 +126,10 @@ func test_a_knocked_chair_is_carried_back() -> void:
 	check(chair.has_meta(&"home"), "where it stands, noted")
 	var home: Transform3D = chair.get_meta(&"home", chair.global_transform)
 	var p := _player()
-	p.global_position = chair.global_position + chair.global_basis.z.normalized() * 1.2
+	# Beside it, on the open floor (#1752: 1.2 m along its facing put you under the card table, its top 0.76 m up
+	# and the next chair's seat 0.3 m off; in one order of the physics' bodies you were pressed down through the
+	# boards, fell, broke your back and woke six hours on, the man carrying it put away by the clock's jump).
+	p.global_position = chair.global_position + chair.global_basis.x.normalized() * 1.2
 	_face(p, chair.global_position)
 	await physics_frames(60)  # (the table's men see you there)
 	Events.deed.emit(p, &"damage", null, chair.global_position)

@@ -827,7 +827,7 @@ func _claim_hold() -> void:
 			cast.append(m)
 	hold = SceneHold.claim(self, {"label": &"sheriff_dies", "cast": cast,
 			"centre": _local(data.get("hold_at", [3.5, 6.0])), "radius": float(data.get("hold_m", 9.0)),
-			"breaks": [&"shot", &"hit"]})
+			"breaks": [&"shot", &"hit"], "cast_give_way": false})  # (the lead walks him to his place: #1752)
 	hold.broken.connect(_on_hold_broken)
 
 

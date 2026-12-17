@@ -1,13 +1,14 @@
 name: Keep PRs current
 
-# #1410 (Sean, 2026-12-01): when main moves, each open claude/ PR that no longer merges and whose only
-# conflicts are in union-merged files (the status logs, the lanes' notes, the parts index:
-# tools/pr_current.py's UNION, .gitattributes) gets main merged in and pushed with the repo secret
-# PR_BOT_TOKEN, so its "Test and build" runs as for any push. Without that secret its session is asked to
-# merge main in itself (#1592: a push made with the workflow's own token gets the PR's build held for a
-# person's approval, and a held build keeps auto-merge from firing). A real conflict gets one comment
-# naming the files; with auto-merge set, on its issue too and one line in the session log (#1550). PRs
-# that still merge are left alone (no minutes spent).
+# #1410 (Sean, 2026-12-01; #1976, 2026-12-17): when main moves, each open claude/ PR from this repo that no
+# longer merges and whose only conflicts are in union-merged files (the status logs, the lanes' notes, the
+# parts index: tools/pr_current.py's UNION, .gitattributes) is merged with main. If it has auto-merge set
+# (its session has ended) the merge is pushed with the repo secret PR_BOT_TOKEN, so its "Test and build"
+# runs as for any push and auto-merge lands it, and the PR gets one line saying so. Without that secret, or
+# without auto-merge, its session is asked to merge main in itself (#1592: a push made with the workflow's
+# own token starts no build, or one held for a person's approval, and a held build keeps auto-merge from
+# firing). A real conflict gets one comment naming the files; with auto-merge set, on its issue too and one
+# line in the session log (#1550). Forks' PRs are skipped; PRs that still merge are left alone.
 # A PR that opens already conflicted is found by the half-hourly schedule (#1592): GitHub blocks
 # pull_request_target on public repos by default since 2026-12-02 (every such run ended in
 # startup_failure), and a conflicted PR gets no pull_request runs. Every live run is main's copy of
@@ -95,6 +96,8 @@ jobs:
       - name: What it would do
         env:
           GH_TOKEN: ${{ github.token }}
+          # Only whether the secret exists, so the summary says whether the live run would push (#1976).
+          PUSH_TOKEN: ${{ secrets.PR_BOT_TOKEN != '' }}
         run: |
           cp tools/pr_current.py tools/pr_red.py "$RUNNER_TEMP/"
           python3 "$RUNNER_TEMP/pr_current.py" --dry-run

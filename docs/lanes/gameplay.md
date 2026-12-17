@@ -103,12 +103,17 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
   (`step_shared`); the Windows smoke unpacks with `7z` (#1815); soak "held" is `StructureMember.held_nodes()` (#924);
   a man who can't leave tries another way, then sits 90 s (`_leave_failed`, #924); a stuck line names what blocks him.
-- **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592) pushes only with `PR_BOT_TOKEN`.
+- **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592, #1976) pushes union-only merges to auto-merge PRs only with `PR_BOT_TOKEN`, not set yet (#2014).
 
 ## Traps
 - A collapse that changes with test order: Jolt's body-id order (#1357, #1755). A man down: log `take_blow` (#1364).
 - A red only CI shows: `tools/run_shard.py --replay-shard=K --run=<id>` (#1412); never `--help` (it runs all).
 - E is `interact`, never `shove` (V, #1868), in tests and scripts (`key E`, #1970). E's reach: carry 1.4 m, knock 1.8 m; indoors `floor_under`, not `ground` (#1726).
+- A collapse that changes with test order: Jolt solves in body-id order and reuses freed ids (#1357, #1755);
+  put inside furniture you fall through the floor in one order (#1752).
+- A man down for no reason: log his `take_blow`s (#1364).
+- A red only CI shows: `python3 tools/run_shard.py --replay-shard=K --run=<id>` (#1412, `--repeat=N`); #1568, #1676.
+- E is `interact`, never `shove` (V, #1868), in tests and playthrough scripts (`key E`, #1970). Mind E's reach (carry 1.4 m, knock 1.8 m); indoors `floor_under`, never `ground` (#1726).
 - A `-s` script can't build a structure (autoloads): probe through a test or the bridge; it must `load()` GameQuit.
 - Never measure two games at once. `--deterministic` keeps the workers' merges off: threaded crashes need runs without it.
 - After merging main: `godot --headless --import` (a new class_name breaks every script). A `.gd` copy under `build/`
