@@ -304,6 +304,7 @@ func _physics_process(delta: float) -> void:
 ## At the barred door: his bluff as you come up, the kicks adding up (`_on_kick`), in when it's open.
 func _barred_step(p: Player) -> void:
 	door_leaf()  # (hung as a door the boot finds: PlayerShove.door_leaf_of)
+	_door_was_open = _door_was_open or door_open()
 	var off := _flat(p.global_position, hideout._shack_door(0.0))
 	# (#1874, 6.9) Joe first, as it's gone quiet: what's to do.
 	if not _spoken.has("joe_barred") and kicks == 0 and _flat(p.global_position, joe.global_position) < float(data.get("joe_says_m", 30.0)):
@@ -433,7 +434,10 @@ func _on_kick(info: Dictionary) -> void:
 	if not _in_doorway(at):
 		_wrong_wall(at)
 		return
-	if door_open():
+	# (The kick that bursts it finds it open already: PlayerShove's door takes it before this is told.)
+	var was_open := _door_was_open
+	_door_was_open = _door_was_open or door_open()
+	if was_open:
 		# Already in (#2011: five kicks after it gave each said "The door gives." again, under PlayerShove's "It
 		# doesn't give. Your foot does: bruised." off the jamb: the player couldn't tell it was open): said, once a while.
 		if t - _open_told_t > float(data.get("open_told_s", 6.0)):
@@ -468,11 +472,14 @@ func _on_kick(info: Dictionary) -> void:
 	var p := player()
 	forced_by = "kick"
 	prompt(String(_prompts().get("gives", "")), 3.0)  # (over the kick's own "it holds")
+	_door_was_open = true
 	Events.noise.emit(hideout._shack_door(0.0), 30.0, &"crash", p)
 	_note("the door gives: %s" % [leaf.kick.how if leaf and leaf.kick else {}])
 
 
 var _open_told_t := -INF
+## The door open as of the last kick or tick (a kick at the doorway after that isn't the one that gave it).
+var _door_was_open := false
 
 
 ## A kick at `speed` m/s as a share of a sound standing kick (the shove's own kick_speed): its
