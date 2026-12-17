@@ -23,7 +23,8 @@ static var _raw := {}
 ## The member's own mesh `src` (drawn by a node at `xf` in the member's space) with what's carved out of it:
 ## `outer` and `inner` the carver's two surfaces (member space), `size` the member's box, `voxels` its
 ## VoxelMember (for pieces off the box). Null when it can't be cut (no mesh, a channel it can't carry).
-static func cut(src: Mesh, xf: Transform3D, outer: Array, inner: Array, size: Vector3, voxels: Object) -> ArrayMesh:
+## `layer`: a dress layer laid over it (baize, KitProp): a piece stays where there's wood just under it.
+static func cut(src: Mesh, xf: Transform3D, outer: Array, inner: Array, size: Vector3, voxels: Object, layer := false) -> ArrayMesh:
 	if src == null or src.get_surface_count() == 0:
 		return null
 	var cell: Vector3 = voxels.cell_size() if voxels else Vector3.ONE * 0.015625
@@ -44,7 +45,7 @@ static func cut(src: Mesh, xf: Transform3D, outer: Array, inner: Array, size: Ve
 			return null
 		var made := arrays
 		if not iv.is_empty():
-			made = _cut_surface(arrays, fmt, xf, boxes, cell, size, masks, voxels)
+			made = _cut_surface(arrays, fmt, xf, boxes, cell, size, masks, voxels, layer)
 		if made.is_empty():
 			continue
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, made, [], {}, fmt & _CUSTOM_FMT_BITS)
@@ -154,7 +155,7 @@ static func _masks(outer: Array, lo: Vector3, hi: Vector3, cell: Vector3, size: 
 ## through each of the carving's `boxes` (member space), then the pieces over wood that's gone dropped. Indexed; every channel
 ## the source has, in the source's space.
 static func _cut_surface(arrays: Array, fmt: int, xf: Transform3D, boxes: Array[AABB], cell: Vector3, size: Vector3,
-		masks: Dictionary, voxels: Object) -> Array:
+		masks: Dictionary, voxels: Object, layer := false) -> Array:
 	var src_v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var nv := src_v.size()
 	# Every channel as floats, one row a vertex: [slot, width, offset].
@@ -241,7 +242,7 @@ static func _cut_surface(arrays: Array, fmt: int, xf: Transform3D, boxes: Array[
 		var p1 := pm[idx[t + 1]]
 		var p2 := pm[idx[t + 2]]
 		var g := (p0 + p1 + p2) / 3.0
-		if _stays(g, (p1 - p0).cross(p2 - p0), boxes, cell, size, h, masks, voxels):
+		if _stays(g, (p1 - p0).cross(p2 - p0), boxes, cell, size, h, masks, voxels, layer):
 			keep.append_array([idx[t], idx[t + 1], idx[t + 2]])
 	if keep.is_empty():
 		return []
@@ -389,18 +390,27 @@ static func _before(p: Vector3, q: Vector3) -> bool:
 
 ## Whether a piece (its middle `g`, its normal's direction `nrm`, member space) is over wood still there.
 static func _stays(g: Vector3, nrm: Vector3, boxes: Array[AABB], cell: Vector3, size: Vector3, h: float, masks: Dictionary,
-		voxels: Object) -> bool:
+		voxels: Object, layer := false) -> bool:
 	var near := false
 	for box: AABB in boxes:
 		near = near or box.has_point(g)
 	if not near:
 		return true  # away from anything carved
 	var half := size * 0.5
-	if absf(g.x) > half.x + h * 0.5 or absf(g.y) > half.y + h * 0.5 or absf(g.z) > half.z + h * 0.5:
+	if not layer and (absf(g.x) > half.x + h * 0.5 or absf(g.y) > half.y + h * 0.5 or absf(g.z) > half.z + h * 0.5):
 		return true  # outside the member's box (a model past it): nothing was carved there
 	if nrm.length_squared() < 1e-20:
 		return false  # (a sliver of nothing)
 	var n := nrm.normalized()
+	if layer:
+		# A layer over it (either way its faces wind): wood within two cells under it, along its normal.
+		if voxels == null:
+			return true
+		for d: Vector3 in [n, -n]:
+			var under: PackedFloat32Array = voxels.runs(g, d, h * 2.0)
+			if under.size() >= 2 and under[0] <= h * 1.9:
+				return true
+		return false
 	var a := 0 if absf(n.x) >= absf(n.y) and absf(n.x) >= absf(n.z) else (1 if absf(n.y) >= absf(n.z) else 2)
 	var s := signf(n[a])
 	if absf(n[a]) > 0.95 and absf(g[a] - s * half[a]) < cell[a] * 0.25:

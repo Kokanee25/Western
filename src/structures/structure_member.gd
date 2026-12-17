@@ -888,6 +888,16 @@ func apply_voxel_mesh(m: Array) -> void:
 	if skin != null:
 		mi.mesh = skin
 		mi.transform = src[1]
+		# Its dress layers (baize glued on, KitProp #805) holed with it: a piece over carved wood goes.
+		for c in mi.get_children():
+			if c is MeshInstance3D and String(c.name).begins_with("Dress") and (c as MeshInstance3D).mesh != null:
+				var d := c as MeshInstance3D
+				if not d.has_meta(&"carve_src"):
+					d.set_meta(&"carve_src", [d.mesh, d.transform])
+				var ds: Array = d.get_meta(&"carve_src")
+				var cut_dress := CarvedSkin.cut(ds[0], src[1] * (ds[1] as Transform3D), m[0], m[1], size, voxels, true)
+				if cut_dress != null:
+					d.mesh = cut_dress
 	else:
 		# (No mesh of its own it can cut: the carver's box, in its wood, as before #2020.)
 		var frame := mi.transform

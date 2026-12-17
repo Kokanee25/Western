@@ -150,7 +150,8 @@ static func _covers(arrays: Array, xf: Transform3D, p: Vector3, a: int) -> bool:
 
 ## One member shot through at `at` (its own space): its look kept, its texels where they were, a hole
 ## where the ball went, the hole's faces raw wood. `what` names it in the checks.
-func _check_kept(m: StructureMember, at: Vector3, what: String) -> void:
+## Returns where the hole is (the middle of the cell it went through, in the member's space).
+func _check_kept(m: StructureMember, at: Vector3, what: String) -> Vector3:
 	at[CarvedSkin._order(m.size)[2] as int] = 0.0  # (through its thinnest way)
 	m.grounded = true  # (held where it is: it's its look on trial, not its fall)
 	m.realise()
@@ -188,6 +189,7 @@ func _check_kept(m: StructureMember, at: Vector3, what: String) -> void:
 		# The hole's faces sit in the hole (the member's space): their middle near where the ball went.
 		var box := (mi.transform * inner.transform) * inner.mesh.get_aabb()
 		check(box.grow(0.01).has_point(at), "%s: the hole's faces are where the hole is (%s, the hole at %s)" % [what, box, at])
+	return c
 
 
 func test_a_library_wall_board_keeps_its_look() -> void:
@@ -232,7 +234,42 @@ func test_the_card_tables_plank_keeps_its_look() -> void:
 	await physics_frames(1)
 	check(m != null, "the card table has its middle top board")
 	if m:
-		await _check_kept(m, Vector3(0.03, 0.0, 0.1), "the card table's plank")
+		var c: Vector3 = await _check_kept(m, Vector3(0.03, 0.0, 0.1), "the card table's plank")
+		# Its baize (a dress layer glued on, KitProp) holed with it, the rest of it where it was.
+		var mi := m.drawn_node()
+		var felt: MeshInstance3D = null
+		for k in mi.get_children():
+			if k is MeshInstance3D and String(k.name).begins_with("Dress"):
+				felt = k
+		check(felt != null and felt.has_meta(&"carve_src"), "the card table's plank: its baize was cut with it")
+		if felt and felt.has_meta(&"carve_src"):
+			var a := CarvedSkin._order(m.size)[2] as int
+			var xf: Transform3D = mi.transform * felt.transform
+			var was := MemberMesh.arrays_of(felt.get_meta(&"carve_src")[0])
+			var now := MemberMesh.arrays_of(felt.mesh)
+			var away := c
+			away[CarvedSkin._order(m.size)[0] as int] += 0.15
+			check(_covers(was, xf, c, a) and not _covers(now, xf, c, a), "the baize has the hole through it (before %s, after %s)" % [_covers(was, xf, c, a), _covers(now, xf, c, a)])
+			check(_covers(now, xf, away, a), "the baize is whole away from the hole")
+			# Round the hole, cell by cell: the baize is there just where the board's top under it is.
+			var cell: Vector3 = m.voxels.cell_size()
+			var b := (a + 1) % 3
+			var e := (a + 2) % 3
+			var d := Vector3.ZERO
+			d[a] = 1.0
+			var wrong := 0
+			for i in range(-4, 5):
+				for j in range(-4, 5):
+					var p := c
+					p[b] += i * cell[b]
+					p[e] += j * cell[e]
+					var wood := false
+					for s: float in [1.0, -1.0]:
+						var r: PackedFloat32Array = m.voxels.runs(p + d * s * (m.size[a] * 0.5 + 0.002), -d * s, cell[a] * 1.5)
+						wood = wood or r.size() >= 2
+					if wood != _covers(now, xf, p, a):
+						wrong += 1
+			check(wrong == 0, "the baize is cut just where the wood under it went (%d of 81 cells wrong)" % wrong)
 
 
 func test_a_mesh_kit_props_board_keeps_its_atlas() -> void:
