@@ -104,6 +104,7 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
           SINCE: ${{ steps.last.outputs.since }}
         run: |
+          python3 tools/check_shell.py || exit 1   # every bash step parses (#2010)
           python3 tools/test_select.py --check > check.log || { cat check.log; exit 1; }
           git log -1 --format=%B "$HEAD" | grep -qF '[full]' && FULL=true
           if [ "$FULL" = true ]; then

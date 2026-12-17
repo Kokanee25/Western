@@ -246,6 +246,7 @@ func _physics_process(delta: float) -> void:
 		_aid_step(p, delta)
 	if ending == "" and state in [&"barred", &"down", &"in", &"knife", &"ask"]:
 		_kett_tend_step(p, delta)
+		_kett_dying_step(p)
 	_store_step(p)
 	_bound_step()
 	_warning_step()
@@ -1550,6 +1551,22 @@ func _kett_holds_the_ride(p: Player, delta: float) -> bool:
 ## Seconds the ride's been held at the horses with him (#1966: only there, not on the walk down).
 var _kett_held_s := 0.0
 var _kett_warned_carried := false
+
+
+## A dying Kett said once before the ending (#2010: the hideout's, `NoJusticeHideout.kett_dying_key`); the walk
+## down has its own (`_kett_watch`).
+var _dying_check_t := -INF
+
+
+func _kett_dying_step(p: Player) -> void:
+	if t - _dying_check_t < 1.0:
+		return
+	_dying_check_t = t
+	var key := NoJusticeHideout.kett_dying_key(hideout, kett, p, float(data.get("kett_dying_s", 60.0)))
+	if key != "":
+		kett.set_meta(&"dying_told", true)
+		prompt(String(_prompts().get(key, _prompts().get("kett_dying", ""))), 5.0)
+		_note("Kett dying: told (%s)" % key)
 
 
 ## His bleeding on the walk down and at the horses (#1966): whether he'd last is looked at each second;

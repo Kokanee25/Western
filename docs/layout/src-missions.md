@@ -172,7 +172,10 @@
   the shack at the alarm and bars him in). The alarm: a man sees you or Joe, hears a shot, or is hit
   (`started`: opened by your or Joe's shot, `Events.shot_fired`). Ends `after` the crew are out and Kett's
   settled. Facts nojustice.hideout, started, kett (holed_up / dead_outside / down_outside / dead_inside), crew,
-  seen, joe. valley_bench spot `hideout` (`--no-hideout-act`). Its end starts the cabin (`next_act`).
+  seen, joe. valley_bench spot `hideout` (`--no-hideout-act`). Its end starts the cabin (`next_act`). #2010
+  (`test_no_justice_screen_truth.gd`): a ball counts as shot after he quit (`quit_dead`) only if fired `quit_seen_s`
+  after (`quit_before_shot`, the ball's `age`); a Kett who'd bleed out within `kett_dying_s` is said once (`kett_dying_key`,
+  `dies_within`; his meta `dying_told`, the cabin's before the walk too); Kett's meta `carry_hint`.
 - **No Justice's cabin** (#966, step 4; `src/missions/no_justice_cabin.gd`, `NoJusticeCabin`, an `Act`; data
   `config/moments/no_justice_cabin.json`, lines from the script's cabin, back and fight.mine;
   `tests/test_no_justice_cabin.gd`): takes the hideout's act (`opts.hideout`: its shack, Kett, Joe, bodies), or
