@@ -23,9 +23,10 @@ const MID := Vector3(7.35, 1.35, 2.7)
 const VIEWS := {
 	# Both sets from ~3 m, from the front windows into the room (the stove's behind them).
 	"pair_3m": [Vector3(7.35, 2.35, 0.5), Vector3(7.35, 1.2, 3.1)],
-	# Both from ~11 m: saloon B's own `bar` camera (render_frame.gd), behind the bar's far end, turned onto them
-	# (the stage's drop, the stair and the gallery hide them from the room's other places).
-	"pair_far": [Vector3(1.2, 2.65, 12.3), Vector3(7.35, 1.2, 2.7)],
+	# Further off, from ~10 m: not found. Inside, the stage's drop, the stair, the gallery and the posts hide
+	# the front room from past ~5 m (tried: the bar's far end, the gallery's corner, the back by the piano);
+	# from Main Street through the windows the run never finished (nor a GPU job at the bar's far end).
+	"pair_far": [Vector3(6.6, 2.35, -8.5), Vector3(7.35, 1.2, 2.7)],
 	# Each at 1 m, the same angle: the near chair, the table's corner and top.
 	"close_ours": [OURS + Vector3(0.75, 1.0, -0.55), OURS + Vector3(0.0, 0.62, 0.15)],
 	"close_theirs": [THEIRS + Vector3(0.75, 1.0, -0.55), THEIRS + Vector3(0.0, 0.62, 0.15)],
