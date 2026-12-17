@@ -129,9 +129,20 @@ func test_a_ball_already_coming_isnt_shooting_a_man_whod_quit() -> void:
 ## Fault 3: the lever worked on a loaded rifle throws a live round out (true of the 1873): the count is
 ## right and the screen says so, with what's left.
 func test_a_live_round_thrown_out_is_said() -> void:
-	var street: Node3D = load("res://scenes/test_street.tscn").instantiate()
+	# A bare room (a floor and Harlan), not the old street (#1753).
+	var street := Node3D.new()
 	add_child(street)
-	var player: Player = street.get_node(^"Player")
+	var ground := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(20, 1, 20)
+	shape.shape = box
+	ground.add_child(shape)
+	ground.position.y = -0.5
+	street.add_child(ground)
+	var player: Player = load("res://scenes/player.tscn").instantiate()
+	street.add_child(player)
+	player.global_position = Vector3.ZERO
 	await physics_frames(5)
 	var seen: Array = []
 	player.wounds.shown.connect(func(s: String) -> void: seen.append(s))
