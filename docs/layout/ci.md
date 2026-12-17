@@ -89,8 +89,9 @@
   opens conflicted; #1592: GitHub blocks `pull_request_target` on public repos since 2026-12-02, every run a
   `startup_failure`), main's copy, same-repo `claude/` only, each PR GitHub says won't merge whose only
   conflicts are `UNION` files (status, lanes, PARTS, parts; kept in step with `.gitattributes`, checked by
-  `--self-test`) gets main merged in and pushed with the secret `PR_BOT_TOKEN`, so the PR's build runs as for
-  any push. Without that secret it comments (`<!-- pr-current: union@HEAD -->`; with auto-merge, the issue
+  `--self-test`) gets main merged in; with auto-merge set (#1976: its session has ended) it's pushed with the secret
+  `PR_BOT_TOKEN`, so the PR's build runs as for any push and auto-merge lands it, and the PR gets one line
+  (`<!-- pr-current: pushed -->`). Without that secret, or without auto-merge, it comments (`<!-- pr-current: union@HEAD -->`; with auto-merge, the issue
   and session log too) asking the session to merge main in: a push made with GITHUB_TOKEN gets the PR's
   `pull_request` run held at `action_required`, and since about 2026-12-05 a held run keeps auto-merge from firing
   even with the required checks green on a dispatched run (#1599, #1602; deleting the held run doesn't free it).

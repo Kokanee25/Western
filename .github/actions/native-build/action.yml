@@ -58,7 +58,7 @@ runs:
           -e CARGO_HOME=/cargo -e RUSTUP_HOME=/rustup -e PATH=/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
           -v "$HOME/.cargo:/cargo" -v "$HOME/.rustup:/rustup" -v "$PWD/addons/saltcreek_native:/w" -w /w \
           "$IMAGE" bash -euo pipefail -c '
-            # The mirror can be mid-sync or the container's DNS slow to come up (#2010): retry, and never
+            # The mirror can be mid-sync or the container DNS slow to come up (#2010): retry, and never
             # go on without the C linker and the certificates (cargo then fails on its index, not here).
             for try in 1 2 3 4 5; do
               if apt-get -o Acquire::Retries=3 update -qq >/dev/null && \

@@ -129,7 +129,7 @@
   into a man, `steer()` turns your walk round him at `squeeze_pace` (a brush: his look, `cloth_*`, a bump); no
   headway for `nudge_after_s`, `nudge()` (take_push, a stagger; not V's shove, no `shove` deed) and his grumble
   (TownBarks `give_way.nudge`/`give_way.rude`); the `rude_after`-th in `rude_window_s` is a `rude` deed and the
-  regard's `manners_jostle`. Meta on a man: `hostile`, `drunk`, `busy`, `no_give_way`. Tests `test_give_way.gd`
+  regard's `manners_jostle`. Meta on a man: `hostile`, `drunk`, `busy`, `no_give_way`; a man held by a `SceneHold` claimed with `cast_give_way: false` stands (#1752). Tests `test_give_way.gd`
   (Doc in his doorway, a packed saloon B door to bar). #1987 (`test_no_justice_arrest_walk.gd`): the squeeze goes
   round a man away from where he's stepping (his spot, or how he's moved since asked: Joe's own brain steps him) and
   where the way goes on (`_goes_on`), the other side once if pinned on the world (`_on_the_world`); pressed to a wall
