@@ -1,0 +1,76 @@
+pod: 0s packages
+pod: 11s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4000, 550.144.03, 16376 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-eglcore.so.550.144.03
+libnvidia-encode.so.1
+libnvidia-fbc.so.1
+libnvidia-glcore.so.550.144.03
+libnvidia-glsi.so.550.144.03
+libnvidia-glvkspirv.so.550.144.03
+libnvidia-gpucomp.so.550.144.03
+libnvidia-ml.so.1
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.550.144.03
+libnvidia-pkcs11.so.550.144.03
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.550.144.03
+libnvidia-tls.so.550.144.03
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4206869 (1.3.277)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 550.144.03
+	apiVersion         = 4206869 (1.3.277)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 550.144.03
+## cpu
+112
+model name	: AMD EPYC 7453 28-Core Processor
+pod: 12s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 14s screen :42 up
+pod: 14s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 20s the request
+> @godot --path . --rendering-driver vulkan -s res://experiments/prop_lab/chatgpt_furniture/render_valley.gd -- --out=/job/out/night --night --size=1280x720 --set=v4 --views=pair_3m,close_theirs,chair_theirs,broken_ours,broken_theirs  (185.2 s)
+RESULT saved /job/out/night/pair_3m_night.png (3093 draws)
+RESULT saved /job/out/night/close_theirs_night.png (4115 draws)
+RESULT saved /job/out/night/chair_theirs_night.png (3490 draws)
+RESULT ValleySaloonCardTable16: square top_r1 holes 1 carved true; grazed top_c split true torn true
+RESULT ChatgptSaloonTableV40: square plank_2 holes 1 carved true; grazed plank_3 split true torn true
+RESULT saved /job/out/night/broken_ours_night.png (2014 draws)
+RESULT saved /job/out/night/broken_theirs_night.png (2185 draws)
+> @godot --path . --rendering-driver vulkan -s res://experiments/prop_lab/chatgpt_furniture/render_valley.gd -- --out=/job/out/cpu --night --cpu --set=v4 --views=pair_3m,close_theirs  (104.1 s)
+RESULT pair_3m_night both: render CPU median 6.45 ms here (4.20 at Sean's, x0.65), 3089 draws, 3129 objects
+RESULT pair_3m_night ours: render CPU median 6.78 ms here (4.40 at Sean's, x0.65), 3091 draws, 3131 objects
+RESULT pair_3m_night theirs: render CPU median 6.49 ms here (4.22 at Sean's, x0.65), 3108 draws, 3146 objects
+RESULT close_theirs_night both: render CPU median 8.23 ms here (5.35 at Sean's, x0.65), 4150 draws, 4335 objects
+RESULT close_theirs_night ours: render CPU median 8.22 ms here (5.35 at Sean's, x0.65), 4139 draws, 4321 objects
+RESULT close_theirs_night theirs: render CPU med
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --scene=night --no-ablate --seconds=20 --out=/job/out/bench_ours.json  (192.8 s)
+== night: avg 55.19 ms (18 fps), p99 64.16 ms, max 271.0 ms; render cpu 13.17 ms, draw calls 9045, objects in frame 10920
+   main thread: process 3.00 ms, physics 10.50 ms a frame (1.00 ticks, 1200 frames)
+   budget (ms at 3.25 GHz): people 3.22/4.0  physics 1.04/2.0  structures 0.57/1.0  fire_effects 0.00/2.0  render_cpu 8.56/4.0 OVER  else 22.48/1.0 OVER  total 35.87/14.0 OVER
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --scene=night --no-ablate --seconds=20 --stand-in=chair:saloon_chair_v3,card_table:saloon_table_v4 --out=/job/out/bench_theirs.json  (205.0 s)
+== night: avg 62.91 ms (16 fps), p99 86.99 ms, max 285.5 ms; render cpu 14.93 ms, draw calls 10845, objects in frame 12744
+   main thread: process 3.01 ms, physics 10.52 ms a frame (1.00 ticks, 1200 frames)
+   budget (ms at 3.25 GHz): people 3.21/4.0  physics 1.09/2.0  structures 0.57/1.0  fire_effects 0.00/2.0  render_cpu 9.70/4.0 OVER  else 26.32/1.0 OVER  total 40.89/14.0 OVER
+pod: 707s done (0)

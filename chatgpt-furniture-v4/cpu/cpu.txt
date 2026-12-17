@@ -1,0 +1,6 @@
+pair_3m_night both: render CPU median 6.45 ms here (4.20 at Sean's, x0.65), 3089 draws, 3129 objects
+pair_3m_night ours: render CPU median 6.78 ms here (4.40 at Sean's, x0.65), 3091 draws, 3131 objects
+pair_3m_night theirs: render CPU median 6.49 ms here (4.22 at Sean's, x0.65), 3108 draws, 3146 objects
+close_theirs_night both: render CPU median 8.23 ms here (5.35 at Sean's, x0.65), 4150 draws, 4335 objects
+close_theirs_night ours: render CPU median 8.22 ms here (5.35 at Sean's, x0.65), 4139 draws, 4321 objects
+close_theirs_night theirs: render CPU median 7.68 ms here (4.99 at Sean's, x0.65), 4132 draws, 4317 objects
