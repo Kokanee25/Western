@@ -1,0 +1,1 @@
+{"command": "@godot --path . --rendering-driver vulkan -s res://experiments/prop_lab/chatgpt_furniture/render_valley.gd -- --out=/job/out/night --night --size=1280x720 --views=pair_far", "reply": "RESULT saved /job/out/night/pair_far_night.png (2547 draws)", "secs": 148.3}
