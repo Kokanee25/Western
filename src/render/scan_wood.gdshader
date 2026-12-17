@@ -202,6 +202,16 @@ uniform vec3 furniture_dust : source_color = vec3(0.6, 0.56, 0.5);
 // constant isn't exact), and the hash turned that into jumps of many texels in the rasteriser's
 // triangles and blocks: the "weave", blocks and smudge of #721/#763 (the fresh scans' too).
 varying flat float v_seed;
+// Raw wood (#2020, gameplay: a shot's hole, a crack's torn faces, a chip; CarvedSkin.raw_material): the fresh
+// scan in the wood's new colour, its grain and end grain as the board's, darker toward the middle of the board's
+// thickness (`raw_inside` at `raw_deep_m` in from either face) and by `raw_dim` (a crack's own shadow); no age,
+// paint, wear or the world's layers. Its faces keep their own normals; a mesh without the board's channels
+// (a torn face's, a chip's) draws the scan along its UV in metres.
+uniform bool raw_cut = false;
+uniform float raw_dim : hint_range(0.0, 1.0) = 0.0;
+uniform float raw_inside : hint_range(0.0, 1.0) = 0.6;
+uniform float raw_deep_m = 0.008;
+varying float v_raw_depth;
 varying float v_face;
 varying vec2 v_m;        // metres along and across the face it shows
 varying float v_across;  // -1..1 across a long face
@@ -271,16 +281,20 @@ void vertex() {
 		VERTEX.y += sign(CUSTOM0.z) * joint_close;
 		VERTEX.z -= CUSTOM0.z > 0.0 ? sign(VERTEX.z) * joint_close * 0.25 : 0.0;
 	}
+	v_raw_depth = c1.z * 0.5 - abs(VERTEX.z);
 	VERTEX.z += dz;
 	VERTEX.y += dy;
 	// The long faces' normals from the displacement's slope (z = f(x, y)); a shaped board keeps its own.
 	v_shaped = step(9.5, c2.w);
-	if (CUSTOM0.w < 0.5 && v_shaped < 0.5) {
+	if (CUSTOM0.w < 0.5 && v_shaped < 0.5 && !raw_cut) {
 		float fx = (bow * -2.0 * a + twist * w) * 2.0 / L;
 		float fy = (cup * 2.0 * w + twist * a) * 2.0 / W;
 		NORMAL = normalize(vec3(-fx, -fy, 1.0) * sign(NORMAL.z));
 	}
 	vec3 t = CUSTOM0.w > 0.5 && CUSTOM0.w < 1.5 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+	if (raw_cut) {
+		t = abs(NORMAL.x) > 0.7 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+	}
 	TANGENT = t;
 	BINORMAL = cross(NORMAL, t);
 	v_seed = seed;
@@ -433,6 +447,11 @@ void fragment() {
 			grain_hp = dot(col, vec3(0.333)) / max(dot(textureLod(albedo_a2, uv2, 6.0).rgb * a2_gain, vec3(0.333)), 0.01);
 		}
 	}
+	// Raw wood (#2020): the fresh scan as it is here, set over everything at the end (`raw_cut`).
+	vec3 raw_col = col * tint_new * (1.0 + value_jitter * variety * rnd(seed, 31.0))
+			* (1.0 - raw_dim) * mix(1.0, raw_inside, smoothstep(0.0, raw_deep_m, v_raw_depth));
+	float raw_rough = clamp(rough + 0.15, 0.3, 1.0);
+	vec3 raw_n = normalize(vec3(nrm.xy * normal_strength, max(nrm.z, 0.2)));
 	// Saw arcs: centred off one edge every ~0.9 m along the board, rings 5 mm apart.
 	if (saw_marks > 0.0 && face < 0.5 && bisect >= 5) {
 		float kseg = floor(v_m.x / 0.9);
@@ -1037,6 +1056,13 @@ void fragment() {
 	float top_dull = wear_m3 ? furniture * smoothstep(0.6, 0.9, v_wnormal.y) * (0.35 + 0.5 * smoothstep(0.2, 1.0, ag)) : 0.0;
 	CLEARCOAT = edge_face ? (wear_m3 ? 0.0 : mix(0.0, 0.4 * varnish, furniture)) : (1.0 - 0.5 * top_dull) * varnish * (1.0 - smoothstep(0.5, 1.0, wear)) * (1.0 - 0.85 * by_joint) * (1.0 - 0.8 * fdust) * coat_left;
 	CLEARCOAT_ROUGHNESS = mix(0.06, 0.55, clamp(wear + ag * 0.25 + rings + dull * 0.6 + top_dull, 0.0, 1.0));
+	if (raw_cut) {
+		ALBEDO = clamp(raw_col, 0.0, 1.0);
+		ROUGHNESS = raw_rough;
+		SPECULAR = 0.3;
+		NORMAL_MAP = raw_n * 0.5 + 0.5;
+		CLEARCOAT = 0.0;
+	}
 	// The wear context's masks in false colour (wear_layers.gdshaderinc's wear_debug): debug only.
 	if (wear_debug > 0) {
 		vec3 glow;

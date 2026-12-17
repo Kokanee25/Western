@@ -869,35 +869,50 @@ func restore_holes(list: Array) -> void:
 	_report_damage()
 
 
-## The worker's mesh: drawn and solid as carved. The outside keeps the member's own material; the
-## carved faces are fresh-cut wood.
+## The worker's mesh: drawn and solid as carved. The outside is the member's own mesh as built, in its
+## own material and texture, with what's carved cut out of it (CarvedSkin, #2020: the carver's box in
+## WoodMaterials' wood was a different plank); the carved faces are raw wood, drawn in the board's frame.
 func apply_voxel_mesh(m: Array) -> void:
 	realise()
 	if m.size() < 3 or has_meta(&"snapped") or consumed or pieces.is_empty() or not is_instance_valid(pieces[0][0]):
 		return
 	var mi := pieces[0][0] as MeshInstance3D
-	if mi.mesh and mi.mesh.has_meta(&"board_frame"):
-		# A material library board (#765, #788) is drawn in its own frame by its own shader: carved,
-		# it's the member's box in the member's space, in its wood's texel material.
+	# What it was built as, kept on its node from the first carve: [mesh, its place in the member].
+	if not mi.has_meta(&"carve_src"):
+		PropKit.own_board(mi)  # (a shared board's own mesh first, #1246)
+		mi.set_meta(&"carve_src", [mi.mesh, mi.transform])
+	var src: Array = mi.get_meta(&"carve_src")
+	var skin: ArrayMesh = null
+	if not (m[0] as Array).is_empty() or not (m[1] as Array).is_empty():
+		skin = CarvedSkin.cut(src[0], src[1], m[0], m[1], size, voxels)
+	if skin != null:
+		mi.mesh = skin
+		mi.transform = src[1]
+	else:
+		# (No mesh of its own it can cut: the carver's box, in its wood, as before #2020.)
 		var frame := mi.transform
 		mi.transform = Transform3D()
-		mi.material_override = WoodMaterials.get_material(drawn_wood(), hash(member_id))
-		for c in mi.get_children():  # (its dress layers stay where they were: KitProp, #805)
-			if c is Node3D and String(c.name).begins_with("Dress"):
-				(c as Node3D).transform = frame * (c as Node3D).transform
-	var mesh := ArrayMesh.new()
-	if not (m[0] as Array).is_empty():
-		mesh = MemberMesh.made(m[0])  # (its arrays kept: RubbleRest joins it without a read back)
-	mi.mesh = mesh
+		if mi.mesh and mi.mesh.has_meta(&"board_frame"):
+			mi.material_override = WoodMaterials.get_material(drawn_wood(), hash(member_id))
+			for c in mi.get_children():  # (its dress layers stay where they were: KitProp, #805)
+				if c is Node3D and String(c.name).begins_with("Dress"):
+					(c as Node3D).transform = frame * (c as Node3D).transform
+		mi.mesh = MemberMesh.made(m[0]) if not (m[0] as Array).is_empty() else ArrayMesh.new()
 	var inner := mi.get_node_or_null(^"Carved") as MeshInstance3D
 	if inner == null:
 		inner = MeshInstance3D.new()
 		inner.name = "Carved"
 		inner.material_override = _fresh_material()
 		mi.add_child(inner)
+	# The hole's faces as a board: the library board's own frame and values (they bend with its warp),
+	# else the member's box as one (CarvedSkin.box_frame).
+	var lib := (src[0] as Mesh) != null and (src[0] as Mesh).has_meta(&"board_frame") and skin != null
+	var frame: Transform3D = src[1] if lib else CarvedSkin.box_frame(size)
+	inner.transform = mi.transform.affine_inverse() * frame
 	var carved := ArrayMesh.new()
 	if not (m[1] as Array).is_empty():
-		carved.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, m[1])
+		var board: Array = CarvedSkin.board_of(MemberMesh.arrays_of(src[0])) if lib else []
+		carved.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, CarvedSkin.inner(m[1], frame, size, board), [], {}, CarvedSkin.INNER_FORMAT)
 	inner.mesh = carved
 	# Standing, it's solid as carved (a channel lets a ball through); as rubble it keeps its box
 	# (a moving body can't be a concave shape).
@@ -909,22 +924,32 @@ func apply_voxel_mesh(m: Array) -> void:
 
 
 ## `dim` (0-1): darkened by that much (#1921: a crack's torn faces, in its own shadow and never as bright as
-## a clean saw cut; WoodFracture's `fresh_dim`). The colour itself is art's (`VoxelDamageTuning.fresh_wood`).
+## a clean saw cut; WoodFracture's `fresh_dim`). Wood (#2020): raw wood in the realistic look, the library
+## shader's `raw_cut` from the member's own library material, else its wood's (CarvedSkin.raw_material).
+## Stone: art's colour (`VoxelDamageTuning.fresh_stone`) on the texel grid, as before.
 func _fresh_material(dim := 0.0) -> Material:
+	if not is_masonry():
+		return CarvedSkin.raw_material(_lib_look(), dim)
 	var key := "%s|%.2f" % [wood, dim] if dim > 0.0 else String(wood)
 	if not _fresh.has(key):
 		var t := voxel_damage_tuning()
-		var stone := is_masonry()
-		var base := t.fresh_stone if stone else t.fresh_wood
-		if wood == &"dark_trim":
-			base = base.darkened(0.25)
+		var base := t.fresh_stone
 		if dim > 0.0:
 			base = base.darkened(dim)
-		var mat := PixelArt.material(_fresh_texture(base, not stone, hash(wood)))
+		var mat := PixelArt.material(_fresh_texture(base, false, hash(wood)))
 		# Cube faces far smaller than a texel: light each where it is (texel_grid.gdshaderinc).
 		mat.set_shader_parameter(&"cube_faces", true)
 		_fresh[key] = mat
 	return _fresh[key]
+
+
+## The library material its raw wood is drawn from: its own when it's drawn by the library's shader
+## (a library board, a kit prop's lib: look), else its wood's nearest (CarvedSkin.lib_for).
+func _lib_look() -> ShaderMaterial:
+	var mat: Material = drawn_material() if resting() or get_child_count() > 0 else null
+	if mat is ShaderMaterial and (mat as ShaderMaterial).shader == Structure.WOOD_SHADER:
+		return mat as ShaderMaterial
+	return CarvedSkin.lib_for(drawn_wood())
 
 
 ## Fresh-cut wood (or stone): a small tile of close shades, grain running along u for wood. Made
