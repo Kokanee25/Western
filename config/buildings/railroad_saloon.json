@@ -18,7 +18,7 @@
   "now": 1882
  },
  "lot": {
-  "_doc": "valley.json town.extras 'second_saloon' (centre [-42, -62], 12 x 9 m: x -48..-36, z -66.5..-57.5), between Back Street (z -54.25..-48.15) and the tracks, by the stock pens and the team track. The building on the lot's west half, its back wall on the lot's back line; 30 ft runs 0.14 m past the lot's front edge into the 3.25 m verge before Back Street (no walk on Back Street). Its east front corner is the origin. The outside stair stands on the lot's west edge (x -47.92); the 3.5 m yard east holds the empty kegs, the privy and the way round to the pens.",
+  "_doc": "valley.json town.extras 'second_saloon' (centre [-42, -62], 12 x 9 m: x -48..-36, z -66.5..-57.5), between Back Street (z -54.25..-48.15) and the tracks, by the stock pens and the team track. The building on the lot's west half, its back wall on the lot's back line; 30 ft runs 0.14 m past the lot's front edge into the 3.25 m verge before Back Street (no walk on Back Street). Its east front corner is the origin. The outside stair climbs the back gable from the yard's corner (#1752); the 3.5 m yard east holds the empty kegs, the privy and the way round to the pens.",
   "valley_lot": "second_saloon",
   "walk": false,
   "side": "north",
@@ -45,7 +45,7 @@
   "footprint_with_stair": [
    -3.5,
    0.0,
-   8.382,
+   7.315,
    10.294
   ]
  },
@@ -575,7 +575,7 @@
    ]
   },
   {
-   "_doc": "The west side, the outside stair's: two windows before the stair's foot, one small one under the eaves upstairs (the 4 ft knee wall).",
+   "_doc": "The west side (the outside stair's until #1752 moved it to the back gable): two windows, one small one under the eaves upstairs (the 4 ft knee wall).",
    "id": "stair",
    "line": [
     [
@@ -642,36 +642,36 @@
  ],
  "stairs": [
   {
-   "_doc": "THE ONLY WAY UP: the outside stair up the west wall past the back corner to a landing behind the back wall and the upstairs door in the back gable. 17 risers of 7.5 in, 10 in treads, 3 ft 6 in wide, open on its outer side with a pole rail; three lines of posts under it. On Payday Night the two men go up it with a saw in the morning; Joe watches from it; the crowd jams it when the floor goes.",
+   "_doc": "THE ONLY WAY UP: the outside stair along the back gable, from the yard's corner west up to a landing behind the back wall and the upstairs door in the gable (#1752, Sean's A on #1988: it ran up the west wall under the eave, 1.13 m clear at its head). 17 risers of 7.5 in, 10 in treads, 3 ft 4 in wide (the landing's deck), open on its outer side with a pole rail; two lines of posts under it. On Payday Night the two men go up it with a saw in the morning; Joe watches from it; the crowd jams it when the floor goes.",
    "id": "outside",
    "head": [
-    7.315,
-    9.194
+    4.95,
+    9.214
    ],
-   "dir": "+z",
-   "width": 1.067,
+   "dir": "+x",
+   "width": 1.02,
    "from": 0.0,
    "to": "upper",
    "risers": 17,
    "going": 0.254,
-   "rail": "+x",
+   "rail": "+z",
    "wood": "weathered_pine",
    "posts": [
     [
-     8.332,
-     6.53
+     2.286,
+     9.264
     ],
     [
-     7.435,
-     6.53
+     2.286,
+     10.184
     ],
     [
-     8.332,
-     7.93
+     3.686,
+     9.264
     ],
     [
-     7.435,
-     7.93
+     3.686,
+     10.184
     ]
    ]
   },
@@ -710,7 +710,7 @@
  ],
  "balconies": [
   {
-   "_doc": "the outside stair's landing behind the back wall: from the stair's head (west, past the wall's end) to the door in the back gable; it roofs the back door under it. Three beams across it on posts, its joists along the wall over them (a stair's stringers on a beam, never a joist).",
+   "_doc": "the outside stair's landing behind the back wall: from the stair's head (its east end) to the door in the back gable; it roofs the back door under it. Two beams across it on posts, its joists along the wall over them (a stair's stringers on a beam, never a joist).",
    "id": "landing",
    "wood": "weathered_pine",
    "post": [
@@ -737,14 +737,6 @@
     [
      6.65,
      10.214
-    ],
-    [
-     8.302,
-     9.274
-    ],
-    [
-     8.302,
-     10.214
     ]
    ],
    "beams": [
@@ -767,16 +759,6 @@
       6.65,
       10.214
      ]
-    ],
-    [
-     [
-      8.302,
-      9.274
-     ],
-     [
-      8.302,
-      10.214
-     ]
     ]
    ],
    "ledgers": [],
@@ -785,7 +767,7 @@
      "rect": [
       4.95,
       9.214,
-      8.382,
+      6.725,
       10.234
      ],
      "joists": "x"
@@ -798,27 +780,17 @@
       10.254
      ],
      [
-      8.342,
+      6.685,
       10.254
      ]
     ],
     [
      [
-      8.342,
+      6.685,
       9.194
      ],
      [
-      8.342,
-      10.254
-     ]
-    ],
-    [
-     [
-      4.99,
-      9.194
-     ],
-     [
-      4.99,
+      6.685,
       10.254
      ]
     ]
