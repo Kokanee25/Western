@@ -1,0 +1,88 @@
+pod: 0s packages
+pod: 38s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4000, 595.112.13, 15352 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland2.so.1
+libnvidia-egl-xcb.so.1
+libnvidia-egl-xlib.so.1
+libnvidia-eglcore.so.595.112.13
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-glcore.so.595.112.13
+libnvidia-glsi.so.595.112.13
+libnvidia-glvkspirv.so.595.112.13
+libnvidia-gpucomp.so.595.112.13
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so.4
+libnvidia-nvvm70.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.595.112.13
+libnvidia-present.so.595.112.13
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.595.112.13
+libnvidia-sandboxutils.so.1
+libnvidia-tileiras.so.595.112.13
+libnvidia-tls.so.595.112.13
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 595.112.13
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 595.112.13
+## cpu
+80
+model name	: Intel(R) Xeon(R) Gold 6133 CPU @ 2.50GHz
+pod: 39s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 42s screen :42 up
+pod: 42s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 53s the request
+> @godot --path . --rendering-driver vulkan -s res://experiments/prop_lab/chatgpt_furniture/render_valley.gd -- --out=/job/out/night --night --size=1280x720  (489.0 s)
+RESULT saved /job/out/night/pair_3m_night.png (2938 draws)
+RESULT saved /job/out/night/pair_10m_night.png (3165 draws)
+RESULT saved /job/out/night/close_ours_night.png (2587 draws)
+RESULT saved /job/out/night/close_theirs_night.png (2865 draws)
+RESULT saved /job/out/night/close_theirs_flat_night.png (2869 draws)
+RESULT saved /job/out/night/chair_ours_night.png (2795 draws)
+RESULT saved /job/out/night/chair_theirs_night.png (2733 draws)
+RESULT ValleySaloonCardTable16: square top_r1 holes 0 carved false; grazed top_c split true torn true
+RESULT ChatgptSaloonTableV30: square plank_2 holes 1 carve
+> @godot --path . --rendering-driver vulkan -s res://experiments/prop_lab/chatgpt_furniture/render_valley.gd -- --out=/job/out/cpu --night --cpu --views=pair_3m,pair_10m,close_theirs  (138.5 s)
+RESULT pair_3m_night both: render CPU median 7.16 ms here (4.65 at Sean's, x0.65), 2936 draws, 2970 objects
+RESULT pair_3m_night ours: render CPU median 7.38 ms here (4.80 at Sean's, x0.65), 2937 draws, 2971 objects
+RESULT pair_3m_night theirs: render CPU median 8.23 ms here (5.35 at Sean's, x0.65), 2954 draws, 2989 objects
+RESULT pair_10m_night both: render CPU median 7.96 ms here (5.18 at Sean's, x0.65), 3216 draws, 3277 objects
+RESULT pair_10m_night ours: render CPU median 7.31 ms here (4.75 at Sean's, x0.65), 3187 draws, 3250 objects
+RESULT pair_10m_night theirs: render CPU median 8.17 ms 
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --scene=night --no-ablate --seconds=20 --out=/job/out/bench_ours.json  (318.0 s)
+== night: avg 88.97 ms (11 fps), p99 135.31 ms, max 3862.3 ms; render cpu 22.77 ms, draw calls 8298, objects in frame 10166
+   main thread: process 4.95 ms, physics 15.63 ms a frame (1.00 ticks, 1200 frames)
+   budget (ms at 3.25 GHz): people 4.83/4.0 OVER  physics 0.97/2.0  structures 1.02/1.0 OVER  fire_effects 0.00/2.0  render_cpu 14.80/4.0 OVER  else 36.21/1.0 OVER  total 57.83/14.0 OVER
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --scene=night --no-ablate --seconds=20 --stand-in=chair:saloon_chair_v2,card_table:saloon_table_v3 --out=/job/out/bench_theirs.json  (317.5 s)
+== night: avg 85.89 ms (12 fps), p99 144.24 ms, max 587.2 ms; render cpu 21.68 ms, draw calls 9004, objects in frame 10872
+   main thread: process 5.38 ms, physics 13.62 ms a frame (1.00 ticks, 1200 frames)
+   budget (ms at 3.25 GHz): people 3.80/4.0  physics 1.08/2.0  structures 1.09/1.0 OVER  fire_effects 0.00/2.0  render_cpu 14.09/4.0 OVER  else 35.77/1.0 OVER  total 55.83/14.0 OVER
+pod: 1316s done (0)
