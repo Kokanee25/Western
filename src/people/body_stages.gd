@@ -448,6 +448,22 @@ static func regard_of(pid: StringName, dead: String) -> String:
 
 
 ## How the town speaks of him: his card's `called` if it's short (Mr. Peck), else his name, else "the dead man".
+## What the town calls him, from his card's `called` ("Mr. Peck", "Rufe", "Mr. Hollis"): its first part
+## (before a ";", " (", ",", " by ", " to " or " at "), quotes off; "" where that isn't a name a man would say
+## of him ("the barkeep", "nobody says", a sentence). #2003: the town's news and the undertaker called
+## Lyman Peck "the townsman".
+static func called_of(id: String) -> String:
+	var c := String(card(id).get("called", ""))
+	for cut: String in [";", " (", ",", " by ", " to ", " at "]:
+		c = c.get_slice(cut, 0)
+	c = c.strip_edges().trim_prefix("'").trim_suffix("'").strip_edges()
+	var low := c.to_lower()
+	if c == "" or c.length() > 20 or low.begins_with("the ") or low.begins_with("nobody") or low.begins_with("ma'am") \
+			or low in ["sheriff", "reverend"]:
+		return ""
+	return c
+
+
 func short_name(dead: String) -> String:
 	var called := String(card(dead).get("called", ""))
 	if called != "" and called.length() <= 24 and not ";" in called:
