@@ -163,7 +163,7 @@ func test_you_open_fire_and_the_red_shirt_bars_himself_in() -> void:
 	await physics_frames(10)
 	await _open_fire(m)
 	check_eq(StoryState.get_fact("nojustice.started"), "opened", "you started it")
-	check(_all_lines().has("Somebody's out there!") or _all_lines().has("Riders! On the hill!"), "the alarm called (%s)" % [_all_lines()])
+	check(_all_lines().has("Somebody's out there!") or _all_lines().has("There! On the hill!"), "the alarm called (%s)" % [_all_lines()])
 	var ran := await wait_until(func() -> bool: return m.kett_state != "", 60 * 3)
 	check(ran, "Kett breaks (%s)" % m.result())
 	check(_all_lines().has("Kett! Where you going? Kett, you yellow son of a bitch!"), "yelled after")

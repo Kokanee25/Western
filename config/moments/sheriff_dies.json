@@ -27,6 +27,7 @@
   "room_wait_s": 15.0,
   "answer_s": 25.0,
   "hold_s": 2.0,
+  "hold_m_cot": 2.2,
   "hold_wait_s": 12.0,
   "cps": 13.0,
   "gap_min_s": 2.6,
@@ -71,6 +72,7 @@
     "go": "The doctor's: east along Main Street, past the hotel.",
     "follow": "Follow him in.",
     "hold": "Hold E: hold him down while Doc works.",
+    "hold_closer": "Closer: to the cot's side to hold him down.",
     "answer": "Nod or shake your head (move your view).",
     "badge": "Doc pins the sheriff's badge on your coat.",
     "pistol": "The sheriff's revolver is yours. H: draw it."

@@ -223,6 +223,7 @@ func _impact(b: Bullet, hit: Dictionary, remaining: float) -> float:
 			b.passed[victim] = true
 		if b.shooter and victim:
 			victim.set_meta(&"last_hit_by", b.shooter)
+			victim.set_meta(&"wounded_by", b.shooter)  # (a push doesn't change this one, #2011)
 			Events.deed.emit(b.shooter, &"hit", victim, hit.position)
 		if res.exit != null:
 			var exit_point: Vector3 = res.exit

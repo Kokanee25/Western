@@ -228,6 +228,8 @@ func _physics_process(delta: float) -> void:
 	if _missions_t < MISSIONS_POLL_S:
 		return
 	_missions_t = 0.0
+	if SaveGame.load_waits():
+		return  # (a save coming in, #2001: no act starts on the fresh valley's clock before the save's is on)
 	if missions_due.is_empty():
 		if not _near_acts.is_empty() and Missions.on() and (ride == null or ride.state == &"idle"):
 			near_step(&"walked")

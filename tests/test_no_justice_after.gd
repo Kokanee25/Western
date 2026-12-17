@@ -112,7 +112,8 @@ func test_bound_before_joe_asks_the_screen_says_so_and_never_goes_quiet() -> voi
 	check(m.kett_brain.arrested_by == p, "bound (%s)" % m.result())
 	check(_shown_has("Kett's bound. He follows you"), "the bind's confirmed on screen (%s)" % [shown.slice(-4)])
 	await physics_frames(10)
-	check(_shown_has("Kett's bound. Joe's coming."), "the screen says Joe's coming (%s)" % [shown.slice(-4)])
+	# (#2011: what's true of Joe, by you: 40 m off at the bind, not yet seen coming.)
+	check(_shown_has("Kett's bound. Joe's") and _shown_has(" m off, "), "the screen says where Joe is (%s)" % [shown.slice(-4)])
 	check(said.any(func(s: Array) -> bool: return s[0] == "kett" and String(s[1]).begins_with("Well, Deputy?")), "Kett's word at once (%s)" % [said.slice(-3)])
 	var quiet := 0.0
 	var longest := 0.0

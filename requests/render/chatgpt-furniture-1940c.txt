@@ -1,0 +1,4 @@
+# #1940, the third: the far view at a man's eye from the bar room's back (the second's gallery camera saw the floor only
+# under the gallery), by lamplight.
+@godot --path . --rendering-driver vulkan -s res://experiments/prop_lab/chatgpt_furniture/render_valley.gd -- --out=$OUT/night --night --size=1280x720 --views=pair_far
+@post 1940

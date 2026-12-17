@@ -9,7 +9,10 @@
   write, timed), `differences(a, b, tol, tol_m, skip)`. `VERSION`, `MIGRATIONS` (version -> Callable).
   `pending` / `load_slot(tree, slot)` (#1148: read, `GameReset.load_save` clears the world's statics and
   puts the story back, reloads; `ValleyWorld._load_pending` applies it under a black cover once the folk
-  are in, `LOAD_AFTER_FRAMES`, and skips the command line's mission starts), `last_load`.
+  are in, `LOAD_AFTER_FRAMES`, and skips the command line's mission starts), `last_load`. `load_waits()`: a
+  load under way (pending, `coming_in` or `loading`): no story scene, burial or act starts then (the day book's
+  story steps, `BodyStages.step`, ValleyWorld's Missions poll; #2001: the sheriff's scene started on the fresh
+  valley's noon and FolkSave freed its cast). Test with a real save: `test_day_two_reload.gd`.
 - `src/player/player_sleep.gd` — **`PlayerSleep`** (`player.sleep`, #1148): E at a bed (group `beds`:
   SpecBuilding puts every `use: sleep` use point there) fades out, `DayCycle.pass_hours` to `WAKE_HOUR`
   (`hours_to_dawn`), `Events.hours_passed(h, &"sleep")` (your mending, townsfolk's wounds), the town

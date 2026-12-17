@@ -21,7 +21,7 @@
       "needs": {"!nolaw.murder": true},
       "hours": [22.0, 2.0],
       "flag": "no_law",
-      "sets": ["nolaw.murder", "nolaw.seen_from", "nolaw.witnessed", "nolaw.followed", "nolaw.carried_earl", "nolaw.earl_died", "nolaw.earl", "nolaw.carry", "nolaw.up", "nolaw.knocked"]
+      "sets": ["nolaw.murder", "nolaw.seen_from", "nolaw.witnessed", "nolaw.followed", "nolaw.carried_earl", "nolaw.earl_died", "nolaw.earl", "nolaw.carry", "nolaw.up", "nolaw.knocked", "nolaw.lay_asked"]
     },
     {
       "id": "day_one",
@@ -38,7 +38,7 @@
       "needs": {"nolaw.murder": "done", "!nolaw.sheriff": true},
       "hours": [7.5, 19.5],
       "flag": "sheriff_dies",
-      "sets": ["nolaw.morning", "nolaw.sheriff", "nolaw.deputy", "nolaw.revolver", "nolaw.acting", "nolaw.accepted"]
+      "sets": ["nolaw.morning", "nolaw.sheriff", "nolaw.deputy", "nolaw.revolver", "nolaw.acting", "nolaw.accepted", "nolaw.gone_told", "nolaw.funeral_told"]
     },
     {
       "id": "funeral",

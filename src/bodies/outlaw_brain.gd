@@ -705,12 +705,17 @@ func _on_deed(actor: Node, kind: StringName, deed_target: Node, _at: Vector3) ->
 const WATCH_IT_EVERY := 20.0
 
 
-func _provoked(by: Node) -> void:
+## A friend's round cussed only if it hit him or passed this close (m; #2011: "Mind where you're aiming!" again
+## and again over a crossfire's misses at a couple of metres, with nobody of theirs hit).
+const WATCH_IT_NEAR_M := 0.75
+
+
+func _provoked(by: Node, close := true) -> void:
 	if by == null or by == body or not (by is Player or by is HumanBody):
 		return
 	if crew.is_mate(by):
 		# A friend's stray round: he cusses him, he doesn't fight him.
-		if can_say() and crew.may_say(&"watch_it", _now, WATCH_IT_EVERY):
+		if close and can_say() and crew.may_say(&"watch_it", _now, WATCH_IT_EVERY):
 			say(&"watch_it")
 		return
 	relations.provoke(by)
@@ -807,7 +812,7 @@ func _on_near_miss(person: Node, shooter: Node, distance: float, _at: Vector3, _
 	if mood == Mood.SURRENDERED:
 		_scare(0.05, &"near miss")
 		return
-	_provoked(shooter)
+	_provoked(shooter, distance <= WATCH_IT_NEAR_M)
 
 
 func _on_hit(info: Dictionary) -> void:

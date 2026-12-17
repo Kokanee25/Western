@@ -346,12 +346,16 @@ func _step(delta: float) -> void:
 		if vf.room and vf.room.lit():
 			also.append(StringName(String(vf.room.d.get("lights", "saloon"))))
 		vf.lights.show_book(vf.book, h, also)
-	_maybe_bit(h)
-	_maybe_murder(h)
-	_carry_step()
-	_morning_step(h)
-	_funeral_step(h)
-	_dead_step(h)
+	# A save coming in (#2001): the story's back but the clock is still the fresh valley's noon and the
+	# town not yet the save's. No scene starts on it (the sheriff's ran at "12:00" with a cast the load
+	# then freed); they're asked on the first look after, on the save's own clock.
+	if not SaveGame.load_waits():
+		_maybe_bit(h)
+		_maybe_murder(h)
+		_carry_step()
+		_morning_step(h)
+		_funeral_step(h)
+		_dead_step(h)
 	_talk_step()
 	_chat_step()
 

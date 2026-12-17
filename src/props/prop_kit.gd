@@ -55,6 +55,9 @@ const MODELS_DIR := "res://assets/props/models/"
 static var _defs := {}
 static var _made := {}
 static var _model_parts := {}
+## A bench's stand-ins (#1940, perf_bench's --stand-in): a kit prop spawned as `id` built from another kit
+## file's definition, its id kept (every chair in the valley ChatGPT's, to cost a full saloon of them).
+static var stand_ins := {}
 
 
 static func path_of(id: StringName) -> String:
@@ -96,7 +99,7 @@ static func ids() -> Array[StringName]:
 static func spawn(id: StringName, structure_id := &"") -> KitProp:
 	var p := KitProp.new()
 	p.kit_id = id
-	p.definition = definition(id)
+	p.definition = definition(stand_ins.get(id, id))
 	var n: int = _made.get(id, 0)
 	_made[id] = n + 1
 	p.variant = n
