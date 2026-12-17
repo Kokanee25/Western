@@ -1,0 +1,9 @@
+# #1940 follow-up: ChatGPT's oiled set (chair v3, table v4) beside ours in saloon B, in the valley, by lamplight
+# (21:30): both sets from 3 m, theirs at 1 m, its chair, both tables after a square shot and a grazing one
+# (render_valley.gd --set=v4); the render CPU and draws of two views; then perf_bench's valley night as built
+# and with every chair and card table in the valley the oiled set's.
+@godot --path . --rendering-driver vulkan -s res://experiments/prop_lab/chatgpt_furniture/render_valley.gd -- --out=$OUT/night --night --size=1280x720 --set=v4 --views=pair_3m,close_theirs,chair_theirs,broken_ours,broken_theirs
+@godot --path . --rendering-driver vulkan -s res://experiments/prop_lab/chatgpt_furniture/render_valley.gd -- --out=$OUT/cpu --night --cpu --set=v4 --views=pair_3m,close_theirs
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --scene=night --no-ablate --seconds=20 --out=$OUT/bench_ours.json
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --scene=night --no-ablate --seconds=20 --stand-in=chair:saloon_chair_v3,card_table:saloon_table_v4 --out=$OUT/bench_theirs.json
+@post 1940

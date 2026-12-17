@@ -9,10 +9,11 @@ extends SceneTree
 ## light, for these views.
 ##
 ##   xvfb-run -a godot --path . --rendering-driver vulkan -s res://experiments/prop_lab/chatgpt_furniture/render_valley.gd -- \
-##       --out=DIR [--views=a,b] [--night] [--day] [--size=1280x720] [--cpu]
+##       --out=DIR [--views=a,b] [--night] [--day] [--size=1280x720] [--cpu] [--set=v4]
 ##
 ## --day / --night: only the day's (15.5) or the lamplight's (21.5) views. --cpu: no pictures; each view's
-## render CPU and draws, ours alone and then theirs alone (the other set hidden).
+## render CPU and draws, ours alone and then theirs alone (the other set hidden). --set=v4: the oiled set
+## after the fix note (chair v3, table v4) in theirs' place.
 ## Untyped where it names game classes: -s scripts compile before autoloads.
 
 ## Saloon B's space (x from its east corner, z back from Main Street, the floor at 0.95).
@@ -48,6 +49,8 @@ var hours := [DAY, NIGHT]
 var size := Vector2i(1280, 720)
 var cpu := false
 var ours: Array = []
+var chair_id := &"saloon_chair_v2"
+var table_id := &"saloon_table_v3"
 var theirs: Array = []
 
 
@@ -66,6 +69,9 @@ func _initialize() -> void:
 			size = Vector2i(int(p[0]), int(p[1]))
 		elif a == "--cpu":
 			cpu = true
+		elif a == "--set=v4":
+			chair_id = &"saloon_chair_v3"
+			table_id = &"saloon_table_v4"
 	_run.call_deferred()
 
 
@@ -111,11 +117,11 @@ func _run() -> void:
 			ours.append(n)
 	# Theirs, beside it.
 	var furnish: Node3D = b.get(&"_furnish")
-	theirs.append(_spawn(furnish, b, &"saloon_table_v3", THEIRS, 15.0))
+	theirs.append(_spawn(furnish, b, table_id, THEIRS, 15.0))
 	for k in 4:
 		var a := deg_to_rad(15.0 + 90.0 * k)
 		var off := Vector3(sin(a), 0.0, cos(a)) * 0.85
-		theirs.append(_spawn(furnish, b, &"saloon_chair_v2", THEIRS + off, rad_to_deg(atan2(-off.x, -off.z))))
+		theirs.append(_spawn(furnish, b, chair_id, THEIRS + off, rad_to_deg(atan2(-off.x, -off.z))))
 	var cam := Camera3D.new()
 	cam.name = "FrameCamera"
 	cam.far = 900.0
@@ -184,8 +190,8 @@ func _spawn(furnish: Node3D, b: Node3D, id: StringName, at: Vector3, yaw: float)
 ## Theirs with its normal maps off (or back on).
 func _flat(on: bool) -> void:
 	var PM = load("res://src/props/prop_models.gd")
-	for m in ["saloon_chair_v2", "saloon_table_v3"]:
-		PM.pbr(m).normal_enabled = not on
+	for m in [String(chair_id), String(table_id)]:
+		PM.pbr(m).normal_enabled = not on and PM.pbr(m).normal_texture != null
 
 
 func _show(which: String) -> void:
@@ -202,7 +208,7 @@ func _break(b: Node3D, valley: Node3D) -> void:
 	var WF = load("res://src/structures/wood_fracture.gd")
 	var DT = load("res://src/structures/dress_tear.gd")
 	for pair: Array in [[ours, "top_r1", "top_c"], [theirs, "plank_2", "plank_3"]]:
-		var table = pair[0].filter(func(n): return n.get(&"kit_id") in [&"card_table", &"saloon_table_v3"])[0]
+		var table = pair[0].filter(func(n): return n.get(&"kit_id") in [&"card_table", table_id])[0]
 		var square = _member(table, pair[1])
 		var graze = _member(table, pair[2])
 		var top: float = square.global_position.y + square.size.y * 0.5

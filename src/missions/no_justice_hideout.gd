@@ -469,7 +469,9 @@ func _watch(g: Dictionary) -> void:
 	man.died.connect(func(c: StringName) -> void:
 		_note("%s dead" % g.name)
 		if g.get("quit", false):
-			_quit_died(g, c))
+			_quit_died(g, c)
+		else:
+			_bled_died(g, c))
 	brain.mood_changed.connect(func(mood: OutlawBrain.Mood) -> void:
 		if mood == OutlawBrain.Mood.SURRENDERED:
 			g["quit"] = true
@@ -548,6 +550,16 @@ func _quit_died(g: Dictionary, _cause: StringName) -> void:
 			prompt(String(_prompts().get("quit_dead", "{name}'s dead. He'd given up.")).replace("{name}", String(g.name)), 4.0)
 		return
 	_say(joe, line("quit_" + how).replace("{name}", String(g.name)))
+
+
+## A man still in it who bled out (#2011: Dutch died of blood loss in game 2 and nothing was said; a man shot dead
+## falls where you see it): said if you're within `quit_told_m`.
+func _bled_died(g: Dictionary, cause: StringName) -> void:
+	var p := player()
+	if done or cause != &"blood_loss" or p == null or not (g.man is HumanBody) \
+			or p.global_position.distance_to((g.man as HumanBody).global_position) > float(data.get("quit_told_m", 45.0)):
+		return
+	prompt(String(_prompts().get("crew_bled", "{name}'s dead. He bled out.")).replace("{name}", String(g.name)), 4.0)
 
 
 ## The alarm: the man who has it calls it (the script's), the rest go to it.
@@ -637,6 +649,7 @@ func _physics_process(delta: float) -> void:
 		&"fight":
 			_kett_step(delta)
 			_kett_dying_step()
+			crew_dying_step()
 			_kett_tend_step(p, delta)
 			_joe_aid_step(p, delta)
 			if done:
@@ -645,6 +658,7 @@ func _physics_process(delta: float) -> void:
 		&"after":
 			_kett_step(delta)
 			_kett_dying_step()
+			crew_dying_step()
 			_after_step(p)
 
 
@@ -818,6 +832,32 @@ func _kett_dying_step() -> void:
 		_note("Kett dying: told (%s)" % key)
 
 
+## #2011 (the screen-truth playtest: Boyd, Lew and Pete gave up and bled out with their hands up, nothing said till
+## they were dead): a man who's given up and would bleed out within `quit_dying_s` is said once, while you're within
+## `quit_told_m` of him, as Kett's `kett_dying` is (his meta `dying_told`). One man looked at a second.
+var _crew_check_t := -INF
+var _crew_check_i := 0
+
+
+func crew_dying_step() -> void:
+	if crew.is_empty() or t - _crew_check_t < 1.0:
+		return
+	_crew_check_t = t
+	_crew_check_i = (_crew_check_i + 1) % crew.size()
+	var g: Dictionary = crew[_crew_check_i]
+	var man := g.man as HumanBody
+	var p := player()
+	if not g.get("quit", false) or man == null or not is_instance_valid(man) or not man.physiology.alive \
+			or man.has_meta(&"dying_told") or p == null \
+			or p.global_position.distance_to(man.global_position) > float(data.get("quit_told_m", 45.0)):
+		return
+	if man.physiology.total_bleed_rate() <= 0.0 or not dies_within(man, float(data.get("quit_dying_s", 60.0))):
+		return
+	man.set_meta(&"dying_told", true)
+	prompt(String(_prompts().get("quit_dying", "{name}'s bleeding bad. He gave up; he'll not last long.")).replace("{name}", String(g.name)), 5.0)
+	_note("%s dying with his hands up: told" % g.name)
+
+
 ## What to say of a dying Kett ("" for nothing): already said, or he'd last `within_s` as he is.
 static func kett_dying_key(h: NoJusticeHideout, man: HumanBody, p: Player, within_s: float) -> String:
 	if man == null or not is_instance_valid(man) or not man.physiology.alive or man.has_meta(&"dying_told"):
@@ -945,7 +985,7 @@ func _approach_step(p: Player) -> void:
 			joe.face(p.global_position + Vector3.UP * 1.5)
 			_say_once(joe, "how")
 			_how_from = _flat(p.global_position, centre)
-			prompt(String(_prompts().get("choose", "")), 5.0)
+			prompt(String(_prompts().get("choose", "")), 8.0)
 		elif _spoken.has("how") and not _spoken.has("creep") and _flat(p.global_position, centre) < _how_from - float(data.get("creep_m", 6.0)):
 			_say_once(joe, "creep")  # (#1874, 6.7 B: creeping in, no shot yet)
 
@@ -1054,9 +1094,9 @@ func _kett_hit(_info: Dictionary) -> void:
 
 
 func _kett_dead() -> void:
-	# Who hit him last (the ball marks its man: Ballistics' `last_hit_by`).
-	if kett_killer == null and kett.has_meta(&"last_hit_by"):
-		kett_killer = kett.get_meta(&"last_hit_by")
+	# Who wounded him last (the ball marks its man: Ballistics' `wounded_by`; #2011: not who last touched him).
+	if kett_killer == null:
+		kett_killer = wounded_by(kett)
 	fact("nojustice.kett", kett_state)
 	if kett_state == DEAD_OUTSIDE and kett_killer == player() and joe.physiology.is_conscious():
 		_say_once(joe, "mine")
@@ -1064,6 +1104,20 @@ func _kett_dead() -> void:
 	# shack, and the screen said nothing): his death and how, on the screen when it comes.
 	_note("Kett dead (%s, %s)" % [kett_state, kett.physiology.cause_of_death])
 	prompt(kett_dead_line(), 6.0)
+
+
+## Who put the last wound in `man` (#2011, the screen-truth playtest: Kett bled out of your two thigh balls and Joe
+## said "Her mother'll ask who killed him. I'll tell her I did.": `last_hit_by` is also whoever last pushed him):
+## Ballistics' and the knife's `wounded_by`, else `last_hit_by`; null if neither's still about.
+static func wounded_by(man: Node) -> Node:
+	if man == null or not is_instance_valid(man):
+		return null
+	for k: StringName in [&"wounded_by", &"last_hit_by"]:
+		if man.has_meta(k):
+			var v: Variant = man.get_meta(k)
+			if v is Node and is_instance_valid(v):
+				return v as Node
+	return null
 
 
 ## Kett's death as the screen says it: the red shirt's dead, and how ("" for a cause it doesn't name).

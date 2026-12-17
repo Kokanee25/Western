@@ -27,7 +27,7 @@ func _run() -> void:
 	ground.position.y = -0.5
 	root.add_child(ground)
 	var PK = load("res://src/props/prop_kit.gd")
-	for id: StringName in [&"chair", &"saloon_chair_v2", &"card_table", &"saloon_table_v3"]:
+	for id: StringName in [&"chair", &"saloon_chair_v2", &"saloon_chair_v3", &"card_table", &"saloon_table_v3", &"saloon_table_v4"]:
 		# One first, so what's made once for every copy (the model's parts, the look) isn't counted.
 		var first = PK.spawn(id)
 		root.add_child(first)
@@ -39,7 +39,7 @@ func _run() -> void:
 		for i in n:
 			var p = PK.spawn(id)
 			root.add_child(p)
-			p.position = Vector3((i % 10) * 3.0, 0.0, float(i / 10) * 3.0 + (["chair", "saloon_chair_v2", "card_table", "saloon_table_v3"].find(String(id))) * 10.0)
+			p.position = Vector3((i % 10) * 3.0, 0.0, float(i / 10) * 3.0 + (["chair", "saloon_chair_v2", "saloon_chair_v3", "card_table", "saloon_table_v3", "saloon_table_v4"].find(String(id))) * 10.0)
 			made.append(p)
 		for i in 240:
 			await physics_frame
