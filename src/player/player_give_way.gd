@@ -459,7 +459,8 @@ func react_s(man: HumanBody) -> float:
 
 
 func _ask(man: HumanBody, way: Vector3) -> void:
-	if hostile(man):
+	# (A scene's man it walks to his places itself, #1752: he stands, gone round, as a hostile man is.)
+	if hostile(man) or SceneHold.keeps_place(man):
 		stats.refused += 1
 		aside[man] = {"t": -INF, "way": way, "spot": Vector3.INF, "refused": true, "pace": 0.0}
 		return
