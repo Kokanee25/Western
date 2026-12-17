@@ -35,6 +35,9 @@ var holes := 0
 var state_t := 0.0
 var _made: Array[Node] = []
 var _beats: Array = []
+## Joe's question said (the beat before the wait), and a nod or shake given since, before the prompt.
+var _early_from := false
+var _early := ""
 var _beat := 0
 var _next_t := 0.0
 var _waiting := false
@@ -60,6 +63,7 @@ var _look := Vector3.INF
 ## His walk's stuck clock (#1848): no nearer the point for `stuck_s`, he takes it as reached.
 var _walk_best := INF
 var _walk_still := 0.0
+var _walk_to := Vector3.INF  # the point `_walk_best` is the nearest to
 ## His line waiting on you out of earshot (#1848): he comes to you after `come_after_s`; the screen says
 ## so after `come_tell_s`.
 var _far_t := 0.0
@@ -302,6 +306,12 @@ func _office_step(p: Player, delta: float) -> void:
 		elif state_t > float(data.get("answer_s", 25.0)):
 			_answered("none")
 		return
+	if _early_from and near and _early == "":
+		# (#2016: his question's said: a nod or shake from then on counts, before the prompt's up, as
+		# the bedside oath's does; head movement before he asked it doesn't.)
+		var eg := gesture.feed(rad_to_deg(p.rotation.y), p.get_pitch_degrees(), delta)
+		if eg != &"":
+			_early = String(eg)
 	if t < _next_t or not near:
 		return
 	if _beat >= _beats.size():
@@ -309,6 +319,9 @@ func _office_step(p: Player, delta: float) -> void:
 	var b: Array = _beats[_beat]
 	_beat += 1
 	if b[0] == "wait":
+		if _early != "":
+			_answered(_early)
+			return
 		_waiting = true
 		gesture = HeadGesture.new()
 		state_t = 0.0
@@ -323,6 +336,9 @@ func _office_step(p: Player, delta: float) -> void:
 	var text := line(String(b[1]))
 	_say(who, text)
 	_next_t = t + _gap(text)
+	if _beat < _beats.size() and _beats[_beat][0] == "wait":
+		_early_from = true  # (the question)
+		gesture = HeadGesture.new()
 
 
 func _gap(text: String) -> float:
@@ -377,6 +393,13 @@ func _walk_joe(speed: float, delta: float) -> bool:
 		return true
 	if joe_brain.giving_way():
 		return false
+	if _flat(_walk[0], _walk_to) > 1.0:
+		# A new point (#2016: a walk set afresh kept the last walk's nearest, so to the survivors he was
+		# "held up" from his first step and dropped the point 50 m short, walking all the while). A point
+		# that only creeps (his walk to you, set each tick from where he is) keeps its clock.
+		_walk_to = _walk[0]
+		_walk_best = INF
+		_walk_still = 0.0
 	var d := _flat(joe.global_position, _walk[0])
 	if d < _walk_best - 0.05:
 		_walk_best = d

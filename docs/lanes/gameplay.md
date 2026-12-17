@@ -15,11 +15,10 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass, sat still. Open: no chair to throw.
 - **The dead** (#1744 `CoffinStock`, `CoffinCarry`; #1984/#1747 `BodyStages`, `Burial`; `config/body_stages.json`,
   `config/moments/burial.json`): every body the undertaker takes is kept and staged (trap, ice, shroud, coffin, the
-  window one at a time); Earl buried by the funeral's clock, the rest at their own burial 2 days on (mourners and
-  lines from the cards; strangers `nobody_knew`); marker with name and dates; `grave.<dead>` in the save; the box in
-  the Ground; the town mentions him 3 days, by what it calls him (`BodyStages.called_of`, #2003); the undertaker and
-  his help bear the box (#1994); mourners walk through the yard's gate. Open: lines PROPOSED. Trap: a burial waits
-  for its hour (tests set the clock).
+  window one at a time); Earl buried by the funeral's clock, the rest at their own burial 2 days on; `grave.<dead>`
+  in the save; the town mentions him 3 days (`BodyStages.called_of`, #2003); the undertaker's men bear the box (#1994). Open: lines PROPOSED. Trap: a burial waits
+  for its hour (tests set the clock). **From a save** (#2016, `test_funeral_from_save.gd`): men indoors walk out by
+  `ways_out` (funeral.json); it waits for the widow (`widow_wait_s`); her lines and the Baron's walk only with her there.
 - **The first night** (#810; `RoomMurmur`, `LoudmouthBit`): the room's talk at its men; 20:30 the Loudmouth's bit at
   the piano corner; the murder waits till you sit with a hand dealt (fallback 22:00); the bar serves (#1841). Open: the
   dancer (stretch).
@@ -29,12 +28,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   sundown, the barkeep closing). Open: the stand-off (#1887). Traps: an again-line is `lines.<beat>_again`; R11 (no townsman says Harlan's name).
 - **No Justice: steps 1-4 done** (#843; LAYOUT "src/missions"; bridge `moment <m> set_up=1`): camp, hideout, cabin;
   Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. Every ending closes (#1848). **The arrest** (#1876):
-  bound, led out, the horses, the ride's card, walked or carried to the cell. Wounds (#1957-#1980): run on over the
-  ride; your hands on them (`WoundAid`), never through a wall. The walk (#1987-#2007; `test_no_justice_{arrest_walk,
-  carry_room,say_true}.gd`): E by any of him, one E prompt, laid on your side of walls (`_put_way`, `_lay_way`); lines
-  true to his legs; a limp man heard from his body. #2010 (`test_no_justice_screen_truth.gd`): the carry's hint not
-  for the downed gang (`hint_for`), a ball in the air isn't shooting a man who'd quit (`quit_seen_s`), a live round
-  levered out said, a dying Kett said once (`kett_dying_s`). Open: C8; words PROPOSED.
+  bound, led out, the horses, the ride's card, walked or carried to the cell. Wounds (#1957-#1980, `WoundAid`). The
+  walk and carry (#1987-#2010; `test_no_justice_{arrest_walk,carry_room,say_true,screen_truth}.gd`). Joe's ask takes an early nod (#2016). Open: C8; words PROPOSED.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
@@ -44,9 +39,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **The manners list** (#1274; `TownManners`): open: mud dormant in saloon B; row 10; a wreck counts only if the barkeep
   sees it. Answers fit the deed (#1677, `test_answers_fit.gd`).
 - **Cards** (#1294, #1483): open: no tells, no draws. **Shot holes** (#1495): told next evening; saloon B only.
-- **The opening** (#1845, #1869; `SheriffOnRoad`): 10:00 at his porch basin, jobs at the cabin's use points (state
-  `home`), the shot as he sets out (`_fire_shot`, a real report; `shot_now` skips it); one road (`harlan_lane` gone:
-  re-bake both valley bakes after any valley.json edit); town ~noon (`straight_run_hours`). The wound pressed kneeling
+- **The opening** (#1845, #1869; `SheriffOnRoad`): 10:00 at his porch basin, the shot as he sets out (`_fire_shot`;
+  `shot_now` skips it); re-bake both valley bakes after any valley.json edit; town ~noon (`straight_run_hours`). The wound pressed kneeling
   (`_looks_at_wound`); the doctor follows and holds his door; the cot (#1872, `SheriffDies.lay_on`). His hail and every
   call shown as heard give Tab his place (#1873, `PlayerNoiseLook.hear`). Open: the doctor's on his round till noon; no
   horse rearing at the shot.
@@ -64,12 +58,12 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Guns carried on the move** (#1885; `GunCarry`, `config/gun_carry.json`). **Locomotion** (#1911-#1961;
   `docs/briefs/locomotion.md`, `config/locomotion.tres`): seven layers, 1-5 first pass; round 4's blind A-D presets
   (`experiments/locomotion/presets/`, Ctrl+6 cycles them). Open: Sean picks (`round4_key.json`), film 1, a jog key.
-  Trap: two GPU films a run (the 130 min limit).
 - **Never stuck behind a man** (#1939; `PlayerGiveWay`, `config/give_way.json`; LAYOUT "src/player"): men stood in your
   path step aside (a doorway: back out), you squeeze round a man at 0.6 pace, a held-forward nudge (no `shove` deed;
   the third in 90 s `rude`). Open: a walking man isn't stopped for you; numbers and grumbles PROPOSED.
 - **Doors** (#1883, #1995; `Doors`, `DoorLeaf`, `config/doors.json`): leaves swing, lock by hours, save; E opens/shuts;
-  the jail's gate and cells iron (`cells` key). Open: keys can't be taken; saloon B's corner pair isn't a leaf (`_mission_door`).
+  the jail's gate and cells iron (`cells` key); a leaf under 45° is ajar (`Doors.ajar`: E and folk open it); a leaf you
+  open into you steps you back (#2016). Open: keys can't be taken; saloon B's corner pair isn't a leaf.
 - **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`): one crack that grows; only the hold breaks; a
   dressed board split through tears its baize. Open: the recordings. Trap: `wait` counts frames.
 - **Falling on furniture** (#1962; `KitProp.take_landing`, `test_fall_on_furniture`): by how hard he lands (chair breaks
@@ -79,8 +73,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   #1970: Earl dead while the carry's on is `earl_died_carrying`/`earl_dead_door` (no sleep till laid or left).
   #2001: the death at Doc's "gone" (`nolaw.gone_told`), the funeral at his word (`funeral_told`), `lay_asked`.
   Open: the blind run to the funeral (stalls on the T clock at x180, #1873); no entry for the sheriff's clue.
-- **A load (#2001):** nothing starts while `SaveGame.load_waits()`; SheriffDies ends as broken if its cast is freed.
-  `PlayerSeat.up_first`, `PlayerCarry.RESCUE`: the rescue's E over a glass.
+- **A load (#2001, #2016):** nothing starts while `SaveGame.load_waits()`; a scene takes the living actor
+  (`FolkRoster._take_live`); a scene's E is never the bed's (`PlayerSleep.scene_has_e`). Saves: `tests/saves/`.
 - **Saving by sleeping** (#1154; LAYOUT "src/save"): `SaveGame`, `PlayerSleep`, `ContinueCard`. Open: Harlan's bed (#1126).
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
@@ -90,8 +84,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   days 1 and 2 loads the folk's own sheriff.
 - **The room walker** (#1849; `docs/walks/README.md`): `test_walk_rooms.gd` vs `config/walk_rooms.json` (remake on a room change).
   Every stair walked (#1752, `test_stairs_walk.gd`; `_stands_on`). Open: the store's cellar stair's foot is tight.
-- `test_valley` fails past 80% of `max_bodies` (#1327); a new world static is cleared in `GameReset.clear_world`
-  (#1326); `-- --no-warmup` for bridge runs (#1624); a wording's `need` (#1529, `test_wrong_lines.gd`).
+- `test_valley` fails past 80% of `max_bodies` (#1327); a new world static is cleared in `GameReset.clear_world`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes every floor after rooms, furniture or routines change.
 
 ## Open problems
