@@ -1,7 +1,8 @@
 {
- "_doc": "ChatGPT's spindle-back saloon chair v2, made by ChatGPT, 2026-12 (its README: original work, no third-party assets), its own kit file as delivered for the in-game test (#1940, docs/briefs/chatgpt-assets.md); not in the game, never replacing `chair`. +Z front. The same oak, seat, 13 collision boxes and member ids as chair.json; each drawn from its named mesh in assets/props/models/saloon_chair_v2.glb (prop space), worn oak on its own 1024 atlas (albedo, ORM, normal).",
+ "_doc": "ChatGPT's spindle-back saloon chair v2, made by ChatGPT, 2026-12 (its README: original work, no third-party assets), its own kit file as delivered for the in-game test (#1940, docs/briefs/chatgpt-assets.md); not in the game, standing in for `chair` only once taken (in_game false: PropLibrary still hands out ours). +Z front. The same oak, seat, 13 collision boxes and member ids as chair.json; each drawn from its named mesh in assets/props/models/saloon_chair_v2.glb (prop space), worn oak on its own 1024 atlas (albedo, ORM, normal).",
  "id": "saloon_chair_v2",
  "kind": "members",
+ "replaces": "chair",
  "in_game": false,
  "wood": "oak",
  "look": "pbr:saloon_chair_v2",

@@ -36,4 +36,18 @@ B in the valley. The zips are in the private Character Studio, branch `claude/st
 
 ## Results
 
-See the `waiting on Sean` issue for the sheet; the numbers are filled in there and in the status entry.
+Renders: `experiments/prop_lab/results/2026-12-17_chatgpt_furniture/` (critic composites and the blind
+critic's notes in `critic/`). The sheet is the `waiting on Sean` issue. In short:
+
+- Load: chair 13 members, 4,680 tris (ours 156); table 12 members, 3,024 tris (our round one 772).
+- Sitting: thighs clear the apron by 0.6 cm at ChatGPT's 0.65 m, 5.1 cm at the game's 0.85 m; sit and
+  stand clip no worse than ours (the game's motion clips ours too).
+- Breaking: kicks, square hole, grazing split, a leg under a seated man all work. A man dropped splits
+  the pine planks at 1.5 m/s (ours only cracks); at 6 m/s ours smashes, theirs loses one apron and stands.
+  Turned parts crack in the record only (a crack is drawn on the box; drawn only once split full length).
+- Cost (valley at night, every chair and card table theirs): draws +8.5%, triangles +10.5%, video memory
+  +88 MB; one set in view is within frame noise. Memory a member: chair 58.8 KB (ours 22.3), table 48.9 KB
+  (ours 32.0). Extra draws: PropBatch joins only texel-grid looks, not `pbr:`.
+- Critic: the top reads raw new pine (yellow by day, grey at night), no wear, table and chairs don't match;
+  a shot board turns dark brown under the voxel carve (ours to fix if taken).
+- Verdict: FIX.

@@ -65,7 +65,7 @@ static func _tris(mesh: Mesh) -> int:
 func test_they_load_as_kits_drawn_from_their_own_meshes() -> void:
 	for id: StringName in [CHAIR, TABLE]:
 		var def := PropKit.definition(id)
-		check(not bool(def.get("in_game", true)) and not def.has("replaces"), "%s: not in the game, replacing nothing" % id)
+		check(not bool(def.get("in_game", true)), "%s: not in the game" % id)
 		var tris := 0
 		var worst := 0.0
 		var tangents := true
@@ -87,7 +87,10 @@ func test_they_load_as_kits_drawn_from_their_own_meshes() -> void:
 		check(mat.normal_enabled and mat.normal_texture != null, "%s: its look has its normal map" % id)
 	check_eq(PropKit.definition(CHAIR).members.size(), 13, "the chair: 13 members, ours member for member")
 	check_eq(PropKit.definition(TABLE).members.size(), 12, "the table: 4 planks, 4 aprons, 4 legs")
-	check(PropLibrary.spawn(&"chair") is KitProp and (PropLibrary.spawn(&"chair") as KitProp).kit_id == &"chair", "ours still the game's chair")
+	for ours: StringName in [&"chair", &"card_table"]:
+		var p := PropLibrary.spawn(ours)
+		check(p is KitProp and (p as KitProp).definition.id == String(ours), "ours still the game's %s" % ours)
+		p.free()
 
 
 ## Built and standing: on its feet, no member falling, each drawn by the model (not a box).
