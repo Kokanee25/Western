@@ -423,7 +423,8 @@ func _hold_pieces() -> void:
 
 
 func _drop_pieces() -> void:
-	man.burden.drop()
+	if is_instance_valid(man):  # (#1752: put away mid-act, the clock jumped past his day's block)
+		man.burden.drop()
 	for p: RigidBody3D in _pieces:
 		if not is_instance_valid(p):
 			continue

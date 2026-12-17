@@ -63,6 +63,10 @@ var keep_armed := true
 ## A townsman stood in a walking actor's way steps aside (off for a scene whose actors walk up to
 ## other men: the cabin's Joe to Kett).
 var make_way := true
+## Its cast step aside for you (PlayerGiveWay) as townsmen do. Off for a scene that walks its men to their places
+## itself (#1752: the doctor's lead to his place by the cot; held aside, his lead waited and the room began with him
+## two metres off it): they stand, and you go round them.
+var cast_give_way := true
 ## Armed men let in all the same (the scene's own extras).
 var invited: Array[Node] = []
 ## A man the cast brought in without a brain gets one from this when it lets go (man -> Node or null);
@@ -82,7 +86,7 @@ var _owner := {}
 
 
 ## A scene's hold, a child of `scene` (it goes when the scene does). `opts`: cast, marks, chairs,
-## centre, follow, radius, breaks, answers, keep_armed, invited, label.
+## centre, follow, radius, breaks, answers, keep_armed, make_way, cast_give_way, invited, label.
 static func claim(scene: Node, opts := {}) -> SceneHold:
 	var h := SceneHold.new()
 	h.name = "SceneHold"
@@ -90,6 +94,7 @@ static func claim(scene: Node, opts := {}) -> SceneHold:
 	h.radius = float(opts.get("radius", 8.0))
 	h.keep_armed = bool(opts.get("keep_armed", true))
 	h.make_way = bool(opts.get("make_way", true))
+	h.cast_give_way = bool(opts.get("cast_give_way", true))
 	if opts.has("breaks"):
 		h.breaks.assign(opts.breaks)
 	if opts.has("answers"):
@@ -178,6 +183,14 @@ func _prune() -> void:
 
 func holds(man: Node) -> bool:
 	return on and in_cast(man)
+
+
+## A man a scene that's on walks to his places itself (`cast_give_way` off): he doesn't step aside for you.
+static func keeps_place(man: Node) -> bool:
+	for h: SceneHold in live:
+		if is_instance_valid(h) and not h.cast_give_way and h.holds(man):
+			return true
+	return false
 
 
 ## Is this one of its men? (Any node: `in` on the typed cast errors for one that isn't a HumanBody,
