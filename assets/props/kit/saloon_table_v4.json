@@ -1,0 +1,245 @@
+{
+  "_doc": "ChatGPT's square card table v4, variant 04 (the oiled set: 24 mm top planks, the top at 750 mm, the aprons raised to start at 630 mm), made by ChatGPT, 2026-12 (original work, no third-party assets), brought in as a kit prop for the in-game test (#1940 follow-up, docs/briefs/chatgpt-assets.md); not in the game, standing in for `card_table` only once taken. 12 members: 4 planks, 4 aprons, 4 legs, their boxes from its collision scene, each drawn from its named mesh in assets/props/models/saloon_table_v4.glb (prop space), on its own 2K atlas (albedo, ORM; no normal map).",
+  "id": "saloon_table_v4",
+  "kind": "members",
+  "replaces": "card_table",
+  "in_game": false,
+  "wood": "framing",
+  "look": "pbr:saloon_table_v4",
+  "splits_below": 0.5,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "plank_1",
+      "kind": "furniture_top",
+      "size": [
+        0.9,
+        0.024,
+        0.21335
+      ],
+      "at": [
+        0.0,
+        0.738,
+        0.3433
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "saloon_table_v4",
+        "part": "Plank_01"
+      }
+    },
+    {
+      "id": "plank_2",
+      "kind": "furniture_top",
+      "size": [
+        0.9,
+        0.024,
+        0.2307
+      ],
+      "at": [
+        0.0,
+        0.738,
+        0.12
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "saloon_table_v4",
+        "part": "Plank_02"
+      }
+    },
+    {
+      "id": "plank_3",
+      "kind": "furniture_top",
+      "size": [
+        0.9,
+        0.024,
+        0.2167
+      ],
+      "at": [
+        0.0,
+        0.738,
+        -0.105
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "saloon_table_v4",
+        "part": "Plank_03"
+      }
+    },
+    {
+      "id": "plank_4",
+      "kind": "furniture_top",
+      "size": [
+        0.9,
+        0.024,
+        0.23535
+      ],
+      "at": [
+        0.0,
+        0.738,
+        -0.3323
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "saloon_table_v4",
+        "part": "Plank_04"
+      }
+    },
+    {
+      "id": "apron_front",
+      "kind": "furniture_frame",
+      "size": [
+        0.624,
+        0.096,
+        0.032
+      ],
+      "at": [
+        0.0,
+        0.678,
+        0.355
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "saloon_table_v4",
+        "part": "Apron_Front"
+      }
+    },
+    {
+      "id": "apron_back",
+      "kind": "furniture_frame",
+      "size": [
+        0.624,
+        0.096,
+        0.032
+      ],
+      "at": [
+        0.0,
+        0.678,
+        -0.355
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "saloon_table_v4",
+        "part": "Apron_Back"
+      }
+    },
+    {
+      "id": "apron_left",
+      "kind": "furniture_frame",
+      "size": [
+        0.032,
+        0.096,
+        0.624
+      ],
+      "at": [
+        -0.355,
+        0.678,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "saloon_table_v4",
+        "part": "Apron_Left"
+      }
+    },
+    {
+      "id": "apron_right",
+      "kind": "furniture_frame",
+      "size": [
+        0.032,
+        0.096,
+        0.624
+      ],
+      "at": [
+        0.355,
+        0.678,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "saloon_table_v4",
+        "part": "Apron_Right"
+      }
+    },
+    {
+      "id": "leg_fl",
+      "kind": "post",
+      "size": [
+        0.086,
+        0.726,
+        0.086
+      ],
+      "at": [
+        -0.355,
+        0.363,
+        0.355
+      ],
+      "blow_span": 0.63,
+      "draw": {
+        "shape": "mesh",
+        "model": "saloon_table_v4",
+        "part": "Leg_FL"
+      }
+    },
+    {
+      "id": "leg_fr",
+      "kind": "post",
+      "size": [
+        0.086,
+        0.726,
+        0.086
+      ],
+      "at": [
+        0.355,
+        0.363,
+        0.355
+      ],
+      "blow_span": 0.63,
+      "draw": {
+        "shape": "mesh",
+        "model": "saloon_table_v4",
+        "part": "Leg_FR"
+      }
+    },
+    {
+      "id": "leg_bl",
+      "kind": "post",
+      "size": [
+        0.086,
+        0.726,
+        0.086
+      ],
+      "at": [
+        -0.355,
+        0.363,
+        -0.355
+      ],
+      "blow_span": 0.63,
+      "draw": {
+        "shape": "mesh",
+        "model": "saloon_table_v4",
+        "part": "Leg_BL"
+      }
+    },
+    {
+      "id": "leg_br",
+      "kind": "post",
+      "size": [
+        0.086,
+        0.726,
+        0.086
+      ],
+      "at": [
+        0.355,
+        0.363,
+        -0.355
+      ],
+      "blow_span": 0.63,
+      "draw": {
+        "shape": "mesh",
+        "model": "saloon_table_v4",
+        "part": "Leg_BR"
+      }
+    }
+  ]
+}
