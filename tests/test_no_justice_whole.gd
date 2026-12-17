@@ -96,7 +96,9 @@ func _walk_to(to: Vector3, stop_m := 0.4, most_s := 180.0, until := Callable()) 
 			best = d.length()
 			best_t = i
 		elif i - best_t > 80:
-			stalls.append([snappedf(p.global_position.x, 0.1), snappedf(p.global_position.z, 0.1), "to", snappedf(to.x, 0.1), snappedf(to.z, 0.1)])
+			var hit := p.get_last_slide_collision()
+			stalls.append([snappedf(p.global_position.x, 0.1), snappedf(p.global_position.z, 0.1), "to", snappedf(to.x, 0.1), snappedf(to.z, 0.1),
+					String((hit.get_collider() as Node).name) if hit != null and hit.get_collider() is Node else "", snappedf(p.global_position.y, 0.01)])
 			_press(&"move_forward", false)
 			_put(p.global_position + d.normalized() * minf(1.0, d.length()) + Vector3.UP * 0.3)
 			_press(&"move_forward", true)
@@ -113,6 +115,17 @@ func _press(action: StringName, down: bool) -> void:
 	ev.pressed = down
 	ev.strength = 1.0 if down else 0.0
 	Input.parse_input_event(ev)
+
+
+## E at the door you face, if it's shut (the street door of a house stands shut by hours).
+func _open_ahead(p: Player) -> void:
+	var d := p.doors.aimed if p.doors else null
+	if d == null or not Doors.find(get_tree()).ajar(d):
+		return
+	_press(&"interact", true)
+	await physics_frames(2)
+	_press(&"interact", false)
+	await physics_frames(60)
 
 
 func _nod(p: Player) -> void:
@@ -159,8 +172,11 @@ func _the_camp(m: NoJusticeCamp) -> NoJusticeHideout:
 	_mark("doctor's")
 	await physics_frames(10)
 	var door: Array = m.data.get("door_out", [4.71, -1.2])
+	# Up the boardwalk's steps square, not across their side; then E at Doc's door, as a man would.
+	await _walk_to(m._local([float(door[0]), float(door[1]) - 3.0]))
 	await _walk_to(m._local([float(door[0]), float(door[1]) - 1.5]))
 	await _walk_to(m._local(door))
+	await _open_ahead(p)
 	await _walk_to(m._local([4.6, 1.2]))
 	var asked := await wait_until(func() -> bool: return m._waiting and _lines_of("joe").has("I'm going today. You coming?"), _frames(120))
 	check(asked, "Joe asks at the doctor's (you at %s; %s)" % [m._in_building(p.global_position), m.result()])

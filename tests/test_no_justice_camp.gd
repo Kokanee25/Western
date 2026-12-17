@@ -189,7 +189,9 @@ func test_the_camp_plays_out_on_its_own_and_he_faces_you() -> void:
 	var worst := 0.0
 	var spoke_at := {}  # line -> frame said
 	var said_n := 0
-	for i in 60 * 120:
+	# (#2016: 240 s, not 120: he walks the whole way to the survivors and back now; a stale stuck clock
+	# had him drop the point 50 m short.)
+	for i in 60 * 240:
 		await physics_frames(1)
 		if m.done:
 			break

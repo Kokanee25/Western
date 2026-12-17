@@ -294,6 +294,12 @@ func swing(d: DoorLeaf, deg: float, by: Node = null) -> bool:
 	return true
 
 
+## Shut, or open less than `ajar_deg` (#2016): a hand on it, or a man coming to it, opens it the rest of
+## the way. `going` reads where it's swinging to (a townsman's look), else where it stands.
+func ajar(d: DoorLeaf, going := false) -> bool:
+	return absf(d.target if going else d.deg) < float((cfg.get("swing", {}) as Dictionary).get("ajar_deg", 45.0))
+
+
 func open(d: DoorLeaf, by: Node = null) -> bool:
 	if d == null:
 		return false
@@ -371,7 +377,8 @@ func _step_swings(delta: float) -> void:
 		var acc := kk * (d.target - d.deg) - cc * d.speed
 		var v := clampf(d.speed + acc * delta, -tt, tt)
 		var next := d.deg + v * delta
-		if player != null and _in_sweep(d, d.deg, next, player.global_position, 0.32):
+		if player != null and _in_sweep(d, d.deg, next, player.global_position, 0.32) \
+				and not _step_back(d, next, player):
 			d.speed = 0.0  # (against you: it stops there)
 			continue
 		d.speed = v
@@ -385,6 +392,27 @@ func _step_swings(delta: float) -> void:
 		if d.speed == 0.0 and next == d.target:
 			_moving.erase(d)
 			_settled(d)
+
+
+## A door you pulled toward you (#2016: Doc's sick room door opens into the room; from inside, E swung it
+## till it met you and stopped a third open across the doorway, "E: shut the door" and no way through):
+## you step back out of its way as it comes, as a man does, never through a wall. False if you can't
+## (a wall behind you, or someone else opened it): it stops against you as before.
+func _step_back(d: DoorLeaf, next: float, player: Node3D) -> bool:
+	if d.opened_by != player or next < d.deg or not player is CharacterBody3D:
+		return false
+	var body := player as CharacterBody3D
+	for i in 3:
+		if not _in_sweep(d, d.deg, next, body.global_position, 0.32):
+			return true
+		# Back from the hinge, past the leaf's edge (pushed along its face he'd end up shut in behind it).
+		var n := body.global_position - d.building.global_transform * d.hinge
+		n.y = 0.0
+		var was := body.global_position
+		body.move_and_collide(n.normalized() * 0.06)
+		if body.global_position.distance_to(was) < 0.01:
+			return false
+	return not _in_sweep(d, d.deg, next, body.global_position, 0.32)
 
 
 ## At rest: back into its building's batch (drawn with the rest again).
@@ -460,6 +488,8 @@ func pushed(d: DoorLeaf, by: Node3D, vel: Vector3) -> void:
 	if way > 0.0 and to > d.target:
 		swing(d, to, by)
 	elif way < 0.0 and to < d.target and not d.is_shut():
+		if d.opened_by == by and d.target > d.deg + 1.0 and World.now() - d.opened_at < 2.0:
+			return  # (#2016: still coming open in his hand: he stepped into it, not shut it)
 		swing(d, maxf(to, 0.0), by)
 
 
@@ -484,7 +514,7 @@ func _folk_step(dt: float) -> void:
 						continue
 					if dist < clear:
 						near[d] = true
-					if dist < reach and d.target < 10.0 and not d.broken() and not d.cell:
+					if dist < reach and ajar(d, true) and not d.broken() and not d.cell:
 						if open(d, man):
 							_opened_by_folk[d] = 0.0
 	var after := float(fc.get("shut_after_s", 1.6))

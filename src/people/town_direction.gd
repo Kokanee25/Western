@@ -234,7 +234,12 @@ func _missed_step(p: Player) -> void:
 	if md.is_empty() or not StoryState.has_fact("nolaw.funeral") or StoryState.has_fact("nolaw.doc_word") \
 			or stalls.was_said("missed") or StoryState.has_fact("nojustice.met"):
 		return
-	if not FolkDayBook.in_hours(vf.hour(), md.get("hours", [16.0, 22.0])):
+	var hs: Array = md.get("hours", [16.0, 22.0])
+	if not FolkDayBook.in_hours(vf.hour(), hs):
+		return
+	# (#2016: carried till noon the next day; on the funeral's own day only from the evening.)
+	var fday := int((StoryState.when.get("nolaw.funeral", [0, 0.0]) as Array)[0])
+	if vf.town_day() <= fday and vf.hour() < float(hs[0]):
 		return
 	var best: HumanBody = null
 	var best_d := float(md.get("speaker_m", 9.0))
