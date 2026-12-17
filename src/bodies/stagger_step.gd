@@ -55,7 +55,7 @@ func start(man: HumanBody, point: Vector3, speed: float, limit: float) -> void:
 		_duration = 0.92
 	elif _strength > 0.95:
 		response = Response.SCRAMBLE
-		_duration = 1.76
+		_duration = 2.04
 		brake *= lerpf(0.82, 0.56, smoothstep(0.95, 1.0, _strength))
 	# A central shove frees whichever boot is already behind.
 	var split := ((_starts.l as Transform3D).origin - (_starts.r as Transform3D).origin).dot(man.global_basis.z)
@@ -168,8 +168,8 @@ func _variant(man: HumanBody, dt: float, speed: float) -> void:
 	var side := -1.0 if lead == "l" else 1.0
 	var t := elapsed
 	var load := _pulse(0.245, 0.41, 0.65)
-	var second := _pulse(0.46, 0.765, 1.04) if hard else 0.0
-	var last := _pulse(0.84, 1.095, 1.53) if hard else 0.0
+	var second := _pulse(0.39, 0.61, 0.84) if hard else 0.0
+	var last := _pulse(0.63, 1.06, 1.83) if hard else 0.0
 	var drive := _pulse(0.035, 0.17, 0.43)
 	var ease := 1.0 - smoothstep(_duration - 0.40, _duration, t)
 	var low := smoothstep(0.025, 0.28, t) * (1.0 - smoothstep(1.07, 1.66, t))
@@ -180,14 +180,14 @@ func _variant(man: HumanBody, dt: float, speed: float) -> void:
 	# contact so later braking cannot drag a planted shoe along the floor.
 	var remaining := speed * speed / (2.0 * brake)
 	if not _grounded:
-		var reach := minf(0.33, remaining * 0.40 + 0.046) if hard else remaining + 0.093 * _strength
+		var reach := remaining * 0.16 + 0.009 if hard else remaining + 0.093 * _strength
 		_first = travel + direction * reach + lateral * (0.043 if hard else 0.021)
-		_grounded = t >= 0.35
-	if hard and t <= 0.675:
-		_second = travel + direction * (remaining + 0.025) - lateral * 0.037
-	if hard and t <= 1.005:
-		_third = travel + direction * (remaining + 0.152) + lateral * 0.086
-	var pitch_goal := -(16.0 * load + 14.5 * second + 19.0 * last) if hard else -6.5 * load
+		_grounded = t >= (0.29 if hard else 0.35)
+	if hard and t <= 0.54:
+		_second = travel + direction * (remaining * 0.39) - lateral * 0.012
+	if hard and t <= 0.955:
+		_third = travel + direction * (remaining + 0.254) + lateral * 0.157
+	var pitch_goal := (12.0 * load - 4.0 * second - 37.0 * last) if hard else -6.5 * load
 	var left := dt
 	while left > 0.0:
 		var h := minf(left, 1.0 / 120.0)
@@ -196,14 +196,25 @@ func _variant(man: HumanBody, dt: float, speed: float) -> void:
 		_pitch += _pitch_speed * h
 		_turn += _turn_speed * h
 		left -= h
-	var cross_over := -0.032 * drive + 0.067 * _pulse(0.19, 0.455, 0.705)
-	cross_over += -0.057 * second + 0.081 * last
-	_shift = Vector3(side * cross_over, 0.0, 0.021 * load + 0.024 * second + 0.034 * last) * _strength
-	_depth = 0.07 * low + 0.051 * load + 0.067 * second + 0.087 * last if hard else 0.044 * load + 0.015 * drive
-	_depth += (0.031 if hard else 0.012) * smoothstep(0.20, 0.65, t)
+	if hard:
+		# The first two hurried plants fall short. Let the hips pass the
+		# support before the third boot reaches back and wide.
+		var slip := _pulse(0.24, 0.665, 1.01)
+		var buckle := _pulse(0.77, 1.075, 1.70)
+		_shift.x = side * (0.040 * load - 0.041 * second + 0.168 * last)
+		_shift.z = 0.117 * slip + 0.109 * last
+		_depth = 0.066 * low + 0.032 * load + 0.053 * second + 0.067 * last + 0.182 * buckle
+		_depth += 0.045 * smoothstep(0.64, 1.02, t)
+	else:
+		var cross_over := -0.032 * drive + 0.067 * _pulse(0.19, 0.455, 0.705)
+		_shift = Vector3(side * cross_over, 0.0, 0.021 * load) * _strength
+		_depth = 0.044 * load + 0.015 * drive + 0.012 * smoothstep(0.20, 0.65, t)
 	var pitch := _pitch * ease
 	var twist := _turn * ease - side * (9.0 * drive + 9.0 * load - 12.0 * second + 11.0 * last) * _strength
 	var roll := side * (6.0 * drive - 7.0 * load + 8.0 * second - 10.0 * last) * _strength
+	if hard:
+		twist += side * (14.0 * second - 7.0 * last)
+		roll += side * (5.0 * drive - 20.0 * _pulse(0.52, 1.00, 1.54))
 	_clock = minf(1.38, maxf(0.0, t - 0.035) * 2.14)
 	_pose = _clip.sample(_clock) if _clip != null else {}
 	_gain = _strength * smoothstep(0.035, 0.16, t) * ease
@@ -212,6 +223,8 @@ func _variant(man: HumanBody, dt: float, speed: float) -> void:
 	lean[&"abdomen"] = Vector3(pitch * 0.45, twist * 0.42, roll * 0.60)
 	lean[&"chest"] = _turn_at("chest", 0.40) + Vector3(pitch * 0.55 - 3.0 * drive, twist * 0.88, roll * 0.62)
 	lean[&"neck"] = Vector3(-pitch * 0.45 - 8.0 * drive - 5.0 * last, -twist * 0.73, -roll * 0.48)
+	if hard:
+		lean[&"neck"] += Vector3(-14.0 * second - 15.0 * last, 0.0, 0.0)
 	for arm: String in ["l", "r"]:
 		if man.hand_busy(arm) or not man._hand_free(arm):
 			for joint: String in ["upper_arm_", "forearm_", "hand_"]:
@@ -224,9 +237,11 @@ func _variant(man: HumanBody, dt: float, speed: float) -> void:
 		var reach := 0.0
 		var fold := 0.0
 		if hard:
-			extension = 16.0 * flinch + 53.0 * second + 19.0 * last if near else 56.0 * flinch + 26.0 * second + 45.0 * last
-			reach = 15.0 * flinch - 10.0 * second + 8.0 * last if near else 6.0 * flinch + 18.0 * second - 12.0 * last
-			fold = 56.0 * flinch + 12.0 * second + 23.0 * last if near else 15.0 * flinch + 29.0 * second + 14.0 * last
+			var fling := _pulse(0.21, 0.54, 0.97)
+			var sweep := _pulse(0.46, 0.86, 1.59)
+			extension = 15.0 * flinch + 34.0 * fling + 19.0 * last if near else 52.0 * flinch + 61.0 * sweep
+			reach = 16.0 * flinch + 39.0 * fling - 30.0 * last if near else 24.0 * flinch - 18.0 * sweep
+			fold = 48.0 * flinch + 11.0 * fling if near else 17.0 * flinch + 21.0 * sweep
 		else:
 			extension = (7.0 if near else 14.0) * flinch
 			reach = (7.0 if near else -3.0) * flinch
@@ -239,12 +254,14 @@ func _variant(man: HumanBody, dt: float, speed: float) -> void:
 func _variant_boot(first: bool) -> Vector3:
 	if not first and response == Response.SHORT:
 		return Vector3.ZERO
-	var third := first and elapsed > 0.69 and response == Response.SCRAMBLE
-	var begin := 0.69 if third else (0.085 if first else 0.36)
-	var finish := 1.005 if third else (0.35 if first else 0.675)
+	var third := first and elapsed > 0.56 and response == Response.SCRAMBLE
+	var begin := 0.56 if third else (0.085 if first else 0.30)
+	var finish := 0.955 if third else (0.29 if first else 0.54)
+	if response == Response.SHORT:
+		finish = 0.35
 	var start := _first if third else Vector3.ZERO
 	var end := _third if third else (_first if first else _second)
-	var lift := (0.046 if response == Response.SHORT else (0.070 if third else 0.091))
+	var lift := (0.046 if response == Response.SHORT else (0.084 if third else (0.071 if first else 0.048)))
 	return start.lerp(end, smoothstep(begin, finish, elapsed)) + Vector3.UP * lift * _pulse(begin, lerpf(begin, finish, 0.54), finish)
 
 
@@ -287,6 +304,10 @@ func _recover(man: HumanBody, t: float, weight: float) -> void:
 	if not upper_recovery or man.pose != &"stand" or t >= 2.10 or man._clip != null:
 		return
 	var attention := smoothstep(0.39, 0.73, t) * (1.0 - smoothstep(1.27, 1.93, t)) * weight
+	if response == Response.SCRAMBLE:
+		# During the near fall his attention drops to his footing.
+		attention *= smoothstep(0.78, 1.14, t)
+		weight *= smoothstep(0.88, 1.19, t)
 	if attention > 0.0:
 		var head := man.pivots.head as Node3D
 		var neck := man.pivots.neck as Node3D
@@ -351,6 +372,22 @@ func apply(man: HumanBody) -> void:
 		_targets[0 if side == "l" else 1] = boot
 	_plant(man, 1.0)
 	_recover(man, _recovery_clock(elapsed), 1.0)
+	if response == Response.SCRAMBLE:
+		_reach_down(man)
+
+
+func _reach_down(man: HumanBody) -> void:
+	# A protective reach, not an anchor. Aim the free arm down relative
+	# to gravity as the trunk tips. No fabricated contact or pull.
+	var k := _pulse(0.60, 1.04, 1.52)
+	if k == 0.0 or man.hand_busy(lead) or not man._hand_free(lead):
+		return
+	var shoulder := man.pivots["upper_arm_" + lead] as Node3D
+	var hand := man.pivots["hand_" + lead] as Node3D
+	var arm := (hand.global_position - shoulder.global_position).normalized()
+	var dir := (man.global_basis * Vector3(-0.12 if lead == "l" else 0.12, -1.0, -0.33)).normalized()
+	var q := Quaternion.IDENTITY.slerp(Quaternion(arm, dir), k)
+	shoulder.global_basis = Basis(q) * shoulder.global_basis
 
 
 func _recovery_clock(t: float) -> float:

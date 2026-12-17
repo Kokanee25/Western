@@ -24,10 +24,10 @@ func _physics_process(_delta: float) -> void:
 		var contact := (man.parts.chest as Node3D).global_position + Vector3(0.058 if mirrored else -0.058, 0.032, -0.12)
 		outcome = man.take_push(contact, Vector3.BACK, FORCES[trial])
 		moved = man._stumble.has("step") and man._stumble.step.response == trial
-	label.text = "BALANCE 09   /   %s    %d N·s\n1 Light    2 Medium    3 Heavy    R Replay    F Mirror" % [LABELS[trial], FORCES[trial]]
+	label.text = "BALANCE 09A  /   %s    %d N·s\n1 Light    2 Medium    3 Heavy    R Replay    F Mirror" % [LABELS[trial], FORCES[trial]]
 	if smoke and tick == 220:
 		var ok := moved and outcome == &"stagger" and not man.limp and man.stumbling == 0.0
-		print("Balance 09 ", LABELS[trial], " passed=", ok, " travel=", man.position.z)
+		print("Balance 09A ", LABELS[trial], " passed=", ok, " travel=", man.position.z)
 		if not ok or trial == 2:
 			get_tree().quit(0 if ok else 1)
 			return

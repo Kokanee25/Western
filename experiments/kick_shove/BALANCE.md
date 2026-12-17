@@ -1,4 +1,4 @@
-# NPC balance · 09 strength study
+# NPC balance · 09A heavy recovery study
 
 Run `godot res://experiments/kick_shove/balance_09.tscn` after import. Select a shove with 1, 2 or 3. F mirrors the impact and R repeats it. The older lab remains available to compare 08B and 08C.
 
@@ -6,11 +6,13 @@ Run `godot res://experiments/kick_shove/balance_09.tscn` after import. Select a 
 | --- | --- | --- | --- | --- |
 | 1 | Light · 38 N·s | One short step | 11.63 cm | 0.92 s |
 | 2 | Medium · 60 N·s | Two, same as 08C | 28.67 cm | 1.45 s |
-| 3 | Heavy · 63 N·s | Three, alternating | 50.53 cm | 1.75 s |
+| 3 | Heavy · 63 N·s | Two short steps and a wide third | 50.53 cm | 2.03 s |
 
 The existing push logic still decides whether the actor can stay upright and whether a support is available. For eligible open-floor steps the incoming speed divided by the current recovery limit selects a response. Below 74% one foot stays anchored. Above 95% the first plant is short, braking decreases, and the trailing leg passes the first before the last plant. The middle range retains the 08C path. For this actor the fall threshold is 64 N·s, so the 3 N·s gap between medium and heavy is intentional. The thresholds need testing with varied body mass, injuries and nearby geometry before production.
 
-On Godot 4.8 headless, the three-case smoke scene and 82 targeted tests passed. The 60 N·s capture matches 08C byte for byte over 195 ticks. The tests count boot returns, mirror the third step, interrupt the stumble and verify a 66 N·s push still results in a fall.
+The original 09 heavy take looked too controlled. In 09A, the first two steps fall short of stopping the hips. The third leg folds as it lands out wide. The free hand reaches down without attaching to the floor. The head turns back toward the partner later. Hip drop increased from 18.74 cm to 35.96 cm in the reference capture with identical root travel at all 195 ticks. The light and medium captures match version 09 byte for byte.
+
+Use the three-case smoke scene and the regression command below for verification. The 60 N·s capture matches 08C byte for byte over 195 ticks. The tests count boot returns, mirror the third step, interrupt the stumble and verify a 66 N·s push still results in a fall.
 
 ```sh
 godot --headless --fixed-fps 60 res://experiments/kick_shove/balance_09.tscn -- --smoke --pose-core=script

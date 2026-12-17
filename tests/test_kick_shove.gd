@@ -592,9 +592,41 @@ func test_balance_09_open_floor_step_counts_and_limits() -> void:
 func test_balance_09_mirrored_scramble_can_be_interrupted() -> void:
 	var man := _man(Vector3.ZERO)
 	await physics_frames(40)
+	var left := man.pivots.foot_l as Node3D
+	var right := man.pivots.foot_r as Node3D
+	var start_l := left.global_position
+	var start_r := right.global_position
 	man.take_push(_chest(man) + Vector3(0.058, 0.032, -0.12), Vector3.BACK, 63.0)
-	await physics_frames(14)
-	check((man.pivots.foot_r as Node3D).global_position.y > (man.pivots.foot_l as Node3D).global_position.y + 0.025, "other leg leads")
-	await physics_frames(37)
+	# Sample the whole short first step. The idle ankles start at different heights.
+	var peak := 0.0
+	var drift := 0.0
+	for frame in 17:
+		await physics_frames(1)
+		peak = maxf(peak, right.global_position.y - start_r.y)
+		drift = maxf(drift, left.global_position.distance_to(start_l))
+	check(peak > 0.055 and drift < 0.01, "mirrored first step lifts the right boot and anchors the left")
+	await physics_frames(34)
 	man.take_push(_chest(man), Vector3.BACK, 110.0)
 	check(man.limp and man._stumble.is_empty() and man._step_stance == null, "fall owns the pose during third step")
+
+
+func test_scramble_loses_support_then_recovers_on_wide_step() -> void:
+	var man := _man(Vector3.ZERO)
+	await physics_frames(40)
+	var hip := man.parts.pelvis as Node3D
+	var hand := man.parts.hand_l as Node3D
+	var boot := man.pivots.foot_l as Node3D
+	var trail := man.pivots.foot_r as Node3D
+	var before := hip.global_position
+	var wrist := hand.global_position
+	man.take_push(_chest(man) + Vector3(-0.058, 0.032, -0.12), Vector3.BACK, 63.0)
+	await physics_frames(41)
+	check(hip.global_position.z > trail.global_position.z, "hips pass the support while the third step is in flight")
+	await physics_frames(23)
+	check(hip.global_position.y < before.y - 0.30, "leg folds under load")
+	check(hand.global_position.y < wrist.y - 0.32, "free hand reaches down")
+	check(boot.global_position.z > hip.global_position.z + 0.10, "last boot gets behind the hips")
+	var anchor := boot.global_position
+	await physics_frames(64)
+	check(boot.global_position.distance_to(anchor) < 0.012, "last boot stays planted as hips rise")
+	check(not man.limp and man.stumbling == 0 and hip.global_position.y > before.y - 0.14, "back on his feet")
