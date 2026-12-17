@@ -1,4 +1,4 @@
-# #1940, the far view: from in front of the bar's far end, 2.2 m up (the earlier cameras: the stage's curtain,
-# the gallery's floor, the stair), by lamplight.
+# #1940, the far view: from saloon B's own bar camera behind the bar's far end, ~11 m (the earlier cameras: the stage's
+# drop, the gallery's floor, the stair), by lamplight.
 @godot --path . --rendering-driver vulkan -s res://experiments/prop_lab/chatgpt_furniture/render_valley.gd -- --out=$OUT/night --night --size=1280x720 --views=pair_far
 @post 1940
