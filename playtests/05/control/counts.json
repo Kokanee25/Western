@@ -1,0 +1,8 @@
+{
+  "ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.": 1232,
+  "ERROR: Condition \"!_p->typed.validate(value, \"set\")\" is true.": 1232,
+  "SCRIPT ERROR: Invalid type in function '_say' in base 'Node (SheriffDies)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.": 255,
+  "SCRIPT ERROR: Trying to assign invalid previously freed instance.": 5,
+  "SCRIPT ERROR: Invalid access to property or key 'bar' on a base object of type 'Dictionary'.": 2,
+  "ERROR: 1 resources still in use at exit (run with --verbose for details).": 1
+}

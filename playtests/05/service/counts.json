@@ -1,0 +1,4 @@
+{
+  "ERROR: Playback can only happen when a node is inside the scene tree": 1,
+  "ERROR: 1 resources still in use at exit (run with --verbose for details).": 1
+}

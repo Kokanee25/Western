@@ -1,0 +1,52 @@
+WARNING: the save's load missed: ["structure valley_saloon", "structure valley_saloon_chair_8", "structure valley_undertaker_dress_display_1_coffin", "person engineer", "person storekeeper", "person liveryman"]
+SCRIPT ERROR: Invalid access to property or key 'bar' on a base object of type 'Dictionary'.
+          at: FolkRoster.spot_point (res://src/people/folk_roster.gd:331)
+          GDScript backtrace (most recent call first):
+              [0] spot_point (res://src/people/folk_roster.gd:331)
+              [1] post_of (res://src/people/folk_roster.gd:367)
+              [2] report (res://src/people/folk_roster.gd:921)
+              [3] report (res://src/people/valley_folk.gd:608)
+
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array')
+          at: FolkRoster.report (res://src/people/folk_roster.gd:921)
+          GDScript backtrace (most recent call first):
+              [0] report (res://src/people/folk_roster.gd:921)
+              [1] report (res://src/people/valley_folk.gd:608)
+              [2] _cmd_read (res://src/debug/dev_bridge.gd:1684)
+              [3] _run_next (res://src/debug/dev_bridge.gd:285)
+
+SCRIPT ERROR: Invalid call. Nonexistent function 'seat_position' in base 'Nil'.
+          at: spot (res://src/people/seating.gd:36)
+          GDScript backtrace (most recent call first):
+              [0] spot (res://src/people/seating.gd:36)
+              [1] spot_point (res://src/people/folk_roster.gd:318)
+              [2] _bring (res://src/people/folk_roster.gd:483)
+              [3] _move (res://src/people/folk_day_book.gd:522)
+
+SCRIPT ERROR: Invalid access to property or key 'global_basis' on a base object of type 'Nil'.
+          at: faces (res://src/people/seating.gd:42)
+          GDScript backtrace (most recent call first):
+              [0] faces (res://src/people/seating.gd:42)
+              [1] spot_point (res://src/people/folk_roster.gd:318)
+              [2] _bring (res://src/people/folk_roster.gd:483)
+              [3] _move (res://src/people/folk_day_book.gd:522)
+
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+
+ERROR: The vectors must not be zero.
+   at: Quaternion (./core/math/quaternion.h:140)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:4804)
+       [1] _reach_step (res://src/bodies/human_body.gd:4751)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3291)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3186)
+
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+

@@ -1,0 +1,36 @@
+screen seconds,displayed text
+0.55,"Day 1, ten o'clock in the morning by the watch"
+0.55,"Notebook: Town by noon: down my track over the ford to the East Road, and west along it.   (J: read it)"
+2.4,"Day 2, 06:00."
+2.68,"Day 2, six o'clock in the morning by the watch"
+2.68,Notebook: Stay about town. Doc will send if he's worse.
+3.25,Hold E: hold him down while Doc works.
+7.8,"Day 2, 06:00."
+8.08,"Day 2, six o'clock in the morning by the watch"
+8.08,Notebook: Stay about town. Doc will send if he's worse.
+20.33,E: sit down
+40.62,"Day 2, half past seven in the morning by the watch"
+40.62,"Notebook: Go to Doc's, on Main Street, past the hotel."
+41.13,"Wife: ""Were you with him?"""
+43.75,"Wife: ""A freighter brought him, they tell me."""
+47.48,"Dying Sheriff: ""Sorrel... white face. Said friend. He said friend."""
+52.13,"Dying Sheriff: ""...the ditch... look to them..."""
+55.33,"The doctor: ""Hold him. No... yes, like that. You've held a man down before."""
+60.92,Hold E: hold him down while Doc works.
+62.8,Not now: there's something going on.
+65.42,"Dying Sheriff: ""Badge... Harlan. Take it. ... Will you?"""
+69.23,Nod or shake your head (move your view).
+70.92,"Dying Sheriff: ""...good."""
+73.53,Doc pins the sheriff's badge on your coat.
+75.55,"Dying Sheriff: ""Only till the county... names a man. Doc... tell him."""
+80.43,"Dying Sheriff: ""...pistol... take it."""
+83.05,The sheriff's revolver is yours. H: draw it.
+85.57,"Dying Sheriff: ""...boot."""
+88.62,"Day 2, five to eight in the morning by the watch"
+88.62,"Notebook: Doc says the funeral's tomorrow, ten o'clock, at the graveyard up the hill past the church."
+91.2,"The doctor: ""He's gone, ma'am."""
+93.82,"Wife: ""I'll sit with him now. Go on, the both of you."""
+98.17,"The doctor: ""He had it right. I'm the coroner, so I'm sheriff until the commissioners name one. Keep the badge on."""
+106.75,"The doctor: ""A sorrel horse and one word. I can't hang a man on that, Harlan."""
+112.48,"The doctor: ""We bury him tomorrow. Ten o'clock, up the hill past the church. Be there."""
+119.22,"The doctor: ""And get some sleep. You look worse than he did."""

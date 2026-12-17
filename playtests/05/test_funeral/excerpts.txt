@@ -1,0 +1,21 @@
+ERROR: Parameter "scenario" is null.
+   at: scenario_remove_viewport_visibility_mask (servers/rendering/renderer_scene_cull.cpp:497)
+   GDScript backtrace (most recent call first):
+       [0] _fresh_world (res://tests/run_tests.gd:83)
+       [1] _run (res://tests/run_tests.gd:310)
+ERROR: Resource file not found: res://assets/weapons/winchester73.glb (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+
+ERROR: Resource file not found: res://assets/weapons/winchester73.glb (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _build (res://src/weapons/winchester73_model.gd:42)
+       [1] _ready (res://src/weapons/winchester73_model.gd:37)
+       [2] _ready (res://src/weapons/winchester73_viewmodel.gd:133)
+       [3] _arm (res://src/player/player.gd:256)
+
+  FAIL test_funeral::test_attended: script error: Resource file not found: res://assets/weapons/winchester73.glb (expected type: unknown) (core/io/resource_loader.cpp:325 in _load)
+  ok   test_funeral::test_missed_and_from_a_distance
+  ok   test_funeral::test_the_clock_past_it
+  ok   test_funeral::test_the_grave_remembers
+  ok   test_funeral_coffin::test_each_dead_claims_his_own_in_the_order_they_came

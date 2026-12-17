@@ -1,0 +1,229 @@
+bridge seconds,source,person,state,block,world xyz,relative xz and pose at funeral
+5.43,read folk,wife,in,,"[77.58, 0.73, -19.15]",
+5.43,read folk,undertaker,out,6.0 in undertaker breakfast,,
+5.43,read folk,townsman,out,6.0 in hotel breakfast,,
+5.43,read folk,barkeep,out,3.0 in saloon sleep,,
+5.43,read folk,doctor,in,6.0 in doctor breakfast,"[75.69, 0.73, -20.9]",
+5.43,read folk,preacher,out,,,
+36.0,read folk,wife,in,,"[77.58, 0.73, -19.15]",
+36.0,read folk,undertaker,called,7.0 in general_store errand,"[110.0, 0.72, -12.16]",
+36.0,read folk,townsman,going,8.0 in general_store errand,"[54.6, -0.17, -4.81]",
+36.0,read folk,barkeep,act,3.0 in saloon sleep,"[-106.6, 10.55, -194.8]",
+36.0,read folk,doctor,act,7.0 in hotel errand,"[75.61, 0.73, -20.21]",
+36.0,read folk,preacher,act,,"[-101.7, 10.55, -197.0]",
+36.03,moment_result,wife,,,,
+36.03,moment_result,undertaker,,,,
+36.03,moment_result,townsman,,,,
+36.03,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+36.03,moment_result,doctor,,,,"[179.6, 176.8, 'stand']"
+36.03,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+51.1,read folk,wife,in,,"[77.58, 0.73, -19.15]",
+51.1,read folk,undertaker,called,7.0 in general_store errand,"[110.0, 0.72, -12.16]",
+51.1,read folk,townsman,going,8.0 in general_store errand,"[41.16, -0.25, 0.0]",
+51.1,read folk,barkeep,act,3.0 in saloon sleep,"[-106.6, 10.55, -194.8]",
+51.1,read folk,doctor,act,7.0 in hotel errand,"[71.18, 0.73, -20.5]",
+51.1,read folk,preacher,act,,"[-101.7, 10.55, -197.0]",
+51.13,moment_result,wife,,,,
+51.13,moment_result,undertaker,,,,
+51.13,moment_result,townsman,,,,
+51.13,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+51.13,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+51.13,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+70.03,read folk,wife,in,,"[77.58, 0.73, -19.15]",
+70.03,read folk,undertaker,called,7.0 at undertaker_walk work,"[110.0, 0.72, -12.16]",
+70.03,read folk,townsman,going,8.0 in general_store errand,"[18.44, -0.11, 0.0]",
+70.03,read folk,barkeep,act,3.0 in saloon sleep,"[-106.6, 10.55, -194.8]",
+70.03,read folk,doctor,act,7.0 in hotel errand,"[71.18, 0.73, -20.51]",
+70.03,read folk,preacher,act,,"[-101.7, 10.55, -197.0]",
+70.13,moment_result,wife,,,,
+70.13,moment_result,undertaker,,,,
+70.13,moment_result,townsman,,,,
+70.13,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+70.13,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+70.13,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+80.3,moment_result,wife,,,,
+80.3,moment_result,undertaker,,,,
+80.3,moment_result,townsman,,,,
+80.3,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+80.3,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+80.3,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+80.47,read folk,wife,in,,"[77.58, 0.73, -19.15]",
+80.47,read folk,undertaker,called,7.0 at undertaker_walk work,"[110.0, 0.72, -12.16]",
+80.47,read folk,townsman,going,8.0 in general_store errand,"[5.96, -0.03, 0.0]",
+80.47,read folk,barkeep,act,10.0 at bar_back_day counter,"[-106.6, 10.55, -194.8]",
+80.47,read folk,doctor,act,7.0 in hotel errand,"[71.18, 0.73, -20.51]",
+80.47,read folk,preacher,act,,"[-101.7, 10.55, -197.0]",
+90.53,moment_result,wife,,,,
+90.53,moment_result,undertaker,,,,
+90.53,moment_result,townsman,,,,
+90.53,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+90.53,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+90.53,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+100.73,moment_result,wife,,,,
+100.73,moment_result,undertaker,,,,
+100.73,moment_result,townsman,,,,
+100.73,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+100.73,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+100.73,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+110.93,moment_result,wife,,,,
+110.93,moment_result,undertaker,,,,
+110.93,moment_result,townsman,,,,
+110.93,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+110.93,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+110.93,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+121.13,moment_result,wife,,,,
+121.13,moment_result,undertaker,,,,
+121.13,moment_result,townsman,,,,
+121.13,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+121.13,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+121.13,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+131.33,moment_result,wife,,,,
+131.33,moment_result,undertaker,,,,
+131.33,moment_result,townsman,,,,
+131.33,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+131.33,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+131.33,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+131.5,read folk,wife,in,,"[77.58, 0.73, -19.15]",
+131.5,read folk,undertaker,called,7.0 at undertaker_walk work,"[110.0, 0.72, -12.16]",
+131.5,read folk,townsman,act,8.0 in general_store errand,"[54.6, 0.72, -9.45]",
+131.5,read folk,barkeep,act,10.0 at bar_back_day counter,"[-106.6, 10.55, -194.8]",
+131.5,read folk,doctor,act,7.0 in hotel errand,"[71.18, 0.73, -20.51]",
+131.5,read folk,preacher,act,,"[-101.7, 10.55, -197.0]",
+141.57,moment_result,wife,,,,
+141.57,moment_result,undertaker,,,,
+141.57,moment_result,townsman,,,,"[146.6, 188.1, 'stand']"
+141.57,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+141.57,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+141.57,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+151.77,moment_result,wife,,,,
+151.77,moment_result,undertaker,,,,
+151.77,moment_result,townsman,,,,"[142.2, 179.3, 'stand']"
+151.77,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+151.77,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+151.77,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+161.97,moment_result,wife,,,,
+161.97,moment_result,undertaker,,,,
+161.97,moment_result,townsman,,,,"[142.2, 167.0, 'stand']"
+161.97,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+161.97,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+161.97,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+172.17,moment_result,wife,,,,
+172.17,moment_result,undertaker,,,,
+172.17,moment_result,townsman,,,,"[142.2, 154.8, 'stand']"
+172.17,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+172.17,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+172.17,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+182.37,moment_result,wife,,,,
+182.37,moment_result,undertaker,,,,
+182.37,moment_result,townsman,,,,"[139.0, 145.9, 'stand']"
+182.37,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+182.37,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+182.37,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+182.53,read folk,wife,in,,"[77.58, 0.73, -19.15]",
+182.53,read folk,undertaker,called,7.0 at undertaker_walk work,"[110.0, 0.72, -12.16]",
+182.53,read folk,townsman,act,8.0 in general_store errand,"[34.84, 2.61, -51.13]",
+182.53,read folk,barkeep,act,10.0 at bar_back_day counter,"[-106.6, 10.55, -194.8]",
+182.53,read folk,doctor,act,7.0 in hotel errand,"[71.19, 0.73, -20.49]",
+182.53,read folk,preacher,act,,"[-101.7, 10.55, -197.0]",
+192.6,moment_result,wife,,,,
+192.6,moment_result,undertaker,,,,
+192.6,moment_result,townsman,,,,"[126.8, 145.8, 'stand']"
+192.6,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+192.6,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+192.6,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+202.8,moment_result,wife,,,,
+202.8,moment_result,undertaker,,,,
+202.8,moment_result,townsman,,,,"[114.5, 145.8, 'stand']"
+202.8,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+202.8,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+202.8,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+213.0,moment_result,wife,,,,
+213.0,moment_result,undertaker,,,,
+213.0,moment_result,townsman,,,,"[104.0, 144.0, 'stand']"
+213.0,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+213.0,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+213.0,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+223.2,moment_result,wife,,,,
+223.2,moment_result,undertaker,,,,
+223.2,moment_result,townsman,,,,"[104.0, 132.4, 'stand']"
+223.2,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+223.2,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+223.2,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+233.4,moment_result,wife,,,,
+233.4,moment_result,undertaker,,,,
+233.4,moment_result,townsman,,,,"[104.0, 120.2, 'stand']"
+233.4,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+233.4,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+233.4,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+233.57,read folk,wife,in,,"[77.58, 0.73, -19.15]",
+233.57,read folk,undertaker,called,7.0 at undertaker_walk work,"[110.0, 0.72, -12.16]",
+233.57,read folk,townsman,act,8.0 at store_lean stand,"[0.0, 2.61, -77.08]",
+233.57,read folk,barkeep,act,10.0 at bar_back_day counter,"[-106.6, 10.55, -194.8]",
+233.57,read folk,doctor,act,7.0 at hotel_walk stand,"[71.18, 0.73, -20.5]",
+233.57,read folk,preacher,act,,"[-101.7, 10.55, -197.0]",
+243.63,moment_result,wife,,,,
+243.63,moment_result,undertaker,,,,
+243.63,moment_result,townsman,,,,"[104.0, 107.8, 'stand']"
+243.63,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+243.63,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+243.63,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+253.83,moment_result,wife,,,,
+253.83,moment_result,undertaker,,,,
+253.83,moment_result,townsman,,,,"[99.0, 97.9, 'stand']"
+253.83,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+253.83,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+253.83,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+264.03,moment_result,wife,,,,
+264.03,moment_result,undertaker,,,,
+264.03,moment_result,townsman,,,,"[89.6, 90.1, 'stand']"
+264.03,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+264.03,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+264.03,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+274.23,moment_result,wife,,,,
+274.23,moment_result,undertaker,,,,
+274.23,moment_result,townsman,,,,"[80.2, 82.2, 'stand']"
+274.23,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+274.23,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+274.23,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+284.43,moment_result,wife,,,,
+284.43,moment_result,undertaker,,,,
+284.43,moment_result,townsman,,,,"[70.0, 76.0, 'stand']"
+284.43,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+284.43,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+284.43,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+284.6,read folk,wife,in,,"[77.58, 0.73, -19.15]",
+284.6,read folk,undertaker,called,7.0 in undertaker work,"[110.0, 0.72, -12.16]",
+284.6,read folk,townsman,act,8.0 at store_lean stand,"[-34.16, 4.84, -121.0]",
+284.6,read folk,barkeep,act,10.0 at bar_back_day counter,"[-106.6, 10.55, -194.8]",
+284.6,read folk,doctor,act,7.0 at hotel_walk stand,"[71.18, 0.73, -20.51]",
+284.6,read folk,preacher,act,,"[-101.7, 10.55, -197.0]",
+294.67,moment_result,wife,,,,
+294.67,moment_result,undertaker,,,,
+294.67,moment_result,townsman,,,,"[58.1, 73.1, 'stand']"
+294.67,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+294.67,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+294.67,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+304.87,moment_result,wife,,,,
+304.87,moment_result,undertaker,,,,
+304.87,moment_result,townsman,,,,"[46.3, 70.1, 'stand']"
+304.87,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+304.87,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+304.87,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+315.07,moment_result,wife,,,,
+315.07,moment_result,undertaker,,,,
+315.07,moment_result,townsman,,,,"[37.9, 62.7, 'stand']"
+315.07,moment_result,barkeep,,,,"[-2.6, 2.2, 'mourn']"
+315.07,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+315.07,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+325.27,moment_result,wife,,,,
+325.27,moment_result,undertaker,,,,
+325.27,moment_result,townsman,,,,"[31.5, 52.2, 'stand']"
+325.27,moment_result,barkeep,,,,"[-1.3, 4.0, 'stand']"
+325.27,moment_result,doctor,,,,"[175.2, 176.5, 'stand']"
+325.27,moment_result,preacher,,,,"[2.3, 0.0, 'stand']"
+325.43,read folk,wife,in,,"[77.58, 0.73, -19.15]",
+325.43,read folk,undertaker,called,7.0 in undertaker work,"[110.0, 0.72, -12.16]",
+325.43,read folk,townsman,act,12.0 at store_bench sit,"[-72.62, 7.47, -144.96]",
+325.43,read folk,barkeep,act,10.0 at bar_back_day counter,"[-105.19, 10.5, -192.86]",
+325.43,read folk,doctor,act,12.0 in doctor dinner,"[71.18, 0.73, -20.51]",
+325.43,read folk,preacher,act,,"[-101.7, 10.55, -197.0]",

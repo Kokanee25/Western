@@ -1,0 +1,69 @@
+ERROR: Resource file not found: res://assets/weapons/winchester73.glb (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _build (res://src/weapons/winchester73_model.gd:42)
+       [1] _ready (res://src/weapons/winchester73_model.gd:37)
+       [2] _ready (res://src/weapons/winchester73_viewmodel.gd:133)
+       [3] _arm (res://src/player/player.gd:256)
+
+ERROR: Parameter "data.tree" is null.
+   at: get_tree (scene/main/node.h:559)
+   GDScript backtrace (most recent call first):
+       [0] _horse_soon (res://src/creatures/ride_there.gd:177)
+SCRIPT ERROR: Invalid access to property or key 'physics_frame' on a base object of type 'null instance'.
+          at: RideThere._horse_soon (res://src/creatures/ride_there.gd:177)
+          GDScript backtrace (most recent call first):
+
+SCRIPT ERROR: Invalid access to property or key 'physics_frame' on a base object of type 'null instance'.
+          at: RideThere._horse_soon (res://src/creatures/ride_there.gd:177)
+          GDScript backtrace (most recent call first):
+              [0] _horse_soon (res://src/creatures/ride_there.gd:177)
+ERROR: Parameter "data.tree" is null.
+   at: get_tree (scene/main/node.h:559)
+   GDScript backtrace (most recent call first):
+
+SCRIPT ERROR: Invalid access to property or key 'process_frame' on a base object of type 'null instance'.
+          at: RealLook._retake (res://src/render/real_look.gd:429)
+          GDScript backtrace (most recent call first):
+              [0] _retake (res://src/render/real_look.gd:429)
+ERROR: Parameter "data.tree" is null.
+   at: get_tree (scene/main/node.h:559)
+   GDScript backtrace (most recent call first):
+
+WARNING: the save's load missed: ["person engineer"]
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/missions/sheriff_dies.gd:335)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/missions/sheriff_dies.gd:335)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+          at: SheriffDies._room_step (res://src/missions/sheriff_dies.gd:623)
+          GDScript backtrace (most recent call first):
+              [0] _room_step (res://src/missions/sheriff_dies.gd:623)
+              [1] _physics_process (res://src/missions/sheriff_dies.gd:366)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+
+SCRIPT ERROR: Invalid type in function '_say' in base 'Node (SheriffDies)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: SheriffDies._wait_step (res://src/missions/sheriff_dies.gd:645)
+          GDScript backtrace (most recent call first):
+              [0] _wait_step (res://src/missions/sheriff_dies.gd:645)
+              [1] _room_step (res://src/missions/sheriff_dies.gd:598)
+              [2] _physics_process (res://src/missions/sheriff_dies.gd:366)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+
+WARNING: the save's load missed: ["person engineer"]
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+

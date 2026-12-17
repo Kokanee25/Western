@@ -1,0 +1,36 @@
+--- a/tests/test_no_justice_whole.gd	2026-12-16 21:14:57.819770126 -0600
++++ b/tests/test_no_justice_whole.gd	2026-12-16 21:24:32.065760000 -0600
+@@ -6,7 +6,7 @@
+ ## deaths once the fight's begun (`_crew_down`).
+ ## `PACE` is the acts' pace (1 = the real clock's beats; the tests of each act alone run at 0.25).
+ 
+-const PACE := 1.0
++const PACE := 0.35
+ 
+ var holder: Node
+ var valley: ValleyWorld
+@@ -23,6 +23,8 @@
+ 
+ 
+ func after_each() -> void:
++	ValleyRegion.off()
++	print("[OUTCOME] ", JSON.stringify(StoryState.facts))
+ 	print("  the clock: %s" % [hours])
+ 	if not stalls.is_empty():
+ 		print("  walk stalls (x, z, to x, z): %s" % [stalls])
+@@ -40,6 +42,7 @@
+ 
+ func _on_spoke(who: Node, text: String) -> void:
+ 	said.append([String((who as HumanBody).person_id) if who is HumanBody else "?", text])
++	print("[VOICE] ", Time.get_ticks_msec(), " ", said.back())
+ 
+ 
+ func _lines_of(id: String) -> Array:
+@@ -76,6 +79,7 @@
+ func _mark(where: String) -> void:
+ 	var c := _clock()
+ 	hours.append([where, snappedf(c.time_of_day, 0.01) if c else -1.0])
++	print("[BEAT] ", hours.back())
+ 
+ 
+ func _walk_to(to: Vector3, stop_m := 0.4, most_s := 180.0, until := Callable()) -> void:

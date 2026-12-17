@@ -1,0 +1,5 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+{"cast":{"barkeep":{"here":false,"state":"out"},"doctor":{"here":false,"state":"out"},"townsman":{"here":false,"state":"out"},"undertaker":{"here":false,"state":"out"},"wife":{"here":false,"state":"out"}},"day":2}
+{"cast":{"barkeep":{"here":false,"state":"out"},"doctor":{"here":true,"state":"act"},"townsman":{"here":false,"state":"out"},"undertaker":{"here":false,"state":"out"},"wife":{"here":true,"state":"act"}},"day":3}
+{"cast":{"barkeep":{"here":false,"state":"out"},"doctor":{"here":false,"state":"out"},"townsman":{"here":true,"state":"going"},"undertaker":{"here":false,"state":"out"},"wife":{"here":false,"state":"out"}},"day":4}

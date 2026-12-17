@@ -1,0 +1,11 @@
+{
+  "ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.": 3448,
+  "ERROR: Condition \"!_p->typed.validate(value, \"set\")\" is true.": 3448,
+  "SCRIPT ERROR: Invalid type in function '_say' in base 'Node (SheriffDies)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.": 756,
+  "ERROR: Parameter \"data.tree\" is null.": 11,
+  "SCRIPT ERROR: Trying to assign invalid previously freed instance.": 10,
+  "SCRIPT ERROR: Invalid access to property or key 'process_frame' on a base object of type 'null instance'.": 9,
+  "ERROR: Resource file not found: res://assets/weapons/winchester73.glb (expected type: unknown)": 3,
+  "SCRIPT ERROR: Invalid access to property or key 'physics_frame' on a base object of type 'null instance'.": 2,
+  "ERROR: 1 resources still in use at exit (run with --verbose for details).": 1
+}

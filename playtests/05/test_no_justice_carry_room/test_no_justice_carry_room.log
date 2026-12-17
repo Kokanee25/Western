@@ -1,0 +1,11 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+worker threads: 1, as CI: the physics repeats run to run
+files: 2 chosen (--files)
+files: test_no_justice_carry_room.gd,test_no_justice_say_true.gd
+ERROR: Parameter "scenario" is null.
+   at: scenario_remove_viewport_visibility_mask (servers/rendering/renderer_scene_cull.cpp:497)
+   GDScript backtrace (most recent call first):
+       [0] _fresh_world (res://tests/run_tests.gd:83)
+       [1] _run (res://tests/run_tests.gd:310)

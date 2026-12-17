@@ -1,0 +1,5 @@
+{
+  "ERROR: Parameter \"scenario\" is null.": 4,
+  "ERROR: 3 resources still in use at exit (run with --verbose for details).": 1,
+  "ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools12BucketMediumE": 1
+}

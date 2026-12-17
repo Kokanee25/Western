@@ -1,0 +1,78 @@
+bridge seconds,command,ok,error,watch,arrived,xyz
+2.03,wait 2,True,,,,
+2.07,saves,True,,,,
+2.1,continue,True,,,,
+2.17,saves,True,,,,
+5.2,wait 3,True,,,,
+5.27,read player,True,,,,"[75.91, 0.73, -19.96]"
+5.48,look 74.62 1.45 -19.55,True,,,,
+6.12,key A 0.45,True,,,,
+6.13,read player,True,,,,"[76.29, 0.73, -18.78]"
+7.42,key W 1.1,True,,,,
+7.43,read player,True,,,,"[75.66, 0.73, -18.6]"
+8.42,key D 0.8,True,,,,
+8.43,read player,True,,,,"[75.65, 0.73, -19.52]"
+9.62,key W 1,True,,,,
+9.63,read player,True,,,,"[75.65, 0.73, -19.54]"
+16.9,walk 74.62 -19.51,True,,,False,"[75.66, 0.73, -18.76]"
+16.93,read player,True,,,,"[75.66, 0.73, -18.76]"
+23.67,walk 74.62 -14,True,,,False,"[75.66, 0.73, -18.61]"
+23.7,read player,True,,,,"[75.66, 0.73, -18.61]"
+30.43,walk doctor_steps,True,,,False,"[75.66, 0.73, -18.61]"
+30.47,read player,True,,,,"[75.66, 0.73, -18.61]"
+30.53,goto doctor_steps,True,,,,"[74.62, -0.26, -5.75]"
+30.57,clock 32,True,,06:15,,
+45.2,wait 14.59,True,,,,
+45.23,clock 1,True,,10:25,,
+47.17,walk doctor,True,,,True,"[74.62, 0.73, -9.49]"
+48.77,walk 74.62 -12.9,True,,,True,"[74.62, 0.73, -12.94]"
+48.8,look joe,False,look TX TY TZ | look PERSON | look PLACE,,,
+50.83,wait 2,True,,,,
+52.9,wait 2,True,,,,
+54.97,wait 2,True,,,,
+57.03,wait 2,True,,,,
+59.1,wait 2,True,,,,
+61.17,wait 2,True,,,,
+63.23,wait 2,True,,,,
+65.3,wait 2,True,,,,
+67.37,wait 2,True,,,,
+69.43,wait 2,True,,,,
+71.5,wait 2,True,,,,
+73.57,wait 2,True,,,,
+75.63,wait 2,True,,,,
+77.7,wait 2,True,,,,
+79.77,wait 2,True,,,,
+81.83,wait 2,True,,,,
+83.9,wait 2,True,,,,
+85.97,wait 2,True,,,,
+88.03,wait 2,True,,,,
+90.1,wait 2,True,,,,
+90.2,read player,True,,,,"[74.62, 0.73, -12.94]"
+90.97,nod,True,,,,
+96.0,wait 5,True,,,,
+98.93,walk doctor_steps,True,,,True,"[74.62, -0.26, -5.76]"
+99.0,read player,True,,,,"[74.62, -0.26, -5.76]"
+109.17,wait 10,True,,,,
+109.23,read player,True,,,,"[74.62, -0.26, -5.76]"
+119.4,wait 10,True,,,,
+119.47,read player,True,,,,"[74.62, -0.26, -5.76]"
+129.63,wait 10,True,,,,
+129.7,read player,True,,,,"[-1323.45, 41.0, 1208.76]"
+139.87,wait 10,True,,,,
+139.93,read player,True,,,,"[-1323.45, 41.0, 1208.76]"
+150.1,wait 10,True,,,,
+150.17,read player,True,,,,"[-1323.45, 41.0, 1208.76]"
+160.33,wait 10,True,,,,
+160.4,read player,True,,,,"[-1323.45, 41.0, 1208.76]"
+170.57,wait 10,True,,,,
+170.63,read player,True,,,,"[-1323.45, 41.0, 1208.76]"
+180.8,wait 10,True,,,,
+180.87,read player,True,,,,"[-1323.45, 41.0, 1208.76]"
+191.03,wait 10,True,,,,
+191.1,read player,True,,,,"[-1323.45, 41.0, 1208.76]"
+201.27,wait 10,True,,,,
+201.33,read player,True,,,,"[-1323.45, 41.0, 1208.76]"
+229.33,walk -1290 1222,True,,,False,"[-570.82, 90.07, 1960.33]"
+252.37,wait 23,True,,,,
+252.43,read player,True,,,,"[-570.82, 90.07, 1960.33]"
+252.6,quit,True,,,,

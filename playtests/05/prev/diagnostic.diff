@@ -1,0 +1,13 @@
+--- a/src/people/folk_day_book.gd
++++ b/src/people/folk_day_book.gd
+@@ -725,6 +725,10 @@
+ 			to_undertaker(&"earl")
+ 	if (vf.sheriff_scene == null or not is_instance_valid(vf.sheriff_scene)) and not StoryState.has_fact("nolaw.sheriff") \
+ 			and in_hours(h, [float(md.get("sheriff_from", 7.5)), float((md.get("hours", [5.0, 19.5]) as Array)[1])]):
++		if FileAccess.file_exists("user://probe.flag") and SaveGame.load_waits():
++			print("[QA] deferred at ",h)
++			return
++		print("[QA] starting sheriff at ",h)
+ 		start_sheriff_dies()
+ 
+ 

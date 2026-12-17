@@ -1,0 +1,13 @@
+bridge seconds,command,ok,error,watch,arrived,xyz
+0.03,saves,True,,,,
+0.07,continue,True,,,,
+0.13,saves,True,,,,
+3.17,wait 3,True,,,,
+3.23,read player,True,,,,"[75.8, 0.73, -19.55]"
+9.4,wait 6,True,,,,
+9.47,read player,True,,,,"[75.8, 0.73, -19.55]"
+9.63,continue,True,,,,
+9.7,saves,True,,,,
+14.73,wait 5,True,,,,
+14.8,read player,True,,,,"[75.8, 0.73, -19.55]"
+14.97,quit,True,,,,

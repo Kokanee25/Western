@@ -1,0 +1,48 @@
+[QA] starting sheriff at 12.0
+WARNING: the save's load missed: ["structure valley_saloon", "structure valley_saloon_chair_8", "person engineer", "person storekeeper", "person liveryman"]
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/missions/sheriff_dies.gd:335)
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+
+ERROR: Condition "!_p->typed.validate(value, "set")" is true.
+   at: set (core/variant/array.cpp:520)
+   GDScript backtrace (most recent call first):
+       [0] _physics_process (res://src/missions/sheriff_dies.gd:335)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+   GDScript backtrace (most recent call first):
+
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+          at: SheriffDies._room_step (res://src/missions/sheriff_dies.gd:623)
+          GDScript backtrace (most recent call first):
+              [0] _room_step (res://src/missions/sheriff_dies.gd:623)
+              [1] _physics_process (res://src/missions/sheriff_dies.gd:366)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+   at: _internal_validate_object (./core/variant/container_type_validate.h:97)
+
+SCRIPT ERROR: Invalid type in function '_say' in base 'Node (SheriffDies)'. The Object-derived class of argument 1 (previously freed) is not a subclass of the expected argument class.
+          at: SheriffDies._wait_step (res://src/missions/sheriff_dies.gd:645)
+          GDScript backtrace (most recent call first):
+              [0] _wait_step (res://src/missions/sheriff_dies.gd:645)
+              [1] _room_step (res://src/missions/sheriff_dies.gd:598)
+              [2] _physics_process (res://src/missions/sheriff_dies.gd:366)
+ERROR: Attempted to set an invalid (previously freed?) object instance into a 'TypedArray'.
+
+[QA] deferred at 12.0
+SCRIPT ERROR: Invalid access to property or key 'bar' on a base object of type 'Dictionary'.
+          at: FolkRoster.spot_point (res://src/people/folk_roster.gd:331)
+          GDScript backtrace (most recent call first):
+              [0] spot_point (res://src/people/folk_roster.gd:331)
+              [1] post_of (res://src/people/folk_roster.gd:367)
+              [2] post_of (res://src/people/valley_folk.gd:545)
+              [3] free_man (res://src/people/overheard.gd:127)
+
+WARNING: the save's load missed: ["structure valley_saloon", "structure valley_saloon_chair_8", "person engineer", "person storekeeper", "person liveryman"]
+[QA] starting sheriff at 7.50000000000035
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+

@@ -1,0 +1,12 @@
+bridge seconds,watch,player xyz,moment,state,waiting,held,answer,mourners,near s,funeral,doc word,met,camp,trail,note text,note next
+5.4,06:01,"[75.8, 0.73, -19.55]",sheriff_dies,room,hold,False,,,,,,,,,Morning. The sheriff's still at Doc's.,Stay about town. Doc will send if he's worse.
+10.8,06:01,"[75.8, 0.73, -19.55]",,,,,,,,,,,,,Morning. The sheriff's still at Doc's.,Stay about town. Doc will send if he's worse.
+23.03,07:20,"[75.8, 0.73, -19.55]",,,,,,,,,,,,,Morning. The sheriff's still at Doc's.,Stay about town. Doc will send if he's worse.
+35.57,07:27,"[75.8, 0.73, -19.55]",,,,,,,,,,,,,Morning. The sheriff's still at Doc's.,Stay about town. Doc will send if he's worse.
+48.1,07:34,"[75.8, 0.73, -19.55]",sheriff_dies,room,,False,,,,,,,,,Doc's sent for me. The sheriff's sinking.,"Go to Doc's, on Main Street, past the hotel."
+60.63,07:40,"[75.8, 0.73, -19.55]",sheriff_dies,room,,False,,,,,,,,,Doc's sent for me. The sheriff's sinking.,"Go to Doc's, on Main Street, past the hotel."
+77.03,07:49,"[75.8, 0.73, -19.55]",sheriff_dies,room,,True,nod,,,,,,,,Doc's sent for me. The sheriff's sinking.,"Go to Doc's, on Main Street, past the hotel."
+89.57,07:56,"[75.8, 0.73, -19.55]",sheriff_dies,room,,True,nod,,,,,,,,"The sheriff's dead. A sorrel horse, a white face, and one word: friend.","Doc says the funeral's tomorrow, ten o'clock, at the graveyard up the hill past the church."
+102.1,08:02,"[75.8, 0.73, -19.55]",sheriff_dies,room,,True,nod,,,,,,,,"The sheriff's dead. A sorrel horse, a white face, and one word: friend.","Doc says the funeral's tomorrow, ten o'clock, at the graveyard up the hill past the church."
+114.63,08:09,"[75.8, 0.73, -19.55]",sheriff_dies,room,,True,nod,,,,,,,,"The sheriff's dead. A sorrel horse, a white face, and one word: friend.","Doc says the funeral's tomorrow, ten o'clock, at the graveyard up the hill past the church."
+125.17,08:15,"[77.28, 0.73, -19.66]",sheriff_dies,done,,True,nod,,,,,,,,"The sheriff's dead. A sorrel horse, a white face, and one word: friend.","Doc says the funeral's tomorrow, ten o'clock, at the graveyard up the hill past the church."

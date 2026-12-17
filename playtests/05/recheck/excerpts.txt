@@ -1,0 +1,12 @@
+ERROR: Parameter "scenario" is null.
+   at: scenario_remove_viewport_visibility_mask (servers/rendering/renderer_scene_cull.cpp:497)
+   GDScript backtrace (most recent call first):
+       [0] _fresh_world (res://tests/run_tests.gd:83)
+       [1] _run (res://tests/run_tests.gd:310)
+WARNING: 'res://assets/weapons/winchester73.glb': In external resource #0, invalid UID: 'uid://bu5tawu7xsoyb' - using text path instead: 'res://assets/weapons/winchester73_w73_long_albedo.jpg'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+
+  ok   test_funeral::test_attended
+1 passed, 0 failed (83.3s)
+leaks: 0 of 1 files left something behind
+exit 0

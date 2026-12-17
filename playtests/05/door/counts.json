@@ -1,0 +1,9 @@
+{
+  "ERROR: Condition \"!v.is_finite()\" is true.": 26323,
+  "ERROR: The vectors must not be zero.": 2770,
+  "SCRIPT ERROR: Invalid access to property or key 'bar' on a base object of type 'Dictionary'.": 2,
+  "SCRIPT ERROR: Invalid call. Nonexistent function 'seat_position' in base 'Nil'.": 2,
+  "SCRIPT ERROR: Invalid access to property or key 'global_basis' on a base object of type 'Nil'.": 2,
+  "SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array')": 1,
+  "ERROR: 1 resources still in use at exit (run with --verbose for details).": 1
+}

@@ -1,0 +1,23 @@
+ERROR: Parameter "scenario" is null.
+   at: scenario_remove_viewport_visibility_mask (servers/rendering/renderer_scene_cull.cpp:497)
+   GDScript backtrace (most recent call first):
+       [0] _fresh_world (res://tests/run_tests.gd:83)
+       [1] _run (res://tests/run_tests.gd:310)
+WARNING: 'res://assets/weapons/winchester73.glb': In external resource #0, invalid UID: 'uid://bu5tawu7xsoyb' - using text path instead: 'res://assets/weapons/winchester73_w73_long_albedo.jpg'.
+     at: open (core/io/resource_format_binary.cpp:1025)
+
+  ok   test_no_justice_say_true::test_kett_said_on_screen_in_town_walked
+  ok   test_no_justice_say_true::test_kett_said_on_screen_in_town_carried
+2 passed, 0 failed (65.6s)
+leaks: 0 of 1 files left something behind
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+exit 0
+
+ERROR: Pages in use exist at exit in PagedAllocator: N12VariantPools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+exit 0
+
+exit 0

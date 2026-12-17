@@ -1,0 +1,10 @@
+--- a/tests/test_no_justice_say_true.gd	2026-12-16 21:14:57.819770126 -0600
++++ b/tests/test_no_justice_say_true.gd	2026-12-16 21:34:04.410762325 -0600
+@@ -26,6 +26,7 @@
+ 
+ 
+ func after_each() -> void:
++	ValleyRegion.off()
+ 	if Events.spoke.is_connected(_on_spoke):
+ 		Events.spoke.disconnect(_on_spoke)
+ 	StoryState.clear()

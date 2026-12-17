@@ -1,0 +1,60 @@
+bridge seconds,command,ok,error,watch,arrived,xyz
+2.03,wait 2,True,,,,
+2.07,saves,True,,,,
+2.1,continue,True,,,,
+2.17,saves,True,,,,
+5.2,wait 3,True,,,,
+5.27,read player,True,,,,"[75.91, 0.73, -19.96]"
+5.45,look 74.62 1.45 -19.1,True,,,,
+6.82,key W 1.2,True,,,,
+6.83,read player,True,,,,"[75.75, 0.73, -19.59]"
+14.05,walk 74.62 -14,True,,,False,"[75.67, 0.73, -20.13]"
+14.07,read player,True,,,,"[75.67, 0.73, -20.13]"
+20.78,walk doctor_steps,True,,,False,"[75.67, 0.73, -20.13]"
+20.8,read player,True,,,,"[75.67, 0.73, -20.13]"
+27.53,walk undertaker_steps run,True,,,False,"[75.67, 0.73, -20.13]"
+27.57,read player,True,,,,"[75.67, 0.73, -20.13]"
+27.63,goto undertaker_steps,True,,,,"[111.27, -0.49, -5.45]"
+27.68,look undertaker,True,,,,
+27.7,clock 14,True,,06:13,,
+41.52,wait 13.77,True,,,,
+41.53,clock 1,True,,07:56,,
+51.6,wait 10,True,,,,
+63.77,wait 12,True,,,,
+73.87,wait 10,True,,,,
+73.97,goto church,True,,,,"[-52.5, 7.45, -141.0]"
+74.02,look -95 12 -190,True,,,,
+74.03,clock 12,True,,08:14,,
+89.32,wait 15.25,True,,,,
+89.33,clock 1,True,,09:52,,
+89.4,goto cemetery,True,,,,"[-95.0, 10.5, -195.0]"
+92.3,walk -102 -193.6,True,,,True,"[-101.74, 10.5, -193.49]"
+92.35,look -104 11 -197,True,,,,
+92.43,read player,True,,,,"[-101.74, 10.5, -193.49]"
+102.6,wait 10,True,,,,
+102.67,read player,True,,,,"[-101.74, 10.5, -193.49]"
+112.83,wait 10,True,,,,
+112.9,read player,True,,,,"[-101.74, 10.5, -193.49]"
+123.07,wait 10,True,,,,
+123.13,read player,True,,,,"[-101.74, 10.5, -193.49]"
+133.3,wait 10,True,,,,
+133.37,read player,True,,,,"[-101.74, 10.5, -193.49]"
+143.53,wait 10,True,,,,
+143.6,read player,True,,,,"[-101.74, 10.5, -193.49]"
+153.77,wait 10,True,,,,
+153.83,read player,True,,,,"[-101.74, 10.5, -193.49]"
+164.0,wait 10,True,,,,
+164.07,read player,True,,,,"[-101.74, 10.5, -193.49]"
+174.23,wait 10,True,,,,
+174.3,read player,True,,,,"[-101.74, 10.5, -193.49]"
+184.47,wait 10,True,,,,
+184.53,read player,True,,,,"[-101.74, 10.5, -193.49]"
+194.7,wait 10,True,,,,
+194.77,read player,True,,,,"[-101.74, 10.5, -193.49]"
+204.93,wait 10,True,,,,
+205.0,read player,True,,,,"[-101.74, 10.5, -193.49]"
+215.17,wait 10,True,,,,
+215.23,read player,True,,,,"[-101.74, 10.5, -193.49]"
+225.4,wait 10,True,,,,
+225.47,read player,True,,,,"[-101.74, 10.5, -193.49]"
+225.7,quit,True,,,,

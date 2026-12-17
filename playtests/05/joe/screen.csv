@@ -1,0 +1,52 @@
+screen seconds,displayed text
+0.08,E: wash
+0.55,"Day 1, ten o'clock in the morning by the watch"
+0.55,"Notebook: Town by noon: down my track over the ford to the East Road, and west along it.   (J: read it)"
+2.4,"Day 4, 06:00."
+2.68,"Day 4, six o'clock in the morning by the watch"
+2.68,"Notebook: Doc's office, middle of the morning. The man he wants me to hear."
+5.6,E: open the door
+8.42,E: open the door
+10.67,E: sleep till morning (saves the game)
+13.62,E: shut the door
+15.57,E: shut the door
+17.95,E: shut the door
+20.33,E: shut the door
+22.28,E: shut the door
+24.67,E: shut the door
+27.05,E: shut the door
+29.22,E: shut the door
+53.87,The doctor's: along Main Street. Go in.
+53.87,"The doctor: ""In here. He's been waiting since ten."""
+54.47,"Cowboy: ""That's the one sat at Earl's table. Sat right there."""
+59.28,"The doctor: ""Harlan. This is Joe. Riders came through his people's camp the night Earl was shot, with the men off hunting. His wife... she's dead."""
+70.32,"Joe: ""I want the men who did it."""
+73.13,"Joe: ""You wear the sheriff's badge. Does it do anything?"""
+77.78,"The doctor: ""Bring them in if you like. I never yet saw a white man hang on an Indian's word."""
+84.75,"Cowboy: ""A jury? They'd stand him a drink."""
+88.1,"Joe: ""I'm going today. You coming?"""
+91.07,Nod or shake your head (move your view).
+116.08,Joe goes out to the horses.
+116.08,"Joe: ""No. ... All right."""
+121.0,You ride out with Joe on the trail to the Southern Ute camp. 18 minutes.
+127.03,"Joe: ""Wait here, by the horses. I'll talk to them."""
+135.25,(Joe goes on alone among the burned lodges and stands a long while.)
+154.6,"Joe: ""Six men. One says seven. They shot the dogs first. We were four days out, after elk."""
+161.87,"Joe: ""The one who did it to her wore a red shirt. Old. The red gone out of it. Nobody saw his face."""
+170.45,"Joe: ""They rode for the hills. That way."""
+173.87,(Joe puts on a cowboy's hat and ties a neckerchief.)
+176.88,"Joe: ""A Ute kills a white man, the whites burn the camp. So today I'm a cowboy."""
+190.8,"Joe: ""Six horses. One throws his right fore."""
+194.53,"Joe: ""Mount up. We follow them."""
+197.27,"Joe has their trail: south-east, toward the box canyon under the rimrock. G: tell him to wait or come."
+197.27,"Their trail goes on south-east, toward the rimrock: follow it with Joe."
+197.35,"Day 4, five past twelve in the afternoon by the watch"
+197.35,Notebook: Go with Joe. He wants the red shirt.
+202.43,"Joe: ""They say the sheriff called a name from the road, and the man kept walking. ... Don't walk off from me."""
+211.17,"You ride on with Joe on their trail, the back way off the mesa. 16 minutes."
+218.2,"Joe: ""Fresh. We are close."""
+218.2,The hideout's over the brow below you. Go up quiet.
+220.62,"Joe: ""The red shirt. I want him. Not a rope. Not your judge. Him."""
+225.97,"Joe: ""The others are nothing to me. If they stand back, they can stand back."""
+232.17,"Joe: ""Don't tell me to be easy, Harlan. Not today."""
+236.37,"Joe: ""When we have him, don't watch."""
