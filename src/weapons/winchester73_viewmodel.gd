@@ -444,6 +444,17 @@ func _load() -> Dictionary:
 			"form": tuning.form_factor, "zero": tuning.zero_distance}
 
 
+## Live rounds the lever's thrown out unfired (a chambered round worked out: #2010).
+var live_thrown := 0
+
+
+## What the screen says when the lever throws a live round out, `left` ready to fire after it.
+static func live_line(left: int) -> String:
+	if left <= 0:
+		return "A live round out of the port. She's empty."
+	return "A live round out of the port. %d left in her." % left
+
+
 ## Out of the port, up and to the right, end over end (the 1873's ejector throws them high).
 func _on_ejected(round_state: int) -> void:
 	_play(&"eject")
@@ -451,6 +462,12 @@ func _on_ejected(round_state: int) -> void:
 	var b := model.global_transform.basis
 	var push := b.y * 1.6 + b.x * 0.9 + b.z * 0.3
 	var live := round_state == Winchester73State.Round.LOADED
+	if live:
+		live_thrown += 1
+		# (#2010, the #2007 playtest: the lever worked on a loaded rifle threw a live round out, unsaid, and it ran
+		# dry mid-fight. True of the 1873: the screen says so, and what's left.)
+		if _player and _player.wounds:
+			_player.wounds.say(live_line(state.rounds_ready()), 2.5)
 	var world := _ballistics().get_parent()
 	get_tree().create_timer(0.06).timeout.connect(func() -> void:
 		if is_instance_valid(world):

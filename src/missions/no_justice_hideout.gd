@@ -412,6 +412,7 @@ func _build_crew() -> void:
 			man.shirt_color = Color(float(sh[0]), float(sh[1]), float(sh[2]))
 			man.enter(street, at, HumanBody.yaw_toward(at, look))
 			kett = man
+			man.set_meta(&"carry_hint", true)  # (#2010: E's hint offered for him, not for the rest of the gang)
 			_made.append(man)
 			man.hit.connect(_kett_hit)
 			man.died.connect(func(_c: StringName) -> void: _note("Kett dead"))
@@ -472,6 +473,7 @@ func _watch(g: Dictionary) -> void:
 	brain.mood_changed.connect(func(mood: OutlawBrain.Mood) -> void:
 		if mood == OutlawBrain.Mood.SURRENDERED:
 			g["quit"] = true
+			g["quit_s"] = _now_s()
 			# The last man's nerve breaking (fight.crew_quit): his words, said just after this.
 			if crew.all(func(o: Dictionary) -> bool: return o == g or is_out(o)):
 				brain.own_lines[&"surrender"] = [line_preview("quit")]
@@ -499,14 +501,30 @@ func _watch(g: Dictionary) -> void:
 var quit_dead := {}
 
 
-## Who put a ball in a man with his hands up (the body's own `hit` doesn't carry its shooter).
+## Who put a ball in a man with his hands up (the body's own `hit` doesn't carry its shooter). Only a ball
+## fired once his hands had been up `quit_seen_s` (#2010, the #2007 playtest: Boyd and Dutch were hit "the
+## instant they gave up": the ball that broke him, or one already in the air, isn't shooting a man who'd quit).
 func _on_bullet_hit(info: Dictionary) -> void:
 	var who: Variant = info.get("person")
 	if not info.get("shooter") is Node or not who is HumanBody:
 		return
 	for g: Dictionary in crew:
 		if g.man == who and g.get("quit", false):
-			g["shot_after_quit"] = info.shooter
+			if quit_before_shot(float(g.get("quit_s", 0.0)), float(info.get("age", 0.0)), _now_s(), float(data.get("quit_seen_s", 0.25))):
+				g["shot_after_quit"] = info.shooter
+			elif not g.get("quit_in_air", false):
+				g["quit_in_air"] = true
+				_note("%s gave up with a ball already coming" % g.name)
+
+
+## The ball (in the air `age` s, hitting `now_s`) was fired at least `seen_s` after he gave up (`quit_s`).
+static func quit_before_shot(quit_s: float, age: float, now_s: float, seen_s: float) -> bool:
+	return now_s - age - quit_s >= seen_s
+
+
+## The physics clock (s): the frame a man quits and the frame a ball lands on, the same count.
+static func _now_s() -> float:
+	return float(Engine.get_physics_frames()) / float(Engine.physics_ticks_per_second)
 
 
 func _quit_died(g: Dictionary, _cause: StringName) -> void:
@@ -618,6 +636,7 @@ func _physics_process(delta: float) -> void:
 			_kett_step(delta)
 		&"fight":
 			_kett_step(delta)
+			_kett_dying_step()
 			_kett_tend_step(p, delta)
 			_joe_aid_step(p, delta)
 			if done:
@@ -625,6 +644,7 @@ func _physics_process(delta: float) -> void:
 			_fight_step(p, delta)
 		&"after":
 			_kett_step(delta)
+			_kett_dying_step()
 			_after_step(p)
 
 
@@ -777,6 +797,45 @@ func _kett_tend_step(p: Player, delta: float) -> void:
 			var still := kett_hands.inside_rate() > WoundAid.INSIDE_MLS
 			prompt(String(_prompts().get("kett_bound_not_enough" if still else "kett_bound", "")), 3.5)
 			_note("Kett bound up in the fight (%s; still bleeding %.2f ml/s)" % [", ".join(segs.map(func(k: StringName) -> String: return String(k))), kett.physiology.total_bleed_rate()])
+
+
+## #2010 (the #2007 playtest, game 1: 35 s from a pelvis ball to dead, nothing on the screen till "the red
+## shirt's dead", between two kicks at the door): a Kett who'd bleed out within `kett_dying_s` is said once,
+## in time to act (`kett_dying`, `kett_dying_inside` while he's in the shack and you're not). Looked at each
+## second (a copy of his body run on); the hideout's fight and the cabin before the walk down share it (his
+## meta `dying_told`: said once between them).
+var _dying_check_t := -INF
+
+
+func _kett_dying_step() -> void:
+	if t - _dying_check_t < 1.0:
+		return
+	_dying_check_t = t
+	var key := kett_dying_key(self, kett, player(), float(data.get("kett_dying_s", 60.0)))
+	if key != "":
+		kett.set_meta(&"dying_told", true)
+		prompt(String(_prompts().get(key, _prompts().get("kett_dying", ""))), 5.0)
+		_note("Kett dying: told (%s)" % key)
+
+
+## What to say of a dying Kett ("" for nothing): already said, or he'd last `within_s` as he is.
+static func kett_dying_key(h: NoJusticeHideout, man: HumanBody, p: Player, within_s: float) -> String:
+	if man == null or not is_instance_valid(man) or not man.physiology.alive or man.has_meta(&"dying_told"):
+		return ""
+	if man.physiology.total_bleed_rate() <= 0.0 or not dies_within(man, within_s):
+		return ""
+	var inside := h != null and h.in_shack(man.global_position) and (p == null or not h.in_shack(p.global_position))
+	return "kett_dying_inside" if inside else "kett_dying"
+
+
+## Would `man` be dead within `seconds` as he is (a copy of his body run on; his hands' pressure as it is)?
+static func dies_within(man: HumanBody, seconds: float) -> bool:
+	var ph := man.physiology
+	var copy := Physiology.new(ph.tuning, ph.anatomy)
+	copy.from_dict(ph.to_dict())
+	copy.roll_rng.seed = 2010
+	copy.pass_time(seconds)
+	return not copy.alive
 
 
 ## From the camp: on along the trail with Joe, and the card.

@@ -213,6 +213,7 @@ func _impact(b: Bullet, hit: Dictionary, remaining: float) -> float:
 		info.person = person
 		info.segment = res.segment
 		info.shooter = b.shooter
+		info.age = b.age  # (its time in the air: when it was fired, #2010)
 		var victim: Node = person.get(&"player") if person is PlayerWounds else person
 		if victim is Player:
 			# A ball that hit you didn't pass you (#607: every hit was also "passed 0.0 m"; your

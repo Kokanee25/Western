@@ -82,7 +82,8 @@
   from the model's markers (the eye 38 cm behind the notch), the right HeldHand on a pivot at the
   lever's pin riding the loop, to the gate to load; `shoulder` 0..1 blends sway, shake
   (`WeaponViewmodel.shake_factor`) and spread from the hip's to the aimed. The rifle's report is
-  `report_rifle`/`rolling_rifle` (SynthSounds, `GameAudio.gunshot`'s ids). `Rope` (src/structures)
+  `report_rifle`/`rolling_rifle` (SynthSounds, `GameAudio.gunshot`'s ids). The lever on a live round throws it
+  out and the screen says so with what's left (#2010, `live_line`, `live_thrown`). `Rope` (src/structures)
   is what the rope shot cuts (`Layers.ROPES`, Ballistics' `rope` meta); the gun lab's rope range
   (`win73/rope_range.gd`, F5's last stop) and `test_gun_feel`'s rope shot use it.
   `Ballistics.fire_charge()` flies a shotgun charge as separate pellets. `DynamiteViewmodel` is the
