@@ -3501,7 +3501,7 @@
 		],
 		"steps": [
 			{
-				"_doc": "down into the bar room past the bar's end, between it and the girder's post (4.544, 10.06); three steep risers so its foot stops short of Payday Night's panel (z 10.06)",
+				"_doc": "down into the bar room past the bar's end, between it and the girder's post (4.544, 10.06); three steep risers of 10 in on 10 in treads (45 degrees, a stage's steps), so its stringers' feet stop short of Payday Night's panel (z 10.06) (#1752: on 9 in treads they were 48 degrees, steeper than a man's feet hold, and he stopped at their foot)",
 				"id": "stage",
 				"head": [
 					3.0,
@@ -3510,7 +3510,7 @@
 				"dir": "+z",
 				"width": 1.0,
 				"risers": 3,
-				"going": 0.23
+				"going": 0.25
 			},
 			{
 				"_doc": "up from the change room's floor to the stage entrance in the back wall",

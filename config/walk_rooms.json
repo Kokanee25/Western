@@ -75,9 +75,14 @@
       "upper/room_11",
       "upper/room_12"
     ],
-    "church": [],
+    "church": [
+      "ground/porch",
+      "ground/nave",
+      "ground/chancel"
+    ],
     "railroad_saloon": [
-      "ground/bar_room"
+      "ground/bar_room",
+      "upper/dance_floor"
     ],
     "line_shack": [
       "ground/store",

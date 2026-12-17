@@ -228,15 +228,36 @@ func _to_gap(wish: Vector3, way: Vector3, stick: float, delta: float) -> Vector3
 		if way.dot(_gap_way_at) < 0.7 or _gap_t > GAP_MOST_S:
 			_gap_to = Vector3.INF
 			_gap_legs.clear()
+			_gap_again = false
 			_gap_t = 0.0
 			return wish
+		# Stopped on a leg (#1752: a bunk's thin leg the look's sweep slipped past, in one order of the physics'
+		# bodies and not another): back to where you looked from, and look again with that side left out, so
+		# both sides are always tried, whatever the order.
+		_gap_stall = _gap_stall + delta if step.dot(to.normalized()) < _stuck_mps * delta else 0.0
+		if _gap_stall > GAP_STALL_S:
+			_gap_stall = 0.0
+			_gap_legs.clear()
+			if _gap_again:
+				_gap_to = Vector3.INF
+				_gap_again = false
+				_gap_t = 0.0
+				return wish
+			_gap_again = true
+			_gap_to = _gap_origin
+			to = _gap_to - me
+			to.y = 0.0
 		if to.length() < GAP_THERE_M:
 			# There: on to the next leg (back off the wall, then along it), or your walk takes you through.
+			if _gap_legs.is_empty() and _gap_again:
+				_gap_again = false
+				_gap_legs = _gap_spot(way, _gap_sgn)
 			if _gap_legs.is_empty():
 				_gap_to = Vector3.INF
 				_gap_t = 0.0
 				return wish
 			_gap_to = _gap_legs.pop_front()
+			_gap_stall = 0.0
 			to = _gap_to - me
 			to.y = 0.0
 		return to.normalized() * stick
@@ -251,8 +272,11 @@ func _to_gap(wish: Vector3, way: Vector3, stick: float, delta: float) -> Vector3
 	if Vector2(me.x - _gap_none_at.x, me.z - _gap_none_at.z).length() < GAP_AGAIN_M and way.dot(_gap_way_at) > 0.9:
 		return wish
 	_gap_way_at = way
+	_gap_origin = me
+	_gap_again = false
 	var legs := _gap_spot(way)
 	if not legs.is_empty():
+		_gap_stall = 0.0
 		_gap_to = legs.pop_front()
 		_gap_legs = legs
 		_gap_none_at = Vector3.INF
@@ -267,7 +291,7 @@ func _to_gap(wish: Vector3, way: Vector3, stick: float, delta: float) -> Vector3
 ## (straight at the second from the wall, behind a leaf you'd walk into the leaf). The nearest first. Boxed in
 ## behind an open leaf on its hinge side (#2000: the storeroom's corner where Kett hides, the leaf to your side,
 ## the partition before you), the way round is back past the leaf's end: as far back as `GAP_BACK_MOST_M`.
-func _gap_spot(way: Vector3) -> Array[Vector3]:
+func _gap_spot(way: Vector3, skip := 0.0) -> Array[Vector3]:
 	var side := Vector3(-way.z, 0.0, way.x)
 	var most := _n("gap_m", 0.75)
 	var back_m := GAP_BACK_STEP_M
@@ -276,7 +300,7 @@ func _gap_spot(way: Vector3) -> Array[Vector3]:
 		if not _through(player.global_transform, back):
 			break
 		var xf := player.global_transform.translated(back)
-		var open := {1.0: true, -1.0: true}  # (a side stops at its first step that isn't clear)
+		var open := {1.0: skip != 1.0, -1.0: skip != -1.0}  # (a side stops at its first step that isn't clear)
 		var at := GAP_STEP_M
 		while at <= most + 0.01 and (open[1.0] or open[-1.0]):
 			for sgn: float in [1.0, -1.0]:
@@ -286,6 +310,7 @@ func _gap_spot(way: Vector3) -> Array[Vector3]:
 				if not _through(xf, off):
 					open[sgn] = false
 				elif _through(xf.translated(off), way * (back_m + GAP_ON_M)):
+					_gap_sgn = sgn
 					return [xf.origin, xf.origin + off] as Array[Vector3]
 			at += GAP_STEP_M
 		back_m += GAP_BACK_STEP_M
@@ -331,6 +356,12 @@ var _gap_way_at := Vector3.ZERO
 const GAP_AGAIN_M := 0.1
 var _gap_none_at := Vector3.INF
 var _gap_legs: Array[Vector3] = []
+var _gap_origin := Vector3.INF  # (where you looked from)
+var _gap_sgn := 0.0  # (the side the way found is on)
+var _gap_again := false  # (stopped on a leg: back to where you looked from, to look the other side)
+var _gap_stall := 0.0
+## No headway along a leg this long (s): it's blocked.
+const GAP_STALL_S := 0.3
 ## Backed off the wall in these steps (m), as far as GAP_BACK_MOST_M (an open leaf's length and a man's width).
 const GAP_BACK_STEP_M := 0.1
 const GAP_BACK_MOST_M := 1.3
@@ -493,8 +524,12 @@ func _let_go(m: HumanBody) -> void:
 	aside.erase(m)
 
 
-## Where he steps to: `aside_m` to the side he's on (the other if it has no room), else a diagonal back, else
-## `back_m` straight back along your way (out of a doorway into the room). No room at all: he turns side-on.
+## Where he steps to (#1939; #1752: a man in a doorway must always give way, whatever order the physics found
+## its bodies in): both sides `aside_m` measured, the one with room (both: the roomier, his own side on a near
+## tie), else both diagonals back the same way, else `back_m` straight back along your way (out of a doorway past
+## its frame, or into the room), else whichever of those has the most room past `least_m`. Never toward you: you
+## aren't in his room's way (a shoulder touching yours closed both sides before), only the line toward you is
+## left out. No room at all: he turns side-on.
 func _spot(m: HumanBody, e: Dictionary, me: Vector3) -> void:
 	var way: Vector3 = e.way
 	var rel := m.global_position - me
@@ -504,14 +539,26 @@ func _spot(m: HumanBody, e: Dictionary, me: Vector3) -> void:
 		side = -side
 	var a := _n("aside_m", 0.65)
 	var back := _n("back_m", 1.1)
-	for c: Array in [[side, a], [-side, a], [(side + way).normalized(), a * 1.2], [(way - side).normalized(), a * 1.2], [way, back]]:
-		var dir: Vector3 = c[0]
-		var want: float = c[1]
-		var got := room(m, dir, want)
-		if got >= want * 0.85:
-			e.spot = m.global_position + dir * got
+	var best := Vector3.ZERO
+	var best_got := _n("least_m", 0.3)
+	for pair: Array in [[[side, a], [-side, a]], [[(side + way).normalized(), a * 1.2], [(way - side).normalized(), a * 1.2]], [[way, back]]]:
+		var pick := Vector3.ZERO
+		var pick_got := 0.0
+		for c: Array in pair:
+			var dir: Vector3 = c[0]
+			var want: float = c[1]
+			var got := room(m, dir, want)
+			if got > best_got + 0.01:
+				best = dir
+				best_got = got
+			# (both measured: the roomier with enough; his own side, first, on a near tie)
+			if got >= want * 0.85 and got > pick_got + 0.05:
+				pick = dir
+				pick_got = got
+		if pick != Vector3.ZERO:
+			e.spot = m.global_position + pick * pick_got
 			return
-	e.spot = Vector3.INF
+	e.spot = m.global_position + best * best_got if best != Vector3.ZERO else Vector3.INF
 
 
 ## How far he could step along `dir` (up to `want` m) before his walk's sweep meets something (a wall, a man,
@@ -529,6 +576,14 @@ func room(m: HumanBody, dir: Vector3, want: float) -> float:
 	var blk := m.get_node_or_null(^"Blocker") as CollisionObject3D
 	if blk != null:
 		ex.append(blk.get_rid())
+	# You aren't in his way out of yours (#1752): stood shoulder to shoulder, his sweep started touching you
+	# and both sides read no room. Only a step toward you is refused.
+	if player != null and is_instance_valid(player):
+		var to_me := player.global_position - m.global_position
+		to_me.y = 0.0
+		if to_me.length() > 0.01 and dir.dot(to_me.normalized()) > 0.85:
+			return 0.0
+		ex.append(player.get_rid())
 	q.exclude = ex
 	var frac := space.cast_motion(q)
 	return want * frac[0]

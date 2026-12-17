@@ -50,16 +50,18 @@ PLATE = r(U_TOP + KNEE)
 PITCH = 10 / 12        # a steep roof (snow), 39.8 degrees
 RIDGE = r(PLATE + (W / 2) * PITCH)
 
-# ---------------------------------------------------------------- the outside stair (west wall, +x)
+# ---------------------------------------------------------------- the outside stair (the back gable, +x)
+# #1752 (Sean's A on #1988): it ran up the west wall under the roof's eave, 1.13 m of headroom at its head; now it
+# climbs west along the back gable, under the open sky behind the rake, from the yard's corner to the landing.
 RISERS = 17
 RISE = U_TOP / RISERS
 GOING = 10 * IN
-STAIR_W = 3.5 * FT     # 1.07
 LAND = (r(D + 0.05), r(D + 1.15))      # the landing behind the back wall, from the stair's head to the gable's door
-LAND_X0 = 4.95                          # its east end, past the door (its post clear of the back door's steps)
-HEAD_Z = LAND[0]
-FOOT_Z = r(HEAD_Z - (RISERS - 1) * GOING)
-SX0, SX1 = r(W), r(W + STAIR_W)
+LAND_X0 = 4.95                          # its east end, the stair's head (its post clear of the back door's steps)
+LAND_X1 = 6.65                          # its west end's beam, past the door (5.3-6.1)
+STAIR_Z0, STAIR_Z1 = r(LAND[0] + 0.02), r(LAND[1] - 0.06)   # the stair as wide as the landing's deck
+STAIR_W = r(STAIR_Z1 - STAIR_Z0)       # 1.02 (3 ft 4 in)
+FOOT_X = r(LAND_X0 - (RISERS - 1) * GOING)
 BACK_DOOR_X = 5.7                       # the back door and the upstairs door over it, off the girder's wall post (3.66)
 
 # ---------------------------------------------------------------- the collapse's numbers (USDA Wood Handbook)
@@ -135,8 +137,8 @@ spec = {
 		"_doc": ("valley.json town.extras 'second_saloon' (centre [-42, -62], 12 x 9 m: x -48..-36, z -66.5..-57.5), between Back "
 			"Street (z -54.25..-48.15) and the tracks, by the stock pens and the team track. The building on the lot's west "
 			"half, its back wall on the lot's back line; 30 ft runs 0.14 m past the lot's front edge into the 3.25 m verge "
-			"before Back Street (no walk on Back Street). Its east front corner is the origin. The outside stair stands on the "
-			"lot's west edge (x -47.92); the 3.5 m yard east holds the empty kegs, the privy and the way round to the pens."),
+			"before Back Street (no walk on Back Street). Its east front corner is the origin. The outside stair climbs the "
+			"back gable from the yard's corner (#1752); the 3.5 m yard east holds the empty kegs, the privy and the way round to the pens."),
 		"valley_lot": "second_saloon",
 		"walk": False,
 		"side": "north",
@@ -150,7 +152,7 @@ spec = {
 			"y": 2.17, "rise_front_to_back": 0.66, "behind": 1.5},
 		"width": r(W), "depth": r(D),
 		"yard": [-3.5, 0.0, 0.0, r(D)],
-		"footprint_with_stair": [-3.5, 0.0, SX1, LAND[1]],
+		"footprint_with_stair": [-3.5, 0.0, r(W), LAND[1]],
 	},
 	"levels": {
 		"_doc": (f"Low and cheap: the floor one plank step over the pad; 7 ft 6 in clear under the girder (8 ft 6 in to the "
@@ -226,13 +228,14 @@ spec = {
 	],
 	"walls": [],
 	"stairs": [{
-		"_doc": (f"THE ONLY WAY UP: the outside stair up the west wall past the back corner to a landing behind the back wall "
-			f"and the upstairs door in the back gable. {RISERS} risers of {RISE / IN:.1f} in, 10 in treads, 3 ft 6 in wide, open on its outer side "
-			"with a pole rail; three lines of posts under it. On Payday Night the two men go up it with a saw in the "
+		"_doc": (f"THE ONLY WAY UP: the outside stair along the back gable, from the yard's corner west up to a landing "
+			f"behind the back wall and the upstairs door in the gable (#1752, Sean's A on #1988: it ran up the west wall under "
+			f"the eave, 1.13 m clear at its head). {RISERS} risers of {RISE / IN:.1f} in, 10 in treads, 3 ft 4 in wide (the landing's "
+			"deck), open on its outer side with a pole rail; two lines of posts under it. On Payday Night the two men go up it with a saw in the "
 			"morning; Joe watches from it; the crowd jams it when the floor goes."),
-		"id": "outside", "head": [SX0, HEAD_Z], "dir": "+z", "width": r(STAIR_W), "from": 0.0, "to": "upper",
-		"risers": RISERS, "going": r(GOING), "rail": "+x", "wood": "weathered_pine",
-		"posts": [[r(SX1 - 0.05), r(FOOT_Z + 1.4)], [r(SX0 + 0.12), r(FOOT_Z + 1.4)], [r(SX1 - 0.05), r(FOOT_Z + 2.8)], [r(SX0 + 0.12), r(FOOT_Z + 2.8)]],
+		"id": "outside", "head": [LAND_X0, STAIR_Z0], "dir": "+x", "width": STAIR_W, "from": 0.0, "to": "upper",
+		"risers": RISERS, "going": r(GOING), "rail": "+z", "wood": "weathered_pine",
+		"posts": [[r(FOOT_X + 1.4), r(STAIR_Z0 + 0.05)], [r(FOOT_X + 1.4), r(STAIR_Z1 - 0.05)], [r(FOOT_X + 2.8), r(STAIR_Z0 + 0.05)], [r(FOOT_X + 2.8), r(STAIR_Z1 - 0.05)]],
 	}, {
 		"_doc": "the back door's two steps down to the pad behind (the cut's bank 1.5 m back), under the landing", "id": "back", "head": [r(BACK_DOOR_X - 0.5), r(D)], "dir": "-z",
 		"width": 1.0, "rail": "none", "from": 0.0, "to": "ground", "risers": 2, "going": 0.28, "wood": "weathered_pine",
@@ -241,16 +244,14 @@ spec = {
 		"from": 0.0, "to": "ground", "risers": 2, "going": 0.28, "wood": "weathered_pine",
 	}],
 	"balconies": [{
-		"_doc": ("the outside stair's landing behind the back wall: from the stair's head (west, past the wall's end) to the "
-			"door in the back gable; it roofs the back door under it. Three beams across it on posts, its joists along the wall over them (a stair's stringers on a beam, never a joist)."),
+		"_doc": ("the outside stair's landing behind the back wall: from the stair's head (its east end) to the door in the "
+			"back gable; it roofs the back door under it. Two beams across it on posts, its joists along the wall over them (a stair's stringers on a beam, never a joist)."),
 		"id": "landing", "wood": "weathered_pine", "post": [0.15, 0.15], "beam": [0.15, 0.25],
-		"posts": [[LAND_X0, r(LAND[0] + 0.08)], [LAND_X0, r(LAND[1] - 0.08)], [6.65, r(LAND[0] + 0.08)], [6.65, r(LAND[1] - 0.08)],
-			[r(SX1 - 0.08), r(LAND[0] + 0.08)], [r(SX1 - 0.08), r(LAND[1] - 0.08)]],
-		"beams": [[[x, r(LAND[0] + 0.08)], [x, r(LAND[1] - 0.08)]] for x in (LAND_X0, 6.65, r(SX1 - 0.08))],
+		"posts": [[LAND_X0, r(LAND[0] + 0.08)], [LAND_X0, r(LAND[1] - 0.08)], [LAND_X1, r(LAND[0] + 0.08)], [LAND_X1, r(LAND[1] - 0.08)]],
+		"beams": [[[x, r(LAND[0] + 0.08)], [x, r(LAND[1] - 0.08)]] for x in (LAND_X0, LAND_X1)],
 		"ledgers": [],
-		"decks": [{"rect": [LAND_X0, r(LAND[0] + 0.02), SX1, r(LAND[1] - 0.06)], "joists": "x"}],
-		"rails": [[[LAND_X0, r(LAND[1] - 0.04)], [r(SX1 - 0.04), r(LAND[1] - 0.04)]], [[r(SX1 - 0.04), LAND[0]], [r(SX1 - 0.04), r(LAND[1] - 0.04)]],
-			[[r(LAND_X0 + 0.04), LAND[0]], [r(LAND_X0 + 0.04), r(LAND[1] - 0.04)]]],
+		"decks": [{"rect": [LAND_X0, STAIR_Z0, r(LAND_X1 + 0.075), STAIR_Z1], "joists": "x"}],
+		"rails": [[[LAND_X0, r(LAND[1] - 0.04)], [r(LAND_X1 + 0.035), r(LAND[1] - 0.04)]], [[r(LAND_X1 + 0.035), LAND[0]], [r(LAND_X1 + 0.035), r(LAND[1] - 0.04)]]],
 	}],
 	"front": {
 		"_doc": "a gable front, no false front: the crude sign board nailed across the gable between the door's head and the upper windows",
@@ -336,7 +337,7 @@ spec["walls"] = [
 		"The east side, to the yard: windows front and back of the bar (the racks stand between them), the same over them upstairs."),
 	wall("stair", [[r(W), 0], [r(W), r(D)]], "+x", "plate", [
 		win("ground", 1.5), win("ground", 3.2), win("upper", 1.5, 0.6, 0.6, 0.25, 2)],
-		"The west side, the outside stair's: two windows before the stair's foot, one small one under the eaves upstairs (the 4 ft knee wall)."),
+		"The west side (the outside stair's until #1752 moved it to the back gable): two windows, one small one under the eaves upstairs (the 4 ft knee wall)."),
 ]
 
 # ---------------------------------------------------------------- the dressing the plan needs (the prop lab's to place)
@@ -379,7 +380,7 @@ def main():
 	n = N
 	print(f"wrote {os.path.relpath(OUT, ROOT)}")
 	print(f"levels: ground {G_TOP}, girder {GIRDER_BOT}-{GIRDER_TOP}, upper {U_TOP}, plate {PLATE}, ridge {RIDGE}")
-	print(f"stair: {RISERS} risers of {RISE:.3f} m, foot z {FOOT_Z}, head z {HEAD_Z}, landing {LAND}")
+	print(f"stair: {RISERS} risers of {RISE:.3f} m along the back gable, foot x {FOOT_X}, head x {LAND_X0}, landing {LAND}")
 	print(f"girder middle bay {n['span_ft']:.0f} ft, tributary {n['trib_ft']:.0f} ft, dead {n['dead_psf']:.0f} psf")
 	print(f"live: normal night {n['normal_live_psf']:.1f} psf, payday packed reel {n['packed_live_psf']:.1f} psf, design {n['design_live_psf']:.0f} psf")
 	print(f"moments (lb-in): quiet {n['m_quiet']:.0f}, normal {n['m_normal']:.0f}, packed {n['m_packed']:.0f}, design {n['m_design']:.0f}")

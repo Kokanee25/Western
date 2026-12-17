@@ -57,7 +57,7 @@ def main():
     st["rect"] = STAGE
     st["skirt"] = ["front", "-x", "+x"]
     st["steps"] = [{"_doc": "down into the bar room past the bar's end, between it and the girder's post (4.544, 10.06); three steep risers so its foot stops short of Payday Night's panel (z 10.06)",
-                    "id": "stage", "head": [3.0, STAGE[1]], "dir": "+z", "width": 1.0, "risers": 3, "going": 0.23},
+                    "id": "stage", "head": [3.0, STAGE[1]], "dir": "+z", "width": 1.0, "risers": 3, "going": 0.25},
                    {"_doc": "up from the change room's floor to the stage entrance in the back wall",
                     "id": "change", "head": [6.275, 13.47], "dir": "-z", "width": 0.85, "risers": 4, "going": 0.25}]
     st["backdrop"]["_doc"] = ("15 x 7.5 ft on the bar room's back wall behind the stage (x 3.45-6.15, clear of the stage "

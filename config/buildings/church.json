@@ -36,13 +36,13 @@
   ],
   "footprint_with_stair": [
    0.0,
-   -5.0,
+   -5.3,
    8.53,
    13.41
   ]
  },
  "levels": {
-  "_doc": "The floor 3 ft up (three steps); 15 ft of wall to the plate (a church's); the nave open to its roof on four queen-post trusses (#1203); 12/12 roof (45 degrees, #1170: the sheet's steep roof).",
+  "_doc": "The floor 3 ft up (five steps, #1752); 15 ft of wall to the plate (a church's); the nave open to its roof on four queen-post trusses (#1203); 12/12 roof (45 degrees, #1170: the sheet's steep roof).",
   "ground": {
    "top": 0.95
   },
@@ -690,9 +690,9 @@
    "pitch": 40.0
   },
   "handrails": {
-   "_doc": "an iron pipe rail either side of the three steps, set in the ground (#1170)",
+   "_doc": "an iron pipe rail either side of the five steps, set in the ground (#1170; #1752)",
    "half": 1.2,
-   "run": 0.95,
+   "run": 1.5,
    "top": 0.95,
    "height": 0.85
   }
@@ -716,7 +716,7 @@
  },
  "stairs": [
   {
-   "_doc": "the three plank steps to the tower's door (7 in risers, 11 in treads), as wide as the doors with room on either side",
+   "_doc": "the five plank steps to the tower's door (7 1/2 in risers, 11 in treads), as wide as the doors with room on either side (#1752: three steps made 12 1/2 in risers, a slope of 48 degrees the player slid back down)",
    "id": "front",
    "head": [
     3.1649999999999996,
@@ -726,7 +726,7 @@
    "width": 2.2,
    "from": 0.0,
    "to": "ground",
-   "risers": 3,
+   "risers": 5,
    "going": 0.28,
    "wood": "painted_white",
    "rail": "none"
