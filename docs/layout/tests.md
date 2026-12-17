@@ -44,3 +44,6 @@
   you have; replay CI with the same file (run_tests.gd's head), and remove it after. In one process a
   test's repeats still differ (what earlier tests left in Jolt): `--repeat=N` runs each chosen test N
   times over, for a flake's odds.
+- Two checks the valley's tests keep (moved from the gameplay lane file): `test_valley` fails past 80% of
+  `max_bodies` (#1327, bodies and memory); `test_wrong_lines.gd` checks a wording's `need` (#1529, lines by
+  their facts). Real saves for load tests live in `tests/saves/` (test files only, never a player's slot).

@@ -52,6 +52,7 @@ func begin() -> void:
 		return
 	folk.carry_act = self
 	folk.knocked.connect(_on_knocked)
+	earl.set_meta(PlayerCarry.RESCUE, true)  # (E's for him first, over a glass in hand: #2001)
 	# The rescue's on till it's settled (#1944: the notebook said the night was over with Earl on your
 	# shoulder): laid at Doc's, dead, or left.
 	fact("nolaw.carry", "on")
@@ -279,7 +280,10 @@ func _door_step(_delta: float) -> void:
 		_go(&"lay")
 		return
 	doctor.face(at + Vector3.UP * 0.2)
-	var text := _say(doctor, String(_beats.pop_front()))
+	var beat := String(_beats.pop_front())
+	var text := _say(doctor, beat)
+	if beat == "carry.lay" and not StoryState.has_fact("nolaw.lay_asked"):
+		fact("nolaw.lay_asked", true)  # (#2001: the notebook's next line, once he's asked for the front room)
 	_next_t = t + _length_s(text)
 
 
@@ -341,6 +345,8 @@ func _end(s: StringName) -> void:
 			fact("nolaw.blood_on_you", true)
 		if s == &"laid" and p.carry.carrying(earl):
 			p.carry.drop(&"laid")
+	if earl != null and is_instance_valid(earl):
+		earl.remove_meta(PlayerCarry.RESCUE)
 	if folk != null and is_instance_valid(folk) and folk.knocked.is_connected(_on_knocked):
 		folk.knocked.disconnect(_on_knocked)
 	if StoryState.get_fact("nolaw.carry", "") == "on":
