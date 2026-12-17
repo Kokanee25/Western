@@ -41,6 +41,7 @@ means a section of this index (its file).
 - [The texture factory (tools/textures)](layout/the-texture-factory.md)
 - [src/props/prop_models.gd](layout/src-props-prop-models-gd.md)
 - [The prop kit (src/props/prop_kit.gd, kit_prop.gd)](layout/the-prop-kit.md)
+- [The building planner (tools/props/building_plan.py)](layout/the-building-planner.md)
 - [src/art/saloon_dressing.gd](layout/src-art-saloon-dressing-gd.md)
 - [src/art/sign_art.gd and the backdrop](layout/src-art-sign-art-gd-and-the-backdrop.md)
 - [Characters by image-to-3D (tools/characters)](layout/characters-by-image-to-3d.md)

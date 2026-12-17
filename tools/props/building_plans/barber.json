@@ -1,0 +1,1402 @@
+{
+ "_doc": "The barber's plan (#2019): the input of tools/props/building_plan.py. Edit here, re-run the tool; docs/briefs/buildings/barber-plan.md and barber-chatgpt.md are written from it. Nothing is built from it yet: the building lane turns its building and rooms into config/buildings/barber.json, the props lane imports ChatGPT's props into the kit.",
+ "id": "barber",
+ "title": "The barber's (Barber & Bathhouse, lot 13)",
+ "issue": "#2019",
+ "spec": "config/buildings/barber.json",
+ "chatgpt_setting": "A barber shop and bathhouse on Main Street, Colorado, 1882: a plain, careful, well-kept two-chair shop with two bath rooms behind it, three years old. The barber keeps his tools and his white jacket spotless; the building is common sawn pine, painted; the fittings are the cheapest of an 1880s barbers' supply catalogue, kept as well as the best. A shave ten cents, a bath twenty-five.",
+ "identity": {
+  "keeper": "the barber (people.json `barber`: Cassius Bell, 'Cash'; the name and sheet are proposed, #1438)",
+  "trade": "barber shop and bathhouse: a shave ten cents, a bath twenty-five, hot water Saturdays from five; open 7 to 19 (config/day_one.json, people.json)",
+  "grade": "common (as the store and the undertaker: sawn lumber, painted, kept clean; the cheapest catalogue fittings, No. 4 dressing cases, zinc-or-copper tubs in pine cases)",
+  "built": "1879 (people.json: 'came up in seventy-nine'; proposed)",
+  "now": 1882,
+  "canon": [
+   "V3: the barber's is on Main Street's north side between the doctor's and the undertaker's (valley-plan §3, Sean's yes 2026-11-08).",
+   "A8: with no doctor in town, Harlan wakes in the barber's chair (#1093).",
+   "P13: if the doctor dies the barber patches people up until the new one comes (#1093).",
+   "Day 1 (#1850, config/day_one.json, Sean): the monthly bath and shave, the town overheard from the other tub; the barber answers through the door; a bath and shave thirty-five cents."
+  ],
+  "proposed": [
+   "His name, his freedman's story, his room over the shop, the locked desk of the eleven he lends to (people.json, Person OK pending #1438): the plan places his room and desk upstairs only as dressing that changes no fact; drop them if Sean changes him."
+  ]
+ },
+ "building": {
+  "lot": "lot 13, `barber` in config/valley.json: x 88.4 to 104.8 (16.4 m of frontage), 16 m deep; the walk at 1.0 m on posts with a rail, awning 2.8 m",
+  "width_m": 6.1,
+  "depth_m": 12.19,
+  "storeys": "one storey and a loft room over the shop (the doctor's pattern: `levels.upper` on the plates)",
+  "notes": [
+   "Why 20 ft by 40 ft: two chairs at about 5 ft of back-bar a chair [kochs1893] plus the mug case and washstand need about 7 m of side wall, so the shop is 7.32 m (24 ft) deep; a reclined chair, the barber behind it, an aisle and the waiting chairs need 5.9 m across, so 6.1 m (20 ft) wide; behind it two bath rooms 'eight feet square' each, the size a one-tub outfit is sold for [kochs1888], and a 2.1 m heater room behind them. 12.19 m leaves the lot's back 3.8 m for the yard (wood, privy).",
+   "The lot is 16.4 m wide and the building 6.1 m: it stands against the doctor's alley (west), its side yard (10.3 m) east toward the undertaker's alley, as the doctor's side yard does. **Point for the building lane:** config/valley.json's `walk.why` puts 'the bathhouse's boiler under' the walk; this plan keeps the heater in the back room, where period outfits put it (a flue, coal and the tanks by the tubs) [kochs1884].",
+   "No measured plan of a period shop was found (HABS, LOC); the sizes are from the fittings outward, said so above. The research notes: Kochs 1884/1888 read from archive.org's OCR text; fractions marked (OCR) there were not checked against the scans."
+  ],
+  "sources": [
+   "valley",
+   "kochs1888",
+   "kochs1893",
+   "kochs1884"
+  ]
+ },
+ "use": {
+  "shop": {
+   "traffic": 0.7,
+   "smoking": 0.5,
+   "damp": 0.3,
+   "clean": 0.8,
+   "why": "every chin on Main Street, men waiting and smoking; swept after every customer, the floor wet round the washstand"
+  },
+  "bath_1": {
+   "traffic": 0.3,
+   "smoking": 0.1,
+   "damp": 0.9,
+   "clean": 0.6,
+   "why": "steam and splashing twice a week; scrubbed"
+  },
+  "bath_2": {
+   "traffic": 0.3,
+   "smoking": 0.1,
+   "damp": 0.9,
+   "clean": 0.6,
+   "why": "as bath 1"
+  },
+  "heater_room": {
+   "traffic": 0.3,
+   "smoking": 0.0,
+   "damp": 0.6,
+   "clean": 0.3,
+   "why": "coal, ash and wet towels"
+  },
+  "his_room": {
+   "traffic": 0.1,
+   "smoking": 0.2,
+   "damp": 0.1,
+   "clean": 0.9,
+   "why": "one careful man (proposed)"
+  }
+ },
+ "rooms": [
+  {
+   "id": "walk",
+   "level": "walk",
+   "rect": [
+    0.0,
+    -2.44,
+    6.1,
+    0.0
+   ],
+   "use": "the walk in front: his pole at the street edge; folk stand here (`barber_walk`, config/valley_folk.json)",
+   "props": [
+    {
+     "id": "pole",
+     "kit": "barber_pole",
+     "job": "the barber's pole: the trade's sign at the street edge, seen from up the street",
+     "size_cm": [
+      46,
+      46,
+      213
+     ],
+     "material": "turned pine pole 6 in (15 cm) across, on a box base 18 in square; a ball top",
+     "finish": "painted in spiral stripes (red and white), the base and ball painted; oil paint",
+     "wear": "three years of sun and dust: stripes chalky and faded on the south side, chipped at the base where wheels and boots hit it, the ball's paint crazed",
+     "qty": 1,
+     "at": [
+      0.4,
+      -2.1
+     ],
+     "facing": 0,
+     "source": [
+      "kochs1884",
+      "kochs1888"
+     ],
+     "seen_from": "0.5 to 40 m (the street)",
+     "members": [
+      {
+       "id": "base",
+       "grain": "y",
+       "material": "pine boards, a box"
+      },
+      {
+       "id": "pole",
+       "grain": "y",
+       "material": "turned pine"
+      },
+      {
+       "id": "ball",
+       "grain": "y",
+       "material": "turned pine"
+      }
+     ],
+     "note": "Kochs 1884 p. 52: the 6 in pole is 7 ft tall (8, 10, 12 in poles 8 ft); Kochs 1888: free-standing poles on an 18 in square box base. Colours: the stripes' colours aren't in the text read; red and white are the common pairing, ChatGPT to cite a period picture.",
+     "chatgpt": "Kochs 1884 p. 52: the 6 in pole 7 ft tall; Kochs 1888: free-standing poles on an 18 in square box base. Find a period photograph for the stripes' colours and the ball and cite it."
+    }
+   ]
+  },
+  {
+   "id": "shop",
+   "level": "ground",
+   "rect": [
+    0.1,
+    0.1,
+    6.0,
+    7.32
+   ],
+   "use": "the shop: two chairs facing their dressing cases on the west wall, the mug case and washstand beyond, the waiting chairs and bench on the east wall, the stove between; the street door east of the show window",
+   "windows": [
+    {
+     "wall": "front",
+     "at": 2.0,
+     "w": 1.52,
+     "h": 2.13,
+     "sill": 0.6
+    },
+    {
+     "wall": "yard",
+     "at": 3.5,
+     "w": 0.91,
+     "h": 1.52,
+     "sill": 0.9
+    }
+   ],
+   "lamps": [
+    {
+     "kit": "hanging_lamp",
+     "wall": "ceiling",
+     "at": 2.9,
+     "height": 2.4,
+     "energy": 1.4,
+     "reach": 7.0,
+     "lit": [
+      17,
+      19
+     ],
+     "shadows": true
+    },
+    {
+     "kit": "reflector_lamp",
+     "wall": "alley",
+     "at": 1.7,
+     "height": 1.75,
+     "energy": 1.0,
+     "reach": 5.0,
+     "lit": [
+      17,
+      19
+     ]
+    },
+    {
+     "kit": "reflector_lamp",
+     "wall": "alley",
+     "at": 3.5,
+     "height": 1.75,
+     "energy": 1.0,
+     "reach": 5.0,
+     "lit": [
+      17,
+      19
+     ]
+    }
+   ],
+   "props": [
+    {
+     "id": "chairs",
+     "kit": "barber_chair",
+     "job": "the customer's chair: shaved, cut, leeched and (A8) Harlan laid in it to wake",
+     "size_cm": [
+      66,
+      90,
+      120
+     ],
+     "material": "black walnut frame; seat, back and arms in crimson mohair plush; a sliding head-rest; the footstool platform covered in sheet brass with brass nails",
+     "finish": "oiled walnut gone dark, plush",
+     "wear": "three years of daily use: the plush rubbed bald on the arms' fronts and the seat's edge, the brass footstool worn bright on top and dull below, a dark ring of hair oil on the head-rest",
+     "qty": 1,
+     "at": [
+      1.35,
+      1.8
+     ],
+     "facing": 270,
+     "source": [
+      "kochs1884",
+      "kit_chair"
+     ],
+     "seen_from": "0.5 to 6 m",
+     "members": [
+      {
+       "id": "base",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "seat",
+       "grain": "x",
+       "material": "walnut frame, plush"
+      },
+      {
+       "id": "back",
+       "grain": "y",
+       "material": "walnut frame, plush"
+      },
+      {
+       "id": "arm_l",
+       "grain": "z",
+       "material": "walnut"
+      },
+      {
+       "id": "arm_r",
+       "grain": "z",
+       "material": "walnut"
+      },
+      {
+       "id": "headrest",
+       "grain": "none",
+       "material": "iron rod, plush pad"
+      },
+      {
+       "id": "footstool",
+       "grain": "x",
+       "material": "walnut box, sheet brass"
+      }
+     ],
+     "breaks": "members: the walnut frame cracks along its grain (WoodFracture), the plush parts are cloth on their boards, the brass footstool dents; a man thrown into it tips it only if it isn't bolted (period chairs stood free)",
+     "seat": {
+      "at_height_cm": 47
+     },
+     "note": "**Its size isn't printed** in any catalogue read (Kochs 1884, 1888, 1893, 1903; Westphal; later ones): materials, kinds and prices are Kochs 1884's ($25-55). The 66 x 90 x 120 cm and a 47 cm seat are the kit chair's seat height (assets/props/kit/chair.json) and an armchair's width with the footstool in front: ChatGPT must find a measured surviving 1880s walnut barber chair (a museum record) and give its numbers in its README; the importer checks a seated man fits. The second chair stands at (1.35, 3.95).",
+     "class": "furniture",
+     "chatgpt": "No catalogue we read prints a barber chair's size (Kochs 1884, 1888, 1893; Westphal). Kochs 1884 gives the materials (black walnut, plush, sliding head-rest, a footstool covered in sheet brass with brass nails) and prices ($25-55). Our size is a guess from an armchair with its footstool: find a measured surviving 1880s walnut barber chair (a museum record), build to its numbers, and say which in your README. Seat about 47 cm high."
+    },
+    {
+     "id": "chair_2",
+     "kit": "barber_chair",
+     "job": "the second chair",
+     "size_cm": [
+      66,
+      90,
+      120
+     ],
+     "material": "black walnut frame; seat, back and arms in crimson mohair plush; a sliding head-rest; the footstool platform covered in sheet brass with brass nails",
+     "finish": "oiled walnut gone dark, plush",
+     "wear": "less used than the first: plush worn on the arms only",
+     "qty": 1,
+     "at": [
+      1.35,
+      3.95
+     ],
+     "facing": 270,
+     "source": [
+      "kochs1884",
+      "kit_chair"
+     ]
+    },
+    {
+     "id": "cases",
+     "kit": "dressing_case",
+     "job": "the back-bar behind each chair: his tools, bottles and the till on the marble, his mirror for the customer",
+     "size_cm": [
+      124,
+      38,
+      217
+     ],
+     "material": "walnut carcass with drawers and doors below, three Italian marble slabs, a mirror 18 x 40 in (46 x 102 cm) in a walnut frame, a moulded cornice",
+     "finish": "varnished walnut; white marble, honed",
+     "wear": "the marble ringed and stained by bottles and lather, chipped at the front corners; the varnish worn by hands at the drawer pulls; the mirror's silver a little foxed at its edges",
+     "qty": 1,
+     "at": [
+      0.29,
+      1.8
+     ],
+     "facing": 90,
+     "source": [
+      "kochs1884"
+     ],
+     "seen_from": "0.5 to 6 m",
+     "members": [
+      {
+       "id": "base",
+       "grain": "y",
+       "material": "walnut carcass"
+      },
+      {
+       "id": "drawer_l",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "drawer_r",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "door_l",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "door_r",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "slab_top",
+       "grain": "none",
+       "material": "marble"
+      },
+      {
+       "id": "frame",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "mirror",
+       "grain": "none",
+       "material": "mirror glass"
+      },
+      {
+       "id": "cornice",
+       "grain": "x",
+       "material": "walnut"
+      }
+     ],
+     "breaks": "members: walnut along its grain; the marble slabs break across (as stone, solid until they do); the mirror a GlassProp (prop:mirror) that shatters",
+     "note": "Kochs 1884 p. 26, dressing case No. 4, the cheapest ($40): 7 ft 1 1/2 in (OCR) by 4 ft 1 in, mirror 18 x 40 in, three Italian marble slabs. Its depth isn't in the text read: 38 cm is the 1888 work-stand's top (15 in, p. 63). The second case stands at (0.29, 3.95).",
+     "class": "large",
+     "chatgpt": "Kochs 1884 p. 26, dressing case No. 4 (the cheapest, $40): 7 ft 1 1/2 in tall by 4 ft 1 in wide, mirror 18 x 40 in, three Italian marble slabs. Depth not printed: 38 cm is the 1888 work-stand's top (15 in)."
+    },
+    {
+     "id": "case_2",
+     "kit": "dressing_case",
+     "job": "the second chair's case",
+     "size_cm": [
+      124,
+      38,
+      217
+     ],
+     "material": "walnut carcass with drawers and doors below, three Italian marble slabs, a mirror 18 x 40 in (46 x 102 cm) in a walnut frame, a moulded cornice",
+     "finish": "varnished walnut; white marble, honed",
+     "wear": "as the first",
+     "qty": 1,
+     "at": [
+      0.29,
+      3.95
+     ],
+     "facing": 90,
+     "source": [
+      "kochs1884"
+     ]
+    },
+    {
+     "id": "mug_case",
+     "kit": "mug_case",
+     "job": "the regulars' shaving mugs, one a man, each with his name in gold: a man's place in the town on the wall",
+     "size_cm": [
+      58,
+      18,
+      107
+     ],
+     "material": "a walnut strip case of 20 pigeon-holes 6 x 5 1/2 in (15 x 14 cm), hung on the wall",
+     "finish": "varnished walnut",
+     "wear": "dusty on top, the holes' edges worn pale where mugs slide in and out",
+     "qty": 1,
+     "at": [
+      0.19,
+      5.4
+     ],
+     "facing": 90,
+     "source": [
+      "kochs1884",
+      "kochs1888"
+     ],
+     "seen_from": "0.5 to 6 m",
+     "members": [
+      {
+       "id": "carcass",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "shelves",
+       "grain": "x",
+       "material": "walnut, the strips"
+      },
+      {
+       "id": "crest",
+       "grain": "x",
+       "material": "walnut"
+      }
+     ],
+     "note": "Kochs 1888 p. 60: the 20-hole strip mug case 3 ft 6 in by 1 ft 11 in; holes 6 x 5 1/2 in (1884 p. 31). Depth not given: 18 cm is a mug's 4 in and its back and front, inferred; ChatGPT to confirm.",
+     "class": "furniture",
+     "chatgpt": "Kochs 1888 p. 60: the 20-hole strip mug case, 3 ft 6 in by 1 ft 11 in; pigeon-holes 6 x 5 1/2 in (Kochs 1884 p. 31). Depth not printed: about 18 cm (a mug and the case's back); say what you used."
+    },
+    {
+     "id": "mugs",
+     "kit": "shaving_mug",
+     "job": "a regular's own mug, his name in gold opposite the handle",
+     "size_cm": [
+      10,
+      10,
+      9
+     ],
+     "material": "white china (ironstone), gilt lettering; a cake of soap inside",
+     "finish": "glazed china",
+     "wear": "crazed glaze, the gilt rubbed on the most used, a soap ring inside",
+     "qty": 16,
+     "place": "in 16 of the mug case's 20 holes, and 2 on the first case's marble",
+     "source": [
+      "kochs1884"
+     ],
+     "note": "Kochs 1884 p. 77: 'medium size', the name in gold letters opposite the handle; no dimensions printed: the size is bounded by the 6 x 5 1/2 in hole, inferred. 16 regulars' names from people.json's men (the importer writes the names; ChatGPT a blank gilt cartouche).",
+     "chatgpt": "Kochs 1884 p. 77: 'medium size', the owner's name in gold letters opposite the handle; no size printed: it must fit a 6 x 5 1/2 in pigeon-hole. Leave the name a blank gilt cartouche (we letter the names).",
+     "breaks": "GlassProp: china chips, cracks, shatters"
+    },
+    {
+     "id": "razors",
+     "kit": "razor",
+     "job": "his razors, open and closed, on the cases' marble",
+     "size_cm": [
+      3,
+      2,
+      17
+     ],
+     "material": "a hollow-ground steel blade 6/8 in wide in a horn or bone scale",
+     "finish": "steel bright and oiled; horn",
+     "wear": "the scales scratched, the blade bright",
+     "qty": 4,
+     "place": "two on each case's marble, one open",
+     "source": [
+      "kochs1884",
+      "ward1878"
+     ],
+     "note": "Kochs 1884 p. 79: razors stocked 4/8 to 7/8 in wide (OCR reading); Ward 1878 lists them. 17 cm open length is inferred from a 3 in blade and its tang; ChatGPT to cite a period razor's measured length.",
+     "chatgpt": "Kochs 1884 p. 79: razors 4/8 to 7/8 in wide; Montgomery Ward 1878 lists them. Make a 6/8 in blade; take its length from a measured period razor and cite it. One prop, opening at its pivot (two pieces: blade, scales).",
+     "breaks": "solid (steel blade and horn scales; the blade folds at its pivot)"
+    },
+    {
+     "id": "strops",
+     "kit": "strop",
+     "job": "the strop hung from each chair, leather one side and canvas the other: his habit (people.json: strops while he listens)",
+     "size_cm": [
+      6,
+      1,
+      60
+     ],
+     "material": "a swing strop: Russia leather and canvas strips on a nickel or brass swivel and a leather handle",
+     "finish": "leather darkened and polished by use",
+     "wear": "the leather glassy and dark in the middle where the razor runs, curled at its edges",
+     "qty": 2,
+     "place": "hung on each chair's back, on its hook",
+     "source": [
+      "kochs1884",
+      "ward1878"
+     ],
+     "note": "Kochs 1884 p. 78 and Ward 1878: kinds and prices only (Russia leather, horse-hide, canvas, swing strops); no length printed: 60 cm inferred from a hanging strop's hand-span; ChatGPT to cite.",
+     "chatgpt": "Kochs 1884 p. 78 and Montgomery Ward 1878: swing strops (one strip Russia leather, one canvas) on a swivel with a handle; no length printed: take it from a period example and cite it.",
+     "breaks": "cloth (leather and canvas strips hang and swing)"
+    },
+    {
+     "id": "hone",
+     "kit": "hone",
+     "job": "the hone for setting an edge",
+     "size_cm": [
+      21,
+      5,
+      3
+     ],
+     "material": "a green water hone 8 1/4 in long in a wooden box",
+     "finish": "stone, the box oiled",
+     "wear": "dished a little in the middle, the box stained dark with water and oil",
+     "qty": 1,
+     "place": "on the first case's marble",
+     "source": [
+      "kochs1884"
+     ],
+     "note": "Kochs 1884 p. 78: water hones 7 1/4 to 10 1/4 in long (OCR); width and height inferred.",
+     "chatgpt": "Kochs 1884 p. 78: green water hones 7 1/4 to 10 1/4 in long; make the 8 1/4 in, in its wooden box.",
+     "breaks": "solid (stone in a wooden box)"
+    },
+    {
+     "id": "washstand",
+     "kit": "barber_washstand",
+     "job": "hot and cold water for the shave and the head-wash, with its own tank",
+     "size_cm": [
+      76,
+      51,
+      102
+     ],
+     "material": "one bowl: an Italian marble slab 1 1/4 in thick, countersunk 14 in (36 cm) basin, an 8 in splashback, a nickel cock; a walnut cabinet under it holding the water tank",
+     "finish": "varnished walnut; white marble; nickel",
+     "wear": "the marble stained grey round the basin and soap-ringed, the cabinet's lower panels water-marked, the cock's nickel worn to brass",
+     "qty": 1,
+     "at": [
+      0.36,
+      6.6
+     ],
+     "facing": 90,
+     "source": [
+      "kochs1884",
+      "rogers1879",
+      "work_stand"
+     ],
+     "seen_from": "0.5 to 6 m",
+     "members": [
+      {
+       "id": "cabinet",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "door",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "slab",
+       "grain": "none",
+       "material": "marble"
+      },
+      {
+       "id": "splash",
+       "grain": "none",
+       "material": "marble"
+      },
+      {
+       "id": "basin",
+       "grain": "none",
+       "material": "white ironstone"
+      },
+      {
+       "id": "tank",
+       "grain": "none",
+       "material": "tinned copper"
+      }
+     ],
+     "breaks": "members: walnut cracks along its grain; the marble breaks across; the basin a GlassProp; the tank holds water (`holds`) and leaks where holed",
+     "note": "Kochs 1884 pp. 36-43, 56: the portable washstand with its water tank, one bowl $35; slab 20 x 30 in; 14 in basins; splashbacks 8-9 in. Height not printed: 102 cm is the 1888 work-stand's height (p. 63). Standing Rock 1879 shows the rough version: a wooden stand with a keg on it.",
+     "class": "furniture",
+     "chatgpt": "Kochs 1884 pp. 36-43, 56: the portable one-bowl washstand with its own water tank ($35): marble slab 20 x 30 in, 1 1/4 in thick, a countersunk 14 in basin, an 8-9 in splashback. Height not printed: 102 cm is Kochs 1888's work-stand."
+    },
+    {
+     "id": "waiting",
+     "kit": "chair",
+     "job": "the waiting chairs on the east wall (people.json: Peck sits in one all morning)",
+     "material": "oak, spindle back",
+     "qty": 3,
+     "at": [
+      5.6,
+      1.6
+     ],
+     "facing": 90,
+     "place": "three along the east wall at z 1.6, 2.3, 3.0, facing west into the shop"
+    },
+    {
+     "id": "bench",
+     "kit": "wall_bench",
+     "job": "more waiting on a Saturday",
+     "material": "pine plank",
+     "qty": 1,
+     "at": [
+      5.75,
+      5.3
+     ],
+     "facing": 270
+    },
+    {
+     "id": "stove",
+     "kit": "box_stove",
+     "job": "heats the shop, and a kettle on it for the first shave of a cold morning",
+     "material": "cast iron",
+     "qty": 1,
+     "at": [
+      4.2,
+      4.6
+     ],
+     "facing": 0
+    },
+    {
+     "id": "kettle",
+     "kit": "tea_kettle",
+     "job": "hot water on the stove",
+     "material": "tinned iron",
+     "qty": 1,
+     "place": "on the stove"
+    },
+    {
+     "id": "spittoons",
+     "kit": "spittoon",
+     "job": "by each chair and the waiting chairs",
+     "material": "brass",
+     "qty": 3,
+     "place": "(2.1, 1.3), (2.1, 3.45), (5.1, 3.4)"
+    },
+    {
+     "id": "towels",
+     "kit": "hand_towel",
+     "job": "face towels on the cases and a hook by the washstand",
+     "material": "linen",
+     "qty": 6,
+     "place": "folded on each case's marble (2), hung by the washstand (2)",
+     "note": "Kochs 1884 'Sundries': face towels 16 x 30 to 14 1/2 x 24 in; the kit's 75 x 45 cm is the largest."
+    },
+    {
+     "id": "bottles",
+     "kit": "medicine_bottle",
+     "job": "bay rum, hair oil and tonic on the cases: 'Bay Rum 5 cents extra' (Judge, 1884)",
+     "material": "aqua glass, paper label",
+     "qty": 8,
+     "place": "four on each case's marble",
+     "note": "Variants of the kit's bottle with the barber's labels (the booze's label sheet's way): bay rum, Florida water, hair oil, tonic; brands made up (chatgpt-assets 'Never')."
+    },
+    {
+     "id": "till",
+     "kit": "till_cash",
+     "job": "the day's dimes",
+     "material": "wood box",
+     "qty": 1,
+     "place": "in the first case's left drawer"
+    },
+    {
+     "id": "prices",
+     "kit": "price_board",
+     "job": "his prices: shave 10 cents, hair cut, bath 25 cents, hot water Saturdays",
+     "material": "framed card",
+     "qty": 1,
+     "at": [
+      5.95,
+      0.7
+     ],
+     "facing": 270,
+     "note": "Text from config/day_one.json's prices; the Judge 1884 cartoon's sign is the period form."
+    },
+    {
+     "id": "clock",
+     "kit": "wall_clock",
+     "job": "the time, for the waiting men",
+     "material": "walnut, brass works",
+     "qty": 1,
+     "place": "on the back wall at x 3.0, 2.1 m up"
+    },
+    {
+     "id": "pegs",
+     "kit": "coat_pegs",
+     "job": "hats and coats while they're shaved",
+     "material": "painted pine rail, iron pegs",
+     "qty": 1,
+     "place": "east wall at z 6.4, 1.7 m up",
+     "note": "Kochs 1884 p. 51 sells 6 and 9 hook walnut racks; the kit's rail stands in."
+    },
+    {
+     "id": "broom",
+     "kit": "broom",
+     "job": "swept after every customer: hair on the floor",
+     "material": "broom corn, ash handle",
+     "qty": 1,
+     "place": "against the back wall by the passage door"
+    }
+   ]
+  },
+  {
+   "id": "bath_1",
+   "level": "ground",
+   "rect": [
+    0.1,
+    7.42,
+    2.54,
+    9.86
+   ],
+   "use": "the first bath room (on the alley): the tub along its back wall, a chair and pegs for clothes, a high window",
+   "windows": [
+    {
+     "wall": "alley",
+     "at": 8.6,
+     "w": 0.6,
+     "h": 0.6,
+     "sill": 1.6
+    }
+   ],
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "bath_e",
+     "at": 8.4,
+     "height": 1.8,
+     "energy": 0.8,
+     "reach": 4.0,
+     "lit": [
+      17,
+      19
+     ]
+    }
+   ],
+   "props": [
+    {
+     "id": "tub",
+     "kit": "bath_tub",
+     "job": "the bath: a copper-lined tub in a pine case, hot from the heater room's pipe",
+     "size_cm": [
+      168,
+      61,
+      48
+     ],
+     "material": "a sheet-copper liner (10-20 oz) in a plain pine casing, a waste plug and a nickel cock at the foot",
+     "finish": "pine oiled and paint-free, copper",
+     "wear": "the pine darkened and water-stained at the floor and the rim, the copper dull brown with green at the seams and bright where scrubbed",
+     "qty": 1,
+     "at": [
+      1.32,
+      9.5
+     ],
+     "facing": 0,
+     "source": [
+      "kochs1884",
+      "kochs1888"
+     ],
+     "seen_from": "0.5 to 4 m",
+     "members": [
+      {
+       "id": "side_front",
+       "grain": "x",
+       "material": "pine boards"
+      },
+      {
+       "id": "side_back",
+       "grain": "x",
+       "material": "pine boards"
+      },
+      {
+       "id": "end_head",
+       "grain": "z",
+       "material": "pine"
+      },
+      {
+       "id": "end_foot",
+       "grain": "z",
+       "material": "pine"
+      },
+      {
+       "id": "rim",
+       "grain": "x",
+       "material": "pine cap boards"
+      },
+      {
+       "id": "liner",
+       "grain": "none",
+       "material": "copper"
+      },
+      {
+       "id": "cock",
+       "grain": "none",
+       "material": "nickel"
+      }
+     ],
+     "breaks": "members: the pine case cracks along its grain; the copper liner dents and holes (solid metal); it holds water (`holds`, PropContents: about 300 l to the rim, a bath's 150 l) and leaks where holed",
+     "note": "Kochs 1884 p. 55, 1888 p. 105: copper or zinc tubs in plain pine casings, 5, 5 1/2 or 6 ft long, 24 in wide and 19 in deep outside; copper $13.75-23.75, zinc $8. The 5 1/2 ft size.",
+     "class": "furniture",
+     "chatgpt": "Kochs 1884 p. 55 and 1888 p. 105: copper or zinc tubs in plain pine casings, 5 1/2 ft long, 24 in wide and 19 in deep outside; copper of 10-20 oz."
+    },
+    {
+     "id": "mat",
+     "kit": "slat_mat",
+     "job": "the bath mat beside the tub",
+     "material": "black walnut slats, oiled",
+     "finish": "the kit's slat mat fitted to the bath mat's size",
+     "wear": "wet-darkened",
+     "qty": 1,
+     "at": [
+      1.3,
+      8.85
+     ],
+     "facing": 0,
+     "place": "beside the tub",
+     "source": [
+      "kochs1888"
+     ],
+     "note": "Kochs 1888 p. 108: black walnut bath mat 20 x 36 in. The kit's slat mat (6 x 2 ft) fitted down (PropKit.fit), never a second mat."
+    },
+    {
+     "id": "chair",
+     "kit": "chair",
+     "job": "clothes on it",
+     "material": "oak",
+     "qty": 1,
+     "at": [
+      0.5,
+      7.9
+     ],
+     "facing": 90
+    },
+    {
+     "id": "pegs",
+     "kit": "coat_pegs",
+     "job": "his clothes and towel",
+     "material": "pine rail",
+     "qty": 1,
+     "place": "east partition, 1.7 m up"
+    },
+    {
+     "id": "towel",
+     "kit": "hand_towel",
+     "job": "the bath towel",
+     "material": "linen",
+     "qty": 1,
+     "place": "on the pegs"
+    },
+    {
+     "id": "pail",
+     "kit": "zinc_pail",
+     "job": "cold water to temper the bath",
+     "material": "zinc",
+     "qty": 1,
+     "place": "by the tub's foot"
+    }
+   ]
+  },
+  {
+   "id": "bath_2",
+   "level": "ground",
+   "rect": [
+    2.64,
+    7.42,
+    5.08,
+    9.86
+   ],
+   "use": "the second bath room, inside: no window (a lamp by day; a transom over its door); the other tub the town talks from (Day 1)",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "bath_w",
+     "at": 8.4,
+     "height": 1.8,
+     "energy": 0.8,
+     "reach": 4.0,
+     "lit": [
+      7,
+      19
+     ]
+    }
+   ],
+   "props": [
+    {
+     "id": "tub",
+     "kit": "bath_tub",
+     "job": "the other tub",
+     "size_cm": [
+      168,
+      61,
+      48
+     ],
+     "material": "a sheet-copper liner (10-20 oz) in a plain pine casing, a waste plug and a nickel cock at the foot",
+     "finish": "pine oiled and paint-free, copper",
+     "wear": "as bath 1's",
+     "qty": 1,
+     "at": [
+      3.86,
+      9.5
+     ],
+     "facing": 0,
+     "source": [
+      "kochs1884",
+      "kochs1888"
+     ]
+    },
+    {
+     "id": "mat",
+     "kit": "slat_mat",
+     "job": "the bath mat",
+     "material": "black walnut slats, oiled",
+     "finish": "the kit's slat mat fitted",
+     "wear": "wet-darkened",
+     "qty": 1,
+     "at": [
+      3.86,
+      8.85
+     ],
+     "facing": 0
+    },
+    {
+     "id": "chair",
+     "kit": "chair",
+     "job": "clothes",
+     "material": "oak",
+     "qty": 1,
+     "at": [
+      4.7,
+      7.9
+     ],
+     "facing": 270
+    },
+    {
+     "id": "pegs",
+     "kit": "coat_pegs",
+     "job": "clothes",
+     "material": "pine rail",
+     "qty": 1,
+     "place": "west partition, 1.7 m up"
+    },
+    {
+     "id": "towel",
+     "kit": "hand_towel",
+     "job": "bath towel",
+     "material": "linen",
+     "qty": 1,
+     "place": "on the pegs"
+    },
+    {
+     "id": "pail",
+     "kit": "zinc_pail",
+     "job": "cold water",
+     "material": "zinc",
+     "qty": 1,
+     "place": "by the tub's foot"
+    }
+   ]
+  },
+  {
+   "id": "passage",
+   "level": "ground",
+   "rect": [
+    5.18,
+    7.42,
+    6.0,
+    9.86
+   ],
+   "use": "the passage from the shop to the heater room and the back door, the bath rooms' doors off it",
+   "props": []
+  },
+  {
+   "id": "heater_room",
+   "level": "ground",
+   "rect": [
+    0.1,
+    9.96,
+    6.0,
+    12.09
+   ],
+   "use": "the heater and its hot tank against the bath rooms' wall (pipes through it to each tub's cock), the cold tank, coal, the towels drying; the back door",
+   "windows": [
+    {
+     "wall": "back",
+     "at": 2.0,
+     "w": 0.91,
+     "h": 1.22,
+     "sill": 1.0
+    }
+   ],
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "back",
+     "at": 4.2,
+     "height": 1.7,
+     "energy": 0.9,
+     "reach": 5.0,
+     "lit": [
+      5,
+      19
+     ],
+     "shadows": true
+    }
+   ],
+   "props": [
+    {
+     "id": "boiler",
+     "kit": "bath_heater",
+     "job": "the bath-room heater: a wood-or-coal firebox heating the hot-water tank on its ring stands above, piped to both tubs",
+     "size_cm": [
+      152,
+      61,
+      150
+     ],
+     "material": "a cast-iron heater (firebox 12 x 24 in, for two tubs) with its galvanised hot-water tank 5 ft long and 18 in across laid on its side on iron ring stands over it; iron pipes and brass cocks; a stovepipe",
+     "finish": "black iron, galvanised iron, brass",
+     "wear": "soot and rust round the fire door and the pipe joints, the tank's zinc spangle dulled grey with drips and lime streaks, the floor round it scorched and coal-dusted",
+     "qty": 1,
+     "at": [
+      2.6,
+      10.4
+     ],
+     "facing": 0,
+     "source": [
+      "kochs1884",
+      "kochs1888"
+     ],
+     "seen_from": "0.5 to 5 m",
+     "members": [
+      {
+       "id": "heater",
+       "grain": "none",
+       "material": "cast iron"
+      },
+      {
+       "id": "fire_door",
+       "grain": "none",
+       "material": "cast iron"
+      },
+      {
+       "id": "tank",
+       "grain": "none",
+       "material": "galvanised iron"
+      },
+      {
+       "id": "stand_l",
+       "grain": "none",
+       "material": "iron"
+      },
+      {
+       "id": "stand_r",
+       "grain": "none",
+       "material": "iron"
+      },
+      {
+       "id": "pipes",
+       "grain": "none",
+       "material": "iron, brass cocks"
+      }
+     ],
+     "breaks": "solid iron (the fire door swings); the tank holds water (`holds`, about 360 l) and leaks hot where holed; the firebox is a fire source like the stoves",
+     "note": "Kochs 1884 p. 54, 1888 p. 107: the Wilks bath-room heater, furnace 12 x 24 in for two tubs, wood or coal; galvanised hot tanks 5 ft by 12-24 in across, laid on their sides under an 8 ft ceiling, on ring stands. The heater's outer case and the stand's height aren't printed: 150 cm overall is inferred from the tank laid over the firebox under 8 ft. One prop (heater and tank) so it is one ChatGPT job.",
+     "class": "large",
+     "chatgpt": "Kochs 1884 p. 54 and 1888 p. 107: a bath-room heater burning wood or coal, firebox 12 x 24 in for two tubs; a galvanised hot-water tank 5 ft long and 18 in across, laid on its side on iron ring stands under an 8 ft ceiling. The heater's case and the stands' height aren't printed: say what you used."
+    },
+    {
+     "id": "cold_tank",
+     "kit": "cold_water_tank",
+     "job": "the cold-water tank: the town has no water pressure, so the water wagon fills it (DESIGN §11's sprinkling wagon is a water source)",
+     "size_cm": [
+      109,
+      109,
+      122
+     ],
+     "material": "pine staves with iron hoops, an open top with a board lid, a brass cock near its foot",
+     "finish": "pine unpainted, iron",
+     "wear": "the staves dark and swollen, white lime crust at the waterline, rust runs under each hoop",
+     "qty": 1,
+     "at": [
+      0.75,
+      11.4
+     ],
+     "facing": 0,
+     "source": [
+      "kochs1884"
+     ],
+     "seen_from": "0.5 to 5 m",
+     "members": [
+      {
+       "id": "staves",
+       "grain": "y",
+       "material": "pine (one member a stave, as the kit barrel's)"
+      },
+      {
+       "id": "bottom",
+       "grain": "x",
+       "material": "pine"
+      },
+      {
+       "id": "lid",
+       "grain": "x",
+       "material": "pine boards"
+      },
+      {
+       "id": "hoops",
+       "grain": "none",
+       "material": "iron"
+      },
+      {
+       "id": "cock",
+       "grain": "none",
+       "material": "brass"
+      }
+     ],
+     "breaks": "members: one a stave (as the kit barrel's), cracking along the grain; holds water (`holds`, 757 l) and leaks by Torricelli where holed (PropContents)",
+     "note": "Kochs 1884 p. 55: pine tanks with iron hoops for towns with no water pressure; 200 gal is 3 ft 7 in across by 4 ft tall (OCR).",
+     "class": "furniture",
+     "chatgpt": "Kochs 1884 p. 55: pine tanks with iron hoops for towns with no water pressure; 200 gallons is 3 ft 7 in across by 4 ft tall."
+    },
+    {
+     "id": "shelf",
+     "kit": "linen_shelf",
+     "job": "towels drying and folded",
+     "material": "pine board on brackets",
+     "qty": 1,
+     "place": "east wall over the back door's side, 1.6 m up"
+    },
+    {
+     "id": "linen",
+     "kit": "linen_pile",
+     "job": "the towels",
+     "material": "linen",
+     "qty": 2,
+     "place": "on the shelf"
+    },
+    {
+     "id": "fuel",
+     "kit": "crate",
+     "job": "coal and kindling",
+     "material": "pine",
+     "qty": 1,
+     "at": [
+      4.1,
+      11.6
+     ],
+     "facing": 0
+    },
+    {
+     "id": "pails",
+     "kit": "zinc_pail",
+     "job": "carrying water",
+     "material": "zinc",
+     "qty": 2,
+     "place": "by the cold tank"
+    },
+    {
+     "id": "mop",
+     "kit": "mop_bucket",
+     "job": "the bath rooms mopped",
+     "material": "wood, iron",
+     "qty": 1,
+     "place": "by the back door"
+    }
+   ]
+  },
+  {
+   "id": "his_room",
+   "level": "upper",
+   "rect": [
+    0.1,
+    0.1,
+    6.0,
+    7.32
+   ],
+   "use": "(proposed, people.json) his room over the shop: a cot, his washstand, his trunk, and the locked desk",
+   "windows": [
+    {
+     "wall": "front",
+     "at": 3.05,
+     "w": 0.91,
+     "h": 1.22,
+     "sill": 0.8
+    }
+   ],
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "yard",
+     "at": 5.0,
+     "height": 1.6,
+     "energy": 0.8,
+     "reach": 5.0,
+     "lit": [
+      19,
+      22
+     ]
+    }
+   ],
+   "props": [
+    {
+     "id": "cot",
+     "kit": "iron_cot",
+     "job": "his bed",
+     "material": "japanned iron",
+     "qty": 1,
+     "at": [
+      0.6,
+      6.2
+     ],
+     "facing": 90
+    },
+    {
+     "id": "washstand",
+     "kit": "washstand",
+     "job": "his own wash",
+     "material": "painted pine",
+     "qty": 1,
+     "at": [
+      5.65,
+      6.7
+     ],
+     "facing": 270,
+     "chatgpt": "Kochs 1884 pp. 36-43, 56: the portable one-bowl washstand with its own water tank ($35): marble slab 20 x 30 in, 1 1/4 in thick, a countersunk 14 in basin, an 8-9 in splashback. Height not printed: 102 cm is Kochs 1888's work-stand."
+    },
+    {
+     "id": "basin",
+     "kit": "wash_basin",
+     "job": "his basin",
+     "material": "ironstone",
+     "qty": 1,
+     "place": "on the washstand"
+    },
+    {
+     "id": "pitcher",
+     "kit": "wash_pitcher",
+     "job": "his pitcher",
+     "material": "ironstone",
+     "qty": 1,
+     "place": "in the basin"
+    },
+    {
+     "id": "desk",
+     "kit": "owner_desk",
+     "job": "the locked desk: the eleven men's notes (proposed, people.json)",
+     "material": "pine, varnished",
+     "qty": 1,
+     "at": [
+      5.4,
+      1.1
+     ],
+     "facing": 270
+    },
+    {
+     "id": "desk_chair",
+     "kit": "chair",
+     "job": "at the desk",
+     "material": "oak",
+     "qty": 1,
+     "at": [
+      4.9,
+      1.1
+     ],
+     "facing": 90
+    },
+    {
+     "id": "trunk",
+     "kit": "travelling_trunk",
+     "job": "what he brought from Denver",
+     "material": "canvas over wood, iron bands",
+     "qty": 1,
+     "at": [
+      1.0,
+      1.0
+     ],
+     "facing": 0
+    },
+    {
+     "id": "pegs",
+     "kit": "hat_pegs",
+     "job": "his white jackets and coat",
+     "material": "pine rail",
+     "qty": 1,
+     "place": "east wall, 1.7 m up"
+    },
+    {
+     "id": "pot",
+     "kit": "chamber_pot",
+     "job": "under the cot",
+     "material": "ironstone",
+     "qty": 1,
+     "place": "under the cot"
+    }
+   ]
+  }
+ ],
+ "sources": {
+  "kochs1884": {
+   "title": "Theo. A. Kochs, Price List and Barbers' Purchasing Guide of Barbers' Chairs, Furniture, and Barbers' Supplies (Chicago)",
+   "date": "1884-09-15",
+   "what": "chairs pp. 9-21 (materials, prices; no sizes), dressing cases pp. 23-26, mug cases pp. 28-33, washstands pp. 36-43, racks p. 51, poles p. 52, bath fixtures pp. 54-57, razors, hones and strops pp. 77-79; read from archive.org's OCR text.",
+   "url": "https://archive.org/details/pricelistbarbers00koch"
+  },
+  "kochs1888": {
+   "title": "Theo. A. Kochs, Illustrated Catalogue of Barbers' Supplies, Spring 1888 (Chicago)",
+   "date": "1888",
+   "what": "mug cases pp. 57-60, cabinets and work-stands pp. 62-63, bath outfits, tubs, heaters and mats pp. 104-108 ('a one-tub bath outfit can be set up in a room eight feet square').",
+   "url": "https://archive.org/details/illustratedcatal03koch"
+  },
+  "kochs1893": {
+   "title": "Theo. A. Kochs, Illustrated Catalogue (Chicago)",
+   "date": "1893",
+   "what": "multi-chair mirror cases: three chairs 14 ft 7 in to 15 ft 2 in, four chairs 19 ft 1 in to 20 ft 10 in: about 5 ft of back-bar a chair (11 years late; used only for that ratio).",
+   "url": "https://archive.org/details/illustratedcatal00theo"
+  },
+  "ward1878": {
+   "title": "Montgomery Ward & Co., Catalogue No. 21, Spring and Summer",
+   "date": "1878",
+   "what": "razors and strops listed with prices.",
+   "url": "https://archive.org/details/ward1878"
+  },
+  "rogers1879": {
+   "title": "W. A. Rogers, 'A barber's shop at Standing Rock, Dakota Territory', Harper's Weekly p. 205",
+   "date": "1879-03-15",
+   "what": "a rough frontier shop: one upholstered armchair with a leg-rest, a mirror, a clock, antlers and hides, a bottle shelf, a wooden washstand with a keg on it.",
+   "url": "https://www.loc.gov/item/90712202/"
+  },
+  "judge1884": {
+   "title": "W. H. McDougal, 'A drummer's experience in a country village', Judge p. 4",
+   "date": "1884-06-14",
+   "what": "a village shop's signs: 'Shave 10 cents, Bay Rum 5 cents extra', a bottle shelf.",
+   "url": "https://www.loc.gov/item/2004679745/"
+  },
+  "toledo1895": {
+   "title": "Barber shop, Toledo, Ohio (approximately 1895), DPLA via Wikimedia Commons; in the repo's refs (experiments/prop_lab/refs/saloon/)",
+   "date": "c. 1895",
+   "what": "a kerosene lamp hung from the ceiling on a drop over the chairs (13 years late: the hanging lamp's place).",
+   "url": "https://commons.wikimedia.org/wiki/File:Barber_shop,_Toledo,_Ohio_(approximately_1895)_-_DPLA_-_07abaa85c81d1f0bdeea0b5e8e991ab2.jpg"
+  },
+  "sears1897": {
+   "title": "Sears, Roebuck & Co., Catalogue No. 104, Spring",
+   "date": "1897",
+   "what": "lamps (bracket lamps with 7-8 in reflectors, store lamps with 14-15 in shades) and cuspidors: 15 years late, a fallback only; the kit's lamps already stand for them.",
+   "url": "https://archive.org/details/sears-roebuck-catalog-104-spring-1897"
+  },
+  "valley": {
+   "title": "The valley plan §3 and config/valley.json's lot 13 (Sean's yes, 2026-11-08)",
+   "date": "2026-11-08",
+   "what": "the lot: x 88.4 to 104.8, 16 m deep, the walk at 1.0 m.",
+   "url": "docs/briefs/valley-plan.md"
+  },
+  "kit_chair": {
+   "title": "The kit's chair (assets/props/kit/chair.json)",
+   "date": "2026-10",
+   "what": "its seat at 0.47 m: the only seat height in the game's furniture, used for the barber chair until a measured one is found.",
+   "url": "assets/props/kit/chair.json"
+  },
+  "work_stand": {
+   "title": "Kochs 1888 p. 63, work-stand No. 1",
+   "date": "1888",
+   "what": "3 ft 4 in (102 cm) tall, top 15 x 28 in: the working height of a barber's stand.",
+   "url": "https://archive.org/details/illustratedcatal03koch"
+  }
+ },
+ "lighting": {
+  "sections": [
+   {
+    "title": "Lighting audit: how each building's light is set up today (#2019 step 4; report only)",
+    "body": [
+     "**One path, five lamp sources.** Every valley building (and the farmhouse, the line shack, Harlan's) is a `SpecBuilding` (`src/structures/spec_building.gd`), built in one order: `furnisher._chandelier()`, `furnisher._lamps()`, `_kit()`, `_dressing()`, then `_lamp_light()` and `_add_interior_ambient()` (spec_building.gd:260-272). Every light is an `OilLamp` (one OmniLight3D). They come from five places, each with its own defaults:",
+     "| Source | Read from | Defaults (lit hours, energy, reach, shadows) | Used by |\n| --- | --- | --- | --- |\n| `lamps.kit` (`BuildingFurnishing._kit_lamps`, building_furnishing.gd:305-371) | room, wall, at, height, energy, reach, shadows, lit, `smoky`, `hang`, `inset` | 17-23 h, 1.2, 6 m, off | doctor 9, store 9, undertaker 11, hotel 31, jail 5, church 5, railroad saloon 3, saloon B 24 |\n| `lamps.sconces`, `on_furniture`, the chandelier (`_lamps`, `_lamp`, :245-297) | count and place only | 17-4 h, 1.1, 6 m, off (hard-coded); sconces SaloonDressing's 0.8 / 4 m | old saloon, farmhouse, line shack |\n| `lamps.on_bar`, `on_tables` (`_kit`, :374-404) | on/off | shadows only with `bar_shadows` | saloon B, old saloon |\n| a dressing entry's `light` (`PropDressing`, prop_dressing.gd:100-125) | per prop | 17-4 h, 1.6, 7 m, **on** | the doctor's, the undertaker's table lamps |\n| `light.lamps` (`_lamp_light`, :288-305) | one gain over every lamp | - | saloon B only (#1768) |",
+     "**Per building, by hand.** `light.fill`, `day_fill`, `window_day`, `bounce`, `cellar_fill`, `cellar_haze` (`_add_interior_ambient`, :345-425) are set building by building: the doctor's, the store's and saloon B's fill from their own lamps (`bounce.fill`), the undertaker's with ten rays a lamp in its cellar only (`rooms: true, levels: [cellar]`), saloon B's at a gain of 0.35 because forty lamps filled one probe (#1768); the hotel, the jail and the church with the old constant fill; the old saloon, the railroad saloon and the farmhouse with no `light` at all. Shadowed lamps by hand too: the hotel 9, the undertaker 8, the railroad saloon 3, the doctor, the jail and the store 2, saloon B 1 (and its 3 hung card-table lamps, #1786); there's no cap.",
+     "**Day and night.** Each lamp switches itself by its own `lit` hours (`OilLamp`, oil_lamp.gd:84-99, on `Events.hour_changed`); nothing ties them to the keeper's day or the season's dusk. The rooms' fill moves between night and day with `DayCycle.get_daylight()` (day_cycle.gd:322-333). Windows: RoomLight (`src/render/room_light.gd`, one node) lights every opening the spec's walls list (`light_openings()`, spec_building.gd:477), moonlight by night, daylight by day (`opening_day_energy` x daylight x `window_day`), with sun patches only in buildings that set `window_day`, and finds holes blown in walls itself (ray grids). SunShafts draws the dust shafts from the same openings. **So windows already come from the building; lamps are hand-placed and hand-tuned per building.** The old street's `SaloonBuilding` (test street only) has its own multipliers and MoonWindows: legacy, outside the valley.",
+     "**Numbers** live in the specs (per lamp, per building), `RoomLightTuning` (`config/room_light.tres`, all defaults: 24 bounces a room, `fill_gain` 4.0, `opening_day_energy` 0.35...), `config/sun_shafts.tres`, `config/day_cycle.tres` and `config/looks/real_dials.json` (`hung_energy`)."
+    ]
+   },
+   {
+    "title": "What a rig shared by every building needs",
+    "body": [
+     "1. **One lamp entry, one set of defaults.** Every lamp a `lamps.kit` entry (room, kit, wall, at, height, energy, reach, shadows, lit), placed from the plan's lamps as this plan lists them; `on_furniture`, `sconces`, the chandelier rim and dressing `light` entries moved onto it (the table lamps as kit lamps standing `on` a prop). Today's three defaults (17-23 h, off; 17-4 h, off; 17-4 h, on) become one, in one data file (*proposed* `config/lamp_rules.json`), read by `BuildingFurnishing` and `PropDressing` both.",
+     "2. **The same day-and-night rule everywhere.** A lamp's `lit` worked out, not typed: lit at dusk (DayCycle's sunset for the day, so winter lamps light earlier) until the room's closing hour from the plan (the shop till 19 by `day_one`'s hours; a saloon till 4; his room till bedtime), and before dawn where the trade starts early (the heater room from 5 on Saturdays). A room nobody is in is dark. Hand `lit` stays as an override with a `_why`.",
+     "3. **The same fill everywhere.** B2's fill from a room's own lamps (`bounce.fill: true`) as every building's default (it is RoomLight's `SPEC_BOUNCE` already), with no per-building gain: saloon B's 0.35 comes from forty lamps filling one probe, so the rig gives each room its own probe (fill from that room's lamps only) and the gain goes. Per-room bounce rays (`rooms: true`) only for a level the plan marks (a cellar), with RoomLight's cap.",
+     "4. **Windows as now** (RoomLight reads the walls), with `window_day` and `day_fill` one default; a building that differs says why in its plan (the undertaker's dark cellar).",
+     "5. **A shadow rule.** Off by default; one shadowed lamp a room a player works in (the lamp nearest where he stands: over the chairs here), at most two in view at once; the rest unshadowed. The plan marks which; a check fails a spec over the rule.",
+     "6. **Every building's plan gives its lamps and windows** (this plan's \"light, room by room\" table), so the building lane writes `lamps.kit` from the plan and art judges the room's light, not its numbers."
+    ]
+   },
+   {
+    "title": "Its cost against render CPU's 4.0 ms",
+    "body": [
+     "The rig adds no lights: it orders the ones each building has. Its cost is what the rules allow. Measured today (`config/frame_budget.tres`: render CPU 4.0 ms of the 14): saloon B's bar room at night 4.36 ms at Sean's after #1786, 4.52-4.73 ms later (over, #1799); its gallery 4.60; the undertaker's showroom over already before ten bounce rays a lamp put it from 6.52 to 7.44 ms in software (room_light.gd:497); the doctor's by day at most 2.03 ms; the street with lamp shadows cut 19.2 to 10.2 ms (draws 15,412 to 3,290); a shadowed lamp is a cube of six passes, about 50 microseconds a pass on the render thread, and redraws its room (about 800 draws in saloon B's dance hall, #902); moon shafts 0.04 ms.",
+     "So the cost is shadows and draws, not lamp count. The shadow rule (one a working room, two in view) would take the hotel from 9 shadowed lamps and the undertaker from 8 to two or three each, which is where their render CPU goes; a room's own fill probe is one probe a room (cheap; RoomLight already keeps one a building). The barber's under the rule: 6 lamps, 2 shadowed (the hanging lamp over the chairs, the heater room's), never both in view; at the doctor's numbers (9 lamps, 2 shadowed, at most 2.03 ms) it fits the 4.0 ms with room.",
+     "**Not measured here** (planning only, no renders): the rig's numbers are to be measured on its first building with `tools/perf_bench.gd` before and after, as every migration step below."
+    ]
+   },
+   {
+    "title": "The steps (art's lane; gameplay's for BuildingFurnishing and PropDressing code)",
+    "body": [
+     "- **R1 the rules file and the check** (art, small): `config/lamp_rules.json` (defaults, the dusk rule, the shadow rule) and a test that every spec's lamps keep it (listing today's exceptions, each with its `_why`).",
+     "- **R2 one lamp path** (gameplay, a session): `BuildingFurnishing` and `PropDressing` read the rules; `on_furniture`, sconces and the chandelier rim become `lamps.kit` entries; `lit` worked out from dusk and the room's hours. Golden images of every fixed indoor view must not move by day; night views move only where `lit` changed (Sean sees them).",
+     "- **R3 a fill probe a room** (art, a session): B2's fill per room, saloon B's 0.35 gain retired; saloon B's bar room and the undertaker's showroom measured before and after (both are over 4.0 ms now).",
+     "- **R4 the shadow rule applied** (art, a session a building, the two over budget first: saloon B, then the hotel and the undertaker): judged by the critic against their golden images, render CPU in the status entry.",
+     "- **R5 new buildings from their plans:** the barber's first: the building lane writes its `lamps.kit` from this plan; art judges its shop at dusk and by day."
+    ]
+   }
+  ]
+ }
+}
