@@ -1,0 +1,4 @@
+# #1940 follow-up, pass 2 of the oiled set (warmer, less shiny top; crisper chair seats): beside ours in saloon B,
+# in the valley, by lamplight (21:30): both from 3 m, theirs at 1 m, its chair, after a square shot and a grazing one.
+@godot --path . --rendering-driver vulkan -s res://experiments/prop_lab/chatgpt_furniture/render_valley.gd -- --out=$OUT/night --night --size=1280x720 --set=v4 --views=pair_3m,close_theirs,chair_theirs,broken_theirs
+@post 2022
