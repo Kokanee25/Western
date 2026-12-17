@@ -211,7 +211,6 @@ uniform bool raw_cut = false;
 uniform float raw_dim : hint_range(0.0, 1.0) = 0.0;
 uniform float raw_inside : hint_range(0.0, 1.0) = 0.6;
 uniform float raw_deep_m = 0.008;
-varying float v_raw_depth;
 varying float v_face;
 varying vec2 v_m;        // metres along and across the face it shows
 varying float v_across;  // -1..1 across a long face
@@ -281,7 +280,8 @@ void vertex() {
 		VERTEX.y += sign(CUSTOM0.z) * joint_close;
 		VERTEX.z -= CUSTOM0.z > 0.0 ? sign(VERTEX.z) * joint_close * 0.25 : 0.0;
 	}
-	v_raw_depth = c1.z * 0.5 - abs(VERTEX.z);
+	// (raw wood: how deep in the board's thickness, carried in v_cover's x: the varyings are at the limit, 32)
+	float raw_depth = c1.z * 0.5 - abs(VERTEX.z);
 	VERTEX.z += dz;
 	VERTEX.y += dy;
 	// The long faces' normals from the displacement's slope (z = f(x, y)); a shaped board keeps its own.
@@ -309,7 +309,7 @@ void vertex() {
 	v_ground = c2.z;
 	v_nails = c2.xy;
 	v_role = c2.w - 10.0 * v_shaped;
-	v_cover = UV2;
+	v_cover = raw_cut ? vec2(raw_depth, 0.0) : UV2;
 	v_length = L;
 	v_thick = max(c1.z, 0.001);
 }
@@ -449,7 +449,7 @@ void fragment() {
 	}
 	// Raw wood (#2020): the fresh scan as it is here, set over everything at the end (`raw_cut`).
 	vec3 raw_col = col * tint_new * (1.0 + value_jitter * variety * rnd(seed, 31.0))
-			* (1.0 - raw_dim) * mix(1.0, raw_inside, smoothstep(0.0, raw_deep_m, v_raw_depth));
+			* (1.0 - raw_dim) * mix(1.0, raw_inside, smoothstep(0.0, raw_deep_m, v_cover.x));
 	float raw_rough = clamp(rough + 0.15, 0.3, 1.0);
 	vec3 raw_n = normalize(vec3(nrm.xy * normal_strength, max(nrm.z, 0.2)));
 	// Saw arcs: centred off one edge every ~0.9 m along the board, rings 5 mm apart.
