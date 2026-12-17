@@ -16,9 +16,10 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **The dead** (#1744 `CoffinStock`, `CoffinCarry`; #1984/#1747 `BodyStages`, `Burial`; `config/body_stages.json`,
   `config/moments/burial.json`): every body the undertaker takes is kept and staged (trap, ice, shroud, coffin, the
   window one at a time); Earl buried by the funeral's clock, the rest at their own burial 2 days on; `grave.<dead>`
-  in the save; the town mentions him 3 days (`BodyStages.called_of`, #2003); the undertaker's men bear the box (#1994). Open: lines PROPOSED. Trap: a burial waits
-  for its hour (tests set the clock). **From a save** (#2016, `test_funeral_from_save.gd`): men indoors walk out by
-  `ways_out` (funeral.json); it waits for the widow (`widow_wait_s`); her lines and the Baron's walk only with her there.
+  in the save; the town mentions him 3 days (`BodyStages.called_of`, #2003); the undertaker's men bear the box (#1994). Open: lines PROPOSED. Trap:
+  a burial waits for its hour (tests set the clock). **From a save** (#2016, `test_funeral_from_save.gd`): men indoors walk out by
+  `ways_out` (funeral.json); with you there it waits for the widow (`widow_wait_s`); her lines and the Baron's walk
+  only with her there.
 - **The first night** (#810; `RoomMurmur`, `LoudmouthBit`): the room's talk at its men; 20:30 the Loudmouth's bit at
   the piano corner; the murder waits till you sit with a hand dealt (fallback 22:00); the bar serves (#1841). Open: the
   dancer (stretch).
@@ -29,13 +30,10 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **No Justice: steps 1-4 done** (#843; LAYOUT "src/missions"; bridge `moment <m> set_up=1`): camp, hideout, cabin;
   Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. Every ending closes (#1848). **The arrest** (#1876):
   bound, led out, the horses, the ride's card, walked or carried to the cell. Wounds (#1957-#1980, `WoundAid`). The
-  walk and carry (#1987-#2010; `test_no_justice_{arrest_walk,carry_room,say_true,screen_truth}.gd`). Joe's ask takes an early nod (#2016). Open: C8; words PROPOSED.
-  bound, led out, the horses, the ride's card, walked or carried to the cell. Wounds (#1957-#1980): run on over the
-  ride; your hands on them (`WoundAid`), never through a wall. The walk (#1987-#2007; `test_no_justice_{arrest_walk,
-  carry_room,say_true}.gd`): E by any of him, one E prompt, laid on your side of walls (`_put_way`, `_lay_way`); lines
-  true to his legs; a limp man heard from his body. #2010, #2011 (`test_no_justice_screen_{truth,says}.gd`): what the
-  screen says checked against what's so (LAYOUT). Open: Joe can stand at the shack after the bind (said true now, not
-  fixed); a bound Kett follows at a walk; C8; words PROPOSED.
+  walk and carry (#1987-#2007; `test_no_justice_{arrest_walk,carry_room,say_true}.gd`). #2010, #2011
+  (`test_no_justice_screen_{truth,says}.gd`): what the screen says checked against what's so (LAYOUT). Joe's ask takes
+  an early nod; from a save `test_no_justice_from_save.gd` (#2016). Open: Joe can stand at the shack after the bind
+  (said true now, not fixed); a bound Kett follows at a walk; C8; words PROPOSED.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
