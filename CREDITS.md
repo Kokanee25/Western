@@ -77,6 +77,13 @@ adds its own lines.
   (SIL OFL 1.1) and **GNU FreeSerif** Bold Italic (GNU FreeFont, GPL v3 with the font exception), saved as a
   picture; no font file is in the repo or the game.
 
+- **ChatGPT's saloon chair and card table** (#1940, the in-game test; not in the game): made by ChatGPT,
+  2026-12, for Sean (the Character Studio's `inputs/chatgpt_furniture_2026-12-14/`). The chair v2
+  (`assets/props/models/saloon_chair_v2*`, `assets/props/kit/saloon_chair_v2.json`) and the square card
+  table v3, variant 04, on its 2K pine atlas (`saloon_table_v3_04.glb`, `saloon_table_v3_*.png`,
+  `assets/props/kit/saloon_table_v3.json`). Their READMEs: all meshes, maps and previews original to the
+  work, no external art, no third-party asset licence.
+
 ## Motion (the gameplay session)
 
 - **CMU Graphics Lab Motion Capture Database** (mocap.cs.cmu.edu): "free for use in research and

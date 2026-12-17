@@ -1,0 +1,10 @@
+# #1940: ChatGPT's chair and card table beside ours in saloon B, in the valley, by lamplight (21:30): both sets
+# from 3 m and 10 m, each at 1 m, theirs at 1 m with its normal map off, a chair each, both tables after a
+# square shot and a grazing one (experiments/prop_lab/chatgpt_furniture/render_valley.gd); the render CPU and
+# draws of three views, both sets, ours alone and theirs alone; then perf_bench's valley night (saloon B's bar
+# room, its card tables, the lamps lit) as built and with every chair and card table in the valley ChatGPT's.
+@godot --path . --rendering-driver vulkan -s res://experiments/prop_lab/chatgpt_furniture/render_valley.gd -- --out=$OUT/night --night --size=1280x720
+@godot --path . --rendering-driver vulkan -s res://experiments/prop_lab/chatgpt_furniture/render_valley.gd -- --out=$OUT/cpu --night --cpu --views=pair_3m,pair_far,close_theirs
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --scene=night --no-ablate --seconds=20 --out=$OUT/bench_ours.json
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --scene=night --no-ablate --seconds=20 --stand-in=chair:saloon_chair_v2,card_table:saloon_table_v3 --out=$OUT/bench_theirs.json
+@post 1940
