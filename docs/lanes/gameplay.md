@@ -17,8 +17,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   `config/moments/burial.json`): every body the undertaker takes is kept and staged (trap, ice, shroud, coffin, the
   window one at a time); Earl buried by the funeral's clock, the rest at their own burial 2 days on (mourners and
   lines from the cards; strangers `nobody_knew`); marker with name and dates; `grave.<dead>` in the save; the box in
-  the Ground; the town mentions him 3 days; the undertaker and his help bear the box (#1994). Open: the undertaker's
-  bark says "the townsman", not his name; lines PROPOSED. Trap: a burial waits for its hour (tests set the clock).
+  the Ground; the town mentions him 3 days, by what it calls him (`BodyStages.called_of`, #2003); the undertaker and
+  his help bear the box (#1994); mourners walk through the yard's gate. Open: lines PROPOSED. Trap: a burial waits
+  for its hour (tests set the clock).
 - **The first night** (#810; `RoomMurmur`, `LoudmouthBit`): the room's talk at its men; 20:30 the Loudmouth's bit at
   the piano corner; the murder waits for you sat with a hand dealt (fallback 22:00); the bar serves till it runs (#1841). Lines PROPOSED. Open: the dancer
   (stretch).
@@ -30,10 +31,11 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. Every ending closes (#1848, `endings`). **The arrest**
   (#1876): bound in the storeroom, led out, walked to the gang's horses, the ride's card. Kett's and Joe's wounds
   (#1957-#1980, `test_no_justice_{leftovers,loose_ends,fight_leftovers,kett_faults}.gd`): wounds run on over the ride;
-  your hands on them (`WoundAid`), never through a wall (`PlayerCarry.reach_clear`). The walk (#1987, #2000;
-  `test_no_justice_{arrest_walk,carry_room}.gd`): E by any of him (`_grip_m`, crosshair, held), one E prompt
-  (`hint`), laid on your side of walls (`_put_way`, `_fold_spot`); `_to_gap` goes round a leaf's end; he's walked or
-  carried to the jail's door. Open: C8; words PROPOSED; the #1987 playtest's "He follows you" for a man shot down.
+  your hands on them (`WoundAid`), never through a wall (`PlayerCarry.reach_clear`). The walk (#1987, #2000, #2007;
+  `test_no_justice_{arrest_walk,carry_room,say_true}.gd`): E by any of him (`_grip_m`, crosshair, held), one E prompt
+  (`hint`), laid on your side of walls (`_put_way`; `_lay_way` slides him along a tight room; `_fold_spot`);
+  `_to_gap` round a leaf's end; walked or carried to the jail. #2007: lines true to his legs (G watched 3 s); a limp
+  man heard from his body, not his root (`_on_spoke`). Open: C8; words PROPOSED.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
@@ -51,8 +53,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   call shown as heard give Tab his place (#1873, `PlayerNoiseLook.hear`). Open: the doctor's on his round till noon; no
   horse rearing at the shot.
 - **Day 1's supply run** (#1850, #1944, #1970; `DayOne`, `config/day_one.json`, lines `docs/scripts/day_one.md`): the
-  sheriff's ask, the foreman's man and the editor come up to you; Hollis, Hiram, the barber's bath; Z sat to 19:30; the
-  notebook's list struck by `run.*`. Lines PROPOSED. Open: no pad button for Z; stand-in men.
+  sheriff's ask, the foreman's man and the editor come up to you; Hollis, Hiram, the barber's bath; Z sat to 19:30.
+  Lines PROPOSED. Open: no pad button for Z; stand-in men.
 - **Combat** (C1-C9): C1-C4 done (faults #1459); Sean's card waits (#1460). Traps: `--jobs=3`; frames need `--wallclock`.
 - **Sixty people** (#1323): render CPU ~7 at Sean's; caps wait on #1783.
 
@@ -77,7 +79,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   by ~4 m/s; card table cracks, splits and tears ~3, smashes 4.5+). Trap: Jolt's contact impulses read ~2x.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
-  #1944: `next_by`; the rescue held by `nolaw.carry`/`nolaw.up`; nothing written while `SaveGame.load_waits()`.
   #1970: Earl dead while the carry's on is `earl_died_carrying`/`earl_dead_door` (no sleep till laid or left).
   Open: the blind run to the funeral (stalls on the T clock at x180, #1873); no entry for the sheriff's clue.
 - **Saving by sleeping** (#1154; LAYOUT "src/save"): `SaveGame`, `PlayerSleep`, `ContinueCard`. Open: Harlan's bed (#1126).
@@ -90,8 +91,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **The room walker** (#1849; `docs/walks/README.md`): CI `test_walk_rooms.gd` vs `config/walk_rooms.json` (remake it when a room is meant to change).
   Every slice stair walked on and off (#1752, `test_stairs_walk.gd`; `_stands_on`: no slide). Open: the store's cellar stair's foot is tight.
 - **Bodies and memory** (#1327): `test_valley` fails past 80% of `max_bodies`.
-- **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`. Stairs: #1733; warm-up: #1624.
-- **No stutter** (#1624, `ShaderWarmup`): `world` 19 s cold; `-- --no-warmup` for bridge runs here.
+- **Leak check** (#1326): a new world static is cleared in `GameReset.clear_world`.
+- **No stutter** (#1624, `ShaderWarmup`): `-- --no-warmup` for bridge runs here.
 - **Lines by their facts** (#1529, `test_wrong_lines.gd`): a wording's `need`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes every floor after rooms, furniture or routines change.
 

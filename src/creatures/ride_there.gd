@@ -588,10 +588,14 @@ func _physics_process(delta: float) -> void:
 	# A man over your shoulder or down by you: E is his (PlayerCarry), and you're told why not.
 	var carry_has_e := p.carry != null and (p.carry.carrying() or p.carry.man_here() != null)
 	# (Not while you can't act: a card's up, #1987: "Not with a man over your shoulder." came over the ride's card.)
-	if h != _told_for and p.input_enabled:
+	# Carrying a man, nothing's said coming up to a horse: you haven't asked to mount, and E there is his
+	# (#2007: "Not with a man over your shoulder." came up unasked as you walked by the horses, before the ride's
+	# card). `refusal` still says it if you ask for the ride some other way.
+	var carrying := p.carry != null and p.carry.carrying()
+	if h != _told_for and p.input_enabled and not carrying:
 		_told_for = h
 		if h != null and p.wounds:
-			p.wounds.say("Not with a man over your shoulder." if p.carry != null and p.carry.carrying() else "E: ride somewhere", 1.5)
+			p.wounds.say("E: ride somewhere", 1.5)
 	if h != null and pressed and not carry_has_e:
 		open_menu()
 

@@ -120,6 +120,7 @@
     "answer": "Nod (look down and up) or shake your head (look side to side).",
     "take": "Take him in: G by him.",
     "horses": "Walk Kett down to their horses on the picket line, east of the shack ({m} m). Joe rides home with you.",
+    "horses_carry": "Carry Kett down to their horses on the picket line, east of the shack ({m} m). Joe rides home with you.",
     "horses_joe": "Joe's down by the shack. Get him up before you ride.",
     "kett_bleeding": "He'll not live to town bleeding like that: press on it. Kneel by his wound and hold E.",
     "kett_bleeding_carried": "He'll not live to town bleeding like that. Set him down (tap E), kneel by his wound and hold E.",
