@@ -83,7 +83,7 @@ func _physics_process(delta: float) -> void:
 	# Up while you look at it (#1985: the store's glass door "has no prompt": told once, 1.2 s, and
 	# never again while you stood at it); the hint's own line says it once a showing (#1975).
 	if aimed != null and player.wounds and not _other_e():
-		player.wounds.hint("E: %s the door" % ("shut" if not aimed.is_shut() else "open"), 1.2)
+		player.wounds.hint("E: %s the door" % ("open" if ds.ajar(aimed) else "shut"), 1.2)
 	if pressed and aimed != null and not _other_e():
 		use(aimed)
 
@@ -93,9 +93,13 @@ func use(d: DoorLeaf) -> StringName:
 	var ds := doors()
 	if ds == null or d == null:
 		return &""
-	if not d.is_shut():
+	if not ds.ajar(d):
 		ds.shut(d, player)
 		last = &"shut"
+		return last
+	if not d.is_shut():
+		ds.open(d, player)  # (#2016: ajar, across the doorway: the rest of the way)
+		last = &"open"
 		return last
 	var side := d.side_of(player.global_position)
 	var key := ds.may_unlock(d, player)

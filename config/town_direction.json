@@ -43,10 +43,10 @@
     "line": "Doc sent round. You're to stay in town this morning."
   },
   "missed": {
-    "_doc": "5.3: the funeral missed, or the doctor's word there not heard (no nolaw.doc_word): that evening (hours), a townsman within speaker_m (the notebook's speaker) brings the doctor's word, once.",
+    "_doc": "5.3: the funeral missed, or the doctor's word there not heard (no nolaw.doc_word): from that evening till noon the next day (hours; #2016: the notebook's call to Doc's office waits on his word, so it's carried till it's heard), a townsman within speaker_m (the notebook's speaker) brings the doctor's word, once.",
     "hours": [
       16.0,
-      22.0
+      12.0
     ],
     "speaker_m": 9.0,
     "line": "Doc says come by in the morning. There's a man wants to see the deputy."

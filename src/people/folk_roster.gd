@@ -687,14 +687,38 @@ func take(id: StringName, at: Vector3, faces: Vector3) -> HumanBody:
 	var p := _person(id)
 	if not p.is_empty() and not p.has("act"):
 		return seize(id, at, faces)
-	if p.is_empty() or not p.has("act") or (vf.people.has(id) and is_instance_valid(vf.people[id])):
+	if p.is_empty() or not p.has("act"):
 		return null
+	if vf.people.has(id) and is_instance_valid(vf.people[id]):
+		return _take_live(id, at, faces)
 	var man: HumanBody = vf._waiting.get(id)
 	vf._waiting.erase(id)
 	if man == null or not is_instance_valid(man):
 		man = _make(p)
 	man.enter(vf.get_parent(), at, HumanBody.yaw_toward(at, faces))
 	vf.people[id] = man
+	vf.state[id] = &"act"
+	return man
+
+
+## An act's man already in the world and no act's now (#2016: a save marks the last scene's men `in`,
+## FolkSave.load_dict; the widow at Doc's on Day 3's Continue was "no wife" at her husband's grave):
+## handed to the scene where he is, moved to `at` as `seize` moves a day man. Null if an act has him, or
+## he's dead or down.
+func _take_live(id: StringName, at: Vector3, faces: Vector3) -> HumanBody:
+	var man: HumanBody = vf.people[id]
+	if vf.state.get(id) in [&"act", &"dead"] or vf.gone_for_good.has(id) or not man.physiology.alive or man.limp:
+		return null
+	vf._going_for.erase(id)
+	vf._going_to.erase(id)
+	vf._due.erase(id)
+	vf.kept_out.erase(id)
+	if vf.fetch:
+		vf.fetch.drop_calls(man)
+	_strip_brain(man)
+	man.set_pose(&"stand")
+	man.global_position = at
+	man.rotation.y = HumanBody.yaw_toward(at, faces)
 	vf.state[id] = &"act"
 	return man
 

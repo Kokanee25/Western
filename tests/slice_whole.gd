@@ -474,7 +474,9 @@ func _funeral() -> bool:
 	if m == null:
 		return false
 	m.opts["pace"] = 0.3
-	var over := await wait_until(func() -> bool: return m.done, 60 * 150)
+	# (#2016: 480 s, not 150: the widow walks up from Doc's, ~255 m by the town's ways; before, she
+	# never left the cot and the Baron made his offer to nobody.)
+	var over := await wait_until(func() -> bool: return m.done, 60 * 480)
 	check(over, "it plays out (%s)" % m.result())
 	_seam("funeral done")
 	check_eq(StoryState.get_fact("nolaw.funeral"), "attended", "nolaw.funeral")

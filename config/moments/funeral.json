@@ -8,6 +8,18 @@
   "gather_h": 2.0,
   "_gather_h": "#1526: the funeral starts this many game hours before `hours`' first (ValleyFolk._funeral_step): the mourners come out at their doors and walk up Church Lane (a man is put at his spot only while neither he nor it is in your view: `_arrive_step`, beyond `placed_m`), and the service waits for its hour.",
   "placed_m": 25.0,
+"widow_wait_s": 360.0,
+"_widow_wait_s": "#2016: the service waits this long past its hour for the widow on her way up, with you at the grave (not `gather_s`'s 150): her husband isn't buried without her. Past it, it goes on, and the Baron makes no offer to an empty place.",
+"ways_out": {
+"_doc": "#2016: a mourner in a building's rooms (the widow at Doc's bedside on a Continue: the town's ways don't reach indoors) walks these points of the building's own space to its street door, the last on the street, then on up to the grave. By room id (the spec's rooms); the doctor's are SheriffDies' lead walked back (config/moments/sheriff_dies.json).",
+"doctor": {
+"sick_room": [[2.9, 9.75], [3.5, 9.55], [4.7, 9.5], [4.7, 4.5], [4.62, 3.2], [4.71, 0.6], [4.71, -1.6]],
+"hall": [[4.7, 4.5], [4.62, 3.2], [4.71, 0.6], [4.71, -1.6]],
+"front_office": [[4.71, 0.6], [4.71, -1.6]],
+"surgery": [[3.2, 5.2], [3.5, 4.6], [4.7, 4.6], [4.62, 3.2], [4.71, 0.6], [4.71, -1.6]],
+"bedroom": [[3.2, 12.4], [3.6, 12.3], [4.7, 12.3], [4.7, 4.5], [4.62, 3.2], [4.71, 0.6], [4.71, -1.6]]
+}
+},
   "_grave": "The grave's middle [x, z] in the valley (the cemetery's pad, config/valley.json place `cemetery`), its length along x (his head to the west). Every spot below is [east, south] of it in metres.",
   "grave": [-104.0, -197.0],
   "old_graves": [[-8.0, -6.0], [-5.2, -6.4], [-2.4, -6.0], [5.0, -6.2], [8.0, -5.8], [-7.0, 6.5], [-4.0, 6.9]],

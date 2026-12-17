@@ -49,7 +49,7 @@
       "days_after": {"nolaw.sheriff": 1},
       "hours": [10.0, 11.5],
       "flag": "funeral",
-      "sets": ["nolaw.funeral_due", "nolaw.funeral", "nolaw.offer_heard"]
+      "sets": ["nolaw.funeral_due", "nolaw.funeral", "nolaw.offer_heard", "nolaw.doc_word"]
     },
     {
       "id": "evening",
