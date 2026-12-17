@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
 """Keep the sessions' PRs current with main (#1410; .github/workflows/pr_current.yml).
 
-When main moves (and when a PR opens), every open same-repo PR from a `claude/` branch that
+When main moves (and every half hour), every open same-repo PR from a `claude/` branch that
 GitHub says can't merge is tried here: main is merged into it, and a conflict only in the
 union-merged files (each lane's log and notes, UNION below) is settled by keeping both sides'
-lines, as `.gitattributes`' merge=union does. Then, with a push token (PUSH_TOKEN, the repo secret
-PR_BOT_TOKEN), the merge is pushed to the PR's branch and the PR's "Test and build" runs as for any push.
-Without one the PR gets a comment asking its session to merge main in (git settles the union files by
-itself), and with auto-merge set its issue and the session log too (#1592): a push made with the
-workflow's own token gets the PR's build held for a person's approval, and a held build keeps
-auto-merge from firing. A real conflict (any
+lines, as `.gitattributes`' merge=union does. A PR with auto-merge set (its session has ended,
+#1976) then gets that merge pushed to its branch with the push token (PUSH_TOKEN, the repo secret
+PR_BOT_TOKEN), so its "Test and build" runs as for any push and auto-merge lands it, and one line on
+the PR says so. Any other such PR, or any PR when there's no push token, gets a comment asking its
+session to merge main in (git settles the union files by itself), and with auto-merge set its issue
+and the session log too (#1592): a push made with the workflow's own token starts no build, or gets
+it held for a person's approval, and a held build keeps auto-merge from firing. A real conflict (any
 other file) is left alone: the PR gets one comment naming the files, and again only when the set of
 files changes; when the PR has auto-merge set it would sit stranded, so its issue gets the same comment
-and the session log one line (#1550, as tools/pr_red.py does for a red build). PRs that merge cleanly
-are left as they are (no CI minutes spent on them).
+and the session log one line (#1550, as tools/pr_red.py does for a red build). PRs from forks are
+skipped, and PRs that merge cleanly are left as they are (no CI minutes spent on them).
 
   python3 tools/pr_current.py --dry-run            # what it would do, nothing pushed or posted
   python3 tools/pr_current.py --pr=1234 --dry-run  # one PR
@@ -172,8 +173,8 @@ def union_comment(files, head):
     lines = "\n".join(f"- `{f}`" for f in sorted(files))
     return (f"{MARK} {key} -->\nMain has moved and this PR no longer merges, but only in union-merged files:\n\n"
             f"{lines}\n\n`git fetch origin main && git merge origin/main` settles them by itself (`.gitattributes`: "
-            "merge=union); run the tests, push. (The bot doesn't push this merge: a push with its token gets the "
-            "PR's build held for approval, which keeps auto-merge from firing, #1592.)\n\n"
+            "merge=union); run the tests, push. (The bot pushes this merge itself only to a PR with auto-merge set, and only "
+            "with its push token, PR_BOT_TOKEN: a push with the workflow's own token starts no build or a held one, #1592, #1976.)\n\n"
             "---\n_Posted by `pr_current.yml` (#1410)._"), key
 
 
@@ -195,7 +196,8 @@ def tell_union(pr, files, head, dry, log, what):
                fields={"body": f"PR #{n} needs main merged in (auto-merge set, it won't land)"
                        + (f", issue #{issue}" if issue else "") + ": only union files conflict, `git merge origin/main` settles them."})
     told = "PR" + (f", #{issue}" if issue else "") + (" and the session log" if stranded else "")
-    return log(n, ref, f"union-only conflict; no push token, " + (f"would tell {told}" if dry else f"told {told}"))
+    why = "no push token" if os.environ.get("PUSH_TOKEN") != "true" else "no auto-merge, its session's to merge"
+    return log(n, ref, f"union-only conflict; {why}, " + (f"would tell {told}" if dry else f"told {told}"))
 
 
 def handle(pr, dry, log):
@@ -224,13 +226,13 @@ def handle(pr, dry, log):
         told = "PR" + (f", #{issue}" if issue else "") + (" and the session log" if stranded else "")
         return log(n, ref, f"real conflict in {key}; " + (f"would tell {told}" if dry else f"told {told}"))
     what = "merged main in" + (f" (kept both sides of {', '.join(files)})" if files else "")
-    if os.environ.get("PUSH_TOKEN") != "true":
-        # A push made with the workflow's own token gets its "Test and build" held for a person's approval
-        # (action_required), and since 2026-12-05 a held run keeps auto-merge from firing (#1592, #1599):
-        # without a token whose pushes run normally (PR_BOT_TOKEN), the PR's session merges main in itself.
+    token = os.environ.get("PUSH_TOKEN") == "true"
+    if union_action(pr.get("auto_merge") is not None, token) == "tell":
+        # Without auto-merge its session is still on it; without a token whose pushes run "Test and build"
+        # normally (PR_BOT_TOKEN) a bot push starts no build or a held one (#1592, #1599).
         return tell_union(pr, files, head, dry, log, what)
     if dry:
-        return log(n, ref, what + "; dry run, not pushed")
+        return log(n, ref, what + "; auto-merge set, would push it and say so on the PR")
     r = sh("git", "push", "-q", "origin", f"HEAD:refs/heads/{ref}", check=False)
     if r.returncode != 0:
         # Most likely main changed a workflow file, which this token may not push; or the session pushed.
@@ -240,8 +242,20 @@ def handle(pr, dry, log):
             gh(f"repos/{repo()}/issues/{n}/comments", method="POST", fields={"body": body})
         return log(n, ref, what + "; push refused, commented")
     # Pushed with PR_BOT_TOKEN, so the PR's own "Test and build" starts as for any push (#1592).
+    gh(f"repos/{repo()}/issues/{n}/comments", method="POST", fields={"body": pushed_line(files)})
     return log(n, ref, what + "; pushed, the PR's Test and build starts")
 
+
+def union_action(auto_merge, token):
+    """What a PR whose only conflicts are union files gets (#1976): "push" the merge, or "tell" its session."""
+    return "push" if auto_merge and token else "tell"
+
+
+def pushed_line(files):
+    """The one line on a PR the bot merged main into and pushed (#1976)."""
+    which = ", ".join(f"`{f}`" for f in sorted(files)) or "git settled them by `.gitattributes`' merge=union"
+    return (f"{MARK} pushed --> Main merged in and pushed by `pr_current.yml` (only union-merged files conflicted: "
+            + which + "); this PR's Test and build runs on that push, and auto-merge lands it when green.")
 
 def self_test():
     assert is_union("docs/status/2026-11-24_onward.md")
@@ -253,6 +267,11 @@ def self_test():
     assert key == "a.gd,b.gd" and body.split(MARK, 1)[1].split("-->", 1)[0].strip() == key
     line = stranded_line(12, ["b.gd", "a.gd"], 34)
     assert line.startswith("PR #12 conflicts") and "issue #34" in line and line.index("a.gd") < line.index("b.gd")
+    assert union_action(True, True) == "push"
+    assert union_action(True, False) == union_action(False, True) == union_action(False, False) == "tell"
+    line = pushed_line(["docs/lanes/b.md", "docs/PARTS.md"])
+    assert "\n" not in line and line.index("PARTS") < line.index("lanes/b") and "pushed" in line
+    assert "merge=union" in pushed_line([]) and "\n" not in pushed_line([])
     body, key = union_comment(["docs/lanes/a.md"], "abc123")
     assert key == "union@abc123" and body.split(MARK, 1)[1].split("-->", 1)[0].strip() == key
     attrs = open(os.path.join(os.path.dirname(__file__), "..", ".gitattributes")).read()
