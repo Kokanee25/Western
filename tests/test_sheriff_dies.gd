@@ -267,6 +267,61 @@ func test_a_second_shake_he_remembers() -> void:
 	_after(m)
 
 
+## The bedside hold's key (#2001: "Hold E" showed at 2.9 m from the cot, where E did nothing, and the hold
+## timed out): "closer" till you're where E works, then "Hold E", and E there holds him.
+func test_the_hold_says_closer_till_e_works() -> void:
+	var m := await _to_the_room("poor")
+	if m == null:
+		return
+	var p := _player()
+	var asked := await wait_until(func() -> bool: return m._wait == &"hold", 60 * 60)
+	check(asked, "Doc asks you to hold him (%s)" % m.result())
+	if not asked:
+		return
+	var pr: Dictionary = m.data.prompts
+	var cot := m.cot.global_position
+	var out := m._local(m.data.you_spot) - cot
+	out.y = 0.0
+	out = out.normalized()
+	_put(cot + out * 2.9)
+	await physics_frames(10)
+	check(not m.claims_use(p), "2.9 m off: E doesn't hold him")
+	check_eq(p.wounds.hint_up(), String(pr.hold_closer), "and the hint says closer, not 'Hold E'")
+	Input.action_press(&"interact")
+	await physics_frames(60)
+	Input.action_release(&"interact")
+	check_eq(m._hold_s, 0.0, "E held there does nothing (as the hint said)")
+	_put(cot + out * 1.5)
+	await physics_frames(10)
+	check(m.claims_use(p), "by the cot's side: E's the hold's")
+	check_eq(p.wounds.hint_up(), String(pr.hold), "the hint: Hold E")
+	Input.action_press(&"interact")
+	var held := await wait_until(func() -> bool: return m._wait != &"hold", 60 * 6)
+	Input.action_release(&"interact")
+	check(held and m.held_him, "held him (%s)" % m.result())
+
+
+## Its men freed under it (#2001: a load put the town back after the scene had started, and it waited on
+## a freed doctor for good, a script error each frame): it ends as broken does, he dies, nothing waits.
+func test_a_freed_cast_ends_the_scene_not_a_stall() -> void:
+	var m := await _to_the_room("poor")
+	if m == null:
+		return
+	var asked := await wait_until(func() -> bool: return m._wait == &"hold", 60 * 60)
+	check(asked, "to the hold (%s)" % m.result())
+	# (As FolkSave's load does to a man its save hasn't here: out of the town's tables, freed.)
+	valley.folk.roster._gone(&"doctor", true)
+	valley.folk.roster._gone(&"wife", true)
+	await physics_frames(3)
+	check(not is_instance_valid(m.doctor) and not is_instance_valid(m.wife), "Doc and the wife freed under it")
+	check_eq(StoryState.get_fact("nolaw.sheriff_broken", ""), "cast_gone", "its cast gone: broken, not waiting")
+	check_eq(String(m._wait), "", "no longer waiting on the hold")
+	var over := await wait_until(func() -> bool: return m.done, 60 * 40)
+	check(over, "it ends (%s)" % m.result())
+	check_eq(StoryState.get_fact("nolaw.sheriff"), "dead", "he dies all the same")
+	check(StoryState.get_fact("nolaw.gone_told", false), "the notebook may say so")
+
+
 ## Either way: deputy, the revolver yours, he's dead of his wound on the cot, the facts.
 func _after(m: SheriffDies) -> void:
 	var p := _player()
@@ -280,6 +335,10 @@ func _after(m: SheriffDies) -> void:
 	check(s != null and not s.physiology.alive and s.physiology.cause_of_death == &"gut_wound", "he dies of his wound (%s)" % (s.physiology.cause_of_death if s else &""))
 	check(s != null and not s.limp and s.pose == &"on_back", "where he lay (%s)" % m.result().get("sheriff"))
 	check(_lines_of("doctor").has("He's gone, ma'am."), "Doc: he's gone")
+	# (#2001: the notebook's facts when Doc says them, not before)
+	check(StoryState.get_fact("nolaw.gone_told", false) and StoryState.get_fact("nolaw.funeral_told", false), "Doc's said he's gone and when he's buried")
+	var w := StoryState.when
+	check(float((w["nolaw.gone_told"] as Array)[1]) >= float((w["nolaw.sheriff"] as Array)[1]), "his death written no sooner than it's said")
 	check(_lines_of("wife").has("I'll sit with him now. Go on, the both of you."), "his wife stays with him")
 	# The town knows: no more "the sheriff's dying", and the undertaker has him.
 	var f := m.folk

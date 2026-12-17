@@ -301,6 +301,9 @@ static func _cut(a: Array, to_m: Transform3D, f: Vector3i, bands: Array, own_wal
 					out.add_vertex(pw)
 				any = true
 	st.index()
+	# A mesh drawn with a normal map (ChatGPT's planks, #1940) keeps its tangents, made again for the cut.
+	if a[Mesh.ARRAY_TANGENT] != null and not uvs.is_empty() and not ns.is_empty():
+		st.generate_tangents()
 	var cut := st.commit_to_arrays()
 	return [cut, out.commit_to_arrays() if any and not own_walls else []]
 

@@ -285,6 +285,12 @@ func _initialize() -> void:
 			dead_wait = float(a.substr(12))
 		elif a == "--props-ab":
 			props_ab = true
+		elif a.begins_with("--stand-in="):
+			# (#1940) kit props built from another kit file in their place, the same id kept (every
+			# chair ChatGPT's): `--stand-in=chair:saloon_chair_v2,card_table:saloon_table_v3`.
+			var si: Dictionary = load("res://src/props/prop_kit.gd").get(&"stand_ins")
+			for pair in a.substr(11).split(","):
+				si[StringName(pair.get_slice(":", 0))] = StringName(pair.get_slice(":", 1))
 		elif a == "--catch-up-guard":
 			# The bridge's limit (CatchUp): it follows what a tick costs.
 			catch_up_guard = true

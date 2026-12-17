@@ -944,6 +944,8 @@ func _release_you() -> void:
 	if p != null and p.seat != null:
 		p.seat.let_go(&"cody")
 		if p.seat.seated():
+			# (#2001: E took the glass before you first, then stood you holding it: Earl's down, up's first)
+			p.seat.up_first = true
 			prompt("E: stand up", 2.0)
 
 

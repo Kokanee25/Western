@@ -1,0 +1,275 @@
+{
+ "_doc": "ChatGPT's spindle-back saloon chair v2, made by ChatGPT, 2026-12 (its README: original work, no third-party assets), its own kit file as delivered for the in-game test (#1940, docs/briefs/chatgpt-assets.md); not in the game, standing in for `chair` only once taken (in_game false: PropLibrary still hands out ours). +Z front. The same oak, seat, 13 collision boxes and member ids as chair.json; each drawn from its named mesh in assets/props/models/saloon_chair_v2.glb (prop space), worn oak on its own 1024 atlas (albedo, ORM, normal).",
+ "id": "saloon_chair_v2",
+ "kind": "members",
+ "replaces": "chair",
+ "in_game": false,
+ "wood": "oak",
+ "look": "pbr:saloon_chair_v2",
+ "splits_below": 0.5,
+ "blow_wood_share": 0.5,
+ "seat": {
+  "member": "seat",
+  "at": [
+   0.0,
+   0.47,
+   -0.02
+  ],
+  "share": 0.75,
+  "hold": 0.05,
+  "sway": 0.03
+ },
+ "members": [
+  {
+   "id": "leg_front_l",
+   "kind": "post",
+   "size": [
+    0.035,
+    0.45,
+    0.035
+   ],
+   "at": [
+    -0.19,
+    0.225,
+    0.2
+   ],
+   "blow_span": 0.4325,
+   "draw": {
+    "shape": "mesh",
+    "model": "saloon_chair_v2",
+    "part": "leg_front_l"
+   }
+  },
+  {
+   "id": "leg_front_r",
+   "kind": "post",
+   "size": [
+    0.035,
+    0.45,
+    0.035
+   ],
+   "at": [
+    0.19,
+    0.225,
+    0.2
+   ],
+   "blow_span": 0.4325,
+   "draw": {
+    "shape": "mesh",
+    "model": "saloon_chair_v2",
+    "part": "leg_front_r"
+   }
+  },
+  {
+   "id": "post_back_l",
+   "kind": "post",
+   "size": [
+    0.035,
+    0.925,
+    0.035
+   ],
+   "at": [
+    -0.19,
+    0.4625,
+    -0.175
+   ],
+   "blow_span": 0.4325,
+   "draw": {
+    "shape": "mesh",
+    "model": "saloon_chair_v2",
+    "part": "post_back_l"
+   }
+  },
+  {
+   "id": "post_back_r",
+   "kind": "post",
+   "size": [
+    0.035,
+    0.925,
+    0.035
+   ],
+   "at": [
+    0.19,
+    0.4625,
+    -0.175
+   ],
+   "blow_span": 0.4325,
+   "draw": {
+    "shape": "mesh",
+    "model": "saloon_chair_v2",
+    "part": "post_back_r"
+   }
+  },
+  {
+   "id": "seat",
+   "kind": "furniture_top",
+   "size": [
+    0.44,
+    0.035,
+    0.42
+   ],
+   "at": [
+    0.0,
+    0.45,
+    0.02
+   ],
+   "draw": {
+    "shape": "mesh",
+    "model": "saloon_chair_v2",
+    "part": "seat"
+   }
+  },
+  {
+   "id": "stretcher_l",
+   "kind": "furniture_frame",
+   "size": [
+    0.025,
+    0.025,
+    0.36
+   ],
+   "at": [
+    -0.19,
+    0.15,
+    0.015
+   ],
+   "draw": {
+    "shape": "mesh",
+    "model": "saloon_chair_v2",
+    "part": "stretcher_l"
+   }
+  },
+  {
+   "id": "stretcher_r",
+   "kind": "furniture_frame",
+   "size": [
+    0.025,
+    0.025,
+    0.36
+   ],
+   "at": [
+    0.19,
+    0.15,
+    0.015
+   ],
+   "draw": {
+    "shape": "mesh",
+    "model": "saloon_chair_v2",
+    "part": "stretcher_r"
+   }
+  },
+  {
+   "id": "crest",
+   "kind": "furniture_frame",
+   "size": [
+    0.44,
+    0.07,
+    0.03
+   ],
+   "at": [
+    0.0,
+    0.88,
+    -0.19
+   ],
+   "draw": {
+    "shape": "mesh",
+    "model": "saloon_chair_v2",
+    "part": "crest"
+   }
+  },
+  {
+   "id": "spindle0",
+   "kind": "trim",
+   "size": [
+    0.018,
+    0.3775,
+    0.018
+   ],
+   "at": [
+    -0.14,
+    0.65625,
+    -0.185
+   ],
+   "draw": {
+    "shape": "mesh",
+    "model": "saloon_chair_v2",
+    "part": "spindle0"
+   }
+  },
+  {
+   "id": "spindle1",
+   "kind": "trim",
+   "size": [
+    0.018,
+    0.3775,
+    0.018
+   ],
+   "at": [
+    -0.07,
+    0.65625,
+    -0.185
+   ],
+   "draw": {
+    "shape": "mesh",
+    "model": "saloon_chair_v2",
+    "part": "spindle1"
+   }
+  },
+  {
+   "id": "spindle2",
+   "kind": "trim",
+   "size": [
+    0.018,
+    0.3775,
+    0.018
+   ],
+   "at": [
+    0.0,
+    0.65625,
+    -0.185
+   ],
+   "draw": {
+    "shape": "mesh",
+    "model": "saloon_chair_v2",
+    "part": "spindle2"
+   }
+  },
+  {
+   "id": "spindle3",
+   "kind": "trim",
+   "size": [
+    0.018,
+    0.3775,
+    0.018
+   ],
+   "at": [
+    0.07,
+    0.65625,
+    -0.185
+   ],
+   "draw": {
+    "shape": "mesh",
+    "model": "saloon_chair_v2",
+    "part": "spindle3"
+   }
+  },
+  {
+   "id": "spindle4",
+   "kind": "trim",
+   "size": [
+    0.018,
+    0.3775,
+    0.018
+   ],
+   "at": [
+    0.14,
+    0.65625,
+    -0.185
+   ],
+   "draw": {
+    "shape": "mesh",
+    "model": "saloon_chair_v2",
+    "part": "spindle4"
+   }
+  }
+ ]
+}
