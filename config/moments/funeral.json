@@ -9,7 +9,7 @@
   "_gather_h": "#1526: the funeral starts this many game hours before `hours`' first (ValleyFolk._funeral_step): the mourners come out at their doors and walk up Church Lane (a man is put at his spot only while neither he nor it is in your view: `_arrive_step`, beyond `placed_m`), and the service waits for its hour.",
   "placed_m": 25.0,
 "widow_wait_s": 360.0,
-"_widow_wait_s": "#2016: the service waits this long past its hour for the widow on her way up (not `gather_s`'s 150): her husband isn't buried without her. Past it, it goes on, and the Baron makes no offer to an empty place.",
+"_widow_wait_s": "#2016: the service waits this long past its hour for the widow on her way up, with you at the grave (not `gather_s`'s 150): her husband isn't buried without her. Past it, it goes on, and the Baron makes no offer to an empty place.",
 "ways_out": {
 "_doc": "#2016: a mourner in a building's rooms (the widow at Doc's bedside on a Continue: the town's ways don't reach indoors) walks these points of the building's own space to its street door, the last on the street, then on up to the grave. By room id (the spec's rooms); the doctor's are SheriffDies' lead walked back (config/moments/sheriff_dies.json).",
 "doctor": {

@@ -632,7 +632,9 @@ func _physics_process(delta: float) -> void:
 			var ready := waited > float(data.get("gather_s", 150.0)) * _pace() or _stayers_there()
 			# (#2016: nor without his widow while she's on her way up: Day 3 slept through, her walk from
 			# Doc's took the town's long way round; waited for `widow_wait_s` at most.)
-			if ready and _widow_coming() and waited <= float(data.get("widow_wait_s", 360.0)) * _pace():
+			# Only with you there to hear it (missed or watched from the lane, nobody waits on her); her
+			# walk isn't paced.
+			if ready and near and _widow_coming() and waited <= float(data.get("widow_wait_s", 360.0)):
 				ready = false
 				if not _waited_widow:
 					_waited_widow = true
