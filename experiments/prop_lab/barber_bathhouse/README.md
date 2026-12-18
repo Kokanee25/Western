@@ -95,6 +95,17 @@ boiler DIFFERENT (flat clean salmon copper, no soot or tarnish): its maps back t
 For whoever places the waiting pieces: the mug case's waiting entry is on the floor (y 0; the render hangs it at
 1.4) and B1's `towel_wash` hangs between it and the washstand with nothing to hang on (it drapes over both).
 
+## The boiler fix (#2066)
+
+ChatGPT's `chatgpt/barber-fix-3` (one commit bbf4e84c, `experiments/prop_lab/barber_fix_3/`; keep the branch): new
+albedo and ORM for the heater (the boiler aged, tarnished, sooted), the chair (a browner crimson, worn arm fronts and
+seat edge) and the dressing case (five varied marble marks for sixteen repeated ones). `integrate.py` reads those
+maps from it (`BOILER_REF`, over `LOOK_REF`); `--check` showed only the six changed. Renders and critic:
+`results/2026-12-18_barber_boiler/`. Verdicts: the boiler CLOSE (in: soot and verdigris faint), the marble CLOSE (in),
+the plush DIFFERENT to the critic (still a saturated red; its worn fronts face away in the stations view).
+Fix note, if Sean sends one: the plush a deeper, browner crimson (about a third less saturated), the worn fronts
+plainly paler; the boiler's soot heavier under the barrel and at the firebox end, a little verdigris at the rivets.
+
 ## The renders
 
 `experiments/prop_lab/results/2026-12-18_barber_props/`: lot 13 in the valley, a bare room the barber's size
