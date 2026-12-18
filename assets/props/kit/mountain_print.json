@@ -1,0 +1,186 @@
+{
+  "_doc": "A chromolithograph of the Colorado high country (a made-up scene) in a walnut frame, 95 x 62 cm, for the barber's waiting wall (ChatGPT's own addition to the barber's plan). Four frame pieces, the backing board and the print, hung by two nails over its top corners; it falls when a nail's board goes or the frame's top is shot through, and burns, the print first (the kit's `framed_painting`'s rules). made by ChatGPT, 2026-12-18 (original work, no third-party assets; its README and sources on branch art/barber-bathhouse-1882), reviewed and brought in by #2047; written by experiments/prop_lab/barber_bathhouse/integrate.py from ChatGPT's `mountain_print`. Each member drawn from its named mesh in assets/props/models/mountain_print.glb (prop space, +Z front, origin on the floor at the base's middle, or a wall piece's back middle), on its own atlas (pbr:mountain_print); each has a `role` for mending (#2036).",
+  "id": "mountain_print",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "wood": "walnut",
+  "look": "pbr:mountain_print",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "hangs": {
+    "nails": [
+      [
+        0.468,
+        0.303,
+        0.004
+      ],
+      [
+        -0.468,
+        0.303,
+        0.004
+      ]
+    ]
+  },
+  "members": [
+    {
+      "id": "top",
+      "kind": "post",
+      "role": "frame",
+      "size": [
+        0.954,
+        0.039,
+        0.027
+      ],
+      "at": [
+        0.0,
+        0.2925,
+        0.0135
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mountain_print",
+        "part": "top"
+      },
+      "dress": [
+        {
+          "look": "pbr:mountain_print",
+          "draw": {
+            "shape": "mesh",
+            "model": "mountain_print",
+            "part": "pin_1"
+          }
+        },
+        {
+          "look": "pbr:mountain_print",
+          "draw": {
+            "shape": "mesh",
+            "model": "mountain_print",
+            "part": "pin_2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "right",
+      "kind": "furniture_frame",
+      "role": "frame",
+      "size": [
+        0.039,
+        0.624,
+        0.027
+      ],
+      "at": [
+        0.4575,
+        0.0,
+        0.0135
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mountain_print",
+        "part": "right"
+      }
+    },
+    {
+      "id": "bottom",
+      "kind": "furniture_top",
+      "role": "frame",
+      "size": [
+        0.954,
+        0.039,
+        0.027
+      ],
+      "at": [
+        0.0,
+        -0.2925,
+        0.0135
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mountain_print",
+        "part": "bottom"
+      },
+      "dress": [
+        {
+          "look": "pbr:mountain_print",
+          "draw": {
+            "shape": "mesh",
+            "model": "mountain_print",
+            "part": "pin_3"
+          }
+        },
+        {
+          "look": "pbr:mountain_print",
+          "draw": {
+            "shape": "mesh",
+            "model": "mountain_print",
+            "part": "pin_4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "left",
+      "kind": "furniture_frame",
+      "role": "frame",
+      "size": [
+        0.039,
+        0.624,
+        0.027
+      ],
+      "at": [
+        -0.4575,
+        0.0,
+        0.0135
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mountain_print",
+        "part": "left"
+      }
+    },
+    {
+      "id": "back",
+      "kind": "board",
+      "role": "panel",
+      "size": [
+        0.876,
+        0.546,
+        0.0146
+      ],
+      "at": [
+        0.0,
+        0.0,
+        0.0073
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mountain_print",
+        "part": "back"
+      },
+      "wood": "framing"
+    },
+    {
+      "id": "sheet",
+      "kind": "trim",
+      "role": "sheet",
+      "size": [
+        0.8758,
+        0.5458,
+        0.0007
+      ],
+      "at": [
+        0.0,
+        0.0,
+        0.0149
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mountain_print",
+        "part": "sheet"
+      },
+      "wood": "paper"
+    }
+  ]
+}

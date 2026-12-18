@@ -1,0 +1,29 @@
+{
+  "_doc": "A swing strop (the barber's plan: one on each chair's back), Russia leather and canvas on a brass swivel with a leather handle, 69 cm (Kochs 1884, Ward 1878); the leather glassy and dark where the razor runs. A loose rigid prop (LooseProp) for now: it doesn't hang or swing (a cloth strop is a follow-up). made by ChatGPT, 2026-12-18 (original work, no third-party assets; its README and sources on branch art/barber-bathhouse-1882), reviewed and brought in by #2047; written by experiments/prop_lab/barber_bathhouse/integrate.py. Drawn from assets/props/models/strop.glb on its own atlas (pbr:strop).",
+  "id": "strop",
+  "kind": "loose",
+  "in_game": true,
+  "model": "glb:strop",
+  "looks": {
+    "leather": "pbr:strop",
+    "canvas": "pbr:strop",
+    "handle": "pbr:strop",
+    "swivel": "pbr:strop"
+  },
+  "size": [
+    0.058,
+    0.69,
+    0.019
+  ],
+  "mass": 0.25,
+  "wall": 0.004,
+  "breaks_at": 30.0,
+  "shatters_kpa": 1000000000.0,
+  "dent": {
+    "radius": 0.004,
+    "shot": 0.0,
+    "kick": 0.0,
+    "fall": 0.0
+  },
+  "verts": {}
+}

@@ -98,6 +98,30 @@ func test_off_the_wall_it_stops() -> void:
 	check_near(c.stopped_hour, 8.0, 0.01, "at the time it fell")
 
 
+func test_barber_clock_has_its_own_case_and_uses_town_time() -> void:
+	var p := PropKit.spawn(&"barber_clock") as KitProp
+	p.position = Vector3(0, 1.865, 0)
+	world.add_child(p)
+	await physics_frames(KitProp.SETTLE_FRAMES + 4)
+	check(p.hung() and not p.loose, "The Lark hangs on its own nails")
+	check(p.settle().is_empty(), "the pendulum case stays together")
+	var c := _clock(p)
+	check(c.spec.model == "barber_clock", "the barber's model is independent of the regulator")
+	check(c.get_node(^"Pendulum").get_child_count() == 4, "the rod, spring, bob and nut are present")
+	day.set_time(14.6)
+	c.update_now()
+	check_near(c.shown_angles().y, 216.0, 0.1, "the minute hand reads 36")
+	for pane in ["glass_lower", "glass_face"]:
+		var glass := p.get_member(StringName(String(p.structure_id) + "/" + pane))
+		p.break_member(glass)
+		check(glass.broken and not c.is_stopped, "breaking %s leaves the clock running" % pane)
+	Events.bullet_hit.emit({"position": p.to_global(PropKit.vec(c.spec.works.at)), "collider": null})
+	day.set_time(18.0)
+	c.update_now()
+	check(c.is_stopped, "a hit to the works stops the clock")
+	check_near(c.stopped_hour, 14.6, 0.001, "the dial keeps the time of the hit")
+
+
 func test_the_rifle_hangs_on_its_pegs() -> void:
 	var p := PropKit.spawn(&"rifle_pegs") as KitProp
 	p.position = Vector3(0, 1.6, 0)
