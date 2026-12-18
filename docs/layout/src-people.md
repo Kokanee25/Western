@@ -241,6 +241,20 @@
   `between_m` of the middle: `settled`; a draw within `gun_m` or hands on either: `cowed`; a nod eggs it on; at its
   height `end_odds`: walk (`quarrel`), a shove or a fight (`_shove`: Events.deed and `take_push`, the town's fight and
   TownLaw's window). News `TownNews.happen` (kind `happen` 0.25; `news.happen.<verb>[.you|.nobody]`, slot `{over}`).
+  **Trouble you step into** (#2038, `TownTrouble` `src/people/town_trouble.gd`, `happen.trouble`; data `happen.pester`,
+  `happen.fight`, `happen.word`; `tests/test_town_trouble.gd`; bridge `experiments/happenings/quick_word.txt`): two more
+  kinds on the same plan (`odds`, `hours`, the book's cast, `max_a_day`, never under a scene). **Pestering**: a man of
+  `temper_min` at a drink by one of `women` closes in and talks at her (lines turn about); at stage 1 she moves off
+  under `stays_nerve` (he follows) or stays and says so; the barkeep calls across; left alone, `off_nerve` and she sees
+  him off, else he shoves her. **A fist fight**: square off `square_s`, then a `punch` each `swing_s` (the hotter man
+  oftener), a ring of the nosy (`crowd_max`); a man past his `blows` goes down, up again and off to the doctor's
+  (`_to_doctor`); the winner in `fighters` today, G takes him (`fighter_in_front`). Both settled by a shake or standing
+  between, cowed by a draw or hands on; news verbs `pester`, `pester_stopped`, `fist_fight`, `fight_stopped`; the man
+  stopped or beaten keeps a grudge (`hp.grudges`, saved; `friction` reads it as `grudge`). **The quick word**:
+  `options` the lines for the happening nearest (none: "That's enough."), `word` a deed (order, calm, threat) to its
+  nearest man and his answer (`answer_of`: temper, nerve, drink, fear/respect/liking, heat, words said, a roll against
+  `mind.at`): backs off, mouths off and goes, mouths off and stays (cools), escalates (`escalate`: a hand to his gun,
+  a swing, a shove at you; a dispute comes to fists). The player's side is `QuickWord` (src/player).
   **A theft** (`pocket`: a man at a drink; `goods`: the storekeeper's walk): `took` (who saw the thief holds it; the
   owner by `notice`, never drunk; a cry; Harlan by: `law.crime`), unseen `missed` later (`happen_to`, who blank), a
   holder `tell`s Harlan within `tell_m`; known, G at the thief (`thief_in_front`) is `TownLaw.take` (arrest answered,

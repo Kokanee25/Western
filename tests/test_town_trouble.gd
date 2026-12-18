@@ -1,0 +1,393 @@
+extends TestCase
+## Trouble you step into (#2038, TownTrouble, QuickWord), on the social lab's town (the game's ValleyFolk, TownNews,
+## TownRegard, TownLaw on tokens, no bodies), each rule once:
+## - the quick word's line fits the moment (nothing, pestering, squaring off, fists, a man who stayed or squared up
+##   to you), and a second tap swaps it;
+## - every answer is reachable from the man's nerve, temper, drink and opinion of you (a threat cools a hot man);
+## - pestering starts, she answers by her own nerve, the barkeep calls across, settled by the word, left alone he
+##   shoves her (or a woman of nerve sees him off); the word escalated: he shoves you;
+## - a fist fight squares off, comes to fists, a ring gathers, a man goes down and off to the doctor's; the winner G
+##   takes; broken up by the word or by standing between; a dispute escalated comes to fists;
+## - nothing starts while a scene holds the town; a grudge kept makes a later dispute.
+
+const Run := preload("res://experiments/social_lab/lab_run.gd")
+
+var t: RefCounted
+var _scene: SceneHold
+
+
+func after_each() -> void:
+	StoryState.clear("nolaw.deputy")
+	if _scene != null:
+		SceneHold.live.erase(_scene)
+		_scene.free()
+		_scene = null
+	if t != null:
+		t.close()
+		t = null
+	await physics_frames(2)
+
+
+func _saloon(h := 19.5) -> TownHappenings:
+	t = Run.make(11, self)
+	t.set_clock(2, h)
+	t.place_all()
+	if t.areas.has("hall:saloon"):
+		t.you = (t.areas["hall:saloon"] as Dictionary).duplicate()
+		t.harlan.position = t.you.pos + Vector3(0.0, 0.0, 30.0)
+	return t.folk.happen
+
+
+## A free man of temper at the bar and the saloon girl, put 3 m apart.
+func _pester_pair(hp: TownHappenings) -> Array[StringName]:
+	var tr := hp.trouble
+	var w := &"saloon_girl"
+	if not hp.is_free(w):
+		return []
+	for pid: StringName in t.folk.people.keys():
+		if pid == w or not hp.is_free(pid) or tr.is_woman(pid):
+			continue
+		var doing := String(t.folk.block_now(t.folk._person(pid), t.folk.hour()).get("do", ""))
+		if tr._pester_man(pid, doing):
+			t._token(pid).position = t._token(w).position + Vector3(3.0, 0.0, 0.0)
+			return [pid, w]
+	return []
+
+
+## Two free men with a friction, 2 m apart.
+func _fight_pair(hp: TownHappenings) -> Array[StringName]:
+	var ids: Array = t.folk.people.keys()
+	ids.sort()
+	for a: StringName in ids:
+		for b: StringName in ids:
+			if String(a) >= String(b) or not hp.is_free(a) or not hp.is_free(b) or hp.trouble.is_woman(a) or hp.trouble.is_woman(b):
+				continue
+			var da := String(t.folk.block_now(t.folk._person(a), t.folk.hour()).get("do", ""))
+			var db := String(t.folk.block_now(t.folk._person(b), t.folk.hour()).get("do", ""))
+			if hp.friction(a, b, da, db) != "":
+				t._token(b).position = t._token(a).position + Vector3(2.0, 0.0, 0.0)
+				return [a, b]
+	return []
+
+
+## Every answer to the word made `ans` (the mind's steps moved so the roll can't miss).
+func _answers(hp: TownHappenings, ans: String) -> void:
+	var at: Dictionary = (hp.d.word.mind as Dictionary).at
+	match ans:
+		"backs_off":
+			at.backs_off = 99.0
+		"mouths_goes":
+			at.backs_off = -99.0
+			at.mouths_goes = 99.0
+		"mouths_stays":
+			at.backs_off = -99.0
+			at.mouths_goes = -99.0
+			at.mouths_stays = 99.0
+		_:
+			at.backs_off = -99.0
+			at.mouths_goes = -99.0
+			at.mouths_stays = -99.0
+
+
+func _run(hp: TownHappenings, s: float) -> void:
+	for i in int(s * 60.0):
+		hp.step(1.0 / 60.0, t.harlan)
+
+
+func _said(prefix: String) -> Array:
+	return (t.folk.heard as Array).filter(func(e: Array) -> bool: return String(e[1]).begins_with(prefix))
+
+
+func _record(verb: StringName) -> Dictionary:
+	for i in range(t.folk.news.records.size() - 1, -1, -1):
+		if t.folk.news.records[i].get("happen", &"") == verb:
+			return t.folk.news.records[i]
+	return {}
+
+
+func test_the_word_fits_the_moment() -> void:
+	var hp := _saloon()
+	var tr := hp.trouble
+	check_eq(tr.options(t.harlan), ["enough"], "nothing going on: the general stop")
+	var pw := _pester_pair(hp)
+	check(pw.size() == 2 and hp.start("pester", pw), "a man pesters the saloon girl (%s)" % [pw])
+	if hp.running.is_empty():
+		return
+	var h: Dictionary = hp.running[0]
+	t.harlan.position = (h.at as Vector3) + Vector3(3.0, 0.0, 0.0)
+	check_eq(tr.options(t.harlan), ["leave_it", "get_out"], "someone bothering another: Leave it.")
+	check_eq(tr.man_of(h, t.harlan), pw[0], "said to him, never to her")
+	h.stayed = true
+	check_eq(tr.options(t.harlan)[0], "get_out", "a man who stayed: Get out.")
+	h.escalated = "shove"
+	check_eq(tr.options(t.harlan)[0], "easy", "a man squared up to you: Easy.")
+	t.harlan.position = (h.at as Vector3) + Vector3(30.0, 0.0, 0.0)
+	check_eq(tr.options(t.harlan), ["enough"], "out of earshot: nothing to step into")
+	tr.end_pester(h, "broken", null)
+	var ab := _fight_pair(hp)
+	check(ab.size() == 2 and hp.start("fight", ab), "two men square off (%s)" % [ab])
+	if hp.running.is_empty():
+		return
+	h = hp.running[0]
+	t.harlan.position = (h.at as Vector3) + Vector3(3.0, 0.0, 0.0)
+	check_eq(tr.options(t.harlan), ["break_it_up", "easy"], "squaring off: Break it up., or Easy.")
+	h.phase = "fists"
+	check_eq(tr.options(t.harlan), ["break_it_up", "enough"], "fists: Break it up.")
+	# QuickWord: two fit, the first shown; a tap in the window swaps; said when it closes.
+	var qw := QuickWord.new(null)
+	qw.trouble = tr
+	qw.player = t.harlan as Player
+	_answers(hp, "mouths_stays")
+	qw.tap()
+	check(qw.window > 0.0 and qw.offered[qw.shown] == "break_it_up", "the first line shown, waiting on a second tap")
+	qw.tap()
+	check_eq(qw.offered[qw.shown], "enough", "a second tap swaps it")
+	qw.step(0.5)
+	check(qw.last.is_empty(), "not said yet")
+	qw.step(1.0)
+	check(qw.last.get("line") == "enough" and qw.last.get("answer") == "mouths_stays", "said when the window closed: %s" % qw.last)
+	check(bool(h.stayed) and hp.running.has(h), "he stayed, and it goes on")
+
+
+func test_every_answer_is_reachable() -> void:
+	var hp := _saloon()
+	var mind: Dictionary = hp.d.word.mind
+	var calm := {"nerve": 0.2, "temper": 0.2, "drunk": false, "fear": 0.3, "respect": 0.3, "liking": 0.2, "heat": 0.0, "again": 0}
+	var mid := {"nerve": 0.5, "temper": 0.5, "drunk": false, "fear": 0.0, "respect": 0.0, "liking": 0.0, "heat": 0.3, "again": 0}
+	var sore := {"nerve": 0.5, "temper": 0.6, "drunk": false, "fear": 0.0, "respect": 0.0, "liking": 0.0, "heat": 0.3, "again": 0}
+	var hot := {"nerve": 0.9, "temper": 0.9, "drunk": true, "fear": 0.0, "respect": -0.3, "liking": -0.3, "heat": 0.8, "again": 0}
+	check_eq(TownTrouble.answer_of(calm, &"order", false, 0.5, mind), "backs_off", "a mild sober man who thinks well of you backs off")
+	check_eq(TownTrouble.answer_of(mid, &"order", false, 0.1, mind), "mouths_goes", "a middling man mouths off and goes")
+	check_eq(TownTrouble.answer_of(sore, &"order", false, 0.5, mind), "mouths_stays", "a sore one mouths off and stays")
+	check_eq(TownTrouble.answer_of(hot, &"order", false, 0.5, mind), "escalates", "a hot drunk one escalates")
+	check(TownTrouble.answer_of(sore, &"order", true, 0.5, mind) in ["backs_off", "mouths_goes"], "a gun out cools the sore man")
+	check_eq(TownTrouble.answer_of(hot, &"order", true, 0.5, mind), "escalates", "but not the hot drunk one")
+	var again := sore.duplicate()
+	again.again = 2
+	check(TownTrouble.answer_of(again, &"order", false, 0.5, mind) != "escalates", "told twice, he's less for it")
+	var feared := sore.duplicate()
+	feared.fear = 0.8
+	check_eq(TownTrouble.answer_of(feared, &"order", false, 0.5, mind), "backs_off", "a man who fears you backs off")
+	# The same man, the same roll: the same answer (seedable); the roll can tip him.
+	check_eq(TownTrouble.answer_of(mid, &"calm", false, 0.3, mind), TownTrouble.answer_of(mid, &"calm", false, 0.3, mind), "the same each time")
+
+
+func test_pestering_she_answers_by_her_nerve_and_he_shoves_her_left_alone() -> void:
+	var hp := _saloon()
+	var pw := _pester_pair(hp)
+	check(pw.size() == 2, "a man and the saloon girl in the saloon")
+	if pw.size() < 2:
+		return
+	StoryState.set_fact("nolaw.deputy", true)
+	check(hp.start("pester", pw), "it starts")
+	var h: Dictionary = hp.running[0]
+	check(t.folk.state[pw[0]] == &"called" and t.folk.state[pw[1]] == &"called", "both held from their day (her too)")
+	check(not _said("happen.pester.0").is_empty(), "he starts in on her")
+	_run(hp, 0.5 * float(hp.d.pester.rise_s))
+	check(int(h.stage) >= 1, "rising (heat %.2f)" % float(h.heat))
+	check(hp.log.any(func(e: Array) -> bool: return e[0] == "moved_off"), "she (nerve 0.6) moves off: %s" % [hp.log.slice(-6)])
+	check(not _said("happen.pester.her").is_empty(), "she answers him in her own words")
+	if t.folk.state.get(&"barkeep") == &"in":
+		check(not _said("happen.pester.barkeep").is_empty(), "the barkeep calls across")
+	_run(hp, float(hp.d.pester.rise_s))
+	check(hp.running.is_empty(), "it came to its height")
+	var e: Dictionary = hp.history[-1]
+	check(e.kind == "pester" and e.end == "shoved_her", "left alone he shoves her: %s" % e)
+	check(hp.log.any(func(x: Array) -> bool: return x[0] == "shove" and x[1] == String(pw[0]) and x[2] == String(pw[1])), "the shove itself")
+	var r := _record(&"pester")
+	check(not r.is_empty() and t.folk.news.version_of(pw[0], int(r.id)).is_empty(), "news, and he doesn't tell it on himself")
+	check(not t.folk.news.version_of(pw[1], int(r.id)).is_empty(), "she holds it")
+	var said: String = t.folk.news.line_of(pw[1], int(r.id))
+	check(said != "" and not "{" in said and said.contains("me"), "she tells it: %s" % said)
+	check(hp.grudges.has("%s>%s" % [pw[0], pw[1]]), "a grudge kept")
+	# A woman of nerve sees him off herself.
+	t.folk.state[pw[0]] = &"in"
+	t.folk.state[pw[1]] = &"in"
+	hp.d.pester.off_nerve = 0.5
+	hp.start("pester", pw)
+	_run(hp, 1.6 * float(hp.d.pester.rise_s))
+	check(hp.history[-1].end == "she_did", "a woman of nerve sees him off: %s" % hp.history[-1])
+
+
+func test_pestering_the_word_settles_it_or_he_squares_up_to_you() -> void:
+	var hp := _saloon()
+	var pw := _pester_pair(hp)
+	if pw.size() < 2:
+		check(false, "a pair")
+		return
+	hp.start("pester", pw)
+	var h: Dictionary = hp.running[0]
+	t.harlan.position = (h.at as Vector3) + Vector3(3.0, 0.0, 0.0)
+	var respect := float(t.folk.regard.opinions(pw[1]).respect)
+	_answers(hp, "backs_off")
+	var w := hp.trouble.word(t.harlan, "leave_it")
+	check(w.get("answer") == "backs_off" and w.get("to") == String(pw[0]), "Leave it., to him: %s" % w)
+	check(hp.running.is_empty() and hp.history[-1].end == "settled" and hp.history[-1].by == "quick", "settled by the word: %s" % hp.history[-1])
+	check(not _said("happen.word.backs_off").is_empty() and not _said("happen.pester.her.thanks").is_empty(), "he backs off; she says so")
+	check(not _record(&"pester_stopped").is_empty(), "the news: stopped")
+	check(float(t.folk.regard.opinions(pw[1]).respect) >= respect, "she thinks no less of you")
+	# Again; he mouths off and goes.
+	t.folk.state[pw[0]] = &"in"
+	t.folk.state[pw[1]] = &"in"
+	hp.start("pester", pw)
+	_answers(hp, "mouths_goes")
+	check(hp.trouble.word(t.harlan, "get_out").get("answer") == "mouths_goes", "mouths off")
+	check(hp.history[-1].end == "went" and t.folk.state[pw[0]] in [&"going", &"out"], "and goes: %s" % t.folk.state[pw[0]])
+	# Again; he squares up to you: a shove.
+	t.folk.state[pw[0]] = &"in"
+	t.folk.state[pw[1]] = &"in"
+	t._token(pw[0]).position = t._token(pw[1]).position + Vector3(1.0, 0.0, 0.0)
+	hp.start("pester", pw)
+	h = hp.running[0]
+	_answers(hp, "escalates")
+	(t.harlan as Player).push_v = Vector3.ZERO
+	var e := hp.trouble.word(t.harlan, "leave_it")
+	check(e.get("answer") == "escalates" and e.get("how") in ["shove", "swing", "gun"], "he escalates: %s" % e)
+	check(hp.running.has(h) and String(h.escalated) != "", "and it's still on, him squared up to you")
+	if e.get("how") != "gun":
+		check((t.harlan as Player).push_v.length() > 0.5, "you're shoved back")
+	# A drawn gun then cows him.
+	Events.deed.emit(t.harlan, &"draw", null, t.harlan.position)
+	hp.step(1.0 / 60.0, t.harlan)
+	check(hp.running.is_empty() and hp.history[-1].end == "cowed", "a gun out cows him: %s" % hp.history[-1])
+
+
+func test_a_fist_fight_comes_to_fists_and_a_man_goes_down() -> void:
+	var hp := _saloon()
+	var ab := _fight_pair(hp)
+	check(ab.size() == 2, "two men with a friction")
+	if ab.size() < 2:
+		return
+	StoryState.set_fact("nolaw.deputy", true)
+	check(hp.start("fight", ab), "they square off")
+	var h: Dictionary = hp.running[0]
+	check(not _said("happen.fight.0").is_empty(), "words first")
+	_run(hp, float(hp.d.fight.square_s) + 1.0)
+	check(h.phase == "fists", "then fists")
+	check(hp.log.any(func(e: Array) -> bool: return e[0] == "punch"), "blows")
+	var crowd: Array = h.crowd
+	for pid: StringName in crowd:
+		check(t.folk.state[pid] == &"called", "%s comes to watch" % pid)
+	_run(hp, 30.0)
+	check(hp.running.is_empty(), "over")
+	var e: Dictionary = hp.history[-1]
+	check(e.kind == "fight" and e.end == "down" and e.has("loser"), "a man down: %s" % e)
+	for pid: StringName in crowd:
+		check(t.folk.state[pid] != &"called", "%s back to his evening" % pid)
+	var r := _record(&"fist_fight")
+	check(not r.is_empty(), "the news")
+	if not r.is_empty():
+		check(t.folk.news.line_of(ab[0], int(r.id)) != "" or t.folk.news.line_of(ab[1], int(r.id)) != "", "told")
+	var winner := StringName(String(hp.history[-1].who if hp.history[-1].who != e.loser else hp.history[-1].whom))
+	check(hp.fighters.has(String(winner)), "the winner is the law's to take today")
+	check(hp.grudges.has("%s>%s" % [e.loser, winner]), "the loser holds a grudge")
+	_run(hp, float(hp.d.fight.after_s) + 1.0)
+	check(hp.log.any(func(x: Array) -> bool: return x[0] == "to_doctor" and x[1] == String(e.loser)), "the loser off to the doctor's")
+	# A grudge makes a dispute between them later.
+	check_eq(hp.friction(StringName(String(e.loser)), winner, "", ""), "grudge", "a grudge between them now")
+
+
+func test_a_fight_broken_up_by_the_word_or_by_standing_between() -> void:
+	var hp := _saloon()
+	var ab := _fight_pair(hp)
+	if ab.size() < 2:
+		check(false, "a pair")
+		return
+	hp.start("fight", ab)
+	var h: Dictionary = hp.running[0]
+	t.harlan.position = (h.at as Vector3) + Vector3(4.0, 0.0, 0.0)
+	_answers(hp, "backs_off")
+	check(hp.trouble.word(t.harlan, "break_it_up").get("answer") == "backs_off", "Break it up.")
+	check(hp.history[-1].end == "settled" and not _record(&"fight_stopped").is_empty(), "broken up, the news has it")
+	for pid: StringName in ab:
+		t.folk.state[pid] = &"in"
+	hp.start("fight", ab)
+	h = hp.running[0]
+	t.harlan.position = h.at
+	hp.step(1.0 / 60.0, t.harlan)
+	check(hp.running.is_empty() and hp.history[-1].by == "between", "stood between them: %s" % hp.history[-1])
+	# A dispute whose man escalates at the word comes to fists.
+	for pid: StringName in ab:
+		t.folk.state[pid] = &"in"
+	check(hp.start("dispute", ab), "a dispute")
+	t.harlan.position = (hp.running[0].at as Vector3) + Vector3(4.0, 0.0, 0.0)
+	_answers(hp, "escalates")
+	var w := hp.trouble.word(t.harlan, "break_it_up")
+	check(w.get("answer") == "escalates", "he won't have it")
+	if w.get("how") != "gun":
+		check(hp.running.size() == 1 and hp.running[0].kind == "fight", "the dispute comes to fists: %s" % [hp.running.map(func(x: Dictionary) -> String: return x.kind)])
+
+
+func test_the_winner_taken_by_g() -> void:
+	var hp := _saloon()
+	var ab := _fight_pair(hp)
+	if ab.size() < 2:
+		check(false, "a pair")
+		return
+	StoryState.set_fact("nolaw.deputy", true)
+	hp.start("fight", ab)
+	_run(hp, float(hp.d.fight.square_s) + 30.0)
+	var e: Dictionary = hp.history[-1]
+	check(e.end == "down", "a man down")
+	var winner := StringName(String(e.who if e.who != e.get("loser", "") else e.whom))
+	var m: HumanBody = t._token(winner)
+	# Faced, close: G's words are on him.
+	t.harlan.position = m.position + Vector3(0.0, 0.0, 2.0)
+	t.harlan.look_at(m.position + Vector3.UP * 1.3)
+	(t.harlan as Player).camera.global_transform = t.harlan.global_transform.translated_local(Vector3.UP * 1.6)
+	(t.harlan as Player).camera.look_at(m.position + Vector3.UP * 1.3)
+	var f := hp.fighter_in_front(t.harlan as Player)
+	check(f == m, "the winner faced: %s" % f)
+	if f != null:
+		check(hp.shout_words(t.harlan).contains("coming with me"), "G's word: %s" % hp.shout_words(t.harlan))
+		check(hp.shouted(t.harlan) and t.folk.law.taking(winner), "taken, walked in")
+
+
+func test_nothing_starts_under_a_scene_and_the_day_plans_the_new_kinds() -> void:
+	var hp := _saloon()
+	var pw := _pester_pair(hp)
+	if pw.size() < 2:
+		check(false, "a pair")
+		return
+	_scene = SceneHold.new()
+	SceneHold.live.append(_scene)
+	hp.due.clear()
+	hp.planned_day = t.folk.town_day()
+	hp.due.append({"kind": "pester", "h": t.folk.hour() - 0.1, "tries": 0})
+	hp._look = 0.0
+	hp.step(1.0 / 60.0, t.harlan)
+	check(hp.running.is_empty(), "a scene holds the town: nothing starts")
+	SceneHold.live.erase(_scene)
+	hp.due[0].erase("next")
+	hp._look = 0.0
+	hp.step(1.0 / 60.0, t.harlan)
+	check(hp.running.size() == 1 and hp.running[0].kind == "pester", "free again, it starts: %s" % [hp.log.slice(-3)])
+	# Over forty days the new kinds come up, never more than the cap a day.
+	var kinds := {}
+	for day in range(2, 42):
+		hp.due.clear()
+		var p := hp.plan(day)
+		check(p.size() <= int(hp.d.max_a_day), "at most the cap")
+		for x: Dictionary in p:
+			kinds[x.kind] = true
+	check(kinds.has("pester") and kinds.has("fight"), "both come up: %s" % kinds)
+
+
+
+func test_a_man_who_stays_keeps_at_it_slower() -> void:
+	var hp := _saloon()
+	var pw := _pester_pair(hp)
+	if pw.size() < 2:
+		check(false, "a pair")
+		return
+	hp.start("pester", pw)
+	var h: Dictionary = hp.running[0]
+	t.harlan.position = (h.at as Vector3) + Vector3(5.0, 0.0, 0.0)
+	_answers(hp, "mouths_stays")
+	check(hp.trouble.word(t.harlan, "leave_it").get("answer") == "mouths_stays", "he stays")
+	var heat := float(h.heat)
+	t.harlan.position = (h.at as Vector3) + Vector3(30.0, 0.0, 0.0)
+	_run(hp, 10.0)
+	check(float(h.heat) > heat and float(h.heat) - heat < 10.0 / float(hp.d.pester.rise_s), "rising again, slower (%.3f -> %.3f)" % [heat, float(h.heat)])
+	_run(hp, 3.0 * float(hp.d.pester.rise_s))
+	check(hp.running.is_empty(), "and it comes to its end, never stuck")

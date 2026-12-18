@@ -15,8 +15,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass, sat still. Open: no chair to throw.
 - **The dead** (#1744 `CoffinStock`, `CoffinCarry`; #1984/#1747 `BodyStages`, `Burial`; `config/body_stages.json`,
   `config/moments/burial.json`): every body the undertaker takes is kept and staged (trap, ice, shroud, coffin, the
-  window one at a time); Earl buried by the funeral's clock, the rest at their own burial 2 days on; `grave.<dead>`
-  in the save; the town mentions him 3 days (`BodyStages.called_of`, #2003); the undertaker's men bear the box (#1994). Open: lines PROPOSED. Trap:
+  window one at a time); Earl buried by the funeral's clock, the rest 2 days on; `grave.<dead>` saved; told 3 days (#2003). Open: lines PROPOSED. Trap:
   a burial waits for its hour (tests set the clock). **From a save** (#2016, `test_funeral_from_save.gd`): men indoors walk out by
   `ways_out` (funeral.json); with you there it waits for the widow (`widow_wait_s`); her lines and the Baron's walk
   only with her there.
@@ -38,15 +37,15 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   react.fight*, body_child, kett.meal untriggered.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
   prisoner (meta `no_let_go`). Lines PROPOSED.
-- **Small happenings** (#993, `TownHappenings`; LAYOUT "src/people"): a dispute and a minor theft, at most two an
-  evening; lines PROPOSED. Open: `goods` only by day, untried in the valley; no townsman resists the deputy.
+- **Small happenings** (#993, #2038; `TownHappenings`, `TownTrouble`, `QuickWord`; LAYOUT "src/people"): a dispute, a
+  theft, pestering at the bar, a fist fight (at most two an evening); T the quick word, the man's answer from his mind.
+  Valley run `experiments/happenings/quick_word.txt`. Lines PROPOSED. Open: no pad button of its own (d-pad left by
+  trouble); `goods` untried in the valley; the rest of #2038's part 2 after the slice.
 - **The manners list** (#1274; `TownManners`): open: mud dormant in saloon B; row 10; a wreck counts only if the barkeep
   sees it. Answers fit the deed (#1677, `test_answers_fit.gd`).
 - **Cards** (#1294, #1483): open: no tells, no draws. **Shot holes** (#1495): told next evening; saloon B only.
-- **The opening** (#1845, #1869; `SheriffOnRoad`): 10:00 at his porch basin, the shot as he sets out (`_fire_shot`;
-  `shot_now` skips it); re-bake both valley bakes after any valley.json edit; town ~noon (`straight_run_hours`). The wound pressed kneeling
-  (`_looks_at_wound`); the doctor follows and holds his door; the cot (#1872, `SheriffDies.lay_on`). His hail and every
-  call shown as heard give Tab his place (#1873, `PlayerNoiseLook.hear`). Open: the doctor's on his round till noon; no
+- **The opening** (#1845, #1869; `SheriffOnRoad`): 10:00 at his porch basin, the shot as he sets out ; re-bake both valley
+  bakes after any valley.json edit; the cot (#1872); his calls give Tab his place (#1873). Open: the doctor's on his round till noon; no
   horse rearing at the shot.
 - **Day 1's supply run** (#1850, #1944, #1970; `DayOne`, `config/day_one.json`, lines `docs/scripts/day_one.md`): the
   sheriff's ask, the foreman's man and the editor come up to you; Hollis, Hiram, the barber's bath; Z sat to 19:30.
@@ -57,8 +56,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Controls** (#1868; `Controls`, `tests/test_controls.gd`; LAYOUT "src/player"): E only interacts, F kicks, V shoves,
   held Tab looks toward an unseen loud sound (`PlayerNoiseLook`); test keys Ctrl + a letter, only in a debug build or
   with Esc's "Test keys" box (#1873, `Controls.debug_keys`). A line's floor: `PlayerWounds.floor_s`. Open: pad layout.
-  A key's hint has its own line under the talk (#1985, `PlayerWounds.hint`/`hint_up`), up while it's what E does. The
-  test keys' fast clock (Ctrl+T, the hour key) stops at a story's start (`DayCycle.story_stop_within`, group `story_clock`).
+  A key's hint: its own line under the talk (#1985). Ctrl+T's fast clock stops at a story's start (#1985); plain T is
+  the quick word (#2038, exact match).
 - **Guns carried on the move** (#1885; `GunCarry`, `config/gun_carry.json`). **Locomotion** (#1911-#1961;
   `docs/briefs/locomotion.md`, `config/locomotion.tres`): seven layers, 1-5 first pass; round 4's blind A-D presets
   (`experiments/locomotion/presets/`, Ctrl+6 cycles them). Open: Sean picks (`round4_key.json`), film 1, a jog key.
