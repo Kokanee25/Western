@@ -757,12 +757,12 @@
   }
  ],
  "front": {
-  "_doc": "a gable front: the sign board across the gable under his window, over the walk's awning (2.8 m over the walk's top): BARBER in white lead on a dark board (the sign-writer's letters, assets/textures/letters_barber.png)",
+  "_doc": "a gable front: the sign board across the gable under his window, clear over the walk's awning (2.8 m over the walk's top; lower, the awning hid it from the street): BARBER in white lead on a dark board (the sign-writer's letters, assets/textures/letters_barber.png)",
   "sign_text": "BARBER",
   "gable_sign": {
    "y": [
-    3.95,
-    4.55
+    4.45,
+    5.05
    ],
    "width": 4.6
   }
@@ -1114,12 +1114,11 @@
     "height": 1.7,
     "energy": 0.9,
     "reach": 5.0,
-    "shadows": true,
     "lit": [
      5,
      19
     ],
-    "_doc": "the plan's back 4.2: between the back door and the heater"
+    "_doc": "the plan's back 4.2: between the back door and the heater. Unshadowed (the plan's shadows): lit all day, its six shadow passes put the street front over the render budget (4.41 ms at Sean's)"
    },
    {
     "room": "his_room",

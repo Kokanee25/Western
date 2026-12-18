@@ -26,10 +26,11 @@ plan facing f is (360 − f) % 360.
 - **The heater** is on the back wall of the heater room (the plan's own point: not under the walk);
   `config/valley.json`'s `walk.why` now says so.
 - **The walk** stops at the building (the doctor's precedent): `span` 88.4–94.525 (the siding 25 mm past the frame keeps the alley 1.2 m), the side yard (10.3 m) open.
-- **His lamp** is on the front gable wall upstairs; the shop's two wall lamps are on the east (alley-side
-  local x) wall, off the dressing cases' spots; the hung lamp over the chairs and the heater room's lamp are
-  the two shadowed lamps (the audit's cap).
-- **The sign** is the gable sign with real letters (`SignArt.letters("BARBER")`, painted by
+- **His lamp** is on the front gable wall upstairs; the shop's two wall lamps are on the alley (west)
+  wall, off the dressing cases' spots; the hung lamp over the chairs and the heater room's lamp are
+  the plan's two shadowed lamps; the heater room's is unshadowed here: lit all day (5-19), its six shadow passes
+  put the street front at 4.41 ms render CPU at Sean's (budget 4.0). Only the hung lamp casts shadows (17-19).
+- **The sign** sits 4.45-5.05 m up (lower, the awning hid it from the street), the gable sign with real letters (`SignArt.letters("BARBER")`, painted by
   `FacadeArt._paint_letters`): `SpecBuilding._gable_sign` now paints a gable sign's letters when the game
   has them (only the barber's does today).
 

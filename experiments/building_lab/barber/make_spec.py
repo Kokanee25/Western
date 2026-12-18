@@ -280,10 +280,10 @@ def main():
 			"to": "upper", "risers": RISERS, "going": GOING, "rail": "none", "look": "wood:int_oak",
 			"stringer_look": "wood:int_timber"},
 	]
-	s["front"] = {"_doc": "a gable front: the sign board across the gable under his window, over the walk's awning "
-		"(2.8 m over the walk's top): BARBER in white lead on a dark board (the sign-writer's letters, "
+	s["front"] = {"_doc": "a gable front: the sign board across the gable under his window, clear over the walk's awning "
+		"(2.8 m over the walk's top; lower, the awning hid it from the street): BARBER in white lead on a dark board (the sign-writer's letters, "
 		"assets/textures/letters_barber.png)", "sign_text": "BARBER",
-		"gable_sign": {"y": [r(G_TOP + 2.95), r(G_TOP + 3.55)], "width": 4.6}}
+		"gable_sign": {"y": [r(G_TOP + 3.45), r(G_TOP + 4.05)], "width": 4.6}}
 	s["rooms"] = [
 		{"id": "shop", "level": "ground", "rect": [0.1, 0.1, r(W - 0.1), 7.32],
 			"use": "the shop: two chairs facing their dressing cases on the west (alley) wall, the mug case and "
@@ -349,8 +349,9 @@ def main():
 			{"room": "bath_2", "kit": "reflector_lamp", "wall": "baths", "side": "-", "level": "ground", "at": 0.98,
 				"height": 1.8, "energy": 0.8, "reach": 4.0, "lit": [7, 19], "_doc": "no window: lit all the day"},
 			{"room": "heater_room", "kit": "reflector_lamp", "wall": "back", "level": "ground", "at": 1.9,
-				"height": 1.7, "energy": 0.9, "reach": 5.0, "shadows": True, "lit": [5, 19],
-				"_doc": "the plan's back 4.2: between the back door and the heater"},
+				"height": 1.7, "energy": 0.9, "reach": 5.0, "lit": [5, 19],
+				"_doc": "the plan's back 4.2: between the back door and the heater. Unshadowed (the plan's shadows): lit "
+				"all day, its six shadow passes put the street front over the render budget (4.41 ms at Sean's)"},
 			{"room": "his_room", "kit": "reflector_lamp", "wall": "front", "level": "upper", "at": 1.9, "height": 1.0,
 				"energy": 0.8, "reach": 5.0, "lit": [19, 22], "_doc": "beside his window, over the desk"},
 		],

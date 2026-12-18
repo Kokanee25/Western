@@ -129,6 +129,7 @@ func _run() -> void:
 			if clock:
 				clock.set_time(hour if hour >= 0.0 else float(view[3]))
 			_set_look()
+			_hide_notes(main)
 			cam.global_position = building.to_global(view[0])
 			cam.look_at(building.to_global(view[1]), Vector3.UP)
 			cam.fov = float(view[2])
@@ -163,6 +164,14 @@ func _run() -> void:
 	if cpu:
 		FileAccess.open(out_dir + "/cpu.txt", FileAccess.WRITE).store_string("\n".join(cpu_lines) + "\n")
 	quit()
+
+
+## The notebook's cue and watch line (Day 1's "Town by noon" card) are the player's, not the picture's.
+func _hide_notes(main: Node) -> void:
+	var nb_script = load("res://src/player/notebook.gd")
+	for n in main.find_children("*", "", true, false):
+		if n.get_script() == nb_script and n.get(&"_layer") != null:
+			n.get(&"_layer").visible = false
 
 
 const LOOK_GROUPS := ["env", "real", "skylight", "sun", "grade", "finish", "view"]
