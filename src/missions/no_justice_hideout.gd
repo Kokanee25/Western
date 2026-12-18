@@ -683,6 +683,18 @@ var joe_tended := 0
 
 ## Bound by you since he went down (his outside bleeds all bound): "Joe's down" isn't said again.
 var joe_bound_down := false
+## This time down said (`joe_down_far`), wherever you were.
+var _joe_down_said := false
+
+
+## "Joe's down, 23 m to your left. ..." (`text`'s {m} and {dir}; the plain line within `near_m`).
+static func joe_down_far_line(text: String, p: Player, man: HumanBody, near_m := 4.0) -> String:
+	var m := _flat(p.global_position, man.global_position)
+	if text == "":
+		text = "Joe's down, {m} m {dir}. Get to him: kneel by his wound and hold E."
+	if m < near_m:
+		return "Joe's down. Kneel by his wound and hold E."
+	return text.replace("{m}", str(roundi(m))).replace("{dir}", NoJusticeCabin.dir_words(p, man.global_position))
 
 
 ## An outside bleed on him not bound up (a new wound since you bound him).
@@ -722,6 +734,7 @@ func _by_joe_wound(p: Player) -> bool:
 func _joe_aid_step(p: Player, delta: float) -> void:
 	if not (joe.limp or joe.prone) or joe.rising or not joe.physiology.alive:
 		_joe_down_s = 0.0
+		_joe_down_said = false
 		joe_aid_s = 0.0
 		_joe_aid_e = 0.0
 		joe_bound_down = false
@@ -729,6 +742,12 @@ func _joe_aid_step(p: Player, delta: float) -> void:
 	_joe_down_s += delta
 	if not joe_down_for_aid():
 		return
+	# Each time he goes down, said wherever you are, with where (#2041, the #2027 playtest: down 36-54 s unsaid
+	# till you came within `aid_told_m`, or never).
+	if not _joe_down_said:
+		_joe_down_said = true
+		_joe_told_t = t
+		prompt(joe_down_far_line(String(_prompts().get("joe_down_far", "")), p, joe), 5.0)
 	# Bound and still down (#1980, the #1975 playtest: "Bound up ... lie low till it's over" and "Joe's
 	# down. Kneel by his wound and hold E." took turns every 12 s for minutes): nothing more for your
 	# hands, so not said again, till a new wound bleeds him.
@@ -972,9 +991,7 @@ func _approach_step(p: Player) -> void:
 					_say_once(joe, beat)
 					_next_said = t + _gap(line_preview(beat))
 					break
-		var w := spot(data.get("watch", [-58.0, -14.0]))
-		if _spoken.has("warn") and _flat(p.global_position, w) < float(data.get("watch_m", 7.0)) \
-				or _flat(p.global_position, centre) < _flat(w, centre) - 2.0:
+		if at_watch(p.global_position):
 			_go(&"watch")
 	elif state == &"watch":
 		if not _spoken.has("count") and state_t > 0.6:
@@ -988,6 +1005,16 @@ func _approach_step(p: Player) -> void:
 			prompt(String(_prompts().get("choose", "")), 8.0)
 		elif _spoken.has("how") and not _spoken.has("creep") and _flat(p.global_position, centre) < _how_from - float(data.get("creep_m", 6.0)):
 			_say_once(joe, "creep")  # (#1874, 6.7 B: creeping in, no shot yet)
+
+
+## On the slope at the watch (#2041, the #2027 playtest: "Creep in, or open fire" never came in four approaches: you
+## stopped 40-50 m out, the watch spot was a point 41 m out and `watch_m` round it, off to one side of where you
+## came down): his warning said and within `watch_m` of the watch's ring round the camp, from any side; or
+## nearer the camp than the watch, said or not.
+func at_watch(at: Vector3) -> bool:
+	var ring := _flat(spot(data.get("watch", [-58.0, -14.0])), centre)
+	var d := _flat(at, centre)
+	return _spoken.has("warn") and d < ring + float(data.get("watch_m", 7.0)) or d < ring - 2.0
 
 
 var _next_said := 0.0
@@ -1030,9 +1057,6 @@ func _kett_step(delta: float) -> void:
 				_kett_way.append(shack_point(p))
 			_kett_way.append(shack_point(kett_corner()))
 		_note("Kett breaks for the shack")
-		_yell_after()
-		if joe_brain and joe.physiology.is_conscious() and not joe.limp:
-			_say_once(joe, "joe_runs")
 	if kett.limp:
 		if kett_state != DOWN_OUTSIDE and not in_shack(kett.global_position):
 			_note("Kett down outside")
@@ -1070,9 +1094,20 @@ func _kett_step(delta: float) -> void:
 	if _kett_way.is_empty():
 		_holed_up()
 		return
+	# His run said as he runs (#2041, the #2027 playtest: "Red shirt's running! The shack!" with him down in the open,
+	# a ball in his thigh and pelvis): on his feet and going, not at the alarm.
+	if not _run_told and kett.physiology.can_stand():
+		_run_told = true
+		_yell_after()
+		if joe_brain and joe.physiology.is_conscious() and not joe.limp:
+			_say_once(joe, "joe_runs")
 	kett.set_pose(&"stand")
 	var speed := float(data.get("kett_run", 4.2)) if _kett_way.size() > 1 else 1.4
 	kett.walk_to(_kett_way[0], speed if kett.physiology.can_stand() else 1.0, delta)
+
+
+## His run said (the gang's yell and Joe's), once.
+var _run_told := false
 
 
 func _holed_up() -> void:
@@ -1135,12 +1170,56 @@ func kett_gone() -> bool:
 
 
 func _holds_the_end(g: Dictionary) -> bool:
+	return armed_near(g, player()) or _holds_the_end_but_armed(g)
+
+
+func _holds_the_end_but_armed(g: Dictionary) -> bool:
 	if not still_up_in_it(g):
 		return false
 	if not kett_gone():
 		return true
 	var b := g.brain as OutlawBrain
 	return b.mood in [OutlawBrain.Mood.FIGHTING, OutlawBrain.Mood.RELOADING]
+
+
+## Awake, not given up, a gun in his hand and within `armed_near_m` of you (#2041, the #2027 playtest: "It's quiet.
+## The red shirt's dead." with all five up and armed, Lew 6 m behind you; Dutch lying armed and awake; Boyd armed
+## and running): whatever his mood or legs, it isn't quiet while he's there.
+func armed_near(g: Dictionary, p: Player) -> bool:
+	var man := g.man as HumanBody
+	if p == null or not is_instance_valid(man) or not man.physiology.is_conscious() or man.held_gun == null:
+		return false
+	var b := g.brain as OutlawBrain
+	if b != null and is_instance_valid(b) and b.mood == OutlawBrain.Mood.SURRENDERED:
+		return false
+	return _flat(man.global_position, p.global_position) < float(data.get("armed_near_m", 40.0))
+
+
+## The nearest such man, {} with none.
+func nearest_armed(p: Player) -> Dictionary:
+	var best: Dictionary = {}
+	for g: Dictionary in crew:
+		if armed_near(g, p) and (best.is_empty() or _flat((g.man as HumanBody).global_position, p.global_position) \
+				< _flat((best.man as HumanBody).global_position, p.global_position)):
+			best = g
+	return best
+
+
+## Quiet but for armed men near you (they've lost you, or won't shoot you): who, and where, said every `armed_told_s`.
+func _tell_armed(p: Player) -> void:
+	if t - _armed_told_t < float(data.get("armed_told_s", 15.0)) * _pace():
+		return
+	var g := nearest_armed(p)
+	if g.is_empty():
+		return
+	_armed_told_t = t
+	var man := g.man as HumanBody
+	var text := String(_prompts().get("armed_near", "{name}'s still armed, {m} m {dir}."))
+	prompt(text.replace("{name}", String(g.name)).replace("{m}", str(roundi(_flat(man.global_position, p.global_position)))) \
+			.replace("{dir}", NoJusticeCabin.dir_words(p, man.global_position)), 4.0)
+
+
+var _armed_told_t := -INF
 
 
 ## A man of the crew yells after him (fight.runs): the nearest still in it.
@@ -1185,9 +1264,12 @@ func _fight_step(p: Player, _delta: float) -> void:
 	var kett_settled := kett_state in [HOLED_UP, DEAD_OUTSIDE, DEAD_INSIDE] or kett_state == DOWN_OUTSIDE \
 			and (not kett.physiology.can_stand() or not kett.physiology.is_conscious())
 	# Over: every man out of it, or none of them has fired in `quiet_s` and none is still up in it.
-	var quiet := t - maxf(_their_shot_t, alarm_t) > float(data.get("quiet_s", 20.0)) * _pace() \
-			and not crew.any(_holds_the_end)
-	if (crew_out() >= crew.size() or quiet) and kett_settled:
+	var quiet_long := t - maxf(_their_shot_t, alarm_t) > float(data.get("quiet_s", 20.0)) * _pace()
+	var quiet := quiet_long and not crew.any(_holds_the_end)
+	var armed := crew.any(func(g: Dictionary) -> bool: return armed_near(g, p))
+	if quiet_long and armed and kett_settled and not crew.any(_holds_the_end_but_armed):
+		_tell_armed(p)
+	if (crew_out() >= crew.size() and not armed or quiet) and kett_settled:
 		if _over_t < 0.0:
 			_over_t = t
 		elif t - _over_t > float(data.get("end_after_s", 4.0)):
