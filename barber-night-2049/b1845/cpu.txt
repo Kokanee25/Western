@@ -1,0 +1,6 @@
+front: render CPU median 0.46 ms here, 0.30 at Sean's (x0.65); GPU 0.00 ms; 2391 draws
+shop: render CPU median 0.50 ms here, 0.33 at Sean's (x0.65); GPU 0.00 ms; 4049 draws
+shop_stair: render CPU median 0.42 ms here, 0.27 at Sean's (x0.65); GPU 0.00 ms; 3248 draws
+bath_1: render CPU median 0.49 ms here, 0.32 at Sean's (x0.65); GPU 0.00 ms; 3844 draws
+bath_2: render CPU median 0.46 ms here, 0.30 at Sean's (x0.65); GPU 0.00 ms; 2559 draws
+heater: render CPU median 0.48 ms here, 0.31 at Sean's (x0.65); GPU 0.00 ms; 2735 draws
