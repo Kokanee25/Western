@@ -4,15 +4,21 @@ extends SceneTree
 ## building's size (6.1 x 12.2 m, walls 3 m, ceiling boards, open at the front as a stage set; lit inside
 ## by the game's own interior probe, FalseFrontBuilding's InteriorAmbient numbers; the walls and floor framing boards), dressed from the barber's plan (docs/briefs/buildings/barber-plan.md): what
 ## passed the review as kit props (PropKit) at the plan's places, the kit's own pieces the plan names
-## (waiting chairs, bench, stove, spittoons) and, with `--extra=DIR`, the pieces sent back to ChatGPT
-## (chairs, cases, mug case, washstand) drawn as plain models from their GLBs (DIR: ChatGPT's folder,
-## `git archive 277e51d6 experiments/prop_lab/barber_bathhouse`), so the set reads whole. The bath
+## (waiting chairs, bench, stove, spittoons) and, with `--extra=DIR`, any piece still sent back to ChatGPT
+## drawn as a plain model from its GLB (DIR: ChatGPT's folder; none since the fix batch, #2055, brought
+## the chairs, cases, mug case and washstand in as kits), so the set reads whole. The bath
 ## rooms' things (tub, heater, tank) stand at the plan's places behind the shop, no partitions.
 ## By day (15.5) and lamplight (21.5: the plan's three lamps as warm omni lights, its hanging lamp
 ## 2.4 m up over the shop's middle and two reflector lamps on the alley wall).
 ##
 ##   xvfb-run -a godot --path . --rendering-driver vulkan -s res://experiments/prop_lab/barber_bathhouse/render_valley.gd -- \
-##       --out=DIR [--views=a,b] [--day] [--night] [--size=1280x720] [--extra=DIR]
+##       --out=DIR [--views=a,b] [--day] [--night] [--size=1280x720] [--extra=DIR] [--bare-room]
+##
+## Since #2049 built the barber's on lot 13 (config/buildings/barber.json), the render is in that building
+## (#2062): the shop's six pieces at its `dressing.waiting` places (the cases on its west wall at x 5.8; the
+## mug case hung at IN_BUILDING_MUG_Y: its waiting entry has it on the floor), the small things on the
+## cases' marble, the heater where the building places it; IN_BUILDING_VIEWS. `--bare-room`: the lab's own
+## room and PLACED as before (now inside the building's walls: the mug case's back behind their lining).
 ##
 ## Untyped where it names game classes: -s scripts compile before autoloads.
 
@@ -22,6 +28,11 @@ const LOT := "barber"
 const PLACED := [
 	# [kit id, x, z, facing, height above the floor]
 	["barber_pole", 0.4, -0.6, 0.0, 0.0],
+	# The fix batch (#2055): the chairs, their cases, the mug case (hung by its back on the west wall) and
+	# the washstand, kit props now.
+	["barber_chair", 1.35, 1.8, 270.0, 0.0], ["barber_chair", 1.35, 3.95, 270.0, 0.0],
+	["dressing_case", 0.29, 1.8, 90.0, 0.0], ["dressing_case", 0.29, 3.95, 90.0, 0.0],
+	["mug_case", 0.0, 5.4, 90.0, 1.4], ["barber_washstand", 0.36, 6.6, 90.0, 0.0],
 	["chair", 5.6, 1.6, 270.0, 0.0], ["chair", 5.6, 2.3, 270.0, 0.0], ["chair", 5.6, 3.0, 270.0, 0.0],
 	["wall_bench", 5.75, 5.3, 270.0, 0.0],
 	["box_stove", 4.2, 4.6, 0.0, 0.0],
@@ -40,12 +51,8 @@ const PLACED := [
 	["shaving_mug", 0.45, 2.2, 60.0, 0.87], ["shaving_mug", 0.45, 3.7, 120.0, 0.87],
 	["strop", 0.45, 4.3, 90.0, 0.87],
 ]
-## ChatGPT's pieces sent back (`--extra`): [folder, x, z, facing, height].
-const EXTRA := [
-	["barber_chair", 1.35, 1.8, 270.0, 0.0], ["barber_chair", 1.35, 3.95, 270.0, 0.0],
-	["dressing_case", 0.29, 1.8, 90.0, 0.0], ["dressing_case", 0.29, 3.95, 90.0, 0.0],
-	["mug_case", 0.19, 5.4, 90.0, 1.4], ["barber_washstand", 0.36, 6.6, 90.0, 0.0],
-]
+## ChatGPT's pieces still sent back (`--extra`, none since #2055): [folder, x, z, facing, height].
+const EXTRA := []
 ## Lamps: [x, z, height, energy, range].
 const LAMPS := [[2.9, 3.6, 2.4, 1.4, 7.0], [0.3, 1.7, 1.75, 1.0, 5.0], [0.3, 3.5, 1.75, 1.0, 5.0], [1.3, 8.4, 1.8, 0.8, 4.0], [2.6, 10.2, 1.7, 0.9, 5.0]]
 ## name -> [camera, look at] (building space, y above the floor).
@@ -53,11 +60,29 @@ const VIEWS := {
 	"shop_wide": [Vector3(4.6, 1.7, -1.6), Vector3(2.2, 1.0, 4.0)],
 	"stations": [Vector3(3.2, 1.6, 2.9), Vector3(0.4, 1.1, 2.9)],
 	"case_close": [Vector3(1.25, 1.45, 2.4), Vector3(0.4, 0.9, 1.9)],
+	"mugs_wash": [Vector3(2.7, 1.6, 4.0), Vector3(0.2, 1.1, 6.0)],
 	"waiting_wall": [Vector3(2.4, 1.6, 2.0), Vector3(5.9, 1.5, 3.2)],
 	"back_wall": [Vector3(3.0, 1.6, 4.2), Vector3(3.0, 1.7, 7.3)],
 	"bath": [Vector3(4.6, 1.8, 8.0), Vector3(1.3, 0.6, 10.3)],
 	"pole_street": [Vector3(-2.5, 1.7, -7.0), Vector3(0.4, 1.4, -0.6)],
 }
+## The building's space (#2062): the plan mirrored (x 6.1 - x, facing 360 - facing), as its waiting list is.
+const IN_BUILDING_VIEWS := {
+	"stations": [Vector3(2.9, 1.6, 2.9), Vector3(5.7, 1.1, 2.9)],
+	"case_close": [Vector3(4.85, 1.45, 2.4), Vector3(5.7, 0.9, 1.9)],
+	"mugs_wash": [Vector3(3.6, 1.6, 4.4), Vector3(5.9, 1.1, 6.0)],
+	"heater": [Vector3(5.4, 1.6, 10.15), Vector3(2.9, 0.9, 11.7)],
+}
+const IN_BUILDING_MUG_Y := 1.4
+## On the cases' marble (0.8615 m over the floor), the plan's, mirrored.
+const IN_BUILDING_SMALL := [
+	{"id": "hone_1", "kit": "hone", "at": [5.68, 0.87, 1.55], "facing": 270},
+	{"id": "razor_1", "kit": "razor", "at": [5.65, 0.87, 1.95], "facing": 280},
+	{"id": "razor_2", "kit": "razor", "at": [5.65, 0.87, 4.1], "facing": 260},
+	{"id": "mug_1", "kit": "shaving_mug", "at": [5.65, 0.87, 2.2], "facing": 300},
+	{"id": "mug_2", "kit": "shaving_mug", "at": [5.65, 0.87, 3.7], "facing": 240},
+	{"id": "strop_1", "kit": "strop", "at": [5.65, 0.87, 4.3], "facing": 270},
+]
 const DAY := 15.5
 const NIGHT := 21.5
 const W := 6.1
@@ -71,6 +96,8 @@ var size := Vector2i(1280, 720)
 var extra_dir := ""
 var origin := Vector3.ZERO  # the building's front-west corner, the floor's height
 var lamps: Array = []
+var bare_room := false  # `--bare-room`: the lab's own room (before #2049's building)
+var building: Node3D = null
 var roof := true  # `--no-roof`: open to the sky
 
 
@@ -87,6 +114,8 @@ func _initialize() -> void:
 		elif a.begins_with("--size="):
 			var p := a.substr(7).split("x")
 			size = Vector2i(int(p[0]), int(p[1]))
+		elif a == "--bare-room":
+			bare_room = true
 		elif a == "--no-roof":
 			roof = false
 		elif a.begins_with("--extra="):
@@ -96,6 +125,8 @@ func _initialize() -> void:
 
 ## Building space to the world's: the lot's x0 east, z back from the street (north: -z).
 func _w(x: float, y: float, z: float) -> Vector3:
+	if building:
+		return building.get(&"_furnish").to_global(Vector3(x, float(building.get(&"floor_top")) + y, z))
 	return origin + Vector3(x, y, -z)
 
 
@@ -150,6 +181,9 @@ func _run() -> void:
 	origin.y = top + 0.3
 	print("RESULT the walk at %.2f, the ground's highest under the room %.2f" % [walk.y, top])
 	print("RESULT the room's front-west corner at %s" % origin)
+	if not bare_room:
+		await _in_building(valley)
+		return
 	var room := Node3D.new()
 	room.name = "BarberRoom"
 	valley.add_child(room)
@@ -183,16 +217,21 @@ func _run() -> void:
 		_probe(valley)
 		quit()
 		return
+	await _shoot(vp, cam, clock, VIEWS)
+
+
+## Every view at every hour into out_dir, then quit.
+func _shoot(vp: SubViewport, cam: Camera3D, clock, views: Dictionary) -> void:
 	for hour: float in hours:
 		for l in lamps:
 			l.visible = hour == NIGHT
-		for v: String in VIEWS:
+		for v: String in views:
 			if not only.is_empty() and not only.has(v):
 				continue
 			if clock:
 				clock.set_time(hour)
-			var c: Vector3 = VIEWS[v][0]
-			var t: Vector3 = VIEWS[v][1]
+			var c: Vector3 = views[v][0]
+			var t: Vector3 = views[v][1]
 			cam.global_position = _w(c.x, c.y, c.z)
 			cam.look_at(_w(t.x, t.y, t.z), Vector3.UP)
 			for i in 14:
@@ -206,6 +245,37 @@ func _run() -> void:
 			print("RESULT saved %s (%d draws, %d primitives)" % [path, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 					RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	quit()
+
+
+## In #2049's building (#2062): the waiting pieces and the small things placed by PropDressing in its own
+## space, as the game will once they stop waiting; the camera in it.
+func _in_building(valley: Node3D) -> void:
+	building = valley.find_child("Building_" + LOT, true, false)
+	if building == null:
+		push_error("render_valley: no Building_%s in the valley (use --bare-room)" % LOT)
+		quit(1)
+		return
+	var vp: SubViewport = root.find_child("GameViewport", true, false)
+	var clock = valley.find_child("DayCycle", true, false)
+	var spec: Dictionary = building.get(&"spec")
+	var entries: Array = []
+	for e: Dictionary in (spec.dressing as Dictionary).get("waiting", []):
+		var c := e.duplicate(true)
+		if String(c.kit) == "mug_case":
+			c.at = [c.at[0], IN_BUILDING_MUG_Y, c.at[2]]
+		entries.append(c)
+	entries.append_array(IN_BUILDING_SMALL)
+	var placed: Dictionary = load("res://src/props/prop_dressing.gd").place(building.get(&"_furnish"), entries, float(building.get(&"floor_top")), "barber_render")
+	print("RESULT placed in the building: %s" % ", ".join(PackedStringArray(placed.keys())))
+	var cam := Camera3D.new()
+	cam.name = "FrameCamera"
+	cam.far = 900.0
+	cam.fov = 60.0
+	valley.add_child(cam)
+	cam.current = true
+	for i in 60:
+		await physics_frame
+	await _shoot(vp, cam, clock, IN_BUILDING_VIEWS)
 
 
 ## Lot 13's grey block out of the way (the room stands in its place): the town's block mesh hidden

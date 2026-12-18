@@ -4,7 +4,10 @@
     python3 experiments/prop_lab/barber_bathhouse/integrate.py [--ref=277e51d6] [--check]
 
 Reads ChatGPT's hand-over straight from git (`--ref`: the one commit on `art/barber-bathhouse-1882`,
-2026-12-18; its .blend sources, LODs, previews and picture inserts stay there, not in main) and writes,
+2026-12-18; its .blend sources, LODs, previews and picture inserts stay there, not in main; the fix batch's
+four, #2055, from FIX_REF on `chatgpt/barber-fix-1`: `git fetch origin art/barber-bathhouse-1882
+chatgpt/barber-fix-1 chatgpt/barber-fix-2` first; the look fix's six, #2062, take only their maps from LOOK_REF)
+and writes,
 for each prop in PROPS:
 - `assets/props/models/<id>.glb`: ChatGPT's LOD0 GLB with its embedded maps taken out (the images point
   at `<id>_albedo.png` / `_orm.png` beside it, which `PropModels.pbr` reads; the GLB keeps only geometry),
@@ -33,6 +36,16 @@ MODELS = GAME / "assets/props/models"
 KIT = GAME / "assets/props/kit"
 SRC_DIR = "experiments/prop_lab/barber_bathhouse"
 MADE = "made by ChatGPT, 2026-12-18 (original work, no third-party assets; its README and sources on branch art/barber-bathhouse-1882), reviewed and brought in by #2047"
+# The fix batch (#2055): the four pieces sent back by #2047, split board by board, on ChatGPT's branch
+# chatgpt/barber-fix-1 (one commit; its .blend sources, LODs and previews stay there).
+FIX_REF = "a62914c9"
+FIX_DIR = "experiments/prop_lab/barber_fix_1"
+FIX_MADE = "made by ChatGPT, 2026-12-18 (original work, no third-party assets; its README and sources on branch chatgpt/barber-fix-1), its fix batch reviewed and brought in by #2055"
+# The look fix (#2062): new albedo and ORM maps only for six props, on ChatGPT's chatgpt/barber-fix-2 (one
+# commit). Their geometry stays from the commit above it; only the two maps are read from here.
+LOOK_REF = "8db490e1"
+LOOK_DIR = "experiments/prop_lab/barber_fix_2"
+LOOK_PROPS = ("barber_chair", "mug_case", "dressing_case", "barber_washstand", "bath_heater", "shaving_mug")
 
 # Per prop: ChatGPT's folder, kit fields, and per mesh: (kind, role, extra). A mesh not listed is dress on
 # the member named by DRESS_ON. "wood" on a member overrides the prop's.
@@ -107,6 +120,98 @@ PROPS = {
         "dress_on": {"pin_1": "top", "pin_2": "top", "pin_3": "bottom", "pin_4": "bottom"},
     },
 }
+
+# The fix batch (#2055). Support (StructureMember.TIERS): what stands on the floor `sill`, the uprights on it
+# `post`, the carcass's boards `furniture_frame`, what lies on those `furniture_top`, what's on top of
+# that `trim` (never `board`: a wall's boards fall). Marble is `stone` (TimberTuning: heavy, weak across:
+# a slab breaks across); a mirror is a `glass` member drawn in the game's mirror (`prop:mirror`).
+STONE = {"wood": "stone"}
+MIRROR = {"wood": "glass", "look": "prop:mirror"}
+PROPS.update({
+    "barber_chair": {
+        "src": "barber_chair", "ref": FIX_REF, "dir": FIX_DIR, "made": FIX_MADE,
+        "doc": "The customer's chair (the barber's plan: two, facing their dressing cases): a black walnut frame on four shaped legs, its seat, back and arms in crimson mohair plush, a sliding head-rest, a footstool covered in brass sheet; 65 x 105 x 91 cm, measured from the Smithsonian's walnut barber chair (1981.0740.07, ca. 1888-93; Kochs 1884 for the kind). The plush rubbed bald at the arms and the seat's edge, the brass worn bright on top. Every board its own member cracking along its length (WoodFracture): the legs, the four side and end rails and stretchers under the seat board, the seat, back and arms, the footstool apart on the floor; the head-rest's iron slide carrying its walnut backing and plush. A man sits in it; stands free (period chairs did): a man thrown into it tips it.",
+        "wood": "walnut",
+        "members": {
+            **{f"leg_{a}_{s}": ("sill", "leg", {}) for a in ("back", "front") for s in ("l", "r")},
+            **{f"base_{s}": ("post", "rail", {}) for s in ("l", "r", "front", "back")},
+            **{f"stretcher_{s}": ("post", "rail", {}) for s in ("l", "r", "front", "back")},
+            "base_top": ("furniture_frame", "top", {}),
+            "seat": ("furniture_frame", "seat", {}),
+            "back": ("furniture_top", "frame", {}),
+            "arm_l": ("furniture_top", "rail", {}),
+            "arm_r": ("furniture_top", "rail", {}),
+            "footstool": ("sill", "base", {}),
+            "headrest": ("trim", "fitting", {"wood": "iron", "solid": 0.3}),
+        },
+        # The head-rest's walnut backing and plush ride its iron slide (they'd float 1.5 cm over the back's
+        # top as a member of their own: the slide is what holds them).
+        "dress_on": {"cross_pin": "base_l", "headrest_frame": "headrest", "headrest_plush": "headrest"},
+        "extra": {"seat": {"member": "seat", "at": [0.0, 0.47, -0.07], "share": 0.75, "hold": 0.05, "sway": 0.03}},
+    },
+    "dressing_case": {
+        "src": "dressing_case", "ref": FIX_REF, "dir": FIX_DIR, "made": FIX_MADE,
+        "doc": "The back-bar behind each chair (the barber's plan: two, on the west wall): a walnut dressing case No. 4, the cheapest of Kochs 1884's ($40), 123 x 38 x 217 cm: twin pedestals with a drawer and a door each under an arched apron, three Italian marble slabs (the counter and two raised side slabs on their compartments), a mirror 18 x 40 in in a walnut frame and a moulded cornice. Black walnut veneer rubbed through at the pulls, the marble ringed by bottles and chipped at its front corners, the silvering foxed at the edges. Every board its own member cracking along its length (WoodFracture); the slabs break across as stone; the mirror two panes of glass that shatter. Kicked, its door or drawer splits; a man thrown into it breaks the marble.",
+        "wood": "walnut",
+        "members": {
+            "foot_l": ("sill", "base", {}), "foot_r": ("sill", "base", {}),
+            **{p: ("post", "panel", {}) for p in ("side_l", "side_r", "divider", "divider_r")},
+            "bottom": ("furniture_frame", "base", {}), "bottom_r": ("furniture_frame", "base", {}),
+            **{f"shelf_{s}_{i}": ("furniture_frame", "rail", {}) for s in "lr" for i in (1, 2, 3)},
+            "runner_l": ("furniture_frame", "rail", {}), "runner_r": ("furniture_frame", "rail", {}),
+            "back": ("furniture_frame", "panel", {}),
+            "plinth": ("furniture_frame", "rail", {}),
+            "rail_top": ("furniture_frame", "rail", {}),
+            "drawer_l": ("furniture_frame", "panel", {}), "drawer_r": ("furniture_frame", "panel", {}),
+            "door_l": ("furniture_frame", "panel", {}), "door_r": ("furniture_frame", "panel", {}),
+            "slab_c": ("furniture_frame", "top", STONE),
+            "frame_back": ("furniture_top", "panel", {}),
+            "post_l": ("furniture_top", "post", {}), "post_r": ("furniture_top", "post", {}),
+            "rail_bottom": ("furniture_top", "rail", {}),
+            **{f"compartment_{s}_{p}": ("furniture_top", r, {}) for s in "lr" for p, r in (("inner", "post"), ("outer", "post"), ("back", "panel"), ("bottom", "base"))},
+            **{f"compartment_{s}_{p}": ("trim", "rail", {}) for s in "lr" for p in ("rail", "trim")},
+            "slab_l": ("trim", "top", STONE), "slab_r": ("trim", "top", STONE),
+            "frame_rail_top": ("trim", "rail", {}),
+            "cornice": ("trim", "top", {}),
+            "mirror_l": ("glass", "glass", MIRROR), "mirror_r": ("glass", "glass", MIRROR),
+        },
+    },
+    "mug_case": {
+        "src": "mug_case", "ref": FIX_REF, "dir": FIX_DIR, "made": FIX_MADE,
+        "doc": "The regulars' mug case (the barber's plan: on the wall by the washstand, a man's place in the town): a walnut strip case of 20 pigeon-holes, 58 x 18 x 107 cm, four wide and five high, a carved crest with turned finials (Kochs 1884 p. 31, 1888 p. 60). Dusty on top, the holes' edges worn pale. Hung on two nails through its back: every board its own member cracking along its length (WoodFracture): sides, top, bottom and four shelves, thirty thin strips (front and back) between the holes, the bead and the crest. A ball through it splinters a strip; with its back's nails' board gone it comes down.",
+        "wood": "walnut",
+        "hangs": [[-0.2, 0.25, 0.007], [0.2, 0.25, 0.007]],
+        "members": {
+            "back": ("sill", "panel", {}),
+            "side_l": ("post", "panel", {}), "side_r": ("post", "panel", {}),
+            "bottom": ("furniture_top", "base", {}),
+            **{f"shelf_{i}": ("furniture_top", "rail", {}) for i in range(1, 5)},
+            "top": ("furniture_top", "top", {}),
+            **{f"divider_{i}": ("trim", "post", {}) for i in range(1, 31)},
+            "bottom_bead": ("trim", "rail", {}),
+            "crest": ("trim", "frame", {}),
+        },
+    },
+    "barber_washstand": {
+        "src": "barber_washstand", "ref": FIX_REF, "dir": FIX_DIR, "made": FIX_MADE,
+        "doc": "The shop's washstand (the barber's plan: hot and cold water for the shave and the head-wash): a walnut cabinet under an Italian marble slab 1 1/4 in thick with a 14 in ironstone basin and an 8 in splashback, a tinned water tank inside behind its door, a nickel cock; 76 x 52 x 102 cm (Kochs 1884 pp. 43, 56; the height Kochs 1888's work-stand's). The marble stained grey round the basin, the lower panels water-marked. Every board its own member cracking along its length (WoodFracture): the bottom, sides, posts, back, rails, shelf, door and the four rails round the basin; the slab and splash break across as stone; the basin and tank ride the slab and shelf (a basin that shatters and a tank that holds water are follow-ups).",
+        "wood": "walnut",
+        "members": {
+            "bottom": ("sill", "base", {}),
+            "side_l": ("post", "panel", {}), "side_r": ("post", "panel", {}),
+            "post_l": ("post", "post", {}), "post_r": ("post", "post", {}),
+            "back": ("furniture_frame", "panel", {}),
+            "apron": ("furniture_frame", "rail", {}),
+            "rail_top": ("furniture_frame", "rail", {}), "rail_bottom": ("furniture_frame", "rail", {}),
+            "door": ("furniture_frame", "panel", {}),
+            "shelf_1": ("furniture_top", "rail", {}),
+            **{f"top_frame{s}": ("furniture_top", "frame", {}) for s in ("", "_l", "_r", "_back")},
+            "slab_top": ("trim", "top", STONE),
+            "splash": ("trim", "panel", STONE),
+        },
+        "dress_on": {"basin": "slab_top", "tank": "shelf_1"},
+    },
+})
 
 PRINT_DOC = {
     "mountain_print": "A chromolithograph of the Colorado high country (a made-up scene) in a walnut frame, 95 x 62 cm",
@@ -273,7 +378,7 @@ def kit_members(kid: str, spec: dict, boxes: dict, faults: list) -> list:
             rot = [0, yaw, 0]
         long_axis = LONG[max(range(3), key=lambda k: size[k])]
         wood = extra.get("wood", spec["wood"])
-        if grain and grain != long_axis and wood not in ("iron", "paper", "glass"):
+        if grain and grain != long_axis and wood not in ("iron", "paper", "glass", "stone"):
             faults.append(f"{kid}/{part}: ChatGPT's grain {grain}, its box's long axis {long_axis}")
         m = {"id": part, "kind": kind, "role": role, "size": size, "at": at}
         if rot:
@@ -291,7 +396,7 @@ def kit_members(kid: str, spec: dict, boxes: dict, faults: list) -> list:
 
 
 def kit_file(kid: str, spec: dict, boxes: dict, faults: list) -> dict:
-    d = {"_doc": f"{spec['doc']} {MADE}; written by experiments/prop_lab/barber_bathhouse/integrate.py from ChatGPT's `{spec['src']}`. Each member drawn from its named mesh in assets/props/models/{kid}.glb (prop space, +Z front, origin on the floor at the base's middle, or a wall piece's back middle), on its own atlas (pbr:{kid}); each has a `role` for mending (#2036).",
+    d = {"_doc": f"{spec['doc']} {spec.get('made', MADE)}; written by experiments/prop_lab/barber_bathhouse/integrate.py from ChatGPT's `{spec['src']}`. Each member drawn from its named mesh in assets/props/models/{kid}.glb (prop space, +Z front, origin on the floor at the base's middle, or a wall piece's back middle), on its own atlas (pbr:{kid}); each has a `role` for mending (#2036).",
          "id": kid, "kind": "members", "in_game": True,
          "fixture": True}  # new to the game: it replaces no drawn prop (PropKit)
     if spec.get("fixture"):
@@ -308,7 +413,7 @@ def kit_file(kid: str, spec: dict, boxes: dict, faults: list) -> dict:
 
 
 def loose_file(kid: str, spec: dict, boxes: dict) -> dict:
-    d = {"_doc": f"{spec['doc']} {MADE}; written by experiments/prop_lab/barber_bathhouse/integrate.py. Drawn from assets/props/models/{kid}.glb on its own atlas (pbr:{kid}).",
+    d = {"_doc": f"{spec['doc']} {spec.get('made', MADE)}; written by experiments/prop_lab/barber_bathhouse/integrate.py. Drawn from assets/props/models/{kid}.glb on its own atlas (pbr:{kid}).",
          "id": kid, "kind": spec["kind"], "in_game": True, "model": f"glb:{kid}",
          "looks": {p: f"pbr:{kid}" for p in boxes}}
     d.update({k: v for k, v in spec.items() if k not in ("src", "doc", "kind")})
@@ -324,11 +429,12 @@ def outputs(ref: str):
         if kid == "barber_clock":
             glb = git_bytes(ref, "assets/props/models/barber_clock.glb")
         else:
-            glb = git_bytes(ref, f"{SRC_DIR}/{src}/{src}.glb")
+            glb = git_bytes(spec.get("ref", ref), f"{spec.get('dir', SRC_DIR)}/{src}/{src}.glb")
         j, binbuf = read_glb(glb)
         files[MODELS / f"{kid}.glb"] = strip_images(glb, kid)
+        maps_ref, maps_dir = (LOOK_REF, LOOK_DIR) if kid in LOOK_PROPS else (spec.get("ref", ref), spec.get("dir", SRC_DIR))
         for m in ("albedo", "orm"):
-            files[MODELS / f"{kid}_{m}.png"] = git_bytes(ref, f"{SRC_DIR}/{src}/{src}_{m}.png")
+            files[MODELS / f"{kid}_{m}.png"] = git_bytes(maps_ref, f"{maps_dir}/{src}/{src}_{m}.png")
         if make is None:
             continue
         boxes = mesh_boxes(j)

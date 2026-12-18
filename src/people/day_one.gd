@@ -114,7 +114,12 @@ func claims_use(p: Player) -> bool:
 		return false
 	if not cur.is_empty():
 		return String(cur.kind) != "approach" or String(cur.phase) != "come"
-	return offer != "" and offer_man != null and is_instance_valid(offer_man) and _faced(p, offer_man)
+	if offer != "" and offer_man != null and is_instance_valid(offer_man) and _faced(p, offer_man):
+		return true
+	# At one of our doors on offer, E is the knock, not the hand on its leaf (#2049: the barber's has a real door now).
+	var fwd := p.get_forward()
+	fwd.y = 0.0
+	return not door_near(p.global_position, fwd.normalized(), p.tuning.knock_reach).is_empty()
 
 
 ## PlayerKnock's: a talk on offer before you (E is it, not the door behind him).

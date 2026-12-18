@@ -16,7 +16,7 @@ const LAB := "res://experiments/building_lab/lab.gd"
 const WALKER := "res://tools/room_walker.gd"
 
 const SLICE := ["doctor", "store", "jail", "hotel", "church", "railroad_saloon", "line_shack",
-		"harlan_cabin", "harlan_barn", "saloon_b", "undertaker"]
+		"harlan_cabin", "harlan_barn", "saloon_b", "undertaker", "barber"]
 
 var only: Array = SLICE
 var cell := 0.25

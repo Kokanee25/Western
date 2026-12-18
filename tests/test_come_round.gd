@@ -250,13 +250,13 @@ func test_hurt_and_carrying_you_go_slow_but_steady_and_are_told_why() -> void:
 	man.go_limp()
 	await physics_frames(30)
 	var p := player.wounds.physiology
+	var told: Array = []
+	var on_shown := func(text: String) -> void: told.append(text)
+	player.wounds.shown.connect(on_shown)  # (#2057: said at the break, not only once you move)
 	p.break_bone(&"tibia_r")
 	await physics_frames(2)
 	check(player.carry.take(man), "over your shoulder")
 	var from := player.global_position
-	var told: Array = []
-	var on_shown := func(text: String) -> void: told.append(text)
-	player.wounds.shown.connect(on_shown)
 	Input.action_press(&"move_forward")
 	await physics_frames(60 * 5)
 	Input.action_release(&"move_forward")

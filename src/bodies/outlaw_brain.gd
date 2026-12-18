@@ -44,6 +44,8 @@ const LINES := {
 	&"shaken": ["Hell. Hell, hell, hell...", "Stay down... stay down...", "Lord, get me out of this one."],
 	&"rally": ["Alright. Alright, you son of a—", "Still here, mister!", "That all you got?"],
 	&"down": ["My leg... damn you...", "Can't... get up..."],
+	## Down with his legs whole (#2057, the #2051 playtest: "My leg..." from Pete and Dutch, hit only in the chest).
+	&"down_hurt": ["Can't... get up...", "Hell... I'm hit bad..."],
 	&"shot_while_surrendered": ["I give up, you bastard!", "I'm unarmed!"],
 	&"reloading": ["Hold still..."],
 	&"flee": ["To hell with this!", "I ain't dying for this!", "I'm gone!"],
@@ -1009,7 +1011,18 @@ func _on_fell(conscious: bool) -> void:
 ## he braces for, `HumanBody.brace`, comes just after he goes limp; #607: Brody said it and got up).
 func _say_down() -> void:
 	if is_instance_valid(body) and not body.rise_ok and not body.rising and (body.limp or body.prone):
-		say(&"down")
+		say(&"down" if leg_hit(body.physiology) else &"down_hurt")
+
+
+## A wound in his legs: a bleed on a thigh, shin or foot, or a leg that won't hold him (#2057).
+static func leg_hit(p: Physiology) -> bool:
+	if not p.leg_ok("r") or not p.leg_ok("l"):
+		return true
+	for b: Dictionary in p.bleeds:
+		var seg := String(b.get("segment", ""))
+		if seg.begins_with("thigh") or seg.begins_with("shin") or seg.begins_with("foot"):
+			return true
+	return false
 
 
 ## Dynamite going off near him: frightening by how hard it hit him, and it starts the fight.

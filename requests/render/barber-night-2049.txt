@@ -1,0 +1,4 @@
+# #2049: the barber's & bathhouse by lamplight, in the valley: the shop, the baths and the heater room at 18:45 (their lamps lit 17-19, the hung lamp over the chairs shadowed), then the street front and his room upstairs at 20:30 (his lamp 19-22). Render CPU measured each view (--cpu).
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/barber/render_valley.gd -- --out=$OUT/b1845 --views=front,shop,shop_stair,bath_1,bath_2,heater --hour=18.75 --cpu
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/barber/render_valley.gd -- --out=$OUT/b2030 --views=front,his_room --hour=20.5 --cpu
+@post 2049

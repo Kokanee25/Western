@@ -298,15 +298,21 @@
     ],
     "barber": [
       {
+        "kit": "barber_pole",
+        "along": 3.2,
+        "out": -2.05,
+        "_doc": "#2049: his pole (#2047's) at the walk's street edge, between the show window and the door (the plan's)"
+      },
+      {
         "kit": "water_barrel",
-        "along": 12.0,
-        "out": -1.9,
+        "along": 1.3,
+        "out": -2.05,
         "pile": "wash"
       },
       {
         "kit": "zinc_pail",
-        "along": 12.55,
-        "out": -1.9,
+        "along": 0.75,
+        "out": -2.05,
         "pile": "wash"
       }
     ],
