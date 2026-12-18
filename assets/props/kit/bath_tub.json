@@ -1,0 +1,147 @@
+{
+  "_doc": "A bath-room tub (the barber's plan, bath rooms 1 and 2): a sheet-copper liner in a plain oiled pine case 168 x 61 x 48 cm, a nickel cock at its foot (Kochs 1884, 1888). The pine darkened and water-stained at the floor and rim, the copper dull brown with green at the seams. Its four sides and rim pine boards (cracking along their length); the copper liner drawn on the rim (a dress layer: copper doesn't crack). It holds water (PropContents reads a cask's round: the round whose area is the liner's 1.59 x 0.54 m, so it holds what the liner does, ~350 l to the rim; a bath's 150 l in it); a ball under the level leaks. made by ChatGPT, 2026-12-18 (original work, no third-party assets; its README and sources on branch art/barber-bathhouse-1882), reviewed and brought in by #2047; written by experiments/prop_lab/barber_bathhouse/integrate.py from ChatGPT's `bath_tub`. Each member drawn from its named mesh in assets/props/models/bath_tub.glb (prop space, +Z front, origin on the floor at the base's middle, or a wall piece's back middle), on its own atlas (pbr:bath_tub); each has a `role` for mending (#2036).",
+  "id": "bath_tub",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "wood": "framing",
+  "look": "pbr:bath_tub",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "holds": {
+    "_doc": "Its inside: from the liner's floor to the rim, the round whose area is the liner's (1.59 x 0.535 m).",
+    "from": 0.03,
+    "to": 0.45,
+    "radius": [
+      0.52,
+      0.52
+    ]
+  },
+  "contents": {
+    "liquid": "water",
+    "litres": 150.0
+  },
+  "members": [
+    {
+      "id": "side_front",
+      "kind": "sill",
+      "role": "panel",
+      "size": [
+        1.614,
+        0.4375,
+        0.0305
+      ],
+      "at": [
+        0.0,
+        0.2188,
+        0.2893
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "bath_tub",
+        "part": "side_front"
+      }
+    },
+    {
+      "id": "side_back",
+      "kind": "sill",
+      "role": "panel",
+      "size": [
+        1.614,
+        0.4375,
+        0.0305
+      ],
+      "at": [
+        0.0,
+        0.2188,
+        -0.2893
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "bath_tub",
+        "part": "side_back"
+      }
+    },
+    {
+      "id": "end_head",
+      "kind": "sill",
+      "role": "panel",
+      "size": [
+        0.033,
+        0.436,
+        0.604
+      ],
+      "at": [
+        -0.8235,
+        0.2195,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "bath_tub",
+        "part": "end_head"
+      }
+    },
+    {
+      "id": "end_foot",
+      "kind": "sill",
+      "role": "panel",
+      "size": [
+        0.033,
+        0.436,
+        0.604
+      ],
+      "at": [
+        0.8235,
+        0.2195,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "bath_tub",
+        "part": "end_foot"
+      },
+      "dress": [
+        {
+          "look": "pbr:bath_tub",
+          "draw": {
+            "shape": "mesh",
+            "model": "bath_tub",
+            "part": "cock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rim",
+      "kind": "furniture_top",
+      "role": "rail",
+      "size": [
+        1.6764,
+        0.0335,
+        0.6096
+      ],
+      "at": [
+        0.0,
+        0.4542,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "bath_tub",
+        "part": "rim"
+      },
+      "dress": [
+        {
+          "look": "pbr:bath_tub",
+          "draw": {
+            "shape": "mesh",
+            "model": "bath_tub",
+            "part": "liner"
+          }
+        }
+      ]
+    }
+  ]
+}

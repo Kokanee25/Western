@@ -82,6 +82,7 @@
   "kett_dying_s": 60.0,
   "quit_seen_s": 0.25, "_quit_seen_s": "#2010: a ball counts as shot after he gave up only if fired this long after (a man's reaction: the ball that broke him, or one in the air, doesn't).",
   "aid_s": 5.0,
+  "armed_near_m": 40.0, "armed_told_s": 15.0, "_armed_near_m": "#2041: a man awake, not given up, a gun in his hand within armed_near_m of you holds the end (no 'It's quiet' over him), whatever his mood or legs; while he alone holds it, armed_near is said every armed_told_s.",
   "prompts": {
     "trail": "Their trail goes on south-east, toward the rimrock: follow it with Joe.",
     "up": "The hideout's over the brow below you. Go up quiet.",
@@ -108,6 +109,10 @@
     "kett_inside": "He's bleeding inside. Your hands can't stop it.",
     "_kett_pressing": "#1980 (WoundAid): Kett down in the fight, E held past a tap by his worst outside bleed (aid_reach_m, not through a wall): kett_pressing, then in aid_s kett_bound (or kett_bound_not_enough, still bleeding inside past 0.05 ml/s); nothing outside to press, kett_inside. PROPOSED.",
     "joe_down": "Joe's down. Kneel by his wound and hold E.",
+    "joe_down_far": "Joe's down, {m} m {dir}. Get to him: kneel by his wound and hold E.",
+    "_joe_down_far": "#2041: each time Joe goes down (aid_told_after_s), said once wherever you are, with where; then joe_down near as before. PROPOSED.",
+    "armed_near": "{name}'s still armed, {m} m {dir}.",
+    "_armed_near": "#2041: the quiet held only by an armed man near you (armed_near_m): who and where. PROPOSED.",
     "joe_bound": "Bound up. He's coming round.",
     "joe_bound_down": "Bound up. He can't stand yet: he'll lie low till it's over.",
     "_joe_down": "#1966: Joe down in the fight (down aid_told_after_s, not knocked off his feet unhurt), you within aid_told_m: joe_down every aid_told_every_s; E held by his wound (aid_reach_m) for aid_s binds him and brings him round (CompanionBrain.tended). PROPOSED.",

@@ -71,6 +71,11 @@
   (`_say_hit`); going under said, held (`BLACKED_OUT`), no talk heard while out; no gun complaint `WOKE_QUIET_S` after
   coming round (`_woke_t`); the belt said under `LOW_BELT` and empty (`_tell_belt`, `belt_of`). OutlawBrain cusses a
   mate's ball only on a hit or within `WATCH_IT_NEAR_M`.
+  #2041 (`test_no_justice_down_truth.gd`): G over a man given up and out cold says so (`OUT_COLD_LINE`,
+  `_given_up_in_reach(false)`); your blood said as shock passes `SHOCK_PALE`/`SHOCK_GREY` (`_tell_shock`,
+  `shock_words`); the gun's `LOW_LOADED` said (`_tell_loaded`, `loaded_of`); pressing over a bigger bleed inside says
+  so; the doctor names the heart a ball hit (`hit_heart`, each wound `doctored` once told). CompanionBrain's
+  `hit_kind`: `hit_bad` for the trunk, head or neck, or him down.
 - `WoundAid` (`wound_aid.gd`, #1980): your hands on a downed man's wound, for an act that lets you tend him (No
   Justice's Kett, both acts): `step` each tick says `pressing` (held past a tap at his worst open outside bleed, reached),
   `bound` (`aid_s` pressed in all; the act calls `bind`), `inside` (nothing outside to press, bleeding inside); letting go

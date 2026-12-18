@@ -1,0 +1,165 @@
+{
+  "_doc": "The barber's price card on the shop's wall (the plan's `prices`: shave 10 cents, bath 25 cents): gilt letters on a green painted board in a thin walnut frame, 36 x 19 cm, hung by two nails. The kit's `price_board` (the undertaker's standing board) is another thing; this one is the barber's own. Its frame four walnut pieces and the board pine (each cracking along its length); it falls when a nail's board goes. made by ChatGPT, 2026-12-18 (original work, no third-party assets; its README and sources on branch art/barber-bathhouse-1882), reviewed and brought in by #2047; written by experiments/prop_lab/barber_bathhouse/integrate.py from ChatGPT's `price_board`. Each member drawn from its named mesh in assets/props/models/barber_prices.glb (prop space, +Z front, origin on the floor at the base's middle, or a wall piece's back middle), on its own atlas (pbr:barber_prices); each has a `role` for mending (#2036).",
+  "id": "barber_prices",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "wood": "walnut",
+  "look": "pbr:barber_prices",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "hangs": {
+    "nails": [
+      [
+        0.176,
+        0.093,
+        0.004
+      ],
+      [
+        -0.176,
+        0.093,
+        0.004
+      ]
+    ]
+  },
+  "members": [
+    {
+      "id": "board",
+      "kind": "board",
+      "role": "panel",
+      "size": [
+        0.3302,
+        0.1651,
+        0.012
+      ],
+      "at": [
+        0.0,
+        0.0,
+        0.006
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_prices",
+        "part": "board"
+      },
+      "wood": "sign"
+    },
+    {
+      "id": "top",
+      "kind": "furniture_frame",
+      "role": "frame",
+      "size": [
+        0.3582,
+        0.014,
+        0.02
+      ],
+      "at": [
+        0.0,
+        0.0895,
+        0.01
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_prices",
+        "part": "top"
+      },
+      "dress": [
+        {
+          "look": "pbr:barber_prices",
+          "draw": {
+            "shape": "mesh",
+            "model": "barber_prices",
+            "part": "pin_1"
+          }
+        },
+        {
+          "look": "pbr:barber_prices",
+          "draw": {
+            "shape": "mesh",
+            "model": "barber_prices",
+            "part": "pin_2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "right",
+      "kind": "furniture_frame",
+      "role": "frame",
+      "size": [
+        0.014,
+        0.1931,
+        0.02
+      ],
+      "at": [
+        0.1721,
+        0.0,
+        0.01
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_prices",
+        "part": "right"
+      }
+    },
+    {
+      "id": "bottom",
+      "kind": "furniture_frame",
+      "role": "frame",
+      "size": [
+        0.3582,
+        0.014,
+        0.02
+      ],
+      "at": [
+        0.0,
+        -0.0895,
+        0.01
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_prices",
+        "part": "bottom"
+      },
+      "dress": [
+        {
+          "look": "pbr:barber_prices",
+          "draw": {
+            "shape": "mesh",
+            "model": "barber_prices",
+            "part": "pin_3"
+          }
+        },
+        {
+          "look": "pbr:barber_prices",
+          "draw": {
+            "shape": "mesh",
+            "model": "barber_prices",
+            "part": "pin_4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "left",
+      "kind": "furniture_frame",
+      "role": "frame",
+      "size": [
+        0.014,
+        0.1931,
+        0.02
+      ],
+      "at": [
+        -0.1721,
+        0.0,
+        0.01
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_prices",
+        "part": "left"
+      }
+    }
+  ]
+}

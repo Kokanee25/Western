@@ -607,10 +607,20 @@ func _turn_on_you() -> void:
 	_start_fight(leader)
 
 
+## A ball in him: `hit` ("Hit. I am all right.") only for a limb with him still up; in the trunk, head or neck, or down
+## or going down, `hit_bad` (#2041, the #2027 playtest: "Hit. I am all right." as he fell with a ball in his chest).
+func hit_kind(info: Dictionary) -> StringName:
+	var seg := String(info.get("segment", ""))
+	var trunk := seg in ["head", "neck", "chest", "abdomen", "pelvis"] or seg.begins_with("chest") or seg.begins_with("abdomen")
+	var down := body.limp or body.prone or not body.physiology.is_conscious() or not body.physiology.can_stand() \
+			or body.physiology.shock() > 0.5
+	return &"hit_bad" if trunk or down else &"hit"
+
+
 func _on_my_hit(info: Dictionary) -> void:
 	if info.get("shooter") != leader and info.get("kind", &"bullet") in [&"bullet", &"graze", &"pellet"]:
 		var leg := String(info.get("segment", "")).contains("thigh") or String(info.get("segment", "")).contains("shin")
-		_call(&"down_leg" if leg and not body.physiology.can_stand() else &"hit", null, 5.0)
+		_call(&"down_leg" if leg and not body.physiology.can_stand() else hit_kind(info), null, 5.0)
 		if leg:
 			_leg_hit = true
 

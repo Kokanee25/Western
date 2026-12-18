@@ -1,0 +1,5 @@
+# #2047: ChatGPT's barber & bathhouse props that passed, in a room the barber's size on lot 13 of the valley,
+# by lamplight (21:30; the plan's three lamps), kit props only (the pieces sent back aren't on the pod); without
+# the far land, which draws over this room (filed).
+@godot --path . --rendering-driver vulkan -s res://experiments/prop_lab/barber_bathhouse/render_valley.gd -- --out=$OUT/night --night --size=1280x720 --views=shop_wide,stations,waiting_wall,bath --no-far-land
+@post 2047

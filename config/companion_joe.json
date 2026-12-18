@@ -70,6 +70,7 @@
 		"quit": ["That one has quit.", "His hands are up."],
 		"fled": ["One is running.", "He runs."],
 		"hit": ["I am hit.", "Hit. I am all right."],
+		"hit_bad": ["I am hit. Bad.", "Harlan. I am hit bad."],
 		"you_hit": ["Harlan! Get down.", "You are hit. Stay low."],
 		"loading": ["Loading.", "Cover me. I load."],
 		"come_to": ["I am still here.", "Not yet. I am still here."],
