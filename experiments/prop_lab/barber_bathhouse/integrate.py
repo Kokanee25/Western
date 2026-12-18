@@ -6,7 +6,8 @@
 Reads ChatGPT's hand-over straight from git (`--ref`: the one commit on `art/barber-bathhouse-1882`,
 2026-12-18; its .blend sources, LODs, previews and picture inserts stay there, not in main; the fix batch's
 four, #2055, from FIX_REF on `chatgpt/barber-fix-1`: `git fetch origin art/barber-bathhouse-1882
-chatgpt/barber-fix-1 chatgpt/barber-fix-2` first; the look fix's six, #2062, take only their maps from LOOK_REF)
+chatgpt/barber-fix-1 chatgpt/barber-fix-2 chatgpt/barber-fix-3` first; the look fix's six, #2062, take only their maps
+from LOOK_REF, and three of them, #2066, from BOILER_REF)
 and writes,
 for each prop in PROPS:
 - `assets/props/models/<id>.glb`: ChatGPT's LOD0 GLB with its embedded maps taken out (the images point
@@ -46,6 +47,11 @@ FIX_MADE = "made by ChatGPT, 2026-12-18 (original work, no third-party assets; i
 LOOK_REF = "8db490e1"
 LOOK_DIR = "experiments/prop_lab/barber_fix_2"
 LOOK_PROPS = ("barber_chair", "mug_case", "dressing_case", "barber_washstand", "bath_heater", "shaving_mug")
+# The boiler fix (#2066): the heater's, chair's and dressing case's maps again, on chatgpt/barber-fix-3 (one
+# commit): the boiler aged and sooted, the plush's wear, the marble's rings varied. Maps only, over LOOK_REF's.
+BOILER_REF = "bbf4e84c"
+BOILER_DIR = "experiments/prop_lab/barber_fix_3"
+BOILER_PROPS = ("bath_heater", "barber_chair", "dressing_case")
 
 # Per prop: ChatGPT's folder, kit fields, and per mesh: (kind, role, extra). A mesh not listed is dress on
 # the member named by DRESS_ON. "wood" on a member overrides the prop's.
@@ -433,6 +439,8 @@ def outputs(ref: str):
         j, binbuf = read_glb(glb)
         files[MODELS / f"{kid}.glb"] = strip_images(glb, kid)
         maps_ref, maps_dir = (LOOK_REF, LOOK_DIR) if kid in LOOK_PROPS else (spec.get("ref", ref), spec.get("dir", SRC_DIR))
+        if kid in BOILER_PROPS:
+            maps_ref, maps_dir = BOILER_REF, BOILER_DIR
         for m in ("albedo", "orm"):
             files[MODELS / f"{kid}_{m}.png"] = git_bytes(maps_ref, f"{maps_dir}/{src}/{src}_{m}.png")
         if make is None:
