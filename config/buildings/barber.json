@@ -643,7 +643,8 @@
      "width": 0.76,
      "height": 2.03,
      "transom": 0.3,
-     "_doc": "bath 2's door off the passage, a transom over it (its only daylight: the plan)"
+     "leaf": "outward",
+     "_doc": "bath 2's door off the passage, a transom over it (its only daylight: the plan); it opens into the bath room (into the 1 m passage its leaf shut the way)"
     }
    ],
    "_doc": "the passage's west wall, bath 2's door in it"
@@ -1520,12 +1521,12 @@
      "id": "broom",
      "kit": "broom",
      "at": [
-      0.2,
+      5.85,
       0.0,
-      6.6
+      11.0
      ],
      "facing": 345,
-     "use": "against the east wall by the passage door: swept after every customer"
+     "use": "in the heater room against the alley wall (by the passage door it stood in the door's swing): fetched to sweep after every customer"
     },
     {
      "id": "towel_wash",

@@ -261,8 +261,9 @@ def main():
 			"stringer nailed to them (as the inner one to the shop's back wall); open at the foot, by the passage "
 			"door (Hodgson's 'box stairs', a shop's and a cottage's)")})
 	walls.append(part("passage_w", [[1.17, 7.42], [1.17, 9.86]], [
-		{"type": "door", "at": 0.6, "width": 0.76, "height": 2.03, "transom": 0.3,
-			"_doc": "bath 2's door off the passage, a transom over it (its only daylight: the plan)"},
+		{"type": "door", "at": 0.6, "width": 0.76, "height": 2.03, "transom": 0.3, "leaf": "outward",
+			"_doc": ("bath 2's door off the passage, a transom over it (its only daylight: the plan); it opens into "
+				"the bath room (into the 1 m passage its leaf shut the way)")},
 	], "the passage's west wall, bath 2's door in it"))
 	walls.append(part("baths", [[3.56, 7.42], [3.56, 9.86]], [], "between the two bath rooms: the town talks through it (Day 1)"))
 	walls.append(part("heater_front", [[0.1, 9.91], [r(W - 0.1), 9.91]], [
@@ -436,8 +437,8 @@ def dressing():
 	B.append(kit("clock", "wall_clock", (5.94, 4.1), 1.75, 270, "the time for the waiting men, on the east wall over "
 		"the bench's end (the plan's back wall is the stair's)"))
 	B.append(kit("pegs", "coat_pegs", (5.94, 5.9), 1.7, 270, "hats and coats while they're shaved"))
-	B.append(kit("broom", "broom", (5.9, 6.6), 0.0, 15, "against the east wall by the passage door: swept "
-		"after every customer"))
+	B.append(kit("broom", "broom", (0.25, 11.0), 0.0, 15, "in the heater room against the alley wall (by the "
+		"passage door it stood in the door's swing): fetched to sweep after every customer"))
 	B.append(kit("towel_wash", "hand_towel", (0.15, 5.95), 1.25, 90, "hung by the washstand's spot (the stand is "
 		"#2047's): on a nail in the alley wall's boards"))
 	# Bath 1 (the tub along the alley wall: this spec's layout, README).

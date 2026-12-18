@@ -118,6 +118,7 @@
       "ground/his_room",
       "upper/loft",
       "cellar/cellar"
-    ]
+    ],
+    "barber": ["ground/shop", "ground/bath_1", "ground/bath_2", "ground/passage", "ground/heater_room", "upper/his_room", "upper/loft"]
   }
 }
