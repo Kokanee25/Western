@@ -80,7 +80,9 @@ func test_every_need_in_the_data_is_one_the_gate_knows() -> void:
 			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://config/moments/" + f))
 			if d is Dictionary and (d as Dictionary).get("needs") is Dictionary:
 				sets.append_array(((d as Dictionary).needs as Dictionary).values())
-	for needs: Dictionary in sets:
+	for needs: Variant in sets:
+		if not needs is Dictionary:
+			continue  # (a `_doc`)
 		for k: String in needs:
 			check(k in KNOWN, "a need the gate knows: %s" % k)
 	check(Speech.needs_of("outlaw.call_hit").has("wounded"), "a key's own needs")
