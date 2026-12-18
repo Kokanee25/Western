@@ -86,7 +86,9 @@
   "prompts": {
     "trail": "Their trail goes on south-east, toward the rimrock: follow it with Joe.",
     "up": "The hideout's over the brow below you. Go up quiet.",
-    "choose": "Creep in (C to crouch) or open fire (1 draws the revolver, right mouse aims): what you do decides.",
+    "choose": "Creep in (C to crouch, and keep out of their eyeline) or open fire (1 draws the revolver, right mouse aims): what you do decides.",
+    "choose_low": "Creep in (you're low: keep out of their eyeline, they'll see you even low in the open) or open fire (1 draws the revolver, right mouse aims): what you do decides.",
+    "_choose_low": "#2057 (the #2051 playtest: 'C to crouch' to a man crouched since the slope's top, and seen at 38-40 m sat still): when you're crouched already; down at the first shot or the alarm (NoJusticeHideout._choice_gone). Seen still and low by design: Senses makes a still crouched man a third as plain, and nothing on the open slope blocks a look. PROPOSED.",
     "_choose": "#2011: the playtest's 'Creep in, or open fire.' named no key and read as a question to answer. PROPOSED.",
     "barred": "The red shirt's barred himself in the shack.",
     "quit_dead": "{name}'s dead. He'd given up.",
