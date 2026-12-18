@@ -1,0 +1,76 @@
+{
+  "_doc": "The barber's pole at the street edge (lot 13's walk, the barber's plan): a turned pine pole 6 in across in spiral red and white on a box base 18 in square, a gilt-ochre ball on top, 7 ft (Kochs 1884, 1888). Three seasons of sun: stripes chalky on the south side, the base chipped low, the ball crazed. Three members, each a turned or boxed pine piece splitting along its length (WoodFracture): a shot holes it, a kick cracks it, a wagon or a man thrown on it breaks the pole off its base. Stands free (period poles did). Its pine is paint over weathered pine. made by ChatGPT, 2026-12-18 (original work, no third-party assets; its README and sources on branch art/barber-bathhouse-1882), reviewed and brought in by #2047; written by experiments/prop_lab/barber_bathhouse/integrate.py from ChatGPT's `barber_pole`. Each member drawn from its named mesh in assets/props/models/barber_pole.glb (prop space, +Z front, origin on the floor at the base's middle, or a wall piece's back middle), on its own atlas (pbr:barber_pole); each has a `role` for mending (#2036).",
+  "id": "barber_pole",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "wood": "weathered_pine",
+  "look": "pbr:barber_pole",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "base",
+      "kind": "post",
+      "role": "base",
+      "size": [
+        0.4572,
+        0.498,
+        0.4572
+      ],
+      "at": [
+        0.0,
+        0.249,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_pole",
+        "part": "base"
+      },
+      "solid": 0.6
+    },
+    {
+      "id": "pole",
+      "kind": "post",
+      "role": "post",
+      "size": [
+        0.222,
+        1.402,
+        0.222
+      ],
+      "at": [
+        0.0,
+        1.199,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_pole",
+        "part": "pole"
+      },
+      "blow_span": 1.2
+    },
+    {
+      "id": "ball",
+      "kind": "post",
+      "role": "top",
+      "size": [
+        0.226,
+        0.2336,
+        0.226
+      ],
+      "at": [
+        0.0,
+        2.0168,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_pole",
+        "part": "ball"
+      }
+    }
+  ]
+}

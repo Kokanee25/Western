@@ -1,0 +1,27 @@
+{
+  "_doc": "A green water hone 8 1/4 in long in an oiled wooden box (the barber's plan, on the first case's marble; Kochs 1884), dished in the middle, the box stained dark. A loose rigid prop (LooseProp): knocked about and off the marble; stone doesn't dent. made by ChatGPT, 2026-12-18 (original work, no third-party assets; its README and sources on branch art/barber-bathhouse-1882), reviewed and brought in by #2047; written by experiments/prop_lab/barber_bathhouse/integrate.py. Drawn from assets/props/models/hone.glb on its own atlas (pbr:hone).",
+  "id": "hone",
+  "kind": "loose",
+  "in_game": true,
+  "model": "glb:hone",
+  "looks": {
+    "box": "pbr:hone",
+    "stone": "pbr:hone"
+  },
+  "size": [
+    0.21,
+    0.03,
+    0.05
+  ],
+  "mass": 0.45,
+  "wall": 0.02,
+  "breaks_at": 30.0,
+  "shatters_kpa": 1000000000.0,
+  "dent": {
+    "radius": 0.004,
+    "shot": 0.0,
+    "kick": 0.0,
+    "fall": 0.0
+  },
+  "verts": {}
+}

@@ -1,0 +1,430 @@
+{
+  "_doc": "The Lark: the barber's drop-octagon wall clock (lot 13's shop; The Henry Ford's drop octagon, 16 3/4 x 23 1/2 x 4 1/2 in, 1871-1900), 42.5 x 59.7 x 11.4 cm, walnut with a gilt bezel, a printed dial lettered THE LARK, a sunburst bob in the glazed drop; made by ChatGPT, 2026-12-18 (original work, no third-party assets; its README and sources on branch art/barber-bathhouse-1882), its kit file as delivered and reviewed by #2047. A WallClock (`clock`): the town's time on its hands, its pendulum swinging 4.2 degrees on a 1.106 s beat, a ball through its works stops it at that minute; hung on two nails (`hangs`), its walnut members cracking along their grain, its two panes glass. Drawn from assets/props/models/barber_clock.glb on its own atlas (pbr:barber_clock). The barber's plan's `wall_clock` row is this one's place; the New Occidental keeps `wall_clock`.",
+  "id": "barber_clock",
+  "kind": "members",
+  "fixture": true,
+  "in_game": true,
+  "wood": "walnut",
+  "anchor": "wall",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "hangs": {
+    "nails": [
+      [
+        0,
+        0.226,
+        0.004
+      ],
+      [
+        0,
+        -0.189,
+        0.004
+      ]
+    ]
+  },
+  "clock": {
+    "model": "barber_clock",
+    "look": "pbr:barber_clock",
+    "centre": [
+      0,
+      0.085725,
+      0
+    ],
+    "seconds_centre": [
+      0,
+      0.029949,
+      0
+    ],
+    "pivot": [
+      0,
+      0.085725,
+      0.052
+    ],
+    "swing": 4.2,
+    "period": 1.106,
+    "works": {
+      "at": [
+        0,
+        0.085725,
+        0.052
+      ],
+      "size": [
+        0.141,
+        0.137,
+        0.066
+      ]
+    },
+    "members": [
+      "dial_board"
+    ],
+    "tick": {
+      "unit_size": 0.28,
+      "volume_db": -8,
+      "hear_within": 6
+    },
+    "near": 14
+  },
+  "members": [
+    {
+      "id": "dial_board",
+      "kind": "stud",
+      "role": "panel",
+      "look": "pbr:barber_clock",
+      "at": [
+        0.0,
+        0.085725,
+        0.05185
+      ],
+      "size": [
+        0.41600000000000004,
+        0.42545,
+        0.1037
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_clock",
+        "part": "dial_board"
+      },
+      "dress": [
+        {
+          "look": "pbr:barber_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "barber_clock",
+            "part": "cove"
+          }
+        },
+        {
+          "look": "pbr:barber_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "barber_clock",
+            "part": "stringing"
+          }
+        },
+        {
+          "look": "pbr:barber_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "barber_clock",
+            "part": "bezel"
+          }
+        },
+        {
+          "look": "pbr:barber_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "barber_clock",
+            "part": "dial"
+          }
+        },
+        {
+          "look": "pbr:barber_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "barber_clock",
+            "part": "winding_rim"
+          }
+        },
+        {
+          "look": "pbr:barber_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "barber_clock",
+            "part": "key_square"
+          }
+        }
+      ],
+      "solid": 0.28
+    },
+    {
+      "id": "drop_back",
+      "kind": "stud",
+      "role": "panel",
+      "look": "pbr:barber_clock",
+      "at": [
+        0.0,
+        -0.202725,
+        0.009000000000000001
+      ],
+      "size": [
+        0.222,
+        0.152,
+        0.018000000000000002
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_clock",
+        "part": "drop_back"
+      },
+      "dress": [
+        {
+          "look": "pbr:barber_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "barber_clock",
+            "part": "ticket"
+          }
+        }
+      ]
+    },
+    {
+      "id": "drop_l",
+      "kind": "furniture_frame",
+      "role": "frame",
+      "look": "pbr:barber_clock",
+      "at": [
+        -0.106,
+        -0.202725,
+        0.051000000000000004
+      ],
+      "size": [
+        0.026000000000000002,
+        0.152,
+        0.07100000000000001
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_clock",
+        "part": "drop_l"
+      }
+    },
+    {
+      "id": "fillet_l",
+      "kind": "board",
+      "role": "frame",
+      "look": "pbr:barber_clock",
+      "at": [
+        -0.10400000000000001,
+        -0.20700000000000002,
+        0.093
+      ],
+      "size": [
+        0.03,
+        0.148,
+        0.015
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_clock",
+        "part": "fillet_l"
+      },
+      "dress": [
+        {
+          "look": "pbr:barber_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "barber_clock",
+            "part": "bead_l"
+          }
+        },
+        {
+          "look": "pbr:barber_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "barber_clock",
+            "part": "hinge_0"
+          }
+        },
+        {
+          "look": "pbr:barber_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "barber_clock",
+            "part": "hinge_1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "drop_r",
+      "kind": "furniture_frame",
+      "role": "frame",
+      "look": "pbr:barber_clock",
+      "at": [
+        0.106,
+        -0.202725,
+        0.051000000000000004
+      ],
+      "size": [
+        0.026000000000000002,
+        0.152,
+        0.07100000000000001
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_clock",
+        "part": "drop_r"
+      }
+    },
+    {
+      "id": "fillet_r",
+      "kind": "board",
+      "role": "frame",
+      "look": "pbr:barber_clock",
+      "at": [
+        0.10400000000000001,
+        -0.20700000000000002,
+        0.093
+      ],
+      "size": [
+        0.03,
+        0.148,
+        0.015
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_clock",
+        "part": "fillet_r"
+      },
+      "dress": [
+        {
+          "look": "pbr:barber_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "barber_clock",
+            "part": "bead_r"
+          }
+        },
+        {
+          "look": "pbr:barber_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "barber_clock",
+            "part": "latch"
+          }
+        }
+      ]
+    },
+    {
+      "id": "apron",
+      "kind": "board",
+      "role": "rail",
+      "look": "pbr:barber_clock",
+      "at": [
+        0.0,
+        -0.134,
+        0.08700000000000001
+      ],
+      "size": [
+        0.255,
+        0.018000000000000002,
+        0.032
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_clock",
+        "part": "apron"
+      }
+    },
+    {
+      "id": "sill",
+      "kind": "board",
+      "role": "base",
+      "look": "pbr:barber_clock",
+      "at": [
+        0.0,
+        -0.28845,
+        0.053
+      ],
+      "size": [
+        0.263,
+        0.02,
+        0.106
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_clock",
+        "part": "sill"
+      }
+    },
+    {
+      "id": "step",
+      "kind": "trim",
+      "role": "rail",
+      "look": "pbr:barber_clock",
+      "at": [
+        0.0,
+        -0.278,
+        0.091
+      ],
+      "size": [
+        0.245,
+        0.008,
+        0.034
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_clock",
+        "part": "step"
+      }
+    },
+    {
+      "id": "glass_lower",
+      "kind": "glass",
+      "role": "glass",
+      "look": "glass:pane",
+      "at": [
+        0.0,
+        -0.2105,
+        0.094
+      ],
+      "size": [
+        0.182,
+        0.137,
+        0.0028
+      ],
+      "wood": "glass"
+    },
+    {
+      "id": "glass_face",
+      "kind": "glass",
+      "role": "glass",
+      "look": "glass:pane",
+      "at": [
+        0.0,
+        0.085725,
+        0.105
+      ],
+      "size": [
+        0.331,
+        0.331,
+        0.0028
+      ],
+      "draw": {
+        "shape": "lathe",
+        "segments": 56,
+        "at": [
+          0,
+          0.085725,
+          0.105
+        ],
+        "rot": [
+          90,
+          0,
+          0
+        ],
+        "profile": [
+          [
+            0.0001,
+            -0.0014
+          ],
+          [
+            0.1655,
+            -0.0014
+          ],
+          [
+            0.1655,
+            0.0014
+          ],
+          [
+            0.0001,
+            0.0014
+          ]
+        ]
+      },
+      "wood": "glass"
+    }
+  ]
+}

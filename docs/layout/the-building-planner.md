@@ -12,6 +12,12 @@ A building's set list and ChatGPT package, written from its plan file:
 - **The kit decides what's new:** a prop whose `kit` is a file in `assets/props/kit/` is the kit's (its size read
   from its members' box); anything else is new and needs a period source, members with grain if it's wooden
   furniture, and one shape a kit id. `--check` fails on a fault or a stale output; `--all` does every plan.
+- **ChatGPT's hand-over and the review** (Sean, 2026-12-17/18, #2030, #2047; in full at the top of
+  `docs/briefs/chatgpt-assets.md`): a building's furnishings start from its plan, never a hand-made list; every
+  package opens with the hand-over rule (`HANDOVER_RULE`: ChatGPT pushes only to `chatgpt/<what>`, its own folder and
+  README, never our docs, kit, tests or a PR), and its import checklist with the review (size, look, kit file,
+  breakage, cost, valley renders, a blind critic; in, fix or drop), the batch brought in from main, never merged as
+  it stands. The barber's first batch: `experiments/prop_lab/barber_bathhouse/` (README, `integrate.py`).
 - **Days:** `DAY_UNITS` (8, proposed: hand-held 1, counter-top 1.5, furniture 3, large 4); first-fit, biggest first.
 - **Tests:** `python3 tools/props/test_building_plan.py` (plans clean and up to date, a missing source and a
   misplaced prop caught, no second of a kit prop, days fit).

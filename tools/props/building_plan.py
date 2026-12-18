@@ -53,6 +53,16 @@ CLASSES = {
                   "units": 3.0},
     "large": {"tris": "6-10 k", "atlas": "one 2048 (albedo + ORM)", "lod1": True, "units": 4.0},
 }
+# The hand-over rule (Sean, 2026-12-18, #2047, after ChatGPT opened PR #2046 to merge its own batch): at the head of
+# every building's ChatGPT package, so each new building's brief carries it.
+HANDOVER_RULE = ("**The hand-over rule** (Sean, 2026-12-18): ChatGPT hands work over and never installs or merges it. It "
+                 "pushes only to a branch named `chatgpt/<what>` (Western for its own original work; the Character Studio "
+                 "for anything fitted to Sean's MetaHuman); never edits Western's docs (CLAUDE.md, DESIGN.md, docs/lanes, "
+                 "docs/parts, PARTS.md, docs/status), CREDITS.md, project.godot, tests, src/ or assets/props/kit; never "
+                 "opens a PR. Its work sits in its own folder with a README (each piece, its source, a suggested kit "
+                 "entry). A Claude session reviews it (the import checklist below), brings in what passes and writes the "
+                 "credits and docs.")
+
 # PROPOSED (#2019): what one ChatGPT day makes, in the units above. #1940's chair and card table (two furniture
 # pieces with members, grain and a 2K atlas, then a fix round) took ChatGPT about a day; so a day is two pieces of
 # furniture and their fix, or about ten hand-held things. The first package measures it; change it here.
@@ -412,6 +422,8 @@ def render_package(plan, kits):
              "Sean pastes the block for each day; nothing here is sent by a session." % (
                  plan["id"], plan["id"], plan["id"], len(news), len(days), "" if len(days) == 1 else "s", DAY_UNITS))
     L.append("")
+    L.append(HANDOVER_RULE)
+    L.append("")
     for i, d in enumerate(days, 1):
         L.append("## Day %d: %s (%g units)" % (i, ", ".join(d["jobs"]), d["units"]))
         L.append("")
@@ -456,8 +468,12 @@ def render_package(plan, kits):
                 for s in refs:
                     L.append("  - %s (%s): %s %s" % (s["title"], s.get("date", "n.d."), s.get("what", ""), s["url"]))
         L.append("")
-        L.append("Deliver one zip per job, as the conventions say (blend, GLB, albedo and ORM, previews at 1, 3 and 10 m, "
-                 "README with real size, triangles, references, and what is documented versus your licence).")
+        L.append("Hand it over, never install it: push only to a branch named chatgpt/%s-day%d (Salt Creek's game repo; "
+                 "anything fitted to Sean's MetaHuman goes to the Character Studio instead), every file in one folder of "
+                 "your own (one subfolder a job: blend, GLB, albedo and ORM, previews at 1, 3 and 10 m), with a README "
+                 "listing each piece, its real size, triangles, references, what is documented versus your licence, and "
+                 "a suggested kit entry. Never edit the game's docs, CREDITS.md, project.godot, tests, src/ or "
+                 "assets/props/kit, and never open or merge a pull request: Claude reviews it and brings it in." % (plan["id"], i))
         L.append("```")
         L.append("")
     # Import checklist
@@ -466,11 +482,17 @@ def render_package(plan, kits):
     L.append("One session a day's delivery, props lane, branch `claude/props-%s-import-<day>`, as #1940 did (PR #2021):" % plan["id"])
     L.append("")
     steps = [
-        "Unzip each job outside the repo; read its README; check no paid, licensed or bundle files (chatgpt-assets.md "
+        "The review comes first (Sean, 2026-12-17, #2030): every ChatGPT batch is reviewed by a Claude session before "
+        "any of it goes in, against this plan and the props already in the game: size, look (#2022's wear), kit file, "
+        "breakage, cost, renders in the valley and one blind critic round; a verdict a prop: in, fix (a note Sean pastes "
+        "to ChatGPT) or drop. The batch on ChatGPT's `chatgpt/<what>` branch is never merged as it stands: the session "
+        "branches from main and brings in only what passes (sources, LODs and previews stay on ChatGPT's branch).",
+        "Read the batch's branch and README; check it touched only its own folder (the hand-over rule above), no paid, "
+        "licensed or bundle files (chatgpt-assets.md "
         "\"Never\"); open the GLB headless and list its objects against the job's pieces (names, Grain_ empties).",
         "Check scale and pivot against the plan's size (2 cm), +Z front, origin on the floor at the base's middle (a wall "
         "prop: its back; a hinged part: its hinge); count triangles and texture sizes against the job's budget.",
-        "Copy the GLB and its maps to `assets/props/models/<id>.glb` and `<id>_albedo.png`, `<id>_orm.png` (their .import "
+        "Copy the GLB (its embedded maps taken out, as `experiments/prop_lab/barber_bathhouse/integrate.py` does) and its maps to `assets/props/models/<id>.glb` and `<id>_albedo.png`, `<id>_orm.png` (their .import "
         "as the doctor's: mode 2, mipmaps; lane trap); credit \"made by ChatGPT, 2026-12\" in `CREDITS.md`.",
         "Write the kit file `assets/props/kit/<id>.json`: one member a piece (`draw: {shape: mesh, model: <id>, part: "
         "<piece>}`), its box, wood (`oak`, `pine`...) and grain from its Grain_ empty, `seat` for a seat, `holds` for what "

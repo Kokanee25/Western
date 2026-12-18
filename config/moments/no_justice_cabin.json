@@ -129,6 +129,11 @@
     "wall_round": "That's the wall. The door's round the front.",
     "answer": "Nod (look down and up) or shake your head (look side to side).",
     "take": "Take him in: G by him.",
+    "take_out_cold": "Kett's out cold: he can't be bound like that. Take him up (E) and carry him to their horses.",
+    "kett_dead": "Kett's dead.",
+    "over": "It's over.",
+    "joe_down_far": "Joe's down, {m} m {dir}. Get to him: kneel by his wound and hold E.",
+    "_take_out_cold": "#2041: Kett given up and out cold: G can't bind him; taken up on your shoulder is taken (kett_taken), tied on his horse for the ride; said again on an empty screen. His death said with his name and how (kett_dead + the hideout's kett_dead_how), with `over` for the outside and murder endings. joe_down_far: each time Joe goes down, wherever you are. PROPOSED.",
     "horses": "Walk Kett down to their horses on the picket line east of the shack: {dir}, {m} m. Joe rides home with you.",
     "horses_carry": "Carry Kett down to their horses on the picket line east of the shack: {dir}, {m} m. Joe rides home with you.",
     "horses_strayed": "Wrong way. Their horses are {dir}, {m} m off, on the picket line east of the shack.",
@@ -167,6 +172,15 @@
   "door_hint_m": 4.0,
   "_joe_hurry": "#1953: Kett bound before Joe's asked, Joe comes at joe_hurry m/s while over joe_near_m off his place, and the screen's never empty over quiet_s (x pace) while he comes; door_hint_m: how near the door's hint (F) shows.",
   "townsman_m": 14.0,
+  "ride_joe": {
+    "_doc": "#2041: the ride's card when Joe can't ride (NoJusticeCabin.joe_rides: out cold, can't stand, or dead): the arrest's (arrest_) and the rest; {how} out cold or his legs gone. Down, he's left on the doctor's cot (SheriffDies.room_cot); dead, where he lies. next_: added to the end's line. PROPOSED.",
+    "arrest_down": "You ride back to Salt Creek, Kett tied on his horse and Joe across his saddle, {how}. You leave Joe at the doctor's. %d minutes.",
+    "arrest_dead": "You ride back to Salt Creek, Kett tied on his horse. Joe lies dead at the hideout. %d minutes.",
+    "down": "You ride back to Salt Creek with Joe across his saddle, {how}. You leave him at the doctor's. %d minutes.",
+    "dead": "You ride back to Salt Creek alone. Joe lies dead at the hideout. %d minutes.",
+    "next_down": "Joe's at the doctor's.",
+    "next_dead": "Joe's dead."
+  },
   "cards": {
     "back": "You ride back to Salt Creek, Kett tied on his horse between you and Joe. %d minutes.",
     "jailed": "You lock Kett in a cell."

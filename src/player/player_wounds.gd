@@ -31,6 +31,8 @@ const BLACKED_OUT := "You black out."
 const WOKE_QUIET_S := 10.0
 ## Cartridges left on the belt that are said (#2011: nothing till the dry click, mid-fight).
 const LOW_BELT := 6
+## The rounds left in the gun that are said as you fire down to them.
+const LOW_LOADED := 1
 const WAKE_BLOOD_LOSS := 0.2
 const WAKE_PAIN := 0.6
 ## Your mending (#1125, Sean on #1093: the player's wounds don't last; fully recovered within a day,
@@ -1092,6 +1094,7 @@ static func belt_of(gun: Node) -> int:
 func _tell_belt(w: WeaponViewmodel) -> void:
 	if w == null or not w.armed or not w.selected:
 		return
+	_tell_loaded(w)
 	var n := belt_of(w)
 	if n < 0:
 		return
@@ -1106,12 +1109,69 @@ func _tell_belt(w: WeaponViewmodel) -> void:
 		say("%d cartridges left on your belt." % n, 3.0)
 
 
+## Rounds ready to fire in `gun` (-1: not one counted).
+static func loaded_of(gun: Node) -> int:
+	if gun is RevolverViewmodel and (gun as RevolverViewmodel).state != null:
+		return (gun as RevolverViewmodel).state.rounds_loaded()
+	if gun is Winchester73Viewmodel and (gun as Winchester73Viewmodel).state != null:
+		return (gun as Winchester73Viewmodel).state.rounds_ready()
+	return -1
+
+
+var _loaded_seen := {}
+
+
+## The gun's last round said as you fire down to it (#2041, the #2027 playtest: 5 to 0 three times, and the only word
+## was "It's empty: reload." at the dry click): `LOW_LOADED` left, once each time it goes under.
+func _tell_loaded(w: WeaponViewmodel) -> void:
+	var n := loaded_of(w)
+	if n < 0:
+		return
+	var key := w.get_instance_id()
+	var was := int(_loaded_seen.get(key, n))
+	_loaded_seen[key] = n
+	if n < was and n == LOW_LOADED:
+		say("One left in the gun." if n == 1 else "%d left in the gun." % n, 2.5)
+
+
+## Your own blood going (#2041, the #2027 playtest: "Bleeding steady" to "grey and cold, pulse thready" in 15 s, 4,977 to
+## 3,183 ml, and nothing on the screen but the gang's shouts): said as your shock passes `SHOCK_PALE` and
+## `SHOCK_GREY`, each once till you're back under it by `SHOCK_AGAIN`, with what you can do.
+const SHOCK_PALE := 0.3
+const SHOCK_GREY := 0.7
+const SHOCK_AGAIN := 0.1
+var _shock_said := 0
+
+
+func _tell_shock() -> void:
+	if not physiology.is_conscious() or not physiology.alive:
+		return
+	var sh := physiology.shock()
+	var level := 2 if sh > SHOCK_GREY else 1 if sh > SHOCK_PALE else 0
+	if level < _shock_said and sh < (SHOCK_GREY if _shock_said == 2 else SHOCK_PALE) - SHOCK_AGAIN:
+		_shock_said = level
+	if level <= _shock_said:
+		return
+	_shock_said = level
+	say(shock_words(level), 4.0, false, true)
+
+
+## What your shock looks like from the inside, and what to do: 1 pale, 2 grey and thready.
+func shock_words(level: int) -> String:
+	var outside := physiology.bleeds.any(func(b: Dictionary) -> bool: return b.get("kind", &"ooze") != &"internal" \
+			and not b.get(&"bandaged", false) and not b.get("tourniquet", false))
+	var what := "Hold B on the wound." if outside else "You're bleeding inside: get to the doctor."
+	if level >= 2:
+		return "You're grey and cold, your pulse thready: you're bleeding out. " + what
+	return "You're pale and sweating: you're losing blood. " + what
+
+
 ## Arm's reach of a man who's given himself up (or one you've arrested), in front of you: the
 ## nearest. Shouting then is "hands behind your back" (and after it, "come on" or "wait here").
 const ARREST_REACH := 3.0
 
 
-func _given_up_in_reach() -> HumanBody:
+func _given_up_in_reach(awake := true) -> HumanBody:
 	var cam := player.camera
 	var fwd := -cam.global_transform.basis.z
 	fwd.y = 0.0
@@ -1119,7 +1179,7 @@ func _given_up_in_reach() -> HumanBody:
 	var best_d := ARREST_REACH
 	for p: Node in get_tree().get_nodes_in_group(&"people"):
 		var h := p as HumanBody
-		if h == null or not h.physiology.is_conscious():
+		if h == null or h.physiology.is_conscious() != awake or not h.physiology.alive:
 			continue
 		var b := h.get_node_or_null(^"Brain") as OutlawBrain
 		if b == null or b.mood != OutlawBrain.Mood.SURRENDERED or h.has_meta(&"kept"):
@@ -1171,6 +1231,8 @@ func _law_cue(delta: float) -> void:
 
 
 const BIND_LINE := "%s's given up. G: bind him."
+## G over a man who's given up and out cold (#2041): what it can't do, and what to do.
+const OUT_COLD_LINE := "%s's out cold: you can't bind him like that. E: take him up and carry him."
 const BOUND_LINE := "%s's bound. He follows you; G again and he waits."
 const BOUND_DOWN_LINE := "%s's bound. He can't walk; E: take him up."
 ## After the bind, how long (s) "He follows you" is watched: down in it, it's taken back and BOUND_DOWN_LINE said.
@@ -1233,8 +1295,12 @@ func _physics_step(delta: float) -> void:
 		var given_up := _given_up_in_reach()
 		var companion := CompanionBrain.in_view(player)
 		var taker := _shout_taker()
+		var out_cold := _given_up_in_reach(false) if given_up == null else null
 		if given_up != null:
 			_arrest(given_up)
+		elif out_cold != null and not (out_cold.get_node(^"Brain") as OutlawBrain).arrested_by == player:
+			# (#2041, the #2027 playtest: G over Kett given up and out cold shouted "Hands where I can see 'em!".)
+			say(OUT_COLD_LINE % _name_of(out_cold), 4.0, false, true)
 		elif taker != null:
 			# A scene that takes your shout (#1284: No Law's night, Cody come for Earl: "Earl! Behind you!").
 			say("\"%s\"" % String(taker.call(&"shout_words", player)), 2.5)
@@ -1265,6 +1331,7 @@ func _physics_step(delta: float) -> void:
 			Events.shouted.emit(player, &"law" if law else &"hey")
 	_law_cue(delta)
 	_tend(delta)
+	_tell_shock()
 	_update_ears(delta)
 	physiology.step(delta * scale)
 	_drip(delta * scale)
@@ -1358,7 +1425,13 @@ func _tend(delta: float) -> void:
 		tending += delta
 		return
 	if tending == 0.0:
-		say("Pressing on the wound...", 2.0)
+		# (#2041: pressing said what it couldn't do: a ball inside bleeding more than the hole you can press.)
+		var inside := 0.0
+		for b: Dictionary in physiology.bleeds:
+			if b.get("kind", &"ooze") == &"internal":
+				inside += physiology.bleed_rate(b)
+		say("Pressing on the wound..." if inside <= physiology.bleed_rate(worst) \
+				else "Pressing on the wound... but you're bleeding inside, and your hands can't stop that.", 2.5 if inside <= physiology.bleed_rate(worst) else 4.0)
 	tending += delta
 	physiology.apply_pressure(worst.segment)
 	if tending >= TEND_TOURNIQUET_SECONDS:
@@ -1402,6 +1475,8 @@ func _come_round() -> void:
 	var by_name := _name_of(by)
 	var was_dead := not physiology.alive
 	var worst := _worst_for_doctor()  # (before the patching clears it: #1957)
+	for w: Dictionary in wounds:
+		w["doctored"] = true  # (told once: `hit_heart` is of what you came in with this time)
 	_patch_up()
 	out_cold = 0.0
 	if player.has_meta(&"last_hit_by"):
@@ -1446,12 +1521,27 @@ func _come_round() -> void:
 	say("\n".join(lines), 10.0, true)
 
 
+## A ball of yours touched your heart (the wound record's hits: `_wound_words`' "It's your heart.").
+func hit_heart() -> bool:
+	for w: Dictionary in wounds:
+		if w.get("doctored", false):
+			continue
+		for h: Dictionary in w.get("hits", []):
+			if String(anatomy.structure(h.get("id", &"")).get(&"organ", "")) == "heart":
+				return true
+	return false
+
+
 ## The worst thing you came in with, as the doctor tells it, then in the same line what else was
 ## serious ("" if nothing past a bleed bound up): read from the physiology before `_patch_up` clears it.
 ## #1975 (the #1966 playtest): the lung was said, the broken back on the retry card wasn't.
 func _worst_for_doctor() -> String:
 	var p := physiology
 	var found: Array = []  # [the doctor's words, as one more thing]
+	# One name for a chest ball, the field's and the doctor's (#2041, the #2027 playtest: "It's your heart." when it hit,
+	# "A ball holed your lung." at the doctor's): a ball the field called the heart is the heart here too.
+	if hit_heart():
+		found.append(["A ball went into your heart. The doctor got it out; he says no man should have lived through it.", "your heart"])
 	if not p.lung_damage.is_empty():
 		found.append(["A ball holed your lung. The doctor's sealed it; every breath tells you where.", "the lung"])
 	if p.gut_seconds >= 0.0:
