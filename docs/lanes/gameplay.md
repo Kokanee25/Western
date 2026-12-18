@@ -38,8 +38,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   prisoner (meta `no_let_go`). Lines PROPOSED.
 - **Small happenings** (#993, #2038; `TownHappenings`, `TownTrouble`, `QuickWord`; LAYOUT "src/people"): a dispute, a
   theft, pestering at the bar, a fist fight (at most two an evening); T the quick word, the man's answer from his mind.
-  Valley run `experiments/happenings/quick_word.txt`. Lines PROPOSED. Open: no pad button of its own (d-pad left by
-  trouble); `goods` untried in the valley; the rest of #2038's part 2 after the slice.
+  Trap: they stand aside (`stand_aside`) for any scene, No Law's first night and a sleep; G sat at cards is the table's.
+  Lines PROPOSED. Open: no pad button of its own; `goods` untried in the valley; #2038's part 2 after the slice.
 - **The manners list** (#1274; `TownManners`): open: mud dormant in saloon B; row 10; a wreck counts only if the barkeep
   sees it. Answers fit the deed (#1677, `test_answers_fit.gd`).
 - **Cards** (#1294, #1483): open: no tells, no draws. **Shot holes** (#1495): told next evening; saloon B only.

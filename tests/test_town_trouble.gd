@@ -374,6 +374,52 @@ func test_nothing_starts_under_a_scene_and_the_day_plans_the_new_kinds() -> void
 
 
 
+## #2038's red: a happening running into No Law's card scene and through a sleep's save. What's running stops
+## quietly when a scene takes the town, on No Law's first night (its murder to come) nothing starts, and the hours
+## passing (a sleep) end it with its men back to their day, nobody left `called` in a save.
+func test_what_runs_stands_aside_for_a_scene_no_laws_night_and_a_sleep() -> void:
+	var hp := _saloon()
+	var pw := _pester_pair(hp)
+	if pw.size() < 2:
+		check(false, "a pair")
+		return
+	hp.due.clear()
+	hp.planned_day = t.folk.town_day()
+	check(hp.start("pester", pw), "it starts")
+	_scene = SceneHold.new()
+	SceneHold.live.append(_scene)
+	hp.step(1.0 / 60.0, t.harlan)
+	check(hp.running.is_empty(), "a scene takes the town: it stops (%s)" % [hp.log.slice(-2)])
+	for pid: StringName in pw:
+		check_eq(t.folk.state.get(pid), &"in", "%s let go back to his day" % pid)
+	check(hp.history.is_empty() or String(hp.history[-1].get("end", "")) == "broken", "quietly: no news, no grudge (%s)" % [hp.history.slice(-1)])
+	check(hp.grudges.is_empty(), "no grudge kept")
+	SceneHold.live.erase(_scene)
+	# No Law's first night, its murder still to come: nothing starts, whether it plays itself or not.
+	var md: Dictionary = t.folk._murder_data
+	t.folk._murder_data = {"earliest": 20.0, "until": 2.0}
+	t.set_clock(2, 21.0)
+	hp.due.clear()
+	hp.due.append({"kind": "pester", "h": t.folk.hour() - 0.1, "tries": 0})
+	hp._look = 0.0
+	hp.step(1.0 / 60.0, t.harlan)
+	check(hp.running.is_empty(), "No Law's night: nothing starts")
+	StoryState.set_fact("nolaw.murder", true)
+	hp.due[0].erase("next")
+	hp._look = 0.0
+	hp.step(1.0 / 60.0, t.harlan)
+	check(hp.running.size() == 1, "its murder done, the town's free again: %s" % [hp.log.slice(-3)])
+	StoryState.clear("nolaw.murder")
+	t.folk._murder_data = md
+	# A sleep: the hours pass (ValleyFolk._on_hours_passed's call; the valley's test_sleep has the whole of it), it
+	# ends, nobody's left called.
+	hp.stand_aside("hours")
+	check(hp.running.is_empty(), "the hours passed: it's over")
+	for pid: StringName in t.folk.state:
+		check(t.folk.state[pid] != &"called", "%s not left called for the save" % pid)
+	check(hp.log.any(func(e: Array) -> bool: return e[0] == "stood_aside" and e[1] == "hours"), "stood aside for the hours")
+
+
 func test_a_man_who_stays_keeps_at_it_slower() -> void:
 	var hp := _saloon()
 	var pw := _pester_pair(hp)

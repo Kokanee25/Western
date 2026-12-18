@@ -97,6 +97,8 @@ func step(delta: float, harlan: Node3D = null) -> void:
 	if running.is_empty() and due.is_empty() and open.is_empty() and _later.is_empty():
 		_deeds.clear()
 		return
+	if not running.is_empty() and not _free_to_start():
+		stand_aside("scene")  # (a scene or the story took the town: what's running stops, #2038)
 	if harlan == null:
 		harlan = _player()
 	_harlan = harlan
@@ -195,9 +197,36 @@ func _due_step() -> void:
 			due.remove_at(i)
 
 
-## The town is free roam: no scene or act holding it.
+## The town is free roam: no scene or act holding it, and not No Law's first night with its murder still to come
+## (#2038: that night's saloon is the story's, whether the murder plays itself or a test starts it).
 func _free_to_start() -> bool:
-	return SceneHold.live.is_empty() and not folk._story_on()
+	return SceneHold.live.is_empty() and not folk._story_on() and not _murder_night()
+
+
+func _murder_night() -> bool:
+	var md: Dictionary = folk._murder_data
+	if md.is_empty() or StoryState.has_fact("nolaw.murder"):
+		return false
+	return TownBarks.in_hours(folk.hour(), float(md.get("earliest", 20.0)) - 1.5, float(md.get("until", 2.0)))
+
+
+## Everything running stops where it is, quietly (no news, no grudge): its men let go back to their day. A
+## scene or the story taking the town, or the hours passing (a sleep, a wait: nobody's fight runs through the
+## night, and a save at dawn holds none half-done, #2038).
+func stand_aside(why: String) -> void:
+	for i in range(running.size() - 1, -1, -1):
+		var h: Dictionary = running[i]
+		match String(h.kind):
+			"dispute":
+				_end_dispute(h, "broken", null)
+			"pester":
+				trouble.end_pester(h, "broken", null)
+			"fight":
+				trouble.end_fight(h, "broken", null)
+			_:
+				_theft_off(h, "broken")
+	running.clear()
+	log.append(["stood_aside", why])
 
 
 ## Start a happening of `kind` now from who's where (a cast given in `with`: [a, b] / [thief, owner]).
@@ -868,6 +897,9 @@ func dispute_near(p: Node3D) -> Dictionary:
 ## G's words when this is his (ValleyFolk.shout_words asks it before TownLaw): a dispute by, a thief walked
 ## in (let go), a known thief faced (taken). "" when it isn't.
 func shout_words(p: Node3D) -> String:
+	var pl := p as Player
+	if pl != null and pl.wounds != null and pl.wounds._at_cards():
+		return ""  # (sat at the cards, G calls a cheat: the table's, not a dispute's by it, #2038)
 	if not dispute_near(p).is_empty():
 		return "That's enough, the both of you. Settle it."
 	var led := _led_thief()
