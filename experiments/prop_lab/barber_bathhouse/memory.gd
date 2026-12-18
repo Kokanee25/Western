@@ -27,7 +27,7 @@ func _run() -> void:
 	ground.position.y = -0.5
 	root.add_child(ground)
 	var PK = load("res://src/props/prop_kit.gd")
-	for id: StringName in [&"chair", &"barber_pole", &"cold_water_tank", &"bath_tub", &"bath_heater", &"barber_prices", &"mountain_print"]:
+	for id: StringName in [&"chair", &"barber_pole", &"cold_water_tank", &"bath_tub", &"bath_heater", &"barber_prices", &"mountain_print", &"barber_chair", &"dressing_case", &"barber_washstand", &"mug_case"]:
 		# One first, so what's made once for every copy (the model's parts, the look) isn't counted.
 		var first = PK.spawn(id)
 		root.add_child(first)

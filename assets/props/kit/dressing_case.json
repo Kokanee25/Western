@@ -1,0 +1,941 @@
+{
+  "_doc": "The back-bar behind each chair (the barber's plan: two, on the west wall): a walnut dressing case No. 4, the cheapest of Kochs 1884's ($40), 123 x 38 x 217 cm: twin pedestals with a drawer and a door each under an arched apron, three Italian marble slabs (the counter and two raised side slabs on their compartments), a mirror 18 x 40 in in a walnut frame and a moulded cornice. Black walnut veneer rubbed through at the pulls, the marble ringed by bottles and chipped at its front corners, the silvering foxed at the edges. Every board its own member cracking along its length (WoodFracture); the slabs break across as stone; the mirror two panes of glass that shatter. Kicked, its door or drawer splits; a man thrown into it breaks the marble. made by ChatGPT, 2026-12-18 (original work, no third-party assets; its README and sources on branch chatgpt/barber-fix-1), its fix batch reviewed and brought in by #2055; written by experiments/prop_lab/barber_bathhouse/integrate.py from ChatGPT's `dressing_case`. Each member drawn from its named mesh in assets/props/models/dressing_case.glb (prop space, +Z front, origin on the floor at the base's middle, or a wall piece's back middle), on its own atlas (pbr:dressing_case); each has a `role` for mending (#2036).",
+  "id": "dressing_case",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "wood": "walnut",
+  "look": "pbr:dressing_case",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "foot_l",
+      "kind": "sill",
+      "role": "base",
+      "size": [
+        0.33,
+        0.104,
+        0.37
+      ],
+      "at": [
+        -0.443,
+        0.052,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "foot_l"
+      }
+    },
+    {
+      "id": "foot_r",
+      "kind": "sill",
+      "role": "base",
+      "size": [
+        0.33,
+        0.104,
+        0.37
+      ],
+      "at": [
+        0.443,
+        0.052,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "foot_r"
+      }
+    },
+    {
+      "id": "side_l",
+      "kind": "post",
+      "role": "panel",
+      "size": [
+        0.024,
+        0.72,
+        0.321
+      ],
+      "at": [
+        -0.589,
+        0.464,
+        -0.008
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "side_l"
+      }
+    },
+    {
+      "id": "side_r",
+      "kind": "post",
+      "role": "panel",
+      "size": [
+        0.024,
+        0.72,
+        0.321
+      ],
+      "at": [
+        0.589,
+        0.464,
+        -0.008
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "side_r"
+      }
+    },
+    {
+      "id": "divider",
+      "kind": "post",
+      "role": "panel",
+      "size": [
+        0.024,
+        0.72,
+        0.321
+      ],
+      "at": [
+        -0.297,
+        0.464,
+        -0.008
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "divider"
+      }
+    },
+    {
+      "id": "divider_r",
+      "kind": "post",
+      "role": "panel",
+      "size": [
+        0.024,
+        0.72,
+        0.321
+      ],
+      "at": [
+        0.297,
+        0.464,
+        -0.008
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "divider_r"
+      }
+    },
+    {
+      "id": "bottom",
+      "kind": "furniture_frame",
+      "role": "base",
+      "size": [
+        0.268,
+        0.014,
+        0.286
+      ],
+      "at": [
+        -0.443,
+        0.11,
+        -0.024
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "bottom"
+      }
+    },
+    {
+      "id": "bottom_r",
+      "kind": "furniture_frame",
+      "role": "base",
+      "size": [
+        0.268,
+        0.014,
+        0.286
+      ],
+      "at": [
+        0.443,
+        0.11,
+        -0.024
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "bottom_r"
+      }
+    },
+    {
+      "id": "shelf_l_1",
+      "kind": "furniture_frame",
+      "role": "rail",
+      "size": [
+        0.268,
+        0.014,
+        0.286
+      ],
+      "at": [
+        -0.443,
+        0.387,
+        -0.024
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "shelf_l_1"
+      }
+    },
+    {
+      "id": "shelf_l_2",
+      "kind": "furniture_frame",
+      "role": "rail",
+      "size": [
+        0.268,
+        0.014,
+        0.286
+      ],
+      "at": [
+        -0.443,
+        0.686,
+        -0.024
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "shelf_l_2"
+      }
+    },
+    {
+      "id": "shelf_l_3",
+      "kind": "furniture_frame",
+      "role": "rail",
+      "size": [
+        0.268,
+        0.014,
+        0.286
+      ],
+      "at": [
+        -0.443,
+        0.817,
+        -0.024
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "shelf_l_3"
+      }
+    },
+    {
+      "id": "shelf_r_1",
+      "kind": "furniture_frame",
+      "role": "rail",
+      "size": [
+        0.268,
+        0.014,
+        0.286
+      ],
+      "at": [
+        0.443,
+        0.387,
+        -0.024
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "shelf_r_1"
+      }
+    },
+    {
+      "id": "shelf_r_2",
+      "kind": "furniture_frame",
+      "role": "rail",
+      "size": [
+        0.268,
+        0.014,
+        0.286
+      ],
+      "at": [
+        0.443,
+        0.686,
+        -0.024
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "shelf_r_2"
+      }
+    },
+    {
+      "id": "shelf_r_3",
+      "kind": "furniture_frame",
+      "role": "rail",
+      "size": [
+        0.268,
+        0.014,
+        0.286
+      ],
+      "at": [
+        0.443,
+        0.817,
+        -0.024
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "shelf_r_3"
+      }
+    },
+    {
+      "id": "runner_l",
+      "kind": "furniture_frame",
+      "role": "rail",
+      "size": [
+        0.268,
+        0.015,
+        0.013
+      ],
+      "at": [
+        -0.443,
+        0.688,
+        0.144
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "runner_l"
+      }
+    },
+    {
+      "id": "runner_r",
+      "kind": "furniture_frame",
+      "role": "rail",
+      "size": [
+        0.268,
+        0.015,
+        0.013
+      ],
+      "at": [
+        0.443,
+        0.688,
+        0.144
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "runner_r"
+      }
+    },
+    {
+      "id": "back",
+      "kind": "furniture_frame",
+      "role": "panel",
+      "size": [
+        1.198,
+        0.79,
+        0.02
+      ],
+      "at": [
+        0.0,
+        0.426,
+        -0.178
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "back"
+      }
+    },
+    {
+      "id": "plinth",
+      "kind": "furniture_frame",
+      "role": "rail",
+      "size": [
+        0.57,
+        0.179,
+        0.037
+      ],
+      "at": [
+        0.0,
+        0.7295,
+        0.1305
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "plinth"
+      }
+    },
+    {
+      "id": "rail_top",
+      "kind": "furniture_frame",
+      "role": "rail",
+      "size": [
+        1.21,
+        0.015,
+        0.351
+      ],
+      "at": [
+        0.0,
+        0.824,
+        -0.006
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "rail_top"
+      }
+    },
+    {
+      "id": "drawer_l",
+      "kind": "furniture_frame",
+      "role": "panel",
+      "size": [
+        0.263,
+        0.111,
+        0.332
+      ],
+      "at": [
+        -0.443,
+        0.754,
+        0.014
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "drawer_l"
+      }
+    },
+    {
+      "id": "drawer_r",
+      "kind": "furniture_frame",
+      "role": "panel",
+      "size": [
+        0.263,
+        0.111,
+        0.332
+      ],
+      "at": [
+        0.443,
+        0.754,
+        0.014
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "drawer_r"
+      }
+    },
+    {
+      "id": "door_l",
+      "kind": "furniture_frame",
+      "role": "panel",
+      "size": [
+        0.263,
+        0.556,
+        0.054
+      ],
+      "at": [
+        -0.443,
+        0.397,
+        0.15
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "door_l"
+      }
+    },
+    {
+      "id": "door_r",
+      "kind": "furniture_frame",
+      "role": "panel",
+      "size": [
+        0.263,
+        0.556,
+        0.054
+      ],
+      "at": [
+        0.443,
+        0.397,
+        0.15
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "door_r"
+      }
+    },
+    {
+      "id": "slab_c",
+      "kind": "furniture_frame",
+      "role": "top",
+      "size": [
+        1.232,
+        0.03,
+        0.381
+      ],
+      "at": [
+        0.0,
+        0.8465,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "slab_c"
+      },
+      "wood": "stone"
+    },
+    {
+      "id": "frame_back",
+      "kind": "furniture_top",
+      "role": "panel",
+      "size": [
+        0.578,
+        1.203,
+        0.026
+      ],
+      "at": [
+        0.0,
+        1.463,
+        -0.172
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "frame_back"
+      }
+    },
+    {
+      "id": "post_l",
+      "kind": "furniture_top",
+      "role": "post",
+      "size": [
+        0.076,
+        1.172,
+        0.068
+      ],
+      "at": [
+        -0.265,
+        1.4475,
+        -0.125
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "post_l"
+      }
+    },
+    {
+      "id": "post_r",
+      "kind": "furniture_top",
+      "role": "post",
+      "size": [
+        0.076,
+        1.172,
+        0.068
+      ],
+      "at": [
+        0.265,
+        1.4475,
+        -0.125
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "post_r"
+      }
+    },
+    {
+      "id": "rail_bottom",
+      "kind": "furniture_top",
+      "role": "rail",
+      "size": [
+        0.4572,
+        0.0845,
+        0.054
+      ],
+      "at": [
+        0.0,
+        0.9038,
+        -0.132
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "rail_bottom"
+      }
+    },
+    {
+      "id": "compartment_l_inner",
+      "kind": "furniture_top",
+      "role": "post",
+      "size": [
+        0.026,
+        0.196,
+        0.149
+      ],
+      "at": [
+        -0.318,
+        0.9595,
+        -0.105
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "compartment_l_inner"
+      }
+    },
+    {
+      "id": "compartment_l_outer",
+      "kind": "furniture_top",
+      "role": "post",
+      "size": [
+        0.026,
+        0.196,
+        0.149
+      ],
+      "at": [
+        -0.549,
+        0.9595,
+        -0.105
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "compartment_l_outer"
+      }
+    },
+    {
+      "id": "compartment_l_back",
+      "kind": "furniture_top",
+      "role": "panel",
+      "size": [
+        0.205,
+        0.196,
+        0.031
+      ],
+      "at": [
+        -0.4335,
+        0.9595,
+        -0.166
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "compartment_l_back"
+      }
+    },
+    {
+      "id": "compartment_l_bottom",
+      "kind": "furniture_top",
+      "role": "base",
+      "size": [
+        0.205,
+        0.036,
+        0.122
+      ],
+      "at": [
+        -0.4335,
+        0.88,
+        -0.091
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "compartment_l_bottom"
+      }
+    },
+    {
+      "id": "compartment_r_inner",
+      "kind": "furniture_top",
+      "role": "post",
+      "size": [
+        0.026,
+        0.196,
+        0.149
+      ],
+      "at": [
+        0.318,
+        0.9595,
+        -0.105
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "compartment_r_inner"
+      }
+    },
+    {
+      "id": "compartment_r_outer",
+      "kind": "furniture_top",
+      "role": "post",
+      "size": [
+        0.026,
+        0.196,
+        0.149
+      ],
+      "at": [
+        0.549,
+        0.9595,
+        -0.105
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "compartment_r_outer"
+      }
+    },
+    {
+      "id": "compartment_r_back",
+      "kind": "furniture_top",
+      "role": "panel",
+      "size": [
+        0.205,
+        0.196,
+        0.031
+      ],
+      "at": [
+        0.4335,
+        0.9595,
+        -0.166
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "compartment_r_back"
+      }
+    },
+    {
+      "id": "compartment_r_bottom",
+      "kind": "furniture_top",
+      "role": "base",
+      "size": [
+        0.205,
+        0.036,
+        0.122
+      ],
+      "at": [
+        0.4335,
+        0.88,
+        -0.091
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "compartment_r_bottom"
+      }
+    },
+    {
+      "id": "compartment_l_rail",
+      "kind": "trim",
+      "role": "rail",
+      "size": [
+        0.205,
+        0.039,
+        0.11
+      ],
+      "at": [
+        -0.4335,
+        1.038,
+        -0.089
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "compartment_l_rail"
+      }
+    },
+    {
+      "id": "compartment_l_trim",
+      "kind": "trim",
+      "role": "rail",
+      "size": [
+        0.262,
+        0.029,
+        0.041
+      ],
+      "at": [
+        -0.435,
+        1.093,
+        -0.159
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "compartment_l_trim"
+      }
+    },
+    {
+      "id": "compartment_r_rail",
+      "kind": "trim",
+      "role": "rail",
+      "size": [
+        0.205,
+        0.039,
+        0.11
+      ],
+      "at": [
+        0.4335,
+        1.038,
+        -0.089
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "compartment_r_rail"
+      }
+    },
+    {
+      "id": "compartment_r_trim",
+      "kind": "trim",
+      "role": "rail",
+      "size": [
+        0.262,
+        0.029,
+        0.041
+      ],
+      "at": [
+        0.435,
+        1.093,
+        -0.159
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "compartment_r_trim"
+      }
+    },
+    {
+      "id": "slab_l",
+      "kind": "trim",
+      "role": "top",
+      "size": [
+        0.271,
+        0.021,
+        0.175
+      ],
+      "at": [
+        -0.435,
+        1.068,
+        -0.101
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "slab_l"
+      },
+      "wood": "stone"
+    },
+    {
+      "id": "slab_r",
+      "kind": "trim",
+      "role": "top",
+      "size": [
+        0.271,
+        0.021,
+        0.175
+      ],
+      "at": [
+        0.435,
+        1.068,
+        -0.101
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "slab_r"
+      },
+      "wood": "stone"
+    },
+    {
+      "id": "frame_rail_top",
+      "kind": "trim",
+      "role": "rail",
+      "size": [
+        0.4572,
+        0.066,
+        0.054
+      ],
+      "at": [
+        0.0,
+        1.995,
+        -0.132
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "frame_rail_top"
+      }
+    },
+    {
+      "id": "cornice",
+      "kind": "trim",
+      "role": "top",
+      "size": [
+        0.748,
+        0.143,
+        0.154
+      ],
+      "at": [
+        0.0,
+        2.1,
+        -0.1135
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "cornice"
+      }
+    },
+    {
+      "id": "mirror_l",
+      "kind": "glass",
+      "role": "glass",
+      "size": [
+        0.2286,
+        1.016,
+        0.008
+      ],
+      "at": [
+        -0.1143,
+        1.454,
+        -0.15
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "mirror_l"
+      },
+      "wood": "glass",
+      "look": "prop:mirror"
+    },
+    {
+      "id": "mirror_r",
+      "kind": "glass",
+      "role": "glass",
+      "size": [
+        0.2286,
+        1.016,
+        0.008
+      ],
+      "at": [
+        0.1143,
+        1.454,
+        -0.15
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_case",
+        "part": "mirror_r"
+      },
+      "wood": "glass",
+      "look": "prop:mirror"
+    }
+  ]
+}

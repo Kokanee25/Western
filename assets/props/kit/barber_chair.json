@@ -1,0 +1,435 @@
+{
+  "_doc": "The customer's chair (the barber's plan: two, facing their dressing cases): a black walnut frame on four shaped legs, its seat, back and arms in crimson mohair plush, a sliding head-rest, a footstool covered in brass sheet; 65 x 105 x 91 cm, measured from the Smithsonian's walnut barber chair (1981.0740.07, ca. 1888-93; Kochs 1884 for the kind). The plush rubbed bald at the arms and the seat's edge, the brass worn bright on top. Every board its own member cracking along its length (WoodFracture): the legs, the four side and end rails and stretchers under the seat board, the seat, back and arms, the footstool apart on the floor; the head-rest's iron slide carrying its walnut backing and plush. A man sits in it; stands free (period chairs did): a man thrown into it tips it. made by ChatGPT, 2026-12-18 (original work, no third-party assets; its README and sources on branch chatgpt/barber-fix-1), its fix batch reviewed and brought in by #2055; written by experiments/prop_lab/barber_bathhouse/integrate.py from ChatGPT's `barber_chair`. Each member drawn from its named mesh in assets/props/models/barber_chair.glb (prop space, +Z front, origin on the floor at the base's middle, or a wall piece's back middle), on its own atlas (pbr:barber_chair); each has a `role` for mending (#2036).",
+  "id": "barber_chair",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "wood": "walnut",
+  "look": "pbr:barber_chair",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "seat": {
+    "member": "seat",
+    "at": [
+      0.0,
+      0.47,
+      -0.07
+    ],
+    "share": 0.75,
+    "hold": 0.05,
+    "sway": 0.03
+  },
+  "members": [
+    {
+      "id": "leg_back_l",
+      "kind": "sill",
+      "role": "leg",
+      "size": [
+        0.0855,
+        0.323,
+        0.114
+      ],
+      "at": [
+        -0.2452,
+        0.1615,
+        -0.2943
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_chair",
+        "part": "leg_back_l"
+      }
+    },
+    {
+      "id": "leg_back_r",
+      "kind": "sill",
+      "role": "leg",
+      "size": [
+        0.0855,
+        0.323,
+        0.114
+      ],
+      "at": [
+        0.2452,
+        0.1615,
+        -0.2943
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_chair",
+        "part": "leg_back_r"
+      }
+    },
+    {
+      "id": "leg_front_l",
+      "kind": "sill",
+      "role": "leg",
+      "size": [
+        0.0855,
+        0.323,
+        0.114
+      ],
+      "at": [
+        -0.2452,
+        0.1615,
+        0.1567
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_chair",
+        "part": "leg_front_l"
+      }
+    },
+    {
+      "id": "leg_front_r",
+      "kind": "sill",
+      "role": "leg",
+      "size": [
+        0.0855,
+        0.323,
+        0.114
+      ],
+      "at": [
+        0.2452,
+        0.1615,
+        0.1567
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_chair",
+        "part": "leg_front_r"
+      }
+    },
+    {
+      "id": "base_l",
+      "kind": "post",
+      "role": "rail",
+      "size": [
+        0.058,
+        0.094,
+        0.423
+      ],
+      "at": [
+        -0.241,
+        0.267,
+        -0.0693
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_chair",
+        "part": "base_l"
+      },
+      "dress": [
+        {
+          "look": "pbr:barber_chair",
+          "draw": {
+            "shape": "mesh",
+            "model": "barber_chair",
+            "part": "cross_pin"
+          }
+        }
+      ]
+    },
+    {
+      "id": "base_r",
+      "kind": "post",
+      "role": "rail",
+      "size": [
+        0.058,
+        0.094,
+        0.423
+      ],
+      "at": [
+        0.241,
+        0.267,
+        -0.0693
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_chair",
+        "part": "base_r"
+      }
+    },
+    {
+      "id": "base_front",
+      "kind": "post",
+      "role": "rail",
+      "size": [
+        0.469,
+        0.061,
+        0.044
+      ],
+      "at": [
+        0.0,
+        0.29,
+        0.1187
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_chair",
+        "part": "base_front"
+      }
+    },
+    {
+      "id": "base_back",
+      "kind": "post",
+      "role": "rail",
+      "size": [
+        0.469,
+        0.061,
+        0.044
+      ],
+      "at": [
+        0.0,
+        0.29,
+        -0.2433
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_chair",
+        "part": "base_back"
+      }
+    },
+    {
+      "id": "stretcher_l",
+      "kind": "post",
+      "role": "rail",
+      "size": [
+        0.041,
+        0.048,
+        0.421
+      ],
+      "at": [
+        -0.241,
+        0.13,
+        -0.0673
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_chair",
+        "part": "stretcher_l"
+      }
+    },
+    {
+      "id": "stretcher_r",
+      "kind": "post",
+      "role": "rail",
+      "size": [
+        0.041,
+        0.048,
+        0.421
+      ],
+      "at": [
+        0.241,
+        0.13,
+        -0.0673
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_chair",
+        "part": "stretcher_r"
+      }
+    },
+    {
+      "id": "stretcher_front",
+      "kind": "post",
+      "role": "rail",
+      "size": [
+        0.466,
+        0.0323,
+        0.034
+      ],
+      "at": [
+        0.0,
+        0.131,
+        0.1187
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_chair",
+        "part": "stretcher_front"
+      }
+    },
+    {
+      "id": "stretcher_back",
+      "kind": "post",
+      "role": "rail",
+      "size": [
+        0.466,
+        0.0323,
+        0.034
+      ],
+      "at": [
+        0.0,
+        0.131,
+        -0.2433
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_chair",
+        "part": "stretcher_back"
+      }
+    },
+    {
+      "id": "base_top",
+      "kind": "furniture_frame",
+      "role": "top",
+      "size": [
+        0.573,
+        0.046,
+        0.542
+      ],
+      "at": [
+        0.0,
+        0.331,
+        -0.0733
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_chair",
+        "part": "base_top"
+      }
+    },
+    {
+      "id": "seat",
+      "kind": "furniture_frame",
+      "role": "seat",
+      "size": [
+        0.581,
+        0.1195,
+        0.548
+      ],
+      "at": [
+        0.0,
+        0.4102,
+        -0.0733
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_chair",
+        "part": "seat"
+      }
+    },
+    {
+      "id": "back",
+      "kind": "furniture_top",
+      "role": "frame",
+      "size": [
+        0.535,
+        0.5762,
+        0.2163
+      ],
+      "at": [
+        0.0,
+        0.6604,
+        -0.3491
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_chair",
+        "part": "back"
+      }
+    },
+    {
+      "id": "arm_l",
+      "kind": "furniture_top",
+      "role": "rail",
+      "size": [
+        0.0935,
+        0.3797,
+        0.5105
+      ],
+      "at": [
+        -0.2771,
+        0.5431,
+        -0.0876
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_chair",
+        "part": "arm_l"
+      }
+    },
+    {
+      "id": "arm_r",
+      "kind": "furniture_top",
+      "role": "rail",
+      "size": [
+        0.0935,
+        0.3797,
+        0.5105
+      ],
+      "at": [
+        0.2771,
+        0.5431,
+        -0.0876
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_chair",
+        "part": "arm_r"
+      }
+    },
+    {
+      "id": "footstool",
+      "kind": "sill",
+      "role": "base",
+      "size": [
+        0.487,
+        0.356,
+        0.3228
+      ],
+      "at": [
+        0.0,
+        0.178,
+        0.2958
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_chair",
+        "part": "footstool"
+      }
+    },
+    {
+      "id": "headrest",
+      "kind": "trim",
+      "role": "fitting",
+      "size": [
+        0.081,
+        0.188,
+        0.0478
+      ],
+      "at": [
+        0.0,
+        0.916,
+        -0.4177
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "barber_chair",
+        "part": "headrest"
+      },
+      "wood": "iron",
+      "solid": 0.3,
+      "dress": [
+        {
+          "look": "pbr:barber_chair",
+          "draw": {
+            "shape": "mesh",
+            "model": "barber_chair",
+            "part": "headrest_frame"
+          }
+        },
+        {
+          "look": "pbr:barber_chair",
+          "draw": {
+            "shape": "mesh",
+            "model": "barber_chair",
+            "part": "headrest_plush"
+          }
+        }
+      ]
+    }
+  ]
+}
