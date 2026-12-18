@@ -461,6 +461,7 @@ func _watch(g: Dictionary) -> void:
 	var man := g.man as HumanBody
 	var brain := g.brain as OutlawBrain
 	man.hit.connect(func(_info: Dictionary) -> void:
+		g["hit_s"] = _now_s()
 		var p := player()
 		var yours := first_shot in ["you", "joe"]
 		if alarm_t < 0.0 and started == "":
@@ -554,12 +555,31 @@ func _quit_died(g: Dictionary, _cause: StringName) -> void:
 
 ## A man still in it who bled out (#2011: Dutch died of blood loss in game 2 and nothing was said; a man shot dead
 ## falls where you see it): said if you're within `quit_told_m`.
+## The crew's deaths not said (a set-up's: dead before you came).
+var quiet_deaths := false
+
+
 func _bled_died(g: Dictionary, cause: StringName) -> void:
 	var p := player()
-	if done or cause != &"blood_loss" or p == null or not (g.man is HumanBody) \
+	if quiet_deaths or p == null or not (g.man is HumanBody) or not is_instance_valid(g.man) \
 			or p.global_position.distance_to((g.man as HumanBody).global_position) > float(data.get("quit_told_m", 45.0)):
 		return
-	prompt(String(_prompts().get("crew_bled", "{name}'s dead. He bled out.")).replace("{name}", String(g.name)), 4.0)
+	var text := crew_dead_words(String(g.name), cause, _now_s() - float(g.get("hit_s", -INF)))
+	if text != "":
+		prompt(text, 4.0)
+
+
+## A man of theirs dead, in words ("" for one dropped by the ball that killed him: you see him fall). #2057 (the #2051
+## playtest: Dutch and Boyd died with no line, the hideout's act over and the cabin's running, one of them choked):
+## any death that comes `crew_dead_after_s` after his last hit is said, with how, whichever act is running.
+func crew_dead_words(name: String, cause: StringName, since_hit_s: float) -> String:
+	if since_hit_s < float(data.get("crew_dead_after_s", 1.5)):
+		return ""
+	if cause == &"blood_loss":
+		return String(_prompts().get("crew_bled", "{name}'s dead. He bled out.")).replace("{name}", name)
+	var how: Dictionary = _prompts().get("kett_dead_how", {})
+	var why := String(how.get(String(cause), ""))
+	return ("{name}'s dead." + (" " + why if why != "" else "")).replace("{name}", name)
 
 
 ## The alarm: the man who has it calls it (the script's), the rest go to it.
@@ -569,6 +589,7 @@ func _alarm(by: OutlawBrain, at: Vector3, what: String) -> void:
 	alarm_t = t
 	alarm_by = String(by.body.person_id) if by else ""
 	_note("the alarm: " + what)
+	_choice_gone()
 	var p := player()
 	if p == null:
 		return
@@ -605,6 +626,7 @@ func _on_shot(_o: Vector3, _d: Vector3, shooter: Node) -> void:
 		return
 	var who := "you" if shooter is Player else ("joe" if shooter == joe else "them")
 	shots[who] += 1
+	_choice_gone()
 	if who == "them":
 		_their_shot_t = t
 		_shot_at[shooter.get_instance_id()] = t
@@ -1002,9 +1024,26 @@ func _approach_step(p: Player) -> void:
 			joe.face(p.global_position + Vector3.UP * 1.5)
 			_say_once(joe, "how")
 			_how_from = _flat(p.global_position, centre)
-			prompt(String(_prompts().get("choose", "")), 8.0)
+			if alarm_t < 0.0 and first_shot == "":
+				prompt(choose_line(p), 8.0)
 		elif _spoken.has("how") and not _spoken.has("creep") and _flat(p.global_position, centre) < _how_from - float(data.get("creep_m", 6.0)):
 			_say_once(joe, "creep")  # (#1874, 6.7 B: creeping in, no shot yet)
+
+
+## The choice (#2057, the #2051 playtest: "C to crouch" said to a man crouched since the slope's top): `choose`, or
+## `choose_low` when you're low already. Both say what the gang's eyes do: a still man low in the open is seen by
+## day within a few seconds of their looking his way (Senses: crouched and still is a third as plain, no more, and
+## nothing on the slope hides you), so creeping is keeping out of their eyeline, not only low.
+func choose_line(p: Player) -> String:
+	var key := "choose_low" if p != null and p.is_crouching else "choose"
+	return String(_prompts().get(key, _prompts().get("choose", "")))
+
+
+## The choice's line taken down once it's started (#2057: up 5 s after "There! On the hill!" and two of your shots).
+func _choice_gone() -> void:
+	var p := player()
+	if p != null and p.wounds != null:
+		p.wounds.unsay("Creep in")
 
 
 ## On the slope at the watch (#2041, the #2027 playtest: "Creep in, or open fire" never came in four approaches: you

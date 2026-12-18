@@ -1595,6 +1595,22 @@
           "takes": []
         },
         {
+          "id": "cabin.shake_open",
+          "speaker": "joe",
+          "trigger": "You shake your head, Kett lying outside in the open (not in the shack)",
+          "when": "nojustice.answer = shake",
+          "condition": "level",
+          "delivery": "As cabin.shake: not looking at you.",
+          "words": [
+            {
+              "text": "Walk off a way, Harlan.",
+              "status": "proposed"
+            }
+          ],
+          "added": "2026-12-18 (#2057: 'Go outside' said in the open)",
+          "takes": []
+        },
+        {
           "id": "cabin.done",
           "speaker": "joe",
           "trigger": "After he's done it",
