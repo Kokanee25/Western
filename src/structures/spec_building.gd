@@ -3169,8 +3169,19 @@ func _gable_sign() -> void:
 	var keep := band
 	if out0 > BOARD_T and _batten_band >= 0:
 		band = _batten_band  # (a trim on the battens, in their band: it rests on them)
-	var sign := _wall_member("front/sign", &"trim", &"sign", front, x0, x0 + w, float(gs.y[0]), float(gs.y[1]), out0, out0 + 0.03)
+	# The sign-writer's letters where they're painted (#2049, the barber's BARBER): white lead on a dark board,
+	# as a false front's (_false_front), as big as fit it; else the factory's painted board, else blank.
+	var ink := SignArt.letters(String(spec.front.sign_text))
+	var sign := _wall_member("front/sign", &"trim", &"dark_trim" if ink else &"sign", front, x0, x0 + w, float(gs.y[0]), float(gs.y[1]), out0, out0 + 0.03)
 	band = keep
+	if ink:
+		var lh := (float(gs.y[1]) - float(gs.y[0])) / 1.4
+		var lw := lh * float(ink.get_width()) / float(ink.get_height())
+		if lw > w - lh * 0.4:
+			lw = w - lh * 0.4
+			lh = lw * float(ink.get_height()) / float(ink.get_width())
+		FacadeArt._paint_letters(self, sign, ink, Rect2(width * 0.5 - lw * 0.5, (float(gs.y[0]) + float(gs.y[1]) - lh) * 0.5, lw, lh), out0 + 0.03, true)
+		return
 	SignArt.hang(self, sign, String(spec.front.sign_text))
 
 
