@@ -4,10 +4,12 @@ extends TestCase
 ## from its own meshes (no box drawn), its maps out of the GLB and VRAM-compressed with mipmaps; the
 ## floor pieces stand and the wall pieces hang; the pole shot, kicked and knocked over; the tank and the
 ## tub hold water and a hole lets it run; a man dropped on the tub; the hand-held things lie, and the mug
-## shatters when shot. Printed lines are the sheet's numbers; the checks are what must hold.
+## shatters when shot. The fix batch (#2055): the chair, the dressing case, the washstand and the mug case,
+## board by board: each kicked and shot, the mirror shattered, a man sat in the chair and dropped on it.
+## Printed lines are the sheet's numbers; the checks are what must hold.
 
-const FLOOR := [&"barber_pole", &"cold_water_tank", &"bath_tub", &"bath_heater"]
-const WALL := [&"barber_prices", &"mountain_print", &"mule_print", &"railway_photo", &"river_bather", &"barber_clock"]
+const FLOOR := [&"barber_pole", &"cold_water_tank", &"bath_tub", &"bath_heater", &"barber_chair", &"dressing_case", &"barber_washstand"]
+const WALL := [&"barber_prices", &"mountain_print", &"mule_print", &"railway_photo", &"river_bather", &"barber_clock", &"mug_case"]
 const HAND := [&"razor", &"hone", &"shaving_mug", &"strop"]
 
 var world: Node3D
@@ -240,3 +242,124 @@ func test_the_hand_held_things_lie_and_the_mug_shatters() -> void:
 		if id == &"shaving_mug":
 			await _fire(p.global_position + Vector3(0, 0.05, 2.0), p.global_position + Vector3(0, 0.05, 0))
 			check(p.broken, "a ball shatters the mug")
+
+
+## The fix batch (#2055): each carcass is its boards, so a boot or a ball breaks a board, not the piece.
+## Kicked at its front low (48 N·s, the kick's), it cracks a board, breaks it or slides (a slid kit prop
+## goes as one body); a ball through a side holes that board and leaves the rest standing.
+func test_the_fixed_furniture_kicked_and_shot() -> void:
+	for row: Array in [[&"barber_chair", "base_front", "arm_l"], [&"dressing_case", "door_l", "side_r"], [&"barber_washstand", "door", "side_l"]]:
+		var p := await _place(row[0], Vector3(0, 0, -6.0))
+		var n := p.member_count()
+		var kicked := _m(p, row[1])
+		var kick := p.take_blow(kicked, kicked.global_position + Vector3(0, 0, 0.1), Vector3(0, 0, -48.0))
+		await physics_frames(60)
+		WoodFracture.finish()
+		var broken := p.get_members().filter(func(m: StructureMember) -> bool: return m.broken).size()
+		print("  %s kicked at %s (48 N·s): %s, cracked %s, %d broken, slid (loose) %s" % [row[0], row[1], kick, WoodFracture.cracked(kicked), broken, p.loose])
+		check(p.loose or broken <= 2, "%s: a kick breaks a board at most, or slides it" % row[0])
+		p.queue_free()
+		await physics_frames(2)
+		p = await _place(row[0], Vector3(4.0, 0, -6.0))  # clear of what the kick left
+		var shot := _m(p, row[2])
+		var at := shot.global_position
+		var side := Vector3(signf(at.x - p.global_position.x), 0, 0)
+		await _fire(at + side * 3.0, at - side * 0.3)
+		WoodFracture.finish()
+		broken = p.get_members().filter(func(m: StructureMember) -> bool: return m.broken).size()
+		var hit := p.get_members().filter(func(m: StructureMember) -> bool: return not m.holes.is_empty() or m.voxels != null).map(func(m: StructureMember) -> String: return String(m.member_id).get_slice("/", 1))
+		print("  %s: holed %s" % [row[0], hit])
+		print("  %s: a ball through %s: holes %d, carved %s, cracked %s, %d of %d members broken, loose %s" % [row[0], row[2], shot.holes.size(), shot.voxels != null, WoodFracture.cracked(shot), broken, n, p.loose])
+		check(not shot.holes.is_empty() or shot.voxels != null or shot.broken, "%s: a ball holes %s" % [row[0], row[2]])
+		check(not p.loose and broken <= 3, "%s: one ball breaks a board or two, not the piece" % row[0])
+		p.queue_free()
+		await physics_frames(2)
+
+
+## The dressing case's mirror is glass: a ball shatters the pane it hits and not the other; its marble
+## counter takes the ball as stone.
+func test_the_dressing_case_mirror_shatters() -> void:
+	var p := await _place(&"dressing_case", Vector3(0, 0, -8.0))
+	var l := _m(p, "mirror_l")
+	var r := _m(p, "mirror_r")
+	check(l != null and l.kind == &"glass" and l.wood == &"glass", "the mirror is a glass member")
+	await _fire(l.global_position + Vector3(0, 0, 3.0), l.global_position - Vector3(0, 0, 0.2))
+	await physics_frames(10)
+	print("  mirror_l shot: broken %s; mirror_r broken %s" % [l.broken, r.broken])
+	check(l.broken, "a ball shatters the pane it hits")
+	check(not r.broken, "and not the other")
+	check(_m(p, "slab_c").wood == &"stone", "the counter is marble (stone)")
+
+
+## The mug case hangs by its back: a ball along a row of holes (from the side, so it doesn't go on into
+## the wall that holds the nails) splinters the strips in its way, and the case stays on its nails.
+func test_the_mug_case_shot_on_its_wall() -> void:
+	var wall := Structure.new()
+	wall.structure_id = &"mug_wall"
+	world.add_child(wall)
+	for i in 3:
+		wall.add_member("stud%d" % i, &"stud", &"framing", Vector3(0.05, 3.0, 0.1), Vector3(-1.0 + i, 1.5, -10.07))
+	for i in 20:
+		wall.add_member("board%d" % i, &"board", &"framing", Vector3(3.0, 0.15, 0.02), Vector3(0, 0.075 + 0.15 * i, -10.01))
+	wall.infer_supports()
+	var p := await _place(&"mug_case", Vector3(0, 1.6, -10.0))
+	check(p.hung(), "the mug case hangs on its nails")
+	var strip := _m(p, "divider_8")
+	await _fire(strip.global_position + Vector3(3.0, 0, 0), strip.global_position - Vector3(0.3, 0, 0))
+	WoodFracture.finish()
+	print("  divider_8 shot: broken %s, holes %d, carved %s; hung %s, loose %s" % [strip.broken, strip.holes.size(), strip.voxels != null, p.hung(), p.loose])
+	check(strip.broken or not strip.holes.is_empty() or strip.voxels != null, "the ball takes the strip")
+	check(p.hung() and not p.loose, "and the case stays on its nails")
+
+
+## A man sits in the chair (its seat takes his weight); a man dropped flat onto it at 3 and 6 m/s (the
+## furniture test's drop): what broke or cracked, and whether it stayed up.
+func test_a_man_in_the_chair_and_dropped_on_it() -> void:
+	var c := await _place(&"barber_chair", Vector3(0, 0, 3.0))
+	var sitter := HumanBody.new()
+	world.add_child(sitter)
+	sitter.set_pose(&"sit_back")
+	await physics_frames(10)
+	check(c.sit(sitter), "a man sits in the barber's chair")
+	await physics_frames(60)
+	print("  seated: loose %s, broken %d" % [c.loose, c.get_members().filter(func(m: StructureMember) -> bool: return m.broken).size()])
+	check(not c.loose and not _m(c, "seat").broken, "it holds him")
+	c.leave()
+	sitter.queue_free()
+	c.queue_free()
+	await physics_frames(2)
+	for speed: float in [3.0, 6.0]:
+		var here := Node3D.new()
+		world.add_child(here)
+		var p := PropKit.spawn(&"barber_chair")
+		here.add_child(p)
+		p.global_position = Vector3(0, 0, 6.0)
+		await physics_frames(5)
+		var man := HumanBody.new()
+		man.rng_seed = 7
+		here.add_child(man)
+		man.global_transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0, 3, 6.0))
+		await physics_frames(1)
+		var pelvis := (man.parts[&"pelvis"] as Node3D).global_position
+		man.global_position += Vector3(-pelvis.x, 0.85 - pelvis.y, 5.93 - pelvis.z)
+		await physics_frames(1)
+		var broke: Array = []
+		var on_break := func(id: StringName) -> void:
+			if String(id).begins_with(String(p.structure_id) + "/"):
+				broke.append(String(id).get_slice("/", 1))
+		Events.member_broken.connect(on_break)
+		man.go_limp()
+		for rb: Variant in man.parts.values():
+			(rb as RigidBody3D).linear_velocity = Vector3(0.0, -speed, 0.0)
+		await physics_frames(150)
+		Events.member_broken.disconnect(on_break)
+		WoodFracture.finish()
+		var cracked: Array = []
+		for m in p.get_members():
+			if not m.broken and WoodFracture.cracked(m):
+				cracked.append(String(m.member_id).get_slice("/", 1))
+		print("  a man onto the chair at %.0f m/s: broke %s, cracked %s, went over %s" % [speed, broke, cracked, p.loose])
+		if speed < 4.0:
+			check(broke.is_empty(), "a man falling into it at 3 m/s breaks nothing")
+		here.queue_free()
+		await physics_frames(2)

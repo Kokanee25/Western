@@ -91,7 +91,10 @@ adds its own lines.
   scenes, no brands), razor, hone, shaving mug, strop and The Lark clock (`assets/props/models/<id>*`,
   `assets/props/kit/<id>.json`). Their READMEs (`experiments/prop_lab/barber_bathhouse/<prop>/README.md`):
   all geometry and maps original to the work, no external models, photographs, textures or fonts; period
-  catalogues (Kochs 1884, 1888, public domain) and museum records used for facts only.
+  catalogues (Kochs 1884, 1888, public domain) and museum records used for facts only. Their fix batch
+  (#2055; Western branch `chatgpt/barber-fix-1`, commit a62914c9): the barber chair, dressing case, mug case
+  and washstand, made by ChatGPT, 2026-12-18, on the same terms (the chair's size from the Smithsonian's record
+  1981.0740.07, facts only).
 
 ## Motion (the gameplay session)
 
