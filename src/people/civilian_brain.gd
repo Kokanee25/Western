@@ -315,15 +315,16 @@ func say(kind: StringName) -> void:
 	var pick: String = fresh[_rng.randi() % fresh.size()]
 	_said_at[pick] = now
 	_since_said = 0.0
-	Events.spoke.emit(body, pick)
+	Speech.say(body, pick, {"tier": Speech.Tier.VIOLENCE, "key": "civ." + String(kind)})
 
 
 ## A line of his own (a runner's news, FetchHelp: made from what he sensed), said now if he can speak.
-func say_line(text: String) -> void:
+## `opts`: Speech.say's (its tier, the line's key).
+func say_line(text: String, opts: Dictionary = {}) -> void:
 	if text == "" or not body.physiology.is_conscious() or not body.physiology.can_speak() or _hush > 0.0:
 		return
 	_since_said = 0.0
-	Events.spoke.emit(body, text)
+	Speech.say(body, text, opts)
 
 
 ## May he say anything now (awake, able, not hushed by a scene)?
@@ -1276,7 +1277,7 @@ func _bit_step(delta: float) -> void:
 		_attend((lk as Node3D).global_position + Vector3.UP * 1.55)
 	if bit.has("say") and not bit.get("said", false) and t >= float(bit.get("say_at", 0.0)):
 		bit["said"] = true
-		say_line(String(bit.say))
+		say_line(String(bit.say), {"key": String(bit.get("line", ""))})
 	if bit.has("mark") and not bit.get("marked", false) and t >= float(bit.get("mark_t", 0.0)):
 		bit["marked"] = true
 		(bit.mark as Callable).call()

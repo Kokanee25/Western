@@ -26,6 +26,15 @@ static var _exchanges: Dictionary = {}
 static var _loaded := false
 
 
+## What a line needs to be said at all (its `needs`, Speech's gate, #2056): line id -> {need: value}.
+static var _says := {}
+
+
+static func says_needs(id: String) -> Dictionary:
+	lines()
+	return _says.get(id, {})
+
+
 ## Every line id -> its wordings (texts), read once.
 static func lines() -> Dictionary:
 	if not _loaded:
@@ -36,6 +45,7 @@ static func lines() -> Dictionary:
 		_tags = {}
 		_marked = {}
 		_needs = {}
+		_says = {}
 		var f := FileAccess.open(PATH, FileAccess.READ)
 		if f != null:
 			var d: Variant = JSON.parse_string(f.get_as_text())
@@ -53,6 +63,8 @@ static func lines() -> Dictionary:
 						if needs.any(func(n: Array) -> bool: return not n.is_empty()):
 							_needs[String(l.id)] = needs
 						_lines[String(l.id)] = ws
+						if l.get("needs") is Dictionary:
+							_says[String(l.id)] = l.needs
 						if l.has("tag") or ws != Array(marked):
 							_tags[String(l.id)] = [Delivery.tag_named(String(l.get("tag", "calm"))), float(l.get("strength", 1.0))]
 						if ws != Array(marked):

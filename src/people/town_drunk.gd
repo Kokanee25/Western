@@ -291,7 +291,7 @@ func jibe(m: HumanBody, p: Player) -> bool:
 
 
 func _say(m: HumanBody, l: Array, on: String) -> void:
-	folk.say_soon(m, String(l[1]))
+	folk.say_soon(m, String(l[1]), {"tier": Speech.Tier.HAPPENING, "key": String(l[0])})
 	folk.heard.append([String(ID), String(l[0]), String(l[1])])
 	log.append([on, String(l[0]), String(l[1]), folk._ran])
 
@@ -361,7 +361,7 @@ func _heard(m: HumanBody, p: Player, deed: String) -> void:
 		var l := folk.barks.pick("jibe.heard", folk.bark_ctx(h.person_id, h), folk.town_day(), folk._ran)
 		if l.is_empty():
 			continue
-		folk._later.append([folk._ran + _n("heard_s", 2.5), h, String(l[1])])
+		folk._later.append([folk._ran + _n("heard_s", 2.5), h, String(l[1]), null, 0.0, {"tier": Speech.Tier.HAPPENING, "key": String(l[0])}])
 		folk.heard.append([String(h.person_id), String(l[0]), String(l[1])])
 		log.append(["jibe.heard", String(l[0]), String(l[1]), folk._ran])
 		return

@@ -241,8 +241,12 @@ func _heard_spoke(who: Node, _text: String) -> void:
 	vf.overheard.spoke(who, vf._ran)
 
 
-func say_soon(man: HumanBody, text: String) -> void:
-	vf._to_say.append([man, text])
+## Said on the physics frame (ValleyFolk's drain), through Speech: `opts` its (the tier, the line's key).
+func say_soon(man: HumanBody, text: String, opts: Dictionary = {}) -> void:
+	var o := opts.duplicate()
+	if not o.has("born"):
+		o["born"] = Speech.now()
+	vf._to_say.append([man, text, o])
 
 
 func _step(delta: float) -> void:
@@ -1080,7 +1084,7 @@ func _talk_step() -> void:
 		vf._said_by[id] = int(vf._said_by.get(id, 0)) + 1
 		vf._spoke_at[id] = _talk_clock()
 		man.face(p.global_position + Vector3.UP * 1.5)
-		say_soon(man, String(l[1]))
+		say_soon(man, String(l[1]), {"key": String(l[0])})
 		vf.heard.append([String(id), String(l[0]), String(l[1])])
 
 
@@ -1151,11 +1155,11 @@ func _chat_step() -> void:
 			if vf.overheard:
 				vf.overheard.murmur(am, String(l[1]), bm, {"line": String(l[0])})
 			else:
-				say_soon(am, String(l[1]))
+				say_soon(am, String(l[1]), {"key": String(l[0])})
 			vf.heard.append([String(a[0]), String(l[0]), String(l[1])])
 			var r := vf.barks.pick("chat.reply", bark_ctx(b[0], bm), day, vf._ran)
 			if not r.is_empty():
-				vf._later.append([vf._ran + float(c.get("reply_s", 2.5)), bm, String(r[1]), am, float(c.get("chat_m", 4.0)) + 2.0])
+				vf._later.append([vf._ran + float(c.get("reply_s", 2.5)), bm, String(r[1]), am, float(c.get("chat_m", 4.0)) + 2.0, {"key": String(r[0])}])
 				vf._spoke_at[b[0]] = vf._ran  # nothing of his own before his answer (gate 3 run 2)
 				vf.heard.append([String(b[0]), String(r[0]), String(r[1])])
 			return  # one exchange a look
@@ -1204,16 +1208,19 @@ func _later_step() -> void:
 		if vf._ran < float(x[0]):
 			keep.append(x)
 		elif is_instance_valid(x[1]) and (x[1] as Node).is_inside_tree() and (x[1] as HumanBody).physiology.is_conscious():
-			# An answer to a man (`x[3]`) still there to hear it (#1230: no reply to one gone in).
-			if x.size() > 3 and (not is_instance_valid(x[3]) or not (x[3] as Node).is_inside_tree()
+			# An answer to a man (`x[3]`) still there to hear it (#1230: no reply to one gone in). `x[5]`: Speech's
+			# opts (the tier, the line's key), `x[3]` null for a line at nobody.
+			var to_man: bool = x.size() > 3 and x[3] != null
+			if to_man and (not is_instance_valid(x[3]) or not (x[3] as Node).is_inside_tree()
 					or (x[3] as Node3D).global_position.distance_to((x[1] as Node3D).global_position) > float(x[4])):
 				continue
+			var o: Dictionary = x[5] if x.size() > 5 else {}
 			var br := (x[1] as Node).get_node_or_null(^"Brain") as CivilianBrain
 			if br == null or br.may_speak():
-				if vf.overheard and x.size() > 3:
-					vf.overheard.murmur(x[1], String(x[2]), x[3] as HumanBody)
+				if vf.overheard and to_man:
+					vf.overheard.murmur(x[1], String(x[2]), x[3] as HumanBody, {"line": String(o.get("key", ""))} if o.has("key") else {})
 				else:
-					say_soon(x[1], String(x[2]))
+					say_soon(x[1], String(x[2]), o)
 	vf._later = keep
 
 
@@ -1286,7 +1293,7 @@ func bark_for(brain: CivilianBrain, on: String, extra: Dictionary = {}) -> bool:
 	var l := vf.barks.pick(on, ctx, town_day(), vf._ran, extra.get("slots", {}))
 	if l.is_empty():
 		return false
-	say_soon(brain.body, String(l[1]))
+	say_soon(brain.body, String(l[1]), {"tier": Speech.Tier.VIOLENCE if on.begins_with("react.") else Speech.Tier.PLAYER, "key": String(l[0])})
 	vf.heard.append([String(id), String(l[0]), String(l[1])])
 	return true
 

@@ -275,5 +275,5 @@ func _say_where(place: String) -> void:
 				break
 	if speaker == null:
 		return
-	Events.spoke.emit(speaker.body, lines[_rng.randi() % lines.size()])
+	Speech.say(speaker.body, lines[_rng.randi() % lines.size()], {"tier": Speech.Tier.VIOLENCE, "key": "defence.call"})
 	Events.noise.emit(speaker.body.global_position + Vector3.UP * 1.6, 30.0, &"shout", speaker.body)

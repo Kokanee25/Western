@@ -367,7 +367,7 @@ func _notice(r: Dictionary, p: Node3D, now: float) -> bool:
 	man.face(p.global_position + Vector3.UP * 1.5)
 	folk._spoke_at[nearest] = now
 	folk.heard.append([String(nearest), String(l[0]), String(l[1])])
-	folk.say_soon(man, String(l[1]))
+	folk.say_soon(man, String(l[1]), {"key": String(l[0])})
 	return true
 
 
@@ -450,10 +450,11 @@ func flush(now: float) -> void:
 		info.erase("r")
 		var c := clarity_at(p, man) if p != null else 0.0
 		info["clarity"] = c
+		if not Speech.say(man, String(x[1]), {"heard": info, "key": String(info.get("line", "")), "to": info.get("to")}):
+			continue
 		if r is Dictionary:
 			r.best = maxf(float(r.best), c)
 			log.append([String(info.get("exchange", "")), String(info.get("line", "")), String(man.person_id), String(x[1]), c, now])
-		Events.overheard.emit(man, String(x[1]), info)
 	_settle(now)
 
 

@@ -210,7 +210,7 @@ func arrived(down: HumanBody, brain: CivilianBrain, to: StringName, shot: bool, 
 	var line := TownScript.pick(ids, TownScript.seed_of(String(brain.body.person_id), "%s:%d" % [ids[0], key]), {"where": where})
 	if line == "":
 		line = _built_arrival(base, where, shot, breathing)
-	brain.say_line(line.strip_edges())
+	brain.say_line(line.strip_edges(), {"tier": Speech.Tier.VIOLENCE, "key": "fetch.news"})
 	_note("told " + String(to), brain.body.person_id)
 	# The news goes with him (TownNews): the doctor now holds the runner's version.
 	if brain.news != null:

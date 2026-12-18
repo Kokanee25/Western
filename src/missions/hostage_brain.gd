@@ -83,7 +83,7 @@ func say(kind: StringName) -> void:
 	var lines: Array = LINES.get(kind, [])
 	if lines.is_empty() or not body.physiology.is_conscious() or not body.physiology.can_speak():
 		return
-	Events.spoke.emit(body, lines[_rng.randi() % lines.size()])
+	Speech.say(body, lines[_rng.randi() % lines.size()], {"tier": Speech.Tier.VIOLENCE, "key": "hostage." + String(kind)})
 
 
 ## Never slower (a hostage is always someone's business), and in trouble while he's held.
