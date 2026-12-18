@@ -1552,7 +1552,7 @@ func hit_heart() -> bool:
 ## The worst thing you came in with, as the doctor tells it, then in the same line what else was
 ## serious ("" if nothing past a bleed bound up): read from the physiology before `_patch_up` clears it.
 ## #1975 (the #1966 playtest): the lung was said, the broken back on the retry card wasn't.
-func _worst_for_doctor() -> String:
+func _worst_for_doctor(with_blood := true) -> String:
 	var p := physiology
 	var found: Array = []  # [the doctor's words, as one more thing]
 	# One name for a chest ball, the field's and the doctor's (#2041, the #2027 playtest: "It's your heart." when it hit,
@@ -1586,7 +1586,7 @@ func _worst_for_doctor() -> String:
 			found.append(["Your back's broken. The doctor's strapped you to a board.", "your broken back"])
 	elif cord:
 		found.append(["The ball hurt the cord in your back: you can't feel your legs.", "the cord in your back"])
-	if p.blood_loss() > 0.35:
+	if with_blood and p.blood_loss() > 0.35:
 		found.append(["You came in near bled white. The doctor says another minute and you'd not have.", "the blood you lost"])
 	if found.is_empty():
 		return ""
@@ -1762,7 +1762,7 @@ func doctor_says() -> String:
 	var p := physiology
 	# "Right in a day" only for what's small (#2057, the #2051 playtest: after a heart ball): a wound the doctor
 	# names (`_worst_for_doctor`) he doesn't promise you a day for.
-	var bad := _worst_for_doctor() != ""
+	var bad := _worst_for_doctor(false) != ""  # (blood lost isn't a wound: it comes back in the day)
 	var back: PackedStringArray = []  # what comes back as the bones knit and the cord joins (mend, half way)
 	if p.legs_paralysed():
 		back.append("feel your legs")

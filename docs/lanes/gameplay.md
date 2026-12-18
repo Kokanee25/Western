@@ -30,9 +30,11 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **No Justice: steps 1-4 done** (#843; LAYOUT "src/missions"; bridge `moment <m> set_up=1`): camp, hideout, cabin;
   Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. Every ending closes (#1848). **The arrest** (#1876):
   bound, led out, the horses, the ride, the cell. Wounds (#1957-#1980, `WoundAid`); walk and carry (#1987-#2007).
-  The screen against what's so (#2010, #2011, #2041: `test_no_justice_{screen_truth,screen_says,down_truth}.gd`).
-  Open: #2057 (playtest 4's list; Joe down untested); a bound Kett walks; C8; words PROPOSED. After slice: the gang's
-  stacked/false shouts, late/short lines, kick hint flicker, no shot at an unarmed deputy, Joe shooting downed men.
+  The screen against what's so (#2010-#2057: `test_no_justice_{screen_truth,screen_says,down_truth,out_cold}.gd`).
+  Open: the next playtest must get Joe knocked down (untested); a burst door still in the way (pushed back, #2057,
+  unseen in a game); C8; words PROPOSED. After slice: stacked/late/short lines and repeats, Kett's "they're dead,
+  ain't they" with his men alive, the brow line's wording, kick hint flicker, no shot at an unarmed deputy, Joe
+  shooting downed men, the dynamite's ~12 m throw.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's

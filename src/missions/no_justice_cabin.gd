@@ -140,12 +140,11 @@ func _set_up() -> void:
 	hideout = h
 	_made.append(h)
 	h.alarm_t = 0.0  # (no alarm called: it's over)
-	h.quiet_deaths = true  # (dead before you came: not said)
+	h.quiet_deaths = true  # (dead before you came: not said; no other of them is left to die)
 	for g: Dictionary in h.crew:
 		var man := g.man as HumanBody
 		if is_instance_valid(man) and man.physiology.alive:
-			man.physiology._die(&"heart")
-	h.quiet_deaths = false
+			man.physiology._die(&"heart")  # (their `died` comes on a later tick: kept quiet, they're all dead)
 	var down := String(opts.get("kett", "")) == NoJusticeHideout.DOWN_OUTSIDE or "--down" in OS.get_cmdline_user_args()
 	if down:
 		h.kett.global_position = h._shack_door(5.0) + Vector3(1.5, 0.05, 0.0)
@@ -1968,8 +1967,9 @@ func _kett_aid_step(p: Player, delta: float) -> void:
 ## him whenever he's down and bleeding, not just on the walk to the horses.
 func _kett_tend_step(p: Player, delta: float) -> void:
 	var down := kett.physiology.alive and (kett.limp or kett.prone) and not kett.rising
+	# (Not once he's bound: the bind's own line says "E: take him up", one E prompt at a time, #2010.)
 	var by := down and not kett_aided and _hands().wound() != &"" and _hands().by_him(p, float(data.get("aid_reach_m", 2.0))) \
-			and (p.carry == null or not p.carry.carrying())
+			and (p.carry == null or not p.carry.carrying()) and (kett_brain == null or kett_brain.arrested_by == null)
 	# What E does by his wound (#2057, the #2051 playtest: only "E: take him up" was up, so holding E to press on it
 	# wasn't to be guessed): both, in the key's hint; the carry's own hint held off while it's up.
 	if by:
