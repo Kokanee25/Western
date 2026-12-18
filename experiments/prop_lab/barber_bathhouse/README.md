@@ -80,6 +80,21 @@ common cause on the walnut: its varnish roughness ~0.48 (our oiled chair's 0.67)
 grey sheen, and edge-wear tinted grey rather than lighter brown. All four are in as kits (their boards, the fix
 asked for, are right); their maps go back in the note, and integrate.py takes the new ones when they come.
 
+## The look fix (#2062)
+
+ChatGPT's `chatgpt/barber-fix-2` (one commit 8db490e1, `experiments/prop_lab/barber_fix_2/`; keep the branch): new
+albedo and ORM for the chair, mug case, dressing case, washstand, heater and shaving mug, same sizes, nothing else.
+`integrate.py` reads only those twelve maps from it (`LOOK_REF`); `--check` showed only them changed. Walnut darker,
+ORM roughness on the wood ~0.48 -> 0.60-0.66; the plush a crimson pile; the boiler copper; the mug grey-cream.
+
+The render now stands in #2049's building on lot 13 (`render_valley.gd`: the shop's six at its `dressing.waiting`
+places, the small things on the cases' marble, views `IN_BUILDING_VIEWS` incl. `heater`; `--bare-room` the old lab
+room, which now sits inside the building's walls). Renders and critic: `results/2026-12-18_barber_looks/` (day,
+software, `--no-far-land`). Verdicts (round 2): chair, dressing case, mug case, washstand, mugs CLOSE: in; the
+boiler DIFFERENT (flat clean salmon copper, no soot or tarnish): its maps back to ChatGPT (#2066).
+For whoever places the waiting pieces: the mug case's waiting entry is on the floor (y 0; the render hangs it at
+1.4) and B1's `towel_wash` hangs between it and the washstand with nothing to hang on (it drapes over both).
+
 ## The renders
 
 `experiments/prop_lab/results/2026-12-18_barber_props/`: lot 13 in the valley, a bare room the barber's size
