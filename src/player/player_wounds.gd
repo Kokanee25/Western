@@ -26,6 +26,13 @@ const TEND_TOURNIQUET_SECONDS := 4.0
 const OUT_HOURS := 6
 ## The line as you go under (#2011).
 const BLACKED_OUT := "You black out."
+## Why you went under, said before BLACKED_OUT (#2057, the #2051 playtest: "You black out." 28 s after the last ball,
+## blood at 99%: the pain had come on as the fight's blood cooled, and nothing said so). Keys: `blackout_cause`.
+const BLACKOUT_WHY := {"head": "The blow to your head.", "breath": "You can't get your breath.",
+		"blood": "You've lost too much blood.", "pain": "The pain's too much."}
+## Said once as the pain nears fainting (this share of `pain_faint`), awake: the black-out's coming.
+const PAIN_NEAR := 0.85
+const PAIN_NEAR_LINE := "The pain's coming on hard as your blood cools. You're near fainting."
 ## After you come round, this long (s) a key's complaint about the gun isn't said (#2011: "Your gun's put away."
 ## three times under the doctor's lines, read as said while you were out).
 const WOKE_QUIET_S := 10.0
@@ -59,6 +66,11 @@ var out_cold := 0.0
 ## The last thing that hurt you, in words (#1095: out cold at the hideout with nothing saying what
 ## hit you): {kind (&"ball", &"cut", &"blow", &"fall", &"blast"), words, by (who fired it, if known)}.
 var last_hurt := {}
+## What put you under, as `blackout_cause` read it as you went ("" awake).
+var down_cause := ""
+## The words of every hit line said since the doctor last saw you (#2057: his card names only what these named).
+var hit_said: PackedStringArray = []
+var _pain_near_told := false
 ## Down (or dead), you stay down: no coming round (the gunfight lab, once its played fight is over,
 ## so its record, `read all` and what happens next agree: #595's "dead, then up again").
 var stays_down := false
@@ -474,7 +486,7 @@ func take_bullet(_collider: Node3D, pos: Vector3, dir: Vector3, energy: float, b
 	_flash = 1.0
 	player.add_look(Vector2(_rng.randf_range(-4.0, 4.0), _rng.randf_range(-2.0, 5.0)))
 	var words := hit_words(res.traces, new_bleeds)
-	last_hurt = {"kind": &"ball", "words": words, "by": null}
+	last_hurt = {"kind": &"ball", "words": words, "by": null, "t": _throb_t}
 	var exit_world: Variant = null
 	if res.exit != null:
 		var e: Vector3 = res.exit
@@ -502,6 +514,7 @@ var _hit_t := -INF
 func _say_hit(words: String) -> void:
 	if words == "":
 		return
+	hit_said.append(words)
 	if _hit_line != "" and _throb_t - _hit_t < HIT_JOIN_S and _lines.any(func(l: Array) -> bool: return String(l[0]) == _hit_line):
 		var first := _hit_line
 		_lines = _lines.filter(func(l: Array) -> bool: return String(l[0]) != first)
@@ -1364,13 +1377,15 @@ func _physics_step(delta: float) -> void:
 	if not p.is_conscious():
 		if out_cold <= 0.0:
 			# Said (#2011: "you blacked out" was in the bridge's events only, and Joe's "Stay low" came over it): held, so
-			# no talk's shown over it while you're under.
-			say(BLACKED_OUT, 4.0, true, true)
+			# no talk's shown over it while you're under. With why (#2057).
+			down_cause = blackout_cause()
+			say(blackout_line(down_cause), 4.0, true, true)
 		out_cold += delta
 		if out_cold > 4.0 and not stays_down:
 			_come_round()
 	else:
 		out_cold = 0.0
+		_pain_near_step()
 	_flash = maxf(_flash - delta * 2.5, 0.0)
 	var mat := _overlay.material as ShaderMaterial
 	mat.set_shader_parameter(&"flash", _flash)
@@ -1475,6 +1490,8 @@ func _come_round() -> void:
 	var by_name := _name_of(by)
 	var was_dead := not physiology.alive
 	var worst := _worst_for_doctor()  # (before the patching clears it: #1957)
+	var says := doctor_says()  # (before the patching too: #2057, "right in a day" only for small wounds)
+	hit_said.clear()
 	for w: Dictionary in wounds:
 		w["doctored"] = true  # (told once: `hit_heart` is of what you came in with this time)
 	_patch_up()
@@ -1516,8 +1533,8 @@ func _come_round() -> void:
 	var left := _what_still_hurts()
 	if left != "":
 		lines.append(left)
-	if left != "" or doctor_says() != "The doctor says you'll be right in a day.":
-		lines.append(doctor_says())
+	if left != "" or says != DOCTOR_DAY:
+		lines.append(says)
 	say("\n".join(lines), 10.0, true)
 
 
@@ -1542,22 +1559,32 @@ func _worst_for_doctor() -> String:
 	# "A ball holed your lung." at the doctor's): a ball the field called the heart is the heart here too.
 	if hit_heart():
 		found.append(["A ball went into your heart. The doctor got it out; he says no man should have lived through it.", "your heart"])
-	if not p.lung_damage.is_empty():
+	# The head (#2057, the #2051 playtest: "Hit in the head. It's in your head. Your skull's broken." and the card
+	# named only the gut and the leg).
+	if hit_in(&"brain") and said_at_hit("in your head"):
+		found.append(["A ball went into your head. The doctor got it out; he can't say how you came round.", "your head"])
+	elif _skull_broken() and said_at_hit("skull"):
+		found.append(["Your skull's broken. The doctor's bound your head.", "your broken skull"])
+	# Only what the screen named as it hit you (#2057: "He's seen to the lung and your broken back too" after a
+	# heart ball whose line said neither).
+	if not p.lung_damage.is_empty() and said_at_hit("lung"):
 		found.append(["A ball holed your lung. The doctor's sealed it; every breath tells you where.", "the lung"])
-	if p.gut_seconds >= 0.0:
+	if p.gut_seconds >= 0.0 and said_at_hit("gut"):
 		found.append(["You were gut-shot. The doctor's sewn the gut shut.", "the gut"])
-	if p.neck_seconds >= 0.0:
+	if p.neck_seconds >= 0.0 and said_at_hit("throat"):
 		found.append(["Your throat was torn. The doctor's stitched it.", "the throat"])
-	if p.broken.has(&"cervical_spine"):
+	if p.broken.has(&"cervical_spine") and (said_at_hit("neck's broken") or said_at_hit("can't move")):
 		found.append(["Your neck's broken. The doctor's braced it.", "your broken neck"])
-	if p.broken.has(&"thoracic_spine") or p.broken.has(&"lumbar_spine"):
+	var back := (p.broken.has(&"thoracic_spine") or p.broken.has(&"lumbar_spine")) and said_at_hit("back's broken")
+	var cord := p.legs_paralysed() and said_at_hit("feel your legs")
+	if back:
 		# (#1980: "He's seen to your broken back too", then "You can't feel your legs": the cord's said.)
-		if p.legs_paralysed():
+		if cord:
 			found.append(["Your back's broken, and the cord in it: you can't feel your legs. The doctor's strapped you to a board.",
 					"your broken back"])
 		else:
 			found.append(["Your back's broken. The doctor's strapped you to a board.", "your broken back"])
-	elif p.legs_paralysed():
+	elif cord:
 		found.append(["The ball hurt the cord in your back: you can't feel your legs.", "the cord in your back"])
 	if p.blood_loss() > 0.35:
 		found.append(["You came in near bled white. The doctor says another minute and you'd not have.", "the blood you lost"])
@@ -1569,6 +1596,35 @@ func _worst_for_doctor() -> String:
 	if rest.is_empty():
 		return String(found[0][0])
 	return "%s He's seen to %s too." % [String(found[0][0]), _and_list(rest)]
+
+
+## Did a hit line since the doctor last saw you say `part` (#2057)? With no hit line said at all (a fall, a blast, the
+## state set by a test), what's on you is all there is to go by: yes.
+func said_at_hit(part: String) -> bool:
+	if hit_said.is_empty():
+		return true
+	for w: String in hit_said:
+		if w.contains(part):
+			return true
+	return false
+
+
+## A ball of yours, not yet doctored, touched `organ` (the wound record's hits).
+func hit_in(organ: StringName) -> bool:
+	for w: Dictionary in wounds:
+		if w.get("doctored", false):
+			continue
+		for h: Dictionary in w.get("hits", []):
+			if StringName(anatomy.structure(h.get("id", &"")).get(&"organ", "")) == organ:
+				return true
+	return false
+
+
+func _skull_broken() -> bool:
+	for bone: StringName in physiology.broken:
+		if String(bone).begins_with("skull"):
+			return true
+	return false
 
 
 ## What the patching did: every bleed tied off and bound, the belts off, a holed lung sealed, the
@@ -1636,7 +1692,11 @@ func _tell_slow(legs: bool) -> void:
 			var b := String(bone)
 			if b.begins_with("femur") or b.begins_with("tibia") or b.begins_with("patella") or b == "pelvis_bone":
 				broken_leg = true
-		why = "Your leg's broken: you can only hobble." if broken_leg else "Your leg won't hold you: you can only hobble."
+		# The hip by its name (#2057, the #2051 playtest: "Your hip's broken." at the hit, then "Your leg's broken").
+		var hip := p.broken.has(&"pelvis_bone") and not p.broken.keys().any(func(b: StringName) -> bool:
+				return String(b).begins_with("femur") or String(b).begins_with("tibia") or String(b).begins_with("patella"))
+		why = ("Your hip's broken: you can only hobble." if hip else "Your leg's broken: you can only hobble.") if broken_leg \
+				else "Your leg won't hold you: you can only hobble."
 	elif p.shock() > 0.5:
 		why = "You're weak from the blood you've lost: you can't go fast."
 	elif p.leg_strength() < 0.6:
@@ -1644,7 +1704,9 @@ func _tell_slow(legs: bool) -> void:
 	slow_why = why
 	if why == "":
 		_slow_told = ""
-	elif why != _slow_told and player.get_horizontal_speed() > 0.05 and p.is_conscious():
+	elif why != _slow_told and p.is_conscious() and (not legs or player.get_horizontal_speed() > 0.05):
+		# Legs gone, said as they go (#2057, the #2051 playtest: the hobble line 15-103 s after the break, when you
+		# first tried to walk); a limp or the weakness, when you move.
 		_slow_told = why
 		say(why, 3.0)
 
@@ -1692,8 +1754,15 @@ func mend_hours(hours: float) -> void:
 ## The doctor's word on how long (#1980, the #1975 playtest: "you'll be right in a day", then "You can't
 ## feel your legs: you can only drag yourself"): the cord joins half way through the day's mending
 ## (`mend_hours`, Physiology.mend), so a man who can't feel his legs is told when they come back.
+const DOCTOR_DAY := "The doctor says you'll be right in a day."
+const DOCTOR_BAD := "He says to go easy: he'd not have bet on you."
+
+
 func doctor_says() -> String:
 	var p := physiology
+	# "Right in a day" only for what's small (#2057, the #2051 playtest: after a heart ball): a wound the doctor
+	# names (`_worst_for_doctor`) he doesn't promise you a day for.
+	var bad := _worst_for_doctor() != ""
 	var back: PackedStringArray = []  # what comes back as the bones knit and the cord joins (mend, half way)
 	if p.legs_paralysed():
 		back.append("feel your legs")
@@ -1708,10 +1777,10 @@ func doctor_says() -> String:
 	if arms:
 		back.append("hold a gun in that hand")  # (#1980's playtest: "right in a day", then "You can't hold the gun")
 	if back.is_empty():
-		return "The doctor says you'll be right in a day."
+		return DOCTOR_BAD if bad else DOCTOR_DAY
 	var what := back[0] if back.size() == 1 else ", ".join(back.slice(0, back.size() - 1)) + " and " + back[-1]
-	return "The doctor says you'll %s again in %d hours, and be right in a day." % [what, roundi(RECOVER_HOURS * 0.5)] \
-			+ (" Till then you drag yourself." if p.legs_paralysed() else "")
+	return "The doctor says you'll %s again in %d hours%s." % [what, roundi(RECOVER_HOURS * 0.5), "" if bad else ", and be right in a day"] \
+			+ (" Till then you drag yourself." if p.legs_paralysed() else "") + (" " + DOCTOR_BAD if bad else "")
 
 
 ## What you still carry, in a line ("" if nothing much).
@@ -1817,8 +1886,48 @@ func down_line() -> String:
 	var by: Variant = last_hurt.get("by")
 	if last_hurt.get("kind") == &"ball":
 		var who := _name_of(by as Node) if by is Node and is_instance_valid(by) else ""
-		return ("%s's ball. %s" % [who, words]) if who != "" and who != "Somebody" else "A ball. %s" % words
+		words = ("%s's ball. %s" % [who, words]) if who != "" and who != "Somebody" else "A ball. %s" % words
+	# Gone under long after it (#2057, the #2051 playtest: "Lew's ball. Hit in the shin." for a black-out 28 s on):
+	# what put you under, then the last hit.
+	if down_cause != "" and last_hurt.has("t") and _throb_t - float(last_hurt.t) > LATE_DOWN_S:
+		return "%s The last hit: %s" % [String(BLACKOUT_WHY.get(down_cause, "")), words]
 	return words
+
+
+## A black-out this long (s) after the last hit isn't that hit's: `down_line` says what it was.
+const LATE_DOWN_S := 5.0
+
+
+## Why you'd be out now: "head" (concussed), "breath", "blood", "pain", or "" (none of those).
+func blackout_cause() -> String:
+	var p := physiology
+	var t := p.tuning
+	if p.concussion > 0.0:
+		return "head"
+	if p.oxygen <= t.faint_oxygen:
+		return "breath"
+	if p.blood_loss() >= t.unconscious_at_loss:
+		return "blood"
+	if p.felt_pain() >= t.pain_faint:
+		return "pain"
+	return ""
+
+
+## "The pain's too much. You black out."
+static func blackout_line(cause: String) -> String:
+	var why := String(BLACKOUT_WHY.get(cause, ""))
+	return BLACKED_OUT if why == "" else "%s %s" % [why, BLACKED_OUT]
+
+
+## The pain coming on toward a faint, said once before it (#2057: the black-out came with no warning).
+func _pain_near_step() -> void:
+	var p := physiology
+	var near := p.felt_pain() >= p.tuning.pain_faint * PAIN_NEAR
+	if near and not _pain_near_told and p.alive:
+		_pain_near_told = true
+		say(PAIN_NEAR_LINE, 4.0)
+	elif not near and p.felt_pain() < p.tuning.pain_faint * PAIN_NEAR * 0.8:
+		_pain_near_told = false
 
 
 ## Who fired the ball that just hit you (Ballistics' deed, after take_bullet): into the record.

@@ -140,10 +140,12 @@ func _set_up() -> void:
 	hideout = h
 	_made.append(h)
 	h.alarm_t = 0.0  # (no alarm called: it's over)
+	h.quiet_deaths = true  # (dead before you came: not said)
 	for g: Dictionary in h.crew:
 		var man := g.man as HumanBody
 		if is_instance_valid(man) and man.physiology.alive:
 			man.physiology._die(&"heart")
+	h.quiet_deaths = false
 	var down := String(opts.get("kett", "")) == NoJusticeHideout.DOWN_OUTSIDE or "--down" in OS.get_cmdline_user_args()
 	if down:
 		h.kett.global_position = h._shack_door(5.0) + Vector3(1.5, 0.05, 0.0)
@@ -244,9 +246,10 @@ func _physics_process(delta: float) -> void:
 		return
 	if answer == "" and state in [&"barred", &"down", &"in", &"knife"] or state == &"horses":
 		_aid_step(p, delta)
-	if ending == "" and state in [&"barred", &"down", &"in", &"knife", &"ask"]:
+	if state in TEND_STATES:
 		_kett_tend_step(p, delta)
 		_kett_dying_step(p)
+	_kett_out_cold_step(p)
 	_store_step(p)
 	_bound_step()
 	_warning_step()
@@ -255,6 +258,7 @@ func _physics_process(delta: float) -> void:
 	match state:
 		&"barred":
 			_barred_step(p)
+			_door_clear_step(p, delta)
 		&"down":
 			if _flat(p.global_position, kett.global_position) < float(data.get("down_near_m", 4.0)):
 				_surrender()
@@ -275,6 +279,13 @@ func _physics_process(delta: float) -> void:
 		&"jail":
 			_jail_step(p)
 		&"after":
+			# A body on your shoulder (#2057, the #2051 playtest: "It's over" and then the ride's card with Kett dead in your
+			# arms, "E: put him down" still up in town): nothing goes on till he's down.
+			if _carry_hold(p, delta):
+				return
+			if _over_text != "":
+				prompt(_over_text, 6.0)
+				_over_text = ""
 			# The script's jail.kett as the cell shuts (Joe has no word here in it), once the lock-up's card is down
 			# (#2007: said under the card, it was gone before you could read it).
 			if ending == ARREST and StoryState.has_fact("nojustice.jail") and not _spoken.has("jail_kett"):
@@ -288,7 +299,12 @@ func _physics_process(delta: float) -> void:
 				return
 			if ending == REVENGE and not _spoken.has("over"):
 				_spoken["over"] = t
-				prompt(String(_prompts().get(REVENGE, "")), 6.0)
+				# His death named (#2057: he bled out after the ending, and only "It's over. The bodies are left..." came).
+				var over := String(_prompts().get(REVENGE, ""))
+				if _death_line == "" and not kett.physiology.alive:
+					_death_line = kett_dead_words()
+					over = _death_line + " " + over
+				prompt(over, 6.0)
 				state_t = 0.0
 			if state_t > float(data.get("after_s", 8.0)) * _pace():
 				_kett_saw_joe()  # (again at the end: cut down, he can die after the ending's called)
@@ -450,6 +466,8 @@ func _on_kick(info: Dictionary) -> void:
 	var share := kick_share(float(info.get("speed", 0.0)))
 	var leaf := door_leaf()
 	var r: Dictionary = info.get("door", {})
+	# On the leaf itself, or beside it (#2057, the #2051 playtest: "The bar holds. Again." for a kick on the batten by it).
+	var on_leaf := not r.is_empty()
 	if r.is_empty() and leaf != null and leaf.kick != null and not leaf.kick.burst:
 		# On the jamb, the trim, a piece by it: the boot drives the door all the same.
 		var p0 := player()
@@ -465,10 +483,13 @@ func _on_kick(info: Dictionary) -> void:
 	elif kicks == 3 and not door_open():
 		_say_again(kett, "kicked")  # (#1882's playtest: he went quiet after the first kick)
 	if not door_open():
-		if kicks == 2 or (hold > 0.7 and not _gives_told):
-			if hold > 0.7:
-				_gives_told = true
-				_say_again(kett, "going")
+		var going := hold > 0.7 and not _gives_told
+		if going:
+			_gives_told = true
+			_say_again(kett, "going")
+		if not on_leaf:
+			prompt(String(_prompts().get("holds_off", "That's beside the door. Look square on it, then F.")), 2.5)
+		elif kicks == 2 or going:
 			prompt(String(_prompts().get("holds", "")), 2.5)
 		return
 	var p := player()
@@ -514,7 +535,7 @@ func joe_clear_doorway(p: Player, delta: float) -> void:
 			joe_brain.held = _joe_was_held
 		return
 	var you_in := hideout.in_shack(p.global_position) or _in_doorway(p.global_position)
-	if not you_in or joe_down() or not joe.physiology.is_conscious() or not _in_doorway(joe.global_position):
+	if not you_in or joe_down() or not joe.physiology.is_conscious() or not joe_in_the_way():
 		_joe_door_t = 0.0
 		return
 	_joe_door_t += delta
@@ -530,6 +551,14 @@ func joe_clear_doorway(p: Player, delta: float) -> void:
 	joe_brain.held = true
 	_joe_clearing = float(data.get("joe_door_walk_s", 5.0))
 	_note("Joe out of the doorway")
+
+
+## Joe in the doorway, or just inside it (#2057, the #2051 playtest: walking out with Kett, ~60 s stuck behind Joe stood
+## a step inside the door, past `_in_doorway`'s depth): within `joe_door_in_m` of the door's inside.
+func joe_in_the_way() -> bool:
+	if _in_doorway(joe.global_position):
+		return true
+	return hideout.in_shack(joe.global_position) and _flat(joe.global_position, hideout._shack_door(-0.5)) < float(data.get("joe_door_in_m", 1.3))
 
 
 var _joe_door_t := 0.0
@@ -829,9 +858,13 @@ func _answered(how: String) -> void:
 		_go(&"stop")
 	else:
 		_stab_t = 0.4 * _pace()
+		_down_at_knife = kett.limp or kett.prone or not kett.physiology.is_conscious()
 		if how == "shake":
-			_say_once(joe, "shake")  # "Go outside, Harlan." (no_justice.json cabin.shake)
-			_stab_t += _gap(line_preview("shake"))
+			# "Go outside, Harlan." in the shack (no_justice.json cabin.shake); outside already, `shake_open` (#2057, the
+			# #2051 playtest: said by the fire in the open).
+			var beat := "shake" if hideout.in_shack(kett.global_position) and forced_by != "down" else "shake_open"
+			_say_once(joe, beat)
+			_stab_t += _gap(line_preview(beat))
 		_go(&"revenge")
 
 
@@ -896,6 +929,76 @@ func _out_cold_way(p: Player, delta: float) -> void:
 		prompt(String(_prompts().get("take_out_cold", "")), 5.0)
 
 
+## The states your hands may be on Kett's wound in (#2057, the #2051 playtest: E held on his thigh 10 s after the
+## ending and nothing changed or was said): all but the knife's, the walk to the horses (its own, `_kett_watch`) and on.
+const TEND_STATES: Array[StringName] = [&"barred", &"down", &"in", &"knife", &"ask", &"stop", &"after", &"closing"]
+## Kett was down when Joe's knife came (`_revenge_step` cuts on to his neck).
+var _down_at_knife := false
+## "It's over" kept back while you carry a body (`_carry_hold`), said once he's down.
+var _over_text := ""
+var _carry_told_t := -INF
+var _kett_awake_was := true
+
+
+## A man on your shoulder at the ending's close (#2057): the act waits and says so (every `carry_told_s`) till you've
+## put him down. True while it waits.
+func _carry_hold(p: Player, _delta: float) -> bool:
+	if p.carry == null or not p.carry.carrying():
+		return false
+	var dead := ""
+	var who: HumanBody = p.carry.him
+	if who != null and is_instance_valid(who) and not who.physiology.alive:
+		dead = "carry_dead"
+	if _carry_told_t < 0.0 or t - _carry_told_t > float(data.get("carry_told_s", 8.0)) * _pace() and (p.wounds == null or p.wounds.line_left_s() <= 0.0):
+		_carry_told_t = t
+		prompt(String(_prompts().get(dead if dead != "" else "carry_down", "Put him down first: tap E.")), 5.0)
+	state_t = 0.0
+	return true
+
+
+## Kett going out cold, said as it happens (#2057, the #2051 playtest: out cold for a minute and nothing said, his own
+## last line up 9 s after; Pete's "he'll not last long" was): that he's out, and if he's bleeding his life away, so,
+## and what your hands can do. The hideout's "dying" line isn't said again after it.
+func _kett_out_cold_step(_p: Player) -> void:
+	var awake := kett.physiology.is_conscious() or not kett.physiology.alive
+	if awake or not _kett_awake_was or state in [&"revenge", &"ride", &"jail", &"home", &"in_town"] or ending == REVENGE:
+		_kett_awake_was = awake
+		return
+	_kett_awake_was = false
+	var key := "kett_out_cold"
+	if not kett_aided and (kett.physiology.total_bleed_rate() >= float(data.get("kett_bleeding_mls", 2.0)) \
+			or NoJusticeHideout.dies_within(kett, float(data.get("kett_dying_s", 60.0)) * 3.0)):
+		key = "kett_out_cold_inside" if _hands().only_inside() else "kett_out_cold_bleeding"
+		kett.set_meta(&"dying_told", true)
+	prompt(String(_prompts().get(key, "Kett's out cold.")), 6.0)
+	_note("Kett out cold: told (%s)" % key)
+
+
+## The burst door's leaf lying across the way in (#2057, the #2051 playtest: "The door's open. Go in." and 50 s stuck
+## on it): pushed back to its wall as you come into the doorway against it, as a shoulder would.
+func _door_clear_step(p: Player, delta: float) -> void:
+	var leaf := _leaf
+	if leaf == null or leaf.kick == null or not leaf.kick.burst or not is_instance_valid(shack):
+		_door_push_t = 0.0
+		return
+	if leaf.deg >= leaf.max_deg - 2.0 or _flat(p.global_position, hideout._shack_door(0.0)) > float(data.get("door_push_m", 1.4)):
+		_door_push_t = 0.0
+		return
+	_door_push_t += delta
+	if _door_push_t < float(data.get("door_push_s", 0.8)):
+		return
+	_door_push_t = 0.0
+	leaf.pose(leaf.max_deg)
+	leaf.target = leaf.max_deg
+	for m in leaf.members:
+		if is_instance_valid(m):
+			Sight.changed(m, true)
+	_note("the burst door pushed back to the wall")
+
+
+var _door_push_t := 0.0
+
+
 ## Joe's spot stepped back from Kett (#1848: [1.6, 0.8] was the doorway's jamb, and he stood in it):
 ## inside the front wall, clear of the doorway, on the side he's already on.
 func _joe_back_spot() -> Vector3:
@@ -954,6 +1057,10 @@ func _revenge_step(p: Player, delta: float) -> void:
 	if _stab_t > 0.0:
 		return
 	var down := kett.limp or not kett.physiology.is_conscious() or not kett.physiology.alive
+	# Down already when the knife came (#2057, the #2051 playtest: out cold, Joe made no cut, said "Get the horses." and
+	# Kett lived on to bleed out on your shoulder): on to the slash across his neck.
+	if _down_at_knife and kett.physiology.alive:
+		down = false
 	if down or stabs >= int(sd.get("most", 7)):
 		_done_t = t
 		_note("Kett down after %d cuts (%s)" % [stabs, kett.physiology.describe()])
@@ -1191,7 +1298,7 @@ func claims_use(p: Player) -> bool:
 		return true
 	if not done and state == &"horses" and _kett_wont and _by_kett_wound(p) and (p.carry == null or not p.carry.carrying()):
 		return true  # (#1957: your hands on Kett's wound before the ride)
-	if not done and ending == "" and kett != null and is_instance_valid(kett) and (kett.limp or kett.prone) \
+	if not done and state in TEND_STATES and kett != null and is_instance_valid(kett) and (kett.limp or kett.prone) \
 			and not kett_aided and _hands().by_him(p, float(data.get("aid_reach_m", 2.0))) and (p.carry == null or not p.carry.carrying()):
 		return true  # (#1980: before it's ended, down and bleeding)
 	return not done and answer == "" and joe != null and is_instance_valid(joe) and joe_down() and _by_joe(p)
@@ -1533,10 +1640,15 @@ func _end(how: String, yours := false) -> void:
 		fact("nojustice.bodies", "left")
 	if how == OUTSIDE and yours and joe.physiology.is_conscious() and not hideout._spoken.has("mine"):
 		_say_once(joe, "mine")
+	var carried := player() != null and player().carry != null and player().carry.carrying() and how != ARREST
 	if how != REVENGE:
 		var said := String(_prompts().get(how, ""))
 		if _death_line != "" and how in [OUTSIDE, MURDER]:
 			said = _death_line + " " + String(_prompts().get("over", "It's over."))
+		if carried:
+			# (#2057: "It's over" not said with a body on your shoulder; said once he's down.)
+			_over_text = said if _death_line == "" else String(_prompts().get("over", "It's over."))
+			said = _death_line
 		prompt(said, 6.0)
 	elif _death_line != "":
 		prompt(_death_line, 6.0)
@@ -1855,7 +1967,18 @@ func _kett_aid_step(p: Player, delta: float) -> void:
 ## Before it's ended (#1980: tended at the shack, before the door, nothing on the screen): your hands on
 ## him whenever he's down and bleeding, not just on the walk to the horses.
 func _kett_tend_step(p: Player, delta: float) -> void:
-	if kett_aided or not kett.physiology.alive or not (kett.limp or kett.prone) or kett.rising:
+	var down := kett.physiology.alive and (kett.limp or kett.prone) and not kett.rising
+	var by := down and not kett_aided and _hands().wound() != &"" and _hands().by_him(p, float(data.get("aid_reach_m", 2.0))) \
+			and (p.carry == null or not p.carry.carrying())
+	# What E does by his wound (#2057, the #2051 playtest: only "E: take him up" was up, so holding E to press on it
+	# wasn't to be guessed): both, in the key's hint; the carry's own hint held off while it's up.
+	if by:
+		kett.set_meta(&"carry_hint", false)
+		if p.wounds and p.input_enabled:
+			p.wounds.hint(String(_prompts().get("kett_e", "E: tap to take him up, hold to press on his wound")), 0.6)
+	elif kett.has_meta(&"carry_hint"):
+		kett.remove_meta(&"carry_hint")
+	if kett_aided or not down:
 		return
 	_kett_aid_step(p, delta)
 
@@ -2063,7 +2186,7 @@ func _close() -> void:
 func _closing_step(p: Player, delta: float) -> void:
 	if joe.physiology.is_conscious() and not joe.limp:
 		joe_brain.turn_toward(p.camera.global_position, delta)
-	if t < _next_t:
+	if t < _next_t or _carry_hold(p, delta):
 		return
 	while not _closing.is_empty():
 		var beat := String(_closing.pop_front())
@@ -2149,6 +2272,8 @@ func _jail_building() -> Node3D:
 func _at_home() -> void:
 	var jd: Dictionary = data.get("jail", {})
 	var p := player()
+	if p.carry != null and p.carry.carrying():
+		p.carry.drop(&"ride")  # (never into town with a man on you: `_carry_hold` keeps the card till he's down)
 	var door := _jail_local(jd.get("door", [5.49, -0.6]))
 	var at := _jail_local(jd.get("you", [5.49, -7.0]))
 	p.global_position = at + Vector3.UP * 0.1
