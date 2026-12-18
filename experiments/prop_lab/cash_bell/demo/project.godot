@@ -1,0 +1,9 @@
+config_version=5
+[application]
+config/name="Salt Creek | Bell's Barber & Bathhouse"
+run/main_scene="res://bench.tscn"
+[display]
+window/size/viewport_width=1440
+window/size/viewport_height=900
+[rendering]
+renderer/rendering_method="gl_compatibility"

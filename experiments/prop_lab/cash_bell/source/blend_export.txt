@@ -1,0 +1,101 @@
+from form import *
+import bpy, sys, json, struct, os
+from mathutils import Vector
+B=bpy.data
+bpy.ops.wm.read_factory_settings(use_empty=True)
+S=bpy.context.scene
+S.unit_settings.system='METRIC'
+S.unit_settings.scale_length=1
+mat=B.materials.new('Dressing case | walnut, gilt, marble and glass')
+mat.use_nodes=True
+T=mat.node_tree; N=T.nodes; link=T.links.new
+bs=N.get('Principled BSDF')
+imgs=[]
+for i,t in enumerate(('albedo','orm')):
+ p=dest/('dressing_case_'+t+'.png')
+ im=B.images.load(str(p));imgs.append(p.read_bytes())
+ im.colorspace_settings.name='Non-Color' if i else 'sRGB'
+ im.pack();im.filepath='//'+p.name
+ tex=N.new('ShaderNodeTexImage');tex.location=(-740,300-i*380);tex.image=im
+ tex.label=['sRGB | hand-painted oil','Linear | occlusion / roughness / metallic'][i]
+ if not i: link(tex.outputs[0],bs.inputs['Base Color'])
+ else:
+  sep=N.new('ShaderNodeSeparateColor');sep.location=(-360,-100);link(tex.outputs[0],sep.inputs[0]);link(sep.outputs[1],bs.inputs['Roughness']);link(sep.outputs[2],bs.inputs['Metallic'])
+  ao=B.node_groups.new('glTF Material Output','ShaderNodeTree')
+  ao.interface.new_socket(name='Occlusion',in_out='INPUT',socket_type='NodeSocketFloat')
+  node=N.new('ShaderNodeGroup');node.node_tree=ao;node.location=(-120,-440)
+  link(sep.outputs[0],node.inputs['Occlusion'])
+def model(lod):
+ gl={'asset':{'version':'2.0','generator':'Salt Creek | Barber & Bathhouse'},'scene':0,'scenes':[{'nodes':[]}],'nodes':[],'meshes':[],'materials':[{'name':'No. 4 | walnut, marble and silver','pbrMetallicRoughness':{'baseColorTexture':{'index':0},'metallicRoughnessTexture':{'index':1}},'occlusionTexture':{'index':1}}],'textures':[{'source':0},{'source':1}],'images':[],'bufferViews':[],'accessors':[]}
+ data=bytearray()
+ def view(arr):
+  gl['bufferViews'].append({'buffer':0,'byteOffset':len(data),'byteLength':len(arr)})
+  data.extend(arr);data.extend(bytes(-len(data)%4))
+  return len(gl['bufferViews'])-1
+ def acc(arr,kind):
+  arr=np.asarray(arr,'<u2' if kind=='SCALAR' else '<f4')
+  d={'bufferView':view(arr.tobytes()),'componentType':5123 if kind=='SCALAR' else 5126,'count':len(arr),'type':kind}
+  if kind=='VEC3':d.update(min=arr.min(0).tolist(),max=arr.max(0).tolist())
+  gl['accessors'].append(d);return len(gl['accessors'])-1
+ for i,img in enumerate(imgs):gl['images'].append({'bufferView':view(img),'mimeType':'image/png','name':['dressing_case_albedo','dressing_case_orm'][i]})
+ for j,name in enumerate(forms):
+  if j==0:
+   parts=build(lod);mapping=pack()
+  v,f,uv,smooth=uvdata(parts[name],mapping)
+  shift=pivot[name]/1000
+  v-=shift
+  grain=forms[name]
+  mesh=B.meshes.new(name)
+  mesh.from_pydata([(x,-z,y) for x,y,z in v],[],f)
+  assert not mesh.validate()
+  mesh.update()
+  obj=B.objects.new(name,mesh);S.collection.objects.link(obj);mesh.materials.append(mat)
+  obj.location=(shift[0],-shift[2],shift[1])
+  if grain:
+   obj['grain_axis']=grain
+   marker=(v.min(0)+v.max(0))*.5
+   tag=B.objects.new('Grain_'+grain,None);S.collection.objects.link(tag);tag.parent=obj
+   tag.location=(marker[0],-marker[2],marker[1]);tag.empty_display_size=.04
+   tag['axis']=grain
+  layer=mesh.uv_layers.new(name='Atlas')
+  for p in mesh.polygons:
+   p.use_smooth=bool(smooth[p.index])
+   for k,(u,w) in zip(p.loop_indices,uv[p.index]):layer.data[k].uv=(u/2048,1-w/2048)
+  mesh.update();mesh.calc_loop_triangles()
+  norm=[c.vector.copy() for c in mesh.corner_normals]
+  attrs=[];indices=[];look={}
+  for tri in mesh.loop_triangles:
+   for k in tri.loops:
+    idx=mesh.loops[k].vertex_index
+    x,y,z=norm[k];u,w=layer.data[k].uv
+    record=(*v[idx],x,z,-y,u,1-w)
+    if record not in look:look[record]=len(attrs);attrs.append(record)
+    indices.append(look[record])
+  ar=np.asarray(attrs)
+  gl['meshes'].append({'name':name,'primitives':[{'attributes':{'POSITION':acc(ar[:,:3],'VEC3'),'NORMAL':acc(ar[:,3:6],'VEC3'),'TEXCOORD_0':acc(ar[:,6:],'VEC2')},'indices':acc(indices,'SCALAR'),'material':0}]})
+  ix=len(gl['nodes'])
+  gl['scenes'][0]['nodes'].append(ix)
+  node={'name':name,'mesh':j,'translation':shift.tolist()}
+  gl['nodes'].append(node)
+  if grain:
+   node.update(children=[ix+1],extras={'grain_axis':grain})
+   gl['nodes'].append({'name':'Grain_'+grain,'translation':marker.tolist()})
+  print(name,len(indices)//3)
+  if lod:
+   if grain:B.objects.remove(tag,do_unlink=True)
+   B.objects.remove(obj,do_unlink=True);B.meshes.remove(mesh)
+ gl['buffers']=[{'byteLength':len(data)}]
+ js=json.dumps(gl,separators=(',',':')).encode()
+ js+=b' '*(-len(js)%4)
+ (dest/('dressing_case'+('_LOD1' if lod else '')+'.glb')).write_bytes(struct.pack('<4s4I',b'glTF',2,28+len(js)+len(data),len(js),0x4e4f534a)+js+struct.pack('<II',len(data),0x004e4942)+data)
+model(1);model(0)
+for screen in B.screens:
+ for area in screen.areas:
+  if area.type=='VIEW_3D':
+   sp=area.spaces.active
+   sp.shading.type='SOLID';sp.shading.color_type='TEXTURE';sp.overlay.show_overlays=False
+   sp.region_3d.view_distance=4.1;sp.region_3d.view_location=(0,0,1.07);sp.region_3d.view_rotation=Vector((-.4,1,-.21)).to_track_quat('-Z','Y')
+bpy.context.preferences.filepaths.save_version=0
+bpy.ops.wm.save_as_mainfile(filepath=str(dest/'dressing_case.blend'),relative_remap=False)
+print('Saved',flush=True)
+sys.stdout.flush();os._exit(0)

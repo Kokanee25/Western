@@ -1,0 +1,285 @@
+{
+ "id": "copper_rivets",
+ "counts": [
+  2288
+ ],
+ "size": [
+  1.291265231886673,
+  0.010529221451563653,
+  0.48682
+ ],
+ "min": [
+  -0.645365231886673,
+  0.4447353892742182,
+  -0.24341
+ ],
+ "parts": {
+  "rivet_far_01": "",
+  "rivet_far_02": "",
+  "rivet_far_03": "",
+  "rivet_far_04": "",
+  "rivet_far_05": "",
+  "rivet_far_06": "",
+  "rivet_far_07": "",
+  "rivet_far_08": "",
+  "rivet_far_09": "",
+  "rivet_far_10": "",
+  "rivet_far_11": "",
+  "rivet_far_12": "",
+  "rivet_far_13": "",
+  "rivet_far_14": "",
+  "rivet_far_15": "",
+  "rivet_far_16": "",
+  "rivet_far_17": "",
+  "rivet_far_18": "",
+  "rivet_far_19": "",
+  "rivet_far_20": "",
+  "rivet_far_21": "",
+  "rivet_far_22": "",
+  "rivet_near_01": "",
+  "rivet_near_02": "",
+  "rivet_near_03": "",
+  "rivet_near_04": "",
+  "rivet_near_05": "",
+  "rivet_near_06": "",
+  "rivet_near_07": "",
+  "rivet_near_08": "",
+  "rivet_near_09": "",
+  "rivet_near_10": "",
+  "rivet_near_11": "",
+  "rivet_near_12": "",
+  "rivet_near_13": "",
+  "rivet_near_14": "",
+  "rivet_near_15": "",
+  "rivet_near_16": "",
+  "rivet_near_17": "",
+  "rivet_near_18": "",
+  "rivet_near_19": "",
+  "rivet_near_20": "",
+  "rivet_near_21": "",
+  "rivet_near_22": ""
+ },
+ "atlas": 1024,
+ "pivots": {
+  "rivet_far_01": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_far_02": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_far_03": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_far_04": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_far_05": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_far_06": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_far_07": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_far_08": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_far_09": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_far_10": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_far_11": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_far_12": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_far_13": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_far_14": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_far_15": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_far_16": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_far_17": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_far_18": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_far_19": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_far_20": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_far_21": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_far_22": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_near_01": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_near_02": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_near_03": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_near_04": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_near_05": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_near_06": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_near_07": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_near_08": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_near_09": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_near_10": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_near_11": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_near_12": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_near_13": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_near_14": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_near_15": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_near_16": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_near_17": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_near_18": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_near_19": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_near_20": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_near_21": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "rivet_near_22": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ }
+}
