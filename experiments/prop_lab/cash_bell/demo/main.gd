@@ -291,7 +291,6 @@ func counter():
  item("neck_duster",Vector3(-.281,h,.107))
  item("folded_towels",Vector3(-.468,h,.089),0).scale=Vector3(.91,1,.9)
  item("hair_brush",Vector3(-.153,h,.113),-6)
- item("opening_day",Vector3(.162,h,.102),-8)
  item("brass_nail",Vector3(.25,1.368,.101),0)
  item("hair_clipping",Vector3(.26,1.298,.111),-4).rotation.z=.046
  for i in 4:
@@ -320,7 +319,7 @@ func counter():
  view("Cash Bell's counter",Vector3(.036,1.382,1.408),Vector3(0,1.005,.175),39)
  view("Saturday's book",Vector3(-.251,1.272,.493),Vector3(-.270,.881,.248),34)
  view("Forgotten ring",Vector3(.074,.991,.491),Vector3(.023,.871,.282),28)
- view("Opening day",Vector3(.197,1.01,.461),Vector3(.155,.945,.11),32)
+ view("Ten cents a shave",Vector3(-.111,1.119,.366),Vector3(-.11,.863,.258),32)
  view("The clipping",Vector3(.161,1.3,.548),Vector3(.251,1.28,.093),38)
  view("On the shelf",Vector3(-.318,1.228,.514),Vector3(-.433,1.158,.102),32)
  view("The velvet case",Vector3(.335,1.108,.555),Vector3(.311,.888,.275),28)

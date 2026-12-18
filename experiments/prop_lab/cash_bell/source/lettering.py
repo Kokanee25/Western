@@ -104,7 +104,7 @@ def draw(key,W,H):
  elif key=='photo':
   rule(1.8,2,bronze if False else gold,.5)
   iw,ih=int(w*D*.88),int(H*D*.86)
-  photo=subprocess.check_output(['ffmpeg','-v','error','-i',str(Path(__file__).parent/'cash.png'),'-vf',f'scale={iw}:{ih}:flags=lanczos','-f','rawvideo','-pix_fmt','rgb24','-'])
+  photo=subprocess.check_output(['ffmpeg','-v','error','-i',str(Path(__file__).parent/'opening_day_game.png'),'-vf',f'scale={iw}:{ih}:flags=lanczos','-f','rawvideo','-pix_fmt','rgb24','-'])
   canvas.paste(Image.frombytes('RGB',(iw,ih),photo),xy(6,4))
   word('C. BELL   1879',50,93.6,65,3.2,ink,True,1.12)
  elif key=='notice':

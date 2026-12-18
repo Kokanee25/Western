@@ -31,23 +31,25 @@ Wall planks, door leaves, floor, mirror surround, ember bed, lighting and camera
 
 ## Story decisions to check
 
-Cash’s shop portrait is an original fictional image made with built-in OpenAI image generation. See [the insert](source/cash.png) and [the exact prompt](source/portrait-prompt.txt). The shopfront is an interpretation. The 1878 inscription in the case, the ledger appointments and debts, the lost ring, individual repairs and the barber’s verdict on the miracle tonic are inventions. Cornelius Rudd died in the year Cash arrived. The empty hotel-key cup suggests the men met. Check that story beat before treating it as canon.
+**Opening-day photograph deferred.** Leave the spot on the marble clear until the barbershop is built in-game and Cash Bell’s final character is ready. Then pose Cash in his Sunday suit outside the actual storefront, capture the scene in Godot and finish it as a warm 1879 cabinet card. Use the existing frame design and the caption “C. Bell 1879”. The draft likeness and storefront are retired. The frame recipe becomes available when the finished capture is supplied as `source/opening_day_game.png`. The original study placement was (0.162, 0.8615, 0.102) m with −8° yaw.
+
+The 1878 inscription in the case, the ledger appointments and debts, the lost ring, individual repairs and the barber’s verdict on the miracle tonic are inventions. Cornelius Rudd died in the year Cash arrived. The empty hotel-key cup suggests the men met. Check that story beat before treating it as canon.
 
 Each asset note links its measurements or the object it was fitted to. Some sizes, including small fittings, use period objects or the dimensions of their hosts as proxies. The study uses original project assets. No catalogue scans, third-party models, typefaces or stock textures are included.
 
 ## Details
 
-| [Opening day](review/view_03.jpg) | [The book](review/view_01.jpg) | [Still waiting](review/view_04.jpg) |
+| [Ten cents a shave](review/view_03.jpg) | [The book](review/view_01.jpg) | [Still waiting](review/view_04.jpg) |
 | --- | --- | --- |
-| ![Cash](review/view_03.jpg) | ![Ledger](review/view_01.jpg) | ![Miracle](review/view_04.jpg) |
+| ![Tickets and coins](review/view_03.jpg) | ![Ledger](review/view_01.jpg) | ![Miracle](review/view_04.jpg) |
 | [Case](review/view_06.jpg) | [Repair](review/view_29.jpg) | [Fire door](review/view_27.jpg) |
 | ![Presentation razor](review/view_06.jpg) | ![Handle](review/view_29.jpg) | ![Heater](review/view_27.jpg) |
 
-[Cash Bell's counter](review/view_00.jpg) · [Saturday's book](review/view_01.jpg) · [Forgotten ring](review/view_02.jpg) · [Opening day](review/view_03.jpg) · [The clipping](review/view_04.jpg) · [On the shelf](review/view_05.jpg) · [The velvet case](review/view_06.jpg) · [A clean shave](review/view_07.jpg) · [Silvering](review/view_08.jpg) · [The regulars](review/view_09.jpg) · [Mr Rudd](review/view_10.jpg) · [Tuttle's place](review/view_11.jpg) · [The Lark](review/view_12.jpg) · [The chair](review/view_13.jpg) · [Patent and adjuster](review/view_14.jpg) · [A mended arm](review/view_15.jpg) · [Headrest](review/view_16.jpg) · [Between the boards](review/view_17.jpg) · [Private bath](review/view_18.jpg) · [Brass and enamel](review/view_19.jpg) · [Privacy bolt](review/view_20.jpg) · [Hot water](review/view_21.jpg) · [Steam on silver](review/view_22.jpg) · [Bath rules](review/view_23.jpg) · [New peg](review/view_24.jpg) · [Waterline](review/view_25.jpg) · [Heater room](review/view_26.jpg) · [Firebox](review/view_27.jpg) · [Cold tank](review/view_28.jpg) · [Mended handle](review/view_29.jpg) · [Chipped rim](review/view_30.jpg) · [Shears and soap](review/view_31.jpg) · [The vent](review/view_32.jpg) · [Floating hair](review/view_33.jpg) · [A cold room](review/view_34.jpg)
+[Cash Bell's counter](review/view_00.jpg) · [Saturday's book](review/view_01.jpg) · [Forgotten ring](review/view_02.jpg) · [Ten cents a shave](review/view_03.jpg) · [The clipping](review/view_04.jpg) · [On the shelf](review/view_05.jpg) · [The velvet case](review/view_06.jpg) · [A clean shave](review/view_07.jpg) · [Silvering](review/view_08.jpg) · [The regulars](review/view_09.jpg) · [Mr Rudd](review/view_10.jpg) · [Tuttle's place](review/view_11.jpg) · [The Lark](review/view_12.jpg) · [The chair](review/view_13.jpg) · [Patent and adjuster](review/view_14.jpg) · [A mended arm](review/view_15.jpg) · [Headrest](review/view_16.jpg) · [Between the boards](review/view_17.jpg) · [Private bath](review/view_18.jpg) · [Brass and enamel](review/view_19.jpg) · [Privacy bolt](review/view_20.jpg) · [Hot water](review/view_21.jpg) · [Steam on silver](review/view_22.jpg) · [Bath rules](review/view_23.jpg) · [New peg](review/view_24.jpg) · [Waterline](review/view_25.jpg) · [Heater room](review/view_26.jpg) · [Firebox](review/view_27.jpg) · [Cold tank](review/view_28.jpg) · [Mended handle](review/view_29.jpg) · [Chipped rim](review/view_30.jpg) · [Shears and soap](review/view_31.jpg) · [The vent](review/view_32.jpg) · [Floating hair](review/view_33.jpg) · [A cold room](review/view_34.jpg)
 
 ## Asset register
 
-42 packed Blender sources and 43 GLBs. Each prop has its own 1024² albedo and linear ORM. The duckboard has two levels sharing the same atlas. The studio sheets use 1, 3 and 10 m rows and front, side, three-quarter and close columns. Camera framing changes to keep small objects legible.
+41 packed Blender sources and 42 GLBs. Each prop has its own 1024² albedo and linear ORM. The duckboard has two levels sharing the same atlas. The studio sheets use 1, 3 and 10 m rows and front, side, three-quarter and close columns. Camera framing changes to keep small objects legible.
 
 | Asset | X × Y × Z in mm | Triangles, LOD0 / LOD1 | Sheet |
 | --- | --- | --- | --- |
@@ -80,7 +82,6 @@ Each asset note links its measurements or the object it was fitted to. Some size
 | [inkpot](assets/inkpot/README.md) | 48 × 40 × 48 | 584 | [12 views](assets/inkpot/previews/sheet.jpg) |
 | [lather_brush](assets/lather_brush/README.md) | 35.2 × 89 × 35.2 | 1116 | [12 views](assets/lather_brush/previews/sheet.jpg) |
 | [neck_duster](assets/neck_duster/README.md) | 104 × 152.4 × 59.7 | 924 | [12 views](assets/neck_duster/previews/sheet.jpg) |
-| [opening_day](assets/opening_day/README.md) | 117 × 171.1 × 64 | 612 | [12 views](assets/opening_day/previews/sheet.jpg) |
 | [pencil_names](assets/pencil_names/README.md) | 112 × 20.7 × 2.4 | 788 | [12 views](assets/pencil_names/previews/sheet.jpg) |
 | [pocket_comb](assets/pocket_comb/README.md) | 86 × 4 × 28 | 1180 | [12 views](assets/pocket_comb/previews/sheet.jpg) |
 | [presentation_razor](assets/presentation_razor/README.md) | 167 × 23.3 × 13.1 | 1468 | [12 views](assets/presentation_razor/previews/sheet.jpg) |
@@ -96,6 +97,6 @@ Each asset note links its measurements or the object it was fitted to. Some size
 
 ## Rebuild and checks
 
-The source folder contains the original procedural geometry, stroke lettering, image insert, surface generator and Blender export code. Use Python 3.13 with bpy 5.3.1, NumPy, SciPy, Pillow and FFmpeg on PATH. Run `python author.py` there to write a sibling CashDetails directory. Optional positional arguments are asset IDs. Run `python verify.py` and `python reopen.py` there. The checks cover part names, applied transforms, closed oriented solids, winding, UV islands, texel density, map contents and triangle counts. The reopen test matches both packed images against the PNG files. Use `python names.py` to rebuild the shared pencil strip.
+The source folder contains the original procedural geometry, stroke lettering, surface generator and Blender export code. Use Python 3.13 with bpy 5.3.1, NumPy, SciPy, Pillow and FFmpeg on PATH. Run `python author.py` there to write a sibling CashDetails directory. Optional positional arguments are asset IDs. Run `python verify.py` and `python reopen.py` there. The checks cover part names, applied transforms, closed oriented solids, winding, UV islands, texel density, map contents and triangle counts. The reopen test matches both packed images against the PNG files. Use `python names.py` to rebuild the shared pencil strip.
 
 From the source directory run `godot --path . --script res://studio.gd -- ABSOLUTE_SOURCE_DIRECTORY` with a graphics device for the individual neutral renders. To repeat the interaction and capture test, run `godot --path demo -- ABSOLUTE_CASH_BELL_DIRECTORY ABSOLUTE_EMPTY_OUTPUT_DIRECTORY` from cash_bell. Use a debug-capable editor build so assertions run. Both arguments must be absolute paths and the destination must already exist. The test cycles every living customer, checks the return slot, tests heat and cooldown, motion, door, vent, bolt and lid, and writes all room views.

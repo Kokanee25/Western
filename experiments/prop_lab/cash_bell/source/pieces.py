@@ -192,7 +192,6 @@ def saucer():
 def dime():
  begin('coin')
  turn((0,0,0),[(0,8.6),(.1,8.95),(.25,8.95),(1.15,8.95),(1.29,8.93),(1.34,8.6),(1.22,8.2)],'reed',Y,44,caps=[('seated',3.6),('dime',3.6)])
-@asset('opening_day')
 def portrait():
  begin('back','X')
  box((0,85.55,1.75),(113,171.1,3.5),'walnut',.7,n=2)
@@ -208,6 +207,9 @@ def portrait():
  # Centre the freestanding card on its foot.
  for part in data.values():
   for p in part[0]:p[2]+=23
+# Wait for Cash and the finished shop before building the cabinet card.
+if (g.here / 'opening_day_game.png').is_file():
+ asset('opening_day')(portrait)
 @asset('hair_clipping')
 def clipping():
  paper('clipping',116,154,'miracle',.7,True)
