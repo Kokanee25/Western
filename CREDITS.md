@@ -85,6 +85,13 @@ adds its own lines.
   work, no external art, no third-party asset licence. Its revision after the fix note, the oiled set
   (chair v3, table v4, variant 04; `saloon_chair_v3*`, `saloon_table_v4*` and their kit files), made by
   ChatGPT, 2026-12, from the same original work (the Studio's `Props/Furniture/OiledSet/`).
+- **ChatGPT's barber & bathhouse props** (#2047): made by ChatGPT, 2026-12-18, for Sean, from the barber's
+  plan (Western branch `art/barber-bathhouse-1882`, commit 277e51d6): the pole, cold-water tank, tub, heater,
+  price card, four framed pictures (the prints' pictures made with OpenAI's image generation; made-up
+  scenes, no brands), razor, hone, shaving mug, strop and The Lark clock (`assets/props/models/<id>*`,
+  `assets/props/kit/<id>.json`). Their READMEs (`experiments/prop_lab/barber_bathhouse/<prop>/README.md`):
+  all geometry and maps original to the work, no external models, photographs, textures or fonts; period
+  catalogues (Kochs 1884, 1888, public domain) and museum records used for facts only.
 
 ## Motion (the gameplay session)
 
