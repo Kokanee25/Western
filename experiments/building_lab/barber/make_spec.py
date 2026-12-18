@@ -432,12 +432,15 @@ def dressing():
 		"use": "hot water on the stove"})
 	for i, (x, z) in enumerate([(2.1, 1.3), (2.1, 3.45), (5.1, 3.4)]):
 		B.append(kit("spittoon_%d" % (i + 1), "spittoon", (x, z), 0.0, 0, "by each chair and the waiting chairs"))
-	B.append(kit("prices", "price_board", (5.95, 0.7), 0.0, 270, "his prices on the east wall by the door: shave 10, "
-		"bath 25, hot water Saturdays"))
-	B.append(kit("clock", "wall_clock", (5.94, 4.1), 1.75, 270, "the time for the waiting men, on the east wall over "
-		"the bench's end (the plan's back wall is the stair's)"))
+	B.append(kit("prices", "barber_prices", (5.94, 0.75), 1.45, 270, "his card on the east wall by the door: SHAVE 10c "
+		"BATH 25c (#2047's; the kit's price_board is the undertaker's standing board)"))
+	B.append(kit("clock", "barber_clock", (5.94, 4.1), 1.75, 270, "the time for the waiting men, on the east wall over "
+		"the bench's end (the plan's back wall is the stair's): The Lark (#2047's, in the plan's wall_clock's place)"))
+	for nid, k, z in [("print_1", "mountain_print", 1.6), ("print_2", "mule_print", 2.4), ("print_3", "railway_photo", 3.2)]:
+		B.append(kit(nid, k, (5.94, z), 1.55, 270, "the waiting wall's pictures over the chairs (#2047's; the river "
+			"bather is Sean's call: not hung)"))
 	B.append(kit("pegs", "coat_pegs", (5.94, 5.9), 1.7, 270, "hats and coats while they're shaved"))
-	B.append(kit("broom", "broom", (0.25, 11.0), 0.0, 15, "in the heater room against the alley wall (by the "
+	B.append(kit("broom", "broom", (0.2, 10.2), 0.0, 15, "in the heater room against the alley wall (by the "
 		"passage door it stood in the door's swing): fetched to sweep after every customer"))
 	B.append(kit("towel_wash", "hand_towel", (0.15, 5.95), 1.25, 90, "hung by the washstand's spot (the stand is "
 		"#2047's): on a nail in the alley wall's boards"))
@@ -478,6 +481,13 @@ def dressing():
 	B.append({"id": "hung_lamp", "kit": "hanging_lamp", "at": [px(2.0), r(CLEAR - 0.02 - 1.01), 2.9], "facing": 0,
 		"light": 0.33, "shadows": True, "energy": 1.4, "reach": 7.0, "lit": [17, 19],
 		"use": "over the chairs, hung from his floor's joists through the ceiling: the shop's one shadowed lamp"})
+	# #2047's pieces that passed its review (merged 2026-12-18): the tubs, the heater and the cold tank. The pole
+	# stands on the walk: config/valley_street.json's barber entry.
+	B.append(kit("tub_1", "bath_tub", (0.42, 8.3), 0.0, 90, "bath 1's tub along the alley wall under the window (this spec's)"))
+	B.append(kit("tub_2", "bath_tub", (3.78, 9.55), 0.0, 0, "bath 2's along its back wall (the plan's)"))
+	B.append(kit("heater", "bath_heater", (3.2, 11.78), 0.0, 0, "against the back wall (this spec's: the plan's against the "
+		"bath rooms' wall shut bath 1's door)"))
+	B.append(kit("cold_tank", "cold_water_tank", (0.75, 11.4), 0.0, 0, "the water wagon fills it"))
 	waiting = []
 	for nid, k, xz, f_, note in [
 		("chair_1", "barber_chair", (1.35, 1.8), 270, "the first chair (A8: Harlan wakes in it)"),
@@ -487,21 +497,14 @@ def dressing():
 		("case_2", "dressing_case", (0.29, 3.95), 90, "the second's"),
 		("mug_case", "mug_case", (0.19, 5.4), 90, "the regulars' mugs, 16 of 20 holes"),
 		("washstand", "barber_washstand", (0.36, 6.6), 90, "hot and cold for the shave; the towel by it is placed"),
-		("pole", "barber_pole", (0.4, -2.1), 0, "at the walk's street edge (the valley's walk, not this spec's "
-			"floor: placed with the walk's dressing)"),
-		("tub_1", "bath_tub", (0.42, 8.3), 90, "bath 1's tub along the alley wall under the window (this spec's)"),
-		("tub_2", "bath_tub", (3.78, 9.55), 0, "bath 2's along its back wall (the plan's)"),
-		("heater", "bath_heater", (3.2, 11.78), 0, "against the back wall (this spec's: the plan's against the bath "
-			"rooms' wall shut bath 1's door)"),
-		("cold_tank", "cold_water_tank", (0.75, 11.4), 0, "the water wagon fills it"),
 	]:
 		waiting.append({"id": nid, "kit": k, "at": [px(xz[0]), 0.0, xz[1]], "facing": pf(f_), "use": note})
 	return {
 		"_doc": ("#2049: the plan's set list (docs/briefs/buildings/barber-plan.md), the kit's props placed by the "
 			"building's own build (SpecBuilding._dressing, PropDressing; [x, y over the ground floor, z] in this "
-			"spec's space, `facing` (a prop faces +Z)). `waiting`: the plan's new props (ChatGPT's barber set under "
-			"review in #2047) at their spots, read by nothing until the review brings them into the kit; the next "
-			"step moves each into a batch. Small things on them (razors, mugs, bottles, strops, hone, towels on the "
+			"spec's space, `facing` (a prop faces +Z)). `waiting`: the plan's new props #2047's review sent back to be "
+			"fixed (the chairs, the cases, the mug case, the washstand) at their spots, read by nothing until they "
+			"come into the kit; the next step moves each into a batch. Small things on them (razors, mugs, bottles, strops, hone, towels on the "
 			"marble, the till) go with them."),
 		"batches": {"B1": B},
 		"waiting": waiting,

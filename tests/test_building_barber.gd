@@ -94,4 +94,4 @@ func test_the_barbers_lamps_and_dressing_keep_the_plan() -> void:
 	for e: Dictionary in lab.spec.dressing.batches.B1:
 		check(placed.has(e.id), "%s placed" % e.id)
 	for e: Dictionary in lab.spec.dressing.waiting:
-		check(not placed.has(e.id), "%s waits for #2047's review" % e.id)
+		check(not placed.has(e.id), "%s waits for #2047's fixes" % e.id)

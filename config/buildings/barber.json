@@ -1381,7 +1381,7 @@
   }
  },
  "dressing": {
-  "_doc": "#2049: the plan's set list (docs/briefs/buildings/barber-plan.md), the kit's props placed by the building's own build (SpecBuilding._dressing, PropDressing; [x, y over the ground floor, z] in this spec's space, `facing` (a prop faces +Z)). `waiting`: the plan's new props (ChatGPT's barber set under review in #2047) at their spots, read by nothing until the review brings them into the kit; the next step moves each into a batch. Small things on them (razors, mugs, bottles, strops, hone, towels on the marble, the till) go with them.",
+  "_doc": "#2049: the plan's set list (docs/briefs/buildings/barber-plan.md), the kit's props placed by the building's own build (SpecBuilding._dressing, PropDressing; [x, y over the ground floor, z] in this spec's space, `facing` (a prop faces +Z)). `waiting`: the plan's new props #2047's review sent back to be fixed (the chairs, the cases, the mug case, the washstand) at their spots, read by nothing until they come into the kit; the next step moves each into a batch. Small things on them (razors, mugs, bottles, strops, hone, towels on the marble, the till) go with them.",
   "batches": {
    "B1": [
     {
@@ -1486,25 +1486,58 @@
     },
     {
      "id": "prices",
-     "kit": "price_board",
+     "kit": "barber_prices",
      "at": [
-      0.15,
-      0.0,
-      0.7
+      0.16,
+      1.45,
+      0.75
      ],
      "facing": 90,
-     "use": "his prices on the east wall by the door: shave 10, bath 25, hot water Saturdays"
+     "use": "his card on the east wall by the door: SHAVE 10c BATH 25c (#2047's; the kit's price_board is the undertaker's standing board)"
     },
     {
      "id": "clock",
-     "kit": "wall_clock",
+     "kit": "barber_clock",
      "at": [
       0.16,
       1.75,
       4.1
      ],
      "facing": 90,
-     "use": "the time for the waiting men, on the east wall over the bench's end (the plan's back wall is the stair's)"
+     "use": "the time for the waiting men, on the east wall over the bench's end (the plan's back wall is the stair's): The Lark (#2047's, in the plan's wall_clock's place)"
+    },
+    {
+     "id": "print_1",
+     "kit": "mountain_print",
+     "at": [
+      0.16,
+      1.55,
+      1.6
+     ],
+     "facing": 90,
+     "use": "the waiting wall's pictures over the chairs (#2047's; the river bather is Sean's call: not hung)"
+    },
+    {
+     "id": "print_2",
+     "kit": "mule_print",
+     "at": [
+      0.16,
+      1.55,
+      2.4
+     ],
+     "facing": 90,
+     "use": "the waiting wall's pictures over the chairs (#2047's; the river bather is Sean's call: not hung)"
+    },
+    {
+     "id": "print_3",
+     "kit": "railway_photo",
+     "at": [
+      0.16,
+      1.55,
+      3.2
+     ],
+     "facing": 90,
+     "use": "the waiting wall's pictures over the chairs (#2047's; the river bather is Sean's call: not hung)"
     },
     {
      "id": "pegs",
@@ -1521,9 +1554,9 @@
      "id": "broom",
      "kit": "broom",
      "at": [
-      5.85,
+      5.9,
       0.0,
-      11.0
+      10.2
      ],
      "facing": 345,
      "use": "in the heater room against the alley wall (by the passage door it stood in the door's swing): fetched to sweep after every customer"
@@ -1823,6 +1856,50 @@
       19
      ],
      "use": "over the chairs, hung from his floor's joists through the ceiling: the shop's one shadowed lamp"
+    },
+    {
+     "id": "tub_1",
+     "kit": "bath_tub",
+     "at": [
+      5.68,
+      0.0,
+      8.3
+     ],
+     "facing": 270,
+     "use": "bath 1's tub along the alley wall under the window (this spec's)"
+    },
+    {
+     "id": "tub_2",
+     "kit": "bath_tub",
+     "at": [
+      2.32,
+      0.0,
+      9.55
+     ],
+     "facing": 0,
+     "use": "bath 2's along its back wall (the plan's)"
+    },
+    {
+     "id": "heater",
+     "kit": "bath_heater",
+     "at": [
+      2.9,
+      0.0,
+      11.78
+     ],
+     "facing": 0,
+     "use": "against the back wall (this spec's: the plan's against the bath rooms' wall shut bath 1's door)"
+    },
+    {
+     "id": "cold_tank",
+     "kit": "cold_water_tank",
+     "at": [
+      5.35,
+      0.0,
+      11.4
+     ],
+     "facing": 0,
+     "use": "the water wagon fills it"
     }
    ]
   },
@@ -1892,61 +1969,6 @@
     ],
     "facing": 270,
     "use": "hot and cold for the shave; the towel by it is placed"
-   },
-   {
-    "id": "pole",
-    "kit": "barber_pole",
-    "at": [
-     5.7,
-     0.0,
-     -2.1
-    ],
-    "facing": 0,
-    "use": "at the walk's street edge (the valley's walk, not this spec's floor: placed with the walk's dressing)"
-   },
-   {
-    "id": "tub_1",
-    "kit": "bath_tub",
-    "at": [
-     5.68,
-     0.0,
-     8.3
-    ],
-    "facing": 270,
-    "use": "bath 1's tub along the alley wall under the window (this spec's)"
-   },
-   {
-    "id": "tub_2",
-    "kit": "bath_tub",
-    "at": [
-     2.32,
-     0.0,
-     9.55
-    ],
-    "facing": 0,
-    "use": "bath 2's along its back wall (the plan's)"
-   },
-   {
-    "id": "heater",
-    "kit": "bath_heater",
-    "at": [
-     2.9,
-     0.0,
-     11.78
-    ],
-    "facing": 0,
-    "use": "against the back wall (this spec's: the plan's against the bath rooms' wall shut bath 1's door)"
-   },
-   {
-    "id": "cold_tank",
-    "kit": "cold_water_tank",
-    "at": [
-     5.35,
-     0.0,
-     11.4
-    ],
-    "facing": 0,
-    "use": "the water wagon fills it"
    }
   ]
  },
