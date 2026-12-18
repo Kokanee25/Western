@@ -93,6 +93,9 @@ func _run() -> void:
 		push_error("no barber in the valley")
 		quit(1)
 		return
+	# --hide-building: the same views without him (his own share of the render CPU, #2049).
+	if "--hide-building" in OS.get_cmdline_user_args():
+		building.visible = false
 	var leaves: Array = []
 	for m in building.get_members():
 		if String(m.member_id).contains("/door_"):

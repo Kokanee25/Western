@@ -159,6 +159,7 @@ def main():
 		"plate": PLATE,
 		"false_front": 0.0,
 		"roof_pitch": 36.87,
+		"roof_tight": True,  # the boards butted: his room under them saw the sky between them (#867; the critic, r1)
 		"roof_from": -0.35,
 		"roof_to": r(D + 0.35),
 	}

@@ -34,14 +34,35 @@ plan facing f is (360 − f) % 360.
   `FacadeArt._paint_letters`): `SpecBuilding._gable_sign` now paints a gable sign's letters when the game
   has them (only the barber's does today).
 
-## Waiting for #2047 (ChatGPT's barber set)
+## #2047's pieces (ChatGPT's barber set, merged 2026-12-18 after its review)
 
-The spec's `dressing.waiting` lists the spots, named, unplaced: the two barber chairs, the two dressing
-cases, the mug case, the barber's washstand, the pole, the two tubs, the bath heater, the cold tank. Place
-them from `main` once #2047 merges, never from ChatGPT's branch.
+Placed from `main`: both tubs, the bath heater and the cold tank (batch B1), the barber's card
+(`barber_prices`, in the kit's `price_board`'s place), The Lark (`barber_clock`, the plan's `wall_clock`'s
+place), three prints on the waiting wall (the river bather is Sean's call: not hung), and the pole on the
+walk's street edge between the show window and the door (`config/valley_street.json`). Still waiting in
+`dressing.waiting` (sent back to be fixed): the two barber chairs, the two dressing cases, the mug case and
+the barber's washstand; the razors, hone, strop and mugs go with the cases.
 
 ## Folk
 
 `config/valley_folk.json`: `barber_walk` stands on the walk before the door; `barber_chair` is the
 shop's `shave_1` use point for Cassius by day. He has no body or model yet (Day 1: no stand-in), so
 nobody is placed on it: that is the characters lane's.
+
+## Judged (2026-12-18)
+
+- **Walked** (`tools/walk_rooms.gd --only=barber --quick`): every room and use point reached from the street door, no
+  stuck spots, no narrow doors, no blocked swings; the stair to his room up and down. The back steps fail in the lab
+  only (its ground is flat; their foot stands on the valley's, 0.44 m up). Fixed on the way: bath 2's door opened
+  into the 1 m passage and shut it (it opens into the bath room now); the broom stood in the passage door's swing.
+- **Render CPU** (`render_valley.gd --cpu`, lavapipe x0.65 for Sean's core, by day with the town's folk): shop 3.59,
+  bath 1 3.17, bath 2 1.58, heater 1.92, his room 2.81, street 3.83, yard 4.04, front 4.41-4.80 (folk walk in and out
+  of it: 6,600-8,100 draws). The two GPU pods disagreed twentyfold (A4000 0.27-0.50 ms a view, A5000 2.4-8.2), so
+  they settle nothing. Before/after on the front without folk: below.
+- **The blind critic** (one round, GPU renders: `docs/screenshots/judge/2026-12-18_barber_r1/critic.md`): (1) sun
+  through the roof boards' gaps upstairs: fixed, `levels.roof_tight` (#867); (2) every room the same cream boards,
+  evenly lit; (3) the baths don't read as working (no cocks, pipes, towels, soap); (4) the heater a horizontal
+  cylinder, the towels' shelf high; (5) the region's grey boxes behind the street views, the front dark at 20:30.
+  (2)-(4) are the next step's (finishes by room, the bath fittings, #2047's fixes); (5)'s boxes are the render's
+  region, not the game's.
+- **GPU:** two jobs, $0.05 (lamplight) and $0.06 (the final round, day and lamplight).
