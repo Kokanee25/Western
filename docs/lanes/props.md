@@ -14,7 +14,7 @@ at the end of a session; no history (`docs/status/`). Keep under 10 KB (a test f
 
 ## Open
 - **ChatGPT's props** (brief and the hand-over and review rules at the top of `docs/briefs/chatgpt-assets.md`): the chair and table (#1940, `experiments/prop_lab/chatgpt_furniture/`; the oiled set swaps in by #2040). Traps: PropBatch skips `pbr:` looks; a carved mesh member draws as its box; each copy keeps its own mesh; saloon B's front room hides past ~5 m.
-- **The building planner** (#2019; `tools/props/building_plan.py`, `docs/layout/the-building-planner.md`): plan in `tools/props/building_plans/` -> `<name>-plan.md` and `-chatgpt.md` (its header the hand-over rule). The barber's first batch reviewed (#2047, `experiments/prop_lab/barber_bathhouse/`, `integrate.py` from ChatGPT's commit 277e51d6; keep branch `art/barber-bathhouse-1882`): 14 kits in (pole, tank, tub, heater, `barber_prices`, four prints, razor, hone, mug, strop, The Lark), chair, cases, mug case and washstand sent back to fix, peg rail dropped. Lot 13's building (its spec) is the building lane's. Traps: a box of furniture needs `sill`/furniture kinds, not `board` (wall boards fall); a curved stave's box must be turned (`rot`) or a ball stops in it; a hollow iron member weighs a fifth as char (make it dress); render lot 13 with `--no-far-land` (#2052).
+- **The building planner** (#2019; `tools/props/building_plan.py`, `docs/layout/the-building-planner.md`): plan in `tools/props/building_plans/` -> `<name>-plan.md` and `-chatgpt.md`. The barber's (#2047, #2055; `experiments/prop_lab/barber_bathhouse/` README, `integrate.py` from ChatGPT's 277e51d6 and a62914c9; keep branches `art/barber-bathhouse-1882`, `chatgpt/barber-fix-1`): 18 kits in; the chair's and mug case's maps, the walnut's gloss, the heater's boiler and the mugs' glaze back to ChatGPT (the note in the issue #2055 points to). Lot 13's building is the building lane's. Traps: furniture kinds by the support ladder (`sill`, `post`, `furniture_frame`, `furniture_top`, `trim`), never `board`; a part floating >12 mm over its support falls (dress it); a curved stave's box turned (`rot`); a hollow iron member weighs a fifth as char; lot 13 renders with `--no-far-land` (#2052).
 - **The line shack's kit, L1 placed** (#1263; `tools/props/line_shack.py`, test `tests/test_line_shack_props.gd`; judge
   `docs/screenshots/judge/2026-11-26_line_shack_r2/`). Trap: the cabin test's player spot (3.5, 2.4) (README).
 - **The undertaker's props, U1-U22** (#1181 ... #1794; `tools/props/undertaker.py`, its `make_spec.py`'s batches; README
@@ -40,14 +40,7 @@ at the end of a session; no history (`docs/status/`). Keep under 10 KB (a test f
   goods still DIFFERENT: too big from the door's camera (the cluster at z 2.6 to 2.7), hams read as gourds, boots as slabs. Next G5:
   shrink or drop that near cluster, net and string on the hams, boots with an opening. The room's ceiling, posts, light are art's.
   Rodin sack and boots wait on Sean (#1175). `probe_shelves.gd` reports "BAD" for anything not on a board (hung, counter goods): read `moved`.
-- **Saloon B's S5, the walls (#1030), merged with steps 1-6:** batch `S5` in `saloon_b_dress.py`: the back bar's every
-  bay stocked, the **wall clock** (`WallClock`, a part: DayCycle's time, pendulum, tick, stops when shot through its works;
-  `tools/props/wall_clock.py`, `tools/blender/props/wall_clock.py`), trophies (deer heads, the steer skull), the **rifle on
-  pegs** (the game's own Winchester, `pbr:@<weapon sheet>`), spittoons, coat pegs, and #903's stage/dressing-room props placed
-  (the footlights were #902's). The nude's place is beside the back bar (`NUDE_PLACE`, yard wall z 0.1-1.9). Critic round 1
-  `results/2026-11-17_saloon_b_walls/critic.md`: skull, dress rail, trunk SAME; clock, rifle, deer head, mirror, screen,
-  bottles CLOSE; spittoons DIFFERENT (the old drawn one reads as rocks: S4). **Steps 7-8 wait for #1032** (pictures and ads);
-  the pronghorn is bought (up to $2, Sean #1042; no elk). No arm rail on the bar's top (Sean): the foot rail is the brass.
+- **Saloon B's S5, the walls (#1030), merged:** batch `S5` in `saloon_b_dress.py`: the back bar stocked, the **wall clock** (`WallClock`, a part; `tools/props/wall_clock.py`), trophies, the **rifle on pegs** (`pbr:@<weapon sheet>`), spittoons, coat pegs, #903's stage props. The nude's place is `NUDE_PLACE` (yard wall z 0.1-1.9). Critic `results/2026-11-17_saloon_b_walls/critic.md` (spittoons DIFFERENT: S4). Steps 7-8 wait for #1032; no arm rail on the bar (Sean).
 - **Saloon B, the New Occidental, is dressed by `docs/briefs/occidental-dressing.md`** (#1612): batches O1-O9 in order (O1 the opening
   critic and the bar's own props; S4's notes folded into O1, O6, O7; S5's steps 7-8 are O5, after #1032).
 - **Next:** the lantern over the embalming table once #1741 is fixed (then the tray), the heaps by Sean's #1776; O1 (its issue holds the handover).

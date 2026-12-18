@@ -1,0 +1,848 @@
+{
+  "_doc": "The regulars' mug case (the barber's plan: on the wall by the washstand, a man's place in the town): a walnut strip case of 20 pigeon-holes, 58 x 18 x 107 cm, four wide and five high, a carved crest with turned finials (Kochs 1884 p. 31, 1888 p. 60). Dusty on top, the holes' edges worn pale. Hung on two nails through its back: every board its own member cracking along its length (WoodFracture): sides, top, bottom and four shelves, thirty thin strips (front and back) between the holes, the bead and the crest. A ball through it splinters a strip; with its back's nails' board gone it comes down. made by ChatGPT, 2026-12-18 (original work, no third-party assets; its README and sources on branch chatgpt/barber-fix-1), its fix batch reviewed and brought in by #2055; written by experiments/prop_lab/barber_bathhouse/integrate.py from ChatGPT's `mug_case`. Each member drawn from its named mesh in assets/props/models/mug_case.glb (prop space, +Z front, origin on the floor at the base's middle, or a wall piece's back middle), on its own atlas (pbr:mug_case); each has a `role` for mending (#2036).",
+  "id": "mug_case",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "wood": "walnut",
+  "look": "pbr:mug_case",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "hangs": {
+    "nails": [
+      [
+        -0.2,
+        0.25,
+        0.007
+      ],
+      [
+        0.2,
+        0.25,
+        0.007
+      ]
+    ]
+  },
+  "members": [
+    {
+      "id": "back",
+      "kind": "sill",
+      "role": "panel",
+      "size": [
+        0.569,
+        0.807,
+        0.014
+      ],
+      "at": [
+        0.0,
+        -0.117,
+        0.007
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "back"
+      }
+    },
+    {
+      "id": "side_l",
+      "kind": "post",
+      "role": "panel",
+      "size": [
+        0.016,
+        0.811,
+        0.1695
+      ],
+      "at": [
+        -0.2821,
+        -0.117,
+        0.0992
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "side_l"
+      }
+    },
+    {
+      "id": "side_r",
+      "kind": "post",
+      "role": "panel",
+      "size": [
+        0.016,
+        0.811,
+        0.1695
+      ],
+      "at": [
+        0.2821,
+        -0.117,
+        0.0992
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "side_r"
+      }
+    },
+    {
+      "id": "bottom",
+      "kind": "furniture_top",
+      "role": "base",
+      "size": [
+        0.552,
+        0.013,
+        0.165
+      ],
+      "at": [
+        0.0,
+        -0.5145,
+        0.0965
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "bottom"
+      }
+    },
+    {
+      "id": "shelf_1",
+      "kind": "furniture_top",
+      "role": "rail",
+      "size": [
+        0.552,
+        0.013,
+        0.165
+      ],
+      "at": [
+        0.0,
+        -0.3555,
+        0.0965
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "shelf_1"
+      }
+    },
+    {
+      "id": "shelf_2",
+      "kind": "furniture_top",
+      "role": "rail",
+      "size": [
+        0.552,
+        0.013,
+        0.165
+      ],
+      "at": [
+        0.0,
+        -0.1965,
+        0.0965
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "shelf_2"
+      }
+    },
+    {
+      "id": "shelf_3",
+      "kind": "furniture_top",
+      "role": "rail",
+      "size": [
+        0.552,
+        0.013,
+        0.165
+      ],
+      "at": [
+        0.0,
+        -0.0375,
+        0.0965
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "shelf_3"
+      }
+    },
+    {
+      "id": "shelf_4",
+      "kind": "furniture_top",
+      "role": "rail",
+      "size": [
+        0.552,
+        0.013,
+        0.165
+      ],
+      "at": [
+        0.0,
+        0.1215,
+        0.0965
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "shelf_4"
+      }
+    },
+    {
+      "id": "top",
+      "kind": "furniture_top",
+      "role": "top",
+      "size": [
+        0.552,
+        0.013,
+        0.165
+      ],
+      "at": [
+        0.0,
+        0.2805,
+        0.0965
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "top"
+      }
+    },
+    {
+      "id": "divider_1",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.03
+      ],
+      "at": [
+        -0.138,
+        -0.435,
+        0.163
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_1"
+      }
+    },
+    {
+      "id": "divider_2",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.03
+      ],
+      "at": [
+        0.0,
+        -0.435,
+        0.163
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_2"
+      }
+    },
+    {
+      "id": "divider_3",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.03
+      ],
+      "at": [
+        0.138,
+        -0.435,
+        0.163
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_3"
+      }
+    },
+    {
+      "id": "divider_4",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.03
+      ],
+      "at": [
+        -0.138,
+        -0.276,
+        0.163
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_4"
+      }
+    },
+    {
+      "id": "divider_5",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.03
+      ],
+      "at": [
+        0.0,
+        -0.276,
+        0.163
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_5"
+      }
+    },
+    {
+      "id": "divider_6",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.03
+      ],
+      "at": [
+        0.138,
+        -0.276,
+        0.163
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_6"
+      }
+    },
+    {
+      "id": "divider_7",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.03
+      ],
+      "at": [
+        -0.138,
+        -0.117,
+        0.163
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_7"
+      }
+    },
+    {
+      "id": "divider_8",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.03
+      ],
+      "at": [
+        0.0,
+        -0.117,
+        0.163
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_8"
+      }
+    },
+    {
+      "id": "divider_9",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.03
+      ],
+      "at": [
+        0.138,
+        -0.117,
+        0.163
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_9"
+      }
+    },
+    {
+      "id": "divider_10",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.03
+      ],
+      "at": [
+        -0.138,
+        0.042,
+        0.163
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_10"
+      }
+    },
+    {
+      "id": "divider_11",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.03
+      ],
+      "at": [
+        0.0,
+        0.042,
+        0.163
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_11"
+      }
+    },
+    {
+      "id": "divider_12",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.03
+      ],
+      "at": [
+        0.138,
+        0.042,
+        0.163
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_12"
+      }
+    },
+    {
+      "id": "divider_13",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.03
+      ],
+      "at": [
+        -0.138,
+        0.201,
+        0.163
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_13"
+      }
+    },
+    {
+      "id": "divider_14",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.03
+      ],
+      "at": [
+        0.0,
+        0.201,
+        0.163
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_14"
+      }
+    },
+    {
+      "id": "divider_15",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.03
+      ],
+      "at": [
+        0.138,
+        0.201,
+        0.163
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_15"
+      }
+    },
+    {
+      "id": "divider_16",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.016
+      ],
+      "at": [
+        -0.138,
+        -0.435,
+        0.022
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_16"
+      }
+    },
+    {
+      "id": "divider_17",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.016
+      ],
+      "at": [
+        0.0,
+        -0.435,
+        0.022
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_17"
+      }
+    },
+    {
+      "id": "divider_18",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.016
+      ],
+      "at": [
+        0.138,
+        -0.435,
+        0.022
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_18"
+      }
+    },
+    {
+      "id": "divider_19",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.016
+      ],
+      "at": [
+        -0.138,
+        -0.276,
+        0.022
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_19"
+      }
+    },
+    {
+      "id": "divider_20",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.016
+      ],
+      "at": [
+        0.0,
+        -0.276,
+        0.022
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_20"
+      }
+    },
+    {
+      "id": "divider_21",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.016
+      ],
+      "at": [
+        0.138,
+        -0.276,
+        0.022
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_21"
+      }
+    },
+    {
+      "id": "divider_22",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.016
+      ],
+      "at": [
+        -0.138,
+        -0.117,
+        0.022
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_22"
+      }
+    },
+    {
+      "id": "divider_23",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.016
+      ],
+      "at": [
+        0.0,
+        -0.117,
+        0.022
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_23"
+      }
+    },
+    {
+      "id": "divider_24",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.016
+      ],
+      "at": [
+        0.138,
+        -0.117,
+        0.022
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_24"
+      }
+    },
+    {
+      "id": "divider_25",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.016
+      ],
+      "at": [
+        -0.138,
+        0.042,
+        0.022
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_25"
+      }
+    },
+    {
+      "id": "divider_26",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.016
+      ],
+      "at": [
+        0.0,
+        0.042,
+        0.022
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_26"
+      }
+    },
+    {
+      "id": "divider_27",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.016
+      ],
+      "at": [
+        0.138,
+        0.042,
+        0.022
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_27"
+      }
+    },
+    {
+      "id": "divider_28",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.016
+      ],
+      "at": [
+        -0.138,
+        0.201,
+        0.022
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_28"
+      }
+    },
+    {
+      "id": "divider_29",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.016
+      ],
+      "at": [
+        0.0,
+        0.201,
+        0.022
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_29"
+      }
+    },
+    {
+      "id": "divider_30",
+      "kind": "trim",
+      "role": "post",
+      "size": [
+        0.009,
+        0.148,
+        0.016
+      ],
+      "at": [
+        0.138,
+        0.201,
+        0.022
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "divider_30"
+      }
+    },
+    {
+      "id": "bottom_bead",
+      "kind": "trim",
+      "role": "rail",
+      "size": [
+        0.581,
+        0.0134,
+        0.178
+      ],
+      "at": [
+        0.0,
+        -0.5267,
+        0.091
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "bottom_bead"
+      }
+    },
+    {
+      "id": "crest",
+      "kind": "trim",
+      "role": "frame",
+      "size": [
+        0.5842,
+        0.2474,
+        0.18
+      ],
+      "at": [
+        0.0,
+        0.4097,
+        0.09
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mug_case",
+        "part": "crest"
+      }
+    }
+  ]
+}
