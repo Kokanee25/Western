@@ -29,7 +29,7 @@
   "valley_lot": "barber",
   "side": "north",
   "at": [
-   94.5,
+   94.525,
    -0.304,
    -10.05
   ],
@@ -37,13 +37,13 @@
   "width": 6.1,
   "depth": 12.19,
   "yard": [
-   -10.3,
+   -10.275,
    0.0,
    0.0,
    16.0
   ],
   "footprint_with_stair": [
-   -10.3,
+   -10.275,
    -0.3,
    6.1,
    16.0
@@ -58,7 +58,7 @@
    ],
    "side_fence": {
     "_doc": "6 ft boards along the undertaker's alley, the front line to the lot's back",
-    "x": -10.2,
+    "x": -10.175,
     "z": [
      0.0,
      16.0
@@ -1017,9 +1017,9 @@
    "use": "sleep",
    "who": "barber",
    "at": [
-    5.5,
+    4.9,
     4.661,
-    6.2
+    4.9
    ],
    "look": [
     5.5,
@@ -1709,12 +1709,12 @@
      "id": "cot",
      "kit": "iron_cot",
      "at": [
-      5.35,
+      5.4,
       3.661,
-      6.2
+      4.9
      ],
-     "facing": 270,
-     "use": "his bed along the alley knee wall"
+     "facing": 0,
+     "use": "his bed along the alley knee wall, clear of the stair's well"
     },
     {
      "id": "pot",
@@ -1722,7 +1722,7 @@
      "at": [
       5.35,
       3.661,
-      6.6
+      5.3
      ],
      "facing": 0,
      "use": "under the cot"
@@ -1798,8 +1798,8 @@
      "id": "his_pegs",
      "kit": "hat_pegs",
      "at": [
-      0.7,
-      5.011,
+      0.12,
+      4.811,
       3.5
      ],
      "facing": 90,

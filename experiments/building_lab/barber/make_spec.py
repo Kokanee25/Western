@@ -46,7 +46,7 @@ def r(v):
 W = 6.1                # 20 ft across the front (the plan's 6.1)
 D = 12.19              # 40 ft front to back
 LOT_X0 = 88.4          # the lot's west edge (valley.json barber x0), against the doctor's alley
-AT_X = r(LOT_X0 + W)   # the east front corner, the building's origin
+AT_X = r(LOT_X0 + W + 0.025)   # the east front corner, the building's origin (the siding 25 mm past the frame: the alley keeps its 1.2 m, as the undertaker's 0.03)
 FRONT_Z = -10.05       # the town's front line on the north side
 GROUND_Y = -0.304      # the ground at the walk's street edge under its middle (x 91.45, z -7.6): ValleyTown's walk y
 BACK_GROUND = 0.44     # the ground at the back wall over GROUND_Y (the probe: -0.245 at the front, +0.14 at the back)
@@ -326,7 +326,7 @@ def main():
 			"_doc": "before the heater's fire door (the heater #2047's)"},
 		{"id": "his_desk", "prop": "desk_chair", "use": "work", "who": "barber", "at": [px(4.55), U_TOP, 1.1],
 			"look": [px(5.4), 1.1]},
-		{"id": "his_cot", "prop": "cot", "use": "sleep", "who": "barber", "at": [px(0.6), U_TOP, 6.2],
+		{"id": "his_cot", "prop": "cot", "use": "sleep", "who": "barber", "at": [px(1.2), U_TOP, 4.9],
 			"look": [px(0.6), 5.0]},
 		{"id": "loft", "use": "stand", "who": "barber", "at": [r(W / 2), U_TOP, 10.0], "look": [r(W / 2), 11.5]},
 	]
@@ -460,8 +460,8 @@ def dressing():
 	B.append(kit("pail_h1", "zinc_pail", (0.85, 10.35), 0.0, 0, "carrying water, by the cold tank's spot"))
 	B.append(kit("pail_h2", "zinc_pail", (1.2, 10.3), 0.0, 20, "and its pair"))
 	# His room (proposed: drop if Sean changes him, #1438).
-	B.append(kit("cot", "iron_cot", (0.75, 6.2), U_OVER, 90, "his bed along the alley knee wall"))
-	B.append({"id": "pot", "kit": "chamber_pot", "at": [px(0.75), U_OVER, 6.6], "facing": 0, "use": "under the cot"})
+	B.append(kit("cot", "iron_cot", (0.7, 4.9), U_OVER, 0, "his bed along the alley knee wall, clear of the stair's well"))
+	B.append({"id": "pot", "kit": "chamber_pot", "at": [px(0.75), U_OVER, 5.3], "facing": 0, "use": "under the cot"})
 	B.append(kit("his_wash", "washstand", (5.45, 6.7), U_OVER, 270, "his own wash against the yard knee wall"))
 	B.append({"id": "basin", "kit": "wash_basin", "on": "his_wash", "at": [px(5.45), 0.0, 6.7], "facing": 0})
 	B.append({"id": "pitcher", "kit": "wash_pitcher", "on": "basin", "at": [px(5.45), 0.0, 6.72], "facing": 200,
@@ -470,7 +470,7 @@ def dressing():
 		"men's notes), in the front corner by his window"))
 	B.append(kit("desk_chair", "chair", (4.55, 1.1), U_OVER, 90, "at the desk"))
 	B.append(kit("trunk", "travelling_trunk", (1.1, 1.0), U_OVER, 0, "what he brought from Denver"))
-	B.append(kit("his_pegs", "hat_pegs", (5.4, 3.5), U_OVER + 1.35, 270, "his white jackets and coat, on the "
+	B.append(kit("his_pegs", "hat_pegs", (5.98, 3.5), U_OVER + 1.15, 270, "his white jackets and coat, on the "
 		"yard knee wall's top rail"))
 	# The shop's hung lamp (the plan's ceiling lamp over the chairs): its foot 1.01 under its hook (RECIPE).
 	B.append({"id": "hung_lamp", "kit": "hanging_lamp", "at": [px(2.0), r(CLEAR - 0.02 - 1.01), 2.9], "facing": 0,
