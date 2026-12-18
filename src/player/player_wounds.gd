@@ -1299,11 +1299,22 @@ func _arrest(h: HumanBody) -> void:
 	Events.deed.emit(player, &"arrest", h, player.camera.global_position)
 
 
+## The quick word (#2038, QuickWord).
+var word: QuickWord
+
+
 func _physics_step(delta: float) -> void:
 	if _day_cycle == null and is_inside_tree():
 		_day_cycle = get_tree().get_first_node_in_group(&"day_cycle")
 	var scale: float = _day_cycle.time_scale if _day_cycle != null else 1.0
-	if player.input_enabled and Input.is_action_just_pressed(&"shout") and physiology.can_speak():
+	# The quick word (#2038): T, exact (Ctrl+T is a test key); the pad's d-pad left (G's) when trouble's in reach.
+	if word == null:
+		word = QuickWord.new(player)
+	word.step(delta)
+	var pad_word := Input.is_action_just_pressed(&"shout") and _pad_held(JOY_BUTTON_DPAD_LEFT) and word.in_reach()
+	if player.input_enabled and physiology.can_speak() and (Input.is_action_just_pressed(&"quick_word", true) or pad_word):
+		word.tap()
+	elif player.input_enabled and Input.is_action_just_pressed(&"shout") and physiology.can_speak():
 		var w := player.weapon
 		var given_up := _given_up_in_reach()
 		var companion := CompanionBrain.in_view(player)
@@ -1843,6 +1854,14 @@ func _name_of(who: Node) -> String:
 
 ## Sat in a chair at a card game's table (#1279: a shout there calls a cheat).
 ## A scene with a word for you to shout now (in the group `shout_takers`: `shout_words(player)` not ""), or null.
+## A pad's button down on any pad.
+static func _pad_held(button: JoyButton) -> bool:
+	for dev: int in Input.get_connected_joypads():
+		if Input.is_joy_button_pressed(dev, button):
+			return true
+	return false
+
+
 func _shout_taker() -> Node:
 	for n in get_tree().get_nodes_in_group(&"shout_takers"):
 		if n.has_method(&"shout_words") and String(n.call(&"shout_words", player)) != "":

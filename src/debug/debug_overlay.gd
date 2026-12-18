@@ -5,7 +5,7 @@ extends CanvasLayer
 const HELP := """SALT CREEK — test street
 Move: WASD / left stick     Look: mouse / right stick     Jump: Space / A     Run: hold Shift / click left stick     Crouch: hold Ctrl, or C / B
 Use (pick up, press, carry, knock, sit, open, talk): E / X — held only where it says so     Kick: F / click right stick     Shove: V / LB
-Look toward a noise you heard but can't see: hold Tab / mouse 4 / d-pad right     Shout "Drop it!" (or call a man out, gun holstered): G / d-pad left
+Look toward a noise you heard but can't see: hold Tab / mouse 4 / d-pad right     Shout "Drop it!" (or call a man out, gun holstered): G / d-pad left     A quick word ("Leave it.", "Break it up."; tap again to swap): T / d-pad left by trouble
 Guns (you start holstered; H draws): cock Q / wheel down / RB, fire LMB / RT, aim RMB / LT, reload R / Y (hold), holster H / hold Back     Revolver 1, shotgun 2, dynamite 3, bucket 4, plunger 5, rifle 6, next wheel up / tap Back
 Rifle (Winchester 1873): Q works the lever (tap; hold to keep it open), middle mouse / Alt eases the hammer to half cock (safe) or back to full, R a round through the gate (hold), H slings it; the rope range is F5's last stop
 Dynamite: Q lights the fuse, hold LMB and let go to throw (longer = harder), RMB sets it down, hold E by a wall to set it there; don't hold it lit too long

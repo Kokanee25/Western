@@ -773,6 +773,8 @@ func _can_come_out(id: StringName) -> bool:
 
 func _on_hours_passed(_hours: float, _why: StringName) -> void:
 	indoors._on_hours_passed(_hours, _why)
+	if happen:
+		happen.stand_aside("hours")  # (a sleep or a wait: no happening runs through it, #2038)
 	# Slept or waited past No Law's murder (#1527): its night's over, what it held let go.
 	if murder is NoLawMurder and is_instance_valid(murder) and murder.done:
 		(murder as NoLawMurder).night_over()

@@ -1,0 +1,30 @@
+# The quick word, the pestering and the fist fight (#2038): one saloon B evening in the valley (the new map), each
+# stepped into with T. ~4 min.
+# python3 tools/bridge.py start --headless --game-args=--world=valley,--no-murder
+# python3 tools/bridge.py run experiments/happenings/quick_word.txt
+time 19.45
+wait 140
+ans_badge
+# 1. The loudmouth pesters the saloon girl at the bar; she moves off, he follows; T from 3 m ("Leave it.").
+hp_start pester loudmouth saloon_girl
+wait 20
+hp_face 3
+press quick_word
+wait 2
+hp_read
+wait 6
+hp_read
+# 2. The miner and the rancher square off; fists; a ring gathers; T from 4 m ("Break it up.").
+hp_start fight miner rancher
+wait 12
+hp_face 4
+press quick_word
+wait 2
+hp_read
+hp_prof 3
+hp_wait 40
+hp_read
+# 3. Half a minute on: the man put down is up and off to the doctor's; the town tells both.
+wait 30
+hp_read
+hp_town
