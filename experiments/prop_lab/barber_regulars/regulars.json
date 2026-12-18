@@ -1,0 +1,178 @@
+[
+  {
+    "id": "depot_agent",
+    "name": "Orrin Tuttle",
+    "lettering": "O. TUTTLE",
+    "tile": 0,
+    "design": "watch",
+    "description": "The agent who corrects the time by four minutes. His watch reads 10:13 when the review clock reads 10:09.",
+    "ground": "navy",
+    "soap": 0.56,
+    "slot": 6
+  },
+  {
+    "id": "miner",
+    "name": "Jory Trembath",
+    "lettering": "J. TREMBATH",
+    "tile": 1,
+    "design": "picks",
+    "description": "Crossed picks and a candle for the silver mine.",
+    "ground": "teal",
+    "soap": 0.83,
+    "slot": 17
+  },
+  {
+    "id": "rancher",
+    "name": "Anselmo Gallegos",
+    "lettering": "A. GALLEGOS",
+    "tile": 2,
+    "design": "ram",
+    "description": "A horned ram for the sheep on the ranch south of town.",
+    "ground": "red",
+    "soap": 0.92,
+    "slot": 9
+  },
+  {
+    "id": "claude",
+    "name": "Claude Bérubé",
+    "lettering": "C. BÉRUBÉ",
+    "tile": 3,
+    "design": "quill",
+    "description": "A quill and inkwell for the Clarion editor. Both accents in his name belong there.",
+    "ground": "navy",
+    "soap": 0.66,
+    "slot": 3
+  },
+  {
+    "id": "smith",
+    "name": "Eben Stroud",
+    "lettering": "E. STROUD",
+    "tile": 4,
+    "design": "anvil",
+    "description": "An anvil and hammer for the smith who dresses the drills.",
+    "ground": "plum",
+    "soap": 0.69,
+    "slot": 12
+  },
+  {
+    "id": "fiddler",
+    "name": "Lemuel Stiles",
+    "lettering": "L. STILES",
+    "tile": 5,
+    "design": "fiddle",
+    "description": "Fiddle and bow for the saloon player who keeps time with his heel.",
+    "ground": "red",
+    "soap": 0.77,
+    "slot": 7
+  },
+  {
+    "id": "pianist",
+    "name": "Augustus Vogel",
+    "lettering": "A. VOGEL",
+    "tile": 6,
+    "design": "piano",
+    "description": "The saloon upright, with a row of keys wiped clean.",
+    "ground": "teal",
+    "soap": 0.35,
+    "slot": 14
+  },
+  {
+    "id": "liveryman",
+    "name": "Hiram Yount",
+    "lettering": "H. YOUNT",
+    "tile": 7,
+    "design": "shoe",
+    "description": "A horseshoe for a man who checks the horse before greeting its rider.",
+    "ground": "green",
+    "soap": 0.86,
+    "slot": 19
+  },
+  {
+    "id": "undertaker",
+    "name": "Phineas Colby",
+    "lettering": "P. COLBY",
+    "tile": 8,
+    "design": "plane",
+    "description": "A carpenter’s plane and folding rule. Colby is already measuring his customer.",
+    "ground": "navy",
+    "soap": 0.28,
+    "slot": 10
+  },
+  {
+    "id": "baker",
+    "name": "Jens Petersen",
+    "lettering": "J. PETERSEN",
+    "tile": 9,
+    "design": "pretzel",
+    "description": "A pretzel and wheat ears for the early baker.",
+    "ground": "green",
+    "soap": 0.57,
+    "slot": 2
+  },
+  {
+    "id": "wagonwright",
+    "name": "Jonas Pratt",
+    "lettering": "J. PRATT",
+    "tile": 10,
+    "design": "wheel",
+    "description": "A spoked wheel and iron tyre for Pratt.",
+    "ground": "brown",
+    "soap": 0.74,
+    "slot": 8
+  },
+  {
+    "id": "assayer",
+    "name": "Leander Coe",
+    "lettering": "L. COE",
+    "tile": 11,
+    "design": "scales",
+    "description": "An assay balance for weighing the beads of precious metal.",
+    "ground": "teal",
+    "soap": 0.42,
+    "slot": 16
+  },
+  {
+    "id": "churchman",
+    "name": "Enoch Hadley",
+    "lettering": "E. HADLEY",
+    "tile": 12,
+    "design": "book",
+    "description": "An open book with a ribbon and a small gilt cross.",
+    "ground": "plum",
+    "soap": 0.81,
+    "slot": 5
+  },
+  {
+    "id": "butcher",
+    "name": "Gottlieb Kern",
+    "lettering": "G. KERN",
+    "tile": 13,
+    "design": "cleaver",
+    "description": "A broad cleaver and sharpening steel for Kern.",
+    "ground": "red",
+    "soap": 0.61,
+    "slot": 15
+  },
+  {
+    "id": "storekeeper",
+    "name": "Amos Pratt Hollis",
+    "lettering": "A. P. HOLLIS",
+    "tile": 14,
+    "design": "parcel",
+    "description": "A paper parcel tied with shop twine.",
+    "ground": "brown",
+    "soap": 0.38,
+    "slot": 1
+  },
+  {
+    "id": "townsman",
+    "name": "Lyman Peck",
+    "lettering": "L. PECK",
+    "tile": 15,
+    "design": "birds",
+    "description": "Two birds exchanging news on the bench. Peck spends his days along Main Street.",
+    "ground": "green",
+    "soap": 0.46,
+    "slot": 11
+  }
+]
