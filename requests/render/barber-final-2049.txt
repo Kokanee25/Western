@@ -1,0 +1,5 @@
+# #2049: the barber's & bathhouse, the final judged round in the valley with #2047's pieces placed (tubs, heater, cold tank, card, clock, prints, pole): every view by day (each its own hour), then the rooms by lamplight at 18:45 and the street front and his room at 20:30. Render CPU each view (--cpu).
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/barber/render_valley.gd -- --out=$OUT/day --cpu
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/barber/render_valley.gd -- --out=$OUT/b1845 --views=front,shop,shop_stair,bath_1,bath_2,heater --hour=18.75 --cpu
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/barber/render_valley.gd -- --out=$OUT/b2030 --views=front,his_room --hour=20.5 --cpu
+@post 2049
