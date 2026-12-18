@@ -58,7 +58,8 @@ nobody is placed on it: that is the characters lane's.
 - **Render CPU** (`render_valley.gd --cpu`, lavapipe x0.65 for Sean's core, by day with the town's folk): shop 3.59,
   bath 1 3.17, bath 2 1.58, heater 1.92, his room 2.81, street 3.83, yard 4.04, front 4.41-4.80 (folk walk in and out
   of it: 6,600-8,100 draws). The two GPU pods disagreed twentyfold (A4000 0.27-0.50 ms a view, A5000 2.4-8.2), so
-  they settle nothing. Before/after on the front without folk: below.
+  they settle nothing. Without folk (`--no-folk`), the front 4.44 with him and 3.18 with him hidden (`--hide-building`):
+  his own share 1.26 ms, ~2,100 draws (the lab counts 258 draws for him, the doctor 570); the street 4.04.
 - **The blind critic** (one round, GPU renders: `docs/screenshots/judge/2026-12-18_barber_r1/critic.md`): (1) sun
   through the roof boards' gaps upstairs: fixed, `levels.roof_tight` (#867); (2) every room the same cream boards,
   evenly lit; (3) the baths don't read as working (no cocks, pipes, towels, soap); (4) the heater a horizontal
