@@ -31,9 +31,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. Every ending closes (#1848). **The arrest** (#1876):
   bound, led out, the horses, the ride's card, walked or carried to the cell. Wounds (#1957-#1980, `WoundAid`). The
   walk and carry (#1987-#2007; `test_no_justice_{arrest_walk,carry_room,say_true}.gd`). #2010, #2011
-  (`test_no_justice_screen_{truth,says}.gd`): what the screen says checked against what's so (LAYOUT). Joe's ask takes
-  an early nod; from a save `test_no_justice_from_save.gd` (#2016). Open: Joe can stand at the shack after the bind
-  (said true now, not fixed); a bound Kett follows at a walk; C8; words PROPOSED.
+  (`test_no_justice_screen_{truth,says}.gd`): the screen checked against what's so. Joe's ask takes an early nod; from a save `test_no_justice_from_save.gd` (#2016). Playtest 3 (#2027, `docs/playtests/2026-12-18-*`):
+  open is #2041 (Joe and Kett going down said true, an out-cold Kett's way on); a bound Kett follows at a walk; C8;
+  words PROPOSED. After slice: the gang's stacked/false shouts, the kick hint's flicker.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
