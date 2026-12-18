@@ -62,3 +62,7 @@ func test_saloon_b() -> void:
 
 func test_undertaker() -> void:
 	await _walk("undertaker")
+
+
+func test_barber() -> void:
+	await _walk("barber")

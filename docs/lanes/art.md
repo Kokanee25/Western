@@ -36,7 +36,10 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **The Railroad Saloon, THE SILVER SPIKE** (#1285, #1286; `railroad_saloon/` README): built, on its lot, tested; its crowd is over the people budget (~2.5x) and the fall's worst frame over 100 ms (gameplay's). Not dressed: #1222.
 - **Harlan's homestead** (#1126, #1160, `homestead/` README): look pass 1 merged (R3, R4 unapproved). Left: golden light, thinner pines, chimney courses, yard props.
 - **The line shack** (#1250, PR #1267; `line_shack/` README): in No Justice from its spec. Not built: patches, shutter, guys.
-- **The undertaker's** (#1174, `undertaker/` README): **plan B dressed and blind-reviewed** (#1857, #1864, #1897; leftovers #1904, after slice); `replan/`: walkthrough.py, walker.py (valley walk, film), dress_check.py, blind_review.md. Signs with no painted letters: `tools/textures/painted_letters.py` (free). Traps: a dressing `tilt` leaves a kit prop's footing on its old bottom (`stood_up`); racks one coffin a column; door-kind members don't carry each other (load path).
+- **The undertaker's** (#1174, `undertaker/` README): **plan B dressed and blind-reviewed** (#1857, #1864, #1897; leftovers #1904, after slice); `replan/` (walker, film, dress check). Painted letters: `tools/textures/painted_letters.py` (free). Traps: a dressing `tilt` leaves a kit prop's footing on its old bottom (`stood_up`); racks one coffin a column; door-kind members don't carry each other (load path).
+- **The barber's & bathhouse** (#2049, `barber/` README, `make_spec.py` writes the spec): built from its plan on lot 13, a storey
+  and a half (his room under 4 ft 6 in knee walls), the stair boxed; BARBER on the gable; #2047's tubs, heater, tank, wall pieces and pole placed;
+  its chairs, cases, mug case and washstand (sent back to be fixed) wait in the spec's `dressing.waiting`. Traps: `Stair.build`'s posts come out short on a sloped stringer (box it); no shadows on a lamp lit all day.
 - **Stone and lime from scans** (#928, #1522; LAYOUT "Stone and lime"): S1, PL1 new/few/old, PL2 new/few approved; PL2 old after
   slice. Traps: judge on the GPU runner; a sine hash on a lattice differs across triangles on the GPU (use `hi()`); never give
   `gpu_render.py run` the requests/render/<name>.txt itself (it empties it).
@@ -46,22 +49,14 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   bodies near Jolt's 32,768. Open with Sean: the roof; the cellar in the valley
   (#695). Traps: RECIPE "A two-storey building under trusses"; `reduce.py` rewrites the vram signs' `.import` files short.
   **Built as A2** (#1917, #1912; `replan_a2.py`, traps in walk/README "A2 as built"). S5 (#1030) waits.
-  **At night** (#1768, #1786; README "At night"): pools round the lamps (`light.lamps`), the three hung lamps over the card
-  tables shaded in two passes (`OilLamp.shadow_halves`), the walls' at a third reaching 3 m, the gallery one pool. Traps: the
-  corner doors' two lamps light the barkeep's hail (`SightLight`, test_saloon_room): no dimmer than 0.8. Over budget: #1799.
-  Measure headless first: `night_lights.gd` + `night_pools.py`. `render_frame.gd`: `bar_night`, variants `day=`, `look.<address>`.
-- **The two shared systems** (#953, Sean 2026-12-05; briefs merged by #1579): `docs/briefs/bounce-light.md` (RoomLight grown into
-  each room's bounce; B1-B4 done. **On for good** (B4, #1638): `Settings.room_light` true, on = it and the real look
-  (`--room-light=off` the before), every spec with `light` fills from its own light (`RoomLight.SPEC_BOUNCE`). Traps: only the old SaloonBuilding has a `RoomHaze`; a lab render without
-  `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json` falls back to OpenGL quietly) and `material-layers.md` (one
-  wear context a building, eight layers in one include; #1556 walls and #964 FL1's haze, FN1's pores are its first users).
-  M1 (#1631) `WearContext`; **M2 (#1556)** inside walls (`wl_walls`, `--wear-walls=off`), Sean's look on #1767. **M3 (#964) merged** (PR #1772): `wl_floor`, `wl_furniture_dust`, `wl_oak`, the wear atlas; plan map alone;
-  `--wear-m3=off` the before. **Floors (#1790, #1818):** `config/wear_layers.json` `floors` m3 (on) | r1 | r2 | r3 (`--wear-floors=`); Sean's pick on #1834
-  (r3: boards each their own tone, LAYOUT "src/render"; the drawers' dashes were the oak's ray flakes).
-  Trap: kit props share one town-wide material (`PropKit.lib_material`): no wear context reaches them (tops' dust, hands). **Footfall (#1760):** the floors' feet are baked
-  from the town lived (`tools/footfall.sh`, ~2 min; re-run after rooms, furniture or routines change); the jail keeps the guess. Traps: scan_wood only (plaster's
-  rubble_stone not yet); 8 sources (stoves first); a `wear_debug` switch recompiles every shader; a room on lavapipe ~20 min a view: panels on
-  software, rooms on the GPU (a pod may be 2x slower: ~45 min).
+  **At night** (#1768, #1786; README "At night"): pools round the lamps, the hung lamps' shadows in two passes
+  (`OilLamp.shadow_halves`); the corner doors' lamps no dimmer than 0.8 (the barkeep's hail). Over budget: #1799.
+- **The two shared systems** (#953; `docs/briefs/bounce-light.md`, `material-layers.md`): RoomLight's bounce on for good
+  (B4, #1638; `--room-light=off` the before; every spec with `light` fills from its own lamps); wear layers M1-M3 merged
+  (`WearContext`, `wl_walls`, `wl_floor`, `--wear-m3=off`), floors r3 (#1834), footfall baked by `tools/footfall.sh`
+  (re-run after rooms, furniture or routines change). Traps: kit props share one material (`PropKit.lib_material`: no wear
+  context); a lab render without `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json` falls back to OpenGL quietly; `wear_debug`
+  recompiles every shader; rooms on the GPU (lavapipe ~20 min a view).
 - **A lighting rig shared by every building** (#2019, from the props lane; audit in `docs/briefs/buildings/barber-plan.md` "Lighting audit"): five lamp paths with three defaults, fill and shadows tuned per building; proposed steps R1 rules file and check, R2 one lamp path (gameplay), R3 a fill probe a room, R4 the shadow rule (saloon B, hotel, undertaker first), R5 new buildings from their plans. Waits on Sean (#2019's issue).
 
 - **Mixed widths** (#1707): an entry's `board_mix` (`PropKit.mixed_boards`). Trap: wider members overload floors; narrower overrun the hotel's 16k.

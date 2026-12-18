@@ -72,7 +72,9 @@ func test_a_boardwalk_along_every_building_s_front() -> void:
 		# Its planks there, at its top, the town's boardwalk depth out from the front.
 		for d in [0.3, t.walk_depth - 0.3]:
 			# (A foot's width of rays: one can fall between two planks.)
-			var p := Vector3(float(w.door) + 2.0, float(w.top) + 1.0, sgn * (t.front - d))
+			# (2 m east of the door, or west where the walk ends sooner: the barber's door is near its end, #2049.)
+			var px := float(w.door) + 2.0 if float(w.door) + 2.0 < float(w.x1) - 0.3 else float(w.door) - 2.0
+			var p := Vector3(px, float(w.top) + 1.0, sgn * (t.front - d))
 			var h := Waypoints._foot_height(space, p, p.y, p.y - 3.0, [])
 			check(absf(h - float(w.top)) < 0.03, "%s's planks %.1f m out (%.2f)" % [w.id, d, h - float(w.top)])
 		# Up on steps: a walk's street edge is a step too high but at its flight (a shack's isn't).
