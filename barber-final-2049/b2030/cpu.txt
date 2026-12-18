@@ -1,0 +1,2 @@
+front: render CPU median 6.47 ms here, 4.20 at Sean's (x0.65); GPU 39.88 ms; 2164 draws
+his_room: render CPU median 6.53 ms here, 4.24 at Sean's (x0.65); GPU 38.42 ms; 1503 draws

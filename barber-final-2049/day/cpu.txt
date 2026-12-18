@@ -1,0 +1,9 @@
+front: render CPU median 11.03 ms here, 7.17 at Sean's (x0.65); GPU 38.35 ms; 5115 draws
+street: render CPU median 12.66 ms here, 8.23 at Sean's (x0.65); GPU 35.61 ms; 5480 draws
+yard: render CPU median 10.06 ms here, 6.54 at Sean's (x0.65); GPU 37.82 ms; 5978 draws
+shop: render CPU median 8.50 ms here, 5.53 at Sean's (x0.65); GPU 25.33 ms; 4686 draws
+shop_stair: render CPU median 6.01 ms here, 3.91 at Sean's (x0.65); GPU 12.59 ms; 3376 draws
+bath_1: render CPU median 6.58 ms here, 4.28 at Sean's (x0.65); GPU 11.71 ms; 4305 draws
+bath_2: render CPU median 3.96 ms here, 2.57 at Sean's (x0.65); GPU 19.59 ms; 1699 draws
+heater: render CPU median 3.72 ms here, 2.42 at Sean's (x0.65); GPU 8.71 ms; 2144 draws
+his_room: render CPU median 5.37 ms here, 3.49 at Sean's (x0.65); GPU 20.77 ms; 2911 draws
