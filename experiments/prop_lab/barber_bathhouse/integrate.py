@@ -6,7 +6,8 @@
 Reads ChatGPT's hand-over straight from git (`--ref`: the one commit on `art/barber-bathhouse-1882`,
 2026-12-18; its .blend sources, LODs, previews and picture inserts stay there, not in main; the fix batch's
 four, #2055, from FIX_REF on `chatgpt/barber-fix-1`: `git fetch origin art/barber-bathhouse-1882
-chatgpt/barber-fix-1` first) and writes,
+chatgpt/barber-fix-1 chatgpt/barber-fix-2` first; the look fix's six, #2062, take only their maps from LOOK_REF)
+and writes,
 for each prop in PROPS:
 - `assets/props/models/<id>.glb`: ChatGPT's LOD0 GLB with its embedded maps taken out (the images point
   at `<id>_albedo.png` / `_orm.png` beside it, which `PropModels.pbr` reads; the GLB keeps only geometry),
@@ -40,6 +41,11 @@ MADE = "made by ChatGPT, 2026-12-18 (original work, no third-party assets; its R
 FIX_REF = "a62914c9"
 FIX_DIR = "experiments/prop_lab/barber_fix_1"
 FIX_MADE = "made by ChatGPT, 2026-12-18 (original work, no third-party assets; its README and sources on branch chatgpt/barber-fix-1), its fix batch reviewed and brought in by #2055"
+# The look fix (#2062): new albedo and ORM maps only for six props, on ChatGPT's chatgpt/barber-fix-2 (one
+# commit). Their geometry stays from the commit above it; only the two maps are read from here.
+LOOK_REF = "8db490e1"
+LOOK_DIR = "experiments/prop_lab/barber_fix_2"
+LOOK_PROPS = ("barber_chair", "mug_case", "dressing_case", "barber_washstand", "bath_heater", "shaving_mug")
 
 # Per prop: ChatGPT's folder, kit fields, and per mesh: (kind, role, extra). A mesh not listed is dress on
 # the member named by DRESS_ON. "wood" on a member overrides the prop's.
@@ -426,8 +432,9 @@ def outputs(ref: str):
             glb = git_bytes(spec.get("ref", ref), f"{spec.get('dir', SRC_DIR)}/{src}/{src}.glb")
         j, binbuf = read_glb(glb)
         files[MODELS / f"{kid}.glb"] = strip_images(glb, kid)
+        maps_ref, maps_dir = (LOOK_REF, LOOK_DIR) if kid in LOOK_PROPS else (spec.get("ref", ref), spec.get("dir", SRC_DIR))
         for m in ("albedo", "orm"):
-            files[MODELS / f"{kid}_{m}.png"] = git_bytes(spec.get("ref", ref), f"{spec.get('dir', SRC_DIR)}/{src}/{src}_{m}.png")
+            files[MODELS / f"{kid}_{m}.png"] = git_bytes(maps_ref, f"{maps_dir}/{src}/{src}_{m}.png")
         if make is None:
             continue
         boxes = mesh_boxes(j)
