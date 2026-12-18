@@ -3,6 +3,7 @@
   "id": "river_bather",
   "kind": "members",
   "in_game": true,
+  "fixture": true,
   "wood": "walnut",
   "look": "pbr:river_bather",
   "drawn_bounds": true,

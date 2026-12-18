@@ -3,6 +3,7 @@
   "id": "railway_photo",
   "kind": "members",
   "in_game": true,
+  "fixture": true,
   "wood": "walnut",
   "look": "pbr:railway_photo",
   "drawn_bounds": true,

@@ -3,6 +3,7 @@
   "id": "barber_pole",
   "kind": "members",
   "in_game": true,
+  "fixture": true,
   "wood": "weathered_pine",
   "look": "pbr:barber_pole",
   "drawn_bounds": true,

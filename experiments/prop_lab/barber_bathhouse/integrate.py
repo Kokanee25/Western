@@ -292,7 +292,8 @@ def kit_members(kid: str, spec: dict, boxes: dict, faults: list) -> list:
 
 def kit_file(kid: str, spec: dict, boxes: dict, faults: list) -> dict:
     d = {"_doc": f"{spec['doc']} {MADE}; written by experiments/prop_lab/barber_bathhouse/integrate.py from ChatGPT's `{spec['src']}`. Each member drawn from its named mesh in assets/props/models/{kid}.glb (prop space, +Z front, origin on the floor at the base's middle, or a wall piece's back middle), on its own atlas (pbr:{kid}); each has a `role` for mending (#2036).",
-         "id": kid, "kind": "members", "in_game": True}
+         "id": kid, "kind": "members", "in_game": True,
+         "fixture": True}  # new to the game: it replaces no drawn prop (PropKit)
     if spec.get("fixture"):
         d["fixture"] = True
     d.update({"wood": spec["wood"], "look": f"pbr:{kid}", "drawn_bounds": True, "splits_below": 0.4, "blow_wood_share": 0.5})

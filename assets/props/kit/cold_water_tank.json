@@ -3,6 +3,7 @@
   "id": "cold_water_tank",
   "kind": "members",
   "in_game": true,
+  "fixture": true,
   "wood": "weathered_pine",
   "look": "pbr:cold_water_tank",
   "drawn_bounds": true,

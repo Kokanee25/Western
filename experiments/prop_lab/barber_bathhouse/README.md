@@ -54,3 +54,19 @@ READMEs (references, sizes, what's documented and what's its licence) are kept h
 ## The fix note for ChatGPT (Sean pastes it)
 
 See the `waiting on Sean` comment on #2047 for the paste-ready text.
+
+## The renders
+
+`experiments/prop_lab/results/2026-12-18_barber_props/`: lot 13 in the valley, a bare room the barber's size
+with the game's interior probe. Day in software (shop, stations; the pieces sent back drawn from ChatGPT's GLBs),
+lamplight on the GPU (shop, stations, waiting wall, bath; kit props only). Rendered with `--no-far-land`: the far
+land draws over this room (#2052). The waiting wall by day hung past 30 min in software.
+
+## The blind critic (one round, 2026-12-18)
+
+The shop reads as an 1882 barber's: chairs, cases (black mirrors), mug case, pictures and price card pass; tank and
+tub pass (the tub's boards a little crate-like). Weak: the heater's boiler (glossy new gold, not sooted copper), the
+mugs (clean white), the clock (small at that distance), razor and hone (too small to read). The strop "a stiff rod":
+ours, a LooseProp doesn't hang yet. Not the props': the pole stood outside every view rendered; the mugs and strop
+float in the lamplight views because the cases they stand on are the pieces sent back (not on the pod); a bright
+line across the bath view. The heater's boiler and the mugs' glaze go into the fix note; they stay in.

@@ -3,6 +3,7 @@
   "id": "mountain_print",
   "kind": "members",
   "in_game": true,
+  "fixture": true,
   "wood": "walnut",
   "look": "pbr:mountain_print",
   "drawn_bounds": true,

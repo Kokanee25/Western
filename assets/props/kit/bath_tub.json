@@ -3,6 +3,7 @@
   "id": "bath_tub",
   "kind": "members",
   "in_game": true,
+  "fixture": true,
   "wood": "framing",
   "look": "pbr:bath_tub",
   "drawn_bounds": true,

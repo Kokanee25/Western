@@ -3,6 +3,7 @@
   "id": "barber_prices",
   "kind": "members",
   "in_game": true,
+  "fixture": true,
   "wood": "walnut",
   "look": "pbr:barber_prices",
   "drawn_bounds": true,

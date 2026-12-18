@@ -3,6 +3,7 @@
   "id": "bath_heater",
   "kind": "members",
   "in_game": true,
+  "fixture": true,
   "wood": "iron",
   "look": "pbr:bath_heater",
   "drawn_bounds": true,
