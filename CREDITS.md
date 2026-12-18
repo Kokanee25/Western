@@ -197,3 +197,12 @@ of it is in the game yet:
   Harlan's pencil hand in his notebook (#1886, `src/player/notebook_page.gd`). From the google/fonts repository.
 - **IM Fell English** and **IM Fell English SC** (Igino Marini, 2010; SIL Open Font License 1.1,
   `assets/fonts/OFL-IMFellEnglish.txt`): the notebook's printed matter (its "Memoranda" heads and the gilt on its board).
+
+## Barber & Bathhouse
+
+Original Salt Creek models, maps, lettering and sound effects for the barber pole test,
+made with OpenAI Codex and Blender. The four unbranded picture inserts were created
+with OpenAI image generation. The railway scene is an illustration of a fictional
+crossing. Historical records informed dimensions and period details. Individual
+credits and links are in the [barber prop catalogue](experiments/prop_lab/barber_bathhouse/README.md).
+The Lark uses the existing game clock and tick effect.
