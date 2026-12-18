@@ -3,12 +3,13 @@ extends BridgeLab
 ## `each_way.txt` plays each way once (settled, ignored, arrested, let go) and the next day's talk.
 
 const HELP := {
-	"hp_start": "hp_start dispute A B | theft THIEF OWNER [notice=0..1] [ends=walk|shove|fight] -> a happening started now with that cast (TownHappenings.start); notice: the owner's odds of seeing the thief; ends: how a dispute left alone ends",
+	"hp_start": "hp_start dispute A B | pester MAN WOMAN | fight A B | theft THIEF OWNER [notice=0..1] [ends=walk|shove|fight] -> a happening started now with that cast (TownHappenings.start); notice: the owner's odds of seeing the thief; ends: how a dispute left alone ends",
 	"hp_wait": "hp_wait S -> up to S game s till nothing's running (a dispute ended, a theft done); answers the latest history and lines",
 	"hp_face": "hp_face [D] -> you D m (3) from the running dispute's middle (or the latest thief), facing it",
 	"hp_read": "hp_read -> TownHappenings' report (due, running, open thefts, history, thieves) and the happen lines said lately",
 	"hp_town": "hp_town -> what the town says: each townsman holding a happening's news, his line (TownNews.line_of) and his band of Harlan",
 	"hp_plan": "hp_plan -> today planned again from its seed (TownHappenings.plan): what's due and when",
+	"hp_prof": "hp_prof [S] -> the happenings' ms a frame over S s (Prof), and the top six systems",
 	"hp_out": "hp_out [jail] -> out of saloon B's bar room by its corner door (the folk's own points, stepped a few metres at a time, waiting for whoever you're walking in to catch up: `walk` can't route out of a room); jail: on across to the jail's door",
 }
 
@@ -71,7 +72,7 @@ func _cmd_hp_face(a: Array) -> Dictionary:
 	var dd := float(a[0]) if a.size() > 0 else 3.0
 	var at := Vector3.INF
 	for h: Dictionary in hp.running:
-		if h.kind == "dispute":
+		if h.kind in ["dispute", "pester", "fight"]:  # (#2038: the pestering and the fist fight too)
 			at = h.at
 	if at == Vector3.INF and not hp.open.is_empty():
 		var m := _folk().folk_man(StringName(hp.open[-1].thief))
@@ -175,3 +176,18 @@ func _cmd_hp_out(a: Array) -> Dictionary:
 		legs.append([arr(p), waited])
 		led = vf.law.report().led
 	return {"legs": legs, "at": arr(player.global_position), "led": vf.law.report().led, "kept": vf.law.kept.keys()}
+
+
+## hp_prof [S] (#2038): the happenings' own cost a frame over S s (Prof, as F3 times it), and the frame's.
+func _cmd_hp_prof(a: Array) -> Dictionary:
+	var s := float(a[0]) if a.size() > 0 else 3.0
+	var was := Prof.on
+	Prof.on = true
+	Prof.roll()
+	var f0 := Engine.get_physics_frames()
+	await seconds(s)
+	var n := maxi(Engine.get_physics_frames() - f0, 1)
+	Prof.roll()  # (with F3 shut nothing counts Prof's frames: its per_frame is the window's sum, divided here)
+	Prof.on = was
+	return {"physics_frames": n, "happenings_ms": snappedf(float(Prof.per_frame.get(&"happenings", 0.0)) / n, 0.0001),
+			"people_ms": snappedf(float(Prof.per_frame.get(&"people", 0.0)) / n, 0.001)}

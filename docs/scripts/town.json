@@ -23013,7 +23013,7 @@
   {
    "id": "happen",
    "title": "Small happenings (free roam, #993)",
-   "when": "Free roam, evenings: a dispute, a minor theft (TownHappenings).",
+   "when": "Free roam, evenings: a dispute, a minor theft, a man pestering a woman at the bar, a fist fight (TownHappenings, TownTrouble); the quick word's answers (#2038).",
    "built": true,
    "reads": "TownHappenings (src/people/town_happenings.gd) says the happen.* lines by id (TownBarks.words_said: words none of his hearers heard today); TownNews.line_of says news.happen.<verb>[.you|.nobody] from a man's version. Slots: {whom}/{Whom} the other man (the thief in a cry or a telling), {over} what it's over or what was taken, {owner} the man robbed, {who}, {at}.",
    "setting": "The saloon's bar room and the street at evening.",
@@ -23547,6 +23547,572 @@
      "takes": []
     },
     {
+     "id": "happen.pester.0",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. A man at the bar pestering a woman, stage 0 (he comes up to her), to her.",
+     "when": "any",
+     "if": {
+      "on": "happen.pester.0"
+     },
+     "condition": "",
+     "delivery": "Leaning in, too friendly.",
+     "words": [
+      {
+       "text": "Evening, darlin'. Let me buy you one.",
+       "status": "new"
+      },
+      {
+       "text": "Sit with me a while. I'm good company.",
+       "status": "new"
+      },
+      {
+       "text": "Now don't walk off. I only want to talk.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.pester.1",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. Pestering, stage 1 (she's said no; he won't have it).",
+     "when": "any",
+     "if": {
+      "on": "happen.pester.1"
+     },
+     "condition": "",
+     "delivery": "Pushier; the room hears.",
+     "words": [
+      {
+       "text": "I said sit down. I'm paying, ain't I?",
+       "status": "new"
+      },
+      {
+       "text": "Too good to drink with a working man?",
+       "status": "new"
+      },
+      {
+       "text": "Don't you turn your back on me.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.pester.2",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. Pestering, stage 2 (ugly: about to lay hands on her).",
+     "when": "any",
+     "if": {
+      "on": "happen.pester.2"
+     },
+     "condition": "",
+     "delivery": "Ugly, close.",
+     "words": [
+      {
+       "text": "You'll smile when I talk to you.",
+       "status": "new"
+      },
+      {
+       "text": "Hold still, damn you.",
+       "status": "new"
+      },
+      {
+       "text": "Nobody walks off from me.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.pester.her.0",
+     "speaker": "townswoman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. Pestering: the woman's answer at stage 0 (her own nerve; she isn't a prop).",
+     "when": "any",
+     "if": {
+      "on": "happen.pester.her.0"
+     },
+     "condition": "",
+     "delivery": "Flat, polite, done with him.",
+     "words": [
+      {
+       "text": "No, thank you.",
+       "status": "new"
+      },
+      {
+       "text": "I'm working. Go and drink.",
+       "status": "new"
+      },
+      {
+       "text": "Not tonight.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.pester.her.1",
+     "speaker": "townswoman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. Pestering: her answer at stage 1, she stays (nerve over stays_nerve).",
+     "when": "any",
+     "if": {
+      "on": "happen.pester.her.1"
+     },
+     "condition": "",
+     "delivery": "Sharp.",
+     "words": [
+      {
+       "text": "I said no. Take your hand off the bar and go.",
+       "status": "new"
+      },
+      {
+       "text": "You heard me the first time.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.pester.her.2",
+     "speaker": "townswoman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. Pestering: her answer at stage 2.",
+     "when": "any",
+     "if": {
+      "on": "happen.pester.her.2"
+     },
+     "condition": "",
+     "delivery": "Loud, so the bar hears.",
+     "words": [
+      {
+       "text": "Get away from me.",
+       "status": "new"
+      },
+      {
+       "text": "Somebody get this man off me.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.pester.her.moves",
+     "speaker": "townswoman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. Pestering, stage 1: she moves off (nerve under stays_nerve); he follows.",
+     "when": "any",
+     "if": {
+      "on": "happen.pester.her.moves"
+     },
+     "condition": "",
+     "delivery": "Walking away as she says it.",
+     "words": [
+      {
+       "text": "Excuse me.",
+       "status": "new"
+      },
+      {
+       "text": "I'll be over here.",
+       "status": "new"
+      },
+      {
+       "text": "Leave me be.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.pester.her.off",
+     "speaker": "townswoman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. Pestering left to its height: a woman of off_nerve sees him off herself.",
+     "when": "any",
+     "if": {
+      "on": "happen.pester.her.off"
+     },
+     "condition": "",
+     "delivery": "Hard; she means it.",
+     "words": [
+      {
+       "text": "Lay a hand on me and you'll draw back a stump. Go on. Out.",
+       "status": "new"
+      },
+      {
+       "text": "That's all you get. Go home.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.pester.her.thanks",
+     "speaker": "townswoman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. Pestering stopped by Harlan: she says so, to nobody much.",
+     "when": "any",
+     "if": {
+      "on": "happen.pester.her.thanks"
+     },
+     "condition": "",
+     "delivery": "Quiet, shaken or wry.",
+     "words": [
+      {
+       "text": "Thank you.",
+       "status": "new"
+      },
+      {
+       "text": "About time somebody did.",
+       "status": "new"
+      },
+      {
+       "text": "I had him. But thank you.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.pester.barkeep",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. Pestering, stage 1: the barkeep calls across.",
+     "when": "any",
+     "if": {
+      "on": "happen.pester.barkeep"
+     },
+     "condition": "",
+     "delivery": "Across the bar, sour.",
+     "words": [
+      {
+       "text": "Leave her be. Drink or go.",
+       "status": "new"
+      },
+      {
+       "text": "Hey. Not in my place.",
+       "status": "new"
+      },
+      {
+       "text": "Hey! She said no.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.pester.room",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. Pestering, stage 2: a man in the room mutters.",
+     "when": "any",
+     "if": {
+      "on": "happen.pester.room"
+     },
+     "condition": "",
+     "delivery": "Under his breath.",
+     "words": [
+      {
+       "text": "Somebody ought to say something.",
+       "status": "new"
+      },
+      {
+       "text": "He's at it again.",
+       "status": "new"
+      },
+      {
+       "text": "Ain't right, that.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.pester.off",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. Pestering settled by Harlan (a head shake, standing between): he gives it up.",
+     "when": "any",
+     "if": {
+      "on": "happen.pester.off"
+     },
+     "condition": "",
+     "delivery": "Sullen.",
+     "words": [
+      {
+       "text": "All right. All right. I was only talking.",
+       "status": "new"
+      },
+      {
+       "text": "Fine. She ain't worth it.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.pester.shove",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. Pestering left alone: he shoves her.",
+     "when": "any",
+     "if": {
+      "on": "happen.pester.shove"
+     },
+     "condition": "",
+     "delivery": "Snarling.",
+     "words": [
+      {
+       "text": "Don't you walk off from me!",
+       "status": "new"
+      },
+      {
+       "text": "I said hold still!",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.fight.0",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. A fist fight squaring off (#2038), to the other man.",
+     "when": "any",
+     "if": {
+      "on": "happen.fight.0"
+     },
+     "condition": "",
+     "delivery": "Squared up, fists coming up.",
+     "words": [
+      {
+       "text": "You want it? Come on, then.",
+       "status": "new"
+      },
+      {
+       "text": "Outside. No: right here.",
+       "status": "new"
+      },
+      {
+       "text": "I'll knock that grin off you.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.fight.1",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. A fist fight: a word between blows.",
+     "when": "any",
+     "if": {
+      "on": "happen.fight.1"
+     },
+     "condition": "",
+     "delivery": "Breathing hard.",
+     "words": [
+      {
+       "text": "Had enough?",
+       "status": "new"
+      },
+      {
+       "text": "Get up. Get up!",
+       "status": "new"
+      },
+      {
+       "text": "That's for the other night.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.fight.crowd",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. A fist fight: a man in the gathering ring.",
+     "when": "any",
+     "if": {
+      "on": "happen.fight.crowd"
+     },
+     "condition": "",
+     "delivery": "Loud, enjoying it.",
+     "words": [
+      {
+       "text": "Fight! Fight!",
+       "status": "new"
+      },
+      {
+       "text": "Hit him!",
+       "status": "new"
+      },
+      {
+       "text": "Dollar on the big one.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.fight.down",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. A fist fight: the winner over the man he put down.",
+     "when": "any",
+     "if": {
+      "on": "happen.fight.down"
+     },
+     "condition": "",
+     "delivery": "Spent, triumphant.",
+     "words": [
+      {
+       "text": "Stay down.",
+       "status": "new"
+      },
+      {
+       "text": "Next time, you keep your mouth shut.",
+       "status": "new"
+      },
+      {
+       "text": "That's that.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.word.backs_off",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. The quick word's answer: he backs off.",
+     "when": "any",
+     "if": {
+      "on": "happen.word.backs_off"
+     },
+     "condition": "",
+     "delivery": "Hands up a little, backing.",
+     "words": [
+      {
+       "text": "All right. All right.",
+       "status": "new"
+      },
+      {
+       "text": "No harm meant.",
+       "status": "new"
+      },
+      {
+       "text": "Yeah. Fine.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.word.mouths_goes",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. The quick word's answer: he mouths off and goes.",
+     "when": "any",
+     "if": {
+      "on": "happen.word.mouths_goes"
+     },
+     "condition": "",
+     "delivery": "Over his shoulder, going.",
+     "words": [
+      {
+       "text": "Ain't your business. I'm going anyhow.",
+       "status": "new"
+      },
+      {
+       "text": "Hell with this. Hell with you.",
+       "status": "new"
+      },
+      {
+       "text": "Keep your shirt on. I'm leaving.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.word.mouths_stays",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. The quick word's answer: he mouths off and stays.",
+     "when": "any",
+     "if": {
+      "on": "happen.word.mouths_stays"
+     },
+     "condition": "",
+     "delivery": "Not moving.",
+     "words": [
+      {
+       "text": "Says who?",
+       "status": "new"
+      },
+      {
+       "text": "Mind your own.",
+       "status": "new"
+      },
+      {
+       "text": "I'll leave when I'm ready.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.word.escalates.shove",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. The quick word's answer: he escalates with a shove at you.",
+     "when": "any",
+     "if": {
+      "on": "happen.word.escalates.shove"
+     },
+     "condition": "",
+     "delivery": "Stepping in.",
+     "words": [
+      {
+       "text": "Get your nose out of it!",
+       "status": "new"
+      },
+      {
+       "text": "Who asked you?",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.word.escalates.swing",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. The quick word's answer: he escalates with a swing at you.",
+     "when": "any",
+     "if": {
+      "on": "happen.word.escalates.swing"
+     },
+     "condition": "",
+     "delivery": "Swinging as he says it.",
+     "words": [
+      {
+       "text": "Try me!",
+       "status": "new"
+      },
+      {
+       "text": "You want some too?",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "happen.word.escalates.gun",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. The quick word's answer: his hand goes to his gun.",
+     "when": "any",
+     "if": {
+      "on": "happen.word.escalates.gun"
+     },
+     "condition": "",
+     "delivery": "Low and cold.",
+     "words": [
+      {
+       "text": "You want to make it that kind of night?",
+       "status": "new"
+      },
+      {
+       "text": "Careful how you talk to me.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
      "id": "news.happen.quarrel",
      "speaker": "townsman",
      "trigger": "PROPOSED stand-in (#993): the writing waits for the cards (#1434). His version: two townsmen had words and one walked off.",
@@ -23674,6 +24240,180 @@
       },
       {
        "text": "{Whom} was robbed {at}. {Over}. Nobody saw who.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.happen.pester",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. His version: a man pestered a woman and nobody stopped it.",
+     "when": "happen pester",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} was pestering {whom} {at}. Nobody said a thing.",
+       "status": "new"
+      },
+      {
+       "text": "{Who} got rough with {whom} {at}.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.happen.pester_stopped",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. His version: a man pestering a woman was stopped by the deputy.",
+     "when": "happen pester_stopped",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} was bothering {whom} {at}, and the deputy put a stop to it.",
+       "status": "new"
+      },
+      {
+       "text": "The deputy run {who} off {whom} {at}.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.happen.pester_stopped.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. To Harlan's face: he stopped the pestering.",
+     "when": "happen pester_stopped; to Harlan",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You put {who} off {whom}. Somebody had to.",
+       "status": "new"
+      },
+      {
+       "text": "That was you, with {who}. Good.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.happen.pester_stopped.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. Told it without the man's name: the deputy stopped a man pestering a woman.",
+     "when": "happen pester_stopped; who unknown",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Some fellow was bothering {whom} {at}. The deputy put a stop to it.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.happen.pester.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. Told it without the man's name: a woman pestered at the bar.",
+     "when": "happen pester; who unknown",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Some fellow was pestering {whom} {at}.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.happen.fist_fight",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. His version: two men came to blows and one was put down.",
+     "when": "happen fist_fight",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} and {whom} came to blows {at}. One of them ended up on the floor.",
+       "status": "new"
+      },
+      {
+       "text": "There was a fight {at}: {who} and {whom}, fists. Over {over}.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.happen.fist_fight.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. Told it without the names: a fist fight.",
+     "when": "happen fist_fight; who unknown",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "There was a fight {at}. Fists. A man went down.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.happen.fight_stopped",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. His version: a fist fight broken up by the deputy.",
+     "when": "happen fight_stopped",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} and {whom} were squaring off {at}. The deputy broke it up.",
+       "status": "new"
+      },
+      {
+       "text": "The deputy stopped {who} and {whom} fighting {at}.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.happen.fight_stopped.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. To Harlan's face: he broke up the fight.",
+     "when": "happen fight_stopped; to Harlan",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You broke up {who} and {whom}. Saved somebody's teeth.",
+       "status": "new"
+      },
+      {
+       "text": "That was you, stopping {who} and {whom}.",
+       "status": "new"
+      }
+     ],
+     "takes": []
+    },
+    {
+     "id": "news.happen.fight_stopped.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. Told it without the names: the deputy broke up a fight.",
+     "when": "happen fight_stopped; who unknown",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Two of them squared off {at}. The deputy broke it up.",
        "status": "new"
       }
      ],

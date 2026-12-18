@@ -82,6 +82,9 @@ func _ready() -> void:
 	# Hold to press on your wounds (a belt goes round a bleeding limb after a few seconds).
 	_bind(&"tend_wounds", [KEY_B], [JOY_BUTTON_DPAD_DOWN])
 	_bind(&"shout", [KEY_G], [JOY_BUTTON_DPAD_LEFT])
+	# The quick word (#2038, QuickWord): T says one short line for the moment ("Leave it.", "Break it up."...);
+	# a second tap swaps it. On the pad it's G's d-pad left, when there's trouble in reach (one button, one verb).
+	_bind(&"quick_word", [KEY_T], [])
 	_debug(&"debug_reset_outlaw", KEY_F9, false)
 	# Bring the gang into town now (they otherwise ride in after a while).
 	_debug(&"debug_gang", KEY_U)

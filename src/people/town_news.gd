@@ -1273,6 +1273,8 @@ func line_of(pid: StringName, rid: int, to := &"") -> String:
 		var base := "news.happen." + String(v.happen)
 		if v.who == pid and v.happen == &"theft" and to == HARLAN:
 			return ""  # (a thief doesn't tell the deputy what he took; playtest 2026-12-10)
+		if v.who == pid and String(v.happen).begins_with("pester"):
+			return ""  # (#2038: the man who pestered her doesn't tell it, told it back or not)
 		if v.who == pid and v.happen == &"theft":
 			slots.who = "I"
 			slots.Who = "I"
@@ -1282,6 +1284,9 @@ func line_of(pid: StringName, rid: int, to := &"") -> String:
 			slots.Who = _cap(name_of(v.whom))
 			slots.whom = "me"
 			slots.Whom = "I"
+		elif v.whom == pid:
+			slots.whom = "me"  # (#2038: the woman pestered telling it)
+			slots.Whom = "Me"
 		if v.get("harlan", false) and to == HARLAN:
 			head = [base + ".you", base]
 		elif v.who != &"":

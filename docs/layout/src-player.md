@@ -131,6 +131,9 @@
   `pace()`/`slipped()` slow you after a kick or a slip on a stair. `landed` (and `last`) report each
   one; the lab and tests set `wants`. Lab: the ragdoll lab's group O via `experiments/kick_shove/`
   (`run.py` 20 seeds, `tally.py`, `fp_view.gd` first-person frames).
+- `QuickWord` (`quick_word.gd`, #2038; PlayerWounds' `word`): T (the pad's d-pad left, G's, when trouble's in reach)
+  says the line for the moment (TownTrouble.options); two fit: the first shows, a tap within `swap_s` swaps, said
+  when the window shuts; a threat with a gun out or your hands on him (`hands_s`). Ctrl+T stays the test key (exact).
 - `PlayerGiveWay` (`player_give_way.gd`, `config/give_way.json`; #1939): never stuck behind a man. A man stood in
   your path (`see_m`, `lane_m`) steps aside after his reaction (slower drunk, busy, hemmed in; a hostile one never), to
   his side, the other, a diagonal back, or straight back out of a doorway (`_spot`, `room()` casts his walk's sweep);
