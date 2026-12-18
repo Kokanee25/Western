@@ -1,0 +1,27 @@
+{
+  "_doc": "A straight razor (the barber's plan: four on the cases' marble), a hollow-ground steel blade 6/8 in in horn scales, 17 cm closed (Kochs 1884, Ward 1878). A loose rigid prop (LooseProp): knocked about, a ball nicks it; it doesn't break or burn. Shown closed (the blade's fold is a follow-up). made by ChatGPT, 2026-12-18 (original work, no third-party assets; its README and sources on branch art/barber-bathhouse-1882), reviewed and brought in by #2047; written by experiments/prop_lab/barber_bathhouse/integrate.py. Drawn from assets/props/models/razor.glb on its own atlas (pbr:razor).",
+  "id": "razor",
+  "kind": "loose",
+  "in_game": true,
+  "model": "glb:razor",
+  "looks": {
+    "scales": "pbr:razor",
+    "blade": "pbr:razor"
+  },
+  "size": [
+    0.167,
+    0.023,
+    0.013
+  ],
+  "mass": 0.06,
+  "wall": 0.004,
+  "breaks_at": 30.0,
+  "shatters_kpa": 1000000000.0,
+  "dent": {
+    "radius": 0.004,
+    "shot": 0.0,
+    "kick": 0.0,
+    "fall": 0.0
+  },
+  "verts": {}
+}

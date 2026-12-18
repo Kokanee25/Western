@@ -1,0 +1,185 @@
+{
+  "_doc": "A comic print of a mule eating a garden's flowers, a farmer behind (a made-up scene) in a walnut frame, 50 x 39 cm, for the barber's waiting wall (ChatGPT's own addition to the barber's plan). Four frame pieces, the backing board and the print, hung by two nails over its top corners; it falls when a nail's board goes or the frame's top is shot through, and burns, the print first (the kit's `framed_painting`'s rules). made by ChatGPT, 2026-12-18 (original work, no third-party assets; its README and sources on branch art/barber-bathhouse-1882), reviewed and brought in by #2047; written by experiments/prop_lab/barber_bathhouse/integrate.py from ChatGPT's `mule_print`. Each member drawn from its named mesh in assets/props/models/mule_print.glb (prop space, +Z front, origin on the floor at the base's middle, or a wall piece's back middle), on its own atlas (pbr:mule_print); each has a `role` for mending (#2036).",
+  "id": "mule_print",
+  "kind": "members",
+  "in_game": true,
+  "wood": "walnut",
+  "look": "pbr:mule_print",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "hangs": {
+    "nails": [
+      [
+        0.2431,
+        0.1907,
+        0.004
+      ],
+      [
+        -0.2431,
+        0.1907,
+        0.004
+      ]
+    ]
+  },
+  "members": [
+    {
+      "id": "top",
+      "kind": "post",
+      "role": "frame",
+      "size": [
+        0.4977,
+        0.025,
+        0.019
+      ],
+      "at": [
+        0.0,
+        0.1839,
+        0.0095
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mule_print",
+        "part": "top"
+      },
+      "dress": [
+        {
+          "look": "pbr:mule_print",
+          "draw": {
+            "shape": "mesh",
+            "model": "mule_print",
+            "part": "pin_1"
+          }
+        },
+        {
+          "look": "pbr:mule_print",
+          "draw": {
+            "shape": "mesh",
+            "model": "mule_print",
+            "part": "pin_2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "right",
+      "kind": "furniture_frame",
+      "role": "frame",
+      "size": [
+        0.025,
+        0.3929,
+        0.019
+      ],
+      "at": [
+        0.2363,
+        0.0,
+        0.0095
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mule_print",
+        "part": "right"
+      }
+    },
+    {
+      "id": "bottom",
+      "kind": "furniture_top",
+      "role": "frame",
+      "size": [
+        0.4977,
+        0.025,
+        0.019
+      ],
+      "at": [
+        0.0,
+        -0.1839,
+        0.0095
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mule_print",
+        "part": "bottom"
+      },
+      "dress": [
+        {
+          "look": "pbr:mule_print",
+          "draw": {
+            "shape": "mesh",
+            "model": "mule_print",
+            "part": "pin_3"
+          }
+        },
+        {
+          "look": "pbr:mule_print",
+          "draw": {
+            "shape": "mesh",
+            "model": "mule_print",
+            "part": "pin_4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "left",
+      "kind": "furniture_frame",
+      "role": "frame",
+      "size": [
+        0.025,
+        0.3929,
+        0.019
+      ],
+      "at": [
+        -0.2363,
+        0.0,
+        0.0095
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mule_print",
+        "part": "left"
+      }
+    },
+    {
+      "id": "back",
+      "kind": "board",
+      "role": "panel",
+      "size": [
+        0.4477,
+        0.3429,
+        0.0103
+      ],
+      "at": [
+        0.0,
+        0.0,
+        0.0051
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mule_print",
+        "part": "back"
+      },
+      "wood": "framing"
+    },
+    {
+      "id": "sheet",
+      "kind": "trim",
+      "role": "sheet",
+      "size": [
+        0.4475,
+        0.3426,
+        0.0007
+      ],
+      "at": [
+        0.0,
+        0.0,
+        0.0106
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mule_print",
+        "part": "sheet"
+      },
+      "wood": "paper"
+    }
+  ]
+}

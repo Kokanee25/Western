@@ -54,6 +54,9 @@ file is how we work, a rule a line; each rule's detail, examples and history are
   **promoted** into the game's shared code or assets. **`docs/PARTS.md`** lists every part: read it before
   building something new (use or extend, never make a second one), and update your rows in the merge that
   promotes one. The test saloon is built only from parts marked "in the game".
+- **ChatGPT's props** (Sean, #2030, #2047): a building's furnishings start from its plan (`tools/props/building_plan.py`),
+  never a hand-made list; ChatGPT hands over on a `chatgpt/<what>` branch and never merges; every batch gets the review
+  in `docs/briefs/chatgpt-assets.md` before any of it goes in.
 - **Sean's checklist is GitHub Issues**: a decision only Sean can make is an issue labelled **`waiting on
   Sean`**, first line **"Answer in:"** your session link and branch, then what to look at and the exact
   choice. Act on his answer and close it with a line. His notes are **`idea`** issues. **Read the open

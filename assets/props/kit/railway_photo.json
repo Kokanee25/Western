@@ -1,0 +1,185 @@
+{
+  "_doc": "A photograph of a narrow-gauge train on a trestle (a made-up crossing) in a walnut frame, 74 x 62 cm, for the barber's waiting wall (ChatGPT's own addition to the barber's plan). Four frame pieces, the backing board and the print, hung by two nails over its top corners; it falls when a nail's board goes or the frame's top is shot through, and burns, the print first (the kit's `framed_painting`'s rules). made by ChatGPT, 2026-12-18 (original work, no third-party assets; its README and sources on branch art/barber-bathhouse-1882), reviewed and brought in by #2047; written by experiments/prop_lab/barber_bathhouse/integrate.py from ChatGPT's `railway_photo`. Each member drawn from its named mesh in assets/props/models/railway_photo.glb (prop space, +Z front, origin on the floor at the base's middle, or a wall piece's back middle), on its own atlas (pbr:railway_photo); each has a `role` for mending (#2036).",
+  "id": "railway_photo",
+  "kind": "members",
+  "in_game": true,
+  "wood": "walnut",
+  "look": "pbr:railway_photo",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "hangs": {
+    "nails": [
+      [
+        0.3626,
+        0.3041,
+        0.004
+      ],
+      [
+        -0.3626,
+        0.3041,
+        0.004
+      ]
+    ]
+  },
+  "members": [
+    {
+      "id": "top",
+      "kind": "post",
+      "role": "frame",
+      "size": [
+        0.74,
+        0.032,
+        0.023
+      ],
+      "at": [
+        0.0,
+        0.2955,
+        0.0115
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "railway_photo",
+        "part": "top"
+      },
+      "dress": [
+        {
+          "look": "pbr:railway_photo",
+          "draw": {
+            "shape": "mesh",
+            "model": "railway_photo",
+            "part": "pin_1"
+          }
+        },
+        {
+          "look": "pbr:railway_photo",
+          "draw": {
+            "shape": "mesh",
+            "model": "railway_photo",
+            "part": "pin_2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "right",
+      "kind": "furniture_frame",
+      "role": "frame",
+      "size": [
+        0.032,
+        0.623,
+        0.023
+      ],
+      "at": [
+        0.354,
+        0.0,
+        0.0115
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "railway_photo",
+        "part": "right"
+      }
+    },
+    {
+      "id": "bottom",
+      "kind": "furniture_top",
+      "role": "frame",
+      "size": [
+        0.74,
+        0.032,
+        0.023
+      ],
+      "at": [
+        0.0,
+        -0.2955,
+        0.0115
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "railway_photo",
+        "part": "bottom"
+      },
+      "dress": [
+        {
+          "look": "pbr:railway_photo",
+          "draw": {
+            "shape": "mesh",
+            "model": "railway_photo",
+            "part": "pin_3"
+          }
+        },
+        {
+          "look": "pbr:railway_photo",
+          "draw": {
+            "shape": "mesh",
+            "model": "railway_photo",
+            "part": "pin_4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "left",
+      "kind": "furniture_frame",
+      "role": "frame",
+      "size": [
+        0.032,
+        0.623,
+        0.023
+      ],
+      "at": [
+        -0.354,
+        0.0,
+        0.0115
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "railway_photo",
+        "part": "left"
+      }
+    },
+    {
+      "id": "back",
+      "kind": "board",
+      "role": "panel",
+      "size": [
+        0.676,
+        0.559,
+        0.0124
+      ],
+      "at": [
+        0.0,
+        0.0,
+        0.0062
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "railway_photo",
+        "part": "back"
+      },
+      "wood": "framing"
+    },
+    {
+      "id": "sheet",
+      "kind": "trim",
+      "role": "sheet",
+      "size": [
+        0.6758,
+        0.5587,
+        0.0007
+      ],
+      "at": [
+        0.0,
+        0.0,
+        0.0128
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "railway_photo",
+        "part": "sheet"
+      },
+      "wood": "paper"
+    }
+  ]
+}

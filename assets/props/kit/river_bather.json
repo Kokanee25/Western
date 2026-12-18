@@ -1,0 +1,185 @@
+{
+  "_doc": "A sepia print of a woman bathing at a river's edge, seen from behind (a made-up picture, the barber-shop kind) in a walnut frame, 31 x 39 cm, for the barber's waiting wall (ChatGPT's own addition to the barber's plan). Four frame pieces, the backing board and the print, hung by two nails over its top corners; it falls when a nail's board goes or the frame's top is shot through, and burns, the print first (the kit's `framed_painting`'s rules). made by ChatGPT, 2026-12-18 (original work, no third-party assets; its README and sources on branch art/barber-bathhouse-1882), reviewed and brought in by #2047; written by experiments/prop_lab/barber_bathhouse/integrate.py from ChatGPT's `river_bather`. Each member drawn from its named mesh in assets/props/models/river_bather.glb (prop space, +Z front, origin on the floor at the base's middle, or a wall piece's back middle), on its own atlas (pbr:river_bather); each has a `role` for mending (#2036).",
+  "id": "river_bather",
+  "kind": "members",
+  "in_game": true,
+  "wood": "walnut",
+  "look": "pbr:river_bather",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "hangs": {
+    "nails": [
+      [
+        0.1484,
+        0.1884,
+        0.004
+      ],
+      [
+        -0.1484,
+        0.1884,
+        0.004
+      ]
+    ]
+  },
+  "members": [
+    {
+      "id": "top",
+      "kind": "post",
+      "role": "frame",
+      "size": [
+        0.307,
+        0.022,
+        0.018
+      ],
+      "at": [
+        0.0,
+        0.1825,
+        0.009
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "river_bather",
+        "part": "top"
+      },
+      "dress": [
+        {
+          "look": "pbr:river_bather",
+          "draw": {
+            "shape": "mesh",
+            "model": "river_bather",
+            "part": "pin_1"
+          }
+        },
+        {
+          "look": "pbr:river_bather",
+          "draw": {
+            "shape": "mesh",
+            "model": "river_bather",
+            "part": "pin_2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "right",
+      "kind": "furniture_frame",
+      "role": "frame",
+      "size": [
+        0.022,
+        0.387,
+        0.018
+      ],
+      "at": [
+        0.1425,
+        0.0,
+        0.009
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "river_bather",
+        "part": "right"
+      }
+    },
+    {
+      "id": "bottom",
+      "kind": "furniture_top",
+      "role": "frame",
+      "size": [
+        0.307,
+        0.022,
+        0.018
+      ],
+      "at": [
+        0.0,
+        -0.1825,
+        0.009
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "river_bather",
+        "part": "bottom"
+      },
+      "dress": [
+        {
+          "look": "pbr:river_bather",
+          "draw": {
+            "shape": "mesh",
+            "model": "river_bather",
+            "part": "pin_3"
+          }
+        },
+        {
+          "look": "pbr:river_bather",
+          "draw": {
+            "shape": "mesh",
+            "model": "river_bather",
+            "part": "pin_4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "left",
+      "kind": "furniture_frame",
+      "role": "frame",
+      "size": [
+        0.022,
+        0.387,
+        0.018
+      ],
+      "at": [
+        -0.1425,
+        0.0,
+        0.009
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "river_bather",
+        "part": "left"
+      }
+    },
+    {
+      "id": "back",
+      "kind": "board",
+      "role": "panel",
+      "size": [
+        0.263,
+        0.343,
+        0.0097
+      ],
+      "at": [
+        0.0,
+        0.0,
+        0.0049
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "river_bather",
+        "part": "back"
+      },
+      "wood": "framing"
+    },
+    {
+      "id": "sheet",
+      "kind": "trim",
+      "role": "sheet",
+      "size": [
+        0.2627,
+        0.3428,
+        0.0007
+      ],
+      "at": [
+        0.0,
+        0.0,
+        0.0101
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "river_bather",
+        "part": "sheet"
+      },
+      "wood": "paper"
+    }
+  ]
+}

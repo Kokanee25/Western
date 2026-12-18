@@ -1,0 +1,786 @@
+{
+  "_doc": "The bath-house's cold-water tank (the barber's plan, heater room; the water wagon fills it): 28 pine staves 1.2 m high in iron hoops, a board bottom and a loose board lid, a brass cock near its foot (Kochs 1884). The staves dark and swollen, lime at the waterline, rust under each hoop. Each stave its own member (as the kit barrel's), cracking along its length; holes leak by Torricelli (PropContents: straight sides, about 790 l to the lid's underside; filled to 600 l). made by ChatGPT, 2026-12-18 (original work, no third-party assets; its README and sources on branch art/barber-bathhouse-1882), reviewed and brought in by #2047; written by experiments/prop_lab/barber_bathhouse/integrate.py from ChatGPT's `cold_water_tank`. Each member drawn from its named mesh in assets/props/models/cold_water_tank.glb (prop space, +Z front, origin on the floor at the base's middle, or a wall piece's back middle), on its own atlas (pbr:cold_water_tank); each has a `role` for mending (#2036).",
+  "id": "cold_water_tank",
+  "kind": "members",
+  "in_game": true,
+  "wood": "weathered_pine",
+  "look": "pbr:cold_water_tank",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "holds": {
+    "_doc": "Its inside (PropContents): the staves' inner radius (0.47 m, straight) from the bottom board's top to the lid's underside.",
+    "from": 0.047,
+    "to": 1.199,
+    "radius": [
+      0.47,
+      0.47
+    ]
+  },
+  "contents": {
+    "liquid": "water",
+    "litres": 600.0
+  },
+  "members": [
+    {
+      "id": "stave_01",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        0.4929,
+        0.5995,
+        -0.0555
+      ],
+      "rot": [
+        0,
+        96.429,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_01"
+      }
+    },
+    {
+      "id": "stave_02",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        0.4682,
+        0.5995,
+        -0.1638
+      ],
+      "rot": [
+        0,
+        109.286,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_02"
+      }
+    },
+    {
+      "id": "stave_03",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        0.42,
+        0.5995,
+        -0.2639
+      ],
+      "rot": [
+        0,
+        122.143,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_03"
+      }
+    },
+    {
+      "id": "stave_04",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        0.3507,
+        0.5995,
+        -0.3507
+      ],
+      "rot": [
+        0,
+        135.0,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_04"
+      }
+    },
+    {
+      "id": "stave_05",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        0.2639,
+        0.5995,
+        -0.42
+      ],
+      "rot": [
+        0,
+        147.857,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_05"
+      }
+    },
+    {
+      "id": "stave_06",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        0.1638,
+        0.5995,
+        -0.4682
+      ],
+      "rot": [
+        0,
+        160.714,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_06"
+      }
+    },
+    {
+      "id": "stave_07",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        0.0555,
+        0.5995,
+        -0.4929
+      ],
+      "rot": [
+        0,
+        173.571,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_07"
+      }
+    },
+    {
+      "id": "stave_08",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        -0.0555,
+        0.5995,
+        -0.4929
+      ],
+      "rot": [
+        0,
+        -173.571,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_08"
+      }
+    },
+    {
+      "id": "stave_09",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        -0.1638,
+        0.5995,
+        -0.4682
+      ],
+      "rot": [
+        0,
+        -160.714,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_09"
+      }
+    },
+    {
+      "id": "stave_10",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        -0.2639,
+        0.5995,
+        -0.42
+      ],
+      "rot": [
+        0,
+        -147.857,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_10"
+      }
+    },
+    {
+      "id": "stave_11",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        -0.3507,
+        0.5995,
+        -0.3507
+      ],
+      "rot": [
+        0,
+        -135.0,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_11"
+      }
+    },
+    {
+      "id": "stave_12",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        -0.42,
+        0.5995,
+        -0.2639
+      ],
+      "rot": [
+        0,
+        -122.143,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_12"
+      }
+    },
+    {
+      "id": "stave_13",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        -0.4682,
+        0.5995,
+        -0.1638
+      ],
+      "rot": [
+        0,
+        -109.286,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_13"
+      }
+    },
+    {
+      "id": "stave_14",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        -0.4929,
+        0.5995,
+        -0.0555
+      ],
+      "rot": [
+        0,
+        -96.429,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_14"
+      }
+    },
+    {
+      "id": "stave_15",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        -0.4929,
+        0.5995,
+        0.0555
+      ],
+      "rot": [
+        0,
+        -83.571,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_15"
+      }
+    },
+    {
+      "id": "stave_16",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        -0.4682,
+        0.5995,
+        0.1638
+      ],
+      "rot": [
+        0,
+        -70.714,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_16"
+      }
+    },
+    {
+      "id": "stave_17",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        -0.42,
+        0.5995,
+        0.2639
+      ],
+      "rot": [
+        0,
+        -57.857,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_17"
+      }
+    },
+    {
+      "id": "stave_18",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        -0.3507,
+        0.5995,
+        0.3507
+      ],
+      "rot": [
+        0,
+        -45.0,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_18"
+      },
+      "dress": [
+        {
+          "look": "pbr:cold_water_tank",
+          "draw": {
+            "shape": "mesh",
+            "model": "cold_water_tank",
+            "part": "cock"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stave_19",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        -0.2639,
+        0.5995,
+        0.42
+      ],
+      "rot": [
+        0,
+        -32.143,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_19"
+      }
+    },
+    {
+      "id": "stave_20",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        -0.1638,
+        0.5995,
+        0.4682
+      ],
+      "rot": [
+        0,
+        -19.286,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_20"
+      }
+    },
+    {
+      "id": "stave_21",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        -0.0555,
+        0.5995,
+        0.4929
+      ],
+      "rot": [
+        0,
+        -6.429,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_21"
+      }
+    },
+    {
+      "id": "stave_22",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        0.0555,
+        0.5995,
+        0.4929
+      ],
+      "rot": [
+        0,
+        6.429,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_22"
+      }
+    },
+    {
+      "id": "stave_23",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        0.1638,
+        0.5995,
+        0.4682
+      ],
+      "rot": [
+        0,
+        19.286,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_23"
+      }
+    },
+    {
+      "id": "stave_24",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        0.2639,
+        0.5995,
+        0.42
+      ],
+      "rot": [
+        0,
+        32.143,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_24"
+      }
+    },
+    {
+      "id": "stave_25",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        0.3507,
+        0.5995,
+        0.3507
+      ],
+      "rot": [
+        0,
+        45.0,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_25"
+      }
+    },
+    {
+      "id": "stave_26",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        0.42,
+        0.5995,
+        0.2639
+      ],
+      "rot": [
+        0,
+        57.857,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_26"
+      }
+    },
+    {
+      "id": "stave_27",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        0.4682,
+        0.5995,
+        0.1638
+      ],
+      "rot": [
+        0,
+        70.714,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_27"
+      }
+    },
+    {
+      "id": "stave_28",
+      "kind": "post",
+      "role": "stave",
+      "size": [
+        0.1197,
+        1.199,
+        0.0873
+      ],
+      "at": [
+        0.4929,
+        0.5995,
+        0.0555
+      ],
+      "rot": [
+        0,
+        83.571,
+        0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "stave_28"
+      }
+    },
+    {
+      "id": "bottom",
+      "kind": "furniture_top",
+      "role": "base",
+      "size": [
+        1.0,
+        0.034,
+        1.0
+      ],
+      "at": [
+        0.0,
+        0.03,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "bottom"
+      },
+      "dress": [
+        {
+          "look": "pbr:cold_water_tank",
+          "draw": {
+            "shape": "mesh",
+            "model": "cold_water_tank",
+            "part": "hoops"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lid",
+      "kind": "furniture_top",
+      "role": "top",
+      "size": [
+        0.9976,
+        0.0202,
+        0.994
+      ],
+      "at": [
+        0.0,
+        1.2091,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "cold_water_tank",
+        "part": "lid"
+      }
+    }
+  ]
+}

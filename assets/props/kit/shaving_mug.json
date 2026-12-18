@@ -1,0 +1,33 @@
+{
+  "_doc": "A regular's own shaving mug (the barber's plan: 16 in the mug case, 2 on the marble): white ironstone with a gilt band, a cake of soap inside (Kochs 1884). China that shatters (GlassProp): dropped from the marble or kicked (2.5 m/s), at ~25 kPa, or shot. One atlas for every copy (the names in gold per man are a follow-up). made by ChatGPT, 2026-12-18 (original work, no third-party assets; its README and sources on branch art/barber-bathhouse-1882), reviewed and brought in by #2047; written by experiments/prop_lab/barber_bathhouse/integrate.py. Drawn from assets/props/models/shaving_mug.glb on its own atlas (pbr:shaving_mug).",
+  "id": "shaving_mug",
+  "kind": "shatters",
+  "in_game": true,
+  "model": "glb:shaving_mug",
+  "looks": {
+    "cup": "pbr:shaving_mug",
+    "soap": "pbr:shaving_mug"
+  },
+  "size": [
+    0.096,
+    0.09,
+    0.136
+  ],
+  "mass": 0.35,
+  "wall": 0.005,
+  "glass": [
+    "cup"
+  ],
+  "whole": [
+    [
+      "soap"
+    ]
+  ],
+  "shards": 6,
+  "piece_mass": 0.05,
+  "breaks_at": 2.5,
+  "shatters_kpa": 25,
+  "heat_seconds": 1000000000.0,
+  "cut_area": 0.01,
+  "verts": {}
+}

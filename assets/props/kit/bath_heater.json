@@ -1,0 +1,104 @@
+{
+  "_doc": "The bath-house heater (the barber's plan, heater room): a cast-iron firebox for two tubs under a galvanised hot-water tank 5 ft long on iron ring stands, its pipes and brass cocks (Kochs 1884, 1888). Soot and rust at the fire door and joints, the tank's spangle dulled with lime streaks. All iron: knocked, tipped and thrown, never cracked; three members (the firebox with its door and pipes, and the two ring stands, the tank drawn on the left one). Its tank holds no water in the game yet and its firebox is cold (a `stove` and `holds` for a lying tank are follow-ups). made by ChatGPT, 2026-12-18 (original work, no third-party assets; its README and sources on branch art/barber-bathhouse-1882), reviewed and brought in by #2047; written by experiments/prop_lab/barber_bathhouse/integrate.py from ChatGPT's `bath_heater`. Each member drawn from its named mesh in assets/props/models/bath_heater.glb (prop space, +Z front, origin on the floor at the base's middle, or a wall piece's back middle), on its own atlas (pbr:bath_heater); each has a `role` for mending (#2036).",
+  "id": "bath_heater",
+  "kind": "members",
+  "in_game": true,
+  "wood": "iron",
+  "look": "pbr:bath_heater",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "heater",
+      "kind": "post",
+      "role": "base",
+      "size": [
+        0.394,
+        0.953,
+        0.5735
+      ],
+      "at": [
+        0.0,
+        0.4765,
+        -0.0183
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "bath_heater",
+        "part": "heater"
+      },
+      "solid": 0.1,
+      "dress": [
+        {
+          "look": "pbr:bath_heater",
+          "draw": {
+            "shape": "mesh",
+            "model": "bath_heater",
+            "part": "fire_door"
+          }
+        },
+        {
+          "look": "pbr:bath_heater",
+          "draw": {
+            "shape": "mesh",
+            "model": "bath_heater",
+            "part": "pipes"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stand_l",
+      "kind": "post",
+      "role": "leg",
+      "size": [
+        0.134,
+        1.5,
+        0.535
+      ],
+      "at": [
+        -0.511,
+        0.75,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "bath_heater",
+        "part": "stand_l"
+      },
+      "solid": 0.05,
+      "dress": [
+        {
+          "look": "pbr:bath_heater",
+          "draw": {
+            "shape": "mesh",
+            "model": "bath_heater",
+            "part": "tank"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stand_r",
+      "kind": "post",
+      "role": "leg",
+      "size": [
+        0.134,
+        1.5,
+        0.535
+      ],
+      "at": [
+        0.511,
+        0.75,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "bath_heater",
+        "part": "stand_r"
+      },
+      "solid": 0.05
+    }
+  ]
+}

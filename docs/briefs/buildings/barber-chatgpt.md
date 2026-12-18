@@ -2,6 +2,8 @@
 
 Written by `tools/props/building_plan.py barber` from the plan ([`barber-plan.md`](barber-plan.md)); the conventions are `docs/briefs/chatgpt-assets.md`'s (#1931), the wear #2022's. **12 new props in 4 ChatGPT days** (a day is 8 units: hand-held 1, counter-top 1.5, furniture 3, large 4; *proposed*, measured on the first package). Sean pastes the block for each day; nothing here is sent by a session.
 
+**The hand-over rule** (Sean, 2026-12-18): ChatGPT hands work over and never installs or merges it. It pushes only to a branch named `chatgpt/<what>` (Western for its own original work; the Character Studio for anything fitted to Sean's MetaHuman); never edits Western's docs (CLAUDE.md, DESIGN.md, docs/lanes, docs/parts, PARTS.md, docs/status), CREDITS.md, project.godot, tests, src/ or assets/props/kit; never opens a PR. Its work sits in its own folder with a README (each piece, its source, a suggested kit entry). A Claude session reviews it (the import checklist below), brings in what passes and writes the credits and docs.
+
 ## Day 1: barber_pole, dressing_case (8 units)
 
 Paste everything in the box into ChatGPT, after the standing conventions (chatgpt-assets.md's "Paste this into ChatGPT": Conventions, Budgets, Things that break, Never, Deliver), or with them if this is a new chat.
@@ -54,7 +56,7 @@ Seen from: 0.5 to 6 m.
 References (size and shape from these; make your own shape, no copied model, no brand):
   - Theo. A. Kochs, Price List and Barbers' Purchasing Guide of Barbers' Chairs, Furniture, and Barbers' Supplies (Chicago) (1884-09-15): chairs pp. 9-21 (materials, prices; no sizes), dressing cases pp. 23-26, mug cases pp. 28-33, washstands pp. 36-43, racks p. 51, poles p. 52, bath fixtures pp. 54-57, razors, hones and strops pp. 77-79; read from archive.org's OCR text. https://archive.org/details/pricelistbarbers00koch
 
-Deliver one zip per job, as the conventions say (blend, GLB, albedo and ORM, previews at 1, 3 and 10 m, README with real size, triangles, references, and what is documented versus your licence).
+Hand it over, never install it: push only to a branch named chatgpt/barber-day1 (Salt Creek's game repo; anything fitted to Sean's MetaHuman goes to the Character Studio instead), every file in one folder of your own (one subfolder a job: blend, GLB, albedo and ORM, previews at 1, 3 and 10 m), with a README listing each piece, its real size, triangles, references, what is documented versus your licence, and a suggested kit entry. Never edit the game's docs, CREDITS.md, project.godot, tests, src/ or assets/props/kit, and never open or merge a pull request: Claude reviews it and brings it in.
 ```
 
 ## Day 2: bath_heater, barber_chair, hone (8 units)
@@ -121,7 +123,7 @@ Budget: 0.5-1.5 k triangles LOD0; one 1024 (albedo + ORM).
 References (size and shape from these; make your own shape, no copied model, no brand):
   - Theo. A. Kochs, Price List and Barbers' Purchasing Guide of Barbers' Chairs, Furniture, and Barbers' Supplies (Chicago) (1884-09-15): chairs pp. 9-21 (materials, prices; no sizes), dressing cases pp. 23-26, mug cases pp. 28-33, washstands pp. 36-43, racks p. 51, poles p. 52, bath fixtures pp. 54-57, razors, hones and strops pp. 77-79; read from archive.org's OCR text. https://archive.org/details/pricelistbarbers00koch
 
-Deliver one zip per job, as the conventions say (blend, GLB, albedo and ORM, previews at 1, 3 and 10 m, README with real size, triangles, references, and what is documented versus your licence).
+Hand it over, never install it: push only to a branch named chatgpt/barber-day2 (Salt Creek's game repo; anything fitted to Sean's MetaHuman goes to the Character Studio instead), every file in one folder of your own (one subfolder a job: blend, GLB, albedo and ORM, previews at 1, 3 and 10 m), with a README listing each piece, its real size, triangles, references, what is documented versus your licence, and a suggested kit entry. Never edit the game's docs, CREDITS.md, project.godot, tests, src/ or assets/props/kit, and never open or merge a pull request: Claude reviews it and brings it in.
 ```
 
 ## Day 3: barber_washstand, mug_case, strop (7.5 units)
@@ -187,7 +189,7 @@ References (size and shape from these; make your own shape, no copied model, no 
   - Theo. A. Kochs, Price List and Barbers' Purchasing Guide of Barbers' Chairs, Furniture, and Barbers' Supplies (Chicago) (1884-09-15): chairs pp. 9-21 (materials, prices; no sizes), dressing cases pp. 23-26, mug cases pp. 28-33, washstands pp. 36-43, racks p. 51, poles p. 52, bath fixtures pp. 54-57, razors, hones and strops pp. 77-79; read from archive.org's OCR text. https://archive.org/details/pricelistbarbers00koch
   - Montgomery Ward & Co., Catalogue No. 21, Spring and Summer (1878): razors and strops listed with prices. https://archive.org/details/ward1878
 
-Deliver one zip per job, as the conventions say (blend, GLB, albedo and ORM, previews at 1, 3 and 10 m, README with real size, triangles, references, and what is documented versus your licence).
+Hand it over, never install it: push only to a branch named chatgpt/barber-day3 (Salt Creek's game repo; anything fitted to Sean's MetaHuman goes to the Character Studio instead), every file in one folder of your own (one subfolder a job: blend, GLB, albedo and ORM, previews at 1, 3 and 10 m), with a README listing each piece, its real size, triangles, references, what is documented versus your licence, and a suggested kit entry. Never edit the game's docs, CREDITS.md, project.godot, tests, src/ or assets/props/kit, and never open or merge a pull request: Claude reviews it and brings it in.
 ```
 
 ## Day 4: bath_tub, cold_water_tank, razor, shaving_mug (8 units)
@@ -265,21 +267,22 @@ Budget: 0.5-1.5 k triangles LOD0; one 1024 (albedo + ORM).
 References (size and shape from these; make your own shape, no copied model, no brand):
   - Theo. A. Kochs, Price List and Barbers' Purchasing Guide of Barbers' Chairs, Furniture, and Barbers' Supplies (Chicago) (1884-09-15): chairs pp. 9-21 (materials, prices; no sizes), dressing cases pp. 23-26, mug cases pp. 28-33, washstands pp. 36-43, racks p. 51, poles p. 52, bath fixtures pp. 54-57, razors, hones and strops pp. 77-79; read from archive.org's OCR text. https://archive.org/details/pricelistbarbers00koch
 
-Deliver one zip per job, as the conventions say (blend, GLB, albedo and ORM, previews at 1, 3 and 10 m, README with real size, triangles, references, and what is documented versus your licence).
+Hand it over, never install it: push only to a branch named chatgpt/barber-day4 (Salt Creek's game repo; anything fitted to Sean's MetaHuman goes to the Character Studio instead), every file in one folder of your own (one subfolder a job: blend, GLB, albedo and ORM, previews at 1, 3 and 10 m), with a README listing each piece, its real size, triangles, references, what is documented versus your licence, and a suggested kit entry. Never edit the game's docs, CREDITS.md, project.godot, tests, src/ or assets/props/kit, and never open or merge a pull request: Claude reviews it and brings it in.
 ```
 
 ## The import checklist (the Claude session that brings them in)
 
 One session a day's delivery, props lane, branch `claude/props-barber-import-<day>`, as #1940 did (PR #2021):
 
-1. Unzip each job outside the repo; read its README; check no paid, licensed or bundle files (chatgpt-assets.md "Never"); open the GLB headless and list its objects against the job's pieces (names, Grain_ empties).
-2. Check scale and pivot against the plan's size (2 cm), +Z front, origin on the floor at the base's middle (a wall prop: its back; a hinged part: its hinge); count triangles and texture sizes against the job's budget.
-3. Copy the GLB and its maps to `assets/props/models/<id>.glb` and `<id>_albedo.png`, `<id>_orm.png` (their .import as the doctor's: mode 2, mipmaps; lane trap); credit "made by ChatGPT, 2026-12" in `CREDITS.md`.
-4. Write the kit file `assets/props/kit/<id>.json`: one member a piece (`draw: {shape: mesh, model: <id>, part: <piece>}`), its box, wood (`oak`, `pine`...) and grain from its Grain_ empty, `seat` for a seat, `holds` for what holds water, `in_game: false` until judged; glass as GlassProp, metal solid.
-5. Place it from the plan: a new dressing batch in the building's spec (or its factory script, never the JSON by hand where a script writes it), at the plan's (x, z) and facing; `use` points for what a man uses.
-6. The in-game tests as #1940's (`tests/test_chatgpt_furniture.gd`): it loads and stands; a kick slides or tips it; a square shot holes a board and a grazing one splits it along its grain; a man dropped on it; a seat sits a man (thigh clearance); what holds water leaks when holed. One test file a building (`tests/test_<name>_props.gd`).
-7. Its cost: draws, triangles and video memory with the building's props in view (`tools/perf_bench.gd`), against the 1 ms of "everything else" (`config/frame_budget.tres`); memory a member against the 15 KB rule.
-8. Render it in the valley by day and lamplight beside the room's other props (software; GPU only for the judged round, #1565), one blind critic round (a second only if the first fails), then the `waiting on Sean` sheet: pass, fix (the note to paste to ChatGPT) or fail.
+1. The review comes first (Sean, 2026-12-17, #2030): every ChatGPT batch is reviewed by a Claude session before any of it goes in, against this plan and the props already in the game: size, look (#2022's wear), kit file, breakage, cost, renders in the valley and one blind critic round; a verdict a prop: in, fix (a note Sean pastes to ChatGPT) or drop. The batch on ChatGPT's `chatgpt/<what>` branch is never merged as it stands: the session branches from main and brings in only what passes (sources, LODs and previews stay on ChatGPT's branch).
+2. Read the batch's branch and README; check it touched only its own folder (the hand-over rule above), no paid, licensed or bundle files (chatgpt-assets.md "Never"); open the GLB headless and list its objects against the job's pieces (names, Grain_ empties).
+3. Check scale and pivot against the plan's size (2 cm), +Z front, origin on the floor at the base's middle (a wall prop: its back; a hinged part: its hinge); count triangles and texture sizes against the job's budget.
+4. Copy the GLB (its embedded maps taken out, as `experiments/prop_lab/barber_bathhouse/integrate.py` does) and its maps to `assets/props/models/<id>.glb` and `<id>_albedo.png`, `<id>_orm.png` (their .import as the doctor's: mode 2, mipmaps; lane trap); credit "made by ChatGPT, 2026-12" in `CREDITS.md`.
+5. Write the kit file `assets/props/kit/<id>.json`: one member a piece (`draw: {shape: mesh, model: <id>, part: <piece>}`), its box, wood (`oak`, `pine`...) and grain from its Grain_ empty, `seat` for a seat, `holds` for what holds water, `in_game: false` until judged; glass as GlassProp, metal solid.
+6. Place it from the plan: a new dressing batch in the building's spec (or its factory script, never the JSON by hand where a script writes it), at the plan's (x, z) and facing; `use` points for what a man uses.
+7. The in-game tests as #1940's (`tests/test_chatgpt_furniture.gd`): it loads and stands; a kick slides or tips it; a square shot holes a board and a grazing one splits it along its grain; a man dropped on it; a seat sits a man (thigh clearance); what holds water leaks when holed. One test file a building (`tests/test_<name>_props.gd`).
+8. Its cost: draws, triangles and video memory with the building's props in view (`tools/perf_bench.gd`), against the 1 ms of "everything else" (`config/frame_budget.tres`); memory a member against the 15 KB rule.
+9. Render it in the valley by day and lamplight beside the room's other props (software; GPU only for the judged round, #1565), one blind critic round (a second only if the first fails), then the `waiting on Sean` sheet: pass, fix (the note to paste to ChatGPT) or fail.
 
 **Where each goes** (from the plan):
 
