@@ -179,6 +179,10 @@
   a man who gave up and would bleed out within `quit_dying_s` said once near you (`crew_dying_step`, meta `dying_told`);
   one still in it who bled out said dead (`_bled_died`, `crew_bled`); Kett's killer is who wounded him last
   (`wounded_by`: Ballistics' and the knife's meta, not `last_hit_by`, which a push sets); `alarm_hill` is on foot.
+  #2041 (`test_no_justice_down_truth.gd`): the watch a ring round the camp (`at_watch`: within `watch_m` of the watch
+  spot's distance, any side); Joe down said each time wherever you are (`joe_down_far_line`, `joe_down_far`); an armed
+  man awake, not given up, within `armed_near_m` of you holds the end (`armed_near`, `_holds_the_end`; alone, who and
+  where said every `armed_told_s`: `armed_near`); Kett's run (the yell, `joe_runs`) said once he's on his feet going.
 - **No Justice's cabin** (#966, step 4; `src/missions/no_justice_cabin.gd`, `NoJusticeCabin`, an `Act`; data
   `config/moments/no_justice_cabin.json`, lines from the script's cabin, back and fight.mine;
   `tests/test_no_justice_cabin.gd`): takes the hideout's act (`opts.hideout`: its shack, Kett, Joe, bodies), or
@@ -201,7 +205,12 @@
   since, else where, `dir_words`) and of Kett follows/waits; the walk down says which way and again on an empty screen
   or straying (`horses_way_step`, `horses.quiet_s`/`strayed_m`); the gang's horses not RideThere's on it
   (`gang_horses_ours`, meta `not_to_ride`); a kick at the doorway once in says `door_open`, not `gives` again; F only
-  when the boot meets the leaf (`kick_lands_on_door`, PlayerShove.`kick_would_hit`; else `door_hint_square`). Facts nojustice.ending (arrest / revenge / murder / outside), answer, joe_trust, camp_trust, joe_saw,
+  when the boot meets the leaf (`kick_lands_on_door`, PlayerShove.`kick_would_hit`; else `door_hint_square`). #2041 (`test_no_justice_down_truth.gd`): Kett given up and out cold is taken on your shoulder (`kett_taken`,
+  `kett_out_cold`; `take_out_cold` said, again on an empty screen), tied on his horse for the ride (`arrested_by` set);
+  his death in this act said by name and how (`kett_dead_words`, with `over`); the ride's card by Joe (`joe_rides`,
+  `ride_card`, data `ride_joe`): down, across his saddle and laid on the doctor's cot (`_joe_to_doctor`), dead, left at
+  the hideout, the end's line saying so; Joe in the doorway with you inside walks out and aside (`joe_clear_doorway`,
+  `joe_door_s`, `joe_door_out`) on the walk down and after. Facts nojustice.ending (arrest / revenge / murder / outside), answer, joe_trust, camp_trust, joe_saw,
   bodies, jail, over. A gun on either answers only in `ask` (`drawn_after_ask_s`), Kett bound only once the knife's out
   (#1848). **The close** (`endings`, #1848): after `after_s`, Joe's `before` lines at the shack, the ride home's card
   (not the arrest's: it has the jail), you before the jail (`joe_home`: the murder, Joe gone), `in_town`, then `next`

@@ -250,6 +250,8 @@ func _physics_process(delta: float) -> void:
 	_store_step(p)
 	_bound_step()
 	_warning_step()
+	if state in [&"horses", &"after", &"closing"]:
+		joe_clear_doorway(p, delta)
 	match state:
 		&"barred":
 			_barred_step(p)
@@ -501,6 +503,41 @@ func _in_doorway(at: Vector3) -> bool:
 			and l.y <= shack.door_rect.end.y + 0.3
 
 
+## Joe stood in the shack's doorway with you in the shack (#2041, the #2027 playtest: after the bind he stood in it and
+## pinned you in ~90 s): after `joe_door_s` he walks out and aside of it (`joe_door_out`: [aside, out] m from the
+## door's middle, the side he's on), the act's feet on him till he's there or `joe_door_walk_s`.
+func joe_clear_doorway(p: Player, delta: float) -> void:
+	if _joe_clearing > 0.0:
+		_joe_clearing -= delta
+		if _walk(joe, _joe_clear_to, float(data.get("joe_walk", 1.1)) * 1.3, delta) or _joe_clearing <= 0.0 or joe_down():
+			_joe_clearing = 0.0
+			joe_brain.held = _joe_was_held
+		return
+	var you_in := hideout.in_shack(p.global_position) or _in_doorway(p.global_position)
+	if not you_in or joe_down() or not joe.physiology.is_conscious() or not _in_doorway(joe.global_position):
+		_joe_door_t = 0.0
+		return
+	_joe_door_t += delta
+	if _joe_door_t < float(data.get("joe_door_s", 1.5)):
+		return
+	_joe_door_t = 0.0
+	var out: Array = data.get("joe_door_out", [1.6, 1.8])
+	var dc := shack.door_rect.get_center().x
+	var side := 1.0 if (shack.global_transform.affine_inverse() * joe.global_position).x >= dc else -1.0
+	_joe_clear_to = shack.global_transform * Vector3(dc + side * float(out[0]), 0.0, -float(out[1]))
+	_joe_clear_to.y = NoJusticeHideout._ground(_joe_clear_to.x, _joe_clear_to.z)
+	_joe_was_held = joe_brain.held
+	joe_brain.held = true
+	_joe_clearing = float(data.get("joe_door_walk_s", 5.0))
+	_note("Joe out of the doorway")
+
+
+var _joe_door_t := 0.0
+var _joe_clearing := 0.0
+var _joe_clear_to := Vector3.ZERO
+var _joe_was_held := false
+
+
 ## The shack's door takes a kick (PlayerShove's `takes_kicks`): it gives a little each time while
 ## it's barred and shut, so your foot isn't hurt on it (the hurt foot made the count luck, #1111).
 func takes_kick(_p: Player, at: Vector3, _info: Dictionary) -> bool:
@@ -549,7 +586,7 @@ func _scene_step(p: Player, delta: float) -> void:
 	if state in [&"in", &"knife"] and joe_down():
 		# Kett bound and Joe can't come for good (out cold, or his minute's up and he still can't stand):
 		# the binding's the answer, as it is once the knife's out (#1876: the arrest never waits forever).
-		if kett_brain != null and kett_brain.arrested_by == p and not joe_may_come():
+		if kett_taken(p) and not joe_may_come():
 			_answered("tied")
 		return  # (Kett waits cornered; Joe's to be got up: `_aid_step`)
 	if not joe.limp and not joe.prone and not joe.rising and (hideout.in_shack(joe.global_position) \
@@ -714,7 +751,7 @@ func _read_doing(p: Player, delta: float) -> void:
 		_between_t = 0.0
 	# Kett bound (G by him): you're taking him. (Once the knife's out: bound before it, Joe still draws
 	# and asks, #1848.)
-	if kett_brain != null and kett_brain.arrested_by == p and state != &"in":
+	if kett_taken(p) and state != &"in":
 		_answered("tied")
 		return
 	# Your gun on one of them (anywhere on him, from his hips to his head: a man a metre off is a
@@ -810,9 +847,12 @@ func _stop_step(p: Player, delta: float) -> void:
 		else:
 			_say_once(kett, "thanks")
 		_next_t = t + _gap(line_preview("thanks"))
-		if kett_brain == null or kett_brain.arrested_by != p:
-			prompt(String(_prompts().get("take", "")), 8.0)
-	var taken := kett_brain != null and kett_brain.arrested_by == p
+		if not kett_taken(p):
+			prompt(String(_prompts().get("take_out_cold" if kett_out_cold() else "take", "")), 8.0)
+	var taken := kett_taken(p)
+	# Out cold and not yet taken up (#2041): what to do, again whenever the screen's been empty `quiet_s`.
+	if not taken and kett_out_cold() and _spoken.has("thanks"):
+		_out_cold_way(p, delta)
 	# (#1874, 6.11) His thanks said and not taken: Kett waits on you; once more on a stall.
 	if not taken and _spoken.has("thanks") and t >= _next_t and not _spoken.has("tie_me"):
 		_say_once(kett, "tie_me")
@@ -824,6 +864,36 @@ func _stop_step(p: Player, delta: float) -> void:
 	if taken and _spoken.has("thanks") and t >= _next_t:
 		_end(ARREST)
 		_to_horses()
+
+
+## Kett taken: bound by you (G), or given up and out cold on your shoulder (#2041, the #2027 playtest: out cold he
+## can't be bound, G shouted "Hands where I can see 'em!", and carried to the horses nothing happened; he bled out
+## five minutes on with nothing said): taking him up is taking him in. He's tied on his horse for the ride.
+func kett_taken(p: Player) -> bool:
+	if kett_brain == null or not is_instance_valid(kett_brain):
+		return false
+	if kett_brain.arrested_by == p:
+		return true
+	return kett_out_cold() and p.carry != null and p.carry.carrying(kett)
+
+
+## Given up and out cold (alive): G can't bind him.
+func kett_out_cold() -> bool:
+	return kett_brain != null and is_instance_valid(kett_brain) and kett_brain.mood == OutlawBrain.Mood.SURRENDERED \
+			and kett.physiology.alive and not kett.physiology.is_conscious()
+
+
+var _out_cold_quiet := 0.0
+
+
+func _out_cold_way(p: Player, delta: float) -> void:
+	if p.wounds == null or p.wounds.line_left_s() > 0.0:
+		_out_cold_quiet = 0.0
+		return
+	_out_cold_quiet += delta
+	if _out_cold_quiet > float(data.get("quiet_s", 6.0)) * _pace():
+		_out_cold_quiet = 0.0
+		prompt(String(_prompts().get("take_out_cold", "")), 5.0)
 
 
 ## Joe's spot stepped back from Kett (#1848: [1.6, 0.8] was the doorway's jamb, and he stood in it):
@@ -1233,6 +1303,7 @@ func _aid_step(p: Player, delta: float) -> void:
 	if not joe_down():
 		aid_s = 0.0
 		_joe_down_s = 0.0
+		_joe_down_said = false
 		return
 	_joe_down_s += delta
 	# His minute up (#1876): he gets himself up on it, CompanionBrain's `_get_back_up` ("I can walk").
@@ -1241,6 +1312,11 @@ func _aid_step(p: Player, delta: float) -> void:
 		joe.physiology.brace()
 		_note("Joe's minute: up on it (can stand: %s)" % joe.physiology.can_stand())
 	var near := _flat(p.global_position, joe.global_position) < float(data.get("aid_told_m", 8.0))
+	# Each time he goes down, said wherever you are (#2041).
+	if not _joe_down_said and joe_down_for_aid():
+		_joe_down_said = true
+		_aid_told_t = t
+		prompt(NoJusticeHideout.joe_down_far_line(String(_prompts().get("joe_down_far", "")), p, joe), 5.0)
 	if near and not aided and joe_down_for_aid() and t - _aid_told_t > float(data.get("aid_told_every_s", 12.0)):
 		_aid_told_t = t
 		prompt(String(_prompts().get("joe_down", "Joe's down. Kneel by his wound and hold E.")), 4.0)
@@ -1260,6 +1336,7 @@ func _aid_step(p: Player, delta: float) -> void:
 
 
 var _aid_e := 0.0
+var _joe_down_said := false
 
 
 func _bind_joe() -> void:
@@ -1386,6 +1463,10 @@ func _warning_step() -> void:
 func _kett_died() -> bool:
 	if ending != "" or kett.physiology.alive:
 		return false
+	# Said with his name and how, at once (#2041, the #2027 playtest: he bled out beside you and the screen said "It's
+	# over. The bodies are left where they lie.", nobody named).
+	# (Dead before this act began, the hideout said it: not again.)
+	_death_line = kett_dead_words() if hideout == null or not hideout.kett_gone() else ""
 	var by: Variant = killer()
 	if shot_him and (by == player() or state == &"shot"):
 		_end(MURDER)
@@ -1396,6 +1477,19 @@ func _kett_died() -> bool:
 	else:
 		_end(OUTSIDE, by == player())
 	return true
+
+
+## His death as said when it comes in this act ("" till then).
+var _death_line := ""
+
+
+## "Kett's dead. He bled out." (the hideout's `kett_dead_how` by his cause of death).
+func kett_dead_words() -> String:
+	var pr: Dictionary = hideout.data.get("prompts", {}) if hideout else {}
+	var how: Variant = pr.get("kett_dead_how", {})
+	var why := String((how as Dictionary).get(String(kett.physiology.cause_of_death), "")) if how is Dictionary else ""
+	var text := String(_prompts().get("kett_dead", "Kett's dead."))
+	return (text + " " + why) if why != "" else text
 
 
 ## Who killed Kett, once, for every line and card after (#2011: the cabin read his `last_hit_by`, the card the
@@ -1440,7 +1534,12 @@ func _end(how: String, yours := false) -> void:
 	if how == OUTSIDE and yours and joe.physiology.is_conscious() and not hideout._spoken.has("mine"):
 		_say_once(joe, "mine")
 	if how != REVENGE:
-		prompt(String(_prompts().get(how, "")), 6.0)
+		var said := String(_prompts().get(how, ""))
+		if _death_line != "" and how in [OUTSIDE, MURDER]:
+			said = _death_line + " " + String(_prompts().get("over", "It's over."))
+		prompt(said, 6.0)
+	elif _death_line != "":
+		prompt(_death_line, 6.0)
 	if how != ARREST:
 		_put_knife_away()
 		_go(&"after")
@@ -1793,7 +1892,8 @@ func _ride_back() -> void:
 		return
 	var metres := _flat(shack.global_position, _jail.global_position)
 	_ride_s = metres / float(jd.get("mps", 1.8))
-	var back := String((data.get("cards", {}) as Dictionary).get("back", "You ride back to Salt Creek.")).replace("%d", str(roundi(_ride_s / 60.0)))
+	var back := String((data.get("cards", {}) as Dictionary).get("back", "You ride back to Salt Creek."))
+	back = ride_card(back, true).replace("%d", str(roundi(_ride_s / 60.0)))
 	# (#1874, 6.13) Joe says where he's to be taken, on the ride's card (#1876 makes the walk to the horses).
 	if joe.physiology.is_conscious() and not _spoken.has("joe_horses"):
 		_say_once(joe, "joe_horses")
@@ -1802,6 +1902,11 @@ func _ride_back() -> void:
 	var p := player()
 	if p.carry != null and p.carry.carrying(kett):
 		p.carry.drop(&"ride")
+	# Taken out cold, not bound (#2041): tied on his horse for the ride, bound from here.
+	if kett_brain != null and is_instance_valid(kett_brain) and kett_brain.arrested_by == null and kett.physiology.alive:
+		kett_brain.arrested_by = p
+		kett_brain.follow = kett.physiology.is_conscious() and kett.physiology.can_stand()
+		_note("Kett tied on his horse (taken out cold)")
 	_run_the_ride(_ride_s)
 	if not kett.physiology.alive:
 		back += "\n\n" + String(_prompts().get("ride_died", "Kett bled out on the trail."))
@@ -1843,10 +1948,13 @@ func _at_jail() -> void:
 		kett.get_up()
 	else:
 		kett.global_position = ka + Vector3.UP * 0.05
-	var ja := _jail_local(jd.get("joe", [4.1, -8.2]))
-	joe.global_position = ja + Vector3.UP * 0.05
-	joe.rotation.y = HumanBody.yaw_toward(ja, door)
 	_let_joe_go()
+	if joe_rides() == "":
+		var ja := _jail_local(jd.get("joe", [4.1, -8.2]))
+		joe.global_position = ja + Vector3.UP * 0.05
+		joe.rotation.y = HumanBody.yaw_toward(ja, door)
+	elif joe_rides() == "down":
+		_joe_to_doctor()  # (#2041: the card left him at the doctor's)
 	var down := kett.limp and not kett.physiology.can_stand()
 	prompt(String(_prompts().get("jail_carry" if down else "jail", "")), 6.0)
 	_go(&"jail")
@@ -1976,9 +2084,57 @@ func _closing_step(p: Player, delta: float) -> void:
 	var c := clock()
 	if c:
 		c.set_time(c.time_of_day + secs / 3600.0)
-	card(String(e.get("card", "You ride back to Salt Creek. %d minutes.")).replace("%d", str(roundi(secs / 60.0))), float(data.get("card_s", 8.0)) * _pace())
+	card(ride_card(String(e.get("card", "You ride back to Salt Creek. %d minutes.")), false).replace("%d", str(roundi(secs / 60.0))), float(data.get("card_s", 8.0)) * _pace())
 	p.input_enabled = false
 	_go(&"home")
+
+
+## How Joe rides home: "" (on his horse, up), "down" (out cold, or he can't stand: across his saddle), "dead".
+func joe_rides() -> String:
+	if not joe.physiology.alive:
+		return "dead"
+	if not joe.physiology.is_conscious() or not joe.physiology.can_stand() or joe_down() and not joe_may_come():
+		return "down"
+	return ""
+
+
+## The ride's card as it is for Joe (#2041, the #2027 playtest: "You ride back to Salt Creek, Joe behind you." with
+## Joe out cold with nine wounds, then lying in the street at your feet): `card` as written while he rides; else
+## `ride_joe`'s line for the arrest (Kett with you) or the rest.
+func ride_card(card_text: String, arrest: bool) -> String:
+	var how := joe_rides()
+	if how == "":
+		return card_text
+	var rj: Dictionary = data.get("ride_joe", {})
+	var text := String(rj.get(("arrest_" if arrest else "") + how, card_text))
+	return text.replace("{how}", "out cold" if not joe.physiology.is_conscious() else "his legs gone")
+
+
+## Down on the ride home (`joe_rides`): on the doctor's cot (the sick room's, SheriffDies.room_cot), not in the street.
+func _joe_to_doctor() -> bool:
+	var bs: Variant = street.get(&"buildings") if street else null
+	var doc: Node3D = (bs as Dictionary).get("doctor") if bs is Dictionary else null
+	if doc == null:
+		return false
+	var sd: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://config/moments/sheriff_dies.json"))
+	var cot := SheriffDies.room_cot(doc, street, sd if sd is Dictionary else {})
+	if cot == null:
+		return false
+	if joe.limp:
+		# His ragdoll laid straight along the mattress, his head at its pillow (-z), as Kett's at the jail.
+		var top := float((((cot.definition.get("seat", {}) as Dictionary).get("at", [0, 0.55, 0])) as Array)[1])
+		var b := PropKit.bounds(cot.definition)
+		var head := cot.global_transform * Vector3(0.0, top, b.position.z)
+		var foot := cot.global_transform * Vector3(0.0, top, b.end.z)
+		var along := head - foot
+		along.y = 0.0
+		along = along.normalized()
+		joe.lay_straight(Transform3D(Basis(along.cross(Vector3.DOWN).normalized(), along, Vector3.DOWN), foot))
+		ValleyFolk.move_body(joe, (head + foot) * 0.5)
+	else:
+		SheriffDies.lay_on(joe, cot)
+	_note("Joe on the doctor's cot")
+	return true
 
 
 func _jail_building() -> Node3D:
@@ -2000,7 +2156,11 @@ func _at_home() -> void:
 	var to := door - at
 	p.rotation.y = atan2(-to.x, -to.z) + PI  # (your back to the jail: the street before you)
 	_let_joe_go()
-	if bool(_ending_entry().get("joe_home", false)):
+	if joe_rides() == "down" and _joe_to_doctor():
+		pass
+	elif joe_rides() == "dead":
+		pass  # (left where he lies)
+	elif bool(_ending_entry().get("joe_home", false)):
 		_note("Joe gone home to the camp")
 		joe.visible = false
 		joe.process_mode = Node.PROCESS_MODE_DISABLED
@@ -2037,6 +2197,9 @@ func _closed() -> void:
 	closed = true
 	fact("nojustice.over", true)
 	var nx := String(_ending_entry().get("next", _prompts().get("next", "")))
+	var jw := String((data.get("ride_joe", {}) as Dictionary).get("next_" + joe_rides(), "")) if joe_rides() != "" else ""
+	if nx != "" and jw != "":
+		nx += " " + jw
 	if nx != "":
 		prompt(nx, 10.0)
 	_release_joe()
