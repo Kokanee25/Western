@@ -125,8 +125,10 @@ func again_done(beat: String) -> void:
 	agains.close(beat)
 
 
-## A man says it (his mouth, FaceSpeech; the subtitle, PlayerWounds; DeedWatch hears it).
-func speak(man: Node, text: String) -> void:
+## A man says it (his mouth, FaceSpeech; the subtitle, PlayerWounds; DeedWatch hears it). `to`: the man it's
+## said to, for a beat's `to` need (#2080: Joe's "Look at me" to Kett, the doctor's "ma'am" to the widow, Cody's
+## "Earl" over Earl). True if it was said.
+func speak(man: Node, text: String, to: Node = null) -> bool:
 	if text != "" and man != null and is_instance_valid(man):
 		# The scene's own line (Speech: the director's top; `pin`: kept on screen over barks, #1953), with
 		# what its beat needs (the moment's data, `needs.<beat>`).
@@ -135,7 +137,10 @@ func speak(man: Node, text: String) -> void:
 		var needs: Variant = (data.get("needs", {}) as Dictionary).get(beat) if beat != "" else null
 		if needs is Dictionary:
 			o["needs"] = needs
-		Speech.say(man, text, o)
+		if to != null and is_instance_valid(to):
+			o["to"] = to
+		return Speech.say(man, text, o)
+	return false
 
 
 ## A line on screen for the player (what a key does here): up at least as long as it takes to read

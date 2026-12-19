@@ -98,6 +98,7 @@ func begin() -> void:
 	if joe != null and is_instance_valid(joe) and joe_brain != null:
 		JoeLost.watch(self, joe, joe_brain)
 	kett = hideout.kett
+	Speech.source(&"crew_dead", func(want: Variant, _s: Node, _o: Dictionary) -> bool: return crew_dead() == bool(want))
 	shack = hideout.shack
 	Events.deed.connect(_on_deed)
 	add_to_group(&"takes_kicks")
@@ -2358,10 +2359,31 @@ func _say_once(man: HumanBody, beat: String) -> void:
 ## it!" from a Kett with no gun, then "I ain't heeled"): his barred bluff only with a gun in his hand, else
 ## `<beat>_unarmed`, the words true to him.
 func line_beat(man: HumanBody, beat: String) -> String:
+	# "Hell, they're dead, ain't they": only with his men dead; with any left, the words for that (#2080).
+	if beat == "not_only" and not crew_dead() and (data.get("lines", {}) as Dictionary).has("not_only_alive"):
+		return "not_only_alive"
 	if man == kett and kett != null and is_instance_valid(kett) and kett.held_gun == null \
 			and (data.get("lines", {}) as Dictionary).has(beat + "_unarmed"):
 		return beat + "_unarmed"
 	return beat
+
+
+## Kett's men all dead (#2080, his "they're dead, ain't they"): the hideout's crew as they are now, else its
+## tally (`nojustice.crew`: nobody down, quit or fled).
+func crew_dead() -> bool:
+	if hideout != null and is_instance_valid(hideout) and not hideout.crew.is_empty():
+		for g: Dictionary in hideout.crew:
+			var m: Variant = g.get("man")
+			if m is HumanBody and is_instance_valid(m) and (m as HumanBody).physiology.alive:
+				return false
+		return true
+	var c: Variant = StoryState.get_fact("nojustice.crew", {})
+	return c is Dictionary and int((c as Dictionary).get("dead", 0)) > 0 \
+			and int((c as Dictionary).get("down", 0)) + int((c as Dictionary).get("quit", 0)) + int((c as Dictionary).get("fled", 0)) == 0
+
+
+## Who a beat is said to, for its `to` need (#2080): Joe's "Look at me" is at Kett.
+const TO_KETT := ["knife"]
 
 
 ## Said again (the beat's next line, the last kept).
@@ -2370,7 +2392,9 @@ func _say_again(man: HumanBody, beat: String) -> void:
 	var text := line(line_beat(man, beat))
 	if text == "" or man == null or not is_instance_valid(man) or not man.physiology.is_conscious():
 		return
-	speak(man, text)
+	if not speak(man, text, kett if beat in TO_KETT else null):
+		_note("%s (not said: %s): %s" % [man.person_id, Speech.refused[-1].why if not Speech.refused.is_empty() else "?", text])
+		return
 	_note("%s: %s" % [man.person_id, text])
 
 
