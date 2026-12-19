@@ -1,0 +1,10 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+FIT {"calf_radius_m":0.0630471780896187,"changed_proportions":true,"foot_m":0.224360589534044,"forearm_radius_m":0.0370682179927826,"glove_m":0.48761712539196,"hand_m":0.195831665277481,"lengths_m":{"forearm_l":0.244761303067207,"forearm_r":0.244761303067207,"shin_l":0.406923353672028,"shin_r":0.406923472881317,"thigh_l":0.445231527090073,"thigh_r":0.445231556892395,"upper_arm_l":0.335886836051941,"upper_arm_r":0.335886836051941},"model":"working_girl_s3_talking","stocking_m":0.811602711677551,"thigh_radius_m":0.0882272496819496,"wrist_radius_m":0.0261524599045515}
+Costume cut 3194 triangles, 36328 fitted points
+Nearest hand samples 0.0398508310318 m, frame 191 samples 4,24
+Max grip miss [0.00012260011863, 0.00006325507275] bone length error 0.00000011920929 wrist step 0.0390280932188
+Unreachable pinch (m) [0.0, 0.0] finger pad span (m) [0.03005044348538, 0.03001268021762] lowest cloth (m) 0.01200000010431
+Garment false release true free true rest 4.61666666666666 step 0.05533552542329 release step 0.00340957078151 peak excess per segment 0.01816691535982 center (0.848674, 0.012, -0.355249)
+Garment true release true free true rest 5.91666666666665 step 0.05279894173145 release step 0.0034138164483 peak excess per segment 0.01562908133323 center (0.915828, 0.012, -0.663926)
+PASS

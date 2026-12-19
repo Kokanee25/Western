@@ -1,0 +1,28 @@
+performance
+CONTACT triangles sampled 17547 top 1.15894951477661 face 1.15894951477661
+SETTLED at 6.23333333333333 solver ticks 131 peak step mm 0.01025199890137 quiet 15
+ELBOW max step mm 48.8300174474716 frame 178
+RAIL clearance mm 13.2356083989143 frame 177 part upper_arm_l
+COVERAGE { "covered": 8087, "tested": 8087, "worst_mm": 6.82032108306885, "face_mm": 9.15002822875977 }
+REACH 0.00000038743019 bone 0.00000014901161 grip 0.0 face lift 0.16185860181985 samples 31
+STATIC at 6.23333333333333 ticks 131 uploads 132 held frames 113 same mesh and zero new steps true
+PASS
+
+detail
+CONTACT triangles sampled 17547 top 1.15894951477661 face 1.15894951477661
+SETTLED at 6.23333333333333 solver ticks 131 peak step mm 0.01025199890137 quiet 15
+ELBOW max step mm 48.8300174474716 frame 178
+RAIL clearance mm 13.2356083989143 frame 177 part upper_arm_l
+COVERAGE { "covered": 8087, "tested": 8087, "worst_mm": 6.82032108306885, "face_mm": 9.15002822875977 }
+REACH 0.00000038743019 bone 0.00000014901161 grip 0.0 face lift 0.16185860181985 samples 31
+STATIC at 6.23333333333333 ticks 131 uploads 132 held frames 113 same mesh and zero new steps true
+PASS
+
+controls
+CONTACT triangles sampled 17547 top 1.15894951477661 face 1.15894951477661
+SETTLED at 6.23333333333333 solver ticks 131 peak step mm 0.01025199890137 quiet 15
+CONTACT triangles sampled 17547 top 1.15894951477661 face 1.15894951477661
+SETTLED at 6.23333333333333 solver ticks 131 peak step mm 0.01025199890137 quiet 15
+Buttons and clock true
+Replay maximum displacement in mm 0.0
+Controls, static hold and replay geometry PASS

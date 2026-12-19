@@ -1,0 +1,24 @@
+performance
+CONTACT triangles sampled 17618 top 1.17038933394952 face 1.17038933394952
+SETTLED at 6.3 solver ticks 133 peak step mm 0.00429153442383 quiet 15
+COVERAGE { "covered": 8231, "tested": 8231, "worst_mm": 9.07218456268311, "face_mm": 10.4285478591919 }
+REACH 0.00000035762787 bone 0.00000011920929 grip 0.0 face lift 0.11333441692328 samples 26
+STATIC at 6.3 ticks 133 uploads 134 held frames 111 same mesh and zero new steps true
+PASS
+
+detail
+CONTACT triangles sampled 17618 top 1.17038933394952 face 1.17038933394952
+SETTLED at 6.3 solver ticks 133 peak step mm 0.00429153442383 quiet 15
+COVERAGE { "covered": 8231, "tested": 8231, "worst_mm": 9.07218456268311, "face_mm": 10.4285478591919 }
+REACH 0.00000035762787 bone 0.00000011920929 grip 0.0 face lift 0.11333441692328 samples 26
+STATIC at 6.3 ticks 133 uploads 134 held frames 111 same mesh and zero new steps true
+PASS
+
+controls
+CONTACT triangles sampled 17618 top 1.17038933394952 face 1.17038933394952
+SETTLED at 6.3 solver ticks 133 peak step mm 0.00429153442383 quiet 15
+CONTACT triangles sampled 17618 top 1.17038933394952 face 1.17038933394952
+SETTLED at 6.3 solver ticks 133 peak step mm 0.00429153442383 quiet 15
+Buttons and clock true
+Replay maximum displacement in mm 0.0
+Controls, static hold and replay geometry PASS

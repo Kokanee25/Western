@@ -1,0 +1,55 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+FIT {"calf_radius_m":0.0630371570587158,"changed_proportions":false,"foot_m":0.224360604286194,"forearm_radius_m":0.0378041677176952,"glove_m":0.499756865382195,"hand_m":0.195831665277481,"lengths_m":{"forearm_l":0.260384321212769,"forearm_r":0.260384321212769,"shin_l":0.43289715051651,"shin_r":0.432897299528122,"thigh_l":0.420029729604721,"thigh_r":0.420029759407043,"upper_arm_l":0.311006277799606,"upper_arm_r":0.311006277799606},"model":"working_girl_s3_talking","stocking_m":0.827369795292616,"thigh_radius_m":0.0905761420726776,"wrist_radius_m":0.0272009614855051}
+Sewn wrist vertices 26 hand triangles 3432 repaired loops 0
+Costume cut 3205 triangles, 36328 fitted points
+SURFACE Stocking triangles 5536 connected 2785/2785 cuff 32 seam faults 0
+SURFACE Glove triangles 6818 connected 3426/3426 cuff 32 seam faults 0
+CROSS 70 [0, 0, 30] { 15: 29, 14: 1 } control 1/1
+CROSS 89 [0, 0, 30] { 15: 29, 14: 1 } control 2/2
+CROSS 101 [0, 0, 30] { 15: 29, 14: 1 } control 3/3
+CROSS 122 [0, 0, 30] { 15: 29, 14: 1 } control 4/4
+CROSS 141 [0, 0, 31] { 12: 1, 15: 29, 14: 1 } control 5/5
+CROSS 155 [0, 0, 36] { 12: 1, 13: 5, 15: 29, 14: 1 } control 6/6
+CROSS 166 [0, 0, 36] { 12: 1, 13: 5, 15: 29, 14: 1 } control 7/7
+CROSS 176 [0, 0, 36] { 12: 1, 13: 5, 15: 29, 14: 1 } control 8/8
+CROSS 190 [0, 0, 36] { 12: 1, 13: 5, 15: 29, 14: 1 } control 9/9
+CROSS 191 [0, 0, 36] { 12: 1, 13: 5, 15: 29, 14: 1 } control 10/10
+CROSS 192 [0, 0, 36] { 12: 1, 13: 5, 15: 29, 14: 1 } control 11/11
+CROSS 193 [0, 0, 36] { 12: 1, 13: 5, 15: 29, 14: 1 } control 12/12
+CROSS 194 [0, 0, 27] { 12: 1, 13: 1, 15: 24, 14: 1 } control 13/13
+CROSS 195 [0, 0, 14] { 15: 6, 16: 8 } control 14/14
+CROSS 196 [0, 0, 71] { 13: 19, 12: 2, 14: 2, 16: 20, 15: 10, 18: 18 } control 15/15
+CROSS 197 [0, 0, 13] { 17: 4, 16: 2, 18: 7 } control 16/16
+CROSS 198 [0, 0, 10] { 17: 3, 18: 6, 16: 1 } control 17/17
+CROSS 199 [0, 0, 3] { 16: 3 } control 18/18
+CROSS 200 [0, 0, 0] {  } control 19/19
+CROSS 201 [0, 0, 10] { 15: 10 } control 20/20
+CROSS 207 [0, 0, 0] {  } control 21/21
+CROSS 211 [0, 0, 19] { 10: 19 } control 22/22
+CROSS 215 [0, 0, 0] {  } control 23/23
+CROSS 218 [0, 0, 0] {  } control 24/24
+CROSS 221 [0, 0, 0] {  } control 25/25
+CROSS 225 [0, 0, 0] {  } control 26/26
+CROSS 229 [0, 0, 0] {  } control 27/27
+CROSS 478 [0, 0, 0] {  } control 1/1
+CROSS 491 [0, 0, 0] {  } control 2/2
+CROSS 515 [0, 0, 0] {  } control 3/3
+CROSS 533 [0, 0, 0] {  } control 4/4
+CROSS 551 [0, 0, 0] {  } control 5/5
+CROSS 576 [0, 0, 0] {  } control 6/6
+CROSS 599 [0, 0, 0] {  } control 7/7
+CROSS 620 [0, 0, 0] {  } control 8/8
+CROSS 640 [0, 0, 0] {  } control 9/9
+CROSS 659 [0, 0, 0] {  } control 10/10
+CROSS 678 [0, 0, 0] {  } control 11/11
+CROSS 689 [0, 0, 0] {  } control 12/12
+CROSS 697 [0, 0, 0] {  } control 13/13
+CROSS 703 [0, 0, 0] {  } control 14/14
+Nearest hand samples 0.03740349039435 m, frame 189 samples 6,26
+Max grip miss [0.00012275420886, 0.00006316614599] bone length error 0.00000008940697 wrist step 0.0390279777348
+Unreachable pinch (m) [0.0, 0.0] finger pad span (m) [0.03004694543779, 0.02998417615891] lowest cloth (m) 0.01799999922514
+Glove skew 0.06000000983477 min cuff radius 0.00325091299601 max grip speed/frame 0.01636243797839 rest 2.18333333333333 release 0.00281479558907 gap 0.00008692652773 tests 27 hits 570 tube+join 0
+Stocking skew 0.09800004959106 min cuff radius 0.01306531019509 max grip speed/frame 0.01628230698407 rest 2.18333333333333 release 0.02479370497167 gap 0.00003729941454 tests 14 hits 0 tube+join 0
+Finger contact samples are reported separately. The clearance gate covers the sleeve, seam and stocking.
+PASS

@@ -1,0 +1,16 @@
+.godot/
+.user/
+.test-user/
+**/assets/
+take/
+work/
+*.uid
+*.import
+*.err
+*.log
+*.out
+*.mp4
+*.gif
+*.jpg
+*.png
+*.zip

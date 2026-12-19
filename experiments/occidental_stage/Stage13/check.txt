@@ -1,0 +1,14 @@
+before largest change of vertex step in mm 290.6
+shoulder frames: 74 triangle pairs: 9117
+elbow frames: 6 triangle pairs: 1812
+all sampled regions frames: 79 triangle pairs: 10929
+whole garment frames: 211 triangle pairs: 309392
+Shoulders per layer, shirt / skin / vest: [67  4 46]
+Elbows per layer, shirt / skin / vest: [0 0 6]
+after largest change of vertex step in mm 19.56
+shoulder frames: 0 triangle pairs: 0
+elbow frames: 0 triangle pairs: 0
+all sampled regions frames: 0 triangle pairs: 0
+whole garment frames: 211 triangle pairs: 275580
+Shoulders per layer, shirt / skin / vest: [0 0 0]
+Elbows per layer, shirt / skin / vest: [0 0 0]

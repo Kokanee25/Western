@@ -1,0 +1,1076 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 - Build 32.0.101.7088 - Compatibility - Using Device: Intel - Intel(R) UHD Graphics
+
+Face controls ["blink_l", "blink_r", "brows_up", "smile", "smile_r", "squint", "look_left", "look_right", "look_down", "look_up", "lips_apart"]
+FIT {"calf_radius_m":0.0630471780896187,"changed_proportions":true,"foot_m":0.224360589534044,"forearm_radius_m":0.0370682179927826,"glove_m":0.48761712539196,"hand_m":0.195831665277481,"lengths_m":{"forearm_l":0.244761303067207,"forearm_r":0.244761303067207,"shin_l":0.406923353672028,"shin_r":0.406923472881317,"thigh_l":0.445231527090073,"thigh_r":0.445231556892395,"upper_arm_l":0.335886836051941,"upper_arm_r":0.335886836051941},"model":"working_girl_s3_talking","stocking_m":0.811602711677551,"thigh_radius_m":0.0882272496819496,"wrist_radius_m":0.0261524599045515}
+Sewn wrist vertices 24 hand triangles 3452 repaired loops 0
+Costume cut 3194 triangles, 36328 fitted points
+SURFACE Stocking triangles 7968 connected 4001/4001 cuff 32 seam faults 0
+SURFACE Glove triangles 6836 connected 3435/3435 cuff 32 seam faults 0
+CROSS 0 [0, 0, 0] {  } control 1/1
+SKIN 0 0
+CROSS 1 [0, 0, 0] {  } control 2/2
+SKIN 1 0
+CROSS 2 [0, 0, 0] {  } control 3/3
+SKIN 2 0
+CROSS 3 [0, 0, 0] {  } control 4/4
+SKIN 3 0
+CROSS 4 [0, 0, 0] {  } control 5/5
+SKIN 4 0
+CROSS 5 [0, 0, 0] {  } control 6/6
+SKIN 5 0
+CROSS 6 [0, 0, 0] {  } control 7/7
+SKIN 6 0
+CROSS 7 [0, 0, 0] {  } control 8/8
+SKIN 7 0
+CROSS 8 [0, 0, 0] {  } control 9/9
+SKIN 8 0
+CROSS 9 [0, 0, 0] {  } control 10/10
+SKIN 9 0
+CROSS 10 [0, 0, 0] {  } control 11/11
+SKIN 10 0
+CROSS 11 [0, 0, 0] {  } control 12/12
+SKIN 11 0
+CROSS 12 [0, 0, 0] {  } control 13/13
+SKIN 12 0
+CROSS 13 [0, 0, 0] {  } control 14/14
+SKIN 13 0
+CROSS 14 [0, 0, 0] {  } control 15/15
+SKIN 14 0
+CROSS 15 [0, 0, 0] {  } control 16/16
+SKIN 15 0
+CROSS 16 [0, 0, 0] {  } control 17/17
+SKIN 16 0
+CROSS 17 [0, 0, 0] {  } control 18/18
+SKIN 17 0
+CROSS 18 [0, 0, 0] {  } control 19/19
+SKIN 18 0
+CROSS 19 [0, 0, 0] {  } control 20/20
+SKIN 19 0
+CROSS 20 [0, 0, 0] {  } control 21/21
+SKIN 20 0
+CROSS 21 [0, 0, 0] {  } control 22/22
+SKIN 21 0
+CROSS 22 [0, 0, 0] {  } control 23/23
+SKIN 22 0
+CROSS 23 [0, 0, 0] {  } control 24/24
+SKIN 23 0
+CROSS 24 [0, 0, 0] {  } control 25/25
+SKIN 24 0
+CROSS 25 [0, 0, 0] {  } control 26/26
+SKIN 25 0
+CROSS 26 [0, 0, 0] {  } control 27/27
+SKIN 26 0
+CROSS 27 [0, 0, 0] {  } control 28/28
+SKIN 27 0
+CROSS 28 [0, 0, 0] {  } control 29/29
+SKIN 28 0
+CROSS 29 [0, 0, 0] {  } control 30/30
+SKIN 29 0
+CROSS 30 [0, 0, 0] {  } control 31/31
+SKIN 30 0
+CROSS 31 [0, 0, 0] {  } control 32/32
+SKIN 31 0
+CROSS 32 [0, 0, 0] {  } control 33/33
+SKIN 32 0
+CROSS 33 [0, 0, 0] {  } control 34/34
+SKIN 33 0
+CROSS 34 [0, 0, 0] {  } control 35/35
+SKIN 34 0
+CROSS 35 [0, 0, 0] {  } control 36/36
+SKIN 35 0
+CROSS 36 [0, 0, 0] {  } control 37/37
+SKIN 36 0
+CROSS 37 [0, 0, 0] {  } control 38/38
+SKIN 37 0
+CROSS 38 [0, 0, 0] {  } control 39/39
+SKIN 38 0
+CROSS 39 [0, 0, 0] {  } control 40/40
+SKIN 39 0
+CROSS 40 [0, 0, 0] {  } control 41/41
+SKIN 40 0
+CROSS 41 [0, 0, 0] {  } control 42/42
+SKIN 41 0
+CROSS 42 [0, 0, 0] {  } control 43/43
+SKIN 42 0
+CROSS 43 [0, 0, 0] {  } control 44/44
+SKIN 43 0
+CROSS 44 [0, 0, 0] {  } control 45/45
+SKIN 44 0
+CROSS 45 [0, 0, 0] {  } control 46/46
+SKIN 45 0
+CROSS 46 [0, 0, 0] {  } control 47/47
+SKIN 46 0
+CROSS 47 [0, 0, 0] {  } control 48/48
+SKIN 47 0
+CROSS 48 [0, 0, 0] {  } control 49/49
+SKIN 48 0
+CROSS 49 [0, 0, 0] {  } control 50/50
+SKIN 49 0
+CROSS 50 [0, 0, 0] {  } control 51/51
+SKIN 50 0
+CROSS 51 [0, 0, 0] {  } control 52/52
+SKIN 51 0
+CROSS 52 [0, 0, 0] {  } control 53/53
+SKIN 52 0
+CROSS 53 [0, 0, 0] {  } control 54/54
+SKIN 53 0
+CROSS 54 [0, 0, 0] {  } control 55/55
+SKIN 54 0
+CROSS 55 [0, 0, 0] {  } control 56/56
+SKIN 55 0
+CROSS 56 [0, 0, 0] {  } control 57/57
+SKIN 56 0
+CROSS 57 [0, 0, 0] {  } control 58/58
+SKIN 57 0
+CROSS 58 [0, 0, 0] {  } control 59/59
+SKIN 58 0
+CROSS 59 [0, 0, 0] {  } control 60/60
+SKIN 59 0
+CROSS 60 [0, 0, 0] {  } control 61/61
+SKIN 60 0
+CROSS 61 [0, 0, 0] {  } control 62/62
+SKIN 61 0
+CROSS 62 [0, 0, 0] {  } control 63/63
+SKIN 62 0
+CROSS 63 [0, 0, 0] {  } control 64/64
+SKIN 63 0
+CROSS 64 [0, 0, 0] {  } control 65/65
+SKIN 64 0
+CROSS 65 [0, 0, 0] {  } control 66/66
+SKIN 65 0
+CROSS 66 [0, 0, 0] {  } control 67/67
+SKIN 66 0
+CROSS 67 [0, 0, 0] {  } control 68/68
+SKIN 67 0
+CROSS 68 [0, 0, 0] {  } control 69/69
+SKIN 68 0
+CROSS 69 [0, 0, 0] {  } control 70/70
+SKIN 69 0
+CROSS 70 [0, 0, 0] {  } control 71/71
+SKIN 70 0
+CROSS 71 [0, 0, 0] {  } control 72/72
+SKIN 71 0
+CROSS 72 [0, 0, 0] {  } control 73/73
+SKIN 72 0
+CROSS 73 [0, 0, 0] {  } control 74/74
+SKIN 73 0
+CROSS 74 [0, 0, 0] {  } control 75/75
+SKIN 74 0
+CROSS 75 [0, 0, 0] {  } control 76/76
+SKIN 75 0
+CROSS 76 [0, 0, 0] {  } control 77/77
+SKIN 76 0
+CROSS 77 [0, 0, 0] {  } control 78/78
+SKIN 77 0
+CROSS 78 [0, 0, 0] {  } control 79/79
+SKIN 78 0
+CROSS 79 [0, 0, 0] {  } control 80/80
+SKIN 79 0
+CROSS 80 [0, 0, 0] {  } control 81/81
+SKIN 80 0
+CROSS 81 [0, 0, 0] {  } control 82/82
+SKIN 81 0
+CROSS 82 [0, 0, 0] {  } control 83/83
+SKIN 82 0
+CROSS 83 [0, 0, 0] {  } control 84/84
+SKIN 83 0
+CROSS 84 [0, 0, 0] {  } control 85/85
+SKIN 84 0
+CROSS 85 [0, 0, 0] {  } control 86/86
+SKIN 85 0
+CROSS 86 [0, 0, 0] {  } control 87/87
+SKIN 86 0
+CROSS 87 [0, 0, 0] {  } control 88/88
+SKIN 87 0
+CROSS 88 [0, 0, 0] {  } control 89/89
+SKIN 88 0
+CROSS 89 [0, 0, 0] {  } control 90/90
+SKIN 89 0
+CROSS 90 [0, 0, 0] {  } control 91/91
+SKIN 90 0
+CROSS 91 [0, 0, 0] {  } control 92/92
+SKIN 91 0
+CROSS 92 [0, 0, 0] {  } control 93/93
+SKIN 92 0
+CROSS 93 [0, 0, 0] {  } control 94/94
+SKIN 93 0
+CROSS 94 [0, 0, 0] {  } control 95/95
+SKIN 94 0
+CROSS 95 [0, 0, 0] {  } control 96/96
+SKIN 95 0
+CROSS 96 [0, 0, 0] {  } control 97/97
+SKIN 96 0
+CROSS 97 [0, 0, 0] {  } control 98/98
+SKIN 97 0
+CROSS 98 [0, 0, 0] {  } control 99/99
+SKIN 98 0
+CROSS 99 [0, 0, 0] {  } control 100/100
+SKIN 99 0
+CROSS 100 [0, 0, 0] {  } control 101/101
+SKIN 100 0
+CROSS 101 [0, 0, 0] {  } control 102/102
+SKIN 101 0
+CROSS 102 [0, 0, 0] {  } control 103/103
+SKIN 102 0
+CROSS 103 [0, 0, 0] {  } control 104/104
+SKIN 103 0
+CROSS 104 [0, 0, 0] {  } control 105/105
+SKIN 104 0
+CROSS 105 [0, 0, 0] {  } control 106/106
+SKIN 105 0
+CROSS 106 [0, 0, 0] {  } control 107/107
+SKIN 106 0
+CROSS 107 [0, 0, 0] {  } control 108/108
+SKIN 107 0
+CROSS 108 [0, 0, 0] {  } control 109/109
+SKIN 108 0
+CROSS 109 [0, 0, 0] {  } control 110/110
+SKIN 109 0
+CROSS 110 [0, 0, 0] {  } control 111/111
+SKIN 110 0
+CROSS 111 [0, 0, 0] {  } control 112/112
+SKIN 111 0
+CROSS 112 [0, 0, 0] {  } control 113/113
+SKIN 112 0
+CROSS 113 [0, 0, 0] {  } control 114/114
+SKIN 113 0
+CROSS 114 [0, 0, 0] {  } control 115/115
+SKIN 114 0
+CROSS 115 [0, 0, 0] {  } control 116/116
+SKIN 115 0
+CROSS 116 [0, 0, 0] {  } control 117/117
+SKIN 116 0
+CROSS 117 [0, 0, 0] {  } control 118/118
+SKIN 117 0
+CROSS 118 [0, 0, 0] {  } control 119/119
+SKIN 118 0
+CROSS 119 [0, 0, 0] {  } control 120/120
+SKIN 119 0
+CROSS 120 [0, 0, 0] {  } control 121/121
+SKIN 120 0
+CROSS 121 [0, 0, 0] {  } control 122/122
+SKIN 121 0
+CROSS 122 [0, 0, 0] {  } control 123/123
+SKIN 122 0
+CROSS 123 [0, 0, 0] {  } control 124/124
+SKIN 123 0
+CROSS 124 [0, 0, 0] {  } control 125/125
+SKIN 124 0
+CROSS 125 [0, 0, 0] {  } control 126/126
+SKIN 125 0
+CROSS 126 [0, 0, 0] {  } control 127/127
+SKIN 126 0
+CROSS 127 [0, 0, 0] {  } control 128/128
+SKIN 127 0
+CROSS 128 [0, 0, 0] {  } control 129/129
+SKIN 128 0
+CROSS 129 [0, 0, 0] {  } control 130/130
+SKIN 129 0
+CROSS 130 [0, 0, 0] {  } control 131/131
+SKIN 130 0
+CROSS 131 [0, 0, 0] {  } control 132/132
+SKIN 131 0
+CROSS 132 [0, 0, 0] {  } control 133/133
+SKIN 132 0
+CROSS 133 [0, 0, 0] {  } control 134/134
+SKIN 133 0
+CROSS 134 [0, 0, 0] {  } control 135/135
+SKIN 134 0
+CROSS 135 [0, 0, 0] {  } control 136/136
+SKIN 135 0
+CROSS 136 [0, 0, 0] {  } control 137/137
+SKIN 136 0
+CROSS 137 [0, 0, 0] {  } control 138/138
+SKIN 137 0
+CROSS 138 [0, 0, 0] {  } control 139/139
+SKIN 138 0
+CROSS 139 [0, 0, 0] {  } control 140/140
+SKIN 139 0
+CROSS 140 [0, 0, 0] {  } control 141/141
+SKIN 140 0
+CROSS 141 [0, 0, 0] {  } control 142/142
+SKIN 141 0
+CROSS 142 [0, 0, 0] {  } control 143/143
+SKIN 142 0
+CROSS 143 [0, 0, 0] {  } control 144/144
+SKIN 143 0
+CROSS 144 [0, 0, 0] {  } control 145/145
+SKIN 144 0
+CROSS 145 [0, 0, 0] {  } control 146/146
+SKIN 145 0
+CROSS 146 [0, 0, 0] {  } control 147/147
+SKIN 146 0
+CROSS 147 [0, 0, 0] {  } control 148/148
+SKIN 147 0
+CROSS 148 [0, 0, 0] {  } control 149/149
+SKIN 148 0
+CROSS 149 [0, 0, 0] {  } control 150/150
+SKIN 149 0
+CROSS 150 [0, 0, 0] {  } control 151/151
+SKIN 150 0
+CALIPER 150 138.352274894714 87.3183356422298 66.9813677086495
+CROSS 151 [0, 0, 0] {  } control 152/152
+SKIN 151 0
+CROSS 152 [0, 0, 0] {  } control 153/153
+SKIN 152 0
+CALIPER 152 137.092649936676 89.2470266037392 66.9997735531069
+CROSS 153 [0, 0, 0] {  } control 154/154
+SKIN 153 0
+CROSS 154 [0, 0, 0] {  } control 155/155
+SKIN 154 0
+CALIPER 154 138.454660773277 91.5388736241269 65.7332625269191
+CROSS 155 [0, 0, 0] {  } control 156/156
+SKIN 155 0
+CROSS 156 [0, 0, 0] {  } control 157/157
+SKIN 156 0
+CALIPER 156 131.769493222237 93.0948902694684 62.9450495762285
+CROSS 157 [0, 0, 0] {  } control 158/158
+SKIN 157 0
+CROSS 158 [0, 0, 0] {  } control 159/159
+SKIN 158 0
+CALIPER 158 127.382859587669 93.2663128061115 62.8457564744167
+CROSS 159 [0, 0, 0] {  } control 160/160
+SKIN 159 0
+CROSS 160 [0, 0, 0] {  } control 161/161
+SKIN 160 0
+CALIPER 160 128.873586654663 93.0070962827161 64.6882665023441
+CROSS 161 [0, 0, 0] {  } control 162/162
+SKIN 161 0
+CROSS 162 [0, 0, 0] {  } control 163/163
+SKIN 162 0
+CALIPER 162 129.985809326172 92.7659862165181 66.5989394474309
+CROSS 163 [0, 0, 0] {  } control 164/164
+SKIN 163 0
+CROSS 164 [0, 0, 0] {  } control 165/165
+SKIN 164 0
+CALIPER 164 132.460325956345 92.5687325169455 67.7974952850491
+CROSS 165 [0, 0, 0] {  } control 166/166
+SKIN 165 0
+CROSS 166 [0, 0, 0] {  } control 167/167
+SKIN 166 0
+CALIPER 166 133.616879582405 92.4706435147321 68.21965733252
+CROSS 167 [0, 0, 0] {  } control 168/168
+SKIN 167 0
+CROSS 168 [0, 0, 0] {  } control 169/169
+SKIN 168 0
+CALIPER 168 133.647009730339 92.4411362634515 68.2039761886699
+CROSS 169 [0, 0, 0] {  } control 170/170
+SKIN 169 0
+CROSS 170 [0, 0, 0] {  } control 171/171
+SKIN 170 0
+CALIPER 170 133.601546287537 92.4138946915573 68.178999790689
+CROSS 171 [0, 0, 0] {  } control 172/172
+SKIN 171 0
+CROSS 172 [0, 0, 0] {  } control 173/173
+SKIN 172 0
+CALIPER 172 133.560478687286 92.3895109093414 68.1573298788862
+CROSS 173 [0, 0, 0] {  } control 174/174
+SKIN 173 0
+CROSS 174 [0, 0, 0] {  } control 175/175
+SKIN 174 0
+CALIPER 174 133.523538708687 92.3705750478888 68.1385870120721
+CROSS 175 [0, 0, 0] {  } control 176/176
+SKIN 175 0
+CROSS 176 [0, 0, 0] {  } control 177/177
+SKIN 176 0
+CALIPER 176 133.490160107613 92.354176601149 68.1196962977992
+CROSS 177 [0, 0, 0] {  } control 178/178
+SKIN 177 0
+CROSS 178 [0, 0, 0] {  } control 179/179
+SKIN 178 0
+CALIPER 178 133.460476994514 92.3392677082206 68.0992790876189
+CROSS 179 [0, 0, 0] {  } control 180/180
+SKIN 179 0
+CROSS 180 [0, 0, 0] {  } control 181/181
+SKIN 180 0
+CALIPER 180 132.107421755791 92.2943211670192 68.0439778079744
+CROSS 181 [0, 0, 0] {  } control 182/182
+SKIN 181 0
+CROSS 182 [0, 0, 0] {  } control 183/183
+SKIN 182 0
+CALIPER 182 127.348080277443 92.0968100709735 68.1778078433126
+CROSS 183 [0, 0, 0] {  } control 184/184
+SKIN 183 0
+CROSS 184 [0, 0, 0] {  } control 185/185
+SKIN 184 0
+CALIPER 184 123.712673783302 91.8955313709547 68.9444117597304
+CROSS 185 [0, 0, 0] {  } control 186/186
+SKIN 185 0
+CROSS 186 [0, 0, 0] {  } control 187/187
+SKIN 186 0
+CALIPER 186 121.453873813152 91.8620523979079 70.845873124199
+CROSS 187 [0, 0, 0] {  } control 188/188
+SKIN 187 0
+CROSS 188 [0, 0, 0] {  } control 189/189
+SKIN 188 0
+CALIPER 188 125.229448080063 92.489870229982 74.1817116067978
+CROSS 189 [0, 0, 0] {  } control 190/190
+SKIN 189 0
+CROSS 190 [0, 0, 0] {  } control 191/191
+SKIN 190 0
+CALIPER 190 125.455543398857 94.2550179249835 72.9537336883368
+CROSS 191 [0, 0, 0] {  } control 192/192
+SKIN 191 0
+CROSS 192 [0, 0, 0] {  } control 193/193
+SKIN 192 0
+CALIPER 192 128.858298063278 97.8543754175024 74.0911254979437
+CROSS 193 [0, 0, 0] {  } control 194/194
+SKIN 193 0
+CROSS 194 [0, 0, 0] {  } control 195/195
+SKIN 194 0
+CALIPER 194 130.073085427284 100.37414504672 74.1608885437017
+CROSS 195 [0, 0, 0] {  } control 196/196
+SKIN 195 0
+CROSS 196 [0, 0, 0] {  } control 197/197
+SKIN 196 0
+CALIPER 196 131.870701909065 102.86214504883 73.5707466446911
+CROSS 197 [0, 0, 0] {  } control 198/198
+SKIN 197 0
+CROSS 198 [0, 0, 0] {  } control 199/199
+SKIN 198 0
+CALIPER 198 132.710143923759 108.07444773755 66.2203150022833
+CROSS 199 [0, 0, 0] {  } control 200/200
+SKIN 199 0
+CROSS 200 [0, 0, 0] {  } control 201/201
+SKIN 200 0
+CALIPER 200 143.88045668602 115.340084680971 61.3004259503214
+CROSS 201 [0, 0, 0] {  } control 202/202
+SKIN 201 0
+CROSS 202 [0, 0, 0] {  } control 203/203
+SKIN 202 0
+CALIPER 202 142.679765820503 119.936970888444 56.4760511770146
+CROSS 203 [0, 0, 0] {  } control 204/204
+SKIN 203 0
+CROSS 204 [0, 0, 0] {  } control 205/205
+SKIN 204 0
+CALIPER 204 132.735505700111 121.348231187407 56.1133626615629
+CROSS 205 [0, 0, 0] {  } control 206/206
+SKIN 205 0
+CROSS 206 [0, 0, 0] {  } control 207/207
+SKIN 206 0
+CALIPER 206 130.564078688622 120.525302611432 56.6408903978299
+CROSS 207 [0, 0, 0] {  } control 208/208
+SKIN 207 0
+CROSS 208 [0, 0, 0] {  } control 209/209
+SKIN 208 0
+CALIPER 208 131.107524037361 119.511014307445 57.0000264997361
+CROSS 209 [0, 0, 0] {  } control 210/210
+SKIN 209 0
+CROSS 210 [0, 0, 0] {  } control 211/211
+SKIN 210 0
+CALIPER 210 131.102859973907 119.120624408407 56.9980934233172
+CROSS 211 [0, 0, 0] {  } control 212/212
+SKIN 211 0
+CROSS 212 [0, 0, 0] {  } control 213/213
+SKIN 212 0
+CALIPER 212 131.103307008743 119.118213934718 56.9963725865819
+CROSS 213 [0, 0, 0] {  } control 214/214
+SKIN 213 0
+CROSS 214 [0, 0, 0] {  } control 215/215
+SKIN 214 0
+CALIPER 214 131.103277206421 119.118232912612 56.9964623718988
+CROSS 215 [0, 0, 0] {  } control 216/216
+SKIN 215 0
+CROSS 216 [0, 0, 0] {  } control 217/217
+SKIN 216 0
+CALIPER 216 131.102934479713 119.120619909943 56.9981990702217
+CROSS 217 [0, 0, 0] {  } control 218/218
+SKIN 217 0
+CROSS 218 [0, 0, 0] {  } control 219/219
+SKIN 218 0
+CALIPER 218 130.276843905449 118.584796786308 56.8894295429345
+CROSS 219 [0, 0, 0] {  } control 220/220
+SKIN 219 0
+CROSS 220 [0, 0, 0] {  } control 221/221
+SKIN 220 0
+CALIPER 220 129.440575838089 116.387954438632 57.3470930976328
+CROSS 221 [0, 0, 0] {  } control 222/222
+SKIN 221 0
+CROSS 222 [0, 0, 0] {  } control 223/223
+SKIN 222 0
+CALIPER 222 129.18384373188 110.999261011493 58.7160198483616
+CROSS 223 [0, 0, 0] {  } control 224/224
+SKIN 223 0
+CROSS 224 [0, 0, 0] {  } control 225/225
+SKIN 224 0
+CALIPER 224 131.646513938904 101.097974715368 59.7266059776302
+CROSS 225 [0, 0, 0] {  } control 226/226
+SKIN 225 0
+CROSS 226 [0, 0, 0] {  } control 227/227
+SKIN 226 0
+CALIPER 226 122.63534963131 87.9204140378619 54.5705870172242
+CROSS 227 [0, 0, 0] {  } control 228/228
+SKIN 227 0
+CROSS 228 [0, 0, 0] {  } control 229/229
+SKIN 228 0
+CALIPER 228 118.068978190422 75.6935861031964 46.4905562694184
+CROSS 229 [0, 0, 0] {  } control 230/230
+SKIN 229 0
+CROSS 230 [0, 0, 0] {  } control 231/231
+SKIN 230 0
+CALIPER 230 116.218186914921 66.6561362526889 41.4383970201015
+CROSS 231 [0, 0, 0] {  } control 232/232
+SKIN 231 0
+CROSS 232 [0, 0, 0] {  } control 233/233
+SKIN 232 0
+CALIPER 232 101.274840533733 59.9720305148161 29.8091384684085
+CROSS 233 [0, 0, 0] {  } control 234/234
+SKIN 233 0
+CROSS 234 [0, 0, 0] {  } control 235/235
+SKIN 234 0
+CALIPER 234 86.2910524010658 56.226331494608 19.7797027794877
+CROSS 235 [0, 0, 0] {  } control 236/236
+SKIN 235 0
+CROSS 236 [0, 0, 0] {  } control 237/237
+SKIN 236 0
+CALIPER 236 63.7185424566269 55.0580887510529 12.3690879263449
+CROSS 237 [0, 0, 0] {  } control 238/238
+SKIN 237 0
+CROSS 238 [0, 0, 0] {  } control 239/239
+SKIN 238 0
+CALIPER 238 64.0718415379524 51.1074660099902 9.69176133367
+CROSS 239 [0, 0, 0] {  } control 240/240
+SKIN 239 0
+CROSS 240 [0, 0, 0] {  } control 241/241
+SKIN 240 0
+CALIPER 240 64.2986297607422 51.7430682227297 9.24011124880053
+CROSS 241 [0, 0, 0] {  } control 242/242
+SKIN 241 0
+CROSS 242 [0, 0, 0] {  } control 243/243
+SKIN 242 0
+CALIPER 242 64.4028857350349 52.0302649095373 9.0060779984924
+CROSS 243 [0, 0, 0] {  } control 244/244
+SKIN 243 0
+CROSS 244 [0, 0, 0] {  } control 245/245
+SKIN 244 0
+CALIPER 244 64.4354671239853 52.1155103057061 8.93072596227285
+CROSS 245 [0, 0, 0] {  } control 246/246
+SKIN 245 0
+CROSS 246 [0, 0, 0] {  } control 247/247
+SKIN 246 0
+CALIPER 246 64.4434243440628 52.1268815083324 8.92164869583212
+CROSS 247 [0, 0, 0] {  } control 248/248
+SKIN 247 0
+CROSS 477 [0, 0, 0] {  } control 1/1
+LEG 477 row -1 hits 0
+CROSS 478 [0, 0, 0] {  } control 2/2
+LEG 478 row -1 hits 0
+CROSS 479 [0, 0, 0] {  } control 3/3
+LEG 479 row -1 hits 0
+CROSS 480 [0, 0, 0] {  } control 4/4
+LEG 480 row -1 hits 0
+CROSS 481 [0, 0, 0] {  } control 5/5
+LEG 481 row -1 hits 0
+CROSS 482 [0, 0, 0] {  } control 6/6
+LEG 482 row -1 hits 0
+CROSS 483 [0, 0, 0] {  } control 7/7
+LEG 483 row -1 hits 0
+CROSS 484 [0, 0, 0] {  } control 8/8
+LEG 484 row -1 hits 0
+CROSS 485 [0, 0, 0] {  } control 9/9
+LEG 485 row -1 hits 0
+CROSS 486 [0, 0, 0] {  } control 10/10
+LEG 486 row -1 hits 0
+CROSS 487 [0, 0, 0] {  } control 11/11
+LEG 487 row -1 hits 0
+CROSS 488 [0, 0, 0] {  } control 12/12
+LEG 488 row -1 hits 0
+CROSS 489 [0, 0, 0] {  } control 13/13
+LEG 489 row -1 hits 0
+CROSS 490 [0, 0, 0] {  } control 14/14
+LEG 490 row -1 hits 0
+CROSS 491 [0, 0, 0] {  } control 15/15
+LEG 491 row -1 hits 0
+CROSS 492 [0, 0, 0] {  } control 16/16
+LEG 492 row -1 hits 0
+CROSS 493 [0, 0, 0] {  } control 17/17
+LEG 493 row -1 hits 0
+CROSS 494 [0, 0, 0] {  } control 18/18
+LEG 494 row -1 hits 0
+CROSS 495 [0, 0, 0] {  } control 19/19
+LEG 495 row -1 hits 0
+CROSS 496 [0, 0, 0] {  } control 20/20
+LEG 496 row -1 hits 0
+CROSS 497 [0, 0, 0] {  } control 21/21
+LEG 497 row -1 hits 0
+CROSS 498 [0, 0, 0] {  } control 22/22
+LEG 498 row -1 hits 0
+CROSS 499 [0, 0, 0] {  } control 23/23
+LEG 499 row -1 hits 0
+CROSS 500 [0, 0, 0] {  } control 24/24
+LEG 500 row -1 hits 0
+CROSS 501 [0, 0, 0] {  } control 25/25
+LEG 501 row -1 hits 0
+CROSS 502 [0, 0, 0] {  } control 26/26
+LEG 502 row -1 hits 0
+CROSS 503 [0, 0, 0] {  } control 27/27
+LEG 503 row -1 hits 0
+CROSS 504 [0, 0, 0] {  } control 28/28
+LEG 504 row -1 hits 0
+CROSS 505 [0, 0, 0] {  } control 29/29
+LEG 505 row -1 hits 0
+CROSS 506 [0, 0, 0] {  } control 30/30
+LEG 506 row -1 hits 0
+CROSS 507 [0, 0, 0] {  } control 31/31
+LEG 507 row -1 hits 0
+CROSS 508 [0, 0, 0] {  } control 32/32
+LEG 508 row -1 hits 0
+CROSS 509 [0, 0, 0] {  } control 33/33
+LEG 509 row -1 hits 0
+CROSS 510 [0, 0, 0] {  } control 34/34
+LEG 510 row -1 hits 0
+CROSS 511 [0, 0, 0] {  } control 35/35
+LEG 511 row -1 hits 0
+CROSS 512 [0, 0, 0] {  } control 36/36
+LEG 512 row -1 hits 0
+CROSS 513 [0, 0, 0] {  } control 37/37
+LEG 513 row -1 hits 0
+CROSS 514 [0, 0, 0] {  } control 38/38
+LEG 514 row -1 hits 0
+CROSS 515 [0, 0, 0] {  } control 39/39
+LEG 515 row -1 hits 0
+CROSS 516 [0, 0, 0] {  } control 40/40
+LEG 516 row -1 hits 0
+CROSS 517 [0, 0, 0] {  } control 41/41
+LEG 517 row -1 hits 0
+CROSS 518 [0, 0, 0] {  } control 42/42
+LEG 518 row -1 hits 0
+CROSS 519 [0, 0, 0] {  } control 43/43
+LEG 519 row -1 hits 0
+CROSS 520 [0, 0, 0] {  } control 44/44
+LEG 520 row -1 hits 0
+CROSS 521 [0, 0, 0] {  } control 45/45
+LEG 521 row -1 hits 0
+CROSS 522 [0, 0, 0] {  } control 46/46
+LEG 522 row -1 hits 0
+CROSS 523 [0, 0, 0] {  } control 47/47
+LEG 523 row -1 hits 0
+CROSS 524 [0, 0, 0] {  } control 48/48
+LEG 524 row -1 hits 0
+CROSS 525 [0, 0, 0] {  } control 49/49
+LEG 525 row -1 hits 0
+CROSS 526 [0, 0, 0] {  } control 50/50
+LEG 526 row -1 hits 0
+CROSS 527 [0, 0, 0] {  } control 51/51
+LEG 527 row -1 hits 0
+CROSS 528 [0, 0, 0] {  } control 52/52
+LEG 528 row -1 hits 0
+CROSS 529 [0, 0, 0] {  } control 53/53
+LEG 529 row -1 hits 0
+CROSS 530 [0, 0, 0] {  } control 54/54
+LEG 530 row -1 hits 0
+CROSS 531 [0, 0, 0] {  } control 55/55
+LEG 531 row -1 hits 0
+CROSS 532 [0, 0, 0] {  } control 56/56
+LEG 532 row -1 hits 0
+CROSS 533 [0, 0, 0] {  } control 57/57
+LEG 533 row -1 hits 0
+CROSS 534 [0, 0, 0] {  } control 58/58
+LEG 534 row -1 hits 0
+CROSS 535 [0, 0, 0] {  } control 59/59
+LEG 535 row -1 hits 0
+CROSS 536 [0, 0, 0] {  } control 60/60
+LEG 536 row -1 hits 0
+CROSS 537 [0, 0, 0] {  } control 61/61
+LEG 537 row -1 hits 0
+CROSS 538 [0, 0, 0] {  } control 62/62
+LEG 538 row -1 hits 0
+CROSS 539 [0, 0, 0] {  } control 63/63
+LEG 539 row -1 hits 0
+CROSS 540 [0, 0, 0] {  } control 64/64
+LEG 540 row -1 hits 0
+CROSS 541 [0, 0, 0] {  } control 65/65
+LEG 541 row -1 hits 0
+CROSS 542 [0, 0, 0] {  } control 66/66
+LEG 542 row -1 hits 0
+CROSS 543 [0, 0, 0] {  } control 67/67
+LEG 543 row -1 hits 0
+CROSS 544 [0, 0, 0] {  } control 68/68
+LEG 544 row -1 hits 0
+CROSS 545 [0, 0, 0] {  } control 69/69
+LEG 545 row -1 hits 0
+CROSS 546 [0, 0, 0] {  } control 70/70
+LEG 546 row -1 hits 0
+CROSS 547 [0, 0, 0] {  } control 71/71
+LEG 547 row -1 hits 0
+CROSS 548 [0, 0, 0] {  } control 72/72
+LEG 548 row -1 hits 0
+CROSS 549 [0, 0, 0] {  } control 73/73
+LEG 549 row -1 hits 0
+CROSS 550 [0, 0, 0] {  } control 74/74
+LEG 550 row -1 hits 0
+CROSS 551 [0, 0, 0] {  } control 75/75
+LEG 551 row -1 hits 0
+CROSS 552 [0, 0, 0] {  } control 76/76
+LEG 552 row -1 hits 0
+CROSS 553 [0, 0, 0] {  } control 77/77
+LEG 553 row -1 hits 0
+CROSS 554 [0, 0, 0] {  } control 78/78
+LEG 554 row -1 hits 0
+CROSS 555 [0, 0, 0] {  } control 79/79
+LEG 555 row -1 hits 0
+CROSS 556 [0, 0, 0] {  } control 80/80
+LEG 556 row -1 hits 0
+CROSS 557 [0, 0, 0] {  } control 81/81
+LEG 557 row -1 hits 0
+CROSS 558 [0, 0, 0] {  } control 82/82
+LEG 558 row -1 hits 0
+CROSS 559 [0, 0, 0] {  } control 83/83
+LEG 559 row -1 hits 0
+CROSS 560 [0, 0, 0] {  } control 84/84
+LEG 560 row -1 hits 0
+CROSS 561 [0, 0, 0] {  } control 85/85
+LEG 561 row -1 hits 0
+CROSS 562 [0, 0, 0] {  } control 86/86
+LEG 562 row -1 hits 0
+CROSS 563 [0, 0, 0] {  } control 87/87
+LEG 563 row -1 hits 0
+CROSS 564 [0, 0, 0] {  } control 88/88
+LEG 564 row -1 hits 0
+CROSS 565 [0, 0, 0] {  } control 89/89
+LEG 565 row -1 hits 0
+CROSS 566 [0, 0, 0] {  } control 90/90
+LEG 566 row -1 hits 0
+CROSS 567 [0, 0, 0] {  } control 91/91
+LEG 567 row -1 hits 0
+CROSS 568 [0, 0, 0] {  } control 92/92
+LEG 568 row -1 hits 0
+CROSS 569 [0, 0, 0] {  } control 93/93
+LEG 569 row -1 hits 0
+CROSS 570 [0, 0, 0] {  } control 94/94
+LEG 570 row -1 hits 0
+CROSS 571 [0, 0, 0] {  } control 95/95
+LEG 571 row -1 hits 0
+CROSS 572 [0, 0, 0] {  } control 96/96
+LEG 572 row -1 hits 0
+CROSS 573 [0, 0, 0] {  } control 97/97
+LEG 573 row -1 hits 0
+CROSS 574 [0, 0, 0] {  } control 98/98
+LEG 574 row -1 hits 0
+CROSS 575 [0, 0, 0] {  } control 99/99
+LEG 575 row -1 hits 0
+CROSS 576 [0, 0, 0] {  } control 100/100
+LEG 576 row -1 hits 0
+CROSS 577 [0, 0, 0] {  } control 101/101
+LEG 577 row -1 hits 0
+CROSS 578 [0, 0, 0] {  } control 102/102
+LEG 578 row -1 hits 0
+CROSS 579 [0, 0, 0] {  } control 103/103
+LEG 579 row -1 hits 0
+CROSS 580 [0, 0, 0] {  } control 104/104
+LEG 580 row -1 hits 0
+CROSS 581 [0, 0, 0] {  } control 105/105
+LEG 581 row -1 hits 0
+CROSS 582 [0, 0, 0] {  } control 106/106
+LEG 582 row -1 hits 0
+CROSS 583 [0, 0, 0] {  } control 107/107
+LEG 583 row -1 hits 0
+CROSS 584 [0, 0, 0] {  } control 108/108
+LEG 584 row -1 hits 0
+CROSS 585 [0, 0, 0] {  } control 109/109
+LEG 585 row -1 hits 0
+CROSS 586 [0, 0, 0] {  } control 110/110
+LEG 586 row -1 hits 0
+CROSS 587 [0, 0, 0] {  } control 111/111
+LEG 587 row -1 hits 0
+CROSS 588 [0, 0, 0] {  } control 112/112
+LEG 588 row -1 hits 0
+CROSS 589 [0, 0, 0] {  } control 113/113
+LEG 589 row -1 hits 0
+CROSS 590 [0, 0, 0] {  } control 114/114
+LEG 590 row -1 hits 0
+CROSS 591 [0, 0, 0] {  } control 115/115
+LEG 591 row -1 hits 0
+CROSS 592 [0, 0, 0] {  } control 116/116
+LEG 592 row -1 hits 0
+CROSS 593 [0, 0, 0] {  } control 117/117
+LEG 593 row -1 hits 0
+CROSS 594 [0, 0, 0] {  } control 118/118
+LEG 594 row -1 hits 0
+CROSS 595 [0, 0, 0] {  } control 119/119
+LEG 595 row -1 hits 0
+CROSS 596 [0, 0, 0] {  } control 120/120
+LEG 596 row -1 hits 0
+CROSS 597 [0, 0, 0] {  } control 121/121
+LEG 597 row -1 hits 0
+CROSS 598 [0, 0, 0] {  } control 122/122
+LEG 598 row -1 hits 0
+CROSS 599 [0, 0, 0] {  } control 123/123
+LEG 599 row -1 hits 0
+CROSS 600 [0, 0, 0] {  } control 124/124
+LEG 600 row -1 hits 0
+CROSS 601 [0, 0, 0] {  } control 125/125
+LEG 601 row -1 hits 0
+CROSS 602 [0, 0, 0] {  } control 126/126
+LEG 602 row -1 hits 0
+CROSS 603 [0, 0, 0] {  } control 127/127
+LEG 603 row -1 hits 0
+CROSS 604 [0, 0, 0] {  } control 128/128
+LEG 604 row -1 hits 0
+CROSS 605 [0, 0, 0] {  } control 129/129
+LEG 605 row -1 hits 0
+CROSS 606 [0, 0, 0] {  } control 130/130
+LEG 606 row -1 hits 0
+CROSS 607 [0, 0, 0] {  } control 131/131
+LEG 607 row -1 hits 0
+CROSS 608 [0, 0, 0] {  } control 132/132
+LEG 608 row -1 hits 0
+CROSS 609 [0, 0, 0] {  } control 133/133
+LEG 609 row -1 hits 0
+CROSS 610 [0, 0, 0] {  } control 134/134
+LEG 610 row -1 hits 0
+CROSS 611 [0, 0, 0] {  } control 135/135
+LEG 611 row -1 hits 0
+CROSS 612 [0, 0, 0] {  } control 136/136
+LEG 612 row -1 hits 0
+CROSS 613 [0, 0, 0] {  } control 137/137
+LEG 613 row -1 hits 0
+CROSS 614 [0, 0, 0] {  } control 138/138
+LEG 614 row -1 hits 0
+CROSS 615 [0, 0, 0] {  } control 139/139
+LEG 615 row -1 hits 0
+CROSS 616 [0, 0, 0] {  } control 140/140
+LEG 616 row -1 hits 0
+CROSS 617 [0, 0, 0] {  } control 141/141
+LEG 617 row -1 hits 0
+CROSS 618 [0, 0, 0] {  } control 142/142
+LEG 618 row -1 hits 0
+CROSS 619 [0, 0, 0] {  } control 143/143
+LEG 619 row -1 hits 0
+CROSS 620 [0, 0, 0] {  } control 144/144
+LEG 620 row -1 hits 0
+CROSS 621 [0, 0, 0] {  } control 145/145
+LEG 621 row -1 hits 0
+CROSS 622 [0, 0, 0] {  } control 146/146
+LEG 622 row -1 hits 0
+CROSS 623 [0, 0, 0] {  } control 147/147
+LEG 623 row -1 hits 0
+CROSS 624 [0, 0, 0] {  } control 148/148
+LEG 624 row -1 hits 0
+CROSS 625 [0, 0, 0] {  } control 149/149
+LEG 625 row -1 hits 0
+CROSS 626 [0, 0, 0] {  } control 150/150
+LEG 626 row -1 hits 0
+CROSS 627 [0, 0, 0] {  } control 151/151
+LEG 627 row -1 hits 0
+CROSS 628 [0, 0, 0] {  } control 152/152
+LEG 628 row -1 hits 0
+CROSS 629 [0, 0, 0] {  } control 153/153
+LEG 629 row -1 hits 0
+CROSS 630 [0, 0, 0] {  } control 154/154
+LEG 630 row -1 hits 0
+CROSS 631 [0, 0, 0] {  } control 155/155
+LEG 631 row -1 hits 0
+CROSS 632 [0, 0, 0] {  } control 156/156
+LEG 632 row -1 hits 0
+CROSS 633 [0, 0, 0] {  } control 157/157
+LEG 633 row -1 hits 0
+CROSS 634 [0, 0, 0] {  } control 158/158
+LEG 634 row -1 hits 0
+CROSS 635 [0, 0, 0] {  } control 159/159
+LEG 635 row -1 hits 0
+CROSS 636 [0, 0, 0] {  } control 160/160
+LEG 636 row -1 hits 0
+CROSS 637 [0, 0, 0] {  } control 161/161
+LEG 637 row -1 hits 0
+CROSS 638 [0, 0, 0] {  } control 162/162
+LEG 638 row -1 hits 0
+CROSS 639 [0, 0, 0] {  } control 163/163
+LEG 639 row -1 hits 0
+CROSS 640 [0, 0, 0] {  } control 164/164
+LEG 640 row -1 hits 0
+CROSS 641 [0, 0, 0] {  } control 165/165
+LEG 641 row -1 hits 0
+CROSS 642 [0, 0, 0] {  } control 166/166
+LEG 642 row -1 hits 0
+CROSS 643 [0, 0, 0] {  } control 167/167
+LEG 643 row -1 hits 0
+CROSS 644 [0, 0, 0] {  } control 168/168
+LEG 644 row -1 hits 0
+CROSS 645 [0, 0, 0] {  } control 169/169
+LEG 645 row -1 hits 0
+CROSS 646 [0, 0, 0] {  } control 170/170
+LEG 646 row -1 hits 0
+CROSS 647 [0, 0, 0] {  } control 171/171
+LEG 647 row -1 hits 0
+CROSS 648 [0, 0, 0] {  } control 172/172
+LEG 648 row -1 hits 0
+CROSS 649 [0, 0, 0] {  } control 173/173
+LEG 649 row -1 hits 0
+CROSS 650 [0, 0, 0] {  } control 174/174
+LEG 650 row -1 hits 0
+CROSS 651 [0, 0, 0] {  } control 175/175
+LEG 651 row -1 hits 0
+CROSS 652 [0, 0, 0] {  } control 176/176
+LEG 652 row -1 hits 0
+CROSS 653 [0, 0, 0] {  } control 177/177
+LEG 653 row -1 hits 0
+CROSS 654 [0, 0, 0] {  } control 178/178
+LEG 654 row -1 hits 0
+CROSS 655 [0, 0, 0] {  } control 179/179
+LEG 655 row -1 hits 0
+CROSS 656 [0, 0, 0] {  } control 180/180
+LEG 656 row -1 hits 0
+CROSS 657 [0, 0, 0] {  } control 181/181
+LEG 657 row -1 hits 0
+CROSS 658 [0, 0, 0] {  } control 182/182
+LEG 658 row -1 hits 0
+CROSS 659 [0, 0, 0] {  } control 183/183
+LEG 659 row -1 hits 0
+CROSS 660 [0, 0, 0] {  } control 184/184
+LEG 660 row -1 hits 0
+CROSS 661 [0, 0, 0] {  } control 185/185
+LEG 661 row -1 hits 0
+CROSS 662 [0, 0, 0] {  } control 186/186
+LEG 662 row -1 hits 0
+CROSS 663 [0, 0, 0] {  } control 187/187
+LEG 663 row -1 hits 0
+CROSS 664 [0, 0, 0] {  } control 188/188
+LEG 664 row -1 hits 0
+CROSS 665 [0, 0, 0] {  } control 189/189
+LEG 665 row -1 hits 0
+CROSS 666 [0, 0, 0] {  } control 190/190
+LEG 666 row -1 hits 0
+CROSS 667 [0, 0, 0] {  } control 191/191
+LEG 667 row -1 hits 0
+CROSS 668 [0, 0, 0] {  } control 192/192
+LEG 668 row -1 hits 0
+CROSS 669 [0, 0, 0] {  } control 193/193
+LEG 669 row -1 hits 0
+CROSS 670 [0, 0, 0] {  } control 194/194
+LEG 670 row -1 hits 0
+CROSS 671 [0, 0, 0] {  } control 195/195
+LEG 671 row -1 hits 0
+CROSS 672 [0, 0, 0] {  } control 196/196
+LEG 672 row -1 hits 0
+CROSS 673 [0, 0, 0] {  } control 197/197
+LEG 673 row -1 hits 0
+CROSS 674 [0, 0, 0] {  } control 198/198
+LEG 674 row -1 hits 0
+CROSS 675 [0, 0, 0] {  } control 199/199
+LEG 675 row -1 hits 0
+CROSS 676 [0, 0, 0] {  } control 200/200
+LEG 676 row -1 hits 0
+CROSS 677 [0, 0, 0] {  } control 201/201
+LEG 677 row -1 hits 0
+CROSS 678 [0, 0, 0] {  } control 202/202
+LEG 678 row -1 hits 0
+CROSS 679 [0, 0, 0] {  } control 203/203
+LEG 679 row -1 hits 0
+CROSS 680 [0, 0, 0] {  } control 204/204
+LEG 680 row -1 hits 0
+CROSS 681 [0, 0, 0] {  } control 205/205
+LEG 681 row -1 hits 0
+CROSS 682 [0, 0, 0] {  } control 206/206
+LEG 682 row -1 hits 0
+CROSS 683 [0, 0, 0] {  } control 207/207
+LEG 683 row -1 hits 0
+CROSS 684 [0, 0, 0] {  } control 208/208
+LEG 684 row -1 hits 0
+CROSS 685 [0, 0, 0] {  } control 209/209
+LEG 685 row -1 hits 0
+CROSS 686 [0, 0, 0] {  } control 210/210
+LEG 686 row -1 hits 0
+CROSS 687 [0, 0, 0] {  } control 211/211
+LEG 687 row -1 hits 0
+CROSS 688 [0, 0, 0] {  } control 212/212
+LEG 688 row -1 hits 0
+CROSS 689 [0, 0, 0] {  } control 213/213
+LEG 689 row -1 hits 0
+CROSS 690 [0, 0, 0] {  } control 214/214
+LEG 690 row -1 hits 0
+CROSS 691 [0, 0, 0] {  } control 215/215
+LEG 691 row -1 hits 0
+CROSS 692 [0, 0, 0] {  } control 216/216
+LEG 692 row -1 hits 0
+CROSS 693 [0, 0, 0] {  } control 217/217
+LEG 693 row -1 hits 0
+CROSS 694 [0, 0, 0] {  } control 218/218
+LEG 694 row -1 hits 0
+CROSS 695 [0, 0, 0] {  } control 219/219
+LEG 695 row -1 hits 0
+CROSS 696 [0, 0, 0] {  } control 220/220
+LEG 696 row -1 hits 0
+CROSS 697 [0, 0, 0] {  } control 221/221
+LEG 697 row -1 hits 0
+CROSS 698 [0, 0, 0] {  } control 222/222
+LEG 698 row -1 hits 0
+CROSS 699 [0, 0, 0] {  } control 223/223
+LEG 699 row -1 hits 0
+CROSS 700 [0, 0, 0] {  } control 224/224
+LEG 700 row -1 hits 0
+CROSS 701 [0, 0, 0] {  } control 225/225
+LEG 701 row -1 hits 0
+CROSS 702 [0, 0, 0] {  } control 226/226
+LEG 702 row -1 hits 0
+CROSS 703 [0, 0, 0] {  } control 227/227
+LEG 703 row -1 hits 0
+WELT 703 0.0556437112391 turn 0.92211500962974 flex 0.0
+CROSS 704 [0, 0, 0] {  } control 228/228
+LEG 704 row -1 hits 0
+WELT 704 0.05304902791977 turn 0.92609489709148 flex 0.0
+CROSS 705 [0, 0, 0] {  } control 229/229
+LEG 705 row -1 hits 0
+WELT 705 0.05084590986371 turn 0.92941658927288 flex 0.0
+CROSS 706 [0, 0, 0] {  } control 230/230
+LEG 706 row -1 hits 0
+WELT 706 0.04913653060794 turn 0.93202025023938 flex 0.0
+CROSS 707 [0, 0, 0] {  } control 231/231
+LEG 707 row -1 hits 0
+WELT 707 0.04796940088272 turn 0.9338460440564 flex 0.0
+CROSS 708 [0, 0, 0] {  } control 232/232
+LEG 708 row -1 hits 0
+WELT 708 0.0473596341908 turn 0.93483413478936 flex 0.0
+CROSS 709 [0, 0, 0] {  } control 233/233
+LEG 709 row -1 hits 0
+WELT 709 0.04727602005005 turn 0.935 flex 0.0
+CROSS 710 [0, 0, 0] {  } control 234/234
+LEG 710 row -1 hits 0
+WELT 710 0.04729713499546 turn 0.935 flex 0.0
+CROSS 711 [0, 0, 0] {  } control 235/235
+LEG 711 row -1 hits 0
+WELT 711 0.04698266088963 turn 0.93552121300481 flex 0.0
+CROSS 712 [0, 0, 0] {  } control 236/236
+LEG 712 row -1 hits 0
+WELT 712 0.04518274217844 turn 0.93848177306918 flex 0.0
+CROSS 713 [0, 0, 0] {  } control 237/237
+LEG 713 row -1 hits 0
+WELT 713 0.04251988604665 turn 0.94360089204236 flex 0.0
+CROSS 714 [0, 0, 0] {  } control 238/238
+LEG 714 row -1 hits 0
+WELT 714 0.04012704268098 turn 0.95035209214171 flex 0.0
+CROSS 715 [0, 0, 0] {  } control 239/239
+LEG 715 row -1 hits 0
+WELT 715 0.03874671831727 turn 0.95820889558461 flex 0.0
+CROSS 716 [0, 0, 0] {  } control 240/240
+LEG 716 row -1 hits 0
+WELT 716 0.03803078457713 turn 0.9666448245884 flex 0.0
+CROSS 717 [0, 0, 0] {  } control 241/241
+LEG 717 row -1 hits 0
+WELT 717 0.03772221878171 turn 0.97513340137046 flex 0.0
+CROSS 718 [0, 0, 0] {  } control 242/242
+LEG 718 row -1 hits 0
+WELT 718 0.03757509216666 turn 0.98314814814815 flex 0.0
+CROSS 719 [0, 0, 0] {  } control 243/243
+LEG 719 row -1 hits 0
+WELT 719 0.03458927571774 turn 0.99016258713882 flex 0.0
+CROSS 720 [0, 0, 0] {  } control 244/244
+LEG 720 row -1 hits 0
+WELT 720 0.03249131143093 turn 0.99565024055985 flex 0.0
+CROSS 721 [0, 0, 0] {  } control 245/245
+LEG 721 row -1 hits 0
+WELT 721 0.03143067285419 turn 0.99908463062859 flex 0.0
+CROSS 722 [0, 0, 0] {  } control 246/246
+LEG 722 row -1 hits 0
+WELT 722 0.03119283169508 turn 1.0 flex 0.0
+Nearest hand samples 0.02792698144913 m, frame 189 samples 6,26
+Max grip miss [0.00012284859258, 0.00006310868775] bone length error 0.00000011920929 wrist step 0.03305527567863
+Unreachable pinch (m) [0.0, 0.0] finger pad span (m) [0.03007783554494, 0.03042401745915] lowest cloth (m) 0.01799999922514
+Glove skew 0.06000000983477 min cuff radius 0.0032019186765 max grip speed/frame 0.01154469419271 rest 1.95 release 0.00289339548908 gap 0.00016320119903 tests 248 hits 0 tube+join 0
+Stocking skew 0.12068003416061 min cuff radius 0.00473460042849 max grip speed/frame 0.01551975589246 rest 2.2 release 0.02530862204731 gap 0.00003691067832 tests 246 hits 0 tube+join 0
+Reverse crossings 0
+Peak wrist angle during display and toss (degrees) 48.1353688548822 released cuff height (m) 1.24120819568634
+Knuckle hold [0.7782127335061, 0.7782127335061, 0.7782127335061, 0.7782127335061, 0.7782127335061, 0.7782127335061, 0.7782127335061] wrist [-0.2309972026923, -0.22079101351636, -0.21667598166031, -0.21663992480951, -0.21667598166031, -0.22079101351636, -0.2309972026923] moving true
+Heel catch true wrist degrees 53.2820598284594 final opening m 0.03119283169508 reverse hits 0 probes 246
+PASS

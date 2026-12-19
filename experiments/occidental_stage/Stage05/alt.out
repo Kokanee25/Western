@@ -1,0 +1,530 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 - Build 32.0.101.7088 - Compatibility - Using Device: Intel - Intel(R) UHD Graphics
+
+FIT {"calf_radius_m":0.0630471780896187,"changed_proportions":true,"foot_m":0.224360589534044,"forearm_radius_m":0.0370682179927826,"glove_m":0.48761712539196,"hand_m":0.195831665277481,"lengths_m":{"forearm_l":0.244761303067207,"forearm_r":0.244761303067207,"shin_l":0.406923353672028,"shin_r":0.406923472881317,"thigh_l":0.445231527090073,"thigh_r":0.445231556892395,"upper_arm_l":0.335886836051941,"upper_arm_r":0.335886836051941},"model":"working_girl_s3_talking","stocking_m":0.811602711677551,"thigh_radius_m":0.0882272496819496,"wrist_radius_m":0.0261524599045515}
+Sewn wrist vertices 24 hand triangles 3452 repaired loops 0
+Costume cut 3194 triangles, 36328 fitted points
+SURFACE Stocking triangles 5536 connected 2785/2785 cuff 32 seam faults 0
+SURFACE Glove triangles 6836 connected 3435/3435 cuff 32 seam faults 0
+CROSS 0 [0, 0, 0] {  } control 1/1
+SKIN 0 0
+CROSS 1 [0, 0, 0] {  } control 2/2
+SKIN 1 0
+CROSS 2 [0, 0, 0] {  } control 3/3
+SKIN 2 0
+CROSS 3 [0, 0, 0] {  } control 4/4
+SKIN 3 0
+CROSS 4 [0, 0, 0] {  } control 5/5
+SKIN 4 0
+CROSS 5 [0, 0, 0] {  } control 6/6
+SKIN 5 0
+CROSS 6 [0, 0, 0] {  } control 7/7
+SKIN 6 0
+CROSS 7 [0, 0, 0] {  } control 8/8
+SKIN 7 0
+CROSS 8 [0, 0, 0] {  } control 9/9
+SKIN 8 0
+CROSS 9 [0, 0, 0] {  } control 10/10
+SKIN 9 0
+CROSS 10 [0, 0, 0] {  } control 11/11
+SKIN 10 0
+CROSS 11 [0, 0, 0] {  } control 12/12
+SKIN 11 0
+CROSS 12 [0, 0, 0] {  } control 13/13
+SKIN 12 0
+CROSS 13 [0, 0, 0] {  } control 14/14
+SKIN 13 0
+CROSS 14 [0, 0, 0] {  } control 15/15
+SKIN 14 0
+CROSS 15 [0, 0, 0] {  } control 16/16
+SKIN 15 0
+CROSS 16 [0, 0, 0] {  } control 17/17
+SKIN 16 0
+CROSS 17 [0, 0, 0] {  } control 18/18
+SKIN 17 0
+CROSS 18 [0, 0, 0] {  } control 19/19
+SKIN 18 0
+CROSS 19 [0, 0, 0] {  } control 20/20
+SKIN 19 0
+CROSS 20 [0, 0, 0] {  } control 21/21
+SKIN 20 0
+CROSS 21 [0, 0, 0] {  } control 22/22
+SKIN 21 0
+CROSS 22 [0, 0, 0] {  } control 23/23
+SKIN 22 0
+CROSS 23 [0, 0, 0] {  } control 24/24
+SKIN 23 0
+CROSS 24 [0, 0, 0] {  } control 25/25
+SKIN 24 0
+CROSS 25 [0, 0, 0] {  } control 26/26
+SKIN 25 0
+CROSS 26 [0, 0, 0] {  } control 27/27
+SKIN 26 0
+CROSS 27 [0, 0, 0] {  } control 28/28
+SKIN 27 0
+CROSS 28 [0, 0, 0] {  } control 29/29
+SKIN 28 0
+CROSS 29 [0, 0, 0] {  } control 30/30
+SKIN 29 0
+CROSS 30 [0, 0, 0] {  } control 31/31
+SKIN 30 0
+CROSS 31 [0, 0, 0] {  } control 32/32
+SKIN 31 0
+CROSS 32 [0, 0, 0] {  } control 33/33
+SKIN 32 0
+CROSS 33 [0, 0, 0] {  } control 34/34
+SKIN 33 0
+CROSS 34 [0, 0, 0] {  } control 35/35
+SKIN 34 0
+CROSS 35 [0, 0, 0] {  } control 36/36
+SKIN 35 0
+CROSS 36 [0, 0, 0] {  } control 37/37
+SKIN 36 0
+CROSS 37 [0, 0, 0] {  } control 38/38
+SKIN 37 0
+CROSS 38 [0, 0, 0] {  } control 39/39
+SKIN 38 0
+CROSS 39 [0, 0, 0] {  } control 40/40
+SKIN 39 0
+CROSS 40 [0, 0, 0] {  } control 41/41
+SKIN 40 0
+CROSS 41 [0, 0, 0] {  } control 42/42
+SKIN 41 0
+CROSS 42 [0, 0, 0] {  } control 43/43
+SKIN 42 0
+CROSS 43 [0, 0, 0] {  } control 44/44
+SKIN 43 0
+CROSS 44 [0, 0, 0] {  } control 45/45
+SKIN 44 0
+CROSS 45 [0, 0, 0] {  } control 46/46
+SKIN 45 0
+CROSS 46 [0, 0, 0] {  } control 47/47
+SKIN 46 0
+CROSS 47 [0, 0, 0] {  } control 48/48
+SKIN 47 0
+CROSS 48 [0, 0, 0] {  } control 49/49
+SKIN 48 0
+CROSS 49 [0, 0, 0] {  } control 50/50
+SKIN 49 0
+CROSS 50 [0, 0, 0] {  } control 51/51
+SKIN 50 0
+CROSS 51 [0, 0, 0] {  } control 52/52
+SKIN 51 0
+CROSS 52 [0, 0, 0] {  } control 53/53
+SKIN 52 0
+CROSS 53 [0, 0, 0] {  } control 54/54
+SKIN 53 0
+CROSS 54 [0, 0, 0] {  } control 55/55
+SKIN 54 0
+CROSS 55 [0, 0, 0] {  } control 56/56
+SKIN 55 0
+CROSS 56 [0, 0, 0] {  } control 57/57
+SKIN 56 0
+CROSS 57 [0, 0, 0] {  } control 58/58
+SKIN 57 0
+CROSS 58 [0, 0, 0] {  } control 59/59
+SKIN 58 0
+CROSS 59 [0, 0, 0] {  } control 60/60
+SKIN 59 0
+CROSS 60 [0, 0, 0] {  } control 61/61
+SKIN 60 0
+CROSS 61 [0, 0, 0] {  } control 62/62
+SKIN 61 0
+CROSS 62 [0, 0, 0] {  } control 63/63
+SKIN 62 0
+CROSS 63 [0, 0, 0] {  } control 64/64
+SKIN 63 0
+CROSS 64 [0, 0, 0] {  } control 65/65
+SKIN 64 0
+CROSS 65 [0, 0, 0] {  } control 66/66
+SKIN 65 0
+CROSS 66 [0, 0, 0] {  } control 67/67
+SKIN 66 0
+CROSS 67 [0, 0, 0] {  } control 68/68
+SKIN 67 0
+CROSS 68 [0, 0, 0] {  } control 69/69
+SKIN 68 0
+CROSS 69 [0, 0, 0] {  } control 70/70
+SKIN 69 0
+CROSS 70 [0, 0, 0] {  } control 71/71
+SKIN 70 0
+CROSS 71 [0, 0, 0] {  } control 72/72
+SKIN 71 0
+CROSS 72 [0, 0, 0] {  } control 73/73
+SKIN 72 0
+CROSS 73 [0, 0, 0] {  } control 74/74
+SKIN 73 0
+CROSS 74 [0, 0, 0] {  } control 75/75
+SKIN 74 0
+CROSS 75 [0, 0, 0] {  } control 76/76
+SKIN 75 0
+CROSS 76 [0, 0, 0] {  } control 77/77
+SKIN 76 0
+CROSS 77 [0, 0, 0] {  } control 78/78
+SKIN 77 0
+CROSS 78 [0, 0, 0] {  } control 79/79
+SKIN 78 0
+CROSS 79 [0, 0, 0] {  } control 80/80
+SKIN 79 0
+CROSS 80 [0, 0, 0] {  } control 81/81
+SKIN 80 0
+CROSS 81 [0, 0, 0] {  } control 82/82
+SKIN 81 0
+CROSS 82 [0, 0, 0] {  } control 83/83
+SKIN 82 0
+CROSS 83 [0, 0, 0] {  } control 84/84
+SKIN 83 0
+CROSS 84 [0, 0, 0] {  } control 85/85
+SKIN 84 0
+CROSS 85 [0, 0, 0] {  } control 86/86
+SKIN 85 0
+CROSS 86 [0, 0, 0] {  } control 87/87
+SKIN 86 0
+CROSS 87 [0, 0, 0] {  } control 88/88
+SKIN 87 0
+CROSS 88 [0, 0, 0] {  } control 89/89
+SKIN 88 0
+CROSS 89 [0, 0, 0] {  } control 90/90
+SKIN 89 0
+CROSS 90 [0, 0, 0] {  } control 91/91
+SKIN 90 0
+CROSS 91 [0, 0, 0] {  } control 92/92
+SKIN 91 0
+CROSS 92 [0, 0, 0] {  } control 93/93
+SKIN 92 0
+CROSS 93 [0, 0, 0] {  } control 94/94
+SKIN 93 0
+CROSS 94 [0, 0, 0] {  } control 95/95
+SKIN 94 0
+CROSS 95 [0, 0, 0] {  } control 96/96
+SKIN 95 0
+CROSS 96 [0, 0, 0] {  } control 97/97
+SKIN 96 0
+CROSS 97 [0, 0, 0] {  } control 98/98
+SKIN 97 0
+CROSS 98 [0, 0, 0] {  } control 99/99
+SKIN 98 0
+CROSS 99 [0, 0, 0] {  } control 100/100
+SKIN 99 0
+CROSS 100 [0, 0, 0] {  } control 101/101
+SKIN 100 0
+CROSS 101 [0, 0, 0] {  } control 102/102
+SKIN 101 0
+CROSS 102 [0, 0, 0] {  } control 103/103
+SKIN 102 0
+CROSS 103 [0, 0, 0] {  } control 104/104
+SKIN 103 0
+CROSS 104 [0, 0, 0] {  } control 105/105
+SKIN 104 0
+CROSS 105 [0, 0, 0] {  } control 106/106
+SKIN 105 0
+CROSS 106 [0, 0, 0] {  } control 107/107
+SKIN 106 0
+CROSS 107 [0, 0, 0] {  } control 108/108
+SKIN 107 0
+CROSS 108 [0, 0, 0] {  } control 109/109
+SKIN 108 0
+CROSS 109 [0, 0, 0] {  } control 110/110
+SKIN 109 0
+CROSS 110 [0, 0, 0] {  } control 111/111
+SKIN 110 0
+CROSS 111 [0, 0, 0] {  } control 112/112
+SKIN 111 0
+CROSS 112 [0, 0, 0] {  } control 113/113
+SKIN 112 0
+CROSS 113 [0, 0, 0] {  } control 114/114
+SKIN 113 0
+CROSS 114 [0, 0, 0] {  } control 115/115
+SKIN 114 0
+CROSS 115 [0, 0, 0] {  } control 116/116
+SKIN 115 0
+CROSS 116 [0, 0, 0] {  } control 117/117
+SKIN 116 0
+CROSS 117 [0, 0, 0] {  } control 118/118
+SKIN 117 0
+CROSS 118 [0, 0, 0] {  } control 119/119
+SKIN 118 0
+CROSS 119 [0, 0, 0] {  } control 120/120
+SKIN 119 0
+CROSS 120 [0, 0, 0] {  } control 121/121
+SKIN 120 0
+CROSS 121 [0, 0, 0] {  } control 122/122
+SKIN 121 0
+CROSS 122 [0, 0, 0] {  } control 123/123
+SKIN 122 0
+CROSS 123 [0, 0, 0] {  } control 124/124
+SKIN 123 0
+CROSS 124 [0, 0, 0] {  } control 125/125
+SKIN 124 0
+CROSS 125 [0, 0, 0] {  } control 126/126
+SKIN 125 0
+CROSS 126 [0, 0, 0] {  } control 127/127
+SKIN 126 0
+CROSS 127 [0, 0, 0] {  } control 128/128
+SKIN 127 0
+CROSS 128 [0, 0, 0] {  } control 129/129
+SKIN 128 0
+CROSS 129 [0, 0, 0] {  } control 130/130
+SKIN 129 0
+CROSS 130 [0, 0, 0] {  } control 131/131
+SKIN 130 0
+CROSS 131 [0, 0, 0] {  } control 132/132
+SKIN 131 0
+CROSS 132 [0, 0, 0] {  } control 133/133
+SKIN 132 0
+CROSS 133 [0, 0, 0] {  } control 134/134
+SKIN 133 0
+CROSS 134 [0, 0, 0] {  } control 135/135
+SKIN 134 0
+CROSS 135 [0, 0, 0] {  } control 136/136
+SKIN 135 0
+CROSS 136 [0, 0, 0] {  } control 137/137
+SKIN 136 0
+CROSS 137 [0, 0, 0] {  } control 138/138
+SKIN 137 0
+CROSS 138 [0, 0, 0] {  } control 139/139
+SKIN 138 0
+CROSS 139 [0, 0, 0] {  } control 140/140
+SKIN 139 0
+CROSS 140 [0, 0, 0] {  } control 141/141
+SKIN 140 0
+CROSS 141 [0, 0, 0] {  } control 142/142
+SKIN 141 0
+CROSS 142 [0, 0, 0] {  } control 143/143
+SKIN 142 0
+CROSS 143 [0, 0, 0] {  } control 144/144
+SKIN 143 0
+CROSS 144 [0, 0, 0] {  } control 145/145
+SKIN 144 0
+CROSS 145 [0, 0, 0] {  } control 146/146
+SKIN 145 0
+CROSS 146 [0, 0, 0] {  } control 147/147
+SKIN 146 0
+CROSS 147 [0, 0, 0] {  } control 148/148
+SKIN 147 0
+CROSS 148 [0, 0, 0] {  } control 149/149
+SKIN 148 0
+CROSS 149 [0, 0, 0] {  } control 150/150
+SKIN 149 0
+CROSS 150 [0, 0, 0] {  } control 151/151
+SKIN 150 0
+CALIPER 150 138.352245092392 87.3183405624246 66.9814270804636
+CROSS 151 [0, 0, 0] {  } control 152/152
+SKIN 151 0
+CROSS 152 [0, 0, 0] {  } control 153/153
+SKIN 152 0
+CALIPER 152 137.092381715775 89.2470059389213 66.999670380028
+CROSS 153 [0, 0, 0] {  } control 154/154
+SKIN 153 0
+CROSS 154 [0, 0, 0] {  } control 155/155
+SKIN 154 0
+CALIPER 154 138.454258441925 91.538853099886 65.7331529509975
+CROSS 155 [0, 0, 0] {  } control 156/156
+SKIN 155 0
+CROSS 156 [0, 0, 0] {  } control 157/157
+SKIN 156 0
+CALIPER 156 131.769269704819 93.0948911129304 62.9449257394299
+CROSS 157 [0, 0, 0] {  } control 158/158
+SKIN 157 0
+CROSS 158 [0, 0, 0] {  } control 159/159
+SKIN 158 0
+CALIPER 158 127.382561564446 93.2663046526459 62.8454441903159
+CROSS 159 [0, 0, 0] {  } control 160/160
+SKIN 159 0
+CROSS 160 [0, 0, 0] {  } control 161/161
+SKIN 160 0
+CALIPER 160 128.873214125633 93.0070536878874 64.687970734667
+CROSS 161 [0, 0, 0] {  } control 162/162
+SKIN 161 0
+CROSS 162 [0, 0, 0] {  } control 163/163
+SKIN 162 0
+CALIPER 162 129.98528778553 92.765913959944 66.5984977968037
+CROSS 163 [0, 0, 0] {  } control 164/164
+SKIN 163 0
+CROSS 164 [0, 0, 0] {  } control 165/165
+SKIN 164 0
+CALIPER 164 132.459953427315 92.5686774107645 67.7970280230511
+CROSS 165 [0, 0, 0] {  } control 166/166
+SKIN 165 0
+CROSS 166 [0, 0, 0] {  } control 167/167
+SKIN 166 0
+CALIPER 166 133.616402745247 92.4706165239496 68.2192301610485
+CROSS 167 [0, 0, 0] {  } control 168/168
+SKIN 167 0
+CROSS 168 [0, 0, 0] {  } control 169/169
+SKIN 168 0
+CALIPER 168 133.646458387375 92.441090716506 68.2034838973777
+CROSS 169 [0, 0, 0] {  } control 170/170
+SKIN 169 0
+CROSS 170 [0, 0, 0] {  } control 171/171
+SKIN 170 0
+CALIPER 170 133.601039648056 92.4138483011498 68.1785381311784
+CROSS 171 [0, 0, 0] {  } control 172/172
+SKIN 171 0
+CROSS 172 [0, 0, 0] {  } control 173/173
+SKIN 172 0
+CALIPER 172 133.559837937355 92.3894514452736 68.1568367872387
+CROSS 173 [0, 0, 0] {  } control 174/174
+SKIN 173 0
+CROSS 174 [0, 0, 0] {  } control 175/175
+SKIN 174 0
+CALIPER 174 133.522734045982 92.3705206445928 68.1380139576504
+CROSS 175 [0, 0, 0] {  } control 176/176
+SKIN 175 0
+CROSS 176 [0, 0, 0] {  } control 177/177
+SKIN 176 0
+CALIPER 176 133.489355444908 92.3541001272651 68.1190873001469
+CROSS 177 [0, 0, 0] {  } control 178/178
+SKIN 177 0
+CROSS 178 [0, 0, 0] {  } control 179/179
+SKIN 178 0
+CALIPER 178 133.459657430649 92.3391919372217 68.09864891693
+CROSS 179 [0, 0, 0] {  } control 180/180
+SKIN 179 0
+CROSS 180 [0, 0, 0] {  } control 181/181
+SKIN 180 0
+CALIPER 180 132.106691598892 92.294305000665 68.0434163223254
+CROSS 181 [0, 0, 0] {  } control 182/182
+SKIN 181 0
+CROSS 182 [0, 0, 0] {  } control 183/183
+SKIN 182 0
+CALIPER 182 127.34754383564 92.0967684601838 68.1773535325192
+CROSS 183 [0, 0, 0] {  } control 184/184
+SKIN 183 0
+CROSS 184 [0, 0, 0] {  } control 185/185
+SKIN 184 0
+CALIPER 184 123.712196946144 91.8954744372728 68.9437891560374
+CROSS 185 [0, 0, 0] {  } control 186/186
+SKIN 185 0
+CROSS 186 [0, 0, 0] {  } control 187/187
+SKIN 186 0
+CALIPER 186 121.454365551472 91.8620522573309 70.8451399259502
+CROSS 187 [0, 0, 0] {  } control 188/188
+SKIN 187 0
+CROSS 188 [0, 0, 0] {  } control 189/189
+SKIN 188 0
+CALIPER 188 125.228926539421 92.4897902416733 74.1808499151375
+CROSS 189 [0, 0, 0] {  } control 190/190
+SKIN 189 0
+CROSS 190 [0, 0, 0] {  } control 191/191
+SKIN 190 0
+CALIPER 190 125.455126166344 94.2549386395598 72.9531455726828
+CROSS 191 [0, 0, 0] {  } control 192/192
+SKIN 191 0
+CROSS 192 [0, 0, 0] {  } control 193/193
+SKIN 192 0
+CALIPER 192 128.857746720314 97.8542061628036 74.0903709811391
+CROSS 193 [0, 0, 0] {  } control 194/194
+SKIN 193 0
+CROSS 194 [0, 0, 0] {  } control 195/195
+SKIN 194 0
+CALIPER 194 130.072489380836 100.373958641628 74.1603859933093
+CROSS 195 [0, 0, 0] {  } control 196/196
+SKIN 195 0
+CROSS 196 [0, 0, 0] {  } control 197/197
+SKIN 196 0
+CALIPER 196 131.870254874229 102.861956535083 73.5697108393651
+CROSS 197 [0, 0, 0] {  } control 198/198
+SKIN 197 0
+CROSS 198 [0, 0, 0] {  } control 199/199
+SKIN 198 0
+CALIPER 198 131.903722882271 107.807529703626 65.1741241745185
+CROSS 199 [0, 0, 0] {  } control 200/200
+SKIN 199 0
+CROSS 200 [0, 0, 0] {  } control 201/201
+SKIN 200 0
+CALIPER 200 140.307158231735 115.263110202438 59.7199478147559
+CROSS 201 [0, 0, 0] {  } control 202/202
+SKIN 201 0
+CROSS 202 [0, 0, 0] {  } control 203/203
+SKIN 202 0
+CALIPER 202 133.566066622734 120.466133333602 55.146815648186
+CROSS 203 [0, 0, 0] {  } control 204/204
+SKIN 203 0
+CROSS 204 [0, 0, 0] {  } control 205/205
+SKIN 204 0
+CALIPER 204 131.067395210266 118.807044372244 57.0231897290796
+CROSS 205 [0, 0, 0] {  } control 206/206
+SKIN 205 0
+CROSS 206 [0, 0, 0] {  } control 207/207
+SKIN 206 0
+CALIPER 206 130.613178014755 105.949903504466 59.8266995802987
+CROSS 207 [0, 0, 0] {  } control 208/208
+SKIN 207 0
+CROSS 208 [0, 0, 0] {  } control 209/209
+SKIN 208 0
+CALIPER 208 126.906737685204 89.4073237366271 58.0633001663955
+CROSS 209 [0, 0, 0] {  } control 210/210
+SKIN 209 0
+CROSS 210 [0, 0, 0] {  } control 211/211
+SKIN 210 0
+CALIPER 210 118.068911135197 75.6933495824067 46.4907945570303
+CROSS 211 [0, 0, 0] {  } control 212/212
+SKIN 211 0
+CROSS 212 [0, 0, 0] {  } control 213/213
+SKIN 212 0
+CALIPER 212 116.218090057373 66.655907639355 41.4387270939187
+CROSS 213 [0, 0, 0] {  } control 214/214
+SKIN 213 0
+CROSS 214 [0, 0, 0] {  } control 215/215
+SKIN 214 0
+CALIPER 214 101.273931562901 59.9717334053426 29.8090677824803
+CROSS 215 [0, 0, 0] {  } control 216/216
+SKIN 215 0
+CROSS 216 [0, 0, 0] {  } control 217/217
+SKIN 216 0
+CALIPER 216 86.2902253866196 56.2262417010541 19.7796756401658
+CROSS 217 [0, 0, 0] {  } control 218/218
+SKIN 217 0
+CROSS 218 [0, 0, 0] {  } control 219/219
+SKIN 218 0
+CALIPER 218 63.7186169624329 55.0580211335196 12.3693324349006
+CROSS 219 [0, 0, 0] {  } control 220/220
+SKIN 219 0
+CROSS 220 [0, 0, 0] {  } control 221/221
+SKIN 220 0
+CALIPER 220 64.0718191862106 51.1074412332953 9.69189008173998
+CROSS 221 [0, 0, 0] {  } control 222/222
+SKIN 221 0
+CROSS 222 [0, 0, 0] {  } control 223/223
+SKIN 222 0
+CALIPER 222 64.2985925078392 51.7430633376792 9.240010404028
+CROSS 223 [0, 0, 0] {  } control 224/224
+SKIN 223 0
+CROSS 224 [0, 0, 0] {  } control 225/225
+SKIN 224 0
+CALIPER 224 64.4028857350349 52.030261465401 9.00616352737416
+CROSS 225 [0, 0, 0] {  } control 226/226
+SKIN 225 0
+CROSS 226 [0, 0, 0] {  } control 227/227
+SKIN 226 0
+CALIPER 226 64.4354522228241 52.1155058423866 8.93080192327034
+CROSS 227 [0, 0, 0] {  } control 228/228
+SKIN 227 0
+CROSS 228 [0, 0, 0] {  } control 229/229
+SKIN 228 0
+CALIPER 228 64.443401992321 52.1268661854402 8.9217420827481
+CROSS 229 [0, 0, 0] {  } control 230/230
+SKIN 229 0
+CROSS 478 [0, 0, 0] {  } control 1/1
+CROSS 491 [0, 0, 0] {  } control 2/2
+CROSS 515 [0, 0, 0] {  } control 3/3
+CROSS 533 [0, 0, 0] {  } control 4/4
+CROSS 551 [0, 0, 0] {  } control 5/5
+CROSS 576 [0, 0, 0] {  } control 6/6
+CROSS 599 [0, 0, 0] {  } control 7/7
+CROSS 620 [0, 0, 0] {  } control 8/8
+CROSS 640 [0, 0, 0] {  } control 9/9
+CROSS 659 [0, 0, 0] {  } control 10/10
+CROSS 678 [0, 0, 0] {  } control 11/11
+CROSS 689 [0, 0, 0] {  } control 12/12
+CROSS 697 [0, 0, 0] {  } control 13/13
+CROSS 703 [0, 0, 0] {  } control 14/14
+Nearest hand samples 0.02792778424919 m, frame 189 samples 6,26
+Max grip miss [0.00012293631153, 0.00006324568676] bone length error 0.00000011920929 wrist step 0.03902815654874
+Unreachable pinch (m) [0.0, 0.0] finger pad span (m) [0.03004776313901, 0.03003667667508] lowest cloth (m) 0.01799999922514
+Glove skew 0.06000000983477 min cuff radius 0.0026882798411 max grip speed/frame 0.01722080260515 rest 2.06666666666666 release 0.00286347628571 gap 0.00011009570153 tests 230 hits 0 tube+join 0
+Stocking skew 0.09800004959106 min cuff radius 0.01453072112054 max grip speed/frame 0.0167523548007 rest 2.18333333333333 release 0.02475086413324 gap 0.00003512089461 tests 14 hits 0 tube+join 0
+Reverse crossings 0
+Clearance includes all sampled glove edges, fingers, seam and stocking.
+PASS

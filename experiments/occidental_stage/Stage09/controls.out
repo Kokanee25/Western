@@ -1,0 +1,9 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+FIT {"calf_radius_m":0.0630371570587158,"changed_proportions":false,"foot_m":0.224360604286194,"forearm_radius_m":0.0378041677176952,"glove_m":0.499756865382195,"hand_m":0.195831665277481,"lengths_m":{"forearm_l":0.260384321212769,"forearm_r":0.260384321212769,"shin_l":0.43289715051651,"shin_r":0.432897299528122,"thigh_l":0.420029729604721,"thigh_r":0.420029759407043,"upper_arm_l":0.311006277799606,"upper_arm_r":0.311006277799606},"model":"working_girl_s3_talking","stocking_m":0.827369795292616,"thigh_radius_m":0.0905761420726776,"wrist_radius_m":0.0272009614855051}
+CUT Blouse points 4787 connected 4787 tris 9280 border 296 expected 296
+CUT Pullover points 4754 connected 4754 tris 9280 border 232 expected 232
+CUT Pullover points 4754 connected 4754 tris 9280 border 232 expected 232
+CUT Blouse points 4787 connected 4787 tris 9280 border 296 expected 296
+CUT Pullover points 4754 connected 4754 tris 9280 border 232 expected 232
+CONTROLS PASS

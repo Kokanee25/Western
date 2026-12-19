@@ -1,0 +1,10 @@
+{
+  "actor": "working_girl_s3_talking",
+  "body_mesh": "body_skin",
+  "bone_map": {},
+  "arm_cuff_above_elbow": 0.14,
+  "garter_fraction": 0.595,
+  "foot_scale": 0.99,
+  "leg_color": "dc9576",
+  "fit_ease_mm": 2.5
+}

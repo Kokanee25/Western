@@ -1,0 +1,10 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 - Build 32.0.101.7088 - Compatibility - Using Device: Intel - Intel(R) UHD Graphics
+
+FIT {"calf_radius_m":0.0630371570587158,"changed_proportions":false,"foot_m":0.224360604286194,"forearm_radius_m":0.0378041677176952,"glove_m":0.499756865382195,"hand_m":0.195831665277481,"lengths_m":{"forearm_l":0.260384321212769,"forearm_r":0.260384321212769,"shin_l":0.43289715051651,"shin_r":0.432897299528122,"thigh_l":0.420029729604721,"thigh_r":0.420029759407043,"upper_arm_l":0.311006277799606,"upper_arm_r":0.311006277799606},"model":"working_girl_s3_talking","stocking_m":0.827369795292616,"thigh_radius_m":0.0905761420726776,"wrist_radius_m":0.0272009614855051}
+CUT Pullover points 4754 connected 4754 tris 9280 border 232 expected 232
+METRICS p miss 0.00008235534187 unreachable 0.0 bone 0.00000011920929 step 0.02658762224019 height 0.70281195640564 1.95499157905579 edge 0.08827329427004 hair clear true buttons 0
+PEAK 3.96666666666667 edge (2057, 2109) UV (0.134615, 0.178571) (0.134615, 0.214286)
+WRIST PEAK l 5.66666666666667 0.13343952596188
+GRIP max pin error 0.0 m, button gap 0.0 m, best hem clearance 0.03729438781738
+PASS

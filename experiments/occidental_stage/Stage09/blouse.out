@@ -1,0 +1,16 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 - Build 32.0.101.7088 - Compatibility - Using Device: Intel - Intel(R) UHD Graphics
+
+FIT {"calf_radius_m":0.0630371570587158,"changed_proportions":false,"foot_m":0.224360604286194,"forearm_radius_m":0.0378041677176952,"glove_m":0.499756865382195,"hand_m":0.195831665277481,"lengths_m":{"forearm_l":0.260384321212769,"forearm_r":0.260384321212769,"shin_l":0.43289715051651,"shin_r":0.432897299528122,"thigh_l":0.420029729604721,"thigh_r":0.420029759407043,"upper_arm_l":0.311006277799606,"upper_arm_r":0.311006277799606},"model":"working_girl_s3_talking","stocking_m":0.827369795292616,"thigh_radius_m":0.0905761420726776,"wrist_radius_m":0.0272009614855051}
+CUT Blouse points 4787 connected 4787 tris 9280 border 296 expected 296
+FRONT 1 separated 0.05112670734525
+FRONT 2 separated 0.0667500346899
+FRONT 3 separated 0.07111563533545
+FRONT 4 separated 0.06417724490166
+FRONT 5 separated 0.16909599304199
+METRICS b miss 0.00001291725766 unreachable 0.0 bone 0.00000014901161 step 0.02420537173748 height 0.39213213324547 1.59704875946045 edge 0.05009054020047 hair clear false buttons 5
+PEAK 6.26666666666667 edge (3561, 3613) UV (0.423077, 0.178571) (0.423077, 0.214286)
+WRIST PEAK l 7.16666666666667 0.13210447132587
+GRIP max pin error 0.00000000745058 m, button gap 0.01117316726595 m, best hem clearance n/a
+FASTENINGS closed true released 5 loop side 0.03564887493849
+PASS

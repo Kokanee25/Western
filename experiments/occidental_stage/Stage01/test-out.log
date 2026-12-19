@@ -1,0 +1,7 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Costume cut 3194 triangles, 36328 fitted points
+Unreachable pinch (m) [0.0, 0.0] finger pad span (m) [0.03077636472881, 0.03075770102441] lowest cloth (m) 0.01200000010431
+Garment false release true free true rest 5.53333333333332 step 0.05547323822975 release step 0.00279133068398 peak excess per segment 0.01800323631276 center (0.935774, 0.012, -0.433212)
+Garment true release true free true rest 5.89999999999998 step 0.05279853194952 release step 0.00359658477828 peak excess per segment 0.01639176876708 center (0.865604, 0.012, -0.72279)
+PASS
