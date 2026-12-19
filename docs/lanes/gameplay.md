@@ -39,8 +39,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Speech** (#2056; `Speech`, `SpeechWatch`, `config/speech.json`; LAYOUT "src/people"): every line goes through
   `Speech.say` (the gate: the speaker there, alive, awake, and the line's `needs`; the director: scene > violence >
   your word > happenings > ambient, one thing at a time, a scene's cast the scene's, late lines dropped). The soak
-  reports the lines (`--speech=off`: as before). Open (#2070): most lines have no `needs` yet; the hideout and the
-  funeral don't `claim` their cast. Traps: a new speaking path calls `Speech.say` with a tier and a key
+  reports the lines (`--speech=off`: as before). Needs in: happen/react/give_way (the town script's own), heard.*
+  (`speech.json`). Open (#2075): bar/room/news, the moments, the brains' lists, `claim`. Harlan's body is in his
+  wounds (`Speech._physiology_of`). Traps: a new speaking path calls `Speech.say` with a tier and a key
   (`test_speech.gd` fails an emit of the signals); a line not said is in `Speech.refused` with why; a test forcing
   two lines from one man in a few frames loses the second (wait `Speech.seconds_of`, or `Speech.settle()`).
 - **Small happenings** (#993, #2038; `TownHappenings`, `TownTrouble`, `QuickWord`; LAYOUT "src/people"): a dispute, a

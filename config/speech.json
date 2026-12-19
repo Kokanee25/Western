@@ -26,7 +26,9 @@
     "civ.hurt_down": {"wounded": true},
     "happen.": {"happening": true},
     "happen.word.": {},
-    "heard.quiet_tonight.": {"quiet": 600},
+    "heard.": {"to": {"alive": true, "awake": true, "within": 8}},
+    "heard.you.": {"player": {"alive": true, "awake": true, "within": 8}},
+    "heard.quiet_tonight.": {"quiet": 600, "to": {"alive": true, "awake": true, "within": 8}},
     "uneasy.quiet": {"quiet": 600},
     "farm.hail": {"player": {"alive": true, "within": 40}},
     "notebook.point": {"player": {"alive": true}}
