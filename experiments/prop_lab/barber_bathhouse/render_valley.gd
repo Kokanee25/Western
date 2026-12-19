@@ -74,6 +74,10 @@ const IN_BUILDING_VIEWS := {
 	"heater": [Vector3(5.4, 1.6, 10.15), Vector3(2.9, 0.9, 11.7)],
 	# (#2071) The first chair from its front-left, between it and its case: the arms' fronts and the seat's edge.
 	"chair_front": [Vector3(5.45, 1.35, 0.75), Vector3(4.75, 0.6, 1.8)],
+	# (#2071) Low: the first chair's footstool from its front (its brass step under the plush pad) and the boiler's
+	# underside (its soot).
+	"footstool_low": [Vector3(5.55, 0.55, 2.35), Vector3(5.05, 0.15, 1.8)],
+	"boiler_low": [Vector3(4.6, 0.5, 10.3), Vector3(2.9, 1.0, 11.6)],
 }
 const IN_BUILDING_MUG_Y := 1.4
 ## On the cases' marble (0.8615 m over the floor), the plan's, mirrored.
