@@ -216,6 +216,7 @@ ute-dress, valley-plan, church, town), `docs/missions/` (STORY, DECISIONS), `doc
 - V8. A landmark butte seen from town; a rough second way out over the southern rimrock; a spring or stock tank in the dry west, which the Baron wants. `#467, 2026-11-09`
 - V9. The timber camp is in the north-west foothills. `#700, 2026-11-08`
 - V10. There is a gun battle at the mine, among its machinery; the rock crusher can take a body. `Sean, 2026-12-19: "we gotta have some sort of gun fight down there"; "Oh yeah gun battle in the mine"`
+- V11. In that fight the miners don't fight beside Harlan: they are people in the way, not to be killed. The crusher doesn't end the game: he wakes at the doctor's (A8). The mine's hoist can be rebuilt to whatever the mission needs. `Sean, 2026-12-19`
 
 ## 12. The missions' facts, in order
 
