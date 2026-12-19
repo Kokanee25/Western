@@ -42,8 +42,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   your word > happenings > ambient, one thing at a time, a scene's cast the scene's, late lines dropped). The soak
   reports the lines (`--speech=off`: as before). Needs in: happen/react/give_way (the town script's own), heard.*,
   chat.reply/manners/room/bar thanks (`speech.json`); the moments' beats at a man (`Act.speak(man, text, to)`; the
-  cabin's `crew_dead` source, Kett's `not_only_alive`). Open (#2089): the brains' lists (batch 5), `claim` (6). Harlan's body is in his
-  wounds (`Speech._physiology_of`). Traps: a new speaking path calls `Speech.say` with a tier and a key
+  cabin's `crew_dead`, Kett's `not_only_alive`); OutlawBrain's lines are data (`config/outlaw_lines.json`, a wording's own
+  needs: `Speech.true_wordings`). Open (#2089): the other brains' lists, `claim` (6). Harlan's body: `Speech._physiology_of`. Traps: a new speaking path calls `Speech.say` with a tier and a key
   (`test_speech.gd` fails an emit of the signals); a line not said is in `Speech.refused` with why; a test forcing
   two lines from one man in a few frames loses the second (wait `Speech.seconds_of`, or `Speech.settle()`).
 - **Small happenings** (#993, #2038; `TownHappenings`, `TownTrouble`, `QuickWord`; LAYOUT "src/people"): a dispute, a

@@ -7,9 +7,19 @@ extends TestCase
 ##   scene's man says no happening's or ambient line; a line past its moment is dropped;
 ## - SpeechWatch catches a line that went round, and one by a man out cold.
 
-const KNOWN := ["awake", "voice", "armed", "gun_out", "loaded", "wounded", "to", "player", "scene", "in_scene", "fact", "happening", "quiet", "crew_dead"]
+const KNOWN := ["awake", "voice", "armed", "gun_out", "loaded", "wounded", "to", "player", "scene", "in_scene", "fact", "happening", "quiet", "crew_dead", "hit_by_own"]
 ## What a person's need (`to`, `player`) may ask of him.
-const PERSON_KNOWN := ["alive", "awake", "within", "gun_out"]
+const PERSON_KNOWN := ["alive", "awake", "within", "gun_out", "empty"]
+
+
+## The brains' line files (#2089: their lists moved out of the code into data).
+const BRAIN_LINES := ["res://config/outlaw_lines.json"]
+
+
+## A man's brain as Speech reads it: his rounds, when a friend's round last hit him.
+class FakeBrain extends Node:
+	var rounds := 5
+	var hit_by_own_at := -INF
 
 
 ## Harlan as Speech sees him (#2070): his body's state in his wounds, his gun in his drink's `gun_out`.
@@ -99,6 +109,14 @@ func test_every_need_in_the_data_is_one_the_gate_knows() -> void:
 			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://config/moments/" + f))
 			if d is Dictionary and (d as Dictionary).get("needs") is Dictionary:
 				sets.append_array(((d as Dictionary).needs as Dictionary).values())
+	for f: String in BRAIN_LINES:  # a brain's wordings with their own needs (#2089)
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(f))
+		check(d is Dictionary and (d as Dictionary).get("lines") is Dictionary, "%s has its lines" % f)
+		for kind: String in (d as Dictionary).lines:
+			for w: Variant in (d as Dictionary).lines[kind]:
+				check(w is String or (w is Dictionary and (w as Dictionary).get("text") is String), "%s %s: a wording is text" % [f, kind])
+				if w is Dictionary:
+					sets.append((w as Dictionary).get("needs", {}))
 	for needs: Variant in sets:
 		if not needs is Dictionary:
 			continue  # (a `_doc`)
@@ -321,6 +339,39 @@ func test_the_moments_need_who_theyre_at_and_kett_his_dead() -> void:
 	check(c.line_beat(kett, "not_only") == "not_only", "all six dead: his own words")
 	Speech.settle()
 	check(Speech.say(joe, "Hell, they're dead, ain't they.", n), "all dead: said")
+
+
+## Batch 5 (#2089): the outlaws' lines are data; "He's empty!" needs the man empty, "Watch where you're
+## shooting!" a friend's round in him.
+func test_the_outlaws_lines_are_data_with_their_needs() -> void:
+	check(OutlawBrain.LINES.size() >= 62, "his kinds from config/outlaw_lines.json (%d)" % OutlawBrain.LINES.size())
+	check(OutlawBrain.LINES.keys().all(func(k: Variant) -> bool: return k is StringName), "keyed by StringName, as the code asks")
+	check((OutlawBrain.LINES[&"jump"] as Array).has("Take him!"), "a kind's wordings")
+	var a := _man(&"speech_a")
+	var you := _man(&"speech_b")
+	you.position = Vector3(4, 0, 0)
+	await physics_frames(2)
+	var press: Array = OutlawBrain.LINES[&"call_press"]
+	var o := {"tier": Speech.Tier.VIOLENCE, "key": "outlaw.call_press", "to": you}
+	var texts := func() -> Array: return Speech.true_wordings(a, press, o).map(func(w: Array) -> String: return w[0])
+	check(you.held_gun != null, "(a gun in his hand)")
+	var brain := FakeBrain.new()
+	brain.name = "Brain"
+	you.add_child(brain)
+	check(not "He's empty! Get him!" in texts.call() and "Now! Rush him!" in texts.call(), "rounds in his gun: not 'He's empty!' (%s)" % [texts.call()])
+	brain.rounds = 0
+	check("He's empty! Get him!" in texts.call(), "his gun empty: 'He's empty!' (%s)" % [texts.call()])
+	# A friend's round: in him, or past him.
+	var mine := FakeBrain.new()
+	mine.name = "Brain"
+	a.add_child(mine)
+	var w := {"tier": Speech.Tier.VIOLENCE, "key": "outlaw.watch_it"}
+	check(not Speech.say(a, "Watch where you're shooting!", w), "nobody of his hit: not said")
+	check(Speech.refused[-1].why == "needs:hit_by_own", "why: %s" % Speech.refused[-1].why)
+	mine.hit_by_own_at = Speech.now()
+	check(Speech.say(a, "Watch where you're shooting!", w), "a friend's round in him: said")
+	Speech.settle()
+	check(Speech.say(a, "Hey! Mind where you're aiming!", {"tier": Speech.Tier.VIOLENCE, "key": "outlaw.watch_it_near"}), "past him: the near miss's own line")
 
 
 func test_the_directors_order() -> void:

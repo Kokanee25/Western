@@ -25,82 +25,8 @@ enum Mood { CALM, FIGHTING, RELOADING, SURRENDERED, DOWN, DEAD, FLEEING, TENDING
 ## In a fight: in the open, on his way to cover, hidden behind it, up and shooting from it.
 enum Tactic { OPEN, MOVING, HIDDEN, PEEKING, SEARCHING, RESCUING }
 
-const LINES := {
-	&"provoked": ["You damn fool!", "Your funeral, friend.", "That's how it is? Fine!"],
-	## Starting it himself, on nothing you did (the lab's count running out; #607: "You damn fool!"
-	## to a man who'd done nothing).
-	&"jump": ["Now, boys!", "Take him!", "Let's have him!"],
-	&"hat": ["My hat!", "That was a good hat, you son of a—", "Close. Real damn close."],
-	&"hit": ["Agh—!", "Son of a—!", "I'm hit, damn it!"],
-	&"menace": ["Back off! Back off or he's dead!", "One more step and I kill him, I swear to God!", "You hear me? He's dead if you come in here!"],
-	&"blasted": ["My ears— I can't hear!", "God, my head...", "Christ! Christ almighty!"],
-	&"gut": ["Oh God, not the belly..."],
-	&"cornered": ["Come on, then! Come on!", "You'll have to kill me!", "Not like this. Not to you."],
-	&"back_off": ["I'm getting out of here...", "Easy... easy... I'm going.", "Not worth dying for."],
-	&"hit_light": ["Just a scratch.", "Ain't nothing. Ain't nothing.", "Hell. That all you got?"],
-	&"hit_bad": ["Oh God, it's bad...", "I'm bleeding bad!", "Lord, look at that..."],
-	&"hit_arm": ["My arm! Can't hold the damn thing!", "Can't hold it... can't hold it..."],
-	&"surrender": ["Alright! Alright! I'm done!", "Don't shoot! I quit, I quit!", "Enough! It's yours!"],
-	&"shaken": ["Hell. Hell, hell, hell...", "Stay down... stay down...", "Lord, get me out of this one."],
-	&"rally": ["Alright. Alright, you son of a—", "Still here, mister!", "That all you got?"],
-	&"down": ["My leg... damn you...", "Can't... get up..."],
-	## Down with his legs whole (#2057, the #2051 playtest: "My leg..." from Pete and Dutch, hit only in the chest).
-	&"down_hurt": ["Can't... get up...", "Hell... I'm hit bad..."],
-	&"shot_while_surrendered": ["I give up, you bastard!", "I'm unarmed!"],
-	&"reloading": ["Hold still..."],
-	&"flee": ["To hell with this!", "I ain't dying for this!", "I'm gone!"],
-	&"wary": ["Easy, friend.", "Something I can do for you?", "Help you?"],
-	&"warning": ["Keep that iron where it is.", "That's close enough.", "Walk on, mister.", "Don't make it a problem."],
-	&"threat": ["Don't you do it.", "Put it down, or I put you down.", "One more move..."],
-	&"stand_down": ["That's better.", "Smart.", "Go on, then."],
-	&"search": ["Where'd he go?", "Come on out!", "I know you're there."],
-	# Where he last had you a long way off (#1125: "I know you're there" from 80 m with no sight of you).
-	&"search_far": ["Where'd he go?", "Come on out!"],
-	&"lost": ["...Gone.", "Damn it. Lost him."],
-	&"arrested": ["Alright, alright. Easy with that.", "You got me. Don't make 'em tight.", "Go on, then."],
-	# Let go (#1433, TownLaw): PROPOSED stand-ins, the writing waits for the cards (#1434).
-	&"let_go": ["Obliged, deputy.", "...That's it? Alright."],
-	&"tend": ["Damn, damn...", "Hold it together..."],
-	&"drink": ["Whiskey. Leave the bottle.", "Another.", "This the best you got?"],
-	&"fire": ["Place is going up!", "Fire! Let's git!", "Hell, she's burning!", "Out! Get out!"],
-	&"taunt": ["Hurry it up, old man.", "What's the matter, Pop? Hands shaking?",
-			"Nice store. Shame if something happened to it.", "You got a problem with my money?",
-			"Put it on my tab. What tab? That's a good one."],
-	&"rob": ["Open the drawer. Slow.", "The cash box, Pop. Now."],
-	&"done_harass": ["Pleasure doing business.", "We'll be back, Pop."],
-	&"back_down": ["Alright. Alright. It ain't worth it.", "Another time, mister.", "You win. For now."],
-	&"call_out": ["You! Step out into the street!", "I'm calling you out, mister! Out here!"],
-	&"coward": ["Coward! Whole town seen it!", "Yellow. Figured as much."],
-	&"duel": ["Whenever you're ready.", "Go on. Make your play."],
-	&"accept": ["Suits me.", "Alright. Right here, then."],
-	&"refuse": ["Not today.", "I got no quarrel with you. Yet."],
-	# Shouted to his friends in a fight ({name}: the friend it's about).
-	&"call_reloading": ["Reloading! Cover me!", "I'm empty! Cover me!"],
-	&"call_hit": ["I'm hit! I'm hit!", "He got me!"],
-	&"call_spotted": ["There he is!", "Over there!", "I see him!"],
-	&"call_flank": ["Keep him busy, I'm going round!", "Cover me, I'll get round him!"],
-	&"call_covering": ["Go! I got him!", "Covering!", "Go on, I got you!"],
-	&"call_help": ["I can't walk! Help me!", "My leg! Get me out of here!"],
-	## Down with his legs his own (shock, the chest, the gut): not "My leg!" (#607).
-	&"call_help_hurt": ["I'm hit bad! Help me!", "Get me out of here!"],
-	&"call_drag": ["Hold on, I got you!", "Easy, I got you. Come on!"],
-	&"call_down": ["{name}'s down!", "They got {name}!"],
-	&"call_dead": ["{name}'s dead!", "Oh God, {name}..."],
-	&"call_quit": ["{name}'s quit on us!", "{name}'s giving up!"],
-	&"call_fall_back": ["Get out! Fall back!", "That's it, we're done here! Run!"],
-	&"call_press": ["He's empty! Get him!", "He's hit! Go, go!", "Now! Rush him!"],
-	## The press by why (#607: "He's empty!" at a man with two rounds left who'd just opened the
-	## gate, "He's hit!" at a man not hit).
-	&"call_press_reload": ["He's loading! Get him!", "Now! Rush him!"],
-	&"call_press_hit": ["He's hit! Go, go!", "Now! Rush him!"],
-	&"call_shaken": ["He's got me pinned!", "I can't get my head up!"],
-	&"call_hold": ["Hold, damn it! Stay in it!", "{name}! Stay in it, you hear?", "Nobody runs! Hold!"],
-	&"call_give_up": ["That's it, boys. Throw 'em down.", "Enough! We're done. Drop 'em."],
-	&"scorn": ["Get up, you yellow dog!", "{name}! Pick up that gun!"],
-	&"rage": ["You'll pay for that!", "You son of a bitch! Come on!"],
-	# (Two lines, as before: his dice draw the same. "Hey! That was me!" read as claiming the shot.)
-	&"watch_it": ["Watch where you're shooting!", "Hey! Mind where you're aiming!"],
-}
+## The wordings of each kind he says (config/outlaw_lines.json, #2089: the lines are data, with their needs).
+static var LINES: Dictionary = Speech.kinds_from("res://config/outlaw_lines.json")
 
 ## How much fear he can carry before he breaks. A hired gun; a family man would be lower.
 @export var nerve := 0.75
@@ -553,8 +479,12 @@ func can_say() -> bool:
 var own_lines := {}
 
 
-func say(kind: StringName, about_name := "", force := false) -> void:
-	var lines: Array = own_lines.get(kind, LINES.get(kind, []))
+## `to`: the man it's about or at (a friend down, the man he presses), for a wording's needs ("He's empty!").
+func say(kind: StringName, about_name := "", force := false, to: Node = null) -> void:
+	var opts := {"tier": Speech.Tier.VIOLENCE, "key": "outlaw." + String(kind)}
+	if to != null:
+		opts["to"] = to
+	var lines: Array = Speech.true_wordings(body, own_lines.get(kind, LINES.get(kind, [])), opts)
 	var p := body.physiology
 	if lines.is_empty() or not p.is_conscious():
 		return
@@ -566,8 +496,10 @@ func say(kind: StringName, about_name := "", force := false) -> void:
 	elif p.jaw_broken:
 		Speech.say(body, "Nnngh! Nnnh!", {"tier": Speech.Tier.VIOLENCE, "key": "outlaw.grunt"})
 	else:
-		Speech.say(body, String(lines[_rng.randi() % lines.size()]).format({"name": about_name}),
-				{"tier": Speech.Tier.VIOLENCE, "key": "outlaw." + String(kind)})
+		var w: Array = lines[_rng.randi() % lines.size()]
+		if not (w[1] as Dictionary).is_empty():
+			opts["needs"] = w[1]
+		Speech.say(body, String(w[0]).format({"name": about_name}), opts)
 
 
 func _set_mood(m: Mood) -> void:
@@ -713,13 +645,21 @@ const WATCH_IT_EVERY := 20.0
 const WATCH_IT_NEAR_M := 0.75
 
 
-func _provoked(by: Node, close := true) -> void:
+## When a friend's round last hit him (s on his clock; Speech's `hit_by_own` reads it: "Watch where you're
+## shooting!" is for a round in him, #2089).
+var hit_by_own_at := -INF
+
+
+## `hit`: the round's in him (a hit or a graze), not past him.
+func _provoked(by: Node, close := true, hit := false) -> void:
 	if by == null or by == body or not (by is Player or by is HumanBody):
 		return
 	if crew.is_mate(by):
 		# A friend's stray round: he cusses him, he doesn't fight him.
+		if hit:
+			hit_by_own_at = Speech.now()
 		if close and can_say() and crew.may_say(&"watch_it", _now, WATCH_IT_EVERY):
-			say(&"watch_it")
+			say(&"watch_it" if hit else &"watch_it_near")
 		return
 	relations.provoke(by)
 	_start_fight(by)
@@ -834,7 +774,7 @@ func _on_hit(info: Dictionary) -> void:
 			var before := fear
 			_scare(fear_per_hit * 0.5, &"hit")
 			if info.get("shooter") != null:
-				_provoked(info.shooter)
+				_provoked(info.shooter, true, true)
 			_start_wince(info, fear - before)
 			return
 	# Bad wounds frighten more than grazes; so does the thump of a ball stopping inside him.
@@ -852,7 +792,7 @@ func _on_hit(info: Dictionary) -> void:
 		say(&"shot_while_surrendered")
 		return
 	if info.get("shooter") != null:
-		_provoked(info.shooter)
+		_provoked(info.shooter, true, true)
 	if mood in [Mood.FIGHTING, Mood.RELOADING] and crew.any_in_earshot(_now) and not crew.is_mate(info.get("shooter")):
 		callout(&"hit", _find_target())
 	elif mood != Mood.CALM:
@@ -3247,7 +3187,7 @@ func callout(kind: StringName, about: Node = null, at := Vector3.INF, line := &"
 		return
 	if line == &"" and kind == &"help" and p.leg_ok("r") and p.leg_ok("l") and not p.legs_paralysed():
 		line = &"call_help_hurt"
-	say(line if line != &"" else StringName("call_" + String(kind)), Crew.name_of(about), true)
+	say(line if line != &"" else StringName("call_" + String(kind)), Crew.name_of(about), true, about)
 	if p.jaw_broken or p.airway_blood:
 		return  # nobody can make out what he's trying to say
 	Events.callout.emit(body, kind, about, at)

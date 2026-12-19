@@ -201,6 +201,39 @@ static func say(speaker: Node, text: String, opts: Dictionary = {}) -> bool:
 	return true
 
 
+## A brain's lines from its data file (config/outlaw_lines.json's `lines`, #2089): kind (StringName) -> its wordings.
+static func kinds_from(path: String) -> Dictionary:
+	var f := FileAccess.open(path, FileAccess.READ)
+	var d: Variant = JSON.parse_string(f.get_as_text()) if f != null else null
+	var out := {}
+	if d is Dictionary and d.get("lines") is Dictionary:
+		for k: String in d.lines:
+			out[StringName(k)] = d.lines[k]
+	else:
+		push_error("Speech: no lines in %s" % path)
+	return out
+
+
+## The wordings of a line that are true now, each [text, its own needs]: a wording is its text, or
+## {"text", "needs"} ("He's empty!" needs the man it's about with nothing in his gun, #2089). Only the
+## wording's own needs are asked here; the key's, the speaker's and the director's are `say`'s.
+static func true_wordings(speaker: Node, lines: Array, opts: Dictionary = {}) -> Array:
+	var out := []
+	for w: Variant in lines:
+		if not w is Dictionary:
+			out.append([String(w), {}])
+			continue
+		var n: Dictionary = (w as Dictionary).get("needs", {})
+		var ok := true
+		for k: String in n:
+			if k != "awake" and k != "voice" and not _holds(k, n[k], speaker, opts):
+				ok = false
+				break
+		if ok:
+			out.append([String((w as Dictionary).text), n])
+	return out
+
+
 ## Would it be said now ("" yes; else why not)? The same check `say` makes, nothing changed.
 static func why_not(speaker: Node, opts: Dictionary = {}) -> String:
 	if speaker == null or not is_instance_valid(speaker):
@@ -278,6 +311,11 @@ static func _holds(k: String, want: Variant, speaker: Node, opts: Dictionary) ->
 			return r != null and (int(r) > 0) == bool(want)
 		"wounded":
 			return man != null and man.physiology != null and (man.physiology.wounds > 0) == bool(want)
+		"hit_by_own":  # a friend's round in him lately (his brain's `hit_by_own_at`, within `want` s or 3)
+			var b := man.get_node_or_null(^"Brain") if man != null else null
+			var at: Variant = b.get(&"hit_by_own_at") if b != null else null
+			var within := float(want) if (want is float or want is int) else 3.0
+			return at != null and now() - float(at) <= within
 		"to":  # who it's said to: {alive, awake, within (m), gun_out}
 			return _person_holds(opts.get("to") as Node, want, speaker)
 		"player":  # Harlan: {alive, awake, within (m), gun_out}
@@ -324,6 +362,8 @@ static func _person_holds(who: Node, want: Variant, speaker: Node) -> bool:
 		return false
 	if w.has("gun_out") and _gun_out(who) != bool(w.gun_out):  # (a gun drawn in his hand: "Put that up")
 		return false
+	if w.has("empty") and _empty(who) != bool(w.empty):  # nothing in his gun ("He's empty!", #2089)
+		return false
 	if w.has("within") and who is Node3D and speaker is Node3D:
 		if at_of(who).distance_to(at_of(speaker)) > float(w.within):
 			return false
@@ -346,6 +386,22 @@ static func _gun_out(who: Node) -> bool:
 		return (who as HumanBody).gun_ready()
 	var d: Variant = who.get(&"drink")
 	return d is Object and d.has_method(&"gun_out") and bool(d.gun_out())
+
+
+## Nothing to shoot in the gun in his hand: a man's brain's count (or no gun), Harlan's weapon's own.
+static func _empty(who: Node) -> bool:
+	if who is HumanBody:
+		var b := who.get_node_or_null(^"Brain")
+		var r: Variant = b.get(&"rounds") if b != null else null
+		return (who as HumanBody).held_gun == null or (r != null and int(r) <= 0)
+	var w: Variant = who.get(&"weapon")
+	if w is RevolverViewmodel:
+		return (w as RevolverViewmodel).state.rounds_loaded() == 0
+	if w is ShotgunViewmodel:
+		return (w as ShotgunViewmodel).state.shells_loaded() == 0
+	if w is Winchester73Viewmodel:
+		return (w as Winchester73Viewmodel).state.rounds_ready() == 0
+	return w == null
 
 
 ## Where he is: his body (a man carried or fallen: his root can be far from it, #2007).

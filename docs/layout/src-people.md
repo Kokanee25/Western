@@ -589,15 +589,15 @@ dead, or a town day turned since he was taken); Burial's mourners likewise. Folk
 `Events.overheard` (`tests/test_speech.gd` reads `src/` for it). `opts`: `tier`, `key` (the line's id), `needs`
 (the line's own, from its data), `to`, `heard` (Overheard's info: it goes out as `overheard`), `born` and `keep_s`,
 `pin` (a story's line, kept on screen over barks). The wrappers pass them on: `Act.speak` (scene, pinned, key
-`moment.<act>.<beat>`, the moment's `needs.<beat>`, an optional `to`: the man the beat is at), `OutlawBrain.say` (`outlaw.<kind>`), `CivilianBrain.say`
+`moment.<act>.<beat>`, the moment's `needs.<beat>`, an optional `to`: the man the beat is at), `OutlawBrain.say` (`outlaw.<kind>`, its wordings `config/outlaw_lines.json`, an optional `to`), `CivilianBrain.say`
 (`civ.<kind>`) and `say_line(text, opts)`, `CompanionBrain` (`joe.<kind>`), `HostageBrain`, `CardGame._say`
 (`card.<kind>`), `ValleyFolk.say_soon(man, text, opts)` (said on the physics frame, `born` stamped), the folk's
 `_later` rows (`[when, man, text, to or null, chat_m, opts]`), `Overheard.flush`, `TownDirection`, `DayOne`, `Notebook`.
 - **The gate.** Under every line: the speaker in the world, alive, awake, able to speak. Over that, the line's
   `needs`, checked when it's said: in `config/speech.json` by key (the exact key, else the longest entry ending in
   `.` or `_` the key begins with), in a town script line's own `needs` (`TownScript.says_needs`), in a moment's
-  `needs.<beat>`. The needs: `armed`, `gun_out`, `loaded`, `wounded`; `to` and `player` (`alive`, `awake`, `within`
-  m); `scene`, `in_scene`; `fact` (the story's: a value, or a list of values, `""` for not set); `happening` (TownHappenings answers) and `quiet` (seconds since the
+  `needs.<beat>`. The needs: `armed`, `gun_out`, `loaded`, `wounded`, `hit_by_own`; `to` and `player` (`alive`, `awake`, `within`
+  m, `gun_out`, `empty`); `scene`, `in_scene`; `fact` (the story's: a value, or a list of values, `""` for not set); `happening` (TownHappenings answers) and `quiet` (seconds since the
   town heard a shot, ValleyFolk answers), through `Speech.source(name, callable)`; `awake: false` (a groan),
   `voice: false` (a grunt). An unknown need is false. A line not said is in `Speech.refused` (who, key, text, why:
   `dead`, `out`, `absent`, `no_voice`, `late`, `cast`, `busy`, `needs:<which>`) and counted in `Speech.counts`.
@@ -618,7 +618,10 @@ dead, or a town day turned since he was taken); Burial's mourners likewise. Folk
   manners answers, the room's answers and the round's thanks (said a beat later, at a man nothing checks again); the
   moments' beats at a man (#2080: Joe's "Look at me" to Kett, "He's gone, ma'am", Cody's word over Earl) and Kett's
   "they're dead, ain't they" (`crew_dead`, the cabin's source: the hideout's crew now, else `nojustice.crew`; with any
-  left `line_beat` gives `not_only_alive`, so the knife never waits on a refused line). Not yet: the brains' lines carry no `needs`; the hard-coded lists
-  (`OutlawBrain.LINES`, `CivilianBrain.LINES`, the farmhouse's) aren't data; the acts with no SceneHold (the
+  left `line_beat` gives `not_only_alive`, so the knife never waits on a refused line). OutlawBrain's lines are data (#2089:
+  `config/outlaw_lines.json`); a wording there may be `{text, needs}`, and `Speech.true_wordings` leaves out the ones whose
+  needs don't hold ("He's empty!": `to: {empty}`); "Watch where you're shooting!" needs `hit_by_own` (a friend's round
+  in him, the brain's `hit_by_own_at`), a near miss says `watch_it_near`. Not yet: the other hard-coded lists
+  (`CivilianBrain.LINES`, HostageBrain's, HouseDefence's, FetchHelp's, the farmhouse's) aren't data; the acts with no SceneHold (the
   hideout, the funeral) don't `claim` their cast; the subtitles' own waiting list (`PlayerWounds._waiting`) is the
   player's screen, not a voice, and still shows a line late.
