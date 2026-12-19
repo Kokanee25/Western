@@ -580,7 +580,8 @@ free plot, `_claim_plot`), name, born, died, with (`buried_with`: his card's poc
 `grave_<dead>` `box_down_m` down; `_mound` a mound and a `marker` (headboard, Label3D `marker_text`); a dig to it
 (`_on_uncovered`) puts the box in the hole, `dug`, and news.grave_robbed / TownNews `grave_robbed` if a townsman saw.
 `mention(pid)` (FolkDayBook's talk, before the barks): `talk.days` after a death, each man once, by `regard_of`
-(the `regard` table, else the cards). FolkDayBook `dead.seen_h` 5 (about half a day before he's taken).
+(the `regard` table, else the cards); only by a man who `knows` (#1991: TownNews `knows_dead`, his version holds him
+dead, or a town day turned since he was taken); Burial's mourners likewise. FolkDayBook `dead.seen_h` 5 (about half a day before he's taken).
 
 ### Speech: the one gate and the one director (#2056; `src/people/speech.gd`, `speech_watch.gd`, `config/speech.json`)
 
