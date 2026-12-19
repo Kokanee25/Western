@@ -618,10 +618,13 @@ dead, or a town day turned since he was taken); Burial's mourners likewise. Folk
   manners answers, the room's answers and the round's thanks (said a beat later, at a man nothing checks again); the
   moments' beats at a man (#2080: Joe's "Look at me" to Kett, "He's gone, ma'am", Cody's word over Earl) and Kett's
   "they're dead, ain't they" (`crew_dead`, the cabin's source: the hideout's crew now, else `nojustice.crew`; with any
-  left `line_beat` gives `not_only_alive`, so the knife never waits on a refused line). OutlawBrain's lines are data (#2089:
-  `config/outlaw_lines.json`); a wording there may be `{text, needs}`, and `Speech.true_wordings` leaves out the ones whose
+  left `line_beat` gives `not_only_alive`, so the knife never waits on a refused line). The brains' lists are data (#2089:
+  `config/outlaw_lines.json`, `civilian_lines.json` with FetchHelp's runner, `farm_lines.json`: the hostage, HouseDefence's
+  calls, the farmhouse's own and its men's idle talk); a wording there may be `{text, needs}` (read lazily from
+  `speech.json`'s `wordings`: the lists load inside Speech's own loading), and `Speech.true_wordings` leaves out the ones whose
   needs don't hold ("He's empty!": `to: {empty}`); "Watch where you're shooting!" needs `hit_by_own` (a friend's round
-  in him, the brain's `hit_by_own_at`), a near miss says `watch_it_near`. Not yet: the other hard-coded lists
-  (`CivilianBrain.LINES`, HostageBrain's, HouseDefence's, FetchHelp's, the farmhouse's) aren't data; the acts with no SceneHold (the
+  in him, the brain's `hit_by_own_at`), a near miss says `watch_it_near`; "Put that thing away" your gun out, "Nobody's hurt" `knows_down: false`, Brody's "Quit your
+  fidgeting, old man" the old man awake. Not yet: needs for the lines already in data (card_game, companion_joe,
+  body_stages, day_one, town_direction); the acts with no SceneHold (the
   hideout, the funeral) don't `claim` their cast; the subtitles' own waiting list (`PlayerWounds._waiting`) is the
   player's screen, not a voice, and still shows a line late.

@@ -484,7 +484,7 @@ func say(kind: StringName, about_name := "", force := false, to: Node = null) ->
 	var opts := {"tier": Speech.Tier.VIOLENCE, "key": "outlaw." + String(kind)}
 	if to != null:
 		opts["to"] = to
-	var lines: Array = Speech.true_wordings(body, own_lines.get(kind, LINES.get(kind, [])), opts)
+	var lines: Array = Speech.true_wordings(body, opts.key, own_lines.get(kind, LINES.get(kind, [])), opts)
 	var p := body.physiology
 	if lines.is_empty() or not p.is_conscious():
 		return

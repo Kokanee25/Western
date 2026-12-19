@@ -7,13 +7,13 @@ extends TestCase
 ##   scene's man says no happening's or ambient line; a line past its moment is dropped;
 ## - SpeechWatch catches a line that went round, and one by a man out cold.
 
-const KNOWN := ["awake", "voice", "armed", "gun_out", "loaded", "wounded", "to", "player", "scene", "in_scene", "fact", "happening", "quiet", "crew_dead", "hit_by_own"]
+const KNOWN := ["awake", "voice", "armed", "gun_out", "loaded", "wounded", "to", "player", "scene", "in_scene", "fact", "happening", "quiet", "crew_dead", "hit_by_own", "knows_down"]
 ## What a person's need (`to`, `player`) may ask of him.
 const PERSON_KNOWN := ["alive", "awake", "within", "gun_out", "empty"]
 
 
 ## The brains' line files (#2089: their lists moved out of the code into data).
-const BRAIN_LINES := ["res://config/outlaw_lines.json"]
+const BRAIN_LINES := ["res://config/outlaw_lines.json", "res://config/civilian_lines.json", "res://config/farm_lines.json"]
 
 
 ## A man's brain as Speech reads it: his rounds, when a friend's round last hit him.
@@ -111,12 +111,15 @@ func test_every_need_in_the_data_is_one_the_gate_knows() -> void:
 				sets.append_array(((d as Dictionary).needs as Dictionary).values())
 	for f: String in BRAIN_LINES:  # a brain's wordings with their own needs (#2089)
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(f))
-		check(d is Dictionary and (d as Dictionary).get("lines") is Dictionary, "%s has its lines" % f)
-		for kind: String in (d as Dictionary).lines:
-			for w: Variant in (d as Dictionary).lines[kind]:
-				check(w is String or (w is Dictionary and (w as Dictionary).get("text") is String), "%s %s: a wording is text" % [f, kind])
-				if w is Dictionary:
-					sets.append((w as Dictionary).get("needs", {}))
+		check(d is Dictionary, "%s reads" % f)
+		for sec: String in d:
+			if sec.begins_with("_") or not (d as Dictionary)[sec] is Dictionary:
+				continue
+			for kind: String in (d as Dictionary)[sec]:
+				for w: Variant in (d as Dictionary)[sec][kind]:
+					check(w is String or (w is Dictionary and (w as Dictionary).get("text") is String), "%s %s: a wording is text" % [f, kind])
+					if w is Dictionary:
+						sets.append((w as Dictionary).get("needs", {}))
 	for needs: Variant in sets:
 		if not needs is Dictionary:
 			continue  # (a `_doc`)
@@ -347,13 +350,14 @@ func test_the_outlaws_lines_are_data_with_their_needs() -> void:
 	check(OutlawBrain.LINES.size() >= 62, "his kinds from config/outlaw_lines.json (%d)" % OutlawBrain.LINES.size())
 	check(OutlawBrain.LINES.keys().all(func(k: Variant) -> bool: return k is StringName), "keyed by StringName, as the code asks")
 	check((OutlawBrain.LINES[&"jump"] as Array).has("Take him!"), "a kind's wordings")
+	check((OutlawBrain.LINES[&"call_press"] as Array).all(func(w: Variant) -> bool: return w is String), "texts, whatever their needs")
 	var a := _man(&"speech_a")
 	var you := _man(&"speech_b")
 	you.position = Vector3(4, 0, 0)
 	await physics_frames(2)
 	var press: Array = OutlawBrain.LINES[&"call_press"]
 	var o := {"tier": Speech.Tier.VIOLENCE, "key": "outlaw.call_press", "to": you}
-	var texts := func() -> Array: return Speech.true_wordings(a, press, o).map(func(w: Array) -> String: return w[0])
+	var texts := func() -> Array: return Speech.true_wordings(a, o.key, press, o).map(func(w: Array) -> String: return w[0])
 	check(you.held_gun != null, "(a gun in his hand)")
 	var brain := FakeBrain.new()
 	brain.name = "Brain"
@@ -372,6 +376,27 @@ func test_the_outlaws_lines_are_data_with_their_needs() -> void:
 	check(Speech.say(a, "Watch where you're shooting!", w), "a friend's round in him: said")
 	Speech.settle()
 	check(Speech.say(a, "Hey! Mind where you're aiming!", {"tier": Speech.Tier.VIOLENCE, "key": "outlaw.watch_it_near"}), "past him: the near miss's own line")
+
+
+## Batch 5 (#2089): the townsfolk's, the farmhouse's and the runner's lines are data; "Put that thing away" needs
+## your gun out, "Nobody's hurt" nobody down, Brody's "Quit your fidgeting, old man" the old man awake.
+func test_the_towns_and_the_farms_lines_are_data_with_their_needs() -> void:
+	check(CivilianBrain.LINES.size() >= 25 and HostageBrain.LINES.size() >= 11 and HouseDefence.CALLS.size() >= 10 \
+			and FetchHelp.LINES.size() >= 5 and FarmhouseMission.IDLE.size() >= 7 and FarmhouseMission.FARM.size() >= 4, "the lists, from the data")
+	check((CivilianBrain.LINES[&"relief_you"] as Array).all(func(w: Variant) -> bool: return w is String), "texts, whatever their needs")
+	check(HouseDefence.CALLS.get(StringName("front"), []).size() == 2, "the defence's calls by place")
+	var k := "civ.relief_you"
+	check(Speech.wording_needs(k, "Put that thing away, mister. Please.").has("player"), "'Put that thing away' needs you")
+	check(Speech.wording_needs(k, "Easy. Easy, now. Nobody's hurt.").has("knows_down"), "'Nobody's hurt' needs nobody down")
+	check(Speech.wording_needs("farm.idle.brody", "Quit your fidgeting, old man.").has("to"), "Brody's word at the old man needs him")
+	var brody := _man(&"speech_a")
+	var old := _man(&"speech_b", false)
+	await physics_frames(2)
+	var o := {"to": old}
+	var idle: Array = FarmhouseMission.IDLE[&"brody"]
+	check(Speech.true_wordings(brody, "farm.idle.brody", idle, o).size() == 3, "the old man awake: all three")
+	old.physiology.concussion = 30.0
+	check(Speech.true_wordings(brody, "farm.idle.brody", idle, o).size() == 2, "out cold: not at him")
 
 
 func test_the_directors_order() -> void:
