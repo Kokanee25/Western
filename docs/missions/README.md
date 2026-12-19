@@ -122,6 +122,7 @@ that come back). Status is the mission as a whole; each card has the details.
 | [`tied-to-the-tracks`](tied-to-the-tracks.md) | ~~Tied to the Tracks~~ **CUT** (Sean, 2026-11-09: repeats Hell on Wheels) | side | CUT | |
 | [`no-ticket`](no-ticket.md) | No Ticket (the Opera House: outlaws over the rail) | side | PROPOSED (Sean's idea, 2026-12-14; 2026-12-19); after the slice | the Opera House (not built) |
 | [`the-box`](the-box.md) | The Box (the Opera House: the assassination) | story | PROPOSED (2026-12-19); the target, Bérubé, DECIDED | the Opera House (not built) |
+| [`the-powder`](the-powder.md) | The Powder (the gun battle at the mine; a working name) | story | a gun battle at the mine DECIDED (Sean, 2026-12-19); the rest PROPOSED | `ore_works`, `mine` |
 | [`night-meeting-trap`](night-meeting-trap.md) | The Night Meeting That's a Trap | side | PROPOSED (2026-10-21) | the feed store |
 | [`store-robbery`](store-robbery.md) | The Store Robbery | side | PROPOSED (ROADMAP 3.6) | the store |
 | [`bank-robbery`](bank-robbery.md) | The Bank Robbery (the land money) | set piece | DECIDED (2026-10-01) as a moment; PROPOSED backlog | the bank |

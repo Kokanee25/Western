@@ -136,7 +136,7 @@ not decided, no beats, no card. Each is aimed at a gap named above.
    and nobody comes. If Harlan carried him (S50), he can be the only one there; the undertaker counts the mourners
    in his book. Costs almost nothing to build.
 
-## Seven more mission ideas (proposed 2026-12-19)
+## Eight more mission ideas (proposed 2026-12-19)
 
 Proposed when Sean asked for more missions to fill the calendar's thin days (`CALENDAR.md`, plan D; #2085). Sean,
 2026-12-19: "Yes he would be a good target those sound good". So Bérubé as the assassin's target is **D**; each
@@ -167,6 +167,12 @@ failing silver (one of its seven calls) and what follows the held woman (U5).
 7. **Sarge's Stripes.** Rourke is at supper in the hotel (proposal 3 above). The town drunk, who has a past with
    him (P17), goes to face him. Harlan stands beside him, or walks him to the drunk tank for his own good. Small,
    and it pays at the trestle. Plan D: the evening of day 15.
+8. **The Powder: the gun battle at the mine** ([`the-powder`](../missions/the-powder.md)). **A gun battle at the
+   mine, among its machinery, is D** (Sean, 2026-12-19: "we gotta have some sort of gun fight down there"; "Oh
+   yeah gun battle in the mine"); the rest is P. Harlan goes up for the trestle's bundles and the Baron's men are
+   there first, taking the powder. The mill is running; the engine lever is the player's; the crusher takes
+   whoever the fight puts in it, never by script; the last of them go down the hoist to the second level. Plan D:
+   day 21, before The Box that night. The mine's layout with it (Sean's lean): straight in, a hoist, then down.
 
 ## Sean's newest decisions (2026-11-17), which win over everything below
 

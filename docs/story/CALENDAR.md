@@ -192,9 +192,9 @@ ACT IV
 18 Sa 15       The burials 15:00.
                Night: the Balcony Ambush.
 19 Su 16       The Assay. The coach is pitched.
-20 Mo 17       The Baron's Shipment.
-21 Tu 18       The papers read; bundles from the
-               miner. Night: The Box.
+20 Mo 17       The Baron's Shipment; the papers read.
+21 Tu 18       The Powder: the gun battle at the
+               mine. Night: The Box.
 22 We 19       The charges set on the trestle.
 23 Th 20       The Bridge Is Out 12:30.
 24 Fr 21       The Sap dug by night.
@@ -210,7 +210,7 @@ comes back on the second payday, after the rope, so Act II ends with the witness
 sheriff dies on a Thursday, so the pay train and the Clarion come in on the day the town loses him.
 **What it costs:** night one isn't a payday. Day 4 is long (No Justice, then payday). Earl is buried
 at 15:00 on day 4 while Harlan is in the hills: nobody comes, as proposed.
-**Added 2026-12-19** (MISSIONS, "Seven more mission ideas"; Sean: "those sound good"): days 10, 13, 14, 15, 19
+**Added 2026-12-19** (MISSIONS, "Eight more mission ideas"; Sean: "those sound good"): days 10, 13, 14, 15, 19
 and 21 now hold new missions; the six horses at the ford stay an appointment (the same night as the Magazine).
 **Still floating** (any free evening, or after the slice): the Held Woman, the stage held up, the bounty, the
 Kid wants out, Fever House, the Dust
