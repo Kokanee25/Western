@@ -10,7 +10,7 @@ class_name Try
 
 ## Each switch: what the options box says. The order is Sean's (the first-person view first).
 const SWITCHES := {
-	&"fps": "First person: the Colt's reload hand-over (Reload 01)",
+	&"fps": "First person: the Colt's hand-over, the thumb's return, his thumb and sleeves",
 	&"doorkick": "The door kick: Kett's barred door (Door Kick 08)",
 	&"walks": "Walks and runs: a gait a man (five walks, five runs)",
 }

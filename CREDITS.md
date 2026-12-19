@@ -136,6 +136,8 @@ Character Studio's labs, handed over on its branches and ported by Claude (never
 
 - **The Colt's reload hand-over** (`src/try/try_reload.gd`): ChatGPT's "Reload 01" presentation layer
   (`experiment/gun-fighter-handoff`, `experiments/gun_fighter/source/Reload01/animation/Reload01.gd`).
+- **The thumb's return, the reshaped thumb and the sleeve's folds** (`src/try/fps/`): from ChatGPT's
+  playable first-person project (`chatgpt/fps-1`: `gesture.gd`, `thumb_skin.gd`, `sleeve.gdshader`).
 - **The door kick** (`src/try/doorkick/`, `src/try/try_door_kick.gd`): ChatGPT's "Door Kick 08"
   (`experiment/door-kick`, `DoorKick/DoorKick08/`: boards, sunlight and its shader, timber, weathering,
   plant, contact, and the stage's numbers), all code, no assets.

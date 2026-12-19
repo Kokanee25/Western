@@ -336,3 +336,99 @@ func test_walks_the_takes_load_whole() -> void:
 			for sid: StringName in [&"shin_l", &"shin_r"]:
 				if (fr[sid] as Quaternion).x >= 0.06:
 					check(false, "%s: a knee never bends forward" % k)
+
+
+## The thumb's middle joint each frame for `seconds` after the hammer's thumbed back.
+func _thumb_after_cocking(seconds: float) -> Array:
+	var out := []
+	vm.cock_press()
+	for i in int(seconds * 60.0):
+		vm._physics_process(1.0 / 60.0)
+		vm._process(1.0 / 60.0)
+		out.append((vm.hand.held.fingers["thumb"][1] as Node3D).quaternion)
+	return out
+
+
+func test_fps_the_thumb_comes_off_the_hammer_on_chatgpts_path_and_ends_at_the_games() -> void:
+	_gun()
+	_step(0.2)
+	var own := _thumb_after_cocking(1.5)
+	check(vm.state.hammer == RevolverState.Hammer.FULL_COCK, "the game's own hammer is back")
+	cam.queue_free()
+	await physics_frames(2)
+	Try.set_on(&"fps", true, false)
+	_gun()
+	_step(0.2)
+	var tried := _thumb_after_cocking(1.5)
+	check(vm._try_gesture != null, "on: the gesture's there")
+	var off := 0.0
+	for i in own.size():
+		off = maxf(off, rad_to_deg((own[i] as Quaternion).angle_to(tried[i])))
+	check(off > 3.0, "the thumb takes another path back (%.1f degrees off the game's at most)" % off)
+	check(rad_to_deg((own[-1] as Quaternion).angle_to(tried[-1])) < 0.5, "and rests where the game rests it")
+	check(vm._try_gesture.clock < 0.0, "the path has run out")
+	check(vm.state.hammer == RevolverState.Hammer.FULL_COCK, "the mechanism is the game's either way")
+	Try.set_on(&"fps", false, false)
+
+
+func test_fps_the_thumbs_reshape_moves_only_the_thumbs_skin() -> void:
+	# A stand-in arm: a ring of points round the last thumb bone, and a few on the hand.
+	var names := ["forearm_r", "hand_r", "finger_thumb_r_0", "finger_thumb_r_1", "finger_thumb_r_2"]
+	var rest := Transform3D(Basis.from_euler(Vector3(0.3, 0.2, -0.4)), Vector3(-0.04, 0.02, 0.01))
+	var rests := {"finger_thumb_r_2": rest}
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var bones := PackedInt32Array()
+	var weights := PackedFloat32Array()
+	for i in 24:
+		var a := TAU * i / 8.0
+		var out := Vector3(cos(a), 0.0, sin(a))
+		verts.append(rest * (out * 0.009 + Vector3(0.0, -0.004 - 0.006 * (i / 8), 0.0)))
+		norms.append(rest.basis * out)
+		bones.append_array([4, 3, 0, 0])
+		weights.append_array([0.8, 0.2, 0.0, 0.0])
+	for i in 6:
+		verts.append(Vector3(0.01 * i, 0.0, 0.08))
+		norms.append(Vector3.UP)
+		bones.append_array([1, 0, 0, 0])
+		weights.append_array([1.0, 0.0, 0.0, 0.0])
+	var idx := PackedInt32Array()
+	for i in 10:
+		idx.append_array([i * 3 % 30, (i * 3 + 1) % 30, (i * 3 + 2) % 30])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = norms
+	arrays[Mesh.ARRAY_BONES] = bones
+	arrays[Mesh.ARRAY_WEIGHTS] = weights
+	arrays[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var made := TryThumb.reshaped(mesh, names, rests, "r")
+	check(made != mesh, "a new mesh")
+	check(TryThumb.reshaped(mesh, names, rests, "r") == made, "made once")
+	var got: PackedVector3Array = made.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var w: PackedFloat32Array = made.surface_get_arrays(0)[Mesh.ARRAY_WEIGHTS]
+	var kept: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var moved := 0.0
+	var slimmer := 0
+	for i in 24:
+		moved = maxf(moved, got[i].distance_to(verts[i]))
+		var before: Vector3 = rest.affine_inverse() * verts[i]
+		var after: Vector3 = rest.affine_inverse() * got[i]
+		if absf(after.x) <= absf(before.x) + 0.00001:
+			slimmer += 1
+		check(absf(w[4 * i] + w[4 * i + 1] - 1.0) < 0.01 or i > 0, "the thumb's weights still add up")
+	check(moved > 0.0005 and moved < 0.006, "the thumb's skin is reshaped by millimetres (%.1f mm at most)" % (moved * 1000.0))
+	check_eq(slimmer, 24, "slimmer across, every point")
+	var hand_moved := 0.0
+	for i in range(24, 30):
+		hand_moved = maxf(hand_moved, got[i].distance_to(verts[i]))
+	check(hand_moved < 0.000001, "the hand's skin is left alone")
+	check(kept[0].is_equal_approx(verts[0]), "and the shared mesh is as it was")
+	check(TryThumb.reshaped(mesh, ["hand_r"], {}, "r") == mesh, "a hand with no thumb bones is handed back")
+	var cloth := ShaderMaterial.new()
+	cloth.shader = load(HeldHand.CLOTH_SHADER) as Shader
+	var folded := TrySleeve.folded(cloth, true)
+	check(folded != cloth and folded.shader.resource_path == TrySleeve.SHADER, "the sleeve's folds: the try shader on a copy")
+	check(folded.get_shader_parameter("linen") == true, "a cuff's folds are the linen's")

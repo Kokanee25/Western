@@ -13,8 +13,17 @@ the lines (`Speech.say`) and the save stay the game's with a switch on. Credits:
   `RevolverViewmodel._animate_loading`, on the two hand-overs only (the blend `_load_k` between 0 and 1):
   the gun dips and rolls, the left hand comes in lower and wider with loose fingers, the right peels off
   the grip, the elbows swing. `restore()` before the game's pose, `apply_pose()` after; the gun's state
-  and the controls untouched. First Person 16 and Reload 04 themselves can't come (keys for a private
-  40-track hand rig saved by Godot 4.8; an offline NumPy render).
+  and the controls untouched. Reload 04 itself can't come (an offline NumPy render).
+- **`fps`, from the playable project** (`chatgpt/fps-1`, a fork of the game at 1df253d; only what
+  ChatGPT changed is ported, in `fps/`): **`TryGesture`** (First Person 16's sweep: after cocking the
+  thumb leaves the hammer along a 29-frame recorded path, weighted in and out, cut short by a reload or a
+  holster; the forearms trail the wrist through the reload; the left sleeve eased in from below);
+  **`TryThumb`** (Harlan's right thumb reshaped on the game's own cut arm, cached; only with the private
+  hands in) and **`TrySleeve`** + `sleeve_folds.gdshader` (the game's cloth shader with ChatGPT's folds).
+  The layers run every frame after `_animate_loading` (as in the project); the thumb and the sleeves are
+  chosen when a hand is built (`HeldHand.build`), so a switch flipped mid-game shows them at the next
+  load. Left in the Studio: its `.rig` hands and textures (private; the game cuts the same arms itself,
+  the frames match), its yard, noise sounds and stub player. Not rendered here: judged on Sean's PC.
 - **`doorkick`: `TryDoorKick`** (`try_door_kick.gd`, parts in `doorkick/`; ChatGPT's Door Kick 08): on
   Kett's barred cabin door only (NoJusticeCabin adds the watcher; it sets up once you're within 14 m
   with the switch on). The game's `DoorKick` still decides the hold, the bar's snap and the way in, with
