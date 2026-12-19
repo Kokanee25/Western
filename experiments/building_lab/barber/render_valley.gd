@@ -5,7 +5,10 @@ extends SceneTree
 ## classes: -s scripts compile before autoloads.
 ##
 ##   xvfb-run -a godot --rendering-driver vulkan -s res://experiments/building_lab/barber/render_valley.gd -- \
-##       --out=DIR [--views=front,shop] [--hour=H] [--size=1280x720] [--cpu]
+##       --out=DIR [--views=front,shop] [--hour=H] [--size=1280x720] [--cpu] [--draws]
+##
+## --draws (#2060): each view's draws taken apart: the barber's meshes by what they are (batches, members'
+## own, props, lamps) and with each part off in turn (his shadows, his dressing, his inside, him).
 ##
 ## ~10-15 min a view under lavapipe; never two runs at once.
 
@@ -19,8 +22,11 @@ const VIEWS := {
 	"yard": [Vector3(-8.5, 1.8, 15.0), Vector3(1.5, 2.6, 6.0), 62.0, 15.0, false],
 	"shop": [Vector3(0.5, 2.55, 6.0), Vector3(4.8, 1.3, 1.0), 72.0, 14.0, true],
 	"shop_stair": [Vector3(5.5, 2.55, 0.5), Vector3(1.8, 1.6, 6.8), 72.0, 14.0, true],
-	"bath_1": [Vector3(3.85, 2.2, 7.6), Vector3(5.6, 0.9, 9.2), 74.0, 14.0, true],
-	"bath_2": [Vector3(3.3, 2.2, 7.6), Vector3(1.8, 0.9, 9.6), 74.0, 14.0, true],
+	# (#2060: in the corners by the shop's wall the critic saw the bath chair's back and the coat on the pegs at
+	# the lens, "a stair rail across the foreground": from the room's middle by the shop's wall now, the pegs
+	# and their towel, the tub and the door in view)
+	"bath_1": [Vector3(4.55, 2.25, 7.55), Vector3(4.2, 0.9, 9.8), 74.0, 14.0, true],
+	"bath_2": [Vector3(1.5, 2.25, 7.65), Vector3(3.3, 1.0, 9.3), 74.0, 14.0, true],
 	"heater": [Vector3(5.7, 2.3, 10.15), Vector3(1.0, 1.1, 11.9), 74.0, 14.0, true],
 	"his_room": [Vector3(3.05, 6.25, 7.0), Vector3(3.05, 5.3, 0.4), 72.0, 14.0, true],
 }
@@ -158,6 +164,8 @@ func _run() -> void:
 				var line := "%s%s: render CPU median %.2f ms here, %.2f at Sean's (x0.65); GPU %.2f ms; %d draws" % [v, "" if var_[0] == "" else " " + String(var_[0]), ms[15], ms[15] * 0.65, gpu[15], draws]
 				print(line)
 				cpu_lines.append(line)
+			if "--draws" in OS.get_cmdline_user_args():
+				await _probe_draws(valley, building)
 			if "--dump-light" in OS.get_cmdline_user_args():
 				_dump_light(vp, cam)
 			var path := "%s/%s%s.png" % [out_dir, v, "" if var_[0] == "" else "_" + String(var_[0])]
@@ -410,3 +418,53 @@ func _dump_light(vp: SubViewport, cam: Camera3D) -> void:
 	near.sort()
 	for l in near:
 		print("LIGHT " + l)
+
+
+## (#2060) Where the barber's draws go in this view: the frame's draws with each part of him changed in turn.
+func _probe_draws(valley: Node3D, building: Node3D) -> void:
+	var frame := func() -> int:
+		for i in 4:
+			await process_frame
+		return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+	var base: int = await frame.call()
+	var groups := {}
+	var geos: Array = []
+	for g in building.find_children("*", "GeometryInstance3D", true, false):
+		if not (g as GeometryInstance3D).is_visible_in_tree():
+			continue
+		geos.append(g)
+		var key := String(g.get_parent().name)
+		if g is MeshInstance3D and (g as MeshInstance3D).mesh:
+			key += " (%d surf)" % (g as MeshInstance3D).mesh.get_surface_count()
+		groups[key] = int(groups.get(key, 0)) + 1
+	var keys := groups.keys()
+	keys.sort_custom(func(x, y) -> bool: return int(groups[x]) > int(groups[y]))
+	print("draws %d; his visible geometry %d, by parent: %s" % [base, geos.size(), ", ".join(keys.slice(0, 14).map(func(k) -> String: return "%s x%d" % [k, groups[k]]))])
+	var was := {}
+	for g in geos:
+		was[g] = (g as GeometryInstance3D).cast_shadow
+		(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	print("  his shadows off: %d" % await frame.call())
+	for g in geos:
+		(g as GeometryInstance3D).cast_shadow = was[g]
+	var furn: Node3D = building.get(&"_furnish")
+	if furn:
+		furn.visible = false
+		print("  his furnishings hidden: %d" % await frame.call())
+		furn.visible = true
+	var batch := valley.find_child("PropBatch", true, false) as Node3D
+	if batch:
+		batch.visible = false
+		print("  the street's prop batch hidden: %d" % await frame.call())
+		batch.visible = true
+	building.visible = false
+	print("  him hidden: %d" % await frame.call())
+	building.visible = true
+	var sun: DirectionalLight3D = null
+	for l in valley.find_children("*", "DirectionalLight3D", true, false):
+		if (l as DirectionalLight3D).visible and (l as DirectionalLight3D).shadow_enabled:
+			sun = l
+	if sun:
+		sun.shadow_enabled = false
+		print("  the sun's shadows off: %d (%d splits)" % [await frame.call(), sun.directional_shadow_mode])
+		sun.shadow_enabled = true

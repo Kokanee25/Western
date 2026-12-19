@@ -3,8 +3,10 @@
  "format": 1,
  "use": {
   "years": 3,
-  "clean": 0.8,
-  "_doc": "How dusty its rooms are (#1576): swept after every customer, three years in use (built 1879, the plan; proposed)"
+  "clean": 0.7,
+  "smoking": 0.35,
+  "damp": 0.5,
+  "_doc": "How dusty, smoky and damp it is (#1576, the material layers): the plan's use table weighted by the rooms' areas: swept after every customer, the men waiting smoke, the baths steam twice a week and the heater room has its coal; three years in use (built 1879)"
  },
  "id": "barber",
  "identity": {
@@ -333,7 +335,7 @@
      "level": "ground",
      "from": 0.1,
      "to": 6.0,
-     "finish": "boards"
+     "finish": "wainscot"
     },
     {
      "level": "upper",
@@ -465,6 +467,18 @@
     {
      "level": "ground",
      "from": 0.1,
+     "to": 7.37,
+     "finish": "wainscot"
+    },
+    {
+     "level": "ground",
+     "from": 7.37,
+     "to": 9.91,
+     "finish": "boards"
+    },
+    {
+     "level": "ground",
+     "from": 9.91,
      "to": 12.09,
      "finish": "boards"
     },
@@ -487,10 +501,10 @@
      "level": "ground",
      "at": 3.5,
      "width": 0.91,
-     "height": 1.52,
-     "sill": 0.9,
+     "height": 1.42,
+     "sill": 1.0,
      "lights": 4,
-     "_doc": "the shop's side window over the waiting chairs (the plan's yard 3.5)"
+     "_doc": "the shop's side window over the waiting chairs (the plan's yard 3.5); its sill over the wainscot's cap (0.9 m: the hotel's bar window's way), the head where it was"
     }
    ],
    "ribbon": true
@@ -518,6 +532,18 @@
     {
      "level": "ground",
      "from": 0.1,
+     "to": 7.37,
+     "finish": "wainscot"
+    },
+    {
+     "level": "ground",
+     "from": 7.37,
+     "to": 9.91,
+     "finish": "boards"
+    },
+    {
+     "level": "ground",
+     "from": 9.91,
      "to": 12.09,
      "finish": "boards"
     },
@@ -566,7 +592,7 @@
    "inside": [
     {
      "side": "-",
-     "finish": "boards"
+     "finish": "wainscot"
     },
     {
      "side": "+",
@@ -602,7 +628,7 @@
    "inside": [
     {
      "side": "-",
-     "finish": "boards"
+     "finish": "wainscot"
     },
     {
      "side": "+",
@@ -610,7 +636,7 @@
     }
    ],
    "openings": [],
-   "_doc": "the stair's box: boards on studs along its open side, floor to his floor's joists, the outer stringer nailed to them (as the inner one to the shop's back wall); open at the foot, by the passage door (Hodgson's 'box stairs', a shop's and a cottage's)"
+   "_doc": "the stair's box: boards on studs along its open side, floor to his floor's joists, wainscoted as the shop's walls (its dado, cap and skirting the trim the critic's round 1 found missing), the outer stringer nailed to them (as the inner one to the shop's back wall); open at the foot, by the passage door (Hodgson's 'box stairs', a shop's and a cottage's)"
   },
   {
    "id": "passage_w",
@@ -928,15 +954,15 @@
    "use": "work",
    "who": "barber",
    "at": [
-    5.35,
+    5.1,
     1.0,
-    6.6
+    5.95
    ],
    "look": [
     5.9,
-    6.6
+    5.95
    ],
-   "_doc": "at the washstand's spot (the plan's (0.36, 6.6), the stand itself #2047's)"
+   "_doc": "before the washstand (#2060: the stand 0.65 m nearer the front than the plan's z 6.6, where the stair box's end left a man 0.4 m to stand in)"
   },
   {
    "id": "bath_1",
@@ -1066,7 +1092,7 @@
     "kit": "reflector_lamp",
     "wall": "alley",
     "level": "ground",
-    "at": 4.84,
+    "at": 4.75,
     "height": 1.75,
     "energy": 1.0,
     "reach": 5.0,
@@ -1117,10 +1143,10 @@
     "energy": 0.9,
     "reach": 5.0,
     "lit": [
-     5,
+     17,
      19
     ],
-    "_doc": "the plan's back 4.2: between the back door and the heater. Unshadowed (the plan's shadows): lit all day, its six shadow passes put the street front over the render budget (4.41 ms at Sean's)"
+    "_doc": "the plan's back 4.2: between the back door and the heater. Unshadowed (the plan's shadows): its six shadow passes put the street front over the render budget (4.41 ms at Sean's). Lit at dusk (the critic's round 1: burning in full sun by its window); the plan's 5 o'clock Saturdays want a second `lit` range (the lighting rig's R2)"
    },
    {
     "room": "his_room",
@@ -1245,6 +1271,46 @@
      "role": "wall"
     },
     "_why": "the stair's treads"
+   },
+   "shop": {
+    "want": {
+     "entry": "painted_pale_tg_green",
+     "age": "few"
+    },
+    "use": {
+     "entry": "fine_walnut_tg",
+     "age": "few",
+     "role": "wall"
+    },
+    "_why": "the shop over its dado: a pale grey-green, darker than his room's cream, the Kochs shops' 'tint'"
+   },
+   "dado": {
+    "use": {
+     "entry": "fine_walnut_tg",
+     "age": "few",
+     "role": "wall"
+    },
+    "_why": "the shop's wainscot to chair height (0.9 m): pine grained and varnished dark as walnut, the common shop's way to the walnut of its fittings; boots and chair backs scuff it"
+   },
+   "wash": {
+    "want": {
+     "entry": "painted_white_wide",
+     "age": "few"
+    },
+    "use": {
+     "entry": "fine_walnut_tg",
+     "age": "few",
+     "role": "wall"
+    },
+    "_why": "the baths and the passage limewashed on wide plain boards (whitewash is what a wet room got, renewed each spring): the steam's"
+   },
+   "bare": {
+    "use": {
+     "entry": "rough_pine_batten",
+     "age": "few",
+     "role": "wall"
+    },
+    "_why": "the heater room's boards left bare and sawn, coal-dusted: a back room nobody sees"
    }
   },
   "surfaces": [
@@ -1295,6 +1361,70 @@
    [
     "lane/door_",
     "trim"
+   ],
+   [
+    "/wainscot",
+    "dado"
+   ],
+   [
+    "yard/in_ground/s1/",
+    "wash"
+   ],
+   [
+    "yard/in_ground/s2/",
+    "bare"
+   ],
+   [
+    "alley/in_ground/s1/",
+    "wash"
+   ],
+   [
+    "alley/in_ground/s2/",
+    "bare"
+   ],
+   [
+    "back/in_ground",
+    "bare"
+   ],
+   [
+    "heater_front/p/",
+    "bare"
+   ],
+   [
+    "heater_front/m/",
+    "wash"
+   ],
+   [
+    "shop_back/p/",
+    "wash"
+   ],
+   [
+    "passage_w/",
+    "wash"
+   ],
+   [
+    "baths/",
+    "wash"
+   ],
+   [
+    "shop_back/m/",
+    "shop"
+   ],
+   [
+    "stair_box/m/",
+    "shop"
+   ],
+   [
+    "front/in_ground",
+    "shop"
+   ],
+   [
+    "yard/in_ground/",
+    "shop"
+   ],
+   [
+    "alley/in_ground/",
+    "shop"
    ],
    [
     "/in_ground/",
@@ -1382,7 +1512,7 @@
   }
  },
  "dressing": {
-  "_doc": "#2049: the plan's set list (docs/briefs/buildings/barber-plan.md), the kit's props placed by the building's own build (SpecBuilding._dressing, PropDressing; [x, y over the ground floor, z] in this spec's space, `facing` (a prop faces +Z)). `waiting`: the plan's new props #2047's review sent back to be fixed (the chairs, the cases, the mug case, the washstand) at their spots, read by nothing until they come into the kit; the next step moves each into a batch. Small things on them (razors, mugs, bottles, strops, hone, towels on the marble, the till) go with them.",
+  "_doc": "#2049: the plan's set list (docs/briefs/buildings/barber-plan.md), the kit's props placed by the building's own build (SpecBuilding._dressing, PropDressing; [x, y over the ground floor, z] in this spec's space, `facing` (a prop faces +Z)). #2060: #2047's fixed pieces (the chairs, the cases, the mug case, the washstand) in B1 with what goes on them (razors, hone, strops, mugs, bottles); `waiting` is empty.",
   "batches": {
    "B1": [
     {
@@ -1568,7 +1698,7 @@
      "at": [
       5.95,
       1.25,
-      5.95
+      6.55
      ],
      "facing": 270,
      "use": "hung by the washstand's spot (the stand is #2047's): on a nail in the alley wall's boards"
@@ -1623,6 +1753,13 @@
      "use": "cold water to temper the bath, by the tub's foot"
     },
     {
+     "id": "towel_b1",
+     "kit": "hand_towel",
+     "cloth_over": "pegs_b1",
+     "over": "peg4",
+     "use": "the bath towel on the end peg, clear of his coat (the plan's 'towel on the pegs'; the critic's round 1, (3))"
+    },
+    {
      "id": "mat_2",
      "kit": "slat_mat",
      "at": [
@@ -1672,15 +1809,22 @@
      "use": "cold water, by the tub's foot"
     },
     {
+     "id": "towel_b2",
+     "kit": "hand_towel",
+     "cloth_over": "pegs_b2",
+     "over": "peg0",
+     "use": "the bath towel on the pegs"
+    },
+    {
      "id": "shelf",
      "kit": "linen_shelf",
      "at": [
       2.4,
-      1.6,
+      1.25,
       10.12
      ],
      "facing": 0,
-     "use": "towels drying and folded, on the bath rooms' wall between the two doors (the plan's east wall: in both doors' way)"
+     "use": "towels drying and folded, on the bath rooms' wall between the two doors (the plan's east wall: in both doors' way), at hand height (the critic's round 1: at 1.6 m it was over a man's eyes and read as floating)"
     },
     {
      "id": "linen_1",
@@ -1901,77 +2045,364 @@
      ],
      "facing": 0,
      "use": "the water wagon fills it"
+    },
+    {
+     "id": "chair_1",
+     "kit": "barber_chair",
+     "at": [
+      4.75,
+      0.0,
+      1.8
+     ],
+     "facing": 90,
+     "use": "the first chair (A8: Harlan wakes in it)"
+    },
+    {
+     "id": "chair_2",
+     "kit": "barber_chair",
+     "at": [
+      4.75,
+      0.0,
+      3.95
+     ],
+     "facing": 90,
+     "use": "the second chair"
+    },
+    {
+     "id": "case_1",
+     "kit": "dressing_case",
+     "at": [
+      5.81,
+      0.0,
+      1.8
+     ],
+     "facing": 270,
+     "use": "the first chair's back-bar and mirror: razors, hone, bottles, towels and the till's drawer"
+    },
+    {
+     "id": "case_2",
+     "kit": "dressing_case",
+     "at": [
+      5.81,
+      0.0,
+      3.95
+     ],
+     "facing": 270,
+     "use": "the second's"
+    },
+    {
+     "id": "washstand",
+     "kit": "barber_washstand",
+     "at": [
+      5.74,
+      0.0,
+      5.95
+     ],
+     "facing": 270,
+     "use": "hot and cold for the shave (the plan's z 6.6: the stair box's end shut its man in; the towel by it is placed)"
+    },
+    {
+     "id": "mug_case",
+     "kit": "mug_case",
+     "at": [
+      5.91,
+      1.4,
+      5.2
+     ],
+     "facing": 270,
+     "use": "the regulars' mugs, 16 of 20 holes, hung on its two nails on the alley wall by the washstand (its middle 1.40 m up: the lab's, #2055)"
+    },
+    {
+     "id": "hone_1",
+     "kit": "hone",
+     "at": [
+      5.68,
+      0.866,
+      1.55
+     ],
+     "facing": 270,
+     "use": "the first case's water hone"
+    },
+    {
+     "id": "razor_1",
+     "kit": "razor",
+     "at": [
+      5.66,
+      0.872,
+      1.95
+     ],
+     "facing": 280
+    },
+    {
+     "id": "razor_2",
+     "kit": "razor",
+     "at": [
+      5.74,
+      0.872,
+      2.08
+     ],
+     "facing": 255
+    },
+    {
+     "id": "mug_1",
+     "kit": "shaving_mug",
+     "at": [
+      5.69,
+      0.866,
+      2.22
+     ],
+     "facing": 300,
+     "use": "the morning's two regulars' mugs out on the marble"
+    },
+    {
+     "id": "razor_3",
+     "kit": "razor",
+     "at": [
+      5.76,
+      0.872,
+      4.1
+     ],
+     "facing": 260
+    },
+    {
+     "id": "razor_4",
+     "kit": "razor",
+     "at": [
+      5.67,
+      0.872,
+      3.72
+     ],
+     "facing": 95
+    },
+    {
+     "id": "mug_2",
+     "kit": "shaving_mug",
+     "at": [
+      5.7,
+      0.866,
+      3.55
+     ],
+     "facing": 240
+    },
+    {
+     "id": "strop_1",
+     "kit": "strop",
+     "at": [
+      5.66,
+      0.873,
+      4.52
+     ],
+     "facing": 180,
+     "roll": 90,
+     "use": "the swing strop, put down on the marble between shaves"
+    },
+    {
+     "id": "case_1_bottle_1",
+     "kit": "medicine_bottle",
+     "variant": 0,
+     "at": [
+      5.9,
+      1.081,
+      1.365
+     ],
+     "facing": 270
+    },
+    {
+     "id": "case_1_bottle_2",
+     "kit": "medicine_bottle",
+     "variant": 1,
+     "at": [
+      5.9,
+      1.081,
+      2.235
+     ],
+     "facing": 270
+    },
+    {
+     "id": "case_2_bottle_1",
+     "kit": "medicine_bottle",
+     "variant": 2,
+     "at": [
+      5.9,
+      1.081,
+      3.515
+     ],
+     "facing": 270
+    },
+    {
+     "id": "case_2_bottle_2",
+     "kit": "medicine_bottle",
+     "variant": 3,
+     "at": [
+      5.9,
+      1.081,
+      4.385
+     ],
+     "facing": 270
+    },
+    {
+     "id": "case_mug_01",
+     "kit": "shaving_mug",
+     "at": [
+      5.8,
+      0.895,
+      4.993
+     ],
+     "facing": 270
+    },
+    {
+     "id": "case_mug_02",
+     "kit": "shaving_mug",
+     "at": [
+      5.8,
+      0.895,
+      5.131
+     ],
+     "facing": 270
+    },
+    {
+     "id": "case_mug_03",
+     "kit": "shaving_mug",
+     "at": [
+      5.8,
+      0.895,
+      5.269
+     ],
+     "facing": 270
+    },
+    {
+     "id": "case_mug_04",
+     "kit": "shaving_mug",
+     "at": [
+      5.8,
+      0.895,
+      5.407
+     ],
+     "facing": 270
+    },
+    {
+     "id": "case_mug_05",
+     "kit": "shaving_mug",
+     "at": [
+      5.8,
+      1.054,
+      4.993
+     ],
+     "facing": 270
+    },
+    {
+     "id": "case_mug_06",
+     "kit": "shaving_mug",
+     "at": [
+      5.8,
+      1.054,
+      5.131
+     ],
+     "facing": 270
+    },
+    {
+     "id": "case_mug_07",
+     "kit": "shaving_mug",
+     "at": [
+      5.8,
+      1.054,
+      5.407
+     ],
+     "facing": 270
+    },
+    {
+     "id": "case_mug_08",
+     "kit": "shaving_mug",
+     "at": [
+      5.8,
+      1.213,
+      5.131
+     ],
+     "facing": 270
+    },
+    {
+     "id": "case_mug_09",
+     "kit": "shaving_mug",
+     "at": [
+      5.8,
+      1.213,
+      5.269
+     ],
+     "facing": 270
+    },
+    {
+     "id": "case_mug_10",
+     "kit": "shaving_mug",
+     "at": [
+      5.8,
+      1.213,
+      5.407
+     ],
+     "facing": 270
+    },
+    {
+     "id": "case_mug_11",
+     "kit": "shaving_mug",
+     "at": [
+      5.8,
+      1.372,
+      4.993
+     ],
+     "facing": 270
+    },
+    {
+     "id": "case_mug_12",
+     "kit": "shaving_mug",
+     "at": [
+      5.8,
+      1.372,
+      5.131
+     ],
+     "facing": 270
+    },
+    {
+     "id": "case_mug_13",
+     "kit": "shaving_mug",
+     "at": [
+      5.8,
+      1.372,
+      5.269
+     ],
+     "facing": 270
+    },
+    {
+     "id": "case_mug_14",
+     "kit": "shaving_mug",
+     "at": [
+      5.8,
+      1.531,
+      4.993
+     ],
+     "facing": 270
+    },
+    {
+     "id": "case_mug_15",
+     "kit": "shaving_mug",
+     "at": [
+      5.8,
+      1.531,
+      5.269
+     ],
+     "facing": 270
+    },
+    {
+     "id": "case_mug_16",
+     "kit": "shaving_mug",
+     "at": [
+      5.8,
+      1.531,
+      5.407
+     ],
+     "facing": 270
     }
    ]
   },
-  "waiting": [
-   {
-    "id": "chair_1",
-    "kit": "barber_chair",
-    "at": [
-     4.75,
-     0.0,
-     1.8
-    ],
-    "facing": 90,
-    "use": "the first chair (A8: Harlan wakes in it)"
-   },
-   {
-    "id": "chair_2",
-    "kit": "barber_chair",
-    "at": [
-     4.75,
-     0.0,
-     3.95
-    ],
-    "facing": 90,
-    "use": "the second chair"
-   },
-   {
-    "id": "case_1",
-    "kit": "dressing_case",
-    "at": [
-     5.81,
-     0.0,
-     1.8
-    ],
-    "facing": 270,
-    "use": "the first chair's back-bar and mirror: razors, hone, bottles, towels and the till's drawer"
-   },
-   {
-    "id": "case_2",
-    "kit": "dressing_case",
-    "at": [
-     5.81,
-     0.0,
-     3.95
-    ],
-    "facing": 270,
-    "use": "the second's"
-   },
-   {
-    "id": "mug_case",
-    "kit": "mug_case",
-    "at": [
-     5.91,
-     0.0,
-     5.4
-    ],
-    "facing": 270,
-    "use": "the regulars' mugs, 16 of 20 holes"
-   },
-   {
-    "id": "washstand",
-    "kit": "barber_washstand",
-    "at": [
-     5.74,
-     0.0,
-     6.6
-    ],
-    "facing": 270,
-    "use": "hot and cold for the shave; the towel by it is placed"
-   }
-  ]
+  "waiting": []
  },
  "furniture": [],
  "fixtures": [],
