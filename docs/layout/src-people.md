@@ -605,7 +605,8 @@ free plot, `_claim_plot`), name, born, died, with (`buried_with`: his card's poc
   higher than the one he's saying isn't said (a scene's, a reaction's and an answer to you cut their own kind; a cry of pain or fright, the keys in `cuts`, cuts anything). A scene's man
   (`in_scene`: a SceneHold's cast, `Speech.claim(men)` till `release`, or `scene_keeps_s` after a scene's line of
   his) says no happening's or ambient line, but the keys in `cast_keeps` (his table's talk). A line waiting past
-  `keep_s` (by tier, from `born`) is dropped.
+  `keep_s` (by tier, from `born`) is dropped. `tiers` in the data gives a key another tier than its system's (the
+  townsfolk's reactions to your deeds are answers to you); `Speech.settle()` ends every line (a clock jump).
 - **The watch** (`SpeechWatch.new()` ... `stop()`): listens to both signals and judges each line itself: `round`
   (not from Speech), `dead`, `out`, `absent` (these four are `faults()`: a test's or the soak's failure), `stacked`,
   `repeat_man`, `repeat_any`, keys said `too_often()`, the catalogue's keys `never_said()`, and what Speech stopped

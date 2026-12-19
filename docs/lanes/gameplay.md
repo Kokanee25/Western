@@ -31,7 +31,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   The screen against what's so (#2010-#2057: `test_no_justice_{screen_truth,screen_says,down_truth,out_cold}.gd`).
   Open: the next playtest must get Joe knocked down (untested); a burst door still in the way (pushed back, #2057,
   unseen in a game); C8; words PROPOSED. After slice: Kett's "they're dead, ain't they" with his men alive (a `needs`
-  for #2075), the brow line, kick hint flicker, no shot at an unarmed deputy, Joe shooting downed men, the ~12 m throw.
+  for #2070), the brow line, kick hint flicker, no shot at an unarmed deputy, Joe shooting downed men, the ~12 m throw.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
@@ -39,9 +39,10 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Speech** (#2056; `Speech`, `SpeechWatch`, `config/speech.json`; LAYOUT "src/people"): every line goes through
   `Speech.say` (the gate: the speaker there, alive, awake, and the line's `needs`; the director: scene > violence >
   your word > happenings > ambient, one thing at a time, a scene's cast the scene's, late lines dropped). The soak
-  reports the lines (`--speech=off`: as before). Open (#2075): most lines have no `needs` yet; the hideout and the
+  reports the lines (`--speech=off`: as before). Open (#2070): most lines have no `needs` yet; the hideout and the
   funeral don't `claim` their cast. Traps: a new speaking path calls `Speech.say` with a tier and a key
-  (`test_speech.gd` fails an emit of the signals); a line not said is in `Speech.refused` with why.
+  (`test_speech.gd` fails an emit of the signals); a line not said is in `Speech.refused` with why; a test forcing
+  two lines from one man in a few frames loses the second (wait `Speech.seconds_of`, or `Speech.settle()`).
 - **Small happenings** (#993, #2038; `TownHappenings`, `TownTrouble`, `QuickWord`; LAYOUT "src/people"): a dispute, a
   theft, pestering at the bar, a fist fight (at most two an evening); T the quick word, the man's answer from his mind.
   Trap: they stand aside (`stand_aside`) for any scene, No Law's first night and a sleep; G sat at cards is the table's.
