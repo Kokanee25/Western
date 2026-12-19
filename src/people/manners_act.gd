@@ -263,7 +263,7 @@ func _say(id: String) -> void:
 	if barks != null:  # nobody hears the same words twice in a town day (#1426)
 		text = barks.words_said(String(man.person_id), id, seed, manners.folk.town_day())
 	if text != "":
-		brain.say_line(text, {"tier": Speech.Tier.PLAYER, "key": id})
+		brain.say_line(text, {"tier": Speech.Tier.PLAYER, "key": id, "to": actor})
 		manners.folk.heard.append([String(man.person_id), id, text])
 
 

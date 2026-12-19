@@ -114,6 +114,8 @@ func _cast() -> void:
 	for id: String in want:
 		if taken.has(id) or not _can_come(id) or spots.is_empty() or mourners.size() >= most:
 			continue
+		if not stages.knows(StringName(id), dead):
+			continue  # (#1991: a mourner only mourns a death he knows of)
 		taken[id] = true
 		var m := {"id": id, "how": "day", "spot": spots.pop_front()}
 		if kin == 0 and not nobody:

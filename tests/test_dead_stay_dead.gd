@@ -95,6 +95,12 @@ func test_a_townsman_killed_at_noon_is_kept_coffined_and_buried() -> void:
 	check(f.stages.bodies.has(String(id)), "his body kept at the shop, not freed")
 	check(StoryState.has_fact("burial_due.townsman"), "his burial's day set")
 	check_eq(int(StoryState.get_fact("burial_due.townsman", 0)), 4, "buried two days on")
+	# (#1991) One who neither saw him nor was told says nothing of him that night; by the next day the town knows.
+	if f.news:
+		f.news.versions.erase(&"barber")
+		check(f.stages.knows(&"loudmouth", "townsman"), "the man who found him knows")
+		check(not f.stages.knows(&"barber", "townsman"), "the barber, not told, doesn't know yet")
+		check(f.stages.mention(&"barber").is_empty(), "so he doesn't speak of him")
 	# The next evening: in his coffin, in the window (nobody else in it).
 	await _at(3, 18.5, 60 * 2)
 	check_eq(BodyStages.stage_of("townsman"), "window", "in his coffin in the window the next evening")

@@ -643,7 +643,7 @@ func _room_step(p: Player, delta: float) -> void:
 				if answer == "shake" and voice == "clear" and bool(StoryState.get_fact("sheriff.shook", false)):
 					beat = "shake_twice"
 			var text := line(beat, String(b[2]))
-			_say(who, text)
+			_say(who, text, wife if beat in TO_HER else null)
 			if beat == "oath":
 				_early_from = true
 				gesture = HeadGesture.new()
@@ -767,11 +767,17 @@ func _pace() -> float:
 	return clampf(float(opts.get("pace", 1.0)), 0.05, 4.0)
 
 
-func _say(who: Variant, text: String) -> void:
+## The beats said to the widow (#2080: the doctor's "He's gone, ma'am", her `to`).
+const TO_HER := ["gone"]
+
+
+func _say(who: Variant, text: String, to: Node = null) -> void:
 	if text == "" or not is_instance_valid(who):
 		return  # (untyped: a freed man passed here is skipped, not a script error each frame: #2001)
 	var man := who as HumanBody
-	speak(man, text)
+	if not speak(man, text, to):
+		_note("%s (not said): %s" % [man.person_id, text])
+		return
 	_note("%s: %s" % [man.person_id, text])
 
 
