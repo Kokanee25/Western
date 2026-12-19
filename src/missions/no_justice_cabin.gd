@@ -254,6 +254,8 @@ func _physics_process(delta: float) -> void:
 	_warning_step()
 	if state in [&"horses", &"after", &"closing"]:
 		joe_clear_doorway(p, delta)
+		if _joe_clearing <= 0.0:
+			joe_out_step(p, delta)
 	match state:
 		&"barred":
 			_barred_step(p)
@@ -322,6 +324,11 @@ func _physics_process(delta: float) -> void:
 func _barred_step(p: Player) -> void:
 	door_leaf()  # (hung as a door the boot finds: PlayerShove.door_leaf_of)
 	_door_was_open = _door_was_open or door_open()
+	# The way in open, however it came open (#2083, the #2065 playtest: kicked in, and "Go in" never said): said once.
+	if door_open() and not _go_in_told:
+		_go_in_told = true
+		_open_told_t = t
+		prompt(String(_prompts().get("door_open", "The door's open. Go in.")), 4.0)
 	var off := _flat(p.global_position, hideout._shack_door(0.0))
 	# (#1874, 6.9) Joe first, as it's gone quiet: what's to do.
 	if not _spoken.has("joe_barred") and kicks == 0 and _flat(p.global_position, joe.global_position) < float(data.get("joe_says_m", 30.0)):
@@ -359,13 +366,35 @@ func _barred_step(p: Player) -> void:
 ## Where the shack's door is from you, in words: in front of the shack, which way you'd turn and how
 ## far; off the front, that it's round the front and which way that is (#1865).
 func door_where(p: Player) -> String:
-	var door := hideout._shack_door(0.0)
-	var to := door - p.global_position
-	to.y = 0.0
-	var dir := dir_words(p, door)
+	var way := way_words(p, hideout._shack_door(0.0), _door_dir)
+	_door_dir = String(way.dir)
 	var w: Dictionary = _prompts().get("door_where", {})
 	var key := "front" if on_the_front(p.global_position) else "round"
-	return String(w.get(key, "{dir}")).format({"dir": dir, "m": maxi(roundi(to.length()), 1)})
+	return String(w.get(key, "{dir}")).format(way)
+
+
+var _door_dir := ""
+
+
+## The door's line kept true while it's up (#2083, the #2065 playtest: "59 m off" at 19 m, "4 m off" in its jamb):
+## its words as you are now, each `live_s`; down once you're at the door (its F hint's there) or it's open.
+func _door_line_step(p: Player, delta: float) -> void:
+	_door_live_t += delta
+	if _door_live_t < float(data.get("live_s", 0.25)) or live_text("door") == "":
+		return
+	_door_live_t = 0.0
+	if door_open() or _flat(p.global_position, hideout._shack_door(0.0)) < float(data.get("door_here_m", 1.5)):
+		live_line("door", "")
+		return
+	live_line("door", _door_text)
+
+
+var _door_live_t := 0.0
+## The door line's words (`door`'s or `door_again`'s, {where} filled each time).
+var _door_text: String:
+	get:
+		return String(_prompts().get(_door_key, "")).format({"where": door_where(player())})
+var _door_key := "door"
 
 
 ## Which way `at` is from where you face: ahead of you, behind you, to your right or left.
@@ -378,7 +407,46 @@ static func dir_words(p: Player, at: Vector3) -> String:
 	var right := basis.x
 	right.y = 0.0
 	var ang := rad_to_deg(atan2(to.dot(right.normalized()), to.dot(fwd.normalized())))
-	return "ahead of you" if absf(ang) < 35.0 else "behind you" if absf(ang) > 145.0 else "to your right" if ang > 0.0 else "to your left"
+	return dir_of_angle(ang)
+
+
+static func dir_of_angle(ang: float, slack := 0.0, prev := "") -> String:
+	var a := absf(ang)
+	# (#2083: kept as it was said till it's `slack` degrees past the edge, so a look round doesn't flip it each frame.)
+	match prev:
+		"ahead of you":
+			if a < 35.0 + slack:
+				return prev
+		"behind you":
+			if a > 145.0 - slack:
+				return prev
+		"to your right":
+			if ang > 0.0 and a >= 35.0 - slack and a <= 145.0 + slack:
+				return prev
+		"to your left":
+			if ang < 0.0 and a >= 35.0 - slack and a <= 145.0 + slack:
+				return prev
+	return "ahead of you" if a < 35.0 else "behind you" if a > 145.0 else "to your right" if ang > 0.0 else "to your left"
+
+
+## The way to `at` as a live line says it (#2083, the #2065 playtest: the picket line's 11, 7, 18, 5 m and its side
+## flipping while you stood): {"m": metres, "dir": words}; the side kept as it was said (`prev`) till it's `steady_deg`
+## past its edge, the metres whole under 10 and to the nearest 5 past it.
+static func way_words(p: Player, at: Vector3, prev_dir := "", steady_deg := 12.0) -> Dictionary:
+	var to := at - p.global_position
+	to.y = 0.0
+	var basis := p.camera.global_basis if p.camera else p.global_basis
+	var fwd := -basis.z
+	fwd.y = 0.0
+	var right := basis.x
+	right.y = 0.0
+	var ang := rad_to_deg(atan2(to.dot(right.normalized()), to.dot(fwd.normalized())))
+	return {"m": steady_m(to.length()), "dir": dir_of_angle(ang, steady_deg, prev_dir)}
+
+
+## Metres as a hint says them: whole under 10 (at least 1), to the nearest 5 past it.
+static func steady_m(m: float) -> int:
+	return maxi(roundi(m), 1) if m < 10.0 else roundi(m / 5.0) * 5
 
 
 ## Your crosshair on the shack's door (its leaf, from the front), within `door_hint_m`.
@@ -417,7 +485,8 @@ func on_the_front(at: Vector3) -> bool:
 func _tell_door(p: Player, which: String, seconds: float) -> void:
 	door_tells += 1
 	_door_told_t = t
-	prompt(String(_prompts().get(which, "")).format({"where": door_where(p)}), seconds)
+	_door_key = which
+	prompt_live("door", String(_prompts().get(which, "")).format({"where": door_where(p)}), seconds)
 	_note("the door's where told (%d): %s" % [door_tells, door_where(p)])
 	if joe_down() or joe_brain == null or joe_brain.turned:
 		return
@@ -493,13 +562,15 @@ func _on_kick(info: Dictionary) -> void:
 		return
 	var p := player()
 	forced_by = "kick"
-	prompt(String(_prompts().get("gives", "")), 3.0)  # (over the kick's own "it holds")
+	prompt(String(_prompts().get("gives", "")), 3.0)  # (over the kick's own "it holds"; it says "Go in": #2083)
+	_go_in_told = true
 	_door_was_open = true
 	Events.noise.emit(hideout._shack_door(0.0), 30.0, &"crash", p)
 	_note("the door gives: %s" % [leaf.kick.how if leaf and leaf.kick else {}])
 
 
 var _open_told_t := -INF
+var _go_in_told := false
 ## The door open as of the last kick or tick (a kick at the doorway after that isn't the one that gave it).
 var _door_was_open := false
 
@@ -593,6 +664,7 @@ func _wrong_wall(at: Vector3) -> void:
 ## you; his gun put up.
 func _surrender() -> void:
 	_surrendered = true
+	live_line("door", "")
 	_say_once(kett, "surrender")
 	kett.face(player().camera.global_position)
 	_next_t = t + _gap(line_preview("surrender"))
@@ -969,6 +1041,8 @@ func _kett_out_cold_step(_p: Player) -> void:
 			or NoJusticeHideout.dies_within(kett, float(data.get("kett_dying_s", 60.0)) * 3.0)):
 		key = "kett_out_cold_inside" if _hands().only_inside() else "kett_out_cold_bleeding"
 		kett.set_meta(&"dying_told", true)
+	if key == "kett_out_cold" and kett.has_meta(&"out_cold_told"):
+		return  # (said in the fight as he went under: #2083)
 	prompt(String(_prompts().get(key, "Kett's out cold.")), 6.0)
 	_note("Kett out cold: told (%s)" % key)
 
@@ -1409,6 +1483,8 @@ func _aid_step(p: Player, delta: float) -> void:
 	if not joe_down():
 		aid_s = 0.0
 		_joe_down_s = 0.0
+		if _joe_down_said:
+			live_line("joe_down", "")
 		_joe_down_said = false
 		return
 	_joe_down_s += delta
@@ -1422,10 +1498,19 @@ func _aid_step(p: Player, delta: float) -> void:
 	if not _joe_down_said and joe_down_for_aid():
 		_joe_down_said = true
 		_aid_told_t = t
-		prompt(NoJusticeHideout.joe_down_far_line(String(_prompts().get("joe_down_far", "")), p, joe), 5.0)
+		var w := NoJusticeHideout.joe_down_words(_prompts(), p, joe)
+		_joe_down_dir = w[1]
+		prompt_live("joe_down", w[0], 5.0)
+	elif _joe_down_said:
+		_joe_live_t += delta
+		if _joe_live_t >= float(data.get("live_s", 0.25)) and live_text("joe_down") != "":
+			_joe_live_t = 0.0
+			var lw := NoJusticeHideout.joe_down_words(_prompts(), p, joe, _joe_down_dir)
+			_joe_down_dir = lw[1]
+			live_line("joe_down", lw[0])
 	if near and not aided and joe_down_for_aid() and t - _aid_told_t > float(data.get("aid_told_every_s", 12.0)):
 		_aid_told_t = t
-		prompt(String(_prompts().get("joe_down", "Joe's down. Kneel by his wound and hold E.")), 4.0)
+		prompt_live("joe_down", NoJusticeHideout.joe_down_words(_prompts(), p, joe, _joe_down_dir)[0], 4.0)
 	var tap_s := p.tuning.carry_tap_s if p.tuning else 0.35
 	var holding := p.input_enabled and Input.is_action_pressed(&"interact") and _by_joe(p) \
 			and (p.carry == null or not p.carry.carrying())
@@ -1443,6 +1528,8 @@ func _aid_step(p: Player, delta: float) -> void:
 
 var _aid_e := 0.0
 var _joe_down_said := false
+var _joe_down_dir := ""
+var _joe_live_t := 0.0
 
 
 func _bind_joe() -> void:
@@ -1460,8 +1547,11 @@ func _bind_joe() -> void:
 	_joe_still = 0.0
 	_joe_best = INF
 	_joe_way_t = 0.0
+	live_line("joe_down", "")
+	var words := NoJusticeHideout.joe_bound_words(_prompts(), joe, "", "joe_bound")
+	if words != "":
+		prompt(words, 3.5)  # (#2083: true to his bleeding and his wits)
 	if not ph.can_stand():
-		prompt(String(_prompts().get("joe_bound", "Bound up. He can't stand yet.")), 3.0)
 		_say_once(joe, "joe_minute")  # (#1874, 6.12)
 		joe_up_at = t + float(data.get("joe_up_s", 70.0)) * _pace()
 	_note("Joe's wounds bound (%s); can stand: %s" % [", ".join(segs.keys().map(func(k: StringName) -> String: return String(k))), ph.can_stand()])
@@ -1748,14 +1838,25 @@ func gang_horses_ours(on: bool) -> void:
 
 func _tell_horses(seconds: float, strayed := false) -> void:
 	var p := player()
-	var at := horses_near(p.global_position)
-	var m := roundi(_flat(p.global_position, at))
-	_horses_told_m = float(m)
+	_horses_told_m = _flat(p.global_position, horses_near(p.global_position))
 	_horses_quiet_t = 0.0
+	_horses_strayed = strayed
+	prompt_live("horses", horses_text(p), seconds)
+
+
+## The way to the horses as you are now (#2083: kept true while it's up, `horses_way_step`).
+func horses_text(p: Player) -> String:
+	var way := way_words(p, horses_near(p.global_position), _horses_dir)
+	_horses_dir = String(way.dir)
 	# On your shoulder, or down and can't come, he's carried, not walked (#2007: "Walk Kett down" said over your shoulder).
 	var carried := (p.carry != null and p.carry.carrying(kett)) or (kett.physiology.alive and _kett_cant_come())
-	var said := String(_prompts().get("horses_strayed" if strayed else "horses_carry" if carried else "horses", ""))
-	prompt(said.replace("{m}", str(m)).replace("{dir}", dir_words(p, at)), seconds)
+	var said := String(_prompts().get("horses_strayed" if _horses_strayed else "horses_carry" if carried else "horses", ""))
+	return said.replace("{m}", str(way.m)).replace("{dir}", String(way.dir))
+
+
+var _horses_dir := ""
+var _horses_strayed := false
+var _horses_live_t := 0.0
 
 
 ## How far the horses were when the way to them was last said (m), and the screen's empty time since (s).
@@ -1772,6 +1873,14 @@ func horses_way_step(p: Player, delta: float) -> void:
 	if m > _horses_told_m + float(hd.get("strayed_m", 15.0)):
 		_tell_horses(5.0, true)
 		return
+	# Up: its words kept true as you go (#2083); back on the way again, no longer "Wrong way".
+	_horses_live_t += delta
+	if live_text("horses") != "" and _horses_live_t >= float(data.get("live_s", 0.25)):
+		_horses_live_t = 0.0
+		if _horses_strayed and m < _horses_told_m - 2.0:
+			_horses_strayed = false
+		_horses_told_m = minf(_horses_told_m, m)
+		live_line("horses", horses_text(p))
 	if p.wounds == null or p.wounds.line_left_s() > 0.0:
 		_horses_quiet_t = 0.0
 		return
@@ -1818,8 +1927,117 @@ func _horses_step(p: Player, delta: float) -> void:
 		return
 	if _kett_holds_the_ride(p, delta):
 		return
+	if _joe_holds_the_ride(p, delta):
+		return
 	again_done("joe_horses")
 	_ride_back()
+
+
+## Joe up but not with you at the horses (#2083, the #2065 playtest: Joe stood in the shack's doorway 300 s, "Joe rides
+## home with you" up, and nothing said why no ride came): the ride waits `joe_wait_s` (x pace) for him, the screen
+## saying so and where he is; then it goes, the card saying he caught you up (`arrest_behind`). True while it waits.
+func _joe_holds_the_ride(p: Player, delta: float) -> bool:
+	if joe_rides() != "" or joe_brain == null or joe_brain.turned or joe_with_you(p):
+		live_line("joe_wait", "")
+		return false
+	_joe_wait_s += delta
+	if _joe_wait_s > float(data.get("joe_wait_s", 45.0)) * _pace():
+		live_line("joe_wait", "")
+		_note("the ride goes without Joe by you (%.0f m off)" % _flat(joe.global_position, p.global_position))
+		return false
+	var text := joe_wait_text(p)
+	if not live_line("joe_wait", text):
+		prompt_live("joe_wait", text, 6.0)
+	return true
+
+
+var _joe_wait_s := 0.0
+var _joe_wait_dir := ""
+
+
+## "Waiting on Joe: he's 24 m behind you." as you are now.
+func joe_wait_text(p: Player) -> String:
+	var way := way_words(p, joe.global_position, _joe_wait_dir)
+	_joe_wait_dir = String(way.dir)
+	return String(_prompts().get("joe_wait", "Waiting on Joe: he's {m} m {dir}. The ride goes when he's with you.")) \
+			.replace("{m}", str(way.m)).replace("{dir}", String(way.dir))
+
+
+## Joe with you for the ride: up, and within `joe_with_m`.
+func joe_with_you(p: Player) -> bool:
+	return joe != null and is_instance_valid(joe) and _flat(joe.global_position, p.global_position) <= float(data.get("joe_with_m", 10.0))
+
+
+## Joe up in the shack (or its doorway) with you out of it (#2083, the #2065 playtest: after the arrest he stood just
+## inside the door 300 s; his brain's follow walks straight at you, into the front wall, and the town's ways don't know
+## the shack): the act walks him out, along the lane from the storeroom, to the doorway, over the sill and out
+## `joe_out_m` before the door; then he's his own man again. True while it walks him.
+func joe_out_step(p: Player, delta: float) -> bool:
+	var inside := hideout.in_shack(joe.global_position) or _in_doorway(joe.global_position)
+	# (Once you're clear of the door: not into you as you carry Kett out.)
+	var you_clear := not hideout.in_shack(p.global_position) and not _in_doorway(p.global_position) \
+			and _flat(p.global_position, hideout._shack_door(0.0)) > float(data.get("joe_out_after_m", 3.5))
+	if joe_down() or not joe.physiology.is_conscious() or joe_brain == null or joe_brain.turned \
+			or not you_clear and _joe_out.is_empty() or (not inside and _joe_out.is_empty()):
+		if not _joe_out.is_empty():
+			_joe_out.clear()
+			joe_brain.held = _joe_out_held
+		return false
+	if _joe_out.is_empty():
+		_joe_out = [hideout._shack_door(-0.6), hideout._shack_door(float(data.get("joe_out_m", 1.8))), _joe_out_aside(p)]
+		_joe_out_held = joe_brain.held
+		joe_brain.held = true
+		_joe_out_t = 0.0
+		_note("Joe walked out of the shack")
+	_joe_out_t += delta
+	var speed := float(data.get("joe_walk", 1.1)) * 1.3
+	# From the storeroom, down its lane to the room first.
+	if _lane_step(_joe_out[0], speed, delta):
+		return true
+	while not _joe_out.is_empty() and _flat(joe.global_position, _joe_out[0]) < 0.35:
+		_joe_out.pop_front()
+	if _joe_out.is_empty() or _joe_out_t > float(data.get("joe_out_most_s", 20.0)):
+		_joe_out.clear()
+		joe_brain.held = _joe_out_held
+		return false
+	_walk(joe, _joe_out[0], speed, delta)
+	_out_over_the_sill(delta)
+	return true
+
+
+var _joe_out: Array[Vector3] = []
+var _joe_out_held := false
+var _joe_out_t := 0.0
+var _out_sill_at := Vector3.INF
+var _out_sill_t := 0.0
+
+
+## Walking out, held on the sill (the broken door's pieces, the step down: his walk stops short of them as it does
+## coming in, `_over_the_wreck`): no further for `wreck_s`, he steps down off it, before the door.
+func _out_over_the_sill(delta: float) -> void:
+	var l := shack.global_transform.affine_inverse() * joe.global_position
+	var on_sill := l.z < 0.9 and l.z > -0.9 and absf(l.x - shack.width * 0.5) < 0.9
+	if not on_sill or joe.global_position.distance_to(_out_sill_at) > 0.08 or _joe_down_a_moment():
+		_out_sill_at = joe.global_position
+		_out_sill_t = 0.0
+		return
+	_out_sill_t += delta
+	if _out_sill_t > float(data.get("wreck_s", 1.5)):
+		_out_sill_t = 0.0
+		var out := hideout._shack_door(1.0)
+		joe.global_position = Vector3(out.x, NoJusticeHideout._ground(out.x, out.z) + 0.05, out.z)
+		_joe_out = [hideout._shack_door(float(data.get("joe_out_m", 1.8))), _joe_out_aside(player())]
+		_note("Joe down off the sill")
+
+
+## Out of the doorway, to the side of it nearer you (`joe_door_out`: [aside, out] m off the door's middle).
+func _joe_out_aside(p: Player) -> Vector3:
+	var out: Array = data.get("joe_door_out", [1.6, 1.8])
+	var dc := shack.door_rect.get_center().x
+	var side := 1.0 if (shack.global_transform.affine_inverse() * p.global_position).x >= dc else -1.0
+	var at := shack.global_transform * Vector3(dc + side * float(out[0]), 0.0, -float(out[1]))
+	at.y = NoJusticeHideout._ground(at.x, at.z)
+	return at
 
 
 var _joe_told_t := -INF
@@ -1957,6 +2175,8 @@ func _kett_aid_step(p: Player, delta: float) -> void:
 	match _hands().step(p, delta, float(data.get("aid_reach_m", 2.0)), float(data.get("aid_s", 5.0))):
 		&"pressing":
 			prompt(String(_prompts().get("kett_pressing", "Pressing on his wound...")), 2.5)
+		&"no_help":
+			prompt(String(_prompts().get("kett_no_help", "It's still bleeding: your hands aren't stopping it.")), 3.5)
 		&"inside":
 			prompt(String(_prompts().get("kett_inside", "")), 4.0)
 		&"bound":
@@ -1990,7 +2210,9 @@ func bind_kett() -> void:
 	kett_aided = true
 	_kett_wont = false
 	var enough := not kett_wont_last()
-	prompt(String(_prompts().get("kett_bound_up" if enough else "kett_bound_not_enough", "")), 3.5)
+	# (#2083: still bleeding outside is said so, not "bound" as if it's stopped.)
+	var still := WoundAid.outside_rate(kett.physiology) > WoundAid.STOPPED_MLS
+	prompt(String(_prompts().get(("kett_bound_up_still" if still else "kett_bound_up") if enough else "kett_bound_not_enough", "")), 3.5)
 	_note("Kett's wounds bound (%s; he'd last the ride: %s)" % [", ".join(segs.map(func(k: StringName) -> String: return String(k))), enough])
 
 
@@ -2226,9 +2448,12 @@ func joe_rides() -> String:
 ## `ride_joe`'s line for the arrest (Kett with you) or the rest.
 func ride_card(card_text: String, arrest: bool) -> String:
 	var how := joe_rides()
+	var rj: Dictionary = data.get("ride_joe", {})
+	if how == "" and arrest and player() != null and not joe_with_you(player()):
+		# (#2083, the #2065 playtest: "between you and Joe" with Joe 24 m off in the shack.)
+		return String(rj.get("arrest_behind", card_text))
 	if how == "":
 		return card_text
-	var rj: Dictionary = data.get("ride_joe", {})
 	var text := String(rj.get(("arrest_" if arrest else "") + how, card_text))
 	return text.replace("{how}", "out cold" if not joe.physiology.is_conscious() else "his legs gone")
 

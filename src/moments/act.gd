@@ -147,6 +147,41 @@ func prompt(text: String, seconds := 2.0, hold := false) -> void:
 		p.wounds.say(text, maxf(seconds, FaceSpeech.read_seconds(text)), hold, true)
 
 
+## A prompt whose words follow the world (#2083, the #2065 playtest: the door's, the picket line's and "Joe's down"
+## distances said once and left up stale): said as `prompt`, under `key`; its older words, if still up, taken down.
+func prompt_live(key: String, text: String, seconds := 2.0) -> void:
+	var p := player()
+	if p == null or p.wounds == null or text == "":
+		return
+	if _live_lines.has(key):
+		p.wounds.retext(String(_live_lines[key]), "")
+	_live_lines[key] = text
+	prompt(text, seconds)
+
+
+## The live prompt `key`'s new words put in its place while it's up ("" takes it down). False once it's gone.
+func live_line(key: String, text: String) -> bool:
+	var p := player()
+	if not _live_lines.has(key) or p == null or p.wounds == null:
+		return false
+	if not p.wounds.retext(String(_live_lines[key]), text):
+		_live_lines.erase(key)
+		return false
+	if text == "":
+		_live_lines.erase(key)
+	else:
+		_live_lines[key] = text
+	return true
+
+
+## The live prompt `key`'s words up now ("" with none).
+func live_text(key: String) -> String:
+	return String(_live_lines.get(key, ""))
+
+
+var _live_lines := {}
+
+
 ## A typed card: the screen goes black with a line for `seconds` (a stand-in for what isn't built:
 ## a ride, a wait, a time later), and at least as long as it takes to read (#1845:
 ## FaceSpeech.read_seconds). `wait`: once read, it stays till a key goes on (CARD_HINT shows then).
