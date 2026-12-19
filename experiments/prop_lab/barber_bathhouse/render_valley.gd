@@ -72,6 +72,8 @@ const IN_BUILDING_VIEWS := {
 	"case_close": [Vector3(4.85, 1.45, 2.4), Vector3(5.7, 0.9, 1.9)],
 	"mugs_wash": [Vector3(3.6, 1.6, 4.4), Vector3(5.9, 1.1, 6.0)],
 	"heater": [Vector3(5.4, 1.6, 10.15), Vector3(2.9, 0.9, 11.7)],
+	# (#2071) The first chair from its front-left, between it and its case: the arms' fronts and the seat's edge.
+	"chair_front": [Vector3(5.45, 1.35, 0.75), Vector3(4.75, 0.6, 1.8)],
 }
 const IN_BUILDING_MUG_Y := 1.4
 ## On the cases' marble (0.8615 m over the floor), the plan's, mirrored.

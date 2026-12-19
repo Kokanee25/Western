@@ -6,8 +6,8 @@
 Reads ChatGPT's hand-over straight from git (`--ref`: the one commit on `art/barber-bathhouse-1882`,
 2026-12-18; its .blend sources, LODs, previews and picture inserts stay there, not in main; the fix batch's
 four, #2055, from FIX_REF on `chatgpt/barber-fix-1`: `git fetch origin art/barber-bathhouse-1882
-chatgpt/barber-fix-1 chatgpt/barber-fix-2 chatgpt/barber-fix-3` first; the look fix's six, #2062, take only their maps
-from LOOK_REF, and three of them, #2066, from BOILER_REF)
+chatgpt/barber-fix-1 chatgpt/barber-fix-2 chatgpt/barber-fix-3 chatgpt/barber-fix-4` first; the look fix's six, #2062, take only their maps
+from LOOK_REF, three of them, #2066, from BOILER_REF, and two, #2071, from PLUSH_REF)
 and writes,
 for each prop in PROPS:
 - `assets/props/models/<id>.glb`: ChatGPT's LOD0 GLB with its embedded maps taken out (the images point
@@ -52,6 +52,11 @@ LOOK_PROPS = ("barber_chair", "mug_case", "dressing_case", "barber_washstand", "
 BOILER_REF = "bbf4e84c"
 BOILER_DIR = "experiments/prop_lab/barber_fix_3"
 BOILER_PROPS = ("bath_heater", "barber_chair", "dressing_case")
+# The last pass (#2071): the chair's plush (a deep, worn crimson) and the boiler's soot, on chatgpt/barber-fix-4
+# (one commit). Maps only, over BOILER_REF's.
+PLUSH_REF = "9b12e920"
+PLUSH_DIR = "experiments/prop_lab/barber_fix_4"
+PLUSH_PROPS = ("barber_chair", "bath_heater")
 
 # Per prop: ChatGPT's folder, kit fields, and per mesh: (kind, role, extra). A mesh not listed is dress on
 # the member named by DRESS_ON. "wood" on a member overrides the prop's.
@@ -441,6 +446,8 @@ def outputs(ref: str):
         maps_ref, maps_dir = (LOOK_REF, LOOK_DIR) if kid in LOOK_PROPS else (spec.get("ref", ref), spec.get("dir", SRC_DIR))
         if kid in BOILER_PROPS:
             maps_ref, maps_dir = BOILER_REF, BOILER_DIR
+        if kid in PLUSH_PROPS:
+            maps_ref, maps_dir = PLUSH_REF, PLUSH_DIR
         for m in ("albedo", "orm"):
             files[MODELS / f"{kid}_{m}.png"] = git_bytes(maps_ref, f"{maps_dir}/{src}/{src}_{m}.png")
         if make is None:
