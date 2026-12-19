@@ -106,6 +106,17 @@ the plush DIFFERENT to the critic (still a saturated red; its worn fronts face a
 Fix note, if Sean sends one: the plush a deeper, browner crimson (about a third less saturated), the worn fronts
 plainly paler; the boiler's soot heavier under the barrel and at the firebox end, a little verdigris at the rivets.
 
+## The last pass (#2071)
+
+ChatGPT's `chatgpt/barber-fix-4` (one commit 9b12e920, `experiments/prop_lab/barber_fix_4/`; keep the branch): the
+chair's plush darker and less saturated (mean saturation 0.73 -> 0.62) with worn arm fronts and seat lip, and the
+boiler's soot, flue and door soot and verdigris. `integrate.py` reads them (`PLUSH_REF`; `--check`: only those four
+maps). `render_valley.gd` has a `chair_front` view (the first chair from its front-left). Renders and critic:
+`results/2026-12-19_barber_plush/`. The chair CLOSE (was DIFFERENT); the boiler between DIFFERENT and CLOSE: its soot
+is on the underside, in shadow from the heater view's eye height. Rounds stop here (Sean). Left, if Sean wants them:
+the footstool draws in plush, not brass (its top's UVs land on plush and wood in the atlas, none on the brass:
+a UV fix in ChatGPT's mesh, not a map), and a low heater view to judge the soot.
+
 ## The renders
 
 `experiments/prop_lab/results/2026-12-18_barber_props/`: lot 13 in the valley, a bare room the barber's size
