@@ -65,6 +65,20 @@ CHAIR_DIR = "experiments/prop_lab/barber_fix_5"
 # CHAIR_REF's.
 CHAIR_MAPS_REF = "e232030d"
 CHAIR_MAPS_DIR = "experiments/prop_lab/barber_fix_6"
+# The footstool's brass top went black in the building, on software and GPU alike (#2077): fully metallic,
+# a flat face looking up has only the dark ceiling to mirror. Like the tin (PropModels.tin), it is drawn
+# half as paint: inside the footstool's own UV island (it shares no texels with another part) its metal is
+# halved and it is a little rougher. ChatGPT's map is kept as delivered on its branch; only ours changes.
+FOOTSTOOL_METAL = 0.5
+FOOTSTOOL_ROUGH_ADD = 0.1
+# Lit, its painted plate showed streaky yellow "wear" drawn one way (the critic, #2077 r3: FAIL). On the top plate
+# only (its UV box, from the top face's vertices): the streaks blurred out (the rim's tacks kept), the brass a
+# little darker and duller, and one soft worn spot where heels rest, front-centre (+z, the chair's front), paler
+# and a little smoother, with fine scratches every way (seeded). Two spots, one a heel, where ChatGPT put its two.
+PLATE_BLUR = 12          # px, the streaks' width and more
+PLATE_DULL = 0.35        # towards its own grey
+PLATE_DARK = 0.82
+HEEL_SPOTS = ((0.3, 0.68, 0.17, 0.3), (0.7, 0.68, 0.17, 0.3))   # centre (u, v), half-size in the plate's box; v 1 front
 
 # Per prop: ChatGPT's folder, kit fields, and per mesh: (kind, role, extra). A mesh not listed is dress on
 # the member named by DRESS_ON. "wood" on a member overrides the prop's.
@@ -439,6 +453,146 @@ def loose_file(kid: str, spec: dict, boxes: dict) -> dict:
     return d
 
 
+def uv_mask(j, binbuf, names, size):
+    """Texels covered by the named meshes' UV triangles (glTF UVs, origin top-left), as a bool array."""
+    import numpy as np
+    from PIL import Image, ImageDraw
+    w, h = size
+    im = Image.new("L", (w, h))
+    d = ImageDraw.Draw(im)
+
+    def acc(i, fmt):
+        a = j["accessors"][i]
+        v = j["bufferViews"][a["bufferView"]]
+        off = v.get("byteOffset", 0) + a.get("byteOffset", 0)
+        st = v.get("byteStride", struct.calcsize(fmt))
+        return [struct.unpack_from(fmt, binbuf, off + k * st) for k in range(a["count"])]
+    for n in j["nodes"]:
+        if "mesh" not in n or n["name"] not in names:
+            continue
+        for pr in j["meshes"][n["mesh"]]["primitives"]:
+            uv = acc(pr["attributes"]["TEXCOORD_0"], "<ff")
+            ct = {5121: "<B", 5123: "<H", 5125: "<I"}[j["accessors"][pr["indices"]]["componentType"]]
+            idx = [x[0] for x in acc(pr["indices"], ct)]
+            for t in range(0, len(idx), 3):
+                d.polygon([(uv[k][0] * w, uv[k][1] * h) for k in idx[t:t + 3]], fill=255)
+    return np.array(im) > 0
+
+
+def footstool_plate(j, binbuf, size):
+    """The footstool's top plate in texels: (u0, v0, u1, v1), from its upward faces' UVs."""
+    import numpy as np
+    n = next(n for n in j["nodes"] if n.get("name") == "footstool")
+    t = n.get("translation", [0, 0, 0])
+
+    def acc(i, fmt):
+        a = j["accessors"][i]
+        v = j["bufferViews"][a["bufferView"]]
+        off = v.get("byteOffset", 0) + a.get("byteOffset", 0)
+        st = v.get("byteStride", struct.calcsize(fmt))
+        return np.array([struct.unpack_from(fmt, binbuf, off + k * st) for k in range(a["count"])])
+    pr = j["meshes"][n["mesh"]]["primitives"][0]
+    pos = acc(pr["attributes"]["POSITION"], "<fff") + t
+    nor = acc(pr["attributes"]["NORMAL"], "<fff")
+    uv = acc(pr["attributes"]["TEXCOORD_0"], "<ff") * np.array(size)
+    up = (nor[:, 1] > 0.9) & (pos[:, 1] > pos[:, 1].max() - 0.01)
+    # The upward faces hold the plate and the tacks' heads: the plate is the shell spanning most of the top.
+    ia = j["accessors"][pr["indices"]]
+    idx = acc(pr["indices"], {5121: "<B", 5123: "<H", 5125: "<I"}[ia["componentType"]])[:, 0].reshape(-1, 3)
+    root = list(range(len(pos)))
+
+    def find(i):
+        while root[i] != i:
+            root[i] = root[root[i]]
+            i = root[i]
+        return i
+    for tri in idx:
+        if up[tri].all():
+            for k in tri[1:]:
+                root[find(int(k))] = find(int(tri[0]))
+    shells = {}
+    for i in np.nonzero(up)[0]:
+        shells.setdefault(find(int(i)), []).append(int(i))
+    top = max(shells.values(), key=lambda vs: np.ptp(pos[vs][:, 0]) * np.ptp(pos[vs][:, 2]))
+    front = top[int(pos[top][:, 2].argmax())]
+    u0, v0 = uv[top].min(0)
+    u1, v1 = uv[top].max(0)
+    assert uv[front][1] - v0 > v1 - uv[front][1], "the plate's front is not towards its v max"
+    return int(u0), int(v0), int(math.ceil(u1)), int(math.ceil(v1))
+
+
+def heel_spot(box):
+    """The worn spot's weight (0..1) over the plate's box, and its scratches, both (h, w)."""
+    import numpy as np
+    u0, v0, u1, v1 = box
+    w, h = u1 - u0, v1 - v0
+    yy, xx = np.mgrid[0:h, 0:w]
+    spot = np.zeros((h, w))
+    for cu, cv, ru, rv in HEEL_SPOTS:
+        d2 = ((xx / w - cu) / ru) ** 2 + ((yy / h - cv) / rv) ** 2
+        spot = np.maximum(spot, np.clip(1.0 - d2, 0.0, 1.0) ** 1.5)
+    rng = np.random.default_rng(2077)
+    scratch = np.zeros((h, w))
+    for _ in range(420):
+        x, y = rng.uniform(0, w), rng.uniform(0, h)
+        ang, ln = rng.uniform(0, math.pi), rng.uniform(2, 10)
+        k = rng.uniform(0.2, 1.0)
+        for s_ in np.linspace(-ln / 2, ln / 2, int(ln) * 2):
+            px, py = int(x + s_ * math.cos(ang)), int(y + s_ * math.sin(ang))
+            if 0 <= px < w and 0 <= py < h:
+                scratch[py, px] = max(scratch[py, px], k)
+    return spot, scratch * spot
+
+
+def footstool_albedo(albedo_png: bytes, j, binbuf) -> bytes:
+    """The chair's albedo with the footstool's plate de-streaked, duller, and one heel spot (PLATE_*)."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+    im = Image.open(io.BytesIO(albedo_png)).convert("RGB")
+    box = footstool_plate(j, binbuf, im.size)
+    plate = im.crop(box)
+    a = np.array(plate).astype(np.float32)
+    pad = 3 * PLATE_BLUR      # mirrored at its edge, so the wood round the plate doesn't darken the blur
+    big = Image.fromarray(np.pad(a, ((pad, pad), (pad, pad), (0, 0)), mode="reflect").astype(np.uint8), "RGB")
+    blur = np.array(big.filter(ImageFilter.GaussianBlur(PLATE_BLUR))).astype(np.float32)[pad:-pad, pad:-pad]
+    lum = a.mean(2)
+    tack = lum < blur.mean(2) - 25.0       # the rim's tacks: much darker than round them
+    out = np.where(tack[..., None], a, blur)
+    grey = out.mean(2, keepdims=True)
+    out = (out + (grey - out) * PLATE_DULL) * PLATE_DARK
+    spot, scratch = heel_spot(box)
+    pale = np.array([196.0, 160.0, 86.0])
+    out = out + (pale - out) * (0.55 * spot)[..., None] + 14.0 * scratch[..., None]
+    plate = Image.fromarray(np.clip(np.rint(out), 0, 255).astype(np.uint8), "RGB")
+    im.paste(plate, box[:2])
+    buf = io.BytesIO()
+    im.save(buf, format="PNG", optimize=False)
+    return buf.getvalue()
+
+
+def footstool_orm(orm_png: bytes, j, binbuf) -> bytes:
+    """The chair's ORM with the footstool's brass half metal and a little rougher (FOOTSTOOL_METAL)."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+    im = Image.open(io.BytesIO(orm_png)).convert("RGB")
+    a = np.array(im).astype(np.float32)
+    fs = uv_mask(j, binbuf, {"footstool"}, im.size)
+    rest = uv_mask(j, binbuf, {n["name"] for n in j["nodes"] if "mesh" in n} - {"footstool"}, im.size)
+    # The island's padding too (mip bleed), never another part's texels.
+    grown = np.array(Image.fromarray(fs.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(9))) > 0
+    sel = grown & ~rest
+    met = a[..., 2] / 255.0
+    a[..., 1] = np.where(sel, np.minimum(255.0, a[..., 1] + 255.0 * FOOTSTOOL_ROUGH_ADD * met), a[..., 1])
+    a[..., 2] = np.where(sel, a[..., 2] * FOOTSTOOL_METAL, a[..., 2])
+    box = footstool_plate(j, binbuf, im.size)
+    spot, _ = heel_spot(box)
+    u0, v0, u1, v1 = box
+    a[v0:v1, u0:u1, 1] -= 255.0 * 0.12 * spot     # the heels' spot a little smoother
+    out = io.BytesIO()
+    Image.fromarray(np.rint(a).astype(np.uint8), "RGB").save(out, format="PNG", optimize=False)
+    return out.getvalue()
+
+
 def outputs(ref: str):
     """Every file this writes: {path: bytes}, and the faults found."""
     files, faults = {}, []
@@ -461,6 +615,9 @@ def outputs(ref: str):
             maps_ref, maps_dir = CHAIR_MAPS_REF, CHAIR_MAPS_DIR
         for m in ("albedo", "orm"):
             files[MODELS / f"{kid}_{m}.png"] = git_bytes(maps_ref, f"{maps_dir}/{src}/{src}_{m}.png")
+        if kid == "barber_chair":
+            files[MODELS / f"{kid}_orm.png"] = footstool_orm(files[MODELS / f"{kid}_orm.png"], j, binbuf)
+            files[MODELS / f"{kid}_albedo.png"] = footstool_albedo(files[MODELS / f"{kid}_albedo.png"], j, binbuf)
         if make is None:
             continue
         boxes = mesh_boxes(j)
