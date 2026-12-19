@@ -37,7 +37,7 @@ without asking Sean.
   fire spread and water putting it out, dynamite, persistent rubble (must have), rope (must have).
 - **§9 People: AI minds, memory, conversation** — nobody is an enemy by default (decided: deeds,
   opinions, the escalation ladder), the memory architecture, conversation (changed 2026-10-06:
-  written, voiced lines; the AI only reads what you type into a deed), action commands.
+  written, voiced lines; **changed 2026-12-19: no typing, no AI in play**), action commands (dropped 2026-12-19).
 - **§10 Law, evidence and society** — sound and witnesses, evidence, the law as a real process
   (arrest, trial, hanging), ownership; social interactions "a round on me" (decided), recognition
   and disguise, why you won't burn the town down.
@@ -860,7 +860,11 @@ knock out one stud and the wall shrugs it off.
    conversation, asynchronously. The fixed part of each character sheet is prompt-cached.
 7. **Saved per person**, loaded when they matter.
 
-### Conversation (**changed**, Sean 2026-10-06: written and voiced lines; the AI only understands you)
+### Conversation (**changed**, Sean 2026-10-06: written and voiced lines; **changed again 2026-12-19: no typing, no AI in play**)
+
+**Sean, 2026-12-19 (#2095): "We aren't going to have the ai system of typing put in the game."** No typed or
+spoken free input and no AI reading it: you talk through suggested replies, the nod and the talk keys. The
+bullets below on typing, the AI's reading and live AI words are **dropped** (kept as history); the rest stands.
 - **People speak written, recorded lines**, never live AI text. Each principal has a few hundred
   lines (about 15 principals × 200–400; townsfolk share pools by type, 100–200 lines a pool across
   8–10 voices), written by Claude from the character's background and the story's facts, skimmed
@@ -910,7 +914,7 @@ a nod for yes, a shake for no, read from the view's movement. No menu, no prompt
 - **Proved in the confrontation and escalation lab** (`docs/briefs/labs.md`): false answers while
   looking around, missed nods, and how long players take to find it on their own.
 
-### Action commands (say or type what you do)
+### Action commands (say or type what you do) (**dropped**, Sean 2026-12-19: no typing, no AI; the radial menu and the game's own actions stay)
 - Two inputs: **talk** (speech to a person) and **act** (commands to your own hands). "Tell him to hold
   still" is speech; "hold him still" is an action.
 - The AI turns an action command into a **sequence of real game actions**, each animated and taking real
@@ -1216,6 +1220,6 @@ The test: **can the player cause a story nobody planned?**
 - **Mine:** what it's for (silver? a collapse? the gang's hideout?).
 - **Economy:** prices, wages, what farming earns; how crafting (if any) works.
 - **Voices:** which speech services; how much is pre-recorded vs live.
-- **AI cost model** if other people play: player pays, bring-your-own-key, or priced into the game.
+- ~~**AI cost model** if other people play~~: moot, no AI in play (Sean, 2026-12-19, #2095).
 - **Hardware:** Sean needs a machine that can run the game once the town is lit and populated
   (e.g. an M-series Mac mini or a mid-range gaming PC). The current mini PC may handle early builds only.
