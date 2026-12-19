@@ -37,6 +37,7 @@ const HELP := {
 	"building_point": "building_point ID X Y Z -> a point in a spec building's own space (its id contains ID) in the world's (for `camera`)",
 	"wear_gain": "wear_gain G D S -> the wear layers 4-6 drawn this strong on every building (grime, damp, soot; #1556)",
 	"wear_debug": "wear_debug N -> the buildings' wear layers in false colour (0 off, 1 all, 2 feet, 3 by a wall, 4 damp, 5 soot, 6 openings, 7 dust, 8 bands, 9 use; #1631)",
+	"try": "try [NAME on|off] -> a try-out switch (Try, #2091: fps, doorkick, walks; ChatGPT's system in the game's place); answers every switch",
 	"library": "library on|off -> people moved by the library clips (Settings.library_motion, LibraryMotion; issue #529); answers what each man near is on",
 	"clock": "clock SCALE|on|off -> time runs at SCALE (1 = 45 min a day), or stops",
 	"slow": "slow F -> the whole game runs at F of its speed (Engine.time_scale; 0.25 a quarter-speed film, 1 back; #1914)",
@@ -1002,6 +1003,13 @@ func _cmd_wear_debug(a: Array) -> Dictionary:
 	var n := WearContext.set_debug(get_tree(), int(a[0]) if not a.is_empty() else 0)
 	await get_tree().process_frame
 	return {"wear_debug": WearContext.debug_layer, "materials": n}
+
+
+func _cmd_try(a: Array) -> Dictionary:
+	if a.size() >= 2 and not Try.set_on(StringName(String(a[0])), String(a[1]) == "on"):
+		return {"error": "no such switch: %s (%s)" % [a[0], ", ".join(Try.SWITCHES.keys())]}
+	await _physics_frames(2)
+	return {"try": Try.state()}
 
 
 func _cmd_library(a: Array) -> Dictionary:

@@ -112,6 +112,7 @@ func _build() -> void:
 		tk.button_pressed = Controls.debug_keys
 		tk.toggled.connect(func(on: bool) -> void: Controls.save_test_keys(on))
 		outer.add_child(tk)
+	_build_try(outer)
 	var buttons := HBoxContainer.new()
 	outer.add_child(buttons)
 	var back := Button.new()
@@ -125,6 +126,26 @@ func _build() -> void:
 			Settings.set_comfort(key, 1.0)
 		_refresh())
 	buttons.add_child(reset)
+
+
+## The try-out switches (#2091, `Try`): ChatGPT's systems, each in the game's place while its box is
+## ticked. All off unless Sean ticks one (or his build came with one on).
+func _build_try(outer: Container) -> void:
+	var head := Label.new()
+	head.text = "Try (ChatGPT's work, in place of the game's own; off = the game as it is)"
+	head.modulate = Color(1, 1, 1, 0.6)
+	outer.add_child(head)
+	var grid := GridContainer.new()
+	grid.name = "Try"
+	grid.columns = 2
+	outer.add_child(grid)
+	for k: StringName in Try.SWITCHES:
+		var box := CheckBox.new()
+		box.name = "Try_" + String(k)
+		box.text = Try.SWITCHES[k]
+		box.button_pressed = Try.on(k)
+		box.toggled.connect(func(on: bool) -> void: Try.set_on(k, on))
+		grid.add_child(box)
 
 
 ## The field of view's row: its own range and words (degrees, not a share).

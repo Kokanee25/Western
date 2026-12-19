@@ -395,11 +395,22 @@ jobs:
 
       - name: Package
         id: package
+        env:
+          TRY_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           short=$(git rev-parse --short HEAD)
           echo "tag=build-${{ github.run_number }}" >> "$GITHUB_OUTPUT"
           echo "name=Salt Creek build ${{ github.run_number }} (${short})" >> "$GITHUB_OUTPUT"
           mkdir -p dist
+          # A try build (#2091, Try.BUILD_FILE): this branch's build starts with ChatGPT's first-person
+          # switch on, for Sean to play; every other build has no such file (all switches off).
+          if [ "${TRY_BRANCH}" = "claude/gameplay-try-chatgpt" ]; then
+            printf '[try]\n\nfps=true\n' > build/windows/try.cfg
+            cp build/windows/try.cfg build/linux/try.cfg
+            # Two launchers beside the game: Kett's barred door with the door kick on, and the town with the walks on.
+            printf 'start "" "%%~dp0SaltCreek.exe" -- --mission=no_justice_cabin --try=fps,doorkick\r\n' > "build/windows/Try the door kick.bat"
+            printf 'start "" "%%~dp0SaltCreek.exe" -- --try=fps,walks\r\n' > "build/windows/Try the walks.bat"
+          fi
           # Everything the export wrote, the native plugin's library beside the game included.
           (cd build/windows && zip -q -9 -r ../../dist/SaltCreek-windows.zip .)
           (cd build/linux && chmod +x SaltCreek.x86_64 && tar -czf ../../dist/SaltCreek-linux.tar.gz .)

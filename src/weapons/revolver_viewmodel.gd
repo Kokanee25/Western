@@ -194,6 +194,8 @@ var hand: HandModel
 ## right hand's fingers, at `_load_pivot` (the gate, riding in with each push).
 var left_hand: HeldHand
 var _left_pivot: Node3D
+## `try fps on`'s hand-over layer (TryReload, #2091); null with the switch off.
+var _try_reload: TryReload
 var _load_pivot: Node3D
 var _round: Node3D
 var _load_k := 0.0
@@ -882,6 +884,11 @@ func _animate(delta: float) -> void:
 ## pinch carries the round into the chamber. Each turn: the left thumb rolls the cylinder a click.
 ## Shut, the right hand takes the grip again and the left drops away.
 func _animate_loading(delta: float) -> void:
+	# `try fps on` (#2091): ChatGPT's hand-over layer; what it moved last frame is put back first.
+	if _try_reload:
+		_try_reload.restore()
+		if not Try.on(&"fps"):
+			_try_reload = null
 	# The pace, set between a chamber's steps so one step keeps the pace it began at.
 	_since_shot += delta
 	_pace_check -= delta
@@ -987,6 +994,11 @@ func _animate_loading(delta: float) -> void:
 	_round.visible = off > 0.9 and reach < 0.05 and (_push > 1.0 - PUSH_HOME or (_push <= 0.0 and any))
 	# Drawn back, the round goes with the fingers.
 	_round.position = model.transform.basis.inverse() * (back * _park_ease(_park))
+	if Try.on(&"fps") and is_inside_tree():
+		if _try_reload == null:
+			_try_reload = TryReload.new()
+		_try_reload.apply_pose(self, _left_pivot, left_hand, hand.held, _load_k, not state.gate_open,
+				get_viewport().get_camera_3d())
 
 
 ## The parked hand's place (0 at the gate .. 1 drawn back): an ease out that springs past its place
