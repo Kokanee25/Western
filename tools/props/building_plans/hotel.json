@@ -1,0 +1,3599 @@
+{
+ "_doc": "The hotel's building plan (#2081): rooms from config/buildings/hotel.json (layout A and the kitchen wing, #1226), the set list room by room, the light from the spec's lamps.kit after the shadow rule; period sizes read from archive.org's OCR of 1872-1890 trade catalogues (a sub-agent, 2026-12-19). Written by hand; tools/props/building_plan.py hotel writes the plan and the package.",
+ "id": "hotel",
+ "title": "The Salt Creek Hotel",
+ "issue": "#2081",
+ "spec": "config/buildings/hotel.json",
+ "chatgpt_setting": "The Salt Creek Hotel, Main Street, a Colorado silver town, 1882: the town's best house, a plain 1877 mine hotel rebuilt in 1881 by the Baron as his showpiece. Local walls, freighted dress: the walnut, plate glass, brass, carpets, papers and the iron range all came out on the railroad from Denver and Chicago. Kerosene, never gas. A year old and kept by a careful landlady: polished and swept every morning, but used hard by drummers, miners' bosses and officers.",
+ "identity": {
+  "keeper": "Hester Rudd, the landlady (H4: the Baron kept her on because the town trusts her; she is his employee); a clerk at the desk who is the Baron's own man (U4, proposed)",
+  "trade": "the town's best hotel: fifteen rooms and the suite over the lobby, a small fine bar (the fine grade, S12), the ladies' parlour and a dining room for thirty-six; the railroad's men, the mine's, drummers and the Army's officers; the Baron's suppers (H7)",
+  "grade": "the Baron's: the best in town by a long way (W4: the biggest building), dressed as well as money freighted on the railroad could dress it (H3): black walnut, marble tops, gilt and plate glass, brass, Brussels carpet and three-band paper downstairs and in the suite; the front rooms plain painted bedsteads and ingrain; the wing's back rooms still Cornelius's boarding house (U7)",
+  "built": "1877 (H2: Cornelius Rudd's plain mine hotel); rebuilt 1881 by the Baron (the 1881 in the pediment, H13)",
+  "now": 1882,
+  "canon": [
+   "H1-H2: the Baron owns it, by a hostile takeover: Cornelius built a plain mine hotel in 1877, died in 1879 owing on it; the Baron bought the note and took it.",
+   "H3: his opulent showpiece: fine wood, a small fine bar, a kitchen, carpet and wallpaper, nice rooms, a cellar.",
+   "H6: his ownership shows: his portrait (the lobby, here) and his best suite.",
+   "H13: two storeys, painted clapboard in three colours, SALT CREEK HOTEL and 1881; the deep hall and the imperial stair in dark oak on a red runner; the parlour, the bar, the sample room, the dining room, the office; fifteen rooms, the suite among them; the kitchen wing.",
+   "H14: the open gallery over the walk, built to be blown up.",
+   "H10: crates of rifles in the cellar (the dressing marks them as freight; nothing says what's in them)."
+  ],
+  "proposed": [
+   "U4: the Baron's man at the desk (the chair outside the suite is his).",
+   "U6: the staff and about twenty beds (the plan gives fifteen rooms' beds, the cook's cot).",
+   "U7: the wing's back rooms as Cornelius's boarding house (their iron cots and pine).",
+   "H9's locked room isn't placed: which room is U5's, Sean's."
+  ]
+ },
+ "building": {
+  "lot": "lot 10, `hotel` in config/valley.json: x 42.0 to 67.2 (25.2 m), the main block on its west 80 ft, the walk at 0.75 m (four easy steps), the open gallery over it as its roof",
+  "width_m": 24.384,
+  "depth_m": 22.455,
+  "storeys": "two storeys and a cellar; the kitchen wing (42 x 24 ft, two storeys) behind the east half",
+  "notes": [
+   "The rooms are the spec's (layout A, #1226; `make_spec.py`), not re-planned here: this plan furnishes and lights them.",
+   "Carpet and paper are the material library's, not props: Brussels carpet in 27 in strips (lobby, parlour, suite), ingrain in 36 in strips (the front rooms) [scissors1872]; three-band paper downstairs [nps_wallpaper].",
+   "Not found in any catalogue read (so not placed as new props; kit stand-ins marked): a hotel safe, a sewing machine, a wine rack, a glazed china cupboard, a kitchen dresser, a whatnot, an iron or brass bedstead, copper pans, a pump and stone sink. Each waits for a period source.",
+   "Point for the building lane: the wing reaches 22.46 m back, past valley.json's lot depth (20 m); the pad is dug to world z -33 (#2081)."
+  ],
+  "sources": [
+   "teller_nrhp",
+   "paris_nrhp"
+  ]
+ },
+ "use": {
+  "walk": {
+   "traffic": 0.8,
+   "smoking": 0.6,
+   "damp": 0.2,
+   "clean": 0.6,
+   "why": "guests and loafers on the chairs; swept each morning"
+  },
+  "lobby": {
+   "traffic": 0.9,
+   "smoking": 0.6,
+   "damp": 0.1,
+   "clean": 0.9,
+   "why": "everyone in and out; the rug swept at six"
+  },
+  "bar": {
+   "traffic": 0.6,
+   "smoking": 0.9,
+   "damp": 0.2,
+   "clean": 0.8,
+   "why": "cigars every evening; no sawdust (it's the hotel's)"
+  },
+  "parlour": {
+   "traffic": 0.2,
+   "smoking": 0.0,
+   "damp": 0.0,
+   "clean": 0.9,
+   "why": "the ladies' room: no smoking"
+  },
+  "dining": {
+   "traffic": 0.7,
+   "smoking": 0.2,
+   "damp": 0.2,
+   "clean": 0.85,
+   "why": "three meals a day for forty"
+  },
+  "kitchen": {
+   "traffic": 0.6,
+   "smoking": 0.8,
+   "damp": 0.6,
+   "clean": 0.5,
+   "why": "the range's smoke and grease from five in the morning"
+  },
+  "room_12": {
+   "traffic": 0.2,
+   "smoking": 0.5,
+   "damp": 0.1,
+   "clean": 0.4,
+   "why": "the cheapest room, over the range"
+  }
+ },
+ "rooms": [
+  {
+   "id": "walk",
+   "level": "walk",
+   "rect": [
+    0.0,
+    -2.44,
+    24.384,
+    0.0
+   ],
+   "use": "the porch: the walk at 0.75 m under the open gallery, four easy steps at the main doors; guests' chairs along the front",
+   "lamps": [],
+   "props": [
+    {
+     "id": "porch_chairs",
+     "kit": "chair",
+     "job": "the porch's chairs: a guest sits and watches Main Street",
+     "qty": 8,
+     "place": "along the front wall either side of the main doors, backs to the wall"
+    },
+    {
+     "id": "porch_spittoons",
+     "kit": "spittoon",
+     "job": "a spittoon between the chairs",
+     "qty": 3,
+     "place": "between the chairs"
+    }
+   ]
+  },
+  {
+   "id": "lobby",
+   "level": "ground",
+   "rect": [
+    9.19,
+    0.1,
+    17.63,
+    8.54
+   ],
+   "use": "the walnut desk facing the main doors, the register, the key board behind it in the office's wall; settee and armchairs, spittoons; the arch on its two columns into the stair hall",
+   "windows": [
+    {
+     "wall": "front",
+     "at": 16.76,
+     "w": 1.22,
+     "h": 2.74,
+     "sill": 0.6
+    },
+    {
+     "wall": "front",
+     "at": 10.06,
+     "w": 1.22,
+     "h": 2.74,
+     "sill": 0.6
+    }
+   ],
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "g_parlour",
+     "at": 6.4,
+     "height": 1.7,
+     "energy": 1.4,
+     "reach": 8.0,
+     "lit": [
+      16,
+      24
+     ],
+     "shadows": true
+    }
+   ],
+   "props": [
+    {
+     "id": "desk",
+     "kit": "hotel_desk",
+     "qty": 1,
+     "at": [
+      15.0,
+      4.2
+     ],
+     "job": "the desk: the register on it, the clerk behind it, the brass rail guests lean on",
+     "size_cm": [
+      244,
+      76,
+      107
+     ],
+     "material": "black walnut carcass of raised panels on a plinth, a walnut top with a moulded edge, a brass rail on turned brass standards along its front",
+     "finish": "oiled and varnished walnut gone dark; the brass polished",
+     "wear": "a year of elbows: the varnish worn dull along the top's front edge and round the register, the rail bright where hands go, boot scuffs on the plinth",
+     "members": [
+      {
+       "id": "plinth",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "front_panel",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "side_panel",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "top",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "rail",
+       "grain": "x",
+       "material": "brass"
+      }
+     ],
+     "breaks": "members: walnut panels crack along their grain (WoodFracture), the top splits along its boards, the brass rail bends and comes off its standards",
+     "source": [
+      "amdesk1883",
+      "teller_nrhp"
+     ],
+     "note": "No hotel counter's size was found in a catalogue: 8 ft (amdesk1883's longest flat office table) long, the counter's 42 in height inferred from a man standing to write; the counter desk on it is amdesk1883's (hotel_register).",
+     "chatgpt": "No catalogue gives a hotel office counter's size: 8 ft long (American Desk Manufactory 1883's longest office table), 42 in high (inferred: a man stands to sign). Raised walnut panels, a brass rail on its front. Find and cite a photograph of an 1875-1890 hotel office counter.",
+     "class": "furniture",
+     "facing": 90
+    },
+    {
+     "id": "register",
+     "kit": "hotel_register",
+     "qty": 1,
+     "place": "on the desk's top, facing the doors",
+     "job": "the register on its sloped stand: guests sign it, the Baron's man reads it",
+     "size_cm": [
+      76,
+      46,
+      20
+     ],
+     "material": "a walnut counter desk with a sloped lid covered in enamelled cloth; the register book open on it, a pen and inkwell",
+     "finish": "oiled walnut, black enamelled cloth; the book's leather spine",
+     "wear": "the cloth rubbed through at the front edge; ink spots; the book a third full",
+     "members": [
+      {
+       "id": "box",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "lid",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "book",
+       "grain": "none",
+       "material": "paper and leather"
+      }
+     ],
+     "breaks": "members: the walnut box cracks along its grain; the book is cloth (falls, scatters no pages)",
+     "source": [
+      "amdesk1883",
+      "brimfield1883"
+     ],
+     "note": "amdesk1883 No. 000: the counter desk in 2 ft 6 in; the register's leaves as Brimfield's 1883 (234 leaves).",
+     "chatgpt": "American Desk Manufactory 1883, Nos. 00-000: a counter desk with a lid, 2 ft 6 in, covered in enamelled cloth. A hotel register of about 234 leaves lies open on it (the Brimfield Hotel Register, 1883)."
+    },
+    {
+     "id": "bell",
+     "kit": "call_bell",
+     "qty": 1,
+     "place": "on the desk by the register",
+     "job": "the desk's bell: a drummer rings it, the clerk comes",
+     "size_cm": [
+      10,
+      10,
+      8
+     ],
+     "material": "a nickel-plated bell dome on a cast-iron base, a plunger on top",
+     "finish": "nickel plate, the base japanned black",
+     "wear": "the plunger worn bright, the plate dulled by fingers",
+     "breaks": "solid: a loose prop; it rings when struck or knocked off",
+     "source": [
+      "sargent1877"
+     ],
+     "chatgpt": "Sargent & Co. 1877, 'Call Bells': Gong Bell Mfg. Co. bells, silver-white, 3 1/2 to 7 in; make the 4 in."
+    },
+    {
+     "id": "keys",
+     "kit": "key_board",
+     "qty": 1,
+     "place": "on the office's partition behind the desk",
+     "job": "the key board behind the desk: a hook and a brass number for each of the fifteen rooms, a pigeonhole over each for letters",
+     "size_cm": [
+      122,
+      13,
+      91
+     ],
+     "material": "walnut board with a moulded frame, fifteen pigeonholes in three rows, a brass hook and a plated number plate under each",
+     "finish": "varnished walnut; plated numbers",
+     "wear": "the varnish dark round the hooks where hands reach; two hooks empty (rooms out)",
+     "members": [
+      {
+       "id": "back",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "frame",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "shelves",
+       "grain": "x",
+       "material": "walnut"
+      }
+     ],
+     "source": [
+      "vajen1884"
+     ],
+     "note": "Its size isn't in any catalogue read (inferred: fifteen 8 in pigeonholes); the plated hotel numbers are Vajen & New's.",
+     "chatgpt": "Its size is inferred (fifteen 8 in pigeonholes in three rows); Vajen & New 1884 sold porcelain and plated 'hotel numbers'. Cite a photograph of a hotel key rack, 1875-1890, if one is found.",
+     "class": "furniture"
+    },
+    {
+     "id": "chandelier",
+     "kit": "chandelier_4",
+     "qty": 1,
+     "at": [
+      13.41,
+      4.32
+     ],
+     "place": "hung from the plaster rose in the lobby's middle",
+     "job": "the room's chandelier: four kerosene lamps on brass arms, glass globes, prisms; lit and filled by the maids each evening",
+     "size_cm": [
+      86,
+      86,
+      145
+     ],
+     "material": "cast and spun brass: a centre stem from a ceiling hook, four arms, four brass founts with burners and chimneys, etched glass globes, cut-glass prisms on the rim",
+     "finish": "lacquered brass; clear and etched glass",
+     "wear": "the lacquer gone in patches, soot on the chimneys' tops, a prism or two missing",
+     "breaks": "its glass a GlassProp (globes, chimneys and prisms shatter), the brass bends; a shot or blast drops it on its chain and spills burning oil (#1146: oil on carpet burns)",
+     "source": [
+      "cornelius1876",
+      "amerbelgian1890"
+     ],
+     "note": "No kerosene chandelier with sizes was found: Cornelius 1876's gas four-light (57 in long, 34 in spread) gives the proportions; the founts and chimneys are American Belgian Lamp 1890's (9-10 in). Becomes a lamps.kit entry (hang) once in the kit.",
+     "chatgpt": "Kerosene, never gas (no gas works in a town this size in 1882). Proportions from Cornelius & Sons' 1876 four-light fitting (length 57 in, spread 34 in); the founts and chimneys as American Belgian Lamp Co.'s (founts 9-10 in). Cite a kerosene chandelier of 1875-1885.",
+     "class": "furniture"
+    },
+    {
+     "id": "hats",
+     "kit": "hall_stand",
+     "qty": 1,
+     "at": [
+      9.6,
+      0.6
+     ],
+     "job": "the lobby's hat and coat rack: drummers' hats, a stranger's gunbelt",
+     "size_cm": [
+      107,
+      46,
+      213
+     ],
+     "material": "solid brass corrugated tubing, hooks, a French plate mirror in the middle, an umbrella pan",
+     "finish": "lacquered brass",
+     "wear": "the lacquer worn off the hooks",
+     "breaks": "solid metal bends; its mirror a GlassProp",
+     "source": [
+      "matthews1886"
+     ],
+     "chatgpt": "Matthews & Willard Co. 1886: 'STANDING HAT AND COAT RACK, Height, 7 feet. Width, 3 1/2 feet. Solid Brass Corrugated Tubing. French Plate Mirror. $125.'"
+    },
+    {
+     "id": "settees",
+     "kit": "settee",
+     "job": "a settee for waiting guests (the kit's walnut settee until the parlour suite comes)",
+     "qty": 2,
+     "place": "against the parlour wall"
+    },
+    {
+     "id": "spittoons",
+     "kit": "spittoon",
+     "job": "brass spittoons by the desk and the settees",
+     "qty": 3,
+     "place": "by the desk and the settees"
+    },
+    {
+     "id": "clock",
+     "kit": "wall_clock",
+     "job": "the clock the stage and the train are timed by",
+     "qty": 1,
+     "place": "on the office's partition over the key board"
+    },
+    {
+     "id": "portrait",
+     "kit": "framed_painting",
+     "job": "the Baron's portrait over the desk (H6: his ownership shows in the building)",
+     "qty": 1,
+     "place": "over the key board"
+    },
+    {
+     "id": "fern",
+     "kit": "flower_stand",
+     "job": "a fern on its stand by the arch",
+     "qty": 2,
+     "place": "either side of the arch"
+    }
+   ]
+  },
+  {
+   "id": "office",
+   "level": "ground",
+   "rect": [
+    14.68,
+    0.1,
+    17.63,
+    3.0
+   ],
+   "use": "the landlady's desk, the ledger, the safe (guests' valuables)",
+   "windows": [
+    {
+     "wall": "front",
+     "at": 16.76,
+     "w": 1.22,
+     "h": 2.74,
+     "sill": 0.6
+    }
+   ],
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "g_office_e",
+     "at": 1.5,
+     "height": 1.6,
+     "energy": 0.8,
+     "reach": 4.0,
+     "lit": [
+      17,
+      23
+     ],
+     "shadows": false
+    }
+   ],
+   "props": [
+    {
+     "id": "desk",
+     "kit": "roll_top_desk",
+     "job": "the landlady's desk: the ledger, the mail",
+     "qty": 1,
+     "place": "against the lane wall"
+    },
+    {
+     "id": "safe",
+     "kit": "strongbox",
+     "job": "the guests' valuables (a safe waits for a source)",
+     "qty": 1,
+     "place": "under the desk"
+    },
+    {
+     "id": "ledger",
+     "kit": "ledger_book",
+     "job": "the hotel's ledger",
+     "qty": 1,
+     "place": "on the desk"
+    },
+    {
+     "id": "ink",
+     "kit": "ink_set",
+     "job": "pen and ink",
+     "qty": 1,
+     "place": "on the desk"
+    },
+    {
+     "id": "chair",
+     "kit": "bentwood_chair",
+     "job": "her chair",
+     "qty": 1,
+     "place": "at the desk"
+    }
+   ]
+  },
+  {
+   "id": "bar",
+   "level": "ground",
+   "rect": [
+    17.73,
+    0.1,
+    24.284,
+    8.525
+   ],
+   "use": "small and fine: the walnut bar down the lane wall, the back bar's mirror, a few tables; its own street door; the trap to the beer cellar behind the bar",
+   "windows": [
+    {
+     "wall": "front",
+     "at": 22.86,
+     "w": 1.22,
+     "h": 2.74,
+     "sill": 0.6
+    },
+    {
+     "wall": "front",
+     "at": 19.81,
+     "w": 1.22,
+     "h": 2.74,
+     "sill": 0.6
+    }
+   ],
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "g_bar",
+     "at": 2.0,
+     "height": 1.7,
+     "energy": 1.3,
+     "reach": 7.0,
+     "lit": [
+      16,
+      1
+     ],
+     "shadows": true
+    }
+   ],
+   "props": [
+    {
+     "id": "bar",
+     "kit": "bar",
+     "job": "the small fine bar: two kit sections down the lane wall (the spec's fixtures)",
+     "qty": 2,
+     "place": "the spec's `fixtures` (2.0 and 5.0 m along the lane wall)"
+    },
+    {
+     "id": "back_bar",
+     "kit": "back_bar",
+     "job": "the back bar's two sections with their mirrors",
+     "qty": 2,
+     "place": "the spec's `fixtures`"
+    },
+    {
+     "id": "decanters",
+     "kit": "decanter",
+     "job": "the fine grade (S12) in cut-glass decanters on the back bar",
+     "qty": 6,
+     "place": "on the back bar"
+    },
+    {
+     "id": "wine",
+     "kit": "wine_bottle",
+     "job": "claret and champagne",
+     "qty": 8,
+     "place": "on the back bar"
+    },
+    {
+     "id": "glasses",
+     "kit": "shot_glass",
+     "job": "glasses",
+     "qty": 12,
+     "place": "on the back bar and the bar"
+    },
+    {
+     "id": "tables",
+     "kit": "saloon_table_v4",
+     "job": "a few small tables",
+     "qty": 3,
+     "place": "along the front windows"
+    },
+    {
+     "id": "chairs",
+     "kit": "bentwood_chair",
+     "job": "bentwood chairs at the tables",
+     "qty": 9,
+     "place": "round the tables"
+    },
+    {
+     "id": "spittoons",
+     "kit": "spittoon",
+     "job": "spittoons at the bar's foot",
+     "qty": 3,
+     "place": "along the bar's foot"
+    },
+    {
+     "id": "lamps",
+     "kit": "hanging_lamp_shaded",
+     "job": "two hanging lamps with shades (the brief's)",
+     "qty": 2,
+     "at": [
+      21.01,
+      3.05
+     ]
+    }
+   ]
+  },
+  {
+   "id": "parlour",
+   "level": "ground",
+   "rect": [
+    0.1,
+    0.1,
+    9.09,
+    8.525
+   ],
+   "use": "the ladies' parlour: the piano, settees and chairs in velvet, the centre table, the best carpet; the ladies' own door",
+   "windows": [
+    {
+     "wall": "front",
+     "at": 5.94,
+     "w": 1.22,
+     "h": 2.74,
+     "sill": 0.6
+    },
+    {
+     "wall": "front",
+     "at": 3.6,
+     "w": 1.22,
+     "h": 2.74,
+     "sill": 0.6
+    }
+   ],
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "g_parlour",
+     "at": 6.4,
+     "height": 1.6,
+     "energy": 1.2,
+     "reach": 7.0,
+     "lit": [
+      17,
+      23
+     ],
+     "shadows": false
+    }
+   ],
+   "props": [
+    {
+     "id": "sofa",
+     "kit": "parlour_sofa",
+     "qty": 1,
+     "place": "against the back wall, facing the windows",
+     "job": "the parlour's sofa: ladies sit, a drummer is turned out of it",
+     "size_cm": [
+      178,
+      70,
+      100
+     ],
+     "material": "a walnut frame, carved crest, a two-back sofa, upholstered in plush (velvet), buttoned, a fringe",
+     "finish": "oiled walnut; red plush in the lobby and the suite, green in the ladies' parlour",
+     "wear": "the green plush flattened on the seat's front",
+     "members": [
+      {
+       "id": "frame",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "legs",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "crest",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "seat",
+       "grain": "none",
+       "material": "plush on springs"
+      }
+     ],
+     "breaks": "members: the walnut frame cracks along its grain; the upholstery is cloth",
+     "source": [
+      "dbhpower"
+     ],
+     "note": "dbhpower's seven-piece suit (a square-arm two-back sofa, a gentleman's chair, a rocker, four chairs); its lounge 5 ft 10 by 23 in sets the length; the height inferred.",
+     "chatgpt": "D. B. H. Power & Co. (c. 1886): a seven-piece parlour suit of a square-arm two-back sofa, a gentleman's chair, a platform rocker and four chairs, in hair-cloth or plush; a lounge 5 ft 10 in by 23 in. Cite a walnut parlour sofa of 1875-1885.",
+     "class": "furniture"
+    },
+    {
+     "id": "armchairs",
+     "kit": "parlour_armchair",
+     "qty": 2,
+     "place": "either side of the centre table",
+     "job": "the gentleman's chair of the suite",
+     "size_cm": [
+      70,
+      70,
+      105
+     ],
+     "material": "a walnut frame, carved crest, the seat and back upholstered in plush",
+     "finish": "oiled walnut, plush to match its sofa",
+     "wear": "the arms' fronts rubbed bald",
+     "members": [
+      {
+       "id": "frame",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "arms",
+       "grain": "z",
+       "material": "walnut"
+      },
+      {
+       "id": "crest",
+       "grain": "x",
+       "material": "walnut"
+      }
+     ],
+     "source": [
+      "dbhpower"
+     ],
+     "note": "No size printed; scaled to its sofa.",
+     "chatgpt": "The gentleman's chair of the same suit (D. B. H. Power & Co.); no size printed: scale it to the sofa.",
+     "class": "furniture"
+    },
+    {
+     "id": "table",
+     "kit": "centre_table_marble",
+     "qty": 1,
+     "at": [
+      4.59,
+      4.31
+     ],
+     "job": "the centre table: the album, a lamp, ladies' sewing",
+     "size_cm": [
+      79,
+      61,
+      71
+     ],
+     "material": "a walnut table on a carved pedestal and four splayed feet, an oval white marble top",
+     "finish": "oiled walnut, honed marble",
+     "wear": "glass rings on the marble, the feet scuffed",
+     "members": [
+      {
+       "id": "pedestal",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "feet",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "top",
+       "grain": "none",
+       "material": "marble"
+      }
+     ],
+     "breaks": "the walnut cracks along its grain; the marble top breaks across",
+     "source": [
+      "cooperhall1873",
+      "mason1881"
+     ],
+     "chatgpt": "Cooper & Hall 1873: walnut, 'oval top; size 24 x 31 inches; 28 inches high; frame 2 inches thick'; marble tops as John F. Mason's 1881.",
+     "class": "furniture"
+    },
+    {
+     "id": "pier",
+     "kit": "pier_mirror",
+     "qty": 1,
+     "place": "between the two front windows",
+     "job": "the pier glass: the gilt mirror on its marble slab between the windows (and at the stair's half landing)",
+     "size_cm": [
+      66,
+      30,
+      203
+     ],
+     "material": "French plate glass in a gilt moulded frame, on a base with a marble slab",
+     "finish": "gold gilt, white marble",
+     "wear": "the gilt rubbed on the frame's corners, the silvering foxed at the bottom edge",
+     "breaks": "GlassProp: the plate cracks and shatters; the gilt frame's wood splits",
+     "members": [
+      {
+       "id": "frame",
+       "grain": "y",
+       "material": "gilt pine"
+      },
+      {
+       "id": "base",
+       "grain": "x",
+       "material": "gilt pine"
+      },
+      {
+       "id": "slab",
+       "grain": "none",
+       "material": "marble"
+      }
+     ],
+     "source": [
+      "rice1879"
+     ],
+     "chatgpt": "C. F. Rice, Chicago, 1879: '26x80 Pier and Base, in Gold Gilt, and Marble Slab, with French Mirror Plate, $135'."
+    },
+    {
+     "id": "piano",
+     "kit": "upright_piano",
+     "job": "the piano (the brief's rosewood or walnut; the kit's walnut case)",
+     "qty": 1,
+     "place": "against the lobby wall"
+    },
+    {
+     "id": "stool",
+     "kit": "piano_stool",
+     "job": "its stool",
+     "qty": 1,
+     "place": "at the piano"
+    },
+    {
+     "id": "chandelier_p",
+     "kit": "hanging_lamp",
+     "job": "the parlour's light until the chandelier is placed",
+     "qty": 1,
+     "at": [
+      4.59,
+      4.31
+     ]
+    },
+    {
+     "id": "drapes",
+     "kit": "drapes_tied_wide",
+     "job": "velvet drapes on brass poles over lace",
+     "qty": 2,
+     "place": "at the two front windows"
+    },
+    {
+     "id": "fern",
+     "kit": "flower_stand",
+     "job": "an aspidistra on its stand",
+     "qty": 1,
+     "place": "in the corner by the window"
+    },
+    {
+     "id": "pictures",
+     "kit": "framed_painting",
+     "job": "prints in gilt frames",
+     "qty": 2,
+     "place": "on the lane wall"
+    },
+    {
+     "id": "album",
+     "kit": "book_stack",
+     "job": "the album on the centre table",
+     "qty": 1,
+     "place": "on the centre table"
+    }
+   ]
+  },
+  {
+   "id": "dining",
+   "level": "ground",
+   "rect": [
+    0.1,
+    8.625,
+    9.704,
+    15.14
+   ],
+   "use": "six tables of six on white linen, two sideboards, laid for supper ('Supper's at six. Late is cold.'); the serving pantry's swing doors in the back wall",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "g_back_e",
+     "at": 6.0,
+     "height": 1.7,
+     "energy": 1.4,
+     "reach": 8.0,
+     "lit": [
+      17,
+      21
+     ],
+     "shadows": true
+    }
+   ],
+   "props": [
+    {
+     "id": "tables",
+     "kit": "dining_table_6",
+     "qty": 6,
+     "place": "two rows of three across the room",
+     "job": "a table of six, laid for supper on white linen",
+     "size_cm": [
+      183,
+      112,
+      74
+     ],
+     "material": "an oval extension table in ash, on turned legs, a white linen cloth to the floor's edge",
+     "finish": "oiled ash; starched linen",
+     "wear": "the linen fresh each day, a gravy stain by supper's end",
+     "members": [
+      {
+       "id": "top",
+       "grain": "x",
+       "material": "ash"
+      },
+      {
+       "id": "legs",
+       "grain": "y",
+       "material": "ash"
+      },
+      {
+       "id": "rails",
+       "grain": "x",
+       "material": "ash"
+      },
+      {
+       "id": "cloth",
+       "grain": "none",
+       "material": "linen"
+      }
+     ],
+     "breaks": "members: ash along its grain; the cloth drags its setting off when pulled",
+     "source": [
+      "collin1883",
+      "mason1881"
+     ],
+     "note": "Collin 1883 No. 31: the oval extension table, its bed 44 in, opened to 6 ft for six; its height isn't printed (29 in inferred).",
+     "chatgpt": "Collin, Arnold & Sisson 1883 No. 31: an oval-top extension table, the bed 44 in, opened to 6 ft for six (height not printed: 29 in). John F. Mason 1881: 6-12 ft extension tables.",
+     "class": "furniture"
+    },
+    {
+     "id": "covers",
+     "kit": "place_setting",
+     "qty": 36,
+     "place": "six to a table",
+     "job": "one cover laid for supper: a white china plate, a silver-plated knife, fork and spoon, a tumbler, a napkin",
+     "size_cm": [
+      60,
+      40,
+      15
+     ],
+     "material": "white ironstone china, silver plate, pressed glass, a linen napkin",
+     "finish": "glazed white china; plated silver",
+     "wear": "the plate's glaze crazed, the plating worn at the handles",
+     "breaks": "GlassProp: the plate and glass chip and shatter; the plate's metal solid",
+     "source": [
+      "teller_nrhp",
+      "paris_nrhp"
+     ],
+     "note": "The hotel brief's 'white linen, silver plate' (hotel.md §7, from the two nominations); no catalogue was read for china.",
+     "chatgpt": "White linen and silver plate, the dining room of a Colorado mining-town hotel of 1882 (the Teller House and Hotel de Paris nominations). Cite ironstone china and plated flatware of 1875-1885."
+    },
+    {
+     "id": "chairs",
+     "kit": "bentwood_chair",
+     "job": "dining chairs (Thonet's No. 14 until a walnut dining chair is sourced; Mason 1881's oak cane-seat chairs are the period's)",
+     "qty": 36,
+     "place": "six round each table"
+    },
+    {
+     "id": "sideboards",
+     "kit": "sideboard",
+     "qty": 2,
+     "place": "against the lane wall and the stair hall wall",
+     "job": "the dining room's sideboard: the silver, the decanters, the lamps on it",
+     "size_cm": [
+      122,
+      56,
+      178
+     ],
+     "material": "black walnut, a marble slab top, a mirrored back with shelves and a carved crest, drawers and two doors below",
+     "finish": "varnished walnut, dark Le Panto marble",
+     "wear": "the marble ringed, the drawers' pulls worn bright",
+     "members": [
+      {
+       "id": "carcass",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "doors",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "back",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "slab",
+       "grain": "none",
+       "material": "marble"
+      },
+      {
+       "id": "mirror",
+       "grain": "none",
+       "material": "glass"
+      }
+     ],
+     "breaks": "members: walnut along its grain; the marble breaks across; its mirror a GlassProp",
+     "source": [
+      "dbhpower"
+     ],
+     "note": "dbhpower No. 24: 48 x 70 in (length and height), walnut with Italian or Le Panto marble; its depth inferred.",
+     "chatgpt": "D. B. H. Power & Co. No. 24: '48x70 inches, $43.00 ... Walnut, Ash or Cherry, with Italian or dark Le Panto Marble'. Depth not printed: 22 in.",
+     "class": "furniture"
+    },
+    {
+     "id": "chandeliers",
+     "kit": "chandelier_4",
+     "qty": 2,
+     "place": "over the two rows' middles",
+     "job": "the room's chandelier: four kerosene lamps on brass arms, glass globes, prisms; lit and filled by the maids each evening",
+     "size_cm": [
+      86,
+      86,
+      145
+     ],
+     "material": "cast and spun brass: a centre stem from a ceiling hook, four arms, four brass founts with burners and chimneys, etched glass globes, cut-glass prisms on the rim",
+     "wear": "the lacquer gone in patches, soot on the chimneys' tops, a prism or two missing"
+    },
+    {
+     "id": "stag",
+     "kit": "deer_head",
+     "job": "a stag's head over the sideboard (the brief's 'prints, a stag's head')",
+     "qty": 1,
+     "place": "over the lane wall's sideboard"
+    },
+    {
+     "id": "prints",
+     "kit": "framed_painting",
+     "job": "prints",
+     "qty": 2,
+     "place": "on the walls"
+    },
+    {
+     "id": "clock",
+     "kit": "wall_clock",
+     "job": "the clock that rings supper at six",
+     "qty": 1,
+     "place": "over the serving pantry's swing doors"
+    }
+   ]
+  },
+  {
+   "id": "grand_hall",
+   "level": "ground",
+   "rect": [
+    9.804,
+    8.625,
+    17.02,
+    15.14
+   ],
+   "use": "the stair hall (#1226): the imperial stair up the middle to the half landing and its gilt mirror, the returns to the gallery, the skylight two floors up; under the landing the staff way from the back stair hall to the kitchen wing",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "g_hall_e",
+     "at": 0.6,
+     "height": 2.2,
+     "energy": 1.3,
+     "reach": 8.0,
+     "lit": [
+      16,
+      24
+     ],
+     "shadows": false
+    },
+    {
+     "kit": "reflector_lamp",
+     "wall": "g_stair",
+     "at": 4.6,
+     "height": 1.8,
+     "energy": 0.6,
+     "reach": 4.0,
+     "lit": [
+      0,
+      24
+     ],
+     "shadows": false
+    }
+   ],
+   "props": [
+    {
+     "id": "newels",
+     "kit": "newel_lamp",
+     "qty": 2,
+     "place": "on the two newels at the stair's curtail steps",
+     "job": "the stair's newel lamp: a figure in bronze holding a lamp on each of the imperial stair's two newels",
+     "size_cm": [
+      40,
+      40,
+      110
+     ],
+     "material": "a cast spelter figure bronzed, holding up a brass fount and burner under a glass shade; on a round base fixed to the newel cap",
+     "finish": "bronzed spelter, lacquered brass, frosted glass",
+     "wear": "the bronzing rubbed bright on the base where hands pass going up",
+     "breaks": "the shade a GlassProp; the figure solid metal; its oil spills when knocked down",
+     "source": [
+      "amerbelgian1890"
+     ],
+     "note": "No newel lamp's size was found (inferred from the founts' 9-10 in); Sean's picture of the lobby (2026-11-24) asked for the statue newel.",
+     "chatgpt": "No source gives a newel lamp's size: a bronzed figure about 30 in high holding a brass fount (9-10 in, American Belgian Lamp Co.'s) under a shade. Find and cite a statue newel lamp of 1875-1890."
+    },
+    {
+     "id": "landing_mirror",
+     "kit": "pier_mirror",
+     "qty": 1,
+     "place": "on the back wall over the half landing (the gilt mirror of the spec's use)",
+     "job": "the pier glass: the gilt mirror on its marble slab between the windows (and at the stair's half landing)",
+     "size_cm": [
+      66,
+      30,
+      203
+     ],
+     "material": "French plate glass in a gilt moulded frame, on a base with a marble slab",
+     "wear": "the gilt rubbed on the frame's corners, the silvering foxed at the bottom edge"
+    },
+    {
+     "id": "spittoon",
+     "kit": "spittoon",
+     "job": "a spittoon at the stair's foot",
+     "qty": 1,
+     "place": "beside the east newel"
+    }
+   ]
+  },
+  {
+   "id": "stair_hall",
+   "level": "ground",
+   "rect": [
+    17.12,
+    8.625,
+    20.07,
+    15.14
+   ],
+   "use": "the back stair, the back door from the yard, the way to the bar and through the staff way to the kitchen",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "g_stair",
+     "at": 2.0,
+     "height": 1.7,
+     "energy": 0.8,
+     "reach": 5.0,
+     "lit": [
+      17,
+      23
+     ],
+     "shadows": false
+    }
+   ],
+   "props": [
+    {
+     "id": "pegs",
+     "kit": "coat_pegs",
+     "job": "the staff's coats",
+     "qty": 1,
+     "place": "by the back door"
+    },
+    {
+     "id": "mop",
+     "kit": "mop_bucket",
+     "job": "the maids' mop and bucket",
+     "qty": 1,
+     "place": "under the back stair"
+    },
+    {
+     "id": "broom",
+     "kit": "broom",
+     "job": "a broom",
+     "qty": 1,
+     "place": "under the back stair"
+    }
+   ]
+  },
+  {
+   "id": "sample",
+   "level": "ground",
+   "rect": [
+    20.17,
+    8.625,
+    24.284,
+    15.14
+   ],
+   "use": "drummers' trunks open on long tables for the town's storekeepers; the lane door",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "g_sample",
+     "at": 4.0,
+     "height": 1.7,
+     "energy": 0.9,
+     "reach": 6.0,
+     "lit": [
+      17,
+      23
+     ],
+     "shadows": false
+    }
+   ],
+   "props": [
+    {
+     "id": "tables",
+     "kit": "table",
+     "job": "the drummers' long tables (the kit's plain table)",
+     "qty": 3,
+     "place": "down the middle"
+    },
+    {
+     "id": "trunks",
+     "kit": "travelling_trunk",
+     "job": "drummers' trunks open on the floor",
+     "qty": 3,
+     "place": "by the lane door"
+    },
+    {
+     "id": "crates",
+     "kit": "crate",
+     "job": "sample cases",
+     "qty": 2,
+     "place": "under the tables"
+    },
+    {
+     "id": "chairs",
+     "kit": "chair",
+     "job": "chairs for the storekeepers",
+     "qty": 4,
+     "place": "round the tables"
+    }
+   ]
+  },
+  {
+   "id": "hall",
+   "level": "upper",
+   "rect": [
+    0.1,
+    6.15,
+    24.284,
+    8.525
+   ],
+   "use": "the upper hall, 80 ft: a runner, a lamp every few doors, open on the gallery over the arch",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "u_front",
+     "at": 8.0,
+     "height": 1.7,
+     "energy": 0.9,
+     "reach": 7.0,
+     "lit": [
+      17,
+      24
+     ],
+     "shadows": false
+    },
+    {
+     "kit": "reflector_lamp",
+     "wall": "u_front",
+     "at": 18.0,
+     "height": 1.7,
+     "energy": 0.9,
+     "reach": 7.0,
+     "lit": [
+      17,
+      24
+     ],
+     "shadows": false
+    }
+   ],
+   "props": [
+    {
+     "id": "prints",
+     "kit": "framed_painting",
+     "job": "prints along the hall",
+     "qty": 3,
+     "place": "on the back wall between doors"
+    },
+    {
+     "id": "chair",
+     "kit": "chair",
+     "job": "a chair outside the suite (the Baron's man sits there, U4)",
+     "qty": 1,
+     "place": "by the suite's door"
+    }
+   ]
+  },
+  {
+   "id": "gallery",
+   "level": "upper",
+   "rect": [
+    9.81,
+    8.625,
+    17.02,
+    9.65
+   ],
+   "use": "the gallery over the arch (#1226): the returns arrive at its ends, its rail over the well; the chandelier hung from the skylight's curb",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "u_b1707",
+     "at": 0.4,
+     "height": 1.8,
+     "energy": 0.9,
+     "reach": 7.0,
+     "lit": [
+      17,
+      24
+     ],
+     "shadows": false
+    }
+   ],
+   "props": [
+    {
+     "id": "well_chandelier",
+     "kit": "chandelier_4",
+     "qty": 1,
+     "place": "hung from the skylight's curb over the well",
+     "job": "the room's chandelier: four kerosene lamps on brass arms, glass globes, prisms; lit and filled by the maids each evening",
+     "size_cm": [
+      86,
+      86,
+      145
+     ],
+     "material": "cast and spun brass: a centre stem from a ceiling hook, four arms, four brass founts with burners and chimneys, etched glass globes, cut-glass prisms on the rim",
+     "wear": "the lacquer gone in patches, soot on the chimneys' tops, a prism or two missing"
+    }
+   ]
+  },
+  {
+   "id": "passage_up",
+   "level": "upper",
+   "rect": [
+    8.584,
+    8.625,
+    9.704,
+    15.14
+   ],
+   "use": "the passage back into the wing (the old bath's strip)",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "u_b975",
+     "at": 3.5,
+     "height": 1.7,
+     "energy": 0.5,
+     "reach": 4.0,
+     "lit": [
+      18,
+      23
+     ],
+     "shadows": false
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "room_1",
+   "level": "upper",
+   "rect": [
+    21.39,
+    0.1,
+    24.284,
+    6.05
+   ],
+   "use": "a front room onto the gallery",
+   "windows": [
+    {
+     "wall": "front",
+     "at": 22.86,
+     "w": 0.91,
+     "h": 1.83,
+     "sill": 0.3
+    }
+   ],
+   "lamps": [],
+   "props": [
+    {
+     "id": "bed",
+     "kit": "cottage_bedstead",
+     "qty": 1,
+     "place": "headboard to the hall wall",
+     "job": "a guest room's bed: a plain bedstead for the front rooms",
+     "size_cm": [
+      132,
+      198,
+      150
+     ],
+     "material": "hardwood bedstead with turned posts and a panelled headboard, slats",
+     "finish": "painted (a brown grained finish) or varnished ash",
+     "wear": "the paint chipped on the posts' feet where the broom hits",
+     "members": [
+      {
+       "id": "headboard",
+       "grain": "y",
+       "material": "ash"
+      },
+      {
+       "id": "footboard",
+       "grain": "y",
+       "material": "ash"
+      },
+      {
+       "id": "rails",
+       "grain": "z",
+       "material": "ash"
+      },
+      {
+       "id": "slats",
+       "grain": "x",
+       "material": "pine"
+      },
+      {
+       "id": "mattress",
+       "grain": "none",
+       "material": "ticking"
+      }
+     ],
+     "source": [
+      "collin1883"
+     ],
+     "note": "Collin 1883: full size 4 ft 2 in slat measure, 3 ft 0 to 6 ft 2 high (the front rooms' 4 ft 11). No iron or brass bedstead with sizes was found, so the brief's brass bed waits for a source.",
+     "chatgpt": "Collin, Arnold & Sisson 1883: bedsteads 'Width, Full Size, 4 feet 2 inches, slat measure', 3 ft 0 to 6 ft 2 high; make it 4 ft 11 high.",
+     "class": "furniture"
+    },
+    {
+     "id": "washstand",
+     "kit": "washstand",
+     "job": "washstand (the kit's painted pine)",
+     "qty": 1,
+     "place": "by the window"
+    },
+    {
+     "id": "basin",
+     "kit": "wash_basin",
+     "job": "the bowl",
+     "qty": 1,
+     "place": "on the washstand"
+    },
+    {
+     "id": "pitcher",
+     "kit": "wash_pitcher",
+     "job": "the pitcher",
+     "qty": 1,
+     "place": "in the bowl"
+    },
+    {
+     "id": "pot",
+     "kit": "chamber_pot",
+     "job": "the chamber pot",
+     "qty": 1,
+     "place": "under the bed"
+    },
+    {
+     "id": "chair",
+     "kit": "chair",
+     "job": "a chair",
+     "qty": 1,
+     "place": "by the window"
+    },
+    {
+     "id": "pegs",
+     "kit": "coat_pegs",
+     "job": "coat pegs (no wardrobe in the front rooms)",
+     "qty": 1,
+     "place": "behind the door"
+    }
+   ]
+  },
+  {
+   "id": "room_2",
+   "level": "upper",
+   "rect": [
+    18.34,
+    0.1,
+    21.29,
+    6.05
+   ],
+   "use": "a front room onto the gallery",
+   "windows": [
+    {
+     "wall": "front",
+     "at": 19.81,
+     "w": 0.91,
+     "h": 1.83,
+     "sill": 0.3
+    }
+   ],
+   "lamps": [],
+   "props": [
+    {
+     "id": "bed",
+     "kit": "cottage_bedstead",
+     "qty": 1,
+     "place": "headboard to the hall wall",
+     "job": "a guest room's bed: a plain bedstead for the front rooms",
+     "size_cm": [
+      132,
+      198,
+      150
+     ],
+     "material": "hardwood bedstead with turned posts and a panelled headboard, slats",
+     "wear": "the paint chipped on the posts' feet where the broom hits"
+    },
+    {
+     "id": "washstand",
+     "kit": "washstand",
+     "job": "washstand (the kit's painted pine)",
+     "qty": 1,
+     "place": "by the window"
+    },
+    {
+     "id": "basin",
+     "kit": "wash_basin",
+     "job": "the bowl",
+     "qty": 1,
+     "place": "on the washstand"
+    },
+    {
+     "id": "pitcher",
+     "kit": "wash_pitcher",
+     "job": "the pitcher",
+     "qty": 1,
+     "place": "in the bowl"
+    },
+    {
+     "id": "pot",
+     "kit": "chamber_pot",
+     "job": "the chamber pot",
+     "qty": 1,
+     "place": "under the bed"
+    },
+    {
+     "id": "chair",
+     "kit": "chair",
+     "job": "a chair",
+     "qty": 1,
+     "place": "by the window"
+    },
+    {
+     "id": "pegs",
+     "kit": "coat_pegs",
+     "job": "coat pegs (no wardrobe in the front rooms)",
+     "qty": 1,
+     "place": "behind the door"
+    }
+   ]
+  },
+  {
+   "id": "room_3",
+   "level": "upper",
+   "rect": [
+    15.29,
+    0.1,
+    18.24,
+    6.05
+   ],
+   "use": "a front room onto the gallery",
+   "windows": [
+    {
+     "wall": "front",
+     "at": 16.76,
+     "w": 0.91,
+     "h": 1.83,
+     "sill": 0.3
+    }
+   ],
+   "lamps": [],
+   "props": [
+    {
+     "id": "bed",
+     "kit": "cottage_bedstead",
+     "qty": 1,
+     "place": "headboard to the hall wall",
+     "job": "a guest room's bed: a plain bedstead for the front rooms",
+     "size_cm": [
+      132,
+      198,
+      150
+     ],
+     "material": "hardwood bedstead with turned posts and a panelled headboard, slats",
+     "wear": "the paint chipped on the posts' feet where the broom hits"
+    },
+    {
+     "id": "washstand",
+     "kit": "washstand",
+     "job": "washstand (the kit's painted pine)",
+     "qty": 1,
+     "place": "by the window"
+    },
+    {
+     "id": "basin",
+     "kit": "wash_basin",
+     "job": "the bowl",
+     "qty": 1,
+     "place": "on the washstand"
+    },
+    {
+     "id": "pitcher",
+     "kit": "wash_pitcher",
+     "job": "the pitcher",
+     "qty": 1,
+     "place": "in the bowl"
+    },
+    {
+     "id": "pot",
+     "kit": "chamber_pot",
+     "job": "the chamber pot",
+     "qty": 1,
+     "place": "under the bed"
+    },
+    {
+     "id": "chair",
+     "kit": "chair",
+     "job": "a chair",
+     "qty": 1,
+     "place": "by the window"
+    },
+    {
+     "id": "pegs",
+     "kit": "coat_pegs",
+     "job": "coat pegs (no wardrobe in the front rooms)",
+     "qty": 1,
+     "place": "behind the door"
+    }
+   ]
+  },
+  {
+   "id": "room_5",
+   "level": "upper",
+   "rect": [
+    0.1,
+    0.1,
+    3.91,
+    6.05
+   ],
+   "use": "a front room onto the gallery",
+   "windows": [
+    {
+     "wall": "front",
+     "at": 1.98,
+     "w": 0.91,
+     "h": 1.83,
+     "sill": 0.3
+    }
+   ],
+   "lamps": [],
+   "props": [
+    {
+     "id": "bed",
+     "kit": "cottage_bedstead",
+     "qty": 1,
+     "place": "headboard to the hall wall",
+     "job": "a guest room's bed: a plain bedstead for the front rooms",
+     "size_cm": [
+      132,
+      198,
+      150
+     ],
+     "material": "hardwood bedstead with turned posts and a panelled headboard, slats",
+     "wear": "the paint chipped on the posts' feet where the broom hits"
+    },
+    {
+     "id": "washstand",
+     "kit": "washstand",
+     "job": "washstand (the kit's painted pine)",
+     "qty": 1,
+     "place": "by the window"
+    },
+    {
+     "id": "basin",
+     "kit": "wash_basin",
+     "job": "the bowl",
+     "qty": 1,
+     "place": "on the washstand"
+    },
+    {
+     "id": "pitcher",
+     "kit": "wash_pitcher",
+     "job": "the pitcher",
+     "qty": 1,
+     "place": "in the bowl"
+    },
+    {
+     "id": "pot",
+     "kit": "chamber_pot",
+     "job": "the chamber pot",
+     "qty": 1,
+     "place": "under the bed"
+    },
+    {
+     "id": "chair",
+     "kit": "chair",
+     "job": "a chair",
+     "qty": 1,
+     "place": "by the window"
+    },
+    {
+     "id": "pegs",
+     "kit": "coat_pegs",
+     "job": "coat pegs (no wardrobe in the front rooms)",
+     "qty": 1,
+     "place": "behind the door"
+    }
+   ]
+  },
+  {
+   "id": "room_4",
+   "level": "upper",
+   "rect": [
+    4.01,
+    0.1,
+    7.87,
+    6.05
+   ],
+   "use": "room 4, dressed: a brass bed, washstand, wardrobe",
+   "windows": [
+    {
+     "wall": "front",
+     "at": 5.94,
+     "w": 0.91,
+     "h": 1.83,
+     "sill": 0.3
+    }
+   ],
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "u_front",
+     "at": 4.6,
+     "height": 1.6,
+     "energy": 0.8,
+     "reach": 4.0,
+     "lit": [
+      20,
+      23
+     ],
+     "shadows": false
+    }
+   ],
+   "props": [
+    {
+     "id": "bed",
+     "kit": "cottage_bedstead",
+     "qty": 1,
+     "place": "headboard to the hall wall",
+     "job": "a guest room's bed: a plain bedstead for the front rooms",
+     "size_cm": [
+      132,
+      198,
+      150
+     ],
+     "material": "hardwood bedstead with turned posts and a panelled headboard, slats",
+     "wear": "the paint chipped on the posts' feet where the broom hits"
+    },
+    {
+     "id": "wardrobe",
+     "kit": "wardrobe",
+     "qty": 1,
+     "place": "against the suite's wall",
+     "job": "the wardrobe: a guest's coats and his trunk's contents",
+     "size_cm": [
+      140,
+      56,
+      229
+     ],
+     "material": "black walnut, two doors with burl panels, a cornice, a drawer below",
+     "finish": "varnished walnut",
+     "wear": "the doors' edges worn by hands, a key in the lock",
+     "members": [
+      {
+       "id": "carcass",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "doors",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "cornice",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "drawer",
+       "grain": "x",
+       "material": "walnut"
+      }
+     ],
+     "source": [
+      "wanamaker1887"
+     ],
+     "note": "Wanamaker 1887: 4 ft 7 in wide; its height and depth inferred (7 ft 6, 22 in).",
+     "chatgpt": "Wanamaker's 1887, p. 66: 'WARDROBE. Black Walnut, Burl Panels. 4 feet 7 inches wide.' Height and depth not printed: 7 ft 6 in and 22 in.",
+     "class": "furniture"
+    },
+    {
+     "id": "washstand",
+     "kit": "washstand",
+     "job": "washstand",
+     "qty": 1,
+     "place": "by the window"
+    },
+    {
+     "id": "basin",
+     "kit": "wash_basin",
+     "job": "the bowl",
+     "qty": 1,
+     "place": "on the washstand"
+    },
+    {
+     "id": "pitcher",
+     "kit": "wash_pitcher",
+     "job": "the pitcher",
+     "qty": 1,
+     "place": "in the bowl"
+    },
+    {
+     "id": "pot",
+     "kit": "chamber_pot",
+     "job": "the chamber pot",
+     "qty": 1,
+     "place": "under the bed"
+    },
+    {
+     "id": "chair",
+     "kit": "chair",
+     "job": "a chair",
+     "qty": 1,
+     "place": "by the window"
+    },
+    {
+     "id": "trunk",
+     "kit": "travelling_trunk",
+     "job": "a guest's trunk",
+     "qty": 1,
+     "place": "at the bed's foot"
+    },
+    {
+     "id": "lamp",
+     "kit": "oil_lamp",
+     "job": "a lamp on the washstand",
+     "qty": 1,
+     "place": "on the washstand"
+    }
+   ]
+  },
+  {
+   "id": "suite_parlour",
+   "level": "upper",
+   "rect": [
+    11.63,
+    0.1,
+    15.19,
+    6.05
+   ],
+   "use": "the best suite's parlour: the French doors to the gallery, the writing table (Rourke's letter)",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "u_front",
+     "at": 14.6,
+     "height": 1.6,
+     "energy": 1.0,
+     "reach": 5.0,
+     "lit": [
+      18,
+      24
+     ],
+     "shadows": true
+    }
+   ],
+   "props": [
+    {
+     "id": "writing",
+     "kit": "writing_table",
+     "qty": 1,
+     "place": "by the French doors to the gallery",
+     "job": "the suite's writing table: Rourke's letter on the hotel's paper (S7)",
+     "size_cm": [
+      122,
+      69,
+      76
+     ],
+     "material": "walnut, a top inlaid with billiard cloth, a centre drawer and seven side drawers",
+     "finish": "oiled walnut, green cloth",
+     "wear": "ink spots on the cloth, a cigar burn on the edge",
+     "members": [
+      {
+       "id": "top",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "pedestals",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "drawers",
+       "grain": "x",
+       "material": "walnut"
+      }
+     ],
+     "source": [
+      "dbhpower"
+     ],
+     "chatgpt": "D. B. H. Power & Co.: 'DESK $25.00. 48 inches long, 27 inches wide ... Walnut, Cherry or Ash. Enamel or billiard cloth top ... one center and seven side drawers.'",
+     "class": "furniture"
+    },
+    {
+     "id": "sofa",
+     "kit": "parlour_sofa",
+     "qty": 1,
+     "place": "against the hall wall",
+     "job": "the parlour's sofa: ladies sit, a drummer is turned out of it",
+     "size_cm": [
+      178,
+      70,
+      100
+     ],
+     "material": "a walnut frame, carved crest, a two-back sofa, upholstered in plush (velvet), buttoned, a fringe",
+     "wear": "the crimson plush hardly sat on"
+    },
+    {
+     "id": "armchairs",
+     "kit": "parlour_armchair",
+     "qty": 2,
+     "place": "by the sofa",
+     "job": "the gentleman's chair of the suite",
+     "size_cm": [
+      70,
+      70,
+      105
+     ],
+     "material": "a walnut frame, carved crest, the seat and back upholstered in plush",
+     "wear": "the arms' fronts rubbed bald"
+    },
+    {
+     "id": "table",
+     "kit": "centre_table_marble",
+     "qty": 1,
+     "at": [
+      13.41,
+      3.08
+     ],
+     "job": "the centre table: the album, a lamp, ladies' sewing",
+     "size_cm": [
+      79,
+      61,
+      71
+     ],
+     "material": "a walnut table on a carved pedestal and four splayed feet, an oval white marble top",
+     "wear": "glass rings on the marble, the feet scuffed"
+    },
+    {
+     "id": "drapes",
+     "kit": "drapes_tied_wide",
+     "job": "velvet drapes at the French doors",
+     "qty": 1,
+     "place": "at the French doors"
+    },
+    {
+     "id": "decanter",
+     "kit": "decanter",
+     "job": "the Baron's brandy",
+     "qty": 1,
+     "place": "on the centre table"
+    },
+    {
+     "id": "ink",
+     "kit": "ink_set",
+     "job": "pen, ink and the hotel's paper",
+     "qty": 1,
+     "place": "on the writing table"
+    },
+    {
+     "id": "pictures",
+     "kit": "framed_painting",
+     "job": "pictures in gilt frames",
+     "qty": 2,
+     "place": "on the walls"
+    }
+   ]
+  },
+  {
+   "id": "suite_bed",
+   "level": "upper",
+   "rect": [
+    7.97,
+    0.1,
+    11.53,
+    6.05
+   ],
+   "use": "the suite's bedroom: the carved walnut bedstead",
+   "windows": [
+    {
+     "wall": "front",
+     "at": 10.06,
+     "w": 0.91,
+     "h": 1.83,
+     "sill": 0.3
+    }
+   ],
+   "lamps": [],
+   "props": [
+    {
+     "id": "bed",
+     "kit": "carved_bedstead",
+     "qty": 1,
+     "place": "headboard to the hall wall",
+     "job": "the suite's bed: the carved walnut bedstead with its high headboard",
+     "size_cm": [
+      145,
+      203,
+      213
+     ],
+     "material": "black walnut, a high carved headboard with burl panels and a crest, a low footboard, side rails, slats",
+     "finish": "varnished walnut",
+     "wear": "the varnish clouded at the footboard's top where hands rest",
+     "members": [
+      {
+       "id": "headboard",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "crest",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "footboard",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "rails",
+       "grain": "z",
+       "material": "walnut"
+      },
+      {
+       "id": "slats",
+       "grain": "x",
+       "material": "pine"
+      },
+      {
+       "id": "mattress",
+       "grain": "none",
+       "material": "ticking"
+      }
+     ],
+     "source": [
+      "fritter1885",
+      "lewisburg",
+      "cooperhall1873"
+     ],
+     "note": "Fritter 1885: walnut beds 6 and 7 ft high (the suite's 7); Lewisburg: the bed 4 ft 6; Cooper & Hall: the mattress 6 ft 4, so the rails about 6 ft 8.",
+     "chatgpt": "J. A. Fritter & Co. 1885: walnut chamber suits, 'Bed, 6 ft. high ... 7 ft. high'; Lewisburg: 'Size of Bed, 4 ft 6 in'; Cooper & Hall 1873: a full mattress 4 ft 8 by 6 ft 4.",
+     "class": "furniture"
+    },
+    {
+     "id": "dresser",
+     "kit": "marble_dresser",
+     "qty": 1,
+     "place": "against room 4's wall",
+     "job": "the bureau: a marble top, drawers, a swing glass",
+     "size_cm": [
+      117,
+      56,
+      173
+     ],
+     "material": "black walnut, three long drawers, a white marble top, a mirror 24 x 20 in on carved standards, brass bar handles",
+     "finish": "varnished walnut, Italian marble",
+     "wear": "the marble ringed by a lamp's foot, the handles bright",
+     "members": [
+      {
+       "id": "carcass",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "drawers",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "standards",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "top",
+       "grain": "none",
+       "material": "marble"
+      },
+      {
+       "id": "glass",
+       "grain": "none",
+       "material": "mirror"
+      }
+     ],
+     "breaks": "members: walnut along its grain; the marble breaks across; the glass a GlassProp",
+     "source": [
+      "dbhpower",
+      "lewisburg"
+     ],
+     "chatgpt": "D. B. H. Power & Co.: a black-walnut marble-top chamber set, 'Height of Bureau, 5 feet 8 inches ... Size of glass 24x20 ... Italian Marble Tops ... Brass Bar Handles'; Lewisburg dresser tops to 46 x 22 in.",
+     "class": "furniture"
+    },
+    {
+     "id": "washstand",
+     "kit": "marble_washstand",
+     "qty": 1,
+     "place": "by the window",
+     "job": "the suite's washstand: bowl and pitcher on marble, the towel bars",
+     "size_cm": [
+      91,
+      48,
+      76
+     ],
+     "material": "black walnut, a marble top and splash back, a drawer and two doors, towel bars at the ends",
+     "finish": "varnished walnut, white marble",
+     "wear": "water stains on the marble, the doors' feet swollen",
+     "members": [
+      {
+       "id": "carcass",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "doors",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "top",
+       "grain": "none",
+       "material": "marble"
+      },
+      {
+       "id": "bars",
+       "grain": "x",
+       "material": "walnut"
+      }
+     ],
+     "source": [
+      "lewisburg",
+      "dbhpower"
+     ],
+     "note": "Lewisburg: washstand tops 32 x 18 to 36 x 19 in; its height inferred (30 in).",
+     "chatgpt": "Lewisburg Furniture Co.: washstand tops 32 x 18 to 36 x 19 in (height not printed: 30 in to the top); D. B. H. Power's marble-top commode.",
+     "class": "furniture"
+    },
+    {
+     "id": "wardrobe",
+     "kit": "wardrobe",
+     "qty": 1,
+     "place": "against the parlour's wall",
+     "job": "the wardrobe: a guest's coats and his trunk's contents",
+     "size_cm": [
+      140,
+      56,
+      229
+     ],
+     "material": "black walnut, two doors with burl panels, a cornice, a drawer below",
+     "wear": "the doors' edges worn by hands, a key in the lock"
+    },
+    {
+     "id": "basin",
+     "kit": "wash_basin",
+     "job": "the bowl",
+     "qty": 1,
+     "place": "on the washstand"
+    },
+    {
+     "id": "pitcher",
+     "kit": "wash_pitcher",
+     "job": "the pitcher",
+     "qty": 1,
+     "place": "in the bowl"
+    },
+    {
+     "id": "pot",
+     "kit": "chamber_pot",
+     "job": "the chamber pot",
+     "qty": 1,
+     "place": "in the washstand's cupboard"
+    },
+    {
+     "id": "lamp",
+     "kit": "oil_lamp",
+     "job": "a lamp on the dresser",
+     "qty": 1,
+     "place": "on the dresser"
+    }
+   ]
+  },
+  {
+   "id": "room_6",
+   "level": "upper",
+   "rect": [
+    20.17,
+    8.625,
+    24.284,
+    15.14
+   ],
+   "use": "a back room: an iron bed, washstand, chair",
+   "lamps": [],
+   "props": [
+    {
+     "id": "bed",
+     "kit": "iron_cot",
+     "job": "an iron bed (the kit's japanned cot)",
+     "qty": 1,
+     "place": "along the long wall"
+    },
+    {
+     "id": "washstand",
+     "kit": "washstand",
+     "job": "a pine washstand",
+     "qty": 1,
+     "place": "by the window"
+    },
+    {
+     "id": "basin",
+     "kit": "wash_basin",
+     "job": "the bowl",
+     "qty": 1,
+     "place": "on the washstand"
+    },
+    {
+     "id": "pitcher",
+     "kit": "wash_pitcher",
+     "job": "the pitcher",
+     "qty": 1,
+     "place": "in the bowl"
+    },
+    {
+     "id": "pot",
+     "kit": "chamber_pot",
+     "job": "the chamber pot",
+     "qty": 1,
+     "place": "under the bed"
+    },
+    {
+     "id": "chair",
+     "kit": "chair",
+     "job": "a chair",
+     "qty": 1,
+     "place": "by the bed"
+    },
+    {
+     "id": "pegs",
+     "kit": "coat_pegs",
+     "job": "pegs",
+     "qty": 1,
+     "place": "behind the door"
+    }
+   ]
+  },
+  {
+   "id": "back_stair_up",
+   "level": "upper",
+   "rect": [
+    17.12,
+    8.625,
+    20.07,
+    15.14
+   ],
+   "use": "the back stair's head",
+   "lamps": [],
+   "props": []
+  },
+  {
+   "id": "landlady_sit",
+   "level": "upper",
+   "rect": [
+    4.32,
+    8.625,
+    8.484,
+    15.14
+   ],
+   "use": "her sitting room: her husband's photograph, the sewing machine, the account books (#1226: its back window now looks into the wing; lit from the hall's transom)",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "u_back_e",
+     "at": 7.6,
+     "height": 1.6,
+     "energy": 0.8,
+     "reach": 4.0,
+     "lit": [
+      19,
+      23
+     ],
+     "shadows": false
+    }
+   ],
+   "props": [
+    {
+     "id": "settee",
+     "kit": "settee",
+     "job": "her settee (Cornelius's, from the old house)",
+     "qty": 1,
+     "place": "against the hall wall"
+    },
+    {
+     "id": "photo",
+     "kit": "framed_painting",
+     "job": "her husband's photograph",
+     "qty": 1,
+     "place": "over the settee"
+    },
+    {
+     "id": "books",
+     "kit": "ledger_book",
+     "job": "the account books",
+     "qty": 2,
+     "place": "on her table"
+    },
+    {
+     "id": "table",
+     "kit": "table",
+     "job": "her work table (a sewing machine waits for a source)",
+     "qty": 1,
+     "place": "under the transom"
+    },
+    {
+     "id": "chair",
+     "kit": "bentwood_chair",
+     "job": "her chair",
+     "qty": 1,
+     "place": "at the table"
+    },
+    {
+     "id": "lamp",
+     "kit": "oil_lamp",
+     "job": "her lamp",
+     "qty": 1,
+     "place": "on the table"
+    }
+   ]
+  },
+  {
+   "id": "landlady_bed",
+   "level": "upper",
+   "rect": [
+    0.1,
+    8.625,
+    4.22,
+    15.14
+   ],
+   "use": "her bedroom",
+   "lamps": [],
+   "props": [
+    {
+     "id": "bed",
+     "kit": "cottage_bedstead",
+     "qty": 1,
+     "place": "headboard to the back wall",
+     "job": "a guest room's bed: a plain bedstead for the front rooms",
+     "size_cm": [
+      132,
+      198,
+      150
+     ],
+     "material": "hardwood bedstead with turned posts and a panelled headboard, slats",
+     "wear": "Cornelius's bed, twenty years of her: the paint gone on the posts' tops"
+    },
+    {
+     "id": "washstand",
+     "kit": "washstand",
+     "job": "her washstand",
+     "qty": 1,
+     "place": "by the door"
+    },
+    {
+     "id": "basin",
+     "kit": "wash_basin",
+     "job": "the bowl",
+     "qty": 1,
+     "place": "on the washstand"
+    },
+    {
+     "id": "pitcher",
+     "kit": "wash_pitcher",
+     "job": "the pitcher",
+     "qty": 1,
+     "place": "in the bowl"
+    },
+    {
+     "id": "trunk",
+     "kit": "travelling_trunk",
+     "job": "her trunk",
+     "qty": 1,
+     "place": "at the bed's foot"
+    }
+   ]
+  },
+  {
+   "id": "beer_cellar",
+   "level": "cellar",
+   "rect": [
+    17.73,
+    3.298,
+    23.914,
+    10.92
+   ],
+   "use": "kegs on stillage, the bulkhead to the lane, the trap's stair down from behind the bar; the drift's door in the west wall",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "c_beer",
+     "at": 3.0,
+     "height": 1.5,
+     "energy": 1.0,
+     "reach": 6.0,
+     "lit": [
+      0,
+      24
+     ],
+     "shadows": true
+    }
+   ],
+   "props": [
+    {
+     "id": "rack",
+     "kit": "keg_rack",
+     "job": "the stillage",
+     "qty": 2,
+     "place": "along the east wall"
+    },
+    {
+     "id": "kegs",
+     "kit": "beer_keg",
+     "job": "kegs on the stillage",
+     "qty": 8,
+     "place": "on the racks"
+    },
+    {
+     "id": "kegs_side",
+     "kit": "beer_keg_side",
+     "job": "kegs on their sides waiting",
+     "qty": 4,
+     "place": "by the bulkhead"
+    },
+    {
+     "id": "crates",
+     "kit": "crate",
+     "job": "crates that aren't beer (H10: the rifles; marked as freight, never opened in dressing)",
+     "qty": 4,
+     "place": "against the drift's wall, under a tarpaulin"
+    },
+    {
+     "id": "lantern",
+     "kit": "hung_lantern",
+     "job": "a lantern on a nail by the drift's door",
+     "qty": 1,
+     "place": "by the drift's door in the west wall"
+    }
+   ]
+  },
+  {
+   "id": "stores",
+   "level": "cellar",
+   "rect": [
+    10.004,
+    3.298,
+    17.63,
+    8.525
+   ],
+   "use": "potatoes and onions in bins, flour in barrels, hams hung, crocks, canned goods by the case",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "c_beer",
+     "at": 3.0,
+     "height": 1.5,
+     "energy": 0.8,
+     "reach": 6.0,
+     "lit": [
+      0,
+      24
+     ],
+     "shadows": false
+    }
+   ],
+   "props": [
+    {
+     "id": "flour",
+     "kit": "flour_barrel",
+     "job": "flour in barrels",
+     "qty": 3,
+     "place": "along the front wall"
+    },
+    {
+     "id": "sugar",
+     "kit": "sugar_barrel",
+     "job": "sugar",
+     "qty": 1,
+     "place": "by the flour"
+    },
+    {
+     "id": "hams",
+     "kit": "hung_ham",
+     "job": "hams hung from the joists",
+     "qty": 4,
+     "place": "from the joists"
+    },
+    {
+     "id": "crocks",
+     "kit": "pickle_barrel",
+     "job": "crocks and pickles",
+     "qty": 2,
+     "place": "by the shelves"
+    },
+    {
+     "id": "cans",
+     "kit": "tin_cans",
+     "job": "canned goods by the case",
+     "qty": 6,
+     "place": "on the shelves"
+    },
+    {
+     "id": "shelves",
+     "kit": "shelves",
+     "job": "shelves",
+     "qty": 2,
+     "place": "along the lane-side wall"
+    }
+   ]
+  },
+  {
+   "id": "passage_cellar",
+   "level": "cellar",
+   "rect": [
+    10.004,
+    8.625,
+    17.63,
+    10.92
+   ],
+   "use": "the passage across to the back rooms",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "c_back",
+     "at": 6.0,
+     "height": 1.5,
+     "energy": 0.6,
+     "reach": 5.0,
+     "lit": [
+      0,
+      24
+     ],
+     "shadows": false
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "coal",
+   "level": "cellar",
+   "rect": [
+    20.17,
+    11.02,
+    23.914,
+    14.77
+   ],
+   "use": "coal off the railroad for the range and the stoves",
+   "lamps": [],
+   "props": [
+    {
+     "id": "pails",
+     "kit": "zinc_pail",
+     "job": "coal scuttles carried up to the range",
+     "qty": 2,
+     "place": "by the door"
+    }
+   ]
+  },
+  {
+   "id": "ice_room",
+   "level": "cellar",
+   "rect": [
+    17.12,
+    11.02,
+    20.07,
+    14.77
+   ],
+   "use": "ice cut on the creek in winter in sawdust, meat hung, the milk and butter",
+   "lamps": [],
+   "props": [
+    {
+     "id": "ice",
+     "kit": "ice_bin",
+     "job": "the ice in its sawdust",
+     "qty": 1,
+     "place": "along the back wall"
+    },
+    {
+     "id": "tools",
+     "kit": "ice_tools",
+     "job": "the ice man's tongs and pick",
+     "qty": 1,
+     "place": "by the door"
+    },
+    {
+     "id": "meat",
+     "kit": "hung_ham",
+     "job": "meat hung",
+     "qty": 3,
+     "place": "from the joists"
+    },
+    {
+     "id": "sawdust",
+     "kit": "sawdust_pale",
+     "job": "the sawdust",
+     "qty": 1,
+     "place": "round the bin"
+    }
+   ]
+  },
+  {
+   "id": "wine_room",
+   "level": "cellar",
+   "rect": [
+    10.004,
+    11.02,
+    17.02,
+    14.77
+   ],
+   "use": "locked, racked: claret, champagne, port, brandy, whisky in the wood; the Baron's own bin; (#1226) the kitchen wing's cellar stair comes in through its back wall",
+   "lamps": [],
+   "props": [
+    {
+     "id": "racks",
+     "kit": "shelves",
+     "job": "racks (a wine rack waits for a source)",
+     "qty": 3,
+     "place": "along the walls"
+    },
+    {
+     "id": "bottles",
+     "kit": "wine_bottle",
+     "job": "claret, champagne, port",
+     "qty": 24,
+     "place": "on the racks"
+    },
+    {
+     "id": "casks",
+     "kit": "whiskey_barrel",
+     "job": "whisky and brandy in the wood",
+     "qty": 3,
+     "place": "on the floor by the back wall"
+    },
+    {
+     "id": "baron",
+     "kit": "strongbox",
+     "job": "the Baron's own bin, locked",
+     "qty": 1,
+     "place": "in the far corner"
+    }
+   ]
+  },
+  {
+   "id": "back_hall",
+   "level": "ground",
+   "rect": [
+    9.939,
+    15.29,
+    12.702,
+    22.455
+   ],
+   "use": "the back hall: the yard door, the cellar stair down to the wine room, the staff way's door into the main block; boots, the woodbox, the ice tongs",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "w_hall",
+     "at": 3.4,
+     "height": 1.8,
+     "energy": 0.8,
+     "reach": 5.0,
+     "lit": [
+      5,
+      22
+     ],
+     "shadows": false
+    }
+   ],
+   "props": [
+    {
+     "id": "boots",
+     "kit": "boot_row",
+     "job": "boots for blacking",
+     "qty": 1,
+     "place": "by the yard door"
+    },
+    {
+     "id": "pegs",
+     "kit": "coat_pegs",
+     "job": "pegs",
+     "qty": 1,
+     "place": "by the yard door"
+    },
+    {
+     "id": "ice",
+     "kit": "ice_tools",
+     "job": "the ice tongs",
+     "qty": 1,
+     "place": "by the cellar stair"
+    },
+    {
+     "id": "pails",
+     "kit": "hung_pails",
+     "job": "pails on hooks",
+     "qty": 1,
+     "place": "by the yard door"
+    }
+   ]
+  },
+  {
+   "id": "store",
+   "level": "ground",
+   "rect": [
+    7.097,
+    15.29,
+    9.839,
+    18.85
+   ],
+   "use": "the store pantry: flour and sugar barrels, the coffee mill, crocks, the day's meat on hooks",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "w_hall",
+     "at": 2.6,
+     "height": 1.7,
+     "energy": 0.5,
+     "reach": 3.0,
+     "lit": [
+      5,
+      20
+     ],
+     "shadows": false
+    }
+   ],
+   "props": [
+    {
+     "id": "flour",
+     "kit": "flour_barrel",
+     "job": "the day's flour",
+     "qty": 1,
+     "place": "against the wall"
+    },
+    {
+     "id": "sugar",
+     "kit": "sugar_barrel",
+     "job": "sugar",
+     "qty": 1,
+     "place": "by the flour"
+    },
+    {
+     "id": "mill",
+     "kit": "coffee_mill",
+     "job": "the coffee mill",
+     "qty": 1,
+     "place": "on the shelf"
+    },
+    {
+     "id": "meat",
+     "kit": "hung_ham",
+     "job": "the day's meat on hooks",
+     "qty": 2,
+     "place": "from the joists"
+    },
+    {
+     "id": "shelves",
+     "kit": "shelves",
+     "job": "shelves of crocks",
+     "qty": 1,
+     "place": "along the wall"
+    }
+   ]
+  },
+  {
+   "id": "cook",
+   "level": "ground",
+   "rect": [
+    7.097,
+    18.95,
+    9.839,
+    22.455
+   ],
+   "use": "the cook's room: a cot, his chest, his Sunday coat on a nail",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "w_hall",
+     "at": 6.4,
+     "height": 1.7,
+     "energy": 0.5,
+     "reach": 3.0,
+     "lit": [
+      20,
+      22
+     ],
+     "shadows": false
+    }
+   ],
+   "props": [
+    {
+     "id": "bed",
+     "kit": "iron_cot",
+     "job": "his cot",
+     "qty": 1,
+     "place": "along the wall"
+    },
+    {
+     "id": "chest",
+     "kit": "travelling_trunk",
+     "job": "his chest",
+     "qty": 1,
+     "place": "at the cot's foot"
+    },
+    {
+     "id": "pegs",
+     "kit": "coat_pegs",
+     "job": "his Sunday coat on a nail",
+     "qty": 1,
+     "place": "behind the door"
+    }
+   ]
+  },
+  {
+   "id": "serving",
+   "level": "ground",
+   "rect": [
+    3.037,
+    15.29,
+    6.997,
+    18.268
+   ],
+   "use": "the serving pantry: the china and glass in glazed cupboards, the hot closet, the swing doors either side",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "w_serv",
+     "at": 0.6,
+     "height": 1.8,
+     "energy": 0.8,
+     "reach": 4.0,
+     "lit": [
+      5,
+      21
+     ],
+     "shadows": false
+    }
+   ],
+   "props": [
+    {
+     "id": "cupboards",
+     "kit": "shelves",
+     "job": "the china and glass (a glazed cupboard waits for a source)",
+     "qty": 2,
+     "place": "along both walls"
+    },
+    {
+     "id": "linen",
+     "kit": "linen_pile",
+     "job": "the table linen",
+     "qty": 1,
+     "place": "on a shelf"
+    }
+   ]
+  },
+  {
+   "id": "scullery",
+   "level": "ground",
+   "rect": [
+    0.1,
+    15.29,
+    2.937,
+    18.268
+   ],
+   "use": "the scullery: the pump and the stone sink, the dish tubs, the slop pail",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "w_scul",
+     "at": 0.6,
+     "height": 1.8,
+     "energy": 0.5,
+     "reach": 3.0,
+     "lit": [
+      5,
+      21
+     ],
+     "shadows": false
+    }
+   ],
+   "props": [
+    {
+     "id": "tubs",
+     "kit": "zinc_pail",
+     "job": "the dish tubs",
+     "qty": 2,
+     "place": "by the sink"
+    },
+    {
+     "id": "slop",
+     "kit": "tin_pail",
+     "job": "the slop pail",
+     "qty": 1,
+     "place": "by the door"
+    },
+    {
+     "id": "mop",
+     "kit": "mop_pail",
+     "job": "the mop",
+     "qty": 1,
+     "place": "in the corner"
+    }
+   ]
+  },
+  {
+   "id": "kitchen",
+   "level": "ground",
+   "rect": [
+    0.1,
+    18.368,
+    6.997,
+    22.455
+   ],
+   "use": "the kitchen: the hotel range on the back wall, the deal table, the dresser, copper on the wall; its lane door",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "w_kit",
+     "at": 3.0,
+     "height": 1.9,
+     "energy": 1.2,
+     "reach": 6.0,
+     "lit": [
+      5,
+      21
+     ],
+     "shadows": false
+    }
+   ],
+   "props": [
+    {
+     "id": "range",
+     "kit": "hotel_range",
+     "qty": 1,
+     "place": "on the back wall under its pipe",
+     "job": "the kitchen's range: ten holes, the oven, the reservoir, three meals a day for forty",
+     "size_cm": [
+      213,
+      81,
+      86
+     ],
+     "material": "cast and sheet iron: ten holes (six 8 in, two 7, two 6), an oven 20 x 20 in, a 20-gallon water reservoir, a warming closet, on legs",
+     "finish": "blacked iron, nickel trim",
+     "wear": "the top grey and burnt round the holes, rust at the reservoir's lid, grease on the front",
+     "breaks": "solid (iron): dents; its stovepipe comes down; spilled coals light the floor",
+     "source": [
+      "abendroth1880"
+     ],
+     "note": "Abendroth's 'Pride of America' (c. 1880): its holes, oven and reservoir; the overall size isn't printed (7 ft by 32 in by 34 in inferred from ten holes and the oven).",
+     "chatgpt": "Abendroth Bros. c. 1880, the 'Pride of America': 'six eight-inch holes, two seven-inch holes, two six-inch holes ... Size of Oven 20 x 20 inches ... Reservoir 20 gallons ... Gross Weight 855 lbs', shipped in six sections by mule. Overall size not printed: 7 ft by 32 in, the top at 34 in.",
+     "class": "large"
+    },
+    {
+     "id": "table",
+     "kit": "table",
+     "job": "the deal table (Collin 1883's 30 x 54 in kitchen table is the period's)",
+     "qty": 1,
+     "at": [
+      3.55,
+      20.41
+     ]
+    },
+    {
+     "id": "dresser",
+     "kit": "shelves",
+     "job": "the dresser (a kitchen dresser waits for a source)",
+     "qty": 1,
+     "place": "against the lane wall"
+    },
+    {
+     "id": "skillets",
+     "kit": "skillet",
+     "job": "pans",
+     "qty": 3,
+     "place": "on the range"
+    },
+    {
+     "id": "kettle",
+     "kit": "tea_kettle",
+     "job": "the kettle",
+     "qty": 1,
+     "place": "on the range"
+    },
+    {
+     "id": "coffee",
+     "kit": "coffeepot",
+     "job": "coffee",
+     "qty": 1,
+     "place": "on the range"
+    },
+    {
+     "id": "flour",
+     "kit": "flour_barrel",
+     "job": "flour",
+     "qty": 1,
+     "place": "by the table"
+    }
+   ]
+  },
+  {
+   "id": "room_9",
+   "level": "upper",
+   "rect": [
+    9.804,
+    15.29,
+    12.702,
+    18.85
+   ],
+   "use": "room 9, a cheap room",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "wu_hall",
+     "at": 0.8,
+     "height": 1.6,
+     "energy": 0.6,
+     "reach": 3.0,
+     "lit": [
+      20,
+      23
+     ],
+     "shadows": false
+    }
+   ],
+   "props": [
+    {
+     "id": "bed",
+     "kit": "iron_cot",
+     "job": "an iron bed (the kit's japanned cot)",
+     "qty": 1,
+     "place": "along the long wall"
+    },
+    {
+     "id": "washstand",
+     "kit": "washstand",
+     "job": "a pine washstand",
+     "qty": 1,
+     "place": "by the window"
+    },
+    {
+     "id": "basin",
+     "kit": "wash_basin",
+     "job": "the bowl",
+     "qty": 1,
+     "place": "on the washstand"
+    },
+    {
+     "id": "pitcher",
+     "kit": "wash_pitcher",
+     "job": "the pitcher",
+     "qty": 1,
+     "place": "in the bowl"
+    },
+    {
+     "id": "pot",
+     "kit": "chamber_pot",
+     "job": "the chamber pot",
+     "qty": 1,
+     "place": "under the bed"
+    },
+    {
+     "id": "chair",
+     "kit": "chair",
+     "job": "a chair",
+     "qty": 1,
+     "place": "by the bed"
+    },
+    {
+     "id": "pegs",
+     "kit": "coat_pegs",
+     "job": "pegs",
+     "qty": 1,
+     "place": "behind the door"
+    }
+   ]
+  },
+  {
+   "id": "bath",
+   "level": "upper",
+   "rect": [
+    9.804,
+    18.95,
+    12.702,
+    22.455
+   ],
+   "use": "the bath room: a tin tub, water carried up the back stair; the linen press",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "wu_hall",
+     "at": 6.6,
+     "height": 1.6,
+     "energy": 0.6,
+     "reach": 3.0,
+     "lit": [
+      19,
+      23
+     ],
+     "shadows": false
+    }
+   ],
+   "props": [
+    {
+     "id": "tub",
+     "kit": "bath_tub",
+     "job": "the tin tub (the kit's copper-lined, from the barber's)",
+     "qty": 1,
+     "place": "along the wall"
+    },
+    {
+     "id": "press",
+     "kit": "linen_shelf",
+     "job": "the linen press",
+     "qty": 1,
+     "place": "on the wall"
+    },
+    {
+     "id": "linen",
+     "kit": "linen_pile",
+     "job": "linen",
+     "qty": 1,
+     "place": "on the shelf"
+    },
+    {
+     "id": "towel",
+     "kit": "hand_towel",
+     "job": "towels",
+     "qty": 2,
+     "place": "by the tub"
+    },
+    {
+     "id": "pails",
+     "kit": "tin_pail",
+     "job": "the water carried up",
+     "qty": 2,
+     "place": "by the tub"
+    }
+   ]
+  },
+  {
+   "id": "corridor",
+   "level": "upper",
+   "rect": [
+    8.584,
+    15.29,
+    9.704,
+    22.455
+   ],
+   "use": "the wing's corridor, on from the passage; the cross passage to rooms 10 to 12",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "wu_hall",
+     "at": 3.6,
+     "height": 1.7,
+     "energy": 0.5,
+     "reach": 4.0,
+     "lit": [
+      18,
+      23
+     ],
+     "shadows": false
+    }
+   ],
+   "props": []
+  },
+  {
+   "id": "room_10",
+   "level": "upper",
+   "rect": [
+    4.32,
+    15.29,
+    8.484,
+    18.35
+   ],
+   "use": "room 10, a cheap room",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "wu_row",
+     "at": 7.2,
+     "height": 1.6,
+     "energy": 0.6,
+     "reach": 3.0,
+     "lit": [
+      20,
+      23
+     ],
+     "shadows": false
+    }
+   ],
+   "props": [
+    {
+     "id": "bed",
+     "kit": "iron_cot",
+     "job": "an iron bed (the kit's japanned cot)",
+     "qty": 1,
+     "place": "along the long wall"
+    },
+    {
+     "id": "washstand",
+     "kit": "washstand",
+     "job": "a pine washstand",
+     "qty": 1,
+     "place": "by the window"
+    },
+    {
+     "id": "basin",
+     "kit": "wash_basin",
+     "job": "the bowl",
+     "qty": 1,
+     "place": "on the washstand"
+    },
+    {
+     "id": "pitcher",
+     "kit": "wash_pitcher",
+     "job": "the pitcher",
+     "qty": 1,
+     "place": "in the bowl"
+    },
+    {
+     "id": "pot",
+     "kit": "chamber_pot",
+     "job": "the chamber pot",
+     "qty": 1,
+     "place": "under the bed"
+    },
+    {
+     "id": "chair",
+     "kit": "chair",
+     "job": "a chair",
+     "qty": 1,
+     "place": "by the bed"
+    },
+    {
+     "id": "pegs",
+     "kit": "coat_pegs",
+     "job": "pegs",
+     "qty": 1,
+     "place": "behind the door"
+    }
+   ]
+  },
+  {
+   "id": "room_11",
+   "level": "upper",
+   "rect": [
+    0.1,
+    15.29,
+    4.22,
+    18.35
+   ],
+   "use": "room 11, a cheap room",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "wu_row",
+     "at": 3.2,
+     "height": 1.6,
+     "energy": 0.6,
+     "reach": 3.0,
+     "lit": [
+      20,
+      23
+     ],
+     "shadows": false
+    }
+   ],
+   "props": [
+    {
+     "id": "bed",
+     "kit": "iron_cot",
+     "job": "an iron bed (the kit's japanned cot)",
+     "qty": 1,
+     "place": "along the long wall"
+    },
+    {
+     "id": "washstand",
+     "kit": "washstand",
+     "job": "a pine washstand",
+     "qty": 1,
+     "place": "by the window"
+    },
+    {
+     "id": "basin",
+     "kit": "wash_basin",
+     "job": "the bowl",
+     "qty": 1,
+     "place": "on the washstand"
+    },
+    {
+     "id": "pitcher",
+     "kit": "wash_pitcher",
+     "job": "the pitcher",
+     "qty": 1,
+     "place": "in the bowl"
+    },
+    {
+     "id": "pot",
+     "kit": "chamber_pot",
+     "job": "the chamber pot",
+     "qty": 1,
+     "place": "under the bed"
+    },
+    {
+     "id": "chair",
+     "kit": "chair",
+     "job": "a chair",
+     "qty": 1,
+     "place": "by the bed"
+    },
+    {
+     "id": "pegs",
+     "kit": "coat_pegs",
+     "job": "pegs",
+     "qty": 1,
+     "place": "behind the door"
+    }
+   ]
+  },
+  {
+   "id": "room_12",
+   "level": "upper",
+   "rect": [
+    0.1,
+    19.45,
+    8.484,
+    22.455
+   ],
+   "use": "room 12, over the range: warm and cheap",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "wu_12",
+     "at": 2.0,
+     "height": 1.6,
+     "energy": 0.6,
+     "reach": 3.0,
+     "lit": [
+      20,
+      23
+     ],
+     "shadows": false
+    }
+   ],
+   "props": [
+    {
+     "id": "bed",
+     "kit": "iron_cot",
+     "job": "an iron bed (the kit's japanned cot)",
+     "qty": 1,
+     "place": "along the long wall"
+    },
+    {
+     "id": "washstand",
+     "kit": "washstand",
+     "job": "a pine washstand",
+     "qty": 1,
+     "place": "by the window"
+    },
+    {
+     "id": "basin",
+     "kit": "wash_basin",
+     "job": "the bowl",
+     "qty": 1,
+     "place": "on the washstand"
+    },
+    {
+     "id": "pitcher",
+     "kit": "wash_pitcher",
+     "job": "the pitcher",
+     "qty": 1,
+     "place": "in the bowl"
+    },
+    {
+     "id": "pot",
+     "kit": "chamber_pot",
+     "job": "the chamber pot",
+     "qty": 1,
+     "place": "under the bed"
+    },
+    {
+     "id": "chair",
+     "kit": "chair",
+     "job": "a chair",
+     "qty": 1,
+     "place": "by the bed"
+    },
+    {
+     "id": "pegs",
+     "kit": "coat_pegs",
+     "job": "pegs",
+     "qty": 1,
+     "place": "behind the door"
+    }
+   ]
+  }
+ ],
+ "quirks": [
+  {
+   "name": "The creaking ninth step",
+   "room": "grand_hall",
+   "what": "The centre flight's ninth tread creaks loud under any weight: the board's nailing worked loose in the year since the rebuild.",
+   "who": "whoever sneaks upstairs at night; the Baron's man at the desk listens for it",
+   "meets": "a step on it makes a creak heard on both floors (a sound the senses hear: sneaking up is harder); Hester steps over it without looking; the player learns to",
+   "lines": [
+    "(the clerk, at night, not looking up) That you, Mr. Peck?"
+   ],
+   "fixed": "never: the Baron's man likes it where it is"
+  },
+  {
+   "name": "The swing door that swings back",
+   "room": "dining",
+   "what": "The serving pantry's swing door into the dining room swings back hard on its spring.",
+   "who": "the waitress with a tray; a guest who follows her too close",
+   "meets": "someone a step behind a person going through takes the door (a push, take_push); a tray carried through drops its covers at a bad roll",
+   "lines": [
+    "Mind the door!",
+    "God dammit, Hester, that door!"
+   ],
+   "fixed": "the spring is eased by the cook with a rag round it after a broken tray, and stiffens again in a week"
+  },
+  {
+   "name": "The chandelier that weeps",
+   "room": "lobby",
+   "what": "One of the lobby chandelier's four founts weeps oil at its collar: a dark spot grows on the carpet under it.",
+   "who": "the maid who fills it; Hester",
+   "meets": "a spittoon is set under it as a drip pan by the maid each morning; anyone who kicks it over leaves an oil mark on the carpet (FloorMarks) that burns if a lamp falls",
+   "lines": [
+    "Who moved the pan?"
+   ],
+   "fixed": "once the chandelier is in the kit: its fount swapped when the freight brings one (weeks)"
+  },
+  {
+   "name": "The skylight leaks",
+   "room": "grand_hall",
+   "what": "The skylight's curb leaks when it rains: a bucket stands on the half landing in the wet.",
+   "who": "everyone on the stair; the Baron's guests",
+   "meets": "a bucket placed on the landing when it rains by whoever's nearest staff; guests step round it; someone kicks it over and the runner's wet",
+   "lines": [
+    "Not on the runner!"
+   ],
+   "fixed": "the tinsmith is sent for after a supper's guest complains; it leaks again the next storm"
+  },
+  {
+   "name": "The proud board in the old wing",
+   "room": "corridor",
+   "what": "A floorboard in the wing's upstairs corridor (Cornelius's old floor) stands a few centimetres proud.",
+   "who": "the boarders in the back rooms, a drunk going to bed, the player if not looking",
+   "meets": "a walker trips on it (a stumble), a drunk falls; the line names whoever keeps the house",
+   "lines": [
+    "God dammit, Hester, fix your floor already!",
+    "Mrs. Rudd, that board again."
+   ],
+   "fixed": "Hester asks the Baron's man for a carpenter; it waits: nailed down only after someone's hurt"
+  }
+ ],
+ "lighting": {
+  "sections": [
+   {
+    "title": "The light here (#2081: the shared rig's rules applied where they can be without its code)",
+    "body": [
+     "**The shadow rule** (the barber plan's audit, rule 5): the spec's nine shadowed lamps are five: the bar's, the lobby's, the dining room's, the suite parlour's and the beer cellar's; the stair hall's, the upper hall's, the inner gallery's and the kitchen's are unshadowed. No two of the five are lit in one view from the rooms' working places but the lobby and the bar (through their door).",
+     "**The lamps stay the spec's `lamps.kit`** (one path, rule 1): kit reflector lamps on the walls, lit by the clock (16-24 the public rooms, 17-23 the private, the cellar day and night). The chandeliers and newel lamps (new here) become `lamps.kit` entries hung (`hang`) from the roses when they come in, taking over the lobby's, the dining room's and the stair hall's wall lamps; the dusk rule (rule 2) and a fill probe a room (rule 3) come with the rig's steps R1-R3.",
+     "**The fill:** the spec's `light` (saloon B's dials for a big two-storey frame); the rig's own-lamp fill per room waits for R3."
+    ]
+   }
+  ]
+ },
+ "sources": {
+  "teller_nrhp": {
+   "title": "Teller House, Central City, Colorado: National Register of Historic Places nomination",
+   "date": "1872 building; nomination n.d.",
+   "url": "https://npgallery.nps.gov/GetAsset/a22bf0f5-3ce7-4017-b438-c13404bd7926",
+   "what": "the sequence of a big Colorado mining-town hotel: doors to the desk and the bar, the dining room behind, the kitchen wing; $3 a night (docs/briefs/hotel.md §2)"
+  },
+  "paris_nrhp": {
+   "title": "Hotel de Paris, Georgetown, Colorado: National Register of Historic Places nomination",
+   "date": "1875 building",
+   "url": "https://npgallery.nps.gov/GetAsset/4d1b8c4c-bdc5-4d72-a6d6-ad70fe42f44c",
+   "what": "the small-hotel model: a modest house dressed like a city one; its cellar's wine, chilled food and stores (hotel.md §2)"
+  },
+  "nps_wallpaper": {
+   "title": "NPS, Wallpapers in Historic Preservation",
+   "date": "n.d.",
+   "url": "https://www.nps.gov/parkhistory/online_books/tpsd/wallpaper/sec2a.htm",
+   "what": "three-band papers (dado, filling, frieze) right for 1880 (hotel.md §2)"
+  },
+  "scissors1872": {
+   "title": "C. M. Brown and C. L. Gates, Scissors and Yardstick, or, All About Dry Goods (Hartford)",
+   "date": "1872",
+   "url": "https://archive.org/details/scissorsyardstic1872brow",
+   "what": "pp. 168-170: ingrain carpet 4-4 (36 in) wide; 'Brussels carpet is always 3-4 wide' (27 in)"
+  },
+  "cooperhall1873": {
+   "title": "Cooper & Hall, Catalogue and Price List of Furniture (Philadelphia)",
+   "date": "1873",
+   "url": "https://archive.org/details/cataloguepriceli00coop",
+   "what": "pp. 17-41: walnut oval centre table 24 x 31 in, 28 in high; p. 15: a full mattress 4 ft 8 in by 6 ft 4 in; piano stools 15-16 in"
+  },
+  "sargent1877": {
+   "title": "Sargent & Co., Price List and Illustrated Catalogue of Hardware (New York)",
+   "date": "1877",
+   "url": "https://archive.org/details/sargent-catalog-1877",
+   "what": "'Call Bells': Gong Bell Mfg. Co.'s Small, Medium, Large; silver-white bells 3 1/2 to 7 in (read as the bell's diameter)"
+  },
+  "rice1879": {
+   "title": "C. F. Rice, Wholesale Catalogue of Mirrors, Mouldings (Chicago)",
+   "date": "1879",
+   "url": "https://archive.org/details/wholesalecatalog00cfri",
+   "what": "pp. 15-16: '26x80 Pier and Base, in Gold Gilt, and Marble Slab, with French Mirror Plate $135'; to 28 x 96"
+  },
+  "abendroth1880": {
+   "title": "Abendroth Bros., Catalogue No. 38, Stoves and Ranges for Wood or Coal (New York)",
+   "date": "c. 1880",
+   "url": "https://archive.org/details/CatalogueNo.38CatalogueOfStovesAndRangesForEitherWoodOrCoal",
+   "what": "pp. 20-21, the 'Pride of America' range: six 8 in, two 7 in and two 6 in holes, oven 20 x 20 in, a 20-gallon reservoir, 855 lb, in six sections 'transported on back of mules'; overall size not given"
+  },
+  "lewisburg": {
+   "title": "Lewisburg Furniture Co., Catalogue of Oak Chamber Suits (sold by Josiah Partridge & Sons, New York)",
+   "date": "1880 (archive.org's date; perhaps mid-1880s)",
+   "url": "https://archive.org/details/catalogueofoakch00lewi",
+   "what": "pp. 3-16: bedsteads 6 ft 0 to 6 ft 9 high, the bed 4 ft 6; dresser tops 40 x 18 to 46 x 22 in; washstand tops 32 x 18 to 36 x 19 in"
+  },
+  "mason1881": {
+   "title": "John F. Mason, Illustrated Catalogue and Price List of Furniture (New York)",
+   "date": "1881",
+   "url": "https://archive.org/details/illustrated00john",
+   "what": "marble tops 33 x 24 in; extension tables 6 to 12 ft at $1.75-2.25 a foot; oak cane-seat dining chairs $1.25"
+  },
+  "collin1883": {
+   "title": "Collin, Arnold & Sisson, Revised Catalogue of Bedsteads and Tables (Fayetteville, N.Y.)",
+   "date": "1883",
+   "url": "https://archive.org/details/revisedcatalogue00coll",
+   "what": "pp. 8-24: bedsteads full size 4 ft 2 in slat measure, 3 ft 0 to 6 ft 2 high; p. 27: oval extension table, bed 44 in, to 6-14 ft"
+  },
+  "amdesk1883": {
+   "title": "American Desk Manufactory, Illustrated Catalogue of Office and Library Furniture (New York)",
+   "date": "1883",
+   "url": "https://archive.org/details/illustratedcatal1883amer",
+   "what": "Nos. 00 and 000: a counter desk 2 ft to 3 ft with a lid, covered in enamelled cloth; flat office tables 3 to 8 ft"
+  },
+  "brimfield1883": {
+   "title": "Brimfield Hotel Register",
+   "date": "1883",
+   "url": "https://archive.org/details/brimfieldhotelre1883brim",
+   "what": "a real hotel register of 234 leaves (no size)"
+  },
+  "vajen1884": {
+   "title": "Vajen & New, Illustrated Catalogue of Hardware (Indianapolis)",
+   "date": "1884",
+   "url": "https://archive.org/details/VajenAndNewCatalogueOfHardware1884",
+   "what": "p. 181 brass cuspidores; p. ~182 porcelain and plated hotel room numbers; no sizes"
+  },
+  "fritter1885": {
+   "title": "J. A. Fritter & Co., Illustrated Catalogue of Chamber Furniture (Baltimore)",
+   "date": "1885",
+   "url": "https://archive.org/details/illustratedcatal00jafr",
+   "what": "walnut suits: beds 6 ft and 7 ft high, slats 4 ft 4 in; glasses 22 x 13 to 28 x 20"
+  },
+  "dbhpower": {
+   "title": "D. B. H. Power & Co., Illustrated Catalogue of Furniture, Crockery and House Furnishings (Marblehead, Mass.)",
+   "date": "1886?",
+   "url": "https://archive.org/details/dbhpower00dbhp",
+   "what": "walnut marble-top chamber set: bed and bureau 5 ft 8 in high, glass 24 x 20; sideboards 42 x 70 and 48 x 70 in; a lounge 5 ft 10 by 23 in; a seven-piece parlour suit (sofa, gentleman's chair, rocker, four chairs); a desk 48 x 27 in"
+  },
+  "matthews1886": {
+   "title": "Matthews & Willard Co., Price List of Art Brass Goods (Waterbury, Conn.)",
+   "date": "1886",
+   "url": "https://archive.org/details/pricelistofartbr00matt",
+   "what": "pp. 6-7: 'Standing Hat and Coat Rack, Height, 7 feet. Width, 3 1/2 feet. Solid Brass Corrugated Tubing. French Plate Mirror. $125'"
+  },
+  "wanamaker1887": {
+   "title": "John Wanamaker, Wanamaker's Furniture (Philadelphia)",
+   "date": "1887",
+   "url": "https://archive.org/details/wanamakersfurnit00john",
+   "what": "p. 66: 'Wardrobe. Black Walnut, Burl Panels. 4 feet 7 inches wide'; heights not given"
+  },
+  "cornelius1876": {
+   "title": "Cornelius & Sons, Gas Fixtures for Churches, Hotels, Dwellings (Philadelphia)",
+   "date": "1876",
+   "url": "https://archive.org/details/cornelius-sons-1876",
+   "what": "chandeliers of 4, 6 and 12 lights 'Length 57 inches, Spread 34 / 36 inches' (gas: the proportions only; the OCR's pairing of numbers to plates is loose)"
+  },
+  "amerbelgian1890": {
+   "title": "American Belgian Lamp Co., Catalogue (New York)",
+   "date": "1890",
+   "url": "https://archive.org/details/catalogue00amer",
+   "what": "pp. 5-8: bracket lamps, brass founts 9-10 in high on 7-10 in arms; pp. 43-49 hanging lamps 36-50 in long, shades 16-26 in (eight years late: founts and sizes only)"
+  }
+ }
+}

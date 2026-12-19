@@ -16,7 +16,7 @@ extends SceneTree
 ## autoloads exist.
 ##
 ## A view: [name, hour, lot, camera, look at, fov, setup]. `lot` is a valley lot or place with a spec
-## building (`saloon` is saloon B, `general_store`, `undertaker`, `church`): the camera and
+## building (`saloon` is saloon B, `general_store`, `undertaker`, `church`, `hotel`): the camera and
 ## the point it looks at are in that building's space (x along its front from its east corner, z back
 ## from the street, y over the street edge's ground), so a view moves with its building. The street
 ## views stand in a building's space too, out in Main Street (its middle is ~10 m in front of a north
@@ -43,7 +43,14 @@ const VIEWS := [
 	# The church (its lab's front and nave).
 	["church_front", 17.0, "church", Vector3(4.265, 3.0, -30.0), Vector3(4.265, 6.2, 0.0), 50.0, ""],
 	["church_nave", 14.0, "church", Vector3(4.265, 2.4, 1.0), Vector3(4.265, 2.6, 13.0), 72.0, ""],
-	# (The hotel's front and lobby join when it's on its lot, #1227: it's only in its lab now.)
+	# The hotel (#2081, on its lot): its front from across Main Street by an afternoon sun and by its
+	# lamps, the lobby by lamp through the arch to the stair, the dining room laid for supper, room 4
+	# (a guest room over the gallery) by day.
+	["hotel_front_day", 15.5, "hotel", Vector3(15.5, 1.7, -19.5), Vector3(12.0, 5.0, 0.0), 60.0, ""],
+	["hotel_front_night", 21.5, "hotel", Vector3(15.5, 1.7, -19.5), Vector3(12.0, 5.0, 0.0), 60.0, ""],
+	["hotel_lobby", 20.5, "hotel", Vector3(9.6, 2.35, 0.75), Vector3(15.2, 2.3, 7.9), 72.0, ""],
+	["hotel_dining", 18.5, "hotel", Vector3(9.2, 2.4, 9.1), Vector3(1.0, 1.6, 14.6), 72.0, ""],
+	["hotel_room", 16.0, "hotel", Vector3(7.5, 6.45, 5.7), Vector3(4.4, 5.6, 0.6), 72.0, ""],
 	# A man close: in Main Street before saloon B at golden hour (the sun behind you), and in its
 	# bar room by lamp at night.
 	["close_man_golden", 17.6, "saloon", Vector3(16.0, 1.65, -13.0), Vector3(8.0, 1.6, -7.0), 34.0, "man"],

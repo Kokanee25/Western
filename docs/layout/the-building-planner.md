@@ -18,8 +18,10 @@ A building's set list and ChatGPT package, written from its plan file:
   README, never our docs, kit, tests or a PR), and its import checklist with the review (size, look, kit file,
   breakage, cost, valley renders, a blind critic; in, fix or drop), the batch brought in from main, never merged as
   it stands. The barber's first batch: `experiments/prop_lab/barber_bathhouse/` (README, `integrate.py`).
+- **Quirks** (#2048): a plan's optional `quirks` (three to six small faults and habits: name, room, what, who, meets,
+  lines, fixed) render as a PROPOSED section for Sean to pick; any line in one goes through `Speech.say` (#2056).
 - **Days:** `DAY_UNITS` (8, proposed: hand-held 1, counter-top 1.5, furniture 3, large 4); first-fit, biggest first.
-- **Tests:** `python3 tools/props/test_building_plan.py` (plans clean and up to date, a missing source and a
-  misplaced prop caught, no second of a kit prop, days fit).
+- **Tests:** `python3 tools/props/test_building_plan.py` (on the hotel's plan since #2081: plans clean and up to
+  date, a missing source and a misplaced prop caught, no second of a kit prop, days fit, quirks checked).
 - **Next:** the building lane turns a plan's building and rooms into `config/buildings/<name>.json`; its lamps
   table is the shared lighting rig's input (the barber's plan, "Lighting audit").
