@@ -409,7 +409,7 @@ jobs:
             cp build/windows/try.cfg build/linux/try.cfg
             # Two launchers beside the game: Kett's barred door with the door kick on, and the town with the walks on.
             printf 'start "" "%%~dp0SaltCreek.exe" -- --mission=no_justice_cabin --try=fps,doorkick\r\n' > "build/windows/Try the door kick.bat"
-            printf 'start "" "%%~dp0SaltCreek.exe" -- --try=fps,walks\r\n' > "build/windows/Try the walks.bat"
+            printf 'start "" "%%~dp0SaltCreek.exe" -- --try=fps,walks,gore\r\n' > "build/windows/Try the walks.bat"
           fi
           # Everything the export wrote, the native plugin's library beside the game included.
           (cd build/windows && zip -q -9 -r ../../dist/SaltCreek-windows.zip .)

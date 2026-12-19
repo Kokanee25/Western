@@ -39,9 +39,18 @@ the lines (`Speech.say`) and the save stay the game's with a switch on. Credits:
   jogs and runs in the library pool's place (`LibraryMotion.choose`), by a man's id seed, or named for
   him in `config/try_gaits.json`. Armed men keep `walk_gun`/`run_gun`; the rest of the library as before.
   Open: Sean's per-card gait and the chooser by age, build, job and temper; the gait sheet.
-- **Not in (the sort, 2026-12-19):** **gore** (every lab file is marked GPL-3.0-or-later: Sean's call
-  before any of it is copied here; drawn at the private T1 head's own coordinates; stacked on the
-  clothing labs' blood books); **clothing** (GPL-marked too; ~30 chained patch kits for an old private
+- **`gore`: `TryGore`** (`gore/try_gore.gd`; ChatGPT's Gore 08 ramp and colours): drawing only. The
+  bruise the game puts on a man for a blow (`HumanBody.take_blow`) is tagged and recoloured by the clock
+  (`DayCycle.pass_hours` -> `TryGore.age`): a red flush, blue-black by nine hours, green, yellow, gone at
+  168 game hours. The blow, its harm and record are the game's; the age is the decal's own, not saved.
+- **The rest of the gore isn't in** (re-read 2026-12-19 at `experiment/gore10-wipe` 78c6954, now under
+  Sean's all-rights-reserved notice, no GPL left): the face's blood and its runs, the wipe, the mouth,
+  teeth, the swollen eye and the torn shirt are shader fragments spliced stage on stage into the
+  clothing labs' V23 skin and fabric shaders (not on that branch), placed by the private T1 head's
+  own millimetres, with their own blood books (state the game owns). Only Gore 06 has a hand-over
+  note. To come in they need one assembled shader a part, placed in bone space, reading the game's
+  wounds (the review's rule: the add-on only draws).
+- **Not in (the sort, 2026-12-19):** **clothing** (~30 chained patch kits for an old private
   game copy with a second, 57-bone body: needs garments handed over skinned to the game's 17 bones);
   **brawl** (kinematic choreography on a fixed lane with the room moved under it, fitted to the private
   T1 arms and sack coat: a port is a retarget into HumanBody, a step of its own); **falls** (joint

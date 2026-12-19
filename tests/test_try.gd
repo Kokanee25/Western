@@ -432,3 +432,50 @@ func test_fps_the_thumbs_reshape_moves_only_the_thumbs_skin() -> void:
 	var folded := TrySleeve.folded(cloth, true)
 	check(folded != cloth and folded.shader.resource_path == TrySleeve.SHADER, "the sleeve's folds: the try shader on a copy")
 	check(folded.get_shader_parameter("linen") == true, "a cuff's folds are the linen's")
+
+
+func _bruises(m: HumanBody) -> Array:
+	var out := []
+	for d: Node in m.find_children("*", "Decal", true, false):
+		if d.is_in_group(TryGore.GROUP):
+			out.append(d)
+	return out
+
+
+func test_gore_the_games_bruise_ages_through_chatgpts_colours_and_is_gone_in_a_week() -> void:
+	holder = _ground()
+	await physics_frames(2)
+	# Off: the blow is the game's and so is its bruise.
+	var plain := _man(holder, "try_plain", Vector3(0, 0, 0))
+	await physics_frames(3)
+	var harm_off := plain.take_blow(null, 40.0, plain.global_position + Vector3(0.0, 1.2, 0.12))
+	check(_bruises(plain).is_empty(), "off: no bruise is ours")
+	var wounds_off: int = plain.physiology.wounds
+	# On: the same blow, the same harm and record; only the bruise's colour is ChatGPT's.
+	Try.set_on(&"gore", true, false)
+	var m := _man(holder, "try_bruised", Vector3(3, 0, 0))
+	await physics_frames(3)
+	var harm_on := m.take_blow(null, 40.0, m.global_position + Vector3(0.0, 1.2, 0.12))
+	check_eq(Array(harm_on), Array(harm_off), "the blow's harm is the game's either way")
+	check_eq(m.physiology.wounds, wounds_off, "and so is its record")
+	var marks := _bruises(m)
+	check_eq(marks.size(), 1, "one bruise for one blow")
+	if marks.is_empty():
+		Try.set_on(&"gore", false, false)
+		return
+	var d := marks[0] as Decal
+	var own: Color = d.get_meta(&"try_own")
+	check(d.modulate.r > d.modulate.b and d.modulate.a < own.a, "at once: a red flush, faint (%s)" % d.modulate)
+	var seen := {}
+	for stage: Array in [[9.0, "blue-black"], [80.0, "green"], [110.0, "yellow"], [170.0, "gone"]]:
+		TryGore.age(float(stage[0]) - float(d.get_meta(&"try_age_h")))
+		seen[stage[1]] = d.modulate
+	var dark: Color = seen["blue-black"]
+	check(dark.b > dark.g and dark.a > 0.9 * own.a, "by nine hours it's blue-black and full (%s)" % dark)
+	check((seen["green"] as Color).g > (seen["green"] as Color).b and (seen["green"] as Color).g > dark.g, "green on the fourth day (%s)" % seen["green"])
+	check((seen["yellow"] as Color).r > (seen["yellow"] as Color).b * 2.0 and (seen["yellow"] as Color).a < dark.a, "yellow and fading on the fifth")
+	check((seen["gone"] as Color).a < 0.001, "gone in a week")
+	# ChatGPT's ramp, as its lab has it: a full blow's purple by nine hours, nothing at 168.
+	check(absf(TryGore.tone(42.0, 9.0).y - 0.81) < 0.001 and TryGore.tone(42.0, 168.0) == Vector4.ZERO, "the ramp's numbers are ChatGPT's")
+	Try.set_on(&"gore", false, false)
+	check(d.modulate == own, "off again: the bruise is the game's colour")

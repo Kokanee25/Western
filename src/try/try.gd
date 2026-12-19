@@ -13,8 +13,9 @@ const SWITCHES := {
 	&"fps": "First person: the Colt's hand-over, the thumb's return, his thumb and sleeves",
 	&"doorkick": "The door kick: Kett's barred door (Door Kick 08)",
 	&"walks": "Walks and runs: a gait a man (five walks, five runs)",
+	&"gore": "Gore: a bruise that ages (red, blue-black, green, yellow, gone in a week)",
 }
-## Not in yet (#2091's sort, docs/layout/src-try.md): gore, brawl, falls, clothing.
+## Not in yet (#2091's sort, docs/layout/src-try.md): the rest of the gore, brawl, falls, clothing.
 const FILE := "user://try.cfg"
 ## Beside the executable: the switches a build starts with (CI writes it for a try build).
 const BUILD_FILE := "try.cfg"
