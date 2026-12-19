@@ -292,11 +292,14 @@ static func _holds(k: String, want: Variant, speaker: Node, opts: Dictionary) ->
 			return any == bool(want)
 		"in_scene":  # he's a scene's himself
 			return in_scene(speaker) == bool(want)
-		"fact":  # the story's: {key: value}; `true` for any value set
+		"fact":  # the story's: {key: value}; `true` for any value set; [values] one of them ("" not set)
 			for fk: String in (want as Dictionary):
 				var fv: Variant = (want as Dictionary)[fk]
 				if fv is bool:
 					if StoryState.has_fact(fk) != bool(fv):
+						return false
+				elif fv is Array:  # one of these ("" for not set: "Earl tipped me" while Earl's alive, #2075)
+					if not (fv as Array).has(str(StoryState.get_fact(fk, ""))):
 						return false
 				elif str(StoryState.get_fact(fk, "")) != str(fv):
 					return false

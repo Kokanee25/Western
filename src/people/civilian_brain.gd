@@ -1277,7 +1277,10 @@ func _bit_step(delta: float) -> void:
 		_attend((lk as Node3D).global_position + Vector3.UP * 1.55)
 	if bit.has("say") and not bit.get("said", false) and t >= float(bit.get("say_at", 0.0)):
 		bit["said"] = true
-		say_line(String(bit.say), {"key": String(bit.get("line", ""))})
+		var o := {"key": String(bit.get("line", ""))}
+		if lk is Node and is_instance_valid(lk):
+			o["to"] = lk  # (the man he looks at is the man it's said to: room.answer, room.heckle, #2075)
+		say_line(String(bit.say), o)
 	if bit.has("mark") and not bit.get("marked", false) and t >= float(bit.get("mark_t", 0.0)):
 		bit["marked"] = true
 		(bit.mark as Callable).call()

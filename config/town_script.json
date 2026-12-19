@@ -5568,15 +5568,30 @@
      "delivery": "",
      "words": [
       {
-       "text": "Lost four dollars to Earl last night. Four!",
-       "status": "new"
-      },
-      {
        "text": "That drifter plays cards like he's got nowhere to be.",
        "status": "new"
       }
      ],
      "added": "2026-11-23 (#1184)",
+     "takes": []
+    },
+    {
+     "id": "chat.cards.earl",
+     "speaker": "townsman",
+     "trigger": "To a neighbour",
+     "when": "Earl alive (nolaw.earl not dead or at the undertaker's)",
+     "if": {
+      "on": "chat"
+     },
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Lost four dollars to Earl last night. Four!",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-19 (#2075: its own line, so its need, Earl alive, keeps the other wording)",
      "takes": []
     },
     {
@@ -5848,13 +5863,28 @@
       {
        "text": "The piano man's sweet on the landlady. Don't say I told you.",
        "status": "new"
-      },
+      }
+     ],
+     "added": "2026-11-23 (#1184)",
+     "takes": []
+    },
+    {
+     "id": "chat.girl.earl",
+     "speaker": "saloon_girl",
+     "trigger": "To a neighbour",
+     "when": "Earl alive (nolaw.earl not dead or at the undertaker's)",
+     "if": {
+      "on": "chat"
+     },
+     "condition": "",
+     "delivery": "",
+     "words": [
       {
        "text": "Earl tipped me a whole dollar last night. Then asked for it back.",
        "status": "new"
       }
      ],
-     "added": "2026-11-23 (#1184)",
+     "added": "2026-12-19 (#2075: its own line, so its need, Earl alive, keeps the other wording)",
      "takes": []
     },
     {
