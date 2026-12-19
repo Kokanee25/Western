@@ -72,7 +72,7 @@ The same rules give every date:
 - **The burials after the floor are two days on at 15:00** (the rule already built, #1747), and the
   girder men drink on the gallery that Saturday night (this would settle U11: see question 3).
 
-### B. Saturday 24 June 1882 (the pick)
+### B. Saturday 24 June 1882 (the first pick; see D)
 
 ```
 JUNE-JULY 1882          sunset 19:25, dark 19:55
@@ -147,6 +147,73 @@ is fought in true dark. July's afternoon thunderheads would suit it, when weathe
 **Does badly.** **No Fourth of July** (eleven days gone) and no holiday at all in its five weeks.
 No moon on night one or through the first week, when the player is learning the town.
 
+### D. Wednesday 28 June 1882: every mission by day (Sean, 2026-12-19: "plan out all of the missions by day")
+
+Sean on B: "I don't think we have enough missions to make it 11 days for just the hanging." He's right:
+B's rules leave blank days. D starts four days later, so the Fourth is **day 7** and **every day to the
+end has something on it: 25 days**, then the paper and the walk. Night one is an ordinary Wednesday.
+The fixed order is canon's; which day each open mission takes is this plan's (PROPOSED).
+
+```
+● full moon  ○ new moon  ◐ half
+ACT I
+ 1 We 28 Jun   The road 10:00. No Law 22:00.
+               The raid on Joe's camp.
+ 2 Th 29       The sheriff dies 08:30. Sworn in.
+               The saloon louder than ever.
+ 3 Fr 30 ●     The funeral 10:00. The Baron's
+               offer. Joe at the doctor's.
+ 4 Sa  1 Jul   No Justice: the camp, the hideout,
+               the cabin. Payday, full moon.
+ 5 Su  2       The widow's place: the horse home,
+               the rifle. (Night: Dig Him Up.)
+ 6 Mo  3       Train: Kett taken on the platform
+               and let go. The store robbery.
+ 7 Tu  4 ★     THE FOURTH. The match, the oration.
+               Evening: Joe on the rope.
+ACT II
+ 8 We  5       Buried Alive.
+ 9 Th  6       The Mentor: sticks, lessons.
+10 Fr  7       The stage held up / the bounty.
+11 Sa  8       The farmhouse (she isn't at the
+               store). Payday: Cody walks back
+               in and is arrested.
+12 Su  9       Night: the Water Tower.
+13 Mo 10       Cody's train. The small fights.
+               Night: six horses at the ford.
+14 Tu 11       The Kid wants out / Dry Creek.
+15 We 12       Rourke's supper at the hotel.
+               Night: lanterns on the fill.
+ACT III
+16 Th 13 ○     Hell on Wheels 12:30.
+               Payday Night: the floor.
+17 Fr 14 ○     I Am the Law: the captain's day.
+ACT IV
+18 Sa 15       The burials 15:00.
+               Night: the Balcony Ambush.
+19 Su 16       Joe (or the miner) pitches the coach.
+20 Mo 17       The Baron's Shipment.
+21 Tu 18       The papers read. Bundles from the
+               miner. (The bank, if they're lost.)
+22 We 19       The charges set on the trestle.
+23 Th 20       The Bridge Is Out 12:30.
+24 Fr 21       The Sap dug by night.
+25 Sa 22 ◐     Night: the Baron's house.
+   Th 27       The Clarion: what became of him.
+   Sa 29 ●     The walk. Payday, full moon.
+```
+
+**What it keeps from B:** the Fourth, the dropping creek, the full moon over the first payday (now the
+night Harlan comes back from the cabin), no moon when the floor falls, the full moon for the walk.
+**What it changes:** the rope is day 7, not 11. Kett sits Saturday to Monday ("a couple of days"). Cody
+comes back on the second payday, after the rope, so Act II ends with the witness and the tank. The
+sheriff dies on a Thursday, so the pay train and the Clarion come in on the day the town loses him.
+**What it costs:** night one isn't a payday. Day 4 is long (No Justice, then payday). Earl is buried
+at 15:00 on day 4 while Harlan is in the hills: nobody comes, as proposed.
+**Still floating** (any free evening, or after the slice): the Opera House, Fever House, the Dust
+Storm, the Cattle Drive, the Night Meeting, the Railhead, the Bank Robbery.
+**A player who is slower** slips whole weeks, not days: the train and the floor wait for a Thursday.
+
 ### The water, by season
 
 The snowmelt in this country peaks about the start of June. **Mid June:** the creek is still up and
@@ -208,7 +275,8 @@ why; one Harlan breaks up is spoken of the next morning, a little wrong; none wa
 
 ## 4. For Sean
 
-1. **The start:** B, Saturday 24 June 1882 (the pick), A (17 June) or C (15 July)?
+1. **The start:** D, Wednesday 28 June 1882 (the pick since Sean's note: a mission every day), B (Saturday
+   24 June), A (17 June) or C (15 July)?
 2. **Night one a payday** (day 1 a Saturday), or an ordinary night (day 1 Monday 26 June, the first
    payday then being Sa 1 July under the full moon)?
 3. **Payday Night's day.** Canon has the pay on Thursday's train and the floor that night (T8, M17,
