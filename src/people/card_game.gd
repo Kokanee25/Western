@@ -1489,7 +1489,7 @@ func _say(who: Variant, kind: String, fill := {}, always := false) -> void:
 	var t0 := Prof.start()
 	_own_say = true
 	Speech.say(who, text, {"key": "card." + kind,
-			"tier": (Speech.Tier.SCENE if kind.begins_with("cheat") or kind in ["accused", "accused_seen", "caught"] else Speech.Tier.PLAYER) if always else Speech.Tier.AMBIENT})
+			"tier": (Speech.Tier.SCENE if kind.begins_with("cheat") or kind in ["accused", "accused_seen", "caught"] else Speech.Tier.PLAYER) if always else Speech.Tier.HAPPENING})  # (the table's talk over idle chat: his line breaks off an exchange he's in)
 	_own_say = false
 	Prof.stop(&"card_say", t0)
 

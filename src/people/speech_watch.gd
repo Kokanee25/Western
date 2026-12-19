@@ -15,7 +15,7 @@ var n := {}
 var lines := 0
 ## Key -> times said.
 var by_key := {}
-var _last := {}  # speaker id -> [t, until, text]
+var _last := {}  # speaker id -> [t, until, text, key]
 var _text_at := {}  # text -> t
 var _log_from := 0
 var _was_log := false
@@ -69,14 +69,14 @@ func _on_spoke(speaker: Node, text: String) -> void:
 	var last: Variant = _last.get(id)
 	if last != null:
 		# Over his own last line, by a line that had no call to cut in (a scene's and a reaction's do).
-		if t < float(last[1]) and int(e.get("tier", Speech.Tier.AMBIENT)) < Speech.Tier.PLAYER:
+		if t < float(last[1]) and int(e.get("tier", Speech.Tier.AMBIENT)) < Speech.Tier.PLAYER and (key == "" or key.get_slice(".", 0) != String(last[3]).get_slice(".", 0)):
 			_fault("stacked", who, key, text)
 		if String(last[2]) == text and t - float(last[0]) < float(_often.get("same_man_s", 20.0)):
 			_fault("repeat_man", who, key, text)
 	if (last == null or String(last[2]) != text) and _text_at.has(text) and t - float(_text_at[text]) < float(_often.get("same_any_s", 60.0)) \
 			and text.split(" ", false).size() > 2:
 		_fault("repeat_any", who, key, text)
-	_last[id] = [t, t + Speech.seconds_of(text), text]
+	_last[id] = [t, t + Speech.seconds_of(text), text, key]
 	_text_at[text] = t
 
 

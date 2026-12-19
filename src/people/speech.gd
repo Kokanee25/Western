@@ -18,7 +18,7 @@ class_name Speech
 ##     just said a scene's line says no happening's or ambient line (but the keys in `cast_keeps`).
 ##   - One thing at a time: while he's saying a line, a line no higher isn't said (a scene's, a reaction's
 ##     and an answer to you cut in on their own kind: the newest is what's happening; a cry of pain or
-##     fright, the keys in `cuts`, cuts anything).
+##     fright, the keys in `cuts`, cuts anything; a system's next line cuts its own last, its gaps its own).
 ##   - A line that waited past its moment (`born`, `keep_s`) is dropped, never said late.
 ##
 ## Cheap: a dictionary look-up and a few comparisons a line; nothing a frame.
@@ -240,7 +240,10 @@ static func _why_not(speaker: Node, tier: int, key: String, opts: Dictionary) ->
 	var v: Variant = _voice.get(speaker.get_instance_id())
 	if v != null and now() < float(v[0]):
 		var held := int(v[1])
-		if (tier < held or (tier == held and tier < Tier.PLAYER)) and not _starts(key, "cuts"):
+		# (His own system's next line is that system's timing: its gaps are its own, and the card table's or a
+		# brain's clock can run faster than this one. The director settles it between systems.)
+		var same: bool = tier == held and key != "" and key.get_slice(".", 0) == String(v[2]).get_slice(".", 0)
+		if (tier < held or (tier == held and tier < Tier.PLAYER and not same)) and not _starts(key, "cuts"):
 			return "busy"
 	# What the line itself needs.
 	for k: String in needs:

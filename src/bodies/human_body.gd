@@ -2893,6 +2893,8 @@ func _snap_to_ground() -> void:
 	var best_up := 1.0
 	for off: Vector3 in [Vector3.ZERO, Vector3(-0.06, 0, 0), Vector3(0.06, 0, 0), Vector3(0, 0, -0.06), Vector3(0, 0, 0.06)]:
 		var hit := _ground_ray(space, global_position + off, 1.0)
+		if not hit.is_empty() and _furniture_above(hit):
+			continue
 		if not hit.is_empty() and (hit.position as Vector3).y > best:
 			best = (hit.position as Vector3).y
 			best_up = (hit.normal as Vector3).y
@@ -2902,7 +2904,7 @@ func _snap_to_ground() -> void:
 		# docs/briefs/dig-ground.md). Not yet stood (just placed, up in the air to drop onto his
 		# spot), he waits as he always has.
 		var hit := _ground_ray(space, global_position, DROP_FALLS + 2.5)
-		if not hit.is_empty():
+		if not hit.is_empty() and not _furniture_above(hit):
 			best = (hit.position as Vector3).y
 			best_up = (hit.normal as Vector3).y
 	if best == -INF:
@@ -2921,6 +2923,14 @@ func _snap_to_ground() -> void:
 	if not _stood or best_up >= STEEP_UP:
 		_level_y = best
 	_stood = true
+
+
+## A piece of furniture (a KitProp's member: a chair's seat, a table's top) more than a stair's riser above
+## his feet: in his way, never ground to step up on (#2056's PR: the miner, walking to the card table past a
+## chair, rose 0.47 m onto its seat in one frame; `_climbed` lets a flat top pass, its level becoming his).
+func _furniture_above(hit: Dictionary) -> bool:
+	return _stood and (hit.position as Vector3).y - global_position.y > STEP_UP_MAX \
+			and hit.collider is Node and (hit.collider as Node).get_parent() is KitProp
 
 
 func _ground_ray(space: PhysicsDirectSpaceState3D, at: Vector3, reach: float) -> Dictionary:
