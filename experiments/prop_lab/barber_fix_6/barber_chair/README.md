@@ -1,0 +1,1 @@
+For the unchanged barber-fix-5 chair at `62bc82cc`, these 1024² albedo and ORM maps add directional brass scuffs, tarnish at the tacks, darker crushed mohair with heavier wear on the right arm, and walnut wear confined to contact points.
