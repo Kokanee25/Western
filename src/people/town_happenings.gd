@@ -462,7 +462,12 @@ func _say(pid: StringName, id: String, other := &"", extra := {}, must := true) 
 				folk.town_day(), slots, must)
 	if text == "":
 		return ""
-	folk.say_soon(m, text, {"tier": Speech.Tier.PLAYER if id.begins_with("happen.word.") else Speech.Tier.HAPPENING, "key": id})
+	var o := {"tier": Speech.Tier.PLAYER if id.begins_with("happen.word.") else Speech.Tier.HAPPENING, "key": id}
+	# (Who it's said to: `other`, where the line is at him; the script's `needs.to` asks after him, #2070.)
+	var to: Node = folk.folk_man(other) if other != &"" else null
+	if to != null:
+		o["to"] = to
+	folk.say_soon(m, text, o)
 	folk.heard.append([String(pid), id, text])
 	log.append(["said", String(pid), id, text])
 	return text

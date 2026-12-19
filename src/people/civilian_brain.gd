@@ -571,7 +571,7 @@ func _saw_shove(harlan: Node3D, man: HumanBody) -> void:
 		if int(_rough_spoke.get(frame, 0)) >= ROUGH_SPEAK:
 			return
 		var whom := news.name_of(man.person_id) if news != null else "him"
-		if bool(bark.call(self, "react.shove", {"slots": {"whom": whom, "Whom": whom.substr(0, 1).to_upper() + whom.substr(1)}})):
+		if bool(bark.call(self, "react.shove", {"to": harlan, "slots": {"whom": whom, "Whom": whom.substr(0, 1).to_upper() + whom.substr(1)}})):
 			_rough_spoke[frame] = int(_rough_spoke.get(frame, 0)) + 1
 			if _rough_spoke.size() > 16:
 				_rough_spoke.erase(_rough_spoke.keys()[0]))

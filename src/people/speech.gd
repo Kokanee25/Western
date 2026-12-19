@@ -278,9 +278,9 @@ static func _holds(k: String, want: Variant, speaker: Node, opts: Dictionary) ->
 			return r != null and (int(r) > 0) == bool(want)
 		"wounded":
 			return man != null and man.physiology != null and (man.physiology.wounds > 0) == bool(want)
-		"to":  # who it's said to: {alive, awake, within (m)}
+		"to":  # who it's said to: {alive, awake, within (m), gun_out}
 			return _person_holds(opts.get("to") as Node, want, speaker)
-		"player":  # Harlan: {alive, awake, within (m)}
+		"player":  # Harlan: {alive, awake, within (m), gun_out}
 			var tree := speaker.get_tree() if speaker.is_inside_tree() else null
 			return _person_holds(tree.get_first_node_in_group(&"player") if tree != null else null, want, speaker)
 		"scene":  # a scene holding men somewhere
@@ -314,15 +314,35 @@ static func _person_holds(who: Node, want: Variant, speaker: Node) -> bool:
 	if not want is Dictionary:
 		return true
 	var w := want as Dictionary
-	var p: Variant = who.get(&"physiology")
+	var p: Variant = _physiology_of(who)
 	if w.has("alive") and (p != null and bool(p.alive)) != bool(w.alive):
 		return false
 	if w.has("awake") and (p != null and bool(p.is_conscious())) != bool(w.awake):
+		return false
+	if w.has("gun_out") and _gun_out(who) != bool(w.gun_out):  # (a gun drawn in his hand: "Put that up")
 		return false
 	if w.has("within") and who is Node3D and speaker is Node3D:
 		if at_of(who).distance_to(at_of(speaker)) > float(w.within):
 			return false
 	return true
+
+
+## His body's state: a man's own, Harlan's in his wounds (Player has none of its own: #2070, `player: {alive}`
+## was false for him).
+static func _physiology_of(who: Node) -> Variant:
+	var p: Variant = who.get(&"physiology")
+	if p == null:
+		var w: Variant = who.get(&"wounds")
+		p = w.get(&"physiology") if w is Object else null
+	return p
+
+
+## A gun drawn in his hand: a man's `gun_ready`, Harlan's drawn and selected (PlayerDrink.gun_out).
+static func _gun_out(who: Node) -> bool:
+	if who is HumanBody:
+		return (who as HumanBody).gun_ready()
+	var d: Variant = who.get(&"drink")
+	return d is Object and d.has_method(&"gun_out") and bool(d.gun_out())
 
 
 ## Where he is: his body (a man carried or fallen: his root can be far from it, #2007).

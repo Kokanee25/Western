@@ -446,7 +446,7 @@ func _decide() -> void:
 		_calm_need = CALM_GUN
 	elif kind == &"gun":
 		choice = &"back_away" if scared else &"watch"
-		_bark("react.gun", {"who_you": who is Player})
+		_bark("react.gun", {"who_you": who is Player, "to": who})
 		_calm_need = CALM_GUN
 		if scared:
 			var away := body.global_position - at

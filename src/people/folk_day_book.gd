@@ -1290,10 +1290,14 @@ func bark_for(brain: CivilianBrain, on: String, extra: Dictionary = {}) -> bool:
 		return false
 	var ctx := bark_ctx(id, brain.body)
 	ctx.merge(extra, true)
+	ctx.erase("to")  # (a node: who it's said to, for Speech, not the picker)
 	var l := vf.barks.pick(on, ctx, town_day(), vf._ran, extra.get("slots", {}))
 	if l.is_empty():
 		return false
-	say_soon(brain.body, String(l[1]), {"tier": Speech.Tier.VIOLENCE if on.begins_with("react.") else Speech.Tier.PLAYER, "key": String(l[0])})
+	var o := {"tier": Speech.Tier.VIOLENCE if on.begins_with("react.") else Speech.Tier.PLAYER, "key": String(l[0])}
+	if extra.get("to") is Node:
+		o["to"] = extra.to  # (who it's at: the gunman, for the script's `needs.to`, #2070)
+	say_soon(brain.body, String(l[1]), o)
 	vf.heard.append([String(id), String(l[0]), String(l[1])])
 	return true
 
@@ -1309,6 +1313,7 @@ func room_line(id: StringName, on: String, extra: Dictionary = {}) -> Array:
 		return []  # mid-exchange with another man (#1293): the room's toast or hail is somebody else's
 	var ctx := bark_ctx(id, man)
 	ctx.merge(extra, true)
+	ctx.erase("to")  # (a node: who it's said to, for Speech, not the picker)
 	var l := vf.barks.pick(on, ctx, town_day(), vf._ran, extra.get("slots", {}))
 	if not l.is_empty():
 		vf.heard.append([String(id), String(l[0]), String(l[1])])
