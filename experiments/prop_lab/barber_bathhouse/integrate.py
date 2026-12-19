@@ -326,6 +326,67 @@ def strip_images(b: bytes, kid: str) -> bytes:
             + struct.pack("<II", len(data), 0x004E4942) + data)
 
 
+# (#2071) The chair's footstool: ChatGPT's has a plush pad on top and its brass sheet only on a step under the pad,
+# in its shadow (unseen in the room's renders); the plan's footstool is covered in brass sheet, worn bright on top
+# (Kochs 1884; the kit's doc). Its pad (the footstool's shells wholly above PAD_Y: sides, top and bottom, sharing no vertex with the frame) is
+# mapped onto the atlas's worn-brass sheet (BRASS_UV: the step's own patch), each vertex projected along its
+# normal's main axis. Geometry unchanged; only those vertices' UVs.
+PAD_Y = 0.3015  # the pad's three shells start at 0.302; the walnut rim's strips at 0.300
+BRASS_UV = (0.17, 0.60, 0.295, 0.645)  # u0, v0, u1, v1
+
+
+def brass_footstool(b: bytes) -> bytes:
+    j, binbuf = read_glb(b)
+    jl = struct.unpack("<I", b[12:16])[0]
+    bin_at = 20 + jl + 8  # the BIN chunk's data in b
+    node = next(n for n in j["nodes"] if n.get("name") == "footstool")
+    prim = j["meshes"][node["mesh"]]["primitives"][0]
+
+    def view(i):
+        a = j["accessors"][i]
+        v = j["bufferViews"][a["bufferView"]]
+        return a, v.get("byteOffset", 0) + a.get("byteOffset", 0)
+
+    def floats(i, n):
+        a, off = view(i)
+        return [struct.unpack_from("<%df" % n, binbuf, off + k * 4 * n) for k in range(a["count"])], off
+
+    pos, _ = floats(prim["attributes"]["POSITION"], 3)
+    nor, _ = floats(prim["attributes"]["NORMAL"], 3)
+    uvs, uv_off = floats(prim["attributes"]["TEXCOORD_0"], 2)
+    a, off = view(prim["indices"])
+    fmt = {5123: "H", 5125: "I"}[a["componentType"]]
+    idx = list(struct.unpack_from("<%d%s" % (a["count"], fmt), binbuf, off))
+    # Shells: vertices joined by faces.
+    parent = list(range(len(pos)))
+
+    def root(k):
+        while parent[k] != k:
+            parent[k] = parent[parent[k]]
+            k = parent[k]
+        return k
+    for t in range(0, len(idx), 3):
+        r0 = root(idx[t])
+        for k in idx[t + 1:t + 3]:
+            parent[root(k)] = r0
+    shells = {}
+    for k in range(len(pos)):
+        shells.setdefault(root(k), []).append(k)
+    pad = [k for vs in shells.values() if min(pos[k][1] for k in vs) >= PAD_Y for k in vs]
+    lo = [min(pos[k][c] for k in pad) for c in range(3)]
+    hi = [max(pos[k][c] for k in pad) for c in range(3)]
+    u0, v0, u1, v1 = BRASS_UV
+    out = bytearray(b)
+    for k in pad:
+        n = [abs(c) for c in nor[k]]
+        ax = n.index(max(n))
+        cu, cv = {0: (2, 1), 1: (0, 2), 2: (0, 1)}[ax]
+        fu = (pos[k][cu] - lo[cu]) / max(hi[cu] - lo[cu], 1e-6)
+        fv = (pos[k][cv] - lo[cv]) / max(hi[cv] - lo[cv], 1e-6)
+        struct.pack_into("<2f", out, bin_at + uv_off + k * 8, u0 + fu * (u1 - u0), v0 + fv * (v1 - v0))
+    return bytes(out)
+
+
 def mesh_boxes(j) -> dict:
     """Each named mesh node's box in prop space: {name: (size, centre, grain tag)}."""
     out = {}
@@ -442,6 +503,8 @@ def outputs(ref: str):
         else:
             glb = git_bytes(spec.get("ref", ref), f"{spec.get('dir', SRC_DIR)}/{src}/{src}.glb")
         j, binbuf = read_glb(glb)
+        if kid == "barber_chair":
+            glb = brass_footstool(glb)
         files[MODELS / f"{kid}.glb"] = strip_images(glb, kid)
         maps_ref, maps_dir = (LOOK_REF, LOOK_DIR) if kid in LOOK_PROPS else (spec.get("ref", ref), spec.get("dir", SRC_DIR))
         if kid in BOILER_PROPS:
