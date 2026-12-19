@@ -114,8 +114,12 @@ boiler's soot, flue and door soot and verdigris. `integrate.py` reads them (`PLU
 maps). `render_valley.gd` has a `chair_front` view (the first chair from its front-left). Renders and critic:
 `results/2026-12-19_barber_plush/`. The chair CLOSE (was DIFFERENT); the boiler between DIFFERENT and CLOSE: its soot
 is on the underside, in shadow from the heater view's eye height. Rounds stop here (Sean). Left, if Sean wants them:
-the footstool draws in plush, not brass (its top's UVs land on plush and wood in the atlas, none on the brass:
-a UV fix in ChatGPT's mesh, not a map), and a low heater view to judge the soot.
+the footstool's brass. ChatGPT's footstool is a stuffed plush pad over a brass-covered step, and the step sits
+in the pad's shadow. Mapping the pad onto the atlas's brass was tried (#2071 follow-up) and read as olive leather,
+because the pad is shaped as a cushion, so it was reverted: a brass top needs ChatGPT to model a flat sheet top
+(Kochs 1884 p. 14 also shows plush foot platforms, so the plush may stand). The boiler's soot is in its map (the
+underside ~28 of 255, the top ~67) but reads as shadow even from below (`boiler_low`); it stays.
+Renders `results/2026-12-19_barber_footstool/`.
 
 ## The renders
 
