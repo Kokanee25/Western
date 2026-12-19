@@ -45,13 +45,7 @@ const HARLAN_HOURS := 1.0
 const LOOK_EVERY := 0.5
 ## The built lines, only a fallback now: the runner's words are the town's script's (TownScript, scene
 ## `runner` of docs/scripts/town.json; ids run_doc, run_law, runner[.shot], runner_dead[.shot], runner_you[.shot]).
-const LINES := {
-	&"run_doc": ["I'll get Doc! Don't move him.", "I'll go. Don't move him.", "Somebody fetch Doc... I'll go!"],
-	&"run_law": ["I'll get the deputy!", "Somebody get the law... I'll go!"],
-	&"runner": ["Doc! Man %s, out front of %s. %s", "Doc, come quick! Man %s by %s. %s"],
-	&"runner_dead": ["Doc! There's a man dead by %s. %s", "Doc, a man's been killed, out by %s."],
-	&"runner_you": ["Deputy! You'd best come. There's trouble at %s.", "Deputy! Down at %s, quick! A man's %s."],
-}
+static var LINES: Dictionary = Speech.kinds_from("res://config/civilian_lines.json", "fetch_help")  # (#2089: data)
 ## Names for the doors a runner knows (else the lot's id, spaced).
 const PLACE_NAMES := {
 	"general_store": "the store", "doctor": "Doc's", "saloon": "the saloon", "saloon_annex": "the saloon",

@@ -100,8 +100,13 @@ def main():
 		"runs the other way (make_spec.py px()). Side walls by what they face: 'yard' (east), 'alley' (west, the "
 		"doctor's alley).")
 	s["format"] = 1
-	s["use"] = {"years": 3, "clean": 0.8, "_doc": "How dusty its rooms are (#1576): swept after every customer, "
-		"three years in use (built 1879, the plan; proposed)"}
+	# The plan's use table room by room (shop 0.7/0.5/0.3/0.8, the baths 0.3/0.1/0.9/0.6, the heater room
+	# 0.3/0.0/0.6/0.3 traffic/smoking/damp/clean): the game keeps one use a building (WearContext), so each by the
+	# rooms' floor areas (the shop 43 m2, the baths 11, the heater room 13), the traffic the shop's (the floor's wear
+	# follows the ways). Per-room use is a follow-up (README).
+	s["use"] = {"years": 3, "clean": 0.7, "smoking": 0.35, "damp": 0.5, "_doc": "How dusty, smoky and damp it is "
+		"(#1576, the material layers): the plan's use table weighted by the rooms' areas: swept after every customer, "
+		"the men waiting smoke, the baths steam twice a week and the heater room has its coal; three years in use (built 1879)"}
 	s["id"] = "barber"
 	s["identity"] = {
 		"owner": "the barber (Cassius Bell, 'Cash': the name and his sheet proposed, #1438): shaves and cuts the "
@@ -206,11 +211,14 @@ def main():
 
 	lap = {"siding": "lap", "wood": "painted_white", "exposure": 0.1}
 
-	def outer(id_, line, out, top, openings, ground_finish="boards", upper=None, doc_=""):
+	def outer(id_, line, out, top, openings, ground=None, upper=None, doc_=""):
 		w = {"_doc": doc_, "id": id_, "line": line, "out": out, "top": top, "outside": dict(lap),
 			"inside": [], "openings": openings, "ribbon": id_ in ("yard", "alley")}
 		length = r(max(abs(line[1][0] - line[0][0]), abs(line[1][1] - line[0][1])))
-		w["inside"].append({"level": "ground", "from": 0.1, "to": r(length - 0.1), "finish": ground_finish})
+		# `ground`: [[from, to, finish], ...] a stretch a room (its ids `<wall>/in_ground`, `/s1`, `/s2`: the
+		# surfaces give each room its finish); the whole wall in one by default.
+		for a, b, fin in ground or [[0.1, r(length - 0.1), "boards"]]:
+			w["inside"].append({"level": "ground", "from": a, "to": b, "finish": fin})
 		w["inside"].extend(upper or [{"level": "upper", "from": 0.1, "to": r(length - 0.1), "finish": "boards"}])
 		if not doc_:
 			w.pop("_doc")
@@ -224,7 +232,7 @@ def main():
 			"_doc": "the show window over the chairs (the plan's front 2)"},
 		{"type": "window", "level": "upper", "at": r(W / 2), "width": 0.91, "height": 1.22, "sill": 0.8, "lights": 4,
 			"_doc": "his room's window over Main Street, in the gable (a man at it sees the street both ways)"},
-	], doc_="The front, to Main Street: the gable, the street door (east) and the show window (west, over the chairs), his window upstairs; the sign across the gable over the walk's awning."))
+	], ground=[[0.1, r(W - 0.1), "wainscot"]], doc_="The front, to Main Street: the gable, the street door (east) and the show window (west, over the chairs), his window upstairs; the sign across the gable over the walk's awning."))
 	walls.append(outer("back", [[0, D], [W, D]], "+z", "gable", [
 		{"type": "door", "level": "ground", "at": 0.7, "width": 0.86, "height": 2.03, "leaf": "inward",
 			"_doc": "the back door, in line with the passage: coal and wood in, ash and wet towels out"},
@@ -232,21 +240,22 @@ def main():
 			"_doc": "the heater room's window (the plan's back 2)"},
 		{"type": "window", "level": "upper", "at": r(W / 2), "width": 0.76, "height": 0.91, "sill": 0.8, "lights": 2,
 			"_doc": "the loft's window over the back lot"},
-	], upper=[{"level": "upper", "from": 0.1, "to": r(W - 0.1), "finish": "rough"}]))
+	], ground=[[0.1, r(W - 0.1), "boards"]], upper=[{"level": "upper", "from": 0.1, "to": r(W - 0.1), "finish": "rough"}]))
 	walls.append(outer("yard", [[0, 0], [0, D]], "-x", "plate", [
-		{"type": "window", "level": "ground", "at": 3.5, "width": 0.91, "height": 1.52, "sill": 0.9, "lights": 4,
-			"_doc": "the shop's side window over the waiting chairs (the plan's yard 3.5)"},
-	], upper=[{"level": "upper", "from": 0.1, "to": 7.37, "finish": "boards"},
+		{"type": "window", "level": "ground", "at": 3.5, "width": 0.91, "height": 1.42, "sill": 1.0, "lights": 4,
+			"_doc": "the shop's side window over the waiting chairs (the plan's yard 3.5); its sill over the wainscot's "
+				"cap (0.9 m: the hotel's bar window's way), the head where it was"},
+	], ground=[[0.1, 7.37, "wainscot"], [7.37, 9.91, "boards"], [9.91, r(D - 0.1), "boards"]], upper=[{"level": "upper", "from": 0.1, "to": 7.37, "finish": "boards"},
 		{"level": "upper", "from": 7.37, "to": r(D - 0.1), "finish": "rough"}]))
 	walls.append(outer("alley", [[W, 0], [W, D]], "+x", "plate", [
 		{"type": "window", "level": "ground", "at": 8.6, "width": 0.6, "height": 0.6, "sill": 1.6, "lights": 2,
 			"_doc": "bath 1's high window over its tub (the plan's alley 8.6)"},
-	], upper=[{"level": "upper", "from": 0.1, "to": 7.37, "finish": "boards"},
+	], ground=[[0.1, 7.37, "wainscot"], [7.37, 9.91, "boards"], [9.91, r(D - 0.1), "boards"]], upper=[{"level": "upper", "from": 0.1, "to": 7.37, "finish": "boards"},
 		{"level": "upper", "from": 7.37, "to": r(D - 0.1), "finish": "rough"}]))
 
-	def part(id_, line, openings, doc_=""):
+	def part(id_, line, openings, doc_="", minus="boards", plus="boards"):
 		w = {"id": id_, "line": line, "partition": True, "level": "ground", "bearing": False,
-			"inside": [{"side": "-", "finish": "boards"}, {"side": "+", "finish": "boards"}], "openings": openings}
+			"inside": [{"side": "-", "finish": minus}, {"side": "+", "finish": plus}], "openings": openings}
 		if doc_:
 			w["_doc"] = doc_
 		return w
@@ -254,11 +263,12 @@ def main():
 	walls.append(part("shop_back", [[0.1, 7.37], [r(W - 0.1), 7.37]], [
 		{"type": "door", "at": 0.56, "width": 0.76, "height": 2.03,
 			"_doc": "the passage door, beside the stair's foot"},
-	], "the shop's back wall: the stair along it, the passage door at its east end"))
+	], "the shop's back wall: the stair along it, the passage door at its east end", minus="wainscot"))
 	walls.append({"id": "stair_box", "line": [[r(STAIR_FOOT_X + 0.1), r(STAIR_Z - 0.05)], [r(STAIR_HEAD_X + 0.05), r(STAIR_Z - 0.05)]],
 		"partition": True, "level": "ground", "bearing": False,
-		"inside": [{"side": "-", "finish": "boards"}, {"side": "+", "finish": "rough"}], "openings": [],
-		"_doc": ("the stair's box: boards on studs along its open side, floor to his floor's joists, the outer "
+		"inside": [{"side": "-", "finish": "wainscot"}, {"side": "+", "finish": "rough"}], "openings": [],
+		"_doc": ("the stair's box: boards on studs along its open side, floor to his floor's joists, wainscoted as the "
+			"shop's walls (its dado, cap and skirting the trim the critic's round 1 found missing), the outer "
 			"stringer nailed to them (as the inner one to the shop's back wall); open at the foot, by the passage "
 			"door (Hodgson's 'box stairs', a shop's and a cottage's)")})
 	walls.append(part("passage_w", [[1.17, 7.42], [1.17, 9.86]], [
@@ -316,8 +326,9 @@ def main():
 		{"id": "wait_1", "prop": "wait_1", "use": "wait", "who": "anyone", "at": [0.5, U, 1.6], "look": [3.0, 1.6]},
 		{"id": "wait_2", "prop": "wait_2", "use": "wait", "who": "anyone", "at": [0.5, U, 2.3], "look": [3.0, 2.3]},
 		{"id": "wait_3", "prop": "wait_3", "use": "wait", "who": "anyone", "at": [0.5, U, 3.0], "look": [3.0, 3.0]},
-		{"id": "wash", "use": "work", "who": "barber", "at": [px(0.75), U, 6.6], "look": [px(0.2), 6.6],
-			"_doc": "at the washstand's spot (the plan's (0.36, 6.6), the stand itself #2047's)"},
+		{"id": "wash", "use": "work", "who": "barber", "at": [px(1.0), U, WASH_Z], "look": [px(0.2), WASH_Z],
+			"_doc": "before the washstand (#2060: the stand 0.65 m nearer the front than the plan's z 6.6, where the "
+				"stair box's end left a man 0.4 m to stand in)"},
 		{"id": "bath_1", "use": "bathe", "who": "anyone", "at": [4.3, U, 8.4], "look": [5.6, 8.4],
 			"_doc": "beside bath 1's tub"},
 		{"id": "bath_2", "use": "bathe", "who": "anyone", "at": [2.3, U, 8.5], "look": [2.3, 9.6],
@@ -344,16 +355,18 @@ def main():
 		"kit": [
 			{"room": "shop", "kit": "reflector_lamp", "wall": "alley", "level": "ground", "at": 2.87, "height": 1.75,
 				"energy": 1.0, "reach": 5.0, "lit": [17, 19], "_doc": "between the two dressing cases"},
-			{"room": "shop", "kit": "reflector_lamp", "wall": "alley", "level": "ground", "at": 4.84, "height": 1.75,
+			{"room": "shop", "kit": "reflector_lamp", "wall": "alley", "level": "ground", "at": 4.75, "height": 1.75,
 				"energy": 1.0, "reach": 5.0, "lit": [17, 19], "_doc": "past the second case, by the mug case"},
 			{"room": "bath_1", "kit": "reflector_lamp", "wall": "baths", "side": "+", "level": "ground", "at": 0.98,
 				"height": 1.8, "energy": 0.8, "reach": 4.0, "lit": [17, 19]},
 			{"room": "bath_2", "kit": "reflector_lamp", "wall": "baths", "side": "-", "level": "ground", "at": 0.98,
 				"height": 1.8, "energy": 0.8, "reach": 4.0, "lit": [7, 19], "_doc": "no window: lit all the day"},
 			{"room": "heater_room", "kit": "reflector_lamp", "wall": "back", "level": "ground", "at": 1.9,
-				"height": 1.7, "energy": 0.9, "reach": 5.0, "lit": [5, 19],
-				"_doc": "the plan's back 4.2: between the back door and the heater. Unshadowed (the plan's shadows): lit "
-				"all day, its six shadow passes put the street front over the render budget (4.41 ms at Sean's)"},
+				"height": 1.7, "energy": 0.9, "reach": 5.0, "lit": [17, 19],
+				"_doc": "the plan's back 4.2: between the back door and the heater. Unshadowed (the plan's shadows): its "
+				"six shadow passes put the street front over the render budget (4.41 ms at Sean's). Lit at dusk (the "
+				"critic's round 1: burning in full sun by its window); the plan's 5 o'clock Saturdays want a second "
+				"`lit` range (the lighting rig's R2)"},
 			{"room": "his_room", "kit": "reflector_lamp", "wall": "front", "level": "upper", "at": 1.9, "height": 1.0,
 				"energy": 0.8, "reach": 5.0, "lit": [19, 22], "_doc": "beside his window, over the desk"},
 		],
@@ -380,10 +393,32 @@ def main():
 	f["inside"]["_why"] = "pale painted beaded boards, kept clean"
 	f["floor"]["_why"] = "oiled fir, worn from the door to the chairs and to the passage; water-dark in the baths"
 	f["oak"] = {"use": {"entry": "fine_walnut_tg", "age": "few", "role": "wall"}, "_why": "the stair's treads"}
+	# Finishes by room (the critic's round 1, (2): every room the same cream boards). The library's passed entries.
+	f["shop"] = {"want": {"entry": "painted_pale_tg_green", "age": "few"}, "use": copy.deepcopy(f["inside"]["use"]),
+		"_why": "the shop over its dado: a pale grey-green, darker than his room's cream, the Kochs shops' 'tint'"}
+	f["dado"] = {"use": {"entry": "fine_walnut_tg", "age": "few", "role": "wall"},
+		"_why": "the shop's wainscot to chair height (0.9 m): pine grained and varnished dark as walnut, the common "
+			"shop's way to the walnut of its fittings; boots and chair backs scuff it"}
+	f["wash"] = {"want": {"entry": "painted_white_wide", "age": "few"}, "use": copy.deepcopy(f["inside"]["use"]),
+		"_why": "the baths and the passage limewashed on wide plain boards (whitewash is what a wet room got, "
+			"renewed each spring): the steam's"}
+	f["bare"] = {"use": {"entry": "rough_pine_batten", "age": "few", "role": "wall"},
+		"_why": "the heater room's boards left bare and sawn, coal-dusted: a back room nobody sees"}
 	m["surfaces"] = [x for x in m["surfaces"] if x[0] not in ("floor/attic/board", "back_porch/board",
 		"back_porch/roof_board", "ladder/")]
 	m["surfaces"] += [["floor/room/board", "floor"], ["stair/main", "oak"], ["yard/door_", "trim"],
 		["alley/door_", "trim"]]
+	# Room by room (each wall's ground stretches and partitions' sides, `outer()`'s ids), before the general
+	# '/in_ground/' and '/m/board/': the first that matches wins; the casings and skirting stay trim (above them).
+	rooms = [["/wainscot", "dado"],
+		["yard/in_ground/s1/", "wash"], ["yard/in_ground/s2/", "bare"],
+		["alley/in_ground/s1/", "wash"], ["alley/in_ground/s2/", "bare"],
+		["back/in_ground", "bare"], ["heater_front/p/", "bare"], ["heater_front/m/", "wash"],
+		["shop_back/p/", "wash"], ["passage_w/", "wash"], ["baths/", "wash"],
+		["shop_back/m/", "shop"], ["stair_box/m/", "shop"], ["front/in_ground", "shop"],
+		["yard/in_ground/", "shop"], ["alley/in_ground/", "shop"]]
+	at = next(i for i, x in enumerate(m["surfaces"]) if x[0] == "/in_ground/")
+	m["surfaces"][at:at] = rooms
 	m["surfaces"] = [x for x in m["surfaces"] if x != ["stair/", "rough"]] + [["stair/back", "rough"]]
 	m.pop("chimney", None)
 	m.pop("stone", None)
@@ -443,21 +478,26 @@ def dressing():
 	B.append(kit("pegs", "coat_pegs", (5.94, 5.9), 1.7, 270, "hats and coats while they're shaved"))
 	B.append(kit("broom", "broom", (0.2, 10.2), 0.0, 15, "in the heater room against the alley wall (by the "
 		"passage door it stood in the door's swing): fetched to sweep after every customer"))
-	B.append(kit("towel_wash", "hand_towel", (0.15, 5.95), 1.25, 90, "hung by the washstand's spot (the stand is "
+	B.append(kit("towel_wash", "hand_towel", (0.15, 6.55), 1.25, 90, "hung by the washstand's spot (the stand is "
 		"#2047's): on a nail in the alley wall's boards"))
 	# Bath 1 (the tub along the alley wall: this spec's layout, README).
 	B.append(kit("mat_1", "slat_mat", (1.0, 8.3), 0.0, 90, "the bath mat beside the tub", fit=[0.51, 0.05, 0.91]))
 	B.append(kit("chair_b1", "chair", (2.2, 7.75), 0.0, 225, "clothes on it, in the corner by the shop's wall"))
 	B.append(kit("pegs_b1", "coat_pegs", (2.48, 8.8), 1.7, 270, "on the bath rooms' partition: his clothes"))
 	B.append(kit("pail_b1", "zinc_pail", (1.1, 9.55), 0.0, 0, "cold water to temper the bath, by the tub's foot"))
+	B.append({"id": "towel_b1", "kit": "hand_towel", "cloth_over": "pegs_b1", "over": "peg4", "use": "the bath "
+		"towel on the end peg, clear of his coat (the plan's 'towel on the pegs'; the critic's round 1, (3))"})
 	# Bath 2.
 	B.append(kit("mat_2", "slat_mat", (3.78, 8.9), 0.0, 0, "the bath mat before the tub", fit=[0.91, 0.05, 0.51]))
 	B.append(kit("chair_b2", "chair", (2.95, 7.8), 0.0, 135, "clothes, in the corner by the shop's wall"))
 	B.append(kit("pegs_b2", "coat_pegs", (2.6, 8.4), 1.7, 90, "on the bath rooms' partition"))
 	B.append(kit("pail_b2", "zinc_pail", (4.7, 8.9), 0.0, 0, "cold water, by the tub's foot"))
+	B.append({"id": "towel_b2", "kit": "hand_towel", "cloth_over": "pegs_b2", "over": "peg0", "use": "the bath "
+		"towel on the pegs"})
 	# The heater room.
-	B.append({"id": "shelf", "kit": "linen_shelf", "at": [2.4, 1.6, 10.12], "facing": 0, "use": "towels drying "
-		"and folded, on the bath rooms' wall between the two doors (the plan's east wall: in both doors' way)"})
+	B.append({"id": "shelf", "kit": "linen_shelf", "at": [2.4, 1.25, 10.12], "facing": 0, "use": "towels drying "
+		"and folded, on the bath rooms' wall between the two doors (the plan's east wall: in both doors' way), at "
+		"hand height (the critic's round 1: at 1.6 m it was over a man's eyes and read as floating)"})
 	B.append({"id": "linen_1", "kit": "linen_pile", "on": "shelf", "at": [2.1, 0.0, 10.12], "facing": 0,
 		"use": "the folded towels"})
 	B.append({"id": "linen_2", "kit": "linen_pile", "on": "shelf", "at": [2.7, 0.0, 10.12], "facing": 4,
@@ -489,17 +529,79 @@ def dressing():
 	B.append(kit("heater", "bath_heater", (3.2, 11.78), 0.0, 0, "against the back wall (this spec's: the plan's against the "
 		"bath rooms' wall shut bath 1's door)"))
 	B.append(kit("cold_tank", "cold_water_tank", (0.75, 11.4), 0.0, 0, "the water wagon fills it"))
-	waiting = []
+	# #2047's pieces sent back to be fixed (the chairs, the cases, the mug case, the washstand): fixed in PR #2061 and
+	# their look in PR #2067 (#2055's batch), in the kit now: placed (#2060). The footstool's brass top is #2077's.
 	for nid, k, xz, f_, note in [
 		("chair_1", "barber_chair", (1.35, 1.8), 270, "the first chair (A8: Harlan wakes in it)"),
 		("chair_2", "barber_chair", (1.35, 3.95), 270, "the second chair"),
 		("case_1", "dressing_case", (0.29, 1.8), 90, "the first chair's back-bar and mirror: razors, hone, bottles, "
 			"towels and the till's drawer"),
 		("case_2", "dressing_case", (0.29, 3.95), 90, "the second's"),
-		("mug_case", "mug_case", (0.19, 5.4), 90, "the regulars' mugs, 16 of 20 holes"),
-		("washstand", "barber_washstand", (0.36, 6.6), 90, "hot and cold for the shave; the towel by it is placed"),
+		("washstand", "barber_washstand", (0.36, WASH_Z), 90, "hot and cold for the shave (the plan's z 6.6: the "
+			"stair box's end shut its man in; the towel by it is placed)"),
 	]:
-		waiting.append({"id": nid, "kit": k, "at": [px(xz[0]), 0.0, xz[1]], "facing": pf(f_), "use": note})
+		B.append(kit(nid, k, xz, 0.0, f_, note))
+	B.append(kit("mug_case", "mug_case", (0.19, MUG_Z), MUG_Y, 90, "the regulars' mugs, 16 of 20 holes, hung on its "
+		"two nails on the alley wall by the washstand (its middle %.2f m up: the lab's, #2055)" % MUG_Y))
+	B.extend(small_things())
+	return {
+		"_doc": ("#2049: the plan's set list (docs/briefs/buildings/barber-plan.md), the kit's props placed by the "
+			"building's own build (SpecBuilding._dressing, PropDressing; [x, y over the ground floor, z] in this "
+			"spec's space, `facing` (a prop faces +Z)). #2060: #2047's fixed pieces (the chairs, the cases, the mug "
+			"case, the washstand) in B1 with what goes on them (razors, hone, strops, mugs, bottles); `waiting` is "
+			"empty."),
+		"batches": {"B1": B},
+		"waiting": [],
+	}
+
+
+# ---------------------------------------------------------------- what goes on #2047's pieces
+MARBLE = 0.8615        # the dressing cases' counter (slab_c's top over the floor)
+SIDE_SLAB = 1.0785     # their raised side slabs (slab_l, slab_r)
+MUG_Y = 1.4            # the mug case's origin over the floor (its middle; the lab's IN_BUILDING_MUG_Y)
+MUG_Z = 5.2            # (the plan's 5.4, moved with the washstand)
+WASH_Z = 5.95          # the washstand's middle (the plan's 6.6: before the stair box's end, #2060)
+
+
+def small_things():
+	"""The cases' marble (the plan: four razors, a hone, the bottles, mugs) and the mug case's holes: loose props
+	at the marble's height (they settle on it), in this spec's x (the cases stand on the alley wall, x ~5.81)."""
+	S = []
+	cases = {"case_1": 1.8, "case_2": 3.95}
+	# On each counter's front strip (x 5.62-5.84; the compartments behind at z +-0.435 of the case's middle).
+	S.append({"id": "hone_1", "kit": "hone", "at": [5.68, r(MARBLE + 0.004), 1.55], "facing": 270,
+		"use": "the first case's water hone"})
+	S.append({"id": "razor_1", "kit": "razor", "at": [5.66, r(MARBLE + 0.01), 1.95], "facing": 280})
+	S.append({"id": "razor_2", "kit": "razor", "at": [5.74, r(MARBLE + 0.01), 2.08], "facing": 255})
+	S.append({"id": "mug_1", "kit": "shaving_mug", "at": [5.69, r(MARBLE + 0.004), 2.22], "facing": 300,
+		"use": "the morning's two regulars' mugs out on the marble"})
+	S.append({"id": "razor_3", "kit": "razor", "at": [5.76, r(MARBLE + 0.01), 4.1], "facing": 260})
+	S.append({"id": "razor_4", "kit": "razor", "at": [5.67, r(MARBLE + 0.01), 3.72], "facing": 95})
+	S.append({"id": "mug_2", "kit": "shaving_mug", "at": [5.70, r(MARBLE + 0.004), 3.55], "facing": 240})
+	# The strop laid flat along the second counter's front (it can't hang from the chair yet: a loose prop; the
+	# cloth strop is a follow-up): its foot at z 4.52, `roll` 90 lays its length along -z (facing 180).
+	S.append({"id": "strop_1", "kit": "strop", "at": [5.66, r(MARBLE + 0.011), 4.52], "facing": 180, "roll": 90,
+		"use": "the swing strop, put down on the marble between shaves"})
+	# Bay rum and hair oil on the raised side slabs (two a case of the plan's four: the draws).
+	for cid, z in cases.items():
+		for j, dz in enumerate([-0.435, 0.435]):
+			S.append({"id": "%s_bottle_%d" % (cid, j + 1), "kit": "medicine_bottle", "variant": (j + (2 if cid == "case_2" else 0)) % 4,
+				"at": [5.9, r(SIDE_SLAB + 0.003), r(z + dz)], "facing": 270})
+	# The mug case's 20 holes (4 across, 5 high; its floors from mug_case.json, the case facing the shop): 16 mugs.
+	floors = [-0.508, -0.349, -0.19, -0.031, 0.128]
+	across = [-0.207, -0.069, 0.069, 0.207]
+	empty = {(1, 2), (2, 0), (3, 3), (4, 1)}
+	n = 0
+	for row, fy in enumerate(floors):
+		for col, ax in enumerate(across):
+			if (row, col) in empty:
+				continue
+			n += 1
+			S.append({"id": "case_mug_%02d" % n, "kit": "shaving_mug", "at": [r(px(0.19) - 0.11), r(MUG_Y + fy + 0.003),
+				r(MUG_Z + ax)], "facing": 270})
+	return S
+
+
 	return {
 		"_doc": ("#2049: the plan's set list (docs/briefs/buildings/barber-plan.md), the kit's props placed by the "
 			"building's own build (SpecBuilding._dressing, PropDressing; [x, y over the ground floor, z] in this "

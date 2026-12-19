@@ -34,14 +34,44 @@ plan facing f is (360 − f) % 360.
   `FacadeArt._paint_letters`): `SpecBuilding._gable_sign` now paints a gable sign's letters when the game
   has them (only the barber's does today).
 
-## #2047's pieces (ChatGPT's barber set, merged 2026-12-18 after its review)
+## #2047's pieces (ChatGPT's barber set)
 
-Placed from `main`: both tubs, the bath heater and the cold tank (batch B1), the barber's card
-(`barber_prices`, in the kit's `price_board`'s place), The Lark (`barber_clock`, the plan's `wall_clock`'s
-place), three prints on the waiting wall (the river bather is Sean's call: not hung), and the pole on the
-walk's street edge between the show window and the door (`config/valley_street.json`). Still waiting in
-`dressing.waiting` (sent back to be fixed): the two barber chairs, the two dressing cases, the mug case and
-the barber's washstand; the razors, hone, strop and mugs go with the cases.
+All placed from `main` (batch B1; `dressing.waiting` is empty since #2060): both tubs, the bath heater and the cold
+tank; the barber's card (`barber_prices`), The Lark (`barber_clock`), three prints on the waiting wall (the river
+bather is Sean's call: not hung) and the pole on the walk (`config/valley_street.json`); and since #2060 (their
+fixes PR #2061, look PR #2067) the two chairs, the two dressing cases, the mug case and the barber's washstand. On
+the cases' marble: four razors, the hone, a strop laid flat (`roll`: a loose prop can't hang from the chair yet),
+two regulars' mugs, bay rum on each raised side slab; sixteen mugs in the case's twenty holes. **The washstand and
+mug case stand 0.65 and 0.2 m nearer the front than the plan's** (z 5.95, 5.2): at 6.6 the stair box's end left the
+barber 0.4 m to stand in (the walker couldn't reach `wash`). The chair's footstool brass top is #2077's.
+
+## Finishes by room (#2060, the critic's round 1 (2))
+
+From the library's passed entries, by each wall's ground stretch (`outer(ground=...)`) and partition side, mapped
+in `materials.surfaces` ahead of the general `/in_ground/`:
+
+| Room | Walls | Entry |
+| --- | --- | --- |
+| shop, the stair box's shop side | wainscot to 0.9 m (`dado`: pine grained walnut), grey-green beaded boards over (`shop`) | `fine_walnut_tg`, `painted_pale_tg_green` |
+| baths, the passage, the heater wall's bath side | limewash on wide plain boards (`wash`) | `painted_white_wide` |
+| heater room | bare sawn boards (`bare`) | `rough_pine_batten` |
+| his room | as before (pale cream) | `painted_pale_tg` |
+
+The plan's use table is per room; the game keeps one `use` a building (WearContext), so smoking 0.35, damp 0.5,
+clean 0.7 are the rooms' numbers weighted by floor area (the traffic the shop's 0.7, `materials.wear`). Per-room use
+is a follow-up (WearContext). The yard window's sill went up to 1.0 m (head unchanged) over the wainscot's cap.
+
+**The baths**: a towel on each room's pegs (`over`: a towel on a named member, here a peg), the chair, the pail and
+the mat; the heater room's towel shelf at 1.25 m and its lamp lit at dusk (it burned in full sun). **Not in the kit
+(follow-ups for the props lane):** each tub's nickel cock, waste plug and chain; the pipes from the heater's tank
+through the bath rooms' wall to each tub; a soap dish; a bath mirror; the strop as cloth hung from the chair; the
+heater upright (#2047's).
+
+**The ridge** (#2060, his room's "sky at the gable peak"): a tight roof's boards (`levels.roof_tight`) were laid up
+each slope to the rafters' bottom-line apex, but they sit on the rafters' tops, so the last board stopped
+`rafter depth x sin(pitch)` (8 cm) short of the middle each side: a 17 cm slit along the ridge, split by the ridge
+board. `SpecBuilding._rafters` now runs them on to the ridge (the church's and the Railroad Saloon's too, their
+tests passing).
 
 ## Folk
 
@@ -67,3 +97,26 @@ nobody is placed on it: that is the characters lane's.
   (2)-(4) are the next step's (finishes by room, the bath fittings, #2047's fixes); (5)'s boxes are the render's
   region, not the game's.
 - **GPU:** two jobs, $0.05 (lamplight) and $0.06 (the final round, day and lamplight).
+
+## Render CPU, #2060 (lavapipe, `render_valley.gd --cpu --draws --no-folk`, this container)
+
+The GPU bench of the valley's day street posted on #2049 failed (the pod passed its hour, its xvfb didn't start): no
+real figure. Here, with #2047's pieces placed: the front **5.35 ms at Sean's** (8.23 x 0.65), 6,932 draws; the street
+**4.95**, 6,452. Not comparable with #2049's 4.44 (another container); the draws are:
+
+| View | All | Him hidden | His shadows off | His furnishings hidden | The sun's shadows off |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| front | 6,932 | 4,469 | 4,685 | 5,415 | 6,363 |
+| street | 6,452 | 4,224 | 4,750 | 5,103 | 6,052 |
+| shop (inside) | 4,600 | 2,936 | 3,259 | 3,270 | 4,157 |
+| shop_stair | 3,082 | 1,408 | 1,596 | 1,657 | 2,910 |
+
+**Where his draws go:** ~2,460 on the front, ~90% of them shadow passes: the sun's two splits and six RoomLight sky
+spots (each window and glazed door, shadowed by day, `day_window_shadows`), each drawing every caster in its cone.
+His furnishings are ~1,500 of them: the building's own boards already cast as one merged shadow mesh (Structure),
+but ChatGPT's pieces (`pbr:` atlases) and the loose props don't join PropBatch's cells ("only materials that look
+the same in any mesh's space"), so each member batch and each mug, razor and bottle casts in every pass. **The
+fix that fakes nothing:** a cell's shadow mesh takes every resting prop's geometry whatever its material (a shadow
+has none), the prop's own meshes then drawn without casting until it leaves; the shadows stay exactly what they
+were. That's PropBatch's (art's `src/props/`), the next step (#2060's handover).
+
