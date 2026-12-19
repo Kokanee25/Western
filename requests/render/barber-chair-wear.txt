@@ -1,0 +1,6 @@
+# #2077: the barber chair's reworked wear (chatgpt/barber-fix-6) and its brass footstool, by day, in the barber's
+# building on lot 13 of the valley; software draws the brass near-black (no reflections there), so this is the
+# look's final judged round on the GPU.
+@godot --path . --rendering-driver vulkan -s res://experiments/prop_lab/barber_bathhouse/render_valley.gd -- --out=$OUT/day --day --size=1280x720 --views=chair_close,chair_front,footstool_low --no-far-land
+@post 2077
+@post 2077
