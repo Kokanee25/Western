@@ -51,7 +51,7 @@ ute-dress, valley-plan, church, town), `docs/missions/` (STORY, DECISIONS), `doc
 - R9. The young woman held at the hotel is held by debt; **nothing sexual is shown or said outright**, and it is never shown as trafficking. She is not Chinese, Mexican or Native: "the story already puts Joe's people through enough". `#1146, 2026-11-24; #1508 (Sean, 2026-12-03)`
 - R10. Roles only, no names ("Sheriff", "Doc", "ma'am"), until a script needs more. Joe stays Joe: his own name is not ours to make up. `#830 C14 c (2026-11-11)`
 - R11. No spoken line says Harlan's name, but the built ones. Townsfolk say "Deputy", "mister" or nothing. `DESIGN §9 (Sean, 2026-10-06); #1207, 2026-11-23`
-- R12. People speak written, recorded lines; the AI only reads what the player types. Nothing is voiced before Sean's Script OK. `DESIGN §9 (2026-10-06); #807`
+- R12. People speak written, recorded lines; the player answers by suggested replies, the nod and the talk keys: no typing, no AI in play (Sean, 2026-12-19, #2095; was: the AI reads what the player types). Nothing is voiced before Sean's Script OK. `DESIGN §9 (2026-10-06); #807`
 - R13. Period words and facts; no modern phrasing; each voice distinct; no line repeated across people. The standard is top tier. `#1207, 2026-11-23; #1423, 2026-12-01: "I want it to be top tier"`
 - R14. The story's cast and the dozen people met most get Sean's read; background people's lines are blind-checked and go in without it. `#1207, 2026-11-23`
 - R15. No banner or title card. A mission's name is a line someone says in it, which Harlan writes as the heading of that journal page; a different ending can add a second line under it. `#739, 2026-11-09`
