@@ -53,7 +53,7 @@
   "dies_within_s": 120.0,
   "card_s": 8.0,
   "jail": {"_doc": "The arrest's way back: the card's metres from the shack to the jail at a horse's walk; then you on Main Street this far in front of the jail's door (its own space: x east from the west front corner, z south; the door at x 5.49 on the front wall), Kett and Joe by you; Kett at the door with you is jailed (the cells are a card). #2000: you within `near_m` of the door, Kett on his feet is walked on to it at `kett_in_mps` (you hold it for him), down you carry him; he's locked up once he's within `kett_door_m` of it.", "building": "jail", "door": [5.49, -0.6], "you": [5.49, -7.0], "kett": [6.6, -8.4], "joe": [4.1, -8.2], "near_m": 3.0, "kett_door_m": 1.0, "kett_in_mps": 1.0, "mps": 1.8, "kett_says_s": 4.0, "joe_says_s": 11.0},
-  "needs": {"_doc": "What a beat's line needs to be said at all (Speech's gate, #2056; Act.speak): beat -> needs.", "barred": {"armed": true}},
+  "needs": {"_doc": "What a beat's line needs to be said at all (Speech's gate, #2056; Act.speak): beat -> needs.", "barred": {"armed": true}, "not_only": {"crew_dead": true}, "knife": {"to": {"alive": true, "awake": true}}},
   "lines": {
     "joe_door_round": {"_doc": "#1865: Joe tells you where the door is when you're off the front (PROPOSED).", "any": ["Door's round the front. He's barred it.", "The front, Harlan. The door's in the middle."]},
     "joe_door": {"_doc": "#1865: in front but not at it (PROPOSED).", "any": ["There. The door. Put your boot to it."]},
@@ -74,6 +74,7 @@
     "going": {"_doc": "#1882: Kett as the bar starts to go (PROPOSED).", "any": ["Hold, damn you. Hold!"]},
     "surrender": {"any": ["I'm done! I ain't heeled! You're law, ain't you? Then take me in!"]},
     "not_only": {"any": ["It weren't only me. Ask them. Ask any of them. Hell, they're dead, ain't they. It weren't only me."]},
+    "not_only_alive": {"_doc": "#2080: not_only with any of his men left alive (down, quit or fled): line_beat picks it (PROPOSED, #1150).", "any": ["It weren't only me. Ask them. Ask any of them that's left. It weren't only me."]},
     "bargain_table": {"_doc": "no_justice.json cabin.bargain_table: after cabin.bargain, when you haven't moved (#1362: he wasn't in the saloon, so it plays whatever you did at the table)", "any": ["His name, Deputy, I'll give you his name. Where he's at, who he pays, all of it. Just call him off. Call him off, Deputy!"]},
     "shake": {"_doc": "cabin.shake: you shake your head (you won't stop him)", "any": ["Go outside, Harlan."]},
     "shake_open": {"_doc": "#2057 (the #2051 playtest: 'Go outside, Harlan.' by the fire in the open): cabin.shake when Kett lies outside. PROPOSED.", "any": ["Walk off a way, Harlan."]},

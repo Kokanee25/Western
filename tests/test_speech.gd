@@ -7,7 +7,7 @@ extends TestCase
 ##   scene's man says no happening's or ambient line; a line past its moment is dropped;
 ## - SpeechWatch catches a line that went round, and one by a man out cold.
 
-const KNOWN := ["awake", "voice", "armed", "gun_out", "loaded", "wounded", "to", "player", "scene", "in_scene", "fact", "happening", "quiet"]
+const KNOWN := ["awake", "voice", "armed", "gun_out", "loaded", "wounded", "to", "player", "scene", "in_scene", "fact", "happening", "quiet", "crew_dead"]
 ## What a person's need (`to`, `player`) may ask of him.
 const PERSON_KNOWN := ["alive", "awake", "within", "gun_out"]
 
@@ -282,6 +282,45 @@ func test_a_bit_at_a_man_freed_under_it_still_runs() -> void:
 	check(bool(brain.bit.get("said", false)), "the bit ran on past its line")
 	brain._bit_step(1.0)
 	check(brain.bit.is_empty(), "and ended")
+
+
+func _moment_needs(m: String) -> Dictionary:
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://config/moments/%s.json" % m))
+	return (d as Dictionary).get("needs", {}) as Dictionary
+
+
+## Batch 4 (#2080): the moments' beats at a man need him; Kett's "they're dead, ain't they" his men dead.
+func test_the_moments_need_who_theyre_at_and_kett_his_dead() -> void:
+	var cab := _moment_needs("no_justice_cabin")
+	check((cab.get("knife", {}) as Dictionary).has("to"), "Joe's 'Look at me' needs Kett")
+	check((cab.get("not_only", {}) as Dictionary).has("crew_dead"), "Kett's 'they're dead' needs them dead")
+	check((_moment_needs("sheriff_dies").get("gone", {}) as Dictionary).has("to"), "'He's gone, ma'am' needs her")
+	check((_moment_needs("no_law_murder").get("gloat", {}) as Dictionary).has("to"), "Cody's word over Earl needs Earl")
+	var joe := _man(&"speech_a", false)
+	var kett := _man(&"speech_b", false)
+	kett.position = Vector3(1.5, 0, 0)
+	await physics_frames(2)
+	var o := {"tier": Speech.Tier.SCENE, "key": "moment.no_justice_cabin.knife", "needs": cab.knife, "to": kett}
+	check(Speech.say(joe, "Look at me. You were at my camp.", o), "to Kett alive: said")
+	kett.physiology.alive = false
+	Speech.settle()
+	check(not Speech.say(joe, "Look at me. You were at my camp.", o), "to Kett dead: not said")
+	check(Speech.refused[-1].why == "needs:to", "why: %s" % Speech.refused[-1].why)
+	# His men: the cabin's source, from the hideout's tally when there's no hideout.
+	var c := NoJusticeCabin.new()
+	c.data = JSON.parse_string(FileAccess.get_file_as_string("res://config/moments/no_justice_cabin.json"))
+	add_child(c)
+	men.append(c)
+	Speech.source(&"crew_dead", func(want: Variant, _s: Node, _o: Dictionary) -> bool: return c.crew_dead() == bool(want))
+	var n := {"tier": Speech.Tier.SCENE, "key": "moment.no_justice_cabin.not_only", "needs": cab.not_only}
+	StoryState.set_fact("nojustice.crew", {"dead": 4, "down": 1, "quit": 0, "fled": 1})
+	check(c.line_beat(kett, "not_only") == "not_only_alive", "two of them left: the other words")
+	Speech.settle()
+	check(not Speech.say(joe, "Hell, they're dead, ain't they.", n), "two left: 'they're dead' not said")
+	StoryState.set_fact("nojustice.crew", {"dead": 6, "down": 0, "quit": 0, "fled": 0})
+	check(c.line_beat(kett, "not_only") == "not_only", "all six dead: his own words")
+	Speech.settle()
+	check(Speech.say(joe, "Hell, they're dead, ain't they.", n), "all dead: said")
 
 
 func test_the_directors_order() -> void:
