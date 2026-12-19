@@ -143,7 +143,7 @@ func _witnesses_say(on: String, saw: Array[StringName], at: Vector3, extra: Dict
 		var l := folk.barks.pick(on, ctx, folk.town_day(), folk._ran, slots)
 		if l.is_empty():
 			continue
-		folk._later.append([folk._ran + _n("say_s", 1.5) + _n("say_per_m", 0.15) * m.global_position.distance_to(at), m, String(l[1])])
+		folk._later.append([folk._ran + _n("say_s", 1.5) + _n("say_per_m", 0.15) * m.global_position.distance_to(at), m, String(l[1]), null, 0.0, {"tier": Speech.Tier.PLAYER, "key": String(l[0])}])
 		folk.heard.append([String(m.person_id), String(l[0]), String(l[1])])
 		n += 1
 	return n
@@ -621,7 +621,7 @@ func _his_line(m: HumanBody, on: String) -> void:
 	var l := folk.barks.pick(on, folk.bark_ctx(m.person_id, m), folk.town_day(), folk._ran)
 	if l.is_empty():
 		return
-	folk.say_soon(m, String(l[1]))
+	folk.say_soon(m, String(l[1]), {"tier": Speech.Tier.PLAYER, "key": String(l[0])})
 	folk.heard.append([String(m.person_id), String(l[0]), String(l[1])])
 
 

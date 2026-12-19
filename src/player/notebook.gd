@@ -278,7 +278,7 @@ func _point_step(dt: float, clock: DayCycle) -> void:
 	if man == null:
 		return
 	StoryState.set_fact(FACT + "point." + String(e.id), true, clock.day, clock.time_of_day)
-	Events.spoke.emit(man, String(where.get("point", "")))
+	Speech.say(man, String(where.get("point", "")), {"tier": Speech.Tier.PLAYER, "key": "notebook.point"})
 
 
 func _entry(id: String) -> Dictionary:

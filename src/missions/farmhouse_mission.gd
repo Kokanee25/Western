@@ -427,7 +427,7 @@ func _rover_in(b: OutlawBrain, why: String) -> void:
 	if defence and not b in defence.brains:
 		defence.brains.append(b)
 		defence.eyes.erase(b)
-	Events.spoke.emit(b.body, ["Inside! Get inside!", "I'm coming in! Cover me!", "Back to the house!"][_rng.randi() % 3])
+	Speech.say(b.body, ["Inside! Get inside!", "I'm coming in! Cover me!", "Back to the house!"][_rng.randi() % 3], {"tier": Speech.Tier.VIOLENCE, "key": "farm.inside"})
 	_note("%s falls back to the house (%s)" % [b.body.name, why])
 
 
@@ -548,7 +548,7 @@ func _heard(brain: OutlawBrain, at: Vector3, kind: StringName, _who: Node) -> vo
 		brain.glance(at + Vector3.UP * 0.5, 5.0)
 		if t - _hiss_said > 6.0:
 			_hiss_said = t
-			Events.spoke.emit(brain.body, ["What's that hissing?", "You hear that? Something's hissing.", "Hey— what's that?"][_rng.randi() % 3])
+			Speech.say(brain.body, ["What's that hissing?", "You hear that? Something's hissing.", "Hey— what's that?"][_rng.randi() % 3], {"tier": Speech.Tier.VIOLENCE, "key": "farm.hiss"})
 	elif alarm_t < 0.0:
 		if kind != &"speech" and _a_rover_by(at):
 			return  # Pike's own boots on his beat (issue #565)
@@ -581,7 +581,7 @@ func _seen(by: OutlawBrain, p: Player) -> void:
 		warned_t = t
 		_warn_from = d
 		_note("%s warns you off" % by.body.name)
-		Events.spoke.emit(by.body, ["That's far enough, mister! Turn around!", "Hold it right there! Walk away, friend!", "You're on private land. Keep walking!"][_rng.randi() % 3])
+		Speech.say(by.body, ["That's far enough, mister! Turn around!", "Hold it right there! Walk away, friend!", "You're on private land. Keep walking!"][_rng.randi() % 3], {"tier": Speech.Tier.SCENE, "key": "farm.warn_off"})
 		# To the windows on your side, watching you (not shooting: not yet).
 		if defence:
 			var side := HouseDefence.place_of(p.global_position)
@@ -689,7 +689,7 @@ func _look_out(at: Vector3) -> void:
 	_looking_post = {"post": best.hold.post, "look": best.hold.look, "until": t + 9.0}
 	best.hold.post = sp.world
 	best.hold.look = at + Vector3.UP * 1.0
-	Events.spoke.emit(best.body, ["Heard something.", "Hold on. Something out there.", "You hear that?"][_rng.randi() % 3])
+	Speech.say(best.body, ["Heard something.", "Hold on. Something out there.", "You hear that?"][_rng.randi() % 3], {"tier": Speech.Tier.VIOLENCE, "key": "farm.heard"})
 	_note("%s goes to the %s to look" % [best.body.name, window.replace("_", " ")])
 
 
@@ -945,7 +945,7 @@ func _idle_talk(delta: float) -> void:
 		return
 	var said: Array = IDLE.get(b.body.person_id, [])
 	if not said.is_empty():
-		Events.spoke.emit(b.body, said[_rng.randi() % said.size()])  # heard as speech (DeedWatch)
+		Speech.say(b.body, said[_rng.randi() % said.size()], {"tier": Speech.Tier.AMBIENT, "key": "farm.idle"})  # heard as speech (DeedWatch)
 
 
 ## You in the house and him still tied and awake: he calls out where he is now and then (a
@@ -1114,12 +1114,12 @@ func _offer(_delta: float) -> void:
 	if d < 14.0 and not _hailed:
 		# He's been watching for someone: he calls you over.
 		_hailed = true
-		Events.spoke.emit(b, "You there! A word, mister. Over here.")
+		Speech.say(b, "You there! A word, mister. Over here.", {"tier": Speech.Tier.SCENE, "key": "farm.hail"})
 	if d > 3.0:
 		return
 	state = State.TELLING
 	_tell_t = 0.0
-	Events.spoke.emit(b, "You're the one with the spring claim? Listen. They've got the rancher out at his place, east along the road.")
+	Speech.say(b, "You're the one with the spring claim? Listen. They've got the rancher out at his place, east along the road.", {"tier": Speech.Tier.SCENE, "key": "farm.tell"})
 
 
 func _telling(delta: float) -> void:
@@ -1131,7 +1131,7 @@ func _telling(delta: float) -> void:
 		if p:
 			b.face(p.global_position + Vector3.UP * 1.5)
 	if _tell_t >= 5.0 and _tell_t - delta < 5.0 and b and is_instance_valid(b):
-		Events.spoke.emit(b, "Brody's bunch. Sheriff's in no shape to go. If you're going, go now, before they do for him.")
+		Speech.say(b, "Brody's bunch. Sheriff's in no shape to go. If you're going, go now, before they do for him.", {"tier": Speech.Tier.SCENE, "key": "farm.tell"})
 	if _tell_t >= 10.0:
 		state = State.IDLE
 		begin(false)

@@ -238,7 +238,7 @@ func _physics_process(delta: float) -> void:
 				victim.face(head)
 			var lines: Array = data.get("lines", [])
 			if _lines_said < lines.size() and state_t > 0.3 + 2.3 * _lines_said:
-				Events.spoke.emit(victim, String(lines[_lines_said]))
+				Speech.say(victim, String(lines[_lines_said]), {"tier": Speech.Tier.SCENE, "key": "moment.card_cheat.line"})
 				_lines_said += 1
 			if state_t > float(data.get("hold_s", 4.0)):
 				_note("it times out: no one dies yet")

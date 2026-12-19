@@ -1140,8 +1140,7 @@ func _say_line(kind: StringName, force := false, fmt := {}) -> bool:
 		return false
 	_call_at = _now
 	_said_at = _now
-	Events.spoke.emit(body, String(lines[_rng.randi() % lines.size()]).format(fmt))
-	return true
+	return Speech.say(body, String(lines[_rng.randi() % lines.size()]).format(fmt), {"tier": Speech.Tier.VIOLENCE, "key": "joe." + String(kind)})
 
 
 ## A moment of the gang brain's he's said is let pass this long before he says it again (s).
@@ -1160,7 +1159,7 @@ func say(kind: StringName, _about_name := "", force := false) -> void:
 	_brain_said[kind] = _now
 	_call_at = _now
 	_said_at = _now
-	Events.spoke.emit(body, String(lines[_rng.randi() % lines.size()]))
+	Speech.say(body, String(lines[_rng.randi() % lines.size()]), {"tier": Speech.Tier.VIOLENCE, "key": "joe." + String(kind)})
 
 
 ## Your eyes (the camera), or a man's head.

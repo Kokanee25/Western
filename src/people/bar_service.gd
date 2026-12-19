@@ -237,7 +237,7 @@ func _say(man: HumanBody, id: String, _p: Node3D) -> String:
 		return ""
 	var b := man.get_node_or_null(^"Brain") as CivilianBrain
 	if b != null:
-		b.say_line(text)
+		b.say_line(text, {"tier": Speech.Tier.PLAYER, "key": id})
 	return text
 
 
@@ -438,7 +438,7 @@ func _answers_to_order(p: Player, kind: StringName, men: Array) -> void:
 		# The deputy drinking: a word from him (once a day), regard, and news.
 		var l := folk.room_line(BARKEEP, "bar.deputy")
 		if not l.is_empty():
-			folk.say_soon(man, String(l[1]))
+			folk.say_soon(man, String(l[1]), {"tier": Speech.Tier.PLAYER, "key": String(l[0])})
 			log.append({"t": snappedf(_clock, 0.01), "what": "deputy", "by": String(BARKEEP), "line": String(l[1])})
 		if folk.regard != null:
 			folk.regard.saw_harlan("deputy_drinking", at, p, null, [man])
@@ -472,7 +472,7 @@ func _drunk_step(p: Player) -> void:
 	_drunk_told = true
 	var l := folk.room_line(who.person_id, "bar.drunk")
 	if not l.is_empty():
-		folk.say_soon(who, String(l[1]))
+		folk.say_soon(who, String(l[1]), {"tier": Speech.Tier.PLAYER, "key": String(l[0])})
 		log.append({"t": snappedf(_clock, 0.01), "what": "drunk", "by": String(who.person_id), "line": String(l[1])})
 	if folk.regard != null:
 		folk.regard.saw_harlan("drunk", at, p, null, [who])
@@ -502,7 +502,7 @@ func _alone_step(p: Player, delta: float) -> void:
 	_alone_day = folk.town_day()
 	var l := folk.room_line(BARKEEP, "bar.alone")
 	if not l.is_empty():
-		folk.say_soon(barkeep(), String(l[1]))
+		folk.say_soon(barkeep(), String(l[1]), {"key": String(l[0])})
 		log.append({"t": snappedf(_clock, 0.01), "what": "alone", "by": String(BARKEEP), "line": String(l[1])})
 
 

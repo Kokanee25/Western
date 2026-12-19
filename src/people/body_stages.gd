@@ -628,7 +628,8 @@ func _down_step() -> void:
 	var stay := respect() >= float(data().get("respect_stay", 0.15))
 	barred = not stay
 	_say(b, "undertaker.down")
-	vf._later.append([vf._ran + 2.6, u, _line("undertaker.stay" if stay else "undertaker.upstairs", "undertaker")])
+	vf._later.append([vf._ran + 2.6, u, _line("undertaker.stay" if stay else "undertaker.upstairs", "undertaker"), null, 0.0,
+			{"tier": Speech.Tier.PLAYER, "key": "body.undertaker." + ("stay" if stay else "upstairs")}])
 	log.append(["down", "stay" if stay else "upstairs"])
 
 
@@ -642,7 +643,7 @@ func _line(key: String, who: String) -> String:
 func _say(b: CivilianBrain, key: String, nm := "") -> void:
 	var t := _line(key, String(b.body.person_id)).replace("{name}", nm)
 	if t != "":
-		b.say_line(t)
+		b.say_line(t, {"key": "body." + key})
 		log.append(["said", String(b.body.person_id), key, t])
 
 

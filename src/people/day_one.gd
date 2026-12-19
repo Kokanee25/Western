@@ -570,7 +570,7 @@ func _say(p: Player, words: String) -> void:
 	var man: HumanBody = cur.get("man")
 	if man != null:
 		man.face(p.global_position + Vector3.UP * 1.5)
-		folk.say_soon(man, words)
+		folk.say_soon(man, words, {"tier": Speech.Tier.SCENE, "key": "day_one.%s" % String(cur.id), "pin": true})
 		folk.heard.append([String(man.person_id), "day_one.%s" % String(cur.id), words])
 	elif p.wounds:
 		var who := String((cur.a as Dictionary).get("speaker", ""))

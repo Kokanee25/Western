@@ -139,7 +139,7 @@ func _cut(reason: String) -> void:
 		if brain != null:
 			brain.cut_bit()
 			if SaloonRoom.is_calm(brain) and brain.fear < 0.1:
-				brain.say_line(text)
+				brain.say_line(text, {"tier": Speech.Tier.HAPPENING, "key": "bit.cut"})
 				said.append([snappedf(t, 0.01), "bit.cut", text])
 	_end(&"cut", "cut")
 

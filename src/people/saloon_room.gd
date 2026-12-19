@@ -706,7 +706,7 @@ func _goes(id: StringName) -> void:
 	var l := folk.room_line(id, "room.leave")
 	if l.is_empty():
 		return
-	folk.say_soon(man, String(l[1]))
+	folk.say_soon(man, String(l[1]), {"key": String(l[0])})
 	log.append({"what": &"leave", "by": String(id), "at_s": snappedf(_clock, 0.01), "say": String(l[1]),
 			"line": String(l[0]), "seen": folk.seen_man_at(man.global_position), "others": []})
 	for o: StringName in ins:

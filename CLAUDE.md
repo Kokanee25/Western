@@ -106,6 +106,8 @@ else 1.0: **≤ 14 ms**. Memory: ≤ 15 KB a member; the valley ≤ 4,096 MB pea
 - Simulation (bodies, fire, structures, schedules) runs on fixed timesteps, testable without rendering.
 - Tunable numbers (bleed rates, burn rates, bone strengths, day length) live in data resources, not code.
 - Anatomy, fire and structures deterministic enough to test: seedable randomness.
+- **Every line is true when it's said** (#2056): nothing speaks round `Speech.say` (no other emit of
+  `Events.spoke`/`overheard`), and a new line goes in with its conditions (`needs`) and its tier (LAYOUT "src/people").
 
 ## Testing
 

@@ -562,11 +562,12 @@ func say(kind: StringName, about_name := "", force := false) -> void:
 		return
 	_said_at = _now
 	if p.airway_blood:
-		Events.spoke.emit(body, "Hhhk— hhk—")  # blood in his windpipe: no words left
+		Speech.say(body, "Hhhk— hhk—", {"tier": Speech.Tier.VIOLENCE, "key": "outlaw.grunt"})  # blood in his windpipe: no words left
 	elif p.jaw_broken:
-		Events.spoke.emit(body, "Nnngh! Nnnh!")
+		Speech.say(body, "Nnngh! Nnnh!", {"tier": Speech.Tier.VIOLENCE, "key": "outlaw.grunt"})
 	else:
-		Events.spoke.emit(body, String(lines[_rng.randi() % lines.size()]).format({"name": about_name}))
+		Speech.say(body, String(lines[_rng.randi() % lines.size()]).format({"name": about_name}),
+				{"tier": Speech.Tier.VIOLENCE, "key": "outlaw." + String(kind)})
 
 
 func _set_mood(m: Mood) -> void:

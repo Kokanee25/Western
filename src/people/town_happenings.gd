@@ -72,6 +72,22 @@ func _init(f: ValleyFolk, dials: Dictionary = {}) -> void:
 	d = dials
 	Events.deed.connect(_on_deed)
 	trouble = TownTrouble.new(self)
+	Speech.source(&"happening", speech_happening)
+
+
+## When (folk._ran) a happening last ran or stood open (a theft not yet told).
+var _live_at := -INF
+
+
+## Speech's `happening` need (#2056): is one on, or just over (`true`), or one of this kind running ("pester")?
+func speech_happening(want: Variant, _speaker: Node, _opts: Dictionary) -> bool:
+	if want is String:
+		for h: Dictionary in running:
+			if String(h.kind) == String(want):
+				return true
+		return false
+	var live := not running.is_empty() or not open.is_empty() or folk._ran - _live_at < _n("said_after_s", 30.0)
+	return live == bool(want)
 
 
 func _n(k: String, dflt: float, from: Dictionary = d) -> float:
@@ -97,6 +113,8 @@ func step(delta: float, harlan: Node3D = null) -> void:
 	if running.is_empty() and due.is_empty() and open.is_empty() and _later.is_empty():
 		_deeds.clear()
 		return
+	if not running.is_empty() or not open.is_empty():
+		_live_at = folk._ran
 	if not running.is_empty() and not _free_to_start():
 		stand_aside("scene")  # (a scene or the story took the town: what's running stops, #2038)
 	if harlan == null:
@@ -444,7 +462,7 @@ func _say(pid: StringName, id: String, other := &"", extra := {}, must := true) 
 				folk.town_day(), slots, must)
 	if text == "":
 		return ""
-	folk.say_soon(m, text)
+	folk.say_soon(m, text, {"tier": Speech.Tier.PLAYER if id.begins_with("happen.word.") else Speech.Tier.HAPPENING, "key": id})
 	folk.heard.append([String(pid), id, text])
 	log.append(["said", String(pid), id, text])
 	return text

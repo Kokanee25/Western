@@ -1037,9 +1037,9 @@ func _start_talk(a: CivilianBrain, b: CivilianBrain, rid: int) -> void:
 					return
 				folk.barks.hear_news(who, rid, text, _day())
 			if folk != null:
-				folk.say_soon(a.body, text)  # (the folk step in _process: said on the physics frame)
+				folk.say_soon(a.body, text, {"key": "news.told"})  # (the folk step in _process: said on the physics frame)
 			else:
-				a.say_line(text)
+				a.say_line(text, {"key": "news.told"})
 
 
 func _talking(b: CivilianBrain) -> bool:

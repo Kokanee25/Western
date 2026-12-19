@@ -28,6 +28,12 @@ went silent with the game: a GDScript thread runs through the engine, its calls,
 script language's locks, so a main thread stuck in the engine can hold it too. The game's own
 watchdog since #624 is native, `CrashGuard`, and touches only the system; "Bug reports".)
 
+**The lines** (#2056, `SpeechWatch`; LAYOUT "src/people", Speech): the soak hears every line said and judges it. A line
+round the director, or by the dead, a man out cold or one not in the world, is a problem (`lines`); `soak.md`'s "The
+lines" has the counts (stacked, repeated, what the gate and the director stopped and why, keys said too often, the
+catalogue's keys never said by family) and `soak.json` `lines` the same. `--speech=off` says every line as before
+#2056 and counts what would have been stopped.
+
 **Saloon B's fight gate** (#1667, the nightly's `saloon_b` job; sixty people's "a nightly bench leg holds it"): the
 12 fights (`experiments/gunfight_lab/run.py --scenarios=saloon_b ... --seeds=1-4 --jobs=1 --wallclock`, ~21 min on
 a runner), then `experiments/gunfight_lab/gate.py build/saloon_b`: red under 9 of 12 fights with no frame over
