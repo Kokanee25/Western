@@ -315,7 +315,7 @@ func say(kind: StringName) -> void:
 	var pick: String = fresh[_rng.randi() % fresh.size()]
 	_said_at[pick] = now
 	_since_said = 0.0
-	Speech.say(body, pick, {"tier": Speech.Tier.VIOLENCE, "key": "civ." + String(kind)})
+	Speech.say(body, pick, {"tier": Speech.tier_of("civ." + String(kind), Speech.Tier.VIOLENCE), "key": "civ." + String(kind)})
 
 
 ## A line of his own (a runner's news, FetchHelp: made from what he sensed), said now if he can speak.

@@ -602,7 +602,7 @@ free plot, `_claim_plot`), name, born, died, with (`buried_with`: his card's poc
   `dead`, `out`, `absent`, `no_voice`, `late`, `cast`, `busy`, `needs:<which>`) and counted in `Speech.counts`.
 - **The director.** `Speech.Tier`: SCENE > VIOLENCE > PLAYER (your word's answers, the bar, the law's verbs,
   manners) > HAPPENING > AMBIENT. One thing at a time (`speaking(man)`, a line's length by `pace`): a line no
-  higher than the one he's saying isn't said (a scene's, a reaction's and an answer to you cut their own kind). A scene's man
+  higher than the one he's saying isn't said (a scene's, a reaction's and an answer to you cut their own kind; a cry of pain or fright, the keys in `cuts`, cuts anything). A scene's man
   (`in_scene`: a SceneHold's cast, `Speech.claim(men)` till `release`, or `scene_keeps_s` after a scene's line of
   his) says no happening's or ambient line, but the keys in `cast_keeps` (his table's talk). A line waiting past
   `keep_s` (by tier, from `born`) is dropped.

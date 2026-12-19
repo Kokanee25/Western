@@ -159,7 +159,10 @@ func test_the_directors_order() -> void:
 	check(Speech.say(a, "Lord almighty!", {"tier": Speech.Tier.VIOLENCE}), "a shot: his cry cuts in")
 	check(Speech.say(a, "I'm hit!", {"tier": Speech.Tier.VIOLENCE}), "and the next cry over it (the newest is what's happening)")
 	check(Speech.say(a, "Harlan. Listen to me.", {"tier": Speech.Tier.SCENE}), "the scene's line over all")
-	check(not Speech.say(a, "Lord!", {"tier": Speech.Tier.VIOLENCE}), "a cry doesn't cut a scene's line")
+	check(not Speech.say(a, "Lord!", {"tier": Speech.Tier.VIOLENCE}), "a reaction doesn't cut a scene's line")
+	a.physiology.wounds = 1
+	check(Speech.say(a, "Agh—!", {"tier": Speech.Tier.VIOLENCE, "key": "outlaw.hit"}), "but a cry of pain cuts anything (the data's `cuts`)")
+	check(Speech.say(a, "Harlan. Listen to me.", {"tier": Speech.Tier.SCENE}), "(the scene's line again)")
 	await physics_frames(int(Speech.seconds_of(long) * 60.0) + 60)
 	check(not Speech.speaking(a), "done talking")
 	check(Speech.say(a, "Lord!", {"tier": Speech.Tier.VIOLENCE}), "then the cry")

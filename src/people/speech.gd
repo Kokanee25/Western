@@ -17,7 +17,8 @@ class_name Speech
 ##   - A scene's cast is the scene's: a man a SceneHold holds, one a scene claimed (`claim`), or one who's
 ##     just said a scene's line says no happening's or ambient line (but the keys in `cast_keeps`).
 ##   - One thing at a time: while he's saying a line, a line no higher isn't said (a scene's, a reaction's
-##     and an answer to you cut in on their own kind: the newest is what's happening).
+##     and an answer to you cut in on their own kind: the newest is what's happening; a cry of pain or
+##     fright, the keys in `cuts`, cuts anything).
 ##   - A line that waited past its moment (`born`, `keep_s`) is dropped, never said late.
 ##
 ## Cheap: a dictionary look-up and a few comparisons a line; nothing a frame.
@@ -76,6 +77,11 @@ static func clear() -> void:
 	refused.clear()
 	counts.clear()
 	passing = false
+
+
+## Everyone's finished his line (a jump of the clock: a night slept through, a test's next day).
+static func settle() -> void:
+	_voice.clear()
 
 
 ## A fact Speech can't see for itself (`happening`, `quiet`): who knows it answers. One a name; the last wins.
@@ -142,6 +148,12 @@ static func needs_of(key: String) -> Dictionary:
 		out = out.merged(own, true)
 	_needs_cache[key] = out
 	return out
+
+
+## A key's tier where the data gives one (`tiers`: "civ.shoved": "player"), else `dflt`.
+static func tier_of(key: String, dflt: int) -> int:
+	var t: Variant = (data().get("tiers", {}) as Dictionary).get(key)
+	return TIER_NAMES.find(String(t)) if t != null and TIER_NAMES.has(String(t)) else dflt
 
 
 ## Say it, if it's true and his voice is free. `opts`:
@@ -222,13 +234,13 @@ static func _why_not(speaker: Node, tier: int, key: String, opts: Dictionary) ->
 		if now() - float(opts.born) > keep:
 			return "late"
 	# A scene's man says the scene's lines.
-	if tier <= Tier.HAPPENING and in_scene(speaker) and not _cast_keeps(key):
+	if tier <= Tier.HAPPENING and in_scene(speaker) and not _starts(key, "cast_keeps"):
 		return "cast"
 	# One thing at a time.
 	var v: Variant = _voice.get(speaker.get_instance_id())
 	if v != null and now() < float(v[0]):
 		var held := int(v[1])
-		if tier < held or (tier == held and tier < Tier.PLAYER):
+		if (tier < held or (tier == held and tier < Tier.PLAYER)) and not _starts(key, "cuts"):
 			return "busy"
 	# What the line itself needs.
 	for k: String in needs:
@@ -239,10 +251,11 @@ static func _why_not(speaker: Node, tier: int, key: String, opts: Dictionary) ->
 	return ""
 
 
-static func _cast_keeps(key: String) -> bool:
+## Does `key` begin with one of the data's `list` (`cast_keeps`, `cuts`)?
+static func _starts(key: String, list: String) -> bool:
 	if key == "":
 		return false
-	for k: Variant in data().get("cast_keeps", []):
+	for k: Variant in data().get(list, []):
 		if key.begins_with(String(k)):
 			return true
 	return false

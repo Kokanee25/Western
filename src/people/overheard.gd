@@ -367,7 +367,7 @@ func _notice(r: Dictionary, p: Node3D, now: float) -> bool:
 	man.face(p.global_position + Vector3.UP * 1.5)
 	folk._spoke_at[nearest] = now
 	folk.heard.append([String(nearest), String(l[0]), String(l[1])])
-	folk.say_soon(man, String(l[1]), {"key": String(l[0])})
+	folk.say_soon(man, String(l[1]), {"tier": Speech.Tier.PLAYER, "key": String(l[0])})  # (he breaks off to say it to you)
 	return true
 
 

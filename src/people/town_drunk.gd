@@ -291,7 +291,7 @@ func jibe(m: HumanBody, p: Player) -> bool:
 
 
 func _say(m: HumanBody, l: Array, on: String) -> void:
-	folk.say_soon(m, String(l[1]), {"tier": Speech.Tier.HAPPENING, "key": String(l[0])})
+	folk.say_soon(m, String(l[1]), {"tier": Speech.Tier.PLAYER, "key": String(l[0])})  # (at you, and his answers to you)
 	folk.heard.append([String(ID), String(l[0]), String(l[1])])
 	log.append([on, String(l[0]), String(l[1]), folk._ran])
 
