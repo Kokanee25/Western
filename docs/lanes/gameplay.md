@@ -15,7 +15,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass, sat still. Open: no chair to throw.
 - **The dead** (#1744 `CoffinStock`, `CoffinCarry`; #1984/#1747 `BodyStages`, `Burial`; `config/body_stages.json`,
   `config/moments/burial.json`): every body the undertaker takes is kept and staged (trap, ice, shroud, coffin, the
-  window one at a time); Earl buried by the funeral's clock, the rest 2 days on; `grave.<dead>` saved; told 3 days (#2003). Open: lines PROPOSED. Trap:
+  window one at a time); Earl buried by the funeral's clock, the rest 2 days on; `grave.<dead>` saved; told 3 days (#2003); mourners and mentions only men who know (`BodyStages.knows`, #1991; #2078 makes it the gate's `knows`). Open: lines PROPOSED. Trap:
   a burial waits for its hour (tests set the clock). **From a save** (#2016, `test_funeral_from_save.gd`): men indoors walk out by
   `ways_out` (funeral.json); with you there it waits for the widow (`widow_wait_s`); her lines and the Baron's walk
   only with her there.
