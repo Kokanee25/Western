@@ -89,9 +89,8 @@ else 1.0: **≤ 14 ms**. Memory: ≤ 15 KB a member; the valley ≤ 4,096 MB pea
   (`tools/setup.sh` builds it).
 - **Target: PC / big screen**, keyboard + mouse and controller. First person only.
 - **Look:** the realistic look (`RealLook`, #641).
-- **AI characters:** through a relay server that holds the key (OpenRouter); **the key never goes in this
-  repo or the build**; only for conversation, async, never in the frame loop; it only reads the player's
-  words into a deed (DESIGN.md §9); the game works without it.
+- **No AI in play** (Sean, 2026-12-19, #2095): no typed input and no AI reading it; people speak written lines,
+  you answer by suggested replies, the nod and the talk keys (DESIGN.md §9).
 - **Asset pipeline: Blender, headless by script** (`tools/blender/`), for what code does poorly; most props
   and buildings are built in code. Framing and timber numbers come from published references, not Sean.
 - **Motion capture:** Sean records on his iPhone (`docs/MOCAP.md`); retargeted headless into

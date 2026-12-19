@@ -405,6 +405,8 @@ func mention(pid: StringName) -> Array:
 		var first: Array = StoryState.when.get("death.%s" % dead, when) if StoryState.when.get("death.%s" % dead) is Array else when
 		if today - int(first[0]) > int(td.get("days", 3)):
 			continue
+		if not knows(pid, dead):
+			continue  # (#1991: only a death he saw or was told of)
 		var kind := regard_of(pid, dead)
 		var key := "talk.%s" % kind
 		if not (data().get("lines", {}) as Dictionary).has(key):
@@ -416,6 +418,20 @@ func mention(pid: StringName) -> Array:
 		log.append(["mention", String(pid), dead, kind])
 		return ["dead.%s.%s" % [dead, kind], l.replace("{name}", short_name(dead))]
 	return []
+
+
+## Does `pid` know `dead` is dead (#1991; #2078 makes it the speech gate's `knows`): the town's news holds
+## him dead in `pid`'s version (he saw, found or was told), or a town day has turned since he was taken (the
+## news's overnight rule: a killing reaches everyone in town; also what's left after a reload, the news's
+## versions not being saved). No news (a lab): everyone knows.
+func knows(pid: StringName, dead: String) -> bool:
+	if vf == null or vf.news == null:
+		return true
+	if vf.news.knows_dead(pid, StringName(dead)):
+		return true
+	var k := "death.%s" % dead if StoryState.when.get("death.%s" % dead) is Array else "body.%s" % dead
+	var w: Variant = StoryState.when.get(k)
+	return w is Array and int((w as Array)[0]) < vf.daybook.town_day()
 
 
 ## How `pid` took him: `regard`'s table, else the cards (his `likes` or a friend or family tie either way:

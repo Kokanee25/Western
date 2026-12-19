@@ -18,6 +18,7 @@ wrong; when Sean decides something, its line goes in there in the same PR.
 | [`DIALOGUE.md`](DIALOGUE.md) | **How people talk** (#1056): what the period's own record shows, the craft of a game line, the AI tells banned by name, the blind read-through. The one place for it |
 | [`WORDS.md`](WORDS.md) | 1880s speech: what to say, what to avoid, how each kind of person talks, with sources |
 | [`../missions/README.md`](../missions/README.md) | The mission cards, the map, the AAA shelf and the mission judge (docs/missions/) |
+| [`CALENDAR.md`](CALENDAR.md) | **PROPOSED** (#1943): the story on real 1882 dates. What each mission needs from the calendar, three start dates with the real moon and sun, the Fourth of July, fifteen appointments the town keeps, and Sean's four questions |
 | [`CONTRADICTIONS.md`](CONTRADICTIONS.md) | Everything that doesn't fit: #744's six, the 15 you picked on 2026-11-11 (#830), 27 small ones (7 new, opened by the picks) |
 
 **How the scripts use it** (#807): one mission at a time. Each script is checked against the outline

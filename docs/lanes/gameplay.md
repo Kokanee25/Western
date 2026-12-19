@@ -13,9 +13,10 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   under the crosshair; the doctor leads at your pace. Open: Earl laid on the floor, not "on the table"; carry.street,
   morning.coat and the undertaker's lines unwired; the bridge's `walk` can't route into a building's rooms.
   **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass, sat still. Open: no chair to throw.
+- **The calendar** (#1943, `docs/story/CALENDAR.md`, PROPOSED): start date, mission-day rules, appointments; build nothing till Sean picks.
 - **The dead** (#1744 `CoffinStock`, `CoffinCarry`; #1984/#1747 `BodyStages`, `Burial`; `config/body_stages.json`,
   `config/moments/burial.json`): every body the undertaker takes is kept and staged (trap, ice, shroud, coffin, the
-  window one at a time); Earl buried by the funeral's clock, the rest 2 days on; `grave.<dead>` saved; told 3 days (#2003). Open: lines PROPOSED. Trap:
+  window one at a time); Earl buried by the funeral's clock, the rest 2 days on; `grave.<dead>` saved; told 3 days (#2003); mourners and mentions only men who know (`BodyStages.knows`, #1991; #2078 makes it the gate's `knows`). Open: lines PROPOSED. Trap:
   a burial waits for its hour (tests set the clock). **From a save** (#2016, `test_funeral_from_save.gd`): men indoors walk out by
   `ways_out` (funeral.json); with you there it waits for the widow (`widow_wait_s`); her lines and the Baron's walk
   only with her there.
@@ -29,9 +30,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **No Justice: steps 1-4 done** (#843; LAYOUT "src/missions"; bridge `moment <m> set_up=1`): camp, hideout, cabin;
   Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. The arrest (#1876), wounds (`WoundAid`), walk and carry.
   The screen against what's so (#2010-#2057: `test_no_justice_{screen_truth,screen_says,down_truth,out_cold}.gd`).
-  Open: the next playtest must get Joe knocked down (untested); a burst door still in the way (pushed back, #2057,
-  unseen in a game); C8; words PROPOSED. After slice: Kett's "they're dead, ain't they" with his men alive (a `needs`
-  for #2070), the brow line, kick hint flicker, no shot at an unarmed deputy, Joe shooting downed men, the ~12 m throw.
+  Open (#2083, from the 5th playtest): Joe stuck in the shack door (no ride), hints' stale distances, the downed
+  unsaid, pressing's words, a pain black-out's card; C8; words PROPOSED. After slice: Kett's "they're dead, ain't
+  they" (#2075), the brow line, kick flicker, wall kicks break boards, no shot at an unarmed deputy, Joe shooting downed men, the throw.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
@@ -39,8 +40,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Speech** (#2056; `Speech`, `SpeechWatch`, `config/speech.json`; LAYOUT "src/people"): every line goes through
   `Speech.say` (the gate: the speaker there, alive, awake, and the line's `needs`; the director: scene > violence >
   your word > happenings > ambient, one thing at a time, a scene's cast the scene's, late lines dropped). The soak
-  reports the lines (`--speech=off`: as before). Needs in: happen/react/give_way (the town script's own), heard.*
-  (`speech.json`). Open (#2075): bar/room/news, the moments, the brains' lists, `claim`. Harlan's body is in his
+  reports the lines (`--speech=off`: as before). Needs in: happen/react/give_way (the town script's own), heard.*,
+  chat.reply/manners/room/bar thanks (`speech.json`); the moments' beats at a man (`Act.speak(man, text, to)`; the
+  cabin's `crew_dead` source, Kett's `not_only_alive`). Open (#2089): the brains' lists (batch 5), `claim` (6). Harlan's body is in his
   wounds (`Speech._physiology_of`). Traps: a new speaking path calls `Speech.say` with a tier and a key
   (`test_speech.gd` fails an emit of the signals); a line not said is in `Speech.refused` with why; a test forcing
   two lines from one man in a few frames loses the second (wait `Speech.seconds_of`, or `Speech.settle()`).
