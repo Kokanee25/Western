@@ -73,8 +73,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   path step aside, you squeeze round, a held-forward nudge. Open: a walking man isn't stopped for you; numbers PROPOSED.
 - **Doors** (#1883, #1995; `Doors`, `DoorLeaf`, `config/doors.json`): leaves swing, lock by hours, save; a leaf under
   45° is ajar (`Doors.ajar`). Open: keys can't be taken; saloon B's corner pair isn't a leaf.
-- **ChatGPT's work on try** (#2091; `Try`, LAYOUT "src/try"): `fps`, `doorkick`, `walks`, `gore` (bruises only), off unless asked. Not
-  in: the rest of the gore, clothing, brawl, falls.
+- **ChatGPT's work on try** (#2091; `Try`, LAYOUT "src/try"): `fps`, `doorkick`, `walks`, `gore` (bruises).
 - **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: the recordings. Trap: `wait` counts frames.
 - **A shot board's look** (#2020, `CarvedSkin`). Open: a turned member's hole walls are its box's.
 - **Falling on furniture** (#1962; `KitProp.take_landing`, `test_fall_on_furniture`). Trap: Jolt's contact impulses read ~2x.
