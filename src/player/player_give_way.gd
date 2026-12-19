@@ -697,7 +697,7 @@ func nudge(man: HumanBody, way: Vector3) -> bool:
 	_look(man, 2.5)
 	var cb := man.get_node_or_null(^"Brain") as CivilianBrain
 	if cb != null and cb.bark.is_valid():
-		cb.bark.call(cb, "give_way.rude" if rude else "give_way.nudge", {})
+		cb.bark.call(cb, "give_way.rude" if rude else "give_way.nudge", {"to": player})
 	nudged.emit(man, rude)
 	return true
 

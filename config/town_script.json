@@ -2460,7 +2460,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "to": {
+       "gun_out": true,
+       "within": 25
+      }
+     }
     },
     {
      "id": "react.gun_you",
@@ -2480,7 +2486,18 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "to": {
+       "gun_out": true,
+       "within": 25
+      },
+      "player": {
+       "alive": true,
+       "within": 25,
+       "gun_out": true
+      }
+     }
     },
     {
      "id": "react.fight",
@@ -2495,7 +2512,10 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "happening": "fight"
+     }
     },
     {
      "id": "react.fight_stop",
@@ -2510,7 +2530,10 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "happening": "fight"
+     }
     },
     {
      "id": "react.back",
@@ -2584,7 +2607,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "player": {
+       "alive": true,
+       "within": 30
+      }
+     }
     },
     {
      "id": "react.shaken",
@@ -2640,7 +2669,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "to": {
+       "alive": true,
+       "within": 15
+      }
+     }
     },
     {
      "id": "give_way.nudge",
@@ -2670,7 +2705,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "to": {
+       "alive": true,
+       "within": 4
+      }
+     }
     },
     {
      "id": "give_way.nudge.woman",
@@ -2692,7 +2733,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "to": {
+       "alive": true,
+       "within": 4
+      }
+     }
     },
     {
      "id": "give_way.rude",
@@ -2714,7 +2761,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "to": {
+       "alive": true,
+       "within": 4
+      }
+     }
     },
     {
      "id": "react.shove.woman",
@@ -2732,7 +2785,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "to": {
+       "alive": true,
+       "within": 15
+      }
+     }
     },
     {
      "id": "react.shove.bar",
@@ -2751,7 +2810,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "to": {
+       "alive": true,
+       "within": 15
+      }
+     }
     },
     {
      "id": "react.arrest.shooter",
@@ -2774,7 +2839,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "player": {
+       "alive": true,
+       "within": 30
+      }
+     }
     },
     {
      "id": "react.arrest",
@@ -2796,7 +2867,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "player": {
+       "alive": true,
+       "within": 30
+      }
+     }
     },
     {
      "id": "react.jailed.shooter",
@@ -2819,7 +2896,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "player": {
+       "alive": true,
+       "within": 30
+      }
+     }
     },
     {
      "id": "react.jailed",
@@ -2864,7 +2947,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "player": {
+       "alive": true,
+       "within": 30
+      }
+     }
     },
     {
      "id": "react.let_go",
@@ -23042,7 +23131,15 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "happening": "dispute",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 6
+      }
+     }
     },
     {
      "id": "happen.debt.1",
@@ -23068,7 +23165,15 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "happening": "dispute",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 6
+      }
+     }
     },
     {
      "id": "happen.debt.2",
@@ -23094,7 +23199,15 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "happening": "dispute",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 6
+      }
+     }
     },
     {
      "id": "happen.grudge.0",
@@ -23120,7 +23233,15 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "happening": "dispute",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 6
+      }
+     }
     },
     {
      "id": "happen.grudge.1",
@@ -23146,7 +23267,15 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "happening": "dispute",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 6
+      }
+     }
     },
     {
      "id": "happen.grudge.2",
@@ -23172,7 +23301,15 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "happening": "dispute",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 6
+      }
+     }
     },
     {
      "id": "happen.spill.0",
@@ -23198,7 +23335,15 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "happening": "dispute",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 6
+      }
+     }
     },
     {
      "id": "happen.spill.1",
@@ -23224,7 +23369,15 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "happening": "dispute",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 6
+      }
+     }
     },
     {
      "id": "happen.spill.2",
@@ -23250,7 +23403,15 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "happening": "dispute",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 6
+      }
+     }
     },
     {
      "id": "happen.walk",
@@ -23298,7 +23459,14 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 3
+      }
+     }
     },
     {
      "id": "happen.settled",
@@ -23324,7 +23492,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "player": {
+       "alive": true,
+       "within": 20
+      }
+     }
     },
     {
      "id": "happen.cowed",
@@ -23346,7 +23520,14 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "player": {
+       "alive": true,
+       "within": 20,
+       "gun_out": true
+      }
+     }
     },
     {
      "id": "happen.theft.cry.mine",
@@ -23434,7 +23615,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "player": {
+       "alive": true,
+       "within": 8
+      }
+     }
     },
     {
      "id": "happen.theft.tell",
@@ -23456,7 +23643,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "player": {
+       "alive": true,
+       "within": 8
+      }
+     }
     },
     {
      "id": "happen.theft.tell.nobody.mine",
@@ -23478,7 +23671,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "player": {
+       "alive": true,
+       "within": 8
+      }
+     }
     },
     {
      "id": "happen.theft.tell.nobody",
@@ -23500,7 +23699,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "player": {
+       "alive": true,
+       "within": 8
+      }
+     }
     },
     {
      "id": "happen.theft.caught",
@@ -23522,7 +23727,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "player": {
+       "alive": true,
+       "within": 10
+      }
+     }
     },
     {
      "id": "happen.theft.let_go",
@@ -23544,7 +23755,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "player": {
+       "alive": true,
+       "within": 15
+      }
+     }
     },
     {
      "id": "happen.pester.0",
@@ -23570,7 +23787,15 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "happening": "pester",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 5
+      }
+     }
     },
     {
      "id": "happen.pester.1",
@@ -23596,7 +23821,15 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "happening": "pester",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 5
+      }
+     }
     },
     {
      "id": "happen.pester.2",
@@ -23622,7 +23855,15 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "happening": "pester",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 5
+      }
+     }
     },
     {
      "id": "happen.pester.her.0",
@@ -23648,7 +23889,15 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "happening": "pester",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 5
+      }
+     }
     },
     {
      "id": "happen.pester.her.1",
@@ -23670,7 +23919,15 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "happening": "pester",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 5
+      }
+     }
     },
     {
      "id": "happen.pester.her.2",
@@ -23692,7 +23949,15 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "happening": "pester",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 5
+      }
+     }
     },
     {
      "id": "happen.pester.her.moves",
@@ -23718,7 +23983,10 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "happening": "pester"
+     }
     },
     {
      "id": "happen.pester.her.off",
@@ -23740,7 +24008,14 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 6
+      }
+     }
     },
     {
      "id": "happen.pester.her.thanks",
@@ -23792,7 +24067,15 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "happening": "pester",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     }
     },
     {
      "id": "happen.pester.room",
@@ -23818,7 +24101,10 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "happening": "pester"
+     }
     },
     {
      "id": "happen.pester.off",
@@ -23862,7 +24148,14 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     }
     },
     {
      "id": "happen.fight.0",
@@ -23888,7 +24181,15 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "happening": "fight",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 5
+      }
+     }
     },
     {
      "id": "happen.fight.1",
@@ -23914,7 +24215,14 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "happening": "fight",
+      "to": {
+       "alive": true,
+       "within": 4
+      }
+     }
     },
     {
      "id": "happen.fight.crowd",
@@ -23940,7 +24248,10 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "happening": "fight"
+     }
     },
     {
      "id": "happen.fight.down",
@@ -23966,7 +24277,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "to": {
+       "alive": true,
+       "within": 4
+      }
+     }
     },
     {
      "id": "happen.word.backs_off",
@@ -23992,7 +24309,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "player": {
+       "alive": true,
+       "within": 15
+      }
+     }
     },
     {
      "id": "happen.word.mouths_goes",
@@ -24018,7 +24341,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "player": {
+       "alive": true,
+       "within": 15
+      }
+     }
     },
     {
      "id": "happen.word.mouths_stays",
@@ -24044,7 +24373,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "player": {
+       "alive": true,
+       "within": 15
+      }
+     }
     },
     {
      "id": "happen.word.escalates.shove",
@@ -24066,7 +24401,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "player": {
+       "alive": true,
+       "within": 15
+      }
+     }
     },
     {
      "id": "happen.word.escalates.swing",
@@ -24088,7 +24429,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "player": {
+       "alive": true,
+       "within": 15
+      }
+     }
     },
     {
      "id": "happen.word.escalates.gun",
@@ -24110,7 +24457,13 @@
        "status": "new"
       }
      ],
-     "takes": []
+     "takes": [],
+     "needs": {
+      "player": {
+       "alive": true,
+       "within": 15
+      }
+     }
     },
     {
      "id": "news.happen.quarrel",

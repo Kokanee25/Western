@@ -8,6 +8,25 @@ extends TestCase
 ## - SpeechWatch catches a line that went round, and one by a man out cold.
 
 const KNOWN := ["awake", "voice", "armed", "gun_out", "loaded", "wounded", "to", "player", "scene", "in_scene", "fact", "happening", "quiet"]
+## What a person's need (`to`, `player`) may ask of him.
+const PERSON_KNOWN := ["alive", "awake", "within", "gun_out"]
+
+
+## Harlan as Speech sees him (#2070): his body's state in his wounds, his gun in his drink's `gun_out`.
+class FakeHarlan extends Node3D:
+	var wounds: Object
+	var drink := FakeDrink.new()
+
+
+class FakeWounds extends RefCounted:
+	var physiology: Variant
+
+
+class FakeDrink extends RefCounted:
+	var out := false
+
+	func gun_out() -> bool:
+		return out
 
 var said: Array = []
 var men: Array = []
@@ -85,9 +104,12 @@ func test_every_need_in_the_data_is_one_the_gate_knows() -> void:
 			continue  # (a `_doc`)
 		for k: String in needs:
 			check(k in KNOWN, "a need the gate knows: %s" % k)
+			if k in ["to", "player"] and needs[k] is Dictionary:
+				for pk: String in needs[k]:
+					check(pk in PERSON_KNOWN, "what %s may ask of him: %s" % [k, pk])
 	check(Speech.needs_of("outlaw.call_hit").has("wounded"), "a key's own needs")
 	check(Speech.needs_of("happen.pester.0").has("happening"), "the longest prefix's needs")
-	check(Speech.needs_of("happen.word.backs_off").is_empty(), "a longer prefix over a shorter")
+	check(Speech.needs_of("happen.word.some_new_answer").is_empty(), "a longer prefix over a shorter")
 	check(Speech.needs_of("nothing.of.the.kind").is_empty(), "no entry: nothing needed")
 
 
@@ -140,10 +162,67 @@ func test_a_lines_needs_are_checked_when_its_said() -> void:
 	StoryState.set_fact("nolaw.earl_dead", true)
 	check(Speech.say(a, "Earl's dead.", {"tier": v, "needs": {"fact": {"nolaw.earl_dead": true}}}), "the fact so: said")
 	# A happening's line with no happening on; a need nobody answers.
-	check(not Speech.say(a, "Evening, darlin'.", {"tier": v, "key": "happen.pester.0"}), "no happening: its line isn't said")
+	b.physiology.concussion = 0.0
+	check(not Speech.say(a, "Evening, darlin'.", {"tier": v, "key": "happen.pester.0", "to": b}), "no happening: its line isn't said")
 	Speech.source(&"happening", func(_w: Variant, _s: Node, _o: Dictionary) -> bool: return true)
-	check(Speech.say(a, "Evening, darlin'.", {"tier": v, "key": "happen.pester.0"}), "one on: said")
+	check(Speech.say(a, "Evening, darlin'.", {"tier": v, "key": "happen.pester.0", "to": b}), "one on: said")
 	check(not Speech.say(a, "Hm.", {"tier": v, "needs": {"moon_is_cheese": true}}), "an unknown need is false")
+
+
+func test_the_towns_happenings_need_their_listener_and_their_cause() -> void:
+	# (#2070's first batch: the town script's own `needs` on happen.*, react.*, give_way.*.)
+	check(Speech.needs_of("happen.pester.0").get("happening") == "pester", "a pester line needs a pester on")
+	check(Speech.needs_of("happen.grudge.1").get("happening") == "dispute", "a dispute's line, a dispute")
+	check(Speech.needs_of("happen.fight.0").has("to"), "a fight's line needs who it's at")
+	check(Speech.needs_of("happen.word.backs_off").has("player"), "an answer to the deputy's word needs the deputy")
+	check(Speech.needs_of("react.gun").has("to"), "'Put that up' needs the gun it's about")
+	var a := _man(&"speech_a", false)
+	var b := _man(&"speech_b")
+	b.position = Vector3(2, 0, 0)
+	await physics_frames(2)
+	var h := Speech.Tier.HAPPENING
+	Speech.source(&"happening", func(w: Variant, _s: Node, _o: Dictionary) -> bool: return w is bool or String(w) == "pester")
+	check(Speech.say(a, "Evening, darlin'.", {"tier": h, "key": "happen.pester.0", "to": b}), "a pester on, she's by him: said")
+	await physics_frames(int(Speech.seconds_of("Evening, darlin'.") * 60.0) + 10)
+	check(not Speech.say(a, "You still owe me.", {"tier": h, "key": "happen.debt.0", "to": b}), "no dispute on: the debt's line isn't said")
+	check(Speech.refused[-1].why == "needs:happening", "the reason kept: %s" % Speech.refused[-1].why)
+	check(not Speech.say(a, "I said sit down.", {"tier": h, "key": "happen.pester.1"}), "nobody it's said to: not said")
+	b.physiology.concussion = 30.0
+	check(not Speech.say(a, "I said sit down.", {"tier": h, "key": "happen.pester.1", "to": b}), "said to a woman out cold: not said")
+	check(Speech.refused[-1].why == "needs:to", "the reason kept: %s" % Speech.refused[-1].why)
+	b.physiology.concussion = 0.0
+	# A gun out: a man's drawn, holstered.
+	var v := Speech.Tier.VIOLENCE
+	b.gun_holstered = true
+	check(not Speech.say(a, "Put that up or get out.", {"tier": v, "key": "react.gun", "to": b}), "his gun holstered: no 'put that up'")
+	b.gun_holstered = false
+	await physics_frames(2)
+	check(b.gun_ready(), "(drawn)")
+	check(Speech.say(a, "Put that up or get out.", {"tier": v, "key": "react.gun", "to": b}), "drawn: said")
+	# Harlan: his body's in his wounds (#2070: `player: {alive}` was false for him), his gun in his drink.
+	var c := _man(&"speech_c", false)
+	var you := FakeHarlan.new()
+	var fw := FakeWounds.new()
+	fw.physiology = c.physiology
+	you.wounds = fw
+	add_child(you)
+	men.append(you)
+	you.add_to_group(&"player")
+	you.position = Vector3(5, 0, 0)
+	await physics_frames(int(Speech.seconds_of("Put that up or get out.") * 60.0) + 10)
+	var w := Speech.Tier.PLAYER
+	check(Speech.say(a, "All right. All right.", {"tier": w, "key": "happen.word.backs_off"}), "the deputy by: his word answered")
+	Speech.settle()
+	check(not Speech.say(a, "Easy with that iron.", {"tier": h, "key": "happen.cowed"}), "his gun put away: no 'easy with that iron'")
+	check(Speech.refused[-1].why == "needs:player", "the reason kept: %s" % Speech.refused[-1].why)
+	you.drink.out = true
+	check(Speech.say(a, "Easy with that iron.", {"tier": h, "key": "happen.cowed"}), "drawn on him: said")
+	c.physiology.alive = false
+	Speech.settle()
+	check(not Speech.say(a, "All right, deputy.", {"tier": w, "key": "happen.settled"}), "the deputy dead: nobody talks to him")
+	you.position = Vector3(60, 0, 0)
+	c.physiology.alive = true
+	check(not Speech.say(a, "All right. All right.", {"tier": w, "key": "happen.word.backs_off"}), "nor 60 m off")
 
 
 func test_the_directors_order() -> void:
