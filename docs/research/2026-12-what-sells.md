@@ -74,7 +74,14 @@ alone don't sell, though: they sell when the setting rides on a proven hook (E, 
   well to vertical (J). Post as a developer and reply in public: several KCD2 clips grew when the director
   answered them (E).
 
-### Only Sean can choose (also on #2095)
+### Decided (Sean, 2026-12-19, #2095)
+- **Price: $24.99.**
+- **A full release, not Early Access.**
+- **The demo: the opening plus one evening** (the sheriff on the road, the wound, the carry; then saloon B that
+  night, free, with the brawl).
+- Still open: Q4 (the AI disclosure's wording); Q5 is listed only, not reopened.
+
+### Only Sean can choose (also on #2095; Q1-Q3 answered above)
 - **Q1 Price band:** $19.99, $24.99 or $29.99. The research leans **$24.99** (J): new games from unproven teams
   are getting harder to sell above $25 (E, GameDiscoverCo); systemic, replayable games can carry $25-30 (E, one
   analyst); the most common top-indie price is $19.99 (E).
