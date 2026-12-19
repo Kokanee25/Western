@@ -166,6 +166,7 @@ ute-dress, valley-plan, church, town), `docs/missions/` (STORY, DECISIONS), `doc
 - S11. On its wall: "Custer's Last Fight" and a regulator clock that shows the game's time. `#1030, 2026-11-16`
 - S12. Drink by house: rotgut at the Silver Spike, the saloon's grade at the New Occidental and the store, the fine grade at the hotel and the Baron's. All the invented brands are approved. `booze.md (Sean, 2026-11-24, #1223)`
 - S13. **McCready's Opera House** is to come after the slice: about 100 seats (the floor, a small balcony, two private boxes), the boxes built so an assassination is possible. The mission isn't designed. `#1244, 2026-11-26`
+- S14. The Opera House has two missions (both to be designed, after the slice): outlaws who come without tickets, one of whom Harlan can throw over the rail and say "No ticket."; and the assassination, **whose target is Bérubé**. `#1938, 2026-12-14; Sean, 2026-12-19: "Yes he would be a good target"`
 
 ## 8. The law
 
@@ -214,6 +215,7 @@ ute-dress, valley-plan, church, town), `docs/missions/` (STORY, DECISIONS), `doc
 - V7. Most of the valley is empty land with small fights scattered over it that don't depend on the story. "The town remembers, the land doesn't." `#463, 2026-10-28`
 - V8. A landmark butte seen from town; a rough second way out over the southern rimrock; a spring or stock tank in the dry west, which the Baron wants. `#467, 2026-11-09`
 - V9. The timber camp is in the north-west foothills. `#700, 2026-11-08`
+- V10. There is a gun battle at the mine, among its machinery; the rock crusher can take a body. `Sean, 2026-12-19: "we gotta have some sort of gun fight down there"; "Oh yeah gun battle in the mine"`
 
 ## 12. The missions' facts, in order
 
@@ -279,6 +281,8 @@ Not picked here. Each says what the cards do meanwhile.
 
 - The story's start date and its calendar (`CALENDAR.md`, #1943): three starts in 1882, the rule for each mission's day, the Fourth of July, fifteen town appointments.
 - The 60 townsfolk's names and sheets (`people.json`; Person OK on the board, #1438) and its seven calls: the barber a Kentucky freedman and the cook Cantonese; the Baron owning two-thirds of the bank; the silver failing; Mrs. Mackay's book of who dined; the horses swapped at the ford; Sills as the Baron's agent; Kern's night beef.
+- The mine's layout: straight in, a hoist, then down to the second level (Sean's lean, 2026-12-19: "maybe"; `the-powder`).
+- Eight more mission ideas (MISSIONS, 2026-12-19; he likes them, not decided): No Ticket and The Box as wholes, the Magazine, Dry Creek by the powder, the Held Woman's ways in, the Assay, Sarge's Stripes, and the Powder's reason and beats.
 - A travelling band that comes in on the payroll train (Sean's idea, #809). Rourke's supper, the foreman on the East Road and the other four new mission ideas (he likes them; not decided).
 - Harlan speaking, rarely, in short muttered lines (#546 P9). "Do your duty, Sergeant" and the dream (#546 P4).
 - Where each of the three threats of the last train is learned (B15). Where Harlan's past is planted (SETUPS S38).
