@@ -13,6 +13,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   under the crosshair; the doctor leads at your pace. Open: Earl laid on the floor, not "on the table"; carry.street,
   morning.coat and the undertaker's lines unwired; the bridge's `walk` can't route into a building's rooms.
   **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass, sat still. Open: no chair to throw.
+- **The calendar** (#1943, `docs/story/CALENDAR.md`, PROPOSED): start date, mission-day rules, appointments; build nothing till Sean picks.
 - **The dead** (#1744 `CoffinStock`, `CoffinCarry`; #1984/#1747 `BodyStages`, `Burial`; `config/body_stages.json`,
   `config/moments/burial.json`): every body the undertaker takes is kept and staged (trap, ice, shroud, coffin, the
   window one at a time); Earl buried by the funeral's clock, the rest 2 days on; `grave.<dead>` saved; told 3 days (#2003); mourners and mentions only men who know (`BodyStages.knows`, #1991; #2078 makes it the gate's `knows`). Open: lines PROPOSED. Trap:
