@@ -22,8 +22,11 @@ const VIEWS := {
 	"yard": [Vector3(-8.5, 1.8, 15.0), Vector3(1.5, 2.6, 6.0), 62.0, 15.0, false],
 	"shop": [Vector3(0.5, 2.55, 6.0), Vector3(4.8, 1.3, 1.0), 72.0, 14.0, true],
 	"shop_stair": [Vector3(5.5, 2.55, 0.5), Vector3(1.8, 1.6, 6.8), 72.0, 14.0, true],
-	"bath_1": [Vector3(3.85, 2.2, 7.6), Vector3(5.6, 0.9, 9.2), 74.0, 14.0, true],
-	"bath_2": [Vector3(3.3, 2.2, 7.6), Vector3(1.8, 0.9, 9.6), 74.0, 14.0, true],
+	# (#2060: in the corners by the shop's wall the critic saw the bath chair's back and the coat on the pegs at
+	# the lens, "a stair rail across the foreground": from the room's middle by the shop's wall now, the pegs
+	# and their towel, the tub and the door in view)
+	"bath_1": [Vector3(4.55, 2.25, 7.55), Vector3(4.2, 0.9, 9.8), 74.0, 14.0, true],
+	"bath_2": [Vector3(1.5, 2.25, 7.65), Vector3(3.3, 1.0, 9.3), 74.0, 14.0, true],
 	"heater": [Vector3(5.7, 2.3, 10.15), Vector3(1.0, 1.1, 11.9), 74.0, 14.0, true],
 	"his_room": [Vector3(3.05, 6.25, 7.0), Vector3(3.05, 5.3, 0.4), 72.0, 14.0, true],
 }
