@@ -597,7 +597,7 @@ dead, or a town day turned since he was taken); Burial's mourners likewise. Folk
   `needs`, checked when it's said: in `config/speech.json` by key (the exact key, else the longest entry ending in
   `.` or `_` the key begins with), in a town script line's own `needs` (`TownScript.says_needs`), in a moment's
   `needs.<beat>`. The needs: `armed`, `gun_out`, `loaded`, `wounded`; `to` and `player` (`alive`, `awake`, `within`
-  m); `scene`, `in_scene`; `fact` (the story's); `happening` (TownHappenings answers) and `quiet` (seconds since the
+  m); `scene`, `in_scene`; `fact` (the story's: a value, or a list of values, `""` for not set); `happening` (TownHappenings answers) and `quiet` (seconds since the
   town heard a shot, ValleyFolk answers), through `Speech.source(name, callable)`; `awake: false` (a groan),
   `voice: false` (a grunt). An unknown need is false. A line not said is in `Speech.refused` (who, key, text, why:
   `dead`, `out`, `absent`, `no_voice`, `late`, `cast`, `busy`, `needs:<which>`) and counted in `Speech.counts`.
@@ -614,7 +614,9 @@ dead, or a town day turned since he was taken); Burial's mourners likewise. Folk
   `repeat_man`, `repeat_any`, keys said `too_often()`, the catalogue's keys `never_said()`, and what Speech stopped
   (`stopped()`). `Speech.on = false` (the soak's `--speech=off`) says everything as before #2056 and counts what
   would have been stopped: main's lines.
-- Not yet: most lines carry no `needs` (the pass over the line data is #2056's next step); the hard-coded lists
+- Needs in so far (#2070, #2075): the town's happenings and reactions, the overheard exchanges, the chat replies, the
+  manners answers, the room's answers and the round's thanks (said a beat later, at a man nothing checks again). Not yet:
+  the moments' and the brains' lines carry no `needs`; the hard-coded lists
   (`OutlawBrain.LINES`, `CivilianBrain.LINES`, the farmhouse's) aren't data; the acts with no SceneHold (the
   hideout, the funeral) don't `claim` their cast; the subtitles' own waiting list (`PlayerWounds._waiting`) is the
   player's screen, not a voice, and still shows a line late.
