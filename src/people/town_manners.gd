@@ -278,7 +278,7 @@ func _say_later(man: HumanBody, id: String, actor: Node3D, nth: int, slots: Dict
 		text = folk.barks.words_said(String(man.person_id), id, seed, folk.town_day(), slots)
 	if text == "":
 		return ""
-	folk._later.append([_ran() + _n("say_s", 0.8) + 1.2 * nth, man, text, null, 0.0, {"tier": Speech.Tier.PLAYER, "key": id}])
+	folk._later.append([_ran() + _n("say_s", 0.8) + 1.2 * nth, man, text, null, 0.0, {"tier": Speech.Tier.PLAYER, "key": id, "to": actor}])
 	folk.heard.append([String(man.person_id), id, text])
 	return text
 

@@ -229,6 +229,61 @@ func test_the_towns_happenings_need_their_listener_and_their_cause() -> void:
 	check(not Speech.say(a, "All right. All right.", {"tier": w, "key": "happen.word.backs_off"}), "nor 60 m off")
 
 
+func test_the_bar_the_room_and_the_talk_need_who_theyre_at() -> void:
+	# (#2075, batch 3: said a beat after they're picked, at a man nothing checks again.)
+	check(Speech.needs_of("chat.reply.so").has("to"), "an answer to a neighbour needs him there and awake")
+	check(Speech.needs_of("manners.tracked.later").has("to"), "a manners line needs whoever did it")
+	check(Speech.needs_of("room.answer").has("to") and Speech.needs_of("room.heckle").has("to"), "the room's answers, their man")
+	check(Speech.needs_of("bar.round.thanks").has("player") and Speech.needs_of("room.glass").has("player"), "thanks and the glass, you")
+	check(Speech.needs_of("bar.serve.whiskey").is_empty(), "(the pour's word: said the frame it's checked, none)")
+	check(Speech.needs_of("chat.cards").is_empty() and Speech.needs_of("chat.cards.earl").has("fact"), "only Earl's wording needs Earl")
+	var a := _man(&"speech_a", false)
+	var b := _man(&"speech_b")
+	b.position = Vector3(2, 0, 0)
+	await physics_frames(2)
+	var w := Speech.Tier.PLAYER
+	check(Speech.say(a, "Boots, friend. Boots.", {"tier": w, "key": "manners.tracked.warm", "to": b}), "to the man with muddy boots: said")
+	b.physiology.alive = false
+	Speech.settle()
+	check(not Speech.say(a, "Mind the furniture.", {"tier": w, "key": "manners.chair_knocked", "to": b}), "to a dead man: not said")
+	check(Speech.refused[-1].why == "needs:to", "the reason kept: %s" % Speech.refused[-1].why)
+	b.physiology.alive = true
+	b.physiology.concussion = 30.0
+	check(not Speech.say(a, "That so.", {"key": "chat.reply.so", "to": b}), "an answer to a man out cold: not said")
+	b.physiology.concussion = 0.0
+	# Earl's tip: while he's alive (not set, alive, at Doc's), not once he's dead or at the undertaker's.
+	Speech.settle()
+	var t := "Earl tipped me a whole dollar last night. Then asked for it back."
+	check(Speech.say(a, t, {"key": "chat.girl.earl"}), "Earl's tip, Earl alive: said")
+	for dead: String in ["dead", "undertaker"]:
+		StoryState.set_fact("nolaw.earl", dead)
+		Speech.settle()
+		check(not Speech.say(a, t, {"key": "chat.girl.earl"}), "Earl %s: not said" % dead)
+	StoryState.set_fact("nolaw.earl", "doctor's")
+	Speech.settle()
+	check(Speech.say(a, t, {"key": "chat.girl.earl"}), "Earl at Doc's: said")
+
+
+## The red of 12-19 (#2080): a talk bit looking at a man freed under it (taken in by the undertaker)
+## must say its line to nobody, not raise a script error on the freed man.
+func test_a_bit_at_a_man_freed_under_it_still_runs() -> void:
+	var a := _man(&"speech_a", false)
+	var brain := CivilianBrain.new()
+	brain.name = "Brain"
+	a.add_child(brain)
+	var b := _man(&"speech_b")
+	b.position = Vector3(2, 0, 0)
+	await physics_frames(2)
+	brain.start_bit({"what": &"nod", "for": 1.0, "look": b, "say": "That so.", "line": "room.answer", "say_at": 0.3})
+	men.erase(b)
+	b.free()
+	for i in 3:
+		brain._bit_step(0.2)  # (stepped as his chore steps it: past say_at, with the man gone)
+	check(bool(brain.bit.get("said", false)), "the bit ran on past its line")
+	brain._bit_step(1.0)
+	check(brain.bit.is_empty(), "and ended")
+
+
 func test_the_directors_order() -> void:
 	var a := _man(&"speech_a")
 	await physics_frames(2)

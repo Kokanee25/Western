@@ -10,6 +10,13 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **No Law** steps 1-5 done (`ValleyFolk`, `PlayerSeat`, `CardGame`, `NoLawMurder`, `SheriffDies`, `Funeral`;
   the carry #1057 `PlayerCarry`, `NoLawCarry`; the night answers you #1284). Open: Earl laid on the floor, not "on the
   table"; carry.street, morning.coat and the undertaker's lines unwired; the bridge's `walk` can't route into rooms; no chair to throw.
+- **No Law** steps 1-5 done (`ValleyFolk`, `PlayerSeat`, `CardGame`, `NoLawMurder`, `SheriffDies`, `Funeral`).
+  Cody isn't the red shirt (Kett); the stranger shot the sheriff (#905). **The carry (#1057):** Cody's ball through
+  Earl's collarbone; `PlayerCarry`, `PlayerKnock`, `NoLawCarry`. Day 2's way in (#1525): E at a door is the man's only
+  under the crosshair; the doctor leads at your pace. Open: Earl laid on the floor, not "on the table"; carry.street,
+  morning.coat and the undertaker's lines unwired; the bridge's `walk` can't route into a building's rooms.
+  **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass, sat still. Open: no chair to throw.
+- **The calendar** (#1943, `docs/story/CALENDAR.md`, PROPOSED): start date, mission-day rules, appointments; build nothing till Sean picks.
 - **The dead** (#1744 `CoffinStock`, `CoffinCarry`; #1984/#1747 `BodyStages`, `Burial`; `config/body_stages.json`,
   `config/moments/burial.json`): every body the undertaker takes is kept and staged (trap, ice, shroud, coffin, the
   window one at a time); Earl buried by the funeral's clock, the rest 2 days on; `grave.<dead>` saved; mourners only
@@ -42,6 +49,18 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   man in a few frames lose the second (`Speech.settle()`).
 - **Small happenings** (#993, #2038; `TownHappenings`, `TownTrouble`, `QuickWord`): at most two an evening; T the quick
   word. Trap: they `stand_aside` for any scene, No Law's night and a sleep. Open: no pad button; `goods` untried in the valley.
+- **Speech** (#2056; `Speech`, `SpeechWatch`, `config/speech.json`; LAYOUT "src/people"): every line goes through
+  `Speech.say` (the gate: the speaker there, alive, awake, and the line's `needs`; the director: scene > violence >
+  your word > happenings > ambient, one thing at a time, a scene's cast the scene's, late lines dropped). The soak
+  reports the lines (`--speech=off`: as before). Needs in: happen/react/give_way (the town script's own), heard.*,
+  chat.reply/manners/room/bar thanks (`speech.json`). Open (#2075): the moments, the brains' lists, `claim`. Harlan's body is in his
+  wounds (`Speech._physiology_of`). Traps: a new speaking path calls `Speech.say` with a tier and a key
+  (`test_speech.gd` fails an emit of the signals); a line not said is in `Speech.refused` with why; a test forcing
+  two lines from one man in a few frames loses the second (wait `Speech.seconds_of`, or `Speech.settle()`).
+- **Small happenings** (#993, #2038; `TownHappenings`, `TownTrouble`, `QuickWord`; LAYOUT "src/people"): a dispute, a
+  theft, pestering at the bar, a fist fight (at most two an evening); T the quick word, the man's answer from his mind.
+  Trap: they stand aside (`stand_aside`) for any scene, No Law's first night and a sleep; G sat at cards is the table's.
+  Lines PROPOSED. Open: no pad button of its own; `goods` untried in the valley; #2038's part 2 after the slice.
 - **The manners list** (#1274; `TownManners`): open: mud dormant in saloon B; row 10; a wreck counts only if the barkeep
   sees it. Answers fit the deed (#1677, `test_answers_fit.gd`).
 - **Cards** (#1294, #1483): open: no tells, no draws. **Shot holes** (#1495): told next evening; saloon B only.

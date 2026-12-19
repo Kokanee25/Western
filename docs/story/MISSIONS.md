@@ -136,6 +136,44 @@ not decided, no beats, no card. Each is aimed at a gap named above.
    and nobody comes. If Harlan carried him (S50), he can be the only one there; the undertaker counts the mourners
    in his book. Costs almost nothing to build.
 
+## Eight more mission ideas (proposed 2026-12-19)
+
+Proposed when Sean asked for more missions to fill the calendar's thin days (`CALENDAR.md`, plan D; #2085). Sean,
+2026-12-19: "Yes he would be a good target those sound good". So Bérubé as the assassin's target is **D**; each
+mission as a whole is **P (this session's; Sean likes them)**: not decided, no beats, no lines. The two Opera House
+missions have cards; the rest have none yet. Three lean on things not yet settled: the people's cards (#1438), the
+failing silver (one of its seven calls) and what follows the held woman (U5).
+
+1. **No Ticket** ([`no-ticket`](../missions/no-ticket.md); #1938). A touring company's first night at McCready's.
+   Four Colters push in unpaid, take a box and start on the singer. Talk them down, pay for them, march them out, or
+   put one over the rail: only then Harlan says "No ticket." (Sean's line), once. The Kid is with them and only
+   wanted to see the show. Plan D: day 10; the farmhouse is the next day, and the Colters there know him by it.
+2. **The Box** ([`the-box`](../missions/the-box.md); #1938). The assassination, and **the target is Bérubé** (D,
+   Sean 2026-12-19): he has the Baron's papers and prints on Thursday. A man in the opposite box, the shot timed to
+   the stage pistol in the last act. If Bérubé dies, someone else prints the ending. Plan D: day 21, a Tuesday
+   night, the night before the press runs.
+3. **The Magazine.** A night-shift miner in debt to the Silver Spike's faro dealer leaves the powder magazine's
+   lock hanging one night (his card's secret). Stop it, take him in, pay his thirty-four dollars, or follow the
+   powder to whoever wanted it. Plan D: the night of day 13.
+4. **Dry Creek, by the powder** (a second shape for `dry-creek`, beside proposal 4's dam above). The magazine's
+   powder blows the widow's headgate; her ditch and the troughs below it go dry. Harlan finds who and gets the
+   water running. Which shape, or both: Sean's. Plan D: day 14.
+5. **The Held Woman** (canon H9; no card). The ways in: the drift under the lane (H12), the passage behind the
+   linen (H11), the clerk's key, buying her debt, or walking her out the front door as the law. Then a train. What
+   follows is U5. Any night once Harlan has the badge and has heard of her.
+6. **The Assay.** The assayer knows the silver is failing and wants it printed; the mine's owner wants his book.
+   Harlan sees him to the Clarion, or to the train, or lets it stay buried. If the mine is dying, water is the only
+   thing left worth owning: the Baron's reason, sharpened. Plan D: day 19.
+7. **Sarge's Stripes.** Rourke is at supper in the hotel (proposal 3 above). The town drunk, who has a past with
+   him (P17), goes to face him. Harlan stands beside him, or walks him to the drunk tank for his own good. Small,
+   and it pays at the trestle. Plan D: the evening of day 15.
+8. **The Powder: the gun battle at the mine** ([`the-powder`](../missions/the-powder.md)). **A gun battle at the
+   mine, among its machinery, is D** (Sean, 2026-12-19: "we gotta have some sort of gun fight down there"; "Oh
+   yeah gun battle in the mine"); the rest is P. Harlan goes up for the trestle's bundles and the Baron's men are
+   there first, taking the powder. The mill is running; the engine lever is the player's; the crusher takes
+   whoever the fight puts in it, never by script; the last of them go down the hoist to the second level. Plan D:
+   day 21, before The Box that night. The mine's layout with it (Sean's lean): straight in, a hoist, then down.
+
 ## Sean's newest decisions (2026-11-17), which win over everything below
 
 1. No Law: the stranger is sat in the saloon, asks Harlan to sit with him, buys the drink, and they talk of the
