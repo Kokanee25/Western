@@ -643,7 +643,7 @@ func _stand_over() -> void:
 	# His word over Earl comes before the shot (Sean, 2026-11-29, #1362: "14 comes before 13").
 	if not _gloated:
 		_gloated = true
-		speak(victim, line("gloat"))
+		speak(victim, line("gloat"), cheater)  # (to Earl: not over a dead man, #2080)
 		_note("Cody: no law")
 	if state_t > float(_cody.get("aim_s", 0.6)) + float(_cody.get("gloat_s", 2.6)):
 		if _held_by_line():

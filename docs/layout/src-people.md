@@ -589,7 +589,7 @@ dead, or a town day turned since he was taken); Burial's mourners likewise. Folk
 `Events.overheard` (`tests/test_speech.gd` reads `src/` for it). `opts`: `tier`, `key` (the line's id), `needs`
 (the line's own, from its data), `to`, `heard` (Overheard's info: it goes out as `overheard`), `born` and `keep_s`,
 `pin` (a story's line, kept on screen over barks). The wrappers pass them on: `Act.speak` (scene, pinned, key
-`moment.<act>.<beat>`, the moment's `needs.<beat>`), `OutlawBrain.say` (`outlaw.<kind>`), `CivilianBrain.say`
+`moment.<act>.<beat>`, the moment's `needs.<beat>`, an optional `to`: the man the beat is at), `OutlawBrain.say` (`outlaw.<kind>`), `CivilianBrain.say`
 (`civ.<kind>`) and `say_line(text, opts)`, `CompanionBrain` (`joe.<kind>`), `HostageBrain`, `CardGame._say`
 (`card.<kind>`), `ValleyFolk.say_soon(man, text, opts)` (said on the physics frame, `born` stamped), the folk's
 `_later` rows (`[when, man, text, to or null, chat_m, opts]`), `Overheard.flush`, `TownDirection`, `DayOne`, `Notebook`.
@@ -615,8 +615,10 @@ dead, or a town day turned since he was taken); Burial's mourners likewise. Folk
   (`stopped()`). `Speech.on = false` (the soak's `--speech=off`) says everything as before #2056 and counts what
   would have been stopped: main's lines.
 - Needs in so far (#2070, #2075): the town's happenings and reactions, the overheard exchanges, the chat replies, the
-  manners answers, the room's answers and the round's thanks (said a beat later, at a man nothing checks again). Not yet:
-  the moments' and the brains' lines carry no `needs`; the hard-coded lists
+  manners answers, the room's answers and the round's thanks (said a beat later, at a man nothing checks again); the
+  moments' beats at a man (#2080: Joe's "Look at me" to Kett, "He's gone, ma'am", Cody's word over Earl) and Kett's
+  "they're dead, ain't they" (`crew_dead`, the cabin's source: the hideout's crew now, else `nojustice.crew`; with any
+  left `line_beat` gives `not_only_alive`, so the knife never waits on a refused line). Not yet: the brains' lines carry no `needs`; the hard-coded lists
   (`OutlawBrain.LINES`, `CivilianBrain.LINES`, the farmhouse's) aren't data; the acts with no SceneHold (the
   hideout, the funeral) don't `claim` their cast; the subtitles' own waiting list (`PlayerWounds._waiting`) is the
   player's screen, not a voice, and still shows a line late.
