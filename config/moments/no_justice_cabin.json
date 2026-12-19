@@ -51,6 +51,7 @@
   "dies_within_s": 120.0,
   "card_s": 8.0,
   "jail": {"_doc": "The arrest's way back: the card's metres from the shack to the jail at a horse's walk; then you on Main Street this far in front of the jail's door (its own space: x east from the west front corner, z south; the door at x 5.49 on the front wall), Kett and Joe by you; Kett at the door with you is jailed (the cells are a card). #2000: you within `near_m` of the door, Kett on his feet is walked on to it at `kett_in_mps` (you hold it for him), down you carry him; he's locked up once he's within `kett_door_m` of it.", "building": "jail", "door": [5.49, -0.6], "you": [5.49, -7.0], "kett": [6.6, -8.4], "joe": [4.1, -8.2], "near_m": 3.0, "kett_door_m": 1.0, "kett_in_mps": 1.0, "mps": 1.8, "kett_says_s": 4.0, "joe_says_s": 11.0},
+  "needs": {"_doc": "What a beat's line needs to be said at all (Speech's gate, #2056; Act.speak): beat -> needs.", "barred": {"armed": true}},
   "lines": {
     "joe_door_round": {"_doc": "#1865: Joe tells you where the door is when you're off the front (PROPOSED).", "any": ["Door's round the front. He's barred it.", "The front, Harlan. The door's in the middle."]},
     "joe_door": {"_doc": "#1865: in front but not at it (PROPOSED).", "any": ["There. The door. Put your boot to it."]},

@@ -135,6 +135,8 @@ func test_the_morning_after() -> void:
 	f._look = 0.0
 	await physics_frames(4)
 	check_eq(_lines_of("townsman"), ["You were sat right there at the table, they say. And you never moved."], "you were at the table")
+	# (His first line said out before his next: one thing at a time, Speech, #2056.)
+	await physics_frames(int(Speech.seconds_of("You were sat right there at the table, they say. And you never moved.") * 60.0) + 2)
 	f._spoke_at.clear()
 	f._look = 0.0
 	await physics_frames(4)

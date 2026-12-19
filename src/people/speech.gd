@@ -1,0 +1,352 @@
+class_name Speech
+## The one way anyone speaks (#2056): the gate and the director.
+##
+## Every system that makes a person say a line calls `Speech.say(speaker, text, opts)`; nothing else emits
+## `Events.spoke` or `Events.overheard` (tests/test_speech.gd reads the source for it, and `SpeechWatch`
+## catches one at run time).
+##
+## **The gate.** A line may declare what must be so when it's said (`needs`): in the line's own data (a town
+## script line's `needs`, a moment's beat `needs`) or by its key in `config/speech.json` (`needs`, the longest
+## key prefix that fits). Checked against the world at the moment it's spoken; false: not said, and written
+## down (`refused`) with the line, the speaker and the fact that failed. Under every line, whatever it
+## declares: the speaker is there, alive, awake and can speak (`voice: false` for a grunt, `awake: false`
+## for a groan in his sleep). An unknown need is false: never guess.
+##
+## **The director.** One owner of every voice, by a fixed order: a mission's scene > a reaction to violence
+## and wounds > the player's word and its answers > the town's happenings > ambient talk.
+##   - A scene's cast is the scene's: a man a SceneHold holds, one a scene claimed (`claim`), or one who's
+##     just said a scene's line says no happening's or ambient line (but the keys in `cast_keeps`).
+##   - One thing at a time: while he's saying a line, a line no higher isn't said (a scene's, a reaction's
+##     and an answer to you cut in on their own kind: the newest is what's happening; a cry of pain or
+##     fright, the keys in `cuts`, cuts anything; a system's next line cuts its own last, its gaps its own).
+##   - A line that waited past its moment (`born`, `keep_s`) is dropped, never said late.
+##
+## Cheap: a dictionary look-up and a few comparisons a line; nothing a frame.
+
+## Who's speaking for what, lowest first (the director's order).
+enum Tier { AMBIENT, HAPPENING, PLAYER, VIOLENCE, SCENE }
+const TIER_NAMES := ["ambient", "happening", "player", "violence", "scene"]
+
+const DATA_PATH := "res://config/speech.json"
+
+## Off: every line goes straight out as it did before #2056 (the soak's `--speech=off`, to count what the
+## gate and the director stop).
+static var on := true
+## Keep every line said in `said_log` and count by key (tests, the soak; SpeechWatch turns it on).
+static var keep_log := false
+## Every line said while `keep_log`: {t, who, key, tier, text, cut, wrong ("" or why the gate and the
+## director would have stopped it: only with `on` false)}.
+static var said_log: Array = []
+## Every line not said (always kept, the last `REFUSED_MAX`): {t, who, key, tier, text, why, fact}.
+static var refused: Array = []
+const REFUSED_MAX := 400
+## Counts since the last `clear`: said, and each reason a line wasn't.
+static var counts := {}
+## True only inside `say`'s own emit (SpeechWatch: a line that comes out with it false went round).
+static var passing := false
+
+static var _data := {}
+static var _needs_cache := {}
+## Speaker's instance id -> [until (s), tier, key].
+static var _voice := {}
+## Speaker's instance id -> the scene's until (s): he said a scene's line, or a scene claimed him (INF).
+static var _cast := {}
+## What Speech can't see itself, asked of who can: name -> Callable(want: Variant, speaker: Node, opts: Dictionary) -> bool.
+static var _sources := {}
+
+
+static func data() -> Dictionary:
+	if _data.is_empty():
+		var f := FileAccess.open(DATA_PATH, FileAccess.READ)
+		var d: Variant = JSON.parse_string(f.get_as_text()) if f != null else null
+		_data = d if d is Dictionary else {"needs": {}}
+	return _data
+
+
+## Seconds on the director's clock (physics frames: the same in a headless run flat out).
+static func now() -> float:
+	return float(Engine.get_physics_frames()) / float(Engine.physics_ticks_per_second)
+
+
+## A fresh world (GameReset.clear_world) or a test's start: nobody's mid-line, no cast, no log.
+static func clear() -> void:
+	_voice.clear()
+	_cast.clear()
+	_sources.clear()
+	said_log.clear()
+	refused.clear()
+	counts.clear()
+	passing = false
+
+
+## Everyone's finished his line (a jump of the clock: a night slept through, a test's next day).
+static func settle() -> void:
+	_voice.clear()
+
+
+## A fact Speech can't see for itself (`happening`, `quiet`): who knows it answers. One a name; the last wins.
+static func source(name: StringName, f: Callable) -> void:
+	_sources[name] = f
+
+
+## A scene takes these men's voices until `release` (the hideout, the funeral: scenes with no SceneHold).
+static func claim(men: Array) -> void:
+	for m: Variant in men:
+		if m is Node and is_instance_valid(m):
+			_cast[(m as Node).get_instance_id()] = INF
+
+
+static func release(men: Array) -> void:
+	for m: Variant in men:
+		if m is Node and is_instance_valid(m):
+			_cast.erase((m as Node).get_instance_id())
+
+
+## Is he a scene's now (held, claimed, or just spoke for one)?
+static func in_scene(man: Node) -> bool:
+	if man == null or not is_instance_valid(man):
+		return false
+	if now() < float(_cast.get(man.get_instance_id(), -INF)):
+		return true
+	return SceneHold.holding(man) != null
+
+
+## Is he mid-line (the director's count, with or without a face)?
+static func speaking(man: Node) -> bool:
+	if man == null or not is_instance_valid(man):
+		return false
+	var v: Variant = _voice.get(man.get_instance_id())
+	return v != null and now() < float(v[0])
+
+
+## How long a line takes to say (the director's count: words, not the mouth's plan).
+static func seconds_of(text: String) -> float:
+	var d: Dictionary = data().get("pace", {})
+	return float(d.get("base_s", 0.4)) + float(d.get("word_s", 0.3)) * text.split(" ", false).size()
+
+
+## What `key` needs, from config/speech.json: its own entry, else the longest prefix entry ("outlaw.call_").
+static func needs_of(key: String) -> Dictionary:
+	if key == "":
+		return {}
+	var hit: Variant = _needs_cache.get(key)
+	if hit != null:
+		return hit
+	var all: Dictionary = data().get("needs", {})
+	var out := {}
+	if all.has(key):
+		out = all[key]
+	else:
+		var best := ""
+		for k: String in all:
+			if k.length() > best.length() and (k.ends_with(".") or k.ends_with("_")) and key.begins_with(k):
+				best = k
+		if best != "":
+			out = all[best]
+	var own := TownScript.says_needs(key)  # (a town script line's own `needs`)
+	if not own.is_empty():
+		out = out.merged(own, true)
+	_needs_cache[key] = out
+	return out
+
+
+## A key's tier where the data gives one (`tiers`: "civ.shoved": "player"), else `dflt`.
+static func tier_of(key: String, dflt: int) -> int:
+	var t: Variant = (data().get("tiers", {}) as Dictionary).get(key)
+	return TIER_NAMES.find(String(t)) if t != null and TIER_NAMES.has(String(t)) else dflt
+
+
+## Say it, if it's true and his voice is free. `opts`:
+##   `tier` (Tier; AMBIENT), `key` (the line's id: "outlaw.surrender", a town script id, "moment.<act>.<beat>"),
+##   `needs` (the line's own, from its data; added to the key's), `to` (who it's said to),
+##   `heard` (Events.overheard's info: it goes out as overheard, not spoke),
+##   `born` (Speech.now() when it was wanted) and `keep_s` (how long it's worth saying; the tier's from data),
+##   `pin` (a story's line: kept on screen over the barks, #1953).
+## True if it was said.
+static func say(speaker: Node, text: String, opts: Dictionary = {}) -> bool:
+	if text == "" or speaker == null or not is_instance_valid(speaker):
+		return false
+	var tier := int(opts.get("tier", Tier.AMBIENT))
+	var key := String(opts.get("key", ""))
+	var id := speaker.get_instance_id()
+	var t := now()
+	# Would it be said? Off (the soak's count of what main says), it goes out all the same, marked.
+	var why := _why_not(speaker, tier, key, opts) if on or keep_log else ""
+	if why != "" and on:
+		_refuse(speaker, text, tier, key, why)
+		return false
+	var v: Variant = _voice.get(id)
+	var cut: bool = v != null and t < float(v[0])
+	_voice[id] = [t + seconds_of(text), tier, key]
+	if tier == Tier.SCENE and float(_cast.get(id, -INF)) != INF:
+		_cast[id] = t + float(data().get("scene_keeps_s", 12.0))
+	counts["said"] = int(counts.get("said", 0)) + 1
+	if cut:
+		counts["cut"] = int(counts.get("cut", 0)) + 1
+	if keep_log:
+		said_log.append({"t": t, "who": _id_of(speaker), "key": key, "tier": tier, "text": text, "cut": cut, "wrong": why})
+	var pinned: Object = null
+	if opts.get("pin", false):
+		pinned = _player_wounds(speaker)
+		if pinned != null:
+			pinned.set(&"pin_next_talk", true)
+	passing = true
+	if opts.has("heard"):
+		Events.overheard.emit(speaker, text, opts.heard)
+	else:
+		Events.spoke.emit(speaker, text)
+	passing = false
+	if pinned != null and is_instance_valid(pinned):
+		pinned.set(&"pin_next_talk", false)
+	return true
+
+
+## Would it be said now ("" yes; else why not)? The same check `say` makes, nothing changed.
+static func why_not(speaker: Node, opts: Dictionary = {}) -> String:
+	if speaker == null or not is_instance_valid(speaker):
+		return "gone"
+	return _why_not(speaker, int(opts.get("tier", Tier.AMBIENT)), String(opts.get("key", "")), opts)
+
+
+static func _why_not(speaker: Node, tier: int, key: String, opts: Dictionary) -> String:
+	var needs := needs_of(key)
+	var own: Variant = opts.get("needs")
+	if own is Dictionary and not (own as Dictionary).is_empty():
+		needs = needs.merged(own, true)
+	# The speaker himself: there, alive, awake, with a voice.
+	if speaker is HumanBody:
+		var man := speaker as HumanBody
+		if not man.is_inside_tree():
+			return "absent"
+		var p := man.physiology
+		if p != null:
+			if not p.alive:
+				return "dead"
+			if needs.get("awake", true) and not p.is_conscious():
+				return "out"
+			if needs.get("voice", true) and needs.get("awake", true) and not p.can_speak():
+				return "no_voice"
+	elif speaker is Node and not speaker.is_inside_tree():
+		return "absent"
+	# Its moment's gone.
+	if opts.has("born"):
+		var keep := float(opts.get("keep_s", (data().get("keep_s", {}) as Dictionary).get(TIER_NAMES[tier], 4.0)))
+		if now() - float(opts.born) > keep:
+			return "late"
+	# A scene's man says the scene's lines.
+	if tier <= Tier.HAPPENING and in_scene(speaker) and not _starts(key, "cast_keeps"):
+		return "cast"
+	# One thing at a time.
+	var v: Variant = _voice.get(speaker.get_instance_id())
+	if v != null and now() < float(v[0]):
+		var held := int(v[1])
+		# (His own system's next line is that system's timing: its gaps are its own, and the card table's or a
+		# brain's clock can run faster than this one. The director settles it between systems.)
+		var same: bool = tier == held and key != "" and key.get_slice(".", 0) == String(v[2]).get_slice(".", 0)
+		if (tier < held or (tier == held and tier < Tier.PLAYER and not same)) and not _starts(key, "cuts"):
+			return "busy"
+	# What the line itself needs.
+	for k: String in needs:
+		if k == "awake" or k == "voice":
+			continue
+		if not _holds(k, needs[k], speaker, opts):
+			return "needs:" + k
+	return ""
+
+
+## Does `key` begin with one of the data's `list` (`cast_keeps`, `cuts`)?
+static func _starts(key: String, list: String) -> bool:
+	if key == "":
+		return false
+	for k: Variant in data().get(list, []):
+		if key.begins_with(String(k)):
+			return true
+	return false
+
+
+## One need against the world, now. An unknown one is false.
+static func _holds(k: String, want: Variant, speaker: Node, opts: Dictionary) -> bool:
+	var man := speaker as HumanBody
+	match k:
+		"armed":  # a gun on him, drawn or not
+			return man != null and (man.held_gun != null) == bool(want)
+		"gun_out":
+			return man != null and man.gun_ready() == bool(want)
+		"loaded":  # rounds in it (his brain's count)
+			var b := man.get_node_or_null(^"Brain") if man != null else null
+			var r: Variant = b.get(&"rounds") if b != null else null
+			return r != null and (int(r) > 0) == bool(want)
+		"wounded":
+			return man != null and man.physiology != null and (man.physiology.wounds > 0) == bool(want)
+		"to":  # who it's said to: {alive, awake, within (m)}
+			return _person_holds(opts.get("to") as Node, want, speaker)
+		"player":  # Harlan: {alive, awake, within (m)}
+			var tree := speaker.get_tree() if speaker.is_inside_tree() else null
+			return _person_holds(tree.get_first_node_in_group(&"player") if tree != null else null, want, speaker)
+		"scene":  # a scene holding men somewhere
+			var any := false
+			for h: SceneHold in SceneHold.live:
+				if is_instance_valid(h) and h.on:
+					any = true
+					break
+			return any == bool(want)
+		"in_scene":  # he's a scene's himself
+			return in_scene(speaker) == bool(want)
+		"fact":  # the story's: {key: value}; `true` for any value set
+			for fk: String in (want as Dictionary):
+				var fv: Variant = (want as Dictionary)[fk]
+				if fv is bool:
+					if StoryState.has_fact(fk) != bool(fv):
+						return false
+				elif str(StoryState.get_fact(fk, "")) != str(fv):
+					return false
+			return true
+		_:
+			var f: Variant = _sources.get(StringName(k))
+			if f is Callable and (f as Callable).is_valid():
+				return bool((f as Callable).call(want, speaker, opts))
+			return false
+
+
+static func _person_holds(who: Node, want: Variant, speaker: Node) -> bool:
+	if who == null or not is_instance_valid(who) or not who.is_inside_tree():
+		return false
+	if not want is Dictionary:
+		return true
+	var w := want as Dictionary
+	var p: Variant = who.get(&"physiology")
+	if w.has("alive") and (p != null and bool(p.alive)) != bool(w.alive):
+		return false
+	if w.has("awake") and (p != null and bool(p.is_conscious())) != bool(w.awake):
+		return false
+	if w.has("within") and who is Node3D and speaker is Node3D:
+		if at_of(who).distance_to(at_of(speaker)) > float(w.within):
+			return false
+	return true
+
+
+## Where he is: his body (a man carried or fallen: his root can be far from it, #2007).
+static func at_of(n: Node) -> Vector3:
+	if n is HumanBody:
+		return FolkDayBook._body_at(n as HumanBody)
+	return (n as Node3D).global_position if n is Node3D else Vector3.INF
+
+
+static func _refuse(speaker: Node, text: String, tier: int, key: String, why: String) -> void:
+	counts[why] = int(counts.get(why, 0)) + 1
+	if refused.size() >= REFUSED_MAX:
+		refused.pop_front()
+	refused.append({"t": now(), "who": _id_of(speaker), "key": key, "tier": tier, "text": text, "why": why})
+
+
+static func _id_of(speaker: Node) -> String:
+	var pid: Variant = speaker.get(&"person_id")
+	return String(pid) if pid != null and String(pid) != "" else String(speaker.name)
+
+
+static func _player_wounds(speaker: Node) -> Object:
+	if not speaker.is_inside_tree():
+		return null
+	var p := speaker.get_tree().get_first_node_in_group(&"player")
+	var w: Variant = p.get(&"wounds") if p != null else null
+	return w if w is Object else null

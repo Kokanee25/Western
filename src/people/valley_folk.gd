@@ -287,6 +287,7 @@ func _ready() -> void:
 	overheard = Overheard.new(self, data.get("overheard", {}))
 	# What stops an exchange (#1293): a shot, your shout, one of its men saying something else.
 	Events.shot_fired.connect(_heard_shot)
+	Speech.source(&"quiet", speech_quiet)
 	Events.shouted.connect(_heard_shout)
 	Events.spoke.connect(_heard_spoke)
 	room = SaloonRoom.new(self, data.get("room", {}))
@@ -436,7 +437,7 @@ func _physics_process(delta: float) -> void:
 	_to_say = []
 	for x: Array in list:
 		if is_instance_valid(x[0]):
-			Events.spoke.emit(x[0], String(x[1]))
+			Speech.say(x[0], String(x[1]), x[2])
 
 
 func _process(delta: float) -> void:
@@ -641,7 +642,16 @@ static func block_key(b: Dictionary) -> String:
 	return FolkDayBook.block_key(b)
 
 func _heard_shot(at: Vector3, _dir: Vector3, _who: Node) -> void:
+	_shot_ran = _ran
 	daybook._heard_shot(at, _dir, _who)
+
+
+## When (`_ran`) the town last heard a shot; Speech's `quiet` need (#2056): none for that many seconds.
+var _shot_ran := -INF
+
+
+func speech_quiet(want: Variant, _speaker: Node, _opts: Dictionary) -> bool:
+	return _ran - _shot_ran >= float(want)
 
 func _heard_shout(who: Node, _kind: StringName) -> void:
 	daybook._heard_shout(who, _kind)
@@ -649,8 +659,8 @@ func _heard_shout(who: Node, _kind: StringName) -> void:
 func _heard_spoke(who: Node, _text: String) -> void:
 	daybook._heard_spoke(who, _text)
 
-func say_soon(man: HumanBody, text: String) -> void:
-	daybook.say_soon(man, text)
+func say_soon(man: HumanBody, text: String, opts: Dictionary = {}) -> void:
+	daybook.say_soon(man, text, opts)
 
 func _away_step(id: StringName, man: HumanBody, p: Dictionary) -> void:
 	daybook._away_step(id, man, p)

@@ -218,6 +218,7 @@ func test_seen_and_answered_by_who_he_is_kept_and_refused_through_a_save_and_the
 	# The next night: sat with him, you're refused, in his words, and not dealt in.
 	var clock := valley.get_node(^"DayCycle") as DayCycle
 	clock.day += 1
+	Speech.settle()  # (a day on with no frame run: nobody's still mid-line from last night, #2056)
 	check_eq(valley.folk.refuses_you([String(catcher.person_id)]), [String(catcher.person_id)], "the next day too")
 	from = said.size()
 	did.clear()

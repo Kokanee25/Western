@@ -71,6 +71,10 @@ static func band_for_loss(loss: float, bands: Dictionary = BANDS) -> String:
 
 ## The beat's next line for this band (`lines.<beat>.<band>`, else `lines.<beat>.any`); "" if none.
 ## A list is said in turn and its last line kept; a string is the line.
+## A line's text -> the beat it's of (`speak`: the line's key and its `needs`).
+var _beat_of := {}
+
+
 func line(beat: String, band := "any") -> String:
 	var all: Dictionary = data.get("lines", {})
 	var by: Variant = all.get(beat, {})
@@ -82,7 +86,10 @@ func line(beat: String, band := "any") -> String:
 		var k := "%s.%s" % [beat, band]
 		var i := mini(int(_said.get(k, 0)), arr.size() - 1)
 		_said[k] = i + 1
+		_beat_of[String(arr[i])] = beat
 		return String(arr[i])
+	if String(l) != "":
+		_beat_of[String(l)] = beat
 	return String(l)
 
 
@@ -121,12 +128,14 @@ func again_done(beat: String) -> void:
 ## A man says it (his mouth, FaceSpeech; the subtitle, PlayerWounds; DeedWatch hears it).
 func speak(man: Node, text: String) -> void:
 	if text != "" and man != null and is_instance_valid(man):
-		var p := player()
-		if p and p.wounds:
-			p.wounds.pin_next_talk = true  # (the story's own line: kept over barks, #1953)
-		Events.spoke.emit(man, text)
-		if p and p.wounds:
-			p.wounds.pin_next_talk = false
+		# The scene's own line (Speech: the director's top; `pin`: kept on screen over barks, #1953), with
+		# what its beat needs (the moment's data, `needs.<beat>`).
+		var beat := String(_beat_of.get(text, ""))
+		var o := {"tier": Speech.Tier.SCENE, "pin": true, "key": "moment.%s.%s" % [moment_name, beat] if beat != "" else "moment.%s" % moment_name}
+		var needs: Variant = (data.get("needs", {}) as Dictionary).get(beat) if beat != "" else null
+		if needs is Dictionary:
+			o["needs"] = needs
+		Speech.say(man, text, o)
 
 
 ## A line on screen for the player (what a key does here): up at least as long as it takes to read

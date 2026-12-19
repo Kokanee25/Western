@@ -27,17 +27,22 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   again on a stall (`Stalls`, `Act.again`); the town's word (`TownDirection`: the foreman's man at dusk, the doctor at
   sundown, the barkeep closing). Open: the stand-off (#1887). Traps: an again-line is `lines.<beat>_again`; R11 (no townsman says Harlan's name).
 - **No Justice: steps 1-4 done** (#843; LAYOUT "src/missions"; bridge `moment <m> set_up=1`): camp, hideout, cabin;
-  Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. Every ending closes (#1848). **The arrest** (#1876):
-  bound, led out, the horses, the ride, the cell. Wounds (#1957-#1980, `WoundAid`); walk and carry (#1987-#2007).
+  Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. The arrest (#1876), wounds (`WoundAid`), walk and carry.
   The screen against what's so (#2010-#2057: `test_no_justice_{screen_truth,screen_says,down_truth,out_cold}.gd`).
   Open: the next playtest must get Joe knocked down (untested); a burst door still in the way (pushed back, #2057,
-  unseen in a game); C8; words PROPOSED. After slice: stacked/late/short lines and repeats, Kett's "they're dead,
-  ain't they" with his men alive, the brow line's wording, kick hint flicker, no shot at an unarmed deputy, Joe
-  shooting downed men, the dynamite's ~12 m throw.
+  unseen in a game); C8; words PROPOSED. After slice: Kett's "they're dead, ain't they" with his men alive (a `needs`
+  for #2070), the brow line, kick hint flicker, no shot at an unarmed deputy, Joe shooting downed men, the ~12 m throw.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
   prisoner (meta `no_let_go`). Lines PROPOSED.
+- **Speech** (#2056; `Speech`, `SpeechWatch`, `config/speech.json`; LAYOUT "src/people"): every line goes through
+  `Speech.say` (the gate: the speaker there, alive, awake, and the line's `needs`; the director: scene > violence >
+  your word > happenings > ambient, one thing at a time, a scene's cast the scene's, late lines dropped). The soak
+  reports the lines (`--speech=off`: as before). Open (#2070): most lines have no `needs` yet; the hideout and the
+  funeral don't `claim` their cast. Traps: a new speaking path calls `Speech.say` with a tier and a key
+  (`test_speech.gd` fails an emit of the signals); a line not said is in `Speech.refused` with why; a test forcing
+  two lines from one man in a few frames loses the second (wait `Speech.seconds_of`, or `Speech.settle()`).
 - **Small happenings** (#993, #2038; `TownHappenings`, `TownTrouble`, `QuickWord`; LAYOUT "src/people"): a dispute, a
   theft, pestering at the bar, a fist fight (at most two an evening); T the quick word, the man's answer from his mind.
   Trap: they stand aside (`stand_aside`) for any scene, No Law's first night and a sleep; G sat at cards is the table's.
@@ -60,24 +65,16 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   A key's hint: its own line under the talk (#1985). Ctrl+T's fast clock stops at a story's start (#1985); plain T is
   the quick word (#2038, exact match).
 - **Guns carried on the move** (#1885; `GunCarry`, `config/gun_carry.json`). **Locomotion** (#1911-#1961;
-  `docs/briefs/locomotion.md`, `config/locomotion.tres`): seven layers, 1-5 first pass; round 4's blind A-D presets
-  (`experiments/locomotion/presets/`, Ctrl+6 cycles them). Open: Sean picks (`round4_key.json`), film 1, a jog key.
+  `docs/briefs/locomotion.md`): round 4's blind A-D presets (Ctrl+6). Open: Sean picks (`round4_key.json`), film 1, a jog key.
 - **Never stuck behind a man** (#1939; `PlayerGiveWay`, `config/give_way.json`; LAYOUT "src/player"): men stood in your
-  path step aside (a doorway: back out), you squeeze round a man at 0.6 pace, a held-forward nudge (no `shove` deed;
-  the third in 90 s `rude`). Open: a walking man isn't stopped for you; numbers and grumbles PROPOSED.
-- **Doors** (#1883, #1995; `Doors`, `DoorLeaf`, `config/doors.json`): leaves swing, lock by hours, save; E opens/shuts;
-  the jail's gate and cells iron (`cells` key); a leaf under 45° is ajar (`Doors.ajar`: E and folk open it); a leaf you
-  open into you steps you back (#2016). Open: keys can't be taken; saloon B's corner pair isn't a leaf.
-- **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`): one crack that grows; only the hold breaks; a
-  dressed board split through tears its baize. Open: the recordings. Trap: `wait` counts frames.
-- **A shot board's look** (#2020, `CarvedSkin`): own mesh, texels, baize, the hole cut out, raw wood inside (`raw_cut`).
-  Open: a turned member's hole walls are its box's; a shot and a split each redraw from its own first mesh.
-- **Falling on furniture** (#1962; `KitProp.take_landing`, `test_fall_on_furniture`): by how hard he lands (chair breaks
-  by ~4 m/s; card table cracks, splits and tears ~3, smashes 4.5+). Trap: Jolt's contact impulses read ~2x.
+  path step aside, you squeeze round, a held-forward nudge. Open: a walking man isn't stopped for you; numbers PROPOSED.
+- **Doors** (#1883, #1995; `Doors`, `DoorLeaf`, `config/doors.json`): leaves swing, lock by hours, save; a leaf under
+  45° is ajar (`Doors.ajar`). Open: keys can't be taken; saloon B's corner pair isn't a leaf.
+- **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: the recordings. Trap: `wait` counts frames.
+- **A shot board's look** (#2020, `CarvedSkin`). Open: a turned member's hole walls are its box's.
+- **Falling on furniture** (#1962; `KitProp.take_landing`, `test_fall_on_furniture`). Trap: Jolt's contact impulses read ~2x.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
-  #1970: Earl dead while the carry's on is `earl_died_carrying`/`earl_dead_door` (no sleep till laid or left).
-  #2001: the death at Doc's "gone" (`nolaw.gone_told`), the funeral at his word (`funeral_told`), `lay_asked`.
   Open: the blind run to the funeral (stalls on the T clock at x180, #1873); no entry for the sheriff's clue.
 - **A load (#2001, #2016):** nothing starts while `SaveGame.load_waits()`; a scene takes the living actor
   (`FolkRoster._take_live`); a scene's E is never the bed's (`PlayerSleep.scene_has_e`). Saves: `tests/saves/`.

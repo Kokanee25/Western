@@ -13,7 +13,8 @@
     "test_test_shards.gd",
     "test_test_map.gd",
     "test_docs_size.gd",
-    "test_old_street_guard.gd"
+    "test_old_street_guard.gd",
+    "test_speech.gd"
   ],
   "groups": {
     "canary": [

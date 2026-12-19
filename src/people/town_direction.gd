@@ -70,7 +70,7 @@ func _say(man: Node, beat: String, text: String) -> void:
 	if text == "" or man == null or not is_instance_valid(man):
 		return
 	said.append([beat, text])
-	Events.spoke.emit(man, text)
+	Speech.say(man, text, {"tier": Speech.Tier.SCENE, "key": "direction." + beat})
 
 
 func _can_talk(man: HumanBody) -> bool:

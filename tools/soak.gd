@@ -88,6 +88,8 @@ var _tour: Array[Vector2] = []
 var _tour_s := 0.0
 const TOUR_SPEED := 15.0  # m/s, a gallop
 var _every := 0.0
+var _speech_off := false
+var _lines: RefCounted
 
 
 func _initialize() -> void:
@@ -104,11 +106,16 @@ func _initialize() -> void:
 			_hang_at = float(a.substr(10))
 		elif a.begins_with("--seed="):  # the soak's own picks (who fights, what burns); the nightly's 1882
 			soak_seed = int(a.substr(7))
+		elif a == "--speech=off":  # every line as before #2056 (the gate and the director only counting)
+			_speech_off = true
 	OS.add_logger(_catcher)
 	_rng.seed = soak_seed
 	root.get_node(^"Settings").autosave = false
 	_main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(_main)
+	# Every line that's said, judged (#2056, SpeechWatch): loaded, not named (a -s script).
+	load("res://src/people/speech.gd").on = not _speech_off
+	_lines = load("res://src/people/speech_watch.gd").new()
 	await process_frame
 	await process_frame
 	OB = load("res://src/bodies/outlaw_brain.gd")
@@ -495,6 +502,9 @@ func _finish() -> void:
 	var cache_limit: int = load("res://src/structures/member_mesh.gd").CACHE_LIMIT
 	if not _windows.is_empty() and int(_windows[-1].mesh_cache) > cache_limit:
 		_problem("mesh cache", "%d sizes, past its %d" % [_windows[-1].mesh_cache, cache_limit])
+	# The lines (#2056): none round the director, none by the dead, a man out cold or one not there.
+	for f: Array in _lines.call(&"faults"):
+		_problem("lines", "%s: %s (%s) \"%s\"" % f)
 	var ok := _problems.is_empty()
 	DirAccess.make_dir_recursive_absolute(_out)
 	var md := "# Soak (%s): %s\n\n%.0f minutes of game time, %s.\n\n" % ["the valley" if _valley else "the town", "passed" if ok else "FAILED", _minutes, load("res://src/debug/debug_overlay.gd").build_label()]
@@ -514,12 +524,13 @@ func _finish() -> void:
 	grew.sort_custom(func(a, b): return a[0] > b[0])
 	for g: Array in grew.slice(0, 8):
 		md += "- %s: %+d (%d now)\n" % [g[1], g[0], _kinds_last[g[1]]]
+	md += "\n" + String(_lines.call(&"report_md"))
 	md += "\n## What happened\n\n" + "\n".join(_happened.map(func(h: String) -> String: return "- " + h)) + "\n"
 	var f := FileAccess.open(_out.path_join("soak.md"), FileAccess.WRITE)
 	f.store_string(md)
 	f = FileAccess.open(_out.path_join("soak.json"), FileAccess.WRITE)
 	f.store_string(JSON.stringify({"ok": ok, "problems": _problems, "windows": _windows, "happened": _happened,
-			"world": "valley" if _valley else "town"}, "  "))
+			"world": "valley" if _valley else "town", "lines": _lines.call(&"report")}, "  "))
 	print(md)
 	# Its work waited for first (#435); loaded, not named: a -s script compiles before the autoloads.
 	load("res://src/main/game_quit.gd").quit(self, 0 if ok else 1)
