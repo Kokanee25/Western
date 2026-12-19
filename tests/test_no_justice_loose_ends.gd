@@ -218,7 +218,7 @@ func test_joe_down_in_the_fight_is_said_and_e_gets_him_up() -> void:
 	check(not _shown_has("Joe's down"), "a second down: not yet")
 	for i in 120:
 		m._joe_aid_step(p, dt)
-	check(_shown_has("Joe's down"), "down a moment, you by him: said (%s)" % [shown.slice(-2)])
+	check(_shown_has("Joe's out cold"), "down a moment, you by him: said (%s)" % [shown.slice(-2)])
 	var at := (joe.parts.get(m.joe_wound()) as Node3D).global_position
 	_put(Vector3(at.x + 0.8, joe.global_position.y, at.z))
 	await physics_frames(2)
