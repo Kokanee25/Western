@@ -9,19 +9,8 @@ extends Node
 
 signal freed
 
-const LINES := {
-	&"help": ["Help! In here! They've got me tied!", "Señor! In here! Help me!", "In the back room! Help!"],
-	&"quiet": ["Quiet... the one by the door's watching.", "Careful, señor. There's more of them."],
-	&"freed": ["Gracias. Get me out of here.", "God bless you. Go, I'm behind you."],
-	&"flinch": ["¡Dios!", "Ay—!"],
-	&"stay": ["Wait— wait for me!", "Don't leave me here!"],
-	&"safe": ["Thank God. Thank God.", "I owe you my life, señor."],
-	&"warn_kitchen": ["One in the kitchen!", "Careful, the kitchen! There's one there!"],
-	&"warn_front_room": ["In the front room! By the stove!", "There's one in the front room!"],
-	&"warn_bedroom": ["Behind you, in here!", "The one in here—watch him!"],
-	&"warn_loft": ["Up in the loft!", "One went up the ladder!"],
-	&"warn_outside": ["One went outside!", "There's one out in the yard!"],
-}
+## His lines (config/farm_lines.json's `hostage`, #2089: the lines are data).
+static var LINES: Dictionary = Speech.kinds_from("res://config/farm_lines.json", "hostage")
 
 ## The arms of a man sat back in his chair turned to where `hands_bound` has them (behind him), as
 ## offsets on `sit_back` (HumanBody.POSES): tied round the chair's back.

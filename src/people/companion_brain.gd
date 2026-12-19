@@ -256,10 +256,10 @@ func told(by: Node3D) -> String:
 
 # --- Never against you ------------------------------------------------------------------------
 
-func _provoked(by: Node, close := true) -> void:
+func _provoked(by: Node, close := true, hit := false) -> void:
 	if by == leader and not turned:
 		return
-	super._provoked(by, close)
+	super._provoked(by, close, hit)
 
 
 func _on_deed(actor: Node, kind: StringName, deed_target: Node, at: Vector3) -> void:
@@ -1148,7 +1148,7 @@ const BRAIN_AGAIN := 25.0
 
 
 ## The gang brain's own moments (`say`), his way: only the few in `brain_lines`.
-func say(kind: StringName, _about_name := "", force := false) -> void:
+func say(kind: StringName, _about_name := "", force := false, _to: Node = null) -> void:
 	var lines: Array = (data.brain_lines as Dictionary).get(String(kind), [])
 	if lines.is_empty() or not body.physiology.can_speak():
 		return
