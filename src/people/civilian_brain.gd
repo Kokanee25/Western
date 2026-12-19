@@ -1278,7 +1278,9 @@ func _bit_step(delta: float) -> void:
 	if bit.has("say") and not bit.get("said", false) and t >= float(bit.get("say_at", 0.0)):
 		bit["said"] = true
 		var o := {"key": String(bit.get("line", ""))}
-		if lk is Node and is_instance_valid(lk):
+		# (Validity before `is`: the man looked at can be freed under the bit, taken off the street
+		# or in by the undertaker, and `is` on a freed instance is a script error, #2080.)
+		if lk != null and is_instance_valid(lk) and lk is Node:
 			o["to"] = lk  # (the man he looks at is the man it's said to: room.answer, room.heckle, #2075)
 		say_line(String(bit.say), o)
 	if bit.has("mark") and not bit.get("marked", false) and t >= float(bit.get("mark_t", 0.0)):

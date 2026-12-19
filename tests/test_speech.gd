@@ -264,6 +264,26 @@ func test_the_bar_the_room_and_the_talk_need_who_theyre_at() -> void:
 	check(Speech.say(a, t, {"key": "chat.girl.earl"}), "Earl at Doc's: said")
 
 
+## The red of 12-19 (#2080): a talk bit looking at a man freed under it (taken in by the undertaker)
+## must say its line to nobody, not raise a script error on the freed man.
+func test_a_bit_at_a_man_freed_under_it_still_runs() -> void:
+	var a := _man(&"speech_a", false)
+	var brain := CivilianBrain.new()
+	brain.name = "Brain"
+	a.add_child(brain)
+	var b := _man(&"speech_b")
+	b.position = Vector3(2, 0, 0)
+	await physics_frames(2)
+	brain.start_bit({"what": &"nod", "for": 1.0, "look": b, "say": "That so.", "line": "room.answer", "say_at": 0.3})
+	men.erase(b)
+	b.free()
+	for i in 3:
+		brain._bit_step(0.2)  # (stepped as his chore steps it: past say_at, with the man gone)
+	check(bool(brain.bit.get("said", false)), "the bit ran on past its line")
+	brain._bit_step(1.0)
+	check(brain.bit.is_empty(), "and ended")
+
+
 func test_the_directors_order() -> void:
 	var a := _man(&"speech_a")
 	await physics_frames(2)
