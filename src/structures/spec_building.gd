@@ -2892,10 +2892,13 @@ func _rafter_roof() -> void:
 		# specks of sky, #867).
 		var tight := bool(spec.levels.get("roof_tight", false))
 		var roof_gap := 0.0 if tight else 0.003
+		# (tight, on to the ridge: laid on the rafters' tops, the last board stopped rf * sin short of the middle each
+		# side, a slit of sky along the ridge from inside, the barber's room, #2060)
+		var reach := slope + (float(rf[1]) * tan(ang) if tight else 0.0)
 		var step := float((spec.get("shakes", {}) as Dictionary).get("skip", 0.15))
-		while s < slope - 0.02:
+		while s < reach - 0.02:
 			# (tight, a board fills its row: the church's open nave saw the sky between them, #1203)
-			var bw := minf(step if tight and not spec.has("shakes") else 0.145, slope - s)
+			var bw := minf(step if tight and not spec.has("shakes") else 0.145, reach - s)
 			var sa := s - over  # along the slope from the wall's face
 			var spans: Array = [[r0, r1]]
 			for hl: Dictionary in holes:
