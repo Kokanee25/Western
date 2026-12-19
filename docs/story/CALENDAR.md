@@ -174,15 +174,15 @@ ACT I
 ACT II
  8 We  5       Buried Alive.
  9 Th  6       The Mentor: sticks, lessons.
-10 Fr  7       The stage held up / the bounty.
+10 Fr  7       No Ticket (the Opera House).
 11 Sa  8       The farmhouse (she isn't at the
                store). Payday: Cody walks back
                in and is arrested.
 12 Su  9       Night: the Water Tower.
 13 Mo 10       Cody's train. The small fights.
-               Night: six horses at the ford.
-14 Tu 11       The Kid wants out / Dry Creek.
-15 We 12       Rourke's supper at the hotel.
+               Night: the Magazine.
+14 Tu 11       Dry Creek.
+15 We 12       Rourke's supper; Sarge's Stripes.
                Night: lanterns on the fill.
 ACT III
 16 Th 13 ○     Hell on Wheels 12:30.
@@ -191,10 +191,10 @@ ACT III
 ACT IV
 18 Sa 15       The burials 15:00.
                Night: the Balcony Ambush.
-19 Su 16       Joe (or the miner) pitches the coach.
-20 Mo 17       The Baron's Shipment.
-21 Tu 18       The papers read. Bundles from the
-               miner. (The bank, if they're lost.)
+19 Su 16       The Assay. The coach is pitched.
+20 Mo 17       The Baron's Shipment; the papers read.
+21 Tu 18       The Powder: the gun battle at the
+               mine. Night: The Box.
 22 We 19       The charges set on the trestle.
 23 Th 20       The Bridge Is Out 12:30.
 24 Fr 21       The Sap dug by night.
@@ -210,7 +210,10 @@ comes back on the second payday, after the rope, so Act II ends with the witness
 sheriff dies on a Thursday, so the pay train and the Clarion come in on the day the town loses him.
 **What it costs:** night one isn't a payday. Day 4 is long (No Justice, then payday). Earl is buried
 at 15:00 on day 4 while Harlan is in the hills: nobody comes, as proposed.
-**Still floating** (any free evening, or after the slice): the Opera House, Fever House, the Dust
+**Added 2026-12-19** (MISSIONS, "Eight more mission ideas"; Sean: "those sound good"): days 10, 13, 14, 15, 19
+and 21 now hold new missions; the six horses at the ford stay an appointment (the same night as the Magazine).
+**Still floating** (any free evening, or after the slice): the Held Woman, the stage held up, the bounty, the
+Kid wants out, Fever House, the Dust
 Storm, the Cattle Drive, the Night Meeting, the Railhead, the Bank Robbery.
 **A player who is slower** slips whole weeks, not days: the train and the floor wait for a Thursday.
 

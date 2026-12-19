@@ -55,6 +55,9 @@ From `sources/inventory_2026-11-09.md` (Sean's "tentative mission layout").
 
 ## Where on the map
 
+- PROPOSED (Sean's lean, 2026-12-19: "it's built a hoist - so maybe it's straight in and then down"): inside the adit a
+  hoist room and a shaft to the second level, where the men are trapped; the hoist is the way down. See `the-powder.md`.
+
 - DECIDED place (`valley.json`): `mine` (-1720, -790), pad y 79, "a separate uphill property on a
   reachable foothill bench ... a hoist-less adit mine (no head frame needed)"; `ore_works` (-1530,
   -275), y 24.3; `powder_magazine` (-1800, -850), PROPOSED.
