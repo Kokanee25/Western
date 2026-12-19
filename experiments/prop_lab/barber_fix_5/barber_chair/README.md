@@ -1,1 +1,1 @@
-Replaced the footstool cushion and lower step with a walnut box topped by an 18 mm board and 1 mm folded brass sheet, with 30 domed tacks, tarnished edges, shallow dents and two polished boot marks. The `footstool` mesh now has 2,144 triangles.
+Replaced the cushion and lower step with a walnut box, an 18 mm lid and 1 mm folded brass sheet held by 30 domed tacks. Two boot marks polish the dented brass. The walnut shows rubbed corners, chips and scratches along the front, grime under the lip and scuffed feet. The `footstool` mesh has 2,144 triangles.
