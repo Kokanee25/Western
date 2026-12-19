@@ -32,7 +32,11 @@ Use `Stage07` in the last command for the seated routine. The stage folders also
 
 ## Jacket and bedside projects
 
-For the jacket studies, place the two original GLBs in the assets folder of each stage as described in the Stage 13 notes. Keep Stage 12 alongside Stage 13 for the comparison and rebake. The two wool.bin files contain separate takes.
+For the jacket studies, place the two original GLBs in the assets folder of each stage as described in the Stage 13 notes. Keep Stage 12 alongside Stage 13 for the comparison and rebake. Each take is stored in seven binary parts. The Windows play launchers restore their own wool.bin on first use. Before opening these projects directly in Godot or running the Python tools, run the following from the repository root in PowerShell. It checks each restored file against its original SHA-256 and leaves any existing bake alone.
+
+~~~powershell
+./experiments/occidental_stage/Restore-Motion.ps1
+~~~
 
 For the two bedside projects, make the game's assets folder available under each project. From the root of a local Windows checkout with the game assets present, run the following once.
 

@@ -1,5 +1,6 @@
 param([string]$OutputDir='.')
 $ErrorActionPreference='Stop'
+if (Test-Path "$PSScriptRoot/../Restore-Motion.ps1") { & "$PSScriptRoot/../Restore-Motion.ps1" }
 Push-Location $PSScriptRoot
 try {
     $engine='..\Gore01\engine\Godot_v4.8-stable_win64_console.exe'

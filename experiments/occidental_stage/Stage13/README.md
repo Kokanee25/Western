@@ -2,6 +2,8 @@
 
 Start with **Walnut-Compare.mp4**. Both sides use the same T1 performance, V33 cut and shoulder camera. The left side shows Stage 12 and the right shows Stage 13. The comparison and **Walnut-Shoulder.mp4** play frames 35–133 at 40% speed. **Walnut-Performance.mp4** shows the full take at 30 fps.
 
+The GitHub checkout stores the baked motion in seven parts under `motion/`. The Windows launcher restores the cache on first use. For direct Godot playback or analysis, run `../Restore-Motion.ps1` in PowerShell from this folder first.
+
 ## Live review
 
 Launch **Play-Stage13.cmd** or open this folder in Godot 4.8. Press C for the shoulder view, Space to pause, Right to advance one tick, S to slow down, R to replay and Escape to exit. Left drag orbits and the wheel zooms. Press C again to leave manual orbit.

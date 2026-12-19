@@ -2,6 +2,8 @@
 
 **Walnut-Performance.mp4** runs the full jacket removal at normal speed. **Walnut-Compare.mp4** pairs the Stage 11 sleeve and the Stage 12 revision at half speed. The view follows the right elbow in both takes. **Walnut-Elbow.mp4** shows the new close-up on its own.
 
+The GitHub checkout stores the baked motion in seven parts under `motion/`. The Windows launcher restores the cache on first use. For direct Godot playback or analysis, run `../Restore-Motion.ps1` in PowerShell from this folder first.
+
 ## Live inspection
 
 Run **Play-Stage12.cmd** on Windows or open this project in Godot 4.8. C switches between the performance and elbow cameras. Left drag orbits, the wheel zooms, Space pauses and Right advances 1/30 second. S slows playback, R replays and Escape exits. Use the arrow at the lapel pull and the shrug to see how the folds gather.

@@ -2,6 +2,7 @@ param([string]$Python="$HOME/projects/coat-runtime/Scripts/python.exe",[switch]$
 $ErrorActionPreference='Stop'
 $original=$env:OPENBLAS_NUM_THREADS
 $omp=$env:OMP_NUM_THREADS
+if (Test-Path "$PSScriptRoot/../Restore-Motion.ps1") { & "$PSScriptRoot/../Restore-Motion.ps1" -Stage Stage12 }
 Push-Location $PSScriptRoot
 try {
     if (!(Test-Path ../Stage12/wool.bin)) {throw 'Keep the original Stage12 folder alongside Stage13 to rebuild.'}
