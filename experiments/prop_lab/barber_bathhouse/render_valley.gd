@@ -78,6 +78,8 @@ const IN_BUILDING_VIEWS := {
 	# underside (its soot).
 	"footstool_low": [Vector3(5.55, 0.55, 2.35), Vector3(5.05, 0.15, 1.8)],
 	"boiler_low": [Vector3(4.6, 0.5, 10.3), Vector3(2.9, 1.0, 11.6)],
+	# (#2077) Close on the first chair's front: the arms' fronts, the seat's edge and the footstool's brass top.
+	"chair_close": [Vector3(5.5, 1.15, 1.45), Vector3(4.85, 0.5, 1.85)],
 }
 const IN_BUILDING_MUG_Y := 1.4
 ## On the cases' marble (0.8615 m over the floor), the plan's, mirrored.

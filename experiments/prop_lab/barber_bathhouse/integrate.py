@@ -6,8 +6,8 @@
 Reads ChatGPT's hand-over straight from git (`--ref`: the one commit on `art/barber-bathhouse-1882`,
 2026-12-18; its .blend sources, LODs, previews and picture inserts stay there, not in main; the fix batch's
 four, #2055, from FIX_REF on `chatgpt/barber-fix-1`: `git fetch origin art/barber-bathhouse-1882
-chatgpt/barber-fix-1 chatgpt/barber-fix-2 chatgpt/barber-fix-3 chatgpt/barber-fix-4` first; the look fix's six, #2062, take only their maps
-from LOOK_REF, three of them, #2066, from BOILER_REF, and two, #2071, from PLUSH_REF)
+chatgpt/barber-fix-1 chatgpt/barber-fix-2 chatgpt/barber-fix-3 chatgpt/barber-fix-4 chatgpt/barber-fix-5` first; the look fix's six, #2062, take only their maps
+from LOOK_REF, three of them, #2066, from BOILER_REF, two, #2071, from PLUSH_REF; the chair's model and maps, #2077, from CHAIR_REF)
 and writes,
 for each prop in PROPS:
 - `assets/props/models/<id>.glb`: ChatGPT's LOD0 GLB with its embedded maps taken out (the images point
@@ -57,6 +57,10 @@ BOILER_PROPS = ("bath_heater", "barber_chair", "dressing_case")
 PLUSH_REF = "9b12e920"
 PLUSH_DIR = "experiments/prop_lab/barber_fix_4"
 PLUSH_PROPS = ("barber_chair", "bath_heater")
+# The brass footstool (#2077): the chair's model and maps on chatgpt/barber-fix-5 (its `footstool` mesh remade: a
+# walnut box with a tacked brass-sheet top, its bounds and grain tag as before; every other mesh unchanged).
+CHAIR_REF = "62bc82cc"
+CHAIR_DIR = "experiments/prop_lab/barber_fix_5"
 
 # Per prop: ChatGPT's folder, kit fields, and per mesh: (kind, role, extra). A mesh not listed is dress on
 # the member named by DRESS_ON. "wood" on a member overrides the prop's.
@@ -440,7 +444,8 @@ def outputs(ref: str):
         if kid == "barber_clock":
             glb = git_bytes(ref, "assets/props/models/barber_clock.glb")
         else:
-            glb = git_bytes(spec.get("ref", ref), f"{spec.get('dir', SRC_DIR)}/{src}/{src}.glb")
+            glb_ref, glb_dir = (CHAIR_REF, CHAIR_DIR) if kid == "barber_chair" else (spec.get("ref", ref), spec.get("dir", SRC_DIR))
+            glb = git_bytes(glb_ref, f"{glb_dir}/{src}/{src}.glb")
         j, binbuf = read_glb(glb)
         files[MODELS / f"{kid}.glb"] = strip_images(glb, kid)
         maps_ref, maps_dir = (LOOK_REF, LOOK_DIR) if kid in LOOK_PROPS else (spec.get("ref", ref), spec.get("dir", SRC_DIR))
@@ -448,6 +453,8 @@ def outputs(ref: str):
             maps_ref, maps_dir = BOILER_REF, BOILER_DIR
         if kid in PLUSH_PROPS:
             maps_ref, maps_dir = PLUSH_REF, PLUSH_DIR
+        if kid == "barber_chair":
+            maps_ref, maps_dir = CHAIR_REF, CHAIR_DIR
         for m in ("albedo", "orm"):
             files[MODELS / f"{kid}_{m}.png"] = git_bytes(maps_ref, f"{maps_dir}/{src}/{src}_{m}.png")
         if make is None:
