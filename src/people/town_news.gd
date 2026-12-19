@@ -1202,6 +1202,17 @@ func known_down(whom: StringName) -> bool:
 	return false
 
 
+## Does `pid` know `whom` is dead (#1991: a mourner mourns, and a man speaks of, only a death he knows of):
+## a version of his death that holds him dead (saw him, found him, or was told).
+func knows_dead(pid: StringName, whom: StringName) -> bool:
+	for r: Dictionary in records:
+		if r.whom == whom:
+			var v := version_of(pid, int(r.id))
+			if not v.is_empty() and v.dead:
+				return true
+	return false
+
+
 # --- What he says of it -----------------------------------------------------------------------------
 
 ## Proper names the town uses (the rest by what they do: "the storekeeper").
