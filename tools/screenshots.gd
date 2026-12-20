@@ -15,7 +15,8 @@ extends SceneTree
 ## (ShotMatch.model's default). Untyped where it names game classes: -s scripts compile before the
 ## autoloads exist.
 ##
-## A view: [name, hour, lot, camera, look at, fov, setup]. `lot` is a valley lot or place with a spec
+## A view: [name, hour, lot, camera, look at, fov, setup(, region)]: `region` (`lot,radius`, #2081) loads that view
+## in its own region, apart from its lot's others (the hotel's front: its 60 m region is over 15 GB under lavapipe). `lot` is a valley lot or place with a spec
 ## building (`saloon` is saloon B, `general_store`, `undertaker`, `church`, `hotel`): the camera and
 ## the point it looks at are in that building's space (x along its front from its east corner, z back
 ## from the street, y over the street edge's ground), so a view moves with its building. The street
@@ -27,12 +28,12 @@ const VIEWS := [
 	# Main Street: west of saloon B looking east down the street at golden hour (the north fronts
 	# lit by the low sun behind you); at night from east of it looking west (its lamps, the hotel's);
 	# in the morning from the store looking east into the sun.
-	["street_golden_hour", 17.6, "saloon", Vector3(34.0, 1.7, -11.0), Vector3(-40.0, 3.0, -8.0), 62.0, ""],
-	["street_night", 23.0, "saloon", Vector3(-22.0, 1.7, -9.0), Vector3(40.0, 3.0, -6.0), 62.0, ""],
+	["street_golden_hour", 17.6, "saloon", Vector3(34.0, 1.7, -11.0), Vector3(-40.0, 3.0, -8.0), 62.0, "", "saloon,30"],
+	["street_night", 23.0, "saloon", Vector3(-22.0, 1.7, -9.0), Vector3(40.0, 3.0, -6.0), 62.0, "", "saloon,30"],
 	["street_morning", 7.0, "general_store", Vector3(26.0, 1.7, -11.0), Vector3(-40.0, 3.0, -8.0), 62.0, ""],
 	# Saloon B (the building lab's saloon_b views): its front at dusk, the bar room by lamp.
-	["saloon_front_dusk", 19.0, "saloon", Vector3(9.4, 2.4, -19.0), Vector3(9.4, 4.6, 0.0), 58.0, ""],
-	["saloon_night", 21.5, "saloon", Vector3(1.2, 2.65, 12.3), Vector3(8.34, 2.4, 3.5), 72.0, ""],
+	["saloon_front_dusk", 19.0, "saloon", Vector3(9.4, 2.4, -19.0), Vector3(9.4, 4.6, 0.0), 58.0, "", "saloon,30"],
+	["saloon_night", 21.5, "saloon", Vector3(1.2, 2.65, 12.3), Vector3(8.34, 2.4, 3.5), 72.0, "", "saloon,30"],
 	# The general store (the store lab's views): its front at noon, the shop by day and by lamp.
 	["store_front_noon", 12.0, "general_store", Vector3(8.4, 1.75, -17.0), Vector3(8.4, 5.2, 0.0), 52.0, ""],
 	["inside_store_afternoon", 16.0, "general_store", Vector3(8.4, 2.75, 1.0), Vector3(8.4, 2.6, 10.0), 72.0, ""],
@@ -44,17 +45,17 @@ const VIEWS := [
 	["church_front", 17.0, "church", Vector3(4.265, 3.0, -30.0), Vector3(4.265, 6.2, 0.0), 50.0, ""],
 	["church_nave", 14.0, "church", Vector3(4.265, 2.4, 1.0), Vector3(4.265, 2.6, 13.0), 72.0, ""],
 	# The hotel (#2081, on its lot): its front from across Main Street by an afternoon sun and by its
-	# lamps, the lobby by lamp through the arch to the stair, the dining room laid for supper, room 4
-	# (a guest room over the gallery) by day.
-	["hotel_front_day", 15.5, "hotel", Vector3(15.5, 1.7, -19.5), Vector3(12.0, 5.0, 0.0), 60.0, ""],
-	["hotel_front_night", 21.5, "hotel", Vector3(15.5, 1.7, -19.5), Vector3(12.0, 5.0, 0.0), 60.0, ""],
+	# lamps, the lobby by lamp through the arch to the stair, the dining room laid for supper, room 6
+	# (a back guest room, dressed from the kit) by day.
+	["hotel_front_day", 15.5, "hotel", Vector3(15.5, 1.7, -15.5), Vector3(12.0, 4.6, 0.0), 64.0, "", "hotel,40"],
+	["hotel_front_night", 21.5, "hotel", Vector3(15.5, 1.7, -15.5), Vector3(12.0, 4.6, 0.0), 64.0, "", "hotel,40"],
 	["hotel_lobby", 20.5, "hotel", Vector3(9.6, 2.35, 0.75), Vector3(15.2, 2.3, 7.9), 72.0, ""],
-	["hotel_dining", 18.5, "hotel", Vector3(9.2, 2.4, 9.1), Vector3(1.0, 1.6, 14.6), 72.0, ""],
-	["hotel_room", 16.0, "hotel", Vector3(7.5, 6.45, 5.7), Vector3(4.4, 5.6, 0.6), 72.0, ""],
+	["hotel_dining", 18.5, "hotel", Vector3(9.1, 2.4, 14.75), Vector3(1.0, 1.4, 9.3), 72.0, ""],
+	["hotel_room", 16.0, "hotel", Vector3(20.55, 6.45, 9.0), Vector3(23.6, 5.4, 13.5), 72.0, ""],
 	# A man close: in Main Street before saloon B at golden hour (the sun behind you), and in its
 	# bar room by lamp at night.
-	["close_man_golden", 17.6, "saloon", Vector3(16.0, 1.65, -13.0), Vector3(8.0, 1.6, -7.0), 34.0, "man"],
-	["close_man_night", 21.5, "saloon", Vector3(1.2, 2.6, 12.3), Vector3(8.34, 2.55, 3.5), 34.0, "man"],
+	["close_man_golden", 17.6, "saloon", Vector3(16.0, 1.65, -13.0), Vector3(8.0, 1.6, -7.0), 34.0, "man", "saloon,30"],
+	["close_man_night", 21.5, "saloon", Vector3(1.2, 2.6, 12.3), Vector3(8.34, 2.55, 3.5), 34.0, "man", "saloon,30"],
 ]
 
 ## --man-dist=M: the man views' man this far along the view's line (m).
@@ -118,7 +119,9 @@ func _run() -> void:
 	# ~25 min; a fresh load a view put the set past the nightly's limit).
 	var by_lot := {}
 	for v: Array in todo:
-		(by_lot.get_or_add(String(v[2]), []) as Array).append(v)
+		# An 8th field (#2081): the view's own region (`lot,radius`), loaded apart from its lot's others.
+		var key := String(v[2]) + ("|" + String(v[7]) if v.size() > 7 else "")
+		(by_lot.get_or_add(key, []) as Array).append(v)
 	var groups: Array = by_lot.values()
 	var main: Node = null
 	for group: Array in groups:
@@ -167,6 +170,9 @@ func _run() -> void:
 ## of the views' building with their cameras (30 m when every one is inside its walls, 60 m when not).
 func _region_for(group: Array) -> void:
 	var region: Variant = load("res://src/world/valley_region.gd")
+	if (group[0] as Array).size() > 7 and not region.from_args():
+		region.set_from(String(group[0][7]))
+		return
 	var cams := []
 	for v: Array in group:
 		cams.append(v[3])

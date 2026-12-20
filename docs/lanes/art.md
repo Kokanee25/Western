@@ -32,7 +32,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **Buildings in mission order** (#765): the doctor's, the jail (#811) and the store's steps 1-3 (#858; its cellar 5.4 ms
   over; the rear wing and brackets are Sean's) done; each building's README in `experiments/building_lab/<name>/`.
 - **The church** (#1203, `church/` README r7): open truss nave. Open: #1217 (ceiling), #1202 q2 (pews).
-- **The hotel** (#1220, #1226, #1247; `hotel/` README): layout A and kitchen wing in the lab (15.7k members, cap 16k); P7-P9 approved; not on its lot till #1227. Next: P7's far hue, dressing, plaster #1225.
+- **The hotel** (#1220, #1226, #2081; `hotel/` README): on lot 10 (15.7k members, cap 16k), walked to the gallery; plan and ChatGPT package (#2081) wait on Sean; kit-dressed: porch, lobby, room 6 (the rest out for memory: the valley peaks 4,092/4,096 MB). Next: the critic's night porch lamp, room light, cornice; ChatGPT's batch. Trap: fronts render in 40 m, saloon views in 30 m (lavapipe, 15 GB).
 - **The Railroad Saloon, THE SILVER SPIKE** (#1285, #1286; `railroad_saloon/` README): built, on its lot, tested; its crowd is over the people budget (~2.5x) and the fall's worst frame over 100 ms (gameplay's). Not dressed: #1222.
 - **Harlan's homestead** (#1126, #1160, `homestead/` README): look pass 1 merged (R3, R4 unapproved). Left: golden light, thinner pines, chimney courses, yard props.
 - **The line shack** (#1250, PR #1267; `line_shack/` README): in No Justice from its spec. Not built: patches, shutter, guys.

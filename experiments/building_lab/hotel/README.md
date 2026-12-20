@@ -163,3 +163,27 @@ the 0.75 m floor sat ~0.2 m under the sand (no foundation, no steps). `render_la
 Cheap judge (`docs/screenshots/judge/2026-11-25_hotel_r2/cheap.md`, renders `results/2026-11-25_r2`): stair hall **good indie**, front, lobby and
 wing cheap indie (flat saturated blue siding with no streaks or grimy base, empty rooms and yard, repeated chip flecks, the lobby ceiling seam,
 no haze on the far rocks, stamped grass). Two rounds used; the next move is the dressing and a wear pass on P7 (and its far hue), then Sean's look.
+
+## On its lot, planned and dressed (#2081, 2026-12-19)
+
+**Placed** on lot 10 (valley.json `hotel`: the spec, a pad level at the street edge's -0.08 out to world z -33 for the
+wing, no awning under the gallery, the main doors at x 53.0, the cellar entry undug as before); the heights and the
+ground map re-baked; `tests/test_hotel_valley.gd` (on its pad, posts on the street edge's ground, between saloon B and
+the doctor's, a man from Main Street up the flight, through the doors, up the imperial stair to the gallery and the upper
+hall); `test_valley_markers` samples the bakery's block now. #1227 measured the cost (load and memory, not the frame);
+#1239 cut the support graph; `max_bodies` is 262,144.
+**The plan** (`tools/props/building_plans/hotel.json` -> `docs/briefs/buildings/hotel-plan.md`, `hotel-chatgpt.md`):
+the spec's rooms furnished; 21 new props in ten ChatGPT days, each sized from an 1872-1890 trade catalogue on archive.org
+(what wasn't found is listed and waits: a safe, a sewing machine, wine racks, a china cupboard, a kitchen dresser, a
+whatnot, an iron or brass bed); five quirks for Sean (#2048).
+**Dressed from the kit** (`dressing.json`, read by `make_spec.py`): the porch's chairs, the lobby and room 6. The bar's
+tables, the parlour, the spittoons and the dining room were laid and then taken out for memory: the valley's peak (perf_bench
+`--world=valley --scene=load`) was 3,771 MB without the hotel, 4,080 bare, 4,128 fully dressed (over 4,096), and is 4,092 as
+dressed. A kit prop costs ~0.5 MB, most of it the first of each kit. More dressing waits for headroom (a gameplay follow-up).
+Not yet: the office, the suite, the other rooms, the wing and the cellar.
+**Light:** the shadow rule (the barber plan's audit, rule 5): 9 shadowed lamps to 5 (bar, lobby, dining room, the suite's
+parlour, the beer cellar).
+**Renders:** `tools/screenshots.gd`'s five hotel views; the fronts load in a 40 m region of their own (a view's 8th field):
+the saloon's six views now load in 30 m (`saloon,30`) because the hotel is in their region. The 60 m region was killed for memory on a 15 GB box under lavapipe (the inside views' 30 m peaked at 11.9 GB). Traps:
+lavapipe needs `mesa-vulkan-drivers` and `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json`, else Godot falls back to
+the Compatibility renderer (slow, and not the goldens' look); golden_check hides the render's output.
