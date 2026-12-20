@@ -628,6 +628,10 @@ dead, or a town day turned since he was taken); Burial's mourners likewise. Folk
   (`player: {gun_out}`), "You are hit" a wound on you (`player: {wounded}`); the card table's
   drifter's "You're a lucky old man, Earl." (`by.drifter.lose`, read through `wordings` too) `to: {person: earl}`, the
   winner (`CardGame._say(..., to)`); `body.undertaker.*` you there (within 10 m: the "stay" word is said 2.6 s after the
-  first). Day one's and TownDirection's lines are said where their callers have just checked you (`within`), so none. Not yet: the acts with no SceneHold (the
-  hideout, the funeral) don't `claim` their cast; the subtitles' own waiting list (`PlayerWounds._waiting`) is the
-  player's screen, not a voice, and still shows a line late.
+  first). Day one's and TownDirection's lines are said where their callers have just checked you (`within`), so none. The loose ends (#2089, batch 6): an `Act` takes its cast's voices with `claim_cast(men)` and lets them go at
+  `_finish`, `release_cast()` or when it leaves the tree (the funeral's mourners from the gather to the walk back; the
+  hideout's crew); Harlan's own words (G's shouts, the quick word) are asked of the director with
+  `PlayerWounds.own_say(text, s, "player.shout.<what>")` (tier PLAYER, `silent`: counted and his voice kept, nothing
+  emitted, shown only if said; the quick word counts as `player.word.<line>`); a talk line waiting for room on the
+  subtitles' list (`_waiting`) is dropped unshown once the director's `keep_s` for its tier (`Speech.passing_keep_s`)
+  has run out, as well as its own reading time. Tests: `tests/test_speech_ends.gd`.

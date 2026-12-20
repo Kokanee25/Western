@@ -93,6 +93,8 @@ func _say() -> void:
 	window = 0.0
 	var line: String = offered[shown] if not offered.is_empty() else "enough"
 	var t := _trouble()
+	if player != null and player.wounds != null:
+		Speech.say(player, _text if _text != "" else line, {"tier": Speech.Tier.PLAYER, "key": "player.word." + line, "silent": true})  # (the director's count of your word, #2089)
 	last = t.word(player, line, threatening()) if t != null else {}
 	if last.is_empty():
 		last = {"line": line}
