@@ -62,7 +62,7 @@ jobs:
       matrix:
         copy: [a, b]
         # A runner a building (#1753): a building's views take ~1-2.5 h under lavapipe.
-        lot: [saloon, general_store, undertaker, church]
+        lot: [saloon, general_store, undertaker, church, hotel]
     runs-on: ubuntu-latest
     timeout-minutes: 300
     name: render (${{ matrix.copy }}, ${{ matrix.lot }})

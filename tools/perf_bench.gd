@@ -298,6 +298,9 @@ func _initialize() -> void:
 			chaos_seconds = float(a.substr(16))
 		elif a.begins_with("--spikes="):
 			spikes = float(a.substr(9))
+		elif a.begins_with("--day-at="):
+			var xz := a.substr(9).split(",")
+			day_at = Vector3(float(xz[0]), 0.0, float(xz[1]))
 		elif a.begins_with("--hour="):
 			# The hour the street starts at (the day cycle's 17:00 otherwise): 23 for the lamps lit.
 			(load("res://config/day_cycle.tres") as DayCycleConfig).start_hour = float(a.substr(7))
@@ -814,6 +817,9 @@ func _print(s: String, e: Dictionary) -> void:
 ## Where you stand by day: Main Street by the saloon's yard, looking west down the street (the
 ## saloon, the store's row, the crossroads); at night: in saloon B's bar room (the folk's room place).
 const DAY_AT := Vector3(40.0, 0.0, 2.0)
+## --day-at=X,Z (#2081): the valley's day scene stood elsewhere on Main Street, heading as DAY_HEADING (west):
+## 78,2 before the doctor's, the hotel and saloon B both in view down the street.
+var day_at := DAY_AT
 const DAY_HEADING := 270.0
 const NIGHT_AT := Vector3(29.2, 0.0, -8.0)
 const NIGHT_HEADING := 355.0
@@ -851,7 +857,7 @@ func _run_valley() -> void:
 		scenes = []
 	for s: String in scenes:
 		var night := s == "night" or s == "rr_crowd"
-		var at: Vector3 = NIGHT_AT if night else (ROAD_AT if s == "road" else DAY_AT)
+		var at: Vector3 = NIGHT_AT if night else (ROAD_AT if s == "road" else day_at)
 		_stand(player, at, NIGHT_HEADING if night else (ROAD_HEADING if s == "road" else DAY_HEADING))
 		if clock:
 			clock.set_time(21.0 if night else 14.0)

@@ -27,7 +27,8 @@ the front-left corner, +z into the building, as the specs' `rect`s):
   rooms [{id, level, rect [x0, z0, x1, z1], use, windows [{wall, at, w, h, sill}], lamps [{kit, wall, at, height,
   energy, reach, shadows, lit}], props [{id, kit, job, size_cm, material, finish, wear, qty, at|place, facing,
   class, members [{id, grain, material}], breaks, seen_from, source [..], note}]}],
-  lighting {..notes the audit adds}, sources {key: {title, date, url, what}}.
+  lighting {..notes the audit adds}, sources {key: {title, date, url, what}},
+  quirks [{name, room, what, who, meets, lines [..], fixed}] (#2048: three to six, optional).
 A prop's `kit` names the kit file it is (existing) or will be (new): `status` is worked out, never written.
 """
 import argparse
@@ -251,6 +252,15 @@ def check(plan, kits):
         for l in r.get("lamps", []):
             if l.get("kit") not in kits:
                 faults.append("%s: lamp kit '%s' isn't in the kit" % (r["id"], l.get("kit")))
+    rooms = {r["id"] for r in plan.get("rooms", [])}
+    for q in plan.get("quirks", []):
+        for f in ("name", "room", "what", "who", "meets", "fixed"):
+            if not q.get(f):
+                faults.append("quirk %s: no %s" % (q.get("name", "?"), f))
+        if q.get("room") and q["room"] not in rooms:
+            faults.append("quirk %s: room '%s' isn't in the plan" % (q.get("name", "?"), q["room"]))
+    if plan.get("quirks") and not 3 <= len(plan["quirks"]) <= 6:
+        faults.append("quirks: three to six (#2048), not %d" % len(plan["quirks"]))
     for key, s in srcs.items():
         if not s.get("title") or not s.get("url"):
             faults.append("source '%s': needs a title and a url" % key)
@@ -369,6 +379,22 @@ def render_plan(plan, kits, spec):
             for para in sec["body"]:
                 L.append(para)
                 L.append("")
+    # Quirks (#2048): the building's small faults and habits, for Sean to pick
+    if plan.get("quirks"):
+        L.append("## Quirks: small faults and habits (#2048; PROPOSED, for Sean to pick)")
+        L.append("")
+        L.append("Each is systemic (a thing in the world with a rule, never a one-off script), proposed from the building's age, "
+                 "grade and keeper. Any line in one is said through `Speech.say` with its `needs` and its tier (#2056); none is "
+                 "written into the town's lines until Sean picks it.")
+        L.append("")
+        for i, q in enumerate(plan["quirks"], 1):
+            L.append("%d. **%s** (%s). %s" % (i, q["name"], q["room"], q["what"]))
+            L.append("   - *Who it bothers:* %s" % q["who"])
+            L.append("   - *When someone meets it:* %s" % q["meets"])
+            if q.get("lines"):
+                L.append("   - *Lines:* %s" % " / ".join("\"%s\"" % s for s in q["lines"]))
+            L.append("   - *Fixed?* %s" % q["fixed"])
+        L.append("")
     # Sources
     L.append("## Sources")
     L.append("")
