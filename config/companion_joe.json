@@ -87,7 +87,8 @@
 		"turn": [
 			"Then I stop you."
 		],
-		"your_shot": ["Harlan. That was me.", "Careful. I am on your side."],
+		"your_shot": ["Harlan. That was me.", "You hit me, Harlan."],
+		"your_shot_bad": ["Harlan! You shot me. Bad.", "That was me, Harlan. I am hit bad."],
 		"watch": ["Watch it. I am here.", "Careful. I am beside you."]
 	},
 	"brain_lines": {

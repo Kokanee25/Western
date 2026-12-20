@@ -25,6 +25,7 @@
     "joe.loading": {"armed": true},
     "joe.hit": {"wounded": true},
     "joe.hit_bad": {"wounded": true},
+    "joe.your_shot_bad": {"wounded": true},
     "joe.call_hit": {"wounded": true},
     "joe.call_reloading": {"armed": true},
     "civ.hurt": {"wounded": true},

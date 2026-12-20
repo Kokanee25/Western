@@ -29,10 +29,11 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   sundown, the barkeep closing). Open: the stand-off (#1887). Traps: an again-line is `lines.<beat>_again`; R11 (no townsman says Harlan's name).
 - **No Justice: steps 1-4 done** (#843; LAYOUT "src/missions"; bridge `moment <m> set_up=1`): camp, hideout, cabin;
   Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. The arrest (#1876), wounds (`WoundAid`), walk and carry.
-  The screen against what's so (#2010-#2057: `test_no_justice_{screen_truth,screen_says,down_truth,out_cold}.gd`).
-  Open (#2083, from the 5th playtest): Joe stuck in the shack door (no ride), hints' stale distances, the downed
-  unsaid, pressing's words, a pain black-out's card; C8; words PROPOSED. After slice: Kett's "they're dead, ain't
-  they" (#2075), the brow line, kick flicker, wall kicks break boards, no shot at an unarmed deputy, Joe shooting downed men, the throw.
+  The screen against what's so (#2010-#2083: `test_no_justice_{screen_truth,screen_says,down_truth,out_cold,joe_door}.gd`).
+  Way lines are live (`Act.prompt_live`, `PlayerWounds.retext`).
+  After the arrest the act walks Joe out of the shack (`joe_out_step`); the ride waits `joe_wait_s` on him, saying so.
+  Open: the next playtest must reach the doctor's card and an arrest whose ride starts; C8; words PROPOSED. After slice: Kett's "they're dead, ain't they" (#2075), the
+  brow line, kick flicker, wall kicks break boards, "Not at me" at 89°, the 0.5 s throw, stacked lines, Joe shooting downed men.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's

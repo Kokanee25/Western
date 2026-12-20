@@ -139,24 +139,30 @@ func test_joe_down_is_said_wherever_you_are() -> void:
 	for i in 60 * 4:
 		m.t += dt
 		m._joe_aid_step(p, dt)
-	check(shown.any(func(x: String) -> bool: return x.begins_with("Joe's down, 2") and x.contains(" m ahead of you.")),
+	# (#2083: out cold he's said so, and that he's bleeding.)
+	check(shown.any(func(x: String) -> bool: return x.begins_with("Joe's out cold, 25 m ahead of you, bleeding.")),
 			"25 m off: said, with where (%s)" % [shown.slice(-2)])
-	var n := shown.filter(func(x: String) -> bool: return x.begins_with("Joe's down")).size()
+	var said := func() -> int: return shown.filter(func(x: String) -> bool: return x.begins_with("Joe's out cold")).size()
+	var n: int = said.call()
 	for i in 60 * 30:
 		m.t += dt
 		m._joe_aid_step(p, dt)
-	check_eq(shown.filter(func(x: String) -> bool: return x.begins_with("Joe's down")).size(), n, "far off, once a time down")
-	# Up, then down again: said again.
+		await physics_frames(1)  # (the screen's lines run out on its own clock)
+	# (#2083, the #2065 playtest: 290 s of an empty screen with him out cold: said again while he lies there.)
+	var again: int = said.call()
+	check(again > n and again <= n + 1 + int(30.0 / (float(m.data.joe_down_again_s) * m._pace())), "far off and lying there: said again, not every frame (%d -> %d)" % [n, again])
+	# Up, then down again: said again at once.
 	joe.physiology.concussion = 0.0
 	joe.get_up()
 	await wait_until(func() -> bool: return not joe.limp and not joe.rising, 60 * 6)
 	m._joe_aid_step(p, dt)
 	joe.physiology.concussion = 600.0
 	joe.go_limp()
+	var before: int = said.call()
 	for i in 60 * 4:
 		m.t += dt
 		m._joe_aid_step(p, dt)
-	check_eq(shown.filter(func(x: String) -> bool: return x.begins_with("Joe's down")).size(), n + 1, "down again: said again")
+	check(said.call() > before, "down again: said again")
 	# His hit line.
 	var cb := m.joe_brain
 	check_eq(cb.hit_kind({"segment": &"chest"}), &"hit_bad", "a ball in the chest is never 'all right'")

@@ -385,6 +385,28 @@ func unsay(part: String) -> void:
 		_draw_lines()
 
 
+## A line up (or waiting) that reads `old` given the words `text` in its place, keeping its time and slot (#2083, the
+## #2065 playtest: "The door's ahead of you, 20 m off" still up after you'd walked 16 m; "Joe's down, 10 m" with you
+## 0.6 m from him): "" takes it down. True if it was there (with `old` == `text`: if it's still up).
+func retext(old: String, text: String) -> bool:
+	for list: Array in [_lines, _waiting]:
+		for i in list.size():
+			if String(list[i][0]) != old:
+				continue
+			if old == text:
+				return true
+			if text == "" or (list == _lines and _lines.any(func(l: Array) -> bool: return String(l[0]) == text)):
+				list.remove_at(i)
+			else:
+				list[i][0] = text
+				if list == _lines:
+					list[i][3] = floor_s(text)
+			if list == _lines:
+				_draw_lines()
+			return true
+	return false
+
+
 ## Every line off the screen, and none waiting (the tests' clean screen).
 func clear_lines() -> void:
 	_lines.clear()
@@ -1390,12 +1412,15 @@ func _physics_step(delta: float) -> void:
 			# Said (#2011: "you blacked out" was in the bridge's events only, and Joe's "Stay low" came over it): held, so
 			# no talk's shown over it while you're under. With why (#2057).
 			down_cause = blackout_cause()
+			_down_late = -1
+			_down_late = 1 if late_down() else 0  # (taken now: the wake's card is seconds on)
 			say(blackout_line(down_cause), 4.0, true, true)
 		out_cold += delta
 		if out_cold > 4.0 and not stays_down:
 			_come_round()
 	else:
 		out_cold = 0.0
+		_down_late = -1
 		_pain_near_step()
 	_flash = maxf(_flash - delta * 2.5, 0.0)
 	var mat := _overlay.material as ShaderMaterial
@@ -1502,6 +1527,7 @@ func _come_round() -> void:
 	var was_dead := not physiology.alive
 	var worst := _worst_for_doctor()  # (before the patching clears it: #1957)
 	var says := doctor_says()  # (before the patching too: #2057, "right in a day" only for small wounds)
+	var late := late_down()  # (before the patching: what put you under)
 	hit_said.clear()
 	for w: Dictionary in wounds:
 		w["doctored"] = true  # (told once: `hit_heart` is of what you came in with this time)
@@ -1530,9 +1556,10 @@ func _come_round() -> void:
 	Events.hours_passed.emit(OUT_HOURS, &"out_cold")
 	Events.person_left.disconnect(on_left)
 	var lines: PackedStringArray = ["You come round %s, bandaged, %d hours on.%s" % [where, OUT_HOURS, clock]]
-	if by_name != "":
-		var gone := not is_instance_valid(by) or (by as Node).is_queued_for_deletion()
-		lines.append("%s shot you down%s." % [by_name, ", and he's long gone" if gone else ""])
+	var gone := not is_instance_valid(by) or (by as Node).is_queued_for_deletion()
+	var put := put_down_line(by_name, gone, late, down_cause)
+	if put != "":
+		lines.append(put)
 	if was_dead:
 		lines.append("They say you were as good as dead.")
 	if not left_town.is_empty():
@@ -1547,6 +1574,17 @@ func _come_round() -> void:
 	if left != "" or says != DOCTOR_DAY:
 		lines.append(says)
 	say("\n".join(lines), 10.0, true)
+
+
+## What put you down, on the card as you come round: who shot you down, or (gone under long after the last hit,
+## `late`) what did it and the last hit after (#2083, the #2065 playtest: "Lew shot you down." for a black-out 24 s
+## after his ball, the true card 12 s later). "" with neither.
+static func put_down_line(by_name: String, gone: bool, late: bool, cause: String) -> String:
+	if late and BLACKOUT_WHY.has(cause):
+		return "%s You blacked out.%s" % [String(BLACKOUT_WHY[cause]), (" The last hit was %s's ball." % by_name) if by_name != "" else ""]
+	if by_name != "":
+		return "%s shot you down%s." % [by_name, ", and he's long gone" if gone else ""]
+	return ""
 
 
 ## A ball of yours touched your heart (the wound record's hits: `_wound_words`' "It's your heart.").
@@ -1908,13 +1946,24 @@ func down_line() -> String:
 		words = ("%s's ball. %s" % [who, words]) if who != "" and who != "Somebody" else "A ball. %s" % words
 	# Gone under long after it (#2057, the #2051 playtest: "Lew's ball. Hit in the shin." for a black-out 28 s on):
 	# what put you under, then the last hit.
-	if down_cause != "" and last_hurt.has("t") and _throb_t - float(last_hurt.t) > LATE_DOWN_S:
+	if late_down():
 		return "%s The last hit: %s" % [String(BLACKOUT_WHY.get(down_cause, "")), words]
 	return words
 
 
 ## A black-out this long (s) after the last hit isn't that hit's: `down_line` says what it was.
 const LATE_DOWN_S := 5.0
+
+
+## You went under of something (`down_cause`) long after the last hit, not of the hit.
+func late_down() -> bool:
+	if _down_late >= 0:
+		return _down_late == 1
+	return down_cause != "" and last_hurt.has("t") and _throb_t - float(last_hurt.t) > LATE_DOWN_S
+
+
+## `late_down` as it was when you went under (-1: not under).
+var _down_late := -1
 
 
 ## Why you'd be out now: "head" (concussed), "breath", "blood", "pain", or "" (none of those).
@@ -1944,7 +1993,10 @@ func _pain_near_step() -> void:
 	var near := p.felt_pain() >= p.tuning.pain_faint * PAIN_NEAR
 	if near and not _pain_near_told and p.alive:
 		_pain_near_told = true
-		say(PAIN_NEAR_LINE, 4.0)
+		say(PAIN_NEAR_LINE, 4.0, false, true)
+	elif near and p.alive and p.is_conscious():
+		# Kept up (pinned) as long as it's so, to the black-out (#2083, the #2065 playtest: up 1-3 s, 21-27 s before it).
+		_show(PAIN_NEAR_LINE, 1.5, false, true)
 	elif not near and p.felt_pain() < p.tuning.pain_faint * PAIN_NEAR * 0.8:
 		_pain_near_told = false
 
