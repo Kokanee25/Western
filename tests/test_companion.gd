@@ -440,6 +440,7 @@ func test_his_leg_not_tied_off_he_asks_again_once() -> void:
 	Events.spoke.connect(on_spoke)
 	brain.tune["leg_again_s"] = 0.6
 	joe.physiology._add_bleed(&"bullet", &"thigh_l", 1.0)
+	joe.physiology.wounds += 1  # (a real hit counts one; "My leg" needs a wound on him, #2089)
 	brain._on_my_hit({"segment": "thigh_l", "kind": &"bullet", "shooter": null})
 	check(await wait_until(func() -> bool: return said.has("Harlan. My leg."), 60 * 4), "asked again (%s)" % [said])
 	await physics_frames(90)
