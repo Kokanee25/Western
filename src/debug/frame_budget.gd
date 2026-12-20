@@ -52,7 +52,8 @@ extends Resource
 @export var valley_peak_mb := 4352.0
 ## What the suite holds a building to until the cuts reach `kb_per_member` (#1259's handover): the
 ## measured cost with a little headroom, so a change that adds memory a member fails the build.
-@export var kb_per_member_held := 20.0
+## Raised from 20.0 to 22.5 for the dressed hotel (#2081, Sean 2026-12-20: 22.0); #2121 brings it back to 20.
+@export var kb_per_member_held := 22.5
 ## This workspace's core against Sean's (2.1 / 3.25 GHz): the bench scales its wall-clock numbers
 ## by this before comparing them with the budgets.
 @export var clock_scale := 0.65
