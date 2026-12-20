@@ -13,7 +13,9 @@ uniform vec3 tint : source_color = vec3(1.0);
 uniform float normal_strength = 1.0;
 uniform float specular = 0.12;
 uniform bool linen = false;
-instance uniform vec3 sway = vec3(0.0);
+// Not an instance uniform (#1270's budget): TrySleeve gives each sleeve mesh its own material copy and
+// SleeveSway sets `sway` on it.
+uniform vec3 sway = vec3(0.0);
 varying float shading;
 
 void vertex() {

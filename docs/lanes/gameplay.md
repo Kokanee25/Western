@@ -74,15 +74,15 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   path step aside, you squeeze round, a held-forward nudge. Open: a walking man isn't stopped for you; numbers PROPOSED.
 - **Doors** (#1883, #1995; `Doors`, `DoorLeaf`, `config/doors.json`): leaves swing, lock by hours, save; a leaf under
   45° is ajar (`Doors.ajar`). Open: keys can't be taken; saloon B's corner pair isn't a leaf.
-- **ChatGPT's work on try** (#2091; `Try`, LAYOUT "src/try"): `fps`, `doorkick`, `walks`, `gore`.
-- **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: the recordings. Trap: `wait` counts frames.
+- **Try** (#2091): `Try` switches `fps`, `doorkick`, `walks`, `gore`.
+- **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: recordings. Trap: `wait` counts frames.
 - **A shot board's look** (#2020, `CarvedSkin`). Open: a turned member's hole walls are its box's.
 - **Falling on furniture** (#1962; `KitProp.take_landing`, `test_fall_on_furniture`). Trap: Jolt's contact impulses read ~2x.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
-  Open: the blind run to the funeral (stalls on the T clock at x180, #1873); no entry for the sheriff's clue.
+  Open: the blind run to the funeral (stalls on the T clock at x180, #1873); no sheriff's-clue entry.
 - **A load (#2001, #2016):** nothing starts while `SaveGame.load_waits()`; a scene takes the living actor
-  (`FolkRoster._take_live`); a scene's E is never the bed's (`PlayerSleep.scene_has_e`). Saves: `tests/saves/`.
+  (`FolkRoster._take_live`); a scene's E isn't the bed's (`PlayerSleep.scene_has_e`). Saves: `tests/saves/`.
 - **Saving by sleeping** (#1154; LAYOUT "src/save"): `SaveGame`, `PlayerSleep`, `ContinueCard`. Open: Harlan's bed (#1126).
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
@@ -96,14 +96,14 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes every floor after rooms, furniture or routines change.
 
 ## Open problems
-- **The mission critic** (#1853, #1860; `tools/playtest.md`, `tools/pod_play.py`): a blind agent plays an act live on
-  the GPU pod, ~$0.10 a run; Sean wants a few acts a night, not set up. Trap: GPU renders queue behind main's builds.
+- **The mission critic** (#1853, #1860; `tools/playtest.md`, `tools/pod_play.py`): a blind agent plays an act on the
+  GPU pod, ~$0.10 a run; Sean wants a few a night, not set up. Trap: GPU renders queue behind main's builds.
 - **The valley's people tests** (#925): odds by shifted starts (#1248); CI draws differently (#1094).
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs, shuffled suite, saloon B's gate (#1667, #1867: `yardstick.gd`);
   red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
-  (`step_shared`); the Windows smoke unpacks with `7z` (#1815); soak "held" is `StructureMember.held_nodes()` (#924);
+  (`step_shared`); Windows smoke unpacks with `7z` (#1815); soak "held" is `StructureMember.held_nodes()` (#924);
   a man who can't leave tries another way, then sits 90 s (`_leave_failed`, #924); a stuck line names what blocks him.
-- **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592, #1976) pushes union-only merges to auto-merge PRs only with `PR_BOT_TOKEN`, not set yet (#2014).
+- **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592, #1976) pushes union-only merges only with `PR_BOT_TOKEN`, not set (#2014).
 
 ## Traps
 - A collapse that changes with test order: Jolt's body-id order (#1357, #1755). A man down: log `take_blow` (#1364).
