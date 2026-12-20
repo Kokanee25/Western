@@ -212,6 +212,11 @@ func _run() -> void:
 			await load("res://src/render/room_light.gd").settle(self)
 			for i in 4:
 				await process_frame
+			if v == "barman_face":
+				# (he's moved over the settle: framed again on his head as it is now)
+				_frame_man(building, cam, true)
+				for i in 2:
+					await process_frame
 			var draws: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 			print("  %s%s: %d draws, %d objects (%s)" % [v, suffix, draws,
 					RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), _shaft_line(building)])
@@ -439,7 +444,7 @@ func _frame_man(building: Node3D, cam: Camera3D, face_only := false) -> bool:
 	if face_only and sk and sk.find_bone("head") >= 0:
 		# His head bone's place now (his pose: he leans over his bar), the eyes ~8 cm over it.
 		var head := (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("head"))).origin + Vector3(0, 0.08, 0)
-		cam.global_position = head + fwd * 0.9 + Vector3(0, -0.12, 0) + fwd.cross(Vector3.UP) * 0.18
-		cam.look_at(head, Vector3.UP)
+		cam.global_position = head + fwd * 0.85 + Vector3(0, -0.38, 0) + fwd.cross(Vector3.UP) * 0.18
+		cam.look_at(head - Vector3(0, 0.04, 0), Vector3.UP)
 	print("man_close: %s at %s" % [best.name, best.global_position])
 	return true
