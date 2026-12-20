@@ -8,7 +8,9 @@ extends RefCounted
 ##   outside bleed, reached (PlayerCarry.point_clear: not through a wall): pressure on it from here on;
 ## - &"bound": pressed `aid_s` in all (holds add up): the act binds him (Physiology.bind_up) and says so;
 ## - &"inside": a hold by him with nothing outside to press, while he bleeds inside: your hands can't
-##   stop it (once a hold).
+##   stop it (once a hold);
+## - &"no_help": pressed SLOWS_CHECK_S this hold and his outside bleed not down to SLOWS_SHARE of what it was
+##   (#2083, the #2065 playtest: 0.72 -> 0.71 ml/s under "Pressing on his wound..." and nothing more said), once.
 ## Letting go takes your hands off: what isn't bound bleeds on (#1966).
 
 var man: HumanBody
@@ -19,6 +21,8 @@ var pressed_s := 0.0
 ## What this hold's said already.
 var told := &""
 var _last_frame := -10
+var _rate_at_press := 0.0
+var _press_s := 0.0
 
 
 func _init(m: HumanBody) -> void:
@@ -63,6 +67,31 @@ func needs_hands() -> bool:
 
 ## Under this rate (ml/s) he isn't bleeding to speak of.
 const INSIDE_MLS := 0.05
+## Under this rate (ml/s) outside, his bleeding's stopped (#2083, the #2065 playtest: "The bleeding's stopped." at
+## 0.56 ml/s, the blood still falling; Joe's 14 ml/s bind clotted to 0.03 in 45 s).
+const STOPPED_MLS := 0.15
+## Pressing this long (s) a hold and the bleed not down to this share of what it was: your hands aren't stopping it.
+const SLOWS_CHECK_S := 3.0
+const SLOWS_SHARE := 0.75
+
+
+## What he loses outside (ml/s): the bleeds a hand can reach.
+static func outside_rate(ph: Physiology) -> float:
+	var r := 0.0
+	for b: Dictionary in ph.bleeds:
+		if b.get("kind", &"ooze") != &"internal":
+			r += ph.bleed_rate(b)
+	return r
+
+
+## The words as he's bound (#2083): stopped, still bleeding outside, or bleeding inside: `prompts`' kett_bound,
+## kett_bound_still, kett_bound_not_enough.
+func bound_key() -> String:
+	if outside_rate(man.physiology) > STOPPED_MLS:
+		return "kett_bound_still"
+	if inside_rate() > INSIDE_MLS:
+		return "kett_bound_not_enough"
+	return "kett_bound"
 
 
 ## Where your hands go: his worst open wound, else (bleeding inside) his belly, else nowhere (ZERO).
@@ -113,8 +142,16 @@ func step(p: Player, delta: float, reach_m: float, aid_s: float) -> StringName:
 			told = &"inside"
 			return &"inside"
 		return &""
+	if told == &"":
+		_rate_at_press = outside_rate(man.physiology)
+		_press_s = 0.0
 	man.physiology.apply_pressure(seg)
 	pressed_s += delta
+	_press_s += delta
+	if told == &"pressing" and _press_s >= SLOWS_CHECK_S and _rate_at_press > STOPPED_MLS \
+			and outside_rate(man.physiology) > _rate_at_press * SLOWS_SHARE:
+		told = &"no_help"
+		return &"no_help"
 	if pressed_s >= aid_s:
 		pressed_s = 0.0
 		held_s = -INF  # (one bind a hold: let go and hold again for another)

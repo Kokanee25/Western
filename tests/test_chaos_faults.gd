@@ -162,7 +162,9 @@ func test_joe_and_the_doctor_answer_your_shots() -> void:
 	check(doctor.get_node_or_null(^"Brain") is CivilianBrain, "the doctor has a mind of his own again")
 	var ducked := await wait_until(func() -> bool: return joe.pose == &"duck", 60)
 	check(ducked, "Joe ducks (%s)" % joe.pose)
-	check(_lines_of("joe").any(func(l: String) -> bool: return l in ["Harlan. That was me.", "Careful. I am on your side.", "Harlan! Stop!", "Stop. It is me."]),
+	var jl: Dictionary = (joe.get_node(^"Brain") as CompanionBrain).data.lines
+	var answers: Array = (jl.your_shot as Array) + (jl.your_shot_bad as Array) + (jl.stop as Array)  # (#2083: his hurt said)
+	check(_lines_of("joe").any(func(l: String) -> bool: return l in answers),
 			"and tells you (%s)" % [_lines_of("joe")])
 	var cb := doctor.get_node(^"Brain") as CivilianBrain
 	var reacts := await wait_until(func() -> bool: return cb.mood != CivilianBrain.Mood.CALM, 60 * 3)

@@ -258,6 +258,10 @@ func _physics_process(delta: float) -> void:
 		_frames += 1
 		if _frames >= SETTLE_FRAMES:
 			_find_footing()
+			if _footed and not loose and not held and _pivot == null and not _joined_once:
+				# With the kit props built beside it (the same frame: one build of the cell, #2105).
+				_joined_once = true
+				_join_batch()
 			# Spread over the quarter second, by its name: Godot's global dice made each run check
 			# on its own frame, so a sconce whose wall a blast took fell a frame sooner or later.
 			_check_t = posmod(hash(name), 1000) / 1000.0 * CHECK_EVERY
@@ -312,8 +316,9 @@ func _maybe_rest() -> void:
 		get_tree().physics_frame.connect(_poll_resting)
 
 
-## Its tick back.
+## Its tick back (and out of the batch: whatever rouses it is about to move, hide or change it).
 func rouse() -> void:
+	_leave_batch()
 	if not resting:
 		return
 	resting = false
@@ -352,6 +357,48 @@ static func _poll_resting() -> void:
 
 func _exit_tree() -> void:
 	rouse()  # (put back in a tree, it ticks and rests again from there)
+
+
+# --- Drawn with its neighbours at rest (PropBatch, #2105) -----------------------------------------
+
+## Footed where it was built, its model's meshes join its cell's (PropBatch): an opaque part drawn in
+## the cell's mesh of its material, the rest drawing themselves but their shadows in the cell's shadow
+## mesh (a mug, a razor, a bottle's cork and label each cast in the sun's splits and every window's
+## spot, #2105). Once: moved, it draws itself from then on (a cell is built again whole when a prop
+## joins it, ~180 ms for the barber's: a glass put down after a drink would hitch).
+var _prop_batch: PropBatch
+var _joined_once := false
+
+
+## The meshes it draws (PropBatch reads them).
+func batch_nodes() -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	if model:
+		for mi: Node in model.find_children("*", "MeshInstance3D", true, false):
+			out.append(mi as MeshInstance3D)
+	return out
+
+
+func _join_batch() -> void:
+	if _prop_batch == null or not is_instance_valid(_prop_batch):
+		_prop_batch = PropBatch.for_prop(self)
+	if _prop_batch:
+		_prop_batch.join(self)
+		set_notify_transform(true)
+
+
+## Out of its cell, drawing (and casting) itself again; out of the dressing's StaticBatch with it (a
+## part that joined it after this did draws there without its shadow).
+func _leave_batch() -> void:
+	if _prop_batch and is_instance_valid(_prop_batch) and _prop_batch.has(self):
+		_prop_batch.leave(self)
+		if is_inside_tree():
+			StaticBatch.release_in(get_tree(), self)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSFORM_CHANGED or what == NOTIFICATION_VISIBILITY_CHANGED:
+		_leave_batch()
 
 
 # --- What it stands on ---------------------------------------------------------------------------
@@ -578,6 +625,7 @@ func shatter(at: Vector3, direction: Vector3, shot := false) -> void:
 	if broken:
 		return
 	broken = true
+	_leave_batch()
 	if not loose:
 		StaticBatch.release_in(get_tree(), self)
 	var dir := direction.normalized() if direction.length() > 0.01 else Vector3.DOWN
@@ -783,6 +831,7 @@ func set_litres(l: float) -> void:
 	var share := clampf(litres / full, 0.0, 1.0) if full > 0.0 else (1.0 if litres > 0.0 else 0.0)
 	if model == null:
 		return
+	_leave_batch()
 	if not loose and not held and is_inside_tree():
 		StaticBatch.release_in(get_tree(), self)
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):

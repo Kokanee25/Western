@@ -1814,7 +1814,9 @@ func _listen_to_events() -> void:
 		_log("hit", "%s hit in the %s%s" % [_who(info.get("person")), info.get("segment", "?"), how]))
 	_hook(Events.person_fell, func(p: Node, conscious: bool) -> void: _log("fell", "%s went down%s" % [_who(p), "" if conscious else ", out cold"]))
 	_hook(Events.person_died, func(p: Node, cause: StringName) -> void: _log("died", "%s died (%s)" % [_who(p), cause]))
-	_hook(Events.person_surrendered, func(p: Node) -> void: _log("surrendered", "%s gave up" % _who(p)))
+	_hook(Events.person_surrendered, func(p: Node) -> void:
+		var awake := not (p is HumanBody) or (p as HumanBody).physiology.is_conscious()
+		_log("surrendered", ("%s gave up" if awake else "%s taken, out cold") % _who(p)))  # (#2083: never "gave up" out cold)
 	# Your "Drop it!" (or calling a man out) was only on the screen: the D+ playtest's shouts read as
 	# doing nothing. It's a threat that frightens, not an order (OutlawBrain._on_shouted).
 	_hook(Events.shouted, func(who: Node, kind: StringName) -> void:
