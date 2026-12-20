@@ -265,7 +265,9 @@ func _on_spoke(speaker: Node, text: String) -> void:
 		# Up as long as he takes to say it (his mouth, FaceSpeech), and a moment more. A man giving up is
 		# kept up over the fight's barks (#1953: "I quit! Don't shoot!" went under three shouts and he
 		# was shot after it).
+		_talk_keep_s = Speech.passing_keep_s if Speech.passing else INF
 		_show("%s: \"%s\"" % [who, text], FaceSpeech.read_seconds(text), false, pin_next_talk or _gives_up(speaker), true)  # (#1845)
+		_talk_keep_s = INF
 
 
 ## He's given himself up and isn't taken yet (his words then matter more than the fight's).
@@ -300,6 +302,16 @@ func _on_overheard(speaker: Node, text: String, info: Dictionary) -> void:
 func say(text: String, seconds := 3.0, hold := false, pin := false) -> void:
 	_show(text, seconds, hold, pin)
 	shown.emit(text)
+
+
+## Harlan's own words (a shout, the quick word) asked of the director as the player's tier (#2089): the
+## director counts them and keeps his voice (`Speech.say` `silent`: nothing goes out as `spoke`, his screen is this one);
+## shown only if said. True if it was.
+func own_say(text: String, seconds: float, key: String) -> bool:
+	if player != null and not Speech.say(player, text, {"tier": Speech.Tier.PLAYER, "key": key, "silent": true}):
+		return false
+	say(text, seconds)
+	return true
 
 
 ## A key's hint (what E does here, again and again): its own line at the screen's foot, under what's
@@ -357,7 +369,7 @@ func _show(text: String, seconds: float, hold := false, pin := false, talk := fa
 		var room := _room_for(pin)
 		if room < 0:
 			if pin or not _lines.all(func(l: Array) -> bool: return bool(l[4])):
-				_waiting.append([text, seconds, pin, talk])
+				_waiting.append([text, seconds, pin, talk, Speech.now(), _talk_keep_s])
 			return
 		_lines.remove_at(room)
 	_lines.append([text, seconds, 0.0, floor_s(text), pin])
@@ -441,8 +453,10 @@ func pinned_lines() -> PackedStringArray:
 
 ## The lines up now, oldest first: [text, seconds left, seconds up, its floor, pinned].
 var _lines: Array = []
-## Lines waiting for room: [text, seconds, pinned, talk (dropped once its time's run out waiting)].
+## Lines waiting for room: [text, seconds, pinned, talk (dropped once its time's run out waiting, or the director's
+## `keep_s` for its tier: a line past its moment), said at (Speech.now()), keep_s].
 var _waiting: Array = []
+var _talk_keep_s := INF
 const MAX_LINES := 3
 const MIN_LINE_S := 1.5
 
@@ -476,7 +490,8 @@ func _lines_step(delta: float) -> void:
 	for w: Array in _waiting:
 		if bool(w[3]):
 			w[1] = float(w[1]) - delta
-	_waiting = _waiting.filter(func(w: Array) -> bool: return not bool(w[3]) or float(w[1]) > 0.0)
+	var now := Speech.now()
+	_waiting = _waiting.filter(func(w: Array) -> bool: return not bool(w[3]) or (float(w[1]) > 0.0 and now - float(w[4]) <= float(w[5])))
 	var changed := _lines.size() != n
 	while not _waiting.is_empty():
 		if _lines.size() >= MAX_LINES:
@@ -1368,31 +1383,31 @@ func _physics_step(delta: float) -> void:
 			say(OUT_COLD_LINE % _name_of(out_cold), 4.0, false, true)
 		elif taker != null:
 			# A scene that takes your shout (#1284: No Law's night, Cody come for Earl: "Earl! Behind you!").
-			say("\"%s\"" % String(taker.call(&"shout_words", player)), 2.5)
+			own_say("\"%s\"" % String(taker.call(&"shout_words", player)), 2.5, "player.shout.scene")
 			taker.call(&"shouted", player)
 		elif _at_cards():
 			# Sat at the card table (#1279): calling a cheat on the man you face (CardGame.accuse).
-			say("\"You're dealing off the bottom!\"", 2.5)
+			own_say("\"You're dealing off the bottom!\"", 2.5, "player.shout.cheat")
 			Events.shouted.emit(player, &"cheat")
 		elif player.drink != null and player.drink.bar_here() != null and not player.drink.gun_out():
 			# At a bar, the barkeep before you (#1292): drinks for the house (BarService's round).
-			say("\"Drinks for the house!\"", 2.0)
+			own_say("\"Drinks for the house!\"", 2.0, "player.shout.round")
 			player.drink.order(&"round")
 		elif companion != null:
 			# Your companion in the middle of your view: a word to him (wait here, come on; #843).
-			say(companion.told(player), 2.0)
+			own_say(companion.told(player), 2.0, "player.shout.companion")
 		elif w != null and w.armed and w.selected and w.drawn:
-			say("\"Drop it! Hands where I can see 'em!\"", 2.5)
+			own_say("\"Drop it! Hands where I can see 'em!\"", 2.5, "player.shout.drop_it")
 			Events.shouted.emit(player, &"drop_it")
 		elif _armed_faced() != null:
 			# Gun in its holster: calling the armed man you're facing out.
-			say("\"You! Step out here and face me!\"", 2.5)
+			own_say("\"You! Step out here and face me!\"", 2.5, "player.shout.call_out")
 			Events.shouted.emit(player, &"call_out")
 		else:
 			# Nobody armed in front of you (#1529: the challenge went to unarmed townsmen, who never
 			# answer it): the badge's word (hands where he can see them), else a plain hail.
 			var law := StoryState.has_fact("nolaw.deputy")
-			say("\"Hands where I can see 'em!\"" if law else "\"Hey! You there!\"", 2.0)
+			own_say("\"Hands where I can see 'em!\"" if law else "\"Hey! You there!\"", 2.0, "player.shout.law" if law else "player.shout.hey")
 			Events.shouted.emit(player, &"law" if law else &"hey")
 	_law_cue(delta)
 	_tend(delta)

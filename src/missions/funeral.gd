@@ -98,6 +98,7 @@ func begin() -> void:
 		return
 	Events.shot_fired.connect(_on_shot)
 	_gather()
+	claim_cast(men.values())
 	_go(&"gather")
 
 
@@ -621,6 +622,7 @@ func _physics_process(delta: float) -> void:
 		&"gather":
 			if fmod(state_t, 2.0) < get_physics_process_delta_time() and state_t > 1.0:
 				_gather()  # (who wasn't out when it began: his day brings him out, or the clock)
+				claim_cast(men.values())
 			_arrive_step()
 			if not _hour_come():
 				_gather_t = state_t
@@ -844,6 +846,7 @@ func _end() -> void:
 			k += 1
 	if Events.shot_fired.is_connected(_on_shot):
 		Events.shot_fired.disconnect(_on_shot)
+	release_cast()  # (the town walks back to work: nobody's the scene's now)
 	_finish(&"done")
 
 
