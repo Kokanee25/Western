@@ -138,6 +138,7 @@ func _shadow_cells(pb: PropBatch) -> Array:
 				and (n as MeshInstance3D).layers & 1 != 0)
 
 
+## Its triangles' corners (its index's length; its vertices' if it has none).
 static func _flat_count(mesh: Mesh) -> int:
 	var n: int = (mesh as ArrayMesh).surface_get_array_index_len(0)
 	return n if n > 0 else mesh.surface_get_array_len(0)
@@ -168,7 +169,7 @@ func test_a_props_shadow_is_cast_from_its_cell_and_its_own_again_shot_burnt_or_k
 	var cells := _shadow_cells(pb)
 	check_eq(cells.size(), 1, "one shadow mesh for the three")
 	if cells.size() == 1:
-		check_eq((cells[0] as MeshInstance3D).mesh.surface_get_array_len(0), expect, "every triangle of theirs in it")
+		check_eq(_flat_count((cells[0] as MeshInstance3D).mesh), expect, "every triangle of theirs in it")
 		check((cells[0] as MeshInstance3D).material_override == null, "culled as their material is (back faces)")
 	var casts := func(p: KitProp) -> bool:
 		return p.batch_nodes().all(func(mi: MeshInstance3D) -> bool:
