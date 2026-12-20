@@ -29,10 +29,11 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   sundown, the barkeep closing). Open: the stand-off (#1887). Traps: an again-line is `lines.<beat>_again`; R11 (no townsman says Harlan's name).
 - **No Justice: steps 1-4 done** (#843; LAYOUT "src/missions"; bridge `moment <m> set_up=1`): camp, hideout, cabin;
   Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. The arrest (#1876), wounds (`WoundAid`), walk and carry.
-  The screen against what's so (#2010-#2057: `test_no_justice_{screen_truth,screen_says,down_truth,out_cold}.gd`).
-  Open (#2083, from the 5th playtest): Joe stuck in the shack door (no ride), hints' stale distances, the downed
-  unsaid, pressing's words, a pain black-out's card; C8; words PROPOSED. After slice: Kett's "they're dead, ain't
-  they" (#2075), the brow line, kick flicker, wall kicks break boards, no shot at an unarmed deputy, Joe shooting downed men, the throw.
+  The screen against what's so (#2010-#2083: `test_no_justice_{screen_truth,screen_says,down_truth,out_cold,joe_door}.gd`).
+  Way lines are live (`Act.prompt_live`, `PlayerWounds.retext`).
+  After the arrest the act walks Joe out of the shack (`joe_out_step`); the ride waits `joe_wait_s` on him, saying so.
+  Playtest 6 (#2094) done; its fixes are the next issue. Open: C8; words PROPOSED. After slice: Kett's "they're dead, ain't they" (#2075), the brow
+  line, kick flicker, wall kicks, stacked lines, Joe shooting downed men (playtest 4's list).
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
@@ -42,8 +43,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   your word > happenings > ambient, one thing at a time, a scene's cast the scene's, late lines dropped). The soak
   reports the lines (`--speech=off`: as before). Needs in: happen/react/give_way (the town script's own), heard.*,
   chat.reply/manners/room/bar thanks (`speech.json`); the moments' beats at a man (`Act.speak(man, text, to)`; the
-  cabin's `crew_dead` source, Kett's `not_only_alive`). Open (#2089): the brains' lists (batch 5), `claim` (6). Harlan's body is in his
-  wounds (`Speech._physiology_of`). Traps: a new speaking path calls `Speech.say` with a tier and a key
+  cabin's `crew_dead`, Kett's `not_only_alive`); the brains' lists are data (`config/*_lines.json`, a wording's own
+  needs: `Speech.true_wordings`). Open: needs in the data files (card, joe, body stages, day one, direction), `claim`. Harlan's body: `Speech._physiology_of`. Traps: a new speaking path calls `Speech.say` with a tier and a key
   (`test_speech.gd` fails an emit of the signals); a line not said is in `Speech.refused` with why; a test forcing
   two lines from one man in a few frames loses the second (wait `Speech.seconds_of`, or `Speech.settle()`).
 - **Small happenings** (#993, #2038; `TownHappenings`, `TownTrouble`, `QuickWord`; LAYOUT "src/people"): a dispute, a

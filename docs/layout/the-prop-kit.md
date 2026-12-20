@@ -42,7 +42,12 @@
   hidden, freed, rebuilt) has its stretch zeroed in place (`mesh_surface_update_vertex_region`)
   and its own batches shown; only materials that read the same in any mesh's space join
   (`PropBatch.joins`: the texel grid's UV and world mappings, weathering only where the mesh has no
-  CUSTOM0). Off in Compatibility and with `-- --no-prop-batch`. **Props wait for their event** (#1535):
+  CUSTOM0). Any other's shadow joins (#2105): the cell's shadow-only mesh a layer and cull (positions
+  and normals), the prop's own mesh drawn with `cast_shadow` off till it leaves; only where the material
+  can't change the shadow (`PropBatch.shadow_cull`: nothing see-through, cut out, holed or moved in its
+  vertex shader, so not `scan_wood`'s warped boards). A GlassProp or LooseProp joins when it rests and
+  leaves on `rouse`, `shatter`, `set_litres`, moved or hidden (out of the dressing's StaticBatch with
+  it). Off in Compatibility and with `-- --no-prop-batch`. **Props wait for their event** (#1535):
   a KitProp or GlassProp footed and still (not seated, swinging on a hook, loose, held) stops its own tick
   (`resting`); one shared poll a class (`_poll_resting`) gives each its quarter-second look (feet or nails,
   its light, the flames), and whatever moves it wakes it first (`wake`: a break, blow, blast, shot, fire,

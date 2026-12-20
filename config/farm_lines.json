@@ -1,0 +1,43 @@
+{
+	"_doc": "The farmhouse's lines (No Justice's first fight's house, #2089: out of the code): `hostage` HostageBrain's (src/missions/hostage_brain.gd, `hostage.<kind>`), `defence` HouseDefence.CALLS (where you are, by place; `defence.call`), `farm` the mission's own (FarmhouseMission: `farm.<kind>`), `idle` the men's talk before the alarm by man (`farm.idle`; at the old man, `to` is he). The hail and the tell are the mission's single lines, in its code. A wording is its text, or {\"text\", \"needs\"} (config/speech.json's _doc; Speech.true_wordings): Brody's \"Quit your fidgeting, old man\" needs the old man alive and awake.",
+	"hostage": {
+		"help": ["Help! In here! They've got me tied!", "Señor! In here! Help me!", "In the back room! Help!"],
+		"quiet": ["Quiet... the one by the door's watching.", "Careful, señor. There's more of them."],
+		"freed": ["Gracias. Get me out of here.", "God bless you. Go, I'm behind you."],
+		"flinch": ["¡Dios!", "Ay—!"],
+		"stay": ["Wait— wait for me!", "Don't leave me here!"],
+		"safe": ["Thank God. Thank God.", "I owe you my life, señor."],
+		"warn_kitchen": ["One in the kitchen!", "Careful, the kitchen! There's one there!"],
+		"warn_front_room": ["In the front room! By the stove!", "There's one in the front room!"],
+		"warn_bedroom": ["Behind you, in here!", "The one in here—watch him!"],
+		"warn_loft": ["Up in the loft!", "One went up the ladder!"],
+		"warn_outside": ["One went outside!", "There's one out in the yard!"]
+	},
+	"defence": {
+		"front": ["Out front! He's out front!", "Front! Watch the front!"],
+		"back": ["Round back! Watch the back door!", "He's at the back!"],
+		"east": ["He's round the side!", "Side of the house! By the bedroom!"],
+		"west": ["West side! Under the window!", "He's round the side, by the stove!"],
+		"front_room": ["He's inside! Front room!", "He's in! He's in the house!"],
+		"kitchen": ["Kitchen! He's in the kitchen!", "He's come in the back!"],
+		"bedroom": ["He's at the old man! Bedroom!", "Bedroom!"],
+		"loft": ["He's up in the loft!", "Loft! He's up top!"],
+		"breach": ["The wall! Watch the hole!", "He's blowing his way in!"],
+		"last_stand": ["Back! Back to the old man!", "Fall back! Bedroom! Hold the door!"]
+	},
+	"farm": {
+		"inside": ["Inside! Get inside!", "I'm coming in! Cover me!", "Back to the house!"],
+		"hiss": ["What's that hissing?", "You hear that? Something's hissing.", "Hey— what's that?"],
+		"warn_off": ["That's far enough, mister! Turn around!", "Hold it right there! Walk away, friend!", "You're on private land. Keep walking!"],
+		"heard": ["Heard something.", "Hold on. Something out there.", "You hear that?"]
+	},
+	"idle": {
+		"brody": ["Keep your eyes on that road.", "Nobody comes in here. Nobody.", {"text": "Quit your fidgeting, old man.", "needs": {"to": {"alive": true, "awake": true}}}],
+		"lyle": ["How long we sitting here, Brody?", "I could use a drink.", "Somebody's coming, I'd say. Somebody always comes."],
+		"dutch": ["Quiet out there.", "Wind's getting up.", "Dust on the road. No, nothing."],
+		"kid": ["Hot as hell on this porch.", "You reckon they'll send the law?", "Ain't nobody out there."],
+		"hollis": ["Coffee's cold.", "Smells like horse in here.", "Back's clear."],
+		"pike": ["Nothing out back.", "Walking this yard all damn day.", "Hills are quiet."],
+		"wes": ["Road's empty.", "Nobody's coming.", "Spell me on this, somebody."]
+	}
+}

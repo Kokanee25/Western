@@ -221,7 +221,9 @@ func test_tending_kett_in_the_fight_is_said() -> void:
 	var bound := await wait_until(func() -> bool: return m.kett_tended > 0, 60 * 8)
 	Input.action_release(&"interact")
 	check(bound, "held: bound (%.2f ml/s, state %s)" % [m.kett.physiology.total_bleed_rate(), m.state])
-	check(_shown_has("Bound up. The bleeding's stopped."), "said (%s)" % [shown.slice(-3)])
+	# (#2083: "stopped" only when it has.)
+	var runs := WoundAid.outside_rate(m.kett.physiology) > WoundAid.STOPPED_MLS
+	check(_shown_has("Bound up, but it's still bleeding." if runs else "Bound up. The bleeding's stopped."), "said true to it (%.2f ml/s: %s)" % [WoundAid.outside_rate(m.kett.physiology), shown.slice(-3)])
 	check(m.kett.physiology.total_bleed_rate() < r0 * 0.5, "and it's held back (%.2f -> %.2f ml/s)" % [r0, m.kett.physiology.total_bleed_rate()])
 	check(not p.carry.carrying(), "the hold didn't take him up")
 	await physics_frames(3)
@@ -309,7 +311,8 @@ func test_joe_bound_down_isnt_told_again() -> void:
 	m._joe_aid_step(p, dt)
 	check_eq(m.joe_tended, 1, "bound")
 	check(not joe.physiology.can_stand(), "and he can't stand")
-	check(_shown_has("Bound up. He can't stand yet"), "said (%s)" % [shown.slice(-2)])
+	var runs := WoundAid.outside_rate(joe.physiology) > WoundAid.STOPPED_MLS
+	check(_shown_has("Bound up, but he's still bleeding." if runs else "Bound up. He can't stand yet"), "said true to it (%.2f ml/s: %s)" % [WoundAid.outside_rate(joe.physiology), shown.slice(-2)])
 	shown.clear()
 	for i in 60 * 40:
 		m.t += dt

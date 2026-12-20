@@ -256,10 +256,10 @@ func told(by: Node3D) -> String:
 
 # --- Never against you ------------------------------------------------------------------------
 
-func _provoked(by: Node, close := true) -> void:
+func _provoked(by: Node, close := true, hit := false) -> void:
 	if by == leader and not turned:
 		return
-	super._provoked(by, close)
+	super._provoked(by, close, hit)
 
 
 func _on_deed(actor: Node, kind: StringName, deed_target: Node, at: Vector3) -> void:
@@ -509,7 +509,7 @@ func _on_any_hit(info: Dictionary) -> void:
 			and shooter != body and senses and senses.sees(leader):
 		_call(&"you_hit", null, 10.0)
 	elif person == body and shooter == leader and body.physiology.is_conscious():
-		_your_ball(true)
+		_your_ball(true, info)
 
 
 func _on_near_miss(person: Node, shooter: Node, distance: float, at: Vector3, speed: float, tumbling: bool) -> void:
@@ -568,13 +568,16 @@ func _at_him(hit: bool) -> bool:
 ## Only the balls you fire at him count toward that (#1524): a stray in a shared fight gets a word
 ## ("Watch it.") and he ducks, never turns. A ball in him counts `you_hit_weight` (twice on purpose
 ## turns him); one by him 1.
-func _your_ball(hit: bool) -> void:
+func _your_ball(hit: bool, info := {}) -> void:
 	if not body.physiology.is_conscious() or turned:
 		return
+	# Your ball in him said as a hurt (#2083, the #2065 playtest: "Careful. I am on your side." straight after your
+	# ball in his chest read as if he didn't mind): `your_shot`, and in the trunk or putting him down `your_shot_bad`.
+	var yours := &"your_shot_bad" if hit and hit_kind(info) == &"hit_bad" else &"your_shot"
 	if not _at_him(hit):
 		# (No ducking where he stands: that held him in your line, ball after ball, at the hideout.
 		# Out of it, now, by the widest margin.)
-		_call(&"your_shot" if hit else &"watch", self, 4.0)
+		_call(yours if hit else &"watch", self, 4.0)
 		_decide("stray", "your ball %s him, fired at %s" % ["in" if hit else "by", "one of them" if _your_shot_at_them else "the fight"])
 		if in_your_line():
 			_line_t = maxf(_line_t, float(tune.line_grace))
@@ -592,7 +595,7 @@ func _your_ball(hit: bool) -> void:
 	if weight >= float(tune.get("you_turn_after", 3)) - 0.001:
 		_turn_on_you()
 	else:
-		_say_line(&"your_shot" if hit else &"stop", _from_you.size() == 1)
+		_say_line(yours if hit else &"stop", _from_you.size() == 1)
 
 
 ## Enough: he fights you (the scene's hold on him off: a held man still answers a gun).
@@ -1148,7 +1151,7 @@ const BRAIN_AGAIN := 25.0
 
 
 ## The gang brain's own moments (`say`), his way: only the few in `brain_lines`.
-func say(kind: StringName, _about_name := "", force := false) -> void:
+func say(kind: StringName, _about_name := "", force := false, _to: Node = null) -> void:
 	var lines: Array = (data.brain_lines as Dictionary).get(String(kind), [])
 	if lines.is_empty() or not body.physiology.can_speak():
 		return

@@ -670,6 +670,7 @@ func _physics_process(delta: float) -> void:
 			_kett_step(delta)
 		&"fight":
 			_kett_step(delta)
+			_kett_down_said_step(p, delta)
 			_kett_dying_step()
 			crew_dying_step()
 			_kett_tend_step(p, delta)
@@ -707,16 +708,55 @@ var joe_tended := 0
 var joe_bound_down := false
 ## This time down said (`joe_down_far`), wherever you were.
 var _joe_down_said := false
+var _joe_again_t := -INF
+var _joe_down_dir := ""
+var _joe_live_t := 0.0
+
+
+## The "Joe's down" line up: its words as you are now (#2083), each `live_s`.
+func _joe_down_live(p: Player, delta: float) -> void:
+	_joe_live_t += delta
+	if _joe_live_t < float(data.get("live_s", 0.25)) or live_text("joe_down") == "":
+		return
+	_joe_live_t = 0.0
+	var w := joe_down_words(_prompts(), p, joe, _joe_down_dir)
+	_joe_down_dir = w[1]
+	live_line("joe_down", w[0])
 
 
 ## "Joe's down, 23 m to your left. ..." (`text`'s {m} and {dir}; the plain line within `near_m`).
 static func joe_down_far_line(text: String, p: Player, man: HumanBody, near_m := 4.0) -> String:
-	var m := _flat(p.global_position, man.global_position)
+	return joe_down_words({"joe_down_far": text}, p, man, "", near_m)[0]
+
+
+## Joe down as the screen says it now (#2083, the #2065 playtest: "Joe's down, 10 m ahead" kept up at 0.6 m; out cold
+## and bleeding said only as "down"): [the words, the side said]. Out cold, "out cold", and if he's bleeding, so;
+## the way steady (NoJusticeCabin.way_words, `prev_dir`), the plain line within `near_m`.
+static func joe_down_words(prompts: Dictionary, p: Player, man: HumanBody, prev_dir := "", near_m := 4.0) -> Array:
+	var cold := not man.physiology.is_conscious()
+	var bleeding := ", bleeding" if WoundAid.outside_rate(man.physiology) > WoundAid.STOPPED_MLS else ""
+	var way := NoJusticeCabin.way_words(p, man.global_position, prev_dir)
+	var near := _flat(p.global_position, man.global_position) < near_m
+	var key := ("joe_out_cold" if near else "joe_out_cold_far") if cold else ("joe_down_near" if near else "joe_down_far")
+	var fallback := {"joe_out_cold": "Joe's out cold{bleeding}. Kneel by his wound and hold E.",
+			"joe_out_cold_far": "Joe's out cold, {m} m {dir}{bleeding}. Get to him: kneel by his wound and hold E.",
+			"joe_down_near": "Joe's down. Kneel by his wound and hold E.",
+			"joe_down_far": "Joe's down, {m} m {dir}. Get to him: kneel by his wound and hold E."}
+	var text := String(prompts.get(key, ""))
 	if text == "":
-		text = "Joe's down, {m} m {dir}. Get to him: kneel by his wound and hold E."
-	if m < near_m:
-		return "Joe's down. Kneel by his wound and hold E."
-	return text.replace("{m}", str(roundi(m))).replace("{dir}", NoJusticeCabin.dir_words(p, man.global_position))
+		text = String(fallback[key])
+	return [text.replace("{m}", str(way.m)).replace("{dir}", String(way.dir)).replace("{bleeding}", bleeding), String(way.dir)]
+
+
+## The words as you bind Joe up (#2083, the #2065 playtest: "Bound up. He can't stand yet" for a Joe still bleeding
+## 23 ml/s, and for one out cold): still bleeding, out cold, up, or can't stand yet, as he is.
+static func joe_bound_words(prompts: Dictionary, man: HumanBody, up_key := "joe_bound", down_key := "joe_bound_down") -> String:
+	var ph := man.physiology
+	if WoundAid.outside_rate(ph) > WoundAid.STOPPED_MLS:
+		return String(prompts.get("joe_bound_bleeding", "Bound up, but he's still bleeding."))
+	if not ph.is_conscious():
+		return String(prompts.get("joe_bound_out", "Bound up. He's out cold: he'll lie there till he comes to."))
+	return String(prompts.get(up_key if ph.can_stand() else down_key, ""))
 
 
 ## An outside bleed on him not bound up (a new wound since you bound him).
@@ -756,6 +796,8 @@ func _by_joe_wound(p: Player) -> bool:
 func _joe_aid_step(p: Player, delta: float) -> void:
 	if not (joe.limp or joe.prone) or joe.rising or not joe.physiology.alive:
 		_joe_down_s = 0.0
+		if _joe_down_said:
+			live_line("joe_down", "")  # (up: the line's no longer so)
 		_joe_down_said = false
 		joe_aid_s = 0.0
 		_joe_aid_e = 0.0
@@ -769,7 +811,12 @@ func _joe_aid_step(p: Player, delta: float) -> void:
 	if not _joe_down_said:
 		_joe_down_said = true
 		_joe_told_t = t
-		prompt(joe_down_far_line(String(_prompts().get("joe_down_far", "")), p, joe), 5.0)
+		_joe_again_t = t
+		var w := joe_down_words(_prompts(), p, joe)
+		_joe_down_dir = w[1]
+		prompt_live("joe_down", w[0], 5.0)
+	else:
+		_joe_down_live(p, delta)
 	# Bound and still down (#1980, the #1975 playtest: "Bound up ... lie low till it's over" and "Joe's
 	# down. Kneel by his wound and hold E." took turns every 12 s for minutes): nothing more for your
 	# hands, so not said again, till a new wound bleeds him.
@@ -778,7 +825,17 @@ func _joe_aid_step(p: Player, delta: float) -> void:
 	if not joe_bound_down and _flat(p.global_position, joe.global_position) < float(data.get("aid_told_m", 8.0)) \
 			and t - _joe_told_t > float(data.get("aid_told_every_s", 12.0)):
 		_joe_told_t = t
-		prompt(String(_prompts().get("joe_down", "Joe's down. Kneel by his wound and hold E.")), 4.0)
+		_joe_again_t = t
+		var near_w := joe_down_words(_prompts(), p, joe, _joe_down_dir)
+		_joe_down_dir = near_w[1]
+		prompt_live("joe_down", near_w[0], 4.0)
+	# Said again while he lies there, wherever you are (#2083, the #2065 playtest: out cold and bleeding, 290 s of an
+	# empty screen once its first 7 s were up): each `joe_down_again_s` (x pace) the screen's been empty of it.
+	elif not joe_bound_down and live_text("joe_down") == "" and t - _joe_again_t > float(data.get("joe_down_again_s", 15.0)) * _pace():
+		_joe_again_t = t
+		var w2 := joe_down_words(_prompts(), p, joe, _joe_down_dir)
+		_joe_down_dir = w2[1]
+		prompt_live("joe_down", w2[0], 5.0)
 	var tap_s := p.tuning.carry_tap_s if p.tuning else 0.35
 	var holding := p.input_enabled and Input.is_action_pressed(&"interact") and _by_joe_wound(p) \
 			and (p.carry == null or not p.carry.carrying())
@@ -806,8 +863,9 @@ func _joe_aid_step(p: Player, delta: float) -> void:
 	if joe_brain:
 		joe_brain.tended()
 	var up := ph.can_stand()
-	joe_bound_down = true
-	prompt(String(_prompts().get("joe_bound" if up else "joe_bound_down", "")), 3.0)
+	joe_bound_down = true  # (bound as well as hands can: not told again till a new wound; its words say if it still runs)
+	live_line("joe_down", "")
+	prompt(joe_bound_words(_prompts(), joe), 3.5)
 	_note("Joe bound up in the fight (%s; can stand %s)" % [", ".join(segs.keys().map(func(k: StringName) -> String: return String(k))), up])
 
 
@@ -844,13 +902,15 @@ func _kett_tend_step(p: Player, delta: float) -> void:
 	match kett_hands.step(p, delta, float(data.get("aid_reach_m", 2.0)), float(data.get("aid_s", 5.0))):
 		&"pressing":
 			prompt(String(_prompts().get("kett_pressing", "Pressing on his wound...")), 2.5)
+		&"no_help":
+			prompt(String(_prompts().get("kett_no_help", "It's still bleeding: your hands aren't stopping it.")), 3.5)
 		&"inside":
 			prompt(String(_prompts().get("kett_inside", "")), 4.0)
 		&"bound":
 			var segs := kett_hands.bind()
 			kett_tended += 1
-			var still := kett_hands.inside_rate() > WoundAid.INSIDE_MLS
-			prompt(String(_prompts().get("kett_bound_not_enough" if still else "kett_bound", "")), 3.5)
+			# (#2083: "The bleeding's stopped" only when it has.)
+			prompt(String(_prompts().get(kett_hands.bound_key(), "")), 3.5)
 			_note("Kett bound up in the fight (%s; still bleeding %.2f ml/s)" % [", ".join(segs.map(func(k: StringName) -> String: return String(k))), kett.physiology.total_bleed_rate()])
 
 
@@ -897,6 +957,41 @@ func crew_dying_step() -> void:
 	man.set_meta(&"dying_told", true)
 	prompt(String(_prompts().get("quit_dying", "{name}'s bleeding bad. He gave up; he'll not last long.")).replace("{name}", String(g.name)), 5.0)
 	_note("%s dying with his hands up: told" % g.name)
+
+
+## #2083 (the #2065 playtest, L: Kett down in the open from two thigh balls at 71 s, out cold at ~130 s, and the first
+## word of him 176 s, as the last man gave up): Kett down outside and not getting up (his legs won't hold him, or he's
+## been down `kett_down_said_s`) said as it is, with where; out cold said as he goes under (his meta `out_cold_told`:
+## the cabin doesn't say it again). Wherever you are.
+func _kett_down_said_step(p: Player, delta: float) -> void:
+	if kett == null or not is_instance_valid(kett) or not kett.physiology.alive or in_shack(kett.global_position):
+		return
+	var down := (kett.limp or kett.prone) and not kett.rising
+	_kett_lying_s = _kett_lying_s + delta if down else 0.0
+	if not down:
+		return
+	var key := kett_down_key(kett, _kett_lying_s, float(data.get("kett_down_said_s", 4.0)))
+	if key == "" or _kett_down_told == key or _kett_down_told == "kett_out_cold_open":
+		return
+	_kett_down_told = key
+	if key == "kett_out_cold_open":
+		kett.set_meta(&"out_cold_told", true)
+	var way := NoJusticeCabin.way_words(p, kett.global_position)
+	prompt(String(_prompts().get(key, "")).replace("{m}", str(way.m)).replace("{dir}", String(way.dir)), 5.0)
+	_note("Kett down in the open: told (%s)" % key)
+
+
+var _kett_lying_s := 0.0
+var _kett_down_told := ""
+
+
+## What's to be said of Kett lying `lying_s` in the open ("" yet): out cold, or down with his legs gone or down long.
+static func kett_down_key(man: HumanBody, lying_s: float, said_s: float) -> String:
+	if not man.physiology.is_conscious():
+		return "kett_out_cold_open"
+	if not man.physiology.can_stand() and lying_s > 0.5 or lying_s > said_s:
+		return "kett_down_open"
+	return ""
 
 
 ## What to say of a dying Kett ("" for nothing): already said, or he'd last `within_s` as he is.

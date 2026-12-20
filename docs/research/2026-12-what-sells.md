@@ -74,7 +74,15 @@ alone don't sell, though: they sell when the setting rides on a proven hook (E, 
   well to vertical (J). Post as a developer and reply in public: several KCD2 clips grew when the director
   answered them (E).
 
-### Only Sean can choose (also on #2095)
+### Decided (Sean, 2026-12-19, #2095)
+- **Price: $24.99.**
+- **A full release, not Early Access.**
+- **The demo: the opening plus one evening** (the sheriff on the road, the wound, the carry; then saloon B that
+  night, free, with the brawl).
+- **No AI in play** (no typing, no AI reading it), so Q4 shrinks to the pre-generated disclosure (the AI-made
+  men, pictures, props and voices), written with the store page. Q5 is listed only, not reopened.
+
+### Only Sean can choose (also on #2095; Q1-Q3 answered above)
 - **Q1 Price band:** $19.99, $24.99 or $29.99. The research leans **$24.99** (J): new games from unproven teams
   are getting harder to sell above $25 (E, GameDiscoverCo); systemic, replayable games can carry $25-30 (E, one
   analyst); the most common top-indie price is $19.99 (E).
@@ -83,9 +91,9 @@ alone don't sell, though: they sell when the setting rides on a proven hook (E, 
   more at 1.0 than in their first EA month (E). A story-led game with three missions sits awkwardly in EA (J).
 - **Q3 The demo's content:** the opening plus one evening (recommended), or the opening only, or free roam only.
 - **Q4 Steam's AI disclosure:** Steam requires a public disclosure for AI-made content players see
-  (pre-generated: the portrait men from Rodin, AI pictures, ChatGPT's props) and for live AI (the relay reading
-  typed words). One 2025 study found AI-flagged games got ~53% fewer reviews (correlation, E). Sean decides the
-  wording; recommended: plain and narrow ("the AI only reads what you type; every line is written").
+  (pre-generated: the portrait men from Rodin, AI pictures, ChatGPT's props, the voices). One 2025 study found
+  AI-flagged games got ~53% fewer reviews (correlation, E). **Answered 2026-12-19: no AI in play** (Sean dropped
+  typing), so only the pre-generated disclosure is left, written plainly with the store page.
 - **Q5 Things that touch DESIGN's decisions** (not reopened, only listed): save only in a bed (§3) against KCD1's
   save complaints; the default gore setting (§13); Workshop / mods (not in DESIGN).
 

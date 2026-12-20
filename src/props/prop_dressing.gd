@@ -66,10 +66,14 @@ static func place(parent: Node3D, entries: Array, floor_y: float, structure_id :
 			var under: Node3D = placed[e.cloth_over]
 			var cloth: Node3D = PropKit.make(id)
 			parent.add_child(cloth)
-			var bar = under.call(&"get_member", StringName("%s/towel_bar" % under.get(&"structure_id")))
+			# `over` (#2060, the barber's baths): the member it hangs on, a towel bar by default; a peg (out of
+			# the wall along its z) takes the towel across it as a bar along x does.
+			var over := String(e.get("over", "towel_bar"))
+			var bar = under.call(&"get_member", StringName("%s/%s" % [under.get(&"structure_id"), over]))
 			if bar:
 				var top: Vector3 = bar.global_position + Vector3.UP * (float(bar.size.y) * 0.5 + 0.005)
-				cloth.call(&"hang_over", bar, bar.global_basis.z, top)
+				var along: Vector3 = bar.global_basis.z if over == "towel_bar" else bar.global_basis.x
+				cloth.call(&"hang_over", bar, along, top)
 			placed[e.id] = cloth
 			continue
 		var node: Node3D
@@ -92,6 +96,10 @@ static func place(parent: Node3D, entries: Array, floor_y: float, structure_id :
 		var basis := Basis(Vector3.UP, deg_to_rad(float(e.get("facing", 0.0))))
 		if e.has("tilt"):
 			basis = basis * Basis(Vector3.BACK, deg_to_rad(float(e.tilt)))
+		# `roll` (#2060, a strop laid down on the marble): degrees about the prop's own x after its facing, its +y end
+		# toward its +z (its `at` y lifted by the spec by half its thickness).
+		if e.has("roll"):
+			basis = basis * Basis(Vector3.RIGHT, deg_to_rad(float(e.roll)))
 		node.transform = Transform3D(basis, Vector3(e.at[0], y, e.at[2]))
 		parent.add_child(node)
 		if e.has("open") and node.has_method(&"open_hinge"):
