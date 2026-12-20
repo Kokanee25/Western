@@ -9,7 +9,7 @@ extends TestCase
 
 const KNOWN := ["awake", "voice", "armed", "gun_out", "loaded", "wounded", "to", "player", "scene", "in_scene", "fact", "happening", "quiet", "crew_dead", "hit_by_own", "knows_down"]
 ## What a person's need (`to`, `player`) may ask of him.
-const PERSON_KNOWN := ["alive", "awake", "within", "gun_out", "empty"]
+const PERSON_KNOWN := ["alive", "awake", "within", "gun_out", "empty", "wounded", "person"]
 
 
 ## The brains' line files (#2089: their lists moved out of the code into data).
@@ -397,6 +397,61 @@ func test_the_towns_and_the_farms_lines_are_data_with_their_needs() -> void:
 	check(Speech.true_wordings(brody, "farm.idle.brody", idle, o).size() == 3, "the old man awake: all three")
 	old.physiology.concussion = 30.0
 	check(Speech.true_wordings(brody, "farm.idle.brody", idle, o).size() == 2, "out cold: not at him")
+
+
+## Batch 5b (#2089): the lines already in data files, where the words claim what the caller doesn't check: Joe's
+## leg and his "That was me" need a wound, "Not at me" your gun out, "You are hit" you hit; the card table's
+## hand on the gun needs a gun, the drifter's "...Earl." Earl the winner; the undertaker's words are at you.
+func test_the_data_files_lines_need_what_their_words_claim() -> void:
+	var joe := _man(&"speech_a", false)
+	var you := _man(&"speech_b")
+	you.position = Vector3(3, 0, 0)
+	await physics_frames(2)
+	var v := Speech.Tier.VIOLENCE
+	for kind in ["your_shot", "down_leg", "leg_again", "cant_stand"]:
+		joe.physiology.wounds = 0
+		check(not Speech.say(joe, "x", {"tier": v, "key": "joe." + kind}) and Speech.refused[-1].why == "needs:wounded", "joe.%s unhurt: not said" % kind)
+		joe.physiology.wounds = 1
+		check(Speech.say(joe, "x", {"tier": v, "key": "joe." + kind}), "joe.%s hurt: said" % kind)
+		Speech.settle()
+	# "Harlan. Not at me." the gun in your hand; "You are hit" a wound on you.
+	var harlan := FakeHarlan.new()
+	harlan.add_to_group(&"player")
+	var hw := FakeWounds.new()
+	hw.physiology = _man(&"speech_c", false).physiology
+	harlan.wounds = hw
+	add_child(harlan)
+	men.append(harlan)
+	check(not Speech.say(joe, "Not at me.", {"tier": v, "key": "joe.not_me"}), "no gun in your hand: not 'Not at me'")
+	harlan.drink.out = true
+	check(Speech.say(joe, "Not at me.", {"tier": v, "key": "joe.not_me"}), "your gun out: said")
+	Speech.settle()
+	check(not Speech.say(joe, "You are hit.", {"tier": v, "key": "joe.you_hit"}), "no wound on you: not 'You are hit'")
+	hw.physiology.wounds = 1
+	check(Speech.say(joe, "You are hit.", {"tier": v, "key": "joe.you_hit"}), "a wound on you: said")
+	Speech.settle()
+	# The card table: a hand on his gun only if he has one.
+	check(not Speech.say(joe, "Hands flat.", {"tier": Speech.Tier.SCENE, "key": "card.cheat_gun"}), "no gun on him: no hand on it")
+	check(Speech.refused[-1].why == "needs:armed", "why: %s" % Speech.refused[-1].why)
+	check(Speech.say(you, "Hands flat.", {"tier": Speech.Tier.SCENE, "key": "card.cheat_gun"}), "armed: said")
+	Speech.settle()
+	# The drifter's "...Earl.": about the man who won (the loser's `to`).
+	var earl := _man(&"earl")
+	var mike := _man(&"mike")
+	await physics_frames(2)
+	var lose: Array = CardGame.new()._lines(joe, "lose")  # (the common lines: texts)
+	check(lose.all(func(l: Variant) -> bool: return l is String), "texts, whatever their needs")
+	check(Speech.wording_needs("card.lose", "You're a lucky old man, Earl.").has("to"), "'...Earl' needs Earl the winner")
+	var wording := ["You're a lucky old man, Earl."]
+	check(Speech.true_wordings(joe, "card.lose", wording, {"to": earl}).size() == 1, "Earl won: said")
+	check(Speech.true_wordings(joe, "card.lose", wording, {"to": mike}).is_empty(), "somebody else won: not Earl's")
+	check(Speech.true_wordings(joe, "card.lose", wording, {}).is_empty(), "nobody named: not Earl's")
+	# The undertaker's words are at you, in the room.
+	you.position = Vector3(40, 0, 0)
+	harlan.global_position = Vector3(40, 0, 0)
+	check(not Speech.say(joe, "Stay, then.", {"tier": Speech.Tier.PLAYER, "key": "body.undertaker.stay"}), "you've gone: not said to nobody")
+	harlan.global_position = Vector3(4, 0, 0)
+	check(Speech.say(joe, "Stay, then.", {"tier": Speech.Tier.PLAYER, "key": "body.undertaker.stay"}), "you're there: said")
 
 
 func test_the_directors_order() -> void:

@@ -41,12 +41,13 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Speech** (#2056; `Speech`, `SpeechWatch`, `config/speech.json`; LAYOUT "src/people"): every line goes through
   `Speech.say` (the gate: the speaker there, alive, awake, and the line's `needs`; the director: scene > violence >
   your word > happenings > ambient, one thing at a time, a scene's cast the scene's, late lines dropped). The soak
-  reports the lines (`--speech=off`: as before). Needs in: happen/react/give_way (the town script's own), heard.*,
-  chat.reply/manners/room/bar thanks (`speech.json`); the moments' beats at a man (`Act.speak(man, text, to)`; the
-  cabin's `crew_dead`, Kett's `not_only_alive`); the brains' lists are data (`config/*_lines.json`, a wording's own
-  needs: `Speech.true_wordings`). Open: needs in the data files (card, joe, body stages, day one, direction), `claim`. Harlan's body: `Speech._physiology_of`. Traps: a new speaking path calls `Speech.say` with a tier and a key
-  (`test_speech.gd` fails an emit of the signals); a line not said is in `Speech.refused` with why; a test forcing
-  two lines from one man in a few frames loses the second (wait `Speech.seconds_of`, or `Speech.settle()`).
+  reports the lines (`--speech=off`: as before). Needs in: the town script's own, heard.*, chat/manners/room/bar
+  thanks, the moments' beats at a man, the brains' lists (data: `config/*_lines.json`), Joe, the card table, the
+  undertaker (`speech.json`; a wording's own: `Speech.true_wordings`); day one and direction are checked by their
+  callers. Open: `claim` for the hideout and funeral, Harlan's `PlayerWounds.say`, `_waiting`.
+  Traps: a new speaking path calls `Speech.say` with a tier and a key (`test_speech.gd` fails an emit of the signals);
+  a line not said is in `Speech.refused` with why; a test forcing two lines from one man in a few frames loses the
+  second (wait `Speech.seconds_of`, or `Speech.settle()`).
 - **Small happenings** (#993, #2038; `TownHappenings`, `TownTrouble`, `QuickWord`; LAYOUT "src/people"): a dispute, a
   theft, pestering at the bar, a fist fight (at most two an evening); T the quick word, the man's answer from his mind.
   Trap: they stand aside (`stand_aside`) for any scene, No Law's first night and a sleep; G sat at cards is the table's.

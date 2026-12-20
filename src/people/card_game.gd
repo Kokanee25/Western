@@ -1434,7 +1434,7 @@ func _showdown() -> void:
 			_say(w0.who, "win" if shown else "win_quiet", {"hand": last_hand[0].to_upper() + last_hand.substr(1)}, true)
 			for o in live:
 				if o.id != w0.id and o.id != YOU:
-					_say(o.who, "lose")
+					_say(o.who, "lose", {}, false, w0.who)
 					break
 	hands += 1
 	hand_done.emit(last_winner, won, last_hand)
@@ -1448,17 +1448,20 @@ func _showdown() -> void:
 func _lines(who: Node3D, kind: String) -> Array:
 	var lines: Dictionary = data.get("lines", {})
 	var own: Dictionary = (lines.get("by", {}) as Dictionary).get(id_of(who), {})
-	return own.get(kind, lines.get(kind, []))
+	var out: Array = own.get(kind, lines.get(kind, []))
+	return out.map(func(w: Variant) -> String: return String(w.text) if w is Dictionary else String(w))  # (a wording may be {text, needs}, #2089)
 
 
 ## A line of `kind` from him (sometimes: say_chance, a man at most every say_gap_s; `always`).
-func _say(who: Variant, kind: String, fill := {}, always := false) -> void:
+func _say(who: Variant, kind: String, fill := {}, always := false, to: Node3D = null) -> void:
 	if who == null or not is_instance_valid(who) or not who is HumanBody:
 		return
 	var id := id_of(who)
 	if not always and (_clock - float(_said.get(id, -INF)) < float(data.get("say_gap_s", 2.5)) or rng.randf() > float(data.get("say_chance", 0.5))):
 		return
 	var pick := _lines(who, kind)
+	# A wording that claims something (the drifter's "...Earl." when Earl's the one who won) only if it's so (#2089).
+	pick = pick.filter(func(l: Variant) -> bool: return not Speech.true_wordings(who, "card." + kind, [l], {"to": to}).is_empty())
 	if pick.is_empty():
 		return
 	# Not a line the table's said within `same_line_s` (#1184: "Same game, gents." and "My deal. Ante up,
@@ -1480,6 +1483,7 @@ func _say(who: Variant, kind: String, fill := {}, always := false) -> void:
 		return
 	var text := String(fresh[rng.randi() % fresh.size()])
 	_line_at[text] = _clock
+	var own_needs := Speech.wording_needs("card." + kind, text)
 	if not who_hears.is_empty():
 		vf.barks.hear(who_hears, TownBarks.key_of("card." + kind, text), vf.town_day())
 	for k: String in fill:
@@ -1488,7 +1492,7 @@ func _say(who: Variant, kind: String, fill := {}, always := false) -> void:
 	# Timed on its own (inside `card_game`): its listeners are the faces', the subtitles', the news's.
 	var t0 := Prof.start()
 	_own_say = true
-	Speech.say(who, text, {"key": "card." + kind,
+	Speech.say(who, text, {"key": "card." + kind, "needs": own_needs, "to": to,
 			"tier": (Speech.Tier.SCENE if kind.begins_with("cheat") or kind in ["accused", "accused_seen", "caught"] else Speech.Tier.PLAYER) if always else Speech.Tier.HAPPENING})  # (the table's talk over idle chat: his line breaks off an exchange he's in)
 	_own_say = false
 	Prof.stop(&"card_say", t0)
