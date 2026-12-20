@@ -14,7 +14,8 @@
     "test_test_map.gd",
     "test_docs_size.gd",
     "test_old_street_guard.gd",
-    "test_speech.gd"
+    "test_speech.gd",
+    "test_speech_ends.gd"
   ],
   "groups": {
     "canary": [

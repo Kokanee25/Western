@@ -45,7 +45,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   reports the lines (`--speech=off`: as before). Needs in: the town script's own, heard.*, chat/manners/room/bar
   thanks, the moments' beats at a man, the brains' lists (data: `config/*_lines.json`), Joe, the card table, the
   undertaker (`speech.json`; a wording's own: `Speech.true_wordings`); day one and direction are checked by their
-  callers. Open: `claim` for the hideout and funeral, Harlan's `PlayerWounds.say`, `_waiting`.
+  callers. The hideout's and funeral's cast: `Act.claim_cast`; Harlan's shouts: `PlayerWounds.own_say`.
   Traps: a new speaking path calls `Speech.say` with a tier and a key (`test_speech.gd` fails an emit of the signals);
   a line not said is in `Speech.refused` with why; a test forcing two lines from one man in a few frames loses the
   second (wait `Speech.seconds_of`, or `Speech.settle()`).

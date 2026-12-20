@@ -35,6 +35,27 @@ const CARD_HINT := "(any key: go on)"
 var card_keyed := false
 
 
+## The men an act with no SceneHold takes the voices of (the hideout, the funeral): `Speech.claim` till it ends.
+var _claimed: Array = []
+
+
+func claim_cast(men: Array) -> void:
+	Speech.claim(men)
+	for m: Variant in men:
+		if not _claimed.has(m):
+			_claimed.append(m)
+
+
+func release_cast() -> void:
+	Speech.release(_claimed)
+	_claimed.clear()
+
+
+func _finish(final_state: StringName) -> void:
+	release_cast()
+	super._finish(final_state)
+
+
 func player() -> Player:
 	if _player == null or not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group(&"player") as Player
@@ -285,6 +306,7 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
+	release_cast()  # (a reset, a test's free: nobody stays a dead scene's)
 	var w := get_tree().root
 	if w.window_input.is_connected(_on_window_input):
 		w.window_input.disconnect(_on_window_input)

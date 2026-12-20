@@ -443,6 +443,7 @@ func _build_crew() -> void:
 		_made.append(man)
 		_watch(g)
 		k += 1
+	claim_cast(crew.map(func(g: Dictionary) -> Variant: return g.man))
 
 
 func _crew_lines() -> Dictionary:
