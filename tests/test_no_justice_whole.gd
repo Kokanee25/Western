@@ -394,6 +394,7 @@ func test_whole_to_the_arrest() -> void:
 	var hour := _clock().time_of_day
 	var at_cabin: float = hours.filter(func(h: Array) -> bool: return h[0] == "cabin")[0][1]
 	check(hour > at_cabin + 0.1 and hour < 18.5, "the ride back on the clock, in by daylight (%.2f -> %.2f h)" % [at_cabin, hour])
+	c.data.jail["lock_needs_e"] = false  # (the E at the door has its own test: test_no_justice_nj_fixes)
 	var door := c._jail_local(c.data.jail.door)
 	await _walk_to(door, 1.5)
 	var jailed := await wait_until(func() -> bool: return StoryState.has_fact("nojustice.jail"), _frames(60))

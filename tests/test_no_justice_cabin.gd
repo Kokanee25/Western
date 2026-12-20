@@ -202,6 +202,7 @@ func test_the_nod_and_the_arrest_to_the_jail() -> void:
 	check_eq(StoryState.get_fact("nojustice.camp_trust"), "waiting", "the camp's")
 	var town := await wait_until(func() -> bool: return m.state == &"jail", 60 * 6)
 	check(town, "in town (%s)" % m.result())
+	m.data.jail["lock_needs_e"] = false  # (the E at the door has its own test: test_no_justice_nj_fixes)
 	var door := m._jail_local(m.data.jail.door)
 	check(NoJusticeCabin._flat(p.global_position, door) < 9.0, "before the jail's door")
 	# Walk to it, Kett along behind you.

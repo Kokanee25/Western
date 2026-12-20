@@ -208,6 +208,7 @@ func test_carried_to_the_horses_nothing_said_unasked() -> void:
 func _town_lines(m: NoJusticeCabin, carry: bool) -> Dictionary:
 	var p := _player()
 	var seen := {}
+	m.data.jail["lock_needs_e"] = false  # (the E at the door has its own test: test_no_justice_nj_fixes)
 	var door := m._jail_local(m.data.jail.door)
 	var t := 0
 	var gone := false

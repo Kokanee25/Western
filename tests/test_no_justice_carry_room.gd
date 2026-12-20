@@ -310,6 +310,7 @@ func test_kett_walked_to_the_jail_door() -> void:
 	check(town, "in town (%s)" % m.result())
 	if not town:
 		return
+	m.data.jail["lock_needs_e"] = false  # (the E at the door has its own test: test_no_justice_nj_fixes)
 	var door := m._jail_local(m.data.jail.door)
 	# You walk to the door; he comes behind you.
 	await _walk([door + (p.global_position - door).normalized() * 2.0])
