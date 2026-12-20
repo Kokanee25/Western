@@ -191,5 +191,9 @@ The street wasn't run again (~50 min a view): the front's and shop's are the mea
 ~56,000 inside it (something in the room moves frame to frame). The front's noise is the clouds (to the top of the
 frame): no pixel test there.
 
+**What's left on the front (4.08-4.30 at Sean's, around the 4.0):** the kit props' own `scan_wood` batches (22 casters:
+merged in each prop's frames, not instanced), and the merged-by-frame batches of the buildings: each frame's batches
+could cast as one mesh drawn by their material (the same vertex stage), at the cost of a merge with an index a frame.
+
 Traps: one view a process, ~50 min under lavapipe (~6.6 s a frame); `--shadow-ab-wood` after `--cpu` measures 4 states
 of ~5 min. `join_wood_shadows(false)` is the A/B's switch, not a setting: `-- --no-wood-shadows` for a run without.
