@@ -24,6 +24,9 @@ const TEND_TOURNIQUET_SECONDS := 4.0
 ## Out cold, you come round this many game hours later, with this share of your blood still
 ## missing and your wounds' pain eased to this share of disabling.
 const OUT_HOURS := 6
+## A faint (the pain or your breath took you under, not a blow, the blood or death) is this long (#2113, the #2094
+## playtest: "6 hours on" after a few seconds' faint).
+const FAINT_HOURS := 2
 ## The line as you go under (#2011).
 const BLACKED_OUT := "You black out."
 ## Why you went under, said before BLACKED_OUT (#2057, the #2051 playtest: "You black out." 28 s after the last ball,
@@ -32,7 +35,18 @@ const BLACKOUT_WHY := {"head": "The blow to your head.", "breath": "You can't ge
 		"blood": "You've lost too much blood.", "pain": "The pain's too much."}
 ## Said once as the pain nears fainting (this share of `pain_faint`), awake: the black-out's coming.
 const PAIN_NEAR := 0.85
-const PAIN_NEAR_LINE := "The pain's coming on hard as your blood cools. You're near fainting."
+## The pain's warning (#2113, the #2094 playtest: "as your blood cools" 2.5 s after a ball with 7% of the blood lost: the
+## cause was shock, not blood): the pain alone, and "as your blood cools" only once you've lost a good deal
+## (`PAIN_NEAR_BLOOD`, of the blood).
+const PAIN_NEAR_LINE := "The pain's coming on hard. You're near fainting."
+const PAIN_NEAR_BLOOD_LINE := "The pain's coming on hard as your blood cools. You're near fainting."
+const PAIN_NEAR_BLOOD := 0.15
+
+
+func pain_near_line() -> String:
+	return PAIN_NEAR_BLOOD_LINE if physiology.blood_loss() >= PAIN_NEAR_BLOOD else PAIN_NEAR_LINE
+
+
 ## After you come round, this long (s) a key's complaint about the gun isn't said (#2011: "Your gun's put away."
 ## three times under the doctor's lines, read as said while you were out).
 const WOKE_QUIET_S := 10.0
@@ -1204,6 +1218,8 @@ func shock_words(level: int) -> String:
 ## Arm's reach of a man who's given himself up (or one you've arrested), in front of you: the
 ## nearest. Shouting then is "hands behind your back" (and after it, "come on" or "wait here").
 const ARREST_REACH := 3.0
+## A man you've bound is G's (wait / follow) within this (m), in view or not (#2113).
+const BOUND_REACH := 6.0
 
 
 func _given_up_in_reach(awake := true) -> HumanBody:
@@ -1211,7 +1227,7 @@ func _given_up_in_reach(awake := true) -> HumanBody:
 	var fwd := -cam.global_transform.basis.z
 	fwd.y = 0.0
 	var best: HumanBody = null
-	var best_d := ARREST_REACH
+	var best_d := maxf(ARREST_REACH, BOUND_REACH)  # (the nearest wins; each man's own reach is checked below)
 	for p: Node in get_tree().get_nodes_in_group(&"people"):
 		var h := p as HumanBody
 		if h == null or h.physiology.is_conscious() != awake or not h.physiology.alive:
@@ -1223,7 +1239,10 @@ func _given_up_in_reach(awake := true) -> HumanBody:
 		var chest := h.parts.get(&"chest") as Node3D
 		var to := (chest.global_position if chest else h.global_position) - player.global_position
 		to.y = 0.0
-		if to.length() < best_d and (to.length() < 0.6 or rad_to_deg(fwd.angle_to(to)) < 50.0):
+		# (#2113, the #2094 playtest: G with Kett bound and following BEHIND you shouted "Drop it!" at nobody: a man
+		# of yours within `BOUND_REACH` is G's whatever way you face, "Wait here.".)
+		var mine := b.arrested_by == player and to.length() < BOUND_REACH
+		if to.length() < best_d and (mine or to.length() < ARREST_REACH and (to.length() < 0.6 or rad_to_deg(fwd.angle_to(to)) < 50.0)):
 			best = h
 			best_d = to.length()
 	return best
@@ -1542,9 +1561,10 @@ func _come_round() -> void:
 		player.global_position = player.clear_spot_near(spots[0].at)
 		player.velocity = Vector3.ZERO
 	var clock := ""
+	var hours := FAINT_HOURS if not was_dead and down_cause in ["pain", "breath"] else OUT_HOURS
 	var day := get_tree().get_first_node_in_group(&"day_cycle")
 	if day != null:
-		day.pass_hours(OUT_HOURS)
+		day.pass_hours(hours)
 		clock = " It's %s." % day.get_clock_text()
 	# Who left while you were out (#1125: the riders went with no word).
 	var left_town: Array[String] = []
@@ -1553,9 +1573,9 @@ func _come_round() -> void:
 		if n != "" and not n in left_town:
 			left_town.append(n)
 	Events.person_left.connect(on_left)
-	Events.hours_passed.emit(OUT_HOURS, &"out_cold")
+	Events.hours_passed.emit(hours, &"out_cold")
 	Events.person_left.disconnect(on_left)
-	var lines: PackedStringArray = ["You come round %s, bandaged, %d hours on.%s" % [where, OUT_HOURS, clock]]
+	var lines: PackedStringArray = ["You come round %s, bandaged, %d hours on.%s" % [where, hours, clock]]
 	var gone := not is_instance_valid(by) or (by as Node).is_queued_for_deletion()
 	var put := put_down_line(by_name, gone, late, down_cause)
 	if put != "":
@@ -1574,6 +1594,48 @@ func _come_round() -> void:
 	if left != "" or says != DOCTOR_DAY:
 		lines.append(says)
 	say("\n".join(lines), 10.0, true)
+
+
+## The broken bones a doctor's seen to on the ride in (`doctor_sees_you`).
+var _bones_seen := {}
+
+
+## Hurt and not yet seen by the doctor: a wound of yours he hasn't doctored, or a bone broken (#2113).
+func needs_doctor() -> bool:
+	for bone: StringName in physiology.broken:
+		if not _bones_seen.has(bone):
+			return true
+	for w: Dictionary in wounds:
+		if not w.get("doctored", false):
+			return true
+	return false
+
+
+## You rode in hurt (#2113, the #2094 playtest: a pelvis wound, rode back, and no card): the doctor sees to you the
+## way he does when you come round, without the hours (the ride was them): what he mended, what still hurts, how long.
+## Returns the card's text ("" when there's nothing to see to); said as a held card.
+func doctor_sees_you() -> String:
+	if not needs_doctor() or not physiology.alive or not physiology.is_conscious():
+		return ""
+	var worst := _worst_for_doctor()
+	var says := doctor_says()
+	var left := _what_still_hurts()
+	for w: Dictionary in wounds:
+		w["doctored"] = true
+	for bone: StringName in physiology.broken:
+		_bones_seen[bone] = true
+	hit_said.clear()
+	_patch_up()
+	var lines: PackedStringArray = ["The doctor takes you in the moment you ride up, and sees to you."]
+	if worst != "":
+		lines.append(worst)
+	if left != "":
+		lines.append(left)
+	if left != "" or says != DOCTOR_DAY:
+		lines.append(says)
+	var text := "\n".join(lines)
+	say(text, 10.0, true)
+	return text
 
 
 ## What put you down, on the card as you come round: who shot you down, or (gone under long after the last hit,
@@ -1844,10 +1906,27 @@ func _what_still_hurts() -> String:
 			legs += 1
 		elif b.begins_with("humerus") or b.begins_with("radius") or b.begins_with("ulna"):
 			arms += 1
+	# The other broken bones the hit line named (#2113, the #2094 playtest: "Your right ribs are broken." at the hit,
+	# the card "Everything aches."): by the same words, once each.
+	var named: PackedStringArray = []
+	for bone: StringName in p.broken:
+		var b := String(bone)
+		if b.begins_with("femur") or b.begins_with("tibia") or b.begins_with("patella") or b == "pelvis_bone" \
+				or b.begins_with("humerus") or b.begins_with("radius") or b.begins_with("ulna") \
+				or b.contains("spine") or b.begins_with("skull"):
+			continue  # (the legs, arms, back, neck and skull are the doctor's other lines)
+		for k: String in BONE_WORDS:
+			if b.begins_with(k):
+				var w: String = BONE_WORDS[k]
+				if said_at_hit(w) and not named.has(w):
+					named.append(w)
+				break
 	if legs > 0:
 		parts.append("your leg's splinted")
 	if arms > 0:
 		parts.append("your arm's in a sling")
+	for w: String in named:
+		parts.append("your ribs are bound" if w == "ribs" else "your %s's set" % w)
 	if not p.lost_fingers.is_empty():
 		parts.append("%d finger%s gone" % [p.lost_fingers.size(), "" if p.lost_fingers.size() == 1 else "s"])
 	if not p.severed_segments.is_empty():
@@ -1993,10 +2072,10 @@ func _pain_near_step() -> void:
 	var near := p.felt_pain() >= p.tuning.pain_faint * PAIN_NEAR
 	if near and not _pain_near_told and p.alive:
 		_pain_near_told = true
-		say(PAIN_NEAR_LINE, 4.0, false, true)
+		say(pain_near_line(), 4.0, false, true)
 	elif near and p.alive and p.is_conscious():
 		# Kept up (pinned) as long as it's so, to the black-out (#2083, the #2065 playtest: up 1-3 s, 21-27 s before it).
-		_show(PAIN_NEAR_LINE, 1.5, false, true)
+		_show(pain_near_line(), 1.5, false, true)
 	elif not near and p.felt_pain() < p.tuning.pain_faint * PAIN_NEAR * 0.8:
 		_pain_near_told = false
 

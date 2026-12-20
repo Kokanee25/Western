@@ -7,7 +7,7 @@ extends TestCase
 ##   scene's man says no happening's or ambient line; a line past its moment is dropped;
 ## - SpeechWatch catches a line that went round, and one by a man out cold.
 
-const KNOWN := ["awake", "voice", "armed", "gun_out", "loaded", "wounded", "to", "player", "scene", "in_scene", "fact", "happening", "quiet", "crew_dead", "hit_by_own", "knows_down"]
+const KNOWN := ["awake", "voice", "armed", "gun_out", "loaded", "wounded", "to", "player", "scene", "in_scene", "fact", "happening", "quiet", "crew_dead", "hit_by_own", "knows_down", "fighting"]
 ## What a person's need (`to`, `player`) may ask of him.
 const PERSON_KNOWN := ["alive", "awake", "within", "gun_out", "empty"]
 

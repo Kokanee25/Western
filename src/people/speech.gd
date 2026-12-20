@@ -338,6 +338,10 @@ static func _holds(k: String, want: Variant, speaker: Node, opts: Dictionary) ->
 			return r != null and (int(r) > 0) == bool(want)
 		"wounded":
 			return man != null and man.physiology != null and (man.physiology.wounds > 0) == bool(want)
+		"fighting":  # not given up (#2113: a surrendered man called "Covering!"): his brain's mood isn't SURRENDERED
+			var b := man.get_node_or_null(^"Brain") if man != null else null
+			var m: Variant = b.get(&"mood") if b != null else null
+			return (m == null or int(m) != int(OutlawBrain.Mood.SURRENDERED)) == bool(want)
 		"knows_down":  # a man down that he knows of (CivilianBrain.knows_down)
 			var b := man.get_node_or_null(^"Brain") if man != null else null
 			return b != null and b.has_method(&"knows_down") and bool(b.call(&"knows_down")) == bool(want)
