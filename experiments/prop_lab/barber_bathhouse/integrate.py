@@ -71,14 +71,17 @@ CHAIR_MAPS_DIR = "experiments/prop_lab/barber_fix_6"
 # halved and it is a little rougher. ChatGPT's map is kept as delivered on its branch; only ours changes.
 FOOTSTOOL_METAL = 0.5
 FOOTSTOOL_ROUGH_ADD = 0.1
-# Lit, its painted plate showed streaky yellow "wear" drawn one way (the critic, #2077 r3: FAIL). On the top plate
-# only (its UV box, from the top face's vertices): the streaks blurred out (the rim's tacks kept), the brass a
-# little darker and duller, and one soft worn spot where heels rest, front-centre (+z, the chair's front), paler
-# and a little smoother, with fine scratches every way (seeded). Two spots, one a heel, where ChatGPT put its two.
-PLATE_BLUR = 12          # px, the streaks' width and more
-PLATE_DULL = 0.35        # towards its own grey
-PLATE_DARK = 0.82
-HEEL_SPOTS = ((0.3, 0.68, 0.17, 0.3), (0.7, 0.68, 0.17, 0.3))   # centre (u, v), half-size in the plate's box; v 1 front
+# Lit, its painted plate showed streaky yellow "wear" drawn one way (critic r3: FAIL); blurred, cloudy blotches
+# everywhere (r4: FAIL). So the plate's look is made here, on the top plate only (its UV box, from the top face):
+# ChatGPT's tacks kept, the rest a flat dull brass with a little fine grain; dark tarnish in the corners, along the
+# edges and round each tack; and the boots' wear: two rubbed tracks where the feet rest (front to back, brightest
+# towards the front) and the front edge, where boots step on and off, paler and smoother with fine scratches
+# mostly along the feet's slide (seeded). v 1 is the front (+z, away from the chair).
+PLATE_BRASS = (142.0, 108.0, 50.0)       # the dull brass, plate-wide
+PLATE_GRAIN = 5.0                        # fine noise, in albedo levels
+PLATE_TARNISH = (62.0, 56.0, 36.0)       # the dark at corners, edges and tacks
+PLATE_RUBBED = (192.0, 162.0, 96.0)      # bright rubbed brass
+FEET = ((0.33, 0.58, 0.1, 0.4), (0.67, 0.58, 0.1, 0.4))   # each foot's track: centre (u, v), half-size, in the box
 
 # Per prop: ChatGPT's folder, kit fields, and per mesh: (kind, role, extra). A mesh not listed is dress on
 # the member named by DRESS_ON. "wood" on a member overrides the prop's.
@@ -521,48 +524,59 @@ def footstool_plate(j, binbuf, size):
     return int(u0), int(v0), int(math.ceil(u1)), int(math.ceil(v1))
 
 
-def heel_spot(box):
-    """The worn spot's weight (0..1) over the plate's box, and its scratches, both (h, w)."""
+def plate_wear(box):
+    """Over the plate's box, (h, w) each: the boots' rub (0..1), its scratches (0..1), and the edges' tarnish (0..1)."""
     import numpy as np
     u0, v0, u1, v1 = box
     w, h = u1 - u0, v1 - v0
     yy, xx = np.mgrid[0:h, 0:w]
-    spot = np.zeros((h, w))
-    for cu, cv, ru, rv in HEEL_SPOTS:
-        d2 = ((xx / w - cu) / ru) ** 2 + ((yy / h - cv) / rv) ** 2
-        spot = np.maximum(spot, np.clip(1.0 - d2, 0.0, 1.0) ** 1.5)
+    fu, fv = xx / w, yy / h
+    rub = np.zeros((h, w))
+    for cu, cv, ru, rv in FEET:
+        d2 = ((fu - cu) / ru) ** 2 + ((fv - cv) / rv) ** 2
+        rub = np.maximum(rub, np.clip(1.0 - d2, 0.0, 1.0) ** 0.8 * (0.55 + 0.45 * fv))
+    front = np.clip((fv - 0.8) / 0.1, 0.0, 1.0) * np.clip(1.0 - np.abs(fu - 0.5) / 0.42, 0.0, 1.0)
+    rub = np.maximum(rub, 0.85 * front)
+    edge = np.minimum(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy)).astype(float)
+    tarnish = np.exp(-edge / 22.0) * (1.0 - rub)
+    cx = np.minimum(xx, w - 1 - xx).astype(float)
+    cy = np.minimum(yy, h - 1 - yy).astype(float)
+    tarnish = np.maximum(tarnish, np.exp(-np.hypot(cx, cy) / 45.0))
     rng = np.random.default_rng(2077)
     scratch = np.zeros((h, w))
-    for _ in range(420):
+    for _ in range(700):
         x, y = rng.uniform(0, w), rng.uniform(0, h)
-        ang, ln = rng.uniform(0, math.pi), rng.uniform(2, 10)
-        k = rng.uniform(0.2, 1.0)
+        ang = math.pi / 2 + rng.normal(0.0, 0.35)     # mostly along v, the feet's slide
+        ln, k = rng.uniform(3, 14), rng.uniform(0.2, 1.0)
         for s_ in np.linspace(-ln / 2, ln / 2, int(ln) * 2):
             px, py = int(x + s_ * math.cos(ang)), int(y + s_ * math.sin(ang))
             if 0 <= px < w and 0 <= py < h:
                 scratch[py, px] = max(scratch[py, px], k)
-    return spot, scratch * spot
+    return rub, scratch * rub, tarnish
 
 
 def footstool_albedo(albedo_png: bytes, j, binbuf) -> bytes:
-    """The chair's albedo with the footstool's plate de-streaked, duller, and one heel spot (PLATE_*)."""
+    """The chair's albedo with the footstool's plate made here: dull brass, tarnish, the boots' wear (PLATE_*)."""
     import numpy as np
     from PIL import Image, ImageFilter
     im = Image.open(io.BytesIO(albedo_png)).convert("RGB")
     box = footstool_plate(j, binbuf, im.size)
     plate = im.crop(box)
     a = np.array(plate).astype(np.float32)
-    pad = 3 * PLATE_BLUR      # mirrored at its edge, so the wood round the plate doesn't darken the blur
+    pad = 36      # mirrored at its edge, so the wood round the plate doesn't darken the blur
     big = Image.fromarray(np.pad(a, ((pad, pad), (pad, pad), (0, 0)), mode="reflect").astype(np.uint8), "RGB")
-    blur = np.array(big.filter(ImageFilter.GaussianBlur(PLATE_BLUR))).astype(np.float32)[pad:-pad, pad:-pad]
-    lum = a.mean(2)
-    tack = lum < blur.mean(2) - 25.0       # the rim's tacks: much darker than round them
-    out = np.where(tack[..., None], a, blur)
-    grey = out.mean(2, keepdims=True)
-    out = (out + (grey - out) * PLATE_DULL) * PLATE_DARK
-    spot, scratch = heel_spot(box)
-    pale = np.array([196.0, 160.0, 86.0])
-    out = out + (pale - out) * (0.55 * spot)[..., None] + 14.0 * scratch[..., None]
+    blur = np.array(big.filter(ImageFilter.GaussianBlur(12))).astype(np.float32)[pad:-pad, pad:-pad]
+    tack = a.mean(2) < blur.mean(2) - 25.0       # ChatGPT's tacks: much darker than round them
+    halo = np.array(Image.fromarray(tack.astype(np.uint8) * 255).filter(ImageFilter.GaussianBlur(5))) / 255.0
+    rub, scratch, tarnish = plate_wear(box)
+    tarnish = np.maximum(tarnish, np.clip(halo * 2.5, 0.0, 1.0) * (1.0 - rub))
+    rng = np.random.default_rng(2078)
+    grain = np.array(Image.fromarray(np.uint8(np.clip(128 + 40 * rng.standard_normal(a.shape[:2]), 0, 255))).filter(ImageFilter.GaussianBlur(0.8)))
+    out = np.broadcast_to(np.array(PLATE_BRASS), a.shape).copy() + ((grain - 128.0) / 40.0 * PLATE_GRAIN)[..., None]
+    out += (np.array(PLATE_TARNISH) - out) * (0.85 * tarnish)[..., None]
+    out += (np.array(PLATE_RUBBED) - out) * (0.7 * rub)[..., None]
+    out += 16.0 * scratch[..., None]
+    out = np.where(tack[..., None], a * 0.8, out)
     plate = Image.fromarray(np.clip(np.rint(out), 0, 255).astype(np.uint8), "RGB")
     im.paste(plate, box[:2])
     buf = io.BytesIO()
@@ -585,11 +599,12 @@ def footstool_orm(orm_png: bytes, j, binbuf) -> bytes:
     a[..., 1] = np.where(sel, np.minimum(255.0, a[..., 1] + 255.0 * FOOTSTOOL_ROUGH_ADD * met), a[..., 1])
     a[..., 2] = np.where(sel, a[..., 2] * FOOTSTOOL_METAL, a[..., 2])
     box = footstool_plate(j, binbuf, im.size)
-    spot, _ = heel_spot(box)
+    rub, _, tarnish = plate_wear(box)
     u0, v0, u1, v1 = box
-    a[v0:v1, u0:u1, 1] -= 255.0 * 0.12 * spot     # the heels' spot a little smoother
+    a[v0:v1, u0:u1, 1] += 255.0 * (0.12 * tarnish - 0.15 * rub)     # rubbed smoother, tarnish duller
+    a[v0:v1, u0:u1, 2] *= 1.0 + 0.3 * rub - 0.4 * tarnish           # rubbed brass a little more metal
     out = io.BytesIO()
-    Image.fromarray(np.rint(a).astype(np.uint8), "RGB").save(out, format="PNG", optimize=False)
+    Image.fromarray(np.clip(np.rint(a), 0, 255).astype(np.uint8), "RGB").save(out, format="PNG", optimize=False)
     return out.getvalue()
 
 
