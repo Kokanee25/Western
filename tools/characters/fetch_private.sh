@@ -25,6 +25,42 @@ if [ "${1:-}" = "--cast" ]; then
     fi
     exit 0
 fi
+# ChatGPT's first-person hands (#2091, `try fps`, TryRig): Sean's MetaHuman hand and forearm as
+# ChatGPT's playable project cut them (the Studio's frozen/harlan_fp_rig: two .rig files and their
+# textures), into the git-ignored assets/people/private/try_fps/. From the Studio beside the game,
+# else a sparse clone with STUDIO_TOKEN; without either it says so and exits 0 (the game's hands).
+#   tools/characters/fetch_private.sh --fps-rig [--no-import]
+if [ "${1:-}" = "--fps-rig" ]; then
+    STUDIO="${STUDIO:-../saltcreek-characters}"
+    RIG=frozen/harlan_fp_rig
+    OUT=assets/people/private/try_fps
+    git check-ignore -q "$OUT/right.rig" || { echo "$OUT isn't git-ignored: refusing (#692)" >&2; exit 1; }
+    if [ ! -f "$STUDIO/$RIG/right.rig" ]; then
+        if [ -z "${STUDIO_TOKEN:-}" ]; then
+            echo "fetch_private: no Studio at $STUDIO and no STUDIO_TOKEN: ChatGPT's hands not fetched (the game's own)"
+            exit 0
+        fi
+        STUDIO=build/studio_fetch_rig
+        rm -rf "$STUDIO"
+        mkdir -p build
+        auth=$(printf 'x-access-token:%s' "$STUDIO_TOKEN" | base64 -w0)
+        git -c http.extraheader="AUTHORIZATION: basic $auth" clone -q --depth 1 --filter=blob:none --sparse \
+            https://github.com/Kokanee25/saltcreek-characters.git "$STUDIO"
+        git -C "$STUDIO" sparse-checkout set --no-cone "/$RIG" >/dev/null
+        git -C "$STUDIO" -c http.extraheader="AUTHORIZATION: basic $auth" checkout -q
+        [ -f "$STUDIO/$RIG/right.rig" ] || { echo "fetch_private: the Studio has no $RIG" >&2; exit 1; }
+    fi
+    mkdir -p "$OUT"
+    cp "$STUDIO/$RIG"/left.rig "$STUDIO/$RIG"/right.rig "$STUDIO/$RIG"/*.png "$OUT/"
+    if [ "$STUDIO" = build/studio_fetch_rig ]; then rm -rf "$STUDIO"; fi
+    if [ "${2:-}" != "--no-import" ]; then
+        GODOT="${GODOT:-$(command -v godot || echo "$HOME/godot/godot")}"
+        "$GODOT" --headless --import > build/fetch_private_import.log 2>&1 || true
+    fi
+    test -s "$OUT/right.rig" && test -s "$OUT/left.rig"
+    echo "fetch_private: ChatGPT's hands in $OUT"
+    exit 0
+fi
 BUILD=sean_metahuman_s3
 IMPORT=1
 for a in "$@"; do

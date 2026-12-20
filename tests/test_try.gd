@@ -11,6 +11,7 @@ var holder: Node
 
 func after_each() -> void:
 	Try.all_off()
+	TryRig.dir = TryRig.DIR
 	HeldHand.metahuman_holds = false
 	HeldHand.use_private = not OS.get_cmdline_user_args().has("--painted-arms")
 	HeldHand.reset()
@@ -89,6 +90,8 @@ func _hand_over() -> Array:
 
 
 func test_fps_the_reloads_hand_over_is_chatgpts_and_ends_where_the_games_does() -> void:
+	# The game's hands both ways (ChatGPT's own, where fetched, have their own rest): the layer alone.
+	TryRig.dir = "user://no_such_rig/"
 	_gun()
 	var own := _hand_over()
 	var own_end: Transform3D = vm.hand.held.transform
@@ -350,6 +353,8 @@ func _thumb_after_cocking(seconds: float) -> Array:
 
 
 func test_fps_the_thumb_comes_off_the_hammer_on_chatgpts_path_and_ends_at_the_games() -> void:
+	# The game's hands both ways (ChatGPT's own, where fetched, have their own rest): the layer alone.
+	TryRig.dir = "user://no_such_rig/"
 	_gun()
 	_step(0.2)
 	var own := _thumb_after_cocking(1.5)
@@ -479,3 +484,175 @@ func test_gore_the_games_bruise_ages_through_chatgpts_colours_and_is_gone_in_a_w
 	check(absf(TryGore.tone(42.0, 9.0).y - 0.81) < 0.001 and TryGore.tone(42.0, 168.0) == Vector4.ZERO, "the ramp's numbers are ChatGPT's")
 	Try.set_on(&"gore", false, false)
 	check(d.modulate == own, "off again: the bruise is the game's colour")
+
+
+## A stand-in for ChatGPT's private `.rig` files (CI has none, #692): the game's painted arm, cut as
+## HeldHand cuts it, written in the rig's own format (17 inverse binds, then five surfaces), for both
+## sides, into `dir`. The real files are read the same way (TryRig.source).
+func _write_stand_in_rig(dir: String) -> void:
+	HeldHand.use_private = false
+	HeldHand.reset()
+	DirAccess.make_dir_recursive_absolute(dir)
+	for side: String in ["r", "l"]:
+		var src := HeldHand.source(side)
+		var names: Array = ["forearm_" + side, "hand_" + side]
+		for f: String in HeldHand.FINGERS + ["thumb"]:
+			for i in 3:
+				names.append("finger_%s_%s_%d" % [f, side, i])
+		var own: Array = src.names
+		var f := FileAccess.open(dir.path_join(("right" if side == "r" else "left") + ".rig"), FileAccess.WRITE)
+		for n: String in names:
+			var inv: Transform3D = (src.rests[n] as Transform3D).affine_inverse()
+			f.store_buffer(PackedVector3Array([inv.basis.x, inv.basis.y, inv.basis.z, inv.origin]).to_byte_array())
+		var arr: Array = (src.mesh as ArrayMesh).surface_get_arrays(0)
+		var joints := PackedInt32Array()
+		for j: int in arr[Mesh.ARRAY_BONES]:
+			joints.append(maxi(0, names.find(own[j])))  # the painted man's upper arm onto the forearm
+		var vn: int = (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		var alpha := PackedFloat32Array()
+		alpha.resize(vn)
+		for s in 5:
+			f.store_32(vn)
+			f.store_32((arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size())
+			f.store_buffer((arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).to_byte_array())
+			f.store_buffer((arr[Mesh.ARRAY_NORMAL] as PackedVector3Array).to_byte_array())
+			f.store_buffer((arr[Mesh.ARRAY_TEX_UV] as PackedVector2Array).to_byte_array())
+			f.store_buffer(joints.to_byte_array())
+			f.store_buffer(PackedFloat32Array(arr[Mesh.ARRAY_WEIGHTS]).to_byte_array())
+			f.store_buffer(alpha.to_byte_array())
+			f.store_buffer((arr[Mesh.ARRAY_INDEX] as PackedInt32Array).to_byte_array())
+		f.close()
+	HeldHand.reset()
+
+
+## ChatGPT's hands: the real private files where they've been fetched (Sean's build, a session with
+## the Studio), else the stand-in. Returns which.
+func _use_rig() -> String:
+	TryRig.dir = TryRig.DIR
+	if TryRig.available():
+		return "ChatGPT's own"
+	_write_stand_in_rig("user://try_rig_stand_in/")
+	TryRig.dir = "user://try_rig_stand_in/"
+	return "a stand-in"
+
+
+func test_fps_the_hands_are_chatgpts_rig_where_its_files_are_and_the_games_where_not() -> void:
+	TryRig.dir = "user://no_such_rig/"
+	Try.set_on(&"fps", true, false)
+	check(not TryRig.in_use(), "no files: not in use")
+	_gun()
+	check(vm.hand.held.mesh == null or vm.hand.held.find_child("FpSleeves", true, false) == null,
+			"so the game's own hands (%s)" % vm.hand.held.mesh)
+	cam.queue_free()
+	await physics_frames(2)
+	var which := _use_rig()
+	HeldHand.reset()
+	check(TryRig.in_use() and HeldHand.metahuman(), "with %s files: in use, and a MetaHuman's holds" % which)
+	var r := TryRig.source("r")
+	check_eq((r.names as Array).size(), 17, "17 bones a side")
+	check_eq((r.parts as Array).map(func(p: Dictionary) -> String: return p.name), TryRig.SURFACES, "five surfaces")
+	_gun()
+	var held := vm.hand.held
+	var sleeve := held.find_child("FpSleeves", true, false) as MeshInstance3D
+	check(sleeve != null and (sleeve.material_override as ShaderMaterial).shader.resource_path == TryRig.CLOTH_SHADER,
+			"the Colt's hand is ChatGPT's, its sleeve in ChatGPT's cloth")
+	check(TrySleeve.sways_by_material(sleeve.material_override) and sleeve.get_node_or_null("Sway") != null,
+			"swayed by its own material")
+	var other := vm.left_hand.find_child("FpSleeves", true, false) as MeshInstance3D
+	check(other and other.material_override != sleeve.material_override, "each sleeve its own copy")
+	var c := (r.parts[3].mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_COLOR] as PackedColorArray
+	var most := 0.0
+	for col in c:
+		most = maxf(most, col.a)
+	check(most > 0.3 and c[0].a <= 1.0, "the sleeve's sway weights made from the wrist out (most %.2f)" % most)
+	Try.set_on(&"fps", false, false)
+	HeldHand.reset()
+	check(not TryRig.in_use() and not HeldHand.metahuman(), "off: the game's hands again")
+	TryRig.dir = TryRig.DIR
+
+
+## The smoke (#2091 step 5): `try fps on` with ChatGPT's hands: it loads, draws, fires, reloads one
+## round at a time, holsters, with no script error, the controls and the wounds the game's, and the
+## frame within the guns' share.
+func test_fps_with_chatgpts_hands_draws_fires_reloads_and_holsters() -> void:
+	var which := _use_rig()
+	var before := _bindings()
+	Try.set_on(&"fps", true, false)
+	_gun()
+	check_eq(_bindings(), before, "no binding added or changed: the game's own keys (%s hands)" % which)
+	vm.state.chambers.fill(RevolverState.Chamber.LOADED)
+	vm.put_away()
+	_run(1.0)
+	check(not vm.drawn, "holstered")
+	vm.take_out()
+	_run(1.0)
+	check(vm.drawn and vm.visible, "drawn")
+	vm.cock_press()
+	_run(0.6)
+	var shot := vm.pull_trigger()
+	_run(0.5)
+	check(shot == RevolverState.Shot.FIRED, "fired (%s)" % shot)
+	check(vm.state.chambers.count(RevolverState.Chamber.SPENT) == 1, "one round spent")
+	# A hurt arm shakes the aim (PlayerWounds sets extra_spread): the game's sway, on ChatGPT's hands.
+	vm.steady_hands = false
+	var calm := _widest_sway(0.0)
+	var hurt := _widest_sway(4.0)
+	check(hurt > calm * 1.5, "a hurt arm shakes it (%.2f degrees to %.2f)" % [calm, hurt])
+	vm.steady_hands = true
+	# One round at a time: each press of the reload a step of the game's.
+	var loaded := vm.state.chambers.count(RevolverState.Chamber.LOADED)
+	vm.reload_press()
+	_run(1.0)
+	check(vm.state.gate_open, "the gate's open")
+	var presses := 0
+	while vm.state.gate_open and presses < 30:
+		vm.reload_press()
+		_run(0.7)
+		presses += 1
+	_run(1.0)
+	check(not vm.state.gate_open and vm.state.chambers.count(RevolverState.Chamber.LOADED) > loaded,
+			"reloaded a round at a time (%d presses, %s)" % [presses, vm.state.chambers])
+	# Its cost: the Colt's frame with every try layer on, against the game's own.
+	var t0 := Time.get_ticks_usec()
+	for i in 120:
+		vm._process(1.0 / 60.0)
+	var with_try := (Time.get_ticks_usec() - t0) / 120000.0
+	vm.toggle_holster()
+	_run(1.0)
+	check(not vm.drawn, "holstered again")
+	check(with_try < 1.0, "the Colt's frame %.3f ms with the try on (everything else's 1.0)" % with_try)
+	TryRig.dir = TryRig.DIR
+
+
+## The Colt as the game runs it: its mechanism (physics) and its pose (process) each frame.
+func _run(seconds: float) -> void:
+	for i in int(round(seconds * 60.0)):
+		vm._physics_process(1.0 / 60.0)
+		vm._process(1.0 / 60.0)
+
+
+func _widest_sway(spread: float) -> float:
+	vm.extra_spread = spread
+	var most := 0.0
+	for i in 240:
+		vm._process(1.0 / 60.0)
+		most = maxf(most, vm.sway.length())
+	vm.extra_spread = 0.0
+	return most
+
+
+func _bindings() -> Dictionary:
+	var out := {}
+	for a: StringName in InputMap.get_actions():
+		out[a] = InputMap.action_get_events(a).map(func(e: InputEvent) -> String: return e.as_text())
+	return out
+
+
+## The seam (src/try/fps/README.md): ChatGPT's folder reads no input and binds no key, so its lab keys
+## (H, R, Space, F, E, T, F1, F5) never come into the game; the controls are Controls' alone.
+func test_fps_its_folder_reads_no_input() -> void:
+	for f: String in DirAccess.get_files_at("res://src/try/fps"):
+		if f.ends_with(".gd"):
+			var text := FileAccess.get_file_as_string("res://src/try/fps".path_join(f))
+			for word: String in ["Input.", "InputMap", "_input(", "_unhandled_input", "KEY_"]:
+				check(not word in text, "%s has no %s" % [f, word])

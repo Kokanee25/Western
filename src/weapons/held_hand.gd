@@ -120,11 +120,13 @@ func build() -> void:
 			mi.skin = _src.skin
 			mi.material_override = part.material
 			# `try fps on` (#2091): ChatGPT's thumb on Harlan's own right hand, its folds in his sleeves.
+			# ChatGPT's own hands (TryRig) come in its own cloth: a copy a mesh, for its sway.
 			if Try.on(&"fps") and metahuman():
 				if right and part.name == "Arm":
 					mi.mesh = TryThumb.reshaped(part.mesh, names, rests, side)
 				elif part.material is ShaderMaterial:
-					mi.material_override = TrySleeve.folded(part.material, String(part.name).begins_with("FpCuffs"))
+					mi.material_override = part.material.duplicate() if part.get("try", false) \
+							else TrySleeve.folded(part.material, String(part.name).begins_with("FpCuffs"))
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mi.custom_aabb = AABB(Vector3(-0.6, -0.6, -0.6), Vector3(1.2, 1.2, 1.2))
 			_skeleton.add_child(mi)
@@ -526,7 +528,7 @@ static func arms_path() -> String:
 
 ## True when the hands are the MetaHuman arms (their own skin and shirt, not the painted man's).
 static func metahuman() -> bool:
-	return arms_path() == PRIVATE_ARMS
+	return arms_path() == PRIVATE_ARMS or TryRig.in_use()
 
 
 ## Holds fitted to the MetaHuman hand, by gun and name (a viewmodel asks `hold(key, painted)`), as
@@ -580,6 +582,7 @@ static func _shaped(v: Variant, like: Variant) -> Variant:
 static func reset() -> void:
 	_sources.clear()
 	_holds.clear()
+	TryRig.reset()
 
 
 ## The man's arm cut out of his model at the shoulder, in hand space (see the class notes): its
@@ -587,6 +590,9 @@ static func reset() -> void:
 ## and the MetaHuman arms' shirt sleeve), its skin and the bones' rests. Empty where his model can't
 ## be loaded.
 static func source(side: String) -> Dictionary:
+	# `try fps on` (#2091) with ChatGPT's hands fetched: its rig in place of the cut (TryRig).
+	if TryRig.in_use():
+		return TryRig.source(side)
 	if _sources.has(side):
 		return _sources[side]
 	var out := {}

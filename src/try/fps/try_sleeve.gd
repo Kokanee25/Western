@@ -16,3 +16,10 @@ static func folded(own: ShaderMaterial, cuff: bool) -> ShaderMaterial:
 			m.set_shader_parameter(p, v)
 	m.set_shader_parameter("linen", cuff)
 	return m
+
+
+## True for a material SleeveSway moves by its own `sway` uniform (the try shaders: the folds on the
+## game's sleeve, and ChatGPT's own hands' cloth), not by an instance uniform.
+static func sways_by_material(m: Material) -> bool:
+	var sm := m as ShaderMaterial
+	return sm != null and sm.shader != null and sm.shader.resource_path in [SHADER, TryRig.CLOTH_SHADER]
