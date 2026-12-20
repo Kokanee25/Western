@@ -67,6 +67,12 @@
   meta `board_frame`, made by `src/structures/spec_building.gd`) batches only with its material's
   boards facing the same way, merged and drawn in that frame (`_batch_axes`) with their CUSTOM0-2
   channels (the shader reads a board's axes from its node); no fire places on those batches.
+  **The wood batches' shadows joined** (#2118, `wood_shadows`; `-- --no-wood-shadows` off): instanced batches of
+  one board shape whose materials agree on what scan_wood's vertex stage reads (`warp_gain`, `joint_close`,
+  `raw_cut`) cast as one shadow-only MultiMesh (`_wood_shadows`, "WoodShadow") of their instances, drawn by
+  one of their materials; the batches cast nothing. A member out of its batch has its rows zeroed
+  (`_wood_zero`: at once, or when shown for `unbatch(m, true)`), sent before the frame's drawn; a batch
+  taking a board the copy never had casts its own again (`_wood_leave`). `join_wood_shadows(on)`: the A/B.
   **Members at rest** (`rest_batched`, on; `-- --no-member-rest` off; docs/briefs/props-scale.md): a
   batched member is its body alone (`StructureMember.rest`: its mesh and shape nodes out of the tree,
   kept, the shape held on the body as a shape owner, so it's still the collider); `realise()` puts
