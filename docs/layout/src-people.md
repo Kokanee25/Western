@@ -625,8 +625,8 @@ dead, or a town day turned since he was taken); Burial's mourners likewise. Folk
   needs don't hold ("He's empty!": `to: {empty}`); "Watch where you're shooting!" needs `hit_by_own` (a friend's round
   in him, the brain's `hit_by_own_at`), a near miss says `watch_it_near`; "Put that thing away" your gun out, "Nobody's hurt" `knows_down: false`, Brody's "Quit your
   fidgeting, old man" the old man awake. The data files' lines (#2089, 5b): Joe's `your_shot`, `down_leg`, `leg_again` and `cant_stand` need a wound, "Not at me" your gun out
-  (`player: {gun_out}`), "You are hit" a wound on you (`player: {wounded}`); the card table's `cheat_gun` a gun on him, and
-  the drifter's "You're a lucky old man, Earl." (`by.drifter.lose`, read through `wordings` too) `to: {person: earl}`, the
+  (`player: {gun_out}`), "You are hit" a wound on you (`player: {wounded}`); the card table's
+  drifter's "You're a lucky old man, Earl." (`by.drifter.lose`, read through `wordings` too) `to: {person: earl}`, the
   winner (`CardGame._say(..., to)`); `body.undertaker.*` you there (within 10 m: the "stay" word is said 2.6 s after the
   first). Day one's and TownDirection's lines are said where their callers have just checked you (`within`), so none. Not yet: the acts with no SceneHold (the
   hideout, the funeral) don't `claim` their cast; the subtitles' own waiting list (`PlayerWounds._waiting`) is the

@@ -35,7 +35,6 @@
     "joe.cant_stand": {"wounded": true},
     "joe.not_me": {"player": {"gun_out": true}},
     "joe.you_hit": {"player": {"wounded": true}},
-    "card.cheat_gun": {"armed": true},
     "body.undertaker.": {"player": {"alive": true, "awake": true, "within": 10}},
     "civ.hurt": {"wounded": true},
     "civ.hurt_arm": {"wounded": true},

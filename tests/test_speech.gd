@@ -401,7 +401,7 @@ func test_the_towns_and_the_farms_lines_are_data_with_their_needs() -> void:
 
 ## Batch 5b (#2089): the lines already in data files, where the words claim what the caller doesn't check: Joe's
 ## leg and his "That was me" need a wound, "Not at me" your gun out, "You are hit" you hit; the card table's
-## hand on the gun needs a gun, the drifter's "...Earl." Earl the winner; the undertaker's words are at you.
+## drifter's "...Earl." Earl the winner; the undertaker's words are at you.
 func test_the_data_files_lines_need_what_their_words_claim() -> void:
 	var joe := _man(&"speech_a", false)
 	var you := _man(&"speech_b")
@@ -430,16 +430,13 @@ func test_the_data_files_lines_need_what_their_words_claim() -> void:
 	hw.physiology.wounds = 1
 	check(Speech.say(joe, "You are hit.", {"tier": v, "key": "joe.you_hit"}), "a wound on you: said")
 	Speech.settle()
-	# The card table: a hand on his gun only if he has one.
-	check(not Speech.say(joe, "Hands flat.", {"tier": Speech.Tier.SCENE, "key": "card.cheat_gun"}), "no gun on him: no hand on it")
-	check(Speech.refused[-1].why == "needs:armed", "why: %s" % Speech.refused[-1].why)
-	check(Speech.say(you, "Hands flat.", {"tier": Speech.Tier.SCENE, "key": "card.cheat_gun"}), "armed: said")
-	Speech.settle()
 	# The drifter's "...Earl.": about the man who won (the loser's `to`).
 	var earl := _man(&"earl")
 	var mike := _man(&"mike")
 	await physics_frames(2)
-	var lose: Array = CardGame.new()._lines(joe, "lose")  # (the common lines: texts)
+	var game := CardGame.new()
+	var lose: Array = game._lines(joe, "lose")  # (the common lines: texts)
+	game.free()
 	check(lose.all(func(l: Variant) -> bool: return l is String), "texts, whatever their needs")
 	check(Speech.wording_needs("card.lose", "You're a lucky old man, Earl.").has("to"), "'...Earl' needs Earl the winner")
 	var wording := ["You're a lucky old man, Earl."]
