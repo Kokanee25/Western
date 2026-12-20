@@ -85,15 +85,9 @@ var hostage: HumanBody
 var hostage_brain: HostageBrain
 
 ## Before the alarm, now and then one of them says something (they're bored; it carries).
-const IDLE := {
-	&"brody": ["Keep your eyes on that road.", "Nobody comes in here. Nobody.", "Quit your fidgeting, old man."],
-	&"lyle": ["How long we sitting here, Brody?", "I could use a drink.", "Somebody's coming, I'd say. Somebody always comes."],
-	&"dutch": ["Quiet out there.", "Wind's getting up.", "Dust on the road. No, nothing."],
-	&"kid": ["Hot as hell on this porch.", "You reckon they'll send the law?", "Ain't nobody out there."],
-	&"hollis": ["Coffee's cold.", "Smells like horse in here.", "Back's clear."],
-	&"pike": ["Nothing out back.", "Walking this yard all damn day.", "Hills are quiet."],
-	&"wes": ["Road's empty.", "Nobody's coming.", "Spell me on this, somebody."],
-}
+## The men's talk before the alarm, by man, and the mission's own calls (config/farm_lines.json, #2089: data).
+static var IDLE: Dictionary = Speech.kinds_from("res://config/farm_lines.json", "idle")
+static var FARM: Dictionary = Speech.kinds_from("res://config/farm_lines.json", "farm")
 var _idle_in := 12.0
 var _rng := RandomNumberGenerator.new()
 var _tell_t := 0.0
@@ -427,7 +421,7 @@ func _rover_in(b: OutlawBrain, why: String) -> void:
 	if defence and not b in defence.brains:
 		defence.brains.append(b)
 		defence.eyes.erase(b)
-	Speech.say(b.body, ["Inside! Get inside!", "I'm coming in! Cover me!", "Back to the house!"][_rng.randi() % 3], {"tier": Speech.Tier.VIOLENCE, "key": "farm.inside"})
+	Speech.say(b.body, _one(FARM[&"inside"]), {"tier": Speech.Tier.VIOLENCE, "key": "farm.inside"})
 	_note("%s falls back to the house (%s)" % [b.body.name, why])
 
 
@@ -548,7 +542,7 @@ func _heard(brain: OutlawBrain, at: Vector3, kind: StringName, _who: Node) -> vo
 		brain.glance(at + Vector3.UP * 0.5, 5.0)
 		if t - _hiss_said > 6.0:
 			_hiss_said = t
-			Speech.say(brain.body, ["What's that hissing?", "You hear that? Something's hissing.", "Hey— what's that?"][_rng.randi() % 3], {"tier": Speech.Tier.VIOLENCE, "key": "farm.hiss"})
+			Speech.say(brain.body, _one(FARM[&"hiss"]), {"tier": Speech.Tier.VIOLENCE, "key": "farm.hiss"})
 	elif alarm_t < 0.0:
 		if kind != &"speech" and _a_rover_by(at):
 			return  # Pike's own boots on his beat (issue #565)
@@ -581,7 +575,7 @@ func _seen(by: OutlawBrain, p: Player) -> void:
 		warned_t = t
 		_warn_from = d
 		_note("%s warns you off" % by.body.name)
-		Speech.say(by.body, ["That's far enough, mister! Turn around!", "Hold it right there! Walk away, friend!", "You're on private land. Keep walking!"][_rng.randi() % 3], {"tier": Speech.Tier.SCENE, "key": "farm.warn_off"})
+		Speech.say(by.body, _one(FARM[&"warn_off"]), {"tier": Speech.Tier.SCENE, "key": "farm.warn_off"})
 		# To the windows on your side, watching you (not shooting: not yet).
 		if defence:
 			var side := HouseDefence.place_of(p.global_position)
@@ -689,7 +683,7 @@ func _look_out(at: Vector3) -> void:
 	_looking_post = {"post": best.hold.post, "look": best.hold.look, "until": t + 9.0}
 	best.hold.post = sp.world
 	best.hold.look = at + Vector3.UP * 1.0
-	Speech.say(best.body, ["Heard something.", "Hold on. Something out there.", "You hear that?"][_rng.randi() % 3], {"tier": Speech.Tier.VIOLENCE, "key": "farm.heard"})
+	Speech.say(best.body, _one(FARM[&"heard"]), {"tier": Speech.Tier.VIOLENCE, "key": "farm.heard"})
 	_note("%s goes to the %s to look" % [best.body.name, window.replace("_", " ")])
 
 
@@ -943,9 +937,14 @@ func _idle_talk(delta: float) -> void:
 	var b: OutlawBrain = brains[_rng.randi() % brains.size()]
 	if not _able(b) or b.mood != OutlawBrain.Mood.CALM:
 		return
-	var said: Array = IDLE.get(b.body.person_id, [])
+	var o := {"tier": Speech.Tier.AMBIENT, "key": "farm.idle"}
+	if hostage_brain != null and is_instance_valid(hostage_brain):
+		o["to"] = hostage_brain.body  # (Brody's "Quit your fidgeting, old man")
+	var said: Array = Speech.true_wordings(b.body, "farm.idle." + String(b.body.person_id), IDLE.get(b.body.person_id, []), o)
 	if not said.is_empty():
-		Speech.say(b.body, said[_rng.randi() % said.size()], {"tier": Speech.Tier.AMBIENT, "key": "farm.idle"})  # heard as speech (DeedWatch)
+		var w: Array = said[_rng.randi() % said.size()]
+		o["needs"] = w[1]
+		Speech.say(b.body, w[0], o)  # heard as speech (DeedWatch)
 
 
 ## You in the house and him still tied and awake: he calls out where he is now and then (a
@@ -1138,6 +1137,10 @@ func _telling(delta: float) -> void:
 
 
 # --- Telling ------------------------------------------------------------------------------------
+
+func _one(lines: Array) -> String:
+	return String(lines[_rng.randi() % lines.size()])
+
 
 func _say(text: String, seconds: float, hold := false) -> void:
 	var p := player()

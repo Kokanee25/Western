@@ -201,6 +201,66 @@ static func say(speaker: Node, text: String, opts: Dictionary = {}) -> bool:
 	return true
 
 
+## A wording's own needs, by its key and text ("outlaw.call_press\tHe's empty! Get him!"), read when first asked
+## from the brains' line files (config/speech.json's `wordings`; not at load: the brains' lists load inside
+## Speech's own loading, and its statics would wipe what they'd put here).
+static var _wording := {}
+static var _wordings_read := false
+
+
+## A brain's lines from its data file (config/outlaw_lines.json's `lines`, #2089): kind (StringName) -> its
+## wordings' texts. A wording there is its text, or {"text", "needs"} (`wording_needs`).
+static func kinds_from(path: String, section := "lines") -> Dictionary:
+	var out := {}
+	var d: Variant = _read(path)
+	if not (d is Dictionary and d.get(section) is Dictionary):
+		push_error("Speech: no %s in %s" % [section, path])
+		return out
+	for k: String in d[section]:
+		if not k.begins_with("_"):
+			out[StringName(k)] = (d[section][k] as Array).map(func(w: Variant) -> String: return String(w.text) if w is Dictionary else String(w))
+	return out
+
+
+static func _read(path: String) -> Variant:
+	var f := FileAccess.open(path, FileAccess.READ)
+	return JSON.parse_string(f.get_as_text()) if f != null else null
+
+
+## A wording's own needs, {} if it has none.
+static func wording_needs(key: String, text: String) -> Dictionary:
+	if not _wordings_read:
+		_wordings_read = true
+		for e: Variant in data().get("wordings", []):
+			var d: Variant = _read(String(e.file))
+			var sec: Variant = d.get(String(e.get("section", "lines"))) if d is Dictionary else null
+			if not sec is Dictionary:
+				push_error("Speech: no wordings in %s" % [e])
+				continue
+			for k: String in sec:
+				for w: Variant in (sec[k] if sec[k] is Array else []):
+					if w is Dictionary:
+						_wording[String(e.prefix) + k + "\t" + String(w.text)] = (w as Dictionary).get("needs", {})
+	return _wording.get(key + "\t" + text, {})
+
+
+## The wordings of a line under `key` that are true now, each [text, its own needs] ("He's empty!" needs the man
+## it's about with nothing in his gun, #2089). Only a wording's own needs are asked here; the key's, the
+## speaker's and the director's are `say`'s.
+static func true_wordings(speaker: Node, key: String, lines: Array, opts: Dictionary = {}) -> Array:
+	var out := []
+	for w: Variant in lines:
+		var n := wording_needs(key, String(w))
+		var ok := true
+		for k: String in n:
+			if k != "awake" and k != "voice" and not _holds(k, n[k], speaker, opts):
+				ok = false
+				break
+		if ok:
+			out.append([String(w), n])
+	return out
+
+
 ## Would it be said now ("" yes; else why not)? The same check `say` makes, nothing changed.
 static func why_not(speaker: Node, opts: Dictionary = {}) -> String:
 	if speaker == null or not is_instance_valid(speaker):
@@ -278,6 +338,14 @@ static func _holds(k: String, want: Variant, speaker: Node, opts: Dictionary) ->
 			return r != null and (int(r) > 0) == bool(want)
 		"wounded":
 			return man != null and man.physiology != null and (man.physiology.wounds > 0) == bool(want)
+		"knows_down":  # a man down that he knows of (CivilianBrain.knows_down)
+			var b := man.get_node_or_null(^"Brain") if man != null else null
+			return b != null and b.has_method(&"knows_down") and bool(b.call(&"knows_down")) == bool(want)
+		"hit_by_own":  # a friend's round in him lately (his brain's `hit_by_own_at`, within `want` s or 3)
+			var b := man.get_node_or_null(^"Brain") if man != null else null
+			var at: Variant = b.get(&"hit_by_own_at") if b != null else null
+			var within := float(want) if (want is float or want is int) else 3.0
+			return at != null and now() - float(at) <= within
 		"to":  # who it's said to: {alive, awake, within (m), gun_out}
 			return _person_holds(opts.get("to") as Node, want, speaker)
 		"player":  # Harlan: {alive, awake, within (m), gun_out}
@@ -292,11 +360,14 @@ static func _holds(k: String, want: Variant, speaker: Node, opts: Dictionary) ->
 			return any == bool(want)
 		"in_scene":  # he's a scene's himself
 			return in_scene(speaker) == bool(want)
-		"fact":  # the story's: {key: value}; `true` for any value set
+		"fact":  # the story's: {key: value}; `true` for any value set; [values] one of them ("" not set)
 			for fk: String in (want as Dictionary):
 				var fv: Variant = (want as Dictionary)[fk]
 				if fv is bool:
 					if StoryState.has_fact(fk) != bool(fv):
+						return false
+				elif fv is Array:  # one of these ("" for not set: "Earl tipped me" while Earl's alive, #2075)
+					if not (fv as Array).has(str(StoryState.get_fact(fk, ""))):
 						return false
 				elif str(StoryState.get_fact(fk, "")) != str(fv):
 					return false
@@ -321,6 +392,8 @@ static func _person_holds(who: Node, want: Variant, speaker: Node) -> bool:
 		return false
 	if w.has("gun_out") and _gun_out(who) != bool(w.gun_out):  # (a gun drawn in his hand: "Put that up")
 		return false
+	if w.has("empty") and _empty(who) != bool(w.empty):  # nothing in his gun ("He's empty!", #2089)
+		return false
 	if w.has("within") and who is Node3D and speaker is Node3D:
 		if at_of(who).distance_to(at_of(speaker)) > float(w.within):
 			return false
@@ -343,6 +416,22 @@ static func _gun_out(who: Node) -> bool:
 		return (who as HumanBody).gun_ready()
 	var d: Variant = who.get(&"drink")
 	return d is Object and d.has_method(&"gun_out") and bool(d.gun_out())
+
+
+## Nothing to shoot in the gun in his hand: a man's brain's count (or no gun), Harlan's weapon's own.
+static func _empty(who: Node) -> bool:
+	if who is HumanBody:
+		var b := who.get_node_or_null(^"Brain")
+		var r: Variant = b.get(&"rounds") if b != null else null
+		return (who as HumanBody).held_gun == null or (r != null and int(r) <= 0)
+	var w: Variant = who.get(&"weapon")
+	if w is RevolverViewmodel:
+		return (w as RevolverViewmodel).state.rounds_loaded() == 0
+	if w is ShotgunViewmodel:
+		return (w as ShotgunViewmodel).state.shells_loaded() == 0
+	if w is Winchester73Viewmodel:
+		return (w as Winchester73Viewmodel).state.rounds_ready() == 0
+	return w == null
 
 
 ## Where he is: his body (a man carried or fallen: his root can be far from it, #2007).

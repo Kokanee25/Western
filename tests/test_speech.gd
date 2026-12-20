@@ -7,9 +7,19 @@ extends TestCase
 ##   scene's man says no happening's or ambient line; a line past its moment is dropped;
 ## - SpeechWatch catches a line that went round, and one by a man out cold.
 
-const KNOWN := ["awake", "voice", "armed", "gun_out", "loaded", "wounded", "to", "player", "scene", "in_scene", "fact", "happening", "quiet"]
+const KNOWN := ["awake", "voice", "armed", "gun_out", "loaded", "wounded", "to", "player", "scene", "in_scene", "fact", "happening", "quiet", "crew_dead", "hit_by_own", "knows_down"]
 ## What a person's need (`to`, `player`) may ask of him.
-const PERSON_KNOWN := ["alive", "awake", "within", "gun_out"]
+const PERSON_KNOWN := ["alive", "awake", "within", "gun_out", "empty"]
+
+
+## The brains' line files (#2089: their lists moved out of the code into data).
+const BRAIN_LINES := ["res://config/outlaw_lines.json", "res://config/civilian_lines.json", "res://config/farm_lines.json"]
+
+
+## A man's brain as Speech reads it: his rounds, when a friend's round last hit him.
+class FakeBrain extends Node:
+	var rounds := 5
+	var hit_by_own_at := -INF
 
 
 ## Harlan as Speech sees him (#2070): his body's state in his wounds, his gun in his drink's `gun_out`.
@@ -99,6 +109,17 @@ func test_every_need_in_the_data_is_one_the_gate_knows() -> void:
 			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://config/moments/" + f))
 			if d is Dictionary and (d as Dictionary).get("needs") is Dictionary:
 				sets.append_array(((d as Dictionary).needs as Dictionary).values())
+	for f: String in BRAIN_LINES:  # a brain's wordings with their own needs (#2089)
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(f))
+		check(d is Dictionary, "%s reads" % f)
+		for sec: String in d:
+			if sec.begins_with("_") or not (d as Dictionary)[sec] is Dictionary:
+				continue
+			for kind: String in (d as Dictionary)[sec]:
+				for w: Variant in (d as Dictionary)[sec][kind]:
+					check(w is String or (w is Dictionary and (w as Dictionary).get("text") is String), "%s %s: a wording is text" % [f, kind])
+					if w is Dictionary:
+						sets.append((w as Dictionary).get("needs", {}))
 	for needs: Variant in sets:
 		if not needs is Dictionary:
 			continue  # (a `_doc`)
@@ -227,6 +248,155 @@ func test_the_towns_happenings_need_their_listener_and_their_cause() -> void:
 	you.position = Vector3(60, 0, 0)
 	c.physiology.alive = true
 	check(not Speech.say(a, "All right. All right.", {"tier": w, "key": "happen.word.backs_off"}), "nor 60 m off")
+
+
+func test_the_bar_the_room_and_the_talk_need_who_theyre_at() -> void:
+	# (#2075, batch 3: said a beat after they're picked, at a man nothing checks again.)
+	check(Speech.needs_of("chat.reply.so").has("to"), "an answer to a neighbour needs him there and awake")
+	check(Speech.needs_of("manners.tracked.later").has("to"), "a manners line needs whoever did it")
+	check(Speech.needs_of("room.answer").has("to") and Speech.needs_of("room.heckle").has("to"), "the room's answers, their man")
+	check(Speech.needs_of("bar.round.thanks").has("player") and Speech.needs_of("room.glass").has("player"), "thanks and the glass, you")
+	check(Speech.needs_of("bar.serve.whiskey").is_empty(), "(the pour's word: said the frame it's checked, none)")
+	check(Speech.needs_of("chat.cards").is_empty() and Speech.needs_of("chat.cards.earl").has("fact"), "only Earl's wording needs Earl")
+	var a := _man(&"speech_a", false)
+	var b := _man(&"speech_b")
+	b.position = Vector3(2, 0, 0)
+	await physics_frames(2)
+	var w := Speech.Tier.PLAYER
+	check(Speech.say(a, "Boots, friend. Boots.", {"tier": w, "key": "manners.tracked.warm", "to": b}), "to the man with muddy boots: said")
+	b.physiology.alive = false
+	Speech.settle()
+	check(not Speech.say(a, "Mind the furniture.", {"tier": w, "key": "manners.chair_knocked", "to": b}), "to a dead man: not said")
+	check(Speech.refused[-1].why == "needs:to", "the reason kept: %s" % Speech.refused[-1].why)
+	b.physiology.alive = true
+	b.physiology.concussion = 30.0
+	check(not Speech.say(a, "That so.", {"key": "chat.reply.so", "to": b}), "an answer to a man out cold: not said")
+	b.physiology.concussion = 0.0
+	# Earl's tip: while he's alive (not set, alive, at Doc's), not once he's dead or at the undertaker's.
+	Speech.settle()
+	var t := "Earl tipped me a whole dollar last night. Then asked for it back."
+	check(Speech.say(a, t, {"key": "chat.girl.earl"}), "Earl's tip, Earl alive: said")
+	for dead: String in ["dead", "undertaker"]:
+		StoryState.set_fact("nolaw.earl", dead)
+		Speech.settle()
+		check(not Speech.say(a, t, {"key": "chat.girl.earl"}), "Earl %s: not said" % dead)
+	StoryState.set_fact("nolaw.earl", "doctor's")
+	Speech.settle()
+	check(Speech.say(a, t, {"key": "chat.girl.earl"}), "Earl at Doc's: said")
+
+
+## The red of 12-19 (#2080): a talk bit looking at a man freed under it (taken in by the undertaker)
+## must say its line to nobody, not raise a script error on the freed man.
+func test_a_bit_at_a_man_freed_under_it_still_runs() -> void:
+	var a := _man(&"speech_a", false)
+	var brain := CivilianBrain.new()
+	brain.name = "Brain"
+	a.add_child(brain)
+	var b := _man(&"speech_b")
+	b.position = Vector3(2, 0, 0)
+	await physics_frames(2)
+	brain.start_bit({"what": &"nod", "for": 1.0, "look": b, "say": "That so.", "line": "room.answer", "say_at": 0.3})
+	men.erase(b)
+	b.free()
+	for i in 3:
+		brain._bit_step(0.2)  # (stepped as his chore steps it: past say_at, with the man gone)
+	check(bool(brain.bit.get("said", false)), "the bit ran on past its line")
+	brain._bit_step(1.0)
+	check(brain.bit.is_empty(), "and ended")
+
+
+func _moment_needs(m: String) -> Dictionary:
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://config/moments/%s.json" % m))
+	return (d as Dictionary).get("needs", {}) as Dictionary
+
+
+## Batch 4 (#2080): the moments' beats at a man need him; Kett's "they're dead, ain't they" his men dead.
+func test_the_moments_need_who_theyre_at_and_kett_his_dead() -> void:
+	var cab := _moment_needs("no_justice_cabin")
+	check((cab.get("knife", {}) as Dictionary).has("to"), "Joe's 'Look at me' needs Kett")
+	check((cab.get("not_only", {}) as Dictionary).has("crew_dead"), "Kett's 'they're dead' needs them dead")
+	check((_moment_needs("sheriff_dies").get("gone", {}) as Dictionary).has("to"), "'He's gone, ma'am' needs her")
+	check((_moment_needs("no_law_murder").get("gloat", {}) as Dictionary).has("to"), "Cody's word over Earl needs Earl")
+	var joe := _man(&"speech_a", false)
+	var kett := _man(&"speech_b", false)
+	kett.position = Vector3(1.5, 0, 0)
+	await physics_frames(2)
+	var o := {"tier": Speech.Tier.SCENE, "key": "moment.no_justice_cabin.knife", "needs": cab.knife, "to": kett}
+	check(Speech.say(joe, "Look at me. You were at my camp.", o), "to Kett alive: said")
+	kett.physiology.alive = false
+	Speech.settle()
+	check(not Speech.say(joe, "Look at me. You were at my camp.", o), "to Kett dead: not said")
+	check(Speech.refused[-1].why == "needs:to", "why: %s" % Speech.refused[-1].why)
+	# His men: the cabin's source, from the hideout's tally when there's no hideout.
+	var c := NoJusticeCabin.new()
+	c.data = JSON.parse_string(FileAccess.get_file_as_string("res://config/moments/no_justice_cabin.json"))
+	add_child(c)
+	men.append(c)
+	Speech.source(&"crew_dead", func(want: Variant, _s: Node, _o: Dictionary) -> bool: return c.crew_dead() == bool(want))
+	var n := {"tier": Speech.Tier.SCENE, "key": "moment.no_justice_cabin.not_only", "needs": cab.not_only}
+	StoryState.set_fact("nojustice.crew", {"dead": 4, "down": 1, "quit": 0, "fled": 1})
+	check(c.line_beat(kett, "not_only") == "not_only_alive", "two of them left: the other words")
+	Speech.settle()
+	check(not Speech.say(joe, "Hell, they're dead, ain't they.", n), "two left: 'they're dead' not said")
+	StoryState.set_fact("nojustice.crew", {"dead": 6, "down": 0, "quit": 0, "fled": 0})
+	check(c.line_beat(kett, "not_only") == "not_only", "all six dead: his own words")
+	Speech.settle()
+	check(Speech.say(joe, "Hell, they're dead, ain't they.", n), "all dead: said")
+
+
+## Batch 5 (#2089): the outlaws' lines are data; "He's empty!" needs the man empty, "Watch where you're
+## shooting!" a friend's round in him.
+func test_the_outlaws_lines_are_data_with_their_needs() -> void:
+	check(OutlawBrain.LINES.size() >= 62, "his kinds from config/outlaw_lines.json (%d)" % OutlawBrain.LINES.size())
+	check(OutlawBrain.LINES.keys().all(func(k: Variant) -> bool: return k is StringName), "keyed by StringName, as the code asks")
+	check((OutlawBrain.LINES[&"jump"] as Array).has("Take him!"), "a kind's wordings")
+	check((OutlawBrain.LINES[&"call_press"] as Array).all(func(w: Variant) -> bool: return w is String), "texts, whatever their needs")
+	var a := _man(&"speech_a")
+	var you := _man(&"speech_b")
+	you.position = Vector3(4, 0, 0)
+	await physics_frames(2)
+	var press: Array = OutlawBrain.LINES[&"call_press"]
+	var o := {"tier": Speech.Tier.VIOLENCE, "key": "outlaw.call_press", "to": you}
+	var texts := func() -> Array: return Speech.true_wordings(a, o.key, press, o).map(func(w: Array) -> String: return w[0])
+	check(you.held_gun != null, "(a gun in his hand)")
+	var brain := FakeBrain.new()
+	brain.name = "Brain"
+	you.add_child(brain)
+	check(not "He's empty! Get him!" in texts.call() and "Now! Rush him!" in texts.call(), "rounds in his gun: not 'He's empty!' (%s)" % [texts.call()])
+	brain.rounds = 0
+	check("He's empty! Get him!" in texts.call(), "his gun empty: 'He's empty!' (%s)" % [texts.call()])
+	# A friend's round: in him, or past him.
+	var mine := FakeBrain.new()
+	mine.name = "Brain"
+	a.add_child(mine)
+	var w := {"tier": Speech.Tier.VIOLENCE, "key": "outlaw.watch_it"}
+	check(not Speech.say(a, "Watch where you're shooting!", w), "nobody of his hit: not said")
+	check(Speech.refused[-1].why == "needs:hit_by_own", "why: %s" % Speech.refused[-1].why)
+	mine.hit_by_own_at = Speech.now()
+	check(Speech.say(a, "Watch where you're shooting!", w), "a friend's round in him: said")
+	Speech.settle()
+	check(Speech.say(a, "Hey! Mind where you're aiming!", {"tier": Speech.Tier.VIOLENCE, "key": "outlaw.watch_it_near"}), "past him: the near miss's own line")
+
+
+## Batch 5 (#2089): the townsfolk's, the farmhouse's and the runner's lines are data; "Put that thing away" needs
+## your gun out, "Nobody's hurt" nobody down, Brody's "Quit your fidgeting, old man" the old man awake.
+func test_the_towns_and_the_farms_lines_are_data_with_their_needs() -> void:
+	check(CivilianBrain.LINES.size() >= 25 and HostageBrain.LINES.size() >= 11 and HouseDefence.CALLS.size() >= 10 \
+			and FetchHelp.LINES.size() >= 5 and FarmhouseMission.IDLE.size() >= 7 and FarmhouseMission.FARM.size() >= 4, "the lists, from the data")
+	check((CivilianBrain.LINES[&"relief_you"] as Array).all(func(w: Variant) -> bool: return w is String), "texts, whatever their needs")
+	check(HouseDefence.CALLS.get(StringName("front"), []).size() == 2, "the defence's calls by place")
+	var k := "civ.relief_you"
+	check(Speech.wording_needs(k, "Put that thing away, mister. Please.").has("player"), "'Put that thing away' needs you")
+	check(Speech.wording_needs(k, "Easy. Easy, now. Nobody's hurt.").has("knows_down"), "'Nobody's hurt' needs nobody down")
+	check(Speech.wording_needs("farm.idle.brody", "Quit your fidgeting, old man.").has("to"), "Brody's word at the old man needs him")
+	var brody := _man(&"speech_a")
+	var old := _man(&"speech_b", false)
+	await physics_frames(2)
+	var o := {"to": old}
+	var idle: Array = FarmhouseMission.IDLE[&"brody"]
+	check(Speech.true_wordings(brody, "farm.idle.brody", idle, o).size() == 3, "the old man awake: all three")
+	old.physiology.concussion = 30.0
+	check(Speech.true_wordings(brody, "farm.idle.brody", idle, o).size() == 2, "out cold: not at him")
 
 
 func test_the_directors_order() -> void:

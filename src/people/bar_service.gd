@@ -237,7 +237,10 @@ func _say(man: HumanBody, id: String, _p: Node3D) -> String:
 		return ""
 	var b := man.get_node_or_null(^"Brain") as CivilianBrain
 	if b != null:
-		b.say_line(text, {"tier": Speech.Tier.PLAYER, "key": id})
+		var o := {"tier": Speech.Tier.PLAYER, "key": id}
+		if _p != null:
+			o["to"] = _p  # (manners.price is at you, #2075)
+		b.say_line(text, o)
 	return text
 
 

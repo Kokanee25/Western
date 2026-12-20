@@ -37,9 +37,12 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **Harlan's homestead** (#1126, #1160, `homestead/` README): look pass 1 merged (R3, R4 unapproved). Left: golden light, thinner pines, chimney courses, yard props.
 - **The line shack** (#1250, PR #1267; `line_shack/` README): in No Justice from its spec. Not built: patches, shutter, guys.
 - **The undertaker's** (#1174, `undertaker/` README): **plan B dressed and blind-reviewed** (#1857, #1864, #1897; leftovers #1904, after slice); `replan/` (walker, film, dress check). Painted letters: `tools/textures/painted_letters.py` (free). Traps: a dressing `tilt` leaves a kit prop's footing on its old bottom (`stood_up`); racks one coffin a column; door-kind members don't carry each other (load path).
-- **The barber's & bathhouse** (#2049, `barber/` README, `make_spec.py` writes the spec): built from its plan on lot 13, a storey
-  and a half (his room under 4 ft 6 in knee walls), the stair boxed; BARBER on the gable; #2047's tubs, heater, tank, wall pieces and pole placed;
-  its chairs, cases, mug case and washstand (sent back to be fixed) wait in the spec's `dressing.waiting`. Traps: `Stair.build`'s posts come out short on a sloped stringer (box it); no shadows on a lamp lit all day.
+- **The barber's & bathhouse** (#2049, #2060, `barber/` README, `make_spec.py` writes the spec): built from its plan on lot 13, a storey
+  and a half, dressed with all of #2047's pieces (the chairs, cases, mug case, washstand since #2060, razors and mugs on them);
+  finishes by room (walnut dado and grey-green in the shop, limewash in the baths, bare boards in the heater room). Over the render
+  budget: the street front 5.35 ms at Sean's (lavapipe), ~90% of the barber's draws shadow passes, most of them his furnishings
+  (README "Render CPU"). Traps: `Stair.build`'s posts come out short on a sloped stringer (box it); no shadows on a lamp lit all day;
+  a fresh container has no Vulkan driver (`apt-get install mesa-vulkan-drivers`, else Godot falls back to OpenGL: brown, 10k draws).
 - **Stone and lime from scans** (#928, #1522; LAYOUT "Stone and lime"): S1, PL1 new/few/old, PL2 new/few approved; PL2 old after
   slice. Traps: judge on the GPU runner; a sine hash on a lattice differs across triangles on the GPU (use `hi()`); never give
   `gpu_render.py run` the requests/render/<name>.txt itself (it empties it).

@@ -24,50 +24,8 @@ enum Mood { CALM, SHAKEN, HANDS_UP, COWERING, DOWN, DEAD, FLEEING, ALARMED, WATC
 ## "...They gone?" only after this long without a shot heard (s).
 const RELIEF_QUIET := 8.0
 
-const LINES := {
-	&"shoved": ["Hey—! There's no call for that.", "Please, I don't want any trouble.", "Easy! Easy..."],
-	&"beg": ["Take it! Take whatever you want!", "Don't shoot! I got a family!", "Please, mister..."],
-	&"cower": ["Lord almighty!", "Get down! Everybody down!"],
-	&"hat": ["My hat! Lord, my hat!", "He shot my hat clean off!"],
-	# Widened (#1184: after one shot four men each said "...They gone?" and four "Lord, lord").
-	&"relief": ["...They gone?", "Lord. Lord, lord.", "Is it over?", "Anybody hurt?", "I'm too old for this.",
-			"Somebody tell me that's the end of it.", "My heart's going like a hammer.", "Who was it? Anybody see?",
-			"Well. That's my supper ruined.", "Damn fool, whoever it was."],
-	# The relief of a man who saw who fired (#1194: the rancher, 4 m off, asked "Who was it?").
-	# To the face of the man who fired, right there (#1213).
-	&"relief_you": ["You done? Lord.", "Put that thing away, mister. Please.", "What'd you go and do that for?",
-			"Easy. Easy, now. Nobody's hurt."],
-	&"relief_saw": ["Lord. Is he done?", "I'm too old for this.", "My heart's going like a hammer.",
-			"Damn fool, firing off like that.", "Somebody take that iron off him.", "Is it over?",
-			"Well. That's my supper ruined.", "Anybody hurt?"],
-	&"buckets": ["Buckets! Get the buckets!", "Water! From the trough, quick!", "Bring water, damn it!"],
-	&"lost": ["Let it go, she's gone!", "Too late. Let it burn.", "Nothing to be done now."],
-	&"out": ["That's got it!", "It's out. Lord.", "Keep an eye on it, it'll catch again."],
-	&"fire": ["Fire! FIRE!", "Fire! Get out, get out!", "Lord, it's burning!", "Fire! Somebody get water!",
-			"It's going up! Clear out!"],
-	&"thanks": ["Obliged to you, mister. Truly.", "Thank God you came along.", "I owe you one, friend."],
-	&"damage": ["Hey! What the hell was that?", "That's somebody's property, mister.", "Easy, now. Who's paying for that?"],
-	# His own place's glass broken, and anything else of it (#1677: the glass lines for a kicked chair).
-	&"damage_mine_glass": ["My glass! You'll pay for that, mister.", "Hey! That's my window! What in God's name—",
-			"That's come all the way from St. Louis, that glass!"],
-	&"damage_mine": ["You break it, you bought it. That's the rule here."],
-	&"gun_out": ["Whoa, now. Easy with that iron.", "Put that away, mister.", "Hey now. There's no call for that."],
-	# A gun still on him as it goes quiet (#1529: "...They gone?" with Harlan's revolver at two metres): a
-	# covered man's words, the ones he has already (gun_out's, relief_you's, beg's).
-	&"covered": ["Whoa, now. Easy with that iron.", "Put that thing away, mister. Please.", "Please, mister..."],
-	&"chair": ["What the hell?!", "Who kicked my damn chair?", "Son of a...!"],
-	&"help": ["Somebody get the doc!", "Easy, friend. Easy. Lie still.", "He's hit! Get the doctor!"],
-	&"gawk": ["Lord. Is he dead?", "What in the hell was that?", "Stand back, give him air."],
-	# Gawking at a shot with nobody down (the town gate, #1167: a shot in the air drew "Is he dead?"
-	# and "give him air" from men who'd seen no one hurt).
-	&"gawk_shot": ["What in the hell was that?", "Who's shooting?", "Where'd that come from?"],
-	&"hurt": ["I'm hit! Lord, I'm hit!", "He shot me! Oh God, he shot me!"],
-	# By what hit him (#1125: a piece of the store from a blast 10 m off had him cry "He shot me!",
-	# and a man hit in the chest cried "My arm!"): a ball in the arm, and anything a blast threw.
-	&"hurt_arm": ["Ah—! My arm! My arm!", "I'm hit! Lord, I'm hit!"],
-	&"hurt_blast": ["Ah! What hit me?", "Something hit me! Lord!", "I'm hurt! God, I'm hurt!"],
-	&"hurt_down": ["Help me! Somebody help me!", "Get the doc! For God's sake, get the doc!", "I'm shot... help..."],
-}
+## The wordings of each kind he says (config/civilian_lines.json, #2089: the lines are data, with their needs).
+static var LINES: Dictionary = Speech.kinds_from("res://config/civilian_lines.json")
 ## A man's lines come no closer than this (s) (#773, the cards playtest: the drifter's hiding and
 ## pleading lines two a second for 20 s), but for these, which come once and matter.
 const SAY_GAP := 2.5
@@ -294,7 +252,8 @@ func go_to(point: Vector3, facing := Vector3.INF) -> void:
 
 
 func say(kind: StringName) -> void:
-	var lines: Array = LINES.get(kind, [])
+	var key := "civ." + String(kind)
+	var lines: Array = Speech.true_wordings(body, key, LINES.get(kind, [])).map(func(w: Array) -> String: return w[0])
 	if lines.is_empty() or not body.physiology.is_conscious() or not body.physiology.can_speak() or _hush > 0.0:
 		return
 	if _since_said < SAY_GAP and not kind in SAY_ALWAYS:
@@ -315,7 +274,7 @@ func say(kind: StringName) -> void:
 	var pick: String = fresh[_rng.randi() % fresh.size()]
 	_said_at[pick] = now
 	_since_said = 0.0
-	Speech.say(body, pick, {"tier": Speech.tier_of("civ." + String(kind), Speech.Tier.VIOLENCE), "key": "civ." + String(kind)})
+	Speech.say(body, pick, {"tier": Speech.tier_of(key, Speech.Tier.VIOLENCE), "key": key, "needs": Speech.wording_needs(key, pick)})
 
 
 ## A line of his own (a runner's news, FetchHelp: made from what he sensed), said now if he can speak.
@@ -372,6 +331,15 @@ func _gun_on_me() -> bool:
 ## Who he saw fire in the trouble he's coming back from (#1213: men who watched the player fire said
 ## "Damn fool, whoever it was"): his reaction's man, else the shooter his own news has him seeing
 ## (TownNews: a version he saw, of the latest shots); null if he saw nobody.
+## A man down that he knows of (his reaction's): Speech's `knows_down` ("Nobody's hurt" is for when there's none, #2089).
+func knows_down() -> bool:
+	var d: Variant = reaction.down if reaction != null else null
+	if not is_instance_valid(d):  # (before any `is`: a man freed under it, #2080)
+		return false
+	var p: Variant = Speech._physiology_of(d as Node)
+	return p == null or not bool(p.alive) or not bool(p.is_conscious()) or (d is HumanBody and (d as HumanBody).prone)
+
+
 func saw_shooter() -> Node3D:
 	if reaction != null and reaction.who != null and is_instance_valid(reaction.who) \
 			and (reaction.who is Player or reaction.who is HumanBody):
@@ -1277,7 +1245,12 @@ func _bit_step(delta: float) -> void:
 		_attend((lk as Node3D).global_position + Vector3.UP * 1.55)
 	if bit.has("say") and not bit.get("said", false) and t >= float(bit.get("say_at", 0.0)):
 		bit["said"] = true
-		say_line(String(bit.say), {"key": String(bit.get("line", ""))})
+		var o := {"key": String(bit.get("line", ""))}
+		# (Validity before `is`: the man looked at can be freed under the bit, taken off the street
+		# or in by the undertaker, and `is` on a freed instance is a script error, #2080.)
+		if lk != null and is_instance_valid(lk) and lk is Node:
+			o["to"] = lk  # (the man he looks at is the man it's said to: room.answer, room.heckle, #2075)
+		say_line(String(bit.say), o)
 	if bit.has("mark") and not bit.get("marked", false) and t >= float(bit.get("mark_t", 0.0)):
 		bit["marked"] = true
 		(bit.mark as Callable).call()

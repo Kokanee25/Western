@@ -1,0 +1,45 @@
+{
+	"_doc": "CivilianBrain's lines (src/people/civilian_brain.gd, CivilianBrain.LINES; out of the code by #2089), said as `civ.<kind>` through Speech.say; `fetch_help`: FetchHelp's built runner's lines, a fallback to the town script's (src/people/fetch_help.gd; %s: the place, the man's state). A wording is its text, or {\"text\", \"needs\"}: that wording's own needs (config/speech.json's _doc), left out when they don't hold (Speech.true_wordings). A kind's needs for every wording are in config/speech.json by key. `_notes`: why a kind is as it is.",
+	"lines": {
+		"shoved": ["Hey—! There's no call for that.", "Please, I don't want any trouble.", "Easy! Easy..."],
+		"beg": ["Take it! Take whatever you want!", "Don't shoot! I got a family!", "Please, mister..."],
+		"cower": ["Lord almighty!", "Get down! Everybody down!"],
+		"hat": ["My hat! Lord, my hat!", "He shot my hat clean off!"],
+		"relief": ["...They gone?", "Lord. Lord, lord.", "Is it over?", "Anybody hurt?", "I'm too old for this.", "Somebody tell me that's the end of it.", "My heart's going like a hammer.", "Who was it? Anybody see?", "Well. That's my supper ruined.", "Damn fool, whoever it was."],
+		"relief_you": ["You done? Lord.", {"text": "Put that thing away, mister. Please.", "needs": {"player": {"gun_out": true}}}, "What'd you go and do that for?", {"text": "Easy. Easy, now. Nobody's hurt.", "needs": {"knows_down": false}}],
+		"relief_saw": ["Lord. Is he done?", "I'm too old for this.", "My heart's going like a hammer.", "Damn fool, firing off like that.", "Somebody take that iron off him.", "Is it over?", "Well. That's my supper ruined.", "Anybody hurt?"],
+		"buckets": ["Buckets! Get the buckets!", "Water! From the trough, quick!", "Bring water, damn it!"],
+		"lost": ["Let it go, she's gone!", "Too late. Let it burn.", "Nothing to be done now."],
+		"out": ["That's got it!", "It's out. Lord.", "Keep an eye on it, it'll catch again."],
+		"fire": ["Fire! FIRE!", "Fire! Get out, get out!", "Lord, it's burning!", "Fire! Somebody get water!", "It's going up! Clear out!"],
+		"thanks": ["Obliged to you, mister. Truly.", "Thank God you came along.", "I owe you one, friend."],
+		"damage": ["Hey! What the hell was that?", "That's somebody's property, mister.", "Easy, now. Who's paying for that?"],
+		"damage_mine_glass": ["My glass! You'll pay for that, mister.", "Hey! That's my window! What in God's name—", "That's come all the way from St. Louis, that glass!"],
+		"damage_mine": ["You break it, you bought it. That's the rule here."],
+		"gun_out": ["Whoa, now. Easy with that iron.", "Put that away, mister.", "Hey now. There's no call for that."],
+		"covered": ["Whoa, now. Easy with that iron.", "Put that thing away, mister. Please.", "Please, mister..."],
+		"chair": ["What the hell?!", "Who kicked my damn chair?", "Son of a...!"],
+		"help": ["Somebody get the doc!", "Easy, friend. Easy. Lie still.", "He's hit! Get the doctor!"],
+		"gawk": ["Lord. Is he dead?", "What in the hell was that?", "Stand back, give him air."],
+		"gawk_shot": ["What in the hell was that?", "Who's shooting?", "Where'd that come from?"],
+		"hurt": ["I'm hit! Lord, I'm hit!", "He shot me! Oh God, he shot me!"],
+		"hurt_arm": ["Ah—! My arm! My arm!", "I'm hit! Lord, I'm hit!"],
+		"hurt_blast": ["Ah! What hit me?", "Something hit me! Lord!", "I'm hurt! God, I'm hurt!"],
+		"hurt_down": ["Help me! Somebody help me!", "Get the doc! For God's sake, get the doc!", "I'm shot... help..."]
+	},
+	"fetch_help": {
+		"run_doc": ["I'll get Doc! Don't move him.", "I'll go. Don't move him.", "Somebody fetch Doc... I'll go!"],
+		"run_law": ["I'll get the deputy!", "Somebody get the law... I'll go!"],
+		"runner": ["Doc! Man %s, out front of %s. %s", "Doc, come quick! Man %s by %s. %s"],
+		"runner_dead": ["Doc! There's a man dead by %s. %s", "Doc, a man's been killed, out by %s."],
+		"runner_you": ["Deputy! You'd best come. There's trouble at %s.", "Deputy! Down at %s, quick! A man's %s."]
+	},
+	"_notes": {
+		"relief": "Widened (#1184: after one shot four men each said \"...They gone?\" and four \"Lord, lord\").",
+		"relief_you": "The relief of a man who saw who fired (#1194: the rancher, 4 m off, asked \"Who was it?\"). To the face of the man who fired, right there (#1213). \"Put that thing away\" needs your gun out; \"Nobody's hurt\" nobody down that he knows of (#2089).",
+		"damage_mine_glass": "His own place's glass broken, and anything else of it (#1677: the glass lines for a kicked chair).",
+		"covered": "A gun still on him as it goes quiet (#1529: \"...They gone?\" with Harlan's revolver at two metres): a covered man's words, the ones he has already (gun_out's, relief_you's, beg's).",
+		"gawk_shot": "Gawking at a shot with nobody down (the town gate, #1167: a shot in the air drew \"Is he dead?\" and \"give him air\" from men who'd seen no one hurt).",
+		"hurt_arm": "By what hit him (#1125: a piece of the store from a blast 10 m off had him cry \"He shot me!\", and a man hit in the chest cried \"My arm!\"): a ball in the arm, and anything a blast threw."
+	}
+}

@@ -23,18 +23,8 @@ const SETTLE := 1.2
 ## A man who's lost you this long (s) everywhere doesn't steer the plan (they keep the last one).
 const STALE := 20.0
 
-const CALLS := {
-	"front": ["Out front! He's out front!", "Front! Watch the front!"],
-	"back": ["Round back! Watch the back door!", "He's at the back!"],
-	"east": ["He's round the side!", "Side of the house! By the bedroom!"],
-	"west": ["West side! Under the window!", "He's round the side, by the stove!"],
-	"front_room": ["He's inside! Front room!", "He's in! He's in the house!"],
-	"kitchen": ["Kitchen! He's in the kitchen!", "He's come in the back!"],
-	"bedroom": ["He's at the old man! Bedroom!", "Bedroom!"],
-	"loft": ["He's up in the loft!", "Loft! He's up top!"],
-	"breach": ["The wall! Watch the hole!", "He's blowing his way in!"],
-	"last_stand": ["Back! Back to the old man!", "Fall back! Bedroom! Hold the door!"],
-}
+## Where you are, called by place (config/farm_lines.json's `defence`, #2089: the lines are data).
+static var CALLS: Dictionary = Speech.kinds_from("res://config/farm_lines.json", "defence")
 
 var brains: Array[OutlawBrain] = []
 ## Men outside the squad whose eyes it uses (the rovers, issue #565, till they fall back into the
@@ -264,7 +254,7 @@ func _spot_on(at: Vector3) -> String:
 func _say_where(place: String) -> void:
 	if quiet and place != "last_stand":
 		return
-	var lines: Array = CALLS.get(place, [])
+	var lines: Array = CALLS.get(StringName(place), [])
 	if lines.is_empty():
 		return
 	var speaker: OutlawBrain = null
