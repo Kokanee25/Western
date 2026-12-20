@@ -115,3 +115,152 @@ func test_a_hit_board_leaves_its_instances_and_draws_itself() -> void:
 			"it's drawn on its own, its own mesh")
 	b.queue_free()
 	await physics_frames(2)
+
+
+## (#2118) A joined batch's member's rows in its group's buffer: [group, first float, floats], kept to look at
+## after it's left (Structure._wood_rows).
+static func _rows_of(b: Structure, m: StructureMember, key: Array) -> Array:
+	var rows: Array = b._wood_rows[key]
+	var i := (rows[0] as PackedInt64Array).find(m.get_instance_id())
+	return [b._wood_group_of[key], (rows[1] as PackedInt32Array)[i] * 20, absi((rows[2] as PackedInt32Array)[i]) * 20]
+
+
+static func _zero(b: Structure, r: Array) -> bool:
+	var buf: PackedFloat32Array = b._wood_shadows[r[0]].buf
+	for i in range(r[1], r[1] + r[2]):
+		if buf[i] != 0.0:
+			return false
+	return true
+
+
+## A member of a joined batch and its batch (skipping `but`).
+static func _joined_member(b: Structure, but: Array = []) -> Array:
+	for key: Array in b._wood_group_of:
+		for m: StructureMember in b._batch_members[key]:
+			if not m in but and (b._wood_rows[key][0] as PackedInt64Array).has(m.get_instance_id()):
+				return [m, key]
+	return []
+
+
+func test_batches_of_one_shape_and_warp_cast_as_one_shadow() -> void:
+	var b := _building(&"doctor_wood_shadow")
+	await physics_frames(2)
+	var joined := b.wood_shadow_count()
+	check(joined.x > 0 and joined.y > joined.x, "its batches cast through joined shadows (%d shadows for %d batches)" % [joined.x, joined.y])
+	var by := {}
+	for key: Array in b._wood_group_of:
+		by.get_or_add(b._wood_group_of[key], []).append(key)
+		check_eq((b._batches[key] as GeometryInstance3D).cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "a joined batch draws without casting")
+	for g: String in by:
+		var e: Dictionary = b._wood_shadows[g]
+		var node := e.node as MultiMeshInstance3D
+		check_eq(node.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, "its shadow is shadow-only")
+		var mats: Array = (by[g] as Array).map(func(k: Array) -> Material: return k[0])
+		check(node.material_override in mats, "drawn by one of its batches' own materials")
+		var want := PackedFloat32Array()
+		var mesh: Mesh = null
+		for key: Array in by[g]:
+			var mm := (b._batches[key] as MultiMeshInstance3D).multimesh
+			want.append_array(mm.buffer)
+			check(mesh == null or mm.mesh == mesh, "one board shape a group")
+			mesh = mm.mesh
+			for dial: StringName in [&"warp_gain", &"joint_close", &"raw_cut"]:
+				check_eq(Structure._wood_dial(key[0], dial), Structure._wood_dial(node.material_override, dial), "the same %s" % dial)
+		check(node.multimesh.mesh == mesh, "its board the batches' own")
+		check(node.multimesh.buffer == want, "every instance its batches' own, float for float (%s)" % g)
+		check(e.box.encloses((b._batches[by[g][0]] as MultiMeshInstance3D).multimesh.custom_aabb), "its box holds its batches'")
+	b.queue_free()
+	await physics_frames(2)
+
+
+func test_off_each_batch_casts_its_own() -> void:
+	Structure.wood_shadows = false
+	var b := _building(&"doctor_wood_shadow_off")
+	await physics_frames(2)
+	Structure.wood_shadows = true
+	check_eq(b.wood_shadow_count(), Vector2i.ZERO, "nothing joined")
+	for key: Array in b._batch_inst:
+		check_eq((b._batches[key] as GeometryInstance3D).cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "each batch casts")
+	b.queue_free()
+	await physics_frames(2)
+
+
+func test_a_board_shot_burnt_or_broken_casts_its_own_shadow_at_once() -> void:
+	var b := _building(&"doctor_wood_shadow_hit")
+	await physics_frames(2)
+	# Shot: out of its batch at once, its own mesh casting; its rows zeroed that frame.
+	var j := _joined_member(b)
+	var shot: StructureMember = j[0]
+	var r := _rows_of(b, shot, j[1])
+	var whole: PackedFloat32Array = (b._wood_shadows[r[0]].buf as PackedFloat32Array).duplicate()
+	b.member_damaged(shot)
+	check(_zero(b, r), "a shot board's rows zeroed at once")
+	check(shot.drawn_node().visible and shot.drawn_node().cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "and it draws and casts its own")
+	await process_frames(1)
+	var sent := (b._wood_shadows[r[0]].node as MultiMeshInstance3D).multimesh.buffer
+	var others := 0
+	var zeros := 0
+	for i in sent.size():
+		if i >= r[1] and i < r[1] + r[2]:
+			zeros += 1 if sent[i] == 0.0 else 0
+		elif sent[i] != whole[i]:
+			others += 1
+	check_eq(zeros, r[2], "sent before the next frame is drawn")
+	check_eq(others, 0, "no other board's rows touched")
+	# Burnt: the fire's heat takes it out `soon`: its batch still draws it, so its rows stay till it's shown.
+	j = _joined_member(b, [shot])
+	var burnt: StructureMember = j[0]
+	r = _rows_of(b, burnt, j[1])
+	b.unbatch(burnt, true)
+	check(not _zero(b, r), "a heated board drawn by its batch till the rebuild keeps its rows")
+	await get_tree().create_timer(Structure.BATCH_REBUILD_GAP + 0.3).timeout
+	await physics_frames(2)
+	check(burnt.drawn_node().visible, "shown on its own once its batch is rebuilt")
+	check(_zero(b, r), "and its rows zeroed then")
+	# Broken: snapped and thrown, its pieces each casting their own.
+	j = _joined_member(b, [shot, burnt])
+	r = _rows_of(b, j[0], j[1])
+	b.break_member(j[0])
+	check(_zero(b, r), "a broken board's rows zeroed at once")
+	b.queue_free()
+	await physics_frames(2)
+
+
+func test_a_door_leaf_back_at_rest_casts_where_it_rests() -> void:
+	var b := _building(&"doctor_wood_shadow_door")
+	await physics_frames(2)
+	var j := _joined_member(b)
+	var m: StructureMember = j[0]
+	var r := _rows_of(b, m, j[1])
+	b.unbatch(m)  # (swung open)
+	b._batch_new(m)  # (shut again: Doors._settled)
+	await physics_frames(3)
+	var key: Variant = b._batched.get(m)
+	if b._wood_group_of.has(key):
+		check(not _zero(b, r), "back in a joined batch: its rows written back")
+		check_eq((b._batches[key] as GeometryInstance3D).cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "and its batch draws without casting")
+	else:
+		check(_zero(b, r), "drawn by a batch of its own mesh's: its rows stay zeroed")
+		var node: Variant = b._batches.get(key) if key != null else m.drawn_node()
+		check(node != null and (node as GeometryInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "and what draws it casts")
+	b.queue_free()
+	await physics_frames(2)
+
+
+func test_a_batch_taking_a_new_board_casts_its_own_again() -> void:
+	var b := _building(&"doctor_wood_shadow_new")
+	await physics_frames(2)
+	var j := _joined_member(b)
+	var m: StructureMember = j[0]
+	var key: Array = j[1]
+	var mates: Array = (b._batch_members[key] as Array).map(func(o: StructureMember) -> Array: return _rows_of(b, o, key))
+	var p := b.add_member("%s/new" % m.member_id, m.kind, m.wood, m.size, m.transform.origin + Vector3(0.0, 0.0, 0.3), m.transform.basis)
+	b._batch_new(p)
+	if b._batched.get(p) == key:
+		check(not b._wood_group_of.has(key), "the batch left its joined shadow")
+		check_eq((b._batches[key] as GeometryInstance3D).cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "and casts its own")
+		check(mates.all(func(r: Array) -> bool: return _zero(b, r)), "its boards' rows zeroed in the joined shadow")
+	else:
+		check(not b._wood_group_of.has(b._batched.get(p)), "a new board's own new batch casts its own")
+	b.queue_free()
+	await physics_frames(2)

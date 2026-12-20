@@ -29,11 +29,12 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   sundown, the barkeep closing). Open: the stand-off (#1887). Traps: an again-line is `lines.<beat>_again`; R11 (no townsman says Harlan's name).
 - **No Justice: steps 1-4 done** (#843; LAYOUT "src/missions"; bridge `moment <m> set_up=1`): camp, hideout, cabin;
   Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. The arrest (#1876), wounds (`WoundAid`), walk and carry.
-  The screen against what's so (#2010-#2083: `test_no_justice_{screen_truth,screen_says,down_truth,out_cold,joe_door}.gd`).
-  Way lines are live (`Act.prompt_live`, `PlayerWounds.retext`).
-  After the arrest the act walks Joe out of the shack (`joe_out_step`); the ride waits `joe_wait_s` on him, saying so.
-  Playtest 6 (#2094) done; its fixes are the next issue. Open: C8; words PROPOSED. After slice: Kett's "they're dead, ain't they" (#2075), the brow
-  line, kick flicker, wall kicks, stacked lines, Joe shooting downed men (playtest 4's list).
+  The screen against what's so (#2010-#2113: `test_no_justice_{screen_truth,screen_says,down_truth,out_cold,joe_door,nj_fixes}.gd`).
+  Way lines are live (`Act.prompt_live`, `PlayerWounds.retext`); Joe walked out (`joe_out_step`), the ride waits `joe_wait_s`.
+  Playtest 6's fixes in (#2113): Joe out cold said, G waits a bound man behind you (`BOUND_REACH`), `fighting` need,
+  the jail lock on E (`jail.lock_needs_e`; tests set it false), a ride-in card (`doctor_sees_you`), faints 2 h (`FAINT_HOURS`).
+  Open: the doorway W-stick (not reproduced), Joe shot by you, a Kett leg ball's "down"; C8; words PROPOSED. After slice: Kett's
+  "they're dead, ain't they" (#2075), the brow line, kick flicker, wall kicks, stacked lines, Joe shooting downed men.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
@@ -77,10 +78,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Try** (#2091): `Try` switches `fps`, `doorkick`, `walks`, `gore`.
 - **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: recordings. Trap: `wait` counts frames.
 - **A shot board's look** (#2020, `CarvedSkin`). Open: a turned member's hole walls are its box's.
-- **Falling on furniture** (#1962; `KitProp.take_landing`, `test_fall_on_furniture`). Trap: Jolt's contact impulses read ~2x.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
-  Open: the blind run to the funeral (stalls on the T clock at x180, #1873); no sheriff's-clue entry.
+  Open: the blind run to the funeral (#1873); no sheriff's-clue entry.
 - **A load (#2001, #2016):** nothing starts while `SaveGame.load_waits()`; a scene takes the living actor
   (`FolkRoster._take_live`); a scene's E isn't the bed's (`PlayerSleep.scene_has_e`). Saves: `tests/saves/`.
 - **Saving by sleeping** (#1154; LAYOUT "src/save"): `SaveGame`, `PlayerSleep`, `ContinueCard`. Open: Harlan's bed (#1126).
@@ -90,8 +90,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Scenes that hold their cast** (#1050, `SceneHold`; LAYOUT "src/people"): not the hideout or the funeral.
 - **One cast between the acts** (#1526, `test_cast_holds.gd`): open: the dead aren't in the undertaker's; a save between
   days 1 and 2 loads the folk's own sheriff.
-- **The room walker** (#1849; `docs/walks/README.md`): `test_walk_rooms.gd` vs `config/walk_rooms.json` (remake on a room change).
-  Every stair walked (#1752, `test_stairs_walk.gd`; `_stands_on`). Open: the store's cellar stair's foot is tight.
+- **The room walker** (#1849; `docs/walks/README.md`): `test_walk_rooms.gd` vs `config/walk_rooms.json` (remake on a room change);
+  every stair walked (#1752). Open: the store's cellar stair's foot is tight.
 - `test_valley` fails past 80% of `max_bodies` (#1327); a new world static is cleared in `GameReset.clear_world`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes every floor after rooms, furniture or routines change.
 

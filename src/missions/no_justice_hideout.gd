@@ -1514,11 +1514,18 @@ func _down_step() -> void:
 		return
 	if not _spoken.has("retry") and t - _down_t > float(data.get("retry_after_s", 16.0)):
 		_spoken["retry"] = t
-		var text := String(_prompts().get("retry", ""))
+		var text := retry_text()
 		# (Told as what put you down, past: the doctor's had it since, #1957.)
 		prompt(("What put you down: %s\n%s" % [down_line, text]) if down_line != "" else text, 12.0, true)
 	if _spoken.has("retry") and Input.is_action_just_pressed(&"mission_retry"):
 		retry()
+
+
+## "Ride back out with Joe" only with a Joe who's up (#2113, the #2094 playtest: said with Joe out cold).
+func retry_text() -> String:
+	var joe_up := joe != null and is_instance_valid(joe) and joe.physiology.alive and joe.physiology.is_conscious() \
+			and not joe.limp
+	return String(_prompts().get("retry" if joe_up else "retry_alone", ""))
 
 
 func retry() -> void:
