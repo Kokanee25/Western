@@ -381,7 +381,7 @@ func _build_loading_hand() -> void:
 	var l_turn_tip: Vector3 = HeldHand.hold("colt.l_thumb_turn_tip", L_THUMB_TURN_TIP)
 	# Solved once for these hands and holds (a tenth to a third of a second), then kept.
 	var wrap_min: Dictionary = HeldHand.hold("colt.l_wrap_min", L_WRAP_MIN)
-	var key := var_to_str([HeldHand.metahuman() or HeldHand.metahuman_holds, HeldHand.use_private, cradle, wrap_min,
+	var key := var_to_str([HeldHand.metahuman() or HeldHand.metahuman_holds, HeldHand.use_private, TryRig.in_use(), cradle, wrap_min,
 			l_tip, l_turn_tip, _r_load_grip, _r_load_thumb, HeldHand.hold("colt.r_spare", R_SPARE)])
 	var solved: Dictionary = _solved.get(key, {})
 	if solved.is_empty():
