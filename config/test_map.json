@@ -107,6 +107,7 @@
   "rules": [
     {"name": "notes", "paths": ["docs/**", "**/*.md", "LICENSE*", "icon.svg*", ".gitignore", ".gitattributes"], "tests": []},
     {"name": "tools", "paths": ["tools/**"], "tests": []},
+    {"name": "the try-out switches (#2091)", "paths": ["src/try/**", "config/try_gaits.json", "assets/animations/try_gaits/**"], "tests": ["test_try.gd", "test_no_justice_cabin.gd", "test_gun_reload_hands.gd", "test_library_motion.gd", "@canary"]},
     {"name": "the jail's iron doors (#1995)", "paths": ["src/structures/doors.gd", "src/structures/door_leaf.gd", "src/structures/stone.gd", "config/doors.json", "config/buildings/jail.json"], "tests": ["test_doors_iron.gd", "test_doors.gd", "test_building_jail.gd"]},
     {"name": "the room walker (#1849)", "paths": ["tools/room_walker.gd", "tools/walk_rooms.gd", "config/walk_rooms.json", "config/doors.json", "src/structures/doors.gd", "src/structures/door_leaf.gd", "src/structures/building_furnishing.gd", "src/structures/building_openings.gd", "src/structures/building_stairs.gd", "src/props/prop_dressing.gd"], "tests": ["test_walk_rooms.gd"]},
     {"name": "the mocap cleanup (#1413)", "paths": ["tools/mocap/**", "config/mocap_clean.json", "config/mocap_rig_calibration.json", "tests/mocap/**"], "tests": ["test_mocap_clean.gd", "test_body_builds.gd"]},

@@ -119,6 +119,12 @@ func build() -> void:
 			mi.mesh = part.mesh
 			mi.skin = _src.skin
 			mi.material_override = part.material
+			# `try fps on` (#2091): ChatGPT's thumb on Harlan's own right hand, its folds in his sleeves.
+			if Try.on(&"fps") and metahuman():
+				if right and part.name == "Arm":
+					mi.mesh = TryThumb.reshaped(part.mesh, names, rests, side)
+				elif part.material is ShaderMaterial:
+					mi.material_override = TrySleeve.folded(part.material, String(part.name).begins_with("FpCuffs"))
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mi.custom_aabb = AABB(Vector3(-0.6, -0.6, -0.6), Vector3(1.2, 1.2, 1.2))
 			_skeleton.add_child(mi)

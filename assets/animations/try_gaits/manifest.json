@@ -1,0 +1,76 @@
+{
+ "_doc": "ChatGPT's walks and runs (`try walks on`, #2091; tools/try/convert_gaits.py): the pool LibraryMotion picks a man's walk and run from in place of the library's own while the switch is on.",
+ "credit": "Made by ChatGPT for Salt Creek (the Character Studio's chatgpt/active-ragdoll-falls) with NVIDIA Kimodo-SOMA-RP-v1.2. Licensed by NVIDIA Corporation under the NVIDIA Open Model License",
+ "clips": {
+  "walk_careful": {
+   "variant_of": "walk",
+   "source": "NPC-Walk-01-matched",
+   "length_s": 1.033,
+   "speed_mps": 1.35,
+   "stride_m": 1.276
+  },
+  "walk_stroll": {
+   "variant_of": "walk",
+   "source": "NPC-Walk-02-matched",
+   "length_s": 1.267,
+   "speed_mps": 1.35,
+   "stride_m": 1.564
+  },
+  "walk_long": {
+   "variant_of": "walk",
+   "source": "NPC-Walk-03-matched",
+   "length_s": 1.167,
+   "speed_mps": 1.35,
+   "stride_m": 1.441
+  },
+  "walk_brisk": {
+   "variant_of": "walk",
+   "source": "NPC-Walk-04-matched",
+   "length_s": 1.067,
+   "speed_mps": 1.35,
+   "stride_m": 1.317
+  },
+  "walk_lean": {
+   "variant_of": "walk",
+   "source": "NPC-Walk-05-matched",
+   "length_s": 1.2,
+   "speed_mps": 1.35,
+   "stride_m": 1.482
+  },
+  "run_jog_a": {
+   "variant_of": "run",
+   "source": "NPC-Jog-01-matched",
+   "length_s": 0.6,
+   "speed_mps": 3.0,
+   "stride_m": 1.647
+  },
+  "run_jog_b": {
+   "variant_of": "run",
+   "source": "NPC-Jog-03-matched",
+   "length_s": 0.7,
+   "speed_mps": 3.0,
+   "stride_m": 1.921
+  },
+  "run_a": {
+   "variant_of": "run",
+   "source": "NPC-Run-04-matched",
+   "length_s": 0.733,
+   "speed_mps": 3.0,
+   "stride_m": 2.013
+  },
+  "run_b": {
+   "variant_of": "run",
+   "source": "NPC-Run-05-matched",
+   "length_s": 0.8,
+   "speed_mps": 3.0,
+   "stride_m": 2.196
+  },
+  "run_c": {
+   "variant_of": "run",
+   "source": "NPC-Run-06-matched",
+   "length_s": 0.9,
+   "speed_mps": 3.0,
+   "stride_m": 2.47
+  }
+ }
+}

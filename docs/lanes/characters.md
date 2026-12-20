@@ -100,3 +100,6 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
 - A MetaHuman in a lab: copy the Studio's `frozen/<build>/` into `assets/people/` and list it in
   `.git/info/exclude` (never committed, #692). A skinned mesh added to a man needs his `custom_aabb`; a
   SoftBody3D's mesh needs normals (without them it's drawn scrambled).
+- **ChatGPT's walks and runs on try** (#2091, gameplay's `src/try/try_gaits.gd`): ten takes in `assets/animations/try_gaits/`
+  behind `try walks on`; a man's gait by his id, or named in `config/try_gaits.json`. Open: Sean's picks for the main
+  cast, the chooser by age, build, job and temper, the gait sheet. ChatGPT's clothing isn't in (GPL-marked; a second body).

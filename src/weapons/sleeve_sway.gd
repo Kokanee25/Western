@@ -43,7 +43,12 @@ func _process(delta: float) -> void:
 	_has_last = true
 	step(moved, delta)
 	var world := _offset + Vector3.DOWN * hang * amount
-	_mesh.set_instance_shader_parameter(&"sway", _mesh.global_transform.basis.inverse() * world)
+	var local := _mesh.global_transform.basis.inverse() * world
+	var own := _mesh.material_override as ShaderMaterial
+	if own != null and own.shader != null and own.shader.resource_path == TrySleeve.SHADER:
+		own.set_shader_parameter(&"sway", local)  # the try folds' own copy (#2091)
+	else:
+		_mesh.set_instance_shader_parameter(&"sway", local)
 
 
 ## One step of the spring: the cloth is left behind by the arm's velocity and pulled back to rest.
