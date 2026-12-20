@@ -19,8 +19,11 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
 - No working girl for now (#698).
 - MetaHumans (#889): `tools/metahuman_to_game.sh <build>` in the Studio lays one into the git-ignored
   `assets/people/private/` (model `private/<build>`; never committed, #692's licence) with three lighter
-  levels cut at load (`<build>_lod1..3`), the grooms' alpha cut, textures at most 2048. Fetched by
-  `tools/characters/fetch_private.sh <build>` (a frozen GLB over 100 MB is in `.glb.part0/1`).
+  levels cut at load (`<build>_lod1..3`), textures at most 2048 (mipmapped). Fetched by
+  `tools/characters/fetch_private.sh <build>` (a frozen GLB over 100 MB is in `.glb.part0/1`). Drawn with
+  the Studio's skin, eyes and grooms (#2108: `body_skin.gdshaderinc`'s MH path, `HumanBody._mh_material`,
+  dials `mh_skin`); a GPU render with `@cast claude/studio-barkeep-metahuman` has the cast on the pod.
+  Trap: the valley with the cast under lavapipe needs ~14 GB (OOM here): judge him on the GPU.
 - **The MetaHuman townsman** (NOT Harlan, Sean 2026-11-26; #1282, #1404): `config/private_cast.json` casts him as
   every man (`everyone`) but the women and the player. **The wardrobe** (#1404): two builds, `sean_metahuman_k1`
   (the working man: the shirt cut to his measures with sleeves rolled, braces, sewn trousers) and `c1` (the
