@@ -37,11 +37,10 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **Harlan's homestead** (#1126, #1160, `homestead/` README): look pass 1 merged (R3, R4 unapproved). Left: golden light, thinner pines, chimney courses, yard props.
 - **The line shack** (#1250, PR #1267; `line_shack/` README): in No Justice from its spec. Not built: patches, shutter, guys.
 - **The undertaker's** (#1174, `undertaker/` README): **plan B dressed and blind-reviewed** (#1857, #1864, #1897; leftovers #1904, after slice); `replan/` (walker, film, dress check). Painted letters: `tools/textures/painted_letters.py` (free). Traps: a dressing `tilt` leaves a kit prop's footing on its old bottom (`stood_up`); racks one coffin a column; door-kind members don't carry each other (load path).
-- **The barber's & bathhouse** (#2049, #2060, #2105, `barber/` README): built from its plan on lot 13, dressed with #2047's
-  pieces, finishes by room. Render CPU (README "Props' shadows joined"): the front 6,517 draws, ~4.0-4.5 at Sean's (lavapipe
-  moves ~0.4 ms run to run), the street 3.95. Left: his own 79 `scan_wood` batches cast in every pass (Structure's). Traps: a
-  PropBatch cell builds whole (~250 ms here): a late join hitches; `Stair.build`'s posts short on a sloped stringer (box it);
-  no shadows on a lamp lit all day; a fresh container needs `apt-get update && apt-get install mesa-vulkan-drivers` (else OpenGL: brown, 10k draws).
+- **The barber's** (#2049, #2105, #2118, `barber/` README): on lot 13, dressed. Front 5,155 draws, 4.08-4.30 ms at Sean's,
+  shop 3,334 (README "The wood's shadows joined"; `Structure.wood_shadows`, `--shadow-ab-wood`). Traps: a PropBatch cell
+  builds whole (~250 ms): a late join hitches; `Stair.build`'s posts short on a sloped stringer; no shadows on a lamp lit
+  all day; a fresh container needs `apt-get install mesa-vulkan-drivers` (else OpenGL); a view ~50 min a process.
 - **Stone and lime from scans** (#928, #1522; LAYOUT "Stone and lime"): S1, PL1 new/few/old, PL2 new/few approved; PL2 old after
   slice. Traps: judge on the GPU runner; a sine hash on a lattice differs across triangles on the GPU (use `hi()`); never give
   `gpu_render.py run` the requests/render/<name>.txt itself (it empties it).

@@ -6,7 +6,7 @@ extends Node3D
 ## props in each patch of town (CELL) are one mesh a material and one shadow, joined from their own
 ## batches. The moment anything happens to a prop (a member unbatched: a hole, heat, breaking,
 ## going loose; it's moved, hidden or freed) it `leave`s: its stretch of the cell's mesh is zeroed
-## in place (non-indexed, so its triangles collapse to a point: no rebuild, no hitch) and its own
+## in place (its vertices one stretch, its triangles only its own: they collapse to a point; no rebuild, no hitch) and its own
 ## batches show again. A cell is built again only when a prop joins it.
 ##
 ## Only materials that look the same in any mesh's space are joined: the texel grid's UV and world
@@ -26,8 +26,8 @@ const TEXEL_SHADERS := ["res://src/render/texel_grid.gdshader", "res://src/rende
 
 ## Vector3i -> {key -> MeshInstance3D}
 var _cells := {}
-## The prop (a KitProp, a GlassProp or LooseProp) -> {"cell": Vector3i, "parts": [[key, Mesh (non-indexed), Transform3D, its own MeshInstance3D,
-## its cast_shadow (it draws, not casting, while joined), or -1 (hidden while joined)]], "gone"}
+## The prop (a KitProp, a GlassProp or LooseProp) -> {"cell": Vector3i, "parts": [[key, its mesh (a shadow part: its shared shadow copy), Transform3D, its own MeshInstance3D,
+## its cast_shadow (it draws, not casting, while joined), or -1 (hidden while joined), that copy's key in `_flats` ("" none)]], "gone"}
 var _props := {}
 ## Vector3i -> {key -> [the prop, first vertex, count] in mesh order}
 var _ranges := {}
@@ -36,6 +36,12 @@ var _in_cell := {}  # Vector3i -> how many props in it
 var _queued := false
 ## key -> [material or null (the shadow), cast_shadow, layers]
 var _keys := {}
+## The shadow copies (`_shadow_flat`) of meshes props share, made once a mesh while any joined prop holds
+## one: a GlassProp's or LooseProp's model is one mesh for every lamp or bottle of it. (Build 8002: a
+## de-indexed copy a part, and cells of them, were 7.7 MB of the hotel's dressing, 0.5 KB a member over
+## test_member_memory's 20; a part now holds its own mesh and a cell keeps the index.)
+## "<mesh id>|<its vertices>" -> [ArrayMesh, how many parts hold it]
+var _flats := {}
 
 ## Off (`-- --no-prop-batch`: the bench's before): every prop draws its own.
 static var enabled := not "--no-prop-batch" in OS.get_cmdline_user_args()
@@ -82,12 +88,12 @@ func join(prop: Node3D) -> void:
 			var sk := "s%d|%d" % [cull, mi.layers]
 			if not _keys.has(sk):
 				_keys[sk] = [_cull_material(cull), GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, mi.layers]
-			parts.append([sk, _shadow_flat(mi.mesh), inv * mi.global_transform, mi, mi.cast_shadow])
+			parts.append([sk, _flat_of(mi.mesh), inv * mi.global_transform, mi, mi.cast_shadow, _flat_key(mi.mesh)])
 			continue
 		var key := "%d|%d|%d" % [0 if shadow else mat.get_instance_id(), mi.cast_shadow, mi.layers]
 		if not _keys.has(key):
 			_keys[key] = [null if shadow else mat, mi.cast_shadow, mi.layers]
-		parts.append([key, _flat(mi.mesh), inv * mi.global_transform, mi, -1])
+		parts.append([key, mi.mesh, inv * mi.global_transform, mi, -1, ""])
 	if parts.is_empty():
 		return
 	for p: Array in parts:
@@ -115,6 +121,7 @@ func leave(prop: Node3D) -> void:
 	if prop.tree_exiting.is_connected(e.gone):
 		prop.tree_exiting.disconnect(e.gone)
 	for p: Array in e.parts:
+		_let_go(p[5])
 		if is_instance_valid(p[3]):
 			if int(p[4]) < 0:
 				(p[3] as MeshInstance3D).visible = true
@@ -279,26 +286,51 @@ static func _cull_material(cull: int) -> Material:
 	return _culls[cull]
 
 
-## Its first surface's positions and normals alone, without its index: what a shadow is drawn from.
+static func _flat_key(mesh: ArrayMesh) -> String:
+	return "%d|%d" % [mesh.get_instance_id(), mesh.surface_get_array_len(0)]
+
+
+## The mesh's shadow copy, shared by every part holding that mesh.
+func _flat_of(mesh: ArrayMesh) -> ArrayMesh:
+	var k := _flat_key(mesh)
+	var e: Array = _flats.get(k, [])
+	if e.is_empty():
+		e = [_shadow_flat(mesh), 0]
+		_flats[k] = e
+	e[1] = int(e[1]) + 1
+	return e[0]
+
+
+func _let_go(k: String) -> void:
+	if k == "":
+		return
+	var e: Array = _flats.get(k, [])
+	if e.is_empty():
+		return
+	e[1] = int(e[1]) - 1
+	if int(e[1]) <= 0:
+		_flats.erase(k)
+
+
+## Its first surface's positions and normals alone (and its index): what a shadow is drawn from.
 static func _shadow_flat(mesh: ArrayMesh) -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.create_from(mesh, 0)
-	if mesh.surface_get_array_index_len(0) > 0:
-		st.deindex()
-	var a := st.commit_to_arrays()
+	var a := mesh.surface_get_arrays(0)
 	var out := []
 	out.resize(Mesh.ARRAY_MAX)
 	out[Mesh.ARRAY_VERTEX] = a[Mesh.ARRAY_VERTEX]
 	var n: Variant = a[Mesh.ARRAY_NORMAL]
 	if n is PackedVector3Array and (n as PackedVector3Array).size() == (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size():
 		out[Mesh.ARRAY_NORMAL] = n
+	if a[Mesh.ARRAY_INDEX] is PackedInt32Array and not (a[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
+		out[Mesh.ARRAY_INDEX] = a[Mesh.ARRAY_INDEX]
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
 	return m
 
 
-## The mesh's first surface without its index (each triangle its own three vertices), so a prop's
-## stretch of a cell's mesh is contiguous and can be zeroed.
+## The mesh's first surface without its index (each triangle its own three vertices): for a cell's key
+## whose parts aren't all indexed (SurfaceTool.append_from can't mix them). Indexed or not, a prop's
+## vertices are one stretch of its cell's mesh, its triangles only its own: zeroed, they collapse.
 static func _flat(mesh: ArrayMesh) -> ArrayMesh:
 	if mesh.surface_get_array_index_len(0) <= 0:
 		return mesh
@@ -319,13 +351,19 @@ func _build(cell: Vector3i) -> void:
 	var tools := {}  # key -> SurfaceTool
 	var ranges := {}
 	var counts := {}
+	var indexed := {}  # key -> whether every part's mesh is indexed (then its cell's is too)
+	for prop: Variant in _props:
+		var e: Dictionary = _props[prop]
+		if e.cell == cell and is_instance_valid(prop):
+			for p: Array in e.parts:
+				indexed[p[0]] = bool(indexed.get(p[0], true)) and (p[1] as ArrayMesh).surface_get_array_index_len(0) > 0
 	for prop: Variant in _props:
 		var e: Dictionary = _props[prop]
 		if e.cell != cell or not is_instance_valid(prop):
 			continue
 		for p: Array in e.parts:
 			var key: String = p[0]
-			var mesh: ArrayMesh = p[1]
+			var mesh: ArrayMesh = p[1] if indexed[key] else _flat(p[1])
 			var st: SurfaceTool = tools.get(key)
 			if st == null:
 				st = SurfaceTool.new()

@@ -14,6 +14,7 @@ extends SceneTree
 ## `moon_shafts` (#1831): the moon's dust shafts' gain (0 none). `moon_gaps` (#1838): 1 the board gaps' shafts by the moon too (0, the default: none). `day` (#1801): the DayCycle's day, so the moon's phase (1 full, 16 new); `look.<address>`: any LookPreset address
 ## (`look.room.opening_night_gain`), held over LightLooks' re-blend as the look groups' are.
 ## `shadows.tables` (#1786): a mask over the dressing's hanging_lamp_0..5 (bit N shades lamp N, 63 all six; 0 none);
+## `wood_shadows` (#2118): 0 each structure's instanced wood batches cast their own, 1 through their joined shadows.
 ## `shadows.bar`: the two on the bar shade (1) or not (0). Unnamed, each lamp's as built. `shadows.halves`: those
 ## lamps' shadows in two passes (OilLamp.shadow_halves) for six. `hung.energy`/`hung.reach`: x the hung lamps' own.
 ##
@@ -329,6 +330,10 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 		shafts.tune().moon_gaps = false
 		if shafts.find(self):
 			shafts.find(self).redo()
+	# (#2118) `wood_shadows`: 0 each structure's instanced wood batches cast their own, 1 (as built) through
+	# their joined shadows (Structure.join_wood_shadows).
+	for st in root.get_tree().get_nodes_in_group(&"structures"):
+		st.call(&"join_wood_shadows", float(dials.get("wood_shadows", 1.0)) > 0.5)
 	if dials.is_empty():
 		return
 	var probe := building.get_node_or_null(^"InteriorAmbient") as ReflectionProbe
@@ -373,6 +378,8 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 					elif k == "hung.reach":
 						n.set(&"light_range", float(was[1]) * v)
 						light.omni_range = float(was[1]) * v
+		elif k == "wood_shadows":
+			pass  # (above)
 		elif k.begins_with("shadows."):
 			_shadow_dial(building, k.substr(8), int(v))
 		elif k.begins_with("room."):
