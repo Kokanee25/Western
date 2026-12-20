@@ -160,7 +160,11 @@
           "These cards have been against me since Christmas.", "Deal's mine. Watch my hands, if you like."]
       },
       "drifter": {
-        "lose": ["Every damn hand.", "You're a lucky old man, Earl.", "Funny how it goes, Earl."]
+        "lose": [
+          "Every damn hand.",
+          {"text": "You're a lucky old man, Earl.", "needs": {"to": {"person": "earl"}}},
+          {"text": "Funny how it goes, Earl.", "needs": {"to": {"person": "earl"}}}
+        ]
       }
     }
   }

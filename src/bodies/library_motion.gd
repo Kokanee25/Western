@@ -127,6 +127,7 @@ static func preload_clips() -> void:
 			_means[k] = _mean_turns(c)
 	for k: StringName in _clips:
 		_native_add(k, _clips[k])
+	Try.listen(TryGaits.on_switch)
 
 
 ## Each arm joint's mean turn over the clip (a normalised sum, the signs lined up with the first).
@@ -157,6 +158,7 @@ static func _mean_turns(c: MotionClip) -> Dictionary:
 ## and swing a little either side of the clip's, by his seed too.
 func choose(body: HumanBody) -> void:
 	var h: int = hash(String(body.person_id)) ^ (body.rng_seed * 7919)
+	own.clear()
 	var named := WalkStyles.library_for(body.person_id, body.body_model)
 	for base: StringName in _pool:
 		var pool: Array = _pool[base]
@@ -166,6 +168,9 @@ func choose(body: HumanBody) -> void:
 	if named != &"" and _clips.get(named) != null:
 		var base := StringName(String(named).split("_")[0])
 		own[base] = named
+	# `try walks on` (#2091): ChatGPT's walks and runs in the pool's place (TryGaits).
+	if Try.on(&"walks"):
+		TryGaits.choose(self, body, h)
 	var r := RandomNumberGenerator.new()
 	r.seed = h
 	stride_k = 1.0 + r.randf_range(-STRIDE_SPREAD, STRIDE_SPREAD)

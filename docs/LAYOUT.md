@@ -51,3 +51,4 @@ means a section of this index (its file).
 - [src/save (the save)](layout/src-save.md)
 - [tests](layout/tests.md)
 - [CI](layout/ci.md)
+- [src/try (ChatGPT's systems behind switches)](layout/src-try.md)

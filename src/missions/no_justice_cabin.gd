@@ -102,6 +102,7 @@ func begin() -> void:
 	shack = hideout.shack
 	Events.deed.connect(_on_deed)
 	add_to_group(&"takes_kicks")
+	TryDoorKick.watch(self)  # `try doorkick on` (#2091): ChatGPT's door kick on this door; idle with it off
 	add_to_group(&"claims_use")  # (E held by Joe down is your hands on his wound, not a kick)
 	var p := player()
 	if p == null or joe == null or not is_instance_valid(joe):
