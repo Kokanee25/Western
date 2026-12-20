@@ -351,6 +351,7 @@ jobs:
           # (studio/ and config/: the Studio's own lay step for the MetaHuman townsfolk, #933)
           sparse-checkout: |
             frozen/sean_metahuman_s3
+            frozen/harlan_fp_rig
             studio
             config
       - name: Python for Blender (the hands)
@@ -371,10 +372,13 @@ jobs:
           python tools/blender/fp_arms.py --src=studio/frozen/sean_metahuman_s3/sean_metahuman_s3.glb \
               --out=assets/people/private > fp_hands.log 2>&1 || { tail -30 fp_hands.log; exit 1; }
           tail -1 fp_hands.log
+          # ChatGPT's first-person hands (#2091, `try fps`, TryRig), from the Studio's main.
+          STUDIO=studio tools/characters/fetch_private.sh --fps-rig --no-import
           rm -rf studio
           ~/godot/godot --headless --import || true
           test -s assets/people/private/harlan_fp.glb
           test -s assets/people/private/sean_metahuman_s3_lod1.json
+          test -s assets/people/private/try_fps/right.rig
 
       - name: Export
         run: |
@@ -404,7 +408,7 @@ jobs:
           mkdir -p dist
           # A try build (#2091, Try.BUILD_FILE): this branch's build starts with ChatGPT's first-person
           # switch on, for Sean to play; every other build has no such file (all switches off).
-          if [ "${TRY_BRANCH}" = "claude/gameplay-try-chatgpt" ]; then
+          if [ "${TRY_BRANCH}" = "claude/gameplay-try-chatgpt" ] || [ "${TRY_BRANCH}" = "claude/gameplay-try-fps" ]; then
             printf '[try]\n\nfps=true\n' > build/windows/try.cfg
             cp build/windows/try.cfg build/linux/try.cfg
             # Two launchers beside the game: Kett's barred door with the door kick on, and the town with the walks on.
