@@ -178,8 +178,9 @@ the spec's rooms furnished; 21 new props in ten ChatGPT days, each sized from an
 whatnot, an iron or brass bed); five quirks for Sean (#2048).
 **Dressed from the kit** (`dressing.json`, read by `make_spec.py`): the porch's chairs, the lobby and room 6. The bar's
 tables, the parlour, the spittoons and the dining room were laid and then taken out for memory: the valley's peak (perf_bench
-`--world=valley --scene=load`) was 3,771 MB without the hotel, 4,080 bare, 4,128 fully dressed (over 4,096), and is 4,092 as
-dressed. A kit prop costs ~0.5 MB, most of it the first of each kit. More dressing waits for headroom (a gameplay follow-up).
+`--world=valley --scene=load`) was 3,771 MB without the hotel, 4,080 bare, 4,128 fully dressed (over 4,096), and 4,092 as
+trimmed. A kit prop costs ~0.5 MB, most of it the first of each kit. Then main grew 39 MB: 4,125 MB, over; the hotel costs
+~310 MB bare (~20 KB a member). Sean's choice on #2081: raise the budget, or a gameplay memory cut first.
 Not yet: the office, the suite, the other rooms, the wing and the cellar.
 **Light:** the shadow rule (the barber plan's audit, rule 5): 9 shadowed lamps to 5 (bar, lobby, dining room, the suite's
 parlour, the beer cellar).
