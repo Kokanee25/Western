@@ -1231,6 +1231,10 @@ func _add_opening(r: Room, wall: StringName, rect: Rect2, kind: StringName, fram
 	var s := SpotLight3D.new()
 	s.name = "Opening%d" % r.openings.size()
 	s.shadow_enabled = false
+	# Shadowed by day (`day_window_shadows`), it's cast as the sun's is: by the batches, not the far
+	# lamps' copies of them (Layers.VIS_WALLS: each structure's and PropBatch cell's shadow meshes,
+	# the same boards again, a draw each in every one of its passes; #2105).
+	s.shadow_caster_mask = Layers.ALL_BUT_WALLS
 	# A soft fill from the sky, so no highlight of its own: on a varnished floor each window's spot
 	# showed as a cold blue dot at night (the doctor's, #824 round 1). The old rooms keep MoonWindows'.
 	s.light_specular = 0.0 if r.building.has_meta(&"room_window_gain") else 0.2

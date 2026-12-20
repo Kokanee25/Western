@@ -118,3 +118,113 @@ func test_a_kicked_prop_leaves_and_its_rubble_draws_itself() -> void:
 			if mi.is_visible_in_tree():
 				drawn += 1
 	check(drawn >= p.member_count() - 2, "its members drawn in their rubble (%d)" % drawn)
+
+
+# --- Shadows joined whatever the material (#2105) -------------------------------------------------
+
+## A material the cell can't draw a prop's batch with (not one PropBatch.joins), whose shadow is its
+## geometry's alone.
+func _own_look() -> ShaderMaterial:
+	var sh := Shader.new()
+	sh.code = "shader_type spatial;\nvoid fragment() { ALBEDO = vec3(0.5); }\n"
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	return m
+
+
+func _shadow_cells(pb: PropBatch) -> Array:
+	return pb.get_children().filter(func(n: Node) -> bool:
+		return n is MeshInstance3D and (n as MeshInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY \
+				and (n as MeshInstance3D).layers & 1 != 0)
+
+
+static func _flat_count(mesh: Mesh) -> int:
+	var n: int = (mesh as ArrayMesh).surface_get_array_index_len(0)
+	return n if n > 0 else mesh.surface_get_array_len(0)
+
+
+func test_a_props_shadow_is_cast_from_its_cell_and_its_own_again_shot_burnt_or_knocked_off() -> void:
+	var own := _own_look()
+	var props: Array[KitProp] = []
+	var expect := 0
+	for i in 3:
+		var p := PropKit.spawn(&"crate")
+		p.position = Vector3(1.2 * i, 0, 0)
+		world.add_child(p)
+		for mi: MeshInstance3D in p.batch_nodes():
+			if mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+				mi.material_override = own
+				expect += _flat_count(mi.mesh)
+		props.append(p)
+	await physics_frames(KitProp.SETTLE_FRAMES + 2)
+	await process_frames(1)
+	var pb := _batch()
+	check(pb != null and props.all(func(p: KitProp) -> bool: return pb.has(p)), "all three joined")
+	if pb == null:
+		return
+	var mine := props[0].batch_nodes().filter(func(mi: MeshInstance3D) -> bool: return mi.material_override == own)
+	check(not mine.is_empty() and mine.all(func(mi: MeshInstance3D) -> bool:
+		return mi.visible and mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF), "its own batch drawn, not casting")
+	var cells := _shadow_cells(pb)
+	check_eq(cells.size(), 1, "one shadow mesh for the three")
+	if cells.size() == 1:
+		check_eq((cells[0] as MeshInstance3D).mesh.surface_get_array_len(0), expect, "every triangle of theirs in it")
+		check((cells[0] as MeshInstance3D).material_override == null, "culled as their material is (back faces)")
+	var casts := func(p: KitProp) -> bool:
+		return p.batch_nodes().all(func(mi: MeshInstance3D) -> bool:
+			return mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	# Shot: it leaves and casts its own shadow again.
+	var m := props[0].get_members()[0]
+	var at := m.global_transform.origin
+	m.add_hole(at + Vector3(0, 0, 0.3), at - Vector3(0, 0, 0.3), 0.006)
+	await process_frames(2)
+	check(not pb.has(props[0]) and casts.call(props[0]), "shot, it casts its own")
+	# Burnt.
+	props[1].show_fire(props[1].get_members()[0], 0.5, 0.3)
+	await process_frames(2)
+	check(not pb.has(props[1]) and casts.call(props[1]), "burnt, it casts its own")
+	# Knocked off: its pieces cast as they fly.
+	var bodies := props[2].go_loose(Vector3(1.5, 0, 0))
+	await physics_frames(2)
+	check(not pb.has(props[2]), "knocked off, it left")
+	var dark := 0
+	for rb in bodies:
+		for mi: MeshInstance3D in rb.find_children("*", "MeshInstance3D", true, false):
+			if mi.is_visible_in_tree() and mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				dark += 1
+	check_eq(dark, 0, "none of its pieces without a shadow")
+	check_eq(pb.mesh_count(), 0, "the last gone, nothing left to draw")
+
+
+func test_loose_and_glass_props_join_at_rest_and_draw_as_before_when_they_leave() -> void:
+	var cup := PropKit.make(&"tin_cup") as LooseProp
+	world.add_child(cup)
+	cup.global_position = Vector3(0, 0, 0)
+	var bottle := PropKit.make(&"whiskey_bottle") as GlassProp
+	world.add_child(bottle)
+	bottle.global_position = Vector3(0.6, 0, 0)
+	var before := {}
+	for p: GlassProp in [cup, bottle]:
+		for mi: MeshInstance3D in p.batch_nodes():
+			before[mi] = [mi.visible, mi.cast_shadow]
+	await physics_frames(GlassProp.SETTLE_FRAMES + 30)
+	await process_frames(1)
+	var pb := _batch()
+	check(pb != null and pb.has(cup) and pb.has(bottle), "both joined at rest")
+	if pb == null:
+		return
+	var as_before := func(p: GlassProp) -> bool:
+		return p.batch_nodes().all(func(mi: MeshInstance3D) -> bool:
+			return [mi.visible, mi.cast_shadow] == before[mi])
+	var in_cell := func(p: GlassProp) -> bool:
+		return p.batch_nodes().all(func(mi: MeshInstance3D) -> bool:
+			return not mi.visible or mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	check(in_cell.call(cup) and in_cell.call(bottle), "each part in the cell's mesh, or drawing itself with its shadow in the cell's")
+	check(cup.batch_nodes().any(func(mi: MeshInstance3D) -> bool: return not mi.visible), "the cup's tin drawn in the cell")
+	# Kicked: the cup draws and casts itself; knocked over, the bottle too.
+	cup.take_blow(cup.global_position + Vector3(0.04, 0.05, 0), Vector3(1.5, 0, 0))
+	bottle.wake(Vector3(0.4, 0, 0))
+	await process_frames(2)
+	check(not pb.has(cup) and as_before.call(cup), "kicked, the cup drawn and casting as before")
+	check(not pb.has(bottle) and as_before.call(bottle), "knocked, the bottle drawn and casting as before")
+	check_eq(pb.mesh_count(), 0, "nothing left in the cell")

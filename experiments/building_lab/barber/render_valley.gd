@@ -164,6 +164,8 @@ func _run() -> void:
 				var line := "%s%s: render CPU median %.2f ms here, %.2f at Sean's (x0.65); GPU %.2f ms; %d draws" % [v, "" if var_[0] == "" else " " + String(var_[0]), ms[15], ms[15] * 0.65, gpu[15], draws]
 				print(line)
 				cpu_lines.append(line)
+			if "--shadow-ab" in OS.get_cmdline_user_args():
+				await _shadow_ab(valley, vp, v)
 			if "--draws" in OS.get_cmdline_user_args():
 				await _probe_draws(valley, building)
 			if "--dump-light" in OS.get_cmdline_user_args():
@@ -468,3 +470,85 @@ func _probe_draws(valley: Node3D, building: Node3D) -> void:
 		sun.shadow_enabled = false
 		print("  the sun's shadows off: %d (%d splits)" % [await frame.call(), sun.directional_shadow_mode])
 		sun.shadow_enabled = true
+	# (#2105) what of his still casts on its own: each visible caster by its owner's kind (a kit prop's
+	# own batches, a glass or loose prop's model, the dressing's StaticBatch, the building's own).
+	var kinds := {}
+	for g in geos:
+		var gi := g as GeometryInstance3D
+		if gi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			continue
+		var n: Node = gi.get_parent()
+		var kind := "building"
+		while n != null and n != building:
+			var cls: String = String(n.get_script().get_global_name()) if n.get_script() != null else ""
+			if cls in ["KitProp", "GlassProp", "LooseProp", "StaticBatch"]:
+				kind = cls
+				break
+			n = n.get_parent()
+		var mat := gi.material_override
+		var why := "shadow-only" if gi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY else (mat.get_class() if mat else "surface mats")
+		if mat is ShaderMaterial and (mat as ShaderMaterial).shader:
+			why = (mat as ShaderMaterial).shader.resource_path.get_file()
+		var k := "%s: %s" % [kind, why]
+		kinds[k] = int(kinds.get(k, 0)) + 1
+	var ks := kinds.keys()
+	ks.sort_custom(func(x, y) -> bool: return int(kinds[x]) > int(kinds[y]))
+	print("  his casters by owner: %s" % ", ".join(ks.map(func(k) -> String: return "%s x%d" % [k, kinds[k]])))
+	var pb := valley.find_child("PropBatch", true, false)
+	if pb:
+		print("  PropBatch: %d props, %d meshes" % [pb.call(&"prop_count"), pb.call(&"mesh_count")])
+
+
+## --shadow-ab (#2105): the joined shadows against the props' own, in one process (run to run the
+## render CPU moves ~0.4 ms here), grain, shimmer and TAA off so frames hold still: as it is (twice:
+## the noise between two), RoomLight's window spots casting from every layer again, the glass and
+## loose props out of their cells with them (the step before: what's left joined is the old code's
+## and the kit props' shadows), then every prop out (each drawing and casting its own: the shadows as
+## they'd be with no batch). Each its render CPU and draws, and 6 frames saved as
+## <view>_ab_<what>_<i>.png to average and diff.
+func _shadow_ab(valley: Node3D, vp: SubViewport, v: String) -> void:
+	var vp_rid := vp.get_viewport_rid()
+	var lf: Variant = load("res://src/render/light_finish.gd")
+	lf.set_dial(self, "grain", 0.0)
+	lf.set_dial(self, "shimmer", 0.0)
+	vp.use_taa = false
+	var measure := func(what: String) -> void:
+		for i in 12:
+			await process_frame
+		var ms: Array[float] = []
+		for i in 30:
+			await process_frame
+			ms.append(RenderingServer.viewport_get_measured_render_time_cpu(vp_rid) + RenderingServer.get_frame_setup_time_cpu())
+		ms.sort()
+		var draws := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+		for i in 6:
+			await process_frame
+			vp.get_texture().get_image().save_png("%s/%s_ab_%s_%d.png" % [out_dir, v, what, i])
+		print("ab %s %s: render CPU median %.2f ms here, %.2f at Sean's; %d draws" % [v, what, ms[15], ms[15] * 0.65, draws])
+	var spots := root.get_tree().get_nodes_in_group(&"room_light_opening")
+	var masks := {}
+	for s in spots:
+		masks[s] = s.shadow_caster_mask
+	await measure.call("joined")
+	await measure.call("joined2")
+	for s in spots:
+		s.shadow_caster_mask = 0xFFFFFFFF
+	await measure.call("spots_all")
+	var pb := valley.find_child("PropBatch", true, false)
+	var props: Array = (pb.get(&"_props") as Dictionary).keys() if pb else []
+	var shadow_parts := 0
+	for p in props:
+		for part: Array in (pb.get(&"_props") as Dictionary)[p].parts:
+			if int(part[4]) >= 0:
+				shadow_parts += 1
+	var glass := props.filter(func(p) -> bool: return is_instance_valid(p) and p.get(&"model") != null)
+	print("ab: %d props joined, %d of them glass or loose, %d parts cast from a cell's shadow mesh" % [props.size(), glass.size(), shadow_parts])
+	for p in glass:
+		p.call(&"_leave_batch")
+	await measure.call("before")
+	for p in props:
+		if is_instance_valid(p):
+			p.call(&"_leave_batch")
+	await measure.call("own")
+	for s in spots:
+		s.shadow_caster_mask = masks[s]
