@@ -32,8 +32,8 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   The screen against what's so (#2010-#2083: `test_no_justice_{screen_truth,screen_says,down_truth,out_cold,joe_door}.gd`).
   Way lines are live (`Act.prompt_live`, `PlayerWounds.retext`).
   After the arrest the act walks Joe out of the shack (`joe_out_step`); the ride waits `joe_wait_s` on him, saying so.
-  Open: playtest 6 (#2094); C8; words PROPOSED. After slice: Kett's "they're dead, ain't they" (#2075), the brow
-  line, kick flicker, wall kicks, stacked lines, Joe shooting downed men (the rest: playtest 4's list).
+  Playtest 6 (#2094) done; its fixes are the next issue. Open: C8; words PROPOSED. After slice: Kett's "they're dead, ain't they" (#2075), the brow
+  line, kick flicker, wall kicks, stacked lines, Joe shooting downed men (playtest 4's list).
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
