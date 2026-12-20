@@ -14,6 +14,7 @@ extends SceneTree
 ## `moon_shafts` (#1831): the moon's dust shafts' gain (0 none). `moon_gaps` (#1838): 1 the board gaps' shafts by the moon too (0, the default: none). `day` (#1801): the DayCycle's day, so the moon's phase (1 full, 16 new); `look.<address>`: any LookPreset address
 ## (`look.room.opening_night_gain`), held over LightLooks' re-blend as the look groups' are.
 ## `shadows.tables` (#1786): a mask over the dressing's hanging_lamp_0..5 (bit N shades lamp N, 63 all six; 0 none);
+## `wood_shadows` (#2118): 0 each structure's instanced wood batches cast their own, 1 through their joined shadows.
 ## `shadows.bar`: the two on the bar shade (1) or not (0). Unnamed, each lamp's as built. `shadows.halves`: those
 ## lamps' shadows in two passes (OilLamp.shadow_halves) for six. `hung.energy`/`hung.reach`: x the hung lamps' own.
 ##

@@ -163,3 +163,33 @@ with `scan_wood`'s own vertex stage (the warp the same), zeroed per member as Pr
 
 Traps: a cell's build is ~250 ms for the barber's 50 props (headless): a prop joining late hitches (GlassProp joins
 once for that). Frames differ by grain and TAA: diff only averaged, grain-free frames in one process.
+
+## The wood's shadows joined, #2118 (lavapipe, `render_valley.gd --cpu --draws --no-folk --shadow-ab-wood`)
+
+**What the census found:** the barber's 76 `scan_wood` batches are all **instanced** (`_batch_inst`: shared boards
+drawn as a unit board's instances, #1262), none merged by frame (`_batch_axes`, which #2105's note supposed); saloon B
+has 80 instanced and 11 merged (in 7 frames: not worth joining). An instanced board's vertices come from its
+instance's data, its unit board (segments, role) and three dials (`warp_gain`, `joint_close`; `raw_cut` its normals).
+
+**Done (`Structure`, gameplay's file, Sean's A on #2117):** instanced batches of one shape and those dials cast as one
+shadow-only MultiMesh of their instances (`WoodShadow`), drawn by one of their own materials; the batches draw
+without casting. The barber's 76 cast through 15 shadows and 10 of their own; the valley region's 271 structures
+45 shadows for 181 batches. A board out of its batch has its rows zeroed in the copy the frame its own mesh shows
+(shot, broken: at once; heated, `soon`: when its batch is rebuilt without it); a batch taking a board the copy never
+had (a cut's end) casts its own again. The copy is 80 B a board (the hotel 1.3 MB, 19.9 KB a member held to 20).
+
+| View | Each its own (A, B) | Joined (A, B) | Render CPU at Sean's, own / joined (one process) |
+| --- | ---: | ---: | ---: |
+| front | 6,521, 6,681 | 5,155, 5,194 | 4.59, 4.22 / 4.30, 4.08 |
+| shop | 4,318, 4,316 | 3,334, 3,334 | 3.50, 3.25 / 3.17, 3.08 |
+| saloon B's bar (`saloon_b/render_frame.gd --cpu`, variants `wood_shadows=1/0`) | 3,057, 3,057 | 2,662, 2,659 | 2.50, 2.88 / 2.89, 2.48 (noise: not shown) |
+
+The street wasn't run again (~50 min a view): the front's and shop's are the measure.
+
+**The same pictures** (4 averaged frames a state, grain, shimmer and TAA off, A B A B): the shop, joined against own,
+10-13 pixels differ over 2/255 outside what two frames of one state differ by (2 over 4/255, scattered), against
+~56,000 inside it (something in the room moves frame to frame). The front's noise is the clouds (to the top of the
+frame): no pixel test there.
+
+Traps: one view a process, ~50 min under lavapipe (~6.6 s a frame); `--shadow-ab-wood` after `--cpu` measures 4 states
+of ~5 min. `join_wood_shadows(false)` is the A/B's switch, not a setting: `-- --no-wood-shadows` for a run without.
