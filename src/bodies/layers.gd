@@ -45,8 +45,8 @@ const VIS_INSIDE := 4
 ## every layer.
 const VIS_HELD := 8
 ## Render: what a far lamp's shadow is cast by (OilLamp): each structure's shadow mesh (on this
-## alone) and its members' own meshes (on this and 1). The sun, the moon and near lamps leave the
-## shadow meshes out (`ALL_BUT_WALLS`): theirs is cast by the batches, as before.
+## alone) and its members' own meshes (on this and 1). The sun, the moon, near lamps and RoomLight's
+## window spots (#2105) leave the shadow meshes out (`ALL_BUT_WALLS`): theirs is cast by the batches.
 const VIS_WALLS := 16
 const ALL_BUT_WALLS := 0xFFFFFFFF & ~VIS_WALLS
 ## Render: dust and smoke in the air, off the world's layer so the ground's decals (a blast's scorch)
