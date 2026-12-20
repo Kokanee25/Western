@@ -82,7 +82,13 @@
   `body_inside` cut wound openings, `wounds.gdshaderinc`). `body_skin`'s light pass holds the sum
   of a person's lights under `light_cap` × his own colour (top channel; `light_knee` where it
   starts easing), painted or not; `tools/face_light.py` (with `screenshots.gd --face-probe`)
-  measures a face's light ÷ its paint.
+  measures a face's light ÷ its paint. **A MetaHuman's pieces** (#2108; `PeopleBodies.is_metahuman`,
+  `HumanBody._mh_material`) take the same include's MetaHuman path, the Character Studio's materials:
+  `body_skin_mh(_double)` (his SRMF and normal map from his GLB, the pores, skin scattering with
+  transmission), `body_eye_mh` (iris parallax, the lids' shadow from his eyes' vertex colour, carried by
+  `split_pieces`' `colors`), `body_groom_mh` (coverage blended with a depth prepass, the strands' sheen
+  on his flow maps); each defines REAL_LOOK (no painted settings) and keeps the wounds and pallor.
+  Tangents from screen derivatives (`mh_frame`). Dials `HumanBody.mh_skin`; `mh_studio_materials` off = before.
 
 **The fuller skeleton** (issue #696; `src/bodies/deform_rig.gd`, `DeformRig`; dials
 `config/skeleton.tres`, `SkeletonTuning`): every man's skin skeleton is his 17 segment bones, then

@@ -65,7 +65,7 @@ def main(req: str) -> int:
             continue
         line = line.replace("$OUT", out_dir)
         w = line.split()
-        if w[0] in ("@post", "@probe"):   # the GPU runner's (#1411): where results go; a pod-only probe
+        if w[0] in ("@post", "@probe", "@cast"):   # the GPU runner's (#1411): where results go; a pod-only probe
             continue
         t0 = time.time()
         if w[0] == "@start":

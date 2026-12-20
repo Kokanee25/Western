@@ -18,6 +18,7 @@ extends SceneTree
 ## `shadows.bar`: the two on the bar shade (1) or not (0). Unnamed, each lamp's as built. `shadows.halves`: those
 ## lamps' shadows in two passes (OilLamp.shadow_halves) for six. `hung.energy`/`hung.reach`: x the hung lamps' own.
 ##
+## --mh=off (#2108; read by HumanBody.mh_studio_materials): a MetaHuman drawn as before the Studio's skin, eyes and grooms.
 ## --cpu: each view's render CPU (the frame's CPU side, RenderingServer's measure; x0.65 for Sean's
 ## core as perf_bench scales) over 30 frames, printed and written to cpu.txt, no pictures; and the
 ## building's members, the bodies in the world and its draws.
@@ -72,6 +73,9 @@ const VIEWS := {
 	# bar's middle: `man_close`, its numbers unused).
 	"street_golden": [Vector3(-14.0, 1.7, -12.0), Vector3(8.2, 7.6, 0.0), 54.0, 17.6],
 	"man_close": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 45.0, 21.5],
+	# (#2108) the barkeep's face at 0.9 m by lamplight, a little below his eyes (he looks down at his
+	# bar): man_close's man, framed on his head bone.
+	"barman_face": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 38.0, 21.5],
 }
 ## The period grades by a variant's `grade` dial (#1746): 0 none, 1 A, 2 B, 3 C; 4 A dialled back (#1801).
 const GRADES := ["none", "remington", "albumen", "bierstadt", "remington_soft"]
@@ -194,7 +198,7 @@ func _run() -> void:
 			cam.global_position = building.to_global(view[0])
 			cam.look_at(building.to_global(view[1]), Vector3.UP)
 			cam.fov = float(view[2])
-			if v == "man_close" and not _frame_man(building, cam):
+			if (v == "man_close" or v == "barman_face") and not _frame_man(building, cam, v == "barman_face"):
 				continue
 			var drawn = building.get(&"curtain")
 			if drawn:
@@ -411,7 +415,7 @@ func _shaft_line(building: Node3D) -> String:
 
 ## The camera 1.4 m in front of the barkeep (else the man nearest the bar room's middle), at his eyes, looking at his face
 ## (#1746's man close up). False (and said) if no one stands within 12 m of it.
-func _frame_man(building: Node3D, cam: Camera3D) -> bool:
+func _frame_man(building: Node3D, cam: Camera3D, face_only := false) -> bool:
 	var mid := building.to_global(Vector3(5.0, 0.95, 6.0))
 	var best: Node3D = null
 	for n: Node in get_nodes_in_group(&"people"):
@@ -431,5 +435,11 @@ func _frame_man(building: Node3D, cam: Camera3D) -> bool:
 	fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3.FORWARD
 	cam.global_position = face + fwd * 1.4 + Vector3(0, 0.02, 0) + fwd.cross(Vector3.UP) * 0.25
 	cam.look_at(face - Vector3(0, 0.12, 0), Vector3.UP)
+	var sk := best.get(&"skeleton") as Skeleton3D
+	if face_only and sk and sk.find_bone("head") >= 0:
+		# His head bone's place now (his pose: he leans over his bar), the eyes ~8 cm over it.
+		var head := (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("head"))).origin + Vector3(0, 0.08, 0)
+		cam.global_position = head + fwd * 0.9 + Vector3(0, -0.12, 0) + fwd.cross(Vector3.UP) * 0.18
+		cam.look_at(head, Vector3.UP)
 	print("man_close: %s at %s" % [best.name, best.global_position])
 	return true

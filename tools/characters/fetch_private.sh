@@ -63,6 +63,16 @@ mkdir -p build
 PYTHONPATH="$STUDIO" "$PY" -m studio.routes.metahuman_game --build="$BUILD" --game="$PWD" --no-import \
     > build/fetch_private.log 2>&1 || { tail -20 build/fetch_private.log >&2; exit 1; }
 tail -1 build/fetch_private.log
+# His textures imported with mipmaps (#2108): without them his grooms' 1-2 texel strands and his
+# skin's detail alias into specks past a metre or two (Godot's default for a texture no 3D scene
+# names is none). An .import already there keeps its own settings but this one.
+for f in assets/people/private/"$BUILD"_*.png; do
+    if [ -f "$f.import" ]; then
+        sed -i 's/^mipmaps\/generate=false$/mipmaps\/generate=true/' "$f.import"
+    else
+        printf '[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\nmipmaps/generate=true\n' > "$f.import"
+    fi
+done
 if [ "$STUDIO" = "$PWD/build/studio_fetch" ]; then rm -rf "$STUDIO"; fi
 if [ "$IMPORT" = 1 ]; then
     GODOT="${GODOT:-$(command -v godot || echo "$HOME/godot/godot")}"
