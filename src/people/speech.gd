@@ -44,6 +44,9 @@ const REFUSED_MAX := 400
 static var counts := {}
 ## True only inside `say`'s own emit (SpeechWatch: a line that comes out with it false went round).
 static var passing := false
+## While `passing`: how long the line in the air is worth showing late (s: the opts' `keep_s`, else its tier's), for the
+## subtitles' waiting list (PlayerWounds, #2089).
+static var passing_keep_s := 4.0
 
 static var _data := {}
 static var _needs_cache := {}
@@ -185,17 +188,21 @@ static func say(speaker: Node, text: String, opts: Dictionary = {}) -> bool:
 		counts["cut"] = int(counts.get("cut", 0)) + 1
 	if keep_log:
 		said_log.append({"t": t, "who": _id_of(speaker), "key": key, "tier": tier, "text": text, "cut": cut, "wrong": why})
+	if opts.get("silent", false):  # (his own words, already on his own screen: only the director's count of them)
+		return true
 	var pinned: Object = null
 	if opts.get("pin", false):
 		pinned = _player_wounds(speaker)
 		if pinned != null:
 			pinned.set(&"pin_next_talk", true)
 	passing = true
+	passing_keep_s = float(opts.get("keep_s", (data().get("keep_s", {}) as Dictionary).get(TIER_NAMES[tier], 4.0)))
 	if opts.has("heard"):
 		Events.overheard.emit(speaker, text, opts.heard)
 	else:
 		Events.spoke.emit(speaker, text)
 	passing = false
+	passing_keep_s = 4.0
 	if pinned != null and is_instance_valid(pinned):
 		pinned.set(&"pin_next_talk", false)
 	return true

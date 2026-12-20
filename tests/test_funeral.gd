@@ -108,6 +108,8 @@ func test_attended() -> void:
 	# Everyone's there, heads bowed, the day folk and the night's men among them.
 	var want := (m.data.mourners as Array).size()
 	check_eq(m.men.size(), want, "all the mourners (%s)" % [m.men.keys()])
+	check(m.men.values().all(func(x: Variant) -> bool: return Speech.in_scene(x)), "the mourners are the scene's (Speech.claim, #2089)")
+	var held_men: Array = m.men.values()
 	var bowed := 0
 	var at_spot := 0
 	for md: Dictionary in m.data.mourners:
@@ -150,6 +152,7 @@ func test_attended() -> void:
 	_put(f.lot_point("hotel", 4.0, -12.0), f.lot_point("hotel", 4.0, -40.0))  # in the street, your back to the hill
 	var gone := await wait_until(func() -> bool: return m.men.is_empty() and m.filled.visible, 60 * 30)
 	check(gone, "the hill's empty and the grave filled (%s)" % m.result())
+	check(held_men.all(func(x: Variant) -> bool: return not Speech.in_scene(x)), "and nobody's the scene's after it (released)")
 	# (The barkeep's day has him at his bar from ten (#1167): given back, he's straight out on it again.)
 	var bk_back: bool = f._waiting.has(&"barkeep") or (f.folk_man(&"barkeep") != null and f.state[&"barkeep"] in [&"coming", &"in"])
 	check(bk_back and f._waiting.has(&"wife") and f._waiting.has(&"baron"), "the borrowed and the act's men are back waiting (or on their day), not freed")
