@@ -166,6 +166,8 @@ func _run() -> void:
 				cpu_lines.append(line)
 			if "--shadow-ab" in OS.get_cmdline_user_args():
 				await _shadow_ab(valley, vp, v)
+			if "--shadow-ab-wood" in OS.get_cmdline_user_args():
+				await _shadow_ab_wood(vp, v)
 			if "--draws" in OS.get_cmdline_user_args():
 				await _probe_draws(valley, building)
 			if "--dump-light" in OS.get_cmdline_user_args():
@@ -497,6 +499,47 @@ func _probe_draws(valley: Node3D, building: Node3D) -> void:
 	var pb := valley.find_child("PropBatch", true, false)
 	if pb:
 		print("  PropBatch: %d props, %d meshes" % [pb.call(&"prop_count"), pb.call(&"mesh_count")])
+
+
+## --shadow-ab-wood (#2118): the buildings' instanced wood batches casting through their joined shadows
+## (Structure.wood_shadows) against each casting its own, in one process as --shadow-ab, A B A B (joined,
+## own, joined2, own2: the noise between two of a kind). Each its render CPU, draws and 4 frames saved as
+## <view>_wood_<what>_<i>.png (grain, shimmer and TAA off) to average and diff. ~6.6 s a frame under
+## lavapipe: ~5 min a state.
+func _shadow_ab_wood(vp: SubViewport, v: String) -> void:
+	var vp_rid := vp.get_viewport_rid()
+	var lf: Variant = load("res://src/render/light_finish.gd")
+	lf.set_dial(self, "grain", 0.0)
+	lf.set_dial(self, "shimmer", 0.0)
+	vp.use_taa = false
+	var structures := root.get_tree().get_nodes_in_group(&"structures")
+	var joined := Vector2i.ZERO
+	for st in structures:
+		joined += st.call(&"wood_shadow_count")
+	print("ab wood: %d structures, %d joined shadows casting for %d batches" % [structures.size(), joined.x, joined.y])
+	var state := func(what: String, on: bool) -> void:
+		for st in structures:
+			if is_instance_valid(st):
+				st.call(&"join_wood_shadows", on)
+		for i in 8:
+			await process_frame
+		var ms: Array[float] = []
+		for i in 30:
+			await process_frame
+			ms.append(RenderingServer.viewport_get_measured_render_time_cpu(vp_rid) + RenderingServer.get_frame_setup_time_cpu())
+		ms.sort()
+		var draws := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+		for i in 4:
+			await process_frame
+			vp.get_texture().get_image().save_png("%s/%s_wood_%s_%d.png" % [out_dir, v, what, i])
+		print("ab wood %s %s: render CPU median %.2f ms here, %.2f at Sean's; %d draws" % [v, what, ms[15], ms[15] * 0.65, draws])
+	await state.call("joined", true)
+	await state.call("own", false)
+	await state.call("joined2", true)
+	await state.call("own2", false)
+	for st in structures:
+		if is_instance_valid(st):
+			st.call(&"join_wood_shadows", true)  # (joined again for what follows)
 
 
 ## --shadow-ab (#2105): the joined shadows against the props' own, in one process (run to run the
