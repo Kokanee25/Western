@@ -155,6 +155,30 @@ var _inst_shadow := {}
 var _inst_box := {}
 var _inst_shadow_node: MultiMeshInstance3D
 var _inst_shadow_queued := false
+## The instanced batches' shadows joined (#2118): in the sun's splits and every lamp's pass each batch
+## cast on its own (the barber's 76, ~600 draws on his front). scan_wood moves a board's vertices by
+## its instance's data and three dials alone (`warp_gain`, `joint_close`; `raw_cut` turns its normals),
+## so batches of one board shape whose materials agree on those cast as one shadow-only MultiMesh of
+## their instances, drawn by one of their own materials: the same vertices, the same shadow. The
+## batches draw without casting. A board that leaves its batch has its rows in the copy zeroed the
+## frame its own mesh shows (a stale shadow would fake; never a rebuild, #2105's trap); one coming back
+## to rest (a door's leaf) is written back; a batch taking a board the copy never had casts its own
+## again. Off (`-- --no-wood-shadows`, `join_wood_shadows`): each batch casts its own.
+static var wood_shadows := not "--no-wood-shadows" in OS.get_cmdline_user_args()
+## Group (String: shape and dials) -> {"node": MultiMeshInstance3D, "buf": its instances (20 floats each, a
+## copy kept here: changed in place, sent whole), "box": AABB}.
+var _wood_shadows := {}
+## Instanced batch -> its group, while the group casts for it (its node casts nothing).
+var _wood_group_of := {}
+## Joined batch -> its members' rows in its group's buffer, as built: [their instance ids (PackedInt64Array),
+## each one's first instance (PackedInt32Array), how many (PackedInt32Array; negative once zeroed)]. (A
+## dictionary of a member each was 3.5 MB of the hotel's 15,697.)
+var _wood_rows := {}
+var _wood_dirty := {}
+var _wood_queued := false
+var _wood_off := false
+## While _batch_all builds: instanced batch -> [its instances' buffer, {member: Vector2i(first, count)}].
+var _wood_collect: Variant = null
 const WOOD_SHADER := preload("res://src/render/scan_wood.gdshader")
 static var _unit_box: BoxMesh
 ## The shadow mesh (every batch merged) is built on a worker thread, at most every
@@ -438,6 +462,8 @@ func add_member(id_path: String, kind: StringName, wood: StringName, size: Vecto
 ## Take a member out again before the support graph is worked out (BuildingAge: a board long gone).
 func remove_built(m: StructureMember) -> void:
 	invalidate_analysis()
+	if _batched.has(m):
+		_wood_zero(m, _batched[m])
 	members.erase(m.member_id)
 	_order.erase(m)
 	_panes_of = -1
@@ -785,8 +811,10 @@ func _batch_all() -> void:
 		var own := m.get_child(0) as MeshInstance3D
 		if own:
 			own.layers |= Layers.VIS_WALLS
+	_wood_collect = {}
 	for key in _batch_members:
 		_build_batch(key)
+	_join_wood_shadows()
 	_build_shadow()
 	_set_inst_shadow()
 	if rest_batched and members_rest:
@@ -1035,6 +1063,8 @@ func unbatch(m: StructureMember, soon := false, aside := false) -> void:
 	_dirty_batch(key)
 	_own_fire_look(m)  # charred, it stays charred
 	var mi := m.drawn_node()
+	if not soon:
+		_wood_zero(m, key)  # (its own mesh casts from now; `soon`: when it's shown, _show_rebuilt)
 	if soon:
 		_show_after[m] = key
 		if not _rebuild_timed and not _rebuild_queued and is_inside_tree():
@@ -1077,6 +1107,8 @@ func _batch_new(m: StructureMember) -> void:
 			_batch_inst[key] = ig
 		elif frame != null:
 			_batch_axes[key] = frame
+	if _wood_group_of.has(key) and _wood_row(m, key) < 0:
+		_wood_leave(key)  # (a board the joined shadow never had: its batch casts its own again)
 	(_batch_members[key] as Array).append(m)
 	_batched[m] = key
 	_hide_after[m] = key
@@ -1377,12 +1409,16 @@ func _show_rebuilt(key: Variant = null) -> void:
 			var own := (m as StructureMember).get_child(0) as MeshInstance3D
 			if own:
 				own.visible = false
+			_wood_back(m, _batched[m])
 			if rest_batched and members_rest:
 				(m as StructureMember).rest(_frees_rest_nodes())
 	for m: Variant in _show_after.keys():
 		if key != null and _show_after[m] != key:
 			continue
+		var was: Array = _show_after[m]
 		_show_after.erase(m)
+		if is_instance_valid(m):
+			_wood_zero(m, was)
 		if is_instance_valid(m) and (m as StructureMember).get_child_count() > 0:
 			var mi := (m as StructureMember).get_child(0) as MeshInstance3D
 			if mi and not (m as StructureMember).consumed:
@@ -1583,6 +1619,14 @@ func _clear_batches() -> void:
 	if _inst_shadow_node and is_instance_valid(_inst_shadow_node):
 		_inst_shadow_node.free()
 	_inst_shadow_node = null
+	for g: String in _wood_shadows:
+		if is_instance_valid(_wood_shadows[g].node):
+			(_wood_shadows[g].node as Node).free()
+	_wood_shadows.clear()
+	_wood_group_of.clear()
+	_wood_rows.clear()
+	_wood_dirty.clear()
+	_wood_collect = null
 	_batched.clear()
 	_batch_members.clear()
 	_batch_arrays.clear()
@@ -1637,54 +1681,27 @@ func _apply_instances(key: Array, list: Array) -> void:
 	_looks.erase(key)
 	var buf := PackedFloat32Array()
 	var shadow := PackedFloat32Array()
-	var lo := Vector3.INF
-	var hi := -Vector3.INF
 	var n := 0
+	var bounds := [Vector3.INF, -Vector3.INF]
+	var ranges := {}  # member -> Vector2i(its first instance, how many)
 	for m: StructureMember in list:
-		# Read as data: a resting member's nodes are freed (StructureMember._rest_data), not made again here.
-		var mesh := m.drawn_mesh()
-		if mesh == null:
-			continue
-		var xf := m.transform * m.drawn_transform()
-		var b: Vector4 = m.drawn_meta(&"board", Vector4.ZERO)
-		var look := Vector4(b.y, b.z, b.w, float(m.drawn_meta(&"board_ground", 0.0)))
-		var boards: Array = []  # [transform, size, seed]
-		if mesh.has_meta(&"strips_shared"):
-			var sk: Array = mesh.get_meta(&"strips_shared")
-			var widths: Array = mesh.get_meta(&"strip_widths")
-			var ys := PropKit.strip_centres(sk[1], widths)
-			var rng: int = m.drawn_meta(&"strips_rng", 0)
-			for i in widths.size():
-				boards.append([xf.translated_local(Vector3(0.0, ys[i], 0.0)), Vector3(sk[0], widths[i], sk[2]), PropKit.strip_seed(rng, i)])
-		elif mesh.has_meta(&"board_shared"):
-			var k: Array = mesh.get_meta(&"board_shared")
-			boards.append([xf, Vector3(k[0], k[1], k[2]), b.x])
-		else:
-			push_warning("Structure: %s in an instanced batch isn't a shared board" % m.member_id)
+		var k := _board_rows(m, buf, shadow, bounds)
+		if k < 0:
 			m.drawn_node().visible = true
-			continue
-		for e: Array in boards:
-			var at: Transform3D = e[0]
-			var size: Vector3 = e[1]
-			var bs := at.basis
-			buf.append_array([bs.x.x, bs.y.x, bs.z.x, at.origin.x, bs.x.y, bs.y.y, bs.z.y, at.origin.y,
-					bs.x.z, bs.y.z, bs.z.z, at.origin.z, look.x, look.y, look.z, look.w, size.x, size.y, size.z, e[2]])
-			# The far lamps' shadow: a unit box (centred) scaled to the board, its middle where the board's is.
-			var c := at * Vector3(size.x * 0.5, 0.0, 0.0)
-			var sx := bs.x * size.x
-			var sy := bs.y * size.y
-			var sz := bs.z * size.z
-			shadow.append_array([sx.x, sy.x, sz.x, c.x, sx.y, sy.y, sz.y, c.y, sx.z, sy.z, sz.z, c.z])
-			var half := (sx.abs() + sy.abs() + sz.abs()) * 0.5 + Vector3(0.03, 0.03, 0.03)  # (and its warp)
-			lo = lo.min(c - half)
-			hi = hi.max(c + half)
-			n += 1
+		elif k > 0:
+			if _wood_collect is Dictionary:
+				ranges[m] = Vector2i(n, k)
+			n += k
+	var lo: Vector3 = bounds[0]
+	var hi: Vector3 = bounds[1]
 	if n == 0:
 		if node:
 			node.queue_free()
 		_batches.erase(key)
 		_inst_shadow.erase(key)
 		_inst_box.erase(key)
+		_wood_group_of.erase(key)
+		_wood_rows.erase(key)
 		_inst_shadow_soon()
 		return
 	var ig: Array = _batch_inst[key]
@@ -1706,7 +1723,52 @@ func _apply_instances(key: Array, list: Array) -> void:
 	node.multimesh = mm
 	_inst_shadow[key] = shadow
 	_inst_box[key] = box
+	if _wood_collect is Dictionary:
+		_wood_collect[key] = [buf, ranges]
 	_inst_shadow_soon()
+
+
+## A member's boards as instances (20 floats each into `buf`: a 3x4 transform by rows, the colour, the
+## custom data; the far lamps' box of each into `shadow`, 12 floats) and their bounds into `box` ([lo, hi]):
+## how many, or -1 if it isn't a shared board.
+func _board_rows(m: StructureMember, buf: PackedFloat32Array, shadow: PackedFloat32Array, box: Array) -> int:
+	# Read as data: a resting member's nodes are freed (StructureMember._rest_data), not made again here.
+	var mesh := m.drawn_mesh()
+	if mesh == null:
+		return 0
+	var xf := m.transform * m.drawn_transform()
+	var b: Vector4 = m.drawn_meta(&"board", Vector4.ZERO)
+	var look := Vector4(b.y, b.z, b.w, float(m.drawn_meta(&"board_ground", 0.0)))
+	var boards: Array = []  # [transform, size, seed]
+	if mesh.has_meta(&"strips_shared"):
+		var sk: Array = mesh.get_meta(&"strips_shared")
+		var widths: Array = mesh.get_meta(&"strip_widths")
+		var ys := PropKit.strip_centres(sk[1], widths)
+		var rng: int = m.drawn_meta(&"strips_rng", 0)
+		for i in widths.size():
+			boards.append([xf.translated_local(Vector3(0.0, ys[i], 0.0)), Vector3(sk[0], widths[i], sk[2]), PropKit.strip_seed(rng, i)])
+	elif mesh.has_meta(&"board_shared"):
+		var k: Array = mesh.get_meta(&"board_shared")
+		boards.append([xf, Vector3(k[0], k[1], k[2]), b.x])
+	else:
+		push_warning("Structure: %s in an instanced batch isn't a shared board" % m.member_id)
+		return -1
+	for e: Array in boards:
+		var at: Transform3D = e[0]
+		var size: Vector3 = e[1]
+		var bs := at.basis
+		buf.append_array([bs.x.x, bs.y.x, bs.z.x, at.origin.x, bs.x.y, bs.y.y, bs.z.y, at.origin.y,
+				bs.x.z, bs.y.z, bs.z.z, at.origin.z, look.x, look.y, look.z, look.w, size.x, size.y, size.z, e[2]])
+		# The far lamps' shadow: a unit box (centred) scaled to the board, its middle where the board's is.
+		var c := at * Vector3(size.x * 0.5, 0.0, 0.0)
+		var sx := bs.x * size.x
+		var sy := bs.y * size.y
+		var sz := bs.z * size.z
+		shadow.append_array([sx.x, sy.x, sz.x, c.x, sx.y, sy.y, sz.y, c.y, sx.z, sy.z, sz.z, c.z])
+		var half := (sx.abs() + sy.abs() + sz.abs()) * 0.5 + Vector3(0.03, 0.03, 0.03)  # (and its warp)
+		box[0] = (box[0] as Vector3).min(c - half)
+		box[1] = (box[1] as Vector3).max(c + half)
+	return boards.size()
 
 
 func _inst_shadow_soon() -> void:
@@ -1745,6 +1807,198 @@ func _set_inst_shadow() -> void:
 		_inst_shadow_node.layers = Layers.VIS_WALLS
 		add_child(_inst_shadow_node, false, Node.INTERNAL_MODE_BACK)
 	_inst_shadow_node.multimesh = mm
+
+
+# --- The instanced batches' shadows joined (#2118; see `wood_shadows`) ------------------------
+
+## The groups made as the batches are built: each group of two or more batches one shadow-only
+## MultiMesh of their instances, each batch drawn without casting.
+func _join_wood_shadows() -> void:
+	var parts: Dictionary = _wood_collect if _wood_collect is Dictionary else {}
+	_wood_collect = null
+	if not wood_shadows or parts.is_empty():
+		return
+	var by := {}  # group -> [batch keys], as built
+	for key: Array in parts:
+		var g := _wood_group(key)
+		if g != "":
+			by.get_or_add(g, []).append(key)
+	for g: String in by:
+		var keys: Array = by[g]
+		if keys.size() < 2:
+			continue  # (one batch: it casts its own, nothing to join)
+		var buf := PackedFloat32Array()
+		var box := AABB()
+		for key: Array in keys:
+			var part: Array = parts[key]
+			var base := buf.size() / 20
+			buf.append_array(part[0])
+			var ranges: Dictionary = part[1]
+			var ids := PackedInt64Array()
+			var firsts := PackedInt32Array()
+			var counts := PackedInt32Array()
+			for m: StructureMember in ranges:
+				var r: Vector2i = ranges[m]
+				ids.append(m.get_instance_id())
+				firsts.append(base + r.x)
+				counts.append(r.y)
+			_wood_rows[key] = [ids, firsts, counts]
+			box = _inst_box[key] if box.size == Vector3.ZERO else box.merge(_inst_box[key])
+			_wood_group_of[key] = g
+			(_batches[key] as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var first := _batches[keys[0]] as MultiMeshInstance3D
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.use_custom_data = true
+		mm.mesh = first.multimesh.mesh
+		mm.instance_count = buf.size() / 20
+		mm.buffer = buf
+		mm.custom_aabb = box
+		var node := MultiMeshInstance3D.new()
+		node.name = "WoodShadow"
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		node.layers = first.layers
+		node.material_override = keys[0][0]  # (one of their own: the same vertex stage)
+		node.multimesh = mm
+		add_child(node, false, Node.INTERNAL_MODE_BACK)
+		_wood_shadows[g] = {"node": node, "buf": buf, "box": box}
+	if _wood_off:
+		join_wood_shadows(false)  # (rebuilt while off: still off)
+
+
+## An instanced batch's group: its board's shape, the dials scan_wood's vertex stage reads and its
+## layers; "" if its material may cast otherwise (a next pass).
+func _wood_group(key: Array) -> String:
+	var mat := key[0] as ShaderMaterial
+	var node := _batches.get(key) as MultiMeshInstance3D
+	if mat == null or mat.shader != WOOD_SHADER or mat.next_pass != null or node == null:
+		return ""
+	var ig: Array = _batch_inst[key]
+	return "%s|%s|%s|%s|%s|%d" % [ig[0], ig[1], _wood_dial(mat, &"warp_gain"), _wood_dial(mat, &"joint_close"),
+			_wood_dial(mat, &"raw_cut"), node.layers]
+
+
+static func _wood_dial(mat: ShaderMaterial, dial: StringName) -> Variant:
+	var v: Variant = mat.get_shader_parameter(dial)
+	return v if v != null else RenderingServer.shader_get_parameter_default(WOOD_SHADER.get_rid(), dial)
+
+
+## Where the member's rows are in its joined batch `key`'s (`_wood_rows`), or -1.
+func _wood_row(m: StructureMember, key: Variant) -> int:
+	var rows: Variant = _wood_rows.get(key)
+	return -1 if rows == null else (rows[0] as PackedInt64Array).find(m.get_instance_id())
+
+
+## The member's boards out of its batch's (`key`) joined shadow (its own mesh casts now): its rows
+## zeroed, so its instances shrink to a point; sent before this frame is drawn.
+func _wood_zero(m: StructureMember, key: Variant) -> void:
+	var i := _wood_row(m, key)
+	if i < 0:
+		return
+	var rows: Array = _wood_rows[key]
+	var counts: PackedInt32Array = rows[2]
+	if counts[i] <= 0:
+		return
+	_wood_fill(_wood_group_of[key], (rows[1] as PackedInt32Array)[i], counts[i], PackedFloat32Array())
+	counts[i] = -counts[i]
+	rows[2] = counts
+
+
+## `n` instances from `first` of group `g` set to `rows` (zeroed if it's empty).
+func _wood_fill(g: String, first: int, n: int, rows: PackedFloat32Array) -> void:
+	var e: Dictionary = _wood_shadows[g]
+	var buf: PackedFloat32Array = e.buf
+	e.buf = PackedFloat32Array()  # (its only holder while it's written: no copy of the whole on write)
+	var at := first * 20
+	if rows.is_empty():
+		for i in range(at, at + n * 20):
+			buf[i] = 0.0
+	else:
+		for i in rows.size():
+			buf[at + i] = rows[i]
+	e.buf = buf
+	_wood_changed(g)
+
+
+## The member drawn by its batch again (`key`; a board come to rest): its boards where they are now
+## written back into its rows, or, if it has none there, its batch casts its own again.
+func _wood_back(m: StructureMember, key: Variant) -> void:
+	if not _wood_group_of.has(key):
+		return
+	var i := _wood_row(m, key)
+	var boards := PackedFloat32Array()
+	var bounds := [Vector3.INF, -Vector3.INF]
+	var k := _board_rows(m, boards, PackedFloat32Array(), bounds)
+	var rows: Array = _wood_rows.get(key, [])
+	if i < 0 or k <= 0 or k != absi((rows[2] as PackedInt32Array)[i]):
+		_wood_leave(key)
+		return
+	var g: String = _wood_group_of[key]
+	_wood_fill(g, (rows[1] as PackedInt32Array)[i], k, boards)
+	var counts: PackedInt32Array = rows[2]
+	counts[i] = k
+	rows[2] = counts
+	var e: Dictionary = _wood_shadows[g]
+	var box: AABB = e.box
+	var grown := box.merge(AABB(bounds[0], (bounds[1] as Vector3) - (bounds[0] as Vector3)))
+	if grown != box:
+		e.box = grown
+		(e.node as MultiMeshInstance3D).multimesh.custom_aabb = grown
+
+
+## The batch casts its own again: every row of it still in the group's shadow zeroed (its members',
+## and those of members it still draws till its rebuild).
+func _wood_leave(key: Array) -> void:
+	if not _wood_group_of.has(key):
+		return
+	var g: String = _wood_group_of[key]
+	var rows: Array = _wood_rows.get(key, [])
+	if not rows.is_empty():
+		var firsts: PackedInt32Array = rows[1]
+		var counts: PackedInt32Array = rows[2]
+		for i in counts.size():
+			if counts[i] > 0:
+				_wood_fill(g, firsts[i], counts[i], PackedFloat32Array())
+	_wood_group_of.erase(key)
+	_wood_rows.erase(key)
+	var node := _batches.get(key) as GeometryInstance3D
+	if node and not _wood_off:
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+
+func _wood_changed(g: String) -> void:
+	_wood_dirty[g] = true
+	if not _wood_queued:
+		_wood_queued = true
+		_wood_send.call_deferred()
+
+
+## The changed groups' instances sent, once each, before the frame's drawn.
+func _wood_send() -> void:
+	_wood_queued = false
+	for g: String in _wood_dirty:
+		var e: Dictionary = _wood_shadows.get(g, {})
+		if not e.is_empty() and is_instance_valid(e.node):
+			(e.node as MultiMeshInstance3D).multimesh.buffer = e.buf
+	_wood_dirty.clear()
+
+
+## Join (on) or not (each batch casting its own): the A/B's switch (render_valley.gd --shadow-ab).
+func join_wood_shadows(on: bool) -> void:
+	_wood_off = not on
+	for g: String in _wood_shadows:
+		if is_instance_valid(_wood_shadows[g].node):
+			(_wood_shadows[g].node as Node3D).visible = on
+	for key: Array in _wood_group_of:
+		var node := _batches.get(key) as GeometryInstance3D
+		if node:
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if on else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+
+## How many joined wood shadows it casts, and how many batches cast through them (tests, the census).
+func wood_shadow_count() -> Vector2i:
+	return Vector2i(_wood_shadows.size(), _wood_group_of.size())
 
 
 ## How many draw calls its intact members take (tests, F3).

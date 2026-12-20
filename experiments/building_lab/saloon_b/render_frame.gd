@@ -329,6 +329,10 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 		shafts.tune().moon_gaps = false
 		if shafts.find(self):
 			shafts.find(self).redo()
+	# (#2118) `wood_shadows`: 0 each structure's instanced wood batches cast their own, 1 (as built) through
+	# their joined shadows (Structure.join_wood_shadows).
+	for st in root.get_tree().get_nodes_in_group(&"structures"):
+		st.call(&"join_wood_shadows", float(dials.get("wood_shadows", 1.0)) > 0.5)
 	if dials.is_empty():
 		return
 	var probe := building.get_node_or_null(^"InteriorAmbient") as ReflectionProbe
@@ -373,6 +377,8 @@ func _apply(building: Node3D, dials: Dictionary) -> void:
 					elif k == "hung.reach":
 						n.set(&"light_range", float(was[1]) * v)
 						light.omni_range = float(was[1]) * v
+		elif k == "wood_shadows":
+			pass  # (above)
 		elif k.begins_with("shadows."):
 			_shadow_dial(building, k.substr(8), int(v))
 		elif k.begins_with("room."):
