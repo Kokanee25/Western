@@ -76,7 +76,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   path step aside, you squeeze round, a held-forward nudge. Open: a walking man isn't stopped for you; numbers PROPOSED.
 - **Doors** (#1883, #1995; `Doors`, `DoorLeaf`, `config/doors.json`): leaves swing, lock by hours, save; a leaf under
   45° is ajar (`Doors.ajar`). Open: keys can't be taken; saloon B's corner pair isn't a leaf.
-- **Try** (#2091): `Try` switches `fps`, `doorkick`, `walks`, `gore`.
+- **Try** (#2091, a README a folder): `fps` (its hands a private rig: `--fps-rig`), `doorkick`, `walks`, `gore`.
 - **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: recordings. Trap: `wait` counts frames.
 - **A shot board's look** (#2020, `CarvedSkin`). Open: a turned member's hole walls are its box's.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries

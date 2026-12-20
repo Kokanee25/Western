@@ -134,10 +134,12 @@ adds its own lines.
 Under `src/try/`, each behind a `Try` switch, off unless asked for. Made by ChatGPT for Sean in the private
 Character Studio's labs, handed over on its branches and ported by Claude (never merged from them):
 
-- **The Colt's reload hand-over** (`src/try/try_reload.gd`): ChatGPT's "Reload 01" presentation layer
+- **The Colt's reload hand-over** (`src/try/fps/try_reload.gd`): ChatGPT's "Reload 01" presentation layer
   (`experiment/gun-fighter-handoff`, `experiments/gun_fighter/source/Reload01/animation/Reload01.gd`).
-- **The thumb's return, the reshaped thumb and the sleeve's folds** (`src/try/fps/`): from ChatGPT's
-  playable first-person project (`chatgpt/fps-1`: `gesture.gd`, `thumb_skin.gd`, `sleeve.gdshader`).
+- **The first-person view** (`src/try/fps/`), made by ChatGPT: its playable first-person project
+  (`chatgpt/fps-1`): the hands' rig reader (`try_rig.gd`, from `held_hand.gd`), their cloth
+  (`rig_cloth.gdshader`), the thumb's return, the reshaped thumb and the sleeve's folds (`gesture.gd`,
+  `thumb_skin.gd`, `sleeve.gdshader`). Its hand and arm files are Sean's MetaHuman, kept in the Studio.
 - **The bruise that ages** (`src/try/gore/try_gore.gd`): ChatGPT's Gore 08 ramp and colours
   (`experiment/gore10-wipe`: `Gore08/lab/orbit.gd`, `Gore08/tint.txt`); Sean's, all rights reserved.
 - **The door kick** (`src/try/doorkick/`, `src/try/try_door_kick.gd`): ChatGPT's "Door Kick 08"
