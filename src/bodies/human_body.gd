@@ -5365,6 +5365,8 @@ func take_blow(collider: Node3D, joules: float, point: Vector3, dir := Vector3.D
 		var skin := axis_pt + (local - axis_pt).normalized() * float(s.radius) if (local - axis_pt).length() > 0.001 else axis_pt
 		var bruise := _decal(visuals[seg], seg, skin - c, clampf(joules / 1500.0, 0.05, 0.18), PixelArt.blood("bruise", 29, false, 16))
 		bruise.modulate = Color(0.35, 0.22, 0.4)
+		if Try.on(&"gore"):
+			TryGore.bruise(bruise, joules)  # `try gore on` (#2091): ChatGPT's bruise ages by the clock
 	# What the blow can give him: the momentum a piece of that weight leaves in a man of his when
 	# they meet and move on together (p * M / (m + M), m from its energy and momentum: m = p^2/2E),
 	# never more than it had. Unknown, as from a 20 kg piece with that energy.

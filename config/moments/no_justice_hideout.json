@@ -129,6 +129,7 @@
     "joe_bound": "Bound up. He's coming round.",
     "joe_bound_down": "Bound up. He can't stand yet: he'll lie low till it's over.",
     "_joe_down": "#1966: Joe down in the fight (down aid_told_after_s, not knocked off his feet unhurt), you within aid_told_m: joe_down every aid_told_every_s; E held by his wound (aid_reach_m) for aid_s binds him and brings him round (CompanionBrain.tended). PROPOSED.",
+    "retry_alone": "You went down at the hideout. Joe can't ride out with you. Enter: ride back out and try it again.",
     "retry": "You went down at the hideout. Enter: ride back out with Joe and try it again."
   },
   "cards": {

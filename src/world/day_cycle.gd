@@ -127,6 +127,8 @@ func stop_for_story(why: String) -> void:
 ## Move the clock on by game hours, announcing each hour and day it crosses.
 func pass_hours(hours: float) -> void:
 	Blood.dry(hours)
+	if Try.on(&"gore"):
+		TryGore.age(hours)
 	for fm: Node in get_tree().get_nodes_in_group(&"floor_marks"):
 		(fm as FloorMarks).age(hours)  # spills dry and soak in
 	var before := int(floor(time_of_day))

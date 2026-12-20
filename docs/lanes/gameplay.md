@@ -29,11 +29,12 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   sundown, the barkeep closing). Open: the stand-off (#1887). Traps: an again-line is `lines.<beat>_again`; R11 (no townsman says Harlan's name).
 - **No Justice: steps 1-4 done** (#843; LAYOUT "src/missions"; bridge `moment <m> set_up=1`): camp, hideout, cabin;
   Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. The arrest (#1876), wounds (`WoundAid`), walk and carry.
-  The screen against what's so (#2010-#2083: `test_no_justice_{screen_truth,screen_says,down_truth,out_cold,joe_door}.gd`).
-  Way lines are live (`Act.prompt_live`, `PlayerWounds.retext`).
-  After the arrest the act walks Joe out of the shack (`joe_out_step`); the ride waits `joe_wait_s` on him, saying so.
-  Playtest 6 (#2094) done; its fixes are the next issue. Open: C8; words PROPOSED. After slice: Kett's "they're dead, ain't they" (#2075), the brow
-  line, kick flicker, wall kicks, stacked lines, Joe shooting downed men (playtest 4's list).
+  The screen against what's so (#2010-#2113: `test_no_justice_{screen_truth,screen_says,down_truth,out_cold,joe_door,nj_fixes}.gd`).
+  Way lines are live (`Act.prompt_live`, `PlayerWounds.retext`); Joe walked out (`joe_out_step`), the ride waits `joe_wait_s`.
+  Playtest 6's fixes in (#2113): Joe out cold said, G waits a bound man behind you (`BOUND_REACH`), `fighting` need,
+  the jail lock on E (`jail.lock_needs_e`; tests set it false), a ride-in card (`doctor_sees_you`), faints 2 h (`FAINT_HOURS`).
+  Open: the doorway W-stick (not reproduced), Joe shot by you, a Kett leg ball's "down"; C8; words PROPOSED. After slice: Kett's
+  "they're dead, ain't they" (#2075), the brow line, kick flicker, wall kicks, stacked lines, Joe shooting downed men.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
@@ -41,12 +42,13 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Speech** (#2056; `Speech`, `SpeechWatch`, `config/speech.json`; LAYOUT "src/people"): every line goes through
   `Speech.say` (the gate: the speaker there, alive, awake, and the line's `needs`; the director: scene > violence >
   your word > happenings > ambient, one thing at a time, a scene's cast the scene's, late lines dropped). The soak
-  reports the lines (`--speech=off`: as before). Needs in: happen/react/give_way (the town script's own), heard.*,
-  chat.reply/manners/room/bar thanks (`speech.json`); the moments' beats at a man (`Act.speak(man, text, to)`; the
-  cabin's `crew_dead`, Kett's `not_only_alive`); the brains' lists are data (`config/*_lines.json`, a wording's own
-  needs: `Speech.true_wordings`). Open: needs in the data files (card, joe, body stages, day one, direction), `claim`. Harlan's body: `Speech._physiology_of`. Traps: a new speaking path calls `Speech.say` with a tier and a key
-  (`test_speech.gd` fails an emit of the signals); a line not said is in `Speech.refused` with why; a test forcing
-  two lines from one man in a few frames loses the second (wait `Speech.seconds_of`, or `Speech.settle()`).
+  reports the lines (`--speech=off`: as before). Needs in: the town script's own, heard.*, chat/manners/room/bar
+  thanks, the moments' beats at a man, the brains' lists (data: `config/*_lines.json`), Joe, the card table, the
+  undertaker (`speech.json`; a wording's own: `Speech.true_wordings`); day one and direction are checked by their
+  callers. Open: `claim` for the hideout and funeral, Harlan's `PlayerWounds.say`, `_waiting`.
+  Traps: a new speaking path calls `Speech.say` with a tier and a key (`test_speech.gd` fails an emit of the signals);
+  a line not said is in `Speech.refused` with why; a test forcing two lines from one man in a few frames loses the
+  second (wait `Speech.seconds_of`, or `Speech.settle()`).
 - **Small happenings** (#993, #2038; `TownHappenings`, `TownTrouble`, `QuickWord`; LAYOUT "src/people"): a dispute, a
   theft, pestering at the bar, a fist fight (at most two an evening); T the quick word, the man's answer from his mind.
   Trap: they stand aside (`stand_aside`) for any scene, No Law's first night and a sleep; G sat at cards is the table's.
@@ -74,14 +76,14 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   path step aside, you squeeze round, a held-forward nudge. Open: a walking man isn't stopped for you; numbers PROPOSED.
 - **Doors** (#1883, #1995; `Doors`, `DoorLeaf`, `config/doors.json`): leaves swing, lock by hours, save; a leaf under
   45° is ajar (`Doors.ajar`). Open: keys can't be taken; saloon B's corner pair isn't a leaf.
-- **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: the recordings. Trap: `wait` counts frames.
+- **Try** (#2091): `Try` switches `fps`, `doorkick`, `walks`, `gore`.
+- **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: recordings. Trap: `wait` counts frames.
 - **A shot board's look** (#2020, `CarvedSkin`). Open: a turned member's hole walls are its box's.
-- **Falling on furniture** (#1962; `KitProp.take_landing`, `test_fall_on_furniture`). Trap: Jolt's contact impulses read ~2x.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
-  Open: the blind run to the funeral (stalls on the T clock at x180, #1873); no entry for the sheriff's clue.
+  Open: the blind run to the funeral (#1873); no sheriff's-clue entry.
 - **A load (#2001, #2016):** nothing starts while `SaveGame.load_waits()`; a scene takes the living actor
-  (`FolkRoster._take_live`); a scene's E is never the bed's (`PlayerSleep.scene_has_e`). Saves: `tests/saves/`.
+  (`FolkRoster._take_live`); a scene's E isn't the bed's (`PlayerSleep.scene_has_e`). Saves: `tests/saves/`.
 - **Saving by sleeping** (#1154; LAYOUT "src/save"): `SaveGame`, `PlayerSleep`, `ContinueCard`. Open: Harlan's bed (#1126).
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
@@ -89,20 +91,20 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Scenes that hold their cast** (#1050, `SceneHold`; LAYOUT "src/people"): not the hideout or the funeral.
 - **One cast between the acts** (#1526, `test_cast_holds.gd`): open: the dead aren't in the undertaker's; a save between
   days 1 and 2 loads the folk's own sheriff.
-- **The room walker** (#1849; `docs/walks/README.md`): `test_walk_rooms.gd` vs `config/walk_rooms.json` (remake on a room change).
-  Every stair walked (#1752, `test_stairs_walk.gd`; `_stands_on`). Open: the store's cellar stair's foot is tight.
+- **The room walker** (#1849; `docs/walks/README.md`): `test_walk_rooms.gd` vs `config/walk_rooms.json` (remake on a room change);
+  every stair walked (#1752). Open: the store's cellar stair's foot is tight.
 - `test_valley` fails past 80% of `max_bodies` (#1327); a new world static is cleared in `GameReset.clear_world`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes every floor after rooms, furniture or routines change.
 
 ## Open problems
-- **The mission critic** (#1853, #1860; `tools/playtest.md`, `tools/pod_play.py`): a blind agent plays an act live on
-  the GPU pod, ~$0.10 a run; Sean wants a few acts a night, not set up. Trap: GPU renders queue behind main's builds.
+- **The mission critic** (#1853, #1860; `tools/playtest.md`, `tools/pod_play.py`): a blind agent plays an act on the
+  GPU pod, ~$0.10 a run; Sean wants a few a night, not set up. Trap: GPU renders queue behind main's builds.
 - **The valley's people tests** (#925): odds by shifted starts (#1248); CI draws differently (#1094).
 - **The nightly** (#863, `nightly.yml`): soaks, smoke legs, shuffled suite, saloon B's gate (#1667, #1867: `yardstick.gd`);
   red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
-  (`step_shared`); the Windows smoke unpacks with `7z` (#1815); soak "held" is `StructureMember.held_nodes()` (#924);
+  (`step_shared`); Windows smoke unpacks with `7z` (#1815); soak "held" is `StructureMember.held_nodes()` (#924);
   a man who can't leave tries another way, then sits 90 s (`_leave_failed`, #924); a stuck line names what blocks him.
-- **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592, #1976) pushes union-only merges to auto-merge PRs only with `PR_BOT_TOKEN`, not set yet (#2014).
+- **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592, #1976) pushes union-only merges only with `PR_BOT_TOKEN`, not set (#2014).
 
 ## Traps
 - A collapse that changes with test order: Jolt's body-id order (#1357, #1755). A man down: log `take_blow` (#1364).
@@ -115,4 +117,4 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - Valley tests at night: `-- --no-murder`; a rifle drawn on Main Street sets the gang off (use the rope range).
 - `bridge.py start` is the old town unless `--game-args=--world=valley` or a `--mission=`; clock held (`clock on`).
   Drawn valley: not here (lavapipe dies); on the GPU pod, `tools/pod_play.py` (#1853, the-dev-bridge.md).
-- **The Colt in first person** (#1455, `docs/briefs/fp-view.md`): #1570 waits on Sean.
+- **The Colt in first person** (#1455, `docs/briefs/fp-view.md`; #1570).

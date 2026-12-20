@@ -102,6 +102,7 @@ func begin() -> void:
 	shack = hideout.shack
 	Events.deed.connect(_on_deed)
 	add_to_group(&"takes_kicks")
+	TryDoorKick.watch(self)  # `try doorkick on` (#2091): ChatGPT's door kick on this door; idle with it off
 	add_to_group(&"claims_use")  # (E held by Joe down is your hands on his wound, not a kick)
 	var p := player()
 	if p == null or joe == null or not is_instance_valid(joe):
@@ -339,6 +340,13 @@ func _barred_step(p: Player) -> void:
 	# Still not at it (#1865: the playtest walked all four sides for 2.5 min): where it is, again, and Joe says.
 	if kicks == 0 and off > float(data.get("door_lost_m", 4.0)) and door_tells < int(data.get("door_again_most", 3)) \
 			and t - _door_told_t > float(data.get("door_again_s", 20.0)) * _pace():
+		_tell_door(p, "door_again", 6.0)
+	# By the front wall but not looking at the door (#2113, the #2094 playtest: the hint vanished by the north wall, six
+	# game-minutes to find the door): the door's where again, every `door_near_again_s`, while it's shut and no kick has
+	# landed on it. Not capped like the lost-off one: you're right there, only not seeing it.
+	if kicks == 0 and not door_open() and off <= float(data.get("door_lost_m", 4.0)) and off > float(data.get("door_here_m", 1.5)) \
+			and not aimed_at_door(p) and t - _door_told_t > float(data.get("door_near_again_s", 15.0)) * _pace() \
+			and live_text("door") == "":
 		_tell_door(p, "door_again", 6.0)
 	# The door under your crosshair, near enough to reach: what to do with it (#1953: the playtest found it
 	# by scanning the front wall a step at a time).
@@ -785,7 +793,10 @@ func bound_line(p: Player, first: String) -> String:
 	var pr := _prompts()
 	var m := _flat(joe.global_position, p.global_position)
 	var joe_part := ""
-	if m <= float(data.get("joe_near_m", 7.0)):
+	if joe.physiology.alive and not joe.physiology.is_conscious():
+		# (#2113: out cold, he can't have his say or come: the ride goes without him.)
+		joe_part = String(pr.get("bound_joe_out_cold", "Joe's out cold, {m} m {dir}."))
+	elif m <= float(data.get("joe_near_m", 7.0)):
 		joe_part = String(pr.get("bound_joe_here", "Joe's here."))
 	elif _joe_was_m != INF and m < _joe_was_m - float(data.get("joe_coming_m", 1.5)) and not joe_down():
 		joe_part = String(pr.get("bound_joe_far", "Joe's on his way ({m} m)."))
@@ -1847,15 +1858,27 @@ func _tell_horses(seconds: float, strayed := false) -> void:
 
 ## The way to the horses as you are now (#2083: kept true while it's up, `horses_way_step`).
 func horses_text(p: Player) -> String:
-	var way := way_words(p, horses_near(p.global_position), _horses_dir)
+	var way := way_words(p, horses_near(p.global_position), _horses_dir, float((data.get("horses", {}) as Dictionary).get("steady_deg", 30.0)))
+	# The side word changes at most every `dir_hold_s` (#2113, the #2094 playtest: left, ahead, right, behind a few
+	# seconds apart while wedged in the doorway, the distance steady at 9-10 m).
+	if _horses_dir != "" and String(way.dir) != _horses_dir \
+			and t - _horses_dir_t < float((data.get("horses", {}) as Dictionary).get("dir_hold_s", 2.0)):
+		way["dir"] = _horses_dir
+	elif String(way.dir) != _horses_dir:
+		_horses_dir_t = t
 	_horses_dir = String(way.dir)
 	# On your shoulder, or down and can't come, he's carried, not walked (#2007: "Walk Kett down" said over your shoulder).
 	var carried := (p.carry != null and p.carry.carrying(kett)) or (kett.physiology.alive and _kett_cant_come())
 	var said := String(_prompts().get("horses_strayed" if _horses_strayed else "horses_carry" if carried else "horses", ""))
-	return said.replace("{m}", str(way.m)).replace("{dir}", String(way.dir))
+	# Joe's part as he is (#2113: "Joe rides home with you" with Joe out cold, 36 m off).
+	var how := joe_rides()
+	var jl := String((_prompts().get("horses_joe_rides", {}) as Dictionary).get(how, ""))
+	return said.replace("{joe}", jl.replace("{how}", "out cold" if not joe.physiology.is_conscious() else "his legs gone")) \
+			.replace("{m}", str(way.m)).replace("{dir}", String(way.dir)).strip_edges()
 
 
 var _horses_dir := ""
+var _horses_dir_t := -INF
 var _horses_strayed := false
 var _horses_live_t := 0.0
 
@@ -2337,7 +2360,13 @@ func _jail_step(p: Player) -> void:
 		_kett_walked_in = false
 	var kett_at := PlayerCarry.collar(kett) if kett.limp else kett.global_position  # (a limp man's root stays where he fell)
 	var kett_there := _flat(kett_at, door) < float(jd.get("kett_door_m", 1.0)) and (walks or carried)
-	if at_door and kett_there:
+	# Locked up on your E (#2113, the #2094 playtest: "You lock Kett in a cell." and "It's over" before any E, with
+	# "E: open the door" up): at the door with him there, the hint says what E does; the cell's yours to close.
+	var lock_e := bool(jd.get("lock_needs_e", true)) and walks  # (carried in, E puts him down: that locks him up as before)
+	if at_door and kett_there and lock_e and not _lock_told:
+		_lock_told = true
+		prompt(String(_prompts().get("jail_lock", "E: take Kett in and lock him in a cell.")), 6.0)
+	if at_door and kett_there and (not lock_e or Input.is_action_just_pressed(&"interact")):
 		card(String((data.get("cards", {}) as Dictionary).get("jailed", "You lock Kett in a cell.")), 4.0 * _pace())
 		fact("nojustice.jail", "in")
 		prompt(String(_prompts().get("jailed", "")), 8.0)
@@ -2360,6 +2389,9 @@ func _jail_step(p: Player) -> void:
 		if kett_brain != null:
 			kett_brain.follow = false  # (#1876's playtest: locked up, he still walked after you outside its wall)
 		_go(&"after")
+
+
+var _lock_told := false
 
 
 ## Kett's being walked on to the jail's door by the mission (you at it), not following you (`_jail_step`).
@@ -2507,6 +2539,9 @@ func _at_home() -> void:
 	var to := door - at
 	p.rotation.y = atan2(-to.x, -to.z) + PI  # (your back to the jail: the street before you)
 	_let_joe_go()
+	# Hurt, you ride in to the doctor's card too (#2113, the #2094 playtest: a pelvis wound, rode back, no card).
+	if p.wounds != null and p.wounds.doctor_sees_you() != "":
+		_note("the doctor saw to you on the ride in")
 	if joe_rides() == "down" and _joe_to_doctor():
 		pass
 	elif joe_rides() == "dead":

@@ -238,10 +238,21 @@ static func wording_needs(key: String, text: String) -> Dictionary:
 				push_error("Speech: no wordings in %s" % [e])
 				continue
 			for k: String in sec:
-				for w: Variant in (sec[k] if sec[k] is Array else []):
-					if w is Dictionary:
-						_wording[String(e.prefix) + k + "\t" + String(w.text)] = (w as Dictionary).get("needs", {})
+				if k == "by" and sec[k] is Dictionary:  # (a man's own wordings of a kind: card_game's `by.<man>.<kind>`)
+					for man: String in sec[k]:
+						_read_wordings(String(e.prefix), sec[k][man])
+				else:
+					_read_wordings(String(e.prefix), {k: sec[k]})
 	return _wording.get(key + "\t" + text, {})
+
+
+static func _read_wordings(prefix: String, kinds: Variant) -> void:
+	if not kinds is Dictionary:
+		return
+	for k: String in kinds:
+		for w: Variant in (kinds[k] if kinds[k] is Array else []):
+			if w is Dictionary:
+				_wording[prefix + k + "\t" + String(w.text)] = (w as Dictionary).get("needs", {})
 
 
 ## The wordings of a line under `key` that are true now, each [text, its own needs] ("He's empty!" needs the man
@@ -338,6 +349,10 @@ static func _holds(k: String, want: Variant, speaker: Node, opts: Dictionary) ->
 			return r != null and (int(r) > 0) == bool(want)
 		"wounded":
 			return man != null and man.physiology != null and (man.physiology.wounds > 0) == bool(want)
+		"fighting":  # not given up (#2113: a surrendered man called "Covering!"): his brain's mood isn't SURRENDERED
+			var b := man.get_node_or_null(^"Brain") if man != null else null
+			var m: Variant = b.get(&"mood") if b != null else null
+			return (m == null or int(m) != int(OutlawBrain.Mood.SURRENDERED)) == bool(want)
 		"knows_down":  # a man down that he knows of (CivilianBrain.knows_down)
 			var b := man.get_node_or_null(^"Brain") if man != null else null
 			return b != null and b.has_method(&"knows_down") and bool(b.call(&"knows_down")) == bool(want)
@@ -393,6 +408,10 @@ static func _person_holds(who: Node, want: Variant, speaker: Node) -> bool:
 	if w.has("gun_out") and _gun_out(who) != bool(w.gun_out):  # (a gun drawn in his hand: "Put that up")
 		return false
 	if w.has("empty") and _empty(who) != bool(w.empty):  # nothing in his gun ("He's empty!", #2089)
+		return false
+	if w.has("wounded") and (p != null and int(p.wounds) > 0) != bool(w.wounded):  # (a wound on him: "You are hit", #2089)
+		return false
+	if w.has("person") and String(who.get(&"person_id")) != String(w.person):  # (who he is: a line that names a man, #2089)
 		return false
 	if w.has("within") and who is Node3D and speaker is Node3D:
 		if at_of(who).distance_to(at_of(speaker)) > float(w.within):
