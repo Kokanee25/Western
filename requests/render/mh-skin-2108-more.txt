@@ -1,0 +1,5 @@
+# #2108 (Sean: more to judge by): the MetaHuman cast in the valley, before (--mh=off) and after: the barkeep under saloon B's lamps at 21:30 from four angles and by day in the bar, and a man on Main Street in front of the saloon in the afternoon sun and at golden hour.
+@cast claude/studio-barkeep-metahuman
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/before --views=barman_face,barman_left,barman_right,barman_profile,barman_day,street_face,street_side,street_golden_face --size=1280x720 --real --mh=off
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/after --views=barman_face,barman_left,barman_right,barman_profile,barman_day,street_face,street_side,street_golden_face --size=1280x720 --real
+@post 2108
