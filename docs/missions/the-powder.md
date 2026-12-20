@@ -13,8 +13,8 @@ Sources: Sean, 2026-12-19 (this session); CANON A6, V1, M14, M21; `docs/story/CA
 - PROPOSED: the adit runs straight into the hill (`valley.json`: "a hoist-less adit mine (no head frame
   needed)" stays true at the surface); inside, a hoist room and a shaft down to the second level (the people's
   cards already speak of "the second level"). The crusher is in the Ore Works, where the ore comes out.
-- OPEN: which hoist ChatGPT built (a hand windlass or a small engine fits a room underground; a tall frame
-  belongs outside).
+- DECIDED (Sean, 2026-12-19): the hoist is built, and "it can be rebuilt to whatever we need": the mission sets
+  what the hoist is, not the other way round.
 
 ## How you hear of it
 
@@ -24,7 +24,8 @@ Sources: Sean, 2026-12-19 (this session); CANON A6, V1, M14, M21; `docs/story/CA
 ## The situation
 
 - PROPOSED: the mill is running when he arrives: the crusher, the belts, the ore cars. The noise covers steps and
-  shots for both sides. The Baron's men are loading powder; the shift's men are held or hiding.
+  shots for both sides. The Baron's men are loading powder; the shift's men are in among them, held, hiding or still at work, and not to
+  be killed (Sean, below).
 
 ## The ways to do it
 
@@ -60,5 +61,11 @@ Sources: Sean, 2026-12-19 (this session); CANON A6, V1, M14, M21; `docs/story/CA
 
 ## Open
 
-- Whether the miner fights beside him. Whether Harlan can die in the crusher, or wakes at the doctor's (A8).
-  Where it sits against the Magazine (the same powder, or what's left after it).
+- Where it sits against the Magazine (the same powder, or what's left after it).
+
+## Decided (Sean, 2026-12-19)
+
+- **The miners don't fight beside him:** "miners will just be npcs that you need to avoid killing". They are in
+  the mill and the mine while the fight goes on, and a dead miner is on the player.
+- **The crusher doesn't end the game:** Harlan wakes at the doctor's, as from any wound (A8).
+- **The hoist** is whatever the mission needs (above).
