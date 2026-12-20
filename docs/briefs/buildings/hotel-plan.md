@@ -670,22 +670,12 @@ Each is systemic (a thing in the world with a rule, never a one-off script), pro
    - *When someone meets it:* a step on it makes a creak heard on both floors (a sound the senses hear: sneaking up is harder); Hester steps over it without looking; the player learns to
    - *Lines:* "(the clerk, at night, not looking up) That you, Mr. Peck?"
    - *Fixed?* never: the Baron's man likes it where it is
-2. **The swing door that swings back** (dining). The serving pantry's swing door into the dining room swings back hard on its spring.
-   - *Who it bothers:* the waitress with a tray; a guest who follows her too close
-   - *When someone meets it:* someone a step behind a person going through takes the door (a push, take_push); a tray carried through drops its covers at a bad roll
-   - *Lines:* "Mind the door!" / "God dammit, Hester, that door!"
-   - *Fixed?* the spring is eased by the cook with a rag round it after a broken tray, and stiffens again in a week
-3. **The chandelier that weeps** (lobby). One of the lobby chandelier's four founts weeps oil at its collar: a dark spot grows on the carpet under it.
+2. **The chandelier that weeps** (lobby). One of the lobby chandelier's four founts weeps oil at its collar: a dark spot grows on the carpet under it.
    - *Who it bothers:* the maid who fills it; Hester
    - *When someone meets it:* a spittoon is set under it as a drip pan by the maid each morning; anyone who kicks it over leaves an oil mark on the carpet (FloorMarks) that burns if a lamp falls
    - *Lines:* "Who moved the pan?"
    - *Fixed?* once the chandelier is in the kit: its fount swapped when the freight brings one (weeks)
-4. **The skylight leaks** (grand_hall). The skylight's curb leaks when it rains: a bucket stands on the half landing in the wet.
-   - *Who it bothers:* everyone on the stair; the Baron's guests
-   - *When someone meets it:* a bucket placed on the landing when it rains by whoever's nearest staff; guests step round it; someone kicks it over and the runner's wet
-   - *Lines:* "Not on the runner!"
-   - *Fixed?* the tinsmith is sent for after a supper's guest complains; it leaks again the next storm
-5. **The proud board in the old wing** (corridor). A floorboard in the wing's upstairs corridor (Cornelius's old floor) stands a few centimetres proud.
+3. **The proud board in the old wing** (corridor). A floorboard in the wing's upstairs corridor (Cornelius's old floor) stands a few centimetres proud.
    - *Who it bothers:* the boarders in the back rooms, a drunk going to bed, the player if not looking
    - *When someone meets it:* a walker trips on it (a stumble), a drunk falls; the line names whoever keeps the house
    - *Lines:* "God dammit, Hester, fix your floor already!" / "Mrs. Rudd, that board again."

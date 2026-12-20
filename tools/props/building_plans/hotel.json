@@ -3416,18 +3416,6 @@
    "fixed": "never: the Baron's man likes it where it is"
   },
   {
-   "name": "The swing door that swings back",
-   "room": "dining",
-   "what": "The serving pantry's swing door into the dining room swings back hard on its spring.",
-   "who": "the waitress with a tray; a guest who follows her too close",
-   "meets": "someone a step behind a person going through takes the door (a push, take_push); a tray carried through drops its covers at a bad roll",
-   "lines": [
-    "Mind the door!",
-    "God dammit, Hester, that door!"
-   ],
-   "fixed": "the spring is eased by the cook with a rag round it after a broken tray, and stiffens again in a week"
-  },
-  {
    "name": "The chandelier that weeps",
    "room": "lobby",
    "what": "One of the lobby chandelier's four founts weeps oil at its collar: a dark spot grows on the carpet under it.",
@@ -3437,17 +3425,6 @@
     "Who moved the pan?"
    ],
    "fixed": "once the chandelier is in the kit: its fount swapped when the freight brings one (weeks)"
-  },
-  {
-   "name": "The skylight leaks",
-   "room": "grand_hall",
-   "what": "The skylight's curb leaks when it rains: a bucket stands on the half landing in the wet.",
-   "who": "everyone on the stair; the Baron's guests",
-   "meets": "a bucket placed on the landing when it rains by whoever's nearest staff; guests step round it; someone kicks it over and the runner's wet",
-   "lines": [
-    "Not on the runner!"
-   ],
-   "fixed": "the tinsmith is sent for after a supper's guest complains; it leaks again the next storm"
   },
   {
    "name": "The proud board in the old wing",
