@@ -120,3 +120,46 @@ fix that fakes nothing:** a cell's shadow mesh takes every resting prop's geomet
 has none), the prop's own meshes then drawn without casting until it leaves; the shadows stay exactly what they
 were. That's PropBatch's (art's `src/props/`), the next step (#2060's handover).
 
+
+## Props' shadows joined, #2105 (lavapipe, `render_valley.gd --cpu --draws --no-folk`; `--shadow-ab`)
+
+**What #2060 read wrong:** ChatGPT's `pbr:` pieces already joined PropBatch's cells (an opaque StandardMaterial3D
+joins). The census (`--draws`' "his casters by owner") of what of his cast on its own: the building's own boards
+(79 batches, `scan_wood`), kit props in library woods (22, `scan_wood`), glass and loose props' models (21: the mugs,
+razors, bottles, never in PropBatch), the dressing's StaticBatch (12), lamps' chimneys, mirrors. `scan_wood` warps
+each board in its vertex stage, in its batch's own space (its axes and origin): moved into a cell its shadow would
+change, so those stay as they are.
+
+**Done:** (1) PropBatch takes any resting prop's meshes: GlassProp and LooseProp join (once, on the frame they first
+find their footing, with the kit props: one build of the cell), an opaque part by its material, any other's shadow
+in the cell's shadow-only mesh, culled as its material culls, the prop's own mesh drawn without casting
+(`PropBatch.shadow_cull`: never where the material changes the shadow). In the barber's no part takes that last path
+(0: what doesn't join by its material is warped wood, glass or a mirror); his glass and loose props join by their
+materials. (2) RoomLight's window spots cast from `ALL_BUT_WALLS`, as the sun does: the far lamps' shadow meshes
+(each structure's and cell's) are copies of the batches, drawn again in every spot's pass.
+
+| View | Draws before (#2060 / this container) | After | Render CPU at Sean's, after (one run) |
+| --- | ---: | ---: | ---: |
+| front | 6,932 / 6,935 | 6,517 | 4.52, 4.15 (two runs), 3.98-4.24 (one process) |
+| street | 6,452 / - | 6,055 | 3.95 |
+| shop | 4,600 / - | 4,318 | 3.19-3.44 |
+
+**Run to run the render CPU moves ~0.4 ms here** (the same build: 4.52 and 4.15 on the front), and ~0.25 ms
+between two measures in one process, so a 400-draw cut (~0.2 ms by the barber's own share, 1.26 ms for ~2,460
+draws) doesn't show in one run. In one process (`--shadow-ab`, grain, shimmer and TAA off, 6 frames each): the
+front joined 3.98-4.24, the spots back on every layer 4.46 (+160 draws), the glass and loose props out of their
+cells too 4.78 (+480 draws; a little over the old code: leaving also releases them from StaticBatch).
+
+**The same pictures:** averaged frames in one process, inside (the shop, no clouds): two measures of one state
+differ at 5 pixels; the spots' mask at 28 and the glass and loose props' join at 13, all at the one flickering spot
+(44-46, 233) every pair shares. The front: only the clouds differ. (Every kit prop out of its cell, the join that
+was there before #2105, differs along the cases' counter edge on the right wall, 3,416 pixels: not looked into.)
+
+**What's left over 4.0 at Sean's:** the front, by ~0.2-0.5 (noise as wide). The next cut that fakes nothing is
+the building's own: its 79 `scan_wood` batches each cast in the sun's two splits and six window spots (~600 draws).
+Batches in one frame with the same warp dials (`warp_gain`, `joint_close`) could cast as one shadow-only mesh drawn
+with `scan_wood`'s own vertex stage (the warp the same), zeroed per member as PropBatch zeroes a prop. That's
+`Structure`'s batching (gameplay's file): with Sean's word (#2105's handover).
+
+Traps: a cell's build is ~250 ms for the barber's 50 props (headless): a prop joining late hitches (GlassProp joins
+once for that). Frames differ by grain and TAA: diff only averaged, grain-free frames in one process.
