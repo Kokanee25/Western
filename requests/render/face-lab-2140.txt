@@ -1,0 +1,4 @@
+# The face lab (#2140, tools/characters/face_lab/): the cast's MetaHuman under the real look and FSR2 at fixed framings and lights.
+@cast main
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/characters/face_lab/face_lab.gd -- '--out=$OUT' --size=1280x720 '--runs=before:;after:'
+@post 2140
