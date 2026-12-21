@@ -56,6 +56,8 @@ static var _voice := {}
 static var _cast := {}
 ## What Speech can't see itself, asked of who can: name -> Callable(want: Variant, speaker: Node, opts: Dictionary) -> bool.
 static var _sources := {}
+## What each man's been told outright (#2078, `knows`: a scene's cast knows its scene): person id -> {fact: true}.
+static var _told := {}
 
 
 static func data() -> Dictionary:
@@ -76,6 +78,7 @@ static func clear() -> void:
 	_voice.clear()
 	_cast.clear()
 	_sources.clear()
+	_told.clear()
 	said_log.clear()
 	refused.clear()
 	counts.clear()
@@ -90,6 +93,46 @@ static func settle() -> void:
 ## A fact Speech can't see for itself (`happening`, `quiet`): who knows it answers. One a name; the last wins.
 static func source(name: StringName, f: Callable) -> void:
 	_sources[name] = f
+
+
+## These men know these facts (#2078, `knows`): a scene tells its cast what it's about (Act.claim_cast), and
+## what happens in it (a death in front of them). Until `clear` (a fresh world: by then the town's news holds it).
+static func tell(men: Array, facts: Array) -> void:
+	for m: Variant in men:
+		var pid := _id_of(m as Node) if m is Node and is_instance_valid(m) else String(m) if m is String or m is StringName else ""
+		if pid == "":
+			continue
+		var mine: Dictionary = _told.get(pid, {})
+		_told[pid] = mine
+		for f: Variant in facts:
+			mine[String(f)] = true
+
+
+## Does he know `fact` (#2078: a man speaks only of what he could know)? Told outright (`tell`), else the town's
+## news (the `knows` source, ValleyFolk's: TownNews.knows, what he saw, heard or was told; #2082's rule for a death).
+## No news here (a lab with no town): nothing to know it by, so he does, as BodyStages.knows.
+static func knows(speaker: Node, fact: String) -> bool:
+	if speaker == null or not is_instance_valid(speaker):
+		return false
+	if (_told.get(_id_of(speaker), {}) as Dictionary).has(fact):
+		return true
+	var f: Variant = _sources.get(&"knows")
+	if f is Callable and (f as Callable).is_valid():
+		return bool((f as Callable).call(fact, speaker, {}))
+	return true
+
+
+## A line's `knows` as a list of facts, its `{n}` the key's n-th part ("dead.{1}" under "dead.townsman.fond":
+## "dead.townsman"), so one prefix entry in the data serves every man's line.
+static func knows_of(want: Variant, key: String) -> Array:
+	var out := []
+	for w: Variant in (want if want is Array else [want]):
+		var t := String(w)
+		for i in 4:
+			if t.contains("{%d}" % i):
+				t = t.replace("{%d}" % i, key.get_slice(".", i))
+		out.append(t)
+	return out
 
 
 ## A scene takes these men's voices until `release` (the hideout, the funeral: scenes with no SceneHold).
@@ -187,7 +230,8 @@ static func say(speaker: Node, text: String, opts: Dictionary = {}) -> bool:
 	if cut:
 		counts["cut"] = int(counts.get("cut", 0)) + 1
 	if keep_log:
-		said_log.append({"t": t, "who": _id_of(speaker), "key": key, "tier": tier, "text": text, "cut": cut, "wrong": why})
+		said_log.append({"t": t, "who": _id_of(speaker), "key": key, "tier": tier, "text": text, "cut": cut, "wrong": why,
+				"knows": _knows_in(key, opts)})
 	if opts.get("silent", false):  # (his own words, already on his own screen: only the director's count of them)
 		return true
 	var pinned: Object = null
@@ -327,9 +371,23 @@ static func _why_not(speaker: Node, tier: int, key: String, opts: Dictionary) ->
 	for k: String in needs:
 		if k == "awake" or k == "voice":
 			continue
+		if k == "knows":  # (the key's parts in it: `knows_of`)
+			for fact: String in knows_of(needs[k], key):
+				if not knows(speaker, fact):
+					return "needs:knows"
+			continue
 		if not _holds(k, needs[k], speaker, opts):
 			return "needs:" + k
 	return ""
+
+
+## The facts a line's `knows` asks (its key's and its own), for the log (SpeechWatch's `unknowing`).
+static func _knows_in(key: String, opts: Dictionary) -> Array:
+	var w: Variant = needs_of(key).get("knows")
+	var own: Variant = opts.get("needs")
+	if own is Dictionary and (own as Dictionary).has("knows"):
+		w = own.knows
+	return knows_of(w, key) if w != null else []
 
 
 ## Does `key` begin with one of the data's `list` (`cast_keeps`, `cuts`)?
@@ -382,6 +440,11 @@ static func _holds(k: String, want: Variant, speaker: Node, opts: Dictionary) ->
 			return any == bool(want)
 		"in_scene":  # he's a scene's himself
 			return in_scene(speaker) == bool(want)
+		"knows":  # (a wording's own: `true_wordings`; a line's is `_why_not`'s)
+			for fact: String in knows_of(want, String(opts.get("key", ""))):
+				if not knows(speaker, fact):
+					return false
+			return true
 		"fact":  # the story's: {key: value}; `true` for any value set; [values] one of them ("" not set)
 			for fk: String in (want as Dictionary):
 				var fv: Variant = (want as Dictionary)[fk]

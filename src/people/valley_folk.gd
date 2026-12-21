@@ -288,6 +288,7 @@ func _ready() -> void:
 	# What stops an exchange (#1293): a shot, your shout, one of its men saying something else.
 	Events.shot_fired.connect(_heard_shot)
 	Speech.source(&"quiet", speech_quiet)
+	Speech.source(&"knows", speech_knows)  # (#2078: what a man could know, from the town's news)
 	Events.shouted.connect(_heard_shout)
 	Events.spoke.connect(_heard_spoke)
 	room = SaloonRoom.new(self, data.get("room", {}))
@@ -663,6 +664,12 @@ var _shot_ran := -INF
 
 func speech_quiet(want: Variant, _speaker: Node, _opts: Dictionary) -> bool:
 	return _ran - _shot_ran >= float(want)
+
+## Speech's `knows` (#2078): what he saw, heard or was told, by the town's news. No news (a lab): he knows.
+func speech_knows(fact: Variant, speaker: Node, _opts: Dictionary) -> bool:
+	if news == null:
+		return true
+	return news.knows(StringName(Speech._id_of(speaker)), String(fact))
 
 func _heard_shout(who: Node, _kind: StringName) -> void:
 	daybook._heard_shout(who, _kind)

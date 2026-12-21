@@ -140,8 +140,14 @@ func test_at_night_the_barkeep_the_drinkers_and_the_card_table() -> void:
 	await physics_frames(90)
 	var f := _folk()
 	check_eq(_night_in().size(), 5, "all five in at nine (%s)" % f.report())
+	# (#2078: with the card table's chairs no longer holding the town, the evening's planned happening has
+	# begun at nine in some runs, a pester or a dispute at the bar; its named cast is rightly off his post.)
+	var held := _in_happening()
 	for id: StringName in [&"barkeep", &"miner", &"rancher", &"earl", &"drifter"]:
 		check(_man(id) != null and _man(id).is_inside_tree(), "%s in the world" % id)
+		if held.has(id):
+			check_eq(f.state.get(id), &"called", "%s in the happening that names him, held off his day" % id)
+			continue
 		check(_off_post(id) < 0.6, "%s at his post (%.2f m off)" % [id, _off_post(id)])
 		check(not _man(id).limp and _man(id).physiology.alive, "%s on his feet or in his seat, alive" % id)
 	# The barkeep behind the bar (on the far side from its customers), the drinkers before it.
@@ -161,7 +167,23 @@ func test_at_night_the_barkeep_the_drinkers_and_the_card_table() -> void:
 	# Each faces his way: the barkeep his customers, the drinkers the bar.
 	var fwd := func(id: StringName) -> Vector3: return -_man(id).global_basis.z
 	check(fwd.call(&"barkeep").dot(bar.global_basis.z) > 0.7, "the barkeep facing his customers")
-	check(fwd.call(&"miner").dot(bar.global_basis.z) < -0.7, "the miner facing the bar")
+	if not held.has(&"miner"):
+		check(fwd.call(&"miner").dot(bar.global_basis.z) < -0.7, "the miner facing the bar")
+
+
+## The men a running happening names (#993: a dispute's two, a pester's man and woman, a thief): each held
+## `called` off his day while it runs.
+func _in_happening() -> Dictionary:
+	var held := {}
+	var f := _folk()
+	if f.happen != null:
+		for e: Dictionary in f.happen.running:
+			for k: String in ["a", "b", "w", "thief"]:
+				if e.has(k):
+					held[StringName(String(e[k]))] = true
+			for pid: Variant in e.get("crowd", []):  # (a fight's crowd)
+				held[StringName(String(pid))] = true
+	return held
 
 
 ## #1230 (main red, build 5393): the ways into saloon B's bar room are each walkable straight (a man's
@@ -360,14 +382,7 @@ func _where_wrong(h: float) -> Array:
 	# A man in a small happening (#993: a dispute at the bar, a thief walked in) is rightly off his day, held
 	# `called` while it runs: its cast is planned from the run's random seed, so some runs have one at this hour
 	# (PR #1829's shard 4: the loudmouth in a dispute at 22:01 and 23:01).
-	var held := {}
-	if f.happen != null:
-		for e: Dictionary in f.happen.running:
-			for k: String in ["a", "b", "thief", "w"]:  # (`w`: the woman pestered at the bar, #2038)
-				if e.has(k):
-					held[StringName(String(e[k]))] = true
-			for pid: Variant in e.get("crowd", []):  # (a fight's crowd)
-				held[StringName(String(pid))] = true
+	var held := _in_happening()
 	for p: Dictionary in f.data.people:
 		if not p.has("day"):
 			continue

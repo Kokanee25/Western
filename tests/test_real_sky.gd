@@ -95,7 +95,8 @@ func test_real_sky_swaps_the_sky_and_lights_the_world() -> void:
 	sky.update(0.0)
 	var noon_e := dc.sun.light_energy
 	var noon_c := dc.sun.light_color
-	dc.set_time(18.2)
+	# (a low sun by the date's own sunset, 19:24 on day 1, #1832: at 18:12 the June sun's still well up)
+	dc.set_time(Calendar.sun_times(dc.day).y - 0.2)
 	await process_frames(2)
 	sky.update(0.0)
 	var low_c := dc.sun.light_color
