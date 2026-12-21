@@ -85,12 +85,15 @@ const VIEWS := {
 	"street_face": [Vector3(9.4, 2.4, -19.0), Vector3(9.4, 4.6, 0.0), 38.0, 15.0],
 	"street_side": [Vector3(9.4, 2.4, -19.0), Vector3(9.4, 4.6, 0.0), 38.0, 15.0],
 	"street_golden_face": [Vector3(9.4, 2.4, -19.0), Vector3(9.4, 4.6, 0.0), 38.0, 17.6],
+	# (#2126) a man with his hat on standing in the open street in the full afternoon sun (street_face
+	# caught a hatless man in the saloon's shaded doorway): moved out into a spot the sun reaches.
+	"street_sun": [Vector3(9.4, 2.4, -19.0), Vector3(9.4, 4.6, 0.0), 38.0, 14.5],
 }
 ## (#2108) a face view -> [where (bar: the barkeep, street: the man nearest the saloon's front on Main
 ## Street), the camera's angle round him from his front, degrees].
 const FACE_VIEWS := {"barman_face": ["bar", 12.0], "barman_left": ["bar", 40.0], "barman_right": ["bar", -40.0],
 	"barman_profile": ["bar", 75.0], "barman_day": ["bar", 12.0], "street_face": ["street", 12.0],
-	"street_side": ["street", 45.0], "street_golden_face": ["street", 25.0]}
+	"street_side": ["street", 45.0], "street_golden_face": ["street", 25.0], "street_sun": ["sun", 20.0]}
 ## The period grades by a variant's `grade` dial (#1746): 0 none, 1 A, 2 B, 3 C; 4 A dialled back (#1801).
 const GRADES := ["none", "remington", "albumen", "bierstadt", "remington_soft"]
 
@@ -436,12 +439,15 @@ func _shaft_line(building: Node3D) -> String:
 ## (#1746's man close up). False (and said) if no one stands within 12 m of it.
 func _frame_man(building: Node3D, cam: Camera3D, view := "") -> bool:
 	var face_only := FACE_VIEWS.has(view)
-	var street: bool = face_only and FACE_VIEWS[view][0] == "street"
+	if face_only and FACE_VIEWS[view][0] == "sun" and not _man_into_sun(building):
+		return false
+	var street: bool = face_only and FACE_VIEWS[view][0] in ["street", "sun"]
 	var mid := building.to_global(Vector3(9.4, 0.95, -8.0) if street else Vector3(5.0, 0.95, 6.0))
 	var best: Node3D = null
 	for n: Node in get_nodes_in_group(&"people"):
 		var p := n as Node3D
-		if p and p.is_visible_in_tree() and p.global_position.distance_to(mid) < (25.0 if street else 12.0):
+		if p and p.is_visible_in_tree() and p.global_position.distance_to(mid) < (25.0 if street else 12.0) \
+				and (FACE_VIEWS.get(view, [""])[0] != "sun" or p == _sun_man):
 			if street and p.name == &"Barkeep":
 				continue
 			if best == null or p.global_position.distance_to(mid) < best.global_position.distance_to(mid):
@@ -467,4 +473,71 @@ func _frame_man(building: Node3D, cam: Camera3D, view := "") -> bool:
 		cam.global_position = head + dir * 0.85 + Vector3(0, -0.22 if street else -0.38, 0)
 		cam.look_at(head - Vector3(0, 0.04, 0), Vector3.UP)
 	print("man_close: %s at %s" % [best.name, best.global_position])
+	return true
+
+
+## (#2126, street_sun) the man stood in the open street in full sun, his hat on: one of the townsfolk
+## near the saloon with a hat (and his beard, if any man near has both), moved out into the street
+## where a ray to the sun is clear of the buildings, turned to the sun, and held there (his mind
+## stilled, so the settle doesn't walk him back into the shade).
+var _sun_man: Node3D = null
+
+
+func _man_into_sun(building: Node3D) -> bool:
+	if _sun_man == null:
+		var best: Node3D = null
+		var best_score := -INF
+		var mid := building.to_global(Vector3(9.4, 0.95, -8.0))
+		for n: Node in get_nodes_in_group(&"people"):
+			var p := n as Node3D
+			if p == null or not p.is_visible_in_tree() or p.name == &"Barkeep" or p.global_position.distance_to(mid) > 40.0:
+				continue
+			var hat := false
+			var beard := false
+			var meshes: Dictionary = p.get(&"skin_meshes") if p.get(&"skin_meshes") is Dictionary else {}
+			for key: String in meshes:
+				var mi := meshes[key] as MeshInstance3D
+				if mi and mi.is_visible_in_tree():
+					hat = hat or key.begins_with("hat")
+					beard = beard or key.begins_with("beard")
+			if not hat or bool(p.get(&"hat_off")):
+				continue
+			var score := (10.0 if beard else 0.0) - p.global_position.distance_to(mid)
+			if score > best_score:
+				best_score = score
+				best = p
+		if best == null:
+			push_error("street_sun: no man with his hat on near the saloon (%s)" % ", ".join(get_nodes_in_group(&"people").map(
+					func(n: Node) -> String: return "%s %.0f m %s" % [n.name, (n as Node3D).global_position.distance_to(mid),
+					",".join((n.get(&"skin_meshes") as Dictionary).keys().filter(func(k: String) -> bool: return k.begins_with("hat")))])))
+			return false
+		_sun_man = best
+	var sun := get_first_node_in_group(&"day_cycle")
+	var light: DirectionalLight3D = sun.get(&"sun") if sun else null
+	var to_sun := light.global_basis.z.normalized() if light else Vector3(0.3, 0.8, -0.5).normalized()
+	var space := (building.get_world_3d() as World3D).direct_space_state
+	var spot := Vector3.INF
+	for i in 13:
+		var at := building.to_global(Vector3(9.4 + (i % 3 - 1) * 2.0, 0.0, -12.0 - float(i / 3) * 1.5))
+		var down := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 20.0, at + Vector3.DOWN * 20.0))
+		if down.is_empty():
+			continue
+		var ground: Vector3 = down.position
+		# Sun on his face and hat: nothing between his head and the sun.
+		var head := ground + Vector3.UP * 1.65
+		var q := PhysicsRayQueryParameters3D.create(head, head + to_sun * 200.0)
+		q.exclude = [_sun_man.get_rid()] if _sun_man is CollisionObject3D else []
+		if space.intersect_ray(q).is_empty():
+			spot = ground
+			break
+	if spot == Vector3.INF:
+		push_error("street_sun: no spot in the street the sun reaches")
+		return false
+	_sun_man.global_position = spot
+	var flat := Vector3(to_sun.x, 0.0, to_sun.z)
+	_sun_man.call(&"face", spot + (flat.normalized() if flat.length() > 0.01 else Vector3.FORWARD) * 5.0)
+	_sun_man.call(&"set_pose", &"stand")
+	_sun_man.call(&"_apply_pose", 0.0, true)
+	_sun_man.process_mode = Node.PROCESS_MODE_DISABLED
+	print("street_sun: %s in the sun at %s" % [_sun_man.name, spot])
 	return true

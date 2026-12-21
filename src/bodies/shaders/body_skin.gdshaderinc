@@ -44,6 +44,10 @@ uniform float iris_depth = 0.035;
 uniform float lid_shadow = 0.75;
 uniform float rim_gloss = 1.0;
 uniform float eye_normal = 0.4;
+// (#2126) the cornea's tear film (the clearcoat) and the sclera's sheen under it.
+uniform float cornea_coat = 0.4;
+uniform float cornea_roughness = 0.08;
+uniform float sclera_roughness = 0.1;
 #endif
 #ifdef MH_GROOM
 uniform sampler2D flow_tex : hint_default_white, filter_linear_mipmap;
@@ -53,6 +57,14 @@ uniform float groom_specular = 0.25;
 uniform float groom_roughness = 0.55;
 // Coverage × this, so a card's strands thinned by the mipmaps still read at their density.
 uniform float groom_density = 1.0;
+// (#2126) The strands' coverage read this many mip levels softer (+) or sharper (-) than the
+// screen asks: his cards' strands are solid, even-width texels (the beard's: 87% clear, 11% solid),
+// which drawn as they are cut a hard edge; softer, each strand and the outline fall off over a pixel
+// or two. 0 (none) by default: HumanBody.mh_groom_soften says what was tried.
+uniform float groom_soften = 0.0;
+// Cards seen edge-on fade out below this |N·V| (a card's strands seen along their plane drew as
+// one solid line: the beard's outline at his jaw and cheek); 0 = none.
+uniform float groom_edge = 0.0;
 #endif
 
 uniform sampler2D albedo_tex : source_color, GRID_FILTER, repeat_enable;
@@ -320,7 +332,10 @@ void fragment() {
 	}
 #ifdef MH_GROOM
 	// The strands' coverage blended (soft, no speckle), its dense core in the depth prepass.
-	ALPHA = clamp(texture(albedo_tex, tuv).a * groom_density, 0.0, 1.0);
+	ALPHA = clamp(texture(albedo_tex, tuv, groom_soften).a * groom_density, 0.0, 1.0);
+	if (groom_edge > 0.0) {
+		ALPHA *= smoothstep(0.0, groom_edge, abs(dot(normalize(NORMAL), VIEW)));
+	}
 #else
 	if (alpha_cut > 0.0 && texture(albedo_tex, tuv).a < alpha_cut) {
 		discard;
@@ -352,10 +367,11 @@ void fragment() {
 #endif
 #ifdef MH_EYE
 	// Wet, not a mirror (a mirror-smooth cornea's highlight blew white under a near lamp: the Studio).
-	ROUGHNESS = mix(0.1, 0.08, COLOR.g);
+	// The sclera under the tear film and the cornea's clearcoat are dials (#2126, HumanBody.mh_eye).
+	ROUGHNESS = mix(sclera_roughness, sclera_roughness * 0.8, COLOR.g);
 	SPECULAR = mix(0.4, 0.6, COLOR.g * rim_gloss);
-	CLEARCOAT = 0.4;
-	CLEARCOAT_ROUGHNESS = 0.08;
+	CLEARCOAT = cornea_coat;
+	CLEARCOAT_ROUGHNESS = cornea_roughness;
 	if (has_normal) {
 		vec3 ne = texture(normal_tex, tuv).xyz * 2.0 - 1.0;
 		ne.xy *= eye_normal * (1.0 - iris);
