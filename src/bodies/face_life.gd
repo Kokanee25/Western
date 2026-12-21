@@ -194,7 +194,10 @@ func _express(goal: Array, delta: float) -> void:
 		var ids: Array = _index[f]
 		for i in ids.size():
 			if ids[i] >= 0:
-				_faces[f].set_blend_shape_value(ids[i], clampf(_w[i], 0.0, 1.0))
+				var w := clampf(_w[i], 0.0, 1.0)
+				# (A face at rest isn't set again: a ten-thousandth of a shape is nothing to see, #2145.)
+				if absf(_faces[f].get_blend_shape_value(ids[i]) - w) > 0.0001:
+					_faces[f].set_blend_shape_value(ids[i], w)
 
 
 ## A line's tone on his face this tick (shape -> 0..1; see `_tone`). Call it every tick it's wanted.

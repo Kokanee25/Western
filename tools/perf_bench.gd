@@ -352,10 +352,10 @@ func _measure(n: int) -> Dictionary:
 	var i := 0
 	while (Engine.get_physics_frames() - ticks0 < n) if by_ticks else i < n:
 		await process_frame
+		var now := Time.get_ticks_usec()
 		# Never rolled while it measures: the systems are the whole run's mean (with the default
 		# second, they were only the last second's).
 		prof.frame(1 << 30, 1e9)
-		var now := Time.get_ticks_usec()
 		times.append((now - last) / 1000.0)
 		if spikes > 0.0:
 			# What each system took in this frame, for frames over the limit.
@@ -368,7 +368,6 @@ func _measure(n: int) -> Dictionary:
 						parts.append("%s %.1f" % [k, d])
 				print("   spike: frame %d %.1f ms: %s" % [i, (now - last) / 1000.0, ", ".join(parts)])
 			before = sums
-		last = now
 		i += 1
 		mon.draw_calls += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME) / n
 		mon.objects_in_frame += Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME) / n
@@ -381,6 +380,8 @@ func _measure(n: int) -> Dictionary:
 		if vp_rid.is_valid():
 			mon.render_cpu_ms += RenderingServer.viewport_get_measured_render_time_cpu(vp_rid) / n
 			mon.render_gpu_ms += RenderingServer.viewport_get_measured_render_time_gpu(vp_rid) / n
+		# The next frame from here: this loop's own bookkeeping (~0.4 ms here) isn't the game's (#2145).
+		last = Time.get_ticks_usec()
 	if by_ticks:  # the sums above were over n; there were i frames
 		for k in mon:
 			mon[k] *= float(n) / maxf(i, 1)

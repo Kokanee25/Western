@@ -135,7 +135,7 @@ func _physics_process(delta: float) -> void:
 	Prof.stop(&"people_skeleton", tr)
 	# What you hear of them (C6, #1375): their steps, guns and falls, this tick's.
 	var ts := Prof.start()
-	MenSounds.tick(men)
+	MenSounds.tick(men, due)  # (a man left out of this tick hasn't moved, drawn or fallen: nothing of his to hear, #2145)
 	Prof.stop(&"men_sounds", ts)
 
 
@@ -217,6 +217,7 @@ func _bands(men: Array, delta: float) -> Array[HumanBody]:
 	var tn := _tuning
 	var live: Array[HumanBody] = []
 	var calm: Array[bool] = []
+	var hands := PackedByteArray()  # (not calm only for what his hands are at: he slows while you can't see them)
 	var hot: PackedVector3Array = [player.global_position]
 	var near2 := tn.near_m * tn.near_m
 	for man: HumanBody in men:
@@ -225,6 +226,7 @@ func _bands(men: Array, delta: float) -> Array[HumanBody]:
 		live.append(man)
 		var c := man.can_slow()
 		calm.append(c)
+		hands.append(1 if not c and man.can_slow_unseen() else 0)
 		if not c and man.in_trouble():
 			hot.append(man.global_position)  # near trouble is near (a man at a chore or a corpse isn't trouble)
 	var cam := player.get(&"camera") as Camera3D  # the player's (a lab's stand-in may carry one)
@@ -240,14 +242,15 @@ func _bands(men: Array, delta: float) -> Array[HumanBody]:
 		var drawn := cam.get_viewport().get_camera_3d()
 		if drawn != null and drawn != cam and drawn.is_inside_tree():
 			view = drawn
+	var planes: Array[Plane] = view.get_frustum() if view != null else ([] as Array[Plane])
 	if sighted:
 		var ts := Prof.start()
-		_sight(live, calm, player, view, tn)
+		_sight(live, calm, hands, player, view, tn)
 		Prof.stop(&"people_sight", ts)
 	var heard2 := tn.heard_m * tn.heard_m
 	var hold := int(ceil(tn.seen_hold_s * Engine.physics_ticks_per_second))
 	var edges := [tn.near_m, tn.far_m]
-	var every := [1, tn.middle_every, tn.far_every, tn.rest_every]
+	var every := [1, tn.middle_every, tn.far_every, tn.rest_every, tn.idle_every]
 	var runs := PackedInt32Array()
 	runs.resize(live.size())
 	var whys: Array[StringName] = []
@@ -290,6 +293,12 @@ func _bands(men: Array, delta: float) -> Array[HumanBody]:
 			if Prof.on and run < 2:
 				Prof.count(&"n_unseen")
 			run = 2
+		# His hands at a glass, a deck or the keys, and you can't see them (#2145): the middle band.
+		elif sighted and hands[i] == 1 and not man.woken and near_hot == 0 and trouble2 > near2 and _ticks - man.seen_tick > hold:
+			unseen = true
+			run = maxi(b, 1)
+			if Prof.on:
+				Prof.count(&"n_unseen_hands")
 		# At rest (#1486): limp and lying still, he ticks only now and then till something touches him.
 		var still := not calm[i] and man.limp and man.can_rest()
 		man.rest_still = man.rest_still + 1 if still else 0  # (counted with the switch off too: the A/B's blocks)
@@ -308,7 +317,7 @@ func _bands(men: Array, delta: float) -> Array[HumanBody]:
 			if aimed and to.length_squared() > 1e-6 and cam_fwd.dot(to.normalized()) > cone:
 				run = 0  # where the gun points (through a wall too: a ball goes through boards)
 				why = &"n_full_aimed"
-			elif run > 0 and not unseen and tn.seen_nearer and (run < 2 or tn.seen_nearer_far) and view.is_position_in_frustum(chest):
+			elif run > 0 and not unseen and tn.seen_nearer and (run < 2 or tn.seen_nearer_far) and _in_view(planes, chest, 0.0):
 				run -= 1
 				why = &"n_full_seen"
 		runs[i] = run
@@ -322,7 +331,16 @@ func _bands(men: Array, delta: float) -> Array[HumanBody]:
 	var capped := PackedByteArray()  # (1: the cap dropped him; 2: to every 4th)
 	capped.resize(live.size())
 	if cap_on and tn.full_cap > 0:
-		_cap(live, calm, runs, whys, dists, near_trouble, woke, view, tn, capped)  # (its time is in `people_bands`)
+		_cap(live, calm, runs, whys, dists, near_trouble, woke, view, planes, tn, capped)  # (its time is in `people_bands`)
+	if sighted and tn.idle_every > tn.far_every:
+		# Out of your sight with nothing on (#2145): every 8th. His senses look as often as at every 4th
+		# (Senses.OFTEN), and a noise or your turning to him has him back the next tick.
+		for i in live.size():
+			if runs[i] == 2 and calm[i] and woke[i] == 0 and near_trouble[i] == 0 \
+					and _ticks - live[i].seen_tick > hold and live[i].can_idle():
+				runs[i] = 4
+				if Prof.on:
+					Prof.count(&"n_idle")
 	if Prof.on and tn.far_every == 4:
 		_count_phases(live, every, runs)
 	for i in live.size():
@@ -331,7 +349,7 @@ func _bands(men: Array, delta: float) -> Array[HumanBody]:
 		if Prof.on:
 			_count_why(man, run, calm[i], woke[i] == 1, man.tick_band, hots[i], whys[i])
 		var n: int = every[run]
-		var own := cap_stagger and (capped[i] > 0 or n == tn.far_every)
+		var own := cap_stagger and (capped[i] > 0 or n == tn.far_every or n == tn.idle_every)
 		if not own or n != man.tick_every:
 			man.tick_phase = -1
 		if own and man.tick_phase < 0:
@@ -373,7 +391,7 @@ const _DUE4: Array[StringName] = [&"n_due4_0", &"n_due4_1", &"n_due4_2", &"n_due
 ## nearest first (or seen within `seen_hold_s`), then the rest nearest first; a man full last tick ranks
 ## `cap_margin_m` nearer, so two men at one distance don't swap every tick. Past the cap, one tier down.
 func _cap(live: Array[HumanBody], calm: Array[bool], runs: PackedInt32Array, whys: Array[StringName],
-		dists: PackedFloat32Array, near_trouble: PackedByteArray, woke: PackedByteArray, view: Camera3D,
+		dists: PackedFloat32Array, near_trouble: PackedByteArray, woke: PackedByteArray, view: Camera3D, planes: Array[Plane],
 		tn: PeopleTickTuning, capped: PackedByteArray) -> void:
 	var must := 0
 	var keys: Array[Vector2] = []  # (score, index)
@@ -396,11 +414,15 @@ func _cap(live: Array[HumanBody], calm: Array[bool], runs: PackedInt32Array, why
 			rank = 0
 		elif near_trouble[i] == 1 or _hurt(man):
 			rank = 1
-		elif _ticks - man.seen_tick <= hold or (view != null and view.is_position_in_frustum(man.global_position + Vector3.UP * 1.3)):
+		elif _ticks - man.seen_tick <= hold or (view != null and _in_view(planes, man.global_position + Vector3.UP * 1.3, 0.0)):
 			rank = 2
 		var d := dists[i] - (tn.cap_margin_m if man.tick_every == 1 else 0.0)
 		keys[k].x = rank * 100000.0 + maxf(d, 0.0)
 	keys.sort()  # (by score, then index: the same order every run)
+	# Out of your view (rank 3) no one takes a full place while the cap bites (#2145): the places are for
+	# the men you'd see.
+	while room > 0 and keys[room - 1].x >= 300000.0:
+		room -= 1
 	# Past the cap (step 13): the first `cap_middle` of those you'd notice (ranks 0-2) every 2nd, ranked
 	# again with the margin going to whoever ticked every 2nd last tick; the rest, and everyone out of
 	# view (rank 3), every 4th.
@@ -435,7 +457,7 @@ func _fewest_phase(live: Array[HumanBody], every: Array, runs: PackedInt32Array,
 		if every[runs[i]] != n:
 			continue
 		var man := live[i]
-		if man.tick_phase >= 0 and man.tick_every == n or capped[i] == 0 and n != far_every:
+		if man.tick_phase >= 0 and man.tick_every == n or capped[i] == 0 and n < far_every:
 			due[(_ticks + (man.tick_index if man.tick_phase < 0 else man.tick_phase)) % n] += 1
 	var best := 0
 	for f in n:
@@ -476,7 +498,7 @@ static var _asked: Array[HumanBody] = []
 ## and every `sight_every`th tick for one in it, all in one batch (`Sight.lines`). The rest (in
 ## trouble, woken, down) are taken as seen: they tick by their distance anyway, and when one calms
 ## down he's held seen `seen_hold_s` before he may drop to far.
-func _sight(live: Array[HumanBody], calm: Array[bool], player: Node3D, cam: Camera3D, tn: PeopleTickTuning) -> void:
+func _sight(live: Array[HumanBody], calm: Array[bool], hands: PackedByteArray, player: Node3D, cam: Camera3D, tn: PeopleTickTuning) -> void:
 	var planes := cam.get_frustum()
 	var cam_at := cam.global_position
 	var me := player.global_position
@@ -490,7 +512,7 @@ func _sight(live: Array[HumanBody], calm: Array[bool], player: Node3D, cam: Came
 	_asked.clear()
 	for i in live.size():
 		var man := live[i]
-		if not calm[i] or man.woken:
+		if (not calm[i] and hands[i] == 0) or man.woken:
 			man.seen_tick = _ticks
 			man.sight_view = false
 			continue

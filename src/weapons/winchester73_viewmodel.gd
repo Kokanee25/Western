@@ -478,6 +478,9 @@ func _on_ejected(round_state: int) -> void:
 func _animate(delta: float) -> void:
 	_draw = move_toward(_draw, 1.0 if drawn else 0.0, delta / tuning.draw_time)
 	visible = _draw > 0.02
+	if _put_by(delta):
+		_animate_camera(delta, tuning.aim_fov)
+		return
 	var loading := _loading()
 	var pose := Pose.LOADING if loading else (Pose.AIM if aiming else Pose.HIP)
 	var target_pos: Vector3 = [_hip_pos, _aim_pos, _loading_pos][pose]

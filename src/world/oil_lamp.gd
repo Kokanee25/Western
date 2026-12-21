@@ -74,15 +74,20 @@ var _flame: MeshInstance3D
 var _chimney: MeshInstance3D
 var _flame_material: StandardMaterial3D
 var _time := 0.0
-## With the render thread (Settings.render_thread) every write to the light wakes that thread
-## and waits on its queue's lock: the flicker, a write a lamp a frame, was 0.2 -> 1.0 ms a frame
-## in the lab's saloon fight. Then each lamp writes it every third frame (lamps staggered); the
-## flicker is a few hertz, so 20 writes a second draw the same. Without the thread, every frame.
-const THREAD_FLICKER_FRAMES := 3
+## Each lit lamp writes its light every third frame, the lamps in turn (RoomLight's bounces with them): the
+## flicker is a few hertz, so 20 writes a second draw the same. (With the render thread every write
+## wakes that thread and waits on its queue's lock: a write a lamp a frame was 0.2 -> 1.0 ms in the
+## lab's saloon fight; without it, the valley's 137 at night were 0.2 ms of script, #2145.)
+const FLICKER_FRAMES := 3
+static var _turns := 0
+var _turn := 0
+var _owed := 0.0
 
 
 func _ready() -> void:
 	_build()
+	_turns += 1
+	_turn = _turns
 	add_to_group(&"oil_lamps")  # SightLight: the light people are seen by
 	Events.hour_changed.connect(_on_hour_changed)
 	var clock := get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
@@ -97,6 +102,7 @@ func should_be_lit(hour: int) -> bool:
 
 func set_lit(on: bool) -> void:
 	lit = on
+	set_process(on)
 	_light.visible = on
 	if _chimney:
 		# Its material's lit or unlit twin (one material a kind, not an instance uniform: #1260).
@@ -123,8 +129,12 @@ func hitbox_rid() -> RID:
 
 
 func _process(delta: float) -> void:
+	_owed += delta
+	if (Engine.get_process_frames() + _turn) % FLICKER_FRAMES != 0:
+		return
 	var t := Prof.start()
-	_process_step(delta)
+	_process_step(_owed)
+	_owed = 0.0
 	Prof.stop(&"lamps", t)
 
 
@@ -137,8 +147,6 @@ func _process_step(delta: float) -> void:
 			_shadow_check = SHADOW_CHECK
 			_shadow_for_distance()
 	_time += delta
-	if Settings.render_thread and (Engine.get_process_frames() + get_instance_id()) % THREAD_FLICKER_FRAMES != 0:
-		return
 	var flicker := 1.0 + sin(_time * 7.3) * 0.04 + sin(_time * 13.1 + 1.7) * 0.03
 	_light.light_energy = energy * flicker
 

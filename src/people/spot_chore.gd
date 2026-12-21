@@ -142,6 +142,11 @@ func lets_slow() -> bool:
 	return not _hands or _reaches_still()
 
 
+## What his hands move is only drawn (a glass, a tool, a sack): out of your sight he may slow (#2145).
+func lets_slow_unseen() -> bool:
+	return true
+
+
 ## This tick's reaches the same as the tick before's: each [side, at, n, k] (world).
 var _reach_now: Array = []
 var _reach_was: Array = []

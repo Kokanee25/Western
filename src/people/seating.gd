@@ -18,16 +18,19 @@ const ARRIVE := 0.9
 static func free_chair_near(tree: SceneTree, at: Vector3, radius := NEAR, who: Node = null) -> KitProp:
 	var best: KitProp = null
 	var best_d := radius
-	for s: Node in tree.get_nodes_in_group(&"structures"):
+	# (The kit's seats alone, `kit_seats`: every structure in the valley was asked, 1 ms a look, and
+	# PlayerSeat looks every tick, #2145. How near first: the rest is asked only of a chair that could win.)
+	for s: Node in tree.get_nodes_in_group(&"kit_seats"):
 		var kp := s as KitProp
-		if kp == null or kp.loose or kp.seated != null or not kp.definition.has("seat") or not kp.is_inside_tree():
+		if kp == null or not kp.is_inside_tree():
+			continue
+		var d := kp.seat_position().distance_to(at)
+		if d >= best_d or kp.loose or kp.seated != null:
 			continue
 		if who != null and not SceneHold.live.is_empty() and SceneHold.chair_held(kp, who):
 			continue
-		var d := kp.seat_position().distance_to(at)
-		if d < best_d:
-			best = kp
-			best_d = d
+		best = kp
+		best_d = d
 	return best
 
 

@@ -369,11 +369,24 @@ func post_of(p: Dictionary) -> Array:
 
 # --- The people ------------------------------------------------------------------------------
 
+## Each man's row by his id (#2145: the whole list was walked at every ask, several a frame), made again
+## when the list is another or has grown or shrunk.
+var _by_id := {}
+var _by_id_of: Array = []
+var _by_id_n := -1
+
+
 func _person(id: StringName) -> Dictionary:
-	for p: Dictionary in vf.data.people:
-		if StringName(p.id) == id:
-			return p
-	return {}
+	var all: Array = vf.data.people
+	if _by_id_n != all.size() or not is_same(all, _by_id_of):
+		_by_id.clear()
+		_by_id_of = all
+		_by_id_n = all.size()
+		for p: Dictionary in all:
+			var key := StringName(p.id)
+			if not _by_id.has(key):
+				_by_id[key] = p
+	return _by_id.get(id, {})
 
 
 static func _colour(a: Array) -> Color:

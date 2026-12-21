@@ -259,6 +259,18 @@ func is_put_away() -> bool:
 	return _draw <= 0.02
 
 
+## How long it's been put away, out of sight (s), and past this its springs have settled.
+var _away_s := 0.0
+const AWAY_SETTLED_S := 1.0
+
+
+## Put away and settled (#2145): nothing of it to see, sway or pose till it's drawn again, only the camera
+## it moves while it's the gun chosen (`_animate_camera`). Asked each frame once `visible` is set.
+func _put_by(delta: float) -> bool:
+	_away_s = 0.0 if visible or drawn else _away_s + delta
+	return _away_s > AWAY_SETTLED_S
+
+
 func _physics_process(_delta: float) -> void:
 	for f in _due:
 		f.call()

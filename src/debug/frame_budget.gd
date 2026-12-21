@@ -17,7 +17,7 @@ extends Resource
 ## part -> Prof systems (timer names) summed into it; anything not listed is "else".
 @export var parts := {
 	&"people": [&"people_body", &"people_skeleton", &"senses", &"outlaw_brain", &"civilian_brain",
-			&"player", &"town_life", &"valley_folk", &"blood", &"cloth", &"mop", &"faces", &"people_prep", &"people_pose_native", &"people_bands", &"people_sight",
+			&"player", &"town_life", &"valley_folk", &"blood", &"cloth", &"mop", &"faces", &"people_prep", &"people_pose_native", &"people_bands",
 			&"card_game", &"saloon_room", &"band", &"garment", &"glove_handoff", &"hostage_brain", &"men_sounds"],
 	&"structures": [&"structures", &"voxels", &"ballistics", &"floor_marks", &"rubble_rest", &"spawn_queue", &"settle_queue",
 			&"shadow_set", &"kit_blast", &"kit_balance"],
@@ -29,8 +29,9 @@ extends Resource
 ## own tick, #434). By prefix, and by name; `people_prep_sum` is the workers' summed time.
 @export var inside_prefixes: Array[String] = ["fire_", "smoke_", "blast_", "cut_", "settle_", "bu_", "analysis_", "rr_"]
 ## (#1323: the train's own steps are inside `train`; `sight_sync` inside whichever system asks Sight first
-## in a tick. Each was counted again in "else". #1439: `people_grid`, the shared list, inside the first look's `senses`.)
-@export var inside: Array[StringName] = [&"lines_senses", &"people_grid", &"civ_fire_look", &"people_prep_sum", &"card_say",
+## in a tick. Each was counted again in "else". #1439: `people_grid`, the shared list, inside the first look's `senses`.
+## #2145: `people_sight`, inside `people_bands`, was in people twice.)
+@export var inside: Array[StringName] = [&"lines_senses", &"people_sight", &"people_grid", &"civ_fire_look", &"people_prep_sum", &"card_say",
 		&"train_strike", &"train_carry", &"train_bridge", &"train_lookout", &"train_rails", &"sight_sync"]
 ## The hard rooms' head count (#1781, sixty-people step 19; Sean's F on #1773): the most people the town may have
 ## in one hall at once (by the book's hall: a block's `in` or its spot's `hall`), and in the valley, where a

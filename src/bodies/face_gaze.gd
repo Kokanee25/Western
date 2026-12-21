@@ -155,7 +155,9 @@ func step(delta: float) -> void:
 		var ids: Array = _index[f]
 		for k in SHAPES.size():
 			if ids[k] >= 0 and (k < 4 or blinks):
-				_faces[f].set_blend_shape_value(ids[k], clampf(w[k], 0.0, 1.0))
+				var v := clampf(w[k], 0.0, 1.0)
+				if absf(_faces[f].get_blend_shape_value(ids[k]) - v) > 0.0001:  # (as FaceLife's, #2145)
+					_faces[f].set_blend_shape_value(ids[k], v)
 
 
 ## A blink now (a start, a fright), unless one is under way.

@@ -883,6 +883,23 @@ func can_slow() -> bool:
 	return slow_reason() == &""
 
 
+## Kept from slowing by nothing but a chore of his hands' that only shows (`lets_slow_unseen`: a glass,
+## a deck of cards, the fiddle, the keys): out of your sight he may (#2145).
+func can_slow_unseen() -> bool:
+	return slow_reason() == &"chore" and chore.has_method(&"lets_slow_unseen") and bool(chore.call(&"lets_slow_unseen"))
+
+
+## Nothing on (HumanBody.can_idle, #2145): calm where he should be, no chore but his seat, no one he's
+## showing something to, no line in his mouth.
+func can_idle() -> bool:
+	if mood != Mood.CALM or not bit.is_empty() or not showing.is_empty() or not _home_route.is_empty() or _home_ask != null:
+		return false
+	if chore != null and not chore is SitChore and chore.call(&"busy"):
+		return false
+	var sp := body.get_node_or_null(^"FaceSpeech") as FaceSpeech
+	return sp == null or not sp.speaking()
+
+
 const MOOD_NAMES: Array[StringName] = [&"calm", &"shaken", &"hands_up", &"cowering", &"down", &"dead", &"fleeing",
 		&"alarmed", &"watching", &"running"]
 
@@ -890,7 +907,7 @@ const MOOD_NAMES: Array[StringName] = [&"calm", &"shaken", &"hands_up", &"coweri
 ## Why he can't slow (the first of `can_slow`'s rules he fails; &"" when he can): for PeopleTick's
 ## counts (#495).
 func slow_reason() -> StringName:
-	if mood not in [Mood.CALM, Mood.SHAKEN, Mood.COWERING, Mood.WATCHING]:
+	if mood != Mood.CALM and mood != Mood.SHAKEN and mood != Mood.COWERING and mood != Mood.WATCHING:
 		return MOOD_NAMES[mood]
 	if reaction != null and reaction.moving():
 		return &"route"
