@@ -45,9 +45,9 @@ uniform float lid_shadow = 0.75;
 uniform float rim_gloss = 1.0;
 uniform float eye_normal = 0.4;
 // (#2126) the cornea's tear film (the clearcoat) and the sclera's sheen under it.
-uniform float cornea_coat = 1.0;
-uniform float cornea_roughness = 0.03;
-uniform float sclera_roughness = 0.07;
+uniform float cornea_coat = 0.4;
+uniform float cornea_roughness = 0.08;
+uniform float sclera_roughness = 0.1;
 #endif
 #ifdef MH_GROOM
 uniform sampler2D flow_tex : hint_default_white, filter_linear_mipmap;
@@ -59,9 +59,8 @@ uniform float groom_roughness = 0.55;
 uniform float groom_density = 1.0;
 // (#2126) The strands' coverage read this many mip levels softer (+) or sharper (-) than the
 // screen asks: his cards' strands are solid, even-width texels (the beard's: 87% clear, 11% solid),
-// which drawn as they are cut a hard edge and went into the depth prepass as wire; softer, each
-// strand and the beard's outline fall off over a pixel or two as fine hair does. The brows (thin
-// strands on the skin) go sharper, so they read as hairs and not a smudge.
+// which drawn as they are cut a hard edge; softer, each strand and the outline fall off over a pixel
+// or two. 0 (none) by default: HumanBody.mh_groom_soften says what was tried.
 uniform float groom_soften = 0.0;
 // Cards seen edge-on fade out below this |N·V| (a card's strands seen along their plane drew as
 // one solid line: the beard's outline at his jaw and cheek); 0 = none.
@@ -367,13 +366,8 @@ void fragment() {
 	SSS_TRANSMITTANCE_BOOST = trans_boost * smoothstep(1.4, 2.2, reach);
 #endif
 #ifdef MH_EYE
-	// Two layers, as an eye is (#2126): the sclera and iris under the tear film, wet and sharp
-	// (brighter at the tear line's rim), and the cornea over them as the clearcoat:
-	// mirror-smooth, at its own Fresnel (Godot's clearcoat: F0 0.04 × a quarter of CLEARCOAT, the
-	// film's ~0.02-0.03), on the eyeball's own round shape (the clearcoat takes the geometry's normal,
-	// not the veins' map). So every lamp and the lit room, through the reflection probe, sits on it
-	// as a small sharp catchlight where the eye's curve turns it to the camera: the scene's own light,
-	// never a painted dot. (A mirror-smooth base layer instead blew white under a near lamp: the Studio.)
+	// Wet, not a mirror (a mirror-smooth cornea's highlight blew white under a near lamp: the Studio).
+	// The sclera under the tear film and the cornea's clearcoat are dials (#2126, HumanBody.mh_eye).
 	ROUGHNESS = mix(sclera_roughness, sclera_roughness * 0.8, COLOR.g);
 	SPECULAR = mix(0.4, 0.6, COLOR.g * rim_gloss);
 	CLEARCOAT = cornea_coat;
