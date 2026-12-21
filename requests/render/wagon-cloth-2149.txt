@@ -1,0 +1,2 @@
+# Views on the GPU: wagon_golden_backlit
+@shots $OUT/shots --only=wagon_golden_backlit --fresh --views=res://experiments/prop_lab/covered_wagon/views.json
