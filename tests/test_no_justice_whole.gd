@@ -236,7 +236,7 @@ func _the_trail(h: NoJusticeHideout) -> bool:
 func _open_fire(h: NoJusticeHideout) -> void:
 	var p := _player()
 	await _walk_to(h.spot(h.data.watch))
-	await wait_until(func() -> bool: return _lines_of("joe").has("How do you want it? Creep in, or shoot from here?") or h.alarm_t >= 0.0, _frames(40))
+	await wait_until(func() -> bool: return _lines_of("joe").has("You have the badge. Walk in with me. Slow. Let them see it.") or h.alarm_t >= 0.0, _frames(40))
 	# Down toward their fire to open it, unless they've seen you first (then straight back: CI's run
 	# walked on into five guns and went down before a shot).
 	await _walk_to(h.spot([-26.0, -6.0]), 0.4, 60.0, func() -> bool: return h.alarm_t >= 0.0)
@@ -264,7 +264,7 @@ func _the_fight(h: NoJusticeHideout, kett_out := false) -> NoJusticeCabin:
 	if kett_out:
 		var p := _player()
 		await _walk_to(h.spot(h.data.watch))
-		await wait_until(func() -> bool: return _lines_of("joe").has("How do you want it? Creep in, or shoot from here?") or h.alarm_t >= 0.0, _frames(40))
+		await wait_until(func() -> bool: return _lines_of("joe").has("You have the badge. Walk in with me. Slow. Let them see it.") or h.alarm_t >= 0.0, _frames(40))
 		# Down toward their fire till they see you, then at him as he breaks for the shack.
 		await _walk_to(h.spot([-22.0, -5.0]), 0.4, 60.0, func() -> bool: return h.alarm_t >= 0.0)
 		# Till he's down outside (or barred in). Shooting him again where he lies held you up in the open

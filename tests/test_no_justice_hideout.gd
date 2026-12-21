@@ -142,17 +142,17 @@ func test_from_the_camps_trail_the_ride_to_the_slope_above_the_hideout() -> void
 	check(_lines_of("joe").has("When we have him, don't watch."), "Joe's warning")
 
 
-func test_on_the_slope_joe_counts_them_and_asks_how() -> void:
+func test_on_the_slope_joe_counts_them_and_has_you_walk_in() -> void:
 	var m := await _start({"arrive": true})
 	if m == null:
 		return
 	await physics_frames(10)
 	_put(m.spot(m.data.watch))
-	var asked := await wait_until(func() -> bool: return _lines_of("joe").has("How do you want it? Creep in, or shoot from here?") or m.alarm_t >= 0.0, 60 * 12)
+	var asked := await wait_until(func() -> bool: return _lines_of("joe").has("You have the badge. Walk in with me. Slow. Let them see it.") or m.alarm_t >= 0.0, 60 * 12)
 	check(asked, "to the ask (%s)" % m.result())
 	check(_lines_of("joe").has("Five. Six. There. By the fire. The red shirt."), "he counts them (%s)" % [_lines_of("joe")])
 	if m.alarm_t < 0.0:
-		check(_lines_of("joe").has("How do you want it? Creep in, or shoot from here?"), "and asks how you want it")
+		check(_lines_of("joe").has("You have the badge. Walk in with me. Slow. Let them see it."), "and has you walk in with him, the badge on (#1887)")
 		check(m.crew.all(func(g: Dictionary) -> bool: return (g.brain as OutlawBrain).mood == OutlawBrain.Mood.CALM), "they're easy at their camp")
 
 
