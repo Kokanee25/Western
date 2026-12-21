@@ -74,7 +74,7 @@ Each run builds him afresh with its dials, and puts them back after: `mh_eye.<k>
 - **Judge on the GPU.** Lavapipe is for iterating. Under lavapipe one of the MetaHuman's materials gives a
   non-finite light that the glow spreads into a white blob over his face (not his skin's scattering,
   specular or pores, the eye's coat, the brows or lashes: #2140's probes); `--small` turns the glow off
-  for it (`--no-glow`, recorded in `index.json`). The GPU form keeps the game's glow.
+  for it (`--no-glow`, recorded in `index.json`). The GPU shows none and keeps the game's glow.
 - A GPU run costs about $0.03-0.10 (config/gpu_budget.json's month cap); one pod a request.
 - What it shows of known faults: the hatless hair band (#2133), the chin holes and hard cut under the
   brim (#2139). Light work is #2138's; this lab only shows it.
