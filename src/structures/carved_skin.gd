@@ -314,23 +314,30 @@ class _Work:
 static func _split(idx: PackedInt32Array, w: _Work, a: int, at: float) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	w.made = {}
-	w.d.resize(w.pm.size())
-	for i in w.pm.size():
-		var di := w.pm[i][a] - at
-		w.d[i] = 0.0 if absf(di) < EPS else di
+	# (Locals, and no arrays made for a triangle the plane misses, most of them: #2081, a load's time. The
+	# triangles read only the vertices there before this plane; `_edge_point` appends the new ones.)
+	var pm := w.pm
+	var nv := pm.size()
+	var d := PackedFloat32Array()
+	d.resize(nv)
+	for i in nv:
+		var di := pm[i][a] - at
+		d[i] = 0.0 if absf(di) < EPS else di
+	w.d = d
 	for t in range(0, idx.size(), 3):
-		var tri := [idx[t], idx[t + 1], idx[t + 2]]
-		var ds := [w.d[tri[0]], w.d[tri[1]], w.d[tri[2]]]
-		var pos := 0
-		var neg := 0
-		for k in 3:
-			if ds[k] > 0.0:
-				pos += 1
-			elif ds[k] < 0.0:
-				neg += 1
-		if pos == 0 or neg == 0:
-			out.append_array(tri)
+		var i0 := idx[t]
+		var i1 := idx[t + 1]
+		var i2 := idx[t + 2]
+		var d0 := d[i0]
+		var d1 := d[i1]
+		var d2 := d[i2]
+		if not ((d0 > 0.0 or d1 > 0.0 or d2 > 0.0) and (d0 < 0.0 or d1 < 0.0 or d2 < 0.0)):
+			out.append(i0)
+			out.append(i1)
+			out.append(i2)
 			continue
+		var tri := [i0, i1, i2]
+		var ds := [d0, d1, d2]
 		# The lone vertex first (on the plane, or alone on its side), the winding kept.
 		var lone := -1
 		for k in 3:
@@ -357,25 +364,29 @@ static func _split(idx: PackedInt32Array, w: _Work, a: int, at: float) -> Packed
 ## The vertex where the plane crosses edge i-j (made once for the edge, from its ends in the same order
 ## whichever triangle asks, so both sides of it get the same point).
 static func _edge_point(i: int, j: int, w: _Work) -> int:
+	var pm := w.pm  # (the same arrays as w's: appended to in place)
+	var d := w.d
+	var rows := w.rows
 	var lo_i := i
 	var hi_i := j
-	if _before(w.pm[j], w.pm[i]):
+	if _before(pm[j], pm[i]):
 		lo_i = j
 		hi_i = i
 	var key := Vector2i(lo_i, hi_i)
-	if w.made.has(key):
-		return w.made[key]
-	var t := w.d[lo_i] / (w.d[lo_i] - w.d[hi_i])
-	var n := w.pm.size()
-	w.pm.append(w.pm[lo_i].lerp(w.pm[hi_i], t))
+	var had: Variant = w.made.get(key)
+	if had != null:
+		return had
+	var t := d[lo_i] / (d[lo_i] - d[hi_i])
+	var n := pm.size()
+	pm.append(pm[lo_i].lerp(pm[hi_i], t))
 	var s := w.stride
-	w.rows.resize(w.rows.size() + s)
+	rows.resize(rows.size() + s)
 	var a0 := lo_i * s
 	var b0 := hi_i * s
 	var o := n * s
 	for k in s:
-		w.rows[o + k] = lerpf(w.rows[a0 + k], w.rows[b0 + k], t)
-	w.d.append(0.0)
+		rows[o + k] = lerpf(rows[a0 + k], rows[b0 + k], t)
+	d.append(0.0)
 	w.made[key] = n
 	return n
 

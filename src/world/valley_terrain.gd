@@ -96,6 +96,38 @@ func height(x: float, z: float) -> float:
 	return h11 + (h01 - h11) * (1.0 - fu) + (h10 - h11) * (1.0 - fv)
 
 
+## `height` at n x n points `step` apart from (x, z) (world), row by row along x: what a dug tile's
+## authored ground is (GroundTile.make), the same sums as `height`'s on locals (#2081: a save's tiles).
+func grid(x: float, z: float, n: int, step: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(n * n)
+	var h := heights
+	var w := width
+	var sp := spacing
+	var wl := width - 1.0
+	var dl := depth - 1.0
+	var w2 := width - 2
+	var d2 := depth - 2
+	for j in n:
+		var v := clampf((z + j * step - z0) / sp, 0.0, dl)
+		var jj := mini(floori(v), d2)
+		var fv := v - jj
+		for i in n:
+			var u := clampf((x + i * step - x0) / sp, 0.0, wl)
+			var ii := mini(floori(u), w2)
+			var fu := u - ii
+			var k := jj * w + ii
+			var h00 := h[k]
+			var h10 := h[k + 1]
+			var h01 := h[k + w]
+			if fu + fv <= 1.0:
+				out[j * n + i] = h00 + (h10 - h00) * fu + (h01 - h00) * fv
+			else:
+				var h11 := h[k + w + 1]
+				out[j * n + i] = h11 + (h01 - h11) * (1.0 - fu) + (h10 - h11) * (1.0 - fv)
+	return out
+
+
 ## The ground's slope (dy/dx, dy/dz) at point (i, j), by central differences `step` points apart
 ## (the level of detail's own spacing, so a far mesh shades as smooth as it's drawn).
 func gradient(i: int, j: int, step := 1) -> Vector2:
