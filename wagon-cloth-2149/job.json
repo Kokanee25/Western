@@ -1,0 +1,23 @@
+{
+ "ok": false,
+ "started": "2026-12-21T18:57:17+00:00",
+ "gpu": "NVIDIA RTX A4000",
+ "cloud": "SECURE",
+ "rate_per_hour": 0.25,
+ "data_center": null,
+ "ready_s": 6,
+ "pod_minutes": 20.15,
+ "terminated": true,
+ "cost_estimate": 0.0839,
+ "month_spend_before": 26.153926227348165,
+ "month_spend_after": 26.153926227348165,
+ "month_cap": 44.0,
+ "wall_s": 1212,
+ "error": "the bundle's upload to the pod passed 20 minutes (a slow pod): stopped",
+ "run": "419",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/50871029074",
+ "branch": "claude/props-covered-wagon",
+ "request": "requests/render/wagon-cloth-2149.txt",
+ "sha": "e3bb0db63dfad4cbbf12b3eff99b69f21a5ba009",
+ "published": "2026-12-21T19:17:32+00:00"
+}
