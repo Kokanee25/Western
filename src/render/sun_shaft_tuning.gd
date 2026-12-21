@@ -5,7 +5,9 @@ extends Resource
 
 @export_group("Shafts")
 ## The shaft's light per metre of air it crosses, per unit of the sun's energy, at full dust.
-@export var shaft_gain := 0.55
+## 0.35 (#2132, the look audit's blind critic: saloon B's afternoon shafts "grey-white smoky ... over the whole left
+## third", the bible's "never grey or white shafts"; was 0.55): thinner, so the tone curve leaves them gold.
+@export var shaft_gain := 0.35
 ## The moon's shafts and motes by night (#1831), x its light's energy as the sun's are: 1 as the sun's,
 ## 0 none (the sun alone). 4 (#1831, GPU moon-shafts-2c): at 1 a moonlit room's dust doesn't show at all
 ## (the moon is ~1/50 of the sun and the night's exposure is the lamps'); 4 reads as faint cool beams
@@ -37,7 +39,8 @@ extends Resource
 ## hue, #1669: the air the sun crosses in a room is lit by its floor too, and reads the floor's gold;
 ## the tone curve bleaches a bright additive light, so the sun's own colour alone read grey-white;
 ## 0 the sun's own colour, 1 the floor's whole hue).
-@export var shaft_warm := 0.8
+## 0.95 (#2132; was 0.8): the lit floor's gold nearly whole, the shaft the sun patch's colour.
+@export var shaft_warm := 0.95
 ## Samples along each pixel's ray inside a shaft (full; low takes `low_steps`).
 @export var steps := 8
 @export var low_steps := 4

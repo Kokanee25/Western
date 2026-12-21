@@ -657,6 +657,7 @@ spec["lamps"] = {
 }
 spec["light"] = copy.deepcopy(SB["light"])
 spec["light"]["_doc"] = "saloon B's dials for a big two-storey frame (#867): the windows light the front rooms, the fill lifts the far walls"
+spec["light"]["lamps"] = {"falloff": 2.0, "reach": 0.75, "energy": 2.6, "_doc": "saloon B's standard (#1768, #2132's look audit: the critic's 'lit flat end to end'): every lamp falls off as the inverse square, reaching 0.75 of its range, at 2.6 times its energy so the pools under them stay as bright: pools with real dark between, not the walls lit end to end"}
 spec["fixtures"] = [
     {"_doc": "The small fine bar (Sean: 'a nice small bar'): two 3 m kit sections down the lane wall, the back bar's two sections with their mirrors against it (the brief's walnut bar and back bar are the prop lab's: J. M. Brunswick & Balke on the back bar's crest)", "kit": "bar", "at": [r3(W - 2.25), 2.0], "facing": 270, "repeat": {"count": 2, "step": [0, 3.0]}},
     {"kit": "back_bar", "at": [r3(W - 0.48), 1.75], "facing": 270, "repeat": {"count": 2, "step": [0, 2.5]}},
