@@ -6,7 +6,10 @@ extends SceneTree
 ## before autoloads.
 ##
 ##   xvfb-run -a godot --rendering-driver vulkan -s res://experiments/prop_lab/main_street/render_valley.gd -- \
-##       --out=DIR [--views=east,walk_n] [--hours=12,17.6] [--size=1280x720] [--cpu] [--no-street-dress]
+##       --out=DIR [--views=east,walk_n] [--hours=12,17.6] [--size=1280x720] [--cpu] [--no-street-dress] [--street=JSON]
+##
+## --street=JSON: that file laid over config/valley_street.json for this run (put back at the end): the before
+## (`before_street.json`, main's when #2150 began) and the after drawn by one pod, as one request.
 ##
 ## The valley needs ~14.7 GB under lavapipe (more than a 15 GB sandbox: the GPU runner draws it, #1565).
 
@@ -48,7 +51,27 @@ func _initialize() -> void:
 			size = Vector2i(int(p[0]), int(p[1]))
 		elif a == "--cpu":
 			cpu = true
+		elif a.begins_with("--street="):
+			_street = a.substr(9)
 	_run.call_deferred()
+
+
+var _street := ""
+var _street_kept := ""
+const STREET := "res://config/valley_street.json"
+
+
+func _lay_street() -> void:
+	if _street == "":
+		return
+	_street_kept = FileAccess.get_file_as_string(STREET)
+	FileAccess.open(STREET, FileAccess.WRITE).store_string(FileAccess.get_file_as_string(_street))
+	print("street dressing from %s" % _street)
+
+
+func _put_back_street() -> void:
+	if _street_kept != "":
+		FileAccess.open(STREET, FileAccess.WRITE).store_string(_street_kept)
 
 
 func _run() -> void:
@@ -57,6 +80,7 @@ func _run() -> void:
 	settings.autosave = false
 	settings.set_world(&"valley")
 	load("res://src/world/valley_region.gd").from_args()
+	_lay_street()
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
@@ -127,6 +151,7 @@ func _run() -> void:
 			print("saved %s (%d draws)" % [path, draws])
 			cpu_lines.append(load("res://src/world/valley_region.gd").memory_line(tag))
 	FileAccess.open(out_dir + "/cpu.txt", FileAccess.WRITE).store_string("\n".join(cpu_lines) + "\n")
+	_put_back_street()
 	quit()
 
 

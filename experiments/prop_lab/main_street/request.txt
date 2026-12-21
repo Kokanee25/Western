@@ -1,0 +1,3 @@
+# #2150: Main Street before (main's street, before_street.json) and after the dressing, one pod: five views at noon and golden hour, the whole valley, render CPU and memory each view.
+@godot --path . --rendering-driver vulkan -s res://experiments/prop_lab/main_street/render_valley.gd -- --out=$OUT/before --cpu --street=res://experiments/prop_lab/main_street/before_street.json
+@godot --path . --rendering-driver vulkan -s res://experiments/prop_lab/main_street/render_valley.gd -- --out=$OUT/after --cpu
