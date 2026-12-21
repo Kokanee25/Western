@@ -85,7 +85,11 @@ func _off_post(id: StringName) -> float:
 
 
 ## Leaves them all out of town (the clock at noon, a jump: gone at once).
+## (A happening an earlier test left running stands aside, as a sleep or a wait makes it in the game,
+## `ValleyFolk`'s "hours": the clock's jump alone left its men `called` into the next test's day, #1832.)
 func _empty() -> void:
+	if _folk().happen != null:
+		_folk().happen.stand_aside("hours")
 	await _at(12.0)
 	await physics_frames(2)
 
@@ -497,6 +501,7 @@ func _run_clock(from: float, to: float, step := 0.02) -> void:
 func test_nobody_appears_or_vanishes_in_view() -> void:
 	await _empty()
 	var f := _folk()
+	f.happen.due.clear()  # (today's happenings off: this is the miner's coming and going, not a dispute's)
 	await _at(18.9)
 	await _watch_hotel(true)
 	var door: Vector3 = f.places.at(&"hotel")
