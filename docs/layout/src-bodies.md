@@ -89,6 +89,8 @@
   `split_pieces`' `colors`), `body_groom_mh` (coverage blended with a depth prepass, the strands' sheen
   on his flow maps); each defines REAL_LOOK (no painted settings) and keeps the wounds and pallor.
   Tangents from screen derivatives (`mh_frame`). Dials `HumanBody.mh_skin`; `mh_studio_materials` off = before.
+  (#2126) Dials for the eye's sclera and cornea coat (`mh_eye`) and the grooms' mip bias and edge-on fade
+  (`mh_groom_soften`, `mh_groom_edge`), at #2108's look by default: what was tried lost two blind rounds.
 
 **The fuller skeleton** (issue #696; `src/bodies/deform_rig.gd`, `DeformRig`; dials
 `config/skeleton.tres`, `SkeletonTuning`): every man's skin skeleton is his 17 segment bones, then

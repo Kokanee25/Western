@@ -1,0 +1,5 @@
+# #2126 (Sean: FSR2 or TAA?): the MetaHuman barkeep under saloon B's lamps from three angles and by day, and a hatted man in full sun in the street, with the real look's anti-aliasing as FSR2 (the default, at native scale) and as Godot's TAA (--aa=taa), in the valley.
+@cast claude/studio-barkeep-metahuman
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/fsr2 --views=barman_face,barman_left,barman_right,barman_day,street_sun --size=1280x720 --real --aa=fsr2
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/taa --views=barman_face,barman_left,barman_right,barman_day,street_sun --size=1280x720 --real --aa=taa
+@post 2126

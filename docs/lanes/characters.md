@@ -8,7 +8,7 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
 - New men by `tools/characters/RECIPE.md` (Rodin portrait route; skill `new-portrait-man`); another route
   only with Sean's OK. Women and hard faces: from Sean's own pictures (the widow, #414).
 - Paid calls run in the Studio on GitHub (a request in its `requests/` on a `claude/studio-*` branch). Ask
-  Sean before any training run; give each man's cost before paying. Studio ledger ~$68 of $75 (check it).
+  Sean before any training run; give each man's cost before paying (the ledger: `ledger.spent()`).
 - Meshy is a second opinion only; Rodin stays.
 
 ## What's in the game
@@ -22,6 +22,22 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   levels cut at load (`<build>_lod1..3`), textures at most 2048 (mipmapped). Fetched by
   `tools/characters/fetch_private.sh <build>` (a frozen GLB over 100 MB is in `.glb.part0/1`). Drawn with
   the Studio's skin, eyes and grooms (#2108: `body_skin.gdshaderinc`'s MH path, `HumanBody._mh_material`,
+  dials `mh_skin`, `mh_eye`, `mh_groom_*`; #2126's tries lost two blind rounds, dials left at #2108's,
+  see the dials' notes); a GPU render with `@cast claude/studio-barkeep-metahuman`
+  has the cast on the pod (render_frame `street_sun`: a hatted man in full sun). Traps: the valley under
+  lavapipe OOMs here even without the cast: judge him on the GPU, iterate in `art_lab.gd --id=private/<build>`;
+  lavapipe on 4 cores deadlocks on the first frame unless a git-ignored `override.cfg` raises
+  `[threading] worker_pool/max_threads=16`. A hatless man's hair-band: #2133.
+- **The MetaHuman townsman** (NOT Harlan, Sean 2026-11-26; #1282, #1404): `config/private_cast.json` casts him as
+  every man (`everyone`) but the women and the player. **The wardrobe** (#1404): two builds, `sean_metahuman_k1`
+  (the working man: the shirt cut to his measures with sleeves rolled, braces, sewn trousers) and `c1` (the
+  cowboy: our vest, kerchief, chaps), and eight `looks` over them (six `outfit`s): a look's `build` when it's laid
+  in, else the cast's `build` (t1, frozen); tints (`braces`, `kerchief`, `chaps` too) and `off`. Picked by id, the
+  same every day. k1 and c1 aren't frozen until Sean's word (the #1404 waiting-on-Sean issue);
+  `fetch_private.sh --cast` lays in every build the cast names and skips an unfrozen one. On in debug and local
+  builds, **off in release exports** until #1300. Sean's build with the cast: the Studio's `private_build.yml`
+  (default `cast`) -> its private release `private-build`. The public CI fetches only s3 (for the hands).
+  Left: the Meshy hat (#1343) not in the game yet; the trousers sewn or the bundle's (Sean's pick); his neck's back.
   dials `mh_skin`); a GPU render with `@cast claude/studio-barkeep-metahuman` has the cast on the pod.
   Trap: the valley with the cast under lavapipe needs ~14 GB (OOM here): judge him on the GPU.
 - **Every man is T1** (#2092, Sean 2026-12-19; #1282): `config/private_cast.json` casts `sean_metahuman_t1` (frozen,
