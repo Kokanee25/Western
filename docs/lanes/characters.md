@@ -21,17 +21,14 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   `assets/people/private/` (model `private/<build>`; never committed, #692's licence) with three lighter
   levels cut at load (`<build>_lod1..3`), the grooms' alpha cut, textures at most 2048. Fetched by
   `tools/characters/fetch_private.sh <build>` (a frozen GLB over 100 MB is in `.glb.part0/1`).
-- **The MetaHuman townsman** (NOT Harlan, Sean 2026-11-26; #1282, #1404): `config/private_cast.json` casts him as
-  every man (`everyone`) but the women and the player. **The wardrobe** (#1404): two builds, `sean_metahuman_k1`
-  (the working man: the shirt cut to his measures with sleeves rolled, braces, sewn trousers) and `c1` (the
-  cowboy: our vest, kerchief, chaps), and eight `looks` over them (six `outfit`s): a look's `build` when it's laid
-  in, else the cast's `build` (t1, frozen); tints (`braces`, `kerchief`, `chaps` too) and `off`. Picked by id, the
-  same every day. k1 and c1 aren't frozen until Sean's word (the #1404 waiting-on-Sean issue);
-  `fetch_private.sh --cast` lays in every build the cast names and skips an unfrozen one. On in debug and local
-  builds, **off in release exports** until #1300. Sean's build with the cast: the Studio's `private_build.yml`
-  (default `cast`) -> its private release `private-build`. The public CI fetches only s3 (for the hands).
-  Left: the Meshy hat (#1343) not in the game yet; the trousers sewn or the bundle's (Sean's pick); his neck's
-  back, the beard rim; saloon B's wide shots run lavapipe out of memory (close views draw, on Vulkan at 960x540).
+- **Every man is T1** (#2092, Sean 2026-12-19; #1282): `config/private_cast.json` casts `sean_metahuman_t1` (frozen,
+  on the Studio's main) as every man (`everyone`), the named cast too (a stand-in for playtesting), one head and
+  hair; the women (`keep_models`) and the player kept. Eight `looks`: tints on his own shirt, vest, trousers and
+  hat, by id. k1, c1 and the other experimental builds are out of the cast (their branches kept). A fresh
+  `fetch_private.sh --cast` lays him in (~75 s). On in debug and local builds, **off in release exports** until
+  #1300; Sean's build: the Studio's `private_build.yml` (Actions, "Private build") -> its private release
+  `private-build`, T1 laid in and `try fps` on. The public CI fetches only s3 (the hands). ChatGPT's clothing
+  comes next, behind `try clothing`. Left: his neck's back, the beard rim; lavapipe can't draw him in the valley.
 
 ## Open
 - **Mocap cleanup** (#1413; docs/MOCAP.md "Cleaning takes"): `tools/mocap/clean_takes.sh assets/mocap/raw/<date>`

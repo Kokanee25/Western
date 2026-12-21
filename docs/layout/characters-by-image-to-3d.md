@@ -7,7 +7,9 @@
   `alpha_cut` (the grooms' coverage, `body_skin`'s `alpha_cut`), `wears` (BodyMesh's hat on a whole
   man) and `under_hat`. `tools/characters/private_people.gd` builds each level as the game does;
   `tools/characters/metahuman_bench.py` is the valley bench with him as the townsfolk
-  (perf_bench `--folk-model=`, `--folk-far-model=`, `--folk-dress`). Report:
+  (perf_bench `--folk-model=`, `--folk-far-model=`, `--folk-dress`; the cast's build, T1, or `--model=`);
+  `tools/characters/cast_valley.gd` counts who plays every man in the valley (noon street, saloon B at night)
+  and, `--draw`, pictures them (lavapipe: one view, a 20 m region; #2092). Report:
   `docs/reviews/2026-11-metahumans-town.md`. **The fetch** (#933): `tools/characters/fetch_private.sh
   [build]` runs the Studio's own lay step from `../saltcreek-characters` or a sparse clone with
   `STUDIO_TOKEN` (CI's export job, beside Harlan's hands; nothing without it). **The cast**:
