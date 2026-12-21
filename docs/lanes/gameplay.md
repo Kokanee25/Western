@@ -45,15 +45,15 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
   happenings > ambient, a scene's cast the scene's). Needs in on every speaking path (data: `config/*_lines.json`,
   `speech.json`; a wording's own: `Speech.true_wordings`); day one and direction are checked by their callers. The hideout's and funeral's cast: `Act.claim_cast`; Harlan's shouts: `PlayerWounds.own_say`.
   **`knows`** (#2078, `test_speech_knows.gd`): a man says only what he saw, heard or was told (`TownNews.knows`,
-  `Speech.tell`, an Act's `scene_knows`); SpeechWatch's `unknowing`. Left: fire (no record), `react.looked_away.theft`,
-  `room.sheriff_dead`, the sheriff's funeral (its cast gathered by it). Traps: a new speaking path calls `Speech.say`
+  `Speech.tell`, an Act's `scene_knows`); SpeechWatch's `unknowing`. Left: fire, `react.looked_away.theft`,
+  `room.sheriff_dead`, the sheriff's funeral. Traps: a new speaking path calls `Speech.say`
   with a tier and a key; refused lines are in `Speech.refused`; two lines from one man in a few frames lose the second
   (`Speech.settle()`).
 - **Small happenings** (#993, #2038; `TownHappenings`, `TownTrouble`, `QuickWord`; LAYOUT "src/people"): a dispute, a
   theft, pestering at the bar, a fist fight (at most two an evening); T the quick word, the man's answer from his mind.
-  Trap: they stand aside for a scene with a cast (a hold of chairs alone, the card table's, doesn't: #2078), No Law's first
-  night and a sleep; G sat at cards is the table's.
-  Lines PROPOSED. Open: no pad button of its own; `goods` untried in the valley; #2038's part 2 after the slice.
+  Trap: they stand aside for a scene with a cast (not the card table's chairs alone, #2078), No Law's first
+  night and a sleep; G sat at cards is the table's. Spots under 0.56 m apart can't be walked
+  back into once left (no man gives way to another, #2078). Lines PROPOSED. Open: no pad button of its own; `goods` untried in the valley; #2038's part 2 after the slice.
 - **The manners list** (#1274; `TownManners`): open: mud dormant in saloon B; row 10; a wreck counts only if the barkeep
   sees it. Answers fit the deed (#1677, `test_answers_fit.gd`).
 - **Cards** (#1294, #1483): open: no tells, no draws.
@@ -68,10 +68,7 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
 - **Controls** (#1868; `Controls`; LAYOUT "src/player"): E only interacts, F kicks, V shoves,
   held Tab looks toward an unseen loud sound (`PlayerNoiseLook`); test keys Ctrl + a letter, only in a debug build or
   with Esc's "Test keys" box (#1873, `Controls.debug_keys`). A line's floor: `PlayerWounds.floor_s`. Open: pad layout.
-  A key's hint: its own line under the talk (#1985). Ctrl+T's fast clock stops at a story's start (#1985); plain T is
-  the quick word (#2038, exact match).
-- **Guns carried** (#1885, `GunCarry`). **Locomotion** (`docs/briefs/locomotion.md`): open: Sean picks round 4, a jog key.
-  the quick word (#2038).
+  A key's hint: its own line under the talk (#1985). Ctrl+T's fast clock stops at a story's start (#1985).
 - **Guns carried on the move** (#1885; `GunCarry`, `config/gun_carry.json`). **Locomotion** (#1911-#1961;
   `docs/briefs/locomotion.md`): round 4's blind A-D presets (Ctrl+6). Open: Sean picks (`round4_key.json`), film 1, a jog key.
 - **Never stuck behind a man** (#1939; `PlayerGiveWay`, `config/give_way.json`; LAYOUT "src/player"): men stood in your
@@ -102,8 +99,8 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
 ## Open problems
 - **The mission critic** (#1853; `tools/pod_play.py`): ~$0.10 a run on the GPU pod; a few a night not set up.
 - **The valley's people tests** (#925): odds by shifted starts (#1248); CI draws differently (#1094).
-- **The nightly** (#863, `nightly.yml`): soaks, the continuity soak (#2078, the-soak.md: open, no fire in the valley;
-  tooth and nose looks wait on #2028), smoke legs, shuffled suite, saloon B's gate (#1667); red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
+- **The nightly** (#863, `nightly.yml`): soaks, the continuity soak (#2078: no fire in the valley;
+  tooth and nose wait on #2028), smoke legs, shuffled suite, saloon B's gate (#1667); red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
   (`step_shared`); Windows smoke unpacks with `7z` (#1815); soak "held" is `StructureMember.held_nodes()` (#924);
   a man who can't leave tries another way, then sits 90 s (`_leave_failed`, #924); a stuck line names what blocks him.
 - **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592, #1976) pushes union-only merges only with `PR_BOT_TOKEN`, not set (#2014).
