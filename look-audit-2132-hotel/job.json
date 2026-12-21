@@ -1,0 +1,23 @@
+{
+ "ok": false,
+ "started": "2026-12-21T22:21:28+00:00",
+ "gpu": "NVIDIA RTX A4000",
+ "cloud": "SECURE",
+ "rate_per_hour": 0.25,
+ "data_center": null,
+ "ready_s": 6,
+ "pod_minutes": 20.15,
+ "terminated": true,
+ "cost_estimate": 0.084,
+ "month_spend_before": 26.844219989016892,
+ "month_spend_after": 26.855216533284874,
+ "month_cap": 44.0,
+ "wall_s": 1213,
+ "error": "the bundle's upload to the pod passed 20 minutes (a slow pod): stopped",
+ "run": "429",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/50909982287",
+ "branch": "claude/art-look-audit",
+ "request": "requests/render/look-audit-2132-hotel.txt",
+ "sha": "34dd9d43fcbc5d4d08873cfcf7a3503095a03c5a",
+ "published": "2026-12-21T22:41:42+00:00"
+}
