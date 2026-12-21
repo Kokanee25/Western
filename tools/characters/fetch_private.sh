@@ -10,13 +10,17 @@
 # Without either it says so and exits 0: the game builds and runs without him (Studio men instead).
 #   tools/characters/fetch_private.sh [build] [--no-import]     # default sean_metahuman_s3
 #   tools/characters/fetch_private.sh --cast [--no-import]      # every build config/private_cast.json names
-#                                                              # (its `build` and its looks' own, #1404)
+#                                                              # (its `build`, its looks' own, #1404, and its
+#                                                              # people's own MetaHumans, #2130)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 if [ "${1:-}" = "--cast" ]; then
     shift
-    for b in $(python3 -c "import json; c = json.load(open('config/private_cast.json')); print(' '.join(dict.fromkeys([c['build']] + [l['build'] for l in c.get('looks', []) if l.get('build')])))"); do
-        # A build not yet frozen in the Studio (Sean's word) is skipped: its looks wear the cast's `build`.
+    # The cast's `build` (T1), its looks' own (#1404) and every person's own MetaHuman (#2130: `people`,
+    # e.g. "joe": {"build": "joe_mh"}, frozen in the Studio as frozen/joe_mh/), each fetched once.
+    for b in $(python3 -c "import json; c = json.load(open('config/private_cast.json')); print(' '.join(dict.fromkeys([c['build']] + [l['build'] for l in c.get('looks', []) if l.get('build')] + [p['build'] for p in c.get('people', {}).values() if p.get('build')])))"); do
+        # A build not yet frozen in the Studio (Sean's word) is skipped: its looks wear the cast's `build`,
+        # and a person's own MetaHuman not yet exported leaves him on T1 (a woman on her own model).
         "$0" "$b" --no-import || echo "fetch_private: $b not laid in (not frozen in the Studio yet?)"
     done
     if [ "${1:-}" != "--no-import" ]; then

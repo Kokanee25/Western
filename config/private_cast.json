@@ -227,12 +227,22 @@
    ]
   }
  ],
+ "_people": "A person's own entry: a look over the cast's man (`look`: an index into `looks`), or his own MetaHuman (#2130): `build` and no `look`, the Studio's frozen/<person>_mh/ (Sean exports him from MetaHuman Creator by docs/casting/export.md; the order is docs/casting/sheet.md). Until that build is laid in (fetch_private.sh --cast fetches it) he is cast as if he had no entry: T1 for a man, a woman her own model. So the trailers' cast is named here before Sean exports them, and T1 stays every man's stand-in till then (#2092).",
  "people": {
   "townsman": {
    "look": 1
   },
   "loudmouth": {
    "look": 0
+  },
+  "joe": {
+   "build": "joe_mh"
+  },
+  "barkeep": {
+   "build": "barkeep_mh"
+  },
+  "kett": {
+   "build": "kett_mh"
   }
  },
  "_looks": "The townsfolk wardrobe (#1404, Sean 2026-12-01): two builds of the MetaHuman townsman, the working man's (sean_metahuman_k1: round 2's shirt cut to his measures with its sleeves rolled, braces, sewn trousers, the bundle's boots and hat) and the cowboy's (sean_metahuman_c1: the shirt long-sleeved, our vest, a neckerchief, chaps); eight looks over them, six outfits (`outfit`, a name only): miners, ranch hands and teamsters in shirtsleeves and braces, cowboys in vests, kerchiefs and chaps. A look's `build` is the model he's played by when it's laid in (k1 and c1 are frozen in the Studio on Sean's word; until then, and wherever they aren't laid in, the cast's `build`, t1, wears the look's colours); its tints recolour the cloth (period: undyed, indigo, brown, grey, faded red); `off` leaves pieces off (braces, kerchief, chaps: nothing under them is cut, so he's whole without them). Each man's look is picked by his id, so he wears the same outfit every day."
