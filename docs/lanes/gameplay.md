@@ -106,7 +106,8 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
 - **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592, #1976) pushes union-only merges only with `PR_BOT_TOKEN`, not set (#2014).
 
 ## Traps
-- A collapse that changes with test order: Jolt's body-id order (#1357, #1755). A man down: log `take_blow` (#1364).
+- A fall that changes with test order: Jolt's history (#1357, #1755); a test puts you in it held (#2146).
+  A man down: log `take_blow` (#1364).
 - A red only CI shows: `tools/run_shard.py --replay-shard=K --run=<id>` (#1412); never `--help` (it runs all).
 - E is `interact`, never `shove` (V, #1868), in tests and scripts (`key E`, #1970). E's reach: carry 1.4 m, knock 1.8 m; indoors `floor_under`, not `ground` (#1726).
 - A `-s` script can't build a structure (autoloads): probe through a test or the bridge; it must `load()` GameQuit.
