@@ -34,6 +34,22 @@ lines" has the counts (stacked, repeated, what the gate and the director stopped
 catalogue's keys never said by family) and `soak.json` `lines` the same. `--speech=off` says every line as before
 #2056 and counts what would have been stopped.
 
+**The continuity soak** (#2078; `tools/continuity_soak.gd`, which loads `tools/continuity_run.gd`; `ContinuityLedger`
+in `src/save/`; the nightly's `continuity` job, seeds 2078 and the night's): `godot --headless --fixed-fps 60 -s
+res://tools/continuity_soak.gd -- --seed=N --out=DIR`, ~4 min. Day 3's evening in the valley (No Law's first night
+behind it), by the seed: a fist fight, a theft (tried again till a cast is free), a dispute Harlan's word settles,
+a townsman shot dead and found, one shot in the leg and bound, Harlan cut and bound, a board of a building holed, a
+chair broken; then a sleep in a bed (the save), Continue onto a fresh valley, and the next morning. `ContinuityLedger.take`
+writes the world before the sleep; `check(before, after)` gives each mismatch as [rule, who, what]: `dead` (dead stay
+dead, stage and grave kept, nobody gone for good back), `wounds` (#2025 A2: NPCs keep theirs; Harlan alive, no
+worse), `teeth` (B2: none on the ground by morning), `structures` (broken members and holes stay; more harm is no
+failure), `news` (every record, each man's who, whom and dead the same; small news he was only told fades, as
+`TownNews.overnight` has it), `book` (a man out on his day book is in the world); `save` (the sleep's capture against the
+reload's, story and folk; `legs` and a called man let go on the load, FolkSave's rule, aside); `lines` (SpeechWatch's
+faults, `unknowing` too). `continuity.md` and `.json`: what the evening staged, the counts, the failures by rule;
+exit 1 on any. Not in it yet: a fire (the valley has no FireSystem), a lost tooth and a broken nose as looks (gore:
+#2028, ChatGPT's labs first). Rules' tests: `tests/test_continuity_ledger.gd`.
+
 **Saloon B's fight gate** (#1667, the nightly's `saloon_b` job; sixty people's "a nightly bench leg holds it"): the
 12 fights (`experiments/gunfight_lab/run.py --scenarios=saloon_b ... --seeds=1-4 --jobs=1 --wallclock`, ~21 min on
 a runner), then `experiments/gunfight_lab/gate.py build/saloon_b`: red under 9 of 12 fights with no frame over

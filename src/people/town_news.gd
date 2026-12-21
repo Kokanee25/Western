@@ -1037,9 +1037,9 @@ func _start_talk(a: CivilianBrain, b: CivilianBrain, rid: int) -> void:
 					return
 				folk.barks.hear_news(who, rid, text, _day())
 			if folk != null:
-				folk.say_soon(a.body, text, {"key": "news.told"})  # (the folk step in _process: said on the physics frame)
+				folk.say_soon(a.body, text, {"key": "news.told", "needs": {"knows": "news.%d" % rid}})  # (the folk step in _process: said on the physics frame; #2078: his own version)
 			else:
-				a.say_line(text, {"key": "news.told"})
+				a.say_line(text, {"key": "news.told", "needs": {"knows": "news.%d" % rid}})
 
 
 func _talking(b: CivilianBrain) -> bool:
@@ -1210,6 +1210,55 @@ func knows_dead(pid: StringName, whom: StringName) -> bool:
 			var v := version_of(pid, int(r.id))
 			if not v.is_empty() and v.dead:
 				return true
+	return false
+
+
+## Does `pid` know `fact` (#2078: Speech's `knows`, a man speaks only of what he could know): from his own
+## version, what he saw, heard or was told. The facts:
+##   `dead.<id>` he knows the man's dead (BodyStages.knows: #2082's, a version holding him dead, or a town day
+##     turned since he was taken, the overnight rule); `down.<id>` down or dead; `killer.<id>` who did it (his
+##     version of the man's shooting names a doer); `news.<rid>` he holds record rid; `theft` a theft
+##     (`theft.who`: and who took it); `harlan` a deed of Harlan's (`harlan.<what>`: a record of that what, or
+##     its happening's or the bar's verb; `harlan.shot`: a killing or a shooting).
+## Anything else is false: never guess (a fire isn't news yet: no record of one).
+func knows(pid: StringName, fact: String) -> bool:
+	var kind := fact.get_slice(".", 0)
+	var arg := fact.substr(kind.length() + 1) if fact.contains(".") else ""
+	match kind:
+		"dead":
+			if folk != null and folk.stages != null:
+				return folk.stages.knows(pid, arg)
+			return knows_dead(pid, StringName(arg))
+		"down", "killer":
+			for r: Dictionary in records:
+				if String(r.whom) != arg or r.get("rough", false):
+					continue
+				var v := version_of(pid, int(r.id))
+				if v.is_empty():
+					continue
+				if kind == "down" and (v.down or v.dead):
+					return true
+				if kind == "killer" and v.who != &"":
+					return true
+			return false
+		"news":
+			return arg.is_valid_int() and not version_of(pid, int(arg)).is_empty()
+		"theft":
+			for rid: Variant in versions.get(pid, {}):
+				var v: Dictionary = versions[pid][rid]
+				if v.get("happen", &"") == &"theft" and (arg != "who" or v.who != &""):
+					return true
+			return false
+		"harlan":
+			for rid: Variant in versions.get(pid, {}):
+				var v: Dictionary = versions[pid][rid]
+				var r := record(int(rid))
+				if v.who != HARLAN and not (r.get("harlan", false) and v.get("harlan", false)):
+					continue
+				if arg == "" or String(r.get("what", "")) == arg or String(v.get("happen", "")) == arg or String(v.get("bar", "")) == arg \
+						or (arg == "shot" and kind_of(v) in [&"killing", &"shooting"]):
+					return true
+			return false
 	return false
 
 

@@ -358,10 +358,17 @@ func test_nothing_starts_under_a_scene_and_the_day_plans_the_new_kinds() -> void
 	hp.step(1.0 / 60.0, t.harlan)
 	check(hp.running.is_empty(), "a scene holds the town: nothing starts")
 	SceneHold.live.erase(_scene)
+	# (#2078) A hold of chairs alone (the card table's while a hand plays) holds its chairs, not the town.
+	var chairs_only := SceneHold.new()
+	chairs_only.chairs.append(KitProp.new())
+	SceneHold.live.append(chairs_only)
 	hp.due[0].erase("next")
 	hp._look = 0.0
 	hp.step(1.0 / 60.0, t.harlan)
-	check(hp.running.size() == 1 and hp.running[0].kind == "pester", "free again, it starts: %s" % [hp.log.slice(-3)])
+	SceneHold.live.erase(chairs_only)
+	(chairs_only.chairs[0] as KitProp).free()
+	chairs_only.free()
+	check(hp.running.size() == 1 and hp.running[0].kind == "pester", "free of scenes (the card table's chairs held), it starts: %s" % [hp.log.slice(-3)])
 	# Over forty days the new kinds come up, never more than the cap a day.
 	var kinds := {}
 	for day in range(2, 42):
