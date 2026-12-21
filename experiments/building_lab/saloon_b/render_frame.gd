@@ -88,6 +88,10 @@ const VIEWS := {
 	# (#2126) a man with his hat on standing in the open street in the full afternoon sun (street_face
 	# caught a hatless man in the saloon's shaded doorway): moved out into a spot the sun reaches.
 	"street_sun": [Vector3(9.4, 2.4, -19.0), Vector3(9.4, 4.6, 0.0), 38.0, 14.5],
+	# (#2132, the look audit) Main Street from the east (street_dusk's camera) at dawn and at noon, beside
+	# street_golden and street_night: the street's four times against the look bible.
+	"street_dawn": [Vector3(-14.0, 1.7, -12.0), Vector3(8.2, 7.6, 0.0), 54.0, 6.4],
+	"street_noon": [Vector3(-14.0, 1.7, -12.0), Vector3(8.2, 7.6, 0.0), 54.0, 12.0],
 }
 ## (#2108) a face view -> [where (bar: the barkeep, street: the man nearest the saloon's front on Main
 ## Street), the camera's angle round him from his front, degrees].
