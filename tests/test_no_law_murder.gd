@@ -684,30 +684,26 @@ func _in_codys_line(m: NoLawMurder) -> void:
 	check(over and m.shots == 0, "Cody back over Earl, not yet fired (%s)" % m.result())
 	await physics_frames(20)  # (his gun up on Earl)
 	var gun := m.victim.held_gun as RevolverModel
-	var muzzle := gun.muzzle.global_position
-	var aim := m._aim_point()
-	var at := muzzle.lerp(aim, 0.75)  # (between his gun and Earl, at Earl's side)
-	p.global_position = Vector3(at.x, p.global_position.y, at.z)
-	p.velocity = Vector3.ZERO
-	var warned := await wait_until(func() -> bool: return _lines_of("cody").has("Out of the way."), 60 * 8)
-	check(warned, "Cody: 'Out of the way.' (%s; in his way: %s)" % [_lines_of("cody"), m.in_the_way])
-	check(m.in_the_way == p, "you're the one in his way (%s)" % m.in_the_way)
-	# You stand in his line as it is: Earl's body can still settle under his gun (#1962's CI: a chair giving
-	# under him moved his head, the line off you, and Cody fired, rightly), so you keep to it, and a shot
-	# with you in it is the game's fault.
-	# Your own step doesn't carry you off it either (#1962's CI again: put down over Earl's body, your step
-	# out of it can take you off his line in the frame he looks): you're held where you're put meanwhile.
+	# You're held on his line from the first tick, through his warning too (#2146): put down between his
+	# gun and Earl you're in the table and the broken chair, and your own step out of them (0.3 to 0.45 m
+	# in one tick) took you off a line only 0.25 m long in one file order and not in another (where Earl
+	# falls is the physics' history in the process, #1412's kind: no state to put back). So the room
+	# you'd have in his line was luck; here you're in it, and a shot with you in it is the game's fault.
+	# Earl's body can still settle under his gun (#1962's CI: a chair giving under him moved his head, the
+	# line off you, and Cody fired, rightly), so you keep to it as it moves.
+	p.set_physics_process(false)
 	var aim0 := m._aim_point()
 	var off_line := 0.0
-	p.set_physics_process(false)
+	var warned := false
+	for i in 60 * 8:
+		off_line = maxf(off_line, await _held_on_line(m, gun))
+		warned = _lines_of("cody").has("Out of the way.")
+		if warned or m.shots > 0:
+			break
+	check(warned, "Cody: 'Out of the way.' (%s; in his way: %s; you off the line up to %.2f m)" % [_lines_of("cody"), m.in_the_way, off_line])
+	check(m.in_the_way == p, "you're the one in his way (%s)" % m.in_the_way)
 	for i in 60 * 2:
-		muzzle = gun.muzzle.global_position
-		at = muzzle.lerp(m._aim_point(), 0.75)
-		p.global_position = Vector3(at.x, p.global_position.y, at.z)
-		p.velocity = Vector3.ZERO
-		await physics_frames(1)
-		var flat := Vector2(p.global_position.x - at.x, p.global_position.z - at.z)
-		off_line = maxf(off_line, flat.length())
+		off_line = maxf(off_line, await _held_on_line(m, gun))
 		if m.shots > 0:
 			break
 	p.set_physics_process(true)
@@ -716,6 +712,17 @@ func _in_codys_line(m: NoLawMurder) -> void:
 	var side := off.cross(Vector3.UP).normalized()
 	p.global_position += side * 1.6
 	p.velocity = Vector3.ZERO
+
+
+## You put on Cody's line from his muzzle to Earl, three quarters of the way to Earl, for a tick (your own
+## physics off: `_in_codys_line`); how far off that point you are after it (m).
+func _held_on_line(m: NoLawMurder, gun: RevolverModel) -> float:
+	var p := _player()
+	var at := gun.muzzle.global_position.lerp(m._aim_point(), 0.75)  # (between his gun and Earl, at Earl's side)
+	p.global_position = Vector3(at.x, p.global_position.y, at.z)
+	p.velocity = Vector3.ZERO
+	await physics_frames(1)
+	return Vector2(p.global_position.x - at.x, p.global_position.z - at.z).length()
 
 
 ## After your hands on him: his word and the stranger's, Earl shot all the same, and Cody doesn't turn his
