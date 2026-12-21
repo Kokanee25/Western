@@ -1,5 +1,5 @@
 {
- "_doc": "Who is played by a private man (#933, #1282): a MetaHuman the Character Studio made, fetched into the git-ignored assets/people/private/ by tools/characters/fetch_private.sh (never committed, #692; the bundle's clothes on him are paid and private too, #1176). Read by PeopleBodies.cast_of/cast_model/cast_dress, asked by every HumanBody as he's made (HumanBody._ready): his own entry in `people` (an id: config/valley_folk.json's, a mission's), else with `everyone` one of `looks`, picked by his id, unless his model is kept (`keep_models`, the start of its name: the women) or he is (`keep_people`). He gets `build`'s level (`level`, else `near`: lod1, the review's 4-25 m level; `far`: lod3, past 60 m) when it's laid in, else keeps his own model: nothing changes in a build without the private files. A look re-dresses him so the same face doesn't read as clones: `build` (the model this look is played by, #1404), `hat` (a tint on his own hat; [0, 0, 0, 0] for none, his hair shows), `vest`, `shirt`, `trousers`, `braces`, `kerchief`, `chaps`, `skin` (tints on his own shapes' textures, `skin` his head too), `off` (shapes he goes without: beard, mustache, braces, kerchief, chaps). Costs: docs/reviews/2026-11-metahumans-town.md.",
+ "_doc": "Who is played by a private man (#933, #1282, #2092): a MetaHuman the Character Studio made, fetched into the git-ignored assets/people/private/ by tools/characters/fetch_private.sh (never committed, #692). Read by PeopleBodies.cast_of/cast_model/cast_dress, asked by every HumanBody as he's made (HumanBody._ready): his own entry in `people` (an id: config/valley_folk.json's, a mission's), else with `everyone` one of `looks`, picked by his id, unless his model is kept (`keep_models`, the start of its name: the women) or he is (`keep_people`: the player). He gets `build`'s level (`level`, else `near`: lod1, the review's 4-25 m level; `far`: lod3, past 60 m) when it's laid in, else keeps his own model: nothing changes in a build without the private files. A look re-dresses him so the same face doesn't read as clones: `hat` (a tint on his own hat; [0, 0, 0, 0] for none, his hair shows), `vest`, `shirt`, `trousers` (tints on his own clothes' textures). His head, skin, hair, beard and mustache are never changed (#2092: one head, one hair). Costs: docs/reviews/2026-11-metahumans-town.md.",
  "on": true,
  "_on": "On for debug and local builds (#1282, Sean 2026-11-26: the whole cast on him, for testing the slice). `release` false: a release export keeps everyone's own model until the release encryption is built (#1176's \u00a721A.3; its own issue). The Studio's private build for Sean sets it true (its .github/workflows/private_build.yml).",
  "release": false,
@@ -16,89 +16,67 @@
  ],
  "looks": [
   {
-   "outfit": "miner",
-   "build": "sean_metahuman_k1",
-   "shirt": [
-    0.78,
-    0.74,
-    0.68
-   ],
-   "braces": [
-    0.6,
-    0.6,
-    0.6
-   ],
-   "trousers": [
-    1,
-    1,
-    1
-   ],
+   "outfit": "undyed shirt, no hat",
    "hat": [
     0,
     0,
     0,
     0
    ],
-   "skin": [
-    0.95,
-    0.92,
-    0.9
-   ]
-  },
-  {
-   "outfit": "ranch hand",
-   "build": "sean_metahuman_k1",
    "shirt": [
-    0.42,
-    0.52,
-    0.85
-   ],
-   "braces": [
-    1.4,
-    1.25,
-    1.0
+    0.78,
+    0.74,
+    0.68
    ],
    "trousers": [
-    1.3,
-    1.2,
-    1.05
-   ],
-   "hat": [
     1,
     1,
     1
    ]
   },
   {
-   "outfit": "teamster",
-   "build": "sean_metahuman_k1",
-   "shirt": [
-    1.0,
-    0.62,
-    0.52
+   "outfit": "indigo shirt",
+   "hat": [
+    1,
+    1,
+    1
    ],
-   "braces": [
-    0.5,
-    0.48,
-    0.46
+   "shirt": [
+    0.42,
+    0.52,
+    0.85
    ],
    "trousers": [
-    0.9,
-    0.9,
-    0.9
-   ],
+    1.3,
+    1.2,
+    1.05
+   ]
+  },
+  {
+   "outfit": "faded red shirt, dark hat",
    "hat": [
     0.35,
     0.32,
     0.3
    ],
-   "off": [
-    "beard"
+   "shirt": [
+    1.0,
+    0.62,
+    0.52
+   ],
+   "trousers": [
+    0.9,
+    0.9,
+    0.9
    ]
   },
   {
-   "outfit": "ranch hand",
-   "build": "sean_metahuman_k1",
+   "outfit": "grey shirt, pale hat",
+   "hat": [
+    1.7,
+    1.55,
+    1.3
+   ],
    "shirt": [
     0.72,
     0.74,
@@ -108,26 +86,16 @@
     1.1,
     1.05,
     1.0
-   ],
-   "hat": [
-    1.7,
-    1.55,
-    1.3
-   ],
-   "off": [
-    "braces",
-    "mustache"
    ]
   },
   {
-   "outfit": "cowboy",
-   "build": "sean_metahuman_c1",
-   "vest": [
+   "outfit": "plain",
+   "hat": [
     1,
     1,
     1
    ],
-   "kerchief": [
+   "vest": [
     1,
     1,
     1
@@ -136,75 +104,51 @@
     1,
     1,
     1
-   ],
-   "hat": [
-    1,
-    1,
-    1
    ]
   },
   {
-   "outfit": "cowboy in grey",
-   "build": "sean_metahuman_c1",
+   "outfit": "brown shirt, grey vest",
+   "hat": [
+    1.7,
+    1.55,
+    1.3
+   ],
    "vest": [
     1.25,
     1.45,
     1.6
    ],
-   "kerchief": [
-    0.35,
-    1.0,
-    2.2
-   ],
    "shirt": [
     0.8,
     0.65,
     0.5
-   ],
-   "hat": [
-    1.7,
-    1.55,
-    1.3
-   ],
-   "off": [
-    "chaps"
    ]
   },
   {
-   "outfit": "cowboy",
-   "build": "sean_metahuman_c1",
-   "vest": [
-    0.6,
-    0.6,
-    0.6
-   ],
-   "kerchief": [
-    1.05,
-    1.25,
-    1.4
-   ],
-   "shirt": [
-    0.42,
-    0.52,
-    0.85
-   ],
-   "chaps": [
-    0.7,
-    0.7,
-    0.7
-   ],
+   "outfit": "indigo shirt, dark vest",
    "hat": [
     0.35,
     0.32,
     0.3
    ],
-   "off": [
-    "beard"
+   "vest": [
+    0.6,
+    0.6,
+    0.6
+   ],
+   "shirt": [
+    0.42,
+    0.52,
+    0.85
    ]
   },
   {
-   "outfit": "cowboy in grey",
-   "build": "sean_metahuman_c1",
+   "outfit": "grey shirt, dark hat",
+   "hat": [
+    0.35,
+    0.32,
+    0.3
+   ],
    "vest": [
     1,
     1,
@@ -214,16 +158,6 @@
     0.72,
     0.74,
     0.76
-   ],
-   "hat": [
-    0.35,
-    0.32,
-    0.3
-   ],
-   "off": [
-    "kerchief",
-    "chaps",
-    "mustache"
    ]
   }
  ],
@@ -235,5 +169,5 @@
    "look": 0
   }
  },
- "_looks": "The townsfolk wardrobe (#1404, Sean 2026-12-01): two builds of the MetaHuman townsman, the working man's (sean_metahuman_k1: round 2's shirt cut to his measures with its sleeves rolled, braces, sewn trousers, the bundle's boots and hat) and the cowboy's (sean_metahuman_c1: the shirt long-sleeved, our vest, a neckerchief, chaps); eight looks over them, six outfits (`outfit`, a name only): miners, ranch hands and teamsters in shirtsleeves and braces, cowboys in vests, kerchiefs and chaps. A look's `build` is the model he's played by when it's laid in (k1 and c1 are frozen in the Studio on Sean's word; until then, and wherever they aren't laid in, the cast's `build`, t1, wears the look's colours); its tints recolour the cloth (period: undyed, indigo, brown, grey, faded red); `off` leaves pieces off (braces, kerchief, chaps: nothing under them is cut, so he's whole without them). Each man's look is picked by his id, so he wears the same outfit every day."
+ "_looks": "Every man is T1 (#2092, Sean 2026-12-19): sean_metahuman_t1, frozen in the Studio (on its main), one body, one head, one hair, the named cast too (Joe, Kett, the Baron, Doc, a stand-in for playtesting); the women keep their own models. His clothes are T1's own (shirt, vest, trousers, boots, hat), as the game dressed him on 2026-12-20; the eight looks are only tints on them (period: undyed, indigo, brown, grey, faded red) and a hat or none, picked by his id, so he wears the same every day. Dropped from the cast (#2092): the wardrobe's builds sean_metahuman_k1 and c1 (never frozen; their branches kept), their braces, kerchiefs and chaps, and the looks' skin tints and shaved beards and mustaches. ChatGPT's clothing comes later, behind `try clothing` (#2091)."
 }

@@ -3,7 +3,7 @@
 the townsfolk all one MetaHuman, against today's Studio men, one game at a time.
 
     python3 tools/characters/metahuman_bench.py [--configs=today,mh,levels] [--counts=0,5,10,15,25]
-        [--scenes=day,night,gunfight] [--seconds=10] [--drawn=15] [--out=build/mh_bench]
+        [--scenes=day,night,gunfight] [--seconds=10] [--drawn=15] [--model=<build>] [--out=build/mh_bench]
 
 Configs: `today` the bench's Studio men; `mh` Sean's MetaHuman as exported (LOD0) everywhere;
 `levels` his lighter levels by band (near lod1, far lod3) and re-dressed (hats, vests). His files
@@ -21,7 +21,9 @@ spec = importlib.util.spec_from_file_location("bench_runs", HERE.parent / "valle
 br = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(br)
 
-MODEL = "private/sean_metahuman_s3"
+# The cast's build (config/private_cast.json `build`: T1, #2092), or --model=<build>.
+CAST = json.loads((HERE.parent.parent / "config" / "private_cast.json").read_text())
+MODEL = "private/" + str(br.arg("model", CAST.get("build", "sean_metahuman_t1")))
 CONFIGS = {
     "today": [],
     "mh": [f"--folk-model={MODEL}"],
@@ -85,11 +87,12 @@ def write_table(results, configs, scenes, counts, drawn):
                 f, b, p = r["frames"], r.get("budget", {}), r.get("people", {})
                 cells.append(f"{f['avg_ms'] * SCALE:.2f} / {float(b.get('people', 0)):.2f} / {p.get('townsfolk_lay_ms', 0) / 1000:.1f}")
             L.append(f"| {s} | {n} | " + " | ".join(cells) + " |")
-    L += ["", "The people's systems at Sean's (ms), 25 townsfolk:", "",
+    top = max(counts)
+    L += ["", f"The people's systems at Sean's (ms), {top} townsfolk:", "",
           "| Scene | Config | " + " | ".join(br.PEOPLE[:6]) + " |", "|---|---|" + "---|" * 6]
     for s in scenes:
         for c in configs:
-            r = _get(results, f"{c}_{s}_25", s)
+            r = _get(results, f"{c}_{s}_{top}", s)
             if r:
                 sy = r["frames"]["systems_ms"]
                 L.append(f"| {s} | {c} | " + " | ".join(f"{float(sy.get(k, 0)) * SCALE:.2f}" for k in br.PEOPLE[:6]) + " |")
@@ -105,9 +108,9 @@ def write_table(results, configs, scenes, counts, drawn):
                 f = r["frames"]
                 L.append(f"| {s} | {c} | {f['render_cpu_ms'] * SCALE:.2f} | {f['draw_calls']:.0f} | {f.get('primitives', 0) / 1e6:.2f} M | "
                          f"{f.get('render_gpu_ms', 0):.0f} | {f.get('video_mb', 0):.0f} | {f.get('texture_mb', 0):.0f} | {f.get('static_mb', 0):.0f} |")
-    L += ["", "Static memory after the headless run (MB), 25 townsfolk:", ""]
+    L += ["", f"Static memory after the headless run (MB), {top} townsfolk:", ""]
     for s in scenes:
-        L.append(f"- {s}: " + ", ".join(f"{c} {(_get(results, f'{c}_{s}_25', s) or {}).get('frames', {}).get('static_mb', 0):.0f}" for c in configs))
+        L.append(f"- {s}: " + ", ".join(f"{c} {(_get(results, f'{c}_{s}_{top}', s) or {}).get('frames', {}).get('static_mb', 0):.0f}" for c in configs))
     return "\n".join(L) + "\n"
 
 
