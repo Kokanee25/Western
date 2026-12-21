@@ -89,6 +89,10 @@ var _give_left := 0.0
 var _give_last := Vector3.INF
 var _turn_wait := 0.0
 var _turning := false
+## The man his fury's for (#1887, the hideout's stand-off let go: Kett, the red shirt): his to shoot, gun or
+## no gun, for one shot (`fury_shots` counts them); then a man like any other (an unarmed one isn't his).
+var fury: Node3D = null
+var fury_shots := 0
 
 
 static var _shared := {}
@@ -418,8 +422,8 @@ func _pick_fight(delta: float) -> void:
 	for who in relations.entries.keys():
 		if not is_instance_valid(who) or who == leader or relations.stance(who) != Relations.Stance.FIGHT or _done_with(who):
 			continue
-		if not _armed_man(who) and not _on_me(who):
-			continue  # (a man with no gun and no fight in him isn't his to shoot)
+		if not _armed_man(who) and not _on_me(who) and not (who == fury and is_instance_valid(fury)):
+			continue  # (a man with no gun and no fight in him isn't his to shoot; his fury's man is, #1887)
 		var p: float = relations.entries[who].pressure + (1.0 if senses.sees(who) else 0.0) + (1.0 if who == t else 0.0) \
 				+ (1.5 if _on_me(who) else 0.0) - (3.0 if yours(who) and not _on_me(who) else 1.0 if in_your_sights(who) else 0.0) \
 				+ (float(tune.get("on_you_pick", 0.0)) if _on_you(who) else 0.0)
@@ -438,6 +442,9 @@ func _pick_fight(delta: float) -> void:
 ## "outlaws shoot at him too", not only at you).
 func _fire_at(point: Vector3, t: Node3D) -> void:
 	super._fire_at(point, t)
+	if t == fury and t != null:
+		fury_shots += 1
+		fury = null  # (#1887: the one shot he couldn't hold; after it the red shirt's unarmed, not his)
 	var b := Crew.brain_of(t)
 	if b != null and not b is CompanionBrain:
 		var e := b.relations.entry(body)

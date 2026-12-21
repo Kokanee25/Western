@@ -102,7 +102,7 @@ func _cabin(opts := {}) -> NoJusticeCabin:
 
 
 ## 5: stopped on the slope 46 m out, off to the side of the watch spot (the playtest's four approaches): the count,
-## the ask and the choice come.
+## the badge and the choice come (#1887: the stand-off's).
 func test_the_watch_ring_shows_the_choice() -> void:
 	var m := await _hideout()
 	if m == null:
@@ -116,9 +116,9 @@ func test_the_watch_ring_shows_the_choice() -> void:
 	check(m.at_watch(at), "but on its ring: at the watch")
 	check(not m.at_watch(_ground(m.centre + off * 60.0)), "60 m out isn't")
 	_put(at, m.centre)
-	var came := await wait_until(func() -> bool: return _shown_has("Creep in"), 60 * 12)
+	var came := await wait_until(func() -> bool: return _shown_has("Walk in beside Joe"), 60 * 12)
 	check(came, "the choice shown (%s; %s)" % [m.state, shown.slice(-3)])
-	check(m._spoken.has("count") and m._spoken.has("how"), "Joe counted and asked")
+	check(m._spoken.has("count") and m._spoken.has("badge"), "Joe counted and had you walk in (#1887's stand-off)")
 
 
 ## 2: Joe down said each time wherever you are, with where; his hit line by where it hit.
