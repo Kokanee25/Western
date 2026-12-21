@@ -70,14 +70,12 @@ func test_a_cast_man_is_the_private_level_only_when_laid_in() -> void:
 	c["on"] = true
 	var level := StringName("private/%s_%s" % [c.build, c.near])
 	var laid := PeopleBodies.has_model(level)
-	var tb := StringName("private/%s_%s" % [PeopleBodies.cast_of(&"townsman", &"x").get("build", c.build), c.near])
-	var want := tb if PeopleBodies.has_model(tb) else (level if laid else &"storekeeper_s1_talking")
-	check_eq(PeopleBodies.cast_model(&"townsman", &"storekeeper_s1_talking"), want,
+	check_eq(PeopleBodies.cast_model(&"townsman", &"storekeeper_s1_talking"), level if laid else &"storekeeper_s1_talking",
 			"laid in: his level; not: his own man")
-	# His look's own build (#1404: the working man's or the cowboy's) when that's laid in, else the cast's.
-	var kb := StringName("private/%s_%s" % [PeopleBodies.cast_of(&"kett_man_1", &"outlaw").get("build", c.build), c.near])
-	check_eq(PeopleBodies.cast_model(&"kett_man_1", &"outlaw"), kb if PeopleBodies.has_model(kb) else (level if laid else &"outlaw"),
-			"a mission's man is cast by `everyone`")
+	# Every man is T1 (#2092): the named cast and a mission's men too, one build for all.
+	for who: Array in [[&"kett_man_1", &"outlaw"], [&"baron", &"bold_cowboy_painterly_lit_rodin"], [&"doctor", &"doctor_s2_talking"],
+			[&"joe", &"young_drifter_s3_talking"], [&"dying_sheriff", &"sean_s3_talking"], [&"pianist", &"heavy_factory"]]:
+		check_eq(PeopleBodies.cast_model(who[0], who[1]), level if laid else who[1], "%s is T1 when he's laid in" % who[0])
 	check_eq(PeopleBodies.cast_model(&"landlady", &"widow_s6_talking"), &"widow_s6_talking", "the women keep theirs")
 	check_eq(PeopleBodies.cast_model(&"player", &"outlaw"), &"outlaw", "the player keeps his")
 	check_eq(PeopleBodies.cast_model(&"x", level), level, "a private man stays himself")
@@ -88,14 +86,20 @@ func test_a_cast_man_is_the_private_level_only_when_laid_in() -> void:
 	for id: String in ["barkeep", "miner", "earl", "doctor", "smith", "cody", "joe", "drifter", "rancher", "fiddler"]:
 		seen[str(PeopleBodies.cast_of(StringName(id), &"outlaw"))] = true
 	check(seen.size() >= 4, "ten men wear at least four looks (%d)" % seen.size())
-	# The wardrobe (#1404): working men and cowboys, each look on one of the cast's builds, five outfits or more.
-	var builds := {}
-	var outfits := {}
+	# One man (#2092, Sean 2026-12-19): the cast's build is T1 and no look names another (k1, c1 dropped) or
+	# touches his head or hair (no skin tint, nothing `off`); a look only tints T1's own clothes.
+	check_eq(String(c.build), "sean_metahuman_t1", "the cast is T1")
 	for look: Dictionary in c.get("looks", []):
-		builds[String(look.get("build", c.build))] = true
-		outfits[String(look.get("outfit", ""))] = true
-	check(builds.size() >= 2, "the looks wear the working man's and the cowboy's builds (%s)" % [builds.keys()])
-	check(outfits.size() >= 5, "five outfits or more (%d)" % outfits.size())
+		check(not look.has("build"), "no look on another build (%s)" % look.get("outfit", ""))
+		for k: String in look:
+			check(k in ["outfit", "hat", "vest", "shirt", "trousers"], "a look only tints his clothes (%s: %s)" % [look.get("outfit", ""), k])
+	# Every man in the valley is cast but the women (their models kept).
+	var folk: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://config/valley_folk.json"))
+	for p: Dictionary in (folk as Dictionary).get("people", []):
+		var model := String(p.get("model", ""))
+		var woman := model.begins_with("widow") or model.begins_with("working_girl")
+		check_eq(PeopleBodies.cast_of(StringName(p.get("id", "")), StringName(model)).is_empty(), woman,
+				"%s (%s): %s" % [p.get("id", ""), model, "keeps hers" if woman else "is cast"])
 	var man := HumanBody.new()
 	man.body_model = &"storekeeper_s1_talking"
 	man.hat_color = Color(0, 0, 0, 0)
@@ -111,3 +115,71 @@ func test_a_cast_man_is_the_private_level_only_when_laid_in() -> void:
 	PeopleBodies.cast_suspended = true
 
 
+
+
+func test_a_persons_own_metahuman_waits_for_his_files() -> void:
+	# A person's own MetaHuman (#2130, config/private_cast.json `people`: a `build`, no `look`): until his
+	# build is laid in he's cast as if he had no entry, T1 for a man (#2092's stand-in) and her own model
+	# for a woman, never T1 on a woman.
+	var real: Variant = PeopleBodies._cast
+	var c := (PeopleBodies._cast_data() as Dictionary).duplicate(true)
+	c["people"] = {"joe": {"build": "nobody_mh"}, "saloon_girl": {"build": "nobody_else_mh"}}
+	PeopleBodies._cast = c
+	PeopleBodies.cast_suspended = false
+	var t1 := StringName("private/%s_%s" % [c.build, c.near])
+	var standin: StringName = t1 if PeopleBodies.has_model(t1) else &"outlaw"
+	var look_build := StringName("private/%s_%s" % [PeopleBodies._with_look({}, &"joe").get("build", c.build), c.near])
+	if PeopleBodies.has_model(look_build):
+		standin = look_build
+	check_eq(PeopleBodies.cast_model(&"joe", &"outlaw"), standin, "Joe without his files: T1 (or his own man), as today")
+	check_eq(PeopleBodies.cast_of(&"joe", &"outlaw"), PeopleBodies._with_look({}, &"joe"), "and T1's look over him")
+	check_eq(PeopleBodies.cast_model(&"saloon_girl", &"widow_s6_talking"), &"widow_s6_talking",
+			"a woman without her files keeps her own model, never T1")
+	check(PeopleBodies.cast_of(&"saloon_girl", &"widow_s6_talking").is_empty(), "and isn't re-dressed")
+	# The real cast names the trailers' men (Joe, the barkeep, Kett) and each is fetched by --cast.
+	var people: Dictionary = (real as Dictionary).get("people", {})
+	for id: String in ["joe", "barkeep", "kett"]:
+		check(PeopleBodies._own_build(people.get(id, {})), "%s has his own MetaHuman named" % id)
+		check_eq(String(people.get(id, {}).get("build", "")), id + "_mh", "%s's build is frozen/%s_mh/" % [id, id])
+	PeopleBodies._cast = real
+	PeopleBodies.cast_suspended = true
+
+
+func test_two_metahumans_side_by_side() -> void:
+	# Two people, each his own MetaHuman (#2130): Joe played by one laid-in build, the doctor by the
+	# cast's T1, both built in one scene with their own models. Needs two private builds laid in
+	# (tools/characters/fetch_private.sh; never in this repo, #692): without them it says so.
+	var laid: Array[String] = []
+	for b: String in ["sean_metahuman_t1", "sean_metahuman_s3", "sean_metahuman_k1", "sean_metahuman_c1"]:
+		if PeopleBodies.has_model(StringName("private/%s_lod1" % b)):
+			laid.append(b)
+	if laid.size() < 2:
+		print("    (two MetaHumans not laid in here (%s): the side-by-side load is skipped)" % [laid])
+		return
+	var real: Variant = PeopleBodies._cast
+	var c := (PeopleBodies._cast_data() as Dictionary).duplicate(true)
+	c["build"] = laid[0]
+	c["looks"] = []
+	c["people"] = {"joe": {"build": laid[1]}}
+	PeopleBodies._cast = c
+	PeopleBodies.cast_suspended = false
+	var world := Node3D.new()
+	add_child(world)
+	var men := {}
+	for id: StringName in [&"joe", &"doctor"]:
+		var man := HumanBody.new()
+		man.has_gun = false
+		man.person_id = id
+		man.body_model = &"doctor_s2_talking"
+		world.add_child(man)
+		man.global_position = Vector3(1.0 if id == &"joe" else -1.0, 0.0, 0.0)
+		men[id] = man
+	await physics_frames(2)
+	check_eq(men[&"joe"].body_model, StringName("private/%s_lod1" % laid[1]), "Joe is his own MetaHuman")
+	check_eq(men[&"doctor"].body_model, StringName("private/%s_lod1" % laid[0]), "the doctor is T1")
+	for id: StringName in men:
+		var man: HumanBody = men[id]
+		check(man.skin_meshes.size() > 10, "%s built, %d pieces" % [id, man.skin_meshes.size()])
+	world.free()
+	PeopleBodies._cast = real
+	PeopleBodies.cast_suspended = true
