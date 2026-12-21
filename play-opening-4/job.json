@@ -1,0 +1,23 @@
+{
+ "ok": false,
+ "started": "2026-12-21T23:27:40+00:00",
+ "gpu": "NVIDIA RTX A4000",
+ "cloud": "SECURE",
+ "rate_per_hour": 0.25,
+ "data_center": null,
+ "ready_s": 6,
+ "pod_minutes": 20.2,
+ "terminated": true,
+ "cost_estimate": 0.0842,
+ "month_spend_before": 27.036238235178644,
+ "month_spend_after": 27.196873181955198,
+ "month_cap": 44.0,
+ "wall_s": 1216,
+ "error": "the bundle's upload to the pod passed 20 minutes (a slow pod): stopped",
+ "run": "432",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/50921098209",
+ "branch": "claude/gameplay-critic-step3",
+ "request": "requests/render/play-opening-4.txt",
+ "sha": "4906fe70519b59832fcaf1964ce09370eac595fb",
+ "published": "2026-12-21T23:47:59+00:00"
+}
