@@ -1255,6 +1255,26 @@ static var mh_skin := {&"pore_tile_head": 24.0, &"pore_tile_body": 110.0, &"pore
 ## A groom's coverage × this (brows and lashes are thin strands at half coverage: blended as they
 ## are they faded to nothing a metre off).
 static var mh_groom_density := {"brows": 1.6, "lashes": 1.5}
+## (#2126) Each groom's strands read this many mip levels softer (+: the beard's outline falls off,
+## not cut) or sharper (-: the brows read as hairs, not a smudge); and below what |N·V| a card seen
+## edge-on fades (body_skin.gdshaderinc groom_soften, groom_edge).
+static var mh_groom_soften := {"beard": 1.25, "mustache": 1.0, "hair": 0.5, "brows": -0.75}
+static var mh_groom_edge := {"beard": 0.3, "mustache": 0.3, "hair": 0.25}
+## His eyes (#2126): the cornea's tear film (a clearcoat: its amount and roughness, so the lamps
+## and the lit room sit on it as a catchlight), the sclera's sheen under it, and how dark the lids'
+## shadow gets on the whites (0.75, the Studio's, left them flat grey).
+static var mh_eye := {&"cornea_coat": 1.0, &"cornea_roughness": 0.03, &"sclera_roughness": 0.3,
+		&"lid_shadow": 0.6}
+## The judge's before for #2126 (`--mh-look=2108` after the `--`): his eyes and grooms as #2108 left
+## them (the cornea's coat 0.4 at 0.08, the sclera 0.1, the lids' shadow 0.75; no softening or fade).
+static var _mh_look_2108 := _mh_back_to_2108() if "--mh-look=2108" in OS.get_cmdline_user_args() else false
+
+
+static func _mh_back_to_2108() -> bool:
+	mh_eye = {&"cornea_coat": 0.4, &"cornea_roughness": 0.08, &"sclera_roughness": 0.1, &"lid_shadow": 0.75}
+	mh_groom_soften = {}
+	mh_groom_edge = {}
+	return true
 
 
 ## A MetaHuman's piece with the Character Studio's material (#2108; body_skin.gdshaderinc's MetaHuman
@@ -1297,8 +1317,13 @@ func _mh_material(shape: String, base: StandardMaterial3D, data: Dictionary, dou
 		m.set_shader_parameter(&"pore_tile", mh_skin[&"pore_tile_head" if shape == "head" else &"pore_tile_body"])
 		for k: StringName in [&"pore_strength", &"spec_scale", &"sss", &"trans_depth", &"trans_boost"]:
 			m.set_shader_parameter(k, mh_skin[k])
+	elif shader == MH_EYE_SHADER:
+		for k: StringName in mh_eye:
+			m.set_shader_parameter(k, mh_eye[k])
 	elif shader == MH_GROOM_SHADER:
 		m.set_shader_parameter(&"groom_density", float(mh_groom_density.get(shape, 1.0)))
+		m.set_shader_parameter(&"groom_soften", float(mh_groom_soften.get(shape, 0.0)))
+		m.set_shader_parameter(&"groom_edge", float(mh_groom_edge.get(shape, 0.0)))
 		if maps.get("flow") is Texture2D:
 			m.set_shader_parameter(&"flow_tex", maps.flow)
 			m.set_shader_parameter(&"has_flow", true)
