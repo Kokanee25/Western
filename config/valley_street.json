@@ -427,13 +427,13 @@
       },
       {
         "kit": "trestles",
-        "along": 8.0,
+        "along": 8.3,
         "out": -2.0,
         "pile": "coffin"
       },
       {
         "kit": "coffin_pine",
-        "along": 8.45,
+        "along": 8.47,
         "out": -2.05,
         "up": 0.58,
         "pile": "coffin"
@@ -626,7 +626,7 @@
       },
       {
         "kit": "wall_bench",
-        "along": 8.3,
+        "along": 2.4,
         "out": -1.95,
         "yaw": 180.0
       }
@@ -644,12 +644,6 @@
         "kit": "water_barrel",
         "along": 2.7,
         "out": -2.1
-      },
-      {
-        "kit": "plank_bench",
-        "along": 6.4,
-        "out": -1.95,
-        "yaw": 180.0
       }
     ],
     "houses_s": [

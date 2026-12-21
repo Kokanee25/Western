@@ -13,7 +13,7 @@ Written by `tools/props/building_plan.py main-street` from `tools/props/building
 - Placed by `config/valley_street.json` (ValleyStreetDressing): what's in the kit is placed now; anything new waits for ChatGPT's package and its review.
 - Kept clear by the dressing's own rule: nothing within 0.55 m of a town way (the walks' wall side, the doors' flights, the passages' mouths, the street's spine) or a folk's spot, and different things 0.9 m apart or touching. So goods stand at the walks' street edge.
 - The research: `docs/briefs/main-street-1882.md`.
-- Left out for want of room (the dressing's rule refused them; the walks' street edges are mostly the folk's ways): the saloon's empty kegs, the doctor's rain barrel, the wagonwright's oak stock, the assay office's sample boxes. A later pass may find them a place.
+- Left out for want of room (the dressing's rule refused them; the walks' street edges are mostly the folk's ways): the saloon's empty kegs, the doctor's rain barrel, the wagonwright's oak stock, the assay office's sample boxes, the land office's bench (it settled loose by the walk's end). A later pass may find them a place.
 
 **Canon** (fixed): V2: Main Street runs east to west and the sun sets straight down it. V3: the lots, north side from the west: lumber yard, carpenter, hardware, store, bakery, butcher, saloon, hotel, doctor, barber, undertaker; south: assay office, blacksmith, wagonwright, livery, jail, bank, land office. T3: the depot on the north edge, with a freight room, water tank and the telegraph. W15: payday every Saturday night.
 
@@ -156,8 +156,8 @@ The town's best block: the New Occidental on the corner, its yard, the hotel's l
 | barber_pail | his pail | 28 x 28 x 26 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | barber along 0.75, out -2.05 | in the kit (`zinc_pail`, in_game; barber, undertaker) | 1 members, iron (KitProp: knocked, tipped and thrown; metal doesn't crack) |  |
 | und_hearse | the hearse in his yard's gate | 584 x 175 x 328 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | undertaker along 19.6, out -4.0 | in the kit (`hearse`, in_game; undertaker) | 110 members, oak (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
 | und_planks | coffin boards seasoning | 200 x 34 x 22 (kit) | the kit's | the kit's (the building's wear layers age it) | 2 | undertaker along 16.3, out -1.9 | in the kit (`plank_stack`, in_game; line_shack, undertaker) | 6 members, weathered_pine (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
-| und_trestles | a coffin on trestles at his walk's edge, being finished in the light (his advertisement) | 150 x 56 x 58 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | undertaker along 8.0, out -2.0 | in the kit (`trestles`, in_game; undertaker) | 6 members, weathered_pine (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
-| und_coffin | the coffin on them, pale pine, lid on | 224 x 62 x 45 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | undertaker along 8.45, out -2.05, up 0.58 | in the kit (`coffin_pine`, in_game; undertaker) | 8 members, weathered_pine (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
+| und_trestles | a coffin on trestles at his walk's edge, being finished in the light (his advertisement) | 150 x 56 x 58 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | undertaker along 8.3, out -2.0 | in the kit (`trestles`, in_game; undertaker) | 6 members, weathered_pine (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
+| und_coffin | the coffin on them, pale pine, lid on | 224 x 62 x 45 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | undertaker along 8.47, out -2.05, up 0.58 (clear of the walk test's probe 2 m east of his door) | in the kit (`coffin_pine`, in_game; undertaker) | 8 members, weathered_pine (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
 | sign_doctor | a projecting sign over the walk | 100 x 8 x 60 | a painted pine board (two boards battened), hung by two iron rings from a wrought-iron bracket bolted to the front; sign-writer's paint, faded and checked; the lettering area left plain (the game letters it) | weathered grey-brown, never new: sun-checked, dust in every crack, mud splashed to 40 cm, iron rusted where it's handled | 2 | the doctor's and the barber's fronts, 2.6 m up | **new** (`hanging_sign`) | the board cracks along its grain and swings on one ring when shot; the bracket solid | [creede_1892] [sturgis_1887] |
 
 - *hotel_rocker:* Waits for ChatGPT's (the package); clear of the folk's porch spots.
@@ -170,10 +170,9 @@ The law and the money: the stone jail, the brick bank up its granite steps, the 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | jail_rail | the jail's rail (4 m), two horses | ? | the kit's | the kit's (the building's wear layers age it) | 1 | jail along 22.0, out -3.3 | the game's part (`HitchingRail`) | as the part does |  |
 | jail_barrel | a water barrel | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | jail along 14.0, out -1.9 | in the kit (`water_barrel`, kit only; farmhouse, harlan_barn, saloon_b, undertaker) | as its kit file says (members) |  |
-| jail_bench | the sheriff's bench at his walk's edge, facing the street | 183 x 36 x 86 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | jail along 8.3, out -1.95, turned to the street | in the kit (`wall_bench`, kit only; barber, railroad_saloon, saloon_b) | 10 members, weathered_pine (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
+| jail_bench | the sheriff's bench at his walk's edge, facing the street | 183 x 36 x 86 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | jail along 2.4, out -1.95, west of his door, turned to the street | in the kit (`wall_bench`, kit only; barber, railroad_saloon, saloon_b) | 10 members, weathered_pine (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
 | bank_rail | the bank's rail (3.4 m), one horse | ? | the kit's | the kit's (the building's wear layers age it) | 1 | bank along 7.5, out -3.3 | the game's part (`HitchingRail`) | as the part does |  |
 | land_barrel | a water barrel | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | land_office along 2.7, out -2.1 | in the kit (`water_barrel`, kit only; farmhouse, harlan_barn, saloon_b, undertaker) | as its kit file says (members) |  |
-| land_bench | a plank bench for the men waiting on a claim | 130 x 26 x 44 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | land_office along 6.4, out -1.95, turned to the street | in the kit (`plank_bench`, in_game; line_shack) | 7 members, weathered_pine (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
 
 ### far_end
 
@@ -212,7 +211,7 @@ PROPOSED, nothing placed now: the North-South Street north to the depot (CANON T
 
 - *telegraph:* Waits for ChatGPT's (the package) and the depot. The old street's box model (StreetDressing) is the old town's; this replaces it, never a second.
 
-**In all:** 166 things from the kit, 20 new (7 new kit files: `hanging_sign`, `notice_post`, `rocking_chair`, `telegraph_pole`, `wall_tent`, `washtub`, `wheelbarrow`), 11 of the game's parts.
+**In all:** 165 things from the kit, 20 new (7 new kit files: `hanging_sign`, `notice_post`, `rocking_chair`, `telegraph_pole`, `wall_tent`, `washtub`, `wheelbarrow`), 11 of the game's parts.
 
 ## The light, stretch by stretch (what the plan gives the shared rig)
 

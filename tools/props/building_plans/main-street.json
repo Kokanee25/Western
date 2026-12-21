@@ -30,7 +30,7 @@
       "Placed by `config/valley_street.json` (ValleyStreetDressing): what's in the kit is placed now; anything new waits for ChatGPT's package and its review.",
       "Kept clear by the dressing's own rule: nothing within 0.55 m of a town way (the walks' wall side, the doors' flights, the passages' mouths, the street's spine) or a folk's spot, and different things 0.9 m apart or touching. So goods stand at the walks' street edge.",
       "The research: `docs/briefs/main-street-1882.md`.",
-      "Left out for want of room (the dressing's rule refused them; the walks' street edges are mostly the folk's ways): the saloon's empty kegs, the doctor's rain barrel, the wagonwright's oak stock, the assay office's sample boxes. A later pass may find them a place."
+      "Left out for want of room (the dressing's rule refused them; the walks' street edges are mostly the folk's ways): the saloon's empty kegs, the doctor's rain barrel, the wagonwright's oak stock, the assay office's sample boxes, the land office's bench (it settled loose by the walk's end). A later pass may find them a place."
     ],
     "sources": [
       "silver_cliff_1886",
@@ -760,14 +760,14 @@
           "kit": "trestles",
           "job": "a coffin on trestles at his walk's edge, being finished in the light (his advertisement)",
           "qty": 1,
-          "place": "undertaker along 8.0, out -2.0"
+          "place": "undertaker along 8.3, out -2.0"
         },
         {
           "id": "und_coffin",
           "kit": "coffin_pine",
           "job": "the coffin on them, pale pine, lid on",
           "qty": 1,
-          "place": "undertaker along 8.45, out -2.05, up 0.58"
+          "place": "undertaker along 8.47, out -2.05, up 0.58 (clear of the walk test's probe 2 m east of his door)"
         },
         {
           "id": "sign_doctor",
@@ -839,7 +839,7 @@
           "kit": "wall_bench",
           "job": "the sheriff's bench at his walk's edge, facing the street",
           "qty": 1,
-          "place": "jail along 8.3, out -1.95, turned to the street"
+          "place": "jail along 2.4, out -1.95, west of his door, turned to the street"
         },
         {
           "id": "bank_rail",
@@ -854,13 +854,6 @@
           "job": "a water barrel",
           "qty": 1,
           "place": "land_office along 2.7, out -2.1"
-        },
-        {
-          "id": "land_bench",
-          "kit": "plank_bench",
-          "job": "a plank bench for the men waiting on a claim",
-          "qty": 1,
-          "place": "land_office along 6.4, out -1.95, turned to the street"
         }
       ]
     },

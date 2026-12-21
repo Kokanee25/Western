@@ -28,7 +28,16 @@ func _run() -> void:
 		for v: Vector2 in p[0]:
 			c.append([v.x, v.y])
 		placed.append(c)
+	# What went loose as it settled (test_valley_street_dressing's rest check), by name and place.
+	for i in 30:
+		await physics_frame
+	var loose := []
+	for m: Dictionary in d.made:
+		var p = m.node
+		if is_instance_valid(p) and p.get(&"loose") == true:
+			loose.append("%s at %s" % [m.what, m.at])
+	print("loose: %s" % [loose])
 	var f := FileAccess.open(out, FileAccess.WRITE)
-	f.store_string(JSON.stringify({"segments": segs, "placed": placed, "skipped": d.skipped}))
+	f.store_string(JSON.stringify({"segments": segs, "placed": placed, "skipped": d.skipped, "loose": loose}))
 	print("wrote %s: %d segments" % [out, segs.size()])
 	quit()
