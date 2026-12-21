@@ -12,7 +12,9 @@
   and, `--draw`, pictures them (lavapipe: one view, a 20 m region; #2092). Report:
   `docs/reviews/2026-11-metahumans-town.md`. **The fetch** (#933): `tools/characters/fetch_private.sh
   [build]` runs the Studio's own lay step from `../saltcreek-characters` or a sparse clone with
-  `STUDIO_TOKEN` (CI's export job, beside Harlan's hands; nothing without it). **The cast**:
+  `STUDIO_TOKEN` (CI's export job, beside Harlan's hands; nothing without it), his PNGs imported with
+  mipmaps (#2108: without them his strands speckled). A GPU render request with `@cast <Studio branch>`
+  lays the cast in on the pod (render.yml; their frozen builds are on the Studio's branches). **The cast**:
   `config/private_cast.json` (who, his level, hat and vest tint; `on`), asked by `ValleyFolk._make`
   through `PeopleBodies.cast_model`/`cast_dress`; a man not laid in keeps his Studio man.
 - **Characters by image-to-3D** (`tools/characters/`, step 4 of the art plan; People workflow

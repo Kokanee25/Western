@@ -1105,7 +1105,9 @@ func _build_skin() -> void:
 			_rigid_meshes[mi] = pieces[b][1]
 			# A talking head (tools/faces/talking_face.py) is drawn from both sides: its new face's
 			# stitch has slivers that turn edge-on as his head turns (FaceLife), and would show gaps.
-			mi.material_override = _piece_material(base, DOUBLE_SIDED.has(shape) or cuts.has(shape) or (shape == "head" and talking))
+			var two_sided: bool = DOUBLE_SIDED.has(shape) or cuts.has(shape) or (shape == "head" and talking)
+			var mh := _mh_material(shape, base, data, two_sided, cuts)
+			mi.material_override = mh if mh != null else _piece_material(base, two_sided)
 			if baked.has(shape):
 				# His own painted texture (the Studio's Rodin men) carries its own shading: the light
 				# smooth on it, not cut into the old look's four flat steps, which carved their faces
@@ -1236,6 +1238,70 @@ func _piece_material(base: StandardMaterial3D, double_sided: bool) -> ShaderMate
 	m.set_shader_parameter(&"use_custom_pos", true)
 	m.set_shader_parameter(&"uv_scale", base.uv1_scale.x)
 	m.set_shader_parameter(&"shade_tint", PixelArt.SHADE_TINT)  # the surface-blocks look (art)
+	return m
+
+
+const MH_SKIN_SHADER := preload("res://src/bodies/shaders/body_skin_mh.gdshader")
+const MH_SKIN_DOUBLE_SHADER := preload("res://src/bodies/shaders/body_skin_mh_double.gdshader")
+const MH_EYE_SHADER := preload("res://src/bodies/shaders/body_eye_mh.gdshader")
+const MH_GROOM_SHADER := preload("res://src/bodies/shaders/body_groom_mh.gdshader")
+## A MetaHuman's skin as the Studio draws it (its mh_rig.gd, #2108): the pores ~a millimetre across
+## (his head's map ~0.2 mm a texel, his body's ~1 mm), Godot's skin scattering at the Studio's.
+## Off: a MetaHuman drawn as before #2108 (the judge's before: `--mh=off` after the `--`).
+static var mh_studio_materials := not ("--mh=off" in OS.get_cmdline_user_args())
+static var mh_skin := {&"pore_tile_head": 24.0, &"pore_tile_body": 110.0, &"pore_strength": 0.35,
+		&"spec_scale": 1.0, &"sss": 0.55, &"trans_depth": 0.35, &"trans_boost": 0.0}
+## (trans_boost 0: under a hat brim's shadow the transmittance bled red at his brow, the lab of #2108.)
+## A groom's coverage × this (brows and lashes are thin strands at half coverage: blended as they
+## are they faded to nothing a metre off).
+static var mh_groom_density := {"brows": 1.6, "lashes": 1.5}
+
+
+## A MetaHuman's piece with the Character Studio's material (#2108; body_skin.gdshaderinc's MetaHuman
+## path, so his wounds, pallor and gore are every man's): his skin and head (SRMF, his normal map and
+## the pores, subsurface scattering), his eyes (the iris through the cornea, the lids' shadow) and his
+## grooms (coverage blended, the strands' sheen along his flow maps). Null for his clothes and teeth
+## and for any man not a MetaHuman (PeopleBodies.is_metahuman): those keep _piece_material.
+func _mh_material(shape: String, base: StandardMaterial3D, data: Dictionary, double_sided: bool, cuts: Dictionary) -> ShaderMaterial:
+	if not data.has("mh_maps") or not mh_studio_materials:
+		return null
+	var maps: Dictionary = (data.mh_maps as Dictionary).get(shape, {})
+	var shader: Shader
+	if shape == "skin" or shape == "head":
+		shader = MH_SKIN_DOUBLE_SHADER if double_sided else MH_SKIN_SHADER
+	elif shape == "eyes":
+		shader = MH_EYE_SHADER
+	elif cuts.has(shape):
+		shader = MH_GROOM_SHADER
+	else:
+		return null
+	var m := ShaderMaterial.new()
+	m.shader = shader
+	m.set_shader_parameter(&"albedo_tex", base.albedo_texture)
+	m.set_shader_parameter(&"tint", base.albedo_color)
+	m.set_shader_parameter(&"uv_scale", base.uv1_scale.x)
+	m.set_shader_parameter(&"roughness_value", base.roughness)
+	m.set_shader_parameter(&"reduced_gore", Settings.reduced_gore)
+	m.set_shader_parameter(&"use_uv", true)
+	m.set_shader_parameter(&"use_custom_pos", true)
+	if maps.get("normal") is Texture2D:
+		m.set_shader_parameter(&"normal_tex", maps.normal)
+		m.set_shader_parameter(&"has_normal", true)
+	if shader == MH_SKIN_SHADER or shader == MH_SKIN_DOUBLE_SHADER:
+		if maps.get("srmf") is Texture2D:
+			m.set_shader_parameter(&"srmf_tex", maps.srmf)
+			m.set_shader_parameter(&"has_srmf", true)
+		if data.get("pores") is Texture2D:
+			m.set_shader_parameter(&"pore_tex", data.pores)
+			m.set_shader_parameter(&"has_pores", true)
+		m.set_shader_parameter(&"pore_tile", mh_skin[&"pore_tile_head" if shape == "head" else &"pore_tile_body"])
+		for k: StringName in [&"pore_strength", &"spec_scale", &"sss", &"trans_depth", &"trans_boost"]:
+			m.set_shader_parameter(k, mh_skin[k])
+	elif shader == MH_GROOM_SHADER:
+		m.set_shader_parameter(&"groom_density", float(mh_groom_density.get(shape, 1.0)))
+		if maps.get("flow") is Texture2D:
+			m.set_shader_parameter(&"flow_tex", maps.flow)
+			m.set_shader_parameter(&"has_flow", true)
 	return m
 
 

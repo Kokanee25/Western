@@ -8,6 +8,53 @@
 #include "res://src/render/tiles.gdshaderinc"
 #include "res://src/render/real_look.gdshaderinc"
 
+// A MetaHuman's pieces (#2108): the Character Studio's materials (its studio/godot/metahuman
+// mh_skin, mh_eye and the grooms', docs/METAHUMAN.md) brought into this one skin path, so his
+// wounds and gore are this file's as every man's. body_skin_mh(_double).gdshader (MH_SKIN: SRMF as
+// Unreal uses it, a tiled pore normal over his own, Godot's skin subsurface scattering with
+// transmission), body_eye_mh.gdshader (MH_EYE: the iris seen through the cornea, the lids' shadow
+// and the tear line's wet rim from his eyes' vertex colour) and body_groom_mh.gdshader (MH_GROOM:
+// the cards' coverage blended, not cut, and the strands' anisotropic sheen along his flow maps).
+// Each defines REAL_LOOK itself: a MetaHuman is never drawn with the painted men's settings (no
+// light steps, squares or painted light). Set by HumanBody._mh_material.
+#if defined(MH_SKIN) || defined(MH_EYE) || defined(MH_GROOM)
+#define MH
+#endif
+#ifdef MH
+uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic;
+uniform bool has_normal = false;
+#endif
+#ifdef MH_SKIN
+uniform sampler2D srmf_tex : hint_default_white, filter_linear_mipmap_anisotropic;
+uniform bool has_srmf = false;
+uniform sampler2D pore_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform bool has_pores = false;
+uniform float pore_tile = 24.0;
+uniform float pore_strength = 0.35;
+uniform float spec_scale = 1.0;
+uniform float sss = 0.55;
+uniform vec4 trans_colour : source_color = vec4(0.85, 0.25, 0.15, 1.0);
+uniform float trans_depth = 0.35;
+uniform float trans_boost = 0.25;
+#endif
+#ifdef MH_EYE
+uniform vec2 iris_centre = vec2(0.5, 0.5);
+uniform float iris_radius = 0.155;
+uniform float iris_depth = 0.035;
+uniform float lid_shadow = 0.75;
+uniform float rim_gloss = 1.0;
+uniform float eye_normal = 0.4;
+#endif
+#ifdef MH_GROOM
+uniform sampler2D flow_tex : hint_default_white, filter_linear_mipmap;
+uniform bool has_flow = false;
+uniform float groom_anisotropy = 0.6;
+uniform float groom_specular = 0.25;
+uniform float groom_roughness = 0.55;
+// Coverage × this, so a card's strands thinned by the mipmaps still read at their density.
+uniform float groom_density = 1.0;
+#endif
+
 uniform sampler2D albedo_tex : source_color, GRID_FILTER, repeat_enable;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float uv_scale = 5.0;
@@ -188,6 +235,28 @@ vec3 weathered_face(vec3 base, vec3 p) {
 	return base * shade;
 }
 
+#ifdef MH
+// A tangent frame from the screen derivatives of position and UV (Schüler, "Normal Mapping Without
+// Precomputed Tangents", ShaderX5 2006 / thetenthplanet.de 2013): the pieces carry no tangents.
+// Columns: tangent (+u), binormal (up the texture, -v: the maps are OpenGL's, as Godot's), normal.
+mat3 mh_frame(vec3 n, vec3 p, vec2 uv) {
+	vec3 dp1 = dFdx(p);
+	vec3 dp2 = dFdy(p);
+	vec2 duv1 = dFdx(uv);
+	vec2 duv2 = dFdy(uv);
+	vec3 dp2perp = cross(dp2, n);
+	vec3 dp1perp = cross(n, dp1);
+	vec3 t = dp2perp * duv1.x + dp1perp * duv2.x;
+	vec3 b = dp2perp * duv1.y + dp1perp * duv2.y;
+	float m = max(dot(t, t), dot(b, b));
+	if (m < 1e-20) {
+		return mat3(vec3(1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), n);
+	}
+	float inv = inversesqrt(m);
+	return mat3(t * inv, -b * inv, n);
+}
+#endif
+
 void fragment() {
 	bool painted = uv_rect.z > 0.0;
 	vec2 tuv = painted ? (UV - uv_rect.xy) / uv_rect.zw : UV * uv_scale;
@@ -232,18 +301,81 @@ void fragment() {
 		// One colour a tile: its own texel's (ragged tiles move only the edges between them).
 		base = textureGrad(albedo_tex, centre / tsize, tuv_dx, tuv_dy).rgb;
 	}
+#ifdef MH
+	mat3 frame = mh_frame(normalize(NORMAL), VERTEX, tuv);
+#endif
+#ifdef MH_EYE
+	// The iris seen through the cornea: sampled offset along the view (refraction as parallax).
+	float iris = 1.0 - smoothstep(iris_radius * 0.92, iris_radius * 1.04, length(tuv - iris_centre));
+	vec3 tv = vec3(dot(VIEW, frame[0]), -dot(VIEW, frame[1]), dot(VIEW, frame[2]));
+	base = texture(albedo_tex, tuv - tv.xy / max(tv.z, 0.35) * iris_depth * iris).rgb;
+	// The lids' shadow (R: the light they leave) and the tear line's wet rim (G), per vertex.
+	base *= mix(1.0 - lid_shadow, 1.0, COLOR.r);
+#endif
 	base *= tint.rgb;
 	float glow = 0.0;
 	if (painted && !real) {
 		base = painted_to_scene(base);
 		glow = self_lit;
 	}
+#ifdef MH_GROOM
+	// The strands' coverage blended (soft, no speckle), its dense core in the depth prepass.
+	ALPHA = clamp(texture(albedo_tex, tuv).a * groom_density, 0.0, 1.0);
+#else
 	if (alpha_cut > 0.0 && texture(albedo_tex, tuv).a < alpha_cut) {
 		discard;
 	}
+#endif
 	float reach = wound_reach(local_pos);
 	ROUGHNESS = roughness_value;
 	float eye_boost = 1.0;
+#ifdef MH
+	// His eyes are their own meshes (MH_EYE): no wet sphere on his skin, no painted face over it;
+	// only the gore lab's pallor.
+	if (eye_radius > 0.0 && pallor > 0.0) {
+		base = mix(base, vec3(dot(base, vec3(0.3, 0.55, 0.15))) * vec3(0.95, 0.97, 1.02) * 1.08, pallor * 0.85);
+	}
+#ifdef MH_SKIN
+	vec4 s = has_srmf ? texture(srmf_tex, tuv) : vec4(0.5, roughness_value, 0.0, 1.0);
+	ROUGHNESS = clamp(s.g, 0.2, 1.0);
+	SPECULAR = clamp(s.r * spec_scale, 0.0, 1.0);
+	vec3 n1 = has_normal ? texture(normal_tex, tuv).xyz * 2.0 - 1.0 : vec3(0.0, 0.0, 1.0);
+	vec3 n2 = has_pores ? texture(pore_tex, tuv * pore_tile).xyz * 2.0 - 1.0 : vec3(0.0, 0.0, 1.0);
+	vec3 nt = normalize(vec3(n1.xy + n2.xy * pore_strength, n1.z));
+	NORMAL = normalize(frame * nt);
+	// Light through his ears, nose and lids; none through a wound's raw edge.
+	float sss_here = sss * smoothstep(1.4, 2.2, reach);
+	SSS_STRENGTH = sss_here;
+	SSS_TRANSMITTANCE_COLOR = trans_colour;
+	SSS_TRANSMITTANCE_DEPTH = trans_depth;
+	SSS_TRANSMITTANCE_BOOST = trans_boost * smoothstep(1.4, 2.2, reach);
+#endif
+#ifdef MH_EYE
+	// Wet, not a mirror (a mirror-smooth cornea's highlight blew white under a near lamp: the Studio).
+	ROUGHNESS = mix(0.1, 0.08, COLOR.g);
+	SPECULAR = mix(0.4, 0.6, COLOR.g * rim_gloss);
+	CLEARCOAT = 0.4;
+	CLEARCOAT_ROUGHNESS = 0.08;
+	if (has_normal) {
+		vec3 ne = texture(normal_tex, tuv).xyz * 2.0 - 1.0;
+		ne.xy *= eye_normal * (1.0 - iris);
+		NORMAL = normalize(frame * normalize(ne));
+	}
+#endif
+#ifdef MH_GROOM
+	SPECULAR = groom_specular;
+	ROUGHNESS = groom_roughness;
+	if (has_flow) {
+		// The strand's direction in the card (RG, 0.5 neutral; A its strength), as Godot's
+		// StandardMaterial3D reads an anisotropy flow map (and the Studio's mh_paint writes it).
+		vec3 f = texture(flow_tex, tuv).rga;
+		TANGENT = frame[0];
+		BINORMAL = frame[1];
+		ANISOTROPY = groom_anisotropy * f.b;
+		ANISOTROPY_FLOW = f.rg * 2.0 - 1.0;
+	}
+#endif
+#else
 	if (eye_radius > 0.0 && min(distance(local_pos, eye_r_pos), distance(local_pos, eye_l_pos)) < eye_radius) {
 		float top = max(max(base.r, base.g), base.b);
 		float pale = smoothstep(0.55, 0.8, min(min(base.r, base.g), base.b) / max(top, 1e-4)) * step(0.2, top);
@@ -257,6 +389,7 @@ void fragment() {
 	if (eye_radius > 0.0) {
 		base = weathered_face(base, local_pos);
 	}
+#endif
 	if (reach < 1.0) {
 		if (!reduced_gore) {
 			discard;

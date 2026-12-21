@@ -29,6 +29,22 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   #1300; Sean's build: the Studio's `private_build.yml` (Actions, "Private build") -> its private release
   `private-build`, T1 laid in and `try fps` on. The public CI fetches only s3 (the hands). ChatGPT's clothing
   comes next, behind `try clothing`. Left: his neck's back, the beard rim; lavapipe can't draw him in the valley.
+  levels cut at load (`<build>_lod1..3`), textures at most 2048 (mipmapped). Fetched by
+  `tools/characters/fetch_private.sh <build>` (a frozen GLB over 100 MB is in `.glb.part0/1`). Drawn with
+  the Studio's skin, eyes and grooms (#2108: `body_skin.gdshaderinc`'s MH path, `HumanBody._mh_material`,
+  dials `mh_skin`); a GPU render with `@cast claude/studio-barkeep-metahuman` has the cast on the pod.
+  Trap: the valley with the cast under lavapipe needs ~14 GB (OOM here): judge him on the GPU.
+- **The MetaHuman townsman** (NOT Harlan, Sean 2026-11-26; #1282, #1404): `config/private_cast.json` casts him as
+  every man (`everyone`) but the women and the player. **The wardrobe** (#1404): two builds, `sean_metahuman_k1`
+  (the working man: the shirt cut to his measures with sleeves rolled, braces, sewn trousers) and `c1` (the
+  cowboy: our vest, kerchief, chaps), and eight `looks` over them (six `outfit`s): a look's `build` when it's laid
+  in, else the cast's `build` (t1, frozen); tints (`braces`, `kerchief`, `chaps` too) and `off`. Picked by id, the
+  same every day. k1 and c1 aren't frozen until Sean's word (the #1404 waiting-on-Sean issue);
+  `fetch_private.sh --cast` lays in every build the cast names and skips an unfrozen one. On in debug and local
+  builds, **off in release exports** until #1300. Sean's build with the cast: the Studio's `private_build.yml`
+  (default `cast`) -> its private release `private-build`. The public CI fetches only s3 (for the hands).
+  Left: the Meshy hat (#1343) not in the game yet; the trousers sewn or the bundle's (Sean's pick); his neck's
+  back, the beard rim; saloon B's wide shots run lavapipe out of memory (close views draw, on Vulkan at 960x540).
 
 ## Open
 - **Mocap cleanup** (#1413; docs/MOCAP.md "Cleaning takes"): `tools/mocap/clean_takes.sh assets/mocap/raw/<date>`

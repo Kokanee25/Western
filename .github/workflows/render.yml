@@ -173,6 +173,47 @@ jobs:
           rm -rf studio fp_hands.log
           test -s assets/people/private/harlan_fp.glb
 
+      # The private cast (#2108: a MetaHuman judged in the valley): a request with the line `@cast <Studio
+      # branch>` gets the builds config/private_cast.json names laid in from that branch of the private
+      # Studio (fetch_private.sh --cast; their frozen files live on its claude/studio-* branches until Sean
+      # merges them), as Sean's private build has them; never committed (#692): the pack goes to the job's
+      # own pod, which is terminated, and only renders come back. Without the token, or without the line,
+      # everyone keeps his own model as before.
+      - name: Is the cast asked for
+        id: cast
+        if: steps.req.outputs.game == '1' && steps.studio.outputs.has == 'true'
+        run: |
+          ref=""
+          while IFS= read -r r; do
+            [ -f "$r" ] || continue
+            l=$(grep -m1 -E '^@cast ' "$r" || true)
+            [ -n "$l" ] && ref=$(echo "$l" | awk '{print $2}')
+          done < build/requests.txt
+          if [ -n "$ref" ] && ! echo "$ref" | grep -qE '^(main|claude/studio-[A-Za-z0-9._-]+)$'; then
+            echo "not a Studio branch (ignored): $ref"; ref=""
+          fi
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          builds=$(python3 -c "import json; c = json.load(open('config/private_cast.json')); print(' '.join(dict.fromkeys([c['build']] + [l['build'] for l in c.get('looks', []) if l.get('build')])))")
+          { echo "paths<<EOF"; echo studio; echo config/metahuman.yaml; for b in $builds; do echo "frozen/$b"; done; echo EOF; } >> "$GITHUB_OUTPUT"
+          echo "cast from: ${ref:-none}"
+      - name: Check out the Studio's cast
+        if: steps.cast.outputs.ref != ''
+        uses: actions/checkout@v4
+        with:
+          repository: Kokanee25/saltcreek-characters
+          token: ${{ secrets.STUDIO_TOKEN }}
+          persist-credentials: false
+          ref: ${{ steps.cast.outputs.ref }}
+          path: studio_cast
+          sparse-checkout: ${{ steps.cast.outputs.paths }}
+      - name: Lay the cast in
+        if: steps.cast.outputs.ref != ''
+        run: |
+          pip install -q pyyaml pillow
+          STUDIO=studio_cast tools/characters/fetch_private.sh --cast --no-import
+          rm -rf studio_cast
+          ls assets/people/private/
+
       - name: Import and pack the game
         if: steps.req.outputs.game == '1'
         run: |
