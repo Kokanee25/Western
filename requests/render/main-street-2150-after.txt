@@ -1,0 +1,2 @@
+# #2150: Main Street after the dressing (#2150's config/valley_street.json): five views at noon and golden hour, the whole valley, render CPU and memory each view.
+@godot --path . --rendering-driver vulkan -s res://experiments/prop_lab/main_street/render_valley.gd -- --out=$OUT/after --cpu

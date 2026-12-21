@@ -1,0 +1,1202 @@
+{
+  "id": "main-street",
+  "kind": "street",
+  "issue": "#2150",
+  "title": "Main Street, Salt Creek",
+  "chatgpt_setting": "Main Street of a Colorado silver camp on the railroad, 1882: frame false fronts and raised plank walks, a dirt street with ruts and droppings, freight wagons, saddle horses at the rails. Everything stands outdoors in sun, dust and mud.",
+  "identity": {
+    "keeper": "the town: each owner dresses his own frontage; the street is nobody's",
+    "trade": "Main Street: the stores, saloon, hotel, the law, the smiths, the livery",
+    "grade": "a five-year-old silver camp on the railroad: raw frame, some brick and stone (the jail, the bank)",
+    "built": "1877 on",
+    "now": 1882,
+    "canon": [
+      "V2: Main Street runs east to west and the sun sets straight down it.",
+      "V3: the lots, north side from the west: lumber yard, carpenter, hardware, store, bakery, butcher, saloon, hotel, doctor, barber, undertaker; south: assay office, blacksmith, wagonwright, livery, jail, bank, land office.",
+      "T3: the depot on the north edge, with a freight room, water tank and the telegraph.",
+      "W15: payday every Saturday night."
+    ],
+    "proposed": [
+      "The fence on the vacant lot (the Corral part), placed only on Sean's yes.",
+      "The quirks below."
+    ]
+  },
+  "building": {
+    "lot": "Main Street (config/valley.json town.main_street, its lots and walks)",
+    "width_m": 255,
+    "depth_m": 20.1,
+    "storeys": "boardwalks 2.4 m deep on each side",
+    "notes": [
+      "Placed by `config/valley_street.json` (ValleyStreetDressing): what's in the kit is placed now; anything new waits for ChatGPT's package and its review.",
+      "Kept clear by the dressing's own rule: nothing within 0.55 m of a town way (the walks' wall side, the doors' flights, the passages' mouths, the street's spine) or a folk's spot, and different things 0.9 m apart or touching. So goods stand at the walks' street edge.",
+      "The research: `docs/briefs/main-street-1882.md`.",
+      "Left out for want of room (the dressing's rule refused them; the walks' street edges are mostly the folk's ways): the saloon's empty kegs, the doctor's rain barrel, the wagonwright's oak stock, the assay office's sample boxes, the land office's bench (it settled loose by the walk's end). A later pass may find them a place."
+    ],
+    "sources": [
+      "silver_cliff_1886",
+      "socorro_1886",
+      "research"
+    ]
+  },
+  "rooms": [
+    {
+      "id": "west_end",
+      "rect": [
+        -125.0,
+        -12.45,
+        -90.4,
+        12.45
+      ],
+      "use": "The town's west end, where the ore road comes in: the lumber yard (north) with its stock out to the street; the assay office's shack (south) on the dirt, ore sacks dragged in; the yards and sheds beside it.",
+      "props": [
+        {
+          "id": "yard_planks",
+          "kit": "plank_stack",
+          "job": "stock seasoning at the yard's front, stacked for sale",
+          "qty": 18,
+          "place": "lumber_yard along 6-19.5, out -1.4 to +0.4: four stacks, 2 to 5 layers high",
+          "note": "Three stacks before #2150, a fourth (6 layers, two piles) added: the Socorro sheet's lumber pile by the stores, Red Cliff's fresh-sawn town."
+        },
+        {
+          "id": "yard_saw_horse",
+          "kit": "saw_horse",
+          "job": "a board being ripped to order at the gate",
+          "qty": 1,
+          "place": "lumber_yard along 2.8, out -2.0"
+        },
+        {
+          "id": "yard_wagon",
+          "kit": "freight_wagon",
+          "job": "a freight wagon loading boards, its team standing",
+          "qty": 1,
+          "place": "lumber_yard along 22.2, out -4.2"
+        },
+        {
+          "id": "ore_sacks",
+          "kit": "grain_sacks",
+          "job": "ore in sacks waiting for the assayer (the grain sacks' burlap)",
+          "qty": 2,
+          "place": "assay_office along 1.5-2.4, out -2.8"
+        },
+        {
+          "id": "assay_fire_barrel",
+          "kit": "water_barrel",
+          "job": "his fire barrel (an assayer's furnace burns all day)",
+          "qty": 1,
+          "place": "assay_office along 8.35, out -2.6 (the walk's edge is the folk's way: in the street at its end)"
+        }
+      ]
+    },
+    {
+      "id": "north_west_block",
+      "rect": [
+        -90.4,
+        -12.45,
+        -7.6,
+        -7.65
+      ],
+      "use": "The working block: carpenter, hardware, the store's loading dock, bakery, butcher. Goods set out on the walks' street edge; the walk's wall side is the town's way (kept clear, ValleyStreetDressing's rule).",
+      "props": [
+        {
+          "id": "carp_trestles",
+          "kit": "trestles",
+          "job": "trestles at his doors for a job too long for the shop",
+          "qty": 1,
+          "place": "carpenter along 4.6, out -1.9"
+        },
+        {
+          "id": "carp_planks",
+          "kit": "plank_stack",
+          "job": "boards for the job",
+          "qty": 2,
+          "place": "carpenter along 12.5, out -1.9"
+        },
+        {
+          "id": "carp_shavings",
+          "kit": "shavings_drift",
+          "job": "shavings swept out of his doors into the street",
+          "qty": 1,
+          "place": "carpenter along 2.2, out -2.0"
+        },
+        {
+          "id": "hw_nails",
+          "kit": "nail_keg",
+          "job": "cut nails for sale by the pound",
+          "qty": 3,
+          "place": "hardware along 3.0-3.9, out -1.9"
+        },
+        {
+          "id": "hw_tools",
+          "kit": "tool_keg",
+          "job": "a keg of shovels, picks and axes, handles up: a silver camp's best seller",
+          "qty": 2,
+          "place": "hardware along 4.7 and 13.4, out -1.9"
+        },
+        {
+          "id": "hw_pails",
+          "kit": "zinc_pail",
+          "job": "galvanised pails set out, one stacked",
+          "qty": 3,
+          "place": "hardware along 5.6-5.9, out -1.9"
+        },
+        {
+          "id": "hw_wheel",
+          "kit": "wagon_wheel",
+          "job": "a spare wheel for sale",
+          "qty": 1,
+          "place": "hardware along 10.5, out -1.85"
+        },
+        {
+          "id": "hw_oil",
+          "kit": "oil_barrel",
+          "job": "coal oil by the gallon",
+          "qty": 1,
+          "place": "hardware along 12.6, out -1.9"
+        },
+        {
+          "id": "hw_rope",
+          "kit": "rope_coil",
+          "job": "manila rope on the oil barrel's head",
+          "qty": 1,
+          "place": "hardware along 12.6, out -1.9, on the barrel"
+        },
+        {
+          "id": "hw_washtub",
+          "kit": "washtub",
+          "job": "galvanised washtubs set out for sale, a washboard in one",
+          "qty": 2,
+          "place": "hardware along 7.0-7.6, out -1.95",
+          "note": "Waits for ChatGPT's (the package); the tin shop and hardware on Silver Cliff's Main sold them.",
+          "size_cm": [
+            62,
+            62,
+            30
+          ],
+          "material": "galvanised sheet iron, rolled rim, two drop handles; a pine-and-zinc washboard leant in one",
+          "finish": "dull spangled zinc, a little white bloom",
+          "wear": "shop-new tin but a season on the walk: dust in the rim, a dent or two from the wagon's tail",
+          "source": [
+            "silver_cliff_1886",
+            "research"
+          ],
+          "chatgpt": "1880s galvanised round washtubs were sold by tin shops and hardware stores; two drop handles, a rolled rim, about 24 in across and 12 in deep.",
+          "members": [
+            {
+              "id": "tub",
+              "grain": "none",
+              "material": "galvanised iron"
+            },
+            {
+              "id": "board",
+              "grain": "y",
+              "material": "pine frame, zinc rubbing face"
+            }
+          ],
+          "breaks": "the tub solid (metal dents, doesn't crack); the washboard's pine frame cracks along its grain (WoodFracture)",
+          "seen_from": "the hardware's walk, 1-10 m"
+        },
+        {
+          "id": "store_dock",
+          "kit": "crate",
+          "job": "freight on the store's dock and below it",
+          "qty": 13,
+          "place": "general_store along 11.6-14.4, out -1.9 and -3.0"
+        },
+        {
+          "id": "store_barrels",
+          "kit": "barrel",
+          "job": "barrels on the dock",
+          "qty": 2,
+          "place": "general_store along 14.1-14.7, out -1.9"
+        },
+        {
+          "id": "store_sacks",
+          "kit": "feed_sack",
+          "job": "oats",
+          "qty": 3,
+          "place": "general_store along 15.4-16.3, out -1.9"
+        },
+        {
+          "id": "store_grain",
+          "kit": "grain_sacks",
+          "job": "grain below the dock",
+          "qty": 1,
+          "place": "general_store along 14.6, out -3.1"
+        },
+        {
+          "id": "store_sugar",
+          "kit": "sugar_barrel",
+          "job": "sugar below the dock",
+          "qty": 1,
+          "place": "general_store along 15.6, out -2.95"
+        },
+        {
+          "id": "store_flour",
+          "kit": "flour_barrel",
+          "job": "flour below the dock",
+          "qty": 1,
+          "place": "general_store along 16.25, out -3.1"
+        },
+        {
+          "id": "store_wagon",
+          "kit": "freight_wagon",
+          "job": "the freight in, unloading at the dock",
+          "qty": 1,
+          "place": "general_store along 3.4, out -4.0"
+        },
+        {
+          "id": "bake_flour",
+          "kit": "flour_sack",
+          "job": "flour sacks carried in on a shoulder",
+          "qty": 3,
+          "place": "bakery along 3.2-4.1, out -1.9"
+        },
+        {
+          "id": "bake_barrel",
+          "kit": "flour_barrel",
+          "job": "flour",
+          "qty": 1,
+          "place": "bakery along 10.2, out -1.9"
+        },
+        {
+          "id": "bake_fire_barrel",
+          "kit": "water_barrel",
+          "job": "a fire barrel by the oven's wall",
+          "qty": 1,
+          "place": "bakery along 11.7, out -1.9"
+        },
+        {
+          "id": "butch_water",
+          "kit": "water_barrel",
+          "job": "water to sluice his block",
+          "qty": 1,
+          "place": "butcher along 1.6, out -1.9"
+        },
+        {
+          "id": "butch_brine",
+          "kit": "barrel",
+          "job": "a brine barrel",
+          "qty": 1,
+          "place": "butcher along 4.6, out -1.9"
+        },
+        {
+          "id": "butch_pail",
+          "kit": "zinc_pail",
+          "job": "his pail",
+          "qty": 1,
+          "place": "butcher along 5.25, out -1.95"
+        },
+        {
+          "id": "butch_buckboard",
+          "kit": "buckboard",
+          "job": "his delivery buckboard",
+          "qty": 1,
+          "place": "butcher along 12.0, out -4.0"
+        },
+        {
+          "id": "sign_bakery",
+          "kit": "hanging_sign",
+          "job": "a projecting sign over the walk",
+          "qty": 4,
+          "place": "one each over the hardware's, bakery's and butcher's walks and the assay office's door, 2.6 m up off the front (the building lane fixes it; FacadeArt letters it)",
+          "note": "Waits for ChatGPT's (the package).",
+          "size_cm": [
+            100,
+            8,
+            60
+          ],
+          "material": "a painted pine board (two boards battened), hung by two iron rings from a wrought-iron bracket bolted to the front",
+          "finish": "sign-writer's paint, faded and checked; the lettering area left plain (the game letters it)",
+          "wear": "weathered grey-brown, never new: sun-checked, dust in every crack, mud splashed to 40 cm, iron rusted where it's handled",
+          "source": [
+            "creede_1892",
+            "sturgis_1887"
+          ],
+          "chatgpt": "Signs projecting over a plank sidewalk on iron brackets, as in photographs of Colorado main streets of the 1880s-90s; a board about 3 ft by 2 ft.",
+          "members": [
+            {
+              "id": "board",
+              "grain": "x",
+              "material": "painted pine"
+            },
+            {
+              "id": "bracket",
+              "grain": "none",
+              "material": "wrought iron"
+            },
+            {
+              "id": "rings",
+              "grain": "none",
+              "material": "iron"
+            }
+          ],
+          "breaks": "the board cracks along its grain and swings on one ring when shot; the bracket solid",
+          "seen_from": "the walk under it and the street, 2-30 m"
+        }
+      ]
+    },
+    {
+      "id": "south_west_block",
+      "rect": [
+        -96.8,
+        7.65,
+        -7.6,
+        12.45
+      ],
+      "use": "The horse block: the smith and farrier, the wagonwright, the vacant lot, the livery's dirt yard. Wheels, rails and troughs; the vacant lot stocked for a building going up.",
+      "props": [
+        {
+          "id": "smith_rail",
+          "job": "his hitching rail (HitchingRail, 6 m) with three horses waiting to be shod",
+          "qty": 1,
+          "place": "blacksmith along 3.5, out -3.3",
+          "note": "A part (HitchingRail), not a kit file: `rail` in valley_street.json.",
+          "part": "HitchingRail"
+        },
+        {
+          "id": "smith_trough",
+          "job": "his trough (WaterTrough, 2.4 m)",
+          "qty": 1,
+          "place": "blacksmith along 9.4, out -2.9",
+          "part": "WaterTrough"
+        },
+        {
+          "id": "smith_wheels",
+          "kit": "wagon_wheel",
+          "job": "a wheel in for a new tyre",
+          "qty": 1,
+          "place": "blacksmith along 16.8, out -3.0"
+        },
+        {
+          "id": "smith_broken",
+          "kit": "broken_wagon_wheel",
+          "job": "a wheel past mending",
+          "qty": 1,
+          "place": "blacksmith along 18.6, out -3.3"
+        },
+        {
+          "id": "smith_barrel",
+          "kit": "water_barrel",
+          "job": "his quench water",
+          "qty": 1,
+          "place": "blacksmith along 21.0, out -2.1"
+        },
+        {
+          "id": "smith_tools",
+          "kit": "tool_keg",
+          "job": "tools",
+          "qty": 1,
+          "place": "blacksmith along 21.6, out -2.1"
+        },
+        {
+          "id": "wright_buckboard",
+          "kit": "buckboard",
+          "job": "a buckboard in for mending, turned across",
+          "qty": 1,
+          "place": "wagonwright along 5.1, out -4.4"
+        },
+        {
+          "id": "wright_wheels",
+          "kit": "wagon_wheel",
+          "job": "wheels waiting, two stacked",
+          "qty": 2,
+          "place": "wagonwright along 16.0, out -2.8"
+        },
+        {
+          "id": "wright_broken",
+          "kit": "broken_wagon_wheel",
+          "job": "a broken one for its iron",
+          "qty": 1,
+          "place": "wagonwright along 18.4, out -3.2"
+        },
+        {
+          "id": "lot_lumber",
+          "kit": "plank_stack",
+          "job": "lumber stacked for a building going up on the vacant lot",
+          "qty": 7,
+          "place": "vacant_s2 along 2.0, out +2.5 and +3.2 (back from the front: a walk's link crosses the lot's front, the passage runs up its middle at along 4.8)",
+          "note": "Replaces the lot's broken wheel and straw: a Silver Cliff gap in the street, used, not dead."
+        },
+        {
+          "id": "lot_saw_horse",
+          "kit": "saw_horse",
+          "job": "the builder's saw horse",
+          "qty": 1,
+          "place": "vacant_s2 along 7.6, out +2.6"
+        },
+        {
+          "id": "lot_nails",
+          "kit": "nail_keg",
+          "job": "his nails",
+          "qty": 1,
+          "place": "vacant_s2 along 8.9, out +4.7"
+        },
+        {
+          "id": "lot_barrow",
+          "kit": "wheelbarrow",
+          "job": "a builder's barrow, tipped up against the stack",
+          "qty": 1,
+          "place": "vacant_s2 along 3.6, out +1.6",
+          "note": "Waits for ChatGPT's (the package).",
+          "size_cm": [
+            62,
+            150,
+            62
+          ],
+          "material": "an oak frame and handles, pine tray boards, an iron-tyred wooden wheel",
+          "finish": "unpainted, grey with mortar and mud",
+          "wear": "weathered grey-brown, never new: sun-checked, dust in every crack, mud splashed to 40 cm, iron rusted where it's handled",
+          "source": [
+            "ingersoll_1883",
+            "research"
+          ],
+          "chatgpt": "A builder's wooden wheelbarrow of the 1880s: two long handles that are the frame, a tray of boards with flared sides, a spoked wooden wheel with an iron tyre, two legs. About 5 ft long.",
+          "members": [
+            {
+              "id": "handles",
+              "grain": "z",
+              "material": "oak"
+            },
+            {
+              "id": "tray",
+              "grain": "x",
+              "material": "pine"
+            },
+            {
+              "id": "legs",
+              "grain": "y",
+              "material": "oak"
+            },
+            {
+              "id": "wheel",
+              "grain": "none",
+              "material": "oak, iron tyre"
+            }
+          ],
+          "seen_from": "the street, 2-20 m"
+        },
+        {
+          "id": "lot_fence",
+          "job": "PROPOSED: a post-and-rail fence along the lot's front with its gate on the passage (the game's Corral part)",
+          "qty": 1,
+          "place": "vacant_s2's front, its gate gap on the passage's line (along 4.8)",
+          "note": "Not a kit prop and not new: the Corral (src/structures/corral.gd) is the fence. ValleyStreetDressing places no structure yet: a short change to art's file, for Sean to say yes to (the waiting comment).",
+          "part": "Corral"
+        },
+        {
+          "id": "livery_hay",
+          "kit": "hay_bale",
+          "job": "hay stacked at the barn's doors",
+          "qty": 10,
+          "place": "livery along 2.0-7.3, out -1.2"
+        },
+        {
+          "id": "livery_straw",
+          "kit": "straw_pile",
+          "job": "straw forked out of the stalls",
+          "qty": 1,
+          "place": "livery along 9.0, out -2.6"
+        },
+        {
+          "id": "livery_trough",
+          "job": "the yard's trough",
+          "qty": 1,
+          "place": "livery along 17.5, out -2.6",
+          "part": "WaterTrough"
+        },
+        {
+          "id": "livery_feed",
+          "kit": "feed_sack",
+          "job": "feed",
+          "qty": 3,
+          "place": "livery along 21.5-22.4, out -1.0"
+        },
+        {
+          "id": "livery_saddle",
+          "kit": "saddle",
+          "job": "a saddle set down on its blanket",
+          "qty": 1,
+          "place": "livery along 23.0, out -1.0"
+        },
+        {
+          "id": "lot_wheel",
+          "kit": "broken_wagon_wheel",
+          "job": "a wheel thrown out on the lot's edge",
+          "qty": 1,
+          "place": "vacant_s2 along 2.6, out -2.6"
+        }
+      ]
+    },
+    {
+      "id": "the_crossing",
+      "rect": [
+        -7.6,
+        -12.45,
+        7.6,
+        12.45
+      ],
+      "use": "Main Street over the North-South Street: the town's one principal crossing, kept open (every way through it is a town link). Its corners carry the street's notices.",
+      "props": [
+        {
+          "id": "crossing_notices",
+          "kit": "notice_post",
+          "job": "a post at the corner with broadsides and notices pasted on its board: the stage times, a sheriff's notice, a sale, a dance on payday",
+          "qty": 2,
+          "place": "the livery yard's north-east corner (world x -8.4, z 8.2) and the jail's walk's west end (x 8.4, z 8.0)",
+          "note": "Waits for ChatGPT's (the package).",
+          "size_cm": [
+            62,
+            16,
+            230
+          ],
+          "material": "a 4 x 4 in pine post set in the ground, a pine board 2 by 3 ft nailed on it, paper broadsides and notices pasted and tacked over each other",
+          "finish": "the paper in layers: fresh on old, torn and curling, printed in black wood type (made-up notices: the stage, a sheriff's notice, a sale, a dance; nothing real)",
+          "wear": "weathered grey-brown, never new: sun-checked, dust in every crack, mud splashed to 40 cm, iron rusted where it's handled",
+          "source": [
+            "creede_1892",
+            "research"
+          ],
+          "chatgpt": "A notice post at a street corner of an 1880s Colorado camp: broadsides pasted in layers on a board. Period wood-type posters, all invented text.",
+          "members": [
+            {
+              "id": "post",
+              "grain": "y",
+              "material": "pine"
+            },
+            {
+              "id": "board",
+              "grain": "x",
+              "material": "pine"
+            },
+            {
+              "id": "papers",
+              "grain": "none",
+              "material": "paper"
+            }
+          ],
+          "seen_from": "the crossing, 1-15 m (read at 1 m)"
+        }
+      ]
+    },
+    {
+      "id": "north_east_block",
+      "rect": [
+        7.6,
+        -12.45,
+        128.0,
+        -7.65
+      ],
+      "use": "The town's best block: the New Occidental on the corner, its yard, the hotel's long porch, the doctor, the barber, the undertaker at the street's low end. Rails and troughs at the saloon and hotel; chairs on the porch.",
+      "props": [
+        {
+          "id": "saloon_rail",
+          "job": "the saloon's rail (5.4 m), three horses",
+          "qty": 1,
+          "place": "saloon along 6.4, out -3.3",
+          "part": "HitchingRail"
+        },
+        {
+          "id": "saloon_trough",
+          "job": "its trough",
+          "qty": 1,
+          "place": "saloon along 11.4, out -2.9",
+          "part": "WaterTrough"
+        },
+        {
+          "id": "saloon_spittoon",
+          "kit": "spittoon",
+          "job": "by the door",
+          "qty": 1,
+          "place": "saloon along 8.3, out -2.0"
+        },
+        {
+          "id": "yard_casks",
+          "kit": "whiskey_barrel",
+          "job": "casks in the saloon's yard",
+          "qty": 4,
+          "place": "saloon_annex along 3.96-5.8, out +1.6"
+        },
+        {
+          "id": "yard_kegs",
+          "kit": "beer_keg",
+          "job": "kegs on the casks",
+          "qty": 3,
+          "place": "saloon_annex along 4.26-5.5, out +1.6, up 0.9"
+        },
+        {
+          "id": "yard_buckboard",
+          "kit": "buckboard",
+          "job": "the brewer's dray",
+          "qty": 1,
+          "place": "saloon_annex along 13.36, out -3.0"
+        },
+        {
+          "id": "hotel_rail",
+          "job": "the hotel's rail (7 m), four horses",
+          "qty": 1,
+          "place": "hotel along 4.5, out -3.3",
+          "part": "HitchingRail"
+        },
+        {
+          "id": "hotel_trough",
+          "job": "its trough",
+          "qty": 1,
+          "place": "hotel along 19.0, out -2.9",
+          "part": "WaterTrough"
+        },
+        {
+          "id": "hotel_trunks",
+          "kit": "travelling_trunk",
+          "job": "a guest's trunks waiting for the stage",
+          "qty": 2,
+          "place": "hotel along 15.5, out -2.1"
+        },
+        {
+          "id": "hotel_chairs",
+          "kit": "chair",
+          "job": "chairs on the porch's edge, turned to the street",
+          "qty": 2,
+          "place": "hotel along 12.5-13.3, out -1.95, by the trunks east of the door's flight (the porch's west end is the folk's)"
+        },
+        {
+          "id": "hotel_spittoon",
+          "kit": "spittoon",
+          "job": "the porch's spittoon",
+          "qty": 1,
+          "place": "hotel along 3.0, out -2.05"
+        },
+        {
+          "id": "hotel_rocker",
+          "kit": "rocking_chair",
+          "job": "a porch rocker",
+          "qty": 2,
+          "place": "hotel along 21-23 (the porch's east end, by the landlady's company), out -1.9",
+          "note": "Waits for ChatGPT's (the package); clear of the folk's porch spots.",
+          "size_cm": [
+            56,
+            86,
+            104
+          ],
+          "material": "a slat-back porch rocker: hickory or oak frame, a split-oak or cane seat, bent rockers",
+          "finish": "oiled, darkened, the arms worn pale",
+          "wear": "years on a porch: the rockers worn flat underneath, the arms polished by hands, a crack in one slat",
+          "source": [
+            "sturgis_1887",
+            "research"
+          ],
+          "chatgpt": "A plain American porch rocking chair of the 1870s-80s (slat back, arms, bent rockers), as on hotel porches; seat about 17 in high.",
+          "members": [
+            {
+              "id": "rockers",
+              "grain": "z",
+              "material": "oak"
+            },
+            {
+              "id": "legs",
+              "grain": "y",
+              "material": "oak"
+            },
+            {
+              "id": "seat",
+              "grain": "x",
+              "material": "split oak"
+            },
+            {
+              "id": "back_slats",
+              "grain": "x",
+              "material": "oak"
+            },
+            {
+              "id": "arms",
+              "grain": "z",
+              "material": "oak"
+            }
+          ]
+        },
+        {
+          "id": "doc_buckboard",
+          "kit": "buckboard",
+          "job": "the doctor's buckboard, ready to go",
+          "qty": 1,
+          "place": "doctor along 13.0, out -4.0"
+        },
+        {
+          "id": "barber_pole",
+          "kit": "barber_pole",
+          "job": "his pole",
+          "qty": 1,
+          "place": "barber along 3.2, out -2.05"
+        },
+        {
+          "id": "barber_wash",
+          "kit": "water_barrel",
+          "job": "wash water",
+          "qty": 1,
+          "place": "barber along 1.3, out -2.05"
+        },
+        {
+          "id": "barber_pail",
+          "kit": "zinc_pail",
+          "job": "his pail",
+          "qty": 1,
+          "place": "barber along 0.75, out -2.05"
+        },
+        {
+          "id": "und_hearse",
+          "kit": "hearse",
+          "job": "the hearse in his yard's gate",
+          "qty": 1,
+          "place": "undertaker along 19.6, out -4.0"
+        },
+        {
+          "id": "und_planks",
+          "kit": "plank_stack",
+          "job": "coffin boards seasoning",
+          "qty": 2,
+          "place": "undertaker along 16.3, out -1.9"
+        },
+        {
+          "id": "und_trestles",
+          "kit": "trestles",
+          "job": "a coffin on trestles at his walk's edge, being finished in the light (his advertisement)",
+          "qty": 1,
+          "place": "undertaker along 8.3, out -2.0"
+        },
+        {
+          "id": "und_coffin",
+          "kit": "coffin_pine",
+          "job": "the coffin on them, pale pine, lid on",
+          "qty": 1,
+          "place": "undertaker along 8.47, out -2.05, up 0.58 (clear of the walk test's probe 2 m east of his door)"
+        },
+        {
+          "id": "sign_doctor",
+          "kit": "hanging_sign",
+          "job": "a projecting sign over the walk",
+          "qty": 2,
+          "place": "the doctor's and the barber's fronts, 2.6 m up",
+          "size_cm": [
+            100,
+            8,
+            60
+          ],
+          "material": "a painted pine board (two boards battened), hung by two iron rings from a wrought-iron bracket bolted to the front",
+          "finish": "sign-writer's paint, faded and checked; the lettering area left plain (the game letters it)",
+          "wear": "weathered grey-brown, never new: sun-checked, dust in every crack, mud splashed to 40 cm, iron rusted where it's handled",
+          "source": [
+            "creede_1892",
+            "sturgis_1887"
+          ],
+          "chatgpt": "Signs projecting over a plank sidewalk on iron brackets, as in photographs of Colorado main streets of the 1880s-90s; a board about 3 ft by 2 ft.",
+          "members": [
+            {
+              "id": "board",
+              "grain": "x",
+              "material": "painted pine"
+            },
+            {
+              "id": "bracket",
+              "grain": "none",
+              "material": "wrought iron"
+            },
+            {
+              "id": "rings",
+              "grain": "none",
+              "material": "iron"
+            }
+          ],
+          "breaks": "the board cracks along its grain and swings on one ring when shot; the bracket solid",
+          "seen_from": "the walk under it and the street, 2-30 m"
+        }
+      ]
+    },
+    {
+      "id": "south_east_block",
+      "rect": [
+        7.6,
+        7.65,
+        72.0,
+        12.45
+      ],
+      "use": "The law and the money: the stone jail, the brick bank up its granite steps, the land office a notch below. Gaps between them are passages to the rear lane.",
+      "props": [
+        {
+          "id": "jail_rail",
+          "job": "the jail's rail (4 m), two horses",
+          "qty": 1,
+          "place": "jail along 22.0, out -3.3",
+          "part": "HitchingRail"
+        },
+        {
+          "id": "jail_barrel",
+          "kit": "water_barrel",
+          "job": "a water barrel",
+          "qty": 1,
+          "place": "jail along 14.0, out -1.9"
+        },
+        {
+          "id": "jail_bench",
+          "kit": "wall_bench",
+          "job": "the sheriff's bench at his walk's edge, facing the street",
+          "qty": 1,
+          "place": "jail along 2.4, out -1.95, west of his door, turned to the street"
+        },
+        {
+          "id": "bank_rail",
+          "job": "the bank's rail (3.4 m), one horse",
+          "qty": 1,
+          "place": "bank along 7.5, out -3.3",
+          "part": "HitchingRail"
+        },
+        {
+          "id": "land_barrel",
+          "kit": "water_barrel",
+          "job": "a water barrel",
+          "qty": 1,
+          "place": "land_office along 2.7, out -2.1"
+        }
+      ]
+    },
+    {
+      "id": "far_end",
+      "rect": [
+        72.0,
+        7.65,
+        130.0,
+        12.45
+      ],
+      "use": "The street's east end, south side: house lots with gardens (houses_s), no walk. A house going up on the first lot and a tent business beside it, so the street runs on instead of stopping dead.",
+      "props": [
+        {
+          "id": "house_lumber",
+          "kit": "plank_stack",
+          "job": "lumber for a house going up",
+          "qty": 3,
+          "place": "houses_s along 3.0, out -1.0"
+        },
+        {
+          "id": "house_trestles",
+          "kit": "trestles",
+          "job": "the builder's trestles",
+          "qty": 1,
+          "place": "houses_s along 3.0, out +0.8"
+        },
+        {
+          "id": "house_nails",
+          "kit": "nail_keg",
+          "job": "nails",
+          "qty": 1,
+          "place": "houses_s along 5.4, out -1.0"
+        },
+        {
+          "id": "tent_business",
+          "kit": "wall_tent",
+          "job": "a wall tent with a board false front: a newcomer's eating house on the next lot, its flaps tied open by day",
+          "qty": 1,
+          "place": "houses_s along 9.0, out +3.0 (its front 1 m back from the lot's front), front to the street",
+          "note": "Waits for ChatGPT's (the package): Red Cliff's canvas hotel, the tents on pole frames of a new camp.",
+          "size_cm": [
+            305,
+            370,
+            300
+          ],
+          "material": "a 10 x 12 ft canvas wall tent over a pole frame (ridge pole, uprights), a board false front with a door, a board floor, guy ropes to pegs",
+          "finish": "cotton duck gone grey-brown with smoke and dust, patched; the false front unpainted boards with a painted name area (the game letters it)",
+          "wear": "a season up: canvas stained at the eaves and sagging between poles, mud splashed up the walls, the front's boards checked",
+          "source": [
+            "ingersoll_1885",
+            "ingersoll_1883"
+          ],
+          "chatgpt": "An 1870s-80s mining-camp tent business: a wall tent on a pole frame with a plank floor and a board false front, as Ingersoll describes Red Cliff's canvas hotel and tent-roofed shanties.",
+          "members": [
+            {
+              "id": "front_boards",
+              "grain": "y",
+              "material": "pine"
+            },
+            {
+              "id": "frame_poles",
+              "grain": "y",
+              "material": "pine poles"
+            },
+            {
+              "id": "ridge",
+              "grain": "z",
+              "material": "pine pole"
+            },
+            {
+              "id": "floor",
+              "grain": "z",
+              "material": "pine"
+            },
+            {
+              "id": "canvas",
+              "grain": "none",
+              "material": "cotton duck"
+            }
+          ],
+          "breaks": "the boards and poles crack along their grain; the canvas as one cloth piece (it burns fast)",
+          "seen_from": "the street's east end, 3-60 m"
+        }
+      ]
+    },
+    {
+      "id": "the_roadway",
+      "rect": [
+        -125.0,
+        -7.65,
+        130.0,
+        7.65
+      ],
+      "use": "The street itself: dirt, ruts, droppings; wagons out in it at angles with their teams, a loose horse. Its spine and the crossing are town ways: nothing on them.",
+      "props": [
+        {
+          "id": "road_freight",
+          "kit": "freight_wagon",
+          "job": "freight wagons out in the street, one with its team",
+          "qty": 2,
+          "place": "the street (-24, -3.6) and (-33, 2.8)"
+        },
+        {
+          "id": "road_covered",
+          "kit": "covered_wagon",
+          "job": "covered wagons passing through (#2149's wagon: not touched here)",
+          "qty": 2,
+          "place": "the street (32, 1.7) and (84, 3.8)"
+        },
+        {
+          "id": "road_buckboard",
+          "kit": "buckboard",
+          "job": "buckboards in from the ranches",
+          "qty": 2,
+          "place": "the street (58, -3.2) and (-78, 3.4)"
+        },
+        {
+          "id": "road_horse",
+          "job": "a loose horse",
+          "qty": 1,
+          "place": "the street (16, 3.8)",
+          "part": "Horse"
+        },
+        {
+          "id": "road_droppings",
+          "kit": "horse_droppings",
+          "job": "droppings where horses stand, turn and are tied",
+          "qty": 17,
+          "place": "the street, more by the rails and troughs"
+        },
+        {
+          "id": "road_wheel",
+          "kit": "wagon_wheel",
+          "job": "a wheel lying where it came off",
+          "qty": 1,
+          "place": "the street (-11.5, 6.4)"
+        }
+      ]
+    },
+    {
+      "id": "depot_end",
+      "rect": [
+        -7.6,
+        -74.5,
+        70.0,
+        -12.45
+      ],
+      "use": "PROPOSED, nothing placed now: the North-South Street north to the depot (CANON T3: freight room, water tank, telegraph inside). For when the depot is built: telegraph poles along the track and up to it, freight on its platform from the kit (crates, barrels, sacks, trunks).",
+      "props": [
+        {
+          "id": "telegraph",
+          "kit": "telegraph_pole",
+          "job": "telegraph poles carrying the wire along the railroad and in to the depot",
+          "qty": 6,
+          "place": "along the track by the depot (world about x 40-80, z -66) and one at its end wall, ~45 m apart",
+          "note": "Waits for ChatGPT's (the package) and the depot. The old street's box model (StreetDressing) is the old town's; this replaces it, never a second.",
+          "size_cm": [
+            180,
+            30,
+            750
+          ],
+          "material": "a peeled pine or cedar pole set 5 ft in the ground, a sawn crossarm with wooden pins and glass insulators",
+          "finish": "silver-grey weathered wood, green-glass insulators",
+          "wear": "checked along its length, the foot dark with damp, a lean of a degree or two",
+          "source": [
+            "sturgis_1887",
+            "silver_cliff_1886"
+          ],
+          "chatgpt": "An 1880s railroad telegraph pole: one crossarm, four to six wooden pins with glass insulators, about 25 ft above ground.",
+          "members": [
+            {
+              "id": "pole",
+              "grain": "y",
+              "material": "pine"
+            },
+            {
+              "id": "crossarm",
+              "grain": "x",
+              "material": "pine"
+            },
+            {
+              "id": "pins",
+              "grain": "y",
+              "material": "oak"
+            },
+            {
+              "id": "insulators",
+              "grain": "none",
+              "material": "glass"
+            }
+          ],
+          "breaks": "the pole and arm crack along their grain; the insulators GlassProp (they shatter)",
+          "seen_from": "the depot and the town's north edge, 5-100 m"
+        },
+        {
+          "id": "depot_freight",
+          "kit": "crate",
+          "job": "freight on the depot's platform",
+          "qty": 8,
+          "place": "the depot's platform, when it's built"
+        }
+      ]
+    }
+  ],
+  "quirks": [
+    {
+      "name": "The fire barrel nobody fills",
+      "room": "north_west_block",
+      "what": "The bakery's fire barrel is half empty under a skin of dust and dead flies; the baker swears it's full. Its water is real (PropContents): a bucket line at a fire on the block gets half a barrel from it.",
+      "who": "the baker, and anyone fighting a fire on the block",
+      "meets": "A man who looks in it, or the first bucket at a fire.",
+      "lines": [
+        "Full to the brim. I filled it Monday.",
+        "Which Monday?"
+      ],
+      "fixed": "No; after a fire, for a week."
+    },
+    {
+      "name": "The saloon's rail post",
+      "room": "north_east_block",
+      "what": "The New Occidental's hitching rail has a rotten west post: a tied horse that spooks (a shot near it) pulls it out and trots off dragging the rail.",
+      "who": "whoever tied up at the saloon",
+      "meets": "A gunshot in the street with horses at the saloon's rail.",
+      "lines": [
+        "The smith said Tuesday. He said Tuesday a month of Tuesdays."
+      ],
+      "fixed": "The blacksmith keeps promising a new post."
+    },
+    {
+      "name": "The sheriff's bench",
+      "room": "south_east_block",
+      "what": "The bench before the jail is short a brace: two men at one end tip it. It's where the old drunk (Sarge) sleeps by day; he gets up for nobody but the sheriff.",
+      "who": "Sarge; anyone who sits beside him",
+      "meets": "Two men sat at its west end; or a man who wakes Sarge.",
+      "lines": [
+        "Bench is taken, Brevet.",
+        "Sit at the other end or sit in the street."
+      ],
+      "fixed": "Never: the county won't pay for a bench."
+    },
+    {
+      "name": "The coffin on the trestles",
+      "room": "north_east_block",
+      "what": "The undertaker keeps a coffin on trestles at his walk's edge, always 'being finished': his advertisement. Boys dare each other to lie in it.",
+      "who": "the undertaker, the town's boys",
+      "meets": "A man who stops by it, or leans on it.",
+      "lines": [
+        "Try it for size. No charge for trying.",
+        "Pine's cheaper this week."
+      ],
+      "fixed": "No: it's the best advertisement on the street."
+    },
+    {
+      "name": "Payday's rails are never long enough",
+      "room": "the_roadway",
+      "what": "On Saturday (W15) the rails fill by evening and the late men tie up where they can: the awning posts, the store's dock, a wagon's wheel. Droppings follow them onto the walks.",
+      "who": "the storekeeper (droppings on his dock), the rider who comes back to find his horse wandered",
+      "meets": "Saturday evening on Main Street.",
+      "lines": [
+        "Not on my dock post. Not again."
+      ],
+      "fixed": "No; Monday the storekeeper sweeps and swears."
+    }
+  ],
+  "sources": {
+    "silver_cliff_1886": {
+      "title": "Sanborn Map Co., Silver Cliff, Custer County, Colorado (2 sheets)",
+      "date": "1886-10",
+      "url": "http://www.loc.gov/item/sanborn01075_001/",
+      "what": "25 ft Main Street lots, vacant stores and empty lots between them, a tin shop and hardware on Main, a telegraph office, hydrants at a few corners."
+    },
+    "socorro_1886": {
+      "title": "Sanborn Map Co., Socorro, New Mexico (3 sheets)",
+      "date": "1886-06",
+      "url": "http://www.loc.gov/item/sanborn05714_001/",
+      "what": "60 and 80 ft streets, livery stables on the business street, a lumber pile by the stores, an acequia through town, water facilities 'not good'."
+    },
+    "leadville_1883": {
+      "title": "Sanborn Map Co., Leadville, Colorado, sheet 1 (report and key)",
+      "date": "1883-09",
+      "url": "http://www.loc.gov/item/sanborn01031_001/",
+      "what": "What the maps recorded (frame, brick, stone; stables; outbuildings) and a big camp's fire works."
+    },
+    "ingersoll_1885": {
+      "title": "E. Ingersoll, The Crest of the Continent",
+      "date": "1885",
+      "url": "https://archive.org/details/ofcontinentcrest00ingerich",
+      "what": "Silverton's mud and burro trains (1881), Red Cliff's fresh lumber, canvas hotel and Saturday-night crowds, plank walks."
+    },
+    "ingersoll_1883": {
+      "title": "E. Ingersoll, Knocking Round the Rockies",
+      "date": "1883",
+      "url": "https://archive.org/details/knockingroundroc00inge",
+      "what": "How a camp is built: tents on pole frames with board floors, shanties of loose boards, laundry on a pole."
+    },
+    "sturgis_1887": {
+      "title": "J. C. H. Grabill, Ox teams at Sturgis, D.T. (photograph)",
+      "date": "1887-1892",
+      "url": "https://www.loc.gov/pictures/item/99613785/",
+      "what": "A main street: false fronts with painted names, shed awnings on posts, a telegraph pole, ox trains resting in the road."
+    },
+    "creede_1892": {
+      "title": "Main Street, Creede, Colo., June 1st 1892 (photograph)",
+      "date": "1892-06",
+      "url": "https://www.loc.gov/pictures/item/2006690024/",
+      "what": "Raised plank walks with steps, signs projecting over the walk on brackets and nailed to the fronts, a crowd on the walks."
+    },
+    "black_hills_1891": {
+      "title": "J. C. H. Grabill, Freighting in the Black Hills (photograph)",
+      "date": "1891",
+      "url": "https://www.loc.gov/pictures/item/99613789/",
+      "what": "Long ox trains, lead and trail wagons coupled."
+    },
+    "spittoon": {
+      "title": "Spittoon (Wikipedia)",
+      "date": "n.d.",
+      "url": "https://en.wikipedia.org/wiki/Spittoon",
+      "what": "Common in saloons, hotels, stores and banks: mainly indoors."
+    },
+    "trough": {
+      "title": "Watering trough (Wikipedia)",
+      "date": "n.d.",
+      "url": "https://en.wikipedia.org/wiki/Watering_trough",
+      "what": "Troughs common in towns for tied horses."
+    },
+    "wagon": {
+      "title": "Wagon, freight wagon (Wikipedia)",
+      "date": "n.d.",
+      "url": "https://en.wikipedia.org/wiki/Wagon",
+      "what": "Freight wagons to the mining camps and ore back to the railroad."
+    },
+    "water_stop": {
+      "title": "Water stop (Wikipedia)",
+      "date": "n.d.",
+      "url": "https://en.wikipedia.org/wiki/Water_stop",
+      "what": "The railroad's wooden water tank, filled by windmill or pump."
+    },
+    "research": {
+      "title": "Main Street, 1882 (#2150's research brief)",
+      "date": "2026-12",
+      "url": "docs/briefs/main-street-1882.md",
+      "what": "Common, sometimes and rare, by heading, with its sources; GK where no fetched source names a thing."
+    }
+  }
+}

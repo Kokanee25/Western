@@ -29,7 +29,9 @@ the front-left corner, +z into the building, as the specs' `rect`s):
   class, members [{id, grain, material}], breaks, seen_from, source [..], note}]}],
   lighting {..notes the audit adds}, sources {key: {title, date, url, what}},
   quirks [{name, room, what, who, meets, lines [..], fixed}] (#2048: three to six, optional).
-A prop's `kit` names the kit file it is (existing) or will be (new): `status` is worked out, never written.
+A prop's `kit` names the kit file it is (existing) or will be (new): `status` is worked out, never written; `part`
+instead names a game part that isn't a kit file (a street's HitchingRail, WaterTrough, Horse; #2150).
+A plan's `kind` "street" (#2150) plans a street the same way: its stretches are the rooms, rects in world metres.
 """
 import argparse
 import glob
@@ -132,6 +134,9 @@ def _class_of(p):
 
 
 def _status(p, kits):
+    if p.get("part"):
+        # A game part that isn't a kit file (#2150: HitchingRail, WaterTrough, Horse, the Corral's fence).
+        return "part", "the game's part (`%s`)" % p["part"]
     k = p.get("kit")
     if k in kits:
         e = kits[k]
@@ -145,6 +150,8 @@ def _breaks(p, kits):
     GlassProp; metal and stone are solid; cloth hangs. A kit prop's from its own file."""
     if p.get("breaks"):
         return p["breaks"]
+    if p.get("part"):
+        return "as the part does"
     k = p.get("kit")
     if k in kits:
         e = kits[k]
@@ -222,7 +229,8 @@ def check(plan, kits):
             if tag in ids:
                 faults.append("%s: listed twice" % tag)
             ids.add(tag)
-            need = ("job", "size_cm", "material", "wear", "qty", "kit") if p.get("kit") not in kits else ("job", "qty", "kit")
+            need = ("job", "qty", "part") if p.get("part") else (
+                ("job", "size_cm", "material", "wear", "qty", "kit") if p.get("kit") not in kits else ("job", "qty", "kit"))
             for f in need:
                 if p.get(f) in (None, "", []):
                     faults.append("%s: no %s" % (tag, f))
@@ -280,24 +288,45 @@ def _src_refs(keys):
     return " ".join("[%s]" % k for k in keys) if keys else ""
 
 
+# A street is planned the same way as a building (#2150): its stretches are the rooms, in world metres.
+WORDS = {
+    "building": {"plan": "the building plan", "the": "The building", "rooms": "The rooms", "room": "Room",
+                 "set": "The set list, room by room",
+                 "place": "Place: building metres (x, z) from the front-left corner, z into the building; facing in "
+                          "degrees as the specs' (0 = its front to +z).",
+                 "light": "The light, room by room (what the plan gives the shared rig)"},
+    "street": {"plan": "the street dressing plan", "the": "The street", "rooms": "The stretches", "room": "Stretch",
+               "set": "The set list, stretch by stretch",
+               "place": "Place: a lot's `along` (m east of its x0) and `out` (m off its front; minus is into the street: "
+                        "the walk is 0 to -2.4, its street edge -2.4), or the street's world (x, z), as "
+                        "`config/valley_street.json` has them; rects are world (x, z), north minus.",
+               "light": "The light, stretch by stretch (what the plan gives the shared rig)"},
+}
+
+
 def render_plan(plan, kits, spec):
     b, ident = plan.get("building", {}), plan.get("identity", {})
+    w = WORDS.get(plan.get("kind", "building"), WORDS["building"])
     L = []
-    L.append("# %s: the building plan (%s)" % (plan["title"], plan.get("issue", "#2019")))
+    L.append("# %s: %s (%s)" % (plan["title"], w["plan"], plan.get("issue", "#2019")))
     L.append("")
     L.append("Written by `tools/props/building_plan.py %s` from `tools/props/building_plans/%s.json`%s: edit the JSON "
              "and re-run, never this file. Its ChatGPT package: [`%s-chatgpt.md`](%s-chatgpt.md)." % (
                  plan["id"], plan["id"], " and `%s`" % plan["spec"] if spec else "", plan["id"], plan["id"]))
     L.append("")
-    L.append("## The building")
+    L.append("## %s" % w["the"])
     L.append("")
     L.append("- **Keeper:** %s" % ident.get("keeper", "?"))
     L.append("- **Trade:** %s" % ident.get("trade", "?"))
     L.append("- **Grade:** %s" % ident.get("grade", "?"))
     L.append("- **Built / now:** %s / %s" % (ident.get("built", "?"), ident.get("now", 1882)))
     L.append("- **Lot:** %s" % b.get("lot", "?"))
-    L.append("- **Size:** %s m wide by %s m deep, %s %s" % (b.get("width_m"), b.get("depth_m"), b.get("storeys"),
-                                                       _src_refs(b.get("sources", []))))
+    if plan.get("kind") == "street":
+        L.append("- **Size:** %s m long, %s m between the fronts, %s %s" % (b.get("width_m"), b.get("depth_m"),
+                                                                       b.get("storeys"), _src_refs(b.get("sources", []))))
+    else:
+        L.append("- **Size:** %s m wide by %s m deep, %s %s" % (b.get("width_m"), b.get("depth_m"), b.get("storeys"),
+                                                           _src_refs(b.get("sources", []))))
     for n in b.get("notes", []):
         L.append("- %s" % n)
     if ident.get("canon"):
@@ -309,9 +338,9 @@ def render_plan(plan, kits, spec):
                  "fact): " + " ".join(ident["proposed"]))
     L.append("")
     # Rooms summary
-    L.append("## The rooms")
+    L.append("## %s" % w["rooms"])
     L.append("")
-    L.append("| Room | Level | Rect (x0, z0, x1, z1) m | Size m | Use |")
+    L.append("| " + w["room"] + " | Level | Rect (x0, z0, x1, z1) m | Size m | Use |")
     L.append("| --- | --- | --- | --- | --- |")
     for r in plan["rooms"]:
         x0, z0, x1, z1 = r["rect"]
@@ -328,12 +357,11 @@ def render_plan(plan, kits, spec):
                                                    u.get("why", "")))
     L.append("")
     # Set lists
-    L.append("## The set list, room by room")
+    L.append("## %s" % w["set"])
     L.append("")
-    L.append("Sizes in cm (width x depth x height). Place: building metres (x, z) from the front-left corner, z into "
-             "the building; facing in degrees as the specs' (0 = its front to +z). Kit: what exists in `assets/props/kit/` "
+    L.append("Sizes in cm (width x depth x height). " + w["place"] + " Kit: what exists in `assets/props/kit/` "
              "(PARTS.md, `docs/parts/props.md`); **new** goes to ChatGPT. Breaks: in the game's terms.")
-    totals = {"kit": 0, "new": 0}
+    totals = {"kit": 0, "new": 0, "part": 0}
     for r in plan["rooms"]:
         L.append("")
         L.append("### %s" % r["id"])
@@ -355,13 +383,14 @@ def render_plan(plan, kits, spec):
             L.append("- *%s:* %s" % (p["id"], p["note"]))
     L.append("")
     newk = sorted({p["kit"] for r in plan["rooms"] for p in r.get("props", []) if _status(p, kits)[0] == "new"})
-    L.append("**In all:** %d things from the kit, %d new (%d new kit files: %s)." % (
-        totals["kit"], totals["new"], len(newk), ", ".join("`%s`" % k for k in newk)))
+    L.append("**In all:** %d things from the kit, %d new (%d new kit files: %s)%s." % (
+        totals["kit"], totals["new"], len(newk), ", ".join("`%s`" % k for k in newk),
+        ", %d of the game's parts" % totals["part"] if totals["part"] else ""))
     L.append("")
     # Lighting per room
-    L.append("## The light, room by room (what the plan gives the shared rig)")
+    L.append("## %s" % w["light"])
     L.append("")
-    L.append("| Room | Windows (wall, at, w x h, sill) | Lamps (kit, wall, at, height, energy, reach, shadows, lit) |")
+    L.append("| " + w["room"] + " | Windows (wall, at, w x h, sill) | Lamps (kit, wall, at, height, energy, reach, shadows, lit) |")
     L.append("| --- | --- | --- |")
     for r in plan["rooms"]:
         w = "; ".join("%s %g, %g x %g, sill %g" % (x["wall"], x["at"], x["w"], x["h"], x.get("sill", 0))
@@ -523,8 +552,11 @@ def render_package(plan, kits):
         "Write the kit file `assets/props/kit/<id>.json`: one member a piece (`draw: {shape: mesh, model: <id>, part: "
         "<piece>}`), its box, wood (`oak`, `pine`...) and grain from its Grain_ empty, `seat` for a seat, `holds` for what "
         "holds water, `in_game: false` until judged; glass as GlassProp, metal solid.",
-        "Place it from the plan: a new dressing batch in the building's spec (or its factory script, never the JSON by "
-        "hand where a script writes it), at the plan's (x, z) and facing; `use` points for what a man uses.",
+        ("Place it from the plan in `config/valley_street.json` (a lot's `along`/`out` or the street's `x`/`z`), and "
+         "run `tests/test_valley_street_dressing.gd`: nothing left out, every link still walkable."
+         if plan.get("kind") == "street" else
+         "Place it from the plan: a new dressing batch in the building's spec (or its factory script, never the JSON by "
+         "hand where a script writes it), at the plan's (x, z) and facing; `use` points for what a man uses."),
         "The in-game tests as #1940's (`tests/test_chatgpt_furniture.gd`): it loads and stands; a kick slides or tips it; "
         "a square shot holes a board and a grazing one splits it along its grain; a man dropped on it; a seat sits a man "
         "(thigh clearance); what holds water leaks when holed. One test file a building (`tests/test_<name>_props.gd`).",
