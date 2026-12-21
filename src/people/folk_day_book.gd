@@ -99,7 +99,7 @@ func day_kind(d: int) -> StringName:
 
 
 ## His blocks on a kind of day (every kind's, if his day is one list), in order of their hours.
-## A kind he has no list for runs the kind it's also (`calendar.also`: Payday Night is a payday, the
+## A kind he has no list for runs the kind it's also (`ALSO`: Payday Night is a payday, the
 ## Fourth's people keep an ordinary day where they've no holiday of their own), then ordinary.
 static func blocks_of(p: Dictionary, kind: StringName) -> Array:
 	var d: Variant = p.get("day", [])
@@ -111,8 +111,9 @@ static func blocks_of(p: Dictionary, kind: StringName) -> Array:
 	return d
 
 
-## A day kind's fall-back (valley_folk.json's `calendar.also`, kept here once read).
-static var ALSO := {"payday_night": "payday"}
+## A day kind's fall-back (#1832): Payday Night is a payday (the miner's paid day, a payday's lines),
+## the Fourth an ordinary day for a man with no holiday of his own.
+const ALSO := {"payday_night": "payday", "fourth": "ordinary"}
 
 
 ## Whether a day of kind `kind` counts as `want` too (a line's `day`: Payday Night is a payday).

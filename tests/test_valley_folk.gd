@@ -363,9 +363,11 @@ func _where_wrong(h: float) -> Array:
 	var held := {}
 	if f.happen != null:
 		for e: Dictionary in f.happen.running:
-			for k: String in ["a", "b", "thief"]:
+			for k: String in ["a", "b", "thief", "w"]:  # (`w`: the woman pestered at the bar, #2038)
 				if e.has(k):
 					held[StringName(String(e[k]))] = true
+			for pid: Variant in e.get("crowd", []):  # (a fight's crowd)
+				held[StringName(String(pid))] = true
 	for p: Dictionary in f.data.people:
 		if not p.has("day"):
 			continue
@@ -384,6 +386,8 @@ func _where_wrong(h: float) -> Array:
 
 
 func test_the_day_every_hour_bands_on_and_off() -> void:
+	var was_day := _clock().day
+	_clock().day = 3  # an ordinary day (#1832: day 1's a payday, day 2 a Sunday)
 	await _empty()
 	var f := _folk()
 	var walk_h: Variant = f.data.walk_in_h
@@ -411,6 +415,7 @@ func test_the_day_every_hour_bands_on_and_off() -> void:
 		check(most <= 24, "never more than 24 bodies in the world (%d)" % most)
 	Settings.people_bands = bands
 	f.data.walk_in_h = walk_h
+	_clock().day = was_day
 
 
 func test_the_book_shows_lit_windows_and_smoke() -> void:
@@ -437,10 +442,14 @@ func test_the_book_shows_lit_windows_and_smoke() -> void:
 	s = shows.call()
 	check(s.hotel.smoke and s.undertaker.smoke, "breakfast smoke (%s)" % [s])
 	check(not s.hotel.lit, "no lamp by day")
-	# Supper, after dark: the undertaker's lit and smoking; the hotel's smoke (the miner at supper).
+	# Supper: at half past six in June still day (#1832: the sun down 19:24), smoke and no lamp; by five
+	# to seven, dusk coming, the undertaker's lit and smoking; the hotel's smoke (the townsman at supper).
 	await _at(18.5)
 	s = shows.call()
-	check(s.undertaker.lit and s.undertaker.smoke and s.hotel.smoke, "supper (%s)" % [s])
+	check(s.undertaker.smoke and s.hotel.smoke and not s.undertaker.lit, "supper in daylight (%s)" % [s])
+	await _at(18.95)
+	s = shows.call()
+	check(s.undertaker.lit and s.undertaker.smoke and s.hotel.smoke, "supper by lamp (%s)" % [s])
 	await _at(12.5)
 	s = shows.call()
 	check(s.hotel.smoke and s.general_store.smoke and s.blacksmith.smoke and not s.undertaker.smoke, "dinner at noon, but the undertaker's on his walk (%s)" % [s])

@@ -490,11 +490,13 @@ func lay_out() -> Array:
 	var stamp := pencil_time(hour)
 	var tsize := TIME_SIZE
 	var head := Calendar.date_text(day) + "."  # (the date, not a day count: canon W10, #1832)
-	var room := width - _words_w(head, HEAD_SIZE) - 30.0
+	# The date takes at most 60 % of the line (smaller if it must), the time the rest.
+	var hsize := HEAD_SIZE * minf(1.0, width * 0.6 / maxf(_words_w(head, HEAD_SIZE), 1.0))
+	var room := width - _words_w(head, hsize) - 30.0
 	var tw := _words_w(stamp, tsize)
 	if tw > room:
 		tsize *= room / tw
-	var today: Array = [{"text": head, "size": HEAD_SIZE, "kind": "day"}, {}]
+	var today: Array = [{"text": head, "size": hsize, "kind": "day"}, {}]
 	var time_row := {"text": stamp, "size": tsize, "kind": "time"}
 	if entries.is_empty():
 		today.append({"text": "Nothing written yet.", "size": HAND_SIZE, "kind": "text"})

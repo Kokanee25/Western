@@ -110,10 +110,8 @@ func test_the_walk_five_weeks_on_full_moon_payday() -> void:
 
 
 func test_the_town_s_day_kinds() -> void:
-	var also := FolkDayBook.ALSO.duplicate()
 	var vf := ValleyFolk.new()
 	vf.data = JSON.parse_string(FileAccess.get_file_as_string(ValleyFolk.DATA))
-	FolkDayBook.ALSO = (vf.data.calendar.also as Dictionary).duplicate()
 	var book := FolkDayBook.new(vf)
 	check_eq(String(book.day_kind(1)), "payday", "day 1: payday (No Law on payday night)")
 	check_eq(String(book.day_kind(2)), "sunday", "day 2: Sunday")
@@ -126,4 +124,3 @@ func test_the_town_s_day_kinds() -> void:
 	check_eq(FolkDayBook.blocks_of(miner, &"payday_night")[0].do, "b", "a man with no Payday Night list keeps his payday's")
 	check_eq(FolkDayBook.blocks_of(miner, &"fourth")[0].do, "a", "and his ordinary day on the Fourth")
 	vf.free()
-	FolkDayBook.ALSO = also

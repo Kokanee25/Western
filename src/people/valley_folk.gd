@@ -277,7 +277,6 @@ func _ready() -> void:
 	if layout == null:
 		layout = ValleyLayout.main()
 	data = JSON.parse_string(FileAccess.get_file_as_string(DATA))
-	FolkDayBook.ALSO = ((data.get("calendar", {}) as Dictionary).get("also", FolkDayBook.ALSO) as Dictionary).duplicate()
 	regard = TownRegard.new(self, data.get("regard", {}))
 	stages = BodyStages.new(self)
 	barks = TownBarks.new(data.get("barks", {}))
