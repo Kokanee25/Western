@@ -1,0 +1,75 @@
+pod: 0s packages
+pod: 15s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4000, 560.35.03, 16376 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-eglcore.so.560.35.03
+libnvidia-encode.so.1
+libnvidia-fbc.so.1
+libnvidia-glcore.so.560.35.03
+libnvidia-glsi.so.560.35.03
+libnvidia-glvkspirv.so.560.35.03
+libnvidia-gpucomp.so.560.35.03
+libnvidia-ml.so.1
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.560.35.03
+libnvidia-pkcs11.so.560.35.03
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.560.35.03
+libnvidia-tls.so.560.35.03
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4206872 (1.3.280)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 560.35.03
+	apiVersion         = 4206872 (1.3.280)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 560.35.03
+## cpu
+40
+model name	: Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz
+pod: 15s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 18s screen :42 up
+pod: 18s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 26s the request
+> @godot --path . --rendering-driver vulkan -s res://experiments/prop_lab/main_street/render_valley.gd -- --out=/job/out/before --cpu --street=res://experiments/prop_lab/main_street/before_street.json  (610.8 s)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:269)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _building (res://src/structures/homestead
+> @godot --path . --rendering-driver vulkan -s res://experiments/prop_lab/main_street/render_valley.gd -- --out=/job/out/after --cpu  (349.8 s)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:269)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _building (res://src/structures/homestead
+pod: 987s done (0)

@@ -1,0 +1,20 @@
+east_noon: render CPU median 19.24 ms here, 12.51 at Sean's (x0.65); 11021 draws
+memory east_noon: resident 7416 MB (peak 7488), Godot's 2908 MB, renderer's: textures 2333 MB, buffers 715 MB, video 3154 MB; pipelines compiled: 344 mesh, 567 surface, 0 draw, 206 specialisation
+west_noon: render CPU median 21.25 ms here, 13.81 at Sean's (x0.65); 11824 draws
+memory west_noon: resident 7582 MB (peak 7648), Godot's 2914 MB, renderer's: textures 2334 MB, buffers 720 MB, video 3164 MB; pipelines compiled: 344 mesh, 572 surface, 0 draw, 226 specialisation
+walk_n_noon: render CPU median 19.33 ms here, 12.56 at Sean's (x0.65); 11328 draws
+memory walk_n_noon: resident 7582 MB (peak 7648), Godot's 2914 MB, renderer's: textures 2334 MB, buffers 720 MB, video 3164 MB; pipelines compiled: 344 mesh, 572 surface, 0 draw, 226 specialisation
+walk_s_noon: render CPU median 7.63 ms here, 4.96 at Sean's (x0.65); 4319 draws
+memory walk_s_noon: resident 7582 MB (peak 7648), Godot's 2914 MB, renderer's: textures 2334 MB, buffers 720 MB, video 3164 MB; pipelines compiled: 344 mesh, 572 surface, 0 draw, 226 specialisation
+far_end_noon: render CPU median 4.89 ms here, 3.18 at Sean's (x0.65); 1633 draws
+memory far_end_noon: resident 7582 MB (peak 7648), Godot's 2915 MB, renderer's: textures 2334 MB, buffers 720 MB, video 3164 MB; pipelines compiled: 344 mesh, 572 surface, 0 draw, 228 specialisation
+east_golden: render CPU median 18.76 ms here, 12.19 at Sean's (x0.65); 12749 draws
+memory east_golden: resident 7582 MB (peak 7648), Godot's 2926 MB, renderer's: textures 2292 MB, buffers 779 MB, video 3230 MB; pipelines compiled: 344 mesh, 572 surface, 0 draw, 229 specialisation
+west_golden: render CPU median 17.81 ms here, 11.57 at Sean's (x0.65); 10209 draws
+memory west_golden: resident 7582 MB (peak 7648), Godot's 2929 MB, renderer's: textures 2295 MB, buffers 779 MB, video 3234 MB; pipelines compiled: 344 mesh, 572 surface, 0 draw, 232 specialisation
+walk_n_golden: render CPU median 18.07 ms here, 11.74 at Sean's (x0.65); 9313 draws
+memory walk_n_golden: resident 7582 MB (peak 7648), Godot's 2929 MB, renderer's: textures 2296 MB, buffers 780 MB, video 3234 MB; pipelines compiled: 344 mesh, 572 surface, 0 draw, 233 specialisation
+walk_s_golden: render CPU median 8.16 ms here, 5.30 at Sean's (x0.65); 4392 draws
+memory walk_s_golden: resident 7582 MB (peak 7648), Godot's 2928 MB, renderer's: textures 2296 MB, buffers 782 MB, video 3240 MB; pipelines compiled: 344 mesh, 572 surface, 0 draw, 235 specialisation
+far_end_golden: render CPU median 8.52 ms here, 5.54 at Sean's (x0.65); 4853 draws
+memory far_end_golden: resident 7582 MB (peak 7648), Godot's 2927 MB, renderer's: textures 2296 MB, buffers 780 MB, video 3238 MB; pipelines compiled: 344 mesh, 572 surface, 0 draw, 235 specialisation
