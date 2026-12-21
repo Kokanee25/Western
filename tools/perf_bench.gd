@@ -37,6 +37,7 @@ extends SceneTree
 ## after the valley's load; `chaos` (#1117, only by --scene=chaos, here or in the town): the gunfight,
 ## three sticks in the saloon, the store alight 15 s on (the town only: the valley has no fire), a line
 ## a second for --chaos-seconds=200 (the chaos playtest's slowdown, docs/reviews/2026-11-chaos-bench.md), (`load`: the bake, the scene, and the scene by part, ValleyWorld.load_ms).
+## `brawl` (#2141, only by --scene=brawl): the night with `try brawl` on and a man in your hands throughout (`_brawl`).
 ## `rr_crowd` (#1538, only by --scene=rr_crowd): the hard case, the Railroad Saloon on its pad at night full: its
 ## cap's civilians in it (FrameBudget.room_caps, #1781; --townsfolk=60 for the old 60), you inside the upstairs back door (`_rr_crowd`).
 ## --townsfolk=N: N more townsfolk on Main Street (tools/valley/valley_townsfolk.gd), half near you
@@ -856,14 +857,14 @@ func _run_valley() -> void:
 	if only == "load":
 		scenes = []
 	for s: String in scenes:
-		var night := s == "night" or s == "rr_crowd"
+		var night := s == "night" or s == "rr_crowd" or s == "brawl"
 		var at: Vector3 = NIGHT_AT if night else (ROAD_AT if s == "road" else day_at)
 		_stand(player, at, NIGHT_HEADING if night else (ROAD_HEADING if s == "road" else DAY_HEADING))
 		if clock:
 			clock.set_time(21.0 if night else 14.0)
 		if folk:
 			folk._look = 0.0  # (the folk read the clock now, not in half a second)
-		if s == "night" and folk and folk.room_place() != &"":
+		if (s == "night" or s == "brawl") and folk and folk.room_place() != &"":
 			# In saloon B's bar room by its bar, looking at the card table (#1230: the night moved in).
 			var ra: Vector3 = folk.places.at(folk.room_place())
 			player.global_position = ra + Vector3.UP * 0.1
@@ -892,6 +893,8 @@ func _run_valley() -> void:
 		var extra := {}
 		if s == "gunfight":
 			extra = await _gunfight(player)
+		elif s == "brawl":
+			extra = await _brawl(player)
 		elif s == "blast":
 			await physics_frame  # (a blast asks the world: in the physics frame)
 			extra = _valley_blast()
@@ -904,6 +907,8 @@ func _run_valley() -> void:
 			report[s] = extra
 			continue
 		var m: Dictionary = await _measure(int(seconds * 60.0))
+		if s == "brawl":
+			extra.merge(_brawl_end(player), true)
 		var entry := {"frames": m, "census": _census(), "people": _people_census(player)}
 		entry.people["townsfolk_added"] = made.size()
 		entry.people["townsfolk_lay_ms"] = lay_ms
@@ -1758,6 +1763,79 @@ func _stand(player: Node3D, at: Vector3, heading: float) -> void:
 	player.global_position = at
 	player.velocity = Vector3.ZERO
 	player.rotation = Vector3(0.0, -deg_to_rad(heading), 0.0)
+
+
+## `brawl` (#2141, only by --scene=brawl; with --townsfolk=12 --band=near, the issue's case): the night's bar
+## room with `try brawl` on and a man in your hands the whole measure, on the game's buttons: his lapels taken,
+## driven and dragged, the left let go to punch twice, let go, the next man (or him again) taken; one put in
+## front of you each round (the nearest the brawl may fight).
+var _brawling := false
+var _brawl_rounds := 0
+
+
+func _brawl(player: Node3D) -> Dictionary:
+	load("res://src/try/try.gd").set_on(&"brawl", true, false)
+	await _frames(2)
+	if player.get(&"brawl") == null:
+		return {"brawl": "not fitted"}
+	player.input_enabled = true
+	_brawling = true
+	_brawl_loop(player)  # (not awaited: it runs through the measure)
+	await _frames(60)
+	return {}
+
+
+func _brawl_loop(player: Node3D) -> void:
+	var foe_script = load("res://src/try/brawl/foe.gd")
+	while _brawling:
+		var man: Node3D = null
+		var best := INF
+		for p in get_nodes_in_group(&"people"):
+			if p == player or not foe_script.may_fight(p):
+				continue
+			var d: float = (p as Node3D).global_position.distance_to(player.global_position)
+			if d < best:
+				best = d
+				man = p
+		if man == null:
+			return
+		var fwd: Vector3 = -player.global_transform.basis.z
+		fwd = Vector3(fwd.x, 0.0, fwd.z).normalized()
+		man.global_position = player.global_position + fwd * 0.85
+		man.call(&"face", player.global_position + Vector3.UP * 1.5)
+		await _frames(10)
+		Input.action_press(&"fire")
+		Input.action_press(&"aim")
+		await _frames(50)
+		for k in 3:
+			for a: StringName in [&"move_forward", &"move_back"]:
+				Input.action_press(a)
+				await _frames(20)
+				Input.action_release(a)
+		Input.action_release(&"aim")
+		await _frames(10)
+		for k in 2:
+			Input.action_press(&"aim")
+			await _frames(4)
+			Input.action_release(&"aim")
+			await _frames(30)
+		Input.action_release(&"fire")
+		await _frames(40)
+		_brawl_rounds += 1
+
+
+func _brawl_end(player: Node3D) -> Dictionary:
+	_brawling = false
+	for a: StringName in [&"fire", &"aim", &"move_forward", &"move_back"]:
+		Input.action_release(a)
+	player.input_enabled = false
+	var b = player.get(&"brawl")
+	var kinds := {}
+	if b != null:
+		for e: Array in b.log:
+			kinds[String(e[0])] = int(kinds.get(String(e[0]), 0)) + 1
+	print("brawl: %d rounds; %s" % [_brawl_rounds, kinds])
+	return {"brawl": {"rounds": _brawl_rounds, "log": kinds}}
 
 
 ## The hard case (#1538, the sixty-people brief's step 7): the Railroad Saloon (the Silver Spike, off its lot in

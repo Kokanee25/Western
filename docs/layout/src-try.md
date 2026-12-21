@@ -38,6 +38,14 @@ the lines (`Speech.say`) and the save stay the game's with a switch on. Credits:
   bruise the game puts on a man for a blow (`HumanBody.take_blow`) is tagged and recoloured by the clock
   (`DayCycle.pass_hours` -> `TryGore.age`): a red flush, blue-black by nine hours, green, yellow, gone at
   168 game hours. The blow, its harm and record are the game's; the age is the decal's own, not saved.
+- **`brawl`: `TryBrawl`** (`brawl/`, its README; #2141): ChatGPT's brawl (Brawl 08D, the grip chain) as
+  rules and numbers (`brawl.json`) on the game's player and men, on the game's buttons (no new binding):
+  holstered and empty-handed, fists up; `fire`/`aim` punch (tap jab, hold haymaker), both take the lapels;
+  your feet drive, drag and steer him; what's behind him decides (`place.gd`: a wall pins, the bar, a rail,
+  a window or a stair's head at the lab's speeds takes him over or through, by Structure.break_member and
+  the ragdoll); Space or V throws him moving, shoves him still. The man (`foe.gd`) is off his brain while
+  it lasts and fights by his dials; the room's lines through Speech.say. On, it replaces PlayerShove's
+  press when it has a man and TownTrouble's punch and swing at you (never both).
 - **The rest of the gore isn't in** (re-read 2026-12-19 at `experiment/gore10-wipe` 78c6954, now under
   Sean's all-rights-reserved notice, no GPL left): the face's blood and its runs, the wipe, the mouth,
   teeth, the swollen eye and the torn shirt are shader fragments spliced stage on stage into the
@@ -47,7 +55,6 @@ the lines (`Speech.say`) and the save stay the game's with a switch on. Credits:
   wounds (the review's rule: the add-on only draws).
 - **Not in (the sort, 2026-12-19):** **clothing** (~30 chained patch kits for an old private
   game copy with a second, 57-bone body: needs garments handed over skinned to the game's 17 bones);
-  **brawl** (kinematic choreography on a fixed lane with the room moved under it, fitted to the private
-  T1 arms and sack coat: a port is a retarget into HumanBody, a step of its own); **falls** (joint
+  **falls** (joint
   targets only, the active-ragdoll controller wasn't handed over); the stage cloth (4.8 prototypes).
 - Tests: `tests/test_try.gd` (every switch off by default; each on: loads, plays, ends as the game's).
