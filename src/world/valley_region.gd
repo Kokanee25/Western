@@ -35,12 +35,13 @@ static func from_args(args: PackedStringArray = OS.get_cmdline_user_args()) -> b
 	return false
 
 
-## `place[,radius]`, `x:z[,radius]` or `all`.
+## `place[,radius]`, `x:z[,radius]` (or `@radius`) or `all`.
 static func set_from(spec: String) -> bool:
 	if spec == "all" or spec == "":
 		off()
 		return true
-	var parts := spec.split(",")
+	# `@` for the radius's comma too (#2150): the bridge's --game-args are split at commas.
+	var parts := spec.replace("@", ",").split(",")
 	var r := MARGIN if parts.size() < 2 else float(parts[1])
 	var at: Variant = where(parts[0])
 	if at == null:
