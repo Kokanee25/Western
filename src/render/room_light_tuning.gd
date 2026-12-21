@@ -52,15 +52,12 @@ extends Resource
 @export var fill_gain := 4.0
 ## The same for the sky through its windows by day (their spots' light at full daylight, over the spots'
 ## cones): 2, for the sun's patches and the sky that comes in wider than the spots (the doctor's noon fill
-## 0.13 at 2 against the 0.1 it was approved at, the undertaker's 0.14 against 0.14). 1.4 (#2132, the look audit's blind
-## critic: the day interiors "lit flat end to end", their darks lifted to grey-tan): the window's own light and
-## its sun patch shape the room, the fill only keeps its far walls from black.
-@export var fill_window_gain := 1.4
+## 0.13 at 2 against the 0.1 it was approved at, the undertaker's 0.14 against 0.14).
+@export var fill_window_gain := 2.0
 ## The least fill, over the building's own night / day constants (`night_ambient`, `day_ambient`,
 ## a cellar's `cellar_fill`): a room with every lamp out is dark but never black.
 @export var fill_floor := 0.15
-## By day 0.3 (#2132; was 0.5: a room's day constant at half lifted every day interior's dark to grey-tan).
-@export var fill_day_floor := 0.3
+@export var fill_day_floor := 0.5
 ## The most a room's mean albedo counts for (the sum's 1 / (1 - it) runs away near 1).
 @export var fill_albedo_max := 0.7
 
@@ -121,9 +118,14 @@ extends Resource
 @export var day_window_tilt_min := 12.0
 @export var day_window_tilt_max := 50.0
 @export var day_window_spread := 62.0
-@export var day_window_attenuation := 1.4
+## 2 and reach_over 1.4 (#2132, the look audit's blind critic, its top gap: the day interiors "lit flat end to end";
+## GPU look-audit-2132-diag/-win: saloon B's bar room by day with its windows' sky off goes black, with the day fill
+## or SSIL off it doesn't change): the inverse square, as saloon B's lamps (#1768), and the far wall at about 0.7 of
+## the reach, so the window side is bright and the room falls off to dark behind (bar room L* median 40 -> 20,
+## the 1880s bar-room photograph's 32). Were 1.4 and 2.0.
+@export var day_window_attenuation := 2.0
 @export var day_window_angle_attenuation := 1.5
-@export var day_window_reach_over := 2.0
+@export var day_window_reach_over := 1.4
 @export var day_window_reach_min := 3.0
 @export var day_window_reach_max := 10.0
 ## The sun through a window: where its rays land (a grid of sun_patch_rays x sun_patch_rays over
