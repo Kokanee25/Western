@@ -300,6 +300,9 @@ var woken := false
 ## with no player or the bands off): his senses look at another calm man every
 ## `PeopleTickTuning.calm_look_every`th look (Senses; #881).
 var tick_calm := false
+## What `can_slow` last said for a man slowed and when (`own_ticks`; PeopleTick, #2145).
+var slow_said := false
+var slow_said_at := -1
 ## The tier by sight (PeopleTick; sixty-people step 3): the physics tick he was last seen by the
 ## player, whether he was in the camera's view last tick, and his last line from the camera (clear).
 var seen_tick := -1000000
@@ -2076,6 +2079,7 @@ func _build_hand(sid: StringName, vis: Node3D, center: Vector3) -> void:
 			parent = bone
 		fingers[fid] = knuckle
 		finger_bones[fid] = bones
+		_curled.clear()
 
 
 ## His own fingers in place of the drawn ones, if his model has them (PeopleBodies: the
@@ -2110,8 +2114,15 @@ func _own_fingers(data: Dictionary) -> void:
 			mi.material_override = mat
 
 
+## side -> how far its fingers are curled now (`curl_hand`; none till they're made).
+var _curled := {}
+
+
 ## Curl a hand's fingers (0 open, 1 fist) about the palm side.
 func curl_hand(side: String, amount: float) -> void:
+	if _curled.get(side) == amount:
+		return  # (as it is: a chore asks each tick, #2145)
+	_curled[side] = amount
 	_fingers_dirty = true
 	var sx := -1.0 if side == "r" else 1.0
 	for f: String in FINGERS:

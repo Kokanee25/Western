@@ -94,6 +94,11 @@ var catch_up_guard := false
 var phys_probe := false
 ## --frame-parts (#1323): the frame cut into physics scripts, step, process scripts and the tail.
 var frame_parts := false
+## `--gate` (#2145): the scene measured in GATE_WINDOWS windows, the least of each row by this machine's speed
+## against `FrameBudget.saloon_night_gate`; over, the bench exits 1.
+var gate := false
+const GATE_WINDOWS := 3
+var _gate_failed := false
 ## --parts-ab (#1471): after a valley scene's budget, the frame with the men's standing hitboxes parked
 ## (PartsSync) against moved with them every tick, in alternating blocks.
 var parts_ab := false
@@ -228,6 +233,8 @@ func _initialize() -> void:
 		elif a.begins_with("--catch-up="):
 			# Physics ticks a frame may run to catch up (the bridge's 40, project.godot's 2).
 			Engine.max_physics_steps_per_frame = int(a.substr(11))
+		elif a == "--gate":
+			gate = true
 		elif a == "--frame-parts":
 			frame_parts = true
 		elif a == "--phys-probe":
@@ -755,6 +762,29 @@ func _budget(m: Dictionary) -> Dictionary:
 	return out
 
 
+## The people and "else" rows held where #2145 left them: the least of a few windows (`first` and
+## GATE_WINDOWS - 1 more), as the workspace's core would read them (`FrameBudget.machine_scale`).
+func _gate(first: Dictionary) -> Dictionary:
+	var fb = load("res://config/frame_budget.tres")
+	var least := {}
+	var b := first
+	for w in GATE_WINDOWS:
+		if w > 0:
+			b = await _budget(await _measure(int(seconds * 60.0)))
+		for p in fb.saloon_night_gate:
+			least[p] = minf(float(least.get(p, INF)), float(b[p]))
+	var k: float = fb.machine_scale() / fb.clock_scale
+	var out := {}
+	for p in fb.saloon_night_gate:
+		var most: float = fb.saloon_night_gate[p]
+		out[p] = float(least[p]) * k
+		var over: bool = out[p] > most
+		_gate_failed = _gate_failed or over
+		print("   gate: %s %.2f of %.2f ms (least of %d windows; %.2f before this machine's speed, x%.2f)%s" % [
+				p, out[p], most, GATE_WINDOWS, least[p], k, " OVER" if over else ""])
+	return out
+
+
 func _print_budget(b: Dictionary) -> void:
 	var fb = load("res://config/frame_budget.tres")
 	var bits := []
@@ -918,6 +948,8 @@ func _run_valley() -> void:
 			entry["bodies"] = _bodies_census()
 		if budget_report:
 			entry["budget"] = await _budget(m)
+		if gate:
+			entry["gate"] = await _gate(entry["budget"] if budget_report else await _budget(m))
 		if frame_parts:
 			var pc := _processing_census()
 			entry["processing"] = pc
@@ -994,7 +1026,7 @@ func _run_valley() -> void:
 	if out_path != "":
 		var f := FileAccess.open(out_path, FileAccess.WRITE)
 		f.store_string(JSON.stringify(report, "  "))
-	quit()
+	quit(1 if _gate_failed else 0)
 
 
 ## The physics step timed where it runs (#1323): from the last physics script of a tick (a node run last)

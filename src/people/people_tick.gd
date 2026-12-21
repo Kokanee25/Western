@@ -224,7 +224,14 @@ func _bands(men: Array, delta: float) -> Array[HumanBody]:
 		if not is_instance_valid(man) or not man.is_inside_tree():
 			continue
 		live.append(man)
-		var c := man.can_slow()
+		# (One slowed and calm says so again after a tick of his own and every 4th, or at once once he's
+		# woken, down or stumbling: nothing else changes it between his ticks but a scene's word, #2145.)
+		var c := man.slow_said and man.tick_every >= tn.far_every and man.own_ticks == man.slow_said_at and not man.woken \
+				and not man.limp and man.stumbling <= 0.0 and (_ticks + man.tick_index) % 4 != 0
+		if not c:
+			c = man.can_slow()
+			man.slow_said = c
+			man.slow_said_at = man.own_ticks
 		calm.append(c)
 		hands.append(1 if not c and man.can_slow_unseen() else 0)
 		if not c and man.in_trouble():
@@ -652,7 +659,12 @@ func _prep_phase() -> void:
 	var t0 := Time.get_ticks_usec() if _timed else 0
 	if Settings.people_threads and _batch.size() > 1:
 		# High priority: a low-priority pool task can hang the game at quit (issue #392).
-		var id := WorkerThreadPool.add_group_task(_prep_one, _batch.size(), -1, true, "people: prepare")
+		# This thread takes its share instead of only waiting for the workers to wake and finish (#2145): the
+		# first men, one part in PREP_PARTS; each man's half is his own data alone, so who does it changes nothing.
+		var mine := ceili(float(_batch.size()) / PREP_PARTS)
+		var id := WorkerThreadPool.add_group_task(_prep_late.bind(mine), _batch.size() - mine, -1, true, "people: prepare")
+		for i in mine:
+			_prep_one(i)
 		WorkerThreadPool.wait_for_group_task_completion(id)
 	else:
 		for i in _batch.size():
@@ -663,6 +675,13 @@ func _prep_phase() -> void:
 		for man in _batch:
 			sum += man.prep_us
 		Prof.add(&"people_prep_sum", sum)
+
+
+const PREP_PARTS := 3
+
+
+func _prep_late(i: int, after: int) -> void:
+	_prep_one(i + after)
 
 
 func _prep_one(i: int) -> void:

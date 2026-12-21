@@ -582,9 +582,13 @@ func _animate_camera(delta: float, aim_fov: float) -> void:
 	# The view's kick by the comfort setting (0: the camera holds still; the shot's line keeps it,
 	# `comfort_held_back`).
 	var k := Settings.view_kick
-	cam.rotation.x = deg_to_rad(view_kick.pitch * k + shook.x)
-	cam.rotation.y = deg_to_rad(-view_kick.yaw * k + shook.y)
-	cam.position = _cam_base + Vector3(0.0, 0.0, view_kick.back * k)
+	# (Set only as it changes: each set moves every gun hung under the camera, #2145.)
+	var turn := Vector3(deg_to_rad(view_kick.pitch * k + shook.x), deg_to_rad(-view_kick.yaw * k + shook.y), cam.rotation.z)
+	if not cam.rotation.is_equal_approx(turn):
+		cam.rotation = turn
+	var at := _cam_base + Vector3(0.0, 0.0, view_kick.back * k)
+	if not cam.position.is_equal_approx(at):
+		cam.position = at
 	# What doesn't come back: handed to your own pitch over a moment, not in one jump.
 	if _climb_left > 0.0 and _player:
 		var give := _climb_left * (1.0 - exp(-delta / CLIMB_TIME))

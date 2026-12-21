@@ -15,12 +15,15 @@ const ARRIVE := 0.9
 
 ## The nearest kit chair to `at` with a seat nobody's in, standing (not loose), or null. For `who` (a
 ## man), a chair a scene holds (SceneHold) isn't free unless he's in its cast.
-static func free_chair_near(tree: SceneTree, at: Vector3, radius := NEAR, who: Node = null) -> KitProp:
+## `among`: the seats to look at (default: every kit seat there is).
+static func free_chair_near(tree: SceneTree, at: Vector3, radius := NEAR, who: Node = null, among: Array[Node] = []) -> KitProp:
 	var best: KitProp = null
 	var best_d := radius
 	# (The kit's seats alone, `kit_seats`: every structure in the valley was asked, 1 ms a look, and
 	# PlayerSeat looks every tick, #2145. How near first: the rest is asked only of a chair that could win.)
-	for s: Node in tree.get_nodes_in_group(&"kit_seats"):
+	for s: Variant in (tree.get_nodes_in_group(&"kit_seats") if among.is_empty() else among):
+		if not is_instance_valid(s):
+			continue
 		var kp := s as KitProp
 		if kp == null or not kp.is_inside_tree():
 			continue

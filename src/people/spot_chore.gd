@@ -884,15 +884,31 @@ func _customer() -> HumanBody:
 
 ## The others near him whose spot chore is `talk` (his company).
 func _company() -> Array:
-	var out := []
+	# (Looked round for every COMPANY_TICKS of his ticks: every man in the valley was asked each tick, #2145. One
+	# who's gone, or stopped talking, is out at once.)
+	if man.own_ticks - _company_at < COMPANY_TICKS and man.own_ticks >= _company_at:
+		return _company_was.filter(func(h: Variant) -> bool:
+			return is_instance_valid(h) and (h as HumanBody).is_inside_tree() and _talks(h))
+	_company_at = man.own_ticks
+	_company_was = []
+	var out := _company_was
 	for n: Node in man.get_tree().get_nodes_in_group(&"people"):
 		var h := n as HumanBody
 		if h == null or h == man or not h.is_inside_tree() or h.global_position.distance_to(man.global_position) > TALK_NEAR:
 			continue
-		var c := _chore_of(h)
-		if c != null and c.kind == &"talk" and c._on:
+		if _talks(h):
 			out.append(h)
-	return out
+	return out.duplicate()
+
+
+const COMPANY_TICKS := 10
+var _company_was := []
+var _company_at := -COMPANY_TICKS
+
+
+static func _talks(h: HumanBody) -> bool:
+	var c := _chore_of(h)
+	return c != null and c.kind == &"talk" and c._on
 
 
 func _nearest_doing(kinds: Array, within: float) -> HumanBody:
