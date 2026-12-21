@@ -1,0 +1,10 @@
+# #2150: Main Street's dressing judged in the valley. name hour eye(x y z) target(x y z); the town's ground is
+# y = -0.006 x - 0.032 z (valley.json town.ground), the eye 1.6 m over it (or over the walk's planks).
+east_noon 12.0 122 0.85 1.0 -60 1.6 0
+east_golden 17.6 122 0.85 1.0 -60 1.6 0
+west_noon 12.0 -116 2.35 -1.5 60 0.8 0
+west_golden 17.6 -116 2.35 -1.5 60 0.8 0
+walk_n_noon 12.0 -30 2.6 -8.9 40 1.2 -6.5
+walk_n_golden 17.6 -30 2.6 -8.9 40 1.2 -6.5
+walk_s_noon 12.0 14 1.9 8.9 -80 1.0 6
+walk_s_golden 17.6 14 1.9 8.9 -80 1.0 6
