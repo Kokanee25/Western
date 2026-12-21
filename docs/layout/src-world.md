@@ -24,6 +24,8 @@
   lets it run; 7 jumps through `hour_stops` (noon, 15:30, 17:36, 21:30). The high sun's dials
   ("High sun" in the config: `exposure_day`, `ambient_sky_day`, `sky_high_*`, `fog_high_sun`) scale
   by `get_high_sun()`; at their defaults the light is as it was.
+  The night's faint sky light (#2132, the bible's rule 8): `ambient_sky_night` (the sky's share of the ambient at
+  night) and `ambient_night_cool` (the rest toward `ambient_night_colour`, a soft blue-grey); 1 and 0 as before.
 - `Ground` (`src/world/ground.gd`, `config/ground.tres`; brief `docs/briefs/dig-ground.md`): the street's
   ground (the scene's `Ground` node). Undug it's flat at y 0: deep box slabs (out to `reach_half`) and
   one mesh (to `drawn_half`, the old plane's 600 m), the ground less its dug tiles cut into rectangles
