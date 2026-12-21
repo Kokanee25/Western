@@ -599,7 +599,12 @@ dead, or a town day turned since he was taken); Burial's mourners likewise. Folk
   `needs.<beat>`. The needs: `armed`, `gun_out`, `loaded`, `wounded`, `hit_by_own`; `to` and `player` (`alive`, `awake`, `within`
   m, `gun_out`, `empty`); `scene`, `in_scene`; `fact` (the story's: a value, or a list of values, `""` for not set); `happening` (TownHappenings answers) and `quiet` (seconds since the
   town heard a shot, ValleyFolk answers), through `Speech.source(name, callable)`; `awake: false` (a groan),
-  `voice: false` (a grunt). An unknown need is false. A line not said is in `Speech.refused` (who, key, text, why:
+  `voice: false` (a grunt); `knows` (#2078: a fact or a list he must know, `{n}` the key's n-th part: `dead.<id>`,
+  `down.<id>`, `killer.<id>`, `news.<rid>`, `theft`, `theft.who`, `harlan[.<what>|.shot]`, `scene.<moment>`; told outright by
+  `Speech.tell` (an Act tells its cast `scene_knows()`: `scene.<moment>`, its data's `knows`, a death within 40 m of its
+  claimed men), else ValleyFolk's source, `TownNews.knows` (his own version; a death by #2082's `BodyStages.knows`); no
+  news, he knows; on so far: `dead.` (the mentions), `news.<rid>` (the gossip and the telling), the theft's cries and
+  tells, `harlan.killer.`, the burial's every line; SpeechWatch's `unknowing`). An unknown need is false. A line not said is in `Speech.refused` (who, key, text, why:
   `dead`, `out`, `absent`, `no_voice`, `late`, `cast`, `busy`, `needs:<which>`) and counted in `Speech.counts`.
 - **The director.** `Speech.Tier`: SCENE > VIOLENCE > PLAYER (your word's answers, the bar, the law's verbs,
   manners) > HAPPENING > AMBIENT. One thing at a time (`speaking(man)`, a line's length by `pace`): a line no

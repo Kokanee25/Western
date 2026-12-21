@@ -143,6 +143,13 @@ func _cast() -> void:
 	beats.append_array([["say", "amen"], ["do", "tally"], ["do", "to_grave"], ["do", "end"]])
 	data["speakers"] = speakers
 	data["lines"] = lines
+	# (#2078) Every word over him is said only by a man who knows he's dead: the preacher, the undertaker and his
+	# help (it's their work: told), each mourner by the town's news (BodyStages.knows), checked again as he says it.
+	var needs: Dictionary = (data.get("needs", {}) as Dictionary).duplicate()
+	for beat: Variant in speakers:
+		needs[String(beat)] = {"knows": "dead." + dead}
+	data["needs"] = needs
+	Speech.tell([preacher, und] + ([bearer2] if bearer2 != "" else []), ["dead." + dead])
 	_beats_of = beats
 	_note("mourners: %s" % [mourners.map(func(m: Dictionary) -> String: return String(m.id))])
 
