@@ -153,6 +153,62 @@ jobs:
           name: soak-report-${{ matrix.world }}
           path: build/soak
 
+  # The continuity soak (#2078, tools/continuity_soak.gd; docs/layout/the-soak.md): a messy evening in the valley,
+  # a sleep, the save, Continue and the morning; its ledger checked (the dead stay dead, wounds, broken members, the
+  # news and each man's memory, the day book). Seeded by the night (two seeds), its counts in the summary.
+  continuity:
+    needs: changed
+    if: needs.changed.outputs.run == 'true' && (github.event.inputs.legs || 'all') == 'all'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}
+
+      - name: Download Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          curl -fsSLO "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q "Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" godot
+          rm ./*.zip
+
+      - name: Build the native plugin (Linux)
+        uses: ./.github/actions/native-build
+        with:
+          target: x86_64-unknown-linux-gnu
+
+      - name: Import project
+        run: ~/godot/godot --headless --import || true
+
+      - name: The continuity soak, two seeds
+        run: |
+          mkdir -p build/continuity
+          night=$(( $(date +%j) * 7 ))
+          code=0
+          for s in 2078 $night; do
+            timeout 1500 ~/godot/godot --headless --fixed-fps 60 -s res://tools/continuity_soak.gd -- --seed=$s --out=build/continuity/seed_$s \
+              > build/continuity/seed_$s.log 2>&1 || code=1
+            cat build/continuity/seed_$s/continuity.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "- seed $s: no report (see its log)" >> "$GITHUB_STEP_SUMMARY"
+            grep -E "SCRIPT ERROR|continuity FAIL" build/continuity/seed_$s.log | head -20 || true
+          done
+          exit $code
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: continuity-report
+          path: build/continuity
+
   # The smoke test from source, headless, on the valley and each mission (#863): 30 s each with a
   # stick, a fire and a shot; any error, nobody in the valley, or a mission that never started fails it.
   smoke:
@@ -350,7 +406,7 @@ jobs:
   # A red night says so where Sean looks (#863: the soak was red two weeks and blocked nothing):
   # an issue labelled `nightly red`, or a comment on the one still open.
   red:
-    needs: [soak, smoke, shuffled, saloon_b]
+    needs: [soak, continuity, smoke, shuffled, saloon_b]
     if: failure()
     runs-on: ubuntu-latest
     permissions:

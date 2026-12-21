@@ -3,14 +3,15 @@ extends RefCounted
 ## The check that keeps Speech true (#2056): listens to every line that comes out (Events.spoke,
 ## Events.overheard) and judges it on its own, not on Speech's word: one that went round the director, one
 ## said by the dead, a man out cold or one who isn't there, one said over his own last line, the same words
-## again too soon, a key said too often; and, from Speech's log, what the gate and the director stopped
+## again too soon, a key said too often, one about what he couldn't know (`unknowing`, #2078: its `knows` asked
+## again of the town's news as it comes out); and, from Speech's log, what the gate and the director stopped
 ## (or, with Speech off, would have: what main says). `catalogue` gives the keys never said.
 ## Tests check `faults()`; the soak writes `report_md()`.
 
 ## [what, who, key, text] of each fault (the first `KEEP`).
 var found: Array = []
 const KEEP := 60
-## How many of each: round, dead, out, absent, stacked, repeat_man, repeat_any.
+## How many of each: round, dead, out, absent, unknowing, stacked, repeat_man, repeat_any.
 var n := {}
 var lines := 0
 ## Key -> times said.
@@ -64,6 +65,10 @@ func _on_spoke(speaker: Node, text: String) -> void:
 			_fault("dead", who, key, text)
 		elif p != null and not p.is_conscious() and not groan:
 			_fault("out", who, key, text)
+	for fact: Variant in e.get("knows", []):
+		if speaker != null and is_instance_valid(speaker) and not Speech.knows(speaker, String(fact)):
+			_fault("unknowing", who, key, "%s (%s)" % [text, fact])
+			break
 	var t := Speech.now()
 	var id := speaker.get_instance_id() if speaker != null and is_instance_valid(speaker) else 0
 	var last: Variant = _last.get(id)
@@ -102,9 +107,10 @@ func stopped() -> Dictionary:
 	return out
 
 
-## The faults a test fails on: a line round the director, or said by the dead, a man out cold or one not there.
+## The faults a test fails on: a line round the director, or said by the dead, a man out cold or one not there, or
+## of what he couldn't know.
 func faults() -> Array:
-	return found.filter(func(f: Array) -> bool: return f[0] in ["round", "dead", "out", "absent"])
+	return found.filter(func(f: Array) -> bool: return f[0] in ["round", "dead", "out", "absent", "unknowing"])
 
 
 ## Keys said more than `often.key_an_hour` times an hour of the director's clock: [[key, times]].
@@ -149,7 +155,7 @@ func report_md() -> String:
 	var r := report()
 	var md := "## The lines (Speech %s)\n\n%d lines said, %d keys of %d in the catalogue.\n\n" % ["on" if Speech.on else "OFF: as before #2056", lines, by_key.size(), catalogue().size()]
 	md += "| what | count |\n|---|---|\n"
-	for k: String in ["round", "dead", "out", "absent", "stacked", "repeat_man", "repeat_any"]:
+	for k: String in ["round", "dead", "out", "absent", "unknowing", "stacked", "repeat_man", "repeat_any"]:
 		md += "| heard: %s | %d |\n" % [k, int(n.get(k, 0))]
 	var st: Dictionary = r.stopped
 	var keys := st.keys()
