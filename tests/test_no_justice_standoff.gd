@@ -166,7 +166,7 @@ func test_hung_back_and_let_go_he_fires_at_kett() -> void:
 	await wait_until(func() -> bool: return m.t - t0 > stall * 0.8, 60 * 30)
 	check(not _lines_of("joe").has(AGAIN), "not before the stall")
 	var again := await wait_until(func() -> bool: return _lines_of("joe").has(AGAIN), 60 * 10)
-	check(again, "5: hung back, \"Beside me. Now.\" (%s)" % [_lines_of("joe")])
+	check(again, "5: hung back, \"Beside me. Now.\" (%s; %s; refused %s)" % [_lines_of("joe"), m.result().get("timeline", []).slice(-8), Speech.refused.slice(-4)])
 	var fired := await wait_until(func() -> bool: return m.joe_brain.fury_shots > 0 or m.alarm_t >= 0.0 and m.sd_broke == "crew", 60 * 60)
 	check(fired, "it breaks (%s)" % m.result())
 	check_eq(m.sd_broke, "joe", "6: not held, Joe's the one who couldn't hold it (%s)" % m.result())

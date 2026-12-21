@@ -1178,10 +1178,11 @@ func has_badge() -> bool:
 	return StoryState.has_fact("nolaw.deputy")
 
 
-## The talk's on, or about to be: their eyes on you or Joe raise no alarm (two men walking in, a badge
-## on one: they wait to see). A shot, a hit or a noise still does.
+## The talk's on, or coming (the badge on you, on the way up and at the watch): their eyes on you or Joe
+## raise no alarm (two men coming in the open, a badge on one: they wait to see). A shot, a hit or a noise
+## still does.
 func talks_first() -> bool:
-	return state == &"standoff" or state == &"watch" and has_badge()
+	return state == &"standoff" or state in [&"approach", &"watch"] and has_badge()
 
 
 func _sd() -> Dictionary:
@@ -1199,6 +1200,7 @@ var sd_hold_t := 0.0
 var sd_held_s := 0.0
 var sd_held_by := {}
 var _sd_stop := Vector3.INF
+var _sd_from := Vector3.ZERO
 var _sd_word_n := -1
 var _sd_word_t := -INF
 var _sd_gone_t := -1.0
@@ -1214,6 +1216,7 @@ func _standoff_begin(p: Player) -> void:
 	sd_phase = "walk"
 	var from := kett.global_position if kett else centre
 	var dir := Vector3(joe.global_position.x - from.x, 0.0, joe.global_position.z - from.z).normalized()
+	_sd_from = joe.global_position
 	_sd_stop = from + dir * float(_sd().get("stand_m", 12.0))
 	_sd_stop.y = _ground(_sd_stop.x, _sd_stop.z)
 	_sd_word_n = _word_n(p)
@@ -1223,8 +1226,9 @@ func _standoff_begin(p: Player) -> void:
 
 func _standoff_step(p: Player, delta: float) -> void:
 	var sd := _sd()
-	# "Beside me. Now." once, if you've hung back off him the stall (never once you've been by him).
-	if sd_phase in ["walk", "called", "hold"]:
+	# "Beside me. Now." once, if you've hung back off him the stall (never once you've been by him). Its wait
+	# starts once he's `start_m` on from where he set off (he starts behind you and walks by you: not "beside").
+	if sd_phase in ["walk", "called", "hold"] and _flat(joe.global_position, _sd_from) > float(sd.get("start_m", 6.0)):
 		_say(joe, again("badge", _flat(p.global_position, joe.global_position) > float(sd.get("beside_m", 4.0))), p)
 	match sd_phase:
 		"walk":
