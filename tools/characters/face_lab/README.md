@@ -53,11 +53,11 @@ under 0.05 mean under the lamp on lavapipe.
 
 | Light | Hour | Sources |
 | --- | --- | --- |
-| `overhead` | 21:30 | saloon B's hung lamp a metre over his head: the brim's shadow on his eyes |
+| `overhead` | 21:30 | saloon B's hung lamp a metre over his head: not by default; under a hat it lights only what faces up past the brim (nose tip, cheekbones' tops), as it would |
 | `bar_lamp` | 21:30 | and a lamp standing on the bar, under a metre to his right (#2138) |
-| `talk_fill` | 21:30 | and a reflector lamp on the wall behind you (#2138's fill) |
+| `talk_fill` | 21:30 | and a reflector lamp on the wall behind you (#2138's fill; not by default: too weak to lift a brim's shadow) |
 | `bounce` | 21:30 | and the floor's bounce, as RoomLight places one |
-| `door` | 18:00 | late-day light through a doorway in the left wall, 45° off his front, at his eye height (under the brim); the street bright beyond it; the lamps out (#2127) |
+| `door` | 18:00 | **the judging key**: late-day light through a doorway in his left wall, 45° off his front, at his eye height (under the brim); the street bright beyond it; the lamps out (#2127) |
 | `noon` | 12:00 | the sun and sky, turned 20° off his front |
 | `afternoon` | 15:30 | the same, 35° off |
 

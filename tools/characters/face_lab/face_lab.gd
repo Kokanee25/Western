@@ -89,7 +89,11 @@ const JITTER_PHASE := 16
 
 var out := "build/face_lab"
 var size := Vector2i(1280, 720)
-var lights: Array = ["overhead", "bar_lamp", "talk_fill", "bounce", "door", "noon", "afternoon"]
+## (#2127, Sean: judge faces by a motivated key that gets under the brim and the room's fill) The door
+## first; then the game's own lamps that reach under a brim (the bar's low lamp, the hung lamp with its
+## bounce) and the street. `overhead` and `talk_fill` stay to be asked for: the hung lamp alone over a
+## hat lights only what faces up past the brim (his nose tip, his cheekbones' tops), as it would.
+var lights: Array = ["door", "bar_lamp", "bounce", "noon", "afternoon"]
 var framings: Array = ["eye", "face", "talk", "3m", "6m"]
 var hats: Array = ["on", "off"]
 var turn := 0.0
@@ -474,6 +478,14 @@ func _light(l: String, dials: Dictionary) -> void:
 		var lamp = _lamps[name]
 		lamp.process_mode = Node.PROCESS_MODE_DISABLED
 		_gains[name] = float(dials.get("source." + name, 1.0))
+		# (#2127) The lamps' shadow bias, to find what shades him (their shadow on or off is RealLook's,
+		# by distance, every frame): lamp.bias, lamp.normal_bias.
+		var ol: OmniLight3D = lamp.get(&"_light")
+		if ol:
+			if dials.has("lamp.bias"):
+				ol.shadow_bias = float(dials["lamp.bias"])
+			if dials.has("lamp.normal_bias"):
+				ol.shadow_normal_bias = float(dials["lamp.normal_bias"])
 	if not process_frame.is_connected(_hold_lamps):
 		process_frame.connect(_hold_lamps)
 	if _sources.has("bounce"):
@@ -631,7 +643,7 @@ func _set_dials(dials: Dictionary) -> Dictionary:
 			before[k] = lp.get_value(self, k.substr(5))
 			if not lp.set_value(self, k.substr(5), v):
 				push_error("face_lab: no look address " + k.substr(5))
-		elif k.begins_with("source."):
+		elif k.begins_with("source.") or k.begins_with("lamp."):
 			continue
 		elif k.begins_with("sss."):
 			# Godot's own screen-space subsurface pass (#2127): its quality (0-3) and scale, the

@@ -28,7 +28,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 LAB = "res://tools/characters/face_lab/face_lab.gd"
-SMALL = ["--size=480x270", "--lights=overhead,noon", "--framings=face,talk", "--hats=on", "--no-glow"]
+SMALL = ["--size=480x270", "--lights=door,noon", "--framings=face,talk", "--hats=on", "--no-glow"]
 GODOT = os.environ.get("GODOT", "godot")
 
 
