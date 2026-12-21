@@ -1,7 +1,7 @@
 # Gameplay lane: current state
 
 Branch `claude/gameplay-…`. Everything that isn't art, characters or props. Replace your lines at the end of a
-session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 12).
+session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
 
 ## The slice's missions (LAYOUT "src/missions", "src/moments")
 - **The Missions table** (#1329; `config/missions.json`, `Missions`): each act's facts in and out, asked at a plain
@@ -67,14 +67,15 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   held Tab looks toward an unseen loud sound (`PlayerNoiseLook`); test keys Ctrl + a letter, only in a debug build or
   with Esc's "Test keys" box (#1873, `Controls.debug_keys`). A line's floor: `PlayerWounds.floor_s`. Open: pad layout.
   A key's hint: its own line under the talk (#1985). Ctrl+T's fast clock stops at a story's start (#1985); plain T is
-  the quick word (#2038, exact match).
+  the quick word (#2038).
 - **Guns carried on the move** (#1885; `GunCarry`, `config/gun_carry.json`). **Locomotion** (#1911-#1961;
   `docs/briefs/locomotion.md`): round 4's blind A-D presets (Ctrl+6). Open: Sean picks (`round4_key.json`), film 1, a jog key.
 - **Never stuck behind a man** (#1939; `PlayerGiveWay`, `config/give_way.json`; LAYOUT "src/player"): men stood in your
   path step aside, you squeeze round, a held-forward nudge. Open: a walking man isn't stopped for you; numbers PROPOSED.
 - **Doors** (#1883, #1995; `Doors`, `DoorLeaf`, `config/doors.json`): leaves swing, lock by hours, save; a leaf under
   45° is ajar (`Doors.ajar`). Open: keys can't be taken; saloon B's corner pair isn't a leaf.
-- **Try** (#2091, a README a folder): `fps` (its hands a private rig: `--fps-rig`), `doorkick`, `walks`, `gore`.
+- **Try** (#2091, a README a folder): `fps` (`--fps-rig`), `doorkick`, `walks`, `gore`, `brawl` (#2141: holstered,
+  fire/aim punch, both grab, feet drive, Space throws; the place decides). Open: Sean's word (#2101).
 - **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: recordings. Trap: `wait` counts frames.
 - **A shot board's look** (#2020, `CarvedSkin`). Open: a turned member's hole walls are its box's.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries

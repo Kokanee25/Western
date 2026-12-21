@@ -246,8 +246,8 @@ func _physics_process(delta: float) -> void:
 			# Their own keys (#1868): V shoves, F kicks, each on the press. E is never either.
 			if Input.is_action_just_pressed(&"kick"):
 				_start(&"kick")
-			elif Input.is_action_just_pressed(&"shove"):
-				_start(&"shove")
+			elif Input.is_action_just_pressed(&"shove") and not (player.brawl and player.brawl.owns_shove()):
+				_start(&"shove")  # (holding a man with `try brawl` on, V is its throw: TryBrawl)
 	if move != &"":
 		if _stop > 0.0:
 			_stop -= delta  # (held on contact: the kick's own motion, not the world)

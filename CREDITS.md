@@ -150,6 +150,13 @@ Character Studio's labs, handed over on its branches and ported by Claude (never
   `experiments/chatgpt/active_ragdoll/walks/` and `locomotion/`), generated with NVIDIA
   Kimodo-SOMA-RP-v1.2 and retargeted by ChatGPT. Licensed by NVIDIA Corporation under the NVIDIA Open
   Model License (only the retargeted joint rotations are here; no model, weights or generator).
+- **The brawl** (`src/try/brawl/`): made by ChatGPT for Sean (`experiment/brawling`, `BRAWLING.md` and
+  `Brawling/project/`: occidental08, stair08, window08, corner08 and rush07; the grip chain `experiment/grip32-handoff`
+  to `grip38-chain`): its rules, timings and numbers (the punch, the lapels' grab, the hold's contest, the drive, the
+  pin, the place's speeds), ported onto the game's player, arms and HumanBody by Claude; no code or clip copied.
+  The jaw punch's reaction (`react.gd`) takes only the peak angles of ChatGPT's BRW-10 target
+  (`chatgpt/active-ragdoll-falls`), generated with NVIDIA Kimodo-SOMA-RP-v1.2: licensed by NVIDIA Corporation
+  under the NVIDIA Open Model License (no motion data, model or weights here).
 
 ## Sounds (the gameplay session)
 
