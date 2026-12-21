@@ -47,7 +47,7 @@ uniform float eye_normal = 0.4;
 // (#2126) the cornea's tear film (the clearcoat) and the sclera's sheen under it.
 uniform float cornea_coat = 1.0;
 uniform float cornea_roughness = 0.03;
-uniform float sclera_roughness = 0.3;
+uniform float sclera_roughness = 0.07;
 #endif
 #ifdef MH_GROOM
 uniform sampler2D flow_tex : hint_default_white, filter_linear_mipmap;
@@ -367,8 +367,8 @@ void fragment() {
 	SSS_TRANSMITTANCE_BOOST = trans_boost * smoothstep(1.4, 2.2, reach);
 #endif
 #ifdef MH_EYE
-	// Two layers, as an eye is (#2126): the sclera and iris under it, wet but not glassy (a soft
-	// sheen, brighter at the tear line's rim), and the cornea's tear film over them as the clearcoat:
+	// Two layers, as an eye is (#2126): the sclera and iris under the tear film, wet and sharp
+	// (brighter at the tear line's rim), and the cornea over them as the clearcoat:
 	// mirror-smooth, at its own Fresnel (Godot's clearcoat: F0 0.04 × a quarter of CLEARCOAT, the
 	// film's ~0.02-0.03), on the eyeball's own round shape (the clearcoat takes the geometry's normal,
 	// not the veins' map). So every lamp and the lit room, through the reflection probe, sits on it

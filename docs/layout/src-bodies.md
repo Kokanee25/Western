@@ -89,6 +89,10 @@
   `split_pieces`' `colors`), `body_groom_mh` (coverage blended with a depth prepass, the strands' sheen
   on his flow maps); each defines REAL_LOOK (no painted settings) and keeps the wounds and pallor.
   Tangents from screen derivatives (`mh_frame`). Dials `HumanBody.mh_skin`; `mh_studio_materials` off = before.
+  (#2126) The eye's cornea is the clearcoat (full, mirror-smooth, on the eyeball's shape: the lamps and the
+  room's probe give the catchlight) over a softly sheened sclera; the grooms' coverage is read by a mip bias
+  (`groom_soften`: + softens the beard's solid strands and outline, - sharpens the brows) and cards seen
+  edge-on fade (`groom_edge`). Dials `mh_eye`, `mh_groom_soften`, `mh_groom_edge`; `--mh-look=2108` = before.
 
 **The fuller skeleton** (issue #696; `src/bodies/deform_rig.gd`, `DeformRig`; dials
 `config/skeleton.tres`, `SkeletonTuning`): every man's skin skeleton is his 17 segment bones, then

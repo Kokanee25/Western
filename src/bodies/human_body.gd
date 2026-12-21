@@ -1254,16 +1254,17 @@ static var mh_skin := {&"pore_tile_head": 24.0, &"pore_tile_body": 110.0, &"pore
 ## (trans_boost 0: under a hat brim's shadow the transmittance bled red at his brow, the lab of #2108.)
 ## A groom's coverage × this (brows and lashes are thin strands at half coverage: blended as they
 ## are they faded to nothing a metre off).
-static var mh_groom_density := {"brows": 1.6, "lashes": 1.5}
+static var mh_groom_density := {"brows": 2.0, "lashes": 1.5, "beard": 1.4, "mustache": 1.2}
 ## (#2126) Each groom's strands read this many mip levels softer (+: the beard's outline falls off,
 ## not cut) or sharper (-: the brows read as hairs, not a smudge); and below what |N·V| a card seen
 ## edge-on fades (body_skin.gdshaderinc groom_soften, groom_edge).
-static var mh_groom_soften := {"beard": 1.25, "mustache": 1.0, "hair": 0.5, "brows": -0.75}
-static var mh_groom_edge := {"beard": 0.3, "mustache": 0.3, "hair": 0.25}
-## His eyes (#2126): the cornea's tear film (a clearcoat: its amount and roughness, so the lamps
-## and the lit room sit on it as a catchlight), the sclera's sheen under it, and how dark the lids'
-## shadow gets on the whites (0.75, the Studio's, left them flat grey).
-static var mh_eye := {&"cornea_coat": 1.0, &"cornea_roughness": 0.03, &"sclera_roughness": 0.3,
+static var mh_groom_soften := {"beard": 2.0, "mustache": 1.5, "hair": 0.5, "brows": -1.5}
+static var mh_groom_edge := {"beard": 0.4, "mustache": 0.35, "hair": 0.25}
+## His eyes (#2126): the whole eye wet and sharp (sclera_roughness: the tear film over all of it; at
+## 0.3 the lamp's catchlight dulled, the first judge round), the cornea's clearcoat over it (its
+## amount and roughness: Godot's coat is a quarter of F0 0.04, so it adds, never carries it), and
+## how dark the lids' shadow gets on the whites (0.75, the Studio's, left them flat grey).
+static var mh_eye := {&"cornea_coat": 1.0, &"cornea_roughness": 0.03, &"sclera_roughness": 0.07,
 		&"lid_shadow": 0.6}
 ## The judge's before for #2126 (`--mh-look=2108` after the `--`): his eyes and grooms as #2108 left
 ## them (the cornea's coat 0.4 at 0.08, the sclera 0.1, the lids' shadow 0.75; no softening or fade).
@@ -1273,6 +1274,7 @@ static var _mh_look_2108 := _mh_back_to_2108() if "--mh-look=2108" in OS.get_cmd
 static func _mh_back_to_2108() -> bool:
 	mh_eye = {&"cornea_coat": 0.4, &"cornea_roughness": 0.08, &"sclera_roughness": 0.1, &"lid_shadow": 0.75}
 	mh_groom_soften = {}
+	mh_groom_density = {"brows": 1.6, "lashes": 1.5}
 	mh_groom_edge = {}
 	return true
 
