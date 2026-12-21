@@ -1,0 +1,327 @@
+{
+ "build": "private/sean_metahuman_t1_lod1",
+ "framings": [
+  "face",
+  "talk",
+  "3m"
+ ],
+ "fsr": true,
+ "hats": [
+  "on",
+  "off"
+ ],
+ "lights": [
+  "overhead",
+  "bar_lamp",
+  "afternoon"
+ ],
+ "no_glow": false,
+ "renderer": "NVIDIA RTX A4000",
+ "runs": [
+  {
+   "dials": {},
+   "name": "low"
+  },
+  {
+   "dials": {
+    "sss.quality": 3.0
+   },
+   "name": "high"
+  }
+ ],
+ "shots": [
+  {
+   "file": "on_overhead_face.png",
+   "framing": "face",
+   "hat": "on",
+   "light": "overhead",
+   "run": "low",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096"
+  },
+  {
+   "file": "on_overhead_talk.png",
+   "framing": "talk",
+   "hat": "on",
+   "light": "overhead",
+   "run": "low",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096"
+  },
+  {
+   "file": "on_overhead_3m.png",
+   "framing": "3m",
+   "hat": "on",
+   "light": "overhead",
+   "run": "low",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096"
+  },
+  {
+   "file": "on_bar_lamp_face.png",
+   "framing": "face",
+   "hat": "on",
+   "light": "bar_lamp",
+   "run": "low",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bar_lamp 3.640"
+  },
+  {
+   "file": "on_bar_lamp_talk.png",
+   "framing": "talk",
+   "hat": "on",
+   "light": "bar_lamp",
+   "run": "low",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bar_lamp 3.640"
+  },
+  {
+   "file": "on_bar_lamp_3m.png",
+   "framing": "3m",
+   "hat": "on",
+   "light": "bar_lamp",
+   "run": "low",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bar_lamp 3.640"
+  },
+  {
+   "file": "on_afternoon_face.png",
+   "framing": "face",
+   "hat": "on",
+   "light": "afternoon",
+   "run": "low",
+   "state": "exposure x1.050 tonemap 0.910, ambient 1.000, sun 1.471"
+  },
+  {
+   "file": "on_afternoon_talk.png",
+   "framing": "talk",
+   "hat": "on",
+   "light": "afternoon",
+   "run": "low",
+   "state": "exposure x1.050 tonemap 0.910, ambient 1.000, sun 1.471"
+  },
+  {
+   "file": "on_afternoon_3m.png",
+   "framing": "3m",
+   "hat": "on",
+   "light": "afternoon",
+   "run": "low",
+   "state": "exposure x1.050 tonemap 0.910, ambient 1.000, sun 1.471"
+  },
+  {
+   "file": "off_overhead_face.png",
+   "framing": "face",
+   "hat": "off",
+   "light": "overhead",
+   "run": "low",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096"
+  },
+  {
+   "file": "off_overhead_talk.png",
+   "framing": "talk",
+   "hat": "off",
+   "light": "overhead",
+   "run": "low",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096"
+  },
+  {
+   "file": "off_overhead_3m.png",
+   "framing": "3m",
+   "hat": "off",
+   "light": "overhead",
+   "run": "low",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096"
+  },
+  {
+   "file": "off_bar_lamp_face.png",
+   "framing": "face",
+   "hat": "off",
+   "light": "bar_lamp",
+   "run": "low",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bar_lamp 3.640"
+  },
+  {
+   "file": "off_bar_lamp_talk.png",
+   "framing": "talk",
+   "hat": "off",
+   "light": "bar_lamp",
+   "run": "low",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bar_lamp 3.640"
+  },
+  {
+   "file": "off_bar_lamp_3m.png",
+   "framing": "3m",
+   "hat": "off",
+   "light": "bar_lamp",
+   "run": "low",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bar_lamp 3.640"
+  },
+  {
+   "file": "off_afternoon_face.png",
+   "framing": "face",
+   "hat": "off",
+   "light": "afternoon",
+   "run": "low",
+   "state": "exposure x1.050 tonemap 0.910, ambient 1.000, sun 1.471"
+  },
+  {
+   "file": "off_afternoon_talk.png",
+   "framing": "talk",
+   "hat": "off",
+   "light": "afternoon",
+   "run": "low",
+   "state": "exposure x1.050 tonemap 0.910, ambient 1.000, sun 1.471"
+  },
+  {
+   "file": "off_afternoon_3m.png",
+   "framing": "3m",
+   "hat": "off",
+   "light": "afternoon",
+   "run": "low",
+   "state": "exposure x1.050 tonemap 0.910, ambient 1.000, sun 1.471"
+  },
+  {
+   "file": "on_overhead_face.png",
+   "framing": "face",
+   "hat": "on",
+   "light": "overhead",
+   "run": "high",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096"
+  },
+  {
+   "file": "on_overhead_talk.png",
+   "framing": "talk",
+   "hat": "on",
+   "light": "overhead",
+   "run": "high",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096"
+  },
+  {
+   "file": "on_overhead_3m.png",
+   "framing": "3m",
+   "hat": "on",
+   "light": "overhead",
+   "run": "high",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096"
+  },
+  {
+   "file": "on_bar_lamp_face.png",
+   "framing": "face",
+   "hat": "on",
+   "light": "bar_lamp",
+   "run": "high",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bar_lamp 3.640"
+  },
+  {
+   "file": "on_bar_lamp_talk.png",
+   "framing": "talk",
+   "hat": "on",
+   "light": "bar_lamp",
+   "run": "high",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bar_lamp 3.640"
+  },
+  {
+   "file": "on_bar_lamp_3m.png",
+   "framing": "3m",
+   "hat": "on",
+   "light": "bar_lamp",
+   "run": "high",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bar_lamp 3.640"
+  },
+  {
+   "file": "on_afternoon_face.png",
+   "framing": "face",
+   "hat": "on",
+   "light": "afternoon",
+   "run": "high",
+   "state": "exposure x1.050 tonemap 0.910, ambient 1.000, sun 1.471"
+  },
+  {
+   "file": "on_afternoon_talk.png",
+   "framing": "talk",
+   "hat": "on",
+   "light": "afternoon",
+   "run": "high",
+   "state": "exposure x1.050 tonemap 0.910, ambient 1.000, sun 1.471"
+  },
+  {
+   "file": "on_afternoon_3m.png",
+   "framing": "3m",
+   "hat": "on",
+   "light": "afternoon",
+   "run": "high",
+   "state": "exposure x1.050 tonemap 0.910, ambient 1.000, sun 1.471"
+  },
+  {
+   "file": "off_overhead_face.png",
+   "framing": "face",
+   "hat": "off",
+   "light": "overhead",
+   "run": "high",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096"
+  },
+  {
+   "file": "off_overhead_talk.png",
+   "framing": "talk",
+   "hat": "off",
+   "light": "overhead",
+   "run": "high",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096"
+  },
+  {
+   "file": "off_overhead_3m.png",
+   "framing": "3m",
+   "hat": "off",
+   "light": "overhead",
+   "run": "high",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096"
+  },
+  {
+   "file": "off_bar_lamp_face.png",
+   "framing": "face",
+   "hat": "off",
+   "light": "bar_lamp",
+   "run": "high",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bar_lamp 3.640"
+  },
+  {
+   "file": "off_bar_lamp_talk.png",
+   "framing": "talk",
+   "hat": "off",
+   "light": "bar_lamp",
+   "run": "high",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bar_lamp 3.640"
+  },
+  {
+   "file": "off_bar_lamp_3m.png",
+   "framing": "3m",
+   "hat": "off",
+   "light": "bar_lamp",
+   "run": "high",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bar_lamp 3.640"
+  },
+  {
+   "file": "off_afternoon_face.png",
+   "framing": "face",
+   "hat": "off",
+   "light": "afternoon",
+   "run": "high",
+   "state": "exposure x1.050 tonemap 0.910, ambient 1.000, sun 1.471"
+  },
+  {
+   "file": "off_afternoon_talk.png",
+   "framing": "talk",
+   "hat": "off",
+   "light": "afternoon",
+   "run": "high",
+   "state": "exposure x1.050 tonemap 0.910, ambient 1.000, sun 1.471"
+  },
+  {
+   "file": "off_afternoon_3m.png",
+   "framing": "3m",
+   "hat": "off",
+   "light": "afternoon",
+   "run": "high",
+   "state": "exposure x1.050 tonemap 0.910, ambient 1.000, sun 1.471"
+  }
+ ],
+ "size": [
+  1280,
+  720
+ ],
+ "turn": 0.0
+}
