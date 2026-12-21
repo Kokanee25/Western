@@ -1,0 +1,75 @@
+pod: 0s packages
+pod: 27s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4000, 560.35.03, 16376 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-eglcore.so.560.35.03
+libnvidia-encode.so.1
+libnvidia-fbc.so.1
+libnvidia-glcore.so.560.35.03
+libnvidia-glsi.so.560.35.03
+libnvidia-glvkspirv.so.560.35.03
+libnvidia-gpucomp.so.560.35.03
+libnvidia-ml.so.1
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.560.35.03
+libnvidia-pkcs11.so.560.35.03
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.560.35.03
+libnvidia-tls.so.560.35.03
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4206872 (1.3.280)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 560.35.03
+	apiVersion         = 4206872 (1.3.280)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 560.35.03
+## cpu
+40
+model name	: Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz
+pod: 27s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 30s screen :42 up
+pod: 30s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 39s the request
+> @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/hotel/render_valley.gd -- --out=/job/out/hotel --views=lobby --size=1280x720 --variants=warm:room.day_window_attenuation=2,room.day_window_reach_over=1.4,day_fill=0.32,room.sun_patch_gain=3.5,room.opening_day_energy=0.35;base:room.day_window_attenuation=2,room.day_window_reach_over=1.4,day_fill=0.32,room.sun_patch_gain=3.5,room.opening_day_energy=0.35;fill16:room.day_window_attenuation=2,room.day_window_reach_over=1.4,day_fill=0.16,room.sun_patch_gain=3.5,room.opening_day_energy=0.35;fill08:room.day_window_attenuation=2,room.day_window_reach_over=1.4,day_fill=0.08,room.sun_patch_gain=3.5,room.opening_day_energy=0.35;patch0:room.day_window_attenuation=2,room.day_window_reach_over=1.4,day_fill=0.32,room.sun_patch_gain=0,room.opening_day_energy=0.35;open0:room.day_window_attenuation=2,room.day_window_reach_over=1.4,day_fill=0.32,room.sun_patch_gain=3.5,room.opening_day_energy=0  (463.4 s)
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _apply (res://experiments/building_lab/hotel/render_valley.gd:162)
+       [1] _run (res://experiments/building_lab/hotel/render_valley.gd:116)
+ERROR: unknown dial room.sun_patch_gain
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _apply (res://experiments/building_lab/hotel/render_valley.gd:162)
+       [1] _run (res://experiments/building_lab/hotel/render_valley.gd:116)
+ERROR: unknown dial room.opening_day_ene
+> @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/barber/render_valley.gd -- --out=/job/out/barber --views=shop --size=1280x720 --variants=warm:room.day_window_attenuation=1.4,room.day_window_reach_over=2;base:room.day_window_attenuation=1.4,room.day_window_reach_over=2;att2r:room.day_window_attenuation=2,room.day_window_reach_over=1.4  (186.9 s)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:4902)
+       [1] _reach_step (res://src/bodies/human_body.gd:4846)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3386)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3281)
+       [4] _apply_pose (res://src/bodies/human_body.gd:3091)
+       [5] _physics_step (res://src/bodies/human_body.gd:2215)
+       [6] _tick (res://src/bodies/human_body.gd:2186)
+       [7] people_tick (res://src/bodies/human_body.gd:2177)
+       [8] _physics_process (res://src/people/people_tick.gd:131
+pod: 689s done (0)
