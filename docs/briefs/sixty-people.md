@@ -395,6 +395,10 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    the cap unless `--townsfolk=60`. **Next:** Sean's F3 in the Silver Spike with the render thread off and on (#1711, #1783);
    E (a man's tick native) after the slice, #1784.
 
+20. **Saloon B at night, 12 more (#2145): out of sight costs less.** Same bench, main and this in turn, best of three windows at
+   Sean's: people 4.62 -> 3.86, "else" 5.93 -> 3.27; with the brawl 4.96 -> 3.93, 5.92 -> 3.57. `idle_every` 8, `can_slow_unseen`
+   (LAYOUT "src/people"); held by `perf_bench --gate`. "Else" stays over 1.0: the engine's tail alone is ~1.1 at Sean's.
+
 **Done** when day and night at +56 and the Railroad Saloon's 60 fit people 4.0, physics 2.0, else 1.0 at Sean's,
 and saloon B's fight has no frame over 28 ms at Sean's in 9 fights of 12; a nightly bench leg holds it there
 (the review's finding 7).

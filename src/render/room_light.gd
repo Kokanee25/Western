@@ -155,6 +155,8 @@ class Room:
 	var haze_extra := 0.0
 	## Time since its last turn (s; `_process` gives each room every third frame).
 	var owed := 0.0
+	## Something just happened in it (a shot's smoke): its turn is the next frame, whichever it is.
+	var now := false
 	## Its windows' reaches still to cast (`_daylight_step`: an opening new, moved or turned), and its
 	## sun patches known dark (`_sun_light`: no sun up, each one off).
 	var reach_due := true
@@ -236,8 +238,9 @@ func _process(delta: float) -> void:
 		# Each room's light a third of the frames, in turn, as its lamps' flicker (OilLamp.FLICKER_FRAMES).
 		r.owed += delta
 		n += 1
-		if n % OilLamp.FLICKER_FRAMES != 0:
+		if n % OilLamp.FLICKER_FRAMES != 0 and not r.now:
 			continue
+		r.now = false
 		var dt := r.owed
 		r.owed = 0.0
 		_flicker(r)
@@ -1685,6 +1688,7 @@ func _add_haze(at: Vector3, amount: float) -> void:
 	if b and _rooms.has(b):
 		var r: Room = _rooms[b]
 		r.haze_extra = minf(r.haze_extra + amount, tune().haze_max)
+		r.now = true
 
 
 func _haze(r: Room, delta: float) -> void:

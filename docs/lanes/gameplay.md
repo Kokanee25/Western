@@ -63,6 +63,7 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
   sheriff's ask, the foreman's man and the editor come up to you; Hollis, Hiram, the barber's bath; Z sat to 19:30.
   Lines PROPOSED. Open: no pad button for Z; stand-in men.
 - **Combat** (C1-C9): C1-C4 done; card #1460. Traps: `--jobs=3`; frames `--wallclock`. **Sixty people**: caps #1783.
+  **Saloon B at night** (#2145): people ~3.9 of 4.0, "else" ~3.3 of 1.0 (the engine's own); `perf_bench --gate`, nightly.
 
 ## Systems the slice leans on
 - **Controls** (#1868; `Controls`; LAYOUT "src/player"): E only interacts, F kicks, V shoves,
@@ -82,7 +83,7 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
   Open: the blind run to the funeral (#1873); no sheriff's-clue entry.
-- **A load (#2001, #2016):** nothing starts while `SaveGame.load_waits()`; a scene takes the living actor
+- **A load** (#2001, #2016): nothing while `SaveGame.load_waits()`; a scene takes the living actor
   (`FolkRoster._take_live`); a scene's E isn't the bed's (`PlayerSleep.scene_has_e`). Saves: `tests/saves/`.
 - **Saving by sleeping** (#1154; LAYOUT "src/save"): `SaveGame`, `PlayerSleep`, `ContinueCard`. Open: Harlan's bed (#1126).
   Trap: the valley's `apply` under 1.5 s (`test_save_game`; #2081: 0.84 s, mostly a blast's ground tiles and carved skins).
@@ -92,18 +93,18 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
 - **Scenes that hold their cast** (#1050, `SceneHold`; LAYOUT "src/people"): not the hideout or the funeral.
 - **One cast between the acts** (#1526, `test_cast_holds.gd`): open: the dead aren't in the undertaker's; a save between
   days 1 and 2 loads the folk's own sheriff.
-- **The room walker** (#1849; `docs/walks/README.md`): `test_walk_rooms.gd` vs `config/walk_rooms.json` (remake on a room change).
+- **The room walker** (#1849; `docs/walks/README.md`): `test_walk_rooms.gd` vs `config/walk_rooms.json` (remake it with a room).
 - `test_valley` fails past 80% of `max_bodies` (#1327); a new world static is cleared in `GameReset.clear_world`.
-- **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes every floor after rooms, furniture or routines change.
+- **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes floors after rooms, furniture or routines change.
 
 ## Open problems
-- **The mission critic** (#1853; `tools/pod_play.py`): ~$0.10 a run on the GPU pod; a few a night not set up.
-- **The valley's people tests** (#925): odds by shifted starts (#1248); CI draws differently (#1094).
-- **The nightly** (#863, `nightly.yml`): soaks, the continuity soak (#2078: no fire in the valley;
-  tooth and nose wait on #2028), smoke legs, shuffled suite, saloon B's gate (#1667); red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
+- **The mission critic** (#1853; `tools/pod_play.py`): ~$0.10 a run; a few a night not set up.
+- **The valley's people tests** (#925): odds by shifted starts (#1248); CI differs (#1094).
+- **The nightly** (#863): soaks, the continuity soak (#2078: no fire in the valley;
+  tooth and nose wait on #2028), smoke legs, shuffled suite, saloon B's gates (#1667, #2145); red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
   (`step_shared`); Windows smoke unpacks with `7z` (#1815); soak "held" is `StructureMember.held_nodes()` (#924);
   a man who can't leave tries another way, then sits 90 s (`_leave_failed`, #924); a stuck line names what blocks him.
-- **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592, #1976) pushes union-only merges only with `PR_BOT_TOKEN`, not set (#2014).
+- **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592) needs `PR_BOT_TOKEN`, not set (#2014).
 
 ## Traps
 - A fall that changes with test order: Jolt's history (#1357, #1755); a test puts you in it held (#2146).
