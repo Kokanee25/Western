@@ -1,0 +1,5 @@
+# #2126: the MetaHuman's eyes (a catchlight from the scene's lights on the cornea), the beard's soft edge and the brows, before (--mh-look=2108: #2108's dials, main's look) and after, in the valley: the barkeep under saloon B's lamps at 21:30 from four angles and by day in the bar, and a man with his hat on out in the open street in full afternoon sun (street_sun).
+@cast claude/studio-barkeep-metahuman
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/before --views=barman_face,barman_left,barman_right,barman_profile,barman_day,street_sun --size=1280x720 --real --mh-look=2108
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/after --views=barman_face,barman_left,barman_right,barman_profile,barman_day,street_sun --size=1280x720 --real
+@post 2126
