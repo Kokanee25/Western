@@ -295,7 +295,8 @@ const VIEW_REAL := {
 ## The anti-aliasing under the real look: "fsr2" (the default, VIEW_REAL's) or "taa" (Godot's TAA, no
 ## upscaler). Sean's test (#721, 2026-11-09): under lavapipe FSR2 at native scale anti-aliased almost
 ## nothing (a 1 m old board's pixel noise 11.8, TAA 3.1); on his PC, key 0 (`debug_aa`) switches it
-## live, `--aa=fsr2|taa` for a run. Not saved: the default stays FSR2 until he decides.
+## live, `--aa=fsr2|taa` for a run. Sean, 2026-12-21 (#2126): FSR2 stays the default; on the GPU it
+## kept the MetaHuman's beard strands and skin 25-60% sharper than TAA (requests/render/mh-aa-compare-2126.txt).
 const AA_TAA := {"scaling_3d_mode": Viewport.SCALING_3D_MODE_BILINEAR, "use_taa": true}
 static var aa := "fsr2"
 

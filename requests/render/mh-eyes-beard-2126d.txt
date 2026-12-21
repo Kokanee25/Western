@@ -1,0 +1,5 @@
+# #2126 round 2 (again: the last pod had no display for Vulkan) (the critic of round 1 found the eyes duller than before: the sclera back to wet and sharp under the full clearcoat; the beard softer and denser, the brows sharper): before (--mh-look=2108) and after, the barkeep five ways and a hatted man in full sun in the street.
+@cast claude/studio-barkeep-metahuman
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/before --views=barman_face,barman_left,barman_right,barman_profile,barman_day,street_sun --size=1280x720 --real --mh-look=2108
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/after --views=barman_face,barman_left,barman_right,barman_profile,barman_day,street_sun --size=1280x720 --real
+@post 2126
