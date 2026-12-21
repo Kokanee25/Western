@@ -360,7 +360,7 @@ func test_a_load_s_story_waits_for_its_clock() -> void:
 	clock.day = 2
 	clock.set_time(6.0)
 	check(book.step(), "the clock back: written")
-	check(book._watch_line.text.begins_with("Day 2"), "the watch reads the save's day: %s" % book._watch_line.text)
+	check(book._watch_line.text.begins_with("Sunday, the 25th of June"), "the watch reads the save's day: %s" % book._watch_line.text)
 
 
 func test_a_missed_card_game_is_told_the_next_day() -> void:

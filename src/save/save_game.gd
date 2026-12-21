@@ -64,7 +64,9 @@ static func capture(tree: SceneTree) -> Dictionary:
 			"checkpoint": StoryState.checkpoint.duplicate(true)}
 	var clock := _clock(tree)
 	if clock:
-		d["clock"] = {"hour": clock.time_of_day, "day": clock.day, "scale": clock.time_scale, "held": clock.held}
+		# The date beside the day, for reading (#1832): the day number is what's put back; a save from
+		# before the calendar (no "date") keeps its day, its date now the calendar's (day 1 is 24 June 1882).
+		d["clock"] = {"hour": clock.time_of_day, "day": clock.day, "date": Calendar.iso(clock.day), "scale": clock.time_scale, "held": clock.held}
 	# The structures anything's happened to (most never are: nothing kept of those).
 	var structures := {}
 	for s: Structure in _structures(tree):

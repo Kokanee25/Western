@@ -227,7 +227,7 @@ func _next_cue() -> void:
 	var t := _queue[0]
 	_queue.remove_at(0)
 	var clock := _clock()
-	_watch_line.text = "Day %d, %s by the watch" % [clock.day, watch_words(clock.time_of_day)] if clock != null else ""
+	_watch_line.text = "%s, %s by the watch" % [Calendar.date_text(clock.day), watch_words(clock.time_of_day)] if clock != null else ""
 	_cue.text = t
 	_cue_back.visible = not open
 	_cue_left = Cues.read_s(t)

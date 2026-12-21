@@ -198,7 +198,7 @@ func test_saloon_b_s_ways_in_are_walkable() -> void:
 ## drink): every one at his post in its bar room, none of them inside a prop (the bar, the tables and
 ## chairs, the stove, the piano; a man sat in his chair is in it), and no two in one place.
 func test_the_room_at_its_fullest_fits_saloon_b() -> void:
-	_clock().day = 2
+	_clock().day = 3  # (a Monday: day 2 is a Sunday, #1832)
 	await _empty()
 	await _at(20.25)
 	await physics_frames(60 * 4)
@@ -514,10 +514,13 @@ func test_day_kinds_sunday_and_payday() -> void:
 	await _empty()
 	var f := _folk()
 	var c := _clock()
-	check_eq(String(f.day_kind(1)), "ordinary", "day 1 a working day")
-	check_eq(String(f.day_kind(7)), "sunday", "day 7 a Sunday")
-	check_eq(String(f.day_kind(13)), "payday", "day 13 a payday (the second Saturday)")
-	c.day = 7
+	# (#1832: day 1 is Saturday 24 June 1882, a payday; every Saturday one, Payday Night day 20)
+	check_eq(String(f.day_kind(1)), "payday", "day 1 a payday (a Saturday)")
+	check_eq(String(f.day_kind(2)), "sunday", "day 2 a Sunday")
+	check_eq(String(f.day_kind(3)), "ordinary", "day 3 a working day")
+	check_eq(String(f.day_kind(8)), "payday", "day 8 a payday (the next Saturday)")
+	check_eq(String(f.day_kind(20)), "payday_night", "day 20 Payday Night")
+	c.day = 2
 	await _at(4.0)  # (the day set while the clock's jumped: a cut, not a day kind changing as you watch)
 	await _at(12.0)
 	check(f.book.row(&"undertaker").get("in") == &"undertaker" and not f.people.has(&"undertaker"),
@@ -526,10 +529,10 @@ func test_day_kinds_sunday_and_payday() -> void:
 	await _at(8.7)
 	check_eq(String(f.book.row(&"townsman").get("do", "")), "breakfast", "a Sunday's late breakfast")
 	# A night past midnight is still Sunday's.
-	c.day = 8
+	c.day = 3
 	await _at(3.0)
 	check_eq(String(f.report()["_day"]["kind"]), "sunday", "three in the morning still Sunday's night")
-	c.day = 13
+	c.day = 8
 	await _at(18.5)
 	check(f.people.has(&"miner"), "payday: the miner at the bar early (%s)" % f.report().get("miner"))
 	c.day = 1

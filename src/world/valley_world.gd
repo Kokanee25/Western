@@ -370,7 +370,7 @@ func _load_pending() -> void:
 		p.input_enabled = true
 		if p.wounds:
 			var clock := get_node_or_null(^"DayCycle") as DayCycle
-			p.wounds.say("Day %d, %s." % [clock.day, clock.get_clock_text()] if clock else "", 3.0)
+			p.wounds.say("%s, %s." % [Calendar.date_text(clock.day), clock.get_clock_text()] if clock else "", 3.0)
 	var t := 0.0
 	while t < 0.6:
 		await get_tree().process_frame
