@@ -10,9 +10,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **No Law** steps 1-5 done (`ValleyFolk`, `PlayerSeat`, `CardGame`, `NoLawMurder`, `SheriffDies`, `Funeral`).
   Cody isn't the red shirt (Kett); the stranger shot the sheriff (#905). **The carry (#1057):** Cody's ball through
   Earl's collarbone; `PlayerCarry`, `PlayerKnock`, `NoLawCarry`. Day 2's way in (#1525): E at a door is the man's only
-  under the crosshair. Open: Earl laid on the floor, not "on the table"; carry.street, morning.coat unwired.
-  under the crosshair; the doctor leads at your pace. Open: Earl on the floor, not the table; carry.street,
-  morning.coat, the undertaker's lines unwired; the bridge's `walk` can't route into rooms.
+  under the crosshair. Open: Earl on the floor, not the table; carry.street, morning.coat unwired.
   **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass, sat still. Open: no chair to throw.
 - **The calendar** (#1943, `docs/story/CALENDAR.md`, PROPOSED): build nothing till Sean picks.
 - **The dead** (#1744 `CoffinStock`, `CoffinCarry`; #1984/#1747 `BodyStages`, `Burial`; `config/body_stages.json`,
@@ -51,8 +49,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   `room.sheriff_dead`, the sheriff's funeral (its cast gathered by it). Traps: a new speaking path calls `Speech.say`
   with a tier and a key; refused lines are in `Speech.refused`; two lines from one man in a few frames lose the second
   (`Speech.settle()`).
-  Traps: a new speaking path calls `Speech.say` with a tier and a key (`test_speech.gd`); a refused line is in `Speech.refused`; a test forcing two lines from one man in a few frames loses the
-  second (wait `Speech.seconds_of`, or `Speech.settle()`).
 - **Small happenings** (#993, #2038; `TownHappenings`, `TownTrouble`, `QuickWord`; LAYOUT "src/people"): a dispute, a
   theft, pestering at the bar, a fist fight (at most two an evening); T the quick word, the man's answer from his mind.
   Trap: they stand aside for a scene with a cast (a hold of chairs alone, the card table's, doesn't: #2078), No Law's first
@@ -101,8 +97,6 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 
 ## Open problems
 - **The mission critic** (#1853; `tools/pod_play.py`): ~$0.10 a run on the GPU pod; a few a night not set up.
-- **The mission critic** (#1853, #1860; `tools/playtest.md`, `tools/pod_play.py`): a blind agent plays an act on the
-  GPU pod, ~$0.10 a run; Sean wants a few a night, not set up.
 - **The valley's people tests** (#925): odds by shifted starts (#1248); CI draws differently (#1094).
 - **The nightly** (#863, `nightly.yml`): soaks, the continuity soak (#2078, the-soak.md: open, no fire in the valley;
   tooth and nose looks wait on #2028), smoke legs, shuffled suite, saloon B's gate (#1667); red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
