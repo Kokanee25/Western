@@ -24,17 +24,14 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   the Studio's skin, eyes and grooms (#2108: `body_skin.gdshaderinc`'s MH path, `HumanBody._mh_material`,
   dials `mh_skin`); a GPU render with `@cast claude/studio-barkeep-metahuman` has the cast on the pod.
   Trap: the valley with the cast under lavapipe needs ~14 GB (OOM here): judge him on the GPU.
-- **The MetaHuman townsman** (NOT Harlan, Sean 2026-11-26; #1282, #1404): `config/private_cast.json` casts him as
-  every man (`everyone`) but the women and the player. **The wardrobe** (#1404): two builds, `sean_metahuman_k1`
-  (the working man: the shirt cut to his measures with sleeves rolled, braces, sewn trousers) and `c1` (the
-  cowboy: our vest, kerchief, chaps), and eight `looks` over them (six `outfit`s): a look's `build` when it's laid
-  in, else the cast's `build` (t1, frozen); tints (`braces`, `kerchief`, `chaps` too) and `off`. Picked by id, the
-  same every day. k1 and c1 aren't frozen until Sean's word (the #1404 waiting-on-Sean issue);
-  `fetch_private.sh --cast` lays in every build the cast names and skips an unfrozen one. On in debug and local
-  builds, **off in release exports** until #1300. Sean's build with the cast: the Studio's `private_build.yml`
-  (default `cast`) -> its private release `private-build`. The public CI fetches only s3 (for the hands).
-  Left: the Meshy hat (#1343) not in the game yet; the trousers sewn or the bundle's (Sean's pick); his neck's
-  back, the beard rim; saloon B's wide shots run lavapipe out of memory (close views draw, on Vulkan at 960x540).
+- **Every man is T1** (#2092, Sean 2026-12-19; #1282): `config/private_cast.json` casts `sean_metahuman_t1` (frozen,
+  on the Studio's main) as every man (`everyone`), the named cast too (a stand-in for playtesting), one head and
+  hair; the women (`keep_models`) and the player kept. Eight `looks`: tints on his own shirt, vest, trousers and
+  hat, by id. k1, c1 and the other experimental builds are out of the cast (their branches kept). A fresh
+  `fetch_private.sh --cast` lays him in (~75 s). On in debug and local builds, **off in release exports** until
+  #1300; Sean's build: the Studio's `private_build.yml` (Actions, "Private build") -> its private release
+  `private-build`, T1 laid in and `try fps` on. The public CI fetches only s3 (the hands). ChatGPT's clothing
+  comes next, behind `try clothing`. Left: his neck's back, the beard rim; under lavapipe only saloon B in a 20 m region (`cast_valley.gd --draw`).
 
 - **The cast's own faces** (#2130): `docs/casting/sheet.md` (every named person for MetaHuman Creator, the trailers'
   first; `print.html` one page) and `docs/casting/export.md` (Sean's checklist: Creator -> the Studio's private release
