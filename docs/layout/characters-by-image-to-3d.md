@@ -19,6 +19,10 @@
   through `PeopleBodies.cast_model`/`cast_dress`; a man not laid in keeps his Studio man.
   A person's own MetaHuman (#2130): `people.<id>.build` (no `look`), played once laid in, as himself; till then
   cast as if unnamed (T1, a woman her own model); `fetch_private.sh --cast` fetches each. Casting: `docs/casting/`.
+  **The face lab** (#2140, `tools/characters/face_lab/`, README there): the cast's man built by HumanBody under
+  RealLook and FSR2 on a small stage (the valley scene's sky and clock, saloon B's lamps, RoomLight's bounce),
+  held still, at five framings (0.5 m to 6 m) and six lights, hat on and off; `--runs=` dial sets side by side
+  on the same frame; `face_lab.py run --small` (lavapipe) or `gpu --name=` (one pod), a contact sheet each.
 - **Characters by image-to-3D** (`tools/characters/`, step 4 of the art plan; People workflow
   input `characters`): `paint_full_length.py` paints each man in `characters.json` full length
   in an A-pose, clean (Tripo wants a smooth picture; the squares are made last). **The fal

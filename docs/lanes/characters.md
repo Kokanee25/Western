@@ -25,21 +25,12 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   dials `mh_skin`, `mh_eye`, `mh_groom_*`; #2126's tries lost two blind rounds, dials left at #2108's,
   see the dials' notes); a GPU render with `@cast claude/studio-barkeep-metahuman`
   has the cast on the pod (render_frame `street_sun`: a hatted man in full sun). Traps: the valley under
-  lavapipe OOMs here even without the cast: judge him on the GPU, iterate in `art_lab.gd --id=private/<build>`;
-  lavapipe on 4 cores deadlocks on the first frame unless a git-ignored `override.cfg` raises
-  `[threading] worker_pool/max_threads=16`. A hatless man's hair-band: #2133.
-- **The MetaHuman townsman** (NOT Harlan, Sean 2026-11-26; #1282, #1404): `config/private_cast.json` casts him as
-  every man (`everyone`) but the women and the player. **The wardrobe** (#1404): two builds, `sean_metahuman_k1`
-  (the working man: the shirt cut to his measures with sleeves rolled, braces, sewn trousers) and `c1` (the
-  cowboy: our vest, kerchief, chaps), and eight `looks` over them (six `outfit`s): a look's `build` when it's laid
-  in, else the cast's `build` (t1, frozen); tints (`braces`, `kerchief`, `chaps` too) and `off`. Picked by id, the
-  same every day. k1 and c1 aren't frozen until Sean's word (the #1404 waiting-on-Sean issue);
-  `fetch_private.sh --cast` lays in every build the cast names and skips an unfrozen one. On in debug and local
-  builds, **off in release exports** until #1300. Sean's build with the cast: the Studio's `private_build.yml`
-  (default `cast`) -> its private release `private-build`. The public CI fetches only s3 (for the hands).
-  Left: the Meshy hat (#1343) not in the game yet; the trousers sewn or the bundle's (Sean's pick); his neck's back.
-  dials `mh_skin`); a GPU render with `@cast claude/studio-barkeep-metahuman` has the cast on the pod.
-  Trap: the valley with the cast under lavapipe needs ~14 GB (OOM here): judge him on the GPU.
+  lavapipe OOMs here even without the cast: judge him on the GPU. A hatless man's hair-band: #2133.
+- **The face lab** (#2140, `tools/characters/face_lab/`, README): him as the game draws him (RealLook, FSR2), held
+  still, five framings, six real lights, hat on and off, dial sets side by side on the same frame;
+  `face_lab.py run --small` (lavapipe, ~2 min, needs `mesa-vulkan-drivers`) or `gpu --name=` (one pod). Next on it:
+  #2139's faults and #2138's light. Traps: under lavapipe a MetaHuman material's non-finite light is spread by the
+  glow into a blob over his face (`--small` turns the glow off); a request's line has no quotes (split on spaces).
 - **Every man is T1** (#2092, Sean 2026-12-19; #1282): `config/private_cast.json` casts `sean_metahuman_t1` (frozen,
   on the Studio's main) as every man (`everyone`), the named cast too (a stand-in for playtesting), one head and
   hair; the women (`keep_models`) and the player kept. Eight `looks`: tints on his own shirt, vest, trousers and
