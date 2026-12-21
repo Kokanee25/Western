@@ -1,0 +1,5 @@
+[
+ ["wagon_golden_backlit", 17.6, "saloon", [-7.0, 1.7, 4.5], [0.3, 1.8, 0.0], 50.0, "", "saloon,30", "StreetCoveredWagon"],
+ ["wagon_noon_side", 12.0, "saloon", [0.3, 1.65, 7.5], [0.3, 1.45, 0.0], 55.0, "", "saloon,30", "StreetCoveredWagon"],
+ ["wagon_golden_inside", 17.6, "saloon", [-1.1, 1.65, 0.0], [1.6, 1.9, 0.0], 80.0, "", "saloon,30", "StreetCoveredWagon"]
+]

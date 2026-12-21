@@ -5,7 +5,7 @@ extends SceneTree
 ##
 ##   xvfb-run -a godot --path . --rendering-driver vulkan -s res://tools/screenshots.gd -- --out=DIR \
 ##       [--only=a,b] [--variants=A.json,B.json] [--model=NAME] [--man-dist=M] [--region=all|place[,r]] \
-##       [--global=name:v,...] [--suffix=_b] [--size=WxH]
+##       [--global=name:v,...] [--suffix=_b] [--size=WxH] [--views=FILE.json]
 ##
 ## --only=a,b renders every view whose name contains a or b. A building's views share one load of
 ## the valley in its region (~25 min under lavapipe, then a few minutes a view; ~12.5 GB: one run at a
@@ -60,6 +60,8 @@ const VIEWS := [
 
 ## --man-dist=M: the man views' man this far along the view's line (m).
 var man_dist := 3.0
+## --views=FILE (#2149): a lab's own views (a JSON list, as VIEWS) in place of the fixed ones.
+var views: Array = VIEWS
 
 
 func _initialize() -> void:
@@ -96,6 +98,8 @@ func _run() -> void:
 			load("res://src/art/shot_match.gd").model = StringName(arg.substr(8))
 		elif arg.begins_with("--variants="):
 			variants = arg.substr(11).split(",")
+		elif arg.begins_with("--views="):
+			views = JSON.parse_string(FileAccess.get_file_as_string(arg.substr(8)))
 		elif arg.begins_with("--suffix="):
 			suffix = arg.substr(9)
 		elif arg.begins_with("--size="):
@@ -113,7 +117,7 @@ func _run() -> void:
 			push_warning("screenshots.gd: %s isn't a valley views flag (the old street's trials are retired, #1753)" % arg)
 	DirAccess.make_dir_recursive_absolute(out)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	var todo: Array = VIEWS.filter(func(v: Array) -> bool:
+	var todo: Array = views.filter(func(v: Array) -> bool:
 		return only == "" or Array(only.split(",")).any(func(o: String) -> bool: return String(v[0]).contains(o)))
 	# A load a building: its views in one valley (a lavapipe load of a region is most of a view's
 	# ~25 min; a fresh load a view put the set past the nightly's limit).
@@ -175,7 +179,7 @@ func _region_for(group: Array) -> void:
 		return
 	var cams := []
 	for v: Array in group:
-		cams.append(v[3])
+		cams.append(_v3(v[3]))
 	region.for_render(String(group[0][2]), cams)
 
 
@@ -236,6 +240,10 @@ func _ready_valley(main: Node, lot: String, size: Vector2i) -> SubViewport:
 	return vp
 
 
+static func _v3(a: Variant) -> Vector3:
+	return a if a is Vector3 else Vector3(a[0], a[1], a[2])
+
+
 ## One view staged: the clock at its hour, the camera at its place, its man if it has one; then the
 ## look's blend, the probes and the lamps waited out.
 func _view(v: Array) -> void:
@@ -245,8 +253,14 @@ func _view(v: Array) -> void:
 	if _clock:
 		_clock.set_time(float(v[1]))
 	_cam.fov = float(v[5])
-	_cam.global_position = _building.to_global(v[3])
-	_cam.look_at(_building.to_global(v[4]), Vector3.UP)
+	# A 9th field (#2149): the camera in the space of the first node whose name holds it (a wagon's).
+	var space: Node3D = _building
+	if v.size() > 8 and String(v[8]) != "":
+		for n: Node in _valley.find_children("*" + String(v[8]) + "*", "Node3D", true, false):
+			space = n
+			break
+	_cam.global_position = space.to_global(_v3(v[3]))
+	_cam.look_at(space.to_global(_v3(v[4])), Vector3.UP)
 	for i in 40:
 		await physics_frame
 	if String(v[6]) == "man":
