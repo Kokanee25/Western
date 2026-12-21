@@ -385,7 +385,10 @@ func punch(m: HumanBody, at_man: HumanBody, down := false) -> void:
 	dir = dir.normalized() if dir.length() > 0.05 else Vector3.FORWARD
 	var at := at_man.global_position + Vector3.UP * 1.6 - dir * 0.1
 	var pd: Dictionary = _fd().get("punch", {})
-	if at_man.parts.has(&"head"):
+	if Try.on(&"brawl") and at_man.parts.has(&"head"):
+		# `try brawl` (#2141): the brawl's blow in this one's place (its swing, the bruise, the head snapped back).
+		TryBrawl.town_punch(m, at_man, down, pd, _n(_fd(), "down_extra", 0.6))
+	elif at_man.parts.has(&"head"):
 		var k := PlayerShove.knock(_n(pd, "mass", 4.0), _n(pd, "speed", 7.0), at_man._body_mass(), false)
 		var mom := float(k.momentum)
 		if down:
@@ -664,6 +667,8 @@ func escalate(h: Dictionary, pid: StringName, p: Node3D) -> String:
 
 ## He shoves Harlan (`swing`: a fist to the head): the push on him, the deed (TownLaw, the room).
 func _at_harlan(m: HumanBody, p: Node3D, swing: bool) -> void:
+	if swing and Try.on(&"brawl") and TryBrawl.town_at_harlan(m, p):
+		return  # `try brawl` (#2141): he squares up and swings by its timing; your guard can take it
 	var dir := p.global_position - m.global_position
 	dir.y = 0.0
 	dir = dir.normalized() if dir.length() > 0.05 else Vector3.FORWARD
