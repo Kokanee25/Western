@@ -1,0 +1,23 @@
+{
+ "ok": false,
+ "started": "2026-12-21T20:07:41+00:00",
+ "gpu": "NVIDIA RTX A4000",
+ "cloud": "COMMUNITY",
+ "rate_per_hour": 0.17,
+ "data_center": null,
+ "ready_s": 6,
+ "pod_minutes": 20.18,
+ "terminated": true,
+ "cost_estimate": 0.0572,
+ "month_spend_before": 26.40483927481273,
+ "month_spend_after": 26.517588295847418,
+ "month_cap": 44.0,
+ "wall_s": 1214,
+ "error": "the bundle's upload to the pod passed 20 minutes (a slow pod): stopped",
+ "run": "417",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/50868304740",
+ "branch": "claude/props-main-street",
+ "request": "requests/render/main-street-2150-after.txt",
+ "sha": "13ea1bdb486f23796b6213fe86efe2eab3507eb3",
+ "published": "2026-12-21T20:27:57+00:00"
+}
