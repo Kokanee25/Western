@@ -50,7 +50,7 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   (`Speech.settle()`).
 - **Small happenings** (#993, #2038; `TownHappenings`, `TownTrouble`, `QuickWord`; LAYOUT "src/people"): a dispute, a
   theft, pestering at the bar, a fist fight (at most two an evening); T the quick word, the man's answer from his mind.
-  Trap: they stand aside for a scene with a cast (a chair-only hold, the card table's, doesn't: #2078), No Law's first
+  Trap: they stand aside for a scene with a cast (a hold of chairs alone, the card table's, doesn't: #2078), No Law's first
   night and a sleep; G sat at cards is the table's.
   Lines PROPOSED. Open: no pad button of its own; `goods` untried in the valley; #2038's part 2 after the slice.
 - **The manners list** (#1274; `TownManners`): open: mud dormant in saloon B; row 10; a wreck counts only if the barkeep
