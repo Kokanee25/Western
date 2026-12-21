@@ -1084,7 +1084,10 @@ func _talk_step() -> void:
 		vf._said_by[id] = int(vf._said_by.get(id, 0)) + 1
 		vf._spoke_at[id] = _talk_clock()
 		man.face(p.global_position + Vector3.UP * 1.5)
-		say_soon(man, String(l[1]), {"key": String(l[0])})
+		var o := {"key": String(l[0])}
+		if rid != 0:
+			o["needs"] = {"knows": "news.%d" % rid}  # (#2078: his own version, what he saw, heard or was told)
+		say_soon(man, String(l[1]), o)
 		vf.heard.append([String(id), String(l[0]), String(l[1])])
 
 

@@ -217,8 +217,11 @@ func _due_step() -> void:
 
 ## The town is free roam: no scene or act holding it, and not No Law's first night with its murder still to come
 ## (#2038: that night's saloon is the story's, whether the murder plays itself or a test starts it).
+## (#2078, the continuity soak: the card table's hold on its chairs, no cast, stood every happening aside all evening
+## while a hand played. A hold with no cast holds chairs, not the town.)
 func _free_to_start() -> bool:
-	return SceneHold.live.is_empty() and not folk._story_on() and not _murder_night()
+	var scene := SceneHold.live.any(func(h: SceneHold) -> bool: return is_instance_valid(h) and not h.cast.is_empty())
+	return not scene and not folk._story_on() and not _murder_night()
 
 
 func _murder_night() -> bool:
