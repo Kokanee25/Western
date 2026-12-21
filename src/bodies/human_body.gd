@@ -1129,6 +1129,9 @@ func _build_skin() -> void:
 			if cuts.has(shape):  # a groom's cards (a MetaHuman's, #889): its coverage cut
 				(mi.material_override as ShaderMaterial).set_shader_parameter(&"alpha_cut", float(cuts[shape]))
 			mi.layers = Layers.VIS_BODY
+			if mh != null and shape == "eyes":
+				# (#2127) His eyes on their own render layer too, so a catchlight light can light them alone.
+				mi.layers |= Layers.VIS_EYES
 			mi.custom_aabb = _cull_box
 			skeleton.add_child(mi)
 			mi.skin = skin

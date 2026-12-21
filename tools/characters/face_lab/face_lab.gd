@@ -22,7 +22,8 @@ extends SceneTree
 ##   mh_groom_density.<shape>, mh_groom_soften.<shape>, mh_groom_edge.<shape>   (brows, lashes, beard...)
 ##   mh=0                                a MetaHuman as before the Studio's materials (--mh=off's)
 ##   look.<address>                      any LookPreset address (real.exposure, env.ssil_intensity...)
-##   source.<name>                       a light source's energy x this (bar_lamp, fill, overhead, bounce, sun)
+##   source.<name>                       a light source's energy x this (bar_lamp, fill, overhead, bounce, sun,
+##                                       door; room: the room's fill; catch: the catchlight)
 ##   sss.quality, sss.scale, sss.depth_scale  Godot's screen-space subsurface pass (project settings)
 ## Without --runs: one run, `now`. Two runs with no dials are the lab's own check (the same frame twice).
 ## His pose is held: stood, eyes open, his mind and idle stopped (his processing off), the lamps' flicker
@@ -49,7 +50,23 @@ const LIGHTS := {
 	"bounce": [21.5, "room", ["overhead", "bounce"]],          # and what the floor and bar give back (RoomLight's rule)
 	"noon": [12.0, "street", ["sun"]],
 	"afternoon": [15.5, "street", ["sun"]],
+	# (#2127, Sean) late-day light through a doorway 45 degrees to his left, level with his face (under his
+	# brim); the room's fill from what it lets in; the lamps out.
+	"door": [18.0, "room", ["door"]],
 }
+## (#2127) The doorway in the room's left wall (x = -4), 45 degrees off his front (its middle at z = -4), and
+## the late-day light through it: a beam from the opening at his eye height, aimed at his face, the colour
+## of low sun, its shadow soft; the bright street beyond the opening.
+const DOOR := {"z": -4.0, "w": 1.1, "h": 2.2, "colour": Color(1.0, 0.8, 0.58), "energy": 6.0, "angle": 16.0}
+## (#2127) The room's fill as the game's buildings give theirs (FalseFrontBuilding's interior probe, its
+## ambient instead of the sky's): saloon B's fill colour (`light.fill`), its night fill from its lamps
+## (RoomLight, ~0.07) and its day fill (`light.day_fill`).
+const ROOM_FILL := {"colour": Color(0.62, 0.6, 0.57), "night": 0.07, "day": 0.32}
+## (#2127) A catchlight: a light only his eyes see (Layers.VIS_EYES), at the light's low source (the door,
+## the bar's lamp, the reflector), so his eyes catch it as the source would show in them; never his skin.
+const CATCH := {"door": "door", "bar_lamp": "bar_lamp", "talk_fill": "fill"}
+const CATCH_ENERGY := 0.25
+const CATCH_SPECULAR := 6.0
 ## Where each lamp is, from his feet (he faces -Z; +X his right), and which of saloon B's kit it is.
 ## The hung lamp a metre over his head and a little in front (his brim shades his eyes from it); the bar's
 ## lamp on the bar's top in front of him and a little under a metre to his right, low; the reflector lamp on the wall 2.5 m
@@ -72,7 +89,7 @@ const JITTER_PHASE := 16
 
 var out := "build/face_lab"
 var size := Vector2i(1280, 720)
-var lights: Array = ["overhead", "bar_lamp", "talk_fill", "bounce", "noon", "afternoon"]
+var lights: Array = ["overhead", "bar_lamp", "talk_fill", "bounce", "door", "noon", "afternoon"]
 var framings: Array = ["eye", "face", "talk", "3m", "6m"]
 var hats: Array = ["on", "off"]
 var turn := 0.0
@@ -237,18 +254,88 @@ func _make_room() -> Node3D:
 	boards.material_override = wood
 	boards.position = Vector3(ROOM.get_center().x, 0.002, ROOM.get_center().z)
 	room.add_child(boards)
-	# Walls and ceiling: plain dark boards (one box seen from inside), so nothing behind his head draws the eye.
+	# Walls and ceiling: plain dark boards, so nothing behind his head draws the eye; solid slabs, so the
+	# sun and sky reach in only by the doorway (#2127: the room had been one box seen from inside).
 	var walls := StandardMaterial3D.new()
 	walls.albedo_color = Color(0.2, 0.14, 0.1)
 	walls.roughness = 0.9
-	var box := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = ROOM.size
-	bm.flip_faces = true
-	box.mesh = bm
-	box.material_override = walls
-	box.position = ROOM.get_center()
-	room.add_child(box)
+	var lo := ROOM.position
+	var hi := ROOM.end
+	var t := 0.1
+	var dz0: float = DOOR.z - DOOR.w * 0.5
+	var dz1: float = DOOR.z + DOOR.w * 0.5
+	for slab: AABB in [
+			AABB(Vector3(lo.x, hi.y, lo.z - t), Vector3(hi.x - lo.x, t, hi.z - lo.z + 2 * t)),  # ceiling
+			AABB(Vector3(lo.x - t, 0, lo.z - t), Vector3(hi.x - lo.x + 2 * t, hi.y, t)),  # the far wall
+			AABB(Vector3(lo.x - t, 0, hi.z), Vector3(hi.x - lo.x + 2 * t, hi.y, t)),  # the wall behind you
+			AABB(Vector3(hi.x, 0, lo.z), Vector3(t, hi.y, hi.z - lo.z)),  # his right
+			AABB(Vector3(lo.x - t, 0, lo.z), Vector3(t, hi.y, dz0 - lo.z)),  # his left, beyond the door
+			AABB(Vector3(lo.x - t, 0, dz1), Vector3(t, hi.y, hi.z - dz1)),  # his left, this side of it
+			AABB(Vector3(lo.x - t, DOOR.h, dz0), Vector3(t, hi.y - DOOR.h, DOOR.w))]:  # over the door
+		var w := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = slab.size
+		w.mesh = bm
+		w.material_override = walls
+		w.position = slab.get_center()
+		room.add_child(w)
+	# The street beyond the doorway, bright in the late sun: what the light through it comes from.
+	var outside := MeshInstance3D.new()
+	outside.name = "Outside"
+	var om := PlaneMesh.new()
+	om.size = Vector2(6.0, 6.0)
+	outside.mesh = om
+	var lit := StandardMaterial3D.new()
+	lit.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	lit.albedo_color = Color(0.95, 0.78, 0.55)
+	outside.material_override = lit
+	outside.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	outside.transform = Transform3D(Basis(Vector3.BACK, -PI * 0.5), Vector3(lo.x - 2.5, 1.5, DOOR.z))
+	room.add_child(outside)
+	_outside = outside
+	# The late light through the doorway: from the opening at his eye height, at his face.
+	var key := SpotLight3D.new()
+	key.name = "Door"
+	key.light_color = DOOR.colour
+	key.light_energy = DOOR.energy
+	key.spot_angle = DOOR.angle
+	key.spot_range = 10.0
+	key.spot_attenuation = 1.0
+	key.shadow_enabled = true
+	key.light_size = 0.25
+	key.position = Vector3(lo.x - 0.05, 1.62, DOOR.z)
+	room.add_child(key)
+	_sources["door"] = key
+	_source_energy["door"] = DOOR.energy
+	# The room's fill: an interior probe as a building's, in DayCycle's group (it sets the energy by the hour).
+	var probe := ReflectionProbe.new()
+	probe.name = "InteriorAmbient"
+	probe.size = ROOM.size
+	probe.position = ROOM.get_center()
+	probe.interior = true
+	probe.box_projection = true
+	probe.intensity = 0.4
+	probe.blend_distance = 0.3
+	probe.ambient_mode = ReflectionProbe.AMBIENT_COLOR
+	probe.ambient_color = ROOM_FILL.colour
+	probe.ambient_color_energy = ROOM_FILL.night
+	probe.update_mode = ReflectionProbe.UPDATE_ONCE
+	probe.set_meta(&"night_ambient", ROOM_FILL.night)
+	probe.set_meta(&"day_ambient", ROOM_FILL.day)
+	probe.add_to_group(&"interior_ambient")
+	room.add_child(probe)
+	_probe = probe
+	# The catchlight: only his eyes see it (moved to each light's low source in _light).
+	var c := OmniLight3D.new()
+	c.name = "Catchlight"
+	c.light_cull_mask = Layers.VIS_EYES
+	c.light_energy = CATCH_ENERGY
+	c.light_specular = CATCH_SPECULAR
+	c.omni_range = 8.0
+	c.shadow_enabled = true
+	c.visible = false
+	room.add_child(c)
+	_catch = c
 	var bar := MeshInstance3D.new()
 	var barm := BoxMesh.new()
 	barm.size = Vector3(3.0, BAR_TOP, 0.6)
@@ -297,6 +384,11 @@ func _make_street() -> Node3D:
 	g.material_override = earth
 	street.add_child(g)
 	return street
+
+
+var _outside: MeshInstance3D
+var _probe: ReflectionProbe
+var _catch: OmniLight3D
 
 
 ## The hung lamp's bounce as RoomLight casts one (its _bounce and _merge): a shadowless spot just off
@@ -349,6 +441,20 @@ func _light(l: String, dials: Dictionary) -> void:
 		lamp.set_lit(on)
 	if _sources.has("bounce"):
 		_sources.bounce.visible = room and "bounce" in spec[2]
+	var door_on: bool = room and "door" in spec[2]
+	_sources.door.visible = door_on
+	_sources.door.light_energy = float(_source_energy.door) * float(dials.get("source.door", 1.0))
+	_sources.door.look_at(_eyes_mid(), Vector3.UP)
+	# The room's fill by the hour (DayCycle sets the probe from these, as a building's), x source.room.
+	var fill := float(dials.get("source.room", 1.0))
+	_probe.set_meta(&"night_ambient", ROOM_FILL.night * fill)
+	_probe.set_meta(&"day_ambient", ROOM_FILL.day * fill)
+	# The catchlight at this light's low source, if it has one.
+	var src: String = CATCH.get(l, "")
+	_catch.visible = room and src != ""
+	if _catch.visible:
+		_catch.global_position = _sources.door.global_position if src == "door" else (_lamps[src] as Node3D).global_position + Vector3(0, 0.22, 0)
+		_catch.light_color = DOOR.colour if src == "door" else Color(1.0, 0.74, 0.48)
 	# His front to the sun (SUN_OFF from it), else to the bar's front.
 	var front := Vector3.FORWARD
 	if not room:
@@ -378,6 +484,10 @@ func _light(l: String, dials: Dictionary) -> void:
 		await process_frame
 	if dials.has("source.sun"):
 		_sources.sun.light_energy *= float(dials["source.sun"])
+	if dials.has("source.catch"):
+		_catch.light_energy = CATCH_ENERGY * float(dials["source.catch"])
+	else:
+		_catch.light_energy = CATCH_ENERGY
 
 
 var _gains := {}
@@ -460,6 +570,14 @@ func _build_man(id: StringName) -> void:
 
 ## His eyes now: [left, right, the one the eye framing looks at (his right)]: his model's report's eyes
 ## (`eyes`: body space at rest) carried by his head bone from its rest to its pose now.
+## (#2127) The point between his eyes (the door's light aims at it).
+func _eyes_mid() -> Vector3:
+	if _man == null:
+		return Vector3(0, 1.62, 0)
+	var e := _eyes()
+	return (e[0] + e[1]) * 0.5
+
+
 func _eyes() -> Array:
 	var rep: Dictionary = load("res://src/bodies/people_bodies.gd").report(_man.get(&"body_model"))
 	var sk := _man.get(&"skeleton") as Skeleton3D
@@ -484,6 +602,12 @@ func _state() -> String:
 			parts.append("%s %.3f" % [name, lamp._light.light_energy])
 	if _sources.has("bounce") and (_sources.bounce as Light3D).is_visible_in_tree():
 		parts.append("bounce %.3f" % (_sources.bounce as Light3D).light_energy)
+	if (_sources.door as Light3D).is_visible_in_tree():
+		parts.append("door %.3f" % (_sources.door as Light3D).light_energy)
+	if _room.visible:
+		parts.append("room fill %.3f" % _probe.ambient_color_energy)
+	if _catch.is_visible_in_tree():
+		parts.append("catchlight %.3f (eyes only)" % _catch.light_energy)
 	return ", ".join(parts)
 
 
