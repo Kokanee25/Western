@@ -18,6 +18,7 @@ extends SceneTree
 ## `shadows.bar`: the two on the bar shade (1) or not (0). Unnamed, each lamp's as built. `shadows.halves`: those
 ## lamps' shadows in two passes (OilLamp.shadow_halves) for six. `hung.energy`/`hung.reach`: x the hung lamps' own.
 ##
+## --mh=off (#2108; read by HumanBody.mh_studio_materials): a MetaHuman drawn as before the Studio's skin, eyes and grooms.
 ## --cpu: each view's render CPU (the frame's CPU side, RenderingServer's measure; x0.65 for Sean's
 ## core as perf_bench scales) over 30 frames, printed and written to cpu.txt, no pictures; and the
 ## building's members, the bodies in the world and its draws.
@@ -72,7 +73,24 @@ const VIEWS := {
 	# bar's middle: `man_close`, its numbers unused).
 	"street_golden": [Vector3(-14.0, 1.7, -12.0), Vector3(8.2, 7.6, 0.0), 54.0, 17.6],
 	"man_close": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 45.0, 21.5],
+	# (#2108) the barkeep's face at 0.9 m by lamplight, a little below his eyes (he looks down at his
+	# bar): man_close's man, framed on his head bone.
+	"barman_face": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 38.0, 21.5],
+	# (#2108, Sean: more of him) the same at other angles (FACE_VIEWS), by day in the bar, and a man on
+	# Main Street in front of the saloon in the afternoon sun and at golden hour.
+	"barman_left": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 38.0, 21.5],
+	"barman_right": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 38.0, 21.5],
+	"barman_profile": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 38.0, 21.5],
+	"barman_day": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 38.0, 15.5],
+	"street_face": [Vector3(9.4, 2.4, -19.0), Vector3(9.4, 4.6, 0.0), 38.0, 15.0],
+	"street_side": [Vector3(9.4, 2.4, -19.0), Vector3(9.4, 4.6, 0.0), 38.0, 15.0],
+	"street_golden_face": [Vector3(9.4, 2.4, -19.0), Vector3(9.4, 4.6, 0.0), 38.0, 17.6],
 }
+## (#2108) a face view -> [where (bar: the barkeep, street: the man nearest the saloon's front on Main
+## Street), the camera's angle round him from his front, degrees].
+const FACE_VIEWS := {"barman_face": ["bar", 12.0], "barman_left": ["bar", 40.0], "barman_right": ["bar", -40.0],
+	"barman_profile": ["bar", 75.0], "barman_day": ["bar", 12.0], "street_face": ["street", 12.0],
+	"street_side": ["street", 45.0], "street_golden_face": ["street", 25.0]}
 ## The period grades by a variant's `grade` dial (#1746): 0 none, 1 A, 2 B, 3 C; 4 A dialled back (#1801).
 const GRADES := ["none", "remington", "albumen", "bierstadt", "remington_soft"]
 
@@ -194,7 +212,7 @@ func _run() -> void:
 			cam.global_position = building.to_global(view[0])
 			cam.look_at(building.to_global(view[1]), Vector3.UP)
 			cam.fov = float(view[2])
-			if v == "man_close" and not _frame_man(building, cam):
+			if (v == "man_close" or FACE_VIEWS.has(v)) and not _frame_man(building, cam, v):
 				continue
 			var drawn = building.get(&"curtain")
 			if drawn:
@@ -208,6 +226,11 @@ func _run() -> void:
 			await load("res://src/render/room_light.gd").settle(self)
 			for i in 4:
 				await process_frame
+			if FACE_VIEWS.has(v):
+				# (he's moved over the settle: framed again on his head as it is now)
+				_frame_man(building, cam, v)
+				for i in 2:
+					await process_frame
 			var draws: int = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
 			print("  %s%s: %d draws, %d objects (%s)" % [v, suffix, draws,
 					RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), _shaft_line(building)])
@@ -411,15 +434,19 @@ func _shaft_line(building: Node3D) -> String:
 
 ## The camera 1.4 m in front of the barkeep (else the man nearest the bar room's middle), at his eyes, looking at his face
 ## (#1746's man close up). False (and said) if no one stands within 12 m of it.
-func _frame_man(building: Node3D, cam: Camera3D) -> bool:
-	var mid := building.to_global(Vector3(5.0, 0.95, 6.0))
+func _frame_man(building: Node3D, cam: Camera3D, view := "") -> bool:
+	var face_only := FACE_VIEWS.has(view)
+	var street: bool = face_only and FACE_VIEWS[view][0] == "street"
+	var mid := building.to_global(Vector3(9.4, 0.95, -8.0) if street else Vector3(5.0, 0.95, 6.0))
 	var best: Node3D = null
 	for n: Node in get_nodes_in_group(&"people"):
 		var p := n as Node3D
-		if p and p.is_visible_in_tree() and p.global_position.distance_to(mid) < 12.0:
+		if p and p.is_visible_in_tree() and p.global_position.distance_to(mid) < (25.0 if street else 12.0):
+			if street and p.name == &"Barkeep":
+				continue
 			if best == null or p.global_position.distance_to(mid) < best.global_position.distance_to(mid):
 				best = p
-			if p.name == &"Barkeep":  # (he stays behind his bar; the townsfolk walk off during the settle)
+			if not street and p.name == &"Barkeep":  # (he stays behind his bar; the townsfolk walk off during the settle)
 				best = p
 				break
 	if best == null:
@@ -431,5 +458,13 @@ func _frame_man(building: Node3D, cam: Camera3D) -> bool:
 	fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3.FORWARD
 	cam.global_position = face + fwd * 1.4 + Vector3(0, 0.02, 0) + fwd.cross(Vector3.UP) * 0.25
 	cam.look_at(face - Vector3(0, 0.12, 0), Vector3.UP)
+	var sk := best.get(&"skeleton") as Skeleton3D
+	if face_only and sk and sk.find_bone("head") >= 0:
+		# His head bone's place now (his pose: he leans over his bar), the eyes ~8 cm over it.
+		var head := (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("head"))).origin + Vector3(0, 0.08, 0)
+		var dir := fwd.rotated(Vector3.UP, deg_to_rad(float(FACE_VIEWS[view][1])))
+		# A little below his eyes (under his brim), less so in the street where he stands upright.
+		cam.global_position = head + dir * 0.85 + Vector3(0, -0.22 if street else -0.38, 0)
+		cam.look_at(head - Vector3(0, 0.04, 0), Vector3.UP)
 	print("man_close: %s at %s" % [best.name, best.global_position])
 	return true

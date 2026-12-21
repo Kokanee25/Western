@@ -10,7 +10,9 @@
   (perf_bench `--folk-model=`, `--folk-far-model=`, `--folk-dress`). Report:
   `docs/reviews/2026-11-metahumans-town.md`. **The fetch** (#933): `tools/characters/fetch_private.sh
   [build]` runs the Studio's own lay step from `../saltcreek-characters` or a sparse clone with
-  `STUDIO_TOKEN` (CI's export job, beside Harlan's hands; nothing without it). **The cast**:
+  `STUDIO_TOKEN` (CI's export job, beside Harlan's hands; nothing without it), his PNGs imported with
+  mipmaps (#2108: without them his strands speckled). A GPU render request with `@cast <Studio branch>`
+  lays the cast in on the pod (render.yml; their frozen builds are on the Studio's branches). **The cast**:
   `config/private_cast.json` (who, his level, hat and vest tint; `on`), asked by `ValleyFolk._make`
   through `PeopleBodies.cast_model`/`cast_dress`; a man not laid in keeps his Studio man.
   A person's own MetaHuman (#2130): `people.<id>.build` (no `look`), played once laid in, as himself; till then

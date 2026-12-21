@@ -130,6 +130,23 @@ static func build(anatomy: Anatomy, outfit: Dictionary, model: StringName) -> Di
 		textures["head_ao"] = load(ao)
 	var out := {"bones": data.bones, "rests": data.rests, "shapes": shapes, "model": model, "textures": textures,
 			"whole": whole}
+	# A MetaHuman (#2108): his maps for the Studio's skin, eyes and grooms (HumanBody._mh_material),
+	# his skin's pores and his grooms' flow maps laid in beside his GLB by the Studio.
+	if is_metahuman(model):
+		var maps := {}
+		var own_maps: Dictionary = generated.get("_maps", {})
+		for k: String in shapes:
+			var m := {}
+			if own_maps.has(k):
+				m = (own_maps[k] as Dictionary).duplicate()
+			var flow := TEXTURE_PATH % [_textures_of(model, "flow_" + k), "flow_" + k]
+			if ResourceLoader.exists(flow):
+				m["flow"] = load(flow)
+			maps[k] = m
+		var pores := TEXTURE_PATH % [_textures_of(model, "skin_pores"), "skin_pores"]
+		if ResourceLoader.exists(pores):
+			out["pores"] = load(pores)
+		out["mh_maps"] = maps
 	# His own fingers, a mesh a finger bone (HumanBody._own_fingers), if he was fitted with them.
 	if generated.has("fingers"):
 		out["fingers"] = generated.fingers
@@ -290,6 +307,13 @@ static func _textures_of(model: StringName, shape: String) -> StringName:
 	return StringName(report(model).get("textures_from", model))
 
 
+## Whether the model is a MetaHuman laid in by the Character Studio (#889, tools/metahuman_to_game.sh
+## writes his report's `game`): drawn with the Studio's skin, eyes and grooms (#2108).
+static func is_metahuman(model: StringName) -> bool:
+	var g: Variant = report(model).get("game")
+	return g is Dictionary and String(g.get("from", "")).contains("metahuman_to_game")
+
+
 ## Whether the model comes dressed (his report says "whole": clothes, hat and all in his skin).
 static func _is_whole(model: StringName) -> bool:
 	return bool(report(model).get("whole", false))
@@ -429,6 +453,12 @@ static func _load(anatomy: Anatomy, model: StringName) -> Dictionary:
 				own.fingers = true
 				break
 		meshes.append([mi, shape, verts, normals, uvs, bones, weights, tris, xf])
+		# A MetaHuman's own maps for the Studio's materials (#2108, HumanBody._mh_material): his
+		# normal map and SRMF (glTF's metallic-roughness texture: R specular, G roughness, kept so by
+		# the Studio's route), as Godot imported them with his GLB.
+		var gm := mi.get_active_material(0) as StandardMaterial3D
+		if gm != null and (gm.normal_texture != null or gm.roughness_texture != null):
+			(out.get_or_add("_maps", {}) as Dictionary)[shape] = {"normal": gm.normal_texture, "srmf": gm.roughness_texture}
 	for m: Array in meshes:
 		var mi: MeshInstance3D = m[0]
 		var shape: String = m[1]
@@ -459,7 +489,11 @@ static func _load(anatomy: Anatomy, model: StringName) -> Dictionary:
 			_spread_shoulders(sb, sw, index, helper_bind)
 		if not own.clavicle or not own.twist:
 			DeformRig.spread(verts, sb, sw, anatomy, not own.clavicle, not own.twist)
-		out[shape] = BodyMesh.split_pieces(verts, normals, uvs, sb, sw, tris, centres, piece_of, blends, bones, weights)
+		# His eyes' vertex colours (the lids' shadow, the tear line's rim: the Studio's mh_face.py).
+		var cols := PackedColorArray()
+		if shape == "eyes" and mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR] != null:
+			cols = mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+		out[shape] = BodyMesh.split_pieces(verts, normals, uvs, sb, sw, tris, centres, piece_of, blends, bones, weights, cols)
 		if shape == "head":
 			_hat_fits[model] = hat_fit(verts)
 	root.free()
