@@ -573,7 +573,7 @@ func _no_justice(m: NoJusticeCamp) -> bool:
 		return false
 	# The fight: open it from the slope, back up, the crew put down as the hideout's tests do.
 	await _walk_to(h.spot(h.data.watch))
-	await wait_until(func() -> bool: return _lines_of("joe").has("How do you want it? Creep in, or shoot from here?") or h.alarm_t >= 0.0, _frames(40))
+	await wait_until(func() -> bool: return _lines_of("joe").has("You have the badge. Walk in with me. Slow. Let them see it.") or h.alarm_t >= 0.0, _frames(40))
 	await _walk_to(h.spot([-26.0, -6.0]), 0.4, 60.0, func() -> bool: return h.alarm_t >= 0.0)
 	if h.alarm_t < 0.0:
 		await _shoot(p.global_position + Vector3.UP * 1.5, h.spot([-4.0, -3.0]))
