@@ -57,8 +57,15 @@ under 0.05 mean under the lamp on lavapipe.
 | `bar_lamp` | 21:30 | and a lamp standing on the bar, under a metre to his right (#2138) |
 | `talk_fill` | 21:30 | and a reflector lamp on the wall behind you (#2138's fill) |
 | `bounce` | 21:30 | and the floor's bounce, as RoomLight places one |
+| `door` | 18:00 | late-day light through a doorway in the left wall, 45° off his front, at his eye height (under the brim); the street bright beyond it; the lamps out (#2127) |
 | `noon` | 12:00 | the sun and sky, turned 20° off his front |
 | `afternoon` | 15:30 | the same, 35° off |
+
+In the room (#2127, Sean: the night sky's blue had lit his shadowed face violet): its fill is an interior
+probe as a building's (FalseFrontBuilding's, in DayCycle's group: saloon B's fill colour, 0.07 by night,
+0.32 by day), so the sky's ambient never reaches in; the walls are solid, the doorway the only opening. A
+**catchlight** at the light's low source (the door, the bar's lamp, the reflector) lights only his eyes
+(`Layers.VIS_EYES`, on a MetaHuman's eye meshes alone): at 200x its energy his skin doesn't change.
 
 `--lights=`, `--framings=`, `--hats=on,off`, `--turn=DEG` (his turn from the camera), `--size=WxH`.
 
@@ -67,7 +74,8 @@ under 0.05 mean under the lamp on lavapipe.
 Each run builds him afresh with its dials, and puts them back after: `mh_eye.<k>`, `mh_skin.<k>`,
 `mh_groom_density|soften|edge.<shape>` (HumanBody's), `mh=0` (the Studio's materials off),
 `look.<address>` (any LookPreset address), `source.<name>` (a source's energy x: `overhead`, `bar_lamp`,
-`fill`, `bounce`, `sun`).
+`fill`, `bounce`, `sun`, `door`, `room` the room's fill, `catch` the catchlight), `sss.quality|scale|depth_scale`
+(Godot's screen-space subsurface pass).
 
 ## Traps
 
