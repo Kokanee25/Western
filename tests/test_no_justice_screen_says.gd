@@ -275,6 +275,7 @@ func test_the_hideout_says_true() -> void:
 		return
 	var p := _player()
 	check(String(m._prompts().get("choose", "")).contains("C to crouch"), "the choice names its keys")
+	check(String(m._prompts().get("standoff", "")).contains("right mouse aims") and String(m._prompts().get("hold", "")).contains("(T)"), "so does the stand-off's (#1887)")
 	var g0: Dictionary = m.crew[0]
 	var g1: Dictionary = m.crew[1]
 	(g1.brain as OutlawBrain).mood = OutlawBrain.Mood.FIGHTING  # (holds the fight open)

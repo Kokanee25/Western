@@ -3,7 +3,8 @@ extends Act
 ## No Justice, step 3 (#843's plan, #934; data config/moments/no_justice_hideout.json, its _doc has the
 ## whole scene; lines from docs/scripts/no_justice.json's ride and fight). From the camp's trail: you
 ## set off with Joe, the ride's a card (riding isn't built, #478), and you come in the back way off the
-## mesa onto the slope above the gang's line shack. Joe counts them and asks how you want it; you
+## mesa onto the slope above the gang's line shack. Joe counts them; with the badge, the stand-off (#1887:
+## he walks you in and calls Kett out, and it breaks); without it he asks how you want it and you
 ## choose by doing (creep in, or open fire). The crew are OutlawBrains posted about their camp
 ## (`hold`), the alarm theirs by what they see and hear; their calls are the script's lines in their
 ## own mouths (OutlawBrain.own_lines). Kett, the faded red shirt (S1), unarmed, breaks for the shack
@@ -59,6 +60,7 @@ func begin() -> void:
 	_rng.seed = 934
 	Events.shot_fired.connect(_on_shot)
 	add_to_group(&"claims_use")  # (#1966: E held by Joe down in the fight is your hands on his wound)
+	add_to_group(&"word_lines")  # (#1887: the stand-off's word is "Easy.")
 	folk = street.get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk if street else null
 	var l := ValleyLayout.main()
 	var at2 := l.place_at(String(data.get("place", "hideout")))
@@ -488,7 +490,7 @@ func _watch(g: Dictionary) -> void:
 		if not is_instance_valid(brain) or brain.senses == null:
 			return
 		brain.senses.spotted.connect(func(who: Node3D) -> void:
-			if alarm_t < 0.0 and (who is Player or who == joe):
+			if alarm_t < 0.0 and not talks_first() and (who is Player or who == joe):
 				started = "seen"
 				_alarm(brain, who.global_position, "%s saw %s" % [g.name, "you" if who is Player else "Joe"]))
 		brain.senses.heard.connect(func(at: Vector3, kind: StringName, _who: Node) -> void:
@@ -584,17 +586,18 @@ func crew_dead_words(name: String, cause: StringName, since_hit_s: float) -> Str
 
 
 ## The alarm: the man who has it calls it (the script's), the rest go to it.
-func _alarm(by: OutlawBrain, at: Vector3, what: String) -> void:
+func _alarm(by: OutlawBrain, at: Vector3, what: String, call := true) -> void:
 	if alarm_t >= 0.0 or done:
 		return
 	alarm_t = t
 	alarm_by = String(by.body.person_id) if by else ""
 	_note("the alarm: " + what)
 	_choice_gone()
+	_standoff_over()
 	var p := player()
 	if p == null:
 		return
-	if by != null and is_instance_valid(by) and by.body.physiology.is_conscious():
+	if call and by != null and is_instance_valid(by) and by.body.physiology.is_conscious():
 		var hill := p.global_position.y - centre.y > float(data.get("hill_over_m", 2.5)) \
 				and _flat(p.global_position, centre) > float(data.get("hill_far_m", 40.0))
 		_say(by.body, line("alarm_hill" if hill else "alarm"))
@@ -607,7 +610,7 @@ func _alarm(by: OutlawBrain, at: Vector3, what: String) -> void:
 		b.relations.provoke(p)
 	if fact_unset("nojustice.started"):
 		fact("nojustice.started", started if started != "" else "seen")
-	if state in [&"approach", &"watch"]:
+	if state in [&"approach", &"watch", &"standoff"]:
 		_go(&"fight")
 
 
@@ -638,7 +641,7 @@ func _on_shot(_o: Vector3, _d: Vector3, shooter: Node) -> void:
 		started = "opened"
 		fact("nojustice.started", started)
 	first_shot = who
-	if alarm_t < 0.0 and first_shot in ["you", "joe"]:
+	if alarm_t < 0.0 and first_shot in ["you", "joe"] and started == "":
 		started = "opened"
 
 
@@ -668,6 +671,9 @@ func _physics_process(delta: float) -> void:
 				_arrive()
 		&"approach", &"watch":
 			_approach_step(p)
+			_kett_step(delta)
+		&"standoff":
+			_standoff_step(p, delta)
 			_kett_step(delta)
 		&"fight":
 			_kett_step(delta)
@@ -873,6 +879,8 @@ func _joe_aid_step(p: Player, delta: float) -> void:
 ## E is your hands on Joe's wound while he's down in the fight and you're by it (no shove on letting go),
 ## or on Kett's (#1980).
 func claims_use(p: Player) -> bool:
+	if not done and state == &"standoff" and hand_reach(p):
+		return true  # (#1887: your hand on Joe's arm, not a shove)
 	if not done and state == &"fight" and _kett_tendable() and kett_hands.by_him(p, float(data.get("aid_reach_m", 2.0))):
 		return true
 	return not done and state == &"fight" and joe != null and is_instance_valid(joe) and joe_down_for_aid() and _by_joe_wound(p)
@@ -1116,6 +1124,8 @@ func _approach_step(p: Player) -> void:
 			joe.face(kett.global_position + Vector3.UP * 1.4 if kett else centre)
 			_say_once(joe, "count")
 			_next_said = t + _gap(line_preview("count"))
+		elif _spoken.has("count") and has_badge() and t > _next_said:
+			_standoff_begin(p)  # (#1887: talk first, the badge in front)
 		elif _spoken.has("count") and not _spoken.has("how") and t > _next_said:
 			joe.face(p.global_position + Vector3.UP * 1.5)
 			_say_once(joe, "how")
@@ -1140,6 +1150,8 @@ func _choice_gone() -> void:
 	var p := player()
 	if p != null and p.wounds != null:
 		p.wounds.unsay("Creep in")
+		p.wounds.unsay("Walk in beside Joe")  # (#1887: the stand-off's, and its hold, down as it breaks)
+		p.wounds.unsay("Joe's set to shoot")
 
 
 ## On the slope at the watch (#2041, the #2027 playtest: "Creep in, or open fire" never came in four approaches: you
@@ -1150,6 +1162,220 @@ func at_watch(at: Vector3) -> bool:
 	var ring := _flat(spot(data.get("watch", [-58.0, -14.0])), centre)
 	var d := _flat(at, centre)
 	return _spoken.has("warn") and d < ring + float(data.get("watch_m", 7.0)) or d < ring - 2.0
+
+
+# --- The stand-off (#1887; direction.md 6.7 A, Sean's pick on #1915) --------------------------------
+
+## Talk first: with the badge on you (`nolaw.deputy`), at the watch Joe has you walk in with him in place of
+## "Creep in, or shoot from here?" (that's left for a Harlan with no badge to show). He walks in slow; a
+## crewman stops him at `far_m` of the red shirt; he calls Kett out and Kett, seeing the badge, tells his
+## men easy. Then it holds till it breaks: Joe's fuse burns while you don't hold him (a word, T: "Easy.";
+## your hand on his arm, E held by him; you between him and Kett), and at `fuse_s` of it he draws on Kett
+## (CompanionBrain.fury: one shot, for Kett only); held, at `break_s` one of the crew goes for his gun.
+## Your own shot, or anything that raises the alarm, ends it as it always has. Hanging back off him
+## `again_s.badge`, he says "Beside me. Now." once.
+func has_badge() -> bool:
+	return StoryState.has_fact("nolaw.deputy")
+
+
+## The talk's on, or coming (the badge on you, on the way up and at the watch): their eyes on you or Joe
+## raise no alarm (two men coming in the open, a badge on one: they wait to see). A shot, a hit or a noise
+## still does.
+func talks_first() -> bool:
+	return state == &"standoff" or state in [&"approach", &"watch"] and has_badge()
+
+
+func _sd() -> Dictionary:
+	return data.get("standoff", {})
+
+
+## "walk" (Joe walking in), "called" (told far enough: his call and Kett's answer), "hold" (it holds), "broke".
+var sd_phase := ""
+## How it broke: "joe" (his fuse burnt: he drew on Kett), "crew" (one of them went for his gun), else "".
+var sd_broke := ""
+## Joe's fuse burnt so far (s, unpaced) and the hold's time since Kett's answer.
+var sd_fuse := 0.0
+var sd_hold_t := 0.0
+## Seconds you held him, all told, and how (word, hand, between) for the tests and the notes.
+var sd_held_s := 0.0
+var sd_held_by := {}
+var _sd_stop := Vector3.INF
+var _sd_from := Vector3.ZERO
+var _sd_word_n := -1
+var _sd_word_t := -INF
+var _sd_gone_t := -1.0
+
+
+func _standoff_begin(p: Player) -> void:
+	joe.face(p.global_position + Vector3.UP * 1.5)
+	_say_once(joe, "badge", p)
+	_next_said = t + _gap(line_preview("badge"))
+	prompt(String(_prompts().get("standoff", "")), 8.0)
+	joe_brain.held = true  # (the scene walks him in; in a fight he's his own man)
+	claim_cast([joe, kett])
+	sd_phase = "walk"
+	var from := kett.global_position if kett else centre
+	var dir := Vector3(joe.global_position.x - from.x, 0.0, joe.global_position.z - from.z).normalized()
+	_sd_from = joe.global_position
+	_sd_stop = from + dir * float(_sd().get("stand_m", 12.0))
+	_sd_stop.y = _ground(_sd_stop.x, _sd_stop.z)
+	_sd_word_n = _word_n(p)
+	_note("the stand-off: Joe walks in")
+	_go(&"standoff")
+
+
+func _standoff_step(p: Player, delta: float) -> void:
+	var sd := _sd()
+	# "Beside me. Now." once, if you've hung back off him the stall (never once you've been by him). Its wait
+	# starts once he's `start_m` on from where he set off (he starts behind you and walks by you: not "beside").
+	if sd_phase in ["walk", "called", "hold"] and _flat(joe.global_position, _sd_from) > float(sd.get("start_m", 6.0)):
+		_say(joe, again("badge", _flat(p.global_position, joe.global_position) > float(sd.get("beside_m", 4.0))), p)
+	match sd_phase:
+		"walk":
+			var speed := minf(float(sd.get("walk_mps", 1.1)) / _pace(), 4.0)
+			if t > _next_said:
+				joe.walk_to(_sd_stop, speed, delta)
+			var near_kett := _flat(joe.global_position, kett.global_position) if kett else 0.0
+			if near_kett < float(sd.get("far_m", 15.0)) or _flat(joe.global_position, _sd_stop) < 0.6:
+				var who := _nearest_crew(joe.global_position)
+				if who != null:
+					who.body.face(joe.global_position + Vector3.UP * 1.5)
+					_say_once(who.body, "far", joe)
+					_next_said = t + _gap(line_preview("far"))
+				sd_phase = "called"
+				state_t = 0.0
+		"called":
+			joe.face(kett.global_position + Vector3.UP * 1.4)
+			if not _spoken.has("callout") and t > _next_said:
+				_say_once(joe, "callout", kett)
+				_next_said = t + _gap(line_preview("callout"))
+			elif _spoken.has("callout") and not _spoken.has("kett_easy") and t > _next_said:
+				kett.face(joe.global_position + Vector3.UP * 1.5)
+				_say_once(kett, "kett_easy", joe)
+				_next_said = t + _gap(line_preview("kett_easy"))
+				prompt(String(_prompts().get("hold", "")), 8.0)
+				sd_phase = "hold"
+				sd_hold_t = 0.0
+		"hold":
+			joe.face(kett.global_position + Vector3.UP * 1.4)
+			kett.face(joe.global_position + Vector3.UP * 1.5)
+			sd_hold_t += delta
+			var how := holding_joe(p)
+			if how != "":
+				sd_held_s += delta
+				sd_held_by[how] = true
+			else:
+				sd_fuse += delta / _pace()
+			if sd_fuse >= float(sd.get("fuse_s", 7.0)):
+				_joe_lets_go()
+			elif sd_hold_t >= float(sd.get("break_s", 12.0)) * _pace():
+				_crew_breaks()
+		"broke":
+			# Let go and no shot of his in `let_go_s` (no clear line on Kett): it breaks all the same.
+			if sd_broke == "joe" and _sd_gone_t >= 0.0 and t - _sd_gone_t > float(sd.get("let_go_s", 4.0)) * _pace():
+				_crew_breaks()
+
+
+## How you're holding Joe now: "word" (your word in the last `word_s`), "hand" (E held by him), "between"
+## (stood between him and Kett), else "".
+func holding_joe(p: Player) -> String:
+	var n := _word_n(p)
+	if n != _sd_word_n:
+		_sd_word_n = n
+		_sd_word_t = t
+	if t - _sd_word_t < float(_sd().get("word_s", 5.0)) * _pace():
+		return "word"
+	if hand_reach(p) and p.input_enabled and Input.is_action_pressed(&"interact"):
+		return "hand"
+	if between_them(p.global_position):
+		return "between"
+	return ""
+
+
+func _word_n(p: Player) -> int:
+	return p.wounds.word.said_n if p != null and p.wounds != null and p.wounds.word != null else 0
+
+
+## Your hand reaches his arm: he's up and within `hand_m`.
+func hand_reach(p: Player) -> bool:
+	return joe != null and is_instance_valid(joe) and not joe.limp and not joe.prone \
+			and _flat(p.global_position, joe.global_position) < float(_sd().get("hand_m", 1.4))
+
+
+## `at` on the line from Joe to Kett, not off its ends, within `between_m` of it.
+func between_them(at: Vector3) -> bool:
+	if kett == null or joe == null:
+		return false
+	var a := Vector2(joe.global_position.x, joe.global_position.z)
+	var b := Vector2(kett.global_position.x, kett.global_position.z)
+	var q := Vector2(at.x, at.z)
+	var ab := b - a
+	var k := (q - a).dot(ab) / maxf(ab.length_squared(), 0.01)
+	return k > 0.05 and k < 0.9 and (a + ab * clampf(k, 0.0, 1.0)).distance_to(q) < float(_sd().get("between_m", 1.2))
+
+
+## The stand-off's word (QuickWord.scene_lines): "Easy." first.
+func word_lines(_p: Player) -> Array:
+	return ["easy", "enough"] if state == &"standoff" and not done else []
+
+
+## Not held long enough: Joe draws on the red shirt (his fury, one shot; the crew are nothing to him yet).
+func _joe_lets_go() -> void:
+	sd_phase = "broke"
+	sd_broke = "joe"
+	started = "joe"
+	_sd_gone_t = t
+	_note("the stand-off: Joe can't hold it, he draws on Kett")
+	joe_brain.held = false
+	joe_brain.fury = kett
+	joe_brain.relations.side_with(kett)
+	joe_brain._start_fight(kett)
+
+
+## Held: one of them goes for his gun (the leader, else the nearest Joe), and it's a fight.
+func _crew_breaks() -> void:
+	if alarm_t >= 0.0:
+		return
+	var who: OutlawBrain = null
+	for g: Dictionary in crew:
+		var b := g.brain as OutlawBrain
+		if is_instance_valid(b) and b.leads and b.body.physiology.is_conscious():
+			who = b
+	if who == null:
+		who = _nearest_crew(joe.global_position)
+	if sd_broke == "":
+		sd_broke = "crew"
+		started = "broke"
+	sd_phase = "broke"
+	_alarm(who, joe.global_position, "%s goes for his gun" % (who.body.name if who else "one of them"), false)
+	if who != null:
+		who.relations.side_with(joe)
+		who._start_fight(joe, true)
+
+
+## It's over (the alarm): Joe's his own man in the fight, the again-line closed.
+func _standoff_over() -> void:
+	if sd_phase == "":
+		return
+	if sd_phase != "broke":
+		sd_phase = "broke"
+	again_done("badge")
+	if joe_brain != null and is_instance_valid(joe_brain):
+		joe_brain.held = false
+
+
+func _nearest_crew(at: Vector3) -> OutlawBrain:
+	var best: OutlawBrain = null
+	var best_d := INF
+	for g: Dictionary in crew:
+		var b := g.brain as OutlawBrain
+		if not is_instance_valid(b) or not b.body.physiology.is_conscious() or b.mood == OutlawBrain.Mood.SURRENDERED:
+			continue
+		var d := _flat(b.body.global_position, at)
+		if d < best_d:
+			best_d = d
+			best = b
+	return best
 
 
 var _next_said := 0.0
@@ -1548,17 +1774,17 @@ func _next_act() -> void:
 	next_act = Moment.start_named(&"no_justice_cabin", street, null, {"hideout": self, "pace": _pace()})
 
 
-func _say_once(man: HumanBody, beat: String) -> void:
+func _say_once(man: HumanBody, beat: String, to: Node = null) -> void:
 	if _spoken.has(beat):
 		return
 	_spoken[beat] = t
-	_say(man, line(beat))
+	_say(man, line(beat), to)
 
 
-func _say(man: HumanBody, text: String) -> void:
+func _say(man: HumanBody, text: String, to: Node = null) -> void:
 	if text == "" or man == null or not is_instance_valid(man) or not man.physiology.is_conscious():
 		return
-	speak(man, text)
+	speak(man, text, to)
 	_note("%s: %s" % [man.person_id, text])
 
 
