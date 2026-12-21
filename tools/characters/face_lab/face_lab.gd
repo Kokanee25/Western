@@ -23,6 +23,7 @@ extends SceneTree
 ##   mh=0                                a MetaHuman as before the Studio's materials (--mh=off's)
 ##   look.<address>                      any LookPreset address (real.exposure, env.ssil_intensity...)
 ##   source.<name>                       a light source's energy x this (bar_lamp, fill, overhead, bounce, sun)
+##   sss.quality, sss.scale, sss.depth_scale  Godot's screen-space subsurface pass (project settings)
 ## Without --runs: one run, `now`. Two runs with no dials are the lab's own check (the same frame twice).
 ## His pose is held: stood, eyes open, his mind and idle stopped (his processing off), the lamps' flicker
 ## held at its mean, the clock and the clouds held, and every shot taken after the same number of frames at the same
@@ -508,6 +509,11 @@ func _set_dials(dials: Dictionary) -> Dictionary:
 				push_error("face_lab: no look address " + k.substr(5))
 		elif k.begins_with("source."):
 			continue
+		elif k.begins_with("sss."):
+			# Godot's own screen-space subsurface pass (#2127): its quality (0-3) and scale, the
+			# project's settings, set on the RenderingServer for this run.
+			before[k] = _sss_setting(k)
+			_set_sss(k, v)
 		else:
 			var p := k.split(".", true, 1)
 			var dict: Variant = HB.get(p[0]) if p.size() == 2 else null
@@ -526,6 +532,8 @@ func _put_back(before: Dictionary) -> void:
 			HB.mh_studio_materials = before[k]
 		elif k.begins_with("look."):
 			load("res://src/debug/look_preset.gd").set_value(self, k.substr(5), before[k])
+		elif k.begins_with("sss."):
+			_set_sss(k, before[k])
 		else:
 			var p := k.split(".", true, 1)
 			var dict: Dictionary = HB.get(p[0])
@@ -534,3 +542,23 @@ func _put_back(before: Dictionary) -> void:
 				dict.erase(key)
 			else:
 				dict[key] = before[k]
+
+
+const SSS_SETTINGS := {"sss.quality": "rendering/environment/subsurface_scattering/subsurface_scattering_quality",
+		"sss.scale": "rendering/environment/subsurface_scattering/subsurface_scattering_scale",
+		"sss.depth_scale": "rendering/environment/subsurface_scattering/subsurface_scattering_depth_scale"}
+
+
+func _sss_setting(k: String) -> float:
+	if not SSS_SETTINGS.has(k):
+		push_error("face_lab: no dial " + k)
+		return 0.0
+	return float(ProjectSettings.get_setting(SSS_SETTINGS[k]))
+
+
+func _set_sss(k: String, v: float) -> void:
+	if not SSS_SETTINGS.has(k):
+		return
+	ProjectSettings.set_setting(SSS_SETTINGS[k], v)
+	RenderingServer.sub_surface_scattering_set_quality(int(_sss_setting("sss.quality")) as RenderingServer.SubSurfaceScatteringQuality)
+	RenderingServer.sub_surface_scattering_set_scale(_sss_setting("sss.scale"), _sss_setting("sss.depth_scale"))
