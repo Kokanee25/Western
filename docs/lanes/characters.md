@@ -36,6 +36,12 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   Left: the Meshy hat (#1343) not in the game yet; the trousers sewn or the bundle's (Sean's pick); his neck's
   back, the beard rim; saloon B's wide shots run lavapipe out of memory (close views draw, on Vulkan at 960x540).
 
+- **The cast's own faces** (#2130): `docs/casting/sheet.md` (every named person for MetaHuman Creator, the trailers'
+  first; `print.html` one page) and `docs/casting/export.md` (Sean's checklist: Creator -> the Studio's private release
+  `<id>-mh`; then a session's card, spec, sheet, Sean's word, `frozen/<id>_mh/` on the Studio's main). In the game:
+  `private_cast.json` `people.<id>` = `{"build": "<id>_mh"}` plays him once laid in, as himself; till then T1 (a woman her
+  own model). Joe, the barkeep and Kett are named. `test_two_metahumans_side_by_side` loads two laid-in builds (skips without).
+
 ## Open
 - **Mocap cleanup** (#1413; docs/MOCAP.md "Cleaning takes"): `tools/mocap/clean_takes.sh assets/mocap/raw/<date>`
   (Blender retarget, then `mocap_clean.gd` on the game's rig: jitter, contacts, flights, balance, feet and knees
@@ -91,8 +97,7 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   as it's drawn off (the core for #874's acts, coats hung up, a torn-shirt bandage). Into the game is
   gameplay's, on Sean's word (README: the part, a native skin shape).
 
-- **The factory men** (`tools/blender/factory.py`, free; #1843): **stand-ins only, not the real characters** (Sean,
-  2026-12-12): fixed just enough not to read as mannequins (collar hair, skin in the Studio men's range); don't polish them.
+- **The factory men** (`tools/blender/factory.py`, #1843): stand-ins only (Sean, 2026-12-12); don't polish them.
 
 ## Traps
 - The town's gun_arms bench under lavapipe: ~45 min; move `crash_reports/` aside first (a notice draws over frame 1).
