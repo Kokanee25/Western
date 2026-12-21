@@ -1,5 +1,7 @@
-# Carried: his wound packed, then him over your shoulder (a tap of E) at the doctor's door, before it's
-# knocked. Noon, as a straight run gets there on foot: the doctor's home to his dinner (before it he's on his round).
+# Carried: his wound packed, then him over your shoulder (a tap of E), walked the 476 m to the doctor's door,
+# before it's knocked. Walked, not `goto`: the jump tears him and the act says you left him. At twice the
+# speed (4 min for 8; at 4 the player's place goes NaN). Noon, as a straight run gets there: before it the
+# doctor's on his round, at noon he's home to his dinner.
 goto sheriffs_horse
 walk sheriff
 wait 6
@@ -13,10 +15,11 @@ press crouch_toggle
 look sheriff head
 key E
 wait 3
-read player
+slow 2
+walk doctor
+slow 1
 time 12.05
-goto doctor
-look doctor
+look 74.62 2.3 -13
 wait 2
 read player
 moment_result
