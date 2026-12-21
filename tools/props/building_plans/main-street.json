@@ -29,7 +29,8 @@
     "notes": [
       "Placed by `config/valley_street.json` (ValleyStreetDressing): what's in the kit is placed now; anything new waits for ChatGPT's package and its review.",
       "Kept clear by the dressing's own rule: nothing within 0.55 m of a town way (the walks' wall side, the doors' flights, the passages' mouths, the street's spine) or a folk's spot, and different things 0.9 m apart or touching. So goods stand at the walks' street edge.",
-      "The research: `docs/briefs/main-street-1882.md`."
+      "The research: `docs/briefs/main-street-1882.md`.",
+      "Left out for want of room (the dressing's rule refused them; the walks' street edges are mostly the folk's ways): the saloon's empty kegs, the doctor's rain barrel, the wagonwright's oak stock, the assay office's sample boxes. A later pass may find them a place."
     ],
     "sources": [
       "silver_cliff_1886",
@@ -78,18 +79,11 @@
           "place": "assay_office along 1.5-2.4, out -2.8"
         },
         {
-          "id": "sample_boxes",
-          "kit": "crate",
-          "job": "sample boxes from the claims, stacked by his door",
-          "qty": 2,
-          "place": "assay_office along 6.4-7.1, out -1.9"
-        },
-        {
           "id": "assay_fire_barrel",
           "kit": "water_barrel",
           "job": "his fire barrel (an assayer's furnace burns all day)",
           "qty": 1,
-          "place": "assay_office along 7.95, out -1.9"
+          "place": "assay_office along 8.35, out -2.6 (the walk's edge is the folk's way: in the street at its end)"
         }
       ]
     },
@@ -269,7 +263,7 @@
           "kit": "water_barrel",
           "job": "a fire barrel by the oven's wall",
           "qty": 1,
-          "place": "bakery along 11.3, out -1.9"
+          "place": "bakery along 11.7, out -1.9"
         },
         {
           "id": "butch_water",
@@ -283,14 +277,14 @@
           "kit": "barrel",
           "job": "a brine barrel",
           "qty": 1,
-          "place": "butcher along 2.3, out -1.9"
+          "place": "butcher along 4.6, out -1.9"
         },
         {
           "id": "butch_pail",
           "kit": "zinc_pail",
           "job": "his pail",
           "qty": 1,
-          "place": "butcher along 2.9, out -1.95"
+          "place": "butcher along 5.25, out -1.95"
         },
         {
           "id": "butch_buckboard",
@@ -416,18 +410,11 @@
           "place": "wagonwright along 18.4, out -3.2"
         },
         {
-          "id": "wright_stock",
-          "kit": "plank_stack",
-          "job": "oak stock for felloes and spokes (the kit's stack)",
-          "qty": 2,
-          "place": "wagonwright along 2.2, out -1.9"
-        },
-        {
           "id": "lot_lumber",
           "kit": "plank_stack",
           "job": "lumber stacked for a building going up on the vacant lot",
           "qty": 7,
-          "place": "vacant_s2 along 2.1, out -1.1 and +0.6",
+          "place": "vacant_s2 along 2.0, out +2.5 and +3.2 (back from the front: a walk's link crosses the lot's front, the passage runs up its middle at along 4.8)",
           "note": "Replaces the lot's broken wheel and straw: a Silver Cliff gap in the street, used, not dead."
         },
         {
@@ -435,14 +422,14 @@
           "kit": "saw_horse",
           "job": "the builder's saw horse",
           "qty": 1,
-          "place": "vacant_s2 along 7.4, out -1.3"
+          "place": "vacant_s2 along 7.6, out +2.6"
         },
         {
           "id": "lot_nails",
           "kit": "nail_keg",
           "job": "his nails",
           "qty": 1,
-          "place": "vacant_s2 along 8.4, out +0.6"
+          "place": "vacant_s2 along 8.9, out +4.7"
         },
         {
           "id": "lot_barrow",
@@ -530,6 +517,13 @@
           "job": "a saddle set down on its blanket",
           "qty": 1,
           "place": "livery along 23.0, out -1.0"
+        },
+        {
+          "id": "lot_wheel",
+          "kit": "broken_wagon_wheel",
+          "job": "a wheel thrown out on the lot's edge",
+          "qty": 1,
+          "place": "vacant_s2 along 2.6, out -2.6"
         }
       ]
     },
@@ -616,13 +610,6 @@
           "place": "saloon along 8.3, out -2.0"
         },
         {
-          "id": "saloon_empties",
-          "kit": "beer_keg",
-          "job": "empty kegs out for the brewer's dray, one on two",
-          "qty": 3,
-          "place": "saloon along 14.2-14.5, out -1.95"
-        },
-        {
           "id": "yard_casks",
           "kit": "whiskey_barrel",
           "job": "casks in the saloon's yard",
@@ -669,7 +656,7 @@
           "kit": "chair",
           "job": "chairs on the porch's edge, turned to the street",
           "qty": 2,
-          "place": "hotel along 1.6-2.5, out -1.95"
+          "place": "hotel along 12.5-13.3, out -1.95, by the trunks east of the door's flight (the porch's west end is the folk's)"
         },
         {
           "id": "hotel_spittoon",
@@ -727,13 +714,6 @@
           ]
         },
         {
-          "id": "doc_barrel",
-          "kit": "water_barrel",
-          "job": "a rain barrel at his walk's end",
-          "qty": 1,
-          "place": "doctor along 6.9, out -1.9"
-        },
-        {
           "id": "doc_buckboard",
           "kit": "buckboard",
           "job": "the doctor's buckboard, ready to go",
@@ -780,14 +760,14 @@
           "kit": "trestles",
           "job": "a coffin on trestles at his walk's edge, being finished in the light (his advertisement)",
           "qty": 1,
-          "place": "undertaker along 9.4, out -1.85"
+          "place": "undertaker along 8.0, out -2.0"
         },
         {
           "id": "und_coffin",
           "kit": "coffin_pine",
           "job": "the coffin on them, pale pine, lid on",
           "qty": 1,
-          "place": "undertaker along 9.4, out -1.85, up 0.58"
+          "place": "undertaker along 8.45, out -2.05, up 0.58"
         },
         {
           "id": "sign_doctor",
@@ -913,7 +893,7 @@
           "kit": "nail_keg",
           "job": "nails",
           "qty": 1,
-          "place": "houses_s along 5.0, out -1.0"
+          "place": "houses_s along 5.4, out -1.0"
         },
         {
           "id": "tent_business",
@@ -1009,7 +989,7 @@
           "id": "road_droppings",
           "kit": "horse_droppings",
           "job": "droppings where horses stand, turn and are tied",
-          "qty": 21,
+          "qty": 17,
           "place": "the street, more by the rails and troughs"
         },
         {
