@@ -56,11 +56,15 @@ def run(out, args):
 
 
 def gpu(name, post, args):
+    # The runner splits a request's line on spaces and runs it without a shell (tools/lab_film.py): no
+    # quoting, so no argument may hold a space.
+    if any(" " in a or "'" in a or '"' in a for a in args):
+        sys.exit("face_lab gpu: an argument with a space or a quote can't go in a request: " + str(args))
     if not any(a.startswith("--size=") for a in args):
         args = ["--size=1280x720"] + args
     lines = [f"# The face lab (#2140, tools/characters/face_lab/): the cast's MetaHuman under the real look and FSR2 at fixed framings and lights.",
              "@cast main",
-             "@godot " + " ".join(shlex.quote(c) for c in lab_command("$OUT", args)).replace("'$OUT'", "$OUT")]
+             "@godot " + " ".join(lab_command("$OUT", args))]
     if post:
         lines.append(f"@post {post}")
     os.makedirs(os.path.join(ROOT, "build"), exist_ok=True)
