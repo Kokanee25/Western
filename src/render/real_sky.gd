@@ -310,9 +310,17 @@ func update(delta: float) -> void:
 		var thin := _dial("light", "fog_far", 0.006) if is_instance_valid(_far) else _dial("light", "fog", 0.5)
 		_env.fog_density = dc.config.fog_density * thin
 		_env.fog_aerial_perspective = _dial("light", "aerial_perspective", 1.0)
-		_env.ambient_light_sky_contribution = _dial("light", "ambient_sky", 1.0)
-		_env.ambient_light_energy = _dial("light", "ambient_energy", 1.0)
-		_env.ambient_light_color = _fog
+		# (#2132, the bible's rule 8) by night the sky gives DayCycle's ambient_sky_night of the ambient (its own
+		# radiance is near black between the stars: the street read as murk), the rest the horizon's colour
+		# taken ambient_night_cool toward the night sky's faint blue-grey glow. 1 and 0 as before.
+		var night := 1.0 - daylight
+		_env.ambient_light_sky_contribution = _dial("light", "ambient_sky", 1.0) \
+				- (1.0 - dc.config.ambient_sky_night) * night
+		# (#2132, rule 5: a low sun's long shadows "the rest in warm dark") the sky's fill x `ambient_low_sun` with the
+		# sun low (DayCycle's golden: all of it from the horizon to ~6 degrees, none from ~35 up or at night).
+		var golden := (1.0 - smoothstep(0.1, 0.6, sun_dir.y)) * daylight
+		_env.ambient_light_energy = _dial("light", "ambient_energy", 1.0) * lerpf(1.0, _dial("light", "ambient_low_sun", 1.0), golden)
+		_env.ambient_light_color = _fog.lerp(dc.config.ambient_night_colour, dc.config.ambient_night_cool * night)
 	_clouds_update(delta, sun_dir, moon_dir, t_sun, bright)
 	if is_instance_valid(_far):
 		# The far land's light: the sun's (or the moon's) as the engine's lights have it now.
