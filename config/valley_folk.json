@@ -71,7 +71,7 @@
     "bar_near": {"hall": "saloon", "use": "drinker_1", "bar_top": true},
     "room_talk_a": {"hall": "saloon", "local": [3.75, 0.95, 8.9], "faces": [4.35, 9.4], "_doc": "Step 10: the room's second group (standing talkers till sat talk is built); #1917: before the stage, by the bar's end (the stage stands where they stood)"},
     "room_talk_b": {"hall": "saloon", "local": [4.35, 0.95, 9.4], "faces": [3.75, 8.9]},
-    "room_talk_c": {"hall": "saloon", "local": [3.85, 0.95, 9.6], "faces": [4.0, 9.1]},
+    "room_talk_c": {"hall": "saloon", "local": [3.87, 0.95, 9.73], "faces": [4.0, 9.1], "_doc": "#2078: 0.58 m from room_talk_b and the loudmouth beside it (two men stand no nearer, their blockers 0.28 m each): at 0.5 the saloon girl, once walked off from a pester, could never get back in"},
     "bit_corner": {"hall": "saloon", "local": [8.0, 0.95, 11.75], "faces": [5.0, 5.5], "_doc": "#810 step 2: the Loudmouth's bit (LoudmouthBit), the bar room's piano corner: in sight of the bar, the card tables and the talkers (saloon B's stage, #902, is upstairs in the dance hall, seen from none of them); clear of the faro bank (5.3, 12.35) and the trio's places."},
     "room_bar_end": {"hall": "saloon", "local": [3.4, 0.95, 9.75], "faces": [3.39, 8.2], "_doc": "Step 10: the saloon woman by the bar's north end, late (#1917: the bar ends at z 8.4)."},
     "card_w": {"chair": "w"},
