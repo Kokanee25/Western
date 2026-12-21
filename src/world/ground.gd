@@ -976,10 +976,12 @@ func from_dict(d: Dictionary) -> void:
 		var parts := name.split(",")
 		var key := Vector2i(int(parts[0]), int(parts[1]))
 		var raw := Marshalls.base64_to_raw(all[name]).decompress(n2 * 4, FileAccess.COMPRESSION_DEFLATE)
-		var t := GroundTile.make(self, key)
+		var t := GroundTile.make(self, key, false)  # (built once, below, with its heights in: #2081)
+		var hs := t.heights
+		var ls := t.loose
 		for k in n2:
-			t.heights[k] = raw.decode_s16(k * 2) / 1000.0
-			t.loose[k] = raw.decode_s16(n2 * 2 + k * 2) / 1000.0
+			hs[k] = raw.decode_s16(k * 2) / 1000.0
+			ls[k] = raw.decode_s16(n2 * 2 + k * 2) / 1000.0
 		t.rebuild(material)
 		tiles[key] = t
 		add_child(t)

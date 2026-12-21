@@ -36,7 +36,9 @@ var _shape: HeightMapShape3D
 var _mesh: MeshInstance3D
 
 
-static func make(ground: Ground, at: Vector2i) -> GroundTile:
+## `build` false: the caller fills its heights and rebuilds it once they're in (a save's tile, built
+## twice before, #2081).
+static func make(ground: Ground, at: Vector2i, build := true) -> GroundTile:
 	var t := GroundTile.new()
 	t.key = at
 	t.name = "Tile_%d_%d" % [at.x, at.y]
@@ -56,10 +58,7 @@ static func make(ground: Ground, at: Vector2i) -> GroundTile:
 	# it slopes (the town's goes with x alone; the hills out of town with x and z:
 	# TownLayout.ground_height).
 	if ground.terrain:
-		t.base.resize(t._n * t._n)
-		for j in t._n:
-			for i in t._n:
-				t.base[j * t._n + i] = ground.terrain.height(at.x * size + i * tn.cell, at.y * size + j * tn.cell)
+		t.base = ground.terrain.grid(at.x * size, at.y * size, t._n, tn.cell)
 		t._floor = Array(t.base).min()
 	elif at.x * size < TownLayout.ground_flat_east_of():
 		var along := PackedFloat32Array()
@@ -95,7 +94,8 @@ static func make(ground: Ground, at: Vector2i) -> GroundTile:
 	t._mesh = MeshInstance3D.new()
 	t._mesh.name = "Mesh"
 	t.add_child(t._mesh)
-	t.rebuild(ground.material)
+	if build:
+		t.rebuild(ground.material)
 	return t
 
 
@@ -132,18 +132,20 @@ func _surface() -> PackedFloat32Array:
 
 ## Shape and mesh from `heights`, after an edit.
 func rebuild(material: Material) -> void:
-	_shape.map_data = _surface()
-	_mesh.mesh = _grid_mesh(material)
-	_rebuild_columns()
+	var surf := _surface()  # (once for the three: #2081)
+	_shape.map_data = surf
+	_mesh.mesh = _grid_mesh(material, surf)
+	_rebuild_columns(surf)
 
 
 ## The solid earth under the surface: each column's box from the hardpan's foot up to 1 cm under
 ## the lowest point of the surface over it.
-func _rebuild_columns() -> void:
+func _rebuild_columns(surf := PackedFloat32Array()) -> void:
 	var half := (_n - 1) * 0.5
 	var cols := ceili(float(_n - 1) / COLUMN)
 	var bottom := _floor - _depth - _slab
-	var surf := _surface()
+	if surf.is_empty():
+		surf = _surface()
 	for cj in cols:
 		for ci in cols:
 			var i0 := ci * COLUMN
@@ -165,7 +167,7 @@ func _rebuild_columns() -> void:
 ## r the loose earth's depth (full at 20 cm), g kept for how freshly it was turned, b how far below
 ## the authored ground (full at the hardpan). What every tile of a size shares (the grid's x and z,
 ## its triangles, the tangents) is made once.
-func _grid_mesh(material: Material) -> ArrayMesh:
+func _grid_mesh(material: Material, surf := PackedFloat32Array()) -> ArrayMesh:
 	var shared := _shared(_n, _cell)
 	var verts: PackedVector3Array = (shared.grid as PackedVector3Array).duplicate()
 	var normals := PackedVector3Array()
@@ -178,7 +180,8 @@ func _grid_mesh(material: Material) -> ArrayMesh:
 	var inv1 := 1.0 / _cell
 	var inv_loose := 1.0 / 0.2
 	var inv_depth := 1.0 / _depth
-	var surf := _surface()
+	if surf.is_empty():
+		surf = _surface()
 	var k := 0
 	for j in n:
 		var up := -n if j > 0 else 0

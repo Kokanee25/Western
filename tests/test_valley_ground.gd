@@ -57,6 +57,26 @@ func test_the_bake_reads_as_written() -> void:
 	check(t.meta.get("valley_json_sha256", "") != "", "it says which valley.json it was baked from")
 
 
+## A dug tile's authored ground in one go (#2081: a save's tiles were made a point at a time) is `height`
+## at each point to the bit: in town, on the canyon's slope, and over the bake's edge (clamped).
+func test_the_grid_is_height_at_every_point() -> void:
+	var t := ValleyTerrain.main()
+	var n := 81
+	var step := 0.05
+	for at: Vector2 in [Vector2(40.0, -12.0), Vector2(2373.1, 1437.9), Vector2(-3.3, 101.7), t.rect().end - Vector2(1.0, 1.0)]:
+		var g := t.grid(at.x, at.y, n, step)
+		check_eq(g.size(), n * n, "%d x %d points" % [n, n])
+		# (As a tile keeps it: in 32-bit floats, as `base` always was.)
+		var one := PackedFloat32Array([0.0])
+		var off := 0
+		for j in n:
+			for i in n:
+				one[0] = t.height(at.x + i * step, at.y + j * step)
+				if g[j * n + i] != one[0]:
+					off += 1
+		check_eq(off, 0, "every point at (%.1f, %.1f) as height() has it" % [at.x, at.y])
+
+
 func test_the_bake_is_this_valley_json_s() -> void:
 	# Baked from the file as it is (tools/valley/valley_plan.py --bake after any edit to it).
 	var sha := FileAccess.get_sha256("res://config/valley.json").substr(0, 16)
