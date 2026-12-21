@@ -416,7 +416,7 @@ static func _nose_and_ears(head: Lofter) -> void:
 static func split_pieces(verts: PackedVector3Array, normals: PackedVector3Array, uvs: PackedVector2Array,
 		bones: PackedInt32Array, weights: PackedFloat32Array, tris: PackedInt32Array, centres: Dictionary,
 		piece_of: Dictionary = {}, blends: Dictionary = {}, by_bones := PackedInt32Array(),
-		by_weights := PackedFloat32Array()) -> Dictionary:
+		by_weights := PackedFloat32Array(), colors := PackedColorArray()) -> Dictionary:
 	if by_bones.is_empty():
 		by_bones = bones
 		by_weights = weights
@@ -446,6 +446,7 @@ static func split_pieces(verts: PackedVector3Array, normals: PackedVector3Array,
 		var rb := PackedInt32Array()
 		var rw := PackedFloat32Array()
 		var pc := PackedFloat32Array()
+		var pcol := PackedColorArray()  # his vertex colours, if given (a MetaHuman's eyes: #2108)
 		var pi := PackedInt32Array()
 		var src := PackedInt32Array()  # each piece vertex's own in the whole mesh (for its blend shapes)
 		var centre: Vector3 = centres.get(b, Vector3.ZERO)
@@ -464,6 +465,8 @@ static func split_pieces(verts: PackedVector3Array, normals: PackedVector3Array,
 					rw.append_array([1.0, 0.0, 0.0, 0.0])
 					var local := verts[v] - centre
 					pc.append_array([local.x, local.y, local.z])
+					if colors.size() == verts.size():
+						pcol.append(colors[v])
 					src.append(v)
 				pi.append(remap[v])
 		var pbs := {}  # blend shape name -> this piece's vertices in it
@@ -474,7 +477,7 @@ static func split_pieces(verts: PackedVector3Array, normals: PackedVector3Array,
 			for i in src.size():
 				part[i] = whole[src[i]]
 			pbs[n] = part
-		out[b] = [Lofter._mesh(pv, pn, pu, pb, pw, pc, pi, pbs), Lofter._mesh(pv, pn, pu, rb, rw, pc, pi)]
+		out[b] = [Lofter._mesh(pv, pn, pu, pb, pw, pc, pi, pbs, pcol), Lofter._mesh(pv, pn, pu, rb, rw, pc, pi, {}, pcol)]
 	return out
 
 
@@ -705,7 +708,8 @@ class Lofter:
 	## `shapes`: blend shapes, name -> the vertices in that shape (whole positions, as glTF's
 	## imported ones are: the normalized mode), the normals kept.
 	static func _mesh(pv: PackedVector3Array, pn: PackedVector3Array, pu: PackedVector2Array, pb: PackedInt32Array,
-			pw: PackedFloat32Array, pc: PackedFloat32Array, pi: PackedInt32Array, shapes: Dictionary = {}) -> ArrayMesh:
+			pw: PackedFloat32Array, pc: PackedFloat32Array, pi: PackedInt32Array, shapes: Dictionary = {},
+			pcol := PackedColorArray()) -> ArrayMesh:
 		var arrays := []
 		arrays.resize(Mesh.ARRAY_MAX)
 		arrays[Mesh.ARRAY_VERTEX] = pv
@@ -714,6 +718,8 @@ class Lofter:
 		arrays[Mesh.ARRAY_BONES] = pb
 		arrays[Mesh.ARRAY_WEIGHTS] = pw
 		arrays[Mesh.ARRAY_CUSTOM0] = pc
+		if pcol.size() == pv.size():
+			arrays[Mesh.ARRAY_COLOR] = pcol
 		arrays[Mesh.ARRAY_INDEX] = pi
 		var mesh := ArrayMesh.new()
 		var blend_arrays := []

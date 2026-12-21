@@ -1,0 +1,5 @@
+# #2108: the barman (the MetaHuman cast) close up in saloon B at 21:30 in the valley, before (--mh=off) and after the Studio's skin, eyes and grooms.
+@cast claude/studio-barkeep-metahuman
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/before --views=barman_face,man_close --size=1280x720 --real --mh=off
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/after --views=barman_face,man_close --size=1280x720 --real
+@post 2108
