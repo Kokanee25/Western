@@ -501,7 +501,9 @@ me?"
 *4. The hideout*
 16. They come in the back way onto the slope above the gang's line shack. Joe counts them in a whisper: five or
     six, the red shirt by the fire. [D "five or six armed bandits", sean-card; built: five men and Kett]
-17. Joe asks how Harlan wants it. The player chooses by doing: creep in, or open fire. [D, sean-card; built]
+17. Talk first (Sean, #1887, #1915's A): with the badge, Joe walks in with Harlan and calls the red shirt out; it breaks
+    when one of the crew goes for a gun, or Joe fires on Kett if Harlan doesn't hold him; firing first is still the
+    player's. With no badge, Joe asks how Harlan wants it: creep in, or open fire. [D, sean-card; built #1887]
 18. Joe fights beside Harlan, taking cover and shooting. Wooden cover, barrels and furniture break. [D, sean-card;
     built]
 19. At the alarm the man in the red shirt runs for the cabin and bars himself in. It happens in the world, no

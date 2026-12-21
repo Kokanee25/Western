@@ -164,7 +164,13 @@
   `no_next` stops it), `-- --world=valley --mission=no_justice_hideout [--arrive]` or `moment no_justice_hideout
   set_up=1 [arrive=1]`. Trail (walk on with Joe) -> the ride's card (to the top of `mesa_back_trail`, then down it),
   or "Ride there" to `hideout` (the trail's list is open; Joe rides with you: `RideThere.arrived`, #1530)
-  -> on the slope west of `hideout`, Joe's close/warn, the count and ask at `watch`. The set in the place's frame
+  -> on the slope west of `hideout`, Joe's close/warn, the count at `watch`, then with the badge (`nolaw.deputy`) the
+  stand-off (#1887, `test_no_justice_standoff.gd`; `standoff` data, `sd_phase` walk/called/hold/broke): Joe walks in
+  (held), the nearest crewman's `far`, Joe's `callout`, Kett's `kett_easy`; Joe's fuse (`sd_fuse`) burns while
+  `holding_joe` is "" (your quick word in `word_s`: `QuickWord.said_n`, the act's `word_lines` "Easy." first; E within
+  `hand_m`, `claims_use`; `between_them`); at `fuse_s` `_joe_lets_go` (`CompanionBrain.fury`: one shot at Kett, gun or
+  none), at `break_s` `_crew_breaks` (the leader goes for his gun, `_alarm(.., call=false)`); seen raises no alarm
+  while it talks (`talks_first`); `again_s.badge` "Beside me. Now." No badge: the old ask ("how", `choose`). The set in the place's frame
   ([east, south] off its `at`): the shack (`FalseFrontBuilding` as a gable shack; `shut_door(barred)`: the open
   leaf out, a shut leaf and a bar in), a fire (a light), kit props (a `call` names the crew's spotted line by it),
   six tied horses, five OutlawBrains `hold`ing about their camp (`own_lines`: the script's hit/leg lines, the

@@ -17,6 +17,9 @@ var shown := 0
 var window := 0.0
 ## What the last word was and got: TownTrouble.word's {line, to, answer, how}, or {line} with nobody to hear.
 var last := {}
+## Words said, all told, and the last one's line (#1887: a scene hears your word, the hideout's stand-off).
+var said_n := 0
+var said_line := ""
 ## Your hands on a man: [man, the clock then].
 var _hands: Array = []
 var _clock := 0.0
@@ -61,7 +64,9 @@ func tap() -> void:
 		window = float(_wd().get("swap_s", 0.8))
 		return
 	var t := _trouble()
-	offered = t.options(player) if t != null else ["enough"]
+	offered = scene_lines()
+	if offered.is_empty():
+		offered = t.options(player) if t != null else ["enough"]
 	shown = 0
 	_show(text_of(offered[0]))
 	if offered.size() > 1:
@@ -88,6 +93,19 @@ func _show(text: String) -> void:
 	player.wounds.say(text, float(_wd().get("show_s", 1.2)))
 
 
+## A scene's own lines for the word (#1887: the hideout's stand-off offers "Easy." first): the first node of
+## the group `word_lines` whose `word_lines(player)` isn't empty; else none.
+func scene_lines() -> Array:
+	if player == null or not player.is_inside_tree():
+		return []
+	for n: Node in player.get_tree().get_nodes_in_group(&"word_lines"):
+		if n.has_method(&"word_lines"):
+			var l: Variant = n.call(&"word_lines", player)
+			if l is Array and not (l as Array).is_empty():
+				return l
+	return []
+
+
 ## The shown line said: the deed and his answer.
 func _say() -> void:
 	window = 0.0
@@ -95,6 +113,8 @@ func _say() -> void:
 	var t := _trouble()
 	if player != null and player.wounds != null:
 		Speech.say(player, _text if _text != "" else line, {"tier": Speech.Tier.PLAYER, "key": "player.word." + line, "silent": true})  # (the director's count of your word, #2089)
+	said_n += 1
+	said_line = line
 	last = t.word(player, line, threatening()) if t != null else {}
 	if last.is_empty():
 		last = {"line": line}
