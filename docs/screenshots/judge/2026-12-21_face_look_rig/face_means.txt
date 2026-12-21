@@ -7,3 +7,12 @@ hat off BEFORE: old rig, the hung lamp     46/29/25
 hat off AFTER: door key + room fill        44/27/19
 hat off AFTER: hung lamp + its bounce      48/28/19
 hat off AFTER: + the bar's low lamp        88/63/42
+# GPU (RTX A4000, 2127b old rig / 2127s fixed), 1280x720
+hat on  BEFORE: old rig, the hung lamp     42/29/24
+hat on  AFTER: door key + room fill        42/24/17
+hat on  AFTER: hung lamp + its bounce      45/27/17
+hat on  AFTER: + the bar's low lamp        96/67/42
+hat off BEFORE: old rig, the hung lamp     46/29/25
+hat off AFTER: door key + room fill        43/26/18
+hat off AFTER: hung lamp + its bounce      48/28/19
+hat off AFTER: + the bar's low lamp        89/64/42

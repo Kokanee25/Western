@@ -28,7 +28,9 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   `@cast main` has the cast on the pod (render_frame `street_sun`, `card_1m/3m/10m`). Traps: the valley under
   lavapipe OOMs: judge him on the GPU. A hatless man's hair-band: #2133.
 - **The face lab** (#2140, `tools/characters/face_lab/`, README): him as the game draws him, held still, five
-  framings, six real lights, hat on and off, two dial sets on the same frame (`sss.*` Godot's SSS too); `face_lab.py
+  framings, hat on and off, two dial sets on the same frame (`sss.*` Godot's SSS too). Judge by the `door` key
+  (Sean, #2127: under the brim, the room's warm fill, an eyes-only catchlight on `Layers.VIS_EYES`); the bare hung
+  lamp over a hat lights only his nose tip, so it's out of the default set; `face_lab.py
   run --small` (lavapipe, needs `mesa-vulkan-drivers`) or `gpu --name=` (one pod; a slow-upload pod fails at 20 min:
   resend under a new name). Next: #2127's steps 2-5, #2139's faults. Traps: under lavapipe a non-finite light blobs
   his face through the glow (`--small` turns it off); a request's line has no quotes.
