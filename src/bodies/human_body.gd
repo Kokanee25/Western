@@ -1252,11 +1252,11 @@ const MH_GROOM_SHADER := preload("res://src/bodies/shaders/body_groom_mh.gdshade
 static var mh_studio_materials := not ("--mh=off" in OS.get_cmdline_user_args())
 static var mh_skin := {&"pore_tile_head": 24.0, &"pore_tile_body": 110.0, &"pore_strength": 0.35,
 		&"spec_scale": 1.0, &"sss": 0.55, &"trans_depth": 0.35, &"trans_boost": 0.0,
-		&"light": 1.0, &"curve_scale": 4.0, &"blur_r": 0.8, &"blur_g": 0.45, &"lobe_sharp": 0.65,
+		&"light": 0.0 if "--mh-skin-light=off" in OS.get_cmdline_user_args() else 1.0, &"curve_scale": 4.0, &"blur_r": 0.8, &"blur_g": 0.45, &"lobe_sharp": 0.65,
 		&"lobe_broad": 1.3, &"lobe_mix": 0.25, &"toksvig": 1.0, &"cavity_strength": 1.0}
 ## (trans_boost 0: under a hat brim's shadow the transmittance bled red at his brow, the lab of #2108.)
-## (#2127) His skin's own light (body_skin.gdshaderinc light(), MH_SKIN_LIGHT; "light" 0: Godot's own,
-## the judge's before): the diffuse pre-integrated over his curvature (curve_scale x the measured; red's
+## (#2127) His skin's own light (body_skin.gdshaderinc light(), MH_SKIN_LIGHT; "light" 0, or
+## `--mh-skin-light=off` after the `--`: Godot's own, the judge's before): the diffuse pre-integrated over his curvature (curve_scale x the measured; red's
 ## and green's normals blur_r/_g of the way to the unbumped surface), two specular lobes (roughness
 ## x lobe_sharp and x lobe_broad, lobe_mix the sharp one's share), the pores' spread widening the
 ## highlight (toksvig) and a cavity map's occlusion (cavity_strength, once #2109 brings one).
