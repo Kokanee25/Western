@@ -689,18 +689,48 @@ static func cast_on() -> bool:
 ## How a person is cast (#1282): his own entry in `people`, else, with `everyone`, one of `looks`
 ## picked by his id (the same man the same look every time), unless his model is one the cast keeps
 ## (`keep_models`: the women, by the start of their model's name) or he's in `keep_people`. {} when
-## he isn't cast.
+## he isn't cast. A person's own MetaHuman (#2130: an entry with a `build` and no `look`, e.g.
+## `"joe": {"build": "joe_mh"}`) plays him once that build is laid in, as himself (no look over him);
+## until then he's cast as if he had no entry (T1 for a man, his own model for a woman), so naming a
+## person's build before Sean exports him changes nothing.
 static func cast_of(person: StringName, model: StringName) -> Dictionary:
 	var c := _cast_data()
 	var who: Variant = (c.get("people", {}) as Dictionary).get(String(person))
+	if who is Dictionary and _own_build(who as Dictionary):
+		if _laid_in(String((who as Dictionary).build), (who as Dictionary).get("level", c.get("near", "lod1"))):
+			return (who as Dictionary).duplicate()
+		who = null
 	if who is Dictionary:
 		return _with_look(who as Dictionary, person)
-	if not bool(c.get("everyone", false)) or String(person) in c.get("keep_people", []):
+	if not _by_everyone(person, model):
 		return {}
+	# With no looks (#2092 may drop them) he's still cast: the cast's own man as he is.
+	return _with_look({"build": String(c.build)} if (c.get("looks", []) as Array).is_empty() else {}, person)
+
+
+## Whether `everyone` casts this person as the cast's own man (T1): not the player, not the women.
+static func _by_everyone(person: StringName, model: StringName) -> bool:
+	var c := _cast_data()
+	if not bool(c.get("everyone", false)) or String(person) in c.get("keep_people", []):
+		return false
 	for k: String in c.get("keep_models", []):
 		if String(model).begins_with(k):
-			return {}
-	return _with_look({}, person)
+			return false
+	return true
+
+
+## A person's entry that names his own MetaHuman (#2130): a `build`, and no `look` of the townsman's.
+static func _own_build(who: Dictionary) -> bool:
+	return who.has("build") and not who.has("look")
+
+
+## The private model of `build` at `level` ("" for his full model).
+static func _cast_level(build: String, level: String) -> StringName:
+	return StringName("private/%s_%s" % [build, level] if level != "" else "private/%s" % build)
+
+
+static func _laid_in(build: String, level: Variant) -> bool:
+	return has_model(_cast_level(build, String(level)))
 
 
 ## A person's entry over his look (`look`: an index into `looks`, else one picked by his id).
@@ -728,7 +758,7 @@ static func cast_model(person: StringName, model: StringName) -> StringName:
 	# A look may name its own build (#1404: the working man's and the cowboy's outfits are two builds of the
 	# same man); without it laid in he wears the cast's `build`, else his own model.
 	for b: String in [String(who.get("build", c.build)), String(c.build)]:
-		var m := StringName("private/%s_%s" % [b, level] if level != "" else "private/%s" % b)
+		var m := _cast_level(b, level)
 		if has_model(m):
 			return m
 	return model

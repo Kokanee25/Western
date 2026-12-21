@@ -38,6 +38,22 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   builds, **off in release exports** until #1300. Sean's build with the cast: the Studio's `private_build.yml`
   (default `cast`) -> its private release `private-build`. The public CI fetches only s3 (for the hands).
   Left: the Meshy hat (#1343) not in the game yet; the trousers sewn or the bundle's (Sean's pick); his neck's back.
+  dials `mh_skin`); a GPU render with `@cast claude/studio-barkeep-metahuman` has the cast on the pod.
+  Trap: the valley with the cast under lavapipe needs ~14 GB (OOM here): judge him on the GPU.
+- **Every man is T1** (#2092, Sean 2026-12-19; #1282): `config/private_cast.json` casts `sean_metahuman_t1` (frozen,
+  on the Studio's main) as every man (`everyone`), the named cast too (a stand-in for playtesting), one head and
+  hair; the women (`keep_models`) and the player kept. Eight `looks`: tints on his own shirt, vest, trousers and
+  hat, by id. k1, c1 and the other experimental builds are out of the cast (their branches kept). A fresh
+  `fetch_private.sh --cast` lays him in (~75 s). On in debug and local builds, **off in release exports** until
+  #1300; Sean's build: the Studio's `private_build.yml` (Actions, "Private build") -> its private release
+  `private-build`, T1 laid in and `try fps` on. The public CI fetches only s3 (the hands). ChatGPT's clothing
+  comes next, behind `try clothing`. Left: his neck's back, the beard rim; under lavapipe only saloon B in a 20 m region (`cast_valley.gd --draw`).
+
+- **The cast's own faces** (#2130): `docs/casting/sheet.md` (every named person for MetaHuman Creator, the trailers'
+  first; `print.html` one page) and `docs/casting/export.md` (Sean's checklist: Creator -> the Studio's private release
+  `<id>-mh`; then a session's card, spec, sheet, Sean's word, `frozen/<id>_mh/` on the Studio's main). In the game:
+  `private_cast.json` `people.<id>` = `{"build": "<id>_mh"}` plays him once laid in, as himself; till then T1 (a woman her
+  own model). Joe, the barkeep and Kett are named. `test_two_metahumans_side_by_side` loads two laid-in builds (skips without).
 
 ## Open
 - **Mocap cleanup** (#1413; docs/MOCAP.md "Cleaning takes"): `tools/mocap/clean_takes.sh assets/mocap/raw/<date>`
@@ -94,8 +110,7 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   as it's drawn off (the core for #874's acts, coats hung up, a torn-shirt bandage). Into the game is
   gameplay's, on Sean's word (README: the part, a native skin shape).
 
-- **The factory men** (`tools/blender/factory.py`, free; #1843): **stand-ins only, not the real characters** (Sean,
-  2026-12-12): fixed just enough not to read as mannequins (collar hair, skin in the Studio men's range); don't polish them.
+- **The factory men** (`tools/blender/factory.py`, #1843): stand-ins only (Sean, 2026-12-12); don't polish them.
 
 ## Traps
 - The town's gun_arms bench under lavapipe: ~45 min; move `crash_reports/` aside first (a notice draws over frame 1).
