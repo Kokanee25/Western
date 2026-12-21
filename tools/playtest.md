@@ -137,7 +137,7 @@ It answers each command, and always ends with a screenshot (`last.jpg`) and `rea
 are saved in `build/play/NAME/<turn>/`: look at them before deciding the next turn. Keep turns short
 (a few seconds of game each) around anything that talks or moves, longer on a long walk. If an answer
 says the game stopped, send `python3 tools/pod_play.py turn NAME --blind "@restart START"` with the
-beat you were at (`opening`, `packed`: the wound just packed, `door`: at the doctor's with him) and
+beat you were at (`opening`, `packed`: the wound just packed, `carried`: at the doctor's door with him on your shoulder, `door`: at the doctor's with him) and
 say so in the report. When you're done: `python3 tools/pod_play.py end NAME`.
 
 **30 minutes of real time, then stop** (Sean, #1860). Note the clock (`date`) at your first turn. At 30
@@ -150,7 +150,8 @@ naming two or three things to do, a "Nod to ... shake to ... or ..."), go back w
 nearest start and play each choice you didn't take, at least once each, the way that prompt says (held
 keys held, tapped keys tapped). Say in the report which choices you played and which you ran out of time
 for. The starts: `opening` (a new game), `found` (at the man on the road, before you choose), `packed`
-(at him, the wound just bound), `door` (at the doctor's, after the trip). A `@restart` takes a few seconds;
+(at him, the wound just bound), `carried` (at the doctor's door with him over your shoulder,
+before you knock), `door` (at the doctor's, after the trip). A `@restart` takes a few seconds;
 budget your 30 minutes: about 12 for the first play, the rest for the other choices, a few minutes each.
 
 **Find what the story says happened** (#1860). When a card, a line or a prompt says something was done or

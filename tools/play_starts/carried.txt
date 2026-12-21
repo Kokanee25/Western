@@ -1,0 +1,22 @@
+# Carried: his wound packed, then him over your shoulder (a tap of E) at the doctor's door, before it's
+# knocked. Noon, as a straight run gets there on foot: the doctor's home to his dinner (before it he's on his round).
+goto sheriffs_horse
+walk sheriff
+wait 6
+look sheriff
+nod
+wait 3
+tend sheriff 9
+release
+wait 2
+press crouch_toggle
+look sheriff head
+key E
+wait 3
+read player
+time 12.05
+goto doctor
+look doctor
+wait 2
+read player
+moment_result
