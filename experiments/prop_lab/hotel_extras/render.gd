@@ -96,6 +96,12 @@ func _run() -> void:
 			m.visible = false
 	for l in valley.find_children("*", "Label3D", true, false):
 		l.visible = false
+	# The notebook's cue is the screen's, not the room's.
+	for n in root.find_children("*", "", true, false):
+		if n.has_method(&"cue_text"):
+			n.set_process(false)
+			for l in n.find_children("*", "CanvasItem", true, false):
+				l.visible = false
 	var clock = valley.find_child("DayCycle", true, false)
 	if clock:
 		clock.set_physics_process(false)

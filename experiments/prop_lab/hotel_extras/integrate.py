@@ -292,11 +292,17 @@ detect_3d/compress_to=0
 """
 
 
-def map_at(png: bytes, side: int) -> bytes:
-    """The map no wider than `side`, as an RGB PNG."""
+METAL = 203  # the most a kit metal is (metal.py's 0.8): a room with little to mirror draws a purer one black
+
+
+def map_at(png: bytes, side: int, metal_cap=False) -> bytes:
+    """The map no wider than `side`, as an RGB PNG; an ORM's metal no more than METAL."""
     im = Image.open(io.BytesIO(png)).convert("RGB")
     if im.width > side:
         im = im.resize((side, side), Image.LANCZOS)
+    if metal_cap:
+        o, rough, metal = im.split()
+        im = Image.merge("RGB", (o, rough, metal.point(lambda v: min(v, METAL))))
     out = io.BytesIO()
     im.save(out, "PNG", compress_level=9)
     return out.getvalue()
@@ -323,7 +329,7 @@ def one(kid: str):
     boxes = barber.mesh_boxes(barber.read_glb(glb)[0]).values()
     long = max(max(b[1][k] + b[0][k] / 2 for b in boxes) - min(b[1][k] - b[0][k] / 2 for b in boxes) for k in range(3))
     for m in ("albedo", "orm"):
-        files[MODELS / f"{kid}_{m}.png"] = map_at(barber.git_bytes(REFS[str(day)], f"{at}_{m}.png"), 512 if long < 0.6 else 1024)
+        files[MODELS / f"{kid}_{m}.png"] = map_at(barber.git_bytes(REFS[str(day)], f"{at}_{m}.png"), 512 if long < 0.6 else 1024, m == "orm")
     d = {"_doc": f"{spec['doc']} {MADE % day}", "id": kid, "kind": spec["kind"], "in_game": True, "fixture": True,
          "factory": "experiments/prop_lab/hotel_extras/integrate.py"}
     d.update((kit_members if spec["kind"] == "members" else one_piece)(kid, spec, glb, faults))
