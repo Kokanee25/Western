@@ -47,6 +47,8 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   shop 3,334 (README "The wood's shadows joined"; `Structure.wood_shadows`, `--shadow-ab-wood`). Traps: a PropBatch cell
   builds whole (~250 ms): a late join hitches; `Stair.build`'s posts short on a sloped stringer; no shadows on a lamp lit
   all day; a fresh container needs `apt-get install mesa-vulkan-drivers` (else OpenGL); a view ~50 min a process.
+- **The livery** (#2189; `livery/` README): three layouts, plan and package made, waiting on Sean's pick (#2197); placing it needs 32-40 MB found
+  first (#2121). Its barn builder (`livery_barn.gd`) is lab only until then.
 - **Stone and lime from scans** (#928, #1522; LAYOUT "Stone and lime"): S1, PL1 new/few/old, PL2 new/few approved; PL2 old after
   slice. Traps: judge on the GPU runner; a sine hash on a lattice differs across triangles on the GPU (use `hi()`); never give
   `gpu_render.py run` the requests/render/<name>.txt itself (it empties it).
