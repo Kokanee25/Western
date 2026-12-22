@@ -68,31 +68,33 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
 - **Controls** (#1868; `Controls`; LAYOUT "src/player"): E only interacts, F kicks, V shoves,
   held Tab looks toward an unseen loud sound (`PlayerNoiseLook`); test keys Ctrl + a letter, only in a debug build or
   with Esc's "Test keys" box (#1873, `Controls.debug_keys`). A line's floor: `PlayerWounds.floor_s`. Open: pad layout.
-  A key's hint: its own line under the talk (#1985). Ctrl+T's fast clock stops at a story's start (#1985).
+  Ctrl+T's fast clock stops at a story's start (#1985).
 - **Guns carried on the move** (#1885; `GunCarry`, `config/gun_carry.json`). **Locomotion** (#1911-#1961;
   `docs/briefs/locomotion.md`): round 4's blind A-D presets (Ctrl+6). Open: Sean picks (`round4_key.json`), film 1, a jog key.
-- **Never stuck behind a man** (#1939; `PlayerGiveWay`, `config/give_way.json`; LAYOUT "src/player"): men stood in your
-  path step aside, you squeeze round, a held-forward nudge. Open: a walking man isn't stopped for you; numbers PROPOSED.
+- **Never stuck behind a man** (#1939; `PlayerGiveWay`, `config/give_way.json`; LAYOUT "src/player"). Open: a walking
+  man isn't stopped for you; numbers PROPOSED.
 - **Doors** (#1883, #1995; `Doors`, `DoorLeaf`, `config/doors.json`): leaves swing, lock by hours, save; a leaf under
   45° is ajar (`Doors.ajar`). Open: keys can't be taken; saloon B's corner pair isn't a leaf.
 - **Try** (#2091, a README a folder): `fps` (`--fps-rig`), `doorkick`, `walks`, `gore`, `brawl` (#2141: holstered,
   fire/aim punch, both grab, feet drive, Space throws; the place decides). Open: Sean's word (#2101).
-- **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: recordings. Trap: `wait` counts frames.
+- **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: recordings.
 - **A shot board's look** (#2020, `CarvedSkin`). Open: a turned member's hole walls are its box's.
+- **Memory** (#2121; LAYOUT "src/structures"): hotel 17.0 KB a member (aim 15), the valley under 4,096 MB. Trap: read
+  `memory_warmed`, not only `memory` (`perf_bench --world=valley --scene=load`): little headroom.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
-  Open: the blind run to the funeral (#1873); no sheriff's-clue entry.
+  Open: the blind run (#1873); no sheriff's-clue entry.
 - **A load (#2001, #2016):** nothing starts while `SaveGame.load_waits()`; a scene takes the living actor
   (`FolkRoster._take_live`); a scene's E isn't the bed's (`PlayerSleep.scene_has_e`). Saves: `tests/saves/`.
 - **Saving by sleeping** (#1154; LAYOUT "src/save"): `SaveGame`, `PlayerSleep`, `ContinueCard`. Open: Harlan's bed (#1126).
   Trap: the valley's `apply` under 1.5 s (`test_save_game`; #2081: 0.84 s, mostly a blast's ground tiles and carved skins).
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
-  No Law's night is in saloon B's bar room (#1230; `ValleyFolk.floor_under` for its floor).
+  No Law's night is in saloon B's bar room (#1230).
 - **Scenes that hold their cast** (#1050, `SceneHold`; LAYOUT "src/people"): not the hideout or the funeral.
 - **One cast between the acts** (#1526, `test_cast_holds.gd`): open: the dead aren't in the undertaker's; a save between
   days 1 and 2 loads the folk's own sheriff.
-- **The room walker** (#1849; `docs/walks/README.md`): `test_walk_rooms.gd` vs `config/walk_rooms.json` (remake on a room change).
+- **The room walker** (#1849; `docs/walks/README.md`): remake `config/walk_rooms.json` on a room change.
 - `test_valley` fails past 80% of `max_bodies` (#1327); a new world static is cleared in `GameReset.clear_world`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes every floor after rooms, furniture or routines change.
 

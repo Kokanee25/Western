@@ -57,8 +57,8 @@ const TIERS := {
 	set(value):
 		look = value
 		var meshes: Array = get_children().filter(func(c): return c is MeshInstance3D)
-		if _rest_mesh:
-			meshes.append(_rest_mesh)
+		if resting():
+			meshes.append(drawn_node())
 		for mi in meshes:
 			(mi as MeshInstance3D).material_override = WoodMaterials.get_material(drawn_wood(), hash(member_id))
 
@@ -77,17 +77,13 @@ var band := -1
 ## bends under each where it is (`extra_load` bears at its middle).
 var extra_points := PackedVector2Array()
 
-var supported_by: Array[StringName] = []
-## The members resting on it (the other way up; set with supported_by by Structure._link), for
-## what a change to it reaches: StructuralAnalysis.begin_update.
-var dependents: Array[StringName] = []
-## Where it rests on each support (structure space), for how the load comes down.
-var support_points := {}
-## The contact region with each support (structure space AABB): a member lying along another
-## bears on the whole length of it.
-var support_boxes := {}
-## Every member it touches, above or below (for what falls together, and rafter pairs).
-var touching: Array[StringName] = []
+## Its links in the support graph: what it touches, what it rests on, what rests on it. As built, its
+## row (an int) in its structure's packed SupportGraph (#2121); once its links change, or in a
+## structure that frames its own (a trestle's, a track's, a wall's), lists of its own [touches, rests
+## on, holds up, bearings]; null: none. Read by `touches`, `rests_on`, `holds_up`, `bearing_*`;
+## changed by `clear_links`, `note_touch`, `rest_on`, `forget_link`, `stop_resting_on`.
+var _links: Variant = null
+enum {_TOUCH, _REST, _HOLD, _BEAR}
 var grounded := false
 ## Order supports come in: tier, then height (set by Structure.infer_supports).
 var stack_key := 0.0
@@ -169,15 +165,14 @@ var voxels: Object = null
 ## its length); and the share of its wood still there.
 var voxel_section := Vector2(1.0, 0.0):
 	get:
-		if _section_stale:
-			_section_stale = false
+		if voxel_section.x < 0.0:
 			var depth := maxf(cross_section().x, cross_section().y)
 			voxel_section = voxels.section(axis_index(), depth * voxel_damage_tuning().window_of_depth)
 		return voxel_section
 var solid_share := 1.0
-## Carved since the section was last worked out (a charge's nine pellets: worked out once, when
-## the structure next asks).
-var _section_stale := false
+## `voxel_section` when it's been carved since it was last worked out (a charge's nine pellets: worked
+## out once, when the structure next asks).
+const _SECTION_STALE := Vector2(-1.0, 0.0)
 
 static var voxel_tuning: VoxelDamageTuning
 static var _fresh := {}
@@ -188,15 +183,18 @@ static var _chips: Array = []
 ## alone (docs/briefs/props-scale.md): its mesh and shape nodes are taken out of the tree and kept
 ## here, the shape held on the body as a shape owner, so a kit prop of a hundred members is a
 ## hundred nodes, not three hundred. Anything that touches it (`realise`) puts them back as built.
-var _rest_mesh: MeshInstance3D
-var _rest_shape: CollisionShape3D
-var _rest_owner := -1
+## [its mesh node, its shape node, the shape owner]; null when not.
+var _rest_nodes: Variant = null
 ## At rest with plain nodes, not even them (#1262: a MeshInstance3D and a CollisionShape3D kept aside were
-## 4.4 KB a member on the hotel): what they were, [mesh's name, mesh, material, transform, visible,
-## cast_shadow, layers, metas ([name, value, ...]), shape's name], made into nodes again only when
+## 4.4 KB a member on the hotel): what they were, [mesh, material, transform, metas ([name, value,
+## ...]), and what's nearly always the same, one array shared by all alike (`_alike`, #2121): mesh's
+## name, visible, cast_shadow, layers, shape's name; the shape owner], made into nodes again only when
 ## something asks for them (`drawn_node`, `realise`, `take_parts`). Its batch reads it as data
 ## (`drawn_mesh`, `drawn_meta`, ...). Untyped: null when not.
 var _rest_data = null
+enum {_R_MESH, _R_MATERIAL, _R_PLACE, _R_METAS, _R_ALIKE, _R_OWNER}
+static var _alike := {}
+static var _NO_METAS: Array = _read_only([])
 ## Whether resting members' nodes are freed (the switch for a before/after, tests).
 static var free_at_rest := not "--keep-rest-nodes" in OS.get_cmdline_user_args()
 const _PLAIN_METAS: Array[StringName] = [&"board", &"board_ground", &"strips_rng"]
@@ -237,6 +235,151 @@ func own_pieces() -> void:
 		pieces = []
 
 
+# --- Its links in the support graph (`_links`) --------------------------------------------------
+# The lists handed out are to read, never to change: a row's is made for the asking, one of its own is the
+# live one.
+
+static var _NO_IDS: Array[StringName] = _no_ids()
+
+
+static func _no_ids() -> Array[StringName]:
+	var a: Array[StringName] = []
+	a.make_read_only()
+	return a
+
+
+func _graph() -> SupportGraph:
+	return (get_parent() as Structure).support_graph
+
+
+## Every member it touches, above or below (for what falls together, and rafter pairs).
+func touches() -> Array[StringName]:
+	if _links is Array:
+		return _links[_TOUCH]
+	if _links == null:
+		return _NO_IDS
+	var g := _graph()
+	return g.names(g.touch, g.touch_at, _links)
+
+
+## What it rests on (its supports), in the order the graph found them.
+func rests_on() -> Array[StringName]:
+	if _links is Array:
+		return _links[_REST]
+	if _links == null:
+		return _NO_IDS
+	var g := _graph()
+	return g.names(g.rest, g.rest_at, _links)
+
+
+## The members resting on it (the other way up), for what a change to it reaches:
+## StructuralAnalysis.begin_update.
+func holds_up() -> Array[StringName]:
+	if _links is Array:
+		return _links[_HOLD]
+	if _links == null:
+		return _NO_IDS
+	var g := _graph()
+	return g.names(g.hold, g.hold_at, _links)
+
+
+## Where it bears on its `k`th support (structure space), for how the load comes down.
+func bearing_point(k: int) -> Vector3:
+	if _links is Array:
+		return (_links[_BEAR] as PackedVector3Array)[k * 3]
+	return bearing_box(k).get_center()
+
+
+## The contact region with its `k`th support (structure space): a member lying along another bears
+## on the whole length of it. A size under nothing (`size.x < 0`): only the point is known.
+func bearing_box(k: int) -> AABB:
+	if _links is Array:
+		var b: PackedVector3Array = _links[_BEAR]
+		return AABB(b[k * 3 + 1], b[k * 3 + 2])
+	var g := _graph()
+	var at := (g.rest_at[_links] + k) * 2
+	return AABB(g.boxes[at], g.boxes[at + 1])
+
+
+## Where it bears on each of its supports, in their order.
+func bearing_points() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	if _links == null:
+		return out
+	if _links is Array:
+		var b: PackedVector3Array = _links[_BEAR]
+		out.resize(b.size() / 3)
+		for k in out.size():
+			out[k] = b[k * 3]
+		return out
+	var g := _graph()
+	var from := g.rest_at[_links]
+	out.resize(g.rest_at[_links + 1] - from)
+	for k in out.size():
+		out[k] = AABB(g.boxes[(from + k) * 2], g.boxes[(from + k) * 2 + 1]).get_center()
+	return out
+
+
+## None at all (the graph's about to be worked out again).
+func clear_links() -> void:
+	_links = null
+
+
+## Its links in lists of its own, to change.
+func _own_links() -> Array:
+	if not _links is Array:
+		var bear := PackedVector3Array()
+		var points := bearing_points()
+		for k in points.size():
+			var box := bearing_box(k)
+			bear.append_array([points[k], box.position, box.size])
+		_links = [touches().duplicate(), rests_on().duplicate(), holds_up().duplicate(), bear]
+	return _links
+
+
+func note_touch(id: StringName) -> void:
+	(_own_links()[_TOUCH] as Array[StringName]).append(id)
+
+
+const POINT_ONLY := AABB(Vector3.ZERO, Vector3(-1.0, -1.0, -1.0))
+
+
+## It rests on `other`, bearing at `point` (over `box`, where that's known), and `other` holds it up.
+## (Not that they touch: `note_touch`, each way.)
+func rest_on(other: StructureMember, point: Vector3, box := POINT_ONLY) -> void:
+	var own := _own_links()
+	(own[_REST] as Array[StringName]).append(other.member_id)
+	var bear: PackedVector3Array = own[_BEAR]
+	bear.append_array([point, box.position, box.size])
+	own[_BEAR] = bear
+	(other._own_links()[_HOLD] as Array[StringName]).append(member_id)
+
+
+## It no longer rests on `id`. (`id`'s own list: `no_longer_holds`.)
+func stop_resting_on(id: StringName) -> void:
+	var k := rests_on().find(id)
+	if k < 0:
+		return
+	var own := _own_links()
+	(own[_REST] as Array[StringName]).remove_at(k)
+	var bear: PackedVector3Array = own[_BEAR]
+	for i in 3:
+		bear.remove_at(k * 3)
+	own[_BEAR] = bear
+
+
+func no_longer_holds(id: StringName) -> void:
+	if holds_up().has(id):
+		(_own_links()[_HOLD] as Array[StringName]).erase(id)
+
+
+## `id` is gone from what it touches and rests on.
+func forget_link(id: StringName) -> void:
+	if touches().has(id):
+		(_own_links()[_TOUCH] as Array[StringName]).erase(id)
+	stop_resting_on(id)
+
+
 ## Something damaged it: its structure told first (it unbatches it and re-checks its loads: a direct
 ## call, as two bound connections a member were ~1.2 KB, #1270), then whatever listens to `damaged`.
 func _report_damage() -> void:
@@ -255,44 +398,49 @@ func drawn_wood() -> StringName:
 func drawn_node() -> MeshInstance3D:
 	if _rest_data != null:
 		_unpack()
-	return _rest_mesh if _rest_mesh else get_child(0) as MeshInstance3D
+	return _rest_nodes[0] if _rest_nodes != null else get_child(0) as MeshInstance3D
 
 
 func resting() -> bool:
-	return _rest_mesh != null or _rest_data != null
+	return _rest_nodes != null or _rest_data != null
+
+
+## At rest with its nodes freed (`_rest_data`).
+func at_rest_as_row() -> bool:
+	return _rest_data != null
 
 
 ## The nodes it keeps out of the tree at rest: its mesh and shape when they're kept aside, none when
 ## they were freed and kept as data (`rest(true)`, #1262). The soak's orphan rule counts these (#924).
 func held_nodes() -> int:
-	return 2 if _rest_mesh != null else 0
+	return 2 if _rest_nodes != null else 0
 
 
 ## What its mesh node draws and how it's placed, read without making the node at rest (its batch).
 func drawn_mesh() -> Mesh:
 	if _rest_data != null:
-		return _rest_data[1]
+		return _rest_data[_R_MESH]
 	var mi := drawn_node()
 	return mi.mesh if mi else null
 
 
 func drawn_material() -> Material:
 	if _rest_data != null:
-		return _rest_data[2]
+		return _rest_data[_R_MATERIAL]
 	var mi := drawn_node()
 	return mi.material_override if mi else null
 
 
 func drawn_transform() -> Transform3D:
 	if _rest_data != null:
-		return _rest_data[3]
+		return _rest_data[_R_PLACE]
 	var mi := drawn_node()
 	return mi.transform if mi else Transform3D()
 
 
 func drawn_meta(name: StringName, default: Variant = null) -> Variant:
 	if _rest_data != null:
-		var metas: Array = _rest_data[7]
+		var metas: Array = _rest_data[_R_METAS]
 		for i in range(0, metas.size(), 2):
 			if metas[i] == name:
 				return metas[i + 1]
@@ -305,7 +453,7 @@ func drawn_meta(name: StringName, default: Variant = null) -> Variant:
 ## the shape. Only as built: child 0 its mesh, child 1 its shape. `free_nodes` (and plain nodes, as built
 ## and the member's only piece): the nodes freed, what they were kept as data (`_rest_data`).
 func rest(free_nodes := false) -> void:
-	if _rest_mesh or _rest_data != null or get_child_count() < 2:
+	if resting() or get_child_count() < 2:
 		return
 	var mi := get_child(0) as MeshInstance3D
 	var cs := get_child(1) as CollisionShape3D
@@ -313,22 +461,26 @@ func rest(free_nodes := false) -> void:
 		return
 	remove_child(mi)
 	remove_child(cs)
-	_rest_mesh = mi
-	_rest_shape = cs
-	_rest_owner = create_shape_owner(self)
-	shape_owner_add_shape(_rest_owner, cs.shape)
-	shape_owner_set_transform(_rest_owner, cs.transform)
-	shape_owner_set_disabled(_rest_owner, cs.disabled)
+	var owner_id := create_shape_owner(self)
+	shape_owner_add_shape(owner_id, cs.shape)
+	shape_owner_set_transform(owner_id, cs.transform)
+	shape_owner_set_disabled(owner_id, cs.disabled)
 	if free_nodes and free_at_rest and _plain(mi, cs):
-		var metas: Array = []
-		for k: StringName in mi.get_meta_list():
-			metas.append_array([k, mi.get_meta(k)])
-		_rest_data = [mi.name, mi.mesh, mi.material_override, mi.transform, mi.visible, mi.cast_shadow, mi.layers, metas, cs.name]
-		_rest_mesh = null
-		_rest_shape = null
+		var metas := _NO_METAS
+		var names := mi.get_meta_list()
+		if not names.is_empty():
+			metas = []
+			metas.resize(names.size() * 2)
+			for i in names.size():
+				metas[i * 2] = names[i]
+				metas[i * 2 + 1] = mi.get_meta(names[i])
+		var alike := [_given_name(mi), mi.visible, mi.cast_shadow, mi.layers, _given_name(cs)]
+		_rest_data = [mi.mesh, mi.material_override, mi.transform, metas, _alike.get_or_add(alike, alike), owner_id]
 		pieces = _NO_PIECES
 		mi.free()
 		cs.free()
+		return
+	_rest_nodes = [mi, cs, owner_id]
 
 
 ## Nodes it can make again from data alone: as built, nothing on them but their mesh, material, place
@@ -351,6 +503,12 @@ func _plain(mi: MeshInstance3D, cs: CollisionShape3D) -> bool:
 	return true
 
 
+## A node's name if it was given one: &"" for the engine's own ("@MeshInstance3D@123", a different one
+## every node, #2121), which the node made again gets anew.
+static func _given_name(n: Node) -> StringName:
+	return &"" if String(n.name).begins_with("@") else n.name
+
+
 ## Something else (a node) has a signal of its own connected to `n`: it'd hold the freed node (its
 ## own mesh's and material's `changed` are the engine's).
 static func _wired(n: Node) -> bool:
@@ -365,23 +523,26 @@ func _unpack() -> void:
 	var d: Array = _rest_data
 	_rest_data = null
 	var mi := MeshInstance3D.new()
-	mi.name = d[0]
-	mi.mesh = d[1]
-	mi.material_override = d[2]
-	mi.transform = d[3]
-	mi.visible = d[4]
-	mi.cast_shadow = d[5]
-	mi.layers = d[6]
-	var metas: Array = d[7]
+	var alike: Array = d[_R_ALIKE]
+	if alike[0] != &"":
+		mi.name = alike[0]
+	mi.mesh = d[_R_MESH]
+	mi.material_override = d[_R_MATERIAL]
+	mi.transform = d[_R_PLACE]
+	mi.visible = alike[1]
+	mi.cast_shadow = alike[2]
+	mi.layers = alike[3]
+	var metas: Array = d[_R_METAS]
 	for i in range(0, metas.size(), 2):
 		mi.set_meta(metas[i], metas[i + 1])
 	var cs := CollisionShape3D.new()
-	cs.name = d[8]
-	cs.shape = shape_owner_get_shape(_rest_owner, 0)
-	cs.transform = shape_owner_get_transform(_rest_owner)
-	cs.disabled = is_shape_owner_disabled(_rest_owner)
-	_rest_mesh = mi
-	_rest_shape = cs
+	if alike[4] != &"":
+		cs.name = alike[4]
+	var owner_id: int = d[_R_OWNER]
+	cs.shape = shape_owner_get_shape(owner_id, 0)
+	cs.transform = shape_owner_get_transform(owner_id)
+	cs.disabled = is_shape_owner_disabled(owner_id)
+	_rest_nodes = [mi, cs, owner_id]
 	pieces = [[mi, cs]]
 
 
@@ -390,14 +551,12 @@ func _unpack() -> void:
 func realise() -> void:
 	if _rest_data != null:
 		_unpack()
-	if _rest_mesh == null:
+	if _rest_nodes == null:
 		return
-	var mi := _rest_mesh
-	var cs := _rest_shape
-	_rest_mesh = null
-	_rest_shape = null
-	remove_shape_owner(_rest_owner)
-	_rest_owner = -1
+	var mi: MeshInstance3D = _rest_nodes[0]
+	var cs: CollisionShape3D = _rest_nodes[1]
+	remove_shape_owner(_rest_nodes[2])
+	_rest_nodes = null
 	add_child(mi)
 	move_child(mi, 0)
 	add_child(cs)
@@ -412,13 +571,11 @@ func take_parts() -> Array[Node3D]:
 	if _rest_data != null:
 		_unpack()
 	var out: Array[Node3D] = []
-	if _rest_mesh:
-		out.append(_rest_mesh)
-		out.append(_rest_shape)
-		_rest_mesh = null
-		_rest_shape = null
-		remove_shape_owner(_rest_owner)
-		_rest_owner = -1
+	if _rest_nodes != null:
+		out.append(_rest_nodes[0])
+		out.append(_rest_nodes[1])
+		remove_shape_owner(_rest_nodes[2])
+		_rest_nodes = null
 	for c in get_children():
 		if c is MeshInstance3D or c is CollisionShape3D:
 			out.append(c as Node3D)
@@ -433,9 +590,9 @@ func _notification(what: int) -> void:
 		return
 	if fire_slot >= 0:
 		fire_core.release(fire_slot)  # nothing heats it now, nothing it heats
-	if _rest_mesh:
-		_rest_mesh.free()
-		_rest_shape.free()
+	if _rest_nodes != null:
+		(_rest_nodes[0] as Node).free()
+		(_rest_nodes[1] as Node).free()
 
 
 static func tier_of(member_kind: StringName) -> int:
@@ -520,10 +677,11 @@ func is_masonry() -> bool:
 ## Where it is in the world now (it may be lying in the street as rubble).
 func world_aabb() -> AABB:
 	if _rest_data != null and is_inside_tree():
-		var mesh: Mesh = _rest_data[1]
-		return global_transform * (_rest_data[3] as Transform3D) * (mesh.get_aabb() if mesh else AABB())
-	if _rest_mesh and is_inside_tree():
-		return global_transform * _rest_mesh.transform * _rest_mesh.get_aabb()
+		var mesh: Mesh = _rest_data[_R_MESH]
+		return global_transform * (_rest_data[_R_PLACE] as Transform3D) * (mesh.get_aabb() if mesh else AABB())
+	if _rest_nodes != null and is_inside_tree():
+		var kept: MeshInstance3D = _rest_nodes[0]
+		return global_transform * kept.transform * kept.get_aabb()
 	var box := AABB()
 	var first := true
 	for p: Array in pieces:
@@ -761,7 +919,7 @@ func to_dict() -> Dictionary:
 		"kind": String(kind),
 		"wood": String(wood),
 		"size": [size.x, size.y, size.z],
-		"supported_by": supported_by.map(func(s: StringName) -> String: return String(s)),
+		"supported_by": rests_on().map(func(s: StringName) -> String: return String(s)),
 	}
 
 
@@ -840,7 +998,7 @@ func _carve_local(local_entry: Vector3, local_to: Vector3, through: bool, radius
 			-1 if is_masonry() else axis_index(), t.grain_split, t.island_max, t.chips_per_hit)
 	if removed <= 0:
 		return 0
-	_section_stale = true
+	voxel_section = _SECTION_STALE
 	solid_share = float(voxels.solid()) / maxf(float(voxels.total()), 1.0)
 	voxels.start_mesh()
 	VoxelWorks.watch(self)

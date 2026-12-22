@@ -61,11 +61,7 @@ func infer_supports() -> void:
 	_by_stack.clear()
 	_beds.clear()
 	for m in _members:
-		m.supported_by.clear()
-		m.support_points.clear()
-		m.support_boxes.clear()
-		m.touching.clear()
-		m.dependents.clear()
+		m.clear_links()
 		m.forget_analysis()
 	for i in wall.count():
 		var m := _members[i]
@@ -79,10 +75,7 @@ func infer_supports() -> void:
 				continue
 			var o := _members[s]
 			var contact := box.grow(CONTACT_EPSILON).intersection(o.structure_aabb())
-			m.supported_by.append(o.member_id)
-			o.dependents.append(m.member_id)
-			m.support_points[o.member_id] = contact.get_center()
-			m.support_boxes[o.member_id] = contact
+			m.rest_on(o, contact.get_center(), contact)
 			# Its bed on that support, along it (from its middle): what bearing it has there.
 			var axis := m.transform.basis.x.normalized()
 			var t0 := INF
@@ -97,8 +90,8 @@ func infer_supports() -> void:
 	for j in wall.ja.size():
 		var a := _members[wall.ja[j]]
 		var b := _members[wall.jb[j]]
-		a.touching.append(b.member_id)
-		b.touching.append(a.member_id)
+		a.note_touch(b.member_id)
+		b.note_touch(a.member_id)
 
 
 ## What StructuralAnalysis reads of a masonry member (LoadRecord.take): its axis along the wall,

@@ -70,10 +70,10 @@ func test_porch_loses_its_load_path() -> void:
 
 func test_supports_point_down_the_tiers() -> void:
 	var rafter := store.get_member(&"store/roof/left/rafter/03")
-	check(rafter != null and not rafter.supported_by.is_empty(), "a rafter rests on something")
-	for id in rafter.supported_by:
+	check(rafter != null and not rafter.rests_on().is_empty(), "a rafter rests on something")
+	for id in rafter.rests_on():
 		check(StructureMember.tier_of(store.get_member(id).kind) < StructureMember.tier_of(&"rafter"), "rafter rests on lower tiers")
-	check(rafter.supported_by.has(&"store/left/plate"), "rafter rests on the wall plate")
+	check(rafter.rests_on().has(&"store/left/plate"), "rafter rests on the wall plate")
 	var sill := store.get_member(&"store/sill/front")
 	check(sill.grounded, "sills sit on the ground")
 
@@ -126,7 +126,7 @@ func test_a_cut_board_keeps_its_ends_in_the_frame() -> void:
 	var lengths := 0.0
 	for p in left:
 		check(not p.broken and store.get_member(p.member_id) == p, "%s stands, by its own id" % p.member_id)
-		check(not p.supported_by.is_empty(), "%s rests on something (%s)" % [p.member_id, p.supported_by])
+		check(not p.rests_on().is_empty(), "%s rests on something (%s)" % [p.member_id, p.rests_on()])
 		lengths += p.length()
 	check_near(lengths, length - 0.7, 0.001, "the ends are the board less the stretch")
 	check(store.rubble.size() - rubble_before >= 2, "the stretch flies in pieces (%d)" % (store.rubble.size() - rubble_before))
