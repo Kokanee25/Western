@@ -111,6 +111,10 @@ container, 2026-12-22; its limit 4,096 MB; readings move by about 5 MB):
 So main has no room left, and the other 157 places stand in `experiments/building_lab/hotel/dressing.json` as `waiting`.
 `live.json` names what's built: add an entry's id, run `places.py` and `make_spec.py`, and it's in the hotel.
 
+In milliseconds (`perf_bench --world=valley --scene=calm`, headless, 2026-12-22): 4.94 and 4.83 of 14 with these lamps, 4.66 with
+main's hotel; `structures` 0.65 and 0.64 against 0.63: within the runs' own spread. `else` reads over its 1.0 in both (1.60 with main's
+hotel), so that isn't this. Not drawn on a real GPU; the night views' draws, with every waiting piece up, were about 1,100 to 4,500.
+
 What makes room: each copy of a mesh-drawn prop keeps its own merged mesh (`memory.gd`: a dining chair 763 KB, 54 KB a member against
 the 15 KB aim; the piano 1.4 MB, the ore case 1.5 MB, a bedside cabinet 0.9 MB, a stair step 0.2 MB). 36 dining chairs are 27 MB;
 sharing one mesh between copies would make them about one chair's.
