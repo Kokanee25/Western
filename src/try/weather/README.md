@@ -12,7 +12,7 @@ what was taken from it: `docs/briefs/weather.md`. Every number: `WeatherTuning` 
 | `weather_town.gd` (`WeatherTown`) | Men into the saloon, under a porch or in at a door while it lasts; horses shying; blood washed off open ground; who was in it, so who can speak of it |
 | `weather_wash.gd` (`WeatherWash`) | The storekeeper's wife's washing, fetched in as the sky blackens |
 | `weather_creek.gd` (`WeatherCreek`) | The water's height, the ford shut, the current on you, the way round by a bridge |
-| `weather_sky.gd` (`WeatherSky`) | Drawn only: RealSky's cloud, the flash as a real shadow-casting light, the bolt, rain and splashes, dust as fog kept out of rooms, grit |
+| `weather_sky.gd` (`WeatherSky`) | Drawn only, all made as the switch goes on so no storm waits on a shader: RealSky's cloud, the flash as a real shadow-casting light, the bolt, rain and splashes, dust as fog kept out of rooms, grit |
 | `weather_sound.gd` (`WeatherSound`) | Rain, rain on a roof, wind; each thunder made from its own channel's path |
 | `lines.json` | What's said (PROPOSED), through `Speech.say` |
 
@@ -21,7 +21,8 @@ what was taken from it: `docs/briefs/weather.md`. Every number: `WeatherTuning` 
 **The game calls in** (each does nothing with the switch off): `ValleyWorld._ready` (`fit`, `on_switch`);
 `FolkDayBook.block_now` → `town.shelter`; `TownNews` (`weather`, `weather_to`, the kinds `storm`, `dust`, `flood`, `strike`);
 `SightLight.range_of` and `Senses._look` read `SightLight.air_m`; `RideThere.ride_of` → `creek.way`; `SaveGame`'s `weather`
-section; `Horse.shy`; `RealSky` (`cell`, `gloom`, `murk`, `flash`); the global shader value `weather_wet` (the valley's ground).
+section; `Horse.shy`; `RealSky` (`cell`, `gloom`, `murk`, `flash`); the global shader values `weather_wet` and `weather_flash` (the valley's ground:
+the rain on it, and the lit cloud its puddles mirror).
 
 **It gives:** `Events.lightning_struck(at, info)`, info `{what: roof|tree|ground, id, name, structure, day, hour}`. That's the hook for
 fire (#1129): nothing burns yet, the stroke is only logged (`strikes`, saved).

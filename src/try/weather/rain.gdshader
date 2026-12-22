@@ -9,7 +9,7 @@ uniform float seen = 0.35;
 uniform float width = 0.009;
 // Many drops on one card, for the rain farther off (0: a single streak): how many across.
 uniform float drops = 0.0;
-uniform vec2 near_far = vec2(0.35, 1.2);
+uniform vec2 near_far = vec2(0.9, 2.6);
 
 varying flat float v_faint;
 varying flat float v_seed;
@@ -34,13 +34,15 @@ void fragment() {
 	if (drops > 0.5) {
 		float x = UV.x * drops;
 		float n = floor(x) + v_seed * 531.0;
-		float l = 0.05 + 0.05 * rand(n + 3.0);
-		float y = fract(UV.y * 2.5 + rand(n)) / 2.5;
+		float l = 0.035 + 0.03 * rand(n + 3.0);
+		float row = UV.y * 4.0 + rand(n);
+		float y = fract(row) / 4.0;
 		// (a streak wider than its gap to the next is a grey card: its light's kept, its edges let go)
 		float w = clamp(fwidth(x) * 0.7, 0.06, 0.5);
 		float gx = abs(fract(x) - 0.2 - 0.6 * rand(n + 7.0));
-		shape = smoothstep(w, 0.0, gx) * (0.11 / w) * smoothstep(0.0, l * 0.3, y) * smoothstep(l, l * 0.6, y);
-		shape *= smoothstep(0.0, 0.2, UV.x) * smoothstep(1.0, 0.8, UV.x) * smoothstep(0.0, 0.2, UV.y) * smoothstep(1.0, 0.8, UV.y);
+		// (each its own chance to be there, so the cards show no rows; their edges let go wide, so no card shows)
+		shape = step(rand(n + floor(row) * 17.0), 0.5) * smoothstep(w, 0.0, gx) * (0.11 / w) * smoothstep(0.0, l * 0.3, y) * smoothstep(l, l * 0.6, y);
+		shape *= smoothstep(0.0, 0.4, UV.x) * smoothstep(1.0, 0.6, UV.x) * smoothstep(0.0, 0.4, UV.y) * smoothstep(1.0, 0.6, UV.y);
 	} else {
 		shape = (1.0 - abs(UV.x * 2.0 - 1.0)) * smoothstep(0.0, 0.25, UV.y) * smoothstep(1.0, 0.6, UV.y);
 	}

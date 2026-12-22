@@ -63,7 +63,7 @@ extends Resource
 @export var flash_cloud := 0.3
 @export var flash_cloud_colour := Color(0.42, 0.66, 1.0)
 ## How bright the channel itself is drawn.
-@export var bolt_glow := 14.0
+@export var bolt_glow := 10.0
 ## Strikes in or by the town in one storm (a hard one), and how far round the crossroads they fall (m).
 @export var town_strikes := Vector2i(0, 2)
 @export var town_strike_m := 170.0

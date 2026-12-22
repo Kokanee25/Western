@@ -17,11 +17,13 @@ const RAIN_MAX := 9000
 const RAIN_BOX := 15.0
 const FALL := 8.5
 ## The rain farther off than single drops are made: cards of many.
-const SHEETS := 700
+const SHEETS := 460
 const SHEET_BOX := 34.0
 const GRIT_MAX := 2600
-## The bolt sorts between RealSky's clouds and its far land.
+## A far bolt sorts between RealSky's clouds and its far land; one nearer than `BOLT_NEAR` (m) before the land.
 const SORT_BOLT := 925.0
+const SORT_BOLT_NEAR := 850.0
+const BOLT_NEAR := 4000.0
 ## Contrast's gone at `DARK_AT / sight` of extinction a metre (Koschmieder: 2% of it left at sight's end is 3.9; at
 ## 3.0 a man's shape is just lost).
 const DARK_AT := 3.0
@@ -58,8 +60,9 @@ func _ready() -> void:
 	light.name = "Flash"
 	light.light_color = w.tuning.flash_colour
 	light.shadow_enabled = true
-	light.shadow_bias = 0.04
-	light.shadow_normal_bias = 1.2
+	# (More than the sun's: from low and far off, the ground's own bumps shadowed it in rings.)
+	light.shadow_bias = 0.12
+	light.shadow_normal_bias = 3.0
 	light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	light.directional_shadow_max_distance = 110.0
 	light.light_volumetric_fog_energy = 0.6
@@ -251,7 +254,7 @@ func _flash(delta: float, env: Environment, cam: Camera3D, rs: RealSky) -> void:
 		var here := v * near * near / (near * near + m * m) * (1.0 if f.ground else 0.35)
 		if a.mat != null:
 			var seen := exp(-m * (0.00006 + float(w.now.rain) * 0.00003))
-			(a.mat as ShaderMaterial).set_shader_parameter(&"light", Vector3(w.tuning.flash_colour.r, w.tuning.flash_colour.g, w.tuning.flash_colour.b) * v * w.tuning.bolt_glow * seen)
+			(a.mat as ShaderMaterial).set_shader_parameter(&"light", Vector3(w.tuning.flash_cloud_colour.r, w.tuning.flash_cloud_colour.g, w.tuning.flash_cloud_colour.b) * v * w.tuning.bolt_glow * seen)
 		total += here
 		if here > best:
 			best = here
@@ -297,7 +300,7 @@ func _bolt(a: Dictionary, cam: Camera3D) -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var paths: Array = a.f.path
 	for k in paths.size():
-		var pts: PackedVector3Array = paths[k]
+		var pts := _fine(paths[k], eye)
 		var thin := 1.0 if k == 0 else 0.5
 		var bright := 1.0 if k == 0 else 0.3
 		var side := Vector3.ZERO
@@ -306,7 +309,7 @@ func _bolt(a: Dictionary, cam: Camera3D) -> void:
 			var p := pts[i]
 			var way := pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]
 			side = way.cross(p - eye).normalized()
-			var wide := maxf(0.10, p.distance_to(eye) * 0.0036) * thin * (1.0 - 0.6 * float(i) / pts.size() * (0.0 if k == 0 else 1.0))
+			var wide := maxf(0.10, p.distance_to(eye) * 0.0046) * thin * (1.0 - 0.6 * float(i) / pts.size() * (0.0 if k == 0 else 1.0))
 			var row := [p - side * wide, p + side * wide]
 			if not before.is_empty():
 				for c: Array in [[before[0], 0.0], [before[1], 1.0], [row[1], 1.0], [before[0], 0.0], [row[1], 1.0], [row[0], 0.0]]:
@@ -315,7 +318,29 @@ func _bolt(a: Dictionary, cam: Camera3D) -> void:
 					st.add_vertex(c[0])
 			before = row
 	a.mesh = _bolt_mesh(st)
+	if float(a.f.m) < BOLT_NEAR:
+		(a.mesh as MeshInstance3D).sorting_offset = -SORT_BOLT_NEAR
 	a.mat = (a.mesh as MeshInstance3D).material_override
+
+
+## `pts` cut finer where it's near you: no piece longer than a sixtieth of its distance, each kink with its own.
+func _fine(pts: PackedVector3Array, eye: Vector3) -> PackedVector3Array:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash(pts[0])
+	for _pass in 6:
+		var next := PackedVector3Array()
+		for i in pts.size() - 1:
+			var a := pts[i]
+			var b := pts[i + 1]
+			next.append(a)
+			var long := a.distance_to(b)
+			if long > maxf(((a + b) * 0.5).distance_to(eye) / 60.0, 0.6):
+				next.append((a + b) * 0.5 + Vector3(r.randfn(0.0, 1.0), r.randfn(0.0, 0.35), r.randfn(0.0, 1.0)) * long * 0.13)
+		next.append(pts[pts.size() - 1])
+		if next.size() == pts.size():
+			break
+		pts = next
+	return pts
 
 
 func _bolt_mesh(st: SurfaceTool) -> MeshInstance3D:
@@ -442,10 +467,10 @@ func _make_rain() -> void:
 	_sheets.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY
 	_sheets.collision_base_size = 0.5
 	var s := QuadMesh.new()
-	s.size = Vector2(3.0, 3.0)
+	s.size = Vector2(6.0, 5.0)
 	var sheet := _streak(1.0)
-	sheet.set_shader_parameter(&"drops", 34.0)
-	sheet.set_shader_parameter(&"near_far", Vector2(9.0, 15.0))
+	sheet.set_shader_parameter(&"drops", 60.0)
+	sheet.set_shader_parameter(&"near_far", Vector2(10.0, 17.0))
 	s.material = sheet
 	_sheets.draw_pass_1 = s
 	add_child(_sheets)

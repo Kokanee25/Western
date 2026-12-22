@@ -17,7 +17,7 @@ void vertex() {
 void fragment() {
 	float x = abs(UV.x * 2.0 - 1.0);
 	float core = smoothstep(0.55, 0.2, x);
-	float glow = pow(1.0 - x, 3.0) * 0.18;
+	float glow = pow(1.0 - x, 2.0) * 0.16;
 	ALBEDO = light * (core + glow) * COLOR.r;
 	ALPHA = 1.0;
 }
