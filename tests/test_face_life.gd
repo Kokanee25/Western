@@ -247,6 +247,10 @@ func test_whoever_starts_talking_draws_his_eyes() -> void:
 	check(life.gaze.on_face and life.gaze.face_talking, "and go about a talking face")
 	_steps(life, Speech.seconds_of("Well now, that is a long enough thing for a man to be saying") + 0.5)
 	check(not life.talking(talker), "the line done, he's not talking")
+	# His mind taken from him (a man laid out, a scene's): a line near him is no trouble.
+	(r[2] as FakeBrain).free()
+	Events.spoke.emit(talker, "And another word for a man with nothing behind his eyes")
+	_steps(life, 0.5)
 	# Too far to hear: no turn.
 	var far := _man(&"life_far_talker", Vector3(0, 0, life.tuning.talker_range + 4.0))
 	await physics_frames(2)

@@ -406,6 +406,9 @@ func _pick(fear: float) -> void:
 
 
 func _fighting() -> bool:
+	if not is_instance_valid(_brain):
+		_brain = null   # (his mind taken away under him: a body laid out, a man handed to a scene)
+		return false
 	if _brain is OutlawBrain:
 		var m: int = (_brain as OutlawBrain).mood
 		return m == OutlawBrain.Mood.FIGHTING or m == OutlawBrain.Mood.RELOADING
