@@ -12,7 +12,7 @@ on:
     paths: ["experiments/*/film/request.txt"]
 
 env:
-  GODOT_VERSION: "4.7.2"
+  GODOT_VERSION: "4.8"
 
 concurrency:
   group: lab-film-${{ github.ref }}

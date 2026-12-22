@@ -26,7 +26,7 @@ on:
         default: ""
 
 env:
-  GODOT_VERSION: "4.7.2"
+  GODOT_VERSION: "4.8"
 
 # A newer push to a branch cancels its older run, except on main: every merge's build finishes,
 # so each merge gets its build number and green check. A [build] push and its open PR's run share

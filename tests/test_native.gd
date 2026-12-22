@@ -1,5 +1,5 @@
 extends TestCase
-## The native plugin (addons/saltcreek_native, Rust) loads in Godot 4.7.2 and its worker-thread
+## The native plugin (addons/saltcreek_native, Rust) loads in Godot 4.8 and its worker-thread
 ## round trip works: a job runs off the main thread and its result comes back as mesh arrays
 ## Godot accepts. Needs the library in addons/saltcreek_native/bin (CI builds it; here:
 ## `cargo build --release` in that folder, then copy target/release/libsaltcreek_native.so in).

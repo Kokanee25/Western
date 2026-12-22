@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
 
 env:
-  GODOT_VERSION: "4.7.2"
+  GODOT_VERSION: "4.8"
   # Rendered at 854x480 and scaled up to 1280x720, without the volumetric haze or SSAO: software
   # Vulkan takes about a second a frame at 960x540 (17 minutes for the tour on a 4-core machine).
   TOUR_RENDER: "854x480"

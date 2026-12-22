@@ -10,8 +10,9 @@ crate-type = ["cdylib"]
 
 [dependencies]
 glam = "0.29"
-# Godot 4.7.2 is pinned in .github/workflows/build.yml: the bindings target that exact API.
-godot = { version = "0.5.5", features = ["api-4-7"] }
+# Godot 4.8 is pinned in .github/workflows/build.yml: the bindings target that exact API. gdext's
+# released 0.5.6 stops at 4.7, so the 4.8 trial (#1761) pins its main branch at one commit.
+godot = { git = "https://github.com/godot-rust/gdext", rev = "0d0db0ac0a22dd34a606241f76e3b1ffa64709e9", features = ["api-4-8"] }
 
 # The crash guard (src/crash_guard.rs, issue #624): signals on Linux, the exception handler,
 # minidumps and the freeze's end on Windows.

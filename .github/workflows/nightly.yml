@@ -24,7 +24,7 @@ on:
         default: "all"
 
 env:
-  GODOT_VERSION: "4.7.2"
+  GODOT_VERSION: "4.8"
 
 # Least by default (#1583): each job that writes says so itself.
 permissions:

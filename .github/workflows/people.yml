@@ -60,7 +60,7 @@ on:
         default: ""
 
 env:
-  GODOT_VERSION: "4.7.2"
+  GODOT_VERSION: "4.8"
   BPY_VERSION: "5.0.1"
 
 # Least by default (#1583): each job that writes says so itself.

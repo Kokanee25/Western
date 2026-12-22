@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One setup for a fresh container (#1328): Godot 4.7.2 (the version build.yml pins), the native
+# One setup for a fresh container (#1328): Godot 4.8 (the version build.yml pins), the native
 # plugin built and copied to addons/saltcreek_native/bin/, and the project import. Safe to run
 # twice: each step is skipped when it's already done. Without the plugin the game quietly falls
 # back to its slower script versions and the valley runs out of memory, so the valley and the
@@ -8,7 +8,7 @@
 #   tools/setup.sh --no-import   skip the import (a CI job that imports itself)
 set -euo pipefail
 
-GODOT_VERSION="4.7.2"   # bump with .github/workflows/*.yml (tests/test_setup_script.gd checks they agree)
+GODOT_VERSION="4.8"   # bump with .github/workflows/*.yml (tests/test_setup_script.gd checks they agree)
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 GODOT_DIR="${GODOT_DIR:-$HOME/godot}"   # the same place CI caches it
 PLUGIN="$ROOT/addons/saltcreek_native"
