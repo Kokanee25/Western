@@ -5,7 +5,8 @@ first. **Nothing here is in the valley yet:** Sean picks a layout, a family and 
 spec then moves to `config/buildings/` and gets its lot.
 
 **Files:** `make_spec.py` writes `specs/house_{a,b,c}.json` (edit that, never the JSON) · `draw.py` draws `sheet/plans.png`
-(plans and sections) · `render_lab.gd` draws the street fronts in the lab's ground · `tests/test_building_house.gd` checks
+(plans and sections) · `render_lab.gd` draws the street fronts on a plain stage (`sheet/fronts.jpg`,
+`sheet/dusk.jpg` by `compose.py`; for comparing only, never the valley's light; ~3 min a view under lavapipe) · `tests/test_building_house.gd` checks
 all three · the set list, light and quirks: `docs/briefs/buildings/first_house-plan.md`, the ChatGPT package
 `first_house-chatgpt.md`.
 
@@ -94,6 +95,9 @@ colour in Colorado; where a woodpile, a clothes line or a rain barrel stood.
 
 **One line changed in gameplay's `src/structures/spec_building.gd`** (`_lean_to`): with `frame.stacked` (windows over
 windows) a lean-to's rafters go up a band with the plate they rest on. No building in the game has both.
+
+**To look at when it stands in the valley:** specks of lamp light through the front's clapboard at dusk (`sheet/dusk.jpg`), and
+in A and B the inside boards of the gable walls upstairs stop 4 in under the ceiling.
 
 ## What the builder can't do yet (gameplay's, for a later step)
 
