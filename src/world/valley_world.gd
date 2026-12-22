@@ -152,6 +152,9 @@ func _ready() -> void:
 			street_dress.ride = ride
 			add_child(street_dress)
 			u = _took(&"street_dress", u)
+	Try.listen(TryWeather.on_switch)
+	if markers_default:
+		TryWeather.fit(self)  # (`try weather`, #1825: nothing with the switch off)
 	var player := get_node_or_null(^"Player") as Node3D
 	if player:
 		player.transform = start_transform(layout)

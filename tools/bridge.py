@@ -82,6 +82,11 @@ def start(args):
     game_args = _opt(args, "game-args")
     if game_args:
         cmd += game_args.split(",")
+    # A drawn game's first frames compile their shaders: over 60 s in one frame on a fresh pod or under lavapipe,
+    # and the game's own freeze watchdog ended it as frozen (#1825: "lavapipe dies", "the pod's crash", a crash in
+    # pthread_cond_wait). Here a command's --timeout is what says it's lost.
+    if not _opt(args, "headless") and "--crash-watch=" not in (game_args or ""):
+        cmd.append("--crash-watch=900,3600")
     # The old town unless a world is asked for: a plain game start is the valley since G8 (#1098),
     # but the bridge's places, views and command files are the old street's (--game-args=--world=valley).
     # A story mission (--mission=, but the farmhouse, which is in both) is the valley's (#1125).
