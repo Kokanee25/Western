@@ -314,3 +314,18 @@ func test_his_relief_knows_who_he_saw_fire() -> void:
 	check(said.size() == 1 and CivilianBrain.LINES[&"relief_saw"].has(said[0]), "a line of the man he saw (%s)" % [said])
 	for t: String in CivilianBrain.LINES[&"relief_saw"] + CivilianBrain.LINES[&"relief_you"]:
 		check(not t.to_lower().contains("whoever") and not t.to_lower().contains("who was it"), "\"%s\" fits a man who saw" % t)
+
+
+## A man down he saw, taken out of the world (freed) before he looks again: no man down, and no script error (#2178's test run).
+func test_a_man_down_whos_gone_is_forgotten() -> void:
+	var brain := _man("looker", 41, Vector3.ZERO, Vector3(0.0, 1.5, 5.0))
+	await physics_frames(5)
+	for far in [false, true]:
+		var gone := _man("gone", 42, Vector3(0.0, 0.0, 4.0), Vector3.ZERO).get_parent() as Node3D
+		if far:
+			brain.reaction.far_down = gone
+		else:
+			brain.reaction.down = gone
+		gone.free()
+		brain.reaction._read()
+		check(brain.reaction.down == null, "the man who's gone isn't a man down")

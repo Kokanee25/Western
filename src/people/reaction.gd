@@ -392,12 +392,12 @@ func _read() -> void:
 	if kind == &"shot" and who != null and is_instance_valid(who) and brain.senses.sees(who):
 		kind = &"shot_seen"
 		fear = maxf(fear, _fear_of(kind, distance))
-	if down != null and (not is_instance_valid(down) or body.global_position.distance_to(down.global_position) > float(STIMULI[&"down"].reach) * 1.5):
-		down = null
+	if not is_instance_valid(down) or body.global_position.distance_to(down.global_position) > float(STIMULI[&"down"].reach) * 1.5:
+		down = null  # (a freed man reads as null to `!= null`, and `is` on him is an error)
 	# Back on his feet: no man down any more (#1677: Earl, up in 7 s, still a man down for the next fright).
 	if down is HumanBody and _up(down as HumanBody):
 		down = null
-	if far_down is HumanBody and is_instance_valid(far_down) and _up(far_down as HumanBody):
+	if is_instance_valid(far_down) and far_down is HumanBody and _up(far_down as HumanBody):
 		far_down = null
 
 
