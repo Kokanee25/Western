@@ -15,7 +15,7 @@ camera 22 1.75 -6 6 2.6 -20 60
 wait 2
 weather flash m=900
 wait 4
-camera -40 6 34 10 12 -30 62
+camera -72 11 5 30 9 -6 60
 wait 1
 weather strike
 wait 5
