@@ -1,0 +1,7 @@
+# #1761 (the Godot 4.8 trial): 4.8's screen-space contact shadows off and on, then the same with its multi-bounce
+# ambient occlusion on: the undertaker's trestles, a man's boots on saloon B's boardwalk, the props on its bar.
+@godot --path . --rendering-driver vulkan -s res://experiments/godot48/looks.gd -- --lot=undertaker --out=$OUT/looks --timing --noise
+@godot --path . --rendering-driver vulkan -s res://experiments/godot48/looks.gd -- --lot=saloon --out=$OUT/looks --timing --noise
+@godot --headless --path . -s res://experiments/godot48/setting.gd -- multi_bounce
+@godot --path . --rendering-driver vulkan -s res://experiments/godot48/looks.gd -- --lot=undertaker --out=$OUT/looks --timing --noise
+@godot --path . --rendering-driver vulkan -s res://experiments/godot48/looks.gd -- --lot=saloon --out=$OUT/looks --timing --noise
