@@ -68,6 +68,10 @@ var _far_tick := 0
 var distant := false
 const DISTANT_DRAW_EVERY := 2
 var _draw_frame := 0
+## Half a pixel at its nearest car, m (set by its world for the eye it has; 0 near, and always in the labs):
+## moved less than that since it was last drawn, it's where it was on the screen, so it's left there (#2160:
+## standing at the depot, or creeping in 100 m off).
+var draw_step := 0.0
 ## Its derail ({} till then; see `derailed`), and the wreck it made.
 var derail := {}
 var wreck: TrainWreck
@@ -79,6 +83,8 @@ var _lead: Array = [1.0, 1.0]
 var _near_props: Array = []
 var _near_men: Array = []
 var _near_until := 0.0
+var _props_in := 0
+var _props_at := 0.0
 
 const STRIKE_MARGIN := 0.15  # m round a car's ends and sides a man counts as in its way
 const STRIKE_DOWN_SPEED := 2.0  # m/s: slower a car shoves a man (he may stagger clear), faster it strikes him
@@ -199,15 +205,34 @@ func _process(_delta: float) -> void:
 	_draw_frame += 1
 	if distant and not riding and _draw_frame % DISTANT_DRAW_EVERY != 0:
 		return
+	var frac := 1.0 if riding else Engine.get_physics_interpolation_fraction()
+	if draw_step > 0.0 and not riding and _drawn_as_good_as_there(frac):
+		return
 	var t0 := Prof.start()
 	var u := Time.get_ticks_usec()
-	var frac := 1.0 if riding else Engine.get_physics_interpolation_fraction()
 	drawn_s = sim.car_front(0, frac)
 	drawn_frac = frac
+	_drawn_x.resize(sim.x.size())
+	for i in sim.x.size():
+		_drawn_x[i] = sim.car_front(i, frac)
 	view.place(frac)
 	cost.draw_us = cost.get("draw_us", 0) + Time.get_ticks_usec() - u
 	cost.draws = cost.get("draws", 0) + 1
 	Prof.stop(&"train_view", t0)
+
+
+## Where each car's front was when it was last drawn.
+var _drawn_x := PackedFloat64Array()
+
+
+## Has no car come `draw_step` since it was last drawn (the couplers let each move on its own)?
+func _drawn_as_good_as_there(frac: float) -> bool:
+	if _drawn_x.size() != sim.x.size():
+		return false
+	for i in _drawn_x.size():
+		if absf(sim.car_front(i, frac) - _drawn_x[i]) >= draw_step:
+			return false
+	return true
 
 
 ## The leading wheels on what the line's state says is wrong there: a break (any speed past
@@ -239,6 +264,8 @@ func _check_rails() -> void:
 ## the leading wheels: the first truck over a broken stretch there takes the train off the rails
 ## (kind `fell`: no derail kick, the cars over the gap go down, the couplers pull the rest after).
 func _check_bridge() -> void:
+	if not track.trestles.any(func(tr: Trestle) -> bool: return tr.under(sim)):
+		return
 	for i in sim.cars.size():
 		for w in 2:
 			var s := sim.truck_s(i, w)
@@ -274,10 +301,22 @@ func _riding() -> bool:
 	return car_under(rider) >= 0
 
 
+## Is `p` within a circle round the whole train (its solids' ends and a car's length more)? (Wrecked, its
+## cars are their own bodies, anywhere: yes.)
+func by_the_train(p: Vector3) -> bool:
+	if view.solids.is_empty():
+		return true
+	var a := view.solids[0].global_position
+	var z := view.solids[view.solids.size() - 1].global_position
+	return p.distance_to((a + z) * 0.5) < a.distance_to(z) * 0.5 + 15.0
+
+
 ## The car a body stands on (what's just under its feet is a car's solid), or -1.
 func car_under(who: CharacterBody3D) -> int:
 	if who == null or not is_instance_valid(who):
 		return -1
+	if not by_the_train(who.global_position):
+		return -1  # (no ray cast from across the town)
 	# On a car's ladder (the boxcar's) he rides that car.
 	var ladder: Variant = who.get(&"ladder")
 	if ladder is Ladder and is_instance_valid(ladder) and (ladder as Node).get_parent().has_meta(&"train_car"):
@@ -313,12 +352,19 @@ func _strike() -> void:
 	# would have been kept that long and held men freed since.)
 	if sim.time >= _near_until or sim.time < _near_until - 0.5:
 		_near_until = sim.time + 0.5
-		_near_props.clear()
 		_near_men.clear()
 		var wide := reach + absf(sim.v) * 0.5 + 10.0
-		for node: Node in tree.get_nodes_in_group(&"structures"):
-			if node is KitProp and (node as Node3D).global_position.distance_to(centre) < wide:
-				_near_props.append(node)
+		# (The town's hundreds of props every fourth time, with room for the train's run till the next:
+		# they don't walk, #2160.)
+		_props_in -= 1
+		if _props_in <= 0 or sim.time < _props_at:
+			_props_in = 4
+			_props_at = sim.time
+			_near_props.clear()
+			var far_off := reach + absf(sim.v) * 2.0 + 25.0
+			for node: Node in tree.get_nodes_in_group(&"structures"):
+				if node is KitProp and (node as Node3D).global_position.distance_to(centre) < far_off:
+					_near_props.append(node)
 		for node: Node in tree.get_nodes_in_group(&"people"):
 			if (node as Node3D).global_position.distance_to(centre) < wide:
 				_near_men.append(node)
