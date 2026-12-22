@@ -1,0 +1,1545 @@
+{
+ "_doc": "The bank, layout B: The vault below (#2187; written by make_spec.py, never by hand). A lab layout for Sean's pick, not the game's: bank_building.gd builds what the stone builder can't yet (README, 'What the builder needs').",
+ "format": 1,
+ "id": "bank_b",
+ "name": "The vault below",
+ "idea": "One storey over a vault cellar. A long counter; the way to the money is behind the cage and down a stair.",
+ "use": {
+  "years": 3,
+  "clean": 0.8,
+  "_doc": "swept every morning before the doors open"
+ },
+ "identity": {
+  "owner": "the Bank of Salt Creek (the name, and the Baron's two-thirds of it, are proposed: CANON's Person OK list, #1438)",
+  "trade": "the mines' payroll, the Baron's money, notes on the creek's ground",
+  "means": "the best brick in town, so the money looks safe",
+  "age": "three years",
+  "repair": "sound: the back wall cheaper than the front"
+ },
+ "lot": {
+  "valley_lot": "bank",
+  "side": "south",
+  "at": [
+   42.0,
+   -0.526,
+   10.05
+  ],
+  "facing": 0,
+  "width": 10.0,
+  "depth": 14.0,
+  "yard": [
+   0.0,
+   0.0,
+   10.0,
+   38.1
+  ],
+  "yard_name": "BANK YARD",
+  "footprint": [
+   [
+    0,
+    0,
+    10.0,
+    14.0
+   ]
+  ],
+  "walk": false,
+  "walk_x": [
+   0,
+   10.0
+  ],
+  "walk_h": 1.2,
+  "ground": {
+   "_doc": "the bake (2026-12-22): corners -0.048, -0.109, -0.496, -0.557; the lane's edge -1.27, -1.33",
+   "plane": [
+    -0.048,
+    -0.0061,
+    -0.032
+   ]
+  }
+ },
+ "levels": {
+  "ground": {
+   "top": 1.2
+  },
+  "upper": {
+   "top": 5.8
+  },
+  "plate": 5.492,
+  "false_front": 0.0,
+  "roof_pitch": 0.0,
+  "ceiling": 5.492,
+  "cellar": {
+   "floor": -1.6,
+   "top": -1.52
+  }
+ },
+ "frame": {
+  "stone_wall": {
+   "masonry": "fired_brick",
+   "wood": "stone",
+   "thick": 0.33,
+   "course": 0.6,
+   "piece": 1.5,
+   "footing_below": 1.45,
+   "lintel": {
+    "height": 0.3,
+    "bear": 0.25
+   },
+   "sill": {
+    "height": 0.12,
+    "proj": 0.05
+   },
+   "coping": {
+    "height": 0.12,
+    "proj": 0.1
+   },
+   "dress": {
+    "lintel": 0.03,
+    "coping_len": [
+     0.8,
+     1.4
+    ],
+    "coping_jitter": 0.002
+   }
+  },
+  "pier": {
+   "size": 0.4,
+   "wood": "stone"
+  },
+  "girder": {
+   "section": [
+    0.15,
+    0.2
+   ],
+   "wood": "framing",
+   "pier_every": 1.83
+  },
+  "joist": {
+   "section": [
+    0.05,
+    0.235
+   ],
+   "spacing": 0.406,
+   "wood": "framing"
+  },
+  "roof_joist": {
+   "section": [
+    0.075,
+    0.286
+   ],
+   "spacing": 0.406,
+   "wood": "framing"
+  },
+  "close_joist": {
+   "section": [
+    0.05,
+    0.235
+   ],
+   "spacing": 0.33,
+   "wood": "framing"
+  },
+  "floor_board": {
+   "width": 0.14,
+   "thick": 0.022,
+   "wood": "floor"
+  },
+  "stud": {
+   "section": [
+    0.05,
+    0.1
+   ],
+   "spacing": 0.406,
+   "wood": "framing"
+  },
+  "plate": {
+   "height": 0.1
+  },
+  "ribbon": {
+   "section": [
+    0.025,
+    0.15
+   ]
+  },
+  "header": {
+   "height": 0.15
+  },
+  "roof_board": {
+   "width": 0.14,
+   "thick": 0.025,
+   "wood": "framing"
+  },
+  "post": {
+   "section": [
+    0.2,
+    0.2
+   ],
+   "wood": "framing"
+  },
+  "beam": {
+   "section": [
+    0.25,
+    0.3
+   ],
+   "wood": "framing"
+  },
+  "tin": {
+   "thick": 0.003,
+   "sheet": [
+    1.32,
+    2.44
+   ],
+   "wood": "iron"
+  },
+  "truss": {
+   "tie": [
+    0.05,
+    0.14
+   ],
+   "principal": [
+    0,
+    0
+   ],
+   "queen": [
+    0,
+    0
+   ],
+   "purlin": [
+    0,
+    0
+   ],
+   "rafter": [
+    0.05,
+    0.14
+   ],
+   "rafter_spacing": 0.61,
+   "at": [
+    0,
+    14.0
+   ],
+   "purlins": []
+  }
+ },
+ "girders": {
+  "x": []
+ },
+ "front": {
+  "sign_text": "BANK"
+ },
+ "inside_finish": {
+  "boards": "judged",
+  "skirting": 0.2
+ },
+ "light": {
+  "fill": [
+   0.62,
+   0.6,
+   0.57
+  ],
+  "window_day": 7.0,
+  "day_fill": 0.1
+ },
+ "fixtures": [],
+ "furniture": [
+  {
+   "kit": "box_stove",
+   "at": [
+    9.0,
+    4.4
+   ],
+   "facing": 0.0,
+   "level": "ground"
+  },
+  {
+   "kit": "wall_bench",
+   "at": [
+    9.4,
+    2.4
+   ],
+   "facing": 270,
+   "level": "ground"
+  },
+  {
+   "kit": "spittoon",
+   "at": [
+    9.2,
+    1.0
+   ],
+   "facing": 0.0,
+   "level": "ground"
+  },
+  {
+   "kit": "roll_top_desk",
+   "at": [
+    9.2,
+    11.0
+   ],
+   "facing": 270,
+   "level": "ground"
+  },
+  {
+   "kit": "chair",
+   "at": [
+    8.45,
+    11.0
+   ],
+   "facing": 90,
+   "level": "ground"
+  },
+  {
+   "kit": "bookcase",
+   "at": [
+    6.6,
+    12.6
+   ],
+   "facing": 90,
+   "level": "ground"
+  },
+  {
+   "kit": "washstand",
+   "at": [
+    5.6,
+    11.0
+   ],
+   "facing": 270,
+   "level": "ground"
+  }
+ ],
+ "materials": {
+  "wear": {
+   "use": 0.4,
+   "dings": 0.0
+  },
+  "finishes": {
+   "doors": {
+    "use": {
+     "entry": "fine_walnut_tg",
+     "age": "few",
+     "role": "wall"
+    }
+   },
+   "floor": {
+    "use": {
+     "entry": "floor_fir_worn",
+     "age": "few",
+     "role": "floor"
+    }
+   },
+   "framing": {
+    "use": {
+     "entry": "rough_pine_batten",
+     "age": "few",
+     "role": "wall"
+    }
+   },
+   "trim": {
+    "use": {
+     "entry": "painted_green_trim",
+     "age": "few"
+    }
+   },
+   "inside": {
+    "use": {
+     "entry": "painted_pale_tg",
+     "age": "few"
+    }
+   }
+  },
+  "surfaces": [
+   [
+    "/casing",
+    "trim"
+   ],
+   [
+    "/skirt",
+    "trim"
+   ],
+   [
+    "/window_",
+    "trim"
+   ],
+   [
+    "/m/board/",
+    "inside"
+   ],
+   [
+    "/p/board/",
+    "inside"
+   ],
+   [
+    "/door_",
+    "doors"
+   ],
+   [
+    "floor/roof",
+    "framing"
+   ],
+   [
+    "floor/",
+    "floor"
+   ]
+  ],
+  "floor": "wood:int_floor",
+  "wall_boards": "int_boards",
+  "woodwork": "wood:int_timber",
+  "timber": "wood:int_timber",
+  "trim_outside": "painted_green",
+  "roof": "weathered_pine",
+  "stone": {
+   "want": {
+    "entry": "rubble_stone",
+    "age": "few"
+   },
+   "inside_age": "few",
+   "trial": true
+  }
+ },
+ "sources": [
+  "README.md, 'What the period says'"
+ ],
+ "walls": [
+  {
+   "id": "front",
+   "line": [
+    [
+     0,
+     0
+    ],
+    [
+     10.0,
+     0
+    ]
+   ],
+   "out": "-z",
+   "stone": true,
+   "face": "brick",
+   "top": 6.75,
+   "profile": [
+    [
+     -9,
+     -0.45,
+     0
+    ],
+    [
+     0.743,
+     -0.33,
+     0
+    ],
+    [
+     5.192,
+     -0.21000000000000002,
+     0
+    ]
+   ],
+   "ends": [
+    null,
+    null
+   ],
+   "openings": [
+    {
+     "type": "door",
+     "level": "ground",
+     "at": 7.9,
+     "width": 1.2,
+     "height": 3.1,
+     "leaf": "inward",
+     "transom": 0.65
+    },
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 1.7,
+     "width": 1.5,
+     "height": 2.5,
+     "sill": 0.6,
+     "lights": 2,
+     "bars": false
+    },
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 4.3,
+     "width": 1.5,
+     "height": 2.5,
+     "sill": 0.6,
+     "lights": 2,
+     "bars": false
+    }
+   ],
+   "parapet_steps": [
+    [
+     0,
+     0.7,
+     7.05
+    ],
+    [
+     3.5,
+     6.5,
+     7.55
+    ],
+    [
+     9.3,
+     10.0,
+     7.05
+    ]
+   ]
+  },
+  {
+   "id": "west",
+   "line": [
+    [
+     0,
+     0.33
+    ],
+    [
+     0,
+     13.54
+    ]
+   ],
+   "out": "-x",
+   "stone": true,
+   "face": "brick",
+   "top": 6.75,
+   "profile": [
+    [
+     -9,
+     -0.45,
+     0
+    ],
+    [
+     0.943,
+     -0.33,
+     0
+    ],
+    [
+     5.492,
+     -0.21000000000000002,
+     0
+    ]
+   ],
+   "ends": [
+    "front",
+    "back"
+   ],
+   "openings": [
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 3.27,
+     "width": 0.9,
+     "height": 1.5,
+     "sill": 1.9,
+     "lights": 2,
+     "bars": true
+    },
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 6.47,
+     "width": 0.9,
+     "height": 1.5,
+     "sill": 1.9,
+     "lights": 2,
+     "bars": true
+    }
+   ]
+  },
+  {
+   "id": "east",
+   "line": [
+    [
+     10.0,
+     0.33
+    ],
+    [
+     10.0,
+     13.54
+    ]
+   ],
+   "out": "+x",
+   "stone": true,
+   "face": "brick",
+   "top": 6.75,
+   "profile": [
+    [
+     -9,
+     -0.45,
+     0
+    ],
+    [
+     0.943,
+     -0.33,
+     0
+    ],
+    [
+     5.492,
+     -0.21000000000000002,
+     0
+    ]
+   ],
+   "ends": [
+    "front",
+    "back"
+   ],
+   "openings": [
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 4.67,
+     "width": 1.0,
+     "height": 2.1,
+     "sill": 0.8,
+     "lights": 2,
+     "bars": true
+    },
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 11.07,
+     "width": 1.0,
+     "height": 2.1,
+     "sill": 0.8,
+     "lights": 2,
+     "bars": true
+    }
+   ]
+  },
+  {
+   "id": "back",
+   "line": [
+    [
+     0,
+     14.0
+    ],
+    [
+     10.0,
+     14.0
+    ]
+   ],
+   "out": "+z",
+   "stone": true,
+   "face": "rubble",
+   "top": 6.4,
+   "profile": [
+    [
+     -9,
+     -0.5800000000000001,
+     0
+    ],
+    [
+     0.743,
+     -0.46,
+     0
+    ],
+    [
+     5.492,
+     -0.34,
+     0
+    ]
+   ],
+   "ends": [
+    null,
+    null
+   ],
+   "openings": [
+    {
+     "type": "door",
+     "level": "ground",
+     "at": 4.9,
+     "width": 0.95,
+     "height": 2.13,
+     "leaf": "inward",
+     "strapped": true
+    },
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 8.1,
+     "width": 0.9,
+     "height": 1.5,
+     "sill": 1.4,
+     "lights": 2,
+     "bars": true
+    }
+   ]
+  },
+  {
+   "id": "cross",
+   "line": [
+    [
+     0.33,
+     9.05
+    ],
+    [
+     9.67,
+     9.05
+    ]
+   ],
+   "out": "-z",
+   "partition": true,
+   "stone": true,
+   "face": "brick",
+   "level": "ground",
+   "bearing": true,
+   "thick": 0.33,
+   "top": 5.492,
+   "profile": [
+    [
+     -9,
+     -0.43000000000000005,
+     0.1
+    ],
+    [
+     0.743,
+     -0.33,
+     0
+    ],
+    [
+     5.192,
+     -0.33,
+     -0.12
+    ]
+   ],
+   "ends": [
+    "west",
+    "east"
+   ],
+   "openings": [
+    {
+     "type": "door",
+     "level": "ground",
+     "at": 0.67,
+     "width": 0.85,
+     "height": 2.13,
+     "leaf": "inward"
+    },
+    {
+     "type": "door",
+     "level": "ground",
+     "at": 4.57,
+     "width": 0.91,
+     "height": 2.13,
+     "leaf": "inward"
+    },
+    {
+     "type": "door",
+     "level": "ground",
+     "at": 6.87,
+     "width": 0.91,
+     "height": 2.13,
+     "leaf": "inward"
+    }
+   ]
+  },
+  {
+   "id": "spine",
+   "line": [
+    [
+     6.0,
+     9.38
+    ],
+    [
+     6.0,
+     13.54
+    ]
+   ],
+   "out": "-x",
+   "partition": true,
+   "stone": true,
+   "face": "brick",
+   "level": "ground",
+   "bearing": true,
+   "thick": 0.33,
+   "top": 5.492,
+   "profile": [
+    [
+     -9,
+     -0.43000000000000005,
+     0.2
+    ],
+    [
+     0.6,
+     -0.43000000000000005,
+     0.1
+    ],
+    [
+     0.943,
+     -0.33,
+     0
+    ]
+   ],
+   "ends": [
+    "cross",
+    "back"
+   ],
+   "openings": []
+  },
+  {
+   "id": "well",
+   "line": [
+    [
+     1.55,
+     9.38
+    ],
+    [
+     1.55,
+     13.54
+    ]
+   ],
+   "out": "-x",
+   "partition": true,
+   "stone": true,
+   "face": "brick",
+   "level": "ground",
+   "bearing": true,
+   "thick": 0.3,
+   "top": 1.2,
+   "profile": [
+    [
+     -9,
+     -0.3,
+     0
+    ],
+    [
+     0.943,
+     -0.2,
+     -0.1
+    ]
+   ],
+   "ends": [
+    "cross",
+    "back"
+   ],
+   "openings": [
+    {
+     "type": "door",
+     "level": "cellar",
+     "at": 3.62,
+     "width": 0.8,
+     "height": 2.0,
+     "leaf": "inward"
+    }
+   ]
+  },
+  {
+   "_doc": "the stair down | the clerks' room",
+   "id": "well_up",
+   "line": [
+    [
+     1.7,
+     9.38
+    ],
+    [
+     1.7,
+     13.54
+    ]
+   ],
+   "partition": true,
+   "level": "ground",
+   "bearing": false,
+   "gap": 0.15,
+   "inside": [
+    {
+     "side": "-",
+     "finish": "boards"
+    },
+    {
+     "side": "+",
+     "finish": "boards"
+    }
+   ],
+   "openings": []
+  },
+  {
+   "id": "vault_w",
+   "line": [
+    [
+     3.0,
+     9.38
+    ],
+    [
+     3.0,
+     13.54
+    ]
+   ],
+   "out": "-x",
+   "partition": true,
+   "stone": true,
+   "face": "brick",
+   "level": "ground",
+   "bearing": true,
+   "thick": 0.6,
+   "top": 0.6,
+   "profile": [
+    [
+     -9,
+     -0.6,
+     0
+    ]
+   ],
+   "ends": [
+    "cross",
+    "back"
+   ],
+   "openings": [
+    {
+     "type": "door",
+     "level": "cellar",
+     "at": 2.1,
+     "width": 0.95,
+     "height": 2.0,
+     "leaf": "inward",
+     "kind": "vault"
+    }
+   ]
+  }
+ ],
+ "floors": [
+  {
+   "id": "front",
+   "level": "ground",
+   "rect": [
+    0.33,
+    0.33,
+    9.67,
+    9.05
+   ],
+   "joists": "x",
+   "girders": [
+    3.3,
+    6.1
+   ],
+   "look": "wood:int_floor"
+  },
+  {
+   "id": "landing",
+   "level": "ground",
+   "rect": [
+    0.35,
+    9.38,
+    1.64,
+    10.1
+   ],
+   "joists": "x",
+   "girders": [],
+   "look": "wood:int_floor"
+  },
+  {
+   "id": "over_vault",
+   "level": "ground",
+   "rect": [
+    1.76,
+    9.38,
+    6.0,
+    13.54
+   ],
+   "joists": "x",
+   "girders": [],
+   "look": "wood:int_floor",
+   "joist": "close_joist"
+  },
+  {
+   "id": "office",
+   "level": "ground",
+   "rect": [
+    6.33,
+    9.38,
+    9.67,
+    13.54
+   ],
+   "joists": "x",
+   "girders": [],
+   "look": "wood:int_floor"
+  },
+  {
+   "id": "roof_front",
+   "level": "upper",
+   "rect": [
+    0.23,
+    0.23,
+    9.77,
+    9.215
+   ],
+   "joists": "x",
+   "girders": [
+    6.1
+   ],
+   "look": "wood:int_floor",
+   "joist": "roof_joist"
+  },
+  {
+   "id": "roof_back",
+   "level": "upper",
+   "rect": [
+    0.23,
+    9.215,
+    9.77,
+    13.64
+   ],
+   "joists": "x",
+   "girders": [
+    6.165
+   ],
+   "look": "wood:int_floor",
+   "joist": "roof_joist"
+  }
+ ],
+ "bank": {
+  "beams": [
+   {
+    "id": "counter",
+    "a": [
+     6.1,
+     0.23
+    ],
+    "b": [
+     6.1,
+     9.16
+    ],
+    "top": 5.492,
+    "posts": [
+     3.4,
+     6.3
+    ]
+   }
+  ],
+  "vault_roof": {
+   "rect": [
+    3.03,
+    9.5,
+    5.98,
+    13.42
+   ],
+   "from": 0.6,
+   "thick": 0.25
+  },
+  "cellar_flags": {
+   "rect": [
+    0.45,
+    9.48,
+    6.0,
+    13.42
+   ],
+   "top": -1.6
+  },
+  "counters": [
+   {
+    "id": "counter",
+    "line": [
+     [
+      5.6,
+      0.33
+     ],
+     [
+      5.6,
+      7.7
+     ]
+    ],
+    "wickets": [
+     2.67,
+     4.37,
+     5.97
+    ]
+   },
+   {
+    "id": "gate",
+    "line": [
+     [
+      5.6,
+      7.7
+     ],
+     [
+      5.6,
+      9.05
+     ]
+    ],
+    "gate": true
+   }
+  ],
+  "vault_door": {
+   "at": [
+    3.0,
+    11.48
+   ],
+   "face": "-x",
+   "y": -1.6
+  },
+  "door_x": 7.9,
+  "cellar_stair": {
+   "head": [
+    0.5,
+    10.1
+   ],
+   "dir": "-z",
+   "width": 0.95,
+   "risers": 14,
+   "going": 0.18
+  },
+  "stand_ins": [
+   {
+    "id": "writing_shelf",
+    "rect": [
+     9.28,
+     5.6,
+     9.66,
+     7.4
+    ],
+    "h": 1.1,
+    "wood": "dark_trim",
+    "level": "ground"
+   },
+   {
+    "id": "books_desk",
+    "rect": [
+     0.36,
+     5.8,
+     1.02,
+     7.6
+    ],
+    "h": 1.2,
+    "wood": "dark_trim",
+    "level": "ground"
+   },
+   {
+    "id": "safe",
+    "rect": [
+     0.5,
+     1.9,
+     1.24,
+     2.84
+    ],
+    "h": 1.85,
+    "wood": "dark_trim",
+    "level": "ground"
+   },
+   {
+    "id": "press_stand",
+    "rect": [
+     0.4,
+     4.4,
+     1.0,
+     5.1
+    ],
+    "h": 0.95,
+    "wood": "dark_trim",
+    "level": "ground"
+   }
+  ]
+ },
+ "cellar": {
+  "rect": [
+   0.33,
+   9.38,
+   6.0,
+   13.54
+  ],
+  "floor": -1.6,
+  "stair": {
+   "head": [
+    0.5,
+    10.1
+   ],
+   "dir": "-z",
+   "width": 0.95,
+   "risers": 14,
+   "going": 0.18,
+   "rail": "none"
+  },
+  "_doc": "valley.json has it at world x 44-50, 7-13 m back, 2.5 m under the floor; here x 42.3-48.0, 9.4-13.5 m back, 2.8 m under: the ground floor's cross wall and spine run down as its walls"
+ },
+ "stairs": [
+  {
+   "id": "front",
+   "head": [
+    6.7,
+    -2.4
+   ],
+   "dir": "+z",
+   "width": 2.4,
+   "from": 0.0,
+   "to": "ground",
+   "risers": 6,
+   "going": 0.3,
+   "wood": "stone",
+   "stoop": [
+    6.7,
+    -2.4,
+    9.1,
+    0.0
+   ]
+  },
+  {
+   "id": "walk_w",
+   "head": [
+    0,
+    -2.4
+   ],
+   "dir": "+z",
+   "width": 1.0,
+   "from": 0.0,
+   "to": "ground",
+   "risers": 1,
+   "going": 0.3,
+   "wood": "stone",
+   "stoop": [
+    0.0,
+    -2.4,
+    6.7,
+    0.0
+   ]
+  },
+  {
+   "id": "walk_e",
+   "head": [
+    0,
+    -2.4
+   ],
+   "dir": "+z",
+   "width": 1.0,
+   "from": 0.0,
+   "to": "ground",
+   "risers": 1,
+   "going": 0.3,
+   "wood": "stone",
+   "stoop": [
+    9.1,
+    -2.4,
+    10.0,
+    0.0
+   ]
+  },
+  {
+   "_doc": "the back door: a stoop and eight risers down to the yard, the ground 0.52 m under the street edge's",
+   "id": "yard",
+   "head": [
+    4.3,
+    15.2
+   ],
+   "dir": "-z",
+   "width": 1.2,
+   "from": -0.54,
+   "to": "ground",
+   "risers": 9,
+   "going": 0.26,
+   "wood": "stone",
+   "stoop": [
+    4.3,
+    14.0,
+    5.5,
+    15.2
+   ]
+  }
+ ],
+ "rooms": [
+  {
+   "id": "lobby",
+   "level": "ground",
+   "rect": [
+    5.949999999999999,
+    0.33,
+    9.67,
+    9.05
+   ],
+   "use": "the public's side: a long aisle past three wickets, the bench along the east wall, the stove"
+  },
+  {
+   "id": "counting",
+   "level": "ground",
+   "rect": [
+    0.33,
+    0.33,
+    5.25,
+    9.05
+   ],
+   "use": "the counting room in the front windows: the long counter's back, the day safe on show, the bookkeeper's desk"
+  },
+  {
+   "id": "well",
+   "level": "ground",
+   "rect": [
+    0.33,
+    9.38,
+    1.55,
+    13.54
+   ],
+   "use": "the stair down to the vault, behind its own door"
+  },
+  {
+   "id": "back_room",
+   "level": "ground",
+   "rect": [
+    1.76,
+    9.38,
+    6.0,
+    13.54
+   ],
+   "use": "the clerks' room: coats, the wash-stand, coal, the barred door to the yard"
+  },
+  {
+   "id": "cashier",
+   "level": "ground",
+   "rect": [
+    6.33,
+    9.38,
+    9.67,
+    13.54
+   ],
+   "use": "the cashier's office at the aisle's end: the door every borrower walks to"
+  },
+  {
+   "id": "ante",
+   "level": "cellar",
+   "rect": [
+    1.85,
+    9.38,
+    3.0,
+    13.54
+   ],
+   "use": "the lamp-lit space before the vault's door"
+  },
+  {
+   "id": "vault",
+   "level": "cellar",
+   "rect": [
+    3.6,
+    9.38,
+    6.0,
+    13.54
+   ],
+   "use": "the vault: the payroll and the Baron's boxes; its south wall is the building's back wall"
+  }
+ ],
+ "use_points": [
+  {
+   "id": "teller_1",
+   "use": "work",
+   "who": "teller",
+   "at": [
+    4.8,
+    1.2,
+    3.0
+   ],
+   "look": [
+    7.0,
+    3.0
+   ]
+  },
+  {
+   "id": "teller_2",
+   "use": "work",
+   "who": "teller",
+   "at": [
+    4.8,
+    1.2,
+    4.7
+   ],
+   "look": [
+    7.0,
+    4.7
+   ]
+  },
+  {
+   "id": "customer_1",
+   "use": "wait",
+   "who": "townsman",
+   "at": [
+    6.7,
+    1.2,
+    3.0
+   ],
+   "look": [
+    5.0,
+    3.0
+   ]
+  },
+  {
+   "id": "customer_2",
+   "use": "wait",
+   "who": "townsman",
+   "at": [
+    6.7,
+    1.2,
+    4.7
+   ],
+   "look": [
+    5.0,
+    4.7
+   ]
+  },
+  {
+   "id": "books",
+   "use": "work",
+   "who": "bookkeeper",
+   "at": [
+    1.4,
+    1.2,
+    6.8
+   ],
+   "look": [
+    0.4,
+    6.8
+   ]
+  },
+  {
+   "id": "cashier_desk",
+   "use": "work",
+   "who": "cashier",
+   "at": [
+    7.5,
+    1.2,
+    11.0
+   ],
+   "look": [
+    9.0,
+    11.0
+   ]
+  },
+  {
+   "id": "clerks",
+   "use": "stand",
+   "who": "clerk",
+   "at": [
+    3.8,
+    1.2,
+    11.4
+   ],
+   "look": [
+    4.9,
+    13.4
+   ]
+  },
+  {
+   "id": "well",
+   "use": "stand",
+   "who": "cashier",
+   "at": [
+    1.0,
+    1.2,
+    9.76
+   ],
+   "look": [
+    1.0,
+    11.0
+   ]
+  },
+  {
+   "id": "ante",
+   "use": "stand",
+   "who": "cashier",
+   "at": [
+    2.4,
+    -1.52,
+    11.9
+   ],
+   "look": [
+    3.2,
+    11.48
+   ]
+  },
+  {
+   "id": "vault_in",
+   "use": "work",
+   "who": "cashier",
+   "at": [
+    4.7,
+    -1.52,
+    11.4
+   ],
+   "look": [
+    5.8,
+    11.4
+   ]
+  }
+ ],
+ "lamps": {
+  "kit": [
+   {
+    "room": "lobby",
+    "kit": "reflector_lamp",
+    "wall": "east",
+    "level": "ground",
+    "at": 2.2,
+    "height": 1.6,
+    "energy": 1.2,
+    "lit": [
+     16,
+     20
+    ]
+   },
+   {
+    "room": "lobby",
+    "kit": "reflector_lamp",
+    "wall": "east",
+    "level": "ground",
+    "at": 7.0,
+    "height": 1.6,
+    "energy": 1.2,
+    "lit": [
+     16,
+     20
+    ]
+   },
+   {
+    "room": "counting",
+    "kit": "reflector_lamp",
+    "wall": "west",
+    "level": "ground",
+    "at": 1.8,
+    "height": 1.6,
+    "energy": 1.2,
+    "lit": [
+     16,
+     20
+    ]
+   },
+   {
+    "room": "counting",
+    "kit": "reflector_lamp",
+    "wall": "west",
+    "level": "ground",
+    "at": 5.0,
+    "height": 1.6,
+    "energy": 1.2,
+    "lit": [
+     16,
+     7
+    ],
+    "shadows": true,
+    "_doc": "over the day safe, all night"
+   },
+   {
+    "room": "cashier",
+    "kit": "reflector_lamp",
+    "wall": "east",
+    "level": "ground",
+    "at": 9.6,
+    "height": 1.6,
+    "energy": 1.2,
+    "lit": [
+     16,
+     20
+    ]
+   },
+   {
+    "room": "back_room",
+    "kit": "reflector_lamp",
+    "wall": "spine",
+    "level": "ground",
+    "at": 1.0,
+    "height": 1.6,
+    "energy": 1.2,
+    "lit": [
+     16,
+     20
+    ],
+    "side": "-"
+   }
+  ]
+ },
+ "views": {
+  "sight": [
+   7.9,
+   1.65,
+   -6.0
+  ]
+ }
+}
