@@ -61,7 +61,7 @@ var density := 16.0
 var quality := 1
 var subdiv := 2
 var pan_secs := 10.0
-var hole_gain := 14.0
+var hole_gain := 5.0
 var warm := 10  # frames drawn before a picture (the probes, the shadows, the voxels' light, TAA)
 var hour := -1.0
 var hero_hour := -1.0
@@ -239,6 +239,10 @@ func _settle(frames := 30) -> void:
 		await load("res://src/render/room_light.gd").settle(self)
 	else:
 		_hide_spots()
+	if not _shutters.is_empty():
+		# (RoomLight isn't told of boards over a window: left to itself its sky and sun spots glow on through them.)
+		rl.set_process(false)
+		_hide_spots()
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	for i in warm:
 		await process_frame
@@ -376,8 +380,8 @@ func _proxy_tree(lm_density: bool) -> Node3D:
 			if m.broken or m.consumed or m.kind == &"glass":
 				continue
 			var xf: Transform3D = inv * m.global_transform
-			if not box.has_point(xf.origin):
-				continue
+			if not box.has_point(xf.origin) or xf.origin.y < room.position.y - 0.5:
+				continue  # (the cellar's lights and boards don't reach the room: left out of the bake and the voxels)
 			var near: bool = room.grow(0.15).intersects(xf * AABB(-m.size * 0.5, m.size))
 			var d := (density if st == b else 8.0) if near else 2.0
 			var key := [m.size.snappedf(0.001), d]
@@ -504,7 +508,7 @@ func _bake() -> void:
 		var inv := b.global_transform.affine_inverse()
 		var lamps := 0
 		for l in b.find_children("*", "OilLamp", true, false):
-			if not l.shines():
+			if not l.shines() or (inv * l.global_position).y < room.position.y - 0.5:
 				continue
 			var src := l._light as OmniLight3D
 			var o := OmniLight3D.new()
@@ -539,7 +543,7 @@ func _bake() -> void:
 		top.free()
 		t0 = Time.get_ticks_msec()
 		var said: Array = []
-		OS.execute(OS.get_executable_path(), ["--path", bake_dir, "--editor", "--rendering-driver", "vulkan"], said, true)
+		OS.execute("timeout", ["1500", OS.get_executable_path(), "--path", bake_dir, "--editor", "--rendering-driver", "vulkan"], said, true)
 		for l in String(said[0]).split("\n"):
 			if l.contains("BAKER") or l.contains("lightmap"):
 				say(l)
@@ -801,6 +805,7 @@ func _hero() -> void:
 	for s: Node in _shutters:
 		s.queue_free()
 	_shutters.clear()
+	_muted = true  # (so A's next turn starts RoomLight again)
 	for o: Dictionary in rl.openings_of(b):
 		if o.has("area_was"):
 			o["area"] = o.area_was
@@ -844,13 +849,13 @@ func _hole_shafts(spots: Array[Vector2], wf: Dictionary, sun: Vector3) -> void:
 		if from == Vector3.ZERO:
 			continue
 		through += 1
-		var u := l.cross(Vector3.UP).normalized() * 0.03
-		var v := l.cross(u).normalized() * 0.03
+		var u := l.cross(Vector3.UP).normalized() * 0.036
+		var v := l.cross(u).normalized() * 0.036
 		boxes.append({"a": from - (u + v) * 0.5, "u": u, "v": v, "e": (hit.position as Vector3) - from, "kind": &"hole"})
 		var d := Decal.new()
 		d.texture_emission = disc
 		d.texture_albedo = null
-		d.size = Vector3(0.05, 0.3, 0.05)
+		d.size = Vector3(0.065, 0.3, 0.065)
 		var c: Color = RoomLight.drawn_albedo(hit.collider, hit.normal) if hit.collider is Node else Color(0.3, 0.25, 0.2)
 		d.modulate = Color(c.r, c.g, c.b).linear_to_srgb()
 		d.emission_energy = clock.sun.light_energy * 1.0
@@ -870,15 +875,16 @@ func _hole_shafts(spots: Array[Vector2], wf: Dictionary, sun: Vector3) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = SunShafts.SHAFT_SHADER
 	var tn: Variant = SunShafts.tune()
-	var c: Color = clock.sun.light_color.srgb_to_linear() * clock.sun.light_energy
+	# The sun's colour, warmed as the room's own shafts are by its sunlit boards (the bible: gold, never white).
+	var c: Color = clock.sun.light_color.srgb_to_linear() * Color(1.0, 0.8, 0.52) * clock.sun.light_energy
 	mat.set_shader_parameter(&"sun_light", Vector3(c.r, c.g, c.b))
 	mat.set_shader_parameter(&"sun_dir", l)
 	# A pencil of light crosses only centimetres of air: gunsmoke and shaken dust, thicker than the room's.
 	mat.set_shader_parameter(&"gain", hole_gain * maxf(h.dust if h else 0.5, 0.3))
 	mat.set_shader_parameter(&"phase_g", tn.phase_g)
 	mat.set_shader_parameter(&"phase_share", tn.phase_share)
-	mat.set_shader_parameter(&"edge_soft", 0.006)
-	mat.set_shader_parameter(&"penumbra", 0.0015)
+	mat.set_shader_parameter(&"edge_soft", 0.013)
+	mat.set_shader_parameter(&"penumbra", 0.002)
 	mat.set_shader_parameter(&"fade_in", 0.05)
 	mat.set_shader_parameter(&"extinction", 0.06)
 	mat.set_shader_parameter(&"clump_scale", tn.clump_scale)
