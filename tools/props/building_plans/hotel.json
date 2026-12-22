@@ -3867,16 +3867,11 @@
      "id": "warming_pan",
      "kit": "warming_pan",
      "job": "with the linen till winter",
-     "qty": 1,
-     "place": "on the floor under the linen press",
+     "qty": 0,
+     "place": "hung by its handle beside the linen press, when the press is up",
      "source": [
       "met_warmer"
-     ],
-     "at": [
-      12.4,
-      20.6
-     ],
-     "facing": 90
+     ]
     }
    ]
   },

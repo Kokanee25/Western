@@ -3,7 +3,7 @@
 Sean's extras for the hotel (master chat, 2026-12-22), made by ChatGPT and handed over on `chatgpt/hotel-day11` to
 `chatgpt/hotel-day29` (the commits reviewed: `refs.json`): 59 props. Reviewed by the standing rule (#2030;
 `docs/briefs/chatgpt-assets.md`; the import checklist at the end of `docs/briefs/buildings/hotel-chatgpt.md`).
-Day 31 (kitchen things) was pushed after the import had begun: it waits for a follow-up. There is no day 30.
+Days 30 on were pushed after the import had begun (2026-12-22, 15:24 UTC): they wait for a follow-up.
 
 Nothing on those branches is merged: they hold the .blend files, LOD1s, normal maps and previews, so keep them. This brings in
 what passed: each model's shapes, its two maps at the size the game draws, and a kit file written from its named pieces.
@@ -90,8 +90,8 @@ The four fixes are on the plan with their notes (`fix`: listed, but in no day of
 
 What we changed: `parlour_mantel` is moved to stand on the floor and has our own iron summer front in its opening (the hotel has no
 chimney there); heavy hollow things weigh what they should (`solid`); a few boxes reach the floor or each other so nothing hangs
-on air (`props.py`). `sewing_case`, `door_furniture` have a kit file and no place yet: which room is the held woman's is Sean's,
-and our doors don't take plates yet. The annunciator's pointers don't turn yet.
+on air (`props.py`). `sewing_case`, `door_furniture` and `warming_pan` have a kit file and no place yet: which room is the held
+woman's is Sean's, our doors don't take plates yet, and the pan hangs by a linen press that isn't up. The annunciator's pointers don't turn yet.
 
 Against 1882: every prop has a period source in the plan (`hotel-plan.md`, "Sources"). The piano (1853), wine cooler and inkstand
 (1830s) are old pieces, accepted as second-hand. Texts to check: the tariff's $3.00 a day and baths 50 cents.
@@ -108,7 +108,7 @@ container, 2026-12-22; its limit 4,096 MB; readings move by about 5 MB):
 | and nine lobby and hall pieces | 3,529 MB | 4,106 MB |
 | and the stair's runner | 3,532 MB | 4,116 MB |
 
-So main has no room left, and the other 158 places stand in `experiments/building_lab/hotel/dressing.json` as `waiting`.
+So main has no room left, and the other 157 places stand in `experiments/building_lab/hotel/dressing.json` as `waiting`.
 `live.json` names what's built: add an entry's id, run `places.py` and `make_spec.py`, and it's in the hotel.
 
 What makes room: each copy of a mesh-drawn prop keeps its own merged mesh (`memory.gd`: a dining chair 763 KB, 54 KB a member against
@@ -142,3 +142,19 @@ and lamps, the mantel's group, the annunciator and the tariff. What it found, an
 | Mirrors black | art's (the probe) | said in the lane's file |
 | No chandeliers by day; the clocks an hour apart | the pictures' own | drawn in both; one night hour for all |
 
+**Round 2 (blind, a fresh critic; the last): FAIL.** Parlour 6.5, lobby 4.5, dining room 5, stair hall 6.5, suite 6, bath 4. Round 1's faults
+that were ours didn't come back, but for the silver. Best: the suite's bed with its stands and green lamps, the fireplace group, the
+tariff and the call board, then the stair's runner. No third round (the rule is two): it went to Sean with these left.
+
+| Fault | Whose | What next |
+| --- | --- | --- |
+| Silver and bronze matt grey by day (they read as metal by lamplight) | the room's light, most likely: one dim reflection probe for the whole house | art's, with the black mirrors; its maps already carry what they can |
+| Tablecloths smeared, creases like tiles | part A's (`dining_table_6`) | part A's review |
+| The lobby's settee unfinished | already in the game | the prop lab's |
+| The key rack with no back or keys, over a picture frame and the post | part A's | part A's review; the keys are one of our four fixes |
+| The bath: its lining as brown as its case, no taps or waste | ChatGPT's | a note to ChatGPT; no taps is right for a tub filled by pail |
+| The warming pan flat on the bath's floor | ours | taken off the floor till the linen press is up to hang it by |
+| Goblet stems lost on the cloth; the cruets look empty | ChatGPT's (the cruets), the glass look (the stems) | a note to ChatGPT; the glass is art's |
+| Wood grain coarse on the tall clock, piano, chairs and desk, ragged at the mouldings | ChatGPT's maps | a note to ChatGPT, for all its carved pieces |
+| Suite curtains flat against the light | ChatGPT's, suspected | look again when they're live |
+| The armchair's square back leg | part A's | part A's review |

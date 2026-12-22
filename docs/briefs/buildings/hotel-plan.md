@@ -602,7 +602,7 @@ the bath room: a tin tub, water carried up the back stair; the linen press
 | linen | linen | 62 x 40 x 16 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | on the shelf | in the kit (`linen_pile`, in_game; barber) | 1 members, canvas (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
 | towel | towels | the kit's | the kit's | the kit's (the building's wear layers age it) | 2 | by the tub | in the kit (`hand_towel`, kit only; barber, doctor) | as its kit file says (members) |  |
 | pails | the water carried up | the kit's | the kit's | the kit's (the building's wear layers age it) | 2 | by the tub | in the kit (`tin_pail`, kit only; store, undertaker) | a loose rigid prop (LooseProp): knocked about, dented, not broken |  |
-| warming_pan | with the linen till winter | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | (12.4, 20.6), facing 90: on the floor under the linen press | in the kit (`warming_pan`, in_game; placed nowhere yet) | a loose rigid prop (LooseProp): knocked about, dented, not broken | [met_warmer] |
+| warming_pan | with the linen till winter | the kit's | the kit's | the kit's (the building's wear layers age it) | 0 | hung by its handle beside the linen press, when the press is up | in the kit (`warming_pan`, in_game; placed nowhere yet) | a loose rigid prop (LooseProp): knocked about, dented, not broken | [met_warmer] |
 
 ### corridor
 
@@ -654,7 +654,7 @@ room 12, over the range: warm and cheap
 | chair | a chair | 44 x 44 x 92 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | by the bed | in the kit (`chair`, in_game; barber, farmhouse, harlan_cabin, hotel, saloon, saloon_b, store, undertaker) | 9 members, oak (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
 | pegs | pegs | 98 x 20 x 115 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | behind the door | in the kit (`coat_pegs`, kit only; barber, hotel, line_shack, saloon_b, undertaker) | 8 members, weathered_pine (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
 
-**In all:** 476 things from the kit, 101 new (25 new kit files: `call_bell`, `candelabrum`, `carved_bedstead`, `centre_table_marble`, `chandelier_4`, `cottage_bedstead`, `dining_table_6`, `door_number`, `floral_centrepiece`, `hall_stand`, `hotel_desk`, `hotel_range`, `hotel_register`, `key_board`, `marble_dresser`, `marble_washstand`, `newel_lamp`, `parlour_armchair`, `parlour_sofa`, `pier_mirror`, `place_setting`, `room_key`, `sideboard`, `wardrobe`, `writing_table`).
+**In all:** 475 things from the kit, 101 new (25 new kit files: `call_bell`, `candelabrum`, `carved_bedstead`, `centre_table_marble`, `chandelier_4`, `cottage_bedstead`, `dining_table_6`, `door_number`, `floral_centrepiece`, `hall_stand`, `hotel_desk`, `hotel_range`, `hotel_register`, `key_board`, `marble_dresser`, `marble_washstand`, `newel_lamp`, `parlour_armchair`, `parlour_sofa`, `pier_mirror`, `place_setting`, `room_key`, `sideboard`, `wardrobe`, `writing_table`).
 
 ## The light, room by room (what the plan gives the shared rig)
 

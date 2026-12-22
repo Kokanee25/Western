@@ -178,7 +178,7 @@ ROOMS = {
     ],
     "bath": [
         ("tub", "copper_bath", "the hot baths", ["kochs1888"], "along the wall, clear of the door", [("tub", "copper_bath", (11.75, UP, 19.28), 0)]),
-        ("warming_pan", "warming_pan", "with the linen till winter", ["met_warmer"], "on the floor under the linen press", [("warming_pan", "warming_pan", (12.4, UP, 20.6), 90)]),
+        ("warming_pan", "warming_pan", "with the linen till winter", ["met_warmer"], "hung by its handle beside the linen press, when the press is up", []),
     ],
     "back_hall": [
         ("polish", "polish_box", "the boots are blacked here before breakfast", ["bootbox"], "by the boots at the yard door", [("polish", "polish_box", (12.45, 0, 21.5), 270)]),

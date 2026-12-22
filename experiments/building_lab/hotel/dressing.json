@@ -1982,17 +1982,6 @@
 				],
 				"facing": 0,
 				"use": "the hot baths"
-			},
-			{
-				"id": "warming_pan",
-				"kit": "warming_pan",
-				"at": [
-					12.4,
-					4.115,
-					20.6
-				],
-				"facing": 90,
-				"use": "with the linen till winter"
 			}
 		],
 		"back_hall": [
