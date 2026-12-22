@@ -64,9 +64,10 @@ extends Resource
 
 ## Saloon B at night with 12 men more (perf_bench `--scene=night --townsfolk=12 --band=near --gate`, the
 ## nightly's `saloon_b` leg): the most its rows may read, ms at Sean's core, by the least of the bench's
-## windows and this machine's speed (`machine_scale`). Not the budgets: what #2145 left (4.9-5.4 and 4.2-4.6 so
-## read; before it 5.8-6.8 and 7.5-8.8) with a little over, so a change that brings the waste back fails.
-@export var saloon_night_gate := {&"people": 5.7, &"else": 5.6}
+## windows and this machine's speed (`machine_scale`). Not the budgets, and set for GitHub's runner, where the gate
+## runs: it read 3.05 and 2.35 as #2145 left it (2026-12-22, probe 1,155 us); main before cost 1.2x the people and
+## 1.8x the "else" beside it. Another machine reads otherwise (#2145's container, probe 875 us: 4.9 and 4.0).
+@export var saloon_night_gate := {&"people": 3.6, &"else": 3.2}
 
 static var _machine := 0.0
 
