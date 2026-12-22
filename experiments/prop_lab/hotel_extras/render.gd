@@ -5,7 +5,8 @@ extends SceneTree
 ## models from ChatGPT's folders (DIR/hotel_dayN/<id>/<id>.glb), so each room reads whole. Untyped where it names game classes.
 ##
 ##   xvfb-run -a godot --path . --rendering-driver vulkan -s res://experiments/prop_lab/hotel_extras/render.gd -- \
-##       --out=DIR [--views=a,b] [--day|--night] [--size=1280x720] [--extra=DIR]
+##       --out=DIR --region=hotel,15 [--views=a,b] [--day|--night] [--size=1280x720] [--extra=DIR]
+## (~20 min to build under lavapipe, then ~1.5 min a view; 15 m of town is all an indoor view needs.)
 
 const UP := 4.865
 const G := 0.75
@@ -17,6 +18,7 @@ const VIEWS := {
 	"palm_tea": [Vector3(4.0, G + 1.6, 6.4), Vector3(6.4, G + 0.8, 1.6), 62.0],
 	"lobby": [Vector3(13.6, G + 1.65, 1.6), Vector3(10.6, G + 0.8, 6.8), 62.0],
 	"desk_wall": [Vector3(13.2, G + 1.65, 6.6), Vector3(17.6, G + 1.4, 4.0), 60.0],
+	"tariff": [Vector3(15.7, G + 1.6, 6.3), Vector3(17.6, G + 1.65, 4.9), 60.0],
 	"dining": [Vector3(0.7, G + 1.75, 9.1), Vector3(6.4, G + 0.6, 12.8), 68.0],
 	"table_close": [Vector3(3.9, G + 1.45, 9.6), Vector3(2.3, G + 0.8, 10.55), 58.0],
 	"china": [Vector3(6.9, G + 1.6, 12.1), Vector3(9.6, G + 1.05, 13.1), 60.0],
@@ -25,7 +27,7 @@ const VIEWS := {
 	"suite_window": [Vector3(12.6, UP + 1.65, 5.4), Vector3(13.7, UP + 1.3, 0.3), 66.0],
 	"suite_bed": [Vector3(8.6, UP + 1.7, 2.0), Vector3(10.0, UP + 0.6, 5.6), 66.0],
 	"suite_wash": [Vector3(10.8, UP + 1.65, 3.6), Vector3(9.2, UP + 0.9, 0.6), 66.0],
-	"bath": [Vector3(12.2, UP + 1.7, 22.1), Vector3(10.4, UP + 0.3, 20.2), 68.0],
+	"bath": [Vector3(12.2, UP + 1.7, 22.0), Vector3(10.4, UP + 0.3, 20.2), 68.0],
 }
 ## Part A's pieces: [id, day folder, x, y over the ground floor, z, facing].
 const EXTRA := [

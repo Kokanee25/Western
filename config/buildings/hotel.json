@@ -5926,11 +5926,8 @@
 					"facing": 90,
 					"use": "a lodger's trunk"
 				}
-			]
-		},
-		"waiting": {
-			"_doc": "#2178: ChatGPT's extras at their plan's places, not built: the valley has no memory to spare for them (experiments/prop_lab/hotel_extras/README.md \"The cost\"), and the things on part A's furniture (#2178) stand at its tops' heights. Written by places.py there; its render.gd draws them. Move one into `batches` by its id in live.json.",
-			"office": [
+			],
+			"extras": [
 				{
 					"id": "iron_safe",
 					"kit": "hotel_safe",
@@ -5941,9 +5938,7 @@
 					],
 					"facing": 0,
 					"use": "the house's money and the guests' valuables"
-				}
-			],
-			"lobby": [
+				},
 				{
 					"id": "tariff",
 					"kit": "hotel_tariff",
@@ -5965,17 +5960,6 @@
 					],
 					"facing": 0,
 					"use": "the rooms' bell pulls: which room wants the maid"
-				},
-				{
-					"id": "ore_case",
-					"kit": "ore_cabinet",
-					"at": [
-						11.5,
-						0,
-						6.4
-					],
-					"facing": 0,
-					"use": "the Baron's advertisement: ore from the district's mines"
 				},
 				{
 					"id": "bag",
@@ -6031,6 +6015,55 @@
 					],
 					"facing": 0,
 					"use": "for the chewers"
+				},
+				{
+					"id": "tall_clock",
+					"kit": "tall_clock",
+					"at": [
+						9.96,
+						0,
+						11.4
+					],
+					"facing": 90,
+					"use": "strikes the hours for the whole house"
+				},
+				{
+					"id": "runner",
+					"kit": "stair_runner_step",
+					"at": [
+						13.41,
+						0.187,
+						8.94
+					],
+					"facing": 180,
+					"use": "the grand stair's red runner (CANON H13), a step at a time so each goes with its tread",
+					"row": {
+						"kits": [
+							"stair_runner_step"
+						],
+						"count": 12,
+						"step": [
+							0,
+							0.187,
+							0.25
+						]
+					}
+				}
+			]
+		},
+		"waiting": {
+			"_doc": "#2178: ChatGPT's extras at their plan's places, not built: the valley has no memory to spare for them (experiments/prop_lab/hotel_extras/README.md \"The cost\"), and the things on part A's furniture (#2178) stand at its tops' heights. Written by places.py there; its render.gd draws them. Move one into `batches` by its id in live.json.",
+			"lobby": [
+				{
+					"id": "ore_case",
+					"kit": "ore_cabinet",
+					"at": [
+						11.5,
+						0,
+						6.4
+					],
+					"facing": 0,
+					"use": "the Baron's advertisement: ore from the district's mines"
 				}
 			],
 			"parlour": [
@@ -7586,41 +7619,6 @@
 					],
 					"facing": 270,
 					"use": "the good china itself"
-				}
-			],
-			"grand_hall": [
-				{
-					"id": "tall_clock",
-					"kit": "tall_clock",
-					"at": [
-						9.96,
-						0,
-						11.4
-					],
-					"facing": 90,
-					"use": "strikes the hours for the whole house"
-				},
-				{
-					"id": "runner",
-					"kit": "stair_runner_step",
-					"at": [
-						13.41,
-						0.187,
-						8.94
-					],
-					"facing": 180,
-					"use": "the grand stair's red runner (CANON H13), a step at a time so each goes with its tread",
-					"row": {
-						"kits": [
-							"stair_runner_step"
-						],
-						"count": 12,
-						"step": [
-							0,
-							0.187,
-							0.25
-						]
-					}
 				}
 			],
 			"suite_parlour": [

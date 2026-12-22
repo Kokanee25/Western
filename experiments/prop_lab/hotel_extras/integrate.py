@@ -292,7 +292,7 @@ detect_3d/compress_to=0
 """
 
 
-METAL = 203  # the most a kit metal is (metal.py's 0.8): a room with little to mirror draws a purer one black
+METAL = 159  # the most a map's metal is (0.62, the kit's stoves and lanterns): the hotel's probe is cast once, dark, so a purer metal mirrors black
 
 
 def map_at(png: bytes, side: int, metal_cap=False) -> bytes:

@@ -1,5 +1,5 @@
 {
-  "_doc": "The house's tariff and rules, printed and framed under glass on the lobby's wall: the day, the week, meals, baths. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day11), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "_doc": "The house's rates, gilded on the back of black glass in a walnut frame on the lobby's wall: room and board by the day, hot baths. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day11), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
   "id": "hotel_tariff",
   "kind": "members",
   "in_game": true,
@@ -62,7 +62,6 @@
         0.018
       ],
       "wood": "glass",
-      "look": "glass:pane",
       "draw": {
         "shape": "mesh",
         "model": "hotel_tariff",

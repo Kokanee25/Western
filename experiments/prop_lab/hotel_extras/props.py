@@ -35,8 +35,8 @@ def glass(kid, day, doc, mass, breaks, src=None, **kw):
 members("hotel_safe", 11, "The office's iron safe, 26 1/2 in wide and 38 in high on casters, painted black with a gilt line: the money and the guests' valuables. A shell of iron plate, its door on outside pins with a dial and a lever, two shelves and a drawer inside. Iron: it's knocked and thrown, not cracked. Shut (its door doesn't open yet).", "iron",
         [("casters", "leg", {"solid": 0.05}), ("shell", "base", {"solid": 0.05}), ("cap", "top"), ("door", "panel", {"solid": 0.45})],
         on={"dial": "door", "lever": "door", "hinge_leaves": "door", "hinge_pins": "door"})
-members("hotel_tariff", 11, "The house's tariff and rules, printed and framed under glass on the lobby's wall: the day, the week, meals, baths.", "walnut",
-        [("backing", "panel", {"wood": "framing"}), ("stile_.", "frame"), ("rail_.", "frame"), ("glass", "glass", GLASS)],
+members("hotel_tariff", 11, "The house's rates, gilded on the back of black glass in a walnut frame on the lobby's wall: room and board by the day, hot baths.", "walnut",
+        [("backing", "panel", {"wood": "framing"}), ("stile_.", "frame"), ("rail_.", "frame"), ("glass", "glass", {"wood": "glass"})],
         nails=[[-0.2, 0.2, None], [0.2, 0.2, None]])
 members("service_annunciator", 19, "The bell annunciator behind the desk, worked by pull wires (Ostrander 1882): fifteen numbered pointers, one a room, each turned when that room's cord is pulled, a 6 in gong over them; a walnut case, glazed. Its bell and pointers don't work yet.", "walnut",
         [("back", "panel"), ("face", "panel"), ("stile_.", "frame"), ("rail_.", "frame"), ("head", "top"), ("glass", "glass", GLASS)],
