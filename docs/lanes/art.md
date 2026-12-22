@@ -51,6 +51,9 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   plan `first_house`, 16 new props; the row's house types are in the README. Waits on Sean's sheet (#2199: layout, family, quirks);
   then the picked spec goes to `config/buildings/` and on its lot. Traps: nothing rests on an upstairs partition; windows over
   windows need `frame.stacked`; a stair at right angles to the joists hangs on studs, not its head.
+- **The blacksmith & farrier** (#2188, lot 15; `blacksmith/` README): research, three layouts in the lab, the plan and ChatGPT package
+  done; waits on Sean's pick, then its own spec and the lot. Any of them needs ~25 MB and its props; the valley has ~11 MB left. Traps: an earth
+  floor has no member under it (a partition or a log wall's leaf there needs a girder or the buck); a partition stops 0.27 m under `levels.upper.top`.
 - **The livery** (#2189; `livery/` README): three layouts, plan and package made, waiting on Sean's pick (#2197); placing it needs 32-40 MB found
   first (#2121). Its barn builder (`livery_barn.gd`) is lab only until then.
 - **Stone and lime from scans** (#928, #1522; LAYOUT "Stone and lime"): S1, PL1 new/few/old, PL2 new/few approved; PL2 old after
