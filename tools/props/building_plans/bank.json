@@ -1,0 +1,1291 @@
+{
+ "_doc": "The bank's building plan (#2187): written on layout A of experiments/building_lab/bank/ (Sean hasn't picked yet; the set list serves all three, the places are A's). Every size from the sources named; what no source gives is marked PROPOSED.",
+ "id": "bank",
+ "title": "The Bank",
+ "issue": "#2187",
+ "spec": "experiments/building_lab/bank/layout_a.json",
+ "chatgpt_setting": "The bank, Main Street, a Colorado silver town, 1882: three years old, the best brick in town on a cut-stone base, built to look as if it will never close. The Baron owns most of it and the mines' payroll passes through it. Dark varnished wood, polished brass, black iron with a gilt line; everything heavy came out on the railroad. Kerosene, never gas. Clean: swept every morning before ten.",
+ "identity": {
+  "keeper": "the cashier, who runs it for the owners (name open); two tellers or one and a clerk, a bookkeeper, a porter",
+  "trade": "the mines' payroll, deposits, and notes on the creek's ground",
+  "grade": "the best in town after the hotel: money spent where it shows (the front, the counter, the vault door), saved at the back",
+  "built": "about 1879 (proposed)",
+  "now": 1882,
+  "canon": [
+   "V3: 'the brick bank' on Main Street's south side; brick on a stone base up granite steps (#700, Sean).",
+   "T8: the mine's payroll comes on Thursday's train."
+  ],
+  "proposed": [
+   "The Baron's two-thirds share of the bank (people.json, #1438): nothing here depends on it.",
+   "The vault cellar under the back half (config/valley.json, #737): layout B has it, A and C don't.",
+   "A rubble back wall behind a brick front: it settles the missions' 'weaker rubble back wall' against valley.json's brick."
+  ]
+ },
+ "building": {
+  "lot": "lot `bank` in config/valley.json: x 42.0 to 52.0, 14 m deep; the walk 1.2 m up in granite, six steps",
+  "width_m": 10.0,
+  "depth_m": 14.0,
+  "storeys": "one storey, 14 ft clear, a flat tin roof behind a stepped parapet (layout A)",
+  "sources": [
+   "sanborn_silverton",
+   "sanborn_lakecity",
+   "idaho_nrhp",
+   "lakecity_nrhp"
+  ],
+  "notes": [
+   "**The size is a real one:** 33 x 46 ft. The town banks measured on the 1883 to 1886 Sanborn maps are 24 to 26 ft wide and 42 to 57 ft deep in the main, two storeys; Idaho Springs' (about 1880) is one storey of brick.",
+   "**The rear lane isn't at its back wall.** The lot's 14 m ends 24 m short of the lane, so the rear door opens on a yard that runs down to it, as the jail's does. A gate on the lane and a path are the next step's.",
+   "**Construction:** front and sides 13 in brick, the back 18 in rubble, the vault 3 ft of brick on its two room sides; dressed granite sills, lintels, base and steps.",
+   "**Planned so it can be robbed** (#1769, not built here): *the look:* from across the street the open vault door shows through the street door and between the bars of the cage, by day and by the night lamp (at night the street door is shut, so its upper half must be glass: PROPOSED, no source found). *The front way:* the gate, then the day gate, then the door, all in one line of sight of the walk. *The back way:* the barred door on the yard, a passage along the vault's side. *Through the wall:* the back wall is rubble; a hole at the foot of the directors' room brings down only what was over it (tested), but behind the vault it is rubble and brick together, about 3 ft. *The roof:* boards and tin. *The noise and the smoke* are the game's own.",
+   "**Memory:** layout A is about 1,880 members before its props, so about 31 MB at the hotel's measured 17 KB a member. The valley has about 11 MB to spare (4,085 of 4,096 MB, #2121). It can't be placed until something is cut or the budget is raised."
+  ]
+ },
+ "use": {
+  "lobby": {
+   "traffic": 0.7,
+   "smoking": 0.4,
+   "damp": 0.1,
+   "clean": 0.8,
+   "why": "miners' boots on payday; swept before ten"
+  },
+  "counting": {
+   "traffic": 0.5,
+   "smoking": 0.2,
+   "damp": 0.1,
+   "clean": 0.8,
+   "why": "three men on their feet all day: worn at the wickets and the high desk"
+  },
+  "vault": {
+   "traffic": 0.2,
+   "smoking": 0,
+   "damp": 0.4,
+   "clean": 0.6,
+   "why": "shut air; the cashier and the porter only"
+  },
+  "cashier": {
+   "traffic": 0.4,
+   "smoking": 0.6,
+   "damp": 0.1,
+   "clean": 0.9,
+   "why": "cigars"
+  },
+  "directors": {
+   "traffic": 0.1,
+   "smoking": 0.7,
+   "damp": 0.1,
+   "clean": 0.9,
+   "why": "used twice a month"
+  },
+  "passage": {
+   "traffic": 0.4,
+   "smoking": 0.1,
+   "damp": 0.3,
+   "clean": 0.5,
+   "why": "coal, mud, the wash-stand"
+  }
+ },
+ "rooms": [
+  {
+   "id": "walk",
+   "level": "walk",
+   "rect": [
+    0,
+    -2.4,
+    10,
+    0
+   ],
+   "use": "the granite walk, 1.2 m over the street, six steps up to the door: where the town stands to look in, and where a crew's lookout stands",
+   "lamps": [],
+   "props": [],
+   "windows": []
+  },
+  {
+   "id": "lobby",
+   "level": "ground",
+   "rect": [
+    0.33,
+    0.33,
+    9.67,
+    4.4
+   ],
+   "use": "the public's side: two wickets, the stove, the bench, a table to write at. Open ten to three",
+   "windows": [
+    {
+     "wall": "front",
+     "at": 1.75,
+     "w": 1.5,
+     "h": 2.5,
+     "sill": 0.6
+    },
+    {
+     "wall": "front",
+     "at": 8.1,
+     "w": 1.5,
+     "h": 2.5,
+     "sill": 0.6
+    }
+   ],
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "west",
+     "at": 2.0,
+     "height": 1.6,
+     "energy": 1.2,
+     "reach": 6.0,
+     "lit": [
+      16,
+      20
+     ],
+     "why": "over the writing table"
+    },
+    {
+     "kit": "reflector_lamp",
+     "wall": "east",
+     "at": 2.6,
+     "height": 1.6,
+     "energy": 1.2,
+     "reach": 6.0,
+     "lit": [
+      16,
+      20
+     ],
+     "why": "over the bench"
+    }
+   ],
+   "props": [
+    {
+     "id": "counter",
+     "kit": "bank_counter",
+     "job": "the counter the money crosses: four sections side by side make its 4.9 m (16 ft)",
+     "qty": 4,
+     "at": [
+      0.94,
+      4.35
+     ],
+     "facing": 180,
+     "place": "four in a row along z 4.35, from the west wall to the gate at x 5.2",
+     "size_cm": [
+      122,
+      66,
+      107
+     ],
+     "material": "walnut or stained ash panels and rail on a pine carcass, a hardwood top 4 cm thick overhanging both sides",
+     "finish": "varnished dark",
+     "wear": "three years: the top worn pale in two patches at the wickets, boot scuffs along the base on the public's side",
+     "source": [
+      "bicknell1881",
+      "croff1875"
+     ],
+     "seen_from": "0.5 to 15 m, and from the street",
+     "members": [
+      {
+       "id": "top",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "front_panel_l",
+       "grain": "y",
+       "material": "walnut veneer on pine"
+      },
+      {
+       "id": "front_panel_r",
+       "grain": "y",
+       "material": "walnut veneer on pine"
+      },
+      {
+       "id": "rail",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "base",
+       "grain": "x",
+       "material": "pine"
+      },
+      {
+       "id": "shelf",
+       "grain": "x",
+       "material": "pine, on the teller's side"
+      },
+      {
+       "id": "end_l",
+       "grain": "y",
+       "material": "pine"
+      },
+      {
+       "id": "end_r",
+       "grain": "y",
+       "material": "pine"
+      }
+     ],
+     "note": "Croff's ground plan (1875) names the Counter between the public and the Counting Room; Bicknell's plates 78-79 (1881) draw banking counters and bank rail. Their dimensions can't be read in the scanned text: the 107 cm height and 66 cm depth are PROPOSED.",
+     "chatgpt": "Look at Bicknell/Comstock 1881 plates 78 and 79 on archive.org for the panel pattern and take height and depth from the plate's scale if it has one; say which you used."
+    },
+    {
+     "id": "screen",
+     "kit": "teller_screen",
+     "job": "the cage over the counter, between the wickets: it keeps hands out and lets the street see in",
+     "qty": 2,
+     "at": [
+      0.94,
+      4.35
+     ],
+     "facing": 180,
+     "place": "on the counter's top, sections 1 and 3 from the west: section 3 is the clear one the street sees the vault door through",
+     "size_cm": [
+      122,
+      6,
+      107
+     ],
+     "material": "brass rails top and bottom, 8 mm (5/16 in) brass bars 11 cm apart, two turned posts",
+     "finish": "polished brass, lacquer going",
+     "wear": "bright where hands reach, brown at the joints",
+     "source": [
+      "capital1895",
+      "bicknell1881"
+     ],
+     "class": "furniture",
+     "breaks": "solid (metal: bent and knocked over in one piece; shots pass between the bars)",
+     "note": "The 5/16 in bar is Capital City's (1895, late: a size check). Height PROPOSED: 107 cm brings its top to 2.1 m over the floor."
+    },
+    {
+     "id": "wicket",
+     "kit": "teller_wicket_screen",
+     "job": "the same screen with the teller's wicket in it",
+     "qty": 2,
+     "at": [
+      2.16,
+      4.35
+     ],
+     "facing": 180,
+     "place": "on the counter's top, sections 2 and 4: the paying teller's (west) and the receiving teller's",
+     "size_cm": [
+      122,
+      6,
+      107
+     ],
+     "material": "as the screen; in it a wicket 46 cm wide by 61 cm high (18 x 24 in), hinged, a cash opening at its foot; a small lettered board over it (PAYING, RECEIVING)",
+     "finish": "polished brass; the board black with gilt letters",
+     "wear": "the opening's sill worn round and pale by coin",
+     "source": [
+      "barnum_wickets",
+      "capital1895",
+      "bolles1884"
+     ],
+     "class": "furniture",
+     "breaks": "solid (metal; its lettered board splits)",
+     "note": "Barnum's wickets: 18 x 24, 21 x 27, 24 x 30 in, hinged with a lock to order. Paying and receiving tellers are Bolles's (1884)."
+    },
+    {
+     "id": "gate",
+     "kit": "counter_gate",
+     "job": "the way behind the counter: a low gate with a bolt on the far side",
+     "qty": 1,
+     "at": [
+      5.7,
+      4.35
+     ],
+     "facing": 180,
+     "size_cm": [
+      92,
+      5,
+      100
+     ],
+     "material": "walnut or ash, framed and panelled; iron butts, a brass bolt",
+     "finish": "varnished dark",
+     "wear": "the top rail worn by hands",
+     "source": [
+      "bicknell1881"
+     ],
+     "members": [
+      {
+       "id": "stile_l",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "stile_r",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "rail_top",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "rail_bottom",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "panel",
+       "grain": "y",
+       "material": "walnut"
+      }
+     ],
+     "note": "Bank rail and gates: Bicknell's plates 78-79; the size is the opening's in the plan (PROPOSED)."
+    },
+    {
+     "id": "stove",
+     "kit": "box_stove",
+     "job": "heat; loafers",
+     "qty": 1,
+     "at": [
+      9.0,
+      3.5
+     ],
+     "facing": 0,
+     "note": "Its pipe up through the roof: the next step's (a thimble and jack; `church_stove_pipe` has the elbow)."
+    },
+    {
+     "id": "bench",
+     "kit": "wall_bench",
+     "job": "where a man waits to see the cashier",
+     "qty": 1,
+     "at": [
+      9.4,
+      1.5
+     ],
+     "facing": 270
+    },
+    {
+     "id": "table",
+     "kit": "table",
+     "job": "the customers' writing table",
+     "qty": 1,
+     "at": [
+      0.75,
+      1.7
+     ],
+     "facing": 90
+    },
+    {
+     "id": "ink",
+     "kit": "ink_set",
+     "job": "for signing",
+     "qty": 1,
+     "place": "on the writing table and one at each wicket"
+    },
+    {
+     "id": "clock",
+     "kit": "wall_clock",
+     "job": "says when the bank shuts",
+     "qty": 1,
+     "place": "on the spine wall's end over the gate, facing the street door, 2.6 m up"
+    },
+    {
+     "id": "spittoon",
+     "kit": "spittoon",
+     "job": "tobacco",
+     "qty": 2,
+     "at": [
+      6.7,
+      3.0
+     ],
+     "place": "one by the bench, one by the office front"
+    },
+    {
+     "id": "photo",
+     "kit": "railway_photo",
+     "job": "the railroad's own line, given by the Baron",
+     "qty": 1,
+     "place": "on the east wall over the bench"
+    }
+   ]
+  },
+  {
+   "id": "counting",
+   "level": "ground",
+   "rect": [
+    0.33,
+    4.4,
+    6.2,
+    9.3
+   ],
+   "use": "the counting room: two tellers at the cage, the bookkeeper under the west window, the vault's door at its end, square on to the street door",
+   "windows": [
+    {
+     "wall": "west",
+     "at": 6.7,
+     "w": 0.9,
+     "h": 1.5,
+     "sill": 1.9
+    }
+   ],
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "west",
+     "at": 7.9,
+     "height": 1.6,
+     "energy": 1.2,
+     "reach": 6.0,
+     "lit": [
+      16,
+      7
+     ],
+     "why": "the vault lamp: beside its door, the one lamp that burns all night, so the street and the marshal can see the door",
+     "shadows": true
+    }
+   ],
+   "props": [
+    {
+     "id": "vault_door",
+     "kit": "vault_door",
+     "job": "the vault's door and the barred day gate inside it",
+     "qty": 1,
+     "at": [
+      3.25,
+      9.3
+     ],
+     "facing": 180,
+     "size_cm": [
+      95,
+      30,
+      205
+     ],
+     "material": "wrought-iron plates about 13 mm (1/2 in) thick on an angle-iron frame, six bolts thrown by one wheel, a combination dial; behind it a gate of iron bars",
+     "finish": "painted black, a gilt line round the panel; the wheel and dial bright",
+     "wear": "paint worn at the wheel and the closing edge; a scrape on the sill",
+     "source": [
+      "chubb1875",
+      "sargent1870"
+     ],
+     "seen_from": "0.5 to 25 m (from across the street)",
+     "class": "large",
+     "breaks": "solid iron in five parts: the leaf, its wheel, the frame, the gate, the lock (so a charge can take the lock and leave the door hanging)",
+     "note": "Chubb: a door of at least half-inch plate with at least six bolts, opening out and flush when shut; a gate inside it opening in, the door standing open by day behind the gate; a stone sill and lintel. The dial is Sargent's pattern (1870)."
+    },
+    {
+     "id": "books_desk",
+     "kit": "bookkeepers_desk",
+     "job": "where the ledgers are kept: a standing desk, sloped both ways of use",
+     "qty": 1,
+     "at": [
+      0.79,
+      6.7
+     ],
+     "facing": 90,
+     "size_cm": [
+      183,
+      86,
+      112
+     ],
+     "material": "pine or ash, sloping lids, two drawers, turned legs, a brass rail along the top",
+     "finish": "walnut stain, varnished",
+     "wear": "ink rings and a burn; the front edge pale from forearms",
+     "source": [
+      "apet1887",
+      "american1883",
+      "dornette1885"
+     ],
+     "members": [
+      {
+       "id": "lid_l",
+       "grain": "x",
+       "material": "ash"
+      },
+      {
+       "id": "lid_r",
+       "grain": "x",
+       "material": "ash"
+      },
+      {
+       "id": "top_flat",
+       "grain": "x",
+       "material": "ash"
+      },
+      {
+       "id": "front",
+       "grain": "x",
+       "material": "ash"
+      },
+      {
+       "id": "back",
+       "grain": "x",
+       "material": "pine"
+      },
+      {
+       "id": "side_l",
+       "grain": "y",
+       "material": "ash"
+      },
+      {
+       "id": "side_r",
+       "grain": "y",
+       "material": "ash"
+      },
+      {
+       "id": "drawer_l",
+       "grain": "x",
+       "material": "ash"
+      },
+      {
+       "id": "drawer_r",
+       "grain": "x",
+       "material": "ash"
+      },
+      {
+       "id": "leg_fl",
+       "grain": "y",
+       "material": "ash"
+      },
+      {
+       "id": "leg_fr",
+       "grain": "y",
+       "material": "ash"
+      },
+      {
+       "id": "leg_bl",
+       "grain": "y",
+       "material": "ash"
+      },
+      {
+       "id": "leg_br",
+       "grain": "y",
+       "material": "ash"
+      }
+     ],
+     "note": "Apet No. 38: 4 to 8 ft long, 2 ft 10 in wide; this is the 6 ft one. Height isn't printed: 112 cm at the front is PROPOSED (a standing man's elbow)."
+    },
+    {
+     "id": "stool",
+     "kit": "lookout_stool",
+     "job": "the bookkeeper's high stool",
+     "qty": 1,
+     "at": [
+      1.6,
+      6.7
+     ],
+     "facing": 270
+    },
+    {
+     "id": "ledgers",
+     "kit": "ledger_book",
+     "job": "the general ledger and the notes register",
+     "qty": 3,
+     "place": "on the bookkeeper's desk"
+    },
+    {
+     "id": "day_book",
+     "kit": "day_book",
+     "job": "today's page",
+     "qty": 1,
+     "place": "on the desk, open"
+    },
+    {
+     "id": "press_stand",
+     "kit": "copying_press_stand",
+     "job": "the copying press's stand",
+     "qty": 1,
+     "at": [
+      5.8,
+      7.85
+     ],
+     "facing": 270,
+     "size_cm": [
+      61,
+      51,
+      76
+     ],
+     "material": "walnut or cherry case, four drawers and a slide",
+     "finish": "varnished",
+     "wear": "water-stained top",
+     "source": [
+      "fairbanks1889"
+     ],
+     "members": [
+      {
+       "id": "top",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "side_l",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "side_r",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "back",
+       "grain": "y",
+       "material": "pine"
+      },
+      {
+       "id": "drawer_1",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "drawer_2",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "drawer_3",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "drawer_4",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "base",
+       "grain": "x",
+       "material": "walnut"
+      }
+     ],
+     "note": "Top 20 x 24 in (Fairbanks 1889, late: a size check); height PROPOSED."
+    },
+    {
+     "id": "press",
+     "kit": "copying_press",
+     "job": "copies every letter that leaves the bank: a damp page, a turn of the wheel",
+     "qty": 1,
+     "place": "on its stand",
+     "size_cm": [
+      43,
+      30,
+      33
+     ],
+     "material": "cast iron, an iron screw and wheel",
+     "finish": "black japan with a gilt line",
+     "wear": "gilt gone from the wheel, rust at the screw",
+     "source": [
+      "fairbanks1889"
+     ],
+     "class": "counter-top",
+     "note": "Takes a 10 x 13 in book on a base 17 in long (Fairbanks 1889, No. 11); height PROPOSED."
+    },
+    {
+     "id": "scales",
+     "kit": "gold_scales",
+     "job": "dust and coin weighed",
+     "qty": 1,
+     "place": "on the counter at the receiving wicket"
+    },
+    {
+     "id": "tills",
+     "kit": "till_drawer",
+     "job": "each teller's cash",
+     "qty": 2,
+     "place": "on the counter's shelf, one a wicket"
+    },
+    {
+     "id": "till_money",
+     "kit": "till_cash",
+     "job": "the day's silver and greenbacks",
+     "qty": 2,
+     "place": "in the tills by day; in the safe by night"
+    }
+   ]
+  },
+  {
+   "id": "vault",
+   "level": "ground",
+   "rect": [
+    0.9,
+    10.2,
+    3.8,
+    13.09
+   ],
+   "use": "the walk-in vault: 3 ft of brick on the room's two sides, the back wall's rubble and brick behind; the safe inside it. No window, no stove, no lamp of its own",
+   "lamps": [],
+   "props": [
+    {
+     "id": "safe",
+     "kit": "bankers_safe",
+     "job": "the last door: a fire safe with a burglar-proof chest in its foot. The payroll and the Baron's papers",
+     "qty": 1,
+     "at": [
+      1.77,
+      12.65
+     ],
+     "facing": 180,
+     "size_cm": [
+      112,
+      76,
+      183
+     ],
+     "material": "wrought-iron plate, a cement-filled wall, double doors, inside it an iron chest with its own dial",
+     "finish": "black, a gilt line and a painted scene on the doors",
+     "wear": "clean; the casters have crushed the flag under them",
+     "source": [
+      "herring1867",
+      "cary1899"
+     ],
+     "seen_from": "0.5 to 6 m",
+     "class": "large",
+     "breaks": "solid iron in parts: two doors, the body, the chest and its door",
+     "note": "Herring's bankers' chests run 38 to 51 in wide, 20 in high, 19 in deep, under folding doors 64 in high. The outside is a Cary size (72 x 44 x 30 in, 4,200 lb; 1899, a size check). Two tons: it stands on the vault's flags, not on the joists."
+    },
+    {
+     "id": "shelves",
+     "kit": "vault_shelves",
+     "job": "ledgers by night, note cases, boxes left for safekeeping",
+     "qty": 1,
+     "at": [
+      3.6,
+      11.7
+     ],
+     "facing": 270,
+     "size_cm": [
+      240,
+      38,
+      180
+     ],
+     "material": "flat iron bar uprights and four sheet-iron shelves",
+     "finish": "painted black",
+     "wear": "scraped by tin boxes",
+     "source": [
+      "chubb1875"
+     ],
+     "breaks": "solid iron",
+     "note": "Chubb asks for iron shelves; the size is this room's wall (PROPOSED)."
+    },
+    {
+     "id": "payroll",
+     "kit": "strongbox",
+     "job": "the mines' payroll from Thursday's train to payday",
+     "qty": 1,
+     "at": [
+      2.9,
+      12.7
+     ],
+     "facing": 0,
+     "note": "T8's payroll. The kit's iron box; which box is which is the mission's."
+    },
+    {
+     "id": "night_books",
+     "kit": "ledger_book",
+     "job": "the books, carried in at closing",
+     "qty": 3,
+     "place": "on the shelves by night"
+    }
+   ],
+   "windows": []
+  },
+  {
+   "id": "cashier",
+   "level": "ground",
+   "rect": [
+    6.53,
+    4.3,
+    9.67,
+    8.85
+   ],
+   "use": "the cashier's office behind a glazed front: from his chair he sees the street door, the bench and the gate",
+   "windows": [
+    {
+     "wall": "east",
+     "at": 6.5,
+     "w": 1.0,
+     "h": 2.1,
+     "sill": 0.8
+    }
+   ],
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "east",
+     "at": 7.4,
+     "height": 1.6,
+     "energy": 1.2,
+     "reach": 6.0,
+     "lit": [
+      16,
+      22
+     ],
+     "why": "over the desk's end"
+    }
+   ],
+   "props": [
+    {
+     "id": "desk",
+     "kit": "roll_top_desk",
+     "job": "who owes what: the notes he'll show the land agent",
+     "qty": 1,
+     "at": [
+      9.2,
+      5.0
+     ],
+     "facing": 270
+    },
+    {
+     "id": "chair",
+     "kit": "bentwood_chair",
+     "job": "his",
+     "qty": 1,
+     "at": [
+      8.45,
+      5.0
+     ],
+     "facing": 90
+    },
+    {
+     "id": "caller",
+     "kit": "chair",
+     "job": "the borrower's: lower, facing the light",
+     "qty": 1,
+     "at": [
+      7.6,
+      6.6
+     ],
+     "facing": 0
+    },
+    {
+     "id": "bookcase",
+     "kit": "bookcase",
+     "job": "mortgages, plats, the statutes",
+     "qty": 1,
+     "at": [
+      8.7,
+      8.6
+     ],
+     "facing": 180
+    },
+    {
+     "id": "books",
+     "kit": "book_row_a",
+     "job": "on it",
+     "qty": 2,
+     "place": "in the bookcase"
+    },
+    {
+     "id": "pegs",
+     "kit": "hat_pegs",
+     "job": "his hat",
+     "qty": 1,
+     "place": "on the partition by the door, 1.7 m up"
+    },
+    {
+     "id": "lamp",
+     "kit": "oil_lamp",
+     "job": "for late work",
+     "qty": 1,
+     "place": "on the desk"
+    },
+    {
+     "id": "box",
+     "kit": "strongbox",
+     "job": "unpaid notes, his own key",
+     "qty": 1,
+     "place": "under the desk"
+    }
+   ]
+  },
+  {
+   "id": "directors",
+   "level": "ground",
+   "rect": [
+    6.53,
+    8.95,
+    9.67,
+    13.54
+   ],
+   "use": "the directors' room: a table for four; the Baron signs here and leaves by the back",
+   "windows": [
+    {
+     "wall": "east",
+     "at": 11.2,
+     "w": 1.0,
+     "h": 2.1,
+     "sill": 0.8
+    },
+    {
+     "wall": "back",
+     "at": 8.1,
+     "w": 0.9,
+     "h": 1.5,
+     "sill": 1.4
+    }
+   ],
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "east",
+     "at": 9.4,
+     "height": 1.6,
+     "energy": 1.2,
+     "reach": 6.0,
+     "lit": [
+      16,
+      20
+     ],
+     "why": "over the table's end"
+    }
+   ],
+   "props": [
+    {
+     "id": "table",
+     "kit": "directors_table",
+     "job": "where the notes are called",
+     "qty": 1,
+     "at": [
+      8.1,
+      11.6
+     ],
+     "facing": 0,
+     "size_cm": [
+      152,
+      91,
+      76
+     ],
+     "material": "walnut, a cloth-covered top, turned legs",
+     "finish": "varnished; green baize",
+     "wear": "one ink stain; cigar burns at the head",
+     "source": [
+      "american1883"
+     ],
+     "members": [
+      {
+       "id": "top",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "apron_f",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "apron_b",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "apron_l",
+       "grain": "z",
+       "material": "walnut"
+      },
+      {
+       "id": "apron_r",
+       "grain": "z",
+       "material": "walnut"
+      },
+      {
+       "id": "leg_1",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "leg_2",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "leg_3",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "leg_4",
+       "grain": "y",
+       "material": "walnut"
+      }
+     ],
+     "note": "Flat-top tables 4 to 5 ft long (American Desk Manufactory 1883); depth and height PROPOSED."
+    },
+    {
+     "id": "chairs",
+     "kit": "bentwood_chair",
+     "job": "four",
+     "qty": 4,
+     "at": [
+      8.1,
+      12.6
+     ],
+     "facing": 180,
+     "place": "round the table"
+    },
+    {
+     "id": "print",
+     "kit": "mountain_print",
+     "job": "the country they're buying",
+     "qty": 1,
+     "place": "on the spine wall"
+    },
+    {
+     "id": "spittoon",
+     "kit": "spittoon",
+     "job": "cigars",
+     "qty": 1,
+     "at": [
+      9.3,
+      12.9
+     ]
+    },
+    {
+     "id": "lamp",
+     "kit": "oil_lamp",
+     "job": "for the table",
+     "qty": 1,
+     "place": "on the table"
+    }
+   ]
+  },
+  {
+   "id": "passage",
+   "level": "ground",
+   "rect": [
+    4.7,
+    9.3,
+    6.2,
+    13.54
+   ],
+   "use": "the back way: between the vault's side and the directors' room to the barred door on the yard; the porter's corner",
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "spine",
+     "at": 6.7,
+     "height": 1.6,
+     "energy": 1.2,
+     "reach": 6.0,
+     "lit": [
+      16,
+      20
+     ],
+     "why": "by the back door"
+    }
+   ],
+   "props": [
+    {
+     "id": "washstand",
+     "kit": "washstand",
+     "job": "ink off the hands",
+     "qty": 1,
+     "at": [
+      4.98,
+      10.4
+     ],
+     "facing": 90
+    },
+    {
+     "id": "basin",
+     "kit": "wash_basin",
+     "job": "on it",
+     "qty": 1,
+     "place": "on the washstand"
+    },
+    {
+     "id": "broom",
+     "kit": "broom",
+     "job": "the porter's",
+     "qty": 1,
+     "at": [
+      4.85,
+      11.4
+     ],
+     "facing": 90
+    },
+    {
+     "id": "pegs",
+     "kit": "coat_pegs",
+     "job": "the clerks' coats",
+     "qty": 1,
+     "place": "on the vault's side wall, 1.7 m up"
+    },
+    {
+     "id": "lantern",
+     "kit": "iron_lantern",
+     "job": "the porter's, for going into the vault: the light is carried in and out",
+     "qty": 1,
+     "place": "on a nail by the vault"
+    }
+   ],
+   "windows": []
+  }
+ ],
+ "quirks": [
+  {
+   "name": "The lamp that mustn't go out",
+   "room": "counting",
+   "what": "The vault lamp burns all night. Everyone on the night street knows its light on the iron door.",
+   "who": "the marshal and the night watch; whoever is up late",
+   "meets": "if it's dark when it should be lit (out of oil, shot, blown out), the first person who passes and would know stops, looks in, and goes for the marshal; relight it and nobody comes",
+   "lines": [
+    "Bank's dark. Bank's never dark."
+   ],
+   "fixed": "never: it's the bank's cheapest guard"
+  },
+  {
+   "name": "The ten-minute gate",
+   "room": "counting",
+   "what": "At opening and closing the porter carries the ledgers between the vault and the desk, and props the day gate with the biggest of them so he needn't unlock it each trip.",
+   "who": "the porter; the cashier hates it",
+   "meets": "for those ten minutes both the door and the gate stand open: a man watching from across the street can learn it (#1769's casing)",
+   "lines": [
+    "Shut the gate, please. Shut it each time."
+   ],
+   "fixed": "after any robbery: he unlocks it each trip from then on"
+  },
+  {
+   "name": "The bank's own time",
+   "room": "lobby",
+   "what": "The bank's clock runs four minutes ahead of the depot's, so the door is locked at four minutes to three.",
+   "who": "the cashier sets it and won't be told; men from the mine who ran",
+   "meets": "people who come by the depot's time find it shut and stand about on the walk; the player can wait, knock or curse",
+   "lines": [
+    "It's three by this clock."
+   ],
+   "fixed": "never while he is cashier"
+  },
+  {
+   "name": "The porter's dinner",
+   "room": "passage",
+   "what": "The porter eats his dinner on the back stoop at noon and leaves the bar off the door behind him.",
+   "who": "the porter; the yard's dog, who knows it too",
+   "meets": "half an hour on fair days when the back way is only latched; in rain or snow he eats inside and it stays barred",
+   "lines": [
+    "Just getting the sun."
+   ],
+   "fixed": "when the cashier catches him, or after a robbery"
+  },
+  {
+   "name": "The low chair",
+   "room": "cashier",
+   "what": "The borrower's chair has had an inch sawn off each leg, and faces the window.",
+   "who": "the cashier; everyone who has ever asked him for money",
+   "meets": "anyone who sits in it squints up at him; people warn each other about it; it can be thrown, broken or swapped for the good one",
+   "lines": [
+    "Don't sit in the chair."
+   ],
+   "fixed": "if it's broken he saws another down within the week"
+  }
+ ],
+ "lighting": {
+  "sections": [
+   {
+    "title": "By day",
+    "body": [
+     "**The banking room** is lit by the two tall front windows and the street door's transom. The front faces north: soft light all day, never sun, so the iron and brass at the room's end read dark against pale plaster. One barred west window lights the bookkeeper's desk in the afternoon.",
+     "**The offices** have the east windows: morning sun on the cashier's desk and across the caller's chair.",
+     "**The vault** has no window (Chubb); by day it's lit only by what comes through its gate. **The passage** has none either: light from the counting room and the back door when it's open.",
+     "Whether dark rooms get help by day is Sean's open question (#2162); this plan adds no unseen light."
+    ]
+   },
+   {
+    "title": "By night",
+    "body": [
+     "Every light is a kerosene lamp that's there: reflector lamps on the walls (the kit's), a table lamp each for the cashier and the directors. They're lit at 16 and put out at 20 (the cashier's at 22).",
+     "**The vault lamp** burns from 16 to 7, alone, beside the vault's door. INFERRED: no period source for the custom was found; it is here because it makes the door readable from the street at night. It's the only lamp here that casts shadows, so the cage's bars fall across the floor toward the street.",
+     "Nobody leaves a lamp in the vault (Chubb: a light is carried in and out): the porter's lantern does it."
+    ]
+   }
+  ]
+ },
+ "sources": {
+  "sanborn_silverton": {
+   "title": "Silverton, Colorado: Sanborn fire insurance map",
+   "date": "October 1883",
+   "url": "http://www.loc.gov/item/sanborn01076_001/",
+   "what": "a bank on the corner of Greene and 13th: 25 x 48 ft, two storeys, brick, offices over it, 12 in walls, the stair opening on the street beside it"
+  },
+  "sanborn_lakecity": {
+   "title": "Lake City, Colorado: Sanborn fire insurance map",
+   "date": "August 1886",
+   "url": "http://www.loc.gov/item/sanborn01028_001/",
+   "what": "the bank at Silver and 3rd: 25.5 x 51.5 ft, two storeys, stone, a corner door"
+  },
+  "lakecity_nrhp": {
+   "title": "Lake City Historic District: National Register nomination",
+   "date": "n.d.",
+   "url": "https://npgallery.nps.gov/GetAsset/2f92436e-891b-46eb-b345-2ce3205bf93e",
+   "what": "the Miners and Merchants Bank, 1877: 'a large walk-in vault with three foot thick wall of local brick is still in place'"
+  },
+  "idaho_nrhp": {
+   "title": "Idaho Springs Downtown: National Register nomination",
+   "date": "n.d.",
+   "url": "https://npgallery.nps.gov/GetAsset/7d8bec14-b8e6-4825-8cbb-eb827430c63e",
+   "what": "the First National Bank, about 1880: ONE storey, brick, tall display windows, dressed sandstone sills, a metal cornice"
+  },
+  "croff1875": {
+   "title": "G. B. Croff, Progressive American Architecture",
+   "date": "1875",
+   "url": "https://archive.org/details/progressiveameri00crof",
+   "what": "plates 73 and 80: a banking house in brick on a sandstone foundation; its rooms: Counting Room, Counter, Cashier's Office, Directors' Room, two vaults"
+  },
+  "bicknell1881": {
+   "title": "Modern Architectural Designs and Details (Bicknell & Comstock)",
+   "date": "1881",
+   "url": "https://archive.org/details/gri_33125007838127",
+   "what": "plates 78 and 79: banking and office counters, desks, glass screens, bank rail (the plates' drawings not seen here: the scans' host is blocked)"
+  },
+  "chubb1875": {
+   "title": "G. H. Chubb, Protection from Fire and Thieves",
+   "date": "1875",
+   "url": "https://archive.org/details/protectionfromfi00chub",
+   "what": "pp. 57-67: strong-room walls, door, day gate, shelves, no lamp left inside, robbers tunnelling in; English practice"
+  },
+  "bolles1884": {
+   "title": "A. S. Bolles, Practical Banking",
+   "date": "1884",
+   "url": "https://archive.org/details/practicalbanki00boll",
+   "what": "paying and receiving tellers, the bookkeeper, the cashier; the porter puts the books out of the vault each morning and back at night"
+  },
+  "herring1867": {
+   "title": "Herring, Fighting Fire for Twenty-Six Years",
+   "date": "1867",
+   "url": "https://archive.org/details/fightingfirefort00herr",
+   "what": "fire safes with a banker's chest inside, their sizes"
+  },
+  "sargent1870": {
+   "title": "James Sargent, bank locks",
+   "date": "1870",
+   "url": "https://archive.org/details/jamessargentsdes00sarg",
+   "what": "combination dial locks for bank doors"
+  },
+  "cary1899": {
+   "title": "Cary Safe Company catalogue",
+   "date": "1899 (late: a size check only)",
+   "url": "https://archive.org/details/1899carysafecatalogbuffalony",
+   "what": "outside sizes and weights: 72 x 44 x 30 in, 4,200 lb"
+  },
+  "american1883": {
+   "title": "American Desk Manufactory catalogue",
+   "date": "1883",
+   "url": "https://archive.org/details/illustratedcatal1883amer",
+   "what": "No. 18, a sloping-top high standing bookkeeper's desk, 3 to 8 ft; flat-top tables 4 to 5 ft"
+  },
+  "apet1887": {
+   "title": "Apet, illustrated catalogue of office desks",
+   "date": "1887",
+   "url": "https://archive.org/details/illustratedcatal00apet",
+   "what": "No. 38 standing desk: 4 to 8 ft long, 2 ft 10 in wide"
+  },
+  "dornette1885": {
+   "title": "Dornette, illustrated catalogue of office desks",
+   "date": "1885",
+   "url": "https://archive.org/details/illustratedcatal00jdor",
+   "what": "No. 21 standing desks, 4 to 8 ft; it furnishes banks"
+  },
+  "fairbanks1889": {
+   "title": "Fairbanks & Co. catalogue",
+   "date": "January 1889 (late: a size check only)",
+   "url": "https://archive.org/details/FairbanksAndCoCatalogueOfSteamSpecialtiesStdScales1889",
+   "what": "copying presses: No. 11 takes a 10 x 13 in book on a 17 in base; stands with a 20 x 24 in top"
+  },
+  "barnum_wickets": {
+   "title": "Builders' wire, iron and brass work (catalogue)",
+   "date": "1890s (late: a size check only)",
+   "url": "https://archive.org/details/BuildersWireIronAndBrassWorkIronStairsFireEscapesSashBars",
+   "what": "'Tellers' wickets, for banks': 18 x 24, 21 x 27 and 24 x 30 in"
+  },
+  "capital1895": {
+   "title": "Capital City Ornamental Iron, Wire and Brass Works catalogue",
+   "date": "1895 (late: a size check only)",
+   "url": "https://archive.org/details/capital-city-ornamental-iron-wire-brass-works-1895",
+   "what": "wickets 18 x 27 in, bank railing, 5/16 in flat and round bars"
+  }
+ }
+}
