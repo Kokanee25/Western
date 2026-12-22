@@ -30,6 +30,13 @@ static func lux_on(who: Node3D, daylight: float) -> float:
 	return sky_lux(daylight) * float(e.sky) + float(e.lamps)
 
 
+## What lights him: {lamps: those with a clear line to him (lit or not), sky: 0..1 of the open sky}, as
+## kept for the eyes that look at him (EyeCatch, #2127: where the glint in his own eyes comes from).
+static func reaching(who: Node3D) -> Dictionary:
+	var e := _entry(who, lit_point(who))
+	return {"lamps": e.reach, "sky": e.sky}
+
+
 ## How far off a man can be picked out (m) in the light on `who`: what Senses asks of everyone it
 ## looks at, every tick, so kept with his light till that's worked out again.
 static func range_of(who: Node3D, daylight: float) -> float:

@@ -195,3 +195,34 @@ func test_a_man_he_saw_who_is_gone_doesnt_trouble_him() -> void:
 	_steps(life, 5.0)
 	check(life.looking_at() == null or is_instance_valid(life.looking_at()), "he looks at nobody who's gone")
 	him.queue_free()
+
+
+## A weight goes to his meshes only when it has moved (every mesh times every shape a tick was most of a
+## still face's cost), and a small one still comes all the way back to nothing.
+func test_a_shape_is_sent_only_when_it_moves() -> void:
+	var mesh := ArrayMesh.new()
+	mesh.add_blend_shape(&"blink_l")
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.UP])
+	arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.BACK, Vector3.BACK, Vector3.BACK])
+	var shape := []
+	shape.resize(Mesh.ARRAY_MAX)
+	shape[Mesh.ARRAY_VERTEX] = arrays[Mesh.ARRAY_VERTEX]
+	shape[Mesh.ARRAY_NORMAL] = arrays[Mesh.ARRAY_NORMAL]
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [shape])
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	add_child(mi)
+	var faces: Array[MeshInstance3D] = [mi]
+	var drive := FaceGaze.drive_of(faces, [[0, -1]], 2)
+	check_eq(drive[1].size(), 0, "a shape the mesh hasn't got drives nothing")
+	var sent := PackedFloat32Array([-1.0, -1.0])
+	FaceGaze.send(drive[0], sent, 0, 0.4)
+	check(is_equal_approx(mi.get_blend_shape_value(0), 0.4) and is_equal_approx(sent[0], 0.4), "a new weight is sent and kept")
+	mi.set_blend_shape_value(0, 0.9)
+	FaceGaze.send(drive[0], sent, 0, 0.4002)
+	check(is_equal_approx(mi.get_blend_shape_value(0), 0.9), "one that hasn't moved isn't sent again")
+	FaceGaze.send(drive[0], sent, 0, 0.0003)
+	FaceGaze.send(drive[0], sent, 0, 0.0)
+	check(mi.get_blend_shape_value(0) == 0.0, "and it comes all the way back to nothing")
