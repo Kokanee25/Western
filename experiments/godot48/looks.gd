@@ -5,7 +5,9 @@ extends "res://tools/screenshots.gd"
 ## tools/screenshots.gd's. Prints each still's render time and the video memory.
 ##
 ##   xvfb-run -a godot --rendering-driver vulkan -s res://experiments/godot48/looks.gd -- --lot=saloon \
-##       --out=DIR [--only=bar_day,...] [--size=1280x720] [--timing]
+##       --out=DIR [--only=bar_day,...] [--size=1280x720] [--timing[=FRAMES]] [--noise]
+## --noise: a second "off" still, what a view differs from itself by. The waits aren't drawn (a drawn frame is
+## seconds under lavapipe). Runs on 4.7.2 too, for the render CPU's before (the new settings do nothing there).
 
 const CS := "rendering/lights_and_shadows/contact_shadow/"
 const MB := "rendering/lights_and_shadows/multi_bounce_occlusion/enabled"
@@ -33,7 +35,9 @@ func _run() -> void:
 	var lot := "saloon"
 	var only: PackedStringArray = []
 	var size := Vector2i(1280, 720)
-	var timing := false
+	var timing := 0
+	var ways := [["off", false], ["cs", true]]
+	_t0 = Time.get_ticks_msec()
 	var tag := "mb" if ProjectSettings.get_setting(MB, false) else "ao"
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
@@ -45,8 +49,10 @@ func _run() -> void:
 		elif a.begins_with("--size="):
 			var wh := a.substr(7).split("x")
 			size = Vector2i(int(wh[0]), int(wh[1]))
-		elif a == "--timing":
-			timing = true
+		elif a.begins_with("--timing"):
+			timing = int(a.substr(9)) if a.begins_with("--timing=") else 120
+		elif a == "--noise":
+			ways.append(["off2", false])
 	var settings = root.get_node(^"Settings")
 	settings.autosave = false
 	settings.set_world(&"valley")
@@ -66,6 +72,7 @@ func _run() -> void:
 	if vp == null:
 		quit(1)
 		return
+	_say("loaded")
 	var rid := vp.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(rid, true)
 	for v: Array in todo:
@@ -77,29 +84,59 @@ func _run() -> void:
 		if stand is Vector3:
 			await _stand_at(_building.to_global(stand))
 		# off, on, and off again: what the second off differs by is the view's own noise.
-		for way: Array in [["off", false], ["cs", true], ["off2", false]]:
+		_say("staged %s" % v[0])
+		for way: Array in ways:
 			ProjectSettings.set_setting(CS + "enabled", way[1])
-			for i in 12:
+			for i in 8:
 				await process_frame
 			await RenderingServer.frame_post_draw
 			var path := "%s/%s_%s_%s.png" % [out, v[0], tag, way[0]]
 			vp.get_texture().get_image().save_png(path)
 			var line := "RESULT %s %s %s" % [v[0], tag, way[0]]
-			if timing:
+			if timing > 0:
 				var cpu: Array[float] = []
 				var gpu: Array[float] = []
-				for i in 120:
+				for i in timing:
 					await process_frame
 					cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(rid) + RenderingServer.get_frame_setup_time_cpu())
 					gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
 				cpu.sort()
 				gpu.sort()
-				line += " cpu %.2f ms gpu %.2f ms (medians of 120)" % [cpu[60], gpu[60]]
+				line += " cpu %.2f ms gpu %.2f ms (medians of %d; least cpu %.2f)" % [cpu[timing / 2], gpu[timing / 2], timing, cpu[0]]
 			line += " video %.0f MB textures %.0f MB" % [Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
 					Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0]
+			line += " draws %.0f" % Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 			print(line)
 	print("RESULT ", region.memory_line("end"))
 	quit()
+
+
+var _t0 := 0
+
+
+func _say(what: String) -> void:
+	print("AT %.0f s: %s" % [(Time.get_ticks_msec() - _t0) / 1000.0, what])
+
+
+## screenshots.gd's staging with its waits not drawn; then enough drawn frames for the probes and the exposure.
+func _view(v: Array) -> void:
+	RenderingServer.render_loop_enabled = false
+	if _man:
+		_man.queue_free()
+		_man = null
+	if _clock:
+		_clock.set_time(float(v[1]))
+	_cam.fov = float(v[5])
+	_cam.global_position = _building.to_global(v[3])
+	_cam.look_at(_building.to_global(v[4]), Vector3.UP)
+	for i in 40:
+		await physics_frame
+	await create_timer(6.0).timeout
+	await load("res://src/render/room_light.gd").settle(self)
+	RenderingServer.render_loop_enabled = true
+	for i in 24:
+		await process_frame
+	await RenderingServer.frame_post_draw
 
 
 ## screenshots.gd's man, stood at a place instead of along the camera's line, the camera left alone.
@@ -109,8 +146,10 @@ func _stand_at(at: Vector3) -> void:
 	var flat := Vector3(at.x - cam.origin.x, 0.0, at.z - cam.origin.z)
 	_cam.look_at(Vector3(at.x, cam.origin.y, at.z), Vector3.UP)
 	man_dist = flat.length()
+	RenderingServer.render_loop_enabled = false
 	await _stand_man()
+	RenderingServer.render_loop_enabled = true
 	_cam.global_transform = cam
 	_cam.fov = fov
-	for i in 30:
+	for i in 12:
 		await process_frame
