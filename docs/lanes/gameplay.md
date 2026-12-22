@@ -96,7 +96,7 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes every floor after rooms, furniture or routines change.
 
 ## Open problems
-- **The mission critic** (#1853; `tools/pod_play.py`): ~$0.10 a run. Open: step 3's blind run (#1863; `opening-6` died loading, cause unknown).
+- **The mission critic** (#1853; `tools/pod_play.py`): ~$0.10 a run. Open: step 3's run (#1863): the drawn valley crashed (`opening-7`, signal 11).
 - **The valley's people tests** (#925): odds by shifted starts (#1248); CI draws differently (#1094).
 - **The nightly** (#863, `nightly.yml`): soaks, the continuity soak (#2078: no fire in the valley;
   tooth and nose wait on #2028), smoke legs, shuffled suite, saloon B's gate (#1667); red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
