@@ -34,6 +34,9 @@ var _senses: Senses
 var _catch: EyeCatch              # the glint in a MetaHuman's eyes (#2127); null on any other man
 var _faces: Array[MeshInstance3D] = []
 var _index := []                 # per face, per EXPRESSIONS entry: its blend shape (-1: none)
+var _drive := []                 # and by expression, what's been sent: FaceGaze.drive_of, FaceGaze.send
+var _sent := PackedFloat32Array()
+var _resend_in := 0.0
 var _w := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]    # the expressions' weights now (EXPRESSIONS' order)
 ## How a line is said, on his face (#1316, LineGesture: config/delivery.json's `face`): shape -> 0..1,
 ## renewed every tick it's wanted (`set_tone`). EXPRESSIONS' shapes mix with his own (the larger
@@ -131,6 +134,9 @@ func _find_faces() -> void:
 			ids.append(mi.find_blend_shape_by_name(s))
 		_faces.append(mi)
 		_index.append(ids)
+	_drive = FaceGaze.drive_of(_faces, _index, EXPRESSIONS.size())
+	_sent.resize(EXPRESSIONS.size())
+	_sent.fill(-1.0)
 
 
 func step(delta: float) -> void:
@@ -202,13 +208,13 @@ func step(delta: float) -> void:
 
 func _express(goal: Array, delta: float) -> void:
 	var k := 1.0 - exp(-delta / maxf(tuning.ease_time, 0.001))
+	_resend_in -= delta
+	if _resend_in <= 0.0:
+		_resend_in = FaceGaze.RESEND
+		_sent.fill(-1.0)
 	for i in _w.size():
 		_w[i] = lerpf(_w[i], goal[i], k)
-	for f in _faces.size():
-		var ids: Array = _index[f]
-		for i in ids.size():
-			if ids[i] >= 0:
-				_faces[f].set_blend_shape_value(ids[i], clampf(_w[i], 0.0, 1.0))
+		FaceGaze.send(_drive[i], _sent, i, clampf(_w[i], 0.0, 1.0))
 	if body and body.has_wrinkles():
 		var w := expression()
 		w.merge(_extra_w)
