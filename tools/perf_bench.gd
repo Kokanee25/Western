@@ -749,20 +749,24 @@ func _budget(m: Dictionary) -> Dictionary:
 		parts[p] = float(parts.get(p, 0.0)) + float(m.systems_ms[k])
 		timed += float(m.systems_ms[k])
 	parts[&"physics"] = physics
-	# What no timer covers (the engine's own process, the scene tree, culling) goes to "else";
-	# headless there's no render, so the frame is the simulation alone.
+	# What no timer covers: the engine's own work between our scripts (the scene tree, culling) is `engine`
+	# (#2159), the rest, our untimed scripts, "else"; headless there's no render: the simulation alone.
 	var render_cpu: float = m.get("render_cpu_ms", 0.0)
 	parts[&"render_cpu"] = render_cpu
 	var rest: float = m.avg_ms - timed - physics - (render_cpu if render else 0.0)
-	parts[&"else"] = float(parts.get(&"else", 0.0)) + maxf(rest, 0.0)
+	var fp: Dictionary = await _frame_parts(180, false)
+	var engine: float = fb.engine_ms(fp.step + fp.tail, physics, render_cpu if render else 0.0, fp.timed, rest)
+	parts[&"engine"] = engine
+	parts[&"else"] = float(parts.get(&"else", 0.0)) + maxf(rest, 0.0) - engine
 	var out := {}
-	for p in fb.budgets:
+	for p in fb.budgets.keys() + fb.shown:
 		out[p] = float(parts.get(p, 0.0)) * fb.clock_scale
+	out[&"else_engine"] = out[&"else"] + out[&"engine"]
 	out[&"total"] = m.avg_ms * fb.clock_scale
 	return out
 
 
-## The people and "else" rows held where #2145 left them: the least of a few windows (`first` and
+## The people and "else" (with the engine's) rows held where #2145 left them: the least of a few windows (`first` and
 ## GATE_WINDOWS - 1 more), as the workspace's core would read them (`FrameBudget.machine_scale`).
 func _gate(first: Dictionary) -> Dictionary:
 	var fb = load("res://config/frame_budget.tres")
@@ -791,6 +795,8 @@ func _print_budget(b: Dictionary) -> void:
 	for p in fb.budgets:
 		var over: bool = float(b[p]) > float(fb.budgets[p])
 		bits.append("%s %.2f/%.1f%s" % [p, b[p], fb.budgets[p], " OVER" if over else ""])
+	for p in fb.shown:
+		bits.append("%s %.2f (no limit)" % [p, b[p]])
 	bits.append("total %.2f/%.1f%s" % [b.total, fb.total, " OVER" if b.total > fb.total else ""])
 	print("   budget (ms at 3.25 GHz%s): %s" % ["" if render else ", no render", "  ".join(bits)])
 
@@ -1062,6 +1068,22 @@ class Mark extends Node:
 	var stamps: Dictionary
 	var key := &""
 	var physics := false
+	## Our own timers' sum so far (us), read at each mark outside the gaps: `timed` is what ran in them.
+	static var costs := {}
+	static func timed_us() -> float:
+		var fb = load("res://config/frame_budget.tres")
+		var prof = load("res://src/debug/prof.gd")
+		var t := 0.0
+		for k: StringName in prof._sum:
+			if not costs.has(k):
+				costs[k] = fb.part_of(k) != &""
+			if costs[k]:
+				t += float(prof._sum[k])
+		return t
+	func _stamp() -> void:
+		var before := timed_us() if key == &"pl" or key == &"rl" else 0.0
+		stamps[key] = Time.get_ticks_usec()
+		stamps["t_" + key] = before if key == &"pl" or key == &"rl" else timed_us()
 	func _init(k: StringName, on_physics: bool, first: bool, d: Dictionary) -> void:
 		key = k
 		stamps = d
@@ -1075,19 +1097,20 @@ class Mark extends Node:
 		set_process(not physics)
 		set_physics_process(physics)
 	func _physics_process(_d: float) -> void:
-		stamps[key] = Time.get_ticks_usec()
+		_stamp()
 		if stamps.has(&"log"):
 			stamps[&"log"].append("%s %d" % [key, stamps[key]])
 	func _process(_d: float) -> void:
-		stamps[key] = Time.get_ticks_usec()
+		_stamp()
 		if stamps.has(&"log"):
 			stamps[&"log"].append("%s %d" % [key, stamps[key]])
 
 class Splitter extends Node:
 	var st := {}
-	var sums := {&"physics": 0.0, &"step": 0.0, &"process": 0.0, &"tail": 0.0}
+	var sums := {&"physics": 0.0, &"step": 0.0, &"process": 0.0, &"tail": 0.0, &"timed": 0.0}
 	var n := 0
 	var _last_tail_start := 0
+	var _last_tail_timed := 0.0
 	func _ready() -> void:
 		process_priority = (1 << 30) + 1  # after the last process mark
 		for m in [[&"pf", true, true], [&"pl", true, false], [&"rf", false, true], [&"rl", false, false]]:
@@ -1098,18 +1121,25 @@ class Splitter extends Node:
 			sums[&"physics"] += st.pl - st.pf
 			sums[&"step"] += st.rf - st.pl
 			sums[&"process"] += st.rl - st.rf
+			sums[&"timed"] += st.t_rf - st.t_pl + st.t_pf - _last_tail_timed
 			n += 1
 		_last_tail_start = st.get(&"rl", 0)
+		_last_tail_timed = st.get("t_rl", 0.0)
 
 
-## The frame in its four parts (ms a frame, over `frames`), with the whole frame they add to.
-func _frame_parts(frames := 300) -> Dictionary:
+## The frame in its four parts (ms a frame, over `frames`), with the whole frame they add to, and `timed`: our own
+## timers' time inside `step` and `tail`.
+func _frame_parts(frames := 300, say := true) -> Dictionary:
+	var prof = load("res://src/debug/prof.gd")
+	var was_on: bool = prof.on
+	prof.on = true
 	var sp := Splitter.new()
 	root.add_child(sp)
 	await _frames(5)
 	sp.st[&"log"] = []
 	await _frames(3)
-	print("   frame parts order: %s" % ", ".join(sp.st[&"log"]))
+	if say:
+		print("   frame parts order: %s" % ", ".join(sp.st[&"log"]))
 	sp.st.erase(&"log")
 	sp.n = 0
 	for k in sp.sums:
@@ -1119,8 +1149,10 @@ func _frame_parts(frames := 300) -> Dictionary:
 	var total := 0.0
 	for k in sp.sums:
 		out[k] = sp.sums[k] / maxf(sp.n, 1) / 1000.0
-		total += out[k]
+		if k != &"timed":
+			total += out[k]
 	out["total"] = total
+	prof.on = was_on
 	for c in root.get_children():
 		if c is Mark or c == sp:
 			c.queue_free()

@@ -12,7 +12,10 @@ extends Resource
 	&"people": 4.0, &"physics": 2.0, &"structures": 1.0, &"fire_effects": 2.0,
 	&"render_cpu": 4.0, &"else": 1.0,
 }
-## The whole frame (the sum of the parts).
+## Rows measured and shown but held to no number of their own (Sean's A on #2159): `engine`, the engine's own
+## work between our scripts (`engine_ms`), which our cuts can't reach. It still counts in `total`.
+@export var shown: Array[StringName] = [&"engine"]
+## The whole frame (every part, the engine's own too).
 @export var total := 14.0
 ## part -> Prof systems (timer names) summed into it; anything not listed is "else".
 @export var parts := {
@@ -65,9 +68,10 @@ extends Resource
 ## Saloon B at night with 12 men more (perf_bench `--scene=night --townsfolk=12 --band=near --gate`, the
 ## nightly's `saloon_b` leg): the most its rows may read, ms at Sean's core, by the least of the bench's
 ## windows and this machine's speed (`machine_scale`). Not the budgets, and set for GitHub's runner, where the gate
-## runs: it read 2.61-3.05 and 1.80-2.35 as #2145 left it (2026-12-22); main before cost 1.2x the people and
+## runs. `else_engine` is "else" and `engine` together, what "else" was before #2159, so nothing of ours can hide
+## in the engine's row: it read 2.61-3.05 and 1.80-2.35 as #2145 left it (2026-12-22); main before cost 1.2x the people and
 ## 1.8x the "else" beside it. Another machine reads otherwise (#2145's container, probe 875 us: 4.9 and 4.0).
-@export var saloon_night_gate := {&"people": 3.6, &"else": 3.2}
+@export var saloon_night_gate := {&"people": 3.6, &"else_engine": 3.2}
 
 static var _machine := 0.0
 
@@ -103,6 +107,15 @@ static func probe_us(runs := 100) -> float:
 			push_error("FrameBudget: the probe went wrong")
 		best = minf(best, float(Time.get_ticks_usec() - t0))
 	return best
+
+
+## The engine's own share of a frame (ms): the stretches where none of our frame scripts run (`gaps`: from the last
+## physics script to the first process script, and from the last process script to the next tick's first), less
+## the physics server's step and render CPU, which have their rows, and less our own timers that ran in them
+## (`timed`: a signal's or a deferred call's). Never more than the frame has left once every part is out
+## (`rest`). A deferred call of ours that no timer covers is still in here.
+static func engine_ms(gaps: float, physics: float, render_cpu: float, timed: float, rest: float) -> float:
+	return clampf(gaps - physics - render_cpu - timed, 0.0, maxf(rest, 0.0))
 
 
 ## Which part a Prof system belongs to (&"" for a count, not a time: `q_*` lines, `n_*`; and for
