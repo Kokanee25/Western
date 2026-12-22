@@ -510,9 +510,10 @@ func test_nobody_appears_or_vanishes_in_view() -> void:
 	await _watch_hotel(true)
 	await _run_clock(1.4, 1.52)
 	check_eq(String(f.state[&"miner"]), "going", "the miner on his way in")
+	# (The walk is ~67 s with nobody in his way; the fiddler met inside costs him 3 more, #2158.)
 	var at_door := await wait_until(func() -> bool:
 		var m := _man(&"miner")
-		return m != null and Vector2(m.global_position.x - door.x, m.global_position.z - door.z).length() < ValleyFolk.GONE_AT, 60 * 70)
+		return m != null and Vector2(m.global_position.x - door.x, m.global_position.z - door.z).length() < ValleyFolk.GONE_AT, 60 * 90)
 	check(at_door, "at the hotel's door (%s)" % f.report().get("miner"))
 	await physics_frames(60)
 	check_eq(String(f.state[&"miner"]), "going", "not gone in while you watch (%s)" % f.report().get("miner"))
