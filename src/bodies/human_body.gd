@@ -4180,6 +4180,17 @@ func breath_period() -> float:
 	return TAU / 1.6 / maxf(breath_rate(), 0.1)
 
 
+## His breath now, for his face (FaceLife, #2127 step 4): x from -1 (out) to 1 (in), in step with his
+## chest; y how hard he's breathing (1 at rest; the chest's own sum: shock, a lung holed, the last gasps).
+func breath_now() -> Vector2:
+	var p := physiology
+	if not p.alive:
+		return Vector2.ZERO
+	var shock := p.shock()
+	return Vector2(sin(_breath * 1.6),
+			(2.5 if shock > AGONAL_SHOCK else 1.0) * (1.0 + shock * 2.0 + (1.0 - p.breath_capacity()) * 1.5))
+
+
 ## His WoundSigns, made the first time it's wanted.
 func signs_now() -> WoundSigns:
 	if signs == null:
