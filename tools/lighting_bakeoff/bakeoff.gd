@@ -33,6 +33,8 @@ const LOTS := {
 		# The front faces north and never has the sun: the alley's wall has it, 13:00 to 16:00 (probe.gd).
 		"hour": 15.0,
 		"room": [Vector3(4.2, 0.9, -0.2), Vector3(12.5, 5.0, 6.4)],
+		# B's lightmapped boards: the whole ground floor (the rooms seen through the doors), coarser past the showroom.
+		"drawn": [Vector3(-0.2, 0.9, -0.2), Vector3(12.5, 5.0, 15.5)],
 		"views": {
 			"wide": [Vector3(11.6, 2.75, 5.7), Vector3(8.0, 1.6, 0.6), 72.0],
 			"bar": [Vector3(7.6, 2.75, 3.4), Vector3(5.0, 1.7, 5.9), 66.0],
@@ -44,6 +46,7 @@ const LOTS := {
 		# The volley: the alley wall's boards (along it, up it), the sun's own side of the showroom.
 		"hero_wall": &"right",
 		"hero_patch": Rect2(0.35, 1.5, 5.6, 2.5),
+		"hero_hour": 16.0,
 		"hero_view": [Vector3(7.0, 2.75, 0.9), Vector3(11.8, 1.9, 3.8), 74.0],
 	},
 }
@@ -201,6 +204,11 @@ func _run() -> void:
 ## One method in one state of the room: its stills, and as built its pan and its numbers.
 func _state(m: String, state: String, whole: bool) -> void:
 	await _set_method(m)
+	if whole:
+		if m == "A":
+			report["level_A"] = await _level(m)
+		elif report.has("level_A"):
+			await _match_levels(m)
 	var key := "%s_%s" % [m, state]
 	var r := {}
 	report[key] = r
@@ -382,8 +390,7 @@ func _proxy_tree(lm_density: bool) -> Node3D:
 			var xf: Transform3D = inv * m.global_transform
 			if not box.has_point(xf.origin) or xf.origin.y < room.position.y - 0.5:
 				continue  # (the cellar's lights and boards don't reach the room: left out of the bake and the voxels)
-			var near: bool = room.grow(0.15).intersects(xf * AABB(-m.size * 0.5, m.size))
-			var d := (density if st == b else 8.0) if near else 2.0
+			var d := _density(m, xf) if st == b else 2.0
 			var key := [m.size.snappedf(0.001), d]
 			if not meshes.has(key):
 				meshes[key] = L.box(m.size, d) if lm_density else _plain_box(m.size)
@@ -409,6 +416,11 @@ func _proxy_tree(lm_density: bool) -> Node3D:
 	g.material_override = _flat(Color(0.33, 0.27, 0.2))
 	top.add_child(g)
 	return top
+
+
+## A member's lightmap texels a metre.
+func _density(m: Node3D, xf: Transform3D) -> float:
+	return density if room.grow(0.15).intersects(xf * AABB(-m.size * 0.5, m.size)) else 3.0
 
 
 func _plain_box(s: Vector3) -> BoxMesh:
@@ -461,7 +473,7 @@ func _voxelise() -> void:
 	_voxel.data.interior = false
 	_voxel.data.use_two_bounces = true
 	_voxel.data.propagation = 0.7
-	_voxel.data.energy = 1.0
+	_voxel.data.energy = float(_gains.get("C", 1.0))
 	tree.free()
 	var r := {"gather_ms": (t1 - t0) / 1000.0, "voxelise_ms": (t2 - t1) / 1000.0, "cell_cm": snappedf(100.0 * maxf(_voxel.size.x, maxf(_voxel.size.y, _voxel.size.z)) / (64 << subdiv), 0.1)}
 	report["voxel_%s" % ("first" if not report.has("voxel_first") else "again")] = r
@@ -566,20 +578,99 @@ func _bake() -> void:
 		var h := img.get_height() / int(data.layers[i])
 		for k in int(data.layers[i]):
 			slices.append(img.get_region(Rect2i(0, h * k, img.get_width(), h)))
-	var arr := Texture2DArray.new()
-	arr.create_from_images(slices)
-	var gi := LightmapGIData.new()
-	gi.set_lightmap_textures([arr] as Array[TextureLayered])
-	gi.set_uses_spherical_harmonics(bool(data.sh))
-	gi.set(&"probe_data", data.probes)
+	_slices = slices
+	_baked = data
 	_lm = LightmapGI.new()
 	_lm.name = "BakeoffLightmap"
 	b.add_child(_lm)
-	_lm.light_data = gi
+	_lm.visible = false
+	_lightmap_gain(1.0)
+	var arr: TextureLayered = _lm.light_data.lightmap_textures[0]
 	report["bake"] = {"ms": data.bake_ms, "users": users.size() / 4, "atlas": "%dx%dx%d" % [arr.get_width(), arr.get_height(), arr.get_layers()],
 			"atlas_mb_raw": snappedf(arr.get_width() * arr.get_height() * arr.get_layers() * 8.0 / 1048576.0, 0.1),
 			"atlas_mb_bc6": snappedf(arr.get_width() * arr.get_height() * arr.get_layers() / 1048576.0, 0.1), "probes": (data.probes.points as PackedVector3Array).size()}
 	say("bake: %s" % report.bake)
+
+
+var _slices: Array[Image] = []
+var _baked := {}
+var _gains := {}
+
+
+## The bake's light times `gain` (its maps and its probes).
+func _lightmap_gain(gain: float) -> void:
+	var out: Array[Image] = []
+	for img in _slices:
+		var x: Image = img.duplicate()
+		if not is_equal_approx(gain, 1.0):
+			x.convert(Image.FORMAT_RGBF)
+			var f := x.get_data().to_float32_array()
+			for i in f.size():
+				f[i] *= gain
+			x = Image.create_from_data(x.get_width(), x.get_height(), false, Image.FORMAT_RGBF, f.to_byte_array())
+			x.convert(Image.FORMAT_RGBH)
+		out.append(x)
+	var arr := Texture2DArray.new()
+	arr.create_from_images(out)
+	var gi := LightmapGIData.new()
+	gi.set_lightmap_textures([arr] as Array[TextureLayered])
+	gi.set_uses_spherical_harmonics(bool(_baked.sh))
+	var probes: Dictionary = (_baked.probes as Dictionary).duplicate(true)
+	var sh: PackedColorArray = probes.sh
+	for i in sh.size():
+		sh[i] = sh[i] * gain
+	probes.sh = sh
+	gi.set(&"probe_data", probes)
+	_lm.light_data = gi
+	for e: Array in _lit:  # (given to the instances again: the lightmap's own texture is new)
+		if is_instance_valid(e[0]) and (e[0] as MeshInstance3D).mesh == e[3]:
+			RenderingServer.instance_geometry_set_lightmap((e[0] as MeshInstance3D).get_instance(), _lm.get_instance(), e[5], e[6])
+
+
+## B's and C's light set so the room's level is today's (A's): the game's exposure is fixed and RoomLight's
+## gains are tuned to it, so an untuned method would be judged on its level and not on its light.
+func _level(m: String) -> float:
+	_look(spec.views.wide)
+	await _settle(4)
+	var t: Array[float] = []
+	for v: String in ["wide", "bar", "dark"]:
+		_look(spec.views[v])
+		for i in warm:
+			await process_frame
+		var s := vp.get_texture().get_image()
+		s.resize(48, 27, Image.INTERPOLATE_TRILINEAR)
+		var l := 0.0  # the log average, as an exposure meter's: neither the windows nor the darks alone
+		for y in 27:
+			for x in 48:
+				l += log(s.get_pixel(x, y).srgb_to_linear().get_luminance() + 0.002)
+		t.append(exp(l / (27.0 * 48.0)))
+	return (t[0] + t[1] + t[2]) / 3.0
+
+
+func _match_levels(m: String) -> void:
+	var want: float = report.level_A
+	var gain := 1.0
+	var was := Vector2.ZERO  # (log gain, log level) of the step before
+	for i in 7:
+		_set_gain(m, gain)
+		var got: float = await _level(m)
+		say("level %s x%.2f: %.4f (A %.4f)" % [m, gain, got, want])
+		if absf(got - want) < 0.07 * want:
+			break
+		var at := Vector2(log(gain), log(got))
+		var slope := clampf((at.y - was.y) / (at.x - was.x), 0.15, 1.5) if i > 0 and absf(at.x - was.x) > 0.01 else 0.7
+		was = at
+		gain = clampf(exp(at.x + clampf((log(want) - at.y) / slope, -1.8, 1.8)), 0.05, 30.0)
+	_gains[m] = gain
+	_set_gain(m, gain)
+	report["gain_" + m] = gain
+
+
+func _set_gain(m: String, gain: float) -> void:
+	if m == "B":
+		_lightmap_gain(gain)
+	elif m == "C":
+		_voxel.data.energy = gain
 
 
 ## The sky's mean light from above now (linear), for the bake's environment.
@@ -616,18 +707,36 @@ func _lightmaps(on: bool) -> void:
 			RenderingServer.instance_geometry_set_lightmap(mi.get_instance(), RID(), Rect2(), 0)
 			mi.mesh = e[1]
 			mi.material_override = e[2]
-	for g in _captured:
+	for g: Variant in _captured:
 		if is_instance_valid(g):
-			g.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC if on else GeometryInstance3D.GI_MODE_STATIC
+			g.gi_mode = GeometryInstance3D.GI_MODE_STATIC
+	_captured.clear()
+	if on:
+		_capture()
 	_lm.visible = on
 
 
 var _captured: Array = []
 
 
+## Everything else in the building (furniture, lamps, glass, men, boards broken or changed since the bake): lit by the
+## bake's probes. Without a lightmap or a probe a surface takes the whole open sky's light.
+func _capture() -> void:
+	var own := {}
+	for e: Array in _lit:
+		if is_instance_valid(e[0]) and (e[0] as MeshInstance3D).mesh == e[3]:
+			own[e[0]] = true
+	var box := AABB(Vector3(-0.3, -3.0, -0.3), Vector3(b.width + 0.6, b.wall_height + 5.0, b.depth + 0.6))
+	for g: GeometryInstance3D in valley.find_children("*", "GeometryInstance3D", true, false):
+		if g.gi_mode == GeometryInstance3D.GI_MODE_STATIC and not own.has(g) and box.has_point(b.to_local(g.global_transform * g.get_aabb().get_center())):
+			g.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
+			_captured.append(g)
+
+
 func _prepare_lightmapped() -> void:
 	var t0 := Time.get_ticks_msec()
-	var grown := room.grow(0.15)
+	var drawn: Array = spec.get("drawn", spec.room)
+	var grown := AABB(drawn[0], drawn[1] - drawn[0]).grow(0.15)
 	for pb in valley.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n.has_method(&"leave") and n.get(&"_props") is Dictionary):
 		for p: Variant in (pb.get(&"_props") as Dictionary).keys():
 			if is_instance_valid(p) and grown.has_point(b.to_local((p as Node3D).global_position)):
@@ -642,18 +751,8 @@ func _prepare_lightmapped() -> void:
 		if mi == null or mi.mesh == null:
 			continue
 		var u: Array = _users[String(m.member_id)]
-		_lit.append([mi, mi.mesh, mi.material_override, L.drawn(mi.mesh, mi.transform, m.size, density), _lit_material(mi.material_override), u[0], u[1]])
-	# Everything else in the room (furniture, lamps, glass, men): lit by the bake's probes.
-	for g: GeometryInstance3D in valley.find_children("*", "GeometryInstance3D", true, false):
-		if g.gi_mode != GeometryInstance3D.GI_MODE_STATIC or g.get_parent() == b:
-			continue
-		if grown.has_point(b.to_local(g.global_transform * g.get_aabb().get_center())):
-			_captured.append(g)
-	var own := {}
-	for e: Array in _lit:
-		own[e[0]] = true
-	_captured = _captured.filter(func(g: Node) -> bool: return not own.has(g))
-	report["lightmapped"] = {"members": _lit.size(), "captured": _captured.size(), "ms": Time.get_ticks_msec() - t0}
+		_lit.append([mi, mi.mesh, mi.material_override, L.drawn(mi.mesh, mi.transform, m.size, _density(m, m.transform)), _lit_material(mi.material_override), u[0], u[1]])
+	report["lightmapped"] = {"members": _lit.size(), "ms": Time.get_ticks_msec() - t0}
 	say("lightmapped: %s" % report.lightmapped)
 
 
@@ -736,7 +835,7 @@ func _break() -> void:
 func _hero() -> void:
 	await _set_method("A")
 	if hero_hour < 0.0:
-		hero_hour = hour
+		hero_hour = spec.hero_hour
 	clock.set_time(hero_hour)
 	for o: Dictionary in rl.openings_of(b):
 		var w: Dictionary = o.frame
@@ -809,9 +908,8 @@ func _hero() -> void:
 	for o: Dictionary in rl.openings_of(b):
 		if o.has("area_was"):
 			o["area"] = o.area_was
-	if _voxel:
-		_voxel.queue_free()
-		_voxel = null
+	if _voxel:  # (as built again, for the break: what C shows when its voxels are left as they were)
+		_voxelise()
 	clock.set_time(hour)
 	_recast_shafts()
 	await _set_method("A")
