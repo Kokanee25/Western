@@ -73,7 +73,6 @@ var _lights: Array[OmniLight3D] = []
 ## The smoke round each burning building (SmokeField), and each building's box.
 var _smoke: Array[SmokeField] = []
 var _building_box := {}
-var _light_time := 0.0
 
 const CELL := 2.0
 
@@ -203,15 +202,7 @@ func spill(at: Vector3) -> void:
 ## (`end_small_fire`) when it's burnt away or put out. It heats what's round it, scorches people
 ## and counts in fire_near like a spill.
 func small_fire(at: Vector3, radius: float, seconds: float, heating := 1.0) -> Dictionary:
-	var fx := FireFX.spill_flames(self, at, radius)
-	# Flames its own size: a rag's are a hand or two high, not a spill's.
-	var k := clampf(radius / tuning.spill_radius * 1.5, 0.15, 1.0)
-	var pm := fx.process_material as ParticleProcessMaterial
-	pm.initial_velocity_min *= k
-	pm.initial_velocity_max *= k
-	pm.gravity *= k
-	fx.amount = maxi(8, int(fx.amount * k * 2.0))
-	((fx.draw_pass_1 as QuadMesh)).size *= lerpf(0.5, 1.0, k)
+	var fx := FireFX.spill_flames(self, at, radius, true)  # (flames its own size: a rag's are a hand or two high)
 	var entry := {"position": at, "radius": radius, "left": seconds, "fx": fx, "heating": heating, "small": true}
 	spills.append(entry)
 	_grid_age = INF
@@ -1090,10 +1081,12 @@ func _place_lights(burning: Array[StructureMember]) -> void:
 				roar.stop()
 
 
-func _flicker(delta: float) -> void:
-	_light_time += delta
-	for i in _lights.size():
-		var l := _lights[i]
+## In step with the flames (FireLook.level_at: its sheets' own brightness, frame by frame).
+func _flicker(_delta: float) -> void:
+	var look: FireLook = null
+	for l in _lights:
 		if l.visible:
+			if look == null:
+				look = FireLook.of(self)
 			var e: float = l.get_meta(&"energy", 1.0)
-			l.light_energy = e * (0.8 + 0.2 * sin(_light_time * 11.0 + i * 1.7) + 0.1 * sin(_light_time * 23.0 + i))
+			l.light_energy = e * look.level_at(l.global_position)

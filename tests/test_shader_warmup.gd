@@ -34,7 +34,7 @@ func test_every_effect_maker_is_warmed() -> void:
 func test_every_shader_is_drawn() -> void:
 	var paths := ShaderWarmup.shader_paths()
 	check(paths.size() >= 30, "the warm-up knows the game's shaders (%d)" % paths.size())
-	check("res://src/fire/flame_core.gdshader" in paths, "the fire's shaders are drawn")
+	check("res://src/fire/fire_cards.gdshader" in paths, "the fire's shaders are drawn")
 	check("res://src/structures/window_glass.gdshader" in paths, "the glass is drawn")
 	for path: String in ShaderWarmup.SKIP_SHADERS:
 		check(ResourceLoader.exists(path), "SKIP_SHADERS names %s, which is gone" % path)
@@ -59,7 +59,7 @@ func test_builds_every_thing() -> void:
 
 
 ## The guard (#1812): every shader is drawn by the warm-up's own draws (as play draws it) or, if
-## nothing drew it, on a box; the fire's quads and the sun's shafts are drawn as play draws them,
+## nothing drew it, on a box; the fire's batches and the sun's shafts are drawn as play draws them,
 ## not on the guard's box. Says which shaders only the guard draws (beside a wall: no town here).
 func test_the_guard_draws_what_nothing_else_did() -> void:
 	var made: Array = await _wall()
@@ -75,9 +75,8 @@ func test_the_guard_draws_what_nothing_else_did() -> void:
 		if shader.get_mode() == Shader.MODE_SKY:
 			continue  # (the sky's: drawn by the environment that has it)
 		check(drawn.has(path), "%s is drawn by the warm-up" % path)
-	for path in ["res://src/fire/flame_core.gdshader", "res://src/fire/flame_tips.gdshader",
-			"res://src/fire/flame_haze.gdshader", "res://src/fire/smoke_sheet.gdshader",
-			"res://src/fire/flame.gdshader", "res://src/render/sun_shaft.gdshader",
+	for path in ["res://src/fire/fire_cards.gdshader", "res://src/fire/embers.gdshader",
+			"res://src/fire/shimmer.gdshader", "res://src/render/sun_shaft.gdshader",
 			"res://src/render/dust_mote.gdshader", "res://src/fire/char_overlay.gdshader",
 			"res://src/structures/member_holes.gdshader"]:
 		check(not path in ShaderWarmup.guarded, "%s is drawn as play draws it, not on the guard's box" % path)

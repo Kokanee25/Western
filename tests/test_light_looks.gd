@@ -261,6 +261,26 @@ func test_the_orange_pull_spares_the_highlights() -> void:
 	check(float(soft.night_values["grade.shadow_amount"]) < float(a.night_values["grade.shadow_amount"]), "and its shade less orange")
 
 
+## A flame's own orange, stronger than any lit wood's, is left alone (#2166: pulled, a fire went grey-mauve); lit
+## pine, a man's face and the bar room's shade are graded just as they were.
+func test_the_grade_spares_a_flames_orange() -> void:
+	var file := LookPreset.load_file(LightLooks.grade_path("remington_soft"))
+	for part in ["day_values", "night_values"]:
+		var d := LightGrade.DEFAULTS.duplicate()
+		for from: Dictionary in [file["values"], file[part]]:
+			for a: String in from:
+				if a.begins_with("grade."):
+					d[a.trim_prefix("grade.")] = Color(from[a][0], from[a][1], from[a][2]) if from[a] is Array else from[a]
+		var was := d.duplicate()
+		was.orange_keep = 0.0
+		var flame := Color(0.92, 0.42, 0.06)
+		var kept := LightGrade.grade(flame, d)
+		var pulled := LightGrade.grade(flame, was)
+		check(kept.s > 0.8 and kept.s > pulled.s + 0.1, "%s: a flame stays orange (%.2f, was %.2f)" % [part, kept.s, pulled.s])
+		for c: Color in [Color(0.62, 0.4, 0.2), Color(0.8, 0.58, 0.42), Color(0.16, 0.07, 0.045), Color(0.98, 0.78, 0.5)]:
+			check(LightGrade.grade(c, d).is_equal_approx(LightGrade.grade(c, was)), "%s: %s as it was" % [part, c])
+
+
 ## Each period grade's file sets only addresses LookPreset knows, every one put back by today's,
 ## and none is in force by default (Sean picks).
 func test_the_period_grade_files() -> void:

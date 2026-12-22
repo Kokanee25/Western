@@ -74,6 +74,8 @@ func _ready() -> void:
 	blast_first_whole = SLICED_ABOVE  # (settled on the blast's tick: _on_exploded reads what's left)
 	if definition.is_empty() and kit_id != &"":
 		definition = PropKit.definition(kit_id)
+	if definition.has("seat"):
+		add_to_group(&"kit_seats")  # (Seating asks the seats, not every structure in the valley, #2145)
 	super._ready()
 	if contents == null:
 		contents = PropContents.make(self)

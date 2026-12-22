@@ -79,14 +79,14 @@ func serving() -> bool:
 
 ## You're at his bar, within `serve_m` of him (not behind it with him).
 func at_bar(p: Node3D) -> bool:
-	if p == null or not serving():
-		return false
 	var man := barkeep()
+	if p == null or man == null:
+		return false
 	var to := p.global_position - man.global_position
 	if absf(to.y) > 1.2:
 		return false
 	to.y = 0.0
-	if to.length() > _n("serve_m", 2.6):
+	if to.length() > _n("serve_m", 2.6) or not serving():  # (his block's doing asked last: PlayerDrink asks every tick)
 		return false
 	# On the customers' side: the bar's middle between you and him.
 	var c: Vector3 = _box().centre
@@ -267,6 +267,7 @@ func _start_pour(p: Player, kind: StringName) -> void:
 ## A vessel of his set before `p`: his (collected when it's empty), yours to pick up; broken, a word.
 func _serve(g: GlassProp, p: Node3D) -> void:
 	g.set_meta(&"served_to", p)
+	g.add_to_group(&"served_glasses")
 	served.append(g)
 	g.shattered.connect(func(_at: Vector3, _dir: Vector3) -> void: broke(g))
 

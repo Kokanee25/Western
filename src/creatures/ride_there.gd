@@ -298,6 +298,8 @@ func offered() -> Array[StringName]:
 ## The ride's metres and game seconds from `from` to the place `id`.
 func ride_of(from: Vector3, id: StringName) -> Dictionary:
 	var m := _flat(from, spots[id].stand) * float(data.get("winding", 1.3))
+	if TryWeather.current != null:  # (`try weather`: the creek up over the ford, round by a bridge)
+		m = TryWeather.current.creek.way(from, spots[id].stand, m, float(data.get("winding", 1.3)))
 	var mps := float(layout.speeds().get(String(data.get("speed", "horse_trot")), 3.9))
 	return {"metres": m, "seconds": m / maxf(mps, 0.5) + float(data.get("extra_s", 45.0))}
 

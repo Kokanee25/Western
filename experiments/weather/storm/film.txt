@@ -1,0 +1,21 @@
+# film: valley
+# A storm night over Main Street (#1825), its flashes thrown by the weather's own code. Clock and storm as the game runs them.
+try weather on
+time 21.2
+weather storm in=-0.5 hours=3 hard=1
+camera -34 3.0 3 40 6.0 -4 66
+wait 3.5
+weather flash m=1500
+wait 3
+camera 14 3.2 5 -60 16 -46 62
+wait 1.5
+weather flash m=2000
+wait 7
+camera 22 1.75 -6 6 2.6 -20 60
+wait 2
+weather flash m=900
+wait 4
+camera -72 11 5 30 9 -6 60
+wait 2.5
+weather strike
+wait 5

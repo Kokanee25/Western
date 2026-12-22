@@ -1,10 +1,8 @@
 extends TestCase
-## How a burning member's flames are drawn (the art session's ask, docs/briefs/fire-look.md): one
-## sheet of fire to each of its meshes that fills more of itself as it burns, reaching over its top
-## (behind a frame member, in front of a board), from partway up a wall's face and along a sloped
-## rafter's middle, the roof's and the openings' shown first,
-## and a sheet in an opening under a burning head. The flipbook tongues (FireFX.sheets off, kept for
-## comparing): a few big tongues off its top that grow, and tongues out of the top of an opening.
+## A burning member's fire, as FireFX hands it to FireLook to draw (docs/briefs/flames.md): it grows as it
+## burns and dies when it's out; partway up a standing member's face and over its top, from a sloped rafter's
+## middle, along a flat one's top; out of the top of a burning opening, the way out; painted wood smokes black.
+## FireSystem shows the roof's and the openings' first. A spill's flames go where it's put, and with it.
 
 var world: Node3D
 var fire: FireSystem
@@ -25,114 +23,74 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	FireFX.sheets = true
 	world.queue_free()
 	await physics_frames(2)
 
 
-func _flames(fx: FireFX) -> Array[GPUParticles3D]:
-	var out: Array[GPUParticles3D] = []
-	for e in fx._emitters:
-		if is_instance_valid(e) and e is GPUParticles3D and e.has_meta(&"flame"):
-			out.append(e)
-	return out
+## The member's fires with FireLook, once it's alight: [own, opening's or null].
+func _fx(m: StructureMember) -> FireFX:
+	fire.ignite(m)
+	var fx := FireFX.new()
+	fx.member = m
+	fire.add_child(fx)
+	fx.refresh(true, fire.tuning, true)
+	return fx
 
 
-func _sheets(fx: FireFX) -> Array[MeshInstance3D]:
-	var out: Array[MeshInstance3D] = []
-	for e in fx._emitters:
-		if is_instance_valid(e) and e is MeshInstance3D and e.has_meta(&"flame"):
-			out.append(e)
-	return out
+func _of(fx: FireFX, which := &"own") -> FireLook.Fire:
+	return fx.look.fire([fx.get_instance_id(), which])
 
 
-func test_one_sheet_a_mesh_fills_as_it_burns_and_reaches_over_its_top() -> void:
+func test_it_grows_as_it_burns_and_dies_down_when_its_out() -> void:
 	var wall := building.add_member("wall", &"board", &"weathered_pine", Vector3(3.0, 2.4, 0.025), Vector3(0, 1.2, 0))
 	building.infer_supports()
-	fire.ignite(wall)
+	var fx := _fx(wall)
 	wall.burn_time = 0.0
-	var fx := FireFX.new()
-	fx.member = wall
-	fire.add_child(fx)
 	fx.refresh(true, fire.tuning, true)
-	var sheets := _sheets(fx)
-	var meshes := wall.pieces.filter(func(p: Array) -> bool: return is_instance_valid(p[0]) and p[0] is MeshInstance3D).size()
-	check(sheets.size() == meshes and meshes > 0, "one sheet to each of its meshes (%d, %d)" % [sheets.size(), meshes])
-	if sheets.is_empty():
-		return
-	var s := sheets[0]
-	var catching: float = s.get_instance_shader_parameter(&"heat")
-	check(is_equal_approx(catching, fire.tuning.flame_size_catching.y / fire.tuning.flame_size_alight.y), "a low fire when it catches (%.2f)" % catching)
-	var size: Vector2 = s.get_instance_shader_parameter(&"size")
-	check(size.x > 3.0, "as wide as the board and more (%.2f m)" % size.x)
-	check(s.global_position.y + size.y > 2.4 + 1.5, "reaching well over its top (%.2f m)" % (s.global_position.y + size.y))
-	check(s.global_position.y < 1.2, "from low on its face (%.2f m)" % s.global_position.y)
+	var f := _of(fx)
+	check(is_equal_approx(f.heat, fire.tuning.flame_size_catching.y / fire.tuning.flame_size_alight.y), "a low fire when it catches (%.2f)" % f.heat)
+	check(f.along.length() > 1.4, "along all of it (%.2f m either way)" % f.along.length())
+	check(f.at.y + f.height > 2.4 + 0.5, "reaching over its top (%.2f m)" % (f.at.y + f.height))
 	wall.burn_time = fire.tuning.growth_seconds * 2.0
 	fx.refresh(true, fire.tuning, true)
-	check(is_equal_approx(float(s.get_instance_shader_parameter(&"heat")), 1.0), "all of it once it's fully alight")
+	check(is_equal_approx(_of(fx).heat, 1.0), "all of it once it's fully alight")
 	fx.refresh(false, fire.tuning, true)
-	await physics_frames(1)
-	check(not is_instance_valid(s), "gone when it's out")
+	check(f.dying, "dying down once it's out")
 
 
-func test_a_sheet_pours_out_of_the_top_of_an_opening() -> void:
-	var head := building.add_member("front/door/head", &"trim", &"dark_trim", Vector3(1.2, 0.1, 0.05), Vector3(0, 2.1, 0))
-	building.infer_supports()
-	fire.ignite(head)
-	var fx := FireFX.new()
-	fx.member = head
-	fire.add_child(fx)
-	fx.refresh(true, fire.tuning, true)
-	var below := _sheets(fx).filter(func(m: MeshInstance3D) -> bool: return m.global_position.y < 2.0)
-	check(not below.is_empty(), "a sheet standing in the opening under the head")
-
-
-func test_a_frame_members_fire_is_drawn_behind_it_and_a_boards_in_front() -> void:
-	var post := building.add_member("post", &"post", &"framing", Vector3(0.15, 2.4, 0.15), Vector3(0, 1.2, 0))
-	var beam := building.add_member("beam", &"beam", &"framing", Vector3(6.0, 0.2, 0.15), Vector3(2.0, 2.5, 0))
-	var board := building.add_member("board", &"board", &"weathered_pine", Vector3(1.0, 2.4, 0.025), Vector3(3, 1.2, 0))
-	building.infer_supports()
-	for m in [post, beam, board]:
-		fire.ignite(m)
-		var fx := FireFX.new()
-		fx.member = m
-		fire.add_child(fx)
-		fx.refresh(true, fire.tuning, true)
-		var sheets := _sheets(fx)
-		check(not sheets.is_empty(), "%s has a sheet" % m.member_id)
-		if sheets.is_empty():
-			continue
-		var behind: Variant = sheets[0].get_instance_shader_parameter(&"behind")
-		var back := 0.0 if behind == null else float(behind)
-		if m == board:
-			check(back == 0.0, "a board's fire in front of it, so the board doesn't cut it")
-		else:
-			check(back == 1.0, "%s's fire behind it: the timber stands dark against its flames" % m.member_id)
-			var half: Vector3 = sheets[0].get_instance_shader_parameter(&"half_box")
-			check(half.x <= 0.301 and half.z <= 0.301, "pushed back by its cross section, not its length (%s)" % half)
-
-
-func test_a_sloped_rafters_fire_rises_from_its_middle_and_a_walls_from_partway_up() -> void:
-	# A rafter pitched 30 degrees, from 2.6 m up to 4.6 m: its box is two metres tall, but it isn't
-	# standing, so its fire rises from along its middle (up through the roof), not up from its foot.
+func test_a_rafters_rises_from_its_middle_and_a_walls_from_partway_up() -> void:
+	# A rafter pitched 30 degrees, from 2.6 m up to 4.6 m: its box is two metres tall, but it isn't standing.
 	var rafter := building.add_member("roof/rafter/00", &"rafter", &"framing", Vector3(4.0, 0.15, 0.05), Vector3(0, 3.6, 0), Basis(Vector3.BACK, deg_to_rad(30.0)))
 	var board := building.add_member("wall/board", &"board", &"weathered_pine", Vector3(0.24, 3.0, 0.025), Vector3(3, 1.5, 0))
 	building.infer_supports()
-	for m in [rafter, board]:
-		fire.ignite(m)
-		var fx := FireFX.new()
-		fx.member = m
-		fire.add_child(fx)
-		fx.refresh(true, fire.tuning, true)
-		var sheets := _sheets(fx)
-		check(not sheets.is_empty(), "%s has a sheet" % m.member_id)
-		if sheets.is_empty():
-			continue
-		var foot: float = sheets[0].global_position.y
-		if m == rafter:
-			check(absf(foot - 3.6) < 0.2, "the rafter's fire from its middle (%.2f m, its middle 3.6)" % foot)
-		else:
-			check(absf(foot - 3.0 * FireFX.WALL_FOOT) < 0.05, "the board's from partway up its face (%.2f m)" % foot)
+	var r := _of(_fx(rafter))
+	check(absf(r.at.y - 3.6) < 0.2, "the rafter's from its middle (%.2f m, its middle 3.6)" % r.at.y)
+	check(r.kind == FireLook.Kind.ROOF, "as a roof burns")
+	var b := _of(_fx(board))
+	check(absf(b.at.y - 3.0 * FireFX.WALL_FOOT) < 0.05, "the board's from partway up its face (%.2f m)" % b.at.y)
+
+
+func test_flames_pour_out_of_the_top_of_an_opening() -> void:
+	building.add_member("back", &"board", &"weathered_pine", Vector3(3.0, 2.4, 0.025), Vector3(0, 1.2, -4.0))
+	var head := building.add_member("front/door/head", &"trim", &"dark_trim", Vector3(1.2, 0.1, 0.05), Vector3(0, 2.1, 0))
+	building.infer_supports()
+	var o := _of(_fx(head), &"opening")
+	check(o != null, "a fire in the opening")
+	if o == null:
+		return
+	check(o.kind == FireLook.Kind.WINDOW and o.at.y < 2.1, "from under the head (%.2f m)" % o.at.y)
+	check(o.facing.z > 0.9 and o.at.z > 0.0, "out of the building, not into it (%s)" % o.facing)
+
+
+func test_painted_wood_smokes_black_and_bare_pine_grey() -> void:
+	var sign_ := building.add_member("sign", &"trim", &"dark_trim", Vector3(1.2, 0.3, 0.05), Vector3(0, 3, 0))
+	var post := building.add_member("post", &"post", &"framing", Vector3(0.15, 2.4, 0.15), Vector3(0, 1.2, 0))
+	building.infer_supports()
+	check(FireFX.fuel_of(sign_) == FireLook.Fuel.PAINT, "painted trim")
+	check(FireFX.fuel_of(post) == FireLook.Fuel.PINE, "a bare stud")
+	var t: FireLookTuning = load(FireLook.TUNING)
+	check(t.smoke_colours[FireLook.Fuel.PAINT].get_luminance() < t.smoke_colours[FireLook.Fuel.PINE].get_luminance(), "darker smoke off paint")
+	check(t.smoke_colours[FireLook.Fuel.OIL].get_luminance() < t.smoke_colours[FireLook.Fuel.PAINT].get_luminance(), "and blackest off kerosene")
 
 
 func test_the_roof_and_the_openings_show_flames_before_a_nearer_wall() -> void:
@@ -155,38 +113,16 @@ func test_the_roof_and_the_openings_show_flames_before_a_nearer_wall() -> void:
 	check(fire._flaming.size() <= fire.tuning.max_flames, "still no more than %d" % fire.tuning.max_flames)
 
 
-func test_the_tongues_grow_as_it_burns_and_stay_few() -> void:
-	FireFX.sheets = false
-	var wall := building.add_member("wall", &"board", &"weathered_pine", Vector3(3.0, 2.4, 0.025), Vector3(0, 1.2, 0))
-	building.infer_supports()
-	fire.ignite(wall)
-	wall.burn_time = 0.0
-	var fx := FireFX.new()
-	fx.member = wall
-	fire.add_child(fx)
-	fx.refresh(true, fire.tuning, true)
-	var flames := _flames(fx)
-	check(not flames.is_empty(), "it has flames")
-	if flames.is_empty():
-		return
-	var quad := flames[0].draw_pass_1 as QuadMesh
-	check(quad.size.is_equal_approx(fire.tuning.flame_size_catching), "small when it catches (%s)" % quad.size)
-	for f in flames:
-		check(f.amount <= fire.tuning.flames_a_member, "few tongues to a member (%d)" % f.amount)
-		check(f.position.y > 1.2, "off its upper half (%.2f m up its middle at 1.2)" % f.position.y)
-	wall.burn_time = fire.tuning.growth_seconds * 2.0
-	fx.refresh(true, fire.tuning, true)
-	check(quad.size.is_equal_approx(fire.tuning.flame_size_alight), "big once it's fully alight (%s)" % quad.size)
-
-
-func test_flames_pour_out_of_the_top_of_an_opening() -> void:
-	FireFX.sheets = false
-	var head := building.add_member("front/door/head", &"trim", &"dark_trim", Vector3(1.2, 0.1, 0.05), Vector3(0, 2.1, 0))
-	building.infer_supports()
-	fire.ignite(head)
-	var fx := FireFX.new()
-	fx.member = head
-	fire.add_child(fx)
-	fx.refresh(true, fire.tuning, true)
-	var below := _flames(fx).filter(func(f: GPUParticles3D) -> bool: return f.position.y < 2.1)
-	check(not below.is_empty(), "tongues from under the head, out of the opening")
+func test_a_spills_flames_go_with_it() -> void:
+	var s := FireFX.spill_flames(world, Vector3(1, 0, 2), 0.9)
+	var look := FireLook.of(world)
+	var f := look.fire(s.get_instance_id())
+	check(f != null and f.kind == FireLook.Kind.SPILL and f.fuel == FireLook.Fuel.OIL, "burning oil")
+	check(f.at.is_equal_approx(Vector3(1, 0, 2)), "where it spilt")
+	s.global_position = Vector3(4, 0, 2)
+	look._step(0.1)
+	check(f.at.is_equal_approx(Vector3(4, 0, 2)), "moved with it")
+	var rag := FireFX.spill_flames(world, Vector3.ZERO, 0.15, true)
+	check(look.fire(rag.get_instance_id()).height < 0.4, "a rag's is a hand or two high")
+	s.free()
+	check(f.dying, "dying down once it's freed")

@@ -1,0 +1,8 @@
+# film: valley
+# The ford east of town, open, then in flood after a storm upstream (#1825).
+try weather on
+time 15
+camera 500 4 250 470 -1 205 62
+wait 1.5
+weather storm in=-2.6 hours=2 hard=1
+wait 5

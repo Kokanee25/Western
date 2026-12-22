@@ -500,6 +500,10 @@ func take_out() -> void:
 func _animate(delta: float) -> void:
 	_draw = move_toward(_draw, 1.0 if drawn else 0.0, delta / 0.4)
 	visible = _draw > 0.02
+	# (Put away and settled, nothing in hand or under way: nothing of it to pose, as the guns, #2160.)
+	if _put_by(delta) and not lit and lighting <= 0.0 and not is_making() and planting < 0.0 and planted == null and windup <= 0.0:
+		_animate_camera(delta, AIM_FOV_REFERENCE)
+		return
 	stick_node.visible = has_stick() or is_making()
 	hand.visible = true
 	var winding := clampf(windup / _bt.throw_windup, 0.0, 1.0)

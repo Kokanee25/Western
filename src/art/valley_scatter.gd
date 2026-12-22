@@ -546,3 +546,16 @@ func _multi(parent: Node3D, mesh: Mesh, list: Array, from: float, to: float, d: 
 	mi.visibility_range_begin = from
 	mi.visibility_range_end = to
 	parent.add_child(mi)
+
+
+## The trees standing within `reach` of `at`: [[where (world), its height]] (the lightning's, #1825 `try weather`).
+func trees_round(at: Vector2, reach: float) -> Array:
+	var out := []
+	for key: Vector3i in _cells:
+		var s: Species = _species[key.x]
+		if s.tree.is_empty() or not is_instance_valid(_cells[key]):
+			continue
+		for p: Vector3 in (_cells[key] as Node).get_meta(&"points", PackedVector3Array()):
+			if Vector2(p.x, p.z).distance_to(at) <= reach:
+				out.append([p, float(s.tree.height)])
+	return out

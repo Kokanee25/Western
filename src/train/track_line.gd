@@ -198,10 +198,11 @@ func transform_at(s: float) -> Transform3D:
 	# (Its direction from a metre of the curve inside the line: past either end both points were the
 	# end's, and no direction: the lookout's scan ahead of a train at the valley line's end, G3.)
 	var c := clampf(s, 0.5, maxf(length - 0.5, 0.5))
-	var a := point_at(c - 0.5)
-	var b := point_at(c + 0.5)
+	# (point_at's own samples, in place: a train's cars ask this a hundred times a tick, #2160)
+	var a := curve.sample_baked(clampf(c - 0.5, 0.0, length), true)
+	var b := curve.sample_baked(clampf(c + 0.5, 0.0, length), true)
 	var fwd := (b - a).normalized()
-	return Transform3D(Basis.looking_at(fwd, Vector3.UP), point_at(s))
+	return Transform3D(Basis.looking_at(fwd, Vector3.UP), curve.sample_baked(clampf(s, 0.0, length), true))
 
 
 # --- Drawing --------------------------------------------------------------------------------

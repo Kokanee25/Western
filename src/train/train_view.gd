@@ -47,6 +47,7 @@ func setup(on_track: TrackLine, train_sim: TrainSim) -> void:
 	solids.clear()
 	trucks.clear()
 	models_by_car.clear()
+	_forget_places()
 	var t := sim.tuning
 	for i in sim.cars.size():
 		var car: Dictionary = sim.cars[i]
@@ -163,22 +164,57 @@ func _hull_mesh(p: PackedVector3Array) -> ArrayMesh:
 
 
 ## Where car i's body stands (between its trucks) with the train `frac` of the way through the tick.
+## The tick's place (frac 1) and the drawn one are each kept till its trucks move: the solids, the
+## lookout, the drawing and the sound all ask for the same few (#2160).
 func car_transform(i: int, frac := 1.0) -> Transform3D:
-	var f0 := track.transform_at(sim.truck_s(i, 0, frac))
-	var f1 := track.transform_at(sim.truck_s(i, 1, frac))
-	var fwd := (f0.origin - f1.origin).normalized()
-	var up := (f0.basis.y + f1.basis.y).normalized()
-	return Transform3D(Basis.looking_at(fwd, up), (f0.origin + f1.origin) * 0.5)
+	return _at[_place_of(i, frac)]
+
+
+# Two places a car (the tick's, the drawn one's): its trucks' distances, their frames, the body's.
+var _s0 := PackedFloat64Array()
+var _s1 := PackedFloat64Array()
+var _f0: Array[Transform3D] = []
+var _f1: Array[Transform3D] = []
+var _at: Array[Transform3D] = []
+
+
+func _forget_places() -> void:
+	var n := sim.cars.size() * 2
+	for a: Array in [_f0, _f1, _at]:
+		a.resize(n)
+	_s0.resize(n)
+	_s1.resize(n)
+	_s0.fill(NAN)  # (never equal: worked out the first time)
+	_s1.fill(NAN)
+
+
+## The kept place of car i at `frac`, worked out if its trucks have moved since.
+func _place_of(i: int, frac: float) -> int:
+	var k := i * 2 + (0 if frac == 1.0 else 1)
+	var s0 := sim.truck_s(i, 0, frac)
+	var s1 := sim.truck_s(i, 1, frac)
+	if s0 != _s0[k] or s1 != _s1[k]:
+		_s0[k] = s0
+		_s1[k] = s1
+		var f0 := track.transform_at(s0)
+		var f1 := track.transform_at(s1)
+		_f0[k] = f0
+		_f1[k] = f1
+		var fwd := (f0.origin - f1.origin).normalized()
+		var up := (f0.basis.y + f1.basis.y).normalized()
+		_at[k] = Transform3D(Basis.looking_at(fwd, up), (f0.origin + f1.origin) * 0.5)
+	return k
 
 
 ## Stand every drawn car on the track, `frac` of the way from a tick ago to now; turn the wheels
 ## and rods by the distance each has come.
 func place(frac := 1.0) -> void:
 	for i in sim.cars.size():
-		var s0 := sim.truck_s(i, 0, frac)
-		trucks[i * 2].transform = track.transform_at(s0)
-		trucks[i * 2 + 1].transform = track.transform_at(sim.truck_s(i, 1, frac))
-		bodies[i].transform = car_transform(i, frac)
+		var k := _place_of(i, frac)
+		var s0 := _s0[k]
+		trucks[i * 2].transform = _f0[k]
+		trucks[i * 2 + 1].transform = _f1[k]
+		bodies[i].transform = _at[k]
 		if models:
 			TrainModels.roll(models_by_car[i], s0, sim)
 			for w in 2:
@@ -203,6 +239,11 @@ func _process(_delta: float) -> void:
 		TrainModels.set_night(self, night)
 
 
+## Ticks the solids have stood where they are.
+var _stood := 0
+var _solid_x := PackedFloat64Array()  # where the cars were when they were last placed
+
+
 ## The solids where the cars are now (on the physics tick). `teleport` (the train put somewhere
 ## else, Train.place): moved there, not driven there. A kinematic body moved by its transform is
 ## driven to it over the next tick, so a car put back 70 m "moved" at 4,300 m/s for one tick and
@@ -210,6 +251,15 @@ func _process(_delta: float) -> void:
 ## the body is made static for the move (Jolt sets a static body's place outright) and kinematic
 ## again after, with no speed.
 func place_solids(teleport := false) -> void:
+	# Standing still: one more tick after the last move (so a driven body's speed goes to none), then
+	# there's nothing to place (#2160: it stands at the depot most of the day).
+	if teleport or sim.x != _solid_x:
+		_stood = 0
+		_solid_x = sim.x.duplicate()
+	elif _stood > 1:
+		return
+	else:
+		_stood += 1
 	for i in solids.size():
 		var b := solids[i]
 		if not teleport:
