@@ -124,6 +124,8 @@ func _run() -> void:
 			line += " video %.0f MB textures %.0f MB" % [Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
 					Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0]
 			line += " draws %.0f" % Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+			if ClassDB.class_has_integer_constant("Performance", "RENDER_STREAMING_TEXTURE_MEM_USED"):
+				line += " streamed %.0f MB" % (Performance.get_monitor(ClassDB.class_get_integer_constant("Performance", "RENDER_STREAMING_TEXTURE_MEM_USED")) / 1048576.0)
 			print(line)
 		paused = false
 	print("RESULT ", region.memory_line("end"))
