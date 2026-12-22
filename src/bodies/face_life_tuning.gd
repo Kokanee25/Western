@@ -82,7 +82,7 @@ extends Resource
 @export var fill_gain := 0.5
 @export var fill_tint := 0.15
 @export var fill_neutral := 0.5
-@export var fill_drop_max := 32.0
+@export var fill_drop_max := 24.0
 @export var fill_most := 0.5
 @export var fill_least := 0.01
 @export var fill_sky := 0.5
@@ -94,4 +94,4 @@ extends Resource
 @export var rim_gain := 0.5
 @export var rim_behind := 0.1
 @export var rim_most := 1.5
-@export var rim_specular := 1.0
+@export var rim_specular := 0.35

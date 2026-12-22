@@ -27,7 +27,8 @@ Keep this file under ~10 KB.
   (step 2: `mh_eye`, `mh_eye.wet=0` or `--mh-eye-wet=off` the before): the lids' shadow and tear line are
   `<build>_eyes.glb` beside his GLB, made by the Studio's `metahuman_eyes.py` (a new MetaHuman needs his own run;
   without it he has the cornea and glint only); the glint is `EyeCatch`. His face gets light back from the bar, floor and
-  you, and a rim from a lamp behind (step 3: `FaceLight`, dials `fill_*`, `rim_*`; `--mh-face-light=off` the before). A GPU render with `@cast main` (or a
+  you, and a rim from a lamp behind (step 3: `FaceLight`, dials `fill_*`, `rim_*`; `--mh-face-light=off` the before; judged in software only, its
+  GPU round and the drawn valley still to do: `docs/screenshots/judge/2026-12-22_face_light/`). A GPU render with `@cast main` (or a
   Studio `claude/studio-*` branch) has the cast on the pod (render_frame `talk_bar`, `talk_card`, `talk_card_3m`, `talk_noon`: him where you'd talk to him). Traps: the valley under
   lavapipe OOMs: judge him on the GPU. A hatless man's hair-band: #2133.
 - **The face lab** (#2140, `tools/characters/face_lab/`, README): him as the game draws him, held still, five
