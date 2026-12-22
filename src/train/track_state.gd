@@ -45,6 +45,8 @@ func _init(on_line: TrackLine) -> void:
 func line_built() -> void:
 	_dirty = true
 	blocks.clear()
+	_cell_at.clear()
+	_run_box.clear()
 
 
 func _on_member_broken(id: StringName) -> void:
@@ -125,6 +127,48 @@ func _recompute() -> void:
 		i = j + 1
 
 
+## A cell's box: from just over the rail tops (the ties, rails and ballast aren't blocks) up, m.
+const CELL_LOW := 0.04
+const CELL_HIGH := 2.4
+
+var _long_box: BoxShape3D
+var _cell_at := {}  # cell -> its box's place in the world (the line doesn't move)
+var _run_box := {}  # Vector2i(first cell, cells) -> [the place of the one box round them, its size]
+var _line_at := Transform3D()
+
+
+## Where a cell's box stands in the world (kept: the line lies where it was laid).
+func _cell_place(cell: int) -> Transform3D:
+	if line.global_transform != _line_at:
+		_line_at = line.global_transform
+		_cell_at.clear()
+		_run_box.clear()
+	if not _cell_at.has(cell):
+		var f := _line_at * line.transform_at((cell + 0.5) * CELL)
+		_cell_at[cell] = Transform3D(f.basis, f.origin + f.basis.y * (CELL_LOW + (CELL_HIGH - CELL_LOW) * 0.5))
+	return _cell_at[cell]
+
+
+## Is there nothing at all in the `count` cells from `first`: one box round all of theirs (a little more on a
+## bend or a change of grade, never less)?
+func _run_clear(space: PhysicsDirectSpaceState3D, q: PhysicsShapeQueryParameters3D, first: int, count: int) -> bool:
+	var mid := _cell_place(first + count / 2)  # (first: it forgets the kept ones if the line's been moved)
+	var key := Vector2i(first, count)
+	if not _run_box.has(key):
+		var into := mid.affine_inverse()
+		var cell_box := AABB(-_box.size * 0.5, _box.size)
+		var all := into * _cell_place(first) * cell_box
+		for k in range(1, count):
+			all = all.merge(into * _cell_place(first + k) * cell_box)
+		_run_box[key] = [Transform3D(mid.basis, mid * all.get_center()), all.size]
+	var run: Array = _run_box[key]
+	_long_box.size = run[1]
+	q.shape = _long_box
+	q.transform = run[0]
+	PartsSync.within(q.transform.origin, _long_box.size.length() * 0.5)
+	return space.intersect_shape(q, 1).is_empty()
+
+
 ## Look along the line for blocks: `cells` boxes of CELL m between `a` and `b` (round-robin over
 ## calls, so a long look ahead costs a few boxes a tick), at time `now` (s). `exclude`: the train's
 ## own bodies. Returns the blocks found this call.
@@ -140,22 +184,29 @@ func scan(world: World3D, a: float, b: float, cells: int, now: float, exclude: A
 		return found
 	if _box == null:
 		_box = BoxShape3D.new()
-	var t := tuning
-	var low := 0.04  # just over the rail tops: the ties, rails and ballast aren't blocks
-	var high := 2.4
-	_box.size = Vector3(t.car_width - 0.3, high - low, CELL)
+		_long_box = BoxShape3D.new()
+	_box.size = Vector3(tuning.car_width - 0.3, CELL_HIGH - CELL_LOW, CELL)
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = _box
 	q.collision_mask = Layers.WORLD | Layers.DEBRIS | Layers.RAGDOLL | Layers.BODY_PARTS | Layers.PEOPLE
 	q.collide_with_areas = false
 	q.exclude = exclude
 	var n := hi - lo + 1
-	for k in mini(cells, n):
+	var count := mini(cells, n)
+	# The run of cells looked at in one box first: nothing at all in it, nothing in any of them (#2160: the
+	# line ahead's nearly always clear, and it was a query a cell a tick). Anything in it, each cell as ever.
+	var first := lo + (_cursor + 1) % n
+	if count > 1 and first + count - 1 <= hi and _run_clear(space, q, first, count):
+		_cursor = (_cursor + count) % n
+		if not blocks.is_empty():
+			for k in count:
+				blocks.erase(first + k)
+		return found
+	q.shape = _box
+	for k in count:
 		_cursor = (_cursor + 1) % n
 		var cell := lo + _cursor
-		var s := (cell + 0.5) * CELL
-		var f := line.global_transform * line.transform_at(s)
-		q.transform = Transform3D(f.basis, f.origin + f.basis.y * (low + (high - low) * 0.5))
+		q.transform = _cell_place(cell)
 		PartsSync.within(q.transform.origin, (_box.size.length()) * 0.5)
 		var hits := space.intersect_shape(q, 16)
 		var what := ""

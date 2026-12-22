@@ -31,8 +31,13 @@ var camera: Node3D
 
 var _brain: Node
 var _senses: Senses
+var _catch: EyeCatch              # the glint in a MetaHuman's eyes (#2127); null on any other man
+var _light: FaceLight            # and the light his face gets back from the bar, the floor and you (step 3)
 var _faces: Array[MeshInstance3D] = []
 var _index := []                 # per face, per EXPRESSIONS entry: its blend shape (-1: none)
+var _drive := []                 # and by expression, what's been sent: FaceGaze.drive_of, FaceGaze.send
+var _sent := PackedFloat32Array()
+var _resend_in := 0.0
 var _w := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]    # the expressions' weights now (EXPRESSIONS' order)
 ## How a line is said, on his face (#1316, LineGesture: config/delivery.json's `face`): shape -> 0..1,
 ## renewed every tick it's wanted (`set_tone`). EXPRESSIONS' shapes mix with his own (the larger
@@ -78,6 +83,11 @@ func _ready() -> void:
 		gaze.rng_seed = hash(["gaze", body.rng_seed if body else 0])
 		add_child(gaze)
 	_find_faces()
+	if body and PeopleBodies.is_metahuman(body.body_model):
+		_catch = EyeCatch.new()
+		_catch.tuning = tuning
+		_light = FaceLight.new()
+		_light.tuning = tuning
 	_pick_in = _rng.randf_range(0.0, tuning.pick_every)
 	_point = _ahead(Vector2.ZERO)
 	Events.exploded.connect(_on_exploded)
@@ -96,6 +106,14 @@ func _exit_tree() -> void:
 	var man := get_parent() as HumanBody
 	if man:
 		man.remove_ticker(self)
+	_dark()
+
+
+## No light of his own now (far off, dead, out of the world): the glint, the fill and the rim.
+func _dark() -> void:
+	if _catch:
+		_catch.rest()
+		_light.rest()
 
 
 func tick(delta: float) -> void:
@@ -125,6 +143,9 @@ func _find_faces() -> void:
 			ids.append(mi.find_blend_shape_by_name(s))
 		_faces.append(mi)
 		_index.append(ids)
+	_drive = FaceGaze.drive_of(_faces, _index, EXPRESSIONS.size())
+	_sent.resize(EXPRESSIONS.size())
+	_sent.fill(-1.0)
 
 
 func step(delta: float) -> void:
@@ -141,11 +162,13 @@ func step(delta: float) -> void:
 		gaze.lids = _lids
 		_express([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], delta)
 		gaze.step(delta)
+		_dark()   # his eyes dull
 		return
 	_lids = move_toward(_lids, 0.0, delta / maxf(tuning.lids_time, 0.01))
 	gaze.lids = _lids
 	gaze.active = true
 	if not _near():
+		_dark()
 		return
 	_hook_senses()
 	var fear := clampf(float(_brain.get("fear")) if _brain != null and "fear" in _brain else 0.0, 0.0, 1.0)
@@ -184,17 +207,27 @@ func step(delta: float) -> void:
 	_express_extra(delta)
 	mirth = maxf(mirth - delta * 3.0, 0.0)
 	gaze.step(delta)
+	if _catch:
+		var cam := _camera()
+		if cam:
+			var eyes := gaze.eyes_at()
+			if cam.global_basis.z.dot(eyes - cam.global_position) < 0.0:
+				var front := -(body.parts[&"head"] as Node3D).global_basis.z.normalized()
+				_catch.step(body, eyes, front, cam.global_position, delta)
+				_light.step(body, eyes, front, cam.global_position, delta)
+			else:
+				_dark()   # behind the camera he's not drawn: no light to look for
 
 
 func _express(goal: Array, delta: float) -> void:
 	var k := 1.0 - exp(-delta / maxf(tuning.ease_time, 0.001))
+	_resend_in -= delta
+	if _resend_in <= 0.0:
+		_resend_in = FaceGaze.RESEND
+		_sent.fill(-1.0)
 	for i in _w.size():
 		_w[i] = lerpf(_w[i], goal[i], k)
-	for f in _faces.size():
-		var ids: Array = _index[f]
-		for i in ids.size():
-			if ids[i] >= 0:
-				_faces[f].set_blend_shape_value(ids[i], clampf(_w[i], 0.0, 1.0))
+		FaceGaze.send(_drive[i], _sent, i, clampf(_w[i], 0.0, 1.0))
 	if body and body.has_wrinkles():
 		var w := expression()
 		w.merge(_extra_w)
@@ -265,10 +298,14 @@ func looking_at_point() -> Vector3:
 	return _who.global_position if _who != null and is_instance_valid(_who) else _point
 
 
+func _camera() -> Node3D:
+	if camera == null and is_inside_tree():
+		return get_viewport().get_camera_3d()
+	return camera
+
+
 func _near() -> bool:
-	var cam := camera
-	if cam == null and is_inside_tree():
-		cam = get_viewport().get_camera_3d()
+	var cam := _camera()
 	return cam == null or cam.global_position.distance_to(body.global_position) <= tuning.near_camera
 
 

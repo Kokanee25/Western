@@ -21,7 +21,8 @@
   "grade.white_knee": 0.68,
   "finish.grain": 0.06,
   "finish.vignette": 0.6,
-  "grade.blue_lift": 0.3
+  "grade.blue_lift": 0.3,
+  "grade.orange_keep": 0.9
  },
  "day_values": {
   "grade.saturation": 0.88,

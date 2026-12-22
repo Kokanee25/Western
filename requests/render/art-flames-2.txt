@@ -1,0 +1,3 @@
+# #2166: the lamp spill in saloon B again, its smoke put right (art-flames-1 was sent before the fix). One short film.
+@godot --path . --rendering-driver vulkan --fixed-fps 30 -s res://tools/fire_views.gd -- --site=spill --size=1280x720 --frames=240 --push --out=$OUT/spill
+@encode $OUT/spill $OUT/spill.mp4 30

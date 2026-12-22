@@ -57,4 +57,9 @@ the lines (`Speech.say`) and the save stay the game's with a switch on. Credits:
   game copy with a second, 57-bone body: needs garments handed over skinned to the game's 17 bones);
   **falls** (joint
   targets only, the active-ragdoll controller wasn't handed over); the stage cloth (4.8 prototypes).
+- **`weather`: `TryWeather`** (`weather/`, its README; #1825; not ChatGPT's): thunderstorms, dust storms and the creek in
+  flood by the calendar and a seed (`WeatherPlan`, a pure function of the clock; `config/weather.tres`). Drawn through
+  RealSky's hooks and real lights, particles and fog (`WeatherSky`); sight through `SightLight.air_m`; men's shelter through
+  `FolkDayBook.block_now`; news kinds `storm`, `dust`, `flood`, `strike` in TownNews; the ford's detour in `RideThere`; saved
+  in SaveGame's `weather` section only while it's on. A stroke raises `Events.lightning_struck` for fire (#1129).
 - Tests: `tests/test_try.gd` (every switch off by default; each on: loads, plays, ends as the game's).

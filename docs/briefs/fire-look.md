@@ -1,5 +1,7 @@
 # Brief: how fire looks
 
+**Replaced by `docs/briefs/flames.md` (#2166, 2026-12-22): the painted look's fire, kept for its history.**
+
 Sean, 2026-10-06: the fire "looks pretty rough" (gameplay session, with the filter off: pale cream
 teardrop blobs pasted over the wall, the colour washed out, little smoke), then "how should we make
 really good looking fire?" Kept in the art session (Sean: "sounds good"), after the sun rays,

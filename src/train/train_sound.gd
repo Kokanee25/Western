@@ -244,13 +244,16 @@ func _beat(m: int, t: float, frac: float) -> void:
 func _clacks(dt: float) -> void:
 	var sim := train.sim
 	var rail := train.tuning.rail_length
+	var fronts := PackedFloat64Array()
+	for i in sim.cars.size():
+		fronts.append(sim.car_front(i, 1.0))
 	for a in _axles.size():
-		var j := _joint_at(a, 1.0)
+		var ax := _axles[a]
+		var j := int(floor((fronts[int(ax.x)] - ax.y) / rail))  # (_joint_at, its car's front asked once a car)
 		if j == _joint[a]:
 			continue
 		var before := _joint[a]
 		_joint[a] = j
-		var ax := _axles[a]
 		var car := int(ax.x)
 		var speed := absf(float(sim.vel[car]))
 		if speed < k.clack_from:
@@ -374,7 +377,7 @@ func _shot(id: StringName, at: Vector3, vel: Vector3, t: float, db: float, pitch
 
 
 ## The drawn frame: start what's due (each skipped into its lead by how late it is), hold the loops.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not on or train == null or not _warmed or _ears == null or not is_instance_valid(_ears):
 		return
 	var u := Time.get_ticks_usec()
@@ -391,7 +394,12 @@ func _process(_delta: float) -> void:
 			i += 1
 	if queue.size() > 400:  # the ears far off and the train going: never let it grow
 		queue = queue.slice(queue.size() - 400)
-	_hold_loops()
+	# The loops every other frame unless you're by the train (#2160: across the town their place, level and
+	# pitch hardly move in a thirtieth of a second); the one-shots above always on their own frame.
+	_held += delta
+	if train.by_the_train(_ears_at) or Engine.get_process_frames() % LOOPS_EVERY == 0:
+		_hold_loops(_held)
+		_held = 0.0
 	Prof.stop(&"train_sound", t0)
 	cost.frame_us = int(cost.get("frame_us", 0)) + Time.get_ticks_usec() - u
 	cost.frames = int(cost.get("frames", 0)) + 1
@@ -437,21 +445,31 @@ func _take(pool: StringName) -> AudioStreamPlayer3D:
 
 # --- Loops -------------------------------------------------------------------------------------
 
-func _hold_loops() -> void:
+const LOOPS_EVERY := 2
+var _held := 0.0  # s since the loops were last held
+
+
+## Car i as it's drawn (far or wrecked it isn't drawn on the line: where the sim has it).
+func _drawn_car(i: int) -> Transform3D:
+	if train.far or train.wreck:
+		return _car_frame(i, train.drawn_frac)
+	return train.view.global_transform * train.view.bodies[i].transform
+
+
+## The loops at their cars, `dt` since they were last held.
+func _hold_loops(dt: float) -> void:
 	var sim := train.sim
 	var n := sim.cars.size()
-	var frac := train.drawn_frac
-	var engine := _car_frame(0, frac)
+	var engine := _drawn_car(0)
 	var ev := -engine.basis.z * float(sim.vel[0])
 	var speed := absf(sim.v)
 	var full := clampf(speed / k.full_speed, 0.0, 1.2)
-	var dt := get_process_delta_time()
 	# Rolling: the engine and tender, and the train's middle.
 	var mid := n / 2 + 1 if n > 2 else n - 1
 	var roll_db := k.rumble_db + linear_to_db(maxf(pow(full, 1.3), 0.0001))
 	var roll_pitch := 0.8 + 0.35 * full
 	_loop(&"rumble_front", engine * Vector3(0, 0.6, 0), ev, roll_db, roll_pitch, k.rumble_unit)
-	var back := _car_frame(mid, frac)
+	var back := _drawn_car(mid)
 	_loop(&"rumble_back", back * Vector3(0, 0.6, 0), -back.basis.z * float(sim.vel[mid]), roll_db, roll_pitch * 0.93, k.rumble_unit)
 	# The brakes: the front half's shoes and the back half's.
 	for half in 2:
@@ -460,12 +478,16 @@ func _hold_loops() -> void:
 		for c in cars:
 			brake += float(sim.car_brake[c])
 		brake /= maxf(cars.size(), 1)
+		var nm := "front" if half == 0 else "back"
+		if brake <= 0.0:  # (off: nothing to place)
+			_off(StringName("squeal_" + nm))
+			_off(StringName("grind_" + nm))
+			continue
 		var at_car: int = cars[cars.size() / 2]
-		var f := _car_frame(at_car, frac)
+		var f := _drawn_car(at_car)
 		var v := absf(float(sim.vel[at_car]))
 		var cv := -f.basis.z * float(sim.vel[at_car])
 		var squeal := brake * smoothstep(k.squeal_stop, k.squeal_stop * 4.0, v) * (1.0 - smoothstep(k.squeal_top, k.squeal_gone, v))
-		var nm := "front" if half == 0 else "back"
 		_loop(StringName("squeal_" + nm), f * Vector3(0, 0.4, 0), cv, k.squeal_db + linear_to_db(maxf(squeal, 0.0001)),
 			1.0 + 0.05 * (half * 2 - 1) - 0.06 * (1.0 - clampf(v / k.squeal_top, 0.0, 1.0)), k.squeal_unit)
 		var grind := brake * clampf(v / k.full_speed, 0.0, 1.0)
@@ -492,6 +514,12 @@ func _hold_loops() -> void:
 	var w := _whistle * _whistle * (3.0 - 2.0 * _whistle)
 	_loop(&"whistle", dome, ev, k.whistle_db + linear_to_db(maxf(w, 0.0001)), lerpf(k.whistle_low, 1.0, sqrt(w)),
 		k.whistle_unit, k.whistle_max_db)
+
+
+func _off(name: StringName) -> void:
+	var p: AudioStreamPlayer3D = _loops[name]
+	if p.playing:
+		p.stop()
 
 
 ## A loop at `at`, moving at `vel`: on at `db` (off when it's next to nothing), pitched and placed.

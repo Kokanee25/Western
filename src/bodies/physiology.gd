@@ -732,6 +732,8 @@ func leg_strength() -> float:
 
 ## How steady an arm holds a gun (1 = steady).
 func arm_steadiness(side: String) -> float:
+	if quick_checks and muscle_damage.is_empty() and lost_fingers.is_empty():
+		return 1.0 - fever() * 0.4
 	# Each finger gone loosens his grip on the gun (the trigger finger most).
 	var fingers := 1.0
 	for f in ["thumb_", "index_", "middle_", "ring_", "little_"]:
@@ -765,7 +767,8 @@ func breath_capacity() -> float:
 func is_conscious() -> bool:
 	return alive and not brain_dead and neck_seconds < 0.0 and concussion <= 0.0 \
 			and blood_loss() < tuning.unconscious_at_loss \
-			and oxygen > tuning.faint_oxygen and felt_pain() < tuning.pain_faint
+			and oxygen > tuning.faint_oxygen \
+			and (pain <= 0.0 and infections.is_empty() or felt_pain() < tuning.pain_faint)  # (no pain, no fever: none felt)
 
 
 ## A cut spinal cord (not just a broken vertebra) takes the legs.
@@ -820,7 +823,12 @@ func can_run() -> bool:
 
 ## Can this hand ("r"/"l") hold a gun?
 func can_hold(side: String) -> bool:
-	if not is_conscious() or severed_segments.has(StringName("hand_" + side)):
+	if not is_conscious():
+		return false
+	if quick_checks and cut.is_empty() and broken.is_empty() and muscle_damage.is_empty() and severed_segments.is_empty() \
+			and lost_fingers.is_empty():
+		return true  # (nothing cut, broken, torn or gone, as `leg_ok`, #2145)
+	if severed_segments.has(StringName("hand_" + side)):
 		return false
 	if arms_paralysed():
 		return false

@@ -31,6 +31,12 @@ const SKIP_SHADERS := {
 	"res://src/render/far_land.gdshader": "the valley's far land (RealSky): in the valley's world from its load",
 	"res://src/render/texel_grid_blocks.gdshader": "the blocks look's woods: the world's from the load when it's in force",
 	"res://src/structures/member_holes_blocks.gdshader": "the blocks look's holes: the members kind draws PixelArt.hole_material on the look in force",
+	"res://src/try/weather/bolt.gdshader": "try weather's (#1825): made as its switch goes on (WeatherSky._ready, WeatherWash, WeatherCreek); off, none of it's there",
+	"res://src/try/weather/dust.gdshader": "try weather's: as its bolt",
+	"res://src/try/weather/flood.gdshader": "try weather's: as its bolt",
+	"res://src/try/weather/grit.gdshader": "try weather's: as its bolt",
+	"res://src/try/weather/linen.gdshader": "try weather's: as its bolt",
+	"res://src/try/weather/rain.gdshader": "try weather's: as its bolt",
 	"res://src/render/real_sky.gdshader": "the sky: drawn from the first frame",
 	"res://src/render/cloud_layer.gdshader": "the sky's clouds: drawn from the first frame",
 	"res://src/render/depth_mosaic.gdshader": "a screen pass, drawn every frame",
@@ -50,8 +56,8 @@ const EFFECT_SOURCES := {
 	"res://src/effects/blood.gd": "Blood.burst: the drops' trails; a splat decal",
 	"res://src/effects/blood_jet.gd": "Blood.drop_particles, as the jet makes them",
 	"res://src/weapons/muzzle_flash.gd": "a MuzzleFlash fired",
-	"res://src/fire/fire_fx.gd": "the flame sheet (flipbook passes), flames, smoke and steam particles",
-	"res://src/fire/fire_flipbook.gd": "its passes, chained on the flame sheet's quad (FireFX._sheet_material)",
+	"res://src/fire/fire_fx.gd": "smoke and steam particles (its flames are FireLook's)",
+	"res://src/fire/fire_look.gd": "its three batches: flames and smoke, embers, shimmer",
 	"res://src/fire/smoke_field.gd": "a FogVolume with a FogMaterial and a density texture",
 	"res://src/blast/dynamite_stick.gd": "DynamiteStick.build_model: the stick and its fuse's sparks",
 	"res://src/blast/blast_effects.gd": "a scorch decal",
@@ -65,6 +71,7 @@ const EFFECT_SOURCES := {
 	"res://src/render/sun_shafts.gd": "SunShafts.shaft_mesh with its shaft shader; a mote emitter as _build_motes makes it",
 	"res://src/art/floor_dust.gd": "in the rooms from the load (CPU particles: no particle shader)",
 	"res://src/structures/false_front_building.gd": "its haze is in the world from the load; fog by the fog pass",
+	"res://src/try/weather/weather_sky.gd": "WeatherSky._ready makes its rain, grit and dust as the switch goes on; off, none of it's there",
 	"res://src/structures/spec_building.gd": "its haze is in the world from the load; fog by the fog pass",
 }
 ## What the test looks for: a script making these makes an effect that needs its own shader or
@@ -358,37 +365,28 @@ func _effects(world: Node3D, camera: Camera3D, at: Vector3) -> void:
 	add_child(scorch)
 	scorch.position = _spot(63)
 	_keep(scorch)
-	# Fire: the flame sheet's passes, the particle flames, the smoke and steam, a spill's flames.
-	# (The sheet, as FireFX._sheet_on makes it: its material's passes chained, no shadow.)
-	var sheet := MeshInstance3D.new()
-	sheet.mesh = FireFX._sheet_mesh()
-	sheet.material_override = FireFX._sheet_material()
-	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	sheet.scale = Vector3.ONE * 0.1
-	add_child(sheet)
-	sheet.position = _spot(65)
-	sheet.set_instance_shader_parameter(&"size", Vector2(1.0, 1.0))
-	sheet.set_instance_shader_parameter(&"heat", 1.0)
-	_keep(sheet)
-	# A burning building's smoke column (SmokeColumn: its sheet on a quad, no shadow).
-	var column := MeshInstance3D.new()
-	var cq := QuadMesh.new()
-	column.mesh = cq
-	var cm := ShaderMaterial.new()
-	cm.shader = SmokeColumn.SHEET
-	column.material_override = cm
-	column.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	column.scale = Vector3.ONE * 0.1
-	add_child(column)
-	column.position = _spot(57)
-	_keep(column)
-	for mat: Material in [FireFX._flame_material(), FireFX._smoke_material(), FireFX._steam_material()]:
+	# Fire: FireLook's three batches (flames and smoke, embers, the shaking air), each as it draws them; the
+	# smoke and steam particles.
+	for m: ShaderMaterial in [FireLook.cards_material(), FireLook.embers_material(), FireLook.shimmer_material()]:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = QuadMesh.new()
+		mm.instance_count = 1
+		# (the numbers its shader reads: a tenth of a metre across and up, the first sheet, alight)
+		mm.set_instance_transform(0, Transform3D(Vector3(0.1, 0.1, 0.0), Vector3(1.0, 0.5, 0.0), Vector3.ZERO, Vector3.ZERO))
+		mm.custom_aabb = AABB(Vector3.ONE * -1.0, Vector3.ONE * 2.0)
+		var mi := MultiMeshInstance3D.new()
+		mi.multimesh = mm
+		mi.material_override = m
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+		mi.position = _spot(65)
+		_keep(mi)
+	for mat: Material in [FireFX._smoke_material(), FireFX._steam_material()]:
 		var p := FireFX._particles(2, 0.5, mat, 0.05)
 		add_child(p)
 		p.position = _spot(66)
 		_keep(p)
-	var spill := FireFX.spill_flames(self, at, 0.05)
-	_keep(spill)
 	# The smoke that fills a burning building: a fog volume with a density texture.
 	if GunSmoke.supports_fog_volumes():
 		var fog := FogVolume.new()

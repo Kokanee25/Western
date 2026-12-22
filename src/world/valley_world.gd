@@ -152,6 +152,9 @@ func _ready() -> void:
 			street_dress.ride = ride
 			add_child(street_dress)
 			u = _took(&"street_dress", u)
+	Try.listen(TryWeather.on_switch)
+	if markers_default:
+		TryWeather.fit(self)  # (`try weather`, #1825: nothing with the switch off)
 	var player := get_node_or_null(^"Player") as Node3D
 	if player:
 		player.transform = start_transform(layout)
@@ -668,9 +671,12 @@ func _make_homesteads() -> void:
 func _warm_buildings() -> void:
 	for i in 3:
 		await get_tree().physics_frame
+	# One at a time (#2121): every building's records at once were ~0.9 GB, and one frame of ~2 s.
 	for b: Variant in buildings.values():
-		if b is Structure and is_instance_valid(b):
-			(b as Structure).warm_analysis()
+		if not is_inside_tree():
+			return
+		if is_instance_valid(b) and b is Structure:
+			await (b as Structure).warm_analysis()
 
 
 ## A boardwalk down a building's side street (its spec's `lot.side_walk`: saloon B's, under its

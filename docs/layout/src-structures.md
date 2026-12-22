@@ -5,10 +5,17 @@
   the hotel to `FrameBudget.kb_per_member_held`; perf_bench `--world=valley --scene=load` prints the valley's
   `memory` line against `valley_peak_mb`. Strips share a mesh a shape (`PropKit.shared_strips`, as boards,
   #1246); a board batch's shadow is merged from its members' arrays and places (`Structure._shadow_source`).
-- The support graph (#1239): `Structure.infer_from_geometry`, Structure's and SpecBuilding's both:
+- The support graph (#1239, #2121): `Structure.infer_from_geometry`, Structure's and SpecBuilding's both:
   the pairs from `near_lists` (a sweep over the boxes, native `BoxPairs` or the script's), each
   member's tier and kind worked out once; `tests/test_support_graph.gd` holds the old ways and
-  checks the graph is identical, in order.
+  checks the graph is identical, in order. It's kept packed (`support_graph.gd`, `SupportGraph`: shared int
+  arrays, a row a member; ~0.35 KB a member, was 2.6). Read a member's links by `touches()`, `rests_on()`,
+  `holds_up()`, `bearing_point/box(k)` (lists to read, never to change); change them only by `rest_on`,
+  `note_touch`, `stop_resting_on`, `no_longer_holds`, `forget_link`, `clear_links`, which give that member lists of
+  its own. A structure that frames its own links (trestle, track, wall) has its own lists.
+- An analysis's working copies (#2121): a `LoadRecord` a member (~5 KB) and its geometry note (~2 KB) are let go
+  when a whole-building analysis is done (`let_go_of_records`; `warm_analysis`, a slice a frame); its results stay and
+  updates take again the few records they need.
 - `doors.gd`, `door_leaf.gd` (#1883): the town's doors. `Doors` (one in the valley, `ValleyWorld.doors`; group `doors`) takes in every valley building's leaves (`add_buildings`), swings the moving ones (unbatched while they move, `_batch_new` at rest), opens a shut leaf a townsman comes within `folk.reach_m` of and shuts it once he's gone, stands each place's doors by the book's hours (`_stand_by_hours`), and is a save section (`doors`). `pose_built` runs in `Structure._before_batch` (SpecBuilding `doors_on`, set by the valley and Homestead). The player's side is `src/player/player_doors.gd` (PlayerKnock yields E to it at a leaf). Traps: a leaf's `posed_deg` meta is its angle now (DoorLeaf.of reads it as built); a mission's own doors (`_latched`, `_barred` walls) are left out. Iron leaves (#1995, the jail's gate and cells, `stone.gd` `_iron_leaf`): built shut (`posed_deg` 0), their own lock and key on the hinge member (`door_lock`, `door_key`), so `outside` is false and the hours leave them be; `locks_in` refuses without the key from both sides.
 - `batten_door.gd`, `door_kick.gd` (#1882): a plank door's members (`BattenDoor.build`; `parts`, `hang`) and a leaf's kicks
   (`DoorKick.of(leaf)`, `take`; the mission's own door: `DoorKick.hung`). Nothing bends (#1914): each part cracks by
@@ -251,7 +258,7 @@
   (`layer`). The hole's faces (`Carved`, the carver's inner surface) are a board in the
   member's frame (a library board's own seed and warp, so they bend with it), drawn in raw wood:
   `scan_wood.gdshader`'s `raw_cut` from its own library material or its wood's (`_fresh_material`,
-  `CarvedSkin.raw_material`; WoodFracture's torn faces and the chips too; stone keeps its tile); `section_left`/`weakest_t`/`weight` read the
+  `CarvedSkin.raw_material`; WoodFracture's torn faces and the chips too; stone keeps its tile; open: a turned member's hole walls are its box's); `section_left`/`weakest_t`/`weight` read the
   voxels (holes within the member's depth along the grain count together). No plugin (web) or
   `enabled` off: holes drawn by `member_holes.gdshader` as before.
   **A body thrown into timber** (`BodyImpacts`, one per limp man, since 2026-10-21): near any

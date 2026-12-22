@@ -101,6 +101,25 @@
   `cavity_<shape>` and `wrinkle_a/_mask_a/_b/_mask_b_<shape>` maps beside his GLB
   (`PeopleBodies.MH_EXTRA_MAPS`); the wrinkles' region weights from his face's shapes
   (`HumanBody.set_wrinkles`, FaceLife each tick; `mh_wrinkle_drive`, placeholders on FaceLife's expressions).
+  **His wet eyes** (#2127 step 2; dials `HumanBody.mh_eye`, `MH_EYE_DIALS` a piece): `body_eye_mh` under
+  `MH_EYE_LIGHT` bends the view through his cornea (Snell; `cornea_ior`, `chamber_depth`) onto a dished iris,
+  with a limbal ring and its own `light()` (a wrapped white, the iris lit through the cornea, two shines).
+  Two overlays, Unreal's own meshes, come beside his GLB as `<model>_eyes.glb` (private; the Studio's
+  `metahuman_eyes.py`; `PeopleBodies.MH_EYE_OVERLAYS`), on his face's blinks and looks: `body_eyeshade_mh`
+  (the lids' shadow, multiplied) and `body_tearline_mh` (the lid edge's shine, added; faded by the nose,
+  `tear_corner`). Near level only; no shadow; gone where he's torn open. `mh_eye.wet` 0 or `--mh-eye-wet=off`:
+  as before (`body_eye_mh_engine`). **The catchlight** (`EyeCatch`, `src/bodies/eye_catch.gd`; FaceLife holds one a
+  MetaHuman, stepped only within `catch_near` of the camera; dials `catch_*` in `FaceLifeTuning`): a small light on
+  `Layers.VIS_EYES` alone, placed towards the strongest lit lamp with a clear line to him
+  (`SightLight.reaching`), or the day sky; none, or a dead man, no glint. **The light his face gets back**
+  (#2127 step 3; `FaceLight`, `src/bodies/face_light.gd`, held and stepped beside it within `fill_near`; dials
+  `fill_*`, `rim_*`): two small shadowless lights on `Layers.VIS_BODY` by his head. The fill is what the bar's top,
+  the table, the floor or the ground before him gives back (seven lines ahead and down, `LOOKS`), and you, close
+  enough to talk to; the rim a lamp or window behind him. Each is as strong as the lit lamps that reach him
+  (`SightLight.reaching`), his room's windows (`RoomLight.windows_at`), the sun and the sky make it, so with no
+  source there's none. Looked for every `fill_every` s, one man a tick, never for a face behind the camera.
+  `--mh-face-light=off`: none (the judge's before). Contact shadows by a depth march were
+  tried and left out (nothing showed: the shadow maps already draw them).
 
 **The fuller skeleton** (issue #696; `src/bodies/deform_rig.gd`, `DeformRig`; dials
 `config/skeleton.tres`, `SkeletonTuning`): every man's skin skeleton is his 17 segment bones, then

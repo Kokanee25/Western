@@ -2,8 +2,7 @@
 
 Branch `claude/characters-…`. **Read the Studio's `docs/PLAYBOOK.md` first** (`Kokanee25/saltcreek-characters`,
 attach it). Replace your lines here at the end of a session; no history (that goes in `docs/status/`).
-Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-state-2026-11-11.md` "Characters".
-
+Keep this file under ~10 KB. 
 ## How men are made
 - New men by `tools/characters/RECIPE.md` (Rodin portrait route; skill `new-portrait-man`); another route
   only with Sean's OK. Women and hard faces: from Sean's own pictures (the widow, #414).
@@ -21,23 +20,26 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   `assets/people/private/` (model `private/<build>`; never committed, #692's licence) with three lighter
   levels cut at load (`<build>_lod1..3`), textures at most 2048 (mipmapped). Fetched by
   `tools/characters/fetch_private.sh <build>` (a frozen GLB over 100 MB is in `.glb.part0/1`). Drawn with
-  the Studio's skin, eyes and grooms (#2108: `body_skin.gdshaderinc`'s MH path, `HumanBody._mh_material`,
-  dials `mh_skin`, `mh_eye`, `mh_groom_*`; #2126's tries lost two blind rounds: see the dials' notes). His skin
+  the Studio's skin, eyes and grooms (`body_skin.gdshaderinc`'s MH path, `HumanBody._mh_material`,
+  dials `mh_skin`, `mh_eye`, `mh_groom_*`). His skin
   lights itself (#2127 step 1: `light()` under MH_SKIN_LIGHT, LAYOUT src-bodies; `mh_skin.light=0` or
-  `--mh-skin-light=off` is Godot's own, the before); hooks for #2109's cavity and wrinkle maps. A GPU render with
-  `@cast main` has the cast on the pod (render_frame `street_sun`, `card_1m/3m/10m`). Traps: the valley under
+  `--mh-skin-light=off` is Godot's own, the before); hooks for #2109's cavity and wrinkle maps. His eyes are wet
+  (step 2: `mh_eye`, `mh_eye.wet=0` or `--mh-eye-wet=off` the before): the lids' shadow and tear line are
+  `<build>_eyes.glb` beside his GLB, made by the Studio's `metahuman_eyes.py` (a new MetaHuman needs his own run;
+  without it he has the cornea and glint only); the glint is `EyeCatch`. His face gets light back from the bar, floor and
+  you, and a rim from a lamp behind (step 3: `FaceLight`, dials `fill_*`, `rim_*`; `--mh-face-light=off` the before; judged in software only, its
+  GPU round and the drawn valley still to do: `docs/screenshots/judge/2026-12-22_face_light/`). A GPU render with `@cast main` (or a
+  Studio `claude/studio-*` branch) has the cast on the pod (render_frame `talk_bar`, `talk_card`, `talk_card_3m`, `talk_noon`: him where you'd talk to him). Traps: the valley under
   lavapipe OOMs: judge him on the GPU. A hatless man's hair-band: #2133.
 - **The face lab** (#2140, `tools/characters/face_lab/`, README): him as the game draws him, held still, five
-  framings, hat on and off, two dial sets on the same frame (`sss.*` Godot's SSS too). Judge by the `door` key
-  (Sean, #2127: under the brim, the room's warm fill, an eyes-only catchlight on `Layers.VIS_EYES`); the bare hung
-  lamp over a hat lights only his nose tip, so it's out of the default set; `face_lab.py
-  run --small` (lavapipe, needs `mesa-vulkan-drivers`) or `gpu --name=` (one pod; a slow-upload pod fails at 20 min:
-  resend under a new name). Next: #2127's steps 2-5, #2139's faults. Traps: under lavapipe a non-finite light blobs
+  framings, hat on and off, two dial sets on the same frame. Judge by the `door` key (Sean's word, #2156);
+  `face_lab.py run --small` (lavapipe, needs `mesa-vulkan-drivers`) or `gpu --name=` (one pod; a slow-upload pod fails at 20 min:
+  resend under a new name). `shape.blink_l=1` holds a face shape. `back_lamp` shows the rim, `face=0` no face light. Next: #2127's steps 4-5, #2139's faults. Traps: under lavapipe a non-finite light blobs
   his face through the glow (`--small` turns it off); a request's line has no quotes.
 - **Every man is T1** (#2092, Sean 2026-12-19; #1282): `config/private_cast.json` casts `sean_metahuman_t1` (frozen,
   on the Studio's main) as every man (`everyone`), the named cast too (a stand-in for playtesting), one head and
   hair; the women (`keep_models`) and the player kept. Eight `looks`: tints on his own shirt, vest, trousers and
-  hat, by id. k1, c1 and the other experimental builds are out of the cast (their branches kept). A fresh
+  hat, by id. A fresh
   `fetch_private.sh --cast` lays him in (~75 s). On in debug and local builds, **off in release exports** until
   #1300; Sean's build: the Studio's `private_build.yml` (Actions, "Private build") -> its private release
   `private-build`, T1 laid in and `try fps` on. The public CI fetches only s3 (the hands). ChatGPT's clothing
@@ -103,8 +105,7 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
 - **The garment handoff** (#895, a lab): `experiments/garment_handoff/`, a worn skinned glove becoming cloth
   as it's drawn off (the core for #874's acts, coats hung up, a torn-shirt bandage). Into the game is
   gameplay's, on Sean's word (README: the part, a native skin shape).
-
-- **The factory men** (`tools/blender/factory.py`, #1843): stand-ins only (Sean, 2026-12-12); don't polish them.
+- **The factory men** (`tools/blender/factory.py`, #1843): stand-ins only; don't polish them.
 
 ## Traps
 - The town's gun_arms bench under lavapipe: ~45 min; move `crash_reports/` aside first (a notice draws over frame 1).
@@ -112,6 +113,7 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
 - After a build, `godot --headless --import` first; lab renders via `tools/characters/lab_run.sh`.
 - `talking_face.py --pin=no` for loose hair or a short head mesh (the edge pin slashes the chin).
 - Judge every change against Sean's pictures and his words.
+- One valley-sized Godot at a time (~5 GB each): two and a lab render ran the container out of memory.
 - A MetaHuman in a lab: copy the Studio's `frozen/<build>/` into `assets/people/` and list it in
   `.git/info/exclude` (never committed, #692). A skinned mesh added to a man needs his `custom_aabb`; a
   SoftBody3D's mesh needs normals (without them it's drawn scrambled).

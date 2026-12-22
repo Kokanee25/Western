@@ -55,7 +55,7 @@ def run(out, args):
     sheet(os.path.join(ROOT, out))
 
 
-def gpu(name, post, args):
+def gpu(name, post, args, cast="main"):
     # The runner splits a request's line on spaces and runs it without a shell (tools/lab_film.py): no
     # quoting, so no argument may hold a space.
     if any(" " in a or "'" in a or '"' in a for a in args):
@@ -63,7 +63,7 @@ def gpu(name, post, args):
     if not any(a.startswith("--size=") for a in args):
         args = ["--size=1280x720"] + args
     lines = [f"# The face lab (#2140, tools/characters/face_lab/): the cast's MetaHuman under the real look and FSR2 at fixed framings and lights.",
-             "@cast main",
+             f"@cast {cast}",
              "@godot " + " ".join(lab_command("$OUT", args))]
     if post:
         lines.append(f"@post {post}")
@@ -139,7 +139,7 @@ def main():
     what, rest = sys.argv[1], sys.argv[2:]
     if what == "sheet":
         return sheet(rest[0])
-    opts = {a.split("=", 1)[0]: a.split("=", 1)[1] if "=" in a else True for a in rest if a.split("=", 1)[0] in ("--out", "--name", "--post", "--small")}
+    opts = {a.split("=", 1)[0]: a.split("=", 1)[1] if "=" in a else True for a in rest if a.split("=", 1)[0] in ("--out", "--name", "--post", "--small", "--cast")}
     args = [a for a in rest if a.split("=", 1)[0] not in opts]
     if what == "run":
         if opts.get("--small"):
@@ -147,7 +147,7 @@ def main():
         return run(opts.get("--out", "build/face_lab"), args)
     if not opts.get("--name"):
         sys.exit("face_lab gpu: --name=NAME (the request's, requests/render/NAME.txt)")
-    gpu(opts["--name"], opts.get("--post"), args)
+    gpu(opts["--name"], opts.get("--post"), args, opts.get("--cast", "main"))
 
 
 if __name__ == "__main__":

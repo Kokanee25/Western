@@ -60,6 +60,45 @@ var _fog := Color(0.6, 0.65, 0.72)
 var _fog_energy := 1.0
 var _zenith := Vector3(0.2, 0.3, 0.5)
 var _horizon_rad := Vector3(0.6, 0.65, 0.7)
+## The weather's hand on the sky (`try weather`, #1825: WeatherSky sets them; all nothing with it off): the storm's
+## head building (0..1) and where (metres from town, x and z), how thick the cloud overhead is past overcast, the dust in
+## the air and its colour.
+var cell := 0.0
+var cell_off := Vector2.ZERO
+var gloom := 0.0
+var murk := 0.0
+var murk_colour := Color(0.66, 0.47, 0.29)
+## The sky's light under a storm at night: the moon's and the storm's own far flicker spread through it, cool and grey-green.
+const NIGHT_STORM := Vector3(0.080, 0.118, 0.126)
+var _flash_was := 0.0
+var _day := 1.0
+
+
+## Lightning in or under the cloud: where (metres from town), how bright (the sun's energy), its colour.
+func flash(at: Vector2, power: float, colour: Color) -> void:
+	if _cloud_mat == null or (power <= 0.0 and _flash_was <= 0.0):
+		return
+	_flash_was = power
+	_cloud_mat.set_shader_parameter(&"flash", Vector3(colour.r, colour.g, colour.b) * power)
+	_cloud_mat.set_shader_parameter(&"flash_at", at)
+
+
+## The light the dust in the air hands on: the sky's, as it is now.
+func murk_light() -> Vector3:
+	var was := murk
+	murk = 1.0  # (brown from the first of it, however thin)
+	var g := _overcast_grey(1.0)
+	murk = was
+	return g
+
+
+## The sky its own again.
+func weather_off() -> void:
+	flash(Vector2.ZERO, 0.0, Color.WHITE)
+	cell = 0.0
+	gloom = 0.0
+	murk = 0.0
+	set_coverage(_dial("clouds", "coverage", 0.3))
 
 
 func _ready() -> void:
@@ -251,17 +290,21 @@ func update(delta: float) -> void:
 	var sun_dir := dc.get_sun_direction()
 	var phase := SkyModel.moon_phase(dc.day, hour, _dial("moon", "full_day", 1.0))
 	var moon_dir := dc.get_moon_direction(hour - SkyModel.moon_hour_lag(phase))
-	var over := smoothstep(0.45, 1.0, coverage)
+	var over := maxf(smoothstep(0.45, 1.0, coverage), murk)  # (dust shuts the sky as cloud does)
 	var t_zen := SkyModel.luminance(model.light_at(Vector3.UP))
 	var t_sun := model.light_at(sun_dir)
 	var t_moon := model.light_at(moon_dir)
 	var bright := SkyModel.moon_brightness(phase)
 	var daylight := dc.get_daylight()
+	_day = daylight
+	# (A storm's cloud takes most of what overcast leaves of the sun, and all of the moon's beam: that comes back spread
+	# through the whole cloud, NIGHT_STORM, so the dark has shapes in it and no moon's shadows.)
+	var thick := lerpf(1.0, 0.3, gloom) * lerpf(1.0, 0.45, murk)
 	# The sun: what the air leaves of it.
 	if dc.sun:
 		var e := _dial("light", "sun_energy", 1.6) * SkyModel.luminance(t_sun) / t_zen \
-				* smoothstep(-0.012, 0.02, sun_dir.y) * lerpf(1.0, _dial("light", "overcast_sun", 0.12), over)
-		dc.sun.light_color = _colour(t_sun)
+				* smoothstep(-0.012, 0.02, sun_dir.y) * lerpf(1.0, _dial("light", "overcast_sun", 0.12), over) * thick
+		dc.sun.light_color = _colour(t_sun) if murk <= 0.0 else _colour(t_sun).lerp(murk_colour, murk * 0.7)
 		dc.sun.light_energy = e
 		dc.sun.visible = e > 0.001
 		# Under cloud the sun's light is spread: its shadows fade.
@@ -269,7 +312,7 @@ func update(delta: float) -> void:
 	if dc.moon:
 		DayCycle._aim(dc.moon, moon_dir)
 		var me := _dial("light", "moon_energy", 0.45) * bright * SkyModel.luminance(t_moon) / t_zen \
-				* smoothstep(-0.01, 0.06, moon_dir.y) * (1.0 - daylight) * lerpf(1.0, 0.2, over)
+				* smoothstep(-0.01, 0.06, moon_dir.y) * (1.0 - daylight) * lerpf(1.0, 0.2, over) * (1.0 - gloom) * lerpf(1.0, 0.45, murk)
 		dc.moon.light_energy = me
 		dc.moon.visible = me > 0.001
 	# The sky.
@@ -299,7 +342,7 @@ func update(delta: float) -> void:
 		_send(&"eye_height", snappedf(cam.global_position.y, 25.0))
 	# The horizon's colour for the fog, and the zenith's for the clouds: worked out on the CPU only
 	# when the lights have moved.
-	var key := Vector4(sun_dir.y, sun_dir.x, moon_dir.y + moon_sky * 10.0, over)
+	var key := Vector4(sun_dir.y, sun_dir.x, moon_dir.y + moon_sky * 10.0, over + gloom * 3.0 + murk * 9.0)
 	if key.distance_to(_fog_key) > 0.004:
 		_fog_key = key
 		_horizon_colours(sun_dir, moon_dir, moon_sky, over)
@@ -349,7 +392,7 @@ func _clouds_update(delta: float, sun_dir: Vector3, moon_dir: Vector3, _t_sun: V
 	var lit_moon := model.light_at(moon_dir, h) * Vector3(mc.r, mc.g, mc.b) * _dial("light", "moon_energy", 0.45) * bright * 0.5 \
 			* smoothstep(-0.02, 0.05, moon_dir.y)
 	var light_dir := sun_dir if sun_w > 0.5 or moon_dir.y < 0.0 else moon_dir
-	var light := lit_sun * sun_w + lit_moon * (1.0 - sun_w)
+	var light := lit_sun * sun_w + lit_moon * (1.0 - sun_w) * (1.0 - gloom * 0.85)
 	var ground := model.light_at(sun_dir) * maxf(sun_dir.y, 0.0) * 0.12 + Vector3.ONE * 0.002
 	_cloud_mat.set_shader_parameter(&"coverage", coverage)
 	_cloud_mat.set_shader_parameter(&"wind_offset", _wind)
@@ -357,6 +400,10 @@ func _clouds_update(delta: float, sun_dir: Vector3, moon_dir: Vector3, _t_sun: V
 	_cloud_mat.set_shader_parameter(&"light_color", light)
 	_cloud_mat.set_shader_parameter(&"sky_light", _zenith.lerp(_horizon_rad, 0.4))
 	_cloud_mat.set_shader_parameter(&"ground_light", ground)
+	_cloud_mat.set_shader_parameter(&"cell", cell)
+	_cloud_mat.set_shader_parameter(&"cell_off", cell_off)
+	_cloud_mat.set_shader_parameter(&"gloom", gloom)
+	_cloud_mat.set_shader_parameter(&"veil", murk)
 
 
 ## The sky's colour low round the horizon (four bearings, 3 degrees up) and overhead, from the
@@ -373,7 +420,8 @@ func _horizon_colours(sun_dir: Vector3, moon_dir: Vector3, moon_sky: float, over
 	sum = sum.lerp(g, over)
 	_zenith = _zenith.lerp(g, over)
 	_horizon_rad = sum
-	FarLand.set_haze(sum, 1.6 * (1.0 + 2.5 * over))
+	# (In dust the far land's gone into the sky's own brown.)
+	FarLand.set_haze(sum if murk <= 0.0 else sum.lerp(_overcast_grey(over), murk), 1.6 * (1.0 + 2.5 * over + 4.0 * gloom + 400.0 * murk))
 	var m := maxf(maxf(sum.x, sum.y), maxf(sum.z, 1e-5))
 	_fog_energy = clampf(m, 0.0, 4.0)
 	_fog = Color(sum.x / m, sum.y / m, sum.z / m).linear_to_srgb()
@@ -384,7 +432,14 @@ func _overcast_grey(over: float) -> Vector3:
 	if over <= 0.0:
 		return Vector3(0.5, 0.5, 0.5)
 	var l := SkyModel.luminance(_zenith) * _dial("light", "overcast_bright", 2.2)
-	return Vector3(l * 0.97, l, l * 1.04)
+	var g := Vector3(l * 0.97, l, l * 1.04)
+	if gloom > 0.0:
+		g *= lerpf(1.0, 0.55, gloom * _day)
+		g = g.lerp(NIGHT_STORM, gloom * (1.0 - _day))
+	if murk > 0.0:  # (the brown the dust gives back of what light gets into it)
+		var c := murk_colour.srgb_to_linear()
+		g = g.lerp(Vector3(c.r, c.g, c.b) * l * 2.9, murk)
+	return g
 
 
 ## The equatorial frame: y the pole, x and z in the celestial equator.

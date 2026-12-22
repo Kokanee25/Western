@@ -36,9 +36,13 @@ func _physics_process(delta: float) -> void:
 	var cam := player.camera
 	var from := cam.global_position
 	var fwd := -cam.global_transform.basis.z
+	var far := (AIM_RANGE if drawn else STARE_RANGE) + 2.5
 	for p: Node in get_tree().get_nodes_in_group(&"people"):
 		var h := p as HumanBody
 		if h == null or h.limp and not h.physiology.alive:
+			continue
+		# (Too far for any of these, on his feet: his chest's within 2 m of them. No parts looked up, #2160.)
+		if not h.limp and from.distance_squared_to(h.global_position) > far * far:
 			continue
 		var chest := (h.parts[&"chest"] as Node3D).global_position if h.parts.has(&"chest") else h.global_position + Vector3.UP * 1.2
 		var head := (h.parts[&"head"] as Node3D).global_position if h.parts.has(&"head") else chest + Vector3.UP * 0.4

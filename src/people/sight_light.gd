@@ -9,6 +9,10 @@ extends RefCounted
 ## street. Numbers: config/sight.tres (`SightTuning`).
 
 static var tuning: SightTuning
+## The air's own limit (m) on what's seen across open ground (`try weather`: a dust storm's), and a flash's light
+## on everything under the open sky (lux, for the instant it's lit). No weather: none.
+static var air_m := INF
+static var flash_lux := 0.0
 ## Per man (instance id): {frame, lamps (lux), sky (0..1 of the open sky), reach (the lamps with a
 ## clear line to him), lines_at, lines_frame, and the range for the daylight it was last asked at:
 ## day, range}.
@@ -30,17 +34,34 @@ static func lux_on(who: Node3D, daylight: float) -> float:
 	return sky_lux(daylight) * float(e.sky) + float(e.lamps)
 
 
+## What lights him: {lamps: those with a clear line to him (lit or not), sky: 0..1 of the open sky}, as
+## kept for the eyes that look at him (EyeCatch, #2127: where the glint in his own eyes comes from).
+static func reaching(who: Node3D) -> Dictionary:
+	var e := _entry(who, lit_point(who))
+	return {"lamps": e.reach, "sky": e.sky}
+
+
 ## How far off a man can be picked out (m) in the light on `who`: what Senses asks of everyone it
 ## looks at, every tick, so kept with his light till that's worked out again.
 static func range_of(who: Node3D, daylight: float) -> float:
-	if tuning != null:
+	if tuning != null and flash_lux <= 0.0:
 		var e: Dictionary = _cache.get(who.get_instance_id(), {})
 		if not e.is_empty() and Engine.get_physics_frames() - int(e.frame) < tuning.refresh_frames and e.day == daylight:
 			return e.range
 	var e := _entry(who, lit_point(who))
-	e.day = daylight
-	e.range = sight_range(sky_lux(daylight) * float(e.sky) + float(e.lamps))
+	e.day = daylight if flash_lux <= 0.0 else -1.0  # (a flash's isn't kept)
+	e.range = sight_range((sky_lux(daylight) + flash_lux) * float(e.sky) + float(e.lamps))
+	if air_m < INF and float(e.sky) >= OPEN_SKY:
+		e.range = minf(e.range, air_m)  # out in the blowing dust: past that he's only brown air
 	return e.range
+
+
+## This much of the sky over a man and he's out in the open, not in a room or under a porch.
+const OPEN_SKY := 0.5
+
+
+static func open_sky(who: Node3D) -> bool:
+	return float(_entry(who, lit_point(who)).sky) >= OPEN_SKY
 
 
 ## Where the light on a man is taken: his chest.

@@ -234,3 +234,55 @@ brief (`docs/briefs/member-rows.md`, the next step) and is built in stages, each
 
 Not done this step: the support graph packed (2.6 KB a member; `support_points` and `support_boxes` are
 dictionaries of ~8 entries each, most of it).
+
+## Step 4 (#2121, 2026-12-22): the graph packed, the first analyses let go
+
+**The budget's reading missed a third of a building.** `perf_bench --scene=load` read the valley's memory three
+frames after the load; a few frames later `ValleyWorld._warm_buildings` runs every building's first analysis (#881),
+and kept, for every member for good, a `LoadRecord` (~5 KB), a geometry note (~2), what it was handed from above
+(~3) and what it handed down (~2, which nothing ever read). It's now printed as a second line, `memory_warmed`.
+
+| The valley (70,634 members), headless, this workspace | Main 02b9769d | #2121 |
+|---|---|---|
+| Peak RSS on load | 4,135 MB | 3,802 MB |
+| Peak RSS once the first analyses are in | 5,244 MB | 4,085 MB |
+| Static memory on load / after the analyses | 3,607 / 4,387 MB | 3,337 / 3,504 MB |
+
+| The hotel alone, dressed (15,697 members), KB a member | Main | #2121 |
+|---|---|---|
+| support graph | 2.59 | 0.35 |
+| resting members' rows | 0.74 | 0.43 |
+| StructureMember nodes (body, script) | 6.41 | 5.59 |
+| finish textures (shared, loaded once) | 2.95 | 2.00 |
+| **whole** | **22.0** | **17.0** |
+
+What did it:
+
+- **The graph packed** (`SupportGraph`): neighbours as rows in shared int arrays, the contact boxes in one array; a
+  member whose links change takes lists of its own. `test_support_graph.gd`: the same graph, in order, to the bit.
+- **The first analyses a slice a frame**, each slice's records let go; the results kept in one flat list a support.
+  A settle's own let-go is spread at 100 records a tick: the saloon's 7,600 at once were ~85 ms of one frame.
+- **Script vars 35 -> 28.** Each is 56 B in a debug build (24 for the value, 32 for the engine's hot-reload map; a
+  release build has only the 24), with jumps as the map grows: none left near.
+- **Kit props' resting nodes freed** as the boards' are (#1262), for members with no dress layer: 7,318 members.
+- **The scans' normal maps in BC5** (33 maps, 26 wood and 7 plaster and rock; `scan_wood.gdshader` works out the third channel): at 1 m from a lap
+  wall, noon, the picture moves 0.18 of 255 on average, 14 at most (the goldens' tolerance is 1.5).
+
+**The frame, in turn** (`--world=valley --scene=blast`, four pairs balanced new-base-base-new, this workspace, whose speed
+drifts by half):
+
+| ms | Main | #2121 |
+|---|---|---|
+| Frame average | 15.8 | 15.6 |
+| Budget total / physics | 10.3 / 0.53 | 10.1 / 0.50 |
+| Structures (main's own runs 0.70-1.19) | 0.86 | 0.96 |
+| One seeded stick in saloon B, the structures' timer over 8 s (3 pairs) | 138 | 137 |
+| Its settle queue | 28 | 29 |
+| Its rubble joining (code untouched; on a worker in play, in line here) | 191 | 231 |
+| Hotel and saloon B standing quiet, a tick | 0.11 | 0.12 |
+
+The seeded stick breaks the same 75 members into the same 57 pieces on both.
+
+**Still 2.0 KB over the 15.** (Measured in a run of its own, as CI does: after other test files the hotel reads 15.8, half
+its textures loaded already.) What's left on the hotel: the bodies and their scripts 5.6, the meshes 2.1, the finishes'
+textures 2.0 (shared: not really a member's), its dressing. The next real step is still a member as a row (step 3).

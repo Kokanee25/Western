@@ -221,6 +221,46 @@ func test_cars_are_solids_where_drawn() -> void:
 	line.free()
 
 
+## What the cuts for a train that stands or creeps far off (#2160) may not change: a car's kept place is the
+## one its trucks give, its solids follow every move and stand still when it does, and drawn at a distance it's
+## never half a pixel from where it is.
+func test_kept_places_and_standing_solids() -> void:
+	var line := LINE.make(tuning)
+	var sim := TrainSim.new(tuning, line)
+	sim.place(300.0)
+	var view := TrainView.new()
+	view.setup(line, sim)
+	for go: float in [300.0, 300.0, 300.0, 300.0, 341.5, 341.5, 120.0]:
+		sim.place(go)
+		view.place_solids()
+		for i in sim.cars.size():
+			var f0 := line.transform_at(sim.truck_s(i, 0, 1.0))
+			var f1 := line.transform_at(sim.truck_s(i, 1, 1.0))
+			var mid := (f0.origin + f1.origin) * 0.5
+			check(view.car_transform(i).origin.distance_to(mid) < 0.0001, "car %d kept where its trucks are at %.1f" % [i, go])
+			check(view.solids[i].transform.origin.distance_to(mid) < 0.0001, "and its solid there")
+	view.free()
+	line.free()
+
+
+func test_far_off_it_s_drawn_within_half_a_pixel() -> void:
+	var line := LINE.make(tuning)
+	var train := Train.new()
+	train.sim = TrainSim.new(tuning, line)
+	train.sim.place(300.0)
+	train._drawn_x.resize(train.sim.x.size())
+	for i in train.sim.x.size():
+		train._drawn_x[i] = train.sim.car_front(i, 1.0)
+	train.draw_step = 0.05
+	check(train._drawn_as_good_as_there(1.0), "standing: left as it's drawn")
+	train.sim.x[3] += 0.04
+	check(train._drawn_as_good_as_there(1.0), "4 cm of a 5 cm half pixel: left")
+	train.sim.x[3] += 0.02
+	check(not train._drawn_as_good_as_there(1.0), "one car past it: drawn again")
+	train.free()
+	line.free()
+
+
 ## You aren't thrown when the train is put somewhere else (`Train.place`, the lab's 8 pressed at
 ## the engine, #624): the cars' solids are moved there, not driven there in one tick (the engine
 ## "moved" at 4,300 m/s and threw you 14 km); and the train's list of who's near is looked at again

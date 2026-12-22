@@ -410,6 +410,11 @@ func _check_far() -> void:
 	var distant := d > distant_m if not train.distant else d > distant_m - 50.0
 	if distant != train.distant:
 		train.distant = distant
+	# What half a pixel is at its nearest car (Train.draw_step), for this eye's view; none within a car or two.
+	var cam := eye as Camera3D
+	var near := d - 20.0
+	train.draw_step = near * tan(deg_to_rad(cam.fov) * 0.5) / maxf(cam.get_viewport().get_visible_rect().size.y, 1080.0) \
+			if cam != null and near > 0.0 else 0.0
 	if far != train.far:
 		train.far = far
 		if engineer_body and is_instance_valid(engineer_body):

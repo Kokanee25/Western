@@ -90,13 +90,10 @@ static func take_apart(b: Structure) -> Dictionary:
 	step.call("batch nodes and lists")
 	# The support graph and what the analysis keeps.
 	for m: StructureMember in b.get_members():
-		m.supported_by = []
-		m.dependents = []
-		m.support_points = {}
-		m.support_boxes = {}
-		m.touching = []
+		m.clear_links()
 		m.forget_analysis()
 		m.extra_points = PackedVector2Array()
+	b.support_graph = null
 	b.last_analysis = null
 	b._records.clear()
 	b._record_stale.clear()
@@ -121,14 +118,13 @@ static func take_apart(b: Structure) -> Dictionary:
 		mi.mesh = null
 		mi.material_override = null
 	for m in rows:
-		m._rest_data[1] = null
-		m._rest_data[2] = null
+		m._rest_data[StructureMember._R_MESH] = null
+		m._rest_data[StructureMember._R_MATERIAL] = null
 	step.call("member meshes")
 	for cs in css:
 		cs.shape = null
 	for m in rows:
-		m.remove_shape_owner(m._rest_owner)
-		m._rest_owner = -1
+		m.remove_shape_owner(m._rest_data[StructureMember._R_OWNER])
 	b._shape_cache.clear()
 	step.call("member shapes")
 	for mi in mis:

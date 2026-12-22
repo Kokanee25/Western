@@ -232,40 +232,70 @@ func step(dt: float) -> void:
 	var fg := 0.0
 	var fb := 0.0
 	var air := t.davis_c / n  # the air's drag shared along the train
+	# What a car's forces take that doesn't change in the tick, once, not every substep (#2160; the sums
+	# below are as they were, to the bit).
+	var weight := PackedFloat64Array()
+	var on_grade := PackedFloat64Array()
+	var in_curve := PackedFloat64Array()
+	var shoes := PackedFloat64Array()
+	for a: PackedFloat64Array in [weight, on_grade, in_curve, shoes]:
+		a.resize(n)
+	for i in n:
+		var w: float = float(cars[i].mass) * G
+		weight[i] = w
+		on_grade[i] = w * grade[i]
+		in_curve[i] = t.curve_resistance * curve[i]
+		shoes[i] = car_brake[i] * t.brake_g * w
+	var long := PackedFloat64Array()
+	for c: Dictionary in cars:
+		long.append(float(c.length))
+	var lo := t.coupler_gap - t.coupler_slack * 0.5
+	var hi := t.coupler_gap + t.coupler_slack * 0.5
+	var davis_a := t.davis_a
+	var davis_b := t.davis_b
+	var away := t.breakaway_speed
+	var breakaway := t.breakaway
+	var low_gain := t.brake_low_speed_gain
+	var low_speed := t.brake_low_speed
+	var cf := PackedFloat64Array()
+	cf.resize(n)
 	for k in sub:
 		# Coupler forces from where the cars are now.
-		var cf := PackedFloat64Array()
-		cf.resize(n)
+		cf.fill(0.0)
 		for j in n - 1:
-			var f := _coupler(j)
+			var f := _coupler(j, long[j], lo, hi)
 			cf[j] -= f  # pulling (+) holds the car ahead back
 			cf[j + 1] += f  # and draws the car behind on
 		for i in n:
-			var w: float = float(cars[i].mass) * G
-			var sp := absf(vel[i])
-			var drive := cf[i] - w * grade[i]
+			var w := weight[i]
+			var was := vel[i]
+			var sp := absf(was)
+			var drive := cf[i] - on_grade[i]
 			if i == 0:
 				var tr := float(reverser) * effort(vel[0])
 				drive += tr
 				ft += tr
-			var hold := w * (t.davis_a + t.davis_b * sp + t.curve_resistance * curve[i]) + air * vel[i] * vel[i]
-			if sp < t.breakaway_speed:
-				hold += w * t.breakaway * (1.0 - sp / t.breakaway_speed)
-			var fbk := car_brake[i] * t.brake_g * w * (1.0 + t.brake_low_speed_gain * exp(-sp / t.brake_low_speed)) + plough * w
+			var hold := w * (davis_a + davis_b * sp + in_curve[i]) + air * was * was
+			if sp < away:
+				hold += w * breakaway * (1.0 - sp / away)
+			var fbk := plough * w
+			if shoes[i] != 0.0:
+				fbk = shoes[i] * (1.0 + low_gain * exp(-sp / low_speed)) + plough * w
 			fr += hold
 			fb += fbk
-			fg += -w * grade[i]
+			fg += -on_grade[i]
 			hold += fbk
 			var m: float = _m_eff[i]
-			if vel[i] == 0.0:
+			var nv := 0.0
+			if was == 0.0:
 				if absf(drive) > hold:
-					vel[i] = signf(drive) * (absf(drive) - hold) / m * h
+					nv = signf(drive) * (absf(drive) - hold) / m * h
 			else:
-				var nv: float = vel[i] + (drive - signf(vel[i]) * hold) / m * h
-				if signf(nv) != signf(vel[i]):  # it stopped within the step (it may start back next)
+				nv = was + (drive - signf(was) * hold) / m * h
+				if signf(nv) != signf(was):  # it stopped within the step (it may start back next)
 					nv = 0.0
-				vel[i] = nv
-			x[i] += vel[i] * h
+			vel[i] = nv
+			x[i] += nv * h
 		# The ends of the line: the train stops against them.
 		if track:
 			var over := 0.0
@@ -285,26 +315,22 @@ func step(dt: float) -> void:
 	_sync()
 
 
-## The force in coupler j (between car j and j+1), N: + pulling, - pushing, 0 in its slack. Notes
-## the moment it goes from slack to taut.
-func _coupler(j: int) -> float:
-	var t := tuning
-	var gap: float = x[j] - float(cars[j].length) - x[j + 1]
-	var lo := t.coupler_gap - t.coupler_slack * 0.5
-	var hi := t.coupler_gap + t.coupler_slack * 0.5
-	var rel: float = vel[j] - vel[j + 1]  # + the cars drawing apart
+## The force in coupler j (between car j and j+1, `length_j` the car ahead's), N: + pulling, - pushing, 0
+## in its slack (its gap between `lo` and `hi`). Notes the moment it goes from slack to taut.
+func _coupler(j: int, length_j: float, lo: float, hi: float) -> float:
+	var gap := x[j] - length_j - x[j + 1]
 	var f := 0.0
 	var state := 0
 	if gap > hi:
-		f = maxf(0.0, _k * (gap - hi) + _c[j] * rel)
+		f = maxf(0.0, _k * (gap - hi) + _c[j] * (vel[j] - vel[j + 1]))  # (+ the cars drawing apart)
 		state = 1
 	elif gap < lo:
-		f = minf(0.0, -_k * (lo - gap) + _c[j] * rel)
+		f = minf(0.0, -_k * (lo - gap) + _c[j] * (vel[j] - vel[j + 1]))
 		state = -1
 	if state != 0 and state != coupler_state[j]:
-		var speed := absf(rel)
+		var speed := absf(vel[j] - vel[j + 1])
 		events.append({"t": time, "coupler": j, "kind": "out" if state > 0 else "in", "speed": speed,
-			"bang": speed >= t.coupler_bang_speed, "s": x[j] - float(cars[j].length)})
+			"bang": speed >= tuning.coupler_bang_speed, "s": x[j] - length_j})
 		event_count += 1
 	coupler_state[j] = state
 	coupler_force[j] = f

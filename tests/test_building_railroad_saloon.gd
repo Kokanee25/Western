@@ -133,7 +133,7 @@ func test_the_sawn_girder_drops_the_middle_bay_onto_the_bar() -> void:
 		for id: String in outside:
 			if landed.has(id):
 				continue
-			for t: StringName in (b.get_member(StringName(sid + id)) as StructureMember).touching:
+			for t: StringName in (b.get_member(StringName(sid + id)) as StructureMember).touches():
 				if landed.has(String(t).trim_prefix(sid)):
 					landed[id] = true
 					grew = true

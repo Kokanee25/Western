@@ -281,7 +281,7 @@ func _from_above(s: Structure, m: StructureMember, rb: RigidBody3D, j: Vector3, 
 ## at 0.61 m) ~4.3 kN at mid-span, ~1,700 J at body_stop 0.4; a porch roof's (rafters 0.75) ~1,400;
 ## a floor board (1x6 on joists at 0.406) ~2,700. Nearer a support it takes more.
 static func capacity_above(s: Structure, m: StructureMember, at: Vector3) -> float:
-	if m.supported_by.is_empty():
+	if m.rests_on().is_empty():
 		return INF  # on no timber: bedded on the ground (or whatever's solid) its whole length
 	var w := s.tuning.wood(m.wood)
 	var dims := m.cross_section()
@@ -552,8 +552,8 @@ static func _give_back(given: Dictionary, took: float, can_take: float) -> void:
 ## Nothing holds its top: every member it touches, but what it stands on, is broken (or there's
 ## none).
 static func _top_free(s: Structure, m: StructureMember) -> bool:
-	for id: StringName in m.touching:
-		if id in m.supported_by:
+	for id: StringName in m.touches():
+		if id in m.rests_on():
 			continue
 		var o := s.get_member(id)
 		if o != null and not o.broken:
@@ -576,7 +576,7 @@ static func capacity(s: Structure, m: StructureMember) -> float:
 	if m.kind != &"trim" and m.kind != &"baluster":
 		return wood
 	var joints := 0.0
-	for id: StringName in m.touching:
+	for id: StringName in m.touches():
 		var o := s.get_member(id)
 		if o != null and not o.broken:
 			joints += 0.5 * minf(nailed_moment(s.tuning, m), nailed_moment(s.tuning, o)) * NAIL_TURN

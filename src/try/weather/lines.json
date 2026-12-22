@@ -1,0 +1,127 @@
+{
+ "_doc": "What the town says of the weather (#1825, `try weather`; all PROPOSED, for Sean's Script OK; none voiced). `news`: a man's words for what he was in or heard of (WeatherTown.words, by TownNews.line_of), said only while he holds it: `.out` he was out in it, plain he was in town and heard it, `.told` another man told him (TownNews adds who). {when}: last night, yesterday, the other day; {over}: what was hit. `said`: while it's on, each with what must be so when it's said (`needs`, Speech's `weather`: rain, dust, thunder, flood, dry). `things`: a building's id, as a man would call it.",
+ "news": {
+  "storm": [
+   "{When}'s rain came down on that roof like gravel.",
+   "Some storm {when}. I couldn't hear myself think.",
+   "It rained {when} like it was paid by the bucket."
+  ],
+  "storm.out": [
+   "That rain caught me out {when}.",
+   "I was out in it {when}. I've had baths that left me drier.",
+   "{When}? I got wet to the hide."
+  ],
+  "storm.told": [
+   "I hear it rained fit to float the street {when}.",
+   "They say it came down hard {when}."
+  ],
+  "dust": [
+   "{When}'s dust got in with every door shut.",
+   "You couldn't see across the street {when}.",
+   "There was grit in everything {when}. There's some in it yet."
+  ],
+  "dust.out": [
+   "I was out in that dust {when}. A man was gone at ten yards.",
+   "I was out in it {when}. I'm still spitting it.",
+   "{When} I couldn't tell the street from the sky."
+  ],
+  "dust.told": [
+   "I hear a man couldn't see ten yards {when}.",
+   "They say that dust {when} was the brown kind you can chew."
+  ],
+  "flood": [
+   "The creek was up over the ford {when}. I'd go by the bridge.",
+   "There was brown water all over the ford {when}.",
+   "I saw the ford {when}. It was no ford."
+  ],
+  "flood.told": [
+   "I hear the creek came up over the ford {when}.",
+   "They say the ford was no good {when}. The bridge was the only way over."
+  ],
+  "strike": [
+   "Lightning hit {over} {when}. I saw it.",
+   "I saw it hit {over} {when}. I still see it when I shut my eyes."
+  ],
+  "strike.told": [
+   "Lightning hit {over} {when}, I hear.",
+   "They tell me {over} got hit {when}."
+  ],
+  "strike.lost": [
+   "Lightning hit something in town {when}. I never got it straight what.",
+   "Something got hit by lightning {when}. Don't ask me what."
+  ]
+ },
+ "said": {
+  "caught.rain": {
+   "needs": {
+    "weather": "rain"
+   },
+   "lines": [
+    "Here it comes!",
+    "Get in out of it!",
+    "I'm not stopping out in this."
+   ]
+  },
+  "caught.dust": {
+   "needs": {
+    "weather": "dust"
+   },
+   "lines": [
+    "Get inside!",
+    "Shut that door behind you!",
+    "I can't see a thing!"
+   ]
+  },
+  "in.rain": {
+   "needs": {
+    "weather": "rain"
+   },
+   "lines": [
+    "Listen to it come down.",
+    "Well, we needed it.",
+    "I'm not going out in that."
+   ]
+  },
+  "in.dust": {
+   "needs": {
+    "weather": "dust"
+   },
+   "lines": [
+    "Keep that door shut.",
+    "You can taste it in here.",
+    "It'll blow itself out."
+   ]
+  },
+  "thunder": {
+   "needs": {
+    "weather": "thunder"
+   },
+   "lines": [
+    "That was close.",
+    "Lord.",
+    "I felt that one in my boots."
+   ]
+  }
+ },
+ "things": {
+  "church": "the church",
+  "saloon": "the saloon roof",
+  "store": "the store roof",
+  "hotel": "the hotel",
+  "livery": "the livery barn",
+  "blacksmith": "the smith's roof",
+  "jail": "the jail",
+  "bank": "the bank",
+  "hardware": "the hardware store",
+  "bakery": "the bakery",
+  "butcher": "the butcher's",
+  "carpenter": "the carpenter's shop",
+  "undertaker": "the undertaker's",
+  "doctor": "the doctor's roof",
+  "barber": "the barber's",
+  "depot": "the depot",
+  "tank": "the water tank",
+  "assay": "the assay office",
+  "land_office": "the land office"
+ }
+}

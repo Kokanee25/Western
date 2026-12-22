@@ -53,7 +53,8 @@ const LOOK_EVERY := 1.0
 ## Overnight, this big and more reaches everyone; less, and only told, it fades.
 const OVERNIGHT := 0.5
 ## The size of a version by what it holds.
-const SIZES := {&"killing": 1.0, &"shooting": 0.7, &"down": 0.4, &"cheat": 0.35, &"shots": 0.3, &"hole": 0.3, &"rough": 0.2, &"cards": 0.15, &"bar": 0.15, &"night": 0.3, &"law": 0.35, &"fight": 0.2, &"happen": 0.25}
+const SIZES := {&"killing": 1.0, &"shooting": 0.7, &"down": 0.4, &"cheat": 0.35, &"shots": 0.3, &"hole": 0.3, &"rough": 0.2, &"cards": 0.15, &"bar": 0.15, &"night": 0.3, &"law": 0.35, &"fight": 0.2, &"happen": 0.25,
+		&"strike": 0.35, &"flood": 0.3, &"storm": 0.25, &"dust": 0.25}  # (the weather's, `weather`)
 ## The bar (#1292, BarService): a round Harlan stood the house, Harlan drunk, the deputy drinking on duty; a
 ## record of its own like the table's (`rough` true, never merged with shots, told after `ROUGH_TELL_S`),
 ## `bar` the verb. Held by the men the bar names and those who saw it.
@@ -435,6 +436,32 @@ func _happen_version(pid: StringName, r: Dictionary, who: StringName) -> Diction
 	if v.where == "":
 		v.where = _place(r.at as Vector3)
 	return v
+
+
+## Weather (`try weather`, #1825; WeatherTown): `verb` (`storm`, `dust`, `flood`, `strike`), `over` what was hit. A
+## record of its own like a happening's; who holds it, and whether he was out in it, by `weather_to`. Its id.
+func weather(verb: StringName, at: Vector3, over := "") -> int:
+	var r := _new_record(&"rough", at)
+	r["rough"] = true
+	r["weather"] = verb
+	r["over"] = over
+	return int(r.id)
+
+
+func weather_to(pid: StringName, rid: int, out: bool) -> void:
+	var r := record(rid)
+	if r.is_empty() or pid == &"":
+		return
+	var v := _version(pid, r, &"saw")
+	v.how = &"saw"
+	v["rough"] = true
+	v["weather"] = r.weather
+	v["over"] = r.over
+	v["out"] = out
+	v["day"] = r.day
+	v["hour"] = r.hour
+	if r.weather == &"strike":
+		v.where = r.where if String(r.where) != "" else "town"
 
 
 func held_shooter(id: StringName) -> bool:
@@ -824,6 +851,8 @@ static func kind_of(v: Dictionary) -> StringName:
 		return &"law"
 	if v.get("happen", &"") != &"":
 		return &"happen"
+	if v.get("weather", &"") != &"":
+		return v.weather
 	if v.get("fight", false):
 		return &"fight"
 	if v.get("hole", false):
@@ -1381,6 +1410,8 @@ func line_of(pid: StringName, rid: int, to := &"") -> String:
 			head = ["news.shots.who"]
 		else:
 			head = ["news.shots.here"] if here else ["news.shots"]
+	elif v.get("weather", &"") != &"":
+		parts.append(WeatherTown.words(pid, v, _day()))
 	if not head.is_empty():
 		parts.append(_worded(pid, rid, head, slots, _built_head(v, to, here), facts_of(v, pid)))
 	if v.first != &"" and v.first == v.whom and v.who != &"":

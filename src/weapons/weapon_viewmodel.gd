@@ -259,6 +259,18 @@ func is_put_away() -> bool:
 	return _draw <= 0.02
 
 
+## How long it's been put away, out of sight (s), and past this its springs have settled.
+var _away_s := 0.0
+const AWAY_SETTLED_S := 1.0
+
+
+## Put away and settled (#2145): nothing of it to see, sway or pose till it's drawn again, only the camera
+## it moves while it's the gun chosen (`_animate_camera`). Asked each frame once `visible` is set.
+func _put_by(delta: float) -> bool:
+	_away_s = 0.0 if visible or drawn else _away_s + delta
+	return _away_s > AWAY_SETTLED_S
+
+
 func _physics_process(_delta: float) -> void:
 	for f in _due:
 		f.call()
@@ -570,9 +582,13 @@ func _animate_camera(delta: float, aim_fov: float) -> void:
 	# The view's kick by the comfort setting (0: the camera holds still; the shot's line keeps it,
 	# `comfort_held_back`).
 	var k := Settings.view_kick
-	cam.rotation.x = deg_to_rad(view_kick.pitch * k + shook.x)
-	cam.rotation.y = deg_to_rad(-view_kick.yaw * k + shook.y)
-	cam.position = _cam_base + Vector3(0.0, 0.0, view_kick.back * k)
+	# (Set only as it changes: each set moves every gun hung under the camera, #2145.)
+	var turn := Vector3(deg_to_rad(view_kick.pitch * k + shook.x), deg_to_rad(-view_kick.yaw * k + shook.y), cam.rotation.z)
+	if not cam.rotation.is_equal_approx(turn):
+		cam.rotation = turn
+	var at := _cam_base + Vector3(0.0, 0.0, view_kick.back * k)
+	if not cam.position.is_equal_approx(at):
+		cam.position = at
 	# What doesn't come back: handed to your own pitch over a moment, not in one jump.
 	if _climb_left > 0.0 and _player:
 		var give := _climb_left * (1.0 - exp(-delta / CLIMB_TIME))

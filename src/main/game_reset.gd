@@ -125,6 +125,8 @@ static func clear_world() -> void:
 	SightLight._lamps.clear()
 	SightLight._lamps_frame = -1
 	SightLight._cache.clear()
+	SightLight.air_m = INF  # (the last world's weather, `try weather`: #1825)
+	SightLight.flash_lux = 0.0
 	Blood.clear()
 	Blood._dry_owed = 0.0
 	GunSmoke._clouds.clear()
