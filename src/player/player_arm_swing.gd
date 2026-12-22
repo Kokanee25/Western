@@ -31,6 +31,8 @@ func empty_handed() -> bool:
 		return false
 	if player.carry and player.carry.carrying():
 		return false
+	if player.brawl and player.brawl.hands_up():
+		return false  # (`try brawl`: your fists are up)
 	return true
 
 

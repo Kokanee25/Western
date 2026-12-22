@@ -1,7 +1,7 @@
 # Gameplay lane: current state
 
 Branch `claude/gameplay-…`. Everything that isn't art, characters or props. Replace your lines at the end of a
-session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 12).
+session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
 
 ## The slice's missions (LAYOUT "src/missions", "src/moments")
 - **The Missions table** (#1329; `config/missions.json`, `Missions`): each act's facts in and out, asked at a plain
@@ -10,10 +10,9 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **No Law** steps 1-5 done (`ValleyFolk`, `PlayerSeat`, `CardGame`, `NoLawMurder`, `SheriffDies`, `Funeral`).
   Cody isn't the red shirt (Kett); the stranger shot the sheriff (#905). **The carry (#1057):** Cody's ball through
   Earl's collarbone; `PlayerCarry`, `PlayerKnock`, `NoLawCarry`. Day 2's way in (#1525): E at a door is the man's only
-  under the crosshair; the doctor leads at your pace. Open: Earl on the floor, not the table; carry.street,
-  morning.coat, the undertaker's lines unwired; the bridge's `walk` can't route into rooms.
+  under the crosshair. Open: Earl on the floor, not the table; carry.street, morning.coat unwired.
   **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass, sat still. Open: no chair to throw.
-- **The calendar** (#1943, `docs/story/CALENDAR.md`, PROPOSED): start date, mission-day rules, appointments; build nothing till Sean picks.
+- **The calendar** (#1943, `docs/story/CALENDAR.md`, PROPOSED): build nothing till Sean picks.
 - **The dead** (#1744 `CoffinStock`, `CoffinCarry`; #1984/#1747 `BodyStages`, `Burial`; `config/body_stages.json`,
   `config/moments/burial.json`): every body the undertaker takes is kept and staged (trap, ice, shroud, coffin, the
   window one at a time); Earl buried by the funeral's clock, the rest 2 days on; `grave.<dead>` saved; told 3 days (#2003); mourners and mentions only men who know (`BodyStages.knows`, #1991; #2078 makes it the gate's `knows`). Open: lines PROPOSED. Trap:
@@ -45,18 +44,21 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
   `Speech.say` (the gate: there, alive, awake, the line's `needs`; the director: scene > violence > your word >
   happenings > ambient, a scene's cast the scene's). Needs in on every speaking path (data: `config/*_lines.json`,
   `speech.json`; a wording's own: `Speech.true_wordings`); day one and direction are checked by their callers. The hideout's and funeral's cast: `Act.claim_cast`; Harlan's shouts: `PlayerWounds.own_say`.
-  Traps: a new speaking path calls `Speech.say` with a tier and a key (`test_speech.gd`); a refused line is in `Speech.refused`; a test forcing two lines from one man in a few frames loses the
-  second (wait `Speech.seconds_of`, or `Speech.settle()`).
+  **`knows`** (#2078, `test_speech_knows.gd`): a man says only what he saw, heard or was told (`TownNews.knows`,
+  `Speech.tell`, an Act's `scene_knows`); SpeechWatch's `unknowing`. Left: fire, `react.looked_away.theft`,
+  `room.sheriff_dead`, the sheriff's funeral. Traps: a new speaking path calls `Speech.say`
+  with a tier and a key; refused lines are in `Speech.refused`; two lines from one man in a few frames lose the second
+  (`Speech.settle()`).
 - **Small happenings** (#993, #2038; `TownHappenings`, `TownTrouble`, `QuickWord`; LAYOUT "src/people"): a dispute, a
   theft, pestering at the bar, a fist fight (at most two an evening); T the quick word, the man's answer from his mind.
-  Trap: they stand aside (`stand_aside`) for any scene, No Law's first night and a sleep; G sat at cards is the table's.
-  Lines PROPOSED. Open: no pad button of its own; `goods` untried in the valley; #2038's part 2 after the slice.
+  Trap: they stand aside for a scene with a cast (not the card table's chairs alone, #2078), No Law's first
+  night and a sleep; G sat at cards is the table's. Spots under 0.56 m apart can't be walked
+  back into once left (no man gives way to another, #2078). Lines PROPOSED. Open: no pad button of its own; `goods` untried in the valley; #2038's part 2 after the slice.
 - **The manners list** (#1274; `TownManners`): open: mud dormant in saloon B; row 10; a wreck counts only if the barkeep
   sees it. Answers fit the deed (#1677, `test_answers_fit.gd`).
-- **Cards** (#1294, #1483): open: no tells, no draws. **Shot holes** (#1495): told next evening; saloon B only.
-- **The opening** (#1845, #1869; `SheriffOnRoad`): 10:00 at his porch basin, the shot as he sets out ; re-bake both valley
-  bakes after any valley.json edit; the cot (#1872); his calls give Tab his place (#1873). Open: the doctor's on his round till noon; no
-  horse rearing at the shot.
+- **Cards** (#1294, #1483): open: no tells, no draws.
+- **The opening** (#1845, #1869; `SheriffOnRoad`): re-bake both valley bakes after any valley.json edit. Open: the
+  doctor's on his round till noon; no horse rearing at the shot.
 - **Day 1's supply run** (#1850, #1944, #1970; `DayOne`, `config/day_one.json`, lines `docs/scripts/day_one.md`): the
   sheriff's ask, the foreman's man and the editor come up to you; Hollis, Hiram, the barber's bath; Z sat to 19:30.
   Lines PROPOSED. Open: no pad button for Z; stand-in men.
@@ -66,15 +68,15 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Controls** (#1868; `Controls`; LAYOUT "src/player"): E only interacts, F kicks, V shoves,
   held Tab looks toward an unseen loud sound (`PlayerNoiseLook`); test keys Ctrl + a letter, only in a debug build or
   with Esc's "Test keys" box (#1873, `Controls.debug_keys`). A line's floor: `PlayerWounds.floor_s`. Open: pad layout.
-  A key's hint: its own line under the talk (#1985). Ctrl+T's fast clock stops at a story's start (#1985); plain T is
-  the quick word (#2038, exact match).
+  A key's hint: its own line under the talk (#1985). Ctrl+T's fast clock stops at a story's start (#1985).
 - **Guns carried on the move** (#1885; `GunCarry`, `config/gun_carry.json`). **Locomotion** (#1911-#1961;
   `docs/briefs/locomotion.md`): round 4's blind A-D presets (Ctrl+6). Open: Sean picks (`round4_key.json`), film 1, a jog key.
 - **Never stuck behind a man** (#1939; `PlayerGiveWay`, `config/give_way.json`; LAYOUT "src/player"): men stood in your
   path step aside, you squeeze round, a held-forward nudge. Open: a walking man isn't stopped for you; numbers PROPOSED.
 - **Doors** (#1883, #1995; `Doors`, `DoorLeaf`, `config/doors.json`): leaves swing, lock by hours, save; a leaf under
   45° is ajar (`Doors.ajar`). Open: keys can't be taken; saloon B's corner pair isn't a leaf.
-- **Try** (#2091, a README a folder): `fps` (its hands a private rig: `--fps-rig`), `doorkick`, `walks`, `gore`.
+- **Try** (#2091, a README a folder): `fps` (`--fps-rig`), `doorkick`, `walks`, `gore`, `brawl` (#2141: holstered,
+  fire/aim punch, both grab, feet drive, Space throws; the place decides). Open: Sean's word (#2101).
 - **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: recordings. Trap: `wait` counts frames.
 - **A shot board's look** (#2020, `CarvedSkin`). Open: a turned member's hole walls are its box's.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
@@ -95,17 +97,17 @@ session; no history (`docs/status/`, the PR). Keep under 10 KB (a test fails the
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes every floor after rooms, furniture or routines change.
 
 ## Open problems
-- **The mission critic** (#1853, #1860; `tools/playtest.md`, `tools/pod_play.py`): a blind agent plays an act on the
-  GPU pod, ~$0.10 a run; Sean wants a few a night, not set up.
+- **The mission critic** (#1853; `tools/pod_play.py`): ~$0.10 a run. Open: step 3's blind run (#1863); SECURE pods' uploads stall.
 - **The valley's people tests** (#925): odds by shifted starts (#1248); CI draws differently (#1094).
-- **The nightly** (#863, `nightly.yml`): soaks, smoke legs, shuffled suite, saloon B's gate (#1667, #1867: `yardstick.gd`);
-  red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
+- **The nightly** (#863, `nightly.yml`): soaks, the continuity soak (#2078: no fire in the valley;
+  tooth and nose wait on #2028), smoke legs, shuffled suite, saloon B's gate (#1667); red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
   (`step_shared`); Windows smoke unpacks with `7z` (#1815); soak "held" is `StructureMember.held_nodes()` (#924);
   a man who can't leave tries another way, then sits 90 s (`_leave_failed`, #924); a stuck line names what blocks him.
 - **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592, #1976) pushes union-only merges only with `PR_BOT_TOKEN`, not set (#2014).
 
 ## Traps
-- A collapse that changes with test order: Jolt's body-id order (#1357, #1755). A man down: log `take_blow` (#1364).
+- A fall that changes with test order: Jolt's history (#1357, #1755); a test puts you in it held (#2146).
+  A man down: log `take_blow` (#1364).
 - A red only CI shows: `tools/run_shard.py --replay-shard=K --run=<id>` (#1412); never `--help` (it runs all).
 - E is `interact`, never `shove` (V, #1868), in tests and scripts (`key E`, #1970). E's reach: carry 1.4 m, knock 1.8 m; indoors `floor_under`, not `ground` (#1726).
 - A `-s` script can't build a structure (autoloads): probe through a test or the bridge; it must `load()` GameQuit.

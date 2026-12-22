@@ -11,4 +11,7 @@ These are the operator's, not the critic's: it never sees their answers.
 - `found.txt`: at the sheriff on the road, looking at him, before any choice (nod, shake, hold E on
   the wound): the start for replaying the find's other choices (#1860).
 - `packed.txt`: at the sheriff on the road, his wound just packed ("Packed and bound").
+- `carried.txt`: at the doctor's door with him over your shoulder, the wound packed, the door not yet knocked
+  (#1863). It's really walked, at twice the speed: about 4 min on top of the game's load, so once a run. The
+  clock is set to noon, when a straight run gets there.
 - `door.txt`: he's been taken in: you and his horse at the doctor's, after the trip's card.

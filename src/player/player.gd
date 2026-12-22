@@ -62,6 +62,8 @@ var seat: PlayerSeat
 ## A downed man by the collar (PlayerCarry, #1057) and a door banged on (PlayerKnock).
 var carry: PlayerCarry
 var knock: PlayerKnock
+## `try brawl` (#2141, src/try/brawl/): your fists, the grab and the throw, only while its switch is on.
+var brawl: TryBrawl
 ## A hand on a door (#1883, PlayerDoors).
 var doors: PlayerDoors
 ## Never stuck behind a man (#1939, PlayerGiveWay): they give way, you squeeze past, a gentle push.
@@ -339,6 +341,9 @@ func _arm() -> void:
 	cards.name = "Cards"
 	cards.player = self
 	add_child(cards)
+	# `try brawl` (#2141): made only with its switch on, and when it's flipped (its README).
+	Try.listen(TryBrawl.on_switch)
+	TryBrawl.fit(self)
 
 
 func revolver() -> RevolverViewmodel:
@@ -543,6 +548,8 @@ func _physics_step(delta: float) -> void:
 		wants_crouch = _crouch_toggled or Input.is_action_pressed(&"crouch")
 		wants_jump = Input.is_action_just_pressed(&"jump") and can_jump and not _jump_spent
 		_jump_spent = false
+		if brawl and brawl.owns_jump():
+			wants_jump = false  # (holding a man, Space throws him: `try brawl`)
 	wants_run = wants_run and can_sprint
 	if carry and carry.carrying():
 		# A man over your shoulder: a walk, no run, no jump (PlayerCarry).
@@ -588,9 +595,11 @@ func _physics_step(delta: float) -> void:
 	wish.y = 0.0
 	if drink:
 		wish = drink.weave(wish)  # drunk, your walk weaves (#1292)
-	if give_way:
+	if give_way and not (brawl and brawl.holding()):  # (`try brawl`: not round the man you hold)
 		wish = give_way.steer(wish, delta)  # round a man in your way, not stopped dead by him (#1939)
 	speed *= move_factor * burden * (shove.pace() if shove else 1.0) * (carry.pace(wish) if carry else 1.0)
+	if brawl:
+		speed *= brawl.pace(wish)  # (`try brawl`: holding a man, the drive's pace)
 	var target := Vector2(wish.x, wish.z) * speed
 
 	var on_floor := is_on_floor()

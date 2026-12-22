@@ -1,0 +1,15 @@
+{
+	"_about": "try brawl's lines (#2141), PROPOSED words for Sean to skim. Each is said through Speech.say (tier violence, key brawl.<kind>) with its needs, once a fight. `who`: the man you're fighting (foe), the barman (barkeep), a man in the room (room), his friend joining in (friend).",
+	"lines": {
+		"grabbed": {"who": "foe", "words": ["Get your hands off me!", "Let go of me, damn you!", "You want a fight? You got one."]},
+		"hit": {"who": "foe", "words": ["That the best you got?", "You'll pay for that.", "Damn you!"]},
+		"covers": {"who": "foe", "words": ["All right! All right!", "Enough! I've had enough!"]},
+		"broke_free": {"who": "foe", "words": ["Don't you touch me.", "Keep your hands to yourself."]},
+		"swing": {"who": "foe", "words": ["Come on, then!", "I'll knock your head off!"]},
+		"grabs": {"who": "foe", "words": ["Come here, you!", "Got you now."]},
+		"barkeep": {"who": "barkeep", "words": ["Not in here! Take it outside!", "You break it, you pay for it!"]},
+		"crowd": {"who": "room", "words": ["Fight!", "Go on, hit him!", "Give him room!"]},
+		"friend": {"who": "friend", "words": ["Leave him be!", "That's my friend you're hitting."]},
+		"down": {"who": "room", "words": ["He's down. Leave him.", "That's enough, he's done."]}
+	}
+}
