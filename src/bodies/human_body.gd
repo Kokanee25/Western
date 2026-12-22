@@ -1298,9 +1298,10 @@ static var mh_eye := {&"cornea_coat": 0.4, &"cornea_roughness": 0.08, &"sclera_r
 		&"lid_shadow": 0.75, &"lid_shadow_shell": 0.3,
 		&"wet": 0.0 if "--mh-eye-wet=off" in OS.get_cmdline_user_args() else 1.0,
 		&"cornea_ior": 1.336, &"chamber_depth": 0.06, &"limbal": 0.55, &"limbal_width": 0.22,
-		&"iris_concave": 0.45, &"iris_gain": 1.8, &"sclera_wrap": 0.2,
+		&"iris_concave": 0.45, &"iris_gain": 1.5, &"sclera_wrap": 0.2,
 		&"shade_upper": 0.8, &"shade_upper_reach": 0.55, &"shade_lower": 0.35, &"shade_lower_reach": 0.3,
-		&"shade_corner": 0.6, &"shade_corner_reach": 0.2, &"tear_gloss": 0.3, &"tear_roughness": 0.32, &"tear_corner": 0.12}
+		&"shade_corner": 0.6, &"shade_corner_reach": 0.2, &"tear_gloss": 0.24, &"tear_roughness": 0.32, &"tear_corner": 0.12,
+		&"tear_broken": 0.75}
 ## (#2127 step 2) His wet eyes ("wet" 0, or `--mh-eye-wet=off` after the `--`: as before it, the judge's):
 ## the cornea bends what's seen through it (cornea_ior, the iris chamber_depth under it in UV: his own
 ## eyes measured) over a dished iris (iris_concave, iris_gain x its dark map), the limbal ring (limbal, limbal_width of the iris);
@@ -1311,7 +1312,7 @@ const MH_EYE_DIALS := {
 			&"chamber_depth", &"limbal", &"limbal_width", &"iris_concave", &"iris_gain", &"sclera_wrap"],
 	"eyeshade": [&"shade_upper", &"shade_upper_reach", &"shade_lower", &"shade_lower_reach",
 			&"shade_corner", &"shade_corner_reach"],
-	"tearline": [&"tear_gloss", &"tear_roughness", &"tear_corner"],
+	"tearline": [&"tear_gloss", &"tear_roughness", &"tear_corner", &"tear_broken"],
 }
 
 

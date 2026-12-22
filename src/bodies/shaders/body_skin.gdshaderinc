@@ -93,7 +93,7 @@ uniform float limbal = 0.55;
 uniform float limbal_width = 0.22;
 uniform float iris_concave = 0.45;
 // Unreal's map of the iris is dark, brightened by its eye shader; so here (the pupil stays black).
-uniform float iris_gain = 1.8;
+uniform float iris_gain = 1.5;
 uniform float sclera_wrap = 0.2;
 varying vec3 mh_iris_n;
 varying float mh_iris;
@@ -112,10 +112,12 @@ uniform float shade_corner_reach = 0.2;
 uniform vec3 shade_dark = vec3(0.1, 0.05, 0.035);
 #endif
 #ifdef MH_TEARLINE
-uniform float tear_gloss = 0.3;
+uniform float tear_gloss = 0.24;
 uniform float tear_roughness = 0.32;
 // What's left of it in the pocket by the nose, where it can't know the lids shade it, and glared.
 uniform float tear_corner = 0.12;
+// How far it breaks into glints along the lid (0: one even line, which reads painted).
+uniform float tear_broken = 0.75;
 #endif
 #ifdef MH_EYE_WET
 // Nearer the camera than it lies (m), so the eyeball's cornea doesn't come through it.
@@ -367,7 +369,11 @@ void fragment() {
 	ROUGHNESS = tear_roughness;
 	// Each eye's ribbon runs corner to corner along v, the two opposite ways (his left's in the low u).
 	float inner = UV.x < 0.32 ? 1.0 - UV.y : UV.y;
-	ALPHA = tear_gloss * mix(tear_corner, 1.0, smoothstep(0.12, 0.32, inner));
+	float along = UV.y * 46.0;
+	float cell = floor(along);
+	vec2 bead = fract(sin(vec2(cell, cell + 1.0) * 12.9898 + step(UV.x, 0.32) * 4.1) * 43758.5453);
+	float beads = smoothstep(0.35, 0.9, mix(bead.x, bead.y, smoothstep(0.0, 1.0, fract(along))));
+	ALPHA = tear_gloss * mix(tear_corner, 1.0, smoothstep(0.12, 0.32, inner)) * mix(1.0, beads, tear_broken);
 #endif
 }
 #else
