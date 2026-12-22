@@ -1,23 +1,21 @@
 extends SceneTree
-## The blacksmith's three layouts (#2188) drawn in the game's own sky, light and look on the desert where the
-## building lab works (as line_shack/render_lab.gd): for comparing them only, never the valley's own picture.
+## The blacksmith's three layouts (#2188) on a plain stage: level ground, a plain sky, one low sun, and the game's own
+## tone curve and grade (tools/fire_stage.gd's `as_the_game`). For comparing the layouts only, never the valley's picture.
 ## Every layout stands on the same spot, one shown at a time; its made-up earth floor, ramp and plank step and the
 ## stand-ins for its props (the spec's `fittings`) are plain boxes. Untyped where it names game classes.
 ##
 ##   VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a godot --rendering-driver vulkan \
 ##       -s res://experiments/building_lab/blacksmith/render_lab.gd -- --out=DIR [--views=a_front,c_front] [--size=960x540]
-##
-## Minutes a view under lavapipe; never two runs at once.
 
 const DIR := "res://experiments/building_lab/blacksmith/"
-const ORIGIN := Vector3(-40.0, 0.0, -60.0)  # the lot's west front corner
+const SUN := Vector3(-34.0, 208.0, 0.0)  # low in the north-west, so the fronts are lit (the valley's stands in the north too)
 const PARTS := {"a": ["layout_a"], "b": ["layout_b"], "c": ["layout_c", "layout_c_office"]}
-## view: [layout, eye, target (the lot's own x along, y up, z back from its front), fov, hour]
+## view: [layout, eye, target (the lot's own x along, y up, z back from its front), fov]
 const VIEWS := {
-	"a_front": ["a", Vector3(11.4, 1.7, -9.5), Vector3(12.8, 2.5, 3.0), 62.0, 16.6],
-	"b_front": ["b", Vector3(11.4, 1.7, -9.5), Vector3(12.8, 2.5, 3.0), 62.0, 16.6],
-	"c_front": ["c", Vector3(11.4, 1.7, -9.5), Vector3(12.8, 2.5, 3.0), 62.0, 16.6],
-	"a_in": ["a", Vector3(12.5, 1.95, 0.9), Vector3(13.3, 1.3, 7.6), 70.0, 16.6],
+	"a_front": ["a", Vector3(11.4, 1.7, -9.5), Vector3(12.8, 2.5, 3.0), 62.0],
+	"b_front": ["b", Vector3(11.4, 1.7, -9.5), Vector3(12.8, 2.5, 3.0), 62.0],
+	"c_front": ["c", Vector3(11.4, 1.7, -9.5), Vector3(12.8, 2.5, 3.0), 62.0],
+	"a_in": ["a", Vector3(12.5, 1.95, 0.9), Vector3(13.3, 1.3, 7.6), 70.0],
 }
 const COLOURS := {"stone": Color(0.36, 0.33, 0.3), "iron": Color(0.09, 0.09, 0.1), "wood": Color(0.3, 0.2, 0.12), "leather": Color(0.2, 0.11, 0.06)}
 
@@ -122,27 +120,42 @@ func _layout(street: Node3D, key: String, at: Vector3) -> Node3D:
 
 func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(out_dir)
-	root.get_node(^"Settings").autosave = false
-	var main: Node = load("res://scenes/main.tscn").instantiate()
-	root.add_child(main)
-	await process_frame
-	(main.get_node(^"DebugOverlay") as CanvasLayer).visible = false
-	var street: Node3D = main.get_node(^"GameViewport/TestStreet")
-	var vp: SubViewport = main.get_node(^"GameViewport")
+	var vp := SubViewport.new()
 	vp.size = size
-	var clock = street.get_node(^"DayCycle")
-	clock.set_physics_process(false)
-	var player = street.get_node(^"Player")
-	player.input_enabled = false
-	for w in player.weapons:
-		w.visible = false
-	player.global_position = Vector3(0, -50, 0)
-	var at := ORIGIN
-	at.y = float(load("res://src/world/town_layout.gd").ground_height(ORIGIN.x + 12.0, ORIGIN.z + 4.0))
-	var frame := Transform3D(Basis.IDENTITY, at)
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	vp.positional_shadow_atlas_size = 2048
+	root.add_child(vp)
+	var stage := Node3D.new()
+	vp.add_child(stage)
+	var e := Environment.new()
+	var sky := Sky.new()
+	var sm := ProceduralSkyMaterial.new()
+	sm.sky_top_color = Color(0.2, 0.33, 0.52)
+	sm.sky_horizon_color = Color(0.62, 0.66, 0.68)
+	sm.ground_horizon_color = Color(0.5, 0.42, 0.33)
+	sm.ground_bottom_color = Color(0.36, 0.28, 0.2)
+	sky.sky_material = sm
+	e.background_mode = Environment.BG_SKY
+	e.sky = sky
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	e.ambient_light_energy = 0.7
+	e.ssao_enabled = true
+	load("res://tools/fire_stage.gd").as_the_game(e, true)
+	var env := WorldEnvironment.new()
+	env.environment = e
+	stage.add_child(env)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = SUN
+	sun.light_color = Color(1.0, 0.9, 0.76)
+	sun.light_energy = 2.2
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 60.0
+	stage.add_child(sun)
+	_box(stage, Vector3(12.0, -0.05, 0.0), Vector3(400.0, 0.1, 400.0), Color(0.5, 0.4, 0.28))
 	var cam := Camera3D.new()
-	cam.far = 900.0
-	street.add_child(cam)
+	cam.near = 0.2
+	cam.far = 400.0
+	stage.add_child(cam)
 	cam.current = true
 	var shown := ""
 	var lot: Node3D = null
@@ -153,18 +166,14 @@ func _run() -> void:
 		if view[0] != shown:
 			if lot:
 				lot.queue_free()
-			lot = _layout(street, view[0], at)
+			lot = _layout(stage, view[0], Vector3.ZERO)
 			shown = view[0]
-			for i in 30:
+			for i in 20:
 				await physics_frame
-		clock.set_time(float(view[4]))
-		cam.global_position = frame * (view[1] as Vector3)
-		cam.look_at(frame * (view[2] as Vector3), Vector3.UP)
+		cam.look_at_from_position(view[1], view[2])
 		cam.fov = float(view[3])
-		for i in 30:
-			await process_frame
-		await load("res://src/render/room_light.gd").settle(self)
-		for i in 6:
+		e.tonemap_exposure = 2.6 if v.ends_with("_in") else 1.05  # (an eye used to the dark: no bounce light on this stage)
+		for i in 12:
 			await process_frame
 		var path := "%s/%s.png" % [out_dir, v]
 		vp.get_texture().get_image().save_png(path)

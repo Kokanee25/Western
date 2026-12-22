@@ -21,7 +21,7 @@ where the street's rail and `smith_yard` already are.
 **The memory:** the valley's measured peak is 4,085 of its 4,096 MB (the entry for #2121, `docs/status/2026-12-18_onward.md`), so none of
 the three fits today, props aside (~0.5 MB each). The next step must find about 40 MB first or ask for the cap to move.
 
-In the lab's light at about five in the evening (software renders on the lab's own desert, for comparison only; plain boxes stand for the fittings):
+On a plain stage with a low sun, under the game's tone curve and grade (`render_lab.gd`, software, for comparing them only; plain boxes stand for the fittings):
 
 | A | B | C |
 | --- | --- | --- |
@@ -29,8 +29,8 @@ In the lab's light at about five in the evening (software renders on the lab's o
 
 A from its big doors: ![A inside](results/a_in.jpg)
 
-Known in these pictures: C's office sign loses part of two letters (the paint sits too close to its board to draw cleanly at this size), and the
-shop's north light is the lab's, not the valley's.
+Known in these pictures: C's office sign loses part of two letters (the paint sits too close to its board to draw cleanly at this size); the
+stage has no bounce light, so inside it is darker than the game would be, and the picture is exposed for it.
 
 ## What each keeps from the lot (`config/valley.json`, lot 15)
 
@@ -44,7 +44,7 @@ B's second pair is at 12.6. The tyre yard is on the east, by the wagon-wide lane
 - `make_layouts.py` writes `layout_a.json`, `layout_b.json`, `layout_c.json`, `layout_c_office.json` (the building lab's spec, `../FORMAT.md`,
   with three keys the builder ignores: `lot.place`, `walk`, `fittings` the stand-ins). Never edit the JSON.
 - `sheet.py` draws `sheet/`: each layout's front, plan and section to one scale, from the members the builder made.
-- `render_lab.gd` draws them in the game's sky and look on the lab's ground (comparison only).
+- `render_lab.gd` draws them on a plain stage under the game's tone curve (comparison only; no old street, #1753).
 - `tests/test_building_blacksmith.gd` builds each, writes `build/<layout>_members.json` for the sheet, and checks it: destructible, every
   member carried, none overloaded (nor with a crowd), openings clear, people fit.
 

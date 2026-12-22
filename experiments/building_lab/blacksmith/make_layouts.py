@@ -368,8 +368,19 @@ def layout_c_office():
     return s
 
 
+def on_the_ground(s):
+    """The stand-ins out in the yard stand on the lot's own ground, not at the shop's made-up floor."""
+    floors = [[0, 0, s["lot"]["width"], s["lot"]["depth"]]] + [o["rect"] for o in s.get("outbuildings", [])]
+    for f in s["fittings"]:
+        x, z = f["at"]
+        if not any(r[0] <= x <= r[2] and r[1] <= z <= r[3] for r in floors):
+            f["y"] = 0.0
+    return s
+
+
 def main():
     for name, s in (("layout_a", layout_a()), ("layout_b", layout_b()), ("layout_c", layout_c()), ("layout_c_office", layout_c_office())):
+        on_the_ground(s)
         with open(os.path.join(HERE, name + ".json"), "w") as f:
             json.dump(s, f, indent=1)
             f.write("\n")
