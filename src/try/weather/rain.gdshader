@@ -6,7 +6,7 @@ render_mode blend_mix, depth_draw_never, cull_disabled, diffuse_lambert_wrap, sp
 
 uniform float seen = 0.35;
 // A streak thinner than a pixel is drawn a pixel wide and as much fainter, so it doesn't break into dots.
-uniform float width = 0.006;
+uniform float width = 0.009;
 // Many drops on one card, for the rain farther off (0: a single streak): how many across.
 uniform float drops = 0.0;
 uniform vec2 near_far = vec2(0.35, 1.2);
@@ -39,12 +39,13 @@ void fragment() {
 		// (a streak wider than its gap to the next is a grey card: its light's kept, its edges let go)
 		float w = clamp(fwidth(x) * 0.7, 0.06, 0.5);
 		float gx = abs(fract(x) - 0.2 - 0.6 * rand(n + 7.0));
-		shape = smoothstep(w, 0.0, gx) * (0.06 / w) * smoothstep(0.0, l * 0.3, y) * smoothstep(l, l * 0.6, y);
+		shape = smoothstep(w, 0.0, gx) * (0.11 / w) * smoothstep(0.0, l * 0.3, y) * smoothstep(l, l * 0.6, y);
 		shape *= smoothstep(0.0, 0.2, UV.x) * smoothstep(1.0, 0.8, UV.x) * smoothstep(0.0, 0.2, UV.y) * smoothstep(1.0, 0.8, UV.y);
 	} else {
 		shape = (1.0 - abs(UV.x * 2.0 - 1.0)) * smoothstep(0.0, 0.25, UV.y) * smoothstep(1.0, 0.6, UV.y);
 	}
-	ALBEDO = vec3(0.62, 0.66, 0.7);
+	// (A drop bends nearly the whole sky into the eye, so it's about as bright as the sky: Garg & Nayar 2007.)
+	ALBEDO = vec3(0.90, 0.94, 0.97);
 	ALPHA = seen * shape * v_faint * smoothstep(near_far.x, near_far.y, v_d) * COLOR.a;
 	ROUGHNESS = 1.0;
 }

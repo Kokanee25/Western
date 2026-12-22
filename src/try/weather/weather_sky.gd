@@ -44,10 +44,12 @@ var _dust_mat: ShaderMaterial
 var _drift := Vector3.ZERO
 var _rooms_at := Vector3(0, -9999, 0)
 var _room_boxes: Array = []
+var _rooms_read := false
 var _base := {}
 var _wrote := {}
 var _warm := 3
 var _sent := -1.0
+var _mirrored := false
 
 
 func _ready() -> void:
@@ -66,11 +68,24 @@ func _ready() -> void:
 	light.light_energy = 0.0
 	light.visible = false
 	add_child(light)
+	# All of it made now, hidden or still, so its shaders are built as the switch goes on (at a load, behind the
+	# card), not as the first storm breaks. With the switch off none of it's there (ShaderWarmup.SKIP_SHADERS).
+	_make_rain()
+	_make_grit()
+	_make_dust()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for p: Vector3 in [Vector3.ZERO, Vector3.RIGHT, Vector3.UP]:
+		st.set_color(Color.BLACK)
+		st.set_uv(Vector2.ZERO)
+		st.add_vertex(p)
+	_bolt_mesh(st).visible = false
 	w.flashed.connect(_on_flash)
 
 
 func _exit_tree() -> void:
 	RenderingServer.global_shader_parameter_set(&"weather_wet", 0.0)
+	RenderingServer.global_shader_parameter_set(&"weather_flash", Vector3.ZERO)
 	var env := _env()
 	if env != null:
 		for k: String in _wrote:
@@ -142,28 +157,32 @@ func _air(env: Environment, rs: RealSky, cam: Camera3D) -> void:
 	_dust_air(thick, rs, cam)
 
 
+func _make_dust() -> void:
+	_dust = FogVolume.new()
+	_dust.name = "Dust"
+	_dust.visible = false
+	_dust.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX
+	_dust.size = Vector3(120.0, 70.0, 120.0)
+	_dust_mat = ShaderMaterial.new()
+	_dust_mat.shader = load(DUST)
+	var n := FastNoiseLite.new()
+	n.seed = 7
+	n.frequency = 0.06
+	var im: Array[Image] = n.get_seamless_image_3d(32, 32, 32)
+	var tx := ImageTexture3D.new()
+	tx.create(im[0].get_format(), 32, 32, 32, false, im)
+	_dust_mat.set_shader_parameter(&"shape", tx)
+	_dust.material = _dust_mat
+	add_child(_dust)
+
+
 ## The dust: one volume round your eye, none of it in the nearest rooms (dust.gdshader).
 func _dust_air(thick: float, rs: RealSky, cam: Camera3D) -> void:
 	if thick <= 0.0:
-		if _dust != null:
-			_dust.visible = false
+		_dust.visible = false
 		return
-	if _dust == null:
-		_dust = FogVolume.new()
-		_dust.name = "Dust"
-		_dust.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX
-		_dust.size = Vector3(120.0, 70.0, 120.0)
-		_dust_mat = ShaderMaterial.new()
-		_dust_mat.shader = load(DUST)
-		var n := FastNoiseLite.new()
-		n.seed = 7
-		n.frequency = 0.06
-		var im: Array[Image] = n.get_seamless_image_3d(32, 32, 32)
-		var tx := ImageTexture3D.new()
-		tx.create(im[0].get_format(), 32, 32, 32, false, im)
-		_dust_mat.set_shader_parameter(&"shape", tx)
-		_dust.material = _dust_mat
-		add_child(_dust)
+	if not _rooms_read:
+		_rooms_read = true
 		for p: ReflectionProbe in w.valley.find_children("*", "ReflectionProbe", true, false):
 			if p.interior:
 				_room_boxes.append([p.global_transform, p.size])
@@ -261,6 +280,11 @@ func _flash(delta: float, env: Environment, cam: Camera3D, rs: RealSky) -> void:
 		env.ambient_light_energy = had + lift
 		env.ambient_light_sky_contribution = had / (had + lift)
 		env.ambient_light_color = c
+	if total > 0.002 or _mirrored:
+		_mirrored = total > 0.002
+		var cc := w.tuning.flash_cloud_colour
+		RenderingServer.global_shader_parameter_set(&"weather_flash", Vector3(cc.r, cc.g, cc.b)
+				* (total * w.tuning.flash_energy * w.tuning.flash_cloud if _mirrored else 0.0))
 	if rs != null:
 		rs.flash(Vector2((who.at as Vector3).x, (who.at as Vector3).z) if not who.is_empty() else Vector2.ZERO, total * w.tuning.flash_energy * w.tuning.flash_cloud,
 				w.tuning.flash_cloud_colour)
@@ -290,6 +314,11 @@ func _bolt(a: Dictionary, cam: Camera3D) -> void:
 					st.set_uv(Vector2(c[1], 0.0))
 					st.add_vertex(c[0])
 			before = row
+	a.mesh = _bolt_mesh(st)
+	a.mat = (a.mesh as MeshInstance3D).material_override
+
+
+func _bolt_mesh(st: SurfaceTool) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	m.mesh = st.commit()
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -302,8 +331,7 @@ func _bolt(a: Dictionary, cam: Camera3D) -> void:
 	mat.shader = load(BOLT)
 	m.material_override = mat
 	add_child(m)
-	a.mesh = m
-	a.mat = mat
+	return m
 
 
 # --- Rain ---------------------------------------------------------------------------------------------
@@ -311,12 +339,9 @@ func _bolt(a: Dictionary, cam: Camera3D) -> void:
 func _rainfall(cam: Camera3D) -> void:
 	var rain := float(w.now.rain)
 	if rain < 0.2:
-		if _rain != null:
-			_rain.emitting = false
-			_sheets.emitting = false
+		_rain.emitting = false
+		_sheets.emitting = false
 		return
-	if _rain == null:
-		_make_rain()
 	_rain.emitting = true
 	_rain.amount_ratio = clampf(pow(rain / 55.0, 0.6), 0.08, 1.0)
 	var blow := -w.peaks() * float(w.now.wind) * 0.55
@@ -375,13 +400,14 @@ func _make_rain() -> void:
 	sm.initial_velocity_max = 1.1
 	_splash.process_material = sm
 	var q := QuadMesh.new()
-	q.size = Vector2(0.022, 0.035)
-	q.material = _streak(0.5)
-	(q.material as ShaderMaterial).set_shader_parameter(&"width", 0.022)
+	q.size = Vector2(0.035, 0.05)
+	q.material = _streak(0.7)
+	(q.material as ShaderMaterial).set_shader_parameter(&"width", 0.035)
 	_splash.draw_pass_1 = q
 	_splash.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD
 	add_child(_splash)
 	_rain = GPUParticles3D.new()
+	_rain.emitting = false
 	_rain.name = "Rain"
 	_rain.amount = RAIN_MAX
 	_rain.lifetime = 1.9
@@ -394,8 +420,8 @@ func _make_rain() -> void:
 	_rain.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY
 	_rain.collision_base_size = 0.02
 	var r := QuadMesh.new()
-	r.size = Vector2(0.006, 0.30)  # (8.5 m/s for a thirtieth of a second)
-	r.material = _streak(0.42)
+	r.size = Vector2(0.009, 0.32)  # (8.5 m/s for a thirtieth of a second)
+	r.material = _streak(0.95)
 	_rain.draw_pass_1 = r
 	add_child(_rain)
 	_rain.sub_emitter = _rain.get_path_to(_splash)
@@ -403,6 +429,7 @@ func _make_rain() -> void:
 	_sheets_mat.sub_emitter_mode = ParticleProcessMaterial.SUB_EMITTER_DISABLED
 	_sheets_mat.emission_box_extents = Vector3(SHEET_BOX, 2.0, SHEET_BOX)
 	_sheets = GPUParticles3D.new()
+	_sheets.emitting = false
 	_sheets.name = "Sheets"
 	_sheets.amount = SHEETS
 	_sheets.lifetime = 2.1
@@ -416,7 +443,7 @@ func _make_rain() -> void:
 	_sheets.collision_base_size = 0.5
 	var s := QuadMesh.new()
 	s.size = Vector2(3.0, 3.0)
-	var sheet := _streak(0.5)
+	var sheet := _streak(1.0)
 	sheet.set_shader_parameter(&"drops", 34.0)
 	sheet.set_shader_parameter(&"near_far", Vector2(9.0, 15.0))
 	s.material = sheet
@@ -436,11 +463,8 @@ func _streak(seen: float) -> ShaderMaterial:
 func _blow(cam: Camera3D) -> void:
 	var dust := float(w.now.dust)
 	if dust < 0.03:
-		if _grit != null:
-			_grit.emitting = false
+		_grit.emitting = false
 		return
-	if _grit == null:
-		_make_grit()
 	_grit.emitting = true
 	_grit.amount_ratio = clampf(dust, 0.05, 1.0)
 	var way := -w.peaks()
@@ -462,6 +486,7 @@ func _make_grit() -> void:
 	_grit_mat.scale_min = 0.5
 	_grit_mat.scale_max = 1.6
 	_grit = GPUParticles3D.new()
+	_grit.emitting = false
 	_grit.name = "Grit"
 	_grit.amount = GRIT_MAX
 	_grit.lifetime = 0.9

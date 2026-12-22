@@ -28,7 +28,7 @@ var _roofed := false
 
 func _ready() -> void:
 	w.flashed.connect(_on_flash)
-	_tasks.append(WorkerThreadPool.add_task(_make_loops, false, "WeatherSound loops"))
+	_tasks.append(WorkerThreadPool.add_task(_make_loops, true, "WeatherSound loops"))
 
 
 func _exit_tree() -> void:
@@ -152,7 +152,7 @@ func _on_flash(f: Dictionary) -> void:
 	var out := {}
 	var t0 := Time.get_ticks_msec()
 	var id := WorkerThreadPool.add_task(func() -> void:
-		out["wav"] = thunder(channel, f.strokes, e, near, r.randi()), false, "WeatherSound thunder")
+		out["wav"] = thunder(channel, f.strokes, e, near, r.randi()), true, "WeatherSound thunder")
 	_tasks.append(id)
 	# It's here when the nearest of the channel's sound is (made meanwhile: a few tens of milliseconds).
 	get_tree().create_timer(maxf(near / GameAudio.SPEED_OF_SOUND, 0.05), false, true).timeout.connect(func() -> void:
