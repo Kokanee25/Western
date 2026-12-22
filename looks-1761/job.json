@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-22T15:01:04+00:00",
+ "month_spend_before": 29.548305035966223,
+ "month_cap": 44.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "486",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/51083455883",
+ "branch": "claude/gameplay-godot48-trial",
+ "request": "requests/render/looks-1761.txt",
+ "sha": "17a62b6744ab2418aaae4d35e63f823b3be68f84",
+ "published": "2026-12-22T15:01:11+00:00"
+}
