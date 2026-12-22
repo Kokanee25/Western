@@ -52,6 +52,9 @@ const ALL_BUT_WALLS := 0xFFFFFFFF & ~VIS_WALLS
 ## Render: dust and smoke in the air, off the world's layer so the ground's decals (a blast's scorch)
 ## don't paint it; cameras and lights see it as any other.
 const VIS_AIR := 32
+## Render: a person's eyes (a MetaHuman's eye meshes, on this as well as the body's layers, #2127): a
+## catchlight light's cull mask is this alone, so it gives the eye its glint and never lights his skin.
+const VIS_EYES := 64
 
 
 ## A mesh in your hands: on VIS_HELD alone, off the world's layer that world decals paint (#669).

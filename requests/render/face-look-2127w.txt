@@ -1,0 +1,5 @@
+# (w: a resend of face-look-2127v, whose pod had no Vulkan display.) The face look, step 1 (#2127), once in the valley: saloon B at night, the barman under the lamp and a man at a card table at 1, 3 and 10 m; before (Godot's own light on his skin) and after (the skin's own light).
+@cast main
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/before --views=barman_face,barman_left,card_1m,card_3m,card_10m --size=1280x720 --real --mh-skin-light=off
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/after --views=barman_face,barman_left,card_1m,card_3m,card_10m --size=1280x720 --real
+@post 2127
