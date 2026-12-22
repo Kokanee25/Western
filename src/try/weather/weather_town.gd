@@ -217,7 +217,10 @@ func _pace(pid: StringName, v: float) -> void:
 
 
 func sheltering() -> int:
-	return _doing.size() if bad() else 0
+	if not bad():
+		return 0
+	var event := String((w.now.event as Dictionary).get("id", ""))
+	return _doing.values().filter(func(d: Dictionary) -> bool: return d.event == event).size()
 
 
 # --- What each man was in, and says of it -------------------------------------------------------------

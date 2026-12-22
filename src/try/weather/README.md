@@ -26,7 +26,8 @@ section; `Horse.shy`; `RealSky` (`cell`, `gloom`, `murk`, `flash`); the global s
 **It gives:** `Events.lightning_struck(at, info)`, info `{what: roof|tree|ground, id, name, structure, day, hour}`. That's the hook for
 fire (#1129): nothing burns yet, the stroke is only logged (`strikes`, saved).
 
-**To try it** (bridge, or `tools/bridge.py`): `weather storm in=-0.5 hours=3 hard=1`, `weather dust`, `weather strike`,
-`weather flash m=700`, `weather clear`, `weather` alone for what the sky's doing. `-- --weather-seed=N` picks the summer.
+**To try it:** the test key Ctrl + , (comma) brings a storm, then a dust storm, the creek in flood, and clear; the bridge has `weather storm in=-0.5 hours=3 hard=1`, `weather dust`, `weather strike`,
+`weather flash m=700`, `weather clear`, `weather` alone for what the sky's doing. `-- --weather-seed=N` picks the summer; `-- --weather=storm` (or `dust`)
+has it on from the start, all day (the bench's).
 
 Tests: `test_try_weather` (the rules), `test_try_weather_valley` (a storm, a dust storm, a flood and the talk after).

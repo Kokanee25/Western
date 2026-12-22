@@ -6,12 +6,13 @@ extends Node3D
 ##   casting the buildings' shadows; the sky it lights lifts the ambient; the channel itself a mesh in the world.
 ## - Rain as streaks falling round you, lit by whatever light there is, stopped by the roofs (a height field over
 ##   the town: GPUParticlesCollisionHeightField3D), each with its splash; the far rain is the air thickened.
-## - Dust as the air itself (the volumetric fog, thick enough that sight ends at `dust_sight_m`), kept out of the
-##   rooms by their own volumes, with the grit going by on the wind.
+## - Dust as the air itself (a volume of the engine's fog, thick enough that sight ends at `dust_sight_m`, none of it
+##   in the rooms), with the grit going by on the wind.
 
 const BOLT := "res://src/try/weather/bolt.gdshader"
 const RAIN := "res://src/try/weather/rain.gdshader"
 const GRIT := "res://src/try/weather/grit.gdshader"
+const DUST := "res://src/try/weather/dust.gdshader"
 const RAIN_MAX := 9000
 const RAIN_BOX := 15.0
 const FALL := 8.5
@@ -24,7 +25,7 @@ const SORT_BOLT := 925.0
 ## Contrast's gone at `DARK_AT / sight` of extinction a metre (Koschmieder: 2% of it left at sight's end is 3.9; at
 ## 3.0 a man's shape is just lost).
 const DARK_AT := 3.0
-const ROOMS := 4
+const ROOMS := 6
 
 var w: TryWeather
 var light: DirectionalLight3D
@@ -38,7 +39,10 @@ var _rain_mat: ParticleProcessMaterial
 var _field: GPUParticlesCollisionHeightField3D
 var _grit: GPUParticles3D
 var _grit_mat: ParticleProcessMaterial
-var _rooms: Array[FogVolume] = []
+var _dust: FogVolume
+var _dust_mat: ShaderMaterial
+var _drift := Vector3.ZERO
+var _rooms_at := Vector3(0, -9999, 0)
 var _room_boxes: Array = []
 var _base := {}
 var _wrote := {}
@@ -105,7 +109,7 @@ func _process(delta: float) -> void:
 	if absf(float(n.wet) - _sent) > 0.004:
 		_sent = float(n.wet)
 		RenderingServer.global_shader_parameter_set(&"weather_wet", _sent)
-	_air(env)
+	_air(env, rs, cam)
 	_flash(delta, env, cam, rs)
 	_rainfall(cam)
 	_blow(cam)
@@ -127,50 +131,64 @@ func _put(env: Environment, k: String, v: Variant) -> void:
 	_wrote[k] = env.get(k)
 
 
-func _air(env: Environment) -> void:
+func _air(env: Environment, rs: RealSky, cam: Camera3D) -> void:
 	var dust := float(w.now.dust)
 	var rain := float(w.now.rain)
 	# Rain: a mile or so of sight at its hardest. Dust: DARK_AT over the sight it leaves.
 	var thick := DARK_AT / w.tuning.dust_sight_m * dust
-	_put(env, "volumetric_fog_density", float(_own(env, "volumetric_fog_density")) + thick + rain * 0.00012)
+	_put(env, "volumetric_fog_density", float(_own(env, "volumetric_fog_density")) + rain * 0.00012)
 	_put(env, "fog_density", float(_own(env, "fog_density")) + rain * 0.00003 + (0.0 if env.volumetric_fog_enabled else thick))
-	var a: Color = _own(env, "volumetric_fog_albedo")
-	_put(env, "volumetric_fog_albedo", a.lerp(w.tuning.dust_colour, smoothstep(0.0, 0.15, dust)))
-	_put(env, "volumetric_fog_ambient_inject", lerpf(float(_own(env, "volumetric_fog_ambient_inject")), 1.0, smoothstep(0.0, 0.2, dust)))
-	_rooms_clear(thick)
+	_put(env, "volumetric_fog_sky_affect", lerpf(float(_own(env, "volumetric_fog_sky_affect")), 1.0, smoothstep(0.0, 0.2, dust)))
+	_dust_air(thick, rs, cam)
 
 
-## The nearest rooms kept clear of it: a volume the size of each taking away what the air was given.
-func _rooms_clear(thick: float) -> void:
+## The dust: one volume round your eye, none of it in the nearest rooms (dust.gdshader).
+func _dust_air(thick: float, rs: RealSky, cam: Camera3D) -> void:
 	if thick <= 0.0:
-		for v in _rooms:
-			v.visible = false
+		if _dust != null:
+			_dust.visible = false
 		return
-	if _room_boxes.is_empty():
-		for n: Node in w.valley.find_children("*", "ReflectionProbe", true, false):
-			var p := n as ReflectionProbe
+	if _dust == null:
+		_dust = FogVolume.new()
+		_dust.name = "Dust"
+		_dust.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX
+		_dust.size = Vector3(120.0, 70.0, 120.0)
+		_dust_mat = ShaderMaterial.new()
+		_dust_mat.shader = load(DUST)
+		var n := FastNoiseLite.new()
+		n.seed = 7
+		n.frequency = 0.06
+		var im: Array[Image] = n.get_seamless_image_3d(32, 32, 32)
+		var tx := ImageTexture3D.new()
+		tx.create(im[0].get_format(), 32, 32, 32, false, im)
+		_dust_mat.set_shader_parameter(&"shape", tx)
+		_dust.material = _dust_mat
+		add_child(_dust)
+		for p: ReflectionProbe in w.valley.find_children("*", "ReflectionProbe", true, false):
 			if p.interior:
-				_room_boxes.append([p.global_transform.translated_local(p.origin_offset * 0.0), p.size])
-		_room_boxes.append([Transform3D(Basis(), Vector3(0, -999, 0)), Vector3.ONE])
-	if _rooms.is_empty():
-		for i in ROOMS:
-			var v := FogVolume.new()
-			v.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX
-			var m := FogMaterial.new()
-			m.edge_fade = 0.02
-			v.material = m
-			add_child(v)
-			_rooms.append(v)
-	var eye := w.ears()
+				_room_boxes.append([p.global_transform, p.size])
+	_dust.visible = true
+	_dust.global_position = cam.global_position
+	_dust_mat.set_shader_parameter(&"thick", thick)
+	_dust_mat.set_shader_parameter(&"dust", w.tuning.dust_colour)
+	if rs != null:
+		_dust_mat.set_shader_parameter(&"glow", rs.murk_light())
+	_drift += -w.peaks() * float(w.now.wind) * get_process_delta_time()
+	_dust_mat.set_shader_parameter(&"drift", _drift)
+	if cam.global_position.distance_to(_rooms_at) < 4.0:
+		return
+	_rooms_at = cam.global_position
 	_room_boxes.sort_custom(func(x: Array, y: Array) -> bool:
-		return (x[0] as Transform3D).origin.distance_squared_to(eye) < (y[0] as Transform3D).origin.distance_squared_to(eye))
+		return (x[0] as Transform3D).origin.distance_squared_to(_rooms_at) < (y[0] as Transform3D).origin.distance_squared_to(_rooms_at))
+	var frames := []
+	var halves := PackedVector3Array()
 	for i in ROOMS:
-		var on := i < _room_boxes.size() and (_room_boxes[i][0] as Transform3D).origin.distance_to(eye) < 60.0
-		_rooms[i].visible = on
-		if on:
-			_rooms[i].global_transform = _room_boxes[i][0]
-			_rooms[i].size = _room_boxes[i][1]
-			(_rooms[i].material as FogMaterial).density = -thick * 0.985
+		var on := i < _room_boxes.size()
+		frames.append(Projection((_room_boxes[i][0] as Transform3D).affine_inverse()) if on else Projection.IDENTITY)
+		halves.append((_room_boxes[i][1] as Vector3) * 0.5 if on else Vector3.ZERO)
+	_dust_mat.set_shader_parameter(&"room_in", frames)
+	_dust_mat.set_shader_parameter(&"room_half", halves)
+	_dust_mat.set_shader_parameter(&"rooms", mini(_room_boxes.size(), ROOMS))
 
 
 # --- Lightning ----------------------------------------------------------------------------------------

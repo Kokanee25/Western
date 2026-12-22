@@ -125,10 +125,8 @@ func test_4_thunder_and_the_horses() -> void:
 	var t0 := w._t
 	w.throw(w.ears() + Vector3(686.0, 0, 0), true)
 	await physics_frames(60)
-	heard = heard.filter(func(x: Array) -> bool: return x[1] < 800.0)
 	check(heard.is_empty(), "no thunder a second on")
 	await physics_frames(80)
-	heard = heard.filter(func(x: Array) -> bool: return x[1] < 800.0)
 	check(heard.size() >= 1 and absf(float(heard[0][0]) - t0 - float(heard[0][1]) / 343.0) < 0.1, "then it's here, as late as it's far: %s" % [heard])
 	var horses := get_tree().get_nodes_in_group(&"horses")
 	check(not horses.is_empty(), "horses in town")
@@ -229,7 +227,23 @@ func test_7_the_talk_after() -> void:
 	check_eq(w.report().event, "storm%d" % (w.plan._made), "the storm's still on after a load")
 
 
-func test_8_the_frame() -> void:
+func test_8_the_test_key() -> void:
+	var w: TryWeather = await _on()
+	var press := InputEventAction.new()
+	press.action = &"weather_next"
+	press.pressed = true
+	w._asked = -1
+	w._unhandled_input(press)
+	check(w.plan.events.size() == 1 and w.plan.events[0].kind == WeatherPlan.STORM and w.now.rain == 0.0, "a storm, coming")
+	w._unhandled_input(press)
+	check(w.plan.events.size() == 1 and w.plan.events[0].kind == WeatherPlan.DUST, "then a dust storm")
+	w._unhandled_input(press)
+	check(w.creek.closed(), "then the creek in flood")
+	w._unhandled_input(press)
+	check(w.plan.events.is_empty() and not w.creek.closed(), "then clear")
+
+
+func test_9_the_frame() -> void:
 	var w: TryWeather = await _on()
 	w.force(WeatherPlan.STORM, -0.4, 2.0, 1.0)
 	await physics_frames(30)

@@ -22,6 +22,7 @@ static var current: TryWeather
 
 var tuning: WeatherTuning
 var plan: WeatherPlan
+var _asked := -1
 var valley: ValleyWorld
 ## The weather now (WeatherPlan.at).
 var now := {}
@@ -99,6 +100,11 @@ func _ready() -> void:
 		add_child(sound)
 	Speech.source(&"weather", _speech_weather)
 	look()
+	# `-- --weather=storm` (or dust): it's on from the start and all day (the bench's).
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--weather="):
+			plan.clear()
+			force(WeatherPlan.DUST if a.ends_with("dust") else WeatherPlan.STORM, -clock_hours() - 40.0, 200.0, 1.0)
 
 
 func _exit_tree() -> void:
@@ -116,6 +122,27 @@ func clock() -> DayCycle:
 func clock_hours() -> float:
 	var c := clock()
 	return WeatherPlan.hours_of(c.day, c.time_of_day) if c != null else maxf(hours, 0.0)
+
+
+## The test key (Ctrl + ,): a storm a few minutes off, a dust storm, the creek in flood, clear; each in turn.
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed(&"weather_next"):
+		return
+	_asked = (_asked + 1) % 4
+	plan.clear()
+	match _asked:
+		0:
+			force(WeatherPlan.STORM, 0.1, 3.0, 1.0)
+		1:
+			force(WeatherPlan.DUST, 0.05, 1.5, 1.0)
+		2:
+			force(WeatherPlan.STORM, -2.6, 2.0, 1.0)
+		3:
+			look()
+	var overlay := get_tree().root.find_child("DebugOverlay", true, false)
+	if overlay != null and overlay.has_method(&"toast"):
+		overlay.call(&"toast", ["Weather: a thunderstorm coming in", "Weather: a dust storm coming in",
+				"Weather: the storm's gone over, the creek's in flood (the fords)", "Weather: clear"][_asked], 4.0)
 
 
 func _physics_process(delta: float) -> void:
