@@ -1,0 +1,41 @@
+{
+  "_doc": "A bronze cup on a marble pedestal, 24 cm: one of the pair on the parlour's mantel. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day14), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "bronze_ornaments",
+  "kind": "loose",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "model": "glb:bronze_ornaments",
+  "looks": {
+    "pedestal": "pbr:bronze_ornaments",
+    "inlay": "pbr:bronze_ornaments",
+    "cup": "pbr:bronze_ornaments"
+  },
+  "size": [
+    0.1898,
+    0.2407,
+    0.136
+  ],
+  "mass": 2.4,
+  "hit": {
+    "size": [
+      0.1898,
+      0.2407,
+      0.136
+    ],
+    "at": [
+      0.0,
+      0.1204,
+      0.0
+    ]
+  },
+  "wall": 0.003,
+  "breaks_at": 4.0,
+  "shatters_kpa": 1000000000.0,
+  "dent": {
+    "radius": 0.03,
+    "shot": 0.004,
+    "kick": 0.006,
+    "fall": 0.003
+  }
+}

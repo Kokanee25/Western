@@ -1,0 +1,41 @@
+{
+  "_doc": "A silver-plated covered dish on its platter, 37 cm long. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day12), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "covered_dish",
+  "kind": "loose",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "model": "glb:covered_dish",
+  "looks": {
+    "platter": "pbr:covered_dish",
+    "cover": "pbr:covered_dish",
+    "handle": "pbr:covered_dish"
+  },
+  "size": [
+    0.372,
+    0.151,
+    0.2675
+  ],
+  "mass": 1.9,
+  "hit": {
+    "size": [
+      0.372,
+      0.151,
+      0.2675
+    ],
+    "at": [
+      0.0,
+      0.0755,
+      0.0
+    ]
+  },
+  "wall": 0.003,
+  "breaks_at": 4.0,
+  "shatters_kpa": 1000000000.0,
+  "dent": {
+    "radius": 0.03,
+    "shot": 0.004,
+    "kick": 0.006,
+    "fall": 0.003
+  }
+}

@@ -504,16 +504,20 @@ One session a day's delivery, props lane, branch `claude/props-hotel-import-<day
 | `key_board` | lobby | 1 | on the office's partition behind the desk | 122 x 13 x 91 | furniture |
 | `chandelier_4` | lobby | 1 | (13.41, 4.32): hung from the plaster rose in the lobby's middle | 86 x 86 x 145 | furniture |
 | `hall_stand` | lobby | 1 | (9.6, 0.6) | 107 x 46 x 213 | large |
+| `room_key` | lobby | 10 | on the key board behind the desk | 5 x 1 x 18 | hand-held |
 | `parlour_sofa` | parlour | 1 | against the back wall, facing the windows | 178 x 70 x 100 | furniture |
 | `parlour_armchair` | parlour | 2 | either side of the centre table | 70 x 70 x 105 | furniture |
 | `centre_table_marble` | parlour | 1 | (4.59, 4.31) | 79 x 61 x 71 | furniture |
 | `pier_mirror` | parlour | 1 | between the two front windows | 66 x 30 x 203 | large |
+| `floral_centrepiece` | parlour | 1 | on the piano | 25 x 25 x 49 | counter-top |
 | `dining_table_6` | dining | 6 | two rows of three across the room | 183 x 112 x 74 | furniture |
 | `place_setting` | dining | 36 | six to a table | 60 x 40 x 15 | counter-top |
 | `sideboard` | dining | 2 | against the lane wall and the stair hall wall | 122 x 56 x 178 | furniture |
 | `chandelier_4` | dining | 2 | over the two rows' middles | 86 x 86 x 145 | furniture |
+| `candelabrum` | dining | 2 | on the first sideboard's ends | 37 x 16 x 56 | counter-top |
 | `newel_lamp` | grand_hall | 2 | on the two newels at the stair's curtail steps | 40 x 40 x 110 | furniture |
 | `pier_mirror` | grand_hall | 1 | on the back wall over the half landing (the gilt mirror of the spec's use) | 66 x 30 x 203 | large |
+| `door_number` | hall | 10 | on each guest door at eye height | 8 x 1 x 6 | hand-held |
 | `chandelier_4` | gallery | 1 | hung from the skylight's curb over the well | 86 x 86 x 145 | furniture |
 | `cottage_bedstead` | room_1 | 1 | headboard to the hall wall | 132 x 198 x 150 | furniture |
 | `cottage_bedstead` | room_2 | 1 | headboard to the hall wall | 132 x 198 x 150 | furniture |

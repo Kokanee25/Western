@@ -1,0 +1,64 @@
+{
+  "_doc": "A pressed-glass compote of apples and pears, 27 cm. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day26), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "fruit_compote",
+  "kind": "shatters",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "model": "glb:fruit_compote",
+  "looks": {
+    "dish": "glass:flint",
+    "fruit_0": "pbr:fruit_compote",
+    "stem_0": "pbr:fruit_compote",
+    "fruit_1": "pbr:fruit_compote",
+    "stem_1": "pbr:fruit_compote",
+    "fruit_2": "pbr:fruit_compote",
+    "stem_2": "pbr:fruit_compote",
+    "fruit_3": "pbr:fruit_compote",
+    "stem_3": "pbr:fruit_compote",
+    "fruit_4": "pbr:fruit_compote",
+    "stem_4": "pbr:fruit_compote",
+    "fruit_5": "pbr:fruit_compote",
+    "stem_5": "pbr:fruit_compote",
+    "leaf_5": "pbr:fruit_compote",
+    "fruit_6": "pbr:fruit_compote",
+    "stem_6": "pbr:fruit_compote",
+    "leaf_6": "pbr:fruit_compote"
+  },
+  "size": [
+    0.219,
+    0.2724,
+    0.219
+  ],
+  "mass": 1.5,
+  "wall": 0.004,
+  "glass": [
+    "dish"
+  ],
+  "whole": [
+    [
+      "fruit_0",
+      "stem_0",
+      "fruit_1",
+      "stem_1",
+      "fruit_2",
+      "stem_2",
+      "fruit_3",
+      "stem_3",
+      "fruit_4",
+      "stem_4",
+      "fruit_5",
+      "stem_5",
+      "leaf_5",
+      "fruit_6",
+      "stem_6",
+      "leaf_6"
+    ]
+  ],
+  "shards": 9,
+  "piece_mass": 0.1,
+  "breaks_at": 2.5,
+  "shatters_kpa": 25,
+  "heat_seconds": 1000000000.0,
+  "cut_area": 0.03
+}

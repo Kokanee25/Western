@@ -1,7 +1,6 @@
 {
 	"_doc": "The Salt Creek Hotel (#1146 the design, docs/briefs/hotel.md; #1220 steps 2-6; Sean's calls on #1215: painted clapboard in three colours, two storeys, an open railed gallery to be blown up, the cellar's secret B). Format 1 (../../experiments/building_lab/FORMAT.md) with what a big two-storey hotel needs (each marked NEW). Target sheet: experiments/building_lab/hotel/sheet/ (Sean OK 2026-11-24): build the OPEN deck, not the sheet's roofed gallery. Sizes from this spec only, never off the pictures. Written by make_spec.py. SPACE: on its north-side lot the building faces south (facing 180), so its x runs from its EAST corner westward and its z back (north) from the front wall's outer stud face; the side walls are named by what they face, 'lane' (west, the saloon lane) and 'alley' (east). LAYOUT A, THE DEEP HALL (#1226, Sean's pick; docs/briefs/hotel/plan_a_kitchen.png): the 28 ft wall opens on an arch into a stair hall to the back wall, the imperial stair in it (a centre flight to a half landing, two returns to a gallery), a skylight over it; the two-storey kitchen wing (42 x 24 ft) behind the EAST half (`wings`), its serving pantry into the dining room, its cellar stair down into the wine room.",
 	"format": 1,
-	"use": {"years": 1, "clean": 0.85, "_doc": "How dusty its rooms are (#1576 SunShafts.dust_of; the wear context's age and clean, docs/briefs/material-layers.md): a year old and kept: swept and dusted every morning."},
 	"id": "hotel",
 	"identity": {
 		"owner": "the landlady, a widow in her forties: her late husband built it in 1881 on the best lot on Main Street's north side and died the next winter; she runs it with a clerk, a cook, two chambermaids, a waitress and a boy",
@@ -4730,7 +4729,7 @@
 			},
 			{
 				"room": "lobby",
-				"kit": "reflector_lamp",
+				"kit": "bracket_lamp",
 				"wall": "g_parlour",
 				"level": "ground",
 				"at": 6.4,
@@ -4742,7 +4741,12 @@
 				"side": "+",
 				"energy": 1.4,
 				"reach": 8.0,
-				"shadows": true
+				"shadows": true,
+				"flame": [
+					0.0,
+					0.224,
+					0.118
+				]
 			},
 			{
 				"room": "office",
@@ -4761,7 +4765,7 @@
 			},
 			{
 				"room": "parlour",
-				"kit": "reflector_lamp",
+				"kit": "bracket_lamp",
 				"wall": "g_parlour",
 				"level": "ground",
 				"at": 6.4,
@@ -4772,11 +4776,16 @@
 				],
 				"side": "-",
 				"energy": 1.2,
-				"reach": 7.0
+				"reach": 7.0,
+				"flame": [
+					0.0,
+					0.224,
+					0.118
+				]
 			},
 			{
 				"room": "dining",
-				"kit": "reflector_lamp",
+				"kit": "bracket_lamp",
 				"wall": "g_back_e",
 				"level": "ground",
 				"at": 6.0,
@@ -4788,11 +4797,16 @@
 				"side": "+",
 				"energy": 1.4,
 				"reach": 8.0,
-				"shadows": true
+				"shadows": true,
+				"flame": [
+					0.0,
+					0.224,
+					0.118
+				]
 			},
 			{
 				"room": "grand_hall",
-				"kit": "reflector_lamp",
+				"kit": "bracket_lamp",
 				"wall": "g_hall_e",
 				"level": "ground",
 				"at": 0.6,
@@ -4804,11 +4818,16 @@
 				"side": "+",
 				"energy": 1.3,
 				"reach": 8.0,
-				"shadows": false
+				"shadows": false,
+				"flame": [
+					0.0,
+					0.224,
+					0.118
+				]
 			},
 			{
 				"room": "grand_hall",
-				"kit": "reflector_lamp",
+				"kit": "bracket_lamp",
 				"wall": "g_stair",
 				"level": "ground",
 				"at": 4.6,
@@ -4819,7 +4838,12 @@
 				],
 				"side": "-",
 				"energy": 0.6,
-				"reach": 4.0
+				"reach": 4.0,
+				"flame": [
+					0.0,
+					0.224,
+					0.118
+				]
 			},
 			{
 				"room": "stair_hall",
@@ -4853,7 +4877,7 @@
 			},
 			{
 				"room": "hall",
-				"kit": "reflector_lamp",
+				"kit": "bracket_lamp",
 				"wall": "u_front",
 				"level": "upper",
 				"at": 8.0,
@@ -4865,11 +4889,16 @@
 				"side": "+",
 				"energy": 0.9,
 				"reach": 7.0,
-				"shadows": false
+				"shadows": false,
+				"flame": [
+					0.0,
+					0.224,
+					0.118
+				]
 			},
 			{
 				"room": "hall",
-				"kit": "reflector_lamp",
+				"kit": "bracket_lamp",
 				"wall": "u_front",
 				"level": "upper",
 				"at": 18.0,
@@ -4880,11 +4909,16 @@
 				],
 				"side": "+",
 				"energy": 0.9,
-				"reach": 7.0
+				"reach": 7.0,
+				"flame": [
+					0.0,
+					0.224,
+					0.118
+				]
 			},
 			{
 				"room": "suite_parlour",
-				"kit": "reflector_lamp",
+				"kit": "bracket_lamp",
 				"wall": "u_front",
 				"level": "upper",
 				"at": 14.6,
@@ -4896,7 +4930,12 @@
 				"side": "-",
 				"energy": 1.0,
 				"reach": 5.0,
-				"shadows": true
+				"shadows": true,
+				"flame": [
+					0.0,
+					0.224,
+					0.118
+				]
 			},
 			{
 				"room": "room_4",
@@ -4930,7 +4969,7 @@
 			},
 			{
 				"room": "gallery",
-				"kit": "reflector_lamp",
+				"kit": "bracket_lamp",
 				"wall": "u_b1707",
 				"level": "upper",
 				"at": 0.4,
@@ -4942,7 +4981,12 @@
 				"side": "-",
 				"energy": 0.9,
 				"reach": 7.0,
-				"shadows": false
+				"shadows": false,
+				"flame": [
+					0.0,
+					0.224,
+					0.118
+				]
 			},
 			{
 				"room": "passage",
@@ -5189,6 +5233,14 @@
 		]
 	},
 	"light": {
+		"bounce": {
+			"rooms": false,
+			"fill": {
+				"gain": 0.35,
+				"_doc": "#1768: the night fill from its lamps at 0.35 for RoomLightTuning's 4 (the whole building's forty lamps fill one probe: at 4 it was 0.55, over every lamp's own light a few metres off, and the room read lit wall to wall); ~0.07 now (round 2's 0.12 left the dark a flat lifted floor), the dark between the pools the room's"
+			},
+			"_doc": "B2 (docs/briefs/bounce-light.md, #1611): RoomLight's fill from the room's own light: each probe's ambient from its lamps' light on its surfaces (and its windows' by day), its albedo and enclosure, the fills above its floors (RoomLightTuning `fill_*`); `rooms` false: its lamps bounce as before"
+		},
 		"_doc": "saloon B's dials for a big two-storey frame (#867): the windows light the front rooms, the fill lifts the far walls",
 		"fill": [
 			0.62,
@@ -5196,238 +5248,12 @@
 			0.57
 		],
 		"window_day": 14.0,
-		"day_fill": 0.32
-	},
-	"dressing": {
-		"_doc": "#2081: the plan's set list (docs/briefs/buildings/hotel-plan.md), its kit props in the judged rooms and on the porch, placed by the building's own build (SpecBuilding._dressing, PropDressing; [x, y over the ground floor, z] in this spec's space; the upper floor's y 4.115). The plan's new props wait for ChatGPT's batch and its review (#2047's rule). Left out for the valley's memory (#2081: kit props cost ~0.5 MB each; the full set put the valley 32 MB over its 4,096 MB): the bar's tables, the parlour, the spittoons and the dining room (its tables, chairs, sideboard and the rest wait for the plan's batch). Not dressed yet: the office, the suite, the other guest rooms, the wing and the cellar (the plan lists theirs). Written by hand: make_spec.py reads it.",
-		"batches": {
-			"porch": [
-				{
-					"id": "porch_chair_0",
-					"kit": "chair",
-					"at": [
-						3.2,
-						0,
-						-0.45
-					],
-					"facing": 180,
-					"use": "the porch's chairs, backs to the front wall, facing Main Street (the plan's walk)"
-				},
-				{
-					"id": "porch_chair_1",
-					"kit": "chair",
-					"at": [
-						4.2,
-						0,
-						-0.45
-					],
-					"facing": 180,
-					"use": "the porch's chairs, backs to the front wall, facing Main Street (the plan's walk)"
-				},
-				{
-					"id": "porch_chair_2",
-					"kit": "chair",
-					"at": [
-						6.5,
-						0,
-						-0.45
-					],
-					"facing": 180,
-					"use": "the porch's chairs, backs to the front wall, facing Main Street (the plan's walk)"
-				},
-				{
-					"id": "porch_chair_3",
-					"kit": "chair",
-					"at": [
-						7.5,
-						0,
-						-0.45
-					],
-					"facing": 180,
-					"use": "the porch's chairs, backs to the front wall, facing Main Street (the plan's walk)"
-				},
-				{
-					"id": "porch_chair_4",
-					"kit": "chair",
-					"at": [
-						17.3,
-						0,
-						-0.45
-					],
-					"facing": 180,
-					"use": "the porch's chairs, backs to the front wall, facing Main Street (the plan's walk)"
-				},
-				{
-					"id": "porch_chair_5",
-					"kit": "chair",
-					"at": [
-						18.4,
-						0,
-						-0.45
-					],
-					"facing": 180,
-					"use": "the porch's chairs, backs to the front wall, facing Main Street (the plan's walk)"
-				},
-				{
-					"id": "porch_chair_6",
-					"kit": "chair",
-					"at": [
-						21.2,
-						0,
-						-0.45
-					],
-					"facing": 180,
-					"use": "the porch's chairs, backs to the front wall, facing Main Street (the plan's walk)"
-				},
-				{
-					"id": "porch_chair_7",
-					"kit": "chair",
-					"at": [
-						22.3,
-						0,
-						-0.45
-					],
-					"facing": 180,
-					"use": "the porch's chairs, backs to the front wall, facing Main Street (the plan's walk)"
-				}
-			],
-			"lobby": [
-				{
-					"id": "settee_2",
-					"kit": "settee",
-					"at": [
-						9.65,
-						0,
-						6.4
-					],
-					"facing": 90,
-					"use": "the kit's walnut settee for waiting guests, against the parlour wall past its door (the plan's; the parlour suite is new; the sit point at z 2 is left clear)"
-				},
-				{
-					"id": "clock",
-					"kit": "wall_clock",
-					"at": [
-						9.2,
-						1.75,
-						6.4
-					],
-					"facing": 90,
-					"use": "over the settee on the parlour wall: the stage and the train are timed by it (the office's partition has its door)"
-				},
-				{
-					"id": "portrait",
-					"kit": "framed_painting",
-					"at": [
-						15.1,
-						2.2,
-						3.08
-					],
-					"facing": 0,
-					"use": "the Baron's portrait (H6) over where the key board goes"
-				},
-				{
-					"id": "fern_1",
-					"kit": "flower_stand",
-					"at": [
-						10.3,
-						0,
-						8.05
-					],
-					"facing": 0,
-					"use": "a fern either side of the arch"
-				},
-				{
-					"id": "fern_2",
-					"kit": "flower_stand",
-					"at": [
-						16.5,
-						0,
-						8.05
-					],
-					"facing": 0,
-					"use": "as fern_1"
-				}
-			],
-			"room_6": [
-				{
-					"id": "cot",
-					"kit": "iron_cot",
-					"at": [
-						23.75,
-						4.115,
-						12.4
-					],
-					"facing": 0,
-					"use": "room 6: an iron bed (the kit's japanned cot) along the lane wall"
-				},
-				{
-					"id": "washstand",
-					"kit": "washstand",
-					"at": [
-						23.95,
-						4.115,
-						9.7
-					],
-					"facing": 270,
-					"use": "by the window"
-				},
-				{
-					"id": "basin",
-					"kit": "wash_basin",
-					"at": [
-						23.95,
-						4.115,
-						9.7
-					],
-					"facing": 270,
-					"use": "the bowl",
-					"on": "washstand"
-				},
-				{
-					"id": "pot",
-					"kit": "chamber_pot",
-					"at": [
-						22.95,
-						4.115,
-						13.9
-					],
-					"facing": 0,
-					"use": "by the bed"
-				},
-				{
-					"id": "chair",
-					"kit": "chair",
-					"at": [
-						20.9,
-						4.115,
-						13.9
-					],
-					"facing": 45,
-					"use": "a chair"
-				},
-				{
-					"id": "pegs",
-					"kit": "coat_pegs",
-					"at": [
-						23.5,
-						5.115,
-						8.69
-					],
-					"facing": 0,
-					"use": "pegs on the hall wall behind the door"
-				},
-				{
-					"id": "trunk",
-					"kit": "travelling_trunk",
-					"at": [
-						21.2,
-						4.115,
-						11.2
-					],
-					"facing": 90,
-					"use": "a lodger's trunk"
-				}
-			]
+		"day_fill": 0.32,
+		"lamps": {
+			"_doc": "#1768 (Sean 2026-12-09: pools of lamplight with real dark between, not lit wall to wall): every lamp in the building falls off as the inverse square (`falloff` 2; the engine's 1.2 over 6-7 m ran a dozen lamps into one level), reaching `reach` of its range, at `energy` times its own so the pools under them are as bright as before (round 1 at x1.4: the dark came, but the pools went dim with it)",
+			"falloff": 2.0,
+			"reach": 0.75,
+			"energy": 2.6
 		}
 	},
 	"fixtures": [
@@ -5865,5 +5691,2154 @@
 		"saloon_b.json's frame (Hatfield 1877/1880, Kidder 1895, Bell 1858, Woodward 1869, How to Build Houses 1889)",
 		"Flat roofs of tin (terne plate) on boards behind a parapet: the period's commercial blocks (Hodgson 1883, 'Tin roofing'); the fall to the back drawn level",
 		"Mine timbering (the drift): three-piece sets of a cap and two legs on a sill, lagged (Peele, Mining Engineers' Handbook's 1918 summary of 1870s-80s practice; Colorado's 'drift sets' 4-5 ft apart)"
-	]
+	],
+	"use": {
+		"years": 1,
+		"clean": 0.85,
+		"_doc": "How dusty its rooms are (#1576 SunShafts.dust_of; the wear context's age and clean, docs/briefs/material-layers.md): a year old and kept: swept and dusted every morning."
+	},
+	"dressing": {
+		"_doc": "#2081: the plan's set list (docs/briefs/buildings/hotel-plan.md), its kit props in the judged rooms and on the porch, placed by the building's own build (SpecBuilding._dressing, PropDressing; [x, y over the ground floor, z] in this spec's space; the upper floor's y 4.115). The plan's new props wait for ChatGPT's batch and its review (#2047's rule). Left out for the valley's memory (#2081: kit props cost ~0.5 MB each; the full set put the valley 32 MB over its 4,096 MB): the bar's tables, the parlour, the spittoons and the dining room (its tables, chairs, sideboard and the rest wait for the plan's batch). Not dressed yet: the office, the suite, the other guest rooms, the wing and the cellar (the plan lists theirs). Written by hand: make_spec.py reads it.",
+		"batches": {
+			"porch": [
+				{
+					"id": "porch_chair_0",
+					"kit": "chair",
+					"at": [
+						3.2,
+						0,
+						-0.45
+					],
+					"facing": 180,
+					"use": "the porch's chairs, backs to the front wall, facing Main Street (the plan's walk)"
+				},
+				{
+					"id": "porch_chair_1",
+					"kit": "chair",
+					"at": [
+						4.2,
+						0,
+						-0.45
+					],
+					"facing": 180,
+					"use": "the porch's chairs, backs to the front wall, facing Main Street (the plan's walk)"
+				},
+				{
+					"id": "porch_chair_2",
+					"kit": "chair",
+					"at": [
+						6.5,
+						0,
+						-0.45
+					],
+					"facing": 180,
+					"use": "the porch's chairs, backs to the front wall, facing Main Street (the plan's walk)"
+				},
+				{
+					"id": "porch_chair_3",
+					"kit": "chair",
+					"at": [
+						7.5,
+						0,
+						-0.45
+					],
+					"facing": 180,
+					"use": "the porch's chairs, backs to the front wall, facing Main Street (the plan's walk)"
+				},
+				{
+					"id": "porch_chair_4",
+					"kit": "chair",
+					"at": [
+						17.3,
+						0,
+						-0.45
+					],
+					"facing": 180,
+					"use": "the porch's chairs, backs to the front wall, facing Main Street (the plan's walk)"
+				},
+				{
+					"id": "porch_chair_5",
+					"kit": "chair",
+					"at": [
+						18.4,
+						0,
+						-0.45
+					],
+					"facing": 180,
+					"use": "the porch's chairs, backs to the front wall, facing Main Street (the plan's walk)"
+				},
+				{
+					"id": "porch_chair_6",
+					"kit": "chair",
+					"at": [
+						21.2,
+						0,
+						-0.45
+					],
+					"facing": 180,
+					"use": "the porch's chairs, backs to the front wall, facing Main Street (the plan's walk)"
+				},
+				{
+					"id": "porch_chair_7",
+					"kit": "chair",
+					"at": [
+						22.3,
+						0,
+						-0.45
+					],
+					"facing": 180,
+					"use": "the porch's chairs, backs to the front wall, facing Main Street (the plan's walk)"
+				}
+			],
+			"lobby": [
+				{
+					"id": "settee_2",
+					"kit": "settee",
+					"at": [
+						9.65,
+						0,
+						6.4
+					],
+					"facing": 90,
+					"use": "the kit's walnut settee for waiting guests, against the parlour wall past its door (the plan's; the parlour suite is new; the sit point at z 2 is left clear)"
+				},
+				{
+					"id": "clock",
+					"kit": "wall_clock",
+					"at": [
+						9.2,
+						1.75,
+						6.4
+					],
+					"facing": 90,
+					"use": "over the settee on the parlour wall: the stage and the train are timed by it (the office's partition has its door)"
+				},
+				{
+					"id": "portrait",
+					"kit": "framed_painting",
+					"at": [
+						15.1,
+						2.2,
+						3.08
+					],
+					"facing": 0,
+					"use": "the Baron's portrait (H6) over where the key board goes"
+				},
+				{
+					"id": "fern_1",
+					"kit": "flower_stand",
+					"at": [
+						10.3,
+						0,
+						8.05
+					],
+					"facing": 0,
+					"use": "a fern either side of the arch"
+				},
+				{
+					"id": "fern_2",
+					"kit": "flower_stand",
+					"at": [
+						16.5,
+						0,
+						8.05
+					],
+					"facing": 0,
+					"use": "as fern_1"
+				}
+			],
+			"room_6": [
+				{
+					"id": "cot",
+					"kit": "iron_cot",
+					"at": [
+						23.75,
+						4.115,
+						12.4
+					],
+					"facing": 0,
+					"use": "room 6: an iron bed (the kit's japanned cot) along the lane wall"
+				},
+				{
+					"id": "washstand",
+					"kit": "washstand",
+					"at": [
+						23.95,
+						4.115,
+						9.7
+					],
+					"facing": 270,
+					"use": "by the window"
+				},
+				{
+					"id": "basin",
+					"kit": "wash_basin",
+					"at": [
+						23.95,
+						4.115,
+						9.7
+					],
+					"facing": 270,
+					"use": "the bowl",
+					"on": "washstand"
+				},
+				{
+					"id": "pot",
+					"kit": "chamber_pot",
+					"at": [
+						22.95,
+						4.115,
+						13.9
+					],
+					"facing": 0,
+					"use": "by the bed"
+				},
+				{
+					"id": "chair",
+					"kit": "chair",
+					"at": [
+						20.9,
+						4.115,
+						13.9
+					],
+					"facing": 45,
+					"use": "a chair"
+				},
+				{
+					"id": "pegs",
+					"kit": "coat_pegs",
+					"at": [
+						23.5,
+						5.115,
+						8.69
+					],
+					"facing": 0,
+					"use": "pegs on the hall wall behind the door"
+				},
+				{
+					"id": "trunk",
+					"kit": "travelling_trunk",
+					"at": [
+						21.2,
+						4.115,
+						11.2
+					],
+					"facing": 90,
+					"use": "a lodger's trunk"
+				}
+			]
+		},
+		"waiting": {
+			"_doc": "#2178: ChatGPT's extras at their plan's places, not built: the valley has no memory to spare for them (experiments/prop_lab/hotel_extras/README.md \"The cost\"), and the things on part A's furniture (#2178) stand at its tops' heights. Written by places.py there; its render.gd draws them. Move one into `batches` by its id in live.json.",
+			"office": [
+				{
+					"id": "iron_safe",
+					"kit": "hotel_safe",
+					"at": [
+						15.15,
+						0,
+						0.52
+					],
+					"facing": 0,
+					"use": "the house's money and the guests' valuables"
+				}
+			],
+			"lobby": [
+				{
+					"id": "tariff",
+					"kit": "hotel_tariff",
+					"at": [
+						17.61,
+						1.7,
+						5.3
+					],
+					"facing": 270,
+					"use": "the rates and rules every guest reads"
+				},
+				{
+					"id": "annunciator",
+					"kit": "service_annunciator",
+					"at": [
+						17.2,
+						1.7,
+						3.08
+					],
+					"facing": 0,
+					"use": "the rooms' bell pulls: which room wants the maid"
+				},
+				{
+					"id": "ore_case",
+					"kit": "ore_cabinet",
+					"at": [
+						11.5,
+						0,
+						6.4
+					],
+					"facing": 0,
+					"use": "the Baron's advertisement: ore from the district's mines"
+				},
+				{
+					"id": "bag",
+					"kit": "gladstone_bag",
+					"at": [
+						9.5,
+						0,
+						5.4
+					],
+					"facing": 90,
+					"use": "a guest's luggage waiting for the boy"
+				},
+				{
+					"id": "hat_case",
+					"kit": "hat_case",
+					"at": [
+						9.5,
+						0,
+						7.42
+					],
+					"facing": 90,
+					"use": "with the bag"
+				},
+				{
+					"id": "spittoon_0",
+					"kit": "brass_spittoon",
+					"at": [
+						10.2,
+						0,
+						7.3
+					],
+					"facing": 0,
+					"use": "for the chewers"
+				},
+				{
+					"id": "spittoon_1",
+					"kit": "brass_spittoon",
+					"at": [
+						14.4,
+						0,
+						5.75
+					],
+					"facing": 0,
+					"use": "for the chewers"
+				},
+				{
+					"id": "spittoon_2",
+					"kit": "brass_spittoon",
+					"at": [
+						10.2,
+						0,
+						1.2
+					],
+					"facing": 0,
+					"use": "for the chewers"
+				}
+			],
+			"parlour": [
+				{
+					"id": "mantel",
+					"kit": "parlour_mantel",
+					"at": [
+						0.1,
+						0,
+						5.6
+					],
+					"facing": 90,
+					"use": "the room's centre: shut for the summer behind its iron front"
+				},
+				{
+					"id": "mantel_clock",
+					"kit": "mantel_clock",
+					"at": [
+						0.27,
+						1.193,
+						5.6
+					],
+					"facing": 90,
+					"use": "the time, for the ladies"
+				},
+				{
+					"id": "bronze_0",
+					"kit": "bronze_ornaments",
+					"at": [
+						0.26,
+						1.193,
+						5.0
+					],
+					"facing": 90,
+					"use": "the pair on the mantel"
+				},
+				{
+					"id": "bronze_1",
+					"kit": "bronze_ornaments",
+					"at": [
+						0.26,
+						1.193,
+						6.2
+					],
+					"facing": 90,
+					"use": "the pair on the mantel"
+				},
+				{
+					"id": "fire_screen",
+					"kit": "fire_screen",
+					"at": [
+						0.6,
+						0,
+						5.6
+					],
+					"facing": 90,
+					"use": "hides the summer front"
+				},
+				{
+					"id": "fire_irons",
+					"kit": "fire_irons",
+					"at": [
+						0.42,
+						0,
+						6.6
+					],
+					"facing": 90,
+					"use": "for the winter's fire"
+				},
+				{
+					"id": "scuttle",
+					"kit": "coal_scuttle",
+					"at": [
+						0.5,
+						0,
+						4.5
+					],
+					"facing": 90,
+					"use": "the coal, half full since April"
+				},
+				{
+					"id": "hearth_rug",
+					"kit": "parlour_rug",
+					"at": [
+						1.4,
+						0,
+						5.6
+					],
+					"facing": 0,
+					"use": "before the mantel"
+				},
+				{
+					"id": "piano",
+					"kit": "square_piano",
+					"at": [
+						2.0,
+						0,
+						7.91
+					],
+					"facing": 180,
+					"use": "the parlour's piano: a big old square one, freighted in second-hand"
+				},
+				{
+					"id": "stool",
+					"kit": "hotel_piano_stool",
+					"at": [
+						2.0,
+						0,
+						6.99
+					],
+					"facing": 0,
+					"use": "its stool"
+				},
+				{
+					"id": "tea",
+					"kit": "silver_tea_service",
+					"at": [
+						4.59,
+						0.71,
+						4.31
+					],
+					"facing": 0,
+					"use": "tea for the ladies and for whoever the Baron wants charmed"
+				},
+				{
+					"id": "palm",
+					"kit": "parlour_palm",
+					"at": [
+						8.35,
+						0,
+						0.85
+					],
+					"facing": 0,
+					"use": "the parlour's palm"
+				}
+			],
+			"dining": [
+				{
+					"id": "chair_0_0",
+					"kit": "dining_chair",
+					"at": [
+						1.84,
+						0,
+						9.78
+					],
+					"facing": 0,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_0_1",
+					"kit": "dining_chair",
+					"at": [
+						2.76,
+						0,
+						9.78
+					],
+					"facing": 0,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_0_2",
+					"kit": "dining_chair",
+					"at": [
+						1.84,
+						0,
+						11.22
+					],
+					"facing": 180,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_0_3",
+					"kit": "dining_chair",
+					"at": [
+						2.76,
+						0,
+						11.22
+					],
+					"facing": 180,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_0_4",
+					"kit": "dining_chair",
+					"at": [
+						1.22,
+						0,
+						10.5
+					],
+					"facing": 90,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_0_5",
+					"kit": "dining_chair",
+					"at": [
+						3.38,
+						0,
+						10.5
+					],
+					"facing": 270,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_1_0",
+					"kit": "dining_chair",
+					"at": [
+						4.49,
+						0,
+						9.78
+					],
+					"facing": 0,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_1_1",
+					"kit": "dining_chair",
+					"at": [
+						5.41,
+						0,
+						9.78
+					],
+					"facing": 0,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_1_2",
+					"kit": "dining_chair",
+					"at": [
+						4.49,
+						0,
+						11.22
+					],
+					"facing": 180,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_1_3",
+					"kit": "dining_chair",
+					"at": [
+						5.41,
+						0,
+						11.22
+					],
+					"facing": 180,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_1_4",
+					"kit": "dining_chair",
+					"at": [
+						3.87,
+						0,
+						10.5
+					],
+					"facing": 90,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_1_5",
+					"kit": "dining_chair",
+					"at": [
+						6.03,
+						0,
+						10.5
+					],
+					"facing": 270,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_2_0",
+					"kit": "dining_chair",
+					"at": [
+						7.14,
+						0,
+						9.78
+					],
+					"facing": 0,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_2_1",
+					"kit": "dining_chair",
+					"at": [
+						8.06,
+						0,
+						9.78
+					],
+					"facing": 0,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_2_2",
+					"kit": "dining_chair",
+					"at": [
+						7.14,
+						0,
+						11.22
+					],
+					"facing": 180,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_2_3",
+					"kit": "dining_chair",
+					"at": [
+						8.06,
+						0,
+						11.22
+					],
+					"facing": 180,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_2_4",
+					"kit": "dining_chair",
+					"at": [
+						6.52,
+						0,
+						10.5
+					],
+					"facing": 90,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_2_5",
+					"kit": "dining_chair",
+					"at": [
+						8.68,
+						0,
+						10.5
+					],
+					"facing": 270,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_3_0",
+					"kit": "dining_chair",
+					"at": [
+						1.84,
+						0,
+						12.58
+					],
+					"facing": 0,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_3_1",
+					"kit": "dining_chair",
+					"at": [
+						2.76,
+						0,
+						12.58
+					],
+					"facing": 0,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_3_2",
+					"kit": "dining_chair",
+					"at": [
+						1.84,
+						0,
+						14.02
+					],
+					"facing": 180,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_3_3",
+					"kit": "dining_chair",
+					"at": [
+						2.76,
+						0,
+						14.02
+					],
+					"facing": 180,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_3_4",
+					"kit": "dining_chair",
+					"at": [
+						1.22,
+						0,
+						13.3
+					],
+					"facing": 90,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_3_5",
+					"kit": "dining_chair",
+					"at": [
+						3.38,
+						0,
+						13.3
+					],
+					"facing": 270,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_4_0",
+					"kit": "dining_chair",
+					"at": [
+						4.49,
+						0,
+						12.58
+					],
+					"facing": 0,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_4_1",
+					"kit": "dining_chair",
+					"at": [
+						5.41,
+						0,
+						12.58
+					],
+					"facing": 0,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_4_2",
+					"kit": "dining_chair",
+					"at": [
+						4.49,
+						0,
+						14.02
+					],
+					"facing": 180,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_4_3",
+					"kit": "dining_chair",
+					"at": [
+						5.41,
+						0,
+						14.02
+					],
+					"facing": 180,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_4_4",
+					"kit": "dining_chair",
+					"at": [
+						3.87,
+						0,
+						13.3
+					],
+					"facing": 90,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_4_5",
+					"kit": "dining_chair",
+					"at": [
+						6.03,
+						0,
+						13.3
+					],
+					"facing": 270,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_5_0",
+					"kit": "dining_chair",
+					"at": [
+						7.14,
+						0,
+						12.58
+					],
+					"facing": 0,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_5_1",
+					"kit": "dining_chair",
+					"at": [
+						8.06,
+						0,
+						12.58
+					],
+					"facing": 0,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_5_2",
+					"kit": "dining_chair",
+					"at": [
+						7.14,
+						0,
+						14.02
+					],
+					"facing": 180,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_5_3",
+					"kit": "dining_chair",
+					"at": [
+						8.06,
+						0,
+						14.02
+					],
+					"facing": 180,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_5_4",
+					"kit": "dining_chair",
+					"at": [
+						6.52,
+						0,
+						13.3
+					],
+					"facing": 90,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "chair_5_5",
+					"kit": "dining_chair",
+					"at": [
+						8.68,
+						0,
+						13.3
+					],
+					"facing": 270,
+					"use": "a chair to each place"
+				},
+				{
+					"id": "castor_0_0",
+					"kit": "silver_castor",
+					"at": [
+						2.3,
+						0.74,
+						10.5
+					],
+					"facing": 0,
+					"use": "vinegar, oil, mustard, pepper, cayenne"
+				},
+				{
+					"id": "castor_1_0",
+					"kit": "silver_castor",
+					"at": [
+						4.95,
+						0.74,
+						10.5
+					],
+					"facing": 0,
+					"use": "vinegar, oil, mustard, pepper, cayenne"
+				},
+				{
+					"id": "castor_2_0",
+					"kit": "silver_castor",
+					"at": [
+						7.6,
+						0.74,
+						10.5
+					],
+					"facing": 0,
+					"use": "vinegar, oil, mustard, pepper, cayenne"
+				},
+				{
+					"id": "castor_3_0",
+					"kit": "silver_castor",
+					"at": [
+						2.3,
+						0.74,
+						13.3
+					],
+					"facing": 0,
+					"use": "vinegar, oil, mustard, pepper, cayenne"
+				},
+				{
+					"id": "castor_4_0",
+					"kit": "silver_castor",
+					"at": [
+						4.95,
+						0.74,
+						13.3
+					],
+					"facing": 0,
+					"use": "vinegar, oil, mustard, pepper, cayenne"
+				},
+				{
+					"id": "castor_5_0",
+					"kit": "silver_castor",
+					"at": [
+						7.6,
+						0.74,
+						13.3
+					],
+					"facing": 0,
+					"use": "vinegar, oil, mustard, pepper, cayenne"
+				},
+				{
+					"id": "compote_0_0",
+					"kit": "fruit_compote",
+					"at": [
+						2.62,
+						0.74,
+						10.5
+					],
+					"facing": 0,
+					"use": "apples and pears"
+				},
+				{
+					"id": "compote_2_0",
+					"kit": "fruit_compote",
+					"at": [
+						7.92,
+						0.74,
+						10.5
+					],
+					"facing": 0,
+					"use": "apples and pears"
+				},
+				{
+					"id": "compote_4_0",
+					"kit": "fruit_compote",
+					"at": [
+						5.27,
+						0.74,
+						13.3
+					],
+					"facing": 0,
+					"use": "apples and pears"
+				},
+				{
+					"id": "napkin_0_0",
+					"kit": "napkin_ring",
+					"at": [
+						1.6,
+						0.74,
+						10.12
+					],
+					"facing": 0,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_0_1",
+					"kit": "napkin_ring",
+					"at": [
+						2.52,
+						0.74,
+						10.12
+					],
+					"facing": 0,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_0_2",
+					"kit": "napkin_ring",
+					"at": [
+						2.08,
+						0.74,
+						10.88
+					],
+					"facing": 180,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_0_3",
+					"kit": "napkin_ring",
+					"at": [
+						3.0,
+						0.74,
+						10.88
+					],
+					"facing": 180,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_0_4",
+					"kit": "napkin_ring",
+					"at": [
+						1.68,
+						0.74,
+						10.52
+					],
+					"facing": 90,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_0_5",
+					"kit": "napkin_ring",
+					"at": [
+						2.92,
+						0.74,
+						10.62
+					],
+					"facing": 270,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_1_0",
+					"kit": "napkin_ring",
+					"at": [
+						4.25,
+						0.74,
+						10.12
+					],
+					"facing": 0,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_1_1",
+					"kit": "napkin_ring",
+					"at": [
+						5.17,
+						0.74,
+						10.12
+					],
+					"facing": 0,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_1_2",
+					"kit": "napkin_ring",
+					"at": [
+						4.73,
+						0.74,
+						10.88
+					],
+					"facing": 180,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_1_3",
+					"kit": "napkin_ring",
+					"at": [
+						5.65,
+						0.74,
+						10.88
+					],
+					"facing": 180,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_1_4",
+					"kit": "napkin_ring",
+					"at": [
+						4.33,
+						0.74,
+						10.52
+					],
+					"facing": 90,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_1_5",
+					"kit": "napkin_ring",
+					"at": [
+						5.57,
+						0.74,
+						10.62
+					],
+					"facing": 270,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_2_0",
+					"kit": "napkin_ring",
+					"at": [
+						6.9,
+						0.74,
+						10.12
+					],
+					"facing": 0,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_2_1",
+					"kit": "napkin_ring",
+					"at": [
+						7.82,
+						0.74,
+						10.12
+					],
+					"facing": 0,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_2_2",
+					"kit": "napkin_ring",
+					"at": [
+						7.38,
+						0.74,
+						10.88
+					],
+					"facing": 180,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_2_3",
+					"kit": "napkin_ring",
+					"at": [
+						8.3,
+						0.74,
+						10.88
+					],
+					"facing": 180,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_2_4",
+					"kit": "napkin_ring",
+					"at": [
+						6.98,
+						0.74,
+						10.52
+					],
+					"facing": 90,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_2_5",
+					"kit": "napkin_ring",
+					"at": [
+						8.22,
+						0.74,
+						10.62
+					],
+					"facing": 270,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_3_0",
+					"kit": "napkin_ring",
+					"at": [
+						1.6,
+						0.74,
+						12.92
+					],
+					"facing": 0,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_3_1",
+					"kit": "napkin_ring",
+					"at": [
+						2.52,
+						0.74,
+						12.92
+					],
+					"facing": 0,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_3_2",
+					"kit": "napkin_ring",
+					"at": [
+						2.08,
+						0.74,
+						13.68
+					],
+					"facing": 180,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_3_3",
+					"kit": "napkin_ring",
+					"at": [
+						3.0,
+						0.74,
+						13.68
+					],
+					"facing": 180,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_3_4",
+					"kit": "napkin_ring",
+					"at": [
+						1.68,
+						0.74,
+						13.32
+					],
+					"facing": 90,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_3_5",
+					"kit": "napkin_ring",
+					"at": [
+						2.92,
+						0.74,
+						13.42
+					],
+					"facing": 270,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_4_0",
+					"kit": "napkin_ring",
+					"at": [
+						4.25,
+						0.74,
+						12.92
+					],
+					"facing": 0,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_4_1",
+					"kit": "napkin_ring",
+					"at": [
+						5.17,
+						0.74,
+						12.92
+					],
+					"facing": 0,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_4_2",
+					"kit": "napkin_ring",
+					"at": [
+						4.73,
+						0.74,
+						13.68
+					],
+					"facing": 180,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_4_3",
+					"kit": "napkin_ring",
+					"at": [
+						5.65,
+						0.74,
+						13.68
+					],
+					"facing": 180,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_4_4",
+					"kit": "napkin_ring",
+					"at": [
+						4.33,
+						0.74,
+						13.32
+					],
+					"facing": 90,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_4_5",
+					"kit": "napkin_ring",
+					"at": [
+						5.57,
+						0.74,
+						13.42
+					],
+					"facing": 270,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_5_0",
+					"kit": "napkin_ring",
+					"at": [
+						6.9,
+						0.74,
+						12.92
+					],
+					"facing": 0,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_5_1",
+					"kit": "napkin_ring",
+					"at": [
+						7.82,
+						0.74,
+						12.92
+					],
+					"facing": 0,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_5_2",
+					"kit": "napkin_ring",
+					"at": [
+						7.38,
+						0.74,
+						13.68
+					],
+					"facing": 180,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_5_3",
+					"kit": "napkin_ring",
+					"at": [
+						8.3,
+						0.74,
+						13.68
+					],
+					"facing": 180,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_5_4",
+					"kit": "napkin_ring",
+					"at": [
+						6.98,
+						0.74,
+						13.32
+					],
+					"facing": 90,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "napkin_5_5",
+					"kit": "napkin_ring",
+					"at": [
+						8.22,
+						0.74,
+						13.42
+					],
+					"facing": 270,
+					"use": "the regulars' napkins in their rings"
+				},
+				{
+					"id": "goblet_0_0",
+					"kit": "wine_goblet",
+					"at": [
+						2.02,
+						0.74,
+						10.2
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_0_1",
+					"kit": "wine_goblet",
+					"at": [
+						2.94,
+						0.74,
+						10.2
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_0_2",
+					"kit": "wine_goblet",
+					"at": [
+						1.66,
+						0.74,
+						10.8
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_0_3",
+					"kit": "wine_goblet",
+					"at": [
+						2.58,
+						0.74,
+						10.8
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_0_4",
+					"kit": "wine_goblet",
+					"at": [
+						1.72,
+						0.74,
+						10.3
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_0_5",
+					"kit": "wine_goblet",
+					"at": [
+						2.88,
+						0.74,
+						10.38
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_1_0",
+					"kit": "wine_goblet",
+					"at": [
+						4.67,
+						0.74,
+						10.2
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_1_1",
+					"kit": "wine_goblet",
+					"at": [
+						5.59,
+						0.74,
+						10.2
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_1_2",
+					"kit": "wine_goblet",
+					"at": [
+						4.31,
+						0.74,
+						10.8
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_1_3",
+					"kit": "wine_goblet",
+					"at": [
+						5.23,
+						0.74,
+						10.8
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_1_4",
+					"kit": "wine_goblet",
+					"at": [
+						4.37,
+						0.74,
+						10.3
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_1_5",
+					"kit": "wine_goblet",
+					"at": [
+						5.53,
+						0.74,
+						10.38
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_2_0",
+					"kit": "wine_goblet",
+					"at": [
+						7.32,
+						0.74,
+						10.2
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_2_1",
+					"kit": "wine_goblet",
+					"at": [
+						8.24,
+						0.74,
+						10.2
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_2_2",
+					"kit": "wine_goblet",
+					"at": [
+						6.96,
+						0.74,
+						10.8
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_2_3",
+					"kit": "wine_goblet",
+					"at": [
+						7.88,
+						0.74,
+						10.8
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_2_4",
+					"kit": "wine_goblet",
+					"at": [
+						7.02,
+						0.74,
+						10.3
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_2_5",
+					"kit": "wine_goblet",
+					"at": [
+						8.18,
+						0.74,
+						10.38
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_3_0",
+					"kit": "wine_goblet",
+					"at": [
+						2.02,
+						0.74,
+						13.0
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_3_1",
+					"kit": "wine_goblet",
+					"at": [
+						2.94,
+						0.74,
+						13.0
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_3_2",
+					"kit": "wine_goblet",
+					"at": [
+						1.66,
+						0.74,
+						13.6
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_3_3",
+					"kit": "wine_goblet",
+					"at": [
+						2.58,
+						0.74,
+						13.6
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_3_4",
+					"kit": "wine_goblet",
+					"at": [
+						1.72,
+						0.74,
+						13.1
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_3_5",
+					"kit": "wine_goblet",
+					"at": [
+						2.88,
+						0.74,
+						13.18
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_4_0",
+					"kit": "wine_goblet",
+					"at": [
+						4.67,
+						0.74,
+						13.0
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_4_1",
+					"kit": "wine_goblet",
+					"at": [
+						5.59,
+						0.74,
+						13.0
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_4_2",
+					"kit": "wine_goblet",
+					"at": [
+						4.31,
+						0.74,
+						13.6
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_4_3",
+					"kit": "wine_goblet",
+					"at": [
+						5.23,
+						0.74,
+						13.6
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_4_4",
+					"kit": "wine_goblet",
+					"at": [
+						4.37,
+						0.74,
+						13.1
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_4_5",
+					"kit": "wine_goblet",
+					"at": [
+						5.53,
+						0.74,
+						13.18
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_5_0",
+					"kit": "wine_goblet",
+					"at": [
+						7.32,
+						0.74,
+						13.0
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_5_1",
+					"kit": "wine_goblet",
+					"at": [
+						8.24,
+						0.74,
+						13.0
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_5_2",
+					"kit": "wine_goblet",
+					"at": [
+						6.96,
+						0.74,
+						13.6
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_5_3",
+					"kit": "wine_goblet",
+					"at": [
+						7.88,
+						0.74,
+						13.6
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_5_4",
+					"kit": "wine_goblet",
+					"at": [
+						7.02,
+						0.74,
+						13.1
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "goblet_5_5",
+					"kit": "wine_goblet",
+					"at": [
+						8.18,
+						0.74,
+						13.18
+					],
+					"facing": 0,
+					"use": "for the wine and the ice water"
+				},
+				{
+					"id": "tureen",
+					"kit": "silver_soup_tureen",
+					"at": [
+						0.42,
+						0.93,
+						11.65
+					],
+					"facing": 90,
+					"use": "the soup"
+				},
+				{
+					"id": "dish",
+					"kit": "covered_dish",
+					"at": [
+						0.42,
+						0.93,
+						12.2
+					],
+					"facing": 90,
+					"use": "the roast, covered"
+				},
+				{
+					"id": "ice_water",
+					"kit": "ice_pitcher",
+					"at": [
+						9.4,
+						0.93,
+						12.0
+					],
+					"facing": 270,
+					"use": "ice water: the hotel's boast in July"
+				},
+				{
+					"id": "cake",
+					"kit": "cake_stand",
+					"at": [
+						9.4,
+						0.93,
+						11.55
+					],
+					"facing": 270,
+					"use": "the day's cake"
+				},
+				{
+					"id": "cooler",
+					"kit": "wine_cooler",
+					"at": [
+						9.4,
+						0.93,
+						12.4
+					],
+					"facing": 270,
+					"use": "the Baron's champagne on the cellar's ice"
+				},
+				{
+					"id": "china",
+					"kit": "china_cabinet",
+					"at": [
+						9.48,
+						0,
+						13.9
+					],
+					"facing": 270,
+					"use": "the good china, locked"
+				},
+				{
+					"id": "china_0_0",
+					"kit": "porcelain_group",
+					"at": [
+						9.5,
+						0.8385,
+						13.69
+					],
+					"facing": 270,
+					"use": "the good china itself"
+				},
+				{
+					"id": "china_0_1",
+					"kit": "porcelain_group",
+					"at": [
+						9.5,
+						0.8385,
+						14.11
+					],
+					"facing": 270,
+					"use": "the good china itself"
+				},
+				{
+					"id": "china_1_0",
+					"kit": "porcelain_group",
+					"at": [
+						9.5,
+						1.1165,
+						13.69
+					],
+					"facing": 270,
+					"use": "the good china itself"
+				},
+				{
+					"id": "china_1_1",
+					"kit": "porcelain_group",
+					"at": [
+						9.5,
+						1.1165,
+						14.11
+					],
+					"facing": 270,
+					"use": "the good china itself"
+				},
+				{
+					"id": "china_2_0",
+					"kit": "porcelain_group",
+					"at": [
+						9.5,
+						1.3945,
+						13.69
+					],
+					"facing": 270,
+					"use": "the good china itself"
+				},
+				{
+					"id": "china_2_1",
+					"kit": "porcelain_group",
+					"at": [
+						9.5,
+						1.3945,
+						14.11
+					],
+					"facing": 270,
+					"use": "the good china itself"
+				}
+			],
+			"grand_hall": [
+				{
+					"id": "tall_clock",
+					"kit": "tall_clock",
+					"at": [
+						9.96,
+						0,
+						11.4
+					],
+					"facing": 90,
+					"use": "strikes the hours for the whole house"
+				},
+				{
+					"id": "runner",
+					"kit": "stair_runner_step",
+					"at": [
+						13.41,
+						0.187,
+						8.94
+					],
+					"facing": 180,
+					"use": "the grand stair's red runner (CANON H13), a step at a time so each goes with its tread",
+					"row": {
+						"kits": [
+							"stair_runner_step"
+						],
+						"count": 12,
+						"step": [
+							0,
+							0.187,
+							0.25
+						]
+					}
+				}
+			],
+			"suite_parlour": [
+				{
+					"id": "curtains",
+					"kit": "velvet_curtains",
+					"at": [
+						13.41,
+						5.625,
+						0.1
+					],
+					"facing": 0,
+					"use": "the Baron's window onto the gallery"
+				},
+				{
+					"id": "decanter",
+					"kit": "cut_decanter",
+					"at": [
+						13.3,
+						4.825,
+						3.0
+					],
+					"facing": 0,
+					"use": "the Baron's claret"
+				},
+				{
+					"id": "ink",
+					"kit": "inkstand",
+					"at": [
+						14.85,
+						4.875,
+						3.0
+					],
+					"facing": 270,
+					"use": "for the letters he writes (Rourke's, S7)"
+				}
+			],
+			"suite_bed": [
+				{
+					"id": "linen",
+					"kit": "bed_linen",
+					"at": [
+						9.7,
+						4.703,
+						4.93
+					],
+					"facing": 180,
+					"use": "the only linen like it in town"
+				},
+				{
+					"id": "bedside_0",
+					"kit": "bedside_cabinet",
+					"at": [
+						8.7,
+						4.115,
+						5.8
+					],
+					"facing": 180,
+					"use": "one each side of the bed"
+				},
+				{
+					"id": "bedside_1",
+					"kit": "bedside_cabinet",
+					"at": [
+						10.7,
+						4.115,
+						5.8
+					],
+					"facing": 180,
+					"use": "one each side of the bed"
+				},
+				{
+					"id": "bed_lamp_0",
+					"kit": "hotel_bedside_lamp",
+					"at": [
+						8.7,
+						4.975,
+						5.8
+					],
+					"facing": 180,
+					"use": "the bedside light (its flame the room's own source, #2132)",
+					"light": 0.285,
+					"lit": [
+						19,
+						23
+					],
+					"energy": 0.8,
+					"reach": 4.0,
+					"shadows": false
+				},
+				{
+					"id": "bed_lamp_1",
+					"kit": "hotel_bedside_lamp",
+					"at": [
+						10.7,
+						4.975,
+						5.8
+					],
+					"facing": 180,
+					"use": "the bedside light (its flame the room's own source, #2132)"
+				},
+				{
+					"id": "screen",
+					"kit": "hotel_screen",
+					"at": [
+						8.95,
+						4.115,
+						1.25
+					],
+					"facing": 0,
+					"use": "to dress behind"
+				},
+				{
+					"id": "brushes",
+					"kit": "dressing_pair",
+					"at": [
+						8.25,
+						4.9665,
+						2.8
+					],
+					"facing": 90,
+					"use": "his mirror and brush"
+				},
+				{
+					"id": "scent",
+					"kit": "scent_bottle",
+					"at": [
+						8.2,
+						4.9665,
+						3.35
+					],
+					"facing": 90,
+					"use": "bay rum in a better bottle"
+				},
+				{
+					"id": "wash_set",
+					"kit": "wash_set",
+					"at": [
+						10.0,
+						4.861,
+						0.36
+					],
+					"facing": 0,
+					"use": "the suite's painted basin and ewer"
+				},
+				{
+					"id": "toilette",
+					"kit": "toilette_boxes",
+					"at": [
+						10.36,
+						4.861,
+						0.36
+					],
+					"facing": 0,
+					"use": "soap and brushes"
+				},
+				{
+					"id": "suite_pot",
+					"kit": "hotel_chamber_pot",
+					"at": [
+						9.2,
+						4.115,
+						4.6
+					],
+					"facing": 180,
+					"use": "under the bed"
+				}
+			],
+			"room_4": [
+				{
+					"id": "trunk_4",
+					"kit": "hotel_trunk",
+					"at": [
+						5.2,
+						4.115,
+						3.0
+					],
+					"facing": 180,
+					"use": "a rich guest's trunk"
+				}
+			],
+			"bath": [
+				{
+					"id": "tub",
+					"kit": "copper_bath",
+					"at": [
+						10.2,
+						4.115,
+						20.7
+					],
+					"facing": 90,
+					"use": "the hot baths"
+				},
+				{
+					"id": "warming_pan",
+					"kit": "warming_pan",
+					"at": [
+						12.4,
+						4.115,
+						20.6
+					],
+					"facing": 90,
+					"use": "with the linen till winter"
+				}
+			],
+			"back_hall": [
+				{
+					"id": "polish",
+					"kit": "polish_box",
+					"at": [
+						12.45,
+						0,
+						21.5
+					],
+					"facing": 270,
+					"use": "the boots are blacked here before breakfast"
+				}
+			]
+		}
+	}
 }

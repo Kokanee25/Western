@@ -1,0 +1,44 @@
+{
+  "_doc": "A silver-plated soup tureen with its cover, 42 cm across the handles. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day26), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "silver_soup_tureen",
+  "kind": "loose",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "model": "glb:silver_soup_tureen",
+  "looks": {
+    "foot": "pbr:silver_soup_tureen",
+    "bowl": "pbr:silver_soup_tureen",
+    "dome": "pbr:silver_soup_tureen",
+    "lift": "pbr:silver_soup_tureen",
+    "ear_1": "pbr:silver_soup_tureen",
+    "ear_3": "pbr:silver_soup_tureen"
+  },
+  "size": [
+    0.4249,
+    0.254,
+    0.2556
+  ],
+  "mass": 2.8,
+  "hit": {
+    "size": [
+      0.4249,
+      0.254,
+      0.2556
+    ],
+    "at": [
+      -0.0,
+      0.127,
+      0.0
+    ]
+  },
+  "wall": 0.003,
+  "breaks_at": 4.0,
+  "shatters_kpa": 1000000000.0,
+  "dent": {
+    "radius": 0.03,
+    "shot": 0.004,
+    "kick": 0.006,
+    "fall": 0.003
+  }
+}

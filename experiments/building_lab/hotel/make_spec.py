@@ -619,24 +619,26 @@ spec["use_points"] = [
     P("room_12", "sleep", "anyone", 4.2, UP, 21.0, 4.2, 22.4),
 ]
 K = lambda room, wall, level, at, h, **k: dict({"room": room, "kit": "reflector_lamp", "wall": wall, "level": level, "at": r3(at), "height": h, "lit": [17, 23]}, **k)
+# The public rooms' better lamp (#2178, ChatGPT's bracket_lamp): the same lights at the same places, its flame over its own fount.
+BRACKET = {"kit": "bracket_lamp", "flame": [0.0, 0.224, 0.118]}
 spec["lamps"] = {
     "_doc": "#824's rules: a lamp each room, kit lamps on the walls, lit by the clock (the chandeliers, the newel lamp and the brackets are the prop lab's: the brief's 7.1 layer 3). Kerosene only (the brief's section 2). The shadow rule (#2081; the barber plan's lighting audit, rule 5): one shadowed lamp a room a player works in, at most two in view, the rest unshadowed: the bar, the lobby, the dining room, the suite's parlour and the beer cellar (9 to 5; the stair hall's, the upper hall's, the gallery's and the kitchen's off). The cellar's lit day and night.",
     "kit": [
         K("bar", "g_bar", "ground", 2.0, 1.7, side="+", energy=1.3, reach=7.0, shadows=True, lit=[16, 1]),
-        K("lobby", "g_parlour", "ground", 6.4, 1.7, side="+", energy=1.4, reach=8.0, shadows=True, lit=[16, 24]),
+        K("lobby", "g_parlour", "ground", 6.4, 1.7, side="+", energy=1.4, reach=8.0, shadows=True, lit=[16, 24], **BRACKET),
         K("office", "g_office_e", "ground", 1.5, 1.6, side="+", energy=0.8, reach=4.0),
-        K("parlour", "g_parlour", "ground", 6.4, 1.6, side="-", energy=1.2, reach=7.0),
-        K("dining", "g_back_e", "ground", 6.0, 1.7, side="+", energy=1.4, reach=8.0, shadows=True, lit=[17, 21]),
-        K("grand_hall", "g_hall_e", "ground", 0.6, 2.2, side="+", energy=1.3, reach=8.0, shadows=False, lit=[16, 24]),
-        K("grand_hall", "g_stair", "ground", 4.6, 1.8, side="-", energy=0.6, reach=4.0, lit=[0, 24]),
+        K("parlour", "g_parlour", "ground", 6.4, 1.6, side="-", energy=1.2, reach=7.0, **BRACKET),
+        K("dining", "g_back_e", "ground", 6.0, 1.7, side="+", energy=1.4, reach=8.0, shadows=True, lit=[17, 21], **BRACKET),
+        K("grand_hall", "g_hall_e", "ground", 0.6, 2.2, side="+", energy=1.3, reach=8.0, shadows=False, lit=[16, 24], **BRACKET),
+        K("grand_hall", "g_stair", "ground", 4.6, 1.8, side="-", energy=0.6, reach=4.0, lit=[0, 24], **BRACKET),
         K("stair_hall", "g_stair", "ground", 2.0, 1.7, side="+", energy=0.8, reach=5.0),
         K("sample", "g_sample", "ground", 4.0, 1.7, side="+", energy=0.9, reach=6.0),
-        K("hall", "u_front", "upper", 8.0, 1.7, side="+", energy=0.9, reach=7.0, shadows=False, lit=[17, 24]),
-        K("hall", "u_front", "upper", 18.0, 1.7, side="+", energy=0.9, reach=7.0, lit=[17, 24]),
-        K("suite_parlour", "u_front", "upper", 14.6, 1.6, side="-", energy=1.0, reach=5.0, shadows=True, lit=[18, 24]),
+        K("hall", "u_front", "upper", 8.0, 1.7, side="+", energy=0.9, reach=7.0, shadows=False, lit=[17, 24], **BRACKET),
+        K("hall", "u_front", "upper", 18.0, 1.7, side="+", energy=0.9, reach=7.0, lit=[17, 24], **BRACKET),
+        K("suite_parlour", "u_front", "upper", 14.6, 1.6, side="-", energy=1.0, reach=5.0, shadows=True, lit=[18, 24], **BRACKET),
         K("room_4", "u_front", "upper", 4.6, 1.6, side="-", energy=0.8, reach=4.0, lit=[20, 23]),
         K("landlady_sit", "u_back_e", "upper", 7.6, 1.6, side="+", energy=0.8, reach=4.0, lit=[19, 23]),
-        K("gallery", "u_b1707", "upper", 0.4, 1.8, side="-", energy=0.9, reach=7.0, shadows=False, lit=[17, 24]),
+        K("gallery", "u_b1707", "upper", 0.4, 1.8, side="-", energy=0.9, reach=7.0, shadows=False, lit=[17, 24], **BRACKET),
         K("passage", "u_b975", "upper", 3.5, 1.7, side="-", energy=0.5, reach=4.0, lit=[18, 23]),
         K("back_hall", "w_hall", "ground", 3.4, 1.8, side="+", energy=0.8, reach=5.0, lit=[5, 22]),
         K("store", "w_hall", "ground", 2.6, 1.7, side="-", energy=0.5, reach=3.0, lit=[5, 20]),

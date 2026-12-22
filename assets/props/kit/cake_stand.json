@@ -1,0 +1,43 @@
+{
+  "_doc": "A silver-plated cake basket with a swing handle. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day16), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "cake_stand",
+  "kind": "loose",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "model": "glb:cake_stand",
+  "looks": {
+    "stem": "pbr:cake_stand",
+    "basket": "pbr:cake_stand",
+    "boss_1": "pbr:cake_stand",
+    "boss_3": "pbr:cake_stand",
+    "handle": "pbr:cake_stand"
+  },
+  "size": [
+    0.3563,
+    0.2255,
+    0.204
+  ],
+  "mass": 0.9,
+  "hit": {
+    "size": [
+      0.3563,
+      0.2255,
+      0.204
+    ],
+    "at": [
+      0.0,
+      0.1128,
+      0.0
+    ]
+  },
+  "wall": 0.003,
+  "breaks_at": 4.0,
+  "shatters_kpa": 1000000000.0,
+  "dent": {
+    "radius": 0.03,
+    "shot": 0.004,
+    "kick": 0.006,
+    "fall": 0.003
+  }
+}

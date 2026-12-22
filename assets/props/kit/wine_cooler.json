@@ -1,0 +1,44 @@
+{
+  "_doc": "A silver-plated wine cooler, a bottle on its ice. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day25), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "wine_cooler",
+  "kind": "loose",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "model": "glb:wine_cooler",
+  "looks": {
+    "vessel": "pbr:wine_cooler",
+    "drop_1": "pbr:wine_cooler",
+    "drop_3": "pbr:wine_cooler",
+    "bottle": "pbr:wine_cooler",
+    "foil": "pbr:wine_cooler",
+    "melt": "pbr:wine_cooler",
+    "ice_0": "pbr:wine_cooler",
+    "ice_1": "pbr:wine_cooler",
+    "ice_2": "pbr:wine_cooler",
+    "ice_3": "pbr:wine_cooler",
+    "ice_4": "pbr:wine_cooler",
+    "ice_5": "pbr:wine_cooler",
+    "ice_6": "pbr:wine_cooler",
+    "ice_7": "pbr:wine_cooler",
+    "ice_8": "pbr:wine_cooler",
+    "ice_9": "pbr:wine_cooler",
+    "ice_10": "pbr:wine_cooler",
+    "ice_11": "pbr:wine_cooler"
+  },
+  "size": [
+    0.2408,
+    0.36,
+    0.205
+  ],
+  "mass": 3.6,
+  "wall": 0.003,
+  "breaks_at": 4.0,
+  "shatters_kpa": 1000000000.0,
+  "dent": {
+    "radius": 0.03,
+    "shot": 0.004,
+    "kick": 0.006,
+    "fall": 0.003
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "_doc": "A rolled linen napkin in its silver-plated ring. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day26), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "napkin_ring",
+  "kind": "loose",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "model": "glb:napkin_ring",
+  "looks": {
+    "ring": "pbr:napkin_ring",
+    "linen": "pbr:napkin_ring"
+  },
+  "size": [
+    0.2055,
+    0.045,
+    0.0638
+  ],
+  "mass": 0.08,
+  "hit": {
+    "size": [
+      0.2055,
+      0.045,
+      0.0638
+    ],
+    "at": [
+      0.0,
+      0.0225,
+      0.0
+    ]
+  },
+  "wall": 0.003,
+  "breaks_at": 4.0,
+  "shatters_kpa": 1000000000.0,
+  "dent": {
+    "radius": 0.03,
+    "shot": 0.004,
+    "kick": 0.006,
+    "fall": 0.003
+  }
+}

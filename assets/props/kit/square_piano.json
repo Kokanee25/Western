@@ -1,0 +1,1162 @@
+{
+  "_doc": "The parlour's square piano, 7 ft 4 in of rosewood on four turned legs, the keys open (an 1850s instrument, twenty-five years old and freighted in second-hand). Its case is boards that crack along their grain; the keys, strings and hinges ride it. It isn't played yet. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day21), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "square_piano",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "wood": "walnut",
+  "look": "pbr:square_piano",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "leg_0",
+      "kind": "post",
+      "role": "leg",
+      "size": [
+        0.207,
+        0.6675,
+        0.196
+      ],
+      "at": [
+        -0.948,
+        0.3338,
+        -0.432
+      ],
+      "solid": 0.4,
+      "draw": {
+        "shape": "mesh",
+        "model": "square_piano",
+        "part": "leg_0"
+      },
+      "dress": [
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sabot_0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "leg_1",
+      "kind": "post",
+      "role": "leg",
+      "size": [
+        0.207,
+        0.6675,
+        0.196
+      ],
+      "at": [
+        -0.948,
+        0.3338,
+        0.432
+      ],
+      "solid": 0.4,
+      "draw": {
+        "shape": "mesh",
+        "model": "square_piano",
+        "part": "leg_1"
+      },
+      "dress": [
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sabot_1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "leg_2",
+      "kind": "post",
+      "role": "leg",
+      "size": [
+        0.207,
+        0.6675,
+        0.196
+      ],
+      "at": [
+        0.948,
+        0.3338,
+        -0.432
+      ],
+      "solid": 0.4,
+      "draw": {
+        "shape": "mesh",
+        "model": "square_piano",
+        "part": "leg_2"
+      },
+      "dress": [
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sabot_2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "leg_3",
+      "kind": "post",
+      "role": "leg",
+      "size": [
+        0.207,
+        0.6675,
+        0.196
+      ],
+      "at": [
+        0.948,
+        0.3338,
+        0.432
+      ],
+      "solid": 0.4,
+      "draw": {
+        "shape": "mesh",
+        "model": "square_piano",
+        "part": "leg_3"
+      },
+      "dress": [
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sabot_3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bed",
+      "kind": "furniture_frame",
+      "role": "base",
+      "size": [
+        2.207,
+        0.087,
+        1.152
+      ],
+      "at": [
+        0,
+        0.6785,
+        0
+      ],
+      "solid": 0.41,
+      "draw": {
+        "shape": "mesh",
+        "model": "square_piano",
+        "part": "bed"
+      },
+      "dress": [
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "moulding"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "rail"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "soundboard"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "lyre_0"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "pedal_0"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "brace_0"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "lyre_1"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "pedal_1"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "brace_1"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "pedal_box"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "pedal_bridge"
+          }
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "kind": "furniture_top",
+      "role": "panel",
+      "size": [
+        2.144,
+        0.245,
+        0.058
+      ],
+      "at": [
+        0.0,
+        0.804,
+        -0.545
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "square_piano",
+        "part": "back"
+      },
+      "dress": [
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "lid_hinge_0"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "lid_hinge_1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fallboard",
+      "kind": "trim",
+      "role": "panel",
+      "size": [
+        1.239,
+        0.168,
+        0.045
+      ],
+      "at": [
+        0.0,
+        0.834,
+        0.377
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "square_piano",
+        "part": "fallboard"
+      },
+      "dress": [
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "ledge"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "score_0"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "score_1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "end_0",
+      "kind": "furniture_top",
+      "role": "panel",
+      "size": [
+        0.074,
+        0.244,
+        1.111
+      ],
+      "at": [
+        -1.06,
+        0.803,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "square_piano",
+        "part": "end_0"
+      }
+    },
+    {
+      "id": "cheek_0",
+      "kind": "furniture_top",
+      "role": "panel",
+      "size": [
+        0.478,
+        0.244,
+        0.2235
+      ],
+      "at": [
+        -0.853,
+        0.803,
+        0.4782
+      ],
+      "solid": 0.7,
+      "draw": {
+        "shape": "mesh",
+        "model": "square_piano",
+        "part": "cheek_0"
+      }
+    },
+    {
+      "id": "end_1",
+      "kind": "furniture_top",
+      "role": "panel",
+      "size": [
+        0.074,
+        0.244,
+        1.111
+      ],
+      "at": [
+        1.06,
+        0.803,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "square_piano",
+        "part": "end_1"
+      }
+    },
+    {
+      "id": "cheek_1",
+      "kind": "furniture_top",
+      "role": "panel",
+      "size": [
+        0.478,
+        0.244,
+        0.2235
+      ],
+      "at": [
+        0.853,
+        0.803,
+        0.4782
+      ],
+      "solid": 0.7,
+      "draw": {
+        "shape": "mesh",
+        "model": "square_piano",
+        "part": "cheek_1"
+      }
+    },
+    {
+      "id": "lid",
+      "kind": "trim",
+      "role": "top",
+      "size": [
+        2.233,
+        0.036,
+        1.18
+      ],
+      "at": [
+        0.0,
+        0.941,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "square_piano",
+        "part": "lid"
+      }
+    },
+    {
+      "id": "keybed",
+      "kind": "furniture_top",
+      "role": "rail",
+      "size": [
+        1.212,
+        0.031,
+        0.215
+      ],
+      "at": [
+        0.0,
+        0.701,
+        0.466
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "square_piano",
+        "part": "keybed"
+      },
+      "dress": [
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "keyblock_0"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "keyblock_1"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "felt"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_01"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_01"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_02"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_03"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_03"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_04"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_04"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_05"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_06"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_06"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_07"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_07"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_08"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_08"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_09"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_10"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_10"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_11"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_11"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_12"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_13"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_13"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_14"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_14"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_15"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_15"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_16"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_17"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_17"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_18"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_18"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_19"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_20"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_20"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_21"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_21"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_22"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_22"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_23"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_24"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_24"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_25"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_25"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_26"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_27"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_27"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_28"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_28"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_29"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_29"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_30"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_31"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_31"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_32"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_32"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_33"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_34"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_34"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_35"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_35"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_36"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_36"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_37"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_38"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_38"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_39"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_39"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_40"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_41"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_41"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_42"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_42"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_43"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_43"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_44"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_45"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_45"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_46"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_46"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_47"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_48"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_48"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_49"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "sharp_49"
+          }
+        },
+        {
+          "look": "pbr:square_piano",
+          "draw": {
+            "shape": "mesh",
+            "model": "square_piano",
+            "part": "natural_50"
+          }
+        }
+      ]
+    }
+  ]
+}

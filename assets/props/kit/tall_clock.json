@@ -1,0 +1,553 @@
+{
+  "_doc": "The stair hall's tall clock, 7 ft 3 in of old walnut, an heirloom, its pendulum behind glass, keeping the town's time. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day22), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "tall_clock",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "wood": "walnut",
+  "look": "pbr:tall_clock",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "clock": {
+    "model": "tall_clock",
+    "look": "pbr:tall_clock",
+    "centre": [
+      0.0,
+      1.773,
+      0.0725
+    ],
+    "pivot": [
+      0.0,
+      1.773,
+      0.0085
+    ],
+    "parts": [
+      "Collet",
+      "Hour",
+      "Minute",
+      "PendulumBob"
+    ],
+    "swing": 2.2,
+    "period": 1.8,
+    "works": {
+      "at": [
+        0.0,
+        1.778,
+        0.021
+      ],
+      "size": [
+        0.384,
+        0.44,
+        0.055
+      ]
+    },
+    "members": [
+      "dial_board"
+    ],
+    "tick": {
+      "unit_size": 0.28,
+      "volume_db": -8,
+      "hear_within": 6
+    },
+    "near": 14
+  },
+  "members": [
+    {
+      "id": "back",
+      "kind": "post",
+      "role": "panel",
+      "size": [
+        0.356,
+        2.054,
+        0.02
+      ],
+      "at": [
+        0.0,
+        1.067,
+        -0.11
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "tall_clock",
+        "part": "back"
+      },
+      "dress": [
+        {
+          "look": "pbr:tall_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "weight_0"
+          }
+        },
+        {
+          "look": "pbr:tall_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "weight_1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plinth",
+      "kind": "sill",
+      "role": "base",
+      "size": [
+        0.491,
+        0.467,
+        0.275
+      ],
+      "at": [
+        0.0,
+        0.2335,
+        0.0
+      ],
+      "solid": 0.35,
+      "draw": {
+        "shape": "mesh",
+        "model": "tall_clock",
+        "part": "plinth"
+      },
+      "dress": [
+        {
+          "look": "pbr:tall_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "base"
+          }
+        }
+      ]
+    },
+    {
+      "id": "side_0",
+      "kind": "post",
+      "role": "panel",
+      "size": [
+        0.031,
+        1.031,
+        0.208
+      ],
+      "at": [
+        -0.16,
+        0.977,
+        -0.004
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "tall_clock",
+        "part": "side_0"
+      }
+    },
+    {
+      "id": "jamb_0",
+      "kind": "post",
+      "role": "post",
+      "size": [
+        0.062,
+        1.03,
+        0.052
+      ],
+      "at": [
+        -0.134,
+        0.98,
+        0.0985
+      ],
+      "solid": 0.77,
+      "draw": {
+        "shape": "mesh",
+        "model": "tall_clock",
+        "part": "jamb_0"
+      },
+      "dress": [
+        {
+          "look": "pbr:tall_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "turned_bead_0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hood_side_0",
+      "kind": "furniture_top",
+      "role": "panel",
+      "size": [
+        0.034,
+        0.55,
+        0.212
+      ],
+      "at": [
+        -0.208,
+        1.78,
+        -0.024
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "tall_clock",
+        "part": "hood_side_0"
+      },
+      "dress": [
+        {
+          "look": "pbr:tall_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "column_0"
+          }
+        },
+        {
+          "look": "pbr:tall_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "hood_trim_0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "side_1",
+      "kind": "post",
+      "role": "panel",
+      "size": [
+        0.031,
+        1.031,
+        0.208
+      ],
+      "at": [
+        0.16,
+        0.977,
+        -0.004
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "tall_clock",
+        "part": "side_1"
+      }
+    },
+    {
+      "id": "jamb_1",
+      "kind": "post",
+      "role": "post",
+      "size": [
+        0.062,
+        1.03,
+        0.052
+      ],
+      "at": [
+        0.134,
+        0.98,
+        0.0985
+      ],
+      "solid": 0.77,
+      "draw": {
+        "shape": "mesh",
+        "model": "tall_clock",
+        "part": "jamb_1"
+      },
+      "dress": [
+        {
+          "look": "pbr:tall_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "turned_bead_1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hood_side_1",
+      "kind": "furniture_top",
+      "role": "panel",
+      "size": [
+        0.034,
+        0.55,
+        0.212
+      ],
+      "at": [
+        0.208,
+        1.78,
+        -0.024
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "tall_clock",
+        "part": "hood_side_1"
+      },
+      "dress": [
+        {
+          "look": "pbr:tall_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "column_1"
+          }
+        },
+        {
+          "look": "pbr:tall_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "hood_trim_1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rail_1",
+      "kind": "furniture_frame",
+      "role": "rail",
+      "size": [
+        0.486,
+        0.036,
+        0.277
+      ],
+      "at": [
+        0.0,
+        1.528,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "tall_clock",
+        "part": "rail_1"
+      },
+      "dress": [
+        {
+          "look": "pbr:tall_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "rail_0"
+          }
+        },
+        {
+          "look": "pbr:tall_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "rail_2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rail_5",
+      "kind": "furniture_frame",
+      "role": "rail",
+      "size": [
+        0.524,
+        0.08,
+        0.289
+      ],
+      "at": [
+        0,
+        2.09,
+        0
+      ],
+      "solid": 0.42,
+      "draw": {
+        "shape": "mesh",
+        "model": "tall_clock",
+        "part": "rail_5"
+      },
+      "dress": [
+        {
+          "look": "pbr:tall_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "rail_3"
+          }
+        },
+        {
+          "look": "pbr:tall_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "rail_4"
+          }
+        },
+        {
+          "look": "pbr:tall_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "rail_6"
+          }
+        },
+        {
+          "look": "pbr:tall_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "rail_7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pediment",
+      "kind": "furniture_top",
+      "role": "top",
+      "size": [
+        0.363,
+        0.044,
+        0.21
+      ],
+      "at": [
+        0.0,
+        2.151,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "tall_clock",
+        "part": "pediment"
+      },
+      "dress": [
+        {
+          "look": "pbr:tall_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "crest"
+          }
+        },
+        {
+          "look": "pbr:tall_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "pediment_button"
+          }
+        }
+      ]
+    },
+    {
+      "id": "door",
+      "kind": "furniture_frame",
+      "role": "frame",
+      "size": [
+        0.218,
+        0.99,
+        0.022
+      ],
+      "at": [
+        0.0,
+        0.973,
+        0.083
+      ],
+      "solid": 0.5,
+      "draw": {
+        "shape": "mesh",
+        "model": "tall_clock",
+        "part": "door"
+      },
+      "dress": [
+        {
+          "look": "pbr:tall_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "door_rail_0"
+          }
+        },
+        {
+          "look": "pbr:tall_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "door_rail_1"
+          }
+        },
+        {
+          "look": "glass:pane",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "window"
+          }
+        },
+        {
+          "look": "pbr:tall_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "knob"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dial_board",
+      "kind": "trim",
+      "role": "panel",
+      "size": [
+        0.384,
+        0.44,
+        0.055
+      ],
+      "at": [
+        0.0,
+        1.778,
+        0.021
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "tall_clock",
+        "part": "dial_board"
+      },
+      "dress": [
+        {
+          "look": "pbr:tall_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "spandrel_0"
+          }
+        },
+        {
+          "look": "pbr:tall_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "spandrel_1"
+          }
+        },
+        {
+          "look": "pbr:tall_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "bezel"
+          }
+        },
+        {
+          "look": "pbr:tall_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "Dial"
+          }
+        },
+        {
+          "look": "glass:pane",
+          "draw": {
+            "shape": "mesh",
+            "model": "tall_clock",
+            "part": "Glass"
+          }
+        }
+      ]
+    }
+  ]
+}

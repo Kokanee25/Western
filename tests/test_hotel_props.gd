@@ -1,0 +1,268 @@
+extends TestCase
+## ChatGPT's hotel props that passed the review. Part B (#2178; experiments/prop_lab/hotel_extras/README.md, written by its
+## integrate.py from ChatGPT's hand-over): the extras of days 11 to 29. Each loads as a kit of its own drawn from its own
+## meshes, its maps out of the GLB and small enough for the valley's memory; the furniture stands, the wall pieces hang, one ball
+## breaks a board and not the piece; the clocks keep the town's time; the bath holds water; the glass shatters and the silver
+## doesn't; a man sits in the dining chair and is dropped on it; the plan and the dressing name only what's in the kit.
+## (Part A's props add their ids to these lists.)
+
+const FLOOR := [&"hotel_safe", &"ore_cabinet", &"gladstone_bag", &"hat_case", &"parlour_mantel", &"mantel_clock", &"parlour_rug", &"square_piano",
+	&"hotel_piano_stool", &"parlour_palm", &"dining_chair", &"china_cabinet", &"tall_clock", &"stair_runner_step", &"polish_box", &"bed_linen",
+	&"bedside_cabinet", &"hotel_screen", &"hotel_trunk", &"copper_bath"]
+const WALL := [&"hotel_tariff", &"service_annunciator", &"velvet_curtains"]
+const METAL := [&"brass_spittoon", &"fire_irons", &"fire_screen", &"bronze_ornaments", &"coal_scuttle", &"silver_tea_service", &"covered_dish", &"cake_stand",
+	&"silver_soup_tureen", &"wine_cooler", &"napkin_ring", &"door_furniture", &"dressing_pair", &"warming_pan", &"ice_pitcher", &"sewing_case"]
+const GLASS := [&"silver_castor", &"wine_goblet", &"fruit_compote", &"porcelain_group", &"hotel_bedside_lamp", &"inkstand", &"cut_decanter", &"scent_bottle",
+	&"toilette_boxes", &"wash_set", &"hotel_chamber_pot"]
+const HUNG_GLASS := [&"bracket_lamp"]
+## Members given a box of their own (a foot down to the floor, a tread's slab): not their mesh's bounds.
+const OWN_BOX := ["square_piano/bed", "hotel_piano_stool/column", "tall_clock/rail_5", "bed_linen/coverlet", "parlour_palm/foot", "parlour_palm/stem", "stair_runner_step/carpet_2"]
+
+var world: Node3D
+var ballistics: Ballistics
+
+
+func before_each() -> void:
+	world = Node3D.new()
+	add_child(world)
+	var ground := StaticBody3D.new()
+	ground.collision_layer = Layers.WORLD
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(120, 1, 40)
+	shape.shape = box
+	ground.add_child(shape)
+	ground.position.y = -0.5
+	world.add_child(ground)
+	ballistics = Ballistics.new()
+	world.add_child(ballistics)
+	await physics_frames(1)
+
+
+func after_each() -> void:
+	world.queue_free()
+	await physics_frames(2)
+
+
+func _place(id: StringName, at := Vector3.ZERO) -> KitProp:
+	var p := PropKit.spawn(id)
+	world.add_child(p)
+	p.global_position = at
+	await physics_frames(KitProp.SETTLE_FRAMES + 4)
+	return p
+
+
+func _m(p: KitProp, id: String) -> StructureMember:
+	return p.get_member(StringName("%s/%s" % [p.structure_id, id]))
+
+
+func _broken(p: KitProp) -> Array:
+	return p.get_members().filter(func(m: StructureMember) -> bool: return m.broken).map(func(m: StructureMember) -> String: return String(m.member_id).get_slice("/", 1))
+
+
+func _fire(from: Vector3, to: Vector3) -> void:
+	var t: RevolverTuning = load("res://config/revolver.tres")
+	ballistics.fire(from, (to - from).normalized(), t.muzzle_velocity, t.bullet_mass, t.bullet_diameter)
+	await physics_frames(6)
+
+
+## A plank wall for the hung things, its face at z -10.
+func _wall() -> void:
+	var wall := Structure.new()
+	wall.structure_id = &"hotel_wall"
+	world.add_child(wall)
+	for i in 9:
+		wall.add_member("stud%d" % i, &"stud", &"framing", Vector3(0.05, 4.0, 0.1), Vector3(-8.0 + 2.0 * i, 2.0, -10.07))
+	for i in 26:
+		wall.add_member("board%d" % i, &"board", &"framing", Vector3(17.0, 0.15, 0.02), Vector3(0, 0.075 + 0.15 * i, -10.01))
+	wall.infer_supports()
+
+
+func test_each_loads_as_its_own_kit_drawn_from_its_model() -> void:
+	for id: StringName in FLOOR + WALL + METAL + GLASS + HUNG_GLASS:
+		var def := PropKit.definition(id)
+		check(not def.is_empty() and def.id == String(id) and bool(def.get("in_game", false)), "%s: its own kit file, in the game" % id)
+		for ext in ["albedo", "orm"]:
+			var imp := FileAccess.get_file_as_string("res://assets/props/models/%s_%s.png.import" % [id, ext])
+			check(imp.contains("compress/mode=2") and imp.contains("mipmaps/generate=true"), "%s_%s: VRAM-compressed with mipmaps" % [id, ext])
+		check(FileAccess.get_file_as_bytes("res://assets/props/models/%s.glb" % id).size() < 1_000_000, "%s.glb: geometry only (its maps outside it)" % id)
+		check(PropModels.pbr(String(id)).albedo_texture != null, "%s: its albedo on its look" % id)
+		check(PropModels.pbr(String(id)).albedo_texture.get_width() <= 1024, "%s: its maps small enough for the valley's memory" % id)
+		if def.kind != "members":
+			for part: String in def.looks:
+				check(PropKit.model_part(String(id), part) != null, "%s: its part %s is in the model" % [id, part])
+			continue
+		for spec: Dictionary in def.members:
+			check(spec.has("role"), "%s/%s: a role for mending" % [id, spec.id])
+			var draw: Dictionary = spec.get("draw", {})
+			if draw.get("shape", "") != "mesh":
+				continue
+			var part := PropKit.model_part(String(draw.model), String(draw.part))
+			check(part != null, "%s/%s: its part is in the model" % [id, spec.id])
+			for d: Dictionary in spec.get("dress", []):
+				check(PropKit.model_part(String(d.draw.model), String(d.draw.part)) != null, "%s/%s: its dress %s is in the model" % [id, spec.id, d.draw.part])
+			if part == null or "%s/%s" % [id, spec.id] in OWN_BOX:
+				continue
+			var box := AABB(PropKit.vec(spec.at) - PropKit.vec(spec.size) * 0.5, PropKit.vec(spec.size))
+			var got := part.get_aabb()
+			check((box.end - got.end).length() < 0.005 and (box.position - got.position).length() < 0.05, "%s/%s: the part fills its member's box" % [id, spec.id])
+
+
+func test_they_stand_and_hang() -> void:
+	var x := -50.0
+	for id: StringName in FLOOR:
+		var p := await _place(id, Vector3(x, 0, 0))
+		x += 3.0
+		await physics_frames(20)
+		var fell := p.settle()
+		print("  %s: %d members, %.1f kg, %d batches" % [id, p.member_count(), p.mass(), p.batch_count()])
+		check(fell.is_empty() and not p.loose and _broken(p).is_empty(), "%s stands (%s)" % [id, fell])
+	_wall()
+	x = -6.0
+	for id: StringName in WALL:
+		var p := await _place(id, Vector3(x, 1.8, -10.0))
+		x += 3.0
+		check(p.hung() and not p.loose, "%s hangs on its nails" % id)
+	for id: StringName in HUNG_GLASS:
+		var g := PropKit.make(id) as GlassProp
+		world.add_child(g)
+		var nail := PropKit.vec(g.definition.hangs.nails[0])
+		g.global_position = Vector3(x, 1.7, -10.0 - nail.z + 0.01)
+		await physics_frames(40)
+		check(not g.broken and is_equal_approx(g.body.global_position.y, g.global_position.y), "%s hangs on its nail" % id)
+
+
+## A ball through a board of each piece from its front: it holes or breaks that board, never the whole piece.
+func test_one_ball_breaks_a_board_not_the_piece() -> void:
+	var x := -40.0
+	var aim := {&"ore_cabinet": "apron_0", &"parlour_mantel": "frieze", &"square_piano": "fallboard", &"dining_chair": "seat_rail_left", &"china_cabinet": "drawer",
+			&"tall_clock": "jamb_0", &"bedside_cabinet": "door", &"hotel_screen": "post_13", &"hotel_trunk": "board_1", &"copper_bath": "field_0_1", &"polish_box": "flap",
+			&"hotel_safe": "door"}
+	for id: StringName in aim:
+		var p := await _place(id, Vector3(x, 0, 6.0))
+		x += 4.0
+		var m := _m(p, aim[id])
+		await _fire(m.global_position + Vector3(0, 0.01, 3.0), m.global_position + Vector3(0, 0.01, 0))
+		WoodFracture.finish()
+		await physics_frames(10)
+		var hit := p.get_members().filter(func(m: StructureMember) -> bool: return m.broken or not m.holes.is_empty() or m.voxels != null).size()
+		var broken := _broken(p)
+		print("  %s shot: %d members hit, broken %s, loose %s" % [id, hit, broken, p.loose])
+		check(hit >= 1, "%s: the ball holes %s" % [id, aim[id]])
+		check(not p.loose and broken.size() <= 4, "%s: one ball breaks a board or two, not the piece" % id)
+
+
+func test_the_clocks_keep_the_towns_time() -> void:
+	for id: StringName in [&"mantel_clock", &"tall_clock"]:
+		var p := await _place(id, Vector3(0, 0, 3.0 if id == &"tall_clock" else 0.0))
+		var clocks := p.find_children("*", "WallClock", true, false)
+		check_eq(clocks.size(), 1, "%s: its works" % id)
+		if clocks.is_empty():
+			continue
+		var c := clocks[0] as WallClock
+		c.show_time(4.5)
+		check_near(c.shown_angles().x, 135.0, 0.5, "%s: half past four, the hour hand" % id)
+		check_near(c.shown_angles().y, 180.0, 0.5, "%s: and the minute hand" % id)
+		var centre := PropKit.vec(p.definition.clock.centre)
+		var hand := PropKit.model_part(String(id), "Minute").get_aabb()
+		check(absf(hand.position.y - centre.y) < 0.03 and hand.end.y > centre.y + 0.03, "%s: the minute hand turns about the dial's middle" % id)
+
+
+func test_the_bath_holds_water_and_leaks_when_holed() -> void:
+	var p := await _place(&"copper_bath")
+	var c := p.contents
+	check(c != null and c.liquid == &"water", "the bath holds water")
+	if c == null:
+		return
+	check_near(c.litres, 150.0, 1.0, "as filled")
+	check(c.capacity > c.litres, "room to the brim (%.0f l)" % c.capacity)
+	var at := _m(p, "field_0_1").global_position
+	at.y = 0.12
+	await _fire(at + Vector3(0, 0, 2.0), at)
+	var before := c.litres
+	await physics_frames(60)
+	print("  the bath shot low: %d leaks, %.2f l run out" % [c.leaks.size(), before - c.litres])
+	check(c.leaks.size() >= 1 and c.litres < before, "a hole low in it leaks")
+
+
+func test_glass_shatters_and_silver_does_not() -> void:
+	var x := -20.0
+	for id: StringName in GLASS + METAL:
+		var p := PropKit.make(id) as GlassProp
+		check(p != null and (p is LooseProp) == (id in METAL), "%s: the kind it should be" % id)
+		if p == null:
+			continue
+		world.add_child(p)
+		p.global_position = Vector3(x, 0.02, 3.0)
+		x += 1.5
+		await physics_frames(40)
+		check(not p.broken and absf(p.body.global_position.y) < 0.1, "%s lies where it's put" % id)
+		var hit := PropKit.vec(p.definition.hit.at) if p.definition.has("hit") else Vector3.UP * PropKit.vec(p.definition.size).y * 0.5
+		await _fire(p.body.global_transform * hit + Vector3(0, 0, 2.0), p.body.global_transform * hit)
+		check(p.broken == (id in GLASS), "%s: %s" % [id, "a ball shatters it" if id in GLASS else "a ball knocks it, no more"])
+
+
+func test_a_man_in_the_dining_chair_and_dropped_on_it() -> void:
+	var c := await _place(&"dining_chair", Vector3(0, 0, 3.0))
+	var sitter := HumanBody.new()
+	world.add_child(sitter)
+	sitter.set_pose(&"sit_back")
+	await physics_frames(10)
+	check(c.sit(sitter), "a man sits in the dining chair")
+	await physics_frames(60)
+	check(not c.loose and _broken(c).is_empty(), "it holds him")
+	c.leave()
+	sitter.queue_free()
+	c.queue_free()
+	await physics_frames(2)
+	var kicked := await _place(&"dining_chair", Vector3(6.0, 0, 3.0))
+	var leg := _m(kicked, "foreleg_left")
+	var kick := kicked.take_blow(leg, leg.global_position + Vector3(0, 0, 0.03), Vector3(0, 0, -48.0))
+	await physics_frames(60)
+	print("  kicked at a foreleg (48 N·s): %s, broken %s, loose %s" % [kick, _broken(kicked), kicked.loose])
+	check(kick != &"", "a boot moves it or breaks the leg")
+	for speed: float in [3.0, 6.0]:
+		var here := Node3D.new()
+		world.add_child(here)
+		var p := PropKit.spawn(&"dining_chair")
+		here.add_child(p)
+		p.global_position = Vector3(-6.0, 0, 6.0)
+		await physics_frames(5)
+		var man := HumanBody.new()
+		man.rng_seed = 7
+		here.add_child(man)
+		man.global_transform = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(-6.0, 3, 6.0))
+		await physics_frames(1)
+		var pelvis := (man.parts[&"pelvis"] as Node3D).global_position
+		man.global_position += Vector3(-6.0 - pelvis.x, 0.95 - pelvis.y, 6.0 - pelvis.z)
+		man.go_limp()
+		for rb: Variant in man.parts.values():
+			(rb as RigidBody3D).linear_velocity = Vector3(0.0, -speed, 0.0)
+		await physics_frames(150)
+		WoodFracture.finish()
+		var broke := _broken(p)
+		print("  a man onto the dining chair at %.0f m/s: broke %s, went over %s" % [speed, broke, p.loose])
+		if speed > 5.0:
+			check(p.loose or not broke.is_empty(), "thrown down on it, it goes over or breaks")
+		here.queue_free()
+		await physics_frames(2)
+
+
+## Every extra is in the plan, and every entry of the dressing (built or waiting) is a kit of its own at a place inside the building.
+func test_the_plan_and_the_dressing_name_them() -> void:
+	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/props/building_plans/hotel.json"))
+	var planned := {}
+	for room: Dictionary in plan.rooms:
+		for p: Dictionary in room.props:
+			planned[StringName(p.get("kit", ""))] = true
+	for id: StringName in FLOOR + WALL + METAL + GLASS + HUNG_GLASS:
+		check(planned.has(id), "%s is in the hotel's plan" % id)
+	var dressing: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://config/buildings/hotel.json")).dressing
+	var ids := {}
+	for list: Variant in dressing.batches.values() + dressing.get("waiting", {}).values():
+		if not list is Array:
+			continue
+		for e: Dictionary in PropDressing.expand(list):
+			check(not ids.has(e.id), "%s: one place an id" % e.id)
+			ids[e.id] = true
+			check(not PropKit.definition(StringName(e.kit)).is_empty(), "%s: %s is in the kit" % [e.id, e.kit])

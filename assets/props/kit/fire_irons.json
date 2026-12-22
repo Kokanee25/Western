@@ -1,0 +1,32 @@
+{
+  "_doc": "Shovel, tongs and poker on a brass stand, 58 cm high. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day13), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "fire_irons",
+  "kind": "loose",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "model": "glb:fire_irons",
+  "looks": {
+    "foot": "pbr:fire_irons",
+    "standard": "pbr:fire_irons",
+    "rest": "pbr:fire_irons",
+    "shovel": "pbr:fire_irons",
+    "tongs": "pbr:fire_irons",
+    "poker": "pbr:fire_irons"
+  },
+  "size": [
+    0.2032,
+    0.584,
+    0.2032
+  ],
+  "mass": 4.2,
+  "wall": 0.003,
+  "breaks_at": 4.0,
+  "shatters_kpa": 1000000000.0,
+  "dent": {
+    "radius": 0.03,
+    "shot": 0.004,
+    "kick": 0.006,
+    "fall": 0.003
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "_doc": "A brass kerosene bracket lamp, an opal fount and a silvered reflector, for the hotel's walls: hung on a nail, it falls when its boards go. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day23), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "bracket_lamp",
+  "kind": "shatters",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "model": "glb:bracket_lamp",
+  "looks": {
+    "plate": "pbr:bracket_lamp",
+    "arm": "pbr:bracket_lamp",
+    "reflector": "pbr:bracket_lamp",
+    "basket": "pbr:bracket_lamp",
+    "font": "pbr:bracket_lamp",
+    "burner": "pbr:bracket_lamp",
+    "wick": "pbr:bracket_lamp",
+    "chimney": "prop:chimney_glass"
+  },
+  "size": [
+    0.1778,
+    0.4185,
+    0.317
+  ],
+  "mass": 1.3,
+  "hit": {
+    "size": [
+      0.1778,
+      0.4185,
+      0.317
+    ],
+    "at": [
+      0.0,
+      0.2095,
+      0.0385
+    ]
+  },
+  "wall": 0.0015,
+  "glass": [
+    "chimney"
+  ],
+  "whole": [
+    [
+      "plate",
+      "arm",
+      "reflector",
+      "basket",
+      "font",
+      "burner",
+      "wick"
+    ]
+  ],
+  "shards": 10,
+  "piece_mass": 0.6,
+  "breaks_at": 1.5,
+  "shatters_kpa": 15,
+  "heat_seconds": 30,
+  "cut_area": 0.04,
+  "light_height": 0.224,
+  "contents": {
+    "liquid": "lamp_oil",
+    "litres": 0.25,
+    "flammable": true,
+    "colour": [
+      0.85,
+      0.75,
+      0.45
+    ]
+  },
+  "hangs": {
+    "nails": [
+      [
+        0.0,
+        0.2,
+        -0.11
+      ]
+    ]
+  }
+}

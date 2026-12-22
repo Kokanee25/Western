@@ -1,0 +1,39 @@
+{
+  "_doc": "A brass spittoon, 21 cm across, its funnel lifting out: beside the lobby's and the bar's seats. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day28), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "brass_spittoon",
+  "kind": "loose",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "model": "glb:brass_spittoon",
+  "looks": {
+    "bowl": "pbr:brass_spittoon",
+    "funnel": "pbr:brass_spittoon"
+  },
+  "size": [
+    0.2095,
+    0.1524,
+    0.2084
+  ],
+  "mass": 1.4,
+  "wall": 0.003,
+  "breaks_at": 4.0,
+  "shatters_kpa": 1000000000.0,
+  "dent": {
+    "radius": 0.03,
+    "shot": 0.004,
+    "kick": 0.006,
+    "fall": 0.003
+  },
+  "contents": {
+    "liquid": "spit",
+    "litres": 0.25,
+    "level": 0.4,
+    "colour": [
+      0.22,
+      0.15,
+      0.07
+    ]
+  },
+  "spills_below": 0.3
+}

@@ -1,0 +1,616 @@
+{
+  "_doc": "The dining room's china cabinet, 7 ft 3 in high: two glazed doors over a drawer, five shelves. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day15), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "china_cabinet",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "wood": "walnut",
+  "look": "pbr:china_cabinet",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "back",
+      "kind": "furniture_frame",
+      "role": "panel",
+      "size": [
+        0.947,
+        1.914,
+        0.019
+      ],
+      "at": [
+        0.0,
+        1.084,
+        -0.177
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "china_cabinet",
+        "part": "back"
+      }
+    },
+    {
+      "id": "side_1",
+      "kind": "furniture_frame",
+      "role": "panel",
+      "size": [
+        0.0395,
+        1.946,
+        0.338
+      ],
+      "at": [
+        -0.4717,
+        1.05,
+        -0.021
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "china_cabinet",
+        "part": "side_1"
+      }
+    },
+    {
+      "id": "pier_1",
+      "kind": "furniture_frame",
+      "role": "post",
+      "size": [
+        0.086,
+        1.786,
+        0.088
+      ],
+      "at": [
+        -0.461,
+        1.103,
+        0.16
+      ],
+      "solid": 0.78,
+      "draw": {
+        "shape": "mesh",
+        "model": "china_cabinet",
+        "part": "pier_1"
+      }
+    },
+    {
+      "id": "door_1",
+      "kind": "furniture_frame",
+      "role": "frame",
+      "size": [
+        0.055,
+        1.646,
+        0.0365
+      ],
+      "at": [
+        -0.3895,
+        1.121,
+        0.1473
+      ],
+      "solid": 0.4,
+      "draw": {
+        "shape": "mesh",
+        "model": "china_cabinet",
+        "part": "door_1"
+      },
+      "dress": [
+        {
+          "look": "pbr:china_cabinet",
+          "draw": {
+            "shape": "mesh",
+            "model": "china_cabinet",
+            "part": "bar_0_0"
+          }
+        },
+        {
+          "look": "pbr:china_cabinet",
+          "draw": {
+            "shape": "mesh",
+            "model": "china_cabinet",
+            "part": "bar_0_1"
+          }
+        },
+        {
+          "look": "pbr:china_cabinet",
+          "draw": {
+            "shape": "mesh",
+            "model": "china_cabinet",
+            "part": "bar_0_2"
+          }
+        },
+        {
+          "look": "pbr:china_cabinet",
+          "draw": {
+            "shape": "mesh",
+            "model": "china_cabinet",
+            "part": "knob_0"
+          }
+        },
+        {
+          "look": "pbr:china_cabinet",
+          "draw": {
+            "shape": "mesh",
+            "model": "china_cabinet",
+            "part": "hinges_0"
+          }
+        },
+        {
+          "look": "pbr:china_cabinet",
+          "draw": {
+            "shape": "mesh",
+            "model": "china_cabinet",
+            "part": "rosette_0_0"
+          }
+        },
+        {
+          "look": "pbr:china_cabinet",
+          "draw": {
+            "shape": "mesh",
+            "model": "china_cabinet",
+            "part": "rosette_0_1"
+          }
+        },
+        {
+          "look": "pbr:china_cabinet",
+          "draw": {
+            "shape": "mesh",
+            "model": "china_cabinet",
+            "part": "finial_0"
+          }
+        },
+        {
+          "look": "pbr:china_cabinet",
+          "draw": {
+            "shape": "mesh",
+            "model": "china_cabinet",
+            "part": "escutcheon_0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "inner_stile_1",
+      "kind": "furniture_frame",
+      "role": "frame",
+      "size": [
+        0.055,
+        1.646,
+        0.0365
+      ],
+      "at": [
+        -0.0305,
+        1.121,
+        0.1473
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "china_cabinet",
+        "part": "inner_stile_1"
+      }
+    },
+    {
+      "id": "pane_0_0",
+      "kind": "glass",
+      "role": "glass",
+      "size": [
+        0.307,
+        0.732,
+        0.006
+      ],
+      "at": [
+        -0.21,
+        0.731,
+        0.144
+      ],
+      "wood": "glass",
+      "look": "glass:pane",
+      "draw": {
+        "shape": "mesh",
+        "model": "china_cabinet",
+        "part": "pane_0_0"
+      }
+    },
+    {
+      "id": "pane_0_1",
+      "kind": "glass",
+      "role": "glass",
+      "size": [
+        0.307,
+        0.746,
+        0.006
+      ],
+      "at": [
+        -0.21,
+        1.508,
+        0.144
+      ],
+      "wood": "glass",
+      "look": "glass:pane",
+      "draw": {
+        "shape": "mesh",
+        "model": "china_cabinet",
+        "part": "pane_0_1"
+      }
+    },
+    {
+      "id": "side_2",
+      "kind": "furniture_frame",
+      "role": "panel",
+      "size": [
+        0.0395,
+        1.946,
+        0.338
+      ],
+      "at": [
+        0.4717,
+        1.05,
+        -0.021
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "china_cabinet",
+        "part": "side_2"
+      }
+    },
+    {
+      "id": "pier_2",
+      "kind": "furniture_frame",
+      "role": "post",
+      "size": [
+        0.086,
+        1.786,
+        0.088
+      ],
+      "at": [
+        0.461,
+        1.103,
+        0.16
+      ],
+      "solid": 0.78,
+      "draw": {
+        "shape": "mesh",
+        "model": "china_cabinet",
+        "part": "pier_2"
+      }
+    },
+    {
+      "id": "door_2",
+      "kind": "furniture_frame",
+      "role": "frame",
+      "size": [
+        0.055,
+        1.646,
+        0.0365
+      ],
+      "at": [
+        0.3895,
+        1.121,
+        0.1473
+      ],
+      "solid": 0.4,
+      "draw": {
+        "shape": "mesh",
+        "model": "china_cabinet",
+        "part": "door_2"
+      },
+      "dress": [
+        {
+          "look": "pbr:china_cabinet",
+          "draw": {
+            "shape": "mesh",
+            "model": "china_cabinet",
+            "part": "bar_1_0"
+          }
+        },
+        {
+          "look": "pbr:china_cabinet",
+          "draw": {
+            "shape": "mesh",
+            "model": "china_cabinet",
+            "part": "bar_1_1"
+          }
+        },
+        {
+          "look": "pbr:china_cabinet",
+          "draw": {
+            "shape": "mesh",
+            "model": "china_cabinet",
+            "part": "bar_1_2"
+          }
+        },
+        {
+          "look": "pbr:china_cabinet",
+          "draw": {
+            "shape": "mesh",
+            "model": "china_cabinet",
+            "part": "knob_1"
+          }
+        },
+        {
+          "look": "pbr:china_cabinet",
+          "draw": {
+            "shape": "mesh",
+            "model": "china_cabinet",
+            "part": "hinges_1"
+          }
+        },
+        {
+          "look": "pbr:china_cabinet",
+          "draw": {
+            "shape": "mesh",
+            "model": "china_cabinet",
+            "part": "rosette_1_0"
+          }
+        },
+        {
+          "look": "pbr:china_cabinet",
+          "draw": {
+            "shape": "mesh",
+            "model": "china_cabinet",
+            "part": "rosette_1_1"
+          }
+        },
+        {
+          "look": "pbr:china_cabinet",
+          "draw": {
+            "shape": "mesh",
+            "model": "china_cabinet",
+            "part": "finial_1"
+          }
+        },
+        {
+          "look": "pbr:china_cabinet",
+          "draw": {
+            "shape": "mesh",
+            "model": "china_cabinet",
+            "part": "escutcheon_1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "inner_stile_2",
+      "kind": "furniture_frame",
+      "role": "frame",
+      "size": [
+        0.055,
+        1.646,
+        0.0365
+      ],
+      "at": [
+        0.0305,
+        1.121,
+        0.1473
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "china_cabinet",
+        "part": "inner_stile_2"
+      }
+    },
+    {
+      "id": "pane_1_0",
+      "kind": "glass",
+      "role": "glass",
+      "size": [
+        0.307,
+        0.732,
+        0.006
+      ],
+      "at": [
+        0.21,
+        0.731,
+        0.144
+      ],
+      "wood": "glass",
+      "look": "glass:pane",
+      "draw": {
+        "shape": "mesh",
+        "model": "china_cabinet",
+        "part": "pane_1_0"
+      }
+    },
+    {
+      "id": "pane_1_1",
+      "kind": "glass",
+      "role": "glass",
+      "size": [
+        0.307,
+        0.746,
+        0.006
+      ],
+      "at": [
+        0.21,
+        1.508,
+        0.144
+      ],
+      "wood": "glass",
+      "look": "glass:pane",
+      "draw": {
+        "shape": "mesh",
+        "model": "china_cabinet",
+        "part": "pane_1_1"
+      }
+    },
+    {
+      "id": "base",
+      "kind": "post",
+      "role": "base",
+      "size": [
+        1.025,
+        0.2935,
+        0.394
+      ],
+      "at": [
+        0.0,
+        0.1468,
+        0.0
+      ],
+      "solid": 0.46,
+      "draw": {
+        "shape": "mesh",
+        "model": "china_cabinet",
+        "part": "base"
+      }
+    },
+    {
+      "id": "drawer",
+      "kind": "furniture_frame",
+      "role": "panel",
+      "size": [
+        0.891,
+        0.147,
+        0.3385
+      ],
+      "at": [
+        0.0,
+        0.185,
+        0.0017
+      ],
+      "solid": 0.26,
+      "draw": {
+        "shape": "mesh",
+        "model": "china_cabinet",
+        "part": "drawer"
+      },
+      "dress": [
+        {
+          "look": "pbr:china_cabinet",
+          "draw": {
+            "shape": "mesh",
+            "model": "china_cabinet",
+            "part": "pull_1"
+          }
+        },
+        {
+          "look": "pbr:china_cabinet",
+          "draw": {
+            "shape": "mesh",
+            "model": "china_cabinet",
+            "part": "pull_3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shelf_0",
+      "kind": "furniture_top",
+      "role": "rail",
+      "size": [
+        0.907,
+        0.027,
+        0.292
+      ],
+      "at": [
+        0.0,
+        0.547,
+        -0.0205
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "china_cabinet",
+        "part": "shelf_0"
+      }
+    },
+    {
+      "id": "shelf_1",
+      "kind": "furniture_top",
+      "role": "rail",
+      "size": [
+        0.907,
+        0.027,
+        0.292
+      ],
+      "at": [
+        0.0,
+        0.825,
+        -0.0205
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "china_cabinet",
+        "part": "shelf_1"
+      }
+    },
+    {
+      "id": "shelf_2",
+      "kind": "furniture_top",
+      "role": "rail",
+      "size": [
+        0.907,
+        0.027,
+        0.292
+      ],
+      "at": [
+        0.0,
+        1.103,
+        -0.0205
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "china_cabinet",
+        "part": "shelf_2"
+      }
+    },
+    {
+      "id": "shelf_3",
+      "kind": "furniture_top",
+      "role": "rail",
+      "size": [
+        0.907,
+        0.027,
+        0.292
+      ],
+      "at": [
+        0.0,
+        1.381,
+        -0.0205
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "china_cabinet",
+        "part": "shelf_3"
+      }
+    },
+    {
+      "id": "shelf_4",
+      "kind": "furniture_top",
+      "role": "rail",
+      "size": [
+        0.907,
+        0.027,
+        0.292
+      ],
+      "at": [
+        0.0,
+        1.659,
+        -0.0205
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "china_cabinet",
+        "part": "shelf_4"
+      }
+    },
+    {
+      "id": "cornice",
+      "kind": "furniture_top",
+      "role": "top",
+      "size": [
+        1.067,
+        0.2595,
+        0.41
+      ],
+      "at": [
+        0.0,
+        2.0803,
+        0.0
+      ],
+      "solid": 0.57,
+      "draw": {
+        "shape": "mesh",
+        "model": "china_cabinet",
+        "part": "cornice"
+      }
+    }
+  ]
+}

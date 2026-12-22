@@ -49,6 +49,10 @@ class BuildingPlanTest(unittest.TestCase):
         for d in days:
             self.assertLessEqual(d["units"], bp.DAY_UNITS)
 
+    def test_a_fix_is_on_the_plan_but_in_no_day(self):
+        fixes = {p["kit"] for r in self.plan["rooms"] for p in r["props"] if p.get("fix") and p["kit"] not in self.kits}
+        self.assertFalse(fixes & set(bp._new_props(self.plan, self.kits)))
+
     def test_quirks_are_checked(self):
         plan = copy.deepcopy(self.plan)
         self.assertEqual(bp.check(plan, self.kits), [])

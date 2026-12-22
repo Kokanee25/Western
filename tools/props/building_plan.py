@@ -30,7 +30,8 @@ the front-left corner, +z into the building, as the specs' `rect`s):
   lighting {..notes the audit adds}, sources {key: {title, date, url, what}},
   quirks [{name, room, what, who, meets, lines [..], fixed}] (#2048: three to six, optional).
 A prop's `kit` names the kit file it is (existing) or will be (new): `status` is worked out, never written; `part`
-instead names a game part that isn't a kit file (a street's HitchingRail, WaterTrough, Horse; #2150).
+instead names a game part that isn't a kit file (a street's HitchingRail, WaterTrough, Horse; #2150). `fix: true`: made
+once, reviewed and sent back to ChatGPT with its own note, so it's on the plan but in no day's jobs (#2178).
 A plan's `kind` "street" (#2150) plans a street the same way: its stretches are the rooms, rects in world metres.
 """
 import argparse
@@ -438,7 +439,7 @@ def _new_props(plan, kits):
     out = {}
     for ri, r in enumerate(plan["rooms"]):
         for p in r.get("props", []):
-            if _status(p, kits)[0] != "new":
+            if _status(p, kits)[0] != "new" or p.get("fix"):  # `fix`: made once and sent back with its own note, not a new day's job
                 continue
             e = out.setdefault(p["kit"], {"p": p, "rooms": [], "qty": 0, "order": ri})
             e["rooms"].append(r["id"])

@@ -1,0 +1,69 @@
+{
+  "_doc": "A hearth rug, 42 x 59 in of pile, a bordered pattern, fringed at both ends. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day23), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "parlour_rug",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "wood": "canvas",
+  "look": "pbr:parlour_rug",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "pile",
+      "kind": "post",
+      "role": "sheet",
+      "size": [
+        1.067,
+        0.01,
+        1.51
+      ],
+      "at": [
+        0.0,
+        0.005,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "parlour_rug",
+        "part": "pile"
+      },
+      "dress": [
+        {
+          "look": "pbr:parlour_rug",
+          "draw": {
+            "shape": "mesh",
+            "model": "parlour_rug",
+            "part": "selvage_1"
+          }
+        },
+        {
+          "look": "pbr:parlour_rug",
+          "draw": {
+            "shape": "mesh",
+            "model": "parlour_rug",
+            "part": "fringe_1"
+          }
+        },
+        {
+          "look": "pbr:parlour_rug",
+          "draw": {
+            "shape": "mesh",
+            "model": "parlour_rug",
+            "part": "selvage_3"
+          }
+        },
+        {
+          "look": "pbr:parlour_rug",
+          "draw": {
+            "shape": "mesh",
+            "model": "parlour_rug",
+            "part": "fringe_3"
+          }
+        }
+      ]
+    }
+  ]
+}

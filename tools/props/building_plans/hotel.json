@@ -374,10 +374,13 @@
     },
     {
      "id": "spittoons",
-     "kit": "spittoon",
-     "job": "brass spittoons by the desk and the settees",
+     "kit": "brass_spittoon",
+     "job": "for the chewers",
      "qty": 3,
-     "place": "by the desk and the settees"
+     "place": "by the desk and the settees",
+     "source": [
+      "si_spittoon"
+     ]
     },
     {
      "id": "clock",
@@ -399,6 +402,118 @@
      "job": "a fern on its stand by the arch",
      "qty": 2,
      "place": "either side of the arch"
+    },
+    {
+     "id": "tariff",
+     "kit": "hotel_tariff",
+     "job": "the rates and rules every guest reads",
+     "qty": 1,
+     "place": "on the bar's wall by the desk",
+     "source": [
+      "palmer1873",
+      "rice1879"
+     ],
+     "at": [
+      17.61,
+      5.3
+     ],
+     "facing": 270
+    },
+    {
+     "id": "annunciator",
+     "kit": "service_annunciator",
+     "job": "the rooms' bell pulls: which room wants the maid",
+     "qty": 1,
+     "place": "on the office's partition behind the desk",
+     "source": [
+      "ostrander1882"
+     ],
+     "at": [
+      17.2,
+      3.08
+     ],
+     "facing": 0
+    },
+    {
+     "id": "ore_case",
+     "kit": "ore_cabinet",
+     "job": "the Baron's advertisement: ore from the district's mines",
+     "qty": 1,
+     "place": "in the open floor off the doors' way to the stair",
+     "source": [
+      "case1880"
+     ],
+     "at": [
+      11.5,
+      6.4
+     ],
+     "facing": 0
+    },
+    {
+     "id": "bag",
+     "kit": "gladstone_bag",
+     "job": "a guest's luggage waiting for the boy",
+     "qty": 1,
+     "place": "by the settee",
+     "source": [
+      "gladstone1880"
+     ],
+     "at": [
+      9.5,
+      5.4
+     ],
+     "facing": 90
+    },
+    {
+     "id": "hat_case",
+     "kit": "hat_case",
+     "job": "with the bag",
+     "qty": 1,
+     "place": "by the settee",
+     "source": [
+      "hatcase"
+     ],
+     "at": [
+      9.5,
+      7.42
+     ],
+     "facing": 90
+    },
+    {
+     "id": "room_keys",
+     "kit": "room_key",
+     "job": "the rooms' keys on their hooks",
+     "size_cm": [
+      5,
+      1,
+      18
+     ],
+     "material": "iron key, brass tag",
+     "finish": "stamped number",
+     "wear": "bright where thumbs rub",
+     "qty": 10,
+     "place": "on the key board behind the desk",
+     "facing": 90,
+     "source": [
+      "hotelkey"
+     ],
+     "seen_from": "0.3 to 3 m",
+     "class": "hand-held",
+     "members": [
+      {
+       "id": "key",
+       "grain": "none",
+       "material": "iron"
+      },
+      {
+       "id": "tag",
+       "grain": "none",
+       "material": "brass"
+      }
+     ],
+     "note": "Reviewed 2026-12-22: made as 7; the hotel has rooms 1-6 and 9-12, no 7 or 8.",
+     "chatgpt": "Your day 28 key is right but for its 7: the hotel has no room 7. Make the tag in ten numbers: 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, one shared key and link, tags as separate meshes tag_1 to tag_12, one atlas.",
+     "fix": true
     }
    ]
   },
@@ -471,6 +586,21 @@
      "job": "her chair",
      "qty": 1,
      "place": "at the desk"
+    },
+    {
+     "id": "iron_safe",
+     "kit": "hotel_safe",
+     "job": "the house's money and the guests' valuables",
+     "qty": 1,
+     "place": "in the front corner behind the desk",
+     "source": [
+      "butler1886"
+     ],
+     "at": [
+      15.15,
+      0.52
+     ],
+     "facing": 0
     }
    ]
   },
@@ -567,10 +697,13 @@
     },
     {
      "id": "spittoons",
-     "kit": "spittoon",
-     "job": "spittoons at the bar's foot",
+     "kit": "brass_spittoon",
+     "job": "for the bar's men",
      "qty": 3,
-     "place": "along the bar's foot"
+     "place": "along the bar's foot",
+     "source": [
+      "si_spittoon"
+     ]
     },
     {
      "id": "lamps",
@@ -789,17 +922,33 @@
     },
     {
      "id": "piano",
-     "kit": "upright_piano",
-     "job": "the piano (the brief's rosewood or walnut; the kit's walnut case)",
+     "kit": "square_piano",
+     "job": "the parlour's piano: a big old square one, freighted in second-hand",
      "qty": 1,
-     "place": "against the lobby wall"
+     "place": "against the back wall",
+     "source": [
+      "met_piano1853"
+     ],
+     "at": [
+      2.0,
+      7.91
+     ],
+     "facing": 180
     },
     {
      "id": "stool",
-     "kit": "piano_stool",
+     "kit": "hotel_piano_stool",
      "job": "its stool",
      "qty": 1,
-     "place": "at the piano"
+     "place": "at the piano",
+     "source": [
+      "stool1880"
+     ],
+     "at": [
+      2.0,
+      6.99
+     ],
+     "facing": 0
     },
     {
      "id": "chandelier_p",
@@ -820,10 +969,18 @@
     },
     {
      "id": "fern",
-     "kit": "flower_stand",
-     "job": "an aspidistra on its stand",
+     "kit": "parlour_palm",
+     "job": "the parlour's palm",
      "qty": 1,
-     "place": "in the corner by the window"
+     "place": "in the corner by the window",
+     "source": [
+      "met_stand1880"
+     ],
+     "at": [
+      8.35,
+      0.85
+     ],
+     "facing": 0
     },
     {
      "id": "pictures",
@@ -838,6 +995,157 @@
      "job": "the album on the centre table",
      "qty": 1,
      "place": "on the centre table"
+    },
+    {
+     "id": "mantel",
+     "kit": "parlour_mantel",
+     "job": "the room's centre: shut for the summer behind its iron front",
+     "qty": 1,
+     "place": "on the alley wall between its windows",
+     "source": [
+      "chaswilliams1880"
+     ],
+     "at": [
+      0.1,
+      5.6
+     ],
+     "facing": 90
+    },
+    {
+     "id": "mantel_clock",
+     "kit": "mantel_clock",
+     "job": "the time, for the ladies",
+     "qty": 1,
+     "place": "on the mantel's middle",
+     "source": [
+      "ingraham1881"
+     ],
+     "at": [
+      0.27,
+      5.6
+     ],
+     "facing": 90
+    },
+    {
+     "id": "bronzes",
+     "kit": "bronze_ornaments",
+     "job": "the pair on the mantel",
+     "qty": 2,
+     "place": "either end of the mantel",
+     "source": [
+      "ingraham1881"
+     ]
+    },
+    {
+     "id": "fire_screen",
+     "kit": "fire_screen",
+     "job": "hides the summer front",
+     "qty": 1,
+     "place": "before the mantel",
+     "source": [
+      "folding_guard"
+     ],
+     "at": [
+      0.6,
+      5.6
+     ],
+     "facing": 90
+    },
+    {
+     "id": "fire_irons",
+     "kit": "fire_irons",
+     "job": "for the winter's fire",
+     "qty": 1,
+     "place": "at the mantel's side",
+     "source": [
+      "lassetter1879"
+     ],
+     "at": [
+      0.42,
+      6.6
+     ],
+     "facing": 90
+    },
+    {
+     "id": "scuttle",
+     "kit": "coal_scuttle",
+     "job": "the coal, half full since April",
+     "qty": 1,
+     "place": "at the mantel's other side",
+     "source": [
+      "scuttle1880"
+     ],
+     "at": [
+      0.5,
+      4.5
+     ],
+     "facing": 90
+    },
+    {
+     "id": "hearth_rug",
+     "kit": "parlour_rug",
+     "job": "before the mantel",
+     "qty": 1,
+     "place": "before the mantel",
+     "source": [
+      "met_rug"
+     ],
+     "at": [
+      1.4,
+      5.6
+     ],
+     "facing": 0
+    },
+    {
+     "id": "tea",
+     "kit": "silver_tea_service",
+     "job": "tea for the ladies and for whoever the Baron wants charmed",
+     "qty": 1,
+     "place": "on the centre table",
+     "source": [
+      "meriden1883"
+     ],
+     "at": [
+      4.59,
+      4.31
+     ],
+     "facing": 0
+    },
+    {
+     "id": "flowers",
+     "kit": "floral_centrepiece",
+     "job": "the house's one vase of flowers",
+     "size_cm": [
+      25,
+      25,
+      49
+     ],
+     "material": "a silver-plated vase, late-June garden flowers",
+     "finish": "chased plate; petals and leaves matt, thin",
+     "wear": "plate rubbed at the foot; a petal or two dropped",
+     "qty": 1,
+     "place": "on the piano",
+     "facing": 180,
+     "source": [
+      "mappin1881"
+     ],
+     "seen_from": "0.5 to 6 m",
+     "class": "counter-top",
+     "members": [
+      {
+       "id": "vase",
+       "grain": "none",
+       "material": "plated metal"
+      },
+      {
+       "id": "sprigs",
+       "grain": "none",
+       "material": "stems, leaves, petals"
+      }
+     ],
+     "note": "Reviewed 2026-12-22: the tulips are faceted and papery, and tulips are over by late June.",
+     "chatgpt": "Your day 16 vase is right: keep it. Redo the flowers: it is late June in Utah, so roses, larkspur and sweet peas from a garden instead of tulips; curved petals with thickness at the edge, no flat facets at 1 m.",
+     "fix": true
     }
    ]
   },
@@ -936,10 +1244,14 @@
     },
     {
      "id": "chairs",
-     "kit": "bentwood_chair",
-     "job": "dining chairs (Thonet's No. 14 until a walnut dining chair is sourced; Mason 1881's oak cane-seat chairs are the period's)",
+     "kit": "dining_chair",
+     "job": "a chair to each place",
      "qty": 36,
-     "place": "six round each table"
+     "place": "six round each table",
+     "source": [
+      "wanamaker1887",
+      "si_chair"
+     ]
     },
     {
      "id": "sideboards",
@@ -1024,6 +1336,183 @@
      "job": "the clock that rings supper at six",
      "qty": 1,
      "place": "over the serving pantry's swing doors"
+    },
+    {
+     "id": "castors",
+     "kit": "silver_castor",
+     "job": "vinegar, oil, mustard, pepper, cayenne",
+     "qty": 6,
+     "place": "in the middle of each table",
+     "source": [
+      "meriden1883"
+     ]
+    },
+    {
+     "id": "compotes",
+     "kit": "fruit_compote",
+     "job": "apples and pears",
+     "qty": 3,
+     "place": "on every other table",
+     "source": [
+      "met_compote"
+     ]
+    },
+    {
+     "id": "napkins",
+     "kit": "napkin_ring",
+     "job": "the regulars' napkins in their rings",
+     "qty": 36,
+     "place": "by each cover",
+     "source": [
+      "rings1880"
+     ]
+    },
+    {
+     "id": "goblets",
+     "kit": "wine_goblet",
+     "job": "for the wine and the ice water",
+     "qty": 36,
+     "place": "by each cover",
+     "source": [
+      "met_goblet"
+     ]
+    },
+    {
+     "id": "tureen",
+     "kit": "silver_soup_tureen",
+     "job": "the soup",
+     "qty": 1,
+     "place": "on the first sideboard",
+     "source": [
+      "met_tureen"
+     ],
+     "at": [
+      0.42,
+      11.65
+     ],
+     "facing": 90
+    },
+    {
+     "id": "dish",
+     "kit": "covered_dish",
+     "job": "the roast, covered",
+     "qty": 1,
+     "place": "on the first sideboard",
+     "source": [
+      "mappin1881"
+     ],
+     "at": [
+      0.42,
+      12.2
+     ],
+     "facing": 90
+    },
+    {
+     "id": "ice_water",
+     "kit": "ice_pitcher",
+     "job": "ice water: the hotel's boast in July",
+     "qty": 1,
+     "place": "on the second sideboard",
+     "source": [
+      "si_icepitcher"
+     ],
+     "at": [
+      9.4,
+      12.0
+     ],
+     "facing": 270
+    },
+    {
+     "id": "cake",
+     "kit": "cake_stand",
+     "job": "the day's cake",
+     "qty": 1,
+     "place": "on the second sideboard",
+     "source": [
+      "mappin1881"
+     ],
+     "at": [
+      9.4,
+      11.55
+     ],
+     "facing": 270
+    },
+    {
+     "id": "cooler",
+     "kit": "wine_cooler",
+     "job": "the Baron's champagne on the cellar's ice",
+     "qty": 1,
+     "place": "on the second sideboard",
+     "source": [
+      "met_cooler"
+     ],
+     "at": [
+      9.4,
+      12.4
+     ],
+     "facing": 270
+    },
+    {
+     "id": "china",
+     "kit": "china_cabinet",
+     "job": "the good china, locked",
+     "qty": 1,
+     "place": "against the stair hall's wall",
+     "source": [
+      "dbhpower",
+      "wanamaker1887"
+     ],
+     "at": [
+      9.48,
+      13.9
+     ],
+     "facing": 270
+    },
+    {
+     "id": "china_stock",
+     "kit": "porcelain_group",
+     "job": "the good china itself",
+     "qty": 6,
+     "place": "on the china cabinet's shelves",
+     "source": [
+      "wanamaker1887"
+     ]
+    },
+    {
+     "id": "candelabra",
+     "kit": "candelabrum",
+     "job": "candlelight for the Baron's table",
+     "size_cm": [
+      37,
+      16,
+      56
+     ],
+     "material": "silver plate; three wax tapers",
+     "finish": "bright plate gone soft; ivory wax",
+     "wear": "wax runs on the drip pans, tarnish in the scrolls",
+     "qty": 2,
+     "place": "on the first sideboard's ends",
+     "facing": 90,
+     "source": [
+      "met_candelabrum"
+     ],
+     "seen_from": "0.5 to 6 m",
+     "class": "counter-top",
+     "members": [
+      {
+       "id": "stem",
+       "grain": "none",
+       "material": "plated metal"
+      },
+      {
+       "id": "tapers",
+       "grain": "none",
+       "material": "wax, a burnt wick each"
+      }
+     ],
+     "note": "Reviewed 2026-12-22: three empty sockets, so it can't be lit or read as in use.",
+     "chatgpt": "Your day 26 candelabrum is right: keep it. Add three wax tapers as separate pieces (taper_1, taper_2, taper_3; about 2.2 cm across, burnt to 15, 17 and 16 cm) each with a short black wick, and wax runs on the pans. No flame. Give each wick tip's height in the README.",
+     "fix": true
     }
    ]
   },
@@ -1107,6 +1596,41 @@
      "job": "a spittoon at the stair's foot",
      "qty": 1,
      "place": "beside the east newel"
+    },
+    {
+     "id": "tall_clock",
+     "kit": "tall_clock",
+     "job": "strikes the hours for the whole house",
+     "qty": 1,
+     "place": "against the dining room's wall under the stair's return",
+     "source": [
+      "met_clock"
+     ],
+     "at": [
+      9.96,
+      11.4
+     ],
+     "facing": 90
+    },
+    {
+     "id": "runner",
+     "kit": "stair_runner_step",
+     "job": "the grand stair's red runner (CANON H13), a step at a time so each goes with its tread",
+     "qty": 12,
+     "place": "up the centre flight",
+     "source": [
+      "rods"
+     ]
+    },
+    {
+     "id": "brackets",
+     "kit": "bracket_lamp",
+     "job": "the public rooms' wall lamps, in place of the plain reflector lamps: here, the lobby, the parlour, the dining room, the hall upstairs, the gallery and the suite",
+     "qty": 9,
+     "place": "at the spec's own lamp places (make_spec.py `lamps.kit`)",
+     "source": [
+      "bracketlamp"
+     ]
     }
    ]
   },
@@ -1267,6 +1791,47 @@
      "job": "a chair outside the suite (the Baron's man sits there, U4)",
      "qty": 1,
      "place": "by the suite's door"
+    },
+    {
+     "id": "door_plates",
+     "kit": "door_furniture",
+     "job": "the guest doors' plates and knobs",
+     "qty": 10,
+     "place": "on each guest door (the doors' own hardware: placed when a door takes it)",
+     "source": [
+      "russell1870"
+     ]
+    },
+    {
+     "id": "door_numbers",
+     "kit": "door_number",
+     "job": "each guest room's number",
+     "size_cm": [
+      8,
+      1,
+      6
+     ],
+     "material": "white enamel oval in a brass bezel",
+     "finish": "black numeral, gloss enamel",
+     "wear": "a chip at a screw, brass dulled",
+     "qty": 10,
+     "place": "on each guest door at eye height",
+     "facing": 0,
+     "source": [
+      "doornumber"
+     ],
+     "seen_from": "0.4 to 4 m",
+     "class": "hand-held",
+     "members": [
+      {
+       "id": "plate",
+       "grain": "none",
+       "material": "enamelled iron, brass"
+      }
+     ],
+     "note": "Reviewed 2026-12-22: made as 7; the hotel has rooms 1-6 and 9-12, no 7 or 8.",
+     "chatgpt": "Your day 28 door number is right but for its 7: the hotel has no room 7. Make ten: 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, one shared cartouche and one atlas for all, the numerals as separate meshes numeral_1 to numeral_12.",
+     "fix": true
     }
    ]
   },
@@ -1804,10 +2369,13 @@
     },
     {
      "id": "pot",
-     "kit": "chamber_pot",
-     "job": "the chamber pot",
+     "kit": "hotel_chamber_pot",
+     "job": "under the bed",
      "qty": 1,
-     "place": "under the bed"
+     "place": "under the bed",
+     "source": [
+      "met_pot"
+     ]
     },
     {
      "id": "chair",
@@ -1818,10 +2386,18 @@
     },
     {
      "id": "trunk",
-     "kit": "travelling_trunk",
-     "job": "a guest's trunk",
+     "kit": "hotel_trunk",
+     "job": "a rich guest's trunk",
      "qty": 1,
-     "place": "at the bed's foot"
+     "place": "at the bed's foot",
+     "source": [
+      "trunk1875"
+     ],
+     "at": [
+      5.2,
+      3.0
+     ],
+     "facing": 180
     },
     {
      "id": "lamp",
@@ -1942,24 +2518,48 @@
     },
     {
      "id": "drapes",
-     "kit": "drapes_tied_wide",
-     "job": "velvet drapes at the French doors",
+     "kit": "velvet_curtains",
+     "job": "the Baron's window onto the gallery",
      "qty": 1,
-     "place": "at the French doors"
+     "place": "at the French doors",
+     "source": [
+      "portieres"
+     ],
+     "at": [
+      13.41,
+      0.1
+     ],
+     "facing": 0
     },
     {
      "id": "decanter",
-     "kit": "decanter",
-     "job": "the Baron's brandy",
+     "kit": "cut_decanter",
+     "job": "the Baron's claret",
      "qty": 1,
-     "place": "on the centre table"
+     "place": "on the centre table",
+     "source": [
+      "met_decanter"
+     ],
+     "at": [
+      13.3,
+      3.0
+     ],
+     "facing": 0
     },
     {
      "id": "ink",
-     "kit": "ink_set",
-     "job": "pen, ink and the hotel's paper",
+     "kit": "inkstand",
+     "job": "for the letters he writes (Rourke's, S7)",
      "qty": 1,
-     "place": "on the writing table"
+     "place": "on the writing table",
+     "source": [
+      "met_ink"
+     ],
+     "at": [
+      14.85,
+      3.0
+     ],
+     "facing": 270
     },
     {
      "id": "pictures",
@@ -2155,31 +2755,129 @@
     },
     {
      "id": "basin",
-     "kit": "wash_basin",
-     "job": "the bowl",
+     "kit": "wash_set",
+     "job": "the suite's painted basin and ewer",
      "qty": 1,
-     "place": "on the washstand"
-    },
-    {
-     "id": "pitcher",
-     "kit": "wash_pitcher",
-     "job": "the pitcher",
-     "qty": 1,
-     "place": "in the bowl"
+     "place": "on the marble washstand",
+     "source": [
+      "met_wash"
+     ],
+     "at": [
+      10.0,
+      0.36
+     ],
+     "facing": 0
     },
     {
      "id": "pot",
-     "kit": "chamber_pot",
-     "job": "the chamber pot",
+     "kit": "hotel_chamber_pot",
+     "job": "under the bed",
      "qty": 1,
-     "place": "in the washstand's cupboard"
+     "place": "under the bed",
+     "source": [
+      "met_pot"
+     ],
+     "at": [
+      9.2,
+      4.6
+     ],
+     "facing": 180
     },
     {
      "id": "lamp",
-     "kit": "oil_lamp",
-     "job": "a lamp on the dresser",
+     "kit": "hotel_bedside_lamp",
+     "job": "the bedside light (its flame the room's own source, #2132)",
+     "qty": 2,
+     "place": "on the bedside cabinets",
+     "source": [
+      "standlamp"
+     ]
+    },
+    {
+     "id": "linen",
+     "kit": "bed_linen",
+     "job": "the only linen like it in town",
      "qty": 1,
-     "place": "on the dresser"
+     "place": "on the carved bed's mattress",
+     "source": [
+      "cooperhall1873"
+     ],
+     "at": [
+      9.7,
+      4.93
+     ],
+     "facing": 180
+    },
+    {
+     "id": "bedside",
+     "kit": "bedside_cabinet",
+     "job": "one each side of the bed",
+     "qty": 2,
+     "place": "either side of the bed",
+     "source": [
+      "belvoir1870",
+      "dbhpower"
+     ]
+    },
+    {
+     "id": "screen",
+     "kit": "hotel_screen",
+     "job": "to dress behind",
+     "qty": 1,
+     "place": "before the wash corner",
+     "source": [
+      "screen_vict"
+     ],
+     "at": [
+      8.95,
+      1.25
+     ],
+     "facing": 0
+    },
+    {
+     "id": "brushes",
+     "kit": "dressing_pair",
+     "job": "his mirror and brush",
+     "qty": 1,
+     "place": "on the dresser",
+     "source": [
+      "met_brush"
+     ],
+     "at": [
+      8.25,
+      2.8
+     ],
+     "facing": 90
+    },
+    {
+     "id": "scent",
+     "kit": "scent_bottle",
+     "job": "bay rum in a better bottle",
+     "qty": 1,
+     "place": "on the dresser",
+     "source": [
+      "met_scent"
+     ],
+     "at": [
+      8.2,
+      3.35
+     ],
+     "facing": 90
+    },
+    {
+     "id": "toilette",
+     "kit": "toilette_boxes",
+     "job": "soap and brushes",
+     "qty": 1,
+     "place": "on the marble washstand",
+     "source": [
+      "met_wash"
+     ],
+     "at": [
+      10.36,
+      0.36
+     ],
+     "facing": 0
     }
    ]
   },
@@ -2703,6 +3401,21 @@
      "job": "pails on hooks",
      "qty": 1,
      "place": "by the yard door"
+    },
+    {
+     "id": "polish",
+     "kit": "polish_box",
+     "job": "the boots are blacked here before breakfast",
+     "qty": 1,
+     "place": "by the boots at the yard door",
+     "source": [
+      "bootbox"
+     ],
+     "at": [
+      12.45,
+      21.5
+     ],
+     "facing": 270
     }
    ]
   },
@@ -3109,10 +3822,18 @@
    "props": [
     {
      "id": "tub",
-     "kit": "bath_tub",
-     "job": "the tin tub (the kit's copper-lined, from the barber's)",
+     "kit": "copper_bath",
+     "job": "the hot baths",
      "qty": 1,
-     "place": "along the wall"
+     "place": "along the wall",
+     "source": [
+      "kochs1888"
+     ],
+     "at": [
+      10.2,
+      20.7
+     ],
+     "facing": 90
     },
     {
      "id": "press",
@@ -3141,6 +3862,21 @@
      "job": "the water carried up",
      "qty": 2,
      "place": "by the tub"
+    },
+    {
+     "id": "warming_pan",
+     "kit": "warming_pan",
+     "job": "with the linen till winter",
+     "qty": 1,
+     "place": "on the floor under the linen press",
+     "source": [
+      "met_warmer"
+     ],
+     "at": [
+      12.4,
+      20.6
+     ],
+     "facing": 90
     }
    ]
   },
@@ -3169,7 +3905,18 @@
      "shadows": false
     }
    ],
-   "props": []
+   "props": [
+    {
+     "id": "sewing",
+     "kit": "sewing_case",
+     "job": "the held woman's sewing (CANON H9): the mending she does against her 'debt'",
+     "qty": 1,
+     "place": "in her locked room (which room is Sean's: the plan has none marked)",
+     "source": [
+      "vic_sewing"
+     ]
+    }
+   ]
   },
   {
    "id": "room_10",
@@ -3571,6 +4318,288 @@
    "date": "1890",
    "url": "https://archive.org/details/catalogue00amer",
    "what": "pp. 5-8: bracket lamps, brass founts 9-10 in high on 7-10 in arms; pp. 43-49 hanging lamps 36-50 in long, shades 16-26 in (eight years late: founts and sizes only)"
+  },
+  "butler1886": {
+   "title": "W. H. Butler, Absolute Protection (safes)",
+   "date": "1886",
+   "url": "https://archive.org/details/absoluteprotecti00whbu",
+   "what": "a small iron safe's proportions, casters and door"
+  },
+  "palmer1873": {
+   "title": "Palmer House, Chicago, printed notice (auction lot 392)",
+   "date": "c. 1873",
+   "url": "https://jamesdjulia.com/item/lot-392-rare-palmer-house-chicago-hotel-sign-27880/",
+   "what": "a hotel's framed notice, 36 x 27 in"
+  },
+  "ostrander1882": {
+   "title": "W. R. Ostrander & Co., catalogue (speaking tubes, annunciators)",
+   "date": "1882",
+   "url": "https://archive.org/details/w.-r.-ostrander-co-1882",
+   "what": "pp. 19, 21: a mechanical annunciator and its gongs"
+  },
+  "mappin1881": {
+   "title": "Mappin & Webb, catalogue",
+   "date": "1881",
+   "url": "https://archive.org/details/MappinAndWebbCatalogue1881",
+   "what": "dish covers, side dishes, cake baskets in silver plate"
+  },
+  "meriden1883": {
+   "title": "Meriden Britannia Co., illustrated catalogue",
+   "date": "1883",
+   "url": "https://archive.org/details/illustradedcata00meriuoft",
+   "what": "p. 6 a tea service on a 24 in tray; p. 21 a five-bottle castor"
+  },
+  "chaswilliams1880": {
+   "title": "Charles Williams Sons, mantels",
+   "date": "c. 1880",
+   "url": "https://archive.org/details/illustratedcatal00chas_0",
+   "what": "no. 4: a 5-6 ft shelf, 47 in high, a 30 x 32 in opening"
+  },
+  "ingraham1881": {
+   "title": "E. Ingraham & Co., illustrated catalogue of clocks",
+   "date": "1881",
+   "url": "https://archive.org/details/illustratedcatalogueingrahamclocks00bris",
+   "what": "p. 28 a 10 in mantel clock; p. 30 a pair of 9 1/2 in coupes"
+  },
+  "lassetter1879": {
+   "title": "F. Lassetter & Co., catalogue",
+   "date": "1879",
+   "url": "https://archive.org/details/Lassetter57478",
+   "what": "fire irons on a stand"
+  },
+  "folding_guard": {
+   "title": "Victorian folding brass fire guard (dealer's SW294)",
+   "date": "19th c.",
+   "url": "https://www.1stdibs.com/furniture/more-furniture-collectibles/home-accents/screens-room-dividers/victorian-folding-brass-fire-screen-peacocks-tail-fire-guard/id-f_36208172/",
+   "what": "24 x 33 in open; no exact year given"
+  },
+  "si_chair": {
+   "title": "Smithsonian, walnut side chair SI.1965.098",
+   "date": "1880-1900",
+   "url": "https://www.si.edu/es/object/chair-side%3Aahhpcc_SI.1965.098",
+   "what": "86.7 x 42.9 x 48.3 cm"
+  },
+  "met_piano1853": {
+   "title": "Metropolitan Museum, square piano 06.1312",
+   "date": "1853",
+   "url": "https://www.metmuseum.org/art/collection/search/503678",
+   "what": "2233 x 1180 x 959 mm, rosewood, 85 keys"
+  },
+  "stool1880": {
+   "title": "Richmond Hill Antiques, piano stool CP2116",
+   "date": "c. 1880",
+   "url": "https://www.richmondhillantiques.co.uk/product/cp2116/",
+   "what": "32 cm seat, 47-56 cm high"
+  },
+  "met_stand1880": {
+   "title": "Metropolitan Museum, pedestal 5558",
+   "date": "c. 1880",
+   "url": "https://www.metmuseum.org/art/collection/search/5558",
+   "what": "a jardiniere's pedestal 1029 mm high"
+  },
+  "case1880": {
+   "title": "Regent Antiques, octagonal display cabinet 04107",
+   "date": "c. 1880",
+   "url": "https://www.regentantiques.com/itemDetails/04107-Antique-Victorian-Chippendale-Display-Cabinet-c.1880",
+   "what": "1830 x 1100 x 1100 mm"
+  },
+  "met_clock": {
+   "title": "Metropolitan Museum, tall clock 8145",
+   "date": "early 19th c.",
+   "url": "https://www.metmuseum.org/art/collection/search/8145",
+   "what": "2210 x 524 x 289 mm: an heirloom by 1882"
+  },
+  "bracketlamp": {
+   "title": "Kerosene bracket lamp with reflector (collector's site)",
+   "date": "19th c.",
+   "url": "https://www.oldlampsandthings.com/product/glass-kerosene-lamp-and-rare-bracket/",
+   "what": "16 1/2 in high, 7 in reflector"
+  },
+  "met_rug": {
+   "title": "Metropolitan Museum, carpet 452277",
+   "date": "19th c.",
+   "url": "https://www.metmuseum.org/art/collection/search/452277",
+   "what": "160 x 106.7 cm"
+  },
+  "rods": {
+   "title": "Christie's, brass stair rods",
+   "date": "late 19th c.",
+   "url": "https://www.christies.com/en/lot/lot-4252193",
+   "what": "25 in rods"
+  },
+  "portieres": {
+   "title": "Victorian velvet portieres (auction)",
+   "date": "19th c.",
+   "url": "https://www.onesourceauctions.com/auction-lot/rare-antique-19th-century-victorian-pair-of-porti_A224FB3B4F",
+   "what": "117 x 23 in each"
+  },
+  "trunk1875": {
+   "title": "Victorian travelling trunk (dealer's 1070871)",
+   "date": "c. 1875",
+   "url": "https://www.sellingantiques.co.uk/1070871/victorian-travelling-trunk-circa-1875/",
+   "what": "83 x 57 x 44 cm"
+  },
+  "belvoir1870": {
+   "title": "Pair of walnut bedside cupboards, marble tops",
+   "date": "c. 1870",
+   "url": "https://belvoir.co/antique/antique-pair-walnut-marble-bedside-nightstand-cupboards-c-1870/",
+   "what": "86 x 41 x 41 cm"
+  },
+  "screen_vict": {
+   "title": "Victorian mahogany three-panel screen (dealer's 965114)",
+   "date": "19th c.",
+   "url": "https://www.sellingantiques.co.uk/965114/victorian-mahogany-three-panel-decoupage-screen/",
+   "what": "187 x 206 cm open"
+  },
+  "kochs1888": {
+   "title": "T. Kochs, Illustrated catalogue of barbers' supplies",
+   "date": "1888",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Illustrated_catalogue_of_barbers%27_supplies_..._Spring_1888_%28IA_illustratedcatal03koch%29.pdf#page=109",
+   "what": "the cased copper bath, 5 1/2 ft x 24 in x 19 in"
+  },
+  "met_wash": {
+   "title": "Metropolitan Museum, washstand service 208132",
+   "date": "1880-90",
+   "url": "https://www.metmuseum.org/art/collection/search/208132",
+   "what": "basin, ewer, soap and brush boxes"
+  },
+  "met_pot": {
+   "title": "Metropolitan Museum, chamber pot 4480",
+   "date": "c. 1865",
+   "url": "https://www.metmuseum.org/art/collection/search/4480",
+   "what": "its size and lid"
+  },
+  "met_warmer": {
+   "title": "Metropolitan Museum, bed warmer 9727",
+   "date": "19th c.",
+   "url": "https://www.metmuseum.org/art/collection/search/9727",
+   "what": "a brass pan on a turned handle"
+  },
+  "met_decanter": {
+   "title": "Metropolitan Museum, American decanter 684353",
+   "date": "1855",
+   "url": "https://www.metmuseum.org/art/collection/search/684353",
+   "what": "cut glass, a quart"
+  },
+  "si_icepitcher": {
+   "title": "Smithsonian, ice pitcher and stand NMAH 300808",
+   "date": "c. 1876",
+   "url": "https://collections.si.edu/search/detail/edanmdm%3Anmah_300808?print=yes",
+   "what": "a tilting silver-plated pitcher"
+  },
+  "met_cooler": {
+   "title": "Metropolitan Museum, wine cooler 9872",
+   "date": "c. 1830",
+   "url": "https://www.metmuseum.org/art/collection/search/9872",
+   "what": "its size; an old piece by 1882"
+  },
+  "met_goblet": {
+   "title": "Metropolitan Museum, American goblet 4107",
+   "date": "1830-70",
+   "url": "https://www.metmuseum.org/art/collection/search/4107",
+   "what": "pressed glass"
+  },
+  "met_compote": {
+   "title": "Metropolitan Museum, American compote 2224",
+   "date": "1870-90",
+   "url": "https://www.metmuseum.org/art/collection/search/2224",
+   "what": "pressed glass"
+  },
+  "rings1880": {
+   "title": "Silver napkin rings (dealer's L7950)",
+   "date": "1880",
+   "url": "https://www.ifranks.com/silverware/l7950-silver-napkin-rings",
+   "what": "a ring's size"
+  },
+  "met_tureen": {
+   "title": "Metropolitan Museum, tureen 7703",
+   "date": "c. 1865",
+   "url": "https://www.metmuseum.org/art/collection/search/7703",
+   "what": "made for the American market"
+  },
+  "standlamp": {
+   "title": "Jeffrey S. Evans, kerosene stand lamp (auction)",
+   "date": "1870-80",
+   "url": "https://live.jeffreysevans.com/online-auctions/jeffrey-evans/latticinio-stripe-font-kerosene-stand-lamp-6383782",
+   "what": "9 in to the collar, a 3 1/2 in foot"
+  },
+  "met_brush": {
+   "title": "Metropolitan Museum, hand glass 210682 and hairbrush 210047",
+   "date": "late 19th c.",
+   "url": "https://www.metmuseum.org/art/collection/search/210682",
+   "what": "a silver-backed pair"
+  },
+  "met_ink": {
+   "title": "Metropolitan Museum, American inkstand 4432",
+   "date": "1830-40",
+   "url": "https://www.metmuseum.org/art/collection/search/4432",
+   "what": "108 x 175 mm; an old piece by 1882"
+  },
+  "met_scent": {
+   "title": "Metropolitan Museum, scent bottle 487945",
+   "date": "c. 1880-90",
+   "url": "https://www.metmuseum.org/art/collection/search/487945",
+   "what": "its size and mount"
+  },
+  "si_spittoon": {
+   "title": "Smithsonian, brass spittoon NMAH 868612",
+   "date": "19th c.",
+   "url": "https://americanhistory.si.edu/collections/object/nmah_868612",
+   "what": "a two-piece spittoon"
+  },
+  "russell1870": {
+   "title": "Russell & Erwin door plate; Hopkins & Dickinson knob",
+   "date": "1870; 1879",
+   "url": "https://www.antiquedoorhardware.com/product/victorian-back-plate-by-russell-erwin/",
+   "what": "cast bronze door furniture"
+  },
+  "scuttle1880": {
+   "title": "Victorian brass helmet coal scuttle (dealer's AS526)",
+   "date": "c. 1880",
+   "url": "https://www.antiques-atlas.com/antique/victorian_brass_helmet_coal_scuttle_-_coal_bucket_a1948/as526a1948",
+   "what": "its size"
+  },
+  "gladstone1880": {
+   "title": "Victorian leather Gladstone bag (dealer)",
+   "date": "c. 1880",
+   "url": "https://www.antiques.co.uk/antique/victorian-leather-gladstone-bag",
+   "what": "its size and frame"
+  },
+  "hatcase": {
+   "title": "Leather top-hat case (auction)",
+   "date": "late 19th c.",
+   "url": "https://www.ebth.com/items/10467984-victorian-felted-beaver-top-hat-in-leather-case-late-19th-century",
+   "what": "its size"
+  },
+  "bootbox": {
+   "title": "Oak bootblack's box (dealer)",
+   "date": "later 19th c.",
+   "url": "https://www.inanutshellantiquesandinteriors.co.uk/stock/Antique-Shoe-Shine-Box-p583575281",
+   "what": "41 x 30 x 32 cm"
+  },
+  "vic_sewing": {
+   "title": "Museums Victoria, sewing case ST 25474",
+   "date": "c. 1850-1910",
+   "url": "https://collections.museumsvictoria.com.au/items/414849",
+   "what": "a leather sewing case"
+  },
+  "met_candelabrum": {
+   "title": "Metropolitan Museum, French candelabrum 238631",
+   "date": "19th c.",
+   "url": "https://www.metmuseum.org/art/collection/search/238631",
+   "what": "559 mm high"
+  },
+  "doornumber": {
+   "title": "Porcelain door number (dealer)",
+   "date": "date uncertain",
+   "url": "https://www.ebay.com/itm/226077331087",
+   "what": "3 x 2 1/4 in"
+  },
+  "hotelkey": {
+   "title": "Victorian hotel key and tag (dealer)",
+   "date": "1800s",
+   "url": "https://www.etsy.com/listing/4465000920/rare-vintage-1800s-victorian-era-hotel",
+   "what": "a 3 1/4 x 2 in tag, a 3 1/2 in key"
   }
  }
 }

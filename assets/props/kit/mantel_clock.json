@@ -1,0 +1,184 @@
+{
+  "_doc": "A black marble mantel clock with gilt mounts, 30 cm wide (Ingraham 1881), keeping the town's time. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day14), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "mantel_clock",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "wood": "stone",
+  "look": "pbr:mantel_clock",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "clock": {
+    "model": "mantel_clock",
+    "look": "pbr:mantel_clock",
+    "centre": [
+      0.0,
+      0.137,
+      0.0612
+    ],
+    "pivot": [
+      0.0,
+      0.137,
+      0.0612
+    ],
+    "parts": [
+      "Collet",
+      "Hour",
+      "Minute"
+    ],
+    "swing": 0.0,
+    "period": 0.5,
+    "works": {
+      "at": [
+        0.0,
+        0.133,
+        -0.006
+      ],
+      "size": [
+        0.23,
+        0.169,
+        0.096
+      ]
+    },
+    "members": [
+      "body"
+    ],
+    "tick": {
+      "unit_size": 0.28,
+      "volume_db": -8,
+      "hear_within": 6
+    },
+    "near": 14
+  },
+  "members": [
+    {
+      "id": "foot",
+      "kind": "sill",
+      "role": "base",
+      "size": [
+        0.299,
+        0.03,
+        0.13
+      ],
+      "at": [
+        0.0,
+        0.015,
+        -0.006
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mantel_clock",
+        "part": "foot"
+      }
+    },
+    {
+      "id": "step",
+      "kind": "post",
+      "role": "base",
+      "size": [
+        0.277,
+        0.022,
+        0.118
+      ],
+      "at": [
+        0.0,
+        0.041,
+        -0.006
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mantel_clock",
+        "part": "step"
+      }
+    },
+    {
+      "id": "body",
+      "kind": "furniture_frame",
+      "role": "panel",
+      "size": [
+        0.23,
+        0.169,
+        0.096
+      ],
+      "at": [
+        0.0,
+        0.133,
+        -0.006
+      ],
+      "solid": 0.5,
+      "draw": {
+        "shape": "mesh",
+        "model": "mantel_clock",
+        "part": "body"
+      },
+      "dress": [
+        {
+          "look": "pbr:mantel_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "mantel_clock",
+            "part": "mounts"
+          }
+        },
+        {
+          "look": "pbr:mantel_clock",
+          "draw": {
+            "shape": "mesh",
+            "model": "mantel_clock",
+            "part": "Dial"
+          }
+        },
+        {
+          "look": "glass:pane",
+          "draw": {
+            "shape": "mesh",
+            "model": "mantel_clock",
+            "part": "Glass"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cap",
+      "kind": "furniture_top",
+      "role": "top",
+      "size": [
+        0.254,
+        0.014,
+        0.109
+      ],
+      "at": [
+        0.0,
+        0.221,
+        -0.006
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mantel_clock",
+        "part": "cap"
+      }
+    },
+    {
+      "id": "cornice",
+      "kind": "trim",
+      "role": "top",
+      "size": [
+        0.273,
+        0.026,
+        0.126
+      ],
+      "at": [
+        0.0,
+        0.241,
+        -0.006
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "mantel_clock",
+        "part": "cornice"
+      }
+    }
+  ]
+}

@@ -1,0 +1,653 @@
+{
+  "_doc": "The bath room's bath: a copper liner in a panelled pine case stained dark, 1.68 m, with its waste and stopper. It holds water (as the kit's bath_tub). Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day24), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "copper_bath",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "wood": "framing",
+  "look": "pbr:copper_bath",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "holds": {
+    "from": 0.06,
+    "to": 0.45,
+    "radius": [
+      0.52,
+      0.52
+    ]
+  },
+  "contents": {
+    "liquid": "water",
+    "litres": 150.0
+  },
+  "members": [
+    {
+      "id": "corner_0",
+      "kind": "post",
+      "role": "post",
+      "size": [
+        0.062,
+        0.466,
+        0.052
+      ],
+      "at": [
+        0.807,
+        0.233,
+        0.279
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "corner_0"
+      }
+    },
+    {
+      "id": "rail_0_0",
+      "kind": "post",
+      "role": "base",
+      "size": [
+        1.582,
+        0.05,
+        0.04
+      ],
+      "at": [
+        0.0,
+        0.025,
+        0.285
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "rail_0_0"
+      },
+      "dress": [
+        {
+          "look": "pbr:copper_bath",
+          "draw": {
+            "shape": "mesh",
+            "model": "copper_bath",
+            "part": "rail_0_1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rail_0_2",
+      "kind": "furniture_frame",
+      "role": "rail",
+      "size": [
+        1.582,
+        0.078,
+        0.024
+      ],
+      "at": [
+        0.0,
+        0.417,
+        0.293
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "rail_0_2"
+      },
+      "dress": [
+        {
+          "look": "pbr:copper_bath",
+          "draw": {
+            "shape": "mesh",
+            "model": "copper_bath",
+            "part": "rail_0_3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "field_0_0",
+      "kind": "furniture_frame",
+      "role": "panel",
+      "size": [
+        0.3935,
+        0.318,
+        0.037
+      ],
+      "at": [
+        -0.5903,
+        0.22,
+        0.2855
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "field_0_0"
+      }
+    },
+    {
+      "id": "field_0_1",
+      "kind": "furniture_top",
+      "role": "panel",
+      "size": [
+        0.3935,
+        0.318,
+        0.037
+      ],
+      "at": [
+        -0.1968,
+        0.22,
+        0.2855
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "field_0_1"
+      }
+    },
+    {
+      "id": "field_0_2",
+      "kind": "furniture_top",
+      "role": "panel",
+      "size": [
+        0.3935,
+        0.318,
+        0.037
+      ],
+      "at": [
+        0.1968,
+        0.22,
+        0.2855
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "field_0_2"
+      }
+    },
+    {
+      "id": "field_0_3",
+      "kind": "furniture_frame",
+      "role": "panel",
+      "size": [
+        0.3935,
+        0.318,
+        0.037
+      ],
+      "at": [
+        0.5903,
+        0.22,
+        0.2855
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "field_0_3"
+      }
+    },
+    {
+      "id": "corner_1",
+      "kind": "post",
+      "role": "post",
+      "size": [
+        0.052,
+        0.466,
+        0.062
+      ],
+      "at": [
+        0.812,
+        0.233,
+        -0.274
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "corner_1"
+      }
+    },
+    {
+      "id": "rail_1_0",
+      "kind": "post",
+      "role": "base",
+      "size": [
+        0.04,
+        0.05,
+        0.516
+      ],
+      "at": [
+        0.818,
+        0.025,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "rail_1_0"
+      },
+      "dress": [
+        {
+          "look": "pbr:copper_bath",
+          "draw": {
+            "shape": "mesh",
+            "model": "copper_bath",
+            "part": "rail_1_1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rail_1_2",
+      "kind": "furniture_frame",
+      "role": "rail",
+      "size": [
+        0.024,
+        0.078,
+        0.516
+      ],
+      "at": [
+        0.826,
+        0.417,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "rail_1_2"
+      },
+      "dress": [
+        {
+          "look": "pbr:copper_bath",
+          "draw": {
+            "shape": "mesh",
+            "model": "copper_bath",
+            "part": "rail_1_3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "field_1_0",
+      "kind": "furniture_frame",
+      "role": "panel",
+      "size": [
+        0.037,
+        0.318,
+        0.508
+      ],
+      "at": [
+        0.8185,
+        0.22,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "field_1_0"
+      }
+    },
+    {
+      "id": "corner_2",
+      "kind": "post",
+      "role": "post",
+      "size": [
+        0.062,
+        0.466,
+        0.052
+      ],
+      "at": [
+        -0.807,
+        0.233,
+        -0.279
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "corner_2"
+      }
+    },
+    {
+      "id": "rail_2_0",
+      "kind": "post",
+      "role": "base",
+      "size": [
+        1.582,
+        0.05,
+        0.04
+      ],
+      "at": [
+        0.0,
+        0.025,
+        -0.285
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "rail_2_0"
+      },
+      "dress": [
+        {
+          "look": "pbr:copper_bath",
+          "draw": {
+            "shape": "mesh",
+            "model": "copper_bath",
+            "part": "rail_2_1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rail_2_2",
+      "kind": "furniture_frame",
+      "role": "rail",
+      "size": [
+        1.582,
+        0.078,
+        0.024
+      ],
+      "at": [
+        0.0,
+        0.417,
+        -0.293
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "rail_2_2"
+      },
+      "dress": [
+        {
+          "look": "pbr:copper_bath",
+          "draw": {
+            "shape": "mesh",
+            "model": "copper_bath",
+            "part": "rail_2_3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "field_2_0",
+      "kind": "furniture_frame",
+      "role": "panel",
+      "size": [
+        0.3935,
+        0.318,
+        0.037
+      ],
+      "at": [
+        0.5903,
+        0.22,
+        -0.2855
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "field_2_0"
+      }
+    },
+    {
+      "id": "field_2_1",
+      "kind": "furniture_top",
+      "role": "panel",
+      "size": [
+        0.3935,
+        0.318,
+        0.037
+      ],
+      "at": [
+        0.1968,
+        0.22,
+        -0.2855
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "field_2_1"
+      }
+    },
+    {
+      "id": "field_2_2",
+      "kind": "furniture_top",
+      "role": "panel",
+      "size": [
+        0.3935,
+        0.318,
+        0.037
+      ],
+      "at": [
+        -0.1968,
+        0.22,
+        -0.2855
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "field_2_2"
+      }
+    },
+    {
+      "id": "field_2_3",
+      "kind": "furniture_frame",
+      "role": "panel",
+      "size": [
+        0.3935,
+        0.318,
+        0.037
+      ],
+      "at": [
+        -0.5903,
+        0.22,
+        -0.2855
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "field_2_3"
+      }
+    },
+    {
+      "id": "corner_3",
+      "kind": "post",
+      "role": "post",
+      "size": [
+        0.052,
+        0.466,
+        0.062
+      ],
+      "at": [
+        -0.812,
+        0.233,
+        0.274
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "corner_3"
+      }
+    },
+    {
+      "id": "rail_3_0",
+      "kind": "post",
+      "role": "base",
+      "size": [
+        0.04,
+        0.05,
+        0.516
+      ],
+      "at": [
+        -0.818,
+        0.025,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "rail_3_0"
+      },
+      "dress": [
+        {
+          "look": "pbr:copper_bath",
+          "draw": {
+            "shape": "mesh",
+            "model": "copper_bath",
+            "part": "rail_3_1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rail_3_2",
+      "kind": "furniture_frame",
+      "role": "rail",
+      "size": [
+        0.024,
+        0.078,
+        0.516
+      ],
+      "at": [
+        -0.826,
+        0.417,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "rail_3_2"
+      },
+      "dress": [
+        {
+          "look": "pbr:copper_bath",
+          "draw": {
+            "shape": "mesh",
+            "model": "copper_bath",
+            "part": "rail_3_3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "field_3_0",
+      "kind": "furniture_frame",
+      "role": "panel",
+      "size": [
+        0.037,
+        0.318,
+        0.508
+      ],
+      "at": [
+        -0.8185,
+        0.22,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "field_3_0"
+      }
+    },
+    {
+      "id": "capping_1",
+      "kind": "furniture_frame",
+      "role": "top",
+      "size": [
+        1.676,
+        0.025,
+        0.06
+      ],
+      "at": [
+        0.0,
+        0.464,
+        -0.275
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "capping_1"
+      },
+      "dress": [
+        {
+          "look": "pbr:copper_bath",
+          "draw": {
+            "shape": "mesh",
+            "model": "copper_bath",
+            "part": "lining"
+          }
+        },
+        {
+          "look": "pbr:copper_bath",
+          "draw": {
+            "shape": "mesh",
+            "model": "copper_bath",
+            "part": "waste"
+          }
+        },
+        {
+          "look": "pbr:copper_bath",
+          "draw": {
+            "shape": "mesh",
+            "model": "copper_bath",
+            "part": "stopper"
+          }
+        }
+      ]
+    },
+    {
+      "id": "end_cap_1",
+      "kind": "furniture_frame",
+      "role": "top",
+      "size": [
+        0.056,
+        0.025,
+        0.49
+      ],
+      "at": [
+        -0.81,
+        0.464,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "end_cap_1"
+      }
+    },
+    {
+      "id": "capping_3",
+      "kind": "furniture_frame",
+      "role": "top",
+      "size": [
+        1.676,
+        0.025,
+        0.06
+      ],
+      "at": [
+        0.0,
+        0.464,
+        0.275
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "capping_3"
+      }
+    },
+    {
+      "id": "end_cap_3",
+      "kind": "furniture_frame",
+      "role": "top",
+      "size": [
+        0.056,
+        0.025,
+        0.49
+      ],
+      "at": [
+        0.81,
+        0.464,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "end_cap_3"
+      }
+    }
+  ]
+}

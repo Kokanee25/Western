@@ -1,0 +1,56 @@
+{
+  "_doc": "A helmet coal scuttle in japanned iron and brass, half full of coal. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day29), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "coal_scuttle",
+  "kind": "loose",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "model": "glb:coal_scuttle",
+  "looks": {
+    "foot": "pbr:coal_scuttle",
+    "helmet": "pbr:coal_scuttle",
+    "lip": "pbr:coal_scuttle",
+    "bail": "pbr:coal_scuttle",
+    "lug_1": "pbr:coal_scuttle",
+    "lug_3": "pbr:coal_scuttle",
+    "back_grip": "pbr:coal_scuttle",
+    "coal_1": "pbr:coal_scuttle",
+    "coal_2": "pbr:coal_scuttle",
+    "coal_3": "pbr:coal_scuttle",
+    "coal_4": "pbr:coal_scuttle",
+    "coal_5": "pbr:coal_scuttle",
+    "coal_6": "pbr:coal_scuttle",
+    "coal_7": "pbr:coal_scuttle",
+    "coal_8": "pbr:coal_scuttle",
+    "coal_9": "pbr:coal_scuttle",
+    "coal_10": "pbr:coal_scuttle",
+    "coal_bed": "pbr:coal_scuttle"
+  },
+  "size": [
+    0.32,
+    0.4693,
+    0.5012
+  ],
+  "mass": 5.5,
+  "hit": {
+    "size": [
+      0.32,
+      0.4693,
+      0.5012
+    ],
+    "at": [
+      0.0,
+      0.2346,
+      0.0156
+    ]
+  },
+  "wall": 0.003,
+  "breaks_at": 4.0,
+  "shatters_kpa": 1000000000.0,
+  "dent": {
+    "radius": 0.03,
+    "shot": 0.004,
+    "kick": 0.006,
+    "fall": 0.003
+  }
+}

@@ -1,0 +1,371 @@
+{
+  "_doc": "The parlour's mantelpiece, 5 ft 6 in wide and 47 in high: a carved walnut surround with paired columns, a pale marble shelf, arch and slips (Charles Williams Sons, about 1880). The opening is shut for the summer by an iron plate (ours), as a coal grate's was: the hotel has no chimney drawn there. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day13), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "parlour_mantel",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "wood": "walnut",
+  "look": "pbr:parlour_mantel",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "shelf",
+      "kind": "trim",
+      "role": "top",
+      "size": [
+        1.676,
+        0.042,
+        0.318
+      ],
+      "at": [
+        0.0,
+        1.172,
+        0.159
+      ],
+      "wood": "stone",
+      "draw": {
+        "shape": "mesh",
+        "model": "parlour_mantel",
+        "part": "shelf"
+      }
+    },
+    {
+      "id": "bed_mould",
+      "kind": "furniture_top",
+      "role": "rail",
+      "size": [
+        1.603,
+        0.059,
+        0.267
+      ],
+      "at": [
+        0.0,
+        1.1215,
+        0.1335
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "parlour_mantel",
+        "part": "bed_mould"
+      }
+    },
+    {
+      "id": "frieze",
+      "kind": "furniture_frame",
+      "role": "panel",
+      "size": [
+        1.472,
+        0.2285,
+        0.193
+      ],
+      "at": [
+        0.0,
+        0.9832,
+        0.0965
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "parlour_mantel",
+        "part": "frieze"
+      },
+      "dress": [
+        {
+          "look": "pbr:parlour_mantel",
+          "draw": {
+            "shape": "mesh",
+            "model": "parlour_mantel",
+            "part": "corbel_1"
+          }
+        },
+        {
+          "look": "pbr:parlour_mantel",
+          "draw": {
+            "shape": "mesh",
+            "model": "parlour_mantel",
+            "part": "corbel_2"
+          }
+        },
+        {
+          "look": "pbr:parlour_mantel",
+          "draw": {
+            "shape": "mesh",
+            "model": "parlour_mantel",
+            "part": "keystone"
+          }
+        }
+      ]
+    },
+    {
+      "id": "jamb_1",
+      "kind": "furniture_frame",
+      "role": "post",
+      "size": [
+        0.237,
+        0.946,
+        0.154
+      ],
+      "at": [
+        -0.615,
+        0.49,
+        0.077
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "parlour_mantel",
+        "part": "jamb_1"
+      },
+      "dress": [
+        {
+          "look": "pbr:parlour_mantel",
+          "draw": {
+            "shape": "mesh",
+            "model": "parlour_mantel",
+            "part": "column_1_1"
+          }
+        },
+        {
+          "look": "pbr:parlour_mantel",
+          "draw": {
+            "shape": "mesh",
+            "model": "parlour_mantel",
+            "part": "column_1_2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plinth_1",
+      "kind": "post",
+      "role": "base",
+      "size": [
+        0.295,
+        0.204,
+        0.258
+      ],
+      "at": [
+        -0.622,
+        0.102,
+        0.129
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "parlour_mantel",
+        "part": "plinth_1"
+      }
+    },
+    {
+      "id": "slip_1",
+      "kind": "post",
+      "role": "post",
+      "size": [
+        0.124,
+        0.648,
+        0.174
+      ],
+      "at": [
+        -0.443,
+        0.324,
+        0.087
+      ],
+      "wood": "stone",
+      "draw": {
+        "shape": "mesh",
+        "model": "parlour_mantel",
+        "part": "slip_1"
+      },
+      "dress": [
+        {
+          "look": "pbr:parlour_mantel",
+          "draw": {
+            "shape": "mesh",
+            "model": "parlour_mantel",
+            "part": "filet_0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "spandrel_1",
+      "kind": "furniture_frame",
+      "role": "panel",
+      "size": [
+        0.251,
+        0.243,
+        0.143
+      ],
+      "at": [
+        -0.3815,
+        0.7675,
+        0.0715
+      ],
+      "solid": 0.31,
+      "draw": {
+        "shape": "mesh",
+        "model": "parlour_mantel",
+        "part": "spandrel_1"
+      }
+    },
+    {
+      "id": "jamb_2",
+      "kind": "furniture_frame",
+      "role": "post",
+      "size": [
+        0.237,
+        0.946,
+        0.154
+      ],
+      "at": [
+        0.615,
+        0.49,
+        0.077
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "parlour_mantel",
+        "part": "jamb_2"
+      },
+      "dress": [
+        {
+          "look": "pbr:parlour_mantel",
+          "draw": {
+            "shape": "mesh",
+            "model": "parlour_mantel",
+            "part": "column_2_1"
+          }
+        },
+        {
+          "look": "pbr:parlour_mantel",
+          "draw": {
+            "shape": "mesh",
+            "model": "parlour_mantel",
+            "part": "column_2_2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plinth_2",
+      "kind": "post",
+      "role": "base",
+      "size": [
+        0.295,
+        0.204,
+        0.258
+      ],
+      "at": [
+        0.622,
+        0.102,
+        0.129
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "parlour_mantel",
+        "part": "plinth_2"
+      }
+    },
+    {
+      "id": "slip_2",
+      "kind": "post",
+      "role": "post",
+      "size": [
+        0.124,
+        0.648,
+        0.174
+      ],
+      "at": [
+        0.443,
+        0.324,
+        0.087
+      ],
+      "wood": "stone",
+      "draw": {
+        "shape": "mesh",
+        "model": "parlour_mantel",
+        "part": "slip_2"
+      },
+      "dress": [
+        {
+          "look": "pbr:parlour_mantel",
+          "draw": {
+            "shape": "mesh",
+            "model": "parlour_mantel",
+            "part": "filet_1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "spandrel_2",
+      "kind": "furniture_frame",
+      "role": "panel",
+      "size": [
+        0.251,
+        0.243,
+        0.143
+      ],
+      "at": [
+        0.3815,
+        0.7675,
+        0.0715
+      ],
+      "solid": 0.31,
+      "draw": {
+        "shape": "mesh",
+        "model": "parlour_mantel",
+        "part": "spandrel_2"
+      }
+    },
+    {
+      "id": "arch",
+      "kind": "furniture_frame",
+      "role": "panel",
+      "size": [
+        1.01,
+        0.29,
+        0.172
+      ],
+      "at": [
+        0.0,
+        0.792,
+        0.088
+      ],
+      "wood": "stone",
+      "solid": 0.49,
+      "draw": {
+        "shape": "mesh",
+        "model": "parlour_mantel",
+        "part": "arch"
+      },
+      "dress": [
+        {
+          "look": "pbr:parlour_mantel",
+          "draw": {
+            "shape": "mesh",
+            "model": "parlour_mantel",
+            "part": "arch_trim"
+          }
+        }
+      ]
+    },
+    {
+      "id": "summer_front",
+      "kind": "post",
+      "role": "panel",
+      "wood": "iron",
+      "look": "prop:plate_iron",
+      "size": [
+        0.77,
+        0.93,
+        0.006
+      ],
+      "at": [
+        0,
+        0.465,
+        0.02
+      ]
+    }
+  ]
+}

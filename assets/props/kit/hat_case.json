@@ -1,0 +1,133 @@
+{
+  "_doc": "A guest's leather hat case, 36 cm, a strap and a brass latch. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day29), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "hat_case",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "wood": "leather",
+  "look": "pbr:hat_case",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "case",
+      "kind": "post",
+      "role": "base",
+      "size": [
+        0.338,
+        0.217,
+        0.2907
+      ],
+      "at": [
+        0.0,
+        0.1085,
+        0.0
+      ],
+      "solid": 0.2,
+      "draw": {
+        "shape": "mesh",
+        "model": "hat_case",
+        "part": "case"
+      },
+      "dress": [
+        {
+          "look": "pbr:hat_case",
+          "draw": {
+            "shape": "mesh",
+            "model": "hat_case",
+            "part": "band"
+          }
+        },
+        {
+          "look": "pbr:hat_case",
+          "draw": {
+            "shape": "mesh",
+            "model": "hat_case",
+            "part": "latch"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lid",
+      "kind": "furniture_frame",
+      "role": "top",
+      "size": [
+        0.356,
+        0.046,
+        0.3051
+      ],
+      "at": [
+        0.0,
+        0.221,
+        0.0
+      ],
+      "solid": 0.4,
+      "draw": {
+        "shape": "mesh",
+        "model": "hat_case",
+        "part": "lid"
+      },
+      "dress": [
+        {
+          "look": "pbr:hat_case",
+          "draw": {
+            "shape": "mesh",
+            "model": "hat_case",
+            "part": "strap_1"
+          }
+        },
+        {
+          "look": "pbr:hat_case",
+          "draw": {
+            "shape": "mesh",
+            "model": "hat_case",
+            "part": "hinge_1"
+          }
+        },
+        {
+          "look": "pbr:hat_case",
+          "draw": {
+            "shape": "mesh",
+            "model": "hat_case",
+            "part": "strap_3"
+          }
+        },
+        {
+          "look": "pbr:hat_case",
+          "draw": {
+            "shape": "mesh",
+            "model": "hat_case",
+            "part": "hinge_3"
+          }
+        },
+        {
+          "look": "pbr:hat_case",
+          "draw": {
+            "shape": "mesh",
+            "model": "hat_case",
+            "part": "handle"
+          }
+        },
+        {
+          "look": "pbr:hat_case",
+          "draw": {
+            "shape": "mesh",
+            "model": "hat_case",
+            "part": "fixing_1"
+          }
+        },
+        {
+          "look": "pbr:hat_case",
+          "draw": {
+            "shape": "mesh",
+            "model": "hat_case",
+            "part": "fixing_131"
+          }
+        }
+      ]
+    }
+  ]
+}
