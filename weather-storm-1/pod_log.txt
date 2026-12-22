@@ -1,0 +1,79 @@
+pod: 0s packages
+pod: 13s no libGLX_nvidia: the driver's graphics libraries weren't mounted
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4000, 595.91.07, 16376 MiB
+## driver libraries
+libnvidia-cfg.so.1
+libnvidia-gpucomp.so.595.91.07
+libnvidia-ml.so.1
+libnvidia-nvvm.so.4
+libnvidia-nvvm70.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.595.91.07
+libnvidia-ptxjitcompiler.so.1
+libnvidia-sandboxutils.so.1
+libnvidia-tileiras.so.595.91.07
+libvulkan.so.1
+## vulkaninfo
+## cpu
+96
+model name	: AMD EPYC 7K62 48-Core Processor
+pod: 13s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb FAILED (Please look at the Getting Started guide for additional information.  )
+pod: 15s screen :42 up
+pod: 15s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 24s the request
+> @start --size=1280x720 --fps=30 --movie=/job/out/frames/f.png --game-args=--world=valley  (104.2 s)
+game up (pid 835, port 8737)
+> try weather on  (365.2 s)
+lost the game: [Errno 104] Connection reset by peer
+> time 21.2  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> weather storm in=-0.5 hours=3 hard=1  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> camera -34 3.0 3 40 6.0 -4 66  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 3.5  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> weather flash m=1500  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 3  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> camera 14 3.2 5 -60 16 -46 62  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 1.5  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> weather flash m=2000  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 7  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> camera 22 1.75 -6 6 2.6 -20 60  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 2  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> weather flash m=900  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 4  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> camera -40 6 34 10 12 -30 62  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 1  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> weather strike  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 5  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> @stop  (0.0 s)
+
+> @encode /job/out/frames /job/out/film.mp4 30  (0.1 s)
+{"encoded": "/job/out/film.mp4", "ok": false, "error": "[image2 @ 0x5f5f743b3600] Could find no file with path '/job/out/frames/%04d.png' and index in the range 0-4\n/job/out/frames/%04d.png: No such file or directory\n"}
+> @still /job/out/frames 0 /job/out/film_first.jpg  (0.1 s)
+{"still": "/job/out/film_first.jpg", "ok": false}
+pod: 494s done (1)
