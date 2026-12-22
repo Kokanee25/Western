@@ -56,14 +56,15 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
   back into once left (no man gives way to another, #2078). Lines PROPOSED. Open: no pad button of its own; `goods` untried in the valley; #2038's part 2 after the slice.
 - **The manners list** (#1274; `TownManners`): open: mud dormant in saloon B; row 10; a wreck counts only if the barkeep
   sees it. Answers fit the deed (#1677, `test_answers_fit.gd`).
-- **Cards** (#1294, #1483): open: no tells, no draws.
+- **Cards** (#1294, #1483): open: tells, draws.
 - **The opening** (#1845, #1869; `SheriffOnRoad`): re-bake both valley bakes after a valley.json edit. Open: the
   doctor's on his round till noon; no horse rearing at the shot.
 - **Day 1's supply run** (#1850, #1944, #1970; `DayOne`, `config/day_one.json`, lines `docs/scripts/day_one.md`): the
   sheriff's ask, the foreman's man and the editor come up to you; Hollis, Hiram, the barber's bath; Z sat to 19:30.
   Lines PROPOSED. Open: no pad button for Z; stand-in men.
 - **Combat** (C1-C9): C1-C4 done; card #1460. Traps: `--jobs=3`; frames `--wallclock`. **Sixty people**: caps #1783.
-  **Saloon B at night** (#2145): people ~3.1-4.6 of 4.0, "else" ~3-4 of 1.0 (#2159); `perf_bench --gate`, nightly.
+  **Saloon B at night** (#2145, #2160): people ~3.1-4.6 of 4.0, "else" ~2-2.5 of 1.0; `perf_bench --gate`, nightly.
+  Bench: one folder, switch the commit. Open: the light files (#2169).
 
 ## Systems the slice leans on
 - **Controls** (#1868; `Controls`; LAYOUT "src/player"): E only interacts, F kicks, V shoves,
@@ -89,7 +90,7 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
   Trap: the valley's `apply` under 1.5 s (`test_save_game`; #2081: 0.84 s, mostly a blast's ground tiles and carved skins).
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
-  No Law's night is in saloon B's bar room (#1230; `ValleyFolk.floor_under` for its floor).
+  No Law's night: saloon B's bar room (#1230; `ValleyFolk.floor_under`).
 - **Scenes that hold their cast** (#1050, `SceneHold`; LAYOUT "src/people"): not the hideout or the funeral.
 - **One cast between the acts** (#1526, `test_cast_holds.gd`): open: the dead aren't in the undertaker's; a save between
   days 1 and 2 loads the folk's own sheriff.
