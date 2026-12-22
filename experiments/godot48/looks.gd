@@ -72,6 +72,7 @@ func _run() -> void:
 	if vp == null:
 		quit(1)
 		return
+	_vp = vp
 	_say("loaded")
 	var rid := vp.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(rid, true)
@@ -112,6 +113,13 @@ func _run() -> void:
 
 
 var _t0 := 0
+var _vp: SubViewport
+
+
+## The game's own viewport drawn or not (the waits aren't).
+func _drawn(on: bool) -> void:
+	RenderingServer.render_loop_enabled = on
+	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 
 
 func _say(what: String) -> void:
@@ -120,7 +128,7 @@ func _say(what: String) -> void:
 
 ## screenshots.gd's staging with its waits not drawn; then enough drawn frames for the probes and the exposure.
 func _view(v: Array) -> void:
-	RenderingServer.render_loop_enabled = false
+	_drawn(false)
 	if _man:
 		_man.queue_free()
 		_man = null
@@ -131,10 +139,12 @@ func _view(v: Array) -> void:
 	_cam.look_at(_building.to_global(v[4]), Vector3.UP)
 	for i in 40:
 		await physics_frame
+	_say("placed")
 	await create_timer(6.0).timeout
-	await load("res://src/render/room_light.gd").settle(self)
-	RenderingServer.render_loop_enabled = true
-	for i in 24:
+	await load("res://src/render/room_light.gd").settle(self, 300)
+	_say("lamps settled")
+	_drawn(true)
+	for i in 16:
 		await process_frame
 	await RenderingServer.frame_post_draw
 
@@ -146,9 +156,9 @@ func _stand_at(at: Vector3) -> void:
 	var flat := Vector3(at.x - cam.origin.x, 0.0, at.z - cam.origin.z)
 	_cam.look_at(Vector3(at.x, cam.origin.y, at.z), Vector3.UP)
 	man_dist = flat.length()
-	RenderingServer.render_loop_enabled = false
+	_drawn(false)
 	await _stand_man()
-	RenderingServer.render_loop_enabled = true
+	_drawn(true)
 	_cam.global_transform = cam
 	_cam.fov = fov
 	for i in 12:
