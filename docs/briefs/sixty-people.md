@@ -396,7 +396,7 @@ and after on the same day, day and night at +25 and +56, and says what the playe
    E (a man's tick native) after the slice, #1784.
 
 20. **Saloon B at night, 12 more (#2145): out of sight costs less.** Same bench, main and this in turn, best of three windows at
-   Sean's: people 4.62 -> 3.86, "else" 5.93 -> 3.27; with the brawl 4.96 -> 3.93, 5.92 -> 3.57. `idle_every` 8, `can_slow_unseen`
+   Sean's: people 4.62-5.17 -> 3.81-3.97, "else" 5.93-6.71 -> 3.07-3.36; with the brawl 4.96-5.11 -> 3.93-4.31, 5.75-6.20 -> 3.48-3.64. `idle_every` 8, `can_slow_unseen`
    (LAYOUT "src/people"); held by `perf_bench --gate` (GitHub's runner: 3.05 and 2.35). "Else" stays over 1.0: the engine's tail alone is ~1.1 at Sean's.
 
 **Done** when day and night at +56 and the Railroad Saloon's 60 fit people 4.0, physics 2.0, else 1.0 at Sean's,
