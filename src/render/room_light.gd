@@ -484,6 +484,19 @@ func _building_at(at: Vector3) -> FalseFrontBuilding:
 	return null
 
 
+## The openings' lights (windows, doors, holes) of the building that holds `at`, lit ones only: what
+## FaceLight looks along for the light on a man's face (#2127). None outdoors or with this off.
+static func windows_at(tree: SceneTree, at: Vector3) -> Array[Light3D]:
+	var out: Array[Light3D] = []
+	var rl := find(tree) if active else null
+	var b := rl._building_at(at) if rl else null
+	if b:
+		for o: Dictionary in (rl._rooms[b] as Room).openings:
+			if is_instance_valid(o.spot) and (o.spot as Light3D).visible:
+				out.append(o.spot)
+	return out
+
+
 ## The pool (a spec room's id, else the building's own) that holds `at`.
 func _pool_at(b: FalseFrontBuilding, at: Vector3) -> StringName:
 	if b == null or not _rooms.has(b):

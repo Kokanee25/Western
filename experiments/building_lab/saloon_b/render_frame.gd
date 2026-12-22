@@ -93,7 +93,21 @@ const VIEWS := {
 	"card_1m": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 75.0, 21.5],
 	"card_3m": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 75.0, 21.5],
 	"card_10m": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 75.0, 21.5],
+	# (#2127 step 3, the characters lane's) a man of the view's own (STOOD), the same one every run, stood where
+	# you'd talk to him: behind the bar by its lamp, between the card tables, in Main Street's noon sun.
+	"talk_bar": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 75.0, 21.5],
+	"talk_card": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 75.0, 21.5],
+	"talk_card_3m": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 75.0, 21.5],
+	"talk_noon": [Vector3(9.4, 2.4, -19.0), Vector3(9.4, 4.6, 0.0), 75.0, 12.0],
 }
+## (#2127) a talk view -> [where he stands (building space; INF: the street, in the sun), where he faces (from
+## him), how far off you are]. He's cast as any man in town (`person_id`), with no mind: his face is the game's
+## own (FaceLife's glint and FaceLight's fill and rim), his place and look the same in a before and an after.
+const STOOD := {"talk_bar": [Vector3(1.5, 0.95, 5.9), Vector3(1, 0, 0.05), 1.2],
+	"talk_card": [Vector3(8.2, 0.95, 8.5), Vector3(-1, 0, 0), 1.2],
+	"talk_card_3m": [Vector3(8.2, 0.95, 8.5), Vector3(-1, 0, 0), 3.0],
+	"talk_noon": [Vector3.INF, Vector3.ZERO, 1.2]}
+const STOOD_ID := &"face_lab_0"   # (the face lab's man with his hat on)
 ## (#2108) a face view -> [where (bar: the barkeep, street: the man nearest the saloon's front on Main
 ## Street), the camera's angle round him from his front, degrees].
 const FACE_VIEWS := {"barman_face": ["bar", 12.0], "barman_left": ["bar", 40.0], "barman_right": ["bar", -40.0],
@@ -224,7 +238,7 @@ func _run() -> void:
 			cam.global_position = building.to_global(view[0])
 			cam.look_at(building.to_global(view[1]), Vector3.UP)
 			cam.fov = float(view[2])
-			if (v == "man_close" or FACE_VIEWS.has(v)) and not _frame_man(building, cam, v):
+			if (v == "man_close" or FACE_VIEWS.has(v) or STOOD.has(v)) and not _frame_man(building, cam, v):
 				continue
 			var drawn = building.get(&"curtain")
 			if drawn:
@@ -238,7 +252,7 @@ func _run() -> void:
 			await load("res://src/render/room_light.gd").settle(self)
 			for i in 4:
 				await process_frame
-			if FACE_VIEWS.has(v):
+			if FACE_VIEWS.has(v) or STOOD.has(v):
 				# (he's moved over the settle: framed again on his head as it is now)
 				_frame_man(building, cam, v)
 				for i in 2:
@@ -271,7 +285,10 @@ func _run() -> void:
 				quit()
 				return
 			var path := "%s/%s%s.png" % [out_dir, v, suffix]
-			vp.get_texture().get_image().save_png(path)
+			var img := vp.get_texture().get_image() if DisplayServer.get_name() != "headless" else null
+			if img == null:
+				continue   # (headless: a dry run of the framing, its lines printed)
+			img.save_png(path)
 			print(load("res://src/world/valley_region.gd").memory_line(v))
 			print("saved %s (%d draws%s)" % [path, draws, _shaft_line(building)])
 	if cpu:
@@ -447,6 +464,8 @@ func _shaft_line(building: Node3D) -> String:
 ## The camera 1.4 m in front of the barkeep (else the man nearest the bar room's middle), at his eyes, looking at his face
 ## (#1746's man close up). False (and said) if no one stands within 12 m of it.
 func _frame_man(building: Node3D, cam: Camera3D, view := "") -> bool:
+	if STOOD.has(view):
+		return _frame_stood(building, cam, view)
 	var face_only := FACE_VIEWS.has(view)
 	if face_only and FACE_VIEWS[view][0] == "sun" and not _man_into_sun(building):
 		return false
@@ -571,6 +590,22 @@ func _man_into_sun(building: Node3D) -> bool:
 	var sun := get_first_node_in_group(&"day_cycle")
 	var light: DirectionalLight3D = sun.get(&"sun") if sun else null
 	var to_sun := light.global_basis.z.normalized() if light else Vector3(0.3, 0.8, -0.5).normalized()
+	var spot := _sunny_spot(building, to_sun)
+	if spot == Vector3.INF:
+		push_error("street_sun: no spot in the street the sun reaches")
+		return false
+	_sun_man.global_position = spot
+	var flat := Vector3(to_sun.x, 0.0, to_sun.z)
+	_sun_man.call(&"face", spot + (flat.normalized() if flat.length() > 0.01 else Vector3.FORWARD) * 5.0)
+	_sun_man.call(&"set_pose", &"stand")
+	_sun_man.call(&"_apply_pose", 0.0, true)
+	_sun_man.process_mode = Node.PROCESS_MODE_DISABLED
+	print("street_sun: %s in the sun at %s" % [_sun_man.name, spot])
+	return true
+
+
+## A spot in Main Street in front of the saloon with nothing between a man's head there and the sun (INF: none).
+func _sunny_spot(building: Node3D, to_sun: Vector3) -> Vector3:
 	var space := (building.get_world_3d() as World3D).direct_space_state
 	var spot := Vector3.INF
 	for i in 13:
@@ -582,18 +617,60 @@ func _man_into_sun(building: Node3D) -> bool:
 		# Sun on his face and hat: nothing between his head and the sun.
 		var head := ground + Vector3.UP * 1.65
 		var q := PhysicsRayQueryParameters3D.create(head, head + to_sun * 200.0)
-		q.exclude = [_sun_man.get_rid()] if _sun_man is CollisionObject3D else []
 		if space.intersect_ray(q).is_empty():
 			spot = ground
 			break
-	if spot == Vector3.INF:
-		push_error("street_sun: no spot in the street the sun reaches")
-		return false
-	_sun_man.global_position = spot
-	var flat := Vector3(to_sun.x, 0.0, to_sun.z)
-	_sun_man.call(&"face", spot + (flat.normalized() if flat.length() > 0.01 else Vector3.FORWARD) * 5.0)
-	_sun_man.call(&"set_pose", &"stand")
-	_sun_man.call(&"_apply_pose", 0.0, true)
-	_sun_man.process_mode = Node.PROCESS_MODE_DISABLED
-	print("street_sun: %s in the sun at %s" % [_sun_man.name, spot])
+	return spot
+
+
+var _stood: Node3D = null
+
+
+## (#2127) The view's own man stood in his place (STOOD), and you at your standing eye height in front of him.
+func _frame_stood(building: Node3D, cam: Camera3D, view: String) -> bool:
+	var want: Array = STOOD[view]
+	var at: Vector3
+	var front: Vector3
+	if (want[0] as Vector3).is_finite():
+		at = building.to_global(want[0])
+		front = (building.global_basis * (want[1] as Vector3)).normalized()
+	else:
+		var clock := get_first_node_in_group(&"day_cycle")
+		var to_sun: Vector3 = (clock.get(&"sun") as DirectionalLight3D).global_basis.z.normalized()
+		at = _sunny_spot(building, to_sun) if _stood == null or _stood.get_meta(&"view", "") != view else _stood.global_position
+		if not at.is_finite():
+			push_error("%s: no spot in the street the sun reaches" % view)
+			return false
+		front = Vector3(to_sun.x, 0.0, to_sun.z).normalized().rotated(Vector3.UP, deg_to_rad(20.0))
+	if _stood == null:
+		_stood = load("res://src/bodies/human_body.gd").new()
+		_stood.set(&"body_model", &"outlaw")
+		_stood.set(&"person_id", STOOD_ID)
+		_stood.set(&"rng_seed", 7)
+		_stood.set(&"has_gun", false)
+		building.get_parent().add_child(_stood)
+	if _stood.get_meta(&"view", "") != view:
+		_stood.set_meta(&"view", view)
+		_stood.global_position = at
+		_stood.call(&"set_pose", &"stand")
+		_stood.call(&"face", at + front * 5.0)
+		# Whoever is standing there already isn't in the picture.
+		for n: Node in get_nodes_in_group(&"people"):
+			var p := n as Node3D
+			if p and p != _stood:
+				p.visible = p.global_position.distance_to(at) > 1.4 and p.global_position.distance_to(at + front * float(want[2])) > 0.8
+	var sk := _stood.get(&"skeleton") as Skeleton3D
+	var head := _stood.global_position + Vector3(0, 1.62, 0)
+	if sk and sk.find_bone("head") >= 0:
+		head = (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("head"))).origin + Vector3(0, 0.08, 0)
+	cam.global_position = Vector3(head.x, at.y + float((load("res://config/player_tuning.tres") as Resource).get(&"stand_eye_height")), head.z) \
+			+ front * float(want[2])
+	cam.look_at(head, Vector3.UP)
+	# (his face the frame's middle, not a third of its height: a portrait's lens at talking distance)
+	cam.fov = 40.0 if float(want[2]) < 2.0 else 30.0
+	var lit: Array[String] = []
+	for l: Node in _stood.find_children("*", "OmniLight3D", true, false):
+		if (l as Node3D).is_visible_in_tree():
+			lit.append("%s %.3f" % [l.name, (l as OmniLight3D).light_energy])
+	print("%s: %s at %s, his own lights: %s" % [view, STOOD_ID, building.to_local(at), ", ".join(lit)])
 	return true
