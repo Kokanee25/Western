@@ -59,4 +59,18 @@ Old beside new: `docs/briefs/flames/` (`spill`, `window`, `roof`: old left, new 
 ## Judged
 
 In the valley (`tools/fire_views.gd`), against the points above and the look bible: warm lights, brown-black shadows,
-the moon's cool outside, highlights rolling off and not clipped, no milky haze.
+the moon's cool outside, highlights rolling off and not clipped, no milky haze. Two blind rounds, old and new unlabelled:
+
+| | Which | Round 1 (photographs / bible) | Round 2 |
+| --- | --- | --- | --- |
+| A lamp spill in saloon B, night | new, "by a mile" | 6 / 6 | 6 / 6 |
+| Out of the barber's window, night | new, "clearly" | 4 / 5 | 5 / 7 |
+| The store's roof, dusk | new, "overwhelmingly" | 7 / 7 | 7 / 8 |
+| Verdict | | narrow FAIL: smoke in separate balls, the window's flame pasted on | **PASS, narrowly** |
+
+Between them: one rope of smoke, black at its root; flames that puff, with hotter hearts; fire seated in its opening
+with its own light outside; and char that fell behind the scanned boards in stripes put right. After round 2 (its cheap
+advice, not judged again): stronger firelight, no crimson in the tips, more of the fire's glow under the smoke.
+
+**Left, if it's worth another go:** the window is the weakest; a burnt pool under a spill; a burning building's columns
+running together into one plume.

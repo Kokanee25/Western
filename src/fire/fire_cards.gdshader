@@ -192,7 +192,7 @@ void fragment() {
 		vec3 in_light = sun_light * sun + sky_light * (a.g * 0.7 + b.g * 0.15 + 0.15);
 		// Sooty at the flame, paler as the air gets into it; and lit from under by the fire.
 		in_light *= mix(0.4, 1.35, smoothstep(0.0, 0.7, air.w));
-		light = in_light * smoke_of[fuel].rgb + vec3(1.0, 0.26, 0.02) * b.g * air.y * smoke_glow * (0.22 + 3.0 * smoke_of[fuel].rgb);
+		light = in_light * smoke_of[fuel].rgb + vec3(1.0, 0.26, 0.02) * b.g * air.y * smoke_glow * (0.4 + 2.0 * smoke_of[fuel].rgb);
 		light = mix(light, haze_light, air.x) * cover;
 	}
 	ALBEDO = light;

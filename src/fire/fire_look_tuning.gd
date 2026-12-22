@@ -5,7 +5,7 @@ extends Resource
 ## A flame's colours by heat, dull red to yellow: linear light in the scene's own units. Picked through the game's
 ## tone curve and period grade (tools/fire_stage.gd has both), which leave orange only a narrow band: no blue at
 ## all, under a third as much green as red, neither under about 0.4 (brown) nor over about 1.5 (straw).
-@export var flame_colours: Array[Vector3] = [Vector3(0.45, 0.012, 0.0), Vector3(0.85, 0.12, 0.0), Vector3(2.1, 0.66, 0.0)]
+@export var flame_colours: Array[Vector3] = [Vector3(0.6, 0.05, 0.0), Vector3(0.85, 0.12, 0.0), Vector3(2.1, 0.66, 0.0)]
 ## All of them, times this.
 @export var flame_energy := 1.0
 ## How much of what's behind it the flame itself hides (its soot).
@@ -61,8 +61,8 @@ extends Resource
 @export var lights_most := 6
 @export var lights_shadowed := 2
 @export var light_colour := Color(1.0, 0.65, 0.37)
-@export var light_energy := 6.5
+@export var light_energy := 10.0
 @export var light_falloff := 1.0
-@export var light_outside := 0.22
+@export var light_outside := 0.18
 @export var light_reach := 26.0
 @export var light_joins := 3.5
