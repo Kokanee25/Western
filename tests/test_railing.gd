@@ -50,7 +50,7 @@ func test_a_level_railing_stands_in_spans() -> void:
 	check(int(kinds.get(&"baluster", 0)) >= 16, "balusters every 0.15 (%d)" % int(kinds.get(&"baluster", 0)))
 	# Each baluster reaches up to the rail: the rail rests on them.
 	var span := s.get_member(&"rail_test/rail/rail/00")
-	check(span.supported_by.size() >= 5, "a span rests on its balusters (%d)" % span.supported_by.size())
+	check(span.rests_on().size() >= 5, "a span rests on its balusters (%d)" % span.rests_on().size())
 
 
 func test_a_stair_railing_stands_on_its_treads() -> void:

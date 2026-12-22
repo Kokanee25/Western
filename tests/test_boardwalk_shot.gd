@@ -73,7 +73,7 @@ func test_a_walk_on_posts_with_an_awning_stands_as_built() -> void:
 	# Every joist butts to the next over a post: each bears on two at least.
 	for m in walk.get_members():
 		if String(m.member_id).contains("/joist/"):
-			var posts := m.supported_by.filter(func(id: StringName) -> bool: return String(id).contains("/post/"))
+			var posts := m.rests_on().filter(func(id: StringName) -> bool: return String(id).contains("/post/"))
 			check(posts.size() >= 2, "%s on two posts or more (%d)" % [m.member_id, posts.size()])
 
 
