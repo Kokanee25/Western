@@ -85,7 +85,11 @@ func flash(at: Vector2, power: float, colour: Color) -> void:
 
 ## The light the dust in the air hands on: the sky's, as it is now.
 func murk_light() -> Vector3:
-	return _overcast_grey(1.0)
+	var was := murk
+	murk = 1.0  # (brown from the first of it, however thin)
+	var g := _overcast_grey(1.0)
+	murk = was
+	return g
 
 
 ## The sky its own again.
