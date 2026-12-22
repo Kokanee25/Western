@@ -1,6 +1,0 @@
-# #2127 step 3, his light: the face lab's six lights before and after, then the valley (saloon B's bar and card tables at night, Main Street at noon), a man of the view's own.
-@cast claude/studio-wet-eyes
-@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/characters/face_lab/face_lab.gd -- --out=$OUT/lab --size=1280x720 --lights=door,bar_lamp,bounce,back_lamp,noon,afternoon --framings=eye,face,talk --hats=on,off --runs=before:face=0,mh_skin.curve_scale=4.0,mh_skin.blur_r=0.8,mh_skin.blur_g=0.45;after:
-@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/valley_after --views=talk_bar,talk_card,talk_card_3m,talk_noon --size=1280x720 --real
-@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/valley_before --views=talk_bar,talk_card,talk_card_3m,talk_noon --size=1280x720 --real --mh-face-light=off
-@post 2127
