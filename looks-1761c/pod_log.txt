@@ -1,0 +1,89 @@
+pod: 0s packages
+pod: 9s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX 2000 Ada Generation, 595.112.07, 16380 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland2.so.1
+libnvidia-egl-xcb.so.1
+libnvidia-egl-xlib.so.1
+libnvidia-eglcore.so.595.112.07
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-glcore.so.595.112.07
+libnvidia-glsi.so.595.112.07
+libnvidia-glvkspirv.so.595.112.07
+libnvidia-gpucomp.so.595.112.07
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so.4
+libnvidia-nvvm70.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.595.112.07
+libnvidia-present.so.595.112.07
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.595.112.07
+libnvidia-sandboxutils.so.1
+libnvidia-tileiras.so.595.112.07
+libnvidia-tls.so.595.112.07
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX 2000 Ada Generation
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX 2000 Ada Generation
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+## cpu
+48
+model name	: AMD EPYC 7443P 24-Core Processor
+pod: 9s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 12s screen :42 up
+pod: 12s unpacking the game
+## godot
+4.8.stable.official.6b1d9928d
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 20s the request
+> @godot --path . --rendering-driver vulkan -s res://experiments/godot48/looks.gd -- --lot=undertaker --out=/job/out/looks --timing --noise --settle=60 --keep=2  (156.6 s)
+RESULT showroom ao off cpu 1.07 ms gpu 9.20 ms (medians of 120; least cpu 0.87) video 2163 MB textures 1746 MB draws 1057 streamed 0 MB
+RESULT showroom ao cs cpu 1.02 ms gpu 9.50 ms (medians of 120; least cpu 0.87) video 2164 MB textures 1747 MB draws 1057 streamed 0 MB
+RESULT showroom ao off2 cpu 1.01 ms gpu 9.20 ms (medians of 120; least cpu 0.92) video 2164 MB textures 1747 MB draws 1057 streamed 0 MB
+RESULT trestles ao off cpu 2.99 ms gpu 16.36 ms (medians of 120; least cpu 2.73) video 2164 MB textures 1747 MB draws 2866 streamed 0 MB
+RESULT trestles ao cs cpu 2.99 ms gpu 16.55 ms (medians
+> @godot --path . --rendering-driver vulkan -s res://experiments/godot48/looks.gd -- --lot=saloon --out=/job/out/looks --timing --noise --settle=60 --keep=2  (127.1 s)
+RESULT street ao off cpu 1.78 ms gpu 13.12 ms (medians of 120; least cpu 1.53) video 1816 MB textures 1493 MB draws 2446 streamed 0 MB
+RESULT street ao cs cpu 1.84 ms gpu 13.38 ms (medians of 120; least cpu 1.56) video 1817 MB textures 1494 MB draws 2446 streamed 0 MB
+RESULT street ao off2 cpu 1.76 ms gpu 13.14 ms (medians of 120; least cpu 1.53) video 1817 MB textures 1494 MB draws 2446 streamed 0 MB
+RESULT boots ao off cpu 0.73 ms gpu 6.21 ms (medians of 120; least cpu 0.62) video 1888 MB textures 1551 MB draws 365 streamed 0 MB
+RESULT boots ao cs cpu 0.73 ms gpu 6.53 ms (medians of 120; lea
+> @godot --headless --path . -s res://experiments/godot48/setting.gd -- multi_bounce  (5.2 s)
+RESULT override.cfg: multi_bounce
+> @godot --path . --rendering-driver vulkan -s res://experiments/godot48/looks.gd -- --lot=undertaker --out=/job/out/looks --timing --noise --settle=60 --keep=2  (143.4 s)
+RESULT showroom mb off cpu 1.09 ms gpu 9.21 ms (medians of 120; least cpu 0.87) video 2163 MB textures 1746 MB draws 1057 streamed 0 MB
+RESULT showroom mb cs cpu 1.03 ms gpu 9.51 ms (medians of 120; least cpu 0.91) video 2164 MB textures 1747 MB draws 1057 streamed 0 MB
+RESULT showroom mb off2 cpu 1.06 ms gpu 9.22 ms (medians of 120; least cpu 0.91) video 2164 MB textures 1747 MB draws 1057 streamed 0 MB
+RESULT trestles mb off cpu 2.96 ms gpu 16.37 ms (medians of 120; least cpu 2.71) video 2164 MB textures 1747 MB draws 2866 streamed 0 MB
+RESULT trestles mb cs cpu 2.90 ms gpu 16.56 ms (medians
+> @godot --path . --rendering-driver vulkan -s res://experiments/godot48/looks.gd -- --lot=saloon --out=/job/out/looks --timing --noise --settle=60 --keep=2  (126.7 s)
+RESULT street mb off cpu 1.84 ms gpu 13.15 ms (medians of 120; least cpu 1.60) video 1816 MB textures 1493 MB draws 2446 streamed 0 MB
+RESULT street mb cs cpu 1.78 ms gpu 13.40 ms (medians of 120; least cpu 1.61) video 1817 MB textures 1494 MB draws 2446 streamed 0 MB
+RESULT street mb off2 cpu 1.88 ms gpu 13.14 ms (medians of 120; least cpu 1.57) video 1817 MB textures 1494 MB draws 2446 streamed 0 MB
+RESULT boots mb off cpu 0.73 ms gpu 6.22 ms (medians of 120; least cpu 0.63) video 1888 MB textures 1551 MB draws 365 streamed 0 MB
+RESULT boots mb cs cpu 0.76 ms gpu 6.54 ms (medians of 120; lea
+pod: 579s done (0)
