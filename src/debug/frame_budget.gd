@@ -12,15 +12,12 @@ extends Resource
 	&"people": 4.0, &"physics": 2.0, &"structures": 1.0, &"fire_effects": 2.0,
 	&"render_cpu": 4.0, &"else": 1.0,
 }
-## Rows measured and shown but held to no number of their own (Sean's A on #2159): `engine`, the engine's own
-## work between our scripts (`engine_ms`), which our cuts can't reach. It still counts in `total`.
-@export var shown: Array[StringName] = [&"engine"]
-## The whole frame (every part, the engine's own too).
+## The whole frame (the sum of the parts).
 @export var total := 14.0
 ## part -> Prof systems (timer names) summed into it; anything not listed is "else".
 @export var parts := {
 	&"people": [&"people_body", &"people_skeleton", &"senses", &"outlaw_brain", &"civilian_brain",
-			&"player", &"town_life", &"valley_folk", &"blood", &"cloth", &"mop", &"faces", &"people_prep", &"people_pose_native", &"people_bands",
+			&"player", &"town_life", &"valley_folk", &"blood", &"cloth", &"mop", &"faces", &"people_prep", &"people_pose_native", &"people_bands", &"people_sight",
 			&"card_game", &"saloon_room", &"band", &"garment", &"glove_handoff", &"hostage_brain", &"men_sounds"],
 	&"structures": [&"structures", &"voxels", &"ballistics", &"floor_marks", &"rubble_rest", &"spawn_queue", &"settle_queue",
 			&"shadow_set", &"kit_blast", &"kit_balance"],
@@ -32,9 +29,8 @@ extends Resource
 ## own tick, #434). By prefix, and by name; `people_prep_sum` is the workers' summed time.
 @export var inside_prefixes: Array[String] = ["fire_", "smoke_", "blast_", "cut_", "settle_", "bu_", "analysis_", "rr_"]
 ## (#1323: the train's own steps are inside `train`; `sight_sync` inside whichever system asks Sight first
-## in a tick. Each was counted again in "else". #1439: `people_grid`, the shared list, inside the first look's `senses`.
-## #2145: `people_sight`, inside `people_bands`, was in people twice.)
-@export var inside: Array[StringName] = [&"lines_senses", &"people_sight", &"people_grid", &"civ_fire_look", &"people_prep_sum", &"card_say",
+## in a tick. Each was counted again in "else". #1439: `people_grid`, the shared list, inside the first look's `senses`.)
+@export var inside: Array[StringName] = [&"lines_senses", &"people_grid", &"civ_fire_look", &"people_prep_sum", &"card_say",
 		&"train_strike", &"train_carry", &"train_bridge", &"train_lookout", &"train_rails", &"sight_sync"]
 ## The hard rooms' head count (#1781, sixty-people step 19; Sean's F on #1773): the most people the town may have
 ## in one hall at once (by the book's hall: a block's `in` or its spot's `hall`), and in the valley, where a
@@ -64,14 +60,6 @@ extends Resource
 ## The probe's time (`probe_us`) on this workspace's core, where `clock_scale` holds (#1580: 1,111-1,163 us
 ## over fifteen calls, 2026-12-05).
 @export var probe_ref_us := 1120.0
-
-## Saloon B at night with 12 men more (perf_bench `--scene=night --townsfolk=12 --band=near --gate`, the
-## nightly's `saloon_b` leg): the most its rows may read, ms at Sean's core, by the least of the bench's
-## windows and this machine's speed (`machine_scale`). Not the budgets, and set for GitHub's runner, where the gate
-## runs. `else_engine` is "else" and `engine` together, what "else" was before #2159, so nothing of ours can hide
-## in the engine's row: it read 2.61-3.05 and 1.80-2.35 as #2145 left it (2026-12-22); main before cost 1.2x the people and
-## 1.8x the "else" beside it. Another machine reads otherwise (#2145's container, probe 875 us: 4.9 and 4.0).
-@export var saloon_night_gate := {&"people": 3.6, &"else_engine": 3.2}
 
 static var _machine := 0.0
 
@@ -107,15 +95,6 @@ static func probe_us(runs := 100) -> float:
 			push_error("FrameBudget: the probe went wrong")
 		best = minf(best, float(Time.get_ticks_usec() - t0))
 	return best
-
-
-## The engine's own share of a frame (ms): the stretches where none of our frame scripts run (`gaps`: from the last
-## physics script to the first process script, and from the last process script to the next tick's first), less
-## the physics server's step and render CPU, which have their rows, and less our own timers that ran in them
-## (`timed`: a signal's or a deferred call's). Never more than the frame has left once every part is out
-## (`rest`). A deferred call of ours that no timer covers is still in here.
-static func engine_ms(gaps: float, physics: float, render_cpu: float, timed: float, rest: float) -> float:
-	return clampf(gaps - physics - render_cpu - timed, 0.0, maxf(rest, 0.0))
 
 
 ## Which part a Prof system belongs to (&"" for a count, not a time: `q_*` lines, `n_*`; and for
