@@ -11,7 +11,7 @@ A lab: nothing here is in the game. Sean picks a layout; the next step builds it
 | From the street | the vault's door, day and night | the long counter and the front desk's safe; never the vault | the vault's door; a lit window upstairs |
 | The back way | a passage beside the vault | the clerks' room, then the stair | through the cashier's office |
 | Someone asleep in it | no | no | the cashier, over the vault |
-| Members | 1,878 | 1,866 | 2,798 |
+| Members | 1,878 | 1,866 | 2,796 |
 | Memory at 17 KB a member (the hotel's measured) | about 31 MB | about 31 MB, and the pit's dig | about 46 MB |
 
 Members are the building with plain-box stand-ins for the new props, no furniture. All three are far inside the 16,000 cap.
@@ -22,8 +22,9 @@ placing step needs that settled first.
 one-storey brick bank is documented for its date (Idaho Springs). C is what most Colorado banks were. B is the only one with
 `valley.json`'s vault cellar (PROPOSED, #737); picking A or C means that entry goes.
 
-Drawings: `sheet/layout_<k>.jpg`, drawn from the built members. Renders: `renders/`, software (lavapipe), for comparing only:
-the brick is a trial shader of this lab's, the counter and desks are boxes, and the doors' leaves are left out inside.
+Drawings and renders side by side: `renders/compare.jpg` (`compare.py`). Drawings: `sheet/layout_<k>.jpg`, drawn from the built members. Renders: `renders/`, software (lavapipe) on a bare
+lab ground, for comparing only: not the game's light or grade, the brick a trial shader of this lab's, the counter and desks
+boxes, the doors' leaves left out inside and at night.
 
 ## What the period says
 
@@ -56,6 +57,8 @@ The full list with links is in the plan's Sources. What decided the layouts:
 `bank_building.gd` adds these over `SpecBuilding` for the lab; the picked layout needs them in `stone.gd`:
 
 - each floor's own girders (one list serves every floor today), and a beam pocketed in a stone wall (all);
+- a half-glass street door in a stone wall (A, C): the night view of the vault counts on it, the door being shut; the renders
+  leave the leaf out. PROPOSED, no source found for a bank's glazed door;
 - a brick vault's roof, and an iron vault door that is a working door with a lock (all; the lab's is fixed open, its gate shut);
 - a second storey: stairs, partitions and leaves upstairs in a stone building (C); a vault cellar and its dig (B);
 - **a brick finish.** The library has rubble and plaster, no brick. It is the first thing the look needs (all).

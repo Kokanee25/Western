@@ -274,8 +274,8 @@ One session a day's delivery, props lane, branch `claude/props-bank-import-<day>
 | Kit | Room | Qty | Place | Size cm | Class |
 | --- | --- | --- | --- | --- | --- |
 | `bank_counter` | lobby | 4 | (0.94, 4.35), facing 180: four in a row along z 4.35, from the west wall to the gate at x 5.2 | 122 x 66 x 107 | furniture |
-| `teller_screen` | lobby | 2 | (2.16, 4.35), facing 180: on the counter's top, sections 2 and 4 | 122 x 6 x 107 | furniture |
-| `teller_wicket_screen` | lobby | 2 | (1.93, 4.35), facing 180: on the counter's top, sections 1 and 3: the paying teller's (west) and the receiving teller's | 122 x 6 x 107 | furniture |
+| `teller_screen` | lobby | 2 | (0.94, 4.35), facing 180: on the counter's top, sections 1 and 3 from the west: section 3 is the clear one the street sees the vault door through | 122 x 6 x 107 | furniture |
+| `teller_wicket_screen` | lobby | 2 | (2.16, 4.35), facing 180: on the counter's top, sections 2 and 4: the paying teller's (west) and the receiving teller's | 122 x 6 x 107 | furniture |
 | `counter_gate` | lobby | 1 | (5.7, 4.35), facing 180 | 92 x 5 x 100 | furniture |
 | `vault_door` | counting | 1 | (3.25, 9.3), facing 180 | 95 x 30 x 205 | large |
 | `bookkeepers_desk` | counting | 1 | (0.79, 6.7), facing 90 | 183 x 86 x 112 | furniture |

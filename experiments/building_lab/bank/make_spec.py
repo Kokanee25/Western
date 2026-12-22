@@ -174,6 +174,7 @@ def one_storey(letter, name, idea):
     return sp, ceil, 6.75
 
 
+# (In A and C the wickets stand clear of the line from the street door to the vault's: their boards would hide it.)
 # --- A: the glass front ------------------------------------------------------------------------------------------------
 def layout_a():
     sp, ceil, top = one_storey("A", "The glass front", "One storey. The vault's door faces the street door down the room: the town watches its own money.")
@@ -204,7 +205,7 @@ def layout_a():
     sp["bank"] = {
         "beams": [{"id": "lobby", "a": [sx + 0.165, 0.23], "b": [sx + 0.165, 4.54], "top": ceil}],
         "vault_roof": {"rect": [0.36, 9.33, 4.67, r3(D - RB - 0.03)], "from": 3.7, "thick": 0.46},
-        "counters": [{"id": "counter", "line": [[BR, 4.35], [5.2, 4.35]], "wickets": [1.6, 3.6]}, {"id": "gate", "line": [[5.2, 4.35], [sx, 4.35]], "gate": True}],
+        "counters": [{"id": "counter", "line": [[BR, 4.35], [5.2, 4.35]], "wickets": [1.83, 4.26]}, {"id": "gate", "line": [[5.2, 4.35], [sx, 4.35]], "gate": True}],
         "vault_door": {"at": [3.25, 9.3], "face": "-z"}, "door_x": 4.1,
     }
     sp["stairs"] = steps(4.1, 3.0, 5.45)
@@ -216,8 +217,8 @@ def layout_a():
         {"id": "directors", "level": "ground", "rect": [sx + BR, 8.95, W - BR, D - RB], "use": "the directors' room: a table for six, where the Baron signs"},
         {"id": "passage", "level": "ground", "rect": [4.7, 9.3, sx, D - RB], "use": "the back way: coal, the wash-stand, the barred door to the yard"}]
     sp["use_points"] = [
-        use("teller_1", "work", "teller", 1.9, 5.1, [1.9, 3.0]), use("teller_2", "work", "teller", 3.9, 5.1, [3.9, 3.0]), use("customer_1", "wait", "townsman", 1.9, 3.5, [1.9, 5.0]),
-        use("customer_2", "wait", "townsman", 3.9, 3.5, [3.9, 5.0]), use("books", "work", "bookkeeper", 1.4, 7.0, [0.4, 7.0]), use("cashier_desk", "work", "cashier", 8.4, 6.4, [8.4, 4.4]),
+        use("teller_1", "work", "teller", 2.16, 5.1, [2.16, 3.0]), use("teller_2", "work", "teller", 4.59, 5.1, [4.59, 3.0]), use("customer_1", "wait", "townsman", 2.16, 3.5, [2.16, 5.0]),
+        use("customer_2", "wait", "townsman", 4.59, 3.5, [4.59, 5.0]), use("books", "work", "bookkeeper", 1.4, 7.0, [0.4, 7.0]), use("cashier_desk", "work", "cashier", 8.4, 6.4, [8.4, 4.4]),
         use("directors_1", "sit", "the Baron", 8.1, 10.4, [8.1, 11.6]), use("vault_in", "work", "cashier", 2.4, 11.4, [2.4, 12.8]), use("back_door", "stand", "porter", 5.45, 11.5, [5.45, 13.4])]
     sp["lamps"] = {"kit": [
         lamp("lobby", "west", 2.0), lamp("lobby", "east", 2.6), lamp("counting", "west", 7.9, shadows=True, _doc="the vault's lamp: beside its door, burning all night so the street sees it", lit=[16, 7]),
@@ -337,7 +338,7 @@ def layout_c():
         floor("roof", [0.23, 0.23, W - 0.23, D - 0.36], [sx + 0.115], level="roof", joist="roof_joist")]
     sp["bank"] = {
         "vault_roof": {"rect": [0.46, 9.43, 4.77, r3(D - b1 - 0.03)], "from": 3.7, "thick": 0.46},
-        "counters": [{"id": "counter", "line": [[t1, 4.35], [6.3, 4.35]], "wickets": [1.6, 3.6]}, {"id": "gate", "line": [[6.3, 4.35], [sx, 4.35]], "gate": True}],
+        "counters": [{"id": "counter", "line": [[t1, 4.35], [6.3, 4.35]], "wickets": [1.76, 4.11]}, {"id": "gate", "line": [[6.3, 4.35], [sx, 4.35]], "gate": True}],
         "vault_door": {"at": [3.4, 9.4], "face": "-z"}, "door_x": 4.0}
     sp["stairs"] = steps(4.0, 2.8, 6.0) + [{"id": "up", "head": [sx + BR + 0.05, 6.75], "dir": "+z", "width": 1.45, "from": "ground", "to": "upper", "risers": 21, "going": 0.245,
                                             "rail": "none", "wood": "framing", "look": "wood:int_timber",
@@ -353,7 +354,7 @@ def layout_c():
         {"id": "bedroom", "level": "upper", "rect": [BR, 9.65, sx, D - RB], "use": "the cashier's bedroom, over the vault: he hears it"},
         {"id": "upper_hall", "level": "upper", "rect": [sx + BR, 6.75, W - BR, D - RB], "use": "the head of the stair"}]
     sp["use_points"] = [
-        use("teller_1", "work", "teller", 2.0, 5.1, [2.0, 3.0]), use("teller_2", "work", "teller", 4.0, 5.1, [4.0, 3.0]), use("customer_1", "wait", "townsman", 2.0, 3.5, [2.0, 5.0]),
+        use("teller_1", "work", "teller", 2.19, 5.1, [2.19, 3.0]), use("teller_2", "work", "teller", 4.54, 5.1, [4.54, 3.0]), use("customer_1", "wait", "townsman", 2.19, 3.5, [2.19, 5.0]),
         use("books", "work", "bookkeeper", 1.4, 6.6, [0.4, 6.6]), use("cashier_desk", "work", "cashier", 6.6, 11.6, [6.0, 9.6]), use("vault_in", "work", "cashier", 2.4, 11.4, [2.4, 12.8]),
         use("directors_1", "sit", "the Baron", 4.0, 2.4, [4.0, 0.4], up), use("sitting_1", "sit", "cashier", 3.0, 7.2, [5.0, 7.2], up), use("bed", "sleep", "cashier", 4.8, 11.6, [2.0, 11.6], up),
         use("stair_door", "stand", "townsman", 8.75, 11.0, [8.75, 13.4]), use("stair_head", "stand", "cashier", 8.75, 9.0, [8.75, 11.0], up)]

@@ -36,7 +36,7 @@
    "**The size is a real one:** 33 x 46 ft. The town banks measured on the 1883 to 1886 Sanborn maps are 24 to 26 ft wide and 42 to 57 ft deep in the main, two storeys; Idaho Springs' (about 1880) is one storey of brick.",
    "**The rear lane isn't at its back wall.** The lot's 14 m ends 24 m short of the lane, so the rear door opens on a yard that runs down to it, as the jail's does. A gate on the lane and a path are the next step's.",
    "**Construction:** front and sides 13 in brick, the back 18 in rubble, the vault 3 ft of brick on its two room sides; dressed granite sills, lintels, base and steps.",
-   "**Planned so it can be robbed** (#1769, not built here): *the look:* from across the street the open vault door shows through the street door and between the bars of the cage, by day and by the night lamp. *The front way:* the gate, then the day gate, then the door, all in one line of sight of the walk. *The back way:* the barred door on the yard, a passage along the vault's side. *Through the wall:* the back wall is rubble; a hole at the foot of the directors' room brings down only what was over it (tested), but behind the vault it is rubble and brick together, about 3 ft. *The roof:* boards and tin. *The noise and the smoke* are the game's own.",
+   "**Planned so it can be robbed** (#1769, not built here): *the look:* from across the street the open vault door shows through the street door and between the bars of the cage, by day and by the night lamp (at night the street door is shut, so its upper half must be glass: PROPOSED, no source found). *The front way:* the gate, then the day gate, then the door, all in one line of sight of the walk. *The back way:* the barred door on the yard, a passage along the vault's side. *Through the wall:* the back wall is rubble; a hole at the foot of the directors' room brings down only what was over it (tested), but behind the vault it is rubble and brick together, about 3 ft. *The roof:* boards and tin. *The noise and the smoke* are the game's own.",
    "**Memory:** layout A is about 1,880 members before its props, so about 31 MB at the hotel's measured 17 KB a member. The valley has about 11 MB to spare (4,085 of 4,096 MB, #2121). It can't be placed until something is cut or the budget is raised."
   ]
  },
@@ -229,11 +229,11 @@
      "job": "the cage over the counter, between the wickets: it keeps hands out and lets the street see in",
      "qty": 2,
      "at": [
-      2.16,
+      0.94,
       4.35
      ],
      "facing": 180,
-     "place": "on the counter's top, sections 2 and 4",
+     "place": "on the counter's top, sections 1 and 3 from the west: section 3 is the clear one the street sees the vault door through",
      "size_cm": [
       122,
       6,
@@ -256,11 +256,11 @@
      "job": "the same screen with the teller's wicket in it",
      "qty": 2,
      "at": [
-      1.93,
+      2.16,
       4.35
      ],
      "facing": 180,
-     "place": "on the counter's top, sections 1 and 3: the paying teller's (west) and the receiving teller's",
+     "place": "on the counter's top, sections 2 and 4: the paying teller's (west) and the receiving teller's",
      "size_cm": [
       122,
       6,

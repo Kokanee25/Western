@@ -185,7 +185,7 @@ func _counters(bk: Dictionary) -> void:
 			if not in_wicket:
 				_wall_member("fit/%s/bar_%02d" % [c.id, i], &"cripple", &"painted_ochre", wall, x - 0.007, x + 0.007, y + 1.07, top, 0.118, 0.132)
 		for wk: float in c.wickets:
-			_wall_member("fit/%s/wicket_%d" % [c.id, int(wk * 100)], &"board", &"dark_trim", wall, wk - 0.27, wk + 0.27, y + 1.52, y + 1.82, 0.132, 0.15)
+			_wall_member("fit/%s/wicket_%d" % [c.id, int(wk * 100)], &"board", &"dark_trim", wall, wk - 0.32, wk + 0.32, y + 1.52, y + 1.82, 0.132, 0.15)
 		band = 3
 		_wall_member("fit/%s/rail" % c.id, &"board", &"painted_ochre", wall, 0.0, L, top, top + 0.05, 0.1, 0.15)
 		band = 2
