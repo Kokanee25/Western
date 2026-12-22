@@ -1066,7 +1066,10 @@ func _physics_step(delta: float) -> void:
 			if _home_detour != Vector3.INF:
 				_home_detour = Vector3.INF
 			elif _home_detours < 4 and to.length() > 0.05:
-				_home_detour = _sidestep(to.normalized(), _home_detours)
+				# (One side then the other, never "the clear one" by Waypoints._walkable: it calls steps he can climb
+				# blocked, and the doctor went down his alley instead of up onto his walk, #2158.)
+				var side := Vector3(-to.z, 0.0, to.x).normalized() * (1.0 if _home_detours % 2 == 0 else -1.0)
+				_home_detour = body.global_position + side * 1.2 * (1.0 + floorf(_home_detours / 2.0)) + to.normalized() * 0.3
 				_home_detours += 1
 			elif _home_route.size() > 1:
 				_home_route.pop_front()
@@ -1091,21 +1094,6 @@ func _physics_step(delta: float) -> void:
 		body.face(_gun_seen.global_position + Vector3.UP * 1.4)
 	elif faces != Vector3.INF and not (helped_by and not thanked):
 		body.face(faces)
-
-
-## Where his `n`th sidestep goes, off his way `along`: one side then the other, the third and fourth twice
-## as far; the first of these he can walk straight to (#2158): that side, the other, and each again
-## with no step forward (close up to a table, any step forward is into it). None: that side anyway.
-func _sidestep(along: Vector3, n: int) -> Vector3:
-	var at := body.global_position
-	var side := Vector3(-along.z, 0.0, along.x) * (1.0 if n % 2 == 0 else -1.0) * 1.2 * (1.0 + floorf(n / 2.0))
-	var on := along * 0.3
-	var space := World.space(body)
-	var skip := FireFlight.exclude(body)
-	for to: Vector3 in [at + side + on, at - side + on, at + side, at - side]:
-		if Waypoints._walkable(space, at, to, skip):
-			return to
-	return at + side + on
 
 
 ## Far enough from his post to walk there by the town's places: over 1.5 m across, or a step up or down

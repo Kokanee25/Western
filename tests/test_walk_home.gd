@@ -62,11 +62,10 @@ func test_caught_he_goes_on_only_by_a_way_he_can_walk() -> void:
 			"and doesn't walk straight at the next through what's in the way: a fresh route (%s)" % [brain._home_route])
 
 
-## Shoved back and forth at a table's edge he moves every tick and gets nowhere: that's caught too, and his
-## sidestep goes the way that's clear, whichever side's turn it is (#2158: the miner on his way to the cards).
-func test_jostled_on_the_spot_he_s_caught_and_steps_the_clear_way() -> void:
+## Shoved back and forth at a table's edge he moves every tick and gets nowhere: that's caught too, and he
+## steps aside (#2158: the miner on his way to the cards).
+func test_jostled_on_the_spot_he_s_caught() -> void:
 	_box(Vector3(0.0, 0.5, 1.0), Vector3(1.2, 1.0, 1.0))  # the table, in his way
-	_box(Vector3(0.9, 1.0, 0.0), Vector3(0.2, 2.0, 4.0))  # a wall on one side of him
 	var man := HumanBody.new()
 	man.body_model = &"storekeeper_s1_talking"
 	man.person_id = &"jostled"
@@ -79,8 +78,6 @@ func test_jostled_on_the_spot_he_s_caught_and_steps_the_clear_way() -> void:
 	world.add_child(man)
 	man.global_position = Vector3.ZERO
 	await physics_frames(5)
-	for n in 2:
-		check(brain._sidestep(Vector3(0.0, 0.0, 1.0), n).x < 0.0, "turn %d: away from the wall" % n)
 	# (Held to the spot, a hand's breadth to and fro: far more than a stood man's step a tick.)
 	var at := man.global_position
 	var caught := false
@@ -91,4 +88,4 @@ func test_jostled_on_the_spot_he_s_caught_and_steps_the_clear_way() -> void:
 			caught = true
 			break
 	check(caught, "caught within four seconds")
-	check(brain._home_detour.x < 0.0, "round the clear side (%s)" % brain._home_detour)
+	check(absf(brain._home_detour.x - at.x) > 1.0, "and he steps aside (%s)" % brain._home_detour)
