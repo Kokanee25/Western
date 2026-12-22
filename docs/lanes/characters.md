@@ -22,15 +22,18 @@ Keep this file under ~10 KB. Full history to 2026-11-11: `docs/status/current-st
   levels cut at load (`<build>_lod1..3`), textures at most 2048 (mipmapped). Fetched by
   `tools/characters/fetch_private.sh <build>` (a frozen GLB over 100 MB is in `.glb.part0/1`). Drawn with
   the Studio's skin, eyes and grooms (#2108: `body_skin.gdshaderinc`'s MH path, `HumanBody._mh_material`,
-  dials `mh_skin`, `mh_eye`, `mh_groom_*`; #2126's tries lost two blind rounds, dials left at #2108's,
-  see the dials' notes); a GPU render with `@cast claude/studio-barkeep-metahuman`
-  has the cast on the pod (render_frame `street_sun`: a hatted man in full sun). Traps: the valley under
-  lavapipe OOMs here even without the cast: judge him on the GPU. A hatless man's hair-band: #2133.
-- **The face lab** (#2140, `tools/characters/face_lab/`, README): him as the game draws him (RealLook, FSR2), held
-  still, five framings, six real lights, hat on and off, dial sets side by side on the same frame;
-  `face_lab.py run --small` (lavapipe, ~2 min, needs `mesa-vulkan-drivers`) or `gpu --name=` (one pod). Next on it:
-  #2139's faults and #2138's light. Traps: under lavapipe a MetaHuman material's non-finite light is spread by the
-  glow into a blob over his face (`--small` turns the glow off); a request's line has no quotes (split on spaces).
+  dials `mh_skin`, `mh_eye`, `mh_groom_*`; #2126's tries lost two blind rounds: see the dials' notes). His skin
+  lights itself (#2127 step 1: `light()` under MH_SKIN_LIGHT, LAYOUT src-bodies; `mh_skin.light=0` or
+  `--mh-skin-light=off` is Godot's own, the before); hooks for #2109's cavity and wrinkle maps. A GPU render with
+  `@cast main` has the cast on the pod (render_frame `street_sun`, `card_1m/3m/10m`). Traps: the valley under
+  lavapipe OOMs: judge him on the GPU. A hatless man's hair-band: #2133.
+- **The face lab** (#2140, `tools/characters/face_lab/`, README): him as the game draws him, held still, five
+  framings, hat on and off, two dial sets on the same frame (`sss.*` Godot's SSS too). Judge by the `door` key
+  (Sean, #2127: under the brim, the room's warm fill, an eyes-only catchlight on `Layers.VIS_EYES`); the bare hung
+  lamp over a hat lights only his nose tip, so it's out of the default set; `face_lab.py
+  run --small` (lavapipe, needs `mesa-vulkan-drivers`) or `gpu --name=` (one pod; a slow-upload pod fails at 20 min:
+  resend under a new name). Next: #2127's steps 2-5, #2139's faults. Traps: under lavapipe a non-finite light blobs
+  his face through the glow (`--small` turns it off); a request's line has no quotes.
 - **Every man is T1** (#2092, Sean 2026-12-19; #1282): `config/private_cast.json` casts `sean_metahuman_t1` (frozen,
   on the Studio's main) as every man (`everyone`), the named cast too (a stand-in for playtesting), one head and
   hair; the women (`keep_models`) and the player kept. Eight `looks`: tints on his own shirt, vest, trousers and

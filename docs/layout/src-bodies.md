@@ -91,6 +91,16 @@
   Tangents from screen derivatives (`mh_frame`). Dials `HumanBody.mh_skin`; `mh_studio_materials` off = before.
   (#2126) Dials for the eye's sclera and cornea coat (`mh_eye`) and the grooms' mip bias and edge-on fade
   (`mh_groom_soften`, `mh_groom_edge`), at #2108's look by default: what was tried lost two blind rounds.
+  (#2127) **His skin's own light**: `light()` under `MH_SKIN_LIGHT` (in `body_skin_mh(_double)`): the diffuse
+  pre-integrated over his curvature (Penner 2011; the table `shaders/skin_preintegrated.png` from
+  `tools/characters/skin_lut.py`, d'Eon's skin profile; curvature from screen derivatives), red's and
+  green's normals eased toward the unbumped surface; two GGX lobes (Unreal's dual specular); the pores'
+  spread widening the highlight (Toksvig). Ambient, reflections and the screen-space scattering stay
+  Godot's; its shadow-map transmittance is lost (only Godot's own light adds it). `mh_skin.light` 0:
+  `body_skin_mh(_double)_engine` (Godot's own light, the judge's before). Hooks for #2109's export:
+  `cavity_<shape>` and `wrinkle_a/_mask_a/_b/_mask_b_<shape>` maps beside his GLB
+  (`PeopleBodies.MH_EXTRA_MAPS`); the wrinkles' region weights from his face's shapes
+  (`HumanBody.set_wrinkles`, FaceLife each tick; `mh_wrinkle_drive`, placeholders on FaceLife's expressions).
 
 **The fuller skeleton** (issue #696; `src/bodies/deform_rig.gd`, `DeformRig`; dials
 `config/skeleton.tres`, `SkeletonTuning`): every man's skin skeleton is his 17 segment bones, then
