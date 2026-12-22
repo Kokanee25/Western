@@ -1164,13 +1164,20 @@ func _cut(sd: Dictionary) -> void:
 	var from := joe.global_position + Vector3.UP * 1.2
 	var dir := part.global_position - from
 	dir = dir.normalized() if dir.length() > 0.01 else -kett.global_basis.z
+	var across := dir.cross(Vector3.UP).normalized()
+	var deep := 0.03
+	# Down already, his throat's cut from the front whichever way he lies (#1761: on his face, the slash from Joe's side
+	# went to his backbone and one vein, and he lived): Joe reaches round him.
+	if slash and _down_at_knife:
+		dir = part.global_basis.z.normalized()
+		across = part.global_basis.x.normalized()
+		deep = float(sd.get("throat_m", 0.055))
 	var r := float((kett.anatomy.segments[seg] as Dictionary).get("radius", 0.1)) if kett.anatomy.segments.has(seg) else 0.1
 	var skin := part.global_position - dir * (r + 0.01)
 	kett.set_meta(&"last_hit_by", joe)
 	kett.set_meta(&"wounded_by", joe)
 	if slash:
-		var across := dir.cross(Vector3.UP).normalized()
-		kett.take_knife(part, skin - across * float(sd.get("slash_m", 0.09)) * 0.5, dir, false, 0.03, across, float(sd.get("slash_m", 0.09)))
+		kett.take_knife(part, skin - across * float(sd.get("slash_m", 0.09)) * 0.5, dir, false, deep, across, float(sd.get("slash_m", 0.09)))
 	else:
 		kett.take_knife(part, skin, dir, true, float(sd.get("depth", 0.13)))
 	stabs += 1
