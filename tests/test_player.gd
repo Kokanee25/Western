@@ -387,6 +387,31 @@ func test_a_light_piece_jammed_across_a_doorway_doesnt_hold_you() -> void:
 			check(went < 1.3, "60 kg across it holds you (%.2f m on)" % went)
 
 
+## Stood on a loose piece as it goes down and out from under you (#1761: a stick of the shack's broken door, both
+## feet broken on a 13 cm step): the piece's own speed down isn't yours, so a short drop is no fall. (Over a step's
+## height up, or you're set straight down on the ground.)
+func test_a_loose_piece_gone_from_under_you_is_no_fall() -> void:
+	var at := player.global_position
+	var board := _piece(4.4, Vector3(1.2, 0.1, 0.8), at + Vector3(0.0, 1.0, 0.0))
+	board.gravity_scale = 0.0
+	board.freeze = true
+	player.global_position = at + Vector3(0.0, 1.07, 0.0)
+	player.velocity = Vector3.ZERO
+	await physics_frames(10)
+	check(player.is_on_floor() and player.global_position.y > at.y + 0.9, "stood on the board (%.2f m up)" % (player.global_position.y - at.y))
+	board.freeze = false
+	board.linear_velocity = Vector3(0.0, -7.6, 0.0)
+	await physics_frames(2)
+	board.global_position += Vector3(4.0, 0.0, 0.0)  # (out from under you, still going down: nothing touching you)
+	var fastest := 0.0
+	for i in 60:
+		await physics_frames(1)
+		fastest = maxf(fastest, -player.velocity.y)
+	check(player.is_on_floor() and player.global_position.y < at.y + 0.2, "down (%.2f m up)" % (player.global_position.y - at.y))
+	check(fastest < 5.0, "at a short drop's speed, not the board's (%.1f m/s)" % fastest)
+	check(player.wounds.physiology.broken.is_empty(), "nothing broken (%s)" % [player.wounds.physiology.broken])
+
+
 ## Down on your belly in a broken chair's pieces (#834): one lying in and on you doesn't shove you
 ## about (the engine moves a CharacterBody3D out of whatever's in it, and a chair's seat on a man
 ## downed by its going carried him half a metre with his own speed nil); you push it off you.

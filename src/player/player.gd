@@ -98,6 +98,9 @@ var _fov_applied := -1.0
 func _ready() -> void:
 	add_to_group(&"player")
 	collision_mask |= Layers.PEOPLE | Layers.WALK
+	# Off a loose piece slipping out from under you (#1761: a stick of the shack's broken door, both feet broken on a
+	# 13 cm drop), its speed down isn't yours: only what's fallen since is a fall. Its way along still is (a train's).
+	platform_on_leave = CharacterBody3D.PLATFORM_ON_LEAVE_ADD_UPWARD_VELOCITY
 	wounds = PlayerWounds.new()
 	wounds.name = "Wounds"
 	add_child(wounds)
