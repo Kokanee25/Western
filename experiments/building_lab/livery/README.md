@@ -40,7 +40,9 @@ People fit at every door and work place.
 is a grey box now, so any of the three needs 32 to 40 MB, and its furnishings, found first.
 
 Not in the lab's models, left for the next step: the brick flue for the harness room's stove (the spec's
-`chimneys`), the lantern wire, the kit's furnishings, the wear.
+`chimneys`), the lantern wire, the kit's furnishings, the wear, and the sign: the game's own LIVERY board (`SignArt`) is a
+small square notice, and a livery front wants its trade painted right across (Grabill's photograph). The pictures' boards
+are stand-ins.
 
 ## Research: what a livery was
 
@@ -81,11 +83,13 @@ Full titles and links are the plan's Sources section; read there.
 | `livery_barn.gd` | the builder's barn half: a `SpecBuilding` with full-height posts, nailing girts, stalls and mangers, box stalls, chutes and the hay beam. Lab only; it goes to `src/structures/` with the layout Sean picks |
 | `check.gd`, `check_run.gd` | the checks, to `build/livery/` |
 | `draw.py` | the sheets: street front, plan and section from the built members (`results/layout_*.png`) |
-| `render.gd` | the game's own light, software-rendered, for comparing the three (`results/*_corner.jpg`, `*_inside.jpg`) |
+| `render.gd` | all six comparison pictures in under two minutes on software (`results/*_corner.jpg`, `*_inside.jpg`): a plain stage with a flat fill under the game's tone curve and grade, not the old street (#1753) and not the valley, so judge the shapes by them, not the light |
+| `sheet.py` | `results/side_by_side.jpg`, for Sean's phone |
 
 ```sh
 python3 experiments/building_lab/livery/make_spec.py
 godot --headless --fixed-fps 60 -s res://experiments/building_lab/livery/check.gd
 python3 experiments/building_lab/livery/draw.py
-xvfb-run -a godot --rendering-driver vulkan -s res://experiments/building_lab/livery/render.gd -- --site=a --out=build/livery_renders   # one at a time
+xvfb-run -a godot --rendering-driver vulkan -s res://experiments/building_lab/livery/render.gd -- --size=800x450 --settle=8
+python3 experiments/building_lab/livery/sheet.py --renders=build/livery_renders
 ```

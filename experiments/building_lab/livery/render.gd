@@ -1,91 +1,114 @@
 extends SceneTree
-## The livery's layouts drawn in the game's own sky and light (#2189), each on its lot with its corral, trough,
-## rigs and horses, on the flat desert south of the old street: for comparing the three only (nothing is in the
-## valley). As line_shack/render_lab.gd; untyped where it names game classes (a -s script compiles before the
-## autoloads). Minutes a view under lavapipe; never two at once.
+## The livery's layouts on a plain stage (#2189): flat dirt, a sky, one sun and a flat fill, under the game's own tone
+## curve and grade (tools/fire_stage.gd's as_the_game). Each stands on its lot with its corral, trough, rigs and
+## horses. For comparing the three only: a look is judged in the valley, once one is placed. Untyped where it names
+## game classes (a -s script compiles before the autoloads). Software (lavapipe) is enough.
 ##
-##   xvfb-run -a godot --rendering-driver vulkan -s res://experiments/building_lab/livery/render.gd -- \
-##       --site=a --out=DIR [--views=corner,inside] [--size=960x540]
+##   xvfb-run -a godot --path . --rendering-driver vulkan -s res://experiments/building_lab/livery/render.gd -- \
+##       [--out=build/livery_renders] [--sites=a,b,c] [--views=corner,inside] [--size=960x540]
 
 const HERE := "res://experiments/building_lab/livery/"
-const ORIGIN := Vector3(0.0, 0.0, 45.0)
-## Each layout's views in site metres: from, to, field of view, hour. The corner view is the same for all three:
-## a man across Main Street, near the corner.
-const CORNER := [Vector3(23.5, 1.7, -17.0), Vector3(13.4, 3.1, 4.0), 60.0, 9.0]
+## Each layout's views in site metres: from, to, field of view, and an eye's opening indoors (exposure x). The street view is the same for all three: a man
+## across Main Street, near the corner.
+const CORNER := [Vector3(23.5, 1.7, -17.0), Vector3(13.4, 2.9, 4.0), 54.0]
 const VIEWS := {
-	"a": {"corner": CORNER, "inside": [Vector3(11.3, 1.7, 6.6), Vector3(13.7, 1.35, 15.0), 74.0, 11.0]},
-	"b": {"corner": CORNER, "inside": [Vector3(21.3, 1.7, 5.9), Vector3(12.0, 1.35, 3.0), 74.0, 11.0]},
-	"c": {"corner": CORNER, "inside": [Vector3(12.9, 1.7, -1.5), Vector3(14.0, 1.9, 14.0), 72.0, 11.0]},
+	"a": {"corner": CORNER, "inside": [Vector3(11.3, 1.7, 6.6), Vector3(13.7, 1.35, 15.0), 74.0, 3.2]},
+	"b": {"corner": CORNER, "inside": [Vector3(21.3, 1.7, 5.9), Vector3(12.0, 1.35, 3.0), 74.0, 3.2]},
+	"c": {"corner": CORNER, "inside": [Vector3(12.9, 1.7, 0.6), Vector3(14.6, 1.7, 14.0), 72.0]},
 }
+## Where the sun stands from the lot: a June evening, north of west, the one time the street front has the sun.
+const SUN_FROM := Vector3(-0.7, 0.5, -0.65)
 
-var out_dir := "build/livery_renders"
-var site_id := "a"
-var only: PackedStringArray = []
-var size := Vector2i(960, 540)
+var opts := {}
 
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--out="):
-			out_dir = a.substr(6)
-		elif a.begins_with("--site="):
-			site_id = a.substr(7)
-		elif a.begins_with("--views="):
-			only = a.substr(8).split(",")
-		elif a.begins_with("--size="):
-			var p := a.substr(7).split("x")
-			size = Vector2i(int(p[0]), int(p[1]))
+		opts[a.trim_prefix("--").get_slice("=", 0)] = a.get_slice("=", 1)
 	_run.call_deferred()
 
 
 func _run() -> void:
-	DirAccess.make_dir_recursive_absolute(out_dir)
-	root.get_node(^"Settings").autosave = false
-	var main: Node = load("res://scenes/main.tscn").instantiate()
-	root.add_child(main)
-	await process_frame
-	(main.get_node(^"DebugOverlay") as CanvasLayer).visible = false
-	var street: Node3D = main.get_node(^"GameViewport/TestStreet")
-	var vp: SubViewport = main.get_node(^"GameViewport")
-	vp.size = size
-	var clock = street.get_node(^"DayCycle")
-	clock.set_physics_process(false)
-	var player = street.get_node(^"Player")
-	player.input_enabled = false
-	for w in player.weapons:
-		w.visible = false
-	player.global_position = Vector3(0, -50, 0)
-	var lot := Node3D.new()
-	lot.position = ORIGIN
-	street.add_child(lot)
-	_site(lot)
+	var out: String = opts.get("out", "build/livery_renders")
+	DirAccess.make_dir_recursive_absolute(out)
+	var sz := String(opts.get("size", "960x540")).split("x")
+	var vp := SubViewport.new()
+	vp.size = Vector2i(int(sz[0]), int(sz[1]))
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(vp)
+	var stage := Node3D.new()
+	vp.add_child(stage)
+	var env := _light(stage)
+	var exposure := env.tonemap_exposure
+	_ground(stage)
 	var cam := Camera3D.new()
-	cam.far = 900.0
-	street.add_child(cam)
+	cam.far = 600.0
+	stage.add_child(cam)
 	cam.current = true
-	for i in 40:
-		await physics_frame
-	for v: String in VIEWS[site_id]:
-		if not only.is_empty() and not only.has(v):
-			continue
-		var view: Array = VIEWS[site_id][v]
-		clock.set_time(float(view[3]))
-		cam.global_position = ORIGIN + (view[0] as Vector3)
-		cam.look_at(ORIGIN + (view[1] as Vector3), Vector3.UP)
-		cam.fov = float(view[2])
-		for i in 16:
-			await process_frame
-		await create_timer(5.0).timeout
-		await load("res://src/render/room_light.gd").settle(self)
-		for i in 8:
-			await process_frame
-		var path := "%s/%s_%s.png" % [out_dir, site_id, v]
-		vp.get_texture().get_image().save_png(path)
-		print("saved %s" % path)
+	for id: String in String(opts.get("sites", "a,b,c")).split(","):
+		var lot := Node3D.new()
+		stage.add_child(lot)
+		_site(lot, id)
+		for v: String in String(opts.get("views", "corner,inside")).split(","):
+			var view: Array = VIEWS[id][v]
+			cam.look_at_from_position(view[0], view[1])
+			cam.fov = float(view[2])
+			env.tonemap_exposure = exposure * (float(view[3]) if view.size() > 3 else 1.0)
+			for i in int(opts.get("settle", "30")):
+				await process_frame
+			var path := "%s/%s_%s.png" % [out, id, v]
+			vp.get_texture().get_image().save_png(path)
+			print("saved %s at %.0f s" % [path, Time.get_ticks_msec() / 1000.0])
+		lot.queue_free()
+		await process_frame
 	quit()
 
 
-func _site(lot: Node3D) -> void:
+func _light(stage: Node3D) -> Environment:
+	var sky := ProceduralSkyMaterial.new()
+	sky.sky_top_color = Color(0.25, 0.42, 0.62)
+	sky.sky_horizon_color = Color(0.72, 0.75, 0.74)
+	sky.ground_horizon_color = Color(0.55, 0.47, 0.38)
+	sky.ground_bottom_color = Color(0.35, 0.28, 0.21)
+	var e := Environment.new()
+	e.background_mode = Environment.BG_SKY
+	e.sky = Sky.new()
+	e.sky.sky_material = sky
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR  # (a flat fill, inside as out: no RoomLight here)
+	e.ambient_light_color = Color(0.72, 0.74, 0.78)
+	e.ambient_light_energy = 0.55
+	e.ssao_enabled = true
+	e.ssao_radius = 1.6
+	e.ssao_intensity = 3.0
+	load("res://tools/fire_stage.gd").as_the_game(e, true)
+	var env := WorldEnvironment.new()
+	env.environment = e
+	stage.add_child(env)
+	var sun := DirectionalLight3D.new()
+	sun.light_color = Color(1.0, 0.93, 0.82)
+	sun.light_energy = 2.0
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 80.0
+	stage.add_child(sun)
+	sun.look_at_from_position(SUN_FROM, Vector3.ZERO)
+	return e
+
+
+func _ground(stage: Node3D) -> void:
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	body.add_to_group(&"ground")
+	var cs := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(400, 1, 400)
+	cs.shape = shape
+	cs.position.y = -0.5
+	body.add_child(cs)
+	stage.add_child(body)
+	_box(stage, Vector3(400, 0.1, 400), Vector3(13, -0.05, 15), Color(0.52, 0.42, 0.3))
+
+
+func _site(lot: Node3D, site_id: String) -> void:
 	var sites: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(HERE + "options/sites.json"))
 	var site: Dictionary = sites[site_id]
 	var barns := {}
@@ -135,6 +158,8 @@ func _site(lot: Node3D) -> void:
 			_box(lot, Vector3(0.22, g.height, 0.22), Vector3(g.at[0] + e * g.width, g.height * 0.5, g.at[1]))
 		_box(lot, Vector3(g.width + 0.6, 0.16, 0.16), Vector3(g.at[0], g.height, g.at[1]))
 		_sign(lot, g.text, Vector2(4.0, 0.7), Vector3(g.at[0], g.height - 0.45, g.at[1] - 0.12))
+	if site_id == "a":
+		_sign(lot, "LIVERY", Vector2(6.2, 1.3), Vector3(12.88, 6.3, -0.09))
 	if site.has("wall_sign"):
 		var w: Dictionary = site.wall_sign
 		_sign(lot, w.text, Vector2(4.8, float(w.y[1]) - float(w.y[0])), Vector3(w.at[0], (float(w.y[0]) + float(w.y[1])) * 0.5, w.at[1] - 0.06))
@@ -152,14 +177,19 @@ func _horse(at: Node3D, pos: Vector3, yaw: float, tacked: bool) -> void:
 			h.parts[t].visible = false
 
 
+## A lettered board, for the picture only: the game's own LIVERY board (SignArt) is a small square notice.
 func _sign(lot: Node3D, text: String, sz: Vector2, at: Vector3) -> void:
-	var art = load("res://src/art/sign_art.gd")
-	var b = art.board(art.board_id(text), sz)
-	if b == null:
-		return
-	b.position = at
-	b.rotation_degrees.y = 180.0
-	lot.add_child(b)
+	_box(lot, Vector3(sz.x, sz.y, 0.05), at, Color(0.2, 0.13, 0.09))
+	var l := Label3D.new()
+	l.text = text
+	l.font_size = 128
+	l.pixel_size = sz.y * 0.75 / 128.0
+	l.outline_size = 0
+	l.modulate = Color(0.85, 0.78, 0.62)
+	l.shaded = true
+	l.position = at + Vector3(0, 0, -0.04)
+	l.rotation_degrees.y = 180.0
+	lot.add_child(l)
 
 
 ## The street fence and the gate's posts: stand-ins for the picture only (boxes).
@@ -173,13 +203,13 @@ func _fence(lot: Node3D, a: Vector3, b: Vector3) -> void:
 		_box(lot, s, (a + b) * 0.5 + Vector3.UP * y)
 
 
-func _box(lot: Node3D, sz: Vector3, at: Vector3) -> void:
+func _box(lot: Node3D, sz: Vector3, at: Vector3, colour := Color(0.33, 0.29, 0.24)) -> void:
 	var mi := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = sz
 	mi.mesh = bm
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.33, 0.29, 0.24)
+	mat.albedo_color = colour
 	mat.roughness = 0.95
 	mi.material_override = mat
 	mi.position = at
