@@ -13,8 +13,8 @@ const ORIGIN := Vector3(0.0, 0.0, 45.0)
 ## a man across Main Street, near the corner.
 const CORNER := [Vector3(23.5, 1.7, -17.0), Vector3(13.4, 3.1, 4.0), 60.0, 9.0]
 const VIEWS := {
-	"a": {"corner": CORNER, "inside": [Vector3(12.88, 1.7, 0.6), Vector3(12.6, 1.5, 14.0), 72.0, 11.0]},
-	"b": {"corner": CORNER, "inside": [Vector3(25.3, 1.7, 5.0), Vector3(12.0, 1.5, 4.7), 72.0, 11.0]},
+	"a": {"corner": CORNER, "inside": [Vector3(11.3, 1.7, 6.6), Vector3(13.7, 1.35, 15.0), 74.0, 11.0]},
+	"b": {"corner": CORNER, "inside": [Vector3(21.3, 1.7, 5.9), Vector3(12.0, 1.35, 3.0), 74.0, 11.0]},
 	"c": {"corner": CORNER, "inside": [Vector3(12.9, 1.7, -1.5), Vector3(14.0, 1.9, 14.0), 72.0, 11.0]},
 }
 
@@ -73,7 +73,7 @@ func _run() -> void:
 		cam.global_position = ORIGIN + (view[0] as Vector3)
 		cam.look_at(ORIGIN + (view[1] as Vector3), Vector3.UP)
 		cam.fov = float(view[2])
-		for i in 40:
+		for i in 16:
 			await process_frame
 		await create_timer(5.0).timeout
 		await load("res://src/render/room_light.gd").settle(self)
