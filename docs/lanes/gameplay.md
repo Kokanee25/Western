@@ -56,14 +56,14 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
   back into once left (no man gives way to another, #2078). Lines PROPOSED. Open: no pad button of its own; `goods` untried in the valley; #2038's part 2 after the slice.
 - **The manners list** (#1274; `TownManners`): open: mud dormant in saloon B; row 10; a wreck counts only if the barkeep
   sees it. Answers fit the deed (#1677, `test_answers_fit.gd`).
-- **Cards** (#1294, #1483): open: tells, draws.
+- **Cards** (#1294, #1483): open: no tells or draws.
 - **The opening** (#1845, #1869; `SheriffOnRoad`): re-bake both valley bakes after a valley.json edit. Open: the
   doctor's on his round till noon; no horse rearing at the shot.
 - **Day 1's supply run** (#1850, #1944, #1970; `DayOne`, `config/day_one.json`, lines `docs/scripts/day_one.md`): the
   sheriff's ask, the foreman's man and the editor come up to you; Hollis, Hiram, the barber's bath; Z sat to 19:30.
   Lines PROPOSED. Open: no pad button for Z; stand-in men.
 - **Combat** (C1-C9): C1-C4 done; card #1460. Traps: `--jobs=3`; frames `--wallclock`. **Sixty people**: caps #1783.
-  **Saloon B at night** (#2145, #2160): people ~3.1-4.6 of 4.0, "else" ~2-2.5 of 1.0; `perf_bench --gate`, nightly.
+  **Saloon B at night** (#2160): people ~3.1-4.6 of 4.0, "else" ~2-2.5 of 1.0; `perf_bench --gate`, nightly.
   Bench: one folder, switch the commit. Open: the light files (#2169).
 
 ## Systems the slice leans on
