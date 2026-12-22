@@ -28,7 +28,7 @@ static func fires(valley: Node3D, site: String) -> Array:
 	var along: Vector3 = (b.global_basis * Vector3(1, 0, 0)).normalized()
 	match site:
 		"spill":
-			out.append({"kind": K.SPILL, "at": b.to_global(Vector3(8.95, 0.97, 4.6)), "height": 1.5, "fuel": F.OIL, "smoke": 0.8, "smoke_top": 3.0})
+			out.append({"kind": K.SPILL, "at": b.to_global(Vector3(8.95, 0.97, 4.6)), "height": 1.5, "fuel": F.OIL, "smoke": 1.0, "smoke_top": 4.5})
 			out.append({"kind": K.SPILL, "at": b.to_global(Vector3(9.3, 0.97, 4.9)), "height": 0.8, "fuel": F.OIL, "smoke": 0.0})
 			_scorch(b, b.to_global(Vector3(9.0, 1.0, 4.65)), 0.55, 0.35)
 		"window":

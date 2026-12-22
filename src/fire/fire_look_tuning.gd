@@ -12,6 +12,8 @@ extends Resource
 @export var flame_body := 0.85
 ## How much of the fire's own light its smoke gives back.
 @export var smoke_glow := 0.5
+## The firelight off a room's floor and walls that its smoke hangs in (linear; none outdoors).
+@export var smoke_room_glow := Vector3(0.11, 0.048, 0.018)
 ## By fuel (dry pine, painted wood, kerosene, cloth): the smoke's colour, how much it covers against the
 ## sheet's, and how much cooler the flame burns (0 to 1 of those colours).
 @export var smoke_colours: Array[Color] = [Color(0.36, 0.345, 0.33), Color(0.2, 0.185, 0.175), Color(0.07, 0.065, 0.062), Color(0.4, 0.38, 0.36)]

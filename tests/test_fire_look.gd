@@ -152,3 +152,27 @@ func test_fires_dont_burn_in_step() -> void:
 	look.set_fire("a", {"kind": FireLook.Kind.BOARD, "height": 1.0, "heat": 1.0})
 	look.set_fire("b", {"kind": FireLook.Kind.BOARD, "at": Vector3(3, 0, 0), "height": 1.0, "heat": 1.0})
 	check(look.fire("a").seed_ != look.fire("b").seed_, "each starts its sheet somewhere else")
+
+
+func test_smoke_in_a_room_isnt_blown_about() -> void:
+	var roof := StaticBody3D.new()
+	roof.collision_layer = Layers.WORLD
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(4, 0.2, 4)
+	roof.add_child(shape)
+	world.add_child(roof)
+	roof.global_position = Vector3(0, 3, 0)
+	await physics_frames(2)
+	var spill := {"kind": FireLook.Kind.SPILL, "height": 1.0, "smoke": 0.8, "smoke_top": 3.0}
+	look.set_fire("in", spill.merged({"at": Vector3.ZERO}))
+	look.set_fire("out", spill.merged({"at": Vector3(9, 0, 0)}))
+	look.set_fire("window", spill.merged({"at": Vector3(1, 0, 0), "facing": Vector3.BACK}))
+	look.settle()
+	await physics_frames(2)
+	check(look.fire("in").windy < 0.2, "under a roof it goes straight up (%.2f)" % look.fire("in").windy)
+	check(look.fire("out").windy == 1.0 and look.fire("window").windy == 1.0, "in the open, or out of a window, the wind has it")
+	look.set_fire("in", {"at": Vector3(-9, 0, 0)})
+	look.settle()
+	await physics_frames(2)
+	check(look.fire("in").windy == 1.0, "carried outside, the wind has it")

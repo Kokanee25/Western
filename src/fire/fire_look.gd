@@ -51,6 +51,8 @@ class Fire:
 	var follows := false
 	var seed_ := 0.0
 	var shown := 0.0  # its heat as drawn, easing to `heat`
+	var windy := 1.0  # its share of the wind: under a roof, hardly any
+	var tried := Vector3.INF  # where that was last looked at
 	var dying := false
 
 
@@ -72,6 +74,8 @@ var _embers: MultiMeshInstance3D
 var _shimmer: MultiMeshInstance3D
 var _wait := 0.0
 var _wind := Vector3.ZERO
+var _indoor_wind := 0.05
+var _untried: Array[Fire] = []  # to be looked up from, for a roof over them
 var _lights: Array[OmniLight3D] = []
 var _sun: Array = []  # the scene's directional lights
 var _env: Environment
@@ -103,6 +107,7 @@ func _ready() -> void:
 	tuning = load(TUNING)
 	var smoke: Resource = load("res://config/smoke.tres")
 	_wind = smoke.get(&"wind") if smoke else Vector3.ZERO
+	_indoor_wind = smoke.get(&"indoor_wind") if smoke else 1.0
 	_shimmer = _batch(shimmer_material(), "Shimmer")
 	_cards = _batch(cards_material(), "Cards")
 	_embers = _batch(embers_material(), "Embers")
@@ -173,6 +178,7 @@ func _put_material_dials() -> void:
 	c.set_shader_parameter(&"energy", tuning.flame_energy)
 	c.set_shader_parameter(&"flame_of", PackedVector3Array(tuning.flame_colours))
 	c.set_shader_parameter(&"smoke_glow", tuning.smoke_glow)
+	c.set_shader_parameter(&"room_glow", tuning.smoke_room_glow)
 	c.set_shader_parameter(&"body", tuning.flame_body)
 	var smokes: Array[Vector4] = []
 	for i in Fuel.size():
@@ -296,6 +302,7 @@ func _do_part(which: int, dt: float) -> void:
 			_drawn.clear()
 			for f: Fire in _fires.values():
 				if not f.merge:
+					_shelter(f)
 					_drawn.append(f)
 			for f: Fire in _lumps.values():
 				_drawn.append(f)
@@ -318,6 +325,24 @@ func _do_part(which: int, dt: float) -> void:
 func _ease(f: Fire, dt: float) -> void:
 	var want := 0.0 if f.dying else f.heat
 	f.shown = lerpf(f.shown, want, 1.0 - exp(-dt * (tuning.dies if want < f.shown else tuning.catches)))
+
+
+## A fire of its own (a spill, a lamp, a man) in a room isn't blown about: looked up in the next physics step, and
+## again when it's moved. One out of an opening is outside; a burning building's own smoke is drawn outside it.
+func _shelter(f: Fire) -> void:
+	if f.at.distance_squared_to(f.tried) < 1.0:
+		return
+	f.tried = f.at
+	_untried.append(f)
+	set_physics_process(true)
+
+
+func _physics_process(_delta: float) -> void:
+	var gun_smoke: GDScript = load("res://src/effects/gun_smoke.gd")  # (by name it needs the autoloads, which a tool's script hasn't yet)
+	for f in _untried:
+		f.windy = _indoor_wind if f.facing == Vector3.ZERO and gun_smoke._is_indoors(self, f.at + Vector3.UP * 0.3) else 1.0
+	_untried.clear()
+	set_physics_process(false)
 
 
 func _eye() -> Vector3:
@@ -543,7 +568,7 @@ func _flame_cards(out: PackedFloat32Array, f: Fire, far: float, eye: Vector3) ->
 			rows.append([f.at - back.normalized() * w * 0.22, h * 0.5, fposmod(f.seed_ + 0.81, 1.0)])
 	rows.sort_custom(func(a: Array, b: Array) -> bool: return (a[0] as Vector3).distance_squared_to(eye) > (b[0] as Vector3).distance_squared_to(eye))
 	for r: Array in rows:
-		_put(out, r[0], Vector3(w, r[1], f.kind), Vector3(f.shown, r[2], f.fuel), Vector3(f.facing.x, f.facing.z, 0.0))
+		_put(out, r[0], Vector3(w, r[1], f.kind), Vector3(f.shown, r[2], f.fuel), Vector3(f.facing.x, f.facing.z, f.windy))
 
 
 func _smoke_cards(out: PackedFloat32Array, f: Fire, far: float) -> void:
@@ -560,7 +585,7 @@ func _smoke_cards(out: PackedFloat32Array, f: Fire, far: float) -> void:
 	var life := top / tuning.smoke_climbs
 	# Buffer order by age: a billow is reborn only when it's faded out, so none ever jumps over another.
 	for i in n:
-		_put(out, f.at + Vector3.UP * f.height * 0.28, Vector3(wide, wide, SMOKE_LAYER), Vector3(minf(strong * 1.3, 1.0), fposmod(f.seed_ * 13.0 + i * 0.6180339, 1.0), f.fuel), Vector3(life, top, float(i) / n))
+		_put(out, f.at + Vector3.UP * f.height * 0.28, Vector3(wide, f.windy, SMOKE_LAYER), Vector3(minf(strong * 1.3, 1.0), fposmod(f.seed_ * 13.0 + i * 0.6180339, 1.0), f.fuel), Vector3(life, top, float(i) / n))
 
 
 func _ember_count(f: Fire, far: float) -> int:

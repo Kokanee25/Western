@@ -70,7 +70,8 @@ the moon's cool outside, highlights rolling off and not clipped, no milky haze. 
 
 Between them: one rope of smoke, black at its root; flames that puff, with hotter hearts; fire seated in its opening
 with its own light outside; and char that fell behind the scanned boards in stripes put right. After round 2 (its cheap
-advice, not judged again): stronger firelight, no crimson in the tips, more of the fire's glow under the smoke.
+advice, not judged again): stronger firelight, no crimson in the tips, more of the fire's glow under the smoke; and the
+spill's missing smoke, which was a fault: the outdoor wind blew it into the camera indoors, and it had no light on it.
 
 **Left, if it's worth another go:** the window is the weakest; a burnt pool under a spill; a burning building's columns
 running together into one plume.

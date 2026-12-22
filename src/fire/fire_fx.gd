@@ -250,7 +250,7 @@ class Spill:
 		_look = FireLook.of(self)
 		_look.set_fire(get_instance_id(), {"kind": FireLook.Kind.BOARD if small else FireLook.Kind.SPILL, "at": global_position,
 				"height": clampf(radius * 1.1, 0.12, 2.0) if small else radius * 1.6, "along": Vector3.ZERO, "heat": 1.0,
-				"fuel": FireLook.Fuel.CLOTH if small else FireLook.Fuel.OIL, "smoke": 0.15 if small else 0.7, "smoke_top": 1.5 if small else 3.5,
+				"fuel": FireLook.Fuel.CLOTH if small else FireLook.Fuel.OIL, "smoke": 0.15 if small else 0.9, "smoke_top": 1.5 if small else 4.5,
 				"follow": self, "shown": 0.25})
 
 	func _exit_tree() -> void:

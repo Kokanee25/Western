@@ -46,9 +46,10 @@ uniform vec4 smoke_of[4];
 // A fuel's flame against dry pine's: how much cooler (0..1).
 uniform float cooler[4];
 uniform float soft = 0.25;
+uniform vec3 room_glow = vec3(0.11, 0.048, 0.018);
 
 varying vec2 uv;
-varying flat vec4 card; // layer, heat, seed, fuel
+varying flat vec4 card; // layer, heat (a billow: how sheltered from the wind), seed, fuel
 varying flat vec3 frames; // the frame before, the frame after, how far between
 varying flat vec4 lit_by; // the sun from the right, from above, from behind (each signed); how much shows
 varying flat vec4 air; // haze share, the fire's light on this billow, mirrored (1 or -1), its age
@@ -92,18 +93,18 @@ void vertex() {
 		// It puffs, a small fire two or three times a second and a big one slower.
 		float puff = sin(now * 9.4 / sqrt(max(size.y, 0.3)) + seed * 50.0) + 0.5 * sin(now * 5.3 / sqrt(max(size.y, 0.3)) + seed * 23.0);
 		size *= vec2(1.0 - 0.03 * puff, 1.0 + 0.09 * puff);
-		at = foot + right * q.x * size.x + up * q.y * size.y + wind * bend * sway;
+		at = foot + right * q.x * size.x + up * q.y * size.y + wind * MODEL_MATRIX[2].z * bend * sway;
 		t = now * fps * (0.92 + 0.16 * hash(seed + 3.1)) + seed * 64.0;
 		shows = smoothstep(0.35, 1.1, length(to_eye));
 	} else {
-		// A billow: how old it is says where it has got to: up, out, over with the wind, turning.
+		// A billow: how old it is says where it has got to: up, out, over with its share of the wind (size.y), turning.
 		float life = MODEL_MATRIX[2].x;
 		float height = MODEL_MATRIX[2].y;
 		float age = fract(now / life + MODEL_MATRIX[2].z);
 		float born = seed + floor(now / life + MODEL_MATRIX[2].z) * 0.137;
 		float climbed = height * (1.0 - pow(1.0 - age, 1.6));
 		vec2 off = vec2(hash(born) - 0.5, hash(born + 5.0) - 0.5) * size.x * (0.25 + 1.5 * age);
-		foot += vec3(off.x, climbed, off.y) + wind * life * age * (0.6 + 1.3 * age);
+		foot += vec3(off.x, climbed, off.y) + wind * size.y * life * age * (0.6 + 1.3 * age);
 		float r = size.x * (0.62 + 2.7 * pow(age, 0.8)) * (0.8 + 0.4 * hash(born + 2.0));
 		to_eye = CAMERA_POSITION_WORLD - foot;
 		vec3 way = normalize(to_eye);
@@ -131,7 +132,7 @@ void vertex() {
 	frames = vec3(mod(f0, 64.0), mod(f0 + 1.0, 64.0), t - f0);
 	air.x = 1.0 - exp(-haze * length(to_eye));
 	air.z = mirrored;
-	card = vec4(layer, heat, seed, fuel);
+	card = vec4(layer, layer < 4.5 ? heat : 1.0 - size.y, seed, fuel);
 	uv = vec2(0.5 + q.x * mirrored, 1.0 - q.y);
 	vec4 v = VIEW_MATRIX * vec4(at, 1.0);
 	eye_z = v.z;
@@ -193,6 +194,8 @@ void fragment() {
 		// Sooty at the flame, paler as the air gets into it; and lit from under by the fire.
 		in_light *= mix(0.4, 1.35, smoothstep(0.0, 0.7, air.w));
 		light = in_light * smoke_of[fuel].rgb + vec3(1.0, 0.26, 0.02) * b.g * air.y * smoke_glow * (0.4 + 2.0 * smoke_of[fuel].rgb);
+		// In a room it hangs in the fire's own light off the floor and the walls: brown, not a shadow.
+		light += room_glow * card.y * (0.25 * a.a + b.g * b.g * 1.6 + dot(b.rb, vec2(0.3))) * mix(1.0, 0.45, air.w);
 		light = mix(light, haze_light, air.x) * cover;
 	}
 	ALBEDO = light;

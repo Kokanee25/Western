@@ -79,6 +79,8 @@
     `charred_albedo` is the same colours on the CPU: change both. It's drawn 1.4 cm nearer the eye (`char_position`): a
     scanned board's warp is in its own vertex shader, and the char fell behind it in stripes. A board batch (`_batch_axes`)
     draws no char: a member shows it once it's unbatched, as FireSystem does with what burns.
+  - In a room (a roof within 6 m overhead, looked up in the physics step: `Fire.windy`) a fire of its own gets SmokeTuning's
+    `indoor_wind`, and its smoke hangs in the firelight off the walls (`smoke_room_glow`).
   - Traps: the tone curve and the period grade turn an orange with blue in it salmon, a bright one straw and a dim one
     brown, so a flame's three colours (`FireLookTuning.flame_colours`) sit in a narrow band and its edges fade by cover, and
     the grade leaves flame's own oranges alone (`grade.orange_keep`); judge on `tools/fire_stage.gd`, which has both; a
