@@ -115,6 +115,6 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
   takes over its `class_name`: keep backups outside the project.
 - Valley tests at night: `-- --no-murder`; a rifle drawn on Main Street sets the gang off (use the rope range).
 - `bridge.py start` is the old town unless `--game-args=--world=valley` or a `--mission=`; clock held (`clock on`).
-  Drawn valley here: `--region=`, `--crash-watch=900,3600` (the freeze watchdog ends a slow first frame) and 12 GB swap;
-  the first frame ~5 min. Else the GPU pod, `tools/pod_play.py` (#1853).
+  Drawn valley here: `--region=` and 12 GB swap, the first frame ~5 min (bridge.py holds off the freeze watchdog, #1825).
+  Else the GPU pod, `tools/pod_play.py` (#1853).
 - **The Colt in first person** (#1455, `docs/briefs/fp-view.md`; #1570).
