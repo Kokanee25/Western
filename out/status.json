@@ -1,0 +1,11 @@
+{
+ "state": "starting the game",
+ "start": "opening",
+ "turns": 0,
+ "game_starts": 0,
+ "gpu": "NVIDIA RTX A4000",
+ "rate_per_hour": 0.25,
+ "minutes": 0.0,
+ "cost_so_far": 0.0,
+ "at": "04:07:36"
+}
