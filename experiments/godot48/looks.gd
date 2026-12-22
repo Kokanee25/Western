@@ -19,11 +19,11 @@ const LOOKS := [
 	# The undertaker's trestles (floor 1.15): his showroom, a coffin's trestles close, the ones in the window.
 	["showroom", 14.0, "undertaker", Vector3(11.6, 2.75, 5.7), Vector3(8.0, 1.6, 0.6), 72.0, ""],
 	["trestles", 14.0, "undertaker", Vector3(7.9, 2.0, 1.5), Vector3(9.6, 1.35, 3.4), 46.0, ""],
-	["trestles_late", 16.5, "undertaker", Vector3(7.9, 2.0, 1.5), Vector3(9.6, 1.35, 3.4), 46.0, ""],
-	# Main Street in the sun, and a man's boots on saloon B's boardwalk (0.95).
-	["street", 17.6, "saloon", Vector3(34.0, 1.7, -11.0), Vector3(-40.0, 3.0, -8.0), 62.0, ""],
-	["boots", 17.6, "saloon", Vector3(7.6, 1.7, -4.1), Vector3(9.4, 1.05, -1.7), 34.0, Vector3(9.4, 0.95, -1.7)],
-	["man", 17.6, "saloon", Vector3(5.2, 1.9, -5.6), Vector3(9.4, 1.75, -1.7), 40.0, Vector3(9.4, 0.95, -1.7)],
+	# Main Street in the sun, and a man's boots in it on saloon B's boardwalk (0.95). The sun gets to the walk
+	# only at its east end, from three to half past four, and never to the floor under the trestles.
+	["street", 16.0, "saloon", Vector3(34.0, 1.7, -11.0), Vector3(-40.0, 3.0, -8.0), 62.0, ""],
+	["boots", 16.0, "saloon", Vector3(10.4, 1.7, -2.9), Vector3(12.1, 1.05, -1.7), 38.0, Vector3(12.0, 0.95, -1.7)],
+	["man", 16.0, "saloon", Vector3(8.7, 1.9, -3.2), Vector3(12.0, 1.75, -1.7), 42.0, Vector3(12.0, 0.95, -1.7)],
 	# Glasses and a bottle on saloon B's bar (its top 2.045), by day and by lamp.
 	["bar_day", 14.0, "saloon", Vector3(3.7, 2.55, 7.2), Vector3(2.6, 2.08, 8.75), 40.0, ""],
 	["bar_night", 21.5, "saloon", Vector3(3.7, 2.55, 7.2), Vector3(2.6, 2.08, 8.75), 40.0, ""],
