@@ -1,0 +1,235 @@
+{
+ "_doc": "The fire library's simulations (bake_sims.py; docs/briefs/flames.md). Sizes in metres (x across the picture, y its depth, z up); `res` the cells along the domain's longest side. `warm` frames to get going, then 64 + `blend` (the tail cross-faded into the head, so a sheet loops). `emit`: the fuel's shapes, each {shape box|disc, size, at, fuel, up (m/s)}; `clouds`: the size of the drifting cloud pattern the fuel comes through, so no source burns evenly. `solid`: what the fire goes round (a wall with its opening, a man). `domain`: Mantaflow's own settings by name. `turbulence` [strength, size].",
+ "fps": 30,
+ "frames": 64,
+ "types": {
+  "spill": {
+   "domain_size": [1.6, 0.9, 1.7],
+   "res": 136,
+   "warm": 50,
+   "blend": 14,
+   "seed": 3,
+   "clouds": 0.16,
+   "emit": [
+    {
+     "shape": "disc",
+     "size": [1.15, 0.6, 0.03],
+     "at": [0, 0, 0.03],
+     "fuel": 1.0,
+     "up": 0.1
+    }
+   ],
+   "turbulence": [1.4, 0.4],
+   "domain": {
+    "alpha": 0.0,
+    "beta": 2.7,
+    "vorticity": 0.05,
+    "burning_rate": 0.62,
+    "flame_smoke": 0.8,
+    "flame_vorticity": 0.3,
+    "flame_ignition": 1.3,
+    "flame_max_temp": 2.6,
+    "use_dissolve_smoke": true,
+    "dissolve_speed": 26
+   },
+   "look": {
+    "lift": 0.065
+   }
+  },
+  "board": {
+   "domain_size": [1.3, 0.5, 1.0],
+   "res": 136,
+   "warm": 45,
+   "blend": 14,
+   "seed": 11,
+   "clouds": 0.13,
+   "emit": [
+    {
+     "shape": "box",
+     "size": [1.0, 0.05, 0.03],
+     "at": [0, 0, 0.03],
+     "fuel": 0.7,
+     "up": 0.05
+    }
+   ],
+   "turbulence": [1.0, 0.3],
+   "domain": {
+    "alpha": 0.0,
+    "beta": 2.6,
+    "vorticity": 0.05,
+    "burning_rate": 1.2,
+    "flame_smoke": 0.4,
+    "flame_vorticity": 0.3,
+    "flame_ignition": 1.3,
+    "flame_max_temp": 2.4,
+    "use_dissolve_smoke": true,
+    "dissolve_speed": 20
+   },
+   "look": {
+    "lift": 0.055
+   }
+  },
+  "window": {
+   "domain_size": [1.9, 1.0, 3.0],
+   "res": 136,
+   "warm": 55,
+   "blend": 14,
+   "seed": 23,
+   "clouds": 0.28,
+   "emit": [
+    {
+     "shape": "box",
+     "size": [0.95, 0.22, 0.12],
+     "at": [0, 0, 0.1],
+     "fuel": 1.1,
+     "up": 0.6
+    },
+    {
+     "shape": "disc",
+     "size": [0.45, 0.3, 0.12],
+     "at": [-0.15, 0, 0.12],
+     "fuel": 1.3,
+     "up": 0.8
+    }
+   ],
+   "turbulence": [1.4, 0.45],
+   "domain": {
+    "alpha": 0.0,
+    "beta": 3.4,
+    "vorticity": 0.1,
+    "burning_rate": 0.5,
+    "flame_smoke": 1.2,
+    "flame_vorticity": 0.3,
+    "flame_ignition": 1.3,
+    "flame_max_temp": 2.8,
+    "use_dissolve_smoke": true,
+    "dissolve_speed": 40
+   },
+   "look": {
+    "foot": 0.2
+   }
+  },
+  "roof": {
+   "domain_size": [4.6, 2.6, 6.0],
+   "res": 144,
+   "warm": 60,
+   "blend": 14,
+   "seed": 37,
+   "clouds": 0.7,
+   "emit": [
+    {
+     "shape": "disc",
+     "size": [1.5, 1.2, 0.12],
+     "at": [-0.1, 0, 0.12],
+     "fuel": 1.5,
+     "up": 0.6
+    },
+    {
+     "shape": "disc",
+     "size": [0.9, 0.8, 0.12],
+     "at": [-1.15, 0.1, 0.12],
+     "fuel": 1.0,
+     "up": 0.3
+    },
+    {
+     "shape": "disc",
+     "size": [1.0, 0.8, 0.12],
+     "at": [1.1, -0.1, 0.12],
+     "fuel": 1.1,
+     "up": 0.3
+    },
+    {
+     "shape": "box",
+     "size": [3.4, 0.3, 0.1],
+     "at": [0, 0, 0.1],
+     "fuel": 0.7,
+     "up": 0.1
+    }
+   ],
+   "turbulence": [2.0, 0.9],
+   "domain": {
+    "alpha": 0.0,
+    "beta": 4.5,
+    "vorticity": 0.1,
+    "burning_rate": 0.28,
+    "flame_smoke": 1.6,
+    "flame_vorticity": 0.35,
+    "flame_ignition": 1.3,
+    "flame_max_temp": 3.0,
+    "use_dissolve_smoke": true,
+    "dissolve_speed": 45
+   },
+   "look": {
+    "foot": 0.6,
+    "lift": 0.24,
+    "side": 0.16
+   }
+  },
+  "figure": {
+   "domain_size": [1.5, 1.1, 2.9],
+   "res": 136,
+   "warm": 50,
+   "blend": 14,
+   "seed": 51,
+   "clouds": 0.14,
+   "emit": [
+    {
+     "shape": "man",
+     "grow": 0.02,
+     "fuel": 0.6,
+     "up": 0.1
+    }
+   ],
+   "solid": [
+    {
+     "shape": "man",
+     "grow": -0.01
+    }
+   ],
+   "turbulence": [1.2, 0.3],
+   "domain": {
+    "alpha": 0.0,
+    "beta": 2.6,
+    "vorticity": 0.12,
+    "burning_rate": 1.45,
+    "flame_smoke": 0.9,
+    "flame_vorticity": 0.3,
+    "flame_ignition": 1.3,
+    "flame_max_temp": 2.6,
+    "use_dissolve_smoke": true,
+    "dissolve_speed": 30
+   },
+   "look": {
+    "bright": 3.5,
+    "body": 0.2,
+    "foot": 0.15
+   }
+  },
+  "smoke": {
+   "domain_size": [2.4, 2.4, 3.6],
+   "res": 144,
+   "warm": 112,
+   "blend": 16,
+   "seed": 71,
+   "clouds": 0.3,
+   "smoke_only": true,
+   "emit": [
+    {
+     "shape": "disc",
+     "size": [0.9, 0.9, 0.12],
+     "at": [0, 0, 0.12],
+     "fuel": 1.0,
+     "up": 0.9
+    }
+   ],
+   "turbulence": [2.0, 0.7],
+   "domain": {
+    "alpha": 0.0,
+    "beta": 1.6,
+    "vorticity": 0.1,
+    "use_dissolve_smoke": false
+   },
+   "window": [2.4, 1.0]
+  }
+ }
+}

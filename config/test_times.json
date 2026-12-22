@@ -80,7 +80,7 @@
  "test_fire.gd": 8.0,
  "test_fire_batched.gd": 0.4,
  "test_fire_core.gd": 1.8,
- "test_fire_flipbooks.gd": 0.0,
+ "test_fire_look.gd": 1.0,
  "test_fire_fx.gd": 0.0,
  "test_fire_smoke.gd": 0.6,
  "test_fittings.gd": 12.7,

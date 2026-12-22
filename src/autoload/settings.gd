@@ -82,10 +82,6 @@ var finish := false
 ## filters, the look has to be the art": it cut the drawn textures and his face into blotches);
 ## O still turns it on to compare.
 var mosaic := false
-## The fire drawn from the simulated flipbooks (FireFlipbook, docs/briefs/fire-look.md "The next
-## approach") in place of the drawn fire sheets: on by default since Sean kept them (2026-10-22,
-## issue #216: "keep flames for now"); the look panel (N) still turns them off.
-var fire_flipbooks := true
 ## The quantise-once look (QUANTISE_TUNING) on (I).
 var quantise_once := false
 ## The real look (docs/briefs/red-dead.md R0; RealLook, src/render/real_look.gd): the game drawn
@@ -414,8 +410,6 @@ func load_from_disk(path := PATH) -> void:
 		internal_resolution = NATIVE
 	finish = cfg.get_value("video", "finish", finish)
 	mosaic = cfg.get_value("video", "mosaic", mosaic)
-	# A new key: the old "fire_flipbooks" was saved off with every setting while off was the default.
-	set_fire_flipbooks(bool(cfg.get_value("video", "flipbook_fire", fire_flipbooks)), false)
 	# 5: the screen mosaic, and the finish's softening (the default till then) off under it.
 	if look_version < 5:
 		finish = false
@@ -461,7 +455,6 @@ func save_to_disk(path := PATH) -> void:
 	cfg.set_value("video", "integer_scaling", integer_scaling)
 	cfg.set_value("video", "finish", finish)
 	cfg.set_value("video", "mosaic", mosaic)
-	cfg.set_value("video", "flipbook_fire", fire_flipbooks)
 	cfg.set_value("video", "pixel_shading", pixel_shading)
 	cfg.set_value("video", "texels_per_meter", texels_per_meter)
 	cfg.set_value("video", "tile_look", String(tile_look))
@@ -541,16 +534,6 @@ func set_period_grade(grade: String) -> void:
 ## Dust in the sunlight indoors: full, low or off (SunShafts follows on its next frame).
 func set_sun_dust(level: StringName, save := true) -> void:
 	sun_dust = level if level in SUN_DUST else &"full"
-	if save:
-		_changed()
-
-
-## The simulated fire's flipbooks on or off (FireFX.flipbooks; burning members change over as
-## FireFX next refreshes them). Loaded by path: naming FireFX here would compile the fire's
-## scripts with this autoload.
-func set_fire_flipbooks(on: bool, save := true) -> void:
-	fire_flipbooks = on
-	load("res://src/fire/fire_fx.gd").flipbooks = on
 	if save:
 		_changed()
 

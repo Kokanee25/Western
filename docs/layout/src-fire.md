@@ -50,32 +50,41 @@
   volumetric fog lights it (the art session's to judge). `FireSystem.smoke_at(p)`, `smoked(m)`;
   members in a field have no particle smoke (`FireFX.refresh(..., smoke)`). No plugin (web) or
   the Compatibility renderer: the old particles.
-- **The fire flipbooks** (art's; docs/briefs/fire-look.md "The next approach"; behind
-  `Settings.fire_flipbooks`, look panel N or `--fire-flipbooks`, off by default): FireFX's fire
-  sheets drawn with `FireFlipbook.material()` instead of `fire_sheet.gdshader` (`FireFX.flipbooks`;
-  same quads and instance uniforms, so spawning is unchanged). Three passes chained by
-  `next_pass`: `flame_haze` (priority -1: the scene behind shifted by the heat), `flame_core` (0:
-  where the flame is thick, the painting's tones in flat bands from `fire_ramp.png`, hotter toward
-  the roots), `flame_tips` (1: thin flame and its smoke, alpha-blended), all sharing
-  `flipbook.gdshaderinc` (the sheet picks a lick, tongue or column by its height, frames blended
-  along their motion vectors, squares fixed in the world at `squares_per_m`, soft where the
-  depth buffer meets it). Sheets: `assets/textures/fire/fire_<type>.png` (R flame, G smoke, B
-  heat; 8 x 8 frames) and `_mv.png`, sizes in `fire_sheets.json`; made by
-  `tools/textures/fire_sim/`: `bake_flames.py` (Mantaflow in the pip bpy, which needs
-  `manta_relink.py`: its classes lost their bases; ~10 min for all three on 4 cores; projections to
-  `build/fire_sim/`), then `make_sheets.py` (loop, crop, motion scale, painting's ramp; seconds).
-  Re-import after (`godot --headless --import`). Looking: `tools/flame_views.gd` (a stage, drawn
-  sheets left, flipbooks right), `tools/fire_ab.gd` + `fire_ab.py` (the A/B film),
-  `tools/fire_cost.gd` (the livery fully alight, both ways and flames hidden). View
-  `saloon_fire_inside` (screenshots.gd) is a burning saloon from inside.
-- **Where the flames stand** (FireFX `_sheet_on`, art with Sean's OK 2026-10-22): a standing
-  member's sheet from `WALL_FOOT` (0.3) up its face; a sloped one (long axis 0.2-0.7 off level:
-  rafters) from along its middle; flat ones on top; a door or window head's in the opening under
-  it. FireSystem's `max_flames` (40) go to the nearest burning members, the roof's and the heads'
-  `FLAME_FIRST` (6 m) nearer than they are. Only those have a FireFX (#434; the rest's go each
-  half second): its sheets and one smoke stand on the member itself while it's at rest in its
-  batch, on its meshes once it's broken (`_hosts`; moved when that changes). A wide sheet holds up to `max_tiles` flipbook flames,
-  half a flame apart, the hotter drawn, each its own frame and height (`ragged`).
+- **How fire looks** (art's, #2166; docs/briefs/flames.md): `FireLook`, one a scene (`FireLook.of(node)`), draws
+  everything alight in three batches: flames and smoke as cards sorted far to near (`fire_cards.gdshader`), embers
+  (`embers.gdshader`), the shaking air over the nearest four fires (`shimmer.gdshader`). It's told what burns:
+  `set_fire(key, {kind, at, along, height, heat, fuel, facing, smoke, smoke_top, merge, follow, flames})`, again as it
+  grows, and `drop_fire(key)`. `Kind` SPILL, BOARD, WINDOW, ROOF, FIGURE; `Fuel` PINE, PAINT, OIL, CLOTH (the smoke's
+  colour and thickness). `merge` fires (burning members) near each other burn as one, in bigger lumps the further off,
+  and send up one column a building's reach (`smoke_cell`). Taking stock is shared over six frames, ten times a
+  second; between, the shaders move it all from `now`, its clock. `settle()` puts it all as it is now (tests, stills).
+  Dials: `config/fire_look.tres` (`FireLookTuning`). A card's numbers ride in its MultiMesh transform: no instance
+  uniforms.
+  - **Its light:** `level_of(fire)`, the sheet's own brightness at the frame it's on; FireSystem's lights flicker by
+    `level_at(position)`. `lights` true (a fire FireSystem didn't light): up to four real lights, two shadowed, shared
+    out to the biggest fires.
+  - **Who tells it:** `FireFX` (a burning member: `fire_of`, `opening_fire`), `FireFX.spill_flames` (a lamp's oil, a rag),
+    `SmokeColumn` (a building's column over its roofline).
+  - **The sheets** (`assets/textures/fire/`): `fire_sheets.png` (a texture array: five flames, then the smoke lit from
+    six sides, two layers; 8 x 8 frames of 256 each; R how hot, G cover, B the fire's light on its smoke, A bright),
+    `fire_motion.png` (each pixel's way to the next frame), `fire_ramp.png`, `puff.png` (steam, the train's stack),
+    `fire_sheets.json`. Made by `tools/blender/fire/`: `bake_sims.py` (our own Mantaflow fires by `sims.json`, in the pip
+    bpy through `manta_relink.py`; 8 to 16 min each at 2 cores, two at a time), then `render_sheets.py --pack` (seconds),
+    then `godot --headless --import`. A quick shape: `--res=56 --frames=24`.
+  - **Looking:** `tools/fire_stage.gd` (a plain stage, 20 s a picture: working rounds), `tools/fire_views.gd` (on real
+    buildings in the valley, `fire_sites.gd`: a spill in saloon B, the barber's windows, the store's roof, the street's
+    west side), `perf_bench --world=valley --scene=west_fire`.
+  - **Char** (`char.gdshaderinc`, `char_map.png` from `tools/textures/char_map.py`): the wood blackens and cracks in
+    blocks, its cracks glowing where it's hot, over the member's own look (`Structure.show_fire`). RoomLight's
+    `charred_albedo` is the same colours on the CPU: change both.
+  - Traps: AgX turns a red-heavy or bluish fire salmon, so the ramp has almost no blue and the energy stays under 2; a
+    `Texture2DArray` loads as `CompressedTexture2DArray` (type it `TextureLayered`).
+- **Where the flames stand** (`FireFX.fire_of`, art with Sean's OK 2026-10-22): a standing member's from
+  `WALL_FOOT` (0.3) up its face; a sloped one's (long axis 0.2-0.7 off level: rafters) from along its middle; a flat
+  one's on top; a door or window head's in the opening under it too, the way out. FireSystem's `max_flames` (40) go to
+  the nearest burning members, the roof's and the heads' `FLAME_FIRST` (6 m) nearer than they are. Only those have a
+  FireFX (#434; the rest's go each half second): on the member while it's at rest in its batch, on its biggest piece
+  once it's broken.
 
 - **Dents** (#770; `Dents`, `DentWatch`, `DentTuning` in `config/dents.tres`): a member marked to dent
   (kit `"plate": true`, or `Dents.mark(m)`) is pushed in by `Dents.dent(m, at, joules, push, radius,
