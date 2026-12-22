@@ -36,6 +36,36 @@ uniform float sss = 0.55;
 uniform vec4 trans_colour : source_color = vec4(0.85, 0.25, 0.15, 1.0);
 uniform float trans_depth = 0.35;
 uniform float trans_boost = 0.25;
+// Specular occlusion where the skin holds no light (a pore, a crease): the map's red, 1 open; none
+// in this export (Unreal's specular in SRMF already darkens them), the hook for #2109's.
+uniform sampler2D cavity_tex : hint_default_white, filter_linear_mipmap_anisotropic;
+uniform bool has_cavity = false;
+uniform float cavity_strength = 1.0;
+// Wrinkles (#2127, for #2109's expressions): two of Unreal's wrinkle normal maps, each with an RGBA
+// mask of four regions; a region's weight (wrinkle_a/b, set from his face's shapes by
+// HumanBody.set_wrinkles) blends its wrinkles in over his own normal map.
+uniform sampler2D wrinkle_tex_a : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D wrinkle_mask_a : hint_default_black, filter_linear_mipmap;
+uniform sampler2D wrinkle_tex_b : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D wrinkle_mask_b : hint_default_black, filter_linear_mipmap;
+uniform bool has_wrinkles = false;
+uniform vec4 wrinkle_a = vec4(0.0);
+uniform vec4 wrinkle_b = vec4(0.0);
+#ifdef MH_SKIN_LIGHT
+// The skin's own light (#2127; light() below): a pre-integrated diffuse and two specular lobes.
+uniform sampler2D skin_lut : filter_linear, repeat_disable;
+uniform bool has_lut = false;
+uniform float curve_scale = 4.0;
+uniform float blur_r = 0.8;
+uniform float blur_g = 0.45;
+uniform float lobe_sharp = 0.65;
+uniform float lobe_broad = 1.3;
+uniform float lobe_mix = 0.25;
+uniform float toksvig = 1.0;
+varying vec3 mh_geo_n;
+varying float mh_curve;
+varying float mh_spec;
+#endif
 #endif
 #ifdef MH_EYE
 uniform vec2 iris_centre = vec2(0.5, 0.5);
@@ -355,9 +385,37 @@ void fragment() {
 	ROUGHNESS = clamp(s.g, 0.2, 1.0);
 	SPECULAR = clamp(s.r * spec_scale, 0.0, 1.0);
 	vec3 n1 = has_normal ? texture(normal_tex, tuv).xyz * 2.0 - 1.0 : vec3(0.0, 0.0, 1.0);
+	if (has_wrinkles) {
+		float wa = clamp(dot(texture(wrinkle_mask_a, tuv), wrinkle_a), 0.0, 1.0);
+		float wb = clamp(dot(texture(wrinkle_mask_b, tuv), wrinkle_b), 0.0, 1.0);
+		if (wa > 0.0) {
+			n1 = mix(n1, texture(wrinkle_tex_a, tuv).xyz * 2.0 - 1.0, wa);
+		}
+		if (wb > 0.0) {
+			n1 = mix(n1, texture(wrinkle_tex_b, tuv).xyz * 2.0 - 1.0, wb);
+		}
+	}
 	vec3 n2 = has_pores ? texture(pore_tex, tuv * pore_tile).xyz * 2.0 - 1.0 : vec3(0.0, 0.0, 1.0);
-	vec3 nt = normalize(vec3(n1.xy + n2.xy * pore_strength, n1.z));
-	NORMAL = normalize(frame * nt);
+	vec3 nt = vec3(n1.xy + n2.xy * pore_strength, n1.z);
+#ifdef MH_SKIN_LIGHT
+	// Where the pores and creases are finer than a pixel their filtered normals come out short: the
+	// spread of the normals under it, which widens the highlight instead of letting it sparkle
+	// (Toksvig, "Mipmapping Normal Maps", 2005). Then the skin's own light's inputs (light()).
+	float nlen = clamp(length(n1) * mix(1.0, length(n2), pore_strength), 0.05, 1.0);
+	float a0 = ROUGHNESS * ROUGHNESS;
+	ROUGHNESS = sqrt(sqrt(a0 * a0 + toksvig * (1.0 - nlen) / nlen));
+	vec3 ng = normalize(NORMAL);
+	mh_geo_n = ng;
+	// His curvature (1/mm) from how fast the unbumped surface turns across the pixel.
+	mh_curve = length(fwidth(ng)) / max(length(fwidth(VERTEX)), 1e-6) * 0.001 * curve_scale * smoothstep(1.4, 2.2, reach);
+#endif
+	NORMAL = normalize(frame * normalize(nt));
+	if (has_cavity) {
+		SPECULAR *= mix(1.0, texture(cavity_tex, tuv).r, cavity_strength);
+	}
+#ifdef MH_SKIN_LIGHT
+	mh_spec = SPECULAR;
+#endif
 	// Light through his ears, nose and lids; none through a wound's raw edge.
 	float sss_here = sss * smoothstep(1.4, 2.2, reach);
 	SSS_STRENGTH = sss_here;
@@ -438,6 +496,64 @@ void fragment() {
 		SPECULAR = 0.0;
 	}
 }
+
+#ifdef MH_SKIN_LIGHT
+// A MetaHuman's skin's own light (#2127; the shaders are art's). Replaces Godot's Burley diffuse
+// and single Schlick-GGX lobe for each light; the ambient, reflections and the screen-space
+// scattering (SSS_STRENGTH) stay the engine's. Godot's shadow-map transmittance is lost with a
+// custom light() (its own light_compute adds it only without one): with trans_boost 0 it lit only
+// a back-lit ear's far side.
+// - Diffuse: pre-integrated over the skin's curvature (Penner and Borshukov, "Pre-Integrated Skin
+//   Shading", GPU Pro 2, 2011; the table tools/characters/skin_lut.py): light carried round the
+//   curve under the surface, so the terminator runs red, not grey. Red scatters furthest, so its
+//   normal leans furthest to the unbumped surface (blur_r, blur_g; blue keeps every pore): the
+//   paper's blurred-normal trick.
+// - Specular: two GGX lobes, a sharp oily one (roughness x lobe_sharp) over a broad sheen
+//   (x lobe_broad), lobe_mix the sharp one's share: Unreal's skin's dual specular as its
+//   documentation describes it (Subsurface Profile: Roughness 0, Roughness 1, Lobe Mix); Fresnel
+//   and visibility as Godot's own (Schlick, Smith-GGX), f0 0.16 SPECULAR² as Godot's.
+float mh_ggx(float ndh, float a) {
+	float a2 = a * a;
+	float d = ndh * ndh * (a2 - 1.0) + 1.0;
+	return a2 / (PI * d * d);
+}
+
+float mh_lut(float ndl, float v, int c) {
+	vec2 at = vec2(clamp(ndl * 0.5 + 0.5, 0.0, 1.0) * (127.0 / 128.0) + 0.5 / 128.0, v);
+	float x = texture(skin_lut, at)[c];
+	return x * x;
+}
+
+void light() {
+	float ndl = dot(NORMAL, LIGHT);
+	vec3 d;
+	if (has_lut) {
+		float v = sqrt(clamp(mh_curve, 0.0, 1.0)) * (63.0 / 64.0) + 0.5 / 64.0;
+		d = vec3(mh_lut(dot(normalize(mix(NORMAL, mh_geo_n, blur_r)), LIGHT), v, 0),
+				mh_lut(dot(normalize(mix(NORMAL, mh_geo_n, blur_g)), LIGHT), v, 1),
+				mh_lut(ndl, v, 2));
+	} else {
+		d = vec3(max(ndl, 0.0));
+	}
+	DIFFUSE_LIGHT += d * LIGHT_COLOR * ATTENUATION / PI;
+	if (ndl > 0.0) {
+		vec3 h = normalize(VIEW + LIGHT);
+		float ndh = clamp(dot(NORMAL, h), 0.0, 1.0);
+		float ndv = max(dot(NORMAL, VIEW), 1e-4);
+		float ldh = clamp(dot(LIGHT, h), 0.0, 1.0);
+		float as = max(ROUGHNESS * lobe_sharp, 0.08);
+		float ab = min(ROUGHNESS * lobe_broad, 1.0);
+		as *= as;
+		ab *= ab;
+		float dd = mix(mh_ggx(ndh, ab), mh_ggx(ndh, as), lobe_mix);
+		float am = mix(ab, as, lobe_mix);
+		float vis = clamp(0.5 / mix(2.0 * ndl * ndv, ndl + ndv, am), 0.0, 1.0);
+		float f0 = 0.16 * mh_spec * mh_spec;
+		float f = f0 + (clamp(50.0 * f0, 0.0, 1.0) - f0) * pow(1.0 - ldh, 5.0);
+		SPECULAR_LIGHT += ndl * dd * vis * f * LIGHT_COLOR * ATTENUATION * SPECULAR_AMOUNT;
+	}
+}
+#endif
 
 #ifndef REAL_LOOK
 void light() {

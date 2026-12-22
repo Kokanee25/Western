@@ -41,9 +41,38 @@ var _claimed: Array = []
 
 func claim_cast(men: Array) -> void:
 	Speech.claim(men)
+	Speech.tell(men, scene_knows())  # (#2078: a scene's cast knows its scene)
 	for m: Variant in men:
 		if not _claimed.has(m):
 			_claimed.append(m)
+
+
+## What its cast knows (#2078, Speech's `knows`): `scene.<moment>`, the data's `knows` and the deaths in it so far.
+var _seen_dead: Array = []
+
+
+func scene_knows() -> Array:
+	var out: Array = ["scene." + String(moment_name)]
+	out.append_array(data.get("knows", []) as Array)
+	out.append_array(_seen_dead)
+	return out
+
+
+## A man dies while the scene runs: its cast saw it (within `SEEN_DEAD_M` of one of them), so knows it.
+const SEEN_DEAD_M := 40.0
+
+
+func _on_scene_death(p: Node, _cause: StringName) -> void:
+	if not p is HumanBody or not is_instance_valid(p):
+		return
+	var at := Speech.at_of(p)
+	var near := _claimed.any(func(m: Variant) -> bool: return m is Node3D and is_instance_valid(m) and Speech.at_of(m).distance_to(at) <= SEEN_DEAD_M)
+	if not near:
+		return
+	var f := "dead." + Speech._id_of(p)
+	if not _seen_dead.has(f):
+		_seen_dead.append(f)
+	Speech.tell(_claimed, [f])
 
 
 func release_cast() -> void:
@@ -160,6 +189,7 @@ func speak(man: Node, text: String, to: Node = null) -> bool:
 			o["needs"] = needs
 		if to != null and is_instance_valid(to):
 			o["to"] = to
+		Speech.tell([man], scene_knows())  # (#2078: he's in it, so he knows it: a held cast's man too)
 		return Speech.say(man, text, o)
 	return false
 
@@ -303,10 +333,14 @@ func _enter_tree() -> void:
 	var w := get_tree().root
 	if not w.window_input.is_connected(_on_window_input):
 		w.window_input.connect(_on_window_input)
+	if not Events.person_died.is_connected(_on_scene_death):
+		Events.person_died.connect(_on_scene_death)
 
 
 func _exit_tree() -> void:
 	release_cast()  # (a reset, a test's free: nobody stays a dead scene's)
+	if Events.person_died.is_connected(_on_scene_death):
+		Events.person_died.disconnect(_on_scene_death)
 	var w := get_tree().root
 	if w.window_input.is_connected(_on_window_input):
 		w.window_input.disconnect(_on_window_input)

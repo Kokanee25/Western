@@ -8,6 +8,8 @@ class_name PeopleBodies
 ## (boots, belts, hat) still comes from BodyMesh, fitted to the same envelope. With no generated
 ## body (or `model` empty), it's BodyMesh as before.
 
+## A MetaHuman's maps beyond the GLB's own, by name (#2127: HumanBody._mh_material's hooks).
+const MH_EXTRA_MAPS: Array[String] = ["cavity", "wrinkle_a", "wrinkle_mask_a", "wrinkle_b", "wrinkle_mask_b"]
 const PATH := "res://assets/people/%s.glb"
 ## Each generated garment's baked pixel texture.
 const TEXTURE_PATH := "res://assets/people/%s_%s.png"
@@ -142,6 +144,12 @@ static func build(anatomy: Anatomy, outfit: Dictionary, model: StringName) -> Di
 			var flow := TEXTURE_PATH % [_textures_of(model, "flow_" + k), "flow_" + k]
 			if ResourceLoader.exists(flow):
 				m["flow"] = load(flow)
+			# #2109's export (#2127): a cavity map and Unreal's wrinkle maps and masks, laid beside his
+			# GLB as <name>_<shape> (none yet: the skin's hooks wait for them).
+			for extra: String in MH_EXTRA_MAPS:
+				var path := TEXTURE_PATH % [_textures_of(model, extra + "_" + k), extra + "_" + k]
+				if ResourceLoader.exists(path):
+					m[extra] = load(path)
 			maps[k] = m
 		var pores := TEXTURE_PATH % [_textures_of(model, "skin_pores"), "skin_pores"]
 		if ResourceLoader.exists(pores):
