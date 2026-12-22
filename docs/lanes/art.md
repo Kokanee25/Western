@@ -15,12 +15,10 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   Render grades in the valley: saloon B's `render_frame.gd` `grade=0..4`, the church's `render_valley.gd -- --grade=NAME`.
   Day exposure blended by the sun (`config/looks/real_light.json`). SDFGI off (#643).
 - **Material library** (`config/material_library.json`, `SamplePanel`, `scan_wood.gdshader`; LAYOUT
-  "src/render"). Passing woods: R1 (all ages), C1, F2. Approved paints: `painted_white_lap`,
-  `painted_green_trim`, `painted_buff_drop`, `painted_pale_tg`, `painted_pale_tg_green` (all ages),
-  `painted_oxblood_batten` (few, old). Buildings take finishes by name. Floors and furniture (#825):
-  `floor_fir_worn` FL1 (all ages; feet's wear from the building's traffic map), `furniture_oak` FN1 (all),
-  `furniture_painted_pine` FN2 (new, few); `furniture_walnut` FN3 parked (top clouds, no walnut figure).
+  "src/render"): passing woods R1, C1, F2; the approved paints, `floor_fir_worn` FL1 (#825), `furniture_oak` FN1 and
+  `furniture_painted_pine` FN2 are the library's (each with its ages); `furniture_walnut` FN3 parked. Buildings take finishes by name.
 - **Our own sky** (#918; LAYOUT "src/render" "The real sky"): `RealSky`, dials `config/looks/real_sky.json`. Weather (#947) after the slice.
+- **The look audit** (#2132; `docs/briefs/cinematography.md`; critic `docs/screenshots/judge/2026-12-21_look_audit_r1/`; `critic.py bible` measures a shot): windows' daylight inverse square over 1.4x the room, shafts 0.35 and warmer, night sky fill 0.7 and cool (`day_cycle.tres`, read by `RealSky`), low-sun ambient 0.6, barber's and hotel's lamps at saloon B's, the stove's sand and glow down. Open: #NEXT; the hotel lobby's wall cone and flat day (RoomLight's dials don't move it). Traps: under the real look `RealSky` sets the ambient every frame (DayCycle's dials don't reach it); lab variants stack unless each names every dial.
 - **Over budget:** saloon B at night (#1799, GPU: bar room 4.36, gallery 4.60 at Sean's); the undertaker's embalming_shelves 9.6-11.8 (GPU).
 - **Goldens stale on main** (69 of 84 fail; the gun's pose): re-approve view by view, never in a blanket.
 - **Judges decide** (Sean, #721): materials judge (`tools/material_judge.py`,
@@ -40,7 +38,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **The barber's** (#2049, #2105, #2118, `barber/` README): on lot 13, dressed. Front 5,155 draws, 4.08-4.30 ms at Sean's,
   shop 3,334 (README "The wood's shadows joined"; `Structure.wood_shadows`, `--shadow-ab-wood`). Traps: a PropBatch cell
   builds whole (~250 ms): a late join hitches; `Stair.build`'s posts short on a sloped stringer; no shadows on a lamp lit
-  all day; a fresh container needs `apt-get install mesa-vulkan-drivers` (else OpenGL); a view ~50 min a process.
+  all day; a view ~50 min a process.
 - **Stone and lime from scans** (#928, #1522; LAYOUT "Stone and lime"): S1, PL1 new/few/old, PL2 new/few approved; PL2 old after
   slice. Traps: judge on the GPU runner; a sine hash on a lattice differs across triangles on the GPU (use `hi()`); never give
   `gpu_render.py run` the requests/render/<name>.txt itself (it empties it).
@@ -58,7 +56,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   (re-run after rooms, furniture or routines change). Traps: kit props share one material (`PropKit.lib_material`: no wear
   context); a lab render without `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json` falls back to OpenGL quietly; `wear_debug`
   recompiles every shader; rooms on the GPU (lavapipe ~20 min a view).
-- **A lighting rig shared by every building** (#2019, from the props lane; audit in `docs/briefs/buildings/barber-plan.md` "Lighting audit"): five lamp paths with three defaults, fill and shadows tuned per building; proposed steps R1 rules file and check, R2 one lamp path (gameplay), R3 a fill probe a room, R4 the shadow rule (saloon B, hotel, undertaker first), R5 new buildings from their plans. Waits on Sean (#2019's issue).
+- **A lighting rig shared by every building** (#2019, audit in `docs/briefs/buildings/barber-plan.md` "Lighting audit"): now each building's lighting plan in its plan and its cinematography pass (`docs/briefs/cinematography.md` §4, the pipeline rule, #2132).
 
 - **Mixed widths** (#1707): an entry's `board_mix` (`PropKit.mixed_boards`). Trap: wider members overload floors; narrower overrun the hotel's 16k.
 - **Joints shut** (#1725): `joint_close`. Trap: a gap over 4 mm brings the moiré back (valley only).
@@ -73,8 +71,8 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - The sky: LightFinish's quad (sorting -1000) wipes any transparent sorted before it; a sky shader reading POSITION
   re-lights on every move; the valley's sun stands in the north at noon (-Z). Poly Haven is blocked here.
 - **The GPU runner** (#1411, docs/layout/ci.md): `tools/gpu_render.py shots|golden|film|bench|run` sends a job to a
-  Runpod pod (real NVIDIA Vulkan). ~15-35 min a round trip, ~$0.03-0.08 a job; a failed xvfb present hangs it to 60 min: rerun. Only films, a look's final judged round,
-  and night, lamplight, sky, materials (#1565); working rounds on software. Cap $30/month: `config/gpu_budget.json`;
+  Runpod pod (real NVIDIA Vulkan). ~15-35 min a round trip, ~$0.03-0.11 a job; a failed xvfb present hangs it to 60 min, a pod without NVIDIA's graphics libraries fails in 30 s: rerun. Only films, a look's final judged round,
+  and night, lamplight, sky, materials (#1565); working rounds on software. Cap $44/month: `config/gpu_budget.json`;
   who spent what: `python3 tools/gpu/ledger.py show`.
 - One lavapipe render at a time, nothing heavy beside it (tests included): the valley ~14.7 GB; a lab's region (#1615,
   `--region=`) ~9.6-11.6 GB. A real-look view ~10 min; a full golden render ~2.5 h (batches with `--only=`).
