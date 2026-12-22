@@ -693,6 +693,7 @@ spec["use"] = {"years": 1, "clean": 0.85, "_doc": "How dusty its rooms are (#157
 
 # The dressing (#2081): the plan's kit props, written by hand in dressing.json.
 spec["dressing"] = json.loads((ROOT / "experiments/building_lab/hotel/dressing.json").read_text())
+spec["dressing"].pop("waiting", None)  # (#2178: what the valley has no memory for stays in dressing.json, read by its render and its test)
 
 out = ROOT / "config/buildings/hotel.json"
 out.write_text(json.dumps(spec, indent="\t") + "\n")

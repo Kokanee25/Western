@@ -95,3 +95,25 @@ and our doors don't take plates yet. The annunciator's pointers don't turn yet.
 
 Against 1882: every prop has a period source in the plan (`hotel-plan.md`, "Sources"). The piano (1853), wine cooler and inkstand
 (1830s) are old pieces, accepted as second-hand. Texts to check: the tariff's $3.00 a day and baths 50 cents.
+
+## The cost, and why most of them wait
+
+**Only the nine wall lamps are built in the game now.** The valley's warmed peak (`perf_bench --world=valley --scene=load`, this
+container, 2026-12-22; its limit 4,096 MB; readings move by about 5 MB):
+
+| What's built | Static | Peak |
+| --- | --- | --- |
+| main as it stands (24629b8d) | 3,514 MB | 4,097 and 4,099 MB |
+| this branch: the lamps | 3,515 MB | 4,098 and 4,106 MB |
+| and nine lobby and hall pieces | 3,529 MB | 4,106 MB |
+| and the stair's runner | 3,532 MB | 4,116 MB |
+
+So main has no room left, and the other 170 places stand in `experiments/building_lab/hotel/dressing.json` as `waiting`.
+`live.json` names what's built: add an entry's id, run `places.py` and `make_spec.py`, and it's in the hotel.
+
+What makes room: each copy of a mesh-drawn prop keeps its own merged mesh (`memory.gd`: a dining chair 763 KB, 54 KB a member against
+the 15 KB aim; the piano 1.4 MB, the ore case 1.5 MB, a bedside cabinet 0.9 MB, a stair step 0.2 MB). 36 dining chairs are 27 MB;
+sharing one mesh between copies would make them about one chair's.
+
+Metal in the maps is capped at 0.62: the hotel's reflection probe is cast once while the house is dark, so silver and brass mirror
+black indoors (art's: the probe).

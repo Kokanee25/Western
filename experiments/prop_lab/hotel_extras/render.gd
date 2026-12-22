@@ -112,7 +112,7 @@ func _run() -> void:
 	if extra_dir != "":
 		for e: Array in EXTRA:
 			_plain(room, e, float(hotel.get(&"floor_top")))
-	var waiting: Dictionary = hotel.get(&"spec").dressing.get("waiting", {})
+	var waiting: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://experiments/building_lab/hotel/dressing.json")).get("waiting", {})
 	for k: String in waiting:
 		if waiting[k] is Array:
 			placed.merge(load("res://src/props/prop_dressing.gd").place(room, waiting[k], float(hotel.get(&"floor_top")), "extras"))

@@ -257,7 +257,7 @@ func test_the_plan_and_the_dressing_name_them() -> void:
 			planned[StringName(p.get("kit", ""))] = true
 	for id: StringName in FLOOR + WALL + METAL + GLASS + HUNG_GLASS:
 		check(planned.has(id), "%s is in the hotel's plan" % id)
-	var dressing: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://config/buildings/hotel.json")).dressing
+	var dressing: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://experiments/building_lab/hotel/dressing.json"))
 	var ids := {}
 	for list: Variant in dressing.batches.values() + dressing.get("waiting", {}).values():
 		if not list is Array:
