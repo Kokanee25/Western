@@ -17,8 +17,13 @@
 // the cards' coverage blended, not cut, and the strands' anisotropic sheen along his flow maps).
 // Each defines REAL_LOOK itself: a MetaHuman is never drawn with the painted men's settings (no
 // light steps, squares or painted light). Set by HumanBody._mh_material.
+// His eyes' two wet overlays (#2127), Unreal's own meshes: body_eyeshade_mh.gdshader (MH_EYESHADE: the
+// occlusion shell over the lid opening) and body_tearline_mh.gdshader (MH_TEARLINE: the tear line).
 #if defined(MH_SKIN) || defined(MH_EYE) || defined(MH_GROOM)
 #define MH
+#endif
+#if defined(MH_EYESHADE) || defined(MH_TEARLINE)
+#define MH_EYE_WET
 #endif
 #ifdef MH
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic;
@@ -36,6 +41,36 @@ uniform float sss = 0.55;
 uniform vec4 trans_colour : source_color = vec4(0.85, 0.25, 0.15, 1.0);
 uniform float trans_depth = 0.35;
 uniform float trans_boost = 0.25;
+// Specular occlusion where the skin holds no light (a pore, a crease): the map's red, 1 open; none
+// in this export (Unreal's specular in SRMF already darkens them), the hook for #2109's.
+uniform sampler2D cavity_tex : hint_default_white, filter_linear_mipmap_anisotropic;
+uniform bool has_cavity = false;
+uniform float cavity_strength = 1.0;
+// Wrinkles (#2127, for #2109's expressions): two of Unreal's wrinkle normal maps, each with an RGBA
+// mask of four regions; a region's weight (wrinkle_a/b, set from his face's shapes by
+// HumanBody.set_wrinkles) blends its wrinkles in over his own normal map.
+uniform sampler2D wrinkle_tex_a : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D wrinkle_mask_a : hint_default_black, filter_linear_mipmap;
+uniform sampler2D wrinkle_tex_b : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D wrinkle_mask_b : hint_default_black, filter_linear_mipmap;
+uniform bool has_wrinkles = false;
+uniform vec4 wrinkle_a = vec4(0.0);
+uniform vec4 wrinkle_b = vec4(0.0);
+#ifdef MH_SKIN_LIGHT
+// The skin's own light (#2127; light() below): a pre-integrated diffuse and two specular lobes.
+uniform sampler2D skin_lut : filter_linear, repeat_disable;
+uniform bool has_lut = false;
+uniform float curve_scale = 4.0;
+uniform float blur_r = 0.8;
+uniform float blur_g = 0.45;
+uniform float lobe_sharp = 0.65;
+uniform float lobe_broad = 1.3;
+uniform float lobe_mix = 0.25;
+uniform float toksvig = 1.0;
+varying vec3 mh_geo_n;
+varying float mh_curve;
+varying float mh_spec;
+#endif
 #endif
 #ifdef MH_EYE
 uniform vec2 iris_centre = vec2(0.5, 0.5);
@@ -48,6 +83,45 @@ uniform float eye_normal = 0.4;
 uniform float cornea_coat = 0.4;
 uniform float cornea_roughness = 0.08;
 uniform float sclera_roughness = 0.1;
+#ifdef MH_EYE_LIGHT
+// (#2127) The cornea refracts (his own eyes' measures: 35 mm a UV unit, the iris 5.4 mm across its
+// half, the cornea's top 2.1 mm over it) and the limbal ring; dials in HumanBody.mh_eye.
+uniform float cornea_ior = 1.336;
+uniform float chamber_depth = 0.06;
+uniform float cornea_slope = 4.7;
+uniform float limbal = 0.55;
+uniform float limbal_width = 0.22;
+uniform float iris_concave = 0.45;
+// Unreal's map of the iris is dark, brightened by its eye shader; so here (the pupil stays black).
+uniform float iris_gain = 1.5;
+uniform float sclera_wrap = 0.2;
+varying vec3 mh_iris_n;
+varying float mh_iris;
+varying float mh_film;
+#endif
+#endif
+#ifdef MH_EYESHADE
+// How dark the shell gets at the upper lid, the lower and the corners, and how far in each reaches
+// (of the opening: 1 lid to lid, or corner to corner); shade_tint the colour of its full dark.
+uniform float shade_upper = 0.8;
+uniform float shade_upper_reach = 0.55;
+uniform float shade_lower = 0.35;
+uniform float shade_lower_reach = 0.3;
+uniform float shade_corner = 0.6;
+uniform float shade_corner_reach = 0.2;
+uniform vec3 shade_dark = vec3(0.1, 0.05, 0.035);
+#endif
+#ifdef MH_TEARLINE
+uniform float tear_gloss = 0.24;
+uniform float tear_roughness = 0.32;
+// What's left of it in the pocket by the nose, where it can't know the lids shade it, and glared.
+uniform float tear_corner = 0.12;
+// How far it breaks into glints along the lid (0: one even line, which reads painted).
+uniform float tear_broken = 0.75;
+#endif
+#ifdef MH_EYE_WET
+// Nearer the camera than it lies (m), so the eyeball's cornea doesn't come through it.
+uniform float wet_lift = 0.0005;
 #endif
 #ifdef MH_GROOM
 uniform sampler2D flow_tex : hint_default_white, filter_linear_mipmap;
@@ -162,6 +236,11 @@ varying vec3 local_normal;
 void vertex() {
 	local_pos = use_custom_pos ? CUSTOM0.xyz : VERTEX;
 	local_normal = NORMAL;
+#ifdef MH_EYE_WET
+	vec4 seen = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	seen.xyz *= 1.0 - wet_lift / max(length(seen.xyz), 0.05);
+	POSITION = PROJECTION_MATRIX * seen;
+#endif
 }
 
 vec3 plane_sample(vec2 uv) {
@@ -269,6 +348,35 @@ mat3 mh_frame(vec3 n, vec3 p, vec2 uv) {
 }
 #endif
 
+#ifdef MH_EYE_WET
+void fragment() {
+	// Torn open here, the lids are gone and their shadow and tears with them.
+	if (wound_reach(local_pos) < 2.2) {
+		discard;
+	}
+#ifdef MH_EYESHADE
+	// Its UVs: u corner to corner, v from the upper lid (0) to the lower (1). Multiplied over the eye
+	// (blend_mul), so it's a shadow in any light, never a colour of its own.
+	float upper = shade_upper * (1.0 - smoothstep(0.0, shade_upper_reach, UV.y));
+	float lower = shade_lower * (1.0 - smoothstep(0.0, shade_lower_reach, 1.0 - UV.y));
+	float corner = shade_corner * (1.0 - smoothstep(0.0, shade_corner_reach, min(UV.x, 1.0 - UV.x)));
+	float k = 1.0 - (1.0 - upper) * (1.0 - lower) * (1.0 - corner);
+	ALBEDO = mix(vec3(1.0), shade_dark, k);
+#else
+	// Only its shine, added over the lid's edge (blend_add, no colour of its own).
+	ALBEDO = vec3(0.0);
+	SPECULAR = 0.5;
+	ROUGHNESS = tear_roughness;
+	// Each eye's ribbon runs corner to corner along v, the two opposite ways (his left's in the low u).
+	float inner = UV.x < 0.32 ? 1.0 - UV.y : UV.y;
+	float along = UV.y * 46.0;
+	float cell = floor(along);
+	vec2 bead = fract(sin(vec2(cell, cell + 1.0) * 12.9898 + step(UV.x, 0.32) * 4.1) * 43758.5453);
+	float beads = smoothstep(0.35, 0.9, mix(bead.x, bead.y, smoothstep(0.0, 1.0, fract(along))));
+	ALPHA = tear_gloss * mix(tear_corner, 1.0, smoothstep(0.12, 0.32, inner)) * mix(1.0, beads, tear_broken);
+#endif
+}
+#else
 void fragment() {
 	bool painted = uv_rect.z > 0.0;
 	vec2 tuv = painted ? (UV - uv_rect.xy) / uv_rect.zw : UV * uv_scale;
@@ -319,8 +427,42 @@ void fragment() {
 #ifdef MH_EYE
 	// The iris seen through the cornea: sampled offset along the view (refraction as parallax).
 	float iris = 1.0 - smoothstep(iris_radius * 0.92, iris_radius * 1.04, length(tuv - iris_centre));
+#ifdef MH_EYE_LIGHT
+	// The iris through the cornea: the ray to the camera bent at the wet surface (Snell; the aqueous
+	// humour's 1.336) and followed down to the iris's flat plane, as deep under the cornea as the
+	// chamber is there. The eye's own axis from the surface normal: a cornea leans away from it by
+	// cornea_slope a UV unit from the pupil (measured on his eyeball). (The idea: Jimenez, "Next
+	// Generation Character Rendering", GDC 2013; the code is this file's own.)
+	vec2 from_pupil = tuv - iris_centre;
+	float out_uv = length(from_pupil);
+	vec3 en = normalize(NORMAL);
+	vec3 eu = frame[0];
+	vec3 ev = -frame[1];
+	vec3 radial = out_uv > 1e-4 ? normalize(eu * from_pupil.x + ev * from_pupil.y) : vec3(0.0);
+	float lean = min(out_uv, iris_radius * 1.1) * cornea_slope;
+	vec3 axis = normalize(en * cos(lean) - radial * sin(lean));
+	eu = normalize(eu - axis * dot(eu, axis));
+	ev = normalize(ev - axis * dot(ev, axis));
+	vec3 bent = refract(-VIEW, en, 1.0 / cornea_ior);
+	float across = out_uv / iris_radius;
+	float down = chamber_depth * max(1.0 - across * across, 0.0);
+	vec3 walk = bent * (down / max(-dot(bent, axis), 0.35));
+	vec2 seen_at = from_pupil + vec2(dot(walk, eu), dot(walk, ev));
+	if (across < 1.0) {
+		// A ray that would pass the iris's root meets the limbus there.
+		seen_at *= min(1.0, iris_radius * 0.99 / max(length(seen_at), 1e-5));
+	}
+	base = texture(albedo_tex, iris_centre + seen_at).rgb * mix(1.0, iris_gain, iris);
+	// The limbal ring: the dark soft edge where the cornea meets the white.
+	float ring = length(seen_at) / iris_radius;
+	base *= 1.0 - limbal * smoothstep(1.0 - limbal_width, 1.0, ring) * (1.0 - smoothstep(1.0, 1.0 + limbal_width * 0.6, ring));
+	mh_iris = iris;
+	// The iris is a shallow dish: lit from one side, its far side glows (light()).
+	mh_iris_n = normalize(axis - iris_concave * (eu * seen_at.x + ev * seen_at.y) / iris_radius);
+#else
 	vec3 tv = vec3(dot(VIEW, frame[0]), -dot(VIEW, frame[1]), dot(VIEW, frame[2]));
 	base = texture(albedo_tex, tuv - tv.xy / max(tv.z, 0.35) * iris_depth * iris).rgb;
+#endif
 	// The lids' shadow (R: the light they leave) and the tear line's wet rim (G), per vertex.
 	base *= mix(1.0 - lid_shadow, 1.0, COLOR.r);
 #endif
@@ -355,9 +497,37 @@ void fragment() {
 	ROUGHNESS = clamp(s.g, 0.2, 1.0);
 	SPECULAR = clamp(s.r * spec_scale, 0.0, 1.0);
 	vec3 n1 = has_normal ? texture(normal_tex, tuv).xyz * 2.0 - 1.0 : vec3(0.0, 0.0, 1.0);
+	if (has_wrinkles) {
+		float wa = clamp(dot(texture(wrinkle_mask_a, tuv), wrinkle_a), 0.0, 1.0);
+		float wb = clamp(dot(texture(wrinkle_mask_b, tuv), wrinkle_b), 0.0, 1.0);
+		if (wa > 0.0) {
+			n1 = mix(n1, texture(wrinkle_tex_a, tuv).xyz * 2.0 - 1.0, wa);
+		}
+		if (wb > 0.0) {
+			n1 = mix(n1, texture(wrinkle_tex_b, tuv).xyz * 2.0 - 1.0, wb);
+		}
+	}
 	vec3 n2 = has_pores ? texture(pore_tex, tuv * pore_tile).xyz * 2.0 - 1.0 : vec3(0.0, 0.0, 1.0);
-	vec3 nt = normalize(vec3(n1.xy + n2.xy * pore_strength, n1.z));
-	NORMAL = normalize(frame * nt);
+	vec3 nt = vec3(n1.xy + n2.xy * pore_strength, n1.z);
+#ifdef MH_SKIN_LIGHT
+	// Where the pores and creases are finer than a pixel their filtered normals come out short: the
+	// spread of the normals under it, which widens the highlight instead of letting it sparkle
+	// (Toksvig, "Mipmapping Normal Maps", 2005). Then the skin's own light's inputs (light()).
+	float nlen = clamp(length(n1) * mix(1.0, length(n2), pore_strength), 0.05, 1.0);
+	float a0 = ROUGHNESS * ROUGHNESS;
+	ROUGHNESS = sqrt(sqrt(a0 * a0 + toksvig * (1.0 - nlen) / nlen));
+	vec3 ng = normalize(NORMAL);
+	mh_geo_n = ng;
+	// His curvature (1/mm) from how fast the unbumped surface turns across the pixel.
+	mh_curve = length(fwidth(ng)) / max(length(fwidth(VERTEX)), 1e-6) * 0.001 * curve_scale * smoothstep(1.4, 2.2, reach);
+#endif
+	NORMAL = normalize(frame * normalize(nt));
+	if (has_cavity) {
+		SPECULAR *= mix(1.0, texture(cavity_tex, tuv).r, cavity_strength);
+	}
+#ifdef MH_SKIN_LIGHT
+	mh_spec = SPECULAR;
+#endif
 	// Light through his ears, nose and lids; none through a wound's raw edge.
 	float sss_here = sss * smoothstep(1.4, 2.2, reach);
 	SSS_STRENGTH = sss_here;
@@ -370,6 +540,9 @@ void fragment() {
 	// The sclera under the tear film and the cornea's clearcoat are dials (#2126, HumanBody.mh_eye).
 	ROUGHNESS = mix(sclera_roughness, sclera_roughness * 0.8, COLOR.g);
 	SPECULAR = mix(0.4, 0.6, COLOR.g * rim_gloss);
+#ifdef MH_EYE_LIGHT
+	mh_film = SPECULAR;
+#endif
 	CLEARCOAT = cornea_coat;
 	CLEARCOAT_ROUGHNESS = cornea_roughness;
 	if (has_normal) {
@@ -438,6 +611,97 @@ void fragment() {
 		SPECULAR = 0.0;
 	}
 }
+#endif
+
+#if defined(MH_SKIN_LIGHT) || defined(MH_EYE_LIGHT)
+float mh_ggx(float ndh, float a) {
+	float a2 = a * a;
+	float d = ndh * ndh * (a2 - 1.0) + 1.0;
+	return a2 / (PI * d * d);
+}
+#endif
+
+#ifdef MH_EYE_LIGHT
+// A MetaHuman's eyes' own light (#2127; the shaders are art's). Godot's single normal lights the iris as
+// if it were painted on the cornea; here each light is bent through the cornea onto the iris's dish, so
+// the side away from the lamp glows (what makes an eye read as deep), the white is wrapped a little (it
+// scatters) and the wet surface keeps the two sheens it had: the film over the white (ROUGHNESS,
+// SPECULAR) and the cornea's coat (cornea_coat, cornea_roughness). The ambient stays the engine's.
+void light() {
+	float ndl = dot(NORMAL, LIGHT);
+	float white = max((ndl + sclera_wrap) / (1.0 + sclera_wrap), 0.0) / (1.0 + sclera_wrap);
+	vec3 into = refract(-LIGHT, NORMAL, 1.0 / cornea_ior);
+	float dish = max(dot(-into, mh_iris_n), 0.0) * smoothstep(-0.05, 0.15, ndl);
+	DIFFUSE_LIGHT += mix(white, dish, mh_iris) * LIGHT_COLOR * ATTENUATION / PI;
+	if (ndl > 0.0) {
+		vec3 h = normalize(VIEW + LIGHT);
+		float ndh = clamp(dot(NORMAL, h), 0.0, 1.0);
+		float ndv = max(dot(NORMAL, VIEW), 1e-4);
+		float grazing = pow(1.0 - clamp(dot(LIGHT, h), 0.0, 1.0), 5.0);
+		float film = max(ROUGHNESS, 0.05);
+		film *= film;
+		float coat = max(cornea_roughness, 0.05);
+		coat *= coat;
+		float f0 = 0.16 * mh_film * mh_film;
+		float shine = mh_ggx(ndh, film) * (f0 + (1.0 - f0) * grazing) * 0.5 / mix(2.0 * ndl * ndv, ndl + ndv, film)
+				+ cornea_coat * mh_ggx(ndh, coat) * (0.04 + 0.96 * grazing) * 0.5 / mix(2.0 * ndl * ndv, ndl + ndv, coat);
+		SPECULAR_LIGHT += ndl * shine * LIGHT_COLOR * ATTENUATION * SPECULAR_AMOUNT;
+	}
+}
+#endif
+
+#ifdef MH_SKIN_LIGHT
+// A MetaHuman's skin's own light (#2127; the shaders are art's). Replaces Godot's Burley diffuse
+// and single Schlick-GGX lobe for each light; the ambient, reflections and the screen-space
+// scattering (SSS_STRENGTH) stay the engine's. Godot's shadow-map transmittance is lost with a
+// custom light() (its own light_compute adds it only without one): with trans_boost 0 it lit only
+// a back-lit ear's far side.
+// - Diffuse: pre-integrated over the skin's curvature (Penner and Borshukov, "Pre-Integrated Skin
+//   Shading", GPU Pro 2, 2011; the table tools/characters/skin_lut.py): light carried round the
+//   curve under the surface, so the terminator runs red, not grey. Red scatters furthest, so its
+//   normal leans furthest to the unbumped surface (blur_r, blur_g; blue keeps every pore): the
+//   paper's blurred-normal trick.
+// - Specular: two GGX lobes, a sharp oily one (roughness x lobe_sharp) over a broad sheen
+//   (x lobe_broad), lobe_mix the sharp one's share: Unreal's skin's dual specular as its
+//   documentation describes it (Subsurface Profile: Roughness 0, Roughness 1, Lobe Mix); Fresnel
+//   and visibility as Godot's own (Schlick, Smith-GGX), f0 0.16 SPECULAR² as Godot's.
+
+float mh_lut(float ndl, float v, int c) {
+	vec2 at = vec2(clamp(ndl * 0.5 + 0.5, 0.0, 1.0) * (127.0 / 128.0) + 0.5 / 128.0, v);
+	float x = texture(skin_lut, at)[c];
+	return x * x;
+}
+
+void light() {
+	float ndl = dot(NORMAL, LIGHT);
+	vec3 d;
+	if (has_lut) {
+		float v = sqrt(clamp(mh_curve, 0.0, 1.0)) * (63.0 / 64.0) + 0.5 / 64.0;
+		d = vec3(mh_lut(dot(normalize(mix(NORMAL, mh_geo_n, blur_r)), LIGHT), v, 0),
+				mh_lut(dot(normalize(mix(NORMAL, mh_geo_n, blur_g)), LIGHT), v, 1),
+				mh_lut(ndl, v, 2));
+	} else {
+		d = vec3(max(ndl, 0.0));
+	}
+	DIFFUSE_LIGHT += d * LIGHT_COLOR * ATTENUATION / PI;
+	if (ndl > 0.0) {
+		vec3 h = normalize(VIEW + LIGHT);
+		float ndh = clamp(dot(NORMAL, h), 0.0, 1.0);
+		float ndv = max(dot(NORMAL, VIEW), 1e-4);
+		float ldh = clamp(dot(LIGHT, h), 0.0, 1.0);
+		float as = max(ROUGHNESS * lobe_sharp, 0.08);
+		float ab = min(ROUGHNESS * lobe_broad, 1.0);
+		as *= as;
+		ab *= ab;
+		float dd = mix(mh_ggx(ndh, ab), mh_ggx(ndh, as), lobe_mix);
+		float am = mix(ab, as, lobe_mix);
+		float vis = clamp(0.5 / mix(2.0 * ndl * ndv, ndl + ndv, am), 0.0, 1.0);
+		float f0 = 0.16 * mh_spec * mh_spec;
+		float f = f0 + (clamp(50.0 * f0, 0.0, 1.0) - f0) * pow(1.0 - ldh, 5.0);
+		SPECULAR_LIGHT += ndl * dd * vis * f * LIGHT_COLOR * ATTENUATION * SPECULAR_AMOUNT;
+	}
+}
+#endif
 
 #ifndef REAL_LOOK
 void light() {

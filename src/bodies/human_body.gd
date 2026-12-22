@@ -401,6 +401,7 @@ var _velocity_now := Vector3.ZERO
 var _chest_was := Vector3.INF
 var _rids: Array[RID] = []
 var _face_mats: Array[ShaderMaterial] = []
+var _mh_wrinkled: Array[ShaderMaterial] = []   # his MetaHuman head's, with wrinkle maps (#2127)
 var _pallor_in := 0.0
 var _bands: Array[Dictionary] = []  ## the dressings on him: {mi, segment}
 var _was_alive := true
@@ -1091,6 +1092,8 @@ func _build_skin() -> void:
 	var talking := PeopleBodies.report(body_model).has("facerig")
 	var cuts: Dictionary = PeopleBodies.report(body_model).get("alpha_cut", {})
 	for shape: String in data.shapes:
+		if shape in PeopleBodies.MH_EYE_OVERLAYS and not (mh_studio_materials and _mh_wet() and data.has("mh_maps")):
+			continue  # (#2127) nothing but their own shaders can draw his eyes' overlays
 		var base: StandardMaterial3D = mats.get(shape, skin_mat)
 		if baked.has(shape):
 			base = _baked_cloth(shape, baked[shape])
@@ -1128,6 +1131,13 @@ func _build_skin() -> void:
 			if cuts.has(shape):  # a groom's cards (a MetaHuman's, #889): its coverage cut
 				(mi.material_override as ShaderMaterial).set_shader_parameter(&"alpha_cut", float(cuts[shape]))
 			mi.layers = Layers.VIS_BODY
+			if mh != null and shape == "eyes":
+				# (#2127) His eyes on their own render layer too, so a catchlight light can light them alone.
+				mi.layers |= Layers.VIS_EYES
+			elif shape in PeopleBodies.MH_EYE_OVERLAYS:
+				# Off the body's layer: a blood decal painted on a shadow or a shine isn't blood.
+				mi.layers = Layers.VIS_EYES
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mi.custom_aabb = _cull_box
 			skeleton.add_child(mi)
 			mi.skin = skin
@@ -1244,14 +1254,31 @@ func _piece_material(base: StandardMaterial3D, double_sided: bool) -> ShaderMate
 const MH_SKIN_SHADER := preload("res://src/bodies/shaders/body_skin_mh.gdshader")
 const MH_SKIN_DOUBLE_SHADER := preload("res://src/bodies/shaders/body_skin_mh_double.gdshader")
 const MH_EYE_SHADER := preload("res://src/bodies/shaders/body_eye_mh.gdshader")
+## (#2127) The eye with its own light, the cornea refracting; _ENGINE_ is the judge's before (mh_eye "wet" 0).
+const MH_EYE_ENGINE_SHADER := preload("res://src/bodies/shaders/body_eye_mh_engine.gdshader")
+const MH_EYESHADE_SHADER := preload("res://src/bodies/shaders/body_eyeshade_mh.gdshader")
+const MH_TEARLINE_SHADER := preload("res://src/bodies/shaders/body_tearline_mh.gdshader")
 const MH_GROOM_SHADER := preload("res://src/bodies/shaders/body_groom_mh.gdshader")
 ## A MetaHuman's skin as the Studio draws it (its mh_rig.gd, #2108): the pores ~a millimetre across
 ## (his head's map ~0.2 mm a texel, his body's ~1 mm), Godot's skin scattering at the Studio's.
 ## Off: a MetaHuman drawn as before #2108 (the judge's before: `--mh=off` after the `--`).
 static var mh_studio_materials := not ("--mh=off" in OS.get_cmdline_user_args())
 static var mh_skin := {&"pore_tile_head": 24.0, &"pore_tile_body": 110.0, &"pore_strength": 0.35,
-		&"spec_scale": 1.0, &"sss": 0.55, &"trans_depth": 0.35, &"trans_boost": 0.0}
+		&"spec_scale": 1.0, &"sss": 0.55, &"trans_depth": 0.35, &"trans_boost": 0.0,
+		&"light": 0.0 if "--mh-skin-light=off" in OS.get_cmdline_user_args() else 1.0, &"curve_scale": 4.0, &"blur_r": 0.8, &"blur_g": 0.45, &"lobe_sharp": 0.65,
+		&"lobe_broad": 1.3, &"lobe_mix": 0.25, &"toksvig": 1.0, &"cavity_strength": 1.0}
 ## (trans_boost 0: under a hat brim's shadow the transmittance bled red at his brow, the lab of #2108.)
+## (#2127) His skin's own light (body_skin.gdshaderinc light(), MH_SKIN_LIGHT; "light" 0, or
+## `--mh-skin-light=off` after the `--`: Godot's own, the judge's before): the diffuse pre-integrated over his curvature (curve_scale x the measured; red's
+## and green's normals blur_r/_g of the way to the unbumped surface), two specular lobes (roughness
+## x lobe_sharp and x lobe_broad, lobe_mix the sharp one's share), the pores' spread widening the
+## highlight (toksvig) and a cavity map's occlusion (cavity_strength, once #2109 brings one).
+const SKIN_LUT := preload("res://src/bodies/shaders/skin_preintegrated.png")
+const MH_SKIN_ENGINE_SHADER := preload("res://src/bodies/shaders/body_skin_mh_engine.gdshader")
+const MH_SKIN_DOUBLE_ENGINE_SHADER := preload("res://src/bodies/shaders/body_skin_mh_double_engine.gdshader")
+const MH_SKIN_DIALS: Array[StringName] = [&"pore_strength", &"spec_scale", &"sss", &"trans_depth",
+		&"trans_boost", &"curve_scale", &"blur_r", &"blur_g", &"lobe_sharp", &"lobe_broad", &"lobe_mix",
+		&"toksvig", &"cavity_strength"]
 ## A groom's coverage × this (brows and lashes are thin strands at half coverage: blended as they
 ## are they faded to nothing a metre off).
 static var mh_groom_density := {"brows": 1.6, "lashes": 1.5}
@@ -1268,7 +1295,29 @@ static var mh_groom_edge := {}
 ## over a 0.07 sclera smeared it (likely: the coat's highlight sub-pixel, spread by FSR2), where
 ## #2108's is a crisp point.
 static var mh_eye := {&"cornea_coat": 0.4, &"cornea_roughness": 0.08, &"sclera_roughness": 0.1,
-		&"lid_shadow": 0.75}
+		&"lid_shadow": 0.75, &"lid_shadow_shell": 0.3,
+		&"wet": 0.0 if "--mh-eye-wet=off" in OS.get_cmdline_user_args() else 1.0,
+		&"cornea_ior": 1.336, &"chamber_depth": 0.06, &"limbal": 0.55, &"limbal_width": 0.22,
+		&"iris_concave": 0.45, &"iris_gain": 1.5, &"sclera_wrap": 0.2,
+		&"shade_upper": 0.8, &"shade_upper_reach": 0.55, &"shade_lower": 0.35, &"shade_lower_reach": 0.3,
+		&"shade_corner": 0.6, &"shade_corner_reach": 0.2, &"tear_gloss": 0.24, &"tear_roughness": 0.32, &"tear_corner": 0.12,
+		&"tear_broken": 0.75}
+## (#2127 step 2) His wet eyes ("wet" 0, or `--mh-eye-wet=off` after the `--`: as before it, the judge's):
+## the cornea bends what's seen through it (cornea_ior, the iris chamber_depth under it in UV: his own
+## eyes measured) over a dished iris (iris_concave, iris_gain x its dark map), the limbal ring (limbal, limbal_width of the iris);
+## and, where his model has Unreal's overlay meshes (the Studio's <build>_eyes.glb), the lids' shadow over
+## the eye (shade_*) with the shadow baked on the eyeball eased to lid_shadow_shell, and the tear line.
+const MH_EYE_DIALS := {
+	"eyes": [&"cornea_coat", &"cornea_roughness", &"sclera_roughness", &"lid_shadow", &"cornea_ior",
+			&"chamber_depth", &"limbal", &"limbal_width", &"iris_concave", &"iris_gain", &"sclera_wrap"],
+	"eyeshade": [&"shade_upper", &"shade_upper_reach", &"shade_lower", &"shade_lower_reach",
+			&"shade_corner", &"shade_corner_reach"],
+	"tearline": [&"tear_gloss", &"tear_roughness", &"tear_corner", &"tear_broken"],
+}
+
+
+static func _mh_wet() -> bool:
+	return float(mh_eye.get(&"wet", 1.0)) > 0.0
 
 
 ## A MetaHuman's piece with the Character Studio's material (#2108; body_skin.gdshaderinc's MetaHuman
@@ -1281,16 +1330,32 @@ func _mh_material(shape: String, base: StandardMaterial3D, data: Dictionary, dou
 		return null
 	var maps: Dictionary = (data.mh_maps as Dictionary).get(shape, {})
 	var shader: Shader
-	if shape == "skin" or shape == "head":
+	var skin := shape == "skin" or shape == "head"
+	if skin and float(mh_skin.get(&"light", 1.0)) <= 0.0:
+		shader = MH_SKIN_DOUBLE_ENGINE_SHADER if double_sided else MH_SKIN_ENGINE_SHADER
+	elif skin:
 		shader = MH_SKIN_DOUBLE_SHADER if double_sided else MH_SKIN_SHADER
 	elif shape == "eyes":
-		shader = MH_EYE_SHADER
+		shader = MH_EYE_SHADER if _mh_wet() else MH_EYE_ENGINE_SHADER
+	elif shape == "eyeshade":
+		shader = MH_EYESHADE_SHADER
+	elif shape == "tearline":
+		shader = MH_TEARLINE_SHADER
 	elif cuts.has(shape):
 		shader = MH_GROOM_SHADER
 	else:
 		return null
 	var m := ShaderMaterial.new()
 	m.shader = shader
+	if shape in PeopleBodies.MH_EYE_OVERLAYS:
+		# (#2127) His eyes' overlays: their own dials and his wounds, no texture. Drawn before the lashes
+		# and brows (blended too), the lids' shadow under the tears' shine.
+		m.set_shader_parameter(&"reduced_gore", Settings.reduced_gore)
+		m.set_shader_parameter(&"use_custom_pos", true)
+		for k: StringName in MH_EYE_DIALS[shape]:
+			m.set_shader_parameter(k, mh_eye[k])
+		m.render_priority = -2 if shape == "eyeshade" else -1
+		return m
 	m.set_shader_parameter(&"albedo_tex", base.albedo_texture)
 	m.set_shader_parameter(&"tint", base.albedo_color)
 	m.set_shader_parameter(&"uv_scale", base.uv1_scale.x)
@@ -1301,7 +1366,7 @@ func _mh_material(shape: String, base: StandardMaterial3D, data: Dictionary, dou
 	if maps.get("normal") is Texture2D:
 		m.set_shader_parameter(&"normal_tex", maps.normal)
 		m.set_shader_parameter(&"has_normal", true)
-	if shader == MH_SKIN_SHADER or shader == MH_SKIN_DOUBLE_SHADER:
+	if skin:
 		if maps.get("srmf") is Texture2D:
 			m.set_shader_parameter(&"srmf_tex", maps.srmf)
 			m.set_shader_parameter(&"has_srmf", true)
@@ -1309,11 +1374,27 @@ func _mh_material(shape: String, base: StandardMaterial3D, data: Dictionary, dou
 			m.set_shader_parameter(&"pore_tex", data.pores)
 			m.set_shader_parameter(&"has_pores", true)
 		m.set_shader_parameter(&"pore_tile", mh_skin[&"pore_tile_head" if shape == "head" else &"pore_tile_body"])
-		for k: StringName in [&"pore_strength", &"spec_scale", &"sss", &"trans_depth", &"trans_boost"]:
+		for k: StringName in MH_SKIN_DIALS:
 			m.set_shader_parameter(k, mh_skin[k])
-	elif shader == MH_EYE_SHADER:
-		for k: StringName in mh_eye:
+		m.set_shader_parameter(&"skin_lut", SKIN_LUT)
+		m.set_shader_parameter(&"has_lut", true)
+		if maps.get("cavity") is Texture2D:
+			m.set_shader_parameter(&"cavity_tex", maps.cavity)
+			m.set_shader_parameter(&"has_cavity", true)
+		if shape == "head" and maps.get("wrinkle_a") is Texture2D:
+			# Unreal's wrinkle maps and their region masks (#2109's export): driven by set_wrinkles.
+			for k: String in ["wrinkle_tex_a", "wrinkle_mask_a", "wrinkle_tex_b", "wrinkle_mask_b"]:
+				var key := k.replace("_tex", "")
+				if maps.get(key) is Texture2D:
+					m.set_shader_parameter(StringName(k), maps[key])
+			m.set_shader_parameter(&"has_wrinkles", true)
+			_mh_wrinkled.append(m)
+	elif shape == "eyes":
+		for k: StringName in MH_EYE_DIALS.eyes:
 			m.set_shader_parameter(k, mh_eye[k])
+		if _mh_wet() and (data.shapes as Dictionary).has("eyeshade"):
+			# The shell shades the eye now, and stays with the lids as it turns: less baked on the eyeball.
+			m.set_shader_parameter(&"lid_shadow", mh_eye[&"lid_shadow_shell"])
 	elif shader == MH_GROOM_SHADER:
 		m.set_shader_parameter(&"groom_density", float(mh_groom_density.get(shape, 1.0)))
 		m.set_shader_parameter(&"groom_soften", float(mh_groom_soften.get(shape, 0.0)))
@@ -1322,6 +1403,35 @@ func _mh_material(shape: String, base: StandardMaterial3D, data: Dictionary, dou
 			m.set_shader_parameter(&"flow_tex", maps.flow)
 			m.set_shader_parameter(&"has_flow", true)
 	return m
+
+
+## Which of his face's shapes wrinkle each region of Unreal's two wrinkle masks (#2127): a region's
+## weight is the largest of its shapes'. Placeholders on FaceLife's own expressions until #2109's
+## export names MetaHuman's (browRaiseIn, browDown, eyeSquint, noseWrinkle, mouthSmile...).
+static var mh_wrinkle_drive := {
+	&"wrinkle_a": [[&"brows_up"], [&"brows_down", &"scowl"], [&"squint", &"smile"], [&"scowl"]],
+	&"wrinkle_b": [[&"smile", &"smile_l", &"smile_r"], [], [], []],
+}
+
+
+func has_wrinkles() -> bool:
+	return not _mh_wrinkled.is_empty()
+
+
+## His wrinkles from his face's shapes now (name -> 0..1; FaceLife each tick), by mh_wrinkle_drive.
+func set_wrinkles(shapes: Dictionary) -> void:
+	if _mh_wrinkled.is_empty():
+		return
+	for param: StringName in mh_wrinkle_drive:
+		var regions: Array = mh_wrinkle_drive[param]
+		var v := Vector4.ZERO
+		for r in mini(regions.size(), 4):
+			var top := 0.0
+			for n: StringName in regions[r]:
+				top = maxf(top, float(shapes.get(n, 0.0)))
+			v[r] = clampf(top, 0.0, 1.0)
+		for m in _mh_wrinkled:
+			m.set_shader_parameter(param, v)
 
 
 ## Glossy eyeballs on the head piece (the shader's rest positions are head-centred).

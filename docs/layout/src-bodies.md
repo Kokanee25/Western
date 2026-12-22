@@ -91,6 +91,27 @@
   Tangents from screen derivatives (`mh_frame`). Dials `HumanBody.mh_skin`; `mh_studio_materials` off = before.
   (#2126) Dials for the eye's sclera and cornea coat (`mh_eye`) and the grooms' mip bias and edge-on fade
   (`mh_groom_soften`, `mh_groom_edge`), at #2108's look by default: what was tried lost two blind rounds.
+  (#2127) **His skin's own light**: `light()` under `MH_SKIN_LIGHT` (in `body_skin_mh(_double)`): the diffuse
+  pre-integrated over his curvature (Penner 2011; the table `shaders/skin_preintegrated.png` from
+  `tools/characters/skin_lut.py`, d'Eon's skin profile; curvature from screen derivatives), red's and
+  green's normals eased toward the unbumped surface; two GGX lobes (Unreal's dual specular); the pores'
+  spread widening the highlight (Toksvig). Ambient, reflections and the screen-space scattering stay
+  Godot's; its shadow-map transmittance is lost (only Godot's own light adds it). `mh_skin.light` 0:
+  `body_skin_mh(_double)_engine` (Godot's own light, the judge's before). Hooks for #2109's export:
+  `cavity_<shape>` and `wrinkle_a/_mask_a/_b/_mask_b_<shape>` maps beside his GLB
+  (`PeopleBodies.MH_EXTRA_MAPS`); the wrinkles' region weights from his face's shapes
+  (`HumanBody.set_wrinkles`, FaceLife each tick; `mh_wrinkle_drive`, placeholders on FaceLife's expressions).
+  **His wet eyes** (#2127 step 2; dials `HumanBody.mh_eye`, `MH_EYE_DIALS` a piece): `body_eye_mh` under
+  `MH_EYE_LIGHT` bends the view through his cornea (Snell; `cornea_ior`, `chamber_depth`) onto a dished iris,
+  with a limbal ring and its own `light()` (a wrapped white, the iris lit through the cornea, two shines).
+  Two overlays, Unreal's own meshes, come beside his GLB as `<model>_eyes.glb` (private; the Studio's
+  `metahuman_eyes.py`; `PeopleBodies.MH_EYE_OVERLAYS`), on his face's blinks and looks: `body_eyeshade_mh`
+  (the lids' shadow, multiplied) and `body_tearline_mh` (the lid edge's shine, added; faded by the nose,
+  `tear_corner`). Near level only; no shadow; gone where he's torn open. `mh_eye.wet` 0 or `--mh-eye-wet=off`:
+  as before (`body_eye_mh_engine`). **The catchlight** (`EyeCatch`, `src/bodies/eye_catch.gd`; FaceLife holds one a
+  MetaHuman, stepped only within `catch_near` of the camera; dials `catch_*` in `FaceLifeTuning`): a small light on
+  `Layers.VIS_EYES` alone, placed towards the strongest lit lamp with a clear line to him
+  (`SightLight.reaching`), or the day sky; none, or a dead man, no glint.
 
 **The fuller skeleton** (issue #696; `src/bodies/deform_rig.gd`, `DeformRig`; dials
 `config/skeleton.tres`, `SkeletonTuning`): every man's skin skeleton is his 17 segment bones, then

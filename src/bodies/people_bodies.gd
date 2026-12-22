@@ -8,6 +8,12 @@ class_name PeopleBodies
 ## (boots, belts, hat) still comes from BodyMesh, fitted to the same envelope. With no generated
 ## body (or `model` empty), it's BodyMesh as before.
 
+## A MetaHuman's maps beyond the GLB's own, by name (#2127: HumanBody._mh_material's hooks).
+const MH_EXTRA_MAPS: Array[String] = ["cavity", "wrinkle_a", "wrinkle_mask_a", "wrinkle_b", "wrinkle_mask_b"]
+## A MetaHuman's eyes' two overlay meshes (#2127): Unreal's own, laid in beside his GLB as <model>_eyes.glb
+## by the Studio (its studio/routes/metahuman_eyes.py), the lids' shadow and the tear line. HumanBody draws
+## them with their own shaders only; a man without the file has neither.
+const MH_EYE_OVERLAYS: Array[String] = ["eyeshade", "tearline"]
 const PATH := "res://assets/people/%s.glb"
 ## Each generated garment's baked pixel texture.
 const TEXTURE_PATH := "res://assets/people/%s_%s.png"
@@ -142,6 +148,12 @@ static func build(anatomy: Anatomy, outfit: Dictionary, model: StringName) -> Di
 			var flow := TEXTURE_PATH % [_textures_of(model, "flow_" + k), "flow_" + k]
 			if ResourceLoader.exists(flow):
 				m["flow"] = load(flow)
+			# #2109's export (#2127): a cavity map and Unreal's wrinkle maps and masks, laid beside his
+			# GLB as <name>_<shape> (none yet: the skin's hooks wait for them).
+			for extra: String in MH_EXTRA_MAPS:
+				var path := TEXTURE_PATH % [_textures_of(model, extra + "_" + k), extra + "_" + k]
+				if ResourceLoader.exists(path):
+					m[extra] = load(path)
 			maps[k] = m
 		var pores := TEXTURE_PATH % [_textures_of(model, "skin_pores"), "skin_pores"]
 		if ResourceLoader.exists(pores):
@@ -388,7 +400,12 @@ static func _load(anatomy: Anatomy, model: StringName) -> Dictionary:
 	# fingers) is the whole model's, not a mesh's.
 	var meshes := []
 	var own := {"clavicle": false, "twist": false, "fingers": false}
-	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+	var found := root.find_children("*", "MeshInstance3D", true, false)
+	var overlays: Node = null
+	if ResourceLoader.exists(PATH % (glb_of(model) + "_eyes")):
+		overlays = (load(PATH % (glb_of(model) + "_eyes")) as PackedScene).instantiate()
+		found.append_array(overlays.find_children("*", "MeshInstance3D", true, false))
+	for mi: MeshInstance3D in found:
 		var shape := String(mi.name).to_lower().trim_prefix("body_").trim_prefix("cloth_")
 		if mi.mesh == null:
 			continue
@@ -497,6 +514,8 @@ static func _load(anatomy: Anatomy, model: StringName) -> Dictionary:
 		if shape == "head":
 			_hat_fits[model] = hat_fit(verts)
 	root.free()
+	if overlays:
+		overlays.free()
 	out["_skeleton"] = own
 	_cache[key] = out
 	return out
