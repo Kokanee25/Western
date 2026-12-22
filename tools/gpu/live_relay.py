@@ -414,6 +414,19 @@ def self_test():
         b.commit({"out/0001.jsonl": "{}\n", "out/0001/last.jpg": b"\xff\xd8"}, "answer 1")   # on a stale tip
         a.commit({"in/0002.txt": "nod\n"}, "turn 2")
         assert a.fetch() and turns_in(a.files("in")) == [1, 2] and a.read("out/0001/last.jpg", binary=True) == b"\xff\xd8"
+    # The start waits for the shader warm-up, and says so if the game goes meanwhile (#2168).
+    no, yes = {"ok": True, "warmup": {}}, {"ok": True, "warmup": {"frames": 24}}
+    lost = {"ok": False, "error": "lost the game"}
+    r = Relay.__new__(Relay)
+    r.bridge = Bridge()
+    sleep, time.sleep = time.sleep, lambda _s: None
+    try:
+        for given, want in (([(no, True), (yes, True)], (True, yes)), ([(no, True), (lost, False)], (False, lost))):
+            left = list(given)
+            r.bridge.send = lambda _l, timeout=0: (lambda rep, alive: ([rep], alive))(*left.pop(0))
+            assert r.wait_warm() == want, (given, want)
+    finally:
+        time.sleep = sleep
     print("live_relay self-test ok")
     return 0
 
