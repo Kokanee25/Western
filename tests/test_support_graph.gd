@@ -1,7 +1,7 @@
 extends TestCase
 ## The support graph (#1239): Structure.infer_from_geometry (a sweep over the boxes, native or in
 ## script) must give exactly the graph the old ways did, in the same order: every member's
-## supported_by, dependents, touching, support_points, support_boxes, grounded and stack_key. The old
+## rests_on, holds_up, touches, the bearings, grounded and stack_key. The old
 ## ways are kept here as the reference: every pair (Structure's, for kit props, the cemetery, ...) and
 ## the 2 m grid (SpecBuilding's). Built: the saloon, the hotel (config/buildings/hotel.json, not on
 ## its lot), the undertaker (rafters), two kit props and the cemetery.
@@ -97,7 +97,7 @@ func _same(s: Structure, grid: bool) -> void:
 	else:
 		_old_all_pairs(s)
 	var t1 := Time.get_ticks_usec()
-	var want := _snapshot(s)
+	var want := _snapshot(s, true)
 	var ways := {}
 	for native: bool in [true, false]:
 		if native and not ClassDB.class_exists(&"BoxPairs"):
@@ -129,22 +129,43 @@ func _same(s: Structure, grid: bool) -> void:
 ## Nothing left from the last way, so the next must make it all.
 static func _wipe(s: Structure) -> void:
 	for m: StructureMember in s.get_members():
-		m.supported_by.clear()
-		m.dependents.clear()
-		m.touching.clear()
-		m.support_points.clear()
-		m.support_boxes.clear()
+		m.clear_links()
 		m.grounded = not m.grounded
 		m.stack_key = -1.0
 
 
-static func _snapshot(s: Structure) -> PackedStringArray:
+static func _snapshot(s: Structure, old := false) -> PackedStringArray:
 	var out := PackedStringArray()
 	for m: StructureMember in s.get_members():
-		out.append(var_to_str([m.member_id, m.supported_by, m.dependents, m.touching,
-				m.support_points.keys(), m.support_points.values(), m.support_boxes.keys(),
-				m.support_boxes.values(), m.grounded, m.stack_key]))
+		var points: Array[Vector3] = []
+		var boxes: Array[AABB] = []
+		if old:
+			var o: Dictionary = _old[m.member_id]
+			out.append(var_to_str([m.member_id, o.rest, o.hold, o.touch, o.points, o.boxes, m.grounded, m.stack_key]))
+			continue
+		points.assign(m.bearing_points())
+		for k in m.rests_on().size():
+			boxes.append(m.bearing_box(k))
+			assert(m.bearing_point(k) == points[k])
+		out.append(var_to_str([m.member_id, m.rests_on(), m.holds_up(), m.touches(), points, boxes, m.grounded, m.stack_key]))
 	return out
+
+
+## The old ways' graph, apart from the members' own (packed since #2121): id -> its lists.
+static var _old := {}
+
+
+static func _old_start(order: Array[StructureMember]) -> void:
+	_old.clear()
+	for m in order:
+		m.clear_links()
+		m.forget_analysis()
+		var rest: Array[StringName] = []
+		var hold: Array[StringName] = []
+		var touch: Array[StringName] = []
+		var points: Array[Vector3] = []
+		var boxes: Array[AABB] = []
+		_old[m.member_id] = {"rest": rest, "hold": hold, "touch": touch, "points": points, "boxes": boxes}
 
 
 # --- the old ways (main before #1239), the reference ----------------------------------------------
@@ -155,13 +176,8 @@ static func _old_all_pairs(s: Structure, new_link := false) -> void:
 	var boxes := {}
 	for m in order:
 		boxes[m] = m.structure_aabb()
-		m.dependents.clear()
+	_old_start(order)
 	for m in order:
-		m.supported_by.clear()
-		m.support_points.clear()
-		m.support_boxes.clear()
-		m.touching.clear()
-		m.analysis_cache = {}
 		var box: AABB = boxes[m]
 		s._place_in_stack(m, box)
 		for other in order:
@@ -181,18 +197,13 @@ static func _old_grid(s: Structure, new_link := false) -> void:
 		var m := order[i]
 		var b := m.structure_aabb()
 		boxes[m] = b
-		m.dependents.clear()
 		for c in _cells(b.grow(Structure.CONTACT_EPSILON)):
 			if not grid.has(c):
 				grid[c] = []
 			(grid[c] as Array).append(i)
+	_old_start(order)
 	for i in order.size():
 		var m := order[i]
-		m.supported_by.clear()
-		m.support_points.clear()
-		m.support_boxes.clear()
-		m.touching.clear()
-		m.analysis_cache = {}
 		var box: AABB = boxes[m]
 		s._place_in_stack(m, box)
 		var seen := {}
@@ -215,7 +226,7 @@ static func _old_link(s: Structure, m: StructureMember, box: AABB, other: Struct
 	var grown := box.grow(Structure.CONTACT_EPSILON)
 	if not grown.intersects(other_box):
 		return
-	m.touching.append(other.member_id)
+	_old[m.member_id].touch.append(other.member_id)
 	var tier := StructureMember.tier_of(m.kind)
 	var other_tier := StructureMember.tier_of(other.kind)
 	var beneath := other_tier == tier and other_box.end.y <= box.position.y + Structure.CONTACT_EPSILON \
@@ -231,7 +242,7 @@ static func _old_spec_link(s: Structure, m: StructureMember, box: AABB, other: S
 		return
 	if s._tilted_test and (Structure._tilted(m) or Structure._tilted(other)) and not _old_boxes_meet(m, other):
 		return
-	m.touching.append(other.member_id)
+	_old[m.member_id].touch.append(other.member_id)
 	var tier: int = s._tier(m)
 	var other_tier: int = s._tier(other)
 	var same := other.kind == m.kind or (m.kind == &"glass" and other.kind == &"trim")
@@ -262,11 +273,12 @@ static func _old_boxes_meet(a: StructureMember, b: StructureMember) -> bool:
 
 
 static func _old_rest(m: StructureMember, other: StructureMember, grown: AABB, other_box: AABB) -> void:
-	m.supported_by.append(other.member_id)
-	other.dependents.append(m.member_id)
+	var o: Dictionary = _old[m.member_id]
+	o.rest.append(other.member_id)
+	_old[other.member_id].hold.append(m.member_id)
 	var contact := grown.intersection(other_box)
-	m.support_points[other.member_id] = contact.get_center()
-	m.support_boxes[other.member_id] = contact
+	o.points.append(contact.get_center())
+	o.boxes.append(contact)
 
 
 static func _cells(b: AABB) -> Array[Vector3i]:

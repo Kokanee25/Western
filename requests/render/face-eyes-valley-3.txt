@@ -1,0 +1,5 @@
+# (3: a resend of face-eyes-valley-2, whose pod had no Vulkan graphics driver.) The face look, step 2 (#2127), his eyes in the valley, before and after: face-eyes-valley-1's saloon views showed no eyes (the barman looks down, the card man's back); these face a man on Main Street, by day, late sun and full sun.
+@cast claude/studio-wet-eyes
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/after --views=street_face,street_golden_face,street_sun --size=1280x720 --real
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/before --views=street_face,street_golden_face,street_sun --size=1280x720 --real --mh-eye-wet=off
+@post 2127

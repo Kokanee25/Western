@@ -108,7 +108,7 @@ func test_the_nave_is_open_to_its_trusses() -> void:
 			ties += 1
 			tie_ids[m.member_id] = true
 			var plates := 0
-			for s: StringName in m.supported_by:
+			for s: StringName in m.rests_on():
 				if String(s).contains("/plate"):
 					plates += 1
 			if plates >= 2:
@@ -120,7 +120,7 @@ func test_the_nave_is_open_to_its_trusses() -> void:
 		elif id.contains("/truss/purlin_"):
 			purlins += 1
 		elif id.contains("/roof/rafter_"):
-			for s: StringName in m.supported_by:
+			for s: StringName in m.rests_on():
 				if String(s).contains("/truss/purlin_"):
 					commons_on_purlins += 1
 					break

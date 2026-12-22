@@ -54,3 +54,18 @@ extends Resource
 @export var lids_time := 0.6
 ## How fast an expression eases in and out (seconds).
 @export var ease_time := 0.12
+## The catchlight in a MetaHuman's eyes (EyeCatch, #2127): within `catch_near` (m) of the camera, looked for
+## afresh every `catch_every` (seconds). `catch_gain` x the source's own strength at his face (none for a
+## strength under `catch_least`, no more than `catch_most`), its shine `catch_specular` times that; the
+## source brought down to `catch_rise_max` degrees over his eyes (under a brim), and in front of him
+## (`catch_front`, the cosine from the way he faces). By day the open sky he can see: `catch_sky`.
+@export var catch_near := 4.0
+@export var catch_every := 0.25
+@export var catch_gain := 0.18
+@export var catch_least := 0.05
+@export var catch_most := 1.6
+@export var catch_specular := 6.0
+@export var catch_rise_max := 20.0
+@export var catch_front := 0.1
+@export var catch_sky := 0.8
+@export var catch_sky_colour := Color(0.93, 0.95, 1.0)
