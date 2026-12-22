@@ -24,9 +24,11 @@ import json
 import os
 import re
 import shlex
+import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -273,6 +275,7 @@ class Relay:
         open(os.path.join(self.out, "play", "start.jsonl"), "w").write("".join(json.dumps(a) + "\n" for a in rep))
         if not ok:
             self.put_status(state="ended", error="the game didn't start", start_answers=rep[-3:])
+            self.close()   # the game's log, before the pod goes (#1863: opening-6 died loading and left none)
             return 1
         self.put_status(state="live", note="send turns: in/NNNN.txt")
         self.log(f"live: {cfg['start']} ({len(rep)} start commands)")
@@ -361,9 +364,17 @@ def self_test():
     assert dirs == ["@end"], dirs
     for s in ("opening", "found", "packed", "carried", "door"):
         assert start_lines(s), s
+    # A game that dies at its start still has its log copied off the pod.
+    r = Relay.__new__(Relay)
+    r.cfg, r.out, r.tunnel, said, ran = cfg, tempfile.mkdtemp(), None, {}, []
+    os.makedirs(os.path.join(r.out, "play"))
+    r.put_status = said.update
+    r.start_game = lambda _start: (False, [{"ok": False, "error": "lost the game"}])
+    r.pod = type("Pod", (), {"ssh": lambda _self, cmd, **_kw: ran.append(cmd) or 0})()
+    assert r.serve() == 1 and said["state"] == "ended" and "godot*.log /job/out/" in ran[-1], (said, ran)
+    shutil.rmtree(r.out)
     # The channel both ways, on a throwaway remote: the session's turn and the runner's answer, made on
     # each other's tips without a working tree.
-    import tempfile
     with tempfile.TemporaryDirectory() as d:
         subprocess.run(["git", "init", "-q", "--bare", f"{d}/remote.git"], check=True)
         for who in ("session", "runner"):
