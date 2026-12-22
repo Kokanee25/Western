@@ -1,0 +1,23 @@
+{
+ "ok": false,
+ "started": "2026-12-22T17:56:35+00:00",
+ "gpu": "NVIDIA RTX A4000",
+ "cloud": "SECURE",
+ "rate_per_hour": 0.25,
+ "data_center": null,
+ "ready_s": 39,
+ "pod_minutes": 20.74,
+ "terminated": true,
+ "cost_estimate": 0.0864,
+ "month_spend_before": 29.797369642114973,
+ "month_spend_after": 29.827982834937757,
+ "month_cap": 44.0,
+ "wall_s": 1248,
+ "error": "the bundle's upload to the pod passed 20 minutes (a slow pod): stopped",
+ "run": "493",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/51123320677",
+ "branch": "claude/busy-heisenberg-uc5peg",
+ "request": "requests/render/face-life-r1.txt",
+ "sha": "b48a803670899ec12eb89dc0f74a301524cf746e",
+ "published": "2026-12-22T18:17:27+00:00"
+}
