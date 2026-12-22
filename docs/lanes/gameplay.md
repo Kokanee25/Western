@@ -11,9 +11,9 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
   Cody isn't the red shirt (Kett); the stranger shot the sheriff (#905). **The carry (#1057):** Cody's ball through
   Earl's collarbone; `PlayerCarry`, `PlayerKnock`, `NoLawCarry`. Day 2's way in (#1525): E at a door is the man's only
   under the crosshair. Open: Earl on the floor; carry.street, morning.coat unwired.
-  **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass, sat still. Open: no chair to throw.
+  **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass. Open: no chair to throw.
 - **The calendar** (#1832; `Calendar`, LAYOUT "src/world"): day 1 Sat 24 June 1882, the real sun and moon; kinds payday
-  (Saturdays), payday_night (day 20), fourth (day 11). Open: appointments, the Fourth, the rope.
+  (Saturdays), payday_night (day 20), fourth (day 11). Open: #1941's appointments, the Fourth.
 - **The dead** (#1744 `CoffinStock`, `CoffinCarry`; #1984/#1747 `BodyStages`, `Burial`; `config/body_stages.json`,
   `config/moments/burial.json`): every body the undertaker takes is kept and staged (trap, ice, shroud, coffin, the
   window one at a time); Earl buried by the funeral's clock, the rest 2 days on; `grave.<dead>` saved; told 3 days (#2003); mourners only men who know (`BodyStages.knows`, #1991). Open: lines PROPOSED. Trap:
