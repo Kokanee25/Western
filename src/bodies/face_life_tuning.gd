@@ -78,11 +78,11 @@ extends Resource
 ## a man's front (`fill_you_area` m2, the colour of a coat and shirt).
 @export var fill_near := 6.0
 @export var fill_ease := 0.35
-@export var fill_gain := 0.4
+@export var fill_gain := 0.5
 @export var fill_tint := 0.15
 @export var fill_neutral := 0.5
 @export var fill_drop_max := 32.0
-@export var fill_most := 1.5
+@export var fill_most := 0.5
 @export var fill_least := 0.01
 @export var fill_sky := 0.5
 @export var fill_specular := 0.3
@@ -90,7 +90,7 @@ extends Resource
 @export var fill_you_area := 0.6
 @export var fill_you_colour := Color(0.42, 0.36, 0.3)
 ## The rim: a lamp over `rim_behind` (the cosine) behind him as you look at him, its light at his head x this.
-@export var rim_gain := 1.0
+@export var rim_gain := 0.5
 @export var rim_behind := 0.1
 @export var rim_most := 1.5
 @export var rim_specular := 1.0

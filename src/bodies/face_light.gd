@@ -4,10 +4,10 @@ extends RefCounted
 ## lights only people see (Layers.VIS_BODY), near his head, while he's near the camera. Neither is ever
 ## there without its source, and each is as strong as that source makes it:
 ##
-## - **The fill**: what's just before and below him gives back. A line from his eyes, ahead and down, finds
-##   the bar's top, the table, the floor or the ground; the lights that reach him (the lit lamps by
+## - **The fill**: what's before and below him gives back. A few lines from his eyes, ahead and down (LOOKS),
+##   find the bar's top, the table, the floor or the ground; the lights that reach him (the lit lamps by
 ##   SightLight's clear lines, his room's windows by RoomLight's spots) and, outdoors, the sun and sky light
-##   that spot, and it gives back its share (its albedo as drawn, RoomLight's). And you: near enough to talk
+##   each spot, and it gives back its share (its albedo as drawn, RoomLight's). And you: near enough to talk
 ##   to him, your lit front does the same. It comes from low in front of him, so it's what gets under a
 ##   hat's brim. RoomLight's bounces stand under the lamps, a room's worth each; this is the last half metre
 ##   they're too coarse for.
@@ -25,9 +25,10 @@ extends RefCounted
 ## The lights stand this far from his eyes (m), towards their source, and reach no further than his chest.
 const STAND_OFF := 0.7
 const REACH := 1.1
-## The line that finds what's before him: this far down from level (degrees), this long (m).
-const LOOK_DOWN := 50.0
-const LOOK_REACH := 3.0
+## The lines that find what's before him: [degrees round from his front, degrees down from level], this long
+## (m). Spread, so the bright pool under a lamp on the bar counts wherever it stands, not one spot of wood.
+const LOOKS := [[0.0, 55.0], [-30.0, 45.0], [30.0, 45.0], [-15.0, 30.0], [15.0, 30.0], [-55.0, 30.0], [55.0, 30.0]]
+const LOOK_REACH := 3.6
 ## The judge's before (after the `--`): no light of his own.
 static var enabled := not ("--mh-face-light=off" in OS.get_cmdline_user_args())
 
@@ -142,14 +143,18 @@ func lights_on(body: HumanBody, eyes: Vector3) -> Array[Light3D]:
 func fill_for(body: HumanBody, eyes: Vector3, front: Vector3, you_at: Vector3, lights: Array[Light3D]) -> Dictionary:
 	var sky := float(SightLight.reaching(body).sky)
 	var flat := Vector3(front.x, 0.0, front.z).normalized()
+	var space := World.space(body)
 	var parts := []   # [the way it comes from, its light (a colour, unscaled)]
-	var down := deg_to_rad(LOOK_DOWN)
-	var hit := Sight.ray(World.space(body), eyes, eyes + (flat * cos(down) + Vector3.DOWN * sin(down)) * LOOK_REACH, Layers.WORLD)
-	if not hit.is_empty():
+	for look: Array in LOOKS:
+		var down := deg_to_rad(look[1])
+		var to := flat.rotated(Vector3.UP, deg_to_rad(look[0])) * cos(down) + Vector3.DOWN * sin(down)
+		var hit := Sight.ray(space, eyes, eyes + to * LOOK_REACH, Layers.WORLD)
+		if hit.is_empty():
+			continue
 		var n: Vector3 = hit.normal
 		var got := light_on(hit.position, n, lights) + _day_on(body, hit.position, n, sky)
 		var what := instance_from_id(PhysicsServer3D.body_get_object_instance_id(hit.rid)) if (hit.rid as RID).is_valid() else null
-		parts.append([(hit.position as Vector3) - eyes, got * _given_back(RoomLight.drawn_albedo(what, n)) * tuning.fill_gain])
+		parts.append([to, got * _given_back(RoomLight.drawn_albedo(what, n)) * tuning.fill_gain / LOOKS.size()])
 	# You, talking to him: your front, lit by the same lights, as big at his face as a man is at that distance.
 	var to_you := you_at - eyes
 	if to_you.length() < tuning.fill_you_near and to_you.normalized().dot(front) > 0.5:
