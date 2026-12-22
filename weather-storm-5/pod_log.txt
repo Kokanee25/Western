@@ -1,0 +1,112 @@
+pod: 0s packages
+pod: 13s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4500, 580.126.09, 20470 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so
+libnvidia-allocator.so.1
+libnvidia-cfg.so
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-eglcore.so.580.126.09
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-fbc.so
+libnvidia-fbc.so.1
+libnvidia-glcore.so.580.126.09
+libnvidia-glsi.so.580.126.09
+libnvidia-glvkspirv.so.580.126.09
+libnvidia-gpucomp.so.580.126.09
+libnvidia-ml.so
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.580.126.09
+libnvidia-pkcs11.so.580.126.09
+libnvidia-present.so.580.126.09
+libnvidia-ptxjitcompiler.so
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.580.126.09
+libnvidia-tls.so.580.126.09
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA RTX A4500
+	driverName         = NVIDIA
+	driverInfo         = 580.126.09
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA RTX A4500
+	driverName         = NVIDIA
+	driverInfo         = 580.126.09
+## cpu
+32
+model name	: AMD Ryzen Threadripper PRO 5955WX 16-Cores
+pod: 14s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 16s screen :42 up
+pod: 16s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 22s the request
+> @start --size=1280x720 --fps=30 --movie=/job/out/frames/f.png --game-args=--world=valley  (84.1 s)
+game up (pid 853, port 8737)
+> try weather on  (101.9 s)
+{"cmd": "try weather on", "ok": true, "t": 0.1, "try": {"brawl": false, "doorkick": false, "fps": false, "gore": false, "walks": false, "weather": true}}
+> time 21.2  (0.8 s)
+{"clock": "21:12", "cmd": "time 21.2", "ok": true, "t": 0.17}
+> weather storm in=-0.5 hours=3 hard=1  (9.9 s)
+{"cmd": "weather storm in=-0.5 hours=3 hard=1", "ok": true, "t": 0.33, "weather": {"cell": 1.0, "cell_m": 4148.0, "cover": 1.0, "day": 1, "dust": 0.0, "event": "storm1", "ford_closed": false, "ford_m": 0.22, "hour": 21.2, "lightning": 1.0, "planned": ["storm1 day 1 20.7 h, 3.0 h long, hard 1.00, floods"], "rain_mm_h": 55.0, "sheltering": 0, "strikes": 0, "wet": 0.93, "wind": 14.0}}
+> camera -34 3.0 3 40 6.0 -4 66  (0.7 s)
+{"at": [-34.0, 3.0, 3.0], "camera": "free", "cmd": "camera -34 3.0 3 40 6.0 -4 66", "looking": [0.99, 0.04, -0.09], "ok": true, "t": 0.37}
+> wait 3.5  (85.4 s)
+{"cmd": "wait 3.5", "ok": true, "t": 3.9}
+> weather flash m=1500  (2.5 s)
+{"cmd": "weather flash m=1500", "ok": true, "t": 4.1, "weather": {"cell": 1.0, "cell_m": 4148.0, "cover": 1.0, "day": 1, "dust": 0.0, "event": "storm1", "ford_closed": false, "ford_m": 0.22, "hour": 21.2, "lightning": 1.0, "planned": ["storm1 day 1 20.7 h, 3.0 h long, hard 1.00, floods"], "rain_mm_h": 55.0, "sheltering": 0, "strikes": 0, "wet": 0.93, "wind": 14.0}}
+> wait 3  (39.0 s)
+{"cmd": "wait 3", "ok": true, "t": 7.17}
+> camera 14 3.2 5 -60 16 -46 62  (0.8 s)
+{"at": [14.0, 3.2, 5.0], "camera": "free", "cmd": "camera 14 3.2 5 -60 16 -46 62", "looking": [-0.82, 0.14, -0.56], "ok": true, "t": 7.23}
+> wait 1.5  (20.6 s)
+{"cmd": "wait 1.5", "ok": true, "t": 8.8}
+> weather flash m=2000  (2.1 s)
+{"cmd": "weather flash m=2000", "ok": true, "t": 8.97, "weather": {"cell": 1.0, "cell_m": 4148.0, "cover": 1.0, "day": 1, "dust": 0.0, "event": "storm1", "ford_closed": false, "ford_m": 0.22, "hour": 21.2, "lightning": 1.0, "planned": ["storm1 day 1 20.7 h, 3.0 h long, hard 1.00, floods"], "rain_mm_h": 55.0, "sheltering": 0, "strikes": 0, "wet": 0.93, "wind": 14.0}}
+> wait 7  (92.7 s)
+{"cmd": "wait 7", "ok": true, "t": 16.0}
+> camera 22 1.75 -6 6 2.6 -20 60  (0.4 s)
+{"at": [22.0, 1.75, -6.0], "camera": "free", "cmd": "camera 22 1.75 -6 6 2.6 -20 60", "looking": [-0.75, 0.04, -0.66], "ok": true, "t": 16.03}
+> wait 2  (25.8 s)
+{"cmd": "wait 2", "ok": true, "t": 18.1}
+> weather flash m=900  (2.2 s)
+{"cmd": "weather flash m=900", "ok": true, "t": 18.27, "weather": {"cell": 1.0, "cell_m": 4148.0, "cover": 1.0, "day": 1, "dust": 0.0, "event": "storm1", "ford_closed": false, "ford_m": 0.22, "hour": 21.2, "lightning": 1.0, "planned": ["storm1 day 1 20.7 h, 3.0 h long, hard 1.00, floods"], "rain_mm_h": 55.0, "sheltering": 0, "strikes": 0, "wet": 0.93, "wind": 14.0}}
+> wait 4  (52.0 s)
+{"cmd": "wait 4", "ok": true, "t": 22.33}
+> camera -72 11 5 30 9 -6 60  (0.4 s)
+{"at": [-72.0, 11.0, 5.0], "camera": "free", "cmd": "camera -72 11 5 30 9 -6 60", "looking": [0.99, -0.02, -0.11], "ok": true, "t": 22.37}
+> wait 1  (14.2 s)
+{"cmd": "wait 1", "ok": true, "t": 23.4}
+> weather strike  (2.7 s)
+{"cmd": "weather strike", "ok": true, "t": 23.6, "weather": {"cell": 1.0, "cell_m": 4148.0, "cover": 1.0, "day": 1, "dust": 0.0, "event": "storm1", "ford_closed": false, "ford_m": 0.22, "hour": 21.2, "lightning": 1.0, "planned": ["storm1 day 1 20.7 h, 3.0 h long, hard 1.00, floods"], "rain_mm_h": 55.0, "sheltering": 0, "strikes": 1, "wet": 0.93, "wind": 14.0}}
+> wait 5  (64.8 s)
+{"cmd": "wait 5", "ok": true, "t": 28.67}
+> @stop  (6.3 s)
+{"cmd": "quit", "ok": true, "t": 28.77}
+> @encode /job/out/frames /job/out/film.mp4 30  (9.2 s)
+{"encoded": "/job/out/film.mp4", "ok": true, "error": ""}
+> @still /job/out/frames 0 /job/out/film_first.jpg  (0.1 s)
+{"still": "/job/out/film_first.jpg", "ok": true}
+pod: 641s done (0)
