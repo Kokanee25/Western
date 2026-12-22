@@ -32,6 +32,7 @@ var camera: Node3D
 var _brain: Node
 var _senses: Senses
 var _catch: EyeCatch              # the glint in a MetaHuman's eyes (#2127); null on any other man
+var _light: FaceLight            # and the light his face gets back from the bar, the floor and you (step 3)
 var _faces: Array[MeshInstance3D] = []
 var _index := []                 # per face, per EXPRESSIONS entry: its blend shape (-1: none)
 var _drive := []                 # and by expression, what's been sent: FaceGaze.drive_of, FaceGaze.send
@@ -85,6 +86,8 @@ func _ready() -> void:
 	if body and PeopleBodies.is_metahuman(body.body_model):
 		_catch = EyeCatch.new()
 		_catch.tuning = tuning
+		_light = FaceLight.new()
+		_light.tuning = tuning
 	_pick_in = _rng.randf_range(0.0, tuning.pick_every)
 	_point = _ahead(Vector2.ZERO)
 	Events.exploded.connect(_on_exploded)
@@ -103,8 +106,14 @@ func _exit_tree() -> void:
 	var man := get_parent() as HumanBody
 	if man:
 		man.remove_ticker(self)
+	_dark()
+
+
+## No light of his own now (far off, dead, out of the world): the glint, the fill and the rim.
+func _dark() -> void:
 	if _catch:
 		_catch.rest()
+		_light.rest()
 
 
 func tick(delta: float) -> void:
@@ -153,15 +162,13 @@ func step(delta: float) -> void:
 		gaze.lids = _lids
 		_express([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], delta)
 		gaze.step(delta)
-		if _catch:
-			_catch.rest()   # his eyes dull
+		_dark()   # his eyes dull
 		return
 	_lids = move_toward(_lids, 0.0, delta / maxf(tuning.lids_time, 0.01))
 	gaze.lids = _lids
 	gaze.active = true
 	if not _near():
-		if _catch:
-			_catch.rest()
+		_dark()
 		return
 	_hook_senses()
 	var fear := clampf(float(_brain.get("fear")) if _brain != null and "fear" in _brain else 0.0, 0.0, 1.0)
@@ -203,7 +210,10 @@ func step(delta: float) -> void:
 	if _catch:
 		var cam := _camera()
 		if cam:
-			_catch.step(body, gaze.eyes_at(), -(body.parts[&"head"] as Node3D).global_basis.z.normalized(), cam.global_position, delta)
+			var eyes := gaze.eyes_at()
+			var front := -(body.parts[&"head"] as Node3D).global_basis.z.normalized()
+			_catch.step(body, eyes, front, cam.global_position, delta)
+			_light.step(body, eyes, front, cam.global_position, delta)
 
 
 func _express(goal: Array, delta: float) -> void:
