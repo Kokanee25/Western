@@ -37,12 +37,18 @@ const EXTRA := [
 	["centre_table_marble", 4.59, 0.0, 4.31, 0.0], ["parlour_armchair", 3.5, 0.0, 3.6, 60.0], ["parlour_armchair", 5.7, 0.0, 3.6, 300.0],
 	["hotel_desk", 15.0, 0.0, 4.2, 90.0], ["hotel_register", 14.95, 1.07, 4.6, 90.0], ["key_board", 15.1, 1.75, 3.06, 0.0],
 	["centre_table_marble", 13.3, 4.115, 3.0, 0.0], ["writing_table", 14.8, 4.115, 3.0, 270.0],
+	# Hung where the plan has them, lit (CHANDELIER): the rooms' own light, so lamplight can be judged.
+	["chandelier_4", 13.41, 2.35, 4.32, 0.0], ["chandelier_4", 4.59, 2.35, 4.31, 0.0], ["chandelier_4", 4.95, 2.35, 10.5, 0.0], ["chandelier_4", 4.95, 2.35, 13.3, 0.0],
 	["carved_bedstead", 9.7, 4.115, 4.93, 180.0], ["marble_dresser", 8.26, 4.115, 3.0, 90.0], ["marble_washstand", 10.06, 4.115, 0.36, 0.0],
 ]
 
+## Two of a chandelier's four flames as lights (x, y, z in it), and each one's strength.
+const CHANDELIER := [Vector3(0.31, 0.5, 0.0), Vector3(-0.31, 0.5, 0.0)]
+const CHANDELIER_ENERGY := 1.0
+
 var out_dir := "build/hotel_extras"
 var only: PackedStringArray = []
-var hours := [11.0, 21.0]
+var hours := [11.0, 20.0]  # (the dining room's lamp goes out at nine)
 var size := Vector2i(1280, 720)
 var extra_dir := ""
 
@@ -56,7 +62,7 @@ func _initialize() -> void:
 		elif a == "--day":
 			hours = [11.0]
 		elif a == "--night":
-			hours = [21.0]
+			hours = [20.0]
 		elif a.begins_with("--extra="):
 			extra_dir = a.substr(8)
 		elif a.begins_with("--size="):
@@ -161,6 +167,21 @@ func _plain(room: Node3D, e: Array, floor_y: float) -> void:
 	var n: Node3D = doc.generate_scene(state)
 	n.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(float(e[4]))), Vector3(e[1], floor_y + float(e[2]), e[3]))
 	room.add_child(n)
+	if e[0] == "chandelier_4":
+		for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+			var glass := String(m.name)
+			if glass.begins_with("globe") or glass.begins_with("chimney") or glass.begins_with("prism"):
+				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for p: Vector3 in CHANDELIER:
+			var lamp: Node3D = load("res://src/world/oil_lamp.gd").new()
+			lamp.show_mesh = false
+			lamp.lit_from_hour = 16
+			lamp.lit_until_hour = 24
+			lamp.energy = CHANDELIER_ENERGY
+			lamp.light_range = 8.0
+			lamp.position = p
+			n.add_child(lamp)
+		return
 	# Something for the small things to stand on: a box as high as the piece.
 	var lo := Vector3.INF
 	var hi := -Vector3.INF
