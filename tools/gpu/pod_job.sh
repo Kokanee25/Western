@@ -79,6 +79,8 @@ if [ -f /job/bundle.tar.zst ]; then
 	LAB_FILM_OUT="$OUT" python3 tools/lab_film.py /job/request.txt
 	rc=$?
 	cp -f build/bridge/godot*.log "$OUT/" 2>/dev/null || true
+	# The game's own crash and freeze notes, if it died (#2168: a freeze its guard ended read as a crash).
+	cp -f "$HOME/.local/share/godot/app_userdata/Salt Creek/blackbox/"*.txt "$OUT/" 2>/dev/null || true
 else
 	say "no bundle: a probe only"
 	rc=0
