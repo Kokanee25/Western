@@ -803,7 +803,7 @@ func _print_budget(b: Dictionary) -> void:
 
 ## The valley's memory after its load against the budget (#1259): Godot's static memory, peak and
 ## current RSS, the structures' members and what they come to a member.
-func _memory_report() -> void:
+func _memory_report(as_key := "memory") -> void:
 	var fb = load("res://config/frame_budget.tres")
 	var hwm := 0.0
 	var now := 0.0
@@ -822,10 +822,10 @@ func _memory_report() -> void:
 		if n > 2000:
 			biggest[String(st.name)] = n
 	var static_mb := OS.get_static_memory_usage() / 1048576.0
-	report["memory"] = {"static_mb": static_mb, "peak_rss_mb": hwm, "rss_mb": now, "members": members, "big": biggest}
-	print("   memory: static %.0f MB, RSS %.0f MB, peak RSS %.0f MB; %d members in structures (over 2,000: %s)" % [
+	report[as_key] = {"static_mb": static_mb, "peak_rss_mb": hwm, "rss_mb": now, "members": members, "big": biggest}
+	print("   " + as_key + ": static %.0f MB, RSS %.0f MB, peak RSS %.0f MB; %d members in structures (over 2,000: %s)" % [
 			static_mb, now, hwm, members, JSON.stringify(biggest)])
-	print("   memory budget: peak RSS %.0f/%.0f MB%s" % [hwm, fb.valley_peak_mb, " OVER" if hwm > fb.valley_peak_mb else ""])
+	print("   " + as_key + " budget: peak RSS %.0f/%.0f MB%s" % [hwm, fb.valley_peak_mb, " OVER" if hwm > fb.valley_peak_mb else ""])
 
 
 func _print(s: String, e: Dictionary) -> void:
@@ -1025,6 +1025,15 @@ func _run_valley() -> void:
 		await _frames(2)
 	if only == "load":
 		_memory_report()
+		# And once every building's first analysis is in (ValleyWorld._warm_buildings, a few frames after the
+		# load): what play starts from, and the peak the budget's read against (#2121: it was read before).
+		var quiet := 0
+		while quiet < 30:
+			await _frames(1)
+			quiet = 0 if root.get_tree().get_nodes_in_group(&"structures").any(func(st: Node) -> bool:
+					return st.last_analysis != null and st.last_analysis.running()) else quiet + 1
+		await _frames(200)
+		_memory_report("memory_warmed")
 	if only == "load" and bodies:
 		await _frames(60)
 		report["bodies"] = _bodies_census()

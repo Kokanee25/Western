@@ -158,16 +158,14 @@ static func hang(b: Structure) -> void:
 	for m: StructureMember in b.get_members():
 		if m.broken:
 			continue
-		if m.has_meta(&"leaf_parts") and m.supported_by.is_empty():
+		if m.has_meta(&"leaf_parts") and m.rests_on().is_empty():
 			_hang_first(b, m)
 		if not m.has_meta(&"hung_on"):
 			continue
 		var on := b.get_member(StringName(m.get_meta(&"hung_on")))
-		if on == null or on.broken or m.supported_by.has(on.member_id):
+		if on == null or on.broken or m.rests_on().has(on.member_id):
 			continue
-		m.supported_by.append(on.member_id)
-		on.dependents.append(m.member_id)
-		m.support_points[on.member_id] = m.position
+		m.rest_on(on, m.position)
 		m.forget_analysis()
 
 
@@ -186,6 +184,4 @@ static func _hang_first(b: Structure, first: StructureMember) -> void:
 			best = o
 			best_d = d
 	if best:
-		first.supported_by.append(best.member_id)
-		best.dependents.append(first.member_id)
-		first.support_points[best.member_id] = first.position
+		first.rest_on(best, first.position)

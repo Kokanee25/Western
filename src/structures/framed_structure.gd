@@ -50,27 +50,21 @@ func touch(a: StructureMember, b: StructureMember) -> void:
 func infer_supports() -> void:
 	invalidate_analysis()
 	for m in _order:
-		m.supported_by.clear()
-		m.dependents.clear()
-		m.support_points.clear()
-		m.support_boxes.clear()
-		m.touching.clear()
+		m.clear_links()
 		m.forget_analysis()
 		m.grounded = m.kind in ground_kinds
 	for l: Array in _links:
 		var m: StructureMember = l[0]
 		var s: StructureMember = l[1]
-		if not is_instance_valid(m) or not is_instance_valid(s) or m.supported_by.has(s.member_id):
+		if not is_instance_valid(m) or not is_instance_valid(s) or m.rests_on().has(s.member_id):
 			continue
-		m.supported_by.append(s.member_id)
-		s.dependents.append(m.member_id)
-		m.support_points[s.member_id] = l[2]
-		m.touching.append(s.member_id)
-		s.touching.append(m.member_id)
+		m.rest_on(s, l[2])
+		m.note_touch(s.member_id)
+		s.note_touch(m.member_id)
 	for l: Array in _touch:
 		if is_instance_valid(l[0]) and is_instance_valid(l[1]):
-			(l[0] as StructureMember).touching.append((l[1] as StructureMember).member_id)
-			(l[1] as StructureMember).touching.append((l[0] as StructureMember).member_id)
+			(l[0] as StructureMember).note_touch((l[1] as StructureMember).member_id)
+			(l[1] as StructureMember).note_touch((l[0] as StructureMember).member_id)
 	var depth := {}
 	for m in _order:
 		_depth(m, depth)
@@ -84,7 +78,7 @@ func _depth(m: StructureMember, depth: Dictionary) -> int:
 		return int(depth[id])
 	depth[id] = 0
 	var d := 0
-	for s in m.supported_by:
+	for s in m.rests_on():
 		var o := get_member(s)
 		if o:
 			d = maxi(d, _depth(o, depth) + 1)
