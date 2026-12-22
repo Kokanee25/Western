@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Play the game live on the GPU pod from a session, turn by turn (#1853, the mission critic).
 
-    python3 tools/pod_play.py start NAME [--start=opening|found|packed|door] [--game-args=--world=valley,--missions]
+    python3 tools/pod_play.py start NAME [--start=opening|found|packed|carried|door] [--game-args=--world=valley,--missions]
                                          [--post=ISSUE] [--idle=15] [--max=40]
     python3 tools/pod_play.py turn NAME [--blind] "CMD" "CMD" ...      (or --file=TURN.txt)
     python3 tools/pod_play.py end NAME
