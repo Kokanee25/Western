@@ -78,9 +78,6 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
   word (#2101). **`weather`** (#1825; `src/try/weather/`, bridge `weather`): storms, dust, the creek in flood; Sean plays
   it and says keep or send back. Lines PROPOSED. Open: fire from a strike (#1129, `Events.lightning_struck`).
 - **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: recordings. Trap: `wait` counts frames.
-- **Try** (#2091, a README a folder): `fps` (`--fps-rig`), `doorkick`, `walks`, `gore`, `brawl` (#2141: holstered,
-  fire/aim punch, both grab, feet drive, Space throws; the place decides). Open: Sean's word (#2101).
-- **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: recordings.
 - **A shot board's look** (#2020, `CarvedSkin`). Open: a turned member's hole walls are its box's.
 - **Memory** (#2121; LAYOUT "src/structures"): hotel 17.0 KB a member (aim 15), the valley under 4,096 MB. Trap: read
   `memory_warmed`, not only `memory` (`perf_bench --world=valley --scene=load`): little headroom.
@@ -102,7 +99,7 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes every floor after rooms, furniture or routines change.
 
 ## Open problems
-- **The mission critic** (#1853; `tools/pod_play.py`): ~$0.10 a run. Open: step 3's run (#1863): run it again: `opening-7`'s crash was the freeze watchdog (#1825, fixed in bridge.py).
+- **The mission critic** (#1853; `tools/pod_play.py`): ~$0.10 a run. Open: step 3's run again (#1863; its crash is fixed, #1825).
 - **The valley's people tests** (#925): odds by shifted starts (#1248); CI draws differently (#1094).
 - **The nightly** (#863, `nightly.yml`): soaks, the continuity soak (#2078: no fire in the valley;
   tooth and nose wait on #2028), smoke legs, shuffled suite, saloon B's gate (#1667); red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
