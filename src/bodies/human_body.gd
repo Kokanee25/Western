@@ -1125,6 +1125,8 @@ func _build_skin() -> void:
 	var talking := PeopleBodies.report(body_model).has("facerig")
 	var cuts: Dictionary = PeopleBodies.report(body_model).get("alpha_cut", {})
 	for shape: String in data.shapes:
+		if shape in PeopleBodies.MH_EYE_OVERLAYS and not (mh_studio_materials and _mh_wet() and data.has("mh_maps")):
+			continue  # (#2127) nothing but their own shaders can draw his eyes' overlays
 		var base: StandardMaterial3D = mats.get(shape, skin_mat)
 		if baked.has(shape):
 			base = _baked_cloth(shape, baked[shape])
@@ -1165,6 +1167,10 @@ func _build_skin() -> void:
 			if mh != null and shape == "eyes":
 				# (#2127) His eyes on their own render layer too, so a catchlight light can light them alone.
 				mi.layers |= Layers.VIS_EYES
+			elif shape in PeopleBodies.MH_EYE_OVERLAYS:
+				# Off the body's layer: a blood decal painted on a shadow or a shine isn't blood.
+				mi.layers = Layers.VIS_EYES
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mi.custom_aabb = _cull_box
 			skeleton.add_child(mi)
 			mi.skin = skin
@@ -1281,6 +1287,10 @@ func _piece_material(base: StandardMaterial3D, double_sided: bool) -> ShaderMate
 const MH_SKIN_SHADER := preload("res://src/bodies/shaders/body_skin_mh.gdshader")
 const MH_SKIN_DOUBLE_SHADER := preload("res://src/bodies/shaders/body_skin_mh_double.gdshader")
 const MH_EYE_SHADER := preload("res://src/bodies/shaders/body_eye_mh.gdshader")
+## (#2127) The eye with its own light, the cornea refracting; _ENGINE_ is the judge's before (mh_eye "wet" 0).
+const MH_EYE_ENGINE_SHADER := preload("res://src/bodies/shaders/body_eye_mh_engine.gdshader")
+const MH_EYESHADE_SHADER := preload("res://src/bodies/shaders/body_eyeshade_mh.gdshader")
+const MH_TEARLINE_SHADER := preload("res://src/bodies/shaders/body_tearline_mh.gdshader")
 const MH_GROOM_SHADER := preload("res://src/bodies/shaders/body_groom_mh.gdshader")
 ## A MetaHuman's skin as the Studio draws it (its mh_rig.gd, #2108): the pores ~a millimetre across
 ## (his head's map ~0.2 mm a texel, his body's ~1 mm), Godot's skin scattering at the Studio's.
@@ -1318,7 +1328,29 @@ static var mh_groom_edge := {}
 ## over a 0.07 sclera smeared it (likely: the coat's highlight sub-pixel, spread by FSR2), where
 ## #2108's is a crisp point.
 static var mh_eye := {&"cornea_coat": 0.4, &"cornea_roughness": 0.08, &"sclera_roughness": 0.1,
-		&"lid_shadow": 0.75}
+		&"lid_shadow": 0.75, &"lid_shadow_shell": 0.3,
+		&"wet": 0.0 if "--mh-eye-wet=off" in OS.get_cmdline_user_args() else 1.0,
+		&"cornea_ior": 1.336, &"chamber_depth": 0.06, &"limbal": 0.55, &"limbal_width": 0.22,
+		&"iris_concave": 0.45, &"iris_gain": 1.5, &"sclera_wrap": 0.2,
+		&"shade_upper": 0.8, &"shade_upper_reach": 0.55, &"shade_lower": 0.35, &"shade_lower_reach": 0.3,
+		&"shade_corner": 0.6, &"shade_corner_reach": 0.2, &"tear_gloss": 0.24, &"tear_roughness": 0.32, &"tear_corner": 0.12,
+		&"tear_broken": 0.75}
+## (#2127 step 2) His wet eyes ("wet" 0, or `--mh-eye-wet=off` after the `--`: as before it, the judge's):
+## the cornea bends what's seen through it (cornea_ior, the iris chamber_depth under it in UV: his own
+## eyes measured) over a dished iris (iris_concave, iris_gain x its dark map), the limbal ring (limbal, limbal_width of the iris);
+## and, where his model has Unreal's overlay meshes (the Studio's <build>_eyes.glb), the lids' shadow over
+## the eye (shade_*) with the shadow baked on the eyeball eased to lid_shadow_shell, and the tear line.
+const MH_EYE_DIALS := {
+	"eyes": [&"cornea_coat", &"cornea_roughness", &"sclera_roughness", &"lid_shadow", &"cornea_ior",
+			&"chamber_depth", &"limbal", &"limbal_width", &"iris_concave", &"iris_gain", &"sclera_wrap"],
+	"eyeshade": [&"shade_upper", &"shade_upper_reach", &"shade_lower", &"shade_lower_reach",
+			&"shade_corner", &"shade_corner_reach"],
+	"tearline": [&"tear_gloss", &"tear_roughness", &"tear_corner", &"tear_broken"],
+}
+
+
+static func _mh_wet() -> bool:
+	return float(mh_eye.get(&"wet", 1.0)) > 0.0
 
 
 ## A MetaHuman's piece with the Character Studio's material (#2108; body_skin.gdshaderinc's MetaHuman
@@ -1337,13 +1369,26 @@ func _mh_material(shape: String, base: StandardMaterial3D, data: Dictionary, dou
 	elif skin:
 		shader = MH_SKIN_DOUBLE_SHADER if double_sided else MH_SKIN_SHADER
 	elif shape == "eyes":
-		shader = MH_EYE_SHADER
+		shader = MH_EYE_SHADER if _mh_wet() else MH_EYE_ENGINE_SHADER
+	elif shape == "eyeshade":
+		shader = MH_EYESHADE_SHADER
+	elif shape == "tearline":
+		shader = MH_TEARLINE_SHADER
 	elif cuts.has(shape):
 		shader = MH_GROOM_SHADER
 	else:
 		return null
 	var m := ShaderMaterial.new()
 	m.shader = shader
+	if shape in PeopleBodies.MH_EYE_OVERLAYS:
+		# (#2127) His eyes' overlays: their own dials and his wounds, no texture. Drawn before the lashes
+		# and brows (blended too), the lids' shadow under the tears' shine.
+		m.set_shader_parameter(&"reduced_gore", Settings.reduced_gore)
+		m.set_shader_parameter(&"use_custom_pos", true)
+		for k: StringName in MH_EYE_DIALS[shape]:
+			m.set_shader_parameter(k, mh_eye[k])
+		m.render_priority = -2 if shape == "eyeshade" else -1
+		return m
 	m.set_shader_parameter(&"albedo_tex", base.albedo_texture)
 	m.set_shader_parameter(&"tint", base.albedo_color)
 	m.set_shader_parameter(&"uv_scale", base.uv1_scale.x)
@@ -1377,9 +1422,12 @@ func _mh_material(shape: String, base: StandardMaterial3D, data: Dictionary, dou
 					m.set_shader_parameter(StringName(k), maps[key])
 			m.set_shader_parameter(&"has_wrinkles", true)
 			_mh_wrinkled.append(m)
-	elif shader == MH_EYE_SHADER:
-		for k: StringName in mh_eye:
+	elif shape == "eyes":
+		for k: StringName in MH_EYE_DIALS.eyes:
 			m.set_shader_parameter(k, mh_eye[k])
+		if _mh_wet() and (data.shapes as Dictionary).has("eyeshade"):
+			# The shell shades the eye now, and stays with the lids as it turns: less baked on the eyeball.
+			m.set_shader_parameter(&"lid_shadow", mh_eye[&"lid_shadow_shell"])
 	elif shader == MH_GROOM_SHADER:
 		m.set_shader_parameter(&"groom_density", float(mh_groom_density.get(shape, 1.0)))
 		m.set_shader_parameter(&"groom_soften", float(mh_groom_soften.get(shape, 0.0)))
