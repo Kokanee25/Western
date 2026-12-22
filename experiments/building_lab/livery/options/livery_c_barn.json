@@ -1,0 +1,1036 @@
+{
+ "_doc": "C, the wagon yard: its hay barn, 24 x 50 ft across the back of the yard, eight open stalls under a shed on the yard side. Written by experiments/building_lab/livery/make_spec.py (#2189): edit it there.",
+ "format": 1,
+ "id": "livery_c_barn",
+ "identity": {
+  "owner": "Hiram Yount, livery man (docs/story/people.json `liveryman`)",
+  "trade": "livery, feed and boarding stable",
+  "means": "sixty dollars in a coffee tin and the last of the stable's price owed at the bank",
+  "age_and_repair": "raised by the man before him about 1879; sound, grey, nothing painted but the sign"
+ },
+ "lot": {
+  "at": [
+   0,
+   0,
+   0
+  ],
+  "facing": 0,
+  "width": 7.315,
+  "depth": 15.24,
+  "walk": false
+ },
+ "levels": {
+  "ground": {
+   "top": 0.185,
+   "dirt": true
+  },
+  "upper": {
+   "top": 3.329
+  },
+  "plate": 4.55,
+  "false_front": 0.0,
+  "roof_pitch": 30.0,
+  "roof_from": -0.4,
+  "roof_to": 15.64
+ },
+ "frame": {
+  "_doc": "A barn frame: full-height 7x7 posts on stones either side of the passage carry the loft's beams at 10 ft and the roof's purlins; outer walls studded at 24 in, sill to plate, boarded upright with battens. Roof 2x6 at 24 in on the plates and purlins.",
+  "stacked": true,
+  "_girts": "2x6s let into the studs outside, what upright boards are nailed to (livery_barn.gd)",
+  "girts": [
+   0.09,
+   1.4,
+   3.05,
+   4.6,
+   6.1,
+   7.4
+  ],
+  "foundation": {
+   "wood": "stone",
+   "thick": 0.3,
+   "bottom": -0.4,
+   "top": -0.08,
+   "piece": 1.5
+  },
+  "sill": {
+   "section": [
+    0.15,
+    0.1
+   ],
+   "wood": "framing"
+  },
+  "pier": {
+   "size": 0.4,
+   "wood": "stone"
+  },
+  "girder": {
+   "section": [
+    0.15,
+    0.1
+   ],
+   "wood": "framing",
+   "pier_every": 1.5
+  },
+  "joist": {
+   "section": [
+    0.05,
+    0.14
+   ],
+   "spacing": 0.61,
+   "wood": "framing"
+  },
+  "loft_joist": {
+   "section": [
+    0.076,
+    0.254
+   ],
+   "spacing": 0.61,
+   "wood": "framing"
+  },
+  "floor_board": {
+   "width": 0.25,
+   "thick": 0.025,
+   "wood": "floor"
+  },
+  "stud": {
+   "section": [
+    0.05,
+    0.1
+   ],
+   "spacing": 0.61,
+   "wood": "framing"
+  },
+  "plate": {
+   "height": 0.1
+  },
+  "ribbon": {
+   "section": [
+    0.05,
+    0.15
+   ]
+  },
+  "header": {
+   "height": 0.15
+  },
+  "post": {
+   "section": [
+    0.18,
+    0.18
+   ],
+   "wood": "framing"
+  },
+  "beam": {
+   "section": [
+    0.18,
+    0.26
+   ],
+   "wood": "framing"
+  },
+  "bracket": {
+   "reach": 0.3,
+   "thick": 0.08
+  },
+  "wall_post": {
+   "section": [
+    0.15,
+    0.1
+   ]
+  },
+  "rafters": {
+   "rafter": [
+    0.05,
+    0.15
+   ],
+   "spacing": 0.61,
+   "ridge": [
+    0.025,
+    0.19
+   ],
+   "collar": [
+    0.05,
+    0.1
+   ],
+   "collar_every": 3,
+   "collar_down": 0.25,
+   "eave": 0.35
+  },
+  "truss": {
+   "_doc": "unused; the builder's eave helpers read it",
+   "tie": [
+    0.05,
+    0.15
+   ],
+   "principal": [
+    0.0,
+    0.0
+   ],
+   "queen": [
+    0.0,
+    0.0
+   ],
+   "purlin": [
+    0.0,
+    0.0
+   ],
+   "rafter": [
+    0.05,
+    0.15
+   ],
+   "rafter_spacing": 0.61,
+   "at": [
+    0.0,
+    1.0
+   ],
+   "purlins": []
+  }
+ },
+ "girders": {
+  "runs": [
+   {
+    "z": 0.4,
+    "x": [
+     5.2816,
+     7.155
+    ]
+   },
+   {
+    "z": 1.6,
+    "x": [
+     5.2816,
+     7.155
+    ]
+   },
+   {
+    "z": 2.85,
+    "x": [
+     5.2816,
+     7.155
+    ]
+   }
+  ]
+ },
+ "floors": [
+  {
+   "id": "ground_feed",
+   "level": "ground",
+   "joists": "z",
+   "rect": [
+    5.282,
+    0.12,
+    7.195,
+    2.948
+   ],
+   "breaks": []
+  },
+  {
+   "id": "loft",
+   "level": "upper",
+   "joist": "loft_joist",
+   "joists": "x",
+   "rect": [
+    0.1,
+    0.1,
+    7.215,
+    15.14
+   ],
+   "breaks": [
+    2.1336,
+    5.182
+   ],
+   "openings": [
+    {
+     "id": "slot0_0",
+     "slot": true,
+     "rect": [
+      2.024,
+      0.2,
+      2.244,
+      0.42
+     ]
+    },
+    {
+     "id": "slot0_1",
+     "slot": true,
+     "rect": [
+      2.024,
+      2.938,
+      2.244,
+      3.158
+     ]
+    },
+    {
+     "id": "slot0_2",
+     "slot": true,
+     "rect": [
+      2.024,
+      5.986,
+      2.244,
+      6.206
+     ]
+    },
+    {
+     "id": "slot0_3",
+     "slot": true,
+     "rect": [
+      2.024,
+      9.034,
+      2.244,
+      9.254
+     ]
+    },
+    {
+     "id": "slot0_4",
+     "slot": true,
+     "rect": [
+      2.024,
+      12.082,
+      2.244,
+      12.302
+     ]
+    },
+    {
+     "id": "slot0_5",
+     "slot": true,
+     "rect": [
+      2.024,
+      14.82,
+      2.244,
+      15.04
+     ]
+    },
+    {
+     "id": "slot1_0",
+     "slot": true,
+     "rect": [
+      5.072,
+      0.2,
+      5.292,
+      0.42
+     ]
+    },
+    {
+     "id": "slot1_1",
+     "slot": true,
+     "rect": [
+      5.072,
+      2.938,
+      5.292,
+      3.158
+     ]
+    },
+    {
+     "id": "slot1_2",
+     "slot": true,
+     "rect": [
+      5.072,
+      5.986,
+      5.292,
+      6.206
+     ]
+    },
+    {
+     "id": "slot1_3",
+     "slot": true,
+     "rect": [
+      5.072,
+      9.034,
+      5.292,
+      9.254
+     ]
+    },
+    {
+     "id": "slot1_4",
+     "slot": true,
+     "rect": [
+      5.072,
+      12.082,
+      5.292,
+      12.302
+     ]
+    },
+    {
+     "id": "slot1_5",
+     "slot": true,
+     "rect": [
+      5.072,
+      14.82,
+      5.292,
+      15.04
+     ]
+    },
+    {
+     "id": "ladder_hole",
+     "rect": [
+      2.254,
+      2.498,
+      3.084,
+      3.398
+     ],
+     "leaves": 0
+    },
+    {
+     "id": "hay_hole",
+     "rect": [
+      3.058,
+      9.944,
+      4.258,
+      11.144
+     ],
+     "leaves": 0
+    }
+   ]
+  }
+ ],
+ "walls": [
+  {
+   "id": "front",
+   "line": [
+    [
+     0,
+     0
+    ],
+    [
+     7.315,
+     0
+    ]
+   ],
+   "out": "-z",
+   "top": "gable",
+   "outside": {
+    "siding": "vertical",
+    "wood": "weathered_pine",
+    "battens": true
+   },
+   "inside": [],
+   "ribbon": false,
+   "openings": [
+    {
+     "type": "door",
+     "level": "ground",
+     "at": 3.658,
+     "width": 2.75,
+     "height": 2.75,
+     "sill": -0.165,
+     "leaves": 2,
+     "leaf": "outward",
+     "thick": 0.05,
+     "header": 0.28,
+     "style": "batten"
+    },
+    {
+     "type": "door",
+     "level": "upper",
+     "at": 3.658,
+     "width": 1.22,
+     "height": 1.52,
+     "leaves": 2,
+     "leaf": "outward",
+     "header": 0.15,
+     "style": "batten",
+     "hay": true
+    }
+   ]
+  },
+  {
+   "id": "back",
+   "line": [
+    [
+     0,
+     15.24
+    ],
+    [
+     7.315,
+     15.24
+    ]
+   ],
+   "out": "+z",
+   "top": "gable",
+   "outside": {
+    "siding": "vertical",
+    "wood": "weathered_pine",
+    "battens": true
+   },
+   "inside": [],
+   "ribbon": false,
+   "openings": [
+    {
+     "type": "door",
+     "level": "ground",
+     "at": 3.658,
+     "width": 2.75,
+     "height": 2.75,
+     "sill": -0.165,
+     "leaves": 2,
+     "leaf": "outward",
+     "thick": 0.05,
+     "header": 0.28,
+     "style": "batten"
+    },
+    {
+     "type": "door",
+     "level": "upper",
+     "at": 3.658,
+     "width": 1.22,
+     "height": 1.52,
+     "leaves": 2,
+     "leaf": "outward",
+     "header": 0.15,
+     "style": "batten",
+     "hay": true
+    }
+   ]
+  },
+  {
+   "id": "west",
+   "line": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     15.24
+    ]
+   ],
+   "out": "-x",
+   "top": "plate",
+   "outside": {
+    "siding": "vertical",
+    "wood": "weathered_pine",
+    "battens": true
+   },
+   "inside": [],
+   "openings": [
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 4.572,
+     "width": 0.6,
+     "height": 0.45,
+     "sill": 2.0,
+     "lights": 1
+    },
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 7.62,
+     "width": 0.6,
+     "height": 0.45,
+     "sill": 2.0,
+     "lights": 1
+    },
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 10.668,
+     "width": 0.6,
+     "height": 0.45,
+     "sill": 2.0,
+     "lights": 1
+    },
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 13.716,
+     "width": 0.6,
+     "height": 0.45,
+     "sill": 2.0,
+     "lights": 1
+    },
+    {
+     "type": "door",
+     "level": "ground",
+     "at": 1.5,
+     "width": 1.2,
+     "height": 2.03,
+     "leaf": "inward",
+     "hinge": "start",
+     "style": "batten"
+    }
+   ]
+  },
+  {
+   "id": "east",
+   "line": [
+    [
+     7.315,
+     0
+    ],
+    [
+     7.315,
+     15.24
+    ]
+   ],
+   "out": "+x",
+   "top": "plate",
+   "outside": {
+    "siding": "vertical",
+    "wood": "weathered_pine",
+    "battens": true
+   },
+   "inside": [],
+   "openings": [
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 1.524,
+     "width": 0.6,
+     "height": 0.45,
+     "sill": 2.0,
+     "lights": 1
+    },
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 4.572,
+     "width": 0.6,
+     "height": 0.45,
+     "sill": 2.0,
+     "lights": 1
+    },
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 7.62,
+     "width": 0.6,
+     "height": 0.45,
+     "sill": 2.0,
+     "lights": 1
+    },
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 10.668,
+     "width": 0.6,
+     "height": 0.45,
+     "sill": 2.0,
+     "lights": 1
+    },
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 13.716,
+     "width": 0.6,
+     "height": 0.45,
+     "sill": 2.0,
+     "lights": 1
+    }
+   ]
+  },
+  {
+   "id": "feed_side",
+   "partition": true,
+   "level": "ground",
+   "line": [
+    [
+     5.342,
+     0.1
+    ],
+    [
+     5.342,
+     2.888
+    ]
+   ],
+   "gap": 0.02,
+   "inside": [
+    {
+     "side": "+",
+     "finish": "boards"
+    }
+   ],
+   "openings": [
+    {
+     "type": "door",
+     "level": "ground",
+     "at": 1.4,
+     "width": 1.1,
+     "height": 2.03,
+     "leaf": "inward",
+     "hinge": "start",
+     "style": "batten"
+    }
+   ]
+  },
+  {
+   "id": "feed_back",
+   "partition": true,
+   "level": "ground",
+   "line": [
+    [
+     5.342,
+     2.888
+    ],
+    [
+     7.215,
+     2.888
+    ]
+   ],
+   "gap": 0.02,
+   "inside": [
+    {
+     "side": "+",
+     "finish": "boards"
+    }
+   ],
+   "openings": []
+  }
+ ],
+ "stairs": [],
+ "fixtures": [],
+ "furniture": [],
+ "ladders": [
+  {
+   "id": "loft",
+   "inside": true,
+   "at": [
+    2.434,
+    2.948
+   ],
+   "face": "+x",
+   "from": 0.0,
+   "to": 3.329,
+   "width": 0.45
+  }
+ ],
+ "outbuildings": [
+  {
+   "id": "shed",
+   "kind": "open_lean_to",
+   "wall": "west",
+   "rect": [
+    -3.2,
+    0.1,
+    0.0,
+    15.14
+   ],
+   "high": 3.2,
+   "low": 2.35,
+   "posts": [
+    [
+     -3.1,
+     0.25
+    ],
+    [
+     -3.1,
+     3.198
+    ],
+    [
+     -3.1,
+     6.146
+    ],
+    [
+     -3.1,
+     9.094
+    ],
+    [
+     -3.1,
+     12.042
+    ],
+    [
+     -3.1,
+     14.99
+    ]
+   ]
+  }
+ ],
+ "front": {
+  "sign": "",
+  "sign_from": -2.0,
+  "sign_width": 6.4
+ },
+ "rooms": [
+  {
+   "id": "feed",
+   "level": "ground",
+   "rect": [
+    5.342,
+    0.1,
+    7.215,
+    2.888
+   ],
+   "use": "oats, corn, bran, the cutter"
+  },
+  {
+   "id": "passage",
+   "level": "ground",
+   "rect": [
+    0.1,
+    0.1,
+    5.182,
+    15.14
+   ],
+   "use": "the hire rigs under cover; saddle and hitch"
+  },
+  {
+   "id": "boxes",
+   "level": "ground",
+   "rect": [
+    5.182,
+    3.048,
+    7.215,
+    15.14
+   ],
+   "use": "3 box stalls"
+  },
+  {
+   "id": "loft",
+   "level": "upper",
+   "rect": [
+    0.1,
+    0.1,
+    7.215,
+    15.14
+   ],
+   "use": "hay; Wiley's bed at the west end"
+  }
+ ],
+ "lamps": {
+  "kit": []
+ },
+ "use_points": [
+  {
+   "id": "measure",
+   "use": "measure_feed",
+   "who": "liveryman",
+   "at": [
+    6.0416,
+    0.185,
+    1.4
+   ],
+   "look": [
+    7.3416,
+    1.4
+   ]
+  },
+  {
+   "id": "saddle",
+   "use": "saddle_horse",
+   "who": "liveryman",
+   "at": [
+    3.6575,
+    0.02,
+    6.096
+   ],
+   "look": [
+    3.6575,
+    0
+   ]
+  },
+  {
+   "id": "box",
+   "use": "tend_horse",
+   "who": "liveryman",
+   "at": [
+    6.115,
+    0.02,
+    4.548
+   ],
+   "look": [
+    7.315,
+    4.548
+   ]
+  },
+  {
+   "id": "bed",
+   "use": "sleep",
+   "who": "drifter",
+   "at": [
+    1.6,
+    3.329,
+    13.64
+   ],
+   "look": [
+    4,
+    13.64
+   ]
+  }
+ ],
+ "light": {
+  "fill": [
+   0.62,
+   0.6,
+   0.57
+  ],
+  "window_day": 9.0,
+  "day_fill": 0.2
+ },
+ "materials": {
+  "wear": {
+   "use": 1.0,
+   "dings": 0.0
+  },
+  "floor": "wood:int_floor",
+  "wall_boards": "int_boards",
+  "timber": "wood:int_timber",
+  "woodwork": "wood:int_timber",
+  "trim_outside": "weathered_pine",
+  "roof": "weathered_pine",
+  "rough": "framing",
+  "deck": "weathered_pine",
+  "finishes": {
+   "boards": {
+    "use": {
+     "entry": "rough_pine_batten",
+     "age": "old",
+     "role": "wall"
+    }
+   },
+   "rough": {
+    "use": {
+     "entry": "hewn_pine_log",
+     "age": "old",
+     "role": "wall"
+    }
+   },
+   "floor": {
+    "use": {
+     "entry": "floor_fir_worn",
+     "age": "old",
+     "role": "floor"
+    }
+   },
+   "framing": {
+    "use": {
+     "entry": "rough_pine_batten",
+     "age": "few",
+     "role": "wall"
+    }
+   }
+  },
+  "surfaces": [
+   [
+    "/siding/",
+    "boards"
+   ],
+   [
+    "/batten",
+    "boards"
+   ],
+   [
+    "roof/board",
+    "rough"
+   ],
+   [
+    "shed/",
+    "rough"
+   ],
+   [
+    "/door_",
+    "rough"
+   ],
+   [
+    "front/sign",
+    "-"
+   ],
+   [
+    "front/letters",
+    "-"
+   ],
+   [
+    "/trim_",
+    "rough"
+   ],
+   [
+    "front/corner",
+    "rough"
+   ],
+   [
+    "front/cap",
+    "rough"
+   ],
+   [
+    "front/cornice",
+    "rough"
+   ],
+   [
+    "stall/",
+    "rough"
+   ],
+   [
+    "/window_",
+    "rough"
+   ],
+   [
+    "floor/ground",
+    "floor"
+   ],
+   [
+    "floor/",
+    "framing"
+   ]
+  ]
+ },
+ "inside_finish": {},
+ "barn": {
+  "lines": [
+   2.1336,
+   5.182
+  ],
+  "posts": [
+   0.31,
+   3.048,
+   6.096,
+   9.144,
+   12.192,
+   14.93
+  ],
+  "post": 0.18,
+  "beam": [
+   0.18,
+   0.26
+  ],
+  "purlin": [
+   0.15,
+   0.2
+  ],
+  "stalls": [
+   {
+    "id": "box_a",
+    "side": "east",
+    "z": [
+     3.048,
+     6.096
+    ],
+    "kind": "box"
+   },
+   {
+    "id": "box_b",
+    "side": "east",
+    "z": [
+     6.096,
+     9.144
+    ],
+    "kind": "box"
+   },
+   {
+    "id": "box_c",
+    "side": "east",
+    "z": [
+     9.144,
+     12.192
+    ],
+    "kind": "box"
+   },
+   {
+    "id": "shed",
+    "side": "west_out",
+    "z": [
+     3.048,
+     15.14
+    ],
+    "kind": "standing",
+    "n": 8
+   }
+  ],
+  "hoist": {
+   "walls": [
+    "front"
+   ],
+   "x": 3.6575,
+   "y": 5.089
+  }
+ },
+ "sources": [
+  "experiments/building_lab/livery/README.md \"Research\""
+ ]
+}

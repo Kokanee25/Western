@@ -1,0 +1,2412 @@
+{
+ "_doc": "The livery's plan (#2189): written for layout A of experiments/building_lab/livery (the drive-through), in its own metres. The same props go into B or C whichever Sean picks: only `rect`, `at` and the windows move (experiments/building_lab/livery/README.md); re-place them from the picked spec in the next step, then re-run tools/props/building_plan.py livery.",
+ "id": "livery",
+ "title": "The livery and feed stable",
+ "issue": "#2189",
+ "chatgpt_setting": "The livery and feed stable, Main Street, a Colorado silver town, 1882: a board-and-batten barn raised in 1879 and never painted but for its sign, run by an old Army teamster with failing eyes and very little money. Everything is plain, bought cheap from a hardware catalogue or made on the place, and used every day by one man and nine horses. Closed kerosene lanterns only, never an open flame near the hay. Dust, straw, horsehair and leather oil on everything; nothing new, nothing broken past use.",
+ "identity": {
+  "keeper": "Hiram Yount, 56, ex-Army teamster (docs/story/people.json `liveryman`): his eyes are failing and he knows a horse by touch at dusk; he sleeps in the harness room",
+  "trade": "livery, feed and boarding stable: horses and a buggy for hire, a stall for a traveller's horse at a quarter, feed extra; hay and oats sold",
+  "grade": "poor and sound: the plainest building on Main Street, everything mended by him",
+  "built": "about 1879 (proposed); he bought it in the summer of 1880 from a man leaving for Leadville",
+  "now": 1882,
+  "canon": [
+   "Hiram came in the summer of 1880 and bought the livery (people.json).",
+   "Nine horses, two mules, harness and one buggy for hire; $60 in a coffee tin in the harness room; he owes the bank, and Stroud four shoes.",
+   "He sleeps on a cot in the harness room with the stove, the lantern and the ledger; his lamp is the last out but the saloon's.",
+   "Wiley Burdett sleeps in the loft for forty forkfuls a morning, and there is a back ladder; Sarge sleeps there too.",
+   "A stall's a quarter, feed's extra.",
+   "At a shot he shuts the barn's doors and stands inside them with a fork; at a fire he has the horses out first, a sack over each one's eyes.",
+   "Lot 17 has no walk: a dirt yard and barn doors at grade (config/valley.json)."
+  ],
+  "proposed": [
+   "The year it was built, and the numbers of stalls: 14 standing and 3 boxes in layout A (18 with B, 11 with C)."
+  ]
+ },
+ "building": {
+  "lot": "lot 17, `livery` in config/valley.json: world x -34.0 to -7.6 (26.4 m of front), 22 m deep of 38.1 to the rear lane; no walk; its east side on the North-South Street. Building x 0 is the lot's x 8.0 (world -26.0)",
+  "width_m": 9.754,
+  "depth_m": 21.946,
+  "storeys": "one and a hayloft, under a false front",
+  "notes": [
+   "Written for **layout A, the drive-through** (recommended); B and C are in `experiments/building_lab/livery/README.md`, and the prop list is the same for all three.",
+   "Why 32 by 72 ft: Colorado's own liveries on the fire-insurance maps run 25 to 39 ft wide and 70 to 99 deep [sanborn_silverton] [sanborn_georgetown]; two rows of 9 ft 6 in stalls (their mangers in them) [waring1877] and a 13 ft passage a wagon and team drive through make 32. The books' 7 or 8 ft passage [harney1870] is for leading horses, not driving rigs.",
+   "The front is the 1888 photograph's: board and batten, one centre doorway, a sash each side, the trade painted across the boards [grabill1888]; and Sean's own picture's (docs/concept/livery-fire-painted.png): two doors swung out, a hay door over them, a shed at the side, a rail corral.",
+   "**Where a man's horse is boarded, fed and saddled.** He rides in at the front doors (or leaves it at the rail) and Hiram takes the reins in the passage under the front lantern (building 4.9, 4.0). The horse is written in the board book by its stall's number. Saddle to the end of the rack in the harness room, bridle to the peg with the number, halter on. Water at the front trough first, then feed [fitz1881]: a four-quart measure of oats from the bin (about 3 to 4 lb, a third of a livery horse's day [stewart]) into the manger, and hay down the chute. He stands in west stall 1, the nearest the office; a hurt, dear or wild horse goes in the box stall beside it. In the morning he's led out, rubbed down, saddled at the same spot and brought to the rail. In the game each of those is a place a man or a horse goes (`use_points` `clerk`, `saddle`, `measure`, `mend`, `fork_w`, `fork_e`), so it happens when nobody watches.",
+   "**How they spook.** The game has the start of it: `Horse.shy(hard, from)`, used by the thunder in `try weather` (#1825). What the stable adds, for gameplay: each horse a nerve of its own (seeded; the mules' high, the hire string's middling, a boarder's unknown); a shot or a close clap inside about 60 m and every stalled horse throws up its head, pulls back on its halter (the block gives, then holds), swings its quarters and kicks: real blows on the stall's planks, which are members. A frightened neighbour raises the next horse's fear, a calm one or a man's hand and voice lowers it. A hard enough scare breaks a halter: a loose horse makes for the light, the nearest open door, so the shut doors Hiram runs for matter. Corral horses go to the rail farthest from the noise and mill. Heard from the street before it's seen. No period page read says what horses did at thunder or a shot; 'apt to be startled ... and throw up their heads' [fitz1881] and the fire chapter in Black Beauty [beauty1877] are what this rests on, the 60 m is a dial.",
+   "**Fire, and how it was guarded against in 1882** (#1129, #2037). The building is the worst risk on the street: seven tons of hay over a board floor. What the time did about it, all of it in this plan: closed lanterns only, lit outside the stable, hung on a hook that slides on a wire behind the stalls and never set down [farmapp1887] [hine1870] [slc1888]; no smoking inside; one stove, in the harness room behind a plank wall, on zinc and sand, its pipe into a brick flue and never bare through the loft or out of a wall [hine1870] [harney1870]; a cask of water and two pails at each pair of doors and two at the loft ladder's head; greasy harness rags in a lidded pail, carried out at night [hine1870]; ashes to a barrel in the yard [joliet1884]; the passage swept; horses in the boxes loose, those in stalls on a halter that slips. Doors at both ends, so there are two ways out. What a player can do about it: every one of these is a thing he can break, empty, knock down or ignore. A lantern shot off its hook over straw is a fire; the same lantern over the swept passage is a puddle that burns out.",
+   "**When it does burn:** the horses first, a blanket or a sack over each one's eyes [beauty1877]: a horse led blind and calmly goes, one dragged by a frightened man doesn't. The buggy and the wagon are run out of the shed. Every horse loose in the street is a fact the town carries on with.",
+   "**Its make-do version** (#2037, the day after it burns): a picket rope between two posts in the corral with the horses that lived, harness on the rail, oats from sacks under a wagon sheet, Hiram's cot under the buckboard, the rates chalked on a board. The same people, the same jobs, the same quarter. It needs only the Corral, `rope_coil`, `feed_sack`, `bedroll`, `buckboard` and the shared tent canvas.",
+   "**Water:** the front trough is there now. No pump or well is on the lot and no size for one was found; Harney's stables have a pump by the feed room. Proposed for the next step: Hiram fills the casks from the trough by pail, so an empty trough is an empty fire cask.",
+   "Lot dressing already in config/valley_street.json (hay bales, feed sacks, the trough) stays the street plan's: the next step moves what the building would stand on."
+  ],
+  "sources": [
+   "sanborn_georgetown",
+   "sanborn_silverton",
+   "sanborn_lake",
+   "grabill1888",
+   "benton1881",
+   "habs_plaza",
+   "habs_wy29",
+   "harney1870",
+   "waring1877",
+   "barnplans1881"
+  ]
+ },
+ "use": {
+  "office": {
+   "traffic": 0.4,
+   "smoking": 0.0,
+   "damp": 0.2,
+   "clean": 0.4,
+   "why": "a customer an hour, mud off the yard; he can't see the dust"
+  },
+  "harness_room": {
+   "traffic": 0.5,
+   "smoking": 0.2,
+   "damp": 0.3,
+   "clean": 0.5,
+   "why": "a man lives in it; oil and stove soot"
+  },
+  "feed_room": {
+   "traffic": 0.5,
+   "smoking": 0.0,
+   "damp": 0.1,
+   "clean": 0.3,
+   "why": "oat dust; swept against rats"
+  },
+  "passage": {
+   "traffic": 1.0,
+   "smoking": 0.0,
+   "damp": 0.5,
+   "clean": 0.3,
+   "why": "hooves and wheels all day, dirt floor, gouged posts"
+  },
+  "stalls_west": {
+   "traffic": 0.9,
+   "smoking": 0.0,
+   "damp": 0.9,
+   "clean": 0.2,
+   "why": "kicked, chewed and wet"
+  },
+  "stalls_east": {
+   "traffic": 0.9,
+   "smoking": 0.0,
+   "damp": 0.9,
+   "clean": 0.2,
+   "why": "as the west row"
+  },
+  "loft": {
+   "traffic": 0.3,
+   "smoking": 0.0,
+   "damp": 0.1,
+   "clean": 0.1,
+   "why": "hay dust on every timber"
+  },
+  "wagon_shed": {
+   "traffic": 0.4,
+   "smoking": 0.0,
+   "damp": 0.5,
+   "clean": 0.2,
+   "why": "open to the yard, axle grease"
+  }
+ },
+ "rooms": [
+  {
+   "id": "street_front",
+   "level": "yard",
+   "rect": [
+    -3.0,
+    -3.6,
+    12.75,
+    0.0
+   ],
+   "use": "the dirt before the doors: no walk, you step down into the mud. The rail, the trough and the bench are the street plan's or the game's already; only what the building adds is here",
+   "props": [
+    {
+     "id": "rail",
+     "part": "HitchingRail",
+     "job": "where a rider ties before he goes in (RideThere's rail, there now at the lot's x 13.2)",
+     "qty": 1,
+     "at": [
+      5.2,
+      -3.4
+     ]
+    },
+    {
+     "id": "trough",
+     "part": "WaterTrough",
+     "job": "water before feed: every horse in off the road stops here first (there now at the lot's x 17.5)",
+     "qty": 1,
+     "at": [
+      9.5,
+      -2.6
+     ],
+     "source": [
+      "fitz1881"
+     ]
+    },
+    {
+     "id": "bench",
+     "kit": "plank_bench",
+     "job": "Sarge and Hiram argue about mules on it; the barber's pipe at dusk",
+     "qty": 1,
+     "at": [
+      7.9,
+      -0.45
+     ],
+     "place": "under the east window, clear of the door's leaf",
+     "facing": 180
+    },
+    {
+     "id": "rope",
+     "kit": "rope_coil",
+     "job": "a coil of picket rope hung by the window, as in the 1888 photograph",
+     "qty": 1,
+     "at": [
+      9.4,
+      -0.1
+     ],
+     "place": "on a nail by the east window",
+     "facing": 180,
+     "source": [
+      "grabill1888"
+     ]
+    },
+    {
+     "id": "ash_barrel",
+     "kit": "barrel",
+     "job": "the stove's ashes go out here, wet down, never on the manure heap",
+     "qty": 1,
+     "at": [
+      11.6,
+      -0.6
+     ],
+     "place": "against the fence, 2 m clear of the boards",
+     "source": [
+      "joliet1884"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "office",
+   "level": "ground",
+   "rect": [
+    0.1,
+    0.1,
+    2.736,
+    3.498
+   ],
+   "use": "where a horse or a rig is hired and a boarder's horse is written down; a window on the street, a door to the passage. No stove: he does his books by the harness room's",
+   "windows": [
+    {
+     "wall": "front",
+     "at": 1.35,
+     "w": 0.76,
+     "h": 1.2,
+     "sill": 0.85
+    },
+    {
+     "wall": "west",
+     "at": 1.8,
+     "w": 0.76,
+     "h": 0.9,
+     "sill": 1.0
+    }
+   ],
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "west",
+     "at": 2.7,
+     "height": 1.7,
+     "energy": 1.1,
+     "reach": 5.0,
+     "lit": [
+      18,
+      22
+     ],
+     "shadows": false
+    }
+   ],
+   "props": [
+    {
+     "id": "desk",
+     "kit": "owner_desk",
+     "job": "the hire book, the board book and his spectacles that don't help",
+     "qty": 1,
+     "at": [
+      0.65,
+      1.9
+     ],
+     "place": "against the west wall under the window",
+     "facing": 90
+    },
+    {
+     "id": "desk_chair",
+     "kit": "chair",
+     "job": "his",
+     "qty": 1,
+     "at": [
+      1.35,
+      1.9
+     ],
+     "facing": 270
+    },
+    {
+     "id": "hire_book",
+     "kit": "ledger_book",
+     "job": "who has which horse, since when, and what's owed; his discharge folded in the back (people.json)",
+     "qty": 1,
+     "at": [
+      0.6,
+      1.75
+     ],
+     "place": "on the desk"
+    },
+    {
+     "id": "board_book",
+     "kit": "day_book",
+     "job": "a man's horse boarded: his name, the stall's number, the feed asked for",
+     "qty": 1,
+     "at": [
+      0.6,
+      2.15
+     ],
+     "place": "on the desk"
+    },
+    {
+     "id": "ink",
+     "kit": "ink_set",
+     "job": "for the books",
+     "qty": 1,
+     "at": [
+      0.5,
+      1.55
+     ],
+     "place": "on the desk"
+    },
+    {
+     "id": "rates",
+     "kit": "price_board",
+     "job": "the rates: saddle horse, horse and buggy, team and wagon, a stall a quarter, feed extra",
+     "qty": 1,
+     "at": [
+      2.68,
+      0.8
+     ],
+     "place": "on the partition by the door, read from the passage and the desk",
+     "facing": 270,
+     "source": [
+      "buffalo1887"
+     ],
+     "note": "The stall at a quarter with feed extra is canon (the livery man's own line). The hire rates are Buffalo, Wyoming's of 1887 (saddle horse $2-3 a day, horse and buggy $3, double rigs $4-7): no Colorado price was found. It needs its own lettering, not the undertaker's list: the import session's text, no new model."
+    },
+    {
+     "id": "print",
+     "kit": "mule_print",
+     "job": "his one picture",
+     "qty": 1,
+     "at": [
+      0.12,
+      0.7
+     ],
+     "place": "on the west wall",
+     "facing": 90
+    },
+    {
+     "id": "till",
+     "kit": "till_cash",
+     "job": "the day's quarters",
+     "qty": 1,
+     "at": [
+      0.6,
+      1.4
+     ],
+     "place": "in the desk's drawer"
+    },
+    {
+     "id": "waiting_bench",
+     "kit": "wall_bench",
+     "job": "a customer waits while his horse is caught",
+     "qty": 1,
+     "at": [
+      1.4,
+      3.2
+     ],
+     "place": "against the back wall",
+     "facing": 0
+    },
+    {
+     "id": "office_spittoon",
+     "kit": "spittoon",
+     "job": "for him, and for the men who wait",
+     "qty": 1,
+     "at": [
+      2.3,
+      3.1
+     ]
+    },
+    {
+     "id": "whips",
+     "kit": "whip_rack",
+     "job": "buggy whips hung by their butts, one goes out with each rig",
+     "size_cm": [
+      60,
+      8,
+      190
+     ],
+     "material": "pine board with turned pegs; four whips, rattan stocks covered in black braided thread, a silk snapper",
+     "finish": "board oiled dark, whips black",
+     "wear": "board greasy round the pegs; one whip mended with waxed thread, one snapper gone",
+     "qty": 1,
+     "at": [
+      1.4,
+      3.4
+     ],
+     "place": "on the back wall over the bench",
+     "facing": 0,
+     "source": [
+      "harney1870",
+      "luqueer1890"
+     ],
+     "class": "furniture",
+     "members": [
+      {
+       "id": "board",
+       "grain": "x",
+       "material": "pine"
+      },
+      {
+       "id": "whip_1",
+       "grain": "y",
+       "material": "rattan"
+      },
+      {
+       "id": "whip_2",
+       "grain": "y",
+       "material": "rattan"
+      },
+      {
+       "id": "whip_3",
+       "grain": "y",
+       "material": "rattan"
+      },
+      {
+       "id": "whip_4",
+       "grain": "y",
+       "material": "rattan"
+      }
+     ],
+     "note": "Harney hangs whips 'heavy end down'. A buggy whip's length isn't in a page read: 6 ft is proposed.",
+     "chatgpt": "Harney 1870: whips hang heavy end down in the harness room. No period page read gives its overall size: the size here is proportioned to a man's hand and use; find a dated catalogue cut and correct it, and say so in the README.",
+     "seen_from": "1 to 3 m"
+    }
+   ]
+  },
+  {
+   "id": "harness_room",
+   "level": "ground",
+   "rect": [
+    7.018,
+    0.1,
+    9.654,
+    6.546
+   ],
+   "use": "harness and saddles, the only fire in the building, and Hiram's cot: he sleeps with the lantern and the ledger where he hears every horse through one plank wall",
+   "windows": [
+    {
+     "wall": "front",
+     "at": 8.4,
+     "w": 0.76,
+     "h": 1.2,
+     "sill": 0.85
+    },
+    {
+     "wall": "east",
+     "at": 1.8,
+     "w": 0.76,
+     "h": 0.9,
+     "sill": 1.0
+    },
+    {
+     "wall": "east",
+     "at": 5.16,
+     "w": 0.76,
+     "h": 0.9,
+     "sill": 1.0
+    }
+   ],
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "east",
+     "at": 3.4,
+     "height": 1.7,
+     "energy": 1.2,
+     "reach": 5.5,
+     "lit": [
+      17,
+      24
+     ],
+     "shadows": true
+    }
+   ],
+   "props": [
+    {
+     "id": "stove",
+     "kit": "box_stove",
+     "job": "the building's one stove: coffee, harness oil warmed, winter",
+     "qty": 1,
+     "at": [
+      9.0,
+      3.5
+     ],
+     "place": "on a sheet of zinc in a sand box, 60 cm off the walls; its pipe into the brick flue",
+     "facing": 270,
+     "source": [
+      "harney1870",
+      "hine1870"
+     ],
+     "note": "The pipe goes into an 8 in brick flue up through the loft (Harney's man's room has one 'for protection against fire'), never bare through the hay, a wall or a window: Hine's 1870 agents' book condemns that 'unconditionally'. The flue is the spec's `chimneys`, in the next step. The kit's stove carries its own pipe to 3.2 m: cut to the flue."
+    },
+    {
+     "id": "coffeepot",
+     "kit": "coffeepot",
+     "job": "always on",
+     "qty": 1,
+     "at": [
+      9.0,
+      3.4
+     ],
+     "place": "on the stove"
+    },
+    {
+     "id": "cot",
+     "kit": "iron_cot",
+     "job": "where the hostler sleeps",
+     "qty": 1,
+     "at": [
+      9.1,
+      5.5
+     ],
+     "place": "along the east wall, its head to the back",
+     "facing": 0
+    },
+    {
+     "id": "cot_blanket",
+     "kit": "folded_blanket",
+     "job": "Army grey",
+     "qty": 1,
+     "at": [
+      9.1,
+      5.2
+     ],
+     "place": "on the cot"
+    },
+    {
+     "id": "trunk",
+     "kit": "travelling_trunk",
+     "job": "what he owns; the coffee tin with $60 behind it (people.json)",
+     "qty": 1,
+     "at": [
+      7.6,
+      6.2
+     ],
+     "place": "at the cot's foot against the back wall",
+     "facing": 0
+    },
+    {
+     "id": "coffee_tin",
+     "kit": "tin_cans",
+     "job": "the $60 is in one of these",
+     "qty": 1,
+     "at": [
+      7.35,
+      6.3
+     ],
+     "place": "on the trunk's shelf, behind the others"
+    },
+    {
+     "id": "coats",
+     "kit": "coat_pegs",
+     "job": "his coat, a boarder's slicker left behind",
+     "qty": 1,
+     "at": [
+      8.4,
+      6.5
+     ],
+     "place": "on the back wall",
+     "facing": 180
+    },
+    {
+     "id": "saddles",
+     "kit": "saddle_rack",
+     "job": "the hire saddles, and a boarder's on the end nearest the door",
+     "qty": 1,
+     "at": [
+      7.7,
+      1.5
+     ],
+     "place": "along the passage wall, by the door",
+     "facing": 0,
+     "source": [
+      "ward1878"
+     ]
+    },
+    {
+     "id": "harness",
+     "kit": "harness_rack",
+     "job": "a team's harness and a single one, hung to dry after a wet day",
+     "qty": 2,
+     "at": [
+      9.5,
+      1.0
+     ],
+     "place": "on the east wall either side of the window",
+     "facing": 270
+    },
+    {
+     "id": "bridles",
+     "kit": "bridle",
+     "job": "one a horse, each on its own peg with the stall's number",
+     "qty": 4,
+     "at": [
+      7.1,
+      3.6
+     ],
+     "place": "on the passage wall over the saddles",
+     "facing": 90
+    },
+    {
+     "id": "bench",
+     "kit": "plank_bench",
+     "job": "he mends here, by the east window, by touch",
+     "qty": 1,
+     "at": [
+      9.3,
+      2.0
+     ],
+     "place": "under the east window",
+     "facing": 270
+    },
+    {
+     "id": "oil",
+     "kit": "oil_can",
+     "job": "neat's-foot oil for the harness",
+     "qty": 1,
+     "at": [
+      9.4,
+      2.5
+     ],
+     "place": "on the bench"
+    },
+    {
+     "id": "rag_tin",
+     "kit": "tin_pail",
+     "job": "the greasy rags, lidded and carried out at night: they take fire by themselves",
+     "qty": 1,
+     "at": [
+      9.4,
+      2.9
+     ],
+     "place": "by the bench",
+     "source": [
+      "hine1870"
+     ]
+    },
+    {
+     "id": "his_lantern",
+     "kit": "iron_lantern",
+     "job": "filled here by day, lit here, carried out shut",
+     "qty": 1,
+     "at": [
+      7.2,
+      3.1
+     ],
+     "place": "on a hook by the door"
+    },
+    {
+     "id": "harness_horse",
+     "kit": "harness_horse",
+     "job": "a wooden horse to hang and oil a set of harness on",
+     "size_cm": [
+      120,
+      55,
+      115
+     ],
+     "material": "pine A-frame trestle with a padded top rail and iron hooks",
+     "finish": "bare, oiled black where harness hangs",
+     "wear": "years of oil and dressing: black and shiny on the rail, dusty at the feet, one foot shimmed",
+     "qty": 1,
+     "at": [
+      8.3,
+      4.3
+     ],
+     "place": "middle of the floor by the stove",
+     "facing": 90,
+     "source": [
+      "luqueer1890"
+     ],
+     "members": [
+      {
+       "id": "top_rail",
+       "grain": "x",
+       "material": "pine"
+      },
+      {
+       "id": "leg_fl",
+       "grain": "y",
+       "material": "pine"
+      },
+      {
+       "id": "leg_fr",
+       "grain": "y",
+       "material": "pine"
+      },
+      {
+       "id": "leg_bl",
+       "grain": "y",
+       "material": "pine"
+      },
+      {
+       "id": "leg_br",
+       "grain": "y",
+       "material": "pine"
+      },
+      {
+       "id": "tie_l",
+       "grain": "z",
+       "material": "pine"
+      },
+      {
+       "id": "tie_r",
+       "grain": "z",
+       "material": "pine"
+      }
+     ],
+     "chatgpt": "Luqueer 1890 sells a 'movable wooden harness horse, with hooks'. No period page read gives its overall size: the size here is proportioned to a man's hand and use; find a dated catalogue cut and correct it, and say so in the README.",
+     "seen_from": "0.5 to 4 m"
+    }
+   ]
+  },
+  {
+   "id": "feed_room",
+   "level": "ground",
+   "rect": [
+    7.018,
+    6.866,
+    9.654,
+    9.594
+   ],
+   "use": "oats, corn and bran behind a shut door: a loose horse in here founders itself. The measure hangs on the bin",
+   "windows": [],
+   "lamps": [],
+   "props": [
+    {
+     "id": "oat_bin",
+     "kit": "oat_bin",
+     "job": "holds the oats; three lids for oats, cracked corn and bran",
+     "size_cm": [
+      180,
+      75,
+      120
+     ],
+     "material": "1 in pine boards on 2x4 corner posts, sloped hinged lids, the seams lined with zinc",
+     "finish": "unpainted; zinc strips at the joints; iron strap hinges",
+     "wear": "lids dished and polished by forearms, rat-gnawed at one low corner and tinned over, oat dust in every seam",
+     "qty": 1,
+     "at": [
+      8.75,
+      9.15
+     ],
+     "place": "along the back wall",
+     "facing": 0,
+     "source": [
+      "farmconv1884",
+      "harney1870"
+     ],
+     "members": [
+      {
+       "id": "front",
+       "grain": "x",
+       "material": "pine"
+      },
+      {
+       "id": "back",
+       "grain": "x",
+       "material": "pine"
+      },
+      {
+       "id": "end_l",
+       "grain": "z",
+       "material": "pine"
+      },
+      {
+       "id": "end_r",
+       "grain": "z",
+       "material": "pine"
+      },
+      {
+       "id": "divider_1",
+       "grain": "z",
+       "material": "pine"
+      },
+      {
+       "id": "divider_2",
+       "grain": "z",
+       "material": "pine"
+      },
+      {
+       "id": "bottom",
+       "grain": "x",
+       "material": "pine"
+      },
+      {
+       "id": "lid_1",
+       "grain": "x",
+       "material": "pine"
+      },
+      {
+       "id": "lid_2",
+       "grain": "x",
+       "material": "pine"
+      },
+      {
+       "id": "lid_3",
+       "grain": "x",
+       "material": "pine"
+      },
+      {
+       "id": "hinges",
+       "grain": "none",
+       "material": "iron"
+      }
+     ],
+     "chatgpt": "Farm Conveniences 1884 p. 9: a plain grain box 'about four feet in height' with a hinged lid, and a small door about 1 ft from the bottom so the last grain is reached; Harney 1870: plank bins, joints protected by zinc. Length and depth are proposed.",
+     "seen_from": "0.5 to 3 m"
+    },
+    {
+     "id": "measure",
+     "kit": "feed_measure",
+     "job": "four quarts: about 3 to 4 lb of oats, one feed",
+     "size_cm": [
+      22,
+      22,
+      18
+     ],
+     "material": "bent ash hoop, pine bottom, iron rim band",
+     "finish": "bare, burnished",
+     "wear": "dark at the rim from hands, a split hoop laced with wire",
+     "qty": 2,
+     "at": [
+      8.3,
+      9.1
+     ],
+     "place": "on the bin's lid",
+     "source": [
+      "luqueer1890",
+      "stewart"
+     ],
+     "chatgpt": "Luqueer 1890 p. 127: feed measures of 1 and 4 quarts. Four dry quarts is 269 cubic inches: keep the inside volume to that.",
+     "seen_from": "0.3 to 2 m"
+    },
+    {
+     "id": "feed_cutter",
+     "kit": "feed_cutter",
+     "job": "cuts hay and straw to chaff for the mixed feed: a trough, a long knife on a lever",
+     "size_cm": [
+      125,
+      45,
+      100
+     ],
+     "material": "hardwood trough on four legs, a cast-iron mouth and a curved steel knife on a long lever",
+     "finish": "red paint worn to grey wood; knife bright at the edge",
+     "wear": "paint left only in the corners, chaff in the trough, the lever's grip polished",
+     "qty": 1,
+     "at": [
+      7.5,
+      8.6
+     ],
+     "place": "against the passage wall",
+     "facing": 90,
+     "source": [
+      "ames1893"
+     ],
+     "members": [
+      {
+       "id": "trough",
+       "grain": "x",
+       "material": "ash"
+      },
+      {
+       "id": "leg_fl",
+       "grain": "y",
+       "material": "ash"
+      },
+      {
+       "id": "leg_fr",
+       "grain": "y",
+       "material": "ash"
+      },
+      {
+       "id": "leg_bl",
+       "grain": "y",
+       "material": "ash"
+      },
+      {
+       "id": "leg_br",
+       "grain": "y",
+       "material": "ash"
+      },
+      {
+       "id": "mouth",
+       "grain": "none",
+       "material": "cast iron"
+      },
+      {
+       "id": "knife",
+       "grain": "none",
+       "material": "steel"
+      },
+      {
+       "id": "lever",
+       "grain": "x",
+       "material": "ash"
+      }
+     ],
+     "chatgpt": "Ames 1893 fig. 442, Rich's Improved Lever Feed-Cutter with the curved knife, held at both ends, four sizes. No period page read gives its overall size: the size here is proportioned to a man's hand and use; find a dated catalogue cut and correct it, and say so in the README.",
+     "seen_from": "0.5 to 3 m"
+    },
+    {
+     "id": "sheller",
+     "kit": "corn_sheller",
+     "job": "ear corn in at the top, a crank, a spiked wheel",
+     "size_cm": [
+      60,
+      45,
+      95
+     ],
+     "material": "a pine box on four legs with a cast-iron wheel, crank and hopper",
+     "finish": "green paint, black iron",
+     "wear": "paint rubbed off round the hopper, red cob dust below",
+     "qty": 1,
+     "at": [
+      7.35,
+      7.3
+     ],
+     "place": "in the front corner",
+     "facing": 90,
+     "source": [
+      "ames1893"
+     ],
+     "members": [
+      {
+       "id": "box",
+       "grain": "y",
+       "material": "pine"
+      },
+      {
+       "id": "leg_fl",
+       "grain": "y",
+       "material": "pine"
+      },
+      {
+       "id": "leg_fr",
+       "grain": "y",
+       "material": "pine"
+      },
+      {
+       "id": "leg_bl",
+       "grain": "y",
+       "material": "pine"
+      },
+      {
+       "id": "leg_br",
+       "grain": "y",
+       "material": "pine"
+      },
+      {
+       "id": "wheel",
+       "grain": "none",
+       "material": "cast iron"
+      },
+      {
+       "id": "crank",
+       "grain": "none",
+       "material": "iron"
+      }
+     ],
+     "chatgpt": "Ames 1893 figs. 404-407: hand corn shellers with one hopper and an outside balance wheel. No period page read gives its overall size: the size here is proportioned to a man's hand and use; find a dated catalogue cut and correct it, and say so in the README.",
+     "seen_from": "0.5 to 3 m"
+    },
+    {
+     "id": "sacks",
+     "kit": "feed_sack",
+     "job": "the week's oats off the freight, two cents a pound",
+     "qty": 5,
+     "at": [
+      9.2,
+      7.5
+     ],
+     "place": "stacked against the east wall"
+    },
+    {
+     "id": "grain",
+     "kit": "grain_sacks",
+     "job": "ear corn and bran",
+     "qty": 1,
+     "at": [
+      8.4,
+      7.2
+     ]
+    },
+    {
+     "id": "pails",
+     "kit": "zinc_pail",
+     "job": "a feed pail a man",
+     "qty": 2,
+     "at": [
+      7.4,
+      9.3
+     ]
+    },
+    {
+     "id": "feed_broom",
+     "kit": "broom",
+     "job": "spilt oats bring rats",
+     "qty": 1,
+     "at": [
+      7.15,
+      7.9
+     ],
+     "place": "by the door"
+    }
+   ]
+  },
+  {
+   "id": "passage",
+   "level": "ground",
+   "rect": [
+    2.896,
+    0.1,
+    6.858,
+    21.846
+   ],
+   "use": "13 ft wide and 72 long, doors at both ends: a rig drives in from Main Street and out to the yard. A man's horse is taken here, tied, unsaddled, rubbed down; and saddled again in the morning",
+   "windows": [],
+   "lamps": [
+    {
+     "kit": "iron_lantern",
+     "wall": "hang",
+     "at": 4.0,
+     "height": 2.45,
+     "energy": 1.3,
+     "reach": 7.0,
+     "lit": [
+      17,
+      24
+     ],
+     "shadows": true
+    },
+    {
+     "kit": "iron_lantern",
+     "wall": "hang",
+     "at": 14.0,
+     "height": 2.45,
+     "energy": 1.0,
+     "reach": 7.0,
+     "lit": [
+      17,
+      24
+     ],
+     "shadows": false
+    }
+   ],
+   "props": [
+    {
+     "id": "lantern_front",
+     "kit": "iron_lantern",
+     "job": "over the place where horses are saddled",
+     "qty": 1,
+     "at": [
+      4.877,
+      4.0
+     ],
+     "place": "on the wire's hook, 2.45 m up, 60 cm under the joists",
+     "source": [
+      "farmapp1887",
+      "hine1870"
+     ]
+    },
+    {
+     "id": "lantern_back",
+     "kit": "iron_lantern",
+     "job": "on the same wire, slid to the horse that needs him",
+     "qty": 1,
+     "at": [
+      4.877,
+      14.0
+     ],
+     "place": "on the wire's hook",
+     "source": [
+      "farmapp1887"
+     ]
+    },
+    {
+     "id": "lantern_hook",
+     "kit": "lantern_slide_hook",
+     "job": "the hook that runs on the wire behind the stalls, so a lantern is never set down in straw",
+     "size_cm": [
+      6,
+      4,
+      16
+     ],
+     "material": "wrought iron: an S hook with a grooved porcelain or iron runner at its top",
+     "finish": "black iron",
+     "wear": "runner worn bright, soot above",
+     "qty": 2,
+     "at": [
+      4.877,
+      4.1
+     ],
+     "place": "on the wire down the passage's middle",
+     "source": [
+      "farmapp1887"
+     ],
+     "chatgpt": "Farm Appliances 1887 p. 84: 'A wire running the whole length of the horse stable, at the rear of the stalls, and furnished with a sliding hook'. No period page read gives its overall size: the size here is proportioned to a man's hand and use; find a dated catalogue cut and correct it, and say so in the README.",
+     "seen_from": "1 to 6 m",
+     "note": "The wire itself is a 3 mm iron wire from front to back at 2.75 m: the builder's (a rope part), not a prop. A wide tin hood hangs over the front lantern, as the Plaza Stable's lamp has."
+    },
+    {
+     "id": "hood",
+     "kit": "lantern_hood",
+     "job": "a wide tin disc between the lantern and the loft's boards",
+     "size_cm": [
+      60,
+      60,
+      10
+     ],
+     "material": "tinned sheet iron, a rolled rim",
+     "finish": "tin gone grey",
+     "wear": "sooted black underneath, a kink in the rim",
+     "qty": 2,
+     "at": [
+      4.877,
+      4.0
+     ],
+     "place": "hung over each lantern",
+     "source": [
+      "habs_plaza"
+     ],
+     "chatgpt": "HABS CA-2735 photograph 12: an 'original oil lamp with fireproof hood', a wide sheet-metal disc with a toothed rim over a hanging lamp. Its diameter is scaled by eye: check against the photograph.",
+     "seen_from": "1 to 6 m",
+     "class": "counter-top"
+    },
+    {
+     "id": "cask_front",
+     "kit": "water_barrel",
+     "job": "fire water, kept full; nobody drinks from it",
+     "qty": 1,
+     "at": [
+      3.2,
+      0.6
+     ],
+     "place": "inside the front doors, west side",
+     "source": [
+      "hine1870"
+     ]
+    },
+    {
+     "id": "cask_back",
+     "kit": "water_barrel",
+     "job": "the same at the yard doors",
+     "qty": 1,
+     "at": [
+      6.55,
+      21.3
+     ],
+     "place": "inside the back doors",
+     "source": [
+      "hine1870"
+     ]
+    },
+    {
+     "id": "fire_pails",
+     "kit": "zinc_pail",
+     "job": "two a cask, hung over it, for fire only",
+     "qty": 4,
+     "at": [
+      3.05,
+      0.9
+     ],
+     "place": "on pegs over each cask",
+     "source": [
+      "hine1870"
+     ],
+     "note": "Water casks and pails are what the 1870 agents' book asks for; round-bottomed or red FIRE pails aren't in a page read, so the kit's zinc pail with FIRE lettered on it."
+    },
+    {
+     "id": "hay_fork",
+     "kit": "hay_fork",
+     "job": "pitches hay down the chutes and into the racks; Hiram stands inside the shut doors with one when there's shooting",
+     "size_cm": [
+      23,
+      14,
+      218
+     ],
+     "material": "three oval steel tines 14 in long, a strap ferrule, a 6 ft ash handle",
+     "finish": "bare ash, oiled; steel",
+     "wear": "handle grey and polished at the two grips, tines bright, one a little bent",
+     "qty": 3,
+     "at": [
+      6.75,
+      10.2
+     ],
+     "place": "in the tool rack on the passage post",
+     "facing": 270,
+     "source": [
+      "carolan1883"
+     ],
+     "members": [
+      {
+       "id": "handle",
+       "grain": "y",
+       "material": "ash"
+      },
+      {
+       "id": "head",
+       "grain": "none",
+       "material": "steel"
+      }
+     ],
+     "chatgpt": "Carolan 1883 pp. 293-294: hay forks, 3 tine, oval, strap ferrule, 13 to 16 in tines, 6 ft handles.",
+     "seen_from": "0.3 to 5 m (carried and used)",
+     "note": "Overall 218 cm = the 6 ft handle and a 14 in tine. A weapon as well: gameplay's to say."
+    },
+    {
+     "id": "manure_fork",
+     "kit": "manure_fork",
+     "job": "the forty forkfuls a morning that pay for Wiley's bed",
+     "size_cm": [
+      22,
+      18,
+      125
+     ],
+     "material": "five round steel tines, a strap ferrule, a D-handled ash shaft",
+     "finish": "bare ash; steel",
+     "wear": "caked dry at the shoulders, the D split and bound with rawhide",
+     "qty": 2,
+     "at": [
+      6.75,
+      10.6
+     ],
+     "place": "in the tool rack",
+     "facing": 270,
+     "source": [
+      "carolan1883"
+     ],
+     "members": [
+      {
+       "id": "handle",
+       "grain": "y",
+       "material": "ash"
+      },
+      {
+       "id": "grip",
+       "grain": "x",
+       "material": "ash"
+      },
+      {
+       "id": "head",
+       "grain": "none",
+       "material": "steel"
+      }
+     ],
+     "chatgpt": "Carolan 1883 p. 293: manure forks of 4 or 5 tines, long or D handle. Overall length proposed.",
+     "seen_from": "0.3 to 5 m"
+    },
+    {
+     "id": "barrow",
+     "kit": "stable_barrow",
+     "job": "takes the manure to the heap by the lane",
+     "size_cm": [
+      65,
+      150,
+      60
+     ],
+     "material": "a plank box bolted on two ash shafts, a wooden wheel with an iron tyre",
+     "finish": "unpainted",
+     "wear": "stained dark inside, straw stuck to it, the wheel's rim loose",
+     "qty": 1,
+     "at": [
+      6.2,
+      20.6
+     ],
+     "place": "by the back doors",
+     "facing": 0,
+     "source": [
+      "farmconv1884"
+     ],
+     "members": [
+      {
+       "id": "shaft_l",
+       "grain": "z",
+       "material": "ash"
+      },
+      {
+       "id": "shaft_r",
+       "grain": "z",
+       "material": "ash"
+      },
+      {
+       "id": "box_side_l",
+       "grain": "z",
+       "material": "pine"
+      },
+      {
+       "id": "box_side_r",
+       "grain": "z",
+       "material": "pine"
+      },
+      {
+       "id": "box_front",
+       "grain": "x",
+       "material": "pine"
+      },
+      {
+       "id": "bottom",
+       "grain": "z",
+       "material": "pine"
+      },
+      {
+       "id": "leg_l",
+       "grain": "y",
+       "material": "ash"
+      },
+      {
+       "id": "leg_r",
+       "grain": "y",
+       "material": "ash"
+      },
+      {
+       "id": "wheel",
+       "grain": "none",
+       "material": "oak with an iron tyre"
+      }
+     ],
+     "chatgpt": "Farm Conveniences 1884 p. 168, fig. 133: a fixed-sided box barrow bolted at every part. No period page read gives its overall size: the size here is proportioned to a man's hand and use; find a dated catalogue cut and correct it, and say so in the README.",
+     "seen_from": "0.5 to 10 m"
+    },
+    {
+     "id": "grooming_box",
+     "kit": "grooming_box",
+     "job": "a curry comb, a wood-backed brush, a hoof pick and a rag: every horse in is rubbed down",
+     "size_cm": [
+      42,
+      22,
+      24
+     ],
+     "material": "a pine carrying box; an 8-bar japanned iron curry comb; a wood-backed bristle brush; an iron hoof pick",
+     "finish": "bare pine, black japan",
+     "wear": "greasy, full of horse hair, the comb's japan worn to rust",
+     "qty": 2,
+     "at": [
+      3.1,
+      5.2
+     ],
+     "place": "on the box stall's ledge",
+     "facing": 90,
+     "source": [
+      "ward1878",
+      "carolan1883"
+     ],
+     "members": [
+      {
+       "id": "box",
+       "grain": "x",
+       "material": "pine"
+      },
+      {
+       "id": "comb",
+       "grain": "none",
+       "material": "iron"
+      },
+      {
+       "id": "brush",
+       "grain": "x",
+       "material": "beech and bristle"
+      },
+      {
+       "id": "pick",
+       "grain": "none",
+       "material": "iron"
+      }
+     ],
+     "chatgpt": "Ward 1878: horse brushes, wood back, large, 35 cents; Carolan 1883: curry combs, 8 bar, iron, japanned. The box is proposed.",
+     "seen_from": "0.3 to 2 m"
+    },
+    {
+     "id": "passage_broom",
+     "kit": "broom",
+     "job": "the passage swept to dirt: loose hay by a lantern is how barns go",
+     "qty": 1,
+     "at": [
+      3.0,
+      10.0
+     ]
+    },
+    {
+     "id": "droppings",
+     "kit": "horse_droppings",
+     "job": "horses",
+     "qty": 3,
+     "at": [
+      4.4,
+      11.0
+     ],
+     "place": "swept before noon, never by evening"
+    },
+    {
+     "id": "saw_horse",
+     "kit": "saw_horse",
+     "job": "the stall plank he's always about to mend",
+     "qty": 1,
+     "at": [
+      6.3,
+      18.6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stalls_west",
+   "level": "ground",
+   "rect": [
+    0.1,
+    3.658,
+    2.896,
+    21.846
+   ],
+   "use": "a box stall by the office for the horse that's hurt, dear or wild; eight standing stalls 5 ft wide; the end box. A boarder's horse goes in standing stall 1, the nearest the office. Mangers, stall sides and plank floors are the building's",
+   "windows": [
+    {
+     "wall": "west",
+     "at": 5.18,
+     "w": 0.6,
+     "h": 0.45,
+     "sill": 2.0
+    },
+    {
+     "wall": "west",
+     "at": 8.23,
+     "w": 0.6,
+     "h": 0.45,
+     "sill": 2.0
+    },
+    {
+     "wall": "west",
+     "at": 11.28,
+     "w": 0.6,
+     "h": 0.45,
+     "sill": 2.0
+    },
+    {
+     "wall": "west",
+     "at": 14.33,
+     "w": 0.6,
+     "h": 0.45,
+     "sill": 2.0
+    },
+    {
+     "wall": "west",
+     "at": 17.37,
+     "w": 0.6,
+     "h": 0.45,
+     "sill": 2.0
+    },
+    {
+     "wall": "west",
+     "at": 20.4,
+     "w": 0.6,
+     "h": 0.45,
+     "sill": 2.0
+    }
+   ],
+   "lamps": [],
+   "props": [
+    {
+     "id": "horses",
+     "part": "Horse",
+     "job": "four of his nine, tied by the halter; the sheriff's bay in the end stall besides, while canon has it there",
+     "qty": 4,
+     "at": [
+      1.95,
+      9.9
+     ],
+     "note": "The Horse part is one bay: a second coat and a mule are wanted before eleven stand in a row (his two mules have no model yet). Not ChatGPT's: the horse's own pipeline."
+    },
+    {
+     "id": "halter",
+     "kit": "rope_halter",
+     "job": "what a stalled horse wears, its rope through the manger with a wood block on the end",
+     "size_cm": [
+      24,
+      30,
+      42
+     ],
+     "material": "0.5 in manila rope, spliced, a turned maple block",
+     "finish": "bare",
+     "wear": "stiff, chewed at the end",
+     "qty": 8,
+     "at": [
+      0.7,
+      9.9
+     ],
+     "place": "on each horse, or on the stall's hook",
+     "source": [
+      "luqueer1890",
+      "farmapp1887"
+     ],
+     "members": [
+      {
+       "id": "rope",
+       "grain": "none",
+       "material": "manila"
+      },
+      {
+       "id": "block",
+       "grain": "x",
+       "material": "maple"
+      }
+     ],
+     "chatgpt": "Luqueer 1890: rope halters; Farm Appliances 1887 p. 8: the halter runs through a hole in the manger to a wooden block that takes up the slack. Sized to a 15-hand horse's head.",
+     "seen_from": "0.5 to 5 m",
+     "note": "The block is what a horse pulls against when it spooks: it gives, then holds."
+    },
+    {
+     "id": "harness_hooks",
+     "kit": "harness_hook",
+     "job": "on every heel post: this horse's bridle, collar or halter",
+     "size_cm": [
+      4,
+      12,
+      15
+     ],
+     "material": "cast iron, a double hook on a plate with two screws",
+     "finish": "black japan",
+     "wear": "japan gone where straps ride",
+     "qty": 14,
+     "at": [
+      2.85,
+      8.2
+     ],
+     "place": "on each heel post, 1.5 m up",
+     "facing": 90,
+     "source": [
+      "carolan1883",
+      "habs_plaza"
+     ],
+     "chatgpt": "Carolan 1883: japanned iron harness hooks, 5.5 and 6 in long; the Plaza Stable hangs harness on its stall posts.",
+     "seen_from": "0.3 to 4 m"
+    },
+    {
+     "id": "bedding",
+     "kit": "straw_pile",
+     "job": "straw under each horse",
+     "qty": 9,
+     "at": [
+      1.7,
+      9.9
+     ],
+     "place": "one a stall"
+    },
+    {
+     "id": "stall_dung",
+     "kit": "horse_droppings",
+     "job": "until the morning's forkfuls",
+     "qty": 4,
+     "at": [
+      2.5,
+      12.2
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stalls_east",
+   "level": "ground",
+   "rect": [
+    6.858,
+    9.754,
+    9.654,
+    21.846
+   ],
+   "use": "six standing stalls and the east end box: his hire horses and the two mules",
+   "windows": [
+    {
+     "wall": "east",
+     "at": 11.28,
+     "w": 0.6,
+     "h": 0.45,
+     "sill": 2.0
+    },
+    {
+     "wall": "east",
+     "at": 14.33,
+     "w": 0.6,
+     "h": 0.45,
+     "sill": 2.0
+    },
+    {
+     "wall": "east",
+     "at": 17.37,
+     "w": 0.6,
+     "h": 0.45,
+     "sill": 2.0
+    },
+    {
+     "wall": "east",
+     "at": 20.4,
+     "w": 0.6,
+     "h": 0.45,
+     "sill": 2.0
+    }
+   ],
+   "lamps": [],
+   "props": [
+    {
+     "id": "hire_horses",
+     "part": "Horse",
+     "job": "the hire string: three of the nine",
+     "qty": 3,
+     "at": [
+      7.8,
+      12.0
+     ]
+    },
+    {
+     "id": "bedding_e",
+     "kit": "straw_pile",
+     "job": "straw under each",
+     "qty": 7,
+     "at": [
+      8.0,
+      12.0
+     ],
+     "place": "one a stall"
+    },
+    {
+     "id": "salt_box",
+     "kit": "salt_box",
+     "job": "a lump of salt where the mules can reach it",
+     "size_cm": [
+      28,
+      18,
+      30
+     ],
+     "material": "pine boards, a sloped lid on leather hinges",
+     "finish": "bare",
+     "wear": "licked smooth and pale along its lip",
+     "qty": 1,
+     "at": [
+      9.5,
+      18.2
+     ],
+     "place": "on the wall by the end box",
+     "facing": 270,
+     "source": [
+      "farmapp1887"
+     ],
+     "members": [
+      {
+       "id": "back",
+       "grain": "y",
+       "material": "pine"
+      },
+      {
+       "id": "front",
+       "grain": "x",
+       "material": "pine"
+      },
+      {
+       "id": "side_l",
+       "grain": "y",
+       "material": "pine"
+      },
+      {
+       "id": "side_r",
+       "grain": "y",
+       "material": "pine"
+      },
+      {
+       "id": "lid",
+       "grain": "x",
+       "material": "pine"
+      }
+     ],
+     "chatgpt": "Farm Appliances 1887 fig. 83: a salt box for the stable. No period page read gives its overall size: the size here is proportioned to a man's hand and use; find a dated catalogue cut and correct it, and say so in the README.",
+     "seen_from": "0.5 to 3 m"
+    },
+    {
+     "id": "blankets",
+     "kit": "horse_blanket",
+     "job": "thrown over a sweated horse; also what goes over its eyes in a fire",
+     "size_cm": [
+      75,
+      45,
+      12
+     ],
+     "material": "wool plaid, folded in four, one buckle strap",
+     "finish": "brown and grey plaid",
+     "wear": "hair all over it, one corner chewed",
+     "qty": 3,
+     "at": [
+      6.95,
+      9.9
+     ],
+     "place": "over the stall sides by the feed room",
+     "facing": 0,
+     "source": [
+      "ward1878",
+      "beauty1877"
+     ],
+     "chatgpt": "Ward 1878 no. 1615: 'Horse Blankets, plaid, 1 buckle' 96 cents. Folded size proposed; a second mesh hung over a rail is welcome.",
+     "seen_from": "0.5 to 5 m",
+     "breaks": "cloth: a loose soft prop; burns fast"
+    }
+   ]
+  },
+  {
+   "id": "loft",
+   "level": "upper",
+   "rect": [
+    0.1,
+    0.1,
+    9.654,
+    21.846
+   ],
+   "use": "the hay: about 7 tons a side aisle if it were stuffed full, 7 in all as drawn, the middle kept clear from the hay door to the back. Chutes over the mangers. Wiley's bed at the back by the ladder down; Sarge's wherever he fell",
+   "windows": [
+    {
+     "wall": "front",
+     "at": 1.6,
+     "w": 0.6,
+     "h": 0.6,
+     "sill": 1.0
+    },
+    {
+     "wall": "front",
+     "at": 8.15,
+     "w": 0.6,
+     "h": 0.6,
+     "sill": 1.0
+    }
+   ],
+   "lamps": [],
+   "props": [
+    {
+     "id": "mow",
+     "kit": "hay_mow",
+     "job": "loose hay in the mow: what the horses eat and what a fire wants",
+     "size_cm": [
+      300,
+      260,
+      170
+     ],
+     "material": "loose cured meadow hay, a rounded heap cut to a face on one side",
+     "finish": "green-grey outside, greener in the cut face",
+     "wear": "dusty and bleached on top, a man's hollow in one",
+     "qty": 8,
+     "at": [
+      1.5,
+      8.0
+     ],
+     "place": "down both sides, clear of the chutes and of the flue by 1 m",
+     "source": [
+      "fisher1880",
+      "kidder"
+     ],
+     "class": "large",
+     "chatgpt": "Fisher 1880: a ton of settled hay is about 500 cubic feet. A heap that tiles beside another, one flat back, a cut face at the front; alpha cards only for the loose fringe. Two shapes if the budget allows.",
+     "seen_from": "0.5 to 20 m (and from the street through the hay door)",
+     "breaks": "solid and soft: a man sinks in and it hides him; burns at once and hot",
+     "note": "Eight at 13 m3 is about 104 m3 = 7 tons: 132 lb a day for eleven animals, about three and a half months at the 12 lb each the books give."
+    },
+    {
+     "id": "bales",
+     "kit": "hay_bale",
+     "job": "the baled hay the freight brought, for the hire wagons",
+     "qty": 6,
+     "at": [
+      4.9,
+      3.2
+     ],
+     "place": "by the hay door"
+    },
+    {
+     "id": "hay_knife",
+     "kit": "hay_knife",
+     "job": "saws a face down through packed hay",
+     "size_cm": [
+      18,
+      6,
+      95
+     ],
+     "material": "a serrated steel blade with two wooden grips",
+     "finish": "bright steel, bare grips",
+     "wear": "rust at the root, grips dark",
+     "qty": 1,
+     "at": [
+      2.6,
+      11.0
+     ],
+     "place": "stuck in the cut face",
+     "source": [
+      "carolan1883"
+     ],
+     "members": [
+      {
+       "id": "blade",
+       "grain": "none",
+       "material": "steel"
+      },
+      {
+       "id": "grip_top",
+       "grain": "x",
+       "material": "ash"
+      },
+      {
+       "id": "grip_side",
+       "grain": "x",
+       "material": "ash"
+      }
+     ],
+     "chatgpt": "Carolan 1883 p. 294: the 'Lightning' hay knife. No period page read gives its overall size: the size here is proportioned to a man's hand and use; find a dated catalogue cut and correct it, and say so in the README.",
+     "seen_from": "0.5 to 4 m"
+    },
+    {
+     "id": "tackle",
+     "kit": "hay_tackle",
+     "job": "the hay beam's block, fall and hook: a bale or a slung load up from a wagon in the street",
+     "size_cm": [
+      28,
+      20,
+      140
+     ],
+     "material": "two double wood-shell blocks with iron straps, 0.75 in manila fall, an iron hook",
+     "finish": "bare ash shells, black iron",
+     "wear": "shells grey and split at one cheek, rope furred, hook polished",
+     "qty": 2,
+     "at": [
+      4.877,
+      0.15
+     ],
+     "place": "on the beam's eye outside each hay door, drawn up",
+     "source": [
+      "harney1870",
+      "ames1893"
+     ],
+     "members": [
+      {
+       "id": "upper_block",
+       "grain": "y",
+       "material": "ash"
+      },
+      {
+       "id": "lower_block",
+       "grain": "y",
+       "material": "ash"
+      },
+      {
+       "id": "hook",
+       "grain": "none",
+       "material": "iron"
+      },
+      {
+       "id": "fall",
+       "grain": "none",
+       "material": "manila"
+      }
+     ],
+     "chatgpt": "Harney 1870: a loft door 'with a heavy crane over it, to be used for hoisting feed from wagons outside', a 'tackle and fall'; Ames 1893 sells a grapple for baled hay. Give the closed-up set (blocks 60 cm apart); the game draws the long rope itself. No period page read gives its overall size: the size here is proportioned to a man's hand and use; find a dated catalogue cut and correct it, and say so in the README.",
+     "seen_from": "1 to 25 m (the street)",
+     "class": "furniture",
+     "note": "The kit's `trap_hoist` is a wall jib on an oak post (the saloon's); its iron block isn't sold separately, so this is the beam's own."
+    },
+    {
+     "id": "wileys_bed",
+     "kit": "bedroll",
+     "job": "Wiley Burdett's: by the back hay door, where he can see who rides in at night",
+     "qty": 1,
+     "at": [
+      1.8,
+      20.3
+     ],
+     "place": "flat by the back wall"
+    },
+    {
+     "id": "sarges_bed",
+     "kit": "bedroll",
+     "job": "Sarge's",
+     "qty": 1,
+     "at": [
+      7.6,
+      16.0
+     ]
+    },
+    {
+     "id": "wileys_box",
+     "kit": "crate",
+     "job": "his bench and his table",
+     "qty": 1,
+     "at": [
+      2.6,
+      20.6
+     ]
+    },
+    {
+     "id": "loft_pails",
+     "kit": "zinc_pail",
+     "job": "full; Hiram counts them",
+     "qty": 2,
+     "at": [
+      4.1,
+      4.6
+     ],
+     "place": "at the ladder's head",
+     "source": [
+      "hine1870"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wagon_shed",
+   "level": "yard",
+   "rect": [
+    -4.0,
+    9.4,
+    0.0,
+    21.6
+   ],
+   "use": "an open lean-to down the west side: the buggy for hire, the buckboard, and wheels waiting for the wagonwright next door but one",
+   "lamps": [],
+   "props": [
+    {
+     "id": "buggy",
+     "kit": "piano_box_buggy",
+     "job": "the one buggy for hire: a man courting, the doctor when his own is broken",
+     "size_cm": [
+      165,
+      250,
+      205
+     ],
+     "material": "a piano-box body 24 x 52 in and 8 in deep on side bars, four hickory wheels 38 in in front and 42 behind with steel tyres, a leather three-bow top folded back, ash shafts",
+     "finish": "body black, gear dark green with a thin line, leather black",
+     "wear": "varnish crazed and chalky, green gone at the hubs, a patched seat, mud to the axles; the top's leather cracked at the folds",
+     "qty": 1,
+     "at": [
+      -2.0,
+      12.4
+     ],
+     "place": "backed in, its shafts to the yard",
+     "facing": 270,
+     "source": [
+      "muncie1890"
+     ],
+     "class": "large",
+     "members": [
+      {
+       "id": "body",
+       "grain": "z",
+       "material": "poplar"
+      },
+      {
+       "id": "seat",
+       "grain": "x",
+       "material": "poplar and leather"
+      },
+      {
+       "id": "top",
+       "grain": "none",
+       "material": "leather on ash bows"
+      },
+      {
+       "id": "dash",
+       "grain": "none",
+       "material": "leather on iron"
+      },
+      {
+       "id": "side_bar_l",
+       "grain": "z",
+       "material": "ash"
+      },
+      {
+       "id": "side_bar_r",
+       "grain": "z",
+       "material": "ash"
+      },
+      {
+       "id": "axle_front",
+       "grain": "x",
+       "material": "ash and steel"
+      },
+      {
+       "id": "axle_rear",
+       "grain": "x",
+       "material": "ash and steel"
+      },
+      {
+       "id": "wheel_fl",
+       "grain": "none",
+       "material": "hickory with a steel tyre"
+      },
+      {
+       "id": "wheel_fr",
+       "grain": "none",
+       "material": "hickory with a steel tyre"
+      },
+      {
+       "id": "wheel_rl",
+       "grain": "none",
+       "material": "hickory with a steel tyre"
+      },
+      {
+       "id": "wheel_rr",
+       "grain": "none",
+       "material": "hickory with a steel tyre"
+      },
+      {
+       "id": "shaft_l",
+       "grain": "z",
+       "material": "ash"
+      },
+      {
+       "id": "shaft_r",
+       "grain": "z",
+       "material": "ash"
+      },
+      {
+       "id": "springs",
+       "grain": "none",
+       "material": "steel"
+      }
+     ],
+     "chatgpt": "Muncie 1890: piano box body 24 x 52 in, 8 in deep; wheels 38 and 42 in; track 4 ft 8 in (142 cm); three-bow top; black body. Size here is without the shafts; shaft length wasn't in the page: about 6.5 ft, check it. Wheels turn on their axles: each wheel's origin at its hub.",
+     "seen_from": "0.5 to 40 m"
+    },
+    {
+     "id": "buckboard",
+     "kit": "buckboard",
+     "job": "the other rig; Hiram's own errands",
+     "qty": 1,
+     "at": [
+      -2.0,
+      16.2
+     ],
+     "facing": 270
+    },
+    {
+     "id": "spare_wheel",
+     "kit": "wagon_wheel",
+     "job": "a customer's",
+     "qty": 1,
+     "at": [
+      -0.3,
+      19.6
+     ],
+     "place": "leant on the barn wall"
+    },
+    {
+     "id": "broken_wheel",
+     "kit": "broken_wagon_wheel",
+     "job": "waiting for the wagonwright",
+     "qty": 1,
+     "at": [
+      -0.3,
+      20.6
+     ],
+     "place": "leant on the barn wall"
+    },
+    {
+     "id": "jack",
+     "kit": "wagon_jack",
+     "job": "lifts an axle to grease the hub",
+     "size_cm": [
+      14,
+      75,
+      75
+     ],
+     "material": "an oak post, a lever and a bearing piece, one iron pin",
+     "finish": "bare, axle grease",
+     "wear": "black with grease at the head, the lever's end battered",
+     "qty": 1,
+     "at": [
+      -0.6,
+      14.4
+     ],
+     "place": "by the wall",
+     "facing": 0,
+     "source": [
+      "farmapp1887",
+      "luqueer1890"
+     ],
+     "members": [
+      {
+       "id": "post",
+       "grain": "y",
+       "material": "oak"
+      },
+      {
+       "id": "lever",
+       "grain": "z",
+       "material": "oak"
+      },
+      {
+       "id": "bearing",
+       "grain": "y",
+       "material": "oak"
+      },
+      {
+       "id": "pin",
+       "grain": "none",
+       "material": "iron"
+      }
+     ],
+     "chatgpt": "Farm Appliances 1887 pp. 40-41, figs. 39-40: a home-made jack 2.5 ft long, the lever 1 in stuff, the post and bearing piece 2.5 x 2.5 in, slotted, one pin.",
+     "seen_from": "0.5 to 5 m"
+    },
+    {
+     "id": "shed_tools",
+     "kit": "tool_rack",
+     "job": "wrenches and a drawknife: small mending only",
+     "qty": 1,
+     "at": [
+      -0.1,
+      17.8
+     ],
+     "place": "on the barn wall",
+     "facing": 270
+    },
+    {
+     "id": "grease",
+     "kit": "nail_keg",
+     "job": "axle grease in a keg",
+     "qty": 1,
+     "at": [
+      -0.5,
+      15.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "corral",
+   "level": "yard",
+   "rect": [
+    10.6,
+    7.0,
+    18.2,
+    31.0
+   ],
+   "use": "25 x 79 ft along the North-South Street: the horses not hired by noon, and any the sheriff's or a rider leaves out",
+   "lamps": [],
+   "props": [
+    {
+     "id": "rails",
+     "part": "Corral",
+     "job": "three rails on posts, a gate to the front yard",
+     "qty": 1,
+     "at": [
+      10.6,
+      7.0
+     ],
+     "source": [
+      "sanborn_lake"
+     ]
+    },
+    {
+     "id": "corral_trough",
+     "part": "WaterTrough",
+     "job": "filled from the front trough's water, by pail",
+     "qty": 1,
+     "at": [
+      11.4,
+      9.0
+     ]
+    },
+    {
+     "id": "loose",
+     "part": "Horse",
+     "job": "two of the nine standing nose to tail; they bolt to the far rail at a shot",
+     "qty": 2,
+     "at": [
+      14.4,
+      18.0
+     ]
+    },
+    {
+     "id": "corral_hay",
+     "kit": "hay_bale",
+     "job": "broken open along the rail at evening",
+     "qty": 2,
+     "at": [
+      17.6,
+      14.0
+     ]
+    }
+   ]
+  }
+ ],
+ "lighting": {
+  "sections": [
+   {
+    "title": "By day: every source",
+    "body": [
+     "**The two pairs of barn doors** are the building's light: 3.35 x 2.75 m at each end of a 22 m passage. The front faces north, so it gives an even, cool light all day and no sun but early and late in high summer; the yard doors face south and put a long patch of sun on the passage floor from mid-morning to mid-afternoon, dust standing in it. Looking in from Main Street you see straight through to the bright yard, the horses' rumps dark against it: the picture this layout is for.",
+     "**The hay doors** (1.37 x 1.83 m) light the loft the same way: north light on the front bay, sun from the south one across the hay. Shut, the loft is dark but for two 60 cm sashes and the cracks between the boards.",
+     "**The stall windows**, one small pane high over every second manger, 60 x 45 cm, sill at 2.0 m: a row of small bright squares and light on the horses' heads. The east row has the morning, the west row the evening through the open shed.",
+     "**The office and harness room** have a sash to the street and sashes to the side: the brightest small rooms; the feed room has no window and is lit through its door only (nobody puts a light in there).",
+     "**The chutes** drop thin light from the loft into the mangers when a hay door is open."
+    ]
+   },
+   {
+    "title": "By night: every source",
+    "body": [
+     "**Two closed lanterns on the passage wire**, hung 2.45 m up on hooks that slide: one over the saddling place (z 4.0, shadowed), one far down the row (z 14.0, no shadow). Lit 17 to 24. Pools with dark between: the far stalls are eyes and shifting weight. The wire is the light's rule: the lantern goes to the horse, along the middle, never into a stall.",
+     "**The harness room's reflector lamp** (shadowed), 17 to 24 and by canon the last on the street but the saloon's: its window on Main Street is the sign that Hiram is up. The stove's door gives a low red to the floor when it's lit.",
+     "**The office's reflector lamp**, 18 to 22, no shadow: a second lit window at the front, out when he goes to his cot.",
+     "**Nothing in the loft, ever**, nor in the feed room: a light seen in the loft at night is Wiley being a fool or a fire, and either should bring Hiram.",
+     "**Outside:** the carried lantern at the trough or the corral; the moon through the hay door. Nothing hangs in the wagon shed.",
+     "**The shadow rule** (the barber plan's audit, rule 5): two shadowed lamps, the saddling lantern's and the harness room's, never both in one view but through the harness room's open door.",
+     "**After midnight:** all out but the harness room's stove. One lantern stays trimmed low on its hook by his cot."
+    ]
+   },
+   {
+    "title": "What it costs",
+    "body": [
+     "Four lamps lit at once, two with shadows, against the hotel's five shadowed: under the shared rig's count. The lanterns are `iron_lantern` (GlassProp: swings, falls whole if the hook goes, breaks and spills burning oil), so the fire risk is the light itself, not a script."
+    ]
+   }
+  ]
+ },
+ "quirks": [
+  {
+   "name": "The hook that sticks",
+   "room": "passage",
+   "what": "The lantern wire has a kink by the fourth stall and the sliding hook jams there. The lantern stops with a jerk and swings, slopping its oil.",
+   "who": "Hiram, who can't see the kink; anyone who shoves the lantern along in a hurry",
+   "meets": "Pushed gently it passes; pushed hard it jumps off the wire (a real fall, a real lantern: over the swept passage it burns itself out, over loose straw it doesn't).",
+   "lines": [
+    "Easy past the fourth. It bites."
+   ],
+   "fixed": "A new length of wire from the store and ten minutes with pliers: anyone can do it, and he notices the first night it runs clean."
+  },
+  {
+   "name": "The door on a leather hinge",
+   "room": "stalls_west",
+   "what": "The end box's door hangs from one iron strap and one piece of old trace leather, since Hiram sold the other hinge (canon, day 1).",
+   "who": "the horse in the end box, who has worked out that it gives",
+   "meets": "A horse that leans, or is frightened, has it open and is out in the passage. A man can lift it off with one hand.",
+   "lines": [
+    "Lift it. Don't pull it. Lift it."
+   ],
+   "fixed": "When the smith makes a hinge, which waits on the four shoes Hiram owes for."
+  },
+  {
+   "name": "The mule that opens the feed room",
+   "room": "feed_room",
+   "what": "One of his two mules can lift the feed room's latch with her lip. The peg on a string beside it is there to stop her, when someone remembers it.",
+   "who": "Hiram's purse: oats are two cents a pound",
+   "meets": "Leave the peg out and within the hour she's at the bin, spilling as much as she eats; she won't be led off it, only bribed.",
+   "lines": [
+    "Who left the peg out?",
+    "She did."
+   ],
+   "fixed": "Never. He's proud of her."
+  },
+  {
+   "name": "The pulley that tells on you",
+   "room": "loft",
+   "what": "The front hay tackle's block squeals: a dry pin, heard over half the block.",
+   "who": "anyone trying to use the hay door quietly at night",
+   "meets": "A sound with a real reach (the senses hear it): Hiram sits up, a dog starts, the man you're watching looks round. Greased, it's silent for a week or until it rains.",
+   "lines": [
+    "That's my hay door."
+   ],
+   "fixed": "Axle grease from the wagon shed, by anyone, for a week."
+  },
+  {
+   "name": "The line in the dirt",
+   "room": "street_front",
+   "what": "Hiram has set old horseshoes in the ground a yard outside the doors: no pipe or cigar crosses it. There's a scatter of burnt matches and dottle on the street side.",
+   "who": "Sarge and the barber, who smoke exactly on it",
+   "meets": "Step over it with a lit smoke and Hiram stops whatever he's doing. Refuse, and your horse is fed last. On a windy evening a spark can still cross it.",
+   "lines": [
+    "Horseshoes, mister. You smoke that side of 'em.",
+    "I'm on the shoe. The shoe's neutral."
+   ],
+   "fixed": "No; after a fire anywhere in town he moves it out another yard."
+  }
+ ],
+ "sources": {
+  "sanborn_georgetown": {
+   "title": "Sanborn fire-insurance map, Georgetown, Colorado, sheet 2",
+   "date": "1886-07",
+   "url": "http://www.loc.gov/item/sanborn01003_001/",
+   "what": "a Livery 39 x 77 ft, two storeys, frame, its sides and rear iron-clad; a 'Feed Stable, Hay & Grain' 38 x 70 ft (25 ft of two storeys, a 13 ft lean-to its length); scaled off the sheet, about 1-2 ft either way"
+  },
+  "sanborn_silverton": {
+   "title": "Sanborn fire-insurance map, Silverton, Colorado, sheet 1",
+   "date": "1883-10",
+   "url": "http://www.loc.gov/item/sanborn01076_001/",
+   "what": "two frame liveries, 25 x 99 and 27 x 79 ft, a storey and a half; a corral with open sheds 12-13 ft deep across the alley (scaled)"
+  },
+  "sanborn_lake": {
+   "title": "Sanborn fire-insurance map, Lake City, Colorado, sheet 1",
+   "date": "1886-08",
+   "url": "http://www.loc.gov/item/sanborn01028_001/",
+   "what": "a livery on three sides of a corral about 100 ft square on a corner (scaled)"
+  },
+  "grabill1888": {
+   "title": "J.C.H. Grabill, 'Colorado' (the El Paso Livery, Feed & Sale Stable), photograph",
+   "date": "1888",
+   "url": "https://www.loc.gov/item/99613857/",
+   "what": "a board-and-batten false front, LIVERY AND FEED STABLE painted across it, one centre doorway with the owner's board over it, a sash each side, rope hung by the window"
+  },
+  "benton1881": {
+   "title": "Livery stable and Lake Tahoe Stage Office of J.M. Benton, Carson City, lithograph",
+   "date": "1881",
+   "url": "https://www.loc.gov/item/2007675436/",
+   "what": "a corner livery: signs on both streets, a long board stable behind with a row of small stall windows and a hay dormer"
+  },
+  "habs_plaza": {
+   "title": "Plaza Stable, San Juan Bautista, HABS CA-2735 (photographs)",
+   "date": "2002 record",
+   "url": "https://www.loc.gov/pictures/item/ca3140/",
+   "what": "a surviving western stable: outward plank double doors, a loft door over each, a stall row, harness hung on the stall posts, hay drops, a hanging lamp under a wide metal hood"
+  },
+  "habs_wy29": {
+   "title": "Black Horse Livery Stable, South Pass City, Wyoming, HABS WYO-29",
+   "date": "c. 1868; drawn 1973",
+   "url": "https://www.loc.gov/pictures/item/wy0070/",
+   "what": "26 ft 8 in x 40 ft 4 in, a centre aisle about 8 ft, stall bays each side about 8 x 9 ft, troughs 24 in high, plank floors on the ground"
+  },
+  "harney1870": {
+   "title": "G.E. Harney, Stables, Outbuildings and Fences",
+   "date": "1870",
+   "url": "https://archive.org/details/stablesoutbuildi00harnrich",
+   "what": "stalls 5 x 9 ft, passage 7 ft, carriage doors 9 x 9 ft swinging out on strap hinges, feed room 8 x 9 ft with zinc-lined bins, harness room with stove and flue, a man's room, hay hoisted at a loft door by a crane; joists 3 x 10 in (plates 1-25, read as OCR)"
+  },
+  "barnplans1881": {
+   "title": "Barn Plans and Outbuildings, Orange Judd",
+   "date": "1881",
+   "url": "https://archive.org/details/barnplansoutbuil00halsrich",
+   "what": "hay fork, travellers and carrier in use; a loft 6.5 ft to the plates"
+  },
+  "waring1877": {
+   "title": "Waring's Book of the Farm",
+   "date": "1877",
+   "url": "https://archive.org/details/waringsbookoffar00wari",
+   "what": "stalls '5 feet wide and 9 feet long, exclusive of mangers, which are 2 feet wide'; 75 sq ft a horse"
+  },
+  "stewart": {
+   "title": "J. Stewart, The Stable Book, American edition",
+   "date": "1864 printing",
+   "url": "https://archive.org/details/stablebookbeing00allegoog",
+   "what": "manger top 3 ft 6 in to 4 ft; stall sides 7 ft at the head, 5 or 4 at the heel; livery horses about 10 lb of grain and 12 lb of hay in three feeds; watering"
+  },
+  "fitz1881": {
+   "title": "F. Fitzwygram, Horses and Stables",
+   "date": "1881",
+   "url": "https://archive.org/details/b28122628",
+   "what": "water before feed; doors 4 ft wide and 8 high because a startled horse throws up its head; loose boxes"
+  },
+  "farmconv1884": {
+   "title": "Farm Conveniences, Orange Judd",
+   "date": "1884",
+   "url": "https://archive.org/details/farmconvenience00hals",
+   "what": "an oat bin about 4 ft high with an opening low in its front; a manger's front plank 1 ft wide, 2.5 ft up; a bolted farm wheelbarrow (fig. 133), no size given"
+  },
+  "farmapp1887": {
+   "title": "Farm Appliances, G.A. Martin",
+   "date": "1887",
+   "url": "https://archive.org/details/farmappliancespr00martrich",
+   "what": "'Lanterns in the Barn': a wire the length of the stable behind the stalls with a sliding hook; hay chutes wider at the foot; a home-made wagon jack 2.5 ft long; the halter's tie block; a salt box"
+  },
+  "kidder": {
+   "title": "F.E. Kidder, Architect's and Builder's Pocket-Book",
+   "date": "1895 printing",
+   "url": "https://archive.org/details/architectsandbu01kiddgoog",
+   "what": "80 lb a square foot for hay lofts (p. 426)"
+  },
+  "fisher1880": {
+   "title": "Fisher's Grain Tables",
+   "date": "1880",
+   "url": "https://archive.org/details/fishersgraintab00fishgoog",
+   "what": "a ton of settled hay 500 cubic feet"
+  },
+  "hine1870": {
+   "title": "C.C. Hine, Fire Insurance: a Book of Instructions for the Use of Agents",
+   "date": "1870",
+   "url": "https://archive.org/details/fireinsuranceab00hinegoog",
+   "what": "livery stables: open lights prohibited, lights stationary, no smoking, water handy, greasy rags looked after; hay barns: close lanterns only; stovepipes a double thimble through floors, never within 6 in of wood, never out of a window or a wall"
+  },
+  "slc1888": {
+   "title": "Revised Ordinances of Salt Lake City",
+   "date": "1888",
+   "url": "https://archive.org/details/revisedordinance1888salt",
+   "what": "no light in a livery stable but 'safely enclosed in a lantern'; metal ventilated thimbles; fines to $100"
+  },
+  "joliet1884": {
+   "title": "City Charter and Revised Ordinances of Joliet, Illinois",
+   "date": "1884",
+   "url": "https://archive.org/details/citycharterrevis00joli",
+   "what": "no stove where hay is kept without the fire marshal's leave; ash barrels inspected"
+  },
+  "ward1878": {
+   "title": "Montgomery Ward & Co. catalogue no. 21",
+   "date": "1878",
+   "url": "https://archive.org/details/ward1878",
+   "what": "No. 0 tubular lantern, wire guard, $1.00; wood-backed horse brushes 35 c, curry combs, plaid horse blankets 96 c; Morgan, McClellan and Mexican tree saddles; buffalo robes"
+  },
+  "carolan1883": {
+   "title": "Carolan, Cory & Co., San Francisco, Illustrated Catalogue of Hardware",
+   "date": "1883",
+   "url": "https://archive.org/details/CarolanCoryIllusCatalogueOfHardware",
+   "what": "hay forks of 3 oval tines 13-16 in on a 6 ft handle; manure forks of 4 and 5 tines, D or long handle; the Lightning hay knife; japanned harness hooks 5.5 and 6 in; curry combs of 8 bars; steel hay hooks"
+  },
+  "luqueer1890": {
+   "title": "R.S. Luqueer & Co., New York, harness and stable goods catalogue",
+   "date": "1890",
+   "url": "https://archive.org/details/illustratedcatal00rslu",
+   "what": "feed measures of 1 and 4 quarts, stable pails, a movable harness horse with hooks, wagon jacks, rope and leather halters (pp. 127-153)"
+  },
+  "ames1893": {
+   "title": "Ames Plow Company, Illustrated Catalogue",
+   "date": "1893",
+   "url": "https://archive.org/details/AmesPlowCoIllusCatalogue1893",
+   "what": "Rich's lever feed-cutter in four sizes (fig. 442); hand corn shellers; a grapple 'for hoisting baled hay into stable lofts'; no overall sizes in the text"
+  },
+  "muncie1890": {
+   "title": "Special no. 12: Muncie buggies",
+   "date": "1890",
+   "url": "https://archive.org/details/specialno12munci00munc",
+   "what": "piano-box buggy: body 24 x 52 in, 8 in deep; wheels 38 and 42 in; track 4 ft 8 in; three-bow top"
+  },
+  "buffalo1887": {
+   "title": "The Buffalo Echo, Buffalo, Wyoming, price list",
+   "date": "1887-04-22",
+   "url": "https://archive.org/details/per_buffalo-echo_1887-04",
+   "what": "saddle horse $2-3 a day, horse and buggy $3, double rigs $4-7; loose hay $15 a ton"
+  },
+  "beauty1877": {
+   "title": "Anna Sewell, Black Beauty, ch. 16 (the stable fire)",
+   "date": "1877",
+   "url": "https://archive.org/details/blackbeautyhisgr00sewe_1",
+   "what": "the horses refuse a frightened hostler; a calm groom ties his scarf over their eyes and leads them out; the first one's whinny gives the next courage"
+  }
+ }
+}
