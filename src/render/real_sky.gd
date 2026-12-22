@@ -69,7 +69,7 @@ var gloom := 0.0
 var murk := 0.0
 var murk_colour := Color(0.66, 0.47, 0.29)
 ## The sky's light under a storm at night: the moon's and the storm's own far flicker spread through it, cool and grey-green.
-const NIGHT_STORM := Vector3(0.017, 0.025, 0.028)
+const NIGHT_STORM := Vector3(0.032, 0.050, 0.054)
 var _flash_was := 0.0
 var _day := 1.0
 
@@ -81,6 +81,11 @@ func flash(at: Vector2, power: float, colour: Color) -> void:
 	_flash_was = power
 	_cloud_mat.set_shader_parameter(&"flash", Vector3(colour.r, colour.g, colour.b) * power)
 	_cloud_mat.set_shader_parameter(&"flash_at", at)
+
+
+## The light the dust in the air hands on: the sky's, as it is now.
+func murk_light() -> Vector3:
+	return _overcast_grey(1.0)
 
 
 ## The sky its own again.
@@ -403,7 +408,8 @@ func _horizon_colours(sun_dir: Vector3, moon_dir: Vector3, moon_sky: float, over
 	sum = sum.lerp(g, over)
 	_zenith = _zenith.lerp(g, over)
 	_horizon_rad = sum
-	FarLand.set_haze(sum, 1.6 * (1.0 + 2.5 * over + 4.0 * gloom + 400.0 * murk))
+	# (In dust the far land's gone into the sky's own brown.)
+	FarLand.set_haze(sum if murk <= 0.0 else sum.lerp(_overcast_grey(over), murk), 1.6 * (1.0 + 2.5 * over + 4.0 * gloom + 400.0 * murk))
 	var m := maxf(maxf(sum.x, sum.y), maxf(sum.z, 1e-5))
 	_fog_energy = clampf(m, 0.0, 4.0)
 	_fog = Color(sum.x / m, sum.y / m, sum.z / m).linear_to_srgb()
@@ -420,7 +426,7 @@ func _overcast_grey(over: float) -> Vector3:
 		g = g.lerp(NIGHT_STORM, gloom * (1.0 - _day))
 	if murk > 0.0:  # (the brown the dust gives back of what light gets into it)
 		var c := murk_colour.srgb_to_linear()
-		g = g.lerp(Vector3(c.r, c.g, c.b) * l * 1.6, murk)
+		g = g.lerp(Vector3(c.r, c.g, c.b) * l * 2.9, murk)
 	return g
 
 
