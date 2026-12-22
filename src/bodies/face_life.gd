@@ -53,6 +53,7 @@ var _extra_w := {}                # other shape name -> its weight now
 var _who: Node3D                  # whom he's looking at (null: a point)
 var _whom: Node3D                 # ... the person that is (null: not a person's face)
 var _said := {}                   # who -> his clock when their line ends (Events.spoke, overheard)
+var _aside := {}                  # who -> that line was said to another man, not the room (overheard)
 var _speech: FaceSpeech
 var _point := Vector3.ZERO        # the point he's looking at when nobody
 var _hold := 0.0                  # seconds left on this look
@@ -339,7 +340,7 @@ func _pick(fear: float) -> void:
 		return
 	if _startled > 0.0 or _hold > 0.0:
 		return
-	for d: Dictionary in [_looked, _first, _said]:
+	for d: Dictionary in [_looked, _first, _said, _aside]:
 		for w: Variant in d.keys():
 			if not is_instance_valid(w):
 				d.erase(w)
@@ -376,7 +377,9 @@ func _pick(fear: float) -> void:
 		if _moving(n):
 			score += tuning.moving_bonus
 		if talks:
-			score += tuning.talker_bonus
+			# (Nearer voices pull harder: the card table's talk across the room doesn't take a barkeep's eyes
+			# off the man at his bar; a word said to another man pulls less than one said to the room.)
+			score += tuning.talker_bonus * (1.0 - d / tuning.talker_range) * (tuning.talker_aside if _aside.get(n, false) else 1.0)
 		score -= tuning.bored_per_second * float(_looked.get(n, 0.0)) * (tuning.talker_bored if talks else 1.0)
 		score += _rng.randf() * 0.5
 		if score > best_score:
@@ -516,17 +519,20 @@ func _on_spoke(speaker: Node, text: String) -> void:
 
 
 func _on_overheard(speaker: Node, text: String, _info: Dictionary) -> void:
-	_hears(speaker, text)
+	_hears(speaker, text, true)
 
 
-## Someone begins a line: he knows they're talking for as long as it takes to say, and, near enough to
-## hear it, his eyes are free to go to them in a moment (a start, a fight and his own hold on a foe aside).
-func _hears(speaker: Node, text: String) -> void:
+## Someone begins a line: he knows they're talking for as long as it takes to say, and, said to the room
+## from close by (`talker_turn_range`), his eyes are free to go to them in a moment (a start, a fight and
+## his own hold on a foe aside).
+func _hears(speaker: Node, text: String, aside := false) -> void:
 	if not (speaker is Node3D) or not _awake():
 		return
 	_said[speaker] = _clock + Speech.seconds_of(text)
-	if speaker == body or _startled > 0.0 or _fighting() \
-			or (speaker as Node3D).global_position.distance_to(body.global_position) > tuning.talker_range:
+	_aside[speaker] = aside
+	# (Only a voice close by breaks the look he's holding; one further off waits for his next look.)
+	if speaker == body or aside or _startled > 0.0 or _fighting() \
+			or (speaker as Node3D).global_position.distance_to(body.global_position) > tuning.talker_turn_range:
 		return
 	var soon := _rng.randf_range(tuning.talker_turn.x, tuning.talker_turn.y)
 	_hold = minf(_hold, soon)

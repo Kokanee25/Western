@@ -261,6 +261,33 @@ func test_whoever_starts_talking_draws_his_eyes() -> void:
 		n.queue_free()
 
 
+## The film's fault (face-life-r3): the card table's talk across the room had the barkeep's head round to it
+## while you stood at his bar. A man close in front of him keeps most of his look; a voice beside him still gets it.
+func test_talk_across_the_room_doesnt_take_him_off_the_man_before_him() -> void:
+	var r: Array = await _alive(&"life_barkeep")
+	var him: HumanBody = r[0]
+	var life: FaceLife = r[1]
+	var you := _man(&"life_you", Vector3(0, 0, -2.1))
+	you.add_to_group(&"player")
+	var cards := _man(&"life_cards", Vector3(-3.5, 0, -5.5))   # 6.5 m off, seen
+	await physics_frames(2)
+	_sees((r[2] as FakeBrain).senses, you)
+	_sees((r[2] as FakeBrain).senses, cards)
+	var on_you := 0
+	var on_cards := 0
+	var n := int(24.0 / DT)
+	for i in n:
+		if i % int(4.0 / DT) == 0:
+			Events.spoke.emit(cards, "I will see that and raise you two bits more")
+		life.step(DT)
+		on_you += int(life.looking_at() == you.parts[&"head"])
+		on_cards += int(life.looking_at() == cards.parts[&"head"])
+	check(on_you > on_cards * 2, "he looks at you far more than at the table's talk (%d against %d of %d)" % [on_you, on_cards, n])
+	check(on_you > n * 0.4, "and at you a good share of the time (%d of %d)" % [on_you, n])
+	for x: Node in [him, you, cards]:
+		x.queue_free()
+
+
 func test_a_blink_shuts_faster_than_it_opens() -> void:
 	var t: GazeTuning = load("res://config/gaze.tres")
 	check_near(FaceGaze.blink_shape(0.0, t.blink_shut, t.blink_held), 0.0, 0.001, "open at its start")
