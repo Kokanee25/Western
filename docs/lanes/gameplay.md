@@ -62,7 +62,7 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
   sheriff's ask, the foreman's man and the editor come up to you; Hollis, Hiram, the barber's bath; Z sat to 19:30.
   Lines PROPOSED. Open: no pad button for Z; stand-in men.
 - **Combat** (C1-C9): C1-C4 done; card #1460. Traps: `--jobs=3`; frames `--wallclock`. **Sixty people**: caps #1783.
-  **Saloon B at night** (#2160): people ~3.1-4.6 of 4.0, "else" ~2-2.5 of 1.0 (light: #2169); `perf_bench --gate`.
+  **Saloon B at night** (#2160): people ~3.1-4.6 of 4.0, "else" ~2 of 1.0 (light cut, #2169); `perf_bench --gate`.
 
 ## Systems the slice leans on
 - **Controls** (#1868; `Controls`; LAYOUT "src/player"): E only interacts, F kicks, V shoves,
