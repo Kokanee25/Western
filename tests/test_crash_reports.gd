@@ -159,7 +159,7 @@ func test_the_shader_warm_up_is_part_of_the_load() -> void:
 	CrashReports.guard = g
 	CrashReports.begin_load("the first frames")
 	var w := ShaderWarmup.new()
-	tree.root.add_child(w)
+	add_child(w)
 	CrashReports.end_load()  # the third frame drawn, the warm-up still going
 	check(g.is_loading(), "still a load while the warm-up runs")
 	g.beat()

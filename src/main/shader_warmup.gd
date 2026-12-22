@@ -123,6 +123,18 @@ static func begin(world: Node3D, camera: Camera3D, screen: CanvasItem) -> Shader
 	return w
 
 
+## The warm-up is part of the load, for the freeze watchdog (#2168): its frames compile hundreds of
+## pipelines, over 60 s each on a slow CPU, and the load itself counts as over at the third frame drawn
+## (CrashReports.FIRST_FRAMES), so the watchdog ended a game still behind its load card. Held from
+## entering the tree to leaving it, so one cut off with its world (a reset) lets go too.
+func _enter_tree() -> void:
+	CrashReports.loading(true, "the shader warm-up")
+
+
+func _exit_tree() -> void:
+	CrashReports.loading(false, "")
+
+
 static func _counters() -> int:
 	var n := 0
 	for k in [RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS,
