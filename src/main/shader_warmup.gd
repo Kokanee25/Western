@@ -50,8 +50,8 @@ const EFFECT_SOURCES := {
 	"res://src/effects/blood.gd": "Blood.burst: the drops' trails; a splat decal",
 	"res://src/effects/blood_jet.gd": "Blood.drop_particles, as the jet makes them",
 	"res://src/weapons/muzzle_flash.gd": "a MuzzleFlash fired",
-	"res://src/fire/fire_fx.gd": "the flame sheet (flipbook passes), flames, smoke and steam particles",
-	"res://src/fire/fire_flipbook.gd": "its passes, chained on the flame sheet's quad (FireFX._sheet_material)",
+	"res://src/fire/fire_fx.gd": "smoke and steam particles (its flames are FireLook's)",
+	"res://src/fire/fire_look.gd": "its three batches: flames and smoke, embers, shimmer",
 	"res://src/fire/smoke_field.gd": "a FogVolume with a FogMaterial and a density texture",
 	"res://src/blast/dynamite_stick.gd": "DynamiteStick.build_model: the stick and its fuse's sparks",
 	"res://src/blast/blast_effects.gd": "a scorch decal",
@@ -358,37 +358,28 @@ func _effects(world: Node3D, camera: Camera3D, at: Vector3) -> void:
 	add_child(scorch)
 	scorch.position = _spot(63)
 	_keep(scorch)
-	# Fire: the flame sheet's passes, the particle flames, the smoke and steam, a spill's flames.
-	# (The sheet, as FireFX._sheet_on makes it: its material's passes chained, no shadow.)
-	var sheet := MeshInstance3D.new()
-	sheet.mesh = FireFX._sheet_mesh()
-	sheet.material_override = FireFX._sheet_material()
-	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	sheet.scale = Vector3.ONE * 0.1
-	add_child(sheet)
-	sheet.position = _spot(65)
-	sheet.set_instance_shader_parameter(&"size", Vector2(1.0, 1.0))
-	sheet.set_instance_shader_parameter(&"heat", 1.0)
-	_keep(sheet)
-	# A burning building's smoke column (SmokeColumn: its sheet on a quad, no shadow).
-	var column := MeshInstance3D.new()
-	var cq := QuadMesh.new()
-	column.mesh = cq
-	var cm := ShaderMaterial.new()
-	cm.shader = SmokeColumn.SHEET
-	column.material_override = cm
-	column.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	column.scale = Vector3.ONE * 0.1
-	add_child(column)
-	column.position = _spot(57)
-	_keep(column)
-	for mat: Material in [FireFX._flame_material(), FireFX._smoke_material(), FireFX._steam_material()]:
+	# Fire: FireLook's three batches (flames and smoke, embers, the shaking air), each as it draws them; the
+	# smoke and steam particles.
+	for m: ShaderMaterial in [FireLook.cards_material(), FireLook.embers_material(), FireLook.shimmer_material()]:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = QuadMesh.new()
+		mm.instance_count = 1
+		# (the numbers its shader reads: a tenth of a metre across and up, the first sheet, alight)
+		mm.set_instance_transform(0, Transform3D(Vector3(0.1, 0.1, 0.0), Vector3(1.0, 0.5, 0.0), Vector3.ZERO, Vector3.ZERO))
+		mm.custom_aabb = AABB(Vector3.ONE * -1.0, Vector3.ONE * 2.0)
+		var mi := MultiMeshInstance3D.new()
+		mi.multimesh = mm
+		mi.material_override = m
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+		mi.position = _spot(65)
+		_keep(mi)
+	for mat: Material in [FireFX._smoke_material(), FireFX._steam_material()]:
 		var p := FireFX._particles(2, 0.5, mat, 0.05)
 		add_child(p)
 		p.position = _spot(66)
 		_keep(p)
-	var spill := FireFX.spill_flames(self, at, 0.05)
-	_keep(spill)
 	# The smoke that fills a burning building: a fog volume with a density texture.
 	if GunSmoke.supports_fog_volumes():
 		var fog := FogVolume.new()

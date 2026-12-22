@@ -21,7 +21,7 @@ extends Resource
 			&"card_game", &"saloon_room", &"band", &"garment", &"glove_handoff", &"hostage_brain", &"men_sounds"],
 	&"structures": [&"structures", &"voxels", &"ballistics", &"floor_marks", &"rubble_rest", &"spawn_queue", &"settle_queue",
 			&"shadow_set", &"kit_blast", &"kit_balance"],
-	&"fire_effects": [&"fire", &"smoke", &"dynamite", &"char_looks"],
+	&"fire_effects": [&"fire", &"fire_look", &"smoke", &"dynamite", &"char_looks"],
 }
 ## Timers taken inside another one (a system's own parts: the fire's tick and loads inside `fire`,
 ## a settle's rounds, the analysis's steps, a brain's look for fire): already in their system's

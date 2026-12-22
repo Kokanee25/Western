@@ -165,7 +165,7 @@ polished (`ShotMatch.TABLE_*`), the lamps' brass and the table's token gold. `sc
 The looks' files apply `config/looks/light_{a,b,c}.json`, LookPreset files of dials: DayCycle's high-sun dials,
 the sky's `cloud_band`, the ground's `ground_tint`/`ground_saturation`/`churn_dark`/`patches`
 (street colour), SSAO, `grade.*` (`LightGrade`: a 16-cube lookup on the environment's colour
-correction: split tone, oranges pulled back (`orange_pull_hi` the highlights' own pull, `orange_chroma` where a dark
+correction: split tone, oranges pulled back (`orange_pull_hi` the highlights' own pull, `orange_keep` flame's own orange left alone (#2166), `orange_chroma` where a dark
 red-brown is reached, #1801), saturation, an S of contrast; strength 0 = off and the
 environment's adjustments off as before; the period grades `config/looks/grade_*.json`, `remington_soft` A dialled back), `finish.*` (`LightFinish`: a quad the player's camera
 carries, vignette, grain, heat shimmer by day on far level ground seen just under the horizon, never a
