@@ -92,12 +92,21 @@ const VIEWS := {
 	# street_golden and street_night: the street's four times against the look bible.
 	"street_dawn": [Vector3(-14.0, 1.7, -12.0), Vector3(8.2, 7.6, 0.0), 54.0, 6.4],
 	"street_noon": [Vector3(-14.0, 1.7, -12.0), Vector3(8.2, 7.6, 0.0), 54.0, 12.0],
+	# (#2127, the characters lane's) a man at a card table at night from where you'd stand, at 1, 3 and 10 m:
+	# the player's eye height and the game's field of view (the numbers here unused but the hour).
+	"card_1m": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 75.0, 21.5],
+	"card_3m": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 75.0, 21.5],
+	"card_10m": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 75.0, 21.5],
 }
 ## (#2108) a face view -> [where (bar: the barkeep, street: the man nearest the saloon's front on Main
 ## Street), the camera's angle round him from his front, degrees].
 const FACE_VIEWS := {"barman_face": ["bar", 12.0], "barman_left": ["bar", 40.0], "barman_right": ["bar", -40.0],
 	"barman_profile": ["bar", 75.0], "barman_day": ["bar", 12.0], "street_face": ["street", 12.0],
-	"street_side": ["street", 45.0], "street_golden_face": ["street", 25.0], "street_sun": ["sun", 20.0]}
+	"street_side": ["street", 45.0], "street_golden_face": ["street", 25.0], "street_sun": ["sun", 20.0],
+	"card_1m": ["card", 0.0, 1.0], "card_3m": ["card", 0.0, 3.0], "card_10m": ["card", 0.0, 10.0]}
+## (#2127) the card tables' middles in the bar room (config/buildings/saloon_b.json furniture), the bar room's rect.
+const CARD_TABLES := [Vector3(8.2, 0.95, 6.5), Vector3(9.1, 0.95, 10.55)]
+const BAR_ROOM := Rect2(0.4, 0.4, 12.0, 12.66)
 ## The period grades by a variant's `grade` dial (#1746): 0 none, 1 A, 2 B, 3 C; 4 A dialled back (#1801).
 const GRADES := ["none", "remington", "albumen", "bierstadt", "remington_soft"]
 
@@ -446,6 +455,8 @@ func _frame_man(building: Node3D, cam: Camera3D, view := "") -> bool:
 	if face_only and FACE_VIEWS[view][0] == "sun" and not _man_into_sun(building):
 		return false
 	var street: bool = face_only and FACE_VIEWS[view][0] in ["street", "sun"]
+	if face_only and FACE_VIEWS[view][0] == "card":
+		return _frame_card_man(building, cam, float(FACE_VIEWS[view][2]))
 	var mid := building.to_global(Vector3(9.4, 0.95, -8.0) if street else Vector3(5.0, 0.95, 6.0))
 	var best: Node3D = null
 	for n: Node in get_nodes_in_group(&"people"):
@@ -477,6 +488,51 @@ func _frame_man(building: Node3D, cam: Camera3D, view := "") -> bool:
 		cam.global_position = head + dir * 0.85 + Vector3(0, -0.22 if street else -0.38, 0)
 		cam.look_at(head - Vector3(0, 0.04, 0), Vector3.UP)
 	print("man_close: %s at %s" % [best.name, best.global_position])
+	return true
+
+
+## (#2127) The man nearest a card table (not the barkeep), framed from `dist` metres as you'd see him: the
+## camera at your standing eye height, the game's field of view, looking at his head, on the bearing round
+## him (his front first, then further round) that keeps it inside the bar room.
+func _frame_card_man(building: Node3D, cam: Camera3D, dist: float) -> bool:
+	var best: Node3D = null
+	var best_d := INF
+	for n: Node in get_nodes_in_group(&"people"):
+		var p := n as Node3D
+		if p == null or not p.is_visible_in_tree() or p.name == &"Barkeep":
+			continue
+		for t: Vector3 in CARD_TABLES:
+			var d := p.global_position.distance_to(building.to_global(t))
+			if d < best_d:
+				best_d = d
+				best = p
+	if best == null or best_d > 2.5:
+		push_error("card: no one at a card table")
+		return false
+	var sk := best.get(&"skeleton") as Skeleton3D
+	var head := best.global_position + Vector3(0, 1.25, 0)
+	if sk and sk.find_bone("head") >= 0:
+		head = (sk.global_transform * sk.get_bone_global_pose(sk.find_bone("head"))).origin + Vector3(0, 0.08, 0)
+	var fwd := -best.global_basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3.FORWARD
+	var floor_y := building.to_global(Vector3.ZERO).y
+	var eye := floor_y + float((load("res://config/player_tuning.tres") as Resource).get(&"stand_eye_height"))
+	var pos := Vector3.INF
+	for a in [0.0, 30.0, -30.0, 60.0, -60.0, 90.0, -90.0, 120.0, -120.0, 150.0, -150.0, 180.0]:
+		var c := head + fwd.rotated(Vector3.UP, deg_to_rad(a)) * dist
+		var local := building.to_local(c)
+		if BAR_ROOM.has_point(Vector2(local.x, local.z)):
+			pos = Vector3(c.x, eye, c.z)
+			break
+	if pos == Vector3.INF:
+		push_error("card: no bearing %.0f m from him inside the bar room" % dist)
+		return false
+	cam.global_position = pos
+	cam.look_at(head - Vector3(0, 0.04, 0), Vector3.UP)
+	var settings = root.get_node_or_null(^"Settings")
+	cam.fov = float(settings.fov) if settings else 75.0
+	print("card: %s at %s, %.0f m" % [best.name, best.global_position, dist])
 	return true
 
 

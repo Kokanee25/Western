@@ -1,0 +1,19 @@
+low against high (0-255 a channel)
+on overhead face: mean 0.169, largest 16
+on overhead talk: mean 0.035, largest 14
+on overhead 3m: mean 0.008, largest 18
+on bar_lamp face: mean 0.134, largest 19
+on bar_lamp talk: mean 0.033, largest 15
+on bar_lamp 3m: mean 0.010, largest 14
+on afternoon face: mean 0.097, largest 26
+on afternoon talk: mean 0.017, largest 23
+on afternoon 3m: mean 0.020, largest 36
+off overhead face: mean 0.108, largest 14
+off overhead talk: mean 0.017, largest 15
+off overhead 3m: mean 0.005, largest 13
+off bar_lamp face: mean 0.132, largest 22
+off bar_lamp talk: mean 0.026, largest 15
+off bar_lamp 3m: mean 0.006, largest 16
+off afternoon face: mean 0.165, largest 27
+off afternoon talk: mean 0.031, largest 21
+off afternoon 3m: mean 0.025, largest 36

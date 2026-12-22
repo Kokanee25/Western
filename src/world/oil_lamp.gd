@@ -159,7 +159,7 @@ func _shadow_for_distance() -> void:
 		# inside are a glimpse through the door, lit by the room's fill (2-3 ms of the street's
 		# render with the saloon's barkeep and drinkers in it).
 		var indoor := _room() is FalseFrontBuilding
-		_light.light_cull_mask = (LIGHTS_ALL if near or not indoor else LIGHTS_ALL & ~Layers.VIS_BODY) & ~cull_out
+		_light.light_cull_mask = (LIGHTS_ALL if near or not indoor else LIGHTS_ALL & ~(Layers.VIS_BODY | Layers.VIS_EYES)) & ~cull_out
 	# Far off, two shadow passes (a dual paraboloid) for six (a cube): each pass costs the render
 	# thread ~50 us however little is in it, and from that far the seams' leaks don't show.
 	var cube_now := _light.omni_shadow_mode == OmniLight3D.SHADOW_CUBE
