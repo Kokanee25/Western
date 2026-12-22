@@ -195,6 +195,10 @@ func _express(goal: Array, delta: float) -> void:
 		for i in ids.size():
 			if ids[i] >= 0:
 				_faces[f].set_blend_shape_value(ids[i], clampf(_w[i], 0.0, 1.0))
+	if body and body.has_wrinkles():
+		var w := expression()
+		w.merge(_extra_w)
+		body.set_wrinkles(w)
 
 
 ## A line's tone on his face this tick (shape -> 0..1; see `_tone`). Call it every tick it's wanted.
