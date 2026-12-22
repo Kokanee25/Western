@@ -22,6 +22,8 @@ extends SceneTree
 ##   mh_groom_density.<shape>, mh_groom_soften.<shape>, mh_groom_edge.<shape>   (brows, lashes, beard...)
 ##   mh=0                                a MetaHuman as before the Studio's materials (--mh=off's)
 ##   look.<address>                      any LookPreset address (real.exposure, env.ssil_intensity...)
+##   face=0, face.<k>                    the light his face gets back (FaceLight, #2127 step 3) off; its numbers
+##                                       (config/face_life.tres: face.fill_gain, face.rim_gain...)
 ##   source.<name>                       a light source's energy x this (bar_lamp, fill, overhead, bounce, sun,
 ##                                       door; room: the room's fill; catch: the catchlight)
 ##   sss.quality, sss.scale, sss.depth_scale  Godot's screen-space subsurface pass (project settings)
@@ -48,6 +50,8 @@ const LIGHTS := {
 	"bar_lamp": [21.5, "room", ["overhead", "bar_lamp"]],      # and a low lamp standing on the bar (#2138)
 	"talk_fill": [21.5, "room", ["overhead", "fill"]],         # and a reflector lamp on the wall behind you (#2138's fill)
 	"bounce": [21.5, "room", ["overhead", "bounce"]],          # and what the floor and bar give back (RoomLight's rule)
+	# (#2127 step 3) a bar's lamp to his right and a reflector lamp on the wall behind him: what a rim comes from.
+	"back_lamp": [21.5, "room", ["bar_lamp", "back"]],
 	"noon": [12.0, "street", ["sun"]],
 	"afternoon": [15.5, "street", ["sun"]],
 	# (#2127, Sean) late-day light through a doorway 45 degrees to his left, level with his face (under his
@@ -64,7 +68,7 @@ const DOOR := {"z": -4.0, "w": 1.1, "h": 2.2, "colour": Color(1.0, 0.8, 0.58), "
 const ROOM_FILL := {"colour": Color(0.62, 0.6, 0.57), "night": 0.07, "day": 0.32}
 ## (#2127) A catchlight: a light only his eyes see (Layers.VIS_EYES), at the light's low source (the door,
 ## the bar's lamp, the reflector), so his eyes catch it as the source would show in them; never his skin.
-const CATCH := {"door": "door", "bar_lamp": "bar_lamp", "talk_fill": "fill"}
+const CATCH := {"door": "door", "bar_lamp": "bar_lamp", "talk_fill": "fill", "back_lamp": "bar_lamp"}
 ## Its strength there, as the game's own catchlight (EyeCatch) would find it: x its tuning's gain.
 const CATCH_STRENGTH := 1.4
 ## Where each lamp is, from his feet (he faces -Z; +X his right), and which of saloon B's kit it is.
@@ -75,6 +79,7 @@ const LAMPS := {
 	"overhead": {"at": Vector3(0.15, 2.75, -0.45), "hanging": true, "energy": 1.0},
 	"bar_lamp": {"at": Vector3(0.9, 1.32, -0.6), "hanging": false, "energy": 1.0},
 	"fill": {"at": Vector3(-0.4, 1.7, -3.7), "hanging": false, "energy": 1.2},   # saloon B's reflector lamp: 1.2, reach 7
+	"back": {"at": Vector3(-1.3, 1.8, 1.3), "hanging": false, "energy": 1.2},   # the same, on the wall behind the bar
 }
 ## The sun turned this far round from his front (degrees, + to his right): his face lit, not flat.
 const SUN_OFF := {"noon": 20.0, "afternoon": 35.0}
@@ -93,7 +98,7 @@ var size := Vector2i(1280, 720)
 ## first; then the game's own lamps that reach under a brim (the bar's low lamp, the hung lamp with its
 ## bounce) and the street. `overhead` and `talk_fill` stay to be asked for: the hung lamp alone over a
 ## hat lights only what faces up past the brim (his nose tip, his cheekbones' tops), as it would.
-var lights: Array = ["door", "bar_lamp", "bounce", "noon", "afternoon"]
+var lights: Array = ["door", "bar_lamp", "bounce", "back_lamp", "noon", "afternoon"]
 var framings: Array = ["eye", "face", "talk", "3m", "6m"]
 var hats: Array = ["on", "off"]
 var turn := 0.0
@@ -116,6 +121,9 @@ var _lamps := {}       # name -> OilLamp
 var _source_energy := {}
 var _man: Node3D
 var _index := []
+## His face's numbers, held: a resource nothing holds is read afresh each time, a dial's change lost.
+var _tn: Resource
+var _face_light: RefCounted   # the game's FaceLight, stepped by the lab (his own mind is held still)
 var _shapes := {}       # face shape -> weight, held on him this run (`shape.<name>`)
 
 
@@ -165,6 +173,7 @@ func _initialize() -> void:
 func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	HB = load("res://src/bodies/human_body.gd")
+	_tn = load("res://config/face_life.tres")
 	var settings = root.get_node(^"Settings")
 	settings.autosave = false
 	settings.real_look = true
@@ -237,11 +246,17 @@ func _stage() -> void:
 	holder.add_child(looks)
 	var real: Node = load("res://src/render/real_look.gd").new()
 	real.name = "RealLook"
+	# (The room has a roof now, so the game would open the eye and shade its lights as in a building: held at
+	# what Sean judged the keys at, #2156.)
+	real.dials.exposure_indoor = 0.0
+	real.dials.ssao_light_indoor = 0.0
 	holder.add_child(real)
 	_room = _make_room()
 	_world.add_child(_room)
 	_street = _make_street()
 	_world.add_child(_street)
+	_solid(_room, _room)
+	_solid(_street, _street)
 	_sources["sun"] = _world.get_node(^"Sun")
 
 
@@ -373,6 +388,41 @@ func _make_room() -> Node3D:
 	return room
 
 
+## (#2127 step 3) What's drawn of a stage is solid too (Layers.WORLD), as the game's is: FaceLight and
+## SightLight look along lines to find what lights him and what's before him.
+func _solid(stage: Node3D, of: Node3D) -> void:
+	for mi: MeshInstance3D in of.find_children("*", "MeshInstance3D", false, false):
+		if mi.name == "Outside":
+			continue
+		var b := StaticBody3D.new()
+		b.collision_layer = 1
+		var cs := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		var a := mi.mesh.get_aabb()
+		box.size = a.size.max(Vector3(0.02, 0.02, 0.02))
+		cs.shape = box
+		cs.position = a.get_center() - Vector3(0, 0.01 if a.size.y < 0.02 else 0.0, 0)
+		b.add_child(cs)
+		b.position = mi.position
+		stage.add_child(b)
+		_solids.append([b, stage])
+		# (RoomLight reads what a surface gives back off the mesh under its body.)
+		mi.reparent(b)
+
+
+## A stage's solids are in the world only while it's the one shown (the street's ground is the room's floor).
+func _solids_for(stage: Node3D) -> void:
+	for p: Array in _solids:
+		var b: StaticBody3D = p[0]
+		if p[1] == stage and b.get_parent() == null:
+			stage.add_child(b)
+		elif p[1] != stage and b.get_parent():
+			b.get_parent().remove_child(b)
+
+
+var _solids := []
+
+
 ## Open ground for the sun: a plain earth floor, nothing round him (the sun and sky alone).
 func _make_street() -> Node3D:
 	var street := Node3D.new()
@@ -405,7 +455,7 @@ func _make_bounce() -> void:
 	var tn = RL.tune()
 	var at := Vector3(lamp.position.x, 0.0, lamp.position.z)
 	var d: float = lamp.position.y
-	var albedo: Variant = RL.material_albedo((_room.get_node(^"Floor") as MeshInstance3D).material_override, true)
+	var albedo: Variant = RL.material_albedo((_room.find_child("Floor", true, false) as MeshInstance3D).material_override, true)
 	var a: Color = albedo if albedo is Color else Color(0.4, 0.3, 0.22)
 	var lightness := a.linear_to_srgb().get_luminance()
 	var hue := a / maxf(maxf(a.r, a.g), maxf(a.b, 0.001))
@@ -433,6 +483,7 @@ func _light(l: String, dials: Dictionary) -> void:
 	var room: bool = spec[1] == "room"
 	_room.visible = room
 	_street.visible = not room
+	_solids_for(_room if room else _street)
 	if room:
 		_make_bounce()
 	_clock.set_held(true)
@@ -496,7 +547,7 @@ func _light(l: String, dials: Dictionary) -> void:
 	_catch.visible = false
 	if src != "":
 		# (The street's as EyeCatch gives the open sky: low ahead of him, a little to one side.)
-		var tn: Resource = load("res://config/face_life.tres")
+		var tn: Resource = _tn
 		var EC: GDScript = load("res://src/bodies/eye_catch.gd")
 		var eyes := _eyes_mid()
 		var ahead := front.rotated(Vector3.UP, deg_to_rad(-turn))
@@ -541,12 +592,25 @@ func _shoot(l: String, f: String) -> void:
 	at.y = height
 	_cam.global_position = at
 	_cam.look_at(aim, Vector3.UP)
+	await physics_frame   # (its lines are asked in a physics frame, as the game's are)
+	_face(fwd)
 	_cam.fov = float(fr[1]) if float(fr[1]) > 0.0 else float(root.get_node(^"Settings").fov)
 	for i in ceili(SETTLE_SHOT * settle):
 		await process_frame
 	while Engine.get_frames_drawn() % JITTER_PHASE != 0:
 		await process_frame
 	await RenderingServer.frame_post_draw
+
+
+## (#2127 step 3) The light his face gets back, found by the game's own FaceLight for where the camera is now.
+func _face(front: Vector3) -> void:
+	if _face_light == null:
+		_face_light = load("res://src/bodies/face_light.gd").new()
+		_face_light.tuning = _tn
+	load("res://src/people/sight_light.gd")._cache.clear()
+	_face_light.rest()
+	_face_light.more.assign([_sources.door] if (_sources.door as Light3D).is_visible_in_tree() else [])   # (its doorway, as a window)
+	_face_light.step(_man, _eyes_mid(), front, _cam.global_position, 100.0)
 
 
 # --- the man ---------------------------------------------------------------------------------------
@@ -572,6 +636,7 @@ func _build_man(id: StringName) -> void:
 	if _man and is_instance_valid(_man):
 		_man.queue_free()
 		await process_frame
+	_face_light = null   # (its lights are his: they went with him)
 	_man = HB.new()
 	_man.body_model = &"outlaw"
 	_man.person_id = id
@@ -633,6 +698,10 @@ func _state() -> String:
 		parts.append("door %.3f" % (_sources.door as Light3D).light_energy)
 	if _room.visible:
 		parts.append("room fill %.3f" % _probe.ambient_color_energy)
+	for l: Variant in [_face_light.fill, _face_light.rim] if _face_light else []:
+		if l and is_instance_valid(l) and l.is_visible_in_tree():
+			parts.append("%s %.3f of %s from %s" % [l.name, l.light_energy, l.light_color.to_html(false),
+					((l.global_position - _eyes_mid()) as Vector3).snapped(Vector3.ONE * 0.01)])
 	if _catch.is_visible_in_tree():
 		parts.append("catchlight %.3f (eyes only)" % _catch.light_energy)
 	return ", ".join(parts)
@@ -663,6 +732,18 @@ func _set_dials(dials: Dictionary) -> Dictionary:
 		elif k.begins_with("shape."):
 			before[k] = 0.0
 			_shapes[k.substr(6)] = v   # laid on him as he's built (_build_man)
+		elif k == "face" or k.begins_with("face."):
+			var FL: GDScript = load("res://src/bodies/face_light.gd")
+			if k == "face":
+				before[k] = 1.0 if FL.enabled else 0.0
+				FL.enabled = v > 0.0
+			else:
+				var tn := _tn
+				before[k] = tn.get(k.substr(5))
+				if before[k] == null:
+					push_error("face_lab: no face light number " + k)
+				else:
+					tn.set(k.substr(5), v)
 		elif k.begins_with("sss."):
 			# Godot's own screen-space subsurface pass (#2127): its quality (0-3) and scale, the
 			# project's settings, set on the RenderingServer for this run.
@@ -686,6 +767,11 @@ func _put_back(before: Dictionary) -> void:
 			HB.mh_studio_materials = before[k]
 		elif k.begins_with("shape."):
 			_shapes.erase(k.substr(6))
+		elif k == "face":
+			load("res://src/bodies/face_light.gd").enabled = before[k] > 0.0
+		elif k.begins_with("face."):
+			if before[k] != null:
+				_tn.set(k.substr(5), before[k])
 		elif k.begins_with("look."):
 			load("res://src/debug/look_preset.gd").set_value(self, k.substr(5), before[k])
 		elif k.begins_with("sss."):
