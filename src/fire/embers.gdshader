@@ -17,8 +17,9 @@ float hash(float n) {
 
 vec3 spot(vec3 foot, vec3 span, float seed, float age) {
 	float life = span.z;
-	vec2 from = vec2(hash(seed) - 0.5, hash(seed + 1.0) - 0.5) * span.x;
-	float up = span.y * (1.0 - pow(1.0 - age, 1.5)) * (0.45 + 0.75 * hash(seed + 2.0));
+	vec2 from = vec2(hash(seed) - 0.5, hash(seed + 1.0) - 0.5);
+	from *= span.x * (0.25 + 1.5 * dot(from, from) + 0.6 * age); // most off the hot heart of it, spreading as they climb
+	float up = span.y * (1.0 - pow(1.0 - age, 1.5)) * (0.2 + 1.0 * hash(seed + 2.0) * hash(seed + 7.0));
 	float t = age * life;
 	vec3 wander = vec3(sin(t * 2.3 + seed * 31.0) + 0.5 * sin(t * 5.1 + seed * 17.0), 0.6 * sin(t * 3.1 + seed * 11.0), cos(t * 1.9 + seed * 23.0) + 0.5 * cos(t * 4.3 + seed * 7.0));
 	return foot + vec3(from.x, 0.2 + up, from.y) + wander * 0.16 * (0.3 + 1.6 * age) * (0.5 + span.x * 0.4) + wind * t * (0.3 + 0.9 * age);
@@ -33,7 +34,7 @@ void vertex() {
 	float age = fract(turn);
 	float s = seed + floor(turn) * 1.618;
 	vec3 at = spot(foot, span, s, age);
-	vec3 next = spot(foot, span, s, min(age + 0.02 / life, 1.0)); // a film's shutter
+	vec3 next = spot(foot, span, s, min(age + 0.045 / life, 1.0)); // a film's shutter
 	vec3 way = next - at;
 	vec3 to_eye = CAMERA_POSITION_WORLD - at;
 	float far = length(to_eye);

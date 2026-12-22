@@ -2,17 +2,21 @@ class_name FireLookTuning
 extends Resource
 ## How fire looks (config/fire_look.tres; FireLook, docs/briefs/flames.md). How it burns is FireTuning's.
 
-## How bright a flame's brightest is (the scene's own light units: the sun's about 1 to 3).
-@export var flame_energy := 1.7
+## A flame's colours by heat, dull red to yellow: linear light in the scene's own units. Picked through the game's
+## tone curve and period grade (tools/fire_stage.gd has both), which leave orange only a narrow band: no blue at
+## all, under a third as much green as red, neither under about 0.4 (brown) nor over about 1.5 (straw).
+@export var flame_colours: Array[Vector3] = [Vector3(0.45, 0.012, 0.0), Vector3(0.85, 0.12, 0.0), Vector3(2.1, 0.66, 0.0)]
+## All of them, times this.
+@export var flame_energy := 1.0
 ## How much of what's behind it the flame itself hides (its soot).
 @export var flame_body := 0.85
 ## How much of the fire's own light its smoke gives back.
 @export var smoke_glow := 0.5
 ## By fuel (dry pine, painted wood, kerosene, cloth): the smoke's colour, how much it covers against the
-## sheet's, and how much cooler the flame burns (of the ramp, 1,000 to 2,100 K).
-@export var smoke_colours: Array[Color] = [Color(0.46, 0.44, 0.42), Color(0.2, 0.185, 0.175), Color(0.07, 0.065, 0.062), Color(0.4, 0.38, 0.36)]
+## sheet's, and how much cooler the flame burns (0 to 1 of those colours).
+@export var smoke_colours: Array[Color] = [Color(0.36, 0.345, 0.33), Color(0.2, 0.185, 0.175), Color(0.07, 0.065, 0.062), Color(0.4, 0.38, 0.36)]
 @export var smoke_cover: Array[float] = [0.85, 1.15, 1.3, 0.8]
-@export var cooler: Array[float] = [0.0, 0.04, 0.09, 0.03]
+@export var cooler: Array[float] = [0.0, 0.03, 0.05, 0.02]
 ## The sun's and the sky's light on smoke, against what the scene's surfaces get.
 @export var sun_on_smoke := 0.9
 @export var sky_on_smoke := 1.0
@@ -54,9 +58,11 @@ extends Resource
 
 @export_group("Light")
 ## The lights of fires FireSystem didn't light (FireLook.lights): at most this many, this many shadowed.
-@export var lights_most := 4
+@export var lights_most := 6
 @export var lights_shadowed := 2
-@export var light_colour := Color(1.0, 0.56, 0.24)
-@export var light_energy := 1.6
+@export var light_colour := Color(1.0, 0.65, 0.37)
+@export var light_energy := 6.5
+@export var light_falloff := 1.0
+@export var light_outside := 0.22
 @export var light_reach := 26.0
-@export var light_joins := 4.5
+@export var light_joins := 3.5

@@ -8,7 +8,7 @@ uniform sampler2D screen_tex : hint_screen_texture, filter_linear, repeat_disabl
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
 uniform float now = 0.0;
 // The most it bends the view, as a share of the screen's height at a metre off.
-uniform float bend = 0.012;
+uniform float bend = 0.007;
 
 varying vec3 at;
 varying flat vec2 much; // strength, seed

@@ -13,6 +13,15 @@ const vec3 CHAR_BLACK = vec3(0.04, 0.032, 0.03);
 // How bright a glowing crack is at its hottest (the flames' own light units: FireLookTuning.flame_energy's).
 uniform float ember_light = 5.0;
 
+// The overlay's depth a little nearer the eye, along its own line of sight, so it moves nowhere on the screen: a
+// scanned board bows, cups and lifts its corners by up to a centimetre in its vertex shader (scan_wood.gdshader)
+// and this mesh doesn't, so the char fell behind the wood in stripes.
+const float CHAR_NEARER = 0.014;
+
+vec4 char_position(mat4 projection, vec3 view) {
+	return projection * vec4(view * (1.0 - min(CHAR_NEARER / max(length(view), 0.001), 0.5)), 1.0);
+}
+
 // `char_amount` 0 sound .. 1 charred through; `glow` how hot its burning front is (0 out).
 void char_look(vec2 uv, float char_amount, float glow, float time, out vec3 albedo, out vec3 emission, out float alpha) {
 	vec3 near = texture(fire_char_map, uv / 0.64).rgb; // cracks, lead, shade
@@ -20,7 +29,7 @@ void char_look(vec2 uv, float char_amount, float glow, float time, out vec3 albe
 	float lead = clamp(broad * 0.7 + near.g * 0.3, 0.0, 1.0);
 	// 0 sound, 1 charred through: the char reaches the places with the highest lead first (RoomLight's
 	// charred_albedo works the same sum).
-	float depth = clamp((char_amount * 1.3 - (1.0 - lead)) * 3.0, 0.0, 1.0);
+	float depth = clamp((char_amount * 1.3 - (1.0 - lead)) * 2.2, 0.0, 1.0);
 	float deep = smoothstep(0.55, 1.0, depth);
 	vec3 burnt = mix(CHAR_BROWN, CHAR_BLACK, smoothstep(0.1, 0.7, depth));
 	// Each block its own black, a little ash on some; the cracks darker still.
@@ -28,7 +37,7 @@ void char_look(vec2 uv, float char_amount, float glow, float time, out vec3 albe
 	burnt = mix(burnt, vec3(0.2, 0.19, 0.18), deep * smoothstep(0.78, 1.0, near.b) * 0.5 * (1.0 - glow));
 	burnt *= 1.0 - 0.75 * near.r * deep;
 	albedo = burnt;
-	alpha = smoothstep(0.0, 0.3, depth);
+	alpha = smoothstep(0.0, 0.55, depth);
 	emission = vec3(0.0);
 	if (glow > 0.0) {
 		// The draught: slow patches of brighter and duller, each place in its own time.

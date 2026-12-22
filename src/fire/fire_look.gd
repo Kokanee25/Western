@@ -30,6 +30,8 @@ const SMOKE_LAYER := 5.0
 const FPS := 30.0
 ## How often what burns is taken stock of, sorted and sent (s). Between, the shaders move everything.
 const EVERY := 0.1
+## A burning town takes stock less often (its fires change over seconds): this much longer a burning thing (s).
+const EVERY_EACH := 0.0003
 const TUNING := "res://config/fire_look.tres"
 
 class Fire:
@@ -141,7 +143,6 @@ static func cards_material() -> ShaderMaterial:
 		_cards_mat.render_priority = 1
 		_cards_mat.set_shader_parameter(&"sheets", load(SHEETS + "fire_sheets.png"))
 		_cards_mat.set_shader_parameter(&"motion", load(SHEETS + "fire_motion.png"))
-		_cards_mat.set_shader_parameter(&"ramp", load(SHEETS + "fire_ramp.png"))
 		var ranges := PackedFloat32Array()
 		for i in Kind.size():
 			ranges.append(float(_type(i).mv_range))
@@ -170,6 +171,7 @@ static func shimmer_material() -> ShaderMaterial:
 func _put_material_dials() -> void:
 	var c := cards_material()
 	c.set_shader_parameter(&"energy", tuning.flame_energy)
+	c.set_shader_parameter(&"flame_of", PackedVector3Array(tuning.flame_colours))
 	c.set_shader_parameter(&"smoke_glow", tuning.smoke_glow)
 	c.set_shader_parameter(&"body", tuning.flame_body)
 	var smokes: Array[Vector4] = []
@@ -239,8 +241,9 @@ func _process(delta: float) -> void:
 	# Taking stock is shared out over the frames between: one part a frame, so a street alight never spikes.
 	_wait -= delta
 	if _part == 0 and _wait <= 0.0:
-		_dt = EVERY - _wait
-		_wait = EVERY
+		var every := EVERY + EVERY_EACH * _fires.size()
+		_dt = every - _wait
+		_wait = every
 		_part = 1
 	if _part > 0:
 		_do_part(_part, _dt)
@@ -265,10 +268,11 @@ func _step(dt: float) -> void:
 		_do_part(i + 1, dt)
 
 
-const PARTS := 6
+const PARTS := 7
 var _part := 0
 var _dt := 0.0
 var _sums := {}
+var _buffer := PackedFloat32Array()  # the cards so far, between the two halves of `_draw`
 var _drawn: Array[Fire] = []
 var _order := PackedVector2Array()  # (minus how far off squared, which of _drawn), far to near
 
@@ -298,10 +302,12 @@ func _do_part(which: int, dt: float) -> void:
 			for f: Fire in _columns.values():
 				_drawn.append(f)
 		4:
-			_draw(_drawn, _eye())
+			_draw(_drawn, _eye(), 0)
 		5:
-			_draw_sparks()
+			_draw(_drawn, _eye(), 1)
 		6:
+			_draw_sparks()
+		7:
 			_light_wait -= dt
 			if _light_wait <= 0.0 or dt == 0.0:
 				_light_wait = 0.5
@@ -442,20 +448,25 @@ func _gather_smoke(dt: float) -> void:
 
 # --- Drawing --------------------------------------------------------------------------------------
 
-func _draw(fires: Array[Fire], eye: Vector3) -> void:
-	_order.clear()
-	for i in fires.size():
-		_order.append(Vector2(-fires[i].at.distance_squared_to(eye), i))
-	_order.sort()
-	var cards := PackedFloat32Array()
-	for v in _order:
+func _draw(fires: Array[Fire], eye: Vector3, half: int) -> void:
+	if half == 0:
+		_order.clear()
+		_buffer.clear()
+		for i in fires.size():
+			_order.append(Vector2(-fires[i].at.distance_squared_to(eye), i))
+		_order.sort()
+	var cards := _buffer
+	var middle := _order.size() / 2
+	for k in range(0 if half == 0 else middle, middle if half == 0 else _order.size()):
+		var v := _order[k]
 		var f := fires[int(v.y)]
 		var far := sqrt(-v.x)
 		if f.smoke > 0.0:
 			_smoke_cards(cards, f, far)
 		if f.flames:
 			_flame_cards(cards, f, far, eye)
-	_send(_cards, cards)
+	if half == 1:
+		_send(_cards, cards)
 
 
 ## The embers and the shaking air, nearest fires first (from `_draw`'s order).
@@ -528,6 +539,8 @@ func _flame_cards(out: PackedFloat32Array, f: Fire, far: float, eye: Vector3) ->
 		var back := f.at - eye
 		back.y = 0.0
 		rows.append([f.at + back.normalized() * w * 0.18, h * 0.86, fposmod(f.seed_ + 0.47, 1.0)])
+		if f.kind == Kind.SPILL:  # (a pool of it: its near edge too, low)
+			rows.append([f.at - back.normalized() * w * 0.22, h * 0.5, fposmod(f.seed_ + 0.81, 1.0)])
 	rows.sort_custom(func(a: Array, b: Array) -> bool: return (a[0] as Vector3).distance_squared_to(eye) > (b[0] as Vector3).distance_squared_to(eye))
 	for r: Array in rows:
 		_put(out, r[0], Vector3(w, r[1], f.kind), Vector3(f.shown, r[2], f.fuel), Vector3(f.facing.x, f.facing.z, 0.0))
@@ -540,12 +553,14 @@ func _smoke_cards(out: PackedFloat32Array, f: Fire, far: float) -> void:
 	var wide := clampf(_width(f) * 0.45 + f.along.length() * 0.8, 0.12, 5.0)
 	var top := f.smoke_top * lerpf(0.4, 1.0, strong)
 	var n := clampi(roundi(lerpf(5.0, tuning.puffs_most, clampf(top / 22.0, 0.0, 1.0))), 4, tuning.puffs_most)
+	# Close enough together at its root to be one rope of smoke, not a row of balls.
+	n = clampi(ceili(top / (wide * 0.32)), n, tuning.puffs_most)
 	if far > tuning.far_m:
 		n = ceili(n * 0.6)
 	var life := top / tuning.smoke_climbs
 	# Buffer order by age: a billow is reborn only when it's faded out, so none ever jumps over another.
 	for i in n:
-		_put(out, f.at + Vector3.UP * f.height * 0.35, Vector3(wide, wide, SMOKE_LAYER), Vector3(minf(strong * 1.3, 1.0), fposmod(f.seed_ * 13.0 + i * 0.6180339, 1.0), f.fuel), Vector3(life, top, float(i) / n))
+		_put(out, f.at + Vector3.UP * f.height * 0.28, Vector3(wide, wide, SMOKE_LAYER), Vector3(minf(strong * 1.3, 1.0), fposmod(f.seed_ * 13.0 + i * 0.6180339, 1.0), f.fuel), Vector3(life, top, float(i) / n))
 
 
 func _ember_count(f: Fire, far: float) -> int:
@@ -629,34 +644,42 @@ func _place_lights(fires: Array[Fire], eye: Vector3) -> void:
 			continue
 		var w := f.height * f.height * f.shown + f.along.length() * f.height
 		var joined := false
+		var at := f.at + Vector3.UP * f.height * 0.65 + f.facing * 2.2
 		for g: Array in groups:
-			if ((g[1] as Vector3) / float(g[0])).distance_to(f.at) < tuning.light_joins:
+			# (fire out of an opening lights the street, not the room behind it: a light in the wall lights neither)
+			if (f.facing == Vector3.ZERO) != ((g[2] as Fire).facing == Vector3.ZERO):
+				continue
+			var off: Vector3 = (g[1] as Vector3) / float(g[0]) - at
+			off.y *= 1.8  # (a floor between)
+			if off.length() < maxf(tuning.light_joins, f.height * 1.4):
 				g[0] += w
-				g[1] += (f.at + Vector3.UP * f.height * 0.45 + f.facing * 0.7) * w
+				g[1] += at * w
 				if f.height > (g[2] as Fire).height:
 					g[2] = f
 				joined = true
 				break
 		if not joined and w > 0.0:
-			groups.append([w, (f.at + Vector3.UP * f.height * 0.45 + f.facing * 0.7) * w, f])
+			groups.append([w, at * w, f])
 	groups.sort_custom(func(a: Array, b: Array) -> bool:
 		return float(a[0]) / (30.0 + ((a[1] as Vector3) / float(a[0])).distance_to(eye)) > float(b[0]) / (30.0 + ((b[1] as Vector3) / float(b[0])).distance_to(eye)))
 	for i in mini(groups.size(), tuning.lights_most):
 		if i >= _lights.size():
 			var l := OmniLight3D.new()
 			l.light_color = tuning.light_colour
-			l.omni_attenuation = 1.3
 			l.shadow_enabled = i < tuning.lights_shadowed
-			l.shadow_blur = 1.6
-			l.light_size = 0.25
+			l.shadow_blur = 2.0
+			l.shadow_normal_bias = 2.0
 			add_child(l)
 			_lights.append(l)
 		var g: Array = groups[i]
 		var l := _lights[i]
 		l.visible = true
+		l.omni_attenuation = tuning.light_falloff
 		l.global_position = (g[1] as Vector3) / float(g[0])
 		l.omni_range = clampf(5.0 + 3.2 * sqrt(float(g[0])), 5.0, tuning.light_reach)
-		l.set_meta(&"energy", tuning.light_energy * clampf(sqrt(float(g[0])), 0.25, 8.0))
+		# (it stands before its own wall, which would outshine the flame)
+		var out := 1.0 if (g[2] as Fire).facing == Vector3.ZERO else tuning.light_outside
+		l.set_meta(&"energy", tuning.light_energy * out * clampf(pow(float(g[0]), 0.35), 0.25, 8.0))
 		l.set_meta(&"fire", g[2])
 	for i in range(groups.size(), _lights.size()):
 		_lights[i].visible = false

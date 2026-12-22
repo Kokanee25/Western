@@ -50,8 +50,9 @@ Old beside new: `docs/briefs/flames/` (`spill`, `window`, `roof`: old left, new 
   frame holds how bright, how hot, how sooty and how lit its smoke is, not a picture.
 - **64 frames at 30 a second, blended along their motion** both ways, so it never steps; the loop is cross-faded, and
   every card starts and runs at its own time, some mirrored.
-- **In the game** (`FireLook`, LAYOUT "src/fire"): black-body colour at each pixel's heat, through the game's own
-  exposure, tone curve and grade. Three draw calls for everything alight. Burning boards near each other burn as one
+- **In the game** (`FireLook`, LAYOUT "src/fire"): three colours by each pixel's heat, dull red to yellow, through the
+  game's own exposure, tone curve and grade. The grade pulled every mid orange toward grey and with it the flames
+  (mauve bodies, mustard hearts); it now leaves alone oranges as strong as only flame is (`grade.orange_keep`). Three draw calls for everything alight. Burning boards near each other burn as one
   fire; far fires are one card a lump, without shimmer.
 - **The light** is the sheet's own brightness frame by frame, a few real lights shared out to the biggest fires.
 

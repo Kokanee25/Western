@@ -9,8 +9,8 @@ extends RefCounted
 ## front, y up), fov, hour, to: where the camera's got to at a film's end}
 const SITES := {
 	"spill": {"lot": "saloon", "eye": Vector3(10.3, 2.5, 1.7), "at": Vector3(7.2, 1.55, 4.6), "fov": 62.0, "hour": 21.5, "to": Vector3(9.5, 2.35, 2.5)},
-	"window": {"lot": "barber", "eye": Vector3(-1.5, 1.8, -12.0), "at": Vector3(3.2, 4.9, 0.0), "fov": 56.0, "hour": 20.6, "to": Vector3(1.5, 1.8, -10.0)},
-	"roof": {"lot": "general_store", "eye": Vector3(-13.0, 1.75, -13.0), "at": Vector3(7.0, 7.4, 4.0), "fov": 60.0, "hour": 18.5, "to": Vector3(-8.0, 1.75, -14.0)},
+	"window": {"lot": "barber", "eye": Vector3(0.4, 1.8, -9.0), "at": Vector3(3.6, 4.3, 0.0), "fov": 58.0, "hour": 20.6, "to": Vector3(2.0, 1.8, -7.5)},
+	"roof": {"lot": "general_store", "eye": Vector3(-13.0, 1.75, -13.0), "at": Vector3(7.0, 7.4, 4.0), "fov": 60.0, "hour": 18.2, "to": Vector3(-8.0, 1.75, -14.0)},
 	"street": {"lot": "", "eye": Vector3(4.0, 2.2, 3.0), "at": Vector3(-60.0, 4.5, 0.0), "fov": 65.0, "hour": 19.4, "to": Vector3(-4.0, 2.2, 2.0)},
 }
 
@@ -28,17 +28,19 @@ static func fires(valley: Node3D, site: String) -> Array:
 	var along: Vector3 = (b.global_basis * Vector3(1, 0, 0)).normalized()
 	match site:
 		"spill":
-			out.append({"kind": K.SPILL, "at": b.to_global(Vector3(7.3, 0.97, 4.5)), "height": 1.5, "fuel": F.OIL, "smoke": 0.8, "smoke_top": 3.0})
-			out.append({"kind": K.SPILL, "at": b.to_global(Vector3(6.75, 0.97, 4.2)), "height": 0.8, "fuel": F.OIL, "smoke": 0.0})
-			_scorch(b, b.to_global(Vector3(7.2, 1.2, 4.5)), 0.95, 0.35)
+			out.append({"kind": K.SPILL, "at": b.to_global(Vector3(8.95, 0.97, 4.6)), "height": 1.5, "fuel": F.OIL, "smoke": 0.8, "smoke_top": 3.0})
+			out.append({"kind": K.SPILL, "at": b.to_global(Vector3(9.3, 0.97, 4.9)), "height": 0.8, "fuel": F.OIL, "smoke": 0.0})
+			_scorch(b, b.to_global(Vector3(9.0, 1.0, 4.65)), 0.55, 0.35)
 		"window":
-			for at: Array in [[Vector3(4.2, 1.05, 1.6), 2.3], [Vector3(2.6, 1.05, 2.6), 2.1], [Vector3(3.1, 4.7, 1.5), 1.9]]:
+			for at: Array in [[Vector3(4.1, 1.05, 0.9), 2.9], [Vector3(2.4, 1.05, 1.6), 2.6], [Vector3(3.1, 4.7, 0.7), 2.3]]:
 				out.append({"kind": K.ROOF, "at": b.to_global(at[0]), "height": at[1], "fuel": F.PAINT, "smoke": 0.0})
-			out.append({"kind": K.WINDOW, "at": b.to_global(Vector3(3.05, 5.75, -0.25)), "height": 3.0, "facing": front, "fuel": F.PAINT, "smoke": 1.0, "smoke_top": 13.0})
+			for x: float in [3.6, 4.3]:  # (tall in the shop's own window)
+				out.append({"kind": K.WINDOW, "at": b.to_global(Vector3(x, 1.5, 0.5)), "height": 3.0 + (x - 3.6), "fuel": F.PAINT, "smoke": 0.0})
+			out.append({"kind": K.WINDOW, "at": b.to_global(Vector3(3.05, 5.2, -0.3)), "height": 4.3, "facing": front, "fuel": F.PAINT, "smoke": 1.0, "smoke_top": 13.0})
 			_open(b, Vector3(4.1, 2.7, 0.0), 1.3)
 			_open(b, Vector3(3.05, 6.0, 0.0), 1.0)
-			_scorch(b, b.to_global(Vector3(3.05, 7.0, 0.0)), 1.9, 0.25)
-			_scorch(b, b.to_global(Vector3(3.5, 2.6, 0.6)), 1.9, 0.4)
+			_scorch(b, b.to_global(Vector3(3.05, 7.2, 0.0)), 2.4, 0.3)
+			_scorch(b, b.to_global(Vector3(3.5, 2.6, 0.9)), 1.4, 0.4)
 		"roof":
 			var tops: Array = []
 			for m in b.get_members():
@@ -47,9 +49,9 @@ static func fires(valley: Node3D, site: String) -> Array:
 			var step := maxi(tops.size() / 26, 1)
 			for i in range(0, tops.size(), step):
 				var box: AABB = tops[i].world_aabb()
-				out.append({"kind": K.ROOF, "at": box.get_center(), "along": along * 0.8, "height": 2.6 + 1.6 * fposmod(i * 0.618, 1.0), "fuel": F.PINE, "smoke": 1.0, "merge": true})
+				out.append({"kind": K.ROOF, "at": box.get_center(), "along": along * 0.8, "height": 3.8 + 2.4 * fposmod(i * 0.618, 1.0), "fuel": F.PINE, "smoke": 1.0, "merge": true})
 			for x: float in [3.662, 8.38, 13.098]:
-				out.append({"kind": K.WINDOW, "at": b.to_global(Vector3(x, 6.9, -0.25)), "height": 2.8, "facing": front, "fuel": F.PAINT, "smoke": 0.0})
+				out.append({"kind": K.WINDOW, "at": b.to_global(Vector3(x, 6.9, -0.25)), "height": 2.8, "facing": front, "fuel": F.PAINT, "smoke": 0.7, "smoke_top": 14.0})
 				out.append({"kind": K.ROOF, "at": b.to_global(Vector3(x, 5.05, 1.4)), "height": 1.9, "fuel": F.PINE, "smoke": 0.0})
 				_open(b, Vector3(x, 6.4, 0.0), 1.0)
 				_scorch(b, b.to_global(Vector3(x, 8.0, 0.0)), 1.9, 0.3)
@@ -100,7 +102,8 @@ static func _scorch(b: Node3D, at: Vector3, reach: float, glow: float) -> void:
 		var box: AABB = m.world_aabb()
 		var near := at.clamp(box.position, box.end)
 		var k := 1.0 - clampf(near.distance_to(at) / reach, 0.0, 1.0)
-		if k > 0.02:
+		if k > 0.05:
+			b.unbatch(m)  # (the valley's board batches draw no char: FireSystem takes a burning member out too)
 			b.show_fire(m, clampf(k * 1.5, 0.0, 1.0), glow * k * k)
 
 

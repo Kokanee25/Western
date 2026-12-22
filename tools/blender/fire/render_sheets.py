@@ -14,7 +14,7 @@ behind. What's kept is not a colour but what the shader makes one from (assets/t
   of smoke lit from six sides, twice: what's left of the light that came in from the right, the top and
   the eye's side, and the billow's cover; from the left, below and behind.
 - `fire_motion.png`, a layer a flame: R G how far each pixel moves to the next frame (0.5 still).
-- `fire_ramp.png`, the black body's colours; `fire_sheets.json`, each layer's size, motion and flicker.
+- `fire_sheets.json`, each layer's size, motion and flicker.
 
 Motion is measured between the drawn frames (OpenCV's dense inverse search), so two frames pushed along
 it meet halfway. Each sheet loops: its tail is faded into its head.
@@ -107,15 +107,15 @@ def fade_edges(h, w, top, side):
     return smoothstep(0, top, y) * smoothstep(0, side, np.minimum(x, 1 - x))
 
 
-def flames(kind, spec, sim):
+def flames(kind, spec, sim, cfg_man):
     d = os.path.join(sim, kind)
     meta = json.load(open(os.path.join(d, "meta.json")))
-    look = {"from": 0.1, "full": 0.3, "body": 0.35, "sheet": 1.0, "edge_gain": 7.0, "bright": 6.0, "smoke": 6.0, "soot": 1.5, "foot": 0.12, "lift": 0.0, "side": 0.06}
+    look = {"from": 0.1, "full": 0.3, "body": 0.35, "sheet": 1.0, "edge_gain": 7.0, "bright": 6.0, "smoke": 6.0, "soot": 1.5, "foot": 0.12, "lift": 0.0, "side": 0.06, "skin": 0.0}
     look.update(spec.get("look", {}))
     fl, sm = (np.load(os.path.join(d, k + ".npy"), mmap_mode="r") for k in ("flame", "smoke"))
     cell, n, k = meta["cell"], meta["frames"], meta["blend"]
     lo, hi, top = extent(fl, spec)
-    see = seen_past(fl.shape[1:], cell, spec.get("wall"))[:top, :, lo:hi]
+    see = seen_past(fl.shape[1:], cell, look["skin"], cfg_man)[:top, :, lo:hi]
     z0 = int(round(look["lift"] / cell))  # the fuel's own bed, a bright bar, left off the bottom
     got = [through((fl[i, :top, :, lo:hi] * see)[z0:], (sm[i, :top, :, lo:hi] * see)[z0:], cell, look) for i in range(n + k)]
     b, t, c, l = (looped(np.stack([frame_of(g[j], SIZE, SIZE) for g in got]), n, k) for j in range(4))
@@ -144,24 +144,27 @@ def flames(kind, spec, sim):
     return np.stack([np.clip(t, 0, 1), c, np.sqrt(l), seen], axis=-1), np.clip(small / (2 * rng) + 0.5, 0, 1), info
 
 
-def seen_past(res, cell, wall):
-    """1 where a cell can be seen: in front of the wall, or through its opening ([x0, x1, z0, z1], at depth y)."""
+def seen_past(res, cell, skin, man):
+    """How much of each cell shows: all of it, but round a man (`skin` m over 0) nothing behind him, nor the bed
+    of flame right at his skin, which would draw the boxes the fuel came off."""
     rz, ry, rx = res
-    m = np.ones(res, dtype=np.uint8)
-    if wall:
-        x = (np.arange(rx) + 0.5 - rx / 2) * cell
-        z = (np.arange(rz) + 0.5) * cell
-        x0, x1, z0, z1 = wall["opening"]
-        shut = ~((z[:, None] > z0) & (z[:, None] < z1) & (x[None] > x0) & (x[None] < x1))
-        m[:, (np.arange(ry) + 0.5 - ry / 2) * cell > wall["y"], :] = ~shut[:, None, :]
-    return m
+    if skin <= 0.0:
+        return np.ones(res, dtype=np.float32)
+    z, y, x = np.meshgrid((np.arange(rz) + 0.5) * cell, (np.arange(ry) + 0.5 - ry / 2) * cell, (np.arange(rx) + 0.5 - rx / 2) * cell, indexing="ij")
+    body = np.zeros(res, dtype=bool)
+    for size, at in man:
+        body |= (np.abs(x - at[0]) < size[0] / 2) & (np.abs(y - at[1]) < size[1] / 2) & (np.abs(z - at[2]) < size[2] / 2)
+    off = ndimage.distance_transform_edt(~body) * cell
+    m = smoothstep(skin * 0.35, skin, off) * (np.maximum.accumulate(body, axis=1) == 0)
+    return ndimage.gaussian_filter(m.astype(np.float32), 2.5)
 
 
 def extent(fl, spec):
-    """The part of the simulation the flame uses: its columns either side of the middle, and its height."""
-    m = np.max(fl[::6], axis=(0, 2)).astype(np.float32)
-    cols = np.nonzero((m > 30).any(axis=0))[0]
-    rows = np.nonzero((m > 30).any(axis=1))[0]
+    """The part of the simulation the flame uses: its columns either side of the middle, and as high as it
+    reaches in a third of its frames (a scrap now and then goes higher: faded out)."""
+    m = np.max(fl[::3], axis=2) > 30
+    cols = np.nonzero(m.any(axis=(0, 1)))[0]
+    rows = np.nonzero(m.any(axis=2).mean(axis=0) > 0.34)[0]
     w = fl.shape[3]
     half = min(int(max(w / 2 - cols.min(), cols.max() - w / 2) * 1.08) + 2, w // 2)
     return w // 2 - half, w // 2 + half, min(int(rows.max() * 1.06) + 2, fl.shape[1])
@@ -181,7 +184,7 @@ def smoke_sheets(spec, sim):
     z0, x0 = int(mid) - half, rx // 2 - half
     z, y, x = np.meshgrid(np.arange(2 * half) - half, np.arange(ry) - ry / 2, np.arange(2 * half) - half, indexing="ij")
     r = np.sqrt(z * z + y * y + x * x) / half
-    worn = smoothstep(0.35, 0.95, r) * 0.9
+    worn = smoothstep(0.35, 0.95, r) * 1.35
     top = float(np.percentile(sm[::16, z0:z0 + 2 * half][sm[::16, z0:z0 + 2 * half] > 8], 90)) / 255.0
     for i in range(n + k):
         s = np.clip(sm[i, z0:z0 + 2 * half, :, x0:x0 + 2 * half].astype(np.float32) / 255.0 / top, 0.0, 1.3)
@@ -251,7 +254,7 @@ def main():
             look = np.concatenate([a[::8, ..., 1:2] * 0.8 + a[::8, ..., 2:3] * 0.2] * 3, -1) * a[::8, ..., 3:4] + 0.25 * (1 - a[::8, ..., 3:4])
             strip = np.concatenate(list((look[:8] * 255).astype(np.uint8)), 1)
         else:
-            s, mv, info = flames(kind, spec, sim)
+            s, mv, info = flames(kind, spec, sim, cfg["man"])
             np.save(os.path.join(parts, kind + ".npy"), packed(s))
             np.save(os.path.join(parts, kind + "_mv.npy"), packed(np.concatenate([mv, np.zeros_like(mv[..., :1])], -1)))
             wide = info["size"][0] / info["size"][1]
@@ -273,10 +276,6 @@ def pack(parts, out):
     got = [np.where(a > 0, (a & 0xFC) | 2, 0).astype(np.uint8) for a in got]
     Image.fromarray(np.concatenate(got)).save(os.path.join(out, "fire_sheets.png"))
     Image.fromarray(np.concatenate([np.load(os.path.join(parts, k + "_mv.npy")) for k in ORDER])).save(os.path.join(out, "fire_motion.png"))
-    # Its blue mostly left out: the game's tone curve turns even a little of it to peach.
-    c = kelvin(np.linspace(COLD, HOT, 256)) * np.array([1.0, 1.0, 0.25])
-    srgb = np.where(c <= 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055)
-    Image.fromarray(np.repeat((srgb * 255 + 0.5).astype(np.uint8)[None], 4, 0)).save(os.path.join(out, "fire_ramp.png"))
     # One billow, still, for the particles that only want a puff (the steam, a train's stack).
     a = got[-1][:SIZE, :SIZE]
     Image.fromarray(np.dstack([np.repeat((110 + 145 * (a[..., 1:2] / 255.0)).astype(np.uint8), 3, -1), a[..., 3]])).resize((128, 128), Image.LANCZOS).save(os.path.join(out, "puff.png"))

@@ -43,9 +43,10 @@ func _run() -> void:
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.6, 0.68, 0.8) if day else Color(0.3, 0.4, 0.5)
 	e.ambient_light_energy = 0.5 if day else 0.06
-	e.tonemap_mode = Environment.TONE_MAPPER_AGX
 	e.glow_enabled = true
-	e.glow_intensity = 0.4
+	e.glow_intensity = 0.2
+	e.glow_hdr_threshold = 1.15
+	as_the_game(e, day)
 	env.environment = e
 	w.add_child(env)
 	var sun := DirectionalLight3D.new()
@@ -59,6 +60,9 @@ func _run() -> void:
 	for x: float in [-3.4, 0.6, 5.2]:
 		_box(w, Vector3(0.14, 2.6, 0.14), Vector3(x, 1.3, -0.9), Color(0.36, 0.28, 0.2))
 	_box(w, Vector3(2.6, 0.22, 0.3), Vector3(-1.6, 0.11, 0.1), Color(0.38, 0.3, 0.22))
+	# A man's size and shape, for the burning coat.
+	for b: Array in [[Vector3(0.42, 0.75, 0.24), 1.2], [Vector3(0.2, 0.26, 0.22), 1.72], [Vector3(0.34, 0.85, 0.2), 0.43]]:
+		_box(w, b[0], Vector3(3.2, b[1], 0.6), Color(0.12, 0.09, 0.07))
 	var look := FireLook.of(w)
 	look.lights = true
 	for kv: String in String(opts.get("dial", "")).split(",", false):
@@ -92,6 +96,24 @@ func _run() -> void:
 		await process_frame
 		vp.get_texture().get_image().save_png("%s/f_%04d.png" % [out, i])
 	quit()
+
+
+## The game's own exposure, tone curve and period grade (RealLook, LightLooks) on this ground: they turn a
+## flame yellower and duller than it's made, so it's never judged without them.
+static func as_the_game(e: Environment, day: bool) -> void:
+	e.tonemap_mode = Environment.TONE_MAPPER_AGX
+	e.tonemap_agx_contrast = 1.5
+	e.tonemap_exposure = 1.05 if day else 0.74 * 1.4
+	var grade: GDScript = load("res://src/render/light_grade.gd")  # (untyped: this compiles before the autoloads)
+	var d: Dictionary = grade.DEFAULTS.duplicate()
+	var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://config/looks/grade_remington_soft.json"))
+	for part: String in ["values", "day_values" if day else "night_values"]:
+		for k: String in file[part]:
+			if k.begins_with("grade."):
+				var v: Variant = file[part][k]
+				d[k.trim_prefix("grade.")] = Color(v[0], v[1], v[2], v[3]) if v is Array else v
+	e.adjustment_color_correction = grade.build(d)
+	e.adjustment_enabled = true
 
 
 func _box(w: Node3D, size: Vector3, at: Vector3, colour: Color) -> void:

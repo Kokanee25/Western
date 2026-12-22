@@ -56,18 +56,18 @@
   `set_fire(key, {kind, at, along, height, heat, fuel, facing, smoke, smoke_top, merge, follow, flames})`, again as it
   grows, and `drop_fire(key)`. `Kind` SPILL, BOARD, WINDOW, ROOF, FIGURE; `Fuel` PINE, PAINT, OIL, CLOTH (the smoke's
   colour and thickness). `merge` fires (burning members) near each other burn as one, in bigger lumps the further off,
-  and send up one column a building's reach (`smoke_cell`). Taking stock is shared over six frames, ten times a
+  and send up one column a building's reach (`smoke_cell`). Taking stock is shared over seven frames, ten (a street alight, four) times a
   second; between, the shaders move it all from `now`, its clock. `settle()` puts it all as it is now (tests, stills).
   Dials: `config/fire_look.tres` (`FireLookTuning`). A card's numbers ride in its MultiMesh transform: no instance
   uniforms.
   - **Its light:** `level_of(fire)`, the sheet's own brightness at the frame it's on; FireSystem's lights flicker by
-    `level_at(position)`. `lights` true (a fire FireSystem didn't light): up to four real lights, two shadowed, shared
+    `level_at(position)`. `lights` true (a fire FireSystem didn't light): up to six real lights, two shadowed, shared
     out to the biggest fires.
   - **Who tells it:** `FireFX` (a burning member: `fire_of`, `opening_fire`), `FireFX.spill_flames` (a lamp's oil, a rag),
     `SmokeColumn` (a building's column over its roofline).
   - **The sheets** (`assets/textures/fire/`): `fire_sheets.png` (a texture array: five flames, then the smoke lit from
     six sides, two layers; 8 x 8 frames of 256 each; R how hot, G cover, B the fire's light on its smoke, A bright),
-    `fire_motion.png` (each pixel's way to the next frame), `fire_ramp.png`, `puff.png` (steam, the train's stack),
+    `fire_motion.png` (each pixel's way to the next frame), `puff.png` (steam, the train's stack),
     `fire_sheets.json`. Made by `tools/blender/fire/`: `bake_sims.py` (our own Mantaflow fires by `sims.json`, in the pip
     bpy through `manta_relink.py`; 8 to 16 min each at 2 cores, two at a time), then `render_sheets.py --pack` (seconds),
     then `godot --headless --import`. A quick shape: `--res=56 --frames=24`.
@@ -76,8 +76,12 @@
     west side), `perf_bench --world=valley --scene=west_fire`.
   - **Char** (`char.gdshaderinc`, `char_map.png` from `tools/textures/char_map.py`): the wood blackens and cracks in
     blocks, its cracks glowing where it's hot, over the member's own look (`Structure.show_fire`). RoomLight's
-    `charred_albedo` is the same colours on the CPU: change both.
-  - Traps: AgX turns a red-heavy or bluish fire salmon, so the ramp has almost no blue and the energy stays under 2; a
+    `charred_albedo` is the same colours on the CPU: change both. It's drawn 1.4 cm nearer the eye (`char_position`): a
+    scanned board's warp is in its own vertex shader, and the char fell behind it in stripes. A board batch (`_batch_axes`)
+    draws no char: a member shows it once it's unbatched, as FireSystem does with what burns.
+  - Traps: the tone curve and the period grade turn an orange with blue in it salmon, a bright one straw and a dim one
+    brown, so a flame's three colours (`FireLookTuning.flame_colours`) sit in a narrow band and its edges fade by cover, and
+    the grade leaves flame's own oranges alone (`grade.orange_keep`); judge on `tools/fire_stage.gd`, which has both; a
     `Texture2DArray` loads as `CompressedTexture2DArray` (type it `TextureLayered`).
 - **Where the flames stand** (`FireFX.fire_of`, art with Sean's OK 2026-10-22): a standing member's from
   `WALL_FOOT` (0.3) up its face; a sloped one's (long axis 0.2-0.7 off level: rafters) from along its middle; a flat

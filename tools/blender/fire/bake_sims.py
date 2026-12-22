@@ -24,8 +24,7 @@ import numpy as np  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 # A standing man, arms a little out: boxes [size, centre], as a burning man is seen.
-MAN = [([0.30, 0.20, 0.62], [0, 0, 1.18]), ([0.18, 0.2, 0.26], [0, 0, 1.66]), ([0.13, 0.15, 0.88], [-0.1, 0, 0.44]),
-       ([0.13, 0.15, 0.88], [0.1, 0, 0.44]), ([0.10, 0.11, 0.62], [-0.27, 0, 1.12]), ([0.10, 0.11, 0.62], [0.27, 0, 1.12])]
+MAN = json.load(open(os.path.join(HERE, "sims.json")))["man"]
 
 
 def solid(shape, size, at):
@@ -42,7 +41,7 @@ def solid(shape, size, at):
 def shapes(e):
     if e.get("shape") == "man":
         g = e.get("grow", 0.0) * 2.0
-        return [solid("box", [s + g for s in size], [at[0], at[1], at[2] + 0.05]) for size, at in MAN]
+        return [solid("box", [s + g for s in size], at) for size, at in MAN]
     return [solid(e.get("shape", "box"), e["size"], e["at"])]
 
 

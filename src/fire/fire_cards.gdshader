@@ -19,7 +19,6 @@ render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never, fog_dis
 
 uniform sampler2DArray sheets : filter_linear_mipmap, repeat_disable; // 0-4 flames, 5 and 6 the smoke
 uniform sampler2DArray motion : filter_linear, repeat_disable;
-uniform sampler2D ramp : source_color, filter_linear, repeat_disable; // a black body's colours, COLD to HOT
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
 uniform float mv_range[5];
 uniform float rounded[5]; // how far up its frame a flame's foot curves at the sides
@@ -27,7 +26,10 @@ uniform float now = 0.0; // the fire's own clock (FireLook), so the lights flick
 uniform float fps = 30.0;
 uniform float smoke_fps = 14.0;
 // How bright a flame's brightest is, and how much of the fire's light its own smoke gives back.
-uniform float energy = 14.0;
+uniform float energy = 1.0;
+// Its colours by heat, dull red to yellow (linear), picked through the game's tone curve and grade: together they
+// turn an orange with any blue in it salmon, one too bright or too yellow straw, and one too dim brown.
+uniform vec3 flame_of[3];
 uniform float smoke_glow = 0.5;
 // How much of what's behind the flame itself hides (its soot): by day it stands against the sky, not in it.
 uniform float body = 0.75;
@@ -41,7 +43,7 @@ uniform vec3 haze_light = vec3(0.3);
 uniform float haze = 0.0;
 // Fuel 0 dry pine, 1 painted wood, 2 kerosene (and 3, a coat): the smoke's own colour and its thickness.
 uniform vec4 smoke_of[4];
-// A fuel's flame against dry pine's: how much cooler (0..1 of the ramp).
+// A fuel's flame against dry pine's: how much cooler (0..1).
 uniform float cooler[4];
 uniform float soft = 0.25;
 
@@ -80,12 +82,16 @@ void vertex() {
 			vec3 out_way = vec3(facing.x, 0.0, facing.y);
 			flat_way = normalize(out_way * 1.2 + flat_way * step(0.0, dot(out_way, flat_way)));
 		}
+		foot += flat_way * step(3.5, layer) * 0.24; // a man alight: the card's before him, he shows through it
 		right = normalize(cross(vec3(0.0, 1.0, 0.0), flat_way));
 		float down = clamp((normalize(to_eye).y - 0.45) * 2.0, 0.0, 0.85);
 		vec3 up = normalize(mix(vec3(0.0, 1.0, 0.0), -flat_way, down));
 		// The wind bends it more the higher it is; a small fire more than a big one.
 		float bend = q.y * q.y * size.y * 0.16 / (0.6 + sqrt(size.y));
 		float sway = sin(now * (1.1 + hash(seed)) + seed * 40.0) * 0.35 + 1.0;
+		// It puffs, a small fire two or three times a second and a big one slower.
+		float puff = sin(now * 9.4 / sqrt(max(size.y, 0.3)) + seed * 50.0) + 0.5 * sin(now * 5.3 / sqrt(max(size.y, 0.3)) + seed * 23.0);
+		size *= vec2(1.0 - 0.03 * puff, 1.0 + 0.09 * puff);
 		at = foot + right * q.x * size.x + up * q.y * size.y + wind * bend * sway;
 		t = now * fps * (0.92 + 0.16 * hash(seed + 3.1)) + seed * 64.0;
 		shows = smoothstep(0.35, 1.1, length(to_eye));
@@ -96,9 +102,9 @@ void vertex() {
 		float age = fract(now / life + MODEL_MATRIX[2].z);
 		float born = seed + floor(now / life + MODEL_MATRIX[2].z) * 0.137;
 		float climbed = height * (1.0 - pow(1.0 - age, 1.6));
-		vec2 off = vec2(hash(born) - 0.5, hash(born + 5.0) - 0.5) * size.x * (0.7 + age);
-		foot += vec3(off.x, climbed, off.y) + wind * life * age * (0.35 + 0.65 * age);
-		float r = size.x * (0.55 + 2.1 * pow(age, 0.75)) * (0.8 + 0.4 * hash(born + 2.0));
+		vec2 off = vec2(hash(born) - 0.5, hash(born + 5.0) - 0.5) * size.x * (0.25 + 1.5 * age);
+		foot += vec3(off.x, climbed, off.y) + wind * life * age * (0.6 + 1.3 * age);
+		float r = size.x * (0.62 + 2.7 * pow(age, 0.8)) * (0.8 + 0.4 * hash(born + 2.0));
 		to_eye = CAMERA_POSITION_WORLD - foot;
 		vec3 way = normalize(to_eye);
 		right = normalize(cross(vec3(0.0, 1.0, 0.0), way) + vec3(1e-5, 0.0, 0.0));
@@ -108,7 +114,7 @@ void vertex() {
 		p = vec2(p.x * cos(turn) - p.y * sin(turn), p.x * sin(turn) + p.y * cos(turn));
 		at = foot + right * p.x + up * p.y;
 		// In out of the flames, out as it thins; never against the lens.
-		shows = heat * smoothstep(0.0, 0.12, age) * pow(1.0 - age, 1.3) * smoothstep(0.5, 2.5, length(to_eye) - r * 0.5);
+		shows = heat * smoothstep(0.0, 0.05, age) * pow(1.0 - age, 1.5) * smoothstep(0.5, 2.5, length(to_eye) - r * 0.5);
 		t = now * smoke_fps * 0.8 + born * 64.0;
 		// The sun's way in the card's own turned axes.
 		vec3 s = vec3(dot(sun_way, right), dot(sun_way, up), dot(sun_way, way));
@@ -158,16 +164,17 @@ void fragment() {
 		float x = uv.x * 2.0 - 1.0;
 		float foot = 1.0 - uv.y - rounded[layer] * (x * x + 0.35 * sin(uv.x * 23.0 + card.z * 40.0) * sin(uv.x * 9.0 + now * 3.0));
 		near *= smoothstep(0.0, rounded[layer] + 0.015, foot);
-		float bright = pow(s.a, 2.5);
-		float hot = clamp(s.r - cooler[fuel], 0.0, 1.0);
-		light = texture(ramp, vec2(hot, 0.5)).rgb * bright * energy;
+		// It thins at its edges by letting more through, not by dimming (dim orange is brown).
+		float bright = smoothstep(0.1, 0.62, s.a);
+		float hot = clamp(s.r - cooler[fuel] + (s.a - 0.45) * 0.9, 0.0, 1.0) * 2.0;
+		light = mix(mix(flame_of[0], flame_of[1], min(hot, 1.0)), flame_of[2], max(hot - 1.0, 0.0)) * bright * energy;
 		if (fuel == 2) {
 			// Kerosene burns blue where it leaves the floor.
-			light += vec3(0.02, 0.09, 0.5) * bright * smoothstep(0.86, 0.95, uv.y) * 0.1;
+			light += vec3(0.02, 0.09, 0.5) * bright * smoothstep(0.86, 0.95, uv.y) * 0.06;
 		}
 		cover = clamp(s.g * smoke_of[fuel].a, 0.0, 1.0);
-		light += (vec3(0.9, 0.3, 0.07) * s.b * s.b * smoke_glow + sky_light * 0.5) * smoke_of[fuel].rgb * cover;
-		cover = 1.0 - (1.0 - cover) * (1.0 - body * smoothstep(0.02, 0.45, bright));
+		light += (vec3(0.9, 0.2, 0.02) * s.b * s.b * smoke_glow + sky_light * 0.5) * smoke_of[fuel].rgb * cover;
+		cover = 1.0 - (1.0 - cover) * (1.0 - body * bright);
 		light *= near * (1.0 - air.x);
 		cover *= near;
 	} else {
@@ -183,8 +190,9 @@ void fragment() {
 		vec3 way = lit_by.xyz * lit_by.xyz;
 		float sun = dot(side, way);
 		vec3 in_light = sun_light * sun + sky_light * (a.g * 0.7 + b.g * 0.15 + 0.15);
-		in_light += vec3(1.0, 0.32, 0.07) * b.g * air.y * smoke_glow * 2.0;
-		light = in_light * smoke_of[fuel].rgb;
+		// Sooty at the flame, paler as the air gets into it; and lit from under by the fire.
+		in_light *= mix(0.4, 1.35, smoothstep(0.0, 0.7, air.w));
+		light = in_light * smoke_of[fuel].rgb + vec3(1.0, 0.26, 0.02) * b.g * air.y * smoke_glow * (0.22 + 3.0 * smoke_of[fuel].rgb);
 		light = mix(light, haze_light, air.x) * cover;
 	}
 	ALBEDO = light;

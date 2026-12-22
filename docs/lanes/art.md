@@ -27,6 +27,11 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   `docs/concept/judge/MATERIAL.md`): a swatch passes at "game" or better with no tile tell. Cheap judge
   (`critic.py cheap`, `--refs=<Studio>/references`) for whole views. Judges vary about a grade run to run.
 
+- **Fire** (#2166; `docs/briefs/flames.md`, LAYOUT "src/fire"): `FireLook` draws everything alight in three batches, from our own
+  Mantaflow library (`tools/blender/fire/`); dials `config/fire_look.tres`. Look: `tools/fire_stage.gd` (20 s a picture), then
+  `tools/fire_views.gd` in the valley. Traps: the grade turns a flame mauve, straw or brown outside a narrow band (`flame_colours`; `grade.orange_keep` spares flame);
+  RoomLight's `charred_albedo` copies the char's colours. Ready but unused: `Kind.FIGURE` (no man burns in the game yet).
+
 ## Open
 - **Main Street dressed** (#1304): `ValleyStreetDressing` (`config/valley_street.json`); width on #1307.
 - **Buildings in mission order** (#765): the doctor's, the jail (#811) and the store's steps 1-3 (#858; its cellar 5.4 ms
