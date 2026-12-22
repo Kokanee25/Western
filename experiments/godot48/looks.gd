@@ -6,6 +6,8 @@ extends "res://tools/screenshots.gd"
 ##
 ##   xvfb-run -a godot --rendering-driver vulkan -s res://experiments/godot48/looks.gd -- --lot=saloon \
 ##       --out=DIR [--only=bar_day,...] [--size=1280x720] [--timing[=FRAMES]] [--noise]
+## --settle=N: drawn frames after each switch (the anti-aliasing carries the old picture over); --keep=N: that many
+## frames saved, to average its jitter out. --strong: contact shadows at their longest and thickest, to see they work.
 ## --noise: a second "off" still, what a view differs from itself by. The waits aren't drawn (a drawn frame is
 ## seconds under lavapipe). Runs on 4.7.2 too, for the render CPU's before (the new settings do nothing there).
 
@@ -37,6 +39,8 @@ func _run() -> void:
 	var size := Vector2i(1280, 720)
 	var timing := 0
 	var ways := [["off", false], ["cs", true]]
+	var settle := 8
+	var keep := 1
 	_t0 = Time.get_ticks_msec()
 	var tag := "mb" if ProjectSettings.get_setting(MB, false) else "ao"
 	for a in OS.get_cmdline_user_args():
@@ -53,6 +57,12 @@ func _run() -> void:
 			timing = int(a.substr(9)) if a.begins_with("--timing=") else 120
 		elif a == "--noise":
 			ways.append(["off2", false])
+		elif a == "--strong":
+			ways.append(["strong", true])
+		elif a.begins_with("--settle="):
+			settle = int(a.substr(9))
+		elif a.begins_with("--keep="):
+			keep = int(a.substr(7))
 	var settings = root.get_node(^"Settings")
 	settings.autosave = false
 	settings.set_world(&"valley")
@@ -89,11 +99,17 @@ func _run() -> void:
 		paused = true  # (the man, the horses: the pair's the same moment)
 		for way: Array in ways:
 			ProjectSettings.set_setting(CS + "enabled", way[1])
-			for i in 8:
+			ProjectSettings.set_setting(CS + "shadow_length", 2 if way[0] == "strong" else 1)
+			ProjectSettings.set_setting(CS + "surface_thickness", 0.1 if way[0] == "strong" else 0.01)
+			for i in settle:
 				await process_frame
 			await RenderingServer.frame_post_draw
 			var path := "%s/%s_%s_%s.png" % [out, v[0], tag, way[0]]
 			vp.get_texture().get_image().save_png(path)
+			for k in range(1, keep):
+				await process_frame
+				await RenderingServer.frame_post_draw
+				vp.get_texture().get_image().save_png(path.replace(".png", ".%02d.png" % k))
 			var line := "RESULT %s %s %s" % [v[0], tag, way[0]]
 			if timing > 0:
 				var cpu: Array[float] = []
