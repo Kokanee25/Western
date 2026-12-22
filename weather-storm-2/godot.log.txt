@@ -1,0 +1,442 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.3.280 - Forward+ - Using Device #0: NVIDIA - NVIDIA RTX A4000
+WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
+Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
+     at: setup2 (main/main.cpp:3581)
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 30 FPS...
+WARNING: PropKit: valley_saloon_dress_bed_6/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:269)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_buildings (res://src/world/valley_world.gd:566)
+         [12] _ready (res://src/world/valley_world.gd:108)
+WARNING: PropKit: valley_saloon_dress_bed_4/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:269)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_buildings (res://src/world/valley_world.gd:566)
+         [12] _ready (res://src/world/valley_world.gd:108)
+WARNING: PropKit: valley_undertaker_dress_bed/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:269)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_buildings (res://src/world/valley_world.gd:566)
+         [12] _ready (res://src/world/valley_world.gd:108)
+WARNING: PropKit: valley_undertaker_dress_window_body/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:269)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_buildings (res://src/world/valley_world.gd:566)
+         [12] _ready (res://src/world/valley_world.gd:108)
+WARNING: PropKit: valley_undertaker_dress_cooling_board/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:269)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_buildings (res://src/world/valley_world.gd:566)
+         [12] _ready (res://src/world/valley_world.gd:108)
+WARNING: PropKit: valley_church_dress_pew_E0/back: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:269)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_church (res://src/world/valley_world.gd:625)
+         [12] _ready (res://src/world/valley_world.gd:110)
+WARNING: PropKit: valley_church_dress_pew_E1/back: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:269)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_church (res://src/world/valley_world.gd:625)
+         [12] _ready (res://src/world/valley_world.gd:110)
+WARNING: PropKit: valley_church_dress_pew_E2/back: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:269)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_church (res://src/world/valley_world.gd:625)
+         [12] _ready (res://src/world/valley_world.gd:110)
+WARNING: PropKit: valley_church_dress_pew_E3/back: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:269)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_church (res://src/world/valley_world.gd:625)
+         [12] _ready (res://src/world/valley_world.gd:110)
+WARNING: PropKit: valley_church_dress_pew_E4/back: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:269)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_church (res://src/world/valley_world.gd:625)
+         [12] _ready (res://src/world/valley_world.gd:110)
+WARNING: PropKit: valley_church_dress_pew_E5/back: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:269)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_church (res://src/world/valley_world.gd:625)
+         [12] _ready (res://src/world/valley_world.gd:110)
+WARNING: PropKit: valley_church_dress_pew_W0/back: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:269)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_church (res://src/world/valley_world.gd:625)
+         [12] _ready (res://src/world/valley_world.gd:110)
+WARNING: PropKit: valley_church_dress_pew_W1/back: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:269)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_church (res://src/world/valley_world.gd:625)
+         [12] _ready (res://src/world/valley_world.gd:110)
+WARNING: PropKit: valley_church_dress_pew_W2/back: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:269)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_church (res://src/world/valley_world.gd:625)
+         [12] _ready (res://src/world/valley_world.gd:110)
+WARNING: PropKit: valley_church_dress_pew_W3/back: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:269)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_church (res://src/world/valley_world.gd:625)
+         [12] _ready (res://src/world/valley_world.gd:110)
+WARNING: PropKit: valley_church_dress_pew_W4/back: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:269)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_church (res://src/world/valley_world.gd:625)
+         [12] _ready (res://src/world/valley_world.gd:110)
+WARNING: PropKit: valley_church_dress_pew_W5/back: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:269)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_church (res://src/world/valley_world.gd:625)
+         [12] _ready (res://src/world/valley_world.gd:110)
+WARNING: PropKit: valley_church_dress_pulpit/front: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:269)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_church (res://src/world/valley_world.gd:625)
+         [12] _ready (res://src/world/valley_world.gd:110)
+WARNING: PropKit: valley_church_dress_pulpit/side_l: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:269)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_church (res://src/world/valley_world.gd:625)
+         [12] _ready (res://src/world/valley_world.gd:110)
+WARNING: PropKit: valley_church_dress_pulpit/side_r: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:269)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_church (res://src/world/valley_world.gd:625)
+         [12] _ready (res://src/world/valley_world.gd:110)
+WARNING: PropKit: harlan_cabin_dress_bed/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:269)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _building (res://src/structures/homestead.gd:96)
+         [12] _ready (res://src/structures/homestead.gd:46)
+         [13] _make_homesteads (res://src/world/valley_world.gd:662)
+         [14] _ready (res://src/world/valley_world.gd:112)
+[bridge] lab answers: ans_snap, ans_pot, ans_close, ans_turn, ans_lose, ans_murder, ans_face, ans_badge, ans_outlaw, ans_drunk, ans_fight, ans_law, ans_cheat, ans_wall, ans_hole, ans_watch, ans_spot, ans_knock_chair, ans_stare, ans_fact, ans_manners, ans_trace
+[bridge] lab barkeep_rag: rag, rag_do
+[bridge] lab blast_freeze: bf_blast, bf_movers, bf_frames, bf_analyse, bf_batches, bf_shot
+[bridge] lab bodies_vanish: bv_watch, bv_report, bv_flee, bv_throw, bv_parts
+[bridge] lab body_lab: body_spawn, body_shoot, body_blast, body_treat, body_read, body_drag, body_blood, body_crawl, body_hands, body_haul, body_where, body_meshes, body_probe, body_marks
+[bridge] lab breakage_lab: breakage, breakage_list, breakage_aim, dig, ground
+[bridge] lab cloth_core: cc_set, cc_cam, cc_film, cc_clear, cc_dump, cc_cost
+[bridge] lab coach_heist: ch_build, ch_cut, ch_fight, ch_fight_run, ch_cut_go, ch_cut_read, ch_release, ch_read, ch_clear
+[bridge] lab farmhouse: farm_wall, farm_hole, farm_view, farm_start, farm_state, farm_free, farm_fail, farm_hide, farm_blast, farm_run
+[bridge] lab fov: fov, fov_hold, fov_seat, fov_hud
+[bridge] lab garment_handoff: gh_man, gh_dress, gh_cam, gh_film, gh_clear
+[bridge] lab gun_lab: gun_fp, gun_men, gun_grip, gun_framing, gun_arms, gun_handling
+[bridge] lab gunfight_lab: gf_fight, gf_lineup, gf_cover, gf_bodies, gf_coverwhy, gf_ways, gf_what, gf_play, gf_result, gf_aim, gf_hit, gf_minds, gf_trace, gf_watch, gf_postcam, gf_climbwhy, gf_climbcam, gf_map
+[bridge] lab hands_up: hu_man, hu_cam, hu_film
+[bridge] lab happenings: hp_start, hp_wait, hp_face, hp_read, hp_town, hp_plan, hp_prof, hp_out
+[bridge] lab light_lab: rl_where, rl_cam, rl_lamps, rl_carry, rl_knock, rl_blast, rl_state, rl_record
+[bridge] lab light_pass: lp_lamps, lp_lamp_shadows, lp_casters
+[bridge] lab line_gestures: lg_on, lg_start, lg_stop
+[bridge] lab masonry_lab: masonry_lab, masonry_blast, masonry_cam, masonry, masonry_vis, masonry_debug
+[bridge] lab mopping: mop, mop_do
+[bridge] lab overheard: oh_start, oh_stop, oh_by, oh_where, oh_route
+[bridge] lab perception_lab: perception, perception_list, perception_probe, perception_known
+[bridge] lab plant_dynamite: plant_where
+[bridge] lab prop_lab: prop, props_clear, prop_open, props_of, prop_stand, prop_light, deer_variant
+[bridge] lab sight_lab: sight_census, sight_cover_at, sight_bench
+[bridge] lab skeleton: sk_man, sk_rig, sk_cam, sk_film, sk_cost
+[bridge] lab sound_lab: sound, sound_list, sound_find, sound_ray, sound_inventory
+[bridge] lab street_width: street_dress
+[bridge] lab stutter_lab: st_start, st_mark, st_stop, st_new, st_try, st_warmup
+[bridge] lab train_lab: train_derail, train_save, train_load, train_repair, train_next, train_lab, train, throttle, brake, reverser, train_place, train_drive, train_cam, train_log, train_cost, train_record, train_route, train_goto, train_watch, train_slowmo, train_run, train_engineer, train_board, train_cross, train_jump_off, train_rider, train_crate, train_man, train_struck, train_hits, train_placed, train_events, train_models, train_lamps, train_passengers, train_where, train_whistle, train_bell, train_valve, train_sound, train_caption
+[bridge] lab trestle_lab: trestle_lab, trestle, trestle_cost, trestle_collapse, trestle_cam, trestle_matrix, trestle_where
+[bridge] lab valley: valley_train, valley_view, valley_sight, valley_climb, valley_walk
+[bridge] listening on 127.0.0.1:8737
+[real look] on
+[real sky] on
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+
+================================================================
+handle_crash: Program crashed with signal 11
+Engine version: Godot Engine v4.7.2.stable.official (ed1daf0bf001b61586d9930840f2f1394092c079)
+Dumping the backtrace. Please include this when reporting the bug on: https://github.com/godotengine/godot/issues
+Load address: 400000
+
+[1] 7f14e0b08520 (libc.so.6+42520) - /lib/x86_64-linux-gnu/libc.so.6(+0x42520) [0x7f14e0b08520]
+[2] 7f14e0b57117 (libc.so.6+91117) - /lib/x86_64-linux-gnu/libc.so.6(+0x91117) [0x7f14e0b57117]
+[3] 7f14e0b59a41 (libc.so.6+93a41) - /lib/x86_64-linux-gnu/libc.so.6(pthread_cond_wait+0x211) [0x7f14e0b59a41]
+[4] 4907783 (main+4507783) - /job/game/_godot/godot() [0x4907783]
+[5] 3eb8dca (main+3ab8dca) - /job/game/_godot/godot() [0x3eb8dca]
+[6] 4b3ee4c (main+473ee4c) - /job/game/_godot/godot() [0x4b3ee4c]
+[7] 4b49a9f (main+4749a9f) - /job/game/_godot/godot() [0x4b49a9f]
+[8] 3f19800 (main+3b19800) - /job/game/_godot/godot() [0x3f19800]
+[9] 3e9d9bd (main+3a9d9bd) - /job/game/_godot/godot() [0x3e9d9bd]
+[10] 4e213a5 (main+4a213a5) - /job/game/_godot/godot() [0x4e213a5]
+[11] 42dbf23 (main+3edbf23) - /job/game/_godot/godot() [0x42dbf23]
+[12] 3c3c2af (main+383c2af) - /job/game/_godot/godot() [0x3c3c2af]
+[13] 3c74ae5 (main+3874ae5) - /job/game/_godot/godot() [0x3c74ae5]
+[14] 3e071cb (main+3a071cb) - /job/game/_godot/godot() [0x3e071cb]
+[15] 566334 (main+166334) - /job/game/_godot/godot() [0x566334]
+[16] 42c157 (main+2c157) - /job/game/_godot/godot() [0x42c157]
+[17] 7f14e0aefd90 (libc.so.6+29d90) - /lib/x86_64-linux-gnu/libc.so.6(+0x29d90) [0x7f14e0aefd90]
+[18] 7f14e0aefe40 (libc.so.6+29e40) - /lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x80) [0x7f14e0aefe40]
+[19] 48a6da (main+8a6da) - /job/game/_godot/godot() [0x48a6da]
+-- END OF C++ BACKTRACE --
+================================================================
+Aborted (core dumped)

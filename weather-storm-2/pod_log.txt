@@ -1,0 +1,99 @@
+pod: 0s packages
+pod: 14s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4000, 560.35.03, 16376 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-eglcore.so.560.35.03
+libnvidia-encode.so.1
+libnvidia-fbc.so.1
+libnvidia-glcore.so.560.35.03
+libnvidia-glsi.so.560.35.03
+libnvidia-glvkspirv.so.560.35.03
+libnvidia-gpucomp.so.560.35.03
+libnvidia-ml.so.1
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.560.35.03
+libnvidia-pkcs11.so.560.35.03
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.560.35.03
+libnvidia-tls.so.560.35.03
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4206872 (1.3.280)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 560.35.03
+	apiVersion         = 4206872 (1.3.280)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 560.35.03
+## cpu
+40
+model name	: Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz
+pod: 15s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 17s screen :42 up
+pod: 17s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 25s the request
+> @start --size=1280x720 --fps=30 --movie=/job/out/frames/f.png --game-args=--world=valley  (152.4 s)
+game up (pid 820, port 8737)
+> try weather on  (267.5 s)
+{"cmd": "try weather on", "ok": true, "t": 0.1, "try": {"brawl": false, "doorkick": false, "fps": false, "gore": false, "walks": false, "weather": true}}
+> time 21.2  (0.5 s)
+{"clock": "21:12", "cmd": "time 21.2", "ok": true, "t": 0.17}
+> weather storm in=-0.5 hours=3 hard=1  (25.3 s)
+{"cmd": "weather storm in=-0.5 hours=3 hard=1", "ok": true, "t": 0.33, "weather": {"cell": 1.0, "cell_m": 4148.0, "cover": 1.0, "day": 1, "dust": 0.0, "event": "storm1", "ford_closed": false, "ford_m": 0.22, "hour": 21.2, "lightning": 1.0, "planned": ["storm1 day 1 20.7 h, 3.0 h long, hard 1.00, floods"], "rain_mm_h": 55.0, "sheltering": 0, "strikes": 0, "wet": 0.93, "wind": 14.0}}
+> camera -34 3.0 3 40 6.0 -4 66  (1.1 s)
+{"at": [-34.0, 3.0, 3.0], "camera": "free", "cmd": "camera -34 3.0 3 40 6.0 -4 66", "looking": [0.99, 0.04, -0.09], "ok": true, "t": 0.37}
+> wait 3.5  (107.0 s)
+lost the game: the game closed the connection
+> weather flash m=1500  (0.1 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 3  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> camera 14 3.2 5 -60 16 -46 62  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 1.5  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> weather flash m=2000  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 7  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> camera 22 1.75 -6 6 2.6 -20 60  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 2  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> weather flash m=900  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 4  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> camera -40 6 34 10 12 -30 62  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 1  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> weather strike  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> wait 5  (0.0 s)
+nothing listening on 8737 (python3 tools/bridge.py start)
+> @stop  (0.0 s)
+
+> @encode /job/out/frames /job/out/film.mp4 30  (0.7 s)
+{"encoded": "/job/out/film.mp4", "ok": true, "error": "[pcm_s32le @ 0x568671cd71c0] Invalid PCM packet, data has size 4 but at least a size of 8 was expected\nError while decoding stream #1:0: Invalid data found when processing input\n"}
+> @still /job/out/frames 0 /job/out/film_first.jpg  (0.2 s)
+{"still": "/job/out/film_first.jpg", "ok": true}
+pod: 581s done (0)

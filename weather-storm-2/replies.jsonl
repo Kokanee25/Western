@@ -1,0 +1,23 @@
+{"command": "@start --size=1280x720 --fps=30 --movie=/job/out/frames/f.png --game-args=--world=valley", "reply": "game up (pid 820, port 8737)", "secs": 152.4}
+{"command": "try weather on", "reply": "{\"cmd\": \"try weather on\", \"ok\": true, \"t\": 0.1, \"try\": {\"brawl\": false, \"doorkick\": false, \"fps\": false, \"gore\": false, \"walks\": false, \"weather\": true}}", "secs": 267.5}
+{"command": "time 21.2", "reply": "{\"clock\": \"21:12\", \"cmd\": \"time 21.2\", \"ok\": true, \"t\": 0.17}", "secs": 0.5}
+{"command": "weather storm in=-0.5 hours=3 hard=1", "reply": "{\"cmd\": \"weather storm in=-0.5 hours=3 hard=1\", \"ok\": true, \"t\": 0.33, \"weather\": {\"cell\": 1.0, \"cell_m\": 4148.0, \"cover\": 1.0, \"day\": 1, \"dust\": 0.0, \"event\": \"storm1\", \"ford_closed\": false, \"ford_m\": 0.22, \"hour\": 21.2, \"lightning\": 1.0, \"planned\": [\"storm1 day 1 20.7 h, 3.0 h long, hard 1.00, floods\"], \"rain_mm_h\": 55.0, \"sheltering\": 0, \"strikes\": 0, \"wet\": 0.93, \"wind\": 14.0}}", "secs": 25.3}
+{"command": "camera -34 3.0 3 40 6.0 -4 66", "reply": "{\"at\": [-34.0, 3.0, 3.0], \"camera\": \"free\", \"cmd\": \"camera -34 3.0 3 40 6.0 -4 66\", \"looking\": [0.99, 0.04, -0.09], \"ok\": true, \"t\": 0.37}", "secs": 1.1}
+{"command": "wait 3.5", "reply": "lost the game: the game closed the connection", "secs": 107.0}
+{"command": "weather flash m=1500", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.1}
+{"command": "wait 3", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "camera 14 3.2 5 -60 16 -46 62", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 1.5", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "weather flash m=2000", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 7", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "camera 22 1.75 -6 6 2.6 -20 60", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 2", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "weather flash m=900", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 4", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "camera -40 6 34 10 12 -30 62", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 1", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "weather strike", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "wait 5", "reply": "nothing listening on 8737 (python3 tools/bridge.py start)", "secs": 0.0}
+{"command": "@stop", "reply": "", "secs": 0.0}
+{"command": "@encode /job/out/frames /job/out/film.mp4 30", "reply": "{\"encoded\": \"/job/out/film.mp4\", \"ok\": true, \"error\": \"[pcm_s32le @ 0x568671cd71c0] Invalid PCM packet, data has size 4 but at least a size of 8 was expected\\nError while decoding stream #1:0: Invalid data found when processing input\\n\"}", "secs": 0.7}
+{"command": "@still /job/out/frames 0 /job/out/film_first.jpg", "reply": "{\"still\": \"/job/out/film_first.jpg\", \"ok\": true}", "secs": 0.2}
