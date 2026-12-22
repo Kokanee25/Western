@@ -49,6 +49,11 @@ def main():
             views.setdefault((state, view), {})[m] = p
     for (state, view), got in views.items():
         stack(f"{prefix}: {view}, {state}", [(NAMES[m], got[m]) for m in ORDER if m in got], f"{dst}/{prefix}_{state}_{view}.jpg")
+    # E, the mix: VoxelGI for the room as built, RoomLight once it's shot open (levels matched, so no jump in brightness).
+    for view in ("wide", "window"):
+        a, b = views.get(("built", view), {}).get("C"), views.get(("broken", view), {}).get("A")
+        if a and b:
+            stack(f"{prefix}: {view}, the mix", [("E  as built: VoxelGI", a), ("E  shot open: RoomLight", b)], f"{dst}/{prefix}_mix_{view}.jpg")
     pans = [f"{src}/pan_{m}.mp4" for m in "ABC" if os.path.exists(f"{src}/pan_{m}.mp4")]
     if len(pans) > 1:
         fc = "".join(f"[{i}]scale=720:-2,drawtext=text='{'ABC'[i]}':x=16:y=12:fontsize=40:fontcolor=white:box=1:boxcolor=black@0.6[v{i}];" for i in range(len(pans)))
