@@ -165,11 +165,7 @@ func infer_supports() -> void:
 	invalidate_analysis()
 	_by_stack.clear()
 	for m in _order:
-		m.supported_by.clear()
-		m.dependents.clear()
-		m.support_points.clear()
-		m.support_boxes.clear()
-		m.touching.clear()
+		m.clear_links()
 		m.forget_analysis()
 	var t := train_tuning
 	for pair: Array in ties:
@@ -195,17 +191,14 @@ func infer_supports() -> void:
 			var tie: StructureMember = ties[i][0]
 			var at := line.transform_at(ts) * Vector3(float(r.side) * (t.gauge * 0.5 + t.rail_size.x * 0.5), -t.rail_size.y, 0.0)
 			var half := Vector3(t.rail_size.x * 0.5, 0.01, t.tie_size.z * 0.5)
-			m.supported_by.append(tie.member_id)
-			tie.dependents.append(m.member_id)
-			m.support_points[tie.member_id] = at
-			m.support_boxes[tie.member_id] = AABB(at - half, half * 2.0)
-			m.touching.append(tie.member_id)
-			tie.touching.append(m.member_id)
+			m.rest_on(tie, at, AABB(at - half, half * 2.0))
+			m.note_touch(tie.member_id)
+			tie.note_touch(m.member_id)
 	for side in by_side:
 		var list: Array = by_side[side]
 		for i in list.size() - 1:
-			(list[i] as StructureMember).touching.append((list[i + 1] as StructureMember).member_id)
-			(list[i + 1] as StructureMember).touching.append((list[i] as StructureMember).member_id)
+			(list[i] as StructureMember).note_touch((list[i + 1] as StructureMember).member_id)
+			(list[i + 1] as StructureMember).note_touch((list[i] as StructureMember).member_id)
 
 
 ## Rails don't snap: a blast (or anything) that would break one tears it loose whole; the rest

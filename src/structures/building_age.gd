@@ -364,7 +364,7 @@ static func _span_sag(x: float, xs: PackedFloat32Array, sags: PackedFloat32Array
 
 
 static func _touches(m: StructureMember, part: String) -> bool:
-	for id in m.touching:
+	for id in m.touches():
 		if part in String(id):
 			return true
 	return false

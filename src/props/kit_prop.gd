@@ -364,7 +364,7 @@ func infer_supports() -> void:
 		var a: Array[StringName] = []
 		var b: Array[StringName] = []
 		var half := m.length() * 0.5
-		for id in m.touching:
+		for id in m.touches():
 			var o := get_member(id)
 			# Which end: where the other's middle lies along this one (a stretcher's legs, a rail's
 			# posts, a spindle's seat and crest).
@@ -417,11 +417,6 @@ func _instanced_boards() -> bool:
 	return false
 
 
-## Its members' nodes stay at rest (their dress layers hang on them; PropBatch reads them).
-func _frees_rest_nodes() -> bool:
-	return false
-
-
 func _rebuild_dirty_batches() -> void:
 	super._rebuild_dirty_batches()
 	_batch_dress()
@@ -434,6 +429,8 @@ func _batch_dress() -> void:
 	for m: StructureMember in _batched:
 		if not is_instance_valid(m) or (m.get_child_count() == 0 and not m.resting()):
 			continue
+		if m.at_rest_as_row():
+			continue  # (nothing hangs on it: one with dress layers keeps its nodes, StructureMember._plain)
 		var mi := m.drawn_node()
 		for c in mi.get_children():
 			if c is MeshInstance3D and c.name.begins_with("Dress"):
@@ -1041,7 +1038,7 @@ func load_path(on: Dictionary, at: Vector3) -> Dictionary:
 			var under: Array[StructureMember] = []
 			var w: Array[float] = []
 			var sum := 0.0
-			for id: StringName in t.supported_by:
+			for id: StringName in t.rests_on():
 				var o := get_member(id)
 				if o == null or o.broken:
 					continue
@@ -1394,26 +1391,21 @@ func _hang_hinged() -> void:
 				var m := _kit_member(id)
 				if m == null:
 					continue
-				for s: StringName in m.supported_by.duplicate():
+				for s: StringName in m.rests_on().duplicate():
 					if not own.has(s):
-						m.supported_by.erase(s)
-						m.support_points.erase(s)
-						m.support_boxes.erase(s)
+						m.stop_resting_on(s)
 						var o := get_member(s)
 						if o:
-							o.dependents.erase(m.member_id)
+							o.no_longer_holds(m.member_id)
 		for on_id: String in h.get("on", []):
 			var o := _kit_member(on_id)
 			if o == null:
 				continue
 			for id: String in h.get("members", []):
 				var m := _kit_member(id)
-				if m == null or m.supported_by.has(o.member_id):
+				if m == null or m.rests_on().has(o.member_id):
 					continue
-				m.supported_by.append(o.member_id)
-				o.dependents.append(m.member_id)
-				m.support_points[o.member_id] = axis_mid
-				m.support_boxes[o.member_id] = AABB(axis_mid - Vector3.ONE * 0.02, Vector3.ONE * 0.04)
+				m.rest_on(o, axis_mid, AABB(axis_mid - Vector3.ONE * 0.02, Vector3.ONE * 0.04))
 
 
 func _kit_member(id: String) -> StructureMember:

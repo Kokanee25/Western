@@ -39,10 +39,10 @@ var critical_t := {}
 var falling: Array[StringName] = []
 ## Total load delivered to the ground (N): should equal the structure's weight.
 var ground_load := 0.0
-## What each member handed down last time, id -> [[support id, where (structure space), N], ...],
-## and the same the other way up, support id -> {contributor id -> [[where, N], ...]}: the loads a
-## member gets from above, kept between runs for the members `begin_update` doesn't work out again.
-var _delivered := {}
+## What each member was handed from above last time, support id -> [contributor id, where (structure
+## space), N, ...], a contributor's together: kept between runs for the members `begin_update` doesn't
+## work out again. (One flat list, not lists in a dictionary: every member of a warmed building keeps
+## one, #2121.)
 var _received := {}
 
 
@@ -88,17 +88,18 @@ func unprepared() -> int:
 	return _sorted.size() - _prepared
 
 
-## The rest of the analysis on a worker (every record prepared first). Its numbers are read only
+## The rest of the analysis on a worker, as far as its records are prepared (`warm_analysis` goes a
+## slice at a time; everyone else prepares every one first). Its numbers are read only
 ## after `wait()`; the structure waits for it before anything else touches this analysis or its
 ## records (Structure.wait_analysis).
 func run_async() -> void:
-	assert(_prepared >= _sorted.size() and _task < 0)
+	assert(_prepared > _next and _task < 0)
 	# High priority (issue #392: a low-priority task queued at quit can hang the game).
 	_task = WorkerThreadPool.add_task(_run_rest, true, "structural analysis")
 
 
 func _run_rest() -> void:
-	_advance(_recs.size() - _next)
+	_advance(_prepared - _next)
 
 
 ## Done with the worker (blocks till it is).
@@ -150,7 +151,6 @@ func begin(structure: Structure, extra_broken := {}) -> void:
 	utilisation.clear()
 	mode.clear()
 	critical_t.clear()
-	_delivered.clear()
 	_received.clear()
 	ground_load = 0.0
 	_next = 0
@@ -195,7 +195,7 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 				_gone[id] = true
 				newly_gone.append(id)
 			seeds.erase(id)
-			for n in m.touching:
+			for n in m.touches():
 				if not _gone.has(n):
 					seeds[n] = true
 		else:
@@ -212,7 +212,7 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 		var gm := structure.get_member(g)
 		if gm == null:
 			continue
-		for d: StringName in gm.dependents:
+		for d: StringName in gm.holds_up():
 			if _gone.has(d):
 				continue
 			var dm := structure.get_member(d)
@@ -238,7 +238,7 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 		set[id] = true
 		if stop.has(id):
 			continue
-		for sup in m.supported_by:
+		for sup in m.rests_on():
 			if not _gone.has(sup) and not set.has(sup):
 				stack.append(sup)
 	Prof.stop(&"bu_closure", t_closure)
@@ -269,7 +269,7 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 
 ## Has `m` a support still standing?
 func _held(m: StructureMember) -> bool:
-	for s in m.supported_by:
+	for s in m.rests_on():
 		if not _gone.has(s):
 			return true
 	return false
@@ -283,7 +283,7 @@ func _fall(structure: Structure, id: StringName, seeds: Dictionary, queue: Array
 	var m := structure.get_member(id)
 	if m == null:
 		return
-	for n in m.touching:
+	for n in m.touches():
 		if not _gone.has(n):
 			seeds[n] = true
 
@@ -300,7 +300,6 @@ func _forget(id: StringName, m: StructureMember) -> void:
 	utilisation.erase(id)
 	mode.erase(id)
 	critical_t.erase(id)
-	_delivered.erase(id)
 
 
 ## Work out the next `count` members (top-down), their records copied first. True when they're
@@ -323,14 +322,15 @@ func _advance(count: int) -> bool:
 		var loads: Array = []
 		var from_above: Variant = _received.get(m.member_id)
 		if from_above != null:
-			for c: StringName in from_above:
-				if not gone.has(c):  # a gone member's last loads are still listed; they don't count
-					loads.append_array((from_above as Dictionary)[c])
+			for k in range(0, (from_above as Array).size(), 3):
+				if not gone.has(from_above[k]):  # a gone member's last loads are still listed; they don't count
+					loads.append(from_above[k + 1])
+					loads.append(from_above[k + 2])
 		var total := m.weight + m.extra_load
 		for ep: Vector2 in m.extra_points:
 			total += ep.y
-		for pl: Array in loads:
-			total += float(pl[1])
+		for li in range(1, loads.size(), 2):
+			total += float(loads[li])
 		load[m.member_id] = total
 		var supports: Array[StringName] = []
 		for s in m.supported_by:
@@ -339,7 +339,7 @@ func _advance(count: int) -> bool:
 				# Last pass's loads from this member off the support, before this pass's go on.
 				var onto: Variant = _received.get(s)
 				if onto != null:
-					(onto as Dictionary).erase(m.member_id)
+					_take_back(onto, m.member_id)
 		if m.masonry:
 			if m.grounded:
 				ground_load += total
@@ -358,11 +358,33 @@ func _advance(count: int) -> bool:
 				_check_compression(m, total)
 			var share := total / supports.size()
 			for s in supports:
-				_deliver(m, s, m.support_points.get(s, m.origin), share)
+				_deliver(m, s, m.bears_at(s), share)
 		else:
 			_bend(m, loads, supports, gone)
 	_next = to
 	return _next >= _recs.size()
+
+
+## The records already worked from, and their members' geometry notes, let go (a warming's slice).
+func let_go_of_done() -> void:
+	for i in range(_next - 1, -1, -1):
+		if _recs[i] == null:
+			break
+		_recs[i] = null
+		if is_instance_valid(_sorted[i]):
+			_sorted[i].forget_analysis()
+	if left() <= 0:
+		let_go()
+
+
+## Done: its working copies let go (the members' records, the order it went in); what it found stays,
+## which is all `begin_update` reads.
+func let_go() -> void:
+	assert(_task < 0 and left() <= 0)
+	_recs.clear()
+	_sorted.clear()
+	_prepared = 0
+	_next = 0
 
 
 ## How many members are still to do (0 when it's done).
@@ -371,22 +393,28 @@ func left() -> int:
 
 
 ## `m` hands `newtons` down onto its support `s` at `at` (structure space): onto s's loads from
-## above (by contributor, so `begin_update` can take m's back), and on m's own list of what it gave.
+## above (by contributor, so `begin_update` can take m's back).
 func _deliver(m: LoadRecord, s: StringName, at: Vector3, newtons: float) -> void:
 	var onto: Variant = _received.get(s)
 	if onto == null:
-		_received[s] = {m.member_id: [[at, newtons]]}
-	else:
-		var mine: Variant = (onto as Dictionary).get(m.member_id)
-		if mine == null:
-			(onto as Dictionary)[m.member_id] = [[at, newtons]]
-		else:
-			(mine as Array).append([at, newtons])
-	var list: Variant = _delivered.get(m.member_id)
-	if list == null:
-		_delivered[m.member_id] = [[s, at, newtons]]
-	else:
-		(list as Array).append([s, at, newtons])
+		_received[s] = [m.member_id, at, newtons]
+		return
+	(onto as Array).append(m.member_id)
+	(onto as Array).append(at)
+	(onto as Array).append(newtons)
+
+
+## `id`'s loads out of a support's list (they're together in it).
+static func _take_back(onto: Array, id: StringName) -> void:
+	var from := onto.find(id)
+	if from < 0:
+		return
+	var to := from + 3
+	while to < onto.size() and onto[to] == id:
+		to += 3
+	for k in range(to, onto.size()):
+		onto[k - (to - from)] = onto[k]
+	onto.resize(onto.size() - (to - from))
 
 
 ## Is anything overloaded? Returns the ids over capacity, worst first (two worked as hard, to a
@@ -424,10 +452,10 @@ func _masonry(m: LoadRecord, loads: Array, supports: Array[StringName], gone: Di
 	for s in supports:
 		var b: Vector2 = m.beds.get(s, Vector2.ZERO)
 		var share := maxf(b.y - b.x, 0.0) / bearing if bearing > 1e-6 else 1.0 / supports.size()
-		_deliver(m, s, m.support_points.get(s, m.origin), total * share)
+		_deliver(m, s, m.bears_at(s), total * share)
 	var moment := 0.0  # about its middle, along it
-	for pl: Array in loads:
-		moment += ((pl[0] as Vector3) - m.origin).dot(m.axis) * float(pl[1])
+	for li in range(0, loads.size(), 2):
+		moment += ((loads[li] as Vector3) - m.origin).dot(m.axis) * float(loads[li + 1])
 	for ep: Vector2 in m.extra_points:
 		moment += ep.x * ep.y
 	var line := moment / maxf(total, 1e-6)
@@ -469,16 +497,18 @@ static func geometry_of(m: StructureMember, structure: Structure) -> Dictionary:
 	var axis := m.axis()
 	var origin := m.transform.origin
 	var support_t := {}
-	for s in m.supported_by:
+	var on := m.rests_on()
+	for k_on in on.size():
+		var s := on[k_on]
 		# Where along the member it bears on this support: a point, or both ends of a long
 		# contact (lying along a beam, a plank on a sleeper it crosses at an angle...).
 		var ts_here: Array[float] = []
-		var box: Variant = m.support_boxes.get(s)
-		if box is AABB:
+		var box := m.bearing_box(k_on)
+		if box.size.x >= 0.0:
 			var lo := INF
 			var hi := -INF
 			for k in 8:
-				var t := ((box as AABB).get_endpoint(k) - origin).dot(axis)
+				var t := (box.get_endpoint(k) - origin).dot(axis)
 				lo = minf(lo, t)
 				hi = maxf(hi, t)
 			lo = clampf(lo, -half, half)
@@ -487,11 +517,11 @@ static func geometry_of(m: StructureMember, structure: Structure) -> Dictionary:
 			if hi - lo > 0.1:
 				ts_here = [lo, hi]
 		else:
-			ts_here.append(clampf(((m.support_points.get(s, origin) as Vector3) - origin).dot(axis), -half, half))
+			ts_here.append(clampf((m.bearing_point(k_on) - origin).dot(axis), -half, half))
 		support_t[s] = ts_here
 	var partners: Array[StringName] = []
 	if m.kind == &"rafter":
-		for id in m.touching:
+		for id in m.touches():
 			var o := structure.get_member(id)
 			if o != null and o.kind == &"rafter" and not o.axis().is_equal_approx(axis):
 				partners.append(id)
@@ -509,8 +539,8 @@ func _bend(m: LoadRecord, loads: Array, supports: Array[StringName], gone: Dicti
 	var origin: Vector3 = geo.origin
 	var w_self := (m.weight) / maxf(length, 0.01)
 	var points: Array = []  # [t, newtons]
-	for pl: Array in loads:
-		points.append([clampf(((pl[0] as Vector3) - origin).dot(axis), -half, half), float(pl[1])])
+	for li in range(0, loads.size(), 2):
+		points.append([clampf(((loads[li] as Vector3) - origin).dot(axis), -half, half), float(loads[li + 1])])
 	if m.extra_load > 0.0:
 		points.append([0.0, m.extra_load])
 	for ep: Vector2 in m.extra_points:
@@ -555,7 +585,7 @@ func _bend(m: LoadRecord, loads: Array, supports: Array[StringName], gone: Dicti
 		var ids: Array = groups[gi][1]
 		var each := r / ids.size()
 		for s: StringName in ids:
-			_deliver(m, s, m.support_points.get(s, origin), each)
+			_deliver(m, s, m.bears_at(s), each)
 	if not m.bending:
 		return
 	var capacity: float = m.b_capacity

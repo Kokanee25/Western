@@ -27,9 +27,9 @@ func _initialize() -> void:
 	print("porch members %d" % f.porch.members_of_kind(&"floor_board").size())
 	print("marks: %s" % [(f.building.marks as Dictionary).keys()])
 	for id in b.members_without_load_path():
-		print("no load path: %s supported_by %s" % [id, b.get_member(id).supported_by])
+		print("no load path: %s supported_by %s" % [id, b.get_member(id).rests_on()])
 	for id in ["farmhouse/floor/loft/board/026_0", "farmhouse/floor/loft/board/012_0", "farmhouse/lean_to/rafter/01"]:
 		var m = b.get_member(StringName(id))
 		if m:
-			print("%s size %s at %s supported_by %s" % [id, m.size, m.position, m.supported_by])
+			print("%s size %s at %s supported_by %s" % [id, m.size, m.position, m.rests_on()])
 	quit()
