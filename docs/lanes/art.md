@@ -52,6 +52,9 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   **Built as A2** (#1917, #1912; `replan_a2.py`, traps in walk/README "A2 as built"). S5 (#1030) waits.
   **At night** (#1768, #1786; README "At night"): pools round the lamps, the hung lamps' shadows in two passes
   (`OilLamp.shadow_halves`); the corner doors' lamps no dimmer than 0.8 (the barkeep's hail). Over budget: #1799.
+- **The lighting bake-off** (#1870; branch `claude/art-lighting-bakeoff`, not merged; rig `tools/lighting_bakeoff/`): RoomLight
+  wins at night, shot open and boarded up; VoxelGI wins a whole room by day; lightmaps and HDDAGI out. RoomLight's day faults:
+  props black on the shaded side, hard-edged patches on walls, glows through boarded windows. Sean's choice is open.
 - **The two shared systems** (#953; `docs/briefs/bounce-light.md`, `material-layers.md`): RoomLight's bounce on for good
   (B4, #1638; `--room-light=off` the before; every spec with `light` fills from its own lamps); wear layers M1-M3 merged
   (`WearContext`, `wl_walls`, `wl_floor`, `--wear-m3=off`), floors r3 (#1834), footfall baked by `tools/footfall.sh`
