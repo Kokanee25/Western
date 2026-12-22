@@ -1,0 +1,66 @@
+pod: 0s packages
+pod: 9s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4000, 550.144.03, 16376 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-eglcore.so.550.144.03
+libnvidia-encode.so.1
+libnvidia-fbc.so.1
+libnvidia-glcore.so.550.144.03
+libnvidia-glsi.so.550.144.03
+libnvidia-glvkspirv.so.550.144.03
+libnvidia-gpucomp.so.550.144.03
+libnvidia-ml.so.1
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.550.144.03
+libnvidia-pkcs11.so.550.144.03
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.550.144.03
+libnvidia-tls.so.550.144.03
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4206869 (1.3.277)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 550.144.03
+	apiVersion         = 4206869 (1.3.277)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 550.144.03
+## cpu
+112
+model name	: AMD EPYC 7453 28-Core Processor
+pod: 9s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 11s screen :42 up
+pod: 11s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 18s the request
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --lot=undertaker --out=/job/out/undertaker --frames=/tmp/bakeoff_undertaker --warm=30  (807.0 s)
+RESULT 101s loaded undertaker: 4601 members, NVIDIA RTX A4000, { "video_mb": 2352, "texture_mb": 1918, "static_mb": 1254 }
+RESULT 102s bake scene: 5010 boxes, 4 lamps, sky (0.3008, 0.5849, 1.1111, 1.0); 1443 ms
+RESULT 135s Done baking lightmaps in 00:00:17.15.
+RESULT 135s BAKER baked 4734 users in 17.2 s: ["512x512x21"]
+RESULT 135s bake: { "ms": 17158, "users": 4734, "atlas": "512x512x21", "atlas_mb_raw": 42.0, "atlas_mb_bc6": 5.3, "probes": 278 }
+RESULT 157s A_built bench { "fps_avg": 42.4, "fps_worst": 20.5, "fps_1pc": 27.9, "render_cpu_ms": 3.2, "gpu_ms": 7.24, "gpu_worst_ms": 7.99, "draws"
+> @encode /tmp/bakeoff_undertaker/built_A /job/out/undertaker/pan_A.mp4 30  (3.2 s)
+{"encoded": "/job/out/undertaker/pan_A.mp4", "ok": true, "error": ""}
+> @encode /tmp/bakeoff_undertaker/built_B /job/out/undertaker/pan_B.mp4 30  (2.3 s)
+{"encoded": "/job/out/undertaker/pan_B.mp4", "ok": true, "error": ""}
+> @encode /tmp/bakeoff_undertaker/built_C /job/out/undertaker/pan_C.mp4 30  (3.2 s)
+{"encoded": "/job/out/undertaker/pan_C.mp4", "ok": true, "error": ""}
+pod: 834s done (0)

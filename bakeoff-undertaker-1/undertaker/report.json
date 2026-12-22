@@ -1,0 +1,126 @@
+{
+ "A_broken": {
+  "memory": {
+   "static_mb": 1399,
+   "texture_mb": 2034,
+   "video_mb": 2561
+  }
+ },
+ "A_built": {
+  "bench": {
+   "draws": 2131,
+   "fps_1pc": 27.9,
+   "fps_avg": 42.4,
+   "fps_worst": 20.5,
+   "gpu_ms": 7.24,
+   "gpu_worst_ms": 7.99,
+   "render_cpu_ms": 3.2
+  },
+  "memory": {
+   "static_mb": 1263,
+   "texture_mb": 1960,
+   "video_mb": 2394
+  }
+ },
+ "B_broken": {
+  "memory": {
+   "static_mb": 1400,
+   "texture_mb": 2559,
+   "video_mb": 3160
+  }
+ },
+ "B_built": {
+  "bench": {
+   "draws": 7967,
+   "fps_1pc": 24.4,
+   "fps_avg": 33.2,
+   "fps_worst": 11.7,
+   "gpu_ms": 7.49,
+   "gpu_worst_ms": 7.99,
+   "render_cpu_ms": 7.25
+  },
+  "memory": {
+   "static_mb": 1347,
+   "texture_mb": 2502,
+   "video_mb": 3035
+  }
+ },
+ "C_broken": {
+  "memory": {
+   "static_mb": 1400,
+   "texture_mb": 2559,
+   "video_mb": 3149
+  }
+ },
+ "C_built": {
+  "bench": {
+   "draws": 1852,
+   "fps_1pc": 28.3,
+   "fps_avg": 40.7,
+   "fps_worst": 21.5,
+   "gpu_ms": 7.7,
+   "gpu_worst_ms": 8.43,
+   "render_cpu_ms": 2.87
+  },
+  "memory": {
+   "static_mb": 1267,
+   "texture_mb": 2502,
+   "video_mb": 2999
+  }
+ },
+ "Crebaked_broken": {
+  "memory": {
+   "static_mb": 1400,
+   "texture_mb": 2559,
+   "video_mb": 3149
+  }
+ },
+ "bake": {
+  "atlas": "512x512x21",
+  "atlas_mb_bc6": 5.3,
+  "atlas_mb_raw": 42.0,
+  "ms": 17158,
+  "probes": 278,
+  "users": 4734
+ },
+ "bake_editor_s": 32.539,
+ "base": {
+  "static_mb": 1254,
+  "texture_mb": 1918,
+  "video_mb": 2352
+ },
+ "break": {
+  "alight": 17,
+  "fire_lights": 1,
+  "lamp": "KitLamp00",
+  "members": 40,
+  "openings": 15
+ },
+ "gpu": "NVIDIA RTX A4000",
+ "hero": {
+  "balls": 40,
+  "holes_through_members": 125,
+  "hour": 15.0,
+  "sun": "(-0.66, -0.62, -0.43)",
+  "sun_energy": 1.50294673442841,
+  "sun_through": 17
+ },
+ "hour": 15.0,
+ "lightmapped": {
+  "captured": 209,
+  "members": 1239,
+  "ms": 1520
+ },
+ "lot": "undertaker",
+ "members": 4601,
+ "voxel_again": {
+  "cell_cm": 6.3,
+  "gather_ms": 92.601,
+  "voxelise_ms": 9217.216
+ },
+ "voxel_first": {
+  "cell_cm": 6.3,
+  "gather_ms": 116.272,
+  "voxelise_ms": 9760.235
+ }
+}
