@@ -605,18 +605,18 @@ void fragment() {
 		// (A rut holds it in stretches, not end to end: it drains where the street falls.)
 		float low = fbm(xz * 0.35 + 4.0);
 		float holds = smoothstep(0.38, 0.62, fbm(xz * 0.22 + 21.0));
-		float lies = smoothstep(0.35, 0.8, clamp(-rut_h, 0.0, 1.0) * mix(0.15, 0.85, holds) + low * 0.75) * max(on_road, 0.25);
+		float lies = smoothstep(0.45, 0.8, clamp(-rut_h, 0.0, 1.0) * mix(0.15, 0.85, holds) + low * 0.7) * max(on_road, 0.25);
 		pool = lies * smoothstep(0.35, 1.0, weather_wet) * (1.0 - w_rock);
-		col *= mix(1.0, 0.52, weather_wet);
+		col *= mix(1.0, 0.44, weather_wet);
 		col = mix(col, col * vec3(0.62, 0.6, 0.58), pool);
 		// The film of water fills the scan's fine bumps (left sharp, each a wet glint, they sparkle and ring).
 		g.nrm *= mix(1.0, 0.18, weather_wet);
-		rough = mix(rough, 0.38 + 0.25 * smoothstep(0.004, 0.03, px), weather_wet);
+		rough = mix(rough, 0.78, weather_wet);  // (mud: the shine's the standing water's, not all the ground's)
 		rough = mix(rough, 0.12, pool);
 	}
 	ALBEDO = clamp(col, 0.0, 1.0);
 	ROUGHNESS = clamp(rough, weather_wet > 0.0 ? 0.06 : 0.35, 1.0);
-	SPECULAR = mix(0.3, 0.5, pool);
+	SPECULAR = mix(0.3, mix(0.16, 0.5, pool), weather_wet);
 	// The scans' normals laid on the ground's own (x east, the image's up north), fading with distance.
 	vec2 tn = g.nrm * mix(0.35, 1.0, near);
 	vec3 t = normalize(vec3(1.0, 0.0, 0.0) - n * n.x);
