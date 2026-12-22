@@ -3808,5 +3808,18 @@
   ],
   "strips": 0,
   "palette": []
+ },
+ "letters_blacksmith": {
+  "kind": "lettering",
+  "metres": [
+   4.026,
+   0.453
+  ],
+  "texels": [
+   773,
+   87
+  ],
+  "strips": 0,
+  "palette": []
  }
 }
