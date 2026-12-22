@@ -1,0 +1,522 @@
+{
+ "build": "private/sean_metahuman_t1_lod1",
+ "framings": [
+  "eye",
+  "face",
+  "talk"
+ ],
+ "fsr": true,
+ "hats": [
+  "on",
+  "off"
+ ],
+ "lights": [
+  "door",
+  "bar_lamp",
+  "bounce",
+  "noon",
+  "afternoon"
+ ],
+ "no_glow": false,
+ "renderer": "NVIDIA RTX A4000",
+ "runs": [
+  {
+   "dials": {
+    "mh_eye.wet": 0.0
+   },
+   "name": "before"
+  },
+  {
+   "dials": {},
+   "name": "after"
+  }
+ ],
+ "settle": 1.0,
+ "shots": [
+  {
+   "file": "on_door_eye.png",
+   "framing": "eye",
+   "hat": "on",
+   "light": "door",
+   "run": "before",
+   "state": "exposure x1.264 tonemap 0.913, ambient 1.000, sun 0.650, door 6.000, room fill 0.205, catchlight 0.483 (eyes only)"
+  },
+  {
+   "file": "on_door_face.png",
+   "framing": "face",
+   "hat": "on",
+   "light": "door",
+   "run": "before",
+   "state": "exposure x1.264 tonemap 0.913, ambient 1.000, sun 0.650, door 6.000, room fill 0.205, catchlight 0.483 (eyes only)"
+  },
+  {
+   "file": "on_door_talk.png",
+   "framing": "talk",
+   "hat": "on",
+   "light": "door",
+   "run": "before",
+   "state": "exposure x1.264 tonemap 0.913, ambient 1.000, sun 0.650, door 6.000, room fill 0.205, catchlight 0.483 (eyes only)"
+  },
+  {
+   "file": "on_bar_lamp_eye.png",
+   "framing": "eye",
+   "hat": "on",
+   "light": "bar_lamp",
+   "run": "before",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bar_lamp 3.640, room fill 0.070, catchlight 0.483 (eyes only)"
+  },
+  {
+   "file": "on_bar_lamp_face.png",
+   "framing": "face",
+   "hat": "on",
+   "light": "bar_lamp",
+   "run": "before",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bar_lamp 3.640, room fill 0.070, catchlight 0.483 (eyes only)"
+  },
+  {
+   "file": "on_bar_lamp_talk.png",
+   "framing": "talk",
+   "hat": "on",
+   "light": "bar_lamp",
+   "run": "before",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bar_lamp 3.640, room fill 0.070, catchlight 0.483 (eyes only)"
+  },
+  {
+   "file": "on_bounce_eye.png",
+   "framing": "eye",
+   "hat": "on",
+   "light": "bounce",
+   "run": "before",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bounce 1.065, room fill 0.070"
+  },
+  {
+   "file": "on_bounce_face.png",
+   "framing": "face",
+   "hat": "on",
+   "light": "bounce",
+   "run": "before",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bounce 1.065, room fill 0.070"
+  },
+  {
+   "file": "on_bounce_talk.png",
+   "framing": "talk",
+   "hat": "on",
+   "light": "bounce",
+   "run": "before",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bounce 1.065, room fill 0.070"
+  },
+  {
+   "file": "on_noon_eye.png",
+   "framing": "eye",
+   "hat": "on",
+   "light": "noon",
+   "run": "before",
+   "state": "exposure x1.050 tonemap 0.900, ambient 1.000, sun 1.566, catchlight 0.276 (eyes only)"
+  },
+  {
+   "file": "on_noon_face.png",
+   "framing": "face",
+   "hat": "on",
+   "light": "noon",
+   "run": "before",
+   "state": "exposure x1.050 tonemap 0.900, ambient 1.000, sun 1.566, catchlight 0.276 (eyes only)"
+  },
+  {
+   "file": "on_noon_talk.png",
+   "framing": "talk",
+   "hat": "on",
+   "light": "noon",
+   "run": "before",
+   "state": "exposure x1.050 tonemap 0.900, ambient 1.000, sun 1.566, catchlight 0.276 (eyes only)"
+  },
+  {
+   "file": "on_afternoon_eye.png",
+   "framing": "eye",
+   "hat": "on",
+   "light": "afternoon",
+   "run": "before",
+   "state": "exposure x1.050 tonemap 0.910, ambient 1.000, sun 1.471, catchlight 0.276 (eyes only)"
+  },
+  {
+   "file": "on_afternoon_face.png",
+   "framing": "face",
+   "hat": "on",
+   "light": "afternoon",
+   "run": "before",
+   "state": "exposure x1.050 tonemap 0.910, ambient 1.000, sun 1.471, catchlight 0.276 (eyes only)"
+  },
+  {
+   "file": "on_afternoon_talk.png",
+   "framing": "talk",
+   "hat": "on",
+   "light": "afternoon",
+   "run": "before",
+   "state": "exposure x1.050 tonemap 0.910, ambient 1.000, sun 1.471, catchlight 0.276 (eyes only)"
+  },
+  {
+   "file": "off_door_eye.png",
+   "framing": "eye",
+   "hat": "off",
+   "light": "door",
+   "run": "before",
+   "state": "exposure x1.264 tonemap 0.913, ambient 1.000, sun 0.650, door 6.000, room fill 0.205, catchlight 0.483 (eyes only)"
+  },
+  {
+   "file": "off_door_face.png",
+   "framing": "face",
+   "hat": "off",
+   "light": "door",
+   "run": "before",
+   "state": "exposure x1.264 tonemap 0.913, ambient 1.000, sun 0.650, door 6.000, room fill 0.205, catchlight 0.483 (eyes only)"
+  },
+  {
+   "file": "off_door_talk.png",
+   "framing": "talk",
+   "hat": "off",
+   "light": "door",
+   "run": "before",
+   "state": "exposure x1.264 tonemap 0.913, ambient 1.000, sun 0.650, door 6.000, room fill 0.205, catchlight 0.483 (eyes only)"
+  },
+  {
+   "file": "off_bar_lamp_eye.png",
+   "framing": "eye",
+   "hat": "off",
+   "light": "bar_lamp",
+   "run": "before",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bar_lamp 3.640, room fill 0.070, catchlight 0.483 (eyes only)"
+  },
+  {
+   "file": "off_bar_lamp_face.png",
+   "framing": "face",
+   "hat": "off",
+   "light": "bar_lamp",
+   "run": "before",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bar_lamp 3.640, room fill 0.070, catchlight 0.483 (eyes only)"
+  },
+  {
+   "file": "off_bar_lamp_talk.png",
+   "framing": "talk",
+   "hat": "off",
+   "light": "bar_lamp",
+   "run": "before",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bar_lamp 3.640, room fill 0.070, catchlight 0.483 (eyes only)"
+  },
+  {
+   "file": "off_bounce_eye.png",
+   "framing": "eye",
+   "hat": "off",
+   "light": "bounce",
+   "run": "before",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bounce 1.065, room fill 0.070"
+  },
+  {
+   "file": "off_bounce_face.png",
+   "framing": "face",
+   "hat": "off",
+   "light": "bounce",
+   "run": "before",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bounce 1.065, room fill 0.070"
+  },
+  {
+   "file": "off_bounce_talk.png",
+   "framing": "talk",
+   "hat": "off",
+   "light": "bounce",
+   "run": "before",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bounce 1.065, room fill 0.070"
+  },
+  {
+   "file": "off_noon_eye.png",
+   "framing": "eye",
+   "hat": "off",
+   "light": "noon",
+   "run": "before",
+   "state": "exposure x1.050 tonemap 0.900, ambient 1.000, sun 1.566, catchlight 0.276 (eyes only)"
+  },
+  {
+   "file": "off_noon_face.png",
+   "framing": "face",
+   "hat": "off",
+   "light": "noon",
+   "run": "before",
+   "state": "exposure x1.050 tonemap 0.900, ambient 1.000, sun 1.566, catchlight 0.276 (eyes only)"
+  },
+  {
+   "file": "off_noon_talk.png",
+   "framing": "talk",
+   "hat": "off",
+   "light": "noon",
+   "run": "before",
+   "state": "exposure x1.050 tonemap 0.900, ambient 1.000, sun 1.566, catchlight 0.276 (eyes only)"
+  },
+  {
+   "file": "off_afternoon_eye.png",
+   "framing": "eye",
+   "hat": "off",
+   "light": "afternoon",
+   "run": "before",
+   "state": "exposure x1.050 tonemap 0.910, ambient 1.000, sun 1.471, catchlight 0.276 (eyes only)"
+  },
+  {
+   "file": "off_afternoon_face.png",
+   "framing": "face",
+   "hat": "off",
+   "light": "afternoon",
+   "run": "before",
+   "state": "exposure x1.050 tonemap 0.910, ambient 1.000, sun 1.471, catchlight 0.276 (eyes only)"
+  },
+  {
+   "file": "off_afternoon_talk.png",
+   "framing": "talk",
+   "hat": "off",
+   "light": "afternoon",
+   "run": "before",
+   "state": "exposure x1.050 tonemap 0.910, ambient 1.000, sun 1.471, catchlight 0.276 (eyes only)"
+  },
+  {
+   "file": "on_door_eye.png",
+   "framing": "eye",
+   "hat": "on",
+   "light": "door",
+   "run": "after",
+   "state": "exposure x1.264 tonemap 0.913, ambient 1.000, sun 0.650, door 6.000, room fill 0.205, catchlight 0.483 (eyes only)"
+  },
+  {
+   "file": "on_door_face.png",
+   "framing": "face",
+   "hat": "on",
+   "light": "door",
+   "run": "after",
+   "state": "exposure x1.264 tonemap 0.913, ambient 1.000, sun 0.650, door 6.000, room fill 0.205, catchlight 0.483 (eyes only)"
+  },
+  {
+   "file": "on_door_talk.png",
+   "framing": "talk",
+   "hat": "on",
+   "light": "door",
+   "run": "after",
+   "state": "exposure x1.264 tonemap 0.913, ambient 1.000, sun 0.650, door 6.000, room fill 0.205, catchlight 0.483 (eyes only)"
+  },
+  {
+   "file": "on_bar_lamp_eye.png",
+   "framing": "eye",
+   "hat": "on",
+   "light": "bar_lamp",
+   "run": "after",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bar_lamp 3.640, room fill 0.070, catchlight 0.483 (eyes only)"
+  },
+  {
+   "file": "on_bar_lamp_face.png",
+   "framing": "face",
+   "hat": "on",
+   "light": "bar_lamp",
+   "run": "after",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bar_lamp 3.640, room fill 0.070, catchlight 0.483 (eyes only)"
+  },
+  {
+   "file": "on_bar_lamp_talk.png",
+   "framing": "talk",
+   "hat": "on",
+   "light": "bar_lamp",
+   "run": "after",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bar_lamp 3.640, room fill 0.070, catchlight 0.483 (eyes only)"
+  },
+  {
+   "file": "on_bounce_eye.png",
+   "framing": "eye",
+   "hat": "on",
+   "light": "bounce",
+   "run": "after",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bounce 1.065, room fill 0.070"
+  },
+  {
+   "file": "on_bounce_face.png",
+   "framing": "face",
+   "hat": "on",
+   "light": "bounce",
+   "run": "after",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bounce 1.065, room fill 0.070"
+  },
+  {
+   "file": "on_bounce_talk.png",
+   "framing": "talk",
+   "hat": "on",
+   "light": "bounce",
+   "run": "after",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bounce 1.065, room fill 0.070"
+  },
+  {
+   "file": "on_noon_eye.png",
+   "framing": "eye",
+   "hat": "on",
+   "light": "noon",
+   "run": "after",
+   "state": "exposure x1.050 tonemap 0.900, ambient 1.000, sun 1.566, catchlight 0.276 (eyes only)"
+  },
+  {
+   "file": "on_noon_face.png",
+   "framing": "face",
+   "hat": "on",
+   "light": "noon",
+   "run": "after",
+   "state": "exposure x1.050 tonemap 0.900, ambient 1.000, sun 1.566, catchlight 0.276 (eyes only)"
+  },
+  {
+   "file": "on_noon_talk.png",
+   "framing": "talk",
+   "hat": "on",
+   "light": "noon",
+   "run": "after",
+   "state": "exposure x1.050 tonemap 0.900, ambient 1.000, sun 1.566, catchlight 0.276 (eyes only)"
+  },
+  {
+   "file": "on_afternoon_eye.png",
+   "framing": "eye",
+   "hat": "on",
+   "light": "afternoon",
+   "run": "after",
+   "state": "exposure x1.050 tonemap 0.910, ambient 1.000, sun 1.471, catchlight 0.276 (eyes only)"
+  },
+  {
+   "file": "on_afternoon_face.png",
+   "framing": "face",
+   "hat": "on",
+   "light": "afternoon",
+   "run": "after",
+   "state": "exposure x1.050 tonemap 0.910, ambient 1.000, sun 1.471, catchlight 0.276 (eyes only)"
+  },
+  {
+   "file": "on_afternoon_talk.png",
+   "framing": "talk",
+   "hat": "on",
+   "light": "afternoon",
+   "run": "after",
+   "state": "exposure x1.050 tonemap 0.910, ambient 1.000, sun 1.471, catchlight 0.276 (eyes only)"
+  },
+  {
+   "file": "off_door_eye.png",
+   "framing": "eye",
+   "hat": "off",
+   "light": "door",
+   "run": "after",
+   "state": "exposure x1.264 tonemap 0.913, ambient 1.000, sun 0.650, door 6.000, room fill 0.205, catchlight 0.483 (eyes only)"
+  },
+  {
+   "file": "off_door_face.png",
+   "framing": "face",
+   "hat": "off",
+   "light": "door",
+   "run": "after",
+   "state": "exposure x1.264 tonemap 0.913, ambient 1.000, sun 0.650, door 6.000, room fill 0.205, catchlight 0.483 (eyes only)"
+  },
+  {
+   "file": "off_door_talk.png",
+   "framing": "talk",
+   "hat": "off",
+   "light": "door",
+   "run": "after",
+   "state": "exposure x1.264 tonemap 0.913, ambient 1.000, sun 0.650, door 6.000, room fill 0.205, catchlight 0.483 (eyes only)"
+  },
+  {
+   "file": "off_bar_lamp_eye.png",
+   "framing": "eye",
+   "hat": "off",
+   "light": "bar_lamp",
+   "run": "after",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bar_lamp 3.640, room fill 0.070, catchlight 0.483 (eyes only)"
+  },
+  {
+   "file": "off_bar_lamp_face.png",
+   "framing": "face",
+   "hat": "off",
+   "light": "bar_lamp",
+   "run": "after",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bar_lamp 3.640, room fill 0.070, catchlight 0.483 (eyes only)"
+  },
+  {
+   "file": "off_bar_lamp_talk.png",
+   "framing": "talk",
+   "hat": "off",
+   "light": "bar_lamp",
+   "run": "after",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bar_lamp 3.640, room fill 0.070, catchlight 0.483 (eyes only)"
+  },
+  {
+   "file": "off_bounce_eye.png",
+   "framing": "eye",
+   "hat": "off",
+   "light": "bounce",
+   "run": "after",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bounce 1.065, room fill 0.070"
+  },
+  {
+   "file": "off_bounce_face.png",
+   "framing": "face",
+   "hat": "off",
+   "light": "bounce",
+   "run": "after",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bounce 1.065, room fill 0.070"
+  },
+  {
+   "file": "off_bounce_talk.png",
+   "framing": "talk",
+   "hat": "off",
+   "light": "bounce",
+   "run": "after",
+   "state": "exposure x1.400 tonemap 0.740, ambient 1.000, sun 0.000, overhead 5.096, bounce 1.065, room fill 0.070"
+  },
+  {
+   "file": "off_noon_eye.png",
+   "framing": "eye",
+   "hat": "off",
+   "light": "noon",
+   "run": "after",
+   "state": "exposure x1.050 tonemap 0.900, ambient 1.000, sun 1.566, catchlight 0.276 (eyes only)"
+  },
+  {
+   "file": "off_noon_face.png",
+   "framing": "face",
+   "hat": "off",
+   "light": "noon",
+   "run": "after",
+   "state": "exposure x1.050 tonemap 0.900, ambient 1.000, sun 1.566, catchlight 0.276 (eyes only)"
+  },
+  {
+   "file": "off_noon_talk.png",
+   "framing": "talk",
+   "hat": "off",
+   "light": "noon",
+   "run": "after",
+   "state": "exposure x1.050 tonemap 0.900, ambient 1.000, sun 1.566, catchlight 0.276 (eyes only)"
+  },
+  {
+   "file": "off_afternoon_eye.png",
+   "framing": "eye",
+   "hat": "off",
+   "light": "afternoon",
+   "run": "after",
+   "state": "exposure x1.050 tonemap 0.910, ambient 1.000, sun 1.471, catchlight 0.276 (eyes only)"
+  },
+  {
+   "file": "off_afternoon_face.png",
+   "framing": "face",
+   "hat": "off",
+   "light": "afternoon",
+   "run": "after",
+   "state": "exposure x1.050 tonemap 0.910, ambient 1.000, sun 1.471, catchlight 0.276 (eyes only)"
+  },
+  {
+   "file": "off_afternoon_talk.png",
+   "framing": "talk",
+   "hat": "off",
+   "light": "afternoon",
+   "run": "after",
+   "state": "exposure x1.050 tonemap 0.910, ambient 1.000, sun 1.471, catchlight 0.276 (eyes only)"
+  }
+ ],
+ "size": [
+  1280,
+  720
+ ],
+ "turn": 0.0
+}
