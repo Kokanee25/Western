@@ -193,8 +193,9 @@ within `talker_range` draws his eyes, seen or only heard (`FaceLife._hears` on `
 `talking(who)`; `talker_*`, `listening_glance`, `speaking_glance`). His breath: his head lifts with his chest
 (`HumanBody.breath_now`, `FaceGaze.breath`, `breath_head`) and, breathing hard, his mouth parts
 (`FaceSpeech.rest_part`, `breath_jaw`, `breath_lips`: only on a face with the mouth's shapes; T1 has the six
-eye shapes alone). Filmed where you'd talk to him: `render_frame.gd --views=talk_bar --film=DIR` (you talk, a
-man at his side, you again).
+eye shapes alone). Filmed at the valley's bar by the dev bridge: `tools/characters/face_lab/life_film.txt`
+(`gpu_render.py film`). Headless, `render_frame.gd --views=talk_bar --film=DIR` prints where he looks as you talk,
+a man at his side, you again (no pictures; the film guard refuses a lab script's frames).
 Talking (2026-10-22, brief `docs/briefs/talking.md`): `src/bodies/face_speech.gd` (`FaceSpeech`,
 HumanBody adds one beside FaceLife) says his `Events.spoke` lines with the mouth shapes (jaw_open,
 aa, lips_apart, ee, oo, fv, mbp; FaceLife and FaceGaze own the rest): `plan()` letters → sounds
