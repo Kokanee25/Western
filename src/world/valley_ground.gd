@@ -47,6 +47,10 @@ var _building := false
 
 ## Frames between choosing the levels (while nothing's waiting to be built).
 const LOOK_EVERY := 4
+## Nothing wanted from here, and the camera hasn't gone this far (m) since: nothing's wanted now either (the levels
+## go by hundreds of metres; sat in the saloon the whole tree was walked 15 times a second, #2160).
+const LOOK_MOVED := 0.5
+var _looked_from := Vector3.INF
 var _tile_quads := 2
 
 
@@ -361,9 +365,10 @@ func _process(_dt: float) -> void:
 		return
 	# The levels chosen every LOOK_EVERY frames (a block's side is 128 m or more; at a gallop that's
 	# a metre a look), building while anything's wanted.
-	if not _building and Engine.get_process_frames() % LOOK_EVERY != 0:
+	if not _building and (Engine.get_process_frames() % LOOK_EVERY != 0 or _looked_from.distance_squared_to(p) < LOOK_MOVED * LOOK_MOVED):
 		return
 	var t := Prof.start()
+	_looked_from = p
 	var want := _wants(p)
 	_building = not want.is_empty()
 	var budget := WorkBudget.new(tuning.build_ms, tuning.build_units)

@@ -362,7 +362,7 @@ func _measure(n: int) -> Dictionary:
 		var now := Time.get_ticks_usec()
 		# Never rolled while it measures: the systems are the whole run's mean (with the default
 		# second, they were only the last second's).
-		prof.frame(1 << 30, 1e9)
+		prof.tally()
 		times.append((now - last) / 1000.0)
 		if spikes > 0.0:
 			# What each system took in this frame, for frames over the limit.
