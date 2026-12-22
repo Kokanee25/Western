@@ -127,6 +127,31 @@ func test_bent_rails_and_blocks() -> void:
 	check(not found.is_empty(), "the scan finds the crate on the line")
 	check(line.state.first_ahead(320.0, 1).get("kind", &"") == &"blocked", "the first thing ahead past the bend's rail is the crate")
 	check(line.state.first_ahead(250.0, 1).get("kind", &"") == &"bent", "and before it the bent rail")
+	# The one box round a run of cells (#2160) finds what the cells do: the crate at every place a cell's own
+	# box holds it, on the bend too, and gone it's clear at once.
+	var space := world.get_world_3d()
+	for at: float in [331.0, 339.0, 350.0, 361.0, 369.0]:
+		for side: float in [-1.2, 0.0, 1.2]:
+			var g := line.global_transform * line.transform_at(at)
+			crate.global_position = g.origin + g.basis.y * 0.5 + g.basis.x * side
+			await physics_frames(2)
+			line.state.blocks.clear()
+			var one := []
+			for k in 40:  # (a cell a call: never the one box)
+				one.append_array(line.state.scan(space, 330.0, 370.0, 1, 2.0))
+			var by_cell := line.state.blocks.keys()
+			by_cell.sort()
+			line.state.blocks.clear()
+			for k in 8:
+				line.state.scan(space, 330.0, 370.0, 7, 2.0)
+			var by_run := line.state.blocks.keys()
+			by_run.sort()
+			check(not by_cell.is_empty() and by_run == by_cell, "the crate at %.0f m, %.1f m over: %s by the run, %s by the cell" % [at, side, by_run, by_cell])
+	crate.global_position += Vector3.UP * 30.0
+	await physics_frames(2)
+	for k in 8:
+		line.state.scan(space, 330.0, 370.0, 7, 3.0)
+	check(line.state.blocks.is_empty(), "lifted off, the line's clear (%s)" % [line.state.blocks.keys()])
 
 
 func test_damage_saved_by_section_lands_on_a_relaid_route() -> void:

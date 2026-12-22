@@ -147,6 +147,16 @@ func test_the_chunks_and_the_levels() -> void:
 	var near_corner := vg._blocks.has(Vector3i(0, 33, 27))
 	check(not near_town, "the crossroads' chunk freed once far off")
 	check(near_corner, "the far corner's drawn at 2 m")
+	# Stood still with nothing wanted it isn't asked again (#2160); gone on, it is, and what's wanted there built.
+	await process_frames(20)
+	var from := vg._looked_from
+	check(from.distance_to(vg.focus) < 0.01, "looked from where it stands")
+	vg.focus = Vector3(0, 1.7, 0)
+	for i in 1200:
+		await process_frames(1)
+		if vg._blocks.has(Vector3i(0, 15, 10)) and not vg._building:
+			break
+	check(vg._blocks.has(Vector3i(0, 15, 10)), "back at the crossroads, its chunk built again")
 
 
 func test_a_stick_s_crater_on_the_valley_s_slope() -> void:

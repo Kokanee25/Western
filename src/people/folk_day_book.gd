@@ -134,6 +134,14 @@ static func kind_is(kind: String, want: String) -> bool:
 ## else the block before it runs on (#1427: the regulars sit at the cards only once No Law's night
 ## is over, its chairs Earl's and the stranger's till then).
 func block_now(p: Dictionary, h: float, kind := &"") -> Dictionary:
+	var b := own_block(p, h, kind)
+	if TryWeather.current == null or absf(h - hour()) > 0.01:
+		return b
+	return TryWeather.current.town.shelter(p, b)  # (`try weather`: out in the rain or the dust, he goes in)
+
+
+## The block his own day has him in then (`block_now` less the weather).
+func own_block(p: Dictionary, h: float, kind := &"") -> Dictionary:
 	var bl := blocks_of(p, kind if kind != &"" else day_kind(town_day()))
 	if bl.is_empty():
 		return {}

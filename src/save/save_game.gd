@@ -16,7 +16,7 @@ const VERSION := 1
 const DIR := "user://saves"
 const MAGIC := "SALTCREEK-SAVE"
 ## The sections, in the order they're put back.
-const SECTIONS: Array[String] = ["story", "clock", "structures", "doors", "ground", "floor", "blood", "dynamite", "folk", "people", "player", "horse"]
+const SECTIONS: Array[String] = ["story", "clock", "weather", "structures", "doors", "ground", "floor", "blood", "dynamite", "folk", "people", "player", "horse"]
 
 ## Bringing an old save up: version -> a Callable(Dictionary) -> Dictionary giving the next
 ## version's shape. `read` runs them in turn until the save is this build's; a save from a newer
@@ -67,6 +67,8 @@ static func capture(tree: SceneTree) -> Dictionary:
 		# The date beside the day, for reading (#1832): the day number is what's put back; a save from
 		# before the calendar (no "date") keeps its day, its date now the calendar's (day 1 is 24 June 1882).
 		d["clock"] = {"hour": clock.time_of_day, "day": clock.day, "date": Calendar.iso(clock.day), "scale": clock.time_scale, "held": clock.held}
+	if TryWeather.current != null:  # (`try weather`: nothing kept with it off)
+		d["weather"] = TryWeather.current.save_dict()
 	# The structures anything's happened to (most never are: nothing kept of those).
 	var structures := {}
 	for s: Structure in _structures(tree):
@@ -219,6 +221,9 @@ static func _apply_section(tree: SceneTree, world: Node3D, section: String, sd: 
 					clock.set_held(bool(sd.held))
 				if sd.has("hour"):
 					clock.set_time(float(sd.hour))
+		"weather":  # (before the folk: who's in out of it is the weather's to say)
+			if TryWeather.current != null:
+				TryWeather.current.load_dict(sd)
 		"structures":
 			var by_id := {}
 			for s: Structure in _structures(tree):

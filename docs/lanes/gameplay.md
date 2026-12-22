@@ -1,7 +1,7 @@
 # Gameplay lane: current state
 
 Branch `claude/gameplay-…`. Everything that isn't art, characters or props. Replace your lines at the end of a
-session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
+session; no history (`docs/status/`). Under 10 KB.
 
 ## The slice's missions (LAYOUT "src/missions", "src/moments")
 - **The Missions table** (#1329; `config/missions.json`, `Missions`): each act's facts in and out, asked at a plain
@@ -31,8 +31,7 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
   Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. The arrest (#1876), wounds (`WoundAid`), walk and carry.
   The screen against what's so (#2010-#2113: `test_no_justice_{screen_truth,screen_says,down_truth,out_cold,joe_door,nj_fixes}.gd`).
   Way lines are live (`Act.prompt_live`, `PlayerWounds.retext`); Joe walked out (`joe_out_step`), the ride waits `joe_wait_s`.
-  Playtest 6's fixes in (#2113): Joe out cold said, G waits a bound man behind you (`BOUND_REACH`), `fighting` need,
-  the jail lock on E (`jail.lock_needs_e`; tests set it false), a ride-in card (`doctor_sees_you`), faints 2 h (`FAINT_HOURS`).
+  Playtest 6's fixes in (#2113); the jail lock on E (`jail.lock_needs_e`; tests set it false).
   **The stand-off** (#1887, `standoff` data): with the badge Joe walks you in and calls Kett out; held (T's "Easy.", E by
   him, between them) the crew break it; let go, one shot at Kett (`CompanionBrain.fury`); no badge, "Creep in". PROPOSED.
   Open: the doorway W-stick (not reproduced), Joe shot by you, a Kett leg ball's "down"; C8; words PROPOSED. After slice: Kett's
@@ -53,8 +52,7 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
 - **Small happenings** (#993, #2038; `TownHappenings`, `TownTrouble`, `QuickWord`; LAYOUT "src/people"): a dispute, a
   theft, pestering at the bar, a fist fight (at most two an evening); T the quick word, the man's answer from his mind.
   Trap: they stand aside for a scene with a cast (not the card table's chairs alone, #2078), No Law's first
-  night and a sleep; G sat at cards is the table's. Spots under 0.56 m apart can't be walked
-  back into once left (#2078). Lines PROPOSED. Open: no pad button; `goods` untried in the valley; #2038's part 2 after slice.
+  night and a sleep; G sat at cards is the table's. Lines PROPOSED. Open: no pad button; `goods` untried in the valley; #2038's part 2 after slice.
 - **The manners list** (#1274; `TownManners`): open: mud dormant in saloon B; row 10; a wreck counts only if the barkeep
   sees it. Answers fit the deed (#1677, `test_answers_fit.gd`).
 - **Cards** (#1294, #1483): open: no tells, no draws.
@@ -64,7 +62,7 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
   sheriff's ask, the foreman's man and the editor come up to you; Hollis, Hiram, the barber's bath; Z sat to 19:30.
   Lines PROPOSED. Open: Z's pad button; stand-in men.
 - **Combat** (C1-C9): C1-C4 done; card #1460. Traps: `--jobs=3`; frames `--wallclock`. **Sixty people**: caps #1783.
-  **Saloon B at night** (#2145): people ~3.1-4.6 of 4.0, "else" ~3-4 of 1.0; `perf_bench --gate`, nightly.
+  **Saloon B at night** (#2160): people ~3.1-4.6 of 4.0, "else" ~2-2.5 of 1.0 (light: #2169); `perf_bench --gate`.
 
 ## Systems the slice leans on
 - **Controls** (#1868; `Controls`; LAYOUT "src/player"): E only interacts, F kicks, V shoves,
@@ -77,9 +75,10 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
   man isn't stopped for you; numbers PROPOSED.
 - **Doors** (#1883, #1995; `Doors`, `DoorLeaf`, `config/doors.json`): leaves swing, lock by hours, save; a leaf under
   45° is ajar (`Doors.ajar`). Open: keys can't be taken; saloon B's corner pair isn't a leaf.
-- **Try** (#2091, a README a folder): `fps` (`--fps-rig`), `doorkick`, `walks`, `gore`, `brawl` (#2141: holstered,
-  fire/aim punch, both grab, feet drive, Space throws; the place decides). Open: Sean's word (#2101).
-- **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: recordings.
+- **Try** (#2091, a README a folder): `fps` (`--fps-rig`), `doorkick`, `walks`, `gore`, `brawl` (#2141). Open: Sean's
+  word (#2101). **`weather`** (#1825; `src/try/weather/`, bridge `weather`): storms, dust, the creek in flood; Sean to
+  play. Lines PROPOSED. Open: fire from a strike (#1129, `Events.lightning_struck`).
+- **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: recordings. Trap: `wait` counts frames.
 - **A shot board's look** (#2020, `CarvedSkin`). Open: a turned member's hole walls are its box's.
 - **Memory** (#2121; LAYOUT "src/structures"): hotel 17.0 KB a member (aim 15), the valley under 4,096 MB. Trap: read
   `memory_warmed`, not only `memory` (`perf_bench --world=valley --scene=load`): little headroom.
@@ -101,7 +100,7 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes the floors after rooms, furniture or routines change.
 
 ## Open problems
-- **The mission critic** (#1853; `tools/pod_play.py`): ~$0.10 a run. Open: step 3's run (#1863): the drawn valley crashed (`opening-7`, signal 11).
+- **The mission critic** (#1853; `tools/pod_play.py`): ~$0.10 a run. Open: step 3's run again (#1863; its crash is fixed, #1825).
 - **The valley's people tests** (#925): odds by shifted starts (#1248).
 - **The nightly** (#863): soaks, the continuity soak (#2078: no fire in the valley;
   tooth and nose wait on #2028), smoke legs, shuffled suite, saloon B's gates (#1667, #2145); red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
@@ -121,5 +120,6 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
 - Valley tests at night: `-- --no-murder`; a rifle drawn on Main Street sets the gang off (use the rope range).
   Day 1 is a payday Saturday, day 2 a Sunday: a test's ordinary day is day 3 (#1832).
 - `bridge.py start` is the old town unless `--game-args=--world=valley` or a `--mission=`; clock held (`clock on`).
-  Drawn valley: not here (lavapipe dies); on the GPU pod, `tools/pod_play.py` (#1853, the-dev-bridge.md).
+  Drawn valley here: `--region=` and 12 GB swap, the first frame ~5 min (bridge.py holds off the freeze watchdog, #1825).
+  Else the GPU pod, `tools/pod_play.py` (#1853).
 - **The Colt in first person** (#1455, `docs/briefs/fp-view.md`; #1570).

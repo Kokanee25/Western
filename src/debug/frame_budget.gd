@@ -21,10 +21,10 @@ extends Resource
 @export var parts := {
 	&"people": [&"people_body", &"people_skeleton", &"senses", &"outlaw_brain", &"civilian_brain",
 			&"player", &"town_life", &"valley_folk", &"blood", &"cloth", &"mop", &"faces", &"people_prep", &"people_pose_native", &"people_bands",
-			&"card_game", &"saloon_room", &"band", &"garment", &"glove_handoff", &"hostage_brain", &"men_sounds"],
+			&"card_game", &"saloon_room", &"band", &"garment", &"glove_handoff", &"hostage_brain", &"men_sounds", &"weather_town"],
 	&"structures": [&"structures", &"voxels", &"ballistics", &"floor_marks", &"rubble_rest", &"spawn_queue", &"settle_queue",
 			&"shadow_set", &"kit_blast", &"kit_balance"],
-	&"fire_effects": [&"fire", &"fire_look", &"smoke", &"dynamite", &"char_looks"],
+	&"fire_effects": [&"fire", &"fire_look", &"smoke", &"dynamite", &"char_looks", &"weather", &"weather_sky"],
 }
 ## Timers taken inside another one (a system's own parts: the fire's tick and loads inside `fire`,
 ## a settle's rounds, the analysis's steps, a brain's look for fire): already in their system's
@@ -72,9 +72,9 @@ extends Resource
 ## nightly's `saloon_b` leg): the most its rows may read, ms at Sean's core, by the least of the bench's
 ## windows and this machine's speed (`machine_scale`). Not the budgets, and set for GitHub's runner, where the gate
 ## runs. `else_engine` is "else" and `engine` together, what "else" was before #2159, so nothing of ours can hide
-## in the engine's row: it read 2.61-3.05 and 1.80-2.35 as #2145 left it (2026-12-22); main before cost 1.2x the people and
-## 1.8x the "else" beside it. Another machine reads otherwise (#2145's container, probe 875 us: 4.9 and 4.0).
-@export var saloon_night_gate := {&"people": 3.6, &"else_engine": 3.2}
+## in the engine's row: it read 2.51-3.05 and 1.80-2.35 as #2145 left it, 2.28-3.07 and 1.36-2.11 after #2160 (three runs each,
+## 2026-12-22): 2.8 is the highest of those and a third. Before #2145 main cost 1.2x the people and 1.8x the "else". Another machine reads otherwise (#2145's container, probe 875 us: 4.9 and 4.0).
+@export var saloon_night_gate := {&"people": 3.6, &"else_engine": 2.8}
 
 static var _machine := 0.0
 

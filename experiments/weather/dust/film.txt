@@ -1,0 +1,9 @@
+# film: valley
+# A dust storm at noon on Main Street (#1825): clear, the wall of it coming, then nine metres of sight.
+try weather on
+time 12.2
+camera -34 2.2 3 40 4.5 -4 62
+wait 1
+clock 3
+weather dust in=0.01 hours=1.5 hard=1
+wait 6
