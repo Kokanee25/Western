@@ -93,19 +93,15 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
 - **Scenes that hold their cast** (#1050, `SceneHold`; LAYOUT "src/people"): not the hideout or the funeral.
 - **One cast between the acts** (#1526, `test_cast_holds.gd`): open: the dead aren't in the undertaker's; a save between
   days 1 and 2 loads the folk's own sheriff.
-- **The room walker** (#1849; `docs/walks/README.md`): `test_walk_rooms.gd` vs `config/walk_rooms.json` (remake it with a room).
+- **The room walker** (#1849; `docs/walks/README.md`): `test_walk_rooms.gd` vs `config/walk_rooms.json` (remake with a room).
 - `test_valley` fails past 80% of `max_bodies` (#1327); a new world static is cleared in `GameReset.clear_world`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes floors after rooms, furniture or routines change.
 
 ## Open problems
-- **The mission critic** (#1853; `tools/pod_play.py`): ~$0.10 a run; a few a night not set up.
+- **The mission critic** (#1853; `tools/pod_play.py`): ~$0.10 a run. Open: step 3's blind run (#1863); SECURE pods' uploads stall.
 - **The valley's people tests** (#925): odds by shifted starts (#1248); CI differs (#1094).
 - **The nightly** (#863): soaks, the continuity soak (#2078: no fire in the valley;
-  tooth and nose wait on #2028), smoke legs, shuffled suite, saloon B's gates (#1667, #2145); red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
-- **The mission critic** (#1853; `tools/pod_play.py`): ~$0.10 a run. Open: step 3's blind run (#1863); SECURE pods' uploads stall.
-- **The valley's people tests** (#925): odds by shifted starts (#1248); CI draws differently (#1094).
-- **The nightly** (#863, `nightly.yml`): soaks, the continuity soak (#2078: no fire in the valley;
-  tooth and nose wait on #2028), smoke legs, shuffled suite, saloon B's gate (#1667); red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
+  tooth and nose wait on #2028), smoke legs, shuffled suite, saloon B's gates (#1667, #2145); red opens `nightly red`. Traps: `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
   (`step_shared`); Windows smoke unpacks with `7z` (#1815); soak "held" is `StructureMember.held_nodes()` (#924);
   a man who can't leave tries another way, then sits 90 s (`_leave_failed`, #924); a stuck line names what blocks him.
 - **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592) needs `PR_BOT_TOKEN`, not set (#2014).

@@ -76,6 +76,8 @@ var _arrived: Array[FalseFrontBuilding] = []
 var _since := 0.0
 ## A lamp may be waiting to cast its rays (Lamp.dirty): else no tick looks through them all.
 var _any_dirty := false
+## The sun was up at the last frame: its coming or going is every room's turn at once.
+var _sun_was_up := false
 ## Mean colour of each wood's texture (look or wood -> Color).
 static var _albedo := {}
 
@@ -220,6 +222,9 @@ func _process(delta: float) -> void:
 		_since = 0.0
 		_refresh()
 	var clock := get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
+	var up := _sun_up(clock)
+	var turned := up != _sun_was_up
+	_sun_was_up = up
 	var n := Engine.get_process_frames()
 	var purged := false
 	for key: Variant in _rooms.keys():
@@ -238,7 +243,7 @@ func _process(delta: float) -> void:
 		# Each room's light a third of the frames, in turn, as its lamps' flicker (OilLamp.FLICKER_FRAMES).
 		r.owed += delta
 		n += 1
-		if n % OilLamp.FLICKER_FRAMES != 0 and not r.now:
+		if n % OilLamp.FLICKER_FRAMES != 0 and not r.now and not turned:
 			continue
 		r.now = false
 		var dt := r.owed
@@ -1487,10 +1492,14 @@ func _sun_patch(r: Room, o: Dictionary, l: Vector3, space: PhysicsDirectSpaceSta
 	o["patch_new"] = true
 
 
+static func _sun_up(clock: DayCycle) -> bool:
+	return clock != null and clock.sun != null and clock.sun.visible and clock.sun.light_energy > 0.0
+
+
 ## Each window's sun-patch light to the sun now.
 func _sun_light(r: Room, clock: DayCycle) -> void:
 	var sun := clock.sun if clock else null
-	var up := sun != null and sun.visible and sun.light_energy > 0.0
+	var up := _sun_up(clock)
 	if not up and r.sun_dark:
 		return  # (night: every patch off already)
 	r.sun_dark = not up
