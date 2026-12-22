@@ -1,0 +1,19 @@
+{
+ "state": "ended",
+ "start": "opening",
+ "turns": 0,
+ "game_starts": 1,
+ "gpu": "NVIDIA RTX A4000",
+ "rate_per_hour": 0.25,
+ "minutes": 8.4,
+ "cost_so_far": 0.035,
+ "at": "02:03:31",
+ "error": "the game didn't start",
+ "start_answers": [
+  {
+   "ok": false,
+   "cmd": "moment_result",
+   "error": "lost the game: the game closed the connection"
+  }
+ ]
+}
