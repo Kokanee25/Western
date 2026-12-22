@@ -1,0 +1,104 @@
+pod: 0s packages
+pod: 13s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4000, 595.112.13, 16376 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland2.so.1
+libnvidia-egl-xcb.so.1
+libnvidia-egl-xlib.so.1
+libnvidia-eglcore.so.595.112.13
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-glcore.so.595.112.13
+libnvidia-glsi.so.595.112.13
+libnvidia-glvkspirv.so.595.112.13
+libnvidia-gpucomp.so.595.112.13
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so.4
+libnvidia-nvvm70.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.595.112.13
+libnvidia-present.so.595.112.13
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.595.112.13
+libnvidia-sandboxutils.so.1
+libnvidia-tileiras.so.595.112.13
+libnvidia-tls.so.595.112.13
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 595.112.13
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 595.112.13
+## cpu
+128
+model name	: AMD EPYC 7702 64-Core Processor
+pod: 14s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 17s screen :42 up
+pod: 17s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 32s the request
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/characters/face_lab/face_lab.gd -- --out=/job/out/lab --size=1280x720 --lights=door,bar_lamp,afternoon --framings=eye,face,talk --hats=on --runs=before:mh_eye.wet=0;after:  (63.8 s)
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtract
+> @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=/job/out/after --views=barman_face,card_1m,card_3m,card_10m --size=1280x720 --real  (147.5 s)
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+ERROR: card: no bearing 10 m from him inside the bar room
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _frame_card_man (res://experiments/building_lab/saloon_b/render_f
+> @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=/job/out/before --views=barman_face,card_1m,card_3m,card_10m --size=1280x720 --real --mh-eye-wet=off  (96.6 s)
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+ERROR: card: no bearing 10 m from him inside the bar room
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _frame_card_man (res://experiments/building_lab/saloon_b/render_f
+pod: 340s done (0)
