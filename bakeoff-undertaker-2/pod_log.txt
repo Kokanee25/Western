@@ -1,0 +1,76 @@
+pod: 0s packages
+pod: 14s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX 2000 Ada Generation, 595.112.07, 16380 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland2.so.1
+libnvidia-egl-xcb.so.1
+libnvidia-egl-xlib.so.1
+libnvidia-eglcore.so.595.112.07
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-glcore.so.595.112.07
+libnvidia-glsi.so.595.112.07
+libnvidia-glvkspirv.so.595.112.07
+libnvidia-gpucomp.so.595.112.07
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so.4
+libnvidia-nvvm70.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.595.112.07
+libnvidia-present.so.595.112.07
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.595.112.07
+libnvidia-sandboxutils.so.1
+libnvidia-tileiras.so.595.112.07
+libnvidia-tls.so.595.112.07
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX 2000 Ada Generation
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX 2000 Ada Generation
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+## cpu
+48
+model name	: AMD EPYC 7352 24-Core Processor
+pod: 14s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 17s screen :42 up
+pod: 17s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 30s the request
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --lot=undertaker --out=/job/out/undertaker --frames=/tmp/bakeoff_undertaker --warm=30  (1160.5 s)
+RESULT 186s loaded undertaker: 4601 members, NVIDIA RTX 2000 Ada Generation, { "video_mb": 2352, "texture_mb": 1918, "static_mb": 1241 }
+RESULT 189s bake scene: 4622 boxes, 3 lamps, sky (0.3008, 0.5849, 1.1111, 1.0); 3374 ms
+RESULT 238s Done baking lightmaps in 00:00:25.59.
+RESULT 238s BAKER baked 4347 users in 25.6 s: ["512x512x21"]
+RESULT 238s bake: { "ms": 25592, "users": 4347, "atlas": "512x512x21", "atlas_mb_raw": 42.0, "atlas_mb_bc6": 5.3, "probes": 278 }
+RESULT 270s A_built bench { "fps_avg": 34.0, "fps_worst": 23.5, "fps_1pc": 26.0, "render_cpu_ms": 2.74, "gpu_ms": 11.03, "gpu_worst_ms
+> @encode /tmp/bakeoff_undertaker/built_A /job/out/undertaker/pan_A.mp4 30  (11.8 s)
+{"encoded": "/job/out/undertaker/pan_A.mp4", "ok": true, "error": ""}
+> @encode /tmp/bakeoff_undertaker/built_B /job/out/undertaker/pan_B.mp4 30  (11.4 s)
+{"encoded": "/job/out/undertaker/pan_B.mp4", "ok": true, "error": ""}
+> @encode /tmp/bakeoff_undertaker/built_C /job/out/undertaker/pan_C.mp4 30  (11.1 s)
+{"encoded": "/job/out/undertaker/pan_C.mp4", "ok": true, "error": ""}
+pod: 1225s done (0)

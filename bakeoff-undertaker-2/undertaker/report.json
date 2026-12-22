@@ -1,0 +1,128 @@
+{
+ "A_broken": {
+  "memory": {
+   "static_mb": 1556,
+   "texture_mb": 2559,
+   "video_mb": 3266
+  }
+ },
+ "A_built": {
+  "bench": {
+   "draws": 2134,
+   "fps_1pc": 26.0,
+   "fps_avg": 34.0,
+   "fps_worst": 23.5,
+   "gpu_ms": 11.03,
+   "gpu_worst_ms": 12.02,
+   "render_cpu_ms": 2.74
+  },
+  "memory": {
+   "static_mb": 1314,
+   "texture_mb": 1960,
+   "video_mb": 2394
+  }
+ },
+ "B_broken": {
+  "memory": {
+   "static_mb": 1558,
+   "texture_mb": 2559,
+   "video_mb": 3265
+  }
+ },
+ "B_built": {
+  "bench": {
+   "draws": 17425,
+   "fps_1pc": 17.0,
+   "fps_avg": 20.9,
+   "fps_worst": 16.3,
+   "gpu_ms": 16.52,
+   "gpu_worst_ms": 19.38,
+   "render_cpu_ms": 12.1
+  },
+  "memory": {
+   "static_mb": 1438,
+   "texture_mb": 2502,
+   "video_mb": 3088
+  }
+ },
+ "C_broken": {
+  "memory": {
+   "static_mb": 1557,
+   "texture_mb": 2559,
+   "video_mb": 3266
+  }
+ },
+ "C_built": {
+  "bench": {
+   "draws": 2905,
+   "fps_1pc": 24.9,
+   "fps_avg": 31.3,
+   "fps_worst": 12.6,
+   "gpu_ms": 11.84,
+   "gpu_worst_ms": 13.21,
+   "render_cpu_ms": 2.65
+  },
+  "memory": {
+   "static_mb": 1317,
+   "texture_mb": 2502,
+   "video_mb": 2993
+  }
+ },
+ "Crebaked_broken": {
+  "memory": {
+   "static_mb": 1559,
+   "texture_mb": 2559,
+   "video_mb": 3265
+  }
+ },
+ "bake": {
+  "atlas": "512x512x21",
+  "atlas_mb_bc6": 5.3,
+  "atlas_mb_raw": 42.0,
+  "ms": 25592,
+  "probes": 278,
+  "users": 4347
+ },
+ "bake_editor_s": 48.555,
+ "base": {
+  "static_mb": 1241,
+  "texture_mb": 1918,
+  "video_mb": 2352
+ },
+ "break": {
+  "alight": 17,
+  "fire_lights": 1,
+  "lamp": "KitLamp00",
+  "members": 40,
+  "openings": 15
+ },
+ "gain_B": 18.2863899191648,
+ "gain_C": 4.67556136352387,
+ "gpu": "NVIDIA RTX 2000 Ada Generation",
+ "hero": {
+  "balls": 40,
+  "holes_through_members": 124,
+  "hour": 16.0,
+  "sun": "(-0.82, -0.47, -0.33)",
+  "sun_energy": 1.42586135864258,
+  "sun_through": 18
+ },
+ "hour": 15.0,
+ "level_A": 0.0925401045034049,
+ "lightmapped": {
+  "members": 3492,
+  "ms": 4829
+ },
+ "lot": "undertaker",
+ "members": 4601,
+ "voxel_again": {
+  "cell_cm": 6.3,
+  "gather_ms": 90.074,
+  "voxelise_ms": 10707.258
+ },
+ "voxel_first": {
+  "cell_cm": 6.3,
+  "gather_ms": 84.103,
+  "voxelise_ms": 10576.893
+ }
+}
