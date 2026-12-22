@@ -1,0 +1,157 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.329 - Forward+ - Using Device #0: NVIDIA - NVIDIA RTX 2000 Ada Generation
+
+ValleyRegion: saloon (14, -21), 30 m: only what's within it is built
+ValleyRegion: the railway left out (29441 points asked)
+ValleyFolk: 21 men in the region, 9 left out (smith, runner, dying_sheriff, wife, preacher, baron, foreman, editor, cowboy)
+[real look] on
+[real sky] on
+RESULT 145s loaded saloon: 7025 members, NVIDIA RTX 2000 Ada Generation, { "video_mb": 2535, "texture_mb": 2084, "static_mb": 1677 }
+RESULT 146s bake scene: 9326 boxes, 43 lamps, sky (0.0023, 0.0034, 0.0069, 1.0); 1806 ms
+RESULT 211s Done baking lightmaps in 00:00:46.49.
+RESULT 211s BAKER baked 7643 users in 46.5 s: ["1024x512x20"]
+RESULT 211s bake: { "ms": 46499, "users": 7643, "atlas": "1024x512x20", "atlas_mb_raw": 80.0, "atlas_mb_bc6": 10.0, "probes": 1646 }
+saved built_wide_A (mean 0.0529)
+saved built_bar_A (mean 0.0969)
+saved built_window_A (mean 0.0786)
+saved built_dark_A (mean 0.1913)
+RESULT 236s A_built bench { "fps_avg": 40.0, "fps_worst": 30.8, "fps_1pc": 31.9, "render_cpu_ms": 1.71, "gpu_ms": 15.31, "gpu_worst_ms": 15.84, "draws": 2491 }
+RESULT 372s A_built done, { "video_mb": 2616, "texture_mb": 2164, "static_mb": 1747 }
+RESULT 383s VoxelGI baked: { "gather_ms": 102.656, "voxelise_ms": 10655.252, "cell_cm": 9.0 }
+RESULT 388s level C x1.00: 0.0463 (A 0.0404)
+RESULT 392s level C x0.82: 0.0435 (A 0.0404)
+RESULT 395s level C x0.65: 0.0417 (A 0.0404)
+saved built_wide_C (mean 0.0500)
+saved built_bar_C (mean 0.0932)
+saved built_window_C (mean 0.0775)
+saved built_dark_C (mean 0.1620)
+RESULT 418s C_built bench { "fps_avg": 36.0, "fps_worst": 27.6, "fps_1pc": 28.8, "render_cpu_ms": 1.65, "gpu_ms": 16.01, "gpu_worst_ms": 16.41, "draws": 2485 }
+RESULT 558s C_built done, { "video_mb": 3210, "texture_mb": 2705, "static_mb": 1783 }
+RESULT 561s lightmapped: { "members": 3477, "ms": 3001 }
+RESULT 597s level B x1.00: 0.0369 (A 0.0404)
+RESULT 602s level B x1.14: 0.0351 (A 0.0404)
+RESULT 607s level B x2.89: 0.0408 (A 0.0404)
+saved built_wide_B (mean 0.0517)
+saved built_bar_B (mean 0.0898)
+saved built_window_B (mean 0.0703)
+saved built_dark_B (mean 0.1770)
+RESULT 637s B_built bench { "fps_avg": 27.0, "fps_worst": 18.3, "fps_1pc": 20.4, "render_cpu_ms": 11.19, "gpu_ms": 14.63, "gpu_worst_ms": 15.77, "draws": 16567 }
+RESULT 784s B_built done, { "video_mb": 3234, "texture_mb": 2665, "static_mb": 1895 }
+RESULT 801s broken: { "members": 41, "lamp": "KitLamp00", "alight": 51, "fire_lights": 1, "openings": 31 }
+saved broken_wide_A (mean 0.0489)
+saved broken_bar_A (mean 0.0912)
+saved broken_window_A (mean 0.0604)
+saved broken_dark_A (mean 0.1868)
+RESULT 808s A_broken done, { "video_mb": 3246, "texture_mb": 2672, "static_mb": 1986 }
+saved broken_wide_C (mean 0.0263)
+saved broken_bar_C (mean 0.0871)
+saved broken_window_C (mean 0.0590)
+saved broken_dark_C (mean 0.1685)
+RESULT 816s C_broken done, { "video_mb": 3246, "texture_mb": 2672, "static_mb": 1990 }
+RESULT 826s VoxelGI baked: { "gather_ms": 95.565, "voxelise_ms": 10135.862, "cell_cm": 9.0 }
+saved broken_wide_Crebaked (mean 0.0263)
+saved broken_bar_Crebaked (mean 0.0918)
+saved broken_window_Crebaked (mean 0.0590)
+saved broken_dark_Crebaked (mean 0.1726)
+RESULT 835s Crebaked_broken done, { "video_mb": 3246, "texture_mb": 2672, "static_mb": 1994 }
+saved broken_wide_B (mean 0.0256)
+saved broken_bar_B (mean 0.0870)
+saved broken_window_B (mean 0.0569)
+saved broken_dark_B (mean 0.1761)
+RESULT 845s B_broken done, { "video_mb": 3246, "texture_mb": 2672, "static_mb": 1992 }
+RESULT 846s done
+WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
+Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
+     at: setup2 (main/main.cpp:3581)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1334:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5705:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2664:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+WARNING: PropKit: valley_saloon_dress_bed_6/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:269)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_buildings (res://src/world/valley_world.gd:563)
+         [12] _ready (res://src/world/valley_world.gd:108)
+         [13] _run (res://tools/lighting_bakeoff/bakeoff.gd:140)
+WARNING: PropKit: valley_saloon_dress_bed_4/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:136)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:511)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:77)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:269)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_buildings (res://src/world/valley_world.gd:563)
+         [12] _ready (res://src/world/valley_world.gd:108)
+         [13] _run (res://tools/lighting_bakeoff/bakeoff.gd:140)
+ERROR: a physics query outside the physics frame: res://src/audio/game_audio.gd:328 in room (game_audio.gd:328 <- game_audio.gd:228 <- game_audio.gd:210 <- structure.gd:3049)
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _outside (res://src/world/world.gd:52)
+       [1] space (res://src/world/world.gd:37)
+       [2] room (res://src/audio/game_audio.gd:328)
+       [3] place (res://src/audio/game_audio.gd:228)
+       [4] play (res://src/audio/game_audio.gd:210)
+       [5] _play (res://src/structures/structure.gd:3049)
+       [6] _snap (res://src/structures/structure.gd:2543)
+       [7] _break_some (res://src/structures/structure.gd:2304)
+       [8] break_members (res://src/structures/structure.gd:2239)
+       [9] _break (res://tools/lighting_bakeoff/bakeoff.gd:801)
+       [10] _set_method (res://tools/lighting_bakeoff/bakeoff.gd:361)
+       [11] _settle (res://tools/lighting_bakeoff/bakeoff.gd:256)
+ERROR: a physics query outside the physics frame: res://src/audio/game_audio.gd:349 in walled (game_audio.gd:349 <- game_audio.gd:229 <- game_audio.gd:210 <- structure.gd:3049)
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _outside (res://src/world/world.gd:52)
+       [1] space (res://src/world/world.gd:37)
+       [2] walled (res://src/audio/game_audio.gd:349)
+       [3] place (res://src/audio/game_audio.gd:229)
+       [4] play (res://src/audio/game_audio.gd:210)
+       [5] _play (res://src/structures/structure.gd:3049)
+       [6] _snap (res://src/structures/structure.gd:2543)
+       [7] _break_some (res://src/structures/structure.gd:2304)
+       [8] break_members (res://src/structures/structure.gd:2239)
+       [9] _break (res://tools/lighting_bakeoff/bakeoff.gd:801)
+       [10] _set_method (res://tools/lighting_bakeoff/bakeoff.gd:361)
+       [11] _settle (res://tools/lighting_bakeoff/bakeoff.gd:256)
+ERROR: a physics query outside the physics frame: res://src/world/oil_lamp.gd:317 in smash (oil_lamp.gd:317 <- bakeoff.gd:808 <- bakeoff.gd:361 <- bakeoff.gd:256)
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _outside (res://src/world/world.gd:52)
+       [1] space (res://src/world/world.gd:37)
+       [2] smash (res://src/world/oil_lamp.gd:317)
+       [3] _break (res://tools/lighting_bakeoff/bakeoff.gd:808)
+       [4] _set_method (res://tools/lighting_bakeoff/bakeoff.gd:361)
+       [5] _settle (res://tools/lighting_bakeoff/bakeoff.gd:256)
+WARNING: 7 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:8900)
+WARNING: 201 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

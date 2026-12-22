@@ -1,0 +1,120 @@
+{
+ "A_broken": {
+  "memory": {
+   "static_mb": 1986,
+   "texture_mb": 2672,
+   "video_mb": 3246
+  }
+ },
+ "A_built": {
+  "bench": {
+   "draws": 2491,
+   "fps_1pc": 31.9,
+   "fps_avg": 40.0,
+   "fps_worst": 30.8,
+   "gpu_ms": 15.31,
+   "gpu_worst_ms": 15.84,
+   "render_cpu_ms": 1.71
+  },
+  "memory": {
+   "static_mb": 1747,
+   "texture_mb": 2164,
+   "video_mb": 2616
+  }
+ },
+ "B_broken": {
+  "memory": {
+   "static_mb": 1992,
+   "texture_mb": 2672,
+   "video_mb": 3246
+  }
+ },
+ "B_built": {
+  "bench": {
+   "draws": 16567,
+   "fps_1pc": 20.4,
+   "fps_avg": 27.0,
+   "fps_worst": 18.3,
+   "gpu_ms": 14.63,
+   "gpu_worst_ms": 15.77,
+   "render_cpu_ms": 11.19
+  },
+  "memory": {
+   "static_mb": 1895,
+   "texture_mb": 2665,
+   "video_mb": 3234
+  }
+ },
+ "C_broken": {
+  "memory": {
+   "static_mb": 1990,
+   "texture_mb": 2672,
+   "video_mb": 3246
+  }
+ },
+ "C_built": {
+  "bench": {
+   "draws": 2485,
+   "fps_1pc": 28.8,
+   "fps_avg": 36.0,
+   "fps_worst": 27.6,
+   "gpu_ms": 16.01,
+   "gpu_worst_ms": 16.41,
+   "render_cpu_ms": 1.65
+  },
+  "memory": {
+   "static_mb": 1783,
+   "texture_mb": 2705,
+   "video_mb": 3210
+  }
+ },
+ "Crebaked_broken": {
+  "memory": {
+   "static_mb": 1994,
+   "texture_mb": 2672,
+   "video_mb": 3246
+  }
+ },
+ "bake": {
+  "atlas": "1024x512x20",
+  "atlas_mb_bc6": 10.0,
+  "atlas_mb_raw": 80.0,
+  "ms": 46499,
+  "probes": 1646,
+  "users": 7643
+ },
+ "bake_editor_s": 64.224,
+ "base": {
+  "static_mb": 1677,
+  "texture_mb": 2084,
+  "video_mb": 2535
+ },
+ "break": {
+  "alight": 51,
+  "fire_lights": 1,
+  "lamp": "KitLamp00",
+  "members": 41,
+  "openings": 31
+ },
+ "gain_B": 2.89364856773179,
+ "gain_C": 0.650499684911066,
+ "gpu": "NVIDIA RTX 2000 Ada Generation",
+ "hour": 3.0,
+ "level_A": 0.0404112969932005,
+ "lightmapped": {
+  "members": 3477,
+  "ms": 3001
+ },
+ "lot": "saloon",
+ "members": 7025,
+ "voxel_again": {
+  "cell_cm": 9.0,
+  "gather_ms": 95.565,
+  "voxelise_ms": 10135.862
+ },
+ "voxel_first": {
+  "cell_cm": 9.0,
+  "gather_ms": 102.656,
+  "voxelise_ms": 10655.252
+ }
+}
