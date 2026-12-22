@@ -1,0 +1,3 @@
+screenshot first
+wait 2
+st_warmup
