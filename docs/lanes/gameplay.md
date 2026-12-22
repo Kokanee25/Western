@@ -77,7 +77,7 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
   45° is ajar (`Doors.ajar`). Open: keys can't be taken; saloon B's corner pair isn't a leaf.
 - **Try** (#2091, a README a folder): `fps` (`--fps-rig`), `doorkick`, `walks`, `gore`, `brawl` (#2141). Open: Sean's
   word (#2101). **`weather`** (#1825; `src/try/weather/`, bridge `weather`): storms, dust, the creek in flood; Sean to
-  play. Lines PROPOSED. Open: fire from a strike (#1129, `Events.lightning_struck`).
+  play. Open: fire from a strike (#1129), its drawn cost unsplit. Trap: headless builds no sky or sound.
 - **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: recordings. Trap: `wait` counts frames.
 - **A shot board's look** (#2020, `CarvedSkin`). Open: a turned member's hole walls are its box's.
 - **Memory** (#2121; LAYOUT "src/structures"): hotel 17.0 KB a member (aim 15), the valley under 4,096 MB. Trap: read

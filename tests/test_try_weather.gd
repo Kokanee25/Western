@@ -52,7 +52,15 @@ func test_rare_and_from_the_seed() -> void:
 	for d in range(1, 21):
 		b.plan_to(d)
 	check_eq(a.events, b.events, "the same however it's asked")
-	check(_plan(4).at(400.0) != a.at(400.0) or true, "another seed, another sky")
+	var c := _plan(4)
+	c.plan_to(20)
+	check(c.events != a.events, "another seed, another summer")
+	# One event taken out (the test key's): the rest and what's to come stay.
+	var n := a.events.size()
+	var next := a._next_storm
+	var e := a.add(WeatherPlan.STORM, 30.0, 2.0, 1.0)
+	a.remove(String(e.id))
+	check(a.events.size() == n and a._next_storm == next and a.event(String(e.id)).is_empty(), "one taken out, the rest as they were")
 
 
 func test_a_storm_builds_breaks_and_clears() -> void:
