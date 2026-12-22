@@ -69,7 +69,7 @@ func _physics_process(delta: float) -> void:
 		return
 	match state:
 		&"walk":
-			if man.global_position.distance_to(spot()) < 1.0 and folk.state.get(teller) == &"in":
+			if folk.state.get(teller) == &"in" and man.global_position.distance_to(spot()) < 1.0:
 				if _arrived < 0.0:
 					_arrived = t
 				if t - _arrived >= float(data.get("settle_s", 1.2)):

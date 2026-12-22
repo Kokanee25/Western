@@ -126,3 +126,16 @@ func test_the_budget_scales_to_the_machine() -> void:
 	var s := fb.machine_scale()
 	check(s >= fb.clock_scale * 0.4 and s <= fb.clock_scale * 1.5, "the scale in its bounds (%.3f)" % s)
 	print("    the probe %.0f us here (the workspace's %.0f): scale %.3f against clock_scale %.2f" % [minf(a, b), fb.probe_ref_us, s, fb.clock_scale])
+
+
+## The engine's own share is its own row (#2159, Sean's A): the gaps between our scripts, less what has a row
+## already, never more than the frame has left; shown, held to no number.
+func test_the_engine_has_its_own_row() -> void:
+	var fb: FrameBudget = load("res://config/frame_budget.tres")
+	check(fb.shown.has(&"engine") and not fb.budgets.has(&"engine"), "shown, with no limit")
+	check_near(float(fb.budgets[&"else"]), 1.0, 0.0001, "our own code keeps its 1.0")
+	check(fb.saloon_night_gate.has(&"else_engine"), "the gate holds both together: nothing of ours hides in the engine's")
+	check_near(FrameBudget.engine_ms(5.0, 2.0, 0.0, 0.5, 9.0), 2.5, 0.0001, "the gaps, less physics and our timers in them")
+	check_near(FrameBudget.engine_ms(9.0, 2.0, 3.0, 0.0, 9.0), 4.0, 0.0001, "less the render CPU")
+	check_near(FrameBudget.engine_ms(9.0, 1.0, 0.0, 0.0, 3.0), 3.0, 0.0001, "no more than the frame has left")
+	check_near(FrameBudget.engine_ms(1.0, 2.0, 0.0, 0.0, 3.0), 0.0, 0.0001, "never under nothing")

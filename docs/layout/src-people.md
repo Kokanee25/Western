@@ -27,6 +27,12 @@
   unslowed man isn't (`n_full_<reason>`: `HumanBody.slow_reason`/the brains', `near_player`,
   `near_trouble`, `woken`, `seen`, `aimed`); `perf_bench --folk=N` (`tools/folk_copies.gd`);
   `tools/people_after_blast.gd` (before and after a stick, `--spec`; `PeopleTick.time_by_why`).
+  **Out of your sight, two more** (#2145): a man with nothing on (`HumanBody.can_idle`: still, wounds none, hands at
+  nothing, brain calm) every 8th (`idle_every`; his senses look as often as at every 4th, `Senses.OFTEN`); one kept
+  full only by a chore that merely shows (`can_slow_unseen`: `lets_slow_unseen` in `SpotChore`, `PlayChore`; never the
+  mop or the bar cloth, which the physics holds) every 2nd. Past the cap no man out of view takes a full place.
+  Counts `n_idle`, `n_unseen_hands`. Held by `perf_bench --gate` (`FrameBudget.saloon_night_gate`; nightly `saloon_b_people`).
+  A slowed man's `can_slow` is asked after his own tick and every 4th, or at once if woken, down or stumbling.
   **At rest** (sixty-people step 4, #1486; `rest_every` 30, `rest_after` 30): a man limp and lying still
   (`HumanBody.can_rest`/`rest_reason`: not held, dragged or carried; no tone, brace, throw, landing or dying
   hand going; nothing apart or let through; not about to get up; every ragdoll piece asleep in Jolt; each

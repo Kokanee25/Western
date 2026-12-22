@@ -1629,24 +1629,28 @@ func _clear_table() -> void:
 
 
 func _animate(dt: float) -> void:
+	# (A card in the air draws the cards again, a chip the chips; anything else changed, both, #2145.)
+	var cards_fly := false
+	var chips_fly := false
 	var fly := _beat("card_fly_s")
 	for card in _cards:
 		if float(card.t) < fly:
 			card.t = float(card.t) + dt
-			_dirty = true
+			cards_fly = true
 	var cf := _beat("chip_fly_s")
 	for i in range(_chip_flights.size() - 1, -1, -1):
 		var f: Dictionary = _chip_flights[i]
 		f.t = float(f.t) + dt
-		_dirty = true
+		chips_fly = true
 		if float(f.t) >= cf:
 			if (f.to as Vector3).is_equal_approx(_pot_at()):
 				_pot_flying = maxi(_pot_flying - 1, 0)
 			_chip_flights.remove_at(i)
-	if _dirty:
-		_dirty = false
+	if _dirty or cards_fly:
 		_draw_cards()
+	if _dirty or chips_fly:
 		_draw_chips()
+	_dirty = false
 
 
 ## Lift your cards off the table into your hand (PlayerCards), or lay them back down.

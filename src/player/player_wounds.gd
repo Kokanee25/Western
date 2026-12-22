@@ -1126,6 +1126,9 @@ func _tell_gun() -> void:
 					else:
 						hint(words, 2.0)
 				return
+	if why == "":
+		_gun_why = ""
+		return
 	var tried := false
 	# (Only keys that were yours: 1 picking a place on the ride's list isn't the revolver, #1944.)
 	for a: StringName in [&"fire", &"aim", &"holster", &"reload", &"cock", &"weapon_revolver", &"weapon_shotgun"]:
@@ -1133,7 +1136,7 @@ func _tell_gun() -> void:
 			tried = true
 	# The ones you're doing yourself (your hands on a wound; sat at a table, said only when you try
 	# the gun): nothing to tell.
-	if why == "" or why == "your hands are pressing on a wound" or (why == w.busy_why and not tried):
+	if why == "your hands are pressing on a wound" or (why == w.busy_why and not tried):
 		_gun_why = ""
 		return
 	if why != _gun_why or (tried and now - _gun_told > 2.0):
@@ -1423,22 +1426,27 @@ func _physics_step(delta: float) -> void:
 	player.can_sprint = p.can_run()
 	player.can_jump = legs and p.shock() < 0.5
 	_tell_slow(legs)
+	# (Your hands, arms, pain and shock asked once, not for every gun, #2145.)
+	var hold_r := p.can_hold("r")
+	var hold_l := p.can_hold("l")
+	var steady_r := p.arm_steadiness("r")
+	var steady_l := p.arm_steadiness("l")
+	var t: PlayerTuning = player.tuning if player.tuning else PlayerTuning.new()
+	var wobble := p.felt_pain() * t.wound_pain_wobble + p.shock() * t.wound_shock_wobble
+	# Sat at a table no gun comes out (PlayerSeat, #766), as with your hands on a wound.
+	var sat := player.seat != null and player.seat.seated()
+	# A man by the collar (PlayerCarry, #1057): your hands are his.
+	var hauling := player.carry != null and player.carry.carrying()
 	for gun in player.weapons:
-		# Sat at a table no gun comes out (PlayerSeat, #766), as with your hands on a wound.
-		var sat := player.seat != null and player.seat.seated()
 		# One you don't carry (No Law: the revolver till the sheriff gives it, Player.lacks).
 		var lacked := not player.carries(gun)
-		# A man by the collar (PlayerCarry, #1057): your hands are his.
-		var hauling := player.carry != null and player.carry.carrying()
 		gun.hands_busy = tending > 0.0 or sat or lacked or hauling
 		gun.busy_why = "you haven't got one" if lacked else ("you're sat at the table" if sat and tending <= 0.0 \
 				else ("you've a man by the collar" if hauling and tending <= 0.0 else ""))
 		# The shotgun and the rifle take both hands; the revolver only the right.
-		gun.arm_disabled = not p.can_hold("r") or ((gun is ShotgunViewmodel or gun is Winchester73Viewmodel) and not p.can_hold("l"))
-		var steadiness := p.arm_steadiness("r") if gun is RevolverViewmodel else minf(p.arm_steadiness("r"), p.arm_steadiness("l"))
-		var t: PlayerTuning = player.tuning if player.tuning else PlayerTuning.new()
-		gun.extra_spread = p.felt_pain() * t.wound_pain_wobble + p.shock() * t.wound_shock_wobble \
-				+ (1.0 - steadiness) * t.wound_arm_wobble
+		gun.arm_disabled = not hold_r or ((gun is ShotgunViewmodel or gun is Winchester73Viewmodel) and not hold_l)
+		var steadiness := steady_r if gun is RevolverViewmodel else minf(steady_r, steady_l)
+		gun.extra_spread = wobble + (1.0 - steadiness) * t.wound_arm_wobble
 		gun.arm_why = "" if not gun.arm_disabled else p.why_cant_hold("r") if p.why_cant_hold("r") != "" else p.why_cant_hold("l")
 	_tell_gun()
 	if not p.is_conscious():

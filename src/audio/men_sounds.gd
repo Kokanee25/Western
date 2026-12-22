@@ -26,8 +26,8 @@ const STEP_M := {&"walk": 0.7, &"run": 1.05, &"limp": 0.45, &"crawl": 0.25}
 static var _hooked := false
 
 
-## Each physics tick (PeopleTick): the men in `men` within hearing, and the loose things landing.
-static func tick(men: Array[HumanBody]) -> void:
+## Each physics tick (PeopleTick): the men who ticked (`ticked`, of `men`) within hearing, and the loose things landing.
+static func tick(men: Array[HumanBody], ticked := men) -> void:
 	if men.is_empty() or not GameAudio.enabled():
 		return
 	var any: HumanBody = null
@@ -46,7 +46,7 @@ static func tick(men: Array[HumanBody]) -> void:
 	var k := GameAudio.t()
 	var at_ears := ears.global_position
 	var reach := maxf(maxf(k.step_reach, k.gun_reach), k.fall_reach)
-	for man in men:
+	for man in ticked:
 		if not is_instance_valid(man) or not man.is_inside_tree():
 			continue
 		var d := man.global_position.distance_to(at_ears)

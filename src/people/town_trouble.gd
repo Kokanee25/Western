@@ -193,22 +193,43 @@ static func _stage(heat: float) -> int:
 	return 0 if heat < 0.34 else (1 if heat < 0.67 else 2)
 
 
-## Her answer at a new stage, by her nerve: under `stays_nerve` she moves off `move_m` from him (he follows);
-## else she stays and says so.
+## Her answer at a new stage, by her nerve: under `stays_nerve` she moves off `move_m` from him (he follows)
+## if there's a way; else she stays and says so.
 func _her_answer(h: Dictionary, mw: HumanBody, ma: HumanBody) -> void:
 	var w := StringName(h.w)
 	if nerve_of(w) < _n(_pd(), "stays_nerve", 0.7) and int(h.stage) == 1:
 		var away := mw.global_position - ma.global_position
 		away.y = 0.0
 		away = away.normalized() if away.length() > 0.05 else Vector3.FORWARD
-		var b := mw.get_node_or_null(^"Brain") as CivilianBrain
-		var to := mw.global_position + away * _n(_pd(), "move_m", 4.0)
-		if b != null:
-			b.go_to(to, to + away)
-		hp.log.append(["moved_off", String(w)])
-		hp._say(w, "happen.pester.her.moves", StringName(h.a), {}, false)
-		return
+		var to := _off_to(mw, away, _n(_pd(), "move_m", 4.0))
+		if to != Vector3.INF:
+			var b := mw.get_node_or_null(^"Brain") as CivilianBrain
+			if b != null:
+				b.go_to(to, to + (to - mw.global_position).normalized())
+			hp.log.append(["moved_off", String(w)])
+			hp._say(w, "happen.pester.her.moves", StringName(h.a), {}, false)
+			return
 	hp._say(w, "happen.pester.her.%d" % int(h.stage), StringName(h.a), {}, false)
+
+
+## Where she moves off to: `most` m straight away from him, else turned up to a right angle either way, else
+## less far, to somewhere on her own floor she can walk straight to (#2145: straight away from the miner was up
+## over saloon B's stage and into the space behind it, and the room's fullest waited two minutes for her).
+## Hemmed in all round: INF, and she stays (saloon B's crowd at her spot).
+func _off_to(mw: HumanBody, away: Vector3, most: float) -> Vector3:
+	var at := mw.global_position
+	var space := World.space(mw)
+	var skip := FireFlight.exclude(mw)
+	if space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP, at + Vector3.DOWN * 0.5, Layers.STAND, skip)).is_empty():
+		return at + away * most  # (no ground at all, the social lab's town: nothing to be in her way)
+	for far: float in [most, most * 0.75, most * 0.5]:
+		for turn: float in [0.0, 30.0, -30.0, 60.0, -60.0, 90.0, -90.0]:
+			var to := at + away.rotated(Vector3.UP, deg_to_rad(turn)) * far
+			var q := PhysicsRayQueryParameters3D.create(to + Vector3.UP * 2.0, to + Vector3.DOWN * 0.5, Layers.STAND, skip)
+			var hit := space.intersect_ray(q)
+			if not hit.is_empty() and absf((hit.position as Vector3).y - at.y) < Waypoints.STEP_UP and Waypoints._walkable(space, at, to, skip):
+				return to
+	return Vector3.INF
 
 
 ## The man behind the bar (a `counter` man within `barkeep_m`) calls across.
