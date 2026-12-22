@@ -464,6 +464,11 @@ func _depth_of(m: StructureMember, depth: Dictionary) -> int:
 	return d
 
 
+## Is any of the train on it, or within a car's axles of it?
+func under(sim: TrainSim) -> bool:
+	return sim.x[0] > from_s - 5.0 and sim.back_s() < to_s + 5.0
+
+
 # --- The train on it -----------------------------------------------------------------------------
 
 ## The train's weight on the deck under its trucks' axles now (called each physics tick by the
@@ -471,6 +476,9 @@ func _depth_of(m: StructureMember, depth: Dictionary) -> int:
 func carry(train: Train) -> bool:
 	_load_tick += 1
 	if _load_tick % maxi(1, tt.load_every) != 0:
+		return false
+	# Nowhere near it, and nothing of the train's still on it: no loads to work out (#2160).
+	if _loaded.is_empty() and _analysis_valid and train.wreck == null and train.sim != null and not under(train.sim):
 		return false
 	# While the fire's queue is bringing it down a slice a frame (a blast's collapse), or its first
 	# look isn't done, the loads wait (they're put on next time).

@@ -1,0 +1,30 @@
+# The storm night's film, then the weather's drawn cost (#1825).
+@start --size=1280x720 --fps=30 --movie=$OUT/frames/f.png --game-args=--world=valley
+# film: valley
+# A storm night over Main Street (#1825), its flashes thrown by the weather's own code. Clock and storm as the game runs them.
+try weather on
+time 21.2
+weather storm in=-0.5 hours=3 hard=1
+camera -34 3.0 3 40 6.0 -4 66
+wait 3.5
+weather flash m=1500
+wait 3
+camera 14 3.2 5 -60 16 -46 62
+wait 1.5
+weather flash m=2000
+wait 7
+camera 22 1.75 -6 6 2.6 -20 60
+wait 2
+weather flash m=900
+wait 4
+camera -40 6 34 10 12 -30 62
+wait 1
+weather strike
+wait 5
+@stop
+@encode $OUT/frames $OUT/film.mp4 30
+@still $OUT/frames 0 $OUT/film_first.jpg
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --scene=day --seconds=8 --no-ablate --out=$OUT/day_off.json
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --scene=day --seconds=8 --no-ablate --out=$OUT/day_storm.json --try=weather --weather=storm
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --scene=day --seconds=8 --no-ablate --out=$OUT/day_dust.json --try=weather --weather=dust
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --scene=day --seconds=8 --no-ablate --out=$OUT/day_off2.json

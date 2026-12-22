@@ -79,7 +79,7 @@ file is how we work, a rule a line; each rule's detail, examples and history are
 
 Budgets live in `config/frame_budget.tres` (`FrameBudget`); `tools/perf_bench.gd` prints every scene
 against them. People 4.0, physics 2.0, structures 1.0, fire and effects 2.0, render CPU 4.0, everything
-else 1.0: **≤ 14 ms**. Memory: ≤ 15 KB a member; the valley ≤ 4,096 MB peak (→ "Tech decisions, the why").
+else of ours 1.0: **≤ 14 ms**, the engine's own share (a row with no limit, #2159) inside it. Memory: ≤ 15 KB a member; the valley ≤ 4,096 MB peak (→ "Tech decisions, the why").
 
 ## Tech decisions (the why → "Tech decisions, the why")
 

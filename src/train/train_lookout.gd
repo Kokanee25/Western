@@ -117,6 +117,21 @@ func reach(kind: StringName, lux: float) -> float:
 	return clampf(lerpf(near_far.x, near_far.y, SightLight.level(lux)), 0.0, near_far.y)
 
 
+## The train's own solids, for the scan to leave out (listed again when they're made anew).
+func _own_rids() -> Array[RID]:
+	var solids := train.view.solids
+	if solids.is_empty():
+		return [] as Array[RID]
+	if _own.size() != solids.size() or _own[0] != solids[0].get_rid():
+		_own = []
+		for b in solids:
+			_own.append(b.get_rid())
+	return _own
+
+
+var _own: Array[RID] = []
+
+
 func tick() -> void:
 	_tick += 1
 	var sim := train.sim
@@ -126,9 +141,7 @@ func tick() -> void:
 	var dir := _dir()
 	var world := train.get_world_3d() if train.is_inside_tree() else null
 	var front := sim.s if dir > 0 else sim.back_s()
-	var ex: Array[RID] = []
-	for b in train.view.solids:
-		ex.append(b.get_rid())
+	var ex := _own_rids()
 	if world:
 		state.scan_ahead(world, front, dir, tuning.see_block.y, tuning.scan_cells, sim.time, ex)
 	if not seen.is_empty() or _tick % 6 != 0:

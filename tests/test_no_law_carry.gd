@@ -296,7 +296,7 @@ func test_by_a_chair_e_takes_the_man_not_the_seat() -> void:
 	fwd.y = 0.0
 	var side := fwd.normalized().cross(Vector3.UP) * 0.5
 	chair.global_position += (p.global_position + fwd.normalized() * 0.6 + side) - chair.seat_position() + Vector3.UP * (chair.global_position.y - chair.seat_position().y + 0.47)
-	await physics_frames(2)
+	await physics_frames(PlayerSeat.SEATS_TICKS + 1)  # (put there at a jump: the seats by you are listed again by then, #2145)
 	check(p.seat.chair_here() != null or p.carry.near_man() != null, "by a chair you could sit in (%s)" % p.carry.report())
 	p.carry._near = null
 	p.carry._look_t = 99.0

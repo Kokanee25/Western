@@ -23,6 +23,10 @@ const DEFAULTS := {
 	# and the chroma at which an orange is pulled in full (a dark red-brown has little: 0.1 reaches it).
 	"orange_pull_hi": -1.0,
 	"orange_chroma": 0.25,
+	# (#2166) how much of the pull is left off an orange stronger than anything but flame is (its chroma from
+	# `orange_keep_from` up): pulled as the wood is, a fire's body goes grey-mauve.
+	"orange_keep": 0.0,
+	"orange_keep_from": 0.7,
 	"contrast": 0.0,  # an S round mid grey: 0 none, 1 a smoothstep's worth
 	"shadow_tint": Color(0.86, 0.94, 1.08),  # what the shadows lean toward (multiplied, grey-normalised)
 	"shadow_amount": 0.0,
@@ -144,6 +148,8 @@ static func grade(c: Color, d: Dictionary) -> Color:
 				* smoothstep(0.02 * minf(1.0, full / 0.25), full, chroma)
 		var hi := float(d.get("orange_pull_hi", -1.0))
 		var p := pull if hi < 0.0 else lerpf(pull, hi, smoothstep(0.45, 0.85, l))
+		var from := float(d.get("orange_keep_from", 0.7))
+		p *= 1.0 - float(d.get("orange_keep", 0.0)) * smoothstep(from, from + 0.2, chroma)
 		c = _mix(c, Color(l, l, l), clampf(p * w, 0.0, 1.0))
 	var bpull: float = d.get("blue_pull", 0.0)
 	if bpull > 0.0:

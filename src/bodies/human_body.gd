@@ -282,6 +282,7 @@ var _tickers_changed := true
 var _slow_says: Array[Node] = []
 var _trouble_says: Array[Node] = []
 var _rest_says: Array[Node] = []
+var _idle_says: Array[Node] = []
 ## His tick band (PeopleTick, step 4b): 0 near (every tick), 1 middle, 2 far, by his distance with
 ## a margin each way; what he's owed of the ticks he was left out of (s), and this tick's delta
 ## (the tick's own and what he was owed). Woken (`wake`): he ticks next tick whatever his band.
@@ -299,6 +300,9 @@ var woken := false
 ## with no player or the bands off): his senses look at another calm man every
 ## `PeopleTickTuning.calm_look_every`th look (Senses; #881).
 var tick_calm := false
+## What `can_slow` last said for a man slowed and when (`own_ticks`; PeopleTick, #2145).
+var slow_said := false
+var slow_said_at := -1
 ## The tier by sight (PeopleTick; sixty-people step 3): the physics tick he was last seen by the
 ## player, whether he was in the camera's view last tick, and his last line from the camera (clear).
 var seen_tick := -1000000
@@ -525,6 +529,8 @@ func add_ticker(n: Node) -> void:
 			_trouble_says.append(n)
 		if n.has_method(&"can_rest"):
 			_rest_says.append(n)
+		if n.has_method(&"can_idle"):
+			_idle_says.append(n)
 
 
 func remove_ticker(n: Node) -> void:
@@ -533,6 +539,7 @@ func remove_ticker(n: Node) -> void:
 	_slow_says.erase(n)
 	_trouble_says.erase(n)
 	_rest_says.erase(n)
+	_idle_says.erase(n)
 
 
 ## Something to react to (a noise he heard, a deed done to him): he ticks next tick, whatever his
@@ -654,6 +661,32 @@ func can_slow() -> bool:
 		return false
 	for n: Node in _slow_says:
 		if not n.call(&"can_slow"):
+			return false
+	return true
+
+
+## Kept from slowing only by his hands' work, which nothing but your eye needs every tick (his nodes'
+## `can_slow_unseen`: a glass, a deck, the fiddle; never the mop or the bar cloth, whose work is in the
+## physics): he may tick at the middle band while you can't see him (PeopleTick, #2145).
+func can_slow_unseen() -> bool:
+	if limp or prone or rising or stumbling > 0.0 or dragged_by != null:
+		return false
+	if _clip != null and _clip.name != walk_clip:
+		return false
+	for n: Node in _slow_says:
+		if not n.call(&"can_slow") and not (n.has_method(&"can_slow_unseen") and n.call(&"can_slow_unseen")):
+			return false
+	return true
+
+
+## Nothing on at all (PeopleTick's `idle_every`): still on his feet or his seat, his hands at nothing,
+## and a brain that says so (`can_idle`).
+func can_idle() -> bool:
+	if _idle_says.is_empty() or move_speed > 0.0 or not _reach.is_empty() or not _grab.is_empty() or physiology.wounds > 0 \
+			or not physiology.bleeds.is_empty():
+		return false
+	for n: Node in _idle_says:
+		if not n.call(&"can_idle"):
 			return false
 	return true
 
@@ -1265,7 +1298,7 @@ const MH_GROOM_SHADER := preload("res://src/bodies/shaders/body_groom_mh.gdshade
 static var mh_studio_materials := not ("--mh=off" in OS.get_cmdline_user_args())
 static var mh_skin := {&"pore_tile_head": 24.0, &"pore_tile_body": 110.0, &"pore_strength": 0.35,
 		&"spec_scale": 1.0, &"sss": 0.55, &"trans_depth": 0.35, &"trans_boost": 0.0,
-		&"light": 0.0 if "--mh-skin-light=off" in OS.get_cmdline_user_args() else 1.0, &"curve_scale": 4.0, &"blur_r": 0.8, &"blur_g": 0.45, &"lobe_sharp": 0.65,
+		&"light": 0.0 if "--mh-skin-light=off" in OS.get_cmdline_user_args() else 1.0, &"curve_scale": 1.5, &"blur_r": 0.35, &"blur_g": 0.3, &"lobe_sharp": 0.65,
 		&"lobe_broad": 1.3, &"lobe_mix": 0.25, &"toksvig": 1.0, &"cavity_strength": 1.0}
 ## (trans_boost 0: under a hat brim's shadow the transmittance bled red at his brow, the lab of #2108.)
 ## (#2127) His skin's own light (body_skin.gdshaderinc light(), MH_SKIN_LIGHT; "light" 0, or
@@ -1273,6 +1306,8 @@ static var mh_skin := {&"pore_tile_head": 24.0, &"pore_tile_body": 110.0, &"pore
 ## and green's normals blur_r/_g of the way to the unbumped surface), two specular lobes (roughness
 ## x lobe_sharp and x lobe_broad, lobe_mix the sharp one's share), the pores' spread widening the
 ## highlight (toksvig) and a cavity map's occlusion (cavity_strength, once #2109 brings one).
+## (step 3: curve_scale 4 -> 1.5, blur_r 0.8 -> 0.35, blur_g 0.45 -> 0.3: the red its normals carried past the
+## terminator stood as a crimson patch down his nose's dark side and in his eye's corner; umber now.)
 const SKIN_LUT := preload("res://src/bodies/shaders/skin_preintegrated.png")
 const MH_SKIN_ENGINE_SHADER := preload("res://src/bodies/shaders/body_skin_mh_engine.gdshader")
 const MH_SKIN_DOUBLE_ENGINE_SHADER := preload("res://src/bodies/shaders/body_skin_mh_double_engine.gdshader")
@@ -2156,6 +2191,7 @@ func _build_hand(sid: StringName, vis: Node3D, center: Vector3) -> void:
 			parent = bone
 		fingers[fid] = knuckle
 		finger_bones[fid] = bones
+		_curled.clear()
 
 
 ## His own fingers in place of the drawn ones, if his model has them (PeopleBodies: the
@@ -2190,8 +2226,15 @@ func _own_fingers(data: Dictionary) -> void:
 			mi.material_override = mat
 
 
+## side -> how far its fingers are curled now (`curl_hand`; none till they're made).
+var _curled := {}
+
+
 ## Curl a hand's fingers (0 open, 1 fist) about the palm side.
 func curl_hand(side: String, amount: float) -> void:
+	if _curled.get(side) == amount:
+		return  # (as it is: a chore asks each tick, #2145)
+	_curled[side] = amount
 	_fingers_dirty = true
 	var sx := -1.0 if side == "r" else 1.0
 	for f: String in FINGERS:
@@ -2433,10 +2476,9 @@ func _track_carry(delta: float) -> void:
 	_carry_last = _carry_new
 	now.clear()
 	for sid: StringName in parts:
-		var n := parts[sid] as Node3D
-		if n == null or not is_instance_valid(n):
-			continue
-		now[sid] = n.global_transform
+		var n: Variant = parts[sid]
+		if is_instance_valid(n):
+			now[sid] = (n as Node3D).global_transform
 	_carry_new = now
 	_carry_dt = delta
 
@@ -3172,7 +3214,10 @@ func face(point: Vector3) -> void:
 	var to := point - global_position
 	to.y = 0.0
 	if to.length() > 0.01:
-		global_rotation.y = atan2(-to.x, -to.z)
+		var yaw := atan2(-to.x, -to.z)
+		# (Facing it already: not turned again, which told every part under him he'd moved, #2145.)
+		if absf(angle_difference(global_rotation.y, yaw)) > 1e-5:
+			global_rotation.y = yaw
 	var shoulder := (pivots[&"upper_arm_r"] as Node3D).global_position
 	var d := point - shoulder
 	aim_pitch = rad_to_deg(atan2(d.y, Vector2(d.x, d.z).length()))
@@ -3987,6 +4032,23 @@ func _gait_overlay(delta: float) -> Dictionary:
 	return out
 
 
+## His bones' lengths, worked out once (#2145: his anatomy's his for good; asked several times a tick):
+## leg (x: hip to ankle, `_leg_length`; y: his ankle's rest over his hip's); arm, side -> [shoulder to elbow,
+## elbow to wrist].
+var _legs_m := Vector2.ZERO
+var _arms_m := {}
+
+
+func _arm_m(side: String) -> Array:
+	var m: Variant = _arms_m.get(side)
+	if m == null:
+		var elbow := _pivot_rest(StringName("forearm_" + side))
+		m = [(elbow - _pivot_rest(StringName("upper_arm_" + side))).length(),
+				(_pivot_rest(StringName("hand_" + side)) - elbow).length()]
+		_arms_m[side] = m
+	return m
+
+
 ## The rig's height and tilt: lowered so the lower foot is on the ground, or laid face-down.
 func _place_rig(delta: float, snap: bool) -> void:
 	if rising:
@@ -4007,22 +4069,20 @@ func _place_rig(delta: float, snap: bool) -> void:
 	if _rest_foot_y == 0.0:
 		_rest_foot_y = _foot_height()
 	var drop := _rest_foot_y - _foot_height() + _rig.position.y
+	if _legs_m == Vector2.ZERO:
+		_legs_m = Vector2(_leg_length(), _pivot_rest(&"foot_l").y - _pivot_rest(&"thigh_l").y)
+	var leg_m := _legs_m.x
+	var ankle_hip := _legs_m.y
 	if _mocap_w > 0.0 and _mocap_hips >= 0.0:
 		# On the clip his hips ride as the capture's did (a run leaves the ground: grounding his
 		# lower foot dragged it along through the flight). Standing straight that's a leg length
 		# above his ankles' rest: the rig where it stands.
-		var hip_rest := _pivot_rest(&"thigh_l").y
-		var ankle_rest := _pivot_rest(&"foot_l").y
-		drop = lerpf(drop, _mocap_hips * _leg_length() + ankle_rest - hip_rest, _mocap_w)
+		drop = lerpf(drop, _mocap_hips * leg_m + ankle_hip, _mocap_w)
 	if _lib != null and _lib.w > 0.0 and _lib.hips >= 0.0 and _clip_w <= 0.0:
 		# The library clip's hips, as the capture's: a crouch's down low, a run's off the ground.
-		var hip_rest := _pivot_rest(&"thigh_l").y
-		var ankle_rest := _pivot_rest(&"foot_l").y
-		drop = lerpf(drop, _lib.hips * _leg_length() + ankle_rest - hip_rest, _lib.w)
+		drop = lerpf(drop, _lib.hips * leg_m + ankle_hip, _lib.w)
 	if _clip_w > 0.0 and _clip_hips >= 0.0:
-		var hip_rest := _pivot_rest(&"thigh_l").y
-		var ankle_rest := _pivot_rest(&"foot_l").y
-		drop = lerpf(drop, _clip_hips * _leg_length() + ankle_rest - hip_rest, _clip_w)
+		drop = lerpf(drop, _clip_hips * leg_m + ankle_hip, _clip_w)
 		# The clip's hips as it has them, not trailing them (#1704: the smoothing is for his feet
 		# finding the ground; a clip's height is already smooth, and its feet are set by it).
 		k = lerpf(k, 1.0, _clip_w)
@@ -4095,8 +4155,11 @@ func _set_blocker(lying: bool) -> void:
 		bs.rotation_degrees = Vector3(90, 0, 0)
 	else:
 		var h := clampf(anatomy.height + _rig.position.y, 0.9, anatomy.height)
-		bs.position = Vector3(0, h * 0.5, 0)
-		bs.rotation_degrees = Vector3.ZERO
+		var at := Vector3(0, h * 0.5, 0)
+		# (Stood still, it's where it was: 2 mm of his breath's rise is nothing to walk into, #2145.)
+		if absf(bs.position.y - at.y) > 0.002 or bs.position.z != 0.0:
+			bs.position = at
+			bs.rotation_degrees = Vector3.ZERO
 
 
 ## How fast he breathes against a man at rest (about 15 a minute): faster short of breath (a lung
@@ -4105,6 +4168,8 @@ func breath_rate() -> float:
 	var p := physiology
 	if not p.alive:
 		return 0.0
+	if p.blood_ml >= p.tuning.blood_ml and p.lung_damage.is_empty() and not p.airway_blood:
+		return 1.0  # (nothing lost, nothing holed: what the sum below gives, #2145)
 	if p.shock() > AGONAL_SHOCK:
 		return 0.35  # the last of it: slow, deep gasps
 	return 1.0 + (1.0 - p.breath_capacity()) * 1.2 + p.shock() * 1.0
@@ -4781,6 +4846,8 @@ func _hand_free(side: String) -> bool:
 		return false
 	if side == "r" and held_gun != null and not gun_holstered:
 		return false
+	if p.severed_segments.is_empty() and p.broken.is_empty():
+		return true  # (nothing gone or broken: no names to look up)
 	for part in [&"upper_arm_", &"forearm_", &"hand_"]:
 		if p.severed_segments.has(StringName(part + side)):
 			return false
@@ -4890,8 +4957,8 @@ func can_reach(side: String, at: Vector3) -> bool:
 
 ## Shoulder to wrist (m).
 func _arm_length(side: String) -> float:
-	return (_pivot_rest(StringName("forearm_" + side)) - _pivot_rest(StringName("upper_arm_" + side))).length() \
-			+ (_pivot_rest(StringName("hand_" + side)) - _pivot_rest(StringName("forearm_" + side))).length()
+	var m := _arm_m(side)
+	return float(m[0]) + float(m[1])
 
 
 ## The middle of his palm on `side` (world), where he holds things.
@@ -4967,8 +5034,9 @@ func _arm_to(side: String, at: Vector3, n: Vector3, k: float, on_seg := &"", pol
 	if up == null or fa == null or hd == null:
 		return false
 	var hand_sid := StringName("hand_" + side)
-	var l1 := (_pivot_rest(StringName("forearm_" + side)) - _pivot_rest(StringName("upper_arm_" + side))).length()
-	var l2 := (_pivot_rest(hand_sid) - _pivot_rest(StringName("forearm_" + side))).length()
+	var arm_m := _arm_m(side)
+	var l1: float = arm_m[0]
+	var l2: float = arm_m[1]
 	var sh := up.global_position
 	# The hand lies across the hole the way the arm comes to it, along the skin; on his neck and
 	# trunk more level than that (fingers round the side of the neck, not up over his chin).

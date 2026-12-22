@@ -40,6 +40,10 @@ var _told_ago := INF  # since "E: sit" was last said (s): not again within SIT_T
 ## "E: sit down" no oftener than this (s) (#773's playtest: it flashed five times walking past the chairs).
 const SIT_TOLD_GAP := 6.0
 var _near: KitProp
+## The chair the hint's for, as last looked for.
+var _here: KitProp
+var _here_t := 0
+const HERE_TICKS := 3
 var _stand_soon := false
 ## A scene wants you up (#2001: Cody let go of your chair with Earl down; E took up the glass before you,
 ## the next E stood you holding it, and near Earl E went to the glass again): E's tap stands you, a glass
@@ -74,6 +78,30 @@ func held() -> bool:
 	return not holds.is_empty()
 
 
+## The kit seats within a couple of metres more than `reach` of you, looked for again once you've gone a
+## metre or a quarter of a second's passed (#2145: a hundred seats in the valley, asked every tick).
+const SEATS_SLACK := 2.0
+const SEATS_TICKS := 15
+var _by_you: Array[Node] = []
+var _by_at := Vector3.INF
+var _by_tick := -SEATS_TICKS
+
+
+func _seats_by(reach: float) -> Array[Node]:
+	var at := player.global_position
+	var now := Engine.get_physics_frames()
+	if now - _by_tick >= SEATS_TICKS or at.distance_squared_to(_by_at) > 1.0:
+		_by_tick = now
+		_by_at = at
+		_by_you.clear()
+		var r := reach + SEATS_SLACK
+		for s: Node in player.get_tree().get_nodes_in_group(&"kit_seats"):
+			var kp := s as KitProp
+			if kp != null and kp.is_inside_tree() and kp.seat_position().distance_squared_to(at) < r * r:
+				_by_you.append(kp)
+	return _by_you
+
+
 ## The free kit chair you'd sit in now (by it and looking its way), or null.
 func chair_here() -> KitProp:
 	if player == null or not player.is_inside_tree() or player.is_crawling or player.ladder != null:
@@ -81,11 +109,11 @@ func chair_here() -> KitProp:
 	# A man down by you, or one by the collar, has E first (PlayerCarry, #1057).
 	if player.carry != null and (player.carry.carrying() or player.carry.near_man() != null):
 		return null
-	# A glass in your hand, one of yours in view, or a barkeep before you: E is the drink's (#1292).
-	if player.drink != null and player.drink.claims_use(player):
-		return null
 	var t := player.tuning
-	var c := Seating.free_chair_near(player.get_tree(), player.global_position + Vector3.UP * 0.47, t.seat_reach + 0.5)
+	var by := _seats_by(t.seat_reach + 0.5)
+	if by.is_empty():
+		return null
+	var c := Seating.free_chair_near(player.get_tree(), player.global_position + Vector3.UP * 0.47, t.seat_reach + 0.5, null, by)
 	if c == null or String(c.kit_id).contains("bed") or String(c.kit_id).contains("cot"):
 		return null  # (a bed's E is the sleep's, PlayerSleep: saloon B's plank beds took it, #1154; its iron cot, #1644)
 	var to := c.seat_position() - player.global_position
@@ -95,6 +123,10 @@ func chair_here() -> KitProp:
 	var fwd := player.get_forward()
 	fwd.y = 0.0
 	if to.length() > 0.3 and rad_to_deg(fwd.angle_to(to)) > t.seat_view_deg:
+		return null
+	# A glass in your hand, one of yours in view, or a barkeep before you: E is the drink's (#1292). (Asked
+	# last, only by a chair you'd sit in: this runs every tick, #2145.)
+	if player.drink != null and player.drink.claims_use(player):
 		return null
 	return c
 
@@ -147,7 +179,15 @@ func _physics_process(delta: float) -> void:
 		stand()
 	if chair != null and not seated():
 		_lost_chair()
-	var here := null if seated() else chair_here()
+	# (The key's hint, looked for every third tick, 0.05 s, #2160; E itself asks `chair_here` as it's pressed.)
+	_here_t -= 1
+	if seated():
+		_here = null
+		_here_t = 0
+	elif _here_t <= 0:
+		_here_t = HERE_TICKS
+		_here = chair_here()
+	var here: KitProp = _here if is_instance_valid(_here) else null
 	if here != _near:
 		_near = here
 		_told = false

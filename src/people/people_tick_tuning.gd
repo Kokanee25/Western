@@ -47,6 +47,10 @@ extends Resource
 ## Within this far (m) of the player a man ticks by distance seen or not: you'd hear him, and he's
 ## near enough to touch you.
 @export var heard_m := 6.0
+## A man you can't see who only stands or sits with nothing on (`HumanBody.can_idle`: calm at his post, not
+## walking, no chore with his hands, no line in his mouth) ticks every this many ticks (#2145); his senses
+## look as often as at `far_every`. At `far_every` or under: off.
+@export var idle_every := 8
 ## A man in view has his line drawn again every this many ticks (spread over the men by their
 ## index); one coming into view has it drawn that tick.
 @export var sight_every := 3

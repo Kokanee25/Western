@@ -71,6 +71,11 @@ func lets_slow() -> bool:
 	return false
 
 
+## Out of your sight he may slow (#2145): the tune keeps the band's own clock, his hands only show it.
+func lets_slow_unseen() -> bool:
+	return true
+
+
 func step_chore(delta: float, free: bool) -> bool:
 	if not is_instance_valid(man):
 		return false

@@ -258,7 +258,7 @@
   (`layer`). The hole's faces (`Carved`, the carver's inner surface) are a board in the
   member's frame (a library board's own seed and warp, so they bend with it), drawn in raw wood:
   `scan_wood.gdshader`'s `raw_cut` from its own library material or its wood's (`_fresh_material`,
-  `CarvedSkin.raw_material`; WoodFracture's torn faces and the chips too; stone keeps its tile); `section_left`/`weakest_t`/`weight` read the
+  `CarvedSkin.raw_material`; WoodFracture's torn faces and the chips too; stone keeps its tile; open: a turned member's hole walls are its box's); `section_left`/`weakest_t`/`weight` read the
   voxels (holes within the member's depth along the grain count together). No plugin (web) or
   `enabled` off: holes drawn by `member_holes.gdshader` as before.
   **A body thrown into timber** (`BodyImpacts`, one per limp man, since 2026-10-21): near any

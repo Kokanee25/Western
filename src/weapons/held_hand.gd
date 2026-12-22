@@ -59,7 +59,8 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	_pose()
+	if is_visible_in_tree():  # (put away with its gun: posed again the frame it's drawn, #2145)
+		_pose()
 
 
 ## Builds it once (it's built when it enters the tree, or by calling this first to pose it sooner).
@@ -521,9 +522,17 @@ static var use_private := not OS.get_cmdline_user_args().has("--painted-arms")
 
 
 static func arms_path() -> String:
-	if use_private and ResourceLoader.exists(PRIVATE_ARMS):
-		return PRIVATE_ARMS
-	return PeopleBodies.PATH % MODEL if PeopleBodies.has_model(MODEL) else ""
+	# (The files asked for once: a viewmodel asks this several times a frame, 0.6 ms of looking on disk, #2145.)
+	if not _arms_looked:
+		_arms_looked = true
+		_private_there = ResourceLoader.exists(PRIVATE_ARMS)
+		_painted_path = PeopleBodies.PATH % MODEL if PeopleBodies.has_model(MODEL) else ""
+	return PRIVATE_ARMS if use_private and _private_there else _painted_path
+
+
+static var _arms_looked := false
+static var _private_there := false
+static var _painted_path := ""
 
 
 ## True when the hands are the MetaHuman arms (their own skin and shirt, not the painted man's).

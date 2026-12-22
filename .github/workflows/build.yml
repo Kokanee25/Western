@@ -133,7 +133,7 @@ jobs:
       TEST_FILES: ${{ needs.select.outputs.files }}
       ACTIVE: ${{ matrix.shard <= fromJSON(needs.select.outputs.shards) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 90  # a slow runner takes ~1.25x; 75 cut one off with two files to go (#2158)
     steps:
       - name: Not needed
         if: env.ACTIVE != 'true'
