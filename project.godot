@@ -54,6 +54,10 @@ weather_wet={
 "type": "float",
 "value": 0.0
 }
+weather_flash={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
 real_relief={
 "type": "float",
 "value": 0.004

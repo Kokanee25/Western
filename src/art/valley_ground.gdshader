@@ -12,6 +12,7 @@ render_mode cull_back;
 
 // --- The map (ValleyGroundArt): texel (i, j) is the bake point at map_origin + (i, j) * map_spacing.
 global uniform float weather_wet;  // (`try weather`, #1825: the rain on it, 0..1)
+global uniform vec3 weather_flash;  // (and the cloud's light from a flash, that standing water mirrors)
 uniform sampler2D map_a : filter_linear, repeat_disable;
 uniform sampler2D map_b : filter_linear, repeat_disable;
 uniform vec2 map_origin = vec2(-2000.0, -1400.0);
@@ -601,16 +602,21 @@ void fragment() {
 	// prints and the low places and lies there smooth.
 	float pool = 0.0;
 	if (weather_wet > 0.0) {
-		float lies = smoothstep(0.35, 0.8, clamp(-rut_h, 0.0, 1.0) * 0.8 + fbm(xz * 0.35 + 4.0) * 0.55) * max(on_road, 0.25);
+		// (A rut holds it in stretches, not end to end: it drains where the street falls.)
+		float low = fbm(xz * 0.35 + 4.0);
+		float holds = smoothstep(0.38, 0.62, fbm(xz * 0.22 + 21.0));
+		float lies = smoothstep(0.35, 0.8, clamp(-rut_h, 0.0, 1.0) * mix(0.15, 0.85, holds) + low * 0.75) * max(on_road, 0.25);
 		pool = lies * smoothstep(0.35, 1.0, weather_wet) * (1.0 - w_rock);
 		col *= mix(1.0, 0.52, weather_wet);
 		col = mix(col, col * vec3(0.62, 0.6, 0.58), pool);
-		rough = mix(rough, 0.42, weather_wet * 0.8);
-		rough = mix(rough, 0.06, pool);
+		// The film of water fills the scan's fine bumps (left sharp, each a wet glint, they sparkle and ring).
+		g.nrm *= mix(1.0, 0.18, weather_wet);
+		rough = mix(rough, 0.38 + 0.25 * smoothstep(0.004, 0.03, px), weather_wet);
+		rough = mix(rough, 0.12, pool);
 	}
 	ALBEDO = clamp(col, 0.0, 1.0);
 	ROUGHNESS = clamp(rough, weather_wet > 0.0 ? 0.06 : 0.35, 1.0);
-	SPECULAR = 0.3;
+	SPECULAR = mix(0.3, 0.5, pool);
 	// The scans' normals laid on the ground's own (x east, the image's up north), fading with distance.
 	vec2 tn = g.nrm * mix(0.35, 1.0, near);
 	vec3 t = normalize(vec3(1.0, 0.0, 0.0) - n * n.x);
@@ -631,6 +637,8 @@ void fragment() {
 	}
 	if (pool > 0.0) {
 		vn = normalize(mix(vn, normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz), pool));
+		// (Fresnel's share of the lit cloud over it: that cloud is a drawn thing, not in the sky's own reflection.)
+		EMISSION = weather_flash * pool * (0.02 + 0.98 * pow(1.0 - clamp(dot(vn, VIEW), 0.0, 1.0), 5.0));
 	}
 	NORMAL = vn;
 }

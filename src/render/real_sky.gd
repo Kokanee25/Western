@@ -69,7 +69,7 @@ var gloom := 0.0
 var murk := 0.0
 var murk_colour := Color(0.66, 0.47, 0.29)
 ## The sky's light under a storm at night: the moon's and the storm's own far flicker spread through it, cool and grey-green.
-const NIGHT_STORM := Vector3(0.032, 0.050, 0.054)
+const NIGHT_STORM := Vector3(0.080, 0.118, 0.126)
 var _flash_was := 0.0
 var _day := 1.0
 
@@ -297,9 +297,9 @@ func update(delta: float) -> void:
 	var bright := SkyModel.moon_brightness(phase)
 	var daylight := dc.get_daylight()
 	_day = daylight
-	# (By day a storm's cloud takes most of what overcast leaves. At night it's the other way for the eye: the moon behind
-	# it is spread through the whole cloud, so the dark still has shapes in it: the look bible's night rule.)
-	var thick := lerpf(1.0, lerpf(2.2, 0.3, daylight), gloom) * lerpf(1.0, 0.45, murk)
+	# (A storm's cloud takes most of what overcast leaves of the sun, and all of the moon's beam: that comes back spread
+	# through the whole cloud, NIGHT_STORM, so the dark has shapes in it and no moon's shadows.)
+	var thick := lerpf(1.0, 0.3, gloom) * lerpf(1.0, 0.45, murk)
 	# The sun: what the air leaves of it.
 	if dc.sun:
 		var e := _dial("light", "sun_energy", 1.6) * SkyModel.luminance(t_sun) / t_zen \
@@ -312,7 +312,7 @@ func update(delta: float) -> void:
 	if dc.moon:
 		DayCycle._aim(dc.moon, moon_dir)
 		var me := _dial("light", "moon_energy", 0.45) * bright * SkyModel.luminance(t_moon) / t_zen \
-				* smoothstep(-0.01, 0.06, moon_dir.y) * (1.0 - daylight) * lerpf(1.0, 0.2, over) * thick
+				* smoothstep(-0.01, 0.06, moon_dir.y) * (1.0 - daylight) * lerpf(1.0, 0.2, over) * (1.0 - gloom) * lerpf(1.0, 0.45, murk)
 		dc.moon.light_energy = me
 		dc.moon.visible = me > 0.001
 	# The sky.
@@ -384,7 +384,7 @@ func _clouds_update(delta: float, sun_dir: Vector3, moon_dir: Vector3, _t_sun: V
 	var lit_moon := model.light_at(moon_dir, h) * Vector3(mc.r, mc.g, mc.b) * _dial("light", "moon_energy", 0.45) * bright * 0.5 \
 			* smoothstep(-0.02, 0.05, moon_dir.y)
 	var light_dir := sun_dir if sun_w > 0.5 or moon_dir.y < 0.0 else moon_dir
-	var light := lit_sun * sun_w + lit_moon * (1.0 - sun_w)
+	var light := lit_sun * sun_w + lit_moon * (1.0 - sun_w) * (1.0 - gloom * 0.85)
 	var ground := model.light_at(sun_dir) * maxf(sun_dir.y, 0.0) * 0.12 + Vector3.ONE * 0.002
 	_cloud_mat.set_shader_parameter(&"coverage", coverage)
 	_cloud_mat.set_shader_parameter(&"wind_offset", _wind)

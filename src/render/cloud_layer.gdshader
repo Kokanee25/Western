@@ -164,9 +164,9 @@ void fragment() {
 	// A storm's cloud overhead: its base torn and lumped, darker the thicker.
 	col *= mix(1.0, mix(1.15, 0.5, thick), gloom);
 	vec2 off_flash = p - wind_offset - flash_at;
-	col += flash * exp(-dot(off_flash, off_flash) / (3200.0 * 3200.0)) * (0.35 + thick) + flash * 0.05 * thick;
+	col += flash * exp(-dot(off_flash, off_flash) / (3200.0 * 3200.0)) * (0.35 + thick) + flash * 0.14 * thick;
 	// The rain under it hides its far base, and takes the flash's light as the cloud does.
-	col = mix(col, sky_light * 0.8 + flash * 0.09, gloom * (1.0 - exp(-t / 11000.0)));
+	col = mix(col, sky_light * 0.8 + flash * 0.13, gloom * (1.0 - exp(-t / 11000.0)));
 	float fade = exp(-t / mix(fade_distance, 60000.0, gloom));
 	float a = clamp(c * opacity * fade * smoothstep(0.004, mix(0.05, 0.012, gloom), d.y), 0.0, 1.0);
 	// The sheet over the head (it's nearer).
