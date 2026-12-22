@@ -58,6 +58,12 @@ extends Resource
 @export var flash_near_m := 1800.0
 ## The light's own colour (its channel is ~25,000 K, seen through rain).
 @export var flash_colour := Color(0.60, 0.76, 1.0)
+## The cloud lit from inside: its share of the flash and its colour. Kept under the picture's highlights: the
+## grade (LightGrade) turns those to cream, and lightning's cloud is blue-white.
+@export var flash_cloud := 0.3
+@export var flash_cloud_colour := Color(0.42, 0.66, 1.0)
+## How bright the channel itself is drawn.
+@export var bolt_glow := 14.0
 ## Strikes in or by the town in one storm (a hard one), and how far round the crossroads they fall (m).
 @export var town_strikes := Vector2i(0, 2)
 @export var town_strike_m := 170.0

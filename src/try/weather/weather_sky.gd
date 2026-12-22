@@ -232,7 +232,7 @@ func _flash(delta: float, env: Environment, cam: Camera3D, rs: RealSky) -> void:
 		var here := v * near * near / (near * near + m * m) * (1.0 if f.ground else 0.35)
 		if a.mat != null:
 			var seen := exp(-m * (0.00006 + float(w.now.rain) * 0.00003))
-			(a.mat as ShaderMaterial).set_shader_parameter(&"light", Vector3(w.tuning.flash_colour.r, w.tuning.flash_colour.g, w.tuning.flash_colour.b) * v * 26.0 * seen)
+			(a.mat as ShaderMaterial).set_shader_parameter(&"light", Vector3(w.tuning.flash_colour.r, w.tuning.flash_colour.g, w.tuning.flash_colour.b) * v * w.tuning.bolt_glow * seen)
 		total += here
 		if here > best:
 			best = here
@@ -262,8 +262,8 @@ func _flash(delta: float, env: Environment, cam: Camera3D, rs: RealSky) -> void:
 		env.ambient_light_sky_contribution = had / (had + lift)
 		env.ambient_light_color = c
 	if rs != null:
-		rs.flash(Vector2((who.at as Vector3).x, (who.at as Vector3).z) if not who.is_empty() else Vector2.ZERO, total * w.tuning.flash_energy * 0.7,
-				w.tuning.flash_colour)
+		rs.flash(Vector2((who.at as Vector3).x, (who.at as Vector3).z) if not who.is_empty() else Vector2.ZERO, total * w.tuning.flash_energy * w.tuning.flash_cloud,
+				w.tuning.flash_cloud_colour)
 
 
 ## The channel as a mesh: ribbons turned to the eye along its path, never thinner than it can be seen at its distance.
