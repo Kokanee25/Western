@@ -1,0 +1,2222 @@
+{
+ "_doc": "The first house in town's plan (#2190): rooms from layout A's spec (experiments/building_lab/house/specs/house_a.json; if Sean picks B or C the rooms move, the set list stays), the Whitlows' home if he picks them. Sizes read from archive.org's OCR of period catalogues by a sub-agent (2026-12-22); a source marked 'read from a search extract' was not opened. Written by hand; tools/props/building_plan.py first_house writes the plan and the package.",
+ "id": "first_house",
+ "title": "The first house in town",
+ "issue": "#2190",
+ "spec": "experiments/building_lab/house/specs/house_a.json",
+ "chatgpt_setting": "A family's frame house on Main Street, a Colorado silver town, 1882: two storeys, white clapboard, a picket fence. A bank cashier and his wife, in their second year here from Utica, New York: some good walnut that came by rail and wagon, the rest plain store furniture. Kept very clean, used every day. Kerosene lamps, a coal stove, water from a pump in the yard. Nothing here is grand and nothing is ruined.",
+ "identity": {
+  "keeper": "PROPOSED, Sean picks on the sheet: Horace Whitlow, cashier of the bank, and Cordelia, his wife (people.json: their home is `houses_s`)",
+  "trade": "a home, lived in day and night. **He:** up at 6:30, breakfast 7, to the bank 8:30, home to dinner 12-1, home for good at 5, supper 6, bed at 10. **She:** the range lit at 6, her house till 10, the store till 11:30, dinner at noon, calls and the Ladies' Aid 2-4 (at home the first Tuesday: Hadley to tea), supper, bed at 10. **Monday** washing, **Tuesday** ironing, **Saturday** the spare room aired and baths by the range, **Sunday** church 10-12",
+  "grade": "comfortable, not rich: sound carpentry, white lead paint, store fittings; the walnut is what they brought",
+  "built": "1880, the first house finished on the south row (the lot west of it is still going up)",
+  "now": 1882,
+  "canon": [
+   "P27: everyone has a home.",
+   "V2: homes stand south of Main Street toward the creek.",
+   "CANON names nobody's house in town: whose this is, is open."
+  ],
+  "proposed": [
+   "The Whitlows (people.json, #1434, names #1438): \"a white frame house with a picket fence and a pump, the first of the south row\"; \"the sideboard stands on a block\".",
+   "Why them: it is the home the story can use. The Baron has bought the bank over Horace's head and wants a list of every note on ground that touches the creek; the list is in this house. Cordelia reads his letters at night. A cashier's house is a way into a bank: at Northampton in 1876 the robbers took the cashier in his own bedroom [moffett1897].",
+   "The other family: the Pratts, Jonas the wagonwright (49) and his daughter Addie (19), who works at the hotel and heard the girl behind the locked door. She wants \"a house that doesn't smell of either boiled beef or hub grease\". The same house, poorer: no parlour suite, his tools in the lean-to; their cards now put them behind the wagon shop, and would change.",
+   "The bank's second keys in his strongbox: a proposal for the bank missions, Sean's to keep or strike."
+  ]
+ },
+ "building": {
+  "lot": "the second 50 ft of `houses_s` in config/valley.json: x 87.24-102.48, the south side of Main Street, across from the barber's; the house 15 ft back, 2.4 m from the lot's west line. The first 50 ft (x 72-87.24) keeps the street's plank stack, trestles and tent (valley_street.json): the next house, going up",
+  "width_m": 6.1,
+  "depth_m": 12.19,
+  "storeys": "two storeys and an attic; a one-storey kitchen lean-to behind; no cellar",
+  "notes": [
+   "Layout A of three (experiments/building_lab/house/README.md): the gable to the street, a side hall. It is within inches of Reed's Design XI, 20 x 30 ft [reed1878].",
+   "The strip's house types (sizes, plans, how the fronts vary, colours) are in the lab's README, so the next houses start from a type.",
+   "Everything marked \"on its way in\" was made by ChatGPT for the hotel and is waiting for its import: it is not in this package.",
+   "The kitchen has no sink or indoor pump: Reed puts one in his Design X; here the water comes by the pail, so people are seen at the pump.",
+   "Not found in any source read, so not ordered: a kitchen dresser (the safe does its work), a bureau's height, a wood box and ash pail (the hod and a pail stand in), the size of a photograph's easel, a wash bench's size (the kit's plank bench).",
+   "Carpet, paper and oilcloth are the material library's, not props: ingrain in the parlour and bedroom, oilcloth in the hall and kitchen, paper in the parlour and dining room only."
+  ],
+  "sources": [
+   "reed1878",
+   "breck_nrhp",
+   "lake_nrhp"
+  ]
+ },
+ "use": {
+  "hall": {
+   "traffic": 0.6,
+   "smoking": 0.1,
+   "damp": 0.2,
+   "clean": 0.8,
+   "why": "every way in and up goes through it; mud stops at the mat"
+  },
+  "parlour": {
+   "traffic": 0.2,
+   "smoking": 0.05,
+   "damp": 0.0,
+   "clean": 0.95,
+   "why": "callers only; coal dust round the stove"
+  },
+  "dining": {
+   "traffic": 0.6,
+   "smoking": 0.15,
+   "damp": 0.1,
+   "clean": 0.8,
+   "why": "three meals a day and every evening"
+  },
+  "office": {
+   "traffic": 0.2,
+   "smoking": 0.2,
+   "damp": 0.0,
+   "clean": 0.7,
+   "why": "he dusts it himself; one cigar"
+  },
+  "kitchen": {
+   "traffic": 0.8,
+   "smoking": 0.7,
+   "damp": 0.5,
+   "clean": 0.6,
+   "why": "the range smokes in a west wind; Monday's steam"
+  },
+  "pantry": {
+   "traffic": 0.4,
+   "smoking": 0.1,
+   "damp": 0.2,
+   "clean": 0.7,
+   "why": "flour"
+  },
+  "upper_hall": {
+   "traffic": 0.4,
+   "smoking": 0.0,
+   "damp": 0.0,
+   "clean": 0.85,
+   "why": "up at ten, down at half past six"
+  },
+  "front_chamber": {
+   "traffic": 0.3,
+   "smoking": 0.0,
+   "damp": 0.1,
+   "clean": 0.9,
+   "why": "made by eight"
+  },
+  "back_chamber": {
+   "traffic": 0.05,
+   "smoking": 0.0,
+   "damp": 0.0,
+   "clean": 0.95,
+   "why": "nobody has slept in it"
+  },
+  "sewing": {
+   "traffic": 0.3,
+   "smoking": 0.0,
+   "damp": 0.0,
+   "clean": 0.6,
+   "why": "threads and chalk"
+  }
+ },
+ "rooms": [
+  {
+   "id": "front_yard",
+   "level": "yard",
+   "rect": [
+    -2.4,
+    -4.57,
+    12.84,
+    0.0
+   ],
+   "use": "fifteen feet of front garden behind the pickets: a plank path to the porch, a bed each side of it; the porch chair he never sits in",
+   "windows": [],
+   "lamps": [],
+   "props": [
+    {
+     "id": "pickets",
+     "part": "SpecBuilding yard_front (the picket fence)",
+     "qty": 1,
+     "job": "the front fence, 3 1/2 ft, painted as the house, its gate on the path",
+     "place": "along the lot's front, 15 ft before the house",
+     "source": [
+      "varn1883",
+      "aspen_nrhp"
+     ]
+    },
+    {
+     "id": "path",
+     "part": "Boardwalk (planks)",
+     "qty": 1,
+     "job": "a plank path from the gate to the porch: the town's mud stops here",
+     "place": "gate to porch steps",
+     "source": [
+      "lake_nrhp"
+     ]
+    },
+    {
+     "id": "porch_chair",
+     "kit": "chair",
+     "qty": 1,
+     "job": "a chair on the porch, where she shells peas and sees who calls next door",
+     "place": "on the porch, west of the parlour window, facing the street"
+    },
+    {
+     "id": "scraper",
+     "kit": "boot_scraper",
+     "qty": 1,
+     "job": "boots cleaned before the door: she looks at them",
+     "place": "beside the porch steps",
+     "coming": "#2178 (or its follow-up)"
+    },
+    {
+     "id": "mat",
+     "kit": "entrance_mat",
+     "qty": 1,
+     "job": "the mat at the street door",
+     "place": "before the street door",
+     "coming": "#2178 (or its follow-up)"
+    }
+   ]
+  },
+  {
+   "id": "hall",
+   "level": "ground",
+   "rect": [
+    0.1,
+    0.1,
+    2.25,
+    6.185
+   ],
+   "use": "the street door and the stair: hats, umbrellas and callers' cards; the entry lamp",
+   "windows": [],
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "hall",
+     "at": 1.3,
+     "height": 1.7,
+     "energy": 0.9,
+     "reach": 5.0,
+     "lit": [
+      17,
+      22
+     ]
+    }
+   ],
+   "props": [
+    {
+     "id": "stand",
+     "kit": "hall_stand",
+     "qty": 1,
+     "job": "his hat, her gloves, the umbrella; the glass she looks in before she opens the door",
+     "at": [
+      0.35,
+      3.2
+     ],
+     "facing": 90,
+     "coming": "#2178"
+    },
+    {
+     "id": "cards",
+     "kit": "calling_case",
+     "qty": 1,
+     "job": "callers' cards on the stand",
+     "place": "on the hall stand's shelf",
+     "coming": "#2178 (or its follow-up)"
+    },
+    {
+     "id": "hall_clock",
+     "kit": "wall_clock",
+     "qty": 1,
+     "job": "he sets his watch by it at half past eight and again at noon",
+     "at": [
+      0.13,
+      4.6
+     ],
+     "facing": 90,
+     "place": "on the west wall at 1.7 m"
+    },
+    {
+     "id": "chamberstick",
+     "kit": "chamberstick",
+     "qty": 1,
+     "job": "the candle by the stair: lit from the hall lamp at ten and carried up",
+     "at": [
+      0.4,
+      3.2
+     ],
+     "place": "on the hall stand",
+     "size_cm": [
+      14,
+      14,
+      14
+     ],
+     "material": "tin, a ring handle, a stub of tallow candle in its socket",
+     "finish": "bright once, now dull",
+     "wear": "wax run down the pan and scraped off, the tin dented at the rim, soot at the socket",
+     "class": "hand-held",
+     "source": [
+      "hf_chamberstick",
+      "awh1869"
+     ],
+     "breaks": "a loose rigid prop (LooseProp); the candle its own piece",
+     "chatgpt": "A plain household chamberstick: a round pan with a turned-up rim, a ring handle at its side, a short socket. The candle is a separate object with its wick, half burned; no flame (the game lights it).",
+     "seen_from": "half a metre: it is carried in a hand",
+     "note": "The issue asks for a candle upstairs. American Woman's Home gives a small hand lamp for carrying about; a lit candle is attested in Colorado (I. L. Bird, 1873). The candle stays: it is the light seen climbing past the hall window."
+    }
+   ]
+  },
+  {
+   "id": "parlour",
+   "level": "ground",
+   "rect": [
+    2.35,
+    0.1,
+    6.0,
+    4.56
+   ],
+   "use": "the best room, kept for callers and the first Tuesday: Hadley's tea, the Ladies' Aid, the lamp in the window",
+   "windows": [
+    {
+     "wall": "front",
+     "at": 4.2,
+     "w": 0.91,
+     "h": 1.68,
+     "sill": 0.6
+    },
+    {
+     "wall": "east",
+     "at": 2.3,
+     "w": 0.81,
+     "h": 1.52,
+     "sill": 0.75
+    }
+   ],
+   "lamps": [],
+   "props": [
+    {
+     "id": "stove",
+     "kit": "parlour_base_burner",
+     "qty": 1,
+     "job": "the parlour's one fire: a coal base burner that stays in all night, red through its mica doors",
+     "at": [
+      3.75,
+      3.55
+     ],
+     "facing": 180,
+     "size_cm": [
+      56,
+      56,
+      110
+     ],
+     "material": "cast iron, nickel-plated rails and foot ring, mica in the doors",
+     "finish": "stove black, the nickel polished",
+     "wear": "two winters: the black burnt grey round the fire pot, the nickel worn yellow where a foot rests, one mica pane cracked and smoked brown",
+     "class": "furniture",
+     "source": [
+      "elterich1890"
+     ],
+     "breaks": "solid iron (tipped and thrown, dented, not cracked); the mica panes break",
+     "chatgpt": "A square self-feeding base burner stove for coal: a square foot, an ash door, a fire pot behind three rows of small mica panes on the front and both sides, a plain top with a small urn. Mica panes separate objects so the game can light them from inside. The source gives 22 x 22 x 38 1/4 in without its urn; the urn brings it to about 43 in. No maker's name.",
+     "seen_from": "a metre; its glow lights the room at night"
+    },
+    {
+     "id": "sofa",
+     "kit": "parlour_sofa",
+     "qty": 1,
+     "job": "callers sit here, straight-backed",
+     "at": [
+      5.6,
+      3.3
+     ],
+     "facing": 270,
+     "coming": "#2178"
+    },
+    {
+     "id": "armchair",
+     "kit": "parlour_armchair",
+     "qty": 1,
+     "job": "his chair on the evenings he is asked in",
+     "at": [
+      4.9,
+      1.0
+     ],
+     "facing": 300,
+     "coming": "#2178"
+    },
+    {
+     "id": "table",
+     "kit": "centre_table_marble",
+     "qty": 1,
+     "job": "the table in the window: the lamp stands on it",
+     "at": [
+      4.2,
+      0.75
+     ],
+     "facing": 0,
+     "coming": "#2178"
+    },
+    {
+     "id": "window_lamp",
+     "kit": "student_lamp",
+     "qty": 1,
+     "job": "the lamp in the window, lit at dusk and seen from Main Street; he reads the Denver letters by it, turned low",
+     "at": [
+      4.2,
+      0.75
+     ],
+     "place": "on the marble table in the front window",
+     "size_cm": [
+      28,
+      19,
+      53
+     ],
+     "material": "brass, an opal glass shade, a clear chimney",
+     "finish": "polished brass",
+     "wear": "handled daily: the brass bright at the key and the ring, dull behind; a chip in the shade's lower rim",
+     "class": "counter-top",
+     "source": [
+      "kleemann",
+      "awh1869"
+     ],
+     "breaks": "brass solid; the shade and chimney GlassProps (chip, crack, shatter)",
+     "chatgpt": "A brass student lamp (the Kleemann pattern): an upright rod with a ring at the top on a round weighted foot, the oil fount on one side, the burner arm on the other with an opal dome shade and a tall narrow chimney. Shade, chimney and wick separate objects.",
+     "seen_from": "arm's length and, lit, from across Main Street"
+    },
+    {
+     "id": "lace",
+     "kit": "lace_curtains",
+     "qty": 2,
+     "job": "Nottingham lace at the parlour windows: she sees out, the street sees a shape",
+     "place": "a pair at each parlour window",
+     "size_cm": [
+      102,
+      8,
+      213
+     ],
+     "material": "white cotton lace on a turned wooden pole with rings",
+     "finish": "washed and starched",
+     "wear": "clean, yellowing at the hems, a darn low on one leaf",
+     "class": "counter-top",
+     "source": [
+      "ward1878",
+      "oneill1890"
+     ],
+     "breaks": "cloth: hangs, tears and burns; the pole falls when its brackets go",
+     "chatgpt": "One pair of machine-made Nottingham lace curtains, floral border, plain net middle, tied back at sill height with a white tape, on a plain turned pole with wooden rings and two brackets. One alpha-tested cloth sheet a leaf with modelled folds, both sides drawn. Light from a lamp behind must show the pattern.",
+     "seen_from": "inside at a metre; from the street at night, lit"
+    },
+    {
+     "id": "whatnot",
+     "kit": "whatnot",
+     "qty": 1,
+     "job": "her Utica things in a corner: shells, a bronze, the son's photograph",
+     "at": [
+      5.75,
+      0.35
+     ],
+     "facing": 270,
+     "size_cm": [
+      66,
+      37,
+      155
+     ],
+     "material": "black walnut, turned posts, five shelves",
+     "finish": "oiled and varnished",
+     "wear": "polished weekly: bright fronts, dust in the turnings; one finial glued",
+     "source": [
+      "hf_whatnot"
+     ],
+     "members": [
+      {
+       "id": "shelf_1",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "shelf_2",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "shelf_3",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "shelf_4",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "shelf_5",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "post_fl",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "post_fr",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "post_bl",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "post_br",
+       "grain": "y",
+       "material": "walnut"
+      },
+      {
+       "id": "fretwork",
+       "grain": "x",
+       "material": "walnut"
+      }
+     ],
+     "seen_from": "a metre"
+    },
+    {
+     "id": "photo",
+     "kit": "cabinet_photograph",
+     "qty": 1,
+     "job": "their son at Albany, on the what-not where a caller must see it",
+     "place": "on the what-not's third shelf",
+     "size_cm": [
+      11,
+      8,
+      17
+     ],
+     "material": "a card mount on a small brass wire easel",
+     "finish": "a buff card with a gilt edge",
+     "wear": "one corner bent; faded brown",
+     "class": "hand-held",
+     "source": [
+      "cabinet"
+     ],
+     "breaks": "a loose rigid prop (LooseProp)",
+     "chatgpt": "A cabinet card on a wire easel. Leave the photograph itself a separate flat plane with a plain brown oval on it: the picture is a person of ours and is made by us, never by you. No photographer's name.",
+     "seen_from": "picked up and read at half a metre"
+    },
+    {
+     "id": "rug",
+     "kit": "hooked_rug",
+     "qty": 1,
+     "job": "the hearth rug, hooked at Utica",
+     "at": [
+      3.75,
+      2.75
+     ],
+     "facing": 0,
+     "size_cm": [
+      142,
+      94,
+      2
+     ],
+     "material": "wool rags hooked through burlap",
+     "finish": "dyed dull red, indigo and buff",
+     "wear": "trodden flat before the stove, two spark burns, the burlap showing at one edge",
+     "class": "counter-top",
+     "source": [
+      "hf_rug"
+     ],
+     "breaks": "cloth: lies flat, burns",
+     "chatgpt": "A hooked rag rug, a simple flower wreath on a buff ground with a dark border, uneven by hand.",
+     "seen_from": "standing on it"
+    },
+    {
+     "id": "mantel_things",
+     "kit": "porcelain_group",
+     "qty": 1,
+     "job": "a figure on the what-not she tells callers about",
+     "place": "on the what-not's top shelf",
+     "coming": "#2178"
+    },
+    {
+     "id": "scuttle",
+     "kit": "coal_scuttle",
+     "qty": 1,
+     "job": "coal for the parlour stove",
+     "at": [
+      3.15,
+      4.2
+     ],
+     "facing": 150,
+     "coming": "#2178"
+    },
+    {
+     "id": "picture",
+     "kit": "framed_painting",
+     "qty": 1,
+     "job": "a lithograph of the Mohawk valley",
+     "at": [
+      5.95,
+      2.9
+     ],
+     "facing": 270,
+     "place": "over the sofa at 1.6 m"
+    }
+   ]
+  },
+  {
+   "id": "dining",
+   "level": "ground",
+   "rect": [
+    2.35,
+    4.66,
+    6.0,
+    9.04
+   ],
+   "use": "where they live: meals at seven, noon and six, his paper, her letters after",
+   "windows": [
+    {
+     "wall": "east",
+     "at": 6.9,
+     "w": 0.81,
+     "h": 1.52,
+     "sill": 0.75
+    }
+   ],
+   "lamps": [
+    {
+     "kit": "hanging_lamp_shaded",
+     "wall": "ceiling",
+     "at": 0.0,
+     "height": 1.75,
+     "energy": 1.3,
+     "reach": 5.5,
+     "lit": [
+      17,
+      22
+     ],
+     "shadows": true
+    }
+   ],
+   "props": [
+    {
+     "id": "sideboard",
+     "kit": "sideboard",
+     "qty": 1,
+     "job": "the walnut sideboard that came by wagon from Pueblo and lost a foot: it stands on a block, and nobody may mend it",
+     "at": [
+      2.68,
+      7.9
+     ],
+     "facing": 90,
+     "place": "against the hall wall; its front near foot missing, a pine block under it",
+     "coming": "#2178"
+    },
+    {
+     "id": "table",
+     "kit": "table",
+     "qty": 1,
+     "job": "the dining table; the good one (dining_table_6) would fill the room",
+     "at": [
+      4.2,
+      6.6
+     ],
+     "facing": 0
+    },
+    {
+     "id": "chairs",
+     "kit": "dining_chair",
+     "qty": 4,
+     "job": "two in use, two against the wall",
+     "at": [
+      4.2,
+      7.4
+     ],
+     "facing": 180,
+     "place": "two at the table, two along the east wall",
+     "coming": "#2178"
+    },
+    {
+     "id": "plates",
+     "kit": "covered_dish",
+     "qty": 1,
+     "job": "dinner on the table at noon for him",
+     "place": "on the table",
+     "coming": "#2178"
+    },
+    {
+     "id": "mantel_clock",
+     "kit": "mantel_clock",
+     "qty": 1,
+     "job": "strikes the hour: the house runs by it",
+     "place": "on the sideboard",
+     "coming": "#2178"
+    },
+    {
+     "id": "rocker",
+     "kit": "rocking_chair",
+     "qty": 1,
+     "job": "her chair at the east window, by the light: mending, and his letters",
+     "at": [
+      5.4,
+      5.6
+     ],
+     "facing": 290,
+     "size_cm": [
+      56,
+      80,
+      102
+     ],
+     "material": "maple, a carpet seat and back",
+     "finish": "stained dark as walnut",
+     "wear": "arms worn pale at the ends, the runners flattened, the carpet thin at the front edge",
+     "source": [
+      "dexter1889"
+     ],
+     "members": [
+      {
+       "id": "seat_frame",
+       "grain": "x",
+       "material": "maple"
+      },
+      {
+       "id": "post_l",
+       "grain": "y",
+       "material": "maple"
+      },
+      {
+       "id": "post_r",
+       "grain": "y",
+       "material": "maple"
+      },
+      {
+       "id": "arm_l",
+       "grain": "z",
+       "material": "maple"
+      },
+      {
+       "id": "arm_r",
+       "grain": "z",
+       "material": "maple"
+      },
+      {
+       "id": "front_leg_l",
+       "grain": "y",
+       "material": "maple"
+      },
+      {
+       "id": "front_leg_r",
+       "grain": "y",
+       "material": "maple"
+      },
+      {
+       "id": "rocker_l",
+       "grain": "z",
+       "material": "maple"
+      },
+      {
+       "id": "rocker_r",
+       "grain": "z",
+       "material": "maple"
+      },
+      {
+       "id": "crest",
+       "grain": "x",
+       "material": "maple"
+      },
+      {
+       "id": "rungs",
+       "grain": "x",
+       "material": "maple"
+      },
+      {
+       "id": "carpet",
+       "grain": "none",
+       "material": "ingrain carpet"
+      }
+     ],
+     "chatgpt": "The large size in the 1889 catalogue: back posts 40 in, seat 19 in wide, back 29 in above the seat, a carpet seat and back on a turned frame. The depth over the runners isn't given: about 80 cm, inferred. Origin on the floor between the runners' lowest points so the game can rock it.",
+     "seen_from": "a metre; someone sits in it"
+    },
+    {
+     "id": "work_basket",
+     "kit": "sewing_case",
+     "qty": 1,
+     "job": "her mending by the rocker",
+     "place": "on the floor by the rocker",
+     "coming": "#2178"
+    },
+    {
+     "id": "gazette",
+     "kit": "salt_creek_gazette",
+     "qty": 1,
+     "job": "the paper, folded to the notices",
+     "place": "on the table",
+     "coming": "#2178 (or its follow-up)"
+    },
+    {
+     "id": "drapes_d",
+     "kit": "drapes_tied_narrow",
+     "qty": 1,
+     "job": "plain curtains at the east window",
+     "place": "at the east window"
+    }
+   ]
+  },
+  {
+   "id": "office",
+   "level": "ground",
+   "rect": [
+    0.1,
+    6.285,
+    2.25,
+    9.04
+   ],
+   "use": "the little back room he calls the bank's: his desk, the letters from Denver, the list he hasn't sent",
+   "windows": [
+    {
+     "wall": "west",
+     "at": 7.7,
+     "w": 0.76,
+     "h": 1.42,
+     "sill": 0.85
+    }
+   ],
+   "lamps": [
+    {
+     "kit": "oil_lamp",
+     "wall": "on the desk",
+     "at": 7.7,
+     "height": 0.85,
+     "energy": 0.8,
+     "reach": 3.5,
+     "lit": [
+      20,
+      22
+     ]
+    }
+   ],
+   "props": [
+    {
+     "id": "desk",
+     "kit": "owner_desk",
+     "qty": 1,
+     "job": "his desk under the window: everything on it square to its edge",
+     "at": [
+      0.5,
+      7.7
+     ],
+     "facing": 90
+    },
+    {
+     "id": "desk_chair",
+     "kit": "bentwood_chair",
+     "qty": 1,
+     "job": "his chair",
+     "at": [
+      1.2,
+      7.7
+     ],
+     "facing": 270
+    },
+    {
+     "id": "ink",
+     "kit": "ink_set",
+     "qty": 1,
+     "job": "the ink",
+     "place": "on the desk"
+    },
+    {
+     "id": "ledger",
+     "kit": "account_book",
+     "qty": 1,
+     "job": "his own book of the notes falling due",
+     "place": "on the desk, square to its edge",
+     "coming": "#2178 (or its follow-up)"
+    },
+    {
+     "id": "letters",
+     "kit": "correspondence",
+     "qty": 1,
+     "job": "the letters from the Denver partners: she reads them when he is asleep",
+     "place": "in the desk's left drawer, tied",
+     "coming": "#2178 (or its follow-up)"
+    },
+    {
+     "id": "strongbox",
+     "kit": "strongbox",
+     "qty": 1,
+     "job": "his papers and the bank's second set of keys (PROPOSED: Sean's, #1438)",
+     "at": [
+      0.45,
+      6.6
+     ],
+     "place": "on the floor behind the door"
+    },
+    {
+     "id": "books",
+     "kit": "book_row_a",
+     "qty": 1,
+     "job": "banking law and Emerson",
+     "place": "on the shelf over the desk"
+    },
+    {
+     "id": "shelf",
+     "kit": "shelves",
+     "qty": 1,
+     "job": "a shelf of books and boxes",
+     "at": [
+      2.1,
+      8.4
+     ],
+     "facing": 270
+    },
+    {
+     "id": "desk_lamp",
+     "kit": "oil_lamp",
+     "qty": 1,
+     "job": "lit when he can't sleep: a light at the west window after midnight",
+     "place": "on the desk"
+    }
+   ]
+  },
+  {
+   "id": "kitchen",
+   "level": "ground",
+   "rect": [
+    1.82,
+    9.24,
+    6.0,
+    12.09
+   ],
+   "use": "the lean-to: the range, the table, the back door to the pump; washing on Mondays",
+   "windows": [
+    {
+     "wall": "lean_back",
+     "at": 3.4,
+     "w": 0.81,
+     "h": 1.12,
+     "sill": 0.85
+    },
+    {
+     "wall": "lean_east",
+     "at": 1.6,
+     "w": 0.76,
+     "h": 1.12,
+     "sill": 0.85
+    }
+   ],
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "pantry",
+     "at": 0.7,
+     "height": 1.7,
+     "energy": 0.9,
+     "reach": 5.0,
+     "lit": [
+      5,
+      8
+     ]
+    },
+    {
+     "kit": "reflector_lamp",
+     "wall": "lean_back",
+     "at": 4.4,
+     "height": 1.7,
+     "energy": 0.9,
+     "reach": 5.0,
+     "lit": [
+      17,
+      20
+     ]
+    }
+   ],
+   "props": [
+    {
+     "id": "range",
+     "kit": "cookstove",
+     "qty": 1,
+     "job": "coal and wood: breakfast lit at six; it smokes when the wind is in the west",
+     "at": [
+      3.7,
+      9.75
+     ],
+     "facing": 0
+    },
+    {
+     "id": "safe",
+     "kit": "kitchen_safe",
+     "qty": 1,
+     "job": "the safe: bread, butter and the joint behind pierced tin",
+     "at": [
+      2.05,
+      11.5
+     ],
+     "facing": 90,
+     "size_cm": [
+      104,
+      41,
+      156
+     ],
+     "material": "poplar, eight pierced tin panels in two doors, a drawer over them",
+     "finish": "painted dull green",
+     "wear": "the paint worn to the wood round the knobs and the drawer's edge, the tin dull and rusted at two corners, the feet dark from mopping",
+     "source": [
+      "fritter1885",
+      "piesafe"
+     ],
+     "members": [
+      {
+       "id": "case_side_l",
+       "grain": "y",
+       "material": "poplar"
+      },
+      {
+       "id": "case_side_r",
+       "grain": "y",
+       "material": "poplar"
+      },
+      {
+       "id": "top",
+       "grain": "x",
+       "material": "poplar"
+      },
+      {
+       "id": "bottom",
+       "grain": "x",
+       "material": "poplar"
+      },
+      {
+       "id": "back",
+       "grain": "x",
+       "material": "poplar"
+      },
+      {
+       "id": "shelf_1",
+       "grain": "x",
+       "material": "poplar"
+      },
+      {
+       "id": "shelf_2",
+       "grain": "x",
+       "material": "poplar"
+      },
+      {
+       "id": "door_l",
+       "grain": "y",
+       "material": "poplar"
+      },
+      {
+       "id": "door_r",
+       "grain": "y",
+       "material": "poplar"
+      },
+      {
+       "id": "drawer",
+       "grain": "x",
+       "material": "poplar"
+      },
+      {
+       "id": "tin_l",
+       "grain": "none",
+       "material": "pierced tin"
+      },
+      {
+       "id": "tin_r",
+       "grain": "none",
+       "material": "pierced tin"
+      }
+     ],
+     "chatgpt": "A plain country safe with two doors, four pierced tin panels in each (a star or a wheel punched by hand), one long drawer above. Doors and drawer open: each its own object with its hinge or slide at its origin. Shelves inside, seen when open.",
+     "seen_from": "a metre, open and shut"
+    },
+    {
+     "id": "table_k",
+     "kit": "table",
+     "qty": 1,
+     "job": "the work table under the back window",
+     "at": [
+      3.4,
+      11.55
+     ],
+     "facing": 0
+    },
+    {
+     "id": "chair_k",
+     "kit": "chair",
+     "qty": 1,
+     "job": "she sits to peel; the iceman's chair",
+     "at": [
+      4.3,
+      11.1
+     ],
+     "facing": 200
+    },
+    {
+     "id": "kettle",
+     "kit": "tea_kettle",
+     "qty": 1,
+     "job": "always on",
+     "place": "on the range"
+    },
+    {
+     "id": "coffee",
+     "kit": "coffeepot",
+     "qty": 1,
+     "job": "his coffee at seven",
+     "place": "on the range"
+    },
+    {
+     "id": "skillet",
+     "kit": "skillet",
+     "qty": 1,
+     "job": "eggs",
+     "place": "on the range"
+    },
+    {
+     "id": "mill",
+     "kit": "coffee_mill",
+     "qty": 1,
+     "job": "ground each morning: heard next door",
+     "place": "on the work table"
+    },
+    {
+     "id": "pails",
+     "kit": "zinc_pail",
+     "qty": 2,
+     "job": "water in from the pump, two a morning",
+     "at": [
+      5.75,
+      10.4
+     ],
+     "place": "on the floor by the back door"
+    },
+    {
+     "id": "basin_k",
+     "kit": "wash_basin",
+     "qty": 1,
+     "job": "the wash-up; no sink: the water comes in by the pail",
+     "place": "on the work table"
+    },
+    {
+     "id": "broom_k",
+     "kit": "broom",
+     "qty": 1,
+     "job": "behind the back door",
+     "at": [
+      5.85,
+      11.9
+     ]
+    },
+    {
+     "id": "towel",
+     "kit": "hand_towel",
+     "qty": 1,
+     "job": "on its nail by the basin",
+     "place": "on the back wall at 1.3 m"
+    },
+    {
+     "id": "horse",
+     "kit": "clothes_horse",
+     "qty": 1,
+     "job": "Monday's washing round the range when it's wet out",
+     "at": [
+      2.6,
+      10.4
+     ],
+     "facing": 20,
+     "size_cm": [
+      122,
+      60,
+      122
+     ],
+     "material": "ash bars pegged through uprights, three leaves on tape hinges",
+     "finish": "bare wood",
+     "wear": "grey and raised-grained with wet, one bar replaced in pine",
+     "source": [
+      "ans1883"
+     ],
+     "members": [
+      {
+       "id": "upright_1",
+       "grain": "y",
+       "material": "ash"
+      },
+      {
+       "id": "upright_2",
+       "grain": "y",
+       "material": "ash"
+      },
+      {
+       "id": "upright_3",
+       "grain": "y",
+       "material": "ash"
+      },
+      {
+       "id": "upright_4",
+       "grain": "y",
+       "material": "ash"
+      },
+      {
+       "id": "bars_a",
+       "grain": "x",
+       "material": "ash"
+      },
+      {
+       "id": "bars_b",
+       "grain": "x",
+       "material": "ash"
+      },
+      {
+       "id": "bars_c",
+       "grain": "x",
+       "material": "ash"
+      },
+      {
+       "id": "tape_hinges",
+       "grain": "none",
+       "material": "cotton tape"
+      }
+     ],
+     "chatgpt": "A three-leaf folding clothes horse, 4 ft high, standing part open; each leaf its own object hinged on its tape so it folds flat. Four round bars a leaf. The leaf's width isn't given: about 60 cm, inferred.",
+     "seen_from": "a metre"
+    },
+    {
+     "id": "irons",
+     "kit": "flat_iron",
+     "qty": 2,
+     "job": "two, one heating while one works",
+     "place": "on the range's back",
+     "coming": "#2178 (or its follow-up)"
+    },
+    {
+     "id": "hod",
+     "kit": "coal_hod",
+     "qty": 1,
+     "job": "coal in from the shed",
+     "at": [
+      4.6,
+      9.6
+     ],
+     "coming": "#2178 (or its follow-up)"
+    },
+    {
+     "id": "jars",
+     "kit": "preserving_jars",
+     "qty": 1,
+     "job": "what the garden gave last year",
+     "place": "on the safe's top",
+     "coming": "#2178 (or its follow-up)"
+    }
+   ]
+  },
+  {
+   "id": "pantry",
+   "level": "ground",
+   "rect": [
+    0.1,
+    9.24,
+    1.72,
+    12.09
+   ],
+   "use": "flour, sugar, a ham; cold on its north side in winter, so the milk stands here",
+   "windows": [
+    {
+     "wall": "lean_west",
+     "at": 1.7,
+     "w": 0.5,
+     "h": 0.71,
+     "sill": 1.25
+    }
+   ],
+   "lamps": [],
+   "props": [
+    {
+     "id": "p_shelves",
+     "kit": "shelves",
+     "qty": 1,
+     "job": "the stores",
+     "at": [
+      0.35,
+      10.2
+     ],
+     "facing": 90
+    },
+    {
+     "id": "flour",
+     "kit": "flour_barrel",
+     "qty": 1,
+     "job": "a barrel lasts them the winter",
+     "at": [
+      0.45,
+      11.6
+     ]
+    },
+    {
+     "id": "sugar",
+     "kit": "sugar_barrel",
+     "qty": 1,
+     "job": "kept shut against ants",
+     "at": [
+      1.05,
+      11.7
+     ]
+    },
+    {
+     "id": "ham",
+     "kit": "hung_ham",
+     "qty": 1,
+     "job": "from the butcher's wife, who sits on her committee",
+     "place": "on a hook in the roof"
+    },
+    {
+     "id": "tins",
+     "kit": "tin_row_half",
+     "qty": 1,
+     "job": "tinned peaches and oysters from the store",
+     "place": "on the shelves"
+    },
+    {
+     "id": "scales_k",
+     "kit": "kitchen_scales",
+     "qty": 1,
+     "job": "she weighs what the store weighed",
+     "place": "on the shelves",
+     "coming": "#2178 (or its follow-up)"
+    }
+   ]
+  },
+  {
+   "id": "upper_hall",
+   "level": "upper",
+   "rect": [
+    0.1,
+    0.1,
+    2.25,
+    7.4
+   ],
+   "use": "the landing round the stair's well; a chair at the window over the street door: she sees who comes to the hotel",
+   "windows": [
+    {
+     "wall": "front",
+     "at": 0.75,
+     "w": 0.71,
+     "h": 1.35,
+     "sill": 0.7
+    },
+    {
+     "wall": "west",
+     "at": 3.2,
+     "w": 0.71,
+     "h": 1.22,
+     "sill": 0.8
+    }
+   ],
+   "lamps": [],
+   "props": [
+    {
+     "id": "landing_chair",
+     "kit": "chair",
+     "qty": 1,
+     "job": "at the window over the door",
+     "at": [
+      0.7,
+      0.6
+     ],
+     "facing": 180
+    },
+    {
+     "id": "linen",
+     "kit": "laundry_hamper",
+     "qty": 1,
+     "job": "the washing till Monday",
+     "at": [
+      0.4,
+      6.4
+     ],
+     "coming": "#2178 (or its follow-up)"
+    }
+   ]
+  },
+  {
+   "id": "front_chamber",
+   "level": "upper",
+   "rect": [
+    2.35,
+    0.1,
+    6.0,
+    6.185
+   ],
+   "use": "their bedroom over the parlour, warmed by the parlour stove's pipe",
+   "windows": [
+    {
+     "wall": "front",
+     "at": 4.2,
+     "w": 0.81,
+     "h": 1.35,
+     "sill": 0.7
+    },
+    {
+     "wall": "east",
+     "at": 2.3,
+     "w": 0.81,
+     "h": 1.35,
+     "sill": 0.7
+    }
+   ],
+   "lamps": [],
+   "props": [
+    {
+     "id": "bed",
+     "kit": "cottage_bedstead",
+     "qty": 1,
+     "job": "their bed, its head to the east wall between the windows",
+     "at": [
+      4.95,
+      3.6
+     ],
+     "facing": 270,
+     "coming": "#2178"
+    },
+    {
+     "id": "bed_clothes",
+     "kit": "bed_linen",
+     "qty": 1,
+     "job": "made by eight",
+     "place": "on the bed",
+     "coming": "#2178"
+    },
+    {
+     "id": "quilt",
+     "kit": "patched_quilt",
+     "qty": 1,
+     "job": "her mother's",
+     "place": "over the bed's foot",
+     "coming": "#2178 (or its follow-up)"
+    },
+    {
+     "id": "bedside",
+     "kit": "bedside_cabinet",
+     "qty": 1,
+     "job": "his side: the watch, the spectacles",
+     "at": [
+      5.75,
+      4.65
+     ],
+     "facing": 270,
+     "coming": "#2178"
+    },
+    {
+     "id": "bed_lamp",
+     "kit": "hotel_bedside_lamp",
+     "qty": 1,
+     "job": "turned down at ten; she carries it down when she goes to read his letters",
+     "place": "on the bedside cabinet",
+     "coming": "#2178"
+    },
+    {
+     "id": "wardrobe",
+     "kit": "wardrobe",
+     "qty": 1,
+     "job": "the brown silk, his black frock coat",
+     "at": [
+      3.4,
+      0.45
+     ],
+     "facing": 0,
+     "coming": "#2178"
+    },
+    {
+     "id": "washstand",
+     "kit": "washstand",
+     "qty": 1,
+     "job": "cold water at seven",
+     "at": [
+      2.65,
+      2.3
+     ],
+     "facing": 90
+    },
+    {
+     "id": "ewer",
+     "kit": "wash_set",
+     "qty": 1,
+     "job": "basin and jug",
+     "place": "on the washstand",
+     "coming": "#2178"
+    },
+    {
+     "id": "pot",
+     "kit": "chamber_pot",
+     "qty": 1,
+     "job": "under the bed",
+     "place": "under the bed"
+    },
+    {
+     "id": "bedroom_curtains",
+     "kit": "drapes_tied_narrow",
+     "qty": 1,
+     "job": "at the front window: drawn at ten, and the street knows they have gone to bed",
+     "place": "at the front window"
+    }
+   ]
+  },
+  {
+   "id": "back_chamber",
+   "level": "upper",
+   "rect": [
+    2.35,
+    6.285,
+    6.0,
+    9.04
+   ],
+   "use": "the spare room, kept for the son who hasn't come: aired on Saturdays",
+   "windows": [
+    {
+     "wall": "back",
+     "at": 4.9,
+     "w": 0.76,
+     "h": 1.22,
+     "sill": 0.85
+    },
+    {
+     "wall": "east",
+     "at": 7.5,
+     "w": 0.81,
+     "h": 1.35,
+     "sill": 0.7
+    }
+   ],
+   "lamps": [],
+   "props": [
+    {
+     "id": "spare_bed",
+     "kit": "iron_cot",
+     "qty": 1,
+     "job": "his bed, made up",
+     "at": [
+      5.3,
+      7.3
+     ],
+     "facing": 180
+    },
+    {
+     "id": "spare_wash",
+     "kit": "washstand",
+     "qty": 1,
+     "job": "clean and dry",
+     "at": [
+      2.7,
+      7.7
+     ],
+     "facing": 90,
+     "place": "against the hall wall past the door"
+    },
+    {
+     "id": "spare_trunk",
+     "kit": "travelling_trunk",
+     "qty": 1,
+     "job": "the trunk that came from Utica: his boy's things in it",
+     "at": [
+      4.9,
+      8.7
+     ],
+     "facing": 180
+    },
+    {
+     "id": "spare_blankets",
+     "kit": "folded_blankets",
+     "qty": 1,
+     "job": "at the bed's foot",
+     "place": "on the bed"
+    }
+   ]
+  },
+  {
+   "id": "sewing",
+   "level": "upper",
+   "rect": [
+    0.1,
+    7.5,
+    2.25,
+    9.04
+   ],
+   "use": "the little room over his desk: her machine at the west window",
+   "windows": [
+    {
+     "wall": "west",
+     "at": 8.1,
+     "w": 0.71,
+     "h": 1.22,
+     "sill": 0.8
+    }
+   ],
+   "lamps": [],
+   "props": [
+    {
+     "id": "machine",
+     "kit": "treadle_sewing_machine",
+     "qty": 1,
+     "job": "she makes her own dresses and says the brown silk came from Utica",
+     "at": [
+      0.5,
+      8.15
+     ],
+     "facing": 90,
+     "size_cm": [
+      79,
+      48,
+      91
+     ],
+     "material": "an iron treadle stand, a walnut table with two drawers at the left, the black iron head on it",
+     "finish": "japanned black with worn gilt lines; the table varnished",
+     "wear": "the treadle bright from feet, the gilt gone where the cloth runs, varnish ringed by an oil can",
+     "class": "large",
+     "source": [
+      "singer1873"
+     ],
+     "members": [
+      {
+       "id": "table_top",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "drawer_1",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "drawer_2",
+       "grain": "x",
+       "material": "walnut"
+      },
+      {
+       "id": "stand_l",
+       "grain": "none",
+       "material": "cast iron"
+      },
+      {
+       "id": "stand_r",
+       "grain": "none",
+       "material": "cast iron"
+      },
+      {
+       "id": "treadle",
+       "grain": "none",
+       "material": "cast iron"
+      },
+      {
+       "id": "wheel",
+       "grain": "none",
+       "material": "cast iron"
+      },
+      {
+       "id": "belt",
+       "grain": "none",
+       "material": "leather"
+      },
+      {
+       "id": "head",
+       "grain": "none",
+       "material": "japanned iron"
+      }
+     ],
+     "breaks": "the table and drawers crack along their grain (WoodFracture); the iron tips and is thrown, doesn't crack",
+     "chatgpt": "A treadle sewing machine of the early 1870s \"fiddle base\" kind: open cast-iron side frames, a wide treadle, a spoked wheel, a small walnut table with two drawers under its left end. Wheel, treadle and belt separate objects so the game can turn them. No maker's name or badge anywhere: plain gilt lines only.",
+     "seen_from": "a metre; it runs when she sews"
+    },
+    {
+     "id": "sew_chair",
+     "kit": "chair",
+     "qty": 1,
+     "job": "before the machine",
+     "at": [
+      1.25,
+      8.15
+     ],
+     "facing": 270
+    },
+    {
+     "id": "cloth",
+     "kit": "bolt_calico",
+     "qty": 1,
+     "job": "a bolt from the store",
+     "place": "on the machine's table end"
+    },
+    {
+     "id": "hats",
+     "kit": "hat_case",
+     "qty": 1,
+     "job": "her Utica hats",
+     "at": [
+      1.9,
+      8.75
+     ],
+     "coming": "#2178"
+    }
+   ]
+  },
+  {
+   "id": "back_yard",
+   "level": "yard",
+   "rect": [
+    -2.4,
+    12.19,
+    12.84,
+    33.53
+   ],
+   "use": "the pump, the woodpile, the wash bench and line, the garden, and the privy by the rear lane behind a 5 ft board fence",
+   "windows": [],
+   "lamps": [],
+   "props": [
+    {
+     "id": "pump",
+     "kit": "yard_pump",
+     "qty": 1,
+     "job": "every drop the house uses; its handle is heard along the row at six",
+     "at": [
+      8.6,
+      15.0
+     ],
+     "facing": 0,
+     "size_cm": [
+      25,
+      60,
+      114
+     ],
+     "material": "cast iron on a plank platform bolt ring, a wrought handle, an iron spout",
+     "finish": "painted green",
+     "wear": "the paint gone from the handle's grip and the spout's lip, rust streaks down the barrel, a wire twisted round the pin",
+     "class": "furniture",
+     "source": [
+      "goulds1885"
+     ],
+     "breaks": "solid iron (knocked over when its platform goes; doesn't crack)",
+     "chatgpt": "A plain cast-iron yard pump: a round standard, a spout at bucket height, a cap with the handle's pivot. Handle and plunger rod separate objects with their pivots at their origins (the game works them). 45 in from the base to the top of the lever; the reach front to back isn't given (about 60 cm, inferred). No maker's name.",
+     "seen_from": "a metre: the player works it"
+    },
+    {
+     "id": "pump_deck",
+     "part": "Boardwalk (planks)",
+     "qty": 1,
+     "job": "the pump's plank platform over the well, 4 x 4 ft",
+     "place": "under the pump"
+    },
+    {
+     "id": "barrel",
+     "kit": "water_barrel",
+     "qty": 1,
+     "job": "rain off the lean-to's roof, for the garden and a fire",
+     "at": [
+      6.5,
+      12.6
+     ],
+     "place": "at the lean-to's east corner"
+    },
+    {
+     "id": "tub",
+     "kit": "wash_tub",
+     "qty": 2,
+     "job": "Monday",
+     "at": [
+      7.6,
+      13.2
+     ],
+     "place": "on the wash bench by the back steps",
+     "size_cm": [
+      57,
+      57,
+      29
+     ],
+     "material": "cedar staves, two iron hoops, two hand-holds in taller staves",
+     "finish": "bare inside, painted blue outside",
+     "wear": "grey and soft inside with soap, the paint flaking, a hoop rusted",
+     "class": "counter-top",
+     "source": [
+      "sears1897",
+      "armiger1884"
+     ],
+     "members": [
+      {
+       "id": "staves",
+       "grain": "y",
+       "material": "cedar"
+      },
+      {
+       "id": "bottom",
+       "grain": "x",
+       "material": "cedar"
+      },
+      {
+       "id": "hoop_top",
+       "grain": "none",
+       "material": "iron"
+      },
+      {
+       "id": "hoop_low",
+       "grain": "none",
+       "material": "iron"
+      }
+     ],
+     "chatgpt": "A wooden wash tub, wider at the top. It holds water in the game: the inside is a real hollow.",
+     "seen_from": "a metre"
+    },
+    {
+     "id": "bench",
+     "kit": "plank_bench",
+     "qty": 1,
+     "job": "the wash bench",
+     "at": [
+      7.6,
+      13.2
+     ],
+     "facing": 0
+    },
+    {
+     "id": "board",
+     "kit": "washboard",
+     "qty": 1,
+     "job": "in the tub",
+     "place": "in the first tub",
+     "coming": "#2178 (or its follow-up)"
+    },
+    {
+     "id": "wringer",
+     "kit": "clothes_wringer",
+     "qty": 1,
+     "job": "clamped on the second tub",
+     "place": "on the second tub's rim",
+     "coming": "#2178 (or its follow-up)"
+    },
+    {
+     "id": "line",
+     "part": "Rope (a clothes line between two posts)",
+     "qty": 1,
+     "job": "the line, 50 ft of it: sheets on a Monday hide half the yard",
+     "place": "from the lean-to's corner post to a post by the garden"
+    },
+    {
+     "id": "woodpile",
+     "part": "Homestead woodpile",
+     "qty": 1,
+     "job": "stove wood, split",
+     "place": "along the west board fence behind the lean-to"
+    },
+    {
+     "id": "block",
+     "part": "Homestead chopping block",
+     "qty": 1,
+     "job": "the block and the axe; he is bad at it",
+     "place": "by the woodpile"
+    },
+    {
+     "id": "hoe",
+     "kit": "garden_hoe",
+     "qty": 1,
+     "job": "her garden's hoe",
+     "place": "leaning on the privy side of the board fence",
+     "size_cm": [
+      15,
+      14,
+      150
+     ],
+     "material": "a 6 in forged blade on an ash handle",
+     "finish": "bare",
+     "wear": "the blade bright at its edge and brown above, the handle grey and polished where hands go",
+     "class": "hand-held",
+     "source": [
+      "frothingham1872"
+     ],
+     "members": [
+      {
+       "id": "handle",
+       "grain": "y",
+       "material": "ash"
+      },
+      {
+       "id": "blade",
+       "grain": "none",
+       "material": "steel"
+      }
+     ],
+     "chatgpt": "A garden hoe with a 6 in blade on a swan neck. The handle's length isn't given: about 5 ft, inferred.",
+     "seen_from": "a metre; it can be picked up"
+    },
+    {
+     "id": "rake",
+     "kit": "garden_rake",
+     "qty": 1,
+     "job": "and the rake, teeth up where someone will step on it",
+     "place": "by the hoe",
+     "size_cm": [
+      36,
+      10,
+      155
+     ],
+     "material": "a steel head of 12 teeth on an ash handle",
+     "finish": "bare",
+     "wear": "two teeth bent, the handle weathered",
+     "class": "hand-held",
+     "source": [
+      "foster1883"
+     ],
+     "members": [
+      {
+       "id": "handle",
+       "grain": "y",
+       "material": "ash"
+      },
+      {
+       "id": "head",
+       "grain": "none",
+       "material": "steel"
+      }
+     ],
+     "chatgpt": "A steel garden rake of 12 teeth, about 14 in across. The handle's length isn't given: about 5 ft, inferred.",
+     "seen_from": "a metre; it can be picked up"
+    },
+    {
+     "id": "can",
+     "kit": "watering_pot",
+     "qty": 1,
+     "job": "carried from the barrel to the beds each evening",
+     "at": [
+      7.2,
+      16.6
+     ],
+     "size_cm": [
+      45,
+      22,
+      30
+     ],
+     "material": "tin, a brass rose on the spout",
+     "finish": "once painted green",
+     "wear": "dented, rust at the seams, the paint mostly gone",
+     "class": "hand-held",
+     "source": [
+      "armiger1884",
+      "sears1897"
+     ],
+     "breaks": "a loose rigid prop (LooseProp): holds water, leaks when holed",
+     "chatgpt": "A 10 quart tin watering pot: a straight-sided can, a long spout with a rose, a hoop handle over the top and one behind. The can is 22 cm across and 27 high; the spout brings its length to about 45.",
+     "seen_from": "a metre; it can be picked up"
+    },
+    {
+     "id": "garden",
+     "part": "the ground's planting (art: Greenery)",
+     "qty": 1,
+     "job": "potatoes, cabbages and turnips in rows, pole beans in hills 4 ft apart; what grows at this height",
+     "place": "a bed 20 x 25 ft down the lot's east half",
+     "source": [
+      "clearcreek1880",
+      "breck1878"
+     ]
+    },
+    {
+     "id": "privy",
+     "part": "SpecBuilding outhouse",
+     "qty": 1,
+     "job": "the privy",
+     "place": "by the rear fence, its door to the house",
+     "source": [
+      "lake_nrhp",
+      "leland1881"
+     ]
+    },
+    {
+     "id": "coalshed",
+     "part": "SpecBuilding shed",
+     "qty": 1,
+     "job": "coal and tools: small, board and batten",
+     "place": "against the rear fence by the lane gate",
+     "source": [
+      "lake_nrhp"
+     ]
+    },
+    {
+     "id": "back_fence",
+     "part": "SpecBuilding side_fence",
+     "qty": 1,
+     "job": "a tight board fence 5 ft high round the back yard, a gate on the rear lane: the way in that isn't seen from Main Street",
+     "place": "the lot's sides and back",
+     "source": [
+      "varn1883",
+      "aspen_nrhp"
+     ]
+    }
+   ]
+  }
+ ],
+ "quirks": [
+  {
+   "name": "The kitchen door that sticks",
+   "room": "kitchen",
+   "what": "The back door swells after rain: it takes a shoulder, then comes open with a bark.",
+   "who": "Cordelia with a pail in each hand; anyone who tries to leave quietly",
+   "meets": "wet weather sets it stuck: it opens slower and is heard two rooms off (a sound the senses hear); dry for two days, it is quiet again; a kick frees it",
+   "lines": [
+    "Shoulder, Mr. Whitlow. It knows you."
+   ],
+   "fixed": "if someone planes its edge (a repair job); she has asked him twice"
+  },
+  {
+   "name": "The range that smokes",
+   "room": "kitchen",
+   "what": "The kitchen flue is under the gable's lee: when the wind is in the west the range smokes the room.",
+   "who": "whoever cooks; she props the back door open",
+   "meets": "west wind and a lit range: haze in the kitchen, the back door stood open, its lamp dim through it: a way in, and a sign from the lane that someone is up",
+   "lines": [
+    "It draws beautifully in an east wind. We have had two."
+   ],
+   "fixed": "two more feet of chimney: a mason's day (a repair job)"
+  },
+  {
+   "name": "The sideboard on its block",
+   "room": "dining",
+   "what": "The walnut sideboard lost a front foot on the wagon from Pueblo and stands on a block of pine. She will not have it mended by anyone out here.",
+   "who": "Cordelia; every caller who looks at it",
+   "meets": "look at it while she is there and she says her line; kick the block out and it goes over, china and all; the block is hollow-sounding (a hiding place, if Sean wants one)",
+   "lines": [
+    "At home there is a man who could match it."
+   ],
+   "fixed": "never by her leave; if Jonas Pratt turns a foot for it, she thanks him and is silent for a day"
+  },
+  {
+   "name": "The pump that wants priming",
+   "room": "back_yard",
+   "what": "The pump loses its water overnight: the first to use it pours a dipper down it, and its handle squeals till it catches.",
+   "who": "the first up, at six; the row's sleepers",
+   "meets": "work it dry and nothing comes: pour water in from the barrel and it catches; the squeal wakes light sleepers near and tells the street the Whitlows are up",
+   "lines": [
+    "There goes Whitlow's rooster."
+   ],
+   "fixed": "a new leather for its plunger, from the store: quiet for a season"
+  },
+  {
+   "name": "The lamp in the window",
+   "room": "parlour",
+   "what": "She keeps the parlour lamp lit in the front window till ten, company or none, because a house at Utica shows a lamp; at the stroke she turns it down herself.",
+   "who": "Cordelia; the street, which sets its watch by it",
+   "meets": "dark before ten, or still lit at midnight: something is wrong, and a neighbour comes to the gate to see. Whoever holds the house has to think of the lamp",
+   "lines": [
+    "Whitlow's lamp's still up."
+   ],
+   "fixed": "never: it is a habit; it stops if one of them dies"
+  },
+  {
+   "name": "The gate that won't latch",
+   "room": "front_yard",
+   "what": "The picket gate's latch misses its catch by a finger: it swings and claps in any wind.",
+   "who": "Horace, who shuts it twice a day and squares it; whoever is awake across the street",
+   "meets": "a windy night covers a footstep on the path; on a still night a clap means someone came through",
+   "lines": [
+    "(shutting it a second time) There."
+   ],
+   "fixed": "one screw (a repair job): the quickest favour in town"
+  }
+ ],
+ "lighting": {
+  "sections": [
+   {
+    "title": "Every light and who keeps it",
+    "body": [
+     "**By day** the sun is over Main Street at noon (it stands to the north in the valley), so the street front, the parlour and the bedroom over it take the noon sun; the east windows (parlour, dining room, bedroom, kitchen) have the morning; the west ones (his desk, the sewing room, the landing) have the evening, down Main Street's length. The kitchen's back window is in shade all day: the range's open door and the yard's bounce are its warm and its cold.",
+     "**At night**, by the clock (she lights them, he winds the clock): 5-8 the kitchen lamp, the first light on the row; dusk: the entry lamp in the hall, the student lamp in the parlour window, the shaded lamp over the dining table; 8: the kitchen goes dark; 8-10 the lamp on his desk; 10: the parlour lamp down, the candle up the stair past the landing's window, the bedroom window lit for ten minutes behind its curtain, then dark. The parlour stove stays in all night: red through its mica, the only light in the house from ten to five.",
+     "**Lamps that are props, not on a wall:** the student lamp (new), the stove's mica (new), the desk lamp, the bedside lamp and the chamberstick carry their own light; until each is in the kit its place is lit by the lab's wall lamp or an `oil_lamp`.",
+     "**Not lit:** the pantry, the sewing room, the spare room, the attic and the yard. She takes a lamp when she goes. No lamp burns in an empty room but the entry lamp and the one in the window, and those have a reason."
+    ]
+   },
+   {
+    "title": "The rig's rules here",
+    "body": [
+     "**Shadows:** one shadowed lamp, the dining table's. The parlour's window lamp casts none until the street front's render cost is measured with it: it is seen from Main Street. Never two shadowed in one view (the barber plan's audit, rule 5).",
+     "**Smoke and dust:** haze in the kitchen when the range smokes; the parlour's air is clean; steam on Mondays.",
+     "**Nothing electric, nothing cold inside** but moonlight and the blue of dusk at the panes (#2132)."
+    ]
+   },
+   {
+    "title": "Key shots (two or three a room that matters)",
+    "body": [
+     "**The street, dusk:** across Main Street from the barber's walk: the pickets black against the white front, one warm window, the lace's pattern in it, her shape behind.",
+     "**The parlour, night:** from the hall door, the stove's red mica low on the right, the window lamp turned down behind the marble table, the callers' sofa between them in the dark. **By day:** noon sun through lace on the rug.",
+     "**The dining room, supper:** two at the table under one shaded lamp, the walls gone; the sideboard's block just inside the light. **After midnight:** the same table, one hand lamp, her with the letters.",
+     "**His desk, late:** from the yard through the west window: a man squaring a sheet of paper to the edge of a desk.",
+     "**The stair, ten o'clock:** from the front door looking up: the candle going round the well, the balusters' shadows swinging along the wall."
+    ]
+   }
+  ]
+ },
+ "sources": {
+  "reed1878": {
+   "title": "S. B. Reed, House-Plans for Everybody",
+   "date": "1878",
+   "url": "https://archive.org/details/houseplansforev00reedgoog",
+   "what": "Design XI (pp. 62-68): 20 x 30 ft, two storeys: hall, parlour, dining room, kitchen, four chambers; ceilings 9 ft 6 in and 8 ft 6 in; $1,600 at New York prices. Design X's kitchen: pantry, pump, sink, two windows, a yard door. Design V's kitchen wing lower than the house. Paint, p. 75."
+  },
+  "breck_nrhp": {
+   "title": "Breckenridge Historic District, National Register form",
+   "date": "1980",
+   "url": "https://npgallery.nps.gov/pdfhost/docs/NRHP/Text/80000927.pdf",
+   "what": "Colorado mining-town houses of 1880-82, one and two storeys, clapboard, porches on turned posts; the Phillips House, 1880, two storeys, gable to the street."
+  },
+  "lake_nrhp": {
+   "title": "Lake City Historic District, National Register form",
+   "date": "n.d.",
+   "url": "https://npgallery.nps.gov/GetAsset/2f92436e-891b-46eb-b345-2ce3205bf93e",
+   "what": "houses of 1 and 1 1/2 storeys, gabled, 4/4 sash, brick chimney, front porches; outhouses, wood and coal sheds at the rear by the alley; most households had wells"
+  },
+  "aspen_nrhp": {
+   "title": "Historic Resources of Aspen, National Register form",
+   "date": "n.d.",
+   "url": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/64000071_text",
+   "what": "the miner's cottage, 2-5 rooms; front pickets 3-4 ft, alley fences 5-6 ft"
+  },
+  "varn1883": {
+   "title": "Our Homes and Their Adornments",
+   "date": "1883",
+   "url": "https://archive.org/details/ourhomestheirado00varn",
+   "what": "an ornamental front fence no more than 3 1/2 ft high, the back yard a tight board fence of 5 ft (pp. 208-210)"
+  },
+  "awh1869": {
+   "title": "C. E. Beecher and H. B. Stowe, The American Woman's Home",
+   "date": "1869",
+   "url": "https://archive.org/details/cu31924032631412",
+   "what": "lamps (pp. 363-365): small hand lamps with handles for carrying about, a student lamp to read by, broad-bottomed metal lamps for the kitchen, the entry lamp filled every day, paper spills on the mantel"
+  },
+  "leland1881": {
+   "title": "E. H. Leland, Farm Homes, In-doors and Out-doors",
+   "date": "1881",
+   "url": "https://archive.org/details/farmhomesindoor00lelagoog",
+   "what": "a shaded hanging lamp over the sitting-room table (pp. 58-59), one over the tea table (p. 71); the privy \"made to stand afar off\" (p. 30)"
+  },
+  "moffett1897": {
+   "title": "C. Moffett, True Detective Stories from the Archives of the Pinkertons",
+   "date": "1897",
+   "url": "https://archive.org/details/truedetectivesto00moffrich",
+   "what": "the Northampton bank, 25 January 1876: masked men with false keys took the cashier, John Whittelsey, in his own house at midnight, bound seven people and had the vault's numbers from him towards four (pp. 3-9)"
+  },
+  "elterich1890": {
+   "title": "Elterich Art Tile Stoves",
+   "date": "1890",
+   "url": "https://archive.org/details/eltericharttiles00elte",
+   "what": "self-feeding parlour stoves: No. 2 a square base burner 22 x 22 in, about 38 1/4 in high without its urn. Late: proportions"
+  },
+  "dexter1889": {
+   "title": "H. C. Dexter, Catalogue of Fancy Chairs and Rockers",
+   "date": "1889",
+   "url": "https://archive.org/details/catalogueoffancy00hcde",
+   "what": "the large rocker: back posts 40 in, seat 19 in wide, back 29 in above it; seats in carpet or double cane. Late: proportions"
+  },
+  "singer1873": {
+   "title": "Singer New Family sewing machine, Smithsonian National Museum of American History",
+   "date": "1873",
+   "url": "https://www.si.edu/object/nmah_645504",
+   "what": "wooden table, two drawers at the left, iron treadle stand: 36 x 31 x 19 in (read from a search extract; the record's own page was not opened)"
+  },
+  "kleemann": {
+   "title": "Kleemann student lamp, Historic New England",
+   "date": "c. 1870",
+   "url": "https://www.historicnewengland.org/explore/collections-access/gusn/40179",
+   "what": "a brass student lamp 21 in high (read from a search extract)"
+  },
+  "hf_chamberstick": {
+   "title": "Tin chamber candlestick, The Henry Ford",
+   "date": "1860-1900",
+   "url": "https://www.thehenryford.org/collections/explore/artifact/181327",
+   "what": "5 1/2 in high, 5 1/2 in across (read from a search extract)"
+  },
+  "ward1878": {
+   "title": "Montgomery Ward & Co., Catalogue No. 21",
+   "date": "1878",
+   "url": "https://archive.org/details/ward1878",
+   "what": "Nottingham lace curtains by the pair, a pair to a window; window holland 36 in wide in green, blue, buff or white"
+  },
+  "oneill1890": {
+   "title": "H. O'Neill & Co., Fall and Winter 1889-90",
+   "date": "1890",
+   "url": "https://archive.org/details/fallwinter18909100hone",
+   "what": "Nottingham lace curtains 3, 3 1/2 and 4 yards long, white or ecru. Late: proportions"
+  },
+  "fritter1885": {
+   "title": "J. A. Fritter, Illustrated Catalogue of furniture, Baltimore",
+   "date": "1885",
+   "url": "https://archive.org/details/illustratedcatal00jafr",
+   "what": "poplar high safes with 8 or 10 tin or wire panels, with a drawer; plain poplar bedsteads"
+  },
+  "piesafe": {
+   "title": "Pie safe, Iowa State University Museums",
+   "date": "1890s",
+   "url": "https://emuseum.its.iastate.edu/objects/3619/pie-safe",
+   "what": "pine, 61 1/4 x 40 3/4 x 16 in (read from a search extract)"
+  },
+  "hf_whatnot": {
+   "title": "Walnut what-not, The Henry Ford",
+   "date": "1860-80",
+   "url": "https://www.thehenryford.org/collections/explore/artifact/108571",
+   "what": "61 in high, 26 wide, 14 1/2 deep (read from a search extract)"
+  },
+  "goulds1885": {
+   "title": "Goulds Manufacturing Co., Catalogue",
+   "date": "1885",
+   "url": "https://archive.org/details/GouldsMfgCoCatalogue1885",
+   "what": "iron anti-freezing well pumps, 43, 45 or 48 in from base to the top of the lever (pp. 23-28)"
+  },
+  "sears1897": {
+   "title": "Sears, Roebuck & Co., Catalogue No. 104",
+   "date": "1897",
+   "url": "https://archive.org/details/sears-roebuck-catalog-104-spring-1897",
+   "what": "cedar wash tub No. 1, about 22 1/2 in across the top, 19 the bottom, 11 1/2 deep. Late: proportions"
+  },
+  "ans1883": {
+   "title": "Army and Navy Stores, General Catalogue (British)",
+   "date": "1883",
+   "url": "https://archive.org/details/ArmyandNavyStoresGeneralCatalogue1883",
+   "what": "clothes horses of two or three leaves, 3 to 5 ft high"
+  },
+  "foster1883": {
+   "title": "Thomas Foster & Sons, Wholesale Hardware",
+   "date": "1883",
+   "url": "https://archive.org/details/ThomasFosterSonsWholesaleHardwareIllusCatalog1883",
+   "what": "steel garden rakes of 8 to 16 teeth"
+  },
+  "frothingham1872": {
+   "title": "Frothingham & Workman, Hardware Catalogue",
+   "date": "1872",
+   "url": "https://archive.org/details/cihm_38120",
+   "what": "garden hoes with 4, 5, 6 and 8 in blades"
+  },
+  "armiger1884": {
+   "title": "Armiger, Kitchenware and House Furnishings",
+   "date": "1884",
+   "url": "https://archive.org/details/armiger-kitchenware-1884",
+   "what": "tin watering pots, 1 to 6 quarts and up (p. 53); a folding wash bench"
+  },
+  "cabinet": {
+   "title": "Cabinet card",
+   "date": "n.d.",
+   "url": "https://en.wikipedia.org/wiki/Cabinet_card",
+   "what": "the cabinet photograph on its mount, 4 1/4 x 6 1/2 in (not a period source)"
+  },
+  "hf_rug": {
+   "title": "Hooked rug, The Henry Ford",
+   "date": "1870-90",
+   "url": "https://www.thehenryford.org/collections/explore/artifact/3643",
+   "what": "56 x 37 in (read from a search extract)"
+  },
+  "clearcreek1880": {
+   "title": "History of Clear Creek and Boulder Valleys, Colorado",
+   "date": "1880",
+   "url": "https://archive.org/details/historyofclearcr00olba",
+   "what": "what was grown in the mountain valleys: potatoes, cabbages and other hardy vegetables (p. 268)"
+  },
+  "breck1878": {
+   "title": "Joseph Breck & Sons, Catalogue of seeds",
+   "date": "1878",
+   "url": "https://archive.org/details/josephbrecksonsc1878jose",
+   "what": "pole beans in hills 4 ft apart, a pole in the middle of each"
+  },
+  "people": {
+   "title": "docs/story/people.json, the banker and his wife",
+   "date": "2026-12",
+   "url": "docs/story/people.json",
+   "what": "their house, days, habits and lines: PROPOSED (#1434, #1438)"
+  }
+ }
+}

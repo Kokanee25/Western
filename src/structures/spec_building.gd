@@ -2559,6 +2559,7 @@ func _lean_to(o: Dictionary) -> void:
 	var low := float(o.low)
 	var lh := 0.15
 	_wall_member("%s/ledger" % id, &"ledger", &"framing", house, x0, x1, high - lh, high, 0.0, 0.05)
+	band = 2 if _fr.get("stacked", false) else 1  # (its back wall's plate is a band up with `stacked`, #2190)
 	var rf: Array = _fr.truss.rafter
 	var za := z0 + 0.055
 	var zb := z1 - STUD_D * 0.5

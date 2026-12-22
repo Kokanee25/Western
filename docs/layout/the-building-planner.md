@@ -12,6 +12,8 @@ A building's set list and ChatGPT package, written from its plan file:
 - **The kit decides what's new:** a prop whose `kit` is a file in `assets/props/kit/` is the kit's (its size read
   from its members' box); anything else is new and needs a period source, members with grain if it's wooden
   furniture, and one shape a kit id. `--check` fails on a fault or a stale output; `--all` does every plan.
+- **Made for another building** (#2190): a prop with `coming: "#N"` is made and waiting for issue N's import, so it's on this
+  plan and in no day of its package; once it's in the kit it counts as the kit's (drop the field then).
 - **ChatGPT's hand-over and the review** (Sean, 2026-12-17/18, #2030, #2047; in full at the top of
   `docs/briefs/chatgpt-assets.md`): a building's furnishings start from its plan, never a hand-made list; every
   package opens with the hand-over rule (`HANDOVER_RULE`: ChatGPT pushes only to `chatgpt/<what>`, its own folder and

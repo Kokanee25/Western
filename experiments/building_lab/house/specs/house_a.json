@@ -1,0 +1,1919 @@
+{
+ "_doc": "The first house, layout A: the upright (#2190). Written by experiments/building_lab/house/make_spec.py: edit that and re-run, never this file. A LAB LAYOUT: not placed in the valley.",
+ "format": 1,
+ "use": {
+  "years": 2,
+  "clean": 0.8,
+  "smoking": 0.2,
+  "damp": 0.2
+ },
+ "id": "house_a",
+ "identity": {
+  "owner": "a family's home (whose is Sean's pick on the sheet: the plan's identity)",
+  "trade": "a home",
+  "means": "comfortable: sawn lumber, painted, store fittings",
+  "class": "common",
+  "built": 1880,
+  "now": 1882,
+  "plan": "docs/briefs/buildings/first_house-plan.md"
+ },
+ "lot": {
+  "_doc": "valley.json town.south 'houses_s', its second 50 ft (x 87.24-102.48), set back 15 ft behind a picket fence; `ground.plane` the bake's ground in this spec's space",
+  "valley_lot": "houses_s",
+  "side": "south",
+  "at": [
+   89.64,
+   -1.006,
+   14.622
+  ],
+  "facing": 0,
+  "width": 6.1,
+  "depth": 9.14,
+  "yard": [
+   0.0,
+   0.0,
+   6.1,
+   12.19
+  ],
+  "footprint_with_stair": [
+   0.0,
+   0.0,
+   6.1,
+   12.19
+  ],
+  "ground": {
+   "plane": [
+    0.0,
+    -0.00604,
+    -0.032
+   ]
+  }
+ },
+ "levels": {
+  "ground": {
+   "top": 0.6
+  },
+  "upper": {
+   "top": 3.6
+  },
+  "plate": 6.0,
+  "false_front": 0.0,
+  "roof_pitch": 36.87,
+  "roof_tight": true,
+  "roof_from": -0.35,
+  "roof_to": 9.49
+ },
+ "ceilings": {
+  "finish": "beaded",
+  "levels": [
+   "ground",
+   "upper"
+  ],
+  "rooms": [
+   "hall",
+   "parlour",
+   "dining",
+   "office",
+   "upper_hall",
+   "front_chamber",
+   "back_chamber",
+   "sewing"
+  ]
+ },
+ "frame": {
+  "_doc": "A balloon frame (Bell 1858; Woodward 1865), the doctor's timbers: 2x4 studs at 16 in, 2x10 joists on sills, ribbons and girders under the bearing partitions, common rafters 9/12.",
+  "foundation": {
+   "_doc": "rubble stone, 18 in, deep enough under the back, where the lot falls",
+   "wood": "stone",
+   "thick": 0.45,
+   "bottom": -1.0,
+   "top": 0.193,
+   "piece": 1.5
+  },
+  "sill": {
+   "section": [
+    0.15,
+    0.15
+   ],
+   "wood": "framing"
+  },
+  "pier": {
+   "size": 0.4,
+   "wood": "stone"
+  },
+  "girder": {
+   "section": [
+    0.15,
+    0.2
+   ],
+   "wood": "framing",
+   "pier_every": 1.83
+  },
+  "joist": {
+   "section": [
+    0.05,
+    0.235
+   ],
+   "spacing": 0.406,
+   "wood": "framing"
+  },
+  "floor_board": {
+   "width": 0.14,
+   "thick": 0.022,
+   "wood": "floor"
+  },
+  "stud": {
+   "section": [
+    0.05,
+    0.1
+   ],
+   "spacing": 0.406,
+   "wood": "framing",
+   "tall": {
+    "section": [
+     0.075,
+     0.1
+    ],
+    "walls": [
+     "west",
+     "east"
+    ],
+    "_doc": "3x4 where a wall carries two floors and the roof"
+   }
+  },
+  "plate": {
+   "height": 0.1,
+   "_doc": "two 2x4s flat, their joints a stud apart"
+  },
+  "ribbon": {
+   "section": [
+    0.025,
+    0.15
+   ]
+  },
+  "header": {
+   "height": 0.15,
+   "_doc": "two 2x6s on edge over every opening, on trimmers"
+  },
+  "post": {
+   "section": [
+    0.15,
+    0.15
+   ],
+   "wood": "framing"
+  },
+  "beam": {
+   "section": [
+    0.15,
+    0.2
+   ],
+   "wood": "framing"
+  },
+  "bracket": {
+   "reach": 0.3,
+   "thick": 0.08
+  },
+  "wall_post": {
+   "section": [
+    0.15,
+    0.1
+   ]
+  },
+  "ceiling_joist": {
+   "_doc": "NEW: the loft's floor joists, 2x10 at 16 in across the building on the plates (a crowd's 40 lb/ft2 over the 13 ft spans: 2x8 was at its limit), broken over the hall's two bearing walls and the front office's summer beams, each spiked to a rafter's foot: the roof's tie.",
+   "section": [
+    0.05,
+    0.235
+   ],
+   "spacing": 0.406,
+   "wood": "framing",
+   "lap": 0.6
+  },
+  "rafters": {
+   "rafter": [
+    0.05,
+    0.14
+   ],
+   "spacing": 0.61,
+   "ridge": [
+    0.025,
+    0.185
+   ],
+   "collar": [
+    0.05,
+    0.14
+   ],
+   "collar_every": 1,
+   "collar_down": 0.35,
+   "eave": 0.3
+  },
+  "truss": {
+   "_doc": "unused (rafters above); kept for the builder's eave and board helpers until step 3 frees them",
+   "tie": [
+    0.05,
+    0.14
+   ],
+   "principal": [
+    0.0,
+    0.0
+   ],
+   "queen": [
+    0.0,
+    0.0
+   ],
+   "purlin": [
+    0.0,
+    0.0
+   ],
+   "rafter": [
+    0.05,
+    0.14
+   ],
+   "rafter_spacing": 0.61,
+   "at": [
+    0.0,
+    9.14
+   ],
+   "purlins": []
+  },
+  "attic_joist": {
+   "section": [
+    0.064,
+    0.286
+   ],
+   "spacing": 0.4,
+   "wood": "framing",
+   "_doc": "3x12 wall to wall: nothing under them upstairs"
+  },
+  "stacked": true
+ },
+ "girders": {
+  "x": [
+   2.3
+  ]
+ },
+ "floors": [
+  {
+   "id": "ground",
+   "level": "ground",
+   "rect": [
+    0.1,
+    0.1,
+    6.0,
+    9.04
+   ],
+   "joists": "x",
+   "look": "wood:int_floor"
+  },
+  {
+   "id": "attic",
+   "level": "upper",
+   "joist": "attic_joist",
+   "top": 6.308,
+   "rect": [
+    0.02,
+    0.1,
+    6.08,
+    9.04
+   ],
+   "joists": "x",
+   "_doc": "the attic's boards on the ceiling joists: the roof's tie"
+  },
+  {
+   "id": "rooms",
+   "level": "upper",
+   "joist": "joist",
+   "rect": [
+    0.02,
+    0.1,
+    6.08,
+    9.04
+   ],
+   "joists": "x",
+   "breaks": [
+    2.3
+   ],
+   "openings": [
+    {
+     "id": "well",
+     "rect": [
+      1.33,
+      1.85,
+      2.25,
+      4.992
+     ]
+    }
+   ],
+   "look": "wood:int_floor"
+  }
+ ],
+ "walls": [
+  {
+   "_doc": "to Main Street: the door on the hall, the parlour's window, a window over each",
+   "id": "front",
+   "line": [
+    [
+     0,
+     0
+    ],
+    [
+     6.1,
+     0
+    ]
+   ],
+   "out": "-z",
+   "top": "gable",
+   "outside": {
+    "siding": "lap",
+    "wood": "painted_white",
+    "exposure": 0.1
+   },
+   "ribbon": true,
+   "inside": [
+    {
+     "level": "ground",
+     "from": 0.1,
+     "to": 6.0,
+     "finish": "boards"
+    },
+    {
+     "level": "upper",
+     "from": 0.1,
+     "to": 6.0,
+     "finish": "boards"
+    }
+   ],
+   "openings": [
+    {
+     "type": "door",
+     "at": 0.7,
+     "width": 0.86,
+     "height": 2.46,
+     "level": "ground",
+     "glazed": true,
+     "transom": 0.36,
+     "leaf": "inward"
+    },
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 4.2,
+     "width": 0.91,
+     "height": 1.68,
+     "sill": 0.6,
+     "lights": 4
+    },
+    {
+     "type": "window",
+     "level": "upper",
+     "at": 0.75,
+     "width": 0.71,
+     "height": 1.35,
+     "sill": 0.7,
+     "lights": 4
+    },
+    {
+     "type": "window",
+     "level": "upper",
+     "at": 4.2,
+     "width": 0.81,
+     "height": 1.35,
+     "sill": 0.7,
+     "lights": 4
+    }
+   ]
+  },
+  {
+   "_doc": "the kitchen's door; the back chamber's window over the lean-to's roof",
+   "id": "back",
+   "line": [
+    [
+     0,
+     9.14
+    ],
+    [
+     6.1,
+     9.14
+    ]
+   ],
+   "out": "+z",
+   "top": "gable",
+   "outside": {
+    "siding": "lap",
+    "wood": "painted_white",
+    "exposure": 0.1
+   },
+   "ribbon": true,
+   "inside": [
+    {
+     "level": "ground",
+     "from": 0.1,
+     "to": 6.0,
+     "finish": "boards"
+    },
+    {
+     "level": "upper",
+     "from": 0.1,
+     "to": 6.0,
+     "finish": "boards"
+    }
+   ],
+   "openings": [
+    {
+     "type": "door",
+     "at": 5.2,
+     "width": 0.81,
+     "height": 2.03,
+     "level": "ground",
+     "leaf": "outward"
+    },
+    {
+     "type": "window",
+     "level": "upper",
+     "at": 4.9,
+     "width": 0.76,
+     "height": 1.22,
+     "sill": 0.85,
+     "lights": 4
+    }
+   ]
+  },
+  {
+   "_doc": "",
+   "id": "west",
+   "line": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     9.14
+    ]
+   ],
+   "out": "-x",
+   "top": "plate",
+   "outside": {
+    "siding": "lap",
+    "wood": "painted_white",
+    "exposure": 0.1
+   },
+   "ribbon": true,
+   "inside": [
+    {
+     "level": "ground",
+     "from": 0.1,
+     "to": 9.04,
+     "finish": "boards"
+    },
+    {
+     "level": "upper",
+     "from": 0.1,
+     "to": 9.04,
+     "finish": "boards"
+    }
+   ],
+   "openings": [
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 7.7,
+     "width": 0.76,
+     "height": 1.42,
+     "sill": 0.85,
+     "lights": 4
+    },
+    {
+     "type": "window",
+     "level": "upper",
+     "at": 3.2,
+     "width": 0.71,
+     "height": 1.22,
+     "sill": 0.8,
+     "lights": 4
+    },
+    {
+     "type": "window",
+     "level": "upper",
+     "at": 8.1,
+     "width": 0.71,
+     "height": 1.22,
+     "sill": 0.8,
+     "lights": 4
+    }
+   ]
+  },
+  {
+   "_doc": "",
+   "id": "east",
+   "line": [
+    [
+     6.1,
+     0
+    ],
+    [
+     6.1,
+     9.14
+    ]
+   ],
+   "out": "+x",
+   "top": "plate",
+   "outside": {
+    "siding": "lap",
+    "wood": "painted_white",
+    "exposure": 0.1
+   },
+   "ribbon": true,
+   "inside": [
+    {
+     "level": "ground",
+     "from": 0.1,
+     "to": 9.04,
+     "finish": "boards"
+    },
+    {
+     "level": "upper",
+     "from": 0.1,
+     "to": 9.04,
+     "finish": "boards"
+    }
+   ],
+   "openings": [
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 2.3,
+     "width": 0.81,
+     "height": 1.52,
+     "sill": 0.75,
+     "lights": 4
+    },
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 6.9,
+     "width": 0.81,
+     "height": 1.52,
+     "sill": 0.75,
+     "lights": 4
+    },
+    {
+     "type": "window",
+     "level": "upper",
+     "at": 2.3,
+     "width": 0.81,
+     "height": 1.35,
+     "sill": 0.7,
+     "lights": 4
+    },
+    {
+     "type": "window",
+     "level": "upper",
+     "at": 7.5,
+     "width": 0.81,
+     "height": 1.35,
+     "sill": 0.7,
+     "lights": 4
+    }
+   ]
+  },
+  {
+   "_doc": "the hall's wall, bearing: the parlour's door by the street door, the dining room's past the stair",
+   "id": "hall",
+   "line": [
+    [
+     2.3,
+     0.1
+    ],
+    [
+     2.3,
+     9.04
+    ]
+   ],
+   "partition": true,
+   "level": "ground",
+   "bearing": true,
+   "inside": [
+    {
+     "side": "-",
+     "finish": "boards"
+    },
+    {
+     "side": "+",
+     "finish": "boards"
+    }
+   ],
+   "openings": [
+    {
+     "type": "door",
+     "at": 0.62,
+     "width": 0.81,
+     "height": 2.03,
+     "leaf": "outward"
+    },
+    {
+     "type": "door",
+     "at": 5.42,
+     "width": 0.81,
+     "height": 2.03,
+     "leaf": "outward"
+    }
+   ]
+  },
+  {
+   "_doc": "between parlour and dining room",
+   "id": "parlour_back",
+   "line": [
+    [
+     2.35,
+     4.611
+    ],
+    [
+     6.0,
+     4.611
+    ]
+   ],
+   "partition": true,
+   "level": "ground",
+   "bearing": false,
+   "inside": [
+    {
+     "side": "-",
+     "finish": "boards"
+    },
+    {
+     "side": "+",
+     "finish": "boards"
+    }
+   ],
+   "openings": [
+    {
+     "type": "door",
+     "at": 2.75,
+     "width": 0.91,
+     "height": 2.03
+    }
+   ]
+  },
+  {
+   "_doc": "the upper half of the stair boxed in, its stringer on these studs; a cupboard under it",
+   "id": "stair_side",
+   "line": [
+    [
+     1.3,
+     3.3
+    ],
+    [
+     1.3,
+     4.99
+    ]
+   ],
+   "partition": true,
+   "level": "ground",
+   "bearing": false,
+   "inside": [
+    {
+     "side": "-",
+     "finish": "boards"
+    },
+    {
+     "side": "+",
+     "finish": "boards"
+    }
+   ],
+   "openings": [],
+   "gap": 0.02
+  },
+  {
+   "_doc": "the little back room's wall",
+   "id": "office_front",
+   "line": [
+    [
+     0.1,
+     6.235
+    ],
+    [
+     2.25,
+     6.235
+    ]
+   ],
+   "partition": true,
+   "level": "ground",
+   "bearing": false,
+   "inside": [
+    {
+     "side": "-",
+     "finish": "boards"
+    },
+    {
+     "side": "+",
+     "finish": "boards"
+    }
+   ],
+   "openings": [
+    {
+     "type": "door",
+     "at": 0.6,
+     "width": 0.76,
+     "height": 2.03,
+     "leaf": "outward"
+    }
+   ]
+  },
+  {
+   "_doc": "over the hall's wall",
+   "id": "upper_hall",
+   "line": [
+    [
+     2.3,
+     0.1
+    ],
+    [
+     2.3,
+     9.04
+    ]
+   ],
+   "partition": true,
+   "level": "upper",
+   "bearing": false,
+   "inside": [
+    {
+     "side": "-",
+     "finish": "boards"
+    },
+    {
+     "side": "+",
+     "finish": "boards"
+    }
+   ],
+   "openings": [
+    {
+     "type": "door",
+     "at": 5.45,
+     "width": 0.76,
+     "height": 2.03,
+     "leaf": "outward"
+    },
+    {
+     "type": "door",
+     "at": 6.75,
+     "width": 0.76,
+     "height": 2.03,
+     "leaf": "outward"
+    }
+   ],
+   "gap": 0.02
+  },
+  {
+   "_doc": "the landing's back wall, the sewing room behind it",
+   "id": "chambers",
+   "line": [
+    [
+     0.1,
+     7.453
+    ],
+    [
+     2.25,
+     7.453
+    ]
+   ],
+   "partition": true,
+   "level": "upper",
+   "bearing": false,
+   "inside": [
+    {
+     "side": "-",
+     "finish": "boards"
+    },
+    {
+     "side": "+",
+     "finish": "boards"
+    }
+   ],
+   "openings": [
+    {
+     "type": "door",
+     "at": 0.6,
+     "width": 0.76,
+     "height": 2.03,
+     "leaf": "outward"
+    }
+   ],
+   "gap": 0.02
+  },
+  {
+   "_doc": "between the bedroom and the spare room",
+   "id": "chambers_e",
+   "line": [
+    [
+     2.35,
+     6.235
+    ],
+    [
+     6.0,
+     6.235
+    ]
+   ],
+   "partition": true,
+   "level": "upper",
+   "bearing": false,
+   "inside": [
+    {
+     "side": "-",
+     "finish": "boards"
+    },
+    {
+     "side": "+",
+     "finish": "boards"
+    }
+   ],
+   "openings": [],
+   "gap": 0.02
+  },
+  {
+   "_doc": "the pantry's boards, short of the roof",
+   "id": "pantry",
+   "line": [
+    [
+     1.769,
+     9.24
+    ],
+    [
+     1.769,
+     12.09
+    ]
+   ],
+   "partition": true,
+   "level": "ground",
+   "bearing": false,
+   "inside": [
+    {
+     "side": "-",
+     "finish": "boards"
+    },
+    {
+     "side": "+",
+     "finish": "boards"
+    }
+   ],
+   "openings": [
+    {
+     "type": "door",
+     "at": 1.9,
+     "width": 0.76,
+     "height": 1.98
+    }
+   ],
+   "gap": 0.63
+  },
+  {
+   "_doc": "",
+   "id": "lean_west",
+   "line": [
+    [
+     0.0,
+     9.14
+    ],
+    [
+     0.0,
+     12.190000000000001
+    ]
+   ],
+   "out": "-x",
+   "top": [
+    3.516,
+    2.736
+   ],
+   "outside": {
+    "siding": "lap",
+    "wood": "painted_white",
+    "exposure": 0.1
+   },
+   "ribbon": false,
+   "inside": [
+    {
+     "level": "ground",
+     "from": 0.1,
+     "to": 2.95,
+     "finish": "boards",
+     "to_y": 2.72
+    }
+   ],
+   "openings": [
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 1.7,
+     "width": 0.5,
+     "height": 0.71,
+     "sill": 1.25,
+     "lights": 2
+    }
+   ]
+  },
+  {
+   "_doc": "",
+   "id": "lean_back",
+   "line": [
+    [
+     0.0,
+     12.190000000000001
+    ],
+    [
+     6.1,
+     12.190000000000001
+    ]
+   ],
+   "out": "+z",
+   "top": [
+    2.76,
+    2.76
+   ],
+   "outside": {
+    "siding": "lap",
+    "wood": "painted_white",
+    "exposure": 0.1
+   },
+   "ribbon": false,
+   "inside": [
+    {
+     "level": "ground",
+     "from": 0.1,
+     "to": 6.0,
+     "finish": "boards",
+     "to_y": 2.72
+    }
+   ],
+   "openings": [
+    {
+     "type": "door",
+     "at": 5.2,
+     "width": 0.86,
+     "height": 2.0,
+     "level": "ground",
+     "leaf": "inward"
+    },
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 3.4,
+     "width": 0.81,
+     "height": 1.12,
+     "sill": 0.85,
+     "lights": 4
+    }
+   ],
+   "plate": true,
+   "boards": "under"
+  },
+  {
+   "_doc": "",
+   "id": "lean_east",
+   "line": [
+    [
+     6.1,
+     9.14
+    ],
+    [
+     6.1,
+     12.190000000000001
+    ]
+   ],
+   "out": "+x",
+   "top": [
+    3.516,
+    2.736
+   ],
+   "outside": {
+    "siding": "lap",
+    "wood": "painted_white",
+    "exposure": 0.1
+   },
+   "ribbon": false,
+   "inside": [
+    {
+     "level": "ground",
+     "from": 0.1,
+     "to": 2.95,
+     "finish": "boards",
+     "to_y": 2.72
+    }
+   ],
+   "openings": [
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 1.6,
+     "width": 0.76,
+     "height": 1.12,
+     "sill": 0.85,
+     "lights": 4
+    }
+   ]
+  }
+ ],
+ "stairs": [
+  {
+   "_doc": "16 risers of 188 mm, 9 1/4 in treads, up along the hall's wall from by the street door",
+   "id": "main",
+   "head": [
+    1.35,
+    4.962
+   ],
+   "dir": "+z",
+   "width": 0.9,
+   "from": "ground",
+   "to": "upper",
+   "risers": 16,
+   "going": 0.235,
+   "rail": "-x",
+   "look": "wood:int_oak",
+   "stringer_look": "wood:int_timber"
+  },
+  {
+   "id": "back",
+   "head": [
+    4.7,
+    12.19
+   ],
+   "dir": "-z",
+   "width": 1.0,
+   "rail": "none",
+   "from": -0.41,
+   "to": "ground",
+   "risers": 5,
+   "going": 0.28,
+   "wood": "weathered_pine",
+   "ground_block": true
+  }
+ ],
+ "galleries": {
+  "look": "wood:int_oak",
+  "height": 0.9,
+  "rails": [
+   [
+    [
+     1.27,
+     1.79
+    ],
+    [
+     1.27,
+     4.962
+    ]
+   ],
+   [
+    [
+     1.27,
+     1.79
+    ],
+    [
+     2.25,
+     1.79
+    ]
+   ]
+  ]
+ },
+ "porch": {
+  "depth": 1.8,
+  "height": 3.0
+ },
+ "chimneys": {
+  "wood": "stone",
+  "list": [
+   {
+    "id": "parlour",
+    "at": [
+     3.75,
+     4.34
+    ],
+    "size": 0.34,
+    "over_ridge": 0.6,
+    "_doc": "the parlour stove's; a drum warms the front chamber"
+   },
+   {
+    "id": "kitchen",
+    "at": [
+     3.75,
+     8.7
+    ],
+    "size": 0.34,
+    "over_ridge": 0.6,
+    "_doc": "the dining room's back wall: the range through the wall"
+   }
+  ]
+ },
+ "outbuildings": [
+  {
+   "id": "lean_to",
+   "kind": "lean_to",
+   "wall": "back",
+   "rect": [
+    0.0,
+    9.14,
+    6.1,
+    12.19
+   ],
+   "high": 3.5,
+   "low": 2.75,
+   "floor_look": "wood:int_floor"
+  }
+ ],
+ "rooms": [
+  {
+   "id": "hall",
+   "level": "ground",
+   "rect": [
+    0.1,
+    0.1,
+    2.25,
+    6.185
+   ],
+   "use": "the front hall and the stair"
+  },
+  {
+   "id": "parlour",
+   "level": "ground",
+   "rect": [
+    2.35,
+    0.1,
+    6.0,
+    4.56
+   ],
+   "use": "the parlour: callers, the stove, the lamp in the window"
+  },
+  {
+   "id": "dining",
+   "level": "ground",
+   "rect": [
+    2.35,
+    4.66,
+    6.0,
+    9.04
+   ],
+   "use": "the dining and sitting room: where they live"
+  },
+  {
+   "id": "office",
+   "level": "ground",
+   "rect": [
+    0.1,
+    6.285,
+    2.25,
+    9.04
+   ],
+   "use": "the little back room: his desk"
+  },
+  {
+   "id": "kitchen",
+   "level": "ground",
+   "rect": [
+    1.82,
+    9.24,
+    6.0,
+    12.09
+   ],
+   "use": "the kitchen: the range, the table, the back door"
+  },
+  {
+   "id": "pantry",
+   "level": "ground",
+   "rect": [
+    0.1,
+    9.24,
+    1.72,
+    12.09
+   ],
+   "use": "the pantry"
+  },
+  {
+   "id": "upper_hall",
+   "level": "upper",
+   "rect": [
+    0.1,
+    0.1,
+    2.25,
+    7.4
+   ],
+   "use": "the landing, a chair at the window over the door"
+  },
+  {
+   "id": "front_chamber",
+   "level": "upper",
+   "rect": [
+    2.35,
+    0.1,
+    6.0,
+    6.185
+   ],
+   "use": "their bedroom"
+  },
+  {
+   "id": "back_chamber",
+   "level": "upper",
+   "rect": [
+    2.35,
+    6.285,
+    6.0,
+    9.04
+   ],
+   "use": "the spare chamber, kept for their son"
+  },
+  {
+   "id": "sewing",
+   "level": "upper",
+   "rect": [
+    0.1,
+    7.5,
+    2.25,
+    9.04
+   ],
+   "use": "the little room over his desk: her sewing"
+  }
+ ],
+ "use_points": [
+  {
+   "id": "answer",
+   "use": "stand",
+   "who": "wife",
+   "at": [
+    0.65,
+    0.6,
+    1.4
+   ],
+   "look": [
+    0.7,
+    0.0
+   ]
+  },
+  {
+   "id": "call",
+   "use": "talk",
+   "who": "anyone",
+   "at": [
+    3.1,
+    0.6,
+    2.0
+   ],
+   "look": [
+    5.0,
+    2.4
+   ]
+  },
+  {
+   "id": "supper",
+   "use": "eat",
+   "who": "husband",
+   "at": [
+    3.2,
+    0.6,
+    6.9
+   ],
+   "look": [
+    4.1,
+    6.8
+   ]
+  },
+  {
+   "id": "papers",
+   "use": "work",
+   "who": "husband",
+   "at": [
+    1.3,
+    0.6,
+    7.7
+   ],
+   "look": [
+    0.4,
+    7.7
+   ]
+  },
+  {
+   "id": "cook",
+   "use": "work",
+   "who": "wife",
+   "at": [
+    3.6,
+    0.6,
+    10.59
+   ],
+   "look": [
+    3.6,
+    9.24
+   ]
+  },
+  {
+   "id": "shelves",
+   "use": "work",
+   "who": "wife",
+   "at": [
+    0.9,
+    0.6,
+    10.1
+   ],
+   "look": [
+    0.2,
+    10.1
+   ]
+  },
+  {
+   "id": "window",
+   "use": "stand",
+   "who": "wife",
+   "at": [
+    0.7,
+    3.6,
+    1.0
+   ],
+   "look": [
+    0.7,
+    0.0
+   ]
+  },
+  {
+   "id": "sew",
+   "use": "work",
+   "who": "wife",
+   "at": [
+    1.2,
+    3.6,
+    8.2
+   ],
+   "look": [
+    0.1,
+    8.1
+   ]
+  },
+  {
+   "id": "dress",
+   "use": "stand",
+   "who": "wife",
+   "at": [
+    3.2,
+    3.6,
+    3.4
+   ],
+   "look": [
+    4.5,
+    3.4
+   ]
+  },
+  {
+   "id": "spare",
+   "use": "stand",
+   "who": "wife",
+   "at": [
+    3.4,
+    3.6,
+    7.6
+   ],
+   "look": [
+    4.6,
+    7.6
+   ]
+  }
+ ],
+ "lamps": {
+  "kit": [
+   {
+    "room": "hall",
+    "kit": "reflector_lamp",
+    "wall": "hall",
+    "level": "ground",
+    "at": 1.3,
+    "height": 1.7,
+    "energy": 0.9,
+    "reach": 5.0,
+    "lit": [
+     17,
+     22
+    ],
+    "side": "-"
+   },
+   {
+    "room": "dining",
+    "kit": "reflector_lamp",
+    "wall": "hall",
+    "level": "ground",
+    "at": 7.4,
+    "height": 1.7,
+    "energy": 0.9,
+    "reach": 5.0,
+    "lit": [
+     17,
+     22
+    ],
+    "side": "+",
+    "shadows": true
+   },
+   {
+    "room": "kitchen",
+    "kit": "reflector_lamp",
+    "wall": "pantry",
+    "level": "ground",
+    "at": 0.7,
+    "height": 1.7,
+    "energy": 0.9,
+    "reach": 5.0,
+    "lit": [
+     5,
+     7
+    ],
+    "side": "+"
+   },
+   {
+    "room": "front_chamber",
+    "kit": "reflector_lamp",
+    "wall": "upper_hall",
+    "level": "upper",
+    "at": 1.4,
+    "height": 1.7,
+    "energy": 0.9,
+    "reach": 5.0,
+    "lit": [
+     21,
+     22
+    ],
+    "side": "+"
+   }
+  ]
+ },
+ "dressing": {
+  "_doc": "a few of the kit's pieces so a room can be read; the real set list is the plan's",
+  "batches": {
+   "B1": [
+    {
+     "id": "lace_f",
+     "kit": "drapes_tied_narrow",
+     "at": [
+      4.2,
+      0.0,
+      0.13
+     ],
+     "facing": 0
+    },
+    {
+     "id": "settee",
+     "kit": "settee",
+     "at": [
+      5.6,
+      0.0,
+      3.4
+     ],
+     "facing": 270
+    },
+    {
+     "id": "table_p",
+     "kit": "table",
+     "at": [
+      4.2,
+      0.0,
+      0.95
+     ],
+     "facing": 0
+    },
+    {
+     "id": "lamp_p",
+     "kit": "oil_lamp",
+     "on": "table_p",
+     "at": [
+      4.2,
+      0.0,
+      0.95
+     ],
+     "facing": 0,
+     "light": 0.3,
+     "energy": 1.2,
+     "reach": 5.0,
+     "lit": [
+      17,
+      22
+     ]
+    },
+    {
+     "id": "stove",
+     "kit": "box_stove",
+     "at": [
+      3.75,
+      0.0,
+      3.6
+     ],
+     "facing": 180
+    },
+    {
+     "id": "table_d",
+     "kit": "table",
+     "at": [
+      4.1,
+      0.0,
+      6.7
+     ],
+     "facing": 90
+    },
+    {
+     "id": "ch1",
+     "kit": "chair",
+     "at": [
+      4.1,
+      0.0,
+      7.6
+     ],
+     "facing": 180
+    },
+    {
+     "id": "ch2",
+     "kit": "chair",
+     "at": [
+      4.1,
+      0.0,
+      5.8
+     ],
+     "facing": 0
+    },
+    {
+     "id": "range",
+     "kit": "cookstove",
+     "at": [
+      3.7,
+      0.0,
+      9.75
+     ],
+     "facing": 0
+    },
+    {
+     "id": "table_k",
+     "kit": "table",
+     "at": [
+      3.3,
+      0.0,
+      11.6
+     ],
+     "facing": 0
+    },
+    {
+     "id": "bed",
+     "kit": "iron_cot",
+     "at": [
+      5.2,
+      3.0,
+      3.2
+     ],
+     "facing": 270
+    },
+    {
+     "id": "bed2",
+     "kit": "iron_cot",
+     "at": [
+      4.9,
+      3.0,
+      7.6
+     ],
+     "facing": 270
+    },
+    {
+     "id": "desk",
+     "kit": "owner_desk",
+     "at": [
+      0.5,
+      0.0,
+      7.7
+     ],
+     "facing": 90
+    }
+   ]
+  },
+  "waiting": []
+ },
+ "materials": {
+  "wear": {
+   "use": 0.4,
+   "dings": 0.0,
+   "_why": "two years in it, two people, kept by a careful wife"
+  },
+  "_doc": "The doctor's painted grade: white clapboard, green trim, pale boards inside, oiled fir floors.",
+  "finishes": {
+   "exterior": {
+    "want": {
+     "entry": "painted_white_lap",
+     "age": "few"
+    },
+    "use": {
+     "entry": "common_pine_lap",
+     "age": "old",
+     "role": "wall"
+    },
+    "_why": "white lead on narrow clapboard, two years old (the approved sheet); C1 passes only old"
+   },
+   "trim": {
+    "want": {
+     "entry": "painted_green_trim",
+     "age": "few"
+    },
+    "use": {
+     "entry": "common_pine_lap",
+     "age": "old",
+     "role": "wall"
+    },
+    "_why": "bottle-green trim, corner boards, sash and doors"
+   },
+   "inside": {
+    "want": {
+     "entry": "painted_pale_tg",
+     "age": "few"
+    },
+    "use": {
+     "entry": "fine_walnut_tg",
+     "age": "few",
+     "role": "wall"
+    },
+    "_why": "pale painted beaded boards (cream in the office, grey-green in the surgery)"
+   },
+   "ceiling": {
+    "want": {
+     "entry": "painted_pale_tg",
+     "age": "few"
+    },
+    "use": {
+     "entry": "fine_walnut_tg",
+     "age": "few",
+     "role": "wall"
+    }
+   },
+   "floor": {
+    "want": {
+     "entry": "floor_fir_worn",
+     "age": "few",
+     "role": "floor"
+    },
+    "use": {
+     "entry": "fine_walnut_tg",
+     "age": "few",
+     "role": "floor"
+    },
+    "_why": "oiled fir and pine boards, worn on his ways (door to desk, the hall), dark by the walls (#825); never his furniture's wood"
+   },
+   "framing": {
+    "use": {
+     "entry": "rough_pine_batten",
+     "age": "few",
+     "role": "wall"
+    },
+    "_why": "rough-sawn timber where it shows: the loft's rafters and joists, the porch's frame, the roof boards' undersides"
+   },
+   "rough": {
+    "use": {
+     "entry": "rough_pine_batten",
+     "age": "few",
+     "role": "wall"
+    },
+    "_why": "the roof boards, the porch's and stoop's decks, steps, the fence, the ladder"
+   },
+   "kitchen": {
+    "want": {
+     "entry": "painted_white_wide",
+     "age": "few"
+    },
+    "use": {
+     "entry": "fine_walnut_tg",
+     "age": "few",
+     "role": "wall"
+    },
+    "_why": "the kitchen limewashed on wide plain boards, renewed each spring"
+   },
+   "oak": {
+    "use": {
+     "entry": "fine_walnut_tg",
+     "age": "few",
+     "role": "wall"
+    },
+    "_why": "the stair, varnished dark"
+   }
+  },
+  "surfaces": [
+   [
+    "/casing",
+    "trim"
+   ],
+   [
+    "/skirt",
+    "trim"
+   ],
+   [
+    "/window_",
+    "trim"
+   ],
+   [
+    "/siding/",
+    "exterior"
+   ],
+   [
+    "/corner_",
+    "trim"
+   ],
+   [
+    "/trim_",
+    "trim"
+   ],
+   [
+    "/transom_bar",
+    "trim"
+   ],
+   [
+    "roof/ridge_cap",
+    "trim"
+   ],
+   [
+    "front/door_",
+    "trim"
+   ],
+   [
+    "back/door_",
+    "trim"
+   ],
+   [
+    "yard/door_",
+    "trim"
+   ],
+   [
+    "lane/door_",
+    "trim"
+   ],
+   [
+    "lean_west/in_ground",
+    "kitchen"
+   ],
+   [
+    "lean_back/in_ground",
+    "kitchen"
+   ],
+   [
+    "lean_east/in_ground",
+    "kitchen"
+   ],
+   [
+    "pantry/",
+    "kitchen"
+   ],
+   [
+    "/in_ground/",
+    "inside"
+   ],
+   [
+    "/in_upper/",
+    "inside"
+   ],
+   [
+    "/m/board/",
+    "inside"
+   ],
+   [
+    "/p/board/",
+    "inside"
+   ],
+   [
+    "/m/casing",
+    "inside"
+   ],
+   [
+    "/p/casing",
+    "inside"
+   ],
+   [
+    "/door_",
+    "inside"
+   ],
+   [
+    "ceiling/",
+    "ceiling"
+   ],
+   [
+    "floor/ground/board",
+    "floor"
+   ],
+   [
+    "roof/board",
+    "rough"
+   ],
+   [
+    "stoop/",
+    "rough"
+   ],
+   [
+    "fence/",
+    "rough"
+   ],
+   [
+    "stair/main",
+    "oak"
+   ],
+   [
+    "gallery/",
+    "oak"
+   ],
+   [
+    "stair/",
+    "rough"
+   ],
+   [
+    "floor/rooms/board",
+    "floor"
+   ],
+   [
+    "floor/lean_to/board",
+    "floor"
+   ],
+   [
+    "floor/attic/board",
+    "rough"
+   ],
+   [
+    "lean_to/roof",
+    "rough"
+   ],
+   [
+    "side_porch/",
+    "rough"
+   ],
+   [
+    "porch/",
+    "rough"
+   ],
+   [
+    "west/door_",
+    "trim"
+   ],
+   [
+    "east/door_",
+    "trim"
+   ],
+   [
+    "lean_back/door_",
+    "trim"
+   ],
+   [
+    "lean_east/door_",
+    "trim"
+   ],
+   [
+    "lean_west/door_",
+    "trim"
+   ]
+  ],
+  "floor": "wood:int_floor",
+  "wall_boards": "int_boards",
+  "woodwork": "wood:int_timber",
+  "timber": "wood:int_timber",
+  "trim_outside": "painted_green",
+  "roof": "weathered_pine",
+  "rough": "framing",
+  "chimney": "stone",
+  "stone": {
+   "want": {
+    "entry": "rubble_stone",
+    "age": "few"
+   },
+   "inside_age": "few",
+   "dressed": true,
+   "_why": "the footing's rubble; the chimneys plastered in the rooms, as the doctor's"
+  }
+ },
+ "inside_finish": {
+  "_doc": "#826 (Sean's pick 3 on #821): the inside boards drawn at the width their paint was judged at ('judged': painted_pale_tg's 9 cm beaded boards, three to a 27 cm member, SpecBuilding.strips_mesh; the ceiling's too), and a plain 8 in skirting at the foot of every boarded wall (its top rounded), stopped at the door casings; skirting, casings and the windows' sashes and linings in the trim's finish (surfaces /skirt, /casing, /window_).",
+  "boards": "judged",
+  "skirting": 0.2,
+  "regions": [
+   {
+    "rect": [
+     0.1,
+     0.1,
+     6.0,
+     9.04
+    ],
+    "y": [
+     0.5499999999999999,
+     6.0
+    ],
+    "finish": "plaster_whitewash",
+    "_why": "the chimneys' breasts in the rooms"
+   }
+  ]
+ },
+ "light": {
+  "bounce": {
+   "rooms": false,
+   "fill": true
+  },
+  "fill": [
+   0.62,
+   0.6,
+   0.57
+  ],
+  "window_day": 9.0,
+  "day_fill": 0.25
+ },
+ "furniture": [],
+ "fixtures": [],
+ "sources": [
+  "README.md in this folder: each size's source.",
+  "USDA Wood Handbook (FPL-GTR-282), the spans by checks.gd's sizing."
+ ]
+}
