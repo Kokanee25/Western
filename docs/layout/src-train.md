@@ -157,3 +157,10 @@ model (`cut_model`, by `region`); its shell splits (an event, `boiler_split` met
 a tick (`_queue`); a part and its body pass through each other `APART_S`. Saved: a section's `cut`, a body's `lost`, a
 boiler's `with`, a wheel's `side` (`restore_lost`, `restore_piece`). RubbleSleep leaves the wreck's bodies to Jolt (#1399:
 it held the engine balanced on its nose); the soil resists a nose going in, never pulls it back out (`_soil_force`).
+
+**What the train costs far off** (#2160, saloon B at night, the train creeping in ~140 m away): `TrainView` keeps a car's
+place till its trucks move (`_place_of`: the tick's and the drawn one's) and its solids stand once the train has
+(`place_solids`, `_stood`); `Train.draw_step` (half a pixel at its nearest car, `ValleyRailway._check_far`) leaves it as drawn
+while no car's come that far; `TrackState.scan` looks at its cells in one box first (`_run_clear`) and at each only when something's
+in it; `TrainSound` holds its loops every other frame unless you're by the train (`Train.by_the_train`), its one-shots on
+their own frame always; `Trestle.carry` rests with the train off it. The sim's sums are the same to the bit.

@@ -40,6 +40,10 @@ var _told_ago := INF  # since "E: sit" was last said (s): not again within SIT_T
 ## "E: sit down" no oftener than this (s) (#773's playtest: it flashed five times walking past the chairs).
 const SIT_TOLD_GAP := 6.0
 var _near: KitProp
+## The chair the hint's for, as last looked for.
+var _here: KitProp
+var _here_t := 0
+const HERE_TICKS := 3
 var _stand_soon := false
 ## A scene wants you up (#2001: Cody let go of your chair with Earl down; E took up the glass before you,
 ## the next E stood you holding it, and near Earl E went to the glass again): E's tap stands you, a glass
@@ -175,7 +179,15 @@ func _physics_process(delta: float) -> void:
 		stand()
 	if chair != null and not seated():
 		_lost_chair()
-	var here := null if seated() else chair_here()
+	# (The key's hint, looked for every third tick, 0.05 s, #2160; E itself asks `chair_here` as it's pressed.)
+	_here_t -= 1
+	if seated():
+		_here = null
+		_here_t = 0
+	elif _here_t <= 0:
+		_here_t = HERE_TICKS
+		_here = chair_here()
+	var here: KitProp = _here if is_instance_valid(_here) else null
 	if here != _near:
 		_near = here
 		_told = false

@@ -44,6 +44,13 @@ static func stop(system: StringName, t0: int) -> void:
 		_sum[system] = int(_sum.get(system, 0)) + Time.get_ticks_usec() - t0
 
 
+## Only the frame counted, for a tool that reads the whole run's mean (perf_bench): `frame` works out every
+## system's own share of the frame, and BugRecorder's ring then sums them, ~0.2 ms a frame of the profiler's own
+## work, which the bench read as the game's "else" (#2160).
+static func tally() -> void:
+	_frames += 1
+
+
 ## Once a frame (the overlay): the frame's own costs into `frame_ms`/`frame_top_*`, and every
 ## `window` frames or `seconds` of wall clock, whichever comes first, the sums become `per_frame`
 ## (by frames alone, F3 at 3 fps showed nothing for 20 s). The clock only says when the readout

@@ -72,9 +72,9 @@ extends Resource
 ## nightly's `saloon_b` leg): the most its rows may read, ms at Sean's core, by the least of the bench's
 ## windows and this machine's speed (`machine_scale`). Not the budgets, and set for GitHub's runner, where the gate
 ## runs. `else_engine` is "else" and `engine` together, what "else" was before #2159, so nothing of ours can hide
-## in the engine's row: it read 2.61-3.05 and 1.80-2.35 as #2145 left it (2026-12-22); main before cost 1.2x the people and
-## 1.8x the "else" beside it. Another machine reads otherwise (#2145's container, probe 875 us: 4.9 and 4.0).
-@export var saloon_night_gate := {&"people": 3.6, &"else_engine": 3.2}
+## in the engine's row: it read 2.51-3.05 and 1.80-2.35 as #2145 left it, 2.28-3.07 and 1.36-2.11 after #2160 (three runs each,
+## 2026-12-22): 2.8 is the highest of those and a third. Before #2145 main cost 1.2x the people and 1.8x the "else". Another machine reads otherwise (#2145's container, probe 875 us: 4.9 and 4.0).
+@export var saloon_night_gate := {&"people": 3.6, &"else_engine": 2.8}
 
 static var _machine := 0.0
 
