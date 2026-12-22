@@ -1094,17 +1094,18 @@ func _physics_step(delta: float) -> void:
 
 
 ## Where his `n`th sidestep goes, off his way `along`: one side then the other, the third and fourth twice
-## as far; the other side if he can walk straight there and not to this one (#2158).
+## as far; the first of these he can walk straight to (#2158): that side, the other, and each again
+## with no step forward (close up to a table, any step forward is into it). None: that side anyway.
 func _sidestep(along: Vector3, n: int) -> Vector3:
 	var at := body.global_position
 	var side := Vector3(-along.z, 0.0, along.x) * (1.0 if n % 2 == 0 else -1.0) * 1.2 * (1.0 + floorf(n / 2.0))
-	var this := at + side + along * 0.3
-	var other := at - side + along * 0.3
+	var on := along * 0.3
 	var space := World.space(body)
 	var skip := FireFlight.exclude(body)
-	if not Waypoints._walkable(space, at, this, skip) and Waypoints._walkable(space, at, other, skip):
-		return other
-	return this
+	for to: Vector3 in [at + side + on, at - side + on, at + side, at - side]:
+		if Waypoints._walkable(space, at, to, skip):
+			return to
+	return at + side + on
 
 
 ## Far enough from his post to walk there by the town's places: over 1.5 m across, or a step up or down

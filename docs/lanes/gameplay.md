@@ -30,11 +30,11 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
   Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. The arrest (#1876), wounds (`WoundAid`), walk and carry.
   The screen against what's so (#2010-#2113: `test_no_justice_{screen_truth,screen_says,down_truth,out_cold,joe_door,nj_fixes}.gd`).
   Way lines are live (`Act.prompt_live`, `PlayerWounds.retext`); Joe walked out (`joe_out_step`), the ride waits `joe_wait_s`.
-  Playtest 6's fixes in (#2113): Joe out cold said, G waits a bound man behind you (`BOUND_REACH`), `fighting` need,
+  Since playtest 6 (#2113): G waits a bound man behind you (`BOUND_REACH`), `fighting` need,
   the jail lock on E (`jail.lock_needs_e`; tests set it false), a ride-in card (`doctor_sees_you`), faints 2 h (`FAINT_HOURS`).
   **The stand-off** (#1887, `standoff` data): with the badge Joe walks you in and calls Kett out; held (T's "Easy.", E by
   him, between them) the crew break it; let go, one shot at Kett (`CompanionBrain.fury`); no badge, "Creep in". PROPOSED.
-  Open: the doorway W-stick (not reproduced), Joe shot by you, a Kett leg ball's "down"; C8; words PROPOSED. After slice: Kett's
+  Open: the doorway W-stick, Joe shot by you, a Kett leg ball's "down"; C8; words PROPOSED. After slice: Kett's
   "they're dead, ain't they" (#2075), the brow line, kick flicker, wall kicks, stacked lines, Joe shooting downed men.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered.
@@ -57,7 +57,7 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
 - **The manners list** (#1274; `TownManners`): open: mud dormant in saloon B; row 10; a wreck counts only if the barkeep
   sees it. Answers fit the deed (#1677, `test_answers_fit.gd`).
 - **Cards** (#1294, #1483): open: no tells, no draws.
-- **The opening** (#1845, #1869; `SheriffOnRoad`): re-bake both valley bakes after any valley.json edit. Open: the
+- **The opening** (#1845, #1869; `SheriffOnRoad`): re-bake both valley bakes after a valley.json edit. Open: the
   doctor's on his round till noon; no horse rearing at the shot.
 - **Day 1's supply run** (#1850, #1944, #1970; `DayOne`, `config/day_one.json`, lines `docs/scripts/day_one.md`): the
   sheriff's ask, the foreman's man and the editor come up to you; Hollis, Hiram, the barber's bath; Z sat to 19:30.
@@ -93,19 +93,15 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
 - **Scenes that hold their cast** (#1050, `SceneHold`; LAYOUT "src/people"): not the hideout or the funeral.
 - **One cast between the acts** (#1526, `test_cast_holds.gd`): open: the dead aren't in the undertaker's; a save between
   days 1 and 2 loads the folk's own sheriff.
-- **The room walker** (#1849; `docs/walks/README.md`): `test_walk_rooms.gd` vs `config/walk_rooms.json` (remake with a room).
+- **The room walker** (#1849; `docs/walks/README.md`): `test_walk_rooms.gd` vs `config/walk_rooms.json`.
 - `test_valley` fails past 80% of `max_bodies` (#1327); a new world static is cleared in `GameReset.clear_world`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes floors after rooms, furniture or routines change.
 
 ## Open problems
-- **The mission critic** (#1853; `tools/pod_play.py`): ~$0.10 a run. Open: step 3's blind run (#1863); SECURE pods' uploads stall.
+- **The mission critic** (#1853; `tools/pod_play.py`): ~$0.10 a run. Open: step 3's blind run (#1863; `opening-6` died loading, cause unknown).
 - **The valley's people tests** (#925): odds by shifted starts (#1248); CI differs (#1094).
 - **The nightly** (#863): soaks, the continuity soak (#2078: no fire in the valley;
   tooth and nose wait on #2028), smoke legs, shuffled suite, saloon B's gates (#1667, #2145); red opens `nightly red`. Traps: `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
-- **The mission critic** (#1853; `tools/pod_play.py`): ~$0.10 a run. Open: step 3's blind run (#1863; `opening-6` died loading, cause unknown).
-- **The valley's people tests** (#925): odds by shifted starts (#1248); CI draws differently (#1094).
-- **The nightly** (#863, `nightly.yml`): soaks, the continuity soak (#2078: no fire in the valley;
-  tooth and nose wait on #2028), smoke legs, shuffled suite, saloon B's gate (#1667); red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
   (`step_shared`); Windows smoke unpacks with `7z` (#1815); soak "held" is `StructureMember.held_nodes()` (#924);
   a man who can't leave tries another way, then sits 90 s (`_leave_failed`, #924); a stuck line names what blocks him.
 - **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592) needs `PR_BOT_TOKEN`, not set (#2014).
