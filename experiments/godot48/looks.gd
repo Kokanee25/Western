@@ -86,6 +86,7 @@ func _run() -> void:
 			await _stand_at(_building.to_global(stand))
 		# off, on, and off again: what the second off differs by is the view's own noise.
 		_say("staged %s" % v[0])
+		paused = true  # (the man, the horses: the pair's the same moment)
 		for way: Array in ways:
 			ProjectSettings.set_setting(CS + "enabled", way[1])
 			for i in 8:
@@ -108,6 +109,7 @@ func _run() -> void:
 					Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0]
 			line += " draws %.0f" % Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 			print(line)
+		paused = false
 	print("RESULT ", region.memory_line("end"))
 	quit()
 
