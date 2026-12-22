@@ -65,8 +65,8 @@ const ROOM_FILL := {"colour": Color(0.62, 0.6, 0.57), "night": 0.07, "day": 0.32
 ## (#2127) A catchlight: a light only his eyes see (Layers.VIS_EYES), at the light's low source (the door,
 ## the bar's lamp, the reflector), so his eyes catch it as the source would show in them; never his skin.
 const CATCH := {"door": "door", "bar_lamp": "bar_lamp", "talk_fill": "fill"}
-const CATCH_ENERGY := 0.25
-const CATCH_SPECULAR := 6.0
+## Its strength there, as the game's own catchlight (EyeCatch) would find it: x its tuning's gain.
+const CATCH_STRENGTH := 1.4
 ## Where each lamp is, from his feet (he faces -Z; +X his right), and which of saloon B's kit it is.
 ## The hung lamp a metre over his head and a little in front (his brim shades his eyes from it); the bar's
 ## lamp on the bar's top in front of him and a little under a metre to his right, low; the reflector lamp on the wall 2.5 m
@@ -101,6 +101,8 @@ var runs: Array = []   # [[name, {dial: value}]]
 ## --no-glow: the environment's glow off (lavapipe only: there a MetaHuman material gives a non-finite
 ## light the glow spreads over his face; the GPU form keeps the game's glow). Said in index.json.
 var no_glow := false
+## --settle=0.25: that share of the settling frames (lavapipe, iterating only: a judged run keeps them all).
+var settle := 1.0
 
 var HB: GDScript
 var _vp: SubViewport
@@ -114,6 +116,7 @@ var _lamps := {}       # name -> OilLamp
 var _source_energy := {}
 var _man: Node3D
 var _index := []
+var _shapes := {}       # face shape -> weight, held on him this run (`shape.<name>`)
 
 
 func _initialize() -> void:
@@ -131,6 +134,8 @@ func _initialize() -> void:
 			hats = Array(a.substr(7).split(",", false))
 		elif a == "--no-glow":
 			no_glow = true
+		elif a.begins_with("--settle="):
+			settle = clampf(float(a.substr(9)), 0.05, 1.0)
 		elif a.begins_with("--turn="):
 			turn = float(a.substr(7))
 		elif a.begins_with("--runs="):
@@ -190,7 +195,7 @@ func _run() -> void:
 					print("face_lab: wrote %s (%s)" % [path, _index[-1].state])
 		_put_back(before)
 	var meta := {"build": build, "size": [size.x, size.y], "runs": runs.map(func(r: Array) -> Dictionary: return {"name": r[0], "dials": r[1]}),
-			"hats": hats, "lights": lights, "framings": framings, "turn": turn, "shots": _index,
+			"hats": hats, "lights": lights, "framings": framings, "turn": turn, "settle": settle, "shots": _index,
 			"fsr": int(_vp.scaling_3d_mode) == Viewport.SCALING_3D_MODE_FSR2, "no_glow": no_glow,
 			"renderer": RenderingServer.get_video_adapter_name()}
 	FileAccess.open(out + "/index.json", FileAccess.WRITE).store_string(JSON.stringify(meta, " "))
@@ -330,15 +335,9 @@ func _make_room() -> Node3D:
 	room.add_child(probe)
 	_probe = probe
 	# The catchlight: only his eyes see it (moved to each light's low source in _light).
-	var c := OmniLight3D.new()
-	c.name = "Catchlight"
-	c.light_cull_mask = Layers.VIS_EYES
-	c.light_energy = CATCH_ENERGY
-	c.light_specular = CATCH_SPECULAR
-	c.omni_range = 8.0
-	c.shadow_enabled = true
+	var c: OmniLight3D = load("res://src/bodies/eye_catch.gd").make()
 	c.visible = false
-	room.add_child(c)
+	_world.add_child(c)   # (the street has one too)
 	_catch = c
 	var bar := MeshInstance3D.new()
 	var barm := BoxMesh.new()
@@ -455,10 +454,6 @@ func _light(l: String, dials: Dictionary) -> void:
 	_probe.set_meta(&"day_ambient", ROOM_FILL.day * fill)
 	# The catchlight at this light's low source, if it has one.
 	var src: String = CATCH.get(l, "")
-	_catch.visible = room and src != ""
-	if _catch.visible:
-		_catch.global_position = _sources.door.global_position if src == "door" else (_lamps[src] as Node3D).global_position + Vector3(0, 0.22, 0)
-		_catch.light_color = DOOR.colour if src == "door" else Color(1.0, 0.74, 0.48)
 	# His front to the sun (SUN_OFF from it), else to the bar's front.
 	var front := Vector3.FORWARD
 	if not room:
@@ -492,14 +487,29 @@ func _light(l: String, dials: Dictionary) -> void:
 		_sources.bounce.light_energy = float(_source_energy.bounce) * float(dials.get("source.bounce", 1.0))
 	if no_glow:
 		load("res://src/debug/look_preset.gd").set_value(self, "env.glow_enabled", false)
-	for i in SETTLE_LIGHT:
+	for i in ceili(SETTLE_LIGHT * settle):
 		await process_frame
 	if dials.has("source.sun"):
 		_sources.sun.light_energy *= float(dials["source.sun"])
-	if dials.has("source.catch"):
-		_catch.light_energy = CATCH_ENERGY * float(dials["source.catch"])
-	else:
-		_catch.light_energy = CATCH_ENERGY
+	if not room:
+		src = "sky"
+	_catch.visible = false
+	if src != "":
+		# (The street's as EyeCatch gives the open sky: low ahead of him, a little to one side.)
+		var tn: Resource = load("res://config/face_life.tres")
+		var EC: GDScript = load("res://src/bodies/eye_catch.gd")
+		var eyes := _eyes_mid()
+		var ahead := front.rotated(Vector3.UP, deg_to_rad(-turn))
+		var at: Vector3 = eyes + ahead.rotated(Vector3.UP, deg_to_rad(25.0)) * 10.0 + Vector3.UP * 3.0
+		var colour: Color = tn.catch_sky_colour
+		var strength: float = tn.catch_sky if src == "sky" else CATCH_STRENGTH
+		if src == "door":
+			at = _sources.door.global_position
+			colour = DOOR.colour
+		elif src != "sky":
+			at = _lamps[src].light_position()
+			colour = _lamps[src].colour
+		EC.place(_catch, eyes, at, ahead, colour, strength * float(dials.get("source.catch", 1.0)), tn)
 
 
 var _gains := {}
@@ -532,7 +542,7 @@ func _shoot(l: String, f: String) -> void:
 	_cam.global_position = at
 	_cam.look_at(aim, Vector3.UP)
 	_cam.fov = float(fr[1]) if float(fr[1]) > 0.0 else float(root.get_node(^"Settings").fov)
-	for i in SETTLE_SHOT:
+	for i in ceili(SETTLE_SHOT * settle):
 		await process_frame
 	while Engine.get_frames_drawn() % JITTER_PHASE != 0:
 		await process_frame
@@ -577,6 +587,11 @@ func _build_man(id: StringName) -> void:
 		await physics_frame
 	_man.call(&"_apply_pose", 0.0, true)
 	_man.process_mode = Node.PROCESS_MODE_DISABLED
+	for m: MeshInstance3D in _man.find_children("*", "MeshInstance3D", true, false):
+		for shape: String in _shapes:
+			var at := m.find_blend_shape_by_name(StringName(shape)) if m.mesh else -1
+			if at >= 0:
+				m.set_blend_shape_value(at, _shapes[shape])
 	print("face_lab: %s as %s (%s)" % [id, _man.get(&"body_model"), ", ".join((_man.get(&"skin_meshes") as Dictionary).keys())])
 
 
@@ -645,6 +660,9 @@ func _set_dials(dials: Dictionary) -> Dictionary:
 				push_error("face_lab: no look address " + k.substr(5))
 		elif k.begins_with("source.") or k.begins_with("lamp."):
 			continue
+		elif k.begins_with("shape."):
+			before[k] = 0.0
+			_shapes[k.substr(6)] = v   # laid on him as he's built (_build_man)
 		elif k.begins_with("sss."):
 			# Godot's own screen-space subsurface pass (#2127): its quality (0-3) and scale, the
 			# project's settings, set on the RenderingServer for this run.
@@ -666,6 +684,8 @@ func _put_back(before: Dictionary) -> void:
 	for k: String in before:
 		if k == "mh":
 			HB.mh_studio_materials = before[k]
+		elif k.begins_with("shape."):
+			_shapes.erase(k.substr(6))
 		elif k.begins_with("look."):
 			load("res://src/debug/look_preset.gd").set_value(self, k.substr(5), before[k])
 		elif k.begins_with("sss."):

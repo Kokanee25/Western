@@ -65,13 +65,17 @@ In the room (#2127, Sean: the night sky's blue had lit his shadowed face violet)
 probe as a building's (FalseFrontBuilding's, in DayCycle's group: saloon B's fill colour, 0.07 by night,
 0.32 by day), so the sky's ambient never reaches in; the walls are solid, the doorway the only opening. A
 **catchlight** at the light's low source (the door, the bar's lamp, the reflector) lights only his eyes
-(`Layers.VIS_EYES`, on a MetaHuman's eye meshes alone): at 200x its energy his skin doesn't change.
+(`Layers.VIS_EYES`, on a MetaHuman's eye meshes alone): at 200x its energy his skin doesn't change. It is the game's own
+(`EyeCatch`, #2127 step 2; outdoors at the sky in front of him).
 
-`--lights=`, `--framings=`, `--hats=on,off`, `--turn=DEG` (his turn from the camera), `--size=WxH`.
+`--lights=`, `--framings=`, `--hats=on,off`, `--turn=DEG` (his turn from the camera), `--size=WxH`;
+`--settle=0.12` (`run`, iterating only: that share of the settling frames, in `index.json`); `--cast=claude/studio-X`
+(`gpu`: the Studio branch the pod lays him in from, for a build not yet on its main).
 
 ## Dials (`--runs="NAME:dial=v,dial=v;NAME2:..."`)
 
-Each run builds him afresh with its dials, and puts them back after: `mh_eye.<k>`, `mh_skin.<k>`,
+Each run builds him afresh with its dials, and puts them back after: `mh_eye.<k>` (`mh_eye.wet=0`: his eyes
+before step 2), `shape.<name>` (a face shape held: `blink_l`, `look_left`), `mh_skin.<k>`,
 `mh_groom_density|soften|edge.<shape>` (HumanBody's), `mh=0` (the Studio's materials off),
 `look.<address>` (any LookPreset address), `source.<name>` (a source's energy x: `overhead`, `bar_lamp`,
 `fill`, `bounce`, `sun`, `door`, `room` the room's fill, `catch` the catchlight), `sss.quality|scale|depth_scale`
