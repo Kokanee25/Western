@@ -42,6 +42,11 @@ blink; eyes open), the clock held, the clouds held, each lamp's flicker held at 
 the same frames at the same step of FSR2's jitter. Two runs with no dials: `diff.txt` reads 0 at noon and
 under 0.05 mean under the lamp on lavapipe.
 
+**The light his face gets back** (#2127 step 3) is the game's own `FaceLight`, stepped by the lab for each framing
+(`index.json` says how strong and from where); the stages are solid so its lines find the bar, the floor and the
+ground, and the doorway counts as a window. The exposure and lamp shading stay as they were when Sean judged the
+keys (a roof would open the game's eye by day: `real.exposure_indoor`, `ssao_light_indoor` held off).
+
 ## Framings and lights
 
 | Framing | Camera |
@@ -56,6 +61,7 @@ under 0.05 mean under the lamp on lavapipe.
 | `overhead` | 21:30 | saloon B's hung lamp a metre over his head: not by default; under a hat it lights only what faces up past the brim (nose tip, cheekbones' tops), as it would |
 | `bar_lamp` | 21:30 | and a lamp standing on the bar, under a metre to his right (#2138) |
 | `talk_fill` | 21:30 | and a reflector lamp on the wall behind you (#2138's fill; not by default: too weak to lift a brim's shadow) |
+| `back_lamp` | 21:30 | the bar's lamp and a reflector lamp on the wall behind him: what a rim comes from (#2127 step 3) |
 | `bounce` | 21:30 | and the floor's bounce, as RoomLight places one |
 | `door` | 18:00 | **the judging key**: late-day light through a doorway in his left wall, 45° off his front, at his eye height (under the brim); the street bright beyond it; the lamps out (#2127) |
 | `noon` | 12:00 | the sun and sky, turned 20° off his front |
@@ -75,7 +81,7 @@ probe as a building's (FalseFrontBuilding's, in DayCycle's group: saloon B's fil
 ## Dials (`--runs="NAME:dial=v,dial=v;NAME2:..."`)
 
 Each run builds him afresh with its dials, and puts them back after: `mh_eye.<k>` (`mh_eye.wet=0`: his eyes
-before step 2), `shape.<name>` (a face shape held: `blink_l`, `look_left`), `mh_skin.<k>`,
+before step 2), `face=0` (no fill or rim), `face.<k>` (its numbers, `config/face_life.tres`: `face.fill_gain`), `shape.<name>` (a face shape held: `blink_l`, `look_left`), `mh_skin.<k>`,
 `mh_groom_density|soften|edge.<shape>` (HumanBody's), `mh=0` (the Studio's materials off),
 `look.<address>` (any LookPreset address), `source.<name>` (a source's energy x: `overhead`, `bar_lamp`,
 `fill`, `bounce`, `sun`, `door`, `room` the room's fill, `catch` the catchlight), `sss.quality|scale|depth_scale`

@@ -24,6 +24,7 @@ const EVENTS_KEPT := 300
 
 var _actions: Array[StringName] = []
 var _strength := PackedFloat32Array()
+var _any_down := true  # (an action was down when last looked: its letting go is still to note)
 var _start_tick := 0
 ## [tick, action index, strength] whenever an action changes.
 var _inputs: Array = []
@@ -82,11 +83,17 @@ func _exit_tree() -> void:
 
 func _physics_process(_delta: float) -> void:
 	var tick := Engine.get_physics_frames() - _start_tick
-	for i in _actions.size():
-		var s := snappedf(Input.get_action_strength(_actions[i]), 0.01)
-		if s != _strength[i]:
-			_strength[i] = s
-			_inputs.append([tick, i, s])
+	# (Nothing down and nothing let go since: every action's still 0, none asked, #2160.)
+	var any := Input.is_anything_pressed()
+	if any or _any_down:
+		_any_down = false
+		for i in _actions.size():
+			var s := snappedf(Input.get_action_strength(_actions[i]), 0.01)
+			if s != 0.0:
+				_any_down = true
+			if s != _strength[i]:
+				_strength[i] = s
+				_inputs.append([tick, i, s])
 	if _look_acc != Vector2.ZERO:
 		_looks.append([tick, snappedf(_look_acc.x, 0.001), snappedf(_look_acc.y, 0.001)])
 		_look_acc = Vector2.ZERO

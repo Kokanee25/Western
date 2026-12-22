@@ -31,6 +31,12 @@ const SKIP_SHADERS := {
 	"res://src/render/far_land.gdshader": "the valley's far land (RealSky): in the valley's world from its load",
 	"res://src/render/texel_grid_blocks.gdshader": "the blocks look's woods: the world's from the load when it's in force",
 	"res://src/structures/member_holes_blocks.gdshader": "the blocks look's holes: the members kind draws PixelArt.hole_material on the look in force",
+	"res://src/try/weather/bolt.gdshader": "try weather's (#1825): made as its switch goes on (WeatherSky._ready, WeatherWash, WeatherCreek); off, none of it's there",
+	"res://src/try/weather/dust.gdshader": "try weather's: as its bolt",
+	"res://src/try/weather/flood.gdshader": "try weather's: as its bolt",
+	"res://src/try/weather/grit.gdshader": "try weather's: as its bolt",
+	"res://src/try/weather/linen.gdshader": "try weather's: as its bolt",
+	"res://src/try/weather/rain.gdshader": "try weather's: as its bolt",
 	"res://src/render/real_sky.gdshader": "the sky: drawn from the first frame",
 	"res://src/render/cloud_layer.gdshader": "the sky's clouds: drawn from the first frame",
 	"res://src/render/depth_mosaic.gdshader": "a screen pass, drawn every frame",
@@ -65,6 +71,7 @@ const EFFECT_SOURCES := {
 	"res://src/render/sun_shafts.gd": "SunShafts.shaft_mesh with its shaft shader; a mote emitter as _build_motes makes it",
 	"res://src/art/floor_dust.gd": "in the rooms from the load (CPU particles: no particle shader)",
 	"res://src/structures/false_front_building.gd": "its haze is in the world from the load; fog by the fog pass",
+	"res://src/try/weather/weather_sky.gd": "WeatherSky._ready makes its rain, grit and dust as the switch goes on; off, none of it's there",
 	"res://src/structures/spec_building.gd": "its haze is in the world from the load; fog by the fog pass",
 }
 ## What the test looks for: a script making these makes an effect that needs its own shader or

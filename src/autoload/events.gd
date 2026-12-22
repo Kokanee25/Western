@@ -51,6 +51,9 @@ signal scorched(person: Node, amount: float)
 ## A charge went off: where, and how big (kg TNT as it hits: one on the ground counts 1.8 times its
 ## own, Blast.effective_kg).
 signal exploded(at: Vector3, kg: float)
+## Lightning has struck `at` (`try weather`, #1825): `info` {event, hours, what ("roof", "tree", "ground"), id (the
+## structure's), h, seen}. The fire's hook: nothing takes it up till fire's in the valley (#1129).
+signal lightning_struck(at: Vector3, info: Dictionary)
 ## The ground over `area` (world xz) was dug or laid on (Ground.take/put): what stands or rests
 ## there looks again at what's under it.
 signal ground_changed(area: Rect2)

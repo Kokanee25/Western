@@ -1,0 +1,398 @@
+{
+ "_doc": "Each layout on its lot (site metres: x east from the lot's west line, z back from Main Street's front line). make_spec.py's.",
+ "lot": [
+  26.4,
+  22.0,
+  38.1
+ ],
+ "a": {
+  "title": "A. The drive-through",
+  "buildings": [
+   {
+    "spec": "livery_a",
+    "at": [
+     8.0,
+     0.0
+    ],
+    "turn": 0
+   }
+  ],
+  "corral": {
+   "at": [
+    18.6,
+    7.0
+   ],
+   "size": [
+    7.6,
+    24.0
+   ],
+   "gate_at": 2.4
+  },
+  "fences": [
+   {
+    "from": [
+     0.1,
+     0.3
+    ],
+    "to": [
+     2.2,
+     0.3
+    ]
+   },
+   {
+    "from": [
+     6.4,
+     0.3
+    ],
+    "to": [
+     7.9,
+     0.3
+    ]
+   },
+   {
+    "from": [
+     17.9,
+     0.3
+    ],
+    "to": [
+     26.2,
+     0.3
+    ]
+   },
+   {
+    "from": [
+     26.2,
+     0.3
+    ],
+    "to": [
+     26.2,
+     7.0
+    ]
+   }
+  ],
+  "troughs": [
+   [
+    21.6,
+    5.6
+   ]
+  ],
+  "rigs": [
+   [
+    "buckboard",
+    5.9,
+    17.2,
+    90
+   ]
+  ],
+  "horses": [
+   [
+    20.4,
+    12.0,
+    30
+   ],
+   [
+    23.6,
+    17.0,
+    200
+   ],
+   [
+    22.0,
+    24.0,
+    100
+   ]
+  ],
+  "stall_horses": [
+   [
+    "livery_a",
+    "west",
+    1
+   ],
+   [
+    "livery_a",
+    "west",
+    4
+   ],
+   [
+    "livery_a",
+    "west",
+    6
+   ],
+   [
+    "livery_a",
+    "east",
+    0
+   ],
+   [
+    "livery_a",
+    "east",
+    3
+   ]
+  ],
+  "men": [
+   [
+    12.9,
+    -1.5
+   ]
+  ]
+ },
+ "b": {
+  "title": "B. Broadside on the corner",
+  "buildings": [
+   {
+    "spec": "livery_b",
+    "at": [
+     26.2,
+     0.1
+    ],
+    "turn": -90
+   }
+  ],
+  "corral": {
+   "at": [
+    10.0,
+    14.5
+   ],
+   "size": [
+    16.0,
+    20.0
+   ],
+   "gate_at": 2.4
+  },
+  "fences": [
+   {
+    "from": [
+     0.3,
+     9.9
+    ],
+    "to": [
+     0.3,
+     34.5
+    ]
+   }
+  ],
+  "troughs": [
+   [
+    14.0,
+    12.6
+   ]
+  ],
+  "rigs": [
+   [
+    "buckboard",
+    5.2,
+    13.2,
+    0
+   ],
+   [
+    "freight_wagon",
+    5.2,
+    18.5,
+    0
+   ]
+  ],
+  "horses": [
+   [
+    14.0,
+    20.0,
+    30
+   ],
+   [
+    18.6,
+    24.0,
+    200
+   ],
+   [
+    22.0,
+    18.0,
+    100
+   ]
+  ],
+  "stall_horses": [
+   [
+    "livery_b",
+    "west_a",
+    1
+   ],
+   [
+    "livery_b",
+    "west_a",
+    4
+   ],
+   [
+    "livery_b",
+    "west_b",
+    2
+   ],
+   [
+    "livery_b",
+    "east_a",
+    0
+   ],
+   [
+    "livery_b",
+    "east_b",
+    2
+   ]
+  ],
+  "men": [
+   [
+    12.0,
+    -1.5
+   ]
+  ],
+  "wall_sign": {
+   "at": [
+    18.9,
+    -0.02
+   ],
+   "y": [
+    3.1,
+    3.95
+   ],
+   "text": "LIVERY"
+  }
+ },
+ "c": {
+  "title": "C. The wagon yard",
+  "buildings": [
+   {
+    "spec": "livery_c_house",
+    "at": [
+     20.2,
+     0.0
+    ],
+    "turn": 0
+   },
+   {
+    "spec": "livery_c_barn",
+    "at": [
+     21.0,
+     14.6
+    ],
+    "turn": -90
+   }
+  ],
+  "corral": {
+   "at": [
+    6.0,
+    23.2
+   ],
+   "size": [
+    20.0,
+    12.0
+   ],
+   "gate_at": 2.4
+  },
+  "fences": [
+   {
+    "from": [
+     0.2,
+     0.2
+    ],
+    "to": [
+     10.6,
+     0.2
+    ]
+   },
+   {
+    "from": [
+     15.2,
+     0.2
+    ],
+    "to": [
+     20.1,
+     0.2
+    ]
+   },
+   {
+    "from": [
+     0.2,
+     0.2
+    ],
+    "to": [
+     0.2,
+     22.0
+    ]
+   },
+   {
+    "from": [
+     26.2,
+     7.5
+    ],
+    "to": [
+     26.2,
+     22.0
+    ]
+   }
+  ],
+  "gate": {
+   "at": [
+    12.9,
+    0.2
+   ],
+   "width": 4.4,
+   "height": 4.2,
+   "text": "LIVERY"
+  },
+  "troughs": [
+   [
+    8.0,
+    6.0
+   ]
+  ],
+  "rigs": [
+   [
+    "freight_wagon",
+    4.2,
+    4.6,
+    20
+   ],
+   [
+    "buckboard",
+    17.2,
+    5.6,
+    -70
+   ]
+  ],
+  "horses": [
+   [
+    12.0,
+    27.0,
+    30
+   ],
+   [
+    18.0,
+    30.0,
+    200
+   ]
+  ],
+  "stall_horses": [
+   [
+    "livery_c_barn",
+    "shed",
+    1
+   ],
+   [
+    "livery_c_barn",
+    "shed",
+    3
+   ],
+   [
+    "livery_c_barn",
+    "shed",
+    4
+   ],
+   [
+    "livery_c_barn",
+    "shed",
+    6
+   ]
+  ],
+  "men": [
+   [
+    12.9,
+    -1.5
+   ]
+  ]
+ }
+}
