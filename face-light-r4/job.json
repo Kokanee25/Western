@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-22T15:39:22+00:00",
+ "month_spend_before": 29.65070318773087,
+ "month_cap": 44.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "487",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/51089890520",
+ "branch": "claude/admiring-mccarthy-vvkf63",
+ "request": "requests/render/face-light-r4.txt",
+ "sha": "91ab505956134392d1b615e39f001ba738f029d9",
+ "published": "2026-12-22T15:39:29+00:00"
+}
