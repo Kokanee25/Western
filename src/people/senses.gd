@@ -19,6 +19,9 @@ signal heard(at: Vector3, kind: StringName, who: Node)
 signal lost(who: Node3D)
 
 const TICK := 0.12
+## A slowed man's looks come no further apart than a man's who ticks every this many ticks (the far band's 4),
+## however seldom he ticks (PeopleTick's `idle_every`, #2145).
+const OFTEN := 4
 ## Half-angles of the view (degrees): sharp ahead, peripheral out to the side.
 const FOVEA := 35.0
 const PERIPHERAL := 100.0
@@ -78,7 +81,7 @@ func _physics_step(delta: float) -> void:
 	_clock += delta
 	# A far man (PeopleTick's bands) looks round as many times less often as he's ticked, each look
 	# taking in the time since the last; nearer again, he looks within a near man's while.
-	var every := body.tick_every if body != null else 1
+	var every := mini(body.tick_every, OFTEN) if body != null else 1
 	var cut := _t - TICK * every
 	if cut > 0.0:
 		_t -= cut

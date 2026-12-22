@@ -802,6 +802,10 @@ func _on_ejected(_chamber_state: int) -> void:
 func _animate(delta: float) -> void:
 	_draw = move_toward(_draw, 1.0 if drawn else 0.0, delta / tuning.draw_time)
 	visible = _draw > 0.02
+	if _put_by(delta) and not state.gate_open:
+		_since_shot += delta
+		_animate_camera(delta, tuning.aim_fov)
+		return
 	# Shut, it stays turned to the gate till the hands have changed over (RETURN_AT).
 	var pose := Pose.LOADING if state.gate_open or _load_k > RETURN_AT else (Pose.AIM if aiming else Pose.HIP)
 	# Handing the gun over (either way) it travels with the hands, not ahead of them.

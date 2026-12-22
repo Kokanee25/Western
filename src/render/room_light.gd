@@ -74,6 +74,10 @@ var _lamps := {}
 ## taken on at the next refresh, once they've built their probe.
 var _arrived: Array[FalseFrontBuilding] = []
 var _since := 0.0
+## A lamp may be waiting to cast its rays (Lamp.dirty): else no tick looks through them all.
+var _any_dirty := false
+## The sun was up at the last frame: its coming or going is every room's turn at once.
+var _sun_was_up := false
 ## Mean colour of each wood's texture (look or wood -> Color).
 static var _albedo := {}
 
@@ -151,6 +155,14 @@ class Room:
 	## Its members broken since the last physics tick (B3): the lamps that saw one re-cast, once a tick.
 	var broke := {}
 	var haze_extra := 0.0
+	## Time since its last turn (s; `_process` gives each room every third frame).
+	var owed := 0.0
+	## Something just happened in it (a shot's smoke): its turn is the next frame, whichever it is.
+	var now := false
+	## Its windows' reaches still to cast (`_daylight_step`: an opening new, moved or turned), and its
+	## sun patches known dark (`_sun_light`: no sun up, each one off).
+	var reach_due := true
+	var sun_dark := false
 	var haze_base := -1.0
 	var haze_written := -1.0
 	var colour_was := Color()
@@ -210,17 +222,38 @@ func _process(delta: float) -> void:
 		_since = 0.0
 		_refresh()
 	var clock := get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
-	for b: FalseFrontBuilding in _live_rooms():
-		var r: Room = _rooms[b]
+	var up := _sun_up(clock)
+	var turned := up != _sun_was_up
+	_sun_was_up = up
+	var n := Engine.get_process_frames()
+	var purged := false
+	for key: Variant in _rooms.keys():
+		if not is_instance_valid(key):
+			_rooms.erase(key)
+			continue
+		var r: Room = _rooms[key]
 		for pool: Pool in r.pools.values():
-			if pool.merge_due and _lamps_ready(r, pool):
+			if not pool.merge_due:
+				continue
+			if not purged:
+				purged = true
+				_live_rooms()  # (the freed lamps dropped; else they wait for the refresh: 0.2 ms a frame of looking, #2145)
+			if _lamps_ready(r, pool):
 				_merge(r, pool)
+		# Each room's light a third of the frames, in turn, as its lamps' flicker (OilLamp.FLICKER_FRAMES).
+		r.owed += delta
+		n += 1
+		if n % OilLamp.FLICKER_FRAMES != 0 and not r.now and not turned:
+			continue
+		r.now = false
+		var dt := r.owed
+		r.owed = 0.0
 		_flicker(r)
 		_fill(r, clock)
 		_openings_light(r, clock)
 		if r.daylight:
 			_sun_light(r, clock)
-		_haze(r, delta)
+		_haze(r, dt)
 	Prof.stop(&"room_light", t)
 
 
@@ -230,13 +263,18 @@ func _physics_process(delta: float) -> void:
 	var t := Prof.start()
 	_recast_broken()
 	var budget := tune().lamps_per_tick
-	for key: Variant in _lamps.keys():
-		if budget <= 0:
-			break
-		var l: Lamp = _lamps[key]
-		if l.dirty and is_instance_valid(key) and is_instance_valid(l.room):
-			_cast(key as OilLamp, l)
-			budget -= 1
+	if _any_dirty:
+		_any_dirty = false
+		for key: Variant in _lamps.keys():
+			var l: Lamp = _lamps[key]
+			if not l.dirty:
+				continue
+			if budget <= 0:
+				_any_dirty = true
+				break
+			if is_instance_valid(key) and is_instance_valid(l.room):
+				_cast(key as OilLamp, l)
+				budget -= 1
 	var rays := tune().hole_rays_per_tick
 	for r: Room in _rooms.values():
 		if not is_instance_valid(r.building):
@@ -415,6 +453,7 @@ func _refresh() -> void:
 			l.range_ = light.omni_range
 			l.falloff = light.omni_attenuation
 			l.dirty = shines and l.room != null
+			_any_dirty = _any_dirty or l.dirty
 			if not l.dirty:
 				l.hits.clear()
 			_merge_due(was, was_pool)
@@ -700,8 +739,8 @@ static func char_of(collider: Object) -> float:
 
 
 ## The mean albedo (linear) of a surface `sound` charred `amount` as the char overlay draws it
-## (src/fire/char.gdshaderinc's char_look: a square chars once the amount passes its lead, brown, then
-## dark brown, then black, over the sound wood), averaged over the squares' leads (spread evenly).
+## (src/fire/char.gdshaderinc's char_look: a place chars once the amount passes its lead, scorched brown, then
+## black, over the sound wood), averaged over the places' leads (spread evenly).
 const CHAR_BROWN := Color(0.22, 0.12, 0.06)
 const CHAR_BLACK := Color(0.04, 0.032, 0.03)
 const CHAR_STEPS := 32
@@ -711,15 +750,8 @@ static func charred_albedo(sound: Color, amount: float) -> Color:
 	var sum := Color(0, 0, 0, 0)
 	for i in CHAR_STEPS:
 		var lead := (float(i) + 0.5) / float(CHAR_STEPS)
-		var depth := clampf((amount * 1.3 - (1.0 - lead)) * 3.0, 0.0, 1.0)
-		if depth <= 0.001:
-			sum += sound
-		elif depth < 0.34:
-			sum += CHAR_BROWN
-		elif depth < 0.67:
-			sum += CHAR_BROWN.lerp(CHAR_BLACK, 0.6)
-		else:
-			sum += CHAR_BLACK
+		var depth := clampf((amount * 1.3 - (1.0 - lead)) * 2.2, 0.0, 1.0)
+		sum += sound.lerp(CHAR_BROWN.lerp(CHAR_BLACK, smoothstep(0.1, 0.7, depth)), smoothstep(0.0, 0.55, depth))
 	var c := sum / float(CHAR_STEPS)
 	return Color(c.r, c.g, c.b)
 
@@ -1269,6 +1301,7 @@ func _place_opening(r: Room, o: Dictionary) -> void:
 	s.transform = Transform3D(Basis.looking_at(dir, Vector3.UP), at)
 	o["shaped"] = false
 	o.erase("reach")
+	r.reach_due = true
 
 
 ## A wall in the building's own space: where along it starts, which way along, which way in.
@@ -1359,7 +1392,9 @@ func _daylight_step(r: Room) -> void:
 	if space == null or not b.is_inside_tree():
 		return
 	var tn := tune()
-	for o: Dictionary in r.openings:
+	var due: Array = r.openings if r.reach_due else []
+	r.reach_due = false  # (each cast below; `_place_opening` asks again)
+	for o: Dictionary in due:
 		if o.kind == &"hole" or o.has("reach") or o.get("night", false) or not is_instance_valid(o.spot):
 			continue
 		var s := o.spot as SpotLight3D
@@ -1450,9 +1485,17 @@ func _sun_patch(r: Room, o: Dictionary, l: Vector3, space: PhysicsDirectSpaceSta
 	o["patch_new"] = true
 
 
+static func _sun_up(clock: DayCycle) -> bool:
+	return clock != null and clock.sun != null and clock.sun.visible and clock.sun.light_energy > 0.0
+
+
 ## Each window's sun-patch light to the sun now.
 func _sun_light(r: Room, clock: DayCycle) -> void:
 	var sun := clock.sun if clock else null
+	var up := _sun_up(clock)
+	if not up and r.sun_dark:
+		return  # (night: every patch off already)
+	r.sun_dark = not up
 	var tn := tune()
 	for o: Dictionary in r.openings:
 		var patch: Dictionary = o.get("patch", {})
@@ -1476,8 +1519,8 @@ func _sun_light(r: Room, clock: DayCycle) -> void:
 		if o.get("patch_new", false):
 			o["patch_new"] = false
 			var nrm: Vector3 = patch.normal
-			var up := Vector3.UP if absf(nrm.y) < 0.9 else Vector3.FORWARD
-			s.global_transform = Transform3D(Basis.looking_at(nrm, up), (patch.pos as Vector3) + nrm * tn.sun_patch_offset)
+			var above := Vector3.UP if absf(nrm.y) < 0.9 else Vector3.FORWARD
+			s.global_transform = Transform3D(Basis.looking_at(nrm, above), (patch.pos as Vector3) + nrm * tn.sun_patch_offset)
 			s.spot_angle = tn.sun_patch_spread
 			s.spot_range = tn.sun_patch_reach
 			s.spot_attenuation = tn.sun_patch_attenuation
@@ -1537,6 +1580,7 @@ func _recast_broken() -> void:
 			for c: Variant in l.touches:
 				if r.broke.has(c):
 					l.dirty = true
+					_any_dirty = true
 					_merge_due(r.building, l.pool)
 					break
 		r.broke.clear()
@@ -1646,6 +1690,7 @@ func _add_haze(at: Vector3, amount: float) -> void:
 	if b and _rooms.has(b):
 		var r: Room = _rooms[b]
 		r.haze_extra = minf(r.haze_extra + amount, tune().haze_max)
+		r.now = true
 
 
 func _haze(r: Room, delta: float) -> void:
