@@ -4,7 +4,7 @@ Written by `tools/props/building_plan.py first_house` from `tools/props/building
 
 ## The building
 
-- **Keeper:** PROPOSED, Sean picks on the sheet: Horace Whitlow, cashier of the bank, and Cordelia, his wife (people.json: their home is `houses_s`)
+- **Keeper:** Horace Whitlow, cashier of the bank, and Cordelia, his wife (Sean, #2199; people.json: their home is `houses_s`)
 - **Trade:** a home, lived in day and night. **He:** up at 6:30, breakfast 7, to the bank 8:30, home to dinner 12-1, home for good at 5, supper 6, bed at 10. **She:** the range lit at 6, her house till 10, the store till 11:30, dinner at noon, calls and the Ladies' Aid 2-4 (at home the first Tuesday: Hadley to tea), supper, bed at 10. **Monday** washing, **Tuesday** ironing, **Saturday** the spare room aired and baths by the range, **Sunday** church 10-12
 - **Grade:** comfortable, not rich: sound carpentry, white lead paint, store fittings; the walnut is what they brought
 - **Built / now:** 1880, the first house finished on the south row (the lot west of it is still going up) / 1882
@@ -17,9 +17,9 @@ Written by `tools/props/building_plan.py first_house` from `tools/props/building
 - Not found in any source read, so not ordered: a kitchen dresser (the safe does its work), a bureau's height, a wood box and ash pail (the hod and a pail stand in), the size of a photograph's easel, a wash bench's size (the kit's plank bench).
 - Carpet, paper and oilcloth are the material library's, not props: ingrain in the parlour and bedroom, oilcloth in the hall and kitchen, paper in the parlour and dining room only.
 
-**Canon** (fixed): P27: everyone has a home. V2: homes stand south of Main Street toward the creek. CANON names nobody's house in town: whose this is, is open.
+**Canon** (fixed): P27: everyone has a home. V2: homes stand south of Main Street toward the creek. Whose it is: the Whitlows' (Sean, 2026-12-22, #2199; CANON.md gets its line in the building step).
 
-**Proposed, not canon** (CANON: never build on one; the plan uses them only where they change no fact): The Whitlows (people.json, #1434, names #1438): "a white frame house with a picket fence and a pump, the first of the south row"; "the sideboard stands on a block". Why them: it is the home the story can use. The Baron has bought the bank over Horace's head and wants a list of every note on ground that touches the creek; the list is in this house. Cordelia reads his letters at night. A cashier's house is a way into a bank: at Northampton in 1876 the robbers took the cashier in his own bedroom [moffett1897]. The other family: the Pratts, Jonas the wagonwright (49) and his daughter Addie (19), who works at the hotel and heard the girl behind the locked door. She wants "a house that doesn't smell of either boiled beef or hub grease". The same house, poorer: no parlour suite, his tools in the lean-to; their cards now put them behind the wagon shop, and would change. The bank's second keys in his strongbox: a proposal for the bank missions, Sean's to keep or strike.
+**Proposed, not canon** (CANON: never build on one; the plan uses them only where they change no fact): The Whitlows (people.json, #1434, names #1438): "a white frame house with a picket fence and a pump, the first of the south row"; "the sideboard stands on a block". Why them: it is the home the story can use. The Baron has bought the bank over Horace's head and wants a list of every note on ground that touches the creek; the list is in this house. Cordelia reads his letters at night. A cashier's house is a way into a bank: at Northampton in 1876 the robbers took the cashier in his own bedroom [moffett1897]. Next door (Sean, #2199): the long front is the Pratts', Jonas the wagonwright (49) and his daughter Addie (19), who works at the hotel and heard the girl behind the locked door. She wants "a house that doesn't smell of either boiled beef or hub grease". Edwin Lathrop, the bank's clerk, boards with them. The cottage is the Lusks'. Their cards change in the building step. The bank's second keys in his strongbox: a proposal for the bank missions, Sean's to keep or strike.
 
 ## The rooms
 
@@ -290,7 +290,7 @@ the pump, the woodpile, the wash bench and line, the garden, and the privy by th
 
 **The stair, ten o'clock:** from the front door looking up: the candle going round the well, the balusters' shadows swinging along the wall.
 
-## Quirks: small faults and habits (#2048; PROPOSED, for Sean to pick)
+## Quirks: small faults and habits (#2048; Sean picked all six, 2026-12-22, #2199)
 
 Each is systemic (a thing in the world with a rule, never a one-off script), proposed from the building's age, grade and keeper. Any line in one is said through `Speech.say` with its `needs` and its tier (#2056); none is written into the town's lines until Sean picks it.
 

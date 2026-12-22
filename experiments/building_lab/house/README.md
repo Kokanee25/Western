@@ -1,8 +1,9 @@
 # The first house in town (#2190): three layouts, and the south row's house types
 
 Main Street's south side, x 72-128, is `houses_s` in `config/valley.json`: houses with gardens, none built. This is the
-first. **Nothing here is in the valley yet:** Sean picks a layout, a family and the quirks on the sheet; the picked
-spec then moves to `config/buildings/` and gets its lot.
+first. **Nothing here is in the valley yet.** Sean took all three (2026-12-22, #2199): the
+Whitlows in A, the Pratts with Edwin Lathrop boarding in B, the Lusks in C, all six quirks, the package sent. Building them
+is #2204.
 
 **Files:** `make_spec.py` writes `specs/house_{a,b,c}.json` (edit that, never the JSON) · `draw.py` draws `sheet/plans.png`
 (plans and sections) · `render_lab.gd` draws the street fronts on a plain stage (`sheet/fronts.jpg`,
@@ -12,7 +13,7 @@ all three · the set list, light and quirks: `docs/briefs/buildings/first_house-
 
 ## Whose it is
 
-CANON names nobody's house in town, so it's Sean's pick (names are proposals, #1438):
+CANON named nobody's house in town, so Sean picked (above). What was put to him (names are proposals, #1438):
 
 1. **The Whitlows** (recommended): Horace, the bank's cashier, and Cordelia. `docs/story/people.json` already puts them
    here: "a white frame house with a picket fence and a pump, the first of the south row". The Baron has bought the bank

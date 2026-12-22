@@ -28,7 +28,8 @@ the front-left corner, +z into the building, as the specs' `rect`s):
   energy, reach, shadows, lit}], props [{id, kit, job, size_cm, material, finish, wear, qty, at|place, facing,
   class, members [{id, grain, material}], breaks, seen_from, source [..], note}]}],
   lighting {..notes the audit adds}, sources {key: {title, date, url, what}},
-  quirks [{name, room, what, who, meets, lines [..], fixed}] (#2048: three to six, optional).
+  quirks [{name, room, what, who, meets, lines [..], fixed}] (#2048: three to six, optional),
+  quirks_picked "what Sean picked and where (#N)" (optional: the plan's heading says so instead of PROPOSED).
 A prop's `kit` names the kit file it is (existing) or will be (new): `status` is worked out, never written; `part`
 instead names a game part that isn't a kit file (a street's HitchingRail, WaterTrough, Horse; #2150). `coming` "#N":
 ChatGPT has made it for another building and issue N brings it into the kit, so it's on this plan and in none of its
@@ -414,7 +415,7 @@ def render_plan(plan, kits, spec):
                 L.append("")
     # Quirks (#2048): the building's small faults and habits, for Sean to pick
     if plan.get("quirks"):
-        L.append("## Quirks: small faults and habits (#2048; PROPOSED, for Sean to pick)")
+        L.append("## Quirks: small faults and habits (#2048; %s)" % plan.get("quirks_picked", "PROPOSED, for Sean to pick"))
         L.append("")
         L.append("Each is systemic (a thing in the world with a rule, never a one-off script), proposed from the building's age, "
                  "grade and keeper. Any line in one is said through `Speech.say` with its `needs` and its tier (#2056); none is "
