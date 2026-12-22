@@ -1,0 +1,87 @@
+pod: 0s packages
+pod: 15s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4000, 560.35.03, 16376 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-eglcore.so.560.35.03
+libnvidia-encode.so.1
+libnvidia-fbc.so.1
+libnvidia-glcore.so.560.35.03
+libnvidia-glsi.so.560.35.03
+libnvidia-glvkspirv.so.560.35.03
+libnvidia-gpucomp.so.560.35.03
+libnvidia-ml.so.1
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.560.35.03
+libnvidia-pkcs11.so.560.35.03
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.560.35.03
+libnvidia-tls.so.560.35.03
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4206872 (1.3.280)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 560.35.03
+	apiVersion         = 4206872 (1.3.280)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 560.35.03
+## cpu
+40
+model name	: Intel(R) Xeon(R) CPU E5-2650 v3 @ 2.30GHz
+pod: 16s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 18s screen :42 up
+pod: 18s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 28s the request
+> @start --size=1280x720 --fps=30 --movie=/job/out/frames/f.png --game-args=--world=valley  (152.5 s)
+game up (pid 833, port 8737)
+> time 21.5  (295.5 s)
+{"clock": "21:30", "cmd": "time 21.5", "ok": true, "t": 0.1}
+> drink bar  (4.3 s)
+{"at_bar": true, "cmd": "drink bar", "drunk": false, "gut": 0.0, "holding": "", "last": "", "litres": 0.0, "nerve": 1.0, "ok": true, "order": {}, "purse": 340, "raise": 0.0, "settle": 1.0, "sips": 0, "sway": 1.0, "t": 0.2, "units": 0.0}
+> wait 3  (148.9 s)
+{"cmd": "wait 3", "ok": true, "t": 3.23}
+> drink buy whiskey  (2.2 s)
+{"cents": 15, "cmd": "drink buy whiskey", "drunk": false, "gut": 0.0, "holding": "", "kind": "whiskey", "last": "ordered", "line": "There you go. Fifteen cents.", "litres": 0.0, "nerve": 1.0, "ok": true, "order": {"cents": 15, "kind": "whiskey", "line": "There you go. Fifteen cents.", "ok": true, "t": 3.3, "why": ""}, "purse": 325, "raise": 0.0, "settle": 1.0, "sips": 0, "sway": 1.0, "t": 3.35, "units": 0.0, "why": ""}
+> wait 6  (137.7 s)
+{"cmd": "wait 6", "ok": true, "t": 9.4}
+> drink take  (2.1 s)
+{"cmd": "drink take", "drunk": false, "gut": 0.0, "holding": "shot_glass", "last": "took", "litres": 0.044, "nerve": 1.0, "ok": true, "order": {"cents": 15, "kind": "whiskey", "line": "There you go. Fifteen cents.", "ok": true, "t": 3.3, "why": ""}, "purse": 325, "raise": 0.0, "settle": 1.0, "sips": 0, "sway": 1.0, "t": 9.52, "took": true, "units": 0.0}
+> wait 2  (42.7 s)
+{"cmd": "wait 2", "ok": true, "t": 11.57}
+> camera 17.04 2.75 -15.25 19.15 2.79 -15.25 12  (1.4 s)
+{"at": [17.04, 2.75, -15.25], "camera": "free", "cmd": "camera 17.04 2.75 -15.25 19.15 2.79 -15.25 12", "looking": [1.0, 0.02, 0.0], "ok": true, "t": 11.63}
+> wait 5  (116.1 s)
+{"cmd": "wait 5", "ok": true, "t": 16.7}
+> drink buy whiskey  (2.3 s)
+{"cents": 15, "cmd": "drink buy whiskey", "drunk": false, "gut": 0.0, "holding": "shot_glass", "kind": "whiskey", "last": "ordered", "line": "Fifteen cents, and it's the good stuff. Near enough.", "litres": 0.044, "nerve": 1.0, "ok": true, "order": {"cents": 15, "kind": "whiskey", "line": "Fifteen cents, and it's the good stuff. Near enough.", "ok": true, "t": 16.77, "why": ""}, "purse": 310, "raise": 0.0, "settle": 1.0, "sips": 0, "sway": 1.0, "t": 16.82, "units": 0.0, "why": ""}
+> wait 14  (303.1 s)
+{"cmd": "wait 14", "ok": true, "t": 30.87}
+> camera player  (1.5 s)
+{"camera": "player", "cmd": "camera player", "ok": true, "t": 30.93}
+> wait 1  (22.1 s)
+{"cmd": "wait 1", "ok": true, "t": 32.0}
+> @stop  (10.4 s)
+{"cmd": "quit", "ok": true, "t": 32.07}
+> @encode /job/out/frames /job/out/film.mp4 30  (41.8 s)
+{"encoded": "/job/out/film.mp4", "ok": true, "error": ""}
+> @still /job/out/frames 0 /job/out/film_first.jpg  (0.1 s)
+{"still": "/job/out/film_first.jpg", "ok": true}
+pod: 1313s done (0)
