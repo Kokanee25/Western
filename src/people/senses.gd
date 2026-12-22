@@ -259,6 +259,8 @@ func _look(dt: float) -> void:
 	var fwd := facing()
 	var space := World.space(body)
 	var far := SightLight.tune().range_day + 2.0
+	if SightLight.air_m < INF and SightLight.open_sky(body):
+		far = minf(far, SightLight.air_m)  # (`try weather`: out in the dust himself)
 	var day := _light()
 	_looks += 1
 	_dt_sum += dt

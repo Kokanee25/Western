@@ -37,6 +37,7 @@ const HELP := {
 	"building_point": "building_point ID X Y Z -> a point in a spec building's own space (its id contains ID) in the world's (for `camera`)",
 	"wear_gain": "wear_gain G D S -> the wear layers 4-6 drawn this strong on every building (grime, damp, soot; #1556)",
 	"wear_debug": "wear_debug N -> the buildings' wear layers in false colour (0 off, 1 all, 2 feet, 3 by a wall, 4 damp, 5 soot, 6 openings, 7 dust, 8 bands, 9 use; #1631)",
+	"weather": "weather [storm|dust|clear|strike|flash] [in=H] [hours=H] [hard=0..1] [m=M] -> the weather (`try weather` on, #1825): bring a storm or a dust storm on (breaking `in` game hours from now, minus: under way), take what's planned away, a stroke on the town now, or a flash `m` metres off toward the peaks; answers what the sky's doing, the ford, the strikes and what's planned",
 	"try": "try [NAME on|off] -> a try-out switch (Try, #2091: fps, doorkick, walks; ChatGPT's system in the game's place); answers every switch",
 	"library": "library on|off -> people moved by the library clips (Settings.library_motion, LibraryMotion; issue #529); answers what each man near is on",
 	"clock": "clock SCALE|on|off -> time runs at SCALE (1 = 45 min a day), or stops",
@@ -1010,6 +1011,30 @@ func _cmd_try(a: Array) -> Dictionary:
 		return {"error": "no such switch: %s (%s)" % [a[0], ", ".join(Try.SWITCHES.keys())]}
 	await _physics_frames(2)
 	return {"try": Try.state()}
+
+
+func _cmd_weather(a: Array) -> Dictionary:
+	var w := TryWeather.current
+	if w == null:
+		return {"error": "no weather here: `try weather on`, in the valley"}
+	var o := {"in": 0.0, "hours": 0.0, "hard": 1.0, "m": 700.0}
+	for s: Variant in a.slice(1):
+		var kv := String(s).split("=")
+		if kv.size() == 2 and o.has(kv[0]):
+			o[kv[0]] = float(kv[1])
+	match String(a[0]) if a.size() > 0 else "":
+		"storm":
+			w.force(WeatherPlan.STORM, o["in"], o.hours, o.hard)
+		"dust":
+			w.force(WeatherPlan.DUST, o["in"], o.hours, o.hard)
+		"clear":
+			w.clear()
+		"strike":
+			w._strike("asked", w.strikes.size(), w.hours, false)
+		"flash":
+			w.throw(w.ears() + w.peaks() * float(o.m), true)
+	await _physics_frames(8)
+	return {"weather": w.report()}
 
 
 func _cmd_library(a: Array) -> Dictionary:

@@ -59,6 +59,10 @@ var _reins: MeshInstance3D
 var _rein_mesh: ImmediateMesh
 var _bits: Array[Vector3] = []  # the bit's rings at rest, model space
 var _head_bone := -1
+## A start at a loud noise (`shy`): seconds in, how hard, which way he goes.
+var _shy_t := -1.0
+var _shy_hard := 0.0
+var _shy_side := 1.0
 
 static var _materials := {}
 static var _info := {}
@@ -227,14 +231,76 @@ func _process(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
 	if cam != null and cam.global_position.distance_squared_to(global_position) > FAR * FAR:
 		step = POSE_STEP_FAR
+	if _shy_t >= 0.0 and step == POSE_STEP:
+		step = 0.0  # (starting, he's posed each frame)
 	if _pose_clock < step:
 		return
 	var t := Prof.start()
 	animation.advance(_pose_clock)
+	if _shy_t >= 0.0:
+		_shy_pose(_pose_clock)
 	_pose_clock = 0.0
 	if tied and _reins != null:
 		_draw_reins()
 	Prof.stop(&"horses", t)
+
+
+## He starts at a noise from `from` (thunder, `try weather`; `hard` 0..1): head flung up and round from it, ears
+## back, his weight back on his haunches and a foot or two of ground given, then slowly down again. Tied, he
+## goes only as far as his reins let him.
+func shy(hard: float, from: Vector3) -> void:
+	if skeleton == null or hard <= 0.0 or (_shy_t >= 0.0 and _shy_t < 0.8):
+		return
+	_shy_t = 0.0
+	_shy_hard = clampf(hard, 0.0, 1.0)
+	_shy_side = 1.0 if to_local(from).z < 0.0 else -1.0
+
+
+const SHY_S := 3.2
+
+
+## The start over the idle's pose: each bone turned about the horse's own side or up axis.
+func _shy_pose(delta: float) -> void:
+	_shy_t += delta
+	if _shy_t >= SHY_S:
+		_shy_t = -1.0
+		skeleton.reset_bone_poses()
+		animation.advance(0.0)
+		return
+	# Up in a sixth of a second, held, then down over two; the feet quick at first.
+	var up := smoothstep(0.0, 0.16, _shy_t) * (1.0 - smoothstep(0.9, SHY_S, _shy_t)) * _shy_hard
+	var jig := sin(_shy_t * 17.0) * exp(-_shy_t * 2.4) * _shy_hard
+	var back := up * 0.16
+	var body := skeleton.find_bone("body")
+	skeleton.set_bone_pose_position(body, skeleton.get_bone_pose_position(body)
+			+ skeleton.get_bone_global_pose(skeleton.get_bone_parent(body)).basis.inverse() * (_sk_xf.basis.inverse()
+			* Vector3(back, -0.05 * up, 0.07 * up * _shy_side)))
+	_turn("body", Vector3.BACK, -0.07 * up)
+	for b: String in ["neck1", "neck2", "neck3"]:
+		_turn(b, Vector3.BACK, -0.17 * up)
+		_turn(b, Vector3.UP, 0.10 * up * _shy_side)
+	_turn("head", Vector3.BACK, -0.10 * up + 0.05 * jig)
+	_turn("ear.L", Vector3.BACK, -0.6 * up)
+	_turn("ear.R", Vector3.BACK, -0.6 * up)
+	# A foreleg lifted and put down, then the other.
+	var l := maxf(jig, 0.0)
+	var r := maxf(-jig, 0.0)
+	_turn("upperarm.L", Vector3.BACK, 0.35 * l)
+	_turn("forearm.L", Vector3.BACK, -0.75 * l)
+	_turn("upperarm.R", Vector3.BACK, 0.35 * r)
+	_turn("forearm.R", Vector3.BACK, -0.75 * r)
+	_turn("tail1", Vector3.BACK, 0.35 * up)
+
+
+## `bone` turned by `a` about `axis` (the horse's space) where it is now.
+func _turn(bone: String, axis: Vector3, a: float) -> void:
+	var i := skeleton.find_bone(bone)
+	if i < 0 or absf(a) < 0.0005:
+		return
+	var parent := skeleton.get_bone_parent(i)
+	var g := _sk_xf.basis.orthonormalized() * (skeleton.get_bone_global_pose(parent).basis.orthonormalized() if parent >= 0 else Basis())
+	var q := (g.inverse() * Basis(axis, a) * g).get_rotation_quaternion()
+	skeleton.set_bone_pose_rotation(i, q * skeleton.get_bone_pose_rotation(i))
 
 
 ## Tie him to a rail: his reins from the bit to `point` (global).
