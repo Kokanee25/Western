@@ -243,7 +243,43 @@ func test_8_the_test_key() -> void:
 	check(w.plan.events.is_empty() and not w.creek.closed(), "then clear")
 
 
-func test_9_the_frame() -> void:
+func test_9_the_washing() -> void:
+	var w: TryWeather = await _on()
+	w.clear()
+	var wash := w.town.wash
+	await _to(9, 12.0)
+	w.now.wet = 0.0
+	await physics_frames(60)
+	check_eq(wash.up, WeatherWash.PIECES.size(), "a dry noon: the washing's out")
+	# A storm on its way: she goes over to it and takes it in a piece at a time.
+	w.force(WeatherPlan.STORM, 0.2, 2.0, 1.0)
+	var wife := valley.folk._person(WeatherWash.WHO)
+	var b := valley.folk.block_now(wife, valley.folk.hour())
+	check_eq(str(b.get("at", "")), WeatherWash.SPOT, "with a storm coming she goes to the line")
+	var body: HumanBody = valley.folk.people.get(WeatherWash.WHO)
+	for i in 40:
+		if body != null and is_instance_valid(body):
+			break
+		await physics_frames(15)
+		body = valley.folk.people.get(WeatherWash.WHO)
+	if check(body != null, "and comes out for it"):
+		var had := wash.up
+		body.global_position = wash._at(4.8, 6.3)
+		await physics_frames(int(WeatherWash.PIECE_S * 60.0) + 40)
+		check(wash.up < had and wash.up > 0, "a piece at a time (%d of %d left)" % [wash.up, had])
+	# The clock put on into a storm at night, as a sleep does: it isn't still out there.
+	w.clear()
+	await _to(10, 12.0)
+	await physics_frames(60)
+	check(wash.up > 0, "the next day it's out again")
+	await _to(10, 21.2)
+	w.force(WeatherPlan.STORM, -0.5, 3.0, 1.0)
+	await physics_frames(60)
+	check(w.town.bad() and wash.up == 0, "a storm at night after a jump of the clock: it's in (%d out)" % wash.up)
+	w.clear()
+
+
+func test_a_the_frame() -> void:
 	var w: TryWeather = await _on()
 	w.force(WeatherPlan.STORM, -0.4, 2.0, 1.0)
 	await physics_frames(30)

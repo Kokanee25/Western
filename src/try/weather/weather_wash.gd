@@ -153,7 +153,10 @@ func _physics_process(delta: float) -> void:
 	var day := WeatherPlan.day_of(w.hours)
 	var out := hour >= OUT.x and hour < OUT.y and _in_on != day and not coming() and not w.town.bad() and float(w.now.wet) < 0.2
 	# (Hung or taken in at the ends of the day: out of your sight, or not yet.)
-	if (out and up == 0 or not out and up > 0 and not coming() and not w.town.bad()) and not f.seen_man_at(here):
+	# Past her hours it's in, whatever the weather: a clock that jumped into a storm at night (a sleep) skipped her
+	# taking it in.
+	var past := hour < OUT.x or hour >= OUT.y
+	if (out and up == 0 or not out and up > 0 and (past or not coming() and not w.town.bad())) and not f.seen_man_at(here):
 		show_up(PIECES.size() if out else 0)
 
 

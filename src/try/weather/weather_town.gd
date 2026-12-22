@@ -93,8 +93,8 @@ func bad() -> bool:
 ## His block `b` (his day's own), or what he does instead while the weather's on him.
 func shelter(p: Dictionary, b: Dictionary) -> Dictionary:
 	if b.is_empty() or not b.has("at") or not bad():
-		if wash != null and not bad() and b.has("at"):
-			return wash.block(p, b)
+		if wash != null and not bad() and not b.is_empty():
+			return wash.block(p, b)  # (from her dinner or the counter too)
 		return b
 	var pid := StringName(p.id)
 	var f := folk()
