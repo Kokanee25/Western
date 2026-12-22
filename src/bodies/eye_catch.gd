@@ -66,10 +66,12 @@ static func place(l: OmniLight3D, eyes: Vector3, at: Vector3, front: Vector3, co
 	if not l.visible:
 		return
 	l.global_position = eyes + way(eyes, at, front, tn.catch_rise_max) * STAND_OFF
-	l.light_color = colour
 	# (at his eyes: the engine's window over its short reach taken back out)
-	l.light_energy = minf(strength, tn.catch_most) * tn.catch_gain / RoomLight.omni_window(STAND_OFF, REACH)
-	l.light_specular = tn.catch_specular
+	var energy := minf(strength, tn.catch_most) * tn.catch_gain / RoomLight.omni_window(STAND_OFF, REACH)
+	if not (is_equal_approx(l.light_energy, energy) and l.light_color.is_equal_approx(colour) and is_equal_approx(l.light_specular, tn.catch_specular)):   # (sent only when it changes)
+		l.light_color = colour
+		l.light_energy = energy
+		l.light_specular = tn.catch_specular
 
 
 ## From his eyes to `at`, brought down to `rise_max` degrees over level (up under a brim nothing shows).
