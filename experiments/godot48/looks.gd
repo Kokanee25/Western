@@ -22,8 +22,8 @@ const LOOKS := [
 	# Main Street in the sun, and a man's boots in it on saloon B's boardwalk (0.95). The sun gets to the walk
 	# only at its east end, from three to half past four, and never to the floor under the trestles.
 	["street", 16.0, "saloon", Vector3(34.0, 1.7, -11.0), Vector3(-40.0, 3.0, -8.0), 62.0, ""],
-	["boots", 16.0, "saloon", Vector3(10.4, 1.7, -2.9), Vector3(12.1, 1.05, -1.7), 38.0, Vector3(12.0, 0.95, -1.7)],
-	["man", 16.0, "saloon", Vector3(8.7, 1.9, -3.2), Vector3(12.0, 1.75, -1.7), 42.0, Vector3(12.0, 0.95, -1.7)],
+	["boots", 16.0, "saloon", Vector3(10.4, 1.7, -2.9), Vector3(12.1, 1.05, -1.6), 38.0, Vector3(12.05, 0.95, -1.6)],
+	["man", 16.0, "saloon", Vector3(8.7, 1.9, -3.2), Vector3(12.0, 1.75, -1.7), 42.0, Vector3(12.05, 0.95, -1.6)],
 	# Glasses and a bottle on saloon B's bar (its top 2.045), by day and by lamp.
 	["bar_day", 14.0, "saloon", Vector3(3.7, 2.55, 7.2), Vector3(2.6, 2.08, 8.75), 40.0, ""],
 	["bar_night", 21.5, "saloon", Vector3(3.7, 2.55, 7.2), Vector3(2.6, 2.08, 8.75), 40.0, ""],
@@ -160,6 +160,13 @@ func _stand_at(at: Vector3) -> void:
 	man_dist = flat.length()
 	_drawn(false)
 	await _stand_man()
+	# (The ray for what's under him can slip between two of the walk's boards.)
+	if absf(_man.global_position.y - at.y) > 0.1:
+		_say("he stood %.2f m off the walk: put on it" % (_man.global_position.y - at.y))
+		_man.global_position.y = at.y
+		for i in 60:
+			await physics_frame
+		_say("now %.2f m off it" % (_man.global_position.y - at.y))
 	_drawn(true)
 	_cam.global_transform = cam
 	_cam.fov = fov
