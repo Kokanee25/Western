@@ -20,7 +20,7 @@ on:
         description: Minutes of game time
         default: "240"
       legs:
-        description: "all, or one leg alone: saloon_b (to try the gate on a branch)"
+        description: "all, or one leg alone: saloon_b or saloon_b_people (to try a gate on a branch)"
         default: "all"
 
 env:
@@ -403,10 +403,55 @@ jobs:
           name: saloon-b-fights
           path: build/saloon_b
 
+  # Saloon B on a plain night with 12 men more (#2145): the people's row and "else" held where that left them
+  # (FrameBudget.saloon_night_gate, by this runner's speed). By hand: legs=saloon_b_people.
+  saloon_b_people:
+    needs: changed
+    if: needs.changed.outputs.run == 'true' && contains(fromJSON('["all", "saloon_b_people"]'), github.event.inputs.legs || 'all')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    concurrency:
+      group: nightly-saloon-b-people-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4   # the night's: main; by hand: the branch it was run on
+
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}
+
+      - name: Download Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          curl -fsSLO "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q "Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" godot
+          rm ./*.zip
+
+      - name: Build the native plugin (Linux)
+        uses: ./.github/actions/native-build
+        with:
+          target: x86_64-unknown-linux-gnu
+          tests: "false"
+
+      - name: Import project
+        run: ~/godot/godot --headless --import || true
+
+      - name: The rows under their gate
+        run: |
+          set -o pipefail
+          "$HOME/godot/godot" --headless --fixed-fps 60 -s res://tools/perf_bench.gd -- --world=valley --scene=night \
+              --townsfolk=12 --band=near --no-ablate --seconds=5 --gate 2>&1 | tee bench.log
+          grep "gate:" bench.log | tee -a "$GITHUB_STEP_SUMMARY"   # (no gate line: the bench never got there, red)
+
   # A red night says so where Sean looks (#863: the soak was red two weeks and blocked nothing):
   # an issue labelled `nightly red`, or a comment on the one still open.
   red:
-    needs: [soak, continuity, smoke, shuffled, saloon_b]
+    needs: [soak, continuity, smoke, shuffled, saloon_b, saloon_b_people]
     if: failure()
     runs-on: ubuntu-latest
     permissions:

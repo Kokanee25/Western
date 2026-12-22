@@ -1149,3 +1149,60 @@ func test_past_the_cap_the_nearest_in_view_tick_every_2nd_the_rest_every_4th_sta
 		check(man.tick_phase >= 0 and man.tick_phase < 2, "off: %s on a frame of two (%d)" % [man.name, man.tick_phase])
 	tn.cap_middle = middle
 	tn.full_cap = 6
+
+
+## One whose hands are at something that only shows (a glass, a deck: `can_slow_unseen`), or who has
+## nothing on at all (`can_idle`).
+class Settled:
+	extends Walker
+	var hands_only := false
+	var idle := false
+
+	func can_slow() -> bool:
+		return calm and not hands_only
+
+	func can_slow_unseen() -> bool:
+		return hands_only
+
+	func can_idle() -> bool:
+		return idle
+
+
+## Out of your sight (#2145): a man with nothing on ticks every 8th, one whose hands are at a glass or a
+## deck every 2nd, each with the time he missed; in your sight both tick every tick; woken, or in trouble, the
+## idle one is back at once.
+func test_unseen_the_idle_tick_every_8th_and_the_busy_handed_every_2nd() -> void:
+	var tn: PeopleTickTuning = load("res://config/people_tick.tres")
+	check_eq(tn.idle_every, 8, "the dial")
+	_player_looking(Vector3.ZERO, Vector3(0, 0, -10))
+	var by := {}
+	for row: Array in [["IdleSeen", Vector3(-3, 0, -9), true], ["HandsSeen", Vector3(3, 0, -9), false],
+			["IdleBehind", Vector3(-3, 0, 12), true], ["HandsBehind", Vector3(3, 0, 12), false]]:
+		var s := Settled.new()
+		s.name = "Settled"
+		s.idle = row[2]
+		s.hands_only = not row[2]
+		_man(row[0], row[1], 800 + by.size()).add_child(s)
+		by[row[0]] = s
+	await physics_frames(48)
+	for k: String in by:
+		by[k].deltas.clear()
+	await physics_frames(40)
+	check_eq(by["IdleSeen"].deltas.size(), 40, "in your sight, nothing on: every tick")
+	check_eq(by["HandsSeen"].deltas.size(), 40, "in your sight, his hands at it: every tick")
+	check_eq(by["IdleBehind"].deltas.size(), 5, "behind you, nothing on: every 8th")
+	check_near(by["IdleBehind"].deltas[1], 8.0 / Engine.physics_ticks_per_second, 1e-5, "with eight ticks' time")
+	check_eq(by["HandsBehind"].deltas.size(), 20, "behind you, his hands at it: every 2nd")
+	for k in 8:  # woken on any tick of his eight: the next tick he's up
+		by["IdleBehind"].deltas.clear()
+		(by["IdleBehind"].get_parent() as HumanBody).wake()
+		await physics_frames(1)
+		check_eq(by["IdleBehind"].deltas.size(), 1, "woken: the next tick (try %d)" % k)
+		await physics_frames(3)
+	await physics_frames(48)
+	by["IdleBehind"].calm = false
+	by["IdleBehind"].trouble = true
+	await physics_frames(4)  # (asked every 4th tick at the latest)
+	by["IdleBehind"].deltas.clear()
+	await physics_frames(10)
+	check_eq(by["IdleBehind"].deltas.size(), 10, "in trouble: every tick, wherever he is")

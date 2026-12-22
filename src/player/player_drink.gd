@@ -80,7 +80,7 @@ func vessel_here() -> GlassProp:
 	var fwd := -player.camera.global_basis.z
 	var best: GlassProp = null
 	var best_ang := _n("view_deg", 28.0)
-	for n in player.get_tree().get_nodes_in_group(&"glass_props"):
+	for n in player.get_tree().get_nodes_in_group(&"served_glasses"):  # (BarService's: not all the valley's glass, #2145)
 		var g := n as GlassProp
 		if g == null or g.broken or g.held or not g.has_meta(&"served_to") or g.get_meta(&"served_to") != player:
 			continue

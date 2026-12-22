@@ -11,6 +11,10 @@ render_mode blend_mix, depth_draw_never, cull_back;
 uniform float char_amount : hint_range(0.0, 1.0) = 0.0;
 uniform float glow : hint_range(0.0, 1.0) = 0.0;
 
+void vertex() {
+	POSITION = char_position(PROJECTION_MATRIX, (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
+}
+
 void fragment() {
 	vec3 albedo;
 	vec3 emission;

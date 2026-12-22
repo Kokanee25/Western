@@ -293,6 +293,9 @@ func _on_extracted(barrel: int, _barrel_state: int) -> void:
 func _animate(delta: float) -> void:
 	_draw = move_toward(_draw, 1.0 if drawn else 0.0, delta / tuning.draw_time)
 	visible = _draw > 0.02
+	if _put_by(delta):
+		_animate_camera(delta, tuning.aim_fov)
+		return
 	var pose := Pose.LOADING if state.open else (Pose.AIM if aiming else Pose.HIP)
 	var k := 1.0 - exp(-delta * 10.0)
 	_pose_pos = _pose_pos.lerp(POSES[pose][0], k)
