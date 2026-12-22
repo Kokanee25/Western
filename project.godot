@@ -50,6 +50,10 @@ jolt_physics_3d/limits/max_bodies=262144
 
 [shader_globals]
 
+weather_wet={
+"type": "float",
+"value": 0.0
+}
 real_relief={
 "type": "float",
 "value": 0.004

@@ -11,6 +11,7 @@ shader_type spatial;
 render_mode cull_back;
 
 // --- The map (ValleyGroundArt): texel (i, j) is the bake point at map_origin + (i, j) * map_spacing.
+global uniform float weather_wet;  // (`try weather`, #1825: the rain on it, 0..1)
 uniform sampler2D map_a : filter_linear, repeat_disable;
 uniform sampler2D map_b : filter_linear, repeat_disable;
 uniform vec2 map_origin = vec2(-2000.0, -1400.0);
@@ -596,8 +597,19 @@ void fragment() {
 		rough = mix(rough, 1.0, loose);
 	}
 
+	// Rain on it (`try weather`, #1825; none at 0): soaked, the dirt goes dark and close, water stands in the ruts, the
+	// prints and the low places and lies there smooth.
+	float pool = 0.0;
+	if (weather_wet > 0.0) {
+		float lies = smoothstep(0.35, 0.8, clamp(-rut_h, 0.0, 1.0) * 0.8 + fbm(xz * 0.35 + 4.0) * 0.55) * max(on_road, 0.25);
+		pool = lies * smoothstep(0.35, 1.0, weather_wet) * (1.0 - w_rock);
+		col *= mix(1.0, 0.52, weather_wet);
+		col = mix(col, col * vec3(0.62, 0.6, 0.58), pool);
+		rough = mix(rough, 0.42, weather_wet * 0.8);
+		rough = mix(rough, 0.06, pool);
+	}
 	ALBEDO = clamp(col, 0.0, 1.0);
-	ROUGHNESS = clamp(rough, 0.35, 1.0);
+	ROUGHNESS = clamp(rough, weather_wet > 0.0 ? 0.06 : 0.35, 1.0);
 	SPECULAR = 0.3;
 	// The scans' normals laid on the ground's own (x east, the image's up north), fading with distance.
 	vec2 tn = g.nrm * mix(0.35, 1.0, near);
@@ -616,6 +628,9 @@ void fragment() {
 	if (abs(det) > 1e-12) {
 		vec3 grad = sign(det) * (dhdx * r1 + dhdy * r2);
 		vn = normalize(abs(det) * vn - grad);
+	}
+	if (pool > 0.0) {
+		vn = normalize(mix(vn, normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz), pool));
 	}
 	NORMAL = vn;
 }
