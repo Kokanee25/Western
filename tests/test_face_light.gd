@@ -117,3 +117,22 @@ func test_he_has_none_far_off_and_it_fades_in() -> void:
 	var far := fl.fill.light_energy if fl.fill else 0.0
 	fl.step(man, EYES, FRONT, EYES + Vector3(0, 0, -fl.tuning.fill_near * 0.5), 1.0)
 	check(fl.fill != null and fl.fill.light_energy > far * 4.0, "eased in over the last of its distance")
+
+
+func test_men_take_turns_to_look_and_one_who_moves_looks_afresh() -> void:
+	_lamp(Vector3(0.7, 1.4, -0.7))
+	await physics_frames(3)
+	SightLight._cache.clear()
+	var other := FaceLight.new()
+	other.tuning = fl.tuning
+	fl.step(man, EYES, FRONT, YOU, 0.1)
+	other.step(man, EYES, FRONT, YOU, 0.1)
+	check(fl.fill != null and other.fill == null, "one man looks a tick")
+	await physics_frames(1)
+	other.step(man, EYES, FRONT, YOU, 0.1)
+	check(other.fill != null and other.fill.visible, "the next has his turn the tick after")
+	var kept := fl._spots
+	fl.fill_for(man, EYES + Vector3(0.01, 0, 0), FRONT, YOU, [])
+	check(is_same(fl._spots, kept), "staying put: what's before him is remembered")
+	fl.fill_for(man, EYES, FRONT.rotated(Vector3.UP, 1.0), YOU, [])
+	check(not is_same(fl._spots, kept), "turned: looked for afresh")

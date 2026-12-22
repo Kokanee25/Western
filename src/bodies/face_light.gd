@@ -37,12 +37,23 @@ var fill: OmniLight3D
 var rim: OmniLight3D
 ## The lab's own lights that stand for a room's windows (its doorway): counted with them.
 var more: Array[Light3D] = []
+## Whose turn it is to look (one man a tick, so a full bar's looks never land in one frame).
+static var _turn := -1
+static var _turn_of := 0
 var _look_in := -2000.0   # (under -1000: found and lit at once, not eased in)
 ## What was found last: {way, colour, strength} from his eyes, or {} for none; the lights ease to them.
 var _fill_want := {}
 var _rim_want := {}
 var _fill_now := {}
 var _rim_now := {}
+## What was before him at his last look, kept while he stays put (SPOTS_KEPT looks at most): [the way, where,
+## the surface's normal, what share it gives back] each.
+const SPOTS_KEPT := 4
+var _spots := []
+var _spots_eyes := Vector3.INF
+var _spots_flat := Vector3.ZERO
+var _spots_left := 0
+var _settled := false   # both lights as wanted: only his head's moving them
 
 
 ## Each tick he's near the camera: `eyes` his eyes' middle, `front` the way his face points.
@@ -52,18 +63,21 @@ func step(body: HumanBody, eyes: Vector3, front: Vector3, camera_at: Vector3, de
 		rest()
 		return
 	_look_in -= delta
-	if _look_in <= 0.0:
+	if _look_in <= 0.0 and _my_turn():
 		var first := _look_in < -1000.0
-		_look_in = tuning.catch_every
+		_look_in = tuning.fill_every
+		_settled = false
 		var lights := lights_on(body, eyes)
 		_fill_want = fill_for(body, eyes, front, camera_at, lights)
 		_rim_want = rim_for(eyes, camera_at, lights)
 		if first:
 			_fill_now = _fill_want
 			_rim_now = _rim_want
-	var k := 1.0 - exp(-delta / maxf(tuning.fill_ease, 0.001))
-	_fill_now = _eased(_fill_now, _fill_want, k)
-	_rim_now = _eased(_rim_now, _rim_want, k)
+	if not _settled:
+		var k := 1.0 - exp(-delta / maxf(tuning.fill_ease, 0.001))
+		_fill_now = _eased(_fill_now, _fill_want, k)
+		_rim_now = _eased(_rim_now, _rim_want, k)
+		_settled = _there(_fill_now, _fill_want) and _there(_rim_now, _rim_want)
 	# Eased out over the last of its distance, so it never pops in.
 	var fade := 1.0 - smoothstep(tuning.fill_near * 0.7, tuning.fill_near, d)
 	fill = _put(fill, &"FaceFill", body, eyes, _fill_now, fade, tuning.fill_specular)
@@ -76,8 +90,19 @@ func rest() -> void:
 		if l:
 			l.visible = false
 	_look_in = -2000.0
+	_spots_left = 0
+	_settled = false
 	_fill_now = {}
 	_rim_now = {}
+
+
+func _my_turn() -> bool:
+	var tick := Engine.get_physics_frames()
+	if _turn == tick and _turn_of != get_instance_id():
+		return false
+	_turn = tick
+	_turn_of = get_instance_id()
+	return true
 
 
 static func make(named: StringName) -> OmniLight3D:
@@ -102,13 +127,22 @@ func _put(l: OmniLight3D, named: StringName, body: Node3D, eyes: Vector3, at: Di
 	if l == null:
 		l = make(named)
 		body.add_child(l)
-	l.visible = true
 	l.global_position = eyes + (at.way as Vector3) * STAND_OFF
-	l.light_color = at.colour
 	# (at his face: the engine's window over its short reach taken back out)
-	l.light_energy = float(at.strength) * fade / RoomLight.omni_window(STAND_OFF, REACH)
-	l.light_specular = shine
+	var energy := float(at.strength) * fade / RoomLight.omni_window(STAND_OFF, REACH)
+	if not l.visible or absf(l.light_energy - energy) > 0.001 or not _settled:
+		l.visible = true
+		l.light_color = at.colour
+		l.light_energy = energy
+		l.light_specular = shine
 	return l
+
+
+## Is `now` as near `want` as anyone could see?
+static func _there(now: Dictionary, want: Dictionary) -> bool:
+	if now.is_empty() or want.is_empty():
+		return now.is_empty() and want.is_empty()
+	return absf(float(now.strength) - float(want.strength)) < 0.002 and (now.way as Vector3).dot(want.way) > 0.9999
 
 
 ## `now` a step (`k`) nearer `want`: a light with nothing to come from dies where it is.
@@ -143,18 +177,10 @@ func lights_on(body: HumanBody, eyes: Vector3) -> Array[Light3D]:
 func fill_for(body: HumanBody, eyes: Vector3, front: Vector3, you_at: Vector3, lights: Array[Light3D]) -> Dictionary:
 	var sky := float(SightLight.reaching(body).sky)
 	var flat := Vector3(front.x, 0.0, front.z).normalized()
-	var space := World.space(body)
 	var parts := []   # [the way it comes from, its light (a colour, unscaled)]
-	for look: Array in LOOKS:
-		var down := deg_to_rad(look[1])
-		var to := flat.rotated(Vector3.UP, deg_to_rad(look[0])) * cos(down) + Vector3.DOWN * sin(down)
-		var hit := Sight.ray(space, eyes, eyes + to * LOOK_REACH, Layers.WORLD)
-		if hit.is_empty():
-			continue
-		var n: Vector3 = hit.normal
-		var got := light_on(hit.position, n, lights) + _day_on(body, hit.position, n, sky)
-		var what := instance_from_id(PhysicsServer3D.body_get_object_instance_id(hit.rid)) if (hit.rid as RID).is_valid() else null
-		parts.append([to, got * _given_back(RoomLight.drawn_albedo(what, n)) * tuning.fill_gain / LOOKS.size()])
+	for spot: Array in _spots_before(body, eyes, flat):
+		var got := light_on(spot[1], spot[2], lights) + _day_on(body, spot[1], spot[2], sky)
+		parts.append([spot[0], got * (spot[3] as Color) * tuning.fill_gain / LOOKS.size()])
 	# You, talking to him: your front, lit by the same lights, as big at his face as a man is at that distance.
 	var to_you := you_at - eyes
 	if to_you.length() < tuning.fill_you_near and to_you.normalized().dot(front) > 0.5:
@@ -174,6 +200,28 @@ func fill_for(body: HumanBody, eyes: Vector3, front: Vector3, you_at: Vector3, l
 	# A broad source: held from coming up at him like a footlight.
 	var dir := EyeCatch.way(eyes, eyes + way, front, tuning.fill_drop_max)
 	return {"way": dir, "colour": Color(sum.r / most, sum.g / most, sum.b / most), "strength": minf(most, tuning.fill_most)}
+
+
+## The surfaces before him (LOOKS): the lines cast again only when he's moved or turned, or after a while.
+func _spots_before(body: HumanBody, eyes: Vector3, flat: Vector3) -> Array:
+	_spots_left -= 1
+	if _spots_left > 0 and eyes.distance_to(_spots_eyes) < 0.06 and flat.dot(_spots_flat) > 0.98:
+		return _spots
+	_spots = []
+	_spots_eyes = eyes
+	_spots_flat = flat
+	_spots_left = SPOTS_KEPT
+	var space := World.space(body)
+	for look: Array in LOOKS:
+		var down := deg_to_rad(look[1])
+		var to := flat.rotated(Vector3.UP, deg_to_rad(look[0])) * cos(down) + Vector3.DOWN * sin(down)
+		var hit := Sight.ray(space, eyes, eyes + to * LOOK_REACH, Layers.WORLD)
+		if hit.is_empty():
+			continue
+		var n: Vector3 = hit.normal
+		var what := instance_from_id(PhysicsServer3D.body_get_object_instance_id(hit.rid)) if (hit.rid as RID).is_valid() else null
+		_spots.append([to, hit.position, n, _given_back(RoomLight.drawn_albedo(what, n))])
+	return _spots
 
 
 ## The strongest light behind him as `camera_at` looks at him: {way, colour, strength}, or {} for none.

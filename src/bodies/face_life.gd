@@ -211,9 +211,12 @@ func step(delta: float) -> void:
 		var cam := _camera()
 		if cam:
 			var eyes := gaze.eyes_at()
-			var front := -(body.parts[&"head"] as Node3D).global_basis.z.normalized()
-			_catch.step(body, eyes, front, cam.global_position, delta)
-			_light.step(body, eyes, front, cam.global_position, delta)
+			if cam.global_basis.z.dot(eyes - cam.global_position) < 0.0:
+				var front := -(body.parts[&"head"] as Node3D).global_basis.z.normalized()
+				_catch.step(body, eyes, front, cam.global_position, delta)
+				_light.step(body, eyes, front, cam.global_position, delta)
+			else:
+				_dark()   # behind the camera he's not drawn: no light to look for
 
 
 func _express(goal: Array, delta: float) -> void:
