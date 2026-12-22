@@ -1,0 +1,25 @@
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4000, 595.91.07, 16376 MiB
+## driver libraries
+libnvidia-cfg.so.1
+libnvidia-gpucomp.so.595.91.07
+libnvidia-ml.so.1
+libnvidia-nvvm.so.4
+libnvidia-nvvm70.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.595.91.07
+libnvidia-ptxjitcompiler.so.1
+libnvidia-sandboxutils.so.1
+libnvidia-tileiras.so.595.91.07
+libvulkan.so.1
+## vulkaninfo
+## cpu
+96
+model name	: AMD EPYC 7K62 48-Core Processor
+present: xvfb FAILED (Please look at the Getting Started guide for additional information.  )
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
