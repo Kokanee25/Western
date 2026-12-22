@@ -480,10 +480,13 @@ func infer_supports() -> void:
 ## touches every member whose box its own (grown by CONTACT_EPSILON) overlaps, and rests on each one
 ## of those in a lower tier (`_tier`), or of its own tier lying wholly beneath it: the same kind only
 ## where `_stacks_by_kind` (timbers in a pile; a pane on its sash's trim, #826). Each member, in build
-## order, takes its neighbours in build order too, so `supported_by`, `touching` and `dependents`
+## order, takes its neighbours in build order too, so `rests_on`, `touches` and `holds_up`
 ## come out in exactly the order trying every pair did (StructuralAnalysis, the settle and the blast
 ## read them in order). The pairs come from a sweep over the boxes (`near_lists`); the rules are
 ## tested here, per pair, from each member's tier and kind worked out once.
+var support_graph: SupportGraph  ## the packed graph it leaves (each member's row its `_links`, #2121)
+
+
 func infer_from_geometry() -> void:
 	invalidate_analysis()
 	_by_stack.clear()
@@ -509,16 +512,18 @@ func infer_from_geometry() -> void:
 		tilted[i] = 1 if _tilted_test and _tilted(m) else 0
 		if _tilted_test:
 			obbs[i] = _obb(m)
-		m.dependents.clear()  # before any linking: the others' links fill it
 	var near := near_lists(boxes, CONTACT_EPSILON)
 	var eps := CONTACT_EPSILON
 	var by_kind := _stacks_by_kind
+	var g := SupportGraph.new()
+	var touch := PackedInt32Array()
+	var rest := PackedInt32Array()
+	var contacts := PackedVector3Array()
+	g.touch_at.resize(n + 1)
+	g.rest_at.resize(n + 1)
 	for i in n:
 		var m := _order[i]
-		m.supported_by.clear()
-		m.support_points.clear()
-		m.support_boxes.clear()
-		m.touching.clear()
+		m.clear_links()
 		m.forget_analysis()
 		var box := boxes[i]
 		_place_in_stack(m, box)
@@ -527,11 +532,6 @@ func infer_from_geometry() -> void:
 		var kind := kinds[i]
 		var top := box.position.y + eps
 		var under := box.position.y - eps
-		var id := ids[i]
-		var touching := m.touching
-		var supported_by := m.supported_by
-		var points := m.support_points
-		var contacts := m.support_boxes
 		for j in near[i]:
 			var other_box := boxes[j]
 			if not grown.intersects(other_box):
@@ -540,16 +540,23 @@ func infer_from_geometry() -> void:
 			# spans the loft): it touches only what its oriented box truly meets.
 			if (tilted[i] or tilted[j]) and not _obbs_meet(obbs[i], obbs[j]):
 				continue
-			var other_id := ids[j]
-			touching.append(other_id)
+			touch.append(j)
 			var other_tier := tiers[j]
 			if other_tier < tier or (other_tier == tier and other_box.end.y <= top and other_box.position.y < under \
 					and (not by_kind or _same_stack(kind, kinds[j]))):
-				supported_by.append(other_id)
-				_order[j].dependents.append(id)
+				rest.append(j)
 				var contact := grown.intersection(other_box)
-				points[other_id] = contact.get_center()
-				contacts[other_id] = contact
+				contacts.append(contact.position)
+				contacts.append(contact.size)
+		g.touch_at[i + 1] = touch.size()
+		g.rest_at[i + 1] = rest.size()
+	g.touch = touch
+	g.rest = rest
+	g.boxes = contacts
+	g.close(ids)
+	support_graph = g
+	for i in n:
+		_order[i]._links = i
 
 
 ## One pair of infer_from_geometry's (the same rules, for `_relink`'s few): `m` notes the touch, and
@@ -560,17 +567,14 @@ func _link(m: StructureMember, box: AABB, other: StructureMember, other_box: AAB
 		return
 	if _tilted_test and (_tilted(m) or _tilted(other)) and not _boxes_meet(m, other):
 		return
-	m.touching.append(other.member_id)
+	m.note_touch(other.member_id)
 	var tier := _tier(m)
 	var other_tier := _tier(other)
 	if other_tier < tier or (other_tier == tier and other_box.end.y <= box.position.y + CONTACT_EPSILON \
 			and other_box.position.y < box.position.y - CONTACT_EPSILON \
 			and (not _stacks_by_kind or _same_stack(m.kind, other.kind))):
-		m.supported_by.append(other.member_id)
-		other.dependents.append(m.member_id)
 		var contact := grown.intersection(other_box)
-		m.support_points[other.member_id] = contact.get_center()
-		m.support_boxes[other.member_id] = contact
+		m.rest_on(other, contact.get_center(), contact)
 
 
 ## Where kinds stack only on their own (`_stacks_by_kind`): a pane rests on its sash's rail and bars
@@ -742,7 +746,7 @@ func members_without_load_path(broken := {}) -> Array[StringName]:
 			continue
 		var ok := m.grounded
 		if not ok:
-			for s in m.supported_by:
+			for s in m.rests_on():
 				if held.has(s):
 					ok = true
 					break
@@ -2090,17 +2094,79 @@ func start_analysis(full := false) -> StructuralAnalysis:
 
 
 
-## Its first analysis, from the top, begun now and run on a worker (its records copied here): so
+## Its first analysis, from the top, a slice a frame on a worker (WARM_SLICE members' records copied
+## here, let go as they're done: #2121): so
 ## the first settle asked of it (a shot through a member) is an update of this one, not every
 ## member on that frame. A world without a SettleQueue settles whole on one frame: the valley's
-## saloon's 7,600 members were a 0.9 s hitch on the gunfight's first broken member (#881).
+## saloon's 7,600 members were a 0.9 s hitch on the gunfight's first broken member (#881). Awaited:
+## done when it is, or once another analysis has taken it over (a settle does what's left itself).
+## Deterministic: whole, on the tick it's asked.
+const WARM_SLICE := 1500
+
+
 func warm_analysis() -> void:
 	if not collapses or not is_inside_tree() or (_analysis_valid and last_analysis != null):
 		return
 	var a := start_analysis(true)
-	a.prepare(a.unprepared())
-	if a.left() > 0:
+	var epoch := analysis_epoch
+	while a.left() > 0:
+		a.prepare(WARM_SLICE)
 		a.run_async()
+		if World.deterministic:
+			a.wait()
+		while a.running():
+			await get_tree().physics_frame
+			if not is_inside_tree():
+				return
+			if analysis_epoch != epoch:
+				return
+		a.wait()
+		a.let_go_of_done()
+		_records.clear()
+	_geometry_let_go = true
+
+
+## A finished analysis's working copies let go when it was of most of the building (#2121: the valley's
+## first analyses kept a record, ~5 KB, and a geometry note, ~2 KB, for every member of every
+## building). What it found stays, and an update takes again the few dozen records it needs; the
+## ones updates have taken are kept (under RECORDS_KEPT). The geometry goes only the first time: a
+## building analysed from the top again is burning or coming down, and works from it.
+const RECORDS_KEPT := 512
+var _geometry_let_go := false
+
+
+func let_go_of_records() -> void:
+	if last_analysis == null or last_analysis.busy() or last_analysis.left() > 0 or _records.size() <= RECORDS_KEPT:
+		return
+	last_analysis.let_go()
+	var old := _records.values()
+	_records = {}
+	_record_stale.clear()
+	var geometry := not _geometry_let_go
+	_geometry_let_go = true
+	_let_go_slowly(old, geometry)
+
+
+## The records freed, and every member's geometry note with `geometry`, a few a tick: the saloon's
+## 7,600 at once were ~85 ms of one frame. Another analysis begun meanwhile: it needs the notes, so
+## what's left of them stay.
+const LET_GO_A_TICK := 100
+
+
+func _let_go_slowly(records: Array, geometry: bool) -> void:
+	var epoch := analysis_epoch
+	var i := 0
+	while not records.is_empty() or geometry:
+		records.resize(maxi(records.size() - LET_GO_A_TICK, 0))
+		if geometry and analysis_epoch == epoch:
+			for k in range(i, mini(i + LET_GO_A_TICK, _order.size())):
+				_order[k].forget_analysis()
+			i += LET_GO_A_TICK
+		if i >= _order.size() or analysis_epoch != epoch:
+			geometry = false
+		if not is_inside_tree():
+			return
+		await get_tree().physics_frame
 
 
 ## Settle soon, once however many times it's asked: in a world with a SettleQueue (a FireSystem's, the valley's) it works
@@ -2202,7 +2268,7 @@ func _loose_shape(_m: StructureMember, _cs: CollisionShape3D) -> void:
 ## What falls with a member that falls: what it touches (a building's timbers, nailed). Masonry:
 ## what it's still mortared to (MasonryStructure).
 func _clump_with(id: StringName) -> Array[StringName]:
-	return get_member(id).touching
+	return get_member(id).touches()
 
 
 ## Break a member outright (an axe, dynamite, the debug key): it falls and the rest settles.
@@ -2452,15 +2518,12 @@ func _relink(old: StructureMember, pieces: Array[StructureMember]) -> void:
 	for p in pieces:
 		boxes[p] = p.structure_aabb()
 		_place_in_stack(p, boxes[p])
-	for id: StringName in old.touching:
+	for id: StringName in old.touches():
 		var o := get_member(id)
 		if o == null:
 			continue
 		var obox := o.structure_aabb()
-		o.touching.erase(old.member_id)
-		o.supported_by.erase(old.member_id)
-		o.support_points.erase(old.member_id)
-		o.support_boxes.erase(old.member_id)
+		o.forget_link(old.member_id)
 		o.forget_analysis()
 		for p in pieces:
 			_link(p, boxes[p], o, obox)

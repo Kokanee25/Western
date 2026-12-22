@@ -60,7 +60,7 @@ func test_the_track_is_members_that_stand() -> void:
 	var broke := c0.settle()
 	check(broke.is_empty(), "nothing breaks under its own weight (%s)" % [broke])
 	var r: StructureMember = c0.rails[0].member
-	check(r.supported_by.size() >= 15, "a rail rests on the %d ties under it" % r.supported_by.size())
+	check(r.rests_on().size() >= 15, "a rail rests on the %d ties under it" % r.rests_on().size())
 
 
 func test_a_charge_on_the_line_breaks_it_and_rails_never_snap() -> void:

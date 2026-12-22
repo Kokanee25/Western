@@ -222,6 +222,7 @@ func check_loads() -> void:
 			Prof.stop(&"fire_analyse", t_b)
 		else:
 			_urgent.erase(_checking)
+			_checking.let_go_of_records()
 			_check = null
 			_checking = null
 		budget.spend(ROUND_COST)

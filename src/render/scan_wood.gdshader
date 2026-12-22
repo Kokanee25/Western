@@ -338,7 +338,9 @@ uniform float weathered_bias = 0.0;
 uniform float weathered_grain = 0.0;
 
 vec3 scan_normal(sampler2D tex, vec2 uv, vec2 flip, bool grain_v) {
-	vec3 n = texture(tex, uv, detail_bias).rgb * 2.0 - 1.0;
+	// (Two channels, BC5 since #2121: a third of the memory. The third is what's left of a unit normal.)
+	vec3 n = vec3(texture(tex, uv, detail_bias).rg * 2.0 - 1.0, 0.0);
+	n.z = sqrt(max(1.0 - dot(n.xy, n.xy), 0.0));
 	// OpenGL maps: red along the image's U, green up it (-V). Grain along U: U is along the board, V
 	// across it. Grain along V (the uv swapped): U is across, V along, so along = -green, across = red
 	// (the swap with the same sign turned the relief half round: cracks lit as ridges).
