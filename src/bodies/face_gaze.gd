@@ -158,6 +158,11 @@ func step(delta: float) -> void:
 				_faces[f].set_blend_shape_value(ids[k], clampf(w[k], 0.0, 1.0))
 
 
+## Between his eyes, in the world.
+func eyes_at() -> Vector3:
+	return (body.parts[&"head"] as Node3D).global_transform * _eye_local
+
+
 ## A blink now (a start, a fright), unless one is under way.
 func blink() -> void:
 	if _blink_t < 0.0:
