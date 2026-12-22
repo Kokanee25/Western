@@ -723,7 +723,7 @@ func _look_for_fire() -> void:
 		mood = Mood.SHAKEN
 		_calm_for = 0.0
 		if post != Vector3.INF:
-			_route = FireFlight.route(_places(), body, post)
+			_route = FireFlight.route(_places(), body, post, _own_seat())
 
 
 # --- Carrying water --------------------------------------------------------------------------
@@ -1049,7 +1049,7 @@ func _physics_step(delta: float) -> void:
 				# On past that point only by a way he can walk straight from here; else a fresh route
 				# (#1341: caught under the store's raised walk, the loudmouth gave up its points one by
 				# one and walked straight at one out in the street, over a freight wagon's wheel and off).
-				if not Waypoints._walkable(World.space(body), body.global_position, _home_route[0], FireFlight.exclude(body)):
+				if not Waypoints._walkable(World.space(body), body.global_position, _home_route[0], FireFlight.exclude(body) + _own_seat()):
 					reroute()
 			elif returning:
 				returning = false
@@ -1077,11 +1077,27 @@ func _far_from_post() -> bool:
 	return Vector2(to.x, to.z).length() > 1.5 or absf(to.y) > 0.5
 
 
+## The bodies of the chair his post is in (a SitChore's: the post is the seat's own spot). To the way-finding
+## it was a wall round the post: no place had a straight walk to it, so every way home was one straight
+## line, through the card table (#1832: Earl, the chair you'd kicked over put back, stood a metre from his
+## own chair for good).
+func _own_seat() -> Array[RID]:
+	var out: Array[RID] = []
+	for c: RefCounted in chores:
+		if not c is SitChore:
+			continue
+		var ch := (c as SitChore).chair
+		if ch != null and is_instance_valid(ch) and not ch.loose and Seating.spot(ch).distance_to(post) < 0.3:
+			for m in ch.get_members():
+				out.append(m.get_rid())
+	return out
+
+
 ## The way to his post by the town's places. A post up a step that no place has a straight walk to
 ## (#1194: the store porch's bench, the bench itself in the sweep's way) and he'd walk straight at the
 ## porch's side: by the nearest place at the post's own height (the store's door on its porch), then on.
 func _route_home() -> Array[Vector3]:
-	var r := FireFlight.route(_places(), body, post)
+	var r := FireFlight.route(_places(), body, post, _own_seat())
 	var best := _home_via(r)
 	if best == &"":
 		return r
@@ -1117,7 +1133,7 @@ func _route_home_step() -> Array[Vector3]:
 		return _route_home()
 	if _home_ask == null:
 		_home_first.clear()
-		_home_ask = FireFlight.route_ask(_places(), body, post)
+		_home_ask = FireFlight.route_ask(_places(), body, post, _own_seat())
 		if _home_ask == null:
 			return FireFlight.route_found(null, post)
 	if not _home_ask.step_shared():
