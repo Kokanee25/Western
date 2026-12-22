@@ -1,0 +1,90 @@
+pod: 0s packages
+pod: 11s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A5000, 595.112.07, 24564 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland2.so.1
+libnvidia-egl-xcb.so.1
+libnvidia-egl-xlib.so.1
+libnvidia-eglcore.so.595.112.07
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-glcore.so.595.112.07
+libnvidia-glsi.so.595.112.07
+libnvidia-glvkspirv.so.595.112.07
+libnvidia-gpucomp.so.595.112.07
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so.4
+libnvidia-nvvm70.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.595.112.07
+libnvidia-present.so.595.112.07
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.595.112.07
+libnvidia-sandboxutils.so.1
+libnvidia-tileiras.so.595.112.07
+libnvidia-tls.so.595.112.07
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX A5000
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+	apiVersion         = 4211017 (1.4.329)
+	deviceName         = NVIDIA RTX A5000
+	driverName         = NVIDIA
+	driverInfo         = 595.112.07
+## cpu
+96
+model name	: Intel(R) Xeon(R) Gold 6342 CPU @ 2.80GHz
+pod: 11s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 14s screen :42 up
+pod: 14s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 22s the request
+> @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=/job/out/after --views=street_face,street_golden_face,street_sun --size=1280x720 --real  (233.3 s)
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+ERROR: man_close: no one within 12 m of the bar room's middle
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _frame_man (res://experiments/building_lab/saloon_b/render_frame.gd:470)
+       [1] _run (res://experiments/building_lab/saloon_b/render_frame.gd:227)
+ERROR: man_close: no one within 12 m of the bar room's middle
+   at: push_error (core/vari
+> @godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=/job/out/before --views=street_face,street_golden_face,street_sun --size=1280x720 --real --mh-eye-wet=off  (129.0 s)
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtractDynamic is not supported yet.
+OpVectorExtract
+pod: 384s done (0)
