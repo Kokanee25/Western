@@ -1,0 +1,132 @@
+pod: 0s packages
+pod: 10s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4500, 580.126.18, 20470 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so
+libnvidia-allocator.so.1
+libnvidia-cfg.so
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-eglcore.so.580.126.18
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-fbc.so
+libnvidia-fbc.so.1
+libnvidia-glcore.so.580.126.18
+libnvidia-glsi.so.580.126.18
+libnvidia-glvkspirv.so.580.126.18
+libnvidia-gpucomp.so.580.126.18
+libnvidia-gtk2.so.580.126.18
+libnvidia-gtk3.so.580.126.18
+libnvidia-ml.so
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.580.126.18
+libnvidia-pkcs11.so.580.126.18
+libnvidia-present.so.580.126.18
+libnvidia-ptxjitcompiler.so
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.580.126.18
+libnvidia-sandboxutils.so
+libnvidia-sandboxutils.so.1
+libnvidia-tls.so.580.126.18
+libnvidia-vksc-core.so.1
+libnvidia-wayland-client.so.580.126.18
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA RTX A4500
+	driverName         = NVIDIA
+	driverInfo         = 580.126.18
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA RTX A4500
+	driverName         = NVIDIA
+	driverInfo         = 580.126.18
+## cpu
+32
+model name	: AMD Ryzen Threadripper PRO 7955WX 16-Cores
+pod: 11s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb FAILED (vkcube: ./cube/cube.c:1212: demo_prepare_buffers: Assertion `!err' failed. Aborted (core dumped) )
+pod: 13s screen :42 up
+pod: 13s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 17s the request
+> @start --size=1280x720 --fps=30 --movie=/job/out/frames/f.png --game-args=--world=valley  (64.1 s)
+game up (pid 856, port 8737)
+> try weather on  (74.7 s)
+{"cmd": "try weather on", "ok": true, "t": 0.1, "try": {"brawl": false, "doorkick": false, "fps": false, "gore": false, "walks": false, "weather": true}}
+> time 21.2  (0.2 s)
+{"clock": "21:12", "cmd": "time 21.2", "ok": true, "t": 0.17}
+> weather storm in=-0.5 hours=3 hard=1  (6.2 s)
+{"cmd": "weather storm in=-0.5 hours=3 hard=1", "ok": true, "t": 0.33, "weather": {"cell": 1.0, "cell_m": 4148.0, "cover": 1.0, "day": 1, "dust": 0.0, "event": "storm1", "ford_closed": false, "ford_m": 0.22, "hour": 21.2, "lightning": 1.0, "planned": ["storm1 day 1 20.7 h, 3.0 h long, hard 1.00, floods"], "rain_mm_h": 55.0, "sheltering": 0, "strikes": 0, "wet": 0.93, "wind": 14.0}}
+> camera -34 3.0 3 40 6.0 -4 66  (0.4 s)
+{"at": [-34.0, 3.0, 3.0], "camera": "free", "cmd": "camera -34 3.0 3 40 6.0 -4 66", "looking": [0.99, 0.04, -0.09], "ok": true, "t": 0.37}
+> wait 3.5  (61.1 s)
+{"cmd": "wait 3.5", "ok": true, "t": 3.9}
+> weather flash m=1500  (2.2 s)
+{"cmd": "weather flash m=1500", "ok": true, "t": 4.1, "weather": {"cell": 1.0, "cell_m": 4148.0, "cover": 1.0, "day": 1, "dust": 0.0, "event": "storm1", "ford_closed": false, "ford_m": 0.22, "hour": 21.2, "lightning": 1.0, "planned": ["storm1 day 1 20.7 h, 3.0 h long, hard 1.00, floods"], "rain_mm_h": 55.0, "sheltering": 0, "strikes": 0, "wet": 0.93, "wind": 14.0}}
+> wait 3  (33.1 s)
+{"cmd": "wait 3", "ok": true, "t": 7.17}
+> camera 14 3.2 5 -60 16 -46 62  (0.7 s)
+{"at": [14.0, 3.2, 5.0], "camera": "free", "cmd": "camera 14 3.2 5 -60 16 -46 62", "looking": [-0.82, 0.14, -0.56], "ok": true, "t": 7.23}
+> wait 1.5  (17.0 s)
+{"cmd": "wait 1.5", "ok": true, "t": 8.77}
+> weather flash m=2000  (2.3 s)
+{"cmd": "weather flash m=2000", "ok": true, "t": 8.97, "weather": {"cell": 1.0, "cell_m": 4148.0, "cover": 1.0, "day": 1, "dust": 0.0, "event": "storm1", "ford_closed": false, "ford_m": 0.22, "hour": 21.2, "lightning": 1.0, "planned": ["storm1 day 1 20.7 h, 3.0 h long, hard 1.00, floods"], "rain_mm_h": 55.0, "sheltering": 0, "strikes": 0, "wet": 0.93, "wind": 14.0}}
+> wait 7  (76.6 s)
+{"cmd": "wait 7", "ok": true, "t": 16.03}
+> camera 22 1.75 -6 6 2.6 -20 60  (0.7 s)
+{"at": [22.0, 1.75, -6.0], "camera": "free", "cmd": "camera 22 1.75 -6 6 2.6 -20 60", "looking": [-0.75, 0.04, -0.66], "ok": true, "t": 16.1}
+> wait 2  (21.6 s)
+{"cmd": "wait 2", "ok": true, "t": 18.17}
+> weather flash m=900  (2.3 s)
+{"cmd": "weather flash m=900", "ok": true, "t": 18.37, "weather": {"cell": 1.0, "cell_m": 4148.0, "cover": 1.0, "day": 1, "dust": 0.0, "event": "storm1", "ford_closed": false, "ford_m": 0.22, "hour": 21.2, "lightning": 1.0, "planned": ["storm1 day 1 20.7 h, 3.0 h long, hard 1.00, floods"], "rain_mm_h": 55.0, "sheltering": 0, "strikes": 0, "wet": 0.93, "wind": 14.0}}
+> wait 4  (43.1 s)
+{"cmd": "wait 4", "ok": true, "t": 22.43}
+> camera -40 6 34 10 12 -30 62  (0.7 s)
+{"at": [-40.0, 6.0, 34.0], "camera": "free", "cmd": "camera -40 6 34 10 12 -30 62", "looking": [0.61, 0.07, -0.79], "ok": true, "t": 22.5}
+> wait 1  (11.8 s)
+{"cmd": "wait 1", "ok": true, "t": 23.57}
+> weather strike  (2.5 s)
+{"cmd": "weather strike", "ok": true, "t": 23.77, "weather": {"cell": 1.0, "cell_m": 4148.0, "cover": 1.0, "day": 1, "dust": 0.0, "event": "storm1", "ford_closed": false, "ford_m": 0.22, "hour": 21.2, "lightning": 1.0, "planned": ["storm1 day 1 20.7 h, 3.0 h long, hard 1.00, floods"], "rain_mm_h": 55.0, "sheltering": 0, "strikes": 1, "wet": 0.93, "wind": 14.0}}
+> wait 5  (58.3 s)
+{"cmd": "wait 5", "ok": true, "t": 28.83}
+> @stop  (7.1 s)
+{"cmd": "quit", "ok": true, "t": 28.93}
+> @encode /job/out/frames /job/out/film.mp4 30  (4.2 s)
+{"encoded": "/job/out/film.mp4", "ok": true, "error": ""}
+> @still /job/out/frames 0 /job/out/film_first.jpg  (0.1 s)
+{"still": "/job/out/film_first.jpg", "ok": true}
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --scene=day --seconds=8 --no-ablate --out=/job/out/day_off.json  (117.8 s)
+== day: avg 44.29 ms (23 fps), p99 53.88 ms, max 62.1 ms; render cpu 0.00 ms, draw calls 10053, objects in frame 13316
+   main thread: process 1.97 ms, physics 5.35 ms a frame (1.00 ticks, 480 frames)
+   budget (ms at 3.25 GHz): people 1.32/4.0  physics 0.41/2.0  structures 0.43/1.0  fire_effects 0.03/2.0  render_cpu 0.00/4.0  else 26.60/1.0 OVER  total 28.79/14.0 OVER
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --scene=day --seconds=8 --no-ablate --out=/job/out/day_storm.json --try=weather --weather=storm  (124.9 s)
+== day: avg 45.12 ms (22 fps), p99 53.63 ms, max 70.9 ms; render cpu 0.00 ms, draw calls 10254, objects in frame 13521
+   main thread: process 2.02 ms, physics 5.78 ms a frame (1.00 ticks, 480 frames)
+   budget (ms at 3.25 GHz): people 1.52/4.0  physics 0.54/2.0  structures 0.42/1.0  fire_effects 0.07/2.0  render_cpu 0.00/4.0  else 26.76/1.0 OVER  total 29.33/14.0 OVER
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --scene=day --seconds=8 --no-ablate --out=/job/out/day_dust.json --try=weather --weather=dust  (119.6 s)
+== day: avg 44.83 ms (22 fps), p99 50.72 ms, max 52.6 ms; render cpu 0.00 ms, draw calls 9901, objects in frame 13169
+   main thread: process 2.01 ms, physics 5.16 ms a frame (1.00 ticks, 480 frames)
+   budget (ms at 3.25 GHz): people 1.08/4.0  physics 0.44/2.0  structures 0.41/1.0  fire_effects 0.04/2.0  render_cpu 0.00/4.0  else 27.16/1.0 OVER  total 29.14/14.0 OVER
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --scene=day --seconds=8 --no-ablate --out=/job/out/day_off2.json  (122.6 s)
+== day: avg 47.64 ms (21 fps), p99 56.23 ms, max 58.7 ms; render cpu 0.00 ms, draw calls 10208, objects in frame 13477
+   main thread: process 2.11 ms, physics 6.15 ms a frame (1.00 ticks, 480 frames)
+   budget (ms at 3.25 GHz): people 1.54/4.0  physics 0.48/2.0  structures 0.44/1.0  fire_effects 0.03/2.0  render_cpu 0.00/4.0  else 28.48/1.0 OVER  total 30.97/14.0 OVER
+pod: 993s done (0)

@@ -1,0 +1,1309 @@
+'t get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+[weather] struck: ground  at (162.6877, 0.475132, -45.38543), 0.0 m high (day 1, 21.20 h)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+ERROR: Couldn't get Vulkan surface present modes (VkResult error -13).
+   at: swap_chain_resize (drivers/vulkan/rendering_device_driver_vulkan.cpp:3736)
+[quit] the shutdown reached the extensions 3.29 s after the scene tree went (watchdog stood down)
+WARNING: 7 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:8900)
+--------------------------------------------------------------------------------
+Done recording movie at path: /job/out/frames/f.png
+869 frames at 30 FPS (movie length: 00:00:28:29), recorded in 00:08:04 (5% of real-time speed).
+CPU render time: 2.41 seconds (average: 2.77 ms/frame)
+GPU render time: 0.00 seconds (average: 0.00 ms/frame)
+Encoding time: 212.59 seconds (average: 244.64 ms/frame)
+--------------------------------------------------------------------------------
+WARNING: 271 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 14 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
