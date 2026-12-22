@@ -1,0 +1,22 @@
+{
+ "ok": false,
+ "started": "2026-12-22T08:04:27+00:00",
+ "gpu": "NVIDIA RTX 4000 Ada Generation",
+ "cloud": "COMMUNITY",
+ "rate_per_hour": 0.2,
+ "data_center": null,
+ "pod_minutes": 15.03,
+ "terminated": true,
+ "cost_estimate": 0.0501,
+ "month_spend_before": 28.60106089651981,
+ "month_spend_after": 28.737397129055353,
+ "month_cap": 44.0,
+ "wall_s": 906,
+ "error": "the pod never offered SSH",
+ "run": "467",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/50999478321",
+ "branch": "claude/gameplay-weather",
+ "request": "requests/render/weather-storm-4.txt",
+ "sha": "b97f411e6d3c86de7e82e0bc95061502527c229d",
+ "published": "2026-12-22T08:19:35+00:00"
+}
