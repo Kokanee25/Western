@@ -114,6 +114,9 @@ var sent_frame := -100000
 var returning := false
 const RETURNED := 0.8
 var _home_stuck := 0.0
+## Where he last got on from (`HOME_GOT_ON` m made since, or he is caught).
+var _home_mark := Vector3.INF
+const HOME_GOT_ON := 0.25
 var _home_detours := 0
 var _home_detour := Vector3.INF
 var senses: Senses
@@ -883,6 +886,23 @@ func can_slow() -> bool:
 	return slow_reason() == &""
 
 
+## Kept from slowing by nothing but a chore of his hands' that only shows (`lets_slow_unseen`: a glass,
+## a deck of cards, the fiddle, the keys): out of your sight he may (#2145).
+func can_slow_unseen() -> bool:
+	return slow_reason() == &"chore" and chore.has_method(&"lets_slow_unseen") and bool(chore.call(&"lets_slow_unseen"))
+
+
+## Nothing on (HumanBody.can_idle, #2145): calm where he should be, no chore but his seat, no one he's
+## showing something to, no line in his mouth.
+func can_idle() -> bool:
+	if mood != Mood.CALM or not bit.is_empty() or not showing.is_empty() or not _home_route.is_empty() or _home_ask != null:
+		return false
+	if chore != null and not chore is SitChore and chore.call(&"busy"):
+		return false
+	var sp := body.get_node_or_null(^"FaceSpeech") as FaceSpeech
+	return sp == null or not sp.speaking()
+
+
 const MOOD_NAMES: Array[StringName] = [&"calm", &"shaken", &"hands_up", &"cowering", &"down", &"dead", &"fleeing",
 		&"alarmed", &"watching", &"running"]
 
@@ -890,7 +910,7 @@ const MOOD_NAMES: Array[StringName] = [&"calm", &"shaken", &"hands_up", &"coweri
 ## Why he can't slow (the first of `can_slow`'s rules he fails; &"" when he can): for PeopleTick's
 ## counts (#495).
 func slow_reason() -> StringName:
-	if mood not in [Mood.CALM, Mood.SHAKEN, Mood.COWERING, Mood.WATCHING]:
+	if mood != Mood.CALM and mood != Mood.SHAKEN and mood != Mood.COWERING and mood != Mood.WATCHING:
 		return MOOD_NAMES[mood]
 	if reaction != null and reaction.moving():
 		return &"route"
@@ -1013,7 +1033,6 @@ func _physics_step(delta: float) -> void:
 		body.set_pose(&"stand")
 		# Far off (a chore, a fright took him across the room): back by the town's places, round
 		# whatever's between (a bar); near, straight there.
-		var was := body.global_position
 		if _home_detour != Vector3.INF:
 			if body.walk_to(_home_detour, walk_speed, delta):
 				_home_detour = Vector3.INF
@@ -1032,7 +1051,13 @@ func _physics_step(delta: float) -> void:
 		# way then the other (as running from a fire); then on past that point of the way, or, the
 		# last of it, as near as he'll get (his chore takes him from there).
 		# (His day's walks too since #1194: the loudmouth walked into the saloon yard's wall for minutes.)
-		_home_stuck = _home_stuck + delta if body.global_position.distance_to(was) < 0.2 * delta else 0.0
+		# (By the ground he's made since his mark, not each tick's step: shoved back and forth at a table's
+		# edge he moved every tick and got nowhere, the miner 9 s on his way to the cards, #2158.)
+		if body.global_position.distance_to(_home_mark) > HOME_GOT_ON:
+			_home_mark = body.global_position
+			_home_stuck = 0.0
+		else:
+			_home_stuck += delta
 		if _home_stuck > 1.0:
 			_home_stuck = 0.0
 			var goal := _home_route[0] if not _home_route.is_empty() and _far_from_post() else post
@@ -1041,6 +1066,8 @@ func _physics_step(delta: float) -> void:
 			if _home_detour != Vector3.INF:
 				_home_detour = Vector3.INF
 			elif _home_detours < 4 and to.length() > 0.05:
+				# (One side then the other, never "the clear one" by Waypoints._walkable: it calls steps he can climb
+				# blocked, and the doctor went down his alley instead of up onto his walk, #2158.)
 				var side := Vector3(-to.z, 0.0, to.x).normalized() * (1.0 if _home_detours % 2 == 0 else -1.0)
 				_home_detour = body.global_position + side * 1.2 * (1.0 + floorf(_home_detours / 2.0)) + to.normalized() * 0.3
 				_home_detours += 1

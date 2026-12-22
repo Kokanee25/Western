@@ -64,6 +64,7 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
   sheriff's ask, the foreman's man and the editor come up to you; Hollis, Hiram, the barber's bath; Z sat to 19:30.
   Lines PROPOSED. Open: Z's pad button; stand-in men.
 - **Combat** (C1-C9): C1-C4 done; card #1460. Traps: `--jobs=3`; frames `--wallclock`. **Sixty people**: caps #1783.
+  **Saloon B at night** (#2145): people ~3.1-4.6 of 4.0, "else" ~3-4 of 1.0; `perf_bench --gate`, nightly.
 
 ## Systems the slice leans on
 - **Controls** (#1868; `Controls`; LAYOUT "src/player"): E only interacts, F kicks, V shoves,
@@ -101,12 +102,12 @@ session; no history (`docs/status/`). Under 10 KB (a test fails over 12).
 
 ## Open problems
 - **The mission critic** (#1853; `tools/pod_play.py`): ~$0.10 a run. Open: step 3's run (#1863): the drawn valley crashed (`opening-7`, signal 11).
-- **The valley's people tests** (#925): odds by shifted starts (#1248); CI draws differently (#1094).
-- **The nightly** (#863, `nightly.yml`): soaks, the continuity soak (#2078: no fire in the valley;
-  tooth and nose wait on #2028), smoke legs, shuffled suite, saloon B's gate (#1667); red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
+- **The valley's people tests** (#925): odds by shifted starts (#1248).
+- **The nightly** (#863): soaks, the continuity soak (#2078: no fire in the valley;
+  tooth and nose wait on #2028), smoke legs, shuffled suite, saloon B's gates (#1667, #2145); red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
   (`step_shared`); Windows smoke unpacks with `7z` (#1815); soak "held" is `StructureMember.held_nodes()` (#924);
   a man who can't leave tries another way, then sits 90 s (`_leave_failed`, #924); a stuck line names what blocks him.
-- **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592, #1976) pushes union-only merges only with `PR_BOT_TOKEN`, not set (#2014).
+- **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592) needs `PR_BOT_TOKEN`, not set (#2014).
 
 ## Traps
 - A fall that changes with test order: Jolt's history (#1357, #1755); a test puts you in it held (#2146).

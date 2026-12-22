@@ -82,12 +82,11 @@ func test_only_the_members_showing_flames_have_a_fire_fx() -> void:
 	check(fire._fx.size() <= fire.tuning.max_flames, "%d FireFX, no more than %d" % [fire._fx.size(), fire.tuning.max_flames])
 	var resting := boards.filter(func(m: StructureMember) -> bool: return m.resting() and store._batched.has(m)).size()
 	check_eq(resting, boards.size(), "every burning board still in its batch")
-	var particles := store.find_children("*", "GPUParticles3D", true, false).size()
-	check(particles <= fire.tuning.max_flames, "particles only for the flames shown (%d)" % particles)
+	check(store.find_children("*", "GPUParticles3D", true, false).is_empty(), "no particles: FireLook draws them all")
 	var with_flames := 0
 	for m in boards:
 		var fx: Variant = fire._fx.get(m)
-		if is_instance_valid(fx) and not (fx as FireFX)._emitters.is_empty():
+		if is_instance_valid(fx) and not (fx as FireFX)._keys.is_empty():
 			with_flames += 1
 	check(with_flames > 0, "the flames shown are drawn (%d members)" % with_flames)
 	# Put out, their FireFX go; the char stays.

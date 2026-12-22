@@ -15,6 +15,7 @@ varying flat vec2 look;
 
 void vertex() {
 	look = looks[clamp(int(CUSTOM2.x + 0.5), 0, 63)];
+	POSITION = char_position(PROJECTION_MATRIX, (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 }
 
 void fragment() {
