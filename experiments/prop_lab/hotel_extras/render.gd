@@ -27,7 +27,7 @@ const VIEWS := {
 	"suite_window": [Vector3(12.6, UP + 1.65, 5.4), Vector3(13.7, UP + 1.3, 0.3), 66.0],
 	"suite_bed": [Vector3(8.6, UP + 1.7, 2.0), Vector3(10.0, UP + 0.6, 5.6), 66.0],
 	"suite_wash": [Vector3(10.8, UP + 1.65, 3.6), Vector3(9.2, UP + 0.9, 0.6), 66.0],
-	"bath": [Vector3(12.2, UP + 1.7, 22.0), Vector3(10.4, UP + 0.3, 20.2), 68.0],
+	"bath": [Vector3(12.2, UP + 1.7, 22.0), Vector3(11.4, UP + 0.3, 19.4), 68.0],
 }
 ## Part A's pieces: [id, day folder, x, y over the ground floor, z, facing].
 const EXTRA := [

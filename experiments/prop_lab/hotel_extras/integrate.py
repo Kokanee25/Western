@@ -28,6 +28,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "barber_bathhouse")]
 import importlib.util  # noqa: E402
 
+import numpy as np
 from PIL import Image  # noqa: E402
 
 _s = importlib.util.spec_from_file_location("barber_integrate", HERE.parent / "barber_bathhouse" / "integrate.py")
@@ -292,20 +293,56 @@ detect_3d/compress_to=0
 """
 
 
-METAL = 159  # the most a map's metal is (0.62, the kit's stoves and lanterns): the hotel's probe is cast once, dark, so a purer metal mirrors black
+METAL = 159  # the most a map's metal is (0.62, the kit's stoves and lanterns): the house shares one dim reflection probe, so a purer metal mirrors black
+SILVER = 191  # silver's (0.75): at 0.62 its near-white paint read as plaster by day (the critic, #2178), so its paint goes down too:
+SILVER_PAINT = 0.8
+ROSEWOOD = ("square_piano", "hotel_piano_stool")  # their red wood read as shingles on the lid and as cloth on the legs
 
 
-def map_at(png: bytes, side: int, metal_cap=False) -> bytes:
-    """The map no wider than `side`, as an RGB PNG; an ORM's metal no more than METAL."""
-    im = Image.open(io.BytesIO(png)).convert("RGB")
-    if im.width > side:
-        im = im.resize((side, side), Image.LANCZOS)
-    if metal_cap:
-        o, rough, metal = im.split()
-        im = Image.merge("RGB", (o, rough, metal.point(lambda v: min(v, METAL))))
-    out = io.BytesIO()
-    im.save(out, "PNG", compress_level=9)
-    return out.getvalue()
+def silver(albedo: Image.Image, orm: Image.Image):
+    """Bright grey metal: more metal, less white."""
+    a, o = np.asarray(albedo).astype(np.float32), np.asarray(orm).copy()
+    pale = (o[..., 2] > 127) & (a.min(-1) > 95) & (a.max(-1) - a.min(-1) < 60)
+    a[pale] *= SILVER_PAINT
+    o[..., 2] = np.where(pale, np.minimum(o[..., 2], SILVER), np.minimum(o[..., 2], METAL))
+    return Image.fromarray(a.round().astype(np.uint8)), Image.fromarray(o)
+
+
+def rosewood(albedo: Image.Image, orm: Image.Image):
+    """The red wood's wave combed out along its grain, less red, less glossy (its lid mirrored the sky blue)."""
+    a, o = np.asarray(albedo).astype(np.float32), np.asarray(orm).copy()
+    red = (a[..., 0] > 1.7 * a[..., 1]) & (o[..., 2] < 60) & (o[..., 1] < 150)
+    reach = a.shape[1] // 16
+    w = np.pad(red.astype(np.float32), ((0, 0), (reach + 1, reach)))
+    c = np.pad(a * red[..., None], ((0, 0), (reach + 1, reach), (0, 0)))
+    n = np.cumsum(w, 1)
+    t = np.cumsum(c, 1)
+    k = 2 * reach + 1
+    near = (t[:, k:] - t[:, :-k]) / np.maximum(n[:, k:] - n[:, :-k], 1.0)[..., None]
+    out = 0.8 * near + 0.2 * a
+    grey = out.mean(-1, keepdims=True)
+    out = grey + (out - grey) * 0.75
+    out[..., 1] *= 1.06
+    a[red] = out[red]
+    o[..., 1] = np.where(red, np.maximum(o[..., 1], 135), o[..., 1])
+    return Image.fromarray(a.clip(0, 255).round().astype(np.uint8)), Image.fromarray(o)
+
+
+def maps(albedo: bytes, orm: bytes, side: int, kid: str):
+    """Its two maps no wider than `side`, as RGB PNGs, their metals and woods as this game's light needs them."""
+    both = []
+    for png in (albedo, orm):
+        im = Image.open(io.BytesIO(png)).convert("RGB")
+        both.append(im.resize((side, side), Image.LANCZOS) if im.width > side else im)
+    both = silver(*both)
+    if kid in ROSEWOOD:
+        both = rosewood(*both)
+    out = []
+    for im in both:
+        b = io.BytesIO()
+        im.save(b, "PNG", compress_level=9)
+        out.append(b.getvalue())
+    return out
 
 
 def same(path: pathlib.Path, b: bytes) -> bool:
@@ -328,8 +365,9 @@ def one(kid: str):
     files[MODELS / f"{kid}.glb"] = glb
     boxes = barber.mesh_boxes(barber.read_glb(glb)[0]).values()
     long = max(max(b[1][k] + b[0][k] / 2 for b in boxes) - min(b[1][k] - b[0][k] / 2 for b in boxes) for k in range(3))
-    for m in ("albedo", "orm"):
-        files[MODELS / f"{kid}_{m}.png"] = map_at(barber.git_bytes(REFS[str(day)], f"{at}_{m}.png"), 512 if long < 0.6 else 1024, m == "orm")
+    raw = [barber.git_bytes(REFS[str(day)], f"{at}_{m}.png") for m in ("albedo", "orm")]
+    for m, png in zip(("albedo", "orm"), maps(*raw, 512 if long < 0.6 else 1024, kid)):
+        files[MODELS / f"{kid}_{m}.png"] = png
     d = {"_doc": f"{spec['doc']} {MADE % day}", "id": kid, "kind": spec["kind"], "in_game": True, "fixture": True,
          "factory": "experiments/prop_lab/hotel_extras/integrate.py"}
     d.update((kit_members if spec["kind"] == "members" else one_piece)(kid, spec, glb, faults))

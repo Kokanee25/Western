@@ -625,7 +625,7 @@ spec["lamps"] = {
     "_doc": "#824's rules: a lamp each room, kit lamps on the walls, lit by the clock (the chandeliers, the newel lamp and the brackets are the prop lab's: the brief's 7.1 layer 3). Kerosene only (the brief's section 2). The shadow rule (#2081; the barber plan's lighting audit, rule 5): one shadowed lamp a room a player works in, at most two in view, the rest unshadowed: the bar, the lobby, the dining room, the suite's parlour and the beer cellar (9 to 5; the stair hall's, the upper hall's, the gallery's and the kitchen's off). The cellar's lit day and night.",
     "kit": [
         K("bar", "g_bar", "ground", 2.0, 1.7, side="+", energy=1.3, reach=7.0, shadows=True, lit=[16, 1]),
-        K("lobby", "g_parlour", "ground", 6.4, 1.7, side="+", energy=1.4, reach=8.0, shadows=True, lit=[16, 24], **BRACKET),
+        K("lobby", "g_parlour", "ground", 5.2, 1.7, side="+", energy=1.4, reach=8.0, shadows=True, lit=[16, 24], **BRACKET),
         K("office", "g_office_e", "ground", 1.5, 1.6, side="+", energy=0.8, reach=4.0),
         K("parlour", "g_parlour", "ground", 6.4, 1.6, side="-", energy=1.2, reach=7.0, **BRACKET),
         K("dining", "g_back_e", "ground", 6.0, 1.7, side="+", energy=1.4, reach=8.0, shadows=True, lit=[17, 21], **BRACKET),

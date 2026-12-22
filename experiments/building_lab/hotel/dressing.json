@@ -383,8 +383,8 @@
 				"id": "fire_screen",
 				"kit": "fire_screen",
 				"at": [
-					0.6,
-					0,
+					0.62,
+					0.02,
 					5.6
 				],
 				"facing": 90,
@@ -525,17 +525,6 @@
 				"use": "a chair to each place"
 			},
 			{
-				"id": "chair_0_5",
-				"kit": "dining_chair",
-				"at": [
-					3.38,
-					0,
-					10.5
-				],
-				"facing": 270,
-				"use": "a chair to each place"
-			},
-			{
 				"id": "chair_1_0",
 				"kit": "dining_chair",
 				"at": [
@@ -588,17 +577,6 @@
 					10.5
 				],
 				"facing": 90,
-				"use": "a chair to each place"
-			},
-			{
-				"id": "chair_1_5",
-				"kit": "dining_chair",
-				"at": [
-					6.03,
-					0,
-					10.5
-				],
-				"facing": 270,
 				"use": "a chair to each place"
 			},
 			{
@@ -723,17 +701,6 @@
 				"use": "a chair to each place"
 			},
 			{
-				"id": "chair_3_5",
-				"kit": "dining_chair",
-				"at": [
-					3.38,
-					0,
-					13.3
-				],
-				"facing": 270,
-				"use": "a chair to each place"
-			},
-			{
 				"id": "chair_4_0",
 				"kit": "dining_chair",
 				"at": [
@@ -786,17 +753,6 @@
 					13.3
 				],
 				"facing": 90,
-				"use": "a chair to each place"
-			},
-			{
-				"id": "chair_4_5",
-				"kit": "dining_chair",
-				"at": [
-					6.03,
-					0,
-					13.3
-				],
-				"facing": 270,
 				"use": "a chair to each place"
 			},
 			{
@@ -1020,17 +976,6 @@
 				"use": "the regulars' napkins in their rings"
 			},
 			{
-				"id": "napkin_0_5",
-				"kit": "napkin_ring",
-				"at": [
-					2.92,
-					0.74,
-					10.62
-				],
-				"facing": 270,
-				"use": "the regulars' napkins in their rings"
-			},
-			{
 				"id": "napkin_1_0",
 				"kit": "napkin_ring",
 				"at": [
@@ -1083,17 +1028,6 @@
 					10.52
 				],
 				"facing": 90,
-				"use": "the regulars' napkins in their rings"
-			},
-			{
-				"id": "napkin_1_5",
-				"kit": "napkin_ring",
-				"at": [
-					5.57,
-					0.74,
-					10.62
-				],
-				"facing": 270,
 				"use": "the regulars' napkins in their rings"
 			},
 			{
@@ -1218,17 +1152,6 @@
 				"use": "the regulars' napkins in their rings"
 			},
 			{
-				"id": "napkin_3_5",
-				"kit": "napkin_ring",
-				"at": [
-					2.92,
-					0.74,
-					13.42
-				],
-				"facing": 270,
-				"use": "the regulars' napkins in their rings"
-			},
-			{
 				"id": "napkin_4_0",
 				"kit": "napkin_ring",
 				"at": [
@@ -1281,17 +1204,6 @@
 					13.32
 				],
 				"facing": 90,
-				"use": "the regulars' napkins in their rings"
-			},
-			{
-				"id": "napkin_4_5",
-				"kit": "napkin_ring",
-				"at": [
-					5.57,
-					0.74,
-					13.42
-				],
-				"facing": 270,
 				"use": "the regulars' napkins in their rings"
 			},
 			{
@@ -1416,17 +1328,6 @@
 				"use": "for the wine and the ice water"
 			},
 			{
-				"id": "goblet_0_5",
-				"kit": "wine_goblet",
-				"at": [
-					2.88,
-					0.74,
-					10.38
-				],
-				"facing": 0,
-				"use": "for the wine and the ice water"
-			},
-			{
 				"id": "goblet_1_0",
 				"kit": "wine_goblet",
 				"at": [
@@ -1477,17 +1378,6 @@
 					4.37,
 					0.74,
 					10.3
-				],
-				"facing": 0,
-				"use": "for the wine and the ice water"
-			},
-			{
-				"id": "goblet_1_5",
-				"kit": "wine_goblet",
-				"at": [
-					5.53,
-					0.74,
-					10.38
 				],
 				"facing": 0,
 				"use": "for the wine and the ice water"
@@ -1614,17 +1504,6 @@
 				"use": "for the wine and the ice water"
 			},
 			{
-				"id": "goblet_3_5",
-				"kit": "wine_goblet",
-				"at": [
-					2.88,
-					0.74,
-					13.18
-				],
-				"facing": 0,
-				"use": "for the wine and the ice water"
-			},
-			{
 				"id": "goblet_4_0",
 				"kit": "wine_goblet",
 				"at": [
@@ -1675,17 +1554,6 @@
 					4.37,
 					0.74,
 					13.1
-				],
-				"facing": 0,
-				"use": "for the wine and the ice water"
-			},
-			{
-				"id": "goblet_4_5",
-				"kit": "wine_goblet",
-				"at": [
-					5.53,
-					0.74,
-					13.18
 				],
 				"facing": 0,
 				"use": "for the wine and the ice water"
@@ -1896,7 +1764,7 @@
 				"at": [
 					9.96,
 					0,
-					11.4
+					11.1
 				],
 				"facing": 90,
 				"use": "strikes the hours for the whole house"
@@ -1907,7 +1775,7 @@
 				"at": [
 					13.41,
 					0.187,
-					8.94
+					8.91
 				],
 				"facing": 180,
 				"use": "the grand stair's red runner (CANON H13), a step at a time so each goes with its tread",
@@ -2108,11 +1976,11 @@
 				"id": "tub",
 				"kit": "copper_bath",
 				"at": [
-					10.2,
+					11.75,
 					4.115,
-					20.7
+					19.28
 				],
-				"facing": 90,
+				"facing": 0,
 				"use": "the hot baths"
 			},
 			{

@@ -77,7 +77,7 @@ FIXES = [
                  "finish": "chased plate; petals and leaves matt, thin", "wear": "plate rubbed at the foot; a petal or two dropped", "qty": 1, "place": "on the piano", "facing": 180,
                  "source": ["mappin1881"], "seen_from": "0.5 to 6 m", "class": "counter-top", "members": [{"id": "vase", "grain": "none", "material": "plated metal"}, {"id": "sprigs", "grain": "none", "material": "stems, leaves, petals"}],
                  "note": "Reviewed 2026-12-22: the tulips are faceted and papery, and tulips are over by late June.",
-                 "chatgpt": "Your day 16 vase is right: keep it. Redo the flowers: it is late June in Utah, so roses, larkspur and sweet peas from a garden instead of tulips; curved petals with thickness at the edge, no flat facets at 1 m."}),
+                 "chatgpt": "Your day 16 vase is right: keep it. Redo the flowers: it is late June in Colorado, so roses, larkspur and sweet peas from a garden instead of tulips; curved petals with thickness at the edge, no flat facets at 1 m."}),
     ("dining", {"id": "candelabra", "kit": "candelabrum", "job": "candlelight for the Baron's table", "size_cm": [37, 16, 56], "material": "silver plate; three wax tapers", "finish": "bright plate gone soft; ivory wax",
                 "wear": "wax runs on the drip pans, tarnish in the scrolls", "qty": 2, "place": "on the first sideboard's ends", "facing": 90, "source": ["met_candelabrum"], "seen_from": "0.5 to 6 m", "class": "counter-top",
                 "members": [{"id": "stem", "grain": "none", "material": "plated metal"}, {"id": "tapers", "grain": "none", "material": "wax, a burnt wick each"}],
@@ -95,12 +95,13 @@ FIXES = [
 
 T = [(x, z) for z in (10.5, 13.3) for x in (2.3, 4.95, 7.6)]  # the six tables' middles (long way along x)
 CHAIRS = [(-0.46, -0.72, 0), (0.46, -0.72, 0), (-0.46, 0.72, 180), (0.46, 0.72, 180), (-1.08, 0.0, 90), (1.08, 0.0, 270)]
+SHUT = 0.5  # a cover past this at the end next to another table is left off: two chairs won't go back to back between them
 TABLE, SIDE, CENTRE = 0.74, 0.93, 0.71  # part A's tables, sideboard slab and centre table, their tops
 
 
 def at_tables(name, kit, y, spots, face=0):
     return [(f"{name}_{i}_{k}", kit, (round(tx + s[0], 3), y, round(tz + s[1], 3)), s[2] if len(s) > 2 else face)
-            for i, (tx, tz) in enumerate(T) for k, s in enumerate(spots)]
+            for i, (tx, tz) in enumerate(T) for k, s in enumerate(spots) if not (tx < 7.0 and k == 5 and s[0] > SHUT)]
 
 
 # room: [(plan id, kit, what it does there, sources, where in words, [(entry id, kit, (x, y, z), facing[, more])])]. `swap`: the plan's
@@ -124,7 +125,7 @@ ROOMS = {
         ("mantel", "parlour_mantel", "the room's centre: shut for the summer behind its iron front", ["chaswilliams1880"], "on the alley wall between its windows", [("mantel", "parlour_mantel", (0.1, 0, 5.6), 90)]),
         ("mantel_clock", "mantel_clock", "the time, for the ladies", ["ingraham1881"], "on the mantel's middle", [("mantel_clock", "mantel_clock", (0.27, 1.193, 5.6), 90)]),
         ("bronzes", "bronze_ornaments", "the pair on the mantel", ["ingraham1881"], "either end of the mantel", [("bronze_0", "bronze_ornaments", (0.26, 1.193, 5.0), 90), ("bronze_1", "bronze_ornaments", (0.26, 1.193, 6.2), 90)]),
-        ("fire_screen", "fire_screen", "hides the summer front", ["folding_guard"], "before the mantel", [("fire_screen", "fire_screen", (0.6, 0, 5.6), 90)]),
+        ("fire_screen", "fire_screen", "hides the summer front", ["folding_guard"], "before the mantel", [("fire_screen", "fire_screen", (0.62, 0.02, 5.6), 90)]),
         ("fire_irons", "fire_irons", "for the winter's fire", ["lassetter1879"], "at the mantel's side", [("fire_irons", "fire_irons", (0.42, 0, 6.6), 90)]),
         ("scuttle", "coal_scuttle", "the coal, half full since April", ["scuttle1880"], "at the mantel's other side", [("scuttle", "coal_scuttle", (0.5, 0, 4.5), 90)]),
         ("hearth_rug", "parlour_rug", "before the mantel", ["met_rug"], "before the mantel", [("hearth_rug", "parlour_rug", (1.4, 0, 5.6), 0)]),
@@ -134,7 +135,7 @@ ROOMS = {
         ("fern", "parlour_palm", "the parlour's palm", ["met_stand1880"], "in the corner by the window", [("palm", "parlour_palm", (8.35, 0, 0.85), 0)]),
     ],
     "dining": [
-        ("chairs", "dining_chair", "a chair to each place", ["wanamaker1887", "si_chair"], "six round each table", at_tables("chair", "dining_chair", 0, CHAIRS)),
+        ("chairs", "dining_chair", "a chair to each place", ["wanamaker1887", "si_chair"], "six round the end tables, five round the rest", at_tables("chair", "dining_chair", 0, CHAIRS)),
         ("castors", "silver_castor", "vinegar, oil, mustard, pepper, cayenne", ["meriden1883"], "in the middle of each table", at_tables("castor", "silver_castor", TABLE, [(0.0, 0.0)])),
         ("compotes", "fruit_compote", "apples and pears", ["met_compote"], "on every other table", [e for e in at_tables("compote", "fruit_compote", TABLE, [(0.32, 0.0)]) if e[0][8] in "024"]),
         ("napkins", "napkin_ring", "the regulars' napkins in their rings", ["rings1880"], "by each cover", at_tables("napkin", "napkin_ring", TABLE, [(-0.7, -0.38, 0), (0.22, -0.38, 0), (-0.22, 0.38, 180), (0.7, 0.38, 180), (-0.62, 0.02, 90), (0.62, 0.12, 270)])),
@@ -148,8 +149,8 @@ ROOMS = {
         ("china_stock", "porcelain_group", "the good china itself", ["wanamaker1887"], "on the china cabinet's shelves", [(f"china_{i}_{k}", "porcelain_group", (9.5, y, 13.9 + dz), 270) for i, y in enumerate((0.8385, 1.1165, 1.3945)) for k, dz in enumerate((-0.21, 0.21))]),
     ],
     "grand_hall": [
-        ("tall_clock", "tall_clock", "strikes the hours for the whole house", ["met_clock"], "against the dining room's wall under the stair's return", [("tall_clock", "tall_clock", (9.96, 0, 11.4), 90)]),
-        ("runner", "stair_runner_step", "the grand stair's red runner (CANON H13), a step at a time so each goes with its tread", ["rods"], "up the centre flight", [("runner", "stair_runner_step", (13.41, 0.187, 8.94), 180, {"row": {"kits": ["stair_runner_step"], "count": 12, "step": [0, 0.187, 0.25]}})]),
+        ("tall_clock", "tall_clock", "strikes the hours for the whole house", ["met_clock"], "against the dining room's wall under the stair's return", [("tall_clock", "tall_clock", (9.96, 0, 11.1), 90)]),
+        ("runner", "stair_runner_step", "the grand stair's red runner (CANON H13), a step at a time so each goes with its tread", ["rods"], "up the centre flight", [("runner", "stair_runner_step", (13.41, 0.187, 8.91), 180, {"row": {"kits": ["stair_runner_step"], "count": 12, "step": [0, 0.187, 0.25]}})]),
         ("brackets", "bracket_lamp", "the public rooms' wall lamps, in place of the plain reflector lamps: here, the lobby, the parlour, the dining room, the hall upstairs, the gallery and the suite", ["bracketlamp"], "at the spec's own lamp places (make_spec.py `lamps.kit`)", []),
     ],
     "suite_parlour": [
@@ -176,7 +177,7 @@ ROOMS = {
         ("sewing", "sewing_case", "the held woman's sewing (CANON H9): the mending she does against her 'debt'", ["vic_sewing"], "in her locked room (which room is Sean's: the plan has none marked)", []),
     ],
     "bath": [
-        ("tub", "copper_bath", "the hot baths", ["kochs1888"], "along the wall", [("tub", "copper_bath", (10.2, UP, 20.7), 90)]),
+        ("tub", "copper_bath", "the hot baths", ["kochs1888"], "along the wall, clear of the door", [("tub", "copper_bath", (11.75, UP, 19.28), 0)]),
         ("warming_pan", "warming_pan", "with the linen till winter", ["met_warmer"], "on the floor under the linen press", [("warming_pan", "warming_pan", (12.4, UP, 20.6), 90)]),
     ],
     "back_hall": [

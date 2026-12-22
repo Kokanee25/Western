@@ -1,5 +1,5 @@
 {
-  "_doc": "The parlour's mantelpiece, 5 ft 6 in wide and 47 in high: a carved walnut surround with paired columns, a pale marble shelf, arch and slips (Charles Williams Sons, about 1880). The opening is shut for the summer by an iron plate (ours), as a coal grate's was: the hotel has no chimney drawn there. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day13), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "_doc": "The parlour's mantelpiece, 5 ft 6 in wide and 47 in high: a carved walnut surround with paired columns, a pale marble shelf, arch and slips (Charles Williams Sons, about 1880). The opening is shut for the summer by an iron plate and stands on an iron hearth plate (both ours), as a coal grate's was: the hotel has no chimney drawn there. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day13), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
   "id": "parlour_mantel",
   "kind": "members",
   "in_game": true,
@@ -364,7 +364,41 @@
       "at": [
         0,
         0.465,
-        0.02
+        0.075
+      ]
+    },
+    {
+      "id": "hearth_back",
+      "kind": "post",
+      "role": "base",
+      "wood": "iron",
+      "look": "prop:plate_iron",
+      "size": [
+        0.75,
+        0.02,
+        0.2
+      ],
+      "at": [
+        0,
+        0.01,
+        0.175
+      ]
+    },
+    {
+      "id": "hearth",
+      "kind": "post",
+      "role": "base",
+      "wood": "iron",
+      "look": "prop:plate_iron",
+      "size": [
+        1.4,
+        0.02,
+        0.4
+      ],
+      "at": [
+        0,
+        0.01,
+        0.475
       ]
     }
   ]

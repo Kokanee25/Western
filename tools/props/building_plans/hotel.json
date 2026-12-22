@@ -1046,7 +1046,7 @@
       "folding_guard"
      ],
      "at": [
-      0.6,
+      0.62,
       5.6
      ],
      "facing": 90
@@ -1144,7 +1144,7 @@
       }
      ],
      "note": "Reviewed 2026-12-22: the tulips are faceted and papery, and tulips are over by late June.",
-     "chatgpt": "Your day 16 vase is right: keep it. Redo the flowers: it is late June in Utah, so roses, larkspur and sweet peas from a garden instead of tulips; curved petals with thickness at the edge, no flat facets at 1 m.",
+     "chatgpt": "Your day 16 vase is right: keep it. Redo the flowers: it is late June in Colorado, so roses, larkspur and sweet peas from a garden instead of tulips; curved petals with thickness at the edge, no flat facets at 1 m.",
      "fix": true
     }
    ]
@@ -1246,8 +1246,8 @@
      "id": "chairs",
      "kit": "dining_chair",
      "job": "a chair to each place",
-     "qty": 36,
-     "place": "six round each table",
+     "qty": 32,
+     "place": "six round the end tables, five round the rest",
      "source": [
       "wanamaker1887",
       "si_chair"
@@ -1361,7 +1361,7 @@
      "id": "napkins",
      "kit": "napkin_ring",
      "job": "the regulars' napkins in their rings",
-     "qty": 36,
+     "qty": 32,
      "place": "by each cover",
      "source": [
       "rings1880"
@@ -1371,7 +1371,7 @@
      "id": "goblets",
      "kit": "wine_goblet",
      "job": "for the wine and the ice water",
-     "qty": 36,
+     "qty": 32,
      "place": "by each cover",
      "source": [
       "met_goblet"
@@ -1608,7 +1608,7 @@
      ],
      "at": [
       9.96,
-      11.4
+      11.1
      ],
      "facing": 90
     },
@@ -3825,15 +3825,15 @@
      "kit": "copper_bath",
      "job": "the hot baths",
      "qty": 1,
-     "place": "along the wall",
+     "place": "along the wall, clear of the door",
      "source": [
       "kochs1888"
      ],
      "at": [
-      10.2,
-      20.7
+      11.75,
+      19.28
      ],
-     "facing": 90
+     "facing": 0
     },
     {
      "id": "press",

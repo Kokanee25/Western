@@ -108,12 +108,37 @@ container, 2026-12-22; its limit 4,096 MB; readings move by about 5 MB):
 | and nine lobby and hall pieces | 3,529 MB | 4,106 MB |
 | and the stair's runner | 3,532 MB | 4,116 MB |
 
-So main has no room left, and the other 170 places stand in `experiments/building_lab/hotel/dressing.json` as `waiting`.
+So main has no room left, and the other 158 places stand in `experiments/building_lab/hotel/dressing.json` as `waiting`.
 `live.json` names what's built: add an entry's id, run `places.py` and `make_spec.py`, and it's in the hotel.
 
 What makes room: each copy of a mesh-drawn prop keeps its own merged mesh (`memory.gd`: a dining chair 763 KB, 54 KB a member against
 the 15 KB aim; the piano 1.4 MB, the ore case 1.5 MB, a bedside cabinet 0.9 MB, a stair step 0.2 MB). 36 dining chairs are 27 MB;
 sharing one mesh between copies would make them about one chair's.
 
-Metal in the maps is capped at 0.62: the hotel's reflection probe is cast once while the house is dark, so silver and brass mirror
-black indoors (art's: the probe).
+Metal in the maps is capped at 0.62 (silver 0.75, its paint taken down by a fifth): the whole house shares one reflection probe, at
+0.4 strength and taken from its middle, so a purer metal mirrors a dim blur and reads near black indoors (the probe is art's).
+
+## Judged
+
+Rendered in the valley's hotel by day (11:00) and lamplight (20:00), in software, beside ChatGPT's days 1 to 10 as they were delivered
+(part A's: the tables, sideboards, desk, bed and chandeliers; `render.gd --extra=`). The rooms' own lamps don't light the parlour
+or the dining room yet: those views have part A's chandeliers lit where the plan hangs them.
+
+**Round 1 (blind): FAIL.** Parlour 6, lobby 4, dining room 6, stair hall 6, suite 6.5, bath 3. Best: the suite's bed with its cabinets
+and lamps, the mantel's group, the annunciator and the tariff. What it found, and what was done:
+
+| Fault | Whose | Done |
+| --- | --- | --- |
+| The bath stood across its door | ours | along the wall by the corner, the door clear |
+| Wood showed under the mantel's summer front; no hearth | ours | the front stands clear of the wainscot; an iron hearth plate |
+| Bare nosings between the runner's steps | ours | the carpet comes forward over each nosing (3 cm) |
+| The lobby's lamp stood on its wall clock | ours (the spec's, from before) | the lamp 1.2 m along the wall |
+| Dining chairs back to back between tables | ours | one chair and its cover left off the end next to another table: 32 chairs, not 36 |
+| Silver like plaster by day | ours | more metal, less white in its maps (`integrate.py` `silver`) |
+| The piano's lid like shingles, blue under the sky; its stool's legs like cloth | ChatGPT's map | combed along the grain, less red, less gloss (`rosewood`) |
+| The tall clock crowded the post | ours | 30 cm along |
+| The key rack bare and off its wall, the tablecloths' creases and drop | part A's | for part A |
+| The lobby's settee flat and unfinished | already in the game | the prop lab's, after this |
+| Mirrors black | art's (the probe) | said in the lane's file |
+| No chandeliers by day; the clocks an hour apart | the pictures' own | drawn in both; one night hour for all |
+

@@ -52,10 +52,12 @@ loose("brass_spittoon", 28, "A brass spittoon, 21 cm across, its funnel lifting 
       contents={"liquid": "spit", "litres": 0.25, "level": 0.4, "colour": [0.22, 0.15, 0.07]}, spills_below=0.3)
 
 # --- the parlour ----------------------------------------------------------------------------------------------
-members("parlour_mantel", 13, "The parlour's mantelpiece, 5 ft 6 in wide and 47 in high: a carved walnut surround with paired columns, a pale marble shelf, arch and slips (Charles Williams Sons, about 1880). The opening is shut for the summer by an iron plate (ours), as a coal grate's was: the hotel has no chimney drawn there.", "walnut",
+members("parlour_mantel", 13, "The parlour's mantelpiece, 5 ft 6 in wide and 47 in high: a carved walnut surround with paired columns, a pale marble shelf, arch and slips (Charles Williams Sons, about 1880). The opening is shut for the summer by an iron plate and stands on an iron hearth plate (both ours), as a coal grate's was: the hotel has no chimney drawn there.", "walnut",
         [("shelf", "top", STONE), ("bed_mould", "rail"), ("frieze", "panel"), ("jamb_.", "post"), ("plinth_.", "base"), ("slip_.", "post", STONE), ("spandrel_.", "panel"), ("arch", "panel", STONE)],
         shift=[0, 0.5965, 0],
-        add=[{"id": "summer_front", "kind": "post", "role": "panel", "wood": "iron", "look": "prop:plate_iron", "size": [0.77, 0.93, 0.006], "at": [0, 0.465, 0.02]}])
+        add=[{"id": "summer_front", "kind": "post", "role": "panel", "wood": "iron", "look": "prop:plate_iron", "size": [0.77, 0.93, 0.006], "at": [0, 0.465, 0.075]},
+             {"id": "hearth_back", "kind": "post", "role": "base", "wood": "iron", "look": "prop:plate_iron", "size": [0.75, 0.02, 0.2], "at": [0, 0.01, 0.175]},
+             {"id": "hearth", "kind": "post", "role": "base", "wood": "iron", "look": "prop:plate_iron", "size": [1.4, 0.02, 0.4], "at": [0, 0.01, 0.475]}])
 members("mantel_clock", 14, "A black marble mantel clock with gilt mounts, 30 cm wide (Ingraham 1881), keeping the town's time.", "stone",
         [("foot", "base"), ("step", "base"), ("body", "panel", {"solid": 0.5}), ("cap", "top"), ("cornice", "top")],
         clock={"centre": "Dial", "works": "body", "members": ["body"], "period": 0.5, "swing": 0.0}, on={"Glass": "body", "Dial": "body", "mounts": "body"})
