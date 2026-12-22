@@ -114,6 +114,9 @@ var sent_frame := -100000
 var returning := false
 const RETURNED := 0.8
 var _home_stuck := 0.0
+## Where he last got on from (`HOME_GOT_ON` m made since, or he is caught).
+var _home_mark := Vector3.INF
+const HOME_GOT_ON := 0.25
 var _home_detours := 0
 var _home_detour := Vector3.INF
 var senses: Senses
@@ -1030,7 +1033,6 @@ func _physics_step(delta: float) -> void:
 		body.set_pose(&"stand")
 		# Far off (a chore, a fright took him across the room): back by the town's places, round
 		# whatever's between (a bar); near, straight there.
-		var was := body.global_position
 		if _home_detour != Vector3.INF:
 			if body.walk_to(_home_detour, walk_speed, delta):
 				_home_detour = Vector3.INF
@@ -1049,7 +1051,13 @@ func _physics_step(delta: float) -> void:
 		# way then the other (as running from a fire); then on past that point of the way, or, the
 		# last of it, as near as he'll get (his chore takes him from there).
 		# (His day's walks too since #1194: the loudmouth walked into the saloon yard's wall for minutes.)
-		_home_stuck = _home_stuck + delta if body.global_position.distance_to(was) < 0.2 * delta else 0.0
+		# (By the ground he's made since his mark, not each tick's step: shoved back and forth at a table's
+		# edge he moved every tick and got nowhere, the miner 9 s on his way to the cards, #2158.)
+		if body.global_position.distance_to(_home_mark) > HOME_GOT_ON:
+			_home_mark = body.global_position
+			_home_stuck = 0.0
+		else:
+			_home_stuck += delta
 		if _home_stuck > 1.0:
 			_home_stuck = 0.0
 			var goal := _home_route[0] if not _home_route.is_empty() and _far_from_post() else post
@@ -1058,8 +1066,7 @@ func _physics_step(delta: float) -> void:
 			if _home_detour != Vector3.INF:
 				_home_detour = Vector3.INF
 			elif _home_detours < 4 and to.length() > 0.05:
-				var side := Vector3(-to.z, 0.0, to.x).normalized() * (1.0 if _home_detours % 2 == 0 else -1.0)
-				_home_detour = body.global_position + side * 1.2 * (1.0 + floorf(_home_detours / 2.0)) + to.normalized() * 0.3
+				_home_detour = _sidestep(to.normalized(), _home_detours)
 				_home_detours += 1
 			elif _home_route.size() > 1:
 				_home_route.pop_front()
@@ -1084,6 +1091,20 @@ func _physics_step(delta: float) -> void:
 		body.face(_gun_seen.global_position + Vector3.UP * 1.4)
 	elif faces != Vector3.INF and not (helped_by and not thanked):
 		body.face(faces)
+
+
+## Where his `n`th sidestep goes, off his way `along`: one side then the other, the third and fourth twice
+## as far; the other side if he can walk straight there and not to this one (#2158).
+func _sidestep(along: Vector3, n: int) -> Vector3:
+	var at := body.global_position
+	var side := Vector3(-along.z, 0.0, along.x) * (1.0 if n % 2 == 0 else -1.0) * 1.2 * (1.0 + floorf(n / 2.0))
+	var this := at + side + along * 0.3
+	var other := at - side + along * 0.3
+	var space := World.space(body)
+	var skip := FireFlight.exclude(body)
+	if not Waypoints._walkable(space, at, this, skip) and Waypoints._walkable(space, at, other, skip):
+		return other
+	return this
 
 
 ## Far enough from his post to walk there by the town's places: over 1.5 m across, or a step up or down
