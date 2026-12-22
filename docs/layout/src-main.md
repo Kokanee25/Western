@@ -26,7 +26,7 @@
 - **No stutter** (#1624, `shader_warmup.gd`, `ShaderWarmup`): in the game's first frames (`main._warm_shaders`,
   only the main scene run; `-- --no-warmup` skips it) the screen is hidden (black) while the game's own effects
   are made by their own code in front of the camera, as play draws them (smoke, impact, muzzle flashes, blood
-  drops and decals, the flame sheet, the smoke column's sheet and fire particles, the smoke field's fog, the
+  drops and decals, FireLook's three batches, steam and the train's smoke, the smoke field's fog, the
   fuse's sparks, flies, a bucket's water, sun shafts and motes, char and holes on a member's own mesh; what
   breaks: glass shards, a dug ground tile, a clod), kind by kind (`KINDS`: the world's own first, then effects,
   members, breakage, and last the **guard**: every `.gdshader` under `src/` (but `SKIP_SHADERS`) that nothing

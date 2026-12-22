@@ -739,8 +739,8 @@ static func char_of(collider: Object) -> float:
 
 
 ## The mean albedo (linear) of a surface `sound` charred `amount` as the char overlay draws it
-## (src/fire/char.gdshaderinc's char_look: a square chars once the amount passes its lead, brown, then
-## dark brown, then black, over the sound wood), averaged over the squares' leads (spread evenly).
+## (src/fire/char.gdshaderinc's char_look: a place chars once the amount passes its lead, scorched brown, then
+## black, over the sound wood), averaged over the places' leads (spread evenly).
 const CHAR_BROWN := Color(0.22, 0.12, 0.06)
 const CHAR_BLACK := Color(0.04, 0.032, 0.03)
 const CHAR_STEPS := 32
@@ -750,15 +750,8 @@ static func charred_albedo(sound: Color, amount: float) -> Color:
 	var sum := Color(0, 0, 0, 0)
 	for i in CHAR_STEPS:
 		var lead := (float(i) + 0.5) / float(CHAR_STEPS)
-		var depth := clampf((amount * 1.3 - (1.0 - lead)) * 3.0, 0.0, 1.0)
-		if depth <= 0.001:
-			sum += sound
-		elif depth < 0.34:
-			sum += CHAR_BROWN
-		elif depth < 0.67:
-			sum += CHAR_BROWN.lerp(CHAR_BLACK, 0.6)
-		else:
-			sum += CHAR_BLACK
+		var depth := clampf((amount * 1.3 - (1.0 - lead)) * 2.2, 0.0, 1.0)
+		sum += sound.lerp(CHAR_BROWN.lerp(CHAR_BLACK, smoothstep(0.1, 0.7, depth)), smoothstep(0.0, 0.55, depth))
 	var c := sum / float(CHAR_STEPS)
 	return Color(c.r, c.g, c.b)
 

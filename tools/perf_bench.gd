@@ -867,6 +867,44 @@ const ROAD_AT := Vector3(450.0, 0.0, 95.0)
 const ROAD_HEADING := 68.0
 
 
+## `--scene=west_fire` (#2166, only when asked for): on the crossroads looking west down Main Street, every lot
+## west of you alight, both sides (tools/fire_sites.gd). Then the same with the fire's look off: what it costs.
+const WEST_FIRE_AT := Vector3(2.0, 0.0, 2.0)
+
+
+## The look of all that fire, best of three turns each: what the frame and the render cost with it and without.
+func _west_fire_cost(first: Dictionary) -> Dictionary:
+	var look = street.get_tree().get_first_node_in_group(&"fire_look")
+	var on := [first]
+	var off := []
+	for i in 2:
+		_show_fire_look(look, false)
+		await _frames(30)
+		off.append(await _measure(int(seconds * 30.0)))
+		_show_fire_look(look, true)
+		await _frames(30)
+		on.append(await _measure(int(seconds * 30.0)))
+	var out := {"census": look.census()}
+	for k: String in ["avg_ms", "render_cpu_ms", "render_gpu_ms", "draw_calls"]:
+		if not first.has(k):
+			continue
+		var a: float = on.map(func(m: Dictionary) -> float: return float(m[k])).min()
+		var b: float = off.map(func(m: Dictionary) -> float: return float(m[k])).min()
+		out[k] = {"with": snappedf(a, 0.01), "without": snappedf(b, 0.01), "the_fire": snappedf(a - b, 0.01)}
+	out["fire_look_ms"] = on.map(func(m: Dictionary) -> float: return float(m.systems_ms.get("fire_look", 0.0))).min()
+	print("west_fire (best of 3 with, 2 without): %s" % JSON.stringify(out))
+	return {"west_fire": out}
+
+
+func _show_fire_look(look: Node3D, on: bool) -> void:
+	look.set_process(on)
+	for n in look.get_children():
+		if n is MultiMeshInstance3D:
+			n.layers = 1 if on else 0
+		elif n is Light3D and not on:
+			n.visible = false
+
+
 func _run_valley() -> void:
 	var settings = root.get_node(^"Settings")
 	settings.autosave = false
@@ -895,7 +933,7 @@ func _run_valley() -> void:
 		scenes = []
 	for s: String in scenes:
 		var night := s == "night" or s == "rr_crowd" or s == "brawl"
-		var at: Vector3 = NIGHT_AT if night else (ROAD_AT if s == "road" else day_at)
+		var at: Vector3 = NIGHT_AT if night else (ROAD_AT if s == "road" else (WEST_FIRE_AT if s == "west_fire" else day_at))
 		_stand(player, at, NIGHT_HEADING if night else (ROAD_HEADING if s == "road" else DAY_HEADING))
 		if clock:
 			clock.set_time(21.0 if night else 14.0)
@@ -924,6 +962,9 @@ func _run_valley() -> void:
 			made = vt.lay(street, townsfolk, player.global_position,
 					band, Vector3(NIGHT_AT.x, 0.0, NIGHT_AT.z) if night else Vector3.INF)
 			lay_ms = (Time.get_ticks_usec() - tl) / 1000.0
+		if s == "west_fire":
+			var lit: Array = load("res://tools/fire_sites.gd").light(street, "street")
+			print("west_fire: %d members alight on the lots west of the crossroads" % lit.size())
 		await _frames(120)
 		if strip_dir != "":
 			await _strip(player, made)
@@ -946,6 +987,8 @@ func _run_valley() -> void:
 		var m: Dictionary = await _measure(int(seconds * 60.0))
 		if s == "brawl":
 			extra.merge(_brawl_end(player), true)
+		if s == "west_fire":
+			extra.merge(await _west_fire_cost(m), true)
 		var entry := {"frames": m, "census": _census(), "people": _people_census(player)}
 		entry.people["townsfolk_added"] = made.size()
 		entry.people["townsfolk_lay_ms"] = lay_ms

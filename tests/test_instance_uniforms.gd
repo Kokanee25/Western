@@ -9,9 +9,6 @@ const Lab := preload("res://experiments/building_lab/lab.gd")
 
 ## The only shaders that may declare instance uniforms, and why: each is a handful at a time.
 const ALLOWED := {
-	"res://src/fire/flipbook.gdshaderinc": "a burning member's fire (FireFX, pooled)",
-	"res://src/fire/fire_sheet.gdshader": "a burning member's fire (FireFX, pooled)",
-	"res://src/fire/smoke_sheet.gdshader": "a smoke column, a few in the valley",
 	"res://src/bodies/shaders/held_cloth.gdshader": "the sleeve in your hands",
 	"res://src/props/playing_card.gdshader": "a single card in play (decks are MultiMesh custom data)",
 }
@@ -29,7 +26,7 @@ func test_only_the_listed_shaders_have_instance_uniforms() -> void:
 				break
 	for p: String in found:
 		check(ALLOWED.has(p), "%s declares an instance uniform: 16 slots an instance it's on; use a shared material, vertex colour or MultiMesh custom data, or list it here with why (#1260)" % p)
-	check(found.size() > 0, "the scan finds the fire's (%d)" % found.size())
+	check(found.size() > 0, "the scan finds the sleeve's and the card's (%d)" % found.size())
 
 
 func test_a_lamp_and_a_pane_take_no_slots() -> void:

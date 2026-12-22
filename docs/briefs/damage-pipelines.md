@@ -71,9 +71,4 @@ front. Not in this round: brick, stone and glass.
 
 ## Fire (art; $0)
 
-`docs/briefs/fire-look.md` is already the pipeline, and most of it is built (flipbook flames, char,
-`SmokeColumn`, embers, judged on `livery_fire_dusk`). Left: the firelight reaching the street (a
-stronger try was reverted 2026-10-11 for crushing the deep shadows) and the smoke the critic still
-calls a flat maroon cut-out. After Gate A: redraw the flames in the painted-illustration look
-against `docs/concept/livery-fire-painted.png`. The frames stay drawn by script: an image model's
-frames don't match each other, and flames flicker between mismatched frames.
+Done anew in the realistic look (#2166, 2026-12-22): `docs/briefs/flames.md`.
