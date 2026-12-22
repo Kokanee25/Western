@@ -238,6 +238,13 @@ func _to_gap(wish: Vector3, way: Vector3, stick: float, delta: float) -> Vector3
 		if _gap_stall > GAP_STALL_S:
 			_gap_stall = 0.0
 			_gap_legs.clear()
+			# Stopped short by something loose the look counts as passable (#1761: a piece of the broken door,
+			# 15 cm from the way through) but already clear on through from here: your walk takes you.
+			if _through(player.global_transform, way * (maxf((_gap_origin - me).dot(way), 0.0) + GAP_ON_M)):
+				_gap_to = Vector3.INF
+				_gap_again = false
+				_gap_t = 0.0
+				return wish
 			if _gap_again:
 				_gap_to = Vector3.INF
 				_gap_again = false
