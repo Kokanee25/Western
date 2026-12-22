@@ -406,11 +406,7 @@ func infer_supports() -> void:
 	invalidate_analysis()
 	_by_stack.clear()
 	for m in _order:
-		m.supported_by.clear()
-		m.dependents.clear()
-		m.support_points.clear()
-		m.support_boxes.clear()
-		m.touching.clear()
+		m.clear_links()
 		m.forget_analysis()
 		m.grounded = m.kind == &"pier"
 	for l: Array in _links:
@@ -418,15 +414,13 @@ func infer_supports() -> void:
 		var s: StructureMember = l[1]
 		if s == null or m == null:
 			continue
-		if not m.supported_by.has(s.member_id):
-			m.supported_by.append(s.member_id)
-			s.dependents.append(m.member_id)
-			m.support_points[s.member_id] = l[2]
-			m.touching.append(s.member_id)
-			s.touching.append(m.member_id)
+		if not m.rests_on().has(s.member_id):
+			m.rest_on(s, l[2])
+			m.note_touch(s.member_id)
+			s.note_touch(m.member_id)
 	for l: Array in _touch:
-		(l[0] as StructureMember).touching.append((l[1] as StructureMember).member_id)
-		(l[1] as StructureMember).touching.append((l[0] as StructureMember).member_id)
+		(l[0] as StructureMember).note_touch((l[1] as StructureMember).member_id)
+		(l[1] as StructureMember).note_touch((l[0] as StructureMember).member_id)
 	# Rails on the ties under them (TrackChunk's rule), joint to joint.
 	var t := train_tuning
 	var by_side := {-1: [], 1: []}
@@ -439,16 +433,14 @@ func infer_supports() -> void:
 				continue
 			var tie: StructureMember = pair[0]
 			var at := line.transform_at(ts) * Vector3(float(r.side) * (t.gauge * 0.5 + t.rail_size.x * 0.5), -t.rail_size.y, 0.0)
-			m.supported_by.append(tie.member_id)
-			tie.dependents.append(m.member_id)
-			m.support_points[tie.member_id] = at
-			m.touching.append(tie.member_id)
-			tie.touching.append(m.member_id)
+			m.rest_on(tie, at)
+			m.note_touch(tie.member_id)
+			tie.note_touch(m.member_id)
 	for side in by_side:
 		var list: Array = by_side[side]
 		for i in list.size() - 1:
-			(list[i] as StructureMember).touching.append((list[i + 1] as StructureMember).member_id)
-			(list[i + 1] as StructureMember).touching.append((list[i] as StructureMember).member_id)
+			(list[i] as StructureMember).note_touch((list[i + 1] as StructureMember).member_id)
+			(list[i + 1] as StructureMember).note_touch((list[i] as StructureMember).member_id)
 	# Stack order: a member after everything it rests on.
 	var depth := {}
 	for m in _order:
@@ -464,7 +456,7 @@ func _depth_of(m: StructureMember, depth: Dictionary) -> int:
 	# (Iterative down long chains would be safer; the deepest is ~40 links.)
 	depth[id] = 0
 	var d := 0
-	for s in m.supported_by:
+	for s in m.rests_on():
 		var o := get_member(s)
 		if o:
 			d = maxi(d, _depth_of(o, depth) + 1)
@@ -683,7 +675,7 @@ func _clump_with(id: StringName) -> Array[StringName]:
 	var layer := int(_LAYER.get(m.kind, 0))
 	if layer >= 2:
 		return out
-	for n in m.touching:
+	for n in m.touches():
 		var o := get_member(n)
 		if o != null and int(_LAYER.get(o.kind, 0)) == layer and not _spiking.has(n):
 			out.append(n)
@@ -955,7 +947,7 @@ func _on_member_broken(id: StringName) -> void:
 		# girts and longitudinal braces bolted to it off the next bent (#658): left standing on that
 		# bent alone, a static shelf to the physics, they held a blown bent's 40 t tower up at the
 		# deck by its posts (round 2's "stopped on what was left").
-		for d in m.dependents:
+		for d in m.holds_up():
 			var o := get_member(d)
 			if o != null and not o.broken and o.kind in [&"girt", &"brace"] and not _to_tear.has(d):
 				if _to_tear.is_empty():
@@ -980,7 +972,7 @@ func _off_the_spikes(rb: RigidBody3D, ids: Array) -> void:
 		var m := get_member(id)
 		if m == null:
 			continue
-		for d in m.dependents:
+		for d in m.holds_up():
 			var o := get_member(d)
 			if o != null and not o.broken and is_instance_valid(o):
 				rb.add_collision_exception_with(o)

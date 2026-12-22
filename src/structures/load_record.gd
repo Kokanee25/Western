@@ -14,7 +14,8 @@ var weight := 0.0
 var extra_load := 0.0
 var extra_points := PackedVector2Array()
 var supported_by: Array[StringName] = []
-var support_points := {}
+## Where it bears on each of `supported_by` (structure space), in their order.
+var support_at := PackedVector3Array()
 var grounded := false
 var upright := false
 var origin := Vector3.ZERO
@@ -49,8 +50,8 @@ func take(m: StructureMember, tuning: TimberTuning, structure: Structure) -> voi
 	weight = m.weight(tuning)
 	extra_load = m.extra_load
 	extra_points = m.extra_points.duplicate()
-	supported_by = m.supported_by.duplicate()
-	support_points = m.support_points.duplicate()
+	supported_by = m.rests_on().duplicate()
+	support_at = m.bearing_points()
 	grounded = m.grounded
 	upright = m.is_upright()
 	origin = m.transform.origin
@@ -85,6 +86,12 @@ func take(m: StructureMember, tuning: TimberTuning, structure: Structure) -> voi
 		geo = {}
 		return
 	geo = StructuralAnalysis.geometry_of(m, structure).duplicate() if not upright else {}
+
+
+## Where it bears on its support `s` (structure space).
+func bears_at(s: StringName) -> Vector3:
+	var k := supported_by.find(s)
+	return support_at[k] if k >= 0 else origin
 
 
 ## Where along it it's weakest: its notch, else `default` (StructureMember.weakest_t).

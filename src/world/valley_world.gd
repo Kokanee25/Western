@@ -668,9 +668,12 @@ func _make_homesteads() -> void:
 func _warm_buildings() -> void:
 	for i in 3:
 		await get_tree().physics_frame
+	# One at a time (#2121): every building's records at once were ~0.9 GB, and one frame of ~2 s.
 	for b: Variant in buildings.values():
-		if b is Structure and is_instance_valid(b):
-			(b as Structure).warm_analysis()
+		if not is_inside_tree():
+			return
+		if is_instance_valid(b) and b is Structure:
+			await (b as Structure).warm_analysis()
 
 
 ## A boardwalk down a building's side street (its spec's `lot.side_walk`: saloon B's, under its

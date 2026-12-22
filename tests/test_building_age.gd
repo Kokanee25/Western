@@ -135,7 +135,7 @@ func test_it_shows_its_age() -> void:
 	check(b.member_count() != young.member_count(), "boards gone or shutters hung: %d members, new %d" % [b.member_count(), young.member_count()])
 	var shutters := b.get_members().filter(func(m: StructureMember) -> bool: return "/shutter" in String(m.member_id))
 	for m: StructureMember in shutters:
-		check(not m.supported_by.is_empty(), "%s hangs on the wall" % m.member_id)
+		check(not m.rests_on().is_empty(), "%s hangs on the wall" % m.member_id)
 
 
 func test_an_old_walk() -> void:

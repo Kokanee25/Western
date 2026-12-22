@@ -52,12 +52,15 @@ extends Resource
 ## building placed, in MB (perf_bench's `memory` line after the valley's load). Headless the rendering
 ## server keeps each mesh's arrays in RAM (a GPU keeps them in video memory): both count them.
 @export var kb_per_member := 15.0
-## Raised from 4,096 to 4,352 for the hotel (#2081, Sean 2026-12-20): the hotel is ~20 KB a member against 15; an `after slice` gameplay step brings the valley back under 4,096.
-@export var valley_peak_mb := 4352.0
+## Back at 4,096 after the hotel's 4,352 (#2121). Two readings, both held to it: on load (`memory`), and once
+## every building's first analysis is in (`memory_warmed`, a second or so into play), which nothing read
+## before: 5,244 MB on main then, against 4,135 on load.
+@export var valley_peak_mb := 4096.0
 ## What the suite holds a building to until the cuts reach `kb_per_member` (#1259's handover): the
 ## measured cost with a little headroom, so a change that adds memory a member fails the build.
-## Raised from 20.0 to 22.5 for the dressed hotel (#2081, Sean 2026-12-20: 22.0); #2121 brings it back to 20.
-@export var kb_per_member_held := 22.5
+## The dressed hotel 22.0 -> 17.0, built in a run of its own (#2121: the support graph packed, the wood scans' normals in BC5, the
+## furniture's resting nodes freed).
+@export var kb_per_member_held := 17.5
 ## This workspace's core against Sean's (2.1 / 3.25 GHz): the bench scales its wall-clock numbers
 ## by this before comparing them with the budgets.
 @export var clock_scale := 0.65
