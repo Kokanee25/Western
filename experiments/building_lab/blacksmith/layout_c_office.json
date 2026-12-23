@@ -1,0 +1,733 @@
+{
+ "_doc": "Written by experiments/building_lab/blacksmith/make_layouts.py (#2188); never by hand. A layout to choose from, not yet a building in the game.",
+ "format": 1,
+ "id": "smith_layout_c_office",
+ "identity": {
+  "owner": "the blacksmith & farrier",
+  "trade": "horses shod, tyres set, drill steel drawn and tempered, the town's iron mended",
+  "means": "a working man's",
+  "age_and_repair": "the first shop of 1876, kept standing, never painted",
+  "clues": []
+ },
+ "lot": {
+  "node": "blacksmith",
+  "side": "south",
+  "at": [
+   0,
+   0,
+   0
+  ],
+  "facing": 0,
+  "width": 3.658,
+  "depth": 7.315,
+  "place": [
+   17.0,
+   0.0
+  ]
+ },
+ "levels": {
+  "ground": {
+   "top": 0.3,
+   "dirt": true
+  },
+  "upper": {
+   "top": 3.143,
+   "_doc": "no loft over the shop: open to its rafters for the smoke and the heat"
+  },
+  "plate": 3.043,
+  "false_front": 0.0,
+  "roof_pitch": 30.0,
+  "roof_from": -0.3,
+  "roof_to": 7.615,
+  "roof_tight": true
+ },
+ "use": {
+  "years": 6,
+  "clean": 0.0
+ },
+ "frame": {
+  "_doc": "Rough-sawn full sizes at 24 in, on sills on a dry rubble footing; commons with a collar tie on every pair (Hodgson 1883; checked by the builder's own load analysis).",
+  "stacked": true,
+  "foundation": {
+   "wood": "stone",
+   "thick": 0.3,
+   "bottom": -0.3,
+   "top": 0.04,
+   "piece": 1.5
+  },
+  "sill": {
+   "section": [
+    0.15,
+    0.135
+   ],
+   "wood": "framing",
+   "_doc": "6x6 hewn a little flat; at the big doors it is the threshold, the earth rammed up flush with it"
+  },
+  "pier": {
+   "size": 0.3,
+   "wood": "stone"
+  },
+  "girder": {
+   "section": [
+    0.1,
+    0.135
+   ],
+   "wood": "framing",
+   "pier_every": 1.2
+  },
+  "joist": {
+   "section": [
+    0.05,
+    0.1
+   ],
+   "spacing": 0.406,
+   "wood": "framing",
+   "_doc": "2x4 sleepers at 16 in, a girder under them every 2 m or less"
+  },
+  "floor_board": {
+   "width": 0.2,
+   "thick": 0.025,
+   "wood": "floor"
+  },
+  "stud": {
+   "section": [
+    0.05,
+    0.1
+   ],
+   "spacing": 0.61,
+   "wood": "framing",
+   "tall": {
+    "section": [
+     0.05,
+     0.15
+    ],
+    "walls": [
+     "west",
+     "east"
+    ]
+   }
+  },
+  "plate": {
+   "height": 0.1
+  },
+  "ribbon": {
+   "section": [
+    0.025,
+    0.15
+   ]
+  },
+  "header": {
+   "height": 0.25
+  },
+  "post": {
+   "section": [
+    0.15,
+    0.15
+   ],
+   "wood": "framing"
+  },
+  "beam": {
+   "section": [
+    0.15,
+    0.2
+   ],
+   "wood": "framing"
+  },
+  "bracket": {
+   "reach": 0.3,
+   "thick": 0.08
+  },
+  "wall_post": {
+   "section": [
+    0.15,
+    0.1
+   ]
+  },
+  "rafters": {
+   "rafter": [
+    0.05,
+    0.15
+   ],
+   "spacing": 0.61,
+   "ridge": [
+    0.025,
+    0.2
+   ],
+   "collar": [
+    0.05,
+    0.15
+   ],
+   "collar_every": 1,
+   "collar_down": 0.6,
+   "eave": 0.35
+  },
+  "truss": {
+   "_doc": "unused; the builder's eave helpers read its rafter",
+   "tie": [
+    0.05,
+    0.15
+   ],
+   "principal": [
+    0,
+    0
+   ],
+   "queen": [
+    0,
+    0
+   ],
+   "purlin": [
+    0,
+    0
+   ],
+   "rafter": [
+    0.05,
+    0.15
+   ],
+   "rafter_spacing": 0.61,
+   "at": [
+    0.0,
+    7.315
+   ],
+   "purlins": []
+  }
+ },
+ "girders": {
+  "runs": [
+   {
+    "z": 1.7,
+    "x": [
+     0.1,
+     3.558
+    ]
+   },
+   {
+    "z": 3.3,
+    "x": [
+     0.1,
+     3.558
+    ]
+   },
+   {
+    "z": 5.2,
+    "x": [
+     0.1,
+     3.558
+    ]
+   }
+  ]
+ },
+ "floors": [
+  {
+   "id": "ground",
+   "level": "ground",
+   "rect": [
+    0.1,
+    0.1,
+    3.558,
+    7.215
+   ],
+   "joists": "z",
+   "breaks": [
+    1.7,
+    3.3,
+    5.2
+   ],
+   "look": "wood:int_floor"
+  }
+ ],
+ "walls": [
+  {
+   "id": "front",
+   "line": [
+    [
+     0,
+     0
+    ],
+    [
+     3.658,
+     0
+    ]
+   ],
+   "out": "-z",
+   "top": "gable",
+   "ribbon": false,
+   "outside": {
+    "siding": "vertical",
+    "battens": true,
+    "wood": "weathered_pine"
+   },
+   "inside": [],
+   "openings": [
+    {
+     "type": "door",
+     "level": "ground",
+     "at": 0.85,
+     "width": 0.86,
+     "height": 2.03,
+     "leaf": "inward",
+     "style": "batten"
+    },
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 2.45,
+     "width": 1.1,
+     "height": 1.2,
+     "sill": 0.9,
+     "lights": 4
+    }
+   ]
+  },
+  {
+   "id": "back",
+   "line": [
+    [
+     0,
+     7.315
+    ],
+    [
+     3.658,
+     7.315
+    ]
+   ],
+   "out": "+z",
+   "top": "gable",
+   "ribbon": false,
+   "outside": {
+    "siding": "vertical",
+    "battens": true,
+    "wood": "weathered_pine"
+   },
+   "inside": [],
+   "openings": [
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 1.8,
+     "width": 0.75,
+     "height": 0.9,
+     "sill": 1.2,
+     "lights": 4
+    }
+   ]
+  },
+  {
+   "id": "west",
+   "line": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     7.315
+    ]
+   ],
+   "out": "-x",
+   "top": "plate",
+   "ribbon": false,
+   "outside": {
+    "siding": "vertical",
+    "battens": true,
+    "wood": "weathered_pine"
+   },
+   "inside": [],
+   "openings": [
+    {
+     "type": "door",
+     "level": "ground",
+     "at": 4.3,
+     "width": 0.8,
+     "height": 1.98,
+     "leaf": "inward",
+     "style": "batten",
+     "_doc": "his own door, to the shop across the yard"
+    }
+   ]
+  },
+  {
+   "id": "east",
+   "line": [
+    [
+     3.658,
+     0
+    ],
+    [
+     3.658,
+     7.315
+    ]
+   ],
+   "out": "+x",
+   "top": "plate",
+   "ribbon": false,
+   "outside": {
+    "siding": "vertical",
+    "battens": true,
+    "wood": "weathered_pine"
+   },
+   "inside": [],
+   "openings": [
+    {
+     "type": "window",
+     "level": "ground",
+     "at": 1.7,
+     "width": 0.75,
+     "height": 0.9,
+     "sill": 1.2,
+     "lights": 4
+    }
+   ]
+  },
+  {
+   "id": "room_f",
+   "partition": true,
+   "level": "ground",
+   "line": [
+    [
+     0.1,
+     3.3
+    ],
+    [
+     3.558,
+     3.3
+    ]
+   ],
+   "bearing": false,
+   "openings": [
+    {
+     "type": "door",
+     "level": "ground",
+     "at": 2.7,
+     "width": 0.76,
+     "height": 1.98,
+     "leaf": "outward",
+     "style": "batten",
+     "header": 0.15
+    }
+   ],
+   "inside": [
+    {
+     "side": "+",
+     "finish": "boards"
+    },
+    {
+     "side": "-",
+     "finish": "boards"
+    }
+   ]
+  }
+ ],
+ "stairs": [],
+ "front": {
+  "sign": "",
+  "sign_text": "BLACKSMITH",
+  "gable_sign": {
+   "y": [
+    2.75,
+    3.2
+   ],
+   "width": 3.2
+  }
+ },
+ "rooms": [
+  {
+   "id": "office",
+   "level": "ground",
+   "rect": [
+    0.1,
+    0.1,
+    3.558,
+    3.25
+   ],
+   "label_at": [
+    1.5,
+    2.4
+   ],
+   "use": "the plank office"
+  },
+  {
+   "id": "room",
+   "level": "ground",
+   "rect": [
+    0.1,
+    3.3499999999999996,
+    3.558,
+    7.215000000000001
+   ],
+   "label_at": [
+    1.4,
+    4.2
+   ],
+   "use": "his room behind it: a bed, a chest, a small stove (not on the forge wall)"
+  }
+ ],
+ "use_points": [
+  {
+   "id": "desk",
+   "use": "sit",
+   "who": "smith",
+   "at": [
+    2.3,
+    0.3,
+    1.7
+   ],
+   "look": [
+    3.4,
+    1.7
+   ]
+  },
+  {
+   "id": "bed",
+   "use": "sleep",
+   "who": "smith",
+   "at": [
+    1.7,
+    0.3,
+    5.5
+   ],
+   "look": [
+    2.9,
+    5.9
+   ]
+  }
+ ],
+ "light": {
+  "fill": [
+   0.6,
+   0.57,
+   0.52
+  ],
+  "window_day": 8.0,
+  "day_fill": 0.12
+ },
+ "lamps": {
+  "kit": []
+ },
+ "furniture": [],
+ "fixtures": [],
+ "materials": {
+  "wear": {
+   "use": 0.8,
+   "dings": 0.0,
+   "_why": "six years of coal smoke, hot iron and horses"
+  },
+  "finishes": {
+   "boards": {
+    "use": {
+     "entry": "rough_pine_batten",
+     "age": "old",
+     "role": "wall"
+    },
+    "_why": "raw board and batten, never painted (the railroad saloon's class)"
+   },
+   "roof": {
+    "use": {
+     "entry": "shingle_pine",
+     "age": "old",
+     "role": "wall"
+    }
+   },
+   "rough": {
+    "use": {
+     "entry": "hewn_pine_log",
+     "age": "old",
+     "role": "wall"
+    }
+   },
+   "logs": {
+    "use": {
+     "entry": "hewn_pine_log",
+     "age": "old",
+     "role": "wall"
+    }
+   },
+   "floor": {
+    "use": {
+     "entry": "floor_fir_worn",
+     "age": "old",
+     "role": "floor"
+    }
+   },
+   "framing": {
+    "use": {
+     "entry": "rough_pine_batten",
+     "age": "few",
+     "role": "wall"
+    }
+   },
+   "stone": {
+    "use": {
+     "entry": "fieldstone_rubble",
+     "age": "few",
+     "role": "wall"
+    }
+   }
+  },
+  "surfaces": [
+   [
+    "chimney/",
+    "stone"
+   ],
+   [
+    "foundation/",
+    "stone"
+   ],
+   [
+    "pier/",
+    "stone"
+   ],
+   [
+    "/chink/",
+    "-"
+   ],
+   [
+    "/log/",
+    "logs"
+   ],
+   [
+    "/buck/",
+    "logs"
+   ],
+   [
+    "/siding/",
+    "boards"
+   ],
+   [
+    "/batten",
+    "boards"
+   ],
+   [
+    "/gable/",
+    "boards"
+   ],
+   [
+    "roof/board",
+    "roof"
+   ],
+   [
+    "/roof/",
+    "roof"
+   ],
+   [
+    "/door_",
+    "rough"
+   ],
+   [
+    "/trim_",
+    "rough"
+   ],
+   [
+    "/post",
+    "framing"
+   ],
+   [
+    "floor/",
+    "floor"
+   ],
+   [
+    "sill/",
+    "framing"
+   ],
+   [
+    "/stud",
+    "framing"
+   ],
+   [
+    "/plate",
+    "framing"
+   ],
+   [
+    "roof/rafter",
+    "framing"
+   ],
+   [
+    "roof/collar",
+    "framing"
+   ]
+  ],
+  "trim_outside": "weathered_pine",
+  "roof": "weathered_pine",
+  "deck": "weathered_pine",
+  "rough": "framing",
+  "floor": "wood:int_floor",
+  "wall_boards": "int_boards",
+  "woodwork": "wood:int_timber",
+  "timber": "wood:int_timber"
+ },
+ "sources": [
+  "experiments/building_lab/blacksmith/README.md: the period sources, with links."
+ ],
+ "title": "C. The office at the walk",
+ "fittings": [
+  {
+   "id": "desk",
+   "label": "desk",
+   "at": [
+    3.158,
+    1.7
+   ],
+   "size": [
+    0.7,
+    1.2,
+    1.05
+   ],
+   "y": 0.3,
+   "facing": 0,
+   "wood": "wood"
+  },
+  {
+   "id": "bed",
+   "label": "bed",
+   "at": [
+    2.9,
+    5.9
+   ],
+   "size": [
+    0.9,
+    1.9,
+    0.5
+   ],
+   "y": 0.3,
+   "facing": 0,
+   "wood": "wood"
+  },
+  {
+   "id": "chest",
+   "label": "chest",
+   "at": [
+    0.55,
+    6.4
+   ],
+   "size": [
+    0.5,
+    0.9,
+    0.5
+   ],
+   "y": 0.3,
+   "facing": 0,
+   "wood": "wood"
+  },
+  {
+   "id": "stove",
+   "label": "stove",
+   "at": [
+    0.6,
+    5.9
+   ],
+   "size": [
+    0.5,
+    0.5,
+    0.8
+   ],
+   "y": 0.3,
+   "facing": 0,
+   "wood": "iron"
+  }
+ ],
+ "walk": {
+  "plank": [
+   -0.2,
+   3.858
+  ]
+ }
+}
