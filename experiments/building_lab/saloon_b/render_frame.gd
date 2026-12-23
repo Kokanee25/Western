@@ -100,6 +100,7 @@ const VIEWS := {
 	# (#2127 step 3, the characters lane's) a man of the view's own (STOOD), the same one every run, stood where
 	# you'd talk to him: behind the bar by its lamp, between the card tables, in Main Street's noon sun.
 	"talk_bar": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 75.0, 21.5],
+	"talk_bar_face": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 75.0, 21.5],
 	"talk_card": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 75.0, 21.5],
 	"talk_card_3m": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 75.0, 21.5],
 	"talk_noon": [Vector3(9.4, 2.4, -19.0), Vector3(9.4, 4.6, 0.0), 75.0, 12.0],
@@ -107,7 +108,9 @@ const VIEWS := {
 ## (#2127) a talk view -> [where he stands (building space; INF: the street, in the sun), where he faces (from
 ## him), how far off you are]. He's cast as any man in town (`person_id`), with no mind: his face is the game's
 ## own (FaceLife's glint and FaceLight's fill and rim), his place and look the same in a before and an after.
+## A fourth: the lens (degrees; `talk_bar_face`, step 4: his face filling the frame, for his eyes and lids in a film).
 const STOOD := {"talk_bar": [Vector3(1.5, 0.95, 5.9), Vector3(1, 0, 0.05), 1.2],
+	"talk_bar_face": [Vector3(1.5, 0.95, 5.9), Vector3(1, 0, 0.05), 0.8, 24.0],
 	"talk_card": [Vector3(8.2, 0.95, 8.5), Vector3(-1, 0, 0), 1.2],
 	"talk_card_3m": [Vector3(8.2, 0.95, 8.5), Vector3(-1, 0, 0), 3.0],
 	"talk_noon": [Vector3.INF, Vector3.ZERO, 1.2]}
@@ -280,11 +283,22 @@ func _run() -> void:
 			if film != "":
 				DirAccess.make_dir_recursive_absolute(film)
 				var n := int(film_secs * 30.0)
+				var said := _talk_lines(cam) if STOOD.has(v) else []
 				for i in n:
-					if i == n / 2:
+					for l: Array in said:
+						if i == int(float(l[0]) * 30.0):
+							# (the lab's own: no voice or words, only who is talking, for his eyes to find)
+							root.get_node(^"Events").spoke.emit(l[1], l[2])
+							print("film %.1f s: %s talks" % [float(l[0]), (l[1] as Node).name])
+					if said.is_empty() and i == n / 2:
 						root.get_node(^"Events").shot_fired.emit(cam.global_position + cam.global_basis.x * 0.6, -cam.global_basis.z, null)
 					await process_frame
-					vp.get_texture().get_image().save_png("%s/frame_%04d.png" % [film, i])
+					if DisplayServer.get_name() != "headless":   # (headless: a dry run of the film's beats)
+						vp.get_texture().get_image().save_png("%s/frame_%04d.png" % [film, i])
+					elif STOOD.has(v) and i % 15 == 0:
+						var fl := _stood.get_node_or_null(^"FaceLife")
+						print("  %.1f s: looks at %s, eyes %s, head %s" % [i / 30.0, fl.call(&"looking_at") if fl else null,
+								(fl.get(&"gaze") as Node).call(&"looking") if fl else null, (_stood.get(&"pose_offsets") as Dictionary).get(&"head")])
 				print("filmed %d frames to %s" % [n, film])
 				quit()
 				return
@@ -630,7 +644,27 @@ func _sunny_spot(building: Node3D, to_sun: Vector3) -> Vector3:
 var _stood: Node3D = null
 
 
+## (#2127 step 4) A talk view's film: who talks when, for his face to answer: [seconds in, who, the line]. You
+## (the camera) talk, then a man stood at his left (out of the picture), then you again.
+func _talk_lines(cam: Camera3D) -> Array:
+	var other: Node3D = load("res://src/bodies/human_body.gd").new()
+	other.name = "ManAtHisSide"
+	other.set(&"body_model", &"outlaw")
+	other.set(&"person_id", &"face_lab_1")
+	other.set(&"rng_seed", 11)
+	other.set(&"has_gun", false)
+	_stood.get_parent().add_child(other)
+	var front := -_stood.global_basis.z.normalized()
+	other.global_position = _stood.global_position + front * 0.9 + front.cross(Vector3.UP) * -1.7
+	other.call(&"set_pose", &"stand")
+	other.call(&"face", _stood.global_position)
+	return [[2.0, cam, "I rode in this morning and I am looking for a man they call Kett"],
+		[8.0, other, "He was in here last night and he left before the lamps were lit"],
+		[14.0, cam, "Then tell me which way he rode and I will be gone from here"]]
+
+
 ## (#2127) The view's own man stood in his place (STOOD), and you at your standing eye height in front of him.
+## --hat-off: his hat taken off as at a grave.
 func _frame_stood(building: Node3D, cam: Camera3D, view: String) -> bool:
 	var want: Array = STOOD[view]
 	var at: Vector3
@@ -658,6 +692,8 @@ func _frame_stood(building: Node3D, cam: Camera3D, view: String) -> bool:
 		_stood.global_position = at
 		_stood.call(&"set_pose", &"stand")
 		_stood.call(&"face", at + front * 5.0)
+		if "--hat-off" in OS.get_cmdline_user_args():
+			load("res://src/missions/funeral.gd")._hat(_stood, false)  # (#2127 step 5: his hair and scalp)
 		# Whoever is standing there already isn't in the picture.
 		for n: Node in get_nodes_in_group(&"people"):
 			var p := n as Node3D
@@ -671,7 +707,7 @@ func _frame_stood(building: Node3D, cam: Camera3D, view: String) -> bool:
 			+ front * float(want[2])
 	cam.look_at(head, Vector3.UP)
 	# (his face the frame's middle, not a third of its height: a portrait's lens at talking distance)
-	cam.fov = 40.0 if float(want[2]) < 2.0 else 30.0
+	cam.fov = float(want[3]) if want.size() > 3 else (40.0 if float(want[2]) < 2.0 else 30.0)
 	var lit: Array[String] = []
 	for l: Node in _stood.find_children("*", "OmniLight3D", true, false):
 		if (l as Node3D).is_visible_in_tree():

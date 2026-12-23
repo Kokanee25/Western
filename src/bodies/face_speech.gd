@@ -132,6 +132,9 @@ var _env_rate := 100.0
 var _t := 0.0
 var _end := 0.0
 var _talking := false
+## His mouth at rest, set by FaceLife (#2127 step 4): jaw_open and lips_apart parted this far by his
+## breath (x, y; nothing at rest through his nose, more the harder he breathes). A line's own shapes go over it.
+var rest_part := Vector2.ZERO
 var _line := ""
 var _out := PackedFloat32Array([0, 0, 0, 0, 0, 0, 0])
 var _drawn := false                   # his shapes are off rest (they need writing back to 0)
@@ -297,9 +300,11 @@ func step(delta: float) -> void:
 		_t += delta
 		if not p.alive or not p.is_conscious() or _t > _end:
 			_talking = false   # done, or dead or out cold mid-line: his mouth goes to rest
-	if not _talking and not _drawn:
+	if not _talking and not _drawn and rest_part == Vector2.ZERO:
 		return
 	var goal := _blend(_t) if _talking else PackedFloat32Array([0, 0, 0, 0, 0, 0, 0])
+	goal[0] = maxf(goal[0], rest_part.x)
+	goal[2] = maxf(goal[2], rest_part.y)
 	if _talking and p.jaw_broken:
 		goal[0] *= tuning.jaw_broken_open
 		goal[1] *= tuning.jaw_broken_open
