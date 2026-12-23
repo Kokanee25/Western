@@ -120,3 +120,40 @@ extends Resource
 @export var turbulence_rest := 0.03
 @export var turbulence_stirred := 0.45
 @export var motes_rest := 0.7
+
+@export_group("Bullet holes")
+## The sun through a ball's hole (#2176, Sean's hero moment): a hole the sun gets through has a thin shaft in the
+## dust and a spot where it lands, by day only. The most a building shows (the newest holes'), and the most holes
+## looked at for them (the newest).
+@export var holes_max := 48
+@export var hole_tests_max := 160
+## A wall's holes are looked at this long (s) after the last ball went through it: their carved shapes come off a
+## worker.
+@export var hole_wait := 0.3
+## A hole is looked through across its middle this far apart (m; a 3 x 3 grid of rays down the sun's line), and the
+## sun must run at least this far (m) on into the room for a shaft.
+@export var hole_probe := 0.003
+@export var hole_run_min := 0.25
+## The shaft: a pencil this wide (m), its soft edge, how it widens a metre on, its fade in from the wall, the light
+## it loses a metre and how clumped its dust is.
+@export var hole_width := 0.036
+@export var hole_edge_soft := 0.013
+@export var hole_penumbra := 0.002
+@export var hole_fade_in := 0.05
+@export var hole_extinction := 0.06
+@export var hole_clump := 0.45
+## Its light per metre of air x the room's dust, never less than hole_dust_min (a pencil crosses only centimetres
+## of air, and the air by a wall just shot through hangs with its dust and the powder's smoke), and x 1 + hole_stir
+## with the room fully stirred (the shots' own stir, easing off by stir_half_life).
+@export var hole_gain := 5.0
+@export var hole_dust_min := 0.3
+@export var hole_stir := 1.0
+## The sun's colour in it, warmed as the room's own shafts are by its sunlit boards (the bible: gold, never grey
+## or white).
+@export var hole_warm := Color(1.0, 0.8, 0.52)
+## The spot where it lands: the sun's own image through the hole (hole_spot_size across, m, + 0.0093 m a metre of
+## its run: the sun's half degree), in the colour of what it lands on x the sun's energy x hole_spot_gain; the most
+## a building shows.
+@export var hole_spot_gain := 1.0
+@export var hole_spot_size := 0.03
+@export var hole_spots_max := 24

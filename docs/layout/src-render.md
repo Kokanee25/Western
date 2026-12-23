@@ -266,6 +266,17 @@ A building that has `light_openings()` (a spec building with `light`, #824) give
 door and window instead (each with its wall's frame); its meta `room_fill` is its fill colour and
 `room_window_gain` scales its daylight in them (its opening spots then have no specular). Under the
 real look RoomLight follows `Settings.room_light` (on by default).
+**By day, told by the structure** (#2176). A window's light has a size (`day_window_size` x the opening's smaller side:
+soft shadows; `RealLook.soft_shadows` turns the positional filter on, `-- --soft-shadows=0` the before) and comes back
+off the room: where each window's light lands (the floor along its aim, the far wall) a shadowless `DayBounce` spot
+faces back into the room (`_day_bounce`; near ones merged, the strongest `day_bounces_max` kept, `_day_merge`; its
+energy the windows' own x `day_bounce_gain` x the surface's lightness, no more than `day_bounce_most` of a window's,
+tinted by `day_bounce_tint`; group `room_light_day`; none at night). Every door and window is looked at by rays for
+its open share (`open_share`: `open_cells` squared rays from 0.3 m outside to past the studs, glass let through;
+`let_in` scales its area by it, none under `open_least`): boards over a window, a shutter or a shut door give no
+light, and a board pulled off gives it back. Each is looked at again in turn (a round every `open_recheck` seconds: what no event tells),
+a moment after a member of its building breaks, and 20 times a second while a door by it swings (`Doors.moving()`); its light eases over
+`open_ease`. A sun patch is cast from outside through the wall (`ray_past_glass`), so boards stop it too.
 By night (#1801) `opening_night_tilt` turns a daylight room's openings down under their heads (a cool pool by
 each window, not the day's level wash; 0 keeps the day's aim) and `opening_night_sky` lets the moonless sky's glow
 in (a share of a high full moon's); both 0 but in `grade_remington_soft.json`.
@@ -321,6 +332,19 @@ out of it; a few big ones, varied glints, blurred near the eye. Dust a building 
 `use.clean`, read from the building's wear context (`WearContext.dust`). Footsteps, walkers, crashes, shots and blasts inside stir it
 (`stir_*`, easing by `stir_half_life`). `-- --sun-dust-parts=shafts|motes|debug|debug2|debug3` for trials (debug3:
 red where the depth hides the box). Labs take `--hour=H`.
+**Bullet holes** (#2176): a ball through a member of a near building (`Events.bullet_hit`, `penetrated`) marks the
+house; `hole_wait` after, by day only, each through-hole's channel (the newest `hole_tests_max`) is tried by 3 x 3
+rays down the sun's line (`hole_line`: clear sky behind it, a run of `hole_run_min` inside); each the sun gets through
+(to `holes_max`) is a thin box in one `HoleShafts` mesh (the shaft shader; `hole_width`, `hole_gain` x the room's
+dust, never under `hole_dust_min`, brighter while shots stir it) and a `HoleSpot` decal where it lands, in that
+surface's colour (`hole_spots_max`); recast as the sun moves, none at night or by the moon. A holed member casts from
+its own carved mesh (it leaves the joined shadow, #2118), so the sun's own spot is the hole's too.
+
+**Clear air round a lamp's flame** (#2176, `LampAir`, `src/render/lamp_air.gd`, `lamp_air.gdshader`; RealLook adds
+it): one world FogVolume whose shader takes the haze away within `RoomLightTuning.lamp_air_radius` (0.12 m) of the
+nearest 32 lit lamps whose light shows in the air (looked for every 0.25 s). The fog lights a froxel at one point,
+moved every frame, and a point beside a lamp that falls off as the inverse square flashed the froxel white for a
+third of a second (the square by saloon B's chandelier in the bake-off's pan).
 
 **Material layers' wear context** (#1631 M1, `docs/briefs/material-layers.md`; `WearContext`, `src/render/wear_context.gd`;
 `tests/test_wear_context.gd`): one a spec building, made in `SpecBuilding._library_finishes` (its `wear_context`) and set on

@@ -3,10 +3,15 @@ extends TestCase
 ## where its light lands and follow it (moved, put out); the room's fill goes amber and follows its
 ## lamps; a hole broken in a wall becomes an opening; a shot thickens the room's haze; off again
 ## puts back everything it changed. A daylight room (#829) has its windows' light run across it and
-## a light off each sunlit patch; a building's own day fill is what DayCycle gives its probe.
+## a light off each sunlit patch; a building's own day fill is what DayCycle gives its probe. By day (#2176) a
+## window's light comes back off the floor and the far wall, a window's own light has a size (soft shadows), and
+## a boarded window or a shut door gives no light until it's opened again, told by the structure itself.
 
+
+const SpecBuilding := preload("res://src/structures/spec_building.gd")
 
 var was_real := false
+var was_recheck := 0.0
 
 
 func before_each() -> void:
@@ -15,9 +20,12 @@ func before_each() -> void:
 	Settings.real_look = true
 	Settings.room_light = false
 	RoomLight.active = false
+	was_recheck = RoomLight.tune().open_recheck
+	RoomLight.tune().open_recheck = 1.5  # (a round of looks short enough to wait for here)
 
 
 func after_each() -> void:
+	RoomLight.tune().open_recheck = was_recheck
 	Settings.room_light = false
 	Settings.real_look = was_real
 
@@ -310,6 +318,224 @@ func test_a_daylight_rooms_windows_light_across_it_and_its_sun_patch_lights_the_
 	await _tidy([b, rl, clock])
 
 
+## A daylight room at noon, the sun low in at the front (the windows and the door face -z): [b, rl, clock].
+func _day_room(id: StringName) -> Array:
+	var clock := DayCycle.new()
+	clock.config = load("res://config/day_cycle.tres")
+	var sun := DirectionalLight3D.new()
+	clock.sun = sun
+	clock.add_child(sun)
+	clock.world_environment = WorldEnvironment.new()
+	clock.world_environment.environment = Environment.new()
+	clock.add_child(clock.world_environment)
+	add_child(clock)
+	clock.set_process(false)
+	clock.set_physics_process(false)
+	clock.set_time(12.0)
+	var b := FalseFrontBuilding.new()
+	b.structure_id = id
+	b.furnished = false
+	b.porch = false
+	b.set_meta(&"room_window_gain", 3.0)
+	add_child(b)
+	clock.apply_visuals()
+	sun.global_transform = Transform3D(Basis.looking_at(Vector3(0.0, -0.55, 1.0).normalized(), Vector3.UP), Vector3(0, 30, -30))
+	var rl := RoomLight.new()
+	add_child(rl)
+	await physics_frames(2)
+	Settings.room_light = true
+	await _settle(rl)
+	for i in 4:
+		await physics_frames(1)
+		await process_frames(1)
+	return [b, rl, clock]
+
+
+## Every opening of a room in view looked at again (one every open_recheck seconds over their count), and its
+## light eased there.
+func _look_again(rl: RoomLight) -> void:
+	var tn := RoomLight.tune()
+	for i in int(ceil((tn.open_recheck + tn.open_ease) * 60.0)) + 12:
+		await physics_frames(1)
+		await process_frames(1)
+	await _settle(rl)
+
+
+static func _shown(b: Node, what: String) -> Array:
+	return b.find_children(what, "SpotLight3D", false, false).filter(func(n: Node) -> bool:
+		return (n as Node3D).visible and not n.is_queued_for_deletion())
+
+
+## (#2176, fault 1) By day a window's light alone left everything facing away from it black. Its light comes back
+## now off the floor it falls on and off the far wall: soft shadowless lights facing back into the room, lit by
+## the day's sky through that window and out with it at night.
+func test_by_day_a_windows_light_comes_back_off_the_floor_and_the_far_wall() -> void:
+	var parts: Array = await _day_room(&"bounce_store")
+	var b: FalseFrontBuilding = parts[0]
+	var rl: RoomLight = parts[1]
+	var clock: DayCycle = parts[2]
+	var tn := RoomLight.tune()
+	var day := _shown(b, "DayBounce*")
+	check(day.size() >= 2, "the windows' light comes back (%d lights)" % day.size())
+	check(day.size() <= tn.day_bounces_max, "within their count")
+	var up := 0
+	var back := 0
+	for n: Node in day:
+		var s := n as SpotLight3D
+		var at := b.to_local(s.global_position)
+		var facing := b.global_basis.inverse() * -s.global_basis.z
+		check(at.z > 0.2 and at.z < b.depth and at.x > 0.0 and at.x < b.width, "inside the room (%s)" % at)
+		check(not s.shadow_enabled and s.light_specular == 0.0, "soft: no shadow, no highlight of its own")
+		check(s.light_energy > 0.0, "lit by the day's sky")
+		check(s.spot_range <= tn.day_bounce_reach_max + 0.001, "reaching no further than asked (%.1f m)" % s.spot_range)
+		if facing.y > 0.8:
+			up += 1
+		if facing.z < -0.8:
+			back += 1
+			check(at.z > b.depth * 0.6, "off the far wall (%.1f of %.1f m deep)" % [at.z, b.depth])
+	check(up >= 1, "off the floor, facing up (%d)" % up)
+	check(back >= 1, "off the far wall, facing back at the windows: the shaded sides lit (%d)" % back)
+	# A window's own light has a size by day: its shadows' edges spread with how far they fall.
+	for o: Dictionary in rl.openings_of(b):
+		if o.kind == &"window":
+			check((o.spot as SpotLight3D).light_size > 0.1, "a day window is a wide source (%.2f m)" % (o.spot as SpotLight3D).light_size)
+	check(RealLook.soft_shadows >= RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, "and the real look asks for soft-edged shadows")
+	# Night: the day's bounce out with the day.
+	clock.set_time(23.0)
+	clock.apply_visuals()
+	await _settle(rl)
+	check(_shown(b, "DayBounce*").is_empty(), "no day, no day bounce")
+	await _tidy([b, rl, clock])
+
+
+## (#2176, fault 3) A window boarded over gives no light: no sky through it, no sun patch behind the boards, less
+## bounce in the room; the boards taken off give it back. Told by the structure: rays through the opening.
+func test_a_boarded_window_gives_no_light_and_a_board_off_gives_it_back() -> void:
+	var parts: Array = await _day_room(&"boarded_store")
+	var b: FalseFrontBuilding = parts[0]
+	var rl: RoomLight = parts[1]
+	var windows := rl.openings_of(b).filter(func(o: Dictionary) -> bool: return o.kind == &"window")
+	check(windows.size() >= 1, "the front windows")
+	if windows.is_empty():
+		await _tidy(parts)
+		return
+	for o: Dictionary in windows:
+		check_near(RoomLight.let_in(o), (o.rect as Rect2).get_area(), 0.3, "a glazed window stands open to the light")
+		check((o.spot as SpotLight3D).visible and (o.spot as SpotLight3D).light_energy > 0.0, "and is lit")
+	check(_shown(b, "SunPatch*").size() >= 1, "the sun's patch on the floor")
+	var lit_open := 0.0
+	for n: Node in _shown(b, "DayBounce*"):
+		lit_open += (n as SpotLight3D).light_energy
+	# Boards nailed across each window, outside, edge to edge; the door too (it stands open as built).
+	var wood: StringName = b.get_members()[0].wood
+	var boards: Array[StructureMember] = []
+	for o: Dictionary in rl.openings_of(b):
+		var w: Dictionary = o.frame
+		var r: Rect2 = o.rect
+		var mid: Vector3 = (w.origin as Vector3) + (w.along as Vector3) * r.get_center().x + Vector3.UP * r.get_center().y
+		boards.append(b.add_member("test/boards%d" % boards.size(), &"trim", wood,
+				Vector3(r.size.x + 0.3, r.size.y + 0.3, 0.025), mid - (w.inward as Vector3) * 0.08, Basis.looking_at(w.inward, Vector3.UP)))
+	await _look_again(rl)
+	for o: Dictionary in rl.openings_of(b):
+		check_eq(RoomLight.let_in(o), 0.0, "boarded over (%s): it lets nothing in" % o.kind)
+		check(not (o.spot as SpotLight3D).visible, "its sky light out")
+	check(_shown(b, "SunPatch*").is_empty(), "no sun patch behind the boards")
+	check(_shown(b, "DayBounce*").is_empty(), "nothing to come back off the floor")
+	# One window's boards taken off: its light back within the look's turn, the others' still out.
+	var first: Dictionary = windows[0]
+	var at := rl.openings_of(b).find(first)
+	boards[at].position += Vector3.UP * 40.0  # (pulled down and carried off)
+	await _look_again(rl)
+	check(RoomLight.let_in(first) > 0.5 * (first.rect as Rect2).get_area(), "the boards off: it lets the day in again (%.2f m2)" % RoomLight.let_in(first))
+	check((first.spot as SpotLight3D).visible and (first.spot as SpotLight3D).light_energy > 0.0, "and is lit again")
+	check(_shown(b, "SunPatch*").size() == 1, "its sun patch back, and only its (%d)" % _shown(b, "SunPatch*").size())
+	var lit_one := 0.0
+	for n: Node in _shown(b, "DayBounce*"):
+		lit_one += (n as SpotLight3D).light_energy
+	check(lit_one > 0.0 and lit_one < lit_open, "one window's bounce, less than them all (%.2f of %.2f)" % [lit_one, lit_open])
+	for i in windows.size():
+		if i > 0:
+			check_eq(RoomLight.let_in(windows[i]), 0.0, "the other still boarded")
+	await _tidy(parts)
+
+
+## (#2176, fault 3) A shut door is wall: no sky through it. Opened, its light follows the leaf as it swings (it's
+## looked at every tick it moves, with no wait for its turn), and shut again it's out.
+func test_a_shut_door_lets_no_sky_in_and_its_light_follows_the_leaf() -> void:
+	var clock := DayCycle.new()
+	clock.config = load("res://config/day_cycle.tres")
+	var sun := DirectionalLight3D.new()
+	clock.sun = sun
+	clock.add_child(sun)
+	add_child(clock)
+	clock.set_process(false)
+	clock.set_physics_process(false)
+	clock.set_time(12.0)
+	var b := SpecBuilding.new()
+	b.load_spec("res://config/buildings/doctor.json")
+	b.spec_path = "res://config/buildings/doctor.json"
+	b.structure_id = &"door_doctor"
+	b.doors_on = true  # (its ways in shut, as the town stands them)
+	add_child(b)
+	var doors := Doors.new()
+	add_child(doors)
+	doors.add_buildings({"doctor": b})
+	var rl := RoomLight.new()
+	add_child(rl)
+	await physics_frames(3)
+	Settings.room_light = true
+	await _settle(rl)
+	# The street door (the outside leaf nearest the front) and its opening.
+	var leaf: DoorLeaf = null
+	for d in doors.leaves:
+		if d.outside and d.walled and (leaf == null or d.middle().z < leaf.middle().z):
+			leaf = d
+	var o := {}
+	if leaf:
+		var at := leaf.hinge + leaf.shut_dir * leaf.width * 0.5
+		at.y = leaf.y0 + leaf.height * 0.5
+		for c: Dictionary in rl.openings_of(b):
+			var w: Dictionary = c.frame
+			var mid: Vector3 = (w.origin as Vector3) + (w.along as Vector3) * (c.rect as Rect2).get_center().x + Vector3.UP * (c.rect as Rect2).get_center().y
+			if c.kind == &"door" and mid.distance_to(at) < RoomLight.DOOR_NEAR:
+				o = c
+	check(leaf != null and not o.is_empty(), "the street door and its opening")
+	if leaf == null or o.is_empty():
+		await _tidy([b, rl, clock, doors])
+		return
+	var s := o.spot as SpotLight3D
+	var area := (o.rect as Rect2).get_area()
+	check(leaf.is_shut(), "the door stands shut")
+	var shut_lets := RoomLight.let_in(o)
+	check(shut_lets < 0.5 * area, "shut, it lets in its own glass's share at most (%.2f of %.2f m2)" % [shut_lets, area])
+	var shut_e := s.light_energy if s.visible else 0.0
+	# Opened: looked at as it swings, its light there the tick it stops.
+	leaf.lock = &"none"
+	doors.swing(leaf, leaf.open_to)
+	var part := -1.0
+	for i in 300:
+		await physics_frames(1)
+		if leaf.deg > leaf.open_to * 0.35 and leaf.deg < leaf.open_to * 0.85:
+			part = maxf(part, RoomLight.let_in(o))  # (looked at every few ticks while it swings)
+		if doors.moving().is_empty():
+			break
+	await physics_frames(2)
+	await process_frames(2)
+	check(part > shut_lets, "partway, more of its light already (%.2f m2, shut %.2f)" % [part, shut_lets])
+	check(RoomLight.let_in(o) > 0.6 * area, "open, it lets the day in (%.2f of %.2f m2)" % [RoomLight.let_in(o), area])
+	check(s.visible and s.light_energy > shut_e, "and its light is up, as the leaf stopped (%.2f from %.2f)" % [s.light_energy, shut_e])
+	# Shut again: out again.
+	doors.swing(leaf, 0.0)
+	for i in 300:
+		await physics_frames(1)
+		if doors.moving().is_empty():
+			break
+	await physics_frames(2)
+	await process_frames(2)
+	check_near(RoomLight.let_in(o), shut_lets, 0.05, "shut again, as it was")
+	await _tidy([b, rl, clock, doors])
+
+
 ## (#1801) By night a daylight room's windows turn down onto the floor under their heads when
 ## opening_night_tilt asks (a cool pool by each, not the day's level wash), and with no moon the night
 ## sky's own glow (opening_night_sky) still comes in; both off by default.
@@ -397,6 +623,23 @@ func test_the_pure_parts() -> void:
 	check_eq(RoomLight.wall_patch(b, AABB(Vector3(5.95, 1, 3), Vector3(0.02, 2, 0.3))).get("wall"), &"right", "a right-hand board")
 	check(RoomLight.wall_patch(b, AABB(Vector3(1, 0.3, 2), Vector3(0.15, 0.03, 4))).is_empty(), "a floor board is in no wall")
 	b.free()
+	# What an opening lets in (#2176): all of it standing open, less as it's covered, nothing once it's shut.
+	var tn := RoomLight.tune()
+	var o := {"rect": Rect2(0, 0, 1, 2)}
+	check_near(RoomLight.let_in(o), 2.0, 0.0001, "an opening not yet looked at stands open")
+	o["open_now"] = tn.open_full
+	check_near(RoomLight.let_in(o), 2.0, 0.0001, "its sash bars cost it nothing")
+	o["open_now"] = tn.open_full * 0.5
+	check_near(RoomLight.let_in(o), 1.0, 0.0001, "half covered, half the light")
+	o["open_now"] = tn.open_least * 0.5
+	check_eq(RoomLight.let_in(o), 0.0, "shut: wall again")
+	o["open_now"] = 1.0
+	o["area"] = 0.5
+	check_near(RoomLight.let_in(o), 0.5, 0.0001, "its own area (drapes drawn)")
+	# A spot's cone as the engine draws it: whole on its axis, nothing at its rim.
+	check_near(RoomLight.spot_cone(0.0, 60.0, 1.0), 1.0, 0.001, "whole on its axis")
+	check_near(RoomLight.spot_cone(60.0, 60.0, 1.0), 0.0, 0.001, "nothing at its rim")
+	check(RoomLight.spot_cone(20.0, 60.0, 1.0) > RoomLight.spot_cone(40.0, 60.0, 1.0), "falling to the rim")
 
 
 func test_a_spec_rooms_bounce_stops_at_its_partitions_and_takes_its_surfaces_albedo() -> void:

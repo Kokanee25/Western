@@ -146,6 +146,50 @@ extends Resource
 @export var sun_patch_tint := 0.5
 ## Recast when the sun has moved this much (degrees).
 @export var sun_patch_degrees := 0.5
+## A window is a wide soft source, not a point (#2176: a window's spot threw razor edges, a door leaf's and a frame's
+## shadows as hard patches on walls with nothing to explain them; VoxelGI's picture in #2175 the target). The spot's
+## size (m) over the window's shorter side: the engine's soft shadows spread an edge by how far it falls behind what
+## casts it (RealLook turns the filter on, `positional_shadows`). 0: a point, as before.
+@export var day_window_size := 0.5
+## The windows' bounce by day (#2176: furniture went black on its shaded side, lit only by spots that all face
+## away from the windows). Where a window's light lands, on the floor partway across and on the far wall, a soft
+## shadowless spot faces back into the room, as a lamp's bounce does by night and a sun patch does for the sun: the
+## window's light there (its spot's own falloff) x the surface's lightness x this, in the surface's hue by
+## day_bounce_tint (wood reads as wood in the shade). 0: none, the before. 2.2: a lit patch of a few square metres
+## sends back its light x its area / pi, and the shaded side of a coffin then stands at about a quarter of its lit
+## side, as in VoxelGI's picture (round 1 at 0.8 left it a tenth, black under the grade). The tint is under half:
+## these stand for every bounce in the room, most of it off cream walls, and at 0.8 the floor's turned them pink.
+@export var day_bounce_gain := 2.2
+@export var day_bounce_tint := 0.45
+## The most of a window's light one bounce sends back (x the surface's lightness): something standing in the
+## window (the undertaker's coffins on show, 0.6 m in) takes the light at full strength, and its bounce, a hand
+## from the wall, would be brighter than the window.
+@export var day_bounce_most := 0.3
+@export var day_bounce_spread := 82.0
+## Its reach: the room's depth from the window x this, between day_bounce_reach_min and _max (m).
+@export var day_bounce_reach := 0.95
+@export var day_bounce_reach_min := 2.5
+@export var day_bounce_reach_max := 6.0
+@export var day_bounce_offset := 0.3
+@export var day_bounce_attenuation := 0.6
+@export var day_bounce_angle_attenuation := 0.8
+## Windows' bounces nearer than this (m) and facing the same way are one light, and the most a building keeps.
+@export var day_bounce_merge := 2.2
+@export var day_bounces_max := 12
+## How open a door or window is, told by the structure (#2176: boards nailed over a window, a shutter or a door
+## shut, a wardrobe pushed against it): a grid of open_cells x open_cells rays through it, glass let through. It
+## lets in its open share over open_full (a sash's own bars and a batwing's slats stop a few rays), nothing under
+## open_least. Each is looked at as it's found, at once when a member of its building breaks (a board shot off) and
+## 20 times a second while a door by it swings; besides, the openings of a room in view are looked at in turn, the round
+## taking open_recheck seconds (what no event tells: a wardrobe pushed against a window; a round every 1.5 s was
+## 0.3 ms a frame in the valley's day, the bench), open_probes a physics tick at most, and a light eases to what
+## such a look finds over open_ease seconds.
+@export var open_cells := 4
+@export var open_full := 0.7
+@export var open_least := 0.04
+@export var open_recheck := 12.0
+@export var open_probes := 2
+@export var open_ease := 0.35
 
 @export_group("Haze")
 ## Room haze (fog density) a shot fired inside adds, and its half-life in seconds.
@@ -160,3 +204,10 @@ extends Resource
 @export var lamp_moved := 0.06
 ## Lamps re-cast a physics tick, at most.
 @export var lamps_per_tick := 6
+
+@export_group("Lamp air")
+## Clear air round each lit lamp's flame (m; 0 none): no haze within this of it, so the fog's one moved sample a
+## froxel can't land beside the flame and flash the froxel white (#2176, LampAir: the square by saloon B's
+## chandelier). 0.12: a lamp's chimney and the hot air over it; the froxel's light is then at most what falls 12 cm
+## off the flame, about the mean a froxel that holds a flame should have.
+@export var lamp_air_radius := 0.12
