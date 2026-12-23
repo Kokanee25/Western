@@ -35,8 +35,21 @@ events, screen text and values.
    starts; it needed the crowd payday brought.
 4. **Lines printed over each other** (from the film's stills): the overheard line sat where the spoken lines'
    second row comes. It sits above them now.
+5. **The piano player sat on the gallery, four metres over his piano, and the piano played.** I asked whether
+   the band was playing: it was, and the Professor's place read "coming" an hour after he came. Every night,
+   ordinary nights too, he walked in at the front door at seven, straight up the open stair's rail and sat
+   down in the air over his stool (`[10.6, 5.01, -22.35]`, the stool at `1.11`). No place in the room has a
+   clear sweep to the stool, in under the gallery, and the way he was given instead was a straight line from
+   the door, which crosses the stair. A man with no way found now goes by the nearest place to his post
+   (`CivilianBrain._guessed`); he crosses the floor and is at his stool by nine minutes past. Nothing was
+   seen, so whether the fiddler's and his hands look right is still nobody's judgement.
 
 ## What was dull
+
+- **The street at dusk on a payday.** I walked it for an hour and ten minutes of the town's time, the store,
+  the hotel, the livery and back (18:45 to 19:55): two lines were said to me, and the screen showed "E: ride
+  somewhere" eleven times. The men who come in for payday are in the saloon or nowhere. Not fixed: what the
+  street needs is people with a reason to be on it at dusk (men tying up, #2154, needs horses that walk).
 
 - The debt went unpaid three times out of three: once by my standing between by accident (2), once because
   the bridge's clock jump broke the quarrel up, once because another quarrel was mine to answer first (T went
