@@ -1,0 +1,87 @@
+pod: 0s packages
+pod: 10s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA GeForce RTX 3090, 565.57.01, 24576 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-eglcore.so.565.57.01
+libnvidia-encode.so.1
+libnvidia-fbc.so.1
+libnvidia-glcore.so.565.57.01
+libnvidia-glsi.so.565.57.01
+libnvidia-glvkspirv.so.565.57.01
+libnvidia-gpucomp.so.565.57.01
+libnvidia-ml.so.1
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.565.57.01
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.565.57.01
+libnvidia-tls.so.565.57.01
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4206881 (1.3.289)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 565.57.01
+	apiVersion         = 4206881 (1.3.289)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 565.57.01
+## cpu
+48
+model name	: AMD EPYC 7402P 24-Core Processor
+pod: 11s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 13s screen :42 up
+pod: 13s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 22s the request
+> @start --size=1280x720 --fps=30 --movie=/job/out/frames/f.png --game-args=--world=valley,--try=fps,--try=brawl,--no-murder  (115.2 s)
+game up (pid 833, port 8737)
+> lr_badge  (61.4 s)
+{"cmd": "lr_badge", "deputy": true, "ok": true, "t": 0.07}
+> time 20.5  (3.1 s)
+{"clock": "20:30", "cmd": "time 20.5", "ok": true, "t": 0.13}
+> clock on  (0.5 s)
+{"clock": "20:30", "cmd": "clock on", "ok": true, "scale": 1.0, "t": 0.17}
+> wait 12  (131.2 s)
+{"cmd": "wait 12", "ok": true, "t": 12.2}
+> lr_eval [folk.manners.rows.erase('fists'), folk.manners.rows.erase('fists_more'), folk.manners.rows.erase('fists_down')]  (0.5 s)
+{"cmd": "lr_eval [folk.manners.rows.erase('fists'), folk.manners.rows.erase('fists_more'), folk.manners.rows.erase('fists_down')]", "ok": true, "t": 12.27, "value": [true, true, true]}
+> walk saloon_room  (159.2 s)
+{"arrived": true, "at": [16.35, 1.11, -15.42], "carrying": false, "cmd": "walk saloon_room", "crouching": false, "facing": 356.0, "legs": 10, "ok": true, "slowed": "", "t": 23.13, "walked_m": 22.9}
+> walk loudmouth  (99.0 s)
+{"arrived": true, "at": [17.12, 1.11, -18.58], "carrying": false, "cmd": "walk loudmouth", "crouching": false, "facing": 4.0, "legs": 1, "ok": true, "slowed": "", "t": 28.75, "walked_m": 3.2}
+> lr_fight loudmouth guard 30  (372.0 s)
+{"cmd": "lr_fight loudmouth guard 30", "count": {"blocked": 4, "friend": 0, "his_swings": 4, "hit_you": 0, "laid_out": 0, "landed": 5, "miss": 0}, "ended": true, "events": [[0.37, "punch", "jab", 0], [0.48, "engaged", "loudmouth", 0.782451111078262], [0.48, "said", "barkeep", "barkeep"], [0.48, "said", "crowd", "liveryman"], [0.48, "landed", "jab", "loudmouth", "head", 25.35, "[\"bruised\"]"], [0.48, "said", "hit", "loudmouth"], [1.88, "said", "swing", "loudmouth"], [1.88, "his_swing"], [2.93, "blocked", "loudmouth"], [3.28, "punch", "jab", 0], [3.4, "landed", "jab", "loudmouth", "head", 25.35
+> wait 5  (87.0 s)
+{"cmd": "wait 5", "ok": true, "t": 55.5}
+> walk saloon_room  (118.7 s)
+{"arrived": true, "at": [16.35, 1.11, -15.47], "carrying": false, "cmd": "walk saloon_room", "crouching": false, "facing": 186.0, "legs": 1, "ok": true, "slowed": "", "t": 62.37, "walked_m": 3.0}
+> walk rancher  (12.3 s)
+{"arrived": true, "at": [16.6, 1.11, -16.65], "carrying": false, "cmd": "walk rancher", "crouching": false, "facing": 12.0, "legs": 1, "ok": true, "slowed": "", "t": 63.08, "walked_m": 1.2}
+> lr_fight rancher jab 30  (538.3 s)
+{"cmd": "lr_fight rancher jab 30", "count": {"blocked": 0, "friend": 0, "his_swings": 1, "hit_you": 0, "laid_out": 0, "landed": 3, "miss": 0}, "ended": false, "events": [[0.37, "punch", "jab", 0], [0.48, "engaged", "rancher", 0.673042850494385], [0.48, "said", "barkeep", "barkeep"], [0.48, "said", "crowd", "miner"], [0.48, "landed", "jab", "rancher", "head", 25.35, "[\"bruised\"]"], [0.97, "punch", "jab", 0], [1.08, "landed", "jab", "rancher", "head", 25.35, "[\"bruised\"]"], [1.6, "punch", "jab", 0], [1.67, "said", "swing", "rancher"], [1.67, "his_swing"], [1.72, "landed", "jab", "rancher", "
+> wait 5  (90.8 s)
+{"cmd": "wait 5", "ok": true, "t": 98.2}
+> @stop  (7.8 s)
+{"cmd": "quit", "ok": true, "t": 98.3}
+> @encode /job/out/frames /job/out/film.mp4 30  (28.9 s)
+{"encoded": "/job/out/film.mp4", "ok": true, "error": ""}
+> @still /job/out/frames 0 /job/out/film_first.jpg  (0.1 s)
+{"still": "/job/out/film_first.jpg", "ok": true}
+pod: 1848s done (0)
