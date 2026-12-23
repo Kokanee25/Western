@@ -105,6 +105,10 @@ static func run(tree: SceneTree, tm: Node) -> Dictionary:
 		for k: Structure in kits[st]:
 			_wait(k)
 	var census := _census(far)
+	var all_kits: Array = []
+	for st in far:
+		all_kits.append_array(kits[st])
+	census.merge(_kit_census(all_kits))
 	var cache_first := Meter.new()
 	MemberMesh.forget()
 	PropKit._made.clear()
@@ -278,6 +282,105 @@ static func run(tree: SceneTree, tm: Node) -> Dictionary:
 
 ## The far buildings' resting members' own meshes, by what they carry (their metas: who made them):
 ## how many meshes, how many rows draw with them, and their arrays' bytes.
+## A mesh's arrays in bytes (every surface; the rendering server holds as much again headless, and a
+## mesh with meta `arrays` a third time).
+static func _mesh_bytes(mesh: Mesh) -> int:
+	var n := 0
+	for s in mesh.get_surface_count():
+		for a: Variant in mesh.surface_get_arrays(s):
+			if a != null:
+				n += var_to_bytes(a).size()
+	return n
+
+
+static func _mesh_kind(mesh: Variant) -> String:
+	if mesh is MeshRecipe:
+		return "a recipe"
+	if mesh == null:
+		return "no mesh"
+	var m := mesh as Mesh
+	if m.has_meta(&"board_shared"):
+		return "a shared board"
+	if m.has_meta(&"strips_shared"):
+		return "shared strips"
+	var metas := m.get_meta_list()
+	metas.sort()
+	if metas == [&"arrays"] and m.get_surface_count() == 1 and m.surface_get_array_len(0) == 24:
+		return "a box"
+	return "its own (%s)" % ",".join(metas)
+
+
+## The furniture's members (kit props in the far buildings), by how each is held: at rest as data in
+## its prop's batch (by its mesh's kind: unique meshes, members, the meshes' bytes), or a node (by why
+## it can't rest: its mesh and its dress layers' bytes).
+static func _kit_census(kits: Array) -> Dictionary:
+	var out := {}
+	var seen := {}
+	for k: Structure in kits:
+		for m: StructureMember in k.awake_members():
+			var key := ""
+			var meshes: Array = []
+			if m._rest_data != null:
+				var kept: Variant = m._rest_data[StructureMember._R_MESH]
+				key = "furniture at rest in its batch: %s" % _mesh_kind(kept)
+				if kept is Mesh:
+					meshes.append(kept)
+			else:
+				var why := "its nodes kept aside" if m._rest_nodes != null else "drawn on its own"
+				var mi: MeshInstance3D = m._rest_nodes[0] if m._rest_nodes != null else (m.get_child(0) as MeshInstance3D if m.get_child_count() > 0 else null)
+				var layers := 0
+				if mi != null:
+					if mi.mesh != null:
+						meshes.append(mi.mesh)
+					for c in mi.get_children():
+						if c is MeshInstance3D and (c as MeshInstance3D).mesh != null:
+							meshes.append((c as MeshInstance3D).mesh)
+							layers += 1
+				key = "furniture a node (%s, %s): %s" % [why, "dressed" if layers > 0 else "plain", _mesh_kind(mi.mesh if mi else null)]
+			var e: Dictionary = out.get_or_add(key, {"meshes": 0, "rows": 0, "bytes": 0, "verts": 0})
+			e.rows += 1
+			for mesh: Mesh in meshes:
+				if seen.has(mesh):
+					continue
+				seen[mesh] = true
+				e.meshes += 1
+				e.bytes += _mesh_bytes(mesh)
+				for sf in mesh.get_surface_count():
+					e.verts += mesh.surface_get_array_len(sf)
+	# Why a member at rest in its batch couldn't be a row, the listening and the spec aside.
+	for k: Structure in kits:
+		for m: StructureMember in k.awake_members():
+			if m._rest_data == null:
+				continue
+			var why := ""
+			if m.get_child_count(true) > 0:
+				why = "has a child"
+			elif not m.get_groups().is_empty():
+				why = "in a group"
+			elif m.kind == &"glass":
+				why = "glass"
+			else:
+				for mk: StringName in m.get_meta_list():
+					if mk == &"kit":
+						continue
+					if mk in MemberRows.MARKS:
+						why = "marked %s" % mk
+						break
+					if not typeof(m.get_meta(mk)) in MemberRows.PLAIN_TYPES:
+						why = "meta %s" % mk
+						break
+			if why == "":
+				var others := []
+				for mk: StringName in m.get_meta_list():
+					if mk != &"kit":
+						others.append(String(mk))
+				others.sort()
+				why = "could rest (its metas: %s)" % ",".join(others)
+			var e: Dictionary = out.get_or_add("furniture at rest in its batch, as a row: %s" % why, {"meshes": 0, "rows": 0, "bytes": 0, "verts": 0})
+			e.rows += 1
+	return out
+
+
 static func _census(far: Array[Structure]) -> Dictionary:
 	var seen := {}
 	var out := {}
