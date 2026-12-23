@@ -1112,8 +1112,10 @@ func _tell_gun() -> void:
 	var why := w.why_not_usable() if w.armed else ""
 	if why == "" and w.armed and player.input_enabled:
 		# A reload or a shot that does nothing: out of cartridges, the gun put away (#607).
+		# (Your fists up, `fire` is a punch: nothing about the gun, #2206.)
+		var fists: bool = player.brawl != null and player.brawl.hands_up()
 		for a: StringName in [&"reload", &"fire"]:
-			if InputMap.has_action(a) and Input.is_action_just_pressed(a):
+			if InputMap.has_action(a) and Input.is_action_just_pressed(a) and not (fists and a == &"fire"):
 				var not_now := w.why_not(a)
 				if not_now != "" and (not_now != _gun_why or now - _gun_told > 1.0):
 					_gun_why = not_now

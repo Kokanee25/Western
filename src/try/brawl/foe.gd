@@ -47,6 +47,8 @@ var _folk: ValleyFolk
 var _folk_was := &""
 var _rng := RandomNumberGenerator.new()
 var blows := 0
+## Put down hurt: the fight ended with him on the floor (the room's "down" line, the log).
+var laid_out := false
 ## Lines said this fight (a line once).
 var said := {}
 
@@ -148,6 +150,12 @@ func step(delta: float) -> void:
 		state = &"down"
 		holds_you = 0.0
 		swing_t = -1.0
+		# Put down hurt (knocked cold, or too hurt to bounce up: not `rise_ok`'s unhurt fall), the fight's over
+		# for him and his own brain has him again: it gets him up when he can stand, or has him call for help
+		# (#2206: held by the brawl, the loudmouth lay awake on the saloon floor for an hour of the clock).
+		if man.limp and not man.rise_ok:
+			laid_out = true
+			state = &"done"
 		return
 	if state == &"down":
 		# Up again: it took something out of him.
