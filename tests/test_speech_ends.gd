@@ -82,6 +82,30 @@ func test_harlans_words_are_asked_of_the_director() -> void:
 	Events.spoke.disconnect(on_spoke)
 
 
+## Three spoken lines up and a fourth overheard (#2206, the payday saloon): the overheard one clears them.
+func test_an_overheard_line_sits_clear_of_the_spoken_ones() -> void:
+	var p := _player()
+	var man := _man(&"talker")
+	man.position = Vector3(3, 0, 0)
+	await physics_frames(5)
+	var w := p.wounds
+	w.clear_lines()
+	w._on_overheard(man, "Wool's twenty-two cents at Pueblo. Last year, twenty-eight.", {"clarity": 1.0, "exchange": "x"})
+	await physics_frames(3)
+	var alone: Rect2 = w._heard.get_global_rect()
+	for i in PlayerWounds.MAX_LINES:
+		w.say("Line number %d, still being read by the man it was said to." % i, 4.0)
+	await physics_frames(3)
+	var said: Rect2 = w._message.get_global_rect()
+	var heard: Rect2 = w._heard.get_global_rect()
+	check(said.size.y > PlayerWounds.HEARD_ROW * 1.5, "the spoken lines take more than a row (%s)" % said)
+	check(not said.intersects(heard), "the overheard line is clear of them (%s, %s)" % [said, heard])
+	check(heard.end.y <= said.position.y + 0.5 and heard.position.y < alone.position.y, "and above, moved up from where it sat alone")
+	w.clear_lines()
+	await physics_frames(3)
+	check(is_equal_approx(w._heard.get_global_rect().position.y, alone.position.y), "back down when they've gone")
+
+
 func test_talk_that_waited_past_its_moment_is_dropped() -> void:
 	var p := _player()
 	var man := _man(&"waiter")

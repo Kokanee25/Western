@@ -285,6 +285,52 @@ func test_a_planned_debt_starts_between_its_own_two() -> void:
 	check(s != null, "and a due debt goes in the save")
 
 
+## An appointment the town keeps (#1941, #2206): before a planned asking the one owed says so, and when,
+## to whoever's beside her; once; not in the man's own hearing; and the asking then comes at its hour.
+func test_the_one_owed_says_beforehand_when_she_means_to_ask() -> void:
+	# (Said before anything is running: not under `happen.`'s need of a happening, which Speech refused it by.)
+	var needs := Speech.needs_of("happen.debt.means")
+	check(needs.has("planned") and needs.has("to") and not needs.has("happening"), "it needs the plan and a listener, not a happening: %s" % [needs])
+	check_eq(TownHappenings.hour_words(21.3), "half past nine", "the half hour after")
+	check_eq(TownHappenings.hour_words(21.6), "ten", "the hour after")
+	check_eq(TownHappenings.hour_words(21.0), "nine", "on the hour")
+	check_eq(TownHappenings.hour_words(23.8), "midnight", "midnight")
+	var hp := _saloon(8, 20.0)
+	hp.step(0.1, t.harlan)
+	hp.stand_aside("test")
+	hp.due.clear()
+	for pid: StringName in [&"section_hand", &"saloon_girl", &"barkeep"]:
+		t.folk.state[pid] = &"in"
+	var her: Vector3 = t._token(&"saloon_girl").position
+	t._token(&"section_hand").position = her + Vector3(8.0, 0.0, 0.0)
+	t._token(&"barkeep").position = her + Vector3(1.5, 0.0, 0.0)
+	hp.due.append({"kind": "dispute", "h": 22.3, "tries": 0, "book": "saloon_girl+section_hand", "with": ["saloon_girl", "section_hand"]})
+	_run(hp, 8.0)
+	check(_said("happen.debt.means").is_empty(), "at eight, more than an hour and a half before, nothing: %s" % [_said("happen.debt.means")])
+	check(hp.speech_planned("dispute", t._token(&"saloon_girl"), {}), "the script's `planned` holds for her")
+	check(not hp.speech_planned("dispute", t._token(&"barkeep"), {}), "and not for the barkeep")
+	t.set_clock(8, 21.2)
+	t._token(&"section_hand").position = her + Vector3(2.0, 0.0, 0.0)
+	_run(hp, 8.0)
+	check(_said("happen.debt.means").is_empty(), "not with the man himself in hearing")
+	t._token(&"section_hand").position = her + Vector3(8.0, 0.0, 0.0)
+	_run(hp, 8.0)
+	var said := _said("happen.debt.means")
+	check_eq(said.size(), 1, "she says it once: %s" % [said])
+	if said.size() == 1:
+		var text := String(said[0][2])
+		check(text.contains("four dollars") and text.contains("half past ten"), "the sum and the hour: %s" % text)
+		check(not text.contains("{"), "no slot left: %s" % text)
+	_run(hp, 12.0)
+	check_eq(_said("happen.debt.means").size(), 1, "and not again")
+	check(hp.running.is_empty() and hp.due.size() == 1, "the asking is still to come")
+	t.set_clock(8, 22.35)
+	t._token(&"section_hand").position = her + Vector3(2.0, 0.0, 0.0)
+	_run(hp, 1.0)
+	check(hp.running.size() == 1 and String(hp.running[0].get("over", "")) == "debt", "and at its hour it comes: %s" % [hp.log.slice(-3)])
+	check(not hp.speech_planned("dispute", t._token(&"saloon_girl"), {}), "then it's no longer planned")
+
+
 func test_men_at_their_drink_pay_the_house() -> void:
 	var hp := _saloon(8, 20.1)
 	var m := hp.money

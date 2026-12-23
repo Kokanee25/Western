@@ -689,7 +689,9 @@ func _harlan_answers(h: Dictionary, men: Array, dd: Dictionary, delta: float, ha
 	var seg := Vector2(q.x - p.x, q.z - p.z)
 	var from_p := Vector2(harlan.global_position.x - p.x, harlan.global_position.z - p.z)
 	var along := clampf(from_p.dot(seg) / maxf(seg.length_squared(), 1e-4), 0.0, 1.0)
-	if (from_p - seg * along).length() <= _n(dd, "between_m", 0.9) and along > 0.15 and along < 0.85 or flat.length() < 0.3:
+	var off := (from_p - seg * along).length()
+	var inside := off <= _n(dd, "between_m", 0.9) and along > 0.15 and along < 0.85 or flat.length() < 0.3
+	if TownHappenings.stepped_in(h, inside, off > _n(dd, "between_m", 0.9) + _n(dd, "between_out_m", 0.6) or along <= 0.0 or along >= 1.0):
 		return "between"
 	if harlan is Player and dist <= _n(dd, "shake_m", 6.0):
 		var pl := harlan as Player

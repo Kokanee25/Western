@@ -287,6 +287,11 @@
    what his pocket holds (`TownTrouble._pays`: `happen.debt.pays[.sour|.part]`, `.broke`, the thanks, regard deeds
    `got_his_money` and `made_to_pay`, news `paid_up` with `{over}` the sum); paid off, the two are `quits` and the
    card's `owes` tie is no quarrel again. Asked and left to its height: `_stood_by`.
+  **An appointment**
+  (#1941, #2206): within `happen.foretell.before_h` of a planned debt's asking the one owed says so, with the
+  sum and the hour (`_foretell_step`, `hour_words`; the line `happen.debt.means` needs `planned`, Speech's
+  source `speech_planned`: one of today's `due` still before the speaker). **Stepping between** two men counts
+  only once you've been off their ground since it began (`stepped_in`; a quarrel begun where you stood goes on).
   **A theft** (`pocket`: a man at a drink; `goods`: the storekeeper's walk): `took` (who saw the thief holds it; the
   owner by `notice`, never drunk; a cry; Harlan by: `law.crime`), unseen `missed` later (`happen_to`, who blank), a
   holder `tell`s Harlan within `tell_m`; known, G at the thief (`thief_in_front`) is `TownLaw.take` (arrest answered,

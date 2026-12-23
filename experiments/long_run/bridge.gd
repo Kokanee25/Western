@@ -7,6 +7,7 @@ const HELP := {
 	"lr_eval": "lr_eval EXPR -> a GDScript expression's value against the running game (names: player, folk, main, tree, story, bridge); for finding out why, never for play",
 	"lr_badge": "lr_badge [off] -> the deputy's badge on you (the story's fact `nolaw.deputy`, as free roam has it after the sheriff's death; the bridge runs with the missions off, so it's never given)",
 	"lr_fight": "lr_fight MAN STYLE [MAX_S] -> a fist fight with MAN (`try brawl`) played by a fixed style and timed tick by tick: jab (a tap each 0.6 s), hay (wound haymakers), jabhay (a jab, then haymakers at a man who's fighting), guard (cover through his swing, jab in the opening after it), still (one jab, then nothing), cover (one jab, then the guard held). Answers its length, how it ended, press-to-hit times, blows each way and the events in order. Stand in reach of him first (walk MAN)",
+	"lr_refused": "lr_refused [N] -> the last N lines Speech turned down (who, the line's key, why): a line the town's log calls said that nobody heard",
 	"lr_evening": "lr_evening -> the evening at a glance: day, weekday, hour, who's in the saloon and on the street, what's running, what's planned, the lines said since the last call",
 }
 
@@ -27,6 +28,14 @@ func _cmd_lr_eval(a: Array) -> Dictionary:
 	if e.has_execute_failed():
 		return {"ok": false, "error": e.get_error_text()}
 	return {"value": _plain(v)}
+
+
+func _cmd_lr_refused(a: Array) -> Dictionary:
+	var n := int(a[0]) if a.size() > 0 else 10
+	var rows: Array = []
+	for r: Dictionary in Speech.refused.slice(-n):
+		rows.append("%.1f %s %s: %s" % [float(r.t), r.who, r.key, r.why])
+	return {"refused": rows, "of": Speech.refused.size()}
 
 
 func _cmd_lr_badge(a: Array) -> Dictionary:

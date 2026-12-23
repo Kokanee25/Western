@@ -28265,6 +28265,42 @@
      ],
      "added": "2026-12-23 (#2206)",
      "takes": []
+    },
+    {
+     "id": "happen.debt.means",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2206, #1941): an appointment the town keeps. Within an hour and a half of a debt's asking that the day has planned, the one owed says to whoever's by them that they mean to have it tonight, and about when. {whom} the one who owes, {sum} the debt, {when} the hour, to the half hour after.",
+     "when": "a payday evening, before the asking",
+     "condition": "",
+     "delivery": "Low, to the one beside them, an eye on the room.",
+     "needs": {
+      "planned": "dispute",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 6
+      }
+     },
+     "words": [
+      {
+       "text": "{Whom}'s been paid today. I'll have my {sum} off him before {when}, or know why.",
+       "status": "new"
+      },
+      {
+       "text": "You see {whom} yonder? He owes me {sum}. I'll ask him for it by {when}, and I'll ask him loud.",
+       "status": "new"
+      },
+      {
+       "text": "I'm owed {sum} by {whom}, and it's payday. Come {when} I'll have it or I'll have words.",
+       "status": "new"
+      },
+      {
+       "text": "{Whom} can drink till {when} on my {sum}. Then I want it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
     }
    ]
   },
