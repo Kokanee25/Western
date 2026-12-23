@@ -298,22 +298,52 @@ func _gap_spot(way: Vector3, skip := 0.0) -> Array[Vector3]:
 	while back_m <= GAP_BACK_MOST_M + 0.01:
 		var back := -way * back_m
 		if not _through(player.global_transform, back):
+			# Boxed in behind (#2151's CI: the bunk's post at your back and to one side, a stud of the shack's front
+			# before you on the other, 0.4 m short of its door; a step straight back or along the wall goes 2 cm):
+			# back off on the slant, away from both, and along the wall from there.
+			if back_m < GAP_BACK_STEP_M + 0.001:
+				return _gap_boxed(side, way, most, skip)
 			break
-		var xf := player.global_transform.translated(back)
-		var open := {1.0: skip != 1.0, -1.0: skip != -1.0}  # (a side stops at its first step that isn't clear)
-		var at := GAP_STEP_M
-		while at <= most + 0.01 and (open[1.0] or open[-1.0]):
-			for sgn: float in [1.0, -1.0]:
-				if not open[sgn]:
-					continue
-				var off := side * sgn * at
-				if not _through(xf, off):
-					open[sgn] = false
-				elif _through(xf.translated(off), way * (back_m + GAP_ON_M)):
-					_gap_sgn = sgn
-					return [xf.origin, xf.origin + off] as Array[Vector3]
-			at += GAP_STEP_M
+		var legs := _gap_along(player.global_transform.translated(back), side, way, back_m, most, skip)
+		if not legs.is_empty():
+			return legs
 		back_m += GAP_BACK_STEP_M
+	return []
+
+
+## Boxed in where you stand (no step straight back): a slant back off, either side but `skip`, then along the wall
+## from there (`_gap_along`): [the slant's end, the step along's], or [].
+func _gap_boxed(side: Vector3, way: Vector3, most: float, skip: float) -> Array[Vector3]:
+	var me := player.global_transform
+	for b: float in [GAP_BACK_STEP_M, GAP_BACK_STEP_M * 2.0, GAP_BACK_STEP_M * 3.0]:
+		for sgn: float in [1.0, -1.0]:
+			if skip == sgn:
+				continue
+			var slant := -way * b + side * sgn * GAP_STEP_M
+			if not _through(me, slant):
+				continue
+			var legs := _gap_along(me.translated(slant), side, way, b, most, -sgn)
+			if not legs.is_empty():
+				return legs
+	return []
+
+
+## From `xf` (`back_m` off the wall), the nearest step along it, either side but `skip`, that's clear and clear on
+## through from there: [xf's spot, the step's], or [].
+func _gap_along(xf: Transform3D, side: Vector3, way: Vector3, back_m: float, most: float, skip: float) -> Array[Vector3]:
+	var open := {1.0: skip != 1.0, -1.0: skip != -1.0}  # (a side stops at its first step that isn't clear)
+	var at := GAP_STEP_M
+	while at <= most + 0.01 and (open[1.0] or open[-1.0]):
+		for sgn: float in [1.0, -1.0]:
+			if not open[sgn]:
+				continue
+			var off := side * sgn * at
+			if not _through(xf, off):
+				open[sgn] = false
+			elif _through(xf.translated(off), way * (back_m + GAP_ON_M)):
+				_gap_sgn = sgn
+				return [xf.origin, xf.origin + off] as Array[Vector3]
+		at += GAP_STEP_M
 	return []
 
 

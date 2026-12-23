@@ -718,15 +718,38 @@ func _shove_aside(rb: RigidBody3D, shape: int, way: Vector3) -> void:
 ## on and knocked over) pushes it on ahead of you, as your shin would, never through you; what's underfoot
 ## you stand on. (#1962's CI: a fallen chair by saloon B's open stair held you and Earl on your shoulder
 ## there for a minute and more: a CharacterBody3D stops at a rigid body as at a wall.)
+## Jammed fast (#1761: a stick of the shack's broken door wedged across its doorway, king stud to doorstep),
+## the push doesn't stir it: held by it `wade_jammed_s`, you're over it (let through, as `_wade` does).
 func _push_light(way: Vector3) -> void:
 	if is_crawling or way.length() < 0.1:
 		return
+	if _jammed_by != 0:
+		_jammed_s += get_physics_process_delta_time()
+		if Vector2(global_position.x - _jammed_at.x, global_position.z - _jammed_at.z).length() > JAMMED_M:
+			_jammed_by = 0
 	for k in get_slide_collision_count():
 		var col := get_slide_collision(k)
 		var rb := col.get_collider() as RigidBody3D
 		if rb == null or rb.mass > tuning.wade_max_kg or not rb.is_in_group(&"rubble") or absf(col.get_normal().y) > 0.5:
 			continue
 		_shove_aside(rb, col.get_collider_shape_index(), way)
+		# (A contact comes and goes tick by tick, held by it: it's your headway that says.)
+		var id := rb.get_instance_id()
+		if _jammed_by == 0:
+			_jammed_by = id
+			_jammed_at = global_position
+			_jammed_s = 0.0
+		elif id == _jammed_by and _jammed_s >= tuning.wade_jammed_s:
+			_jammed_by = 0
+			add_collision_exception_with(rb)
+			_waded[id] = rb.get_rid()
+
+
+## No more headway than this (m) since the piece `_jammed_by` (its instance id) first stopped you, for `_jammed_s`.
+const JAMMED_M := 0.05
+var _jammed_by := 0
+var _jammed_at := Vector3.ZERO
+var _jammed_s := 0.0
 
 
 ## Is this piece let through you now (`_wade`)?
