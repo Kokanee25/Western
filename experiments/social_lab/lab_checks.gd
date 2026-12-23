@@ -161,23 +161,17 @@ func line(t: RefCounted, speaker: StringName, id: String, text: String, area: St
 
 # --- The day ---------------------------------------------------------------------------------------
 
-## The day's kind against what happened: uneasy after a sensed, unstoried killing or shooting the
-## day before (and only then), Sunday on the calendar's week day.
+## The day's kind against the calendar and what happened (#1832): the story's fixed days, Sundays and
+## paydays (Calendar's) keep their kind whatever happened the day before; any other day is uneasy after a
+## sensed, unstoried killing or shooting the day before, and only then.
 func day_kind(t: RefCounted, d: int) -> void:
 	heard_today = {}
 	var kind := String(t.today.kind)
-	var cal: Array = (t.folk.data.get("calendar", {}) as Dictionary).get("kinds", [])
-	var expect_sunday := false
-	var expect_payday := false
-	for k: Dictionary in cal:
-		if String(k.id) == "sunday" and k.has("week_day"):
-			expect_sunday = posmod(d, 7) == int(k.week_day)
-		if String(k.id) == "payday" and k.has("every"):
-			expect_payday = posmod(d - int(k.get("first", 0)), int(k.every)) == 0
-	if expect_sunday and kind != "sunday":
-		fail(t, "day_kind", "day %d should be a Sunday, is %s" % [d, kind])
-	if not expect_sunday and expect_payday and kind != "payday":
-		fail(t, "day_kind", "day %d should be payday, is %s" % [d, kind])
+	var expect := String(Calendar.fixed_day(d).get("id", ""))
+	if expect == "":
+		expect = "sunday" if Calendar.weekday(d) == 0 else ("payday" if Calendar.is_payday(d) else "")
+	if expect != "" and kind != expect:
+		fail(t, "day_kind", "day %d (%s) should be %s, is %s" % [d, Calendar.date_text(d), expect, kind])
 	var truth := ""
 	for r: Dictionary in t.folk.news.records:
 		if int(r.day) != d - 1 or r.story or r.get("rough", false):
@@ -187,7 +181,7 @@ func day_kind(t: RefCounted, d: int) -> void:
 			var k := String(TownNews.kind_of(v))
 			if k in ["killing", "shooting"] and (truth == "" or k == "killing"):
 				truth = k
-	if not expect_sunday and not expect_payday:
+	if expect == "":
 		if truth != "" and kind != "uneasy":
 			fail(t, "day_kind", "day %d follows a %s the town knew of, but it's %s" % [d, truth, kind])
 		if truth == "" and kind == "uneasy":

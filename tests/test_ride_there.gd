@@ -275,10 +275,10 @@ func test_the_funeral_due_on_the_way_happens() -> void:
 		return
 	# The sheriff died yesterday; the funeral's at 10:00 today; you set off from home just before.
 	var c := _clock()
-	c.day = 2
+	c.day = 3  # (Monday 26 June: the sheriff died on the Sunday, #1832)
 	c.set_time(9.95)
 	StoryState.set_fact("nolaw.murder", "done", 1, 22.0)
-	StoryState.set_fact("nolaw.sheriff", "dead", 1, 12.0)
+	StoryState.set_fact("nolaw.sheriff", "dead", 2, 12.0)
 	await _by_horse(&"harlan_homestead")
 	var beats := ride.beats_on_way(0.2)
 	check(beats.any(func(b: Dictionary) -> bool: return b.what == "nolaw.funeral"), "the funeral comes due on the way (%s)" % [beats])

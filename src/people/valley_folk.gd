@@ -633,6 +633,17 @@ func town_day() -> int:
 func day_kind(d: int) -> StringName:
 	return daybook.day_kind(d)
 
+
+## The hours a lit window shows ([from, to)): with the calendar's sky (#1832), from `dark_by_sun`[0]
+## hours before today's real sunset to [1] after tomorrow's sunrise; else the book's fixed `dark`.
+func dark_hours() -> Array:
+	var bd: Dictionary = data.get("book", {})
+	if not bd.has("dark_by_sun") or _clock == null or not bool(_clock.get(&"calendar_sky")):
+		return bd.get("dark", [18.0, 6.0])
+	var d := int(_clock.get(&"day"))
+	var m: Array = bd.dark_by_sun
+	return [Calendar.sun_times(d).y - float(m[0]), Calendar.sun_times(d + 1).x + float(m[1])]
+
 static func blocks_of(p: Dictionary, kind: StringName) -> Array:
 	return FolkDayBook.blocks_of(p, kind)
 
