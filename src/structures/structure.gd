@@ -314,6 +314,8 @@ func _notification(what: int) -> void:
 		if _batch_task >= 0:
 			WorkerThreadPool.wait_for_task_completion(_batch_task)
 			_batch_task = -1
+		if sleep != null:
+			sleep.free_views()  # (members made to be looked at are in no tree: #2200)
 
 
 ## The ground was dug (Ground, docs/briefs/dig-ground.md): a member standing on it (a post, a sill)
@@ -411,6 +413,30 @@ func awake_members() -> Array[StructureMember]:
 	return _order
 
 
+## Each member whose id holds `part`, as [id, its box in the structure's space], in build order: read
+## from the rows of those resting, none made (the sun's shafts ask for a house's siding every look).
+func boxes_with(part: String) -> Array:
+	var out: Array = []
+	if sleep == null or sleep.asleep_n() == 0:
+		for m in _order:
+			if String(m.member_id).contains(part):
+				out.append([m.member_id, m.structure_aabb()])
+		return out
+	var rows := sleep.rows
+	for row in rows.size():
+		var id := rows.ids[row]
+		if not String(id).contains(part):
+			continue
+		if rows.asleep[row] == 1:
+			out.append([id, rows.box_of(row)])
+		elif members.has(id):
+			out.append([id, (members[id] as StructureMember).structure_aabb()])
+	for m in sleep.extras:
+		if is_instance_valid(m) and String(m.member_id).contains(part):
+			out.append([m.member_id, m.structure_aabb()])
+	return out
+
+
 ## Make it whole now if some of it rests as rows (a blast in reach: it breaks what the physics finds,
 ## in the order it finds them).
 func wake_whole(why: StringName) -> void:
@@ -451,9 +477,56 @@ static func member_near(collider: Object, at: Vector3) -> Object:
 ## A query's hit (a ray's or a shape's dictionary) with its collider the member, where it found a
 ## resting one's cell: `member_at` on it, in place. Returns it.
 static func resolve(hit: Dictionary) -> Dictionary:
-	if hit.get("collider") is StructureCell:
-		hit["collider"] = member_at(hit.collider, int(hit.get("shape", -1)))
+	var c: Variant = hit.get("collider")
+	if c is StructureCell:
+		var m := member_at(c, int(hit.get("shape", -1)))
+		if m is StructureMember:
+			# (the hit is the member's now, its body's id too: a caller that carries on past it leaves
+			# out the one board, not the cell's every board)
+			hit["collider"] = m
+			hit["collider_id"] = m.get_instance_id()
+			hit["rid"] = (m as StructureMember).get_rid()
+			hit["shape"] = 0
+	elif c is StructureMember:
+		var s := (c as StructureMember).get_parent() as Structure
+		if s != null and s.sleep != null:
+			s.sleep.note_touched(c)  # (what a light looks at stays a node: it looks there every time)
 	return hit
+
+
+## A query's hit for something that only looks (a room's light): where it found a resting member's
+## cell, its collider is that member made to be looked at (StructureSleep.look_row: in no tree, the row
+## still resting); the hit's body is still the cell's. Returns it.
+static func look(hit: Dictionary) -> Dictionary:
+	var c: Variant = hit.get("collider")
+	if c is StructureCell:
+		var cell := c as StructureCell
+		if cell.structure != null and cell.structure.sleep != null:
+			var m := cell.structure.sleep.look_row(cell.row_at(int(hit.get("shape", -1))))
+			if m != null:
+				hit["collider"] = m
+				hit["cell"] = cell
+	elif c is StructureMember:
+		var s := (c as StructureMember).get_parent() as Structure
+		if s != null and s.sleep != null:
+			s.sleep.note_touched(c)
+	return hit
+
+
+## The body to leave out to carry on past a `look`'s hit: the one board's, not its cell's every board
+## (a looked-at member is made a node for it).
+static func body_of(hit: Dictionary) -> RID:
+	var cell: Variant = hit.get("cell")
+	var m: Variant = hit.get("collider")
+	if cell is StructureCell and m is StructureMember and (cell as StructureCell).structure != null \
+			and (cell as StructureCell).structure.sleep != null:
+		var sl := (cell as StructureCell).structure.sleep
+		var row := sl.looked_row(m)
+		if row >= 0:
+			sl.wake_row(row)
+		if (m as StructureMember).is_inside_tree():
+			return (m as StructureMember).get_rid()
+	return hit.rid
 
 
 ## The kind and wood of what a query hit, where it's a member or a resting one's cell (no member is
@@ -472,17 +545,28 @@ static func surface_at(collider: Object, shape: int) -> Array[StringName]:
 ## Nothing of it is breaking, settling, burning or being drawn again, and its last analysis is done:
 ## it may rest (TownMemory).
 func quiet() -> bool:
-	if _settle_pending or not _breaking.is_empty() or not _dirty.is_empty() or not _batch_dirty.is_empty() or _batch_task >= 0 \
-			or _rebuild_queued or _rebuild_timed or not _show_after.is_empty() or not _hide_after.is_empty() \
-			or not _fire_look.is_empty() or _letting_go > 0:
-		return false
+	return unquiet() == &""
+
+
+## What it's still doing (`quiet`'s reason, for a measure's table); &"" when nothing.
+func unquiet() -> StringName:
+	if _settle_pending or not _breaking.is_empty():
+		return &"breaking"
+	if not _dirty.is_empty():
+		return &"changed members to settle"
+	if not _batch_dirty.is_empty() or _batch_task >= 0 or not _show_after.is_empty() or not _hide_after.is_empty():
+		return &"batches being drawn again"
+	if not _fire_look.is_empty():
+		return &"fire"
+	if _letting_go > 0:
+		return &"letting its analysis's records go"
 	if last_analysis != null and (last_analysis.busy() or last_analysis.left() > 0):
-		return false
+		return &"analysis running"
 	if is_inside_tree():
 		var q := SettleQueue.find(get_tree())
 		if q != null and q.has(self):
-			return false
-	return true
+			return &"in the settle queue"
+	return &""
 
 
 ## Every member's box together, in its own space (nothing yet: an empty box).

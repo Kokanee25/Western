@@ -66,13 +66,12 @@ const PLAIN_TYPES: Array[int] = [TYPE_NIL, TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE
 const MARKS: Array[StringName] = [&"cut", &"dents", &"dent_torn", &"held", &"cracks", &"wood_fracture", &"hinge", &"leaf_parts"]
 
 
-func _init(order: Array, structure_id: StringName) -> void:
+## `fill_now` off: the ids come a slice at a time (`fill`: a big building's table isn't one tick's work).
+func _init(order: Array, structure_id: StringName, fill_now := true) -> void:
 	var n := order.size()
 	ids.resize(n)
-	for i in n:
-		var id: StringName = (order[i] as StructureMember).member_id
-		ids[i] = id
-		row_of[id] = i
+	if fill_now:
+		fill(order, 0, n)
 	_prefix = String(structure_id).length() + 1
 	asleep.resize(n)
 	_kind.resize(n)
@@ -98,6 +97,14 @@ func _init(order: Array, structure_id: StringName) -> void:
 
 func size() -> int:
 	return ids.size()
+
+
+## Rows `from` up to `to` named after `order`'s members.
+func fill(order: Array, from: int, to: int) -> void:
+	for i in range(from, to):
+		var id: StringName = (order[i] as StructureMember).member_id
+		ids[i] = id
+		row_of[id] = i
 
 
 func _name(s: StringName) -> int:
@@ -133,6 +140,40 @@ func _place(t: Transform3D) -> int:
 ## to it (no hole, break, char, water, fire, voxels, weight on it kept elsewhere), no child, no group,
 ## nothing listening to it, and only plain metas. What else may hold it (a door's leaf, a prop standing
 ## on it) is StructureSleep's to know (`pins`).
+## Why a member can't go to a row ("" it can): `can_sleep`'s checks by name, for a measure's table.
+static func why_not(m: StructureMember) -> String:
+	if m._rest_data == null:
+		return "not at rest in its batch"
+	if m._rest_nodes != null:
+		return "its resting nodes kept"
+	if m.broken or m.consumed or m.voxels != null or not m.holes.is_empty() or m.pieces.size() != 0 \
+			or m.solid_share != 1.0 or m.voxel_section != Vector2(1.0, 0.0):
+		return "damaged"
+	if m.burning or m.fire_slot >= 0 or m.char_depth != 0.0 or m.burn_time != 0.0:
+		return "fire"
+	if m.wet != 0.0:
+		return "wet"
+	if m.temperature != 20.0:
+		return "not at 20 degrees"
+	if m.kind == &"glass":
+		return "glass"
+	if m.get_child_count(true) > 0:
+		return "has a child"
+	if not m.get_groups().is_empty():
+		return "in a group"
+	if m.has_connections(&"damaged") or m.has_connections(&"tree_exiting") or m.has_connections(&"tree_exited") \
+			or not m.get_incoming_connections().is_empty():
+		return "listened to"
+	for k: StringName in m.get_meta_list():
+		if k in MARKS:
+			return "marked %s" % k
+		if not typeof(m.get_meta(k)) in PLAIN_TYPES:
+			return "meta %s" % k
+	if m.get_shape_owners().size() != 1 or m.shape_owner_get_shape_count(m._rest_data[StructureMember._R_OWNER]) != 1:
+		return "more shapes than one"
+	return ""
+
+
 static func can_sleep(m: StructureMember) -> bool:
 	if m._rest_data == null or m._rest_nodes != null or m.broken or m.consumed or m.burning or m.fire_slot >= 0 \
 			or m.voxels != null or not m.holes.is_empty() or m.char_depth != 0.0 or m.wet != 0.0 or m.burn_time != 0.0 \
@@ -294,7 +335,9 @@ func layers_of(row: int) -> Vector2i:
 
 ## The row's member made again as it was when it was taken: at rest, its nodes kept as data, not yet
 ## in the tree. The row is awake from here (its member is the caller's to keep).
-func make(row: int) -> StructureMember:
+## The member a row stands for, made again as its build left it. `awake` off: made to be looked at only
+## (StructureSleep.look_row), the row still a row till `woke`.
+func make(row: int, awake := true) -> StructureMember:
 	assert(asleep[row] == 1)
 	var rare: Dictionary = _rare.get(row, {})
 	var m := StructureMember.new()
@@ -339,6 +382,13 @@ func make(row: int) -> StructureMember:
 	var mat_i := _mat[row]
 	m._rest_data = [_objs[mesh_i] if mesh_i >= 0 else null, _objs[mat_i] if mat_i >= 0 else null, _places[_mesh_at[row]],
 			rare.rest_metas if rare.has(&"rest_metas") else StructureMember._NO_METAS, _objs[_alike[row]], owner_id]
-	asleep[row] = 0
-	asleep_n -= 1
+	if awake:
+		woke(row)
 	return m
+
+
+## A row's member is a node again.
+func woke(row: int) -> void:
+	if asleep[row] == 1:
+		asleep[row] = 0
+		asleep_n -= 1

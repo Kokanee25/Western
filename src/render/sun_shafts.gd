@@ -337,11 +337,9 @@ static func _inside(b: FalseFrontBuilding, at: Vector3) -> bool:
 static func board_gaps(b: FalseFrontBuilding) -> Array[Aperture]:
 	var tn := tune()
 	var walls := {}  # wall's path -> {column -> [AABB]}
-	for m: StructureMember in b.get_members():
-		var id := String(m.member_id)
+	for e: Array in b.boxes_with("/siding/c"):  # (read from the rows of those resting, #2200: none made)
+		var id := String(e[0])
 		var at := id.find("/siding/c")
-		if at < 0:
-			continue
 		var tail := id.substr(at + 9)
 		var col := int(tail.get_slice("_", 0))
 		var key := id.substr(0, at)
@@ -350,7 +348,7 @@ static func board_gaps(b: FalseFrontBuilding) -> Array[Aperture]:
 		var cols: Dictionary = walls[key]
 		if not cols.has(col):
 			cols[col] = []
-		(cols[col] as Array).append(m.structure_aabb())
+		(cols[col] as Array).append(e[1])
 	var out: Array[Aperture] = []
 	var mid := Vector3(b.width * 0.5, 0.0, b.depth * 0.5)
 	for key: String in walls:

@@ -4,10 +4,11 @@ extends Node
 ## near and nothing has touched them, and made nodes again as you come near (StructureSleep does the
 ## work; this decides when, and spends the tick's share of structures' 1.0 ms on it).
 ##
-## A building wakes, a slice a tick and its nearest first, once you're within `wake_m` of its bounds, or
-## it has asked to be whole (`StructureSleep.want_whole`: a settle with no analysis to bring up to date);
-## one within `near_m` that still isn't whole is made whole at once (a ride's end, a load: you're standing
-## in it). It rests again once you're `release_m` off, it has been still `hold_s` and it's quiet
+## A building wakes, a slice a tick, once you're within `wake_m` of its bounds, or it has asked to be
+## whole (`StructureSleep.want_whole`: a settle with no analysis to bring up to date): the pieces within
+## `near_m` of you first, in every building, then the rest, nearest first: never more than the tick's
+## share, wherever you've just been put (a scene's start, a ride's end: what's round you is solid and
+## whole to a ball or a hand meanwhile, a board at a time). It rests again once you're `release_m` off, it has been still `hold_s` and it's quiet
 ## (`Structure.quiet`: nothing breaking, settling, burning or being drawn again). Whatever touches a
 ## resting building meanwhile gets the members it needs made on the spot (`Structure.member_at`,
 ## `get_member`), so nothing ever acts on a building that isn't there: a ball from across the valley
@@ -21,12 +22,18 @@ static var on := not "--no-town-memory" in OS.get_cmdline_user_args()
 
 var wake_m := 45.0
 var release_m := 60.0
-var near_m := 12.0
+var near_m := 15.0
 var hold_s := 8.0
+## A member something touched or looked at on its own (a light's ray, a foot) stays a node this long: a
+## day, since a room's light looks at the same boards every time it's worked out.
+var touched_hold_s := 86400.0
 var wake_ms := 0.35
-var wake_units := 24
+var wake_units := 10
 var rest_ms := 0.25
-var rest_units := 40
+## The tick's share while a building with a settle waiting on it is made whole.
+var settle_ms := 2.0
+var settle_units := 60
+var rest_units := 6
 ## Where you'll be before there's a player to ask (the valley's start: the crossroads).
 var start := Vector3.ZERO
 
@@ -36,23 +43,33 @@ var _rested := {}  # structure -> its sleep's `wakes` when its last rest pass en
 var _resting: Structure
 var _pins := {}
 var _player: Node3D
+## Buildings that have never been analysed, waiting to be made whole for it one at a time when there's
+## nothing nearer to wake (a resting building with an analysis settles a far shot by an update, on the
+## spot; one without is made whole first, a slice a tick).
+var _to_warm: Array[Structure] = []
+var _warming: Structure
 ## Members made again and let go so far, and the longest a tick's share took (ms): the bench reads them.
 var woken := 0
 var rested := 0
 var worst_ms := 0.0
-## Members made at once because you were on top of them (`near_m`): none at a walk or a run.
-var near_made := 0
 var last_ms := 0.0
+var worst_wake_ms := 0.0
+var worst_rest_ms := 0.0
+## The longest a building's first analysis or its waiting settle took to begin, once it was whole.
+var worst_whole_ms := 0.0
 var _idle := false
+# The pins of the building about to rest, gathered a slice a tick (`StructureSleep.pins_some`).
+var _pin_nodes: Array = []
+var _pin_i := 0
 
 
 func _init() -> void:
 	var cfg: Variant = JSON.parse_string(FileAccess.get_file_as_string(CONFIG)) if FileAccess.file_exists(CONFIG) else null
 	if cfg is Dictionary:
-		for k: String in ["wake_m", "release_m", "near_m", "hold_s", "wake_ms", "rest_ms"]:
+		for k: String in ["wake_m", "release_m", "near_m", "hold_s", "touched_hold_s", "wake_ms", "rest_ms", "settle_ms"]:
 			if (cfg as Dictionary).has(k):
 				set(k, float(cfg[k]))
-		for k: String in ["wake_units", "rest_units"]:
+		for k: String in ["wake_units", "rest_units", "settle_units"]:
 			if (cfg as Dictionary).has(k):
 				set(k, int(cfg[k]))
 	release_m = maxf(release_m, wake_m + 1.0)
@@ -83,17 +100,21 @@ func add(st: Structure, rest_now := false) -> void:
 	if st.sleep == null:
 		st.sleep = StructureSleep.new(st)
 	st.sleep.manager = self
+	st.sleep.touched_hold_s = touched_hold_s
 	_all.append(st)
 	if rest_now and st.bounds_distance(focus()) > release_m and st.quiet():
 		st.sleep.sleep_now(StructureSleep.pins_of(st))
 		rested += st.sleep.asleep_n()
 		_rested[st] = st.sleep.wakes
+		if st.collapses and not st.analysed():
+			_to_warm.append(st)
 
 
 func _physics_process(_delta: float) -> void:
 	if _all.is_empty():
 		return
 	var t0 := Time.get_ticks_usec()
+	var prof := Prof.start()
 	var at := focus()
 	var now := World.now()
 	var waking: Array = []
@@ -107,7 +128,9 @@ func _physics_process(_delta: float) -> void:
 		if d <= wake_m or sl.want_whole:
 			_far_since.erase(st)
 			if not sl.whole():
-				waking.append([d, st.get_instance_id()])
+				waking.append([-1.0 if sl.want_settle else d, st.get_instance_id()])
+			elif sl.want_whole:
+				_whole(st)  # (made whole by something else meanwhile)
 		elif d >= release_m:
 			if not _far_since.has(st):
 				_far_since[st] = now
@@ -117,28 +140,40 @@ func _physics_process(_delta: float) -> void:
 		_all = _all.filter(func(s: Variant) -> bool: return is_instance_valid(s))
 	if not waking.is_empty():
 		waking.sort()
-		var budget := WorkBudget.new(wake_ms, wake_units)
+		# (A building with a settle waiting on it, a far one something has just broken a board of, is
+		# wanted now: the bigger share, as a settle's own slices are.)
+		var urgent := false
 		for e: Array in waking:
-			var st := instance_from_id(e[1]) as Structure
-			var before := st.sleep.asleep_n()
-			if st == _resting:
-				_resting = null
-			# What's right by you is made now, whatever it costs (a ride's end, a load: you're standing in
-			# it; at a walk or a run the slices keep ahead of you, and this finds nothing). Then the rest
-			# a slice a tick, the pieces nearest you first.
-			if e[0] <= near_m:
-				near_made += st.sleep.wake_within(at, near_m)
-			var done := st.sleep.wake_some(budget, at)
-			woken += before - st.sleep.asleep_n()
-			if done:
-				_whole(st)
-			elif budget.over():
-				break
+			urgent = urgent or (instance_from_id(e[1]) as Structure).sleep.want_settle
+		var budget := WorkBudget.new(settle_ms if urgent else wake_ms, settle_units if urgent else wake_units)
+		# What's right by you first, in every building in range; then the rest, the nearest building first.
+		for reach: float in [near_m, INF]:
+			for e: Array in waking:
+				var st := instance_from_id(e[1]) as Structure
+				if budget.over():
+					break
+				if st.sleep.whole() or (reach < INF and e[0] > near_m):
+					continue
+				var before := st.sleep.asleep_n()
+				if st == _resting:
+					_resting = null
+					_pin_nodes = []
+				var done := st.sleep.wake_some(budget, at, reach)
+				woken += before - st.sleep.asleep_n()
+				if done:
+					var t1 := Time.get_ticks_usec()
+					_whole(st)
+					worst_whole_ms = maxf(worst_whole_ms, (Time.get_ticks_usec() - t1) / 1000.0)
 		_idle = false
+		last_ms = (Time.get_ticks_usec() - t0) / 1000.0
+		worst_wake_ms = maxf(worst_wake_ms, last_ms)
 	else:
 		_rest_some(now)
-	last_ms = (Time.get_ticks_usec() - t0) / 1000.0
+		_warm_next()
+		last_ms = (Time.get_ticks_usec() - t0) / 1000.0
+		worst_rest_ms = maxf(worst_rest_ms, last_ms)
 	worst_ms = maxf(worst_ms, last_ms)
+	Prof.stop(&"town_memory", prof)
 
 
 ## Nothing left to wake or to rest as things stand (a measure waits for this).
@@ -152,10 +187,13 @@ func _whole(st: Structure) -> void:
 	var settle := sl.want_settle
 	sl.want_whole = false
 	sl.want_settle = false
+	_to_warm.erase(st)
+	if st == _warming:
+		_warming = null
 	if settle:
 		st.settle_soon()
 	elif not st.analysed():
-		st.first_look()
+		st.warm_analysis()  # (on a worker, a slice a frame: it isn't quiet, and doesn't rest, till it's in)
 
 
 # Some more of one far, still, quiet building's members let go.
@@ -174,24 +212,54 @@ func _rest_some(now: float) -> void:
 			if now - maxf(_far_since[st], sl.last_wake) < hold_s or not st.quiet():
 				continue
 			_resting = st
-			_pins = StructureSleep.pins_of(st)
+			_pins = {}
+			_pin_nodes = get_tree().get_nodes_in_group(&"structures")
+			_pin_i = 0
 			break
 		_idle = not waiting
 	if _resting == null:
 		return
 	var st := _resting
+	var budget := WorkBudget.new(rest_ms, rest_units)
+	if not _pin_nodes.is_empty():
+		_pin_i = StructureSleep.pins_some(_pin_nodes, _pin_i, _pins, budget)
+		if _pin_i < _pin_nodes.size():
+			return
+		_pin_nodes = []
+		StructureSleep.pins_last(st, _pins)
+		return  # (the pass starts on the next tick)
 	if not st.quiet():
 		# (touched since the pass began: what's gone stays gone, the rest another time)
 		st.sleep.stop_sleeping()
 		_resting = null
 		return
 	var before := st.sleep.asleep_n()
-	var done := st.sleep.sleep_some(WorkBudget.new(rest_ms, rest_units), _pins)
+	var done := st.sleep.sleep_some(budget, _pins)
 	rested += st.sleep.asleep_n() - before
 	if done:
 		_rested[st] = st.sleep.wakes
 		_resting = null
 		_pins = {}
+
+
+# Nothing nearer to wake: the next never-analysed building is asked to be whole (its analysis follows,
+# `_whole`), one at a time.
+func _warm_next() -> void:
+	if _warming != null and is_instance_valid(_warming) and not _warming.analysed():
+		_idle = false
+		return
+	_warming = null
+	while not _to_warm.is_empty():
+		var st: Structure = _to_warm.pop_front()
+		if not is_instance_valid(st) or st.analysed():
+			continue
+		if st.sleep.whole():
+			st.warm_analysis()
+		else:
+			st.sleep.want_whole = true
+		_warming = st
+		_idle = false
+		return
 
 
 ## How many of its buildings' members are rows now, and how many there are.

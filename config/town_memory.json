@@ -2,10 +2,13 @@
 	"_about": "Members only where they're needed (#2200; src/structures/town_memory.gd). A valley building nobody is near and nothing has touched keeps its plain members as rows (MemberRows) and is made of nodes again as you come near. Distances are from you to the building's bounds, in metres.",
 	"wake_m": 45.0,
 	"release_m": 60.0,
-	"near_m": 12.0,
+	"near_m": 15.0,
 	"hold_s": 8.0,
+	"touched_hold_s": 86400.0,
 	"wake_ms": 0.35,
-	"wake_units": 24,
+	"wake_units": 10,
 	"rest_ms": 0.25,
-	"rest_units": 40
+	"rest_units": 6,
+	"settle_ms": 2.0,
+	"settle_units": 60
 }

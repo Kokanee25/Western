@@ -383,11 +383,12 @@ static func gather(world: Node3D, at: Vector3, kg: float) -> Array[Object]:
 	# the order the structures break in: it decides whose pieces fly on this tick and which the fire
 	# settles first. Walked in another order, the street's three sticks broke 919-1,043 members, main
 	# 947-952: #538, round 5. Kept.)
-	# A building in reach with members resting as rows is whole first (#2200): what breaks is what the
-	# physics finds, in the order it finds them.
+	# A building in reach with members resting as rows (#2200): those where timber breaks are members
+	# first (the cells they rest in are on the members' layer: the only query that finds them is the
+	# first below), so what breaks is what the physics finds, in the order it finds them.
 	for s: Node in world.get_tree().get_nodes_in_group(&"structures"):
 		if (s as Structure).sleep != null and (s as Structure).may_reach(at, r_max):
-			(s as Structure).wake_whole(&"blast")
+			(s as Structure).sleep.wake_within(at, r_break + 0.5)
 	PartsSync.within(at, r_max)  # (the men in reach where they're drawn: #1471)
 	for f: Dictionary in _sphere(space, at, r_break, Layers.WORLD | Layers.DEBRIS | Layers.BODY_PARTS, skip):
 		add.call(f.collider)

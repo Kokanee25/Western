@@ -8,6 +8,8 @@ extends SceneTree
 ##                            their member counts, on the lots' line beyond the town's west end)
 ##       [--no-town-memory]   every building whole, as before (TownMemory's own switch): the before
 ##       [--no-run]           the memory only
+##       [--guard]            exit 1 if the peak is over the budget's (config/frame_budget.tres:
+##                            `town_peak_held_mb` with the stand-ins, `valley_peak_mb` without)
 ##       [--json=build/town_memory_run.json]
 ##
 ## One valley game at a time. Lavapipe and the clock drift: compare runs taken in turn.
@@ -23,6 +25,7 @@ const RUN_SPEED := 6.0  # (config/player_tuning.tres's run_speed)
 var json_out := ""
 var stand_ins := false
 var run := true
+var guard := false
 
 
 func _initialize() -> void:
@@ -35,6 +38,8 @@ func _initialize() -> void:
 			stand_ins = true
 		elif a == "--no-run":
 			run = false
+		elif a == "--guard":
+			guard = true
 	_run.call_deferred()
 
 
@@ -109,37 +114,71 @@ func _run() -> void:
 			mb(), rss.y, rss.x, counts.x, counts.y, members, waited])
 	var SS: GDScript = load("res://src/structures/structure_sleep.gd")
 	print("  whole wakes so far: %s" % [SS.whole_wakes])
+	_table(tm)
 	if run and tm != null:
 		var player: Node3D = get_first_node_in_group(&"player")
-		# Out of town the way you came (behind where you start), until it rests.
-		var far: Vector3 = cross - along * 220.0
-		player.global_position = Vector3(far.x, player.global_position.y, far.z)
-		await _ticks(int((tm.hold_s + 2.0) * 60.0))
-		waited = await _settle(tm, 20000)
+		# Out of town along Main Street's line (back from the start till no town building is within
+		# 100 m), until it rests.
+		var town: Array = tm._all.filter(func(st: Node) -> bool: return st.bounds_distance(cross) < 400.0)
+		var clear := func(p: Vector3) -> float:
+			var least := INF
+			for st: Node in town:
+				least = minf(least, st.bounds_distance(p))
+			return least
+		var back := 60.0
+		while clear.call(cross - along * back) < 100.0 and back < 900.0:
+			back += 20.0
+		var fore := 60.0
+		while clear.call(cross + along * fore) < 100.0 and fore < 900.0:
+			fore += 20.0
+		var far: Vector3 = cross - along * back
+		print("the run: from %.0f m back of the crossroads to %.0f m past it" % [back, fore])
+		var y: float = player.global_position.y
+		waited = 0
+		var held := 0
+		while waited < 20000 and (held < int((tm.hold_s + 2.0) * 60.0) or not tm.settled()):
+			# (held there every tick: the game walks a man it finds off the ground back)
+			player.global_position = Vector3(far.x, y, far.z)
+			if player is CharacterBody3D:
+				player.velocity = Vector3.ZERO
+			await _ticks(1)
+			waited += 1
+			held += 1
 		counts = tm.counts()
 		rss = lib.rss() / 1024.0
 		out["away"] = {"static_mb": mb(), "rss_mb": rss.y, "rows": counts.x, "of": counts.y, "ticks": waited}
-		print("220 m out of town: static %.0f MB, RSS %.0f; %d of %d are rows (rested in %d ticks)" % [mb(), rss.y, counts.x, counts.y, waited])
+		print("out of town: static %.0f MB, RSS %.0f; %d of %d are rows (rested in %d ticks)" % [mb(), rss.y, counts.x, counts.y, waited])
+		_table(tm)
 		# In at a run, down Main Street and out the far end.
 		SS.whole_wakes.clear()
 		var single0: int = SS.single_wakes
 		var piece0: int = SS.piece_wakes
+		var looks0: int = SS.looks
 		var woken0: int = tm.woken
-		var near0: int = tm.near_made
 		var worst := 0.0
 		var sum := 0.0
 		var ticks := 0
 		var most_rows := 0
 		var over := 0
-		var lag := 0  # the most rows of buildings within 20 m of you still resting
+		var lag := 0  # the most members still resting in pieces within 10 m of you
+		var made_worst := 0.0
+		var made_over := 0
 		var dist := 0.0
 		var last_rows: int = counts.x
-		while dist < 220.0 + 260.0:
+		tm.worst_whole_ms = 0.0
+		tm.worst_wake_ms = 0.0
+		tm.worst_rest_ms = 0.0
+		while dist < back + fore:
 			dist += RUN_SPEED / 60.0
 			var at: Vector3 = far + along * dist
-			player.global_position = Vector3(at.x, player.global_position.y, at.z)
+			player.global_position = Vector3(at.x, y, at.z)
+			SS.made_us = 0
 			await _ticks(1)
 			ticks += 1
+			var made_ms: float = SS.made_us / 1000.0
+			made_worst = maxf(made_worst, made_ms)
+			if made_ms > 1.0:
+				made_over += 1
 			worst = maxf(worst, tm.last_ms)
 			sum += tm.last_ms
 			if tm.last_ms > 1.0:
@@ -150,21 +189,69 @@ func _run() -> void:
 			if ticks % 30 == 0:
 				var near_rows := 0
 				for st: Node in tm._all:
-					if st.bounds_distance(at) <= 20.0:
-						near_rows += st.sleep.asleep_n()
+					if st.bounds_distance(at) <= 10.0:
+						near_rows += st.sleep.resting_near(at, 10.0)
 				lag = maxi(lag, near_rows)
 		out["run"] = {"ticks": ticks, "worst_ms": worst, "mean_ms": sum / ticks, "ticks_over_1ms": over, "most_rows_a_tick": most_rows,
-				"woken": tm.woken - woken0, "made_at_once_near": tm.near_made - near0, "whole_wakes": SS.whole_wakes.size(),
-				"single_wakes": SS.single_wakes - single0, "piece_wakes": SS.piece_wakes - piece0, "resting_within_20m_most": lag}
+				"woken": tm.woken - woken0, "whole_wakes": SS.whole_wakes.size(),
+				"single_wakes": SS.single_wakes - single0, "piece_wakes": SS.piece_wakes - piece0, "resting_within_10m_most": lag, "made_worst_ms": made_worst, "made_ticks_over_1ms": made_over}
 		print("the run in (%.0f m at %.0f m/s, %d ticks): making members took %.2f ms a tick at worst, %.2f on average, %d ticks over 1 ms; %d members made, %d at most a tick" % [
 				dist, RUN_SPEED, ticks, worst, sum / ticks, over, tm.woken - woken0, most_rows])
-		print("  made at once because you were on top of them: %d; whole buildings at once: %d %s; one at a time: %d; by the piece: %d; most rows resting in buildings within 20 m of you: %d" % [
-				tm.near_made - near0, SS.whole_wakes.size(), SS.whole_wakes, SS.single_wakes - single0, SS.piece_wakes - piece0, lag])
+		out["run"]["looks"] = SS.looks - looks0
+		print("  members made to be looked at (a light's ray): %d" % (SS.looks - looks0))
+		print("  whole buildings made at once: %d %s; members made one at a time: %d; batch pieces at once: %d; most members resting in cells within 10 m of you: %d" % [
+				SS.whole_wakes.size(), SS.whole_wakes, SS.single_wakes - single0, SS.piece_wakes - piece0, lag])
+		print("  every member made on a tick, whoever asked (a light's ray, a foot, the slices): %.2f ms at worst, %d ticks over 1 ms" % [made_worst, made_over])
+		print("  the worst tick's share: waking %.2f ms (of it a building's analysis beginning: %.2f), resting %.2f ms" % [tm.worst_wake_ms, tm.worst_whole_ms, tm.worst_rest_ms])
+		out["run"]["worst_wake_ms"] = tm.worst_wake_ms
+		out["run"]["worst_rest_ms"] = tm.worst_rest_ms
+		_table(tm)
 		rss = lib.rss() / 1024.0
 		out["end"] = {"static_mb": mb(), "rss_mb": rss.y, "peak_mb": rss.x}
 		print("at the end: static %.0f MB, RSS %.0f, peak %.0f" % [mb(), rss.y, rss.x])
+	if run and tm == null:
+		# The same walk with every building whole (the before): what the memory does over it.
+		var player: Node3D = get_first_node_in_group(&"player")
+		var y: float = player.global_position.y
+		var back := 160.0
+		var fore := 200.0
+		var dist := -12.0 * RUN_SPEED  # (twelve seconds stood out of town first)
+		while dist < back + fore:
+			dist += RUN_SPEED / 60.0
+			var at: Vector3 = cross - along * back + along * maxf(dist, 0.0)
+			player.global_position = Vector3(at.x, y, at.z)
+			if player is CharacterBody3D:
+				player.velocity = Vector3.ZERO
+			await _ticks(1)
+		rss = lib.rss() / 1024.0
+		out["end"] = {"static_mb": mb(), "rss_mb": rss.y, "peak_mb": rss.x}
+		print("at the end (every building whole, the same run from %.0f m back to %.0f m past): static %.0f MB, RSS %.0f, peak %.0f" % [back, fore, mb(), rss.y, rss.x])
+	var code := 0
+	if guard:
+		var fb: Resource = load("res://config/frame_budget.tres")
+		var limit: float = fb.town_peak_held_mb if stand_ins else fb.valley_peak_mb
+		var peak: float = (lib.rss() / 1024.0).x
+		var over := peak > limit
+		out["guard"] = {"peak_mb": peak, "limit_mb": limit, "over": over}
+		print("guard: the %s peak RSS %.0f MB of %.0f%s" % ["town's (the planned buildings stood in)" if stand_ins else "valley's", peak, limit, " OVER" if over else ""])
+		code = 1 if over else 0
 	if json_out != "":
 		var f := FileAccess.open(json_out, FileAccess.WRITE)
 		f.store_string(JSON.stringify(out, "\t"))
 		f.close()
-	quit()
+	quit(code)
+
+
+func _table(tm: Node) -> void:
+	if tm == null:
+		return
+	var line := ""
+	for st: Node in tm._all:
+		var why := String(st.unquiet())
+		line += "%s %d/%d%s%s  " % [String(st.name).trim_prefix("Building_"), st.sleep.asleep_n(), st.member_count(), "" if st.analysed() else "*",
+				"" if why == "" else " (%s)" % why]
+	print("  rows/members a building (* not analysed yet): %s" % line)
+	for st: Node in tm._all:
+		if st.sleep.asleep_n() * 2 < st.member_count():
+			print("    %s's nodes: %s; far since %s, rested at wakes %s (wakes %d)" % [String(st.name).trim_prefix("Building_"), st.sleep.why_awake(),
+					tm._far_since.get(st, "never"), tm._rested.get(st, "never"), st.sleep.wakes])

@@ -448,6 +448,14 @@ jobs:
               --townsfolk=12 --band=near --no-ablate --seconds=5 --gate 2>&1 | tee bench.log
           grep "gate:" bench.log | tee -a "$GITHUB_STEP_SUMMARY"   # (no gate line: the bench never got there, red)
 
+      # The valley's warmed peak with the planned town's sixteen more buildings stood in (#2200): under
+      # config/frame_budget.tres's `town_peak_held_mb`, or red.
+      - name: The town's peak under its guard
+        run: |
+          set -o pipefail
+          "$HOME/godot/godot" --headless --fixed-fps 60 -s res://tools/town_memory_run.gd -- --world=valley \
+              --stand-ins --no-run --guard 2>&1 | tee town_memory.log | grep -E "^(stand-ins|warmed|guard)" | tee -a "$GITHUB_STEP_SUMMARY"
+
   # A red night says so where Sean looks (#863: the soak was red two weeks and blocked nothing):
   # an issue labelled `nightly red`, or a comment on the one still open.
   red:

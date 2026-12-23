@@ -47,6 +47,8 @@ func after_all() -> void:
 	StructureSleep.whole_wakes.clear()
 	StructureSleep.single_wakes = 0
 	StructureSleep.piece_wakes = 0
+	StructureSleep.made_us = 0
+	StructureSleep.looks = 0
 
 
 # Everything a member is, as its build left it (objects by what they are: two builds share them).
@@ -204,8 +206,15 @@ func test_a_ball_into_a_resting_wall() -> void:
 	check(surface[0] != &"" and b.sleep.asleep_n() == asleep, "what kind of board it is can be read without making it (%s)" % [surface])
 	var at: Vector3 = hit.position
 	var dir := (at - from).normalized()
+	# A light's look at it (a room's light reads its wood and keeps hold of it): the member, in no tree,
+	# the row still resting; and it's that same object that goes in when the board is made.
+	var looked := Structure.look(hit.duplicate()).collider as StructureMember
+	check(looked != null and not looked.is_inside_tree() and b.sleep.asleep_n() == asleep, "a look gets the member without making it a node")
+	check(is_same(Structure.look(hit.duplicate()).collider, looked), "a second look gets the same one")
 	var m := Structure.resolve(hit).collider as StructureMember
 	check(m != null and b.sleep.asleep_n() == asleep - 1, "the member it stands for is made, and only that one")
+	check(is_same(m, looked) and m.is_inside_tree() and m.get_parent() == b, "and it's the one the look held")
+	check(hit.rid == m.get_rid(), "the hit's body is the member's own")
 	if m != null:
 		check_eq(m.kind, surface[0], "of the kind read")
 		var local := m.global_transform.affine_inverse() * at
@@ -359,6 +368,23 @@ func test_the_stick_in_saloon_b_breaks_the_same() -> void:
 	check_eq(second[0], first[0], "the same members break after a rest")
 	check_eq(second[1], first[1], "and the same members lie as rubble")
 	b.free()
+	# And into it while it rests: the blast makes the members in its reach, no more, and breaks the same.
+	await physics_frames(4)
+	seed(7)
+	World.deterministic = true
+	var c := _building("saloon_b")
+	await physics_frames(6)
+	var resting := _rest(c)
+	StructureSleep.whole_wakes.clear()
+	var reach := c.sleep.wake_within(at, Blast.break_reach(0.2) + 0.5)
+	check(reach > 0 and reach < resting, "the stick's reach is part of it (%d of its %d rows)" % [reach, resting])
+	check(StructureSleep.whole_wakes.is_empty(), "and making them isn't making it whole")
+	var third: Array = await _stick(c, at)
+	World.deterministic = was
+	print("  into it resting: %d rows in the stick's reach made, %d members broken, %d lying" % [reach, (third[0] as Array).size(), (third[1] as Array).size()])
+	check_eq(third[0], first[0], "the same members break in a resting building")
+	check_eq(third[1], first[1], "and the same members lie as rubble")
+	c.free()
 
 
 func test_town_memory_rests_the_far_and_wakes_the_near() -> void:

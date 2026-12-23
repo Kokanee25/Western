@@ -16,34 +16,54 @@ var _shape_of := {}  # row -> shape index
 var asleep := 0
 ## The middle of its rows' shapes, in the structure's space (the nearest cells to you wake first).
 var middle := Vector3.ZERO
+var _sum := Vector3.ZERO
+## Its rows' members' boxes together (the structure's space): a blast asks what's in its reach.
+var bounds := AABB()
 ## A member it was made with turned out not to sleep (hit between the cell's making and its going):
 ## made again from what did, once its piece's pass is done.
 var stale := false
 
 
 static func make(st: Structure, piece_i: int, of_rows: PackedInt32Array, table: MemberRows) -> StructureCell:
+	var c := begin(st, piece_i, table)
+	c.add(of_rows, 0, of_rows.size(), table)
+	c.done()
+	return c
+
+
+## A cell with no shapes yet, not in the world: `add` its rows' (a slice at a time if they're many), then
+## `done`, then into the tree.
+static func begin(st: Structure, piece_i: int, table: MemberRows) -> StructureCell:
 	var c := StructureCell.new()
 	c.name = "Cell"
 	c.structure = st
 	c.piece = piece_i
-	c.rows = of_rows
-	c.asleep = of_rows.size()
 	c.collision_layer = table.layer
 	c.collision_mask = table.mask
-	var sum := Vector3.ZERO
-	for i in of_rows.size():
-		var row := of_rows[i]
-		var owner_id := c.create_shape_owner(c)
-		var place := table.shape_place(row)
-		c.shape_owner_add_shape(owner_id, table.shape_of(row))
-		c.shape_owner_set_transform(owner_id, place)
-		if table.shape_off(row):
-			c.shape_owner_set_disabled(owner_id, true)
-		c._shape_of[row] = i
-		sum += place.origin
-	if of_rows.size() > 0:
-		c.middle = sum / of_rows.size()
 	return c
+
+
+## The shapes of `of_rows[from]` up to `of_rows[to]`.
+func add(of_rows: PackedInt32Array, from: int, to: int, table: MemberRows) -> void:
+	for i in range(from, to):
+		var row := of_rows[i]
+		var owner_id := create_shape_owner(self)
+		var place := table.shape_place(row)
+		shape_owner_add_shape(owner_id, table.shape_of(row))
+		shape_owner_set_transform(owner_id, place)
+		if table.shape_off(row):
+			shape_owner_set_disabled(owner_id, true)
+		_shape_of[row] = rows.size()
+		rows.append(row)
+		_sum += place.origin
+		var box := table.box_of(row)
+		bounds = box if rows.size() == 1 else bounds.merge(box)
+
+
+func done() -> void:
+	asleep = rows.size()
+	if rows.size() > 0:
+		middle = _sum / rows.size()
 
 
 ## The row whose shape a query hit (its `shape`), or -1.
