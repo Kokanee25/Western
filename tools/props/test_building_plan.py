@@ -39,6 +39,17 @@ class BuildingPlanTest(unittest.TestCase):
         for kid in news:
             self.assertNotIn(kid, self.kits, "a second %s" % kid)
 
+    def test_a_prop_on_its_way_in_is_in_no_day(self):
+        plan = copy.deepcopy(self.plan)
+        for r in plan["rooms"]:
+            for p in r["props"]:
+                if p["kit"] == "hotel_range":
+                    p["coming"] = "#2178"
+                    p.pop("source", None)
+        self.assertEqual(bp.check(plan, self.kits), [])
+        self.assertNotIn("hotel_range", bp._new_props(plan, self.kits))
+        self.assertIn("hotel_range", bp._new_props(self.plan, self.kits))
+
     def test_second_copies_inherit_from_the_first(self):
         twos = [p for r in self.plan["rooms"] if r["id"] == "suite_bed" for p in r["props"] if p["id"] == "wardrobe"]
         self.assertEqual(twos[0]["members"][0]["id"], "carcass")

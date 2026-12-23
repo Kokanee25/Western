@@ -47,6 +47,10 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   shop 3,334 (README "The wood's shadows joined"; `Structure.wood_shadows`, `--shadow-ab-wood`). Traps: a PropBatch cell
   builds whole (~250 ms): a late join hitches; `Stair.build`'s posts short on a sloped stringer; no shadows on a lamp lit
   all day; a fresh container needs `apt-get install mesa-vulkan-drivers` (else OpenGL); a view ~50 min a process.
+- **The first house in town** (#2190, `house/` README): three layouts in the lab on `houses_s`' second 50 ft, all passing;
+  plan `first_house`, 16 new props; the row's house types are in the README. Sean took all three
+  (#2199: Whitlows A, Pratts B, Lusks C, all six quirks); building them is #2204, after #2200. Traps: nothing rests on an upstairs partition; windows over
+  windows need `frame.stacked`; a stair at right angles to the joists hangs on studs, not its head.
 - **The blacksmith & farrier** (#2188, lot 15; `blacksmith/` README): research, three layouts in the lab, the plan and ChatGPT package
   done; waits on Sean's pick, then its own spec and the lot. Any of them needs ~25 MB and its props; the valley has ~11 MB left. Traps: an earth
   floor has no member under it (a partition or a log wall's leaf there needs a girder or the buck); a partition stops 0.27 m under `levels.upper.top`.
