@@ -1,0 +1,8 @@
+# (r4: r1's pod never offered SSH, r2 and r3 found no pod free.) #2127 step 5, his hair's own light: the face lab with Godot's one highlight and four widths of the strands' two, then the valley's saloon and Main Street, and what it costs to draw. (Main's cast, without the scalp piece: hatless he still shows #2133's hole.)
+@cast main
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/characters/face_lab/face_lab.gd -- --out=$OUT/lab --size=1280x720 --lights=door,back_lamp,noon --framings=face --hats=on,off --runs=before:mh_hair.light=0;now:;wide:mh_hair.hair_rough=0.42,mh_hair.hair_sheen=0.8;wider:mh_hair.hair_rough=0.5,mh_hair.hair_sheen=1.0;soft:mh_hair.hair_rough=0.5,mh_hair.hair_sheen=0.5;again:mh_hair.light=0
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/valley_after --views=talk_card,talk_noon --size=1280x720 --real --mh-hair-light=on
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/valley_before --views=talk_card,talk_noon --size=1280x720 --real --mh-hair-light=off
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/cpu_after --views=talk_card --size=1280x720 --real --cpu --mh-hair-light=on
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/cpu_before --views=talk_card --size=1280x720 --real --cpu --mh-hair-light=off
+@post 2127
