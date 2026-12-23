@@ -24,6 +24,27 @@ extends Resource
 @export var moving_bonus := 1.0
 @export var new_bonus := 2.5
 @export var bored_per_second := 0.4
+## Someone talking within `talker_range` (m), seen or only heard, draws his look (#2127 step 4): they score up to
+## `talker_bonus` more while the line lasts (all of it beside him, none at `talker_range`; `talker_aside` of it
+## for a word said to another man, not the room) and bore him `talker_bored` as fast. A line to the room from
+## within `talker_turn_range` breaks the look he's holding: his eyes go to them `talker_turn` seconds after it
+## begins (low..high). Looking at the one talking he glances off `listening_glance` times as often; talking
+## himself, `speaking_glance` times.
+@export var talker_range := 8.0
+@export var talker_turn_range := 3.5
+@export var talker_aside := 0.5
+@export var talker_turn := Vector2(0.2, 0.5)
+@export var talker_bonus := 3.0
+@export var talker_bored := 0.25
+@export var listening_glance := 0.5
+@export var speaking_glance := 1.3
+## His breath in his face (#2127 step 4): his head lifts this many degrees with a breath in at rest, more
+## the harder he breathes (what's over 1 of HumanBody.breath_now's effort, at most `breath_hard_most`);
+## breathing hard his jaw and lips part this far (FaceSpeech's shapes) for each 1 over.
+@export var breath_head := 0.35
+@export var breath_hard_most := 2.5
+@export var breath_jaw := 0.08
+@export var breath_lips := 0.12
 ## What looking at nothing scores (with up to 0.5 more by chance): once he's looked his fill at
 ## someone (his score under this), he looks off a moment.
 @export var nothing_score := 1.0

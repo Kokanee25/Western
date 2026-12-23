@@ -212,6 +212,8 @@ def catalog_order():
 
 def create(pubkey, run_name):
     for gpu, cloud in catalog_order():
+        if gpu in SKIP_GPUS:
+            continue
         body = {"name": f"{NAME}-{run_name}"[:60], "image": IMAGE, "gpu": {"id": gpu, "count": 1},
                 "cloud": cloud, "disk": 40, "ports": ["22/tcp"],
                 "env": {"PUBLIC_KEY": pubkey, "NVIDIA_DRIVER_CAPABILITIES": "all",
@@ -267,6 +269,14 @@ class Pod:
         subprocess.run(["scp", "-P", str(self.port)] + self.opts + [src, f"root@{self.host}:{dst}"], check=True,
                        timeout=timeout)
 
+    def link_rate(self, src, mb=32):
+        """MB a second up to the pod: the first `mb` MB of `src` sent and thrown away (None: it couldn't be sent)."""
+        t = time.time()
+        p = subprocess.run(f"head -c {mb * 1048576} {shlex.quote(src)} | ssh -p {self.port} "
+                           f"{' '.join(shlex.quote(o) for o in self.opts)} root@{self.host} 'cat > /dev/null'",
+                           shell=True, timeout=300)
+        return None if p.returncode else mb / max(time.time() - t, 0.01)
+
     def get_dir(self, src, dst):
         os.makedirs(dst, exist_ok=True)
         # tar over ssh: one stream, keeps the tree
@@ -277,6 +287,14 @@ class Pod:
 
 ## The longest the game's bundle may take to reach a pod (minutes; it normally takes about 4).
 UPLOAD_MAX_MIN = 20
+## Cards not to be tried again in this job: one whose pod's link was too slow (#2127: two films each lost 20
+## minutes to an RTX A4000 that an A5000 took in 40 s; the catalog offers the cheapest card first every time).
+SKIP_GPUS = set()
+
+
+def upload_minutes(size_bytes, mb_per_s):
+    """How long a bundle would take at a measured rate (minutes; inf at none)."""
+    return float("inf") if not mb_per_s or mb_per_s <= 0 else size_bytes / 1048576.0 / mb_per_s / 60.0
 
 
 def run(args):
@@ -348,9 +366,24 @@ def run(args):
         if args.bundle and os.path.getsize(args.bundle) > 0:   # none: a probe (the GPU and Vulkan only)
             # (#1927: a pod's link stalled and the 3.3 GB bundle crawled for 115 minutes until the run's limit
             # cancelled it and the two films queued behind it; it normally takes ~4. A slow pod is let go.)
+            # (#2127: the link is measured first, a few seconds, so a slow pod is let go in a minute, not twenty.)
+            try:
+                rate = pod_.link_rate(args.bundle)
+            except subprocess.TimeoutExpired:
+                rate = 0.0
+            if rate is not None:
+                need = upload_minutes(os.path.getsize(args.bundle), rate)
+                job["link_mb_s"] = round(rate, 2)
+                log(f"the pod's link: {rate:.1f} MB/s, the bundle in about {need:.1f} min")
+                if need > UPLOAD_MAX_MIN:
+                    job["slow_link"] = True
+                    job["error"] = (f"the pod's link is too slow ({rate:.2f} MB/s: the bundle would take "
+                                    f"{need:.0f} minutes, over {UPLOAD_MAX_MIN}): let go")
+                    raise RuntimeError(job["error"])
             try:
                 pod_.put(args.bundle, "/job/bundle.tar.zst", timeout=UPLOAD_MAX_MIN * 60)
             except subprocess.TimeoutExpired:
+                job["slow_link"] = True
                 job["error"] = f"the bundle's upload to the pod passed {UPLOAD_MAX_MIN} minutes (a slow pod): stopped"
                 raise RuntimeError(job["error"])
         pod_.put(args.request, "/job/request.txt")
@@ -414,13 +447,17 @@ def is_live(request):
 
 
 def run_once_more(args):
-    """run(), and when the pod gave no Vulkan surface, once more on another pod (#1853, #1855, #2127)."""
+    """run(), and when the pod gave no Vulkan surface or its link was too slow, once more on another pod
+    (#1853, #1855, #2127); after a slow link, on another card."""
     rc = run(args)
     out_job = os.path.join(args.out, "job.json")
     if rc != 0 and os.path.exists(out_job):
         first = json.load(open(out_job))
-        if first.get("no_vulkan"):
-            log("no Vulkan surface on that pod: trying one more")
+        if first.get("no_vulkan") or first.get("slow_link"):
+            if first.get("slow_link") and first.get("gpu"):
+                SKIP_GPUS.add(first["gpu"])
+            log("no Vulkan surface on that pod: trying one more" if first.get("no_vulkan")
+                else f"that pod's link was too slow: trying one more, not on {first.get('gpu')}")
             args.name = args.name + "-b"
             rc = run(args)
             j = json.load(open(out_job))
@@ -433,6 +470,8 @@ def self_test():
     b = {"month_cap_usd": 30.0, "max_rate_per_hour": 0.30}
     assert abs(reserve(b, 60) - 0.30) < 1e-9
     assert refusal(10.0, 0, b, 60) is None
+    assert upload_minutes(3300 * 1048576, 14.0) < 5 and upload_minutes(3300 * 1048576, 2.0) > UPLOAD_MAX_MIN
+    assert upload_minutes(3300 * 1048576, 0.0) == float("inf")
     assert refusal(29.71, 0, b, 60) is not None          # 29.71 + 0.30 > 30
     assert refusal(29.2, 2, b, 60) is not None           # two running: 29.2 + 3 x 0.30 = 30.1
     assert refusal(28.0, 2, b, 60) is None

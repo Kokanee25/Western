@@ -50,6 +50,8 @@
     "civ.hurt_arm": {"wounded": true},
     "civ.hurt_blast": {"wounded": true},
     "civ.hurt_down": {"wounded": true},
+    "civ.hurt_fist": {"wounded": true},
+    "civ.hurt_down_fist": {"wounded": true},
     "happen.": {"happening": true},
     "happen.word.": {},
     "happen.theft.cry": {"happening": true, "knows": "theft.who"},

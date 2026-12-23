@@ -19,6 +19,11 @@ var wanted := true
 ## he's up again he says so (#773, the cards playtest: Earl stood silent on its pieces).
 var _sat_in: KitProp
 var _dumped := false
+## No nearer his chair for this long (s), something's between: his brain walks him round to it by the
+## town's places (`returning`), not straight at it for good (#1832).
+const STALL_S := 2.0
+var _nearest := INF
+var _stall := 0.0
 
 
 func _init(m: HumanBody, c: KitProp) -> void:
@@ -77,5 +82,30 @@ func step_chore(delta: float, free: bool) -> bool:
 		flat.y = 0.0
 		if flat.length() > REACH or chair.seated != null:
 			return false
-	Seating.sit_step(man, chair, delta)
+	if Seating.sit_step(man, chair, delta):
+		_nearest = INF
+		_stall = 0.0
+	else:
+		_walk_stall(delta)
 	return true
+
+
+## His last steps to the chair, watched: stalled, back to his brain's walk home by a fresh route.
+func _walk_stall(delta: float) -> void:
+	if not SceneHold.live.is_empty() and SceneHold.chair_held(chair, man):
+		return  # (a scene has his chair: he waits by it, as he did)
+	var at := Seating.spot(chair)
+	var d := Vector2(man.global_position.x - at.x, man.global_position.z - at.z).length()
+	if d < _nearest - 0.05:
+		_nearest = d
+		_stall = 0.0
+		return
+	_stall += delta
+	if _stall < STALL_S:
+		return
+	_nearest = INF
+	_stall = 0.0
+	var brain := man.get_node_or_null(^"Brain") as CivilianBrain
+	if brain != null and brain.post != Vector3.INF:
+		brain.returning = true
+		brain.reroute()

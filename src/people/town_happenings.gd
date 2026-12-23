@@ -211,7 +211,8 @@ func _due_step() -> void:
 			continue
 		x.tries = int(x.tries) + 1
 		x["next"] = _t + _n("retry_s", 20.0)
-		if _free_to_start() and start(String(x.kind)):
+		# (Not into a room already in trouble, #2206: the pestering began a second after a fight's first blow.)
+		if _free_to_start() and not (folk.room != null and folk.room.since_trouble < _n("quiet_s", 20.0)) and start(String(x.kind)):
 			due.remove_at(i)
 
 

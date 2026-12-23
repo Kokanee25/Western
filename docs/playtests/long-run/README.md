@@ -1,0 +1,23 @@
+# The long run's play log (#2206)
+
+One long session on free roam: an evening in town played over and over through the dev bridge, fixing what
+breaks, then what bores. An entry an evening: what happened, what broke, what was dull, and whether a story
+came out that nobody scripted. The fixes are in the PRs each entry names.
+
+**How an evening is played.** The valley, headless, with `try brawl` and `try fps` on, no murder and no
+missions (the bridge's start):
+
+```sh
+python3 tools/bridge.py start --headless --wait=600 --game-args=--world=valley,--try=fps,--try=brawl,--no-murder
+python3 tools/bridge.py "time 18.6" "clock on" "goto horse_town" "walk saloon_room" "drink bar" ...
+python3 tools/bridge.py "lr_evening"     # the evening at a glance (experiments/long_run/bridge.gd)
+```
+
+What the player can read comes from `read screen N`; what the town knows from `read news` and `hp_town`;
+why something happened from `lr_eval EXPR` (the running game's own values). Headless draws nothing: what a
+thing looks like is said only where a drawn run or a clip was made, and each entry says which.
+
+| Evening | Day | What it was | Entry |
+| --- | --- | --- | --- |
+| 1 | Sat 24 June (payday) | A first look: the bar, cards, a fight I watched, one I started, a man carried to the doctor's shut door | `evening-01.md` |
+| 2, 3 | Sat 24 June (payday) | The fight you start: a thief arrested and lost, a man laid out and the doctor fetched; then the same with the house answering (warned, told out, shoved to the door) | `evening-02.md` |

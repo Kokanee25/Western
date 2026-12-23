@@ -46,7 +46,7 @@ func _valley(hour: float) -> void:
 	holder.add_child(valley)
 	await physics_frames(5)
 	var c := valley.get_node(^"DayCycle") as DayCycle
-	c.day = 2
+	c.day = 3  # an ordinary day (a Monday: day 2 is a Sunday, #1832)
 	c.set_time(hour)
 	await physics_frames(1)
 	valley.folk._look = 0.0
@@ -214,3 +214,100 @@ func test_mud_tracked_in_is_wiped_and_dearer() -> void:
 	check(await _until(func() -> bool: return float(marks.mess(p.global_position, 1.5).get("dirt", 0.0)) < float(mess.get("dirt", 0.0)) * 0.9, 20.0),
 			"less on the boards")
 	check(_m().surcharge() == 5, "your next drinks five cents dearer (%d)" % _m().surcharge())
+
+
+# --- Blows in the house (#2206) ------------------------------------------------------------------------------
+
+## A man in the room who isn't the barkeep, awake and on his feet.
+func _a_man_in_the_room() -> HumanBody:
+	for id: StringName in valley.folk.room.ins:
+		var m := _man(id)
+		if id != BarService.BARKEEP and m != null and m.physiology.is_conscious() and not m.limp \
+				and valley.folk.state.get(id) == &"in":
+			return m
+	return null
+
+
+func _strike(p: Player, m: HumanBody) -> void:
+	Events.deed.emit(p, &"hit_fist", m, m.global_position + Vector3.UP * 1.5)
+
+
+func test_a_fight_you_start_in_the_house_gets_you_put_out() -> void:
+	await _valley(20.0)
+	var p := _player()
+	var m := _a_man_in_the_room()
+	var bk := _man(BarService.BARKEEP)
+	check(m != null and bk != null, "a man in the room, and the barkeep")
+	if m == null or bk == null:
+		return
+	var room := valley.folk.room
+	var side := room.centre() - m.global_position  # (the room's side of him: the other's the counter)
+	side.y = 0.0
+	p.global_position = m.global_position + side.normalized() * 0.9
+	_face(p, m.global_position)
+	await physics_frames(30)
+	# One blow: warned, a beat after, and nothing more.
+	_strike(p, m)
+	check(room.hushed(m.global_position), "a fist is the room's trouble: it hushes")
+	check(valley.folk.overheard == null or valley.folk.overheard.free_man(m.person_id, 0.0) == null, "nobody starts a chat through it")
+	var warned := func() -> bool: return _said_by(BarService.BARKEEP, _words("manners.fists"))
+	check(await _until(warned, 8.0), "the barkeep warns you (%s)" % [_m().log.slice(-2)])
+	check(not _m().barred(), "one blow isn't the door")
+	# You go on hitting him: told out, and the barkeep comes round the bar to you.
+	for i in 3:
+		_strike(p, m)
+		await physics_frames(20)
+	check(_m().barred(), "four blows in a fight you started: told out (%s)" % [_m().log.slice(-2)])
+	var told := func() -> bool: return _said_by(BarService.BARKEEP, _words("manners.fists.more"))
+	check(await _until(told, 5.0), "and he says so")
+	var act := func() -> MannersAct:
+		for x: MannersAct in _m().acts:
+			if x.kind == "put_out":
+				return x
+		return null
+	check(act.call() != null, "he comes for you (%s)" % [_m().ended])
+	# Nothing's poured for you.
+	var o := valley.folk.service.order(p, &"whiskey")
+	check(not o.ok and String(o.why) in ["barred", "held", "away"], "no drink (%s)" % o.why)
+	# Stood your ground: he shoves you towards the door till you're out of the room.
+	var door: Vector3 = valley.folk.places.points[&"saloon"]
+	var from := Vector2(p.global_position.x - door.x, p.global_position.z - door.z).length()
+	var shoved := func() -> bool: return act.call() != null and (act.call() as MannersAct).shoves >= 2
+	check(await _until(shoved, 40.0), "he shoves you (%s, %s)" % [_m().acts.map(func(x: MannersAct) -> String: return x.describe()), _m().ended])
+	await physics_frames(60)
+	var now := Vector2(p.global_position.x - door.x, p.global_position.z - door.z).length()
+	check(now < from - 1.0, "towards the door (%.1f m from it, was %.1f)" % [now, from])
+	check(_said_by(BarService.BARKEEP, _words("manners.barred.go")) or _said_by(BarService.BARKEEP, _words("manners.barred.shove")), "with a word")
+	var out := func() -> bool: return not room.inside(p.global_position)
+	check(await _until(out, 70.0), "and out of the room (%.1f m from the door; %s)" % [Vector2(p.global_position.x - door.x, p.global_position.z - door.z).length(), _m().ended])
+	await physics_frames(30)
+	check(act.call() == null, "out, he lets you be (%s)" % [_m().ended])
+	# The night's kept, and saved; the morning's another day.
+	var kept := TownManners.new(null, {})
+	kept.from_dict(JSON.parse_string(JSON.stringify(_m().to_dict())))
+	var e: Dictionary = ((kept.held.get("barkeep", {}) as Dictionary).get("harlan", {}) as Dictionary).get("fists_more", {})
+	check(int(e.get("barred", -1)) == valley.folk.town_day(), "barred tonight, through a save (%s)" % [e])
+	var c := valley.get_node(^"DayCycle") as DayCycle
+	c.day += 1
+	c.set_time(18.0)
+	await physics_frames(5)
+	check(not _m().barred(), "tomorrow he pours for you again")
+
+
+func test_hitting_back_is_not_the_house_s_quarrel() -> void:
+	await _valley(20.0)
+	var p := _player()
+	var m := _a_man_in_the_room()
+	check(m != null, "a man in the room")
+	if m == null:
+		return
+	p.global_position = m.global_position + Vector3(0.9, 0.0, 0.0)
+	await physics_frames(10)
+	Events.deed.emit(m, &"hit_fist", p, p.global_position + Vector3.UP * 1.5)  # he swings first
+	await physics_frames(20)
+	for i in 5:
+		_strike(p, m)
+		await physics_frames(10)
+	await physics_frames(120)
+	check(not _m().barred(), "he came at you first: you're not told out for it")
+	check(not _m().log.any(func(x: Array) -> bool: return String(x[0]).begins_with("fists")), "the barkeep holds nothing of it (%s)" % [_m().log.slice(-2)])

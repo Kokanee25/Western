@@ -37,6 +37,11 @@ const MOTE_SHADER := preload("res://src/render/dust_mote.gdshader")
 const OUTSIDE := 0.06
 const INSIDE := FalseFrontBuilding.STUD_D + 0.1
 
+## How often a drawn building's dials go to its shaders (s), and the buildings near are looked for again, and the
+## people walking in them.
+const DIALS_S := 0.25
+const LOOK_S := 0.5
+
 static var tuning: SunShaftTuning
 static var active := false
 ## For a trial: `-- --sun-dust-parts=shafts|motes` draws only those; `debug` the shafts' boxes in flat colour.
@@ -44,7 +49,20 @@ static var parts := &"both"
 
 ## building -> House
 var _houses := {}
+## The near ones, and the look that found them: from where, how far the camera may move before one could come or
+## go, how long ago, in whose viewport.
+var _near: Array[House] = []
+var _looked_from := Vector3.INF
+var _look_slack := 0.0
+var _since_look := INF
 var _walk_check := 0.0
+var _view: Viewport
+var _looks := 0
+## This frame's light: any, the moon's, its colour (linear, by its energy and gain), its way.
+var _shown := false
+var _moon := false
+var _light := Vector3.ZERO
+var _way := Vector3.DOWN
 
 
 class Aperture:
@@ -82,8 +100,14 @@ class House:
 	var tint := Color.WHITE
 	var stir := 0.0
 	var near := false
-	## From the camera (metres; 0 with none).
+	## From the camera (metres; 0 with none) at the last look.
 	var dist := 0.0
+	## What its shaders were last sent: the light, its way, the turbulence, the motes' share; the dials (every
+	## DIALS_S, for a look being tuned).
+	var sent_light := Vector3.INF
+	var sent_dir := Vector3.INF
+	var sent_ratio := -1.0
+	var dials_in := 0.0
 
 
 static func tune() -> SunShaftTuning:
@@ -135,29 +159,71 @@ func _process(delta: float) -> void:
 	var t := Prof.start()
 	var clock := get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
 	var sun := shaft_light(clock)
-	var cam: Camera3D = null
 	var tn := tune()
+	_since_look += delta
 	_walk_check -= delta
 	var walkers := _walk_check <= 0.0
 	if walkers:
-		_walk_check = 0.5
-	for b: FalseFrontBuilding in _live():
-		var h: House = _houses[b]
-		# (The game's camera is in its SubViewport, the buildings' own viewport, not this node's.)
-		if cam == null or cam.get_viewport() != b.get_viewport():
-			cam = b.get_viewport().get_camera_3d() if b.is_inside_tree() else null
-		h.dist = _distance(b, cam.global_position) if cam else 0.0
-		h.near = cam == null or h.dist < tn.near
-		if walkers and h.near:
+		_walk_check = LOOK_S
+	# (The game's camera is in its SubViewport, the buildings' own viewport, not this node's.)
+	var cam := _view.get_camera_3d() if is_instance_valid(_view) else null
+	if walkers or cam == null or cam.global_position.distance_to(_looked_from) >= _look_slack:
+		_look(tn)
+	# This frame's light, the same for every building (its floor's tint its own).
+	_shown = sun != null and sun.visible and sun.light_energy > 0.001
+	_moon = clock != null and sun != null and sun == clock.moon
+	if _shown:
+		# (the moon's light isn't the sunlit floor's colour: no warm tint, and its own gain)
+		var c := sun.light_color.srgb_to_linear() * sun.light_energy * (tn.moon_gain if _moon else 1.0)
+		_light = Vector3(c.r, c.g, c.b)
+		_way = -sun.global_basis.z
+	for h: House in _near:
+		if not is_instance_valid(h.building):
+			continue
+		if walkers:
 			_walkers(h)
 			# (RoomLight finds its sun patches after the shafts are cast, and again as the sun moves.)
-			h.tint = floor_tint(RoomLight.find(get_tree()), b)
-		if h.stir > 0.0:
-			h.stir *= pow(0.5, delta / maxf(tn.stir_half_life, 0.01))
-			if h.stir < 0.002:
-				h.stir = 0.0
-		_draw(h, sun, clock != null and sun != null and sun == clock.moon)
+			h.tint = floor_tint(RoomLight.find(get_tree()), h.building)
+		_settle(h, delta)
+		_draw(h, delta)
 	Prof.stop(&"sun_shafts", t)
+
+
+## Which buildings are near enough for shafts (#2169: once the camera has moved far enough for one to come or go,
+## and every LOOK_S; it was every building in the valley, every frame), and a far one's hidden and settling.
+func _look(tn: SunShaftTuning) -> void:
+	var gone := _since_look
+	_since_look = 0.0
+	_look_slack = INF
+	_near.clear()
+	var cam: Camera3D = null
+	_view = null
+	for b: FalseFrontBuilding in _live():
+		var h: House = _houses[b]
+		var vp := b.get_viewport() if b.is_inside_tree() else null
+		if vp and vp != _view:
+			if _view:
+				_look_slack = 0.0  # (two views of buildings, a lab's: looked at every frame)
+			_view = vp
+			cam = vp.get_camera_3d()
+			if cam:
+				_looked_from = cam.global_position
+		h.dist = _distance(b, cam.global_position) if vp and cam else 0.0
+		h.near = vp == null or cam == null or h.dist < tn.near
+		_look_slack = minf(_look_slack, absf(h.dist - tn.near))
+		if h.near:
+			_near.append(h)
+		else:
+			_settle(h, gone)
+			_draw(h, gone)
+
+
+## The air stirred in a building settling.
+func _settle(h: House, delta: float) -> void:
+	if h.stir > 0.0:
+		h.stir *= pow(0.5, delta / maxf(tune().stir_half_life, 0.01))
+		if h.stir < 0.002:
+			h.stir = 0.0
 
 
 func _physics_process(_delta: float) -> void:
@@ -175,24 +241,33 @@ func _physics_process(_delta: float) -> void:
 	var rays := tn.rays_per_tick
 	var room := RoomLight.find(get_tree())
 	# The nearest first: the rays go to the room you're in before the street's.
-	var order := _live()
-	order.sort_custom(func(p: FalseFrontBuilding, q: FalseFrontBuilding) -> bool: return (_houses[p] as House).dist < (_houses[q] as House).dist)
-	for b: FalseFrontBuilding in order:
-		var h: House = _houses[b]
-		if not h.near or not b.is_inside_tree():
-			continue
+	# (Only those with something to cast: most ticks, none.)
+	var order: Array[House] = []
+	for h: House in _near:
+		var b := h.building
+		if is_instance_valid(b) and b.is_inside_tree() and (h.gaps_due or not h.jobs.is_empty() or _cast_due(h, l, moon, room.openings_of(b).size() if room else 0)):
+			order.append(h)
+	if order.size() > 1:
+		order.sort_custom(func(p: House, q: House) -> bool: return p.dist < q.dist)
+	for h: House in order:
+		var b := h.building
 		if h.gaps_due:
 			h.gaps_due = false
 			h.gaps = board_gaps(b)
 		var seen := room.openings_of(b).size() if room else 0
-		if h.jobs.is_empty() and (h.openings_seen != seen or h.sun_was == Vector3.ZERO or h.job_moon != moon
-				or rad_to_deg(l.angle_to(h.sun_was)) >= tn.recast_degrees):
+		if h.jobs.is_empty() and _cast_due(h, l, moon, seen):
 			h.openings_seen = seen
 			h.sun_was = l
 			_begin_cast(h, l, room, moon)
 		if rays > 0 and not h.jobs.is_empty():
 			rays = _cast_step(h, rays)
 	Prof.stop(&"sun_shafts", t)
+
+
+## Its shafts aren't those of this light (its way `l`, the moon's or the sun's) and its `seen` openings.
+static func _cast_due(h: House, l: Vector3, moon: bool, seen: int) -> bool:
+	return h.openings_seen != seen or h.sun_was == Vector3.ZERO or h.job_moon != moon \
+			or rad_to_deg(l.angle_to(h.sun_was)) >= tune().recast_degrees
 
 
 func _start() -> void:
@@ -209,6 +284,8 @@ func _stop() -> void:
 			if is_instance_valid(n):
 				n.queue_free()
 	_houses.clear()
+	_near.clear()
+	_since_look = INF
 
 
 func _house(b: FalseFrontBuilding) -> House:
@@ -229,7 +306,8 @@ func _live() -> Array[FalseFrontBuilding]:
 		else:
 			_houses.erase(key)
 	# A building added since (the valley streams them in).
-	if out.size() < 64 and Engine.get_process_frames() % 120 == 0:
+	_looks += 1
+	if out.size() < 64 and _looks % 4 == 0:
 		for s in get_tree().get_nodes_in_group(&"structures"):
 			if s is FalseFrontBuilding and not _houses.has(s):
 				_house(s as FalseFrontBuilding)
@@ -534,6 +612,11 @@ static func cell_rects(lit: PackedFloat32Array, nx: int, ny: int) -> Array:
 
 ## The boxes to one mesh (each vertex with its box's map into the unit cube), and the motes' points.
 func _build(h: House) -> void:
+	# (its materials may be new: everything sent again)
+	h.sent_light = Vector3.INF
+	h.sent_dir = Vector3.INF
+	h.sent_ratio = -1.0
+	h.dials_in = 0.0
 	var b := h.building
 	var made := shaft_mesh(h.boxes)
 	if made.is_empty():
@@ -740,8 +823,10 @@ static func shaft_light(clock: DayCycle) -> DirectionalLight3D:
 
 
 ## This frame's sun (or moon) on a building's shafts and motes.
-func _draw(h: House, sun: DirectionalLight3D, moon := false) -> void:
-	var shown := h.near and sun != null and sun.visible and sun.light_energy > 0.001 and not h.boxes.is_empty()
+## Sent only what's changed since the last (#2169: 25 shader values a building a frame, nearly all the same);
+## the dials every DIALS_S.
+func _draw(h: House, delta: float) -> void:
+	var shown := h.near and _shown and not h.boxes.is_empty()
 	if is_instance_valid(h.mesh) and h.mesh.visible != (shown and parts != &"motes"):
 		h.mesh.visible = shown and parts != &"motes"
 	if is_instance_valid(h.motes) and h.motes.visible != shown:
@@ -750,12 +835,31 @@ func _draw(h: House, sun: DirectionalLight3D, moon := false) -> void:
 	if not shown:
 		return
 	var tn := tune()
-	# (the moon's light isn't the sunlit floor's colour: no warm tint, and its own gain)
-	var c := sun.light_color.srgb_to_linear() * (Color.WHITE if moon else Color.WHITE.lerp(h.tint, tn.shaft_warm)) \
-			* sun.light_energy * (tn.moon_gain if moon else 1.0)
 	var m := h.material
-	m.set_shader_parameter(&"sun_light", Vector3(c.r, c.g, c.b))
-	m.set_shader_parameter(&"sun_dir", -sun.global_basis.z)
+	var light := _light
+	if not _moon:
+		var warm := Color.WHITE.lerp(h.tint, tn.shaft_warm)
+		light *= Vector3(warm.r, warm.g, warm.b)
+	if light != h.sent_light:
+		h.sent_light = light
+		m.set_shader_parameter(&"sun_light", light)
+	if _way != h.sent_dir:
+		h.sent_dir = _way
+		m.set_shader_parameter(&"sun_dir", _way)
+	if is_instance_valid(h.motes):
+		var s := clampf(h.stir, 0.0, 1.0)
+		var turb := lerpf(tn.turbulence_rest, tn.turbulence_stirred, s)
+		if not is_equal_approx(h.process.turbulence_influence_max, turb):
+			h.process.turbulence_influence_min = turb * 0.5
+			h.process.turbulence_influence_max = turb
+		var ratio := lerpf(tn.motes_rest, 1.0, s)
+		if ratio != h.sent_ratio:
+			h.sent_ratio = ratio
+			h.motes.amount_ratio = ratio
+	h.dials_in -= delta
+	if h.dials_in > 0.0:
+		return
+	h.dials_in = DIALS_S
 	m.set_shader_parameter(&"gain", tn.shaft_gain * h.dust)
 	m.set_shader_parameter(&"phase_g", tn.phase_g)
 	m.set_shader_parameter(&"phase_share", tn.phase_share)
@@ -781,12 +885,6 @@ func _draw(h: House, sun: DirectionalLight3D, moon := false) -> void:
 		mm.set_shader_parameter(&"focus", tn.mote_focus)
 		mm.set_shader_parameter(&"blur", tn.mote_blur)
 		mm.set_shader_parameter(&"edge", tn.mote_edge)
-		var s := clampf(h.stir, 0.0, 1.0)
-		var turb := lerpf(tn.turbulence_rest, tn.turbulence_stirred, s)
-		if not is_equal_approx(h.process.turbulence_influence_max, turb):
-			h.process.turbulence_influence_min = turb * 0.5
-			h.process.turbulence_influence_max = turb
-		h.motes.amount_ratio = lerpf(tn.motes_rest, 1.0, s)
 
 
 # --- stirring -------------------------------------------------------------------------------------
@@ -851,9 +949,11 @@ func busy() -> bool:
 
 ## Cast everything again now (a dial changed, the clock jumped).
 func redo() -> void:
+	_since_look = INF
 	for h: House in _houses.values():
 		h.sun_was = Vector3.ZERO
 		h.jobs.clear()
 		h.gaps_due = true
+		h.dials_in = 0.0
 		if is_instance_valid(h.building):
 			h.dust = dust_of(h.building)

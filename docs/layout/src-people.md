@@ -534,6 +534,18 @@
   each act ended (done, gave up, trouble). Earl's line is said on arrival (`SAYS_ON_ARRIVAL`). The shove is
   `Player.pushed` (a push for the move, not fed into your walk), aside along the bar (`faces`).
   Tests `test_manners.gd` (lab), `test_manners_valley.gd` (the acts).
+  **Blows in the house** (#2206, the long run): Harlan's fist or boot on a man in the saloon's room (`BLOWS`: `hit_fist`,
+  `kick`, `kick_down`; never a shove) is the barkeep's row unless that man struck him first (`_fights`: who began,
+  one fight till `fight_s` quiet). `fists`: warned (the answer's own `say_s`, a beat after the brawl's shout), the
+  second time told out; `fists_more` (`out_blows` landed in a fight you started) and `fists_down` (the man down within
+  `down_s`): told out at once. Told out is the answer's `bar`: `TownManners.barred()` till the town's day turns
+  (saved in `held`), BarService's refusal `barred`, the lines' need `barred` (a Speech source), and the act
+  `put_out`: the barkeep comes round to clear floor a pace from you (`_stand_by`: behind you as the door lies, else
+  the room's side), a word, then shoves you along the town's ways to the place `saloon` (`_door_dir`, your own body
+  out of the sweep) till you're out of the room, `out_tries` times a stay; the room's trouble doesn't stop it, fear
+  past `out_fear` does. A fist is the room's trouble too (`room.trouble.deeds`), and `SaloonRoom.hushed(at)` keeps
+  overheard talk, the day's news to you and a new happening (`happen.quiet_s`) out of a room with a fight in it.
+  No news of it yet (`BAR_NEWS` is TownNews's, waiting on #2182).
 
 **The town's word** (#1874, `TownDirection`, `src/people/town_direction.gd`; data `config/town_direction.json`): run by
 ValleyFolk on the physics frame (quiet while an act's card is up or the sheriff's scene runs). The foreman's man

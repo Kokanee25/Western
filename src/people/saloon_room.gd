@@ -140,7 +140,7 @@ func open() -> bool:
 
 ## The room's building shows a lit window (BookLights): open, after dark, someone in.
 func lit() -> bool:
-	var dark: Array = (folk.data.get("book", {}) as Dictionary).get("dark", [18.0, 6.0])
+	var dark: Array = folk.dark_hours()
 	if not d.has("lights") or not open() or not ValleyFolk.in_hours(folk.hour(), dark):
 		return false
 	if not _built:
@@ -841,6 +841,12 @@ func _on_deed(actor: Node, kind: StringName, _target: Node, at: Vector3) -> void
 func _on_shot(origin: Vector3, _direction: Vector3, shooter: Node) -> void:
 	if _built and inside(origin, float((d.get("trouble", {}) as Dictionary).get("shot_m", 15.0))):
 		trouble(origin, shooter as Node3D)
+
+
+## Is the room hushed for `at` (#2206): in it, and trouble within `hold_s` (a fight going on: every blow is
+## trouble again)? Nobody there starts a chat, an overheard exchange or the day's news to you through it.
+func hushed(at: Vector3) -> bool:
+	return _built and since_trouble < _n("hold_s", 10.0) and inside(at, 1.0)
 
 
 ## Trouble at `at` (by `who`): the director stops, and each man who hasn't sensed it himself looks

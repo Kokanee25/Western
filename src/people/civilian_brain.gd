@@ -29,7 +29,7 @@ static var LINES: Dictionary = Speech.kinds_from("res://config/civilian_lines.js
 ## A man's lines come no closer than this (s) (#773, the cards playtest: the drifter's hiding and
 ## pleading lines two a second for 20 s), but for these, which come once and matter.
 const SAY_GAP := 2.5
-const SAY_ALWAYS := [&"fire", &"thanks", &"chair", &"hurt", &"hurt_arm", &"hurt_blast"]
+const SAY_ALWAYS := [&"fire", &"thanks", &"chair", &"hurt", &"hurt_arm", &"hurt_blast", &"hurt_fist"]
 ## What a blast throws at a man (the body's hit kinds), not a gun's ball (#1125).
 const BLAST_KINDS := [&"blow", &"splinter", &"gravel", &"blast", &"burn"]
 ## Another man's cower line this recently (ms): he's likelier to keep quiet, and never says the same.
@@ -151,6 +151,11 @@ var _wounds_seen := 0
 var _hurt_spent := false
 ## The last hit on him (HumanBody.hit's kind and segment): what he cries out.
 var _hit_kind := &""
+## The physics frame a fist was last on its way to him (`fist_from`), and how long that holds for his cry.
+var _fist_frame := -1000
+const FIST_FRAMES := 3
+## The last thing that hit him was that fist (till the next thing does).
+var _hit_fist := false
 var _hit_seg := &""
 var _down_s := 0.0
 var _call_down := 0.0
@@ -234,6 +239,7 @@ func _ready() -> void:
 	Events.hours_passed.connect(_on_hours_passed)
 	body.hit.connect(func(info: Dictionary) -> void:
 		_hit_kind = StringName(info.get("kind", &""))
+		_hit_fist = Engine.get_physics_frames() - _fist_frame <= FIST_FRAMES
 		_hit_seg = StringName(info.get("segment", &"")))
 	Events.scorched.connect(func(who: Node, amount: float) -> void:
 		if who == body:
@@ -467,9 +473,18 @@ func _on_hurt() -> void:
 		_go_hurt()
 
 
-## What he cries when he's hurt, by what hit him: a blast's piece (or a blast heard just now with no
+## A fist is on its way to him (TownTrouble's punch, the brawl's: told just before the blow lands). His cry is
+## then a struck man's (#2206: "Ah! What hit me?" from a man punched in the face by the man he was fighting;
+## a blow's `kind` is a blast's piece's too).
+func fist_from(_by: Node) -> void:
+	_fist_frame = Engine.get_physics_frames()
+
+
+## What he cries when he's hurt, by what hit him: a fist, a blast's piece (or a blast heard just now with no
 ## ball in him), a ball in the arm, else a ball.
 func hurt_line() -> StringName:
+	if _hit_kind == &"blow" and _hit_fist:
+		return &"hurt_fist"
 	var blasted := _hit_kind in BLAST_KINDS or (_hit_kind == &"" and senses != null and not senses.last_sound([&"blast", &"explosion"], 2.0).is_empty())
 	if blasted:
 		return &"hurt_blast"
@@ -506,7 +521,7 @@ func _lying(delta: float) -> void:
 		_call_down -= delta
 		if _call_down <= 0.0:
 			_call_down = _rng.randf_range(CALL_DOWN_EVERY.x, CALL_DOWN_EVERY.y)
-			say(&"hurt_down")
+			say(&"hurt_down_fist" if _hit_kind == &"blow" and _hit_fist else &"hurt_down")
 
 
 ## What he's losing from his head, neck and body (ml/s): an arm or a leg bleeding doesn't keep him down.
@@ -726,7 +741,7 @@ func _look_for_fire() -> void:
 		mood = Mood.SHAKEN
 		_calm_for = 0.0
 		if post != Vector3.INF:
-			_route = FireFlight.route(_places(), body, post)
+			_route = FireFlight.route(_places(), body, post, _own_seat())
 
 
 # --- Carrying water --------------------------------------------------------------------------
@@ -1076,7 +1091,7 @@ func _physics_step(delta: float) -> void:
 				# On past that point only by a way he can walk straight from here; else a fresh route
 				# (#1341: caught under the store's raised walk, the loudmouth gave up its points one by
 				# one and walked straight at one out in the street, over a freight wagon's wheel and off).
-				if not Waypoints._walkable(World.space(body), body.global_position, _home_route[0], FireFlight.exclude(body)):
+				if not Waypoints._walkable(World.space(body), body.global_position, _home_route[0], FireFlight.exclude(body) + _own_seat()):
 					reroute()
 			elif returning:
 				returning = false
@@ -1104,11 +1119,27 @@ func _far_from_post() -> bool:
 	return Vector2(to.x, to.z).length() > 1.5 or absf(to.y) > 0.5
 
 
+## The bodies of the chair his post is in (a SitChore's: the post is the seat's own spot). To the way-finding
+## it was a wall round the post: no place had a straight walk to it, so every way home was one straight
+## line, through the card table (#1832: Earl, the chair you'd kicked over put back, stood a metre from his
+## own chair for good).
+func _own_seat() -> Array[RID]:
+	var out: Array[RID] = []
+	for c: RefCounted in chores:
+		if not c is SitChore:
+			continue
+		var ch := (c as SitChore).chair
+		if ch != null and is_instance_valid(ch) and not ch.loose and Seating.spot(ch).distance_to(post) < 0.3:
+			for m in ch.get_members():
+				out.append(m.get_rid())
+	return out
+
+
 ## The way to his post by the town's places. A post up a step that no place has a straight walk to
 ## (#1194: the store porch's bench, the bench itself in the sweep's way) and he'd walk straight at the
 ## porch's side: by the nearest place at the post's own height (the store's door on its porch), then on.
 func _route_home() -> Array[Vector3]:
-	var r := FireFlight.route(_places(), body, post)
+	var r := FireFlight.route(_places(), body, post, _own_seat())
 	var best := _home_via(r)
 	if best == &"":
 		return r
@@ -1144,7 +1175,7 @@ func _route_home_step() -> Array[Vector3]:
 		return _route_home()
 	if _home_ask == null:
 		_home_first.clear()
-		_home_ask = FireFlight.route_ask(_places(), body, post)
+		_home_ask = FireFlight.route_ask(_places(), body, post, _own_seat())
 		if _home_ask == null:
 			return FireFlight.route_found(null, post)
 	if not _home_ask.step_shared():

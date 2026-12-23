@@ -5250,10 +5250,10 @@
 		"window_day": 14.0,
 		"day_fill": 0.32,
 		"lamps": {
-			"_doc": "#1768 (Sean 2026-12-09: pools of lamplight with real dark between, not lit wall to wall): every lamp in the building falls off as the inverse square (`falloff` 2; the engine's 1.2 over 6-7 m ran a dozen lamps into one level), reaching `reach` of its range, at `energy` times its own so the pools under them are as bright as before (round 1 at x1.4: the dark came, but the pools went dim with it)",
 			"falloff": 2.0,
 			"reach": 0.75,
-			"energy": 2.6
+			"energy": 2.6,
+			"_doc": "saloon B's standard (#1768, #2132's look audit: the critic's 'lit flat end to end'): every lamp falls off as the inverse square, reaching 0.75 of its range, at 2.6 times its energy so the pools under them stay as bright: pools with real dark between, not the walls lit end to end"
 		}
 	},
 	"fixtures": [

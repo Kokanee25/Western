@@ -276,6 +276,29 @@ func test_a_shot_stops_the_game_and_it_deals_again() -> void:
 	check(again, "let go, it deals again once they're sat (%s; holds %s, sat %d)" % [g.state, g.holds, g.sat().size()])
 
 
+## #1832: up from his chair and round the table's far side (he'd put your kicked chair back), Earl stood
+## there for good: his post is in his own chair, a wall to the way-finding, so his way home was one
+## straight line through the table. From there he's round it and sat again.
+func test_from_across_the_table_he_gets_back_to_his_chair() -> void:
+	await _night()
+	var p := _player()
+	if p.seat.seated():
+		p.seat.stand()
+	p.global_position = Seating.spot(_chair("s")) + _chair("s").global_basis.z * -4.0  # (out of his way)
+	var earl: HumanBody = valley.folk.people[&"earl"]
+	var ch := _chair("w")
+	await wait_until(func() -> bool: return ch.seated == earl, 60 * 60)
+	check(ch.seated == earl, "Earl in the west chair to start")
+	var brain := earl.get_node(^"Brain") as CivilianBrain
+	Seating.stand_up(earl, ch)
+	earl.global_position = Seating.spot(_chair("s")) + Vector3(0.79, 0.0, -0.55)  # (between the south and east chairs)
+	brain.returning = true
+	brain.reroute()
+	var from := earl.global_position
+	var back := await wait_until(func() -> bool: return ch.seated == earl, 60 * 40)
+	check(back, "back in his chair within 40 s (from %s, at %s, returning %s, held %s)" % [from.snappedf(0.01), earl.global_position.snappedf(0.01), brain.returning, brain.held])
+
+
 func test_the_chair_kicked_out_from_under_you() -> void:
 	await _night()
 	var p := _player()
@@ -320,7 +343,11 @@ func test_his_chair_broken_he_takes_a_free_one() -> void:
 		await physics_frames(3)
 	var earl: HumanBody = valley.folk.people[&"earl"]
 	var ch := _chair("w")
-	check(ch.seated == earl, "Earl in the west chair")
+	# The south chair, kicked over in the test above, is put back by whoever at the table saw you do it
+	# (#1274): the drifter from his seat, or Earl, up from his (which it is goes with who's looking your
+	# way, and the calendar's evening turned the drifter's head, #1832). Earl's back in his own after.
+	await wait_until(func() -> bool: return ch.seated == earl, 60 * 45)
+	check(ch.seated == earl, "Earl in the west chair (at %s; %s; manners %s)" % [earl.global_position.snappedf(0.01), valley.folk.report().get("earl"), valley.folk.manners.report().get("log")])
 	ch.go_loose(Vector3.ZERO, ch.global_basis.z * -80.0)
 	# Down with it, up again, and into a free chair near where he got up (SitChore.ANOTHER): the
 	# north one at the table (the south one's broken above), or the piano corner's when he lands

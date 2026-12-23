@@ -357,6 +357,7 @@ func _land(man: HumanBody, part: Node3D, at: Vector3, flat: Vector3, m_e: float,
 	var k := PlayerShove.knock(m_e, v, man._body_mass(), false)
 	var mom := float(k.momentum)
 	var foe := engage(man)
+	_fist_on(man, player)
 	var harm := man.take_blow(part, joules, at, flat, mom)
 	if not man.limp and mom / man._body_mass() > float(pc.stagger_at) and man.stumbling <= 0.0 and holding_man() != man:
 		man.take_push(at, flat, mom, 0.0, player)
@@ -547,6 +548,7 @@ func _pin(m: HumanBody, seen: Dictionary, v: float) -> void:
 	var back := m.parts.get(&"chest") as Node3D
 	var at := back.global_position + _flat_look() * 0.15 if back else m.global_position + Vector3.UP * 1.3
 	var j := float(pn.back_j) * f * f
+	_fist_on(m, player)
 	var harm := m.take_blow(back, j, at, _flat_look(), m._body_mass() * v * 0.3) if back else PackedStringArray()
 	(grip.foe as TryBrawlFoe).took(j * 0.5, f >= float(pn.light), 0.0)
 	Events.noise.emit(at, 10.0, &"crash", player)
@@ -647,9 +649,11 @@ func _step_foes(delta: float) -> void:
 	for id: int in foes.keys():
 		var f: TryBrawlFoe = foes[id]
 		f.step(delta)
-		if f.state == &"down" and not _room_said.has("down"):
+		if (f.state == &"down" or f.laid_out) and not _room_said.has("down"):
 			_room_said["down"] = true
 			_room_say("down", f.man)
+		if f.laid_out:
+			log.append(["laid_out", f.man.person_id, f.blows])
 		if f.state == &"done":
 			if holding() and grip.man == f.man:
 				_let_go(&"done")
@@ -797,6 +801,13 @@ func _friend_joins(m: HumanBody) -> void:
 
 # --- The town's own fist fight, with the switch on (TownTrouble.punch, _at_harlan) ------------------------
 
+## The man about to be struck knows it's a fist (CivilianBrain.fist_from: his cry is a struck man's, #2206).
+static func _fist_on(m: HumanBody, by: Node) -> void:
+	var brain := m.get_node_or_null(^"Brain") as CivilianBrain
+	if brain != null:
+		brain.fist_from(by)
+
+
 ## A townsman's fist at another's head (TownTrouble.punch): the brawl's blow (take_blow: the bruise, the nose,
 ## the concussion), his swing and the other's head snapped back (TryBrawlReact); `down` past his catch.
 static func town_punch(m: HumanBody, at_man: HumanBody, down: bool, pd: Dictionary, down_extra: float) -> void:
@@ -813,6 +824,7 @@ static func town_punch(m: HumanBody, at_man: HumanBody, down: bool, pd: Dictiona
 	var mom := float(k.momentum)
 	var joules := float(pd.get("joules", 45.0))
 	TryBrawlReact.swing(m, at_man)
+	_fist_on(at_man, m)
 	at_man.take_blow(head, joules, at, dir, mom)
 	TryBrawlReact.took(at_man, joules, -1.0)
 	if down and not at_man.limp:

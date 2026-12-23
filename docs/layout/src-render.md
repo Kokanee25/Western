@@ -292,6 +292,16 @@ the member's `Structure.fire_look`), its bounce's gain and `rho` too, and merges
 `FireSystem.lights()` in a zone's box add `box_flux` (its six axis rays to the box's sides, no casting) x their steady
 `energy` meta to its light (`Zone.fire_flux`). Film and frame times: `experiments/building_lab/saloon_b/break_film.gd`.
 
+**What it doesn't work out** (#2169): a building whose ball (`_sees`: its box and the farthest any of its lights reach,
+`Room.reach`) is wholly outside the camera's frustum takes its turn every `UNSEEN_S` (0.5 s), not every third frame, and at
+once as it comes into view. RoomLight takes its lamps' turns with their room's (`OilLamp.driven`, `turn`); a lamp's own
+`_process` runs only with RoomLight off. A room's fill is worked out when its `fill_due` says something changed (a lamp, a
+hole, char, the sky's light; every refresh while a fire's lit) and one room a refresh whatever: a new thing that feeds a fill
+sets `fill_due`, and a new light that reaches further raises `Room.reach`. SunShafts goes through only the near buildings
+(`_look`: again once the camera has moved far enough for one to come or go, and every 0.5 s) and sends its shaders what
+changed, the dials every 0.25 s (`redo()`: at once). RealSky keeps what the air leaves of a light (`_air`) and the stars'
+frame till they've moved 0.01 and 0.075 degrees.
+
 **Sun shafts and dust** (#1576, `SunShafts`, `src/render/sun_shafts.gd`; dials `config/sun_shafts.tres`
 `SunShaftTuning`; `Settings.sun_dust` full / low / off, `-- --sun-dust=`, the look panel's `settings.sun_dust`; main adds
 the node after RoomLight and it runs while RoomLight does). By night the moon casts them (#1831, `shaft_light`:

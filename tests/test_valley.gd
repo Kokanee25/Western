@@ -181,7 +181,7 @@ func test_the_valley_scene_is_empty() -> void:
 	check(rail != null and rail.line != null and rail.train != null, "the main line and its train (G3: tests/test_valley_railway.gd)")
 	# The sun sets due west, straight down Main Street (heading 270, -X).
 	var day := valley.get_node(^"DayCycle") as DayCycle
-	var low := day.get_sun_direction(18.0)
+	var low := day.get_sun_direction(Calendar.sun_times(day.day).y - 0.45)  # (the real sunset's, #1832)
 	var flat := Vector3(low.x, 0.0, low.z).normalized()
 	check(flat.dot(Vector3.LEFT) > 0.99, "the evening sun's bearing down Main Street (%s)" % flat)
 	_check_body_headroom(valley)
