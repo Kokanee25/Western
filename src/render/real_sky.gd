@@ -302,8 +302,9 @@ func update(delta: float) -> void:
 	var dc := _dc
 	var hour := dc.time_of_day
 	var sun_dir := dc.get_sun_direction()
-	var phase := SkyModel.moon_phase(dc.day, hour, _dial("moon", "full_day", 1.0))
-	var moon_dir := dc.get_moon_direction(hour - SkyModel.moon_hour_lag(phase))
+	# The real moon by the date (#1832), else the look's: full on `full_day`, its hour trailing by phase.
+	var phase := dc.moon_phase(hour) if dc.calendar_sky else SkyModel.moon_phase(dc.day, hour, _dial("moon", "full_day", 1.0))
+	var moon_dir := dc.moon_direction(hour) if dc.calendar_sky else dc.get_moon_direction(hour - SkyModel.moon_hour_lag(phase))
 	var over := maxf(smoothstep(0.45, 1.0, coverage), murk)  # (dust shuts the sky as cloud does)
 	var t_zen := SkyModel.luminance(_air(&"zenith", Vector3.UP))
 	var t_sun := _air(&"sun", sun_dir)

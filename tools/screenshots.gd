@@ -217,6 +217,9 @@ func _ready_valley(main: Node, lot: String, size: Vector2i) -> SubViewport:
 	_clock = _valley.find_child("DayCycle", true, false)
 	if _clock:
 		_clock.set_physics_process(false)
+		# The fixed views keep the fixed arc and the full moon their goldens were made under (#1832:
+		# the game's sky is the real 1882 one by the date; a view's hour is the look's, art re-picks them).
+		_clock.set(&"calendar_sky", false)
 	# Any man about (the folk aren't built): out of the fixed views, so two renders agree.
 	for n in _valley.find_children("*", "Node3D", true, false):
 		if n.get_script() and String(n.get_script().resource_path).ends_with("human_body.gd"):
