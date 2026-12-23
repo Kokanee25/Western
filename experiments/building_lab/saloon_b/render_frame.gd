@@ -664,6 +664,7 @@ func _talk_lines(cam: Camera3D) -> Array:
 
 
 ## (#2127) The view's own man stood in his place (STOOD), and you at your standing eye height in front of him.
+## --hat-off: his hat taken off as at a grave.
 func _frame_stood(building: Node3D, cam: Camera3D, view: String) -> bool:
 	var want: Array = STOOD[view]
 	var at: Vector3
@@ -691,6 +692,8 @@ func _frame_stood(building: Node3D, cam: Camera3D, view: String) -> bool:
 		_stood.global_position = at
 		_stood.call(&"set_pose", &"stand")
 		_stood.call(&"face", at + front * 5.0)
+		if "--hat-off" in OS.get_cmdline_user_args():
+			load("res://src/missions/funeral.gd")._hat(_stood, false)  # (#2127 step 5: his hair and scalp)
 		# Whoever is standing there already isn't in the picture.
 		for n: Node in get_nodes_in_group(&"people"):
 			var p := n as Node3D
