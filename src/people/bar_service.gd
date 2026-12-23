@@ -144,7 +144,7 @@ func spot_before(p: Node3D) -> Vector3:
 
 # --- An order -----------------------------------------------------------------------------------------
 
-## `p` asks for `kind`: {ok, why, cents, line} (why: gun, drunk, money, busy, held, away).
+## `p` asks for `kind`: {ok, why, cents, line} (why: gun, barred, drunk, money, busy, held, away).
 func order(p: Player, kind: StringName) -> Dictionary:
 	var out := {"ok": false, "kind": String(kind), "why": "", "cents": 0, "line": ""}
 	var man := barkeep()
@@ -158,6 +158,9 @@ func order(p: Player, kind: StringName) -> Dictionary:
 	elif p.drink != null and p.drink.gun_out():
 		out.why = "gun"
 		out.line = _say(man, "bar.gun", p)
+	elif folk.manners != null and folk.manners.barred():
+		out.why = "barred"  # told out of the house for fighting (TownManners `fists`, #2206)
+		out.line = _say(man, "manners.barred.bar", p)
 	elif p.drink != null and p.drink.units >= _n("cut_off", 7.0):
 		out.why = "drunk"
 		out.line = _say(man, "bar.cut_off", p)

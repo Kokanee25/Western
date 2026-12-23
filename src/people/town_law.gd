@@ -517,6 +517,7 @@ func stop_lead(pid: StringName) -> void:
 	folk.state[pid] = &"in"
 	folk._due[pid] = true
 	var m := folk.folk_man(pid)
+	walk_over(m)
 	if _why.has(pid):
 		var e: Dictionary = _why[pid]
 		_why.erase(pid)
@@ -560,6 +561,7 @@ func _tank_step(delta: float, p: Player) -> void:
 				var e: Dictionary = _why[pid]
 				_why.erase(pid)
 				_led.erase(pid)
+				walk_over(m)
 				jailed(m, p, String(e.why), float(e.until))
 			else:
 				tank(m, p)
@@ -580,7 +582,18 @@ static func walk_behind(b: CivilianBrain, m: HumanBody, p: Node3D, door: Vector3
 	if back.length() < 0.01:
 		back = -p.global_basis.z
 	var to := p.global_position + back.normalized() * 1.2 if p.global_position.distance_to(door) > 3.0 else door
+	# He keeps up (#2206: at your walk, 2.8 m/s to his 1.2, he was ten metres behind and "let go" in six
+	# seconds): his own pace within a pace or two of you, quicker the further he's fallen back.
+	b.walk_speed = lerpf(CivilianBrain.WALK, KEEP_UP, clampf((back.length() - 1.5) / 2.5, 0.0, 1.0))
 	b.go_to(to, door + Vector3.UP * 1.5)
+
+
+## A led man's best pace behind you (m/s: a little over your walk), and his own pace back once it's over.
+const KEEP_UP := 3.2
+static func walk_over(m: HumanBody) -> void:
+	var b := m.get_node_or_null(^"Brain") as CivilianBrain if m != null and is_instance_valid(m) else null
+	if b != null:
+		b.walk_speed = CivilianBrain.WALK
 
 
 ## The sober hour from now: `until_h` (`sober_h`) the next morning; today's if it's still more than
@@ -632,6 +645,7 @@ func tank(man: HumanBody, harlan: Node3D) -> String:
 		return ""
 	var whom := man.person_id
 	_led.erase(whom)
+	walk_over(man)
 	if whom == &"" or folk._person(whom).is_empty() or SceneHold.answers_for(&"arrest", man) \
 			or (folk.news != null and folk.news._is_story(whom)):
 		return ""

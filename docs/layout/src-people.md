@@ -261,6 +261,32 @@
   nearest man and his answer (`answer_of`: temper, nerve, drink, fear/respect/liking, heat, words said, a roll against
   `mind.at`): backs off, mouths off and goes, mouths off and stays (cools), escalates (`escalate`: a hand to his gun,
   a swing, a shove at you; a dispute comes to fists). The player's side is `QuickWord` (src/player).
+  **Asked** (#2206, the long run: people start things with you). **A man who won't go** (`stay`, data `happen.stay`):
+  the man at the counter and a man drunk in the room (`_stay_cast`: TownLaw's `drunk`); planned after the four and
+  outside `max_a_day`, late (`hours.stay`). The barkeep tells him he's had his last; with the badge on and Harlan in
+  the room he asks him across the bar to see the man out (`happen.stay.ask`, once; a nod or a shake given facing the
+  barkeep is the answer). Seen out by the word ("Get out.", a drunk man's answer), a shake at him, hands on him or a
+  gun, or G (the drunk tank): the barkeep's thanks, and asked, TownManners' `kindness` (a glass a later day). Left
+  to its height the barkeep sees to it (MannersAct `put_out` at the man; a `hot_temper` man goes only once shoved).
+  The man stays `in` at his drink the whole time (G can take him). News verbs `seen_out`, `put_out`. A woman
+  pestered asks the deputy herself from stage 1 (`pester.ask_m`). Asked and it came to its end with Harlan standing
+  by: regard `stood_by_him`, the asker's alone. `hp._say`'s last argument is who a line is said to when that isn't
+  the man it's about.
+   **Payday and the town's money** (#2206; `TownMoney` `src/people/town_money.gd`, `hp.money`, data `happen.money`,
+   `happen.payday`; `tests/test_town_money.gd`, `tests/test_payday_valley.gd`). **The payday men**: nine more of
+   docs/story/people.json's people in `people`, each a row out of town or at home on an `ordinary` day and at a chair
+   of one of the bar room's tables on a `payday` (`set.tables` {id: [x, z]}: FolkRoster binds `table_<id>` and its
+   chairs `chair_<id>_n|e|s|w`; spots `tab_*`); their faces are stand-ins from the twelve models. Their talk
+   is fourteen overheard exchanges (`heard.*`, `if day: payday`). **Money**: cents a man (`pocket`, `start`), `wages`
+   at `pay_h` on a payday (`step`), `debts` [{who, to, cents}]; it moves only by `move`: a debt paid, a pocket picked
+   (`took`; back from a jailed thief), a drink paid the `house` every `drink_h`. **A payday's plan**: `max_a_day` and
+   `odds_x` of its own, and `debts` of the debts a man paid today owes are asked for (a due dispute `with` its two,
+   when `book_together`). **A debt quarrel**: the one owed opens (`happen.debt.N`), the one who owes answers
+   (`happen.debt.owes.N`); with the deputy within `ask_m` after `ask_s` the one owed asks him (`happen.debt.ask`,
+   `{sum}`); T's first offer is `pay_up` ("Pay the man.", to the debtor): backing off or mouthing and going, he pays
+   what his pocket holds (`TownTrouble._pays`: `happen.debt.pays[.sour|.part]`, `.broke`, the thanks, regard deeds
+   `got_his_money` and `made_to_pay`, news `paid_up` with `{over}` the sum); paid off, the two are `quits` and the
+   card's `owes` tie is no quarrel again. Asked and left to its height: `_stood_by`.
   **A theft** (`pocket`: a man at a drink; `goods`: the storekeeper's walk): `took` (who saw the thief holds it; the
   owner by `notice`, never drunk; a cry; Harlan by: `law.crime`), unseen `missed` later (`happen_to`, who blank), a
   holder `tell`s Harlan within `tell_m`; known, G at the thief (`thief_in_front`) is `TownLaw.take` (arrest answered,
@@ -534,6 +560,18 @@
   each act ended (done, gave up, trouble). Earl's line is said on arrival (`SAYS_ON_ARRIVAL`). The shove is
   `Player.pushed` (a push for the move, not fed into your walk), aside along the bar (`faces`).
   Tests `test_manners.gd` (lab), `test_manners_valley.gd` (the acts).
+  **Blows in the house** (#2206, the long run): Harlan's fist or boot on a man in the saloon's room (`BLOWS`: `hit_fist`,
+  `kick`, `kick_down`; never a shove) is the barkeep's row unless that man struck him first (`_fights`: who began,
+  one fight till `fight_s` quiet). `fists`: warned (the answer's own `say_s`, a beat after the brawl's shout), the
+  second time told out; `fists_more` (`out_blows` landed in a fight you started) and `fists_down` (the man down within
+  `down_s`): told out at once. Told out is the answer's `bar`: `TownManners.barred()` till the town's day turns
+  (saved in `held`), BarService's refusal `barred`, the lines' need `barred` (a Speech source), and the act
+  `put_out`: the barkeep comes round to clear floor a pace from you (`_stand_by`: behind you as the door lies, else
+  the room's side), a word, then shoves you along the town's ways to the place `saloon` (`_door_dir`, your own body
+  out of the sweep) till you're out of the room, `out_tries` times a stay; the room's trouble doesn't stop it, fear
+  past `out_fear` does. A fist is the room's trouble too (`room.trouble.deeds`), and `SaloonRoom.hushed(at)` keeps
+  overheard talk, the day's news to you and a new happening (`happen.quiet_s`) out of a room with a fight in it.
+  No news of it yet (`BAR_NEWS` is TownNews's, waiting on #2182).
 
 **The town's word** (#1874, `TownDirection`, `src/people/town_direction.gd`; data `config/town_direction.json`): run by
 ValleyFolk on the physics frame (quiet while an act's card is up or the sheriff's scene runs). The foreman's man

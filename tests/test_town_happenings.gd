@@ -96,12 +96,17 @@ func test_the_day_is_planned_from_its_book() -> void:
 	for day in range(2, 22):
 		hp.due.clear()
 		var p := hp.plan(day)
-		max_n = maxi(max_n, p.size())
+		# (the house's own, a man who won't go, is planned outside the cap, #2206: test_town_trouble's; a payday
+		# has its own cap and its debts asked for: test_town_money's)
+		if Calendar.is_payday(day):
+			check(p.filter(func(x: Dictionary) -> bool: return x.kind != "stay" and not x.has("with")).size() <= int(hp.d.payday.max_a_day), "a payday's cap (day %d)" % day)
+		else:
+			max_n = maxi(max_n, p.filter(func(x: Dictionary) -> bool: return x.kind != "stay").size())
 		for x: Dictionary in p:
 			kinds[x.kind] = int(kinds.get(x.kind, 0)) + 1
 			var hs: Array = (hp.d.hours as Dictionary)[x.kind]
 			check(float(x.h) >= float(hs[0]) and float(x.h) <= float(hs[1]) + 0.25, "%s at %.2f, in its hours %s" % [x.kind, x.h, hs])
-	check(max_n <= int(hp.d.max_a_day), "at most %d a day (%d)" % [hp.d.max_a_day, max_n])
+	check(max_n <= int(hp.d.max_a_day), "at most %d an ordinary day (%d)" % [hp.d.max_a_day, max_n])
 	check(kinds.has("dispute") and kinds.has("theft"), "both kinds come up over twenty days: %s" % kinds)
 	check(hp._cast_from_book("dispute", 19.5), "the book puts a dispute's cast together at half seven")
 	check(not hp._cast_from_book("dispute", 4.0), "and none at four in the morning")
