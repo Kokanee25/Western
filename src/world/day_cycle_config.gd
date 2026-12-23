@@ -10,6 +10,9 @@ extends Resource
 ## run. A dial so a mission can start with the clock running. Held, the clock doesn't move but
 ## time_scale stays as it was: bleeding and the body's clocks run on time_scale, not the hour.
 @export var hold_clock := true
+## The real 1882 sun and moon by the day's date (Calendar, config/calendar.json; #1832). The fixed
+## views turn it off (tools/screenshots.gd) and keep the fixed arc the look was tuned on.
+@export var calendar_sky := true
 ## T cycles through these multipliers, then back to held (when hold_clock), then round again.
 @export var debug_time_scales: Array[float] = [1.0, 30.0, 180.0]
 ## A fast clock set by T goes back to x1 after this many game hours (#1873: a blind player at x180

@@ -140,7 +140,7 @@ func open() -> bool:
 
 ## The room's building shows a lit window (BookLights): open, after dark, someone in.
 func lit() -> bool:
-	var dark: Array = (folk.data.get("book", {}) as Dictionary).get("dark", [18.0, 6.0])
+	var dark: Array = folk.dark_hours()
 	if not d.has("lights") or not open() or not ValleyFolk.in_hours(folk.hour(), dark):
 		return false
 	if not _built:

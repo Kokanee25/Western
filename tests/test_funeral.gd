@@ -69,11 +69,13 @@ func _put(at: Vector3, toward := Vector3.INF) -> void:
 		p.rotation.y = atan2(-(toward.x - at.x), -(toward.z - at.z))
 
 
-## The sheriff died on day 1 (the facts his last day leaves).
+## The sheriff died on day 2, Sunday 25 June (the facts his last day leaves): the funeral is Monday's
+## (#1832's calendar: on a Sunday the townsman's at his breakfast and his walk, not his post).
 func _sheriff_dead() -> void:
-	for k: String in ["nolaw.murder", "nolaw.morning", "nolaw.deputy"]:
-		StoryState.set_fact(k, "done" if k == "nolaw.murder" else true, 1, 8.0)
-	StoryState.set_fact("nolaw.sheriff", "dead", 1, 9.0)
+	StoryState.set_fact("nolaw.murder", "done", 1, 22.0)
+	for k: String in ["nolaw.morning", "nolaw.deputy"]:
+		StoryState.set_fact(k, true, 2, 8.0)
+	StoryState.set_fact("nolaw.sheriff", "dead", 2, 9.0)
 
 
 func _grave() -> Vector3:
@@ -86,17 +88,17 @@ func test_attended() -> void:
 	var f := valley.folk
 	_sheriff_dead()
 	# The day he died: the town knows when.
-	await _at(1, 12.0, 70)
+	await _at(2, 12.0, 70)
 	check_eq(StoryState.get_fact("nolaw.funeral_due"), "tomorrow", "the day before")
 	check_eq(String(f.line_for("townsman")[0]), "funeral.announce", "the townsman says when (%s)" % [f.line_for("townsman")])
 	check(f.funeral == null, "not yet")
 	# (Down in town, your back to the hill, as they set out: #1526, nobody's put at the grave in your view.)
 	_put(f.lot_point("hotel", 4.0, -12.0), f.lot_point("hotel", 4.0, -40.0))
-	await _at(2, 9.0)
+	await _at(3, 9.0)
 	check_eq(StoryState.get_fact("nolaw.funeral_due"), "today", "that morning")
 	# You're up at the grave at its hour (the barkeep, at his bar from ten, gathered then: you in town).
 	var g := _grave()
-	await _at(2, 10.1, 60 * 3)
+	await _at(3, 10.1, 60 * 3)
 	_put(g + Vector3(0.0, 0.0, 4.0), g)
 	await physics_frames(10)
 	var m := f.funeral as Funeral
@@ -157,7 +159,7 @@ func test_attended() -> void:
 	var bk_back: bool = f._waiting.has(&"barkeep") or (f.folk_man(&"barkeep") != null and f.state[&"barkeep"] in [&"coming", &"in"])
 	check(bk_back and f._waiting.has(&"wife") and f._waiting.has(&"baron"), "the borrowed and the act's men are back waiting (or on their day), not freed")
 	# That night the barkeep's behind his bar as ever.
-	await _at(2, 21.0, 30)
+	await _at(3, 21.0, 30)
 	var bk := f.folk_man(&"barkeep")
 	check(bk != null and f.state[&"barkeep"] == &"in" and bk.physiology.alive and bk.get_node_or_null(^"Brain") != null, "the barkeep's at work that night (%s)" % f.report().get("barkeep"))
 	check(f.funeral == m and StoryState.get_fact("nolaw.funeral") == "attended", "once only")
@@ -169,7 +171,7 @@ func test_missed_and_from_a_distance() -> void:
 	_sheriff_dead()
 	f._funeral_data["gather_h"] = 0.0  # (started by hand below, not by the folk's clock as they set out: #1526)
 	# In town at its hour, by the townsman: he says it's time and walks off up the hill.
-	await _at(2, 9.5, 70)
+	await _at(3, 9.5, 70)
 	var tm := f.folk_man(&"townsman")
 	check(tm != null, "the townsman's at his post")
 	if tm == null:
@@ -208,7 +210,7 @@ func test_the_clock_past_it() -> void:
 	await _valley()
 	var f := valley.folk
 	_sheriff_dead()
-	await _at(3, 8.0)
+	await _at(4, 8.0)
 	var m := f.funeral as Funeral
 	check(m != null and m.done and m.filled.visible and m.men.is_empty(), "buried without you (%s)" % (m.result() if m else {}))
 	check_eq(StoryState.get_fact("nolaw.funeral"), "missed", "missed")

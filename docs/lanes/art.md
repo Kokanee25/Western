@@ -18,7 +18,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   "src/render"): passing woods R1, C1, F2; the approved paints, `floor_fir_worn` FL1 (#825), `furniture_oak` FN1 and
   `furniture_painted_pine` FN2 are the library's (each with its ages); `furniture_walnut` FN3 parked. Buildings take finishes by name.
 - **Our own sky** (#918; LAYOUT "src/render" "The real sky"): `RealSky`, dials `config/looks/real_sky.json`. Weather (#947) after the slice.
-- **The look audit** (#2132; `docs/briefs/cinematography.md`; critic `docs/screenshots/judge/2026-12-21_look_audit_r1/`; `critic.py bible` measures a shot): windows' daylight inverse square over 1.4x the room, shafts 0.35 and warmer, night sky fill 0.7 and cool (`day_cycle.tres`, read by `RealSky`), low-sun ambient 0.6, barber's and hotel's lamps at saloon B's, the stove's sand and glow down. Open: #2163; the hotel lobby's bright cone on its near wall by day; four goldens (saloon_night, close_man_night, both store views) look into the stage curtain and a store panel, kept old. Traps: under the real look `RealSky` sets the ambient every frame (DayCycle's dials don't reach it); lab variants stack unless each names every dial.
+- **The look audit** (#2132; `docs/briefs/cinematography.md`; critic `docs/screenshots/judge/2026-12-21_look_audit_r1/`; `critic.py bible`): windows' daylight falls off, shafts calmer, night sky fill cool, barber's and hotel's lamps at saloon B's. Open: #2163 (Sean's 1B: the barber's by day lighter; the lobby's wall cone; four goldens looking into the stage curtain or a store panel). Trap: under the real look `RealSky` sets the ambient (DayCycle's dials don't reach it).
 - **Over budget:** saloon B at night (#1799, GPU: bar room 4.36, gallery 4.60 at Sean's); the undertaker's embalming_shelves 9.6-11.8 (GPU).
 - **Goldens stale on main** (69 of 84 fail; the gun's pose): re-approve view by view, never in a blanket.
 - **Judges decide** (Sean, #721): materials judge (`tools/material_judge.py`,
@@ -44,8 +44,10 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **The barber's** (#2049, #2105, #2118, `barber/` README): on lot 13, dressed. Front 5,155 draws, 4.08-4.30 ms at Sean's,
   shop 3,334 (README "The wood's shadows joined"; `Structure.wood_shadows`, `--shadow-ab-wood`). Traps: a PropBatch cell
   builds whole (~250 ms): a late join hitches; `Stair.build`'s posts short on a sloped stringer; no shadows on a lamp lit
-  all day; a view ~50 min a process.
   all day; a fresh container needs `apt-get install mesa-vulkan-drivers` (else OpenGL); a view ~50 min a process.
+- **The blacksmith & farrier** (#2188, lot 15; `blacksmith/` README): research, three layouts in the lab, the plan and ChatGPT package
+  done; waits on Sean's pick, then its own spec and the lot. Any of them needs ~25 MB and its props; the valley has ~11 MB left. Traps: an earth
+  floor has no member under it (a partition or a log wall's leaf there needs a girder or the buck); a partition stops 0.27 m under `levels.upper.top`.
 - **The livery** (#2189; `livery/` README): three layouts, plan and package made, waiting on Sean's pick (#2197); placing it needs 32-40 MB found
   first (#2121). Its barn builder (`livery_barn.gd`) is lab only until then.
 - **Stone and lime from scans** (#928, #1522; LAYOUT "Stone and lime"): S1, PL1 new/few/old, PL2 new/few approved; PL2 old after

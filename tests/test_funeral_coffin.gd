@@ -61,12 +61,14 @@ func _put(at: Vector3, toward := Vector3.INF) -> void:
 		p.rotation.y = atan2(-(toward.x - at.x), -(toward.z - at.z))
 
 
+## The sheriff dead on day 2, Sunday 25 June: the funeral Monday's (#1832: on a Sunday the undertaker's in).
 func _sheriff_dead() -> void:
-	for k: String in ["nolaw.murder", "nolaw.morning", "nolaw.deputy"]:
-		StoryState.set_fact(k, "done" if k == "nolaw.murder" else true, 1, 8.0)
+	StoryState.set_fact("nolaw.murder", "done", 1, 22.0)
+	for k: String in ["nolaw.morning", "nolaw.deputy"]:
+		StoryState.set_fact(k, true, 2, 8.0)
 	StoryState.set_fact("nolaw.earl", "undertaker", 1, 23.0)
-	StoryState.set_fact("nolaw.sheriff", "dead", 1, 9.0)
-	StoryState.set_fact("nolaw.sheriff_body", "undertaker", 1, 9.5)
+	StoryState.set_fact("nolaw.sheriff", "dead", 2, 9.0)
+	StoryState.set_fact("nolaw.sheriff_body", "undertaker", 2, 9.5)
 
 
 func _shop() -> Node3D:
@@ -104,7 +106,7 @@ func test_the_showroom_has_one_fewer_after_and_a_load_keeps_it() -> void:
 	check(his != null and his in before, "the stained coffin among them")
 	_sheriff_dead()
 	_put(valley.folk.lot_point("hotel", 4.0, -12.0), valley.folk.lot_point("hotel", 4.0, -40.0))
-	await _at(3, 8.0)
+	await _at(4, 8.0)
 	var m := valley.folk.funeral as Funeral
 	check(m != null and m.done and m.filled.visible, "buried without you (%s)" % (m.result() if m else {}))
 	if m == null:
@@ -162,10 +164,10 @@ func test_carried_out_of_the_showroom_to_the_grave() -> void:
 	var his := CoffinStock.prop(shop, "display_2_coffin")
 	# On his walk in the morning, you across the street looking at his door.
 	_put(f.lot_point("undertaker", 5.0, -14.0))
-	await _at(2, 7.9, 30)
+	await _at(3, 7.9, 30)
 	var door := f.door(&"undertaker", f._person(&"undertaker"))
 	_put(door + Vector3(0.0, 0.0, -9.0), door)
-	await _at(2, 8.05, 20)
+	await _at(3, 8.05, 20)
 	var m := f.funeral as Funeral
 	check(m != null and m.carry != null, "the funeral's begun, its coffin to fetch (%s)" % (m.result() if m else {}))
 	if m == null or m.carry == null:

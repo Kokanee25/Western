@@ -61,6 +61,11 @@ const RAY_START := 0.04
 ## The share of a lamp's light one ray's patch stands for, as a diffuse surface gives it back:
 ## (4 pi / 6) / pi.
 const PATCH_SHARE := 2.0 / 3.0
+## A room with none of its light in view takes its turn this often (s, not every third frame), and at once as it
+## comes into view (#2169): its lamps' flicker, its fill and its windows are only worked out for someone to see.
+const UNSEEN_S := 0.5
+## How far a building's cellar goes under it, for the ball `_sees` tests (m).
+const CELLAR_M := 4.0
 
 static var tuning: RoomLightTuning
 ## On now (MoonWindows stands its spots down while it is).
@@ -76,13 +81,34 @@ var _arrived: Array[FalseFrontBuilding] = []
 var _since := 0.0
 ## A lamp may be waiting to cast its rays (Lamp.dirty): else no tick looks through them all.
 var _any_dirty := false
+## What a refresh has to do beyond looking at the lamps (#2169), so a quiet one does only that: the rooms' lists of
+## lamps made again, the rooms' lit shares worked out again.
+var _lists_due := true
+var _shares_due := true
+## The lamps in no room (the street's), and which of them take this frame's turn.
+var _street: Array[Lamp] = []
+## Real time since it started (s): each lamp's turn is its time since its last.
+var _now := 0.0
+var _refreshes := 0
+var _was_burning := false
+## A member broke since the last tick (`_recast_broken`).
+var _any_broke := false
 ## The sun was up at the last frame: its coming or going is every room's turn at once.
 var _sun_was_up := false
+## The sun's light's way at the last tick.
+var _sun_tick := Vector3.INF
 ## Mean colour of each wood's texture (look or wood -> Color).
 static var _albedo := {}
 
 
 class Lamp:
+	## The OilLamp (untyped: it can be freed under us).
+	var node: Variant
+	## Its light's energy at its last turn (0 out or broken), and when that was: what the bounces follow.
+	var out := 0.0
+	var turned := 0.0
+	## The refresh that last found it.
+	var found := 0
 	var pos := Vector3.INF
 	var shines := false
 	var energy := 0.0
@@ -108,8 +134,9 @@ class Lamp:
 class Pool:
 	var id := &""
 	var spots: Array[SpotLight3D] = []
-	## Per spot: [[lamp, gain], ...]
+	## Per spot: [[Lamp, gain], ...], and the energy it was last given.
 	var feeds: Array = []
+	var sent := PackedFloat32Array()
 	var merge_due := true
 	## A spec room's box in the building's space, and its partitions: [axis (0 x, 2 z), at, out (+1/-1)].
 	var box := AABB()
@@ -155,8 +182,20 @@ class Room:
 	## Its members broken since the last physics tick (B3): the lamps that saw one re-cast, once a tick.
 	var broke := {}
 	var haze_extra := 0.0
-	## Time since its last turn (s; `_process` gives each room every third frame).
-	var owed := 0.0
+	## When its last turn was (`_now`; `_process` gives each room every third frame, or UNSEEN_S out of view).
+	var turned := 0.0
+	## Its lamps.
+	var lamps: Array[Lamp] = []
+	## A pool of its waits to merge; its fill has to be worked out again (a lamp, an opening or its char changed).
+	var merge_due := true
+	var fill_due := true
+	## Out of view at its last look (#2169), by a ball round the building and all its lights reach: its
+	## middle in the world, the building's half diagonal, the farthest any light of its reaches past it.
+	var unseen := false
+	var centre := Vector3.ZERO
+	var half := 0.0
+	var reach := 0.0
+	var viewport: Viewport
 	## Something just happened in it (a shot's smoke): its turn is the next frame, whichever it is.
 	var now := false
 	## Its windows' reaches still to cast (`_daylight_step`: an opening new, moved or turned), and its
@@ -217,6 +256,7 @@ func _process(delta: float) -> void:
 	if not active:
 		return
 	var t := Prof.start()
+	_now += delta
 	_since += delta
 	if _since >= tune().refresh_seconds:
 		_since = 0.0
@@ -225,43 +265,110 @@ func _process(delta: float) -> void:
 	var up := _sun_up(clock)
 	var turned := up != _sun_was_up
 	_sun_was_up = up
-	var n := Engine.get_process_frames()
+	var sky := _sky_now(clock)
+	var frame := Engine.get_process_frames()
+	var n := frame
 	var purged := false
-	for key: Variant in _rooms.keys():
+	var gone := false
+	var vp: Viewport = null
+	var planes: Array[Plane] = []
+	for key: Variant in _rooms:
 		if not is_instance_valid(key):
-			_rooms.erase(key)
+			gone = true
 			continue
 		var r: Room = _rooms[key]
-		for pool: Pool in r.pools.values():
-			if not pool.merge_due:
-				continue
+		if r.merge_due:
 			if not purged:
 				purged = true
-				_live_rooms()  # (the freed lamps dropped; else they wait for the refresh: 0.2 ms a frame of looking, #2145)
-			if _lamps_ready(r, pool):
-				_merge(r, pool)
-		# Each room's light a third of the frames, in turn, as its lamps' flicker (OilLamp.FLICKER_FRAMES).
-		r.owed += delta
+				_drop_freed_lamps()  # (else they wait for the refresh: 0.2 ms a frame of looking, #2145)
+			r.merge_due = false
+			for pool: Pool in r.pools.values():
+				if not pool.merge_due:
+					continue
+				if _lamps_ready(r, pool):
+					_merge(r, pool)
+				else:
+					r.merge_due = true
+		# Each room's light a third of the frames, in turn, as its lamps' flicker (OilLamp.FLICKER_FRAMES); one
+		# with none of its light in view, twice a second (#2169), and the frame it comes into view.
 		n += 1
-		if n % OilLamp.FLICKER_FRAMES != 0 and not r.now and not turned:
-			continue
+		if not r.now and not turned:
+			var its_turn := n % OilLamp.FLICKER_FRAMES == 0
+			if not r.unseen and not its_turn:
+				continue
+			if r.viewport != vp:
+				vp = r.viewport
+				planes = _view_planes(vp)
+			r.unseen = not _sees(planes, r)
+			if r.unseen and _now - r.turned < UNSEEN_S:
+				continue
 		r.now = false
-		var dt := r.owed
-		r.owed = 0.0
+		var dt := _now - r.turned
+		r.turned = _now
+		for l: Lamp in r.lamps:
+			_turn(l)
 		_flicker(r)
-		_fill(r, clock)
-		_openings_light(r, clock)
+		_fill(r, sky.y)
+		_openings_light(r, clock, sky)
 		if r.daylight:
 			_sun_light(r, clock)
 		_haze(r, dt)
+	if gone:
+		_live_rooms()
+	# The street's lamps, a third of them a frame.
+	for i in range(frame % OilLamp.FLICKER_FRAMES, _street.size(), OilLamp.FLICKER_FRAMES):
+		_turn(_street[i])
 	Prof.stop(&"room_light", t)
+
+
+## One lamp's turn: its flicker (and its shadow's look at the camera), and what it gives now.
+func _turn(l: Lamp) -> void:
+	l.out = (l.node as OilLamp).turn(_now - l.turned) if is_instance_valid(l.node) else 0.0
+	l.turned = _now
+
+
+## What a camera of `vp` sees, as its frustum's planes ([] no camera: everything's looked at).
+static func _view_planes(vp: Viewport) -> Array[Plane]:
+	var cam := vp.get_camera_3d() if is_instance_valid(vp) else null
+	return cam.get_frustum() if cam else ([] as Array[Plane])
+
+
+## Could any of a room's light be in view: is the ball round its building and all its lights reach not wholly past
+## one of the frustum's planes (they face out)? Never no for a light that shows; a yes may be for one that doesn't.
+static func _sees(planes: Array[Plane], r: Room) -> bool:
+	var ball := r.half + r.reach
+	for p: Plane in planes:
+		if p.distance_to(r.centre) > ball:
+			return false
+	return true
+
+
+## Where a room is and how far its light goes, for `_sees` (on a refresh).
+func _place(r: Room) -> void:
+	var b := r.building
+	var tall := b.wall_height + b.width * 0.5 * tan(deg_to_rad(b.roof_pitch_degrees)) + CELLAR_M
+	r.centre = b.global_transform * Vector3(b.width * 0.5, tall * 0.5 - CELLAR_M, b.depth * 0.5)
+	r.half = Vector3(b.width, tall, b.depth).length() * 0.5
+	r.viewport = b.get_viewport()
+
+
+## The sky its openings are lit by: the moon's share of its most, and the daylight.
+static func _sky_now(clock: DayCycle) -> Vector2:
+	if clock == null or clock.config == null:
+		return Vector2.ZERO
+	var moon := 0.0
+	if clock.moon and clock.config.moon_max_energy > 0.0 and clock.moon.visible:
+		moon = clock.moon.light_energy / clock.config.moon_max_energy
+	return Vector2(moon, clock.get_daylight())
 
 
 func _physics_process(delta: float) -> void:
 	if not active:
 		return
 	var t := Prof.start()
-	_recast_broken()
+	if _any_broke:
+		_any_broke = false
+		_recast_broken()
 	var budget := tune().lamps_per_tick
 	if _any_dirty:
 		_any_dirty = false
@@ -276,8 +383,17 @@ func _physics_process(delta: float) -> void:
 				_cast(key as OilLamp, l)
 				budget -= 1
 	var rays := tune().hole_rays_per_tick
-	for r: Room in _rooms.values():
-		if not is_instance_valid(r.building):
+	var clock := get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
+	var sun := -clock.sun.global_basis.z if clock and clock.sun else Vector3.INF
+	var sun_turned := sun != _sun_tick
+	_sun_tick = sun
+	for key: Variant in _rooms:
+		if not is_instance_valid(key):
+			continue
+		var r: Room = _rooms[key]
+		if r.daylight and (r.reach_due or (sun_turned and _sun_moved(r, sun))):
+			_daylight_step(r, sun)
+		if r.pending.is_empty() and r.probing.is_empty():
 			continue
 		for p: Dictionary in r.pending.duplicate():
 			p.wait -= delta
@@ -290,8 +406,6 @@ func _physics_process(delta: float) -> void:
 				if again > 0:
 					var wait := tune().hole_recheck if again > 1 else tune().hole_settle
 					r.pending.append({"wall": p.wall, "rect": p.rect, "wait": wait, "again": again - 1})
-		if r.daylight:
-			_daylight_step(r)
 		while rays > 0 and not r.probing.is_empty():
 			rays = _probe_step(r, r.probing[0], rays)
 			if r.probing[0].next >= (r.probing[0].cells as PackedVector2Array).size():
@@ -363,7 +477,11 @@ func _stop() -> void:
 			if is_equal_approx(fm.density, r.haze_written):
 				fm.density = r.haze_base
 	_rooms.clear()
+	for l: Lamp in _lamps.values():
+		if is_instance_valid(l.node):
+			(l.node as OilLamp).driven = false
 	_lamps.clear()
+	_street.clear()
 
 
 ## The rooms whose buildings are still here (a freed one's dropped, with its lamps).
@@ -374,10 +492,18 @@ func _live_rooms() -> Array[FalseFrontBuilding]:
 			out.append(key as FalseFrontBuilding)
 		else:
 			_rooms.erase(key)
-	for key: Variant in _lamps.keys():
-		if not is_instance_valid(key) or ((_lamps[key] as Lamp).room != null and not is_instance_valid((_lamps[key] as Lamp).room)):
-			_lamps.erase(key)
+	_drop_freed_lamps()
 	return out
+
+
+## The lamps freed, or whose building was, forgotten (one still here is found again on the next refresh).
+func _drop_freed_lamps() -> void:
+	for key: Variant in _lamps.keys():
+		var l: Lamp = _lamps[key]
+		if not is_instance_valid(key) or (l.room != null and not is_instance_valid(l.room)):
+			_lamps.erase(key)
+			_lists_due = true
+			_shares_due = true
 
 
 func _room_for(b: FalseFrontBuilding) -> Room:
@@ -395,6 +521,10 @@ func _room_for(b: FalseFrontBuilding) -> Room:
 	_spec_pools(r)
 	_fill_zones(r)
 	_rooms[b] = r
+	_shares_due = true
+	r.turned = _now
+	r.reach = maxf(tune().day_window_reach_max, tune().sun_patch_reach)
+	_place(r)
 	# A building that knows its own openings (a spec building's every outer door and window, #824)
 	# gives them; else the door and, if it has them, the front windows (MoonWindows').
 	if b.has_method(&"light_openings"):
@@ -425,20 +555,29 @@ static func fill_colour(b: Node) -> Color:
 ## Every lamp looked at: new ones, moved ones, lit or put out, their light's reach changed.
 func _refresh() -> void:
 	_take_arrived()
-	var seen := {}
+	_refreshes += 1
+	var here := 0
 	for n in get_tree().get_nodes_in_group(&"oil_lamps"):
 		var lamp := n as OilLamp
-		if lamp == null or not lamp.is_inside_tree() or lamp._light == null:
+		if lamp == null or lamp._light == null:
 			continue
-		seen[lamp] = true
+		here += 1
+		var light := lamp._light
+		var pos := light.global_position
+		var shines := lamp.lit and not lamp.broken and light.visible
 		var l: Lamp = _lamps.get(lamp)
 		if l == null:
 			l = Lamp.new()
+			l.node = lamp
+			l.turned = _now
 			_lamps[lamp] = l
-		var pos := lamp.light_position()
-		var shines := lamp.shines() and lamp._light.visible
+			_lists_due = true
+			lamp.driven = true  # its turns are its room's from here
+		l.found = _refreshes
+		if pos == l.pos and shines == l.shines and lamp.energy == l.energy and light.omni_range == l.range_ \
+				and light.omni_attenuation == l.falloff:
+			continue  # (nearly every lamp, nearly every time)
 		var moved := pos.distance_to(l.pos) > tune().lamp_moved
-		var light := lamp._light
 		var changed := shines != l.shines or not is_equal_approx(light.omni_range, l.range_) \
 				or not is_equal_approx(light.omni_attenuation, l.falloff) or not is_equal_approx(lamp.energy, l.energy)
 		if moved or changed:
@@ -447,6 +586,8 @@ func _refresh() -> void:
 			l.room = _building_at(pos) if moved else l.room
 			if moved:
 				l.pool = _pool_at(l.room, pos)
+			_lists_due = _lists_due or l.room != was
+			_shares_due = true
 			l.pos = pos
 			l.shines = shines
 			l.energy = lamp.energy
@@ -458,15 +599,48 @@ func _refresh() -> void:
 				l.hits.clear()
 			_merge_due(was, was_pool)
 			_merge_due(l.room, l.pool)
-	for lamp in _lamps.keys():
-		if not seen.has(lamp):
+	if here != _lamps.size():  # (every lamp here is in it: one more is one gone)
+		for lamp: Variant in _lamps.keys():
 			var l: Lamp = _lamps[lamp]
-			_merge_due(l.room, l.pool)
-			_lamps.erase(lamp)
-	_shares()
+			if l.found != _refreshes:
+				_merge_due(l.room, l.pool)
+				_lamps.erase(lamp)
+				_lists_due = true
+				_shares_due = true
+	if _lists_due:
+		_lists()
+	if _shares_due:
+		_shares_due = false
+		_shares()
 	_char_step()
-	for b: FalseFrontBuilding in _live_rooms():
-		_zone_fills(_rooms[b])
+	# Each room's fill when something in it changed (every one while a fire's lit), and one room a refresh whatever
+	# did: every room's, from every lamp in the valley, five times a second was most of this (#2169).
+	var fs := FireSystem.find(get_tree())
+	var lit := fs != null and fs.lights().any(func(fl: OmniLight3D) -> bool: return is_instance_valid(fl) and fl.visible)
+	var burning := lit or _was_burning  # (and once more as it goes out)
+	_was_burning = lit
+	var rooms := _live_rooms()
+	for i in rooms.size():
+		var r: Room = _rooms[rooms[i]]
+		_place(r)
+		if r.fill_due or burning or i == _refreshes % rooms.size():
+			r.fill_due = false
+			_zone_fills(r)
+
+
+## Each room's lamps, and the street's.
+func _lists() -> void:
+	_lists_due = false
+	_street.clear()
+	for r: Room in _rooms.values():
+		r.lamps.clear()
+	for l: Lamp in _lamps.values():
+		if l.room != null and is_instance_valid(l.room) and _rooms.has(l.room):
+			var r: Room = _rooms[l.room]
+			r.lamps.append(l)
+			r.reach = maxf(r.reach, l.range_)
+		else:
+			_street.append(l)
 
 
 ## The building whose room holds `at` (inside its walls, floor to ridge), or null.
@@ -514,6 +688,8 @@ func _merge_due(b: Variant, id: StringName) -> void:
 	var r: Room = _rooms[b]
 	var pool: Pool = r.pools.get(id, r.pools[&""])
 	pool.merge_due = true
+	r.merge_due = true
+	r.fill_due = true
 
 
 ## A spec building's `light.bounce` when it names none (B4, #1638: on for good): its fill from its own
@@ -589,6 +765,8 @@ func _lamps_ready(r: Room, pool: Pool) -> bool:
 ## A lamp's three rays (physics frame): the floor under it, what's over it, the nearest wall.
 func _cast(lamp: OilLamp, l: Lamp) -> void:
 	l.dirty = false
+	if _rooms.has(l.room):
+		(_rooms[l.room] as Room).fill_due = true
 	l.hits.clear()
 	l.seen.clear()
 	l.touches.clear()
@@ -804,6 +982,7 @@ func _char_step() -> void:
 					break
 		if weigh:
 			_weigh(l)
+			(_rooms[l.room] as Room).fill_due = true
 		if moved:
 			_merge_due(l.room, l.pool)
 
@@ -960,14 +1139,14 @@ func _merge(r: Room, pool: Pool) -> void:
 					into = c
 					break
 			if into.is_empty():
-				clusters.append({"pos": h.pos, "normal": h.normal, "weight": w, "colour": h.colour * w, "feeds": [[lamp, h.gain]]})
+				clusters.append({"pos": h.pos, "normal": h.normal, "weight": w, "colour": h.colour * w, "feeds": [[l, h.gain]]})
 			else:
 				var total: float = into.weight + w
 				into.pos = (into.pos * into.weight + h.pos * w) / total
 				into.normal = ((into.normal as Vector3) * into.weight + (h.normal as Vector3) * w).normalized()
 				into.weight = total
 				into.colour = (into.colour as Color) + h.colour * w
-				(into.feeds as Array).append([lamp, h.gain])
+				(into.feeds as Array).append([l, h.gain])
 	clusters.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.weight > b.weight)
 	clusters = clusters.filter(func(c: Dictionary) -> bool: return c.weight >= tn.min_bounce_energy)
 	var to_local := r.building.global_transform.affine_inverse()
@@ -1013,6 +1192,7 @@ func _merge(r: Room, pool: Pool) -> void:
 		s.spot_angle_attenuation = tn.bounce_angle_attenuation
 		s.light_volumetric_fog_energy = tn.bounce_haze
 		s.light_energy = 0.0
+		r.reach = maxf(r.reach, s.spot_range)
 		pool.feeds.append(c.feeds)
 	_flicker_pool(pool, true)
 
@@ -1057,32 +1237,36 @@ static func clipped_reach(at: Vector3, n: Vector3, spread: float, walls: Array) 
 func _reach_of(feeds: Array) -> float:
 	var most := 0.0
 	for f: Array in feeds:
-		if is_instance_valid(f[0]) and _lamps.has(f[0]):
-			most = maxf(most, (_lamps[f[0]] as Lamp).range_)
+		most = maxf(most, (f[0] as Lamp).range_)
 	return most
 
 
-## Each spot's energy from its lamps' light now (their flicker; a lamp gone out gives none till
-## the next refresh merges it away).
-func _flicker(r: Room, force := false) -> void:
+## Each spot's energy from its lamps' light at their last turn (their flicker; a lamp gone out gives none
+## till the next refresh merges it away).
+func _flicker(r: Room) -> void:
 	for pool: Pool in r.pools.values():
-		_flicker_pool(pool, force)
+		_flicker_pool(pool)
 
 
+## `force`: spots just made or moved (their lamps' light read again, every spot written).
 func _flicker_pool(pool: Pool, force := false) -> void:
+	if force:
+		pool.sent.resize(pool.spots.size())
+		for feed: Array in pool.feeds:
+			for f: Array in feed:
+				var l: Lamp = f[0]
+				l.out = (l.node as OilLamp).gives() if is_instance_valid(l.node) else 0.0
 	for i in pool.spots.size():
 		var e := 0.0
 		for f: Array in pool.feeds[i]:
-			if not is_instance_valid(f[0]):
-				continue  # freed (a staged scene rebuilt): gone at the next refresh
-			var lamp := f[0] as OilLamp
-			if lamp._light and lamp._light.visible and not lamp.broken:
-				e += float(f[1]) * lamp._light.light_energy
+			e += (f[0] as Lamp).out * float(f[1])
+		var was := pool.sent[i]
+		if not force and absf(was - e) <= 0.005 * maxf(e, 0.01) and (was > 0.0) == (e > 0.0):
+			continue
+		pool.sent[i] = e
 		var s := pool.spots[i]
-		if force or absf(s.light_energy - e) > 0.005 * maxf(e, 0.01):
-			s.light_energy = e
-		if s.visible != (e > 0.0):
-			s.visible = e > 0.0
+		s.light_energy = e
+		s.visible = e > 0.0
 
 
 # --- the room's own fill -------------------------------------------------------------------------
@@ -1103,12 +1287,13 @@ func _shares() -> void:
 		(_rooms[b] as Room).share = float(lit.get(b, 0.0)) / a if a > 0.0 else 1.0
 
 
-func _fill(r: Room, clock: DayCycle = null) -> void:
+func _fill(r: Room, day: float) -> void:
 	if not is_instance_valid(r.probe):
 		return
 	if _zones_on(r):
-		_zones_light(r, clock)
-	var scale := tune().ambient_scale * (r.share if tune().ambient_follows_lamps else 1.0)
+		_zones_light(r, day)
+	var tn := tune()
+	var scale := tn.ambient_scale * (r.share if tn.ambient_follows_lamps else 1.0)
 	if not is_equal_approx(float(r.probe.get_meta(&"room_light_scale", -1.0)), scale):
 		r.probe.set_meta(&"room_light_scale", scale)
 	var c := fill_colour(r.building)
@@ -1245,8 +1430,7 @@ static func fill_level(flux: float, rho: float, area: float, enclosure: float) -
 
 
 ## Each zone's probe at its fill now (DayCycle sets it too when its clock runs; the labs hold it).
-func _zones_light(r: Room, clock: DayCycle) -> void:
-	var day := clock.get_daylight() if clock else 0.0
+func _zones_light(r: Room, day: float) -> void:
 	for z: Zone in r.zones:
 		if z.night < 0.0 or not is_instance_valid(z.probe):
 			continue
@@ -1294,6 +1478,7 @@ func _add_opening(r: Room, wall: StringName, rect: Rect2, kind: StringName, fram
 	r.openings.append(o)
 	r.sky_was = Vector2(-1.0, -1.0)  # lit on the next frame
 	r.sun_was = Vector3.ZERO
+	r.fill_due = true
 	return o
 
 
@@ -1330,20 +1515,19 @@ static func _wall_frame(b: FalseFrontBuilding, wall: StringName) -> Dictionary:
 
 
 ## Every opening's spot to the sky now: the moon's by night, the day's sky by day.
-func _openings_light(r: Room, clock: DayCycle) -> void:
+func _openings_light(r: Room, clock: DayCycle, sky: Vector2) -> void:
 	if clock == null or clock.config == null:
 		return
-	var tn := tune()
-	var cfg := clock.config
-	var moon := 0.0
-	if clock.moon and cfg.moon_max_energy > 0.0 and clock.moon.visible:
-		moon = clock.moon.light_energy / cfg.moon_max_energy
-	var day := clock.get_daylight()
 	# Only when the sky has moved on, or an opening is new (a hole).
-	var sky := Vector2(moon, day)
 	if sky.distance_to(r.sky_was) < 0.002:
 		return
 	r.sky_was = sky
+	r.fill_due = true
+	var tn := tune()
+	var cfg := clock.config
+	r.reach = maxf(r.reach, cfg.moon_window_reach)
+	var moon := sky.x
+	var day := sky.y
 	for o: Dictionary in r.openings:
 		var s := o.spot as SpotLight3D
 		if not is_instance_valid(s):
@@ -1399,7 +1583,7 @@ func _openings_light(r: Room, clock: DayCycle) -> void:
 
 ## A daylight room's rays (physics frame): each window's reach to the far wall, once; the sun's
 ## patches when the sun has moved.
-func _daylight_step(r: Room) -> void:
+func _daylight_step(r: Room, l: Vector3) -> void:
 	var b := r.building
 	var space := World.space(b)
 	if space == null or not b.is_inside_tree():
@@ -1427,17 +1611,17 @@ func _daylight_step(r: Room) -> void:
 				s.global_basis = Basis.looking_at(dir, Vector3.UP)
 				o["tilt"] = tilt
 		r.sky_was = Vector2(-1.0, -1.0)  # shaped on the next frame
-	var clock := get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
-	var sun := clock.sun if clock else null
-	if sun == null:
-		return
-	var l := -sun.global_basis.z
-	if r.sun_was != Vector3.ZERO and rad_to_deg(l.angle_to(r.sun_was)) < tn.sun_patch_degrees:
+	if not _sun_moved(r, l):
 		return
 	r.sun_was = l
 	for o: Dictionary in r.openings:
 		if o.kind != &"hole":
 			_sun_patch(r, o, l, space)
+
+
+## The sun (its light's way; INF none) has moved on from where a room's patches were last cast for.
+static func _sun_moved(r: Room, l: Vector3) -> bool:
+	return l != Vector3.INF and (r.sun_was == Vector3.ZERO or rad_to_deg(l.angle_to(r.sun_was)) >= tune().sun_patch_degrees)
 
 
 ## The floor under a point, through what stands on it (a counter under a window).
@@ -1561,6 +1745,7 @@ func _on_member_broken(id: StringName) -> void:
 			return
 		# The lamps that saw it look again (B3), on the next physics tick: _recast_broken.
 		(_rooms[b] as Room).broke[m] = true
+		_any_broke = true
 		var found := wall_patch(b, m.transform * AABB(-m.size * 0.5, m.size))
 		if found.is_empty():
 			return
@@ -1627,6 +1812,7 @@ func _begin_probe(r: Room, wall: StringName, rect: Rect2) -> void:
 			if is_instance_valid(o.spot):
 				(o.spot as Node).queue_free()
 			r.openings.erase(o)
+			r.fill_due = true
 	var tn := tune()
 	var cell := maxf(tn.hole_cell, sqrt(rect.get_area() / float(tn.hole_max_cells)))
 	var cells := PackedVector2Array()
@@ -1788,6 +1974,8 @@ func redo() -> void:
 	for r: Room in _rooms.values():
 		r.sky_was = Vector2(-1.0, -1.0)
 		r.sun_was = Vector3.ZERO
+		r.fill_due = true
+		r.reach = maxf(r.reach, maxf(tune().day_window_reach_max, tune().sun_patch_reach))
 		if is_instance_valid(r.building):
 			for o: Dictionary in r.openings:
 				if is_instance_valid(o.spot):

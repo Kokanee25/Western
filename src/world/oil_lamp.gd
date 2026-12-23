@@ -82,6 +82,12 @@ const FLICKER_FRAMES := 3
 static var _turns := 0
 var _turn := 0
 var _owed := 0.0
+## RoomLight takes its turns for it (`turn`), with its room's: none of its own (#2169: each lamp in the valley asked
+## every frame, its room in view or not).
+var driven := false:
+	set(value):
+		driven = value
+		set_process(lit and not driven)
 
 
 func _ready() -> void:
@@ -102,7 +108,7 @@ func should_be_lit(hour: int) -> bool:
 
 func set_lit(on: bool) -> void:
 	lit = on
-	set_process(on)
+	set_process(on and not driven)
 	_light.visible = on
 	if _chimney:
 		# Its material's lit or unlit twin (one material a kind, not an instance uniform: #1260).
@@ -136,6 +142,17 @@ func _process(delta: float) -> void:
 	_process_step(_owed)
 	_owed = 0.0
 	Prof.stop(&"lamps", t)
+
+
+## A turn RoomLight gives it, `delta` s since its last: what it gives now.
+func turn(delta: float) -> float:
+	_process_step(delta)
+	return gives()
+
+
+## Its light's energy now (0 out or broken).
+func gives() -> float:
+	return _light.light_energy if _light.visible and not broken else 0.0
 
 
 func _process_step(delta: float) -> void:

@@ -48,7 +48,7 @@ func _player() -> Player:
 ## The evening in the saloon, everyone at his spot.
 func _evening() -> void:
 	var c := valley.get_node(^"DayCycle") as DayCycle
-	c.day = 2
+	c.day = 3  # an ordinary day (a Monday: day 2 is a Sunday, #1832)
 	c.set_time(20.6)
 	await physics_frames(1)
 	valley.folk._look = 0.0

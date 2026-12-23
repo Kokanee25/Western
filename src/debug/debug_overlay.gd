@@ -148,7 +148,7 @@ func _readout_text() -> String:
 	var lines: PackedStringArray = []
 	var clock := get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
 	if clock:
-		lines.append("Day %d  %s  x%s time" % [clock.day, clock.get_clock_text(), str(clock.time_scale)])
+		lines.append("Day %d (%s)  %s  x%s time" % [clock.day, Calendar.iso(clock.day), clock.get_clock_text(), str(clock.time_scale)])
 	var player := get_tree().get_first_node_in_group(&"player") as Player
 	if player:
 		var state := "crouching" if player.is_crouching else ("running" if player.is_running else "walking")
