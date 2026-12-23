@@ -130,7 +130,7 @@ instances them), so every modelled prop in town is lighter. A copy that's hit, b
 | bedside cabinet | 913 KB | 35 KB |
 | parlour palm | 1,124 KB | 35 KB |
 
-Its milliseconds with the 38 up (`perf_bench --world=valley --scene=calm`, each alone, 2026-12-23): 4.47 ms a frame of 14.0, as main without them (4.47, 4.48). "Everything else" reads over its 1.0 on both (1.17 and 1.43 here, 1.71 and 1.16 on main): not the props'.
+Its milliseconds with the 38 up (`perf_bench --world=valley --scene=calm`, each alone, 2026-12-23): 4.47 ms a frame of 14.0, as main without them (4.47, 4.48). "Everything else" swings round its 1.0 on both (0.96 to 1.43 here, 1.16 to 1.71 on main): not the props'.
 
 Metal in the maps is capped at 0.62 (silver 0.75, its paint taken down by a fifth): the whole house shares one reflection probe, at
 0.4 strength and taken from its middle, so a purer metal mirrors a dim blur and reads near black indoors (the probe is art's).
