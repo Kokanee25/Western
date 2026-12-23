@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-23T07:24:27+00:00",
+ "month_spend_before": 30.33839771307703,
+ "month_cap": 44.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "507",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/51272901644",
+ "branch": "claude/blissful-edison-lgebfg",
+ "request": "requests/render/face-hair-r3.txt",
+ "sha": "bcabffdfd1ee13da8ed3faa2c1ceb29833518196",
+ "published": "2026-12-23T07:24:32+00:00"
+}
