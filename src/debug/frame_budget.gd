@@ -59,8 +59,9 @@ extends Resource
 ## What the suite holds a building to until the cuts reach `kb_per_member` (#1259's handover): the
 ## measured cost with a little headroom, so a change that adds memory a member fails the build.
 ## The dressed hotel 22.0 -> 17.0, built in a run of its own (#2121: the support graph packed, the wood scans' normals in BC5, the
-## furniture's resting nodes freed).
-@export var kb_per_member_held := 17.5
+## furniture's resting nodes freed). 17.5 -> 15.0 (#2178): its furnishings' models and maps, loaded once for the town, no longer counted
+## as its members' (the test makes one of each first): 14.5 measured.
+@export var kb_per_member_held := 15.0
 ## This workspace's core against Sean's (2.1 / 3.25 GHz): the bench scales its wall-clock numbers
 ## by this before comparing them with the budgets.
 @export var clock_scale := 0.65

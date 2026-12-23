@@ -13,11 +13,35 @@ func test_the_hotel_costs_under_the_budget_a_member() -> void:
 	var fb: FrameBudget = load("res://config/frame_budget.tres")
 	# What the first building loads once (scripts, materials, textures) isn't a member's: a small one first.
 	await Lib.measure(self, "res://config/buildings/doctor.json")
+	await _load_props("res://config/buildings/hotel.json")
 	var r: Dictionary = await Lib.measure(self, "res://config/buildings/hotel.json")
 	Lib.print_report(r)
 	check(int(r.members) > 12000, "the hotel is built (%d members)" % r.members)
 	check(float(r.kb_per_member) <= fb.kb_per_member_held, "%.1f KB a member, held to %.1f (the aim %.1f)" % [
 			r.kb_per_member, fb.kb_per_member_held, fb.kb_per_member])
+
+
+## One of each kit prop a building's furnished with, made and freed: its model and maps, loaded once for the whole town, aren't its
+## members' (#2178: 25 of ChatGPT's hotel props are 50 MB of them; the valley's peak counts them, tools/valley_memory.gd).
+func _load_props(spec_path: String) -> void:
+	var ids := {}
+	var look := [JSON.parse_string(FileAccess.get_file_as_string(spec_path))]
+	while not look.is_empty():
+		var v: Variant = look.pop_back()
+		if v is Dictionary:
+			if v.get("kit") is String:
+				ids[StringName(v.kit)] = true
+			look.append_array((v as Dictionary).values())
+		elif v is Array:
+			look.append_array(v)
+	for id: StringName in ids:
+		if PropKit.definition(id).is_empty():
+			continue
+		var p := PropKit.make(id)
+		add_child(p)
+		await physics_frames(2)
+		p.queue_free()
+	await physics_frames(2)
 
 
 func test_the_shadow_is_the_batches_vertices() -> void:
