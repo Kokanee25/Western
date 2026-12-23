@@ -10,8 +10,8 @@ previews stay there) and writes, for each prop in props.py:
   its origin moved, a part renamed, or only some of its parts kept);
 - `<id>_albedo.png` and `<id>_orm.png` at the size the game draws (1024 px; 512 for what's under 0.6 m), VRAM-compressed: 51 props'
   maps have to fit the valley's memory and the repo; the full-size ones stay on ChatGPT's branches;
-- `assets/props/kit/<id>.json`: a member per named mesh with its role (#2036), drawn from that mesh, small fittings as dress on
-  the member they touch, each member's kind found here on the support ladder (`ladder`), `solid` from the mesh's volume.
+- `assets/props/kit/<id>.json`: its kind (`breaks_as`: structure, simple body or dressing; docs/briefs/chatgpt-assets.md), its members
+  with their roles (#2036), each drawn from one mesh with its small fittings in it, each member's kind found here on the support ladder (`ladder`), `solid` from the mesh's volume.
 
 `--check` writes nothing and fails if a file differs from what this would write.
 """
@@ -47,8 +47,9 @@ LADDER = ("sill", "post", "furniture_frame", "furniture_top", "trim")
 TOUCH = 0.012  # a support's boxes meet within this (Structure.CONTACT_EPSILON)
 
 
-def repack(b: bytes, kid: str, keep=None, shift=(0, 0, 0), rename=None) -> bytes:
-    """The GLB with only its mesh nodes (those `keep` matches), moved by `shift`, its images beside it."""
+def repack(b: bytes, kid: str, keep=None, shift=(0, 0, 0), rename=None, fuse=None) -> bytes:
+    """The GLB with only its mesh nodes (those `keep` matches), moved by `shift`, its images beside it; those `fuse` gives one name are
+    one mesh of that name."""
     j, buf = barber.read_glb(b)
     rename = rename or {}
     out, views, accs = bytearray(), [], []
@@ -84,6 +85,12 @@ def repack(b: bytes, kid: str, keep=None, shift=(0, 0, 0), rename=None) -> bytes
             q["indices"] = accessor(p["indices"], None)
             prims.append(q)
         name = rename.get(n["name"], n["name"])
+        name = (fuse or {}).get(name, name)
+        same_name = next((m for m in meshes if m["name"] == name), None)
+        if same_name:
+            assert fuse, (kid, name)
+            same_name["primitives"] += prims
+            continue
         meshes.append({"name": name, "primitives": prims})
         nodes.append({"name": name, "mesh": len(meshes) - 1})
     mat = {"name": kid, "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicRoughnessTexture": {"index": 1}}}
@@ -157,10 +164,30 @@ def ladder(kid: str, box: dict, nails: list, panes: set, faults: list) -> dict:
     return {m: "glass" if m in panes else LADDER[min(at.get(m, 3) + lift, 4)] for m in box}
 
 
+def bounds(boxes) -> tuple:
+    lo = [min(b[1][k] - b[0][k] / 2 for b in boxes) for k in range(3)]
+    hi = [max(b[1][k] + b[0][k] / 2 for b in boxes) for k in range(3)]
+    return [round(h - a, 4) for a, h in zip(lo, hi)], [round((h + a) / 2, 4) for a, h in zip(lo, hi)]
+
+
 def kit_members(kid: str, spec: dict, glb: bytes, faults: list) -> dict:
+    """Its members' fields, and which of the model's parts are one mesh: each member is drawn from one mesh, whatever rides it in it
+    (a second look, as a pane's, rides as its own dress). `one` parts are fused first: the prop's one box, or a side of it."""
     j, buf = barber.read_glb(glb)
-    boxes = {k: (v[0], v[1]) for k, v in barber.mesh_boxes(j).items()}
+    raw = {k: (v[0], v[1]) for k, v in barber.mesh_boxes(j).items()}
+    boxes = dict(raw)
     vols = {n["name"]: volume(j, buf, n) for n in j["nodes"]}
+    fuse = {}
+    for name, pat in spec.get("one", {}).items():
+        got = [p for p in raw if re.fullmatch(pat, p) and p not in fuse]
+        if not got:
+            faults.append(f"{kid}: no mesh matches {pat}")
+            continue
+        fuse.update({p: name for p in got})
+        vols[name] = sum(vols[p] for p in got)
+        for p in got:
+            boxes.pop(p, None)
+        boxes[name] = bounds([raw[p] for p in got])
     clock = spec.get("clock")
     moving = {"Hour", "Minute", "Collet", "PendulumBob"} if clock else set()
     chosen = {}
@@ -213,34 +240,43 @@ def kit_members(kid: str, spec: dict, glb: bytes, faults: list) -> dict:
         if host not in by:
             faults.append(f"{kid}: {part} rides {host}, which isn't a member")
             continue
-        look = "glass:pane" if part in ("Glass", "window") else f"pbr:{kid}"
-        by[host].setdefault("dress", []).append({"look": look, "draw": barber.draw(kid, part)})
+        if part in ("Glass", "window", "glass"):
+            by[host].setdefault("dress", []).append({"look": "glass:pane", "draw": barber.draw(kid, part)})
+            continue
+        fuse.update({p: host for p, to in list(fuse.items()) if to == part})
+        fuse[part] = host
     d = {"wood": spec["wood"], "look": f"pbr:{kid}", "drawn_bounds": True, "splits_below": 0.4, "blow_wood_share": 0.5}
     if nails:
         d["hangs"] = {"nails": nails}
         d["anchor"] = "wall"
     if clock:
-        c, w = boxes[clock["centre"]][1], box[clock["works"]]
-        d["clock"] = {"model": kid, "look": f"pbr:{kid}", "centre": c, "pivot": [c[0], c[1], boxes["PendulumBob"][1][2]] if "PendulumBob" in boxes else c, "parts": sorted(moving & set(boxes)),
+        c, w = raw[clock["centre"]][1], raw[clock["works"]]
+        d["clock"] = {"model": kid, "look": f"pbr:{kid}", "centre": c, "pivot": [c[0], c[1], raw["PendulumBob"][1][2]] if "PendulumBob" in raw else c, "parts": sorted(moving & set(boxes)),
                       "swing": clock["swing"], "period": clock["period"], "works": {"at": list(w[1]), "size": list(w[0])}, "members": clock["members"],
                       "tick": {"unit_size": 0.28, "volume_db": -8, "hear_within": 6}, "near": 14}
     if "seat" in spec:
         d["seat"] = spec["seat"]
     d.update(spec.get("extra", {}))
     d["members"] = members
-    return d
+    return d, fuse
 
 
 def one_piece(kid: str, spec: dict, glb: bytes, faults: list) -> dict:
-    """A LooseProp's or GlassProp's fields: the mesh's whole box, its body a box where it isn't round."""
+    """A LooseProp's or GlassProp's fields, and which parts are one mesh (what stays whole in one look): the mesh's whole box, its body
+    a box where it isn't round."""
     j, _ = barber.read_glb(glb)
-    boxes = barber.mesh_boxes(j)
-    lo = [min(b[1][k] - b[0][k] / 2 for b in boxes.values()) for k in range(3)]
-    hi = [max(b[1][k] + b[0][k] / 2 for b in boxes.values()) for k in range(3)]
+    raw = barber.mesh_boxes(j)
+    lo = [min(b[1][k] - b[0][k] / 2 for b in raw.values()) for k in range(3)]
+    hi = [max(b[1][k] + b[0][k] / 2 for b in raw.values()) for k in range(3)]
     size = [round(hi[k] - lo[k], 4) for k in range(3)]
-    looks = {}
-    for p in boxes:
-        looks[p] = next((v for pat, v in spec.get("looks", {}).items() if re.fullmatch(pat, p)), f"pbr:{kid}")
+    looks, fuse, boxes = {}, {}, {}
+    for p in raw:
+        look = next((v for pat, v in spec.get("looks", {}).items() if re.fullmatch(pat, p)), f"pbr:{kid}")
+        if look == f"pbr:{kid}" and not any(re.fullmatch(pat, p) for pat in spec.get("breaks", [])):
+            fuse[p] = "body"
+            p = "body"
+        looks[p] = look
+        boxes[p] = True
     d = {"model": f"glb:{kid}", "looks": looks, "size": size, "mass": spec["mass"]}
     if max(size[0], size[2]) > 1.2 * min(size[0], size[2]) or abs(lo[1]) > 0.003:
         d["hit"] = {"size": size, "at": [round((hi[k] + lo[k]) / 2, 4) for k in range(3)]}
@@ -252,14 +288,14 @@ def one_piece(kid: str, spec: dict, glb: bytes, faults: list) -> dict:
         d.update({"wall": 0.004, "glass": gone, "whole": [rest] if rest else [], "shards": 9, "piece_mass": 0.1, "breaks_at": 2.5,
                   "shatters_kpa": 25, "heat_seconds": 1e9, "cut_area": 0.03})
     if spec.get("lamp"):
-        wick = boxes["wick"][1]
+        wick = raw["wick"][1]
         d.update({"wall": 0.0015, "shards": 10, "piece_mass": 0.6, "breaks_at": 1.5, "shatters_kpa": 15, "heat_seconds": 30, "cut_area": 0.04,
                   "light_height": round(wick[1] + 0.015, 3),
                   "contents": {"liquid": "lamp_oil", "litres": 0.25, "flammable": True, "colour": [0.85, 0.75, 0.45]}})
     if "nail" in spec:
         d["hangs"] = {"nails": [spec["nail"]]}
     d.update({k: spec[k] for k in ("shards", "breaks_at", "contents", "spills_below") if k in spec})
-    return d
+    return d, fuse
 
 
 IMPORT = """[remap]
@@ -360,17 +396,19 @@ def one(kid: str):
     files, faults, spec = {}, [], PROPS[kid]
     day, src = spec["day"], spec["src"]
     at = f"hotel_day{day}/{src}/{src}"
-    glb = repack(barber.git_bytes(REFS[str(day)], f"{at}.glb"), kid, spec.get("keep"), spec.get("shift", (0, 0, 0)),
+    src_glb, how = barber.git_bytes(REFS[str(day)], f"{at}.glb"), (kid, spec.get("keep"), spec.get("shift", (0, 0, 0)),
                  dict(spec.get("rename", {}), **({"pendulum": "PendulumBob"} if spec.get("clock") else {})))
-    files[MODELS / f"{kid}.glb"] = glb
+    glb = repack(src_glb, *how)
     boxes = barber.mesh_boxes(barber.read_glb(glb)[0]).values()
     long = max(max(b[1][k] + b[0][k] / 2 for b in boxes) - min(b[1][k] - b[0][k] / 2 for b in boxes) for k in range(3))
     raw = [barber.git_bytes(REFS[str(day)], f"{at}_{m}.png") for m in ("albedo", "orm")]
     for m, png in zip(("albedo", "orm"), maps(*raw, 512 if long < 0.6 else 1024, kid)):
         files[MODELS / f"{kid}_{m}.png"] = png
     d = {"_doc": f"{spec['doc']} {MADE % day}", "id": kid, "kind": spec["kind"], "in_game": True, "fixture": True,
-         "factory": "experiments/prop_lab/hotel_extras/integrate.py"}
-    d.update((kit_members if spec["kind"] == "members" else one_piece)(kid, spec, glb, faults))
+         "factory": "experiments/prop_lab/hotel_extras/integrate.py", "breaks_as": spec["as"]}
+    fields, fuse = (kit_members if spec["kind"] == "members" else one_piece)(kid, spec, glb, faults)
+    d.update(fields)
+    files[MODELS / f"{kid}.glb"] = repack(src_glb, *how, fuse=fuse)
     files[KIT / f"{kid}.json"] = (json.dumps(d, indent=2) + "\n").encode()
     return files, faults
 

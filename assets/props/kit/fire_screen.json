@@ -5,24 +5,10 @@
   "in_game": true,
   "fixture": true,
   "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
   "model": "glb:fire_screen",
   "looks": {
-    "shoe": "pbr:fire_screen",
-    "pivot": "pbr:fire_screen",
-    "spine": "pbr:fire_screen",
-    "leaf_1": "pbr:fire_screen",
-    "leaf_2": "pbr:fire_screen",
-    "leaf_3": "pbr:fire_screen",
-    "leaf_4": "pbr:fire_screen",
-    "leaf_5": "pbr:fire_screen",
-    "leaf_6": "pbr:fire_screen",
-    "leaf_7": "pbr:fire_screen",
-    "leaf_8": "pbr:fire_screen",
-    "leaf_9": "pbr:fire_screen",
-    "leaf_10": "pbr:fire_screen",
-    "leaf_11": "pbr:fire_screen",
-    "leaf_12": "pbr:fire_screen",
-    "leaf_13": "pbr:fire_screen"
+    "body": "pbr:fire_screen"
   },
   "size": [
     0.8346,

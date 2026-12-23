@@ -55,6 +55,7 @@ const MODELS_DIR := "res://assets/props/models/"
 static var _defs := {}
 static var _made := {}
 static var _model_parts := {}
+static var _placed_parts := {}  # [draw, the member's place] -> Mesh (draw_mesh)
 ## A bench's stand-ins (#1940, perf_bench's --stand-in): a kit prop spawned as `id` built from another kit
 ## file's definition, its id kept (every chair in the valley ChatGPT's, to cost a full saloon of them).
 static var stand_ins := {}
@@ -988,7 +989,21 @@ static func boxes(list: Array) -> ArrayMesh:
 
 
 ## A member's drawn mesh from its "draw" (in the prop's space), laid into the member's own space.
+## A modelled part ("mesh") laid in the same place is one mesh for every copy of the prop (#2178: each chair kept its own of all its
+## parts); a member that's carved, dented or broken is given a mesh of its own, never this one changed.
 static func draw_mesh(draw: Dictionary, m: StructureMember) -> Mesh:
+	if draw.get("shape") != "mesh":
+		return _draw_mesh(draw, m)
+	var key := [draw, m.transform]
+	var made: Mesh = _placed_parts.get(key)
+	if made == null:
+		made = _draw_mesh(draw, m)
+		if model_part(String(draw.model), String(draw.get("part", ""))) != null:
+			_placed_parts[key] = made
+	return made
+
+
+static func _draw_mesh(draw: Dictionary, m: StructureMember) -> Mesh:
 	var src: Mesh
 	match String(draw.get("shape", "box")):
 		"lathe":

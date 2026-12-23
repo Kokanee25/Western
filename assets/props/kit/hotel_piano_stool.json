@@ -5,6 +5,7 @@
   "in_game": true,
   "fixture": true,
   "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
   "wood": "walnut",
   "look": "pbr:hotel_piano_stool",
   "drawn_bounds": true,
@@ -14,7 +15,7 @@
     "share": 0.8,
     "hold": 0.05,
     "sway": 0.03,
-    "member": "seat",
+    "member": "body",
     "at": [
       0,
       0.54,
@@ -23,151 +24,25 @@
   },
   "members": [
     {
-      "id": "column",
-      "kind": "furniture_frame",
-      "role": "post",
-      "size": [
-        0.112,
-        0.337,
-        0.112
-      ],
-      "at": [
-        0,
-        0.2525,
-        0
-      ],
-      "solid": 0.44,
-      "draw": {
-        "shape": "mesh",
-        "model": "hotel_piano_stool",
-        "part": "column"
-      }
-    },
-    {
-      "id": "leg_0",
+      "id": "body",
       "kind": "post",
-      "role": "leg",
-      "size": [
-        0.2014,
-        0.2658,
-        0.0507
-      ],
-      "at": [
-        0.1112,
-        0.1329,
-        0.0
-      ],
-      "solid": 0.35,
-      "draw": {
-        "shape": "mesh",
-        "model": "hotel_piano_stool",
-        "part": "leg_0"
-      }
-    },
-    {
-      "id": "leg_1",
-      "kind": "post",
-      "role": "leg",
-      "size": [
-        0.1253,
-        0.2658,
-        0.1819
-      ],
-      "at": [
-        -0.0543,
-        0.1329,
-        -0.0955
-      ],
-      "solid": 0.35,
-      "draw": {
-        "shape": "mesh",
-        "model": "hotel_piano_stool",
-        "part": "leg_1"
-      }
-    },
-    {
-      "id": "leg_2",
-      "kind": "post",
-      "role": "leg",
-      "size": [
-        0.1253,
-        0.2658,
-        0.1819
-      ],
-      "at": [
-        -0.0543,
-        0.1329,
-        0.0955
-      ],
-      "solid": 0.35,
-      "draw": {
-        "shape": "mesh",
-        "model": "hotel_piano_stool",
-        "part": "leg_2"
-      }
-    },
-    {
-      "id": "seat",
-      "kind": "furniture_top",
       "role": "seat",
       "size": [
-        0.314,
-        0.057,
-        0.314
+        0.3722,
+        0.541,
+        0.3729
       ],
       "at": [
-        0.0,
-        0.4495,
+        0.0258,
+        0.2705,
         0.0
       ],
-      "solid": 0.59,
+      "solid": 0.16,
       "draw": {
         "shape": "mesh",
         "model": "hotel_piano_stool",
-        "part": "seat"
-      },
-      "dress": [
-        {
-          "look": "pbr:hotel_piano_stool",
-          "draw": {
-            "shape": "mesh",
-            "model": "hotel_piano_stool",
-            "part": "screw"
-          }
-        }
-      ]
-    },
-    {
-      "id": "cushion",
-      "kind": "trim",
-      "role": "seat",
-      "size": [
-        0.3206,
-        0.068,
-        0.32
-      ],
-      "at": [
-        0.0,
-        0.506,
-        0.0
-      ],
-      "wood": "canvas",
-      "solid": 0.71,
-      "draw": {
-        "shape": "mesh",
-        "model": "hotel_piano_stool",
-        "part": "cushion"
-      },
-      "dress": [
-        {
-          "look": "pbr:hotel_piano_stool",
-          "draw": {
-            "shape": "mesh",
-            "model": "hotel_piano_stool",
-            "part": "button"
-          }
-        }
-      ]
+        "part": "body"
+      }
     }
   ]
 }

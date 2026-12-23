@@ -5,6 +5,7 @@
   "in_game": true,
   "fixture": true,
   "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "dressing",
   "wood": "walnut",
   "look": "pbr:velvet_curtains",
   "drawn_bounds": true,
@@ -45,105 +46,7 @@
         "shape": "mesh",
         "model": "velvet_curtains",
         "part": "pole"
-      },
-      "dress": [
-        {
-          "look": "pbr:velvet_curtains",
-          "draw": {
-            "shape": "mesh",
-            "model": "velvet_curtains",
-            "part": "finial_1"
-          }
-        },
-        {
-          "look": "pbr:velvet_curtains",
-          "draw": {
-            "shape": "mesh",
-            "model": "velvet_curtains",
-            "part": "bracket_1"
-          }
-        },
-        {
-          "look": "pbr:velvet_curtains",
-          "draw": {
-            "shape": "mesh",
-            "model": "velvet_curtains",
-            "part": "rings_1"
-          }
-        },
-        {
-          "look": "pbr:velvet_curtains",
-          "draw": {
-            "shape": "mesh",
-            "model": "velvet_curtains",
-            "part": "panel_1"
-          }
-        },
-        {
-          "look": "pbr:velvet_curtains",
-          "draw": {
-            "shape": "mesh",
-            "model": "velvet_curtains",
-            "part": "cord_1"
-          }
-        },
-        {
-          "look": "pbr:velvet_curtains",
-          "draw": {
-            "shape": "mesh",
-            "model": "velvet_curtains",
-            "part": "finial_3"
-          }
-        },
-        {
-          "look": "pbr:velvet_curtains",
-          "draw": {
-            "shape": "mesh",
-            "model": "velvet_curtains",
-            "part": "bracket_3"
-          }
-        },
-        {
-          "look": "pbr:velvet_curtains",
-          "draw": {
-            "shape": "mesh",
-            "model": "velvet_curtains",
-            "part": "rings_3"
-          }
-        },
-        {
-          "look": "pbr:velvet_curtains",
-          "draw": {
-            "shape": "mesh",
-            "model": "velvet_curtains",
-            "part": "panel_3"
-          }
-        },
-        {
-          "look": "pbr:velvet_curtains",
-          "draw": {
-            "shape": "mesh",
-            "model": "velvet_curtains",
-            "part": "cord_3"
-          }
-        },
-        {
-          "look": "pbr:velvet_curtains",
-          "draw": {
-            "shape": "mesh",
-            "model": "velvet_curtains",
-            "part": "pelmet"
-          }
-        },
-        {
-          "look": "pbr:velvet_curtains",
-          "draw": {
-            "shape": "mesh",
-            "model": "velvet_curtains",
-            "part": "swag"
-          }
-        }
-      ]
+      }
     }
   ]
 }

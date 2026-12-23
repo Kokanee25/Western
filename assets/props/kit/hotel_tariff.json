@@ -5,6 +5,7 @@
   "in_game": true,
   "fixture": true,
   "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "dressing",
   "wood": "walnut",
   "look": "pbr:hotel_tariff",
   "drawn_bounds": true,
@@ -15,242 +16,37 @@
       [
         -0.2,
         0.2,
-        0.007
+        0.037
       ],
       [
         0.2,
         0.2,
-        0.007
+        0.037
       ]
     ]
   },
   "anchor": "wall",
   "members": [
     {
-      "id": "backing",
+      "id": "body",
       "kind": "post",
       "role": "panel",
       "size": [
-        0.702,
-        0.93,
-        0.014
+        0.792,
+        1.039,
+        0.074
       ],
       "at": [
         0.0,
-        -0.0085,
-        0.007
+        0.0,
+        0.037
       ],
-      "wood": "framing",
+      "solid": 0.42,
       "draw": {
         "shape": "mesh",
         "model": "hotel_tariff",
-        "part": "backing"
+        "part": "body"
       }
-    },
-    {
-      "id": "glass",
-      "kind": "glass",
-      "role": "glass",
-      "size": [
-        0.686,
-        0.914,
-        0.008
-      ],
-      "at": [
-        0.0,
-        -0.0085,
-        0.018
-      ],
-      "wood": "glass",
-      "draw": {
-        "shape": "mesh",
-        "model": "hotel_tariff",
-        "part": "glass"
-      }
-    },
-    {
-      "id": "stile_1",
-      "kind": "furniture_frame",
-      "role": "frame",
-      "size": [
-        0.0565,
-        1.012,
-        0.052
-      ],
-      "at": [
-        -0.3653,
-        -0.0085,
-        0.026
-      ],
-      "draw": {
-        "shape": "mesh",
-        "model": "hotel_tariff",
-        "part": "stile_1"
-      },
-      "dress": [
-        {
-          "look": "pbr:hotel_tariff",
-          "draw": {
-            "shape": "mesh",
-            "model": "hotel_tariff",
-            "part": "lower_rosette_1"
-          }
-        },
-        {
-          "look": "pbr:hotel_tariff",
-          "draw": {
-            "shape": "mesh",
-            "model": "hotel_tariff",
-            "part": "upper_rosette_1"
-          }
-        },
-        {
-          "look": "pbr:hotel_tariff",
-          "draw": {
-            "shape": "mesh",
-            "model": "hotel_tariff",
-            "part": "clip_1"
-          }
-        }
-      ]
-    },
-    {
-      "id": "rail_1",
-      "kind": "furniture_frame",
-      "role": "frame",
-      "size": [
-        0.779,
-        0.0575,
-        0.052
-      ],
-      "at": [
-        0.0,
-        -0.4893,
-        0.026
-      ],
-      "draw": {
-        "shape": "mesh",
-        "model": "hotel_tariff",
-        "part": "rail_1"
-      },
-      "dress": [
-        {
-          "look": "pbr:hotel_tariff",
-          "draw": {
-            "shape": "mesh",
-            "model": "hotel_tariff",
-            "part": "shell_1"
-          }
-        },
-        {
-          "look": "pbr:hotel_tariff",
-          "draw": {
-            "shape": "mesh",
-            "model": "hotel_tariff",
-            "part": "bead_1"
-          }
-        }
-      ]
-    },
-    {
-      "id": "stile_2",
-      "kind": "furniture_frame",
-      "role": "frame",
-      "size": [
-        0.0565,
-        1.012,
-        0.052
-      ],
-      "at": [
-        0.3653,
-        -0.0085,
-        0.026
-      ],
-      "draw": {
-        "shape": "mesh",
-        "model": "hotel_tariff",
-        "part": "stile_2"
-      },
-      "dress": [
-        {
-          "look": "pbr:hotel_tariff",
-          "draw": {
-            "shape": "mesh",
-            "model": "hotel_tariff",
-            "part": "lower_rosette_2"
-          }
-        },
-        {
-          "look": "pbr:hotel_tariff",
-          "draw": {
-            "shape": "mesh",
-            "model": "hotel_tariff",
-            "part": "upper_rosette_2"
-          }
-        },
-        {
-          "look": "pbr:hotel_tariff",
-          "draw": {
-            "shape": "mesh",
-            "model": "hotel_tariff",
-            "part": "clip_2"
-          }
-        }
-      ]
-    },
-    {
-      "id": "rail_2",
-      "kind": "furniture_frame",
-      "role": "frame",
-      "size": [
-        0.779,
-        0.0575,
-        0.052
-      ],
-      "at": [
-        0.0,
-        0.4722,
-        0.026
-      ],
-      "draw": {
-        "shape": "mesh",
-        "model": "hotel_tariff",
-        "part": "rail_2"
-      },
-      "dress": [
-        {
-          "look": "pbr:hotel_tariff",
-          "draw": {
-            "shape": "mesh",
-            "model": "hotel_tariff",
-            "part": "hanger_1"
-          }
-        },
-        {
-          "look": "pbr:hotel_tariff",
-          "draw": {
-            "shape": "mesh",
-            "model": "hotel_tariff",
-            "part": "shell_2"
-          }
-        },
-        {
-          "look": "pbr:hotel_tariff",
-          "draw": {
-            "shape": "mesh",
-            "model": "hotel_tariff",
-            "part": "hanger_2"
-          }
-        },
-        {
-          "look": "pbr:hotel_tariff",
-          "draw": {
-            "shape": "mesh",
-            "model": "hotel_tariff",
-            "part": "bead_2"
-          }
-        }
-      ]
     }
   ]
 }

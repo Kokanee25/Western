@@ -5,6 +5,7 @@
   "in_game": true,
   "fixture": true,
   "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "structure",
   "wood": "walnut",
   "look": "pbr:ore_cabinet",
   "drawn_bounds": true,
@@ -12,50 +13,8 @@
   "blow_wood_share": 0.5,
   "members": [
     {
-      "id": "base",
-      "kind": "post",
-      "role": "base",
-      "size": [
-        1.078,
-        0.067,
-        1.078
-      ],
-      "at": [
-        0.0,
-        0.0335,
-        0.0
-      ],
-      "solid": 0.3,
-      "draw": {
-        "shape": "mesh",
-        "model": "ore_cabinet",
-        "part": "base"
-      }
-    },
-    {
-      "id": "plinth",
-      "kind": "post",
-      "role": "base",
-      "size": [
-        1.026,
-        0.051,
-        1.026
-      ],
-      "at": [
-        0.0,
-        0.0895,
-        0.0
-      ],
-      "solid": 0.3,
-      "draw": {
-        "shape": "mesh",
-        "model": "ore_cabinet",
-        "part": "plinth"
-      }
-    },
-    {
       "id": "floor",
-      "kind": "post",
+      "kind": "furniture_frame",
       "role": "panel",
       "size": [
         1.1,
@@ -72,164 +31,6 @@
         "shape": "mesh",
         "model": "ore_cabinet",
         "part": "floor"
-      },
-      "dress": [
-        {
-          "look": "pbr:ore_cabinet",
-          "draw": {
-            "shape": "mesh",
-            "model": "ore_cabinet",
-            "part": "stand_0"
-          }
-        },
-        {
-          "look": "pbr:ore_cabinet",
-          "draw": {
-            "shape": "mesh",
-            "model": "ore_cabinet",
-            "part": "sample_0"
-          }
-        },
-        {
-          "look": "pbr:ore_cabinet",
-          "draw": {
-            "shape": "mesh",
-            "model": "ore_cabinet",
-            "part": "card_0"
-          }
-        },
-        {
-          "look": "pbr:ore_cabinet",
-          "draw": {
-            "shape": "mesh",
-            "model": "ore_cabinet",
-            "part": "stand_1"
-          }
-        },
-        {
-          "look": "pbr:ore_cabinet",
-          "draw": {
-            "shape": "mesh",
-            "model": "ore_cabinet",
-            "part": "sample_1"
-          }
-        },
-        {
-          "look": "pbr:ore_cabinet",
-          "draw": {
-            "shape": "mesh",
-            "model": "ore_cabinet",
-            "part": "card_1"
-          }
-        },
-        {
-          "look": "pbr:ore_cabinet",
-          "draw": {
-            "shape": "mesh",
-            "model": "ore_cabinet",
-            "part": "stand_2"
-          }
-        },
-        {
-          "look": "pbr:ore_cabinet",
-          "draw": {
-            "shape": "mesh",
-            "model": "ore_cabinet",
-            "part": "sample_2"
-          }
-        },
-        {
-          "look": "pbr:ore_cabinet",
-          "draw": {
-            "shape": "mesh",
-            "model": "ore_cabinet",
-            "part": "card_2"
-          }
-        }
-      ]
-    },
-    {
-      "id": "top",
-      "kind": "furniture_frame",
-      "role": "top",
-      "size": [
-        1.08,
-        0.052,
-        1.08
-      ],
-      "at": [
-        0.0,
-        1.644,
-        0.0
-      ],
-      "solid": 0.3,
-      "draw": {
-        "shape": "mesh",
-        "model": "ore_cabinet",
-        "part": "top"
-      }
-    },
-    {
-      "id": "cornice",
-      "kind": "furniture_frame",
-      "role": "top",
-      "size": [
-        1.1,
-        0.053,
-        1.1
-      ],
-      "at": [
-        0.0,
-        1.6955,
-        0.0
-      ],
-      "solid": 0.3,
-      "draw": {
-        "shape": "mesh",
-        "model": "ore_cabinet",
-        "part": "cornice"
-      }
-    },
-    {
-      "id": "cap",
-      "kind": "furniture_frame",
-      "role": "top",
-      "size": [
-        1.02,
-        0.063,
-        1.02
-      ],
-      "at": [
-        0.0,
-        1.7515,
-        0.0
-      ],
-      "solid": 0.3,
-      "draw": {
-        "shape": "mesh",
-        "model": "ore_cabinet",
-        "part": "cap"
-      }
-    },
-    {
-      "id": "crown",
-      "kind": "furniture_frame",
-      "role": "top",
-      "size": [
-        0.946,
-        0.05,
-        0.946
-      ],
-      "at": [
-        0.0,
-        1.805,
-        0.0
-      ],
-      "solid": 0.3,
-      "draw": {
-        "shape": "mesh",
-        "model": "ore_cabinet",
-        "part": "crown"
       }
     },
     {
@@ -250,36 +51,6 @@
         "shape": "mesh",
         "model": "ore_cabinet",
         "part": "post_0"
-      },
-      "dress": [
-        {
-          "look": "pbr:ore_cabinet",
-          "draw": {
-            "shape": "mesh",
-            "model": "ore_cabinet",
-            "part": "pilaster_0"
-          }
-        }
-      ]
-    },
-    {
-      "id": "apron_0",
-      "kind": "post",
-      "role": "panel",
-      "size": [
-        0.357,
-        0.524,
-        0.054
-      ],
-      "at": [
-        0.0,
-        0.368,
-        0.482
-      ],
-      "draw": {
-        "shape": "mesh",
-        "model": "ore_cabinet",
-        "part": "apron_0"
       }
     },
     {
@@ -302,36 +73,6 @@
         "shape": "mesh",
         "model": "ore_cabinet",
         "part": "window_0"
-      },
-      "dress": [
-        {
-          "look": "pbr:ore_cabinet",
-          "draw": {
-            "shape": "mesh",
-            "model": "ore_cabinet",
-            "part": "fillet_0"
-          }
-        }
-      ]
-    },
-    {
-      "id": "frieze_0",
-      "kind": "furniture_frame",
-      "role": "rail",
-      "size": [
-        0.393,
-        0.058,
-        0.012
-      ],
-      "at": [
-        0.0,
-        1.749,
-        0.51
-      ],
-      "draw": {
-        "shape": "mesh",
-        "model": "ore_cabinet",
-        "part": "frieze_0"
       }
     },
     {
@@ -353,37 +94,6 @@
         "shape": "mesh",
         "model": "ore_cabinet",
         "part": "post_1"
-      },
-      "dress": [
-        {
-          "look": "pbr:ore_cabinet",
-          "draw": {
-            "shape": "mesh",
-            "model": "ore_cabinet",
-            "part": "pilaster_1"
-          }
-        }
-      ]
-    },
-    {
-      "id": "apron_1",
-      "kind": "post",
-      "role": "panel",
-      "size": [
-        0.274,
-        0.524,
-        0.274
-      ],
-      "at": [
-        0.3353,
-        0.368,
-        0.3353
-      ],
-      "solid": 0.24,
-      "draw": {
-        "shape": "mesh",
-        "model": "ore_cabinet",
-        "part": "apron_1"
       }
     },
     {
@@ -407,37 +117,6 @@
         "shape": "mesh",
         "model": "ore_cabinet",
         "part": "window_1"
-      },
-      "dress": [
-        {
-          "look": "pbr:ore_cabinet",
-          "draw": {
-            "shape": "mesh",
-            "model": "ore_cabinet",
-            "part": "fillet_1"
-          }
-        }
-      ]
-    },
-    {
-      "id": "frieze_1",
-      "kind": "furniture_frame",
-      "role": "rail",
-      "size": [
-        0.285,
-        0.058,
-        0.285
-      ],
-      "at": [
-        0.3606,
-        1.749,
-        0.3606
-      ],
-      "solid": 0.06,
-      "draw": {
-        "shape": "mesh",
-        "model": "ore_cabinet",
-        "part": "frieze_1"
       }
     },
     {
@@ -458,36 +137,6 @@
         "shape": "mesh",
         "model": "ore_cabinet",
         "part": "post_2"
-      },
-      "dress": [
-        {
-          "look": "pbr:ore_cabinet",
-          "draw": {
-            "shape": "mesh",
-            "model": "ore_cabinet",
-            "part": "pilaster_2"
-          }
-        }
-      ]
-    },
-    {
-      "id": "apron_2",
-      "kind": "post",
-      "role": "panel",
-      "size": [
-        0.054,
-        0.524,
-        0.357
-      ],
-      "at": [
-        0.482,
-        0.368,
-        0.0
-      ],
-      "draw": {
-        "shape": "mesh",
-        "model": "ore_cabinet",
-        "part": "apron_2"
       }
     },
     {
@@ -510,36 +159,6 @@
         "shape": "mesh",
         "model": "ore_cabinet",
         "part": "window_2"
-      },
-      "dress": [
-        {
-          "look": "pbr:ore_cabinet",
-          "draw": {
-            "shape": "mesh",
-            "model": "ore_cabinet",
-            "part": "fillet_2"
-          }
-        }
-      ]
-    },
-    {
-      "id": "frieze_2",
-      "kind": "furniture_frame",
-      "role": "rail",
-      "size": [
-        0.012,
-        0.058,
-        0.393
-      ],
-      "at": [
-        0.51,
-        1.749,
-        0.0
-      ],
-      "draw": {
-        "shape": "mesh",
-        "model": "ore_cabinet",
-        "part": "frieze_2"
       }
     },
     {
@@ -561,37 +180,6 @@
         "shape": "mesh",
         "model": "ore_cabinet",
         "part": "post_3"
-      },
-      "dress": [
-        {
-          "look": "pbr:ore_cabinet",
-          "draw": {
-            "shape": "mesh",
-            "model": "ore_cabinet",
-            "part": "pilaster_3"
-          }
-        }
-      ]
-    },
-    {
-      "id": "apron_3",
-      "kind": "post",
-      "role": "panel",
-      "size": [
-        0.274,
-        0.524,
-        0.274
-      ],
-      "at": [
-        0.3353,
-        0.368,
-        -0.3353
-      ],
-      "solid": 0.24,
-      "draw": {
-        "shape": "mesh",
-        "model": "ore_cabinet",
-        "part": "apron_3"
       }
     },
     {
@@ -615,37 +203,6 @@
         "shape": "mesh",
         "model": "ore_cabinet",
         "part": "window_3"
-      },
-      "dress": [
-        {
-          "look": "pbr:ore_cabinet",
-          "draw": {
-            "shape": "mesh",
-            "model": "ore_cabinet",
-            "part": "fillet_3"
-          }
-        }
-      ]
-    },
-    {
-      "id": "frieze_3",
-      "kind": "furniture_frame",
-      "role": "rail",
-      "size": [
-        0.285,
-        0.058,
-        0.285
-      ],
-      "at": [
-        0.3606,
-        1.749,
-        -0.3606
-      ],
-      "solid": 0.06,
-      "draw": {
-        "shape": "mesh",
-        "model": "ore_cabinet",
-        "part": "frieze_3"
       }
     },
     {
@@ -666,36 +223,6 @@
         "shape": "mesh",
         "model": "ore_cabinet",
         "part": "post_4"
-      },
-      "dress": [
-        {
-          "look": "pbr:ore_cabinet",
-          "draw": {
-            "shape": "mesh",
-            "model": "ore_cabinet",
-            "part": "pilaster_4"
-          }
-        }
-      ]
-    },
-    {
-      "id": "apron_4",
-      "kind": "post",
-      "role": "panel",
-      "size": [
-        0.357,
-        0.524,
-        0.054
-      ],
-      "at": [
-        0.0,
-        0.368,
-        -0.482
-      ],
-      "draw": {
-        "shape": "mesh",
-        "model": "ore_cabinet",
-        "part": "apron_4"
       }
     },
     {
@@ -718,36 +245,6 @@
         "shape": "mesh",
         "model": "ore_cabinet",
         "part": "window_4"
-      },
-      "dress": [
-        {
-          "look": "pbr:ore_cabinet",
-          "draw": {
-            "shape": "mesh",
-            "model": "ore_cabinet",
-            "part": "fillet_4"
-          }
-        }
-      ]
-    },
-    {
-      "id": "frieze_4",
-      "kind": "furniture_frame",
-      "role": "rail",
-      "size": [
-        0.393,
-        0.058,
-        0.012
-      ],
-      "at": [
-        0.0,
-        1.749,
-        -0.51
-      ],
-      "draw": {
-        "shape": "mesh",
-        "model": "ore_cabinet",
-        "part": "frieze_4"
       }
     },
     {
@@ -769,37 +266,6 @@
         "shape": "mesh",
         "model": "ore_cabinet",
         "part": "post_5"
-      },
-      "dress": [
-        {
-          "look": "pbr:ore_cabinet",
-          "draw": {
-            "shape": "mesh",
-            "model": "ore_cabinet",
-            "part": "pilaster_5"
-          }
-        }
-      ]
-    },
-    {
-      "id": "apron_5",
-      "kind": "post",
-      "role": "panel",
-      "size": [
-        0.274,
-        0.524,
-        0.274
-      ],
-      "at": [
-        -0.3353,
-        0.368,
-        -0.3353
-      ],
-      "solid": 0.24,
-      "draw": {
-        "shape": "mesh",
-        "model": "ore_cabinet",
-        "part": "apron_5"
       }
     },
     {
@@ -823,37 +289,6 @@
         "shape": "mesh",
         "model": "ore_cabinet",
         "part": "window_5"
-      },
-      "dress": [
-        {
-          "look": "pbr:ore_cabinet",
-          "draw": {
-            "shape": "mesh",
-            "model": "ore_cabinet",
-            "part": "fillet_5"
-          }
-        }
-      ]
-    },
-    {
-      "id": "frieze_5",
-      "kind": "furniture_frame",
-      "role": "rail",
-      "size": [
-        0.285,
-        0.058,
-        0.285
-      ],
-      "at": [
-        -0.3606,
-        1.749,
-        -0.3606
-      ],
-      "solid": 0.06,
-      "draw": {
-        "shape": "mesh",
-        "model": "ore_cabinet",
-        "part": "frieze_5"
       }
     },
     {
@@ -874,36 +309,6 @@
         "shape": "mesh",
         "model": "ore_cabinet",
         "part": "post_6"
-      },
-      "dress": [
-        {
-          "look": "pbr:ore_cabinet",
-          "draw": {
-            "shape": "mesh",
-            "model": "ore_cabinet",
-            "part": "pilaster_6"
-          }
-        }
-      ]
-    },
-    {
-      "id": "apron_6",
-      "kind": "post",
-      "role": "panel",
-      "size": [
-        0.054,
-        0.524,
-        0.357
-      ],
-      "at": [
-        -0.482,
-        0.368,
-        0.0
-      ],
-      "draw": {
-        "shape": "mesh",
-        "model": "ore_cabinet",
-        "part": "apron_6"
       }
     },
     {
@@ -926,36 +331,6 @@
         "shape": "mesh",
         "model": "ore_cabinet",
         "part": "window_6"
-      },
-      "dress": [
-        {
-          "look": "pbr:ore_cabinet",
-          "draw": {
-            "shape": "mesh",
-            "model": "ore_cabinet",
-            "part": "fillet_6"
-          }
-        }
-      ]
-    },
-    {
-      "id": "frieze_6",
-      "kind": "furniture_frame",
-      "role": "rail",
-      "size": [
-        0.012,
-        0.058,
-        0.393
-      ],
-      "at": [
-        -0.51,
-        1.749,
-        0.0
-      ],
-      "draw": {
-        "shape": "mesh",
-        "model": "ore_cabinet",
-        "part": "frieze_6"
       }
     },
     {
@@ -977,37 +352,6 @@
         "shape": "mesh",
         "model": "ore_cabinet",
         "part": "post_7"
-      },
-      "dress": [
-        {
-          "look": "pbr:ore_cabinet",
-          "draw": {
-            "shape": "mesh",
-            "model": "ore_cabinet",
-            "part": "pilaster_7"
-          }
-        }
-      ]
-    },
-    {
-      "id": "apron_7",
-      "kind": "post",
-      "role": "panel",
-      "size": [
-        0.274,
-        0.524,
-        0.274
-      ],
-      "at": [
-        -0.3353,
-        0.368,
-        0.3353
-      ],
-      "solid": 0.24,
-      "draw": {
-        "shape": "mesh",
-        "model": "ore_cabinet",
-        "part": "apron_7"
       }
     },
     {
@@ -1031,37 +375,48 @@
         "shape": "mesh",
         "model": "ore_cabinet",
         "part": "window_7"
-      },
-      "dress": [
-        {
-          "look": "pbr:ore_cabinet",
-          "draw": {
-            "shape": "mesh",
-            "model": "ore_cabinet",
-            "part": "fillet_7"
-          }
-        }
-      ]
+      }
     },
     {
-      "id": "frieze_7",
-      "kind": "furniture_frame",
-      "role": "rail",
+      "id": "foot",
+      "kind": "post",
+      "role": "base",
       "size": [
-        0.285,
-        0.058,
-        0.285
+        1.078,
+        0.63,
+        1.078
       ],
       "at": [
-        -0.3606,
-        1.749,
-        0.3606
+        0.0,
+        0.315,
+        0.0
       ],
-      "solid": 0.06,
+      "solid": 0.25,
       "draw": {
         "shape": "mesh",
         "model": "ore_cabinet",
-        "part": "frieze_7"
+        "part": "foot"
+      }
+    },
+    {
+      "id": "crown_top",
+      "kind": "furniture_top",
+      "role": "top",
+      "size": [
+        1.1,
+        0.212,
+        1.1
+      ],
+      "at": [
+        0.0,
+        1.724,
+        0.0
+      ],
+      "solid": 0.3,
+      "draw": {
+        "shape": "mesh",
+        "model": "ore_cabinet",
+        "part": "crown_top"
       }
     }
   ]

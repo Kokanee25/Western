@@ -5,19 +5,12 @@
   "in_game": true,
   "fixture": true,
   "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
   "model": "glb:inkstand",
   "looks": {
-    "stand": "pbr:inkstand",
+    "body": "pbr:inkstand",
     "well_1": "glass:flint",
-    "ink_1": "pbr:inkstand",
-    "cap_1": "pbr:inkstand",
-    "rest_1": "pbr:inkstand",
-    "well_3": "glass:flint",
-    "ink_3": "pbr:inkstand",
-    "cap_3": "pbr:inkstand",
-    "rest_3": "pbr:inkstand",
-    "holder": "pbr:inkstand",
-    "nib": "pbr:inkstand"
+    "well_3": "glass:flint"
   },
   "size": [
     0.175,
@@ -44,15 +37,7 @@
   ],
   "whole": [
     [
-      "stand",
-      "ink_1",
-      "cap_1",
-      "rest_1",
-      "ink_3",
-      "cap_3",
-      "rest_3",
-      "holder",
-      "nib"
+      "body"
     ]
   ],
   "shards": 5,

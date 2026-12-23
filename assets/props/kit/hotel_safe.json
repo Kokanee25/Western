@@ -1,10 +1,11 @@
 {
-  "_doc": "The office's iron safe, 26 1/2 in wide and 38 in high on casters, painted black with a gilt line: the money and the guests' valuables. A shell of iron plate, its door on outside pins with a dial and a lever, two shelves and a drawer inside. Iron: it's knocked and thrown, not cracked. Shut (its door doesn't open yet). Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day11), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "_doc": "The office's iron safe, 26 1/2 in wide and 38 in high on casters, painted black with a gilt line: the money and the guests' valuables. Shut (its door doesn't open yet). Iron: knocked and thrown, not cracked. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day11), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
   "id": "hotel_safe",
   "kind": "members",
   "in_game": true,
   "fixture": true,
   "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
   "wood": "iron",
   "look": "pbr:hotel_safe",
   "drawn_bounds": true,
@@ -12,155 +13,25 @@
   "blow_wood_share": 0.5,
   "members": [
     {
-      "id": "shell",
-      "kind": "furniture_frame",
+      "id": "body",
+      "kind": "post",
       "role": "base",
       "size": [
         0.673,
-        0.8675,
-        0.622
+        0.9649,
+        0.6715
       ],
       "at": [
         0.0,
-        0.4953,
-        -0.025
+        0.4825,
+        -0.0008
       ],
       "solid": 0.05,
       "draw": {
         "shape": "mesh",
         "model": "hotel_safe",
-        "part": "shell"
-      },
-      "dress": [
-        {
-          "look": "pbr:hotel_safe",
-          "draw": {
-            "shape": "mesh",
-            "model": "hotel_safe",
-            "part": "shelf_1"
-          }
-        },
-        {
-          "look": "pbr:hotel_safe",
-          "draw": {
-            "shape": "mesh",
-            "model": "hotel_safe",
-            "part": "shelf_2"
-          }
-        },
-        {
-          "look": "pbr:hotel_safe",
-          "draw": {
-            "shape": "mesh",
-            "model": "hotel_safe",
-            "part": "drawer"
-          }
-        },
-        {
-          "look": "pbr:hotel_safe",
-          "draw": {
-            "shape": "mesh",
-            "model": "hotel_safe",
-            "part": "pull"
-          }
-        }
-      ]
-    },
-    {
-      "id": "cap",
-      "kind": "furniture_top",
-      "role": "top",
-      "size": [
-        0.673,
-        0.036,
-        0.623
-      ],
-      "at": [
-        0.0,
-        0.947,
-        -0.025
-      ],
-      "draw": {
-        "shape": "mesh",
-        "model": "hotel_safe",
-        "part": "cap"
+        "part": "body"
       }
-    },
-    {
-      "id": "casters",
-      "kind": "post",
-      "role": "leg",
-      "size": [
-        0.595,
-        0.0935,
-        0.493
-      ],
-      "at": [
-        0.0,
-        0.0468,
-        -0.022
-      ],
-      "solid": 0.05,
-      "draw": {
-        "shape": "mesh",
-        "model": "hotel_safe",
-        "part": "casters"
-      }
-    },
-    {
-      "id": "door",
-      "kind": "furniture_top",
-      "role": "panel",
-      "size": [
-        0.531,
-        0.67,
-        0.1035
-      ],
-      "at": [
-        0.0,
-        0.483,
-        0.2283
-      ],
-      "solid": 0.45,
-      "draw": {
-        "shape": "mesh",
-        "model": "hotel_safe",
-        "part": "door"
-      },
-      "dress": [
-        {
-          "look": "pbr:hotel_safe",
-          "draw": {
-            "shape": "mesh",
-            "model": "hotel_safe",
-            "part": "hinge_pins"
-          }
-        },
-        {
-          "look": "pbr:hotel_safe",
-          "draw": {
-            "shape": "mesh",
-            "model": "hotel_safe",
-            "part": "hinge_leaves"
-          }
-        },
-        {
-          "look": "pbr:hotel_safe",
-          "draw": {
-            "shape": "mesh",
-            "model": "hotel_safe",
-            "part": "dial"
-          }
-        },
-        {
-          "look": "pbr:hotel_safe",
-          "draw": {
-            "shape": "mesh",
-            "model": "hotel_safe",
-            "part": "lever"
-          }
-        }
-      ]
     }
   ]
 }

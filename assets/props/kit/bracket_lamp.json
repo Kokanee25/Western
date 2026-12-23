@@ -5,15 +5,10 @@
   "in_game": true,
   "fixture": true,
   "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "dressing",
   "model": "glb:bracket_lamp",
   "looks": {
-    "plate": "pbr:bracket_lamp",
-    "arm": "pbr:bracket_lamp",
-    "reflector": "pbr:bracket_lamp",
-    "basket": "pbr:bracket_lamp",
-    "font": "pbr:bracket_lamp",
-    "burner": "pbr:bracket_lamp",
-    "wick": "pbr:bracket_lamp",
+    "body": "pbr:bracket_lamp",
     "chimney": "prop:chimney_glass"
   },
   "size": [
@@ -40,13 +35,7 @@
   ],
   "whole": [
     [
-      "plate",
-      "arm",
-      "reflector",
-      "basket",
-      "font",
-      "burner",
-      "wick"
+      "body"
     ]
   ],
   "shards": 10,

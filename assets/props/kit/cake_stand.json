@@ -5,13 +5,10 @@
   "in_game": true,
   "fixture": true,
   "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
   "model": "glb:cake_stand",
   "looks": {
-    "stem": "pbr:cake_stand",
-    "basket": "pbr:cake_stand",
-    "boss_1": "pbr:cake_stand",
-    "boss_3": "pbr:cake_stand",
-    "handle": "pbr:cake_stand"
+    "body": "pbr:cake_stand"
   },
   "size": [
     0.3563,

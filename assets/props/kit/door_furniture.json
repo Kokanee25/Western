@@ -5,16 +5,10 @@
   "in_game": true,
   "fixture": true,
   "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
   "model": "glb:door_furniture",
   "looks": {
-    "escutcheon": "pbr:door_furniture",
-    "stud_1": "pbr:door_furniture",
-    "stud_3": "pbr:door_furniture",
-    "rose": "pbr:door_furniture",
-    "knob": "pbr:door_furniture",
-    "aperture_1": "pbr:door_furniture",
-    "aperture_2": "pbr:door_furniture",
-    "drop": "pbr:door_furniture"
+    "body": "pbr:door_furniture"
   },
   "size": [
     0.0698,

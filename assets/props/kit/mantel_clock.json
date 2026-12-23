@@ -5,6 +5,7 @@
   "in_game": true,
   "fixture": true,
   "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
   "wood": "stone",
   "look": "pbr:mantel_clock",
   "drawn_bounds": true,
@@ -54,58 +55,18 @@
   },
   "members": [
     {
-      "id": "foot",
-      "kind": "sill",
-      "role": "base",
-      "size": [
-        0.299,
-        0.03,
-        0.13
-      ],
-      "at": [
-        0.0,
-        0.015,
-        -0.006
-      ],
-      "draw": {
-        "shape": "mesh",
-        "model": "mantel_clock",
-        "part": "foot"
-      }
-    },
-    {
-      "id": "step",
+      "id": "body",
       "kind": "post",
       "role": "base",
       "size": [
-        0.277,
-        0.022,
-        0.118
+        0.299,
+        0.254,
+        0.136
       ],
       "at": [
         0.0,
-        0.041,
-        -0.006
-      ],
-      "draw": {
-        "shape": "mesh",
-        "model": "mantel_clock",
-        "part": "step"
-      }
-    },
-    {
-      "id": "body",
-      "kind": "furniture_frame",
-      "role": "panel",
-      "size": [
-        0.23,
-        0.169,
-        0.096
-      ],
-      "at": [
-        0.0,
-        0.133,
-        -0.006
+        0.127,
+        -0.003
       ],
       "solid": 0.5,
       "draw": {
@@ -115,22 +76,6 @@
       },
       "dress": [
         {
-          "look": "pbr:mantel_clock",
-          "draw": {
-            "shape": "mesh",
-            "model": "mantel_clock",
-            "part": "mounts"
-          }
-        },
-        {
-          "look": "pbr:mantel_clock",
-          "draw": {
-            "shape": "mesh",
-            "model": "mantel_clock",
-            "part": "Dial"
-          }
-        },
-        {
           "look": "glass:pane",
           "draw": {
             "shape": "mesh",
@@ -139,46 +84,6 @@
           }
         }
       ]
-    },
-    {
-      "id": "cap",
-      "kind": "furniture_top",
-      "role": "top",
-      "size": [
-        0.254,
-        0.014,
-        0.109
-      ],
-      "at": [
-        0.0,
-        0.221,
-        -0.006
-      ],
-      "draw": {
-        "shape": "mesh",
-        "model": "mantel_clock",
-        "part": "cap"
-      }
-    },
-    {
-      "id": "cornice",
-      "kind": "trim",
-      "role": "top",
-      "size": [
-        0.273,
-        0.026,
-        0.126
-      ],
-      "at": [
-        0.0,
-        0.241,
-        -0.006
-      ],
-      "draw": {
-        "shape": "mesh",
-        "model": "mantel_clock",
-        "part": "cornice"
-      }
     }
   ]
 }

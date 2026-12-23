@@ -5,6 +5,7 @@
   "in_game": true,
   "fixture": true,
   "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "dressing",
   "wood": "canvas",
   "look": "pbr:parlour_rug",
   "drawn_bounds": true,
@@ -12,13 +13,13 @@
   "blow_wood_share": 0.5,
   "members": [
     {
-      "id": "pile",
+      "id": "body",
       "kind": "post",
       "role": "sheet",
       "size": [
-        1.067,
+        1.0679,
         0.01,
-        1.51
+        1.6003
       ],
       "at": [
         0.0,
@@ -28,42 +29,8 @@
       "draw": {
         "shape": "mesh",
         "model": "parlour_rug",
-        "part": "pile"
-      },
-      "dress": [
-        {
-          "look": "pbr:parlour_rug",
-          "draw": {
-            "shape": "mesh",
-            "model": "parlour_rug",
-            "part": "selvage_1"
-          }
-        },
-        {
-          "look": "pbr:parlour_rug",
-          "draw": {
-            "shape": "mesh",
-            "model": "parlour_rug",
-            "part": "fringe_1"
-          }
-        },
-        {
-          "look": "pbr:parlour_rug",
-          "draw": {
-            "shape": "mesh",
-            "model": "parlour_rug",
-            "part": "selvage_3"
-          }
-        },
-        {
-          "look": "pbr:parlour_rug",
-          "draw": {
-            "shape": "mesh",
-            "model": "parlour_rug",
-            "part": "fringe_3"
-          }
-        }
-      ]
+        "part": "body"
+      }
     }
   ]
 }

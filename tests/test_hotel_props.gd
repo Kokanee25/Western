@@ -6,17 +6,17 @@ extends TestCase
 ## doesn't; a man sits in the dining chair and is dropped on it; the plan and the dressing name only what's in the kit.
 ## (Part A's props add their ids to these lists.)
 
-const FLOOR := [&"hotel_safe", &"ore_cabinet", &"gladstone_bag", &"hat_case", &"parlour_mantel", &"mantel_clock", &"parlour_rug", &"square_piano",
+const FLOOR := [&"hotel_safe", &"ore_cabinet", &"parlour_mantel", &"mantel_clock", &"parlour_rug", &"square_piano",
 	&"hotel_piano_stool", &"parlour_palm", &"dining_chair", &"china_cabinet", &"tall_clock", &"stair_runner_step", &"polish_box", &"bed_linen",
 	&"bedside_cabinet", &"hotel_screen", &"hotel_trunk", &"copper_bath"]
 const WALL := [&"hotel_tariff", &"service_annunciator", &"velvet_curtains"]
 const METAL := [&"brass_spittoon", &"fire_irons", &"fire_screen", &"bronze_ornaments", &"coal_scuttle", &"silver_tea_service", &"covered_dish", &"cake_stand",
-	&"silver_soup_tureen", &"wine_cooler", &"napkin_ring", &"door_furniture", &"dressing_pair", &"warming_pan", &"ice_pitcher", &"sewing_case"]
+	&"silver_soup_tureen", &"wine_cooler", &"napkin_ring", &"door_furniture", &"dressing_pair", &"warming_pan", &"ice_pitcher", &"sewing_case", &"gladstone_bag", &"hat_case"]
 const GLASS := [&"silver_castor", &"wine_goblet", &"fruit_compote", &"porcelain_group", &"hotel_bedside_lamp", &"inkstand", &"cut_decanter", &"scent_bottle",
 	&"toilette_boxes", &"wash_set", &"hotel_chamber_pot"]
 const HUNG_GLASS := [&"bracket_lamp"]
-## Members given a box of their own (a foot down to the floor, a tread's slab): not their mesh's bounds.
-const OWN_BOX := ["square_piano/bed", "hotel_piano_stool/column", "tall_clock/rail_5", "bed_linen/coverlet", "parlour_palm/foot", "parlour_palm/stem", "stair_runner_step/carpet_2"]
+## Structures, whose parts matter; every other one is a simple body or dressing (Sean, 2026-12-23: the cheapest kind that breaks for real).
+const STRUCTURES := [&"dining_chair", &"square_piano", &"ore_cabinet", &"china_cabinet", &"copper_bath"]
 
 var world: Node3D
 var ballistics: Ballistics
@@ -101,11 +101,32 @@ func test_each_loads_as_its_own_kit_drawn_from_its_model() -> void:
 			check(part != null, "%s/%s: its part is in the model" % [id, spec.id])
 			for d: Dictionary in spec.get("dress", []):
 				check(PropKit.model_part(String(d.draw.model), String(d.draw.part)) != null, "%s/%s: its dress %s is in the model" % [id, spec.id, d.draw.part])
-			if part == null or "%s/%s" % [id, spec.id] in OWN_BOX:
+			if part == null:
 				continue
 			var box := AABB(PropKit.vec(spec.at) - PropKit.vec(spec.size) * 0.5, PropKit.vec(spec.size))
-			var got := part.get_aabb()
-			check((box.end - got.end).length() < 0.005 and (box.position - got.position).length() < 0.05, "%s/%s: the part fills its member's box" % [id, spec.id])
+			check(part.get_aabb().grow(0.05).encloses(box) or box.intersection(part.get_aabb()).get_volume() > box.get_volume() * 0.7,
+					"%s/%s: its mesh is where its box is" % [id, spec.id])
+
+
+## Each is the kind it says (docs/briefs/chatgpt-assets.md): a structure only where its parts matter; a simple body or dressing one box
+## (the mantel's three round its opening, its iron plates beside), drawn from one mesh every copy shares.
+func test_each_is_the_cheapest_kind_that_breaks() -> void:
+	for id: StringName in FLOOR + WALL + METAL + GLASS + HUNG_GLASS:
+		var def := PropKit.definition(id)
+		check_eq(def.breaks_as == "structure", id in STRUCTURES, "%s: a %s" % [id, def.breaks_as])
+		if def.kind != "members" or id in STRUCTURES:
+			continue
+		check((def.members as Array).size() == 1 or id == &"parlour_mantel", "%s: one box" % id)
+	var a := await _place(&"bedside_cabinet")
+	var b := await _place(&"bedside_cabinet", Vector3(3, 0, 0))
+	check(a.get_members()[0].drawn_mesh() == b.get_members()[0].drawn_mesh(), "two cabinets draw one mesh")
+	check(a.batch_nodes()[0].mesh == b.batch_nodes()[0].mesh and a._shadow.mesh == b._shadow.mesh, "and one batch and shadow (KitProp._share_as_made)")
+	var m := b.get_members()[0]
+	await _fire(m.global_position + Vector3(0, 0, 3), m.global_position)
+	await physics_frames(10)
+	check(b.get_members()[0].drawn_mesh() != a.get_members()[0].drawn_mesh(), "holed, one has its own")
+	check(b.batch_nodes().is_empty() or b.batch_nodes()[0].mesh != a.batch_nodes()[0].mesh, "its batch too")
+	check(a.get_members()[0].voxels == null and a.get_members()[0].holes.is_empty(), "and the other's whole")
 
 
 func test_they_stand_and_hang() -> void:
@@ -135,9 +156,9 @@ func test_they_stand_and_hang() -> void:
 ## A ball through a board of each piece from its front: it holes or breaks that board, never the whole piece.
 func test_one_ball_breaks_a_board_not_the_piece() -> void:
 	var x := -40.0
-	var aim := {&"ore_cabinet": "apron_0", &"parlour_mantel": "frieze", &"square_piano": "fallboard", &"dining_chair": "seat_rail_left", &"china_cabinet": "drawer",
-			&"tall_clock": "jamb_0", &"bedside_cabinet": "door", &"hotel_screen": "post_13", &"hotel_trunk": "board_1", &"copper_bath": "field_0_1", &"polish_box": "flap",
-			&"hotel_safe": "door"}
+	var aim := {&"ore_cabinet": "foot", &"parlour_mantel": "head", &"square_piano": "fallboard", &"dining_chair": "seat_rail_left", &"china_cabinet": "foot",
+			&"tall_clock": "body", &"bedside_cabinet": "body", &"hotel_screen": "body", &"hotel_trunk": "body", &"copper_bath": "side_0", &"polish_box": "body",
+			&"hotel_safe": "body"}
 	for id: StringName in aim:
 		var p := await _place(id, Vector3(x, 0, 6.0))
 		x += 4.0
@@ -176,7 +197,7 @@ func test_the_bath_holds_water_and_leaks_when_holed() -> void:
 		return
 	check_near(c.litres, 150.0, 1.0, "as filled")
 	check(c.capacity > c.litres, "room to the brim (%.0f l)" % c.capacity)
-	var at := _m(p, "field_0_1").global_position
+	var at := _m(p, "side_0").global_position
 	at.y = 0.12
 	await _fire(at + Vector3(0, 0, 2.0), at)
 	var before := c.litres

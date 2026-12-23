@@ -5,11 +5,10 @@
   "in_game": true,
   "fixture": true,
   "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
   "model": "glb:covered_dish",
   "looks": {
-    "platter": "pbr:covered_dish",
-    "cover": "pbr:covered_dish",
-    "handle": "pbr:covered_dish"
+    "body": "pbr:covered_dish"
   },
   "size": [
     0.372,

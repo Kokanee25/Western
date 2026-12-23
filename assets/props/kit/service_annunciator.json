@@ -5,6 +5,7 @@
   "in_game": true,
   "fixture": true,
   "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "dressing",
   "wood": "walnut",
   "look": "pbr:service_annunciator",
   "drawn_bounds": true,
@@ -15,476 +16,47 @@
       [
         -0.2,
         0.15,
-        0.014
+        0.0725
       ],
       [
         0.2,
         0.15,
-        0.014
+        0.0725
       ]
     ]
   },
   "anchor": "wall",
   "members": [
     {
-      "id": "back",
+      "id": "body",
       "kind": "post",
       "role": "panel",
       "size": [
-        0.634,
-        0.607,
-        0.028
-      ],
-      "at": [
-        0.0,
-        -0.006,
-        0.014
-      ],
-      "draw": {
-        "shape": "mesh",
-        "model": "service_annunciator",
-        "part": "back"
-      }
-    },
-    {
-      "id": "face",
-      "kind": "furniture_frame",
-      "role": "panel",
-      "size": [
-        0.578,
-        0.406,
-        0.036
-      ],
-      "at": [
-        0.0,
-        -0.094,
-        0.046
-      ],
-      "draw": {
-        "shape": "mesh",
-        "model": "service_annunciator",
-        "part": "face"
-      },
-      "dress": [
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "number_01"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "flag_01"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "number_02"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "flag_02"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "number_03"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "flag_03"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "number_04"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "flag_04"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "number_05"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "flag_05"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "number_06"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "flag_06"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "number_07"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "flag_07"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "number_08"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "flag_08"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "number_09"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "flag_09"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "number_10"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "flag_10"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "number_11"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "flag_11"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "number_12"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "flag_12"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "number_13"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "flag_13"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "number_14"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "flag_14"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "number_15"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "flag_15"
-          }
-        }
-      ]
-    },
-    {
-      "id": "stile_0",
-      "kind": "furniture_frame",
-      "role": "frame",
-      "size": [
-        0.065,
-        0.603,
-        0.104
-      ],
-      "at": [
-        -0.307,
-        -0.008,
-        0.0605
-      ],
-      "draw": {
-        "shape": "mesh",
-        "model": "service_annunciator",
-        "part": "stile_0"
-      },
-      "dress": [
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "bead_0"
-          }
-        }
-      ]
-    },
-    {
-      "id": "rail_0",
-      "kind": "furniture_frame",
-      "role": "frame",
-      "size": [
         0.729,
-        0.064,
-        0.132
+        0.686,
+        0.145
       ],
       "at": [
         0.0,
-        -0.311,
-        0.066
+        0.0,
+        0.0725
       ],
+      "solid": 0.64,
       "draw": {
         "shape": "mesh",
         "model": "service_annunciator",
-        "part": "rail_0"
+        "part": "body"
       },
       "dress": [
         {
-          "look": "pbr:service_annunciator",
+          "look": "glass:pane",
           "draw": {
             "shape": "mesh",
             "model": "service_annunciator",
-            "part": "catch"
+            "part": "glass"
           }
         }
       ]
-    },
-    {
-      "id": "stile_1",
-      "kind": "furniture_frame",
-      "role": "frame",
-      "size": [
-        0.065,
-        0.603,
-        0.104
-      ],
-      "at": [
-        0.307,
-        -0.008,
-        0.0605
-      ],
-      "draw": {
-        "shape": "mesh",
-        "model": "service_annunciator",
-        "part": "stile_1"
-      },
-      "dress": [
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "bead_1"
-          }
-        }
-      ]
-    },
-    {
-      "id": "rail_1",
-      "kind": "furniture_frame",
-      "role": "frame",
-      "size": [
-        0.729,
-        0.064,
-        0.132
-      ],
-      "at": [
-        0.0,
-        0.311,
-        0.066
-      ],
-      "draw": {
-        "shape": "mesh",
-        "model": "service_annunciator",
-        "part": "rail_1"
-      }
-    },
-    {
-      "id": "head",
-      "kind": "post",
-      "role": "top",
-      "size": [
-        0.555,
-        0.19,
-        0.062
-      ],
-      "at": [
-        0.0,
-        0.187,
-        0.054
-      ],
-      "draw": {
-        "shape": "mesh",
-        "model": "service_annunciator",
-        "part": "head"
-      },
-      "dress": [
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "gong"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "hammer"
-          }
-        },
-        {
-          "look": "pbr:service_annunciator",
-          "draw": {
-            "shape": "mesh",
-            "model": "service_annunciator",
-            "part": "lintel"
-          }
-        }
-      ]
-    },
-    {
-      "id": "glass",
-      "kind": "glass",
-      "role": "glass",
-      "size": [
-        0.558,
-        0.372,
-        0.005
-      ],
-      "at": [
-        0.0,
-        -0.097,
-        0.096
-      ],
-      "wood": "glass",
-      "look": "glass:pane",
-      "draw": {
-        "shape": "mesh",
-        "model": "service_annunciator",
-        "part": "glass"
-      }
     }
   ]
 }

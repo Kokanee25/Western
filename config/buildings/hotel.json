@@ -4031,12 +4031,13 @@
 			"at": [
 				2.0,
 				0.75,
-				7.6
+				6.95
 			],
 			"look": [
 				2.0,
 				8.4
-			]
+			],
+			"prop": "stool"
 		},
 		{
 			"id": "parlour_window",
@@ -5925,6 +5926,445 @@
 					],
 					"facing": 90,
 					"use": "a lodger's trunk"
+				}
+			],
+			"extras": [
+				{
+					"id": "iron_safe",
+					"kit": "hotel_safe",
+					"at": [
+						15.15,
+						0,
+						0.52
+					],
+					"facing": 0,
+					"use": "the house's money and the guests' valuables"
+				},
+				{
+					"id": "tariff",
+					"kit": "hotel_tariff",
+					"at": [
+						17.61,
+						1.7,
+						5.3
+					],
+					"facing": 270,
+					"use": "the rates and rules every guest reads"
+				},
+				{
+					"id": "annunciator",
+					"kit": "service_annunciator",
+					"at": [
+						17.2,
+						1.7,
+						3.08
+					],
+					"facing": 0,
+					"use": "the rooms' bell pulls: which room wants the maid"
+				},
+				{
+					"id": "ore_case",
+					"kit": "ore_cabinet",
+					"at": [
+						11.5,
+						0,
+						6.4
+					],
+					"facing": 0,
+					"use": "the Baron's advertisement: ore from the district's mines"
+				},
+				{
+					"id": "bag",
+					"kit": "gladstone_bag",
+					"at": [
+						9.5,
+						0,
+						5.4
+					],
+					"facing": 90,
+					"use": "a guest's luggage waiting for the boy"
+				},
+				{
+					"id": "hat_case",
+					"kit": "hat_case",
+					"at": [
+						9.5,
+						0,
+						7.42
+					],
+					"facing": 90,
+					"use": "with the bag"
+				},
+				{
+					"id": "spittoon_0",
+					"kit": "brass_spittoon",
+					"at": [
+						10.2,
+						0,
+						7.3
+					],
+					"facing": 0,
+					"use": "for the chewers"
+				},
+				{
+					"id": "spittoon_1",
+					"kit": "brass_spittoon",
+					"at": [
+						14.4,
+						0,
+						5.75
+					],
+					"facing": 0,
+					"use": "for the chewers"
+				},
+				{
+					"id": "spittoon_2",
+					"kit": "brass_spittoon",
+					"at": [
+						10.2,
+						0,
+						1.2
+					],
+					"facing": 0,
+					"use": "for the chewers"
+				},
+				{
+					"id": "mantel",
+					"kit": "parlour_mantel",
+					"at": [
+						0.1,
+						0,
+						5.6
+					],
+					"facing": 90,
+					"use": "the room's centre: shut for the summer behind its iron front"
+				},
+				{
+					"id": "mantel_clock",
+					"kit": "mantel_clock",
+					"at": [
+						0.27,
+						1.193,
+						5.6
+					],
+					"facing": 90,
+					"use": "the time, for the ladies"
+				},
+				{
+					"id": "bronze_0",
+					"kit": "bronze_ornaments",
+					"at": [
+						0.26,
+						1.193,
+						5.0
+					],
+					"facing": 90,
+					"use": "the pair on the mantel"
+				},
+				{
+					"id": "bronze_1",
+					"kit": "bronze_ornaments",
+					"at": [
+						0.26,
+						1.193,
+						6.2
+					],
+					"facing": 90,
+					"use": "the pair on the mantel"
+				},
+				{
+					"id": "fire_screen",
+					"kit": "fire_screen",
+					"at": [
+						0.62,
+						0.02,
+						5.6
+					],
+					"facing": 90,
+					"use": "hides the summer front"
+				},
+				{
+					"id": "fire_irons",
+					"kit": "fire_irons",
+					"at": [
+						0.42,
+						0,
+						6.6
+					],
+					"facing": 90,
+					"use": "for the winter's fire"
+				},
+				{
+					"id": "scuttle",
+					"kit": "coal_scuttle",
+					"at": [
+						0.5,
+						0,
+						4.5
+					],
+					"facing": 90,
+					"use": "the coal, half full since April"
+				},
+				{
+					"id": "hearth_rug",
+					"kit": "parlour_rug",
+					"at": [
+						1.4,
+						0,
+						5.6
+					],
+					"facing": 0,
+					"use": "before the mantel"
+				},
+				{
+					"id": "piano",
+					"kit": "square_piano",
+					"at": [
+						2.0,
+						0,
+						7.91
+					],
+					"facing": 180,
+					"use": "the parlour's piano: a big old square one, freighted in second-hand"
+				},
+				{
+					"id": "stool",
+					"kit": "hotel_piano_stool",
+					"at": [
+						2.0,
+						0,
+						6.99
+					],
+					"facing": 0,
+					"use": "its stool"
+				},
+				{
+					"id": "palm",
+					"kit": "parlour_palm",
+					"at": [
+						8.35,
+						0,
+						0.85
+					],
+					"facing": 0,
+					"use": "the parlour's palm"
+				},
+				{
+					"id": "china",
+					"kit": "china_cabinet",
+					"at": [
+						9.48,
+						0,
+						13.9
+					],
+					"facing": 270,
+					"use": "the good china, locked"
+				},
+				{
+					"id": "china_0_0",
+					"kit": "porcelain_group",
+					"at": [
+						9.5,
+						0.8385,
+						13.69
+					],
+					"facing": 270,
+					"use": "the good china itself"
+				},
+				{
+					"id": "china_0_1",
+					"kit": "porcelain_group",
+					"at": [
+						9.5,
+						0.8385,
+						14.11
+					],
+					"facing": 270,
+					"use": "the good china itself"
+				},
+				{
+					"id": "china_1_0",
+					"kit": "porcelain_group",
+					"at": [
+						9.5,
+						1.1165,
+						13.69
+					],
+					"facing": 270,
+					"use": "the good china itself"
+				},
+				{
+					"id": "china_1_1",
+					"kit": "porcelain_group",
+					"at": [
+						9.5,
+						1.1165,
+						14.11
+					],
+					"facing": 270,
+					"use": "the good china itself"
+				},
+				{
+					"id": "china_2_0",
+					"kit": "porcelain_group",
+					"at": [
+						9.5,
+						1.3945,
+						13.69
+					],
+					"facing": 270,
+					"use": "the good china itself"
+				},
+				{
+					"id": "china_2_1",
+					"kit": "porcelain_group",
+					"at": [
+						9.5,
+						1.3945,
+						14.11
+					],
+					"facing": 270,
+					"use": "the good china itself"
+				},
+				{
+					"id": "tall_clock",
+					"kit": "tall_clock",
+					"at": [
+						9.96,
+						0,
+						11.1
+					],
+					"facing": 90,
+					"use": "strikes the hours for the whole house"
+				},
+				{
+					"id": "runner",
+					"kit": "stair_runner_step",
+					"at": [
+						13.41,
+						0.187,
+						8.91
+					],
+					"facing": 180,
+					"use": "the grand stair's red runner (CANON H13), a step at a time so each goes with its tread",
+					"row": {
+						"kits": [
+							"stair_runner_step"
+						],
+						"count": 12,
+						"step": [
+							0,
+							0.187,
+							0.25
+						]
+					}
+				},
+				{
+					"id": "curtains",
+					"kit": "velvet_curtains",
+					"at": [
+						13.41,
+						5.625,
+						0.1
+					],
+					"facing": 0,
+					"use": "the Baron's window onto the gallery"
+				},
+				{
+					"id": "bedside_0",
+					"kit": "bedside_cabinet",
+					"at": [
+						8.7,
+						4.115,
+						5.8
+					],
+					"facing": 180,
+					"use": "one each side of the bed"
+				},
+				{
+					"id": "bedside_1",
+					"kit": "bedside_cabinet",
+					"at": [
+						10.7,
+						4.115,
+						5.8
+					],
+					"facing": 180,
+					"use": "one each side of the bed"
+				},
+				{
+					"id": "bed_lamp_0",
+					"kit": "hotel_bedside_lamp",
+					"at": [
+						8.7,
+						4.975,
+						5.8
+					],
+					"facing": 180,
+					"use": "the bedside light (its flame the room's own source, #2132)",
+					"light": 0.285,
+					"lit": [
+						19,
+						23
+					],
+					"energy": 0.8,
+					"reach": 4.0,
+					"shadows": false
+				},
+				{
+					"id": "bed_lamp_1",
+					"kit": "hotel_bedside_lamp",
+					"at": [
+						10.7,
+						4.975,
+						5.8
+					],
+					"facing": 180,
+					"use": "the bedside light (its flame the room's own source, #2132)"
+				},
+				{
+					"id": "screen",
+					"kit": "hotel_screen",
+					"at": [
+						8.95,
+						4.115,
+						1.25
+					],
+					"facing": 0,
+					"use": "to dress behind"
+				},
+				{
+					"id": "trunk_4",
+					"kit": "hotel_trunk",
+					"at": [
+						5.2,
+						4.115,
+						3.0
+					],
+					"facing": 180,
+					"use": "a rich guest's trunk"
+				},
+				{
+					"id": "tub",
+					"kit": "copper_bath",
+					"at": [
+						11.75,
+						4.115,
+						19.28
+					],
+					"facing": 0,
+					"use": "the hot baths"
+				},
+				{
+					"id": "polish",
+					"kit": "polish_box",
+					"at": [
+						12.45,
+						0,
+						21.5
+					],
+					"facing": 270,
+					"use": "the boots are blacked here before breakfast"
 				}
 			]
 		}

@@ -146,10 +146,13 @@ func build() -> void:
 		for look: String in looks:
 			var layer := MeshInstance3D.new()
 			layer.name = "Dress%d" % mi.get_child_count()
-			var st := SurfaceTool.new()
-			for mesh: Mesh in looks[look]:
-				st.append_from(mesh, 0, Transform3D.IDENTITY)
-			layer.mesh = st.commit()
+			if (looks[look] as Array).size() == 1:
+				layer.mesh = looks[look][0]  # (a modelled part's is every copy's: PropKit.draw_mesh)
+			else:
+				var st := SurfaceTool.new()
+				for mesh: Mesh in looks[look]:
+					st.append_from(mesh, 0, Transform3D.IDENTITY)
+				layer.mesh = st.commit()
 			# A "wood:" look's first strip for every layer, as dress_member gives members: one batch a look.
 			layer.material_override = PropKit.material(look, 0 if look.begins_with("wood:") else hash(m.member_id))
 			# In the member's own space: a library board's mesh is drawn in its board's frame (#805:
@@ -479,6 +482,8 @@ var _prop_batch: PropBatch
 
 
 func _join_batch() -> void:
+	if _modelled:
+		return  # (its meshes are every copy's, _share_as_made: the renderer draws them as instances, a cell's would be a copy each)
 	if _prop_batch == null or not is_instance_valid(_prop_batch):
 		_prop_batch = PropBatch.for_prop(self)
 	if _prop_batch:
@@ -508,6 +513,65 @@ func show_fire(m: StructureMember, char_amount: float, glow: float) -> void:
 func rebuild() -> void:
 	_leave_batch()
 	super.rebuild()
+	_share_as_made()
+
+
+## A prop drawn from a model (its members' draws "mesh"): its batches, dress and shadow as it's made are the same for every copy, so
+## they're one set of meshes and arrays between them (#2178: a chair of a model kept 0.6 MB of its own). Nothing changes one in
+## place: a member hit, burnt or broken has its batch made again (Structure._apply_batch), that copy's own.
+static var _as_made := {}  # kit id -> [batches' [mesh, arrays], dress meshes, the shadow's]
+var _modelled := false
+
+
+func _share_as_made() -> void:
+	var boards := 0  # (a "prop:" plate beside the model is the same on every copy; a board's grain isn't)
+	_modelled = false
+	for m in _order:
+		var spec: Dictionary = m.get_meta(&"kit", {})
+		if (spec.get("draw", {}) as Dictionary).get("shape", "") == "mesh":
+			_modelled = true
+		elif not String(spec.get("look", "")).begins_with("prop:"):
+			boards += 1
+	_modelled = _modelled and boards == 0
+	if not _modelled:
+		return
+	var mine := [[], [], _shadow.mesh if _shadow else null]
+	for key: Array in _batches:
+		mine[0].append([(_batches[key] as MeshInstance3D).mesh, _batch_arrays.get(key)])
+	for mat: Variant in _dress:
+		mine[1].append((_dress[mat] as MeshInstance3D).mesh)
+	var kept: Array = _as_made.get_or_add(kit_id, mine)
+	if is_same(kept, mine) or not _same_meshes(kept, mine):
+		return  # (the first, or one built otherwise: it keeps its own)
+	var i := 0
+	for key: Array in _batches:
+		(_batches[key] as MeshInstance3D).mesh = kept[0][i][0]
+		if _batch_arrays.has(key):
+			_batch_arrays[key] = kept[0][i][1]
+		i += 1
+	i = 0
+	for mat: Variant in _dress:
+		(_dress[mat] as MeshInstance3D).mesh = kept[1][i]
+		i += 1
+	if _shadow:
+		_shadow.mesh = kept[2]
+
+
+## Two sets of `_as_made` alike: as many meshes, each the same length and box.
+static func _same_meshes(a: Array, b: Array) -> bool:
+	if a[0].size() != b[0].size() or a[1].size() != b[1].size():
+		return false
+	var pairs := [[a[2], b[2]]]
+	for i in a[0].size():
+		pairs.append([a[0][i][0], b[0][i][0]])
+	for i in a[1].size():
+		pairs.append([a[1][i], b[1][i]])
+	return pairs.all(func(p: Array) -> bool:
+			var x := p[0] as ArrayMesh
+			var y := p[1] as ArrayMesh
+			if x == null or y == null:
+				return x == y
+			return x.surface_get_array_len(0) == y.surface_get_array_len(0) and x.get_aabb().is_equal_approx(y.get_aabb()))
 
 
 func _notification(what: int) -> void:

@@ -568,7 +568,7 @@ spec["use_points"] = [
     P("register", "stand", "anyone", 15.6, FLOOR, 5.0, 15.6, 3.6, _doc="a guest at the desk"),
     P("lobby_settee", "sit", "anyone", 10.0, FLOOR, 2.0, 12.5, 4.0),
     P("office_desk", "work", "landlady", 16.6, FLOOR, 1.4, 16.6, 0.4),
-    P("parlour_piano", "sit", "anyone", 2.0, FLOOR, 7.6, 2.0, 8.4),
+    P("parlour_piano", "sit", "anyone", 2.0, FLOOR, 6.95, 2.0, 8.4, prop="stool"),  # (on its stool: the square piano is 1.2 m deep, #2178)
     P("parlour_window", "watch", "anyone", 5.94, FLOOR, 0.7, 5.94, -8.0),
     P("dining_1", "eat", "anyone", 4.0, FLOOR, 11.0, 4.0, 12.0),
     P("dining_2", "eat", "anyone", 11.0, FLOOR, 13.0, 11.0, 12.0),

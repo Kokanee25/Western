@@ -5,25 +5,11 @@
   "in_game": true,
   "fixture": true,
   "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
   "model": "glb:fruit_compote",
   "looks": {
     "dish": "glass:flint",
-    "fruit_0": "pbr:fruit_compote",
-    "stem_0": "pbr:fruit_compote",
-    "fruit_1": "pbr:fruit_compote",
-    "stem_1": "pbr:fruit_compote",
-    "fruit_2": "pbr:fruit_compote",
-    "stem_2": "pbr:fruit_compote",
-    "fruit_3": "pbr:fruit_compote",
-    "stem_3": "pbr:fruit_compote",
-    "fruit_4": "pbr:fruit_compote",
-    "stem_4": "pbr:fruit_compote",
-    "fruit_5": "pbr:fruit_compote",
-    "stem_5": "pbr:fruit_compote",
-    "leaf_5": "pbr:fruit_compote",
-    "fruit_6": "pbr:fruit_compote",
-    "stem_6": "pbr:fruit_compote",
-    "leaf_6": "pbr:fruit_compote"
+    "body": "pbr:fruit_compote"
   },
   "size": [
     0.219,
@@ -37,22 +23,7 @@
   ],
   "whole": [
     [
-      "fruit_0",
-      "stem_0",
-      "fruit_1",
-      "stem_1",
-      "fruit_2",
-      "stem_2",
-      "fruit_3",
-      "stem_3",
-      "fruit_4",
-      "stem_4",
-      "fruit_5",
-      "stem_5",
-      "leaf_5",
-      "fruit_6",
-      "stem_6",
-      "leaf_6"
+      "body"
     ]
   ],
   "shards": 9,

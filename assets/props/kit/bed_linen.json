@@ -5,6 +5,7 @@
   "in_game": true,
   "fixture": true,
   "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "dressing",
   "wood": "canvas",
   "look": "pbr:bed_linen",
   "drawn_bounds": true,
@@ -12,97 +13,24 @@
   "blow_wood_share": 0.5,
   "members": [
     {
-      "id": "coverlet",
+      "id": "body",
       "kind": "post",
       "role": "sheet",
       "size": [
         1.33,
-        0.03,
-        1.37
+        0.12,
+        1.75
       ],
       "at": [
         0,
-        0.015,
-        0.2135
+        0.06,
+        0
       ],
       "solid": 0.3,
       "draw": {
         "shape": "mesh",
         "model": "bed_linen",
-        "part": "coverlet"
-      },
-      "dress": [
-        {
-          "look": "pbr:bed_linen",
-          "draw": {
-            "shape": "mesh",
-            "model": "bed_linen",
-            "part": "turnback"
-          }
-        }
-      ]
-    },
-    {
-      "id": "pillow_0",
-      "kind": "post",
-      "role": "top",
-      "size": [
-        0.6274,
-        0.163,
-        0.4232
-      ],
-      "at": [
-        -0.3143,
-        0.0815,
-        -0.6874
-      ],
-      "solid": 0.5,
-      "draw": {
-        "shape": "mesh",
-        "model": "bed_linen",
-        "part": "pillow_0"
-      }
-    },
-    {
-      "id": "pillow_1",
-      "kind": "post",
-      "role": "top",
-      "size": [
-        0.6274,
-        0.163,
-        0.4232
-      ],
-      "at": [
-        0.3146,
-        0.0815,
-        -0.6715
-      ],
-      "solid": 0.5,
-      "draw": {
-        "shape": "mesh",
-        "model": "bed_linen",
-        "part": "pillow_1"
-      }
-    },
-    {
-      "id": "throw",
-      "kind": "furniture_frame",
-      "role": "top",
-      "size": [
-        1.2802,
-        0.095,
-        0.4411
-      ],
-      "at": [
-        0.0001,
-        0.0655,
-        0.6158
-      ],
-      "solid": 0.3,
-      "draw": {
-        "shape": "mesh",
-        "model": "bed_linen",
-        "part": "throw"
+        "part": "body"
       }
     }
   ]

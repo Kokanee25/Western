@@ -5,6 +5,7 @@
   "in_game": true,
   "fixture": true,
   "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "structure",
   "wood": "walnut",
   "look": "pbr:dining_chair",
   "drawn_bounds": true,
@@ -312,17 +313,7 @@
         "shape": "mesh",
         "model": "dining_chair",
         "part": "seat"
-      },
-      "dress": [
-        {
-          "look": "pbr:dining_chair",
-          "draw": {
-            "shape": "mesh",
-            "model": "dining_chair",
-            "part": "tacks"
-          }
-        }
-      ]
+      }
     }
   ]
 }

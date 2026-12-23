@@ -5,11 +5,10 @@
   "in_game": true,
   "fixture": true,
   "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "dressing",
   "model": "glb:bronze_ornaments",
   "looks": {
-    "pedestal": "pbr:bronze_ornaments",
-    "inlay": "pbr:bronze_ornaments",
-    "cup": "pbr:bronze_ornaments"
+    "body": "pbr:bronze_ornaments"
   },
   "size": [
     0.1898,

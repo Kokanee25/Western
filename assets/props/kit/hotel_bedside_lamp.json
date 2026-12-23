@@ -5,14 +5,11 @@
   "in_game": true,
   "fixture": true,
   "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
   "model": "glb:hotel_bedside_lamp",
   "looks": {
-    "foot": "pbr:hotel_bedside_lamp",
-    "standard": "pbr:hotel_bedside_lamp",
+    "body": "pbr:hotel_bedside_lamp",
     "font": "pbr:hotel_bedside_lamp",
-    "collar": "pbr:hotel_bedside_lamp",
-    "burner": "pbr:hotel_bedside_lamp",
-    "wick": "pbr:hotel_bedside_lamp",
     "chimney": "prop:chimney_glass"
   },
   "size": [
@@ -28,11 +25,7 @@
   ],
   "whole": [
     [
-      "foot",
-      "standard",
-      "collar",
-      "burner",
-      "wick"
+      "body"
     ]
   ],
   "shards": 10,
