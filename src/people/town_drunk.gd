@@ -426,6 +426,7 @@ func _lead_step(m: HumanBody, p: Player, delta: float) -> void:
 
 func _let_go(by: Player = null) -> void:
 	led = false
+	TownLaw.walk_over(folk.folk_man(ID))
 	folk.state[ID] = &"in"
 	folk._due[ID] = true  # back to his day, walking
 	answer(&"let_go", by)
@@ -433,6 +434,7 @@ func _let_go(by: Player = null) -> void:
 
 func _in_jail(m: HumanBody, p: Player) -> void:
 	led = false
+	TownLaw.walk_over(m)
 	answer(&"jail", p)
 	did(&"jailed_him")
 	if folk.regard != null:

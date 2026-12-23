@@ -28,6 +28,9 @@ extends Node
 const CFG_PATH := "res://src/try/brawl/brawl.json"
 const LINES_PATH := "res://src/try/brawl/lines.json"
 
+## The fight's key hint (the keyboard's names, as the game's other hints).
+const HINT := "Left click: jab, hold: haymaker · Right click: left hand · Both: grab · Ctrl: cover"
+
 static var _cfg := {}
 static var _lines := {}
 
@@ -133,6 +136,11 @@ func one_hand() -> bool:
 
 
 ## Winding a haymaker (a man who won't fight covers when he sees it coming).
+## A punch of yours in the air.
+func punching() -> bool:
+	return not _punch[0].is_empty() or not _punch[1].is_empty()
+
+
 func winding() -> bool:
 	for i in 2:
 		if bool(_btn[i].down) and not bool(_btn[i].both) and float(_btn[i].t) > float(cfg("punch").tap_s):
@@ -642,6 +650,9 @@ func engage(m: HumanBody) -> TryBrawlFoe:
 		_room_said.clear()
 		_room_lines(m)
 		_friend_joins(m)
+		# What to press, once a fight (#2206: nothing on the screen said, and the guard is a key nobody'd guess).
+		if player.wounds != null:
+			player.wounds.hint(HINT, 5.0)
 	return f
 
 
@@ -681,6 +692,7 @@ func hit_by(foe: TryBrawlFoe, blocked: bool) -> void:
 	if player.wounds:
 		player.wounds.physiology.blow(&"head", float(fo.swing_j) * foe.strength, _rng)
 		player.wounds.say("He hits you.", 1.5)
+	foe.unanswered += 1
 	player.add_look(Vector2(_rng.randf_range(-6.0, 6.0), _rng.randf_range(-4.0, 2.0)))
 	player.motion.thump(0.25)
 	Events.deed.emit(foe.man, &"hit_fist", player, at)

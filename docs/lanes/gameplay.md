@@ -96,8 +96,8 @@ session; no history (`docs/status/`). Under 10 KB.
 - **One cast between the acts** (#1526, `test_cast_holds.gd`): open: the dead aren't in the undertaker's; a save between
   days 1 and 2 loads the folk's own sheriff.
 - **The room walker** (#1849; `docs/walks/README.md`): remake `config/walk_rooms.json` on a room change.
-- **The long run** (#2206; play log `docs/playtests/long-run/`, bridge `lr_evening`, `lr_eval`): free roam played
-  evening by evening; what's open is the log's newest entry.
+- **The long run** (#2206; play log `docs/playtests/long-run/`; bridge `lr_evening`, `lr_eval`, `lr_badge`: the
+  bridge has no badge without it): what's open is the log's newest entry.
 - `test_valley` fails past 80% of `max_bodies` (#1327); a new world static is cleared in `GameReset.clear_world`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes the floors after rooms, furniture or routines change.
 

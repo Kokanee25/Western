@@ -43,7 +43,7 @@ already has. Labs never edit `dev_bridge.gd`. Test fixtures: `tests/labs/`. Labs
 README), `coach_heist` (`ch_build`, `ch_release`, `ch_read`, `ch_clear`: the heist's site built beside you; its README), `breakage_lab` (`breakage`, `breakage_list`, `breakage_aim`; its README), `perception_lab`
 (`perception`, `perception_list`, `perception_probe`, `perception_known`: what a man knows right
 now, in any game; its README), `sound_lab` (`sound`, `sound_list`, `sound_find`,
-`sound_inventory`; its README: run under `--write-movie`, so the mix runs on game time); `long_run` (#2206: `lr_evening`, an evening of free roam at a glance; `lr_eval EXPR`, a value read from the running game, for finding out why); `long_run` (#2206: `lr_evening`, an evening of free roam at a glance; `lr_eval EXPR`, a value read from the running game, for finding out why); `gun_lab` (`gun_fp`,
+`sound_inventory`; its README: run under `--write-movie`, so the mix runs on game time); `long_run` (#2206: `lr_evening`, an evening of free roam at a glance; `lr_eval EXPR`, a value read from the running game, for finding out why; `lr_badge`, the deputy's badge on you: the bridge runs with the missions off; `lr_fight MAN STYLE`, a fist fight played by its buttons and measured, `docs/playtests/long-run/brawl.md`); `gun_lab` (`gun_fp`,
 `gun_men`, `gun_grip`, `gun_framing`, `gun_handling`; its README); the gunfight lab (`experiments/gunfight_lab/`, its README; roadmap 3.0): `gf_fight` (one fight,
 scripted player, its record; `opening=shoot`: you fire first on men at their drink), `gf_cover`,
 `gf_coverwhy`, `gf_bodies`, `gf_lineup`, `gf_map`, `gf_ways` (the spec saloon's places walked),

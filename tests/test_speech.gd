@@ -7,7 +7,7 @@ extends TestCase
 ##   scene's man says no happening's or ambient line; a line past its moment is dropped;
 ## - SpeechWatch catches a line that went round, and one by a man out cold.
 
-const KNOWN := ["awake", "voice", "armed", "gun_out", "loaded", "wounded", "to", "player", "scene", "in_scene", "fact", "happening", "quiet", "crew_dead", "hit_by_own", "knows_down", "fighting", "knows"]
+const KNOWN := ["awake", "voice", "armed", "gun_out", "loaded", "wounded", "to", "player", "scene", "in_scene", "fact", "happening", "quiet", "crew_dead", "hit_by_own", "knows_down", "fighting", "knows", "barred"]
 ## What a person's need (`to`, `player`) may ask of him.
 const PERSON_KNOWN := ["alive", "awake", "within", "gun_out", "empty", "wounded", "person"]
 
@@ -300,7 +300,8 @@ func test_a_bit_at_a_man_freed_under_it_still_runs() -> void:
 	b.free()
 	for i in 3:
 		brain._bit_step(0.2)  # (stepped as his chore steps it: past say_at, with the man gone)
-	check(bool(brain.bit.get("said", false)), "the bit ran on past its line")
+	# (`say_tried`: he came to his line; `said` is whether Speech let it out, #2206)
+	check(bool(brain.bit.get("say_tried", false)), "the bit ran on past its line")
 	brain._bit_step(1.0)
 	check(brain.bit.is_empty(), "and ended")
 
