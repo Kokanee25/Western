@@ -1,0 +1,3574 @@
+[
+ {
+  "day": 30,
+  "id": "carpet_beater",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "back hall, housekeeping",
+  "looks": 7,
+  "fault": "",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   26,
+   3,
+   75
+  ],
+  "triangles": 1200
+ },
+ {
+  "day": 30,
+  "id": "cleaning_pail",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "corridor, laundry",
+  "looks": 7,
+  "fault": "",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   36,
+   19,
+   30
+  ],
+  "triangles": 1372
+ },
+ {
+  "day": 30,
+  "id": "feather_duster",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "back hall, housekeeping",
+  "looks": 4,
+  "fault": "plumes are flat striped paddles",
+  "to_chatgpt": "Replace the flat paddle blades with a dense, soft, ragged head of overlapping feathers (alpha cards or many thin vanes) with a broken outline.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   25,
+   16,
+   41
+  ],
+  "triangles": 1484
+ },
+ {
+  "day": 30,
+  "id": "folded_sheets",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "linen closet, laundry",
+  "looks": 4,
+  "fault": "reads as stacked cushions or slabs",
+  "to_chatgpt": "Make thin cloth layers with sharp folded edges, sagging corners, creases and uneven stacking; drop the piping line and the protruding striped rods.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   45,
+   12,
+   40
+  ],
+  "triangles": 1440
+ },
+ {
+  "day": 30,
+  "id": "laundry_hamper",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "laundry",
+  "looks": 7,
+  "fault": "weave reads as printed checker",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   95,
+   70,
+   71
+  ],
+  "triangles": 4100
+ },
+ {
+  "day": 31,
+  "id": "butcher_block",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "kitchen",
+  "looks": 5,
+  "fault": "thin knobbed bone-like legs; ruled scratch cuts",
+  "to_chatgpt": "Give it stout, plain chamfered legs set into the block, and a worn dished top with dense short cleaver cuts and grease darkening instead of long ruled lines.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   58,
+   76,
+   58
+  ],
+  "triangles": 3104
+ },
+ {
+  "day": 31,
+  "id": "copper_pots",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "kitchen",
+  "looks": 7,
+  "fault": "",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   77,
+   14,
+   35
+  ],
+  "triangles": 2264
+ },
+ {
+  "day": 31,
+  "id": "flour_barrel",
+  "verdict": "drop",
+  "kind": "structure",
+  "where": "kitchen, pantry",
+  "looks": 6,
+  "fault": "double of our flour barrel",
+  "to_chatgpt": "",
+  "double_of": "flour_barrel",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   50,
+   65,
+   50
+  ],
+  "triangles": 5436
+ },
+ {
+  "day": 31,
+  "id": "meat_cleaver",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "kitchen",
+  "looks": 5,
+  "fault": "handle looks detached from blade",
+  "to_chatgpt": "Run a full-width tang from the blade into the handle with no gap; thicken the blade spine and seat the rivets through the scales.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   49,
+   3,
+   18
+  ],
+  "triangles": 760
+ },
+ {
+  "day": 31,
+  "id": "roasting_pan",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "kitchen",
+  "looks": 7,
+  "fault": "",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   62,
+   17,
+   39
+  ],
+  "triangles": 1748
+ },
+ {
+  "day": 32,
+  "id": "bread_basket",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "dining room",
+  "looks": 5,
+  "fault": "faceted rolls with a painted squiggle",
+  "to_chatgpt": "Round the rolls (smooth normals, irregular shapes, floury baked crust) and remove the white squiggle.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   37,
+   28,
+   29
+  ],
+  "triangles": 2698
+ },
+ {
+  "day": 32,
+  "id": "cruet_pair",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "dining room",
+  "looks": 4,
+  "fault": "faceted plastic-looking glass, pale blue stoppers",
+  "to_chatgpt": "Smooth the bodies and handles, make the stoppers clear flint glass, and give the glass sharp highlights and thicker edges.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   22,
+   18,
+   7
+  ],
+  "triangles": 2304
+ },
+ {
+  "day": 32,
+  "id": "dinner_menus",
+  "verdict": "fix",
+  "kind": "dressing",
+  "where": "dining room, by the door",
+  "looks": 5,
+  "fault": "modern plotter type",
+  "to_chatgpt": "Lettering is a thin single-stroke plotter face that reads modern; redo it as 1880s letterpress (weighted serif/slab, thicks and thins, slight ink spread).",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   14,
+   1,
+   31
+  ],
+  "triangles": 540
+ },
+ {
+  "day": 32,
+  "id": "dinner_wagon",
+  "verdict": "in",
+  "kind": "structure",
+  "where": "dining room",
+  "looks": 7,
+  "fault": "",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   114,
+   97,
+   58
+  ],
+  "triangles": 5988
+ },
+ {
+  "day": 32,
+  "id": "silver_tray",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "dining room, bar",
+  "looks": 6,
+  "fault": "silver a little flat and pale",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   78,
+   6,
+   51
+  ],
+  "triangles": 2164
+ },
+ {
+  "day": 33,
+  "id": "cellar_rack",
+  "verdict": "in",
+  "kind": "structure",
+  "where": "cellar",
+  "looks": 7,
+  "fault": "iron speckle slightly loud",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   104,
+   113,
+   54
+  ],
+  "triangles": 8876
+ },
+ {
+  "day": 33,
+  "id": "champagne_crate",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "cellar",
+  "looks": 6,
+  "fault": "modern plotter label type",
+  "to_chatgpt": "Stencil or letterpress the maker and contents straight on the wood in period lettering.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   60,
+   23,
+   37
+  ],
+  "triangles": 1660
+ },
+ {
+  "day": 33,
+  "id": "claret_bottle",
+  "verdict": "drop",
+  "kind": "simple body",
+  "where": "cellar, dining room",
+  "looks": 6,
+  "fault": "double of our wine bottle",
+  "to_chatgpt": "",
+  "double_of": "wine_bottle",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   8,
+   30,
+   8
+  ],
+  "triangles": 1168
+ },
+ {
+  "day": 33,
+  "id": "corkscrew",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "bar, dining room",
+  "looks": 6,
+  "fault": "worm slightly faceted",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   8,
+   2,
+   11
+  ],
+  "triangles": 1272
+ },
+ {
+  "day": 33,
+  "id": "shipping_labels",
+  "verdict": "fix",
+  "kind": "dressing",
+  "where": "cellar, back hall",
+  "looks": 5,
+  "fault": "modern plotter type; twine is a floating hoop",
+  "to_chatgpt": "Lettering is a thin single-stroke plotter face that reads modern; redo it as 1880s letterpress (weighted serif/slab, thicks and thins, slight ink spread). Tie the twine through a hole in the tags instead of laying a ring on top.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   19,
+   1,
+   12
+  ],
+  "triangles": 756
+ },
+ {
+  "day": 34,
+  "id": "account_book",
+  "verdict": "drop",
+  "kind": "simple body",
+  "where": "office",
+  "looks": 5,
+  "fault": "double of our ledger; modern type",
+  "to_chatgpt": "",
+  "double_of": "ledger_book",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   35,
+   9,
+   48
+  ],
+  "triangles": 1040
+ },
+ {
+  "day": 34,
+  "id": "cash_drawer",
+  "verdict": "drop",
+  "kind": "simple body",
+  "where": "desk",
+  "looks": 7,
+  "fault": "double of our till",
+  "to_chatgpt": "",
+  "double_of": "till_drawer",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   50,
+   24,
+   51
+  ],
+  "triangles": 1880
+ },
+ {
+  "day": 34,
+  "id": "correspondence",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "office, desk",
+  "looks": 5,
+  "fault": "modern plotter type",
+  "to_chatgpt": "Lettering is a thin single-stroke plotter face that reads modern; redo it as 1880s letterpress (weighted serif/slab, thicks and thins, slight ink spread).",
+  "double_of": "",
+  "date_note": "",
+  "group": "house",
+  "size_cm": [
+   15,
+   2,
+   9
+  ],
+  "triangles": 792
+ },
+ {
+  "day": 34,
+  "id": "postal_scale",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "desk, office",
+  "looks": 7,
+  "fault": "plate marking unreadable",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   26,
+   12,
+   13
+  ],
+  "triangles": 2256
+ },
+ {
+  "day": 34,
+  "id": "sealing_wax",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "office, desk",
+  "looks": 7,
+  "fault": "",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   9,
+   6,
+   6
+  ],
+  "triangles": 944
+ },
+ {
+  "day": 35,
+  "id": "enamel_basin",
+  "verdict": "drop",
+  "kind": "simple body",
+  "where": "staff room",
+  "looks": 5,
+  "fault": "double of our wash basin",
+  "to_chatgpt": "",
+  "double_of": "wash_basin",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   50,
+   15,
+   50
+  ],
+  "triangles": 2396
+ },
+ {
+  "day": 35,
+  "id": "patched_quilt",
+  "verdict": "fix",
+  "kind": "dressing",
+  "where": "staff room",
+  "looks": 4,
+  "fault": "rigid thin shell with a grid of flat squares",
+  "to_chatgpt": "Model it draped over a mattress with thickness, folds, sag and stitch lines; vary patch sizes and prints.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   105,
+   36,
+   168
+  ],
+  "triangles": 3416
+ },
+ {
+  "day": 35,
+  "id": "staff_bed",
+  "verdict": "drop",
+  "kind": "structure",
+  "where": "staff room",
+  "looks": 5,
+  "fault": "double of our iron cot; toy-like pillow and tick",
+  "to_chatgpt": "",
+  "double_of": "iron_cot",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   91,
+   144,
+   213
+  ],
+  "triangles": 4920
+ },
+ {
+  "day": 35,
+  "id": "staff_chest",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "staff room",
+  "looks": 7,
+  "fault": "wood grain a bit regular",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   73,
+   39,
+   45
+  ],
+  "triangles": 3240
+ },
+ {
+  "day": 35,
+  "id": "work_apron",
+  "verdict": "fix",
+  "kind": "dressing",
+  "where": "staff room, kitchen (on a peg)",
+  "looks": 5,
+  "fault": "stiff, flat pocket, ties read as a hanger",
+  "to_chatgpt": "Hang it from a peg by a soft neck or waist tie with slack strings and gathered folds; attach the pocket flat to the cloth.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   81,
+   92,
+   10
+  ],
+  "triangles": 1308
+ },
+ {
+  "day": 36,
+  "id": "cigar_box",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "suite, office",
+  "looks": 6,
+  "fault": "modern plotter label type",
+  "to_chatgpt": "Lettering is a thin single-stroke plotter face that reads modern; redo it as 1880s letterpress (weighted serif/slab, thicks and thins, slight ink spread).",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   23,
+   6,
+   16
+  ],
+  "triangles": 1624
+ },
+ {
+  "day": 36,
+  "id": "claim_map",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "suite",
+  "looks": 6,
+  "fault": "plotter type, ruler-straight drawing",
+  "to_chatgpt": "Lettering is a thin single-stroke plotter face that reads modern; redo it as 1880s letterpress (weighted serif/slab, thicks and thins, slight ink spread). Draw contours and claims with a hand-inked line.",
+  "double_of": "",
+  "date_note": "",
+  "group": "mine",
+  "size_cm": [
+   93,
+   67,
+   3
+  ],
+  "triangles": 1104
+ },
+ {
+  "day": 36,
+  "id": "private_memo",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "suite, writing box",
+  "looks": 5,
+  "fault": "modern plotter type",
+  "to_chatgpt": "Use a period handwritten hand.",
+  "double_of": "",
+  "date_note": "",
+  "group": "mine",
+  "size_cm": [
+   12,
+   1,
+   16
+  ],
+  "triangles": 740
+ },
+ {
+  "day": 36,
+  "id": "share_certificate",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "suite, office desk",
+  "looks": 6,
+  "fault": "modern plotter type",
+  "to_chatgpt": "Lettering is a thin single-stroke plotter face that reads modern; redo it as 1880s letterpress (weighted serif/slab, thicks and thins, slight ink spread). A certificate needs engraved ornament and signatures.",
+  "double_of": "",
+  "date_note": "",
+  "group": "mine",
+  "size_cm": [
+   26,
+   1,
+   16
+  ],
+  "triangles": 852
+ },
+ {
+  "day": 36,
+  "id": "silver_sample",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "suite",
+  "looks": 5,
+  "fault": "crystals are stuck-on faceted beads",
+  "to_chatgpt": "Bed the quartz and wire silver into a rough broken rock matrix; remove the flat disc on top.",
+  "double_of": "",
+  "date_note": "",
+  "group": "mine",
+  "size_cm": [
+   17,
+   8,
+   13
+  ],
+  "triangles": 1016
+ },
+ {
+  "day": 37,
+  "id": "damaged_fastener",
+  "verdict": "in",
+  "kind": "dressing",
+  "where": "guest room window",
+  "looks": 6,
+  "fault": "brass too yellow, chunky",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   7,
+   5,
+   2
+  ],
+  "triangles": 908
+ },
+ {
+  "day": 37,
+  "id": "double_charge",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "office, guest room",
+  "looks": 5,
+  "fault": "modern plotter type",
+  "to_chatgpt": "Use period handwriting and a printed receipt form.",
+  "double_of": "",
+  "date_note": "",
+  "group": "held",
+  "size_cm": [
+   24,
+   1,
+   16
+  ],
+  "triangles": 760
+ },
+ {
+  "day": 37,
+  "id": "tucked_savings",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "guest room, under a fold",
+  "looks": 3,
+  "fault": "purse reads as a red bun; coins are zigzag game tokens",
+  "to_chatgpt": "Make a sewn leather or cloth purse with a metal frame and clasp, and coins that read as 1880s US silver (rim, worn head or eagle).",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   11,
+   2,
+   8
+  ],
+  "triangles": 1130
+ },
+ {
+  "day": 37,
+  "id": "unfinished_letter",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "guest room",
+  "looks": 5,
+  "fault": "plotter type; ribbon is a stiff blue rod",
+  "to_chatgpt": "Use handwriting and a soft flat ribbon.",
+  "double_of": "",
+  "date_note": "",
+  "group": "held",
+  "size_cm": [
+   15,
+   1,
+   16
+  ],
+  "triangles": 796
+ },
+ {
+  "day": 38,
+  "id": "drummers_catalogue",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "guest room desk",
+  "looks": 6,
+  "fault": "modern plotter cover type",
+  "to_chatgpt": "Lettering is a thin single-stroke plotter face that reads modern; redo it as 1880s letterpress (weighted serif/slab, thicks and thins, slight ink spread).",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   21,
+   2,
+   22
+  ],
+  "triangles": 660
+ },
+ {
+  "day": 38,
+  "id": "railway_tickets",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "guest room",
+  "looks": 5,
+  "fault": "purse reads as a wooden box; tickets oversized and plotter type",
+  "to_chatgpt": "Make the wallet soft folded leather; shrink the tickets to Edmondson size (57 x 31 mm) with period printing.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   13,
+   1,
+   11
+  ],
+  "triangles": 560
+ },
+ {
+  "day": 38,
+  "id": "sample_case",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "guest room (salesman)",
+  "looks": 6,
+  "fault": "swatches are flat rigid tiles",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   51,
+   48,
+   58
+  ],
+  "triangles": 2272
+ },
+ {
+  "day": 38,
+  "id": "unpacked_shirt",
+  "verdict": "fix",
+  "kind": "dressing",
+  "where": "guest bed",
+  "looks": 3,
+  "fault": "reads as a cake or cushion with a tube collar",
+  "to_chatgpt": "Make thin folded cloth with creases, tucked sleeves and a flat standing band; drop the red piping.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   31,
+   9,
+   46
+  ],
+  "triangles": 876
+ },
+ {
+  "day": 39,
+  "id": "broken_dining_chair",
+  "verdict": "drop",
+  "kind": "structure",
+  "where": "dining room",
+  "looks": 6,
+  "fault": "pre-broken copy of the day 12 chair",
+  "to_chatgpt": "The game breaks this itself; a pre-broken copy is not needed.",
+  "double_of": "dining_chair (day 12 chair)",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   44,
+   87,
+   57
+  ],
+  "triangles": 4252
+ },
+ {
+  "day": 39,
+  "id": "smashed_plate",
+  "verdict": "drop",
+  "kind": "dressing",
+  "where": "dining room floor",
+  "looks": 4,
+  "fault": "even wedge-shaped sherds",
+  "to_chatgpt": "The game breaks this itself; a pre-broken copy is not needed.",
+  "double_of": "the game's own shatter; day plate",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   26,
+   2,
+   41
+  ],
+  "triangles": 1238
+ },
+ {
+  "day": 39,
+  "id": "spilled_claret",
+  "verdict": "drop",
+  "kind": "dressing",
+  "where": "dining room floor",
+  "looks": 3,
+  "fault": "ghost-plastic glass, flat polygon spill",
+  "to_chatgpt": "The game breaks this itself; a pre-broken copy is not needed.",
+  "double_of": "the game's own glass shatter and spill",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   32,
+   7,
+   19
+  ],
+  "triangles": 1442
+ },
+ {
+  "day": 39,
+  "id": "torn_portiere",
+  "verdict": "fix",
+  "kind": "dressing",
+  "where": "parlour, suite doorway",
+  "looks": 5,
+  "fault": "clean V slit, straight ribbon folds",
+  "to_chatgpt": "Make a ragged tear with hanging flaps and threads, deeper uneven folds, and velvet sheen.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   109,
+   320,
+   20
+  ],
+  "triangles": 6744
+ },
+ {
+  "day": 40,
+  "id": "bell_pull",
+  "verdict": "in",
+  "kind": "dressing",
+  "where": "parlour or suite wall",
+  "looks": 7,
+  "fault": "embroidery very faint",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   11,
+   180,
+   7
+  ],
+  "triangles": 1844
+ },
+ {
+  "day": 40,
+  "id": "champagne",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "dining room table or cellar",
+  "looks": 7,
+  "fault": "label type modern",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   9,
+   32,
+   9
+  ],
+  "triangles": 2068
+ },
+ {
+  "day": 40,
+  "id": "secret_writing_box",
+  "verdict": "sean",
+  "kind": "structure",
+  "where": "private suite desk",
+  "looks": 7,
+  "fault": "hidden slip is modern type",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "house",
+  "size_cm": [
+   35,
+   16,
+   25
+  ],
+  "triangles": 2172
+ },
+ {
+  "day": 41,
+  "id": "boot_scraper",
+  "verdict": "in",
+  "kind": "dressing",
+  "where": "front porch step",
+  "looks": 7,
+  "fault": "",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   29,
+   18,
+   35
+  ],
+  "triangles": 1980
+ },
+ {
+  "day": 41,
+  "id": "closed_umbrella",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "lobby hall rack",
+  "looks": 6,
+  "fault": "thin, reads as a stick at 3 m",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   4,
+   102,
+   4
+  ],
+  "triangles": 1174
+ },
+ {
+  "day": 41,
+  "id": "coach_lantern",
+  "verdict": "in",
+  "kind": "structure",
+  "where": "porch post or carriage yard",
+  "looks": 7,
+  "fault": "burner looks like a brass cone",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   17,
+   56,
+   23
+  ],
+  "triangles": 2160
+ },
+ {
+  "day": 41,
+  "id": "entrance_mat",
+  "verdict": "in",
+  "kind": "dressing",
+  "where": "inside front door",
+  "looks": 6,
+  "fault": "flat, no coir pile",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   76,
+   2,
+   46
+  ],
+  "triangles": 1212
+ },
+ {
+  "day": 41,
+  "id": "hotel_sign",
+  "verdict": "fix",
+  "kind": "dressing",
+  "where": "front porch, over main door",
+  "looks": 5,
+  "fault": "blocky digital-looking letters",
+  "to_chatgpt": "Repaint 'SALT CREEK HOTEL' in period gilt signwriting: serif or Tuscan capitals with thick and thin strokes, larger in the board, readable from the street.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   203,
+   18,
+   5
+  ],
+  "triangles": 3072
+ },
+ {
+  "day": 41,
+  "id": "house_rules",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "lobby by the register",
+  "looks": 6,
+  "fault": "thin modern lettering",
+  "to_chatgpt": "Lettering is a thin one-weight stroke font that reads modern; redraw with period serif letterpress or signwriter capitals, thick and thin strokes. (Only if the wording is kept.)",
+  "double_of": "",
+  "date_note": "",
+  "group": "house",
+  "size_cm": [
+   18,
+   50,
+   3
+  ],
+  "triangles": 1100
+ },
+ {
+  "day": 42,
+  "id": "baggage_checks",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "front desk",
+  "looks": 6,
+  "fault": "modern lettering; reads as leather tags, not brass",
+  "to_chatgpt": "Make them stamped brass checks (metal, struck numbers, leather strap). Salt Creek has no railway yet: mark them as hotel/stage checks, not a rail baggage check to Denver. Lettering is a thin one-weight stroke font that reads modern; redraw with period serif letterpress or signwriter capitals, thick and thin strokes.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   12,
+   1,
+   11
+  ],
+  "triangles": 1128
+ },
+ {
+  "day": 42,
+  "id": "letter_opener",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "office desk",
+  "looks": 7,
+  "fault": "blade reads a bit like a dagger",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   20,
+   2,
+   2
+  ],
+  "triangles": 812
+ },
+ {
+  "day": 42,
+  "id": "mail_pigeonholes",
+  "verdict": "in",
+  "kind": "structure",
+  "where": "behind the front desk",
+  "looks": 7,
+  "fault": "six identical PRIVATE letters",
+  "to_chatgpt": "Vary the letter faces (blank envelopes, postmarks), not six identical PRIVATE labels.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   147,
+   107,
+   44
+  ],
+  "triangles": 4280
+ },
+ {
+  "day": 42,
+  "id": "rail_timetable",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "front desk",
+  "looks": 5,
+  "fault": "modern lettering",
+  "to_chatgpt": "The railway has not reached Salt Creek in the game (first train is day 30). If kept, make it a stage and rail connections card naming the railhead. Lettering is a thin one-weight stroke font that reads modern; redraw with period serif letterpress or signwriter capitals, thick and thin strokes.",
+  "double_of": "",
+  "date_note": "Dated May 1882; date fine, but contradicts the game: no rails in Salt Creek yet.",
+  "group": "house",
+  "size_cm": [
+   10,
+   1,
+   19
+  ],
+  "triangles": 748
+ },
+ {
+  "day": 42,
+  "id": "telegrams",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "front desk tray",
+  "looks": 5,
+  "fault": "modern lettering",
+  "to_chatgpt": "Lettering is a thin one-weight stroke font that reads modern; redraw with period serif letterpress or signwriter capitals, thick and thin strokes.",
+  "double_of": "",
+  "date_note": "",
+  "group": "house",
+  "size_cm": [
+   27,
+   1,
+   25
+  ],
+  "triangles": 628
+ },
+ {
+  "day": 43,
+  "id": "box_mill",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "kitchen",
+  "looks": 8,
+  "fault": "",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   22,
+   26,
+   19
+  ],
+  "triangles": 1540
+ },
+ {
+  "day": 43,
+  "id": "breakfast_egg_cup",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "dining room or suite breakfast",
+  "looks": 6,
+  "fault": "glass flat, reads as a plastic goblet",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   7,
+   11,
+   7
+  ],
+  "triangles": 1244
+ },
+ {
+  "day": 43,
+  "id": "breakfast_tray",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "suite or guest room bed",
+  "looks": 7,
+  "fault": "",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   61,
+   15,
+   40
+  ],
+  "triangles": 1840
+ },
+ {
+  "day": 43,
+  "id": "butter_dome",
+  "verdict": "in",
+  "kind": "structure",
+  "where": "dining room table",
+  "looks": 6,
+  "fault": "butter is a grey-tan block",
+  "to_chatgpt": "Make the butter pale yellow.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   20,
+   16,
+   20
+  ],
+  "triangles": 2072
+ },
+ {
+  "day": 43,
+  "id": "salt_creek_gazette",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "breakfast table or lobby",
+  "looks": 6,
+  "fault": "body text too small and modern",
+  "to_chatgpt": "Lettering is a thin one-weight stroke font that reads modern; redraw with period serif letterpress or signwriter capitals, thick and thin strokes.",
+  "double_of": "",
+  "date_note": "",
+  "group": "mine",
+  "size_cm": [
+   36,
+   2,
+   29
+  ],
+  "triangles": 1012
+ },
+ {
+  "day": 44,
+  "id": "clothes_wringer",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "laundry",
+  "looks": 7,
+  "fault": "rollers very white and fuzzy",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   68,
+   38,
+   17
+  ],
+  "triangles": 3260
+ },
+ {
+  "day": 44,
+  "id": "flat_iron",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "laundry by the range",
+  "looks": 6,
+  "fault": "handle looks like bent pipe, faceted",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   10,
+   16,
+   18
+  ],
+  "triangles": 828
+ },
+ {
+  "day": 44,
+  "id": "laundry_soap",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "laundry",
+  "looks": 5,
+  "fault": "soap reads as white wood or towels; modern wrapper type",
+  "to_chatgpt": "Make the cakes yellow-brown bar soap with a waxy smooth surface, not streaked white; wrapper in period letterpress.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   14,
+   6,
+   6
+  ],
+  "triangles": 840
+ },
+ {
+  "day": 44,
+  "id": "linen_cart",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "staff corridor or laundry",
+  "looks": 6,
+  "fault": "weave is blotchy, flat at 3 m",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   152,
+   76,
+   86
+  ],
+  "triangles": 7824
+ },
+ {
+  "day": 44,
+  "id": "washboard",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "laundry",
+  "looks": 8,
+  "fault": "",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   33,
+   61,
+   5
+  ],
+  "triangles": 1316
+ },
+ {
+  "day": 45,
+  "id": "backgammon",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "parlour table",
+  "looks": 7,
+  "fault": "",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   43,
+   4,
+   39
+  ],
+  "triangles": 2752
+ },
+ {
+  "day": 45,
+  "id": "chess_endgame",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "parlour table",
+  "looks": 7,
+  "fault": "no folding rim; pieces small at 3 m",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   40,
+   10,
+   40
+  ],
+  "triangles": 2136
+ },
+ {
+  "day": 45,
+  "id": "cigar_cutter",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "bar or parlour table",
+  "looks": 5,
+  "fault": "finger ring floats on two thin wires",
+  "to_chatgpt": "Join the pull ring to the blade with a solid brass stem and make the ring brass; the blade must read as steel.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   2,
+   1,
+   5
+  ],
+  "triangles": 1036
+ },
+ {
+  "day": 45,
+  "id": "match_safe",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "bar or cigar table",
+  "looks": 6,
+  "fault": "porcelain plain, faceted",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   5,
+   6,
+   5
+  ],
+  "triangles": 1244
+ },
+ {
+  "day": 45,
+  "id": "playing_cards",
+  "verdict": "fix",
+  "kind": "dressing",
+  "where": "parlour or bar table",
+  "looks": 5,
+  "fault": "under cards show half pips that read as blobs",
+  "to_chatgpt": "Fan the three cards so every suit pip shows whole, with proper heart and spade shapes (no corner indices). The game already has a squared deck, so this is the dealt-out look.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   21,
+   2,
+   12
+  ],
+  "triangles": 720
+ },
+ {
+  "day": 46,
+  "id": "calling_case",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "lobby card tray or parlour",
+  "looks": 6,
+  "fault": "card lettering modern",
+  "to_chatgpt": "Lettering is a thin one-weight stroke font that reads modern; redraw with period serif letterpress or signwriter capitals, thick and thin strokes.",
+  "double_of": "",
+  "date_note": "",
+  "group": "house",
+  "size_cm": [
+   14,
+   1,
+   10
+  ],
+  "triangles": 1216
+ },
+ {
+  "day": 46,
+  "id": "folding_fan",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "parlour or suite",
+  "looks": 7,
+  "fault": "leaf flat, no pleats",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   47,
+   25,
+   2
+  ],
+  "triangles": 1216
+ },
+ {
+  "day": 46,
+  "id": "hatpins",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "suite dressing table",
+  "looks": 6,
+  "fault": "pins thin, vanish at 3 m",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   9,
+   3,
+   25
+  ],
+  "triangles": 912
+ },
+ {
+  "day": 46,
+  "id": "opera_glasses",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "suite or parlour",
+  "looks": 5,
+  "fault": "lenses are opaque green discs",
+  "to_chatgpt": "Make the lenses dark glossy glass set back in the brass rims so they read as optics.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   11,
+   4,
+   5
+  ],
+  "triangles": 1484
+ },
+ {
+  "day": 46,
+  "id": "silk_parasol",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "suite or lobby rack",
+  "looks": 6,
+  "fault": "ruffle reads as a stiff white collar",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   8,
+   55,
+   8
+  ],
+  "triangles": 1298
+ },
+ {
+  "day": 47,
+  "id": "boot_jack",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "foot of the stairs",
+  "looks": 4,
+  "fault": "two tubes stick up like antennae; no heel notch",
+  "to_chatgpt": "Make a real bootjack: a flat cast plank raised on a block under the middle, ending in a flat V notch that takes the boot heel; no upright tubes.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   12,
+   8,
+   30
+  ],
+  "triangles": 712
+ },
+ {
+  "day": 47,
+  "id": "buffalo_robe",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "porch or back hall",
+  "looks": 4,
+  "fault": "reads as a lumpy rock or loaf; zigzag orange edges",
+  "to_chatgpt": "Fold it as cloth: soft rounded folds, curly dark brown woolly hair with a ragged fringe, tan leather underside at the edges; no zigzag layers.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   69,
+   16,
+   111
+  ],
+  "triangles": 4308
+ },
+ {
+  "day": 47,
+  "id": "coal_hod",
+  "verdict": "drop",
+  "kind": "simple body",
+  "where": "parlour or suite stove",
+  "looks": 7,
+  "fault": "copper variant of our helmet scuttle",
+  "to_chatgpt": "",
+  "double_of": "coal_scuttle",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   31,
+   47,
+   52
+  ],
+  "triangles": 2282
+ },
+ {
+  "day": 47,
+  "id": "fur_boots",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "back hall or staff room",
+  "looks": 5,
+  "fault": "bright red clogs; fur reads as wood",
+  "to_chatgpt": "Make them dark brown or black leather men's boots with a taller shaft and soft clumped fur at the collar.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   26,
+   19,
+   32
+  ],
+  "triangles": 1984
+ },
+ {
+  "day": 47,
+  "id": "snow_shovel",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "back hall by service door",
+  "looks": 6,
+  "fault": "blade planks flat",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   31,
+   126,
+   12
+  ],
+  "triangles": 1912
+ },
+ {
+  "day": 48,
+  "id": "hanging_mallard",
+  "verdict": "fix",
+  "kind": "dressing",
+  "where": "kitchen pantry wall",
+  "looks": 2,
+  "fault": "looks like a glazed ceramic and knitted toy with blue pockets",
+  "to_chatgpt": "Rebuild as a dead bird: matte layered feathers, folded wings with a small blue speculum (not pockets), flat yellow bill, orange feet tied by cord; no gloss, no ribbed knit, no tubes at the top.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   21,
+   60,
+   22
+  ],
+  "triangles": 2100
+ },
+ {
+  "day": 48,
+  "id": "icebox",
+  "verdict": "in",
+  "kind": "structure",
+  "where": "kitchen",
+  "looks": 8,
+  "fault": "burl veneer busy",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   69,
+   102,
+   50
+  ],
+  "triangles": 4496
+ },
+ {
+  "day": 48,
+  "id": "kitchen_scales",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "kitchen",
+  "looks": 7,
+  "fault": "pointer is a bare rod",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   60,
+   19,
+   23
+  ],
+  "triangles": 2256
+ },
+ {
+  "day": 48,
+  "id": "meat_safe",
+  "verdict": "in",
+  "kind": "structure",
+  "where": "kitchen pantry",
+  "looks": 8,
+  "fault": "",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   73,
+   133,
+   51
+  ],
+  "triangles": 3540
+ },
+ {
+  "day": 48,
+  "id": "preserving_jars",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "pantry shelf",
+  "looks": 6,
+  "fault": "contents flat solid colour; label type modern",
+  "to_chatgpt": "Give the plums and pickles visible fruit shapes.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   24,
+   23,
+   15
+  ],
+  "triangles": 1952
+ },
+ {
+  "day": 49,
+  "id": "door_chain",
+  "verdict": "fix",
+  "kind": "dressing",
+  "where": "suite or guest room door",
+  "looks": 5,
+  "fault": "silver strips look like painted plaster; fussy ornament",
+  "to_chatgpt": "Plain cast brass slide track with an open slot and keyhole end, same metal throughout; drop the silver wavy strips and rosette.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   24,
+   8,
+   3
+  ],
+  "triangles": 2232
+ },
+ {
+  "day": 49,
+  "id": "hidden_tin",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "under the front desk or office",
+  "looks": 7,
+  "fault": "",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   25,
+   12,
+   14
+  ],
+  "triangles": 1108
+ },
+ {
+  "day": 49,
+  "id": "key_cupboard",
+  "verdict": "in",
+  "kind": "dressing",
+  "where": "office behind the desk",
+  "looks": 7,
+  "fault": "",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   36,
+   48,
+   11
+  ],
+  "triangles": 4468
+ },
+ {
+  "day": 49,
+  "id": "master_keys",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "office or staff room",
+  "looks": 7,
+  "fault": "keys flat and plain",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   12,
+   2,
+   13
+  ],
+  "triangles": 1464
+ },
+ {
+  "day": 49,
+  "id": "watch_lantern",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "staff room or back hall",
+  "looks": 5,
+  "fault": "bullseye is an opaque beige disc",
+  "to_chatgpt": "Make the bullseye a thick clear domed glass with dark interior and highlights.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   11,
+   20,
+   16
+  ],
+  "triangles": 2064
+ },
+ {
+  "day": 50,
+  "id": "book_safe",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "private suite bookcase",
+  "looks": 7,
+  "fault": "thin modern title type",
+  "to_chatgpt": "Lettering is a thin one-weight stroke font that reads modern; redraw with period serif letterpress or signwriter capitals, thick and thin strokes.",
+  "double_of": "",
+  "date_note": "",
+  "group": "house",
+  "size_cm": [
+   14,
+   5,
+   19
+  ],
+  "triangles": 984
+ },
+ {
+  "day": 50,
+  "id": "bribery_envelope",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "private suite or office desk",
+  "looks": 5,
+  "fault": "coins like stamped plaster; modern lettering",
+  "to_chatgpt": "Lettering is a thin one-weight stroke font that reads modern; redraw with period serif letterpress or signwriter capitals, thick and thin strokes. Coins need worn silver with a struck face.",
+  "double_of": "",
+  "date_note": "",
+  "group": "mine",
+  "size_cm": [
+   15,
+   1,
+   13
+  ],
+  "triangles": 736
+ },
+ {
+  "day": 50,
+  "id": "hidden_letters",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "office desk drawer",
+  "looks": 5,
+  "fault": "modern lettering",
+  "to_chatgpt": "Lettering is a thin one-weight stroke font that reads modern; redraw with period serif letterpress or signwriter capitals, thick and thin strokes.",
+  "double_of": "",
+  "date_note": "",
+  "group": "mine",
+  "size_cm": [
+   26,
+   2,
+   17
+  ],
+  "triangles": 900
+ },
+ {
+  "day": 50,
+  "id": "portrait_miniature",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "suite dresser",
+  "looks": 5,
+  "fault": "flat cartoon profile; white glare bar",
+  "to_chatgpt": "Paint the sitter as an oil or ivory miniature with modelled shading; remove the painted-looking glare stripe.",
+  "double_of": "",
+  "date_note": "",
+  "group": "house",
+  "size_cm": [
+   8,
+   1,
+   11
+  ],
+  "triangles": 1056
+ },
+ {
+  "day": 50,
+  "id": "private_accounts",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "private suite desk",
+  "looks": 6,
+  "fault": "modern lettering; blocky pages",
+  "to_chatgpt": "Lettering is a thin one-weight stroke font that reads modern; redraw with period serif letterpress or signwriter capitals, thick and thin strokes.",
+  "double_of": "",
+  "date_note": "",
+  "group": "mine",
+  "size_cm": [
+   18,
+   2,
+   18
+  ],
+  "triangles": 1440
+ },
+ {
+  "day": 51,
+  "id": "bedside_teeth",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "guest room, washstand",
+  "looks": 6,
+  "fault": "teeth grey and even, a little plastic",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   9,
+   10,
+   9
+  ],
+  "triangles": 2070
+ },
+ {
+  "day": 51,
+  "id": "card_shim",
+  "verdict": "in",
+  "kind": "dressing",
+  "where": "dining room or bar, under a table leg",
+  "looks": 6,
+  "fault": "nearly invisible beyond 1 m",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   6,
+   1,
+   5
+  ],
+  "triangles": 732
+ },
+ {
+  "day": 51,
+  "id": "crooked_landscape",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "parlour or corridor wall",
+  "looks": 7,
+  "fault": "painting reads as flat digital art",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "house",
+  "size_cm": [
+   72,
+   60,
+   6
+  ],
+  "triangles": 3136
+ },
+ {
+  "day": 51,
+  "id": "draped_corset",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "suite, over a chair back",
+  "looks": 3,
+  "fault": "reads as a quilted rug with a brass ladder",
+  "to_chatgpt": "Shape it as a corset: waisted hourglass, visible boning, busk with stud-and-eye clasps down the front (not ladder rungs), back lacing, fold it over the rail so bust and hip read; satin or coutil, not quilted brocade.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   31,
+   25,
+   8
+  ],
+  "triangles": 2632
+ },
+ {
+  "day": 51,
+  "id": "fiddler_drawer",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "service desk, office",
+  "looks": 6,
+  "fault": "underside writing barely legible",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "house",
+  "size_cm": [
+   36,
+   8,
+   27
+  ],
+  "triangles": 1032
+ },
+ {
+  "day": 51,
+  "id": "field_camera",
+  "verdict": "in",
+  "kind": "structure",
+  "where": "parlour or porch (travelling photographer)",
+  "looks": 7,
+  "fault": "bellows stiff, wood grain uniform",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   80,
+   152,
+   69
+  ],
+  "triangles": 4748
+ },
+ {
+  "day": 51,
+  "id": "flask_book",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "guest room or office shelf",
+  "looks": 6,
+  "fault": "open book reads as a pale wooden box",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   22,
+   18,
+   22
+  ],
+  "triangles": 1396
+ },
+ {
+  "day": 51,
+  "id": "found_drawer",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "front desk, lost and found",
+  "looks": 6,
+  "fault": "glove is a shapeless blob, spectacles flat",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   36,
+   8,
+   27
+  ],
+  "triangles": 2032
+ },
+ {
+  "day": 51,
+  "id": "growth_jamb",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "staff door casing, back hall",
+  "looks": 5,
+  "fault": "marks and dates too faint to read at 1 m",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "house",
+  "size_cm": [
+   12,
+   136,
+   2
+  ],
+  "triangles": 1004
+ },
+ {
+  "day": 51,
+  "id": "linen_trolley",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "laundry, service passage",
+  "looks": 7,
+  "fault": "towel and linen stiff as card",
+  "to_chatgpt": "",
+  "double_of": "near double: hotel_day44/linen_cart (lidded basket); keep one if both pass",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   80,
+   51,
+   48
+  ],
+  "triangles": 3808
+ },
+ {
+  "day": 51,
+  "id": "mayors_linen",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "suite",
+  "looks": 5,
+  "fault": "handkerchief reads as printed card stock",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "mayor",
+  "size_cm": [
+   23,
+   2,
+   23
+  ],
+  "triangles": 808
+ },
+ {
+  "day": 51,
+  "id": "mayors_portrait",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "suite or office desk",
+  "looks": 3,
+  "fault": "flat cartoon faces, not a photograph",
+  "to_chatgpt": "If kept: a photographic albumen cabinet card (tonal faces, studio backdrop, mount with photographer imprint), not vector drawing.",
+  "double_of": "",
+  "date_note": "",
+  "group": "mayor",
+  "size_cm": [
+   10,
+   0,
+   16
+  ],
+  "triangles": 624
+ },
+ {
+  "day": 51,
+  "id": "mouse_hole",
+  "verdict": "fix",
+  "kind": "dressing",
+  "where": "corridor or pantry skirting",
+  "looks": 4,
+  "fault": "yellow dashes scattered on the wood; flat black hole",
+  "to_chatgpt": "Remove the yellow splinter dashes; give the hole a ragged gnawed edge with pale fresh wood and depth; make the patch a nailed tin square with metal sheen (it reads as a slab of stone).",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   35,
+   13,
+   7
+  ],
+  "triangles": 1300
+ },
+ {
+  "day": 51,
+  "id": "mouse_trap",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "kitchen or cellar",
+  "looks": 7,
+  "fault": "bars thin and aliased at 3 m",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   9,
+   15,
+   22
+  ],
+  "triangles": 1444
+ },
+ {
+  "day": 51,
+  "id": "mud_boots",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "porch or back hall by the door",
+  "looks": 7,
+  "fault": "mud reads as brown colour, little relief",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   64,
+   49,
+   52
+  ],
+  "triangles": 3348
+ },
+ {
+  "day": 51,
+  "id": "newspaper_stand",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "lobby table",
+  "looks": 6,
+  "fault": "blocky modern stroke type on the paper",
+  "to_chatgpt": "Set the paper in a period serif / slab type with tighter columns.",
+  "double_of": "",
+  "date_note": "",
+  "group": "house",
+  "size_cm": [
+   36,
+   36,
+   16
+  ],
+  "triangles": 2184
+ },
+ {
+  "day": 51,
+  "id": "parlour_rules",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "guest corridor or parlour wall",
+  "looks": 6,
+  "fault": "blocky modern type",
+  "to_chatgpt": "Use period serif display type.",
+  "double_of": "near double: hotel_day41/house_rules (a second rules notice)",
+  "date_note": "",
+  "group": "house",
+  "size_cm": [
+   21,
+   29,
+   2
+  ],
+  "triangles": 1032
+ },
+ {
+  "day": 51,
+  "id": "plate_case",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "with the camera, parlour or guest room",
+  "looks": 6,
+  "fault": "orange mottled leather, holders read as flat labels",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   51,
+   49,
+   50
+  ],
+  "triangles": 1536
+ },
+ {
+  "day": 51,
+  "id": "repair_basket",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "back hall or staff room",
+  "looks": 5,
+  "fault": "lamp chimneys are ghost tumblers",
+  "to_chatgpt": "Give the two chimneys the real lamp-chimney profile (bulged belly, narrow neck) with a visible rim and glints; darken the hardware enough to separate from the white cloth.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   46,
+   18,
+   30
+  ],
+  "triangles": 2370
+ },
+ {
+  "day": 51,
+  "id": "rouged_coupes",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "suite or bar",
+  "looks": 4,
+  "fault": "milky solid glass; rouge is a floating red bar",
+  "to_chatgpt": "Make the bowls clear with bright rims and hollow inside; paint the kiss mark as a soft lip print that follows the rim, not a flat wavy strip.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   19,
+   14,
+   9
+  ],
+  "triangles": 2476
+ },
+ {
+  "day": 51,
+  "id": "saloon_tab",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "bar",
+  "looks": 6,
+  "fault": "blocky modern type",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "tuttle",
+  "size_cm": [
+   21,
+   1,
+   26
+  ],
+  "triangles": 604
+ },
+ {
+  "day": 51,
+  "id": "shaving_roll",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "guest room washstand",
+  "looks": 7,
+  "fault": "mug has faceted rim",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "tuttle",
+  "size_cm": [
+   40,
+   12,
+   23
+  ],
+  "triangles": 2108
+ },
+ {
+  "day": 51,
+  "id": "silk_garter",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "suite, on a trunk",
+  "looks": 3,
+  "fault": "white crenellated edges, reads as a paper crown",
+  "to_chatgpt": "Soft ruched silk over elastic with small frilled lace edge (no square teeth), slumped flat as cloth lies, a smaller bow and clasp.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   13,
+   4,
+   9
+  ],
+  "triangles": 1380
+ },
+ {
+  "day": 51,
+  "id": "staff_meal",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "staff room or service table",
+  "looks": 6,
+  "fault": "newspaper dwarfs the meal; bread reads as orange wedges",
+  "to_chatgpt": "Make the crusts read as torn bread (crumb and crust); use period type.",
+  "double_of": "",
+  "date_note": "",
+  "group": "house",
+  "size_cm": [
+   30,
+   8,
+   29
+  ],
+  "triangles": 2478
+ },
+ {
+  "day": 51,
+  "id": "telegram_rack",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "front desk",
+  "looks": 6,
+  "fault": "red wax seals on telegraph envelopes",
+  "to_chatgpt": "Telegraph envelopes were gummed, not wax sealed; drop the seals and use period type.",
+  "double_of": "",
+  "date_note": "",
+  "group": "tuttle",
+  "size_cm": [
+   36,
+   26,
+   18
+  ],
+  "triangles": 1156
+ },
+ {
+  "day": 51,
+  "id": "tuttle_case",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "guest room or baggage by the desk",
+  "looks": 7,
+  "fault": "leather mottle too even and orange",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "tuttle",
+  "size_cm": [
+   51,
+   18,
+   44
+  ],
+  "triangles": 3988
+ },
+ {
+  "day": 51,
+  "id": "tuttle_checks",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "front desk, baggage",
+  "looks": 7,
+  "fault": "modern-looking lettering; \"417\" reads like a room in a huge hotel",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   8,
+   9,
+   1
+  ],
+  "triangles": 564
+ },
+ {
+  "day": 51,
+  "id": "tuttle_watch",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "guest room or bar table",
+  "looks": 6,
+  "fault": "chain floats stiffly in the air",
+  "to_chatgpt": "Lay the chain slack on the surface.",
+  "double_of": "",
+  "date_note": "",
+  "group": "tuttle",
+  "size_cm": [
+   18,
+   9,
+   3
+  ],
+  "triangles": 2868
+ },
+ {
+  "day": 51,
+  "id": "wedding_band",
+  "verdict": "drop",
+  "kind": "simple body",
+  "where": "guest room washstand",
+  "looks": 5,
+  "fault": "a 20 mm ring, invisible beyond 1 m",
+  "to_chatgpt": "",
+  "double_of": "hotel_day51/found_drawer (already holds a plain band)",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   2,
+   0,
+   2
+  ],
+  "triangles": 960
+ },
+ {
+  "day": 51,
+  "id": "west_scraper",
+  "verdict": "in",
+  "kind": "dressing",
+  "where": "porch, west entrance",
+  "looks": 7,
+  "fault": "finials faceted",
+  "to_chatgpt": "",
+  "double_of": "near double: hotel_day41/boot_scraper (different design, fine for a second door)",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   24,
+   22,
+   6
+  ],
+  "triangles": 2290
+ },
+ {
+  "day": 52,
+  "id": "brass_stereoscope",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "parlour table",
+  "looks": 3,
+  "fault": "one big drum for a hood, no eyepiece lenses; reads as a tool",
+  "to_chatgpt": "Rebuild as a Holmes stereoscope: flat shaped eye hood with two visible glass lenses and side flanges, central septum, sliding wire card holder, folding wooden handle; brass where the name says brass.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   15,
+   13,
+   34
+  ],
+  "triangles": 1620
+ },
+ {
+  "day": 52,
+  "id": "dressing_robe",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "suite, foot of the bed",
+  "looks": 3,
+  "fault": "reads as a stacked cake with red straps",
+  "to_chatgpt": "Fold as cloth: soft uneven layers, visible sleeves and quilted shawl collar, a sash that is a thin flexible cord or band with knot and tassels, no rigid flat bars.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   43,
+   16,
+   40
+  ],
+  "triangles": 1100
+ },
+ {
+  "day": 52,
+  "id": "hymnal_manual",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "guest room or suite shelf",
+  "looks": 6,
+  "fault": "gold type is modern and flat",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "books",
+  "size_cm": [
+   26,
+   2,
+   20
+  ],
+  "triangles": 536
+ },
+ {
+  "day": 52,
+  "id": "paris_stereographs",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "suite drawer or parlour",
+  "looks": 4,
+  "fault": "identical flat cartoon figures, not photographs",
+  "to_chatgpt": "If kept: photographic sepia tone, a visible difference between the five poses.",
+  "double_of": "",
+  "date_note": "",
+  "group": "books",
+  "size_cm": [
+   18,
+   1,
+   14
+  ],
+  "triangles": 660
+ },
+ {
+  "day": 52,
+  "id": "smoking_cap",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "suite, on the gown",
+  "looks": 6,
+  "fault": "tassel cord is a rigid bent rod",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   20,
+   15,
+   19
+  ],
+  "triangles": 1202
+ },
+ {
+  "day": 52,
+  "id": "vigour_tonic",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "guest room washstand",
+  "looks": 7,
+  "fault": "blocky modern label type",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "books",
+  "size_cm": [
+   4,
+   7,
+   3
+  ],
+  "triangles": 800
+ },
+ {
+  "day": 53,
+  "id": "crooked_faro",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "bar, faro table",
+  "looks": 5,
+  "fault": "card backs up: a faro box deals face up",
+  "to_chatgpt": "Show the top card face up in an open-topped German silver box with the thumb oval/bridge and side slit; keep the raised lip as the cheat.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   8,
+   4,
+   10
+  ],
+  "triangles": 776
+ },
+ {
+  "day": 53,
+  "id": "loaded_dice",
+  "verdict": "in",
+  "kind": "simple body",
+  "where": "bar card table",
+  "looks": 6,
+  "fault": "the plug in the ace cannot be seen",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   3,
+   1,
+   1
+  ],
+  "triangles": 960
+ },
+ {
+  "day": 53,
+  "id": "marked_deck",
+  "verdict": "in",
+  "kind": "dressing",
+  "where": "bar card table",
+  "looks": 7,
+  "fault": "changed rosette very subtle",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   17,
+   1,
+   12
+  ],
+  "triangles": 720
+ },
+ {
+  "day": 53,
+  "id": "sheriffs_iou",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "bar card table or office",
+  "looks": 5,
+  "fault": "blocky modern type, printed look for a handwritten note",
+  "to_chatgpt": "Handwrite it in ink, with a date and signature.",
+  "double_of": "",
+  "date_note": "",
+  "group": "mayor",
+  "size_cm": [
+   11,
+   1,
+   15
+  ],
+  "triangles": 568
+ },
+ {
+  "day": 53,
+  "id": "sleeve_holdout",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "bar, hidden or confiscated behind the desk",
+  "looks": 5,
+  "fault": "no arm straps; reads as a drawer slide",
+  "to_chatgpt": "Add leather forearm straps with buckles and the pull cord/elbow linkage so it reads as worn under a sleeve.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   11,
+   3,
+   25
+  ],
+  "triangles": 776
+ },
+ {
+  "day": 53,
+  "id": "under_table_revolver",
+  "verdict": "fix",
+  "kind": "simple body",
+  "where": "bar, under a card table",
+  "looks": 4,
+  "fault": "grip is a slab like stacked books; no trigger or guard",
+  "to_chatgpt": "Give it a real revolver silhouette: curved grip flowing from the frame, trigger and guard or spur trigger, hammer, fluted cylinder; a leather spring clip around the barrel.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   19,
+   3,
+   11
+  ],
+  "triangles": 1082
+ },
+ {
+  "day": 54,
+  "id": "lacquer_pipe",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "private suite or back room",
+  "looks": 7,
+  "fault": "",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "opium",
+  "size_cm": [
+   56,
+   9,
+   5
+  ],
+  "triangles": 2612
+ },
+ {
+  "day": 54,
+  "id": "lacquer_tray",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "private suite, with the pipe and lamp",
+  "looks": 6,
+  "fault": "liner pattern flat, like printed wallpaper",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "opium",
+  "size_cm": [
+   59,
+   6,
+   28
+  ],
+  "triangles": 1104
+ },
+ {
+  "day": 54,
+  "id": "laudanum_script",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "front desk, held items",
+  "looks": 5,
+  "fault": "stick-ruled lettering reads as modern vector type; use a period letterpress serif",
+  "to_chatgpt": "Real serif/handwriting lettering; the room digit is malformed.",
+  "double_of": "",
+  "date_note": "",
+  "group": "opium",
+  "size_cm": [
+   13,
+   7,
+   12
+  ],
+  "triangles": 1368
+ },
+ {
+  "day": 54,
+  "id": "opium_lamp",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "private suite, with the pipe",
+  "looks": 6,
+  "fault": "glass chimney milky and faceted",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "opium",
+  "size_cm": [
+   7,
+   13,
+   7
+  ],
+  "triangles": 2076
+ },
+ {
+  "day": 54,
+  "id": "physicians_case",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "office or guest room",
+  "looks": 6,
+  "fault": "grain too coarse; reads as a plain box",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "opium",
+  "size_cm": [
+   18,
+   11,
+   15
+  ],
+  "triangles": 1532
+ },
+ {
+  "day": 55,
+  "id": "agricultural_front",
+  "verdict": "fix",
+  "kind": "dressing",
+  "where": "office bookcase, hiding the private books",
+  "looks": 5,
+  "fault": "volume numerals are upside down",
+  "to_chatgpt": "Turn the Roman numerals the right way up (I, II, III read as inverted T's); vary spine wear and height.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   39,
+   24,
+   5
+  ],
+  "triangles": 2810
+ },
+ {
+  "day": 55,
+  "id": "balcony_prints",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "office desk drawer",
+  "looks": 3,
+  "fault": "flat cartoon faces, not a photograph; caption hidden under cords",
+  "to_chatgpt": "If kept, make them sepia photographs/engravings and keep the caption clear of the cords.",
+  "double_of": "",
+  "date_note": "",
+  "group": "mayor",
+  "size_cm": [
+   18,
+   1,
+   18
+  ],
+  "triangles": 604
+ },
+ {
+  "day": 55,
+  "id": "cipher_register",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "office, locked drawer",
+  "looks": 5,
+  "fault": "stick-ruled lettering reads as modern vector type; use a period letterpress serif",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "mayor",
+  "size_cm": [
+   18,
+   1,
+   17
+  ],
+  "triangles": 1440
+ },
+ {
+  "day": 55,
+  "id": "landscape_eye",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "corridor wall beside a guest room",
+  "looks": 5,
+  "fault": "flat vector landscape with cone trees and disc sun",
+  "to_chatgpt": "Paint it as a period oil landscape with brush texture.",
+  "double_of": "",
+  "date_note": "",
+  "group": "mayor",
+  "size_cm": [
+   47,
+   37,
+   4
+  ],
+  "triangles": 1244
+ },
+ {
+  "day": 55,
+  "id": "observation_panel",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "corridor or back hall wall",
+  "looks": 6,
+  "fault": "",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "mayor",
+  "size_cm": [
+   38,
+   41,
+   5
+  ],
+  "triangles": 1044
+ },
+ {
+  "day": 55,
+  "id": "ransom_demand",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "office desk",
+  "looks": 5,
+  "fault": "cut letters are uniform tiles, not newsprint scraps",
+  "to_chatgpt": "Cut the letters from varied newsprint.",
+  "double_of": "",
+  "date_note": "No depot yet: the railroad has not reached Salt Creek (DESIGN.md).",
+  "group": "mayor",
+  "size_cm": [
+   11,
+   1,
+   15
+  ],
+  "triangles": 568
+ },
+ {
+  "day": 55,
+  "id": "sealed_packets",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "landlady's desk in the office",
+  "looks": 6,
+  "fault": "stick-ruled lettering reads as modern vector type; use a period letterpress serif",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "mayor",
+  "size_cm": [
+   16,
+   2,
+   10
+  ],
+  "triangles": 664
+ },
+ {
+  "day": 56,
+  "id": "confiscated_rings",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "office or desk safe",
+  "looks": 7,
+  "fault": "rings identical and too bright",
+  "to_chatgpt": "Vary ring width and tarnish.",
+  "double_of": "",
+  "date_note": "",
+  "group": "house",
+  "size_cm": [
+   21,
+   17,
+   15
+  ],
+  "triangles": 1514
+ },
+ {
+  "day": 56,
+  "id": "discretion_jar",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "front desk",
+  "looks": 5,
+  "fault": "silver coins look like plaster with a zigzag placeholder; glass milky",
+  "to_chatgpt": "Strike real coin faces with tarnished silver and clear the glass.",
+  "double_of": "",
+  "date_note": "",
+  "group": "house",
+  "size_cm": [
+   12,
+   22,
+   12
+  ],
+  "triangles": 2536
+ },
+ {
+  "day": 56,
+  "id": "maids_journal",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "staff room or linen closet",
+  "looks": 5,
+  "fault": "stick-ruled lettering reads as modern vector type; use a period letterpress serif",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "house",
+  "size_cm": [
+   18,
+   1,
+   17
+  ],
+  "triangles": 1440
+ },
+ {
+  "day": 56,
+  "id": "notice_gentlemen",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "behind the front desk",
+  "looks": 6,
+  "fault": "stick-ruled lettering reads as modern vector type; use a period letterpress serif; tight and small at 3 m",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "house",
+  "size_cm": [
+   23,
+   38,
+   2
+  ],
+  "triangles": 720
+ },
+ {
+  "day": 56,
+  "id": "true_register",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "office, landlady's drawer",
+  "looks": 5,
+  "fault": "stick-ruled lettering reads as modern vector type; use a period letterpress serif",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "mayor",
+  "size_cm": [
+   18,
+   1,
+   17
+  ],
+  "triangles": 1440
+ },
+ {
+  "day": 57,
+  "id": "debt_ledger",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "office",
+  "looks": 5,
+  "fault": "stick-ruled lettering reads as modern vector type; use a period letterpress serif",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "held",
+  "size_cm": [
+   18,
+   1,
+   17
+  ],
+  "triangles": 1440
+ },
+ {
+  "day": 57,
+  "id": "escape_savings",
+  "verdict": "fix",
+  "kind": "dressing",
+  "where": "staff room or laundry, hidden in a hem",
+  "looks": 3,
+  "fault": "coins look like plaster discs with a zigzag placeholder, faceted rims",
+  "to_chatgpt": "Give the coins struck faces, tarnished metal and round rims; make the cloth read as fabric, not card.",
+  "double_of": "",
+  "date_note": "",
+  "group": "",
+  "size_cm": [
+   11,
+   1,
+   10
+  ],
+  "triangles": 960
+ },
+ {
+  "day": 57,
+  "id": "intercepted_mail",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "office desk",
+  "looks": 5,
+  "fault": "stick-ruled lettering reads as modern vector type; use a period letterpress serif; letter text small",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "\"Station\": no rails in Salt Creek yet (a stage station would pass).",
+  "group": "held",
+  "size_cm": [
+   22,
+   2,
+   17
+  ],
+  "triangles": 992
+ },
+ {
+  "day": 57,
+  "id": "laundry_contract",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "laundry or office",
+  "looks": 6,
+  "fault": "stick-ruled lettering reads as modern vector type; use a period letterpress serif",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "held",
+  "size_cm": [
+   11,
+   1,
+   15
+  ],
+  "triangles": 568
+ },
+ {
+  "day": 57,
+  "id": "prayer_book_map",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "staff room",
+  "looks": 5,
+  "fault": "prayers cover type modern; plan is bare boxes",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "held",
+  "size_cm": [
+   18,
+   2,
+   17
+  ],
+  "triangles": 940
+ },
+ {
+  "day": 57,
+  "id": "withheld_ticket",
+  "verdict": "fix",
+  "kind": "dressing",
+  "where": "office cash drawer",
+  "looks": 6,
+  "fault": "rail ticket from a town with no railway",
+  "to_chatgpt": "Make it a stage-line ticket (e.g. stage to Denver or to the railhead): the rails have not reached Salt Creek in June 1882.",
+  "double_of": "",
+  "date_note": "Edmondson rail ticket \"Salt Creek to Denver\": DESIGN.md has the rails not yet arrived.",
+  "group": "",
+  "size_cm": [
+   6,
+   0,
+   3
+  ],
+  "triangles": 568
+ },
+ {
+  "day": 58,
+  "id": "aristotles_masterpiece",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "private bookshelf in office or suite",
+  "looks": 5,
+  "fault": "stick-ruled lettering reads as modern vector type; use a period letterpress serif",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "books",
+  "size_cm": [
+   10,
+   2,
+   18
+  ],
+  "triangles": 576
+ },
+ {
+  "day": 58,
+  "id": "fruits_of_philosophy",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "private bookshelf",
+  "looks": 5,
+  "fault": "stick-ruled lettering reads as modern vector type; use a period letterpress serif",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "books",
+  "size_cm": [
+   12,
+   0,
+   19
+  ],
+  "triangles": 622
+ },
+ {
+  "day": 58,
+  "id": "kama_sutra",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "private bookshelf (later scene only)",
+  "looks": 5,
+  "fault": "stick-ruled lettering reads as modern vector type; use a period letterpress serif",
+  "to_chatgpt": "Only if kept: it cannot be in June 1882.",
+  "double_of": "",
+  "date_note": "The English printing is 1883 (README says so itself).",
+  "group": "books",
+  "size_cm": [
+   16,
+   2,
+   25
+  ],
+  "triangles": 560
+ },
+ {
+  "day": 58,
+  "id": "perfumed_garden",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "private bookshelf",
+  "looks": 6,
+  "fault": "FRENCH title lacks its accent (PARFUMÉ); stick-ruled lettering reads as modern vector type; use a period letterpress serif",
+  "to_chatgpt": "Add the accent: PARFUMÉ.",
+  "double_of": "",
+  "date_note": "",
+  "group": "books",
+  "size_cm": [
+   13,
+   3,
+   22
+  ],
+  "triangles": 576
+ },
+ {
+  "day": 58,
+  "id": "social_freedom",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "private bookshelf or parlour",
+  "looks": 5,
+  "fault": "stick-ruled lettering reads as modern vector type; use a period letterpress serif",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "books",
+  "size_cm": [
+   16,
+   0,
+   25
+  ],
+  "triangles": 622
+ },
+ {
+  "day": 59,
+  "id": "art_of_seduction",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "private lending shelf (office or suite)",
+  "looks": 5,
+  "fault": "stick-ruled lettering reads as modern vector type; use a period letterpress serif",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "books",
+  "size_cm": [
+   13,
+   3,
+   22
+  ],
+  "triangles": 576
+ },
+ {
+  "day": 59,
+  "id": "bachelors_companion",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "private lending shelf (office or suite)",
+  "looks": 5,
+  "fault": "stick-ruled lettering reads as modern vector type; use a period letterpress serif",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "books",
+  "size_cm": [
+   10,
+   2,
+   18
+  ],
+  "triangles": 576
+ },
+ {
+  "day": 59,
+  "id": "conjugal_happiness",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "private lending shelf (office or suite)",
+  "looks": 5,
+  "fault": "stick-ruled lettering reads as modern vector type; use a period letterpress serif",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "books",
+  "size_cm": [
+   13,
+   3,
+   22
+  ],
+  "triangles": 576
+ },
+ {
+  "day": 59,
+  "id": "marriage_chamber",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "private lending shelf (office or suite)",
+  "looks": 5,
+  "fault": "stick-ruled lettering reads as modern vector type; use a period letterpress serif",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "books",
+  "size_cm": [
+   13,
+   4,
+   22
+  ],
+  "triangles": 576
+ },
+ {
+  "day": 59,
+  "id": "secret_paris",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "private lending shelf (office or suite)",
+  "looks": 5,
+  "fault": "stick-ruled lettering reads as modern vector type; use a period letterpress serif",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "books",
+  "size_cm": [
+   13,
+   2,
+   22
+  ],
+  "triangles": 576
+ },
+ {
+  "day": 60,
+  "id": "denver_directory",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "private lending shelf (office or suite)",
+  "looks": 5,
+  "fault": "stick-ruled lettering reads as modern vector type; use a period letterpress serif",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "books",
+  "size_cm": [
+   10,
+   2,
+   18
+  ],
+  "triangles": 576
+ },
+ {
+  "day": 60,
+  "id": "every_husband",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "private lending shelf (office or suite)",
+  "looks": 5,
+  "fault": "stick-ruled lettering reads as modern vector type; use a period letterpress serif",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "books",
+  "size_cm": [
+   13,
+   2,
+   22
+  ],
+  "triangles": 576
+ },
+ {
+  "day": 60,
+  "id": "madame_florence",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "private lending shelf (office or suite)",
+  "looks": 5,
+  "fault": "stick-ruled lettering reads as modern vector type; use a period letterpress serif",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "books",
+  "size_cm": [
+   13,
+   3,
+   22
+  ],
+  "triangles": 576
+ },
+ {
+  "day": 60,
+  "id": "matrimonial_exercises",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "private lending shelf (office or suite)",
+  "looks": 5,
+  "fault": "stick-ruled lettering reads as modern vector type; use a period letterpress serif",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "books",
+  "size_cm": [
+   13,
+   2,
+   22
+  ],
+  "triangles": 576
+ },
+ {
+  "day": 60,
+  "id": "salesman_confessions",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "private lending shelf (office or suite)",
+  "looks": 5,
+  "fault": "stick-ruled lettering reads as modern vector type; use a period letterpress serif",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "books",
+  "size_cm": [
+   13,
+   3,
+   22
+  ],
+  "triangles": 576
+ },
+ {
+  "day": 61,
+  "id": "crank_massager",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "private suite, in its case",
+  "looks": 6,
+  "fault": "dial word 'PERCUSSION' in modern-looking type; reads as a gauge",
+  "to_chatgpt": "Soften the dial into enamel or stamped brass.",
+  "double_of": "",
+  "date_note": "Unproven for 1882: the README source is dated only 1871-1900.",
+  "group": "private",
+  "size_cm": [
+   28,
+   7,
+   12
+  ],
+  "triangles": 1424
+ },
+ {
+  "day": 61,
+  "id": "french_leaflet",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "inside the scarlet case",
+  "looks": 6,
+  "fault": "stick-ruled lettering reads as modern vector type; use a period letterpress serif",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "private",
+  "size_cm": [
+   12,
+   0,
+   10
+  ],
+  "triangles": 724
+ },
+ {
+  "day": 61,
+  "id": "ivory_companion",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "locked case in a private suite",
+  "looks": 5,
+  "fault": "ivory reads as plastic or soap; faceted",
+  "to_chatgpt": "If Sean keeps it: ivory grain and yellowing, smoother profile.",
+  "double_of": "",
+  "date_note": "",
+  "group": "private",
+  "size_cm": [
+   20,
+   4,
+   4
+  ],
+  "triangles": 1464
+ },
+ {
+  "day": 61,
+  "id": "mahogany_travel_case",
+  "verdict": "sean",
+  "kind": "simple body",
+  "where": "private suite or guest room",
+  "looks": 7,
+  "fault": "grain stripes a bit coarse",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "private",
+  "size_cm": [
+   34,
+   14,
+   22
+  ],
+  "triangles": 1720
+ },
+ {
+  "day": 61,
+  "id": "plain_wrap_receipt",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "office or desk drawer",
+  "looks": 6,
+  "fault": "J reads as a backward C; stick-ruled lettering reads as modern vector type; use a period letterpress serif",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "private",
+  "size_cm": [
+   20,
+   0,
+   8
+  ],
+  "triangles": 568
+ },
+ {
+  "day": 61,
+  "id": "private_catalogue",
+  "verdict": "sean",
+  "kind": "dressing",
+  "where": "office desk drawer",
+  "looks": 6,
+  "fault": "stick-ruled lettering reads as modern vector type; use a period letterpress serif",
+  "to_chatgpt": "",
+  "double_of": "",
+  "date_note": "",
+  "group": "private",
+  "size_cm": [
+   17,
+   1,
+   11
+  ],
+  "triangles": 528
+ },
+ {
+  "day": 61,
+  "id": "scarlet_case",
+  "verdict": "sean",
+  "kind": "structure",
+  "where": "private suite",
+  "looks": 6,
+  "fault": "mirror is a flat grey card",
+  "to_chatgpt": "Give the mirror a real reflective glass.",
+  "double_of": "",
+  "date_note": "",
+  "group": "private",
+  "size_cm": [
+   26,
+   27,
+   30
+  ],
+  "triangles": 1364
+ }
+]

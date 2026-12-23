@@ -130,7 +130,7 @@ instances them), so every modelled prop in town is lighter. A copy that's hit, b
 | bedside cabinet | 913 KB | 35 KB |
 | parlour palm | 1,124 KB | 35 KB |
 
-@@PERF@@
+Its milliseconds with the 38 up: see "Milliseconds" below.
 
 Metal in the maps is capped at 0.62 (silver 0.75, its paint taken down by a fifth): the whole house shares one reflection probe, at
 0.4 strength and taken from its middle, so a purer metal mirrors a dim blur and reads near black indoors (the probe is art's).
