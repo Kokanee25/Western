@@ -45,6 +45,7 @@ at the end of a session; no history (`docs/status/`). Keep under 10 KB (a test f
 - **Saloon B's S5, the walls (#1030), merged:** batch `S5` in `saloon_b_dress.py`: the back bar stocked, the **wall clock** (`WallClock`, a part; `tools/props/wall_clock.py`), trophies, the **rifle on pegs** (`pbr:@<weapon sheet>`), spittoons, coat pegs, #903's stage props. The nude's place is `NUDE_PLACE` (yard wall z 0.1-1.9). Critic `results/2026-11-17_saloon_b_walls/critic.md` (spittoons DIFFERENT: S4). Steps 7-8 wait for #1032; no arm rail on the bar (Sean).
 - **Saloon B, the New Occidental, is dressed by `docs/briefs/occidental-dressing.md`** (#1612): batches O1-O9 in order (O1 the opening
   critic and the bar's own props; S4's notes folded into O1, O6, O7; S5's steps 7-8 are O5, after #1032).
+- **The covered wagon's cover is cloth** (#2149; `tools/props/wagon_canvas.py` via `wagons.py`; README `experiments/prop_lab/covered_wagon/`). Trap: edit the generator, never the glb; the canvas member ids stay (cloth split by `MEMBERS`).
 - **Next:** the lantern over the embalming table once #1741 is fixed (then the tray), the heaps by Sean's #1776; O1 (its issue holds the handover).
 - **The booze, step 4 merged** (#1222; `docs/briefs/booze.md`, `tools/props/booze.py` brands/shapes/kits, `tools/blender/props/booze.py`
   model + the one label sheet `pbr:booze_labels`): 50 bottled brands on 10 bottle kits (`variants`; a dressing entry's `variant`

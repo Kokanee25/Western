@@ -23,7 +23,7 @@ class_name PropKit
 ## round the Y axis (each turned with its place); "%d" in the id takes the copy's number.
 ## "look": "prop:<name>" (PropModels' materials: dark_wood, mid_wood, felt, staves, barrel_head,
 ## weathered, hide, hide_dark, hide_pale, antler, gilt, picture (a landscape, one of two), burl, ivory,
-## ebony, brass, iron, plate_iron (the coach's armour), mirror; the factory's straw, canvas, burlap, leather, bone, dung, glass_eye), or
+## ebony, brass, iron, plate_iron (the coach's armour), mirror; the factory's straw, canvas, wagon_canvas (the covered wagon's cloth, #2149), burlap, leather, bone, dung, glass_eye), or
 ## "wood:<name>" (the texture factory's woods, WoodMaterials), or "model:<name>" (a model's own
 ## painted texture on its UVs: assets/props/models/<name>_paint.png, PropModels.model_paint; the deer
 ## head from Rodin), or "pbr:<model>" (metal the gun way: the model's baked albedo and ORM,
@@ -342,6 +342,8 @@ static func material(look: String, variant: int) -> Material:
 			return PropModels.straw()
 		"canvas":
 			return PropModels.canvas()
+		"wagon_canvas":
+			return PropModels.wagon_canvas()
 		"burlap":
 			return PropModels.burlap()
 		"leather":
@@ -350,6 +352,8 @@ static func material(look: String, variant: int) -> Material:
 			return PropModels.bone()
 		"dung":
 			return PropModels.dung()
+		"dried_mud":
+			return PropModels.dried_mud()
 		"glass_eye":
 			return PropModels.glass_eye()
 		"chimney_glass":

@@ -357,6 +357,36 @@ func test_walking_into_a_fallen_chair_pushes_it_on() -> void:
 	check(safe.global_position.distance_to(at + Vector3(3.0, 0.45, -1.2)) < 0.05, "a 60 kg piece holds you")
 
 
+## A light piece jammed fast across a doorway (#1761: a stick of the shack's broken door, wedged between its stud
+## and its step, held you in there): held a moment by it, you're over it and out, and it collides with you again
+## once you're clear. A heavy one across it still holds.
+func test_a_light_piece_jammed_across_a_doorway_doesnt_hold_you() -> void:
+	var at := player.global_position
+	for kg: float in [4.0, 60.0]:
+		var o := at + Vector3(0.0 if kg < 10.0 else 6.0, 0.0, 0.0)
+		for sgn: float in [-1.0, 1.0]:
+			var post := StaticBody3D.new()
+			var cs := CollisionShape3D.new()
+			var box := BoxShape3D.new()
+			box.size = Vector3(0.3, 2.2, 0.1)
+			cs.shape = box
+			post.add_child(cs)
+			arena.add_child(post)
+			post.global_position = o + Vector3(sgn * 0.65, 1.1, -1.4)
+		var board := _piece(kg, Vector3(1.25, 0.8, 0.08), o + Vector3(0.0, 0.4, -1.3))
+		player.global_position = o
+		player.velocity = Vector3.ZERO
+		await physics_frames(20)
+		await _hold(&"move_forward", 150)
+		var went := o.z - player.global_position.z
+		if kg < 10.0:
+			check(went > 2.0, "over the jammed board and out (%.2f m on)" % went)
+			await physics_frames(10)
+			check(not player.wading_through(board), "clear of it, it's solid again")
+		else:
+			check(went < 1.3, "60 kg across it holds you (%.2f m on)" % went)
+
+
 ## Down on your belly in a broken chair's pieces (#834): one lying in and on you doesn't shove you
 ## about (the engine moves a CharacterBody3D out of whatever's in it, and a chair's seat on a man
 ## downed by its going carried him half a metre with his own speed nil); you push it off you.

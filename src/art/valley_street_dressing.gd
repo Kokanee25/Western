@@ -397,6 +397,19 @@ func _wagon(e: Dictionary, lot_id: String) -> void:
 	add_child(w)
 	w.global_transform = xf
 	made.append({"what": id, "at": at, "node": w})
+	# What it carries (#2149): kit props set in its box, in the wagon's own space (x along it, y up from the ground).
+	for c: Dictionary in e.get("load", []):
+		var cid := StringName(c.kit)
+		if not PropKit.has(cid):
+			skipped.append("%s: %s on %s (no such kit prop)" % [lot_id, cid, id])
+			continue
+		var load := PropKit.make(cid)
+		if load is KitProp:
+			(load as KitProp).rests = true
+		add_child(load)
+		var la: Array = c.at
+		load.global_transform = xf * Transform3D(Basis(Vector3.UP, deg_to_rad(float(c.get("yaw", 0.0)))), Vector3(la[0], la[1], la[2]))
+		made.append({"what": cid, "at": load.global_position, "node": load})
 	for i in team:
 		var side := 0.0 if team == 1 else (-0.45 if i == 0 else 0.45)
 		var local := Vector3(ahead - HORSE_BOX.end.x, 0.0, side)

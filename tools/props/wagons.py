@@ -23,9 +23,11 @@ felloes, an iron tyre shrunk on; track about 5 ft; a box about 10 ft by 3 ft 6 i
 import json
 import math
 import os
+import sys
 
 import numpy as np
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 KIT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "props", "kit")
 
 GEAR_WOOD = "oak"              # running gear: hubs, spokes, felloes, axles, bolsters, tongue
@@ -36,7 +38,7 @@ GEAR_LOOK = "wood:dark_oak"
 HUB_LOOK = "wood:dark_oak"
 BOX_LOOK = "wood:dark_oak"
 IRON = "prop:iron"
-CANVAS_LOOK = "prop:canvas"
+CANVAS_LOOK = "prop:wagon_canvas"  # the cover's painted duck, light through it (#2149)
 
 TYRE = 0.012       # the iron tyre's thickness (m)
 SPOKES = 12
@@ -69,7 +71,7 @@ def ring(r_in, r_out, y0, y1):
 
 # --- A wheel on its rim (axis along Z) -------------------------------------------------------------
 
-def standing_wheel(name, centre, radius, width=0.07, hub_r=0.085, hub_len=0.3, spoke=(0.055, 0.04), depth=0.075):
+def standing_wheel(name, centre, radius, width=0.07, hub_r=0.085, hub_len=0.3, spoke=(0.055, 0.04), depth=0.075, mud=False):
     """A wheel standing on its tyre, its hub at `centre` (x, y, z), axis along Z.
 
     The felloes are centred at 270 deg (the one on the ground) and every 60 deg from it; two spokes
@@ -97,6 +99,8 @@ def standing_wheel(name, centre, radius, width=0.07, hub_r=0.085, hub_len=0.3, s
             "rot": vec(0, 0, math.degrees(phi) + 90.0), "draw": draw, "dress": [tyre],
             "splits_below": 0.35,
         })
+        if mud:
+            out[-1]["dress"].append(mud_cakes("%s_%d" % (name, j), (cx, cy, cz), phi, half, r_in, r_out, width))
     for k in range(SPOKES):
         phi = math.radians(15.0 + 30.0 * k)
         inner = hub_r - 0.01
@@ -117,6 +121,25 @@ def standing_wheel(name, centre, radius, width=0.07, hub_r=0.085, hub_len=0.3, s
         "dress": hub_bands(hub_r, hub_len, (1, -1), rot=[90, 0, 0], at=vec(cx, cy, cz)),
     })
     return out
+
+
+MUD_LOOK = "prop:dried_mud"
+
+
+def mud_cakes(key, centre, phi, half, r_in, r_out, width):
+    """The road's mud dried on a felloe (#2149): flat cakes on both faces, more toward the tyre and
+    thrown up the spokes' feet, as on the period's photographs of wagons off the trail. Seeded by `key`."""
+    rng = np.random.default_rng(sum(ord(c) * (i + 1) for i, c in enumerate(key)))
+    cx, cy, cz = centre
+    boxes = []
+    for face in (-1, 1):
+        for _ in range(int(rng.integers(2, 5))):
+            a = phi + rng.uniform(-half * 0.9, half * 0.9)
+            r = rng.uniform(r_in + 0.015, r_out - 0.004)
+            boxes.append({"size": vec(rng.uniform(0.03, 0.09), rng.uniform(0.02, 0.045), rng.uniform(0.004, 0.009)),
+                          "at": vec(cx + math.cos(a) * r, cy + math.sin(a) * r, cz + face * (width * 0.5 + 0.003)),
+                          "rot": vec(0, 0, math.degrees(a) + 90.0 + rng.uniform(-25, 25))})
+    return {"look": MUD_LOOK, "draw": {"shape": "boxes", "boxes": boxes}}
 
 
 # --- A wheel lying flat (axis up) ------------------------------------------------------------------
@@ -232,7 +255,7 @@ def wagon(spec):
     heavy = spec.get("heavy", {})
     hub_len = heavy.get("hub_len", 0.3)
     wheel = {"width": heavy.get("felloe", 0.07), "depth": heavy.get("felloe", 0.075), "hub_r": heavy.get("hub_r", 0.085),
-             "hub_len": hub_len, "spoke": heavy.get("spoke", (0.055, 0.04))}
+             "hub_len": hub_len, "spoke": heavy.get("spoke", (0.055, 0.04)), "mud": spec.get("mud", False)}
     for side, z in (("l", -track * 0.5), ("r", track * 0.5)):
         members += standing_wheel("front_%s" % side, (fx, fr, z), fr, **wheel)
         members += standing_wheel("hind_%s" % side, (rx, rr, z), rr, **wheel)
@@ -331,55 +354,21 @@ def wagon(spec):
             if m["id"] == "side_r0":
                 m["dress"].append({"look": HUB_LOOK, "draw": {"shape": "boxes", "boxes": [
                     {"from": vec(lever_x, bed_y - 0.1, bw * 0.5 + 0.05), "to": vec(lever_x - 0.12, side_top + 0.45, bw * 0.5 + 0.06), "thick": 0.04}]}})
-    # The cover: canvas on bows, straight up from the sides and arched over (Conestoga's cousin,
-    # the prairie schooner's square-ended cover): each side's wall and two arcs, and the crown's two,
-    # thin members each on the one under it; the bows drawn on the canvas.
+    # The cover (#2149): cotton duck laid over the bows as cloth, tied down along the box and drawn in
+    # at both ends (tools/props/wagon_canvas.py makes the sheet, its bows and its paint). Six thin
+    # members on the sideboards as before, each side's wall and two arcs, each the one under it: they
+    # burn, a ball holes them, they come down when the side under them goes. Each draws its stretch of
+    # the sheet and the bows under it.
     cover = spec.get("cover")
     if cover:
-        # Over the sideboards' outer half, clear of the end boards between them.
-        r = bw * 0.5 - 0.006
-        wall = cover["wall"]
-        hc = side_top + wall
-        t = 0.01
-        cl = bl + cover.get("overhang", 0.2)
-        bows = cover["bows"]
-        bow_xs = [bx - bl * 0.5 + bl * (i + 0.5) / bows for i in range(bows)]
-        for side, sign in (("l", -1), ("r", 1)):
-            z = sign * r
-            members.append({"id": "canvas_wall_%s" % side, "kind": "trim", "wood": "canvas", "look": CANVAS_LOOK,
-                            "size": vec(cl, wall, t), "at": vec(bx, side_top + wall * 0.5, z),
-                            "dress": [{"look": HUB_LOOK, "draw": {"shape": "boxes", "boxes": [
-                                {"size": vec(0.04, wall, 0.025), "at": vec(x, side_top + wall * 0.5, z - sign * 0.018)} for x in bow_xs]}},
-                                      # Its ends drawn in toward the opening, as the arcs' are.
-                                      {"look": CANVAS_LOOK, "draw": {"shape": "boxes", "boxes": [
-                                          {"size": vec(0.12, wall * 0.9, 0.008), "at": vec(xe + e * 0.05, side_top + wall * 0.55, z - sign * 0.04),
-                                           "rot": vec(0, sign * e * 35.0, 0)} for e, xe in ((-1, bx - cl * 0.5), (1, bx + cl * 0.5))]}}]})
-            # Arcs: psi from the +Z side's horizontal up over (0..90 the right side, 90..180 the left).
-            arcs = [(0.0, 45.0), (45.0, 90.0)] if sign > 0 else [(180.0, 135.0), (135.0, 90.0)]
-            for k, (pa, pb) in enumerate(arcs):
-                lo, hi = min(pa, pb), max(pa, pb)
-                pm = math.radians((lo + hi) * 0.5)
-                h = math.radians((hi - lo) * 0.5)
-                cr = r * math.cos(h)
-                # The sweep turned -90 about Z: its axis along X, its angle t at psi + 90.
-                draw = {"shape": "sweep", "profile": [vec(r, bx - cl * 0.5), vec(r, bx + cl * 0.5), vec(r - 0.006, bx + cl * 0.5),
-                                                      vec(r - 0.006, bx - cl * 0.5), vec(r, bx - cl * 0.5)],
-                        "from": r4(lo + 90.0), "to": r4(hi + 90.0), "segments": 4, "rot": [0, 0, -90], "at": vec(0, hc, 0)}
-                arc = {"from": r4(lo + 90.0), "to": r4(hi + 90.0), "segments": 4, "rot": [0, 0, -90], "at": vec(0, hc, 0)}
-                bow_draws = [{"look": HUB_LOOK, "draw": dict({"shape": "sweep", "profile": ring(r - 0.036, r - 0.007, x - 0.02, x + 0.02)}, **arc)}
-                             for x in bow_xs]
-                # The cloth drawn tight over each bow (a rib), and gathered in at both ends on its
-                # drawstring (the critic, round 1: a smooth loaf, no bows, no puckered end).
-                bow_draws += [{"look": CANVAS_LOOK, "draw": dict({"shape": "sweep", "profile": ring(r, r + 0.012, x - 0.03, x + 0.03)}, **arc)}
-                              for x in bow_xs]
-                x0, x1 = bx - cl * 0.5, bx + cl * 0.5
-                for e, xe in ((-1, x0), (1, x1)):
-                    prof = [vec(r, xe), vec(r * 0.82, xe + e * 0.11), vec(r * 0.82 - 0.006, xe + e * 0.11), vec(r - 0.006, xe), vec(r, xe)]
-                    bow_draws.append({"look": CANVAS_LOOK, "draw": dict({"shape": "sweep", "profile": prof}, **arc)})
-                members.append({"id": "canvas_%s%d" % (side, k), "kind": "trim", "wood": "canvas", "look": CANVAS_LOOK,
-                                "size": vec(cl, 2.0 * r * math.sin(h), t),
-                                "at": vec(bx, hc + math.sin(pm) * cr, math.cos(pm) * cr), "rot": vec(-math.degrees(pm), 0, 0),
-                                "draw": draw, "dress": bow_draws})
+        import wagon_canvas
+        boxes, _info = wagon_canvas.write(bx, bl, bw, side_top, cover["wall"], cover["crown"], cover["bows"])
+        for m in wagon_canvas.MEMBERS:
+            size, at, rx = boxes[m]
+            members.append({"id": "canvas_" + m, "kind": "trim", "wood": "canvas", "look": CANVAS_LOOK,
+                            "size": vec(*size), "at": vec(*at), "rot": vec(rx, 0, 0),
+                            "draw": {"shape": "mesh", "model": wagon_canvas.NAME, "part": "cloth_" + m},
+                            "dress": [{"look": HUB_LOOK, "draw": {"shape": "mesh", "model": wagon_canvas.NAME, "part": "bows_" + m}}]})
     return members
 
 
@@ -401,7 +390,7 @@ WAGONS = {
         "axles": [-1.0, 1.15], "wheels": [0.56, 0.66], "track": 1.55, "bed_y": 0.92, "bed_width": 1.07, "bed_length": 3.1,
         "floor_boards": 5, "side_boards": 2, "side_height": 0.48, "stakes": 4, "tongue": 2.6,
         "seat": {"from_front": 0.3, "height": 0.34},
-        "cover": {"wall": 0.42, "bows": 5, "overhang": 0.25},
+        "cover": {"wall": 0.55, "crown": 0.62, "bows": 5}, "mud": True, "brake": True,
     },
 }
 

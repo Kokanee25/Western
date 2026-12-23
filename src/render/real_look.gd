@@ -38,7 +38,7 @@ extends Node
 const SHADERS := [
 	"res://src/render/texel_grid.gdshader", "res://src/render/texel_grid_blocks.gdshader",
 	"res://src/structures/member_holes.gdshader", "res://src/structures/member_holes_blocks.gdshader",
-	"res://src/world/ground.gdshader",
+	"res://src/world/ground.gdshader", "res://src/props/canvas_cloth.gdshader",
 	"res://src/bodies/shaders/body_skin.gdshader", "res://src/bodies/shaders/body_skin_double.gdshader",
 	"res://src/bodies/shaders/body_inside.gdshader", "res://src/bodies/shaders/body_organ.gdshader",
 ]

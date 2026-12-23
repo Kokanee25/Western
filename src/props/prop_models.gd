@@ -22,6 +22,8 @@ const CUP_SEGMENTS := 20
 const BOTTLE_SEGMENTS := 16
 ## A bottle label's texels a metre (drawn in code, laid at its own density).
 const LABEL_TEXELS := 512.0
+## The thin cloth shader (#2149: the covered wagon's cover).
+const CANVAS_CLOTH := preload("res://src/props/canvas_cloth.gdshader")
 
 static var _materials := {}
 static var _meshes := {}
@@ -845,6 +847,27 @@ static func straw() -> ShaderMaterial:
 	return _mat("straw", PixelArt.dirt("prop_straw", Color(0.6, 0.49, 0.28), 245))
 
 
+## The covered wagon's cover (#2149, tools/props/wagon_canvas.py): its painted duck on the model's
+## UVs, drawn on both faces with the light through it (src/props/canvas_cloth.gdshader).
+static func wagon_canvas() -> ShaderMaterial:
+	var key := "wagon_canvas"
+	if not _materials.has(key):
+		var path := "res://assets/props/models/covered_wagon_canvas_paint.png"
+		var tex: Texture2D = load(path) if ResourceLoader.exists(path) else null
+		var m := ShaderMaterial.new()
+		m.shader = CANVAS_CLOTH
+		m.set_shader_parameter(&"albedo_tex", tex)
+		m.set_shader_parameter(&"tint", Color.WHITE)
+		m.set_shader_parameter(&"roughness", 0.95)
+		m.set_shader_parameter(&"specular", 0.1)
+		m.set_shader_parameter(&"texels_per_meter", float(tex.get_width()) if tex else 64.0)
+		m.set_shader_parameter(&"use_mipmaps", true)
+		m.set_shader_parameter(&"fixed_squares", true)
+		m.resource_name = key
+		_materials[key] = m
+	return _materials[key]
+
+
 static func canvas() -> ShaderMaterial:
 	# Old duck gone the colour of the road's dust (the factory's critic: new canvas read clean).
 	return _mat("canvas", PixelArt.painted("prop_canvas", Color(0.66, 0.59, 0.46), Color(0.45, 0.38, 0.29), 247, 0.14))
@@ -863,6 +886,11 @@ static func leather() -> ShaderMaterial:
 
 static func bone() -> ShaderMaterial:
 	return _mat("bone", PixelArt.painted("prop_bone", Color(0.8, 0.74, 0.62), Color(0.55, 0.47, 0.36), 263, 0.25))
+
+
+## The road's mud dried on a wagon's wheels (#2149): pale, sun-baked clay.
+static func dried_mud() -> ShaderMaterial:
+	return _mat("dried_mud", PixelArt.dirt("prop_dried_mud", Color(0.47, 0.39, 0.29), 271))
 
 
 static func dung() -> ShaderMaterial:
