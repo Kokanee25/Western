@@ -141,7 +141,11 @@ func test_lights_follow_the_sun() -> void:
 	check(sun.visible and not moon.visible, "sun on, moon off at noon")
 	check(-sun.global_transform.basis.z.y < -0.7, "sunlight shines downward")
 	clock.set_time(0.0)
-	check(not sun.visible and moon.visible, "moon on, sun off at midnight")
+	check(not sun.visible and not moon.visible, "day 1's midnight: sun off, and no moon (the night before's set at 23:54, #1832)")
+	clock.day = 8
+	clock.set_time(0.0)
+	check(not sun.visible and moon.visible, "1 July's midnight, a full moon: moon on, sun off")
+	clock.day = 1
 	sun.queue_free()
 	moon.queue_free()
 

@@ -689,3 +689,80 @@ func test_a_fire_in_the_room_counts_in_its_light() -> void:
 		check(fire.lights().size() > 0, "the fire's own lights, no new one")
 		check(z.night > dark, "its lamps out, the room lit by its fire: %.4f -> %.4f" % [dark, z.night])
 	await _tidy([parts[0], rl])
+
+
+## A camera looking along `way` from in front of the building.
+func _camera(b: FalseFrontBuilding, way: Vector3) -> Camera3D:
+	var cam := Camera3D.new()
+	add_child(cam)
+	cam.global_position = b.to_global(Vector3(b.width * 0.5, 1.6, -40.0))
+	cam.look_at(cam.global_position + way, Vector3.UP)
+	cam.make_current()
+	return cam
+
+
+func test_a_room_out_of_view_waits_and_is_right_the_frame_it_comes_into_view() -> void:
+	# #2169: its lamps' flicker, its bounces and its fill are worked out for someone to see.
+	var parts: Array = await _room()
+	var b: FalseFrontBuilding = parts[0]
+	var lamp: OilLamp = parts[1]
+	var rl: RoomLight = parts[2]
+	lamp.set_lit(true)
+	Settings.room_light = true
+	await _settle(rl)
+	var r: RoomLight.Room = rl._rooms[b]
+	check(lamp.driven and not lamp.is_processing(), "RoomLight takes the lamp's turns for it")
+	var cam := _camera(b, b.global_basis.z)
+	await process_frames(6)
+	check(not r.unseen, "before the camera: in view")
+	var writes := 0
+	var was := lamp._light.light_energy
+	for i in 24:
+		await process_frames(1)
+		writes += 1 if lamp._light.light_energy != was else 0
+		was = lamp._light.light_energy
+	check(writes >= 6, "in view its lamp flickers every third frame (%d of 24)" % writes)
+	cam.look_at(cam.global_position - b.global_basis.z, Vector3.UP)
+	await process_frames(40)
+	check(r.unseen, "behind the camera: out of view")
+	writes = 0
+	was = lamp._light.light_energy
+	for i in 24:
+		await process_frames(1)
+		writes += 1 if lamp._light.light_energy != was else 0
+		was = lamp._light.light_energy
+	check(writes <= 2, "out of view, twice a second (%d of 24)" % writes)
+	# The lamp put out behind you: dark the frame you turn round.
+	var spots := rl.bounces_of(b)
+	check(not spots.is_empty(), "it bounces")
+	lamp.set_lit(false)
+	cam.look_at(cam.global_position + b.global_basis.z, Vector3.UP)
+	await process_frames(1)
+	await process_frames(1)
+	check(not r.unseen, "back in view at once")
+	check(spots.all(func(s: SpotLight3D) -> bool: return not is_instance_valid(s) or not s.visible), "and its bounces out with its lamp")
+	# Its own turns back when RoomLight stops.
+	lamp.set_lit(true)
+	Settings.room_light = false
+	await process_frames(2)
+	check(not lamp.driven and lamp.is_processing(), "off: the lamp's turns are its own again")
+	cam.queue_free()
+	await _tidy(parts)
+
+
+func test_a_rooms_ball_holds_every_light_in_it() -> void:
+	# What `_sees` tests must never leave out a light that shows.
+	var parts: Array = await _room()
+	var b: FalseFrontBuilding = parts[0]
+	var rl: RoomLight = parts[2]
+	(parts[1] as OilLamp).set_lit(true)
+	Settings.room_light = true
+	await _settle(rl)
+	var r: RoomLight.Room = rl._rooms[b]
+	var lights := b.find_children("*", "Light3D", true, false)
+	check(lights.size() >= 3, "the lamp, its bounces, the openings (%d)" % lights.size())
+	for n: Node in lights:
+		var l := n as Light3D
+		var reach := (l as OmniLight3D).omni_range if l is OmniLight3D else (l as SpotLight3D).spot_range
+		check(l.global_position.distance_to(r.centre) + reach <= r.half + r.reach + 0.01, "%s: its reach inside the ball" % l.name)
+	await _tidy(parts)

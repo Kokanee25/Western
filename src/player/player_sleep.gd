@@ -291,7 +291,7 @@ func sleep(bed: Node3D = null) -> bool:
 	last = {"slept": hours, "day": clock.day if clock else 0, "hour": clock.time_of_day if clock else 0.0,
 			"error": err, "capture_ms": (c - u) / 1000.0, "write_ms": (wt - c) / 1000.0,
 			"bytes": FileAccess.get_file_as_bytes(SaveGame.path_of(slot)).size() if err == OK else 0}
-	var line := "You sleep till dawn. Day %d, %s." % [last.day, clock.get_clock_text() if clock else ""]
+	var line := "You sleep till dawn. %s, %s." % [Calendar.date_text(int(last.day)) if clock else "", clock.get_clock_text() if clock else ""]
 	line += " Saved." if err == OK else " (The save failed: %s.)" % SaveGame.last_error
 	if not died.is_empty():
 		line += "\n%s died in the night." % " and ".join(died)

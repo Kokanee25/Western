@@ -23,10 +23,11 @@ func after_each() -> void:
 	await physics_frames(2)
 
 
-## The lab's town at 11 on day 2, Harlan at the out-of-doors area with the most men in it. Returns them.
+## The lab's town at 11 on day 3, an ordinary Monday (day 2 is a Sunday, the men at church or home, #1832),
+## Harlan at the out-of-doors area with the most men in it. Returns them.
 func _town() -> Array[StringName]:
 	t = Run.make(7, self)
-	t.set_clock(2, 11.0)
+	t.set_clock(3, 11.0)
 	t.place_all()
 	var best := ""
 	var best_n := 0

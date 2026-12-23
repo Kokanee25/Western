@@ -1,9 +1,18 @@
-# The story on a calendar (PROPOSED)
+# The story on a calendar
 
-**PROPOSED, 2026-12-19 (#1943). Nothing here is canon and nothing is built until Sean picks** (his
-questions are at the end, and on the `waiting on Sean` issue). Canon wins where this differs
-(`CANON.md`). The people's names and habits are their cards' (`people.json`), themselves proposals
-until Person OK (#1438).
+**B is canon** (Sean, #2085, 2026-12-21: "1 B, 2 yes, 3 a, 4 yes"): day 1 is **Saturday 24 June 1882**, a
+payday (No Law on payday night); every Saturday a payday; **Payday Night on Thursday 13 July** (canon's
+Thursday train, the floor in the new moon's dark); **the Fourth on Tuesday 4 July** (day 11), Joe's rope
+breaking out of it. **Built (#1832):** `Calendar` (`src/world/calendar.gd`, `config/calendar.json`): the
+date, weekday and fixed days; the real 1882 sun and moon over the valley (`tools/calendar_sky.py`); the
+town's day kinds by it; the clock's sky and the people's sight by it. Plans A, C and D below are kept
+as the record of the choice, not built. Each beat's day is still par (W10): a mission keeps its rules,
+and a slower player lands on a later week. The appointments (section 3) and the Fourth's day aren't
+built yet. Canon wins where this differs (`CANON.md`).
+
+**Built's numbers** (PyEphem, flat horizon, local mean time): day 1 sun 04:40 to 19:24, the moon past
+its first quarter setting 00:24; full 30 June 22:57; new 14 July 23:50 (13 July's moon sets 18:07, lit
+1 %); full 30 July 06:50.
 
 **What a calendar can and can't do.** Canon W10 stays: no day count, nothing forces. So a date here is
 one of three things:

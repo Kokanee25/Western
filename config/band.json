@@ -56,7 +56,7 @@
         "piano": {"use": "piano", "up": 1.0}
       }
     },
-    "payday": {
+    "payday_night": {
       "hall": "saloon",
       "curtain": "open",
       "players": {
