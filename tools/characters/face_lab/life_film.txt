@@ -1,0 +1,18 @@
+# film: valley
+# #2127 step 4, a face alive: the barkeep in saloon B (the valley) by lamplight, as you stand at his bar. First
+# as you see him (the game's lens), then a long lens from your own eyes on his face: you buy a whiskey each time
+# (he answers), and the card players behind you talk. Walked headless 2026-12-22: `drink bar` stands you at
+# 17.04 1.11 -15.25 facing east, the barkeep 2.1 m ahead at 19.15 -15.25, his head 0.7 degrees over your eyes.
+#   python3 tools/gpu_render.py film tools/characters/face_lab/life_film.txt --secs=1 --name=face-life-rN
+time 21.5
+drink bar
+wait 3
+drink buy whiskey
+wait 6
+drink take
+wait 2
+camera 17.04 2.75 -15.25 19.15 2.79 -15.25 12
+wait 5
+drink buy whiskey
+wait 14
+camera player
