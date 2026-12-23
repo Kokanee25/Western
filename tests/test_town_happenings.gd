@@ -96,7 +96,8 @@ func test_the_day_is_planned_from_its_book() -> void:
 	for day in range(2, 22):
 		hp.due.clear()
 		var p := hp.plan(day)
-		max_n = maxi(max_n, p.size())
+		# (the house's own, a man who won't go, is planned outside the cap, #2206: test_town_trouble's)
+		max_n = maxi(max_n, p.filter(func(x: Dictionary) -> bool: return x.kind != "stay").size())
 		for x: Dictionary in p:
 			kinds[x.kind] = int(kinds.get(x.kind, 0)) + 1
 			var hs: Array = (hp.d.hours as Dictionary)[x.kind]

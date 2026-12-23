@@ -77,6 +77,8 @@ func _init(f: ValleyFolk, dials: Dictionary = {}) -> void:
 
 ## When (folk._ran) a happening last ran or stood open (a theft not yet told).
 var _live_at := -INF
+## The hour `book_cast` is asking about (TownTrouble's `stay` reads how long a man's been at his drink by then).
+var book_h := 0.0
 
 
 ## Speech's `happening` need (#2056): is one on, or just over (`true`), or one of this kind running ("pester")?
@@ -130,6 +132,8 @@ func step(delta: float, harlan: Node3D = null) -> void:
 			trouble.pester_step(h, delta, harlan)
 		elif h.kind == "fight":
 			trouble.fight_step(h, delta, harlan)
+		elif h.kind == "stay":
+			trouble.stay_step(h, delta, harlan)
 		else:
 			_theft_step(h, delta)
 	_deeds.clear()
@@ -193,6 +197,19 @@ func plan(day: int) -> Array:
 			continue
 		var at_h := float(fits[rng.randi() % fits.size()])
 		due.append({"kind": kind, "h": at_h + rng.randf() * 0.2, "tries": 0, "book": book_cast(kind, at_h)})
+	# The house's own (#2206: a man who won't go): planned after the four and outside their count, so a day's draws
+	# for them are as they were.
+	if rng.randf() < float((d.get("odds", {}) as Dictionary).get("stay", 0.0)):
+		var shs: Array = (d.get("hours", {}) as Dictionary).get("stay", [21.5, 23.75])
+		var sfits: Array = []
+		var sh := float(shs[0])
+		while sh <= float(shs[1]):
+			if _cast_from_book("stay", sh):
+				sfits.append(sh)
+			sh += 0.25
+		if not sfits.is_empty():
+			var s_at := float(sfits[rng.randi() % sfits.size()])
+			due.append({"kind": "stay", "h": s_at + rng.randf() * 0.2, "tries": 0, "book": book_cast("stay", s_at)})
 	log.append(["plan", day, due.map(func(x: Dictionary) -> String: return "%s@%.2f" % [x.kind, x.h])])
 	return due
 
@@ -245,6 +262,8 @@ func stand_aside(why: String) -> void:
 				trouble.end_pester(h, "broken", null)
 			"fight":
 				trouble.end_fight(h, "broken", null)
+			"stay":
+				trouble.end_stay(h, "broken", null)
 			_:
 				_theft_off(h, "broken")
 	running.clear()
@@ -256,10 +275,12 @@ func start(kind: String, with: Array = []) -> bool:
 	if kind == "dispute":
 		var c := _cast_dispute() if with.is_empty() else _dispute_cast_of(with[0], with[1])
 		return not c.is_empty() and _start_dispute(c)
-	if kind in ["pester", "fight"]:
+	if kind in ["pester", "fight", "stay"]:
 		var c := trouble.cast(kind, with)
 		if c.is_empty():
 			return false
+		if kind == "stay":
+			return trouble.start_stay(c)
 		return trouble.start_pester(c) if kind == "pester" else trouble.start_fight(c)
 	var t := _cast_theft() if with.is_empty() else _theft_cast_of(with[0], with[1])
 	return not t.is_empty() and _start_theft(t)
@@ -334,13 +355,14 @@ func book_cast(kind: String, h: float) -> String:
 		if pid == TownDrunk.ID or p.has("act"):
 			continue
 		var b := folk.block_now(p, h)
-		if not b.has("at") or b.has("round") or String(b.get("do", "")) in BUSY:
+		if not b.has("at") or b.has("round") or (String(b.get("do", "")) in BUSY and not (kind == "stay" and String(b.get("do", "")) == "counter")):
 			continue
 		var sp := folk.spot(b.at)
 		if sp.is_empty():
 			continue
 		at[pid] = [folk.spot_point(sp)[0], String(b.get("do", "")), p]
-	if kind in ["pester", "fight"]:
+	if kind in ["pester", "fight", "stay"]:
+		book_h = h
 		return trouble.book_cast(kind, at)
 	var near := _n("near_m", 6.0, _dd()) if kind == "dispute" else _n("near_m", 12.0, _td())
 	for a: StringName in at:
@@ -453,7 +475,7 @@ func _dispute_say(h: Dictionary) -> void:
 
 
 ## `pid` says line `id` (the script's words, none his hearers have heard today), naming `other` ({whom}).
-func _say(pid: StringName, id: String, other := &"", extra := {}, must := true) -> String:
+func _say(pid: StringName, id: String, other := &"", extra := {}, must := true, at: Node = null) -> String:
 	var m := folk.folk_man(pid)
 	if m == null:
 		return ""
@@ -468,7 +490,7 @@ func _say(pid: StringName, id: String, other := &"", extra := {}, must := true) 
 		return ""
 	var o := {"tier": Speech.Tier.PLAYER if id.begins_with("happen.word.") else Speech.Tier.HAPPENING, "key": id}
 	# (Who it's said to: `other`, where the line is at him; the script's `needs.to` asks after him, #2070.)
-	var to: Node = folk.folk_man(other) if other != &"" else null
+	var to: Node = at if at != null else (folk.folk_man(other) if other != &"" else null)  # (`at`: said to him, the deputy, about `other`)
 	if to != null:
 		o["to"] = to
 	folk.say_soon(m, text, o)

@@ -21,3 +21,4 @@ thing looks like is said only where a drawn run or a clip was made, and each ent
 | --- | --- | --- | --- |
 | 1 | Sat 24 June (payday) | A first look: the bar, cards, a fight I watched, one I started, a man carried to the doctor's shut door | `evening-01.md` |
 | 2, 3 | Sat 24 June (payday) | The fight you start: a thief arrested and lost, a man laid out and the doctor fetched; then the same with the house answering (warned, told out, shoved to the door) | `evening-02.md` |
+| 4 | Sat 24 June (payday) | Asked for help: the barkeep and a drunk who won't go, twice (refused by accident; walked to the jail) | `evening-04.md` |

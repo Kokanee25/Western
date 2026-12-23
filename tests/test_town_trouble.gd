@@ -374,7 +374,8 @@ func test_nothing_starts_under_a_scene_and_the_day_plans_the_new_kinds() -> void
 	for day in range(2, 42):
 		hp.due.clear()
 		var p := hp.plan(day)
-		check(p.size() <= int(hp.d.max_a_day), "at most the cap")
+		# (the house's own, a man who won't go, is planned outside the cap, #2206: its own test below)
+		check(p.filter(func(x: Dictionary) -> bool: return x.kind != "stay").size() <= int(hp.d.max_a_day), "at most the cap")
 		for x: Dictionary in p:
 			kinds[x.kind] = true
 	check(kinds.has("pester") and kinds.has("fight"), "both come up: %s" % kinds)
@@ -444,3 +445,125 @@ func test_a_man_who_stays_keeps_at_it_slower() -> void:
 	check(float(h.heat) > heat and float(h.heat) - heat < 10.0 / float(hp.d.pester.rise_s), "rising again, slower (%.3f -> %.3f)" % [heat, float(h.heat)])
 	_run(hp, 3.0 * float(hp.d.pester.rise_s))
 	check(hp.running.is_empty(), "and it comes to its end, never stuck")
+
+
+# --- A man who won't go, and being asked (#2206) -----------------------------------------------------------
+
+## A free man at his drink, made drunk, and the house's man at his counter.
+func _stay_pair(hp: TownHappenings) -> Array[StringName]:
+	var ids: Array = t.folk.people.keys()
+	ids.sort()
+	for pid: StringName in ids:
+		if pid == &"barkeep" or not hp.is_free(pid) or hp.trouble.is_woman(pid):
+			continue
+		if String(t.folk.block_now(t.folk._person(pid), t.folk.hour()).get("do", "")) == "drink":
+			t.folk.folk_man(pid).set_meta(&"drunk", true)
+			t._token(pid).position = t._token(&"barkeep").position + Vector3(3.0, 0.0, 0.0)
+			return [pid, &"barkeep"]
+	return []
+
+
+func test_a_man_who_wont_go_the_house_asks_the_deputy() -> void:
+	var hp := _saloon(21.75)
+	var tr := hp.trouble
+	var ab := _stay_pair(hp)
+	check(ab.size() == 2, "a man at his drink and the barkeep at his counter")
+	if ab.size() < 2:
+		return
+	check(tr.cast("stay").get("b") == &"barkeep", "cast from who's there: %s" % [tr.cast("stay")])
+	check(hp.start("stay", ab), "it starts")
+	var h: Dictionary = hp.running[0]
+	check(not _said("happen.stay.0").is_empty(), "the barkeep tells him he's had his last")
+	check(t.folk.state[ab[0]] == &"in", "he stays at his drink (G can still walk him in)")
+	# No badge: nobody's asked.
+	t.harlan.position = t._token(&"barkeep").position + Vector3(0.0, 0.0, 4.0)
+	_run(hp, float(hp.d.stay.say_s) + 2.0)
+	check(not bool(h.asked) and _said("happen.stay.ask").is_empty(), "no badge: not asked")
+	check(not _said("happen.stay.man").is_empty(), "and the man has his say")
+	# The badge on, in the room: asked, once.
+	StoryState.set_fact("nolaw.deputy", true)
+	_run(hp, 1.0)
+	check(bool(h.asked), "the house asks the deputy: %s" % [hp.log.slice(-4)])
+	_run(hp, 10.0)
+	check_eq(_said("happen.stay.ask").size(), 1, "once")
+	check(not "{" in String(_said("happen.stay.ask")[0][2]), "in words: %s" % _said("happen.stay.ask")[0][2])
+	check_eq(tr.options(t.harlan), ["get_out", "easy"], "the word for it: Get out.")
+	check_eq(tr.man_of(h, t.harlan), ab[0], "said to him, never to the house's man")
+	check(bool(tr.mind_of(ab[0], h).drunk), "his answer's a drunk man's")
+	# Seen out by the word: he goes, the thanks, the news, a grudge.
+	_answers(hp, "mouths_goes")
+	var w := tr.word(t.harlan, "get_out")
+	check(w.get("answer") == "mouths_goes" and w.get("to") == String(ab[0]), "Get out., to him: %s" % w)
+	check(hp.running.is_empty() and hp.history[-1].kind == "stay" and hp.history[-1].end == "went", "seen out: %s" % hp.history[-1])
+	check(t.folk.state[ab[0]] in [&"going", &"out"], "and goes: %s" % t.folk.state[ab[0]])
+	check(not _said("happen.stay.thanks").is_empty(), "the barkeep's thanks")
+	var r := _record(&"seen_out")
+	check(not r.is_empty() and t.folk.news.version_of(ab[0], int(r.id)).is_empty(), "news, and he doesn't tell it on himself")
+	var told: String = t.folk.news.line_of(&"barkeep", int(r.id)) if not r.is_empty() else ""
+	check(told != "" and not "{" in told, "the barkeep tells it: %s" % told)
+	check(hp.grudges.has("%s>barkeep" % ab[0]), "a grudge kept against the house")
+
+
+func test_asked_and_left_alone_the_house_sees_to_it_and_holds_it() -> void:
+	var hp := _saloon(21.75)
+	var ab := _stay_pair(hp)
+	if ab.size() < 2:
+		check(false, "a pair")
+		return
+	StoryState.set_fact("nolaw.deputy", true)
+	hp.start("stay", ab)
+	var h: Dictionary = hp.running[0]
+	t.harlan.position = t._token(&"barkeep").position + Vector3(0.0, 0.0, 4.0)
+	_run(hp, float(hp.d.stay.ask_s) + 1.0)
+	check(bool(h.asked), "asked")
+	var respect := float(t.folk.regard.opinions(&"barkeep").respect)
+	_run(hp, float(hp.d.stay.rise_s) + 3.0)
+	check(hp.running.is_empty() and hp.history[-1].end == "house", "left alone, the house sees to it: %s" % hp.history[-1])
+	check(t.folk.state[ab[0]] in [&"going", &"out"], "he's put out: %s" % t.folk.state[ab[0]])
+	check(float(t.folk.regard.opinions(&"barkeep").respect) < respect, "asked and stood by: the barkeep holds it")
+	check(not _record(&"put_out").is_empty(), "the news: the house put him out itself")
+	# Not asked (no badge): nothing held.
+	StoryState.clear("nolaw.deputy")
+	t.folk.state[ab[0]] = &"in"
+	respect = float(t.folk.regard.opinions(&"barkeep").respect)
+	hp.start("stay", ab)
+	_run(hp, float(hp.d.stay.rise_s) + 10.0)
+	check(hp.running.is_empty() and hp.history[-1].end == "house", "again, nobody asked: %s" % hp.history[-1])
+	check_eq(float(t.folk.regard.opinions(&"barkeep").respect), respect, "nothing held against a man who wasn't asked")
+
+
+func test_a_woman_pestered_asks_the_deputy_herself() -> void:
+	var hp := _saloon()
+	var pw := _pester_pair(hp)
+	if pw.size() < 2:
+		check(false, "a pair")
+		return
+	StoryState.set_fact("nolaw.deputy", true)
+	hp.start("pester", pw)
+	var h: Dictionary = hp.running[0]
+	t.harlan.position = (h.at as Vector3) + Vector3(0.0, 0.0, 30.0)
+	_run(hp, 0.5 * float(hp.d.pester.rise_s))
+	check(int(h.stage) >= 1 and _said("happen.pester.her.ask").is_empty(), "the deputy's not by: nobody to ask")
+	t.harlan.position = t._token(pw[1]).position + Vector3(0.0, 0.0, 5.0)
+	_run(hp, 1.0)
+	check_eq(_said("happen.pester.her.ask").size(), 1, "by her now: she asks him herself")
+	var respect := float(t.folk.regard.opinions(pw[1]).respect)
+	_run(hp, float(hp.d.pester.rise_s))
+	check(hp.running.is_empty(), "left to its end")
+	check_eq(_said("happen.pester.her.ask").size(), 1, "asked once")
+	check(float(t.folk.regard.opinions(pw[1]).respect) < respect, "asked and stood by: she holds it")
+
+
+func test_the_house_s_own_is_planned_late_and_outside_the_count() -> void:
+	var hp := _saloon(13.0)
+	var seen := 0
+	for day: int in range(2, 30):
+		hp.due.clear()
+		var due := hp.plan(day)
+		var stays := due.filter(func(x: Dictionary) -> bool: return x.kind == "stay")
+		check(stays.size() <= 1, "one a day at most")
+		check(due.size() - stays.size() <= int(hp.d.max_a_day), "the others keep their count")
+		for x: Dictionary in stays:
+			seen += 1
+			check(float(x.h) >= float(hp.d.hours.stay[0]) and String(x.book).ends_with("+barkeep"), "late, a man at his drink and the house: %s" % x)
+	check(seen > 3, "some nights there's a man who won't go (%d of 28)" % seen)
