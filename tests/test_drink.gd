@@ -49,7 +49,7 @@ func _valley() -> void:
 	await physics_frames(5)
 	# An ordinary evening (not No Law's night: its scene holds the bar), everyone at his spot.
 	var c := valley.get_node(^"DayCycle") as DayCycle
-	c.day = 2
+	c.day = 3  # an ordinary day (a Monday: day 2 is a Sunday, #1832)
 	c.set_time(20.6)
 	await physics_frames(1)
 	valley.folk._look = 0.0

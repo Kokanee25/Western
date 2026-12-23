@@ -151,8 +151,8 @@ static func holds(c: Dictionary, ctx: Dictionary) -> bool:
 			"fact":
 				if not ValleyFolk.story_holds(want):
 					return false
-			"day":
-				if not _is_in(String(ctx.get("day_kind", "")), want):
+			"day":  # (a kind that's also another counts as it: Payday Night is a payday)
+				if not _day_is(String(ctx.get("day_kind", "")), want):
 					return false
 			"hour":
 				if not ctx.has("hour") or not in_hours(float(ctx.hour), float(want[0]), float(want[1])):
@@ -190,6 +190,13 @@ static func holds(c: Dictionary, ctx: Dictionary) -> bool:
 			_:
 				return false  # a condition this picker doesn't know: never guess
 	return true
+
+
+static func _day_is(have: String, want: Variant) -> bool:
+	for w: Variant in (want as Array if want is Array else [want]):
+		if have != "" and FolkDayBook.kind_is(have, String(w)):
+			return true
+	return false
 
 
 static func _is_in(have: String, want: Variant) -> bool:

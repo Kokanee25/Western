@@ -118,9 +118,14 @@ extends Resource
 @export var day_window_tilt_min := 12.0
 @export var day_window_tilt_max := 50.0
 @export var day_window_spread := 62.0
-@export var day_window_attenuation := 1.4
+## 2 and reach_over 1.4 (#2132, the look audit's blind critic, its top gap: the day interiors "lit flat end to end";
+## GPU look-audit-2132-diag/-win: saloon B's bar room by day with its windows' sky off goes black, with the day fill
+## or SSIL off it doesn't change): the inverse square, as saloon B's lamps (#1768), and the far wall at about 0.7 of
+## the reach, so the window side is bright and the room falls off to dark behind (bar room L* median 40 -> 20,
+## the 1880s bar-room photograph's 32). Were 1.4 and 2.0.
+@export var day_window_attenuation := 2.0
 @export var day_window_angle_attenuation := 1.5
-@export var day_window_reach_over := 2.0
+@export var day_window_reach_over := 1.4
 @export var day_window_reach_min := 3.0
 @export var day_window_reach_max := 10.0
 ## The sun through a window: where its rays land (a grid of sun_patch_rays x sun_patch_rays over

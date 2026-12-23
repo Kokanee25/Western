@@ -20,6 +20,11 @@ A building's set list and ChatGPT package, written from its plan file:
   it stands. The barber's first batch: `experiments/prop_lab/barber_bathhouse/` (README, `integrate.py`).
 - **Quirks** (#2048): a plan's optional `quirks` (three to six small faults and habits: name, room, what, who, meets,
   lines, fixed) render as a PROPOSED section for Sean to pick; any line in one goes through `Speech.say` (#2056).
+- **The lighting plan** (Sean, 2026-12-21, #2132; `docs/briefs/cinematography.md` §4): a building is done only
+  with its lighting plan and its cinematography pass. Per room the plan names its lamps (kind, place, lit hours,
+  who lights them), the windows the sun and moon come through and when, its haze and smoke sources, and two or
+  three key shots (camera, look at, hour). The fields go into the plan's rooms (the tool's docstring) as each
+  building's plan is written; until then they're in the plan's lighting notes.
 - **Days:** `DAY_UNITS` (8, proposed: hand-held 1, counter-top 1.5, furniture 3, large 4); first-fit, biggest first.
 - **Tests:** `python3 tools/props/test_building_plan.py` (on the hotel's plan since #2081: plans clean and up to
   date, a missing source and a misplaced prop caught, no second of a kit prop, days fit, quirks checked).

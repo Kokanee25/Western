@@ -294,3 +294,41 @@ func test_dust_by_age_and_keeping() -> void:
 class SpecLike:
 	extends Node
 	var spec := {}
+
+
+func test_a_building_is_near_by_where_the_camera_is_now() -> void:
+	# #2169: looked for again only once the camera has moved far enough for one to come or go.
+	var parts: Array = await _scene(Vector3(0.2, -0.8, 0.6))
+	var b: FalseFrontBuilding = parts[0]
+	var ss: SunShafts = parts[2]
+	var h := ss.house_of(b)
+	var cam := Camera3D.new()
+	add_child(cam)
+	cam.global_position = b.to_global(Vector3(b.width * 0.5, 1.6, -5.0))
+	cam.make_current()
+	await process_frames(2)
+	check(h.near and h.mesh.visible, "5 m off: its shafts drawn")
+	var near := SunShafts.tune().near
+	cam.global_position = b.to_global(Vector3(b.width * 0.5, 1.6, -near - 1.0))
+	await process_frames(2)
+	check(not h.near and not h.mesh.visible and not h.motes.visible, "past `near`: put away within a frame")
+	cam.global_position = b.to_global(Vector3(b.width * 0.5, 1.6, -near + 1.0))
+	await process_frames(2)
+	check(h.near and h.mesh.visible, "two metres nearer: back within a frame")
+	cam.queue_free()
+	await _tidy(parts)
+
+
+func test_the_shafts_shaders_follow_the_light() -> void:
+	# #2169: sent only when changed, so a change must go.
+	var parts: Array = await _scene(Vector3(0.2, -0.8, 0.6))
+	var h := (parts[2] as SunShafts).house_of(parts[0])
+	var sun: DirectionalLight3D = parts[4]
+	var was: Vector3 = h.material.get_shader_parameter(&"sun_light")
+	sun.light_energy = 0.5
+	await process_frames(2)
+	var now: Vector3 = h.material.get_shader_parameter(&"sun_light")
+	check(now.distance_to(was * 0.5) < 0.01 * was.length(), "half the sun, half the light in them (%s, %s)" % [was, now])
+	for u: StringName in [&"gain", &"phase_g", &"steps", &"extinction", &"sun_dir"]:
+		check(h.material.get_shader_parameter(u) != null, "%s sent" % u)
+	await _tidy(parts)

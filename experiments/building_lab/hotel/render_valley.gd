@@ -20,6 +20,9 @@ const VIEWS := {
 	"lobby": [Vector3(9.6, 2.35, 0.75), Vector3(15.2, 2.3, 7.9), 72.0, 15.0, true],
 	"bar": [Vector3(17.95, 2.3, 7.9), Vector3(23.0, 1.7, 1.2), 72.0, 15.0, true],
 	"cellar": [Vector3(18.6, -0.35, 4.0), Vector3(24.0, -1.3, 9.45), 74.0, 12.0, true],
+	# (#2132, the look audit) the lobby and the bar by lamplight at night.
+	"lobby_night": [Vector3(9.6, 2.35, 0.75), Vector3(15.2, 2.3, 7.9), 72.0, 21.5, true],
+	"bar_night": [Vector3(17.95, 2.3, 7.9), Vector3(23.0, 1.7, 1.2), 72.0, 21.5, true],
 }
 
 var out_dir := "build/hotel_renders"

@@ -29,6 +29,9 @@ const VIEWS := {
 	"bath_2": [Vector3(1.5, 2.25, 7.65), Vector3(3.3, 1.0, 9.3), 74.0, 14.0, true],
 	"heater": [Vector3(5.7, 2.3, 10.15), Vector3(1.0, 1.1, 11.9), 74.0, 14.0, true],
 	"his_room": [Vector3(3.05, 6.25, 7.0), Vector3(3.05, 5.3, 0.4), 72.0, 14.0, true],
+	# (#2132, the look audit) the shop and its stair by lamplight after sunset (its lamps burn 17-19; shut at 21.5).
+	"shop_night": [Vector3(0.5, 2.55, 6.0), Vector3(4.8, 1.3, 1.0), 72.0, 18.75, true],
+	"shop_stair_night": [Vector3(5.5, 2.55, 0.5), Vector3(1.8, 1.6, 6.8), 72.0, 18.75, true],
 }
 
 var out_dir := "build/barber_renders"

@@ -25,6 +25,17 @@ another game. The judges and the critic measure against these pictures, not agai
 11. Contrast is firm but the darks hold their shapes (a print's, not a crushed video's).
 12. Grain is fine and quiet: a print's tooth, not noise.
 
+## Motivated lighting (Sean, 2026-12-21, #2132)
+
+The best-looking light wins, as long as every light could plausibly come from something in 1882: the player
+believes the source, not measures it. In order: (1) the player can read the scene (real kerosene levels are too
+dark to play: here the game bends); (2) it looks its best by these rules (warm pools, deep shadows, haze in the
+light); (3) every light has a believable period source, non-negotiable. Allowed cheats, as film does: a lamp
+brighter than a real wick; an extra lamp or lantern where the room could have had one; window light a little
+stronger or better angled; a soft unseen fill on faces only where a nearby window or lamp could explain it.
+Never: a lit face with no source near it; cold or electric-looking light indoors; light that ignores the time of
+day. The period's sources in numbers and the cinematographers' rules: `docs/briefs/cinematography.md`.
+
 ## What each reference teaches
 
 All public domain (painters dead before 1927, US survey photographs, US works before 1929); each

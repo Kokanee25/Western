@@ -10,6 +10,9 @@ extends Resource
 ## run. A dial so a mission can start with the clock running. Held, the clock doesn't move but
 ## time_scale stays as it was: bleeding and the body's clocks run on time_scale, not the hour.
 @export var hold_clock := true
+## The real 1882 sun and moon by the day's date (Calendar, config/calendar.json; #1832). The fixed
+## views turn it off (tools/screenshots.gd) and keep the fixed arc the look was tuned on.
+@export var calendar_sky := true
 ## T cycles through these multipliers, then back to held (when hold_clock), then round again.
 @export var debug_time_scales: Array[float] = [1.0, 30.0, 180.0]
 ## A fast clock set by T goes back to x1 after this many game hours (#1873: a blind player at x180
@@ -90,6 +93,13 @@ extends Resource
 ## blue of the open sky over a shaded porch. 0 = the horizon's warm colour, as before.
 @export var ambient_day_cool := 0.0
 @export var ambient_day_colour := Color(0.42, 0.56, 0.9)
+## The night rule's faint sky light (#2132, look bible rule 8: "with no moon the night sky still gives a
+## faint cool light, so the darks read as night, not murk"): at night the ambient's share from the sky
+## (the real sky's own radiance, near black between the stars), and how far the colour of the rest goes,
+## by night, toward the night sky's soft blue-grey glow. 1 and 0 = as before.
+@export var ambient_sky_night := 1.0
+@export var ambient_night_cool := 0.0
+@export var ambient_night_colour := Color(0.3, 0.36, 0.4)
 ## The sky overhead with the sun high: its colour's saturation (a hot desert sky is paler than the
 ## cartoon blue), and how far it goes toward the horizon's colour.
 @export var sky_high_saturation := 1.0

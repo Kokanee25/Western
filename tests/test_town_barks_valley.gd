@@ -46,7 +46,7 @@ func _put_by(man: HumanBody) -> void:
 func test_a_walk_down_the_town() -> void:
 	var f := valley.folk
 	var clock := valley.get_node(^"DayCycle") as DayCycle
-	clock.day = 2
+	clock.day = 3  # an ordinary day (a Monday: day 2 is a Sunday, #1832)
 	clock.set_time(9.0)
 	await physics_frames(1)
 	f._look = 0.0
@@ -115,7 +115,7 @@ func test_a_walk_down_the_town() -> void:
 func test_the_barkeep_behind_saloon_bs_bar_is_at_the_saloon() -> void:
 	var f := valley.folk
 	var clock := valley.get_node(^"DayCycle") as DayCycle
-	clock.day = 2
+	clock.day = 3  # an ordinary day (a Monday: day 2 is a Sunday, #1832)
 	clock.set_time(12.0)
 	await physics_frames(1)
 	check(String(f.block_now(f._person(&"barkeep"), f.hour()).get("at", "")) == "bar_back_day", "at noon the barkeep's at saloon B's bar")
@@ -143,7 +143,7 @@ func test_ten_minutes_on_the_street_by_day() -> void:
 	for h: float in [7.0, 12.0, 17.5]:
 		var f := valley.folk
 		var clock := valley.get_node(^"DayCycle") as DayCycle
-		clock.day = 2
+		clock.day = 3  # an ordinary day (a Monday: day 2 is a Sunday, #1832)
 		clock.set_time(h)
 		clock.time_scale = 0.03
 		await physics_frames(1)
