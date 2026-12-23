@@ -17,7 +17,9 @@
   (0.5 m capsule, eyes 0.36, 0.6 m/s); the visible body put away flat; `height_share()` squashes
   the wounds' parts (a lying man's hits are still taken as a squashed upright one's). Crawling,
   light loose pieces (rubble up to `wade_max_kg`, a chair's) are let through you and shoved aside
-  (`Player._wade`, `wade_push`; #834): they neither wedge you nor carry you about.
+  (`Player._wade`, `wade_push`; #834): they neither wedge you nor carry you about. On your feet, one met
+  at knee height or lower (`step_over_m`) that holds you `step_over_s` with no headway (wedged: your push
+  doesn't stir it) is stepped over (`_step_over`, #2212): it stays where it lies, solid again once you're clear.
 - Stairs and low beams (#1733, `tests/test_stairs_walk.gd`): a stair's walking ramp (`Layers.WALK`, Stair.build)
   clears its nosings by `Stair.RAMP_CLEAR`, so the slide climbs it at a walk; `_step_up` is for steps only (a
   walkable slope is the slide's; it feels 3 cm on, and reaches up to 3/4 of the radius onto a floor beside a trap).
@@ -177,6 +179,8 @@ time pencilled (`pencil_time`, #1903), the newest entry, its `next` marked N.B. 
 page before: earlier entries, their nexts struck. `lay_out()` gives the rows (tests). Bridge: `notebook`. An entry's `where` (its own `needs` too): a townsman within
 `speaker_m` says its `point` (Events.spoke, no voice) once, if you're beyond `far_m` of the place. On only in the valley
 with its folk and the story running (`active`; tests `Notebook.forced`). Tests `test_notebook.gd`.
+  #2212 (the shack's door): the look back slides along what's behind you (a bunk's slanted leg stopped it at the
+  first step), and none found and still held it looks again every `gap_again_s`, `gap_wide_m` to each side.
 - **Letting the time pass** (#1850; `PlayerSleep.pass_time`, `pass_time_from_seat`): sat in a chair by day, Z
   (`pass_time`, no pad button yet) fades to dark and puts the clock to 19:30 (`EVENING_H`), refused at
   evening (never over the card table or the murder's hour) and as a sleep is (danger, a scene); no save. The
