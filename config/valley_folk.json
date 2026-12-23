@@ -542,7 +542,7 @@
       "town_drunk": ["town_drunk"],
       "barkeep": ["barkeep", "townsman"],
       "storekeeper": ["storekeeper", "townsman"],
-      "store_wife": ["townswoman"],
+      "store_wife": ["store_wife", "townswoman"], "churchman": ["churchman", "townsman"], "townsman": ["peck", "townsman"],
       "landlady": ["landlady", "townswoman"],
       "saloon_girl": ["saloon_girl", "townswoman"],
       "loudmouth": ["loudmouth", "townsman"],
@@ -550,7 +550,7 @@
       "liveryman": ["liveryman", "townsman"],
       "smith": ["smith", "townsman"],
       "doctor": ["doctor", "townsman"],
-      "drifter": ["drifter", "townsman"]
+      "drifter": ["drifter", "townsman"], "shift_boss": ["shift_boss", "townsman"], "hardware": ["hardware", "townsman"], "wagonwright": ["wagonwright", "townsman"], "swede": ["swede", "townsman"], "night_miner": ["night_miner", "townsman"], "section_hand": ["section_hand", "townsman"], "gallegos_son": ["gallegos_son", "townsman"], "joiner": ["joiner", "townsman"], "bank_clerk": ["bank_clerk", "townsman"]
     }
   },
   "chat": {
