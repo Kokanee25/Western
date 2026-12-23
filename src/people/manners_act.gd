@@ -16,6 +16,10 @@ extends RefCounted
 ## - **crowd** (a man's spot at the bar taken): he walks in close beside you (`crowd_m`) and waits; still
 ##   there after `shove_s`, a hothead (`shove`) shoves you out of it (both hands, a push, a `shove` deed);
 ##   a mild man turns his shoulder and stands where he is.
+## - **put_out** (the barkeep, a man told out of the house for fighting, #2206): round the bar and up to him
+##   wherever he's gone in the room (`out_m`), a word there; still in the room `out_wait_s` on, both hands and a
+##   shove towards the door (out of a chair first), and after him again; over once he's out of the room, or
+##   given up after `out_give_s`. The room's trouble doesn't stop it (it's the trouble's answer); real fear does.
 
 var manners: TownManners
 var kind := ""
@@ -71,6 +75,8 @@ func _init(m: TownManners, k: String, who: HumanBody, by: Node3D, row: Dictionar
 			ok = info.has("spot")
 		"set_drink":
 			ok = manners.folk.service != null and actor != null
+		"put_out":
+			ok = actor != null and manners.folk.room != null
 	if not ok:
 		return
 	brain.held = true
@@ -91,6 +97,9 @@ static func _chair_of(c: SitChore) -> KitProp:
 
 
 func describe() -> String:
+	if kind == "put_out":
+		return "%s %s %s %.1f goal %s via %s shoves %d" % [man.person_id if is_instance_valid(man) else &"?", kind, phase, t,
+				_goal.snappedf(0.1), _via.map(func(p: Vector3) -> Vector3: return p.snappedf(0.1)), shoves]
 	return "%s %s %s %.1f" % [man.person_id if is_instance_valid(man) else &"?", kind, phase, t]
 
 
@@ -117,6 +126,8 @@ func step(delta: float) -> bool:
 			going = _wipe(delta)
 		"crowd":
 			going = _crowd(delta)
+		"put_out":
+			going = _put_out(delta)
 		"set_drink":
 			going = _set_drink(delta)
 	if not going:
@@ -128,6 +139,8 @@ func step(delta: float) -> bool:
 
 func _trouble() -> bool:
 	var room := manners.folk.room
+	if kind == "put_out":
+		return brain.fear > _n("out_fear", 0.7)
 	# (The room's trouble: not his own shove's, `shoved`.)
 	if brain.fear > 0.3 or (room != null and room.since_trouble < 3.0 and not info.get("shoved", false)):
 		return true
@@ -562,6 +575,136 @@ func _crowd(delta: float) -> bool:
 				Events.deed.emit(man, &"shove", actor, man.global_position)
 				_say("manners.bar_spot.shove")
 			return t < 1.2
+	return false
+
+
+# --- put_out -----------------------------------------------------------------------------------------------
+
+var _all := 0.0
+## Shoves given (the report's, the tests').
+var shoves := 0
+
+
+## Where a man put out is shoved: along the town's ways from where he stands to the room's door (the place
+## `saloon`), its first point a pace or more off; no places, away from the man shoving.
+func _door_dir() -> Vector3:
+	var pl := brain._places()
+	var from := actor.global_position
+	var dir := from - man.global_position
+	if pl != null and pl.points.has(&"saloon"):
+		var door: Vector3 = pl.points[&"saloon"]
+		dir = door - from
+		# (Asked for him, from where he stands: his own body's out of the sweep, as the shover's is.)
+		var skip := FireFlight.exclude(man)
+		if actor is CollisionObject3D:
+			skip.append((actor as CollisionObject3D).get_rid())
+		var via: Array = pl.route_to_point(World.space(man), from, door, skip)
+		for p: Vector3 in via:
+			if Vector2(p.x - from.x, p.z - from.z).length() > 0.8:
+				dir = p - from
+				break
+		_via = via
+	dir.y = 0.0
+	return dir.normalized() if dir.length() > 0.05 else -man.global_basis.z
+
+
+var _stood_for := Vector3.INF
+var _via: Array = []
+
+
+## Where he stands to put the man out: a pace (`out_m`) from him, behind him as the door lies (the shove's
+## then towards it), else the nearest clear floor round from there (45 degrees a time, either way), else his own
+## side (at the rail, behind him is the counter's top: he walked at it for `walk_give_s` and gave up).
+func _stand_by() -> Vector3:
+	var at := actor.global_position
+	var own := man.global_position - at
+	own.y = 0.0
+	var skip := FireFlight.exclude(man)
+	if actor is CollisionObject3D:
+		skip.append((actor as CollisionObject3D).get_rid())
+	var ball := SphereShape3D.new()
+	ball.radius = 0.25
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = ball
+	q.exclude = skip
+	q.collision_mask = Layers.WORLD | Layers.PEOPLE  # (what stops a walk: the room and the men in it)
+	var behind := -_door_dir()
+	for deg: float in [0.0, 45.0, -45.0, 90.0, -90.0]:
+		var p := at + behind.rotated(Vector3.UP, deg_to_rad(deg)) * _n("out_m", 0.75)
+		q.transform = Transform3D(Basis(), p + Vector3.UP * 0.8)
+		if manners.folk.room.inside(p) and World.space(man).intersect_shape(q, 1).is_empty():
+			return p
+	return at + (own.normalized() if own.length() > 0.1 else Vector3.FORWARD) * _n("out_m", 0.75)
+
+
+func _put_out(delta: float) -> bool:
+	var room := manners.folk.room
+	if not is_instance_valid(actor) or room == null or not room.inside(actor.global_position):
+		why = "out"
+		return false  # he's gone: that's all that was asked
+	_all += delta
+	if _all > _n("out_give_s", 45.0):
+		why = "gave up"
+		return false
+	var to := actor.global_position - man.global_position
+	to.y = 0.0
+	match phase:
+		&"go":
+			if _stood_for == Vector3.INF or _stood_for.distance_to(actor.global_position) > 0.5:
+				_stood_for = actor.global_position
+				_goal = _stand_by()
+			var w := _walk(delta, 0.2)
+			if w < 0:
+				why = "gave up"
+				return false
+			if w == 1 or to.length() < _n("out_m", 0.75) + 0.25:
+				phase = &"close"
+				t = 0.0
+				_say("manners.barred.go")
+			return true
+		&"close":
+			_look_at(actor.global_position + Vector3.UP * 1.5)
+			man.set_pose(&"stand")
+			if to.length() > _n("out_m", 0.75) + 0.9:
+				phase = &"go"  # he's moved off: after him
+				_walked = 0.0
+				_stood_for = Vector3.INF
+				return true
+			if t >= (_n("out_wait_s", 4.0) if shoves == 0 else _n("out_next_s", 2.0)):
+				phase = &"shove"
+				t = 0.0
+				info["pushed"] = false
+			return true
+		&"shove":
+			var chest := actor.global_position + Vector3.UP * 1.25
+			var k := clampf(t / 0.35, 0.0, 1.0)
+			man.reach_to("l", chest + man.global_basis.x * -0.15, -man.global_basis.z, k)
+			man.reach_to("r", chest + man.global_basis.x * 0.15, -man.global_basis.z, k)
+			if t >= 0.35 and not info.get("pushed", false):
+				info["pushed"] = true
+				shoves += 1
+				var dir := _door_dir()
+				# Stood in the way of it himself (no clear floor behind you): past him, not into him.
+				var at_him := man.global_position - actor.global_position
+				at_him.y = 0.0
+				at_him = at_him.normalized()
+				if dir.dot(at_him) > 0.3:
+					var past := dir - at_him * dir.dot(at_him)
+					dir = past.normalized() if past.length() > 0.2 else Vector3(-at_him.z, 0.0, at_him.x)
+				if actor is Player:
+					var pl := actor as Player
+					if pl.seat != null and pl.seat.seated():
+						pl.seat.stand()
+					pl.pushed(dir * _n("out_mps", 3.5))
+				elif actor is HumanBody:
+					(actor as HumanBody).take_push(chest, dir, 80.0 * _n("out_mps", 3.5), 0.0, man)
+				Events.deed.emit(man, &"shove", actor, man.global_position)
+				_say("manners.barred.shove")
+			if t >= 1.2:
+				phase = &"go"
+				_walked = 0.0
+				_stood_for = Vector3.INF
+			return true
 	return false
 
 

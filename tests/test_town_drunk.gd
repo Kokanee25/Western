@@ -305,6 +305,17 @@ func test_walked_to_the_jail() -> void:
 	check_eq(folk.shout_words(_player()), "Go on home, then. Easy.", "G again would let him be")
 	check(folk.drunk.led and folk.state.get(TownDrunk.ID) == &"called", "G at him: he comes along (%s)" % folk.state.get(TownDrunk.ID))
 	check(not _drunk_said(n).is_empty(), "and says so")
+	# He keeps up with your walk (#2206: at 2.8 m/s to his 1.2 he was ten metres back, and "let go", in six seconds).
+	var b := man.get_node(^"Brain") as CivilianBrain
+	var ahead := man.global_position - _player().global_position
+	ahead.y = 0.0
+	_player().global_position -= ahead.normalized() * 4.0  # (6.5 m off him now: inside `lead_lost_m`)
+	await physics_frames(45)
+	check(folk.drunk.led, "still coming")
+	check(b.walk_speed >= _player().tuning.walk_speed, "fallen back, he hurries: your walk's pace or better (%.1f m/s)" % b.walk_speed)
+	_player().global_position = man.global_position + Vector3(1.3, 0.0, 0.0)
+	await physics_frames(45)
+	check(b.walk_speed < 1.5, "by you again, his own pace (%.1f m/s)" % b.walk_speed)
 	# At the jail's door: in he goes, out of the world till morning.
 	var door := folk.drunk.jail_door()
 	man.global_position = door + Vector3(0.6, 0.0, 0.0)

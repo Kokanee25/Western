@@ -23126,6 +23126,238 @@
      ],
      "added": "2026-12-03 (#1274)",
      "takes": []
+    },
+    {
+     "id": "manners.fists",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2206, the house's answer to a fight you start; TownManners row `fists`): the first blow you strike at a man in his room who hadn't gone for you. Said a beat after the room's own shout.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Flat, across the bar, a finger at you.",
+     "words": [
+      {
+       "text": "That's one. Next one, you're out the door.",
+       "status": "new"
+      },
+      {
+       "text": "Once more and you're out. I mean it.",
+       "status": "new"
+      },
+      {
+       "text": "I'll not have it in my place. Once more and you're out.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "manners.fists.out",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2206; TownManners row `fists`, the second time): you've struck a man in his room again. He tells you out for the night, and comes round the bar to see you go (MannersAct put_out); nothing's poured for you till morning.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Loud; the towel thrown down.",
+     "words": [
+      {
+       "text": "That's enough! You're done here tonight. Out.",
+       "status": "new"
+      },
+      {
+       "text": "Out! Out of my place. You've had your night.",
+       "status": "new"
+      },
+      {
+       "text": "That does it. Get out. Come back tomorrow, if you can keep your hands down.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "manners.fists.down",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2206; TownManners row `fists_down`): you've beaten a man down in his room (down within `down_s` of your blow). Told out at once.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Shouting over the room.",
+     "words": [
+      {
+       "text": "He's down, damn you! Get out of my place. Out!",
+       "status": "new"
+      },
+      {
+       "text": "Look at him! No more. You're done here tonight. Get out.",
+       "status": "new"
+      },
+      {
+       "text": "You've laid him out! Out of my house. Now!",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "manners.fists.later",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2206; TownManners row `fists`, its `later` line): a later day, to the man he told out for fighting.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Not looking up from the glass he's wiping.",
+     "words": [
+      {
+       "text": "You here to drink tonight, or to fight?",
+       "status": "new"
+      },
+      {
+       "text": "Keep your hands down tonight.",
+       "status": "new"
+      },
+      {
+       "text": "No trouble tonight. Hear?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "manners.barred.go",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2206; MannersAct put_out): come round the bar and stood in front of the man he's told out, who's still in the room.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Close, quiet, not moving.",
+     "needs": {
+      "barred": true
+     },
+     "words": [
+      {
+       "text": "I said out.",
+       "status": "new"
+      },
+      {
+       "text": "Door's that way.",
+       "status": "new"
+      },
+      {
+       "text": "You heard me. Out.",
+       "status": "new"
+      },
+      {
+       "text": "Don't make me say it again.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "manners.barred.shove",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2206; MannersAct put_out): both hands on the man he's told out, shoving him towards the door.",
+     "when": "any",
+     "condition": "",
+     "delivery": "With the shove.",
+     "needs": {
+      "barred": true
+     },
+     "words": [
+      {
+       "text": "Go on!",
+       "status": "new"
+      },
+      {
+       "text": "Out!",
+       "status": "new"
+      },
+      {
+       "text": "Move!",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "manners.barred.back",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2206; TownManners): the man he told out tonight comes back in, or is still standing in the room after he's been walked at once.",
+     "when": "any",
+     "condition": "",
+     "delivery": "A shake of the head before he's through the door.",
+     "needs": {
+      "barred": true
+     },
+     "words": [
+      {
+       "text": "Not tonight. I told you.",
+       "status": "new"
+      },
+      {
+       "text": "You deaf? Not tonight.",
+       "status": "new"
+      },
+      {
+       "text": "Tomorrow. Not tonight.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "manners.barred.bar",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2206; BarService, the order's refusal `barred`): the man he told out tonight asks for a drink.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Hands flat on the bar; no glass.",
+     "needs": {
+      "barred": true
+     },
+     "words": [
+      {
+       "text": "Nothing for you tonight.",
+       "status": "new"
+      },
+      {
+       "text": "Bar's closed to you tonight.",
+       "status": "new"
+      },
+      {
+       "text": "Not a drop. Not tonight.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "manners.fists.more",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2206; TownManners row `fists_more`): you've gone on hitting a man in a fight you started in his room (`out_blows` landed). Told out at once.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Shouting over the room.",
+     "words": [
+      {
+       "text": "He's had enough, damn you! Get out of my place. Out!",
+       "status": "new"
+      },
+      {
+       "text": "Leave him be! No more. You're done here tonight. Get out.",
+       "status": "new"
+      },
+      {
+       "text": "God damn it, that's enough! Out of my house!",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
     }
    ]
   },

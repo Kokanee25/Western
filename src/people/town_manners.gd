@@ -36,6 +36,17 @@ var held := {}
 var log: Array = []
 ## The acts going (MannersAct).
 var acts: Array = []
+## Harlan's blows in the house (#2206, rows `fists`, `fists_down`): the man's id -> {first (who struck first:
+## "harlan" or his id), kind (his first deed at Harlan: fist | shove), t (the last blow either way, `_ran`),
+## struck (Harlan's last on him), n (Harlan's blows landed), down (answered as down)}. A fight is one till
+## `fight_s` pass with no blow.
+var _fights := {}
+## The fist and the boot: a blow at a man (never a shove: the rancher's own answer is one).
+const BLOWS := [&"hit_fist", &"kick", &"kick_down"]
+## Harlan in the room at the last look, and the times the barkeep's come round to him this stay.
+var _in_house := false
+var _out_tries := 0
+var _out_t := -INF
 ## Acts whose answer's line is said by the man once he's there (Earl standing over you), not as he sees it.
 const SAYS_ON_ARRIVAL := ["stand_over"]
 ## The last acts ended, each "who kind phase t why".
@@ -65,6 +76,12 @@ func _init(f: ValleyFolk = null, data: Dictionary = {}) -> void:
 		rows[String(r.id)] = r
 	if f != null:
 		Events.deed.connect(_on_deed)
+	Speech.source(&"barred", _speech_barred)
+
+
+## A line's `barred` need (config/speech.json): is Harlan told out of the house tonight?
+func _speech_barred(want: Variant, _speaker: Node, _opts: Dictionary) -> bool:
+	return barred() == bool(want)
 
 
 func _n(k: String, dflt: float) -> float:
@@ -163,6 +180,8 @@ func broke(row_id: String, actor: Node3D, at: Vector3, info: Dictionary = {}) ->
 		var man := _man(pid)
 		if man == null or folk._person(pid).has("act"):
 			continue
+		if man.limp or not man.physiology.is_conscious():
+			continue  # (down: he minds nothing; #2206, "You lost?" from the floor with a concussion)
 		var b := _brain(man)
 		if b == null or b.held and not b.has_meta(&"manners"):
 			continue  # a scene has him
@@ -182,7 +201,7 @@ func broke(row_id: String, actor: Node3D, at: Vector3, info: Dictionary = {}) ->
 		if spoke < int(r.get("speak", 1)) and String(a.get("line", "")) != "" and String(a.get("act", "")) in SAYS_ON_ARRIVAL:
 			pass  # (his act says it, there: MannersAct)
 		elif spoke < int(r.get("speak", 1)) and String(a.get("line", "")) != "":
-			text = _say_later(man, String(a.line), actor, spoke)
+			text = _say_later(man, String(a.line), actor, spoke, {}, float(a.get("say_s", -1.0)))
 			if text != "":
 				spoke += 1
 		_later_effects(r, a, pid, man, actor, at)
@@ -268,17 +287,21 @@ func _later_effects(r: Dictionary, a: Dictionary, pid: StringName, man: HumanBod
 			e["left"] = int(_n("price_drinks", 2.0))
 		if int(a.get("owed", 0)) > 0:
 			e["owed"] = int(e.get("owed", 0)) + int(a.owed)
+		if bool(a.get("bar", false)):
+			e["barred"] = _day()  # (told out of the house: nothing poured till the town's day turns)
 
 
 ## A line said `say_s` on (and a beat more for a second man), to `actor`; the text ("" if none).
-func _say_later(man: HumanBody, id: String, actor: Node3D, nth: int, slots: Dictionary = {}) -> String:
+## (`after`: the answer's own `say_s`, a second beat after another line of his.)
+func _say_later(man: HumanBody, id: String, actor: Node3D, nth: int, slots: Dictionary = {}, after := -1.0) -> String:
 	var seed := TownScript.seed_of(String(man.person_id), "%s:%d" % [id, _day()])
 	var text := TownScript.pick([id], seed, slots)
 	if folk.barks != null:  # nobody hears the same words twice in a town day (#1426): the next wording, else none
 		text = folk.barks.words_said(String(man.person_id), id, seed, folk.town_day(), slots)
 	if text == "":
 		return ""
-	folk._later.append([_ran() + _n("say_s", 0.8) + 1.2 * nth, man, text, null, 0.0, {"tier": Speech.Tier.PLAYER, "key": id, "to": actor}])
+	folk._later.append([_ran() + (after if after >= 0.0 else _n("say_s", 0.8)) + 1.2 * nth, man, text, null, 0.0,
+			{"tier": Speech.Tier.PLAYER, "key": id, "to": actor}])
 	folk.heard.append([String(man.person_id), id, text])
 	return text
 
@@ -300,6 +323,84 @@ func start_act(kind: String, man: HumanBody, actor: Node3D, r: Dictionary, a: Di
 	var act := MannersAct.new(self, kind, man, actor, r, a, info)
 	if act.ok:
 		acts.append(act)
+		if kind == "put_out":
+			_out_tries += 1
+
+
+# --- Blows in the house (#2206) ----------------------------------------------------------------------------
+
+## Is Harlan told out of the house tonight (the barkeep's `bar` answer, till the town's day turns)?
+func barred() -> bool:
+	var mine: Dictionary = (held.get(String(BarService.BARKEEP), {}) as Dictionary).get(HARLAN, {})
+	for row_id: String in mine:
+		if int((mine[row_id] as Dictionary).get("barred", -1)) == _day():
+			return true
+	return false
+
+
+## The fight between Harlan and `pid` (made, or begun again after `fight_s` quiet), `first` whoever struck now.
+func _fight(pid: String, first: String, kind: String) -> Dictionary:
+	var f: Dictionary = _fights.get(pid, {})
+	if f.is_empty() or _ran() - float(f.t) > _n("fight_s", 30.0):
+		f = {"first": first, "kind": kind, "n": 0}
+		_fights[pid] = f
+	f["t"] = _ran()
+	return f
+
+
+## Harlan's fist or boot on `man` in the saloon's room: the house's row (`fists`), unless the man went for him
+## first; `out_blows` of them in one fight he started is a graver row's (`fists_more`), as a man down is (`fists_down`).
+func _blow(p: Player, man: HumanBody, at: Vector3) -> void:
+	var f := _fight(String(man.person_id), HARLAN, "fist")
+	f["struck"] = _ran()
+	f["n"] = int(f.n) + 1
+	if String(f.first) != HARLAN:
+		return  # (he struck first: hitting back isn't the house's quarrel with you)
+	broke("fists", p, at)
+	if int(f.n) >= int(_n("out_blows", 4.0)) and not f.get("more", false):
+		f["more"] = true
+		broke("fists_more", p, at)
+
+
+## Each look: a man Harlan struck within `down_s` who's down from it (laid out, or on the boards) is the graver
+## row's, unless he came at Harlan with his fists first (a shove first is no leave to beat him down).
+func _look_struck(harlan: Player) -> void:
+	if harlan == null or _fights.is_empty():
+		return
+	for pid: String in _fights.keys():
+		var f: Dictionary = _fights[pid]
+		if _ran() - float(f.t) > _n("fight_s", 30.0):
+			_fights.erase(pid)
+			continue
+		if f.get("down", false) or not f.has("struck") or _ran() - float(f.struck) > _n("down_s", 4.0):
+			continue
+		if String(f.first) != HARLAN and String(f.kind) == "fist":
+			continue
+		var man := _man(StringName(pid))
+		if man != null and (man.limp or not man.physiology.is_conscious()):
+			f["down"] = true
+			broke("fists_down", harlan, man.global_position)
+
+
+## Each look: told out and still in the room (or back in it), the barkeep comes round to him (`put_out`),
+## `out_tries` times a stay, `out_again_s` apart; after, he's only refused.
+func _look_barred(harlan: Player) -> void:
+	var inside := harlan != null and folk.room != null and folk.room.inside(harlan.global_position)
+	var came_in := inside and not _in_house
+	_in_house = inside
+	if not inside:
+		_out_tries = 0
+		return
+	if not barred() or acts.any(func(x: MannersAct) -> bool: return x.kind == "put_out"):
+		return
+	if _out_tries >= int(_n("out_tries", 2.0)) or _ran() - _out_t < _n("out_again_s", 20.0):
+		return
+	var man := _man(BarService.BARKEEP)
+	if man == null or not man.physiology.is_conscious() or man.limp or not notices(man, harlan, harlan.global_position):
+		return
+	if came_in or _out_tries > 0:
+		_say_later(man, "manners.barred.back", harlan, 0)
+	start_act("put_out", man, harlan, rows.get("fists", {}), {}, {})
 
 
 # --- The price (BarService) --------------------------------------------------------------------------------
@@ -346,6 +447,8 @@ func step(delta: float) -> void:
 	for x: MannersAct in acts.duplicate():
 		if not x.step(delta):
 			acts.erase(x)
+			if x.kind == "put_out":
+				_out_t = _ran()
 			ended.append(x.describe() + " " + x.why)
 			if ended.size() > 20:
 				ended.pop_front()
@@ -358,6 +461,8 @@ func step(delta: float) -> void:
 	_look_spots(harlan)
 	_look_tracked(harlan)
 	_look_stare()
+	_look_struck(harlan)
+	_look_barred(harlan)
 	look_later(harlan)
 
 
@@ -465,6 +570,11 @@ func _on_deed(actor: Node, kind: StringName, target: Node, at: Vector3) -> void:
 		if Events.deed.is_connected(_on_deed):
 			Events.deed.disconnect(_on_deed)  # (its valley gone: a test's, freed)
 		return
+	if kind in BLOWS and actor is Player and target is HumanBody and folk.room != null \
+			and folk.room.inside((target as Node3D).global_position, 0.5) and not SceneHold.answers_for(kind, target):
+		_blow(actor as Player, target as HumanBody, at)
+	elif kind in [&"hit_fist", &"shove", &"kick"] and actor is HumanBody and target is Player:
+		_fight(String((actor as HumanBody).person_id), String((actor as HumanBody).person_id), "fist" if kind == &"hit_fist" else "shove")
 	if kind in [&"damage", &"kick", &"shove"] and actor is Node3D:
 		_damage.append([_ran(), actor, at])
 		if _damage.size() > 16:
@@ -641,11 +751,11 @@ func from_dict(dd: Dictionary) -> void:
 		for ak: String in held[pid]:
 			for row_id: String in held[pid][ak]:
 				var e: Dictionary = held[pid][ak][row_id]
-				for k: String in ["n", "day", "said", "left", "owed", "price"]:
+				for k: String in ["n", "day", "said", "left", "owed", "price", "barred"]:
 					if e.has(k):
 						e[k] = int(e[k])  # (JSON gives floats back)
 
 
 func report() -> Dictionary:
 	return {"held": held.duplicate(true), "log": log.slice(-30), "acts": acts.map(func(x: MannersAct) -> String: return x.describe()),
-			"surcharge": surcharge(), "ended": ended.duplicate()}
+			"surcharge": surcharge(), "ended": ended.duplicate(), "barred": barred(), "fights": _fights.duplicate(true)}
