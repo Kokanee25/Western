@@ -1605,8 +1605,12 @@ func _batch_done() -> void:
 			fire = false  # (the vertices weren't its members': drawn without places)
 			arrays[Mesh.ARRAY_CUSTOM2] = null
 		_apply_batch(j[0], j[2], arrays, fire, j[4])
-		if int(_batch_gen.get(j[0], 0)) == int(j[1]):
-			_show_rebuilt(j[0])
+		# The batch may have changed again since the job began (a second shot into the wall while the
+		# first's merge was out): the mesh just applied draws the members the job took, so a member is
+		# shown or hidden by whether it's among them, not by whether the batch is up to date. (Held
+		# till the batch was current, a board unbatched before the job was drawn by neither for as
+		# long as the next job took: #2209, ChatGPT's review of #2221.)
+		_show_rebuilt(j[0], null if int(_batch_gen.get(j[0], 0)) == int(j[1]) else j[2])
 	Prof.stop(&"batches", t)
 	_shadow_soon()
 	if not _batch_dirty.is_empty():
@@ -1619,11 +1623,14 @@ func batches_running() -> bool:
 
 
 ## Members unbatched `soon` shown now their batch is drawn without them (`key`; all with no key:
-## nothing left to rebuild).
-func _show_rebuilt(key: Variant = null) -> void:
+## nothing left to rebuild). `drawn`: the members the mesh just applied was merged from, when the
+## batch has changed again since (null: it's current).
+func _show_rebuilt(key: Variant = null, drawn: Variant = null) -> void:
 	for m: Variant in _hide_after.keys():
 		if key != null and _hide_after[m] != key:
 			continue
+		if drawn != null and not (drawn as Array).has(m):
+			continue  # (back in its batch since the job that drew this mesh began: it's not in it yet)
 		_hide_after.erase(m)
 		if is_instance_valid(m) and _batched.has(m) and (m as StructureMember).get_child_count() > 0:
 			var own := (m as StructureMember).get_child(0) as MeshInstance3D
@@ -1635,6 +1642,8 @@ func _show_rebuilt(key: Variant = null) -> void:
 	for m: Variant in _show_after.keys():
 		if key != null and _show_after[m] != key:
 			continue
+		if drawn != null and (drawn as Array).has(m):
+			continue  # (out of its batch since the job began: this mesh still draws it)
 		var was: Array = _show_after[m]
 		_show_after.erase(m)
 		if is_instance_valid(m):
