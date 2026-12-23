@@ -2331,6 +2331,22 @@ func warm_analysis() -> void:
 	_geometry_let_go = true
 
 
+## The first analysis now, all of it, on this call (a building made far from the start, during the
+## load: TownMemory rests it straight after, so no later tick has to make it whole to analyse it).
+## The same slices as `warm_analysis`, each waited for.
+func warm_now() -> void:
+	if not collapses or not is_inside_tree() or (_analysis_valid and last_analysis != null):
+		return
+	var a := start_analysis(true)
+	while a.left() > 0:
+		a.prepare(WARM_SLICE)
+		a.run_async()
+		a.wait()
+		a.let_go_of_done()
+		_records.clear()
+	_geometry_let_go = true
+
+
 ## A finished analysis's working copies let go when it was of most of the building (#2121: the valley's
 ## first analyses kept a record, ~5 KB, and a geometry note, ~2 KB, for every member of every
 ## building). What it found stays, and an update takes again the few dozen records it needs; the

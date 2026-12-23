@@ -52,6 +52,8 @@ var _warming: Structure
 var woken := 0
 var rested := 0
 var worst_ms := 0.0
+## What the first analyses of buildings rested in the load took, in all (ms of the load).
+var warmed_ms := 0.0
 var last_ms := 0.0
 var worst_wake_ms := 0.0
 var worst_rest_ms := 0.0
@@ -103,6 +105,12 @@ func add(st: Structure, rest_now := false) -> void:
 	st.sleep.touched_hold_s = touched_hold_s
 	_all.append(st)
 	if rest_now and st.bounds_distance(focus()) > release_m and st.quiet():
+		# Its first analysis before it rests (in the load): what it found stays with the rows, and no
+		# tick in play has to make the building whole to find it (26 buildings' turns at that were
+		# two minutes of making and resting, and the peak with them).
+		var t0 := Time.get_ticks_usec()
+		st.warm_now()
+		warmed_ms += (Time.get_ticks_usec() - t0) / 1000.0
 		st.sleep.sleep_now(StructureSleep.pins_of(st))
 		rested += st.sleep.asleep_n()
 		_rested[st] = st.sleep.wakes

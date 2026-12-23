@@ -114,6 +114,9 @@ func _run() -> void:
 			mb(), rss.y, rss.x, counts.x, counts.y, members, waited])
 	var SS: GDScript = load("res://src/structures/structure_sleep.gd")
 	print("  whole wakes so far: %s" % [SS.whole_wakes])
+	if tm != null:
+		out["warmed"]["load_analyses_ms"] = tm.warmed_ms
+		print("  first analyses of the buildings rested in the load: %.0f ms of the load" % tm.warmed_ms)
 	_table(tm)
 	if run and tm != null:
 		var player: Node3D = get_first_node_in_group(&"player")

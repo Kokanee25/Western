@@ -298,7 +298,8 @@ func wake_all(why: StringName) -> void:
 		return
 	var n := asleep_n()
 	if n > 0:
-		whole_wakes.append([st.structure_id, n, why])
+		if whole_wakes.size() < 256:  # (a record to read, not a log to grow all evening)
+			whole_wakes.append([st.structure_id, n, why])
 		if trace:
 			print("StructureSleep: %s made whole at once (%d rows) for %s" % [st.structure_id, n, why])
 			print_stack()

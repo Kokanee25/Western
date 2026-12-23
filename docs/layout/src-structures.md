@@ -306,29 +306,33 @@
   what it's still mortared to (`_clump_with`). Numbers only from `config/destruction/materials.json`
   (`MasonryMaterials`); `StructureMember.is_masonry()` is the one "is it stone?" test.
   **Members only where they're needed** (#2200, part 1; `tests/test_town_memory.gd`, `tools/town_memory_run.gd`,
-  `tools/valley_memory.gd`, `docs/reviews/2026-12-town-memory.md`): a valley building nobody is near keeps its
-  plain members as rows, not nodes. `MemberRows` is the table (a row a member, its number its place in the
-  build order: id, kind, wood, look, size, place, band, stack rung, graph row, metas, resting mesh and shape;
-  ~0.15 KB); `StructureCell` is one static body a batch piece carrying the resting rows' shapes (shape index ->
-  row), so it's solid where it was; the batches go on drawing it. `StructureSleep` (`Structure.sleep`) moves
-  members both ways: `sleep_some`/`sleep_now` (a piece's cell made first, then its members freed),
-  `wake_row`/`wake_id` (one, now), `wake_key` (a batch piece's, before its batch is drawn again:
-  `_dirty_batch`), `wake_some` (a slice a tick, the pieces nearest you first), `wake_all` (now, counted in
-  `whole_wakes`; `-- --trace-wakes` prints who asked). Only `MemberRows.can_sleep` members go (at rest in
-  their batch, nothing done to them, no child, group, listener or marking meta); panes, door boards
-  (`keep`), a door's bar and brackets, anything hit, cut, charred or moving, and what something holds by
-  the node (`pins_of`: kit props' feet and what they stand on, glass props' footing, stair ramps'
-  stringers, dynamite's board) stay nodes, so damage is never lost and the save's difference reads the
-  nodes alone (`maybe_changed`, `to_dict`). While some rest, `members` holds the nodes, `_order` the nodes
-  in build order (put right when read), `member_count` counts both. **Whatever needs a member gets it
-  made:** `get_member(id)`; `Structure.member_at(collider, shape)` / `resolve(hit)` at every query that
-  reads a collider as a member (a ball, a body's contact, a footing, a floor mark, a kick, a room light's
-  ray, a stain); `member_near` for a contact with no shape (`_on_rubble_hit`); `surface_at` and
-  `boxes_with` read a row without making it (a footstep, the sun's shafts); `get_members()`, `by_stack`, a
-  rebatch and a blast in reach (`Blast.gather`: `wake_whole`) make it whole. A settle with an analysis is
-  an update that makes the few hundred members it reads; with none, `_wake_to_settle` asks TownMemory for
-  the whole a slice a tick, then settles. `TownMemory` (the valley's, `config/town_memory.json`; off with
-  `-- --no-town-memory`) rests each building as it's made if it's past `release_m` of the start (the
-  load's peak is one building's nodes), wakes within `wake_m` (budget `wake_ms`), rests again past
-  `release_m` once still `hold_s` and `Structure.quiet`, and warms each never-analysed building one at a
-  time. **New code that reads a hit's collider as a member must go through `Structure.resolve`.**
+  `tools/valley_memory.gd`; the numbers and what's left: `docs/reviews/2026-12-town-memory.md`): a valley
+  building nobody is near keeps its plain members as rows, not nodes. `MemberRows` is the table (a row a
+  member, its number its place in the build order; ~0.15 KB); `StructureCell` is one static body standing
+  for up to 32 resting members of a batch piece (shape index -> row; 32 because turning one shape of a body
+  off has Jolt build the whole shape again), so it's solid where it was; the batches go on drawing it.
+  `StructureSleep` (`Structure.sleep`) moves members both ways: `sleep_some`/`sleep_now` (a cell put in
+  whole, then its members freed on a later tick), `wake_row`/`wake_id` (one, now), `wake_key` (a batch
+  piece's, before its batch is drawn again: `_dirty_batch`), `wake_some` (a slice a tick, the cells nearest
+  you first), `wake_within` (the cells a blast's breaking reach covers: `Blast.gather`), `wake_all` (now,
+  counted in `whole_wakes`; `-- --trace-wakes` prints who asked). Only `MemberRows.can_sleep` members go
+  (`why_not` names the reason); panes, door boards, a door's bar and brackets, anything hit, cut, charred or
+  moving, what something holds by the node (`pins_of`: kit props' feet and what they stand on, glass props'
+  footing, stair ramps' stringers, dynamite's board) and what was touched in the last day
+  (`touched_hold_s`) stay nodes, so damage is never lost and the save's difference reads the nodes alone.
+  While some rest, `members` holds the nodes, `_order` the nodes in build order (put right when read),
+  `member_count` counts both, and a batch's list holds a row's number where its member was. **Whatever
+  needs a member gets it made:** `get_member(id)`; `Structure.member_at(collider, shape)` / `resolve(hit)`
+  at every query that reads a collider as a member (a ball, a body's contact, a footing, a floor mark, a
+  kick, a stain); `member_near` for a contact with no shape; `surface_at` and `boxes_with` read a row
+  without making it (a footstep, the sun's shafts); `Structure.look(hit)` hands a light's ray the member
+  made but out of the tree, the row still resting (the same object goes in when it's made a node);
+  `get_members()`, `by_stack` and a rebatch make it whole. A settle with an analysis is an update that
+  makes the members it reads; with none, `_wake_to_settle` asks TownMemory for the whole a slice a tick,
+  then settles. `TownMemory` (the valley's, `config/town_memory.json`; off with `-- --no-town-memory`)
+  rests a building past `release_m` once quiet for `hold_s`, makes it again inside `wake_m` (cells within
+  `near_m` of you first, in every building), within `wake_ms`/`rest_ms` of structures' budget (timed as
+  `town_memory` in its row); a building made far from the start has its first analysis in the load
+  (`Structure.warm_now`) and rests there. Guards: `kb_per_resting_member_held`, `town_peak_held_mb` (the
+  nightly). Traps: a new query that reads `hit.collider as StructureMember` must go through
+  `Structure.resolve`; a new reader of every member through `get_members()` makes the building whole.
