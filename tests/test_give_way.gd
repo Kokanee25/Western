@@ -130,6 +130,22 @@ func test_a_hostile_man_in_a_doorway_doesnt_yield() -> void:
 	check_eq(int(player.give_way.stats.nudged), 0, "nor push him")
 
 
+## The shack's front door (#2000, #1761): its kicked leaf stood open into the room, you against the leaf's end. The
+## way through is the doorway beside it, never the 0.9 m pocket on its hinge side, stood right at the leaf's end or
+## held off it a hand (a piece of the broken door underfoot).
+func test_the_pocket_behind_a_leaf_is_no_way_through() -> void:
+	_box(Vector3(6, 2.4, 0.2), Vector3(-3.5, 1.2, -2.0))
+	_box(Vector3(6, 2.4, 0.2), Vector3(3.35, 1.2, -2.0))
+	_box(Vector3(0.05, 2.0, 0.9), Vector3(0.325, 1.0, -1.45))  # (the leaf: from the wall's face to z -1)
+	await _player(Vector3(0.3, 0, 0), Vector3(0.3, 0, -6))
+	await physics_frames(10)
+	for slack: float in [0.01, 0.03, 0.05, 0.06, 0.08, 0.1]:
+		player.global_position = Vector3(0.3, 0.02, -1.0 + player.tuning.radius + slack)
+		await physics_frames(1)
+		var legs := player.give_way._gap_spot(Vector3(0, 0, -1))
+		check(not legs.is_empty() and legs[-1].x < 0.1, "%.2f m off the leaf's end: round by the doorway (%s)" % [slack, legs])
+
+
 func test_a_man_in_a_doorway_backs_out_and_you_are_through() -> void:
 	_box(Vector3(6, 2.4, 0.2), Vector3(-3.5, 1.2, -2.0))
 	_box(Vector3(6, 2.4, 0.2), Vector3(3.5, 1.2, -2.0))

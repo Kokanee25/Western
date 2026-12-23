@@ -371,8 +371,9 @@ const GAP_STEP_M := 0.15
 const GAP_SQUARE_ON := 0.8
 const GAP_ALONG_SHARE := 0.6
 ## From the way's start, clear this far (m) past where you stood: through, not into the pocket behind a leaf
-## (#2000: 0.45 m on found the kicked front leaf's hinge side "a way through", and walked you into it).
-const GAP_ON_M := 0.95
+## (#2000: 0.45 m on found the kicked front leaf's hinge side "a way through", and walked you into it; #1761: so did
+## 0.95 m, stood off the leaf's end by a hand on a piece of the broken door: that pocket's 0.9 m deep).
+const GAP_ON_M := 1.05
 const GAP_THERE_M := 0.08
 const GAP_MOST_S := 5.0
 
