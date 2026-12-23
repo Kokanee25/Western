@@ -27,6 +27,11 @@ const HUGE := AABB(Vector3(-100000, -20000, -100000), Vector3(200000, 60000, 200
 ## DayCycleConfig.sky_update_degrees says).
 const SEND_DEGREES := 0.3
 const SEND_AMOUNT := 0.003
+## A light's height (its direction's y) before the air's share of it is read again: 0.01 degrees, two or three
+## frames of the clock at x1.
+const AIR_STEP := 0.00017
+## The hours the stars turn before their frame is worked out again (0.075 degrees: a quarter of SEND_DEGREES).
+const STAR_STEP_H := 0.005
 ## The transparent pass's order at the back (sorting depth from the camera, larger first): LightFinish's
 ## full-screen quad (1000: it lays the screen as it was before the pass over the frame), the clouds,
 ## the far land; everything else nearer than the far plane comes after.
@@ -53,6 +58,10 @@ var _cloud_mat: ShaderMaterial
 var _far: FarLand
 var _wind := Vector2.ZERO
 var _sent := {}
+var _cloud_sent := {}
+var _star_key := Vector3.INF
+## what -> [the light's height, metres up, its transmittance]
+var _air_kept := {}
 var _env_before := {}
 var _shadow_before := 1.0
 var _fog_key := Vector4(9, 9, 9, 9)
@@ -189,6 +198,7 @@ func _attach(dc: DayCycle, env: Environment) -> void:
 	_coverage_written = coverage
 	_sky.sky_material = _mat
 	_sent.clear()
+	_air_kept.clear()
 	_fog_key = Vector4(9, 9, 9, 9)
 	for k: String in ["fog_aerial_perspective", "fog_light_energy"]:
 		_env_before[k] = env.get(k)
@@ -246,6 +256,7 @@ func _make_clouds(parent: Node) -> void:
 	tex.noise = noise
 	tex.normalize = true
 	_cloud_mat = ShaderMaterial.new()
+	_cloud_sent.clear()
 	_cloud_mat.shader = load(CLOUD_SHADER)
 	_cloud_mat.set_shader_parameter(&"shape_noise", tex)
 	_cloud_mat.set_shader_parameter(&"height", _dial("clouds", "height", 2600.0))
@@ -285,15 +296,18 @@ func update(delta: float) -> void:
 			coverage = clampf(float(c), 0.0, 1.0)
 			_coverage_to = coverage
 	_coverage_written = coverage
+	# (Each section looked up once a frame, not each dial: LookPreset sets them under us.)
+	var lights := _section("light")
+	var skies := _section("sky")
 	var dc := _dc
 	var hour := dc.time_of_day
 	var sun_dir := dc.get_sun_direction()
 	var phase := SkyModel.moon_phase(dc.day, hour, _dial("moon", "full_day", 1.0))
 	var moon_dir := dc.get_moon_direction(hour - SkyModel.moon_hour_lag(phase))
 	var over := maxf(smoothstep(0.45, 1.0, coverage), murk)  # (dust shuts the sky as cloud does)
-	var t_zen := SkyModel.luminance(model.light_at(Vector3.UP))
-	var t_sun := model.light_at(sun_dir)
-	var t_moon := model.light_at(moon_dir)
+	var t_zen := SkyModel.luminance(_air(&"zenith", Vector3.UP))
+	var t_sun := _air(&"sun", sun_dir)
+	var t_moon := _air(&"moon", moon_dir)
 	var bright := SkyModel.moon_brightness(phase)
 	var daylight := dc.get_daylight()
 	_day = daylight
@@ -302,8 +316,8 @@ func update(delta: float) -> void:
 	var thick := lerpf(1.0, 0.3, gloom) * lerpf(1.0, 0.45, murk)
 	# The sun: what the air leaves of it.
 	if dc.sun:
-		var e := _dial("light", "sun_energy", 1.6) * SkyModel.luminance(t_sun) / t_zen \
-				* smoothstep(-0.012, 0.02, sun_dir.y) * lerpf(1.0, _dial("light", "overcast_sun", 0.12), over) * thick
+		var e := float(lights.get("sun_energy", 1.6)) * SkyModel.luminance(t_sun) / t_zen \
+				* smoothstep(-0.012, 0.02, sun_dir.y) * lerpf(1.0, float(lights.get("overcast_sun", 0.12)), over) * thick
 		dc.sun.light_color = _colour(t_sun) if murk <= 0.0 else _colour(t_sun).lerp(murk_colour, murk * 0.7)
 		dc.sun.light_energy = e
 		dc.sun.visible = e > 0.001
@@ -311,29 +325,32 @@ func update(delta: float) -> void:
 		dc.sun.shadow_opacity = lerpf(1.0, 0.2, over)
 	if dc.moon:
 		DayCycle._aim(dc.moon, moon_dir)
-		var me := _dial("light", "moon_energy", 0.45) * bright * SkyModel.luminance(t_moon) / t_zen \
+		var me := float(lights.get("moon_energy", 0.45)) * bright * SkyModel.luminance(t_moon) / t_zen \
 				* smoothstep(-0.01, 0.06, moon_dir.y) * (1.0 - daylight) * lerpf(1.0, 0.2, over) * (1.0 - gloom) * lerpf(1.0, 0.45, murk)
 		dc.moon.light_energy = me
 		dc.moon.visible = me > 0.001
 	# The sky.
-	var moon_sky := _dial("sky", "moon_sky", 0.0045) * bright
+	var moon_sky := float(skies.get("moon_sky", 0.0045)) * bright
 	_send(&"sky_sun", sun_dir, true)
 	_send(&"sky_moon", moon_dir, true)
 	_send(&"moon_lit_dir", SkyModel.moon_lit_from(moon_dir, sun_dir, phase), true)
 	_send(&"moon_light", moon_sky)
 	# The moon's disk: bright against the night, pale against the day's sky.
-	_send(&"moon_bright", _dial("sky", "moon_bright", 2.5) * lerpf(1.0, _dial("sky", "moon_day", 0.06), daylight))
+	_send(&"moon_bright", float(skies.get("moon_bright", 2.5)) * lerpf(1.0, float(skies.get("moon_day", 0.06)), daylight))
 	_send(&"sun_tint", t_sun)
 	# (the eye's moon is near white even low: the air's red softened)
 	_send(&"moon_tint", Vector3(sqrt(t_moon.x), sqrt(t_moon.y), sqrt(t_moon.z)))
-	var stars := _dial("sky", "stars", 1.6) * (1.0 - smoothstep(-0.2, -0.03, sun_dir.y)) \
+	var stars := float(skies.get("stars", 1.6)) * (1.0 - smoothstep(-0.2, -0.03, sun_dir.y)) \
 			* lerpf(1.0, 0.5, bright * smoothstep(0.0, 0.2, moon_dir.y))
 	_send(&"star_light", stars)
 	if stars > 0.0:
-		var pole := SkyModel.pole(dc.get_sun_direction(12.0), dc.config.sun_tilt_degrees)
-		var frame := _equatorial(pole)
-		var turned := Basis(pole, -(hour / 24.0 + dc.day / 365.2422) * TAU * 1.0027379) * frame
-		_send(&"star_frame", turned.transposed())
+		var turn_key := Vector3(snappedf(hour, STAR_STEP_H), dc.day, dc.config.sun_tilt_degrees)
+		if turn_key != _star_key or not _sent.has(&"star_frame"):
+			_star_key = turn_key
+			var pole := SkyModel.pole(dc.get_sun_direction(12.0), dc.config.sun_tilt_degrees)
+			var frame := _equatorial(pole)
+			var turned := Basis(pole, -(hour / 24.0 + dc.day / 365.2422) * TAU * 1.0027379) * frame
+			_send(&"star_frame", turned.transposed())
 	_send(&"overcast", over)
 	var cam := get_viewport().get_camera_3d()
 	if cam:
@@ -350,13 +367,13 @@ func update(delta: float) -> void:
 	if _env:
 		_env.fog_light_color = _fog
 		_env.fog_light_energy = _fog_energy
-		var thin := _dial("light", "fog_far", 0.006) if is_instance_valid(_far) else _dial("light", "fog", 0.5)
+		var thin := float(lights.get("fog_far", 0.006)) if is_instance_valid(_far) else float(lights.get("fog", 0.5))
 		_env.fog_density = dc.config.fog_density * thin
-		_env.fog_aerial_perspective = _dial("light", "aerial_perspective", 1.0)
-		_env.ambient_light_sky_contribution = _dial("light", "ambient_sky", 1.0)
-		_env.ambient_light_energy = _dial("light", "ambient_energy", 1.0)
+		_env.fog_aerial_perspective = float(lights.get("aerial_perspective", 1.0))
+		_env.ambient_light_sky_contribution = float(lights.get("ambient_sky", 1.0))
+		_env.ambient_light_energy = float(lights.get("ambient_energy", 1.0))
 		_env.ambient_light_color = _fog
-	_clouds_update(delta, sun_dir, moon_dir, t_sun, bright)
+	_clouds_update(delta, sun_dir, moon_dir, bright, lights)
 	if is_instance_valid(_far):
 		# The far land's light: the sun's (or the moon's) as the engine's lights have it now.
 		var sun_on := dc.sun != null and dc.sun.visible
@@ -366,36 +383,55 @@ func update(delta: float) -> void:
 		FarLand.set_light(sun_dir if sun_on else moon_dir, Vector3(ll.r, ll.g, ll.b) * le, _zenith, _horizon_rad)
 
 
-func _clouds_update(delta: float, sun_dir: Vector3, moon_dir: Vector3, _t_sun: Vector3, bright: float) -> void:
+func _clouds_update(delta: float, sun_dir: Vector3, moon_dir: Vector3, bright: float, lights: Dictionary) -> void:
 	if _cloud_mat == null or not is_instance_valid(_clouds):
 		return
 	var cam := _clouds.get_viewport().get_camera_3d()
 	if cam:
 		_clouds.global_position = cam.global_position
-	var w: Array = _section("clouds").get("wind", [6.0, -2.5])
-	_wind += Vector2(w[0], w[1]) * delta * _dial("clouds", "time_scale", 6.0)
+	var clouds := _section("clouds")
+	var w: Array = clouds.get("wind", [6.0, -2.5])
+	_wind += Vector2(w[0], w[1]) * delta * float(clouds.get("time_scale", 6.0))
 	_wind = Vector2(fposmod(_wind.x, 207000.0), fposmod(_wind.y, 207000.0))
-	var h := _dial("clouds", "height", 2600.0)
+	var h := float(clouds.get("height", 2600.0))
 	# The sun lights the clouds till it's well under their horizon; then the moon.
 	var sun_w := smoothstep(-0.12, -0.04, sun_dir.y)
 	# (lit as at a third of its height: the low sun's gold on the clouds, which a judge missed)
-	var lit_sun := model.light_at(sun_dir, h * 0.3) * _dial("light", "sun_energy", 1.6) * 0.75
+	var lit_sun := _air(&"cloud_sun", sun_dir, h * 0.3) * float(lights.get("sun_energy", 1.6)) * 0.75
 	var mc := _dc.config.moon_color
-	var lit_moon := model.light_at(moon_dir, h) * Vector3(mc.r, mc.g, mc.b) * _dial("light", "moon_energy", 0.45) * bright * 0.5 \
+	var lit_moon := _air(&"cloud_moon", moon_dir, h) * Vector3(mc.r, mc.g, mc.b) * float(lights.get("moon_energy", 0.45)) * bright * 0.5 \
 			* smoothstep(-0.02, 0.05, moon_dir.y)
 	var light_dir := sun_dir if sun_w > 0.5 or moon_dir.y < 0.0 else moon_dir
 	var light := lit_sun * sun_w + lit_moon * (1.0 - sun_w) * (1.0 - gloom * 0.85)
-	var ground := model.light_at(sun_dir) * maxf(sun_dir.y, 0.0) * 0.12 + Vector3.ONE * 0.002
-	_cloud_mat.set_shader_parameter(&"coverage", coverage)
+	var ground := _air(&"sun", sun_dir) * maxf(sun_dir.y, 0.0) * 0.12 + Vector3.ONE * 0.002
 	_cloud_mat.set_shader_parameter(&"wind_offset", _wind)
-	_cloud_mat.set_shader_parameter(&"light_dir", light_dir)
-	_cloud_mat.set_shader_parameter(&"light_color", light)
-	_cloud_mat.set_shader_parameter(&"sky_light", _zenith.lerp(_horizon_rad, 0.4))
-	_cloud_mat.set_shader_parameter(&"ground_light", ground)
-	_cloud_mat.set_shader_parameter(&"cell", cell)
-	_cloud_mat.set_shader_parameter(&"cell_off", cell_off)
-	_cloud_mat.set_shader_parameter(&"gloom", gloom)
-	_cloud_mat.set_shader_parameter(&"veil", murk)
+	_send_cloud(&"coverage", coverage)
+	_send_cloud(&"light_dir", light_dir)
+	_send_cloud(&"light_color", light)
+	_send_cloud(&"sky_light", _zenith.lerp(_horizon_rad, 0.4))
+	_send_cloud(&"ground_light", ground)
+	_send_cloud(&"cell", cell)
+	_send_cloud(&"cell_off", cell_off)
+	_send_cloud(&"gloom", gloom)
+	_send_cloud(&"veil", murk)
+
+
+## A cloud uniform, sent only when it's another value (#2169: all but the wind stand still with the clock).
+func _send_cloud(name: StringName, value: Variant) -> void:
+	if _cloud_sent.get(name) != value:
+		_cloud_sent[name] = value
+		_cloud_mat.set_shader_parameter(name, value)
+
+
+## What the air leaves of the light from `dir`, `height` metres up (SkyModel.light_at), kept for each `what` till
+## its light has climbed or sunk AIR_STEP (#2169: eight reads of the table a light, five lights a frame).
+func _air(what: StringName, dir: Vector3, height := 0.0) -> Vector3:
+	var kept: Array = _air_kept.get(what, [])
+	if not kept.is_empty() and absf(float(kept[0]) - dir.y) < AIR_STEP and kept[1] == height:
+		return kept[2]
+	var t := model.light_at(dir, height)
+	_air_kept[what] = [dir.y, height, t]
+	return t
 
 
 ## The sky's colour low round the horizon (four bearings, 3 degrees up) and overhead, from the
