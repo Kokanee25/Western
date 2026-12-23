@@ -1,0 +1,20 @@
+# #2127 step 4, a face alive, with the private cast (the MetaHuman who plays every man): the barkeep at saloon B's bar in the valley by lamplight, tools/characters/face_lab/life_film.txt's walk.
+@cast claude/studio-wet-eyes
+@start --size=1280x720 --fps=30 --movie=$OUT/frames/f.png --game-args=--world=valley
+time 21.5
+drink bar
+wait 3
+drink buy whiskey
+wait 6
+drink take
+wait 2
+camera 17.04 2.75 -15.25 19.15 2.79 -15.25 12
+wait 5
+drink buy whiskey
+wait 14
+camera player
+wait 1
+@stop
+@encode $OUT/frames $OUT/film.mp4 30
+@still $OUT/frames 0 $OUT/film_first.jpg
+@post 2127
