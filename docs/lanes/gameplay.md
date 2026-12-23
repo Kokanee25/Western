@@ -71,8 +71,8 @@ session; no history (`docs/status/`). Under 10 KB.
   Ctrl+T's fast clock stops at a story's start (#1985).
 - **Guns carried on the move** (#1885; `GunCarry`, `config/gun_carry.json`). **Locomotion** (#1911-#1961;
   `docs/briefs/locomotion.md`): round 4's blind A-D presets (Ctrl+6). Open: Sean picks (`round4_key.json`), film 1, a jog key.
-- **Never stuck behind a man** (#1939; `PlayerGiveWay`, `config/give_way.json`; LAYOUT "src/player"). Open: a walking
-  man isn't stopped for you; numbers PROPOSED.
+- **Never stuck behind a man** (#1939; `PlayerGiveWay`; #2212: wedged debris stepped over). Open: a walking man isn't
+  stopped for you; numbers PROPOSED.
 - **Doors** (#1883, #1995; `Doors`, `DoorLeaf`, `config/doors.json`): leaves swing, lock by hours, save; a leaf under
   45° is ajar (`Doors.ajar`). Open: keys can't be taken; saloon B's corner pair isn't a leaf.
 - **Try** (#2091, a README a folder): `fps` (`--fps-rig`), `doorkick`, `walks`, `gore`, `brawl` (#2141). Open: Sean's
