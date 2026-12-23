@@ -69,5 +69,12 @@ Pass 1, seed 1761: 2,606 tests on each. 4.7.2 (main `02b9769d`): 2,605 passed, 1
 | `test_movement::test_presets_are_light_middle_heavy` | ok | failed | a time limit in µs; fails 1 in 3 alone on both: not the engine |
 | `test_no_law_carry::test_the_night_earl_carried_to_the_doctors_and_there_in_the_morning` | failed | ok | a freed man read at `reaction.gd:398`, the same code on both: main's own bug |
 
+Pass 2, seed 4800, the fixes in (a few files ran before the fourth): 4.7.2 2,605 passed, 1 failed (the Earl test, the same line).
+4.8 2,608 passed, 0 failed (two of the trial's own new tests among them). Every test in the table that failed on 4.8 passed.
+
+#1972's own replay (the saloon stairs with Earl): the stairs' fault came up on neither. 4.7.2 failed at `reaction.gd:398` again;
+4.8 passed. That line is an old bug, fixed on main since by `a3b74608`; both engines throw on a freed man there, 4.8 just didn't
+come to it in these orders.
+
 Named in the brief: #1755's `test_a_blown_gallery_post_drops_exactly_two_bays`, #1741's `test_the_murder_with_you_sat_at_the_table`
-and the brawl's 14 tests passed on both. #1972's own replay is still to run, as are passes 2 and 3.
+and the brawl's 14 tests passed on both in both passes. Pass 3 is still to run.
