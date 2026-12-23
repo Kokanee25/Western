@@ -419,9 +419,20 @@ func held_nodes() -> int:
 ## What its mesh node draws and how it's placed, read without making the node at rest (its batch).
 func drawn_mesh() -> Mesh:
 	if _rest_data != null:
-		return _rest_data[_R_MESH]
+		var kept: Variant = _rest_data[_R_MESH]
+		return (kept as MeshRecipe).mesh() if kept is MeshRecipe else kept
 	var mi := drawn_node()
 	return mi.mesh if mi else null
+
+
+## What its mesh is made from, if it's a shared board's or shared strips' (MeshRecipe, #2209): read
+## without making the mesh a resting member in an instanced batch has let go. Null for any other mesh.
+func drawn_recipe() -> MeshRecipe:
+	if _rest_data != null:
+		var kept: Variant = _rest_data[_R_MESH]
+		return kept if kept is MeshRecipe else MeshRecipe.of(kept)
+	var mi := drawn_node()
+	return MeshRecipe.of(mi.mesh) if mi else null
 
 
 func drawn_material() -> Material:
@@ -452,7 +463,9 @@ func drawn_meta(name: StringName, default: Variant = null) -> Variant:
 ## Take its mesh and shape nodes out of the tree (the structure has it in a batch): the body keeps
 ## the shape. Only as built: child 0 its mesh, child 1 its shape. `free_nodes` (and plain nodes, as built
 ## and the member's only piece): the nodes freed, what they were kept as data (`_rest_data`).
-func rest(free_nodes := false) -> void:
+## `by_recipe` (it's drawn as instances of a unit board: Structure's `_batch_inst`): a shared board's
+## mesh isn't kept either, only what it's made from (MeshRecipe, #2209).
+func rest(free_nodes := false, by_recipe := false) -> void:
 	if resting() or get_child_count() < 2:
 		return
 	var mi := get_child(0) as MeshInstance3D
@@ -475,7 +488,9 @@ func rest(free_nodes := false) -> void:
 				metas[i * 2] = names[i]
 				metas[i * 2 + 1] = mi.get_meta(names[i])
 		var alike := [_given_name(mi), mi.visible, mi.cast_shadow, mi.layers, _given_name(cs)]
-		_rest_data = [mi.mesh, mi.material_override, mi.transform, metas, _alike.get_or_add(alike, alike), owner_id]
+		var recipe: MeshRecipe = MeshRecipe.of(mi.mesh) if by_recipe else null
+		_rest_data = [recipe if recipe != null else mi.mesh, mi.material_override, mi.transform, metas,
+				_alike.get_or_add(alike, alike), owner_id]
 		pieces = _NO_PIECES
 		mi.free()
 		cs.free()
@@ -518,15 +533,29 @@ static func _wired(n: Node) -> bool:
 	return false
 
 
+## Drawn on its own from now: its mesh node's mesh its own, not its shape's (PropKit.own_board, #1246).
+## At rest by a recipe (#2209) the shape's mesh isn't made first only to be put aside: own_board reads
+## the shape from a stand-in.
+func own_mesh() -> void:
+	if _rest_data != null:
+		_unpack(true)
+	PropKit.own_board(drawn_node())
+
+
 ## Its nodes made again from what they were (still aside: at rest), the member's piece again.
-func _unpack() -> void:
+## `to_own`: for `own_mesh` alone (a shared board's mesh may be the recipe's stand-in).
+func _unpack(to_own := false) -> void:
 	var d: Array = _rest_data
 	_rest_data = null
 	var mi := MeshInstance3D.new()
 	var alike: Array = d[_R_ALIKE]
 	if alike[0] != &"":
 		mi.name = alike[0]
-	mi.mesh = d[_R_MESH]
+	var kept: Variant = d[_R_MESH]
+	if kept is MeshRecipe:
+		mi.mesh = (kept as MeshRecipe).shape_only() if to_own else (kept as MeshRecipe).mesh()
+	else:
+		mi.mesh = kept
 	mi.material_override = d[_R_MATERIAL]
 	mi.transform = d[_R_PLACE]
 	mi.visible = alike[1]
@@ -677,8 +706,9 @@ func is_masonry() -> bool:
 ## Where it is in the world now (it may be lying in the street as rubble).
 func world_aabb() -> AABB:
 	if _rest_data != null and is_inside_tree():
-		var mesh: Mesh = _rest_data[_R_MESH]
-		return global_transform * (_rest_data[_R_PLACE] as Transform3D) * (mesh.get_aabb() if mesh else AABB())
+		var kept: Variant = _rest_data[_R_MESH]
+		var mesh_box: AABB = (kept as MeshRecipe).aabb if kept is MeshRecipe else ((kept as Mesh).get_aabb() if kept != null else AABB())
+		return global_transform * (_rest_data[_R_PLACE] as Transform3D) * mesh_box
 	if _rest_nodes != null and is_inside_tree():
 		var kept: MeshInstance3D = _rest_nodes[0]
 		return global_transform * kept.transform * kept.get_aabb()

@@ -336,3 +336,18 @@
   (`Structure.warm_now`) and rests there. Guards: `kb_per_resting_member_held`, `town_peak_held_mb` (the
   nightly). Traps: a new query that reads `hit.collider as StructureMember` must go through
   `Structure.resolve`; a new reader of every member through `get_members()` makes the building whole.
+  **A board's mesh by what it's made from** (#2209, part 2's first piece; `MeshRecipe`,
+  `src/structures/mesh_recipe.gd`): PropKit makes one mesh a board shape, the same every time, and a
+  board drawn as an instance of the unit board (`_batch_inst`) is read only by its shape. So at rest in
+  such a batch (a node's `_rest_data`, a row's objects table) it holds the shape's recipe in the mesh's
+  place: `StructureMember.drawn_recipe()` reads the shape without the mesh (`_inst_group`,
+  `_board_rows`, `world_aabb`), `drawn_mesh()` and `drawn_node()` make the mesh again (~0.3 ms a shape
+  here, counted in `MeshRecipe.made`/`made_us`; the last 64 made are held a while, for a blast's boards).
+  One recipe a shape for the whole run, the mesh held weakly by it and by PropKit: it lives while
+  something draws with it. `MemberMesh.box`'s cache holds weakly too (it kept 8,192 boxes for good), and
+  a batch keeps only what its shadow reads of its arrays (`_shadow_part`: vertices, normals, index).
+  Traps: reading `drawn_mesh()` or `drawn_node()` of a resting board makes its mesh, so read
+  `drawn_recipe()`, `drawn_material()`, `drawn_meta()` or `drawn_transform()` where they'll do (a room
+  light's look reads the material); only shared boards have a recipe (a stone's or a post's own mesh is
+  kept). `tools/town_memory_run.gd -- --stand-ins --no-run --floor` (`tools/town_floor_lib.gd`) reads
+  what the far buildings hold and strips them to what drawing and standing need: the floor.

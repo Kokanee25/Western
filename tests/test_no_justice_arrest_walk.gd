@@ -319,13 +319,19 @@ func test_the_rides_card_takes_kett_off_your_shoulder() -> void:
 	await physics_frames(3)
 	check(p.carry.take(m.kett), "you take him up")
 	await physics_frames(30)
+	# (Where you were at each leg, for a failure's words: #2208's red on CI couldn't be made here.)
+	var legs: Array[String] = [_where(m, p, "taken up")]
 	await _walk([m.hideout._shack_door(-0.8), m.hideout._shack_door(1.5)])
+	legs.append(_where(m, p, "out the door"))
 	var line_at := m.horses_near(p.global_position)
 	var near := line_at + (p.global_position - line_at).normalized() * 1.8  # (#1966: by a horse)
 	near.y = NoJusticeHideout._ground(near.x, near.z)
 	await _walk([near])
+	legs.append(_where(m, p, "by the horses"))
 	var rode := await wait_until(func() -> bool: return m.state in [&"ride", &"jail"], 60 * 40)
-	check(rode, "the ride's card (%s; %s)" % [m.state, m.result()])
+	if not rode:
+		legs.append(_where(m, p, "after the wait"))
+	check(rode, "the ride's card (%s; %s; %s)" % [m.state, legs, m.result()])
 	check(not p.carry.carrying(m.kett), "off your shoulder at the card")
 	shown.clear()
 	await wait_until(func() -> bool: return m.state == &"jail", 60 * 30)
@@ -335,6 +341,13 @@ func test_the_rides_card_takes_kett_off_your_shoulder() -> void:
 	check(not p.carry.carrying(), "not carrying him in town")
 	var kat := PlayerCarry.collar(m.kett)
 	check(NoJusticeCabin._flat(kat, p.global_position) < 6.0, "he's there with you (%.1f m)" % NoJusticeCabin._flat(kat, p.global_position))
+
+
+## Where you are and what holds you (for a failure's words): in the shack's frame, from the horses' line.
+func _where(m: NoJusticeCabin, p: Player, leg: String) -> String:
+	return "%s: you %s in the shack's frame, %.1f m from the horses, carrying him %s, on the floor %s, against [%s]" % [leg,
+			(m.shack.global_transform.affine_inverse() * p.global_position).snappedf(0.01),
+			NoJusticeCabin._flat(p.global_position, m.horses_near(p.global_position)), p.carry.carrying(m.kett), p.is_on_floor(), _against(p)]
 
 
 ## What you're pressed against (for a failure's words).

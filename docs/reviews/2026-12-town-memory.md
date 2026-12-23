@@ -89,3 +89,66 @@ Nothing a member does changed: the same code runs on the same `StructureMember` 
 4. **Room light reads rows** without making a member (art's file), for the last ticks over 1 ms.
 5. **Members as packed data while live** (part 2 of #2200): the buildings you stand among.
 6. The allocator: freed memory handed back, or the peak stays the load's.
+
+## Part 2, first piece (#2209): the floor, and a board's mesh by what it's made from
+
+**The floor, measured first** (Sean's step; `tools/town_memory_run.gd -- --world=valley --stand-ins
+--no-run --floor`, `tools/town_floor_lib.gd`): the planned town's 22 far resting buildings, 56,207
+members with their furniture, each stripped to what it needs to be drawn and solid (its batches'
+meshes, its cells, its rows, what its analysis found, the nodes that can't rest).
+
+| | MB | KB a member |
+|---|---|---|
+| The far buildings held (before this piece) | 852 | 15.5 |
+| Stripped to the floor | 425 | 7.7 |
+| Given back | 427 | against about 600 the town was over |
+
+**7.7, not 4: the far buildings alone are not enough** (about 170 MB short then). The floor's
+largest parts: furniture members that can't rest (78 MB: every kit member is listened to and carries
+its spec), what the analyses found (53), the batches' meshes (56), the cells (43), the rows' own
+dictionaries (38: `rest_metas` of a board's seed and ground for 36,000 rows, mostly the
+dictionary's own weight), lamps and dressing (33), the structures' lists (30), the support graphs
+(26), the props themselves (24).
+
+**What this piece does** (`MeshRecipe`, LAYOUT "Members only where they're needed"): a board drawn
+as an instance in its batch holds what its mesh is made from, at rest and live; a batch keeps only
+what its shadow reads of its arrays; the box meshes' cache holds weakly; a light's look reads a
+resting board's material without making its nodes (two lines of art's `room_light.gd`).
+
+| | After #2200 | Now |
+|---|---|---|
+| Today's valley, warmed at the crossroads: peak RSS | 4,050 MB (4,068 today, in turn) | 3,834 MB |
+| The same after a run through town: peak RSS | 4,072 MB (4,124 today) | 3,859 MB |
+| Every building whole (`--no-town-memory`): peak RSS | 4,135 MB | 3,971 MB |
+| The planned town (16 stand-ins): peak RSS | 4,688 MB | 4,457 MB |
+| The far buildings hold, KB a member | 15.5 | 13.1 |
+| The hotel, KB a member (static) | 14.2 whole, 9.4 to 9.8 at rest | 11.7 whole, 7.4 at rest |
+
+- **How many buildings fit:** today's ten are 259 MB under 4,096; a further building of the planned
+  sixteen costs about 39 MB with its furniture. **Six more fit, not sixteen.** The planned town is
+  361 MB over.
+- **What still stands in the way** (the far buildings' 295 MB above their floor, by the tool's
+  table): the furniture's own batch meshes kept under `PropBatch`, which draws it joined (127 MB);
+  the batches' kept arrays for the shadow (63); the furniture's resting members' own meshes (43);
+  stone flags' and posts' own meshes, a shape each (27: 3,712 of them); the furniture's members to
+  rows and cells (18); the boards a light has looked at, held as nodes a day (12); the boards'
+  shadow boxes (4). All of it comes to 295 MB against 361: **still 66 MB short with every far
+  building at its floor**, so the floor has to come down too (the rows' dictionaries packed is
+  the cheapest 35 MB) or the live members go packed.
+- **The run into town**, before and after in turn today: 8 ticks over 1 ms either way (TownMemory's
+  share 3.31 ms at worst before, 2.60 after); every member made on a tick 14.4 ms at worst before,
+  9.8 after. The dear ticks are a light's first look into a room (about 250 members made on one
+  tick) and single steps of resting (a cell put in whole). Boards' meshes made again in the run: 3,
+  1 ms in all. **Still not "never over 1 ms"**: that is the light reading rows (art's file) and a
+  cell's making split.
+- **The load:** unchanged (the analyses: 2.7 s for today's six, 8.5 to 10.5 s with the stand-ins).
+- A mesh made again costs about 0.3 ms a shape here; a hit, cut or burning board makes its own
+  mesh as before (`PropKit.own_board`), so the shape's is asked for only by a reader of
+  `drawn_mesh()` or `drawn_node()`.
+- Guards lowered to what's reached: `kb_per_member_held` 15.2 (the hotel 14.7 in the suite),
+  `kb_per_resting_member_held` 8.2, `town_peak_held_mb` 4,530.
+
+What's left, in the order it would pay: kit props rest and `PropBatch` lets go of the furniture's
+own batch meshes (188 MB of the far buildings'; `src/props/` is art's and the prop lab's); the
+kept arrays made again when a shadow is wanted (63); the rows' dictionaries packed (35); stone's
+meshes by recipe (27); then live members packed, the load's analyses, the light, the allocator.

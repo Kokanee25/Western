@@ -1017,14 +1017,15 @@ static func surface_colour(collider: Object) -> Color:
 ## from above), cached by material; else the palette's (surface_colour).
 static func drawn_albedo(collider: Object, normal: Vector3) -> Color:
 	var mi: MeshInstance3D = null
+	# (Gameplay's, #2209: a member's material read as it rests, its nodes and its mesh not made for a look.)
+	var m: Material = (collider as StructureMember).drawn_material() if collider is StructureMember else null
 	if collider is StructureMember:
-		mi = (collider as StructureMember).drawn_node()
+		mi = (collider as StructureMember).drawn_node() if m == null else null
 	elif collider is Node:
 		for c in (collider as Node).get_children():
 			if c is MeshInstance3D:
 				mi = c
 				break
-	var m: Material = null
 	if mi:
 		m = mi.material_override
 		if m == null and mi.mesh and mi.mesh.get_surface_count() > 0:
