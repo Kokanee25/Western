@@ -53,3 +53,21 @@ nothing under the trestles or on the bar. Multi-bounce AO lifts the dark corners
 found no card, one stopped on a slow upload, one done).
 
 Stills: `stills/gpu_*.jpg` (off, contact shadows, multi-bounce, both), `stills/stream_*.jpg` (streaming off, on).
+
+## The full tests, shuffled (each valley test file in its own process)
+
+Pass 1, seed 1761: 2,606 tests on each. 4.7.2 (main `02b9769d`): 2,605 passed, 1 failed. 4.8: 2,600 passed, 6 failed. Most of the
+4.8 pass ran before the four fixes below went in. A given order comes out the same each time, so this is one sample, not a rate.
+
+| Test | 4.7.2 | 4.8 | What it was |
+|---|---|---|---|
+| `test_no_justice_arrest_walk::test_out_the_shack_door_off_its_middle_with_joe_in_it` | ok | failed | a stick of the broken door jammed across the doorway; fixed, passes on 4.8 |
+| `test_no_justice_cabin::test_the_nod_and_the_arrest_to_the_jail` | ok | failed | a stick slipping from under you broke both feet; fixed, passes on 4.8 |
+| `test_no_justice_out_cold::test_the_knife_on_a_man_down_and_his_death_named` | ok | failed | Kett lies 8 cm differently, Joe's cut missed; fixed, passes on 4.8 |
+| `test_no_justice_carry_room::test_out_the_shack_door_on_the_leafs_side` | ok | failed | walked into the pocket behind the kicked door; fixed, passes on 4.8 |
+| `test_dress_tear::test_a_split_board_tears_its_baize` | ok | failed | a time limit in ms; passes 3 of 3 alone on both: not the engine |
+| `test_movement::test_presets_are_light_middle_heavy` | ok | failed | a time limit in µs; fails 1 in 3 alone on both: not the engine |
+| `test_no_law_carry::test_the_night_earl_carried_to_the_doctors_and_there_in_the_morning` | failed | ok | a freed man read at `reaction.gd:398`, the same code on both: main's own bug |
+
+Named in the brief: #1755's `test_a_blown_gallery_post_drops_exactly_two_bays`, #1741's `test_the_murder_with_you_sat_at_the_table`
+and the brawl's 14 tests passed on both. #1972's own replay is still to run, as are passes 2 and 3.
