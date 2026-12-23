@@ -44,6 +44,15 @@ events, screen text and values.
    (`CivilianBrain._guessed`); he crosses the floor and is at his stool by nine minutes past. Nothing was
    seen, so whether the fiddler's and his hands look right is still nobody's judgement.
 
+6. **The appointment was said into the murder's silence** (found by GitHub's tests, not by play: I play with
+   the murder off). At the card table, Cody's gun still out and Earl on the floor, the saloon woman told her
+   neighbour about her four dollars. And on the murder's night nothing planned ever comes, so it wasn't even
+   true. She says it only while the asking itself could start.
+7. **A card test counted a man talking to nobody.** "The table still talks over an hour" wanted 40 lines; it
+   had 47 on main because a payday man who'd run from an earlier test's shot was still out in the street,
+   saying card lines to no one. With him back at his table it read 38 (nobody hears the same words twice a
+   day). The test asks its own question now: lines in most of the hour's ten-minute windows.
+
 ## What was dull
 
 - **The street at dusk on a payday.** I walked it for an hour and ten minutes of the town's time, the store,

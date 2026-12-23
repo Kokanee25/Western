@@ -265,6 +265,10 @@ func _foretell_step() -> void:
 	if f.is_empty() or not running.is_empty() or _t < _foretell_next:
 		return
 	_foretell_next = _t + _n("try_s", 5.0, f)
+	# Only while the asking itself could start (#2206: she said it into the murder's silence, Cody's gun
+	# still out; and on the murder's night nothing planned comes, so it would not have been true).
+	if not _free_to_start() or (folk.room != null and folk.room.since_trouble < _n("quiet_s", 20.0)):
+		return
 	var h := folk.hour()
 	for x: Dictionary in due:
 		var w: Array = x.get("with", [])

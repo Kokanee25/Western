@@ -314,6 +314,13 @@ func test_the_one_owed_says_beforehand_when_she_means_to_ask() -> void:
 	_run(hp, 8.0)
 	check(_said("happen.debt.means").is_empty(), "not with the man himself in hearing")
 	t._token(&"section_hand").position = her + Vector3(8.0, 0.0, 0.0)
+	# A scene has the town (the murder at the card table: the room is silent till the barman): not a word.
+	var scene := SceneHold.new()
+	SceneHold.live.append(scene)
+	_run(hp, 8.0)
+	SceneHold.live.erase(scene)
+	scene.free()
+	check(_said("happen.debt.means").is_empty(), "nothing while a scene has the town: %s" % [_said("happen.debt.means")])
 	_run(hp, 8.0)
 	var said := _said("happen.debt.means")
 	check_eq(said.size(), 1, "she says it once: %s" % [said])
