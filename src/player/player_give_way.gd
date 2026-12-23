@@ -295,6 +295,7 @@ func _gap_spot(way: Vector3, skip := 0.0) -> Array[Vector3]:
 	var side := Vector3(-way.z, 0.0, way.x)
 	var most := _n("gap_m", 0.75)
 	var back_m := GAP_BACK_STEP_M
+	var further: Array = []  # [back_m, side]: clear all the way to `gap_m` with no way on found
 	while back_m <= GAP_BACK_MOST_M + 0.01:
 		var back := -way * back_m
 		if not _through(player.global_transform, back):
@@ -313,7 +314,20 @@ func _gap_spot(way: Vector3, skip := 0.0) -> Array[Vector3]:
 					_gap_sgn = sgn
 					return [xf.origin, xf.origin + off] as Array[Vector3]
 			at += GAP_STEP_M
+		for sgn: float in [1.0, -1.0]:
+			if open[sgn]:
+				further.append([back_m, sgn])
 		back_m += GAP_BACK_STEP_M
+	# None within `gap_m`: one step further, where the side was clear all that way (#2208: wedged in the pocket on
+	# the hinge side of the shack's kicked front leaf, 0.9 m aside is the door's middle and the leaf's pull is in
+	# the sweep's way there; the way on starts at 1.05 m. In one order of the physics' bodies you came to rest a
+	# hand nearer the leaf and found it at 0.9; in another, there, and found none).
+	for e: Array in further:
+		var xf := player.global_transform.translated(-way * float(e[0]))
+		var off := side * float(e[1]) * (most + GAP_STEP_M)
+		if _through(xf, off) and _through(xf.translated(off), way * (float(e[0]) + GAP_ON_M)):
+			_gap_sgn = e[1]
+			return [xf.origin, xf.origin + off] as Array[Vector3]
 	return []
 
 
