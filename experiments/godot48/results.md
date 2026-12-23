@@ -1,6 +1,6 @@
 # Godot 4.8 trial (#1761): the measurements
 
-4.7.2 (main `02b9769d`) against 4.8 stable, the same machine (4 cores, no GPU), 2026-12-22. The tests' outcomes go on the issue.
+4.7.2 (main `02b9769d`) against 4.8 stable, the same machine (4 cores, no GPU), 2026-12-22. The table is on the issue.
 
 ## Headless, `perf_bench.gd` (ms, best of three runs each, the engines in turn; 4.7.2 → 4.8)
 
@@ -77,4 +77,7 @@ Pass 2, seed 4800, the fixes in (a few files ran before the fourth): 4.7.2 2,605
 come to it in these orders.
 
 Named in the brief: #1755's `test_a_blown_gallery_post_drops_exactly_two_bays`, #1741's `test_the_murder_with_you_sat_at_the_table`
-and the brawl's 14 tests passed on both in both passes. Pass 3 is still to run.
+and the brawl's 14 tests passed on both in all three passes.
+
+Pass 3, seed 20261, all four fixes in: 4.7.2 2,605 passed, 1 failed (the Earl test, the same line). 4.8 2,609 passed, 0 failed
+(three of the trial's own new tests among them). Over the same files 4.8 took 98,638 s to 4.7.2's 104,988 s, about 6% less.
