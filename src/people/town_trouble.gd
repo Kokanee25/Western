@@ -769,6 +769,9 @@ func options(p: Node3D) -> Array:
 		return ["enough"]
 	if String(h.escalated) != "":
 		return ["easy", "get_out"]
+	# A quarrel over a debt he could pay out of his own pocket (#2206): "Pay the man." first, told once already or not.
+	if h.kind == "dispute" and hp.money.debtor_of(StringName(h.a), StringName(h.b)) != &"":
+		return ["pay_up", "get_out"] if bool(h.stayed) else ["pay_up", "break_it_up"]
 	if bool(h.stayed):
 		return ["get_out", "enough"]
 	match String(h.kind):
@@ -834,6 +837,11 @@ func word(p: Node3D, line: String, threat := false) -> Dictionary:
 	if h.is_empty():
 		return {}
 	var pid := man_of(h, p)
+	var pays: bool = line == "pay_up" and String(h.kind) == "dispute"
+	if pays:  # (said to the man who owes, wherever he stands)
+		pid = hp.money.debtor_of(StringName(h.a), StringName(h.b))
+		if pid == &"":
+			return {}
 	var m := folk.folk_man(pid)
 	if m == null:
 		return {}
@@ -844,6 +852,9 @@ func word(p: Node3D, line: String, threat := false) -> Dictionary:
 	h["words"] = int(h.get("words", 0)) + 1
 	var out := {"line": line, "to": String(pid), "answer": ans, "how": ""}
 	hp.log.append(["word", line, String(pid), ans, threat])
+	if pays and ans in ["backs_off", "mouths_goes"]:
+		out["paid"] = _pays(h, pid, p, ans == "mouths_goes")
+		return out
 	match ans:
 		"backs_off":
 			hp._say(pid, "happen.word.backs_off", &"", {}, true)
@@ -861,6 +872,43 @@ func word(p: Node3D, line: String, threat := false) -> Dictionary:
 		"escalates":
 			out.how = escalate(h, pid, p)
 	return out
+
+
+## Told to pay (#2206): he pays what he owes as far as his pocket goes (`sour`: with a word to go with it), and
+## the quarrel's over; with nothing on him he says so, and it's settled all the same. The man paid thanks the
+## deputy (regard `got_his_money`, his alone; the man who paid `made_to_pay`); the town hears who paid whom. Returns the cents paid.
+func _pays(h: Dictionary, owes: StringName, p: Node3D, sour: bool) -> int:
+	var to := StringName(h.b) if owes == StringName(h.a) else StringName(h.a)
+	var due := hp.money.debt(owes, to)
+	var n := hp.money.settle(owes, to)
+	var sum := {"sum": TownMoney.words(n if n > 0 else due)}
+	if n <= 0:
+		hp._say(owes, "happen.debt.broke", to, sum, true)
+		_end(h, "settled", p, "quick")
+		return 0
+	hp._say(owes, "happen.debt.pays.part" if n < due else ("happen.debt.pays.sour" if sour else "happen.debt.pays"), to, sum, true)
+	var mt := folk.folk_man(to)
+	var mo := folk.folk_man(owes)
+	hp._later.append([2.2, func() -> void:
+		if is_instance_valid(p):
+			hp._say(to, "happen.debt.thanks" if n >= due else "happen.debt.thanks.part", owes, sum, true, p)])
+	if folk.regard != null:
+		if mt != null:
+			folk.regard.saw_harlan("got_his_money", h.at, p, mt, [], true)
+		if mo != null:
+			folk.regard.saw_harlan("made_to_pay", h.at, p, mo, [], true)
+	hp.running.erase(h)
+	for pid: StringName in [StringName(h.a), StringName(h.b)]:
+		if folk.state.get(pid) == &"called":
+			folk.state[pid] = &"in"
+			folk._due[pid] = true
+	if folk.news != null and mt != null and mo != null:
+		folk.news.happen(&"paid_up", mo, mt, h.at, TownMoney.words(n), [mo, mt], [mo, mt], p)
+	grudge(owes, to)
+	hp.history.append({"day": folk.town_day(), "h": snappedf(folk.hour(), 0.01), "kind": "dispute", "end": "paid", "by": "quick",
+			"who": String(owes), "whom": String(to), "over": String(h.over), "harlan": true, "cents": n})
+	hp.log.append(["dispute_end", "paid", "quick", String(owes), String(to), n])
+	return n
 
 
 ## He escalates at Harlan: a hand to his gun (he carries one, nerve over `gun_nerve`), a swing (hot or drunk), else a
@@ -883,7 +931,10 @@ func escalate(h: Dictionary, pid: StringName, p: Node3D) -> String:
 	if h.kind == "dispute":
 		var c := {"a": h.a, "b": h.b, "over": h.over}
 		hp._end_dispute(h, "words", null)
-		if how != "gun" and hp.is_free(StringName(c.a)) and hp.is_free(StringName(c.b)):
+		# (Never a fist fight with a woman, #2206: the section hand squared up to the saloon woman over his four
+		# dollars. He's turned on the deputy; the quarrel's over.)
+		if how != "gun" and hp.is_free(StringName(c.a)) and hp.is_free(StringName(c.b)) \
+				and not is_woman(StringName(c.a)) and not is_woman(StringName(c.b)):
 			start_fight(c)
 	hp.log.append(["escalates", how, String(pid)])
 	return how

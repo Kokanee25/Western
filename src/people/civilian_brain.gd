@@ -288,11 +288,11 @@ func say(kind: StringName) -> void:
 
 ## A line of his own (a runner's news, FetchHelp: made from what he sensed), said now if he can speak.
 ## `opts`: Speech.say's (its tier, the line's key).
-func say_line(text: String, opts: Dictionary = {}) -> void:
+func say_line(text: String, opts: Dictionary = {}) -> bool:
 	if text == "" or not body.physiology.is_conscious() or not body.physiology.can_speak() or _hush > 0.0:
-		return
+		return false
 	_since_said = 0.0
-	Speech.say(body, text, opts)
+	return Speech.say(body, text, opts)
 
 
 ## May he say anything now (awake, able, not hushed by a scene)?
@@ -1301,14 +1301,16 @@ func _bit_step(delta: float) -> void:
 		_attend(bit.point)  # (#1495: his eyes on the hole first, then on the man he's telling)
 	elif lk != null and is_instance_valid(lk):
 		_attend((lk as Node3D).global_position + Vector3.UP * 1.55)
-	if bit.has("say") and not bit.get("said", false) and t >= float(bit.get("say_at", 0.0)):
-		bit["said"] = true
+	if bit.has("say") and not bit.get("say_tried", false) and t >= float(bit.get("say_at", 0.0)):
+		bit["say_tried"] = true
 		var o := {"key": String(bit.get("line", ""))}
 		# (Validity before `is`: the man looked at can be freed under the bit, taken off the street
 		# or in by the undertaker, and `is` on a freed instance is a script error, #2080.)
 		if lk != null and is_instance_valid(lk) and lk is Node:
 			o["to"] = lk  # (the man he looks at is the man it's said to: room.answer, room.heckle, #2075)
-		say_line(String(bit.say), o)
+		# (`said` only if Speech let it out, #2206: the room's log had the miner hailing a man come in while his
+		# own talk with the barkeep still held the floor; the line was shed and the log said he'd said it.)
+		bit["said"] = say_line(String(bit.say), o)
 	if bit.has("mark") and not bit.get("marked", false) and t >= float(bit.get("mark_t", 0.0)):
 		bit["marked"] = true
 		(bit.mark as Callable).call()

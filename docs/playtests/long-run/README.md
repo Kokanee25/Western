@@ -23,3 +23,4 @@ thing looks like is said only where a drawn run or a clip was made, and each ent
 | 2, 3 | Sat 24 June (payday) | The fight you start: a thief arrested and lost, a man laid out and the doctor fetched; then the same with the house answering (warned, told out, shoved to the door) | `evening-02.md` |
 | 4 | Sat 24 June (payday) | Asked for help: the barkeep and a drunk who won't go, twice (refused by accident; walked to the jail) | `evening-04.md` |
 | 5 | Sat 24 June (payday) | The brawl: thirty fights by a harness, measured; a fight now ends, the counter lands, a haymaker can be read | `brawl.md` |
+| 6 | Sat 24 June (payday) | Payday: nine more men at the tables, their talk, wages, a debt asked for and "Pay the man." | `evening-06.md` |

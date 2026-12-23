@@ -15632,6 +15632,162 @@
      ],
      "added": "2026-11-27 (#1293)",
      "takes": []
+    },
+    {
+     "id": "heard.by_payday.1",
+     "ex": "heard.by_payday",
+     "speaker": "barkeep",
+     "who": "barkeep",
+     "to": "joiner",
+     "place": "saloon.bar",
+     "trigger": "Overheard: to Abner Lusk",
+     "when": "19:30 to 22:15, a payday",
+     "if": {
+      "on": "heard",
+      "hour": [
+       19.5,
+       22.25
+      ],
+      "day": "payday"
+     },
+     "condition": "",
+     "delivery": "dry",
+     "words": [
+      {
+       "text": "That shelf's a quarter inch off the level, Lusk.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.by_payday.2",
+     "ex": "heard.by_payday",
+     "speaker": "townsman",
+     "who": "joiner",
+     "to": "barkeep",
+     "place": "saloon.bar",
+     "trigger": "Overheard: to None",
+     "when": "19:30 to 22:15, a payday",
+     "condition": "",
+     "delivery": "flat",
+     "words": [
+      {
+       "text": "You wanted it by payday and at that figure. You had both.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.by_payday.3",
+     "ex": "heard.by_payday",
+     "speaker": "barkeep",
+     "who": "barkeep",
+     "to": "joiner",
+     "place": "saloon.bar",
+     "trigger": "Overheard: to Abner Lusk",
+     "when": "19:30 to 22:15, a payday",
+     "condition": "",
+     "delivery": "flat",
+     "words": [
+      {
+       "text": "I wanted it level.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.by_payday.4",
+     "ex": "heard.by_payday",
+     "speaker": "townsman",
+     "who": "joiner",
+     "to": "barkeep",
+     "place": "saloon.bar",
+     "trigger": "Overheard: to None",
+     "when": "19:30 to 22:15, a payday",
+     "condition": "",
+     "delivery": "dry",
+     "words": [
+      {
+       "text": "That's a third thing.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.nailed.1",
+     "ex": "heard.nailed",
+     "speaker": "townsman",
+     "who": "joiner",
+     "to": "barkeep",
+     "place": "saloon.bar",
+     "trigger": "Overheard: to None",
+     "when": "19:30 to 22:15, a payday",
+     "if": {
+      "on": "heard",
+      "hour": [
+       19.5,
+       22.25
+      ],
+      "day": "payday"
+     },
+     "condition": "",
+     "delivery": "sore",
+     "words": [
+      {
+       "text": "Colby ran his thumb down my door frame. Said 'nailed', like another man'd say 'drunk'.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.nailed.2",
+     "ex": "heard.nailed",
+     "speaker": "barkeep",
+     "who": "barkeep",
+     "to": "joiner",
+     "place": "saloon.bar",
+     "trigger": "Overheard: to Abner Lusk",
+     "when": "19:30 to 22:15, a payday",
+     "condition": "",
+     "delivery": "dry",
+     "words": [
+      {
+       "text": "Is it nailed?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.nailed.3",
+     "ex": "heard.nailed",
+     "speaker": "townsman",
+     "who": "joiner",
+     "to": "barkeep",
+     "place": "saloon.bar",
+     "trigger": "Overheard: to None",
+     "when": "19:30 to 22:15, a payday",
+     "condition": "",
+     "delivery": "proud",
+     "words": [
+      {
+       "text": "It's nailed and it's standing. That's more than a box has to do.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
     }
    ]
   },
@@ -17686,6 +17842,1082 @@
      ],
      "story": true,
      "added": "2026-11-27 (#1293)",
+     "takes": []
+    },
+    {
+     "id": "heard.candle.1",
+     "ex": "heard.candle",
+     "speaker": "townsman",
+     "who": "night_miner",
+     "to": "section_hand",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Dell Purdy",
+     "when": "19:00 to 24:00, a payday",
+     "if": {
+      "on": "heard",
+      "hour": [
+       19.0,
+       24.0
+      ],
+      "day": "payday"
+     },
+     "condition": "",
+     "delivery": "sore",
+     "words": [
+      {
+       "text": "Docked a shift for a candle. One candle, and it burned down doing the Company's work.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.candle.2",
+     "ex": "heard.candle",
+     "speaker": "townsman",
+     "who": "section_hand",
+     "to": "night_miner",
+     "place": "saloon.table",
+     "trigger": "Overheard: to William John Tregear",
+     "when": "19:00 to 24:00, a payday",
+     "condition": "",
+     "delivery": "flat",
+     "words": [
+      {
+       "text": "What's a shift come to?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.candle.3",
+     "ex": "heard.candle",
+     "speaker": "townsman",
+     "who": "night_miner",
+     "to": "section_hand",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Dell Purdy",
+     "when": "19:00 to 24:00, a payday",
+     "condition": "",
+     "delivery": "sore",
+     "words": [
+      {
+       "text": "Three dollars. I could've lit the whole level for it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.candle.4",
+     "ex": "heard.candle",
+     "speaker": "townsman",
+     "who": "section_hand",
+     "to": "night_miner",
+     "place": "saloon.table",
+     "trigger": "Overheard: to William John Tregear",
+     "when": "19:00 to 24:00, a payday",
+     "condition": "",
+     "delivery": "sly",
+     "words": [
+      {
+       "text": "Tell him so.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.candle.5",
+     "ex": "heard.candle",
+     "speaker": "townsman",
+     "who": "night_miner",
+     "to": "section_hand",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Dell Purdy",
+     "when": "19:00 to 24:00, a payday",
+     "condition": "",
+     "delivery": "dry",
+     "words": [
+      {
+       "text": "I told'n. He cut a notch in his stick.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.fifteen.1",
+     "ex": "heard.fifteen",
+     "speaker": "townsman",
+     "who": "section_hand",
+     "to": "night_miner",
+     "place": "saloon.table",
+     "trigger": "Overheard: to William John Tregear",
+     "when": "19:00 to 24:00, a payday",
+     "if": {
+      "on": "heard",
+      "hour": [
+       19.0,
+       24.0
+      ],
+      "day": "payday"
+     },
+     "condition": "",
+     "delivery": "sly",
+     "words": [
+      {
+       "text": "What'd they hand you?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.fifteen.2",
+     "ex": "heard.fifteen",
+     "speaker": "townsman",
+     "who": "night_miner",
+     "to": "section_hand",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Dell Purdy",
+     "when": "19:00 to 24:00, a payday",
+     "condition": "",
+     "delivery": "dry",
+     "words": [
+      {
+       "text": "Fifteen. Less the candle.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.fifteen.3",
+     "ex": "heard.fifteen",
+     "speaker": "townsman",
+     "who": "section_hand",
+     "to": "night_miner",
+     "place": "saloon.table",
+     "trigger": "Overheard: to William John Tregear",
+     "when": "19:00 to 24:00, a payday",
+     "condition": "",
+     "delivery": "grumbling",
+     "words": [
+      {
+       "text": "Seven and a half, me. And the Company calls it wages.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.fifteen.4",
+     "ex": "heard.fifteen",
+     "speaker": "townsman",
+     "who": "night_miner",
+     "to": "section_hand",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Dell Purdy",
+     "when": "19:00 to 24:00, a payday",
+     "condition": "",
+     "delivery": "warm",
+     "words": [
+      {
+       "text": "Thee wants to come underground.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.fifteen.5",
+     "ex": "heard.fifteen",
+     "speaker": "townsman",
+     "who": "section_hand",
+     "to": "night_miner",
+     "place": "saloon.table",
+     "trigger": "Overheard: to William John Tregear",
+     "when": "19:00 to 24:00, a payday",
+     "condition": "",
+     "delivery": "flat",
+     "words": [
+      {
+       "text": "I want to see the sun when I'm robbed.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.eighty_acres.1",
+     "ex": "heard.eighty_acres",
+     "speaker": "townsman",
+     "who": "section_hand",
+     "to": "gallegos_son",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Eusebio Gallegos",
+     "when": "19:00 to 00:30, a payday",
+     "if": {
+      "on": "heard",
+      "hour": [
+       19.0,
+       24.5
+      ],
+      "day": "payday"
+     },
+     "condition": "",
+     "delivery": "slow",
+     "words": [
+      {
+       "text": "Eighty acres, rented. Corn the first year, and hogs to follow the corn.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.eighty_acres.2",
+     "ex": "heard.eighty_acres",
+     "speaker": "townsman",
+     "who": "gallegos_son",
+     "to": "section_hand",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Dell Purdy",
+     "when": "19:00 to 00:30, a payday",
+     "condition": "",
+     "delivery": "mild",
+     "words": [
+      {
+       "text": "You have the eighty?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.eighty_acres.3",
+     "ex": "heard.eighty_acres",
+     "speaker": "townsman",
+     "who": "section_hand",
+     "to": "gallegos_son",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Eusebio Gallegos",
+     "when": "19:00 to 00:30, a payday",
+     "condition": "",
+     "delivery": "slow",
+     "words": [
+      {
+       "text": "I got the name of the man who has it. A team first. I ain't got the team.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.eighty_acres.4",
+     "ex": "heard.eighty_acres",
+     "speaker": "townsman",
+     "who": "gallegos_son",
+     "to": "section_hand",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Dell Purdy",
+     "when": "19:00 to 00:30, a payday",
+     "condition": "",
+     "delivery": "dry",
+     "words": [
+      {
+       "text": "My father has a team. He would not rent it for corn.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.link_and_pin.1",
+     "ex": "heard.link_and_pin",
+     "speaker": "townsman",
+     "who": "gallegos_son",
+     "to": "night_miner",
+     "place": "saloon.table",
+     "trigger": "Overheard: to William John Tregear",
+     "when": "20:00 to 23:00, a payday",
+     "if": {
+      "on": "heard",
+      "hour": [
+       20.0,
+       23.0
+      ],
+      "day": "payday"
+     },
+     "condition": "",
+     "delivery": "proud",
+     "words": [
+      {
+       "text": "Link and pin. You drop the pin when the cars come together. I have watched it a hundred times.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.link_and_pin.2",
+     "ex": "heard.link_and_pin",
+     "speaker": "townsman",
+     "who": "night_miner",
+     "to": "gallegos_son",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Eusebio Gallegos",
+     "when": "20:00 to 23:00, a payday",
+     "condition": "",
+     "delivery": "dry",
+     "words": [
+      {
+       "text": "And how many fingers have they, the men thee watched?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.link_and_pin.3",
+     "ex": "heard.link_and_pin",
+     "speaker": "townsman",
+     "who": "gallegos_son",
+     "to": "night_miner",
+     "place": "saloon.table",
+     "trigger": "Overheard: to William John Tregear",
+     "when": "20:00 to 23:00, a payday",
+     "condition": "",
+     "delivery": "flat",
+     "words": [
+      {
+       "text": "Eight. Nine. They are paid forty-five dollars.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.link_and_pin.4",
+     "ex": "heard.link_and_pin",
+     "speaker": "townsman",
+     "who": "night_miner",
+     "to": "gallegos_son",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Eusebio Gallegos",
+     "when": "20:00 to 23:00, a payday",
+     "condition": "",
+     "delivery": "warm",
+     "words": [
+      {
+       "text": "I'd go down a wet shaft sooner. A shaft don't come at 'ee backwards.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.store_shirt.1",
+     "ex": "heard.store_shirt",
+     "speaker": "townsman",
+     "who": "section_hand",
+     "to": "gallegos_son",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Eusebio Gallegos",
+     "when": "20:00 to 23:00, a payday",
+     "if": {
+      "on": "heard",
+      "hour": [
+       20.0,
+       23.0
+      ],
+      "day": "payday"
+     },
+     "condition": "",
+     "delivery": "loud",
+     "words": [
+      {
+       "text": "That's a store shirt. That's a two-dollar shirt.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.store_shirt.2",
+     "ex": "heard.store_shirt",
+     "speaker": "townsman",
+     "who": "gallegos_son",
+     "to": "section_hand",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Dell Purdy",
+     "when": "20:00 to 23:00, a payday",
+     "condition": "",
+     "delivery": "flat",
+     "words": [
+      {
+       "text": "It is a shirt.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.store_shirt.3",
+     "ex": "heard.store_shirt",
+     "speaker": "townsman",
+     "who": "section_hand",
+     "to": "gallegos_son",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Eusebio Gallegos",
+     "when": "20:00 to 23:00, a payday",
+     "condition": "",
+     "delivery": "sly",
+     "words": [
+      {
+       "text": "Sheep don't pay for that. Who's paying you, Sebio?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.store_shirt.4",
+     "ex": "heard.store_shirt",
+     "speaker": "townsman",
+     "who": "gallegos_son",
+     "to": "section_hand",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Dell Purdy",
+     "when": "20:00 to 23:00, a payday",
+     "condition": "",
+     "delivery": "cold",
+     "words": [
+      {
+       "text": "A man who does not ask what I buy.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.hundred_eighteen.1",
+     "ex": "heard.hundred_eighteen",
+     "speaker": "townsman",
+     "who": "wagonwright",
+     "to": "shift_boss",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Thomas Garrow",
+     "when": "19:30 to 22:45, a payday",
+     "if": {
+      "on": "heard",
+      "hour": [
+       19.5,
+       22.75
+      ],
+      "day": "payday"
+     },
+     "condition": "",
+     "delivery": "mild",
+     "words": [
+      {
+       "text": "Well. A hundred and eighteen dollars, Mr. Garrow. Seven months.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.hundred_eighteen.2",
+     "ex": "heard.hundred_eighteen",
+     "speaker": "townsman",
+     "who": "shift_boss",
+     "to": "wagonwright",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Jonas Pratt",
+     "when": "19:30 to 22:45, a payday",
+     "condition": "",
+     "delivery": "flat",
+     "words": [
+      {
+       "text": "Next month. The office has the account.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.hundred_eighteen.3",
+     "ex": "heard.hundred_eighteen",
+     "speaker": "townsman",
+     "who": "wagonwright",
+     "to": "shift_boss",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Thomas Garrow",
+     "when": "19:30 to 22:45, a payday",
+     "condition": "",
+     "delivery": "mild",
+     "words": [
+      {
+       "text": "The office had it in the spring.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.hundred_eighteen.4",
+     "ex": "heard.hundred_eighteen",
+     "speaker": "townsman",
+     "who": "shift_boss",
+     "to": "wagonwright",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Jonas Pratt",
+     "when": "19:30 to 22:45, a payday",
+     "condition": "",
+     "delivery": "cold",
+     "words": [
+      {
+       "text": "Then it knows the figure.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.bad_hand.1",
+     "ex": "heard.bad_hand",
+     "speaker": "townsman",
+     "who": "wagonwright",
+     "to": "swede",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Nils Lindqvist",
+     "when": "19:45 to 22:45, a payday",
+     "if": {
+      "on": "heard",
+      "hour": [
+       19.75,
+       22.75
+      ],
+      "day": "payday"
+     },
+     "condition": "",
+     "delivery": "mild",
+     "words": [
+      {
+       "text": "How's the hand, Swede?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.bad_hand.2",
+     "ex": "heard.bad_hand",
+     "speaker": "townsman",
+     "who": "swede",
+     "to": "wagonwright",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Jonas Pratt",
+     "when": "19:45 to 22:45, a payday",
+     "condition": "",
+     "delivery": "slow",
+     "words": [
+      {
+       "text": "Is better. Look, I can shut him so far. Last week not so far.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.bad_hand.3",
+     "ex": "heard.bad_hand",
+     "speaker": "townsman",
+     "who": "wagonwright",
+     "to": "swede",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Nils Lindqvist",
+     "when": "19:45 to 22:45, a payday",
+     "condition": "",
+     "delivery": "mild",
+     "words": [
+      {
+       "text": "A horse, was it?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.bad_hand.4",
+     "ex": "heard.bad_hand",
+     "speaker": "townsman",
+     "who": "swede",
+     "to": "wagonwright",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Jonas Pratt",
+     "when": "19:45 to 22:45, a payday",
+     "condition": "",
+     "delivery": "low",
+     "words": [
+      {
+       "text": "A horse. He step on it. ... Ja, a horse.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.fourteen_to_file.1",
+     "ex": "heard.fourteen_to_file",
+     "speaker": "townsman",
+     "who": "bank_clerk",
+     "to": "swede",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Nils Lindqvist",
+     "when": "20:15 to 22:00, a payday",
+     "if": {
+      "on": "heard",
+      "hour": [
+       20.25,
+       22.0
+      ],
+      "day": "payday"
+     },
+     "condition": "",
+     "delivery": "precise",
+     "words": [
+      {
+       "text": "A hundred and sixty acres costs fourteen dollars to file, Mr. Lindqvist. The land itself is free.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.fourteen_to_file.2",
+     "ex": "heard.fourteen_to_file",
+     "speaker": "townsman",
+     "who": "swede",
+     "to": "bank_clerk",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Edwin Lathrop",
+     "when": "20:15 to 22:00, a payday",
+     "condition": "",
+     "delivery": "slow",
+     "words": [
+      {
+       "text": "Free. And the plough? And the ox?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.fourteen_to_file.3",
+     "ex": "heard.fourteen_to_file",
+     "speaker": "townsman",
+     "who": "bank_clerk",
+     "to": "swede",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Nils Lindqvist",
+     "when": "20:15 to 22:00, a payday",
+     "condition": "",
+     "delivery": "worried",
+     "words": [
+      {
+       "text": "Those are, I'm afraid, not free.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.fourteen_to_file.4",
+     "ex": "heard.fourteen_to_file",
+     "speaker": "townsman",
+     "who": "swede",
+     "to": "bank_clerk",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Edwin Lathrop",
+     "when": "20:15 to 22:00, a payday",
+     "condition": "",
+     "delivery": "dry",
+     "words": [
+      {
+       "text": "So. I dig some more.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.wrong_way.1",
+     "ex": "heard.wrong_way",
+     "speaker": "townsman",
+     "who": "wagonwright",
+     "to": "bank_clerk",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Edwin Lathrop",
+     "when": "20:15 to 22:00, a payday",
+     "if": {
+      "on": "heard",
+      "hour": [
+       20.25,
+       22.0
+      ],
+      "day": "payday"
+     },
+     "condition": "",
+     "delivery": "flat",
+     "words": [
+      {
+       "text": "Lathrop. You were at my gate Sunday.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.wrong_way.2",
+     "ex": "heard.wrong_way",
+     "speaker": "townsman",
+     "who": "bank_clerk",
+     "to": "wagonwright",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Jonas Pratt",
+     "when": "20:15 to 22:00, a payday",
+     "condition": "",
+     "delivery": "worried",
+     "words": [
+      {
+       "text": "I was passing, Mr. Pratt. On the way to the creek.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.wrong_way.3",
+     "ex": "heard.wrong_way",
+     "speaker": "townsman",
+     "who": "wagonwright",
+     "to": "bank_clerk",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Edwin Lathrop",
+     "when": "20:15 to 22:00, a payday",
+     "condition": "",
+     "delivery": "flat",
+     "words": [
+      {
+       "text": "The creek's the other way.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.wrong_way.4",
+     "ex": "heard.wrong_way",
+     "speaker": "townsman",
+     "who": "bank_clerk",
+     "to": "wagonwright",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Jonas Pratt",
+     "when": "20:15 to 22:00, a payday",
+     "condition": "",
+     "delivery": "low",
+     "words": [
+      {
+       "text": "Yes, sir. I found that out.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.till_he_asked.1",
+     "ex": "heard.till_he_asked",
+     "speaker": "townsman",
+     "who": "shift_boss",
+     "to": "hardware",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Marcus Dunham",
+     "when": "19:15 to 22:30, a payday",
+     "if": {
+      "on": "heard",
+      "hour": [
+       19.25,
+       22.5
+      ],
+      "day": "payday"
+     },
+     "condition": "",
+     "delivery": "grumbling",
+     "words": [
+      {
+       "text": "Forty men, and not one of them sick till the doctor asked.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.till_he_asked.2",
+     "ex": "heard.till_he_asked",
+     "speaker": "townsman",
+     "who": "hardware",
+     "to": "shift_boss",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Thomas Garrow",
+     "when": "19:15 to 22:30, a payday",
+     "condition": "",
+     "delivery": "mild",
+     "words": [
+      {
+       "text": "What did he ask them?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.till_he_asked.3",
+     "ex": "heard.till_he_asked",
+     "speaker": "townsman",
+     "who": "shift_boss",
+     "to": "hardware",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Marcus Dunham",
+     "when": "19:15 to 22:30, a payday",
+     "condition": "",
+     "delivery": "grumbling",
+     "words": [
+      {
+       "text": "Whether the dust troubled them. Now it troubles them all.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.till_he_asked.4",
+     "ex": "heard.till_he_asked",
+     "speaker": "townsman",
+     "who": "hardware",
+     "to": "shift_boss",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Thomas Garrow",
+     "when": "19:15 to 22:30, a payday",
+     "condition": "",
+     "delivery": "dry",
+     "words": [
+      {
+       "text": "I'd not have asked.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.forty_four_forty.1",
+     "ex": "heard.forty_four_forty",
+     "speaker": "townsman",
+     "who": "hardware",
+     "to": "shift_boss",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Thomas Garrow",
+     "when": "19:15 to 22:30, a payday",
+     "if": {
+      "on": "heard",
+      "hour": [
+       19.25,
+       22.5
+      ],
+      "day": "payday"
+     },
+     "condition": "",
+     "delivery": "precise",
+     "words": [
+      {
+       "text": "Forty-four forty. I've sold more of it since spring than in the two years before.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.forty_four_forty.2",
+     "ex": "heard.forty_four_forty",
+     "speaker": "townsman",
+     "who": "shift_boss",
+     "to": "hardware",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Marcus Dunham",
+     "when": "19:15 to 22:30, a payday",
+     "condition": "",
+     "delivery": "flat",
+     "words": [
+      {
+       "text": "To whom?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.forty_four_forty.3",
+     "ex": "heard.forty_four_forty",
+     "speaker": "townsman",
+     "who": "hardware",
+     "to": "shift_boss",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Thomas Garrow",
+     "when": "19:15 to 22:30, a payday",
+     "condition": "",
+     "delivery": "dry",
+     "words": [
+      {
+       "text": "Wolves, they tell me.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.forty_four_forty.4",
+     "ex": "heard.forty_four_forty",
+     "speaker": "townsman",
+     "who": "shift_boss",
+     "to": "hardware",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Marcus Dunham",
+     "when": "19:15 to 22:30, a payday",
+     "condition": "",
+     "delivery": "dry",
+     "words": [
+      {
+       "text": "There's a deal of wolves this year, then.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.same_shelf.1",
+     "ex": "heard.same_shelf",
+     "speaker": "townsman",
+     "who": "hardware",
+     "to": "shift_boss",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Thomas Garrow",
+     "when": "19:15 to 22:30, a payday",
+     "if": {
+      "on": "heard",
+      "hour": [
+       19.25,
+       22.5
+      ],
+      "day": "payday"
+     },
+     "condition": "",
+     "delivery": "grumbling",
+     "words": [
+      {
+       "text": "Hollis sells cartridges off the same shelf as his calico. A nickel under me.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.same_shelf.2",
+     "ex": "heard.same_shelf",
+     "speaker": "townsman",
+     "who": "shift_boss",
+     "to": "hardware",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Marcus Dunham",
+     "when": "19:15 to 22:30, a payday",
+     "condition": "",
+     "delivery": "flat",
+     "words": [
+      {
+       "text": "Does he know one from another?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.same_shelf.3",
+     "ex": "heard.same_shelf",
+     "speaker": "townsman",
+     "who": "hardware",
+     "to": "shift_boss",
+     "place": "saloon.table",
+     "trigger": "Overheard: to Thomas Garrow",
+     "when": "19:15 to 22:30, a payday",
+     "condition": "",
+     "delivery": "dry",
+     "words": [
+      {
+       "text": "He knows the price of them.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
      "takes": []
     }
    ]
@@ -25480,6 +26712,362 @@
       },
       {
        "text": "You, with the badge. Is this allowed?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "happen.debt.owes.0",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2206): a dispute over a debt, stage 0, the man who owes answering the man he owes.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Not looking at him.",
+     "needs": {
+      "happening": "dispute",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 6
+      }
+     },
+     "words": [
+      {
+       "text": "You'll get it.",
+       "status": "new"
+      },
+      {
+       "text": "I know what I owe.",
+       "status": "new"
+      },
+      {
+       "text": "Not here. Not in front of the room.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "happen.debt.owes.1",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2206): a dispute over a debt, stage 1, the man who owes.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Sharp, low.",
+     "needs": {
+      "happening": "dispute",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 6
+      }
+     },
+     "words": [
+      {
+       "text": "Keep your voice down.",
+       "status": "new"
+      },
+      {
+       "text": "You'll get it when you get it.",
+       "status": "new"
+      },
+      {
+       "text": "Hound me and you'll wait the longer.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "happen.debt.owes.2",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2206): a dispute over a debt, stage 2, the man who owes.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Squared up.",
+     "needs": {
+      "happening": "dispute",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 6
+      }
+     },
+     "words": [
+      {
+       "text": "Lay a hand on me and you'll never see a cent of it.",
+       "status": "new"
+      },
+      {
+       "text": "Try it. Go on.",
+       "status": "new"
+      },
+      {
+       "text": "Shout all you like.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "happen.debt.ask",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2206): a dispute over a debt the man could pay from his own pocket; the man owed turns to the deputy, by with the badge on. To Harlan. {whom} the man who owes, {sum} the debt.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Over his shoulder, to the badge.",
+     "needs": {
+      "happening": "dispute",
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Deputy. {Whom} owes me {sum} and won't pay it. Will you tell him?",
+       "status": "new"
+      },
+      {
+       "text": "You've the badge on. It's {sum} {whom} owes me. Tell him to pay.",
+       "status": "new"
+      },
+      {
+       "text": "Deputy, a word. I'm owed {sum} by {whom}. He'll mind you.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "happen.debt.pays",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2206): told by the deputy to pay, he pays the whole of it. To the man he owed. {sum} what he hands over.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Counting it out.",
+     "needs": {
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "There's your {sum}. Count it.",
+       "status": "new"
+      },
+      {
+       "text": "Take your {sum}, then. That's all of it.",
+       "status": "new"
+      },
+      {
+       "text": "All right. That's {sum}, to the cent.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "happen.debt.pays.sour",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2206): the same, with a word to go with it.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Throwing it down.",
+     "needs": {
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "Have your {sum}, and much good may it do you.",
+       "status": "new"
+      },
+      {
+       "text": "There's the {sum}. I'd have paid it without the law stood over me.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "happen.debt.pays.part",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2206): told to pay, he pays what he has on him, less than he owes. {sum} what he hands over.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Turning his pocket out.",
+     "needs": {
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "That's {sum}. It's every cent I have on me.",
+       "status": "new"
+      },
+      {
+       "text": "I've {sum} on me and no more. Take that.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "happen.debt.broke",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2206): told to pay with nothing on him at all.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Pockets out.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "within": 20
+      }
+     },
+     "words": [
+      {
+       "text": "I've not a cent on me, Deputy. Look.",
+       "status": "new"
+      },
+      {
+       "text": "I can't pay what I haven't got. There's my pocket.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "happen.debt.thanks",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2206): paid in full, the man owed to Harlan.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Putting it away.",
+     "needs": {
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 16
+      }
+     },
+     "words": [
+      {
+       "text": "Obliged, Deputy. I'd given that up.",
+       "status": "new"
+      },
+      {
+       "text": "That's the first I've seen of it. Thank you.",
+       "status": "new"
+      },
+      {
+       "text": "Much obliged. I'll not forget it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "happen.debt.thanks.part",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2206): paid a part, the man owed to Harlan.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Counting what there is.",
+     "needs": {
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 16
+      }
+     },
+     "words": [
+      {
+       "text": "It's a start. Obliged, Deputy.",
+       "status": "new"
+      },
+      {
+       "text": "Some of it's better than none. Thank you.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.paid_up",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2206). His version: a man paid what he owed with the deputy stood over him. {over} the sum.",
+     "when": "happen paid_up",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} paid {whom} {over} {at}. The deputy stood over him till he did.",
+       "status": "new"
+      },
+      {
+       "text": "The deputy got {over} out of {who} for {whom}. {At}, it was.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.paid_up.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2206). To Harlan's face: he made the man pay.",
+     "when": "happen paid_up; to Harlan",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You made {who} pay {whom}. That wants doing oftener.",
+       "status": "new"
+      },
+      {
+       "text": "That was you, getting {whom}'s money out of {who}. Well.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.paid_up.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2206): told without the name of the man who paid.",
+     "when": "happen paid_up; who unknown",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "A man paid {whom} what he owed {at}, with the deputy stood over him.",
        "status": "new"
       }
      ],

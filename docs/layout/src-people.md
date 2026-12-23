@@ -272,6 +272,21 @@
   pestered asks the deputy herself from stage 1 (`pester.ask_m`). Asked and it came to its end with Harlan standing
   by: regard `stood_by_him`, the asker's alone. `hp._say`'s last argument is who a line is said to when that isn't
   the man it's about.
+   **Payday and the town's money** (#2206; `TownMoney` `src/people/town_money.gd`, `hp.money`, data `happen.money`,
+   `happen.payday`; `tests/test_town_money.gd`, `tests/test_payday_valley.gd`). **The payday men**: nine more of
+   docs/story/people.json's people in `people`, each a row out of town or at home on an `ordinary` day and at a chair
+   of one of the bar room's tables on a `payday` (`set.tables` {id: [x, z]}: FolkRoster binds `table_<id>` and its
+   chairs `chair_<id>_n|e|s|w`; spots `tab_*`); their faces are stand-ins from the twelve models. Their talk
+   is fourteen overheard exchanges (`heard.*`, `if day: payday`). **Money**: cents a man (`pocket`, `start`), `wages`
+   at `pay_h` on a payday (`step`), `debts` [{who, to, cents}]; it moves only by `move`: a debt paid, a pocket picked
+   (`took`; back from a jailed thief), a drink paid the `house` every `drink_h`. **A payday's plan**: `max_a_day` and
+   `odds_x` of its own, and `debts` of the debts a man paid today owes are asked for (a due dispute `with` its two,
+   when `book_together`). **A debt quarrel**: the one owed opens (`happen.debt.N`), the one who owes answers
+   (`happen.debt.owes.N`); with the deputy within `ask_m` after `ask_s` the one owed asks him (`happen.debt.ask`,
+   `{sum}`); T's first offer is `pay_up` ("Pay the man.", to the debtor): backing off or mouthing and going, he pays
+   what his pocket holds (`TownTrouble._pays`: `happen.debt.pays[.sour|.part]`, `.broke`, the thanks, regard deeds
+   `got_his_money` and `made_to_pay`, news `paid_up` with `{over}` the sum); paid off, the two are `quits` and the
+   card's `owes` tie is no quarrel again. Asked and left to its height: `_stood_by`.
   **A theft** (`pocket`: a man at a drink; `goods`: the storekeeper's walk): `took` (who saw the thief holds it; the
   owner by `notice`, never drunk; a cry; Harlan by: `law.crime`), unseen `missed` later (`happen_to`, who blank), a
   holder `tell`s Harlan within `tell_m`; known, G at the thief (`thief_in_front`) is `TownLaw.take` (arrest answered,
