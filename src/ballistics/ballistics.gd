@@ -163,7 +163,7 @@ func step(b: Bullet, delta: float) -> void:
 		var q := PhysicsRayQueryParameters3D.create(b.position, to, Layers.BULLETS)
 		q.exclude = b.exclude
 		Prof.count(&"q_balls")
-		var hit := space.intersect_ray(q)
+		var hit := Structure.resolve(space.intersect_ray(q))  # (a resting building's board made again: #2200)
 		if hit.is_empty():
 			b.position = to
 			remaining = 0.0

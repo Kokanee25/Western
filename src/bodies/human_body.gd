@@ -3945,7 +3945,7 @@ func _clip_strikes(delta: float) -> void:
 			if not hits.is_empty():
 				break
 		for hit: Dictionary in hits:
-			var m := hit.get("collider") as StructureMember
+			var m := Structure.resolve(hit).get("collider") as StructureMember
 			if m == null or m.broken or _clip_struck.has(m):
 				continue
 			var s := m.get_parent()

@@ -145,7 +145,7 @@ static func parts(b: Structure, first: StructureMember) -> Array[StructureMember
 	var pre := String(first.get_meta(&"leaf_parts", ""))
 	if pre == "":
 		return out
-	for m: StructureMember in b.get_members():
+	for m: StructureMember in b.awake_members():  # (a leaf's parts are never rows, #2200)
 		if m != first and String(m.member_id).begins_with(pre):
 			out.append(m)
 	return out

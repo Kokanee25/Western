@@ -120,6 +120,8 @@ static func shielding(world: Node3D, from: Vector3, to: Vector3, exclude: Array[
 	if hit.is_empty():
 		return 1.0
 	var c: Object = hit.collider
+	if c is StructureCell:
+		return 0.35  # (resting members' cell: boards standing as built, no pane among them)
 	if c is StructureMember and not (c as StructureMember).broken and (c as StructureMember).kind != &"glass":
 		return 0.35
 	return 1.0 if not c is StaticBody3D else 0.35
@@ -381,6 +383,11 @@ static func gather(world: Node3D, at: Vector3, kg: float) -> Array[Object]:
 	# the order the structures break in: it decides whose pieces fly on this tick and which the fire
 	# settles first. Walked in another order, the street's three sticks broke 919-1,043 members, main
 	# 947-952: #538, round 5. Kept.)
+	# A building in reach with members resting as rows is whole first (#2200): what breaks is what the
+	# physics finds, in the order it finds them.
+	for s: Node in world.get_tree().get_nodes_in_group(&"structures"):
+		if (s as Structure).sleep != null and (s as Structure).may_reach(at, r_max):
+			(s as Structure).wake_whole(&"blast")
 	PartsSync.within(at, r_max)  # (the men in reach where they're drawn: #1471)
 	for f: Dictionary in _sphere(space, at, r_break, Layers.WORLD | Layers.DEBRIS | Layers.BODY_PARTS, skip):
 		add.call(f.collider)

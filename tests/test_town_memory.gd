@@ -1,0 +1,406 @@
+extends TestCase
+## Members only where they're needed (#2200): a building nobody is near keeps its plain members as rows
+## (MemberRows, StructureSleep) and they're made nodes again exactly as they were. The same building
+## comes out of the pipeline the same twice; a member made again is the member that went, field for
+## field; a ball into a resting building holes its board and makes nothing else; what's saved is the
+## same resting or whole; furniture, stairs and doors stand through it; a stick in saloon B breaks the
+## same members into the same pieces after a rest; TownMemory rests what's far and wakes what you
+## come near a slice a tick, never a whole building on one frame.
+
+const SPEC := "res://config/buildings/%s.json"
+
+
+const SpecBuilding := preload("res://src/structures/spec_building.gd")
+
+
+func _building(spec: String, id := "") -> SpecBuilding:
+	var b := SpecBuilding.new()
+	b.spec_path = SPEC % spec
+	b.structure_id = StringName(id if id != "" else spec + "_tm")
+	if _world == null or not is_instance_valid(_world):
+		_world = Node3D.new()
+		add_child(_world)
+		# (ground for what falls to lie on)
+		var ground := StaticBody3D.new()
+		var cs := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(400, 1, 400)
+		cs.shape = box
+		ground.add_child(cs)
+		ground.position = Vector3(0, -0.5, 0)
+		ground.collision_layer = Layers.WORLD
+		_world.add_child(ground)
+	_world.add_child(b)
+	return b
+
+
+var _world: Node3D
+
+
+func after_each() -> void:
+	if _world != null and is_instance_valid(_world):
+		_world.free()
+	_world = null
+
+
+func after_all() -> void:
+	StructureSleep.whole_wakes.clear()
+	StructureSleep.single_wakes = 0
+	StructureSleep.piece_wakes = 0
+
+
+# Everything a member is, as its build left it (objects by what they are: two builds share them).
+static func _snap(st: Structure) -> Dictionary:
+	var out := {}
+	var order: Array[StringName] = []
+	for m in st.get_members():
+		var owners := m.get_shape_owners()
+		var shape: Variant = null
+		var shape_at := Transform3D()
+		var off := false
+		if owners.size() > 0 and m.shape_owner_get_shape_count(owners[0]) > 0:
+			shape = m.shape_owner_get_shape(owners[0], 0)
+			shape_at = m.shape_owner_get_transform(owners[0])
+			off = m.is_shape_owner_disabled(owners[0])
+		var metas := {}
+		for k: StringName in m.get_meta_list():
+			metas[k] = m.get_meta(k)
+		var key: Variant = st._batched.get(m)
+		out[m.member_id] = [String(m.name), m.kind, m.wood, m.look, m.size, m.transform, m.band, m.grounded, m.stack_key,
+				m.collision_layer, m.collision_mask, metas, m.extra_load, m.extra_points, m.resting(), m.at_rest_as_row(),
+				m.drawn_mesh(), m.drawn_material(), m.drawn_transform(), shape, shape_at, off, owners.size(),
+				m.rests_on(), m.touches(), m.holds_up(), m.broken, m.holes.size(), key, st._wood_row(m, key) if key != null else -1,
+				m.bearing_points()]
+		order.append(m.member_id)
+	out[&"_order"] = order
+	return out
+
+
+const FIELDS: Array[String] = ["name", "kind", "wood", "look", "size", "transform", "band", "grounded", "stack_key", "layer", "mask",
+		"metas", "extra_load", "extra_points", "resting", "at_rest_as_row", "mesh", "material", "mesh place", "shape", "shape place",
+		"shape off", "shape owners", "rests_on", "touches", "holds_up", "broken", "holes", "batch", "wood shadow row", "bearing points"]
+
+
+# How many members differ between two snapshots (the first few said); `objects` false: meshes, materials
+# and shapes by what they are, not which (two builds make their own).
+func _differ(a: Dictionary, b: Dictionary, objects := true) -> int:
+	var bad := 0
+	if a[&"_order"] != b[&"_order"]:
+		bad += 1
+		print("    the members aren't the same ones in the same order (%d and %d)" % [(a[&"_order"] as Array).size(), (b[&"_order"] as Array).size()])
+	for id: StringName in a:
+		if id == &"_order" or not b.has(id):
+			continue
+		var x: Array = a[id]
+		var y: Array = b[id]
+		for i in x.size():
+			var same: bool = x[i] == y[i]
+			if not same and not objects and x[i] is Object and y[i] is Object:
+				same = _alike(x[i], y[i])
+			if not same and not objects and i == 28:
+				same = (x[i] == null) == (y[i] == null) and (x[i] == null or x[i][1] == y[i][1])  # (its piece's number)
+			if not same:
+				bad += 1
+				if bad <= 6:
+					print("    %s: %s was %s, is %s" % [id, FIELDS[i], x[i], y[i]])
+				break
+	return bad
+
+
+static func _alike(x: Object, y: Object) -> bool:
+	if x.get_class() != y.get_class():
+		return false
+	if x is BoxShape3D:
+		return (x as BoxShape3D).size == (y as BoxShape3D).size
+	if x is Mesh:
+		return (x as Mesh).get_aabb() == (y as Mesh).get_aabb() and (x as Mesh).get_surface_count() == (y as Mesh).get_surface_count()
+	return true
+
+
+func _rest(b: Structure) -> int:
+	if b.sleep == null:
+		b.sleep = StructureSleep.new(b)
+	b.sleep.sleep_now(StructureSleep.pins_of(b))
+	return b.sleep.asleep_n()
+
+
+func test_the_same_building_twice() -> void:
+	var a := _building("barber")
+	await physics_frames(3)
+	var first := _snap(a)
+	a.free()
+	await physics_frames(2)
+	var b := _building("barber")
+	await physics_frames(3)
+	var second := _snap(b)
+	check((first[&"_order"] as Array).size() > 2000, "the barber's is built (%d members)" % (first[&"_order"] as Array).size())
+	check_eq(_differ(first, second, false), 0, "built twice, every member comes out the same: its place, its wood, its look, what it rests on")
+	b.free()
+
+
+func test_a_member_made_again_is_the_one_that_went() -> void:
+	var b := _building("barber")
+	await physics_frames(3)
+	var n := b.member_count()
+	var bounds := b.bounds()
+	var before := _snap(b)
+	var nodes_before := b.get_child_count(true)
+	var asleep := _rest(b)
+	print("  barber: %d members, %d rows, %d nodes kept; %d children were %d" % [n, asleep, n - asleep, b.get_child_count(true), nodes_before])
+	check(asleep > n * 0.8, "most of its members rest as rows (%d of %d)" % [asleep, n])
+	check_eq(b.member_count(), n, "it still counts every member")
+	check_eq(b.bounds(), bounds, "and its bounds are its own")
+	check_eq(b.awake_members().size(), n - asleep, "the ones still nodes are the rest")
+	check(b.panes().size() > 0 and b.sleep.asleep_n() == asleep, "its panes are nodes still, and asking for them makes nothing")
+	for m in b.awake_members():
+		if not is_instance_valid(m):
+			check(false, "a freed member is still listed")
+			break
+	# One by its id: that one, as it was.
+	var some: StringName = b.sleep.rows.ids[b.sleep.rows.asleep.find(1)]
+	var got := b.get_member(some)
+	check(got != null and got.member_id == some and b.sleep.asleep_n() == asleep - 1, "asked for by its id, a resting member is made again, alone")
+	StructureSleep.whole_wakes.clear()
+	var after := _snap(b)  # (get_members: the whole of it, at once)
+	check_eq(StructureSleep.whole_wakes.size(), 1, "asking for every member makes it whole, and says so")
+	check_eq(b.sleep.asleep_n(), 0, "none rests now")
+	check_eq(_differ(before, after), 0, "every member is as it was: the same mesh, shape, place, links, batch and shadow row")
+	# And again: a second rest and wake is the same.
+	_rest(b)
+	check_eq(_differ(before, _snap(b)), 0, "and after a second rest")
+	b.free()
+
+
+func test_a_ball_into_a_resting_wall() -> void:
+	var b := _building("barber")
+	b.position = Vector3(40, 0, 0)
+	await physics_frames(3)
+	await b.warm_analysis()
+	await physics_frames(2)
+	var asleep := _rest(b)
+	StructureSleep.whole_wakes.clear()
+	# A ray at its front from the street: what's there is a cell, and the board it stands for.
+	var box := b.global_transform * b.bounds()
+	var mid := box.get_center()
+	var hit := {}
+	var from := Vector3.ZERO
+	for dy: float in [1.4, 1.0, 1.8, 0.6, 2.4]:
+		for dx: float in [0.9, -0.9, 1.7, -1.7, 2.5, -2.5]:
+			for side: Vector3 in [Vector3(0, 0, 1), Vector3(0, 0, -1), Vector3(1, 0, 0), Vector3(-1, 0, 0)]:
+				var across := Vector3(side.z, 0, side.x) * dx
+				from = Vector3(mid.x, box.position.y + dy, mid.z) + side * (box.size.length() + 2.0) + across
+				var q := PhysicsRayQueryParameters3D.create(from, Vector3(mid.x, box.position.y + dy, mid.z) + across, Layers.BULLETS)
+				hit = World.space(self).intersect_ray(q)
+				if not hit.is_empty() and hit.collider is StructureCell:
+					break
+			if not hit.is_empty() and hit.collider is StructureCell:
+				break
+		if not hit.is_empty() and hit.collider is StructureCell:
+			break
+	if not check(not hit.is_empty() and hit.collider is StructureCell, "a ray from outside meets its resting members' cell"):
+		b.free()
+		return
+	var surface := Structure.surface_at(hit.collider, hit.shape)
+	check(surface[0] != &"" and b.sleep.asleep_n() == asleep, "what kind of board it is can be read without making it (%s)" % [surface])
+	var at: Vector3 = hit.position
+	var dir := (at - from).normalized()
+	var m := Structure.resolve(hit).collider as StructureMember
+	check(m != null and b.sleep.asleep_n() == asleep - 1, "the member it stands for is made, and only that one")
+	if m != null:
+		check_eq(m.kind, surface[0], "of the kind read")
+		var local := m.global_transform.affine_inverse() * at
+		check(absf(local.x) <= m.size.x * 0.5 + 0.01 and absf(local.y) <= m.size.y * 0.5 + 0.01 and absf(local.z) <= m.size.z * 0.5 + 0.01,
+				"the board the ray struck (the point is on it)")
+		# Shot for real: the ball holes it, the building settles by an update, and nothing is made whole.
+		var bal := Ballistics.new()
+		add_child(bal)
+		var asleep_now := b.sleep.asleep_n()
+		bal.fire(from, dir, 380.0, 0.0162, 0.0115)
+		await physics_frames(30)
+		check(not m.holes.is_empty() or m.broken, "a ball along the same line holes it")
+		check_eq(StructureSleep.whole_wakes.size(), 0, "and the building wasn't made whole for the shot or its settle (%s)" % [StructureSleep.whole_wakes])
+		print("  the shot and its settle made %d more members of %d" % [asleep_now - b.sleep.asleep_n(), b.member_count()])
+		check(b.maybe_changed(), "a save sees it changed")
+		bal.queue_free()
+	b.free()
+
+
+# What a save keeps of it, but for where its rubble lies (a piece still rocking lies a hair differently
+# load to load, whole or resting): which members each piece is of.
+static func _saved(st: Structure) -> Dictionary:
+	var d := st.to_dict()
+	var lists: Array = []
+	for p: Dictionary in d.rubble:
+		lists.append(p.members)
+	lists.sort()
+	d.rubble = lists
+	return d
+
+
+func test_a_save_across_a_rest() -> void:
+	var b := _building("barber")
+	await physics_frames(3)
+	# Something done to it: a stud broken, a board holed.
+	var studs := b.members_of_kind(&"stud")
+	var boards := b.members_of_kind(&"board")
+	if not check(studs.size() > 4 and boards.size() > 4, "it has studs and siding"):
+		b.free()
+		return
+	b.break_member(studs[3], Vector3(0, 0, 1))
+	var board := boards[5]
+	board.add_hole(Vector3(0, 0, -board.size.z), Vector3(0, 0, board.size.z), 0.006)
+	b.member_damaged(board)
+	b.settle()
+	await physics_frames(90)
+	var whole := _saved(b)
+	check(not Structure.untouched(whole), "it has something to save")
+	await wait_until(func() -> bool: return b.quiet(), 600)
+	var asleep := _rest(b)
+	check(asleep > 0, "it rests with its damage (%d rows)" % asleep)
+	check(b.maybe_changed(), "resting, a save still sees it changed")
+	StructureSleep.whole_wakes.clear()
+	var resting := _saved(b)
+	check_eq(JSON.stringify(resting), JSON.stringify(whole), "and saves the same as it did whole")
+	check_eq(StructureSleep.whole_wakes.size(), 0, "without being made whole for it")
+	# Put back on the building as authored: on one whole and on one resting, the same building comes of it.
+	await physics_frames(3)
+	var text := JSON.stringify(b.to_dict())
+	b.free()
+	var c := _building("barber", "barber_tm")
+	await physics_frames(3)
+	var missed := c.from_dict(JSON.parse_string(text))
+	await physics_frames(5)
+	var loaded_whole := JSON.stringify(_saved(c))
+	check_eq(missed, 0, "a save loads onto the building whole")
+	c.free()
+	await physics_frames(3)
+	var d := _building("barber", "barber_tm")
+	await physics_frames(3)
+	var rows := _rest(d)
+	StructureSleep.whole_wakes.clear()
+	missed = d.from_dict(JSON.parse_string(text))
+	await physics_frames(5)
+	check_eq(missed, 0, "loaded onto the resting building, it finds every member it names")
+	print("  the load made %d of its %d rows (with no analysis yet, its settle is of every member)" % [rows - d.sleep.asleep_n(), rows])
+	check_eq(JSON.stringify(_saved(d)), loaded_whole, "and it's the same building as the save loaded onto it whole")
+	d.get_members()
+	check_eq(JSON.stringify(_saved(d)), loaded_whole, "made whole again too")
+	d.free()
+
+
+func test_furniture_stairs_and_doors_stand_through_a_rest() -> void:
+	var b := _building("saloon_b")
+	await physics_frames(20)
+	var props: Array[KitProp] = []
+	for n: Node in get_tree().get_nodes_in_group(&"structures"):
+		if n is KitProp and b.is_ancestor_of(n):
+			props.append(n as KitProp)
+	var loose_before := props.filter(func(p: KitProp) -> bool: return p.loose).size()
+	var ramps := b.ramps.size()
+	var leaves := Doors.leaves_of(b)
+	var n := b.member_count()
+	var asleep := _rest(b)
+	print("  saloon B: %d members, %d rows; %d kit props, %d stair ramps, %d door leaves" % [n, asleep, props.size(), ramps, leaves.size()])
+	check(asleep > n * 0.7, "most of saloon B rests (%d of %d)" % [asleep, n])
+	await physics_frames(90)
+	check_eq(props.filter(func(p: KitProp) -> bool: return is_instance_valid(p) and p.loose).size(), loose_before, "no kit prop went loose")
+	check_eq(b.ramps.size(), ramps, "every stair keeps its ramp")
+	check_eq(Doors.leaves_of(b).size(), leaves.size(), "every door leaf is found on the resting building")
+	check(not leaves.any(func(l: DoorLeaf) -> bool: return l.broken()), "and none reads as broken")
+	b.get_members()
+	await physics_frames(60)
+	check_eq(props.filter(func(p: KitProp) -> bool: return is_instance_valid(p) and p.loose).size(), loose_before, "nor after it's whole again")
+	check_eq(b.ramps.size(), ramps, "the ramps too")
+	b.free()
+
+
+# What a stick does to it: the members broken, in order, and the pieces that lie.
+func _stick(b: Structure, at: Vector3) -> Array:
+	Blast.detonate(_world, at, 0.2)
+	await physics_frames(240)
+	var broken: Array[String] = []
+	for m in b.get_members():
+		if m.broken:
+			broken.append(String(m.member_id))
+	# The pieces: each cut board's ends are members of their own (`<id>_0`, `_1`), so the broken list
+	# names them; and which members lie as rubble. (How the clumps then come apart as they land goes
+	# a little differently run to run on a building never rested: not compared.)
+	var lying := {}
+	for rb in b.rubble:
+		if is_instance_valid(rb):
+			for id: Variant in rb.get_meta(&"members", []):
+				lying[String(id)] = true
+	var pieces := lying.keys()
+	pieces.sort()
+	return [broken, pieces]
+
+
+func test_the_stick_in_saloon_b_breaks_the_same() -> void:
+	var was := World.deterministic
+	World.deterministic = true
+	seed(7)
+	var a := _building("saloon_b")
+	await physics_frames(6)
+	var at := a.global_transform * (a.bounds().get_center() * Vector3(1, 0, 1) + Vector3(1.5, 0.6, 0.8))
+	var first: Array = await _stick(a, at)
+	a.free()
+	await physics_frames(4)
+	seed(7)
+	var b := _building("saloon_b")
+	await physics_frames(6)
+	var asleep := _rest(b)
+	b.get_members()  # (rested and made whole again, as a building you walked away from and back to)
+	await physics_frames(2)
+	var second: Array = await _stick(b, at)
+	World.deterministic = was
+	print("  the stick broke %d members, %d lying as rubble; after a rest of %d rows, %d and %d" % [(first[0] as Array).size(),
+			(first[1] as Array).size(), asleep, (second[0] as Array).size(), (second[1] as Array).size()])
+	check((first[0] as Array).size() > 20, "the stick breaks saloon B (%d members)" % (first[0] as Array).size())
+	check_eq(second[0], first[0], "the same members break after a rest")
+	check_eq(second[1], first[1], "and the same members lie as rubble")
+	b.free()
+
+
+func test_town_memory_rests_the_far_and_wakes_the_near() -> void:
+	var was := World.deterministic
+	World.deterministic = true
+	var tm := TownMemory.new()
+	tm.hold_s = 0.2
+	add_child(tm)
+	var b := _building("barber")
+	await physics_frames(3)
+	var n := b.member_count()
+	var where := b.global_transform * b.bounds().get_center()
+	tm.start = where + Vector3(tm.release_m + 30.0, 0, 0)
+	tm.add(b)
+	check_eq(b.sleep.asleep_n(), 0, "added, it's whole")
+	var most := 0
+	var last := 0
+	var ticks := 0
+	for i in 1200:
+		await physics_frames(1)
+		ticks += 1
+		most = maxi(most, b.sleep.asleep_n() - last)
+		last = b.sleep.asleep_n()
+		if last > n * 0.8 and not b.sleep.sleeping():
+			break
+	check(last > n * 0.8, "with you far off it rests (%d of %d rows after %d ticks)" % [last, n, ticks])
+	check(most <= tm.rest_units + 70, "a slice a tick (%d at most)" % most)
+	StructureSleep.whole_wakes.clear()
+	tm.start = where + Vector3(b.bounds().size.length() * 0.5 + tm.wake_m - 5.0, 0, 0)
+	most = 0
+	ticks = 0
+	for i in 2400:
+		await physics_frames(1)
+		ticks += 1
+		most = maxi(most, last - b.sleep.asleep_n())
+		last = b.sleep.asleep_n()
+		if b.sleep.whole():
+			break
+	check(b.sleep.whole(), "come near, it's whole again (%d ticks)" % ticks)
+	check(most <= tm.wake_units + 2, "a slice a tick (%d at most)" % most)
+	check_eq(StructureSleep.whole_wakes.size(), 0, "never the whole of it on one frame")
+	check_eq(b.get_members().size(), n, "every member there, in order")
+	World.deterministic = was
+	tm.queue_free()
+	b.free()

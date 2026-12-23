@@ -37,7 +37,15 @@ static var members_rest := not "--no-member-rest" in OS.get_cmdline_user_args()
 ## StringName -> StructureMember
 var members := {}
 
-var _order: Array[StructureMember] = []
+## Its members that are nodes, in build order: all of them, unless some are rows (`sleep`, #2200).
+var _order: Array[StructureMember] = []:
+	get:
+		if sleep != null and sleep.order_stale:
+			sleep.fix_order()
+		return _order
+## Its members going to rows and coming back (StructureSleep; null: it never has). Whatever needs a
+## member gets it made again: `get_member`, `get_members`, `member_at`.
+var sleep: StructureSleep
 ## Below this a fallen piece has gone through the ground and is removed (Structure._physics_step).
 const LOST_BELOW := -5.0
 ## Rubble below this (world y) has gone through the ground (a viaduct over a gorge lowers it).
@@ -277,11 +285,22 @@ func _ready() -> void:
 
 
 func _first_look() -> void:
-	if not is_inside_tree() or _analysis_valid:
-		return
+	if not is_inside_tree() or _analysis_valid or (sleep != null and not sleep.whole()):
+		return  # (resting: its first analysis when it's whole, TownMemory)
 	var q := SettleQueue.find(get_tree())
 	if q:
 		q.queue_check(self)
+
+
+## Its first analysis asked for now (TownMemory, once a building that rested unanalysed is whole).
+func first_look() -> void:
+	if member_count() > SLICED_ABOVE:
+		_first_look()
+
+
+## Has it an analysis to bring up to date (`start_analysis`), or would the next be from the top?
+func analysed() -> bool:
+	return _analysis_valid and last_analysis != null
 
 
 func _notification(what: int) -> void:
@@ -333,9 +352,11 @@ func _on_ground_changed(area: Rect2) -> void:
 
 
 func rebuild() -> void:
+	if sleep != null:
+		sleep.drop()  # (its rows and cells with it: built again, it's whole)
 	_clear_batches()
 	_fire_look.clear()
-	for m in _order:
+	for m: StructureMember in members.values():
 		m.free()
 	members.clear()
 	_order.clear()
@@ -362,19 +383,106 @@ func build() -> void:
 
 
 func member_count() -> int:
+	if sleep != null and sleep.rows != null:
+		return members.size() + sleep.asleep_n()  # (nodes and rows: no need of them in order)
 	return _order.size()
 
 
+## The member of that id: made again if it's a row (#2200).
 func get_member(id: StringName) -> StructureMember:
-	return members.get(id)
+	var m: StructureMember = members.get(id)
+	if m == null and sleep != null and sleep.asleep_n() > 0:
+		return sleep.wake_id(id)
+	return m
 
 
+## Every member, in build order. One with members resting as rows is made whole for it, at once: a long
+## frame on a big building (counted: StructureSleep.whole_wakes). Ask for less where less will do:
+## `get_member`, `member_at`, `awake_members`, `members_of_kind`.
 func get_members() -> Array[StructureMember]:
+	if sleep != null and sleep.asleep_n() > 0:
+		sleep.wake_all(&"get_members")
 	return _order
 
 
+## Its members that are nodes now, in build order: all of them unless some rest as rows, which nothing
+## has happened to (what's hit, cut, charred, moving or held is always a node). Makes none.
+func awake_members() -> Array[StructureMember]:
+	return _order
+
+
+## Make it whole now if some of it rests as rows (a blast in reach: it breaks what the physics finds,
+## in the order it finds them).
+func wake_whole(why: StringName) -> void:
+	if sleep != null and sleep.asleep_n() > 0:
+		sleep.wake_all(why)
+
+
 func members_of_kind(kind: StringName) -> Array[StructureMember]:
+	if sleep != null and sleep.asleep_n() > 0:
+		for row in sleep.rows.asleep_of_kind(kind):
+			sleep.wake_row(row)
 	return _order.filter(func(m: StructureMember) -> bool: return m.kind == kind)
+
+
+## The member a query hit (`collider`, and its `shape`): the collider itself, or, where that's a cell
+## standing for members resting as rows (StructureCell), that shape's member made again. What isn't a
+## member comes back as it is.
+static func member_at(collider: Object, shape: int) -> Object:
+	if collider is StructureCell:
+		var c := collider as StructureCell
+		var m := c.structure.sleep.wake_row(c.row_at(shape)) if c.structure != null and c.structure.sleep != null else null
+		return m if m != null else collider
+	return collider
+
+
+## As `member_at` for what hit without saying which shape (a body's `body_entered`): the resting member
+## nearest `at` (world).
+static func member_near(collider: Object, at: Vector3) -> Object:
+	if collider is StructureCell:
+		var c := collider as StructureCell
+		if c.structure == null or c.structure.sleep == null or c.structure.sleep.rows == null:
+			return collider
+		var m := c.structure.sleep.wake_row(c.row_near(at, c.structure.sleep.rows))
+		return m if m != null else collider
+	return collider
+
+
+## A query's hit (a ray's or a shape's dictionary) with its collider the member, where it found a
+## resting one's cell: `member_at` on it, in place. Returns it.
+static func resolve(hit: Dictionary) -> Dictionary:
+	if hit.get("collider") is StructureCell:
+		hit["collider"] = member_at(hit.collider, int(hit.get("shape", -1)))
+	return hit
+
+
+## The kind and wood of what a query hit, where it's a member or a resting one's cell (no member is
+## made: a footstep's sound, a look at what's underfoot); [&"", &""] for anything else.
+static func surface_at(collider: Object, shape: int) -> Array[StringName]:
+	if collider is StructureMember:
+		return [(collider as StructureMember).kind, (collider as StructureMember).drawn_wood()]
+	if collider is StructureCell:
+		var c := collider as StructureCell
+		var row := c.row_at(shape)
+		if row >= 0 and c.structure != null and c.structure.sleep != null and c.structure.sleep.rows != null:
+			return [c.structure.sleep.rows.kind_of(row), c.structure.sleep.rows.drawn_wood_of(row)]
+	return [&"", &""]
+
+
+## Nothing of it is breaking, settling, burning or being drawn again, and its last analysis is done:
+## it may rest (TownMemory).
+func quiet() -> bool:
+	if _settle_pending or not _breaking.is_empty() or not _dirty.is_empty() or not _batch_dirty.is_empty() or _batch_task >= 0 \
+			or _rebuild_queued or _rebuild_timed or not _show_after.is_empty() or not _hide_after.is_empty() \
+			or not _fire_look.is_empty() or _letting_go > 0:
+		return false
+	if last_analysis != null and (last_analysis.busy() or last_analysis.left() > 0):
+		return false
+	if is_inside_tree():
+		var q := SettleQueue.find(get_tree())
+		if q != null and q.has(self):
+			return false
+	return true
 
 
 ## Every member's box together, in its own space (nothing yet: an empty box).
@@ -386,6 +494,11 @@ func bounds() -> AABB:
 			var box := m.transform * AABB(-m.size * 0.5, m.size)
 			_bounds = box if first else _bounds.merge(box)
 			first = false
+		if sleep != null and sleep.asleep_n() > 0:
+			for row in sleep.rows.size():
+				if sleep.rows.asleep[row] == 1:
+					_bounds = sleep.rows.box_of(row) if first else _bounds.merge(sleep.rows.box_of(row))
+					first = false
 		_bounds_ok = true
 	return _bounds
 
@@ -393,7 +506,7 @@ func bounds() -> AABB:
 ## Whether any member could come within `radius` of `at` (world): its bounds that near. A scaled
 ## structure says yes (its own space isn't the world's in metres).
 func may_reach(at: Vector3, radius: float) -> bool:
-	if _order.is_empty():
+	if member_count() == 0:
 		return false
 	var b := bounds()
 	var basis := global_basis
@@ -406,7 +519,7 @@ func may_reach(at: Vector3, radius: float) -> bool:
 
 ## How far `at` (world) is from its bounds, its members as built (0 inside, or scaled).
 func bounds_distance(at: Vector3) -> float:
-	if _order.is_empty():
+	if member_count() == 0:
 		return INF
 	var b := bounds()
 	var basis := global_basis
@@ -418,9 +531,9 @@ func bounds_distance(at: Vector3) -> float:
 
 ## Its panes, kept (a blast looks at glass much further out than at timber: Blast.gather).
 func panes() -> Array[StructureMember]:
-	if _panes_of != _order.size():
-		_panes = members_of_kind(&"glass")
-		_panes_of = _order.size()
+	if _panes_of != member_count():
+		_panes = members_of_kind(&"glass")  # (a pane is never a row: none made for this)
+		_panes_of = member_count()
 	return _panes
 
 
@@ -449,11 +562,13 @@ func add_member(id_path: String, kind: StringName, wood: StringName, size: Vecto
 	m.pieces = [[mi, cs]]
 	members[id] = m
 	_order.append(m)
+	if sleep != null:
+		sleep.note_added(m)
 	if _bounds_ok:
 		_bounds = _bounds.merge(m.transform * AABB(-size * 0.5, size))
-	if _panes_of == _order.size() - 1:
+	if _panes_of == member_count() - 1:
 		# Kept up to date (a cut's ends made every blast re-filter all of them: #538).
-		_panes_of = _order.size()
+		_panes_of = member_count()
 		if kind == &"glass":
 			_panes.append(m)
 	return m
@@ -461,6 +576,7 @@ func add_member(id_path: String, kind: StringName, wood: StringName, size: Vecto
 
 ## Take a member out again before the support graph is worked out (BuildingAge: a board long gone).
 func remove_built(m: StructureMember) -> void:
+	wake_whole(&"remove_built")
 	invalidate_analysis()
 	if _batched.has(m):
 		_wood_zero(m, _batched[m])
@@ -488,6 +604,7 @@ var support_graph: SupportGraph  ## the packed graph it leaves (each member's ro
 
 
 func infer_from_geometry() -> void:
+	wake_whole(&"supports")
 	invalidate_analysis()
 	_by_stack.clear()
 	var n := _order.size()
@@ -759,6 +876,7 @@ func members_without_load_path(broken := {}) -> Array[StringName]:
 
 ## The members bottom-up (stack order, which never changes once built): sorted once, kept.
 func by_stack() -> Array[StructureMember]:
+	wake_whole(&"by_stack")
 	if _by_stack.size() != _order.size():
 		_by_stack = _order.duplicate()
 		_by_stack.sort_custom(func(a: StructureMember, b: StructureMember) -> bool: return a.stack_key < b.stack_key)
@@ -1123,6 +1241,8 @@ func _batch_new(m: StructureMember) -> void:
 
 
 func _dirty_batch(key: Array) -> void:
+	if sleep != null:
+		sleep.wake_key(key)  # (drawn again from its members: the piece's that rest as rows, made)
 	_batch_dirty[key] = true
 	_batch_gen[key] = int(_batch_gen.get(key, 0)) + 1
 
@@ -1600,6 +1720,7 @@ func _shadow_done() -> void:
 
 
 func _clear_batches() -> void:
+	wake_whole(&"batches")
 	if _shadow_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_shadow_task)
 		_shadow_task = -1
@@ -2080,7 +2201,7 @@ func start_analysis(full := false) -> StructuralAnalysis:
 	wait_analysis()
 	analysis_epoch += 1
 	if not full and incremental and _analysis_valid and last_analysis != null \
-			and _dirty.size() * 3 < _order.size() and last_analysis.begin_update(self, _dirty, closure_stop):
+			and _dirty.size() * 3 < member_count() and last_analysis.begin_update(self, _dirty, closure_stop):
 		_dirty.clear()
 		return last_analysis
 	var t := Prof.start()
@@ -2151,11 +2272,13 @@ func let_go_of_records() -> void:
 ## 7,600 at once were ~85 ms of one frame. Another analysis begun meanwhile: it needs the notes, so
 ## what's left of them stay.
 const LET_GO_A_TICK := 100
+var _letting_go := 0
 
 
 func _let_go_slowly(records: Array, geometry: bool) -> void:
 	var epoch := analysis_epoch
 	var i := 0
+	_letting_go += 1  # (it doesn't rest meanwhile: `quiet`)
 	while not records.is_empty() or geometry:
 		records.resize(maxi(records.size() - LET_GO_A_TICK, 0))
 		if geometry and analysis_epoch == epoch:
@@ -2165,14 +2288,17 @@ func _let_go_slowly(records: Array, geometry: bool) -> void:
 		if i >= _order.size() or analysis_epoch != epoch:
 			geometry = false
 		if not is_inside_tree():
-			return
+			break
 		await get_tree().physics_frame
+	_letting_go -= 1
 
 
 ## Settle soon, once however many times it's asked: in a world with a SettleQueue (a FireSystem's, the valley's) it works
 ## through it a slice of the building a frame (a big collapse was seconds on one frame); else at
 ## the end of this frame.
 func settle_soon() -> void:
+	if _wake_to_settle():
+		return
 	var q := SettleQueue.find(get_tree()) if is_inside_tree() else null
 	if q and q.queue_settle(self):
 		return
@@ -2192,9 +2318,11 @@ func settle(budget_ms := INF, first_sliced := false) -> Array[StringName]:
 	var changed: Array[StringName] = []
 	if not collapses or not is_inside_tree():
 		return changed
+	if budget_ms < INF and _wake_to_settle():
+		return changed
 	var budget: WorkBudget = WorkBudget.new(budget_ms, int(budget_ms * MEMBERS_A_MS)) if budget_ms < INF else null
 	var first_over := SLICED_ABOVE if not first_sliced else mini(int(budget_ms * MEMBERS_A_MS), blast_first_whole)
-	if budget_ms < INF and ((not _analysis_valid and _order.size() > first_over) \
+	if budget_ms < INF and ((not _analysis_valid and member_count() > first_over) \
 			or (_analysis_valid and last_analysis != null and last_analysis.left() > SLICE_LEFT) \
 			or _dirty.size() > SETTLE_DIRTY_NOW or _settling_sliced()):
 		# No analysis of it yet and it's big (the first is every member), one in progress a slice a
@@ -2222,6 +2350,17 @@ func settle(budget_ms := INF, first_sliced := false) -> Array[StringName]:
 			if q and q.queue_settle(self):
 				break
 	return changed
+
+
+## Some of it rests as rows and it has no analysis to bring up to date (the next is of every member):
+## whoever wakes it (TownMemory) is asked to make it whole a slice a tick and settle it then. True if
+## so (nothing done now). With an analysis, the update makes the few dozen members it reads itself.
+func _wake_to_settle() -> bool:
+	if sleep == null or sleep.asleep_n() == 0 or analysed() or sleep.manager == null or not collapses:
+		return false
+	sleep.want_whole = true
+	sleep.want_settle = true
+	return true
 
 
 ## The settle queue settling it already, a slice a frame (SettleQueue.settling).
@@ -2939,6 +3078,8 @@ func _on_rubble_hit(other: Node, rb: RigidBody3D) -> void:
 		return  # (just turned on: what it was already touching, not a landing: _report)
 	if other is RigidBody3D:
 		RubbleSleep.let_go(other, " (landed on)")  # (a piece held still that this lands on: its own again, #585)
+	if other is StructureCell:
+		other = member_near(other, rb.global_position) as Node  # (a resting building's board: made again, #2200)
 	var energy := 0.5 * rb.mass * speed * speed
 	if other.has_meta(&"human_body") and energy > 5.0:
 		# Timber coming down on someone: once per piece per person.
