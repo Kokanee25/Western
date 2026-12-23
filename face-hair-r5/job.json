@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-23T16:14:52+00:00",
+ "month_spend_before": 30.386941280380597,
+ "month_cap": 44.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "510",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/51374805016",
+ "branch": "claude/amazing-goodall-v95izi",
+ "request": "requests/render/face-hair-r5.txt",
+ "sha": "c03444d10273e7fcb56714c3649b7a38fddd1a72",
+ "published": "2026-12-23T16:14:56+00:00"
+}
