@@ -139,6 +139,16 @@ uniform float groom_soften = 0.0;
 // Cards seen edge-on fade out below this |N·V| (a card's strands seen along their plane drew as
 // one solid line: the beard's outline at his jaw and cheek); 0 = none.
 uniform float groom_edge = 0.0;
+#ifdef MH_GROOM_LIGHT
+// (#2127 step 5) The strands' own two highlights, light(): the cuticle's tilt (radians) that parts them,
+// how rough each is along the strand, and how strong.
+uniform float hair_tilt = 0.035;
+uniform float hair_rough = 0.3;
+uniform float hair_rough_second = 0.5;
+uniform float hair_sheen = 0.6;
+uniform float hair_second = 1.6;
+varying vec3 mh_strand;  // root to tip, view space
+#endif
 #endif
 
 uniform sampler2D albedo_tex : source_color, GRID_FILTER, repeat_enable;
@@ -563,6 +573,12 @@ void fragment() {
 		ANISOTROPY = groom_anisotropy * f.b;
 		ANISOTROPY_FLOW = f.rg * 2.0 - 1.0;
 	}
+#ifdef MH_GROOM_LIGHT
+	// Along the strand from its root to its tip: his cards' roots are at the top of their texture, where the
+	// frame's second axis points; the flow map leans it within the card.
+	vec2 lie = has_flow ? texture(flow_tex, tuv).rg * 2.0 - 1.0 : vec2(0.0, 1.0);
+	mh_strand = -normalize(frame[0] * lie.x + frame[1] * lie.y + vec3(1e-6));
+#endif
 #endif
 #else
 	if (eye_radius > 0.0 && min(distance(local_pos, eye_r_pos), distance(local_pos, eye_l_pos)) < eye_radius) {
@@ -646,6 +662,44 @@ void light() {
 		float shine = mh_ggx(ndh, film) * (f0 + (1.0 - f0) * grazing) * 0.5 / mix(2.0 * ndl * ndv, ndl + ndv, film)
 				+ cornea_coat * mh_ggx(ndh, coat) * (0.04 + 0.96 * grazing) * 0.5 / mix(2.0 * ndl * ndv, ndl + ndv, coat);
 		SPECULAR_LIGHT += ndl * shine * LIGHT_COLOR * ATTENUATION * SPECULAR_AMOUNT;
+	}
+}
+#endif
+
+#ifdef MH_GROOM_LIGHT
+// A MetaHuman's hair's own light (#2127; the shaders are art's). A strand is a fibre, not a surface: it
+// throws light back in cones round itself, twice (Marschner et al., "Light Scattering from Human Hair
+// Fibers", SIGGRAPH 2003). First off its scales, the lamp's own colour; then, through the strand, off its
+// far side and out again, the hair's colour, wider and softer. The scales tilt towards the tip, so the
+// first lands nearer the root and the second nearer the tip: two bands, not Godot's one stretched
+// highlight. The lobes' cheap fits: Karis, "Physically Based Hair Shading in Unreal", SIGGRAPH 2016. The
+// diffuse is a plain cosine; the ambient and reflections stay the engine's.
+float mh_cone(float at, float wide) {
+	return exp(-0.5 * at * at / (wide * wide)) / (wide * 2.5066);
+}
+
+void light() {
+	float ndl = dot(NORMAL, LIGHT);
+	DIFFUSE_LIGHT += max(ndl, 0.0) * LIGHT_COLOR * ATTENUATION / PI;
+	// The strands on the side of him away from the lamp are in the others' shade.
+	float faces = smoothstep(-0.2, 0.4, ndl);
+	if (faces > 0.0) {
+		float sl = clamp(dot(mh_strand, LIGHT), -1.0, 1.0);
+		float sv = clamp(dot(mh_strand, VIEW), -1.0, 1.0);
+		// Half the angle between the two along the strand, and the angle between them round it.
+		float cos_d = sqrt(max(0.5 + 0.5 * (sqrt((1.0 - sl * sl) * (1.0 - sv * sv)) + sl * sv), 1e-4));
+		vec3 l = LIGHT - mh_strand * sl;
+		vec3 v = VIEW - mh_strand * sv;
+		float cos_p = clamp(dot(l, v) / sqrt(max(dot(l, l) * dot(v, v), 1e-6)), -1.0, 1.0);
+		float f0 = 0.0465;  // (hair's index of refraction, 1.55)
+		float f = f0 + (1.0 - f0) * pow(1.0 - sqrt(clamp(0.5 + 0.5 * dot(LIGHT, VIEW), 0.0, 1.0)), 5.0);
+		float a = hair_rough * hair_rough;
+		float b = hair_rough_second * hair_rough_second;
+		float first = mh_cone(sl + sv + 2.0 * hair_tilt, a) * 0.25 * sqrt(0.5 + 0.5 * cos_p) * f;
+		float g = f0 + (1.0 - f0) * pow(1.0 - 0.5 * cos_d, 5.0);
+		float second = mh_cone(sl + sv - 4.0 * hair_tilt, b) * exp(17.0 * cos_p - 16.78) * (1.0 - g) * (1.0 - g) * g;
+		vec3 through = pow(max(ALBEDO, vec3(1e-4)), vec3(0.8 / cos_d));
+		SPECULAR_LIGHT += (hair_sheen * first + hair_second * second * through) * faces * LIGHT_COLOR * ATTENUATION * SPECULAR_AMOUNT;
 	}
 }
 #endif

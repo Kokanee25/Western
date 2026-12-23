@@ -494,6 +494,9 @@ var hat_body: AnimatableBody3D
 var hat_off := false
 ## The hat's shapes (BodyMesh's or the generated body's) and what a felt hat stops of a ball (J).
 const HAT_SHAPES := ["hat", "hat_brim", "hat_band"]
+## What's under a MetaHuman's hat (his hair, his scalp: PeopleBodies `under_hat`), hidden while he wears it.
+var _under_hat: Array[MeshInstance3D] = []
+var _bareheaded := false
 const HAT_RESISTANCE := 6.0
 var skin_meshes := {}  ## "shape/segment" ("skin/chest", "shirt/upper_arm_r", "hat/head"...) -> MeshInstance3D
 var segment_pieces := {}  ## segment -> Array of its generated MeshInstance3Ds (skin and clothes)
@@ -999,6 +1002,16 @@ func _hat_meets_ground() -> void:
 			return
 
 
+## His hat's off his head, however it went (shot, knocked, held at a grave): what was under it shows,
+## his hair and his scalp (#2133); `off` false, it's back on. A MetaHuman's; every other man's head is
+## whole under his hat.
+func bare_head(off := true) -> void:
+	_bareheaded = off
+	var gone := parts.get(&"head") == null or not (parts[&"head"] as Node3D).visible  # (his head shot away)
+	for mi in _under_hat:
+		mi.visible = off and not gone
+
+
 ## Take the hat off his head and let it fall (or fly) as a thing of its own, holed where `at` is.
 func knock_hat_off(velocity := Vector3.ZERO, at := Vector3.INF) -> RigidBody3D:
 	if hat_off or hat_body == null:
@@ -1038,6 +1051,7 @@ func knock_hat_off(velocity := Vector3.ZERO, at := Vector3.INF) -> RigidBody3D:
 	for shape_name: String in _merged.keys():
 		if shape_name in HAT_SHAPES:
 			(_merged[shape_name] as MeshInstance3D).visible = false
+	bare_head()
 	if at != Vector3.INF:
 		hat.set_meta(&"hole", hat.to_local(at))
 	hat.linear_velocity = velocity
@@ -1128,8 +1142,10 @@ func _build_skin() -> void:
 		if shape in PeopleBodies.MH_EYE_OVERLAYS and not (mh_studio_materials and _mh_wet() and data.has("mh_maps")):
 			continue  # (#2127) nothing but their own shaders can draw his eyes' overlays
 		var base: StandardMaterial3D = mats.get(shape, skin_mat)
-		if baked.has(shape):
-			base = _baked_cloth(shape, baked[shape])
+		# His scalp is his head's skin, off the same maps (PeopleBodies.SCALP).
+		var skin_of := "head" if shape == PeopleBodies.SCALP else shape
+		if baked.has(skin_of):
+			base = _baked_cloth(skin_of, baked[skin_of])
 		if paint.has(shape):
 			base = _baked_cloth("paint_" + shape, baked["paint_" + shape])
 		var pieces: Dictionary = data.shapes[shape]
@@ -1142,7 +1158,7 @@ func _build_skin() -> void:
 			# A talking head (tools/faces/talking_face.py) is drawn from both sides: its new face's
 			# stitch has slivers that turn edge-on as his head turns (FaceLife), and would show gaps.
 			var two_sided: bool = DOUBLE_SIDED.has(shape) or cuts.has(shape) or (shape == "head" and talking)
-			var mh := _mh_material(shape, base, data, two_sided, cuts)
+			var mh := _mh_material(skin_of, base, data, two_sided, cuts)
 			mi.material_override = mh if mh != null else _piece_material(base, two_sided)
 			if baked.has(shape):
 				# His own painted texture (the Studio's Rodin men) carries its own shading: the light
@@ -1177,6 +1193,9 @@ func _build_skin() -> void:
 			mi.skeleton = NodePath("..")
 			skin_meshes["%s/%s" % [shape, sid]] = mi
 			(segment_pieces.get_or_add(sid, []) as Array).append(mi)
+			if shape in data.get("under_hat", []):
+				_under_hat.append(mi)
+				mi.visible = false
 	_own_fingers(data)
 	if skinned_fingers or (bool(data.get("whole", false)) and not data.has("fingers")):
 		# His skinned hands draw his fingers; the drawn ones only fly when one is shot off. A whole
@@ -1199,6 +1218,8 @@ func _build_skin() -> void:
 func _merge_pieces(skin: Skin) -> void:
 	var by_shape := {}
 	for key: String in skin_meshes:
+		if skin_meshes[key] in _under_hat:
+			continue
 		(by_shape.get_or_add(key.get_slice("/", 0), []) as Array).append(skin_meshes[key])
 	for shape: String in by_shape:
 		var pieces: Array = by_shape[shape]
@@ -1268,7 +1289,7 @@ func _unmerge() -> void:
 		mi.queue_free()
 	_merged.clear()
 	for mi: MeshInstance3D in skin_meshes.values():
-		mi.visible = true
+		mi.visible = _bareheaded or not mi in _under_hat
 		mi.custom_aabb = _cull_box
 
 
@@ -1324,6 +1345,14 @@ static var mh_groom_density := {"brows": 1.6, "lashes": 1.5}
 ## breaks into strands; the brows sharpened -1.5 read the same.
 static var mh_groom_soften := {}
 static var mh_groom_edge := {}
+## (#2127 step 5) His hair's, beard's and brows' own light (body_skin.gdshaderinc light(), MH_GROOM_LIGHT;
+## "light" 0, or `--mh-hair-light=off` after the `--`: Godot's one highlight, the judge's before): the
+## strands' two bands, hair_tilt apart (the first towards the root, the second, the hair's own colour,
+## towards the tip), how rough each is and how strong (hair_sheen, hair_second).
+static var mh_hair := {&"light": 0.0 if "--mh-hair-light=off" in OS.get_cmdline_user_args() else 1.0,
+		&"hair_tilt": 0.035, &"hair_rough": 0.3, &"hair_rough_second": 0.5, &"hair_sheen": 0.6, &"hair_second": 1.6}
+const MH_HAIR_DIALS: Array[StringName] = [&"hair_tilt", &"hair_rough", &"hair_rough_second", &"hair_sheen", &"hair_second"]
+const MH_GROOM_ENGINE_SHADER := preload("res://src/bodies/shaders/body_groom_mh_engine.gdshader")
 ## His eyes (#2126): the sclera's roughness under the tear film, the cornea's clearcoat (amount,
 ## roughness) and how dark the lids' shadow gets on the whites; #2108's values. Tried and judged
 ## worse (the rounds above): the sclera at 0.3 dulled the lamp's catchlight; the coat at 1.0/0.03
@@ -1377,7 +1406,7 @@ func _mh_material(shape: String, base: StandardMaterial3D, data: Dictionary, dou
 	elif shape == "tearline":
 		shader = MH_TEARLINE_SHADER
 	elif cuts.has(shape):
-		shader = MH_GROOM_SHADER
+		shader = MH_GROOM_SHADER if float(mh_hair.get(&"light", 1.0)) > 0.0 else MH_GROOM_ENGINE_SHADER
 	else:
 		return null
 	var m := ShaderMaterial.new()
@@ -1430,7 +1459,9 @@ func _mh_material(shape: String, base: StandardMaterial3D, data: Dictionary, dou
 		if _mh_wet() and (data.shapes as Dictionary).has("eyeshade"):
 			# The shell shades the eye now, and stays with the lids as it turns: less baked on the eyeball.
 			m.set_shader_parameter(&"lid_shadow", mh_eye[&"lid_shadow_shell"])
-	elif shader == MH_GROOM_SHADER:
+	elif shader == MH_GROOM_SHADER or shader == MH_GROOM_ENGINE_SHADER:
+		for k: StringName in MH_HAIR_DIALS:
+			m.set_shader_parameter(k, mh_hair[k])
 		m.set_shader_parameter(&"groom_density", float(mh_groom_density.get(shape, 1.0)))
 		m.set_shader_parameter(&"groom_soften", float(mh_groom_soften.get(shape, 0.0)))
 		m.set_shader_parameter(&"groom_edge", float(mh_groom_edge.get(shape, 0.0)))
