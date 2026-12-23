@@ -120,6 +120,10 @@ func _run() -> void:
 			mb(), rss.y, rss.x, counts.x, counts.y, members, waited])
 	var SS: GDScript = load("res://src/structures/structure_sleep.gd")
 	print("  whole wakes so far: %s" % [SS.whole_wakes])
+	for pb: Node in get_nodes_in_group(&"prop_batches"):
+		print("  furniture drawn together: %d props, %d with their own batches let go, %d taken back, %d waiting to join" % [
+				pb.prop_count(), pb.let_go_n - pb.taken_back_n, pb.taken_back_n, pb._waiting.size()])
+		out["warmed"]["props_let_go"] = pb.let_go_n
 	if tm != null:
 		out["warmed"]["load_analyses_ms"] = tm.warmed_ms
 		print("  first analyses of the buildings rested in the load: %.0f ms of the load" % tm.warmed_ms)

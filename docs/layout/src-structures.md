@@ -351,3 +351,19 @@
   light's look reads the material); only shared boards have a recipe (a stone's or a post's own mesh is
   kept). `tools/town_memory_run.gd -- --stand-ins --no-run --floor` (`tools/town_floor_lib.gd`) reads
   what the far buildings hold and strips them to what drawing and standing need: the floor.
+  **The same vertices held once** (#2209, part 2's second piece). (1) A batch's arrays were kept for
+  the shadow's merge, which an untouched building never runs again: `_build_shadow` now notes each
+  batch's stretch of the built shadow (`_shadow_ranges`) and clears `_batch_arrays`. A batch drawn
+  again keeps its own arrays; the next shadow merge is of those batches alone (`_shadow_new`, a second
+  shadow-only mesh) and their stretches of the built one collapse in place (`_shadow_zero`, as
+  PropBatch and RubbleRest zero theirs). (2) A kit prop joined to its `PropBatch` cell kept its own
+  batches hidden under it, the same vertices twice. Past `release_m` they're let go
+  (`PropBatch.let_go`: the hidden nodes' meshes dropped, `Structure.batches_let_go`), at once when a
+  far cell is built and a few a tick by `TownMemory._props_some` -> `PropBatch.far_some`. They're made
+  again from the members (`batches_again`: every batch, the dress, the shadow) the moment the prop
+  leaves its cell (touched, moved, burnt), and within `wake_m` a few a tick on ticks with nothing to
+  wake or rest (`take_back`), so furniture near you is as it always was. A cell with props let go
+  can't be built again: a prop come to rest there draws itself and waits (`_waiting`), and on a quiet
+  tick the cell's props take theirs back, the cell is built with it and lets go again. Traps: a kit
+  prop's `_batches[...]`, `_dress[...]` and `_shadow` nodes can hold no mesh while
+  `batches_gone()`; `_batch_arrays` is empty for a batch not drawn again since the build.

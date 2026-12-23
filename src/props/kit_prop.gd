@@ -456,6 +456,14 @@ func _batch_dress() -> void:
 		batch.mesh = st.commit()
 
 
+## (Gameplay's, #2209.) Its batches made again after PropBatch let them go: its dress with them.
+func batches_again() -> void:
+	if not batches_gone():
+		return
+	super.batches_again()
+	_batch_dress()
+
+
 ## How many draw calls its untouched members and their dress take.
 func batch_count() -> int:
 	return super.batch_count() + _dress.size()
@@ -470,6 +478,8 @@ func batch_nodes() -> Array[MeshInstance3D]:
 				out.append(mi)
 	if _shadow and is_instance_valid(_shadow):
 		out.append(_shadow)
+	if _shadow_new and is_instance_valid(_shadow_new):
+		out.append(_shadow_new)  # (gameplay's, #2209: the shadow of its batches drawn again since it was built)
 	return out
 
 

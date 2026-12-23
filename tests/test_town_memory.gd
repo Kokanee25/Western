@@ -513,3 +513,108 @@ func test_town_memory_rests_the_far_and_wakes_the_near() -> void:
 	World.deterministic = was
 	tm.queue_free()
 	b.free()
+
+
+# What a prop's own batches draw: each one's vertices (none: its mesh is let go).
+func _own_verts(p: KitProp) -> Array:
+	var out: Array = []
+	for mi: MeshInstance3D in p.batch_nodes():
+		var has := mi.mesh != null and mi.mesh.get_surface_count() > 0
+		out.append((mi.mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX] if has else PackedVector3Array())
+	return out
+
+
+# The furthest any vertex of `b` is from `a`'s (INF: not the same meshes).
+func _verts_apart(a: Array, b: Array) -> float:
+	if a.size() != b.size():
+		return INF
+	var worst := 0.0
+	for i in a.size():
+		var va: PackedVector3Array = a[i]
+		var vb: PackedVector3Array = b[i]
+		if va.size() != vb.size():
+			return INF
+		for k in va.size():
+			worst = maxf(worst, va[k].distance_to(vb[k]))
+	return worst
+
+
+## The duplicates (#2209): furniture at rest is drawn in its PropBatch cell, and far from you its own
+## hidden batches (the same vertices again) are let go. Touched, it draws itself at once, from its
+## members, the same; come near, it has them back before you can touch it.
+func test_far_furniture_lets_its_own_batches_go_and_makes_them_again_the_same() -> void:
+	var was := World.deterministic
+	World.deterministic = true
+	var tm := TownMemory.new()
+	tm.hold_s = 0.2
+	add_child(tm)
+	var b := _building("harlan_cabin")
+	var props: Array[KitProp] = []
+	for i in 3:
+		var p := PropKit.spawn(&"barrel" if i == 2 else &"crate")
+		p.position = Vector3(-31.0 - i * 1.5, 0, 5)
+		_world.add_child(p)
+		props.append(p)
+	await physics_frames(KitProp.SETTLE_FRAMES + 3)
+	await process_frames(1)
+	var pb := _world.get_node_or_null(^"PropBatch") as PropBatch
+	check(pb != null and props.all(func(p: KitProp) -> bool: return pb.has(p)), "three props at rest, drawn together")
+	if pb == null:
+		World.deterministic = was
+		tm.queue_free()
+		return
+	var before: Array = props.map(func(p: KitProp) -> Array: return _own_verts(p))
+	var drawn := pb.mesh_count()
+	var hidden := func(p: KitProp) -> Array:
+		return p.batch_nodes().filter(func(mi: MeshInstance3D) -> bool: return not mi.visible)
+	check((hidden.call(props[0]) as Array).size() > 0, "its own batches hidden, their meshes held")
+	# Far from you: let go, a few a tick.
+	tm.start = Vector3(-31, 0, 5) + Vector3(tm.release_m + 60.0, 0, 0)
+	tm.add(b)
+	for i in 1200:
+		await physics_frames(1)
+		if props.all(func(p: KitProp) -> bool: return p.batches_gone()):
+			break
+	check(props.all(func(p: KitProp) -> bool: return p.batches_gone()), "far off, each lets its own batches go (%d in all)" % pb.let_go_n)
+	for p in props:
+		check((hidden.call(p) as Array).all(func(mi: MeshInstance3D) -> bool: return mi.mesh == null), "no mesh held under the cell's")
+	check_eq(pb.mesh_count(), drawn, "the cell draws them as before")
+	# One coming to rest in that cell draws itself and waits: the cell has nothing to be built again from.
+	var joined := pb.prop_count()
+	var late := PropKit.spawn(&"crate")
+	late.position = Vector3(-36.0, 0, 5)
+	_world.add_child(late)
+	await physics_frames(KitProp.SETTLE_FRAMES + 3)
+	await process_frames(1)
+	check(pb.has(late) and pb.prop_count() == joined, "a prop come to rest there waits (%d joined, %d before)" % [pb.prop_count(), joined])
+	check(late.batch_nodes().any(func(mi: MeshInstance3D) -> bool: return mi.visible and mi.mesh != null), "drawing itself")
+	# Moved, one draws itself at once: the same meshes, made from its members.
+	props[1].global_position += Vector3(0, 0, 1.0)
+	await process_frames(1)
+	check(not pb.has(props[1]), "moved, it left")
+	check(props[1].batch_nodes().all(func(mi: MeshInstance3D) -> bool: return mi.visible and mi.mesh != null), "its own batches drawn again, on the spot")
+	var apart := _verts_apart(before[1], _own_verts(props[1]))
+	check(apart < 0.0005, "vertex for vertex what they were (%.6f m apart)" % apart)
+	# Shot, one is holed as any other: its own batches drawn, the struck board on its own.
+	var m: StructureMember = props[0].get_members()[0]
+	var at := m.global_transform.origin
+	m.add_hole(at + Vector3(0, 0, 0.3), at - Vector3(0, 0, 0.3), 0.006)
+	await process_frames(2)
+	check(not pb.has(props[0]), "shot, it left")
+	check(props[0].batch_nodes().any(func(mi: MeshInstance3D) -> bool: return mi.visible and mi.mesh != null), "and draws itself")
+	check(not props[0]._batched.has(m), "the struck board out of its batch")
+	# Come near: the last has its own back, still hidden; the one that waited joins.
+	tm.start = Vector3(-34, 0, 5)
+	for i in 1200:
+		await physics_frames(1)
+		if not props[2].batches_gone() and pb._props.has(late):
+			break
+	await process_frames(1)
+	check(not props[2].batches_gone(), "near, the barrel's own batches are made again (%d in all)" % pb.taken_back_n)
+	check((hidden.call(props[2]) as Array).all(func(mi: MeshInstance3D) -> bool: return mi.mesh != null), "held, hidden, as before")
+	apart = _verts_apart(before[2], _own_verts(props[2]))
+	check(apart < 0.0005, "vertex for vertex what they were (%.6f m apart)" % apart)
+	check(pb._props.has(late), "and the prop that waited is drawn with it")
+	World.deterministic = was
+	tm.queue_free()
+	b.free()

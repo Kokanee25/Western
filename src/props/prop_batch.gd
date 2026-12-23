@@ -43,12 +43,34 @@ var _keys := {}
 ## "<mesh id>|<its vertices>" -> [ArrayMesh, how many parts hold it]
 var _flats := {}
 
+## (Gameplay's, #2209, Sean's word: the duplicates first.) A joined kit prop's own batches are hidden,
+## holding the same vertices its cell draws: far from you they're let go (`let_go`) and made again from
+## its members the moment it leaves, or as you come near (`take_back`; TownMemory steps `far_some`).
+## Vector3i -> how many of the cell's props have theirs let go. Such a cell isn't built again (it has
+## no meshes to build from): a prop that comes to rest there waits (`_waiting`), drawing itself, and
+## joins when the cell's props have theirs back.
+var _let_go_in := {}
+var _waiting := {}  # the prop -> its cell
+var _by_cell := {}  # Vector3i -> the props joined there
+var _far_done := {}  # the cells with nothing left to let go, as they stand
+var _near_cell := Vector3i(1 << 30, 0, 0)
+var _near_look := 0
+var _far_at := Vector3.ZERO  # where you were and how far counts as far, at TownMemory's last step
+var _far_m := 0.0
+## Props let go and taken back so far (the measure reads them).
+var let_go_n := 0
+var taken_back_n := 0
+
 ## Off (`-- --no-prop-batch`: the bench's before): every prop draws its own.
 static var enabled := not "--no-prop-batch" in OS.get_cmdline_user_args()
 
 
 ## The batch for `prop`'s world: a child of the topmost Node3D above it (the street), made the
 ## first time. Null where it isn't used.
+func _enter_tree() -> void:
+	add_to_group(&"prop_batches")
+
+
 static func for_prop(prop: Node3D) -> PropBatch:
 	if not enabled or RenderingServer.get_current_rendering_method() == "gl_compatibility":
 		return null
@@ -72,6 +94,13 @@ static func for_prop(prop: Node3D) -> PropBatch:
 ## frame, with every other prop joining).
 func join(prop: Node3D) -> void:
 	if _props.has(prop) or not prop.is_inside_tree():
+		return
+	var at := Vector3i((prop.global_position / CELL).floor())
+	if int(_let_go_in.get(at, 0)) > 0:
+		# Its cell can't be built again yet (#2209): it draws itself till the cell's props have theirs back.
+		if not _waiting.has(prop):
+			_waiting[prop] = at
+			prop.tree_exiting.connect(_stop_waiting.bind(prop), CONNECT_ONE_SHOT)
 		return
 	var parts := []
 	var inv := global_transform.affine_inverse()
@@ -105,6 +134,8 @@ func join(prop: Node3D) -> void:
 	var gone := leave.bind(prop)
 	_props[prop] = {"cell": cell, "parts": parts, "gone": gone}
 	_in_cell[cell] = int(_in_cell.get(cell, 0)) + 1
+	(_by_cell.get_or_add(cell, []) as Array).append(prop)
+	_far_done.erase(cell)
 	prop.tree_exiting.connect(gone, CONNECT_ONE_SHOT)
 	_dirty[cell] = true
 	if not _queued:
@@ -113,13 +144,34 @@ func join(prop: Node3D) -> void:
 
 
 ## The prop's own batches again, and its stretch of its cell's meshes gone (now).
+func _stop_waiting(prop: Node3D) -> void:
+	_waiting.erase(prop)
+
+
 func leave(prop: Node3D) -> void:
+	if _waiting.erase(prop) and prop.tree_exiting.is_connected(_stop_waiting):
+		prop.tree_exiting.disconnect(_stop_waiting)
 	var e: Dictionary = _props.get(prop, {})
 	if e.is_empty():
 		return
 	_props.erase(prop)
 	if prop.tree_exiting.is_connected(e.gone):
 		prop.tree_exiting.disconnect(e.gone)
+	var mine: Variant = _by_cell.get(e.cell)
+	if mine != null:
+		(mine as Array).erase(prop)
+		if (mine as Array).is_empty():
+			_by_cell.erase(e.cell)
+			_far_done.erase(e.cell)
+	if e.get("let_go", false):
+		# Its own batches first, from its members (#2209): now, if it's staying (touched, moved); at the
+		# end of the frame if it's leaving the tree (freed with its world: nothing is made; carried off:
+		# it has them by then).
+		_thaw(e.cell)
+		if prop.is_inside_tree() and not prop.is_queued_for_deletion() and not _exiting(prop):
+			prop.call(&"batches_again")
+		else:
+			prop.call_deferred(&"batches_again")
 	for p: Array in e.parts:
 		_let_go(p[5])
 		if is_instance_valid(p[3]):
@@ -156,7 +208,134 @@ func leave(prop: Node3D) -> void:
 
 
 func has(prop: Node3D) -> bool:
-	return _props.has(prop)
+	return _props.has(prop) or _waiting.has(prop)
+
+
+# Whether `prop` is being freed with something above it.
+static func _exiting(prop: Node) -> bool:
+	var n := prop
+	while n != null:
+		if n.is_queued_for_deletion():
+			return true
+		n = n.get_parent()
+	return false
+
+
+## A joined kit prop's own hidden batches let go (#2209): its cell holds the same vertices. Only what
+## the prop can make again (`batches_again`), and only once its cell is built. Whether it did.
+func let_go(prop: Node3D) -> bool:
+	var e: Dictionary = _props.get(prop, {})
+	if e.is_empty() or e.get("let_go", false) or _dirty.has(e.cell) or not prop.has_method(&"batches_let_go"):
+		return false
+	var mine := false
+	for p: Array in e.parts:
+		mine = mine or (int(p[4]) < 0 and is_instance_valid(p[3]))
+	if not mine or not prop.call(&"batches_let_go"):
+		return false
+	for p: Array in e.parts:
+		if int(p[4]) < 0 and is_instance_valid(p[3]):
+			p[1] = null
+			(p[3] as MeshInstance3D).mesh = null
+	e.let_go = true
+	_let_go_in[e.cell] = int(_let_go_in.get(e.cell, 0)) + 1
+	let_go_n += 1
+	return true
+
+
+## Its own batches made again, still hidden (you've come near: touched, it shows them with nothing to make).
+func take_back(prop: Node3D) -> void:
+	var e: Dictionary = _props.get(prop, {})
+	if e.is_empty() or not e.get("let_go", false):
+		return
+	e.let_go = false
+	prop.call(&"batches_again")
+	for p: Array in e.parts:
+		if p[1] == null and is_instance_valid(p[3]):
+			p[1] = (p[3] as MeshInstance3D).mesh
+	taken_back_n += 1
+	_far_done.erase(e.cell)
+	_thaw(e.cell)
+
+
+# One fewer of the cell's props let go: at none, the props that waited to join it do.
+func _thaw(cell: Vector3i) -> void:
+	_let_go_in[cell] = int(_let_go_in.get(cell, 1)) - 1
+	if int(_let_go_in[cell]) > 0:
+		return
+	_let_go_in.erase(cell)
+	for prop: Variant in _waiting.keys():
+		if _waiting[prop] == cell:
+			_waiting.erase(prop)
+			if is_instance_valid(prop) and (prop as Node3D).is_inside_tree():
+				if (prop as Node3D).tree_exiting.is_connected(_stop_waiting):
+					(prop as Node3D).tree_exiting.disconnect(_stop_waiting)
+				join(prop)
+
+
+## How far `at` (the world's) is from a cell's box.
+static func cell_distance(cell: Vector3i, at: Vector3) -> float:
+	var lo := Vector3(cell) * CELL
+	return at.clamp(lo, lo + Vector3.ONE * CELL).distance_to(at)
+
+
+## A step of letting go and taking back (#2209; TownMemory's tick): the nearest cell within `near_m` of
+## `at` with props let go takes them back (only if `take`: the dearer half, for a tick with nothing else
+## to do); else the cells past `far_m` let their props' own batches go; while `budget` lasts (a unit a
+## member made again, a unit a prop let go). A cell with nothing left to
+## let go isn't looked at again till a prop joins it or takes its own back, and the cells are looked
+## over for one come near every tenth step: a town at rest costs a tick a few lookups.
+## Whether there's more to do as things stand.
+func far_some(at: Vector3, near_m: float, far_m: float, budget: WorkBudget, take := true) -> bool:
+	var more := false
+	_far_at = at
+	_far_m = far_m
+	_near_look -= 1
+	if _near_look <= 0 and not _let_go_in.has(_near_cell):
+		_near_look = 10
+		var best := INF
+		for cell: Vector3i in _let_go_in:
+			var d := cell_distance(cell, at)
+			if d <= near_m and d < best:
+				best = d
+				_near_cell = cell
+		if best == INF and not _waiting.is_empty():
+			# No cell to take back for your coming: one a prop waits to join has its props' own back, is
+			# built again with it, and lets them go again (`_rebuild`).
+			for prop: Variant in _waiting:
+				if _let_go_in.has(_waiting[prop]):
+					_near_cell = _waiting[prop]
+					break
+	if _let_go_in.has(_near_cell):
+		if not take:
+			more = true  # (on a tick with nothing else to do)
+		else:
+			for prop: Node3D in (_by_cell.get(_near_cell, []) as Array).duplicate():
+				if budget.over():
+					return true
+				if (_props[prop] as Dictionary).get("let_go", false):
+					take_back(prop)
+					budget.spend(int(prop.call(&"member_count")))
+			if _let_go_in.has(_near_cell):
+				return true
+	# (A prop waiting to join a cell is work left: the cell's turn comes, above.)
+	more = more or not _waiting.is_empty()
+	if _far_done.size() >= _by_cell.size():
+		return more
+	for cell: Vector3i in _by_cell:
+		if _far_done.has(cell):
+			continue
+		if _dirty.has(cell):
+			more = true  # (built at the end of this frame)
+			continue
+		if cell_distance(cell, at) <= far_m:
+			continue
+		for prop: Node3D in _by_cell[cell]:
+			if not (_props[prop] as Dictionary).get("let_go", false) and let_go(prop):
+				budget.spend()
+				if budget.over():
+					return true
+		_far_done[cell] = true
+	return more
 
 
 func prop_count() -> int:
@@ -342,9 +521,18 @@ static func _flat(mesh: ArrayMesh) -> ArrayMesh:
 
 func _rebuild() -> void:
 	_queued = false
-	for cell: Vector3i in _dirty:
+	var built := _dirty.keys()
+	for cell: Vector3i in built:
 		_build(cell)
 	_dirty.clear()
+	# A cell built far from you lets its props' own batches go at once (#2209): in the load the next
+	# cell is built in the room that gives back, not on top of it.
+	if _far_m > 0.0:
+		for cell: Vector3i in built:
+			if cell_distance(cell, _far_at) > _far_m:
+				for prop: Node3D in _by_cell.get(cell, []):
+					let_go(prop)
+				_far_done[cell] = true
 
 
 func _build(cell: Vector3i) -> void:
@@ -356,12 +544,15 @@ func _build(cell: Vector3i) -> void:
 		var e: Dictionary = _props[prop]
 		if e.cell == cell and is_instance_valid(prop):
 			for p: Array in e.parts:
-				indexed[p[0]] = bool(indexed.get(p[0], true)) and (p[1] as ArrayMesh).surface_get_array_index_len(0) > 0
+				if p[1] != null:
+					indexed[p[0]] = bool(indexed.get(p[0], true)) and (p[1] as ArrayMesh).surface_get_array_index_len(0) > 0
 	for prop: Variant in _props:
 		var e: Dictionary = _props[prop]
 		if e.cell != cell or not is_instance_valid(prop):
 			continue
 		for p: Array in e.parts:
+			if p[1] == null:
+				continue  # (let go, #2209: a cell with such a prop isn't built again; kept safe all the same)
 			var key: String = p[0]
 			var mesh: ArrayMesh = p[1] if indexed[key] else _flat(p[1])
 			var st: SurfaceTool = tools.get(key)

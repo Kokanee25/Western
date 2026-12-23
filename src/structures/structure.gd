@@ -206,6 +206,16 @@ var _shadow_result: Array = []
 ## the batches (from one merged mesh the sun's shadow came out a little different on thin edges
 ## near the camera).
 var _shadow: MeshInstance3D
+## Where each batch's vertices sit in the built shadow (`_shadow`, merged of every batch at the build):
+## key -> Vector2i(first vertex, how many). A batch drawn again since has its stretch collapsed there
+## (`_shadow_zero`) and casts from `_shadow_new`, merged of those batches alone: only they keep their
+## arrays (`_batch_arrays`), not the whole building's (#2209: 1 to 2 KB a member, kept for a merge that
+## an untouched building never runs again).
+var _shadow_ranges := {}
+## Batches drawn again (or gone) since the built shadow, their stretch of it still to collapse.
+var _shadow_gone := {}
+var _shadow_going: Array = []
+var _shadow_new: MeshInstance3D
 var _by_stack: Array[StructureMember] = []  # see by_stack()
 var _show_after := {}  # members unbatched `soon`: shown when their batch is rebuilt
 var _hide_after := {}  # members batched after the build (a cut's ends): hidden when their batch has them
@@ -1101,6 +1111,8 @@ func _any_fire(list: Array) -> bool:
 func _apply_batch(key: Array, list: Array, arrays: Array, fire: bool, inputs: Variant = null) -> void:
 	var mat: Material = key[0]
 	var old: MeshInstance3D = _batches.get(key)
+	if _shadow_ranges.has(key):
+		_shadow_gone[key] = true
 	if list.is_empty() or arrays.is_empty():
 		if old:
 			old.queue_free()
@@ -1671,18 +1683,33 @@ static func _shadow_source(inputs: Array, frame: Basis) -> Dictionary:
 
 ## The shadow mesh now, on this thread (the build; tests).
 func _build_shadow() -> void:
-	_set_shadow(_merge_batches(_batch_arrays.values()))
+	var spans: Array = []
+	_set_shadow(_merge_batches(_batch_arrays.values(), spans))
+	# Where each batch's stretch is; the arrays themselves aren't kept (a batch drawn again brings its own).
+	_shadow_ranges.clear()
+	_shadow_gone.clear()
+	var keys := _batch_arrays.keys()
+	for i in keys.size():
+		_shadow_ranges[keys[i]] = spans[i]
+	_batch_arrays.clear()
+	_set_shadow_new(null)
 
 
 ## One set of mesh arrays of them all (vertices, normals, indices; empty for none). Pure data, no
 ## rendering calls: runs on a worker (a worker asking the rendering server for a mesh's arrays
 ## waits on the main thread, which deadlocks the moment the main thread waits on the worker).
 ## The batches sit at the structure's origin, so their vertices need no moving.
-static func _merge_batches(parts: Array) -> Array:
+## `spans` (if given) gets each part's stretch of the vertices, a Vector2i(first, how many) a part.
+static func _merge_batches(parts: Array, spans: Variant = null) -> Array:
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var indices := PackedInt32Array()
 	for part: Variant in parts:
+		if spans != null and not (spans as Array).is_empty():
+			var last: Vector2i = (spans as Array)[-1]
+			(spans as Array)[-1] = Vector2i(last.x, verts.size() - last.x)
+		if spans != null:
+			(spans as Array).append(Vector2i(verts.size(), 0))
 		if part is Dictionary:
 			_merge_shadow_source(part, verts, normals, indices)
 			continue
@@ -1700,6 +1727,9 @@ static func _merge_batches(parts: Array) -> Array:
 		else:
 			for i in v.size():
 				indices.append(base + i)
+	if spans != null and not (spans as Array).is_empty():
+		var last: Vector2i = (spans as Array)[-1]
+		(spans as Array)[-1] = Vector2i(last.x, verts.size() - last.x)
 	if verts.is_empty():
 		return []
 	var out: Array = []
@@ -1765,6 +1795,79 @@ func _set_shadow_mesh(mesh: ArrayMesh) -> void:
 	_shadow.mesh = mesh
 
 
+# --- Its own batches let go while something else draws them (#2209) -------------------------------
+
+var _batches_gone := false
+
+
+## Its batches' meshes have been let go by what draws it meanwhile (a kit prop at rest far off, drawn
+## in its PropBatch cell with its neighbours: the same vertices held twice were 127 MB of the planned
+## town's far furniture). `batches_again` makes them from its members, as its build did. False if its
+## batches can't be made again that way (boards drawn as instances).
+func batches_let_go() -> bool:
+	if not _batch_inst.is_empty() or _batch_task >= 0 or not _batch_dirty.is_empty():
+		return false
+	_batches_gone = true
+	_batch_arrays.clear()
+	return true
+
+
+func batches_gone() -> bool:
+	return _batches_gone
+
+
+## Its batches' meshes made again (it's about to draw itself, or you've come near): every batch from
+## its members, its shadow from them, and the members it had to make nodes of at rest again.
+func batches_again() -> void:
+	if not _batches_gone:
+		return
+	_batches_gone = false
+	var t := Prof.start()
+	for key: Array in _batch_members.keys():
+		_build_batch(key)
+	_build_shadow()
+	if rest_batched and members_rest:
+		for m: StructureMember in _batched:
+			if not m.resting():
+				m.rest(_frees_rest_nodes(), false)
+	Prof.stop(&"batches", t)
+
+
+## The shadow of the batches drawn again since the build (null: none).
+func _set_shadow_new(mesh: ArrayMesh) -> void:
+	if mesh == null:
+		if _shadow_new and is_instance_valid(_shadow_new):
+			_shadow_new.queue_free()
+		_shadow_new = null
+		return
+	if _shadow_new == null or not is_instance_valid(_shadow_new):
+		_shadow_new = MeshInstance3D.new()
+		_shadow_new.name = "ShadowNew"
+		_shadow_new.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		_shadow_new.layers = Layers.VIS_WALLS
+		add_child(_shadow_new, false, Node.INTERNAL_MODE_BACK)
+	_shadow_new.mesh = mesh
+
+
+## A batch's stretch of the built shadow collapsed in place (its vertices to one point: its triangles
+## are only its own, so they draw nothing; no mesh made, as PropBatch and RubbleRest do theirs).
+func _shadow_zero(key: Array) -> void:
+	var span: Variant = _shadow_ranges.get(key)
+	_shadow_ranges.erase(key)
+	if span == null or (span as Vector2i).y <= 0 or _shadow == null or not is_instance_valid(_shadow):
+		return
+	var mesh := _shadow.mesh as ArrayMesh
+	if mesh == null or mesh.get_surface_count() == 0:
+		return
+	var stride := RenderingServer.mesh_surface_get_format_vertex_stride(mesh.surface_get_format(0), mesh.surface_get_array_len(0))
+	var zeros := PackedByteArray()
+	zeros.resize((span as Vector2i).y * stride)
+	RenderingServer.mesh_surface_update_vertex_region(mesh.get_rid(), 0, (span as Vector2i).x * stride, zeros)
+	if _shadow_ranges.is_empty():
+		_shadow.queue_free()  # (nothing of the built shadow left)
+		_shadow = null
+
+
 ## The shadow mesh again, soon: on a worker thread, one at a time, at most every
 ## SHADOW_REBUILD_GAP; asked again meanwhile, once more when that's done.
 func _shadow_soon() -> void:
@@ -1789,6 +1892,8 @@ func _shadow_start() -> void:
 	_shadow_wanted = false
 	_shadow_last = World.now()
 	var parts := _batch_arrays.values()  # the arrays themselves are never changed, only replaced
+	_shadow_going = _shadow_gone.keys()  # (the batches this merge has anew: their old stretches go when it's in)
+	_shadow_gone.clear()
 	_shadow_task = WorkerThreadPool.add_task(func() -> void:
 		_shadow_result = _merge_batches(parts)
 		_shadow_done.call_deferred(), true, "structure shadow mesh")  # high priority: a low one can hang the quit (#392, #435)
@@ -1807,7 +1912,12 @@ func _shadow_done() -> void:
 	if not is_inside_tree():
 		Prof.stop(&"shadow_set", t)
 		return
-	_set_shadow(_shadow_result)
+	# The batches drawn again since the build cast from their own merge; their stretches of the built
+	# shadow go at the same moment.
+	for key: Array in _shadow_going:
+		_shadow_zero(key)
+	_shadow_going = []
+	_set_shadow_new(_shadow_mesh(_shadow_result))
 	Prof.stop(&"shadow_set", t)
 	_shadow_result = []
 	if _shadow_wanted:
@@ -1828,6 +1938,12 @@ func _clear_batches() -> void:
 	if _shadow and is_instance_valid(_shadow):
 		_shadow.free()
 	_shadow = null
+	if _shadow_new and is_instance_valid(_shadow_new):
+		_shadow_new.free()
+	_shadow_new = null
+	_shadow_ranges.clear()
+	_shadow_gone.clear()
+	_shadow_going = []
 	for key in _batches:
 		var mi: Node = _batches[key]
 		if is_instance_valid(mi):
@@ -1894,6 +2010,8 @@ func _inst_group(m: StructureMember) -> Variant:
 func _apply_instances(key: Array, list: Array) -> void:
 	var node: MultiMeshInstance3D = _batches.get(key)
 	_batch_arrays.erase(key)
+	if _shadow_ranges.has(key):
+		_shadow_gone[key] = true
 	_fire_mats.erase(key)
 	_looks.erase(key)
 	var buf := PackedFloat32Array()

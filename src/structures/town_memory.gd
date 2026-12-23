@@ -34,6 +34,12 @@ var rest_ms := 0.25
 var settle_ms := 2.0
 var settle_units := 60
 var rest_units := 6
+## Furniture's own batches let go or made again a tick (a prop let go, or a member made again, a unit).
+var props_units := 24
+## The share of a tick that also wakes or rests members, for letting furniture's own batches go.
+var props_ms := 0.1
+var _prop_batches: Array = []
+var _batch_look := 0
 ## Where you'll be before there's a player to ask (the valley's start: the crossroads).
 var start := Vector3.ZERO
 
@@ -68,10 +74,10 @@ var _pin_i := 0
 func _init() -> void:
 	var cfg: Variant = JSON.parse_string(FileAccess.get_file_as_string(CONFIG)) if FileAccess.file_exists(CONFIG) else null
 	if cfg is Dictionary:
-		for k: String in ["wake_m", "release_m", "near_m", "hold_s", "touched_hold_s", "wake_ms", "rest_ms", "settle_ms"]:
+		for k: String in ["wake_m", "release_m", "near_m", "hold_s", "touched_hold_s", "wake_ms", "rest_ms", "settle_ms", "props_ms"]:
 			if (cfg as Dictionary).has(k):
 				set(k, float(cfg[k]))
-		for k: String in ["wake_units", "rest_units", "settle_units"]:
+		for k: String in ["wake_units", "rest_units", "settle_units", "props_units"]:
 			if (cfg as Dictionary).has(k):
 				set(k, int(cfg[k]))
 	release_m = maxf(release_m, wake_m + 1.0)
@@ -172,16 +178,36 @@ func _physics_process(_delta: float) -> void:
 					var t1 := Time.get_ticks_usec()
 					_whole(st)
 					worst_whole_ms = maxf(worst_whole_ms, (Time.get_ticks_usec() - t1) / 1000.0)
+		_props_some(at, false)
 		_idle = false
 		last_ms = (Time.get_ticks_usec() - t0) / 1000.0
 		worst_wake_ms = maxf(worst_wake_ms, last_ms)
 	else:
 		_rest_some(now)
 		_warm_next()
+		if _props_some(at, _resting == null):
+			_idle = false
 		last_ms = (Time.get_ticks_usec() - t0) / 1000.0
 		worst_rest_ms = maxf(worst_rest_ms, last_ms)
 	worst_ms = maxf(worst_ms, last_ms)
 	Prof.stop(&"town_memory", prof)
+
+
+# The furniture drawn together (PropBatch): past `release_m` a prop's own batches are let go, the cell
+# drawing the same vertices (every tick, a few: in the load it keeps the two from piling up); within
+# `wake_m` they're made again, a few a tick, when `take` (a tick with nothing to wake or rest).
+# Whether there's more to do.
+func _props_some(at: Vector3, take: bool) -> bool:
+	_batch_look -= 1
+	if _batch_look <= 0 or _prop_batches.is_empty():
+		# (Looked for again while there's none: the first is made when the first prop comes to rest.)
+		_batch_look = 60
+		_prop_batches = get_tree().get_nodes_in_group(&"prop_batches")
+	var more := false
+	for pb: Variant in _prop_batches:
+		if is_instance_valid(pb):
+			more = (pb as PropBatch).far_some(at, wake_m, release_m, WorkBudget.new(rest_ms if take else props_ms, props_units), take) or more
+	return more
 
 
 ## Nothing left to wake or to rest as things stand (a measure waits for this).

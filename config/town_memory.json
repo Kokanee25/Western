@@ -9,6 +9,8 @@
 	"wake_units": 10,
 	"rest_ms": 0.25,
 	"rest_units": 6,
+	"props_units": 24,
+	"props_ms": 0.1,
 	"settle_ms": 2.0,
 	"settle_units": 60
 }
