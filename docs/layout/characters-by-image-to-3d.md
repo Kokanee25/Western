@@ -5,7 +5,7 @@
   his model is `private/<build>`, his lighter levels `private/<build>_lod1..3` (reports only:
   `PeopleBodies.glb_of`, `simplified`, `thin_cards` cut them from his GLB at load). His report's
   `alpha_cut` (the grooms' coverage, `body_skin`'s `alpha_cut`), `wears` (BodyMesh's hat on a whole
-  man) and `under_hat`. `tools/characters/private_people.gd` builds each level as the game does;
+  man) and `under_hat` (his hair: hidden till the hat's off). `tools/characters/private_people.gd` builds each level as the game does;
   `tools/characters/metahuman_bench.py` is the valley bench with him as the townsfolk
   (perf_bench `--folk-model=`, `--folk-far-model=`, `--folk-dress`; the cast's build, T1, or `--model=`);
   `tools/characters/cast_valley.gd` counts who plays every man in the valley (noon street, saloon B at night)
