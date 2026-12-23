@@ -143,9 +143,9 @@ uniform float groom_edge = 0.0;
 // (#2127 step 5) The strands' own two highlights, light(): the cuticle's tilt (radians) that parts them,
 // how rough each is along the strand, and how strong.
 uniform float hair_tilt = 0.035;
-uniform float hair_rough = 0.3;
-uniform float hair_rough_second = 0.5;
-uniform float hair_sheen = 0.6;
+uniform float hair_rough = 0.5;
+uniform float hair_rough_second = 0.6;
+uniform float hair_sheen = 1.0;
 uniform float hair_second = 1.6;
 varying vec3 mh_strand;  // root to tip, view space
 #endif

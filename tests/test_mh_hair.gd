@@ -28,6 +28,7 @@ func test_every_hair_dial_is_a_uniform_at_the_same_value() -> void:
 		if at >= 0:
 			check_near(inc.substr(at).get_slice("= ", 1).to_float(), float(HumanBody.mh_hair[k]), 0.0001, "%s the same in both" % k)
 	check(float(HumanBody.mh_hair[&"light"]) > 0.0, "on by default")
+	check(float(HumanBody.mh_hair[&"beard"]) < 1.0, "his beard shines less than his hair")
 
 
 func test_his_hair_is_the_one_metahuman_path() -> void:

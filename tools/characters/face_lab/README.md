@@ -94,6 +94,9 @@ highlight, his hair before step 5), `scalp=0` (his scalp left off: the hole of #
   non-finite light that the glow spreads into a white blob over his face (not his skin's scattering,
   specular or pores, the eye's coat, the brows or lashes: #2140's probes); `--small` turns the glow off
   for it (`--no-glow`, recorded in `index.json`). The GPU shows none and keeps the game's glow.
+- **More than two runs in one go: compare only the first two** (#2127 step 5, lavapipe). From the third on, every
+  other run draws his hair without its own shadow from the lamps (lit pale on the lamp's side), the same dials or
+  not and whatever `--settle`. Not found why; put `again:` (the first run's dials) last to see whether it did.
 - A GPU run costs about $0.03-0.10 (config/gpu_budget.json's month cap); one pod a request.
 - What it shows of known faults: the painted patches at his hairline and temples, the chin
   holes and hard cut under the brim (#2139, all in his head's texture). Light work is #2138's; this lab only shows it.

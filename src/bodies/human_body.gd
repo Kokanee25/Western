@@ -1348,9 +1348,10 @@ static var mh_groom_edge := {}
 ## (#2127 step 5) His hair's, beard's and brows' own light (body_skin.gdshaderinc light(), MH_GROOM_LIGHT;
 ## "light" 0, or `--mh-hair-light=off` after the `--`: Godot's one highlight, the judge's before): the
 ## strands' two bands, hair_tilt apart (the first towards the root, the second, the hair's own colour,
-## towards the tip), how rough each is and how strong (hair_sheen, hair_second).
+## towards the tip), how rough each is and how strong (hair_sheen, hair_second), and his beard's share of that.
 static var mh_hair := {&"light": 0.0 if "--mh-hair-light=off" in OS.get_cmdline_user_args() else 1.0,
-		&"hair_tilt": 0.035, &"hair_rough": 0.3, &"hair_rough_second": 0.5, &"hair_sheen": 0.6, &"hair_second": 1.6}
+		&"hair_tilt": 0.035, &"hair_rough": 0.5, &"hair_rough_second": 0.6, &"hair_sheen": 1.0, &"hair_second": 1.6, &"beard": 0.5}
+const MH_BEARD: Array[String] = ["beard", "mustache"]
 const MH_HAIR_DIALS: Array[StringName] = [&"hair_tilt", &"hair_rough", &"hair_rough_second", &"hair_sheen", &"hair_second"]
 const MH_GROOM_ENGINE_SHADER := preload("res://src/bodies/shaders/body_groom_mh_engine.gdshader")
 ## His eyes (#2126): the sclera's roughness under the tear film, the cornea's clearcoat (amount,
@@ -1461,7 +1462,9 @@ func _mh_material(shape: String, base: StandardMaterial3D, data: Dictionary, dou
 			m.set_shader_parameter(&"lid_shadow", mh_eye[&"lid_shadow_shell"])
 	elif shader == MH_GROOM_SHADER or shader == MH_GROOM_ENGINE_SHADER:
 		for k: StringName in MH_HAIR_DIALS:
-			m.set_shader_parameter(k, mh_hair[k])
+			# (his beard and mustache weaker: as strong as his hair they went blond under a lamp)
+			var less := float(mh_hair[&"beard"]) if shape in MH_BEARD and k in [&"hair_sheen", &"hair_second"] else 1.0
+			m.set_shader_parameter(k, float(mh_hair[k]) * less)
 		m.set_shader_parameter(&"groom_density", float(mh_groom_density.get(shape, 1.0)))
 		m.set_shader_parameter(&"groom_soften", float(mh_groom_soften.get(shape, 0.0)))
 		m.set_shader_parameter(&"groom_edge", float(mh_groom_edge.get(shape, 0.0)))
