@@ -1,0 +1,22 @@
+{
+ "ok": false,
+ "started": "2026-12-23T06:32:20+00:00",
+ "gpu": "NVIDIA RTX A4500",
+ "cloud": "COMMUNITY",
+ "rate_per_hour": 0.19,
+ "data_center": null,
+ "pod_minutes": 15.03,
+ "terminated": true,
+ "cost_estimate": 0.0476,
+ "month_spend_before": 30.33839771307703,
+ "month_spend_after": 30.33839771307703,
+ "month_cap": 44.0,
+ "wall_s": 906,
+ "error": "the pod never offered SSH",
+ "run": "505",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/51264097053",
+ "branch": "claude/blissful-edison-lgebfg",
+ "request": "requests/render/face-hair-r1.txt",
+ "sha": "9ae34ec1a17067b0bb27b86a83a32245f8591de4",
+ "published": "2026-12-23T06:47:29+00:00"
+}
