@@ -697,7 +697,8 @@ func _put_out(delta: float) -> bool:
 						pl.seat.stand()
 					pl.pushed(dir * _n("out_mps", 3.5))
 				elif actor is HumanBody:
-					(actor as HumanBody).take_push(chest, dir, 80.0 * _n("out_mps", 3.5), 0.0, man)
+					var hb := actor as HumanBody  # (a man the house sees out itself: TownTrouble's `stay`; a shove's weight, PlayerShove's)
+					hb.take_push(chest, dir, float(PlayerShove.knock(24.0, 3.0, hb._body_mass(), false).momentum), 0.0, man)
 				Events.deed.emit(man, &"shove", actor, man.global_position)
 				_say("manners.barred.shove")
 			if t >= 1.2:

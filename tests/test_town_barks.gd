@@ -12,6 +12,9 @@ const ONS := ["pass", "chat", "chat.reply", "knock", "knock.wait", "react.shot_f
 	"happen.debt.0", "happen.debt.1", "happen.debt.2", "happen.grudge.0", "happen.grudge.1", "happen.grudge.2", "happen.spill.0", "happen.spill.1", "happen.spill.2", "happen.walk", "happen.shove", "happen.settled", "happen.cowed", "happen.theft.cry.mine", "happen.theft.cry", "happen.theft.missed", "happen.theft.tell.mine", "happen.theft.tell", "happen.theft.tell.nobody.mine", "happen.theft.tell.nobody", "happen.theft.caught", "happen.theft.let_go",
 	# Pestering, the fist fight and the quick word's answers (#2038), TownTrouble's.
 	"happen.pester.0", "happen.pester.1", "happen.pester.2", "happen.pester.her.0", "happen.pester.her.1", "happen.pester.her.2", "happen.pester.her.moves", "happen.pester.her.off", "happen.pester.her.thanks", "happen.pester.barkeep", "happen.pester.room", "happen.pester.off", "happen.pester.shove", "happen.fight.0", "happen.fight.1", "happen.fight.crowd", "happen.fight.down", "happen.word.backs_off", "happen.word.mouths_goes", "happen.word.mouths_stays", "happen.word.escalates.shove", "happen.word.escalates.swing", "happen.word.escalates.gun",
+	# Asked (#2206): a woman pestered asks the deputy; a man who won't go (`stay`).
+	"happen.pester.her.ask", "happen.stay.0", "happen.stay.1", "happen.stay.man", "happen.stay.man.goes", "happen.stay.ask",
+	"happen.stay.agreed", "happen.stay.refused", "happen.stay.out", "happen.stay.thanks",
 	# Pushing by (#1939, PlayerGiveWay): the man nudged aside grumbles; again and again, it's rude.
 	"give_way.nudge", "give_way.rude"]
 const KNOWN := ["on", "once", "regard", "view", "fact", "day", "hour", "spot", "at", "whom", "who_you", "shaken", "indoors", "opinion", "you", "sober", "law"]

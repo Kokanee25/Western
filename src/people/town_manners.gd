@@ -323,7 +323,7 @@ func start_act(kind: String, man: HumanBody, actor: Node3D, r: Dictionary, a: Di
 	var act := MannersAct.new(self, kind, man, actor, r, a, info)
 	if act.ok:
 		acts.append(act)
-		if kind == "put_out":
+		if kind == "put_out" and actor is Player:
 			_out_tries += 1
 
 
