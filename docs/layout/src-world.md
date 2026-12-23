@@ -24,6 +24,8 @@
   lets it run; 7 jumps through `hour_stops` (noon, 15:30, 17:36, 21:30). The high sun's dials
   ("High sun" in the config: `exposure_day`, `ambient_sky_day`, `sky_high_*`, `fog_high_sun`) scale
   by `get_high_sun()`; at their defaults the light is as it was.
+  The night's faint sky light (#2132, the bible's rule 8): `ambient_sky_night` (the sky's share of the ambient at
+  night) and `ambient_night_cool` (the rest toward `ambient_night_colour`, a soft blue-grey); 1 and 0 as before.
 - **The calendar** (#1832; `Calendar`, `config/calendar.json`, `docs/story/CALENDAR.md` plan B): day 1 is
   Saturday 24 June 1882; `date_of`, `weekday` (0 Sunday), `date_text` ("Saturday, the 24th of June": the
   notebook's head, the watch, waking, loading), `fixed_day` (`days`: the Fourth day 11, Payday Night day

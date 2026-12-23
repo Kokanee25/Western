@@ -5196,7 +5196,13 @@
 			0.57
 		],
 		"window_day": 14.0,
-		"day_fill": 0.32
+		"day_fill": 0.32,
+		"lamps": {
+			"falloff": 2.0,
+			"reach": 0.75,
+			"energy": 2.6,
+			"_doc": "saloon B's standard (#1768, #2132's look audit: the critic's 'lit flat end to end'): every lamp falls off as the inverse square, reaching 0.75 of its range, at 2.6 times its energy so the pools under them stay as bright: pools with real dark between, not the walls lit end to end"
+		}
 	},
 	"dressing": {
 		"_doc": "#2081: the plan's set list (docs/briefs/buildings/hotel-plan.md), its kit props in the judged rooms and on the porch, placed by the building's own build (SpecBuilding._dressing, PropDressing; [x, y over the ground floor, z] in this spec's space; the upper floor's y 4.115). The plan's new props wait for ChatGPT's batch and its review (#2047's rule). Left out for the valley's memory (#2081: kit props cost ~0.5 MB each; the full set put the valley 32 MB over its 4,096 MB): the bar's tables, the parlour, the spittoons and the dining room (its tables, chairs, sideboard and the rest wait for the plan's batch). Not dressed yet: the office, the suite, the other guest rooms, the wing and the cellar (the plan lists theirs). Written by hand: make_spec.py reads it.",

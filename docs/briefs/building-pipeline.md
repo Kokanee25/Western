@@ -46,7 +46,11 @@ building lab picks it up first.
    lab has approved.
 5. **The judge.** Renders from the sheet's own views, side by side with it, for the judge and the
    blind critic, plus the checks below.
-6. **The recipe.** What went wrong gets written into the recipe, so the tenth building is easier
+6. **The light** (Sean, 2026-12-21, #2132): **a building is done only when it has its lighting plan and its
+   cinematography pass** (`docs/briefs/cinematography.md` §4): the plan's lamps, windows, haze and key shots
+   a room, then the building lit to it at dawn, noon, dusk and night in the lab, judged against the look bible,
+   its key shots' goldens locked. Every light motivated by a period source (the brief's rule).
+7. **The recipe.** What went wrong gets written into the recipe, so the tenth building is easier
    than the first.
 
 ## The building spec

@@ -88,6 +88,10 @@ const VIEWS := {
 	# (#2126) a man with his hat on standing in the open street in the full afternoon sun (street_face
 	# caught a hatless man in the saloon's shaded doorway): moved out into a spot the sun reaches.
 	"street_sun": [Vector3(9.4, 2.4, -19.0), Vector3(9.4, 4.6, 0.0), 38.0, 14.5],
+	# (#2132, the look audit) Main Street from the east (street_dusk's camera) at dawn and at noon, beside
+	# street_golden and street_night: the street's four times against the look bible.
+	"street_dawn": [Vector3(-14.0, 1.7, -12.0), Vector3(8.2, 7.6, 0.0), 54.0, 6.4],
+	"street_noon": [Vector3(-14.0, 1.7, -12.0), Vector3(8.2, 7.6, 0.0), 54.0, 12.0],
 	# (#2127, the characters lane's) a man at a card table at night from where you'd stand, at 1, 3 and 10 m:
 	# the player's eye height and the game's field of view (the numbers here unused but the hour).
 	"card_1m": [Vector3(10.74, 2.6, 2.6), Vector3(4.05, 2.6, 10.5), 75.0, 21.5],

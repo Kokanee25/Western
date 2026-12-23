@@ -373,8 +373,10 @@ func apply_visuals() -> void:
 		env.ambient_light_energy = lerpf(config.ambient_energy_night, config.ambient_energy_day, daylight) \
 				* lerpf(1.0, config.ambient_low_sun, golden)
 		env.ambient_light_color = (warm * config.ambient_warm_level).lerp(config.ambient_day_colour * config.ambient_warm_level * 2.0,
-				config.ambient_day_cool * high)
-		env.ambient_light_sky_contribution = lerpf(config.ambient_sky_day, config.ambient_sky_low_sun, golden)
+				config.ambient_day_cool * high).lerp(config.ambient_night_colour, config.ambient_night_cool * (1.0 - daylight))
+		# (#2132) at night the sky gives ambient_sky_night of the ambient, the rest the night's glow above.
+		env.ambient_light_sky_contribution = clampf(lerpf(config.ambient_sky_day, config.ambient_sky_low_sun, golden)
+				- (1.0 - config.ambient_sky_night) * (1.0 - daylight), 0.0, 1.0)
 		# The painting's golden hour is a dark picture with a bright road and sky: the eye's
 		# exposure comes down with the sun.
 		env.tonemap_exposure = lerpf(config.exposure_night, lerpf(config.exposure_day, config.exposure_low_sun, golden), daylight)
