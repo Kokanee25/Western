@@ -843,6 +843,12 @@ func _on_shot(origin: Vector3, _direction: Vector3, shooter: Node) -> void:
 		trouble(origin, shooter as Node3D)
 
 
+## Is the room hushed for `at` (#2206): in it, and trouble within `hold_s` (a fight going on: every blow is
+## trouble again)? Nobody there starts a chat, an overheard exchange or the day's news to you through it.
+func hushed(at: Vector3) -> bool:
+	return _built and since_trouble < _n("hold_s", 10.0) and inside(at, 1.0)
+
+
 ## Trouble at `at` (by `who`): the director stops, and each man who hasn't sensed it himself looks
 ## round after his own delay, by his distance (the piano player ducks).
 func trouble(at: Vector3, who: Node3D) -> void:

@@ -1060,6 +1060,8 @@ func _talk_step() -> void:
 			continue
 		if vf.overheard and vf.overheard.busy(id):
 			continue  # mid-exchange with another man (#1293): he turns to you by its own rule, or not
+		if vf.room != null and vf.room.hushed(man.global_position):
+			continue  # (a fight in the room, #2206: nobody tells you the day's news through it)
 		# A bark reaches you from a stride or two further (`bark_m`, #1184: the day street's talk was thin);
 		# his set's lines and his news, from `near_m`.
 		var reach := float(talk.get("near_m", 4.0)) if pd.has("says") or rid != 0 else float(talk.get("bark_m", talk.get("near_m", 4.0)))
