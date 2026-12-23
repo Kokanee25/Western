@@ -5,6 +5,7 @@ extends BridgeLab
 
 const HELP := {
 	"lr_eval": "lr_eval EXPR -> a GDScript expression's value against the running game (names: player, folk, main, tree, story, bridge); for finding out why, never for play",
+	"lr_badge": "lr_badge [off] -> the deputy's badge on you (the story's fact `nolaw.deputy`, as free roam has it after the sheriff's death; the bridge runs with the missions off, so it's never given)",
 	"lr_evening": "lr_evening -> the evening at a glance: day, weekday, hour, who's in the saloon and on the street, what's running, what's planned, the lines said since the last call",
 }
 
@@ -25,6 +26,14 @@ func _cmd_lr_eval(a: Array) -> Dictionary:
 	if e.has_execute_failed():
 		return {"ok": false, "error": e.get_error_text()}
 	return {"value": _plain(v)}
+
+
+func _cmd_lr_badge(a: Array) -> Dictionary:
+	if a.size() > 0 and String(a[0]) == "off":
+		StoryState.clear("nolaw.deputy")
+	else:
+		StoryState.set_fact("nolaw.deputy", true)
+	return {"deputy": StoryState.has_fact("nolaw.deputy")}
 
 
 func _plain(v: Variant, depth := 0) -> Variant:
