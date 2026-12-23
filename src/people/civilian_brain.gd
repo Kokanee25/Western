@@ -29,7 +29,7 @@ static var LINES: Dictionary = Speech.kinds_from("res://config/civilian_lines.js
 ## A man's lines come no closer than this (s) (#773, the cards playtest: the drifter's hiding and
 ## pleading lines two a second for 20 s), but for these, which come once and matter.
 const SAY_GAP := 2.5
-const SAY_ALWAYS := [&"fire", &"thanks", &"chair", &"hurt", &"hurt_arm", &"hurt_blast"]
+const SAY_ALWAYS := [&"fire", &"thanks", &"chair", &"hurt", &"hurt_arm", &"hurt_blast", &"hurt_fist"]
 ## What a blast throws at a man (the body's hit kinds), not a gun's ball (#1125).
 const BLAST_KINDS := [&"blow", &"splinter", &"gravel", &"blast", &"burn"]
 ## Another man's cower line this recently (ms): he's likelier to keep quiet, and never says the same.
@@ -151,6 +151,11 @@ var _wounds_seen := 0
 var _hurt_spent := false
 ## The last hit on him (HumanBody.hit's kind and segment): what he cries out.
 var _hit_kind := &""
+## The physics frame a fist was last on its way to him (`fist_from`), and how long that holds for his cry.
+var _fist_frame := -1000
+const FIST_FRAMES := 3
+## The last thing that hit him was that fist (till the next thing does).
+var _hit_fist := false
 var _hit_seg := &""
 var _down_s := 0.0
 var _call_down := 0.0
@@ -234,6 +239,7 @@ func _ready() -> void:
 	Events.hours_passed.connect(_on_hours_passed)
 	body.hit.connect(func(info: Dictionary) -> void:
 		_hit_kind = StringName(info.get("kind", &""))
+		_hit_fist = Engine.get_physics_frames() - _fist_frame <= FIST_FRAMES
 		_hit_seg = StringName(info.get("segment", &"")))
 	Events.scorched.connect(func(who: Node, amount: float) -> void:
 		if who == body:
@@ -467,9 +473,18 @@ func _on_hurt() -> void:
 		_go_hurt()
 
 
-## What he cries when he's hurt, by what hit him: a blast's piece (or a blast heard just now with no
+## A fist is on its way to him (TownTrouble's punch, the brawl's: told just before the blow lands). His cry is
+## then a struck man's (#2206: "Ah! What hit me?" from a man punched in the face by the man he was fighting;
+## a blow's `kind` is a blast's piece's too).
+func fist_from(_by: Node) -> void:
+	_fist_frame = Engine.get_physics_frames()
+
+
+## What he cries when he's hurt, by what hit him: a fist, a blast's piece (or a blast heard just now with no
 ## ball in him), a ball in the arm, else a ball.
 func hurt_line() -> StringName:
+	if _hit_kind == &"blow" and _hit_fist:
+		return &"hurt_fist"
 	var blasted := _hit_kind in BLAST_KINDS or (_hit_kind == &"" and senses != null and not senses.last_sound([&"blast", &"explosion"], 2.0).is_empty())
 	if blasted:
 		return &"hurt_blast"
@@ -506,7 +521,7 @@ func _lying(delta: float) -> void:
 		_call_down -= delta
 		if _call_down <= 0.0:
 			_call_down = _rng.randf_range(CALL_DOWN_EVERY.x, CALL_DOWN_EVERY.y)
-			say(&"hurt_down")
+			say(&"hurt_down_fist" if _hit_kind == &"blow" and _hit_fist else &"hurt_down")
 
 
 ## What he's losing from his head, neck and body (ml/s): an arm or a leg bleeding doesn't keep him down.

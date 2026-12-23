@@ -272,6 +272,24 @@ func test_a_hot_man_swings_back_and_your_cover_takes_it() -> void:
 	Input.action_release(&"crouch")
 
 
+## #2206 (the long run's first evening): a man the brawl knocks cold is his own brain's again at once, so it
+## gets him up or has him call for help; held by the brawl he lay awake on the saloon floor for an hour.
+func test_a_man_knocked_cold_is_let_go_to_his_own_mind() -> void:
+	await _player()
+	Try.set_on(&"brawl", true, false)
+	var man := _man("cold", Vector3(0, 0, -0.85))
+	await physics_frames(30)
+	var brain := man.get_node(^"Brain") as CivilianBrain
+	var f := player.brawl.engage(man)
+	check(brain.held and player.brawl.foes.size() == 1, "in the fight he's the brawl's")
+	man.physiology.blow(&"head", 400.0, RandomNumberGenerator.new())
+	man.go_limp()
+	await physics_frames(5)
+	check(f.laid_out and f.state == &"done", "put down hurt, the fight's over for him (%s, rise_ok %s)" % [f.state, man.rise_ok])
+	check(not brain.held and player.brawl.foes.is_empty(), "and his own brain has him again")
+	check(not _logged("laid_out").is_empty(), "logged")
+
+
 func test_joe_and_a_scenes_men_are_never_the_brawls() -> void:
 	Try.set_on(&"brawl", true, false)
 	await _player()
@@ -294,5 +312,9 @@ func test_the_towns_fist_fight_uses_the_brawls_blow_with_the_switch_on() -> void
 	check(b.physiology.wounds >= 1, "the blow is the game's harm on him")
 	check(b.get_node_or_null(^"BrawlTook") != null, "his head snaps back (BRW-10)")
 	check(a.get_node_or_null(^"BrawlSwing") != null, "the hitter's fist goes out")
+	# His cry is a struck man's, never a blast's "What hit me?" (#2206: the miner, punched by the man before him).
+	check_eq((b.get_node(^"Brain") as CivilianBrain).hurt_line(), &"hurt_fist", "the man struck cries as a struck man")
 	await physics_frames(100)
 	check(b.get_node_or_null(^"BrawlTook") == null and not b.pose_offsets.has(&"neck"), "and it's gone after, his pose his own")
+	b.take_blow(b.parts.get(&"chest"), 30.0, b.global_position + Vector3.UP * 1.3)
+	check((b.get_node(^"Brain") as CivilianBrain).hurt_line() != &"hurt_fist", "and a later blow from nowhere isn't a fist's")

@@ -363,6 +363,59 @@ func test_the_card_table_stake_comes_from_the_purse() -> void:
 	check_eq(int(g.stacks.get(CardGame.YOU, 0)), 0, "no chips left at the table")
 
 
+## #2206 (the long run's first evening): a whiskey carried to the card table. E by the chair sits you with the
+## glass in your hand (it was set down and taken up by turns and the chair was never yours); a glass of yours
+## set down by the chair has E only while it's nearer the middle of your view than the seat.
+func test_a_glass_carried_to_the_card_table_sits_down_with_you() -> void:
+	await _valley()
+	var p := _player()
+	check(await _at_bar(), "at the bar")
+	check(p.drink.order(&"whiskey").ok, "a whiskey")
+	var glass := await _wait_pour()
+	if glass == null:
+		check(false, "no glass poured")
+		return
+	await _look_at(glass)
+	check(p.drink.take(glass), "taken up")
+	var ch := valley.folk.props["chair_s"] as KitProp
+	p.global_position = Seating.spot(ch) - ch.global_basis.z * 0.5
+	p.velocity = Vector3.ZERO
+	var to := ch.global_basis.z
+	p.rotation.y = atan2(-to.x, -to.z)
+	p.add_look(Vector2(0.0, -30.0 - p.get_pitch_degrees()), false)
+	await physics_frames(3)
+	check(p.drink.holding() and p.drink.claims_use(p), "the glass in your hand has E by itself")
+	check(p.seat.chair_here() == ch, "by the chair with it, the chair has E (%s)" % p.seat.why_not(ch))
+	Input.action_press(&"interact")
+	await physics_frames(2)
+	Input.action_release(&"interact")
+	await physics_frames(30)
+	check(p.seat.seated(), "E sat you down")
+	check(p.drink.holding(), "the glass still in your hand")
+	# Up again and the glass set on the table before the chair: looking at the seat E sits you, at the glass E takes it.
+	p.seat.stand()
+	await physics_frames(20)
+	p.global_position = Seating.spot(ch) - ch.global_basis.z * 0.5
+	p.velocity = Vector3.ZERO
+	p.rotation.y = atan2(-to.x, -to.z)
+	p.add_look(Vector2(0.0, -20.0 - p.get_pitch_degrees()), false)
+	await physics_frames(3)
+	check(p.drink.set_down(), "set down on the table (%s)" % p.drink.report())
+	await physics_frames(20)
+	await _look_at(glass)
+	check(p.drink.vessel_here() == glass, "looked at, the glass is yours to take")
+	check(p.seat.chair_here() == null, "and E is the glass's, not the chair's")
+	var seat_to := ch.seat_position() - p.camera.global_position
+	p.add_look(Vector2(0.0, rad_to_deg(atan2(seat_to.y, Vector2(seat_to.x, seat_to.z).length())) - p.get_pitch_degrees()), false)
+	await physics_frames(3)
+	check(p.seat.chair_here() == ch, "looking at the seat, E is the chair's (%s)" % p.seat.why_not(ch))
+	Input.action_press(&"interact")
+	await physics_frames(2)
+	Input.action_release(&"interact")
+	await physics_frames(30)
+	check(p.seat.seated() and not p.drink.holding(), "sat, the glass left where it stands")
+
+
 ## #1284: E held with a glass in hand throws it where you look: a deed at the man you threw at (`throw`),
 ## one at the man it strikes (`throw_at`), and it breaks on him; a tap still sets it down.
 func test_a_glass_thrown_at_a_man() -> void:
