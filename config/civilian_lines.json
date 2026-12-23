@@ -25,6 +25,8 @@
 		"hurt": ["I'm hit! Lord, I'm hit!", "He shot me! Oh God, he shot me!"],
 		"hurt_arm": ["Ah—! My arm! My arm!", "I'm hit! Lord, I'm hit!"],
 		"hurt_blast": ["Ah! What hit me?", "Something hit me! Lord!", "I'm hurt! God, I'm hurt!"],
+		"hurt_fist": ["Unh—!", "Ah—! Damn you!", "God damn—!"],
+		"hurt_down_fist": ["Help me up, somebody.", "Ah, God. My head.", "Get the doc... somebody."],
 		"hurt_down": ["Help me! Somebody help me!", "Get the doc! For God's sake, get the doc!", "I'm shot... help..."]
 	},
 	"fetch_help": {
@@ -40,6 +42,7 @@
 		"damage_mine_glass": "His own place's glass broken, and anything else of it (#1677: the glass lines for a kicked chair).",
 		"covered": "A gun still on him as it goes quiet (#1529: \"...They gone?\" with Harlan's revolver at two metres): a covered man's words, the ones he has already (gun_out's, relief_you's, beg's).",
 		"gawk_shot": "Gawking at a shot with nobody down (the town gate, #1167: a shot in the air drew \"Is he dead?\" and \"give him air\" from men who'd seen no one hurt).",
+		"hurt_fist": "A fist (#2206, PROPOSED): the town's fist fight with `try brawl` on lands a real blow, and a blow's kind is a blast's piece's: the miner, punched by the man in front of him, cried \"Ah! What hit me?\".",
 		"hurt_arm": "By what hit him (#1125: a piece of the store from a blast 10 m off had him cry \"He shot me!\", and a man hit in the chest cried \"My arm!\"): a ball in the arm, and anything a blast threw."
 	}
 }

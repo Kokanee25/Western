@@ -11,7 +11,7 @@ session; no history (`docs/status/`). Under 10 KB.
   Cody isn't the red shirt (Kett); the stranger shot the sheriff (#905). **The carry (#1057):** Cody's ball through
   Earl's collarbone; `PlayerCarry`, `PlayerKnock`, `NoLawCarry`. Day 2's way in (#1525): E at a door is the man's only
   under the crosshair. Open: Earl on the floor; carry.street, morning.coat unwired.
-  **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass. Open: no chair to throw.
+  **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass.
 - **The calendar** (#1832; `Calendar`, LAYOUT "src/world"): day 1 Sat 24 June 1882, the real sun and moon; payday
   Saturdays, payday_night day 20, the Fourth day 11. Open: #1941's appointments.
 - **The dead** (#1744 `CoffinStock`, `CoffinCarry`; #1984/#1747 `BodyStages`, `Burial`; `config/body_stages.json`,
@@ -31,11 +31,11 @@ session; no history (`docs/status/`). Under 10 KB.
   Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. The arrest (#1876), wounds (`WoundAid`), walk and carry.
   The screen against what's so (#2010-#2113: `test_no_justice_{screen_truth,screen_says,down_truth,out_cold,joe_door,nj_fixes}.gd`).
   Way lines are live (`Act.prompt_live`, `PlayerWounds.retext`); Joe walked out (`joe_out_step`), the ride waits `joe_wait_s`.
-  Playtest 6's fixes in (#2113); the jail lock on E (`jail.lock_needs_e`; tests set it false).
+  The jail lock on E (`jail.lock_needs_e`; tests set it false).
   **The stand-off** (#1887, `standoff` data): with the badge Joe walks you in and calls Kett out; held (T's "Easy.", E by
   him, between them) the crew break it; let go, one shot at Kett (`CompanionBrain.fury`); no badge, "Creep in". PROPOSED.
-  Open: the doorway W-stick (not reproduced), Joe shot by you, a Kett leg ball's "down"; C8; words PROPOSED. After slice: Kett's
-  "they're dead, ain't they" (#2075), the brow line, kick flicker, wall kicks, stacked lines, Joe shooting downed men.
+  Open: the doorway W-stick (not reproduced), Joe shot by you, a Kett leg ball's "down"; C8; words PROPOSED. After slice: #2075,
+  the brow line, kick flicker, wall kicks, stacked lines, Joe shooting downed men.
 - **Townsfolk** (#850; `docs/briefs/townsfolk.md`): steps 2-10 done; step 11's gate (#1162) Sean plays (#1208). Open:
   react.fight*, body_child, kett.meal untriggered.
 - **The law's verbs** (#1433, `TownLaw`): letting a bound man go is a held E with its prompt (#1876), never an act's
@@ -55,9 +55,9 @@ session; no history (`docs/status/`). Under 10 KB.
   night and a sleep; G sat at cards is the table's. Lines PROPOSED. Open: no pad button; `goods` untried in the valley; #2038's part 2 after slice.
 - **The manners list** (#1274; `TownManners`): open: mud dormant in saloon B; row 10; a wreck counts only if the barkeep
   sees it. Answers fit the deed (#1677, `test_answers_fit.gd`).
-- **Cards** (#1294, #1483): open: no tells, no draws.
+- **Cards** (#1294, #1483): no tells, no draws.
 - **The opening** (#1845, #1869; `SheriffOnRoad`): re-bake both valley bakes after any valley.json edit. Open: the
-  doctor's on his round till noon; no horse rearing at the shot.
+  doctor's on his round till noon.
 - **Day 1's supply run** (#1850, #1944, #1970; `DayOne`, `config/day_one.json`, lines `docs/scripts/day_one.md`): the
   sheriff's ask, the foreman's man and the editor come up to you; Hollis, Hiram, the barber's bath; Z sat to 19:30.
   Lines PROPOSED. Open: Z's pad button; stand-in men.
@@ -76,8 +76,8 @@ session; no history (`docs/status/`). Under 10 KB.
 - **Doors** (#1883, #1995; `Doors`, `DoorLeaf`, `config/doors.json`): leaves swing, lock by hours, save; a leaf under
   45° is ajar (`Doors.ajar`). Open: keys can't be taken; saloon B's corner pair isn't a leaf.
 - **Try** (#2091, a README a folder): `fps` (`--fps-rig`), `doorkick`, `walks`, `gore`, `brawl` (#2141). Open: Sean's
-  word (#2101). **`weather`** (#1825; `src/try/weather/`, bridge `weather`): storms, dust, the creek in flood; Sean to
-  play. Lines PROPOSED. Open: fire from a strike (#1129, `Events.lightning_struck`).
+  word (#2101). **`weather`** (#1825; `src/try/weather/`, bridge `weather`): Sean to play; lines PROPOSED. Open: fire
+  from a strike (#1129).
 - **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: recordings. Trap: `wait` counts frames.
 - **A shot board's look** (#2020, `CarvedSkin`). Open: a turned member's hole walls are its box's.
 - **Memory** (#2121-#2209; `docs/reviews/2026-12-town-memory.md`): far buildings rest as rows (`TownMemory`), boards
@@ -96,6 +96,8 @@ session; no history (`docs/status/`). Under 10 KB.
 - **One cast between the acts** (#1526, `test_cast_holds.gd`): open: the dead aren't in the undertaker's; a save between
   days 1 and 2 loads the folk's own sheriff.
 - **The room walker** (#1849; `docs/walks/README.md`): remake `config/walk_rooms.json` on a room change.
+- **The long run** (#2206; play log `docs/playtests/long-run/`, bridge `lr_evening`, `lr_eval`): free roam played
+  evening by evening; what's open is the log's newest entry.
 - `test_valley` fails past 80% of `max_bodies` (#1327); a new world static is cleared in `GameReset.clear_world`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes the floors after rooms, furniture or routines change.
 
