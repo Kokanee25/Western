@@ -250,6 +250,8 @@ class Room:
 	var sky_was := Vector2(-1.0, -1.0)
 	## Its windows light the room by day (#829: a building with its own `light`).
 	var daylight := false
+	## The eye is in it or near it (`eye_near`): its windows cast their shadows by day.
+	var shadows_near := true
 	## The sun's light direction its patches were last cast for (zero: cast again).
 	var sun_was := Vector3.ZERO
 	## Its windows' bounces by day (#2176): their spots, each one's [[opening, gain], ...] and what it was last
@@ -329,6 +331,8 @@ func _process(delta: float) -> void:
 	var gone := false
 	var vp: Viewport = null
 	var planes: Array[Plane] = []
+	var eye_vp: Viewport = null
+	var eye := Vector3.INF
 	for key: Variant in _rooms:
 		if not is_instance_valid(key):
 			gone = true
@@ -362,6 +366,15 @@ func _process(delta: float) -> void:
 		r.now = false
 		var dt := _now - r.turned
 		r.turned = _now
+		if r.daylight:
+			if r.viewport != eye_vp:
+				eye_vp = r.viewport
+				var cam := eye_vp.get_camera_3d() if is_instance_valid(eye_vp) else null
+				eye = cam.global_position if cam else Vector3.INF
+			var near := eye_near(r.building, eye, r.shadows_near)
+			if near != r.shadows_near:
+				r.shadows_near = near
+				r.sky_was = Vector2(-1.0, -1.0)  # (its openings' lights written again, with their shadows or without)
 		for l: Lamp in r.lamps:
 			_turn(l)
 		_flicker(r)
@@ -394,6 +407,17 @@ func _turn(l: Lamp) -> void:
 static func _view_planes(vp: Viewport) -> Array[Plane]:
 	var cam := vp.get_camera_3d() if is_instance_valid(vp) else null
 	return cam.get_frustum() if cam else ([] as Array[Plane])
+
+
+## Is the eye in a building or within RoomLightTuning.day_shadow_near of its walls (`day_shadow_slack` further once it
+## is, so it doesn't flicker at the edge)? Yes with no eye to ask (a headless run), and with the dial at 0.
+static func eye_near(b: FalseFrontBuilding, eye: Vector3, was := false) -> bool:
+	var tn := tune()
+	if eye == Vector3.INF or tn.day_shadow_near <= 0.0 or not is_instance_valid(b):
+		return true
+	var at := (b.global_transform if b.is_inside_tree() else b.transform).affine_inverse() * eye
+	var out := Vector2(maxf(maxf(-at.x, at.x - b.width), 0.0), maxf(maxf(-at.z, at.z - b.depth), 0.0))
+	return out.length() < tn.day_shadow_near + (tn.day_shadow_slack if was else 0.0)
 
 
 ## Could any of a room's light be in view: is the ball round its building and all its lights reach not wholly past
@@ -1671,7 +1695,7 @@ func _openings_light(r: Room, clock: DayCycle, sky: Vector2) -> void:
 		var day_colour := tn.day_window_colour if r.daylight and o.kind != &"hole" else tn.opening_day_colour
 		# A daylight room's windows cast shadows by day (the moon's light is too faint to show one,
 		# and each shadowed light costs render CPU: the night view 2.0 -> 3.2 ms with them on).
-		var shadows: bool = r.daylight and tn.day_window_shadows and o.kind == &"window" and day_e > night_e
+		var shadows: bool = r.daylight and r.shadows_near and tn.day_window_shadows and o.kind == &"window" and day_e > night_e
 		if s.shadow_enabled != shadows:
 			s.shadow_enabled = shadows
 		var colour := cfg.moon_window_colour.lerp(day_colour, day_e / maxf(night_e + day_e, 0.0001))

@@ -2976,9 +2976,9 @@
 					17,
 					4
 				],
-				"energy": 0.2,
-				"reach": 4.0,
-				"_doc": "#2163: the hall's west lamp, on the hall's own wall between the first two rooms' doors (it was given the wall \"front\", which put it in the dance hall on top of that room's lamp at 1.0: the lighting census showed two flames at one spot and the hall's west end dark)"
+				"energy": 0.45,
+				"reach": 5.0,
+				"_doc": "#2163: the hall's two at 0.45 reaching 5 m (0.2 lit a patch of their own wall and no floor: the critic, round 1, \"the floor is not there\"). The west lamp is on the hall's own wall between the first two rooms' doors (it was given the wall \"front\", which put it in the dance hall on top of that room's lamp at 1.0: the lighting census showed two flames at one spot and the hall's west end dark)"
 			},
 			{
 				"room": "upper_hall",
@@ -2991,8 +2991,8 @@
 					17,
 					4
 				],
-				"energy": 0.2,
-				"reach": 4.0
+				"energy": 0.45,
+				"reach": 5.0
 			},
 			{
 				"room": "room_6",
@@ -3559,7 +3559,7 @@
 			"stage": [
 				{
 					"id": "foot_0",
-					"_doc": "#2163: the eight at 0.38 of a lamp's each (0.55 burnt the red drop to orange-white, the brightest thing in the room from the door; the tables are, #1786)",
+					"_doc": "#2163: the eight at 0.16 of a lamp's each, lit seven till two (0.55, then 0.38, burnt the red drop to a flat cream-orange 0.4 m off it, the largest and brightest thing in the room: the critic, round 1; and they burnt from five with the curtain shut and the sun still in the room)",
 					"kit": "footlight",
 					"at": [
 						2.87,
@@ -3568,7 +3568,11 @@
 					],
 					"facing": 180,
 					"light": 0.1,
-					"energy": 0.38,
+					"energy": 0.16,
+					"lit": [
+						19,
+						2
+					],
 					"reach": 4.0,
 					"shadows": false
 				},
@@ -3582,7 +3586,11 @@
 					],
 					"facing": 180,
 					"light": 0.1,
-					"energy": 0.38,
+					"energy": 0.16,
+					"lit": [
+						19,
+						2
+					],
 					"reach": 4.0,
 					"shadows": false
 				},
@@ -3596,7 +3604,11 @@
 					],
 					"facing": 180,
 					"light": 0.1,
-					"energy": 0.38,
+					"energy": 0.16,
+					"lit": [
+						19,
+						2
+					],
 					"reach": 4.0,
 					"shadows": false
 				},
@@ -3610,7 +3622,11 @@
 					],
 					"facing": 180,
 					"light": 0.1,
-					"energy": 0.38,
+					"energy": 0.16,
+					"lit": [
+						19,
+						2
+					],
 					"reach": 4.0,
 					"shadows": false
 				},
@@ -3624,7 +3640,11 @@
 					],
 					"facing": 180,
 					"light": 0.1,
-					"energy": 0.38,
+					"energy": 0.16,
+					"lit": [
+						19,
+						2
+					],
 					"reach": 4.0,
 					"shadows": false
 				},
@@ -3638,7 +3658,11 @@
 					],
 					"facing": 180,
 					"light": 0.1,
-					"energy": 0.38,
+					"energy": 0.16,
+					"lit": [
+						19,
+						2
+					],
 					"reach": 4.0,
 					"shadows": false
 				},
@@ -3652,7 +3676,11 @@
 					],
 					"facing": 180,
 					"light": 0.1,
-					"energy": 0.38,
+					"energy": 0.16,
+					"lit": [
+						19,
+						2
+					],
 					"reach": 4.0,
 					"shadows": false
 				},
@@ -3666,7 +3694,11 @@
 					],
 					"facing": 180,
 					"light": 0.1,
-					"energy": 0.38,
+					"energy": 0.16,
+					"lit": [
+						19,
+						2
+					],
 					"reach": 4.0,
 					"shadows": false
 				},

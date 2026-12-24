@@ -119,6 +119,13 @@ extends Resource
 ## a window's light, so it lights its own room, not the next: judge round 1 of #829, "no shadows,
 ## nothing shows where the light comes from"). Doors don't (they stand open or shut).
 @export var day_window_shadows := true
+## Only while the eye is in the building or within this of its walls (0: always), `day_shadow_slack` further once it
+## is (#2163). The viewport's shadow atlas holds 64 lights (scenes/main.tscn) and every daylight building's every
+## window asked for a place: in saloon B at noon 21 of its own and 57 of its neighbours', and it was the saloon's
+## that went without, so the room was shadowless and flat (the blind critic chose the older render for its cast
+## shadows). From further off a room is a glimpse through its glass.
+@export var day_shadow_near := 6.0
+@export var day_shadow_slack := 2.0
 ## And their colour: the sky's is opening_day_colour (pale blue: the rooms read a blue-grey wash
 ## to the judge, round 1); a daylight room's windows take this, near white.
 @export var day_window_colour := Color(1.0, 0.97, 0.92)

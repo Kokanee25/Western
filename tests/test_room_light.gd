@@ -1137,3 +1137,64 @@ func test_the_sky_gives_a_window_less_with_the_sun_low() -> void:
 	z.sky = 0.3
 	check(is_equal_approx(RoomLight._zone_day(z), 0.09), "and the windows' fill by as much")
 
+
+func test_a_buildings_windows_cast_shadows_only_with_the_eye_in_it_or_near() -> void:
+	# (#2163) The shadow atlas holds 64 lights: every daylight building's every window asked, and the room you
+	# stood in went without.
+	var b := FalseFrontBuilding.new()
+	b.width = 8.0
+	b.depth = 10.0
+	var near := RoomLight.tune().day_shadow_near
+	var slack := RoomLight.tune().day_shadow_slack
+	check(RoomLight.eye_near(b, Vector3(4.0, 1.6, 5.0)), "inside: yes")
+	check(RoomLight.eye_near(b, Vector3(4.0, 1.6, -near + 0.5)), "on its walk: yes")
+	check(not RoomLight.eye_near(b, Vector3(4.0, 1.6, -near - 0.5)), "across the street: no")
+	check(RoomLight.eye_near(b, Vector3(4.0, 1.6, -near - 0.5), true), "but once it is, a little further (no flicker at the edge)")
+	check(not RoomLight.eye_near(b, Vector3(4.0, 1.6, -near - slack - 0.5), true), "and no further")
+	check(not RoomLight.eye_near(b, Vector3(8.0 + near, 1.6, 10.0 + near)), "off its corner, by the straight line")
+	check(RoomLight.eye_near(b, Vector3(4.0, 30.0, 5.0)), "over it counts as in it (its upper floors)")
+	check(RoomLight.eye_near(b, Vector3.INF), "with no eye to ask (a headless run): yes")
+	b.free()
+	# In the game: a day store with the eye far off, then at its door.
+	var clock := DayCycle.new()
+	clock.config = load("res://config/day_cycle.tres")
+	var sun := DirectionalLight3D.new()
+	clock.sun = sun
+	clock.add_child(sun)
+	clock.world_environment = WorldEnvironment.new()
+	clock.world_environment.environment = Environment.new()
+	clock.add_child(clock.world_environment)
+	add_child(clock)
+	clock.set_process(false)
+	clock.set_physics_process(false)
+	clock.set_time(12.0)
+	var store := FalseFrontBuilding.new()
+	store.structure_id = &"shadow_store"
+	store.furnished = false
+	store.porch = false
+	store.set_meta(&"room_window_gain", 3.0)
+	add_child(store)
+	clock.apply_visuals()
+	var cam := _camera(store, Vector3(0, 0, 1))
+	var rl := RoomLight.new()
+	add_child(rl)
+	await physics_frames(2)
+	Settings.room_light = true
+	await _settle(rl)
+	for i in 8:
+		await physics_frames(1)
+		await process_frames(1)
+	var windows := rl.openings_of(store).filter(func(o: Dictionary) -> bool: return o.kind == &"window")
+	check(windows.size() > 0, "its windows")
+	for o: Dictionary in windows:
+		check((o.spot as SpotLight3D).visible and not (o.spot as SpotLight3D).shadow_enabled, "from 40 m off: lit, no shadow asked for")
+	cam.global_position = store.to_global(Vector3(store.width * 0.5, 1.6, -1.0))
+	for i in 8:
+		await physics_frames(1)
+		await process_frames(1)
+	for o: Dictionary in windows:
+		check((o.spot as SpotLight3D).shadow_enabled, "at its door: casting")
+	cam.queue_free()
+	await _tidy([store, rl])
+	clock.queue_free()
+

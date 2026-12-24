@@ -74,6 +74,8 @@ var methods := ["A", "B", "C"]
 var steps := ["stills", "pan", "bench", "hero", "break"]
 ## With a plan (`--cost`): each shot's render cost beside its measures.
 var cost := false
+## With a plan (`--shadows`): the lights asking for a shadow at each shot, this building's and the rest's.
+var shadows := false
 var only_views: PackedStringArray = []
 var density := 16.0
 var quality := 1
@@ -119,6 +121,7 @@ func _initialize() -> void:
 		match k:
 			"--lot": lot = v
 			"--cost": cost = true
+			"--shadows": shadows = true
 			"--out": out_dir = v
 			"--frames": frames_dir = v
 			"--bake": bake_dir = v
@@ -276,15 +279,26 @@ func _shoot_plan() -> void:
 		measures[name] = _measures(vp.get_texture().get_image())
 		if cost:
 			measures[name].merge(await _cost())
+		if shadows:
+			measures[name].merge(_shadowed())
 		say("%s %s" % [name, measures[name]])
 		for v: String in variants:
 			var was := _dials(variants[v])
 			await _settle(90)
+			var others: Array = _elsewhere_shadows(false) if variants[v].has("elsewhere_unshadowed") else []
+			for i in int(variants[v].get("extra_frames", 0)):
+				await process_frame
 			await _still(sh[3], "%s_%s" % [name, v])
 			measures["%s_%s" % [name, v]] = _measures(vp.get_texture().get_image())
 			if cost:
 				measures["%s_%s" % [name, v]].merge(await _cost())
+			if shadows:
+				measures["%s_%s" % [name, v]].merge(_shadowed())
+			if cost or shadows:
 				say("%s_%s %s" % [name, v, measures["%s_%s" % [name, v]]])
+			for l: Light3D in others:
+				if is_instance_valid(l):
+					l.shadow_enabled = true
 			_dials(was)
 			await _settle(60)
 	report["shots"] = measures
@@ -302,6 +316,49 @@ func _cost() -> Dictionary:
 		draws = maxi(draws, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 	cpu.sort()
 	return {"cpu_ms": snappedf(cpu[12], 0.01), "draws": draws}
+
+
+## This building's own lights: its doors' and windows' (RoomLight's) and everything under it.
+func _here() -> Dictionary:
+	var out := {}
+	for l: Node in b.find_children("*", "Light3D", true, false):
+		out[l] = true
+	var r: Variant = rl._rooms.get(b)
+	if r != null:
+		for o: Dictionary in r.openings:
+			if o.get("spot") != null:
+				out[o.spot] = true
+	return out
+
+
+## The lights asking for a shadow now (`--shadows`): this building's and the rest's. The viewport's atlas holds 64
+## (scenes/main.tscn: four quadrants of 16); a light in view past that is drawn with no shadow.
+func _shadowed() -> Dictionary:
+	var here := _here()
+	var mine := 0
+	var rest := 0
+	for l: Node in root.find_children("*", "Light3D", true, false):
+		var li := l as Light3D
+		if li is DirectionalLight3D or not li.shadow_enabled or not li.is_visible_in_tree():
+			continue
+		if here.has(li):
+			mine += 1
+		else:
+			rest += 1
+	return {"shadowed_here": mine, "shadowed_elsewhere": rest}
+
+
+## Every other building's lights' shadows off (a variant's `elsewhere_unshadowed`); returns them, to put back.
+func _elsewhere_shadows(on: bool) -> Array:
+	var here := _here()
+	var out: Array = []
+	for l: Node in root.find_children("*", "Light3D", true, false):
+		var li := l as Light3D
+		if li is DirectionalLight3D or here.has(li) or li.shadow_enabled == on:
+			continue
+		li.shadow_enabled = on
+		out.append(li)
+	return out
 
 
 ## The building's lamps of these names, their shadows on or off (a variant's `unshadowed`: what a shadowed lamp costs).
@@ -407,6 +464,8 @@ func _dials(set: Dictionary) -> Dictionary:
 	var shafts: Variant = load("res://src/render/sun_shafts.gd").tune()
 	var look: Variant = load("res://src/render/real_look.gd")
 	for k: String in set:
+		if k == "elsewhere_unshadowed" or k == "extra_frames":  # (applied after the settle, in _shoot_plan)
+			continue
 		if k == "unshadowed" or k == "shadowed":  # lamps by name: `"unshadowed": ["shaded_lamp_0"]`
 			was["shadowed" if k == "unshadowed" else "unshadowed"] = set[k]
 			_lamp_shadows(set[k], k == "shadowed")
