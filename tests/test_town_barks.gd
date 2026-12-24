@@ -371,12 +371,12 @@ func test_a_man_pushed_by_grumbles() -> void:
 	check(not rude.is_empty() and rude[0] == "give_way.rude", "pushed by again: rude (%s)" % [rude])
 
 
-## The street at dusk and on Sunday morning (#2233): each of its lines is picked by its own man at its hour, on its day,
+## The street at dusk, on Sunday morning, and the men going home (#2233): each of its lines is picked by its own man at its hour, on its day,
 ## out of doors, and not three hours off it.
-func test_the_dusk_and_sunday_lines_are_picked_at_their_hours() -> void:
+func test_the_streets_lines_are_picked_at_their_hours() -> void:
 	var n := 0
 	for id: String in TownScript.meta():
-		if not (id.begins_with("dusk.") or id.begins_with("sunday.")):
+		if not (id.begins_with("dusk.") or id.begins_with("sunday.") or id.begins_with("silence.met.")):
 			continue
 		n += 1
 		var l: Dictionary = TownScript.meta()[id]
@@ -386,10 +386,10 @@ func test_the_dusk_and_sunday_lines_are_picked_at_their_hours() -> void:
 		var got := func(hour: float) -> bool:
 			for k in 30:
 				var b := TownBarks.new({})
-				var r: Array = b.pick("pass", _ctx("a", {"pools": [String(l.speaker)], "hour": hour, "day_kind": day}), k, 1000.0 * k)
+				var r: Array = b.pick(String(c.on), _ctx("a", {"pools": [String(l.speaker)], "hour": fposmod(hour, 24.0), "day_kind": day}), k, 1000.0 * k)
 				if not r.is_empty() and String(r[0]) == id:
 					return true
 			return false
 		check(got.call(mid), "%s: said at %.1f" % [id, mid])
 		check(not got.call(fposmod(float(c.hour[1]) + 3.0, 24.0)), "%s: and not three hours after its time" % id)
-	check(n == 7, "the seven of them (%d)" % n)
+	check(n == 14, "the fourteen of them (%d)" % n)
