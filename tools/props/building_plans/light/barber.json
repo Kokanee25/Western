@@ -1,0 +1,361 @@
+{
+ "facing": 180.0,
+ "id": "barber",
+ "light": {
+  "day_fill": 0.25,
+  "fill": [
+   0.62,
+   0.6,
+   0.57
+  ],
+  "haze": null,
+  "window_day": 12.0
+ },
+ "rooms": [
+  {
+   "floor": 1.0,
+   "id": "shop",
+   "lamps": [
+    {
+     "at": [
+      5.81,
+      2.99,
+      2.87
+     ],
+     "energy": 2.6,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      19
+     ],
+     "name": "KitLamp00",
+     "reach": 3.75,
+     "shadows": false
+    },
+    {
+     "at": [
+      5.81,
+      2.99,
+      4.75
+     ],
+     "energy": 2.6,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      19
+     ],
+     "name": "KitLamp01",
+     "reach": 3.75,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      1.55,
+      2.26,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.51,
+     "kind": "door",
+     "sun": [],
+     "w": 0.91,
+     "wall": "front"
+    },
+    {
+     "at": [
+      4.1,
+      2.66,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.13,
+     "kind": "window",
+     "sun": [],
+     "w": 1.52,
+     "wall": "front"
+    },
+    {
+     "at": [
+      0.0,
+      2.71,
+      3.5
+     ],
+     "faces": "E",
+     "h": 1.42,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "left"
+    }
+   ],
+   "rect": [
+    0.1,
+    0.1,
+    6.0,
+    7.32
+   ],
+   "use": "the shop: two chairs facing their dressing cases on the west (alley) wall, the mug case and washstand beyond, the waiting chairs and bench on the east wall, the stove between; his stair along the back wall"
+  },
+  {
+   "floor": 1.0,
+   "id": "bath_1",
+   "lamps": [
+    {
+     "at": [
+      3.8,
+      3.04,
+      8.4
+     ],
+     "energy": 2.08,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      19
+     ],
+     "name": "KitLamp02",
+     "reach": 3.0,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      6.1,
+      2.9,
+      8.6
+     ],
+     "faces": "W",
+     "h": 0.6,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 0.6,
+     "wall": "right"
+    }
+   ],
+   "rect": [
+    3.61,
+    7.42,
+    6.0,
+    9.86
+   ],
+   "use": "the first bath room, on the alley: the tub along the alley wall under the high window, a chair and pegs; its door off the heater room"
+  },
+  {
+   "floor": 1.0,
+   "id": "bath_2",
+   "lamps": [
+    {
+     "at": [
+      3.32,
+      3.04,
+      8.4
+     ],
+     "energy": 2.08,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      7,
+      19
+     ],
+     "name": "KitLamp03",
+     "reach": 3.0,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [],
+   "rect": [
+    1.22,
+    7.42,
+    3.51,
+    9.86
+   ],
+   "use": "the second bath room, inside: no window, a transom over its door; the other tub the town talks from (Day 1)"
+  },
+  {
+   "floor": 1.0,
+   "id": "passage",
+   "lamps": [],
+   "level": "ground",
+   "openings": [],
+   "rect": [
+    0.1,
+    7.42,
+    1.12,
+    9.86
+   ],
+   "use": "from the shop to the heater room and the back door; bath 2's door off it"
+  },
+  {
+   "floor": 1.0,
+   "id": "heater_room",
+   "lamps": [
+    {
+     "at": [
+      1.9,
+      2.94,
+      11.9
+     ],
+     "energy": 2.34,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      19
+     ],
+     "name": "KitLamp04",
+     "reach": 3.75,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      0.7,
+      2.01,
+      12.19
+     ],
+     "faces": "N",
+     "h": 2.03,
+     "kind": "door",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.86,
+     "wall": "back"
+    },
+    {
+     "at": [
+      4.1,
+      2.61,
+      12.19
+     ],
+     "faces": "N",
+     "h": 1.22,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "back"
+    }
+   ],
+   "rect": [
+    0.1,
+    9.96,
+    6.0,
+    12.09
+   ],
+   "use": "the heater and its hot tank against the back wall (piped to each tub), the cold tank, coal, towels drying; the back door; bath 1's door"
+  },
+  {
+   "floor": 4.661,
+   "id": "his_room",
+   "lamps": [
+    {
+     "at": [
+      1.9,
+      5.84,
+      0.29
+     ],
+     "energy": 2.08,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      19,
+      22
+     ],
+     "name": "KitLamp05",
+     "reach": 3.75,
+     "shadows": false
+    }
+   ],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      3.05,
+      6.07,
+      0.0
+     ],
+     "faces": "S",
+     "h": 1.22,
+     "kind": "window",
+     "sun": [],
+     "w": 0.91,
+     "wall": "front"
+    }
+   ],
+   "rect": [
+    0.1,
+    0.1,
+    6.0,
+    7.32
+   ],
+   "use": "(proposed, #1438) his room over the shop: his cot, washstand, trunk and the locked desk"
+  },
+  {
+   "floor": 4.661,
+   "id": "loft",
+   "lamps": [],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      3.05,
+      5.92,
+      12.19
+     ],
+     "faces": "N",
+     "h": 0.91,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.76,
+     "wall": "back"
+    }
+   ],
+   "rect": [
+    0.1,
+    7.32,
+    6.0,
+    12.09
+   ],
+   "use": "the loft over the baths: his spare towels and the shop's stores"
+  }
+ ],
+ "spec": "res://config/buildings/barber.json",
+ "stray": {
+  "lamps": [],
+  "openings": []
+ },
+ "valley_lot": "barber"
+}

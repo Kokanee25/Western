@@ -1,0 +1,528 @@
+{
+ "_doc": "The doctor's's lighting plan (#2163; docs/briefs/cinematography.md section 4). A plan of kind light: the building was furnished from its spec before the planner, so it has no set list here; its rooms, lamps, doors and windows are the census's (tools/props/light_census.gd -> building_plans/light/doctor.json).",
+ "id": "doctor",
+ "kind": "light",
+ "title": "The doctor's (Main Street, north side)",
+ "issue": "#2163",
+ "spec": "config/buildings/doctor.json",
+ "identity": {
+  "keeper": "Doc, the town's physician and surgeon, a bachelor",
+  "trade": "a doctor's office, surgery and dispensary; he lives in the back rooms",
+  "grade": "a professional man's house: planed pine, painted white",
+  "built": 1880,
+  "now": 1882
+ },
+ "building": {
+  "lot": "the valley's lot `doctor`, north side of Main Street; its front faces south",
+  "storeys": "one, with a storage loft"
+ },
+ "lighting": {
+  "plan": {
+   "lot": "doctor",
+   "issue": "#2163",
+   "rule": "**The building's light in a sentence:** small rooms off one hall, each with one window and one lamp: the darkest house on the street by day, and meant to be (a careful man's rooms, blinds half down), except the surgery, built for its east windows' morning light on the table. By night each room is one pool, and two lamps never go out: the hall's and the sick room's, turned low. Every light is a lamp someone lit or a window.",
+   "rooms": {
+    "front_office": {
+     "motive": "Where patients wait: the front windows' sky on the bench and his roll-top desk by day; in the evening two lamps, one at each end, the middle of the room between them dimmer.",
+     "sources": [
+      "Two front windows and the door's glass (south: sky only), a small window each end (east: morning sun; west: afternoon).",
+      "Two bracket lamps, one on each end wall (KitLamp01, KitLamp02), five till ten."
+     ],
+     "sun": "The end windows only: a small patch in the morning at the east end, in the afternoon at the west.",
+     "haze": "None.",
+     "shots": [
+      {
+       "name": "from_east",
+       "from": [
+        0.6,
+        2.55,
+        3.4
+       ],
+       "at": [
+        7.5,
+        2.1,
+        0.6
+       ],
+       "fov": 66,
+       "hours": [
+        10,
+        20
+       ],
+       "what": "the room toward the front windows and the desk"
+      },
+      {
+       "name": "from_west",
+       "from": [
+        7.9,
+        2.55,
+        0.6
+       ],
+       "at": [
+        1.0,
+        2.1,
+        3.4
+       ],
+       "fov": 66,
+       "hours": [
+        10,
+        20
+       ],
+       "what": "back to the bench and the hall's door"
+      }
+     ],
+     "aim": {
+      "day": {
+       "p50": [
+        12,
+        26
+       ],
+       "dark": [
+        0.05,
+        0.5
+       ],
+       "clipped": [
+        0,
+        0.02
+       ]
+      },
+      "night": {
+       "p50": [
+        2,
+        14
+       ],
+       "dark": [
+        0.3,
+        0.8
+       ],
+       "clipped": [
+        0,
+        0.01
+       ],
+       "pool_over_median": [
+        8,
+        400
+       ]
+      }
+     }
+    },
+    "surgery": {
+     "motive": "The one room built for light: the table stands in the east windows' morning sun, the instruments' steel bright on white cloth; at night his strongest lamp over the table, the rest of the room dark, a room you do not want to be in.",
+     "sources": [
+      "Two east windows and the side door (direct sun 5:00 to 11:30).",
+      "One bracket lamp by the table (KitLamp00, the strongest in the house), five till eleven."
+     ],
+     "sun": "East: the morning sun on the table until 11:30.",
+     "haze": "None; carbolic steam is not drawn.",
+     "shots": [
+      {
+       "name": "from_hall_door",
+       "from": [
+        3.6,
+        2.55,
+        4.2
+       ],
+       "at": [
+        0.4,
+        1.9,
+        7.5
+       ],
+       "fov": 66,
+       "hours": [
+        9,
+        20
+       ],
+       "what": "the table in the windows' light"
+      },
+      {
+       "name": "from_back",
+       "from": [
+        3.6,
+        2.55,
+        7.8
+       ],
+       "at": [
+        0.5,
+        2.0,
+        4.3
+       ],
+       "fov": 66,
+       "hours": [
+        9,
+        20
+       ],
+       "what": "the table from its foot, the lamp over it"
+      }
+     ],
+     "aim": {
+      "day": {
+       "p50": [
+        12,
+        26
+       ],
+       "dark": [
+        0.05,
+        0.5
+       ],
+       "clipped": [
+        0,
+        0.02
+       ]
+      },
+      "night": {
+       "p50": [
+        2,
+        14
+       ],
+       "dark": [
+        0.3,
+        0.8
+       ],
+       "clipped": [
+        0,
+        0.01
+       ],
+       "pool_over_median": [
+        8,
+        400
+       ]
+      }
+     }
+    },
+    "hall": {
+     "motive": "The spine of the house, windowless but for the back door: dim by day, lit by what the rooms' doors let out; one small lamp burning all night for a doctor who is called at three.",
+     "sources": [
+      "The back door's glass (north).",
+      "One bracket lamp (KitLamp03), five in the evening till five in the morning.",
+      "Borrowed light from every room's door."
+     ],
+     "sun": "None.",
+     "haze": "None.",
+     "shots": [
+      {
+       "name": "to_back",
+       "from": [
+        4.7,
+        2.55,
+        4.2
+       ],
+       "at": [
+        4.7,
+        2.3,
+        14.4
+       ],
+       "fov": 66,
+       "hours": [
+        12,
+        22
+       ],
+       "what": "down the hall to the back door"
+      },
+      {
+       "name": "to_front",
+       "from": [
+        4.7,
+        2.55,
+        14.2
+       ],
+       "at": [
+        4.7,
+        2.3,
+        4.0
+       ],
+       "fov": 66,
+       "hours": [
+        12,
+        22
+       ],
+       "what": "back up it to the front office"
+      }
+     ],
+     "aim": {
+      "day": {
+       "p50": [
+        4,
+        22
+       ],
+       "dark": [
+        0.1,
+        0.8
+       ],
+       "clipped": [
+        0,
+        0.02
+       ]
+      },
+      "night": {
+       "p50": [
+        2,
+        14
+       ],
+       "dark": [
+        0.3,
+        0.8
+       ],
+       "clipped": [
+        0,
+        0.01
+       ],
+       "pool_over_median": [
+        8,
+        400
+       ]
+      }
+     }
+    },
+    "dispensary": {
+     "motive": "Shelves of bottles to the ceiling: the west window's afternoon sun through coloured glass; one lamp at night and a hundred small glints.",
+     "sources": [
+      "One west window (direct sun 13:00 to sundown).",
+      "One bracket lamp (KitLamp04), five till ten."
+     ],
+     "sun": "West: from 13:00, across the bottles.",
+     "haze": "None.",
+     "shots": [
+      {
+       "name": "from_hall_door",
+       "from": [
+        5.8,
+        2.55,
+        4.2
+       ],
+       "at": [
+        8.2,
+        2.3,
+        7.8
+       ],
+       "fov": 66,
+       "hours": [
+        16,
+        20
+       ],
+       "what": "the shelves and the window"
+      },
+      {
+       "name": "from_back",
+       "from": [
+        8.0,
+        2.55,
+        7.8
+       ],
+       "at": [
+        5.8,
+        2.2,
+        4.2
+       ],
+       "fov": 66,
+       "hours": [
+        16,
+        20
+       ],
+       "what": "back to the hatch and the door"
+      }
+     ],
+     "aim": {
+      "day": {
+       "p50": [
+        12,
+        26
+       ],
+       "dark": [
+        0.05,
+        0.5
+       ],
+       "clipped": [
+        0,
+        0.02
+       ]
+      },
+      "night": {
+       "p50": [
+        2,
+        14
+       ],
+       "dark": [
+        0.3,
+        0.8
+       ],
+       "clipped": [
+        0,
+        0.01
+       ],
+       "pool_over_median": [
+        8,
+        400
+       ]
+      }
+     }
+    },
+    "sick_room": {
+     "motive": "Two iron cots: a single east window by day; all night one lamp turned low (the weakest in the house), a face on a pillow at the edge of it.",
+     "sources": [
+      "One east window (direct sun 5:00 to 11:30).",
+      "One bracket lamp turned low (KitLamp05), five in the evening till five in the morning."
+     ],
+     "sun": "East: morning sun across the nearer cot.",
+     "haze": "None.",
+     "shots": [
+      {
+       "name": "from_door",
+       "from": [
+        3.6,
+        2.55,
+        8.6
+       ],
+       "at": [
+        0.5,
+        1.7,
+        11.0
+       ],
+       "fov": 66,
+       "hours": [
+        9,
+        23
+       ],
+       "what": "the cots toward the window"
+      },
+      {
+       "name": "from_window",
+       "from": [
+        0.6,
+        2.55,
+        11.0
+       ],
+       "at": [
+        3.6,
+        1.9,
+        8.6
+       ],
+       "fov": 66,
+       "hours": [
+        9,
+        23
+       ],
+       "what": "back to the door"
+      }
+     ],
+     "aim": {
+      "day": {
+       "p50": [
+        4,
+        22
+       ],
+       "dark": [
+        0.1,
+        0.8
+       ],
+       "clipped": [
+        0,
+        0.02
+       ]
+      },
+      "night": {
+       "p50": [
+        2,
+        14
+       ],
+       "dark": [
+        0.3,
+        0.8
+       ],
+       "clipped": [
+        0,
+        0.01
+       ],
+       "pool_over_median": [
+        8,
+        400
+       ]
+      }
+     }
+    },
+    "sitting_room": {
+     "motive": "His own room: a table, his chair, books; the west window's late sun, then one lamp and a man reading.",
+     "sources": [
+      "One west window (direct sun 13:00 to sundown).",
+      "One bracket lamp (KitLamp06), five till eleven."
+     ],
+     "sun": "West: from 13:00.",
+     "haze": "His pipe.",
+     "shots": [
+      {
+       "name": "from_door",
+       "from": [
+        5.8,
+        2.55,
+        8.6
+       ],
+       "at": [
+        8.1,
+        2.0,
+        11.0
+       ],
+       "fov": 66,
+       "hours": [
+        16,
+        21
+       ],
+       "what": "the chair and the table toward the window"
+      },
+      {
+       "name": "from_window",
+       "from": [
+        8.0,
+        2.55,
+        11.0
+       ],
+       "at": [
+        5.8,
+        2.0,
+        8.6
+       ],
+       "fov": 66,
+       "hours": [
+        16,
+        21
+       ],
+       "what": "back to the door"
+      }
+     ],
+     "aim": {
+      "day": {
+       "p50": [
+        12,
+        26
+       ],
+       "dark": [
+        0.05,
+        0.5
+       ],
+       "clipped": [
+        0,
+        0.02
+       ]
+      },
+      "night": {
+       "p50": [
+        2,
+        14
+       ],
+       "dark": [
+        0.3,
+        0.8
+       ],
+       "clipped": [
+        0,
+        0.01
+       ],
+       "pool_over_median": [
+        8,
+        400
+       ]
+      }
+     }
+    }
+   },
+   "pass": []
+  }
+ }
+}
