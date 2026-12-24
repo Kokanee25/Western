@@ -180,6 +180,46 @@ def compare(out, keys, tour=False):
     print("Open", out / "index.html")
 
 
+def audit_summary(out, quick=False):
+    keys = names(quick)
+    reports = []
+    for side, spec in (("control", ORIGINAL), ("copy", COPY)):
+        r = read(out / side / "report.json")
+        require(r["take"] == side and r["lot"] == "saloon", "Wrong scene")
+        require(r["engine"].startswith(("4.7.2-stable", "4.7.2.stable")) and r["members"] > 0,
+                "Engine or building mismatch")
+        require(r["plan_sha256"] == digest(PLAN) and r["spec_sha256"] == digest(spec), "Inputs changed")
+        require(r["cast"]["model"] == T1 and r["cast"]["glb"] and r["cast"]["looks"], "Missing T1")
+        require(set(keys) == set(r["scene_audit"]) == set(r["rosters"]) and all(r["rosters"].values()),
+                "Incomplete scene audit")
+        reports.append(r)
+    a, b = reports
+    for k in ("engine", "members", "cast", "rosters"):
+        require(a[k] == b[k], f"Scene mismatch in {k}")
+    lights_changed = []
+    for key in keys:
+        left, right = a["scene_audit"][key], b["scene_audit"][key]
+        require(all(left[k] == right[k] for k in ("camera", "fov", "hour")), f"Camera mismatch at {key}")
+        if left["light_hash"] != right["light_hash"] or left["lights"] != right["lights"]:
+            lights_changed.append(key)
+    counts = [len(ids) for ids in a["rosters"].values()]
+    return dict(kind="headless scene comparison", engine=a["engine"], members=a["members"],
+                matched_cameras=len(keys), matched_rosters=len(keys), min_actors=min(counts), max_actors=max(counts),
+                lead_light_counts=[r["scene_audit"][HERO]["lights"] for r in reports],
+                different_light_states=lights_changed)
+
+
+def audit(out, quick):
+    prepare_t1()
+    out.mkdir(parents=True, exist_ok=False)
+    for side in ("control", "copy"):
+        flags = (["--copy"] if side == "copy" else []) + (["--quick"] if quick else [])
+        run([GODOT, "--headless", "--fixed-fps", "60", "--path", ".", "-s", DRIVER, "--",
+             "--audit", f"--out={out / side}", *flags])
+    verify()
+    print(json.dumps(audit_summary(out, quick), indent=2))
+
+
 def encode_tour(folder):
     # Some Windows FFmpeg builds ship OpenH264 without x264.
     encoders = subprocess.check_output(["ffmpeg", "-hide_banner", "-encoders"], text=True)
@@ -220,7 +260,7 @@ def record(out, quick, tour, stock=False):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=["verify", "probe", "record", "compare", "reference"])
+    p.add_argument("action", choices=["verify", "probe", "record", "compare", "reference", "audit"])
     p.add_argument("--stock", action="store_true", help="Record with the normal game casting rules instead of forcing T1")
     p.add_argument("--quick", action="store_true", help="Seven bar-room stills instead of all 59")
     p.add_argument("--tour", action="store_true", help="Also make the 12-second nighttime camera tour")
@@ -229,6 +269,10 @@ if __name__ == "__main__":
     verify()
     if args.action == "probe":
         probe()
+    elif args.action == "audit":
+        if not args.out or args.stock or args.tour:
+            p.error("Specify a new --out directory for the T1 scene audit. Omit --stock and --tour.")
+        audit(args.out.resolve(), args.quick)
     elif args.action == "reference":
         if not args.out:
             p.error("Specify --out")

@@ -11,6 +11,28 @@ import lab
 
 
 class LabTest(unittest.TestCase):
+    def test_scene_audit(self):
+        with tempfile.TemporaryDirectory() as temp:
+            out = Path(temp)
+            keys = lab.names(True)
+            for side, path in (("control", lab.ORIGINAL), ("copy", lab.COPY)):
+                (out / side).mkdir()
+                r = dict(take=side, lot="saloon", engine="4.7.2-stable (official)", members=1,
+                         spec_sha256=lab.digest(path), plan_sha256=lab.digest(lab.PLAN),
+                         cast=dict(model=lab.T1, glb="test", looks="test"),
+                         rosters={k: ["actor"] for k in keys},
+                         scene_audit={k: dict(camera="pose", fov=66, hour=12, lights=1, light_hash="x") for k in keys})
+                report = out / side / "report.json"
+                report.write_text(json.dumps(r))
+            self.assertEqual(lab.audit_summary(out, True)["matched_cameras"], 7)
+            r["scene_audit"][lab.HERO]["light_hash"] = "y"
+            report.write_text(json.dumps(r))
+            self.assertEqual(lab.audit_summary(out, True)["different_light_states"], [lab.HERO])
+            r["scene_audit"][lab.HERO]["fov"] = 74
+            report.write_text(json.dumps(r))
+            with self.assertRaisesRegex(ValueError, "Camera mismatch"):
+                lab.audit_summary(out, True)
+
     def test_tour(self):
         with tempfile.TemporaryDirectory() as temp:
             out = Path(temp)

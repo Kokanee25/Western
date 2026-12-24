@@ -6,6 +6,7 @@ const COPY := LAB + "variant/saloon_b.json"
 const HERO := "bar_room_tables_21.5h"
 const T1 := preload("res://experiments/saloon_realism/t1_cast.gd")
 var tour := false
+var audit := false
 var take := "control"
 var walk_dir := ""
 var walk_log: FileAccess
@@ -15,6 +16,7 @@ var walk_index := 0
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	var check := args.has("--probe")
+	audit = args.has("--audit")
 	tour = args.has("--tour")
 	if args.has("--copy"):
 		take = "copy"
@@ -23,7 +25,11 @@ func _initialize() -> void:
 			out_dir = arg.trim_prefix("--out=")
 		elif arg.begins_with("--walk-frames="):
 			walk_dir = arg.trim_prefix("--walk-frames=")
-	if not check and not args.has("--live") and (not out_dir.is_absolute_path() or DisplayServer.get_name() == "headless"):
+	if audit and (check or tour or args.has("--live") or args.has("--stock") or not out_dir.is_absolute_path() or DirAccess.dir_exists_absolute(out_dir)):
+		push_error("Use --audit with T1 and a new absolute --out folder.")
+		quit(2)
+		return
+	if not audit and not check and not args.has("--live") and (not out_dir.is_absolute_path() or DisplayServer.get_name() == "headless"):
 		push_error("Use a Vulkan display and an absolute --out directory for captures.")
 		quit(2)
 		return
@@ -147,6 +153,9 @@ func _still(v: Array, name: String) -> void:
 
 
 func _shoot_plan() -> void:
+	if audit:
+		await _audit_plan()
+		return
 	await super._shoot_plan()
 	if not tour:
 		return
@@ -173,3 +182,44 @@ func _shoot_plan() -> void:
 					return
 				index += 1
 	report["tour_frames"] = index
+
+
+func _audit_plan() -> void:
+	# Run the occupied valley with the normal still clock and settle intervals.
+	# Never write "shots" or images. A scene audit cannot pass check_take().
+	report["scene_audit"] = {}
+	await _set_method("A")
+	var last := -1.0
+	var lights: Array[Node] = []
+	for shot: Array in _plan_shots():
+		if shot[4] != last:
+			last = shot[4]
+			clock.set_time(last)
+			rl.redo()
+			_recast_shafts()
+			await _tick(120)
+			await _settle(90)
+			lights = valley.find_children("*", "Light3D", true, false)
+		var key := "%s_%s_%sh" % [shot[0], shot[1], shot[2]]
+		_look(shot[3])
+		await _settle(24)
+		var roster := T1.roster(self)
+		if not roster.wrong.is_empty() or roster.ids.is_empty():
+			push_error("T1 audit failed at " + key)
+			quit(2)
+			return
+		report.rosters[key] = roster.ids
+		var active: Array[String] = []
+		for node in lights:
+			if not is_instance_valid(node) or node is DirectionalLight3D:
+				continue
+			var lamp := node as Light3D
+			var pos := b.to_local(lamp.global_position)
+			if pos.x < 0 or pos.x > 12.8 or pos.z < 0 or pos.z > 21.95:
+				continue
+			if lamp.is_visible_in_tree() and lamp.light_energy > 0:
+				active.append("%.3f %.3f %.3f %.4f %s" % [pos.x, pos.y, pos.z, lamp.light_energy, lamp.shadow_enabled])
+		active.sort()
+		report.scene_audit[key] = {"camera": str(cam.global_transform), "fov": cam.fov,
+				"hour": last, "lights": active.size(), "light_hash": JSON.stringify(active).sha256_text()}
+		say("scene audit %s, %d actors, %d lights" % [key, roster.ids.size(), active.size()])
