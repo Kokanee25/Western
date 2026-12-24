@@ -2,7 +2,15 @@
 
 **[Realism 01 verification](REALISM-01.md)** · [Codex handoff](HANDOFF.md) · [All 59 frames](VIEWS.md) · [Original GPU report](archive/report.json)
 
-**Archived GPU references only.** [Run 548](https://github.com/Kokanee25/Western/actions/runs/51619980739) found no available RunPod machine in three attempts. The T1 control and copy still need fresh renders, tours and live walkthroughs. [Resume from the saved request](REALISM-01.md#run-548--24-december-2026).
+**Waiting for Sean · Realism 01** · [Fresh T1 pairs](REALISM-01.md#matched-t1-views) · [Both tours and walkthroughs](REALISM-01.md#motion-review) · [Verification](REALISM-01.md#verification-and-limits)
+
+| Control · 21:30 | Mounted copy · 21:30 |
+|---|---|
+| ![T1 control](review548/control-bar_room_tables_21.5h.jpg) | ![T1 copy](review548/copy-bar_room_tables_21.5h.jpg) |
+
+The full pair closely matched across 59 cameras. The quick noon control showed black patches that disappeared on the full pass. Review that exception and the character contact notes before approving lighting work.
+
+## Earlier lighting references · run 523
 
 ![Narrow view toward the stage, with a silhouetted fiddle player on the left and the back bar beyond the tables](archive/bar_room_tables_21.5h.jpg)
 
@@ -27,7 +35,5 @@ The archived under-stairs frame has 75.5% of its sampled area below the camera a
 ## Where these pictures came from
 
 [Existing GPU run 523](https://github.com/Kokanee25/Western/actions/runs/51518309201) captured these frames on an RTX A4000 on December 24, 2026. The 960 × 540 JPEGs are previews of 1280 × 720 captures. The report was measured before preview compression. [Source commit](https://github.com/Kokanee25/Western/commit/df5a6ea23c681055166cdca2160114585936bc21) and [lab starting point](https://github.com/Kokanee25/Western/commit/a1d30e6299960758b4546c2076e21e88f6876d8b) share the building file, lighting plan and capture script. They differ elsewhere, including the town population configuration. Some lights in Sean's montage differ from this run.
-
-**Current state** · The building inputs match. Both live T1 routes passed the six headless position checks. Fresh matched Vulkan stills, the camera tours and visual walkthrough remain open. The images above belong to the earlier run. No lighting changes have been applied.
 
 For a portable offline gallery run `python3 experiments/saloon_realism/lab.py reference --out build/realism01/reference` from the repository root and open its `index.html`. Use a new folder each time.

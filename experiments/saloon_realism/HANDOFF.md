@@ -2,7 +2,7 @@
 
 Start on `Kokanee25/Western` branch `experiment/saloon-realism-01`. Read [the review](README.md) and [camera list](VIEWS.md). The first task is proving the copy looks like the original in motion and in stills. Sean wants to judge Godot's potential before considering an engine change.
 
-**Resume on High in Realism 01.** Check [GPU run 548 and recovery notes](REALISM-01.md#runpod-request) first. Three attempts reached the RunPod allocation step, but all six allowed GPU types were unavailable. No fresh T1 review exists yet. Sean approved the existing budgeted workflow, one request file `requests/render/saloon-realism-01-t1.txt`, the dedicated launcher `claude/saloon-realism-01-runpod`, and both tours and both walkthroughs for this round. Keep development on the experiment branch. Leave other branches, shared assets, budget and workflows unchanged. Realism 02 is planned only.
+**Waiting for Sean · Realism 01.** [Run 548 review](REALISM-01.md) has the matched T1 stills, tours and walks. Attempt 7 succeeded, the pod terminated, the $0.30 ceiling was restored and automatic retries ended. Keep Realism 02 on hold. Use High for any approved repeat or close contact check, then XHigh for lighting once Sean accepts the baseline. Leave main, shared assets, workflows and the launcher alone.
 
 ## Realism 01 update · Sean's T1 plays every NPC
 
@@ -72,7 +72,7 @@ python3 -m unittest discover -s experiments/saloon_realism/tests -v
 python3 experiments/saloon_realism/lab.py probe
 ```
 
-The latest [Realism 01 report](REALISM-01.md) supersedes the earlier minimal-project checks. The full 4.7.2 project, native extension, T1 role mapping, 59-shot headless scene comparison and live headless route ran on both paths. Vulkan image capture remains blocked by memory. Keep the earlier previews separate. To repeat the scene checks, run `python3 experiments/saloon_realism/lab.py audit --out build/realism01/audit-next` with the private T1 import in place.
+The latest [Realism 01 report](REALISM-01.md) supersedes the earlier minimal-project checks. The full 4.7.2 project, native extension, T1 role mapping, 59-shot headless scene comparison and live headless route ran on both paths. The local GPU ran out of memory. RunPod completed the Vulkan captures. Keep the earlier previews separate. To repeat the scene checks, run `python3 experiments/saloon_realism/lab.py audit --out build/realism01/audit-next` with the private T1 import in place.
 
 ### First GPU run
 
