@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The New Occidental · Reference photographs</title>
+<style>
+*{box-sizing:border-box}body{background:#161310;color:#f5e8d5;max-width:1220px;margin:auto;padding:2vw;font:16px/1.5 system-ui}
+small{color:#e5ad73;letter-spacing:.14em}h1{font:clamp(30px,4vw,52px) Georgia;margin:.2em 0}
+header,nav,footer{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+button,select{font:inherit;color:inherit;background:#29211c;border:1px solid #68503b;border-radius:4px;padding:7px 12px;cursor:pointer}
+select{max-width:100%}button:hover,button[aria-pressed=true]{border-color:#efba77;background:#493425}
+#hero{display:block;width:100%;aspect-ratio:16/9;background:black;margin:15px 0}footer{margin-bottom:20px}
+#roll{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+#roll button{padding:4px;text-align:left;font-size:13px}#roll img{width:100%;display:block;aspect-ratio:16/9;margin-bottom:4px}
+p,#stats{color:#d7c0aa}p{margin:0 0 20px}
+</style>
+<header><div><small>SALT CREEK &nbsp; / &nbsp; REFERENCE ARCHIVE</small><h1>The New Occidental</h1></div><small>RTX A4000 &nbsp; / &nbsp; RUN 523</small></header>
+<p>These 59 original GPU previews predate the T1 experiment. Brightness measurements come from the full captures.</p>
+<nav><button id="prev">← Previous</button><select id="view" aria-label="Camera and time"></select><button id="next">Next →</button></nav>
+<img id="hero" alt="">
+<footer><strong id="caption"></strong><span id="stats"></span></footer>
+<div id="roll"></div>
+<script>
+const frames=__DATA__, $=id=>document.getElementById(id), view=$('view'), thumbs=[];
+function show(i){
+ i=(i+frames.length)%frames.length;
+ const f=frames[i];
+ view.selectedIndex=i;
+ $('caption').textContent=$('hero').alt=f.label;
+ $('hero').src=f.src;
+ $('stats').textContent='Dark area '+(100*f.dark).toFixed(1)+'%  ·  Median brightness '+f.p50+' / 255';
+ thumbs.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+}
+frames.forEach((f,i)=>{
+ view.add(new Option((i+1)+' / '+frames.length+'   '+f.label));
+ const b=document.createElement('button'), im=new Image();
+ im.src=f.src;im.alt='';im.loading='lazy';b.append(im,f.label);thumbs.push(b);
+ b.onclick=()=>{show(i);window.scrollTo(0,0)};$('roll').append(b);
+});
+view.onchange=()=>show(view.selectedIndex);
+$('prev').onclick=()=>show(view.selectedIndex-1);$('next').onclick=()=>show(view.selectedIndex+1);
+document.onkeydown=e=>{if(e.target!==view&&['ArrowLeft','ArrowRight'].includes(e.key))show(view.selectedIndex+(e.key==='ArrowRight'?1:-1))};
+show(0);
+</script></html>

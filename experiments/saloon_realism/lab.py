@@ -53,6 +53,25 @@ def verify():
     print("Verified 59 archived views and locked inputs. Copy identical to original:", digest(ORIGINAL) == digest(COPY))
 
 
+def reference(out):
+    """Build a portable viewer for the archived run, never a substitute for an A/B take."""
+    import shutil
+    out.mkdir(parents=True, exist_ok=False)
+    shots = read(HERE / "archive/report.json")["shots"]
+    rooms = read(PLAN)["lighting"]["plan"]["rooms"]
+    frames = []
+    for name in names():
+        room = next(r for r in rooms if name.startswith(r + "_"))
+        camera, hour = name[len(room)+1:-1].rsplit("_", 1)
+        h, m = divmod(round(float(hour) * 60), 60)
+        label = f"{room.replace('_', ' ').title()} · {camera.replace('_', ' ')} · {h:02}:{m:02}"
+        src = name + ".jpg"
+        shutil.copyfile(HERE / "archive" / src, out / src)
+        frames.append(dict(src=src, label=label, dark=shots[name]["dark"], p50=shots[name]["p50"]))
+    html = (HERE / "reference.html.in").read_text(encoding="utf-8")
+    (out / "index.html").write_text(html.replace("__DATA__", json.dumps(frames)), encoding="utf-8")
+
+
 def run(cmd):
     print("Running", *map(str, cmd), flush=True)
     subprocess.run(cmd, cwd=ROOT, check=True)
@@ -201,7 +220,7 @@ def record(out, quick, tour, stock=False):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=["verify", "probe", "record", "compare"])
+    p.add_argument("action", choices=["verify", "probe", "record", "compare", "reference"])
     p.add_argument("--stock", action="store_true", help="Record with the normal game casting rules instead of forcing T1")
     p.add_argument("--quick", action="store_true", help="Seven bar-room stills instead of all 59")
     p.add_argument("--tour", action="store_true", help="Also make the 12-second nighttime camera tour")
@@ -210,6 +229,10 @@ if __name__ == "__main__":
     verify()
     if args.action == "probe":
         probe()
+    elif args.action == "reference":
+        if not args.out:
+            p.error("Specify --out")
+        reference(args.out.resolve())
     elif args.action in ("record", "compare"):
         if not args.out:
             p.error("Specify --out")
