@@ -158,7 +158,7 @@ static func take_apart(b: Structure) -> Dictionary:
 	step.call("finish textures (shared, loaded once)")
 	b.free()
 	step.call("the structure (its own lists and spec)")
-	MemberMesh._cache.clear()
+	MemberMesh.forget()
 	PropKit._shared_boards.clear()
 	PropKit._made.clear()
 	step.call("mesh caches (MemberMesh, PropKit)")

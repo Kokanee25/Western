@@ -974,7 +974,7 @@ func _batch_all() -> void:
 	if not batch_meshes:
 		for m in _order:
 			if m.resting() or m.get_child_count() > 0:
-				PropKit.own_board(m.drawn_node())  # (drawn on its own: its own mesh, #1246)
+				m.own_mesh()  # (drawn on its own: its own mesh, #1246)
 		return
 	var groups := {}
 	for m in _order:
@@ -1025,7 +1025,7 @@ func _batch_all() -> void:
 	_set_inst_shadow()
 	if rest_batched and members_rest:
 		for m: StructureMember in _batched:
-			m.rest(_frees_rest_nodes())
+			m.rest(_frees_rest_nodes(), _batch_inst.has(_batched[m]))
 
 
 ## One material's members in pieces of at most BATCH_PIECE, each piece near together: sorted by
@@ -1121,7 +1121,7 @@ func _apply_batch(key: Array, list: Array, arrays: Array, fire: bool, inputs: Va
 		flags = Mesh.ARRAY_CUSTOM_R_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT
 	# What the shadow is merged from (`_merge_batches`): a board batch's members' own arrays (shared by
 	# shape) and where each sits, not a copy of its vertices (#1259: the copies were ~4 KB a member).
-	_batch_arrays[key] = arrays if frame == null or inputs == null else _shadow_source(inputs, frame)
+	_batch_arrays[key] = _shadow_part(arrays) if frame == null or inputs == null else _shadow_source(inputs, frame)
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
 	if old == null:
@@ -1255,10 +1255,10 @@ static func char_material(look: Vector2) -> ShaderMaterial:
 ## left aside if it's resting (they're taken for a body of its own next: StructureMember.take_parts).
 func unbatch(m: StructureMember, soon := false, aside := false) -> void:
 	RubbleRest.touch(m)  # (its pieces lying at rest in a cell are their bodies' own again)
+	if m.resting() or m.get_child_count() > 0:
+		m.own_mesh()  # (drawn on its own from now: its own mesh, not its shape's, #1246; before its nodes go back in)
 	if not aside:
 		m.realise()
-	if m.resting() or m.get_child_count() > 0:
-		PropKit.own_board(m.drawn_node())  # (drawn on its own from now: its own mesh, not its shape's, #1246)
 	if not _batched.has(m):
 		return
 	var key: Array = _batched[m]
@@ -1619,7 +1619,7 @@ func _show_rebuilt(key: Variant = null) -> void:
 				own.visible = false
 			_wood_back(m, _batched[m])
 			if rest_batched and members_rest:
-				(m as StructureMember).rest(_frees_rest_nodes())
+				(m as StructureMember).rest(_frees_rest_nodes(), _batch_inst.has(_batched[m]))
 	for m: Variant in _show_after.keys():
 		if key != null and _show_after[m] != key:
 			continue
@@ -1643,6 +1643,17 @@ static func _in_structure(arrays: Array, frame: Basis) -> Array:
 	if arrays[Mesh.ARRAY_NORMAL] != null:
 		out[Mesh.ARRAY_NORMAL] = xf * (arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array)
 	out[Mesh.ARRAY_INDEX] = arrays[Mesh.ARRAY_INDEX]
+	return out
+
+
+## What the shadow's merge reads of a batch's arrays (`_merge_batches`): its vertices, normals and
+## index, the same packed arrays (nothing copied). Its tangents, colours, UVs and custom channels were
+## kept with them and never read again (#2209: two bytes of every three kept).
+static func _shadow_part(arrays: Array) -> Array:
+	var out: Array = []
+	out.resize(Mesh.ARRAY_MAX)
+	for slot: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_INDEX]:
+		out[slot] = arrays[slot]
 	return out
 
 
@@ -1865,19 +1876,16 @@ func _instanced_boards() -> bool:
 ## The instanced batch a member goes in ([segments, role]), or null: a board or strips
 ## shared by shape (PropKit.shared_board, shared_strips) drawn by the library shader.
 func _inst_group(m: StructureMember) -> Variant:
-	var mesh := m.drawn_mesh()
-	if mesh == null or not _instanced_boards():
+	if not _instanced_boards():
+		return null
+	# (Read as what its mesh is made from: a resting member's shared mesh isn't kept, MeshRecipe.)
+	var recipe := m.drawn_recipe()
+	if recipe == null:
 		return null
 	var mat := m.drawn_material() as ShaderMaterial
 	if mat == null or mat.shader != WOOD_SHADER:
 		return null
-	if mesh.has_meta(&"board_shared"):
-		var k: Array = mesh.get_meta(&"board_shared")
-		return [PropKit.board_segments(k[0]), float(k[3])]
-	if mesh.has_meta(&"strips_shared"):
-		var sk: Array = mesh.get_meta(&"strips_shared")
-		return [PropKit.board_segments(sk[0]), 0.0]
-	return null
+	return [PropKit.board_segments(recipe.length()), recipe.role()]
 
 
 ## An instanced batch drawn as its members are now: each board (each strip of a strips member) an
@@ -1941,27 +1949,28 @@ func _apply_instances(key: Array, list: Array) -> void:
 ## custom data; the far lamps' box of each into `shadow`, 12 floats) and their bounds into `box` ([lo, hi]):
 ## how many, or -1 if it isn't a shared board.
 func _board_rows(m: StructureMember, buf: PackedFloat32Array, shadow: PackedFloat32Array, box: Array) -> int:
-	# Read as data: a resting member's nodes are freed (StructureMember._rest_data), not made again here.
-	var mesh := m.drawn_mesh()
-	if mesh == null:
-		return 0
+	# Read as data: a resting member's nodes are freed (StructureMember._rest_data), not made again here,
+	# nor its shared mesh (MeshRecipe, #2209: its shape is all a row of instances needs).
+	var recipe := m.drawn_recipe()
+	if recipe == null:
+		if m.drawn_mesh() == null:
+			return 0
+		push_warning("Structure: %s in an instanced batch isn't a shared board" % m.member_id)
+		return -1
 	var xf := m.transform * m.drawn_transform()
 	var b: Vector4 = m.drawn_meta(&"board", Vector4.ZERO)
 	var look := Vector4(b.y, b.z, b.w, float(m.drawn_meta(&"board_ground", 0.0)))
 	var boards: Array = []  # [transform, size, seed]
-	if mesh.has_meta(&"strips_shared"):
-		var sk: Array = mesh.get_meta(&"strips_shared")
-		var widths: Array = mesh.get_meta(&"strip_widths")
+	if not recipe.strips.is_empty():
+		var sk: Array = recipe.strips
+		var widths: Array = recipe.strip_widths
 		var ys := PropKit.strip_centres(sk[1], widths)
 		var rng: int = m.drawn_meta(&"strips_rng", 0)
 		for i in widths.size():
 			boards.append([xf.translated_local(Vector3(0.0, ys[i], 0.0)), Vector3(sk[0], widths[i], sk[2]), PropKit.strip_seed(rng, i)])
-	elif mesh.has_meta(&"board_shared"):
-		var k: Array = mesh.get_meta(&"board_shared")
-		boards.append([xf, Vector3(k[0], k[1], k[2]), b.x])
 	else:
-		push_warning("Structure: %s in an instanced batch isn't a shared board" % m.member_id)
-		return -1
+		var k: Array = recipe.board
+		boards.append([xf, Vector3(k[0], k[1], k[2]), b.x])
 	for e: Array in boards:
 		var at: Transform3D = e[0]
 		var size: Vector3 = e[1]

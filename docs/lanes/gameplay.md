@@ -79,8 +79,8 @@ session; no history (`docs/status/`). Under 10 KB.
   from a strike (#1129).
 - **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: recordings. Trap: `wait` counts frames.
 - **A shot board's look** (#2020, `CarvedSkin`). Open: a turned member's hole walls are its box's.
-- **Memory** (#2121, #2200; `docs/reviews/2026-12-town-memory.md`): far buildings rest as rows (`TownMemory`); the
-  valley 4,050 MB, the planned town 4,688: no room yet. Trap: read a hit's member by `Structure.resolve`.
+- **Memory** (#2121-#2209; `docs/reviews/2026-12-town-memory.md`): far buildings rest as rows (`TownMemory`), boards
+  by `MeshRecipe`; valley 3,834 MB, the town 4,457: 6 more fit. Trap: a hit's member by `Structure.resolve`.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
   Open: the blind run (#1873); no sheriff's-clue entry.

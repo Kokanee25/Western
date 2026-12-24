@@ -8,6 +8,8 @@ extends SceneTree
 ##                            their member counts, on the lots' line beyond the town's west end)
 ##       [--no-town-memory]   every building whole, as before (TownMemory's own switch): the before
 ##       [--no-run]           the memory only
+##       [--floor]            then every far resting building stripped to what it needs to be drawn and
+##                            solid, and what's left read (tools/town_floor_lib.gd, #2209); it ends there
 ##       [--guard]            exit 1 if the peak is over the budget's (config/frame_budget.tres:
 ##                            `town_peak_held_mb` with the stand-ins, `valley_peak_mb` without)
 ##       [--json=build/town_memory_run.json]
@@ -26,6 +28,7 @@ var json_out := ""
 var stand_ins := false
 var run := true
 var guard := false
+var floor_of := false
 
 
 func _initialize() -> void:
@@ -40,6 +43,9 @@ func _initialize() -> void:
 			run = false
 		elif a == "--guard":
 			guard = true
+		elif a == "--floor":
+			floor_of = true
+			run = false
 	_run.call_deferred()
 
 
@@ -118,6 +124,18 @@ func _run() -> void:
 		out["warmed"]["load_analyses_ms"] = tm.warmed_ms
 		print("  first analyses of the buildings rested in the load: %.0f ms of the load" % tm.warmed_ms)
 	_table(tm)
+	if floor_of and tm != null:
+		var floor_lib: GDScript = load("res://tools/town_floor_lib.gd")
+		var fb: Resource = load("res://config/frame_budget.tres")
+		var t: Dictionary = floor_lib.run(self, tm)
+		floor_lib.report(t, rss.x - float(fb.valley_peak_mb))
+		out["floor"] = t
+		if json_out != "":
+			var f := FileAccess.open(json_out, FileAccess.WRITE)
+			f.store_string(JSON.stringify(out, "\t"))
+			f.close()
+		quit(0)
+		return
 	if run and tm != null:
 		var player: Node3D = get_first_node_in_group(&"player")
 		# Out of town along Main Street's line (back from the start till no town building is within
@@ -157,6 +175,10 @@ func _run() -> void:
 		var single0: int = SS.single_wakes
 		var piece0: int = SS.piece_wakes
 		var looks0: int = SS.looks
+		var mr: GDScript = load("res://src/structures/mesh_recipe.gd")  # (by path: a tool's script is read before the game's autoloads are)
+		var recipes0: int = mr.made
+		var recipes_us0: int = mr.made_us
+		var dear: Array[String] = []
 		var woken0: int = tm.woken
 		var worst := 0.0
 		var sum := 0.0
@@ -176,12 +198,21 @@ func _run() -> void:
 			var at: Vector3 = far + along * dist
 			player.global_position = Vector3(at.x, y, at.z)
 			SS.made_us = 0
+			var looks_at: int = SS.looks
+			var meshes_at: int = mr.made
+			var meshes_us_at: int = mr.made_us
+			var woken_at: int = tm.woken
 			await _ticks(1)
 			ticks += 1
 			var made_ms: float = SS.made_us / 1000.0
 			made_worst = maxf(made_worst, made_ms)
 			if made_ms > 1.0:
 				made_over += 1
+			if made_ms > 1.0 or tm.last_ms > 1.0:
+				# (which ticks, and what was in them: a light's looks, the slices, boards' meshes made again)
+				dear.append("%.0f m: %.2f ms making (%d looked at, %d in slices; %d meshes made again, %.2f ms), town memory's share %.2f" % [
+						dist, made_ms, SS.looks - looks_at, tm.woken - woken_at, mr.made - meshes_at,
+						(mr.made_us - meshes_us_at) / 1000.0, tm.last_ms])
 			worst = maxf(worst, tm.last_ms)
 			sum += tm.last_ms
 			if tm.last_ms > 1.0:
@@ -202,6 +233,12 @@ func _run() -> void:
 				dist, RUN_SPEED, ticks, worst, sum / ticks, over, tm.woken - woken0, most_rows])
 		out["run"]["looks"] = SS.looks - looks0
 		print("  members made to be looked at (a light's ray): %d" % (SS.looks - looks0))
+		out["run"]["meshes_made"] = mr.made - recipes0
+		out["run"]["meshes_made_ms"] = (mr.made_us - recipes_us0) / 1000.0
+		out["run"]["dear_ticks"] = dear
+		print("  shared boards' meshes made again (MeshRecipe): %d, %.1f ms in all" % [mr.made - recipes0, (mr.made_us - recipes_us0) / 1000.0])
+		for line in dear.slice(0, 24):
+			print("    over 1 ms at " + line)
 		print("  whole buildings made at once: %d %s; members made one at a time: %d; batch pieces at once: %d; most members resting in cells within 10 m of you: %d" % [
 				SS.whole_wakes.size(), SS.whole_wakes, SS.single_wakes - single0, SS.piece_wakes - piece0, lag])
 		print("  every member made on a tick, whoever asked (a light's ray, a foot, the slices): %.2f ms at worst, %d ticks over 1 ms" % [made_worst, made_over])

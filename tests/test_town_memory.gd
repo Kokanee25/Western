@@ -173,6 +173,89 @@ func test_a_member_made_again_is_the_one_that_went() -> void:
 	b.free()
 
 
+func test_a_boards_mesh_let_go_is_made_again_the_same() -> void:
+	# (#2209) A shared board drawn as an instance in its batch holds what its mesh is made from, not
+	# the mesh (MeshRecipe): one recipe a shape, the mesh gone while nothing draws with it, and made
+	# again exactly as PropKit made it the first time.
+	var b := _building("barber")
+	await physics_frames(3)
+	MeshRecipe.forget_recent()
+	var by_recipe := 0
+	var gone := {}
+	var shapes := {}
+	for m in b.awake_members():
+		var r := m.drawn_recipe()
+		if r == null:
+			continue
+		by_recipe += 1
+		shapes[r] = true
+		if r._mesh.get_ref() == null:
+			gone[r] = m
+	print("  barber: %d of %d members by a recipe, %d shapes, %d of them with no mesh held" % [by_recipe, b.member_count(), shapes.size(), gone.size()])
+	check(by_recipe > b.member_count() / 2, "most of its members are shared boards, held by what they're made from (%d of %d)" % [by_recipe, b.member_count()])
+	check(gone.size() > shapes.size() / 2, "and most of the shapes' meshes are held by nothing (%d of %d)" % [gone.size(), shapes.size()])
+	var board: MeshRecipe = null
+	var strips: MeshRecipe = null
+	for r: MeshRecipe in gone:
+		if board == null and not r.board.is_empty():
+			board = r
+		if strips == null and not r.strips.is_empty():
+			strips = r
+	check(board != null and strips != null, "a board's and a strips' among them")
+	if board == null or strips == null:
+		b.free()
+		return
+	for r: MeshRecipe in [board, strips]:
+		var what := "a board" if r == board else "strips"
+		var k: Array = r.board if r == board else r.strips
+		var first: ArrayMesh = PropKit.board_mesh(k[0], k[1], k[2], 0.0, 0.0, Vector2.ZERO, 0.0, k[3]) if r == board \
+				else PropKit.strips_mesh(k[0], k[1], k[2], k[3], 0, 0.0, Vector2.ZERO, 0.0, k[4])
+		var made := MeshRecipe.made
+		var mesh := r.mesh()
+		check_eq(MeshRecipe.made, made + 1, "%s: asked for, its mesh is made" % what)
+		check(mesh.surface_get_arrays(0) == first.surface_get_arrays(0), "%s: vertex for vertex the mesh PropKit makes of that shape" % what)
+		check_eq(mesh.get_aabb(), r.aabb, "%s: its box is the one the recipe kept" % what)
+		check(r.mesh() == mesh and MeshRecipe.made == made + 1, "%s: asked again while it's held, the same mesh, nothing made" % what)
+		check(MeshRecipe.of(mesh) == r, "%s: the mesh's recipe is that one" % what)
+		# A new member of that shape draws with the same mesh and holds the same recipe.
+		var mi := MeshInstance3D.new()
+		if r == board:
+			PropKit.shared_board(mi, k[0], k[1], k[2], 3.0, 0.1, Vector2.ONE, 0.0, k[3])
+		else:
+			PropKit.shared_strips(mi, k[0], k[1], k[2], k[3], 7, 0.1, Vector2.ONE, 0.0, k[4])
+		check(mi.mesh == mesh and MeshRecipe.of(mi.mesh) == r, "%s: a new member of that shape shares the mesh and the recipe" % what)
+		mi.free()
+		# The member itself, made a node drawn on its own: that mesh, its box unchanged.
+		var m: StructureMember = gone[r]
+		var box := m.world_aabb()
+		check(m.drawn_mesh() == mesh, "%s: its member draws with it" % what)
+		check_eq(m.world_aabb(), box, "%s: and stands where it stood" % what)
+	# A board taken out of its batch (hit, cut, burning) draws with a mesh of its own, and its shape's
+	# isn't made on the way.
+	MeshRecipe.forget_recent()
+	var loose: StructureMember = null
+	for r: MeshRecipe in gone:
+		if r != board and r != strips and not r.board.is_empty() and r._mesh.get_ref() == null:
+			loose = gone[r]
+			break
+	check(loose != null, "another board whose shape's mesh is gone")
+	if loose != null:
+		var r := loose.drawn_recipe()
+		var k: Array = r.board
+		var seed: Vector4 = loose.drawn_meta(&"board", Vector4.ZERO)
+		var ground := float(loose.drawn_meta(&"board_ground", 0.0))
+		var made := MeshRecipe.made
+		b.unbatch(loose)
+		var own := loose.drawn_node().mesh
+		check_eq(MeshRecipe.made, made, "out of its batch, the shape's mesh isn't made")
+		check(r._mesh.get_ref() == null, "nor held")
+		check(not own.has_meta(&"board_shared") and own.get_surface_count() == 1, "it draws with a mesh of its own")
+		var want := PropKit.board_mesh(k[0], k[1], k[2], seed.x, seed.y, Vector2(seed.z, seed.w), ground, k[3])
+		check(own.surface_get_arrays(0) == want.surface_get_arrays(0), "the mesh PropKit makes for that board: its seed, its warp, its nails")
+		check(loose.drawn_recipe() == null, "and it has no recipe any more")
+	b.free()
+
+
 func test_a_ball_into_a_resting_wall() -> void:
 	var b := _building("barber")
 	b.position = Vector3(40, 0, 0)
