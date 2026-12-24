@@ -1,0 +1,73 @@
+pod: 0s packages
+pod: 7s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA GeForce RTX 3090, 580.196.07, 24576 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so
+libnvidia-allocator.so.1
+libnvidia-cfg.so
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-egl-xcb.so.1
+libnvidia-egl-xlib.so.1
+libnvidia-eglcore.so.580.196.07
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-fbc.so
+libnvidia-fbc.so.1
+libnvidia-glcore.so.580.196.07
+libnvidia-glsi.so.580.196.07
+libnvidia-glvkspirv.so.580.196.07
+libnvidia-gpucomp.so.580.196.07
+libnvidia-ml.so
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so
+libnvidia-nvvm.so.4
+libnvidia-nvvm70.so
+libnvidia-nvvm70.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.580.196.07
+libnvidia-pkcs11.so.580.196.07
+libnvidia-present.so.580.196.07
+libnvidia-ptxjitcompiler.so
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.580.196.07
+libnvidia-tls.so.580.196.07
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 580.196.07
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 580.196.07
+## cpu
+16
+model name	: 11th Gen Intel(R) Core(TM) i7-11700F @ 2.50GHz
+pod: 8s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 11s screen :42 up
+pod: 11s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 14s the request
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/saloon_b.json --rooms=card_room,gallery --cost --shadows --out=/job/out/saloon_b --size=1280x720 --warm=30  (191.9 s)
+RESULT 168s loaded saloon: 7025 members, NVIDIA GeForce RTX 3090, { "video_mb": 2651, "texture_mb": 2166, "static_mb": 1252 }
+RESULT 171s fills 16h: [{ "probe": "InteriorAmbient", "now": 0.3203, "night": 0.006, "day": 0.3203, "lamp_flux": 0.0, "window_flux": 277.6, "rho": 0.318, "area": 1210.1, "enclosure": 0.913 }]; openings lit: ["window front 7.68", "window front 7.18", "window front 6.65", "window front 4.10", "window right 5.93", "window right 5.93", "window right 5.93", "door right 3.12", "window right 4.10", "window right 4.10", "window right 4.10", "window right 4.10", "window right 4.
+pod: 206s done (0)

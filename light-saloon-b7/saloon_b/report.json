@@ -1,0 +1,127 @@
+{
+ "base": {
+  "static_mb": 1252,
+  "texture_mb": 2166,
+  "video_mb": 2651
+ },
+ "fills_16h": [
+  {
+   "area": 1210.1,
+   "day": 0.3203,
+   "enclosure": 0.913,
+   "lamp_flux": 0.0,
+   "night": 0.006,
+   "now": 0.3203,
+   "probe": "InteriorAmbient",
+   "rho": 0.318,
+   "window_flux": 277.6
+  }
+ ],
+ "fills_21.5h": [
+  {
+   "area": 1210.1,
+   "day": 0.0872,
+   "enclosure": 0.913,
+   "lamp_flux": 564.0,
+   "night": 0.0402,
+   "now": 0.0402,
+   "probe": "InteriorAmbient",
+   "rho": 0.212,
+   "window_flux": 277.6
+  }
+ ],
+ "gpu": "NVIDIA GeForce RTX 3090",
+ "hour": 16.0,
+ "lot": "saloon",
+ "members": 7025,
+ "shots": {
+  "card_room_from_gallery_16h": {
+   "clipped": 0.0,
+   "cpu_ms": 2.5,
+   "dark": 0.42,
+   "draws": 1575,
+   "p5": 3.4,
+   "p50": 9.9,
+   "pool_over_median": 52.8,
+   "shadowed_elsewhere": 3,
+   "shadowed_here": 21
+  },
+  "card_room_from_gallery_21.5h": {
+   "clipped": 0.0,
+   "cpu_ms": 2.87,
+   "dark": 0.553,
+   "draws": 1448,
+   "p5": 3.3,
+   "p50": 7.3,
+   "pool_over_median": 102.1,
+   "shadowed_elsewhere": 6,
+   "shadowed_here": 4
+  },
+  "card_room_table_16h": {
+   "clipped": 0.0,
+   "cpu_ms": 3.37,
+   "dark": 0.068,
+   "draws": 2041,
+   "p5": 6.7,
+   "p50": 32.3,
+   "pool_over_median": 7.4,
+   "shadowed_elsewhere": 3,
+   "shadowed_here": 21
+  },
+  "card_room_table_21.5h": {
+   "clipped": 0.0,
+   "cpu_ms": 4.09,
+   "dark": 0.559,
+   "draws": 4328,
+   "p5": 3.2,
+   "p50": 6.5,
+   "pool_over_median": 134.7,
+   "shadowed_elsewhere": 6,
+   "shadowed_here": 4
+  },
+  "gallery_along_16h": {
+   "clipped": 0.0,
+   "cpu_ms": 2.88,
+   "dark": 0.111,
+   "draws": 2238,
+   "p5": 4.5,
+   "p50": 34.0,
+   "pool_over_median": 5.7,
+   "shadowed_elsewhere": 3,
+   "shadowed_here": 21
+  },
+  "gallery_along_21.5h": {
+   "clipped": 0.0,
+   "cpu_ms": 2.93,
+   "dark": 0.721,
+   "draws": 2466,
+   "p5": 3.0,
+   "p50": 3.8,
+   "pool_over_median": 204.5,
+   "shadowed_elsewhere": 6,
+   "shadowed_here": 4
+  },
+  "gallery_down_16h": {
+   "clipped": 0.0,
+   "cpu_ms": 5.35,
+   "dark": 0.003,
+   "draws": 5004,
+   "p5": 11.9,
+   "p50": 26.1,
+   "pool_over_median": 10.1,
+   "shadowed_elsewhere": 3,
+   "shadowed_here": 21
+  },
+  "gallery_down_21.5h": {
+   "clipped": 0.0,
+   "cpu_ms": 4.09,
+   "dark": 0.612,
+   "draws": 4116,
+   "p5": 3.6,
+   "p50": 6.8,
+   "pool_over_median": 88.7,
+   "shadowed_elsewhere": 6,
+   "shadowed_here": 4
+  }
+ }
+}
