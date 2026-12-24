@@ -2937,6 +2937,11 @@
 			{
 				"room": "card_room",
 				"kit": "reflector_lamp",
+				"flame": [
+					0.0,
+					0.24,
+					0.2
+				],
 				"wall": "office_e",
 				"level": "upper",
 				"at": 2.7,
@@ -2948,7 +2953,7 @@
 				"side": "+",
 				"energy": 0.4,
 				"reach": 4.0,
-				"_doc": "#2163: at a third like the house's other wall lamps (#1786; it kept a full lamp's energy when the card room moved upstairs, #1917, and lit only its own wall), and burning as late as the tables it serves"
+				"_doc": "#2163: `flame`: its light 0.2 m out from the reflector (0.04: 17 cm off the boards it burnt \"a blank cream disc\" on them, the critic, round 1; a tin reflector throws its light forward and shades the wall behind it), the upper hall's two the same. At a third like the house's other wall lamps (#1786; it kept a full lamp's energy when the card room moved upstairs, #1917, and lit only its own wall), and burning as late as the tables it serves"
 			},
 			{
 				"room": "gallery",
@@ -2968,6 +2973,11 @@
 			{
 				"room": "upper_hall",
 				"kit": "reflector_lamp",
+				"flame": [
+					0.0,
+					0.24,
+					0.2
+				],
 				"wall": "rooms_front",
 				"level": "upper",
 				"at": 2.9,
@@ -2983,6 +2993,11 @@
 			{
 				"room": "upper_hall",
 				"kit": "reflector_lamp",
+				"flame": [
+					0.0,
+					0.24,
+					0.2
+				],
 				"wall": "rooms_front",
 				"level": "upper",
 				"at": 8.3,
@@ -4250,6 +4265,7 @@
 				},
 				{
 					"id": "shaded_lamp_0",
+					"_doc_light": "#2163: the light 9 cm over the flame, inside the dome (its rim is at 0.30, the flame at 0.33: from there the shade cut only 7 degrees under the level, so the lamps lit the walls to the ceiling and the cloth least; the critic, round 1). From 0.42 the rim cuts it 26 degrees under: the tables and the lower walls.",
 					"kit": "hanging_lamp_shaded",
 					"at": [
 						8.6,
@@ -4257,7 +4273,7 @@
 						3.048
 					],
 					"facing": 0,
-					"light": 0.33,
+					"light": 0.42,
 					"shadows": true,
 					"halves": true,
 					"energy": 2.0,
@@ -4273,7 +4289,7 @@
 						3.048
 					],
 					"facing": 0,
-					"light": 0.33,
+					"light": 0.42,
 					"shadows": true,
 					"halves": true,
 					"energy": 2.0,
