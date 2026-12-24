@@ -27,7 +27,7 @@
     "bar_room": {
      "motive": "The town's one big lit room: by night a pool under the chandelier over the card tables and a line of light down the bar, the corners and the ceiling left to the dark; by day a deep room lit from two sides, the street's sky in at the front and the afternoon sun low through the three side windows.",
      "sources": [
-      "The chandelier: a wheel of six flat-wick founts hung on iron rods from a truss in the well (Lamp24-29), 3.45 m over the floor since this pass (it hung at 4.65 m, past its lamps' reach of the tables), lit by the barkeep at five, burning till four.",
+      "The chandelier: a wheel of six flat-wick founts hung on iron rods from a truss in the well (Lamp24-29), 2.75 m over the floor and 2 m over the card tables since this pass (it hung at 4.65 m: six small lamps that far up put an eighth of a wall lamp's light on a table), lit by the barkeep at five, burning till four.",
       "Two bar lamps on the bar top (Lamp30, Lamp31): glass founts with chimneys, the barkeep's own; five till four.",
       "Six hanging lamps in two rows under the dance floor's joists, over the bar and the tables beside it (hanging_lamp_0 to 5), five till four.",
       "Wall bracket lamps with tin reflectors: one over the side windows (KitLamp00), one by the front door (KitLamp03), two on the back wall by the stage (KitLamp01, and the one by the stage's steps); five till four.",
@@ -1182,8 +1182,8 @@
    },
    "pass": [
     "Before (the GPU, `light-saloon-b1`, 59 renders): by night the card tables under the chandelier stood black (median 3.7%) and the card room at 4%, its one lamp lighting its own wall; the upper hall's west half black; the change room the brightest room in the house (22%).",
-    "The chandelier hung lower (the spec's `lamps.chandelier.y` 5.6 -> 4.4): its lamps reach the tables and the men at them.",
-    "The two shaded gaming lamps moved from over the change room to the card room's tables; the card room's wall lamp at a third like the others, burning as late as the tables.",
+    "The chandelier hung at 2.75 m over the floor (the spec's `lamps.chandelier.y` 5.6 -> 3.7): 2 m over the card tables, which take eighteen times the light.",
+    "The two shaded gaming lamps moved from over the change room to the card room's tables, shadowed so the shade cuts the light above its rim; the card room's wall lamp at a third like the others, burning as late as the tables.",
     "The upper hall's west lamp put on the hall's own wall (it stood in the dance hall on top of that room's lamp).",
     "The stage's eight footlights at 0.38 of a lamp's each (0.55): they burnt the red drop to orange-white, the brightest thing in the room from the door.",
     "An unlit lamp's glass chimney takes the room's light (`chimney_glass.gdshader`: it was unshaded, pale grey in a dark room).",

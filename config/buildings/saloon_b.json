@@ -2750,8 +2750,8 @@
 				9.39,
 				9.14
 			],
-			"y": 4.4,
-			"_doc_y": "#2163: hung at 4.4 (3.45 m over the floor, under the gallery's floor line; it was 5.6). At 5.6 its lamps' reach (4.5 m) ended above the card tables, which stood black at night under the room's one chandelier (the lighting plan's key shot `tables`); lower, the tables and the men at them take its light (#1786) and the gallery's walls take less (#1768)",
+			"y": 3.7,
+			"_doc_y": "#2163: hung at 3.7 (2.75 m over the floor, 2 m over the card tables; it was 5.6, 4.65 m up). Six small lamps at 4 m put on a table an eighth of what one wall lamp puts on its wall at a metre: the tables under the room's one chandelier stood black at night (the lighting plan's key shot `tables`). At 2 m they take eighteen times that: the tables and the men at them the brightest things in the room (#1786), and the gallery's walls take less (#1768)",
 			"radius": 0.7,
 			"lamps": 6,
 			"truss": 9.14,
@@ -4225,10 +4225,11 @@
 					],
 					"facing": 0,
 					"light": 0.33,
-					"shadows": false,
-					"energy": 1.2,
-					"reach": 4.0,
-					"_doc": "#2163: the gaming lamps go with the games (#1917 moved the faro bank and the card table up to the card room and left the two shaded lamps over the change room, the brightest room in the house at night): hung from the truss's tie over the faro bank, and the next over the card table; reach 4 (3 m at light.lamps' x0.75), the room's own"
+					"shadows": true,
+					"halves": true,
+					"energy": 2.0,
+					"reach": 5.0,
+					"_doc": "#2163: the gaming lamps go with the games (#1917 moved the faro bank and the card table up to the card room and left the two shaded lamps over the change room, the brightest room in the house at night): hung from the truss's tie over the faro bank, and the next over the card table. Shadowed (in two passes), so the shade does its work: nothing above its rim, its light on the cloth and the men round it; at 2.0 for what the shade's white lining throws back down"
 				},
 				{
 					"id": "shaded_lamp_1",
@@ -4240,9 +4241,10 @@
 					],
 					"facing": 0,
 					"light": 0.33,
-					"shadows": false,
-					"energy": 1.2,
-					"reach": 4.0
+					"shadows": true,
+					"halves": true,
+					"energy": 2.0,
+					"reach": 5.0
 				},
 				{
 					"id": "piano",

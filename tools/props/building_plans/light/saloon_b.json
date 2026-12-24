@@ -87,7 +87,7 @@
     {
      "at": [
       9.95,
-      4.43,
+      3.73,
       9.46
      ],
      "energy": 1.72,
@@ -104,7 +104,7 @@
     {
      "at": [
       9.39,
-      4.43,
+      3.73,
       9.79
      ],
      "energy": 1.72,
@@ -121,7 +121,7 @@
     {
      "at": [
       8.83,
-      4.43,
+      3.73,
       9.46
      ],
      "energy": 1.72,
@@ -138,7 +138,7 @@
     {
      "at": [
       8.83,
-      4.43,
+      3.73,
       8.82
      ],
      "energy": 1.72,
@@ -155,7 +155,7 @@
     {
      "at": [
       9.39,
-      4.43,
+      3.73,
       8.49
      ],
      "energy": 1.72,
@@ -172,7 +172,7 @@
     {
      "at": [
       9.95,
-      4.43,
+      3.73,
       8.82
      ],
      "energy": 1.72,
@@ -226,7 +226,7 @@
       1.81,
       10.98
      ],
-     "energy": 1.43,
+     "energy": 0.99,
      "falloff": 2.0,
      "hanging": false,
      "lit": [
@@ -243,7 +243,7 @@
       1.81,
       10.98
      ],
-     "energy": 1.43,
+     "energy": 0.99,
      "falloff": 2.0,
      "hanging": false,
      "lit": [
@@ -260,7 +260,7 @@
       1.81,
       10.98
      ],
-     "energy": 1.43,
+     "energy": 0.99,
      "falloff": 2.0,
      "hanging": false,
      "lit": [
@@ -277,7 +277,7 @@
       1.81,
       10.98
      ],
-     "energy": 1.43,
+     "energy": 0.99,
      "falloff": 2.0,
      "hanging": false,
      "lit": [
@@ -294,7 +294,7 @@
       1.81,
       10.98
      ],
-     "energy": 1.43,
+     "energy": 0.99,
      "falloff": 2.0,
      "hanging": false,
      "lit": [
@@ -311,7 +311,7 @@
       1.81,
       10.98
      ],
-     "energy": 1.43,
+     "energy": 0.99,
      "falloff": 2.0,
      "hanging": false,
      "lit": [
@@ -328,7 +328,7 @@
       1.81,
       10.98
      ],
-     "energy": 1.43,
+     "energy": 0.99,
      "falloff": 2.0,
      "hanging": false,
      "lit": [
@@ -345,7 +345,7 @@
       1.81,
       10.98
      ],
-     "energy": 1.43,
+     "energy": 0.99,
      "falloff": 2.0,
      "hanging": false,
      "lit": [
@@ -1058,7 +1058,7 @@
       7.58,
       3.05
      ],
-     "energy": 3.12,
+     "energy": 5.2,
      "falloff": 2.0,
      "hanging": false,
      "lit": [
@@ -1066,8 +1066,8 @@
       4
      ],
      "name": "Swing",
-     "reach": 3.0,
-     "shadows": false
+     "reach": 3.75,
+     "shadows": true
     },
     {
      "at": [
@@ -1075,7 +1075,7 @@
       7.58,
       3.05
      ],
-     "energy": 3.12,
+     "energy": 5.2,
      "falloff": 2.0,
      "hanging": false,
      "lit": [
@@ -1083,8 +1083,8 @@
       4
      ],
      "name": "Swing",
-     "reach": 3.0,
-     "shadows": false
+     "reach": 3.75,
+     "shadows": true
     }
    ],
    "level": "upper",
