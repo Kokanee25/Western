@@ -140,6 +140,10 @@ extends Resource
 ## a diffuse source: Lambert's law), all but gone at 78; the light is the same (RoomLight.DAY_LOBE), spread as a
 ## window spreads it. Were 62 and 1.5.
 @export var day_window_spread := 78.0
+## How far past straight down a day window's cone may point back at its own wall (degrees): the cone is narrowed
+## to it as the spot tilts (RoomLight.day_spread). 4 (#2163): at 78 with the spot tilted 45 in a small room the cone
+## reached 33 degrees back, and its inverse-square light fell on the lower sash from centimetres off.
+@export var day_window_back := 4.0
 ## 2 and reach_over 1.4 (#2132, the look audit's blind critic, its top gap: the day interiors "lit flat end to end";
 ## GPU look-audit-2132-diag/-win: saloon B's bar room by day with its windows' sky off goes black, with the day fill
 ## or SSIL off it doesn't change): the inverse square, as saloon B's lamps (#1768), and the far wall at about 0.7 of

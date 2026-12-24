@@ -2795,7 +2795,7 @@
 				"kit": "reflector_lamp",
 				"wall": "bar_back",
 				"level": "ground",
-				"at": 1.95,
+				"at": 2.1,
 				"height": 1.7,
 				"lit": [
 					17,
@@ -2803,7 +2803,7 @@
 				],
 				"energy": 0.4,
 				"reach": 4.0,
-				"_doc": "#1917: over the bar's end by the store room's door (the stage's drop is where it hung)"
+				"_doc": "#1917: over the bar's end by the store room's door (the stage's drop is where it hung). #2163: at 2.1 (1.95): there no board stood behind its nail, by the door's casing, and the lamp fell onto the back bar when the building was made"
 			},
 			{
 				"room": "bar_room",
@@ -2855,12 +2855,14 @@
 				"kit": "reflector_lamp",
 				"wall": "back",
 				"level": "ground",
-				"at": 9.6,
+				"at": 9.39,
 				"height": 1.6,
 				"lit": [
 					5,
 					22
-				]
+				],
+				"inset": -0.02,
+				"_doc": "#2163: on the stud at 9.39, at its face (`inset` -0.02): this wall has no inside boards, and at 9.6 its nail found nothing between the studs; the lamp fell to the floor when the building was made"
 			},
 			{
 				"room": "store_room",
@@ -2873,7 +2875,9 @@
 					17,
 					23
 				],
-				"energy": 0.9
+				"energy": 0.9,
+				"inset": -0.02,
+				"_doc": "#2163: at the stud's face (`inset` -0.02): the yard wall is bare studs here and the nail stopped short of the stud; the lamp fell"
 			},
 			{
 				"room": "stair_hall",

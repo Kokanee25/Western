@@ -5145,7 +5145,7 @@
 				"kit": "reflector_lamp",
 				"wall": "c_beer",
 				"level": "cellar",
-				"at": 3.0,
+				"at": 2.87,
 				"height": 1.5,
 				"lit": [
 					0,
@@ -5154,14 +5154,16 @@
 				"side": "+",
 				"energy": 1.0,
 				"reach": 6.0,
-				"shadows": true
+				"shadows": true,
+				"inset": -0.02,
+				"_doc": "#2163: on a stud, at its face (`inset` -0.02): the cellar's partitions are bare studs, and at 3.0 its nail found nothing between them; the lamp fell to the floor when the building was made"
 			},
 			{
 				"room": "stores",
 				"kit": "reflector_lamp",
 				"wall": "c_beer",
 				"level": "cellar",
-				"at": 3.0,
+				"at": 2.87,
 				"height": 1.5,
 				"lit": [
 					0,
@@ -5169,14 +5171,16 @@
 				],
 				"side": "-",
 				"energy": 0.8,
-				"reach": 6.0
+				"reach": 6.0,
+				"inset": -0.02,
+				"_doc": "#2163: on a stud, at its face (`inset` -0.02): the cellar's partitions are bare studs, and at 3.0 its nail found nothing between them; the lamp fell to the floor when the building was made"
 			},
 			{
 				"room": "passage",
 				"kit": "reflector_lamp",
 				"wall": "c_back",
 				"level": "cellar",
-				"at": 6.0,
+				"at": 6.11,
 				"height": 1.5,
 				"lit": [
 					0,
@@ -5184,7 +5188,9 @@
 				],
 				"side": "-",
 				"energy": 0.6,
-				"reach": 5.0
+				"reach": 5.0,
+				"inset": -0.02,
+				"_doc": "#2163: on a stud, at its face (`inset` -0.02): the cellar's partitions are bare studs, and at 6.0 its nail found nothing between them; the lamp fell to the floor when the building was made"
 			}
 		]
 	},

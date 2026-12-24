@@ -1689,14 +1689,18 @@ func _place_opening(r: Room, o: Dictionary) -> void:
 	var tn := tune()
 	var night: bool = o.get("night", false)
 	var day: bool = r.daylight and o.kind != &"hole" and not night
-	var up := rect.position.y + rect.size.y * tn.day_window_height if day else rect.end.y - 0.1
+	# By day it stands where the opening is open (#2163: a shut door's light is its transom's, not a lamp at
+	# the middle of its leaf, which it lit from a hand away).
+	var part: Rect2 = o.get("open_part", rect) if day else rect
+	var up := part.position.y + part.size.y * tn.day_window_height if day else rect.end.y - 0.1
 	var tilt := deg_to_rad(tn.day_window_tilt if day else tn.opening_night_tilt if night else 38.0)
 	var inward: Vector3 = w.inward
-	var at: Vector3 = (w.origin as Vector3) + (w.along as Vector3) * rect.get_center().x + Vector3.UP * up + inward * (FalseFrontBuilding.STUD_D + 0.05)
+	var at: Vector3 = (w.origin as Vector3) + (w.along as Vector3) * part.get_center().x + Vector3.UP * up + inward * (FalseFrontBuilding.STUD_D + 0.05)
 	var dir := (inward * cos(tilt) + Vector3.DOWN * sin(tilt)).normalized()
 	s.transform = Transform3D(Basis.looking_at(dir, Vector3.UP), at)
 	o["shaped"] = false
 	o.erase("reach")
+	o.erase("tilt")
 	r.reach_due = true
 
 
@@ -1772,7 +1776,7 @@ func _openings_light(r: Room, clock: DayCycle, sky: Vector2) -> void:
 			if not o.get("shaped", false) or s.spot_range != reach:
 				o["shaped"] = o.has("reach")
 				s.spot_range = reach
-				s.spot_angle = tn.day_window_spread
+				s.spot_angle = day_spread(float(o.get("tilt", tn.day_window_tilt)))
 				s.spot_attenuation = tn.day_window_attenuation
 				s.spot_angle_attenuation = tn.day_window_angle_attenuation
 				# A wide soft source (#2176): its shadows' edges spread with how far they fall.
@@ -1784,6 +1788,16 @@ func _openings_light(r: Room, clock: DayCycle, sky: Vector2) -> void:
 			s.spot_angle = clampf(rad_to_deg(atan2(rect.size.x * 0.6, 2.0)) + 34.0, 15.0, 80.0)
 			s.spot_attenuation = 0.8
 			s.spot_angle_attenuation = 5.0
+
+
+## A day window's cone for its spot's tilt (degrees): day_window_spread, less whatever of it would point back past
+## straight down at its own wall by more than day_window_back. The spot stands a hand in front of its wall, so
+## what it threw back fell on the sash, the door and the boards under it from centimetres off, in the shape of
+## the cone (#2163, the barber's blind critic: "spot lamps, which 1882 did not have"). A window can't light its
+## own wall. Its energy is as it was: the cone loses what it threw back and up, nothing is gathered in.
+static func day_spread(tilt: float) -> float:
+	var tn := tune()
+	return clampf(90.0 + tn.day_window_back - tilt, 20.0, tn.day_window_spread)
 
 
 ## What a spot's cone holds of a sphere's light, over 2 pi: its profile (the engine's 1 - rim^edge, the rim by
@@ -1819,7 +1833,8 @@ static func ray_past_glass(space: PhysicsDirectSpaceState3D, from: Vector3, dir:
 
 
 ## The share of an opening that stands open now (physics frame): a grid of rays straight through it, from
-## outside its wall's face to inside its studs, glass let through.
+## outside its wall's face to inside its studs, glass let through. It notes which part (`open_part`, in the wall's
+## own measures; none when all of it or none of it is open) and moves its day spot there when that changes.
 func open_share(r: Room, o: Dictionary, space: PhysicsDirectSpaceState3D) -> float:
 	var n := maxi(tune().open_cells, 1)
 	var w: Dictionary = o.frame
@@ -1827,12 +1842,29 @@ func open_share(r: Room, o: Dictionary, space: PhysicsDirectSpaceState3D) -> flo
 	var xf := r.building.global_transform
 	var inward := (xf.basis * (w.inward as Vector3)).normalized()
 	var through := 0
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
 	for i in n:
 		for j in n:
 			var at := Vector2(lerpf(rect.position.x, rect.end.x, (i + 0.5) / n), lerpf(rect.position.y, rect.end.y, (j + 0.5) / n))
 			var on := xf * ((w.origin as Vector3) + (w.along as Vector3) * at.x + Vector3.UP * at.y)
 			if ray_past_glass(space, on - inward * OPEN_OUT, inward, OPEN_OUT + OPEN_IN).is_empty():
 				through += 1
+				lo = lo.min(at)
+				hi = hi.max(at)
+	# The part of it that stands open (the cells the rays got through, boxed): where its light stands by day.
+	var was: Variant = o.get("open_part")
+	var part: Variant = null
+	if through > 0 and through < n * n:
+		var cell := rect.size / float(n)
+		part = Rect2(lo - cell * 0.5, hi - lo + cell)
+	if part != was:
+		if part == null:
+			o.erase("open_part")
+		else:
+			o["open_part"] = part
+		if is_instance_valid(o.get("spot")) and r.daylight and o.kind != &"hole" and not o.get("night", false):
+			_place_opening(r, o)
 	return float(through) / float(n * n)
 
 
@@ -2040,7 +2072,7 @@ func _day_bounce(r: Room, o: Dictionary, space: PhysicsDirectSpaceState3D, level
 		var to: Vector3 = (hit.position as Vector3) - from
 		var d := maxf(to.length(), 0.3)
 		var fall := omni_falloff(d, reach, tn.day_window_attenuation) \
-				* spot_cone(rad_to_deg(aim.angle_to(to)), tn.day_window_spread, tn.day_window_angle_attenuation)
+				* spot_cone(rad_to_deg(aim.angle_to(to)), s.spot_angle, tn.day_window_angle_attenuation)
 		var albedo := drawn_albedo(hit.collider, hit.normal)
 		var lightness := albedo.linear_to_srgb().get_luminance()
 		var hue := albedo / maxf(maxf(albedo.r, albedo.g), maxf(albedo.b, 0.001))

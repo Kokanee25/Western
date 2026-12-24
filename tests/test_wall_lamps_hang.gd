@@ -7,10 +7,10 @@ extends TestCase
 
 const Lab := preload("res://experiments/building_lab/lab.gd")
 
-## The buildings checked so far. Still falling, each to be hung with the goldens it moves: saloon B's three (the
-## bar's end by the store room's door, the kitchen's, the store room's) and the hotel's three in its cellar.
+## The buildings checked so far. Still falling: the hotel's three in its cellar (its own pass).
 const SPECS: Array[String] = [
 	"res://config/buildings/barber.json",
+	"res://config/buildings/saloon_b.json",
 ]
 
 
