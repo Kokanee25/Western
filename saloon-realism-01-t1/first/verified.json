@@ -1,7 +1,0 @@
-{
-  "gpu": "NVIDIA RTX A4500",
-  "engine": "4.7.2-stable (official)",
-  "members": 7025,
-  "matched_t1_rosters": 7,
-  "tour_frames_per_side": 360
-}
