@@ -1,0 +1,29 @@
+# The New Occidental · Realism 01
+
+**Baseline review** · [Codex handoff](HANDOFF.md) · [All 59 frames](VIEWS.md) · [Original GPU report](archive/report.json)
+
+![Narrow view toward the stage, with a silhouetted fiddle player on the left and the back bar beyond the tables](archive/bar_room_tables_21.5h.jpg)
+
+**Under the stairs, 9:30 p.m.** This is Sean's lead angle. Keep the fiddler in silhouette, the dark arch of the stairs and the line of light behind the bar. The nearest table almost disappears into the floor. The first lighting experiment should reveal the edge of the tabletop and the hands of the card players while keeping the violinist distinct from the curtain.
+
+## Where the light changes
+
+| Entering at noon | Entering at 5:36 p.m. | Entering at 9:30 p.m. |
+|---|---|---|
+| ![Noon](archive/bar_room_from_door_12h.jpg) | ![Late afternoon](archive/bar_room_from_door_17.6h.jpg) | ![Night](archive/bar_room_from_door_21.5h.jpg) |
+| Check the timber and floor grain. | The stage loses its folds and the room turns pale. | Keep the path to the bar readable. |
+
+| Behind the bar | Upstairs card room | Gallery looking down |
+|---|---|---|
+| ![Bar](archive/bar_room_bar_21.5h.jpg) | ![Wheel](archive/card_room_table_21.5h.jpg) | ![Gallery](archive/gallery_down_21.5h.jpg) |
+| Check skin tones beside the lamp. | Keep the lamp from flattening the wall grain. | Preserve the separation between levels. |
+
+## What we have measured
+
+The archived under-stairs frame has 75.5% of its sampled area below the camera audit's dark threshold. From the door the median brightness rises from 22.5 at noon to 48.3 in late afternoon, then falls to 6.6 at night. The bright curtains can lose visible detail even though the report rounds the clipped fraction to zero. Changing global exposure to fix one angle risks making the others worse. Test the stage lights and local bounce separately.
+
+## Where these pictures came from
+
+[Existing GPU run 523](https://github.com/Kokanee25/Western/actions/runs/51518309201) captured these frames on an RTX A4000 on December 24, 2026. The 960 × 540 JPEGs are previews of 1280 × 720 captures. The report was measured before preview compression. [Source commit](https://github.com/Kokanee25/Western/commit/df5a6ea23c681055166cdca2160114585936bc21) and [lab starting point](https://github.com/Kokanee25/Western/commit/a1d30e6299960758b4546c2076e21e88f6876d8b) share the building file, lighting plan and capture script. They differ elsewhere, including the town population configuration. Some lights in Sean's montage differ from this run.
+
+**Current state** · The copy and original have identical content. Archived views are available now. A fresh matched pair and camera tour on the pinned engine are still pending. No visual changes have been applied.

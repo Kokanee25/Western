@@ -1,0 +1,69 @@
+# Codex handoff · Salt Creek · The New Occidental
+
+Start on `Kokanee25/Western` branch `experiment/saloon-realism-01`. Read [the review](README.md) and [camera list](VIEWS.md). The first task is proving the copy looks like the original in motion and in stills. Sean wants to judge Godot's potential before considering an engine change.
+
+## Protect the game
+
+- Use a separate checkout of the experiment branch. Keep all committed changes under `experiments/saloon_realism/`. Save small checkpoints on that branch. Leave main, Claude's branches, workflows, shared assets and approved golden images alone. No PR or merge.
+- Keep the full game's geometry, damage, fire, breakable props and people. The real valley loads the saloon lot. The control uses the original building. In the copy process, a temporary pack redirects only the building JSON, including the cellar reference, to the contents of `variant/saloon_b.json`. The pack appends one newline to verify the mount, and the report records the input file hash. Normal game launches keep the production file.
+- Other dependencies are shared read-only on this branch. Duplicate only assets you intend to change under `variant/` and point the copy at them. For a hard-coded dependency, extend the lab-only mount and verify its control hash first. Never overwrite the originals. Keep proprietary cast assets private.
+- `lock.json` pins the starting inputs and archived reference files. Keep them fixed. Save new captures in new folders. Keep raw video frames and local caches out of Git. Save selected comparisons and reports under the lab on this branch.
+- The prior render predates this fork by 32 commits. Treat it as art reference. A repeatable fresh control plus copy on one GPU is the evidence for this branch.
+
+## Run from the repository root
+
+Use the game's Godot 4.7.2 and a prepared Western checkout (native extension, imported project, Python 3 with Pillow, FFmpeg for the tour). Set GODOT to the executable if needed. Use LF line endings. No GPU is required for the first checks.
+
+```sh
+git branch --show-current
+git status --short
+python3 experiments/saloon_realism/lab.py verify
+python3 -m unittest discover -s experiments/saloon_realism/tests -v
+python3 experiments/saloon_realism/lab.py probe
+```
+
+Local checks to date used Godot 4.8 headless in a minimal project with the actual base capture and layout scripts. Both the 7-frame and 59-frame plans resolved on both paths. The full game, native extension, 4.7.2 Vulkan captures and encoding still need a run together. Keep that distinction in status reports.
+
+### First GPU run
+
+Use a Vulkan display with the project already imported. A Linux worker may need xvfb-run -a before the python3 command. The commands below run on that machine and do not create a remote worker. The existing GPU workflow auto-triggers only on claude/** request pushes. Keep the branch and budget controls intact.
+
+```sh
+python3 experiments/saloon_realism/lab.py record --quick --tour --out build/realism01/first
+python3 experiments/saloon_realism/lab.py record --out build/realism01/full
+```
+
+Record uses independent processes, fixed 60 Hz, 1280 × 720, 30 warm frames and seed 1882. The quick pass covers the seven bar-room images. The full pass covers all 59 images. Each take has its own report. Open index.html in the output folder to move the split or switch to either full image. The optional 12-second camera tour cuts between three 4-second pans at the entrance, under the stairs and behind the bar. It checks lighting stability. A player collision walkthrough is separate.
+
+To rebuild a comparison from an existing pair use the same options with `compare` instead of `record`. If an equivalent pair differs, inspect pose, clock, shadows, camera and warm-up before editing art. Repeat the unchanged pair to measure variation. A low pixel difference alone cannot approve the look.
+
+### Finish Realism 01
+
+1. Check the lead angle against [the reference](archive/bar_room_tables_21.5h.jpg). Confirm the view under the stair stringer, left-side stage, foreground table and far bar. Compare the same cast and hour in both takes. Review all rooms for missing walls, floating furniture and absent lights.
+2. Play the entrance → tables → bar → stairs → gallery route in the game. Check door swings, passage around chairs, step height and railing collisions. Record a short first-person clip using the project's dev bridge. Capture tools freeze NPC poses and hide the player, so the camera tour cannot establish playability. Use the live launch below to mount the copy before loading the valley.
+3. Save the matched stills, measured differences, actual GPU and engine version, any failures and the walkthrough outcome in a new review on this branch. Confirm the fork diff contains only lab paths. Share the comparison with Sean before promoting a look.
+
+### Playable check
+
+Run from the same prepared checkout in a separate test profile. Omit `--copy` for the control. Use the same clock and input script for each take and quit between them. The live launcher turns off settings autosave. The command below isolates Linux user data too. In a second terminal, the dev bridge can send the opening moves once the game is ready.
+
+```sh
+XDG_DATA_HOME="$PWD/build/realism01/test-profile" godot --path . --rendering-driver vulkan -s res://experiments/saloon_realism/capture.gd -- --live --copy --world=valley --dev-bridge
+```
+
+```sh
+python3 tools/bridge.py "time 21.5" "goto saloon_porch" "walk saloon_room" "read player" "read places"
+```
+
+Check the responses. Use the returned valley places for the remaining route and record any obstruction before moving the player. The live route has not been run on the complete project here.
+
+## Next experiments
+
+| Stage | Test |
+|---|---|
+| 02 | Isolate stage footlight spill, daylight bounce, local lamp falloff and shadows. Keep the muted Remington grade fixed. Check the same angle by afternoon and night. |
+| 03–05 | Timber grain and worn edges, furniture construction, then glass and metals. Preserve load paths and contact surfaces. |
+| 06–08 | Believable room use, smoke and atmosphere, then faces, cloth and hair. Check the view up close. |
+| 09–11 | Grade, rendering experiments where needed, then crowds, destruction, frame times and memory. |
+
+Use GPT-6.3 Astra High for normal iterations, xHigh for difficult shader or rendering investigations if available. Preserve one change at a time and show the same views before and after.

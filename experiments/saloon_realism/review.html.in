@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Realism 01 · The New Occidental</title>
+<style>
+body{background:#161412;color:#f4e7cb;font:16px system-ui;margin:auto;max-width:1280px;padding:16px}
+h1{font:2rem Georgia;margin:.2em 0 .5em}small{color:#dcac74;letter-spacing:.13em}
+main{position:relative;margin-top:12px;background:black;aspect-ratio:16/9}
+img{position:absolute;width:100%;height:100%}#divider{background:#fff8;position:absolute;height:100%;width:2px}
+button,select{background:#342b23;color:inherit;border:1px solid #83613f;padding:10px;font-size:1em;max-width:100%}
+nav,footer{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+input{width:100%;accent-color:#d59854;margin:14px 0}p{line-height:1.6}
+</style>
+<small>SALT CREEK &nbsp; / &nbsp; REALISM 01</small><h1>The New Occidental</h1>
+<nav><button id="prev">Previous</button><select id="view" aria-label="View"></select><button id="next">Next</button></nav>
+<main><img id="right" alt="Lab copy"><img id="left" alt="Control"><div id="divider"></div></main>
+<input id="wipe" aria-label="Control and copy split" type="range" value="50" min="0" max="100">
+<footer><button id="before">Full control</button><span>Control left · Lab copy right</span><button id="after">Full copy</button></footer>
+<p id="info"></p>
+<script>
+const rows=__DATA__, el=id=>document.getElementById(id), view=el('view'), wipe=el('wipe');
+rows.forEach((r,i)=>view.add(new Option((i+1)+' / '+rows.length+' · '+r.name.replaceAll('_',' '),i)));
+function show(i){
+ view.selectedIndex=(i+rows.length)%rows.length;
+ const r=rows[view.selectedIndex];
+ el('left').src='control/'+r.name+'.png'; el('right').src='copy/'+r.name+'.png';
+ el('info').textContent='Dark area '+r.dark_pct.join('% → ')+'% · Median brightness '+r.median.join(' → ')+' · Mean absolute RGB difference '+r.mean_abs_rgb+' / 255';
+}
+function split(n){wipe.value=n;el('left').style.clipPath='inset(0 '+(100-n)+'% 0 0)';el('divider').style.left=n+'%'}
+wipe.oninput=()=>split(wipe.value);view.onchange=()=>show(view.selectedIndex);
+el('before').onclick=()=>split(100);el('after').onclick=()=>split(0);
+el('prev').onclick=()=>show(view.selectedIndex-1);el('next').onclick=()=>show(view.selectedIndex+1);
+show(0);split(50);
+</script></html>

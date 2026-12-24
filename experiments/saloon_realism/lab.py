@@ -1,0 +1,142 @@
+"""Realism 01. Verify pinned inputs, record isolated A/B takes and review them locally."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+ORIGINAL = ROOT / "config/buildings/saloon_b.json"
+COPY = HERE / "variant/saloon_b.json"
+PLAN = HERE / "plan.json"
+HERO = "bar_room_tables_21.5h"
+DRIVER = "res://experiments/saloon_realism/capture.gd"
+GODOT = os.environ.get("GODOT", "godot")
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def names(quick=False):
+    result = []
+    rooms = read(PLAN)["lighting"]["plan"]["rooms"]
+    for room, spec in rooms.items():
+        if quick and room != "bar_room":
+            continue
+        for shot in spec["shots"]:
+            for hour in shot["hours"]:
+                result.append(f"{room}_{shot['name']}_{hour:g}h")
+    require(len(set(result)) == len(result) == (7 if quick else 59), "Camera count or duplicate key")
+    return [HERO] + [name for name in result if name != HERO]
+
+
+def verify():
+    pinned = read(HERE / "lock.json")
+    for filename, expected in pinned["sha256"].items():
+        require(digest(ROOT / filename) == expected, f"Reference drift in {filename}")
+    require(read(COPY)["id"] == "saloon_b", "Wrong building")
+    require(set(names()) == set(read(HERE / "archive/report.json")["shots"]), "Incomplete report")
+    require(read(PLAN)["lighting"]["plan"]["lot"] == "saloon", "Wrong lot")
+    print("Verified 59 archived views and locked inputs. Copy identical to original:", digest(ORIGINAL) == digest(COPY))
+
+
+def run(cmd):
+    print("Running", *map(str, cmd), flush=True)
+    subprocess.run(cmd, cwd=ROOT, check=True)
+
+
+def probe():
+    for mode, path, extra in [("control", ORIGINAL, []), ("copy", COPY, ["--copy"])]:
+        for quick in (False, True):
+            args = ["--quick"] if quick else []
+            proc = subprocess.run([GODOT, "--headless", "--path", ".", "-s", DRIVER, "--",
+                                   "--probe", *extra, *args], cwd=ROOT, capture_output=True, text=True)
+            expected = f"REALISM01 {mode} {len(names(quick))} {digest(path)}"
+            require(proc.returncode == 0 and expected in proc.stdout and "SCRIPT ERROR" not in proc.stderr,
+                    proc.stdout + proc.stderr)
+            print(expected)
+    verify()
+
+
+def check_take(folder, mode, keys, tour):
+    report = read(folder / "report.json")
+    require(report["lot"] == "saloon" and report["take"] == mode, "Wrong take")
+    require(report["plan_sha256"] == digest(PLAN), "Camera plan changed")
+    require(report["spec_sha256"] == digest(COPY if mode == "copy" else ORIGINAL), "Building changed")
+    require(set(report["shots"]) == set(keys), "Incomplete or mismatched shot list")
+    for key in keys:
+        with (folder / (key + ".png")).open("rb") as f:
+            header = f.read(24)
+        require(header[:8] == b"\x89PNG\r\n\x1a\n" and header[16:24] == b"\0\0\x05\0\0\0\x02\xd0",
+                f"Invalid 1280x720 frame {key}")
+    if tour:
+        require(report.get("tour_frames") == 360, "Incomplete camera tour")
+        require(all((folder / "tour" / f"{i:04}.png").is_file() for i in range(360)), "Tour frame missing")
+    return report
+
+
+def compare(out, keys, tour=False):
+    from PIL import Image, ImageChops, ImageStat
+    reports = [check_take(out / mode, mode, keys, tour) for mode in ("control", "copy")]
+    for key in ("gpu", "engine", "plan_sha256"):
+        require(reports[0][key] == reports[1][key], "Mismatch in " + key)
+    rows = []
+    for name in keys:
+        with Image.open(out / "control" / (name + ".png")) as a, Image.open(out / "copy" / (name + ".png")) as b:
+            diff = ImageChops.difference(a.convert("RGB"), b.convert("RGB"))
+            error = sum(ImageStat.Stat(diff).mean) / 3
+        before, after = [r["shots"][name] for r in reports]
+        rows.append(dict(name=name, mean_abs_rgb=round(error, 4), dark_pct=[round(100*s["dark"], 2)
+                         for s in (before, after)], median=[s["p50"] for s in (before, after)]))
+    (out / "changes.json").write_text(json.dumps(rows, indent=2) + "\n")
+    template = (HERE / "review.html.in").read_text(encoding="utf-8")
+    (out / "index.html").write_text(template.replace("__DATA__", json.dumps(rows)), encoding="utf-8")
+    print("Open", out / "index.html")
+
+
+def record(out, quick, tour):
+    keys = names(quick)
+    out.mkdir(parents=True, exist_ok=False)
+    for mode in ("control", "copy"):
+        folder = out / mode
+        folder.mkdir()
+        flags = (["--copy"] if mode == "copy" else []) + (["--quick"] if quick else []) + (["--tour"] if tour else [])
+        run([GODOT, "--path", ".", "--rendering-driver", "vulkan", "--fixed-fps", "60",
+             "-s", DRIVER, "--", f"--out={folder}", *flags])
+        check_take(folder, mode, keys, tour)
+        if tour:
+            run(["ffmpeg", "-nostdin", "-loglevel", "error", "-framerate", "30", "-i",
+                 folder / "tour/%04d.png", "-c:v", "libx264", "-pix_fmt", "yuv420p", folder / "tour.mp4"])
+    verify()
+    compare(out, keys, tour)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("action", choices=["verify", "probe", "record", "compare"])
+    p.add_argument("--quick", action="store_true", help="Seven bar-room stills instead of all 59")
+    p.add_argument("--tour", action="store_true", help="Also make the 12-second nighttime camera tour")
+    p.add_argument("--out", type=Path, help="New output folder for record, existing one for compare")
+    args = p.parse_args()
+    verify()
+    if args.action == "probe":
+        probe()
+    elif args.action in ("record", "compare"):
+        if not args.out:
+            p.error("Specify --out")
+        if args.action == "record":
+            record(args.out.resolve(), args.quick, args.tour)
+        else:
+            compare(args.out.resolve(), names(args.quick), args.tour)

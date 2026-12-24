@@ -1,0 +1,113 @@
+extends "res://tools/lighting_bakeoff/bakeoff.gd"
+## One isolated process per take. The valley still opens its usual saloon path.
+const LAB := "res://experiments/saloon_realism/"
+const ORIGINAL := "res://config/buildings/saloon_b.json"
+const COPY := LAB + "variant/saloon_b.json"
+const HERO := "bar_room_tables_21.5h"
+var tour := false
+var take := "control"
+
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	var check := args.has("--probe")
+	tour = args.has("--tour")
+	if args.has("--copy"):
+		take = "copy"
+	for arg in args:
+		if arg.begins_with("--out="):
+			out_dir = arg.trim_prefix("--out=")
+	if not check and not args.has("--live") and (not out_dir.is_absolute_path() or DisplayServer.get_name() == "headless"):
+		push_error("Use a Vulkan display and an absolute --out directory for captures.")
+		quit(2)
+		return
+	if take == "copy" and not _overlay():
+		push_error("Cannot verify the lab copy. Refusing to render the wrong building.")
+		quit(2)
+		return
+	if args.has("--live") and not check:
+		_start_valley.call_deferred()
+		return
+	plan = (JSON.parse_string(FileAccess.get_file_as_string(LAB + "plan.json")) as Dictionary).lighting.plan
+	if args.has("--quick"):
+		only_rooms = PackedStringArray(["bar_room"])
+	var shots := _plan_shots()
+	var expected := 7 if args.has("--quick") else 59
+	if plan.lot != "saloon" or shots.size() != expected:
+		push_error("Unexpected saloon capture plan.")
+		quit(2)
+		return
+	report["take"] = take
+	report["engine"] = Engine.get_version_info().string
+	report["spec_sha256"] = FileAccess.get_sha256(COPY if take == "copy" else ORIGINAL)
+	report["plan_sha256"] = FileAccess.get_sha256(LAB + "plan.json")
+	if check:
+		print("REALISM01 ", take, " ", shots.size(), " ", report.spec_sha256)
+		quit()
+		return
+	warm = 30
+	size = Vector2i(1280, 720)
+	seed(1882)
+	_run.call_deferred()
+
+
+func _start_valley() -> void:
+	var settings = root.get_node(^"Settings")
+	settings.autosave = false
+	settings.set_world(&"valley")
+	if change_scene_to_file("res://scenes/main.tscn") != OK:
+		push_error("Could not load the valley.")
+		quit(2)
+
+
+func _overlay() -> bool:
+	# A private pack shadows one JSON file until Godot exits. Add legal JSON
+	# whitespace so a failed mount is detectable even on the unmodified copy.
+	var path := OS.get_cache_dir().path_join("saloon-01-%s.pck" % OS.get_process_id())
+	var raw := FileAccess.get_file_as_string(COPY)
+	var data: Variant = JSON.parse_string(raw)
+	if not data is Dictionary or data.get("id") != "saloon_b":
+		return false
+	var pack := PCKPacker.new()
+	var marker := path + ".json"
+	var source := FileAccess.open(marker, FileAccess.WRITE)
+	if not source:
+		return false
+	source.store_string(raw + "\n")
+	source.close()
+	var ok := pack.pck_start(path) == OK and pack.add_file(ORIGINAL, marker) == OK and pack.flush() == OK
+	DirAccess.remove_absolute(marker)
+	if not ok or not ProjectSettings.load_resource_pack(path, true):
+		DirAccess.remove_absolute(path)
+		return false
+	root.tree_exiting.connect(func(): DirAccess.remove_absolute(path), CONNECT_ONE_SHOT)
+	return FileAccess.get_file_as_string(ORIGINAL) == raw + "\n"
+
+
+func _shoot_plan() -> void:
+	await super._shoot_plan()
+	if not tour:
+		return
+	# The final block is 21:30. Keep the same camera locations as the stills.
+	# Three short camera moves with hard cuts, no interpolation through walls.
+	var route := ["bar_room_from_door_21.5h", HERO, "bar_room_bar_21.5h"]
+	var index := 0
+	var folder := out_dir.path_join("tour")
+	DirAccess.make_dir_recursive_absolute(folder)
+	for key in route:
+		for shot: Array in _plan_shots():
+			if "%s_%s_%sh" % [shot[0], shot[1], shot[2]] != key:
+				continue
+			for i in 120:
+				_look(shot[3])
+				cam.rotate_y(deg_to_rad(lerpf(-12.0, 12.0, smoothstep(0.0, 119.0, float(i)))))
+				if i == 0:
+					await _settle(24)
+				await process_frame
+				await process_frame
+				if vp.get_texture().get_image().save_png(folder.path_join("%04d.png" % index)) != OK:
+					push_error("Failed to save tour frame")
+					quit(2)
+					return
+				index += 1
+	report["tour_frames"] = index
