@@ -1185,13 +1185,13 @@
     "level": "upper",
     "at": 1.9,
     "height": 1.0,
-    "energy": 1.0,
-    "reach": 7.0,
+    "energy": 1.95,
+    "reach": 9.0,
     "lit": [
      19,
      22
     ],
-    "_doc": "beside his window, over the desk"
+    "_doc": "beside his window, over the desk. #2163: 1.95 reaching 9 m (0.8 and 5): the room's one lamp; at 0.8 the room at eight was 93% black from either end, now 82% toward the window and 73% from it, nothing clipped"
    }
   ]
  },
