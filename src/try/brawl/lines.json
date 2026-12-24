@@ -10,6 +10,7 @@
 		"barkeep": {"who": "barkeep", "words": ["Not in here! Take it outside!", "You break it, you pay for it!"]},
 		"crowd": {"who": "room", "words": ["Fight!", "Go on, hit him!", "Give him room!"]},
 		"friend": {"who": "friend", "words": ["Leave him be!", "That's my friend you're hitting."]},
+		"point": {"who": "foe", "words": ["That'll learn you.", "Had enough? Thought so.", "Stay out of my way."]},
 		"down": {"who": "room", "words": ["He's down. Leave him.", "That's enough, he's done."]}
 	}
 }

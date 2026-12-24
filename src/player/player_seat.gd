@@ -124,9 +124,10 @@ func chair_here() -> KitProp:
 	fwd.y = 0.0
 	if to.length() > 0.3 and rad_to_deg(fwd.angle_to(to)) > t.seat_view_deg:
 		return null
-	# A glass in your hand, one of yours in view, or a barkeep before you: E is the drink's (#1292). (Asked
-	# last, only by a chair you'd sit in: this runs every tick, #2145.)
-	if player.drink != null and player.drink.claims_use(player):
+	# A barkeep before you, or a glass of yours nearer your eye's middle than the seat: E is the drink's (#1292).
+	# A glass in your hand comes to the chair with you (#2206). (Asked last, only by a chair you'd sit in: this
+	# runs every tick, #2145.)
+	if player.drink != null and player.drink.claims_over_chair(player, c):
 		return null
 	return c
 
@@ -145,8 +146,8 @@ func why_not(c: KitProp = null) -> String:
 		return "you're on a ladder"
 	if player.carry != null and (player.carry.carrying() or player.carry.near_man() != null):
 		return "a man by you (E is for him)"
-	if player.drink != null and player.drink.claims_use(player):
-		return "E is the drink's (a glass in hand or before you, or the barkeep)"
+	if player.drink != null and player.drink.claims_use(player) and chair_here() == null:
+		return "E is the drink's (the barkeep, or your glass nearer your eye than the chair)"
 	if c == null:
 		return "" if chair_here() != null else "no free chair by you"
 	if not is_instance_valid(c) or c.loose:
@@ -212,6 +213,8 @@ func _physics_process(delta: float) -> void:
 				use()
 			elif glass:
 				_e_t = 0.0
+			elif not seated() and player.drink != null and player.drink.holding():
+				pass  # (stood with a glass in hand: a tap by a chair sits you, on its release, PlayerDrink: E held throws, #2206)
 			elif not (seated() and player.drink != null and player.drink.vessel_here() != null):
 				if use() in [&"sat", &"stood"]:  # (a glass set before you sat: E takes it up, PlayerDrink)
 					e_used_frame = Engine.get_physics_frames()
@@ -221,6 +224,15 @@ func _physics_process(delta: float) -> void:
 			if _e_t < player.drink.throw_hold_s():
 				use()
 			_e_t = -1.0
+
+
+## E's tap from another of its owners (PlayerDrink: a glass in your hand by a chair): `use`, and the press marked
+## as the chair's.
+func use_now() -> StringName:
+	var did := use()
+	if did in [&"sat", &"stood"]:
+		e_used_frame = Engine.get_physics_frames()
+	return did
 
 
 ## What E does here: sit in the chair you're by, or stand up out of yours.
