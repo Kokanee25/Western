@@ -183,9 +183,15 @@ func test_standing_between_settles_and_a_gun_cows() -> void:
 	var hp: TownHappenings = t.folk.happen
 	hp.start("dispute", ab)
 	var h: Dictionary = hp.running[0]
+	# Stood on their ground when it began (#2206), you're in the way, not between them: it goes on.
 	t.harlan.position = h.at
 	hp.step(1.0 / 60.0, t.harlan)
-	check(hp.running.is_empty() and hp.history[-1].end == "settled" and hp.history[-1].by == "between", "stood between them: %s" % [hp.history])
+	check(hp.running.size() == 1, "it began where you stood: it doesn't end on its first step")
+	t.harlan.position = (h.at as Vector3) + Vector3(3.0, 0.0, 0.0)
+	hp.step(1.0 / 60.0, t.harlan)
+	t.harlan.position = h.at
+	hp.step(1.0 / 60.0, t.harlan)
+	check(hp.running.is_empty() and hp.history[-1].end == "settled" and hp.history[-1].by == "between", "stepped between them: %s" % [hp.history])
 	# Again, and his gun out within reach of it.
 	t.folk.state[ab[0]] = &"in"
 	t.folk.state[ab[1]] = &"in"

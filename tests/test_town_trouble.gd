@@ -305,7 +305,12 @@ func test_a_fight_broken_up_by_the_word_or_by_standing_between() -> void:
 	h = hp.running[0]
 	t.harlan.position = h.at
 	hp.step(1.0 / 60.0, t.harlan)
-	check(hp.running.is_empty() and hp.history[-1].by == "between", "stood between them: %s" % hp.history[-1])
+	check(hp.running.size() == 1, "begun where you stood (#2206), it doesn't end at once")
+	t.harlan.position = (h.at as Vector3) + Vector3(4.0, 0.0, 0.0)
+	hp.step(1.0 / 60.0, t.harlan)
+	t.harlan.position = h.at
+	hp.step(1.0 / 60.0, t.harlan)
+	check(hp.running.is_empty() and hp.history[-1].by == "between", "stepped between them: %s" % hp.history[-1])
 	# A dispute whose man escalates at the word comes to fists.
 	for pid: StringName in ab:
 		t.folk.state[pid] = &"in"

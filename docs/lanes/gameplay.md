@@ -71,8 +71,8 @@ session; no history (`docs/status/`). Under 10 KB.
   Ctrl+T's fast clock stops at a story's start (#1985).
 - **Guns carried on the move** (#1885; `GunCarry`, `config/gun_carry.json`). **Locomotion** (#1911-#1961;
   `docs/briefs/locomotion.md`): round 4's blind A-D presets (Ctrl+6). Open: Sean picks (`round4_key.json`), film 1, a jog key.
-- **Never stuck behind a man** (#1939; `PlayerGiveWay`, `config/give_way.json`; LAYOUT "src/player"). Open: a walking
-  man isn't stopped for you; numbers PROPOSED.
+- **Never stuck behind a man** (#1939; `PlayerGiveWay`; #2212: wedged debris stepped over). Open: a walking man isn't
+  stopped for you; numbers PROPOSED.
 - **Doors** (#1883, #1995; `Doors`, `DoorLeaf`, `config/doors.json`): leaves swing, lock by hours, save; a leaf under
   45° is ajar (`Doors.ajar`). Open: keys can't be taken; saloon B's corner pair isn't a leaf.
 - **Try** (#2091, a README a folder): `fps` (`--fps-rig`), `doorkick`, `walks`, `gore`, `brawl` (#2141). Open: Sean's
@@ -96,8 +96,8 @@ session; no history (`docs/status/`). Under 10 KB.
 - **One cast between the acts** (#1526, `test_cast_holds.gd`): open: the dead aren't in the undertaker's; a save between
   days 1 and 2 loads the folk's own sheriff.
 - **The room walker** (#1849; `docs/walks/README.md`): remake `config/walk_rooms.json` on a room change.
-- **The long run** (#2206; play log `docs/playtests/long-run/`; bridge `lr_evening`, `lr_eval`, `lr_badge`: the
-  bridge has no badge without it): what's open is the log's newest entry.
+- **The long run** (#2206 done, Sean's calls #2228; log `docs/playtests/long-run/`; bridge `lr_evening`,
+  `lr_badge`: no badge without it): what's open is `blind-evening.md` section 6 and the news (#1428).
 - `test_valley` fails past 80% of `max_bodies` (#1327); a new world static is cleared in `GameReset.clear_world`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes the floors after rooms, furniture or routines change.
 
