@@ -51,9 +51,10 @@ extends Resource
 ## facing away from its lamps black; at 4 they show their stone, darker than the pools, and nothing reads flat).
 @export var fill_gain := 4.0
 ## The same for the sky through its windows by day (their spots' light at full daylight, over the spots'
-## cones): 2, for the sun's patches and the sky that comes in wider than the spots (the doctor's noon fill
-## 0.13 at 2 against the 0.1 it was approved at, the undertaker's 0.14 against 0.14).
-@export var fill_window_gain := 2.0
+## cones, as it's spread in them: RoomLight.lobe): 3.33, for the sun's patches and the sky that comes in wider than
+## the spots (the doctor's noon fill 0.13 against the 0.1 it was approved at, the undertaker's 0.14 against 0.14;
+## 2 while the cone was counted as evenly lit, the same level).
+@export var fill_window_gain := 3.33
 ## The least fill, over the building's own night / day constants (`night_ambient`, `day_ambient`,
 ## a cellar's `cellar_fill`): a room with every lamp out is dark but never black.
 @export var fill_floor := 0.15
@@ -117,14 +118,19 @@ extends Resource
 @export var day_window_colour := Color(1.0, 0.97, 0.92)
 @export var day_window_tilt_min := 12.0
 @export var day_window_tilt_max := 50.0
-@export var day_window_spread := 62.0
+## Its cone, and the cone's edge below: 78 degrees and 1 (#2163's critic, round 1: "a razor-edged diagonal curve"
+## on the wall beside a window, the cone's edge at 62 degrees where a window still gives half its light). With an
+## edge of 1 the engine's cone is a cosine about the window's axis, which is what a window is (the sky through it
+## a diffuse source: Lambert's law), all but gone at 78; the light is the same (RoomLight.DAY_LOBE), spread as a
+## window spreads it. Were 62 and 1.5.
+@export var day_window_spread := 78.0
 ## 2 and reach_over 1.4 (#2132, the look audit's blind critic, its top gap: the day interiors "lit flat end to end";
 ## GPU look-audit-2132-diag/-win: saloon B's bar room by day with its windows' sky off goes black, with the day fill
 ## or SSIL off it doesn't change): the inverse square, as saloon B's lamps (#1768), and the far wall at about 0.7 of
 ## the reach, so the window side is bright and the room falls off to dark behind (bar room L* median 40 -> 20,
 ## the 1880s bar-room photograph's 32). Were 1.4 and 2.0.
 @export var day_window_attenuation := 2.0
-@export var day_window_angle_attenuation := 1.5
+@export var day_window_angle_attenuation := 1.0
 @export var day_window_reach_over := 1.4
 @export var day_window_reach_min := 3.0
 @export var day_window_reach_max := 10.0
@@ -165,14 +171,16 @@ extends Resource
 ## window (the undertaker's coffins on show, 0.6 m in) takes the light at full strength, and its bounce, a hand
 ## from the wall, would be brighter than the window.
 @export var day_bounce_most := 0.3
-@export var day_bounce_spread := 82.0
+## Its cone: a cosine about the surface's normal (89 degrees, its edge 1: Lambert's law, what a lit matt surface
+## sends back; at 82 and 0.8 its cone's edge drew a straight-sided shape on the ceiling over it, critic round 2).
+@export var day_bounce_spread := 89.0
 ## Its reach: the room's depth from the window x this, between day_bounce_reach_min and _max (m).
 @export var day_bounce_reach := 0.95
 @export var day_bounce_reach_min := 2.5
 @export var day_bounce_reach_max := 6.0
 @export var day_bounce_offset := 0.3
 @export var day_bounce_attenuation := 0.6
-@export var day_bounce_angle_attenuation := 0.8
+@export var day_bounce_angle_attenuation := 1.0
 ## Windows' bounces nearer than this (m) and facing the same way are one light, and the most a building keeps.
 @export var day_bounce_merge := 2.2
 @export var day_bounces_max := 12

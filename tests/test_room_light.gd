@@ -408,6 +408,48 @@ func test_by_day_a_windows_light_comes_back_off_the_floor_and_the_far_wall() -> 
 	await _tidy([b, rl, clock])
 
 
+## (#2176, critic round 1) What stands in a window isn't the room's far wall (the undertaker's coffins on show,
+## 0.6 m inside the glass: its big window reached 3 m of a 6.6 m room and its bounce sat on a coffin's back, so
+## nothing came back off the far wall and the coffins' shaded sides were black). A few rays across the window find
+## the wall.
+func test_a_thing_standing_in_the_window_isnt_the_rooms_far_wall() -> void:
+	var parts: Array = await _day_room(&"show_window_store")
+	var b: FalseFrontBuilding = parts[0]
+	var rl: RoomLight = parts[1]
+	var windows := rl.openings_of(b).filter(func(o: Dictionary) -> bool: return o.kind == &"window" and o.has("reach"))
+	check(not windows.is_empty(), "a window with its reach")
+	if windows.is_empty():
+		await _tidy(parts)
+		return
+	var o: Dictionary = windows[0]
+	var s := o.spot as SpotLight3D
+	var level := -s.global_basis.z
+	level.y = 0.0
+	level = level.normalized()
+	await physics_frames(1)  # (queries: inside the physics frame)
+	var space := World.space(b)
+	var clear: Dictionary = rl._far_wall(space, o, s.global_position, level)
+	check(not (clear.hit as Dictionary).is_empty() and float(clear.depth) > 2.0, "the far wall across the room (%.2f m)" % float(clear.depth))
+	# A coffin stood on end in the middle of the window, half a metre in.
+	var body := StaticBody3D.new()
+	body.collision_layer = Layers.WORLD
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(minf(0.4, (o.rect as Rect2).size.x * 0.4), 2.0, 0.1)
+	body.add_child(shape)
+	add_child(body)
+	body.global_transform = Transform3D(Basis.looking_at(level, Vector3.UP), s.global_position + level * 0.6)
+	await physics_frames(2)
+	var middle := RoomLight._ray(space, s.global_position, level, 14.0, [])
+	check(not middle.is_empty() and s.global_position.distance_to(middle.position) < 0.7, "its middle ray stops at the coffin")
+	var past: Dictionary = rl._far_wall(space, o, s.global_position, level)
+	check_near(float(past.depth), float(clear.depth), 0.2, "the far wall still found, past it (%.2f m)" % float(past.depth))
+	check((past.from as Vector3).distance_to(s.global_position) > 0.1, "by a ray beside it")
+	check((past.hit as Dictionary).get("collider") != body, "not the coffin's back")
+	body.queue_free()
+	await _tidy(parts)
+
+
 ## (#2176, fault 3) A window boarded over gives no light: no sky through it, no sun patch behind the boards, less
 ## bounce in the room; the boards taken off give it back. Told by the structure: rays through the opening.
 func test_a_boarded_window_gives_no_light_and_a_board_off_gives_it_back() -> void:
@@ -616,6 +658,12 @@ func test_a_shot_inside_thickens_the_rooms_haze_and_it_clears() -> void:
 func test_the_pure_parts() -> void:
 	check(RoomLight.omni_falloff(1.0, 4.0, 1.0) > RoomLight.omni_falloff(2.0, 4.0, 1.0), "falls off")
 	check_near(RoomLight.omni_falloff(4.0, 4.0, 1.0), 0.0, 0.0001, "nothing at its range")
+	# (#2176) what a cone holds, as its light is spread in it: a cosine out to the wall's own plane holds half of an
+	# evenly lit half sphere; and a daylight window's cone holds what the buildings' `window_day` were set through.
+	check_near(RoomLight.lobe(90.0, 1.0), 0.5, 0.0001, "a cosine lobe")
+	check_near(RoomLight.lobe(62.0, 1.5), RoomLight.DAY_LOBE, 0.001, "the cone the windows were set through")
+	check(RoomLight.lobe(78.0, 1.0) > RoomLight.lobe(62.0, 1.5), "a wider cone holds more")
+	check_near(RoomLight.spot_cone(60.0, 90.0, 1.0), 0.5, 0.0001, "an edge of 1 is Lambert's cosine")
 	var b := FalseFrontBuilding.new()
 	b.width = 6.0
 	b.depth = 9.0
@@ -801,6 +849,42 @@ func test_the_fill_falls_with_the_rooms_open_share_and_rises_with_its_light() ->
 	check(RoomLight._zone_of(r, Vector3(3, -1.2, 3)) == cellar, "a cellar lamp in the cellar's fill")
 	check(RoomLight._zone_of(r, Vector3(3, 2.0, 3)) == house, "a lamp upstairs in the house's")
 	check(RoomLight._zone_of(r, Vector3(3, 9.0, 3)) == house, "out of both, the nearest")
+
+
+## (#2176; #2163's critic, round 1: a shuttered room by day, "the floor evenly lit by nothing") The day's least
+## fill is the daylight a house's doors and windows let in: with every one of them shut or boarded it's the
+## night's, and one opened brings part of it back.
+func test_a_shuttered_houses_fill_by_day_is_its_nights() -> void:
+	var parts: Array = await _undertaker()
+	var b: FalseFrontBuilding = parts[1]
+	var rl: RoomLight = parts[2]
+	var r: RoomLight.Room = rl._rooms[b]
+	var z := _house_zone(rl, b)
+	check(z != null, "the house's zone")
+	if z == null:
+		await _tidy([parts[0], rl])
+		return
+	rl._zone_fills(r)
+	var open_day: float = z.day
+	var least := z.day_base * RoomLight.tune().fill_day_floor
+	check(open_day >= least - 0.0001 and open_day > z.night, "open to the day: over its day's least and its night (%.4f; least %.4f, night %.4f)" % [open_day, least, z.night])
+	var built: Array = r.openings.filter(func(o: Dictionary) -> bool: return o.kind != &"hole")
+	check(built.size() >= 3, "its doors and windows (%d)" % built.size())
+	for o: Dictionary in built:
+		o["open"] = 0.0
+		o["open_now"] = 0.0
+	rl._zone_fills(r)
+	check_near(z.day, z.night, 0.0001, "every one shut: its day's fill is its night's (%.4f, open %.4f)" % [z.day, open_day])
+	var first: Dictionary = built[0]
+	for o: Dictionary in built:
+		if RoomLight._zone_of(r, Vector3(z.box.get_center().x, (o.rect as Rect2).get_center().y, z.box.get_center().z)) == z:
+			first = o
+			break
+	first["open"] = 1.0
+	first["open_now"] = 1.0
+	rl._zone_fills(r)
+	check(z.day > z.night and z.day < open_day, "one opened: part of the day back (%.4f of %.4f)" % [z.day, open_day])
+	await _tidy([parts[0], rl])
 
 
 # --- the fill follows breaks and fire (#1629, docs/briefs/bounce-light.md B3) ---------------------------

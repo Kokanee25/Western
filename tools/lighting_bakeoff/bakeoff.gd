@@ -14,6 +14,11 @@ extends SceneTree
 ## RoomLight's dials by name, `soft_shadows` the real look's shadow filter, `sun.<dial>` SunShafts'), each saved as
 ## <state>_<view>_A_<name>.png; the game's own dials are put back after.
 ##
+## --plan=FILE (#2163): a building's key shots from its plan (tools/props/building_plans/<name>.json, `lighting.plan`:
+## its valley lot, and a room at a time its shots, each [name, from, at, fov, hours]), each at each of its hours under
+## RoomLight (and under each of --variants' sets of dials), saved as <room>_<shot>_<hour>h.png, with the audit's
+## measures (docs/briefs/cinematography.md section 5) in report.json. [--rooms=a,b] [--hours=12,21.5] narrow it.
+##
 ## --bake: the bake's project folder (made there if it has no data.bin). Untyped where it names the game's classes:
 ## -s scripts compile before the autoloads exist. Never two at once.
 
@@ -52,6 +57,8 @@ const LOTS := {
 		"hero_patch": Rect2(0.35, 1.5, 5.6, 2.5),
 		"hero_hour": 16.0,
 		"hero_view": [Vector3(7.0, 2.75, 0.9), Vector3(11.8, 1.9, 3.8), 74.0],
+		# The same from close to: two metres off the wall, looking back along it into the beams.
+		"hero_close": [Vector3(10.3, 2.5, 6.0), Vector3(12.2, 2.75, 2.2), 58.0],
 	},
 }
 
@@ -73,6 +80,10 @@ var warm := 10  # frames drawn before a picture (the probes, the shadows, the vo
 var hour := -1.0
 var hero_hour := -1.0
 var variants := {}
+## --plan: the building's lighting plan (its `lighting.plan`), and what of it to shoot.
+var plan := {}
+var only_rooms: PackedStringArray = []
+var only_hours: PackedStringArray = []
 
 var spec: Dictionary
 var vp: SubViewport
@@ -119,6 +130,9 @@ func _initialize() -> void:
 			"--hour": hour = float(v)
 			"--hero-hour": hero_hour = float(v)
 			"--variants": variants = JSON.parse_string(FileAccess.get_file_as_string(v))
+			"--plan": plan = (JSON.parse_string(FileAccess.get_file_as_string(v)) as Dictionary).lighting.plan
+			"--rooms": only_rooms = v.split(",")
+			"--hours": only_hours = v.split(",")
 	_run.call_deferred()
 
 
@@ -127,7 +141,13 @@ func say(what: String) -> void:
 
 
 func _run() -> void:
-	spec = LOTS[lot]
+	if not plan.is_empty():
+		lot = plan.lot
+		var first: Array = _plan_shots()[0]
+		spec = {"hour": float(first[4]), "room": [Vector3.ZERO, Vector3.ONE], "views": {"wide": first[3]}}
+		methods = ["A"]
+	else:
+		spec = LOTS[lot]
 	if hour < 0.0:
 		hour = spec.hour
 	if frames_dir == "":
@@ -186,6 +206,12 @@ func _run() -> void:
 	report["base"] = _memory()
 	say("loaded %s: %d members, %s, %s" % [lot, b.get_members().size(), report.gpu, report.base])
 
+	if not plan.is_empty():
+		await _shoot_plan()
+		FileAccess.open(out_dir + "/report.json", FileAccess.WRITE).store_string(JSON.stringify(report, " "))
+		say("done")
+		quit()
+		return
 	if "B" in methods:
 		_bake()
 	# As built: A and C first (batched, as the game draws), B last (its members out of their batches).
@@ -207,6 +233,100 @@ func _run() -> void:
 	quit()
 
 
+## The plan's shots asked for: [room, shot, hour's name, [from, at, fov], hour], in the hours' order.
+func _plan_shots() -> Array:
+	var out: Array = []
+	for room: String in plan.rooms:
+		if not only_rooms.is_empty() and not only_rooms.has(room):
+			continue
+		for sh: Dictionary in (plan.rooms[room] as Dictionary).get("shots", []):
+			var f: Array = sh.from
+			var a: Array = sh.at
+			for h: Variant in sh.hours:
+				var name := ("%s" % h).trim_suffix(".0")
+				if only_hours.is_empty() or only_hours.has(name):
+					out.append([room, sh.name, name, [Vector3(f[0], f[1], f[2]), Vector3(a[0], a[1], a[2]), float(sh.get("fov", 66.0))], float(h)])
+	out.sort_custom(func(x: Array, y: Array) -> bool: return x[4] < y[4])
+	return out
+
+
+## A building's key shots (--plan): the clock to each hour in turn, the room's light settled, each shot of that hour
+## drawn and measured, then again under each set of dials.
+func _shoot_plan() -> void:
+	await _set_method("A")
+	var shots := _plan_shots()
+	var at := -1.0
+	var measures := {}
+	for sh: Array in shots:
+		if sh[4] != at:
+			at = sh[4]
+			clock.set_time(at)  # (the lamps' own hours follow it)
+			rl.redo()
+			_recast_shafts()
+			await _tick(120)
+			await _settle(90)
+			_say_zones("%sh" % sh[2])
+		var name := "%s_%s_%sh" % [sh[0], sh[1], sh[2]]
+		await _still(sh[3], name)
+		measures[name] = _measures(vp.get_texture().get_image())
+		say("%s %s" % [name, measures[name]])
+		for v: String in variants:
+			var was := _dials(variants[v])
+			await _settle(90)
+			await _still(sh[3], "%s_%s" % [name, v])
+			measures["%s_%s" % [name, v]] = _measures(vp.get_texture().get_image())
+			_dials(was)
+			await _settle(60)
+	report["shots"] = measures
+
+
+## The building's fills as RoomLight has them now (each probe's level, by night and by full day, and what went
+## into it) and its doors' and windows' light, for the report: what a still's shaded sides stand on.
+func _say_zones(tag: String) -> void:
+	var r: Variant = rl._rooms.get(b)
+	if r == null:
+		return
+	var out := []
+	for z: Variant in r.zones:
+		if is_instance_valid(z.probe):
+			out.append({"probe": String(z.probe.name), "now": snappedf(z.probe.ambient_color_energy, 0.0001), "night": snappedf(z.night, 0.0001),
+					"day": snappedf(z.day, 0.0001), "lamp_flux": snappedf(z.lamp_flux, 0.1), "window_flux": snappedf(z.window_flux, 0.1),
+					"rho": snappedf(z.rho, 0.001), "area": snappedf(z.area, 0.1), "enclosure": snappedf(z.enclosure, 0.001)})
+	var spots := []
+	for o: Dictionary in r.openings:
+		var sp := o.get("spot") as SpotLight3D
+		if o.kind != &"hole" and sp and sp.visible:
+			spots.append("%s %s %.2f" % [o.kind, o.wall, sp.light_energy])
+	report["fills_" + tag] = out
+	say("fills %s: %s; openings lit: %s" % [tag, out, spots])
+
+
+## The audit's measures of a frame (docs/briefs/cinematography.md section 5), on its luma in the game's grade: the
+## 5th and 50th percentiles (percent, as the audit gives them: saloon B's afternoon median 19.8 against Remington's
+## 19.7, #2162), the share under 0.08 (real darkness), the share over 0.98 (clipped), and the
+## brightest pool over the median (the 99.5th percentile over the 50th, in linear light).
+func _measures(img: Image) -> Dictionary:
+	var s: Image = img.duplicate()
+	s.resize(320, 180, Image.INTERPOLATE_BILINEAR)
+	var lum: Array[float] = []
+	for y in 180:
+		for x in 320:
+			lum.append(s.get_pixel(x, y).get_luminance())
+	lum.sort()
+	var n := lum.size()
+	var dark := 0
+	var clipped := 0
+	for l in lum:
+		if l < 0.08:
+			dark += 1
+		if l > 0.98:
+			clipped += 1
+	var mid := Color(lum[n / 2], lum[n / 2], lum[n / 2]).srgb_to_linear().r
+	var top := Color(lum[int(n * 0.995)], lum[int(n * 0.995)], lum[int(n * 0.995)]).srgb_to_linear().r
+	return {"p5": snappedf(lum[n / 20] * 100.0, 0.1), "p50": snappedf(lum[n / 2] * 100.0, 0.1), "dark": snappedf(float(dark) / n, 0.001),
+			"clipped": snappedf(float(clipped) / n, 0.0001), "pool_over_median": snappedf(top / maxf(mid, 0.0005), 0.1)}
+
+
 ## One method in one state of the room: its stills, and as built its pan and its numbers.
 func _state(m: String, state: String, whole: bool) -> void:
 	await _set_method(m)
@@ -220,6 +340,8 @@ func _state(m: String, state: String, whole: bool) -> void:
 	report[key] = r
 	r["memory"] = _memory()
 	if "stills" in steps:
+		if m == "A":
+			_say_zones(state)
 		for v: String in spec.views:
 			if not only_views.is_empty() and not only_views.has(v):
 				continue
@@ -962,3 +1084,5 @@ func _hero_stills(what: String) -> void:
 			_voxelise()
 		await _set_method(m)
 		await _still(spec.hero_view, "hero_%s_%s" % [what, m])
+		if spec.has("hero_close") and what == "shot":
+			await _still(spec.hero_close, "heroclose_%s_%s" % [what, m])

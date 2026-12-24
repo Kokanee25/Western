@@ -192,6 +192,20 @@ the heater and its hot tank against the bath rooms' wall (pipes through it to ea
 | heater_room | back 2, 0.91 x 1.22, sill 1 | reflector_lamp back 4.2, h 1.7, 0.9/5 m, shadows, 5-19 h |
 | his_room | front 3.05, 0.91 x 1.22, sill 0.8 | reflector_lamp yard 5, h 1.6, 0.8/5 m, 19-22 h |
 
+### The lights the building has (`tools/props/light_census.gd`, asked of the building itself)
+
+The building's own dials (its spec's `light`): `window_day` 12.0, `day_fill` 0.25. Faces are the valley's compass; sun is when it stands in front of the opening (the game's sun: it crosses the north sky).
+
+| Room | Lamps (how many, energy, reach m, lit) | Doors and windows (faces, size m, sun) |
+| --- | --- | --- |
+| shop | 2 x 2.6, 3.75 m, 17-19 h | door S 0.91 x 2.51, no sun; window S 1.52 x 2.13, no sun; window E 0.91 x 1.42, sun 5:00-11:30 |
+| bath_1 | 1 x 2.08, 3 m, 17-19 h | window W 0.6 x 0.6, sun 13:00-19:30 |
+| bath_2 | 1 x 2.08, 3 m, 7-19 h | **none** |
+| passage | **none** | **none** |
+| heater_room | 1 x 2.34, 3.75 m, 17-19 h | door N 0.86 x 2.03, sun 6:30-18:30; window N 0.91 x 1.22, sun 6:30-18:30 |
+| his_room | 1 x 2.08, 3.75 m, 19-22 h | window S 0.91 x 1.22, no sun |
+| loft | **none** | window N 0.76 x 0.91, sun 6:30-18:30 |
+
 ### Lighting audit: how each building's light is set up today (#2019 step 4; report only)
 
 **One path, five lamp sources.** Every valley building (and the farmhouse, the line shack, Harlan's) is a `SpecBuilding` (`src/structures/spec_building.gd`), built in one order: `furnisher._chandelier()`, `furnisher._lamps()`, `_kit()`, `_dressing()`, then `_lamp_light()` and `_add_interior_ambient()` (spec_building.gd:260-272). Every light is an `OilLamp` (one OmniLight3D). They come from five places, each with its own defaults:

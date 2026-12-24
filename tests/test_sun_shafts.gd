@@ -401,13 +401,28 @@ func test_a_balls_hole_the_sun_gets_through_has_a_pencil_of_dust_and_a_spot() ->
 		check(lands.x > 0.3 and lands.x < b.width + 0.1 and lands.y < 2.0, "on into the room and down (%s)" % lands)
 		check(is_instance_valid(h.hole_mesh) and h.hole_mesh.visible and h.hole_mesh.mesh != null, "its pencil drawn")
 		check(float(h.hole_material.get_shader_parameter(&"gain")) > 0.0, "lit in the room's dust")
+		# The sun's image through a pinhole (#2163's critic: no gold rod): the hole's own width at the wall, wider by
+		# the sun's half degree a metre, in a box that holds it; and the dust lit round its mouth, a second box.
+		var r := SunShafts.hole_radius(line)
+		check(float(line.get("radius", 0.0)) > 0.0 and r >= SunShafts.tune().hole_radius_min and r <= SunShafts.tune().hole_radius_max,
+				"the hole's own radius, within the dials (%.4f m of %.4f)" % [r, float(line.get("radius", 0.0))])
+		check_eq(float(h.hole_material.get_shader_parameter(&"pencil")), 1.0, "drawn as a pinhole's beam")
+		if is_instance_valid(h.hole_mesh) and h.hole_mesh.mesh != null:
+			var arrays := h.hole_mesh.mesh.surface_get_arrays(0)
+			var info: PackedFloat32Array = arrays[Mesh.ARRAY_CUSTOM3]
+			check_eq((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(), 16, "two boxes: its beam and its mouth's glow")
+			check_near(info[0], r, 0.0001, "the beam's box carries the hole's radius")
+			check_near(info[1], 2.0 * (r + SunShafts.SUN_HALF * float(line.run)) + 0.004, 0.0005,
+					"as wide as the sun's image at its far end (%.3f m over %.2f m)" % [info[1], float(line.run)])
+			check(info[1] > 2.0 * r + 0.01, "wider than the hole: it spreads")
+			check_near(info[32], -SunShafts.tune().hole_aureole_size, 0.0001, "the glow's box its ball's radius, marked by its sign")
 		var spots := h.hole_spots.filter(func(d: Decal) -> bool: return d.visible)
 		check_eq(spots.size(), 1, "one spot where it lands")
 		if spots.size() == 1:
 			var d: Decal = spots[0]
 			check(d.global_position.distance_to(line.to) < 0.01, "where the sun lands")
 			check(d.emission_energy > 0.0, "lit by the sun (%.2f)" % d.emission_energy)
-			check(d.size.x > SunShafts.tune().hole_spot_size * 2.0, "the sun's own image: wider the further it's thrown (%.3f m)" % d.size.x)
+			check(d.size.x > maxf(2.0 * r, SunShafts.tune().hole_spot_size) * 2.0, "the sun's own image: wider the further it's thrown (%.3f m)" % d.size.x)
 		# The shots' own dust: a stirred room's pencils are brighter.
 		var calm: float = h.hole_material.get_shader_parameter(&"gain")
 		Events.shot_fired.emit(b.to_global(Vector3(b.width * 0.5, 1.5, b.depth * 0.5)), Vector3.FORWARD, null)

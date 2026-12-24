@@ -23,6 +23,8 @@ const Marks := preload("res://src/structures/marks.gd")
 const StoneBuilder := preload("res://src/structures/stone.gd")
 const Bulkhead := preload("res://src/structures/bulkhead.gd")
 const SPEC := "res://config/buildings/saloon.json"
+## How far under the ground floor's top the house's fill meets its cellar's (m; `_add_interior_ambient`).
+const FILL_SEAM := 0.02
 
 ## Its helpers (#1379): the code, by what it builds; the state stays here, where the game calls.
 var doorways := BuildingOpenings.new(self)
@@ -349,6 +351,7 @@ func _add_interior_ambient() -> void:
 	if probe == null or light.is_empty():
 		return
 	probe.size = Vector3(width, probe.size.y, depth)
+	var blend := 0.05
 	var cel: Dictionary = spec.get("cellar", {})
 	var cellar_probe: ReflectionProbe = null
 	if cel.get("dig", false) and light.has("cellar_fill"):
@@ -357,10 +360,19 @@ func _add_interior_ambient() -> void:
 		# floor to the middle of the floor's boards over it, one level day and night (its lamps and their
 		# bounces do the rest); the house's from there up. The two meet, never overlap: a point in both takes
 		# their mean, and the boards' faces would.
-		var mid := float(_lv.ground) - float(_fr.floor_board.thick) * 0.5
-		var hi := probe.position.y + probe.size.y * 0.5
-		probe.size.y = hi - mid
+		# (#2176, art's) A probe's fill fades in over its blend distance from each face, squared: with both
+		# probes' faces in the middle of the 1 in boards and 5 cm of blend the floor's top took 6% of the
+		# house's fill and the rest from the sky (blue-grey floors by day, lit in a shuttered room), the cellar's
+		# ceiling the same. So the two meet `FILL_SEAM` under the floor's top, the house's fill full at the top
+		# (its blend that seam, its other faces drawn in by the rest, so the walls take it where they did) and
+		# the cellar's full at the boards' underside (its blend the boards' other 5 mm).
+		var seam := minf(FILL_SEAM, float(_fr.floor_board.thick) * 0.8)
+		var mid := float(_lv.ground) - seam
+		var in_by := 0.05 - seam
+		var hi := probe.position.y + probe.size.y * 0.5 - in_by
+		probe.size = Vector3(probe.size.x - in_by * 2.0, hi - mid, probe.size.z - in_by * 2.0)
 		probe.position.y = (hi + mid) * 0.5
+		blend = seam
 		var r: Array = cel.rect
 		var lo := float(_lv.cellar)
 		var cf: Dictionary = light.cellar_fill
@@ -371,7 +383,7 @@ func _add_interior_ambient() -> void:
 		cellar_probe.interior = true
 		cellar_probe.box_projection = true
 		cellar_probe.intensity = probe.intensity
-		cellar_probe.blend_distance = 0.05
+		cellar_probe.blend_distance = maxf(float(_fr.floor_board.thick) - seam, 0.002)
 		cellar_probe.ambient_mode = ReflectionProbe.AMBIENT_COLOR
 		var cc: Array = cf.get("colour", [1.0, 0.82, 0.62])
 		cellar_probe.ambient_color = Color(cc[0], cc[1], cc[2])
@@ -390,7 +402,7 @@ func _add_interior_ambient() -> void:
 		var hi := probe.position.y + probe.size.y * 0.5
 		probe.size.y = hi - lo
 		probe.position.y = (hi + lo) * 0.5
-	probe.blend_distance = 0.05
+	probe.blend_distance = blend
 	if haze:
 		haze.size = probe.size
 		haze.position = probe.position

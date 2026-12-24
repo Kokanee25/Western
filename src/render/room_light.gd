@@ -73,6 +73,9 @@ const PATCH_SHARE := 2.0 / 3.0
 const UNSEEN_S := 0.5
 ## How far a building's cellar goes under it, for the ball `_sees` tests (m).
 const CELLAR_M := 4.0
+## The cone each building's `window_day` was set through (62 degrees, its edge 1.5: `lobe`): a daylight window
+## gives this much light whatever its cone's dials are now.
+const DAY_LOBE := 0.318
 ## An opening is looked through from this far outside its wall's face to this far inside its studs (m): the
 ## boards nailed over it, a shutter, a door's leaf, a wardrobe against it (#2176).
 const OPEN_OUT := 0.3
@@ -1440,10 +1443,13 @@ func _zone_fills(r: Room) -> void:
 					z.fire_flux += f
 					break
 	var open := {}
+	var built := {}
 	for o: Dictionary in r.openings:
 		var rect: Rect2 = o.rect
 		var mid: Vector3 = r.zones[0].box.get_center()
 		var z := _zone_of(r, Vector3(mid.x, rect.get_center().y, mid.z))
+		if o.kind != &"hole":
+			built[z] = float(built.get(z, 0.0)) + float(o.get("area", rect.get_area()))
 		var area := let_in(o)  # (shut or boarded, it's wall again: #2176)
 		if area <= 0.0:
 			continue
@@ -1451,8 +1457,9 @@ func _zone_fills(r: Room) -> void:
 		# The sky through it at full daylight: its spot's energy (as _openings_light gives it) over its cone.
 		var size := clampf(sqrt(area / WINDOW_AREA), 0.15, sqrt(tn.opening_max_area / WINDOW_AREA))
 		var e := tn.opening_day_energy * float(b.get_meta(&"room_window_gain", 1.0)) * size
-		var spread := tn.day_window_spread if r.daylight and o.kind != &"hole" else (o.spot as SpotLight3D).spot_angle if is_instance_valid(o.spot) else 45.0
-		z.window_flux += e * TAU * (1.0 - cos(deg_to_rad(spread)))
+		# (over its cone as its light is spread in it: a daylight window's DAY_LOBE whatever its dials, as its energy is)
+		var spread := (o.spot as SpotLight3D).spot_angle if is_instance_valid(o.spot) else 45.0
+		z.window_flux += e * TAU * (DAY_LOBE if r.daylight and o.kind != &"hole" else lobe(spread, 1.5))
 	for z: Zone in r.zones:
 		var s := z.box.size
 		z.area = 2.0 * (s.x * s.y + s.y * s.z + s.x * s.z)
@@ -1465,7 +1472,10 @@ func _zone_fills(r: Room) -> void:
 		var nb := z.night_base if z.night_base >= 0.0 else (cfg.interior_ambient_night if cfg else 0.04)
 		var db := z.day_base if z.day_base >= 0.0 else (cfg.interior_ambient_day if cfg else 0.45)
 		z.night = maxf(nb * float(fill.get("floor", tn.fill_floor)), lamps)
-		z.day = maxf(db * float(fill.get("day_floor", tn.fill_day_floor)), lamps + windows)
+		# (#2176) The day's least is the daylight its doors and windows let in, so it follows them: every one of
+		# them shut or boarded, the room's least is the night's (a shuttered room by day was lit by nothing).
+		var lit := clampf(float(open.get(z, 0.0)) / float(built[z]), 0.0, 1.0) if float(built.get(z, 0.0)) > 0.0 else 1.0
+		z.day = maxf(lerpf(z.night, db * float(fill.get("day_floor", tn.fill_day_floor)), lit), lamps + windows)
 		if not is_equal_approx(float(z.probe.get_meta(&"room_fill_night", -1.0)), z.night):
 			z.probe.set_meta(&"room_fill_night", z.night)
 		if not is_equal_approx(float(z.probe.get_meta(&"room_fill_day", -1.0)), z.day):
@@ -1607,6 +1617,9 @@ func _openings_light(r: Room, clock: DayCycle, sky: Vector2) -> void:
 		# A building's own daylight gain (a spec's `light.window_day`, #824: its rooms lit by their
 		# windows, not a tint).
 		var day_e := tn.opening_day_energy * day * float(r.building.get_meta(&"room_window_gain", 1.0))
+		if r.daylight and o.kind != &"hole":
+			# The same light whatever its cone (each building's `window_day` was set through DAY_LOBE's).
+			day_e *= DAY_LOBE / maxf(lobe(tn.day_window_spread, tn.day_window_angle_attenuation), 0.01)
 		var e := (night_e + day_e) * size
 		var shown := e > 0.001
 		o["day_e"] = day_e * size if shown else 0.0  # (its bounce by day: `_day_light`)
@@ -1649,6 +1662,12 @@ func _openings_light(r: Room, clock: DayCycle, sky: Vector2) -> void:
 			s.spot_angle = clampf(rad_to_deg(atan2(rect.size.x * 0.6, 2.0)) + 34.0, 15.0, 80.0)
 			s.spot_attenuation = 0.8
 			s.spot_angle_attenuation = 5.0
+
+
+## What a spot's cone holds of a sphere's light, over 2 pi: its profile (the engine's 1 - rim^edge, the rim by
+## cosine) summed over a cone of `spread` degrees.
+static func lobe(spread: float, edge: float) -> float:
+	return (1.0 - cos(deg_to_rad(spread))) * edge / (edge + 1.0)
 
 
 # --- how open an opening stands (#2176) ----------------------------------------------------------
@@ -1855,11 +1874,30 @@ static func spot_cone(off: float, spread: float, attenuation: float) -> float:
 	return 1.0 - pow(maxf((1.0 - c) / maxf(1.0 - cut, 0.0001), 0.0001), attenuation)
 
 
+## The wall a window looks at across its room: the longest of a few level rays through it (its middle, a third of
+## its width either side, and the same again higher up), so a thing standing in the window isn't taken for the
+## room's far wall (the undertaker's coffins on show, 0.6 m in: its big window reached `day_window_reach_min` and
+## its bounce sat on a coffin's back, facing the glass; critic round 1's black coffin sides). {hit (empty: nothing
+## within 14 m), depth (m), from (that ray's start)}.
+func _far_wall(space: PhysicsDirectSpaceState3D, o: Dictionary, from: Vector3, level: Vector3) -> Dictionary:
+	var rect: Rect2 = o.rect
+	var side := level.cross(Vector3.UP).normalized()
+	var best := {"hit": {}, "depth": -1.0, "from": from}
+	for up: float in [0.0, 0.3]:
+		for across: float in [0.0, -0.33, 0.33]:
+			var at := from + side * (rect.size.x * across) + Vector3.UP * (rect.size.y * up)
+			var hit := _ray(space, at, level, 14.0, [])
+			# (A ray that meets nothing went out by a door or a window across the room: no wall to take.)
+			if not hit.is_empty() and at.distance_to(hit.position) > float(best.depth) + 0.05:
+				best = {"hit": hit, "depth": at.distance_to(hit.position), "from": at}
+	return best
+
+
 ## Where a window's light lands by day, for its bounce (physics frame, with its reach): the far wall, level
 ## across the room (`far`, the reach's own ray), and the floor or what stands on it along its spot's aim. Each
 ## {pos, normal, gain (per unit of its spot's energy), colour, reach}: its spot's own falloff there x the
 ## surface's lightness as drawn, its hue by day_bounce_tint.
-func _day_bounce(r: Room, o: Dictionary, space: PhysicsDirectSpaceState3D, level: Vector3, far: Dictionary) -> Array:
+func _day_bounce(r: Room, o: Dictionary, space: PhysicsDirectSpaceState3D, level: Vector3, far: Dictionary, clear := Vector3.INF) -> Array:
 	var tn := tune()
 	var out: Array = []
 	if tn.day_bounce_gain <= 0.0 or not o.has("reach"):
@@ -1872,7 +1910,8 @@ func _day_bounce(r: Room, o: Dictionary, space: PhysicsDirectSpaceState3D, level
 	var lit := clampf(depth * tn.day_bounce_reach, tn.day_bounce_reach_min, tn.day_bounce_reach_max)
 	var hits: Array = [far]
 	if aim.angle_to(level) > 0.05:
-		hits.append(_ray(space, from, aim, reach, []))
+		# (From the clear part of the window, where its far wall was found: not into what stands in its middle.)
+		hits.append(_ray(space, clear if clear != Vector3.INF else from, aim, reach, []))
 	for hit: Dictionary in hits:
 		if hit.is_empty() or not _holds(r.building, hit.position):
 			continue
@@ -1992,8 +2031,9 @@ func _daylight_step(r: Room, l: Vector3) -> void:
 		var level := -s.global_basis.z
 		level.y = 0.0
 		level = level.normalized()
-		var hit := _ray(space, s.global_position, level, 14.0, [])
-		var d: float = s.global_position.distance_to(hit.position) if not hit.is_empty() else tn.day_window_reach_max
+		var look := _far_wall(space, o, s.global_position, level)
+		var hit: Dictionary = look.hit
+		var d: float = look.depth if not hit.is_empty() else tn.day_window_reach_max
 		o["reach"] = clampf(d * tn.day_window_reach_over, tn.day_window_reach_min, tn.day_window_reach_max)
 		if tn.day_window_aim > 0.0:
 			# At the floor partway across: its height under the spot over that distance.
@@ -2004,7 +2044,7 @@ func _daylight_step(r: Room, l: Vector3) -> void:
 				var dir := level * cos(deg_to_rad(tilt)) + Vector3.DOWN * sin(deg_to_rad(tilt))
 				s.global_basis = Basis.looking_at(dir, Vector3.UP)
 				o["tilt"] = tilt
-		o["bounce"] = _day_bounce(r, o, space, level, hit)
+		o["bounce"] = _day_bounce(r, o, space, level, hit, look.from)
 		r.day_due = true
 		r.sky_was = Vector2(-1.0, -1.0)  # shaped on the next frame
 	var moved := _sun_moved(r, l)

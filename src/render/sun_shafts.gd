@@ -42,6 +42,9 @@ const MOTE_SHADER := preload("res://src/render/dust_mote.gdshader")
 ## studs (FalseFrontBuilding.STUD_D).
 const OUTSIDE := 0.06
 const INSIDE := FalseFrontBuilding.STUD_D + 0.1
+## The sun's half angle (radians; 0.267 degrees, its mean semidiameter: Meeus, Astronomical Algorithms): what a
+## pinhole's beam widens by a metre, each side.
+const SUN_HALF := 0.00465
 ## A hole is looked through from this far outside it, up the sun's line (m), and its spot's decal is this deep.
 const HOLE_BACK := 0.8
 const HOLE_SPOT_DEPTH := 0.3
@@ -707,7 +710,8 @@ func _begin_holes(h: House, l: Vector3, moon: bool) -> void:
 		var xf := m.global_transform
 		for hole: Dictionary in m.holes:
 			if hole.get("through", false):
-				at.append(xf * (((hole.entry as Vector3) + (hole.exit as Vector3)) * 0.5))
+				var mid := xf * (((hole.entry as Vector3) + (hole.exit as Vector3)) * 0.5)
+				at.append(Vector4(mid.x, mid.y, mid.z, float(hole.get("radius", 0.0))))
 	if at.size() > tn.hole_tests_max:
 		at = at.slice(at.size() - tn.hole_tests_max)
 	at.reverse()  # (the newest first: they're the ones kept)
@@ -726,20 +730,21 @@ func _hole_step(h: House, rays: int) -> int:
 	var u := l.cross(Vector3.UP).normalized()
 	var v := l.cross(u).normalized()
 	while rays > 0 and not h.hole_jobs.is_empty():
-		var at: Vector3 = h.hole_jobs.pop_front()
+		var at: Vector4 = h.hole_jobs.pop_front()
 		if h.hole_found.size() >= tn.holes_max:
 			h.hole_jobs.clear()
 			break
 		# Down a line the sun already has (a lined wall's two skins, or a second ball through the first's hole): one.
 		var twin := false
 		for f: Dictionary in h.hole_found:
-			var d: Vector3 = at - (f.from as Vector3)
+			var d: Vector3 = Vector3(at.x, at.y, at.z) - (f.from as Vector3)
 			if (d - l * d.dot(l)).length() < tn.hole_width * 0.5:
 				twin = true
 				break
 		if twin:
 			continue
-		var line := hole_line(space, at, l, u, v)
+		var line := hole_line(space, Vector3(at.x, at.y, at.z), l, u, v)
+		line["radius"] = at.w
 		rays -= int(line.rays)
 		if line.has("from"):
 			h.hole_found.append(line)
@@ -785,10 +790,19 @@ func _finish_holes(h: House) -> void:
 	var l := h.hole_sun
 	var boxes: Array = []
 	if l != Vector3.ZERO and not h.hole_lines.is_empty():
-		var u := l.cross(Vector3.UP).normalized() * tn.hole_width
-		var v := l.cross(u).normalized() * tn.hole_width
+		var u := l.cross(Vector3.UP).normalized()
+		var v := l.cross(u).normalized()
 		for line: Dictionary in h.hole_lines:
-			boxes.append({"a": (line.from as Vector3) - (u + v) * 0.5, "u": u, "v": v, "e": l * float(line.run), "kind": &"hole"})
+			# The sun's image through the hole: a box as wide as it gets by its far end (the shader's disc inside it).
+			var r := hole_radius(line)
+			var wide := 2.0 * (r + SUN_HALF * float(line.run)) + 0.004
+			boxes.append({"a": (line.from as Vector3) - (u + v) * (wide * 0.5), "u": u * wide, "v": v * wide,
+					"e": l * float(line.run), "kind": &"hole", "strength": r})
+			# The dust lit round its mouth: a soft ball just inside the wall.
+			if tn.hole_aureole > 0.0 and tn.hole_aureole_size > 0.0:
+				var side := tn.hole_aureole_size * 5.0
+				boxes.append({"a": (line.from as Vector3) + l * tn.hole_aureole_size - (u + v + l) * (side * 0.5), "u": u * side,
+						"v": v * side, "e": l * side, "kind": &"hole", "strength": -tn.hole_aureole_size})
 	var made := shaft_mesh(boxes)
 	if made.is_empty():
 		if is_instance_valid(h.hole_mesh):
@@ -824,34 +838,42 @@ func _finish_holes(h: House) -> void:
 			h.hole_spots.append(d)
 		var spot := h.hole_spots[spots]
 		spots += 1
-		var across := tn.hole_spot_size + 0.0093 * float(line.run)
+		var across := maxf(2.0 * hole_radius(line), tn.hole_spot_size) + 2.0 * SUN_HALF * float(line.run)
 		spot.size = Vector3(across * 2.0, HOLE_SPOT_DEPTH, across * 2.0)  # (the disc is half the texture's width)
 		var x := l.cross(Vector3.UP).normalized()
 		spot.global_transform = Transform3D(Basis(x, -l, x.cross(-l)).orthonormalized(), line.to)
 		# Its light: the sun's through the hole spread over its image (dimmer the further it's thrown), by how
 		# squarely it lands.
 		var square := clampf(-l.dot(line.normal as Vector3), 0.15, 1.0)
-		spot.set_meta(&"share", minf((tn.hole_spot_size / across) ** 2.0 * 4.0, 1.0) * square)
+		spot.set_meta(&"share", minf((maxf(2.0 * hole_radius(line), tn.hole_spot_size) / across) ** 2.0 * 4.0, 1.0) * square)
 		spot.set_meta(&"colour", line.colour)
 	for i in range(spots, h.hole_spots.size()):
 		h.hole_spots[i].visible = false
 		h.hole_spots[i].set_meta(&"share", 0.0)
 
 
-static var _spot: GradientTexture2D
+## A hole's radius as its shaft is drawn (m): the ball's own carve, kept between the dials (a splintered exit is
+## no pinhole, and a pencil under a pixel wide would shimmer).
+static func hole_radius(line: Dictionary) -> float:
+	var tn := tune()
+	var r := float(line.get("radius", 0.0))
+	return clampf(r if r > 0.0 else tn.hole_width * 0.5, tn.hole_radius_min, tn.hole_radius_max)
 
-## A soft disc: the sun's image (white to half its radius, gone at its rim).
-static func _spot_texture() -> GradientTexture2D:
+
+static var _spot: ImageTexture
+
+## A soft disc: the sun's image (white to half its radius, gone at its rim). An image made here, whole when it's
+## first used: a GradientTexture2D is drawn later, and a decal's atlas could take it before (critic round 2: a
+## spot landed as a flat rectangle).
+static func _spot_texture() -> ImageTexture:
 	if _spot == null:
-		_spot = GradientTexture2D.new()
-		_spot.width = 64
-		_spot.height = 64
-		_spot.fill = GradientTexture2D.FILL_RADIAL
-		_spot.fill_from = Vector2(0.5, 0.5)
-		_spot.fill_to = Vector2(0.5, 0.0)
-		_spot.gradient = Gradient.new()
-		_spot.gradient.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
-		_spot.gradient.colors = PackedColorArray([Color.WHITE, Color.WHITE, Color.BLACK])
+		var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+		for y in 64:
+			for x in 64:
+				var d := Vector2(x + 0.5 - 32.0, y + 0.5 - 32.0).length() / 32.0
+				var a := 1.0 - smoothstep(0.5, 1.0, d)
+				img.set_pixel(x, y, Color(a, a, a, 1.0))
+		_spot = ImageTexture.create_from_image(img)
 	return _spot
 
 
@@ -894,6 +916,9 @@ func _draw_holes(h: House) -> void:
 	m.set_shader_parameter(&"phase_share", tn.phase_share)
 	m.set_shader_parameter(&"edge_soft", tn.hole_edge_soft)
 	m.set_shader_parameter(&"penumbra", tn.hole_penumbra)
+	m.set_shader_parameter(&"pencil", 1.0)
+	m.set_shader_parameter(&"sun_half", SUN_HALF)
+	m.set_shader_parameter(&"aureole", tn.hole_aureole)
 	m.set_shader_parameter(&"fade_in", tn.hole_fade_in)
 	m.set_shader_parameter(&"extinction", tn.hole_extinction)
 	m.set_shader_parameter(&"clump_scale", tn.clump_scale)
@@ -980,7 +1005,7 @@ static func shaft_mesh(boxes: Array) -> Array:
 			c0.append_array([rows[0].x, rows[0].y, rows[0].z, rows[0].w])
 			c1.append_array([rows[1].x, rows[1].y, rows[1].z, rows[1].w])
 			c2.append_array([rows[2].x, rows[2].y, rows[2].z, rows[2].w])
-			c3.append_array([1.0, u.length(), v.length(), e.length()])
+			c3.append_array([float(box.get("strength", 1.0)), u.length(), v.length(), e.length()])
 		for f: Array in FACES:
 			index.append_array([base + f[0], base + f[1], base + f[2], base + f[0], base + f[2], base + f[3]])
 	if verts.is_empty():

@@ -653,6 +653,53 @@ room 12, over the range: warm and cheap
 | room_11 | none | reflector_lamp wu_row 3.2, h 1.6, 0.6/3 m, 20-23 h |
 | room_12 | none | reflector_lamp wu_12 2, h 1.6, 0.6/3 m, 20-23 h |
 
+### The lights the building has (`tools/props/light_census.gd`, asked of the building itself)
+
+The building's own dials (its spec's `light`): `window_day` 14.0, `day_fill` 0.32. Faces are the valley's compass; sun is when it stands in front of the opening (the game's sun: it crosses the north sky).
+
+| Room | Lamps (how many, energy, reach m, lit) | Doors and windows (faces, size m, sun) |
+| --- | --- | --- |
+| bar | 1 x 3.38, 5.25 m, 16-1 h, shadows | window S 1.22 x 2.74, no sun; window S 1.22 x 2.74, no sun; window W 1.22 x 2.3, sun 13:00-19:30 |
+| lobby | 1 x 3.64, 6 m, 16-24 h, shadows; 1 x 2.08, 3 m, 17-23 h | window S 1.22 x 2.74, no sun; door S 1.83 x 2.74, no sun; window S 1.22 x 2.74, no sun |
+| office | **none** | **none** |
+| parlour | 1 x 3.12, 5.25 m, 17-23 h | window S 1.22 x 2.74, no sun; window S 1.22 x 2.74, no sun; door S 1.07 x 2.44, no sun; window E 1.22 x 2.74, sun 5:00-11:30; window E 1.22 x 2.44, sun 5:00-11:30 |
+| dining | 1 x 3.64, 6 m, 17-21 h, shadows | door N 1.22 x 2.29, sun 6:30-18:30; window E 1.22 x 2.44, sun 5:00-11:30; window E 1.22 x 2.44, sun 5:00-11:30 |
+| grand_hall | 1 x 3.38, 6 m, 16-24 h; 1 x 1.56, 3 m, 0-24 h | window N 1.22 x 1.6, sun 6:30-18:30; door N 0.86 x 1.98, sun 6:30-18:30; window N 0.91 x 1.83, sun 6:30-18:30; window N 1.22 x 2.13, sun 6:30-18:30 |
+| stair_hall | 1 x 2.08, 3.75 m, 17-23 h | door N 0.91 x 2.13, sun 6:30-18:30 |
+| sample | 1 x 2.34, 4.5 m, 17-23 h | window W 1.22 x 2.44, sun 13:00-19:30; door W 1.07 x 2.44, sun 13:00-19:30 |
+| hall | 2 x 2.34, 5.25 m, 17-24 h | window W 0.91 x 1.83, sun 13:00-19:30; window E 0.91 x 1.83, sun 5:00-11:30 |
+| gallery | 1 x 2.34, 5.25 m, 17-24 h | **none** |
+| passage | 1 x 1.3, 3 m, 18-23 h | door N 0.86 x 2.13, sun 6:30-18:30 |
+| room_1 | **none** | window S 0.91 x 1.83, no sun; window W 0.91 x 1.83, sun 13:00-19:30 |
+| room_2 | **none** | window S 0.91 x 1.83, no sun |
+| room_3 | **none** | window S 0.91 x 1.83, no sun |
+| suite_parlour | 1 x 2.6, 3.75 m, 18-24 h, shadows | door S 1.22 x 2.3, no sun |
+| suite_bed | **none** | window S 0.91 x 1.83, no sun |
+| room_4 | 1 x 2.08, 3 m, 20-23 h | window S 0.91 x 1.83, no sun |
+| room_5 | **none** | window S 0.91 x 1.83, no sun; window E 0.91 x 1.83, sun 5:00-11:30 |
+| room_6 | **none** | window N 0.91 x 1.83, sun 6:30-18:30; window W 0.91 x 1.83, sun 13:00-19:30 |
+| back_stair_up | **none** | window N 0.91 x 1.83, sun 6:30-18:30 |
+| landlady_sit | 1 x 2.08, 3 m, 19-23 h | **none** |
+| landlady_bed | **none** | window E 0.91 x 1.83, sun 5:00-11:30 |
+| beer_cellar | 1 x 2.6, 4.5 m, 0-24 h, shadows | **none** |
+| stores | 1 x 2.08, 4.5 m, 0-24 h | **none** |
+| passage | 1 x 1.56, 3.75 m, 0-24 h | **none** |
+| coal | **none** | **none** |
+| ice_room | **none** | **none** |
+| wine_room | **none** | **none** |
+| back_hall | 1 x 2.08, 3.75 m, 5-22 h | window W 0.91 x 1.83, sun 13:00-19:30; door N 0.91 x 2.13, sun 6:30-18:30 |
+| store | 1 x 1.3, 2.25 m, 5-20 h | **none** |
+| cook | 1 x 1.3, 2.25 m, 20-22 h | window N 0.91 x 1.83, sun 6:30-18:30 |
+| serving | 1 x 2.08, 3 m, 5-21 h | **none** |
+| scullery | 1 x 1.3, 2.25 m, 5-21 h | window E 0.91 x 1.83, sun 5:00-11:30 |
+| kitchen | 1 x 3.12, 4.5 m, 5-21 h | window N 0.91 x 1.83, sun 6:30-18:30; window N 0.91 x 1.83, sun 6:30-18:30; door E 0.91 x 2.13, sun 5:00-11:30; window E 0.91 x 1.83, sun 5:00-11:30 |
+| room_9 | 1 x 1.56, 2.25 m, 20-23 h | window W 0.91 x 1.83, sun 13:00-19:30 |
+| bath | 1 x 1.56, 2.25 m, 19-23 h | window W 0.76 x 1.22, sun 13:00-19:30; window N 0.76 x 1.22, sun 6:30-18:30 |
+| corridor | 1 x 1.3, 3 m, 18-23 h | window N 0.76 x 1.52, sun 6:30-18:30 |
+| room_10 | 1 x 1.56, 2.25 m, 20-23 h | **none** |
+| room_11 | 1 x 1.56, 2.25 m, 20-23 h | window E 0.91 x 1.83, sun 5:00-11:30 |
+| room_12 | 1 x 1.56, 2.25 m, 20-23 h | window N 0.91 x 1.83, sun 6:30-18:30; window N 0.91 x 1.83, sun 6:30-18:30; window E 0.91 x 1.83, sun 5:00-11:30 |
+
 ### The light here (#2081: the shared rig's rules applied where they can be without its code)
 
 **The shadow rule** (the barber plan's audit, rule 5): the spec's nine shadowed lamps are five: the bar's, the lobby's, the dining room's, the suite parlour's and the beer cellar's; the stair hall's, the upper hall's, the inner gallery's and the kitchen's are unshadowed. No two of the five are lit in one view from the rooms' working places but the lobby and the bar (through their door).

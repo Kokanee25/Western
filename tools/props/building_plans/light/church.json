@@ -1,0 +1,405 @@
+{
+ "facing": 180.0,
+ "id": "church",
+ "light": {
+  "day_fill": 0.22,
+  "fill": [
+   0.62,
+   0.6,
+   0.57
+  ],
+  "haze": null,
+  "window_day": 16.0
+ },
+ "rooms": [
+  {
+   "floor": 0.95,
+   "id": "porch",
+   "lamps": [],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      4.26,
+      2.45,
+      -3.66
+     ],
+     "faces": "S",
+     "h": 3.0,
+     "kind": "door",
+     "sun": [],
+     "w": 1.5,
+     "wall": "front"
+    },
+    {
+     "at": [
+      2.43,
+      2.95,
+      -1.83
+     ],
+     "faces": "E",
+     "h": 1.2,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.6,
+     "wall": "left"
+    },
+    {
+     "at": [
+      6.09,
+      2.95,
+      -1.83
+     ],
+     "faces": "W",
+     "h": 1.2,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 0.6,
+     "wall": "right"
+    }
+   ],
+   "rect": [
+    2.535,
+    -3.56,
+    5.995,
+    0.0
+   ],
+   "use": "the bell rope and the ladder to the belfry; where the families greet and the coffin waits"
+  },
+  {
+   "floor": 0.95,
+   "id": "nave",
+   "lamps": [
+    {
+     "at": [
+      4.26,
+      4.63,
+      2.68
+     ],
+     "energy": 1.4,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      23
+     ],
+     "name": "Swing",
+     "reach": 7.5,
+     "shadows": false
+    },
+    {
+     "at": [
+      4.26,
+      4.63,
+      5.36
+     ],
+     "energy": 1.4,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      23
+     ],
+     "name": "Swing",
+     "reach": 7.5,
+     "shadows": false
+    },
+    {
+     "at": [
+      4.26,
+      4.63,
+      8.05
+     ],
+     "energy": 1.4,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      23
+     ],
+     "name": "Swing",
+     "reach": 7.5,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      4.27,
+      2.3,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.7,
+     "kind": "door",
+     "sun": [],
+     "w": 1.5,
+     "wall": "front"
+    },
+    {
+     "at": [
+      1.3,
+      3.4,
+      0.0
+     ],
+     "faces": "S",
+     "h": 3.2,
+     "kind": "window",
+     "sun": [],
+     "w": 0.95,
+     "wall": "front"
+    },
+    {
+     "at": [
+      7.23,
+      3.4,
+      0.0
+     ],
+     "faces": "S",
+     "h": 3.2,
+     "kind": "window",
+     "sun": [],
+     "w": 0.95,
+     "wall": "front"
+    },
+    {
+     "at": [
+      0.0,
+      3.4,
+      2.6
+     ],
+     "faces": "E",
+     "h": 3.2,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.95,
+     "wall": "left"
+    },
+    {
+     "at": [
+      0.0,
+      3.4,
+      5.4
+     ],
+     "faces": "E",
+     "h": 3.2,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.95,
+     "wall": "left"
+    },
+    {
+     "at": [
+      0.0,
+      3.4,
+      8.2
+     ],
+     "faces": "E",
+     "h": 3.2,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.95,
+     "wall": "left"
+    },
+    {
+     "at": [
+      8.53,
+      3.4,
+      2.6
+     ],
+     "faces": "W",
+     "h": 3.2,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 0.95,
+     "wall": "right"
+    },
+    {
+     "at": [
+      8.53,
+      3.4,
+      5.4
+     ],
+     "faces": "W",
+     "h": 3.2,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 0.95,
+     "wall": "right"
+    },
+    {
+     "at": [
+      8.53,
+      3.4,
+      8.2
+     ],
+     "faces": "W",
+     "h": 3.2,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 0.95,
+     "wall": "right"
+    }
+   ],
+   "rect": [
+    0.1,
+    0.1,
+    8.43,
+    9.4
+   ],
+   "use": "services: twelve pews either side of the aisle, the stove in the corner; weddings and funerals; the school's classes"
+  },
+  {
+   "floor": 0.95,
+   "id": "chancel",
+   "lamps": [
+    {
+     "at": [
+      2.57,
+      3.19,
+      13.12
+     ],
+     "energy": 1.6,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      23
+     ],
+     "name": "KitLamp00",
+     "reach": 7.0,
+     "shadows": true
+    },
+    {
+     "at": [
+      5.97,
+      3.19,
+      13.12
+     ],
+     "energy": 1.4,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      23
+     ],
+     "name": "KitLamp01",
+     "reach": 6.0,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      4.26,
+      3.58,
+      13.41
+     ],
+     "faces": "N",
+     "h": 2.85,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.92,
+     "wall": "back"
+    }
+   ],
+   "rect": [
+    1.665,
+    9.5,
+    6.865,
+    13.29
+   ],
+   "use": "the preacher at the pulpit on the platform, the hymn board beside it, the altar rail across the front"
+  }
+ ],
+ "spec": "res://config/buildings/church.json",
+ "stray": {
+  "lamps": [],
+  "openings": [
+   {
+    "at": [
+     0.0,
+     3.4,
+     11.0
+    ],
+    "faces": "E",
+    "h": 3.2,
+    "kind": "window",
+    "sun": [
+     [
+      5.0,
+      11.5
+     ]
+    ],
+    "w": 0.95,
+    "wall": "left"
+   },
+   {
+    "at": [
+     8.53,
+     3.4,
+     11.0
+    ],
+    "faces": "W",
+    "h": 3.2,
+    "kind": "window",
+    "sun": [
+     [
+      13.0,
+      19.5
+     ]
+    ],
+    "w": 0.95,
+    "wall": "right"
+   }
+  ]
+ },
+ "valley_lot": ""
+}

@@ -277,6 +277,11 @@ its open share (`open_share`: `open_cells` squared rays from 0.3 m outside to pa
 light, and a board pulled off gives it back. Each is looked at again in turn (a round every `open_recheck` seconds: what no event tells),
 a moment after a member of its building breaks, and 20 times a second while a door by it swings (`Doors.moving()`); its light eases over
 `open_ease`. A sun patch is cast from outside through the wall (`ray_past_glass`), so boards stop it too.
+A daylight window's cone is a cosine about its axis (`day_window_spread` 78, its edge 1: Lambert's law, so no cone's edge
+on the next wall), the same light whatever its cone (`DAY_LOBE` over `lobe()`). Its far wall (its reach, its bounce's
+place) is the farthest of six level rays across it (`_far_wall`): what stands in the window isn't the room's wall. A zone's least fill by day is the day
+its doors and windows let in (`_zone_fills`: all shut, the night's least). A spec with a cellar fill has its two probes
+meet `SpecBuilding.FILL_SEAM` under the floor's top, each whole on its own side of the boards (the floor took the sky's).
 By night (#1801) `opening_night_tilt` turns a daylight room's openings down under their heads (a cool pool by
 each window, not the day's level wash; 0 keeps the day's aim) and `opening_night_sky` lets the moonless sky's glow
 in (a share of a high full moon's); both 0 but in `grade_remington_soft.json`.
@@ -335,8 +340,10 @@ red where the depth hides the box). Labs take `--hour=H`.
 **Bullet holes** (#2176): a ball through a member of a near building (`Events.bullet_hit`, `penetrated`) marks the
 house; `hole_wait` after, by day only, each through-hole's channel (the newest `hole_tests_max`) is tried by 3 x 3
 rays down the sun's line (`hole_line`: clear sky behind it, a run of `hole_run_min` inside); each the sun gets through
-(to `holes_max`) is a thin box in one `HoleShafts` mesh (the shaft shader; `hole_width`, `hole_gain` x the room's
-dust, never under `hole_dust_min`, brighter while shots stir it) and a `HoleSpot` decal where it lands, in that
+(to `holes_max`) is a box in one `HoleShafts` mesh (the shaft shader's `pencil`: the sun's image through a pinhole,
+the hole's own radius at the wall, `hole_radius_min`-`max`, wider by `SUN_HALF` a metre and dimmer as it spreads;
+`hole_gain` x the room's dust, never under `hole_dust_min`, brighter while shots stir it), a second box the dust lit
+round its mouth (`hole_aureole`, a box of negative strength), and a `HoleSpot` decal where it lands, in that
 surface's colour (`hole_spots_max`); recast as the sun moves, none at night or by the moon. A holed member casts from
 its own carved mesh (it leaves the joined shadow, #2118), so the sun's own spot is the hole's too.
 
