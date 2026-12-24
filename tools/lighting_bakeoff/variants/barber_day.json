@@ -1,1 +1,1 @@
-{"w13": {"opening_day_energy": 0.455}, "w17": {"opening_day_energy": 0.595}, "w13f": {"opening_day_energy": 0.455, "fill_day_floor": 0.7}}
+{"w15": {"bld.window_day": 15.0}, "w18": {"bld.window_day": 18.0}, "w22": {"bld.window_day": 22.0}, "f40": {"bld.day_fill": 0.4}, "w15f40": {"bld.window_day": 15.0, "bld.day_fill": 0.4}, "w18f40": {"bld.window_day": 18.0, "bld.day_fill": 0.4}, "w18f55": {"bld.window_day": 18.0, "bld.day_fill": 0.55}}

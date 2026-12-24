@@ -379,6 +379,28 @@ func _lamp_shadows(names: Array, on: bool) -> void:
 	say("lamp shadows %s: %d of %d found" % ["on" if on else "off", found, names.size()])
 
 
+## One of the building's own day dials (its spec's `light`): `window_day`, its windows' gain; `day_fill`, its
+## fill's level by day (its zones' base, and the DayCycle's for its probes). Returns what it was.
+func _building_dial(dial: String, v: float) -> float:
+	var was := -1.0
+	if dial == "window_day":
+		was = float(b.get_meta(&"room_window_gain", 1.0))
+		b.set_meta(&"room_window_gain", v)
+	elif dial == "day_fill":
+		for p: Node in b.find_children("*", "ReflectionProbe", true, false):
+			if p.has_meta(&"day_ambient"):
+				was = float(p.get_meta(&"day_ambient"))
+				p.set_meta(&"day_ambient", v)
+		for r: Variant in rl._rooms.values():
+			if r.building == b:
+				for z: Variant in r.zones:
+					if z.day_base >= 0.0:
+						z.day_base = v
+		clock.set_time(clock.time_of_day)
+	say("the building's %s: %s (was %s)" % [dial, v, was])
+	return was
+
+
 ## The building's lamps of these names, their light's height over the lamp's foot (a variant's
 ## `lamp_light`: {name: height}); returns what they were.
 func _lamp_heights(set: Dictionary) -> Dictionary:
@@ -491,6 +513,8 @@ func _dials(set: Dictionary) -> Dictionary:
 			continue
 		if k == "lamp_light":  # lamps by name: `"lamp_light": {"shaded_lamp_0": 0.38}`
 			was[k] = _lamp_heights(set[k])
+		elif k.begins_with("bld."):  # the building's own day dials (its spec's `light`: `bld.window_day`, `bld.day_fill`)
+			was[k] = _building_dial(k.substr(4), float(set[k]))
 		elif k == "unshadowed" or k == "shadowed":  # lamps by name: `"unshadowed": ["shaded_lamp_0"]`
 			was["shadowed" if k == "unshadowed" else "unshadowed"] = set[k]
 			_lamp_shadows(set[k], k == "shadowed")
