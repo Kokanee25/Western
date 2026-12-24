@@ -80,6 +80,8 @@
     "room.heckle": {"to": {"alive": true, "awake": true, "within": 20}},
     "room.not_funny": {"to": {"alive": true, "awake": true, "within": 20}},
     "silence.": {"moment": true},
+    "silence.gun_kept_out.": {"moment": true, "player": {"alive": true, "awake": true, "within": 14, "gun_out": true}},
+    "silence.gun_put_up.": {"moment": true, "player": {"alive": true, "awake": true, "within": 14, "gun_out": false}},
     "silence.knock.": {"moment": true, "player": {"alive": true, "awake": true, "within": 8}},
     "manners.fists": {"to": {"alive": true, "awake": true, "within": 16}, "barred": false},
     "manners.": {"to": {"alive": true, "awake": true, "within": 16}}

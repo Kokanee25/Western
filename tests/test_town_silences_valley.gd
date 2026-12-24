@@ -92,6 +92,77 @@ func _not_when_false(kind: String, family: String, whom: String, at: Vector3, su
 	check(not m.is_empty() and not _answer(m) and m.line == "", "%s: nothing said (%s)" % [what, m.get("line", "")])
 
 
+func test_a_man_laid_out_comes_round_and_the_doctor_at_him() -> void:
+	var man := f.folk_man(&"loudmouth")
+	check(man != null and man.is_inside_tree(), "the loudmouth's in the saloon")
+	if man == null:
+		return
+	_stand(man.global_position + Vector3(1.0, 0.0, 0.0))
+	var at := man.global_position
+	for kind: String in ["laid_out", "still_down"]:
+		_not_when_false(kind, "hurt", "loudmouth", at, "", "%s, and he's on his feet" % kind)
+	_said_when_true(_moment("come_round", "hurt", "harlan", "loudmouth", at), "come round")
+	_said_when_true(_moment("beaten_goes", "quarrel", "loudmouth", "", at), "beaten, and off to the doctor")
+	man.physiology.concussion = 600.0
+	await physics_frames(10)  # (down, and the room's seen it, before the doctor's made)
+	_said_when_true(_moment("laid_out", "hurt", "harlan", "loudmouth", at), "laid out")
+	_said_when_true(_moment("still_down", "hurt", "", "loudmouth", at), "still down")
+	_not_when_false("come_round", "hurt", "loudmouth", at, "", "come round, and he hasn't")
+	# The doctor down by him: his own words, or none.
+	var doc := f.roster.call_out(FetchHelp.DOCTOR)
+	check(doc != null, "the doctor's called out")
+	if doc != null:
+		doc.global_position = at + Vector3(0.0, 0.0, 1.0)
+		await physics_frames(2)
+		var m := _moment("doctor", "hurt", "doctor", "loudmouth", at, "doctor leaves")
+		m["down"] = man
+		_said_when_true(m, "the doctor sets out")
+		check(m.by == "doctor", "and it's the doctor who says it (%s)" % [m.by])
+		var at_him := _moment("doctor", "hurt", "doctor", "loudmouth", at, "doctor tends")
+		at_him["down"] = man
+		check(not _answer(at_him), "at the man's side his words are FetchHelp's (doctor.tend)")
+		var none := _moment("doctor", "hurt", "doctor", "loudmouth", at, "doctor leaves")
+		none["down"] = null
+		check(not _answer(none), "no man by him: nothing said")
+		f.roster.call_over(FetchHelp.DOCTOR)
+	var gone := _moment("beaten_goes", "quarrel", "loudmouth", "", at)
+	check(not _answer(gone), "beaten, and off to the doctor, and he's out cold: nothing said")
+	# Bleeding, he's nobody's joke.
+	for i in 6:
+		var b := _moment("still_down", "hurt", "", "loudmouth", at)
+		man.physiology.bleeds.append({})
+		_answer(b)
+		man.physiology.bleeds.clear()
+		if b.key != "":
+			var saw: Variant = TownScript.meta()[String(b.key)]["if"].get("saw", "")
+			check(not str(saw).contains("!bleeding"), "over a man who's bleeding: %s" % [b.line])
+	man.physiology.concussion = 0.0
+
+
+func test_a_gun_kept_out_and_put_up() -> void:
+	var man := f.folk_man(&"barkeep")
+	_stand(man.global_position + Vector3(0.0, 0.0, 2.0))
+	var at := _player().global_position
+	check(not _player().drink.gun_out(), "your gun's put up")
+	_not_when_false("gun_kept_out", "gun", "", at, "", "a gun kept out, and it's put up")
+	_said_when_true(_moment("gun_put_up", "gun_away", "harlan", "", at), "a gun put up")
+	var p := _player()
+	p.select_weapon(p.revolver())
+	await wait_until(func() -> bool: return p.drink.gun_out(), 60 * 5)
+	check(p.drink.gun_out(), "drawn")
+	await physics_frames(60 * 5)
+	_said_when_true(_moment("gun_kept_out", "gun", "harlan", "", at), "a gun kept out")
+	_not_when_false("gun_put_up", "gun_away", "", at, "", "a gun put up, and it's out")
+	# A shot let off: nobody has a word about the gun, out or away.
+	f.moments.fired_t = f._ran
+	f.moments.fired_at = at
+	_not_when_false("gun_kept_out", "gun", "", at, "", "a gun kept out, and it's been fired")
+	p.weapon.put_away()
+	await wait_until(func() -> bool: return not p.drink.gun_out(), 60 * 5)
+	_not_when_false("gun_put_up", "gun_away", "", at, "", "a gun put up, and it's been fired")
+	f.moments.fired_t = -INF
+
+
 func test_a_line_said_first_is_the_answer() -> void:
 	var man := f.folk_man(&"barkeep")
 	var m := _moment("laid_out", "hurt", "harlan", "loudmouth", man.global_position)
@@ -147,7 +218,7 @@ func test_every_silence_line_is_one_somebody_could_say() -> void:
 		var who := String(TownScript.meta()[id].speaker)
 		check(pools.values().any(func(p: Array) -> bool: return p.has(who)), "%s: somebody has the pool %s" % [id, who])
 		check(Speech.needs_of(id).get("moment", false) == true, "%s: still so when it's said" % id)
-	check(n >= 15, "the script has them (%d)" % n)
+	check(n >= 40, "the script has them (%d)" % n)
 
 
 ## The book puts the doctor away while a man's running to him: the run goes on to where he was, and nothing breaks (#2233).
