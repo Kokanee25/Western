@@ -4684,6 +4684,32 @@
      ],
      "added": "2026-11-26 (#1292)",
      "takes": []
+    },
+    {
+     "id": "bar.shut",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2238): Harlan asks for a drink after time's been called.",
+     "when": "any",
+     "if": {
+      "on": "bar.shut"
+     },
+     "condition": "",
+     "delivery": "Not reaching for the bottle.",
+     "needs": {
+      "happening": "closing"
+     },
+     "words": [
+      {
+       "text": "I've called time. Ten in the morning.",
+       "status": "new"
+      },
+      {
+       "text": "Bar's shut. Come back at ten.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2238)",
+     "takes": []
     }
    ]
   },
@@ -21788,7 +21814,7 @@
       "on": "heard",
       "hour": [
        16.0,
-       19.0
+       19.25
       ]
      },
      "condition": "",
@@ -22916,7 +22942,7 @@
       "on": "heard",
       "hour": [
        13.0,
-       18.0
+       20.0
       ]
      },
      "condition": "",
@@ -23109,7 +23135,7 @@
       "on": "heard",
       "hour": [
        13.0,
-       18.0
+       20.0
       ]
      },
      "condition": "",
@@ -23198,7 +23224,7 @@
       "on": "heard",
       "hour": [
        13.0,
-       18.0
+       20.0
       ]
      },
      "condition": "",
@@ -29657,6 +29683,305 @@
       }
      ],
      "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "happen.cut.offer",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2238): a man who owes another a small debt offers to cut the cards for it. {sum} the debt.",
+     "when": "any",
+     "if": {
+      "on": "happen.cut.offer"
+     },
+     "condition": "",
+     "delivery": "Low, a pack squared on the wood.",
+     "needs": {
+      "happening": "cut",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 6
+      }
+     },
+     "words": [
+      {
+       "text": "That {sum} I owe you. Cut for it. High card, twice or nothing.",
+       "status": "new"
+      },
+      {
+       "text": "I'll cut you for the {sum}. High card, and I'm clear, or I owe it double.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2238)",
+     "takes": []
+    },
+    {
+     "id": "happen.cut.take",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2238): the man he owes takes him up on it.",
+     "when": "any",
+     "if": {
+      "on": "happen.cut.take"
+     },
+     "condition": "",
+     "delivery": "Dry.",
+     "needs": {
+      "happening": "cut",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 6
+      }
+     },
+     "words": [
+      {
+       "text": "It's your funeral. Go on.",
+       "status": "new"
+      },
+      {
+       "text": "High card. You first.",
+       "status": "new"
+      },
+      {
+       "text": "Twice or nothing. You heard yourself say it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2238)",
+     "takes": []
+    },
+    {
+     "id": "happen.cut.card",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2238): he turns up his card and reads it. {Card} with its article.",
+     "when": "any",
+     "if": {
+      "on": "happen.cut.card"
+     },
+     "condition": "",
+     "delivery": "Flat, looking at it.",
+     "needs": {
+      "happening": "cut",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 6
+      }
+     },
+     "words": [
+      {
+       "text": "{Card}.",
+       "status": "new"
+      },
+      {
+       "text": "{Card}. Beat that.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2238)",
+     "takes": []
+    },
+    {
+     "id": "happen.cut.square",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2238): the man he owed turns up the lower card: the debt's gone.",
+     "when": "any",
+     "if": {
+      "on": "happen.cut.square"
+     },
+     "condition": "",
+     "delivery": "Pushing the pack away.",
+     "needs": {
+      "happening": "cut",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 6
+      }
+     },
+     "words": [
+      {
+       "text": "{Card}. Well, damn. We're square.",
+       "status": "new"
+      },
+      {
+       "text": "{Card}. That's you clear. Don't make a habit of it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2238)",
+     "takes": []
+    },
+    {
+     "id": "happen.cut.double",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2238): the man he owed turns up the higher card: the debt's doubled. {sum} what's owed now.",
+     "when": "any",
+     "if": {
+      "on": "happen.cut.double"
+     },
+     "condition": "",
+     "delivery": "Not gloating. Much.",
+     "needs": {
+      "happening": "cut",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 6
+      }
+     },
+     "words": [
+      {
+       "text": "{Card}. That's {sum} you owe me now.",
+       "status": "new"
+      },
+      {
+       "text": "{Card}. Make it {sum}, then.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2238)",
+     "takes": []
+    },
+    {
+     "id": "happen.last.call",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2238): half past one: the barkeep calls the last of it to the room.",
+     "when": "any",
+     "if": {
+      "on": "happen.last.call"
+     },
+     "condition": "",
+     "delivery": "To the room, wiping down.",
+     "needs": {
+      "happening": "closing",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 16
+      }
+     },
+     "words": [
+      {
+       "text": "Last of it, gentlemen. Drink up.",
+       "status": "new"
+      },
+      {
+       "text": "That's the last I'm pouring. Drink it or leave it.",
+       "status": "new"
+      },
+      {
+       "text": "Last drinks. I've a bed and I mean to see it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2238)",
+     "takes": []
+    },
+    {
+     "id": "happen.last.answer",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2238): a man still at his drink or his cards answers the last call.",
+     "when": "any",
+     "if": {
+      "on": "happen.last.answer"
+     },
+     "condition": "",
+     "delivery": "Not moving yet.",
+     "needs": {
+      "happening": "closing",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 16
+      }
+     },
+     "words": [
+      {
+       "text": "Then make it a long one.",
+       "status": "new"
+      },
+      {
+       "text": "It's early yet.",
+       "status": "new"
+      },
+      {
+       "text": "I heard you.",
+       "status": "new"
+      },
+      {
+       "text": "One more never hurt a man.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2238)",
+     "takes": []
+    },
+    {
+     "id": "happen.last.time",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2238): just before two: time.",
+     "when": "any",
+     "if": {
+      "on": "happen.last.time"
+     },
+     "condition": "",
+     "delivery": "Flat. The lamp's in his hand.",
+     "needs": {
+      "happening": "closing",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 16
+      }
+     },
+     "words": [
+      {
+       "text": "That's time. Home, the lot of you.",
+       "status": "new"
+      },
+      {
+       "text": "Time. Go on, you've beds somewhere.",
+       "status": "new"
+      },
+      {
+       "text": "We're done. Mind the step.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2238)",
+     "takes": []
+    },
+    {
+     "id": "happen.last.you",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2238): the room's empty but for Harlan.",
+     "when": "any",
+     "if": {
+      "on": "happen.last.you"
+     },
+     "condition": "",
+     "delivery": "Tired, not unkind.",
+     "needs": {
+      "happening": "closing",
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 20
+      }
+     },
+     "words": [
+      {
+       "text": "That's you as well, mister. I'm shut.",
+       "status": "new"
+      },
+      {
+       "text": "You're the last of them. Go to bed.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2238)",
      "takes": []
     }
    ]

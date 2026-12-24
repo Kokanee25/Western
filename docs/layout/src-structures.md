@@ -351,3 +351,13 @@
   light's look reads the material); only shared boards have a recipe (a stone's or a post's own mesh is
   kept). `tools/town_memory_run.gd -- --stand-ins --no-run --floor` (`tools/town_floor_lib.gd`) reads
   what the far buildings hold and strips them to what drawing and standing need: the floor.
+  **A batch's arrays aren't kept beside its shadow** (#2209, part 2's second piece): they were held
+  for the shadow's merge, which an untouched building never runs again. `_build_shadow` notes each
+  batch's stretch of the built shadow (`_shadow_ranges`) and clears `_batch_arrays`. A batch drawn
+  again keeps its own arrays; the next shadow merge is of those batches alone (`_shadow_new`, a second
+  shadow-only mesh, in a kit prop's `batch_nodes()` too) and their stretches of the built one collapse
+  in place when it's in (`_shadow_zero`, as PropBatch and RubbleRest zero theirs). Trap:
+  `_batch_arrays` is empty for a batch not drawn again since the build; read the batch's mesh.
+  Not landed (branch `claude/gameplay-town-memory-furniture-wip`): far furniture letting go of its own
+  batches under its PropBatch cell; making them again costs ~2 ms a prop, which has to come off the
+  main thread first.

@@ -60,18 +60,20 @@ extends Resource
 ## measured cost with a little headroom, so a change that adds memory a member fails the build.
 ## The dressed hotel 22.0 -> 17.0, built in a run of its own (#2121: the support graph packed, the wood scans' normals in BC5, the
 ## furniture's resting nodes freed). 17.0 -> 14.7 (#2209: a board in a batch of instances holds what its
-## mesh is made from, not the mesh; the box meshes' cache holds weakly).
-@export var kb_per_member_held := 15.2
+## mesh is made from, not the mesh; the box meshes' cache holds weakly). 14.7 -> 14.5 (#2209's second
+## piece: no batch keeps its arrays once the shadow is built).
+@export var kb_per_member_held := 15.0
 ## A member at rest as a row (#2200: StructureSleep), a dressed building's every member counted, in KB of
 ## Godot's static memory (its row, its cell's shape, and what its building keeps for it: its mesh, its
 ## place in the batches and the graph). tests/test_member_memory.gd holds the hotel to it: 14.2 whole,
-## 9.4 to 9.8 at rest, measured in turn; 11.7 whole and 7.4 at rest once its boards' meshes went (#2209).
-@export var kb_per_resting_member_held := 8.2
+## 9.4 to 9.8 at rest, measured in turn; 11.7 whole and 7.4 at rest once its boards' meshes went (#2209);
+## 11.6 and 7.3 without the batches' kept arrays.
+@export var kb_per_resting_member_held := 8.0
 ## The valley's warmed peak RSS with the planned town's sixteen more buildings stood in at about their
 ## member counts (#2200; `tools/town_memory_run.gd -- --stand-ins --no-run --guard`, the nightly), in MB:
 ## held to what's reached (4,688 after #2200, 4,949 with every building whole; 4,457 after #2209's first
-## piece), the step to `valley_peak_mb`.
-@export var town_peak_held_mb := 4530.0
+## piece; 4,346 to 4,359 after its second, of which Godot's own count is 3,643), the step to `valley_peak_mb`.
+@export var town_peak_held_mb := 4420.0
 ## This workspace's core against Sean's (2.1 / 3.25 GHz): the bench scales its wall-clock numbers
 ## by this before comparing them with the budgets.
 @export var clock_scale := 0.65

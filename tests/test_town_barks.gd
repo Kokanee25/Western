@@ -15,6 +15,9 @@ const ONS := ["pass", "chat", "chat.reply", "knock", "knock.wait", "react.shot_f
 	# Asked (#2206): a woman pestered asks the deputy; a man who won't go (`stay`).
 	"happen.pester.her.ask", "happen.stay.0", "happen.stay.1", "happen.stay.man", "happen.stay.man.goes", "happen.stay.ask",
 	"happen.stay.agreed", "happen.stay.refused", "happen.stay.out", "happen.stay.thanks",
+	# The saloon's last hour (#2238): TownLastHour's, and the shut bar's (BarService).
+	"happen.cut.offer", "happen.cut.take", "happen.cut.card", "happen.cut.square", "happen.cut.double",
+	"happen.last.call", "happen.last.answer", "happen.last.time", "happen.last.you", "bar.shut",
 	# Pushing by (#1939, PlayerGiveWay): the man nudged aside grumbles; again and again, it's rude.
 	"give_way.nudge", "give_way.rude",
 	# Put on the floor by fists (#2231): the room's word as he comes in the next day.

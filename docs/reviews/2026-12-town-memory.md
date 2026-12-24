@@ -152,3 +152,53 @@ What's left, in the order it would pay: kit props rest and `PropBatch` lets go o
 own batch meshes (188 MB of the far buildings'; `src/props/` is art's and the prop lab's); the
 kept arrays made again when a shadow is wanted (63); the rows' dictionaries packed (35); stone's
 meshes by recipe (27); then live members packed, the load's analyses, the light, the allocator.
+
+## Part 2, second piece (#2209): a batch's arrays aren't kept beside its shadow
+
+The master chat's order (its comment on #2209, ChatGPT's review of #2221): the duplicates first.
+
+**Landed: the batches' kept arrays.** Each batch kept its vertices, normals and index for the
+shadow's merge, which an untouched building never runs again. The built shadow now notes each
+batch's stretch and the arrays go; a batch drawn again keeps its own, casts from a second merge of
+the batches drawn again alone, and its stretch of the built shadow collapses in place.
+
+| Measured in turn | Before (first piece) | Now |
+|---|---|---|
+| Planned town (16 stand-ins), warmed peak | 4,457 MB | 4,346 to 4,358 MB (Godot's own count 3,759) |
+| Today's valley, warmed peak | 3,834 to 3,837 MB | 3,777 MB (own count 3,231) |
+| Today's valley after the run through town | 3,855 to 3,859 MB | 3,796 MB |
+| Today's valley, no TownMemory | | 3,874 MB (own count 3,297) |
+| Far buildings (22, 56,207 members) | 718 MB, 13.1 KB a member | 655 MB, 11.9 KB (the floor 7.7) |
+| The hotel in the suite: as built, whole, at rest | 14.7, 11.7, 7.4 KB | 14.5, 11.6, 7.3 KB |
+| The run into town: ticks over 1 ms | 8 | 8 (TownMemory's share over 1 ms on 5) |
+
+The town is 250 to 262 MB over 4,096. Guards: `kb_per_member_held` 15.0,
+`kb_per_resting_member_held` 8.0, `town_peak_held_mb` 4,420.
+
+**Not landed: far furniture's own batch meshes (127 MB).** Built and measured on
+`claude/gameplay-town-memory-furniture-wip` (a kit prop past `release_m` lets go of the batches
+hidden under its PropBatch cell and makes them again from its members when touched or as you come
+near). Two things stand in its way:
+
+- Making a prop's batches again costs 2 ms a prop at the median and up to 10 (a barber's 42 props:
+  108 ms; batches 64, shadow 22, dress 22: its furniture is 14,000 to 28,000 vertices a prop).
+  Taking them back as you came near put 239 ticks over 1 ms in the run into town; leaving it to
+  the moment a prop is touched would put the same 2 to 10 ms on a shot and a second on a blast.
+  It needs the remake on a worker thread, or the furniture's meshes shared by prop type (every
+  crate's batch is the same mesh; the 16 stand-ins hold eight barbers' furniture, each its own).
+- It gave back 116 to 128 MB of Godot's own count (3,759 to 3,631 to 3,643 MB) and none of the
+  peak (4,346 to 4,359 either way): the cell's copy is made before the prop's can go, and glibc
+  keeps the freed pages. With the allocator told to hand back blocks over 64 KB
+  (`MALLOC_MMAP_THRESHOLD_=65536`, an experiment) the same run ended at RSS 4,213, peak 4,305.
+
+The furniture census (`--floor`): of the far buildings' furniture, 2,833 members at rest hold a
+mesh of their own (52 MB), 611 dressed members stay nodes with 1,240 meshes (76 MB; 1,100 vertices
+a mesh), and 5,164 could be rows but for the `kit` meta and the per-member `damaged` connection.
+
+What's left, in the master chat's order: one board out of a batch without waking its neighbours;
+member and batch wakes counted in the tests; `MemberRows.can_sleep` refusing a fire slot and a
+per-member connection (one damage signal a structure, with the member's id); `_batch_done`
+applying a result when the batch was built again meanwhile (a direct `_build_batch` doesn't bump
+`_batch_gen`); `FireSystem._rebuild_grid` reading rows, not `get_members()`; then the furniture
+above, live members toward 11 to 13 KB, the load's analyses, the light, the allocator.
+

@@ -380,9 +380,10 @@ func test_nothing_starts_under_a_scene_and_the_day_plans_the_new_kinds() -> void
 		hp.due.clear()
 		var p := hp.plan(day)
 		# (the house's own, a man who won't go, is planned outside the cap, #2206: its own test below)
+		# (the last hour's own, #2238, the same: test_last_hour's)
 		# (a payday has its own cap, and its debts asked for outside it, #2206: test_town_money's)
 		var cap := int(hp.d.payday.max_a_day) if Calendar.is_payday(day) else int(hp.d.max_a_day)
-		check(p.filter(func(x: Dictionary) -> bool: return x.kind != "stay" and not x.has("with")).size() <= cap, "at most the day's cap")
+		check(p.filter(func(x: Dictionary) -> bool: return x.kind != "stay" and not x.has("with") and not x.has("late")).size() <= cap, "at most the day's cap")
 		for x: Dictionary in p:
 			kinds[x.kind] = true
 	check(kinds.has("pester") and kinds.has("fight"), "both come up: %s" % kinds)
@@ -570,7 +571,7 @@ func test_the_house_s_own_is_planned_late_and_outside_the_count() -> void:
 		var stays := due.filter(func(x: Dictionary) -> bool: return x.kind == "stay")
 		check(stays.size() <= 1, "one a day at most")
 		var cap := int(hp.d.payday.max_a_day) if Calendar.is_payday(day) else int(hp.d.max_a_day)
-		check(due.filter(func(x: Dictionary) -> bool: return x.kind != "stay" and not x.has("with")).size() <= cap, "the others keep their count")
+		check(due.filter(func(x: Dictionary) -> bool: return x.kind != "stay" and not x.has("with") and not x.has("late")).size() <= cap, "the others keep their count")
 		for x: Dictionary in stays:
 			seen += 1
 			check(float(x.h) >= float(hp.d.hours.stay[0]) and String(x.book).ends_with("+barkeep"), "late, a man at his drink and the house: %s" % x)

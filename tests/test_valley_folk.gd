@@ -275,7 +275,9 @@ func test_the_room_at_its_fullest_fits_saloon_b() -> void:
 func test_they_walk_in_by_the_town_s_ways() -> void:
 	await _empty()
 	await _at(18.95)
-	check_eq(_night_in().size(), 1, "only the barkeep in before seven (%s)" % _folk().report())
+	# (The drifter's out on the porch from half past six, through the room from his supper in the back: #2238.)
+	check_eq(_night_in().filter(func(id: StringName) -> bool: return id != &"drifter"), [&"barkeep"], "only the barkeep in before seven (%s)" % _folk().report())
+	check(not _folk().room.inside(_folk().post_of(_folk()._person(&"drifter"))[0], 0.0), "the drifter's post is the porch, not the room")
 	await _at(19.02)
 	var f := _folk()
 	var miner := _man(&"miner")

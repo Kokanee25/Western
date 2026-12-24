@@ -49,8 +49,8 @@ session; no history (`docs/status/`). Under 10 KB.
   (`Speech.settle()`).
 - **Small happenings** (#993, #2038; `TownHappenings`, `TownTrouble`, `QuickWord`; LAYOUT "src/people"): a dispute, a
   theft, pestering at the bar, a fist fight (at most two an evening); T the quick word, the man's answer from his mind.
-  Trap: they stand aside for a scene with a cast (not the card table's chairs alone, #2078), No Law's first
-  night and a sleep; G sat at cards is the table's. Lines PROPOSED. Open: no pad button; `goods` untried in the valley; #2038's part 2 after slice.
+  Trap: they stand aside for a scene with a cast, No Law's first night and a sleep; G sat at cards is the table's.
+  Open: no pad button; `goods` untried in the valley; #2038's part 2 after slice.
 - **Cards** (#1294, #1483): no tells, no draws.
 - **The manners list** (#1274, #2230; `TownManners`): what the house owes you waits for the barkeep (`_owe`); a gun out, a
   man held up (`rob`). Open: mud dormant in saloon B; row 10; a wreck counts only if he sees it. Trap: a man's `Blocker` isn't
@@ -80,7 +80,7 @@ session; no history (`docs/status/`). Under 10 KB.
 - **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: recordings. Trap: `wait` counts frames.
 - **A shot board's look** (#2020, `CarvedSkin`). Open: a turned member's hole walls are its box's.
 - **Memory** (#2121-#2209; `docs/reviews/2026-12-town-memory.md`): far buildings rest as rows (`TownMemory`), boards
-  by `MeshRecipe`; valley 3,834 MB, the town 4,457: 6 more fit. Trap: a hit's member by `Structure.resolve`.
+  by `MeshRecipe`; valley 3,777 MB, the town 4,350: 8 more fit; next, its last section. Trap: `Structure.resolve`.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
   Open: the blind run (#1873); no sheriff's-clue entry.
@@ -95,9 +95,10 @@ session; no history (`docs/status/`). Under 10 KB.
 - **One cast between the acts** (#1526, `test_cast_holds.gd`): open: the dead aren't in the undertaker's; a save between
   days 1 and 2 loads the folk's own sheriff.
 - **The room walker** (#1849; `docs/walks/README.md`): remake `config/walk_rooms.json` on a room change.
-- **Free roam** (the long run #2206 done, Sean's calls #2228; log `docs/playtests/long-run/`; bridge
-  `lr_evening`, `lr_badge`); `docs/briefs/free-roam-depth.md`: step 1 done (#2231: the floor, barred for days, the doctor
-  takes the badge: `TownBadge`, PROPOSED; nothing gives it back), next step 2. **Silences** (#2233; `lr_silences`).
+- **Free roam** (Sean's calls #2228; log `docs/playtests/long-run/`; bridge `lr_evening`, `lr_badge`, `lr_table`): #2230's
+  items 1-5, silences (#2233), dusk and the last hour (#2238; `TownLastHour`) done, lines PROPOSED. `docs/briefs/free-roam-depth.md`:
+  step 1 done (#2231: `floor` in brawl.json, `barred_days`, the doctor takes the badge: `TownBadge`; nothing gives it back),
+  next step 2. Trap: nobody comes out of a door in your view (`seen_m`).
 - `test_valley` fails past 80% of `max_bodies` (#1327); a new world static is cleared in `GameReset.clear_world`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes the floors after rooms, furniture or routines change.
 

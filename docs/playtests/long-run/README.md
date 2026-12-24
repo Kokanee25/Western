@@ -30,4 +30,5 @@ thing looks like is said only where a drawn run or a clip was made, and each ent
 | Barred | Sat 24 and Sun 25 June | A man laid out, then the next evening after a sleep and a load (#2231): no drink till Tuesday, and two rounds for the room to be let back in | `barred.md` |
 | Silences | Sat 24, Sun 25 and Mon 26 June | Three evenings played twice, the new lines off then on (#2233): what people saw, and whether anybody said a word to it | `silences.md` |
 | The bad deputy again | Sat 24 June (payday) | The blind evening's trouble played over after its fixes (#2230): laid a man out, drew a gun, held one up; told out and shoved to the street each time, and the hurt man got home | `bad-deputy.md` |
+| Dusk and the last hour | Sat 24 and Mon 26 June | Who's on the street from half past six, and what happens in the saloon from half past ten to closing, before and after (#2238) | `dusk-and-last-hour.md` |
 | The badge | Sat 24 to Thu 29 June | A man beaten after he'd quit, twice (#2231): the doctor's word on Sunday, the badge gone on Wednesday, each still so after a sleep and a load, and the town saying it | `the-badge.md` |

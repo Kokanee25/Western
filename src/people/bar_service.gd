@@ -158,6 +158,9 @@ func order(p: Player, kind: StringName) -> Dictionary:
 	elif p.drink != null and p.drink.gun_out():
 		out.why = "gun"
 		out.line = _say(man, "bar.gun", p)
+	elif folk.happen != null and folk.happen.last.shut():
+		out.why = "shut"  # he's called time (#2238)
+		out.line = _say(man, "bar.shut", p)
 	elif folk.manners != null and folk.manners.barred():
 		_order_barred(p, kind, man, out)  # told out of the house for fighting (TownManners `fists`, #2206)
 	elif p.drink != null and p.drink.units >= _n("cut_off", 7.0):

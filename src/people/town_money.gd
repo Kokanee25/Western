@@ -150,6 +150,20 @@ func settle(a: StringName, b: StringName) -> int:
 	return n
 
 
+## What `a` owes `b` cut for (#2238, TownLastHour): `won`, he's clear of it and they're quits; else he owes twice it.
+## The sum it was, or is now.
+func cut(a: StringName, b: StringName, won: bool) -> int:
+	var n := debt(a, b)
+	if won:
+		owed.erase(_key(a, b))
+		quits[_key(a, b)] = hp.folk.town_day()
+	else:
+		n *= 2
+		owed[_key(a, b)] = n
+	log.append(["cut_clear" if won else "cut_double", String(a), String(b), n])
+	return n
+
+
 ## "four dollars", "sixty cents", "two dollars and a half" (a line's {sum}).
 static func words(n: int) -> String:
 	const ONES := ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
