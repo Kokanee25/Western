@@ -106,6 +106,23 @@ def compare(out, keys, tour=False):
     print("Open", out / "index.html")
 
 
+def encode_tour(folder):
+    # Some Windows FFmpeg builds ship OpenH264 without x264.
+    encoders = subprocess.check_output(["ffmpeg", "-hide_banner", "-encoders"], text=True)
+    available = {line.split()[1] for line in encoders.splitlines() if line.strip().startswith("V") and len(line.split()) > 1}
+    require(available & {"libx264", "libopenh264"}, "FFmpeg needs libx264 or libopenh264")
+    codec = ["libx264", "-crf", "16"] if "libx264" in available else ["libopenh264", "-b:v", "6500k"]
+    movie = folder / "tour.mp4"
+    run(["ffmpeg", "-nostdin", "-loglevel", "error", "-framerate", "30", "-i",
+         folder / "tour/%04d.png", "-frames:v", "360", "-c:v", *codec, "-pix_fmt", "yuv420p",
+         "-movflags", "+faststart", movie])
+    stream = json.loads(subprocess.check_output([
+        "ffprobe", "-v", "error", "-select_streams", "v:0", "-count_frames", "-show_entries",
+        "stream=width,height,nb_read_frames,avg_frame_rate", "-of", "json", movie]))["streams"][0]
+    require((stream["width"], stream["height"], stream["nb_read_frames"], stream["avg_frame_rate"])
+            == (1280, 720, "360", "30/1"), f"Unexpected tour: {stream}")
+
+
 def record(out, quick, tour):
     keys = names(quick)
     out.mkdir(parents=True, exist_ok=False)
@@ -117,8 +134,7 @@ def record(out, quick, tour):
              "-s", DRIVER, "--", f"--out={folder}", *flags])
         check_take(folder, mode, keys, tour)
         if tour:
-            run(["ffmpeg", "-nostdin", "-loglevel", "error", "-framerate", "30", "-i",
-                 folder / "tour/%04d.png", "-c:v", "libx264", "-pix_fmt", "yuv420p", folder / "tour.mp4"])
+            encode_tour(folder)
     verify()
     compare(out, keys, tour)
 
