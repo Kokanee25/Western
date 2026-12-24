@@ -832,7 +832,7 @@ func shouted(p: Node) -> void:
 		law.shouted(p as Node3D)
 
 func claims_use(p: Node) -> bool:
-	return law != null and law.claims_use(p as Player)
+	return law != null and law.claims_use(p as Player) or manners != null and manners.held_up(p as Player) != null
 
 
 # --- FolkSave (folk_save.gd): its calls, as they were ----------------------------------------------
