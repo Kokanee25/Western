@@ -353,7 +353,7 @@ func test_barred_the_next_day_and_a_round_buys_you_back() -> void:
 		check(_said_by(BarService.BARKEEP, [String(o.line)]), "out loud (%s; refused %s)" % [o.line, Speech.refused.slice(-2)])
 		await physics_frames(60 * 5)
 	check(n == days - 1, "%d rounds for the %d days left" % [n, days - 1])
-	check(sv.served.size() == glasses and sv._pour.is_empty(), "none of it poured for you")
+	check(sv.served.size() == glasses and sv._pour.is_empty(), "none of it poured for you (%d glasses, was %d; pour %s; barkeep regard %s; %s)" % [sv.served.size(), glasses, sv._pour, valley.folk.regard.band(&"barkeep"), said.slice(-5).map(func(x: Array) -> String: return "%s: %s" % [x[0].name, x[1]])])
 	o = sv.order(p, &"whiskey")
 	check(o.ok, "let back in, he serves you (%s)" % [o])
 
