@@ -12,6 +12,12 @@ Sean approved the existing GPU workflow and the single [request file](../../requ
 
 The request runs the seven lead views and three pans, the 59-view set, then the first-person route. Review `first` before accepting any of the other results. Each stage needs its own `verified.json`. Check the job status, logs and GPU name as well. Scene reports and raw motion frames remain on the disposable pod. The published evidence is paired stills, selected motion frames, comparison metrics and route positions alongside the workflow's normal logs. Sean approved both silent camera tours and both silent walkthroughs for publication on "gpu-renders". The tour camera and live player both run in the actual valley. The pod checks each H.264 clip for frame count, 30 fps and the preview size limit. A passed comparison verifies matching inputs and measures differences. It cannot clear visual defects.
 
+The first attempt at [run 548](https://github.com/Kokanee25/Western/actions/runs/51619980739) built the game and prepared Studio. All six allowed community GPU types reported no capacity. No pod was allocated. A retry uses the identical request at `64add85cdf612f10396ab8cf8cdb8f0ca526956e`.
+
+After a successful job, use a clean, separate checkout of the published `gpu-renders` commit. Run `python3 experiments/saloon_realism/gpu_review.py PATH/TO/saloon-realism-01-t1 548 64add85cdf612f10396ab8cf8cdb8f0ca526956e build/realism01/review548`. It checks the job identity and termination, preview counts, cast and building counts, route, clip streams, frame rates and frame counts. The new folder contains a local viewer, a viewer pinned to GitHub and a measurement summary. Keep the local viewer and raw downloads out of Git.
+
+The local Windows lab checkout is sparse to conserve disk. Before any new local game import restore the public asset files by removing the `!/assets/` exclusions from this checkout's sparse patterns and reapplying them with Git. Allow space for the downloaded objects, working files, import cache, renders and system paging.
+
 ## What the cameras should show
 
 **Archived GPU references only** · RTX A4000, [run 523](https://github.com/Kokanee25/Western/actions/runs/51518309201), before this fork and the required T1 recast.

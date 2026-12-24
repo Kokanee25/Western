@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The New Occidental · T1 review</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1460px;padding:clamp(14px,3vw,46px);background:#141311;color:#f4ebda;font:16px/1.5 system-ui}
+header,nav,.row{display:flex;justify-content:space-between;gap:.65rem;align-items:center;flex-wrap:wrap}
+h1{font:clamp(32px,5vw,55px)/1.2 Georgia,serif;margin:.2em 0 .4em}small,.cap{font-size:12px;letter-spacing:.14em;color:#ddb57d;text-transform:uppercase}
+button,select,a{color:inherit;font:inherit}button,select{background:#27241f;border:1px solid #5c5348;border-radius:4px;padding:.46em .8em;max-width:100%;cursor:pointer}button:hover,button[aria-pressed=true]{background:#ebc790;color:#201810}
+nav{justify-content:start;border-bottom:1px solid #49433c;padding-bottom:1rem;margin-bottom:1rem}
+figure{margin:0;position:relative;background:#090907;aspect-ratio:16/9;overflow:hidden}
+img{width:100%;position:absolute;inset:0}#line{height:100%;width:1px;background:#fff9;position:absolute}
+input{accent-color:#deb276;width:100%;margin:1rem 0;cursor:ew-resize}
+#players{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}video{display:block;width:100%;background:black;aspect-ratio:16/9}
+#status{font-variant-numeric:tabular-nums;color:#d2c4b1}footer{margin-top:1.5rem;border-top:1px solid #49433c;padding-top:1rem;color:#bdb09c;font-size:14px}
+[hidden]{display:none!important}.row{margin:.6rem 0}
+@media(max-width:760px){#players{grid-template-columns:1fr}select{width:100%}button{font-size:14px}}
+</style>
+<header><div><small>Salt Creek &nbsp; / &nbsp; Realism 01 &nbsp; / &nbsp; T1</small><h1>The New Occidental</h1></div><a id="run">Render __RUN__ ↗</a></header>
+<nav aria-label="Evidence"><button id="photos">59 views</button><button id="pans">Camera tours</button><button id="route">Walkthroughs</button></nav>
+<section id="stills">
+<div class="row"><button id="prev">← Previous</button><select id="shot" aria-label="Camera"></select><button id="next">Next →</button></div>
+<figure><img id="copy" alt="Lab copy"><img id="control" alt="Original saloon"><div id="line"></div></figure>
+<input type="range" id="split" min="0" max="100" value="50" aria-label="Proportion showing the control">
+<div class="row"><button id="original">Control only</button><button id="middle">50 / 50</button><button id="variant">Copy only</button></div>
+</section>
+<section id="movies" hidden>
+<div id="players"><div><a class="cap" id="aLink">Control ↗</a><video muted playsinline controls id="a"></video></div><div><a class="cap" id="bLink">Copy ↗</a><video muted playsinline controls id="b"></video></div></div>
+<input type="range" id="seek" min="0" max="1" step="0.033333333" value="0" aria-label="Seek both clips">
+<div class="row"><button id="play">Play both</button><button id="back">−1 frame</button><span id="time"></span><button id="step">+1 frame</button><button id="restart">Restart</button></div>
+</section>
+<p id="status"></p>
+<footer>__GPU__ &nbsp; · &nbsp; Godot 4.7.2 &nbsp; · &nbsp; The valley at Salt Creek<br>Control on the left, mounted copy on the right. The pod measured differences on the original 1280 × 720 PNGs before creating the JPEG previews. Live clips start at the first recorded player frame.</footer>
+<script>
+const root='__ROOT__',rows=__ROWS__,el=id=>document.getElementById(id),shot=el('shot'),split=el('split'),seek=el('seek'),v=[el('a'),el('b')];
+el('run').href='https://github.com/Kokanee25/Western/actions/runs/__ID__';
+rows.forEach((r,i)=>{const [name,h]=r.name.slice(0,-1).split(/_(?=[\d.]+$)/),m=Math.round(+h*60);shot.add(new Option((i+1)+' / '+rows.length+'    '+name.replaceAll('_',' ')+'    ·    '+Math.floor(m/60)+':'+String(m%60).padStart(2,'0'),i))});
+function view(i){shot.selectedIndex=(i+rows.length)%rows.length;const r=rows[shot.selectedIndex];
+for(const s of ['control','copy'])el(s).src=root+'full/'+s+'/'+r.name+'.jpg';
+el('status').textContent='Mean absolute RGB difference   '+r.mean_abs_rgb+' / 255     ·     Dark area   '+r.dark_pct.join('% → ')+'%     ·     Median brightness   '+r.median.join(' → ')}
+function wipe(val){split.value=val;el('control').style.clipPath='inset(0 '+(100-val)+'% 0 0)';el('line').style.left=val+'%'}
+split.oninput=()=>wipe(split.value);shot.onchange=()=>view(shot.selectedIndex);el('prev').onclick=()=>view(shot.selectedIndex-1);el('next').onclick=()=>view(shot.selectedIndex+1);
+el('original').onclick=()=>wipe(100);el('middle').onclick=()=>wipe(50);el('variant').onclick=()=>wipe(0);
+function stop(){v.forEach(p=>p.pause());el('play').textContent='Play both'}
+function jump(t){stop();v.forEach(p=>p.currentTime=Math.min(+seek.max,Math.max(0,t)))}
+function mode(id){
+stop();const still=id==='photos',pan=id==='pans';el('stills').hidden=!still;el('movies').hidden=still;
+for(const b of ['photos','pans','route'])el(b).setAttribute('aria-pressed',b===id);
+if(still){view(shot.selectedIndex);return}
+v.forEach((p,i)=>{const side=i?'copy':'control';p.src=root+(pan?'first/'+side+'/tour.mp4':'walk/'+side+'/walk.mp4');el(p.id+'Link').href=p.src});
+el('status').textContent=pan?'Door, under the stairs and behind the bar at 21:30. Each camera turn lasts four seconds.':'Entrance, chairs, bar, stairs and gallery rail. Compare foot placement, door travel and player clearance.'}
+for(const b of ['photos','pans','route'])el(b).onclick=()=>mode(b);
+v.forEach(p=>{p.onloadedmetadata=()=>{if(v.every(x=>isFinite(x.duration)))seek.max=Math.min(...v.map(x=>x.duration))};p.onended=stop});
+el('play').onclick=async()=>{if(v.some(p=>!p.paused))return stop();jump(v[0].ended?0:v[0].currentTime);try{await Promise.all(v.map(p=>p.play()));el('play').textContent='Pause both'}catch{stop();el('status').textContent='Use the direct links above to open each video.'}};
+el('restart').onclick=()=>jump(0);el('step').onclick=()=>jump(v[0].currentTime+1/30);el('back').onclick=()=>jump(v[0].currentTime-1/30);seek.oninput=()=>jump(+seek.value);
+function clock(){if(!el('movies').hidden){const t=v[0].currentTime;seek.value=t;el('time').textContent=t.toFixed(2)+' s';if(v.every(p=>!p.paused&&p.readyState>=3)&&Math.abs(v[1].currentTime-t)>.08)v[1].currentTime=t}requestAnimationFrame(clock)}
+mode('photos');wipe(50);clock();
+</script></html>
