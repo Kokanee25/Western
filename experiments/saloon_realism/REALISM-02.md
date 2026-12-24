@@ -39,10 +39,10 @@ The dedicated launcher uses the existing request slot, six Community GPU types, 
 
 ## Offline comparison
 
-Run the following from the experiment checkout with Python and Pillow. Point the first argument at the published `realism02` directory from run 557.
+Run the following from the experiment checkout with Python and Pillow. Point the first argument at the published request directory in a clean checkout of the run 557 results. [The reviewer](lighting/review.py) checks the request, termination, cost estimate, controls, pan counts and previews, then writes a compact summary and a self-contained HTML file.
 
 ```sh
-python experiments/saloon_realism/lighting/viewer.py build/gpu557/saloon-realism-01-t1/realism02 build/realism02-review/index.html
+python experiments/saloon_realism/lighting/review.py build/gpu557/saloon-realism-01-t1 557 c6e05851a21a636478aeb214577eb3c75edea95b build/realism02-review
 ```
 
 Open the HTML file locally. A shows the settled copy. Choose a test for B, then drag the divider or use A, S and B to swap between full views and the split. Show regions to check which pixels contribute to the measurements. Night cameras also offer three matching samples from each pan. A change of camera retains the selected test if available and otherwise returns to Balanced.
