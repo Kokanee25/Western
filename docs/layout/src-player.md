@@ -97,7 +97,8 @@
   with it on sitting (`_buy_in`, `stack.you` chips) and cashes it back on getting up (`_cash_out`). Bridge `purse [CENTS]`.
 - `PlayerDrink` (`player_drink.gd`, #1292; dials `config/drink.json`): E at a bar (group `bars`, BarService `at_bar`):
   a tap a whiskey, held `hold_beer_s` a beer, `hold_bottle_s` the bottle; G there a round (PlayerWounds' shout).
-  A vessel served to you (meta `served_to`) in view within `reach`: E takes it into your left hand (`take`:
+  A vessel served to you (meta `served_to`; one with a drink in it before an empty, none he's still pouring, #2230: he sets
+  the next `glass_apart` along the bar from the last) in view within `reach`: E takes it into your left hand (`take`:
   `GlassProp.take_up` under the camera's `DrinkHold` with a HeldHand, the held layer, body off); fire with no gun
   out `sip` (raised over `raise_s`, a shot glass's shot in one, `swig_l` from a bottle; `drank`); E `set_down`
   on a top ahead above your knees (`_surface_ahead`), else `drop` (`GlassProp.let_fall`: breaks by its own
@@ -161,7 +162,7 @@ timed (`--real`, `--sdfgi=on|off`, `--limit-ms=` for a real GPU) with the spikes
 `cues.gd` (`Cues`, #1630; `config/cues.json`, PROPOSED lines): the slice's cues, each once a game (the StoryState fact
 `cue.<id>`; `Cues.tell` a prompt, `Cues.mark` when a man says it): `funeral` (FolkDayBook._funeral_cue, from
 `from_h` on its day), `evening` (SheriffOnRoad, after day 1's end card: the doctor's word if seen, else a prompt),
-`law` (PlayerWounds._law_cue: a given-up man in reach or a drunk G would lead; after it each new man given up in reach gets `BIND_LINE` once, and a bind is confirmed, `BOUND_LINE`, #1953), `kick` (NoJusticeCabin: E at the
+`word` (#2230, `TownTrouble.could_part`: T, the first quarrel in reach the deputy looks at), `law` (PlayerWounds._law_cue: a given-up man in reach or a drunk G would lead; after it each new man given up in reach gets `BIND_LINE` once, and a bind is confirmed, `BOUND_LINE`, #1953), `kick` (NoJusticeCabin: E at the
 barred door before a kick), `horse` (SheriffOnRoad: near his horse, or him taken up; E at the horse with him carried
 takes him in; the horse has the meta `not_to_ride` till the scene ends, so RideThere leaves him be).
 `Cues.read_s(text)`: how long any line must stay up to be read (3 s and 0.33 s a word; #1847); `Cues.tell` holds at least that.

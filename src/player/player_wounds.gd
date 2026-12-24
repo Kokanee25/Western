@@ -114,6 +114,9 @@ var _hint: Label
 var _hint_time := 0.0
 var _heard_clarity := 0.0
 var _heard_ex := ""
+## Seconds it's been up, and the least it's to be (`floor_s`) before another talk takes its place.
+var _heard_up := 0.0
+var _heard_floor := 0.0
 ## The last overheard subtitle: [who, the words as shown, clarity] (the tests, the bridge).
 var last_heard: Array = []
 ## The overheard line's foot (px from the screen's), and a spoken row's height: `_place_heard`.
@@ -268,6 +271,8 @@ func _on_spoke(speaker: Node, text: String) -> void:
 	# off: his lines in town were never shown).
 	var at := FolkDayBook._body_at(speaker as HumanBody) if speaker is HumanBody else (speaker as Node3D).global_position if speaker is Node3D else Vector3.INF
 	if at != Vector3.INF and at.distance_to(player.global_position) < (70.0 if _gives_up(speaker) else 45.0):
+		if Speech.passing and not _gives_up(speaker) and not _reads(speaker, at):
+			return
 		var who := _name_of(speaker) if speaker is HumanBody else "Someone"
 		# Up as long as he takes to say it (his mouth, FaceSpeech), and a moment more. A man giving up is
 		# kept up over the fight's barks (#1953: "I quit! Don't shoot!" went under three shouts and he
@@ -275,6 +280,37 @@ func _on_spoke(speaker: Node, text: String) -> void:
 		_talk_keep_s = Speech.passing_keep_s if Speech.passing else INF
 		_show("%s: \"%s\"" % [who, text], FaceSpeech.read_seconds(text), false, pin_next_talk or _gives_up(speaker), true)  # (#1845)
 		_talk_keep_s = INF
+
+
+## How far the town's talk is read, and its shouts (m); what a wall between leaves of it (#2230: the card table's
+## talk was printed on the screen at the jail and the hotel, 25 to 45 m off and indoors).
+const TALK_M := 16.0
+const SHOUT_M := 45.0
+const WALL_SHARE := 0.35
+## Talk that isn't yours (nobody said it to you, and he's not at your elbow, `NEAR_M`) is shown only with fewer rows
+## than this up, and waits for none: three to five lines at once were up for under a second each (#2230).
+const TALK_ROWS := 2
+const NEAR_M := 2.2
+
+
+## Is the line in the air (Speech's) one to print: heard from here, and yours or with room for it? A scene's always.
+func _reads(speaker: Node, at: Vector3) -> bool:
+	var tier := Speech.passing_tier
+	if tier == Speech.Tier.SCENE:
+		return true
+	var ear := player.camera.global_position if player.camera != null else player.global_position + Vector3.UP * 1.6
+	var d := at.distance_to(player.global_position)
+	var far := SHOUT_M if tier == Speech.Tier.VIOLENCE else TALK_M
+	if d > far * WALL_SHARE:
+		if d > far:
+			return false
+		# (The ray only on the physics frame, where the folk's lines go out; else as if nothing's between.)
+		if Engine.is_in_physics_frame() and not Sight.clear(player, ear, at + Vector3.UP * 1.6):
+			return false
+	if tier >= Speech.Tier.PLAYER or d <= NEAR_M or Speech.passing_to == player \
+			or Speech.passing_key.begins_with("card.") and player.seat != null and player.seat.seated():
+		return true
+	return _lines.size() + _waiting.size() + (1 if _heard_time > 0.0 else 0) < TALK_ROWS
 
 
 ## He's given himself up and isn't taken yet (his words then matter more than the fight's).
@@ -299,16 +335,22 @@ func _on_overheard(speaker: Node, text: String, info: Dictionary) -> void:
 	if c < float(Overheard.DIALS.min_clarity):
 		return
 	var ex := String(info.get("exchange", ""))
-	if _heard_time > 0.0 and ex != _heard_ex and c < _heard_clarity:
-		return  # the nearer talk stays up
+	if _heard_time > 0.0 and ex != _heard_ex and (c < _heard_clarity or _heard_up < _heard_floor):
+		return  # the nearer talk stays up, and any till it could be read (#2230)
+	if _heard_time <= 0.0 and _lines.size() >= TALK_ROWS:
+		return  # (the screen's full of talk: heard, not printed)
 	var full := float(Overheard.DIALS.full_at)
 	var shown := Overheard.garbled(text, c, full, hash(text))
+	if shown.replace("…", "").strip_edges() == "":
+		return  # (not a word of it made out: a murmur, and nothing to read, #2230)
 	var who := String((speaker as HumanBody).person_id).capitalize() if speaker is HumanBody and c >= 0.5 else "Someone"
 	_heard.text = "%s: \"%s\"" % [who, shown]
 	_heard.modulate.a = lerpf(0.4, 0.92, clampf(c / full, 0.0, 1.0))
 	_heard_time = FaceSpeech.subtitle_seconds(text)
 	_heard_clarity = c
 	_heard_ex = ex
+	_heard_up = 0.0
+	_heard_floor = floor_s(shown)
 	last_heard = [String(speaker.get("person_id")) if speaker.get("person_id") != null else "", shown, c]
 
 
@@ -1309,11 +1351,16 @@ func _law_cue(delta: float) -> void:
 		else:
 			say(BIND_LINE % _name_of(h), 4.0, false, true)
 		return
-	if Cues.told("law"):
+	if Cues.told("law") and Cues.told("word"):
 		return
 	for n: Node in get_tree().get_nodes_in_group(&"shout_takers"):
 		var vf := n as ValleyFolk
 		if vf == null or vf.law == null:
+			continue
+		if not Cues.told("word") and vf.happen != null and vf.happen.trouble.could_part(player):
+			Cues.tell(player, "word", "text", _day_cycle as DayCycle)
+			return
+		if Cues.told("law"):
 			continue
 		if (vf.drunk != null and vf.drunk.shout_for(player) == &"lead") or vf.law.drunk_in_front(player) != null:
 			Cues.tell(player, "law", "drunk", _day_cycle as DayCycle)
@@ -1499,6 +1546,7 @@ func _physics_step(delta: float) -> void:
 			_hint.text = ""
 	if _heard_time > 0.0:
 		_heard_time -= delta
+		_heard_up += delta
 		if _heard_time <= 0.0:
 			_heard.text = ""
 			_heard_clarity = 0.0

@@ -548,11 +548,11 @@
      "delivery": "",
      "words": [
       {
-       "text": "There's a man down by {where}.",
+       "text": "A man's gone down {at}.",
        "status": "built"
       },
       {
-       "text": "A man went down by {where}. I never saw what took him.",
+       "text": "A man went down {at}. I never saw what took him.",
        "status": "new"
       }
      ],
@@ -2659,6 +2659,9 @@
      },
      "condition": "",
      "delivery": "",
+     "needs": {
+      "shots": 300
+     },
      "words": [
       {
        "text": "Damn fool, firing off like that.",
@@ -4386,7 +4389,43 @@
       }
      ],
      "added": "2026-11-26 (#1292)",
-     "takes": []
+     "takes": [],
+     "needs": {
+      "fact": {
+       "nolaw.deputy": false
+      }
+     }
+    },
+    {
+     "id": "bar.round.deputy",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2230): a round stood by Harlan with the badge on: he's no stranger here.",
+     "when": "said every time",
+     "condition": "",
+     "delivery": "Loud, for the room.",
+     "tag": "proud",
+     "strength": 0.6,
+     "words": [
+      {
+       "text": "The deputy's buying! Step up, gents.",
+       "status": "new"
+      },
+      {
+       "text": "Round for the house, on the law. Glasses up.",
+       "status": "new"
+      },
+      {
+       "text": "Drinks on the deputy. Don't all rush.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2230)",
+     "takes": [],
+     "needs": {
+      "fact": {
+       "nolaw.deputy": true
+      }
+     }
     },
     {
      "id": "bar.round.thanks",
@@ -26925,7 +26964,7 @@
      "delivery": "Leaning in, too friendly.",
      "words": [
       {
-       "text": "Evening, darlin'. Let me buy you one.",
+       "text": "Evening, miss. Let me buy you one.",
        "status": "new"
       },
       {
@@ -26946,6 +26985,70 @@
        "within": 5
       }
      }
+    },
+    {
+     "id": "happen.pester.0.by.loudmouth",
+     "speaker": "loudmouth",
+     "trigger": "PROPOSED (#2230): his own way of saying `happen.pester.0`.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Leaning in, too friendly.",
+     "words": [
+      {
+       "text": "Evening, darlin'. Let me buy you one.",
+       "status": "new"
+      },
+      {
+       "text": "Sit with me a while. I'm good company.",
+       "status": "new"
+      },
+      {
+       "text": "Now don't walk off. I only want to talk.",
+       "status": "new"
+      }
+     ],
+     "takes": [],
+     "needs": {
+      "happening": "pester",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 5
+      }
+     },
+     "added": "2026-12-24 (#2230)"
+    },
+    {
+     "id": "happen.pester.0.by.night_miner",
+     "speaker": "night_miner",
+     "trigger": "PROPOSED (#2230): his own way of saying `happen.pester.0`.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Leaning in, too friendly.",
+     "words": [
+      {
+       "text": "Evening, my lover. Will 'ee take a drop with me?",
+       "status": "new"
+      },
+      {
+       "text": "Sit down along o' me a minute. I've money in my pocket.",
+       "status": "new"
+      },
+      {
+       "text": "Don't 'ee run off. I only want a bit o' talk.",
+       "status": "new"
+      }
+     ],
+     "takes": [],
+     "needs": {
+      "happening": "pester",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 5
+      }
+     },
+     "added": "2026-12-24 (#2230)"
     },
     {
      "id": "happen.pester.1",
@@ -26982,6 +27085,38 @@
      }
     },
     {
+     "id": "happen.pester.1.by.night_miner",
+     "speaker": "night_miner",
+     "trigger": "PROPOSED (#2230): his own way of saying `happen.pester.1`.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Pushier; the room hears.",
+     "words": [
+      {
+       "text": "I did ask 'ee civil. Sit down.",
+       "status": "new"
+      },
+      {
+       "text": "Too proud to drink with a miner, are 'ee?",
+       "status": "new"
+      },
+      {
+       "text": "Don't 'ee turn your back on me, maid.",
+       "status": "new"
+      }
+     ],
+     "takes": [],
+     "needs": {
+      "happening": "pester",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 5
+      }
+     },
+     "added": "2026-12-24 (#2230)"
+    },
+    {
      "id": "happen.pester.2",
      "speaker": "townsman",
      "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. Pestering, stage 2 (ugly: about to lay hands on her).",
@@ -27014,6 +27149,38 @@
        "within": 5
       }
      }
+    },
+    {
+     "id": "happen.pester.2.by.night_miner",
+     "speaker": "night_miner",
+     "trigger": "PROPOSED (#2230): his own way of saying `happen.pester.2`.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Ugly, close.",
+     "words": [
+      {
+       "text": "Where are 'ee off to now? Stand still.",
+       "status": "new"
+      },
+      {
+       "text": "I've had six nights in the dark for this. You'll sit with me.",
+       "status": "new"
+      },
+      {
+       "text": "Hold still, will 'ee!",
+       "status": "new"
+      }
+     ],
+     "takes": [],
+     "needs": {
+      "happening": "pester",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 5
+      }
+     },
+     "added": "2026-12-24 (#2230)"
     },
     {
      "id": "happen.pester.her.0",
@@ -27277,6 +27444,26 @@
       }
      ],
      "takes": []
+    },
+    {
+     "id": "happen.pester.off.by.night_miner",
+     "speaker": "night_miner",
+     "trigger": "PROPOSED (#2230): his own way of saying `happen.pester.off`.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Sullen.",
+     "words": [
+      {
+       "text": "All right. All right. I meant no harm by it.",
+       "status": "new"
+      },
+      {
+       "text": "I'll leave 'ee be, then.",
+       "status": "new"
+      }
+     ],
+     "takes": [],
+     "added": "2026-12-24 (#2230)"
     },
     {
      "id": "happen.pester.shove",

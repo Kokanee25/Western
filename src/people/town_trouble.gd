@@ -226,6 +226,7 @@ func pester_step(h: Dictionary, delta: float, harlan: Node3D) -> void:
 			and hp._say(StringName(h.w), "happen.pester.her.ask", StringName(h.a), {}, false, harlan) != "":
 		h["asked"] = true
 		hp.log.append(["asked", "pester", String(h.w)])
+		tell_keys(h, harlan)
 	# (told and stayed: he keeps at her, slower: `word.stay_rise`)
 	h.heat = float(h.heat) + delta / _n(_pd(), "rise_s", 60.0) * (_n(_wd(), "stay_rise", 0.5) if bool(h.stayed) else 1.0)
 	if float(h.heat) >= 1.0:
@@ -425,6 +426,7 @@ func stay_step(h: Dictionary, delta: float, harlan: Node3D) -> void:
 		h.asked = true
 		h.say_t = 0.0
 		hp.log.append(["asked", "stay", String(b)])
+		tell_keys(h, harlan)
 	h.heat = float(h.heat) + delta / _n(_sd(), "rise_s", 75.0) * (_n(_sd(), "agreed_rise", 0.5) if String(h.answer) == "yes" else 1.0) \
 			* (_n(_wd(), "stay_rise", 0.5) if bool(h.stayed) else 1.0)
 	if float(h.heat) >= 1.0:
@@ -696,7 +698,8 @@ func _harlan_answers(h: Dictionary, men: Array, dd: Dictionary, delta: float, ha
 	if harlan is Player and dist <= _n(dd, "shake_m", 6.0):
 		var pl := harlan as Player
 		var g: StringName = (h.gesture as HeadGesture).feed(rad_to_deg(pl.rotation.y), pl.get_pitch_degrees(), delta)
-		if g == &"shake":
+		# (At them, not a look about the room with your back half to it: she thanked a man 5 m off for it, #2230.)
+		if g == &"shake" and men.any(func(m: HumanBody) -> bool: return TownLaw.faced(pl, m, _n(dd, "shake_m", 6.0) + 1.0, 40.0)):
 			return "shake"
 		if g == &"nod":
 			h.heat = float(h.heat) + _n(dd, "nod_heat", 0.2)
@@ -784,6 +787,28 @@ func options(p: Node3D) -> Array:
 		"fight":
 			return ["break_it_up", "enough"] if h.get("phase") == "fists" else ["break_it_up", "easy"]
 	return ["break_it_up", "easy"]
+
+
+## What answers an asking, on the screen as he's asked (#2230: "Tell him to pay." and "See him out for me?", and no key
+## anyone could find for either): T and the word it'd say; the house's asking takes a nod or a shake as well.
+func tell_keys(h: Dictionary, harlan: Node3D) -> void:
+	var p := harlan as Player
+	if p == null:
+		return
+	var keys: Dictionary = _wd().get("keys", {})
+	var said := String((((_wd().get("lines", {}) as Dictionary).get(options(p)[0], {})) as Dictionary).get("text", ""))
+	var text := String(keys.get(String(h.kind), keys.get("any", ""))).replace("{word}", said)
+	hp.log.append(["keys", String(h.kind), text])
+	if text != "" and p.wounds != null:
+		p.wounds.say(text, Cues.read_s(text), false, true)
+
+
+## A quarrel, a pestering or a man who won't go that he could part: him in reach of a word and looking at one of them.
+func could_part(p: Player) -> bool:
+	var h := near(p)
+	if h.is_empty() or not StoryState.has_fact("nolaw.deputy"):
+		return false
+	return [h.a, h.get("b", h.a)].any(func(id: Variant) -> bool: return TownLaw.faced(p, folk.folk_man(StringName(id)), _n(_wd(), "word_m", 8.0)))
 
 
 ## The man in `h` the word is to: the nearest of its men (never the woman).

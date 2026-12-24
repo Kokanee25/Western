@@ -73,6 +73,18 @@ func _moves(nature: Dictionary, share: float, to_call: int, pot: int, n := 400) 
 	return out
 
 
+## The first hand isn't the same one every fresh game (#2230: Earl's eights and fours, each evening).
+func test_another_run_of_the_town_deals_another_first_hand() -> void:
+	var first := func(run: int) -> Array:
+		var g := CardGame.new()
+		FolkRoster.seed_cards(g, {"cards_seed": 766}, run)
+		var d: Array = Poker.deck(g.rng).slice(0, 10)
+		g.free()
+		return d
+	check(first.call(861254) != first.call(757651), "two runs, two hands")
+	check_eq(first.call(5), first.call(5), "one run, one hand: a replay's the same")
+
+
 func test_the_men_bet_by_their_hands_and_natures() -> void:
 	var data: Dictionary = CardGame.data_file()
 	var nat: Dictionary = data.natures
