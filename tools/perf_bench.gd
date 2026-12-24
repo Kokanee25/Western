@@ -767,7 +767,7 @@ func _budget(m: Dictionary) -> Dictionary:
 
 
 ## The people and "else" (with the engine's) rows held where #2145 left them: the least of a few windows (`first` and
-## GATE_WINDOWS - 1 more), as the workspace's core would read them (`FrameBudget.machine_scale`).
+## GATE_WINDOWS - 1 more), by this machine's speed (`FrameBudget.gate_scale`). The nightly takes the least of two runners.
 func _gate(first: Dictionary) -> Dictionary:
 	var fb = load("res://config/frame_budget.tres")
 	var least := {}
@@ -777,7 +777,12 @@ func _gate(first: Dictionary) -> Dictionary:
 			b = await _budget(await _measure(int(seconds * 60.0)))
 		for p in fb.saloon_night_gate:
 			least[p] = minf(float(least.get(p, INF)), float(b[p]))
-	var k: float = fb.machine_scale() / fb.clock_scale
+	# This machine's speed by the rays probe, from where the bench stands in the room (#2228: the script probe
+	# called a fast runner 1.9x a slow one whose people row was 1.25x, and the gate followed the runner).
+	var who := root.get_tree().get_first_node_in_group(&"player") as Node3D
+	var rays := FrameBudget.probe_rays_us(who.get_world_3d().direct_space_state, who.global_position + Vector3.UP) if who != null else -1.0
+	var k: float = fb.gate_scale(rays)
+	print("   gate probes: rays %.0f us (1.0 at %.0f), script %.0f us" % [rays, fb.rays_ref_us, FrameBudget.probe_us()])
 	var out := {}
 	for p in fb.saloon_night_gate:
 		var most: float = fb.saloon_night_gate[p]
