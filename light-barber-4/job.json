@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-24T19:47:36+00:00",
+ "month_spend_before": 30.927765142657336,
+ "month_cap": 44.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "552",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/51651534209",
+ "branch": "claude/art-light-barber",
+ "request": "requests/render/light-barber-4.txt",
+ "sha": "f5b60f90036fb30fe0c17bdc602d08954216845d",
+ "published": "2026-12-24T19:47:41+00:00"
+}
