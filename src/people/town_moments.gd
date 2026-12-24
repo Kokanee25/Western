@@ -17,9 +17,9 @@ const SEEN_M := 14.0
 const SAID_M := 22.0
 ## How long a moment waits for its answer (s), by kind; the rest `WAIT_S`.
 const WAIT_S := 7.0
-const WAIT := {"street": 40.0, "knock": 14.0, "passed": 5.0, "shot": 9.0, "laid_out": 10.0}
+const WAIT := {"street": 40.0, "knock": 14.0, "passed": 5.0, "met": 4.0, "shot": 9.0, "laid_out": 10.0}
 ## The same kind over the same man within this long (s) is the same moment (a jab, a jab, a haymaker).
-const SAME_S := {"struck": 8.0, "shot": 12.0, "gun_aimed": 12.0, "gun_drawn": 5.0, "shoved": 4.0, "passed": 150.0, "drink": 1.0}
+const SAME_S := {"struck": 8.0, "shot": 12.0, "gun_aimed": 12.0, "gun_drawn": 5.0, "shoved": 4.0, "passed": 150.0, "met": 150.0, "drink": 1.0}
 ## What a line's key begins with for it to be about a moment of that family; "" is any key.
 const ABOUT := {
 	"blow": ["civ.", "react.", "fetch.", "manners.fists", "manners.barred", "happen.", "drunk.steady", "silence.", "outlaw."],
@@ -349,14 +349,18 @@ func _you(p: Player, now: float) -> void:
 	# A man passed close by out of doors: which part of the day it was.
 	for id: StringName in vf.people:
 		var man := vf.folk_man(id)
-		if man == null or vf.state.get(id) != &"in" or not man.physiology.is_conscious() or _indoors(man.global_position):
+		if man == null or not man.physiology.is_conscious() or _indoors(man.global_position):
+			continue
+		# (On his way somewhere is a kind of its own, `met`: the town's `pass` talk is only from a man who's got there.)
+		var going: bool = vf.state.get(id) == &"going"
+		if not going and vf.state.get(id) != &"in":
 			continue
 		var d := man.global_position.distance_to(at)
 		if d > 9.0:
 			_passed.erase(id)
 		elif d < 4.0 and not _passed.has(id):
 			_passed[id] = true
-			note("passed", "you", String(TownNews.HARLAN), String(id), man.global_position, part_of(vf.hour(), vf.town_day()), false)
+			note("met" if going else "passed", "you", String(TownNews.HARLAN), String(id), man.global_position, part_of(vf.hour(), vf.town_day()), false)
 
 
 ## The part of the day a man's passed in: Sunday's its own.

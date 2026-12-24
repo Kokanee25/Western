@@ -803,7 +803,8 @@ func _glass_step(p: Node3D, dt: float) -> void:
 	var g: Dictionary = d.get("glass", {})
 	var id := &"barkeep"
 	var day := folk.town_day()
-	if _glass_day == day or not ins.has(id) or not you_in or folk.regard == null or folk.regard.band(id) != &"warm":
+	if _glass_day == day or not ins.has(id) or not you_in or folk.regard == null or folk.regard.band(id) != &"warm" \
+			or folk.manners != null and folk.manners.no_favours():
 		_by_bar = 0.0
 		return
 	var man := folk.folk_man(id)

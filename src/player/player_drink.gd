@@ -200,7 +200,7 @@ func _e_input(delta: float) -> void:
 	elif _e_t >= 0.0 and Input.is_action_pressed(&"interact"):
 		var was := _e_t
 		_e_t += delta
-		if _e_for == &"bar":
+		if _e_for == &"bar" and _tap_kind() == &"whiskey":
 			for k: Array in [[_n("hold_beer_s", 0.45), "a beer"], [_n("hold_bottle_s", 1.3), "the bottle"]]:
 				if was < float(k[0]) and _e_t >= float(k[0]):
 					_say("E: %s (%s)" % [k[1], PlayerPurse.money(_price(&"beer" if k[1] == "a beer" else &"bottle"))], 1.0)
@@ -220,7 +220,16 @@ func _e_input(delta: float) -> void:
 				if v != null:
 					take(v)
 			&"bar":
-				order(&"bottle" if held >= _n("hold_bottle_s", 1.3) else (&"beer" if held >= _n("hold_beer_s", 0.45) else &"whiskey"))
+				if _tap_kind() != &"whiskey":
+					order(_tap_kind())  # (paying what you owe him: however long it's held)
+				else:
+					order(&"bottle" if held >= _n("hold_bottle_s", 1.3) else (&"beer" if held >= _n("hold_beer_s", 0.45) else &"whiskey"))
+
+
+## What a tap of E asks this barkeep for: a whiskey, or to pay what you owe him when that's all he'll hear (#2231).
+func _tap_kind() -> StringName:
+	var b := bar_here()
+	return b.call(&"tap_kind") if b != null and b.has_method(&"tap_kind") else &"whiskey"
 
 
 func _price(kind: StringName) -> int:
@@ -244,7 +253,7 @@ func order(kind: StringName) -> Dictionary:
 func _tell_bar() -> void:
 	var here := not holding() and bar_here() != null and player.input_enabled
 	if here and not _told_bar:
-		_say("E: a whiskey (%s) · hold E: beer, the bottle · G: a round" % PlayerPurse.money(_price(&"whiskey")), 3.0)
+		_say(bar_here().call(&"offer"), 3.0)
 	_told_bar = here
 
 

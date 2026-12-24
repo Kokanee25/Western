@@ -576,7 +576,7 @@
   `kick`, `kick_down`; never a shove) is the barkeep's row unless that man struck him first (`_fights`: who began,
   one fight till `fight_s` quiet). `fists`: warned (the answer's own `say_s`, a beat after the brawl's shout), the
   second time told out; `fists_more` (`out_blows` landed in a fight you started) and `fists_down` (the man down within
-  `down_s`): told out at once. Told out is the answer's `bar`: `TownManners.barred()` till the town's day turns
+  `down_s`): told out at once. Told out is the answer's `bar`: `TownManners.barred()`, that town day or its `barred_days`
   (saved in `held`), BarService's refusal `barred`, the lines' need `barred` (a Speech source), and the act
   `put_out`: the barkeep comes round to clear floor a pace from you (`_stand_by`: behind you as the door lies, else
   the room's side), a word, then shoves you along the town's ways to the place `saloon` (`_door_dir`, your own body
@@ -584,6 +584,15 @@
   (`PlayerGiveWay.make_way`); the room's trouble doesn't stop it, fear past `out_fear` does. A fist is the room's trouble too (`room.trouble.deeds`), and `SaloonRoom.hushed(at)` keeps
   overheard talk, the day's news to you and a new happening (`happen.quiet_s`) out of a room with a fight in it.
   No news of it yet (`BAR_NEWS` is TownNews's, waiting on #2182).
+  **Barred for days** (#2231): a man laid out (`fists_down`) is `barred_days` town days, that day the first; `until` in
+  `held`, saved; `barred_till()` the longest of them. The lines `manners.barred.days.*` name the weekday he'll serve you
+  (`barred_slots`; the need `barred: "days"`, more than today of it; `barred_line` picks between them and tonight's). From
+  the next day (`may_shorten`): told so as he sees you in, `barred_stay_s` to be at the bar, then put out as before (a
+  story's scene in the room is let be); at the bar a round for the men there (G, none of it yours) or what you owe for damage
+  (E, `BarService.tap_kind`) takes `barred_off` days off, he lets you stand there that day, and the last of it lets you back
+  in. The screen's words at the bar are `BarService.offer()`. The barkeep's lines that offer you a drink need `barred: false`.
+  Tests `test_manners.gd`, `test_manners_valley.gd`. The ban is this house's alone; no other saloon has a barkeep yet
+  (the Railroad Saloon is off its lot: `spec_waits` in valley.json).
   **What the house owes you** (#2230): `fists_down` (a man out cold too) goes through `_owe`: answered at once if the
   barkeep sees it, else kept (`_owes`, this day only, not saved) and answered as soon as he's back and sees you there
   (`_look_owed`; past `late_s` by the row's `late` answer). He doesn't run for the doctor first (`answers_first`, asked by
@@ -654,7 +663,7 @@ dead, or a town day turned since he was taken); Burial's mourners likewise. Folk
 `TownMoments` (`ValleyFolk.moments`) writes down what people see happen and whether a line met it within a few seconds:
 a man struck, laid out, still down, come round, dead; a gun drawn, kept out (20 s), put up, fired; a knock; the law's
 verbs; the doctor's trail; quarrels, asks, thefts and wages (off `TownHappenings.log`, `TownMoney.log`); drinks; the card
-table; you in at the saloon's door, or by a man in the street. Each: `kind`, `sub`, who did it, to whom, where, the hour, who saw it, the line
+table; you in at the saloon's door, or by a man in the street (`passed`; `met` if he's on his way somewhere). Each: `kind`, `sub`, who did it, to whom, where, the hour, who saw it, the line
 that answered it (by its key's family, `ABOUT`: talk of other things is counted `other`). Bridge `lr_silences`
 (`table`, `all`, a kind; `off`: the town without the next part). `TownSilences` answers one still unanswered `after` s on
 (only the kinds in the data): the nearest who saw it with a line that fits (`TownBarks.pick`, `on` `silence.<kind>`, `if`.`saw`
