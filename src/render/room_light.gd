@@ -1680,6 +1680,12 @@ func _add_opening(r: Room, wall: StringName, rect: Rect2, kind: StringName, fram
 	return o
 
 
+## Where an opening's rays are cast from: the room's side of it, a hand in from the wall's boards (its spot
+## may stand inside the wall's depth: `day_window_inside`).
+func _eye(r: Room, o: Dictionary) -> Vector3:
+	return r.building.global_transform * (o.eye as Vector3) if o.has("eye") else (o.spot as SpotLight3D).global_position
+
+
 ## An opening's spot just inside it: under its head, 38 degrees down (the old rooms': the wall and
 ## floor by it), or, in a daylight room, partway up the window and nearly level, across the room.
 func _place_opening(r: Room, o: Dictionary) -> void:
@@ -1692,7 +1698,11 @@ func _place_opening(r: Room, o: Dictionary) -> void:
 	var up := rect.position.y + rect.size.y * tn.day_window_height if day else rect.end.y - 0.1
 	var tilt := deg_to_rad(tn.day_window_tilt if day else tn.opening_night_tilt if night else 38.0)
 	var inward: Vector3 = w.inward
-	var at: Vector3 = (w.origin as Vector3) + (w.along as Vector3) * rect.get_center().x + Vector3.UP * up + inward * (FalseFrontBuilding.STUD_D + 0.05)
+	var on: Vector3 = (w.origin as Vector3) + (w.along as Vector3) * rect.get_center().x + Vector3.UP * up
+	# By day behind the faces of its own sashes, door and wall (`day_window_inside`): a window lights the room, not
+	# itself. Its rays (the far wall, the floor, its bounce) are still cast from the room's side of it (`eye`).
+	var at := on + inward * (FalseFrontBuilding.STUD_D + (tn.day_window_inside if day else 0.05))
+	o["eye"] = on + inward * (FalseFrontBuilding.STUD_D + 0.05)
 	var dir := (inward * cos(tilt) + Vector3.DOWN * sin(tilt)).normalized()
 	s.transform = Transform3D(Basis.looking_at(dir, Vector3.UP), at)
 	o["shaped"] = false
@@ -2025,7 +2035,7 @@ func _day_bounce(r: Room, o: Dictionary, space: PhysicsDirectSpaceState3D, level
 	if tn.day_bounce_gain <= 0.0 or not o.has("reach"):
 		return out
 	var s := o.spot as SpotLight3D
-	var from := s.global_position
+	var from := _eye(r, o)
 	var reach: float = o.reach
 	var aim := -s.global_basis.z
 	var depth := from.distance_to(far.position) if not far.is_empty() else reach
@@ -2153,15 +2163,16 @@ func _daylight_step(r: Room, l: Vector3) -> void:
 		var level := -s.global_basis.z
 		level.y = 0.0
 		level = level.normalized()
-		var look := _far_wall(space, o, s.global_position, level)
+		var eye := _eye(r, o)
+		var look := _far_wall(space, o, eye, level)
 		var hit: Dictionary = look.hit
 		var d: float = look.depth if not hit.is_empty() else tn.day_window_reach_max
 		o["reach"] = clampf(d * tn.day_window_reach_over, tn.day_window_reach_min, tn.day_window_reach_max)
 		if tn.day_window_aim > 0.0:
 			# At the floor partway across: its height under the spot over that distance.
-			var down := _floor_under(space, s.global_position)
+			var down := _floor_under(space, eye)
 			if not down.is_empty():
-				var h: float = s.global_position.y - (down.position as Vector3).y
+				var h: float = eye.y - (down.position as Vector3).y
 				var tilt := clampf(rad_to_deg(atan2(h, d * tn.day_window_aim)), tn.day_window_tilt_min, tn.day_window_tilt_max)
 				var dir := level * cos(deg_to_rad(tilt)) + Vector3.DOWN * sin(deg_to_rad(tilt))
 				s.global_basis = Basis.looking_at(dir, Vector3.UP)
