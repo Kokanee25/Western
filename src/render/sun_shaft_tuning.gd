@@ -8,6 +8,12 @@ extends Resource
 ## 0.35 (#2132, the look audit's blind critic: saloon B's afternoon shafts "grey-white smoky ... over the whole left
 ## third", the bible's "never grey or white shafts"; was 0.55): thinner, so the tone curve leaves them gold.
 @export var shaft_gain := 0.35
+## What the dust takes of that with the sun low (`SunShafts.low_sun`: all of it with the sun over ~37 degrees, this
+## with it on the horizon; the moon's keeps its own). A low sun's beams lie nearly flat across a whole room, so the
+## eye looks through all of them at once: #2163's critic at 17:36 in saloon B, "a pink-gold haze over the left and
+## middle of the room, not only where the beams cross; the black stove goes milky and nothing is dark". The sun's
+## patches on the floor and walls are the sun's own and keep their strength.
+@export var low_sun_gain := 0.5
 ## The moon's shafts and motes by night (#1831), x its light's energy as the sun's are: 1 as the sun's,
 ## 0 none (the sun alone). 4 (#1831, GPU moon-shafts-2c): at 1 a moonlit room's dust doesn't show at all
 ## (the moon is ~1/50 of the sun and the night's exposure is the lamps'); 4 reads as faint cool beams

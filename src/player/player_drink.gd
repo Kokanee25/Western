@@ -72,14 +72,16 @@ func bar_here() -> Node:
 
 
 ## A glass or bottle served to you (meta `served_to`), standing or knocked over, within `reach` and near the
-## middle of your view: the one E would pick up.
+## middle of your view: the one E would pick up. One with a drink in it before an empty; none he's still
+## pouring, nor an empty while he pours yours (#2230: a beer paid for, and E took up the empty whiskey glass, twice).
 func vessel_here() -> GlassProp:
 	if player == null or not player.is_inside_tree() or holding():
 		return null
 	var eye := player.camera.global_position
 	var fwd := -player.camera.global_basis.z
 	var best: GlassProp = null
-	var best_ang := _n("view_deg", 28.0)
+	var best_ang := INF
+	var pouring := false
 	for n in player.get_tree().get_nodes_in_group(&"served_glasses"):  # (BarService's: not all the valley's glass, #2145)
 		var g := n as GlassProp
 		if g == null or g.broken or g.held or not g.has_meta(&"served_to") or g.get_meta(&"served_to") != player:
@@ -87,11 +89,18 @@ func vessel_here() -> GlassProp:
 		var at := (g.body.global_position if g.loose else g.global_position) + Vector3.UP * 0.05
 		if at.distance_to(eye) > _n("reach", 1.1) + 0.4 or Vector2(at.x - eye.x, at.z - eye.z).length() > _n("reach", 1.1):
 			continue
+		if g.has_meta(&"pouring"):
+			pouring = true
+			continue
 		var ang := rad_to_deg(fwd.angle_to(at - eye))
+		if ang >= _n("view_deg", 28.0):
+			continue
+		if g.litres_in() <= 0.001:
+			ang += 360.0
 		if ang < best_ang:
 			best_ang = ang
 			best = g
-	return best
+	return null if pouring and best_ang >= 360.0 else best
 
 
 ## E is for this: a glass in hand, one of yours to pick up, or a barkeep to ask.

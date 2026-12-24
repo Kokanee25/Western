@@ -33,7 +33,8 @@ const VIEWS := [
 	["street_morning", 7.0, "general_store", Vector3(26.0, 1.7, -11.0), Vector3(-40.0, 3.0, -8.0), 62.0, ""],
 	# Saloon B (the building lab's saloon_b views): its front at dusk, the bar room by lamp.
 	["saloon_front_dusk", 19.0, "saloon", Vector3(9.4, 2.4, -19.0), Vector3(9.4, 4.6, 0.0), 58.0, "", "saloon,30"],
-	["saloon_night", 21.5, "saloon", Vector3(1.2, 2.65, 12.3), Vector3(8.34, 2.4, 3.5), 72.0, "", "saloon,30"],
+	# (#2163: from behind the bar's near end, z 9.9; at 12.3 the camera stood inside the stage main added in #1917.)
+	["saloon_night", 21.5, "saloon", Vector3(1.2, 2.65, 9.9), Vector3(8.34, 2.4, 3.5), 72.0, "", "saloon,30"],
 	# The general store (the store lab's views): its front at noon, the shop by day and by lamp.
 	["store_front_noon", 12.0, "general_store", Vector3(8.4, 1.75, -17.0), Vector3(8.4, 5.2, 0.0), 52.0, ""],
 	["inside_store_afternoon", 16.0, "general_store", Vector3(8.4, 2.75, 1.0), Vector3(8.4, 2.6, 10.0), 72.0, ""],
@@ -55,7 +56,7 @@ const VIEWS := [
 	# A man close: in Main Street before saloon B at golden hour (the sun behind you), and in its
 	# bar room by lamp at night.
 	["close_man_golden", 17.6, "saloon", Vector3(16.0, 1.65, -13.0), Vector3(8.0, 1.6, -7.0), 34.0, "man", "saloon,30"],
-	["close_man_night", 21.5, "saloon", Vector3(1.2, 2.6, 12.3), Vector3(8.34, 2.55, 3.5), 34.0, "man", "saloon,30"],
+	["close_man_night", 21.5, "saloon", Vector3(1.2, 2.6, 9.9), Vector3(8.34, 2.55, 3.5), 34.0, "man", "saloon,30"],
 ]
 
 ## --man-dist=M: the man views' man this far along the view's line (m).

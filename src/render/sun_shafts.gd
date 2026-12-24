@@ -74,6 +74,8 @@ var _looks := 0
 var _shown := false
 var _moon := false
 var _light := Vector3.ZERO
+## The dust's share of its gain this frame (`low_sun`): less with the sun low, 1 under the moon.
+var _low := 1.0
 var _way := Vector3.DOWN
 
 
@@ -207,6 +209,7 @@ func _process(delta: float) -> void:
 		var c := sun.light_color.srgb_to_linear() * sun.light_energy * (tn.moon_gain if _moon else 1.0)
 		_light = Vector3(c.r, c.g, c.b)
 		_way = -sun.global_basis.z
+		_low = 1.0 if _moon else low_sun(tn, -_way.y)
 	for h: House in _near:
 		if not is_instance_valid(h.building):
 			continue
@@ -218,6 +221,12 @@ func _process(delta: float) -> void:
 		_draw(h, delta)
 		_draw_holes(h)
 	Prof.stop(&"sun_shafts", t)
+
+
+## The dust's share of its gain by the sun's height (`height`: the y of the way to the sun; SunShaftTuning.low_sun_gain,
+## #2163): 1 with the sun high, the dial with it on the horizon (DayCycle's own low-sun curve, as RoomLight.sky_level).
+static func low_sun(tn: SunShaftTuning, height: float) -> float:
+	return lerpf(1.0, tn.low_sun_gain, 1.0 - smoothstep(0.1, 0.6, height))
 
 
 ## Which buildings are near enough for shafts (#2169: once the camera has moved far enough for one to come or go,
@@ -1178,7 +1187,7 @@ func _draw(h: House, delta: float) -> void:
 	if h.dials_in > 0.0:
 		return
 	h.dials_in = DIALS_S
-	m.set_shader_parameter(&"gain", tn.shaft_gain * h.dust)
+	m.set_shader_parameter(&"gain", tn.shaft_gain * h.dust * _low)
 	m.set_shader_parameter(&"phase_g", tn.phase_g)
 	m.set_shader_parameter(&"phase_share", tn.phase_share)
 	m.set_shader_parameter(&"edge_soft", tn.edge_soft)
@@ -1191,7 +1200,7 @@ func _draw(h: House, delta: float) -> void:
 	m.set_shader_parameter(&"steps", float(tn.steps if Settings.sun_dust == &"full" else tn.low_steps))
 	if is_instance_valid(h.motes):
 		var mm := h.mote_material
-		mm.set_shader_parameter(&"gain", tn.mote_gain)
+		mm.set_shader_parameter(&"gain", tn.mote_gain * _low)
 		mm.set_shader_parameter(&"lamp_share", tn.mote_lamp)
 		mm.set_shader_parameter(&"phase_g", tn.phase_g)
 		mm.set_shader_parameter(&"phase_share", tn.phase_share)

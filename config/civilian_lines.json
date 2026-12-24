@@ -8,7 +8,7 @@
 		"hat": ["My hat! Lord, my hat!", "He shot my hat clean off!"],
 		"relief": ["...They gone?", "Lord. Lord, lord.", "Is it over?", "Anybody hurt?", "I'm too old for this.", "Somebody tell me that's the end of it.", "My heart's going like a hammer.", "Who was it? Anybody see?", "Well. That's my supper ruined.", "Damn fool, whoever it was."],
 		"relief_you": ["You done? Lord.", {"text": "Put that thing away, mister. Please.", "needs": {"player": {"gun_out": true}}}, "What'd you go and do that for?", {"text": "Easy. Easy, now. Nobody's hurt.", "needs": {"knows_down": false}}],
-		"relief_saw": ["Lord. Is he done?", "I'm too old for this.", "My heart's going like a hammer.", "Damn fool, firing off like that.", "Somebody take that iron off him.", "Is it over?", "Well. That's my supper ruined.", "Anybody hurt?"],
+		"relief_saw": ["Lord. Is he done?", "I'm too old for this.", "My heart's going like a hammer.", {"text": "Damn fool, firing off like that.", "needs": {"shots": 300}}, {"text": "Somebody take that iron off him.", "needs": {"shots": 300}}, "Is it over?", "Well. That's my supper ruined.", "Anybody hurt?"],
 		"buckets": ["Buckets! Get the buckets!", "Water! From the trough, quick!", "Bring water, damn it!"],
 		"lost": ["Let it go, she's gone!", "Too late. Let it burn.", "Nothing to be done now."],
 		"out": ["That's got it!", "It's out. Lord.", "Keep an eye on it, it'll catch again."],

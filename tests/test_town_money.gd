@@ -114,6 +114,7 @@ func test_the_man_owed_asks_the_deputy_and_pay_the_man_moves_the_money() -> void
 	check(asked.size() == 1 and StringName(String(asked[0][0])) == to, "she asks the deputy, once: %s" % [asked])
 	check(asked.is_empty() or String(asked[0][2]).contains("four dollars"), "naming the sum")
 	check_eq(hp.trouble.options(t.harlan), ["pay_up", "break_it_up"], "the word's first offer is Pay the man.")
+	check(hp.log.any(func(x: Array) -> bool: return x[0] == "keys" and String(x[2]) == "T: \"Pay the man.\""), "and you're told the key as she asks (#2230: %s)" % [hp.log.filter(func(x: Array) -> bool: return x[0] == "keys")])
 	_answers(hp, "mouths_stays")
 	check_eq(String(hp.trouble.word(t.harlan, "pay_up").get("answer", "")), "mouths_stays", "told, he mouths off and stays")
 	check_eq(hp.trouble.options(t.harlan)[0], "pay_up", "and Pay the man. is still the first offer")

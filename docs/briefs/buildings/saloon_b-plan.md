@@ -38,14 +38,14 @@ The building's own dials (its spec's `light`): `window_day` 14.0, `day_fill` 0.3
 
 | Room | Lamps (how many, energy, reach m, lit) | Doors and windows (faces, size m, sun) |
 | --- | --- | --- |
-| bar_room | 8 x 1.43, 3 m, 17-4 h; 6 x 1.72, 4.5 m, 17-4 h; 6 x 2.6, 5.25 m, 17-4 h; 2 x 1.04, 3 m, 17-4 h; 2 x 2.86, 4.5 m, 17-4 h; 1 x 3.12, 5.25 m, 17-4 h; 1 x 2.73, 4.5 m, 17-4 h | window S 2.44 x 2.4, no sun; window S 2.13 x 2.4, no sun; window S 1.83 x 2.4, no sun; window W 1.52 x 2.3, sun 13:00-19:30; window W 1.52 x 2.3, sun 13:00-19:30; window W 1.52 x 2.3, sun 13:00-19:30; door SW 1.83 x 2.89, sun 16:00-19:30 |
+| bar_room | 8 x 0.99, 3 m, 17-4 h; 6 x 1.72, 4.5 m, 17-4 h; 6 x 2.6, 5.25 m, 17-4 h; 2 x 1.04, 3 m, 17-4 h; 2 x 2.86, 4.5 m, 17-4 h; 1 x 3.12, 5.25 m, 17-4 h; 1 x 2.73, 4.5 m, 17-4 h | window S 2.44 x 2.4, no sun; window S 2.13 x 2.4, no sun; window S 1.83 x 2.4, no sun; window W 1.52 x 2.3, sun 13:00-19:30; window W 1.52 x 2.3, sun 13:00-19:30; window W 1.52 x 2.3, sun 13:00-19:30; door SW 1.83 x 2.89, sun 16:00-19:30 |
 | stair_hall | 1 x 1.04, 3 m, 17-4 h | door W 1.07 x 2.53, sun 13:00-19:30; window W 0.91 x 1.83, sun 13:00-19:30; door N 0.91 x 2.13, sun 6:30-18:30 |
 | change_room | 1 x 1.21, 3 m, 17-4 h; 1 x 1.04, 3 m, 17-4 h; 1 x 4.16, 5.25 m, 17-4 h, shadows | **none** |
 | kitchen | 1 x 3.12, 4.5 m, 5-22 h | window N 1.22 x 1.22, sun 6:30-18:30 |
 | store_room | 1 x 2.34, 4.5 m, 17-23 h | window E 0.91 x 1.22, sun 5:00-11:30; door N 1.07 x 2.13, sun 6:30-18:30 |
 | cellar | **none** | **none** |
 | dance_hall | 2 x 0.73, 3 m, 17-4 h; 2 x 2.6, 5.25 m, 17-4 h; 1 x 0.78, 3 m, 17-4 h | door S 1.22 x 2.3, no sun; door S 1.22 x 2.3, no sun; window E 1.22 x 1.83, sun 5:00-11:30; window E 1.22 x 1.83, sun 5:00-11:30 |
-| card_room | 2 x 3.12, 3 m, 17-4 h; 1 x 1.04, 3 m, 17-4 h | window S 0.91 x 1.83, no sun; door S 0.91 x 2.13, no sun; door W 0.91 x 2.13, sun 13:00-19:30; window W 0.91 x 1.83, sun 13:00-19:30 |
+| card_room | 2 x 5.2, 3.75 m, 17-4 h, shadows; 1 x 1.04, 3 m, 17-4 h | window S 0.91 x 1.83, no sun; door S 0.91 x 2.13, no sun; door W 0.91 x 2.13, sun 13:00-19:30; window W 0.91 x 1.83, sun 13:00-19:30 |
 | gallery | 1 x 2.6, 3 m, 17-4 h | window W 0.91 x 1.83, sun 13:00-19:30; window W 0.91 x 1.83, sun 13:00-19:30 |
 | upper_hall | 2 x 0.52, 3 m, 17-4 h | window W 0.91 x 1.83, sun 13:00-19:30; door E 0.91 x 2.13, sun 5:00-11:30 |
 | office | 1 x 2.34, 4.5 m, 19-23 h | window N 0.91 x 1.52, sun 6:30-18:30 |
@@ -66,7 +66,7 @@ Shots are building metres (x along the front, y up, z back); the rig renders eac
 
 **Every light and its source:**
 
-- The chandelier: a wheel of six flat-wick founts hung on iron rods from a truss in the well (Lamp24-29), 3.45 m over the floor since this pass (it hung at 4.65 m, past its lamps' reach of the tables), lit by the barkeep at five, burning till four.
+- The chandelier: a wheel of six flat-wick founts hung on iron rods from a truss in the well (Lamp24-29), 2.75 m over the floor and 2 m over the card tables since this pass (it hung at 4.65 m: six small lamps that far up put an eighth of a wall lamp's light on a table), lit by the barkeep at five, burning till four.
 - Two bar lamps on the bar top (Lamp30, Lamp31): glass founts with chimneys, the barkeep's own; five till four.
 - Six hanging lamps in two rows under the dance floor's joists, over the bar and the tables beside it (hanging_lamp_0 to 5), five till four.
 - Wall bracket lamps with tin reflectors: one over the side windows (KitLamp00), one by the front door (KitLamp03), two on the back wall by the stage (KitLamp01, and the one by the stage's steps); five till four.
@@ -352,9 +352,11 @@ Shots are building metres (x along the front, y up, z back); the rig renders eac
 
 Before (the GPU, `light-saloon-b1`, 59 renders): by night the card tables under the chandelier stood black (median 3.7%) and the card room at 4%, its one lamp lighting its own wall; the upper hall's west half black; the change room the brightest room in the house (22%).
 
-The chandelier hung lower (the spec's `lamps.chandelier.y` 5.6 -> 4.4): its lamps reach the tables and the men at them.
+Golden hour (17:36 from the door: median 48%, no darks). Two causes, found by turning things off in turn: every window's sky light stayed at noon's strength until dusk and flattened the room (now it falls with the sun: `RoomLight.sky_level`, the dial `day_window_low_sun`), and the house's lamps, lit at five, were drawn under the day's indoor exposure (now a lamp's drawn light is divided by what the eye opened: `OilLamp.eye`, set by RealLook). The low sun's streaks, long shadows and shafts carry the room, the rest in warm dark.
 
-The two shaded gaming lamps moved from over the change room to the card room's tables; the card room's wall lamp at a third like the others, burning as late as the tables.
+The chandelier hung at 2.75 m over the floor (the spec's `lamps.chandelier.y` 5.6 -> 3.7): 2 m over the card tables, which take eighteen times the light.
+
+The two shaded gaming lamps moved from over the change room to the card room's tables, shadowed so the shade cuts the light above its rim; the card room's wall lamp at a third like the others, burning as late as the tables.
 
 The upper hall's west lamp put on the hall's own wall (it stood in the dance hall on top of that room's lamp).
 
@@ -363,6 +365,8 @@ The stage's eight footlights at 0.38 of a lamp's each (0.55): they burnt the red
 An unlit lamp's glass chimney takes the room's light (`chimney_glass.gdshader`: it was unshaded, pale grey in a dark room).
 
 The census counts every lamp in the building's tree (the hung lamps are dressing props, not in the building's own list) and puts a wall lamp in the room it stands in.
+
+The blind critic, round 1 (eight pairs, before and after in an order it wasn't told): it chose the new render at golden hour and in every night view, and the older one at noon and at four, where the new frames had no cast shadows. The cause was the game's, not the room's: the viewport's shadow atlas holds 64 lights and 78 asked at noon (21 of the saloon's windows, 57 of its neighbours'), so the saloon's went without. Now a building's windows cast only with the eye in it or within 6 m (`RoomLightTuning.day_shadow_near`). From its list: the upper hall's two lamps 0.45 reaching 5 m ("the floor is not there" at 0.2); the footlights 0.16 and lit seven till two (the drop "a flat cream-orange, the largest and brightest thing in the room", burning from five with the curtain shut); the shafts' dust thinner with the sun low (`SunShaftTuning.low_sun_gain`: "a pink-gold haze over the left and middle, the black stove milky").
 
 ## Sources
 

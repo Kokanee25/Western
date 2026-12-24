@@ -9,6 +9,7 @@ const HELP := {
 	"lr_fight": "lr_fight MAN STYLE [MAX_S] -> a fist fight with MAN (`try brawl`) played by a fixed style and timed tick by tick: jab (a tap each 0.6 s), hay (wound haymakers), jabhay (a jab, then haymakers at a man who's fighting), guard (cover through his swing, jab in the opening after it), still (one jab, then nothing), cover (one jab, then the guard held). Answers its length, how it ended, press-to-hit times, blows each way and the events in order. Stand in reach of him first (walk MAN)",
 	"lr_way": "lr_way X Y Z X2 Y2 Z2 -> what the town's walk test says of the straight way between two points (walkable, its three parts, the ground's height along it each metre, and the route the places give): why a man took the way he did",
 	"lr_refused": "lr_refused [N] -> the last N lines Speech turned down (who, the line's key, why): a line the town's log calls said that nobody heard",
+	"lr_silences": "lr_silences [all|table|KIND|off|on|clear] [N] -> what someone saw and nobody spoke to within a few seconds (#2233, TownMoments): the last N silences (what, the hour, who did it to whom, where, who saw), `all` the answered ones too, or one KIND; `table` each kind's count against how often it met a line; `off`|`on`: TownSilences' own lines (off: the town as it was); `clear`: the list from now",
 	"lr_evening": "lr_evening -> the evening at a glance: day, weekday, hour, who's in the saloon and on the street, what's running, what's planned, the lines said since the last call",
 }
 
@@ -62,6 +63,27 @@ func _cmd_lr_refused(a: Array) -> Dictionary:
 	for r: Dictionary in Speech.refused.slice(-n):
 		rows.append("%.1f %s %s: %s" % [float(r.t), r.who, r.key, r.why])
 	return {"refused": rows, "of": Speech.refused.size()}
+
+
+func _cmd_lr_silences(a: Array) -> Dictionary:
+	var vf := _folk()
+	if vf == null or vf.moments == null:
+		return {"ok": false, "error": "no valley folk (the valley: --world=valley)"}
+	var what := String(a[0]) if a.size() > 0 else ""
+	if what in ["on", "off", "clear"]:
+		if what == "clear":
+			vf.moments.log.clear()
+		elif vf.moments.silences != null:
+			vf.moments.silences.on = what == "on"
+		return {"silences": what}
+	var n := int(a[1]) if a.size() > 1 else (int(what) if what.is_valid_int() else 30)
+	var done: Array = vf.moments.log.filter(func(m: Dictionary) -> bool: return m.done)
+	if what == "table":
+		return {"moments": done.size(), "table": TownMoments.table_of(done).map(func(r: Dictionary) -> String:
+				return "%s%s | seen %d | spoke %d | silent %d (other talk %d) | %s" % [r.kind, "" if r.sub == "" else " (%s)" % r.sub, r.seen, r.spoke, r.silent, r.talk, ", ".join((r["keys"] as Dictionary).keys())])}
+	var rows := done.filter(func(m: Dictionary) -> bool:
+		return what == "all" or (m.line == "" if what == "" or what.is_valid_int() else m.kind == what))
+	return {"moments": done.size(), "rows": rows.slice(-n).map(TownMoments.row_text)}
 
 
 func _cmd_lr_badge(a: Array) -> Dictionary:
