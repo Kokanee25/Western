@@ -366,5 +366,7 @@ An unlit lamp's glass chimney takes the room's light (`chimney_glass.gdshader`: 
 
 The census counts every lamp in the building's tree (the hung lamps are dressing props, not in the building's own list) and puts a wall lamp in the room it stands in.
 
+The blind critic, round 1 (eight pairs, before and after in an order it wasn't told): it chose the new render at golden hour and in every night view, and the older one at noon and at four, where the new frames had no cast shadows. The cause was the game's, not the room's: the viewport's shadow atlas holds 64 lights and 78 asked at noon (21 of the saloon's windows, 57 of its neighbours'), so the saloon's went without. Now a building's windows cast only with the eye in it or within 6 m (`RoomLightTuning.day_shadow_near`). From its list: the upper hall's two lamps 0.45 reaching 5 m ("the floor is not there" at 0.2); the footlights 0.16 and lit seven till two (the drop "a flat cream-orange, the largest and brightest thing in the room", burning from five with the curtain shut); the shafts' dust thinner with the sun low (`SunShaftTuning.low_sun_gain`: "a pink-gold haze over the left and middle, the black stove milky").
+
 ## Sources
 
