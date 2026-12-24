@@ -393,7 +393,14 @@ func shorten(days: int) -> bool:
 		var e: Dictionary = mine[row_id]
 		if int(e.get("until", -1)) >= _day():
 			e.until = int(e.until) - days
+			e["said"] = _day()  # (what he says to being paid is today's word on it: not "No trouble tonight" on top)
 	return not barred()
+
+
+## He's told you so already this stay, at the bar: not again as he sees you in.
+func told_barred() -> void:
+	if _told_t < 0.0:
+		_told_t = _ran()
 
 
 ## His line to a barred man: the one that names the day he can come back while there's more than today of it, else
@@ -946,6 +953,9 @@ func look_later(harlan: Player) -> void:
 				if not notices(man, him, him.global_position):
 					continue
 				e.said = today
+				for other: String in held[pid][ak]:  # (two rows with the one line, a man hit and a man down: said once)
+					if String((rows.get(other, {}) as Dictionary).get("later", "")) == String(r.get("later", "")) and not bool(r.get("kind", false)):
+						held[pid][ak][other]["said"] = today
 				if bool(r.get("kind", false)):
 					e["given"] = true
 					start_act("set_drink", man, him, r, {}, {})

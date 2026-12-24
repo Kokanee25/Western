@@ -245,6 +245,10 @@ func test_a_man_laid_out_bars_you_for_days_through_a_save() -> void:
 	t.set_clock(4 + days, 18.0)
 	check(not m.barred(), "day %d: he pours for you again" % (4 + days))
 	check(not m._speech_barred(true, null, {}), "and no line says otherwise")
+	h = (t.folk.heard as Array).size()
+	m.look_later(t.harlan)
+	m.look_later(t.harlan)
+	check(_said(h, "barkeep", "manners.fists.later").size() == 1, "his word on it once, for the two things he holds (%s)" % [_said(h, "barkeep", "manners.")])
 
 
 func test_a_ban_is_shortened_by_what_you_pay() -> void:
@@ -260,6 +264,9 @@ func test_a_ban_is_shortened_by_what_you_pay() -> void:
 	m.settle()
 	check(m.owed() == 0, "the damage paid")
 	check(m.shorten(1) and not m.barred(), "another, and he's let back in")
+	var h: int = (t.folk.heard as Array).size()
+	m.look_later(t.harlan)
+	check(_said(h, "barkeep", "manners.fists").is_empty(), "with no more said of it on top that day")
 	t.set_clock(6, 18.0)
 	check(not m.barred(), "for good")
 

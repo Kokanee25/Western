@@ -26172,7 +26172,7 @@
      "condition": "",
      "delivery": "Setting out glasses, none before you.",
      "needs": {
-      "barred": "days"
+      "barred": true
      },
      "words": [
       {
@@ -26195,7 +26195,7 @@
      "condition": "",
      "delivery": "Counting it, then into the till.",
      "needs": {
-      "barred": "days"
+      "barred": true
      },
      "words": [
       {

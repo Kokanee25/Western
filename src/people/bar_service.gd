@@ -210,6 +210,7 @@ func _order_barred(p: Player, kind: StringName, man: HumanBody, out: Dictionary)
 	if cents <= 0:
 		out.why = "barred"
 		out.line = _say(man, m.barred_line("bar"), p, m.barred_slots())
+		m.told_barred()
 		return
 	out.cents = cents
 	if p.purse == null or not p.purse.pay(cents, StringName("bar_" + String(kind))):
