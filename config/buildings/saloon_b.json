@@ -3553,11 +3553,11 @@
 		},
 		"curtain": {
 			"open": false,
-			"_doc_color": "#2163: as seen (sRGB), a crimson velvet; DrawCurtain took 0.36, 0.035, 0.05 as linear, three times as bright",
+			"_doc_color": "#2163: as seen (sRGB), a crimson velvet gone dusty; DrawCurtain took 0.36, 0.035, 0.05 as linear, three times as bright. Not purer than this: at 0.5, 0.06, 0.07 it was \"the one screen-saturated colour in every bar-room frame\" (the critic, round 2; the bible's line 3)",
 			"color": [
-				0.5,
-				0.06,
-				0.07
+				0.42,
+				0.115,
+				0.105
 			]
 		},
 		"backdrop": {
