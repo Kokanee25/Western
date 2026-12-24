@@ -1337,16 +1337,27 @@ func _cmd_drink(a: Array) -> Dictionary:
 			out = dr.order(StringName(a[1] if a.size() > 1 else "whiskey"))
 			await _physics_frames(2)
 		"take":
+			for i in 60 * 6:  # (he's pouring it: as you'd stand and watch him)
+				if not get_tree().get_nodes_in_group(&"served_glasses").any(func(n: Node) -> bool: return n.has_meta(&"pouring")):
+					break
+				await get_tree().physics_frame
 			var v := dr.vessel_here()
 			if v == null:
-				# Look at the nearest of yours first.
-				for n in get_tree().get_nodes_in_group(&"glass_props"):
+				# Look at the nearest of yours first, one with a drink in it before an empty.
+				var near: GlassProp = null
+				var near_d := INF
+				for n in get_tree().get_nodes_in_group(&"served_glasses"):
 					var g := n as GlassProp
-					if g != null and not g.broken and g.has_meta(&"served_to") and g.get_meta(&"served_to") == player and g.global_position.distance_to(player.global_position) < 2.0:
-						_look_at_point(g.global_position + Vector3.UP * 0.04)
-						await _physics_frames(2)
-						v = dr.vessel_here()
-						break
+					if g == null or g.broken or g.has_meta(&"pouring") or not g.has_meta(&"served_to") or g.get_meta(&"served_to") != player:
+						continue
+					var gd := g.global_position.distance_to(player.global_position)
+					if gd < 2.0 and gd + (10.0 if g.litres_in() <= 0.001 else 0.0) < near_d:
+						near_d = gd + (10.0 if g.litres_in() <= 0.001 else 0.0)
+						near = g
+				if near != null:
+					_look_at_point(near.global_position + Vector3.UP * 0.04)
+					await _physics_frames(2)
+					v = dr.vessel_here()
 			out["took"] = dr.take(v) if v != null else false
 		"sip":
 			var n := int(a[1]) if a.size() > 1 else 1

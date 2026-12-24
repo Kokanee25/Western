@@ -620,6 +620,13 @@ func _dispute_say(h: Dictionary) -> void:
 	_say(pid, "happen.%s%s.%d" % [h.over, side, _stage(h)], other, {}, int(h.turn) == 1)  # (its words heard, a beat's silence)
 
 
+## The lines a man climbs down with: said after what he'd just threatened, never over it (#2230: "I'll put you
+## through that bar." and "Fine. Another time." from one man in one instant). And when each man's mouth is free.
+const CLIMB_DOWNS := ["happen.settled", "happen.cowed", "happen.pester.off", "happen.stay.man.goes"]
+const CLIMB_BEAT_S := 0.6
+var _mouth := {}
+
+
 ## `pid` says line `id` (the script's words, none his hearers have heard today), naming `other` ({whom}).
 func _say(pid: StringName, id: String, other := &"", extra := {}, must := true, at: Node = null) -> String:
 	var m := folk.folk_man(pid)
@@ -629,6 +636,8 @@ func _say(pid: StringName, id: String, other := &"", extra := {}, must := true, 
 	var slots := {"whom": name, "Whom": TownNews._cap(name)}
 	slots.merge(extra, true)
 	var text := ""
+	if TownScript.has_words("%s.by.%s" % [id, pid]):
+		id = "%s.by.%s" % [id, pid]  # (a man with his own way of putting it: a Cornishman's no loudmouth, #2230)
 	if folk.barks != null:
 		text = folk.barks.words_said(String(pid), id, TownScript.seed_of(String(pid), "%s:%d" % [id, folk.town_day()]),
 				folk.town_day(), slots, must)
@@ -639,7 +648,13 @@ func _say(pid: StringName, id: String, other := &"", extra := {}, must := true, 
 	var to: Node = at if at != null else (folk.folk_man(other) if other != &"" else null)  # (`at`: said to him, the deputy, about `other`)
 	if to != null:
 		o["to"] = to
-	folk.say_soon(m, text, o)
+	var wait := maxf(Speech.left_s(m), float(_mouth.get(pid, 0.0)) - folk._ran) if id.get_slice(".by.", 0) in CLIMB_DOWNS else 0.0
+	if wait > 0.0:
+		wait += CLIMB_BEAT_S
+		folk._later.append([folk._ran + wait, m, text, null, 0.0, o])
+	else:
+		folk.say_soon(m, text, o)
+	_mouth[pid] = folk._ran + maxf(wait, 0.0) + Speech.seconds_of(text)
 	folk.heard.append([String(pid), id, text])
 	log.append(["said", String(pid), id, text])
 	return text
@@ -667,7 +682,7 @@ func _dispute_step(h: Dictionary, delta: float, harlan: Node3D) -> void:
 		if harlan is Player and dist <= _n("shake_m", 6.0, _dd()):
 			var p := harlan as Player
 			var g: StringName = (h.gesture as HeadGesture).feed(rad_to_deg(p.rotation.y), p.get_pitch_degrees(), delta)
-			if g == &"shake":
+			if g == &"shake" and (TownLaw.faced(p, ma, _n("shake_m", 6.0, _dd()) + 1.0, 40.0) or TownLaw.faced(p, mb, _n("shake_m", 6.0, _dd()) + 1.0, 40.0)):
 				_end_dispute(h, "settled", harlan, "shake")
 				return
 			if g == &"nod":
@@ -682,6 +697,7 @@ func _dispute_step(h: Dictionary, delta: float, harlan: Node3D) -> void:
 				h.asked = true
 				h.say_t = 0.0
 				log.append(["asked", "debt", String(owed_to)])
+				trouble.tell_keys(h, harlan)
 	var over: Dictionary = (_dd().get("over", {}) as Dictionary).get(h.over, {})
 	h.heat = float(h.heat) + delta * float(over.get("rise", 1.0)) / _n("rise_s", 60.0, _dd())
 	if float(h.heat) >= 1.0:
@@ -1008,7 +1024,7 @@ func thief_in_front(p: Player) -> HumanBody:
 			continue
 		var m := folk.folk_man(StringName(o.thief))
 		if m != null and m.physiology.is_conscious() and folk.state.get(m.person_id) in [&"in", &"coming"] \
-				and TownLaw.faced(p, m, _n("lead_m", 4.0, _td())):
+				and TownLaw.faced(p, m, _n("lead_m", 4.0, _td())) and TownLaw.looked_at(p, m, folk.people, _n("lead_m", 4.0, _td())):
 			return m
 	return null
 
@@ -1155,7 +1171,7 @@ func fighter_in_front(p: Player) -> HumanBody:
 	for pid: String in fighters:
 		var m := folk.folk_man(StringName(pid))
 		if m != null and m.physiology.is_conscious() and folk.state.get(m.person_id) in [&"in", &"coming"] \
-				and TownLaw.faced(p, m, _n("lead_m", 4.0, _td())):
+				and TownLaw.faced(p, m, _n("lead_m", 4.0, _td())) and TownLaw.looked_at(p, m, folk.people, _n("lead_m", 4.0, _td())):
 			return m
 	return null
 
