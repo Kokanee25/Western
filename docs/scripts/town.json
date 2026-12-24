@@ -3810,6 +3810,115 @@
      "takes": []
     },
     {
+     "id": "room.beaten",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2231). Harlan comes into the saloon a day or more after a man put him on the floor with his fists; said by one who knows of it.",
+     "when": "one to three days after",
+     "if": {
+      "on": "room.beaten",
+      "laid_out": [
+       1,
+       3
+      ]
+     },
+     "condition": "",
+     "delivery": "Across the room, enjoying it.",
+     "words": [
+      {
+       "text": "Look who's on his feet. How's the head?",
+       "status": "new"
+      },
+      {
+       "text": "Here he is. Mind the floor, you've met.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "room.beaten.barkeep",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2231). The same, the barkeep.",
+     "when": "one to three days after",
+     "if": {
+      "on": "room.beaten",
+      "laid_out": [
+       1,
+       3
+      ],
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "Flat, wiping the bar.",
+     "words": [
+      {
+       "text": "You'll keep your hands in your pockets this time.",
+       "status": "new"
+      },
+      {
+       "text": "How's the head? Don't tell me, I don't care. Hands in your pockets.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "room.beaten.again",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2231). The same, the man who did it.",
+     "when": "one to three days after",
+     "if": {
+      "on": "room.beaten",
+      "laid_you_out": [
+       1,
+       3
+      ]
+     },
+     "condition": "",
+     "delivery": "Easy, not getting up.",
+     "words": [
+      {
+       "text": "You again. Once wasn't enough?",
+       "status": "new"
+      },
+      {
+       "text": "Keep your hands down and we'll get on.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "harlan.beaten",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2231). As Harlan passes, one who knows he was put on the floor.",
+     "when": "one to three days after",
+     "if": {
+      "on": "pass",
+      "laid_out": [
+       1,
+       3
+      ]
+     },
+     "condition": "",
+     "delivery": "In passing.",
+     "words": [
+      {
+       "text": "Still on your feet, I see.",
+       "status": "new"
+      },
+      {
+       "text": "Next time, duck.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
      "id": "room.hail_deputy",
      "speaker": "townsman",
      "trigger": "Harlan comes in, the town warm to him, the badge on",
@@ -28208,6 +28317,118 @@
       }
      ],
      "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.laid_out",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2231). His version: a man put Harlan on the floor in a fist fight.",
+     "when": "happen laid_out",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} laid {whom} out {at}. Fists, no more than that.",
+       "status": "new"
+      },
+      {
+       "text": "{Who} put {whom} on the floor {at}. Took him a few, but he did it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.laid_out.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2231). To Harlan's face: he was put down.",
+     "when": "happen laid_out; to Harlan",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} put you down. Keep your hands up next time.",
+       "status": "new"
+      },
+      {
+       "text": "{Who} hits hard. I'd keep out of his reach.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.laid_out.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2231). Told it without the man's name: Harlan was put on the floor.",
+     "when": "happen laid_out; who unknown",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Somebody put {whom} on the floor {at}. Fists.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.laid_out_robbed",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2231). His version: a man put Harlan on the floor and went through his purse.",
+     "when": "happen laid_out_robbed",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} laid {whom} out {at}, then went through his purse.",
+       "status": "new"
+      },
+      {
+       "text": "{Who} put {whom} on the floor {at}. Helped himself to his purse, too.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.laid_out_robbed.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2231). To Harlan's face: he was put down and robbed.",
+     "when": "happen laid_out_robbed; to Harlan",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} put you down, and had your purse out while you lay there.",
+       "status": "new"
+      },
+      {
+       "text": "{Who} went through your pockets, you know.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.laid_out_robbed.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2231). Told it without the man's name: Harlan was put on the floor and robbed.",
+     "when": "happen laid_out_robbed; who unknown",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Somebody put {whom} on the floor {at} and had his purse off him.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
      "takes": []
     },
     {

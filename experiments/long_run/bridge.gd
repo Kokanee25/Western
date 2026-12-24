@@ -127,7 +127,7 @@ func _cmd_lr_fight(a: Array) -> Dictionary:
 	var next := 0.3
 	var press_t := -1.0
 	var hits: Array = []
-	var count := {"landed": 0, "miss": 0, "hit_you": 0, "blocked": 0, "his_swings": 0, "friend": 0, "laid_out": 0}
+	var count := {"landed": 0, "miss": 0, "hit_you": 0, "blocked": 0, "his_swings": 0, "friend": 0, "laid_out": 0, "put_down": 0}
 	var engaged := false
 	var over_at := -1.0
 	var swinging := false
@@ -209,5 +209,6 @@ func _cmd_lr_fight(a: Array) -> Dictionary:
 			"press_to_hit_s": hits, "count": count, "his_will": snappedf(foe_now.will, 0.01) if foe_now != null else -1.0,
 			"his_state": String(foe_now.state) if foe_now != null else "out of it",
 			"him": "down" if man.limp else ("out cold" if not man.physiology.is_conscious() else "standing"),
+			"you": "on the floor" if player.wounds != null and not player.wounds.physiology.is_conscious() else "standing", "head_j": snappedf(b.head_j, 1.0),
 			"said": said, "events": ev.slice(0, 80)}
 

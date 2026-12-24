@@ -3327,6 +3327,24 @@ func _pose_maths(delta: float, snap: bool, worker := false) -> void:
 	_pose_joints(delta, target, blend, overlay, injured, leans, track)
 
 
+## The longest step a flinch's spring is taken in (s). Stepped once over a far man's tick (8 frames,
+## 0.133 s: PeopleTick) it grew instead of dying away (stiffness 220, damping 18: it gains past 0.082 s
+## a step, x1.6 a tick at 0.133), so a far man who flinched (a seated man bumped) had his back's joints
+## at 1e36 degrees within half a minute, then infinity, and his parts' transforms were NaN from there
+## (#2208's red: the bank clerk, `tests/test_card_play.gd`). Ticks of a thirtieth or less take one step
+## as they always did; `pose.rs` steps its flinches the same.
+const FLINCH_STEP := 1.0 / 30.0
+
+
+## A flinch's spring `delta` on (`f`: [its offset, its speed], changed in place).
+static func _flinch_step(f: Array, delta: float) -> void:
+	var n := maxi(1, ceili(delta / FLINCH_STEP - 0.001))
+	var h := delta / n
+	for step in n:
+		f[1] += (-f[0] * 220.0 - f[1] * 18.0) * h
+		f[0] += f[1] * h
+
+
 ## `_pose_maths`' per-joint loop: each joint's goal, the blends, the flinch springs, his breath, into
 ## `_rots` (degrees, in `pivots`' order).
 func _pose_joints(delta: float, target: Dictionary, blend: float, overlay: Dictionary, injured: bool, leans: bool,
@@ -3360,14 +3378,12 @@ func _pose_joints(delta: float, target: Dictionary, blend: float, overlay: Dicti
 			else:
 				f = fv
 				if delta > 0.0 and (f[0] != Vector3.ZERO or f[1] != Vector3.ZERO):
-					f[1] += (-f[0] * 220.0 - f[1] * 18.0) * delta
-					f[0] += f[1] * delta
+					_flinch_step(f, delta)
 		else:
 			f = _flinch.get(sid, [Vector3.ZERO, Vector3.ZERO])
 			if delta > 0.0:
 				# A damped spring pulls the flinch back to the pose.
-				f[1] += (-f[0] * 220.0 - f[1] * 18.0) * delta
-				f[0] += f[1] * delta
+				_flinch_step(f, delta)
 				_flinch[sid] = f
 		var rot: Vector3 = now + f[0]
 		if sid == &"chest":
