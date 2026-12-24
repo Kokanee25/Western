@@ -79,15 +79,33 @@ extends Resource
 
 ## Saloon B at night with its crowd (perf_bench `--scene=night --gate`, the nightly's `saloon_b_people` leg):
 ## the bench's night is a payday, and since #2206 the room's crowd is the town's own, 22 men with the nine who
-## come in, 19 of them near you, so the gate adds no stand-ins (till then 12 on the street outside, 17 near;
-## with 3 more, 22 near, GitHub's runner read people 3.77, 2026-12-23): the most its rows may read, ms at Sean's core, by the least of the bench's
-## windows and this machine's speed (`machine_scale`). Not the budgets, and set for GitHub's runner, where the gate
-## runs. `else_engine` is "else" and `engine` together, what "else" was before #2159, so nothing of ours can hide
-## in the engine's row: it read 2.51-3.05 and 1.80-2.35 as #2145 left it, 2.28-3.07 and 1.36-2.11 after #2160 (three runs each,
-## 2026-12-22): 2.8 is the highest of those and a third. Before #2145 main cost 1.2x the people and 1.8x the "else". Another machine reads otherwise (#2145's container, probe 875 us: 4.9 and 4.0).
+## come in, 19 to 21 of them near you: more than the 17 it had with 12 stand-ins on the street when the room
+## held 13, so the gate adds none. The most its rows may read, ms, by the least of the bench's windows, this
+## machine's speed (`gate_scale`: its rays probe against `rays_ref_us`) and the least of the nightly's two
+## runners (`tools/gate_verdict.py`). Not the budgets, and set for GitHub's runners, where the gate runs.
+## `else_engine` is "else" and `engine` together, what "else" was before #2159, so nothing of ours can hide in
+## the engine's row.
+## **How it reads (#2228, twenty runners on one commit, 2026-12-24):** people 2.23 to 3.23 on nineteen (mean
+## 2.80) and 3.83 on one whose neighbours were busy; else_engine 1.30 to 2.11, and 2.69 on that one. Scaled by
+## the script probe, as it was till then, the twenty read people 2.25 to 3.64: the fastest kind of runner read
+## 3.42 to 3.77 on four nights and runs and was over on three, the same room (the 3.77 was first put down to
+## three stand-ins, wrongly). Between runners of one kind a reading still moves by a sixth: the room's own
+## evening is not the same twice.
 @export var saloon_night_gate := {&"people": 3.6, &"else_engine": 2.8}
+## The rays probe (`probe_rays_us`, from the bench's spot in saloon B at night) that reads as 1.0: where the
+## twenty runners of 2026-12-24 (5,938 to 9,398 us, median 7,760) have the mean they had by the script probe
+## (people 2.80), so the gate's limits mean what they meant.
+@export var rays_ref_us := 7950.0
 
 static var _machine := 0.0
+
+
+## The gate's speed factor for this machine: how its rays probe (`rays_us`) stands to `rays_ref_us`, held to
+## a sensible range (a probe gone wrong moves no gate by more than half). 1.0 with no probe.
+func gate_scale(rays_us: float) -> float:
+	if rays_us <= 0.0 or rays_ref_us <= 0.0:
+		return 1.0
+	return clampf(rays_ref_us / rays_us, 0.6, 1.6)
 
 
 ## `clock_scale` for the machine this runs on (#1580, Sean's A: CI's shared runners are slower than
@@ -119,6 +137,28 @@ static func probe_us(runs := 100) -> float:
 				a.append(v)
 		if a.size() != 1000 or d.size() != 97:
 			push_error("FrameBudget: the probe went wrong")
+		best = minf(best, float(Time.get_ticks_usec() - t0))
+	return best
+
+
+## The gate's machine probe (#2228): `n` rays through `space` from `from`, round the compass and a little down
+## (the people's sight, cover and footing), the best of `runs`, us. The same scene from the same spot is the
+## same work on any machine, and it is the work a crowd's frame is made of: over twenty of GitHub's runners on
+## one commit (2026-12-24) the people row over this probe varied by 9% (the busy runner left out), over the
+## script probe (`probe_us`) by 16%, as much as with no probe at all: that one calls the newest Xeons 1.8x the
+## EPYCs, whose people rows were 1.2x apart. Probes of engine calls (the same as the script's) and of memory
+## (worse) were tried on the first ten and dropped.
+static func probe_rays_us(space: PhysicsDirectSpaceState3D, from: Vector3, n := 1500, runs := 8) -> float:
+	var best := INF
+	for run in runs:
+		var t0 := Time.get_ticks_usec()
+		var hits := 0
+		for i in n:
+			var a := TAU * float(i) / float(n) * 7.0
+			var to := from + Vector3(cos(a), -0.15 * float(i % 5), sin(a)) * 18.0
+			var q := PhysicsRayQueryParameters3D.create(from, to, Layers.WORLD)
+			if not space.intersect_ray(q).is_empty():
+				hits += 1
 		best = minf(best, float(Time.get_ticks_usec() - t0))
 	return best
 

@@ -107,6 +107,17 @@
 		"floor": 1.6,
 		"lift": 0.6
 	},
+	"floor": {
+		"_about": "you, put down by fists (#2231, port; Sean 2026-12-24: 'fists can put you on the floor'). His blows on your head add up (joules, `foe.swing_j` x his strength; one on your guard is none) and ebb by ebb_j_s; at warn_j you're told, at down_j you're down: four blows in a row at the least, so a man who makes his point (foe.point_blows) and leaves it doesn't put you down alone, but he and his friend do, or a fight you keep up with your guard down. No single blow knocks you cold: blow_most_j is under the concussion's 45. Down, he takes a share of your purse by his duty (takes: the least dutiful's, the most dutiful's), and you come round `hours` on: out on the walk if it was in the house and its barkeep's there to have you put out, else where you fell",
+		"warn_j": 95.0,
+		"down_j": 140.0,
+		"ebb_j_s": 2.0,
+		"blow_most_j": 44.0,
+		"takes": [0.6, 0.15],
+		"takes_round_c": 5,
+		"hours": 0.5,
+		"house_m": 14.0
+	},
 	"foe": {
 		"_about": "the man's side (port; the lab has no minds): his will to fight from his temper, nerve and drink less his fear of you; his swing from defense.gd (wind to 0.78 s, drive from 1.04, done 1.29; your guard holds at 0.68 against a forearm 0.088 m round). The quiet ends (#2206, port): once you stop going at him, a man who had stopped fighting steps off after let_be_s; a man still fighting leaves it after point_blows landed on you unanswered, or point_s of swinging at your guard. A wound haymaker is read by a man still fighting (on his feet, not mid-swing) with odds reads_hay + reads_nerve x his nerve, once a wind: his arms come up and it lands on them (staggered, reads_staggered of those odds). Backing off he's done after back_s at the most, wall behind him or not",
 		"fight": {"temper": 0.5, "nerve": 0.4, "drunk": 0.2, "fear": -0.5, "noise": 0.15},

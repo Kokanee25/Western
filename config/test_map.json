@@ -108,7 +108,7 @@
   "rules": [
     {"name": "notes", "paths": ["docs/**", "**/*.md", "LICENSE*", "icon.svg*", ".gitignore", ".gitattributes"], "tests": []},
     {"name": "tools", "paths": ["tools/**"], "tests": []},
-    {"name": "the brawl behind its switch (#2141)", "paths": ["src/try/brawl/**", "src/player/player_shove.gd", "src/player/player_arm_swing.gd", "src/people/town_trouble.gd"], "tests": ["test_try_brawl.gd", "test_try_brawl_saloon.gd", "test_kick_shove.gd", "test_town_trouble.gd"]},
+    {"name": "the brawl behind its switch (#2141)", "paths": ["src/try/brawl/**", "src/player/player_shove.gd", "src/player/player_arm_swing.gd", "src/people/town_trouble.gd"], "tests": ["test_try_brawl.gd", "test_brawl_floor.gd", "test_brawl_floor_valley.gd", "test_try_brawl_saloon.gd", "test_kick_shove.gd", "test_town_trouble.gd"]},
     {"name": "the weather behind its switch (#1825)", "paths": ["src/try/weather/**", "config/weather.tres"], "tests": ["test_try_weather.gd", "test_try_weather_valley.gd", "test_try.gd"]},
     {"name": "the try-out switches (#2091)", "paths": ["src/try/**", "config/try_gaits.json", "assets/animations/try_gaits/**"], "tests": ["test_try.gd", "test_no_justice_cabin.gd", "test_gun_reload_hands.gd", "test_library_motion.gd", "@canary"]},
     {"name": "the jail's iron doors (#1995)", "paths": ["src/structures/doors.gd", "src/structures/door_leaf.gd", "src/structures/stone.gd", "config/doors.json", "config/buildings/jail.json"], "tests": ["test_doors_iron.gd", "test_doors.gd", "test_building_jail.gd"]},
