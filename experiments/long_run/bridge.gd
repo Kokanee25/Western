@@ -10,6 +10,7 @@ const HELP := {
 	"lr_way": "lr_way X Y Z X2 Y2 Z2 -> what the town's walk test says of the straight way between two points (walkable, its three parts, the ground's height along it each metre, and the route the places give): why a man took the way he did",
 	"lr_refused": "lr_refused [N] -> the last N lines Speech turned down (who, the line's key, why): a line the town's log calls said that nobody heard",
 	"lr_silences": "lr_silences [all|table|KIND|off|on|clear] [N] -> what someone saw and nobody spoke to within a few seconds (#2233, TownMoments): the last N silences (what, the hour, who did it to whom, where, who saw), `all` the answered ones too, or one KIND; `table` each kind's count against how often it met a line; `off`|`on`: TownSilences' own lines (off: the town as it was); `clear`: the list from now",
+	"lr_table": "lr_table TO [EVERY_MIN] -> run the clock from now to the hour TO (past midnight: 25.5), a row each EVERY_MIN clock minutes (10): who's out of doors on Main Street (and doing what, by whose door), who's in the bar room, what happened (TownHappenings' log) and how many lines were said since the last row; you stand where you are (#2238)",
 	"lr_evening": "lr_evening -> the evening at a glance: day, weekday, hour, who's in the saloon and on the street, what's running, what's planned, the lines said since the last call",
 }
 
@@ -234,3 +235,66 @@ func _cmd_lr_fight(a: Array) -> Dictionary:
 			"you": "on the floor" if player.wounds != null and not player.wounds.physiology.is_conscious() else "standing", "head_j": snappedf(b.head_j, 1.0),
 			"said": said, "events": ev.slice(0, 80)}
 
+
+## Who's out of doors and who's in the bar room, every so many clock minutes (#2238: the street at dusk, the
+## saloon's last hour). A row's people are who was seen there at any look (each half second) since the row before.
+func _cmd_lr_table(a: Array) -> Dictionary:
+	var vf := _folk()
+	if vf == null or a.is_empty():
+		return {"ok": false, "error": "lr_table TO [EVERY_MIN] (the valley: --world=valley)"}
+	var every := (float(a[1]) if a.size() > 1 else 10.0) / 60.0
+	var base := vf.hour()
+	var to := float(a[0]) - base
+	if to <= 0.0:
+		to += 24.0
+	var rows: Array = []
+	var log_from := vf.happen.log.size()
+	var said_from := vf.heard.size()
+	var ran := 0.0
+	var row_at := 0.0
+	var last := base
+	var street := {}
+	var room := {}
+	while ran < to:
+		await physics_frames(30)
+		var h := vf.hour()
+		ran += fposmod(h - last, 24.0)
+		last = h
+		for id: StringName in vf.people:
+			var m := vf.folk_man(id)
+			if m == null or not m.visible or not m.is_inside_tree():
+				continue
+			var by := _by(vf, m.global_position)
+			if by == "bar room":
+				room[String(id)] = true
+			elif by != "":
+				street[String(id)] = "%s %s" % ["%s" % vf.state.get(id), by]
+		if ran >= row_at + every or ran >= to:
+			var said: Array = vf.heard.slice(said_from)
+			rows.append({"from": snappedf(fposmod(base + row_at, 24.0), 0.01), "street": street.duplicate(), "room": room.keys(),
+					"happened": (vf.happen.log as Array).slice(log_from).map(func(e: Variant) -> String: return str(e)),
+					"lines": said.size(), "said": said.map(func(e: Variant) -> String: return "%s: %s" % [e[0], e[2]] if e is Array and (e as Array).size() > 2 else str(e))})
+			print("[lr_table] ", JSON.stringify(rows[-1]))  # (as it goes, to build/bridge/godot.log)
+			log_from = vf.happen.log.size()
+			said_from = vf.heard.size()
+			row_at += every
+			street.clear()
+			room.clear()
+	return {"day": vf.town_day(), "weekday": Calendar.weekday_name(vf.town_day()), "rows": rows}
+
+
+## Where a man stands: "bar room", the lot whose door he's nearest on Main Street, or "" (indoors, or off it).
+func _by(vf: ValleyFolk, at: Vector3) -> String:
+	if vf.room != null and vf.room.inside(at, 0.3):
+		return "bar room"
+	var best := 9.0
+	var by := ""
+	for lot: String in ["hotel", "saloon", "undertaker", "general_store", "livery", "blacksmith", "doctor", "jail", "hardware",
+			"carpenter", "bakery", "butcher", "barber", "bank", "land_office", "wagonwright"]:
+		for along: float in [2.0, 6.0, 10.0, 16.0, 22.0]:
+			var p := vf.lot_point(lot, along, -1.0)
+			var far := Vector2(p.x - at.x, p.z - at.z).length()
+			if far < best:
+				best = far
+				by = lot
+	return by
