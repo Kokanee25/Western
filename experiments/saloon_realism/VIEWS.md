@@ -102,4 +102,3 @@ Each time links to the original preview. Percentages show the share of sampled p
 |---|---|---|---|
 | from door | [0.55, 6.5, 15.7] → [2.4, 6.0, 21.3] | 66° | [09:00](archive/room_6_from_door_9h.jpg) · 6.9% / [21:30](archive/room_6_from_door_21.5h.jpg) · 49.1% |
 | back | [2.4, 6.5, 21.4] → [0.55, 6.0, 15.8] | 66° | [09:00](archive/room_6_back_9h.jpg) · 2.8% / [21:30](archive/room_6_back_21.5h.jpg) · 50.8% |
-

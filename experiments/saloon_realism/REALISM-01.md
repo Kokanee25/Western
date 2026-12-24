@@ -1,6 +1,7 @@
 # Realism 01 · The New Occidental
 
-**Waiting for Sean · Incomplete**  
+**Waiting for Sean · Incomplete**
+
 24 December 2026 · [Measurements](checks-01.json) · [Route](route.txt) · [Run instructions](HANDOFF.md)
 
 The original and mounted copy agree on the measured scene state and player route. Neither produced a fresh Vulkan image on this machine. Pixel parity, visible character contact and lighting stability remain open. Keep Realism 01 active.
@@ -48,6 +49,8 @@ The live route ran twice at fixed 30 fps with the 30 m saloon region, T1, the cl
 - No fresh 7- or 59-frame pair, pixel measurements, tours or first-person movies are available. There is no basis yet to accept T1 faces, eyes, hats, hands, seats, instrument contact, missing surfaces or floating furniture.
 
 ## Resume Realism 01
+
+The Windows checkout's generated `.godot` cache was cleared after the measurements to recover 1.54 GB. Its source, private import inputs, run logs and offline gallery remain local. Before relaunching in that checkout, provide more disk and memory headroom, then run `godot --headless --path . --import` with the pinned executable. The local ignored profile caps the worker pool at two for the memory investigation.
 
 Use a prepared Vulkan machine with more memory and disk headroom and authorized access to the private Studio. Keep the existing branch and GPU budget controls. Use the [T1 instructions](HANDOFF.md), fresh output folders and the standard 30 m camera region. Review the quick pair, both tours and the live route, then the complete room set. Repeat the unchanged pair if it differs. Keep raw frames and private data local. Save selected comparisons only. Stay on High for this work.
 
