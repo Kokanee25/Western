@@ -44,7 +44,7 @@
     ],
     "people": ["@missions", "@valley", "@town"],
     "structures": [
-      "test_structures.gd", "test_loads.gd", "test_rubble*", "test_masonry.gd", "test_voxel*",
+      "test_structures.gd", "test_town_memory.gd", "test_loads.gd", "test_rubble*", "test_masonry.gd", "test_voxel*",
       "test_settle_incremental.gd", "test_breakage_lab.gd", "test_batch_rebuild.gd", "test_building_*",
       "test_destruction_data.gd", "test_static_batch.gd", "test_openings.gd", "test_railing.gd",
       "test_stair_ramp.gd", "test_trestle.gd", "test_inside_woods.gd", "test_wood_use.gd",
@@ -132,7 +132,7 @@
     {"name": "missions and moments", "paths": ["src/missions/**", "config/farm_lines.json", "src/moments/**", "config/moments/**", "config/missions.json", "config/coffin_stock.json", "config/body_stages.json", "config/farmhouse.tres", "config/coach_fight.tres", "config/ride_there.json"], "tests": ["@missions", "test_game_reset.gd", "test_direction.gd"]},
     {"name": "a building", "paths": ["config/buildings/{b}.json"], "tests": ["test_building_{b}*", "test_{b}*", "test_valley_{b}*", "test_{b}_*", "test_valley.gd", "test_valley_town.gd", "test_town_buildings.gd", "test_building_lab.gd", "test_walk_rooms.gd", "@canary"]},
     {"name": "wood that cracks, doors kicked in (#1954)", "paths": ["src/structures/wood_fracture.gd", "src/structures/dress_tear.gd", "src/structures/door_kick.gd", "src/structures/wood_chips.gd", "config/wood_fracture.json", "config/doors.json", "src/player/shove_tuning.gd", "src/player/player_shove.gd"], "tests": ["test_door_kick.gd", "test_wood_fracture.gd", "test_wood_reuse.gd", "test_dress_tear.gd", "test_kick_shove.gd"]},
-    {"name": "structures", "paths": ["src/structures/**", "config/destruction/**", "config/timber.tres", "config/voxel_damage.tres", "config/dents.tres", "config/wood_fracture.json", "config/building_age.tres", "config/trestle.tres"], "tests": ["@structures", "@canary"]},
+    {"name": "structures", "paths": ["src/structures/**", "config/destruction/**", "config/timber.tres", "config/voxel_damage.tres", "config/dents.tres", "config/wood_fracture.json", "config/building_age.tres", "config/trestle.tres", "config/town_memory.json"], "tests": ["@structures", "@canary"]},
     {"name": "blast", "paths": ["src/blast/**", "config/blast.tres"], "tests": ["@blast", "@canary"]},
     {"name": "fire and effects", "paths": ["src/fire/**", "src/effects/**", "config/fire.tres", "config/smoke.tres"], "tests": ["@fire"]},
     {"name": "bodies", "paths": ["src/bodies/**", "config/outlaw_lines.json", "assets/animations/**", "experiments/mocap_walk/**", "config/anatomy.json", "config/physiology.tres", "config/skeleton.tres", "config/falls.tres", "config/face_life.tres", "config/post_step.tres", "config/shove.tres", "config/climb.tres"], "tests": ["@bodies", "@canary"]},

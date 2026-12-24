@@ -97,7 +97,8 @@ func _exit_tree() -> void:
 ## Every leaf of `b` (a structure): its pieces grouped (a member `<x>/panel` with all `<x>/...`).
 static func leaves_of(b: Structure) -> Array[DoorLeaf]:
 	var out: Array[DoorLeaf] = []
-	for m: StructureMember in b.get_members():
+	# (Its nodes: a leaf's boards are never rows, #2200, so a building resting isn't made whole for this.)
+	for m: StructureMember in b.awake_members():
 		if not m.has_meta(&"hinge") or not m.has_meta(&"shut"):
 			continue
 		var more: Array[StructureMember] = []
@@ -109,7 +110,7 @@ static func leaves_of(b: Structure) -> Array[DoorLeaf]:
 					more.append(o)
 		elif sid.ends_with("/panel"):
 			var pre := sid.substr(0, sid.length() - 5)
-			for o: StructureMember in b.get_members():
+			for o: StructureMember in b.awake_members():
 				if o != m and String(o.member_id).begins_with(pre):
 					more.append(o)
 		var d := DoorLeaf.of(b, m, more)

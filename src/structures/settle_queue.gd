@@ -113,6 +113,11 @@ func queue_again(s: Structure) -> void:
 		_to_settle.append(s)
 
 
+## Being looked at or waiting its turn, for a check or a settle (it doesn't rest meanwhile: Structure.quiet).
+func has(s: Structure) -> bool:
+	return s == _checking or s in _to_settle
+
+
 ## Asked to settle and not done yet: being worked out a slice a frame, or waiting its turn.
 func settling(s: Structure) -> bool:
 	return _urgent.has(s) and (s == _checking or s in _to_settle)
