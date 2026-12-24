@@ -53,6 +53,19 @@ class LabTest(unittest.TestCase):
             rows = lab.read(out / "changes.json")
             self.assertEqual([r["mean_abs_rgb"] for r in rows], [9] + [0]*6)
             self.assertNotIn("__DATA__", (out / "index.html").read_text(encoding="utf-8"))
+            report["cast"] = {"model": lab.T1}
+            with self.assertRaisesRegex(ValueError, "Incomplete T1 roster"):
+                (out / "copy/report.json").write_text(json.dumps(report))
+                lab.check_take(out / "copy", "copy", keys, False)
+            report["rosters"] = {k: ["barkeep"] for k in keys}
+            (out / "copy/report.json").write_text(json.dumps(report))
+            with self.assertRaisesRegex(ValueError, "Mismatch in cast"):
+                lab.compare(out, keys)
+            control = lab.read(out / "control/report.json")
+            control.update(cast=report["cast"], rosters={k: ["fiddler"] for k in keys})
+            (out / "control/report.json").write_text(json.dumps(control))
+            with self.assertRaisesRegex(ValueError, "Mismatch in rosters"):
+                lab.compare(out, keys)
             report["gpu"] = "different"
             (out / "copy/report.json").write_text(json.dumps(report))
             with self.assertRaisesRegex(ValueError, "Mismatch in gpu"):

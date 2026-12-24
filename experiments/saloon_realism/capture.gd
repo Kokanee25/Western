@@ -4,6 +4,7 @@ const LAB := "res://experiments/saloon_realism/"
 const ORIGINAL := "res://config/buildings/saloon_b.json"
 const COPY := LAB + "variant/saloon_b.json"
 const HERO := "bar_room_tables_21.5h"
+const T1 := preload("res://experiments/saloon_realism/t1_cast.gd")
 var tour := false
 var take := "control"
 
@@ -25,6 +26,16 @@ func _initialize() -> void:
 		push_error("Cannot verify the lab copy. Refusing to render the wrong building.")
 		quit(2)
 		return
+	if not check:
+		report["cast"] = {"model": "stock"}
+		if not args.has("--stock"):
+			var applied := T1.install()
+			if applied.is_empty():
+				quit(2)
+				return
+			report["cast"] = applied
+			report["rosters"] = {}
+			print("REALISM01 T1 ", applied.model, " mapped roles=", applied.roles)
 	if args.has("--live") and not check:
 		_start_valley.call_deferred()
 		return
@@ -82,6 +93,16 @@ func _overlay() -> bool:
 		return false
 	root.tree_exiting.connect(func(): DirAccess.remove_absolute(path), CONNECT_ONE_SHOT)
 	return FileAccess.get_file_as_string(ORIGINAL) == raw + "\n"
+
+
+func _still(v: Array, name: String) -> void:
+	await super._still(v, name)
+	if report.has("rosters"):
+		var actual := T1.roster(self)
+		report.rosters[name] = actual.ids
+		if not actual.wrong.is_empty() or (name == HERO and actual.ids.is_empty()):
+			push_error("T1 cast mismatch at %s, unexpected roles %s" % [name, actual.wrong])
+			quit(2)
 
 
 func _shoot_plan() -> void:

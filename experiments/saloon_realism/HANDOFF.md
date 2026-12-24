@@ -2,6 +2,18 @@
 
 Start on `Kokanee25/Western` branch `experiment/saloon-realism-01`. Read [the review](README.md) and [camera list](VIEWS.md). The first task is proving the copy looks like the original in motion and in stills. Sean wants to judge Godot's potential before considering an engine change.
 
+## Realism 01 update · Sean's T1 plays every NPC
+
+Use the existing private `sean_metahuman_t1` for every NPC in the saloon, including named characters, staff, performers, card players and roles normally excluded from recasting. Keep the player and first-person arms unchanged. Each NPC keeps an independent identity, job, actions, schedule and AI. The same T1 face and hair wear eight existing outfit variations assigned by ID. This temporary casting applies to the lab process only.
+
+**If a baseline is already running**, keep it in its own output directory. Sync the experiment branch without losing local work before the next launch. Capture both the control and the copy again with T1 in a fresh directory. The previous captures remain useful as lighting references. No change of reasoning level is needed.
+
+- Use the private Studio checkout beside Western or set `STUDIO` to its path. In an authorized Studio runner use the existing private fetch mechanism. Keep all private files in git-ignored storage. Never commit the mesh, textures, private reports or credentials.
+- Run `godot --headless --path . -s res://experiments/saloon_realism/tests/test_t1.gd` to check role mapping. This check alone cannot confirm appearance.
+- The normal `lab.py record` command now requests T1 and runs `tools/characters/fetch_private.sh sean_metahuman_t1` when needed. For direct live launches, run that fetch first. For the existing GPU request format include `@cast main` for Studio assets. Both launches check the model before opening the scene. Use `--stock` only for a separate diagnostic using normal casting rules.
+- Start with `python3 experiments/saloon_realism/lab.py record --quick --tour --out build/realism01/t1-first` on the prepared GPU machine. Use a fresh destination if it already exists. Check the under-stairs and behind-the-bar night frames, then record the full pair and live route. Verify faces, eyes, hat fit, hands on props, seats, instrument contact, collision and movement. A roster lists loaded NPCs, including people outside the camera view.
+- Save matched previews and review notes. Both takes must report the same T1 model, mesh hash, looks and per-shot roster. If the asset is missing or a visual fallback appears, report it and leave the T1 check open. Keep the Realism 01 approval stop.
+
 ## Mandatory stops and Astra reasoning levels
 
 **Stop after Realism 01, 02, 06, 09, 10 and 11.** Each row below is one work block. Work only within the current approved block. At a stop, wait for Sean's explicit approval before starting the next block, even if the level stays the same. On a new session, check the latest saved review and Sean's instructions for a pending stop. A new session does not count as approval.

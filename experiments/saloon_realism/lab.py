@@ -12,6 +12,7 @@ ORIGINAL = ROOT / "config/buildings/saloon_b.json"
 COPY = HERE / "variant/saloon_b.json"
 PLAN = HERE / "plan.json"
 HERO = "bar_room_tables_21.5h"
+T1 = "private/sean_metahuman_t1_lod1"
 DRIVER = "res://experiments/saloon_realism/capture.gd"
 GODOT = os.environ.get("GODOT", "godot")
 
@@ -70,12 +71,33 @@ def probe():
     verify()
 
 
+def prepare_t1():
+    """Use the existing Studio import. Its public-build fallback exits zero even without T1."""
+    base = ROOT / "assets/people/private"
+    files = [base / ("sean_metahuman_t1" + ext) for ext in (".glb", "_lod1.json")]
+    def ready():
+        return all(p.is_file() and p.stat().st_size for p in files)
+    if not ready() or not (base / "sean_metahuman_t1.glb.import").exists():
+        import shutil
+        bash = shutil.which("bash")
+        if os.name == "nt":
+            git_bash = Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Git/bin/bash.exe"
+            if git_bash.exists():
+                bash = str(git_bash)
+        require(bash, "Use Git Bash to run tools/characters/fetch_private.sh sean_metahuman_t1")
+        run([bash, "tools/characters/fetch_private.sh", "sean_metahuman_t1"])
+    require(ready(), "T1 unavailable. Connect the private Studio checkout or use the existing Studio-enabled runner.")
+
+
 def check_take(folder, mode, keys, tour):
     report = read(folder / "report.json")
     require(report["lot"] == "saloon" and report["take"] == mode, "Wrong take")
     require(report["plan_sha256"] == digest(PLAN), "Camera plan changed")
     require(report["spec_sha256"] == digest(COPY if mode == "copy" else ORIGINAL), "Building changed")
     require(set(report["shots"]) == set(keys), "Incomplete or mismatched shot list")
+    if report.get("cast", {}).get("model") == T1:
+        rosters = report.get("rosters", {})
+        require(set(rosters) == set(keys) and rosters.get(HERO), "Incomplete T1 roster")
     for key in keys:
         with (folder / (key + ".png")).open("rb") as f:
             header = f.read(24)
@@ -121,6 +143,8 @@ def compare(out, keys, tour=False):
     reports = [check_take(out / mode, mode, keys, tour) for mode in ("control", "copy")]
     for key in ("gpu", "engine", "plan_sha256"):
         require(reports[0][key] == reports[1][key], "Mismatch in " + key)
+    for key in ("cast", "rosters"):
+        require(reports[0].get(key) == reports[1].get(key), "Mismatch in " + key)
     rows = []
     for name in keys:
         with Image.open(out / "control" / (name + ".png")) as a, Image.open(out / "copy" / (name + ".png")) as b:
@@ -154,16 +178,21 @@ def encode_tour(folder):
             == (1280, 720, "360", "30/1"), f"Unexpected tour: {stream}")
 
 
-def record(out, quick, tour):
+def record(out, quick, tour, stock=False):
+    if not stock:
+        prepare_t1()
     keys = names(quick)
     out.mkdir(parents=True, exist_ok=False)
     for mode in ("control", "copy"):
         folder = out / mode
         folder.mkdir()
         flags = (["--copy"] if mode == "copy" else []) + (["--quick"] if quick else []) + (["--tour"] if tour else [])
+        if stock:
+            flags.append("--stock")
         run([GODOT, "--path", ".", "--rendering-driver", "vulkan", "--fixed-fps", "60",
              "-s", DRIVER, "--", f"--out={folder}", *flags])
-        check_take(folder, mode, keys, tour)
+        result = check_take(folder, mode, keys, tour)
+        require(result["cast"]["model"] == ("stock" if stock else T1), "Wrong cast for capture")
         if tour:
             encode_tour(folder)
     verify()
@@ -173,6 +202,7 @@ def record(out, quick, tour):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("action", choices=["verify", "probe", "record", "compare"])
+    p.add_argument("--stock", action="store_true", help="Record with the normal game casting rules instead of forcing T1")
     p.add_argument("--quick", action="store_true", help="Seven bar-room stills instead of all 59")
     p.add_argument("--tour", action="store_true", help="Also make the 12-second nighttime camera tour")
     p.add_argument("--out", type=Path, help="New output folder for record, existing one for compare")
@@ -184,6 +214,6 @@ if __name__ == "__main__":
         if not args.out:
             p.error("Specify --out")
         if args.action == "record":
-            record(args.out.resolve(), args.quick, args.tour)
+            record(args.out.resolve(), args.quick, args.tour, args.stock)
         else:
             compare(args.out.resolve(), names(args.quick), args.tour)
