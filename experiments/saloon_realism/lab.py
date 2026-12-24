@@ -87,6 +87,35 @@ def check_take(folder, mode, keys, tour):
     return report
 
 
+def motion_metrics(out, length=120):
+    """Compare uncompressed frames. Never count the two cuts as motion."""
+    from PIL import Image, ImageChops, ImageStat
+
+    def error(a, b):
+        return round(sum(ImageStat.Stat(ImageChops.difference(a, b)).mean) / 3, 4)
+
+    pans = []
+    for cut, view in enumerate(("door", "tables", "bar")):
+        previous = []
+        differences = []
+        motion = [[], []]
+        for i in range(cut * length, (cut + 1) * length):
+            pair = []
+            for side, mode in enumerate(("control", "copy")):
+                with Image.open(out / mode / "tour" / f"{i:04}.png") as frame:
+                    require(frame.size == (1280, 720), f"Wrong size at {mode} frame {i}")
+                    pair.append(frame.convert("RGB"))
+                if previous:
+                    motion[side].append(error(previous[side], pair[side]))
+            differences.append(error(*pair))
+            previous = pair
+        require(all(max(m) > 0 for m in motion), f"Frozen pan at {view}")
+        pans.append(dict(view=view, frames=length, mean_abs_rgb=round(sum(differences) / length, 4),
+                         peak_abs_rgb=max(differences), peak_frame=cut * length + differences.index(max(differences)),
+                         largest_step_rgb=[max(m) for m in motion], duplicate_steps=[m.count(0) for m in motion]))
+    return pans
+
+
 def compare(out, keys, tour=False):
     from PIL import Image, ImageChops, ImageStat
     reports = [check_take(out / mode, mode, keys, tour) for mode in ("control", "copy")]
@@ -101,6 +130,8 @@ def compare(out, keys, tour=False):
         rows.append(dict(name=name, mean_abs_rgb=round(error, 4), dark_pct=[round(100*s["dark"], 2)
                          for s in (before, after)], median=[s["p50"] for s in (before, after)]))
     (out / "changes.json").write_text(json.dumps(rows, indent=2) + "\n")
+    if tour:
+        (out / "motion.json").write_text(json.dumps(motion_metrics(out), indent=2) + "\n")
     template = (HERE / "review.html.in").read_text(encoding="utf-8")
     (out / "index.html").write_text(template.replace("__DATA__", json.dumps(rows)), encoding="utf-8")
     print("Open", out / "index.html")

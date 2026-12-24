@@ -11,6 +11,23 @@ import lab
 
 
 class LabTest(unittest.TestCase):
+    def test_tour(self):
+        with tempfile.TemporaryDirectory() as temp:
+            out = Path(temp)
+            for side, mode in enumerate(("control", "copy")):
+                folder = out / mode / "tour"
+                folder.mkdir(parents=True)
+                for i in range(6):
+                    value = 70 * (i // 2) + i % 2 + (side if i == 3 else 0)
+                    Image.new("RGB", (1280, 720), (value,) * 3).save(folder / f"{i:04}.png")
+            pans = lab.motion_metrics(out, 2)
+            self.assertEqual([p["mean_abs_rgb"] for p in pans], [0, 0.5, 0])
+            self.assertEqual(pans[1]["peak_frame"], 3)
+            self.assertEqual(pans[1]["largest_step_rgb"], [1, 2])
+            (folder / "0005.png").write_bytes((folder / "0004.png").read_bytes())
+            with self.assertRaisesRegex(ValueError, "Frozen pan at bar"):
+                lab.motion_metrics(out, 2)
+
     def test_archive(self):
         lab.verify()
         self.assertEqual(lab.names(True)[0], lab.HERO)
