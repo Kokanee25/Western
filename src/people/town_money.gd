@@ -120,6 +120,14 @@ func move(a: StringName, b: StringName, n: int, why := "moved") -> int:
 	return n
 
 
+## `n` cents out of Harlan's pocket into `pid`'s (his purse is PlayerPurse's: whoever calls has paid it out there).
+func from_harlan(pid: StringName, n: int, why := "moved") -> void:
+	if n <= 0:
+		return
+	cents[pid] = has(pid) + n
+	log.append([why, "harlan", String(pid), n])
+
+
 ## `a` pays `b` what he owes him, as far as his pocket goes: what was paid (the debt's less by it).
 func settle(a: StringName, b: StringName) -> int:
 	var n := move(a, b, debt(a, b), "debt")

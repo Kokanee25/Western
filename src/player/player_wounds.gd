@@ -85,6 +85,10 @@ var down_cause := ""
 ## The words of every hit line said since the doctor last saw you (#2057: his card names only what these named).
 var hit_said: PackedStringArray = []
 var _pain_near_told := false
+## Put down by fists (TryBrawl, #2231): how you come round instead of at the doctor's, taken once: {at (Vector3, INF:
+## where you lie), where ("on the floor where you fell"), hours, hours_words ("half an hour"), lines [..., what it cost]}.
+## Killed, or carrying a wound the doctor hasn't seen, you're still taken to him, with its `lines` on his card.
+var floor_wake := {}
 ## Down (or dead), you stay down: no coming round (the gunfight lab, once its played fight is over,
 ## so its record, `read all` and what happens next agree: #595's "dead, then up again").
 var stays_down := false
@@ -1575,6 +1579,9 @@ func _limb_top(seg: StringName) -> StringName:
 ## the hours.
 func _come_round() -> void:
 	knocked_out.emit()
+	if not floor_wake.is_empty() and physiology.alive and not needs_doctor():
+		_come_round_on_the_floor()
+		return
 	_woke_t = _throb_t
 	_hit_line = ""
 	# Whoever hit you last may be long freed: read the meta untyped and check it's still there.
@@ -1631,7 +1638,36 @@ func _come_round() -> void:
 		lines.append(left)
 	if left != "" or says != DOCTOR_DAY:
 		lines.append(says)
+	lines.append_array(floor_wake.get("lines", []))
+	floor_wake = {}
 	say("\n".join(lines), 10.0, true)
+
+
+## Put down by fists and nothing worse (`floor_wake`): you come round where you lie, or where they put you, a
+## while on, your head your own again; nobody's bandaged you.
+func _come_round_on_the_floor() -> void:
+	var f := floor_wake
+	floor_wake = {}
+	_woke_t = _throb_t
+	_hit_line = ""
+	physiology.concussion = 0.0
+	out_cold = 0.0
+	if player.has_meta(&"last_hit_by"):
+		player.remove_meta(&"last_hit_by")
+	var at: Vector3 = f.get("at", Vector3.INF)
+	if at != Vector3.INF:
+		player.global_position = player.clear_spot_near(at)
+	player.velocity = Vector3.ZERO
+	var hours := float(f.get("hours", 0.5))
+	var clock := ""
+	var day := get_tree().get_first_node_in_group(&"day_cycle")
+	if day != null:
+		day.pass_hours(hours)
+		clock = " It's %s." % day.get_clock_text()
+	Events.hours_passed.emit(hours, &"out_cold")
+	var lines: PackedStringArray = ["You come round %s, %s on.%s" % [f.get("where", "where you fell"), f.get("hours_words", "a while"), clock]]
+	lines.append_array(f.get("lines", []))
+	say("\n".join(lines), 8.0, true)
 
 
 ## The broken bones a doctor's seen to on the ride in (`doctor_sees_you`).
