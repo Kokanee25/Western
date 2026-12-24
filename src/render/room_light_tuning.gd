@@ -123,9 +123,12 @@ extends Resource
 ## is (#2163). The viewport's shadow atlas holds 64 lights (scenes/main.tscn) and every daylight building's every
 ## window asked for a place: in saloon B at noon 21 of its own and 57 of its neighbours', and it was the saloon's
 ## that went without, so the room was shadowless and flat (the blind critic chose the older render for its cast
-## shadows). From further off a room is a glimpse through its glass.
+## shadows). From further off a room is a glimpse through its glass. And of the buildings that near, the nearest
+## always (the one you're in), the next while they all fit in `day_shadows_most` windows (48 of the atlas's 64, the
+## rest left to the lamps): in the doctor's by the hotel 14 and 44 and a third's asked for 65.
 @export var day_shadow_near := 6.0
 @export var day_shadow_slack := 2.0
+@export var day_shadows_most := 48
 ## And their colour: the sky's is opening_day_colour (pale blue: the rooms read a blue-grey wash
 ## to the judge, round 1); a daylight room's windows take this, near white.
 @export var day_window_colour := Color(1.0, 0.97, 0.92)

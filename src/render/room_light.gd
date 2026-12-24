@@ -71,6 +71,8 @@ const PATCH_SHARE := 2.0 / 3.0
 ## A room with none of its light in view takes its turn this often (s, not every third frame), and at once as it
 ## comes into view (#2169): its lamps' flicker, its fill and its windows are only worked out for someone to see.
 const UNSEEN_S := 0.5
+## How often the buildings whose windows cast shadows are chosen again (`_shadow_set`).
+const SHADOW_SET_S := 0.25
 ## How far a building's cellar goes under it, for the ball `_sees` tests (m).
 const CELLAR_M := 4.0
 ## The cone each building's `window_day` was set through (62 degrees, its edge 1.5: `lobe`): a daylight window
@@ -111,6 +113,7 @@ var _shares_due := true
 var _street: Array[Lamp] = []
 ## Real time since it started (s): each lamp's turn is its time since its last.
 var _now := 0.0
+var _shadows_at := 0.0
 var _refreshes := 0
 var _was_burning := false
 ## A member broke since the last tick (`_recast_broken`).
@@ -331,8 +334,9 @@ func _process(delta: float) -> void:
 	var gone := false
 	var vp: Viewport = null
 	var planes: Array[Plane] = []
-	var eye_vp: Viewport = null
-	var eye := Vector3.INF
+	if _now >= _shadows_at:
+		_shadows_at = _now + SHADOW_SET_S
+		_shadow_set()
 	for key: Variant in _rooms:
 		if not is_instance_valid(key):
 			gone = true
@@ -366,15 +370,6 @@ func _process(delta: float) -> void:
 		r.now = false
 		var dt := _now - r.turned
 		r.turned = _now
-		if r.daylight:
-			if r.viewport != eye_vp:
-				eye_vp = r.viewport
-				var cam := eye_vp.get_camera_3d() if is_instance_valid(eye_vp) else null
-				eye = cam.global_position if cam else Vector3.INF
-			var near := eye_near(r.building, eye, r.shadows_near)
-			if near != r.shadows_near:
-				r.shadows_near = near
-				r.sky_was = Vector2(-1.0, -1.0)  # (its openings' lights written again, with their shadows or without)
 		for l: Lamp in r.lamps:
 			_turn(l)
 		_flicker(r)
@@ -409,15 +404,77 @@ static func _view_planes(vp: Viewport) -> Array[Plane]:
 	return cam.get_frustum() if cam else ([] as Array[Plane])
 
 
+## How far the eye stands outside a building's walls, on the ground (0 in it or over it).
+static func eye_out(b: FalseFrontBuilding, eye: Vector3) -> float:
+	var at := (b.global_transform if b.is_inside_tree() else b.transform).affine_inverse() * eye
+	return Vector2(maxf(maxf(-at.x, at.x - b.width), 0.0), maxf(maxf(-at.z, at.z - b.depth), 0.0)).length()
+
+
 ## Is the eye in a building or within RoomLightTuning.day_shadow_near of its walls (`day_shadow_slack` further once it
 ## is, so it doesn't flicker at the edge)? Yes with no eye to ask (a headless run), and with the dial at 0.
 static func eye_near(b: FalseFrontBuilding, eye: Vector3, was := false) -> bool:
 	var tn := tune()
 	if eye == Vector3.INF or tn.day_shadow_near <= 0.0 or not is_instance_valid(b):
 		return true
-	var at := (b.global_transform if b.is_inside_tree() else b.transform).affine_inverse() * eye
-	var out := Vector2(maxf(maxf(-at.x, at.x - b.width), 0.0), maxf(maxf(-at.z, at.z - b.depth), 0.0))
-	return out.length() < tn.day_shadow_near + (tn.day_shadow_slack if was else 0.0)
+	return eye_out(b, eye) < tn.day_shadow_near + (tn.day_shadow_slack if was else 0.0)
+
+
+## Which of these buildings' windows cast shadows (#2163): `near` is each one's [how far out the eye stands, its
+## windows, was it casting]. The nearest always (the one you're in), then the next nearest while they all fit in
+## `most` windows: the viewport's shadow atlas holds 64 lights, and past it the ones that go without are anyone's
+## (in the doctor's by the hotel, 14 windows and the hotel's 44 and a third's left the room you stood in flat).
+static func shadow_set(near: Array, reach: float, slack: float, most: int) -> Array[bool]:
+	var order: Array = []
+	for i in near.size():
+		if float(near[i][0]) < reach + (slack if near[i][2] else 0.0):
+			order.append(i)
+	order.sort_custom(func(a: int, b: int) -> bool: return float(near[a][0]) < float(near[b][0]))
+	var on: Array[bool] = []
+	on.resize(near.size())
+	on.fill(false)
+	var sum := 0
+	for i: int in order:
+		if sum > 0 and sum + int(near[i][1]) > most:
+			break
+		sum += int(near[i][1])
+		on[i] = true
+	return on
+
+
+## The daylight buildings whose windows cast shadows now, by where each one's viewport's eye stands (four times a
+## second: `shadow_set`). With no eye to ask (a headless run) or the dial at 0, all of them.
+func _shadow_set() -> void:
+	var tn := tune()
+	var by_view := {}
+	for key: Variant in _rooms:
+		var r: Room = _rooms[key]
+		if not is_instance_valid(key) or not r.daylight or not is_instance_valid(r.building):
+			continue
+		if not by_view.has(r.viewport):
+			by_view[r.viewport] = []
+		(by_view[r.viewport] as Array).append(r)
+	for vp: Variant in by_view:
+		var cam := (vp as Viewport).get_camera_3d() if is_instance_valid(vp) else null
+		var rooms: Array = by_view[vp]
+		var on: Array[bool] = []
+		if cam == null or tn.day_shadow_near <= 0.0:
+			on.resize(rooms.size())
+			on.fill(true)
+		else:
+			var near: Array = []
+			for r: Room in rooms:
+				var windows := 0
+				for o: Dictionary in r.openings:
+					if o.kind == &"window":
+						windows += 1
+				near.append([eye_out(r.building, cam.global_position), windows, r.shadows_near])
+			on = shadow_set(near, tn.day_shadow_near, tn.day_shadow_slack, tn.day_shadows_most)
+		for i in rooms.size():
+			var r: Room = rooms[i]
+			if on[i] != r.shadows_near:
+				r.shadows_near = on[i]
+				r.sky_was = Vector2(-1.0, -1.0)  # (its openings' lights written again, with their shadows or without)
+				r.now = true
 
 
 ## Could any of a room's light be in view: is the ball round its building and all its lights reach not wholly past

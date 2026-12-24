@@ -1155,6 +1155,18 @@ func test_a_buildings_windows_cast_shadows_only_with_the_eye_in_it_or_near() -> 
 	check(RoomLight.eye_near(b, Vector3(4.0, 30.0, 5.0)), "over it counts as in it (its upper floors)")
 	check(RoomLight.eye_near(b, Vector3.INF), "with no eye to ask (a headless run): yes")
 	b.free()
+	# Of the buildings that near, the nearest always, the next while they all fit in the atlas's share.
+	var most := RoomLight.tune().day_shadows_most
+	check_eq(RoomLight.shadow_set([[0.0, 14, false], [3.0, 44, false], [5.0, 19, false]], near, slack, most), [true, false, false] as Array[bool],
+		"in the doctor's by the hotel: 14 and 44 pass %d, so the doctor's alone" % most)
+	check_eq(RoomLight.shadow_set([[0.0, 21, false], [4.0, 19, false], [40.0, 6, false]], near, slack, most), [true, true, false] as Array[bool],
+		"in the saloon by the store: both fit; the barber's across the street is too far")
+	check_eq(RoomLight.shadow_set([[0.0, 80, false], [2.0, 4, false]], near, slack, most), [true, false] as Array[bool],
+		"the one you're in always, however many its windows")
+	check_eq(RoomLight.shadow_set([[2.0, 44, false], [1.0, 6, false]], near, slack, most), [false, true] as Array[bool],
+		"from the walk: the nearer first, and the hotel's 44 no longer fit")
+	check_eq(RoomLight.shadow_set([[near + 1.0, 6, true], [near + 1.0, 6, false]], near, slack, most), [true, false] as Array[bool],
+		"one already casting holds a little further")
 	# In the game: a day store with the eye far off, then at its door.
 	var clock := DayCycle.new()
 	clock.config = load("res://config/day_cycle.tres")
@@ -1189,7 +1201,7 @@ func test_a_buildings_windows_cast_shadows_only_with_the_eye_in_it_or_near() -> 
 	for o: Dictionary in windows:
 		check((o.spot as SpotLight3D).visible and not (o.spot as SpotLight3D).shadow_enabled, "from 40 m off: lit, no shadow asked for")
 	cam.global_position = store.to_global(Vector3(store.width * 0.5, 1.6, -1.0))
-	for i in 8:
+	for i in 24:  # (the buildings that cast are chosen four times a second)
 		await physics_frames(1)
 		await process_frames(1)
 	for o: Dictionary in windows:

@@ -28,7 +28,7 @@ signal finished(open: bool)
 @export var pleat := 0.2
 ## Seconds to draw it fully open or shut (a stagehand hand over hand).
 @export var travel := 3.0
-@export var color := Color(0.5, 0.06, 0.07)
+@export var color := Color(0.42, 0.115, 0.105)
 @export var fringe_color := Color(0.62, 0.45, 0.16)
 @export var fringe := 0.07
 @export var seed := 902
