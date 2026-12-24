@@ -72,6 +72,63 @@ The keeper first, a man in his bed last, nobody once you've stepped away.
 - **wagonwright** (`silence.knock.wagonwright`): "Well. ... The tools are down, and a wheel wants daylight."
 - **joiner** (`silence.knock.carpenter`): "I've put the plane down. Two feet or twenty, it's tomorrow."
 
+### A man on the floor
+Only when nobody's said a thing about it for a few seconds. The jokes aren't said over a man who's bleeding. What the
+doctor says at his side is #2230's; here he only sets out.
+
+- **miner** (`silence.laid_out.miner`): "He's breathing, my son. I seen his waistcoat go."
+- **drifter** (`silence.still_down.drifter.pueblo`): "Saw a man go down like that in Pueblo. He got up on the Tuesday."
+- **rancher** (`silence.laid_out.rancher`): "Turn him on his side, please. He must not choke."
+- **hardware** (`silence.laid_out.hardware`): "What did you want it to do? ... Well. It did it."
+- **fiddler** (`silence.laid_out.fiddler`): "I allow that's the one he didn't see."
+- **saloon girl** (`silence.laid_out.girl`): "That's the first he's been quiet since sundown."
+- **pianist** (`silence.still_down.pianist`): "Ach, payday. In Leadville they did this in the street."
+- **undertaker** (`silence.still_down.undertaker.colour`): "No, he's not mine. Look at his colour."
+- **store wife** (`silence.still_down.store_wife`): "I'll thank somebody to put a coat under that man's head."
+- **section hand** (`silence.still_down.section_hand`): "Had a mule go down like that. She got up."
+- **shift boss** (`silence.still_down.shift_boss`): "Out. I've seen three this year. Two got up."
+- **wagonwright** (`silence.still_down.wagonwright`): "Well. ... He's sprung, not broke."
+- **swede** (`silence.still_down.swede`): "This one, he is too warm for me, ja?"
+- **bank clerk** (`silence.still_down.clerk`): "I beg your pardon, but ought he to be lying like that?"
+- **barkeep** (`silence.still_down.barkeep`): "He's lying where four men could stand. That's twenty cents a round." / "Jesus. Is he taking a room?"
+- **townsman** (`silence.still_down.townsman`): "He's not moved. I've been watching his hand."
+- **miner** (`silence.still_down.miner`): "Still abed, is he? 'Tis a hard floor for it."
+- **drifter** (`silence.still_down.drifter`): "We going to step over him all night, or does somebody want his feet?"
+- **undertaker** (`silence.still_down.undertaker`): "I'll stand by him a while. It's no trouble. They're mostly quieter."
+- **saloon girl** (`silence.still_down.girl`): "Somebody talk to him. My mother always said they can hear you."
+- **miner** (`silence.come_round.miner`): "There he is. Bide still, my son. The floor's not going nowhere."
+- **saloon girl** (`silence.come_round.girl`): "Welcome back. You didn't miss a thing."
+- **town drunk** (`silence.come_round.sarge`): "Present and accounted for. More or less."
+- **peck** (`silence.come_round.peck`): "He's getting up. I'd not stand so near him, if I were you."
+- **townsman** (`silence.come_round.townsman`): "Easy. Sit a minute before you stand."
+- **doctor** (`silence.doctor.leaves`): "Go ahead of me and keep them off him." / "Don't run. If he is breathing I will be in time, and if he isn't I won't."
+- **barkeep** (`silence.beaten_goes.barkeep`): "There goes a man good for three more tonight. That's fifteen cents."
+- **drifter** (`silence.beaten_goes.drifter`): "Walks like he's borrowed the legs."
+- **liveryman** (`silence.beaten_goes.liveryman`): "I'd not hire out a horse that walked like that."
+- **bank clerk** (`silence.beaten_goes.clerk`): "I beg your pardon, but oughtn't somebody to go along with him?"
+
+### Your gun, out and left out, then put up
+Never within three minutes of a shot. The barkeep's own word on it is #2230's.
+
+- **miner** (`silence.gun_kept_out.miner`): "Put 'un up, my son. I get enough of that underground."
+- **drifter** (`silence.gun_kept_out.drifter`): "You going to use that, or does it just like the air?"
+- **pianist** (`silence.gun_kept_out.pianist`): "I cannot play to that, if you please."
+- **hardware** (`silence.gun_kept_out.hardware`): "That'll go through him and the wall and whoever's behind it. What do you want it to do?"
+- **rancher** (`silence.gun_kept_out.rancher`): "There are people at their drink. Put it away, please."
+- **shift boss** (`silence.gun_kept_out.shift_boss`): "Count the room. Then count your cylinder."
+- **bank clerk** (`silence.gun_kept_out.clerk`): "I beg your pardon. Is that ... is that loaded?"
+- **undertaker** (`silence.gun_kept_out.undertaker`): "I'd sooner not measure anybody. Put it up."
+- **landlady** (`silence.gun_kept_out.landlady`): "There's windows on this street, and people behind them. Put it up."
+- **store wife** (`silence.gun_kept_out.store_wife`): "I taught school. Put that away, and don't let me say it twice."
+- **liveryman** (`silence.gun_kept_out.liveryman`): "Fire that by my horses and you'll buy ary one that runs."
+- **peck** (`silence.gun_kept_out.peck`): "Is somebody coming? ... Should I be indoors?"
+- **barkeep** (`silence.gun_put_up.barkeep`): "There. Now, who was I serving?"
+- **miner** (`silence.gun_put_up.miner`): "There. Now us can all breathe."
+- **drifter** (`silence.gun_put_up.drifter`): "Good. I'd picked out which table."
+- **saloon girl** (`silence.gun_put_up.girl`): "There's a good boy."
+- **pianist** (`silence.gun_put_up.pianist`): "So. From the beginning, then."
+- **landlady** (`silence.gun_put_up.landlady`): "I guess that's where it lives. Leave it there."
+
 ## Silences that are right, and stay
 
 - **After a shot.** Nobody has a word about a gun that's just gone off; they beg, or get down. (Found by playing it: the first
