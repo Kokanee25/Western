@@ -1115,3 +1115,25 @@ func test_the_lamps_share_of_the_days_fill_follows_the_eye() -> void:
 	z.windows = 0.0
 	check(is_equal_approx(RoomLight._zone_day(z), 0.05), "shuttered, the least is the night's lamps as the eye has them")
 
+
+func test_the_sky_gives_a_window_less_with_the_sun_low() -> void:
+	# (#2163) Saloon B at golden hour: every window's sky at noon's strength left the low sun nothing to do.
+	var clock := DayCycle.new()
+	clock.config = load("res://config/day_cycle.tres")
+	var dial := RoomLight.tune().day_window_low_sun
+	var at := {}
+	for h: float in [12.0, 15.0, 16.0, 17.6, 18.5]:
+		clock.time_of_day = h
+		at[h] = RoomLight.sky_level(clock)
+	check(is_equal_approx(at[12.0], 1.0), "at noon, all of it")
+	check(at[15.0] > 0.9, "at three nearly all (%.2f)" % at[15.0])
+	check(at[17.6] < at[16.0] and at[18.5] < at[17.6], "less as the sun goes down (%.2f, %.2f, %.2f)" % [at[16.0], at[17.6], at[18.5]])
+	check(at[17.6] < 0.6 and at[18.5] >= dial - 0.001, "under six tenths an hour and a half before sunset, never under the dial")
+	check(is_equal_approx(RoomLight.sky_level(null), 1.0), "with no clock, all of it")
+	clock.free()
+	var z := RoomLight.Zone.new()
+	z.day_floor = 0.16
+	z.windows = 0.3
+	z.sky = 0.3
+	check(is_equal_approx(RoomLight._zone_day(z), 0.09), "and the windows' fill by as much")
+

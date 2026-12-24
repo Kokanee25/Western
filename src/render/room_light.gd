@@ -190,6 +190,8 @@ class Zone:
 	var lamps := 0.0
 	var windows := 0.0
 	var eye := 1.0
+	## What the sky gives of its noon light (`sky_level`): the windows' fill and the day's least by it.
+	var sky := 1.0
 	## What went into it (the lab and the tests): the lamps' flux, the windows', the mean albedo, the
 	## surface (m2), the enclosure.
 	var lamp_flux := 0.0
@@ -320,6 +322,7 @@ func _process(delta: float) -> void:
 	var turned := up != _sun_was_up
 	_sun_was_up = up
 	var sky := _sky_now(clock)
+	var level := sky_level(clock)
 	var frame := Engine.get_process_frames()
 	var n := frame
 	var purged := false
@@ -362,10 +365,10 @@ func _process(delta: float) -> void:
 		for l: Lamp in r.lamps:
 			_turn(l)
 		_flicker(r)
-		_fill(r, sky.y)
+		_fill(r, sky.y, level)
 		if r.easing:
 			_ease_opens(r, dt)
-		_openings_light(r, clock, sky)
+		_openings_light(r, clock, Vector2(sky.x, sky.y * level))
 		if r.daylight:
 			_sun_light(r, clock)
 			if r.day_due:
@@ -420,6 +423,15 @@ static func _sky_now(clock: DayCycle) -> Vector2:
 	if clock.moon and clock.config.moon_max_energy > 0.0 and clock.moon.visible:
 		moon = clock.moon.light_energy / clock.config.moon_max_energy
 	return Vector2(moon, clock.get_daylight())
+
+
+## What the sky gives a window of its noon light, by the sun's height (RoomLightTuning.day_window_low_sun, #2163):
+## 1 with the sun high, the dial's share with it on the horizon (DayCycle's own low-sun curve).
+static func sky_level(clock: DayCycle) -> float:
+	if clock == null or clock.config == null:
+		return 1.0
+	var low := 1.0 - smoothstep(0.1, 0.6, clock.get_sun_direction().y)
+	return lerpf(1.0, tune().day_window_low_sun, low)
 
 
 func _physics_process(delta: float) -> void:
@@ -1359,11 +1371,11 @@ func _shares() -> void:
 		(_rooms[b] as Room).share = float(lit.get(b, 0.0)) / a if a > 0.0 else 1.0
 
 
-func _fill(r: Room, day: float) -> void:
+func _fill(r: Room, day: float, level := 1.0) -> void:
 	if not is_instance_valid(r.probe):
 		return
 	if _zones_on(r):
-		_zones_light(r, day)
+		_zones_light(r, day, level)
 	var tn := tune()
 	var scale := tn.ambient_scale * (r.share if tn.ambient_follows_lamps else 1.0)
 	if not is_equal_approx(float(r.probe.get_meta(&"room_light_scale", -1.0)), scale):
@@ -1498,10 +1510,11 @@ func _zone_fills(r: Room) -> void:
 
 ## A zone's fill by full day: its least (the night's with every opening shut, #2176) or its lamps' and windows'
 ## together, the lamps' share as the eye has it by day (OilLamp.eye, #2163: a lamp lit by day isn't brighter for
-## the eye having opened to a dim room, and neither is what it gives the room).
+## the eye having opened to a dim room, and neither is what it gives the room), the windows' and the day's least
+## as the sky gives them (`sky_level`: less with the sun low).
 static func _zone_day(z: Zone) -> float:
 	var lamps := z.lamps * z.eye
-	return maxf(lerpf(maxf(z.night_least, lamps), z.day_floor, z.lit), lamps + z.windows)
+	return maxf(lerpf(maxf(z.night_least, lamps), z.day_floor * z.sky, z.lit), lamps + z.windows * z.sky)
 
 
 ## What a light at `at` puts on the surfaces of `box` (both in the building's space), per unit of its energy
@@ -1525,12 +1538,13 @@ static func fill_level(flux: float, rho: float, area: float, enclosure: float) -
 
 
 ## Each zone's probe at its fill now (DayCycle sets it too when its clock runs; the labs hold it).
-func _zones_light(r: Room, day: float) -> void:
+func _zones_light(r: Room, day: float, level := 1.0) -> void:
 	for z: Zone in r.zones:
 		if z.night < 0.0 or not is_instance_valid(z.probe):
 			continue
-		if absf(OilLamp.eye - z.eye) > 0.01:
+		if absf(OilLamp.eye - z.eye) > 0.01 or absf(level - z.sky) > 0.01:
 			z.eye = OilLamp.eye
+			z.sky = level
 			z.day = _zone_day(z)
 			z.probe.set_meta(&"room_fill_day", z.day)
 		var e := lerpf(z.night, z.day, day)

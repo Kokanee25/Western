@@ -191,7 +191,10 @@ scrolling as you walk a long frame every ~0.8 m, N's switch turns it on), every 
 exposure a `CameraAttributesPractical` multiplier (`real.exposure`: DayCycle sets the tonemap's
 own); inside a building by day (under a roof and in an `interior_ambient` probe's box, so not under a
 porch roof) the exposure eases to `real.exposure_indoor` (2.8, #1639) over `real.indoor_ease` s, scaled by
-daylight, snapping across a cut (#1053: the eye adapting; the street keeps `real.exposure`);
+daylight, snapping across a cut (#1053: the eye adapting; the street keeps `real.exposure`); a lamp's drawn
+light is divided by what the eye opened (`RealLook.lamp_eye` sets `OilLamp.eye`: the night's exposure over this
+moment's, #2163: saloon B's lamps lit at five under x2.8 washed the bar room out; RoomLight's `_zone_day` takes
+the lamps' share of the fill by it; `energy`, what SightLight reads, is untouched);
 SDFGI's energy eased to `real.sdfgi_indoor` under a roof (a ray up four times a second),
 `real.sdfgi_outdoor` in the open; StandardMaterial3Ds' and decals' nearest filtering made linear,
 what's added later too. Emitters that undo ACES (`aces.gdshaderinc`: fire, glass, backdrop) still

@@ -382,6 +382,13 @@ func _dials(set: Dictionary) -> Dictionary:
 		elif k.begins_with("sun."):
 			was[k] = shafts.get(k.substr(4))
 			shafts.set(k.substr(4), set[k])
+		elif k.begins_with("real."):  # the real look's own dials (RealLook.dials: `real.exposure_indoor`)
+			was[k] = look.dials[k.substr(5)]
+			look.dials[k.substr(5)] = set[k]
+		elif k.begins_with("day."):  # the day's (DayCycleConfig: `day.sun_max_energy`); the clock is set again below
+			was[k] = clock.config.get(k.substr(4))
+			clock.config.set(k.substr(4), set[k])
+			clock.set_time(clock.time_of_day)
 		else:
 			was[k] = room.get(k)
 			room.set(k, set[k])

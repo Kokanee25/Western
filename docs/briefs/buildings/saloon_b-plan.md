@@ -352,6 +352,8 @@ Shots are building metres (x along the front, y up, z back); the rig renders eac
 
 Before (the GPU, `light-saloon-b1`, 59 renders): by night the card tables under the chandelier stood black (median 3.7%) and the card room at 4%, its one lamp lighting its own wall; the upper hall's west half black; the change room the brightest room in the house (22%).
 
+Golden hour (17:36 from the door: median 48%, no darks): the house's lamps, lit at five, were drawn under the day's indoor exposure (x2.8). A lamp's drawn light is now divided by what the eye opened (`OilLamp.eye`, set by RealLook), and the lamps' share of the room's fill with it.
+
 The chandelier hung at 2.75 m over the floor (the spec's `lamps.chandelier.y` 5.6 -> 3.7): 2 m over the card tables, which take eighteen times the light.
 
 The two shaded gaming lamps moved from over the change room to the card room's tables, shadowed so the shade cuts the light above its rim; the card room's wall lamp at a third like the others, burning as late as the tables.
