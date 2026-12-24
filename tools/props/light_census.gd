@@ -54,7 +54,8 @@ func _run() -> void:
 		by_id[r.id] = entry
 	var stray := {"lamps": [], "openings": []}
 	# The lamps (every OilLamp under the building, wherever its spec put it).
-	for lamp: Node3D in b.get(&"lamps"):
+	# (Every one in the tree, not the building's own list: a dressing prop's lamp, a hung lamp's, isn't in that.)
+	for lamp: Node3D in b.find_children("*", "OilLamp", true, false):
 		var at: Vector3 = b.to_local(lamp.global_position)
 		var named: Node = lamp
 		while String(named.name) in ["Light", "Body"] and named.get_parent() != b:

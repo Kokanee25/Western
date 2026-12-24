@@ -2750,7 +2750,8 @@
 				9.39,
 				9.14
 			],
-			"y": 5.6,
+			"y": 4.4,
+			"_doc_y": "#2163: hung at 4.4 (3.45 m over the floor, under the gallery's floor line; it was 5.6). At 5.6 its lamps' reach (4.5 m) ended above the card tables, which stood black at night under the room's one chandelier (the lighting plan's key shot `tables`); lower, the tables and the men at them take its light (#1786) and the gallery's walls take less (#1768)",
 			"radius": 0.7,
 			"lamps": 6,
 			"truss": 9.14,
@@ -2942,9 +2943,12 @@
 				"height": 1.6,
 				"lit": [
 					17,
-					23
+					4
 				],
-				"side": "+"
+				"side": "+",
+				"energy": 0.4,
+				"reach": 4.0,
+				"_doc": "#2163: at a third like the house's other wall lamps (#1786; it kept a full lamp's energy when the card room moved upstairs, #1917, and lit only its own wall), and burning as late as the tables it serves"
 			},
 			{
 				"room": "gallery",
@@ -2964,17 +2968,17 @@
 			{
 				"room": "upper_hall",
 				"kit": "reflector_lamp",
-				"wall": "front",
+				"wall": "rooms_front",
 				"level": "upper",
-				"at": 1.0,
+				"at": 2.9,
 				"height": 1.7,
 				"lit": [
 					17,
 					4
 				],
-				"side": "+",
 				"energy": 0.2,
-				"reach": 4.0
+				"reach": 4.0,
+				"_doc": "#2163: the hall's west lamp, on the hall's own wall between the first two rooms' doors (it was given the wall \"front\", which put it in the dance hall on top of that room's lamp at 1.0: the lighting census showed two flames at one spot and the hall's west end dark)"
 			},
 			{
 				"room": "upper_hall",
@@ -3555,6 +3559,7 @@
 			"stage": [
 				{
 					"id": "foot_0",
+					"_doc": "#2163: the eight at 0.38 of a lamp's each (0.55 burnt the red drop to orange-white, the brightest thing in the room from the door; the tables are, #1786)",
 					"kit": "footlight",
 					"at": [
 						2.87,
@@ -3563,7 +3568,7 @@
 					],
 					"facing": 180,
 					"light": 0.1,
-					"energy": 0.55,
+					"energy": 0.38,
 					"reach": 4.0,
 					"shadows": false
 				},
@@ -3577,7 +3582,7 @@
 					],
 					"facing": 180,
 					"light": 0.1,
-					"energy": 0.55,
+					"energy": 0.38,
 					"reach": 4.0,
 					"shadows": false
 				},
@@ -3591,7 +3596,7 @@
 					],
 					"facing": 180,
 					"light": 0.1,
-					"energy": 0.55,
+					"energy": 0.38,
 					"reach": 4.0,
 					"shadows": false
 				},
@@ -3605,7 +3610,7 @@
 					],
 					"facing": 180,
 					"light": 0.1,
-					"energy": 0.55,
+					"energy": 0.38,
 					"reach": 4.0,
 					"shadows": false
 				},
@@ -3619,7 +3624,7 @@
 					],
 					"facing": 180,
 					"light": 0.1,
-					"energy": 0.55,
+					"energy": 0.38,
 					"reach": 4.0,
 					"shadows": false
 				},
@@ -3633,7 +3638,7 @@
 					],
 					"facing": 180,
 					"light": 0.1,
-					"energy": 0.55,
+					"energy": 0.38,
 					"reach": 4.0,
 					"shadows": false
 				},
@@ -3647,7 +3652,7 @@
 					],
 					"facing": 180,
 					"light": 0.1,
-					"energy": 0.55,
+					"energy": 0.38,
 					"reach": 4.0,
 					"shadows": false
 				},
@@ -3661,7 +3666,7 @@
 					],
 					"facing": 180,
 					"light": 0.1,
-					"energy": 0.55,
+					"energy": 0.38,
 					"reach": 4.0,
 					"shadows": false
 				},
@@ -4214,27 +4219,30 @@
 					"id": "shaded_lamp_0",
 					"kit": "hanging_lamp_shaded",
 					"at": [
-						8.38,
-						2.625,
-						17.432
+						8.6,
+						6.3,
+						3.048
 					],
 					"facing": 0,
 					"light": 0.33,
 					"shadows": false,
-					"energy": 1.2
+					"energy": 1.2,
+					"reach": 4.0,
+					"_doc": "#2163: the gaming lamps go with the games (#1917 moved the faro bank and the card table up to the card room and left the two shaded lamps over the change room, the brightest room in the house at night): hung from the truss's tie over the faro bank, and the next over the card table; reach 4 (3 m at light.lamps' x0.75), the room's own"
 				},
 				{
 					"id": "shaded_lamp_1",
 					"kit": "hanging_lamp_shaded",
 					"at": [
-						6.99,
-						2.625,
-						17.127
+						10.4,
+						6.3,
+						3.048
 					],
 					"facing": 0,
 					"light": 0.33,
 					"shadows": false,
-					"energy": 1.2
+					"energy": 1.2,
+					"reach": 4.0
 				},
 				{
 					"id": "piano",

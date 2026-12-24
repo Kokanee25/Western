@@ -38,16 +38,16 @@ The building's own dials (its spec's `light`): `window_day` 14.0, `day_fill` 0.3
 
 | Room | Lamps (how many, energy, reach m, lit) | Doors and windows (faces, size m, sun) |
 | --- | --- | --- |
-| bar_room | 6 x 1.72, 4.5 m, 17-4 h; 2 x 1.04, 3 m, 17-4 h; 2 x 2.86, 4.5 m, 17-4 h; 1 x 3.12, 5.25 m, 17-4 h; 1 x 2.73, 4.5 m, 17-4 h | window S 2.44 x 2.4, no sun; window S 2.13 x 2.4, no sun; window S 1.83 x 2.4, no sun; window W 1.52 x 2.3, sun 13:00-19:30; window W 1.52 x 2.3, sun 13:00-19:30; window W 1.52 x 2.3, sun 13:00-19:30; door SW 1.83 x 2.89, sun 16:00-19:30 |
+| bar_room | 8 x 1.43, 3 m, 17-4 h; 6 x 1.72, 4.5 m, 17-4 h; 6 x 2.6, 5.25 m, 17-4 h; 2 x 1.04, 3 m, 17-4 h; 2 x 2.86, 4.5 m, 17-4 h; 1 x 3.12, 5.25 m, 17-4 h; 1 x 2.73, 4.5 m, 17-4 h | window S 2.44 x 2.4, no sun; window S 2.13 x 2.4, no sun; window S 1.83 x 2.4, no sun; window W 1.52 x 2.3, sun 13:00-19:30; window W 1.52 x 2.3, sun 13:00-19:30; window W 1.52 x 2.3, sun 13:00-19:30; door SW 1.83 x 2.89, sun 16:00-19:30 |
 | stair_hall | 1 x 1.04, 3 m, 17-4 h | door W 1.07 x 2.53, sun 13:00-19:30; window W 0.91 x 1.83, sun 13:00-19:30; door N 0.91 x 2.13, sun 6:30-18:30 |
-| change_room | 1 x 1.21, 3 m, 17-4 h; 1 x 1.04, 3 m, 17-4 h | **none** |
+| change_room | 1 x 1.21, 3 m, 17-4 h; 1 x 1.04, 3 m, 17-4 h; 1 x 4.16, 5.25 m, 17-4 h, shadows | **none** |
 | kitchen | 1 x 3.12, 4.5 m, 5-22 h | window N 1.22 x 1.22, sun 6:30-18:30 |
 | store_room | 1 x 2.34, 4.5 m, 17-23 h | window E 0.91 x 1.22, sun 5:00-11:30; door N 1.07 x 2.13, sun 6:30-18:30 |
 | cellar | **none** | **none** |
-| dance_hall | 2 x 0.73, 3 m, 17-4 h; 1 x 0.78, 3 m, 17-4 h; 1 x 3.12, 4.5 m, 17-23 h; 1 x 0.52, 3 m, 17-4 h | door S 1.22 x 2.3, no sun; door S 1.22 x 2.3, no sun; window E 1.22 x 1.83, sun 5:00-11:30; window E 1.22 x 1.83, sun 5:00-11:30 |
-| card_room | **none** | window S 0.91 x 1.83, no sun; door S 0.91 x 2.13, no sun; door W 0.91 x 2.13, sun 13:00-19:30; window W 0.91 x 1.83, sun 13:00-19:30 |
+| dance_hall | 2 x 0.73, 3 m, 17-4 h; 2 x 2.6, 5.25 m, 17-4 h; 1 x 0.78, 3 m, 17-4 h | door S 1.22 x 2.3, no sun; door S 1.22 x 2.3, no sun; window E 1.22 x 1.83, sun 5:00-11:30; window E 1.22 x 1.83, sun 5:00-11:30 |
+| card_room | 2 x 3.12, 3 m, 17-4 h; 1 x 1.04, 3 m, 17-4 h | window S 0.91 x 1.83, no sun; door S 0.91 x 2.13, no sun; door W 0.91 x 2.13, sun 13:00-19:30; window W 0.91 x 1.83, sun 13:00-19:30 |
 | gallery | 1 x 2.6, 3 m, 17-4 h | window W 0.91 x 1.83, sun 13:00-19:30; window W 0.91 x 1.83, sun 13:00-19:30 |
-| upper_hall | 1 x 0.52, 3 m, 17-4 h | window W 0.91 x 1.83, sun 13:00-19:30; door E 0.91 x 2.13, sun 5:00-11:30 |
+| upper_hall | 2 x 0.52, 3 m, 17-4 h | window W 0.91 x 1.83, sun 13:00-19:30; door E 0.91 x 2.13, sun 5:00-11:30 |
 | office | 1 x 2.34, 4.5 m, 19-23 h | window N 0.91 x 1.52, sun 6:30-18:30 |
 | room_4 | 1 x 2.34, 4.5 m, 19-23 h | window N 0.91 x 1.52, sun 6:30-18:30 |
 | room_5 | 1 x 2.34, 4.5 m, 19-23 h | window N 0.91 x 1.52, sun 6:30-18:30 |
@@ -66,8 +66,9 @@ Shots are building metres (x along the front, y up, z back); the rig renders eac
 
 **Every light and its source:**
 
-- The chandelier: six flat-wick founts on an iron ring in the well (Lamp24-29, 4.7 m over the floor), lowered on its chain and lit by the barkeep at five, burning till four.
+- The chandelier: a wheel of six flat-wick founts hung on iron rods from a truss in the well (Lamp24-29), 3.45 m over the floor since this pass (it hung at 4.65 m, past its lamps' reach of the tables), lit by the barkeep at five, burning till four.
 - Two bar lamps on the bar top (Lamp30, Lamp31): glass founts with chimneys, the barkeep's own; five till four.
+- Six hanging lamps in two rows under the dance floor's joists, over the bar and the tables beside it (hanging_lamp_0 to 5), five till four.
 - Wall bracket lamps with tin reflectors: one over the side windows (KitLamp00), one by the front door (KitLamp03), two on the back wall by the stage (KitLamp01, and the one by the stage's steps); five till four.
 - By day: three front windows on Main Street (south, the sun never on them: the game's sun crosses the north sky), three side windows and the corner door on North-South Street (west: the sun from one o'clock, the corner door from four).
 - By night with the lamps out: the moon through the side windows only.
@@ -99,7 +100,7 @@ Shots are building metres (x along the front, y up, z back); the rig renders eac
 
 | Key shot | From | Looks at | fov | Hours | What it must show |
 | --- | --- | --- | --- | --- | --- |
-| from_bar | 11.4, 2.55, 13.9 | 11.4, 2.6, 21 | 66 | 12, 21.5 | down the hall to the yard door, the stair on the left |
+| from_bar | 10.6, 2.55, 14 | 11.3, 2.3, 21 | 66 | 12, 21.5 | down the hall to the yard door, the stair on the left |
 | back_door | 11.4, 2.55, 21.3 | 11, 3.2, 14.5 | 66 | 15, 21.5 | from the yard door: the stair up, the bar room's light through its door |
 
 **Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): night: p50 2-14, dark 0.3-0.8, clipped 0-0.01, pool_over_median 8-400; day: p50 12-26, dark 0.05-0.5, clipped 0-0.02
@@ -189,8 +190,8 @@ Shots are building metres (x along the front, y up, z back); the rig renders eac
 
 **Every light and its source:**
 
-- Four small wall bracket lamps round the walls (KitLamp09, 10, 11, 14: two of them stand at one spot on the front wall, which the pass looks at), five till four.
-- One bracket lamp at the well's rail (KitLamp12), five till eleven.
+- Three small wall bracket lamps (KitLamp09 on the yard wall, KitLamp10 and KitLamp11 on the front wall), five till four.
+- Two hanging lamps from the trusses' ties over the floor (dance_lamp_0, dance_lamp_1), five till four.
 - The chandelier's light up the well from the bar room.
 - By day: two glazed doors onto the balcony (south, sky only) and two yard-side windows (east: morning sun).
 
@@ -207,11 +208,12 @@ Shots are building metres (x along the front, y up, z back); the rig renders eac
 
 #### card_room
 
-**What its light says:** The faro bank's room over the corner: it should be the richest light in the house, a lamp low over the green cloth and faces round it, the walls dark. Today it has no lamp of its own (the census): by night it is lit only by what comes off the gallery.
+**What its light says:** The faro bank's room over the corner: the richest light in the house, a shaded lamp low over each green cloth and the faces round it, the walls a stop or two down and the corners dark.
 
 **Every light and its source:**
 
-- No lamp of its own today (the census: none). The pass's question: a hanging lamp over the faro table (a duplex burner under a green shade, the dealer's).
+- Two hanging lamps under green dome shades, hung from the truss's tie over the faro bank and the card table (shaded_lamp_0, shaded_lamp_1), five till four: the gaming lamps, which had been left over the change room downstairs when the games moved up (#1917).
+- One small wall bracket lamp on the dance hall's partition (KitLamp12), at a third like the house's other wall lamps, five till four.
 - By day: a front window and a balcony door (south, sky only), a balcony door and a window on the side street (west: sun from 13:00).
 
 **Sun and sky:** West window and door: direct sun from 13:00 to sundown, across the table by four.
@@ -232,7 +234,7 @@ Shots are building metres (x along the front, y up, z back); the rig renders eac
 **Every light and its source:**
 
 - One wall bracket lamp (KitLamp13), five till four.
-- The chandelier, level with the rail.
+- The chandelier, now below the rail: you look down on its wheel and the tables it lights.
 - By day two side windows (west: sun from 13:00).
 
 **Sun and sky:** West windows: afternoon sun across the gallery's floor and down into the well.
@@ -241,18 +243,18 @@ Shots are building metres (x along the front, y up, z back); the rig renders eac
 
 | Key shot | From | Looks at | fov | Hours | What it must show |
 | --- | --- | --- | --- | --- | --- |
-| along | 12.1, 6.5, 13 | 12.1, 6.3, 6 | 66 | 16, 21.5 | along the gallery to the card room's door |
-| down | 12.1, 6.5, 6 | 9, 3.5, 10.5 | 66 | 16, 21.5 | over the rail: the chandelier and the tables under it |
+| along | 12.35, 6.5, 13 | 12, 6.2, 6 | 66 | 16, 21.5 | along the gallery to the card room's door |
+| down | 12.35, 6.5, 7.6 | 9, 3.2, 9.6 | 66 | 16, 21.5 | over the rail: the chandelier and the tables under it |
 
 **Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): night: p50 2-14, dark 0.3-0.8, clipped 0-0.01, pool_over_median 8-400; day: p50 12-26, dark 0.05-0.5, clipped 0-0.02
 
 #### upper_hall
 
-**What its light says:** A corridor at night: one small lamp, doors in the dark, light under them.
+**What its light says:** A corridor at night: two small lamps, doors in the dark between them, light under some.
 
 **Every light and its source:**
 
-- One small wall bracket lamp (KitLamp15), five till four.
+- Two small wall bracket lamps on the rooms' wall (KitLamp14 between the first two rooms' doors, KitLamp15 toward the stair), five till four. The west one had been given the dance hall's front wall by mistake and stood on top of that room's lamp: the hall's west half was black.
 - By day a window at the stair's end (west) and the outside stair's door (east).
 
 **Sun and sky:** West window: afternoon. East door: morning, when it stands open.
@@ -345,6 +347,22 @@ Shots are building metres (x along the front, y up, z back); the rig renders eac
 | back | 2.4, 6.5, 21.4 | 0.55, 6, 15.8 | 66 | 9, 21.5 | from the window back to the door |
 
 **Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): night: p50 2-14, dark 0.3-0.8, clipped 0-0.01, pool_over_median 8-400; day: p50 12-26, dark 0.05-0.5, clipped 0-0.02
+
+#### The pass
+
+Before (the GPU, `light-saloon-b1`, 59 renders): by night the card tables under the chandelier stood black (median 3.7%) and the card room at 4%, its one lamp lighting its own wall; the upper hall's west half black; the change room the brightest room in the house (22%).
+
+The chandelier hung lower (the spec's `lamps.chandelier.y` 5.6 -> 4.4): its lamps reach the tables and the men at them.
+
+The two shaded gaming lamps moved from over the change room to the card room's tables; the card room's wall lamp at a third like the others, burning as late as the tables.
+
+The upper hall's west lamp put on the hall's own wall (it stood in the dance hall on top of that room's lamp).
+
+The stage's eight footlights at 0.38 of a lamp's each (0.55): they burnt the red drop to orange-white, the brightest thing in the room from the door.
+
+An unlit lamp's glass chimney takes the room's light (`chimney_glass.gdshader`: it was unshaded, pale grey in a dark room).
+
+The census counts every lamp in the building's tree (the hung lamps are dressing props, not in the building's own list) and puts a wall lamp in the room it stands in.
 
 ## Sources
 
