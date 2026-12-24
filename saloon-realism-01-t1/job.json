@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-24T16:20:25+00:00",
+ "month_spend_before": 30.869805752551656,
+ "month_cap": 44.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "548",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/51619980739",
+ "branch": "claude/saloon-realism-01-runpod",
+ "request": "requests/render/saloon-realism-01-t1.txt",
+ "sha": "64add85cdf612f10396ab8cf8cdb8f0ca526956e",
+ "published": "2026-12-24T16:20:29+00:00"
+}
