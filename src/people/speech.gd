@@ -167,6 +167,14 @@ static func speaking(man: Node) -> bool:
 	return v != null and now() < float(v[0])
 
 
+## Seconds of his line still to say (0: he's quiet).
+static func left_s(man: Node) -> float:
+	if man == null or not is_instance_valid(man):
+		return 0.0
+	var v: Variant = _voice.get(man.get_instance_id())
+	return maxf(float(v[0]) - now(), 0.0) if v != null else 0.0
+
+
 ## How long a line takes to say (the director's count: words, not the mouth's plan).
 static func seconds_of(text: String) -> float:
 	var d: Dictionary = data().get("pace", {})
