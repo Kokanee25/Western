@@ -342,7 +342,8 @@ func step(delta: float) -> bool:
 					var by := brain.saw_shooter()
 					var on := "react.back"
 					if by != null:
-						on = "react.back.you" if brain._to_his_face(by) else "react.back.saw"
+						# (Its words are of a man with a gun, #2230: not of two at their fists.)
+						on = "react.back.you" if brain._to_his_face(by) else ("react.back.saw" if Speech.holds(&"shots", 300, body) else "react.back")
 					if brain._gun_on_me() or not _bark(on):
 						brain.say_relief()  # (a gun on him: a covered man's line, never "Is he gone?", #1529)
 				# Come back to himself, a man down he saw and nobody gone for help: he goes now.

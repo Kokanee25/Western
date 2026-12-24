@@ -548,11 +548,11 @@
      "delivery": "",
      "words": [
       {
-       "text": "There's a man down by {where}.",
+       "text": "A man's gone down {at}.",
        "status": "built"
       },
       {
-       "text": "A man went down by {where}. I never saw what took him.",
+       "text": "A man went down {at}. I never saw what took him.",
        "status": "new"
       }
      ],
@@ -2659,6 +2659,9 @@
      },
      "condition": "",
      "delivery": "",
+     "needs": {
+      "shots": 300
+     },
      "words": [
       {
        "text": "Damn fool, firing off like that.",
@@ -3199,6 +3202,99 @@
        "status": "new"
       }
      ],
+     "takes": []
+    },
+    {
+     "id": "doctor.tend.out",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2230; FetchHelp): come to a man down and out of his senses.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Down on one knee, two fingers at the neck; to the room.",
+     "needs": {
+      "to": {
+       "alive": true,
+       "awake": false,
+       "within": 4
+      }
+     },
+     "words": [
+      {
+       "text": "Give him room. He's breathing.",
+       "status": "new"
+      },
+      {
+       "text": "Stand back, the lot of you. Let me see him.",
+       "status": "new"
+      },
+      {
+       "text": "Out cold. Somebody move that lamp nearer.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2230)",
+     "takes": []
+    },
+    {
+     "id": "doctor.tend.up",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2230; FetchHelp): come to a man hurt, awake.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Close, turning his face to the light.",
+     "needs": {
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 4
+      }
+     },
+     "words": [
+      {
+       "text": "Look at me. No, at me. How many fingers?",
+       "status": "new"
+      },
+      {
+       "text": "Hold still. Let me see your eyes.",
+       "status": "new"
+      },
+      {
+       "text": "Don't get up on my account. Let me look at you.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2230)",
+     "takes": []
+    },
+    {
+     "id": "doctor.tend.home",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2230; FetchHelp): done with him; he can stand.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Shutting the bag.",
+     "needs": {
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 4
+      }
+     },
+     "words": [
+      {
+       "text": "Home, and bed. And nothing stronger than water.",
+       "status": "new"
+      },
+      {
+       "text": "Go home. Sleep on your back, and come by in the morning.",
+       "status": "new"
+      },
+      {
+       "text": "You'll have a head on you tomorrow. Go home.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2230)",
      "takes": []
     }
    ]
@@ -4293,7 +4389,43 @@
       }
      ],
      "added": "2026-11-26 (#1292)",
-     "takes": []
+     "takes": [],
+     "needs": {
+      "fact": {
+       "nolaw.deputy": false
+      }
+     }
+    },
+    {
+     "id": "bar.round.deputy",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2230): a round stood by Harlan with the badge on: he's no stranger here.",
+     "when": "said every time",
+     "condition": "",
+     "delivery": "Loud, for the room.",
+     "tag": "proud",
+     "strength": 0.6,
+     "words": [
+      {
+       "text": "The deputy's buying! Step up, gents.",
+       "status": "new"
+      },
+      {
+       "text": "Round for the house, on the law. Glasses up.",
+       "status": "new"
+      },
+      {
+       "text": "Drinks on the deputy. Don't all rush.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2230)",
+     "takes": [],
+     "needs": {
+      "fact": {
+       "nolaw.deputy": true
+      }
+     }
     },
     {
      "id": "bar.round.thanks",
@@ -25983,6 +26115,176 @@
      ],
      "added": "2026-12-23 (#2206)",
      "takes": []
+    },
+    {
+     "id": "manners.fists.late",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2230; TownManners): he comes to it only now: you beat a man down in his room while his back was turned, or he was off for the doctor, and here you are still. Told out.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Across the room, pointing at the door.",
+     "words": [
+      {
+       "text": "You. You put a man on my floor tonight, and you're still stood here? Out.",
+       "status": "new"
+      },
+      {
+       "text": "I've not forgot what you did in here. You're done tonight. Get out.",
+       "status": "new"
+      },
+      {
+       "text": "You think I'd pour for you, after that? Out of my place.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2230)",
+     "takes": []
+    },
+    {
+     "id": "manners.gun",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2230; TownManners): your gun's been out in his room `gun_warn_s`, and nobody's quarrel or the law's work to call for it.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Quieter than the first time. Both hands where you can see them.",
+     "needs": {
+      "to": {
+       "gun_out": true
+      }
+     },
+     "words": [
+      {
+       "text": "That gun goes away now, or you do.",
+       "status": "new"
+      },
+      {
+       "text": "Put it up now, or you're out that door.",
+       "status": "new"
+      },
+      {
+       "text": "Put it up. Then we'll see about a drink.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2230)",
+     "takes": []
+    },
+    {
+     "id": "manners.gun.out",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2230; TownManners): your gun still out after that (`gun_s`). Told out for the night, and he comes round the bar to see to it.",
+     "when": "any",
+     "condition": "",
+     "delivery": "The towel down on the bar.",
+     "needs": {
+      "to": {
+       "gun_out": true
+      }
+     },
+     "words": [
+      {
+       "text": "That's it. You're done here tonight. Out.",
+       "status": "new"
+      },
+      {
+       "text": "I told you. Take that iron and get out of my place.",
+       "status": "new"
+      },
+      {
+       "text": "Out. Gun and all. Out!",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2230)",
+     "takes": []
+    },
+    {
+     "id": "manners.gun.later",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2230; TownManners): a later day, to the man he told out for having his gun out.",
+     "when": "any",
+     "condition": "",
+     "delivery": "A look at your belt first.",
+     "words": [
+      {
+       "text": "That stays on your hip tonight.",
+       "status": "new"
+      },
+      {
+       "text": "Leave the iron where it is, and we'll get on.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2230)",
+     "takes": []
+    },
+    {
+     "id": "manners.robbed",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2230; TownManners): you took a man's money off him at gunpoint in his room, and he's seen you since with no gun on him.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Low and hard.",
+     "words": [
+      {
+       "text": "You'd rob a man in my house? Get out. Out!",
+       "status": "new"
+      },
+      {
+       "text": "I saw that. Every man here saw that. Get out of my place.",
+       "status": "new"
+      },
+      {
+       "text": "A thief with a gun's still a thief. Out.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2230)",
+     "takes": []
+    },
+    {
+     "id": "manners.robbed.later",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2230; TownManners): a later day, to the man who robbed one of his customers.",
+     "when": "any",
+     "condition": "",
+     "delivery": "No smile, no glass yet.",
+     "words": [
+      {
+       "text": "Your money I'll take. My eye stays on you.",
+       "status": "new"
+      },
+      {
+       "text": "Keep your hands off other men's pockets.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2230)",
+     "takes": []
+    },
+    {
+     "id": "manners.robbed.him",
+     "speaker": "any",
+     "trigger": "PROPOSED (#2230; TownManners): said by the man you've just robbed, his hands still up.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Not moving.",
+     "words": [
+      {
+       "text": "That's all I got. I swear it.",
+       "status": "new"
+      },
+      {
+       "text": "There. You've got it. Now leave me be.",
+       "status": "new"
+      },
+      {
+       "text": "That's every cent. Go on, now.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2230)",
+     "takes": []
     }
    ]
   },
@@ -26662,7 +26964,7 @@
      "delivery": "Leaning in, too friendly.",
      "words": [
       {
-       "text": "Evening, darlin'. Let me buy you one.",
+       "text": "Evening, miss. Let me buy you one.",
        "status": "new"
       },
       {
@@ -26683,6 +26985,70 @@
        "within": 5
       }
      }
+    },
+    {
+     "id": "happen.pester.0.by.loudmouth",
+     "speaker": "loudmouth",
+     "trigger": "PROPOSED (#2230): his own way of saying `happen.pester.0`.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Leaning in, too friendly.",
+     "words": [
+      {
+       "text": "Evening, darlin'. Let me buy you one.",
+       "status": "new"
+      },
+      {
+       "text": "Sit with me a while. I'm good company.",
+       "status": "new"
+      },
+      {
+       "text": "Now don't walk off. I only want to talk.",
+       "status": "new"
+      }
+     ],
+     "takes": [],
+     "needs": {
+      "happening": "pester",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 5
+      }
+     },
+     "added": "2026-12-24 (#2230)"
+    },
+    {
+     "id": "happen.pester.0.by.night_miner",
+     "speaker": "night_miner",
+     "trigger": "PROPOSED (#2230): his own way of saying `happen.pester.0`.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Leaning in, too friendly.",
+     "words": [
+      {
+       "text": "Evening, my lover. Will 'ee take a drop with me?",
+       "status": "new"
+      },
+      {
+       "text": "Sit down along o' me a minute. I've money in my pocket.",
+       "status": "new"
+      },
+      {
+       "text": "Don't 'ee run off. I only want a bit o' talk.",
+       "status": "new"
+      }
+     ],
+     "takes": [],
+     "needs": {
+      "happening": "pester",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 5
+      }
+     },
+     "added": "2026-12-24 (#2230)"
     },
     {
      "id": "happen.pester.1",
@@ -26719,6 +27085,38 @@
      }
     },
     {
+     "id": "happen.pester.1.by.night_miner",
+     "speaker": "night_miner",
+     "trigger": "PROPOSED (#2230): his own way of saying `happen.pester.1`.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Pushier; the room hears.",
+     "words": [
+      {
+       "text": "I did ask 'ee civil. Sit down.",
+       "status": "new"
+      },
+      {
+       "text": "Too proud to drink with a miner, are 'ee?",
+       "status": "new"
+      },
+      {
+       "text": "Don't 'ee turn your back on me, maid.",
+       "status": "new"
+      }
+     ],
+     "takes": [],
+     "needs": {
+      "happening": "pester",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 5
+      }
+     },
+     "added": "2026-12-24 (#2230)"
+    },
+    {
      "id": "happen.pester.2",
      "speaker": "townsman",
      "trigger": "PROPOSED stand-in (#2038): Sean skims; voicing is #807's. Pestering, stage 2 (ugly: about to lay hands on her).",
@@ -26751,6 +27149,38 @@
        "within": 5
       }
      }
+    },
+    {
+     "id": "happen.pester.2.by.night_miner",
+     "speaker": "night_miner",
+     "trigger": "PROPOSED (#2230): his own way of saying `happen.pester.2`.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Ugly, close.",
+     "words": [
+      {
+       "text": "Where are 'ee off to now? Stand still.",
+       "status": "new"
+      },
+      {
+       "text": "I've had six nights in the dark for this. You'll sit with me.",
+       "status": "new"
+      },
+      {
+       "text": "Hold still, will 'ee!",
+       "status": "new"
+      }
+     ],
+     "takes": [],
+     "needs": {
+      "happening": "pester",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 5
+      }
+     },
+     "added": "2026-12-24 (#2230)"
     },
     {
      "id": "happen.pester.her.0",
@@ -27014,6 +27444,26 @@
       }
      ],
      "takes": []
+    },
+    {
+     "id": "happen.pester.off.by.night_miner",
+     "speaker": "night_miner",
+     "trigger": "PROPOSED (#2230): his own way of saying `happen.pester.off`.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Sullen.",
+     "words": [
+      {
+       "text": "All right. All right. I meant no harm by it.",
+       "status": "new"
+      },
+      {
+       "text": "I'll leave 'ee be, then.",
+       "status": "new"
+      }
+     ],
+     "takes": [],
+     "added": "2026-12-24 (#2230)"
     },
     {
      "id": "happen.pester.shove",

@@ -481,23 +481,52 @@ static func faced(p: Player, m: Node3D, max_m: float, deg := 25.0) -> bool:
 	return to.length() <= max_m and rad_to_deg((-p.camera.global_basis.z).angle_to(to)) <= deg
 
 
-## The drunk G would walk to the jail: the badge on, no gun out, the nearest drunk townsman faced.
+## Two men in line: a metre nearer is worth this much nearer the middle; and two this close to each other in your view
+## are both the one you're looking at (deg).
+const IN_LINE_DEG := 1.0
+const SAME_DEG := 3.0
+
+
+## How far `m` is from the middle of your view (deg, across it: his head or his boots; a little more the further off he
+## is), INF if you don't face him within `max_m`.
+static func off_view(p: Player, m: HumanBody, max_m: float) -> float:
+	if not faced(p, m, max_m, 40.0):
+		return INF
+	var fwd := -p.camera.global_basis.z
+	var to := m.global_position - p.camera.global_position
+	return rad_to_deg(absf(Vector2(fwd.x, fwd.z).angle_to(Vector2(to.x, to.z)))) + Vector2(to.x, to.z).length() * IN_LINE_DEG
+
+
+## Is `m` the man you're looking at, of `people` on their feet within `max_m`? G is his or nobody's (#2230: G at Sarge
+## took the miner beside him).
+static func looked_at(p: Player, m: HumanBody, people: Dictionary, max_m: float) -> bool:
+	var his := off_view(p, m, max_m)
+	if his == INF:
+		return false
+	for v: Variant in people.values():
+		var o := v as HumanBody if is_instance_valid(v) else null
+		if o != null and o != m and not o.limp and off_view(p, o, max_m) < his - SAME_DEG:
+			return false
+	return true
+
+
+## The drunk G would walk to the jail: the badge on, no gun out, the drunk townsman you're looking at.
 func drunk_in_front(p: Player) -> HumanBody:
 	if p == null or not StoryState.has_fact("nolaw.deputy") or (p.drink != null and p.drink.gun_out()):
 		return null
 	var best: HumanBody = null
-	var best_d := INF
+	var best_off := INF
 	for pid: StringName in folk.people:
 		var m: HumanBody = folk.people[pid]
 		if m == null or not is_instance_valid(m) or _led.has(pid) or not drunk(m) or not faced(p, m, _n("lead_m", 4.0)):
 			continue
 		if SceneHold.answers_for(&"arrest", m) or (folk.news != null and folk.news._is_story(pid)):
 			continue
-		var dd := m.global_position.distance_to(p.global_position)
-		if dd < best_d:
-			best_d = dd
+		var off := off_view(p, m, _n("lead_m", 4.0))
+		if off < best_off:
+			best_off = off
 			best = m
-	return best
+	return best if best != null and looked_at(p, best, folk.people, _n("lead_m", 4.0)) else null
 
 
 ## Walk `m` to the jail: his day waits while he comes (as Sarge's), his word on it.

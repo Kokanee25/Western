@@ -189,7 +189,7 @@ func order(p: Player, kind: StringName) -> Dictionary:
 				folk.manners.paid()
 				out.line = _say(man, "manners.owed" if owed > 0 else "manners.price", p)
 			else:
-				out.line = _say(man, "bar.round" if kind == &"round" else "bar.serve." + String(kind), p)
+				out.line = _say(man, _round_line() if kind == &"round" else "bar.serve." + String(kind), p)
 			_start_pour(p, &"whiskey" if kind == &"round" else kind)
 			_answers_to_order(p, kind, men)
 			if kind == &"round" and folk.manners != null:
@@ -227,6 +227,11 @@ func _room_men() -> Array:
 	return out
 
 
+## What he calls the house to a round of yours by: the deputy's no stranger (#2230).
+func _round_line() -> String:
+	return "bar.round.deputy" if bool(StoryState.get_fact("nolaw.deputy", false)) else "bar.round"
+
+
 ## His transactional word (said every time it's so, in a wording by the order: TownScript straight, not the
 ## day's barks' once-a-day): the line said ("" if none).
 func _say(man: HumanBody, id: String, _p: Node3D) -> String:
@@ -249,7 +254,7 @@ func _say(man: HumanBody, id: String, _p: Node3D) -> String:
 
 func _start_pour(p: Player, kind: StringName) -> void:
 	var dk: Dictionary = (d.get("drinks", {}) as Dictionary).get(String(kind), {})
-	var at := spot_before(p)
+	var at := _clear_spot(spot_before(p))
 	var bottle := _bottle_for(dk)
 	var glass: GlassProp = null
 	if String(dk.get("glass", "")) != "":
@@ -258,6 +263,7 @@ func _start_pour(p: Player, kind: StringName) -> void:
 			folk.add_child(glass)
 			glass.global_transform = Transform3D(Basis(Vector3.UP, p.rotation.y), at + Vector3.UP * 0.003)
 			glass.set_litres(0.0)
+			glass.set_meta(&"pouring", true)  # (his till it's poured: PlayerDrink.vessel_here)
 			_serve(glass, p)
 	_pour = {"glass": glass, "bottle": bottle, "kind": kind, "t": 0.0, "done": false, "at": at, "p": p,
 			"from": bottle.global_position if bottle != null else barkeep().global_transform * Vector3(0.3, 1.05, -0.3)}
@@ -265,6 +271,19 @@ func _start_pour(p: Player, kind: StringName) -> void:
 	if b != null:
 		b.start_bit({"what": &"pour", "for": _n("pour_s", 2.4), "at": at, "bottle": _pour.from, "look": p,
 				"mark_t": 1.2, "mark": _poured, "by": String(BARKEEP)})
+
+
+## `at`, or the nearest place along the bar from it with none of the glasses he's set down there (#2230: a beer set
+## where your empty whiskey glass stood, one inside the other, and it was the empty one you took up, twice).
+func _clear_spot(at: Vector3) -> Vector3:
+	var along := Vector3.UP.cross(_out()).normalized()
+	for k: float in [0.0, 1.0, -1.0, 2.0, -2.0]:
+		var spot := at + along * k * _n("glass_apart", 0.15)
+		if served.all(func(v: Variant) -> bool:
+			var g := _alive(v) as GlassProp
+			return g == null or g.broken or g.held or Vector2(g.global_position.x - spot.x, g.global_position.z - spot.z).length() > _n("glass_apart", 0.15) - 0.03):
+			return spot
+	return at
 
 
 ## A vessel of his set before `p`: his (collected when it's empty), yours to pick up; broken, a word.
@@ -333,6 +352,7 @@ func _poured() -> void:
 			bottle.global_transform = xf
 		_serve(bottle, p)
 	elif glass != null and not glass.broken:
+		glass.remove_meta(&"pouring")
 		var l := float(dk.get("pour_l", glass.full_litres()))
 		glass.set_litres(l)
 		if bottle != null and not bottle.broken:

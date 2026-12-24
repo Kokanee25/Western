@@ -246,7 +246,7 @@ func test_a_round_for_the_house_the_deputy_and_a_beer() -> void:
 	var o := p.drink.order(&"round")
 	check(o.ok, "a round stood (%s)" % o)
 	check_eq(p.purse.cents, cents - int(PlayerPurse.data().round_cents) * (men.size() + 1), "a whiskey a man in the room, and yours")
-	check(_said_line("bar.round", from, bar.barkeep()), "the barkeep calls it (%s)" % [said.slice(from)])
+	check(_said_line("bar.round.deputy", from, bar.barkeep()), "the barkeep calls it on the deputy, no stranger (#2230) (%s)" % [said.slice(from)])
 	await physics_frames(60 * 3)
 	var thanked := bar.log.filter(func(e: Dictionary) -> bool: return e.get("what", "") == "thanks")
 	check(not thanked.is_empty(), "a man thanks you (%s)" % bar.report())
@@ -272,6 +272,16 @@ func test_a_round_for_the_house_the_deputy_and_a_beer() -> void:
 	var beer := await _wait_pour()
 	check(beer != null and beer.kit_id == &"schooner" and beer.litres_in() > 0.3, "a schooner drawn (%s)" % bar.report())
 	check(String((bar.log.filter(func(e: Dictionary) -> bool: return e.get("what", "") == "poured"))[-1].bottle) == "tap", "from his tap")
+	# (#2230: a beer paid for, set inside the empty whiskey glass, and E took up the empty one, twice.)
+	if beer == null:
+		return
+	g.set_litres(0.0)
+	check(Vector2(beer.global_position.x - g.global_position.x, beer.global_position.z - g.global_position.z).length() > 0.1, "set down beside your empty glass, not in it")
+	p.camera.look_at(g.global_position + Vector3.UP * 0.05)
+	check(p.drink.vessel_here() == beer, "looking right at the empty, it's the beer E takes (%s)" % p.drink.vessel_here())
+	beer.set_meta(&"pouring", true)
+	check(p.drink.vessel_here() == null, "while he draws it, E takes up neither it nor the empty (%s)" % p.drink.vessel_here())
+	beer.remove_meta(&"pouring")
 
 
 ## #1532: a glass of his freed under him (the room's glass on the house cleared at the day's turn,
