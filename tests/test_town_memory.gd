@@ -17,6 +17,11 @@ func _building(spec: String, id := "") -> SpecBuilding:
 	var b := SpecBuilding.new()
 	b.spec_path = SPEC % spec
 	b.structure_id = StringName(id if id != "" else spec + "_tm")
+	_the_world().add_child(b)
+	return b
+
+
+func _the_world() -> Node3D:
 	if _world == null or not is_instance_valid(_world):
 		_world = Node3D.new()
 		add_child(_world)
@@ -30,8 +35,7 @@ func _building(spec: String, id := "") -> SpecBuilding:
 		ground.position = Vector3(0, -0.5, 0)
 		ground.collision_layer = Layers.WORLD
 		_world.add_child(ground)
-	_world.add_child(b)
-	return b
+	return _world
 
 
 var _world: Node3D
@@ -847,6 +851,67 @@ func test_furniture_stairs_and_doors_stand_through_a_rest() -> void:
 	check_eq(props.filter(func(p: KitProp) -> bool: return is_instance_valid(p) and p.loose).size(), loose_before, "nor after it's whole again")
 	check_eq(b.ramps.size(), ramps, "the ramps too")
 	b.free()
+
+
+# A kit prop's batch meshes by their key's material, its dress's and its shadow's, as they stand.
+static func _prop_meshes(p: KitProp) -> Dictionary:
+	var out := {}
+	for key: Array in p._batches:
+		out[key[0]] = (p._batches[key] as MeshInstance3D).mesh
+	for mat: Variant in p._dress:
+		out[["dress", mat]] = (p._dress[mat] as MeshInstance3D).mesh
+	if p._shadow != null and is_instance_valid(p._shadow):
+		out["shadow"] = p._shadow.mesh
+	return out
+
+
+## Every card table's batch is the same vertices as the next one's (#2209: the planned town's kit props
+## held 321 MB of batch, shadow and dress meshes, 96 MB of them distinct): two of a kind draw one mesh
+## (`Structure.shared_mesh`), its dress's too, a different kind its own, and a hole in one table leaves the
+## other's meshes as they were: the holed one's is made again, and a mesh changed in place is copied first
+## (`_own_mesh`).
+func test_two_of_a_kind_draw_one_mesh_and_a_hole_in_one_leaves_the_other() -> void:
+	var made := Structure.shared_made
+	var props: Array[KitProp] = []
+	for i in 3:
+		var p := PropKit.spawn(&"card_table" if i < 2 else &"chair")
+		p.position = Vector3(2.0 * i, 0.02, 30.0)
+		_the_world().add_child(p)
+		props.append(p)
+	await physics_frames(KitProp.SETTLE_FRAMES + 40)
+	var a := _prop_meshes(props[0])
+	var b := _prop_meshes(props[1])
+	var t := _prop_meshes(props[2])
+	print("  two card tables and a chair: %d meshes a table, %d the chair's; %d distinct made" % [a.size(), t.size(), Structure.shared_made - made])
+	check(a.size() >= 3 and a.size() == b.size(), "each table has its batch, its dress and its shadow (%d, %d)" % [a.size(), b.size()])
+	check(a.keys().any(func(k: Variant) -> bool: return k is Array), "a table's dress is one of them")
+	for k: Variant in a:
+		check(b.has(k) and is_same(a[k], b[k]), "the two tables draw one mesh for %s" % [k])
+	check(not t.values().any(func(m: Variant) -> bool: return a.values().any(func(n: Variant) -> bool: return is_same(m, n))),
+			"the chair's meshes are its own")
+	var was := {}
+	for k: Variant in b:
+		was[k] = [(b[k] as Mesh).get_rid(), var_to_bytes((b[k] as Mesh).surface_get_arrays(0))]
+	# A hole in a board of the first table: its batch is drawn again without it.
+	var seat: StructureMember = props[0].get_members().filter(func(m: StructureMember) -> bool: return props[0]._batched.has(m))[0]
+	props[0].member_damaged(seat)
+	await physics_frames(40)
+	var a2 := _prop_meshes(props[0])
+	var b2 := _prop_meshes(props[1])
+	var same := true
+	for k: Variant in was:
+		same = same and b2.has(k) and (b2[k] as Mesh).get_rid() == was[k][0] and var_to_bytes((b2[k] as Mesh).surface_get_arrays(0)) == was[k][1]
+	check(same, "the other table's meshes are the ones they were, vertex for vertex")
+	check(a2.keys().any(func(k: Variant) -> bool: return not b2.has(k) or not is_same(a2[k], b2[k])), "the holed table's batch is its own now")
+	# Changed in place (a board's stretch collapsed): copied first.
+	var node := props[1]._batches.values()[0] as MeshInstance3D
+	var shared := node.mesh
+	var own := Structure._own_mesh(node)
+	check(not is_same(own, shared) and is_same(node.mesh, own), "a shared mesh is copied before it's changed in place")
+	check_eq(var_to_bytes(own.surface_get_arrays(0)), var_to_bytes(shared.surface_get_arrays(0)), "the copy holds the same vertices")
+	check(is_same(Structure._own_mesh(node), own), "and its own is changed where it is")
+	for p in props:
+		p.free()
 
 
 ## The keeper gathers a resting building's pins a slice a tick and keeps only that building's
