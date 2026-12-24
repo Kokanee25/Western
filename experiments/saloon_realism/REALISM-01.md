@@ -1,0 +1,63 @@
+# Realism 01 · The New Occidental
+
+**Waiting for Sean · Incomplete**  
+24 December 2026 · [Measurements](checks-01.json) · [Route](route.txt) · [Run instructions](HANDOFF.md)
+
+The original and mounted copy agree on the measured scene state and player route. Neither produced a fresh Vulkan image on this machine. Pixel parity, visible character contact and lighting stability remain open. Keep Realism 01 active.
+
+## What the cameras should show
+
+**Archived GPU references only** · RTX A4000, [run 523](https://github.com/Kokanee25/Western/actions/runs/51518309201), before this fork and the required T1 recast.
+
+![Archived under-stairs frame at 21:30](archive/bar_room_tables_21.5h.jpg)
+
+The stair stringer frames the upper right. The fiddler separates from the left curtain and the bar reads across the room. Look for the curved rim of the nearest table below the centre post. Its right edge disappears into the floor.
+
+| From the door, 17:36 | Behind the bar, 21:30 |
+|---|---|
+| ![Archived late afternoon](archive/bar_room_from_door_17.6h.jpg) | ![Archived behind the bar](archive/bar_room_bar_21.5h.jpg) |
+| Curtain folds disappear near the footlights. | Check the faces and hands next to the brightest lamp. |
+
+I reviewed the [59 archived previews](VIEWS.md) across 14 rooms. The cellar at night is too dark to judge floor contact. Check the exposed framing in the store room and the narrow stair-hall views at full size. The archive cannot clear the current building or its new cast.
+
+## What passed
+
+The isolated checkout used Godot 4.7.2 stable official ed1daf0bf with the Windows native extension, Jolt and a dedicated user profile. The extension source tree matched the local build checkout. The original, copy and pinned inputs passed verification. The two building files have identical bytes. The full and quick plans resolved in both processes. Four Python tests passed. A synthetic 360-frame OpenH264 encode decoded at 1280 × 720 and 30 fps.
+
+The private T1 import used the frozen GLB and JSON with the Studio importer. The role test covered 39 mappings and eight outfits. Player replacement was excluded. The active region admitted 30 people and the actual loaded rosters varied by hour. The private mesh, textures and raw reports stay out of Git.
+
+| Headless measurement | Control | Copy |
+|---|---:|---:|
+| Building members | 7,025 | 7,025 |
+| Camera transforms, FOV and time matched | 59/59 | 59/59 |
+| T1 rosters matched | 59/59 | 59/59 |
+| Actors loaded at the lead view | 20 | 20 |
+| Active lights sampled at the lead view | 97 | 97 |
+| Gallery rise | 3.96 m | 3.96 m |
+| Advance toward the rail during the final push | 0.24 m | 0.24 m |
+
+The cast model, GLB hash and outfit definitions agreed. Counts refer to loaded actors, including off-camera people. For every shot the sampled light lists matched. The audit enumerated non-directional valley lights at each hour and compared visible, positive-energy nodes within the lot footprint by local position, energy and shadow flag. This does not test the light reaching a pixel. Repeat with `python3 experiments/saloon_realism/lab.py audit --out build/realism01/audit-next`.
+
+The live route ran twice at fixed 30 fps with the 30 m saloon region, T1, the clock stopped at 21:30 and separate processes. The valley's `saloon` point placed the player outside the corner entrance. The bridge walked past chairs to the bar, returned along the front aisle, passed the card table, climbed the open stair, turned onto the gallery and pushed toward the well. Only the initial placement used teleportation. Every walk arrived. All six positions matched to the bridge's centimetre precision. The final push stopped at world X 8.52 m before the rail at 8.86 m, with feet still at Y 5.07 m. No through-fall occurred. The door leaf motion, individual foot placement and exact contact surface still need video.
+
+## What failed
+
+- On Intel UHD Graphics, Vulkan 1.4.323 Forward+ failed pipeline allocation and reported `std::bad_alloc` on the original stock attempt. With T1 and a two-worker limit, texture loading and Vulkan image-view allocation failed before the first still. The machine had about 5 GB of available system commit and little free disk space for paging.
+- A separate lot-only diagnostic reduced the regional population to 23. A memory guard stopped Vulkan, Direct3D 12 and OpenGL compatibility attempts before exhaustion. The lot-only route also lost the normal porch approach. Discard those configurations for parity work.
+- Both full scene audits warned about the wood drawing rule for bed slats in rooms 4 and 6. Inspect those beds. Both audits also logged 203 ObjectDB instances and three resources at shutdown. Successful measurements do not clear those warnings.
+- No fresh 7- or 59-frame pair, pixel measurements, tours or first-person movies are available. There is no basis yet to accept T1 faces, eyes, hats, hands, seats, instrument contact, missing surfaces or floating furniture.
+
+## Resume Realism 01
+
+Use a prepared Vulkan machine with more memory and disk headroom and authorized access to the private Studio. Keep the existing branch and GPU budget controls. Use the [T1 instructions](HANDOFF.md), fresh output folders and the standard 30 m camera region. Review the quick pair, both tours and the live route, then the complete room set. Repeat the unchanged pair if it differs. Keep raw frames and private data local. Save selected comparisons only. Stay on High for this work.
+
+## Realism 02 preparation · awaiting approval
+
+Keep the Remington grade, global exposure, T1 assignment, seed, cameras and hours fixed. Compare each candidate independently with the verified original. Revert each test setting before the next.
+
+1. **Footlight spill.** The eight fixtures in `dressing.batches.stage` currently use 0.55 energy, 4 m reach and no shadows. Test only their reach first. Inspect the curtain folds from the door at 17:36 and preserve the violin silhouette at 21:30.
+2. **Window bounce.** Isolate daylight fill at noon and 16:00. Look at the tabletop rim, timber grain and window separation. Leave night fill unchanged.
+3. **Practical lamp falloff.** Test the card-table pool at 21:30. Look for readable knuckles and the near table edge without flattening the bar or lighting the entire floor.
+4. **Shadow contact.** Test one local source. Check chair legs, hats, instrument and hands from both sides. Repeat the pan for shimmer and abrupt shadow changes.
+
+No lighting candidate has been applied or queued. After Sean approves a complete baseline, select GPT-6.3 Astra **XHigh** or the closest available level for the interacting light, shadow and motion comparisons.

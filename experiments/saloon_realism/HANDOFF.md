@@ -70,15 +70,15 @@ python3 -m unittest discover -s experiments/saloon_realism/tests -v
 python3 experiments/saloon_realism/lab.py probe
 ```
 
-Local checks to date used Godot 4.8 headless in a minimal project with the actual base capture and layout scripts. Both the 7-frame and 59-frame plans resolved on both paths. The full game, native extension, 4.7.2 Vulkan captures and encoding still need a run together. Keep that distinction in status reports.
+The latest [Realism 01 report](REALISM-01.md) supersedes the earlier minimal-project checks. The full 4.7.2 project, native extension, T1 role mapping, 59-shot headless scene comparison and live headless route ran on both paths. Vulkan image capture remains blocked by memory. Keep the earlier previews separate. To repeat the scene checks, run `python3 experiments/saloon_realism/lab.py audit --out build/realism01/audit-next` with the private T1 import in place.
 
 ### First GPU run
 
 Use a Vulkan display with the project already imported. A Linux worker may need xvfb-run -a before the python3 command. The commands below run on that machine and do not create a remote worker. The existing GPU workflow auto-triggers only on claude/** request pushes. Keep the branch and budget controls intact.
 
 ```sh
-python3 experiments/saloon_realism/lab.py record --quick --tour --out build/realism01/first
-python3 experiments/saloon_realism/lab.py record --out build/realism01/full
+python3 experiments/saloon_realism/lab.py record --quick --tour --out build/realism01/t1-next
+python3 experiments/saloon_realism/lab.py record --out build/realism01/t1-full
 ```
 
 Record uses independent processes, fixed 60 Hz, 1280 × 720, 30 warm frames and seed 1882. The quick pass covers the seven bar-room images. The full pass covers all 59 images. Each take has its own report. Open index.html in the output folder to move the split or switch to either full image. The optional 12-second camera tour cuts between three 4-second pans at the entrance, under the stairs and behind the bar. It checks lighting stability. A player collision walkthrough is separate.
@@ -100,10 +100,34 @@ XDG_DATA_HOME="$PWD/build/realism01/test-profile" godot --path . --rendering-dri
 ```
 
 ```sh
-python3 tools/bridge.py "time 21.5" "goto saloon_porch" "walk saloon_room" "read player" "read places"
+python3 tools/bridge.py "clock off" "time 21.5" "goto saloon" "walk saloon_room" "read player" "read places"
 ```
 
-Check the responses. Use the returned valley places for the remaining route and record any obstruction before moving the player. The live route has not been run on the complete project here.
+The valley exposes `saloon` for the porch. The bridge rejected `goto saloon_porch`. The [verified route](route.txt) starts at that porch, reaches the bar past the chairs, climbs the open stairs and pushes against the gallery rail. Both T1 processes passed the headless checks. See [the run notes](REALISM-01.md) for the six measured positions and remaining visual checks.
+
+For the recorded check, use a new local folder and a fresh process for each side. The example below assumes Bash, the imported T1, FFmpeg with OpenH264, and an active Vulkan display. The 30 m region matches the still camera launcher. Leave the bridge port free. Each run writes the visible first-person window and local foot positions. The player, AI and physics stay live.
+
+```sh
+set -e
+run="$PWD/build/realism01/t1-live"
+mkdir -p "$PWD/build/realism01"
+mkdir "$run"
+export XDG_DATA_HOME="$run/profile"
+lab=experiments/saloon_realism
+for side in control copy; do
+  flags=()
+  if [ "$side" = copy ]; then flags+=(--copy); fi
+  "${GODOT:-godot}" --path . --rendering-driver vulkan --audio-driver Dummy --resolution 960x540 \
+    --fixed-fps 30 --quit-after 2400 -s "res://$lab/capture.gd" -- --live "${flags[@]}" \
+    --world=valley --region=saloon,30 --dev-bridge --bridge-port=18737 \
+    --bridge-script="res://$lab/route.txt" --walk-frames="$run/$side" > "$run/$side.log" 2>&1
+  ffmpeg -nostdin -v error -framerate 30 -i "$run/$side/%05d.jpg" -an -c:v libopenh264 \
+    -b:v 5500k -pix_fmt yuv420p -movflags +faststart "$run/$side.mp4"
+done
+python3 "$lab/walk.py" "$run/control.log" "$run/copy.log"
+```
+
+Inspect both movies and the corresponding `feet.csv` files. Verify the door travel, hands, feet, rail and step contact. A successful position check alone only establishes traversal. To repeat the nonvisual check, replace the display and audio options with `--headless`, omit `--walk-frames` and skip FFmpeg.
 
 ## Next experiments
 
