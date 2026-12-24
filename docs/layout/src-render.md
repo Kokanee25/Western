@@ -277,9 +277,10 @@ energy the windows' own x `day_bounce_gain` x the surface's lightness, no more t
 tinted by `day_bounce_tint`; group `room_light_day`; none at night). The sky's light through an opening falls
 with the sun (`sky_level`: all of it over ~37 degrees, `day_window_low_sun` of it on the horizon, #2163: a low
 sun's streaks and long shadows carry the room, "the rest in warm dark"; the zone's day fill by it, `_zone_day`). A
-building's windows cast their shadows only while the eye is in it or within `day_shadow_near` of its walls
-(`eye_near`, #2163: the viewport's shadow atlas holds 64 lights, `scenes/main.tscn`, and every daylight building's
-every window asked, so the room you stood in went without). Every door and window is looked at by rays for
+building's windows cast their shadows only while the eye is in it or within `day_shadow_near` of its walls, and
+of those the nearest always, the next while they all fit in `day_shadows_most` windows (`_shadow_set` four times a
+second, `shadow_set`; #2163: the viewport's shadow atlas holds 64 lights, `scenes/main.tscn`, and every daylight
+building's every window asked, so the room you stood in went without). Every door and window is looked at by rays for
 its open share (`open_share`: `open_cells` squared rays from 0.3 m outside to past the studs, glass let through;
 `let_in` scales its area by it, none under `open_least`): boards over a window, a shutter or a shut door give no
 light, and a board pulled off gives it back. Each is looked at again in turn (a round every `open_recheck` seconds: what no event tells),
