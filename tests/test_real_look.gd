@@ -198,3 +198,23 @@ func test_a_lamp_lit_by_day_is_no_brighter_for_the_eye_having_opened() -> void:
 	check(night > 0.0, "the night's exposure is set")
 	clock.free()
 
+
+func test_the_streets_low_sun_exposure_stays_in_the_street() -> void:
+	# (#2163) Inside by day the eye opens to `exposure_indoor`; the low sun's tonemap exposure is the street's.
+	check(is_equal_approx(RealLook.indoor_eye(1.05, 2.8, null), 2.8), "with no clock, the dial")
+	check(is_equal_approx(RealLook.indoor_eye(3.0, 2.8, null), 3.0), "never under the street's")
+	var clock := DayCycle.new()
+	clock.config = DayCycleConfig.new()
+	clock.config.exposure_day = 0.9
+	var we := WorldEnvironment.new()
+	we.environment = Environment.new()
+	clock.world_environment = we
+	we.environment.tonemap_exposure = 0.9
+	check(is_equal_approx(RealLook.indoor_eye(1.05, 2.8, clock), 2.8), "at the day's exposure, the dial")
+	we.environment.tonemap_exposure = 1.2
+	check(is_equal_approx(RealLook.indoor_eye(1.05, 2.8, clock), 2.1), "the low sun's a third over the day's: the eye opens three quarters as far")
+	we.environment.tonemap_exposure = 0.74
+	check(is_equal_approx(RealLook.indoor_eye(1.05, 2.8, clock), 2.8), "and never further than the dial")
+	we.free()
+	clock.free()
+

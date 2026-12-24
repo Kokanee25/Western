@@ -70,7 +70,7 @@ extends Resource
 ## of what it gives at noon), and it's the low sun that lights a room then: #2163, saloon B at 17:36 with every
 ## window's sky still at noon's strength was flat and pale, median 45%; without them it was the look bible's
 ## rule 5, "a low sun's long shadows, the rest in warm dark".
-@export var day_window_low_sun := 0.3
+@export var day_window_low_sun := 0.25
 @export var opening_day_colour := Color(0.82, 0.88, 1.0)
 ## By night the moon's (DayCycleConfig moon_window_*), for a metre square over a front window's.
 @export var opening_night_gain := 1.0

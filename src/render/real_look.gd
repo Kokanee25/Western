@@ -221,10 +221,20 @@ func _ease_exposure(delta: float) -> void:
 	_adapted = move_toward(_adapted, 1.0 if _indoors else 0.0, delta / ease)
 	var day := _clock.get_daylight() if _clock else 0.0
 	var base := float(dials.exposure)
-	var want := lerpf(base, maxf(base, float(dials.exposure_indoor)), _adapted * clampf(day, 0.0, 1.0))
+	var want := lerpf(base, indoor_eye(base, float(dials.exposure_indoor), _clock), _adapted * clampf(day, 0.0, 1.0))
 	if not is_equal_approx(_attributes.exposure_multiplier, want):
 		_attributes.exposure_multiplier = want
 	OilLamp.eye = lamp_eye(base, want, _clock)
+
+
+## How far the eye opens indoors by day: `exposure_indoor`, less what DayCycle's tonemap is over the day's own
+## (#2163: the low sun's exposure, `exposure_low_sun` over `exposure_day`, is the street's golden hour; inside it
+## lifted a room the low sun was already pouring into). Never under the street's.
+static func indoor_eye(base: float, indoor: float, clock: DayCycle) -> float:
+	if clock == null or clock.config == null or clock.world_environment == null or clock.world_environment.environment == null:
+		return maxf(base, indoor)
+	var over := clock.config.exposure_day / maxf(clock.world_environment.environment.tonemap_exposure, 0.001)
+	return maxf(base, indoor * minf(over, 1.0))
 
 
 ## A lamp's drawn light against the eye (#2163, saloon B at golden hour: its 26 lamps lit at five under the day's

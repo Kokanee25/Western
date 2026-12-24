@@ -274,7 +274,9 @@ soft shadows; `RealLook.soft_shadows` turns the positional filter on, `-- --soft
 off the room: where each window's light lands (the floor along its aim, the far wall) a shadowless `DayBounce` spot
 faces back into the room (`_day_bounce`; near ones merged, the strongest `day_bounces_max` kept, `_day_merge`; its
 energy the windows' own x `day_bounce_gain` x the surface's lightness, no more than `day_bounce_most` of a window's,
-tinted by `day_bounce_tint`; group `room_light_day`; none at night). Every door and window is looked at by rays for
+tinted by `day_bounce_tint`; group `room_light_day`; none at night). The sky's light through an opening falls
+with the sun (`sky_level`: all of it over ~37 degrees, `day_window_low_sun` of it on the horizon, #2163: a low
+sun's streaks and long shadows carry the room, "the rest in warm dark"; the zone's day fill by it, `_zone_day`). Every door and window is looked at by rays for
 its open share (`open_share`: `open_cells` squared rays from 0.3 m outside to past the studs, glass let through;
 `let_in` scales its area by it, none under `open_least`): boards over a window, a shutter or a shut door give no
 light, and a board pulled off gives it back. Each is looked at again in turn (a round every `open_recheck` seconds: what no event tells),
