@@ -1218,7 +1218,8 @@ The test: **can the player cause a story nobody planned?**
   shrink to the doctor or undertaker simply telling you what a wound says, in a line, with no
   examining or clue-hunting by the player; the trial then rests on witnesses and what people saw.
 - **Mine:** what it's for (silver? a collapse? the gang's hideout?).
-- **Economy:** prices, wages, what farming earns; how crafting (if any) works.
+- **Economy:** prices, wages, what farming earns; how crafting (if any) works. (Sean, 2026-12-24: prices
+  and wages come from published 1882 figures; `docs/briefs/free-roam-depth.md`. The rest is still open.)
 - **Voices:** which speech services; how much is pre-recorded vs live.
 - ~~**AI cost model** if other people play~~: moot, no AI in play (Sean, 2026-12-19, #2095).
 - **Hardware:** Sean needs a machine that can run the game once the town is lit and populated
