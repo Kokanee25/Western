@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The New Occidental · Lighting study</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:20px;color:#ede6da;background:#121312;font:15px/1.5 system-ui,sans-serif}
+h1{font:normal 30px Georgia,serif;margin:0}header,nav,.line,.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.line{justify-content:space-between}small,footer,p{color:#bfbab0}small{letter-spacing:2px;font-size:11px;color:#e8b577}
+nav{margin:18px 0}nav button{flex:1;min-width:114px}button,select{font:inherit;color:inherit;border:1px solid #524e45;border-radius:5px;background:#201f1c;padding:6px 9px;cursor:pointer}
+b{display:block;font-size:13px;white-space:nowrap}button:hover,select:hover{border-color:#e8b577}
+button[aria-pressed=true]{background:#ebc899;color:#211a13}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #ffcf90}
+figure{position:relative;margin:8px 0;background:#080909;aspect-ratio:16/9;overflow:hidden;--split:50%}
+img,#wipe,#zones{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#left{clip-path:inset(0 calc(100% - var(--split)) 0 0)}#wipe{opacity:0;cursor:ew-resize;touch-action:pan-y}
+#mark{position:absolute;top:0;bottom:0;left:var(--split);width:1px;background:white;pointer-events:none;box-shadow:0 0 3px #111}
+#mark:after{content:'‹  ›';display:block;position:absolute;top:50%;transform:translate(-50%,-50%);padding:3px 9px;background:#e8c998;color:#20180f;border-radius:20px;white-space:pre}
+#zones span{position:absolute;outline:1px solid #ffdd8b;background:#66441114;font-size:12px}em{background:#18120c;color:#ffdd8b;font-style:normal;padding:2px 5px}
+p{margin:7px 0}#issues{color:#ffb47e}table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums}
+td,th{padding:5px 8px;border-bottom:1px solid #383632;white-space:nowrap}td:first-child,th:first-child{text-align:left}th{color:#ddbc8d;font-weight:500}
+#counts{overflow:auto;margin:10px 0}footer{font-size:13px}input{accent-color:#e8b577}[hidden]{display:none!important}
+@media(max-width:630px){body{padding:10px;font-size:13px}nav{gap:5px}nav button{min-width:103px;padding:4px}b{font-size:12px}h1{font-size:25px}}
+</style>
+<header><h1>The New Occidental</h1><small>SALT CREEK  /  LIGHTING 02</small></header>
+<p id="issues" role="alert" hidden></p>
+<nav aria-label="Camera and time" id="views"></nav>
+<div class="line">
+ <div class="tools"><span>A · Settled copy</span><span> / </span><label>B <select id="trial"></select></label></div>
+ <select id="moment" aria-label="Capture"><option value="-1">Still</option><option value="0">Pan · first</option><option value="1">Pan · middle</option><option value="2">Pan · last</option></select>
+</div>
+<figure id="stage">
+ <img id="right" alt="Selected lighting test"><img id="left" alt="Unchanged copy">
+ <div id="zones" hidden></div><div id="mark"></div>
+ <input type="range" min="0" max="100" value="50" id="wipe" aria-label="Share of baseline on the left">
+</figure>
+<div class="line">
+ <div class="tools"><button data-split="100">A only</button><button data-split="50">Split</button><button data-split="0">B only</button>
+ <label id="toggle"><input type="checkbox" id="outline"> Show regions</label></div>
+ <span>Drag to compare · A / S / B</span>
+</div>
+<p id="note" aria-live="polite"></p>
+<div id="counts"></div>
+<footer id="source"></footer>
+<script>
+'use strict';
+const data=/*CAPTURES*/;
+const get=id=>document.getElementById(id);
+const tests={
+ balanced:'Balanced mix',restrained:'Restrained mix',reach:'Footlight reach ×0.43',wick:'Footlight energy ×0.22',
+ bar:'Bar energy ×0.30',bar_falloff:'Bar attenuation 1.35',wheel:'Chandelier reach ×1.48',
+ wheel_falloff:'Chandelier attenuation 1.55',shade:'Overhead shadow',bar_shade:'Bar shadow',
+ bounce:'Day bounce ×1.75',fill:'Day fill ×0.60',windows:'Window energy ×0.72',night_fill:'Night probe ×1.70',
+ 'original-base':'Original building',cold:'Copy · initial',reset:'Copy · reset',
+ 'original-cold':'Original · initial','original-reset':'Original · reset'
+};
+const wipe=get('wipe'),moment=get('moment'),trial=get('trial'),buttons=document.querySelectorAll('[data-split]');
+let view;
+function split(value){
+ wipe.value=value;
+ get('stage').style.setProperty('--split',value+'%');
+ get('mark').hidden=value==0||value==100;
+ buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.split==value));
+}
+buttons.forEach(b=>b.onclick=()=>split(b.dataset.split));
+wipe.oninput=()=>split(wipe.value);
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='SELECT')return;
+ const index=['a','s','b'].indexOf(e.key.toLowerCase());
+ if(index>=0)split([100,50,0][index]);
+});
+function table(rows){
+ const t=document.createElement('table');
+ rows.forEach((cells,i)=>{
+  const row=t.insertRow();
+  cells.forEach(value=>{
+   const cell=document.createElement(i?'td':'th');
+   cell.textContent=value;row.appendChild(cell);
+  });
+ });
+ get('counts').replaceChildren(t);
+}
+function draw(){
+ const label=trial.value,index=Number(moment.value),panning=index>=0;
+ const src=key=>'data:image/jpeg;base64,'+(panning?view.pan[key][index]:view.images[key]);
+ get('left').src=src('base');get('right').src=src(label);
+ get('toggle').hidden=panning;get('zones').hidden=panning||!get('outline').checked;
+ if(panning){
+  const stats=view.motion[label];
+  get('note').textContent='Sample '+[1,61,120][index]+' of 120 · Mean RGB difference from A across the pan '+stats.versus_base+' / 255';
+  table([['Pan','Mean step','Peak step','Peak index (0–119)','Duplicates'],...['base',label].map(k=>{
+   const s=view.motion[k];return [tests[k]||'Settled copy',s.mean_step,s.peak_step,s.peak_index,s.duplicates];
+  })]);
+ }else{
+  const a=view.rows.base,b=view.rows[label];
+  get('note').textContent='Mean RGB difference from A '+b.base+' / 255 · Reset drift '+view.rows.reset.base+' · Original vs copy '+a.original;
+  const pairs=key=>a.regions[key].map((n,i)=>n.toFixed(2)+' → '+b.regions[key][i].toFixed(2));
+  table([['Region · A → B','Mean luma','Luma spread','Dark %','Bright %'],...Object.keys(view.boxes).map(k=>[k,...pairs(k)])]);
+ }
+ get('source').textContent=data.gpu+' · Godot '+data.engine+' · JPEG previews. Measurements use the original 1280 × 720 frames. '+(panning?'Steps compare consecutive frames.':'Dark ≤ 20 and bright ≥ 245 on a 0–255 luma scale.');
+}
+function options(preferred){
+ trial.replaceChildren();
+ const choices=moment.value<0?view.images:view.pan;
+ for(const [k,title] of Object.entries(tests))if(choices[k])trial.add(new Option(title,k));
+ trial.value=choices[preferred]?preferred:'balanced';draw();
+}
+function select(v){
+ view=v;
+ Array.from(get('views').children).forEach((b,i)=>b.setAttribute('aria-pressed',v===data.views[i]));
+ moment.hidden=!v.motion;if(!v.motion)moment.value=-1;
+ get('zones').replaceChildren();
+ for(const [key,[x,y,u,w]] of Object.entries(v.boxes)){
+  const region=document.createElement('span'),name=document.createElement('em');
+  Object.assign(region.style,{left:100*x+'%',top:100*y+'%',width:100*(u-x)+'%',height:100*(w-y)+'%'});
+  name.textContent=key;region.append(name);get('zones').append(region);
+ }
+ options(trial.value);
+}
+for(const v of data.views){
+ const button=document.createElement('button'),name=document.createElement('b');
+ name.textContent=v.room;button.append(name,v.time);button.onclick=()=>select(v);get('views').append(button);
+}
+if(data.issues.length){get('issues').hidden=false;get('issues').textContent='Review warnings · '+data.issues.join(' · ');}
+trial.onchange=draw;moment.onchange=()=>options(trial.value);get('outline').onchange=draw;
+split(50);select(data.views[0]);
+</script>
+</html>

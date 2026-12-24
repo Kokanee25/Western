@@ -10,6 +10,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lighting"))
 import measure
 import lab
+import viewer
 
 
 class TestLight(unittest.TestCase):
@@ -45,6 +46,27 @@ class TestLight(unittest.TestCase):
             result = lab.read(out / "results.json")["shots"][lab.HERO]
             self.assertEqual(result["base"]["regions"]["rim"], [42, 0, 0, 0])
             self.assertNotIn("bounce", result)
+            img.resize((160, 90)).save(root / "sample.jpg")
+            jpg = (root / "sample.jpg").read_bytes()
+            for path in out.glob("*/*.png"):
+                path.with_suffix(".jpg").write_bytes(jpg)
+            pans = {}
+            for key in lab.names(True):
+                if key.endswith("21.5h"):
+                    pans[key] = {v: dict(frames=120) for v in measure.PANS}
+                    for v in measure.PANS:
+                        for i in (0, 60, 119):
+                            (out / "pan" / f"{v}--{key}--{i:03}.jpg").write_bytes(jpg)
+            (out / "motion.json").write_text(json.dumps(pans))
+            page = root / "index.html"
+            viewer.build(out, page)
+            html = page.read_text(encoding="utf-8")
+            self.assertNotIn("PRIVATE", html)
+            self.assertNotIn("/*CAPTURES*/", html)
+            self.assertEqual(html.count(viewer.photo(root / "sample.jpg")), 120)
+            (out / "base" / (lab.HERO + ".jpg")).write_bytes(b"")
+            with self.assertRaises(OSError):
+                viewer.collect(out)
             r["rosters"]["shade--" + lab.HERO] = ["wrong"]
             with self.assertRaisesRegex(ValueError, "roster"):
                 measure.validate(dict(control=lab.read(root / "control/report.json"), copy=r))

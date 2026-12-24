@@ -1,8 +1,8 @@
 # Realism 02 · Saloon lighting
 
-**Waiting for Sean · GPU launch approval** · 24 December 2026
+**Realism 02 · GPU request submitted** · 24 December 2026
 
-Sean approved starting lighting work after [Realism 01](REALISM-01.md). The lighting rig and exporter are tested locally. No Realism 02 GPU job has started. The existing [run 548 review](REALISM-01.md#matched-t1-views) is the baseline. No lighting candidate is accepted.
+Sean approved the lighting render and public comparison stills and measurements after [Realism 01](REALISM-01.md). [GPU run 557](https://github.com/Kokanee25/Western/actions/runs/51684136241) uses [the submitted request](https://github.com/Kokanee25/Western/commit/c6e05851a21a636478aeb214577eb3c75edea95b). The [run 548 review](REALISM-01.md#matched-t1-views) is the baseline. No lighting candidate is accepted.
 
 ## What to judge
 
@@ -35,6 +35,16 @@ Two additional combinations test interactions. **Balanced** uses the isolated se
 
 Godot 4.7.2 parsed the capture and export scripts in a minimal checkout. [The fixture test](tests/test_lighting.gd) checked 42 reversible states with disposable Godot lights. Eight Python tests passed, including a 93-still synthetic export, roster mismatch, privacy and frozen-pan checks. The real valley and renderer have yet to exercise this new code.
 
-Automatic approval review rejected the update to the existing request slot because it would lead to paid GPU work and public T1-derived stills and measurements. The original request and launcher remain unchanged. A local draft is in the ignored `build/realism02-request.draft.txt`. Before submitting, confirm the approved request name, public results and dedicated launcher. Keep the existing six Community GPU types, $0.30 hourly ceiling and $44 monthly budget. Do not rerun 548 for this test. The published run 548 evidence remains pinned to `1c5d13d808bd67f4d71ab58ca4714885b42f65ce`.
+The dedicated launcher uses the existing request slot, six Community GPU types, $0.30 hourly ceiling and $44 monthly budget. Check the run and public job metadata before any further action. Do not submit a duplicate. The published run 548 evidence remains pinned to `1c5d13d808bd67f4d71ab58ca4714885b42f65ce`.
+
+## Offline comparison
+
+Run the following from the experiment checkout with Python and Pillow. Point the first argument at the published `realism02` directory from run 557.
+
+```sh
+python experiments/saloon_realism/lighting/viewer.py build/gpu557/saloon-realism-01-t1/realism02 build/realism02-review/index.html
+```
+
+Open the HTML file locally. A shows the settled copy. Choose a test for B, then drag the divider or use A, S and B to swap between full views and the split. Show regions to check which pixels contribute to the measurements. Night cameras also offer three matching samples from each pan. A change of camera retains the selected test if available and otherwise returns to Balanced.
 
 Stay on XHigh for the lighting review. Only after Sean accepts the comparison, switch to High for the material and furnishing work in 03–06.

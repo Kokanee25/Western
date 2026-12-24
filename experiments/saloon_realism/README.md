@@ -1,6 +1,6 @@
 # The New Occidental · Realism 02
 
-**[Realism 02 lighting tests](REALISM-02.md) · Waiting for Sean on GPU launch.** The images below are the frozen Realism 01 baseline. No new lighting renders yet.
+**[Realism 02 lighting tests](REALISM-02.md) · GPU request submitted.** [Run 557](https://github.com/Kokanee25/Western/actions/runs/51684136241) covers seven cameras and hours. The images below are the frozen Realism 01 baseline.
 
 **[Realism 01 verification](REALISM-01.md)** · [Codex handoff](HANDOFF.md) · [All 59 frames](VIEWS.md) · [Original GPU report](archive/report.json)
 
