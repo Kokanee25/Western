@@ -19,7 +19,7 @@ const ONS := ["pass", "chat", "chat.reply", "knock", "knock.wait", "react.shot_f
 	"give_way.nudge", "give_way.rude",
 	# Put on the floor by fists (#2231): the room's word as he comes in the next day.
 	"room.beaten"]
-const KNOWN := ["on", "once", "regard", "view", "fact", "day", "hour", "spot", "at", "whom", "who_you", "shaken", "indoors", "opinion", "you", "sober", "law", "laid_out", "laid_you_out"]
+const KNOWN := ["on", "once", "regard", "view", "fact", "day", "hour", "spot", "at", "whom", "who_you", "shaken", "indoors", "opinion", "you", "sober", "law", "laid_out", "laid_you_out", "saw"]
 const FACTS := ["news.", "nolaw.", "sheriff.", "nojustice.", "kett.", "day1."]
 
 var world: Node3D
@@ -59,7 +59,7 @@ func test_every_picked_line_has_an_if_the_picker_knows() -> void:
 		if c.is_empty():
 			continue
 		n += 1
-		check(String(c.get("on", "")) in ONS, "%s: a moment that asks for it (%s)" % [id, c.get("on")])
+		check(String(c.get("on", "")) in ONS or (String(c.get("on", "")).begins_with("silence.") and (_data().silences.kinds as Dictionary).has(String(c.on).trim_prefix("silence."))), "%s: a moment that asks for it (%s)" % [id, c.get("on")])
 		for k: String in c:
 			check(k in KNOWN, "%s: a condition the picker knows (%s)" % [id, k])
 		for f: String in (c.get("fact", {}) as Dictionary):

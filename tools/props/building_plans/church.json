@@ -1,0 +1,215 @@
+{
+ "_doc": "The church's lighting plan (#2163; docs/briefs/cinematography.md section 4). A plan of kind light: the building was furnished from its spec before the planner, so it has no set list here; its rooms, lamps, doors and windows are the census's (tools/props/light_census.gd -> building_plans/light/church.json).",
+ "id": "church",
+ "kind": "light",
+ "title": "The church (the rise north-west of town)",
+ "issue": "#2163",
+ "spec": "config/buildings/church.json",
+ "identity": {
+  "keeper": "the town's families; a circuit preacher on alternate Sundays",
+  "trade": "a Protestant meeting house; the school on weekdays",
+  "grade": "modest but proud: the one painted building in a town of raw boards",
+  "built": 1880,
+  "now": 1882
+ },
+ "building": {
+  "lot": "the valley's place `church`, on the rise north-west of town; its front faces south",
+  "storeys": "one, open to the trusses, with a belfry over the porch"
+ },
+ "lighting": {
+  "plan": {
+   "lot": "church",
+   "issue": "#2163",
+   "rule": "**The building's light in a sentence:** white boards and clear glass: by day the tall side windows lay bars of sun across the pews (east in the morning, west in the afternoon) and the room is the brightest interior in the valley, plain and cool; the chancel window behind the pulpit faces the sun's side of the sky, so the preacher stands against light. By night three lamps hung from the trusses down the aisle and two at the chancel: pools on the pews' backs, the roof lost in the dark above. Every light is a lamp someone lit or a window.",
+   "rooms": {
+    "nave": {
+     "motive": "By day bars of sun from the side lancets across the pews and the aisle, dust in them, the white walls carrying the light to the roof; at an evening service three hanging lamps over the aisle, the congregation's backs in their pools and the trusses dark.",
+     "sources": [
+      "Six side lancets: three east (direct sun 5:00 to 11:30), three west (13:00 to sundown); the doors and two front windows (south: sky only).",
+      "Three lamps hung on hooks from the trusses' ties over the aisle; five till eleven."
+     ],
+     "sun": "East lancets' bars cross the pews in the morning, the west ones' in the afternoon; near noon neither.",
+     "haze": "Dust in the sun's bars; the stove's smoke in winter; lamp smoke under the trusses at a night service.",
+     "shots": [
+      {
+       "name": "aisle",
+       "from": [
+        4.265,
+        2.4,
+        1.0
+       ],
+       "at": [
+        4.265,
+        2.6,
+        13.0
+       ],
+       "fov": 66,
+       "hours": [
+        9,
+        14,
+        20
+       ],
+       "what": "from the doors down the aisle to the pulpit (the golden image church_nave)"
+      },
+      {
+       "name": "from_pulpit",
+       "from": [
+        4.3,
+        2.9,
+        9.0
+       ],
+       "at": [
+        4.3,
+        2.4,
+        0.5
+       ],
+       "fov": 66,
+       "hours": [
+        14,
+        20
+       ],
+       "what": "the preacher's view: the pews, the doors"
+      },
+      {
+       "name": "pews",
+       "from": [
+        0.6,
+        2.55,
+        0.7
+       ],
+       "at": [
+        7.5,
+        2.2,
+        8.8
+       ],
+       "fov": 66,
+       "hours": [
+        9,
+        16
+       ],
+       "what": "across the pews from the back corner, against the far lancets"
+      }
+     ],
+     "aim": {
+      "day": {
+       "p50": [
+        14,
+        34
+       ],
+       "dark": [
+        0.02,
+        0.4
+       ],
+       "clipped": [
+        0,
+        0.02
+       ]
+      },
+      "night": {
+       "p50": [
+        2,
+        14
+       ],
+       "dark": [
+        0.3,
+        0.8
+       ],
+       "clipped": [
+        0,
+        0.01
+       ],
+       "pool_over_median": [
+        8,
+        400
+       ]
+      }
+     }
+    },
+    "chancel": {
+     "motive": "The platform: the pulpit and the hymn board against the back window's light by day; two lamps on the back wall at night, the preacher lit from behind and above.",
+     "sources": [
+      "The back window (north: direct sun 6:30 to 18:30 in this valley), two side lancets.",
+      "Two bracket lamps on the back wall (KitLamp00, KitLamp01), five till eleven."
+     ],
+     "sun": "North: the back window's sun down onto the platform through the day.",
+     "haze": "As the nave's.",
+     "shots": [
+      {
+       "name": "from_nave_east",
+       "from": [
+        2.0,
+        2.9,
+        9.8
+       ],
+       "at": [
+        5.8,
+        2.6,
+        13.0
+       ],
+       "fov": 66,
+       "hours": [
+        14,
+        20
+       ],
+       "what": "the pulpit and the back window"
+      },
+      {
+       "name": "from_back",
+       "from": [
+        6.5,
+        2.9,
+        12.9
+       ],
+       "at": [
+        2.5,
+        2.4,
+        9.8
+       ],
+       "fov": 66,
+       "hours": [
+        14,
+        20
+       ],
+       "what": "from the back wall out over the pews' end"
+      }
+     ],
+     "aim": {
+      "day": {
+       "p50": [
+        12,
+        26
+       ],
+       "dark": [
+        0.05,
+        0.5
+       ],
+       "clipped": [
+        0,
+        0.02
+       ]
+      },
+      "night": {
+       "p50": [
+        2,
+        14
+       ],
+       "dark": [
+        0.3,
+        0.8
+       ],
+       "clipped": [
+        0,
+        0.01
+       ],
+       "pool_over_median": [
+        8,
+        400
+       ]
+      }
+     }
+    }
+   },
+   "pass": []
+  }
+ }
+}

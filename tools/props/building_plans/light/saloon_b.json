@@ -1,0 +1,1292 @@
+{
+ "facing": 180.0,
+ "id": "saloon_b",
+ "light": {
+  "day_fill": 0.32,
+  "fill": [
+   0.62,
+   0.6,
+   0.57
+  ],
+  "haze": null,
+  "window_day": 14.0
+ },
+ "rooms": [
+  {
+   "floor": 0.95,
+   "id": "bar_room",
+   "lamps": [
+    {
+     "at": [
+      12.51,
+      2.89,
+      6.1
+     ],
+     "energy": 3.12,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "KitLamp00",
+     "reach": 5.25,
+     "shadows": false
+    },
+    {
+     "at": [
+      9.3,
+      2.89,
+      13.17
+     ],
+     "energy": 1.04,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "KitLamp01",
+     "reach": 3.0,
+     "shadows": false
+    },
+    {
+     "at": [
+      2.05,
+      2.83,
+      13.17
+     ],
+     "energy": 1.04,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "KitLamp02",
+     "reach": 3.0,
+     "shadows": false
+    },
+    {
+     "at": [
+      7.6,
+      2.89,
+      0.29
+     ],
+     "energy": 2.73,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "KitLamp03",
+     "reach": 4.5,
+     "shadows": false
+    },
+    {
+     "at": [
+      9.95,
+      5.64,
+      9.46
+     ],
+     "energy": 1.72,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "Lamp24",
+     "reach": 4.5,
+     "shadows": false
+    },
+    {
+     "at": [
+      9.39,
+      5.64,
+      9.79
+     ],
+     "energy": 1.72,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "Lamp25",
+     "reach": 4.5,
+     "shadows": false
+    },
+    {
+     "at": [
+      8.83,
+      5.64,
+      9.46
+     ],
+     "energy": 1.72,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "Lamp26",
+     "reach": 4.5,
+     "shadows": false
+    },
+    {
+     "at": [
+      8.83,
+      5.64,
+      8.82
+     ],
+     "energy": 1.72,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "Lamp27",
+     "reach": 4.5,
+     "shadows": false
+    },
+    {
+     "at": [
+      9.39,
+      5.64,
+      8.49
+     ],
+     "energy": 1.72,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "Lamp28",
+     "reach": 4.5,
+     "shadows": false
+    },
+    {
+     "at": [
+      9.95,
+      5.64,
+      8.82
+     ],
+     "energy": 1.72,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "Lamp29",
+     "reach": 4.5,
+     "shadows": false
+    },
+    {
+     "at": [
+      2.5,
+      2.05,
+      5.25
+     ],
+     "energy": 2.86,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "Lamp30",
+     "reach": 4.5,
+     "shadows": false
+    },
+    {
+     "at": [
+      2.5,
+      2.05,
+      9.65
+     ],
+     "energy": 2.86,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "Lamp31",
+     "reach": 4.5,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      2.74,
+      2.75,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.4,
+     "kind": "window",
+     "sun": [],
+     "w": 2.44,
+     "wall": "front"
+    },
+    {
+     "at": [
+      5.95,
+      2.75,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.4,
+     "kind": "window",
+     "sun": [],
+     "w": 2.13,
+     "wall": "front"
+    },
+    {
+     "at": [
+      9.0,
+      2.75,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.4,
+     "kind": "window",
+     "sun": [],
+     "w": 1.83,
+     "wall": "front"
+    },
+    {
+     "at": [
+      12.8,
+      2.85,
+      4.3
+     ],
+     "faces": "W",
+     "h": 2.3,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 1.52,
+     "wall": "right"
+    },
+    {
+     "at": [
+      12.8,
+      2.85,
+      7.9
+     ],
+     "faces": "W",
+     "h": 2.3,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 1.52,
+     "wall": "right"
+    },
+    {
+     "at": [
+      12.8,
+      2.85,
+      11.0
+     ],
+     "faces": "W",
+     "h": 2.3,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 1.52,
+     "wall": "right"
+    },
+    {
+     "at": [
+      11.53,
+      2.39,
+      1.27
+     ],
+     "faces": "SW",
+     "h": 2.89,
+     "kind": "door",
+     "sun": [
+      [
+       16.0,
+       19.5
+      ]
+     ],
+     "w": 1.83,
+     "wall": "front"
+    }
+   ],
+   "rect": [
+    0.1,
+    0.1,
+    12.7,
+    13.36
+   ],
+   "use": "the bar down the yard wall (20 ft), the stage on the back wall (#1917), six card tables, the open stair up the well under the gallery, the piano by the stair hall's door"
+  },
+  {
+   "floor": 0.95,
+   "id": "stair_hall",
+   "lamps": [
+    {
+     "at": [
+      10.24,
+      2.89,
+      15.66
+     ],
+     "energy": 1.04,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "KitLamp08",
+     "reach": 3.0,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      12.8,
+      2.21,
+      14.4
+     ],
+     "faces": "W",
+     "h": 2.53,
+     "kind": "door",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 1.07,
+     "wall": "right"
+    },
+    {
+     "at": [
+      12.8,
+      6.43,
+      18.3
+     ],
+     "faces": "W",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "right"
+    },
+    {
+     "at": [
+      10.72,
+      2.02,
+      21.95
+     ],
+     "faces": "N",
+     "h": 2.13,
+     "kind": "door",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "back"
+    }
+   ],
+   "rect": [
+    10.05,
+    13.46,
+    12.7,
+    21.85
+   ],
+   "use": "the side street's own door, the change room's door, the stair up to the rooms, the back door to the yard"
+  },
+  {
+   "floor": 0.95,
+   "id": "change_room",
+   "lamps": [
+    {
+     "at": [
+      9.7,
+      2.89,
+      13.65
+     ],
+     "energy": 1.21,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "KitLamp04",
+     "reach": 3.0,
+     "shadows": false
+    },
+    {
+     "at": [
+      6.34,
+      2.89,
+      16.66
+     ],
+     "energy": 1.04,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "KitLamp05",
+     "reach": 3.0,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [],
+   "rect": [
+    6.15,
+    13.46,
+    9.95,
+    19.46
+   ],
+   "use": "the acts' and the band's: dressing, waiting to go on; the stage's entrance up four steps, its own door from the stair hall (#1917)"
+  },
+  {
+   "floor": 0.95,
+   "id": "kitchen",
+   "lamps": [
+    {
+     "at": [
+      9.6,
+      2.73,
+      21.66
+     ],
+     "energy": 3.12,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      5,
+      22
+     ],
+     "name": "KitLamp06",
+     "reach": 4.5,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      8.06,
+      2.56,
+      21.95
+     ],
+     "faces": "N",
+     "h": 1.22,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 1.22,
+     "wall": "back"
+    }
+   ],
+   "rect": [
+    6.15,
+    19.56,
+    9.95,
+    21.85
+   ],
+   "use": "the cook and the lunch counter"
+  },
+  {
+   "floor": 0.95,
+   "id": "store_room",
+   "lamps": [
+    {
+     "at": [
+      0.29,
+      2.73,
+      17.6
+     ],
+     "energy": 2.34,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      23
+     ],
+     "name": "KitLamp07",
+     "reach": 4.5,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      0.0,
+      2.66,
+      14.33
+     ],
+     "faces": "E",
+     "h": 1.22,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "left"
+    },
+    {
+     "at": [
+      3.0,
+      2.02,
+      21.95
+     ],
+     "faces": "N",
+     "h": 2.13,
+     "kind": "door",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 1.07,
+     "wall": "back"
+    }
+   ],
+   "rect": [
+    0.1,
+    13.46,
+    6.05,
+    21.85
+   ],
+   "use": "barrels and cases; the trap to the cellar; the back door to the yard"
+  },
+  {
+   "floor": -2.0,
+   "id": "cellar",
+   "lamps": [],
+   "level": "cellar",
+   "openings": [],
+   "rect": [
+    0.45,
+    8.15,
+    4.124,
+    21.5
+   ],
+   "use": "kegs and spirits kept cool"
+  },
+  {
+   "floor": 4.91,
+   "id": "dance_hall",
+   "lamps": [
+    {
+     "at": [
+      0.29,
+      6.85,
+      6.4
+     ],
+     "energy": 0.78,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "KitLamp09",
+     "reach": 3.0,
+     "shadows": false
+    },
+    {
+     "at": [
+      4.2,
+      6.85,
+      0.29
+     ],
+     "energy": 0.73,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "KitLamp10",
+     "reach": 3.0,
+     "shadows": false
+    },
+    {
+     "at": [
+      1.0,
+      6.85,
+      0.29
+     ],
+     "energy": 0.73,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "KitLamp11",
+     "reach": 3.0,
+     "shadows": false
+    },
+    {
+     "at": [
+      7.55,
+      6.75,
+      2.8
+     ],
+     "energy": 3.12,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      23
+     ],
+     "name": "KitLamp12",
+     "reach": 4.5,
+     "shadows": false
+    },
+    {
+     "at": [
+      1.0,
+      6.85,
+      0.29
+     ],
+     "energy": 0.52,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "KitLamp14",
+     "reach": 3.0,
+     "shadows": false
+    }
+   ],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      2.74,
+      6.06,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.3,
+     "kind": "door",
+     "sun": [],
+     "w": 1.22,
+     "wall": "front"
+    },
+    {
+     "at": [
+      5.95,
+      6.06,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.3,
+     "kind": "door",
+     "sun": [],
+     "w": 1.22,
+     "wall": "front"
+    },
+    {
+     "at": [
+      0.0,
+      6.43,
+      3.66
+     ],
+     "faces": "E",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 1.22,
+     "wall": "left"
+    },
+    {
+     "at": [
+      0.0,
+      6.43,
+      9.14
+     ],
+     "faces": "E",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 1.22,
+     "wall": "left"
+    }
+   ],
+   "rect": [
+    0.1,
+    0.1,
+    7.31,
+    13.36
+   ],
+   "use": "dancing on payday night, the band in its back corner (#1917: the stage is the bar room's now); open to the well along its west side"
+  },
+  {
+   "floor": 4.91,
+   "id": "card_room",
+   "lamps": [],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      9.0,
+      6.43,
+      0.0
+     ],
+     "faces": "S",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [],
+     "w": 0.91,
+     "wall": "front"
+    },
+    {
+     "at": [
+      11.58,
+      5.97,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.13,
+     "kind": "door",
+     "sun": [],
+     "w": 0.91,
+     "wall": "front"
+    },
+    {
+     "at": [
+      12.8,
+      5.97,
+      1.22
+     ],
+     "faces": "W",
+     "h": 2.13,
+     "kind": "door",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "right"
+    },
+    {
+     "at": [
+      12.8,
+      6.43,
+      4.3
+     ],
+     "faces": "W",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "right"
+    }
+   ],
+   "rect": [
+    7.36,
+    0.1,
+    12.7,
+    5.44
+   ],
+   "use": "the card room over the corner (#1917): the faro bank, the wheel, a table; off the gallery, doors onto both streets' balcony"
+  },
+  {
+   "floor": 4.91,
+   "id": "gallery",
+   "lamps": [
+    {
+     "at": [
+      12.51,
+      6.85,
+      9.45
+     ],
+     "energy": 2.6,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "KitLamp13",
+     "reach": 3.0,
+     "shadows": false
+    }
+   ],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      12.8,
+      6.43,
+      7.9
+     ],
+     "faces": "W",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "right"
+    },
+    {
+     "at": [
+      12.8,
+      6.43,
+      11.0
+     ],
+     "faces": "W",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "right"
+    }
+   ],
+   "rect": [
+    11.48,
+    5.54,
+    12.7,
+    13.36
+   ],
+   "use": "along the well's rail: watching the card tables below"
+  },
+  {
+   "floor": 4.91,
+   "id": "upper_hall",
+   "lamps": [
+    {
+     "at": [
+      8.4,
+      6.85,
+      15.0
+     ],
+     "energy": 0.52,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "KitLamp15",
+     "reach": 3.0,
+     "shadows": false
+    }
+   ],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      12.8,
+      6.43,
+      14.4
+     ],
+     "faces": "W",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "right"
+    },
+    {
+     "at": [
+      0.0,
+      5.97,
+      14.33
+     ],
+     "faces": "E",
+     "h": 2.13,
+     "kind": "door",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "left"
+    }
+   ],
+   "rect": [
+    0.1,
+    13.46,
+    12.7,
+    15.19
+   ],
+   "use": "from the stair's head to the dance hall's doors, the rooms' doors and the door to the outside stair"
+  },
+  {
+   "floor": 4.91,
+   "id": "office",
+   "lamps": [
+    {
+     "at": [
+      11.34,
+      6.65,
+      18.29
+     ],
+     "energy": 2.34,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      19,
+      23
+     ],
+     "name": "KitLamp19",
+     "reach": 4.5,
+     "shadows": false
+    }
+   ],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      10.85,
+      6.43,
+      21.95
+     ],
+     "faces": "N",
+     "h": 1.52,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "back"
+    }
+   ],
+   "rect": [
+    8.74,
+    15.29,
+    11.53,
+    21.85
+   ],
+   "use": "the owner's office by the stair's head (#1917)"
+  },
+  {
+   "floor": 4.91,
+   "id": "room_4",
+   "lamps": [
+    {
+     "at": [
+      8.45,
+      6.65,
+      18.29
+     ],
+     "energy": 2.34,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      19,
+      23
+     ],
+     "name": "KitLamp18",
+     "reach": 4.5,
+     "shadows": false
+    }
+   ],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      7.51,
+      6.43,
+      21.95
+     ],
+     "faces": "N",
+     "h": 1.52,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "back"
+    }
+   ],
+   "rect": [
+    5.84,
+    15.29,
+    8.64,
+    21.85
+   ],
+   "use": "let by the night"
+  },
+  {
+   "floor": 4.91,
+   "id": "room_5",
+   "lamps": [
+    {
+     "at": [
+      5.55,
+      6.65,
+      18.29
+     ],
+     "energy": 2.34,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      19,
+      23
+     ],
+     "name": "KitLamp17",
+     "reach": 4.5,
+     "shadows": false
+    }
+   ],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      4.29,
+      6.43,
+      21.95
+     ],
+     "faces": "N",
+     "h": 1.52,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "back"
+    }
+   ],
+   "rect": [
+    2.95,
+    15.29,
+    5.74,
+    21.85
+   ],
+   "use": "let by the night"
+  },
+  {
+   "floor": 4.91,
+   "id": "room_6",
+   "lamps": [
+    {
+     "at": [
+      2.66,
+      6.65,
+      18.29
+     ],
+     "energy": 2.34,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      19,
+      23
+     ],
+     "name": "KitLamp16",
+     "reach": 4.5,
+     "shadows": false
+    }
+   ],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      0.0,
+      6.43,
+      18.6
+     ],
+     "faces": "E",
+     "h": 1.52,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "left"
+    },
+    {
+     "at": [
+      1.37,
+      6.43,
+      21.95
+     ],
+     "faces": "N",
+     "h": 1.52,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "back"
+    }
+   ],
+   "rect": [
+    0.1,
+    15.29,
+    2.85,
+    21.85
+   ],
+   "use": "let by the night"
+  }
+ ],
+ "spec": "res://config/buildings/saloon_b.json",
+ "stray": {
+  "lamps": [
+   {
+    "at": [
+     4.25,
+     3.04,
+     -0.2
+    ],
+    "energy": 3.64,
+    "falloff": 2.0,
+    "hanging": false,
+    "lit": [
+     17,
+     4
+    ],
+    "name": "KitLamp20",
+    "reach": 4.88,
+    "shadows": false
+   },
+   {
+    "at": [
+     7.6,
+     3.04,
+     -0.2
+    ],
+    "energy": 3.64,
+    "falloff": 2.0,
+    "hanging": false,
+    "lit": [
+     17,
+     4
+    ],
+    "name": "KitLamp21",
+    "reach": 4.88,
+    "shadows": true
+   },
+   {
+    "at": [
+     13.0,
+     3.04,
+     6.1
+    ],
+    "energy": 3.64,
+    "falloff": 2.0,
+    "hanging": false,
+    "lit": [
+     17,
+     4
+    ],
+    "name": "KitLamp22",
+    "reach": 4.88,
+    "shadows": false
+   },
+   {
+    "at": [
+     13.0,
+     3.04,
+     12.8
+    ],
+    "energy": 3.64,
+    "falloff": 2.0,
+    "hanging": false,
+    "lit": [
+     17,
+     4
+    ],
+    "name": "KitLamp23",
+    "reach": 4.88,
+    "shadows": false
+   }
+  ],
+  "openings": []
+ },
+ "valley_lot": "saloon"
+}

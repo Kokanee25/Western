@@ -19,7 +19,8 @@ extends RefCounted
 ##   under a roof, #1272: "Get in and shut it" from a woman already in the saloon); `opinion` {name: at
 ##   least}; `once` "ever" (said once in the game, not once a day); `you` tags of Harlan's that must
 ##   all be in ctx `you` ("!x": must not be; TownDrunk.you_tags, #1312: what the drunk sees on him and
-##   the town knows he did today), each counting 3; `sober` (true or false: the drunk's own, #1312);
+##   the town knows he did today), each counting 3; `saw` the same of the moment a silence's line answers
+##   (`on` "silence.<kind>", TownSilences.tags, #2233); `sober` (true or false: the drunk's own, #1312);
 ##   `law` what the law verb was done to (TownLaw, #1433: `shooter` a man the town holds shot somebody,
 ##   `man` anyone else), a value or a list; `laid_out` [from, to] town days since Harlan was put on the floor by
 ##   fists, as his own version has it (0 today; #2231), `laid_you_out` the same, for the man who did it.
@@ -127,7 +128,7 @@ static func specificity(c: Dictionary) -> int:
 			n += 2 * (c[k] as Dictionary).size()
 		elif k == "opinion":
 			n += (c[k] as Dictionary).size()
-		elif k == "you":
+		elif k == "you" or k == "saw":
 			for t: Variant in (c[k] if c[k] is Array else [c[k]]):
 				n += 0 if String(t).begins_with("!") else 3  # what he sees on you, over the story's facts (2 each)
 		else:
@@ -171,8 +172,8 @@ static func holds(c: Dictionary, ctx: Dictionary) -> bool:
 					any = any or tags.has(String(w))
 				if not any:
 					return false
-			"you":
-				var tags: Array = ctx.get("you", [])
+			"you", "saw":
+				var tags: Array = ctx.get(k, [])
 				for w: Variant in (want if want is Array else [want]):
 					var t := String(w)
 					if t.begins_with("!"):

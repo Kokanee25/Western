@@ -342,7 +342,8 @@ func step(delta: float) -> bool:
 					var by := brain.saw_shooter()
 					var on := "react.back"
 					if by != null:
-						on = "react.back.you" if brain._to_his_face(by) else "react.back.saw"
+						# (Its words are of a man with a gun, #2230: not of two at their fists.)
+						on = "react.back.you" if brain._to_his_face(by) else ("react.back.saw" if Speech.holds(&"shots", 300, body) else "react.back")
 					if brain._gun_on_me() or not _bark(on):
 						brain.say_relief()  # (a gun on him: a covered man's line, never "Is he gone?", #1529)
 				# Come back to himself, a man down he saw and nobody gone for help: he goes now.
@@ -561,8 +562,10 @@ func _try_run() -> bool:
 ## Where he's running: the man himself if he's out and (for Harlan) in sight, else the door or
 ## the place he was last seen.
 func _errand_point() -> Vector3:
-	var who_to: Node3D = errand.get("man")
-	if who_to != null and is_instance_valid(who_to):
+	# (Untyped: the book can put the doctor away while he's run for, and a freed man won't go in a typed one, #2233.)
+	var it: Variant = errand.get("man")
+	var who_to: Node3D = it if is_instance_valid(it) else null
+	if who_to != null:
 		if errand.to == &"doctor" or (brain.senses != null and brain.senses.sees(who_to)):
 			return who_to.global_position
 	return errand.at
@@ -607,8 +610,8 @@ func _run_step(delta: float) -> bool:
 		told = true
 		var shot := shot_news()
 		body.set_pose(&"stand")
-		var who_to: Node3D = errand.get("man")
-		body.face(who_to.global_position + Vector3.UP * 1.5 if who_to != null and is_instance_valid(who_to) else to_point)
+		var it: Variant = errand.get("man")
+		body.face((it as Node3D).global_position + Vector3.UP * 1.5 if is_instance_valid(it) else to_point)
 		brain.fetch.arrived(man, brain, StringName(errand.to), shot, _breathing)
 		_target = Vector3.INF
 		_route.clear()

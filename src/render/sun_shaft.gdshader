@@ -6,6 +6,11 @@
 // cube: the map is affine, so the ray's parameter is the same in both), cut short by the scene's
 // depth, and the dust along it is summed in a few steps: soft at the shaft's edges (the sun's own
 // penumbra widening with distance), in slow clumps, scattered forward (Henyey and Greenstein 1941).
+// A bullet hole's shafts (`pencil`, #2176) are the sun's image through a pinhole instead: a box's strength is its
+// hole's radius, and across the sun's way its light is a disc that widens by the sun's own half angle a metre
+// (0.267 degrees: Meeus, Astronomical Algorithms, the sun's semidiameter), its edge blurred by as much and
+// its brightness down as its area goes up, so a needle at the wall is a soft dim beam across the room. A box of
+// negative strength is the dust lit round the hole's mouth (a ball of that radius, soft).
 // Only the exit fragment draws (the entry face discards), whichever way the faces wind, so a pixel
 // counts its shaft once, and the camera inside one still sees it.
 shader_type spatial;
@@ -26,6 +31,10 @@ uniform float fade_in = 0.12;
 uniform float extinction = 0.08;
 uniform float clump_scale = 0.55;
 uniform float clump = 0.55;
+// A bullet hole's pencils: 1 the pinhole's beam (above), the sun's half angle (radians), and the mouth's glow.
+uniform float pencil = 0.0;
+uniform float sun_half = 0.00465;
+uniform float aureole = 0.0;
 // Steps along the ray (at most MAX_STEPS). A float: a loop bound by an int uniform crashed llvmpipe
 // (lavapipe, #1576), so the loop's bound is a constant and it breaks early.
 uniform float steps = 8.0;
@@ -120,11 +129,24 @@ void fragment() {
 			float s = mix(s_in, s_out, (float(i) + jit) / n_steps);
 			vec3 u = uo + ud * s;
 			float along = clamp(u.z, 0.0, 1.0) * len;
-			float spread = edge_soft + penumbra * along;
-			float lit = edge(u.x, min(spread / max(info.y, 1e-3), 0.5)) * edge(u.y, min(spread / max(info.z, 1e-3), 0.5));
-			lit *= smoothstep(0.0, fade_in, along) * exp(-extinction * along);
-			// The far end fades (a shaft cast long stops on what it meets, the depth does the rest).
-			lit *= 1.0 - smoothstep(0.92, 1.0, u.z);
+			float lit;
+			if (pencil > 0.5 && info.x < 0.0) {
+				vec3 q = (u - vec3(0.5)) * info.yzw;
+				lit = aureole * exp(-dot(q, q) / (info.x * info.x));
+			} else if (pencil > 0.5) {
+				float wide = info.x + sun_half * along;
+				float soft = clamp(edge_soft + 2.0 * sun_half * along, 1e-4, wide);
+				float full = wide - 0.5 * soft;
+				lit = (info.x * info.x) / (full * full) * (1.0 - smoothstep(wide - soft, wide, length((u.xy - vec2(0.5)) * info.yz)));
+				lit *= smoothstep(0.0, fade_in, along) * exp(-extinction * along);
+				lit *= 1.0 - smoothstep(0.92, 1.0, u.z);
+			} else {
+				float spread = edge_soft + penumbra * along;
+				lit = edge(u.x, min(spread / max(info.y, 1e-3), 0.5)) * edge(u.y, min(spread / max(info.z, 1e-3), 0.5));
+				lit *= smoothstep(0.0, fade_in, along) * exp(-extinction * along);
+				// The far end fades (a shaft cast long stops on what it meets, the depth does the rest).
+				lit *= 1.0 - smoothstep(0.92, 1.0, u.z);
+			}
 			vec3 p = cam + d * s;
 			float n = value_noise(p / clump_scale + vec3(0.0, TIME * 0.015, TIME * 0.01));
 			// Clumps with clear air between (#1669: `mix(1, n * 1.6, clump)` never reached 0, so every
@@ -140,7 +162,7 @@ void fragment() {
 		float hg = (1.0 - g * g) / pow(max(1.0 + g * g - 2.0 * g * c, 1e-4), 1.5);
 		float phase = mix(1.0, hg, phase_share);
 		if (debug < 2.5) {
-			ALBEDO = sun_light * (gain * info.x * phase * acc);
+			ALBEDO = sun_light * (gain * (pencil > 0.5 ? 1.0 : info.x) * phase * acc);
 		}
 		if (debug > 1.5 && debug < 2.5) {
 			ALBEDO = vec3(0.25, clamp(run, 0.0, 1.0) * 0.5, clamp(acc, 0.0, 1.0) * 0.5);

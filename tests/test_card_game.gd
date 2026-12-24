@@ -461,3 +461,20 @@ func test_a_win_is_said_once_in_ten_minutes_or_not_at_all() -> void:
 
 func after_all() -> void:
 	ValleyFolk.murder_auto = _murder_was
+
+
+## "Watching won't win you anything, mister. Sit.", from the man who'd refused to deal you in (#2230).
+func test_nobody_bids_you_sit_who_wont_play_with_you() -> void:
+	await _night()
+	var g := _game()
+	await _behind("n")
+	var iv: Dictionary = g.data.get("invite", {})
+	check(await wait_until(func() -> bool: return g._watched > 0.5, 60 * 30), "stood by the table, watching")
+	g.refuses = func(ids: Array) -> Array: return ids.slice(0, 1)
+	g._invited_at = -INF
+	g._watched = float(iv.get("after_s", 6.0)) - 0.1
+	var was := g._invited_at
+	await physics_frames(60 * 2)
+	check(g._invited_at == was and g._watched == 0.0, "a man there won't play with you: nobody asks you to sit (watched %.1f)" % g._watched)
+	g.refuses = Callable()
+	check(await wait_until(func() -> bool: return g._invited_at > was, 60 * 60), "none who won't: you're asked")

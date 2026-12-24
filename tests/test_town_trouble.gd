@@ -575,3 +575,118 @@ func test_the_house_s_own_is_planned_late_and_outside_the_count() -> void:
 			seen += 1
 			check(float(x.h) >= float(hp.d.hours.stay[0]) and String(x.book).ends_with("+barkeep"), "late, a man at his drink and the house: %s" % x)
 	check(seen > 3, "some nights there's a man who won't go (%d of 28)" % seen)
+
+
+# --- True when it's said, and G for the man you're looking at (#2230) ------------------------------------------------
+
+## Your eyes on `at` from where you stand.
+func _look(at: Vector3) -> void:
+	var p := t.harlan as Player
+	var to := at - p.position
+	p.rotation = Vector3(0.0, atan2(-to.x, -to.z), 0.0)
+	p.camera.global_transform = Transform3D(p.global_basis, p.position + Vector3.UP * 1.6)
+	p.camera.look_at(at + Vector3.UP * 1.3)
+
+
+## Your head shaken at whatever you're looking at.
+func _shake(hp: TownHappenings) -> void:
+	var p := t.harlan as Player
+	var yaw := p.rotation.y
+	for i in 80:
+		p.rotation.y = yaw + deg_to_rad(14.0) * sin(float(i) / 60.0 * TAU * 2.0)
+		hp.step(1.0 / 60.0, t.harlan)
+		if hp.running.is_empty():
+			break
+	p.rotation.y = yaw
+
+
+## "I had him. But thank you", to a deputy stuck 5 m off who'd looked about the room.
+func test_a_shake_of_the_head_is_at_them_or_its_nothing() -> void:
+	var hp := _saloon()
+	var pw := _pester_pair(hp)
+	if pw.size() < 2:
+		check(false, "a pair")
+		return
+	StoryState.set_fact("nolaw.deputy", true)
+	hp.start("pester", pw)
+	var at: Vector3 = hp.running[0].at
+	t.harlan.position = at + Vector3(0.0, 0.0, 5.0)
+	_look(at + Vector3(0.0, 0.0, 12.0))  # (your back to them)
+	_shake(hp)
+	check(not hp.running.is_empty() and _said("happen.pester.her.thanks").is_empty(), "a look about with your back to it settles nothing")
+	_look(t._token(pw[0]).position)
+	_shake(hp)
+	check(hp.running.is_empty() and String(hp.history[-1].by) == "shake", "at him, it does (%s)" % [hp.history.slice(-1)])
+
+
+## "I'll put you through that bar." and "Fine. Another time." from one man in one instant.
+func test_a_man_climbs_down_after_his_threat_not_over_it() -> void:
+	var hp := _saloon()
+	var pw := _pester_pair(hp)
+	if pw.size() < 2:
+		check(false, "a pair")
+		return
+	hp.start("pester", pw)
+	var man: HumanBody = t._token(pw[0])
+	var threat := "I'll put you through that bar."
+	hp._mouth[pw[0]] = t.folk._ran + Speech.seconds_of(threat)
+	var queued := (t.folk._later as Array).size()
+	hp._say(pw[0], "happen.cowed", pw[1])
+	var late: Array = (t.folk._later as Array).slice(queued).filter(func(x: Array) -> bool: return x[1] == man)
+	check(late.size() == 1 and float(late[0][0]) >= t.folk._ran + Speech.seconds_of(threat) + TownHappenings.CLIMB_BEAT_S - 0.01,
+			"his climb-down's kept till the threat's out, and a beat (%s)" % [late])
+
+
+## The night miner, who says "thee", with the loudmouth's "Evening, darlin'".
+func test_a_man_with_his_own_way_of_putting_it_uses_it() -> void:
+	var hp := _saloon()
+	hp._say(&"night_miner", "happen.pester.0", &"saloon_girl")
+	hp._say(&"loudmouth", "happen.pester.0", &"saloon_girl")
+	var by := {}
+	for e: Array in _said("happen.pester.0"):
+		by[e[0]] = e
+	check_eq(String((by.get("night_miner", ["", ""]) as Array)[1]), "happen.pester.0.by.night_miner", "the Cornishman's own words")
+	check(not String((by.get("night_miner", ["", "", ""]) as Array)[2]).contains("darlin'"), "never the loudmouth's (%s)" % [by.get("night_miner")])
+	check_eq(String((by.get("loudmouth", ["", ""]) as Array)[1]), "happen.pester.0.by.loudmouth", "and the loudmouth his")
+	check(not TownScript.words("happen.pester.0").any(func(w: Variant) -> bool: return String(w.text if w is Dictionary else w).contains("darlin'")), "nobody else has it")
+
+
+## G at Sarge took the miner beside him.
+func test_g_is_for_the_man_youre_looking_at() -> void:
+	var hp := _saloon()
+	var law: TownLaw = t.folk.law
+	var ids: Array = t.folk.people.keys().filter(func(id: StringName) -> bool: return hp.is_free(id) and not hp.trouble.is_woman(id) and not t.folk.news._is_story(id))
+	ids.sort()
+	if ids.size() < 2:
+		check(false, "two free men")
+		return
+	StoryState.set_fact("nolaw.deputy", true)
+	var sober: HumanBody = t._token(ids[0])
+	var drunk: HumanBody = t._token(ids[1])
+	drunk.set_meta(&"drunk", true)
+	var here := Vector3(500.0, 0.0, 500.0)
+	t.harlan.position = here
+	sober.position = here + Vector3(0.0, 0.0, -2.5)
+	drunk.position = here + Vector3(0.8, 0.0, -1.8)  # (nearer, and 24 degrees off to the side)
+	_look(sober.position)
+	check(TownLaw.faced(t.harlan, drunk, 4.0), "the drunk's in front of you too")
+	check(law.drunk_in_front(t.harlan) == null and law.shout_words(t.harlan) == "", "looking at the other man: G doesn't take the drunk")
+	_look(drunk.position)
+	check(law.drunk_in_front(t.harlan) == drunk, "looking at him, it does (%s)" % law.drunk_in_front(t.harlan))
+
+
+## "Tell him to pay." and "See him out for me?", and no key anyone could find for either.
+func test_whats_asked_of_you_comes_with_its_keys() -> void:
+	var hp := _saloon(21.75)
+	var ab := _stay_pair(hp)
+	if ab.size() < 2:
+		check(false, "a man at his drink and the barkeep")
+		return
+	StoryState.set_fact("nolaw.deputy", true)
+	t.harlan.position = t._token(&"barkeep").position + Vector3(0.0, 0.0, 4.0)
+	hp.start("stay", ab)
+	_run(hp, float(hp.d.stay.ask_s) + 1.0)
+	var keys := hp.log.filter(func(x: Array) -> bool: return x[0] == "keys")
+	check(bool(hp.running[0].asked) and keys.size() == 1, "asked, and told how to answer (%s)" % [keys])
+	if not keys.is_empty():
+		check(String(keys[0][2]).contains("Nod") and String(keys[0][2]).contains("T") and String(keys[0][2]).contains("Get out."), "a nod, or T and the word: %s" % keys[0][2])
