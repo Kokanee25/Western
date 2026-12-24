@@ -669,6 +669,9 @@ func _events(p: Node3D, dt: float) -> void:
 	if you_in and not was and _clock - _entered_at > _n("enter_again_s", 120.0):
 		_entered_at = _clock
 		_enter_tries = 4
+	# (Looked for longer than the hail: most are at their cards or their talk, and it's the evening's news, #2231.)
+	if you_in and _clock - _entered_at < _n("beaten_s", 20.0) and _hail_beaten(p):
+		_enter_tries = 0
 	# (A few looks for it: the man who hails him has to have seen him come in.)
 	if _enter_tries > 0 and you_in:
 		_enter_tries -= 1
@@ -766,6 +769,33 @@ func _you_came_in(p: Node3D) -> bool:
 				near.slice(0, int(drop.get("looks", 3))).map(func(e: Array) -> String: return String(e[1]))})
 		_set_mood()
 	return true
+
+
+var _beaten_day := -1
+
+
+## Put on the floor by fists these last days (#2231): a man who knows it and sees you says so as you come in, the
+## one who did it first; once a town day, whatever they make of you.
+func _hail_beaten(p: Node3D) -> bool:
+	if _beaten_day == folk.town_day() or folk.news == null or since_trouble < _n("hold_s", 10.0) \
+			or not folk.news.records.any(func(r: Dictionary) -> bool: return r.whom == TownNews.HARLAN):
+		return false
+	var men: Array = ins.filter(func(o: StringName) -> bool: return int(folk.daybook.days_beaten(o)[0]) > 0)
+	men.sort_custom(func(a: StringName, b: StringName) -> bool: return folk.daybook.days_beaten(a)[1] > folk.daybook.days_beaten(b)[1])
+	for o: StringName in men:
+		var b := _brain(o)
+		if not can_do(o) or b == null or b.senses == null or not b.senses.sees(p):
+			continue
+		var l := folk.room_line(o, "room.beaten")
+		if l.is_empty() and folk.overheard != null and folk.overheard.busy(o):
+			folk.overheard.spoke(folk.folk_man(o), folk._ran)  # (he breaks off his talk for it, as a warm man does)
+			l = folk.room_line(o, "room.beaten")
+		if l.is_empty():
+			continue
+		_beaten_day = folk.town_day()
+		_give(o, {"what": &"hail", "for": 2.2, "look": p, "say": String(l[1]), "line": String(l[0]), "say_at": 0.3}, ["you"])
+		return true
+	return false
 
 
 ## The barkeep's glass, set down unasked before a man he's warm to (once a night).
