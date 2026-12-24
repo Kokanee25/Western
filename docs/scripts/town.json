@@ -1938,6 +1938,9 @@
      },
      "condition": "grudging",
      "delivery": "Sets a glass down, and keeps his hand on the bottle.",
+     "needs": {
+      "barred": false
+     },
      "words": [
       {
        "text": "This one's mine to stand.",
@@ -3947,6 +3950,9 @@
      },
      "condition": "",
      "delivery": "Flat, wiping the bar.",
+     "needs": {
+      "barred": false
+     },
      "words": [
       {
        "text": "You'll keep your hands in your pockets this time.",
@@ -4208,6 +4214,9 @@
      "delivery": "Aggrieved even when he's being kind: he's counted what it costs him.",
      "tag": "angry",
      "strength": 0.5,
+     "needs": {
+      "barred": false
+     },
      "words": [
       {
        "text": "On the house. Just the one, mind.",
@@ -24513,6 +24522,9 @@
      "condition": "",
      "delivery": "sly",
      "tag": "sly",
+     "needs": {
+      "barred": false
+     },
      "words": [
       {
        "text": "You want a drink, I'm right here.",
@@ -25807,6 +25819,9 @@
      "when": "any",
      "condition": "",
      "delivery": "Setting it down without being asked.",
+     "needs": {
+      "barred": false
+     },
      "words": [
       {
        "text": "On the house. For the other night.",
@@ -25925,7 +25940,7 @@
        "status": "new"
       },
       {
-       "text": "That does it. Get out. Come back tomorrow, if you can keep your hands down.",
+       "text": "That does it. Get out. Come back when you can keep your hands down.",
        "status": "new"
       }
      ],
@@ -25963,6 +25978,9 @@
      "when": "any",
      "condition": "",
      "delivery": "Not looking up from the glass he's wiping.",
+     "needs": {
+      "barred": false
+     },
      "words": [
       {
        "text": "You here to drink tonight, or to fight?",
@@ -26058,7 +26076,7 @@
        "status": "new"
       },
       {
-       "text": "Tomorrow. Not tonight.",
+       "text": "What did I tell you? Not tonight.",
        "status": "new"
       }
      ],
@@ -26090,6 +26108,129 @@
       }
      ],
      "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "manners.barred.days.back",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2231; TownManners): barred since an earlier day, and tomorrow too: he sees you come in. {day}: the weekday he'll serve you again.",
+     "when": "any",
+     "condition": "",
+     "delivery": "A shake of the head before you're through the door.",
+     "needs": {
+      "barred": "days"
+     },
+     "words": [
+      {
+       "text": "You're not drinking here. Not till {day}.",
+       "status": "new"
+      },
+      {
+       "text": "Not before {day}. You know why.",
+       "status": "new"
+      },
+      {
+       "text": "{day}. Till then, find another room.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "manners.barred.days.bar",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2231; BarService, the order's refusal `barred`): a man barred past today asks for a drink.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Hands flat on the bar; no glass.",
+     "needs": {
+      "barred": "days"
+     },
+     "words": [
+      {
+       "text": "You're not drinking here till {day}.",
+       "status": "new"
+      },
+      {
+       "text": "Not a drop. Not till {day}.",
+       "status": "new"
+      },
+      {
+       "text": "I don't pour for you. Come back {day}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "manners.barred.days.round",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2231; BarService): barred, you've stood the men in the room a round, and it's taken a day off; there's more to run.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Setting out glasses, none before you.",
+     "needs": {
+      "barred": true
+     },
+     "words": [
+      {
+       "text": "They'll drink it. You won't, till {day}.",
+       "status": "new"
+      },
+      {
+       "text": "That's a round for them and a day off for you. {day}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "manners.barred.days.owed",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2231; BarService): barred, you've paid what you owed for damage, and it's taken a day off; there's more to run.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Counting it, then into the till.",
+     "needs": {
+      "barred": true
+     },
+     "words": [
+      {
+       "text": "That's the damage paid. Make it {day}.",
+       "status": "new"
+      },
+      {
+       "text": "Paid's paid. It buys you a day. {day}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "manners.barred.lifted",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2231; BarService): what you've just paid is the end of it: he'll serve you now.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Looks at the coin, then at you; the towel over his shoulder.",
+     "needs": {
+      "barred": false
+     },
+     "words": [
+      {
+       "text": "All right. That squares it. Keep your hands down in here.",
+       "status": "new"
+      },
+      {
+       "text": "That'll do. You can drink here. Drink, I said.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
      "takes": []
     },
     {
@@ -26205,6 +26346,9 @@
      "when": "any",
      "condition": "",
      "delivery": "A look at your belt first.",
+     "needs": {
+      "barred": false
+     },
      "words": [
       {
        "text": "That stays on your hip tonight.",
@@ -26249,6 +26393,9 @@
      "when": "any",
      "condition": "",
      "delivery": "No smile, no glass yet.",
+     "needs": {
+      "barred": false
+     },
      "words": [
       {
        "text": "Your money I'll take. My eye stays on you.",

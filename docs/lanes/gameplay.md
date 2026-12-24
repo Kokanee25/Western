@@ -98,7 +98,7 @@ session; no history (`docs/status/`). Under 10 KB.
 - **Free roam** (the long run #2206 done, Sean's calls #2228; log `docs/playtests/long-run/`; bridge
   `lr_evening`, `lr_badge`): #2230's items 1-5 done; next `docs/briefs/free-roam-depth.md`. **Silences** (#2233;
   `TownMoments`, `TownSilences`; bridge `lr_silences`). Step 1 (#2231): fists put you down
-  (`floor` in brawl.json; lines PROPOSED); left: barred for days, the badge and the news (#1428; both after #2182, #2208).
+  (`floor` in brawl.json); barred for days (`barred_days`; PROPOSED); left: the badge and the news (#1428; after #2182).
 - `test_valley` fails past 80% of `max_bodies` (#1327); a new world static is cleared in `GameReset.clear_world`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes the floors after rooms, furniture or routines change.
 
