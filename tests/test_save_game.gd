@@ -461,11 +461,13 @@ func test_a_town_day_saved_before_the_split_loads() -> void:
 	# happen (#993): the evening's small happenings; an old save has no thieves and no history.
 	# #1430: what a load needs to go on as the day would have (the folk's clock and seed, the rounds, the talk
 	# sets, the news' dice and pacing, the barks' last minute, the drunk's day); an old save loads them fresh.
+	# badge (#2231): what the doctor's heard of the deputy; an old save's doctor has heard nothing.
 	var since := ["barks", "happen", "ran", "run_seed", "legs", "said_n", "said_by", "rng", "began", "last_said",
-			"jibe_news_day", "met", "met_s", "away", "last_jibe_s"]
+			"jibe_news_day", "met", "met_s", "away", "last_jibe_s", "badge"]
 	check(not now.has("barks") or (now.barks.get("by", {}) as Dictionary).is_empty(), "an old save's hearers heard nothing yet")
 	check(not now.has("happen") or ((now.happen.get("thieves", {}) as Dictionary).is_empty()
 			and (now.happen.get("history", []) as Array).is_empty()), "an old save has no happenings yet")
+	check(not now.has("badge") or (now.badge.get("heard", {}) as Dictionary).is_empty(), "an old save's doctor has heard nothing of you")
 	var keys := now.keys().filter(func(k): return not since.has(k))
 	keys.sort()
 	var old_keys := was.keys()
