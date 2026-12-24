@@ -21,7 +21,8 @@ extends RefCounted
 ##   all be in ctx `you` ("!x": must not be; TownDrunk.you_tags, #1312: what the drunk sees on him and
 ##   the town knows he did today), each counting 3; `sober` (true or false: the drunk's own, #1312);
 ##   `law` what the law verb was done to (TownLaw, #1433: `shooter` a man the town holds shot somebody,
-##   `man` anyone else), a value or a list.
+##   `man` anyone else), a value or a list; `laid_out` [from, to] town days since Harlan was put on the floor by
+##   fists, as his own version has it (0 today; #2231), `laid_you_out` the same, for the man who did it.
 ## The rules: the most specific line that fits wins (`specificity`, his own pool's one more; then a
 ## line of his own pool before a shared one); a person says a given line once a day; nobody says a line another said in
 ## the last `same_line_s`; nobody hears the same words twice in a town day (`heard`, #1426: the wording
@@ -97,7 +98,7 @@ static func fitting(on: String, ctx: Dictionary) -> Array:
 ## The talk a death nearby hushes (#1529, ctx `grim`): a passing or chatting line whose `if` asks nothing
 ## of the news, the story or his nerves (`IDLE_ON`; none of `NEWS_KEYS`).
 const IDLE_ON := ["pass", "chat", "chat.reply"]
-const NEWS_KEYS := ["view", "whom", "who_you", "fact", "shaken", "law"]
+const NEWS_KEYS := ["view", "whom", "who_you", "fact", "shaken", "law", "laid_out", "laid_you_out"]
 
 
 static func idle(on: String, c: Dictionary) -> bool:
@@ -112,7 +113,7 @@ static func idle(on: String, c: Dictionary) -> bool:
 ## How specific a line's `if` is, not counting `on`: what he holds himself of the news counts
 ## most (`view` 4, `whom` and `who_you` 3 each), a story fact 2 each, anything else 1 (so a man's own
 ## news of Harlan comes before the badge's word, and that before the hour's greeting; `once` 1).
-const WEIGHT := {"view": 4, "whom": 3, "who_you": 3}
+const WEIGHT := {"view": 4, "whom": 3, "who_you": 3, "laid_out": 4, "laid_you_out": 6}
 
 
 static func specificity(c: Dictionary) -> int:
@@ -179,6 +180,10 @@ static func holds(c: Dictionary, ctx: Dictionary) -> bool:
 							return false
 					elif not tags.has(t):
 						return false
+			"laid_out", "laid_you_out":
+				var n := int(ctx.get(k, -1))
+				if n < int(want[0]) or n > int(want[1]):
+					return false
 			"whom", "who_you", "shaken", "indoors", "sober":
 				if not ctx.has(k) or bool(ctx[k]) != bool(want):
 					return false

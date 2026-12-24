@@ -21,7 +21,7 @@ var owed := {}
 var quits := {}
 ## The town day the wages were last paid.
 var paid_day := -1
-## What happened: [what (paid, moved, debt, drink), who, to, cents] (the last `LOG_MAX`).
+## What happened: [what (paid, moved, debt, drink, taken), who, to, cents] (the last `LOG_MAX`).
 var log: Array = []
 const LOG_MAX := 200
 ## The last drinks round paid for (day * 1000 + its count in the day).
@@ -118,6 +118,23 @@ func move(a: StringName, b: StringName, n: int, why := "moved") -> int:
 	if log.size() > LOG_MAX:
 		log = log.slice(log.size() - LOG_MAX)
 	return n
+
+
+## Everything `pid` has on him, taken off him by Harlan at gunpoint (#2230): the cents (the purse's from here).
+func taken(pid: StringName) -> int:
+	var n := has(pid)
+	cents[pid] = 0
+	if n > 0:
+		log.append(["taken", String(pid), "harlan", n])
+	return n
+
+
+## `n` cents out of Harlan's pocket into `pid`'s (his purse is PlayerPurse's: whoever calls has paid it out there).
+func from_harlan(pid: StringName, n: int, why := "moved") -> void:
+	if n <= 0:
+		return
+	cents[pid] = has(pid) + n
+	log.append([why, "harlan", String(pid), n])
 
 
 ## `a` pays `b` what he owes him, as far as his pocket goes: what was paid (the debt's less by it).
