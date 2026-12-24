@@ -116,9 +116,80 @@ func test_talk_that_waited_past_its_moment_is_dropped() -> void:
 	# The screen full of lines too new to push off.
 	for i in PlayerWounds.MAX_LINES:
 		w.say("Line number %d, still being read." % i, 4.0)
-	check(Speech.say(man, "Someone's coming down the road.", {"tier": Speech.Tier.AMBIENT, "keep_s": 0.2}), "said")
+	check(Speech.say(man, "Someone's coming down the road.", {"tier": Speech.Tier.AMBIENT, "keep_s": 0.2, "to": p}), "said")  # (to you: talk that isn't yours waits for no room, #2230)
 	check_eq((w._waiting as Array).size(), 1, "it waits for room")
 	await physics_frames(30)
 	check((w._waiting as Array).is_empty(), "past its moment: dropped")
 	await physics_frames(120)
 	check(not w._message.text.contains("coming down the road"), "and never shown late (%s)" % w._message.text)
+
+
+# --- What's printed (#2230) -----------------------------------------------------------------------------------
+
+func _printed(w: PlayerWounds, man: HumanBody, text: String, opts: Dictionary) -> bool:
+	w.clear_lines()
+	Speech.clear()
+	await physics_frames(1)
+	Speech.say(man, text, opts)
+	return w._message.text.contains(text)
+
+
+## The card table's talk was on the screen at the jail and the hotel, 25 to 45 m off and indoors.
+func test_talk_is_printed_where_it_could_be_heard() -> void:
+	var p := _player()
+	var man := _man(&"far_talker")
+	man.position = Vector3(0, 0, -30)
+	await physics_frames(5)
+	var w := p.wounds
+	var talk := {"tier": Speech.Tier.AMBIENT, "key": "card.win"}
+	check(not await _printed(w, man, "That's two pair, gents.", talk), "talk 30 m off: not printed")
+	check(await _printed(w, man, "Doc, come quick!", {"tier": Speech.Tier.VIOLENCE, "key": "civ.fetch"}), "a shout at 30 m in the open: printed")
+	check(await _printed(w, man, "Stand where you are.", {"tier": Speech.Tier.SCENE, "key": "moment.x.y"}), "a scene's line: always")
+	man.global_position = Vector3(0, 0, -9)
+	await physics_frames(2)
+	check(await _printed(w, man, "That's two pair, gents.", talk), "talk 9 m off, nothing between: printed")
+	var wall := StaticBody3D.new()
+	wall.collision_layer = Layers.WORLD
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(20, 6, 0.3)
+	shape.shape = box
+	wall.add_child(shape)
+	add_child(wall)
+	made.append(wall)
+	wall.global_position = Vector3(0, 2, -3)
+	await physics_frames(3)
+	check(not await _printed(w, man, "That's two pair, gents.", talk), "a wall between: not printed")
+	man.global_position = Vector3(0, 0, -4.5)
+	await physics_frames(2)
+	check(await _printed(w, man, "That's two pair, gents.", talk), "just the other side of it: heard through, printed")
+
+
+## Three to five lines up at once in the full room, each for under a second.
+func test_the_rooms_talk_leaves_the_screen_to_yours() -> void:
+	var p := _player()
+	var man := _man(&"room_talker")
+	man.position = Vector3(4, 0, 0)
+	await physics_frames(5)
+	var w := p.wounds
+	w.clear_lines()
+	w.say("One line up.", 4.0)
+	w.say("And a second.", 4.0)
+	check(Speech.say(man, "Rain by Sunday, I'd say.", {"tier": Speech.Tier.AMBIENT, "key": "bark.x"}), "he says it")
+	check(not w._message.text.contains("Rain by Sunday") and (w._waiting as Array).is_empty(), "two up: the room's talk isn't printed, nor waits")
+	Speech.clear()
+	Speech.say(man, "You're the deputy.", {"tier": Speech.Tier.AMBIENT, "key": "bark.x", "to": p})
+	check(w._message.text.contains("You're the deputy."), "said to you, it is (%s)" % w._message.text)
+	# Not a word made out: nothing printed ("Someone: ...").
+	w.clear_lines()
+	w._heard.text = ""
+	w._on_overheard(man, "To whom?", {"clarity": 0.001, "exchange": "z"})
+	check(w._heard.text == "", "a murmur isn't printed (%s)" % w._heard.text)
+	# Two talks overheard: the first stays till it could be read.
+	w.clear_lines()
+	w._on_overheard(man, "Wool's twenty-two cents at Pueblo.", {"clarity": 0.8, "exchange": "a"})
+	w._on_overheard(man, "They'll never bring the line up here.", {"clarity": 1.0, "exchange": "b"})
+	check(w._heard.text.contains("Pueblo"), "the talk up isn't cut off by another (%s)" % w._heard.text)
+	await physics_frames(int(PlayerWounds.floor_s("Someone: Wool's twenty-two cents at Pueblo.") * 60.0) + 30)
+	w._on_overheard(man, "They'll never bring the line up here.", {"clarity": 1.0, "exchange": "b"})
+	check(w._heard.text.contains("bring the line up"), "read, the nearer talk has it (%s)" % w._heard.text)
