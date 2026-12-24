@@ -294,6 +294,17 @@
    what his pocket holds (`TownTrouble._pays`: `happen.debt.pays[.sour|.part]`, `.broke`, the thanks, regard deeds
    `got_his_money` and `made_to_pay`, news `paid_up` with `{over}` the sum); paid off, the two are `quits` and the
    card's `owes` tie is no quarrel again. Asked and left to its height: `_stood_by`.
+  **The saloon's last hour** (#2238; `TownLastHour` `src/people/town_last_hour.gd`, `hp.last`, data `happen.last`;
+  `tests/test_last_hour.gd`). Planned with the day, on its own seed, so the evening's draws stay as they were. **Something late,
+  every night**: one of `late` (stay, dispute, cut) in `late_h`, the first the book can cast, marked `late` in `due` (outside
+  the day's count); its men not there at the hour, `_due_step` tries the others (`then`) till `until`. `due` runs on
+  `night_hour()` (25.5 is half past one). **A cut for it** (`cut`): a man who owes at most `most` and the man he owes, at the card
+  table between hands or at the bar, cut a deck, high card: the debt gone or doubled (`TownMoney.cut`), the pack and the two
+  cards drawn on the wood; broken off, it stands. By `cut.odds` one more as the table breaks up. **Closing**: the last call,
+  an answer, time, and the bar shut (`last.shut()`, BarService's `bar.shut`), then you told if you're the last; not on the
+  murder's night (TownDirection's 3.7 shuts it). Speech's `happening` takes "cut" and "closing". **Dusk**: who's on Main Street
+  from half past six to half past eight is the day blocks' own (the liveryman's pipe, the smith at his door, the store's
+  wife on her bench, the bank clerk on the hotel's steps); a changed block is checked by the same test.
   **An appointment**
   (#1941, #2206): within `happen.foretell.before_h` of a planned debt's asking the one owed says so, with the
   sum and the hour (`_foretell_step`, `hour_words`; the line `happen.debt.means` needs `planned`, Speech's

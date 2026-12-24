@@ -257,13 +257,13 @@ func test_a_payday_may_hold_more_and_an_ordinary_day_asks_for_no_debt() -> void:
 		hp.due.clear()
 		var due: Array = hp.plan(day)
 		check(due.filter(func(x: Dictionary) -> bool: return x.has("with")).size() <= int(pay.debts), "at most %d debt asked for a payday" % int(pay.debts))
-		var four: int = due.filter(func(x: Dictionary) -> bool: return not x.has("with") and x.kind != "stay").size()
+		var four: int = due.filter(func(x: Dictionary) -> bool: return not x.has("with") and x.kind != "stay" and not x.has("late")).size()
 		check(four <= int(pay.max_a_day), "at most %d of the four on a payday (%d)" % [int(pay.max_a_day), four])
 	for day: int in [3, 4, 5, 10]:
 		hp.due.clear()
 		var due: Array = hp.plan(day)
 		check(due.all(func(x: Dictionary) -> bool: return not x.has("with")), "no debts asked for on day %d" % day)
-		check(due.filter(func(x: Dictionary) -> bool: return x.kind != "stay").size() <= int(hp.d.max_a_day), "and no more than ever")
+		check(due.filter(func(x: Dictionary) -> bool: return x.kind != "stay" and not x.has("late")).size() <= int(hp.d.max_a_day), "and no more than ever")
 	hp.due.clear()
 
 
