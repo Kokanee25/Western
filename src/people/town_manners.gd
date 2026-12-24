@@ -385,6 +385,12 @@ func may_shorten() -> bool:
 	return barred() and not told_out_today()
 
 
+## Is he in no mood to stand Harlan a drink: barred, or bought his way back in only today (two rounds make the barkeep
+## warm, and he set one down "on the house" seconds after letting him back)?
+func no_favours() -> bool:
+	return barred() or _paid_day == _day()
+
+
 ## `days` off the ban, for something paid today. True if that's the end of it.
 func shorten(days: int) -> bool:
 	_paid_day = _day()

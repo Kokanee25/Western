@@ -1,7 +1,7 @@
 # Barred for days (2026-12-24, #2231 step 1, the bar)
 
 Dev bridge, headless, `--world=valley --try=fps --try=brawl --no-murder`, badge on. Payday Saturday, a sleep and
-`load slot1`, then Sunday evening. Nothing was drawn. Played once; the three fixes below are tested, not played again.
+`load slot1`, then Sunday evening. Nothing was drawn. Played once; the fixes below are tested, not played again.
 
 ## What happened
 
@@ -19,6 +19,9 @@ said." The whiskey was fifteen cents. $3.40 had gone to $1.65, and Tuesday had c
 2. **His word on the first round was never said**: the line asked for more than a day left to run, and there was one.
 3. **Let back in, he had two more goes at me at once**: "You here to drink tonight, or to fight?" and "Keep your hands
    down tonight." The line that lets you in is that day's word on it now, and two rows with one line say it once.
+
+4. **"On the house. Just the one, mind."**, seconds after he'd let me back in (found by the test, not the play): two
+   rounds make him warm to you. No glass on the house the day you buy your way back.
 
 Found on the way, before the play: a man who went down after you'd been told out for hitting him cost only that night.
 

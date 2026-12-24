@@ -237,6 +237,7 @@ func test_a_man_laid_out_bars_you_for_days_through_a_save() -> void:
 	m.from_dict(kept.to_dict())
 	for i in range(1, days):
 		t.set_clock(4 + i, 18.0)
+		check(m.no_favours(), "nothing on the house")
 		check(m.barred() and m.may_shorten(), "day %d: still barred" % (4 + i))
 	check(not m._speech_barred("days", null, {}), "the last day: nothing said of tomorrow")
 	var h: int = (t.folk.heard as Array).size()
