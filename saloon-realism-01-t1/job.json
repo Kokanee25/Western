@@ -1,6 +1,6 @@
 {
  "ok": false,
- "started": "2026-12-24T17:14:21+00:00",
+ "started": "2026-12-24T18:49:14+00:00",
  "month_spend_before": 30.927765142657336,
  "month_cap": 44.0,
  "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
@@ -9,5 +9,5 @@
  "branch": "claude/saloon-realism-01-runpod",
  "request": "requests/render/saloon-realism-01-t1.txt",
  "sha": "64add85cdf612f10396ab8cf8cdb8f0ca526956e",
- "published": "2026-12-24T17:14:26+00:00"
+ "published": "2026-12-24T18:49:20+00:00"
 }
