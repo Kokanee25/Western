@@ -1,0 +1,710 @@
+[
+  {
+    "name": "bar_room_tables_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      75.4,
+      75.4
+    ],
+    "median": [
+      3.8,
+      3.8
+    ]
+  },
+  {
+    "name": "bar_room_from_door_12h",
+    "mean_abs_rgb": 0.0013,
+    "dark_pct": [
+      3.1,
+      3.1
+    ],
+    "median": [
+      22.5,
+      22.5
+    ]
+  },
+  {
+    "name": "bar_room_from_door_17.6h",
+    "mean_abs_rgb": 0.001,
+    "dark_pct": [
+      0.0,
+      0.0
+    ],
+    "median": [
+      48.3,
+      48.3
+    ]
+  },
+  {
+    "name": "bar_room_from_door_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      63.3,
+      63.3
+    ],
+    "median": [
+      6.6,
+      6.6
+    ]
+  },
+  {
+    "name": "bar_room_bar_12h",
+    "mean_abs_rgb": 0.0001,
+    "dark_pct": [
+      67.6,
+      67.6
+    ],
+    "median": [
+      4.4,
+      4.4
+    ]
+  },
+  {
+    "name": "bar_room_bar_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      16.9,
+      16.9
+    ],
+    "median": [
+      20.4,
+      20.4
+    ]
+  },
+  {
+    "name": "bar_room_tables_16h",
+    "mean_abs_rgb": 0.0001,
+    "dark_pct": [
+      24.0,
+      24.0
+    ],
+    "median": [
+      15.5,
+      15.5
+    ]
+  },
+  {
+    "name": "stair_hall_from_bar_12h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      28.5,
+      28.5
+    ],
+    "median": [
+      11.4,
+      11.4
+    ]
+  },
+  {
+    "name": "stair_hall_from_bar_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      69.7,
+      69.7
+    ],
+    "median": [
+      5.6,
+      5.6
+    ]
+  },
+  {
+    "name": "stair_hall_back_door_15h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      27.1,
+      27.1
+    ],
+    "median": [
+      10.3,
+      10.3
+    ]
+  },
+  {
+    "name": "stair_hall_back_door_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      87.1,
+      87.1
+    ],
+    "median": [
+      3.6,
+      3.6
+    ]
+  },
+  {
+    "name": "change_room_from_door_12h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      43.1,
+      43.1
+    ],
+    "median": [
+      9.0,
+      9.0
+    ]
+  },
+  {
+    "name": "change_room_from_door_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      21.9,
+      21.9
+    ],
+    "median": [
+      22.6,
+      22.6
+    ]
+  },
+  {
+    "name": "change_room_back_12h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      70.9,
+      70.9
+    ],
+    "median": [
+      6.0,
+      6.0
+    ]
+  },
+  {
+    "name": "change_room_back_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      4.5,
+      4.5
+    ],
+    "median": [
+      21.9,
+      21.9
+    ]
+  },
+  {
+    "name": "kitchen_from_door_12h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      14.7,
+      14.7
+    ],
+    "median": [
+      35.5,
+      35.5
+    ]
+  },
+  {
+    "name": "kitchen_from_door_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      55.4,
+      55.4
+    ],
+    "median": [
+      6.9,
+      6.9
+    ]
+  },
+  {
+    "name": "kitchen_back_12h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      10.6,
+      10.6
+    ],
+    "median": [
+      29.3,
+      29.3
+    ]
+  },
+  {
+    "name": "kitchen_back_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      63.2,
+      63.2
+    ],
+    "median": [
+      6.2,
+      6.2
+    ]
+  },
+  {
+    "name": "store_room_from_bar_9h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      66.6,
+      66.6
+    ],
+    "median": [
+      4.5,
+      4.5
+    ]
+  },
+  {
+    "name": "store_room_from_bar_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      90.9,
+      90.9
+    ],
+    "median": [
+      3.4,
+      3.4
+    ]
+  },
+  {
+    "name": "store_room_back_9h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      78.7,
+      78.7
+    ],
+    "median": [
+      3.8,
+      3.8
+    ]
+  },
+  {
+    "name": "store_room_back_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      86.2,
+      86.2
+    ],
+    "median": [
+      3.4,
+      3.4
+    ]
+  },
+  {
+    "name": "cellar_from_trap_12h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      69.0,
+      69.0
+    ],
+    "median": [
+      5.9,
+      5.9
+    ]
+  },
+  {
+    "name": "cellar_from_trap_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      98.0,
+      98.0
+    ],
+    "median": [
+      3.3,
+      3.3
+    ]
+  },
+  {
+    "name": "cellar_back_12h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      67.1,
+      67.1
+    ],
+    "median": [
+      5.4,
+      5.4
+    ]
+  },
+  {
+    "name": "cellar_back_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      99.9,
+      99.9
+    ],
+    "median": [
+      3.3,
+      3.3
+    ]
+  },
+  {
+    "name": "dance_hall_from_hall_9h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      28.8,
+      28.8
+    ],
+    "median": [
+      17.1,
+      17.1
+    ]
+  },
+  {
+    "name": "dance_hall_from_hall_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      60.6,
+      60.6
+    ],
+    "median": [
+      6.0,
+      6.0
+    ]
+  },
+  {
+    "name": "dance_hall_across_9h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      17.6,
+      17.6
+    ],
+    "median": [
+      19.1,
+      19.1
+    ]
+  },
+  {
+    "name": "dance_hall_across_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      61.3,
+      61.3
+    ],
+    "median": [
+      6.4,
+      6.4
+    ]
+  },
+  {
+    "name": "card_room_from_gallery_16h",
+    "mean_abs_rgb": 0.0002,
+    "dark_pct": [
+      41.7,
+      41.7
+    ],
+    "median": [
+      10.0,
+      10.0
+    ]
+  },
+  {
+    "name": "card_room_from_gallery_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      75.1,
+      75.1
+    ],
+    "median": [
+      4.0,
+      4.0
+    ]
+  },
+  {
+    "name": "card_room_table_16h",
+    "mean_abs_rgb": 0.0008,
+    "dark_pct": [
+      6.6,
+      6.6
+    ],
+    "median": [
+      32.3,
+      32.3
+    ]
+  },
+  {
+    "name": "card_room_table_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      71.9,
+      71.9
+    ],
+    "median": [
+      4.2,
+      4.2
+    ]
+  },
+  {
+    "name": "gallery_along_16h",
+    "mean_abs_rgb": 0.0001,
+    "dark_pct": [
+      11.6,
+      11.6
+    ],
+    "median": [
+      29.4,
+      29.4
+    ]
+  },
+  {
+    "name": "gallery_along_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      53.2,
+      53.2
+    ],
+    "median": [
+      7.3,
+      7.3
+    ]
+  },
+  {
+    "name": "gallery_down_16h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      5.6,
+      5.6
+    ],
+    "median": [
+      19.8,
+      19.8
+    ]
+  },
+  {
+    "name": "gallery_down_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      58.6,
+      58.6
+    ],
+    "median": [
+      6.1,
+      6.1
+    ]
+  },
+  {
+    "name": "upper_hall_west_12h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      13.8,
+      13.8
+    ],
+    "median": [
+      23.9,
+      23.9
+    ]
+  },
+  {
+    "name": "upper_hall_west_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      87.1,
+      87.1
+    ],
+    "median": [
+      3.7,
+      3.7
+    ]
+  },
+  {
+    "name": "upper_hall_east_12h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      41.6,
+      41.6
+    ],
+    "median": [
+      9.2,
+      9.2
+    ]
+  },
+  {
+    "name": "upper_hall_east_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      98.6,
+      98.6
+    ],
+    "median": [
+      3.3,
+      3.3
+    ]
+  },
+  {
+    "name": "office_from_door_12h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      25.5,
+      25.5
+    ],
+    "median": [
+      14.8,
+      14.8
+    ]
+  },
+  {
+    "name": "office_from_door_21.5h",
+    "mean_abs_rgb": 0.0001,
+    "dark_pct": [
+      35.0,
+      35.0
+    ],
+    "median": [
+      11.0,
+      11.0
+    ]
+  },
+  {
+    "name": "office_back_12h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      3.8,
+      3.8
+    ],
+    "median": [
+      33.6,
+      33.6
+    ]
+  },
+  {
+    "name": "office_back_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      37.8,
+      37.8
+    ],
+    "median": [
+      10.6,
+      10.6
+    ]
+  },
+  {
+    "name": "room_4_from_door_12h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      23.8,
+      23.8
+    ],
+    "median": [
+      14.3,
+      14.3
+    ]
+  },
+  {
+    "name": "room_4_from_door_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      24.1,
+      24.1
+    ],
+    "median": [
+      14.4,
+      14.4
+    ]
+  },
+  {
+    "name": "room_4_back_12h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      4.2,
+      4.2
+    ],
+    "median": [
+      36.0,
+      36.0
+    ]
+  },
+  {
+    "name": "room_4_back_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      30.6,
+      30.6
+    ],
+    "median": [
+      12.3,
+      12.3
+    ]
+  },
+  {
+    "name": "room_5_from_door_12h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      20.8,
+      20.8
+    ],
+    "median": [
+      15.4,
+      15.4
+    ]
+  },
+  {
+    "name": "room_5_from_door_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      38.0,
+      38.0
+    ],
+    "median": [
+      10.0,
+      10.0
+    ]
+  },
+  {
+    "name": "room_5_back_12h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      5.3,
+      5.3
+    ],
+    "median": [
+      39.1,
+      39.1
+    ]
+  },
+  {
+    "name": "room_5_back_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      38.1,
+      38.1
+    ],
+    "median": [
+      10.3,
+      10.3
+    ]
+  },
+  {
+    "name": "room_6_from_door_9h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      6.9,
+      6.9
+    ],
+    "median": [
+      43.6,
+      43.6
+    ]
+  },
+  {
+    "name": "room_6_from_door_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      49.1,
+      49.1
+    ],
+    "median": [
+      8.2,
+      8.2
+    ]
+  },
+  {
+    "name": "room_6_back_9h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      2.8,
+      2.8
+    ],
+    "median": [
+      55.6,
+      55.6
+    ]
+  },
+  {
+    "name": "room_6_back_21.5h",
+    "mean_abs_rgb": 0.0,
+    "dark_pct": [
+      50.7,
+      50.7
+    ],
+    "median": [
+      7.9,
+      7.9
+    ]
+  }
+]

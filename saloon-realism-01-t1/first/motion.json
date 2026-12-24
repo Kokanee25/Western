@@ -1,0 +1,47 @@
+[
+  {
+    "view": "door",
+    "frames": 120,
+    "mean_abs_rgb": 0.0,
+    "peak_abs_rgb": 0.0,
+    "peak_frame": 0,
+    "largest_step_rgb": [
+      5.6818,
+      5.6817
+    ],
+    "duplicate_steps": [
+      0,
+      0
+    ]
+  },
+  {
+    "view": "tables",
+    "frames": 120,
+    "mean_abs_rgb": 0.0,
+    "peak_abs_rgb": 0.0,
+    "peak_frame": 120,
+    "largest_step_rgb": [
+      4.0205,
+      4.0205
+    ],
+    "duplicate_steps": [
+      0,
+      0
+    ]
+  },
+  {
+    "view": "bar",
+    "frames": 120,
+    "mean_abs_rgb": 0.0002,
+    "peak_abs_rgb": 0.0005,
+    "peak_frame": 327,
+    "largest_step_rgb": [
+      8.2943,
+      8.2945
+    ],
+    "duplicate_steps": [
+      0,
+      0
+    ]
+  }
+]
