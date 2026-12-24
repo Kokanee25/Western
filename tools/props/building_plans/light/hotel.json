@@ -1,0 +1,2044 @@
+{
+ "facing": 180.0,
+ "id": "hotel",
+ "light": {
+  "day_fill": 0.32,
+  "fill": [
+   0.62,
+   0.6,
+   0.57
+  ],
+  "haze": null,
+  "window_day": 14.0
+ },
+ "rooms": [
+  {
+   "floor": 0.75,
+   "id": "bar",
+   "lamps": [
+    {
+     "at": [
+      17.92,
+      2.69,
+      2.1
+     ],
+     "energy": 3.38,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      16,
+      1
+     ],
+     "name": "KitLamp00",
+     "reach": 5.25,
+     "shadows": true
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      22.86,
+      2.72,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.74,
+     "kind": "window",
+     "sun": [],
+     "w": 1.22,
+     "wall": "front"
+    },
+    {
+     "at": [
+      19.81,
+      2.72,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.74,
+     "kind": "window",
+     "sun": [],
+     "w": 1.22,
+     "wall": "front"
+    },
+    {
+     "at": [
+      24.38,
+      2.95,
+      7.3
+     ],
+     "faces": "W",
+     "h": 2.3,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 1.22,
+     "wall": "right"
+    }
+   ],
+   "rect": [
+    17.73,
+    0.1,
+    24.284,
+    8.525
+   ],
+   "use": "small and fine: the walnut bar down the lane wall, the back bar's mirror, a few tables; its own street door; the trap to the beer cellar behind the bar"
+  },
+  {
+   "floor": 0.75,
+   "id": "lobby",
+   "lamps": [
+    {
+     "at": [
+      9.38,
+      2.69,
+      6.5
+     ],
+     "energy": 3.64,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      16,
+      24
+     ],
+     "name": "KitLamp01",
+     "reach": 6.0,
+     "shadows": true
+    },
+    {
+     "at": [
+      14.87,
+      2.59,
+      1.6
+     ],
+     "energy": 2.08,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      23
+     ],
+     "name": "KitLamp02",
+     "reach": 3.0,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      16.76,
+      2.72,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.74,
+     "kind": "window",
+     "sun": [],
+     "w": 1.22,
+     "wall": "front"
+    },
+    {
+     "at": [
+      13.41,
+      2.12,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.74,
+     "kind": "door",
+     "sun": [],
+     "w": 1.83,
+     "wall": "front"
+    },
+    {
+     "at": [
+      10.06,
+      2.72,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.74,
+     "kind": "window",
+     "sun": [],
+     "w": 1.22,
+     "wall": "front"
+    }
+   ],
+   "rect": [
+    9.19,
+    0.1,
+    17.63,
+    8.54
+   ],
+   "use": "the walnut desk facing the main doors, the register, the key board behind it in the office's wall; settee and armchairs, spittoons; the arch on its two columns into the stair hall"
+  },
+  {
+   "floor": 0.75,
+   "id": "office",
+   "lamps": [],
+   "level": "ground",
+   "openings": [],
+   "rect": [
+    14.68,
+    0.1,
+    17.63,
+    3.0
+   ],
+   "use": "the landlady's desk, the ledger, the safe (guests' valuables)"
+  },
+  {
+   "floor": 0.75,
+   "id": "parlour",
+   "lamps": [
+    {
+     "at": [
+      8.9,
+      2.59,
+      6.5
+     ],
+     "energy": 3.12,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      23
+     ],
+     "name": "KitLamp03",
+     "reach": 5.25,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      5.94,
+      2.72,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.74,
+     "kind": "window",
+     "sun": [],
+     "w": 1.22,
+     "wall": "front"
+    },
+    {
+     "at": [
+      3.6,
+      2.72,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.74,
+     "kind": "window",
+     "sun": [],
+     "w": 1.22,
+     "wall": "front"
+    },
+    {
+     "at": [
+      1.98,
+      1.97,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.44,
+     "kind": "door",
+     "sun": [],
+     "w": 1.07,
+     "wall": "front"
+    },
+    {
+     "at": [
+      0.0,
+      2.72,
+      3.9
+     ],
+     "faces": "E",
+     "h": 2.74,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 1.22,
+     "wall": "left"
+    },
+    {
+     "at": [
+      0.0,
+      2.72,
+      7.3
+     ],
+     "faces": "E",
+     "h": 2.44,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 1.22,
+     "wall": "left"
+    }
+   ],
+   "rect": [
+    0.1,
+    0.1,
+    9.09,
+    8.525
+   ],
+   "use": "the ladies' parlour: the piano, settees and chairs in velvet, the centre table, the best carpet; the ladies' own door"
+  },
+  {
+   "floor": 0.75,
+   "id": "dining",
+   "lamps": [
+    {
+     "at": [
+      6.1,
+      2.69,
+      8.82
+     ],
+     "energy": 3.64,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      21
+     ],
+     "name": "KitLamp04",
+     "reach": 6.0,
+     "shadows": true
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      5.03,
+      1.89,
+      15.24
+     ],
+     "faces": "N",
+     "h": 2.29,
+     "kind": "door",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 1.22,
+     "wall": "back"
+    },
+    {
+     "at": [
+      0.0,
+      2.72,
+      10.2
+     ],
+     "faces": "E",
+     "h": 2.44,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 1.22,
+     "wall": "left"
+    },
+    {
+     "at": [
+      0.0,
+      2.72,
+      13.6
+     ],
+     "faces": "E",
+     "h": 2.44,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 1.22,
+     "wall": "left"
+    }
+   ],
+   "rect": [
+    0.1,
+    8.625,
+    9.704,
+    15.14
+   ],
+   "use": "six tables of six on white linen, two sideboards, laid for supper ('Supper's at six. Late is cold.'); the serving pantry's swing doors in the back wall"
+  },
+  {
+   "floor": 0.75,
+   "id": "grand_hall",
+   "lamps": [
+    {
+     "at": [
+      9.99,
+      3.19,
+      9.23
+     ],
+     "energy": 3.38,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      16,
+      24
+     ],
+     "name": "KitLamp05",
+     "reach": 6.0,
+     "shadows": false
+    },
+    {
+     "at": [
+      16.83,
+      2.79,
+      13.23
+     ],
+     "energy": 1.56,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      0,
+      24
+     ],
+     "name": "KitLamp06",
+     "reach": 3.0,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      13.6,
+      1.85,
+      15.24
+     ],
+     "faces": "N",
+     "h": 1.6,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 1.22,
+     "wall": "back"
+    },
+    {
+     "at": [
+      10.45,
+      1.74,
+      15.24
+     ],
+     "faces": "N",
+     "h": 1.98,
+     "kind": "door",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.86,
+     "wall": "back"
+    },
+    {
+     "at": [
+      16.3,
+      6.08,
+      15.24
+     ],
+     "faces": "N",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "back"
+    },
+    {
+     "at": [
+      13.6,
+      6.23,
+      15.24
+     ],
+     "faces": "N",
+     "h": 2.13,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 1.22,
+     "wall": "back"
+    }
+   ],
+   "rect": [
+    9.804,
+    8.625,
+    17.02,
+    15.14
+   ],
+   "use": "the stair hall (#1226): the imperial stair up the middle to the half landing and its gilt mirror, the returns to the gallery, the skylight two floors up; under the landing the staff way from the back stair hall to the kitchen wing"
+  },
+  {
+   "floor": 0.75,
+   "id": "stair_hall",
+   "lamps": [
+    {
+     "at": [
+      17.31,
+      2.69,
+      10.63
+     ],
+     "energy": 2.08,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      23
+     ],
+     "name": "KitLamp07",
+     "reach": 3.75,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      19.3,
+      1.82,
+      15.24
+     ],
+     "faces": "N",
+     "h": 2.13,
+     "kind": "door",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "back"
+    }
+   ],
+   "rect": [
+    17.12,
+    8.625,
+    20.07,
+    15.14
+   ],
+   "use": "the back stair, the back door from the yard, the way to the bar and through the staff way to the kitchen"
+  },
+  {
+   "floor": 0.75,
+   "id": "sample",
+   "lamps": [
+    {
+     "at": [
+      20.36,
+      2.69,
+      12.63
+     ],
+     "energy": 2.34,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      23
+     ],
+     "name": "KitLamp08",
+     "reach": 4.5,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      24.38,
+      2.72,
+      10.2
+     ],
+     "faces": "W",
+     "h": 2.44,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 1.22,
+     "wall": "right"
+    },
+    {
+     "at": [
+      24.38,
+      1.97,
+      13.6
+     ],
+     "faces": "W",
+     "h": 2.44,
+     "kind": "door",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 1.07,
+     "wall": "right"
+    }
+   ],
+   "rect": [
+    20.17,
+    8.625,
+    24.284,
+    15.14
+   ],
+   "use": "drummers' trunks open on long tables for the town's storekeepers; the lane door"
+  },
+  {
+   "floor": 4.865,
+   "id": "hall",
+   "lamps": [
+    {
+     "at": [
+      8.1,
+      6.8,
+      6.34
+     ],
+     "energy": 2.34,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      24
+     ],
+     "name": "KitLamp09",
+     "reach": 5.25,
+     "shadows": false
+    },
+    {
+     "at": [
+      18.1,
+      6.8,
+      6.34
+     ],
+     "energy": 2.34,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      24
+     ],
+     "name": "KitLamp10",
+     "reach": 5.25,
+     "shadows": false
+    }
+   ],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      24.38,
+      6.53,
+      7.3
+     ],
+     "faces": "W",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "right"
+    },
+    {
+     "at": [
+      0.0,
+      6.53,
+      7.3
+     ],
+     "faces": "E",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "left"
+    }
+   ],
+   "rect": [
+    0.1,
+    6.15,
+    24.284,
+    8.525
+   ],
+   "use": "the upper hall, 80 ft: a runner, a lamp every few doors, open on the gallery over the arch"
+  },
+  {
+   "floor": 4.865,
+   "id": "gallery",
+   "lamps": [
+    {
+     "at": [
+      16.83,
+      6.9,
+      9.02
+     ],
+     "energy": 2.34,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      24
+     ],
+     "name": "KitLamp14",
+     "reach": 5.25,
+     "shadows": false
+    }
+   ],
+   "level": "upper",
+   "openings": [],
+   "rect": [
+    9.81,
+    8.625,
+    17.02,
+    9.65
+   ],
+   "use": "the gallery over the arch (#1226): the returns arrive at its ends, its rail over the well; the chandelier hung from the skylight's curb"
+  },
+  {
+   "floor": 4.865,
+   "id": "passage",
+   "lamps": [
+    {
+     "at": [
+      9.51,
+      6.8,
+      12.13
+     ],
+     "energy": 1.3,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      18,
+      23
+     ],
+     "name": "KitLamp15",
+     "reach": 3.0,
+     "shadows": false
+    }
+   ],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      9.14,
+      5.93,
+      15.24
+     ],
+     "faces": "N",
+     "h": 2.13,
+     "kind": "door",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.86,
+     "wall": "back"
+    }
+   ],
+   "rect": [
+    8.584,
+    8.625,
+    9.704,
+    15.14
+   ],
+   "use": "the passage back into the wing (the old bath's strip)"
+  },
+  {
+   "floor": 4.865,
+   "id": "room_1",
+   "lamps": [],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      22.86,
+      6.08,
+      0.0
+     ],
+     "faces": "S",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [],
+     "w": 0.91,
+     "wall": "front"
+    },
+    {
+     "at": [
+      24.38,
+      6.53,
+      3.9
+     ],
+     "faces": "W",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "right"
+    }
+   ],
+   "rect": [
+    21.39,
+    0.1,
+    24.284,
+    6.05
+   ],
+   "use": "a front room onto the gallery"
+  },
+  {
+   "floor": 4.865,
+   "id": "room_2",
+   "lamps": [],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      19.81,
+      6.08,
+      0.0
+     ],
+     "faces": "S",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [],
+     "w": 0.91,
+     "wall": "front"
+    }
+   ],
+   "rect": [
+    18.34,
+    0.1,
+    21.29,
+    6.05
+   ],
+   "use": "a front room onto the gallery"
+  },
+  {
+   "floor": 4.865,
+   "id": "room_3",
+   "lamps": [],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      16.76,
+      6.08,
+      0.0
+     ],
+     "faces": "S",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [],
+     "w": 0.91,
+     "wall": "front"
+    }
+   ],
+   "rect": [
+    15.29,
+    0.1,
+    18.24,
+    6.05
+   ],
+   "use": "a front room onto the gallery"
+  },
+  {
+   "floor": 4.865,
+   "id": "suite_parlour",
+   "lamps": [
+    {
+     "at": [
+      14.7,
+      6.7,
+      5.86
+     ],
+     "energy": 2.6,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      18,
+      24
+     ],
+     "name": "KitLamp11",
+     "reach": 3.75,
+     "shadows": true
+    }
+   ],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      13.41,
+      6.01,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.3,
+     "kind": "door",
+     "sun": [],
+     "w": 1.22,
+     "wall": "front"
+    }
+   ],
+   "rect": [
+    11.63,
+    0.1,
+    15.19,
+    6.05
+   ],
+   "use": "the best suite's parlour: the French doors to the gallery, the writing table (Rourke's letter)"
+  },
+  {
+   "floor": 4.865,
+   "id": "suite_bed",
+   "lamps": [],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      10.06,
+      6.08,
+      0.0
+     ],
+     "faces": "S",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [],
+     "w": 0.91,
+     "wall": "front"
+    }
+   ],
+   "rect": [
+    7.97,
+    0.1,
+    11.53,
+    6.05
+   ],
+   "use": "the suite's bedroom: the carved walnut bedstead"
+  },
+  {
+   "floor": 4.865,
+   "id": "room_4",
+   "lamps": [
+    {
+     "at": [
+      4.7,
+      6.7,
+      5.86
+     ],
+     "energy": 2.08,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      20,
+      23
+     ],
+     "name": "KitLamp12",
+     "reach": 3.0,
+     "shadows": false
+    }
+   ],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      5.94,
+      6.08,
+      0.0
+     ],
+     "faces": "S",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [],
+     "w": 0.91,
+     "wall": "front"
+    }
+   ],
+   "rect": [
+    4.01,
+    0.1,
+    7.87,
+    6.05
+   ],
+   "use": "room 4, dressed: a brass bed, washstand, wardrobe"
+  },
+  {
+   "floor": 4.865,
+   "id": "room_5",
+   "lamps": [],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      1.98,
+      6.08,
+      0.0
+     ],
+     "faces": "S",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [],
+     "w": 0.91,
+     "wall": "front"
+    },
+    {
+     "at": [
+      0.0,
+      6.53,
+      3.9
+     ],
+     "faces": "E",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "left"
+    }
+   ],
+   "rect": [
+    0.1,
+    0.1,
+    3.91,
+    6.05
+   ],
+   "use": "a front room onto the gallery"
+  },
+  {
+   "floor": 4.865,
+   "id": "room_6",
+   "lamps": [],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      22.2,
+      6.53,
+      15.24
+     ],
+     "faces": "N",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "back"
+    },
+    {
+     "at": [
+      24.38,
+      6.53,
+      10.2
+     ],
+     "faces": "W",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "right"
+    }
+   ],
+   "rect": [
+    20.17,
+    8.625,
+    24.284,
+    15.14
+   ],
+   "use": "a back room: an iron bed, washstand, chair"
+  },
+  {
+   "floor": 4.865,
+   "id": "back_stair_up",
+   "lamps": [],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      19.3,
+      6.53,
+      15.24
+     ],
+     "faces": "N",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "back"
+    }
+   ],
+   "rect": [
+    17.12,
+    8.625,
+    20.07,
+    15.14
+   ],
+   "use": "the back stair's head"
+  },
+  {
+   "floor": 4.865,
+   "id": "landlady_sit",
+   "lamps": [
+    {
+     "at": [
+      7.7,
+      6.7,
+      8.82
+     ],
+     "energy": 2.08,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      19,
+      23
+     ],
+     "name": "KitLamp13",
+     "reach": 3.0,
+     "shadows": false
+    }
+   ],
+   "level": "upper",
+   "openings": [],
+   "rect": [
+    4.32,
+    8.625,
+    8.484,
+    15.14
+   ],
+   "use": "her sitting room: her husband's photograph, the sewing machine, the account books (#1226: its back window now looks into the wing; lit from the hall's transom)"
+  },
+  {
+   "floor": 4.865,
+   "id": "landlady_bed",
+   "lamps": [],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      0.0,
+      6.53,
+      10.2
+     ],
+     "faces": "E",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "left"
+    }
+   ],
+   "rect": [
+    0.1,
+    8.625,
+    4.22,
+    15.14
+   ],
+   "use": "her bedroom"
+  },
+  {
+   "floor": -1.92,
+   "id": "beer_cellar",
+   "lamps": [
+    {
+     "at": [
+      17.92,
+      -0.26,
+      6.3
+     ],
+     "energy": 2.6,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      0,
+      24
+     ],
+     "name": "KitLamp28",
+     "reach": 4.5,
+     "shadows": true
+    }
+   ],
+   "level": "cellar",
+   "openings": [],
+   "rect": [
+    17.73,
+    3.298,
+    23.914,
+    10.92
+   ],
+   "use": "kegs on stillage, the bulkhead to the lane, the trap's stair down from behind the bar; the drift's door in the west wall"
+  },
+  {
+   "floor": -1.92,
+   "id": "stores",
+   "lamps": [
+    {
+     "at": [
+      17.44,
+      -0.26,
+      6.3
+     ],
+     "energy": 2.08,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      0,
+      24
+     ],
+     "name": "KitLamp29",
+     "reach": 4.5,
+     "shadows": false
+    }
+   ],
+   "level": "cellar",
+   "openings": [],
+   "rect": [
+    10.004,
+    3.298,
+    17.63,
+    8.525
+   ],
+   "use": "potatoes and onions in bins, flour in barrels, hams hung, crocks, canned goods by the case"
+  },
+  {
+   "floor": -1.92,
+   "id": "passage",
+   "lamps": [
+    {
+     "at": [
+      16.0,
+      -0.26,
+      10.73
+     ],
+     "energy": 1.56,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      0,
+      24
+     ],
+     "name": "KitLamp30",
+     "reach": 3.75,
+     "shadows": false
+    }
+   ],
+   "level": "cellar",
+   "openings": [],
+   "rect": [
+    10.004,
+    8.625,
+    17.63,
+    10.92
+   ],
+   "use": "the passage across to the back rooms"
+  },
+  {
+   "floor": -1.92,
+   "id": "coal",
+   "lamps": [],
+   "level": "cellar",
+   "openings": [],
+   "rect": [
+    20.17,
+    11.02,
+    23.914,
+    14.77
+   ],
+   "use": "coal off the railroad for the range and the stoves"
+  },
+  {
+   "floor": -1.92,
+   "id": "ice_room",
+   "lamps": [],
+   "level": "cellar",
+   "openings": [],
+   "rect": [
+    17.12,
+    11.02,
+    20.07,
+    14.77
+   ],
+   "use": "ice cut on the creek in winter in sawdust, meat hung, the milk and butter"
+  },
+  {
+   "floor": -1.92,
+   "id": "wine_room",
+   "lamps": [],
+   "level": "cellar",
+   "openings": [],
+   "rect": [
+    10.004,
+    11.02,
+    17.02,
+    14.77
+   ],
+   "use": "locked, racked: claret, champagne, port, brandy, whisky in the wood; the Baron's own bin; (#1226) the kitchen wing's cellar stair comes in through its back wall"
+  },
+  {
+   "floor": 0.75,
+   "id": "back_hall",
+   "lamps": [
+    {
+     "at": [
+      10.13,
+      2.79,
+      18.67
+     ],
+     "energy": 2.08,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      5,
+      22
+     ],
+     "name": "KitLamp16",
+     "reach": 3.75,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      12.8,
+      2.57,
+      20.84
+     ],
+     "faces": "W",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "right"
+    },
+    {
+     "at": [
+      10.9,
+      1.82,
+      22.56
+     ],
+     "faces": "N",
+     "h": 2.13,
+     "kind": "door",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "back"
+    }
+   ],
+   "rect": [
+    9.939,
+    15.29,
+    12.702,
+    22.455
+   ],
+   "use": "the back hall: the yard door, the cellar stair down to the wine room, the staff way's door into the main block; boots, the woodbox, the ice tongs"
+  },
+  {
+   "floor": 0.75,
+   "id": "store",
+   "lamps": [
+    {
+     "at": [
+      9.65,
+      2.69,
+      17.87
+     ],
+     "energy": 1.3,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      5,
+      20
+     ],
+     "name": "KitLamp17",
+     "reach": 2.25,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [],
+   "rect": [
+    7.097,
+    15.29,
+    9.839,
+    18.85
+   ],
+   "use": "the store pantry: flour and sugar barrels, the coffee mill, crocks, the day's meat on hooks"
+  },
+  {
+   "floor": 0.75,
+   "id": "cook",
+   "lamps": [
+    {
+     "at": [
+      9.65,
+      2.69,
+      21.67
+     ],
+     "energy": 1.3,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      20,
+      22
+     ],
+     "name": "KitLamp18",
+     "reach": 2.25,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      8.3,
+      2.57,
+      22.56
+     ],
+     "faces": "N",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "back"
+    }
+   ],
+   "rect": [
+    7.097,
+    18.95,
+    9.839,
+    22.455
+   ],
+   "use": "the cook's room: a cot, his chest, his Sunday coat on a nail"
+  },
+  {
+   "floor": 0.75,
+   "id": "serving",
+   "lamps": [
+    {
+     "at": [
+      6.81,
+      2.79,
+      15.87
+     ],
+     "energy": 2.08,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      5,
+      21
+     ],
+     "name": "KitLamp19",
+     "reach": 3.0,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [],
+   "rect": [
+    3.037,
+    15.29,
+    6.997,
+    18.268
+   ],
+   "use": "the serving pantry: the china and glass in glazed cupboards, the hot closet, the swing doors either side"
+  },
+  {
+   "floor": 0.75,
+   "id": "scullery",
+   "lamps": [
+    {
+     "at": [
+      2.75,
+      2.79,
+      15.87
+     ],
+     "energy": 1.3,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      5,
+      21
+     ],
+     "name": "KitLamp20",
+     "reach": 2.25,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      0.0,
+      2.66,
+      16.84
+     ],
+     "faces": "E",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "left"
+    }
+   ],
+   "rect": [
+    0.1,
+    15.29,
+    2.937,
+    18.268
+   ],
+   "use": "the scullery: the pump and the stone sink, the dish tubs, the slop pail"
+  },
+  {
+   "floor": 0.75,
+   "id": "kitchen",
+   "lamps": [
+    {
+     "at": [
+      3.1,
+      2.89,
+      18.56
+     ],
+     "energy": 3.12,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      5,
+      21
+     ],
+     "name": "KitLamp21",
+     "reach": 4.5,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      1.1,
+      2.66,
+      22.56
+     ],
+     "faces": "N",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "back"
+    },
+    {
+     "at": [
+      5.79,
+      2.66,
+      22.56
+     ],
+     "faces": "N",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "back"
+    },
+    {
+     "at": [
+      0.0,
+      1.82,
+      19.54
+     ],
+     "faces": "E",
+     "h": 2.13,
+     "kind": "door",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "left"
+    },
+    {
+     "at": [
+      0.0,
+      2.66,
+      21.24
+     ],
+     "faces": "E",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "left"
+    }
+   ],
+   "rect": [
+    0.1,
+    18.368,
+    6.997,
+    22.455
+   ],
+   "use": "the kitchen: the hotel range on the back wall, the deal table, the dresser, copper on the wall; its lane door"
+  },
+  {
+   "floor": 4.865,
+   "id": "room_9",
+   "lamps": [
+    {
+     "at": [
+      9.99,
+      6.7,
+      16.07
+     ],
+     "energy": 1.56,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      20,
+      23
+     ],
+     "name": "KitLamp22",
+     "reach": 2.25,
+     "shadows": false
+    }
+   ],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      12.8,
+      6.53,
+      17.24
+     ],
+     "faces": "W",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "right"
+    }
+   ],
+   "rect": [
+    9.804,
+    15.29,
+    12.702,
+    18.85
+   ],
+   "use": "room 9, a cheap room"
+  },
+  {
+   "floor": 4.865,
+   "id": "bath",
+   "lamps": [
+    {
+     "at": [
+      9.99,
+      6.7,
+      21.87
+     ],
+     "energy": 1.56,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      19,
+      23
+     ],
+     "name": "KitLamp23",
+     "reach": 2.25,
+     "shadows": false
+    }
+   ],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      12.8,
+      6.58,
+      20.84
+     ],
+     "faces": "W",
+     "h": 1.22,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 0.76,
+     "wall": "right"
+    },
+    {
+     "at": [
+      11.3,
+      6.58,
+      22.56
+     ],
+     "faces": "N",
+     "h": 1.22,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.76,
+     "wall": "back"
+    }
+   ],
+   "rect": [
+    9.804,
+    18.95,
+    12.702,
+    22.455
+   ],
+   "use": "the bath room: a tin tub, water carried up the back stair; the linen press"
+  },
+  {
+   "floor": 4.865,
+   "id": "corridor",
+   "lamps": [
+    {
+     "at": [
+      9.51,
+      6.8,
+      18.87
+     ],
+     "energy": 1.3,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      18,
+      23
+     ],
+     "name": "KitLamp24",
+     "reach": 3.0,
+     "shadows": false
+    }
+   ],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      9.14,
+      6.38,
+      22.56
+     ],
+     "faces": "N",
+     "h": 1.52,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.76,
+     "wall": "back"
+    }
+   ],
+   "rect": [
+    8.584,
+    15.29,
+    9.704,
+    22.455
+   ],
+   "use": "the wing's corridor, on from the passage; the cross passage to rooms 10 to 12"
+  },
+  {
+   "floor": 4.865,
+   "id": "room_10",
+   "lamps": [
+    {
+     "at": [
+      7.3,
+      6.7,
+      18.16
+     ],
+     "energy": 1.56,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      20,
+      23
+     ],
+     "name": "KitLamp25",
+     "reach": 2.25,
+     "shadows": false
+    }
+   ],
+   "level": "upper",
+   "openings": [],
+   "rect": [
+    4.32,
+    15.29,
+    8.484,
+    18.35
+   ],
+   "use": "room 10, a cheap room"
+  },
+  {
+   "floor": 4.865,
+   "id": "room_11",
+   "lamps": [
+    {
+     "at": [
+      3.3,
+      6.7,
+      18.16
+     ],
+     "energy": 1.56,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      20,
+      23
+     ],
+     "name": "KitLamp26",
+     "reach": 2.25,
+     "shadows": false
+    }
+   ],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      0.0,
+      6.53,
+      16.84
+     ],
+     "faces": "E",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "left"
+    }
+   ],
+   "rect": [
+    0.1,
+    15.29,
+    4.22,
+    18.35
+   ],
+   "use": "room 11, a cheap room"
+  },
+  {
+   "floor": 4.865,
+   "id": "room_12",
+   "lamps": [
+    {
+     "at": [
+      2.1,
+      6.7,
+      19.64
+     ],
+     "energy": 1.56,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      20,
+      23
+     ],
+     "name": "KitLamp27",
+     "reach": 2.25,
+     "shadows": false
+    }
+   ],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      2.4,
+      6.53,
+      22.56
+     ],
+     "faces": "N",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "back"
+    },
+    {
+     "at": [
+      6.2,
+      6.53,
+      22.56
+     ],
+     "faces": "N",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "back"
+    },
+    {
+     "at": [
+      0.0,
+      6.53,
+      20.84
+     ],
+     "faces": "E",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "left"
+    }
+   ],
+   "rect": [
+    0.1,
+    19.45,
+    8.484,
+    22.455
+   ],
+   "use": "room 12, over the range: warm and cheap"
+  }
+ ],
+ "spec": "res://config/buildings/hotel.json",
+ "stray": {
+  "lamps": [],
+  "openings": []
+ },
+ "valley_lot": "hotel"
+}
