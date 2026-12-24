@@ -2,6 +2,8 @@
 
 **[Realism 01 verification](REALISM-01.md)** · [Codex handoff](HANDOFF.md) · [All 59 frames](VIEWS.md) · [Original GPU report](archive/report.json)
 
+**Archived GPU references only.** [Run 548](https://github.com/Kokanee25/Western/actions/runs/51619980739) found no available RunPod machine in three attempts. The T1 control and copy still need fresh renders, tours and live walkthroughs. [Resume from the saved request](REALISM-01.md#run-548--24-december-2026).
+
 ![Narrow view toward the stage, with a silhouetted fiddle player on the left and the back bar beyond the tables](archive/bar_room_tables_21.5h.jpg)
 
 **Under the stairs, 9:30 p.m.** This is Sean's lead angle. Keep the fiddler in silhouette, the dark arch of the stairs and the line of light behind the bar. The nearest table almost disappears into the floor. The first lighting experiment should reveal the edge of the tabletop and the hands of the card players while keeping the violinist distinct from the curtain.

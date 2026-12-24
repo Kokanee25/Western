@@ -2,6 +2,8 @@
 
 Start on `Kokanee25/Western` branch `experiment/saloon-realism-01`. Read [the review](README.md) and [camera list](VIEWS.md). The first task is proving the copy looks like the original in motion and in stills. Sean wants to judge Godot's potential before considering an engine change.
 
+**Resume on High in Realism 01.** Check [GPU run 548 and recovery notes](REALISM-01.md#runpod-request) first. Three attempts reached the RunPod allocation step, but all six allowed GPU types were unavailable. No fresh T1 review exists yet. Sean approved the existing budgeted workflow, one request file `requests/render/saloon-realism-01-t1.txt`, the dedicated launcher `claude/saloon-realism-01-runpod`, and both tours and both walkthroughs for this round. Keep development on the experiment branch. Leave other branches, shared assets, budget and workflows unchanged. Realism 02 is planned only.
+
 ## Realism 01 update · Sean's T1 plays every NPC
 
 Use the existing private `sean_metahuman_t1` for every NPC in the saloon, including named characters, staff, performers, card players and roles normally excluded from recasting. Keep the player and first-person arms unchanged. Each NPC keeps an independent identity, job, actions, schedule and AI. The same T1 face and hair wear eight existing outfit variations assigned by ID. This temporary casting applies to the lab process only.
