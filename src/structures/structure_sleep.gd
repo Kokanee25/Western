@@ -711,6 +711,36 @@ func wake_within(at: Vector3, radius: float) -> int:
 	return before - asleep_n()
 
 
+## Its resting members whose own boxes touch `box` (world) made now, one at a time out of their cells
+## (a cell with none left goes): the fire's grid, placing what heat could reach
+## (FireSystem._place_resting). How many that made; the members themselves onto `made`.
+func wake_in(box: AABB, made: Array = []) -> int:
+	if rows == null or cells.is_empty():
+		return 0
+	var xf := st.global_transform
+	# (A cell's bounds are its members' sizes; a dressed board's mesh can stand a little proud of that.)
+	var local := (xf.affine_inverse() * box).grow(0.3)
+	var before := asleep_n()
+	for b: int in cells.keys():
+		var cell: StructureCell = cells[b]
+		if not cell.bounds.intersects(local):
+			continue
+		for row in cell.rows:
+			if rows.asleep[row] == 0 or not rows.world_box(row, xf).intersects(box):
+				continue
+			made.append(_put(row))
+			cell.asleep -= 1
+			if cell.asleep > 0:
+				cell.off(row)
+		if cell.asleep <= 0:
+			cell.free()
+			cells.erase(b)
+	if before != asleep_n():
+		_waking.clear()
+		_wake_i = -1
+	return before - asleep_n()
+
+
 ## The member of a row for something that only looks at it (a room's light: its ray reads the board's
 ## wood and its drawn colour, and keeps hold of it to hear of its breaking): the member itself if it's a
 ## node; if it's a row, the member made but kept to one side, in no tree and no physics space, the row

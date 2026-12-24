@@ -280,3 +280,61 @@ Two things kept a member a node that `MemberRows.can_sleep` would otherwise let 
 
 Six or seven MB: the connections were small, and the members they were on stay nodes for the
 furniture's other reason. The town is 287 MB over 4,096; the guards stay where they were.
+
+## Part 2, sixth piece (#2209): the fire reads a resting building's rows
+
+`FireSystem._rebuild_grid()` called `get_members()` on every structure in the world, so the first
+lamp lit anywhere made every resting building whole on that tick, and the fire's grid then held a
+slot for every member of the town.
+
+Now it walks a whole structure as before, and one with members at rest only where something hot is
+near it: a box round each structure's members on the fire's list, each spill of oil, and water as
+it lands, each grown by two of the fire's reaches (2.6 m; heat crosses 1.3 m at most in a tick, and
+the grid is looked at again every half second while a building is partly placed). The rows whose
+own boxes touch are made members (`StructureSleep.wake_in`; `MemberRows.world_box` gives the box
+the member would) and only those get a slot. A resting building's box, its smoke field's solid cells
+and its burning door head are read from the rows without making anyone (`FireSystem._box_of`,
+`SmokeField._list_rows`, `FireFX._middle`).
+
+**The test** (`test_a_lamp_lit_in_a_resting_saloon_wakes_no_far_building`): a lamp smashed on saloon
+B's floor with the saloon at rest and a barber 60 m off at rest.
+
+| | Saloon at rest | Saloon whole (as before) |
+|---|---|---|
+| Members made on the lamp's tick | 262 of 7,025 | all 7,025 already nodes |
+| The fire's first tick | 53 to 56 ms | 145 to 156 ms |
+| Nodes after 30 s of fire | 2,493 | 7,025 |
+| Alight, charred after 30 s | 24, 24: the same boards | 24, 24 |
+| The barber's 2,315 rows, its nodes, its fire slots | untouched | (was made whole) |
+
+A second test holds the smoke: a resting building's solid cells are the same cells as when it is
+whole, and reading them makes no member.
+
+**What's left, plainly.**
+- The lamp's own tick still makes 262 members at once (53 ms): a third of the hitch the same lamp
+  gives in a whole building, but a hitch. Spreading it over ticks means the fire waiting for its
+  boards, which changes what catches when; not done here.
+- A building's hot box is one box round all its burning members, so a fire at both ends makes the
+  middle too. Thirty seconds of the lamp's fire had made 2,493 of the saloon's nodes for 24 boards
+  alight.
+- A burning building's check of its loads from the top (every so many settles) needs it whole: its
+  keeper is asked to make it whole a slice a tick first; with no keeper it is made whole at once, as
+  before.
+- A partly placed building's members go into the grid's cells in the order they were made, not the
+  order of a walk of the whole building. The twin run (the same lamp, the saloon whole) ends with the
+  same boards alight and charred.
+
+| Measured in turn | Fifth piece | Now |
+|---|---|---|
+| Today's valley, warmed peak | 3,794 MB (own count 3,257) | 3,772 MB (own count 3,258) |
+| after the run in | 3,808 MB | 3,790 MB |
+| Today's valley, no TownMemory | 3,900 MB | 3,883 MB (own count 3,324) |
+| Planned town (16 stand-ins), warmed peak | 4,383 MB (own count 3,782) | 4,359 MB (own count 3,782) |
+| The run in: ticks over 1 ms | see below | 2 of 3,600, worst 1.91 ms |
+| every member made on a tick | | 0.40 ms at worst, none over 1 ms |
+
+Godot's own count didn't move, so the 17 to 24 MB the peaks read lower is the allocator's, not this
+piece's: nothing burns in these runs. What this piece saves is in a fire: the town no longer made
+whole, with a slot a member, by the first lamp. The two ticks over 1 ms are both TownMemory putting
+a building back to rest behind you (1.91 ms at worst); making members, whoever asked, never passed
+0.40 ms.

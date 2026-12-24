@@ -40,6 +40,10 @@ var _accum := 0.0
 static var synchronous := false
 var _ready_cells := false
 var _raster: Array[StructureMember] = []
+## The members to draw of structures with some at rest as rows (#2209), by the row: [structure, its
+## table, row]. A row at rest is drawn from the table (nobody made); one that's a node, as any member.
+## The fire has placed only those of them heat is near, so its grid can't list them.
+var _rows: Array = []
 ## The structures `_raster` was listed from, each with its member count then, and how many
 ## structures the town had.
 var _listed := {}
@@ -266,15 +270,28 @@ func _start_raster() -> void:
 		_raster = fire._query(box())
 		_listed.clear()
 		_structures = structures
+		_rows.clear()
+		var added: Array[StructureMember] = []
+		var by_row := _list_rows(added)
+		if not by_row.is_empty():
+			_raster = _raster.filter(func(m: StructureMember) -> bool: return not by_row.has(m.get_parent()))
+			_raster.append_array(added)
 		for m in _raster:
 			var st := m.get_parent() as Structure
 			if st and not _listed.has(st):
 				_listed[st] = st.member_count()
+		for st: Structure in by_row:
+			_listed[st] = st.member_count()
 	else:
 		for st: Structure in _listed:
 			var n := st.member_count()
 			if n > int(_listed[st]):
-				_raster.append_array(st.get_members().slice(int(_listed[st])))  # the drawing clips them to the box
+				if st.sleep != null and st.sleep.asleep_n() > 0:
+					# (Some of it rows: what it's gained is at the end of what's been added since they were.)
+					var since := st.sleep.extras
+					_raster.append_array(since.slice(maxi(since.size() - (n - int(_listed[st])), 0)))
+				else:
+					_raster.append_array(st.get_members().slice(int(_listed[st])))  # the drawing clips them to the box
 				_listed[st] = n
 	Prof.stop(&"smoke_query", t)
 	_raster_at = 0
@@ -285,14 +302,29 @@ func _start_raster() -> void:
 
 
 func _raster_step() -> void:
-	if _raster_at >= _raster.size():
+	var all := _raster.size() + _rows.size()
+	if _raster_at >= all:
 		_raster_wait -= get_physics_process_delta_time()
 		if _raster_wait <= 0.0:
 			_start_raster()
 		return
-	var to := mini(_raster_at + RASTER_A_FRAME, _raster.size())
+	var to := mini(_raster_at + RASTER_A_FRAME, all)
 	for i in range(_raster_at, to):
-		var m := _raster[i]
+		var m: StructureMember
+		if i < _raster.size():
+			m = _raster[i]
+		else:
+			var e: Array = _rows[i - _raster.size()]
+			var st: Variant = e[0]
+			if not is_instance_valid(st) or (st as Structure).sleep == null or (st as Structure).sleep.rows != e[1]:
+				_listed.clear()  # (its rows aren't those listed any more: listed again at the next drawing)
+				continue
+			var table: MemberRows = e[1]
+			var row: int = e[2]
+			if table.asleep[row] == 1:
+				_draw_box((st as Structure).global_transform * table.transform_of(row), table.size_of(row))
+				continue
+			m = (st as Structure).members.get(table.ids[row])
 		if not is_instance_valid(m):
 			continue
 		if _blocks(m):
@@ -300,7 +332,7 @@ func _raster_step() -> void:
 		if not m.consumed and fire.flammable(m):
 			_drawing[m] = true
 	_raster_at = to
-	if _raster_at >= _raster.size():
+	if _raster_at >= all:
 		_solid = _solid_next
 		grid.call(&"set_solid", _solid)
 		_drawn = _drawing
@@ -308,6 +340,30 @@ func _raster_step() -> void:
 		_vents.clear()  # the cells have changed: each burning member's worked out again when it smokes
 		_drawn_to_grid()
 		_ready_cells = true
+
+
+## The structures here with members at rest as rows, each listed by the row into `_rows` (every row
+## whose box touches this field's, at rest or not; what's been added since the table, onto `added`).
+## structure -> true.
+func _list_rows(added: Array[StructureMember]) -> Dictionary:
+	var out := {}
+	var mine := box()
+	for n: Node in get_tree().get_nodes_in_group(&"structures"):
+		var st := n as Structure
+		if st == null or st.sleep == null or st.sleep.asleep_n() == 0:
+			continue
+		var xf := st.global_transform
+		if not (xf * st.bounds()).grow(0.3).intersects(mine):
+			continue
+		out[st] = true
+		var table: MemberRows = st.sleep.rows
+		for row in table.size():
+			if (xf * table.box_of(row)).intersects(mine):
+				_rows.append([st, table, row])
+		for m in st.sleep.extras:
+			if is_instance_valid(m):
+				added.append(m)
+	return out
 
 
 ## What smoke can't pass: a member standing in its place (burnt away, broken and falling, or a
@@ -319,12 +375,16 @@ static func _blocks(m: StructureMember) -> bool:
 ## Every cell whose middle is inside the member (a thin board fills the one layer of cells its
 ## plane passes through).
 func _draw_member(m: StructureMember) -> void:
-	var xf := m.global_transform
+	_draw_box(m.global_transform, m.size)
+
+
+## The same for a box of `size` at `xf` (world): a member's, or a resting row's read from its table.
+func _draw_box(xf: Transform3D, size: Vector3) -> void:
 	var inv := xf.affine_inverse()
-	var half := m.size * 0.5
+	var half := size * 0.5
 	var pad := cell * 0.5
 	var reach := Vector3(maxf(half.x, pad), maxf(half.y, pad), maxf(half.z, pad))
-	var wb := xf * AABB(-half, m.size)
+	var wb := xf * AABB(-half, size)
 	var lo := cell_of(wb.position)
 	var hi := cell_of(wb.end)
 	for z in range(maxi(lo.z, 0), mini(hi.z, dims.z - 1) + 1):
