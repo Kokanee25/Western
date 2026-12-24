@@ -81,12 +81,12 @@ func _listen(on: bool) -> void:
 
 
 func _entered(other: Node, rb: RigidBody3D) -> void:
-	if other is StructureMember:
+	if other is StructureMember or other is StructureCell:
 		_touching[rb] = int(_touching.get(rb, 0)) + 1
 
 
 func _exited(other: Node, rb: RigidBody3D) -> void:
-	if other is StructureMember and _touching.has(rb):
+	if (other is StructureMember or other is StructureCell) and _touching.has(rb):
 		_touching[rb] -= 1
 		if _touching[rb] <= 0:
 			_touching.erase(rb)
@@ -137,7 +137,7 @@ func step(delta: float) -> Array[StructureMember]:
 		if st == null:
 			continue
 		for i in st.get_contact_count():
-			var m := st.get_contact_collider_object(i) as StructureMember
+			var m := Structure.member_at(st.get_contact_collider_object(i), st.get_contact_collider_shape(i)) as StructureMember
 			if m == null or m.broken:
 				continue
 			var j := st.get_contact_impulse(i)
@@ -605,6 +605,6 @@ func _timber_near(reach := 0.0) -> bool:
 	(_probe.shape as SphereShape3D).radius = NEAR_RADIUS + minf(reach, 6.0)
 	_probe.transform = Transform3D(Basis(), _pelvis.global_position)
 	for hit: Dictionary in World.space(_pelvis).intersect_shape(_probe, 24):
-		if hit.collider is StructureMember:
+		if hit.collider is StructureMember or hit.collider is StructureCell:
 			return true
 	return false

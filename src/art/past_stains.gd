@@ -114,12 +114,12 @@ func _ground(p: Vector3, over := 0.12, props := false) -> Variant:
 	var space := World.space(self)
 	for off: Vector3 in [Vector3.ZERO, Vector3(0.007, 0, 0.007), Vector3(-0.007, 0, 0.007)]:
 		var q := PhysicsRayQueryParameters3D.create(g + off + Vector3.UP * over, g + off - Vector3.UP * REACH, Layers.WORLD)
-		var hit := space.intersect_ray(q)
+		var hit := Structure.resolve(space.intersect_ray(q))  # (a resting building's board made again, #2200)
 		# Through what isn't a member (a stair's walking ramp) to the boards and flags under it.
 		var tries := 0
 		while not hit.is_empty() and not hit.collider is StructureMember and tries < 3:
 			q.exclude = q.exclude + [hit.rid]
-			hit = space.intersect_ray(q)
+			hit = Structure.resolve(space.intersect_ray(q))
 			tries += 1
 		if hit.is_empty() or not hit.collider is StructureMember or (hit.normal as Vector3).y < 0.8:
 			continue
@@ -225,7 +225,7 @@ func _smear(e: Dictionary, rng: RandomNumberGenerator) -> void:
 		var p := pts[0].lerp(pts[1], rng.randf())
 		p.y = base + rng.randf_range(float(e.y[0]), float(e.y[1]))
 		var g := building.to_global(p)
-		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(g, g + to * 0.8, Layers.WORLD))
+		var hit := Structure.resolve(space.intersect_ray(PhysicsRayQueryParameters3D.create(g, g + to * 0.8, Layers.WORLD)))
 		if hit.is_empty() or not hit.collider is StructureMember or _on_prop(hit.collider as StructureMember):
 			(laid.unplaced as Array).append("smear at %s" % [p])
 			continue

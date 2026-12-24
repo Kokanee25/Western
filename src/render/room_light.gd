@@ -1043,7 +1043,7 @@ func _holds(b: FalseFrontBuilding, at: Vector3) -> bool:
 static func _ray(space: PhysicsDirectSpaceState3D, from: Vector3, dir: Vector3, reach: float, exclude: Array[RID]) -> Dictionary:
 	var q := PhysicsRayQueryParameters3D.create(from + dir * RAY_START, from + dir * reach, Layers.WORLD)
 	q.exclude = exclude
-	return space.intersect_ray(q)
+	return Structure.look(space.intersect_ray(q))  # (a resting building's board, to look at: #2200)
 
 
 ## What one ray's surface gives back, per unit of its lamp's light energy.
@@ -1182,14 +1182,15 @@ static func surface_colour(collider: Object) -> Color:
 ## from above), cached by material; else the palette's (surface_colour).
 static func drawn_albedo(collider: Object, normal: Vector3) -> Color:
 	var mi: MeshInstance3D = null
+	# (Gameplay's, #2209: a member's material read as it rests, its nodes and its mesh not made for a look.)
+	var m: Material = (collider as StructureMember).drawn_material() if collider is StructureMember else null
 	if collider is StructureMember:
-		mi = (collider as StructureMember).drawn_node()
+		mi = (collider as StructureMember).drawn_node() if m == null else null
 	elif collider is Node:
 		for c in (collider as Node).get_children():
 			if c is MeshInstance3D:
 				mi = c
 				break
-	var m: Material = null
 	if mi:
 		m = mi.material_override
 		if m == null and mi.mesh and mi.mesh.get_surface_count() > 0:
@@ -2196,7 +2197,7 @@ static func _floor_under(space: PhysicsDirectSpaceState3D, from: Vector3) -> Dic
 		var m := hit.collider as StructureMember
 		if m and String(m.kind).begins_with("floor"):
 			return hit
-		skip.append(hit.rid)
+		skip.append(Structure.body_of(hit))  # (the one board's body, where it rested in a cell: #2200)
 	return {}
 
 

@@ -379,7 +379,7 @@ func _strike() -> void:
 			info.stumbled = true
 		_tell(info)
 		return
-	var c: Object = hit.collider
+	var c: Object = Structure.resolve(hit).collider
 	var at: Vector3 = hit.point
 	info.at = at
 	var man: Variant = c.get_meta(&"human_body") if c and c.has_meta(&"human_body") else null
