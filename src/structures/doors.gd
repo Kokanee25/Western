@@ -47,6 +47,11 @@ static func find(tree: SceneTree) -> Doors:
 	return tree.get_first_node_in_group(&"doors") as Doors if tree else null
 
 
+## The leaves on the swing now (RoomLight's: a door's light follows its leaf, #2176).
+func moving() -> Array[DoorLeaf]:
+	return _moving
+
+
 static func config() -> Dictionary:
 	var f := FileAccess.open(CONFIG, FileAccess.READ)
 	if f == null:
