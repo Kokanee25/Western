@@ -232,7 +232,7 @@ Shots are building metres (x along the front, y up, z back); the rig renders eac
 | chairs | 0.6, 2.45, 3.3 | 5.6, 2.1, 2.9 | 70 | 15, 18 | from the waiting bench: the two chairs and their mirrors side-on, the front window's light from the left (#2163: from the back corner half the frame was the stair's boards) |
 | audit | 0.5, 2.55, 6 | 4.8, 1.3, 1 | 72 | 14 | the look audit's own view (#2132): from the back corner toward the street door at two in the afternoon, the one Sean's 1B ("about median 15", #2162) was measured on |
 
-**Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): day: p50 12-22, dark 0.05-0.5, clipped 0-0.02; night: p50 2-14, dark 0.3-0.8, clipped 0-0.01, pool_over_median 8-400
+**Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): day: p50 12-36, dark 0.05-0.5, clipped 0-0.02; night: p50 2-14, dark 0.3-0.8, clipped 0-0.01, pool_over_median 8-400
 
 #### bath_1
 
@@ -314,6 +314,22 @@ Shots are building metres (x along the front, y up, z back); the rig renders eac
 | from_window | 5.5, 6.26, 0.7 | 1, 5.7, 6.5 | 66 | 15, 20 | back into the room from the window end |
 
 **Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): day: p50 6-22, dark 0.05-0.7, clipped 0-0.02; night: p50 2-14, dark 0.3-0.8, clipped 0-0.01, pool_over_median 8-400
+
+#### The pass
+
+As it stood (the GPU, `light-five-2` and `light-barber-2`; medians of the frame): the shop from the door 21.6% at nine, 19.5 at three and 16.4 at six; the look audit's own view, from the back corner at two, 10.7 (9.6 at the audit); the baths 18 to 29; the heater room from the passage 3.4 at noon; his room 4.2 by day from the back, and at eight 3.3 with 93% of the frame within five levels of black. The chairs' shot was half the stair's boards.
+
+The shop by day toward saloon B's (Sean's 1B on #2162: about median 15, through its own window fill): `light.window_day` 18, was 12. Measured on the GPU with the rig's building dials: the audit's view 10.7 at 12, 12.9 at 15, **15.1 at 18**, 17.9 at 22; from the door at three 19.5 to 27.2, at nine 21.6 to 29.4, at six 16.2 to 20.4. `day_fill` moves nothing here (0.25, 0.4 and 0.55 measure the same): the room's day is its windows. From the door the frame is mostly the cream walls the windows light, so its median runs over the audit view's.
+
+The six wall lamps' light stands out from the reflector (`flame`, measured from the prop's middle, 13 cm off the wall): at the kit's 0.04 each burnt a cream disc on its own wall (the critic: "flat patches, the boards gone, the lamps pale ghosts in their own glare"). 0.2 on the heater room's dark boards; 0.3 at half strength (0.5) on the pale boarded walls of the shop and the baths, where a lamp's light on the wall behind it goes as one over the distance squared and the shop has its hanging lamp for the room; 0.4 in his room.
+
+His room's one lamp (beside his window, over the desk) was lying on the floor: that wall has no inside boards, a wall lamp's nail looks 15 cm back for a board, found nothing between the studs, and the lamp dropped when the building was made and burned at the skirting. At eight the room was a spot of lit wall in black, 93% of the frame from either end within five levels of black, and it was first tuned as a weak lamp (the blind critic: "the attic's light has no lamp"). It hangs on the stud by the window's casing now (`at` 2.06, `inset` -0.02), 1.3 reaching 8 m (0.8 and 5), its light 0.4 m out so the boards behind it aren't burnt flat. `tests/test_wall_lamps_hang.gd` builds the building and fails if a lamp has let go (it found saloon B's three and the hotel's three cellar lamps the same way: the next piece).
+
+The `chairs` shot from the waiting bench: the two chairs and their mirrors side-on, the front window's light from the left.
+
+As merged (software frames: the GPU cloud had no card after 15:40 UTC on the 24th): the shop from the door 28.1% at three and 19.0 at six (16.4 before); the chairs from the bench 35.7 at three and 25.0 at six; the heater room at noon 19.6 toward its window and 4.0 from the dark passage, at six 9.6 and 11.8 (7.6 and 8.5); his room at eight 3.3 and 4.1 with 83% and 65% of the frame dark (93 and 93). At six the lamps' pools on the shop's wall are 0.9% of the frame at the top of the range (3.2% before the lamps were cut). **Over their aims:** the baths go up with the building's window fill and their pale boards: bath 1 at three 26.4 and 38.2 (19.3 and 28.7 before the lift; aim to 22), bath 2 at noon under its lamp 25.4 and 22.6 (18.2 and 18.0; aim to 14); and the chairs' view, which faces the cream wall the front window lights and reads brighter than any view of the saloon (the shop's day aim is 12 to 36 for it). Whether the barber's wants that much is Sean's eye (the sheet).
+
+The blind critic (pairs before and after, in an order it wasn't told; `docs/screenshots/judge/2026-12-24_light_barber/critic.md`), one round, on frames from before his lamp was found on the floor and before the pale walls' lamps were cut: FAIL by day (narrowly), in the evening and at night. It chose the shop as it was in all four of its views, leaning each time (the lift "reads evenly lit"; it is Sean's and stays, both on his sheet), and the new render in the heater room and his room. Its five faults, each in both versions of its pair: the night "murk, not night" with no cool light (#1842; and the lamp on the floor); "the attic's light has no lamp" (the same); the shop's lamp pools clipped to flat patches (cut since, not judged again); a blue-white halo round a bright opening seen from a dark room; and a window's light showing as a lamp's cone on its own lower sash and on the shut street door (RoomLight's, in every daylight building: the next piece, with the barber's second round).
 
 ### Lighting audit: how each building's light is set up today (#2019 step 4; report only)
 

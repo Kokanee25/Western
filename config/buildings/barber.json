@@ -1078,13 +1078,13 @@
     "flame": [
      0.0,
      0.24,
-     0.2
+     0.3
     ],
     "wall": "alley",
     "level": "ground",
     "at": 2.87,
     "height": 1.75,
-    "energy": 1.0,
+    "energy": 0.5,
     "reach": 5.0,
     "lit": [
      17,
@@ -1098,13 +1098,13 @@
     "flame": [
      0.0,
      0.24,
-     0.2
+     0.3
     ],
     "wall": "alley",
     "level": "ground",
     "at": 4.75,
     "height": 1.75,
-    "energy": 1.0,
+    "energy": 0.5,
     "reach": 5.0,
     "lit": [
      17,
@@ -1118,14 +1118,14 @@
     "flame": [
      0.0,
      0.24,
-     0.2
+     0.3
     ],
     "wall": "baths",
     "side": "+",
     "level": "ground",
     "at": 0.98,
     "height": 1.8,
-    "energy": 0.8,
+    "energy": 0.5,
     "reach": 4.0,
     "lit": [
      17,
@@ -1138,14 +1138,14 @@
     "flame": [
      0.0,
      0.24,
-     0.2
+     0.3
     ],
     "wall": "baths",
     "side": "-",
     "level": "ground",
     "at": 0.98,
     "height": 1.8,
-    "energy": 0.8,
+    "energy": 0.5,
     "reach": 4.0,
     "lit": [
      7,
@@ -1179,21 +1179,23 @@
     "flame": [
      0.0,
      0.24,
-     0.2
+     0.4
     ],
     "wall": "front",
     "level": "upper",
-    "at": 1.9,
+    "at": 2.06,
+    "inset": -0.02,
     "height": 1.0,
-    "energy": 1.95,
-    "reach": 9.0,
+    "energy": 1.3,
+    "reach": 8.0,
     "lit": [
      19,
      22
     ],
-    "_doc": "beside his window, over the desk. #2163: 1.95 reaching 9 m (0.8 and 5): the room's one lamp; at 0.8 the room at eight was 93% black from either end, now 82% toward the window and 73% from it, nothing clipped"
+    "_doc": "beside his window, over the desk, on the stud by the window's casing (#2163: this wall has no inside boards, so at 1.9 its nail found nothing and the lamp fell to the floor and burned there, a spot of lit wall at the skirting in a black room; `at` 2.06 is the stud, `inset` -0.02 its face). 1.3 reaching 8 m (0.8 and 5): the room's one lamp, its light 0.4 m out so the boards behind it are not burnt flat"
    }
-  ]
+  ],
+  "_doc_flame": "#2163: each wall lamp's light stands out from its reflector (`flame`'s third number; the kit's 0.04 burnt a cream disc on its own wall, the blind critic's \"flat patches, the boards gone, the lamps pale ghosts in their own glare\"). On the pale boarded walls (the shop, the baths) 0.3 at half strength: a lamp's light on the wall a hand behind it goes as one over the distance squared, and the shop has its hanging lamp for the room."
  },
  "light": {
   "bounce": {
