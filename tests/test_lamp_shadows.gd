@@ -120,3 +120,40 @@ func test_a_rooms_lamps_light_its_people_only_with_you_in_it() -> void:
 	var street_light := plain.find_children("*", "OmniLight3D", false, false)[0] as OmniLight3D
 	await process_frames(30)
 	check(street_light.light_cull_mask & Layers.VIS_BODY != 0, "a lamp in no building, 30 m off: lights people still")
+
+
+## #2163: a shaded lamp's own light leaves the white inside of its shade alone (a dressing entry's `unlit`:
+## centimetres from the flame it burnt to a flat disc and the lamp read as an electric globe), which still casts
+## the lamp's shadow and takes every other light; and its flame has a width (`flame_size`), so the shade's rim
+## throws a soft edge on the walls, not a ruled line.
+func test_a_shaded_lamps_own_light_leaves_its_shades_inside_alone() -> void:
+	var placed := PropDressing.place(world, [
+			{"id": "g", "kit": "hanging_lamp_shaded", "at": [0, 3, 0], "facing": 0, "light": 0.14, "unlit": ["ShadeInner"],
+			"flame_size": 0.03, "shadows": true, "halves": true, "lit": [0, 24]},
+			{"id": "p", "kit": "hanging_lamp_shaded", "at": [3, 3, 0], "facing": 0, "light": 0.14, "lit": [0, 24]}], 0.0)
+	await physics_frames(3)
+	var lamp := (placed.g as Node).find_child("Light", true, false) as OilLamp
+	check(lamp != null, "the gaming lamp has its light")
+	if lamp == null:
+		return
+	var light := lamp.find_children("*", "OmniLight3D", false, false)[0] as OmniLight3D
+	var inner: MeshInstance3D = null
+	var others := 0
+	for mi: Node in (placed.g as Node).find_children("*", "MeshInstance3D", true, false):
+		if String(mi.name) == "ShadeInner":
+			inner = mi
+		elif (mi as MeshInstance3D).layers & PropDressing.OWN_LAMP_LAYER:
+			others += 1
+	check(inner != null and inner.layers == PropDressing.OWN_LAMP_LAYER, "the shade's inside is on the lamp's own layer")
+	check(others == 0, "and nothing else of the lamp is (%d)" % others)
+	check(light.light_cull_mask & PropDressing.OWN_LAMP_LAYER == 0, "its own light leaves that layer alone")
+	check(inner != null and inner.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			and light.shadow_caster_mask & PropDressing.OWN_LAMP_LAYER != 0, "which still casts the lamp's shadow")
+	check(absf(light.light_size - 0.03) < 0.0001, "its flame is 3 cm wide (%.3f)" % light.light_size)
+	cam.global_position = lamp.global_position + Vector3(0, -1.4, 2.0)
+	await process_frames(30)
+	check(light.light_cull_mask & PropDressing.OWN_LAMP_LAYER == 0, "with the camera by it too")
+	var other := (placed.p as Node).find_child("Light", true, false) as OilLamp
+	var other_light := other.find_children("*", "OmniLight3D", false, false)[0] as OmniLight3D
+	check(other_light.light_cull_mask & PropDressing.OWN_LAMP_LAYER != 0, "another lamp lights it as it lights anything")
+	check(other_light.light_size == 0.0, "a lamp given no `flame_size` is a point, as before")

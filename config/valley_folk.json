@@ -537,6 +537,13 @@
     "_doc": "Where nobody spoke (#2233, TownSilences): a moment people saw (TownMoments' kinds) that no line's met `after` s on has one said to it by the best placed who saw it (nearest first; `first`: the one it's about, `only` him; `shaken`: his nerves may be up). `gap_s` between any two, a kind again no sooner than `again_s`; not with somebody mid-line within `busy_m`, unless `over`. The lines: the town script's `silence.<kind>.*`. `doors`: who comes to a shut door first, by the place.",
     "gap_s": 8.0, "busy_m": 9.0, "speaker_m": 12.0,
     "kinds": {
+      "laid_out": {"after": 4.0, "again_s": 60.0, "shaken": true},
+      "still_down": {"after": 1.5, "again_s": 100.0, "shaken": true},
+      "beaten_goes": {"after": 2.0, "again_s": 60.0, "shaken": true},
+      "come_round": {"after": 2.5, "again_s": 60.0, "shaken": true},
+      "doctor": {"after": 2.5, "over": true, "again_s": 30.0, "first": "who", "only": true, "shaken": true, "speaker_m": 20.0, "tier": "player"},
+      "gun_kept_out": {"after": 1.0, "over": true, "again_s": 60.0, "shaken": true, "tier": "player"},
+      "gun_put_up": {"after": 2.0, "again_s": 60.0, "shaken": true, "tier": "player"},
       "knock": {"after": 3.0, "over": true, "again_s": 5.0, "tier": "player", "doors": {"general_store": ["storekeeper", "store_wife"], "hotel": ["landlady"], "undertaker": ["undertaker", "swede"], "livery": ["liveryman", "town_drunk"]}}
     }
   },
@@ -557,7 +564,8 @@
       "liveryman": ["liveryman", "townsman"],
       "smith": ["smith", "townsman"],
       "doctor": ["doctor", "townsman"],
-      "drifter": ["drifter", "townsman"], "shift_boss": ["shift_boss", "townsman"], "hardware": ["hardware", "townsman"], "wagonwright": ["wagonwright", "townsman"], "swede": ["swede", "townsman"], "night_miner": ["night_miner", "townsman"], "section_hand": ["section_hand", "townsman"], "gallegos_son": ["gallegos_son", "townsman"], "joiner": ["joiner", "townsman"], "bank_clerk": ["bank_clerk", "townsman"]
+      "drifter": ["drifter", "townsman"], "shift_boss": ["shift_boss", "townsman"], "hardware": ["hardware", "townsman"], "wagonwright": ["wagonwright", "townsman"], "swede": ["swede", "townsman"], "night_miner": ["night_miner", "townsman"], "section_hand": ["section_hand", "townsman"], "gallegos_son": ["gallegos_son", "townsman"], "joiner": ["joiner", "townsman"], "bank_clerk": ["bank_clerk", "townsman"],
+      "miner": ["miner", "townsman"], "rancher": ["rancher", "townsman"], "fiddler": ["fiddler", "townsman"], "pianist": ["pianist", "townsman"]
     }
   },
   "chat": {

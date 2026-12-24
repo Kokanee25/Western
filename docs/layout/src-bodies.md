@@ -191,6 +191,7 @@ flinches, joints' last sets and the clip's last frames: **script that reads or c
 `_rebuild_rig`, `_pose_as`, `_lib_switch` and `begin_prepare` on a pose change do). The maths is Godot's in
 f32: `test_the_native_pose_is_the_scripts` finds every value the same (0.0 apart).
 
+A flinch's spring is stepped in thirtieths of a second at most (`HumanBody.FLINCH_STEP`, `_flinch_step`; `pose.rs` the same): once over a far man's 0.133 s tick it grew until his joints were infinite (#2208).
 **Clips of motion** (`src/bodies/motion_clip.gd`, `MotionClip`; `assets/animations/<name>.json`,
 its README): each segment's turn a sample (quaternions), the root's travel and the hips' height in
 the clip's start frame (he faces -z; his turning in the clip is in his pelvis's turn), marks

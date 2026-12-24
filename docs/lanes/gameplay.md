@@ -79,8 +79,8 @@ session; no history (`docs/status/`). Under 10 KB.
   from a strike (#1129).
 - **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: recordings. Trap: `wait` counts frames.
 - **A shot board's look** (#2020, `CarvedSkin`). Open: a turned member's hole walls are its box's.
-- **Memory** (#2121; LAYOUT "src/structures"): hotel 17.0 KB a member (aim 15), the valley under 4,096 MB. Trap: read
-  `memory_warmed`, not only `memory` (`perf_bench --world=valley --scene=load`): little headroom.
+- **Memory** (#2121-#2209; `docs/reviews/2026-12-town-memory.md`): far buildings rest as rows (`TownMemory`), boards
+  by `MeshRecipe`; valley 3,834 MB, the town 4,457: 6 more fit. Trap: a hit's member by `Structure.resolve`.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
   Open: the blind run (#1873); no sheriff's-clue entry.
@@ -98,7 +98,7 @@ session; no history (`docs/status/`). Under 10 KB.
 - **Free roam** (the long run #2206 done, Sean's calls #2228; log `docs/playtests/long-run/`; bridge
   `lr_evening`, `lr_badge`): #2230's items 1-5 done; next `docs/briefs/free-roam-depth.md`. **Silences** (#2233;
   `TownMoments`, `TownSilences`; bridge `lr_silences`). Step 1 (#2231): fists put you down
-  (`floor` in brawl.json; lines PROPOSED); left: barred for days, the badge and the news (#1428; both after #2182, #2208).
+  (`floor` in brawl.json); barred for days (`barred_days`; PROPOSED); left: the badge and the news (#1428; after #2182).
 - `test_valley` fails past 80% of `max_bodies` (#1327); a new world static is cleared in `GameReset.clear_world`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes the floors after rooms, furniture or routines change.
 

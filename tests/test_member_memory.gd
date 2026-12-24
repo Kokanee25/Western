@@ -20,6 +20,34 @@ func test_the_hotel_costs_under_the_budget_a_member() -> void:
 			r.kb_per_member, fb.kb_per_member_held, fb.kb_per_member])
 
 
+## At rest (#2200): its plain members rows, a cell's shape each, the batches still drawing it.
+func test_the_hotel_at_rest_costs_less() -> void:
+	var fb: FrameBudget = load("res://config/frame_budget.tres")
+	var m0 := OS.get_static_memory_usage()
+	var b := SpecBuilding.new()
+	b.spec_path = "res://config/buildings/hotel.json"
+	b.structure_id = &"hotel_rest"
+	add_child(b)
+	await physics_frames(30)
+	if b._shadow_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(b._shadow_task)
+		b._shadow_task = -1
+	await physics_frames(30)
+	var n := b.member_count()
+	var whole := (OS.get_static_memory_usage() - m0) / 1024.0 / n
+	b.sleep = StructureSleep.new(b)
+	b.sleep.sleep_now(StructureSleep.pins_of(b))
+	await physics_frames(10)
+	var rows := b.sleep.asleep_n()
+	var resting := (OS.get_static_memory_usage() - m0) / 1024.0 / n
+	print("  the hotel: %.1f KB a member whole, %.1f at rest (%d of its %d members rows)" % [whole, resting, rows, n])
+	check(rows > n * 9 / 10, "nearly all of the hotel rests (%d of %d)" % [rows, n])
+	check(resting <= fb.kb_per_resting_member_held, "%.1f KB a member at rest, held to %.1f" % [resting, fb.kb_per_resting_member_held])
+	b.free()
+	await physics_frames(3)
+	StructureSleep.made_us = 0
+
+
 func test_the_shadow_is_the_batches_vertices() -> void:
 	var b := SpecBuilding.new()
 	b.spec_path = "res://config/buildings/doctor.json"

@@ -1938,6 +1938,9 @@
      },
      "condition": "grudging",
      "delivery": "Sets a glass down, and keeps his hand on the bottle.",
+     "needs": {
+      "barred": false
+     },
      "words": [
       {
        "text": "This one's mine to stand.",
@@ -3947,6 +3950,9 @@
      },
      "condition": "",
      "delivery": "Flat, wiping the bar.",
+     "needs": {
+      "barred": false
+     },
      "words": [
       {
        "text": "You'll keep your hands in your pockets this time.",
@@ -4208,6 +4214,9 @@
      "delivery": "Aggrieved even when he's being kind: he's counted what it costs him.",
      "tag": "angry",
      "strength": 0.5,
+     "needs": {
+      "barred": false
+     },
      "words": [
       {
        "text": "On the house. Just the one, mind.",
@@ -24513,6 +24522,9 @@
      "condition": "",
      "delivery": "sly",
      "tag": "sly",
+     "needs": {
+      "barred": false
+     },
      "words": [
       {
        "text": "You want a drink, I'm right here.",
@@ -25807,6 +25819,9 @@
      "when": "any",
      "condition": "",
      "delivery": "Setting it down without being asked.",
+     "needs": {
+      "barred": false
+     },
      "words": [
       {
        "text": "On the house. For the other night.",
@@ -25925,7 +25940,7 @@
        "status": "new"
       },
       {
-       "text": "That does it. Get out. Come back tomorrow, if you can keep your hands down.",
+       "text": "That does it. Get out. Come back when you can keep your hands down.",
        "status": "new"
       }
      ],
@@ -25963,6 +25978,9 @@
      "when": "any",
      "condition": "",
      "delivery": "Not looking up from the glass he's wiping.",
+     "needs": {
+      "barred": false
+     },
      "words": [
       {
        "text": "You here to drink tonight, or to fight?",
@@ -26058,7 +26076,7 @@
        "status": "new"
       },
       {
-       "text": "Tomorrow. Not tonight.",
+       "text": "What did I tell you? Not tonight.",
        "status": "new"
       }
      ],
@@ -26090,6 +26108,129 @@
       }
      ],
      "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "manners.barred.days.back",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2231; TownManners): barred since an earlier day, and tomorrow too: he sees you come in. {day}: the weekday he'll serve you again.",
+     "when": "any",
+     "condition": "",
+     "delivery": "A shake of the head before you're through the door.",
+     "needs": {
+      "barred": "days"
+     },
+     "words": [
+      {
+       "text": "You're not drinking here. Not till {day}.",
+       "status": "new"
+      },
+      {
+       "text": "Not before {day}. You know why.",
+       "status": "new"
+      },
+      {
+       "text": "{day}. Till then, find another room.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "manners.barred.days.bar",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2231; BarService, the order's refusal `barred`): a man barred past today asks for a drink.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Hands flat on the bar; no glass.",
+     "needs": {
+      "barred": "days"
+     },
+     "words": [
+      {
+       "text": "You're not drinking here till {day}.",
+       "status": "new"
+      },
+      {
+       "text": "Not a drop. Not till {day}.",
+       "status": "new"
+      },
+      {
+       "text": "I don't pour for you. Come back {day}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "manners.barred.days.round",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2231; BarService): barred, you've stood the men in the room a round, and it's taken a day off; there's more to run.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Setting out glasses, none before you.",
+     "needs": {
+      "barred": true
+     },
+     "words": [
+      {
+       "text": "They'll drink it. You won't, till {day}.",
+       "status": "new"
+      },
+      {
+       "text": "That's a round for them and a day off for you. {day}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "manners.barred.days.owed",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2231; BarService): barred, you've paid what you owed for damage, and it's taken a day off; there's more to run.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Counting it, then into the till.",
+     "needs": {
+      "barred": true
+     },
+     "words": [
+      {
+       "text": "That's the damage paid. Make it {day}.",
+       "status": "new"
+      },
+      {
+       "text": "Paid's paid. It buys you a day. {day}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "manners.barred.lifted",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2231; BarService): what you've just paid is the end of it: he'll serve you now.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Looks at the coin, then at you; the towel over his shoulder.",
+     "needs": {
+      "barred": false
+     },
+     "words": [
+      {
+       "text": "All right. That squares it. Keep your hands down in here.",
+       "status": "new"
+      },
+      {
+       "text": "That'll do. You can drink here. Drink, I said.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
      "takes": []
     },
     {
@@ -26205,6 +26346,9 @@
      "when": "any",
      "condition": "",
      "delivery": "A look at your belt first.",
+     "needs": {
+      "barred": false
+     },
      "words": [
       {
        "text": "That stays on your hip tonight.",
@@ -26249,6 +26393,9 @@
      "when": "any",
      "condition": "",
      "delivery": "No smile, no glass yet.",
+     "needs": {
+      "barred": false
+     },
      "words": [
       {
        "text": "Your money I'll take. My eye stays on you.",
@@ -29795,6 +29942,995 @@
      "words": [
       {
        "text": "I've put the plane down. Two feet or twenty, it's tomorrow.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.laid_out.miner",
+     "speaker": "miner",
+     "trigger": "PROPOSED (#2233): A man's laid out cold in front of them and a beat's gone by with nothing said.",
+     "when": "any day",
+     "if": {
+      "on": "silence.laid_out"
+     },
+     "condition": "",
+     "delivery": "bending to look, easy",
+     "words": [
+      {
+       "text": "He's breathing, my son. I seen his waistcoat go.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.still_down.drifter.pueblo",
+     "speaker": "drifter",
+     "trigger": "PROPOSED (#2233): A man's lain out cold a while and nobody's said a word about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.still_down",
+      "saw": "!bleeding"
+     },
+     "condition": "",
+     "delivery": "dry",
+     "tag": "sly",
+     "strength": 0.6,
+     "words": [
+      {
+       "text": "Saw a man go down like that in Pueblo. He got up on the Tuesday.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.laid_out.rancher",
+     "speaker": "rancher",
+     "trigger": "PROPOSED (#2233): A man's laid out cold in front of them and a beat's gone by with nothing said.",
+     "when": "any day",
+     "if": {
+      "on": "silence.laid_out"
+     },
+     "condition": "",
+     "delivery": "quiet, to whoever is nearest",
+     "tag": "low",
+     "strength": 0.7,
+     "words": [
+      {
+       "text": "Turn him on his side, please. He must not choke.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.laid_out.hardware",
+     "speaker": "hardware",
+     "trigger": "PROPOSED (#2233): A man's laid out cold in front of them and a beat's gone by with nothing said.",
+     "when": "any day",
+     "if": {
+      "on": "silence.laid_out",
+      "saw": "you"
+     },
+     "condition": "",
+     "delivery": "considering it, as he would a cartridge",
+     "words": [
+      {
+       "text": "What did you want it to do? ... Well. It did it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.laid_out.fiddler",
+     "speaker": "fiddler",
+     "trigger": "PROPOSED (#2233): A man's laid out cold in front of them and a beat's gone by with nothing said.",
+     "when": "any day",
+     "if": {
+      "on": "silence.laid_out",
+      "saw": "!bleeding"
+     },
+     "condition": "",
+     "delivery": "dry, the bow still in his hand",
+     "tag": "sly",
+     "strength": 0.6,
+     "words": [
+      {
+       "text": "I allow that's the one he didn't see.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.laid_out.girl",
+     "speaker": "saloon_girl",
+     "trigger": "PROPOSED (#2233): A man's laid out cold in front of them and a beat's gone by with nothing said.",
+     "when": "any day",
+     "if": {
+      "on": "silence.laid_out",
+      "saw": [
+       "him:loudmouth",
+       "!bleeding"
+      ]
+     },
+     "condition": "",
+     "delivery": "dry",
+     "tag": "sly",
+     "strength": 0.6,
+     "words": [
+      {
+       "text": "That's the first he's been quiet since sundown.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.still_down.pianist",
+     "speaker": "pianist",
+     "trigger": "PROPOSED (#2233): A man's lain out cold a while and nobody's said a word about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.still_down",
+      "at": "saloon",
+      "day": "payday",
+      "saw": "!bleeding"
+     },
+     "condition": "",
+     "delivery": "fussed, to his keys",
+     "words": [
+      {
+       "text": "Ach, payday. In Leadville they did this in the street.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.still_down.undertaker.colour",
+     "speaker": "undertaker",
+     "trigger": "PROPOSED (#2233): A man's lain out cold a while and nobody's said a word about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.still_down",
+      "saw": "!bleeding"
+     },
+     "condition": "",
+     "delivery": "mild, a look at him",
+     "words": [
+      {
+       "text": "No, he's not mine. Look at his colour.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.still_down.store_wife",
+     "speaker": "store_wife",
+     "trigger": "PROPOSED (#2233): A man's lain out cold a while and nobody's said a word about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.still_down"
+     },
+     "condition": "",
+     "delivery": "brisk",
+     "words": [
+      {
+       "text": "I'll thank somebody to put a coat under that man's head.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.still_down.section_hand",
+     "speaker": "section_hand",
+     "trigger": "PROPOSED (#2233): A man's lain out cold a while and nobody's said a word about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.still_down",
+      "saw": "!bleeding"
+     },
+     "condition": "",
+     "delivery": "a farm man's look at him",
+     "words": [
+      {
+       "text": "Had a mule go down like that. She got up.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.still_down.shift_boss",
+     "speaker": "shift_boss",
+     "trigger": "PROPOSED (#2233): A man's lain out cold a while and nobody's said a word about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.still_down"
+     },
+     "condition": "",
+     "delivery": "flat",
+     "words": [
+      {
+       "text": "Out. I've seen three this year. Two got up.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.still_down.wagonwright",
+     "speaker": "wagonwright",
+     "trigger": "PROPOSED (#2233): A man's lain out cold a while and nobody's said a word about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.still_down",
+      "saw": "!bleeding"
+     },
+     "condition": "",
+     "delivery": "slow",
+     "words": [
+      {
+       "text": "Well. ... He's sprung, not broke.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.still_down.swede",
+     "speaker": "swede",
+     "trigger": "PROPOSED (#2233): A man's lain out cold a while and nobody's said a word about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.still_down",
+      "saw": "!bleeding"
+     },
+     "condition": "",
+     "delivery": "mild, certain",
+     "words": [
+      {
+       "text": "This one, he is too warm for me, ja?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.still_down.clerk",
+     "speaker": "bank_clerk",
+     "trigger": "PROPOSED (#2233): A man's lain out cold a while and nobody's said a word about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.still_down"
+     },
+     "condition": "",
+     "delivery": "anxious, to nobody",
+     "words": [
+      {
+       "text": "I beg your pardon, but ought he to be lying like that?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.still_down.barkeep",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2233): A man's lain out cold a while and nobody's said a word about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.still_down",
+      "at": "saloon",
+      "saw": "!bleeding"
+     },
+     "condition": "",
+     "delivery": "aggrieved, working it out",
+     "tag": "angry",
+     "strength": 0.5,
+     "words": [
+      {
+       "text": "He's lying where four men could stand. That's twenty cents a round.",
+       "status": "new"
+      },
+      {
+       "text": "Jesus. Is he taking a room?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.still_down.townsman",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2233): A man's lain out cold a while and nobody's said a word about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.still_down"
+     },
+     "condition": "",
+     "delivery": "low, not looking away",
+     "tag": "low",
+     "words": [
+      {
+       "text": "He's not moved. I've been watching his hand.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.still_down.miner",
+     "speaker": "miner",
+     "trigger": "PROPOSED (#2233): A man's lain out cold a while and nobody's said a word about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.still_down",
+      "indoors": true,
+      "saw": "!bleeding"
+     },
+     "condition": "",
+     "delivery": "easy, a worry under it",
+     "words": [
+      {
+       "text": "Still abed, is he? 'Tis a hard floor for it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.still_down.drifter",
+     "speaker": "drifter",
+     "trigger": "PROPOSED (#2233): A man's lain out cold a while and nobody's said a word about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.still_down",
+      "saw": "!bleeding"
+     },
+     "condition": "",
+     "delivery": "dry",
+     "tag": "sly",
+     "strength": 0.6,
+     "words": [
+      {
+       "text": "We going to step over him all night, or does somebody want his feet?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.still_down.undertaker",
+     "speaker": "undertaker",
+     "trigger": "PROPOSED (#2233): A man's lain out cold a while and nobody's said a word about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.still_down"
+     },
+     "condition": "",
+     "delivery": "mild",
+     "words": [
+      {
+       "text": "I'll stand by him a while. It's no trouble. They're mostly quieter.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.still_down.girl",
+     "speaker": "saloon_girl",
+     "trigger": "PROPOSED (#2233): A man's lain out cold a while and nobody's said a word about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.still_down"
+     },
+     "condition": "",
+     "delivery": "low, her voice down",
+     "tag": "low",
+     "words": [
+      {
+       "text": "Somebody talk to him. My mother always said they can hear you.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.come_round.miner",
+     "speaker": "miner",
+     "trigger": "PROPOSED (#2233): A man who was out cold comes round and nobody's said a word to him.",
+     "when": "any day",
+     "if": {
+      "on": "silence.come_round"
+     },
+     "condition": "",
+     "delivery": "kind, a hand out",
+     "words": [
+      {
+       "text": "There he is. Bide still, my son. The floor's not going nowhere.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.come_round.girl",
+     "speaker": "saloon_girl",
+     "trigger": "PROPOSED (#2233): A man who was out cold comes round and nobody's said a word to him.",
+     "when": "any day",
+     "if": {
+      "on": "silence.come_round",
+      "at": "saloon",
+      "saw": "!bleeding"
+     },
+     "condition": "",
+     "delivery": "dry, kindly",
+     "tag": "sly",
+     "strength": 0.6,
+     "words": [
+      {
+       "text": "Welcome back. You didn't miss a thing.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.come_round.sarge",
+     "speaker": "town_drunk",
+     "trigger": "PROPOSED (#2233): A man who was out cold comes round and nobody's said a word to him.",
+     "when": "any day",
+     "if": {
+      "on": "silence.come_round",
+      "saw": "!bleeding"
+     },
+     "condition": "",
+     "delivery": "an old soldier's roll call",
+     "words": [
+      {
+       "text": "Present and accounted for. More or less.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.come_round.peck",
+     "speaker": "peck",
+     "trigger": "PROPOSED (#2233): A man who was out cold comes round and nobody's said a word to him.",
+     "when": "any day",
+     "if": {
+      "on": "silence.come_round",
+      "saw": "you"
+     },
+     "condition": "",
+     "delivery": "low, to you",
+     "tag": "low",
+     "words": [
+      {
+       "text": "He's getting up. I'd not stand so near him, if I were you.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.come_round.townsman",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2233): A man who was out cold comes round and nobody's said a word to him.",
+     "when": "any day",
+     "if": {
+      "on": "silence.come_round"
+     },
+     "condition": "",
+     "delivery": "to him",
+     "words": [
+      {
+       "text": "Easy. Sit a minute before you stand.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.gun_kept_out.miner",
+     "speaker": "miner",
+     "trigger": "PROPOSED (#2233): Your gun's been out some while with people by, and they've stopped saying anything about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.gun_kept_out"
+     },
+     "condition": "",
+     "delivery": "easy, meaning it",
+     "words": [
+      {
+       "text": "Put 'un up, my son. I get enough of that underground.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.gun_kept_out.drifter",
+     "speaker": "drifter",
+     "trigger": "PROPOSED (#2233): Your gun's been out some while with people by, and they've stopped saying anything about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.gun_kept_out"
+     },
+     "condition": "",
+     "delivery": "dry",
+     "tag": "sly",
+     "strength": 0.6,
+     "words": [
+      {
+       "text": "You going to use that, or does it just like the air?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.gun_kept_out.pianist",
+     "speaker": "pianist",
+     "trigger": "PROPOSED (#2233): Your gun's been out some while with people by, and they've stopped saying anything about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.gun_kept_out",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "fussed",
+     "words": [
+      {
+       "text": "I cannot play to that, if you please.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.gun_kept_out.hardware",
+     "speaker": "hardware",
+     "trigger": "PROPOSED (#2233): Your gun's been out some while with people by, and they've stopped saying anything about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.gun_kept_out"
+     },
+     "condition": "",
+     "delivery": "civil, a man who sells them",
+     "words": [
+      {
+       "text": "That'll go through him and the wall and whoever's behind it. What do you want it to do?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.gun_kept_out.rancher",
+     "speaker": "rancher",
+     "trigger": "PROPOSED (#2233): Your gun's been out some while with people by, and they've stopped saying anything about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.gun_kept_out",
+      "indoors": true
+     },
+     "condition": "",
+     "delivery": "courteous, firm",
+     "words": [
+      {
+       "text": "There are people at their drink. Put it away, please.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.gun_kept_out.shift_boss",
+     "speaker": "shift_boss",
+     "trigger": "PROPOSED (#2233): Your gun's been out some while with people by, and they've stopped saying anything about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.gun_kept_out",
+      "indoors": true
+     },
+     "condition": "",
+     "delivery": "flat",
+     "words": [
+      {
+       "text": "Count the room. Then count your cylinder.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.gun_kept_out.clerk",
+     "speaker": "bank_clerk",
+     "trigger": "PROPOSED (#2233): Your gun's been out some while with people by, and they've stopped saying anything about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.gun_kept_out"
+     },
+     "condition": "",
+     "delivery": "faint",
+     "words": [
+      {
+       "text": "I beg your pardon. Is that ... is that loaded?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.gun_kept_out.undertaker",
+     "speaker": "undertaker",
+     "trigger": "PROPOSED (#2233): Your gun's been out some while with people by, and they've stopped saying anything about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.gun_kept_out"
+     },
+     "condition": "",
+     "delivery": "mild",
+     "words": [
+      {
+       "text": "I'd sooner not measure anybody. Put it up.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.gun_kept_out.landlady",
+     "speaker": "landlady",
+     "trigger": "PROPOSED (#2233): Your gun's been out some while with people by, and they've stopped saying anything about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.gun_kept_out",
+      "indoors": false
+     },
+     "condition": "",
+     "delivery": "level, never loud",
+     "tag": "proud",
+     "strength": 0.6,
+     "words": [
+      {
+       "text": "There's windows on this street, and people behind them. Put it up.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.gun_kept_out.store_wife",
+     "speaker": "store_wife",
+     "trigger": "PROPOSED (#2233): Your gun's been out some while with people by, and they've stopped saying anything about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.gun_kept_out"
+     },
+     "condition": "",
+     "delivery": "a schoolroom voice",
+     "words": [
+      {
+       "text": "I taught school. Put that away, and don't let me say it twice.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.gun_kept_out.liveryman",
+     "speaker": "liveryman",
+     "trigger": "PROPOSED (#2233): Your gun's been out some while with people by, and they've stopped saying anything about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.gun_kept_out",
+      "indoors": false
+     },
+     "condition": "",
+     "delivery": "grumbling, eyeing it",
+     "tag": "angry",
+     "strength": 0.4,
+     "words": [
+      {
+       "text": "Fire that by my horses and you'll buy ary one that runs.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.gun_kept_out.peck",
+     "speaker": "peck",
+     "trigger": "PROPOSED (#2233): Your gun's been out some while with people by, and they've stopped saying anything about it.",
+     "when": "any day",
+     "if": {
+      "on": "silence.gun_kept_out"
+     },
+     "condition": "",
+     "delivery": "low, glancing behind him",
+     "tag": "low",
+     "words": [
+      {
+       "text": "Is somebody coming? ... Should I be indoors?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.gun_put_up.barkeep",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2233): You've put your gun up and nobody's said a word.",
+     "when": "any day",
+     "if": {
+      "on": "silence.gun_put_up",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "aggrieved, back to his bar",
+     "tag": "angry",
+     "strength": 0.5,
+     "words": [
+      {
+       "text": "There. Now, who was I serving?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.gun_put_up.miner",
+     "speaker": "miner",
+     "trigger": "PROPOSED (#2233): You've put your gun up and nobody's said a word.",
+     "when": "any day",
+     "if": {
+      "on": "silence.gun_put_up"
+     },
+     "condition": "",
+     "delivery": "letting his breath go",
+     "words": [
+      {
+       "text": "There. Now us can all breathe.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.gun_put_up.drifter",
+     "speaker": "drifter",
+     "trigger": "PROPOSED (#2233): You've put your gun up and nobody's said a word.",
+     "when": "any day",
+     "if": {
+      "on": "silence.gun_put_up"
+     },
+     "condition": "",
+     "delivery": "dry",
+     "tag": "sly",
+     "strength": 0.6,
+     "words": [
+      {
+       "text": "Good. I'd picked out which table.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.gun_put_up.girl",
+     "speaker": "saloon_girl",
+     "trigger": "PROPOSED (#2233): You've put your gun up and nobody's said a word.",
+     "when": "any day",
+     "if": {
+      "on": "silence.gun_put_up"
+     },
+     "condition": "",
+     "delivery": "teasing, relieved",
+     "tag": "mocking",
+     "strength": 0.7,
+     "words": [
+      {
+       "text": "There's a good boy.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.gun_put_up.pianist",
+     "speaker": "pianist",
+     "trigger": "PROPOSED (#2233): You've put your gun up and nobody's said a word.",
+     "when": "any day",
+     "if": {
+      "on": "silence.gun_put_up",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "settling his cuffs",
+     "words": [
+      {
+       "text": "So. From the beginning, then.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.gun_put_up.landlady",
+     "speaker": "landlady",
+     "trigger": "PROPOSED (#2233): You've put your gun up and nobody's said a word.",
+     "when": "any day",
+     "if": {
+      "on": "silence.gun_put_up",
+      "indoors": false
+     },
+     "condition": "",
+     "delivery": "level",
+     "words": [
+      {
+       "text": "I guess that's where it lives. Leave it there.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.doctor.leaves",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2233): The doctor sets out to a man, and nothing said.",
+     "when": "any day",
+     "if": {
+      "on": "silence.doctor",
+      "saw": "doctor leaves"
+     },
+     "condition": "",
+     "delivery": "brisk, his bag in his hand, already walking",
+     "words": [
+      {
+       "text": "Go ahead of me and keep them off him.",
+       "status": "new"
+      },
+      {
+       "text": "Don't run. If he is breathing I will be in time, and if he isn't I won't.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.beaten_goes.barkeep",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2233): A beaten man goes off to the doctor on his own feet, and nobody's said a word.",
+     "when": "any day",
+     "if": {
+      "on": "silence.beaten_goes",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "aggrieved, working it out",
+     "tag": "angry",
+     "strength": 0.5,
+     "words": [
+      {
+       "text": "There goes a man good for three more tonight. That's fifteen cents.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.beaten_goes.drifter",
+     "speaker": "drifter",
+     "trigger": "PROPOSED (#2233): A beaten man goes off to the doctor on his own feet, and nobody's said a word.",
+     "when": "any day",
+     "if": {
+      "on": "silence.beaten_goes"
+     },
+     "condition": "",
+     "delivery": "dry",
+     "tag": "sly",
+     "strength": 0.6,
+     "words": [
+      {
+       "text": "Walks like he's borrowed the legs.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.beaten_goes.liveryman",
+     "speaker": "liveryman",
+     "trigger": "PROPOSED (#2233): A beaten man goes off to the doctor on his own feet, and nobody's said a word.",
+     "when": "any day",
+     "if": {
+      "on": "silence.beaten_goes"
+     },
+     "condition": "",
+     "delivery": "grumbling, watching him go",
+     "tag": "angry",
+     "strength": 0.4,
+     "words": [
+      {
+       "text": "I'd not hire out a horse that walked like that.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.beaten_goes.clerk",
+     "speaker": "bank_clerk",
+     "trigger": "PROPOSED (#2233): A beaten man goes off to the doctor on his own feet, and nobody's said a word.",
+     "when": "any day",
+     "if": {
+      "on": "silence.beaten_goes"
+     },
+     "condition": "",
+     "delivery": "anxious",
+     "words": [
+      {
+       "text": "I beg your pardon, but oughtn't somebody to go along with him?",
        "status": "new"
       }
      ],
