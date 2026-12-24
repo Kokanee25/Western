@@ -1,12 +1,13 @@
 # Salt Creek Realism 01. Real valley, 30 m region, private T1. Still and motion measurements.
-# Only paired stills, motion samples and summary statistics go to the results folder.
+# film: valley
+# Include both silent tours and both silent walkthroughs in the public review.
 @cast main
 @godot --path . --rendering-driver vulkan --audio-driver Dummy --fixed-fps 60 -s res://experiments/saloon_realism/capture.gd -- --world=valley --region=saloon,30 --out=/job/game/build/realism01/first/control --quick --tour
 @godot --path . --rendering-driver vulkan --audio-driver Dummy --fixed-fps 60 -s res://experiments/saloon_realism/capture.gd -- --world=valley --region=saloon,30 --out=/job/game/build/realism01/first/copy --quick --tour --copy
-@godot --headless --path . -s res://experiments/saloon_realism/pod_review.gd -- first
+@godot --headless --path . -s res://experiments/saloon_realism/pod_review.gd -- first-with-tours
 @godot --path . --rendering-driver vulkan --audio-driver Dummy --fixed-fps 60 -s res://experiments/saloon_realism/capture.gd -- --world=valley --region=saloon,30 --out=/job/game/build/realism01/full/control
 @godot --path . --rendering-driver vulkan --audio-driver Dummy --fixed-fps 60 -s res://experiments/saloon_realism/capture.gd -- --world=valley --region=saloon,30 --out=/job/game/build/realism01/full/copy --copy
 @godot --headless --path . -s res://experiments/saloon_realism/pod_review.gd -- full
 @godot --path . --rendering-driver vulkan --audio-driver Dummy --fixed-fps 30 --resolution 960x540 --quit-after 2400 --log-file /job/game/build/realism01/walk-control.log -s res://experiments/saloon_realism/capture.gd -- --world=valley --region=saloon,30 --live --dev-bridge --bridge-port=18737 --bridge-script=res://experiments/saloon_realism/route.txt --walk-frames=/job/game/build/realism01/walk-control
 @godot --path . --rendering-driver vulkan --audio-driver Dummy --fixed-fps 30 --resolution 960x540 --quit-after 2400 --log-file /job/game/build/realism01/walk-copy.log -s res://experiments/saloon_realism/capture.gd -- --world=valley --region=saloon,30 --live --dev-bridge --bridge-port=18737 --bridge-script=res://experiments/saloon_realism/route.txt --walk-frames=/job/game/build/realism01/walk-copy --copy
-@godot --headless --path . -s res://experiments/saloon_realism/pod_review.gd -- walk
+@godot --headless --path . -s res://experiments/saloon_realism/pod_review.gd -- walk-with-clips
