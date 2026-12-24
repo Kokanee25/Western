@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-24T00:52:40+00:00",
+ "month_spend_before": 30.536484269822722,
+ "month_cap": 44.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "520",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/51473872762",
+ "branch": "claude/art-light-fable",
+ "request": "requests/render/light-2176.txt",
+ "sha": "b69b4c21118b9d2dea873b279a168e5639a88193",
+ "published": "2026-12-24T00:52:45+00:00"
+}
