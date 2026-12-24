@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 
 import lab
@@ -11,6 +12,17 @@ import walk
 from lab import require
 
 SIDES = ("control", "copy")
+
+
+def publish_movie(movie, target, frames):
+    streams = json.loads(subprocess.check_output([
+        "ffprobe", "-v", "error", "-count_frames", "-show_entries",
+        "stream=codec_name,nb_read_frames,avg_frame_rate", "-of", "json", movie]))["streams"]
+    require(len(streams) == 1 and streams[0]["codec_name"] == "h264"
+            and streams[0]["nb_read_frames"] == str(frames) and streams[0]["avg_frame_rate"] == "30/1",
+            "Expected one silent 30 fps H.264 stream with every frame")
+    require(0 < movie.stat().st_size <= 40_000_000, "Clip exceeds the GPU preview size limit")
+    shutil.copyfile(movie, target)
 
 
 def stills(source, dest, quick):
@@ -32,6 +44,9 @@ def stills(source, dest, quick):
                 shutil.copyfile(source / side / "tour" / f"{i:04}.png", dest / side / f"pan-{i:04}.png")
     if quick:
         shutil.copyfile(source / "motion.json", dest / "motion.json")
+        for side in SIDES:
+            lab.encode_tour(source / side)
+            publish_movie(source / side / "tour.mp4", dest / side / "tour.mp4", 360)
     shutil.copyfile(source / "changes.json", dest / "changes.json")
     return dict(gpu=r["gpu"], engine=r["engine"], members=r["members"], matched_t1_rosters=len(keys),
                 tour_frames_per_side=360 if quick else 0)
@@ -56,12 +71,17 @@ def route(source, dest):
                 im.load()
             if i % 30 == 0 or i == len(rows) - 1:
                 shutil.copyfile(frame, dest / side / frame.name)
+        movie = folder / "walk.mp4"
+        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-framerate", "30", "-i",
+                        folder / "%05d.jpg", "-an", "-c:v", "libx264", "-crf", "17", "-maxrate", "8M",
+                        "-bufsize", "12M", "-pix_fmt", "yuv420p", "-movflags", "+faststart", movie], check=True)
+        publish_movie(movie, dest / side / "walk.mp4", len(rows))
     return dict(**summary, frames=counts, fps=30)
 
 
 if __name__ == "__main__":
-    stage, = sys.argv[1:]
-    require(stage in ("first", "full", "walk"), "Unknown stage")
+    request, = sys.argv[1:]
+    stage = {"first-with-tours": "first", "full": "full", "walk-with-clips": "walk"}[request]
     lab.verify()
     require(lab.digest(lab.ORIGINAL) == lab.digest(lab.COPY), "Baseline has changed")
     base = lab.ROOT / "build/realism01"

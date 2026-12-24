@@ -2,7 +2,7 @@ extends SceneTree
 ## @godot entry point for the existing runner. Only export measured, allowlisted results.
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 1 or args[0] not in ["first", "full", "walk"] or OS.get_environment("LAB_FILM_OUT").is_empty():
+	if args.size() != 1 or args[0] not in ["first-with-tours", "full", "walk-with-clips"] or OS.get_environment("LAB_FILM_OUT").is_empty():
 		quit(2)
 		return
 	var output := []
