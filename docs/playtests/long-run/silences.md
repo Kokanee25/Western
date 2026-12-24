@@ -39,8 +39,6 @@ the share that met a line, not the number.
 | Your gun fired | 1 | 1 | 1 | 1 |
 | **All** | 84 | 58 | 75 | 70 |
 
-The "after" is with all of #2233 in; it goes in one family a PR, and the lines below are the ones in so far.
-
 Cards, in a fourth night with the lines off: sitting down, a cheat called, being turned away and getting up each had their
 line already, six of six. Not met in any of these nights, so not measured: an arrest, a man jailed or let go, a death.
 
@@ -128,6 +126,25 @@ Never within three minutes of a shot. The barkeep's own word on it is #2230's.
 - **saloon girl** (`silence.gun_put_up.girl`): "There's a good boy."
 - **pianist** (`silence.gun_put_up.pianist`): "So. From the beginning, then."
 - **landlady** (`silence.gun_put_up.landlady`): "I guess that's where it lives. Leave it there."
+
+### The street at dusk, late, and on Sunday morning
+Said as you pass, each at the hours it's true. Few men are out between half past six and seven, and after ten: a street with
+nobody on it stays quiet.
+
+- **landlady** (`dusk.landlady`): "That piano goes till two, and I've men up at four."
+- **peck** (`dusk.peck`): "The hammering's stopped. I notice it more when it stops."
+- **storekeeper** (`dusk.storekeeper`): "Mrs. Hollis has the book open, so I'm out here."
+- **undertaker** (`dusk.undertaker`): "One beer of an evening. It's surprising who won't stand next to me."
+- **storekeeper** (`night.storekeeper`): "She'll have the bar across. I'll have to knock at my own door."
+- **liveryman** (`night.liveryman`): "They'll have been listening to that piano all night. Nobody asks a horse."
+- **joiner** (`night.joiner`): "He says that shelf's a quarter inch out. It's his floor that's out."
+- **wagonwright** (`night.wagonwright`): "Well. ... I'd two beers and I heard the same story twice."
+- **swede** (`night.swede`): "Is cool now. Good digging, ja?"
+- **night miner** (`night.night_miner`): "Tread soft, my 'andsome. Mrs. Rudd counts who comes in."
+- **landlady** (`sunday.landlady`): "Half my rooms want waking for church. The other half want a bucket."
+- **churchman** (`sunday.churchman`): "Are you coming up this morning? You can sit at the back. Most do."
+- **loudmouth** (`sunday.loudmouth`): "Don't shout. ... Was I shouting? Somebody was."
+- **peck** (`sunday.peck`): "You can hear the creek of a Sunday. That's how quiet it is."
 
 ## Silences that are right, and stay
 
