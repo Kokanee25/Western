@@ -303,6 +303,55 @@ func _out_the_door(m: NoJusticeCabin, offs: Array, label := "") -> void:
 		await physics_frames(20)
 
 
+## #2212: a 1.25 m stick of the kicked door across the doorway (CI: from the king stud to the doorstep), at
+## several leans across it and turns into the room, dropped there, and at knee height wedged fast (nothing stirs
+## it): you're out within 8 s, and it's still there, solid.
+func test_out_the_shack_door_past_a_stick_across_it() -> void:
+	var m := await _start()
+	if m == null or not await _in_and_given_up(m):
+		return
+	var p := _player()
+	var door := m.shack.door_rect
+	var mid := door.get_center().x
+	# [lean from level across the doorway, turn about the upright, its middle's height over the floor, m in from the face]
+	for c: Array in [[0.0, 0.0, 0.4, 0.2, true], [10.0, 0.0, 0.4, 0.2, true], [0.0, 15.0, 0.4, 0.3, true], [0.0, 0.0, 0.35, 0.2], [20.0, 0.0, 0.4, 0.2], [37.0, 0.0, 0.45, 0.2], [-37.0, 0.0, 0.45, 0.2],
+			[50.0, 0.0, 0.55, 0.2], [-50.0, 0.0, 0.55, 0.2], [30.0, 25.0, 0.4, 0.25], [-30.0, -25.0, 0.4, 0.25]]:
+		var stick := RigidBody3D.new()
+		stick.collision_layer = Layers.WORLD
+		stick.collision_mask = Layers.WORLD | Layers.PEOPLE | Layers.BODY_PARTS
+		stick.mass = 4.0
+		stick.add_to_group(&"rubble")
+		var cs := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(1.25, 0.09, 0.05)
+		cs.shape = box
+		stick.add_child(cs)
+		holder.add_child(stick)
+		if c.size() > 4:
+			stick.freeze = true
+		stick.global_transform = m.shack.global_transform * Transform3D(
+				Basis(Vector3.UP, deg_to_rad(c[1])) * Basis(Vector3.BACK, deg_to_rad(c[0])),
+				Vector3(mid, m.shack.floor_top + float(c[2]), float(c[3])))  # (mid: the doorway's)
+		var inside := m._local([mid, 1.6])
+		inside.y = p.global_position.y
+		var out := m.hideout._shack_door(3.0) - m.hideout._shack_door(0.0)
+		out.y = 0.0
+		_put(inside, inside + out.normalized() * 3.0 + Vector3.UP * 1.5)
+		await physics_frames(60)
+		var lay := m.shack.global_transform.affine_inverse() * stick.global_position
+		Input.action_press(&"move_forward")
+		var got_out := await wait_until(func() -> bool: return (m.shack.global_transform.affine_inverse() * p.global_position).z < -0.6, 60 * 8)
+		var against := _against(p)
+		Input.action_release(&"move_forward")
+		check(got_out, "a stick leant %s, turned %s (lay at %s): out within 8 s (you %s, stick %s, against %s)" % [c[0], c[1], lay,
+				m.shack.global_transform.affine_inverse() * p.global_position, m.shack.global_transform.affine_inverse() * stick.global_position, against])
+		await physics_frames(20)
+		check(not p.wading_through(stick), "clear of it, it's solid to you")
+		check(p.wounds.physiology.broken.is_empty(), "nothing of yours broken (%s)" % [p.wounds.physiology.broken])
+		stick.queue_free()
+		await physics_frames(3)
+
+
 ## Fault 4: carried to the horses, the ride's card: he's off your shoulder at the card (on his horse), nothing's
 ## said over it, and in town you're not carrying him.
 func test_the_rides_card_takes_kett_off_your_shoulder() -> void:
@@ -319,19 +368,13 @@ func test_the_rides_card_takes_kett_off_your_shoulder() -> void:
 	await physics_frames(3)
 	check(p.carry.take(m.kett), "you take him up")
 	await physics_frames(30)
-	# (Where you were at each leg, for a failure's words: #2208's red on CI couldn't be made here.)
-	var legs: Array[String] = [_where(m, p, "taken up")]
 	await _walk([m.hideout._shack_door(-0.8), m.hideout._shack_door(1.5)])
-	legs.append(_where(m, p, "out the door"))
 	var line_at := m.horses_near(p.global_position)
 	var near := line_at + (p.global_position - line_at).normalized() * 1.8  # (#1966: by a horse)
 	near.y = NoJusticeHideout._ground(near.x, near.z)
 	await _walk([near])
-	legs.append(_where(m, p, "by the horses"))
 	var rode := await wait_until(func() -> bool: return m.state in [&"ride", &"jail"], 60 * 40)
-	if not rode:
-		legs.append(_where(m, p, "after the wait"))
-	check(rode, "the ride's card (%s; %s; %s)" % [m.state, legs, m.result()])
+	check(rode, "the ride's card (%s; %s)" % [m.state, m.result()])
 	check(not p.carry.carrying(m.kett), "off your shoulder at the card")
 	shown.clear()
 	await wait_until(func() -> bool: return m.state == &"jail", 60 * 30)
@@ -341,13 +384,6 @@ func test_the_rides_card_takes_kett_off_your_shoulder() -> void:
 	check(not p.carry.carrying(), "not carrying him in town")
 	var kat := PlayerCarry.collar(m.kett)
 	check(NoJusticeCabin._flat(kat, p.global_position) < 6.0, "he's there with you (%.1f m)" % NoJusticeCabin._flat(kat, p.global_position))
-
-
-## Where you are and what holds you (for a failure's words): in the shack's frame, from the horses' line.
-func _where(m: NoJusticeCabin, p: Player, leg: String) -> String:
-	return "%s: you %s in the shack's frame, %.1f m from the horses, carrying him %s, on the floor %s, against [%s]" % [leg,
-			(m.shack.global_transform.affine_inverse() * p.global_position).snappedf(0.01),
-			NoJusticeCabin._flat(p.global_position, m.horses_near(p.global_position)), p.carry.carrying(m.kett), p.is_on_floor(), _against(p)]
 
 
 ## What you're pressed against (for a failure's words).

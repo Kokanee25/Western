@@ -54,6 +54,7 @@
     "civ.hurt_down_fist": {"wounded": true},
     "happen.": {"happening": true},
     "happen.word.": {},
+    "happen.debt.means": {},
     "happen.theft.cry": {"happening": true, "knows": "theft.who"},
     "happen.theft.cry.mine": {"happening": true, "knows": "theft.who"},
     "happen.theft.missed": {"happening": true, "knows": "theft"},

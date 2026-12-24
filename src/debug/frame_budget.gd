@@ -79,8 +79,10 @@ extends Resource
 ## over fifteen calls, 2026-12-05).
 @export var probe_ref_us := 1120.0
 
-## Saloon B at night with 12 men more (perf_bench `--scene=night --townsfolk=12 --band=near --gate`, the
-## nightly's `saloon_b` leg): the most its rows may read, ms at Sean's core, by the least of the bench's
+## Saloon B at night with its crowd (perf_bench `--scene=night --gate`, the nightly's `saloon_b_people` leg):
+## the bench's night is a payday, and since #2206 the room's crowd is the town's own, 22 men with the nine who
+## come in, 19 of them near you, so the gate adds no stand-ins (till then 12 on the street outside, 17 near;
+## with 3 more, 22 near, GitHub's runner read people 3.77, 2026-12-23): the most its rows may read, ms at Sean's core, by the least of the bench's
 ## windows and this machine's speed (`machine_scale`). Not the budgets, and set for GitHub's runner, where the gate
 ## runs. `else_engine` is "else" and `engine` together, what "else" was before #2159, so nothing of ours can hide
 ## in the engine's row: it read 2.51-3.05 and 1.80-2.35 as #2145 left it, 2.28-3.07 and 1.36-2.11 after #2160 (three runs each,
