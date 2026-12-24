@@ -31,10 +31,20 @@ Example after a verified baseline
 ## Protect the game
 
 - Use a separate checkout of the experiment branch. Keep all committed changes under `experiments/saloon_realism/`. Save small checkpoints on that branch. Leave main, Claude's branches, workflows, shared assets and approved golden images alone. No PR or merge.
-- Keep the full game's geometry, damage, fire, breakable props and people. The real valley loads the saloon lot. The control uses the original building. In the copy process, a temporary pack redirects only the building JSON, including the cellar reference, to the contents of `variant/saloon_b.json`. The pack appends one newline to verify the mount, and the report records the input file hash. Normal game launches keep the production file.
+- Keep the full game's functional geometry, damage, fire, breakable props and people. Visual geometry may be rebuilt as described below. The real valley loads the saloon lot. The control uses the original building. In the copy process, a temporary pack redirects only the building JSON, including the cellar reference, to the contents of `variant/saloon_b.json`. The pack appends one newline to verify the mount, and the report records the input file hash. Normal game launches keep the production file.
 - Other dependencies are shared read-only on this branch. Duplicate only assets you intend to change under `variant/` and point the copy at them. For a hard-coded dependency, extend the lab-only mount and verify its control hash first. Never overwrite the originals. Keep proprietary cast assets private.
 - `lock.json` pins the starting inputs and archived reference files. Keep them fixed. Save new captures in new folders. Keep raw video frames and local caches out of Git. Save selected comparisons and reports under the lab on this branch.
 - The prior render predates this fork by 32 commits. Treat it as art reference. A repeatable fresh control plus copy on one GPU is the evidence for this branch.
+
+## Blender rebuilds and gameplay checks
+
+**Sean authorizes Codex to rebuild any saloon asset from scratch in Blender when doing so would improve its appearance, provided every existing function and destruction behaviour is preserved.** This includes props, furniture, working mechanisms, lamps, chandeliers, doors, trim, floorboards and structural members. No separate permission is needed per asset. Keep Realism 01 unchanged for the baseline and work within the approved block and mandatory stops above.
+
+1. **Record what the original does.** Check how the player and NPCs use it, how it moves, what it supports and how it takes damage. Identify its pivots, contact points, collision shapes, attachment points, scripts and independently breakable parts.
+2. **Build the replacement in the lab.** Save the editable Blender source or reproducible Blender script and Godot export under `variant/`. Keep the original behaviour and physics wherever possible. Match scale, alignment, collision, mass, joints and interaction points. Keep moving and breakable parts independently controllable. A fractured piece must disappear from the intact mesh and move with its own debris.
+3. **Compare the appearance.** Render the original and rebuild in isolation and inside the actual Godot saloon. Use matching cameras and lighting. Check the intact and damaged states up close and from the player's view.
+4. **Test the behaviour in Godot.** Repeat the same applicable actions on both versions. Check player and NPC interactions, impacts, bullet damage, breakage, fire, structural support, debris collisions and persistence. For a chair, verify sitting, grabbing, tipping and breaking where supported. For a load-bearing board, remove it and verify that the same dependent pieces lose support.
+5. **Accept only verified improvements.** Save matched images, clips or test results and list any differences in the stage review. If a function regresses or a required check cannot run, keep the working original active and the candidate separate until it passes. Never simplify or disable gameplay or destruction to improve a render.
 
 ## Run from the repository root
 
