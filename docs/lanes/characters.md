@@ -28,7 +28,7 @@ Keep this file under ~10 KB.
   eye shapes** (no jaw, lips, brows or nostrils): his mouth doesn't move when he talks, and his breath can't part it,
   till a MetaHuman comes with face shapes (#692); 5 hair lit as strands (`mh_hair`, `--mh-hair-light=off`), and his hair
   and scalp there when his hat comes off (`HumanBody.bare_head`; the scalp is `<build>_scalp.glb`, the Studio's
-  `metahuman_scalp.py`, a new man needs his own run; no GPU check yet, no pod free 2026-12-23). A GPU render with `@cast main` (or a Studio `claude/studio-*`
+  `metahuman_scalp.py`, a new man needs his own run; its scalp in the Studio's main; no GPU check yet, no pod in 9 tries 2026-12-23: `requests/render/face-hair-r8.txt`). A GPU render with `@cast main` (or a Studio `claude/studio-*`
   branch) has the cast on the pod (render_frame's `talk_*` views). Traps: the
   valley under lavapipe OOMs: judge him on the GPU. Dark patches at his hairline: painted in his head's texture (#2139).
 - **The face lab** (#2140, `tools/characters/face_lab/`, README): him as the game draws him, held still, five

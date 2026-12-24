@@ -441,7 +441,14 @@ func test_a_win_is_said_once_in_ten_minutes_or_not_at_all() -> void:
 				bad += 1
 	check_eq(bad, 0, "no line again within ten minutes (%d lines)" % said.size())
 	# Wide enough that the table isn't mute: most of an hour's ten-minute windows hear a win.
-	check(said.size() >= 40, "the table still talks over an hour (%d lines)" % said.size())
+	# (Asked by the windows since #2206, not by 40 lines: nobody hears the same words twice a day (#1426), so
+	# the count went by who stood out of the room's hearing. It was 47 with a payday man still out in the
+	# street after an earlier test's shot, saying his to nobody, and 38 with him back at his table.)
+	var windows := {}
+	for e: Array in said:
+		windows[int((float(e[0]) - float(said[0][0])) / gap)] = true
+	check(windows.size() >= 5, "the table talks in most of an hour's ten-minute windows (%d of 6)" % windows.size())
+	check(said.size() >= 30, "and isn't mute over the hour (%d lines)" % said.size())
 	# Sat down: a greeting. Cleaned out: a word.
 	for kind: String in ["greet", "you_broke"]:
 		var before := said.size()
