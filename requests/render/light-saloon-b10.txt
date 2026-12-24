@@ -1,0 +1,4 @@
+# #2163: saloon B's bar room and upper hall after the critic's second round (the valley): the stage drop's dustier crimson, the plan's shots at their hours, for the before-and-after sheet's final frames.
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/saloon_b.json --rooms=bar_room,upper_hall --cost --shadows --out=$OUT/saloon_b --size=1280x720 --warm=30
+@post 2163
+@post 2163
