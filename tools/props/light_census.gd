@@ -121,13 +121,22 @@ func _run() -> void:
 func _room_at(rooms: Array, at: Vector3, grow: float) -> Dictionary:
 	var best := {}
 	var gap := INF
+	var out := INF
+	var size := INF
 	for r: Dictionary in rooms:
 		var rc: Array = r.rect
-		if at.x < float(rc[0]) - grow or at.x > float(rc[2]) + grow or at.z < float(rc[1]) - grow or at.z > float(rc[3]) + grow:
+		# How far outside its rect (a lamp on a wall stands in the wall's own thickness, within `grow` of two rooms):
+		# on the floor it's over, the room it's inside, else the nearest (saloon B's card room lamp was the dance hall's).
+		var off := maxf(maxf(maxf(float(rc[0]) - at.x, at.x - float(rc[2])), maxf(float(rc[1]) - at.z, at.z - float(rc[3]))), 0.0)
+		if off > grow:
 			continue
 		var up: float = at.y - float(r.floor)
-		if up > -0.2 and up < gap:
+		# (A room inside another's rect, the hotel's office in its lobby's corner: the smaller.)
+		var area := (float(rc[2]) - float(rc[0])) * (float(rc[3]) - float(rc[1]))
+		if up > -0.2 and (up < gap - 0.01 or (absf(up - gap) <= 0.01 and (off < out - 0.001 or (absf(off - out) <= 0.001 and area < size)))):
 			gap = up
+			out = off
+			size = area
 			best = r
 	return best
 
