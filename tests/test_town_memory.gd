@@ -849,6 +849,37 @@ func test_furniture_stairs_and_doors_stand_through_a_rest() -> void:
 	b.free()
 
 
+## The keeper gathers a resting building's pins a slice a tick and keeps only that building's
+## (`pins_some` with `only`, the glass among its nodes, then `pins_tail`): the same members of it as
+## the town's pins found at once (`pins_of`), which is what the pass asks about.
+func test_the_keepers_pins_are_the_buildings_own_of_the_towns() -> void:
+	var b := _building("saloon_b")
+	var far := _building("barber", "PinsBarber")
+	far.position = Vector3(60, 0, 0)
+	await physics_frames(20)
+	var all := StructureSleep.pins_of(b)
+	var want := {}
+	for m: Variant in all:
+		if m is Node and (m as Node).get_parent() == b:
+			want[m] = true
+	var nodes := StructureSleep.pin_nodes(get_tree())
+	var got := {}
+	var at := 0
+	var calls := 0
+	while at < nodes.size():
+		at = StructureSleep.pins_some(nodes, at, got, WorkBudget.new(0.0, 0), b)
+		calls += 1
+	StructureSleep.pins_tail(b, got)
+	print("  saloon B's pins: %d of the %d the town's nodes hold, gathered in %d slices of %d nodes" % [got.size(), all.size(), calls, nodes.size()])
+	check(want.size() > 20, "saloon B has members held by the node (%d)" % want.size())
+	check(calls > 4, "gathered in slices (%d)" % calls)
+	check_eq(got.size(), want.size(), "as many as the town's pins have of it")
+	check(want.keys().all(func(m: Variant) -> bool: return got.has(m)), "and the same ones")
+	check(got.keys().all(func(m: Variant) -> bool: return (m as Node).get_parent() == b), "none of another building's")
+	far.free()
+	b.free()
+
+
 # What a stick does to it: the members broken, in order, and the pieces that lie.
 func _stick(b: Structure, at: Vector3) -> Array:
 	Blast.detonate(_world, at, 0.2)

@@ -274,12 +274,15 @@ Two things kept a member a node that `MemberRows.can_sleep` would otherwise let 
 
 | Measured in turn | Fourth piece | Now |
 |---|---|---|
-| Today's valley, warmed peak | 3,800 MB | 3,794 MB (own count 3,257) |
-| Today's valley, no TownMemory | 3,901 MB | 3,900 MB (own count 3,323) |
-| Planned town (16 stand-ins), warmed peak | 4,390 MB | 4,383 MB (own count 3,782) |
+| Today's valley, warmed peak | 3,800 MB | 3,773 to 3,794 MB (own count 3,257) |
+| Today's valley, no TownMemory | 3,901 MB | 3,864 to 3,900 MB (own count 3,323) |
+| Planned town (16 stand-ins), warmed peak | 4,390 MB | 4,347 to 4,383 MB (own count 3,781) |
+| The run in: ticks over 1 ms | 4, worst 1.85 ms | 3, worst 1.83 ms |
 
-Six or seven MB: the connections were small, and the members they were on stay nodes for the
-furniture's other reason. The town is 287 MB over 4,096; the guards stay where they were.
+Two runs of each; they read 20 to 36 MB apart, and Godot's own count is the same as before to the
+MB. So nothing measurable here: the connections were small, and the members they were on stay nodes
+for the furniture's other reason. What this piece gives is that a building which has burnt can rest
+again. The guards stay where they were.
 
 ## Part 2, sixth piece (#2209): the fire reads a resting building's rows
 
@@ -324,17 +327,34 @@ whole, and reading them makes no member.
   order of a walk of the whole building. The twin run (the same lamp, the saloon whole) ends with the
   same boards alight and charred.
 
+**The keeper's ticks over 1 ms, found and cut.** The run in still had two or three ticks over 1 ms,
+none of them making members. Timed stage by stage, they were four things done at once:
+
+| What | Was | Now |
+|---|---|---|
+| A resting pass's pins: every glass in the valley asked what it stands on | 1.4 to 2.1 ms | among the sliced nodes (`pins_some`) |
+| The town's pins let go at the pass's end (1,332 of them) | 1.2 ms | only the building's own are kept (477 for saloon B) |
+| A building's cells put in order by how near, each 3 m you walk | 1.0 to 1.3 ms (the hotel) | their middles read from one packed list: under 0.2 ms |
+| A cell's 32 members looked at and its body made in one call | 0.75 to 1.1 ms | the making is a call of its own |
+
+A test holds the pins: gathered in slices for one building, they are the town's pins of that
+building, the same members (`test_the_keepers_pins_are_the_buildings_own_of_the_towns`).
+
 | Measured in turn | Fifth piece | Now |
 |---|---|---|
-| Today's valley, warmed peak | 3,794 MB (own count 3,257) | 3,772 MB (own count 3,258) |
-| after the run in | 3,808 MB | 3,790 MB |
-| Today's valley, no TownMemory | 3,900 MB | 3,883 MB (own count 3,324) |
-| Planned town (16 stand-ins), warmed peak | 4,383 MB (own count 3,782) | 4,359 MB (own count 3,782) |
-| The run in: ticks over 1 ms | see below | 2 of 3,600, worst 1.91 ms |
-| every member made on a tick | | 0.40 ms at worst, none over 1 ms |
+| Today's valley, warmed peak | 3,773 MB (own count 3,257) | 3,770 MB (own count 3,258) |
+| after the run in | 3,782 MB | 3,784 MB |
+| Today's valley, no TownMemory | 3,864 MB | 3,869 MB (own count 3,324) |
+| Planned town (16 stand-ins), warmed peak | 4,347 MB (own count 3,781) | 4,346 MB (own count 3,783) |
+| The run in: ticks over 1 ms | 3 of 3,600, worst 1.83 ms | none, worst 0.79 ms |
+| every member made on a tick | 1.34 ms at worst, 1 over | 0.61 ms at worst, none over |
+| Members still at rest within 10 m of you, at most | 29 | 0 |
 
-Godot's own count didn't move, so the 17 to 24 MB the peaks read lower is the allocator's, not this
-piece's: nothing burns in these runs. What this piece saves is in a fire: the town no longer made
-whole, with a slot a member, by the first lamp. The two ticks over 1 ms are both TownMemory putting
-a building back to rest behind you (1.91 ms at worst); making members, whoever asked, never passed
-0.40 ms.
+Memory didn't move: nothing burns in these runs, and what this piece saves is in a fire (the town
+no longer made whole, a slot a member, by the first lamp). The run into town now has no tick over
+1 ms. A building left behind takes about half as long again to go back to rest (a cell every three
+ticks, not two); the planned town's stand-ins settled in 1,775 ticks, from about 1,000.
+
+The town is 250 MB over 4,096 (4,346), which is about eight of the sixteen planned buildings
+fitting; the guards stay where they were (`town_peak_held_mb` 4,420: the reads are 4,346 to 4,390
+from run to run).
