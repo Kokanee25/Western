@@ -81,8 +81,10 @@ func _beat_a_man(not_him: StringName) -> StringName:
 		_jab(m)
 		check(vf.news.records.slice(n).any(func(r: Dictionary) -> bool: return r.get("beaten", false) and r.whom == pid), "one after he's quit is a beating")
 		# He's backed out of it and the fight's over; a man hit again is in a new one, but he'd quit all the same.
-		f.state = &"done"
-		player.brawl._step_foes(0.0)
+		f.state = &"backing"
+		f._backed = 99.0  # (as long as he backs off for: the next step ends it)
+		player.brawl._step_foes(1.0 / 60.0)
+		check(not player.brawl.foes.has(m.get_instance_id()), "his fight's over (%s, limp %s)" % [f.state, m.limp])
 		player.brawl._t += 1.3
 		check(player.brawl.had_quit(player.brawl.engage(m)), "hit again just after he's done, he'd quit")
 		player.brawl.foes[m.get_instance_id()].swing_t = 0.0
