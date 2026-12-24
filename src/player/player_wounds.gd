@@ -85,6 +85,10 @@ var down_cause := ""
 ## The words of every hit line said since the doctor last saw you (#2057: his card names only what these named).
 var hit_said: PackedStringArray = []
 var _pain_near_told := false
+## Put down by fists (TryBrawl, #2231): how you come round instead of at the doctor's, taken once: {at (Vector3, INF:
+## where you lie), where ("on the floor where you fell"), hours, hours_words ("half an hour"), lines [..., what it cost]}.
+## Killed, or carrying a wound the doctor hasn't seen, you're still taken to him, with its `lines` on his card.
+var floor_wake := {}
 ## Down (or dead), you stay down: no coming round (the gunfight lab, once its played fight is over,
 ## so its record, `read all` and what happens next agree: #595's "dead, then up again").
 var stays_down := false
@@ -110,8 +114,14 @@ var _hint: Label
 var _hint_time := 0.0
 var _heard_clarity := 0.0
 var _heard_ex := ""
+## Seconds it's been up, and the least it's to be (`floor_s`) before another talk takes its place.
+var _heard_up := 0.0
+var _heard_floor := 0.0
 ## The last overheard subtitle: [who, the words as shown, clarity] (the tests, the bridge).
 var last_heard: Array = []
+## The overheard line's foot (px from the screen's), and a spoken row's height: `_place_heard`.
+const HEARD_BOTTOM := -64.0
+const HEARD_ROW := 24.0
 var _held := 0.0
 var _day_cycle: Node
 ## What a blast does to you that isn't a wound (#596 step 2; BlastTuning's "On you"), each by the
@@ -210,8 +220,8 @@ func _ready() -> void:
 	_heard.anchor_right = 0.9
 	_heard.anchor_top = 1.0
 	_heard.anchor_bottom = 1.0
-	_heard.offset_top = -112.0
-	_heard.offset_bottom = -64.0
+	_heard.offset_top = HEARD_BOTTOM - 48.0
+	_heard.offset_bottom = HEARD_BOTTOM
 	_heard.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_heard.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_heard.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -261,6 +271,8 @@ func _on_spoke(speaker: Node, text: String) -> void:
 	# off: his lines in town were never shown).
 	var at := FolkDayBook._body_at(speaker as HumanBody) if speaker is HumanBody else (speaker as Node3D).global_position if speaker is Node3D else Vector3.INF
 	if at != Vector3.INF and at.distance_to(player.global_position) < (70.0 if _gives_up(speaker) else 45.0):
+		if Speech.passing and not _gives_up(speaker) and not _reads(speaker, at):
+			return
 		var who := _name_of(speaker) if speaker is HumanBody else "Someone"
 		# Up as long as he takes to say it (his mouth, FaceSpeech), and a moment more. A man giving up is
 		# kept up over the fight's barks (#1953: "I quit! Don't shoot!" went under three shouts and he
@@ -270,10 +282,50 @@ func _on_spoke(speaker: Node, text: String) -> void:
 		_talk_keep_s = INF
 
 
+## How far the town's talk is read, and its shouts (m); what a wall between leaves of it (#2230: the card table's
+## talk was printed on the screen at the jail and the hotel, 25 to 45 m off and indoors).
+const TALK_M := 16.0
+const SHOUT_M := 45.0
+const WALL_SHARE := 0.35
+## Talk that isn't yours (nobody said it to you, and he's not at your elbow, `NEAR_M`) is shown only with fewer rows
+## than this up, and waits for none: three to five lines at once were up for under a second each (#2230).
+const TALK_ROWS := 2
+const NEAR_M := 2.2
+
+
+## Is the line in the air (Speech's) one to print: heard from here, and yours or with room for it? A scene's always.
+func _reads(speaker: Node, at: Vector3) -> bool:
+	var tier := Speech.passing_tier
+	if tier == Speech.Tier.SCENE:
+		return true
+	var ear := player.camera.global_position if player.camera != null else player.global_position + Vector3.UP * 1.6
+	var d := at.distance_to(player.global_position)
+	var far := SHOUT_M if tier == Speech.Tier.VIOLENCE else TALK_M
+	if d > far * WALL_SHARE:
+		if d > far:
+			return false
+		# (The ray only on the physics frame, where the folk's lines go out; else as if nothing's between.)
+		if Engine.is_in_physics_frame() and not Sight.clear(player, ear, at + Vector3.UP * 1.6):
+			return false
+	if tier >= Speech.Tier.PLAYER or d <= NEAR_M or Speech.passing_to == player \
+			or Speech.passing_key.begins_with("card.") and player.seat != null and player.seat.seated():
+		return true
+	return _lines.size() + _waiting.size() + (1 if _heard_time > 0.0 else 0) < TALK_ROWS
+
+
 ## He's given himself up and isn't taken yet (his words then matter more than the fight's).
 static func _gives_up(speaker: Node) -> bool:
 	var b := speaker.get_node_or_null(^"Brain") as OutlawBrain if speaker is HumanBody else null
 	return b != null and b.mood == OutlawBrain.Mood.SURRENDERED and b.arrested_by == null
+
+
+## The overheard line sits above the spoken ones, however many rows those take (#2206: its place was fixed
+## where their second row comes, and with three people talking at once on a payday night the two were
+## printed one over the other).
+func _place_heard() -> void:
+	var rows := maxf(_message.size.y - HEARD_ROW, 0.0) if _message.text != "" else 0.0
+	_heard.offset_bottom = HEARD_BOTTOM - rows
+	_heard.offset_top = HEARD_BOTTOM - 48.0 - rows
 
 
 ## Two men talking near you (Overheard): the words as clearly as you hear them (`info.clarity`: whole
@@ -283,16 +335,22 @@ func _on_overheard(speaker: Node, text: String, info: Dictionary) -> void:
 	if c < float(Overheard.DIALS.min_clarity):
 		return
 	var ex := String(info.get("exchange", ""))
-	if _heard_time > 0.0 and ex != _heard_ex and c < _heard_clarity:
-		return  # the nearer talk stays up
+	if _heard_time > 0.0 and ex != _heard_ex and (c < _heard_clarity or _heard_up < _heard_floor):
+		return  # the nearer talk stays up, and any till it could be read (#2230)
+	if _heard_time <= 0.0 and _lines.size() >= TALK_ROWS:
+		return  # (the screen's full of talk: heard, not printed)
 	var full := float(Overheard.DIALS.full_at)
 	var shown := Overheard.garbled(text, c, full, hash(text))
+	if shown.replace("…", "").strip_edges() == "":
+		return  # (not a word of it made out: a murmur, and nothing to read, #2230)
 	var who := String((speaker as HumanBody).person_id).capitalize() if speaker is HumanBody and c >= 0.5 else "Someone"
 	_heard.text = "%s: \"%s\"" % [who, shown]
 	_heard.modulate.a = lerpf(0.4, 0.92, clampf(c / full, 0.0, 1.0))
 	_heard_time = FaceSpeech.subtitle_seconds(text)
 	_heard_clarity = c
 	_heard_ex = ex
+	_heard_up = 0.0
+	_heard_floor = floor_s(shown)
 	last_heard = [String(speaker.get("person_id")) if speaker.get("person_id") != null else "", shown, c]
 
 
@@ -1112,8 +1170,10 @@ func _tell_gun() -> void:
 	var why := w.why_not_usable() if w.armed else ""
 	if why == "" and w.armed and player.input_enabled:
 		# A reload or a shot that does nothing: out of cartridges, the gun put away (#607).
+		# (Your fists up, `fire` is a punch: nothing about the gun, #2206.)
+		var fists: bool = player.brawl != null and player.brawl.hands_up()
 		for a: StringName in [&"reload", &"fire"]:
-			if InputMap.has_action(a) and Input.is_action_just_pressed(a):
+			if InputMap.has_action(a) and Input.is_action_just_pressed(a) and not (fists and a == &"fire"):
 				var not_now := w.why_not(a)
 				if not_now != "" and (not_now != _gun_why or now - _gun_told > 1.0):
 					_gun_why = not_now
@@ -1291,11 +1351,16 @@ func _law_cue(delta: float) -> void:
 		else:
 			say(BIND_LINE % _name_of(h), 4.0, false, true)
 		return
-	if Cues.told("law"):
+	if Cues.told("law") and Cues.told("word"):
 		return
 	for n: Node in get_tree().get_nodes_in_group(&"shout_takers"):
 		var vf := n as ValleyFolk
 		if vf == null or vf.law == null:
+			continue
+		if not Cues.told("word") and vf.happen != null and vf.happen.trouble.could_part(player):
+			Cues.tell(player, "word", "text", _day_cycle as DayCycle)
+			return
+		if Cues.told("law"):
 			continue
 		if (vf.drunk != null and vf.drunk.shout_for(player) == &"lead") or vf.law.drunk_in_front(player) != null:
 			Cues.tell(player, "law", "drunk", _day_cycle as DayCycle)
@@ -1481,9 +1546,11 @@ func _physics_step(delta: float) -> void:
 			_hint.text = ""
 	if _heard_time > 0.0:
 		_heard_time -= delta
+		_heard_up += delta
 		if _heard_time <= 0.0:
 			_heard.text = ""
 			_heard_clarity = 0.0
+	_place_heard()
 
 
 ## You leave a trail: drops of your blood on the ground where you go.
@@ -1560,6 +1627,9 @@ func _limb_top(seg: StringName) -> StringName:
 ## the hours.
 func _come_round() -> void:
 	knocked_out.emit()
+	if not floor_wake.is_empty() and physiology.alive and not needs_doctor():
+		_come_round_on_the_floor()
+		return
 	_woke_t = _throb_t
 	_hit_line = ""
 	# Whoever hit you last may be long freed: read the meta untyped and check it's still there.
@@ -1616,7 +1686,36 @@ func _come_round() -> void:
 		lines.append(left)
 	if left != "" or says != DOCTOR_DAY:
 		lines.append(says)
+	lines.append_array(floor_wake.get("lines", []))
+	floor_wake = {}
 	say("\n".join(lines), 10.0, true)
+
+
+## Put down by fists and nothing worse (`floor_wake`): you come round where you lie, or where they put you, a
+## while on, your head your own again; nobody's bandaged you.
+func _come_round_on_the_floor() -> void:
+	var f := floor_wake
+	floor_wake = {}
+	_woke_t = _throb_t
+	_hit_line = ""
+	physiology.concussion = 0.0
+	out_cold = 0.0
+	if player.has_meta(&"last_hit_by"):
+		player.remove_meta(&"last_hit_by")
+	var at: Vector3 = f.get("at", Vector3.INF)
+	if at != Vector3.INF:
+		player.global_position = player.clear_spot_near(at)
+	player.velocity = Vector3.ZERO
+	var hours := float(f.get("hours", 0.5))
+	var clock := ""
+	var day := get_tree().get_first_node_in_group(&"day_cycle")
+	if day != null:
+		day.pass_hours(hours)
+		clock = " It's %s." % day.get_clock_text()
+	Events.hours_passed.emit(hours, &"out_cold")
+	var lines: PackedStringArray = ["You come round %s, %s on.%s" % [f.get("where", "where you fell"), f.get("hours_words", "a while"), clock]]
+	lines.append_array(f.get("lines", []))
+	say("\n".join(lines), 8.0, true)
 
 
 ## The broken bones a doctor's seen to on the ride in (`doctor_sees_you`).

@@ -12,9 +12,14 @@ const ONS := ["pass", "chat", "chat.reply", "knock", "knock.wait", "react.shot_f
 	"happen.debt.0", "happen.debt.1", "happen.debt.2", "happen.grudge.0", "happen.grudge.1", "happen.grudge.2", "happen.spill.0", "happen.spill.1", "happen.spill.2", "happen.walk", "happen.shove", "happen.settled", "happen.cowed", "happen.theft.cry.mine", "happen.theft.cry", "happen.theft.missed", "happen.theft.tell.mine", "happen.theft.tell", "happen.theft.tell.nobody.mine", "happen.theft.tell.nobody", "happen.theft.caught", "happen.theft.let_go",
 	# Pestering, the fist fight and the quick word's answers (#2038), TownTrouble's.
 	"happen.pester.0", "happen.pester.1", "happen.pester.2", "happen.pester.her.0", "happen.pester.her.1", "happen.pester.her.2", "happen.pester.her.moves", "happen.pester.her.off", "happen.pester.her.thanks", "happen.pester.barkeep", "happen.pester.room", "happen.pester.off", "happen.pester.shove", "happen.fight.0", "happen.fight.1", "happen.fight.crowd", "happen.fight.down", "happen.word.backs_off", "happen.word.mouths_goes", "happen.word.mouths_stays", "happen.word.escalates.shove", "happen.word.escalates.swing", "happen.word.escalates.gun",
+	# Asked (#2206): a woman pestered asks the deputy; a man who won't go (`stay`).
+	"happen.pester.her.ask", "happen.stay.0", "happen.stay.1", "happen.stay.man", "happen.stay.man.goes", "happen.stay.ask",
+	"happen.stay.agreed", "happen.stay.refused", "happen.stay.out", "happen.stay.thanks",
 	# Pushing by (#1939, PlayerGiveWay): the man nudged aside grumbles; again and again, it's rude.
-	"give_way.nudge", "give_way.rude"]
-const KNOWN := ["on", "once", "regard", "view", "fact", "day", "hour", "spot", "at", "whom", "who_you", "shaken", "indoors", "opinion", "you", "sober", "law"]
+	"give_way.nudge", "give_way.rude",
+	# Put on the floor by fists (#2231): the room's word as he comes in the next day.
+	"room.beaten"]
+const KNOWN := ["on", "once", "regard", "view", "fact", "day", "hour", "spot", "at", "whom", "who_you", "shaken", "indoors", "opinion", "you", "sober", "law", "laid_out", "laid_you_out", "saw"]
 const FACTS := ["news.", "nolaw.", "sheriff.", "nojustice.", "kett.", "day1."]
 
 var world: Node3D
@@ -54,7 +59,7 @@ func test_every_picked_line_has_an_if_the_picker_knows() -> void:
 		if c.is_empty():
 			continue
 		n += 1
-		check(String(c.get("on", "")) in ONS, "%s: a moment that asks for it (%s)" % [id, c.get("on")])
+		check(String(c.get("on", "")) in ONS or (String(c.get("on", "")).begins_with("silence.") and (_data().silences.kinds as Dictionary).has(String(c.on).trim_prefix("silence."))), "%s: a moment that asks for it (%s)" % [id, c.get("on")])
 		for k: String in c:
 			check(k in KNOWN, "%s: a condition the picker knows (%s)" % [id, k])
 		for f: String in (c.get("fact", {}) as Dictionary):
@@ -80,6 +85,47 @@ func test_the_most_specific_line_wins() -> void:
 	# A woman's pool first: her own line over the shared one.
 	var w := _ctx("w", {"pools": ["townswoman"], "view": "shot_a_man"})
 	check(TownBarks.fitting("pass", w)[0] == "harlan.shot.woman", "the woman's own (%s)" % [TownBarks.fitting("pass", w)])
+
+
+## The nine who come in on a payday (#2206): each turns to you with words of his own, his name the
+## first time, the badge once, and never on another night or out of the saloon.
+func test_the_payday_men_turn_to_you_with_their_own() -> void:
+	var pools: Dictionary = _data().barks.pools
+	for pid: String in ["shift_boss", "hardware", "wagonwright", "swede", "night_miner", "section_hand", "gallegos_son", "joiner", "bank_clerk"]:
+		check((pools.get(pid, []) as Array).has(pid), "%s has a pool of his own" % pid)
+		var c := _ctx(pid, {"pools": pools.get(pid, []), "hour": 21.0, "day_kind": "payday", "spot": "drink", "at": ["saloon"], "indoors": true})
+		var plain := TownBarks.fitting("heard.you", c)
+		check(not plain.is_empty() and plain[0] == "heard.you.%s.meet" % pid, "%s gives his name first (%s)" % [pid, plain.slice(0, 2)])
+		check(not plain.has("heard.you.%s.deputy" % pid), "%s says nothing of a badge you don't wear" % pid)
+		StoryState.set_fact("nolaw.deputy", true)
+		var law := TownBarks.fitting("heard.you", c)
+		check(not law.is_empty() and law[0] == "heard.you.%s.deputy" % pid, "%s: the badge first, once you wear it (%s)" % [pid, law.slice(0, 2)])
+		StoryState.clear()
+		var own := func(ids: Array) -> Array: return ids.filter(func(id: String) -> bool: return id.begins_with("heard.you.%s." % pid))
+		c["day_kind"] = "ordinary"
+		check((own.call(TownBarks.fitting("heard.you", c)) as Array).is_empty(), "%s: not on an ordinary night" % pid)
+		c["day_kind"] = "payday"
+		c["at"] = []
+		check((own.call(TownBarks.fitting("heard.you", c)) as Array).is_empty(), "%s: not out of the saloon" % pid)
+
+
+## The people's own passing lines from their cards (#1438, #2206) are said where they're true: the
+## undertaker's own box at his shop, the landlady's carpet at the hotel, the store's book in the store.
+func test_card_lines_are_said_where_they_are_true() -> void:
+	var pools: Dictionary = _data().barks.pools
+	var rows := {"undertaker.card.mine": ["undertaker", "undertaker"], "landlady.card.carpet": ["landlady", "hotel"],
+			"livery.card.oats": ["liveryman", "livery"], "store.card.book": ["storekeeper", "store"],
+			"store_wife.card.cash": ["store_wife", "store"], "smith.card.cherry": ["smith", "smith_door"]}
+	for id: String in rows:
+		var pid: String = rows[id][0]
+		var c := _ctx(pid, {"pools": pools.get(pid, ["townsman"]), "spot": "work", "at": [rows[id][1]]})
+		check(TownBarks.fitting("pass", c).has(id), "%s fits %s at %s" % [id, pid, rows[id][1]])
+		c["at"] = ["saloon"]
+		check(not TownBarks.fitting("pass", c).has(id), "%s isn't said in the saloon" % id)
+		check(not TownBarks.fitting("pass", _ctx("x", {"spot": "work", "at": [rows[id][1]]})).has(id), "%s is nobody else's" % id)
+	# Mr. Peck's lots are his alone, anywhere.
+	check(TownBarks.fitting("pass", _ctx("townsman", {"pools": pools.get("townsman", [])})).has("peck.card.lots"), "Peck talks of his lots")
+	check(not TownBarks.fitting("pass", _ctx("x")).has("peck.card.lots"), "and no other townsman does")
 
 
 func test_nobody_says_news_he_does_not_hold() -> void:

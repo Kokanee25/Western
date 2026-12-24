@@ -17,7 +17,10 @@ extends RefCounted
 ## - **The doctor comes:** told, a beat for his bag (`BAG_BEAT`), out of his door (`left_frame`:
 ##   the brief's runner row measures from the shot to here), at a fast walk (`DOC_WALK`) with his
 ##   bag (the prop lab's `doctors_bag` model, #823, carried as drawn; set down beside him), to the man
-##   down; he tends him (`tend`) for `TEND_FOR`, then goes back to his day.
+##   down; he tends him (`tend`) for `TEND_FOR` (a man sitting up again, `LOOK_OVER`), sends him home, and goes
+##   back to his day. Gets him home (#2230): on his feet if he can stand, else moved there once nobody sees it.
+## - **He comes round** (#2230, `came_round`): a man knocked cold wakes, gets up and sits where he is till the
+##   doctor's seen him (`WAIT_DOC` if he's sent for, else `SIT_FOR`); then he's off home for the rest of that day.
 ##
 ## ValleyFolk owns one (`folk.fetch`) and hands it to every man it brings (`CivilianBrain.fetch`);
 ## a lab or test can make one with a `doctor` man and no folk. Nothing here runs per frame but the
@@ -37,6 +40,13 @@ const BAG_BEAT := 2.0
 const DOC_WALK := 1.9
 ## He tends the man down this long (s), then back to his day.
 const TEND_FOR := 240.0
+## A man sitting up, looked over this long; knocked cold, he sits this long for a doctor nobody's gone for, and this
+## long at most for one who's been sent for (s).
+const LOOK_OVER := 14.0
+const SIT_FOR := 15.0
+const WAIT_DOC := 150.0
+## A man who can't be got to his feet is carried home once you're this far off and can't see it (m).
+const CARRY_UNSEEN := 12.0
 ## Arrived: this near the door or the man he's after (m).
 const ARRIVE := 2.2
 ## Harlan seen by anyone within this many hours of the clock (SHAKEN_SECONDS a clock hour with none).
@@ -71,6 +81,10 @@ var harlan_at := Vector3.INF
 var harlan_when := -INF
 ## What happened, in order (the bridge's `events`-like trail, the tests'): [frame, what, who].
 var trail: Array = []
+
+## Men come round from a knock, sat where they are: instance id -> {man, t}. And sent home: id -> the town day.
+var sitting := {}
+var home := {}
 
 var _look := 0.0
 var _clock_s := 0.0
@@ -151,14 +165,17 @@ static func hurt(down: HumanBody) -> bool:
 func claim(down: HumanBody, brain: CivilianBrain) -> bool:
 	if down == null or brain == null:
 		return false
+	# The barkeep has you to deal with first (#2230: he ran for the doctor himself, and nobody ever told you out).
+	if folk != null and folk.manners != null and folk.manners.answers_first(brain.body.person_id):
+		return false
 	var key := down.get_instance_id()
 	var e: Dictionary = events.get(key, {})
 	if not e.is_empty() and e.runner != null and is_instance_valid(e.runner) and e.runner != brain:
 		return false
 	var my_duty := float(brain.dials.get("duty", 0.5))
 	for other: CivilianBrain in _brains(brain):
-		if other == brain or other.reaction == null or not other.reaction.saw_down(down):
-			continue
+		if other == brain or other.reaction == null or not other.reaction.saw_down(down) or other.held:
+			continue  # (held: a scene has him, or he's putting you out: nobody waits for him to go)
 		var r := other.reaction
 		if is_doctor(other.body) and r.stage != Reaction.Stage.NONE:
 			return false  # he saw it: he's coming himself
@@ -229,6 +246,9 @@ func step(delta: float) -> void:
 	if _look <= 0.0:
 		_look = LOOK_EVERY
 		_look_for_harlan()
+		_keep_home()
+	for k: int in sitting.keys():
+		_sit_step(k, delta)
 	for c: Dictionary in calls.duplicate():
 		_call_step(c, delta)
 
@@ -349,10 +369,118 @@ func _call_step(c: Dictionary, delta: float) -> void:
 					c.t = 0.0
 					_set_down(c.bag, man)
 					_note("doctor tends", man.person_id)
+					if brain != null and down != null and down.physiology.alive:
+						_doctor_says(brain, "doctor.tend.up" if down.physiology.is_conscious() else "doctor.tend.out", down)
 			elif not there:
 				_carry(c.bag, man)  # a fright moved him: picked up again
-			elif c.t >= TEND_FOR or down == null:
+			elif down == null or not down.physiology.alive:
 				_end_call(c)
+			elif c.t >= (LOOK_OVER if sitting.has(down.get_instance_id()) else TEND_FOR):
+				if _get_home(down, brain):
+					_end_call(c)
+
+
+# --- Coming round, and home (#2230) --------------------------------------------------------------------------
+
+## A man knocked cold is on his feet again: he sits down where he is till he's seen to (`_sit_step`). False if he
+## isn't the town's to keep (a scene's man, a lab's, one in irons).
+func came_round(man: HumanBody) -> bool:
+	if folk == null or man == null or folk.folk_man(man.person_id) != man or folk._person(man.person_id).has("act") \
+			or not folk.state.get(man.person_id) in [&"in", &"coming", &"going", &"called"] or is_doctor(man) \
+			or folk.law != null and folk.law._led.has(man.person_id):
+		return false
+	var brain := man.get_node_or_null(^"Brain") as CivilianBrain
+	if brain == null:
+		return false
+	brain.reaction.forget()
+	folk.state[man.person_id] = &"called"
+	brain.chores = []
+	brain.chore = null
+	brain.go_to(man.global_position)
+	brain.rest_pose = &"sit_ground"
+	sitting[man.get_instance_id()] = {"man": man, "t": 0.0}
+	_note("comes round", man.person_id)
+	return true
+
+
+func _sit_step(k: int, delta: float) -> void:
+	var s: Dictionary = sitting[k]
+	var man: HumanBody = s.man if is_instance_valid(s.man) else null
+	if man == null or not man.physiology.alive or folk.state.get(man.person_id) != &"called":
+		sitting.erase(k)  # (gone, or another's: an act's, the law's)
+		return
+	if man.limp or man.rising:
+		sitting.erase(k)  # (put down again: he comes round again)
+		return
+	s.t += delta
+	var sent: bool = events.has(k) and String(events[k].to) != "harlan"
+	for c: Dictionary in calls:
+		if c.down == man:
+			sent = true
+			if c.stage in [&"tend", &"door", &"in"]:
+				return  # the doctor has him
+	if s.t >= (WAIT_DOC if sent else SIT_FOR):
+		send_home(man)
+
+
+## The doctor's done with him: sat up or able to stand, he's sent home; else carried there, when nobody sees. True
+## once he's off.
+func _get_home(down: HumanBody, doc: CivilianBrain) -> bool:
+	if folk == null or folk.folk_man(down.person_id) != down or folk._person(down.person_id).has("act"):
+		return true
+	if down.rising:
+		return false
+	if down.limp and down.physiology.can_stand():
+		down.get_up()  # a hand up (`came_round` has him sit, if he was out cold)
+		return false
+	if not down.limp:
+		if doc != null:
+			_doctor_says(doc, "doctor.tend.home", down)
+		send_home(down)
+		return true
+	var you := _player()
+	var at := ValleyFolk._body_at(down)
+	if down.dragged_by != null or folk.seen_man_at(at) or you != null and you.global_position.distance_to(at) < CARRY_UNSEEN:
+		return false
+	send_home(down)
+	return true
+
+
+## Home for the rest of the town's day: he walks (or, down, he's there), and his day waits (`_keep_home`).
+func send_home(man: HumanBody) -> void:
+	var id := man.person_id
+	sitting.erase(man.get_instance_id())
+	events.erase(man.get_instance_id())
+	home[id] = folk.town_day()
+	var brain := man.get_node_or_null(^"Brain") as CivilianBrain
+	if brain != null:
+		brain.rest_pose = &"stand"
+	folk.state[id] = &"in"
+	_keep_home()
+	var place := FolkRoster.home_of(folk._person(id))
+	folk._going_to[id] = [place, folk.roster._doing_at(folk._person(id), place)]
+	folk._send_off(id, not man.limp)
+	_note("goes home", id)
+
+
+## Men sent home stay there till the town's day turns: whatever their day says next, it waits.
+func _keep_home() -> void:
+	if folk == null:
+		return
+	for id: StringName in home.keys():
+		if int(home[id]) != folk.town_day():
+			home.erase(id)
+			folk.kept_out.erase(id)
+			continue
+		var b := folk.block_now(folk._person(id), folk.hour())
+		if not b.is_empty():
+			folk.kept_out[id] = ValleyFolk.block_key(b)
+
+
+func _doctor_says(brain: CivilianBrain, id: String, to: HumanBody) -> void:
+	var line := TownScript.pick([id], TownScript.seed_of(String(to.person_id), id))
+	if line != "" and folk != null:
+		folk.say_soon(brain.body, line, {"tier": Speech.Tier.VIOLENCE, "key": id, "to": to})
 
 
 func _end_call(c: Dictionary) -> void:

@@ -42,6 +42,12 @@ a person sees. Use both to choose what's next.
       Sean in ranking.json) shuffled under letters, the same prompt; --check fails unless the
       agent's cheap.md ranks them as Sean did; --numbers checks the measures alone (no agent)
 
+  python3 tools/critic.py bible IMAGE [IMAGE...] [--before=DIR]
+      the look bible's measures (#2132, docs/briefs/cinematography.md section 5), no agent: per image the
+      luma's 5th and 50th percentiles, real darkness (L* < 10), clipped highlights (any channel over 0.98), the
+      darks' hue (a* and b* of the darkest fifth: umber is +a +b, grey near 0), and the pool ratio (the
+      brightest 2% over the median); with --before, the same-named image in DIR beside each
+
 ROUND is a judge round folder, e.g. docs/screenshots/judge/2026-10-04_r1. The critic's files
 stay in the round (every round is kept).
 """
@@ -677,6 +683,38 @@ def top(round_dir):
         print(re.sub(r"\s*Crop: `[^`]*`", "", line))
 
 
+def bible_numbers(img):
+    """The look bible's measures (#2132): darks dark not grey, highlights not clipped, darks umber."""
+    jd, np, lab = _lab(img)
+    rgb = np.asarray(img.convert("RGB"), dtype=np.float64) / 255.0
+    L = lab[..., 0]
+    p5, p20, p50, p98 = np.percentile(L, [5, 20, 50, 98])
+    dark = L <= p20
+    return {"L5": float(p5), "L50": float(p50), "dark": float((L < 10.0).mean()),
+            "clip": float((rgb.max(axis=2) > 0.98).mean()),
+            "dark_a": float(lab[..., 1][dark].mean()), "dark_b": float(lab[..., 2][dark].mean()),
+            "pool": float(p98 / max(p50, 1.0))}
+
+
+def bible(images, before=None):
+    """Prints bible_numbers for each image (and its namesake in `before`) as a markdown table."""
+    from PIL import Image
+    cols = ("L5", "L50", "dark", "clip", "dark_a", "dark_b", "pool")
+    print("| image | " + " | ".join(cols) + " |")
+    print("|---|" + "---|" * len(cols))
+    for path in images:
+        rows = []
+        if before:
+            b = os.path.join(before, os.path.basename(path))
+            if os.path.exists(b):
+                rows.append(("before " + os.path.basename(path), b))
+        rows.append((os.path.basename(path), path))
+        for name, pth in rows:
+            n = bible_numbers(Image.open(pth))
+            print(f"| {name} | " + " | ".join(
+                f"{n[c]:.1%}" if c in ("dark", "clip") else f"{n[c]:.1f}" for c in cols) + " |")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -715,8 +753,13 @@ def main():
     cp.add_argument("--check", action="store_true")
     cp.add_argument("--numbers", action="store_true")
     cp.add_argument("--refs", default=None)
+    bb = sub.add_parser("bible")
+    bb.add_argument("images", nargs="+")
+    bb.add_argument("--before", default=None)
     args = ap.parse_args()
-    if args.cmd == "cheap":
+    if args.cmd == "bible":
+        bible(args.images, args.before)
+    elif args.cmd == "cheap":
         cheap(args.out, args.views, args.src, args.film, refs_dir=args.refs)
     elif args.cmd == "cheap-log":
         cheap_log(args.out, args.round, args.note)

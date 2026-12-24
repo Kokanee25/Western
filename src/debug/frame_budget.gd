@@ -23,7 +23,7 @@ extends Resource
 			&"player", &"town_life", &"valley_folk", &"blood", &"cloth", &"mop", &"faces", &"people_prep", &"people_pose_native", &"people_bands",
 			&"card_game", &"saloon_room", &"band", &"garment", &"glove_handoff", &"hostage_brain", &"men_sounds", &"weather_town"],
 	&"structures": [&"structures", &"voxels", &"ballistics", &"floor_marks", &"rubble_rest", &"spawn_queue", &"settle_queue",
-			&"shadow_set", &"kit_blast", &"kit_balance"],
+			&"shadow_set", &"kit_blast", &"kit_balance", &"town_memory"],
 	&"fire_effects": [&"fire", &"fire_look", &"smoke", &"dynamite", &"char_looks", &"weather", &"weather_sky"],
 }
 ## Timers taken inside another one (a system's own parts: the fire's tick and loads inside `fire`,
@@ -59,8 +59,19 @@ extends Resource
 ## What the suite holds a building to until the cuts reach `kb_per_member` (#1259's handover): the
 ## measured cost with a little headroom, so a change that adds memory a member fails the build.
 ## The dressed hotel 22.0 -> 17.0, built in a run of its own (#2121: the support graph packed, the wood scans' normals in BC5, the
-## furniture's resting nodes freed).
-@export var kb_per_member_held := 17.5
+## furniture's resting nodes freed). 17.0 -> 14.7 (#2209: a board in a batch of instances holds what its
+## mesh is made from, not the mesh; the box meshes' cache holds weakly).
+@export var kb_per_member_held := 15.2
+## A member at rest as a row (#2200: StructureSleep), a dressed building's every member counted, in KB of
+## Godot's static memory (its row, its cell's shape, and what its building keeps for it: its mesh, its
+## place in the batches and the graph). tests/test_member_memory.gd holds the hotel to it: 14.2 whole,
+## 9.4 to 9.8 at rest, measured in turn; 11.7 whole and 7.4 at rest once its boards' meshes went (#2209).
+@export var kb_per_resting_member_held := 8.2
+## The valley's warmed peak RSS with the planned town's sixteen more buildings stood in at about their
+## member counts (#2200; `tools/town_memory_run.gd -- --stand-ins --no-run --guard`, the nightly), in MB:
+## held to what's reached (4,688 after #2200, 4,949 with every building whole; 4,457 after #2209's first
+## piece), the step to `valley_peak_mb`.
+@export var town_peak_held_mb := 4530.0
 ## This workspace's core against Sean's (2.1 / 3.25 GHz): the bench scales its wall-clock numbers
 ## by this before comparing them with the budgets.
 @export var clock_scale := 0.65
@@ -68,15 +79,35 @@ extends Resource
 ## over fifteen calls, 2026-12-05).
 @export var probe_ref_us := 1120.0
 
-## Saloon B at night with 12 men more (perf_bench `--scene=night --townsfolk=12 --band=near --gate`, the
-## nightly's `saloon_b` leg): the most its rows may read, ms at Sean's core, by the least of the bench's
-## windows and this machine's speed (`machine_scale`). Not the budgets, and set for GitHub's runner, where the gate
-## runs. `else_engine` is "else" and `engine` together, what "else" was before #2159, so nothing of ours can hide
-## in the engine's row: it read 2.51-3.05 and 1.80-2.35 as #2145 left it, 2.28-3.07 and 1.36-2.11 after #2160 (three runs each,
-## 2026-12-22): 2.8 is the highest of those and a third. Before #2145 main cost 1.2x the people and 1.8x the "else". Another machine reads otherwise (#2145's container, probe 875 us: 4.9 and 4.0).
+## Saloon B at night with its crowd (perf_bench `--scene=night --gate`, the nightly's `saloon_b_people` leg):
+## the bench's night is a payday, and since #2206 the room's crowd is the town's own, 22 men with the nine who
+## come in, 19 to 21 of them near you: more than the 17 it had with 12 stand-ins on the street when the room
+## held 13, so the gate adds none. The most its rows may read, ms, by the least of the bench's windows, this
+## machine's speed (`gate_scale`: its rays probe against `rays_ref_us`) and the least of the nightly's two
+## runners (`tools/gate_verdict.py`). Not the budgets, and set for GitHub's runners, where the gate runs.
+## `else_engine` is "else" and `engine` together, what "else" was before #2159, so nothing of ours can hide in
+## the engine's row.
+## **How it reads (#2228, twenty runners on one commit, 2026-12-24):** people 2.23 to 3.23 on nineteen (mean
+## 2.80) and 3.83 on one whose neighbours were busy; else_engine 1.30 to 2.11, and 2.69 on that one. Scaled by
+## the script probe, as it was till then, the twenty read people 2.25 to 3.64: the fastest kind of runner read
+## 3.42 to 3.77 on four nights and runs and was over on three, the same room (the 3.77 was first put down to
+## three stand-ins, wrongly). Between runners of one kind a reading still moves by a sixth: the room's own
+## evening is not the same twice.
 @export var saloon_night_gate := {&"people": 3.6, &"else_engine": 2.8}
+## The rays probe (`probe_rays_us`, from the bench's spot in saloon B at night) that reads as 1.0: where the
+## twenty runners of 2026-12-24 (5,938 to 9,398 us, median 7,760) have the mean they had by the script probe
+## (people 2.80), so the gate's limits mean what they meant.
+@export var rays_ref_us := 7950.0
 
 static var _machine := 0.0
+
+
+## The gate's speed factor for this machine: how its rays probe (`rays_us`) stands to `rays_ref_us`, held to
+## a sensible range (a probe gone wrong moves no gate by more than half). 1.0 with no probe.
+func gate_scale(rays_us: float) -> float:
+	if rays_us <= 0.0 or rays_ref_us <= 0.0:
+		return 1.0
+	return clampf(rays_ref_us / rays_us, 0.6, 1.6)
 
 
 ## `clock_scale` for the machine this runs on (#1580, Sean's A: CI's shared runners are slower than
@@ -108,6 +139,28 @@ static func probe_us(runs := 100) -> float:
 				a.append(v)
 		if a.size() != 1000 or d.size() != 97:
 			push_error("FrameBudget: the probe went wrong")
+		best = minf(best, float(Time.get_ticks_usec() - t0))
+	return best
+
+
+## The gate's machine probe (#2228): `n` rays through `space` from `from`, round the compass and a little down
+## (the people's sight, cover and footing), the best of `runs`, us. The same scene from the same spot is the
+## same work on any machine, and it is the work a crowd's frame is made of: over twenty of GitHub's runners on
+## one commit (2026-12-24) the people row over this probe varied by 9% (the busy runner left out), over the
+## script probe (`probe_us`) by 16%, as much as with no probe at all: that one calls the newest Xeons 1.8x the
+## EPYCs, whose people rows were 1.2x apart. Probes of engine calls (the same as the script's) and of memory
+## (worse) were tried on the first ten and dropped.
+static func probe_rays_us(space: PhysicsDirectSpaceState3D, from: Vector3, n := 1500, runs := 8) -> float:
+	var best := INF
+	for run in runs:
+		var t0 := Time.get_ticks_usec()
+		var hits := 0
+		for i in n:
+			var a := TAU * float(i) / float(n) * 7.0
+			var to := from + Vector3(cos(a), -0.15 * float(i % 5), sin(a)) * 18.0
+			var q := PhysicsRayQueryParameters3D.create(from, to, Layers.WORLD)
+			if not space.intersect_ray(q).is_empty():
+				hits += 1
 		best = minf(best, float(Time.get_ticks_usec() - t0))
 	return best
 

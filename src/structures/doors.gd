@@ -47,6 +47,11 @@ static func find(tree: SceneTree) -> Doors:
 	return tree.get_first_node_in_group(&"doors") as Doors if tree else null
 
 
+## The leaves on the swing now (RoomLight's: a door's light follows its leaf, #2176).
+func moving() -> Array[DoorLeaf]:
+	return _moving
+
+
 static func config() -> Dictionary:
 	var f := FileAccess.open(CONFIG, FileAccess.READ)
 	if f == null:
@@ -92,7 +97,8 @@ func _exit_tree() -> void:
 ## Every leaf of `b` (a structure): its pieces grouped (a member `<x>/panel` with all `<x>/...`).
 static func leaves_of(b: Structure) -> Array[DoorLeaf]:
 	var out: Array[DoorLeaf] = []
-	for m: StructureMember in b.get_members():
+	# (Its nodes: a leaf's boards are never rows, #2200, so a building resting isn't made whole for this.)
+	for m: StructureMember in b.awake_members():
 		if not m.has_meta(&"hinge") or not m.has_meta(&"shut"):
 			continue
 		var more: Array[StructureMember] = []
@@ -104,7 +110,7 @@ static func leaves_of(b: Structure) -> Array[DoorLeaf]:
 					more.append(o)
 		elif sid.ends_with("/panel"):
 			var pre := sid.substr(0, sid.length() - 5)
-			for o: StructureMember in b.get_members():
+			for o: StructureMember in b.awake_members():
 				if o != m and String(o.member_id).begins_with(pre):
 					more.append(o)
 		var d := DoorLeaf.of(b, m, more)

@@ -25,7 +25,9 @@
     "heating": 1.4,
     "lit_from": 17,
     "lit_until": 7,
-    "glow": 0.7
+    "glow": 0.25,
+    "glow_range": 1.2,
+    "_glow_why": "#2132 (the look audit's blind critic: the hearth sand lit cream-white with no lamp over it, in saloon B and the barber's): a shut box stove shows its fire only at the door's draught, a faint red by the door; was 0.7 over 2.2 m, through the iron"
   },
   "members": [
     {

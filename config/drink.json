@@ -46,6 +46,7 @@
   "_bar": "The barkeep's side (BarService): he serves from his counter (his block's `do` `counter`) when you're within `serve_m` of him over the bar; a gun out in your hand and he won't (`gun`); he sets the glass `glass_off` m in from the bar's edge in front of you; an empty glass on the bar `collect_s` with nobody holding it he takes away (a full one he leaves); a glass broken on his floor: a word. Answers (DESIGN §2 pillar 6): a round bought, the room answers and it's news; you stood at the bar drinking with nobody within `alone_m` for `alone_s`, a man drinking alone gets a word (once a night); the deputy (StoryState nolaw.deputy) served or drinking, a word at once and it's news; drunk (`drunk_at`), a word from the barkeep and the room, regard, news.",
   "serve_m": 2.6,
   "glass_off": 0.16,
+  "glass_apart": 0.15,
   "collect_s": 20.0,
   "alone_m": 2.5,
   "alone_s": 45.0,

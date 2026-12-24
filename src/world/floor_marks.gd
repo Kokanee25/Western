@@ -99,7 +99,7 @@ func surface_at(at: Vector3, reach := 0.3) -> Dictionary:
 	# Right on the seam between two boards a ray meets a board's edge: a few mm off, the top.
 	for off: Vector3 in [Vector3.ZERO, Vector3(0.006, 0, 0.006), Vector3(-0.006, 0, -0.006)]:
 		var q := PhysicsRayQueryParameters3D.create(at + off + Vector3.UP * reach, at + off - Vector3.UP * reach, Layers.WORLD)
-		var hit := space.intersect_ray(q)
+		var hit := Structure.resolve(space.intersect_ray(q))
 		# (Through the gap between two boards a ray reaches what's under them: a few mm off, a board.)
 		if hit.is_empty() or not hit.collider is StructureMember or (hit.normal as Vector3).y < 0.8:
 			continue

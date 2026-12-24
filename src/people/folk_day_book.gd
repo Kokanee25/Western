@@ -79,12 +79,16 @@ func town_day() -> int:
 	return d - 1 if hour() < float((vf.data.get("calendar", {}) as Dictionary).get("starts_h", 5.0)) else d
 
 
-## The kind of day the town has (`calendar.kinds`, the first that holds; else ordinary).
+## The kind of day the town has (`calendar.kinds`, the first that holds; else ordinary): a kind by
+## its `date` (the story's calendar's, "1882-07-13"), its `weekday` (Calendar's: 0 Sunday .. 6
+## Saturday; day 1 is Saturday 24 June 1882, #1832), `every` days from `first`, and an `if`.
 func day_kind(d: int) -> StringName:
 	if d < 1:
 		return &"ordinary"  # before the game's first day (its first night set back past midnight)
 	for k: Dictionary in (vf.data.get("calendar", {}) as Dictionary).get("kinds", []):
-		if k.has("week_day") and posmod(d, 7) != int(k.week_day):
+		if k.has("date") and Calendar.iso(d) != String(k.date):
+			continue
+		if k.has("weekday") and Calendar.weekday(d) != int(k.weekday):
 			continue
 		if k.has("every") and posmod(d - int(k.get("first", 0)), int(k.every)) != 0:
 			continue
@@ -95,11 +99,33 @@ func day_kind(d: int) -> StringName:
 
 
 ## His blocks on a kind of day (every kind's, if his day is one list), in order of their hours.
+## A kind he has no list for runs the kind it's also (`ALSO`: Payday Night is a payday, the
+## Fourth's people keep an ordinary day where they've no holiday of their own), then ordinary.
 static func blocks_of(p: Dictionary, kind: StringName) -> Array:
 	var d: Variant = p.get("day", [])
 	if d is Dictionary:
-		d = (d as Dictionary).get(String(kind), (d as Dictionary).get("ordinary", []))
+		var k := String(kind)
+		while not (d as Dictionary).has(k) and ALSO.has(k):
+			k = String(ALSO[k])
+		d = (d as Dictionary).get(k, (d as Dictionary).get("ordinary", []))
 	return d
+
+
+## A day kind's fall-back (#1832): Payday Night is a payday (the miner's paid day, a payday's lines),
+## the Fourth an ordinary day for a man with no holiday of his own.
+const ALSO := {"payday_night": "payday", "fourth": "ordinary"}
+
+
+## Whether a day of kind `kind` counts as `want` too (a line's `day`: Payday Night is a payday).
+static func kind_is(kind: String, want: String) -> bool:
+	var k := kind
+	for _i in 4:
+		if k == want:
+			return true
+		if not ALSO.has(k):
+			return false
+		k = String(ALSO[k])
+	return false
 
 
 ## The block he's in at `h` (the town's kind of day now, unless `kind`): the last to start at or
@@ -294,6 +320,8 @@ func _step(delta: float) -> void:
 	# (as the clock running into it while you watched).
 	var jumped := is_nan(vf._last_hour) or since(h, vf._last_hour) > walk_h
 	_news_turn()
+	if vf.book:
+		vf.book.dark = vf.dark_hours()  # (the windows' lamps by today's real sunset and sunrise, #1832)
 	var kind := day_kind(town_day())
 	# One truth (#1095): the story has Earl at the undertaker's (a mission started past No Law's night
 	# sets it), so his day never brings him back to the cards.
@@ -1032,6 +1060,8 @@ func _talk_step() -> void:
 			continue
 		if vf.overheard and vf.overheard.busy(id):
 			continue  # mid-exchange with another man (#1293): he turns to you by its own rule, or not
+		if vf.room != null and vf.room.hushed(man.global_position):
+			continue  # (a fight in the room, #2206: nobody tells you the day's news through it)
 		# A bark reaches you from a stride or two further (`bark_m`, #1184: the day street's talk was thin);
 		# his set's lines and his news, from `near_m`.
 		var reach := float(talk.get("near_m", 4.0)) if pd.has("says") or rid != 0 else float(talk.get("bark_m", talk.get("near_m", 4.0)))
@@ -1282,13 +1312,26 @@ func bark_ctx(id: StringName, man: HumanBody) -> Dictionary:
 		at.append("store")
 	var brain := man.get_node_or_null(^"Brain") as CivilianBrain if man else null
 	var o := vf.regard.opinions(id) if vf.regard else {}
-	return {"pid": String(id), "pools": pools_of(id), "band": String(vf.regard.band_of(o)) if vf.regard else "",
+	var beaten := days_beaten(id)
+	return {"pid": String(id), "laid_out": beaten[0], "laid_you_out": beaten[1], "pools": pools_of(id), "band": String(vf.regard.band_of(o)) if vf.regard else "",
 			"view": String(vf.regard.view(id)) if vf.regard else "", "opinion": o, "hour": hour(),
 			"day_kind": String(day_kind(town_day())), "spot": String(b.get("do", "")), "at": at,
 			"shaken": brain != null and brain.reaction != null and brain.reaction.shaken(),
 			# A man shot or killed near him a little while since (#1529): no idle talk (TownBarks `grim`).
 			"grim": man != null and vf.news != null and vf.news.grim_near(man.global_position),
 			"indoors": hall != "" or b.has("in") or (vf.room != null and man != null and vf.room.inside(man.global_position))}
+
+
+## Town days since Harlan was last put on the floor by fists (#2231, TryBrawl's news), as `id` holds it: [days (0
+## today, -1: he knows of none), the same if it was he who did it].
+func days_beaten(id: StringName) -> Array:
+	if vf.news != null:
+		for i in range(vf.news.records.size() - 1, -1, -1):
+			var r: Dictionary = vf.news.records[i]
+			if r.whom == TownNews.HARLAN and String(r.get("happen", "")).begins_with("laid_out") and not vf.news.version_of(id, int(r.id)).is_empty():
+				var n := town_day() - int(r.day)
+				return [n, n if r.who == id else -1]
+	return [-1, -1]
 
 
 ## A moment of his asks for a bark (Reaction's stages: `react.<x>`): said on the physics frame if a

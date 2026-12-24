@@ -72,14 +72,16 @@ func bar_here() -> Node:
 
 
 ## A glass or bottle served to you (meta `served_to`), standing or knocked over, within `reach` and near the
-## middle of your view: the one E would pick up.
+## middle of your view: the one E would pick up. One with a drink in it before an empty; none he's still
+## pouring, nor an empty while he pours yours (#2230: a beer paid for, and E took up the empty whiskey glass, twice).
 func vessel_here() -> GlassProp:
 	if player == null or not player.is_inside_tree() or holding():
 		return null
 	var eye := player.camera.global_position
 	var fwd := -player.camera.global_basis.z
 	var best: GlassProp = null
-	var best_ang := _n("view_deg", 28.0)
+	var best_ang := INF
+	var pouring := false
 	for n in player.get_tree().get_nodes_in_group(&"served_glasses"):  # (BarService's: not all the valley's glass, #2145)
 		var g := n as GlassProp
 		if g == null or g.broken or g.held or not g.has_meta(&"served_to") or g.get_meta(&"served_to") != player:
@@ -87,11 +89,18 @@ func vessel_here() -> GlassProp:
 		var at := (g.body.global_position if g.loose else g.global_position) + Vector3.UP * 0.05
 		if at.distance_to(eye) > _n("reach", 1.1) + 0.4 or Vector2(at.x - eye.x, at.z - eye.z).length() > _n("reach", 1.1):
 			continue
+		if g.has_meta(&"pouring"):
+			pouring = true
+			continue
 		var ang := rad_to_deg(fwd.angle_to(at - eye))
+		if ang >= _n("view_deg", 28.0):
+			continue
+		if g.litres_in() <= 0.001:
+			ang += 360.0
 		if ang < best_ang:
 			best_ang = ang
 			best = g
-	return best
+	return null if pouring and best_ang >= 360.0 else best
 
 
 ## E is for this: a glass in hand, one of yours to pick up, or a barkeep to ask.
@@ -103,6 +112,27 @@ func claims_use(p: Player) -> bool:
 	if holding():
 		return true
 	return vessel_here() != null or bar_here() != null
+
+
+## Has the drink E over the free chair `c` you're by (#2206: a whiskey carried to the card table was set down
+## and taken up by turns, and the chair was never yours)? At the bar it has (E is the barkeep's). With the glass
+## in your hand the chair has a tap (you sit with it, on the key's release: E held still throws it; sat, PlayerSeat's
+## rules: a tap stands you).
+## A glass of yours set down by the chair has E only while it's nearer the middle of your view than the seat.
+func claims_over_chair(p: Player, c: KitProp) -> bool:
+	if not claims_use(p):
+		return false
+	if c == null or bar_here() != null:
+		return true
+	if holding():
+		return false
+	var v := vessel_here()
+	if v == null:
+		return false
+	var eye := player.camera.global_position
+	var fwd := -player.camera.global_basis.z
+	var glass_at := (v.body.global_position if v.loose else v.global_position) + Vector3.UP * 0.05
+	return fwd.angle_to(glass_at - eye) <= fwd.angle_to(c.seat_position() - eye)
 
 
 func _physics_process(delta: float) -> void:
@@ -142,7 +172,8 @@ func _e_input(delta: float) -> void:
 		if player.seat.up_first and not player.seat.held():
 			_e_t = -1.0  # (a scene wants you up, #2001: E is the chair's, the glass left or set down)
 		elif Input.is_action_just_pressed(&"interact") and not holding():
-			var v := vessel_here()
+			# (Not the press that sat you: the chair's tick may come before this one, #2206.)
+			var v := vessel_here() if absi(Engine.get_physics_frames() - player.seat.e_used_frame) > 1 else null
 			if v != null:
 				take(v)
 			_e_t = -1.0
@@ -164,6 +195,8 @@ func _e_input(delta: float) -> void:
 			_e_for = &""  # a man down by you has E first (PlayerCarry; with a glass in hand only a rescue's man, #2001)
 		elif player.seat != null and absi(Engine.get_physics_frames() - player.seat.e_used_frame) <= 1:
 			_e_for = &""  # (that press stood you up or sat you: not the glass before the chair as well, #2001)
+		elif _e_for == &"glass" and player.seat != null and player.seat.chair_here() != null:
+			_e_for = &""  # (the chair has this press, whichever of us is ticked first: `claims_over_chair`, #2206)
 	elif _e_t >= 0.0 and Input.is_action_pressed(&"interact"):
 		var was := _e_t
 		_e_t += delta
@@ -178,6 +211,8 @@ func _e_input(delta: float) -> void:
 			&"hand":
 				if held >= throw_hold_s():
 					throw()
+				elif player.seat != null and player.seat.chair_here() != null:
+					player.seat.use_now()  # (a tap by a free chair: you sit with the glass in your hand, #2206)
 				elif not give_away():
 					set_down()
 			&"glass":

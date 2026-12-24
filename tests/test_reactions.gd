@@ -234,6 +234,24 @@ func test_a_man_down_the_gawk_ring_and_the_dutiful_kneel() -> void:
 		check(d >= Reaction.GAWK_RING.x - 0.6 and d <= Reaction.GAWK_RING.y + 0.8, "%s in the ring, 5-8 m back (%.1f m)" % [g.body.person_id, d])
 
 
+## A man down (near or far) taken out of the world before the look is read: he's let go of, not asked
+## after (#2185's red: `down != null` is false of a freed man, so the check for one never ran).
+func test_the_man_down_is_gone_before_he_looks() -> void:
+	var b := _man("onlooker", 85, Vector3.ZERO, Vector3(0.0, 1.5, -5.0), {"nerve": 0.8, "nosy": 0.8, "duty": 0.9})
+	var near := _man("near", 86, Vector3(0.0, 0.0, -6.0), Vector3(0.0, 1.5, 0.0))
+	var far := _man("far", 87, Vector3(0.0, 0.0, -30.0), Vector3(0.0, 1.5, 0.0))
+	await physics_frames(2)
+	b.reaction.sense(&"down", near.body.global_position, near.body)
+	b.reaction.far_down = far.body
+	near.body.free()
+	far.body.free()
+	b.reaction._read()  # (a script error here fails the test)
+	check(is_same(b.reaction.down, null), "the near man let go of")
+	check(is_same(b.reaction.far_down, null), "and the far one")
+	await physics_frames(60 * 4)
+	check(b.reaction.choice != &"help" and b.reaction.choice != &"run", "nobody to help or run for (%s)" % b.reaction.describe())
+
+
 func test_calm_a_while_he_comes_back_to_his_spot_and_its_chore_shaken() -> void:
 	var b := _man("keeper", 91, Vector3(0.0, 0.0, 0.0), Vector3(0.0, 1.5, -5.0), {"nerve": 0.92, "nosy": 0.2, "duty": 0.2}, &"stand")
 	var chore := b.chores[0] as SpotChore

@@ -266,6 +266,22 @@ A building that has `light_openings()` (a spec building with `light`, #824) give
 door and window instead (each with its wall's frame); its meta `room_fill` is its fill colour and
 `room_window_gain` scales its daylight in them (its opening spots then have no specular). Under the
 real look RoomLight follows `Settings.room_light` (on by default).
+**By day, told by the structure** (#2176). A window's light has a size (`day_window_size` x the opening's smaller side:
+soft shadows; `RealLook.soft_shadows` turns the positional filter on, `-- --soft-shadows=0` the before) and comes back
+off the room: where each window's light lands (the floor along its aim, the far wall) a shadowless `DayBounce` spot
+faces back into the room (`_day_bounce`; near ones merged, the strongest `day_bounces_max` kept, `_day_merge`; its
+energy the windows' own x `day_bounce_gain` x the surface's lightness, no more than `day_bounce_most` of a window's,
+tinted by `day_bounce_tint`; group `room_light_day`; none at night). Every door and window is looked at by rays for
+its open share (`open_share`: `open_cells` squared rays from 0.3 m outside to past the studs, glass let through;
+`let_in` scales its area by it, none under `open_least`): boards over a window, a shutter or a shut door give no
+light, and a board pulled off gives it back. Each is looked at again in turn (a round every `open_recheck` seconds: what no event tells),
+a moment after a member of its building breaks, and 20 times a second while a door by it swings (`Doors.moving()`); its light eases over
+`open_ease`. A sun patch is cast from outside through the wall (`ray_past_glass`), so boards stop it too.
+A daylight window's cone is a cosine about its axis (`day_window_spread` 78, its edge 1: Lambert's law, so no cone's edge
+on the next wall), the same light whatever its cone (`DAY_LOBE` over `lobe()`). Its far wall (its reach, its bounce's
+place) is the farthest of six level rays across it (`_far_wall`): what stands in the window isn't the room's wall. A zone's least fill by day is the day
+its doors and windows let in (`_zone_fills`: all shut, the night's least). A spec with a cellar fill has its two probes
+meet `SpecBuilding.FILL_SEAM` under the floor's top, each whole on its own side of the boards (the floor took the sky's).
 By night (#1801) `opening_night_tilt` turns a daylight room's openings down under their heads (a cool pool by
 each window, not the day's level wash; 0 keeps the day's aim) and `opening_night_sky` lets the moonless sky's glow
 in (a share of a high full moon's); both 0 but in `grade_remington_soft.json`.
@@ -292,6 +308,16 @@ the member's `Structure.fire_look`), its bounce's gain and `rho` too, and merges
 `FireSystem.lights()` in a zone's box add `box_flux` (its six axis rays to the box's sides, no casting) x their steady
 `energy` meta to its light (`Zone.fire_flux`). Film and frame times: `experiments/building_lab/saloon_b/break_film.gd`.
 
+**What it doesn't work out** (#2169): a building whose ball (`_sees`: its box and the farthest any of its lights reach,
+`Room.reach`) is wholly outside the camera's frustum takes its turn every `UNSEEN_S` (0.5 s), not every third frame, and at
+once as it comes into view. RoomLight takes its lamps' turns with their room's (`OilLamp.driven`, `turn`); a lamp's own
+`_process` runs only with RoomLight off. A room's fill is worked out when its `fill_due` says something changed (a lamp, a
+hole, char, the sky's light; every refresh while a fire's lit) and one room a refresh whatever: a new thing that feeds a fill
+sets `fill_due`, and a new light that reaches further raises `Room.reach`. SunShafts goes through only the near buildings
+(`_look`: again once the camera has moved far enough for one to come or go, and every 0.5 s) and sends its shaders what
+changed, the dials every 0.25 s (`redo()`: at once). RealSky keeps what the air leaves of a light (`_air`) and the stars'
+frame till they've moved 0.01 and 0.075 degrees.
+
 **Sun shafts and dust** (#1576, `SunShafts`, `src/render/sun_shafts.gd`; dials `config/sun_shafts.tres`
 `SunShaftTuning`; `Settings.sun_dust` full / low / off, `-- --sun-dust=`, the look panel's `settings.sun_dust`; main adds
 the node after RoomLight and it runs while RoomLight does). By night the moon casts them (#1831, `shaft_light`:
@@ -311,6 +337,21 @@ out of it; a few big ones, varied glints, blurred near the eye. Dust a building 
 `use.clean`, read from the building's wear context (`WearContext.dust`). Footsteps, walkers, crashes, shots and blasts inside stir it
 (`stir_*`, easing by `stir_half_life`). `-- --sun-dust-parts=shafts|motes|debug|debug2|debug3` for trials (debug3:
 red where the depth hides the box). Labs take `--hour=H`.
+**Bullet holes** (#2176): a ball through a member of a near building (`Events.bullet_hit`, `penetrated`) marks the
+house; `hole_wait` after, by day only, each through-hole's channel (the newest `hole_tests_max`) is tried by 3 x 3
+rays down the sun's line (`hole_line`: clear sky behind it, a run of `hole_run_min` inside); each the sun gets through
+(to `holes_max`) is a box in one `HoleShafts` mesh (the shaft shader's `pencil`: the sun's image through a pinhole,
+the hole's own radius at the wall, `hole_radius_min`-`max`, wider by `SUN_HALF` a metre and dimmer as it spreads;
+`hole_gain` x the room's dust, never under `hole_dust_min`, brighter while shots stir it), a second box the dust lit
+round its mouth (`hole_aureole`, a box of negative strength), and a `HoleSpot` decal where it lands, in that
+surface's colour (`hole_spots_max`); recast as the sun moves, none at night or by the moon. A holed member casts from
+its own carved mesh (it leaves the joined shadow, #2118), so the sun's own spot is the hole's too.
+
+**Clear air round a lamp's flame** (#2176, `LampAir`, `src/render/lamp_air.gd`, `lamp_air.gdshader`; RealLook adds
+it): one world FogVolume whose shader takes the haze away within `RoomLightTuning.lamp_air_radius` (0.12 m) of the
+nearest 32 lit lamps whose light shows in the air (looked for every 0.25 s). The fog lights a froxel at one point,
+moved every frame, and a point beside a lamp that falls off as the inverse square flashed the froxel white for a
+third of a second (the square by saloon B's chandelier in the bake-off's pan).
 
 **Material layers' wear context** (#1631 M1, `docs/briefs/material-layers.md`; `WearContext`, `src/render/wear_context.gd`;
 `tests/test_wear_context.gd`): one a spec building, made in `SpecBuilding._library_finishes` (its `wear_context`) and set on

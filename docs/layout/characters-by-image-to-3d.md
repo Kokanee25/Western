@@ -5,7 +5,7 @@
   his model is `private/<build>`, his lighter levels `private/<build>_lod1..3` (reports only:
   `PeopleBodies.glb_of`, `simplified`, `thin_cards` cut them from his GLB at load). His report's
   `alpha_cut` (the grooms' coverage, `body_skin`'s `alpha_cut`), `wears` (BodyMesh's hat on a whole
-  man) and `under_hat`. `tools/characters/private_people.gd` builds each level as the game does;
+  man) and `under_hat` (his hair: hidden till the hat's off). `tools/characters/private_people.gd` builds each level as the game does;
   `tools/characters/metahuman_bench.py` is the valley bench with him as the townsfolk
   (perf_bench `--folk-model=`, `--folk-far-model=`, `--folk-dress`; the cast's build, T1, or `--model=`);
   `tools/characters/cast_valley.gd` counts who plays every man in the valley (noon street, saloon B at night)
@@ -186,6 +186,17 @@ goldens' faces at rest; `--face-life` on). `face_lab.gd --mode=life`: `LIFE_BEAT
 brain, real Senses. `neck_seam.py` (run by `talking_face.py`): the face's stitch bound alike on both
 sides (the face's copy took head 1.0, his head's some neck: the jaw tore as his head turned), and a
 talking head drawn double-sided (slivers in the stitch turn edge-on).
+Life, #2127 step 4 (2026-12-22): a blink shuts faster than it opens (`FaceGaze.blink_shape`; `blink_shut`,
+`blink_held`, now and then a second, `blink_double`); on a face within `dart_near` his eyes go eye to eye
+to mouth (`dart_spot`, `on_face` and `face_talking` set by FaceLife; `dart_*`). Whoever starts a line
+within `talker_range` draws his eyes, seen or only heard, harder the nearer (`FaceLife._hears` on
+`Events.spoke`/`overheard`, `talking(who)`; `talker_*`, `talker_turn_range`, `talker_aside`, `listening_glance`,
+`speaking_glance`). His breath: his head lifts with his chest
+(`HumanBody.breath_now`, `FaceGaze.breath`, `breath_head`) and, breathing hard, his mouth parts
+(`FaceSpeech.rest_part`, `breath_jaw`, `breath_lips`: only on a face with the mouth's shapes; T1 has the six
+eye shapes alone). Filmed at the valley's bar by the dev bridge: `tools/characters/face_lab/life_film.txt`
+(`gpu_render.py film`). Headless, `render_frame.gd --views=talk_bar --film=DIR` prints where he looks as you talk,
+a man at his side, you again (no pictures; the film guard refuses a lab script's frames).
 Talking (2026-10-22, brief `docs/briefs/talking.md`): `src/bodies/face_speech.gd` (`FaceSpeech`,
 HumanBody adds one beside FaceLife) says his `Events.spoke` lines with the mouth shapes (jaw_open,
 aa, lips_apart, ee, oo, fv, mbp; FaceLife and FaceGaze own the rest): `plan()` letters → sounds

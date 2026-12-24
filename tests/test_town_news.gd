@@ -195,9 +195,10 @@ func test_overnight_the_big_news_reaches_everyone_a_bit_wrong_and_the_day_is_une
 	check_eq(String(StoryState.get_fact("news.yesterday", "")), "killing", "the town's yesterday: a killing")
 	var vf := ValleyFolk.new()
 	vf.data = JSON.parse_string(FileAccess.get_file_as_string(ValleyFolk.DATA))
-	check_eq(String(vf.day_kind(2)), "uneasy", "the next day's kind: uneasy")
+	# (day 3, a Monday: a Sunday is a Sunday first, #1832's calendar)
+	check_eq(String(vf.day_kind(3)), "uneasy", "the next day's kind: uneasy")
 	StoryState.clear("news.")
-	check_eq(String(vf.day_kind(2)), "ordinary", "without it, ordinary")
+	check_eq(String(vf.day_kind(3)), "ordinary", "without it, ordinary")
 	vf.free()
 
 

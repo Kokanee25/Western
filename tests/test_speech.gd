@@ -7,7 +7,7 @@ extends TestCase
 ##   scene's man says no happening's or ambient line; a line past its moment is dropped;
 ## - SpeechWatch catches a line that went round, and one by a man out cold.
 
-const KNOWN := ["awake", "voice", "armed", "gun_out", "loaded", "wounded", "to", "player", "scene", "in_scene", "fact", "happening", "quiet", "crew_dead", "hit_by_own", "knows_down", "fighting", "knows"]
+const KNOWN := ["awake", "voice", "armed", "gun_out", "loaded", "wounded", "to", "player", "scene", "in_scene", "fact", "happening", "quiet", "crew_dead", "hit_by_own", "knows_down", "fighting", "knows", "barred", "planned", "pocket", "shots", "moment"]
 ## What a person's need (`to`, `player`) may ask of him.
 const PERSON_KNOWN := ["alive", "awake", "within", "gun_out", "empty", "wounded", "person"]
 
@@ -300,7 +300,8 @@ func test_a_bit_at_a_man_freed_under_it_still_runs() -> void:
 	b.free()
 	for i in 3:
 		brain._bit_step(0.2)  # (stepped as his chore steps it: past say_at, with the man gone)
-	check(bool(brain.bit.get("said", false)), "the bit ran on past its line")
+	# (`say_tried`: he came to his line; `said` is whether Speech let it out, #2206)
+	check(bool(brain.bit.get("say_tried", false)), "the bit ran on past its line")
 	brain._bit_step(1.0)
 	check(brain.bit.is_empty(), "and ended")
 
@@ -535,3 +536,19 @@ func test_the_watch_catches_what_goes_wrong() -> void:
 	check(w.report_md().contains("| heard: round | 2 |") or w.report_md().contains("| heard: round | 1 |"), "the soak's section")
 	w.stop()
 	Speech.keep_log = false
+
+
+## "Somebody take that iron off him." of two men at their fists, no gun out and none fired (#2230): needs a shot heard
+## lately.
+func test_a_line_of_a_shooting_needs_a_shot() -> void:
+	var a := _man(&"speech_a")
+	await physics_frames(2)
+	var iron := func() -> bool:
+		return Speech.true_wordings(a, "civ.relief_saw", CivilianBrain.LINES[&"relief_saw"]).any(func(w: Array) -> bool:
+			return String(w[0]).contains("iron") or String(w[0]).contains("firing"))
+	var ago := [INF]
+	Speech.source(&"shots", func(want: Variant, _s: Node, _o: Dictionary) -> bool: return float(ago[0]) <= float(want))
+	check(not iron.call(), "no shot heard: nobody says he fired")
+	ago[0] = 20.0
+	check(iron.call(), "one heard: they do")
+	Speech._sources.erase(&"shots")

@@ -268,12 +268,18 @@ func _to_gap(wish: Vector3, way: Vector3, stick: float, delta: float) -> Vector3
 	if _gap_t < _n("gap_after_s", 0.15):
 		return wish
 	_gap_t = 0.0
-	# Looked for once a spot (none there: a plain wall you're walking into costs one look, not one a beat).
-	if Vector2(me.x - _gap_none_at.x, me.z - _gap_none_at.z).length() < GAP_AGAIN_M and way.dot(_gap_way_at) > 0.9:
-		return wish
+	# None found here and still held: looked for again after `gap_again_s`, further to each side (#2212: behind the
+	# kicked leaf, a hand deeper in its pocket than `gap_m` reaches round, one look gave up and held you there).
+	var held := Vector2(me.x - _gap_none_at.x, me.z - _gap_none_at.z).length() < GAP_AGAIN_M and way.dot(_gap_way_at) > 0.9
+	if held:
+		_gap_held_s += _n("gap_after_s", 0.15)
+		if _gap_held_s < _n("gap_again_s", 0.6):
+			return wish
+	_gap_held_s = 0.0
 	_gap_way_at = way
 	_gap_origin = me
 	_gap_again = false
+	_gap_most = _n("gap_wide_m", 1.35) if held else _n("gap_m", 0.75)
 	var legs := _gap_spot(way)
 	if not legs.is_empty():
 		_gap_stall = 0.0
@@ -293,13 +299,19 @@ func _to_gap(wish: Vector3, way: Vector3, stick: float, delta: float) -> Vector3
 ## the partition before you), the way round is back past the leaf's end: as far back as `GAP_BACK_MOST_M`.
 func _gap_spot(way: Vector3, skip := 0.0) -> Array[Vector3]:
 	var side := Vector3(-way.z, 0.0, way.x)
-	var most := _n("gap_m", 0.75)
-	var back_m := GAP_BACK_STEP_M
-	while back_m <= GAP_BACK_MOST_M + 0.01:
-		var back := -way * back_m
-		if not _through(player.global_transform, back):
-			break
-		var xf := player.global_transform.translated(back)
+	var most := _gap_most if _gap_most > 0.0 else _n("gap_m", 0.75)
+	var xf := player.global_transform
+	for i in roundi(GAP_BACK_MOST_M / GAP_BACK_STEP_M):
+		# Backed off a step, slid along what's there as your walk would be (#2212: a slanted leg behind you stopped
+		# the look before it began, and held you there).
+		var step := -way * GAP_BACK_STEP_M
+		if not _through(xf, step):
+			var n := Vector3(_hit_n.x, 0.0, _hit_n.z).normalized()
+			step = step.slide(n) + n * GAP_OFF_M
+			if step.dot(-way) < GAP_BACK_STEP_M * 0.25 or not _through(xf, step):
+				break
+		xf = xf.translated(step)
+		var back_m := (player.global_position - xf.origin).dot(way)
 		var open := {1.0: skip != 1.0, -1.0: skip != -1.0}  # (a side stops at its first step that isn't clear)
 		var at := GAP_STEP_M
 		while at <= most + 0.01 and (open[1.0] or open[-1.0]):
@@ -313,7 +325,6 @@ func _gap_spot(way: Vector3, skip := 0.0) -> Array[Vector3]:
 					_gap_sgn = sgn
 					return [xf.origin, xf.origin + off] as Array[Vector3]
 			at += GAP_STEP_M
-		back_m += GAP_BACK_STEP_M
 	return []
 
 
@@ -344,17 +355,21 @@ func _through(xf: Transform3D, on: Vector3, past_men := true) -> bool:
 		# A loose piece (a RigidBody3D, frozen asleep or not) or a man (his blocker: he's asked to give way once
 		# he's in your way) isn't a wall; walls, studs and a hung leaf are StaticBody3D of the world.
 		if co == null or not (c is RigidBody3D or past_men and co.get_parent() is HumanBody):
+			_hit_n = r.get_collision_normal()
 			return false
 		ex.append(co.get_rid())
 	return false
 
 
+var _hit_n := Vector3.ZERO  # (what `_through` last stopped on: its face)
 var _gap_t := 0.0
 var _gap_from := Vector3.ZERO
 var _gap_to := Vector3.INF
 var _gap_way_at := Vector3.ZERO
 const GAP_AGAIN_M := 0.1
 var _gap_none_at := Vector3.INF
+var _gap_held_s := 0.0  # (held at `_gap_none_at` since the last look there)
+var _gap_most := 0.0  # (how far to a side this way was looked for; 0: `gap_m`)
 var _gap_legs: Array[Vector3] = []
 var _gap_origin := Vector3.INF  # (where you looked from)
 var _gap_sgn := 0.0  # (the side the way found is on)
@@ -366,13 +381,15 @@ const GAP_STALL_S := 0.3
 const GAP_BACK_STEP_M := 0.1
 const GAP_BACK_MOST_M := 1.3
 const GAP_STEP_M := 0.15
+const GAP_OFF_M := 0.004  # (slid, held this far off the face it's sliding on)
 ## Square on (your way within ~37 degrees of the wall's face square): a slide less than GAP_ALONG_SHARE of it along
 ## your way counts as no headway (`_to_gap`).
 const GAP_SQUARE_ON := 0.8
 const GAP_ALONG_SHARE := 0.6
 ## From the way's start, clear this far (m) past where you stood: through, not into the pocket behind a leaf
-## (#2000: 0.45 m on found the kicked front leaf's hinge side "a way through", and walked you into it).
-const GAP_ON_M := 0.95
+## (#2000: 0.45 m on found the kicked front leaf's hinge side "a way through", and walked you into it; #1761: so did
+## 0.95 m, stood off the leaf's end by a hand on a piece of the broken door: that pocket's 0.9 m deep).
+const GAP_ON_M := 1.05
 const GAP_THERE_M := 0.08
 const GAP_MOST_S := 5.0
 
@@ -456,6 +473,24 @@ func react_s(man: HumanBody) -> float:
 		if o != man and o is HumanBody:
 			crowd += 1
 	return s + _n("crowd_s", 0.15) * mini(crowd, int(_n("crowd_most", 6.0)))
+
+
+## The men stood along `way` from you asked aside, but `but`: you're being put out through them (MannersAct `put_out`,
+## #2230: fifteen shoves moved you two metres and a half, the full room's men a wall behind you).
+func make_way(way: Vector3, but: HumanBody = null) -> void:
+	way.y = 0.0
+	if way.length() < 0.1 or player == null:
+		return
+	way = way.normalized()
+	for i: int in PeopleGrid.near(player.get_tree(), player.global_position, _see_m):
+		var man := PeopleGrid.people[i] as HumanBody
+		if man == null or man == but or aside.has(man) or not upright(man):
+			continue
+		var off := man.global_position - player.global_position
+		off.y = 0.0
+		var along := off.dot(way)
+		if along > 0.0 and (off - way * along).length() <= _lane_m:
+			_ask(man, way)
 
 
 func _ask(man: HumanBody, way: Vector3) -> void:

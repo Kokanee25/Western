@@ -1,0 +1,622 @@
+{
+ "facing": 180.0,
+ "id": "doctor",
+ "light": {
+  "day_fill": 0.1,
+  "fill": [
+   0.62,
+   0.6,
+   0.57
+  ],
+  "haze": null,
+  "window_day": 7.0
+ },
+ "rooms": [
+  {
+   "floor": 0.95,
+   "id": "front_office",
+   "lamps": [
+    {
+     "at": [
+      0.29,
+      2.69,
+      3.15
+     ],
+     "energy": 1.3,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      22
+     ],
+     "name": "KitLamp01",
+     "reach": 6.0,
+     "shadows": true
+    },
+    {
+     "at": [
+      8.24,
+      2.74,
+      3.0
+     ],
+     "energy": 1.2,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      22
+     ],
+     "name": "KitLamp02",
+     "reach": 6.0,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      4.71,
+      2.2,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.51,
+     "kind": "door",
+     "sun": [],
+     "w": 0.91,
+     "wall": "front"
+    },
+    {
+     "at": [
+      1.85,
+      2.47,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.13,
+     "kind": "window",
+     "sun": [],
+     "w": 1.52,
+     "wall": "front"
+    },
+    {
+     "at": [
+      7.0,
+      2.47,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.13,
+     "kind": "window",
+     "sun": [],
+     "w": 1.52,
+     "wall": "front"
+    },
+    {
+     "at": [
+      0.0,
+      2.47,
+      1.9
+     ],
+     "faces": "E",
+     "h": 1.52,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.76,
+     "wall": "left"
+    },
+    {
+     "at": [
+      8.53,
+      2.47,
+      1.9
+     ],
+     "faces": "W",
+     "h": 1.52,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 0.76,
+     "wall": "right"
+    }
+   ],
+   "rect": [
+    0.1,
+    0.1,
+    8.43,
+    3.76
+   ],
+   "use": "patients wait on the bench and chairs; his roll-top desk and books; the coal stove; the dispensary's hatch where drugs are sold"
+  },
+  {
+   "floor": 0.95,
+   "id": "hall",
+   "lamps": [
+    {
+     "at": [
+      4.29,
+      2.84,
+      7.06
+     ],
+     "energy": 1.0,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      5
+     ],
+     "name": "KitLamp03",
+     "reach": 6.0,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      4.71,
+      1.96,
+      14.63
+     ],
+     "faces": "N",
+     "h": 2.03,
+     "kind": "door",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.86,
+     "wall": "back"
+    }
+   ],
+   "rect": [
+    4.1,
+    3.86,
+    5.32,
+    14.53
+   ],
+   "use": "from the front office to the back door: every room off it; a stretcher's straight way in and out; his bag and coat on pegs"
+  },
+  {
+   "floor": 0.95,
+   "id": "surgery",
+   "lamps": [
+    {
+     "at": [
+      0.29,
+      2.54,
+      5.17
+     ],
+     "energy": 1.6,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      23
+     ],
+     "name": "KitLamp00",
+     "reach": 7.0,
+     "shadows": true
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      0.0,
+      2.53,
+      4.5
+     ],
+     "faces": "E",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "left"
+    },
+    {
+     "at": [
+      0.0,
+      2.53,
+      5.85
+     ],
+     "faces": "E",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "left"
+    },
+    {
+     "at": [
+      0.0,
+      2.02,
+      7.3
+     ],
+     "faces": "E",
+     "h": 2.13,
+     "kind": "door",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 1.07,
+     "wall": "left"
+    }
+   ],
+   "rect": [
+    0.1,
+    3.86,
+    4.0,
+    8.13
+   ],
+   "use": "examining and operating: the table in the east windows' light (a lamp held over it at night), the instrument cabinet, the washstand; the side door to the yard; the sick room through its door"
+  },
+  {
+   "floor": 0.95,
+   "id": "dispensary",
+   "lamps": [
+    {
+     "at": [
+      8.24,
+      2.74,
+      4.5
+     ],
+     "energy": 1.2,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      22
+     ],
+     "name": "KitLamp04",
+     "reach": 6.0,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      8.53,
+      2.93,
+      6.0
+     ],
+     "faces": "W",
+     "h": 0.76,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "right"
+    }
+   ],
+   "rect": [
+    5.42,
+    3.86,
+    8.43,
+    8.13
+   ],
+   "use": "making up drugs: shelves of bottles to the ceiling, drawers, the counter and scales; the hatch to the front office"
+  },
+  {
+   "floor": 0.95,
+   "id": "sick_room",
+   "lamps": [
+    {
+     "at": [
+      0.29,
+      2.59,
+      10.8
+     ],
+     "energy": 0.9,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      5
+     ],
+     "name": "KitLamp05",
+     "reach": 6.0,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      0.0,
+      2.47,
+      9.8
+     ],
+     "faces": "E",
+     "h": 1.37,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.76,
+     "wall": "left"
+    }
+   ],
+   "rect": [
+    0.1,
+    8.23,
+    4.0,
+    11.33
+   ],
+   "use": "two iron cots for patients kept overnight (the sheriff's first night; where you wake after you die, DESIGN.md section 3), a chair, a washstand"
+  },
+  {
+   "floor": 0.95,
+   "id": "sitting_room",
+   "lamps": [
+    {
+     "at": [
+      8.24,
+      2.69,
+      10.6
+     ],
+     "energy": 1.2,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      23
+     ],
+     "name": "KitLamp06",
+     "reach": 6.0,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      8.53,
+      2.47,
+      9.8
+     ],
+     "faces": "W",
+     "h": 1.37,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 0.76,
+     "wall": "right"
+    }
+   ],
+   "rect": [
+    5.42,
+    8.23,
+    8.43,
+    11.33
+   ],
+   "use": "his sitting and dining room: a table, his chair, books"
+  },
+  {
+   "floor": 0.95,
+   "id": "bedroom",
+   "lamps": [
+    {
+     "at": [
+      0.29,
+      2.69,
+      12.0
+     ],
+     "energy": 0.9,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      20,
+      23
+     ],
+     "name": "KitLamp07",
+     "reach": 6.0,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      2.0,
+      2.47,
+      14.63
+     ],
+     "faces": "N",
+     "h": 1.37,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.76,
+     "wall": "back"
+    },
+    {
+     "at": [
+      0.0,
+      2.47,
+      13.0
+     ],
+     "faces": "E",
+     "h": 1.37,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.76,
+     "wall": "left"
+    }
+   ],
+   "rect": [
+    0.1,
+    11.43,
+    4.0,
+    14.53
+   ],
+   "use": "his bed, a washstand, his trunk"
+  },
+  {
+   "floor": 0.95,
+   "id": "kitchen",
+   "lamps": [
+    {
+     "at": [
+      8.24,
+      2.69,
+      12.0
+     ],
+     "energy": 1.2,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      21
+     ],
+     "name": "KitLamp08",
+     "reach": 6.0,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      7.0,
+      2.47,
+      14.63
+     ],
+     "faces": "N",
+     "h": 1.37,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.76,
+     "wall": "back"
+    },
+    {
+     "at": [
+      8.53,
+      2.47,
+      13.0
+     ],
+     "faces": "W",
+     "h": 1.37,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 0.76,
+     "wall": "right"
+    }
+   ],
+   "rect": [
+    5.42,
+    11.43,
+    8.43,
+    14.53
+   ],
+   "use": "his cookstove, table, a dresser; boiling water for the surgery"
+  },
+  {
+   "floor": 4.61,
+   "id": "loft",
+   "lamps": [],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      4.26,
+      5.74,
+      0.0
+     ],
+     "faces": "S",
+     "h": 1.07,
+     "kind": "window",
+     "sun": [],
+     "w": 0.76,
+     "wall": "front"
+    },
+    {
+     "at": [
+      3.6,
+      5.6,
+      14.63
+     ],
+     "faces": "N",
+     "h": 1.98,
+     "kind": "door",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.76,
+     "wall": "back"
+    }
+   ],
+   "rect": [
+    0.1,
+    0.1,
+    8.43,
+    14.53
+   ],
+   "use": "storage (crates of bottles, old journals); a place to shoot from: the front window over Main Street, the back door over the back lot; reached by the ladder outside or the hall's scuttle"
+  }
+ ],
+ "spec": "res://config/buildings/doctor.json",
+ "stray": {
+  "lamps": [],
+  "openings": []
+ },
+ "valley_lot": "doctor"
+}

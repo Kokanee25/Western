@@ -116,6 +116,7 @@ static func clear_world() -> void:
 	SaveGame.coming_in = false  # (a load cut off with its world: the notebook would wait on it, #1944)
 	Notebook.now_hour = -1.0  # (the last world's clock, the notebook's `next_by`)
 	PropKit._made.clear()
+	MeshRecipe.forget_recent()  # (shared boards' meshes made again for the last world's members, #2209)
 	SceneHold.live.clear()  # (a scene's hold goes with its scene; none carried over a reload)
 	Speech.clear()  # (nobody mid-line, no scene's cast, no fact source of the last world: #2056)
 	Doors.passable.clear()  # (the last world's leaves, #1883)
@@ -125,6 +126,7 @@ static func clear_world() -> void:
 	SightLight._lamps.clear()
 	SightLight._lamps_frame = -1
 	SightLight._cache.clear()
+	SightLight.moon_share = -1.0  # (the last world's moon, #1832)
 	SightLight.air_m = INF  # (the last world's weather, `try weather`: #1825)
 	SightLight.flash_lux = 0.0
 	Blood.clear()

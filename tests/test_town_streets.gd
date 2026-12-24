@@ -54,7 +54,7 @@ func _outdoors(f: ValleyFolk) -> Dictionary:
 func test_the_day_street_is_out_and_moving() -> void:
 	var f := valley.folk
 	var clock := valley.get_node(^"DayCycle") as DayCycle
-	clock.day = 2  # an ordinary day
+	clock.day = 3  # an ordinary day (a Monday: day 2 is a Sunday, #1832)
 	var p := get_tree().get_first_node_in_group(&"player") as Player
 	# Harlan up the street out of the way, looking at nothing in particular (doors hide nobody).
 	p.global_position = Vector3(0.0, f.ground(0.0, 300.0) + 0.2, 300.0)
@@ -93,7 +93,7 @@ func test_the_day_street_is_out_and_moving() -> void:
 func test_another_run_another_town() -> void:
 	var f := valley.folk
 	var clock := valley.get_node(^"DayCycle") as DayCycle
-	clock.day = 2
+	clock.day = 3  # an ordinary day (a Monday: day 2 is a Sunday, #1832)
 	clock.set_time(12.0)
 	await physics_frames(1)
 	f._look = 0.0
@@ -167,7 +167,7 @@ func _out_of_doors(f: ValleyFolk, name: String) -> bool:
 func test_nobody_out_of_doors_is_still_ten_minutes() -> void:
 	var f := valley.folk
 	var clock := valley.get_node(^"DayCycle") as DayCycle
-	clock.day = 2
+	clock.day = 3  # an ordinary day (a Monday: day 2 is a Sunday, #1832)
 	var p := get_tree().get_first_node_in_group(&"player") as Player
 	p.global_position = Vector3(0.0, f.ground(0.0, 300.0) + 0.2, 300.0)
 	clock.set_time(17.5)
@@ -207,7 +207,7 @@ const WALK_STILL_S := 60.0
 func _no_stuck_walks(hour: float, seed: int, secs: float) -> void:
 	var f := valley.folk
 	var clock := valley.get_node(^"DayCycle") as DayCycle
-	clock.day = 2
+	clock.day = 3  # an ordinary day (a Monday: day 2 is a Sunday, #1832)
 	f.run_seed = seed
 	f._legs.clear()
 	var p := get_tree().get_first_node_in_group(&"player") as Player

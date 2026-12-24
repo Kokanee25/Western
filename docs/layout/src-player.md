@@ -17,7 +17,9 @@
   (0.5 m capsule, eyes 0.36, 0.6 m/s); the visible body put away flat; `height_share()` squashes
   the wounds' parts (a lying man's hits are still taken as a squashed upright one's). Crawling,
   light loose pieces (rubble up to `wade_max_kg`, a chair's) are let through you and shoved aside
-  (`Player._wade`, `wade_push`; #834): they neither wedge you nor carry you about.
+  (`Player._wade`, `wade_push`; #834): they neither wedge you nor carry you about. On your feet, one met
+  at knee height or lower (`step_over_m`) that holds you `step_over_s` with no headway (wedged: your push
+  doesn't stir it) is stepped over (`_step_over`, #2212): it stays where it lies, solid again once you're clear.
 - Stairs and low beams (#1733, `tests/test_stairs_walk.gd`): a stair's walking ramp (`Layers.WALK`, Stair.build)
   clears its nosings by `Stair.RAMP_CLEAR`, so the slide climbs it at a walk; `_step_up` is for steps only (a
   walkable slope is the slide's; it feels 3 cm on, and reaches up to 3/4 of the radius onto a floor beside a trap).
@@ -95,7 +97,8 @@
   with it on sitting (`_buy_in`, `stack.you` chips) and cashes it back on getting up (`_cash_out`). Bridge `purse [CENTS]`.
 - `PlayerDrink` (`player_drink.gd`, #1292; dials `config/drink.json`): E at a bar (group `bars`, BarService `at_bar`):
   a tap a whiskey, held `hold_beer_s` a beer, `hold_bottle_s` the bottle; G there a round (PlayerWounds' shout).
-  A vessel served to you (meta `served_to`) in view within `reach`: E takes it into your left hand (`take`:
+  A vessel served to you (meta `served_to`; one with a drink in it before an empty, none he's still pouring, #2230: he sets
+  the next `glass_apart` along the bar from the last) in view within `reach`: E takes it into your left hand (`take`:
   `GlassProp.take_up` under the camera's `DrinkHold` with a HeldHand, the held layer, body off); fire with no gun
   out `sip` (raised over `raise_s`, a shot glass's shot in one, `swig_l` from a bottle; `drank`); E `set_down`
   on a top ahead above your knees (`_surface_ahead`), else `drop` (`GlassProp.let_fall`: breaks by its own
@@ -159,7 +162,7 @@ timed (`--real`, `--sdfgi=on|off`, `--limit-ms=` for a real GPU) with the spikes
 `cues.gd` (`Cues`, #1630; `config/cues.json`, PROPOSED lines): the slice's cues, each once a game (the StoryState fact
 `cue.<id>`; `Cues.tell` a prompt, `Cues.mark` when a man says it): `funeral` (FolkDayBook._funeral_cue, from
 `from_h` on its day), `evening` (SheriffOnRoad, after day 1's end card: the doctor's word if seen, else a prompt),
-`law` (PlayerWounds._law_cue: a given-up man in reach or a drunk G would lead; after it each new man given up in reach gets `BIND_LINE` once, and a bind is confirmed, `BOUND_LINE`, #1953), `kick` (NoJusticeCabin: E at the
+`word` (#2230, `TownTrouble.could_part`: T, the first quarrel in reach the deputy looks at), `law` (PlayerWounds._law_cue: a given-up man in reach or a drunk G would lead; after it each new man given up in reach gets `BIND_LINE` once, and a bind is confirmed, `BOUND_LINE`, #1953), `kick` (NoJusticeCabin: E at the
 barred door before a kick), `horse` (SheriffOnRoad: near his horse, or him taken up; E at the horse with him carried
 takes him in; the horse has the meta `not_to_ride` till the scene ends, so RideThere leaves him be).
 `Cues.read_s(text)`: how long any line must stay up to be read (3 s and 0.33 s a word; #1847); `Cues.tell` holds at least that.
@@ -177,6 +180,8 @@ time pencilled (`pencil_time`, #1903), the newest entry, its `next` marked N.B. 
 page before: earlier entries, their nexts struck. `lay_out()` gives the rows (tests). Bridge: `notebook`. An entry's `where` (its own `needs` too): a townsman within
 `speaker_m` says its `point` (Events.spoke, no voice) once, if you're beyond `far_m` of the place. On only in the valley
 with its folk and the story running (`active`; tests `Notebook.forced`). Tests `test_notebook.gd`.
+  #2212 (the shack's door): the look back slides along what's behind you (a bunk's slanted leg stopped it at the
+  first step), and none found and still held it looks again every `gap_again_s`, `gap_wide_m` to each side.
 - **Letting the time pass** (#1850; `PlayerSleep.pass_time`, `pass_time_from_seat`): sat in a chair by day, Z
   (`pass_time`, no pad button yet) fades to dark and puts the clock to 19:30 (`EVENING_H`), refused at
   evening (never over the card table or the murder's hour) and as a sleep is (danger, a scene); no save. The

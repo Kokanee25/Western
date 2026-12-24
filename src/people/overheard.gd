@@ -108,6 +108,8 @@ func free_man(pid: StringName, now: float, table := false) -> HumanBody:
 	var brain := man.get_node_or_null(^"Brain") as CivilianBrain
 	if brain == null or not brain.may_speak() or not TownNews._calm(brain):
 		return null
+	if folk.room != null and folk.room.hushed(man.global_position):
+		return null  # (a fight in the room, #2206: the barkeep asked "You sitting in Friday?" over it)
 	var doing := String(folk.block_now(pd, folk.hour()).get("do", ""))
 	if doing == "sleep":
 		return null
@@ -330,6 +332,8 @@ func _broken(r: Dictionary) -> String:
 		var man: HumanBody = men[ids[i]]
 		var brain := man.get_node_or_null(^"Brain") as CivilianBrain
 		if brain == null or not brain.may_speak() or not TownNews._calm(brain):
+			return "calm"
+		if folk.room != null and folk.room.hushed(man.global_position):
 			return "calm"
 		for j in range(i + 1, ids.size()):
 			if man.global_position.distance_to((men[ids[j]] as HumanBody).global_position) > float(d.talk_m) + 2.0:

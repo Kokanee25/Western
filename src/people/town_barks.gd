@@ -19,9 +19,11 @@ extends RefCounted
 ##   under a roof, #1272: "Get in and shut it" from a woman already in the saloon); `opinion` {name: at
 ##   least}; `once` "ever" (said once in the game, not once a day); `you` tags of Harlan's that must
 ##   all be in ctx `you` ("!x": must not be; TownDrunk.you_tags, #1312: what the drunk sees on him and
-##   the town knows he did today), each counting 3; `sober` (true or false: the drunk's own, #1312);
+##   the town knows he did today), each counting 3; `saw` the same of the moment a silence's line answers
+##   (`on` "silence.<kind>", TownSilences.tags, #2233); `sober` (true or false: the drunk's own, #1312);
 ##   `law` what the law verb was done to (TownLaw, #1433: `shooter` a man the town holds shot somebody,
-##   `man` anyone else), a value or a list.
+##   `man` anyone else), a value or a list; `laid_out` [from, to] town days since Harlan was put on the floor by
+##   fists, as his own version has it (0 today; #2231), `laid_you_out` the same, for the man who did it.
 ## The rules: the most specific line that fits wins (`specificity`, his own pool's one more; then a
 ## line of his own pool before a shared one); a person says a given line once a day; nobody says a line another said in
 ## the last `same_line_s`; nobody hears the same words twice in a town day (`heard`, #1426: the wording
@@ -97,7 +99,7 @@ static func fitting(on: String, ctx: Dictionary) -> Array:
 ## The talk a death nearby hushes (#1529, ctx `grim`): a passing or chatting line whose `if` asks nothing
 ## of the news, the story or his nerves (`IDLE_ON`; none of `NEWS_KEYS`).
 const IDLE_ON := ["pass", "chat", "chat.reply"]
-const NEWS_KEYS := ["view", "whom", "who_you", "fact", "shaken", "law"]
+const NEWS_KEYS := ["view", "whom", "who_you", "fact", "shaken", "law", "laid_out", "laid_you_out"]
 
 
 static func idle(on: String, c: Dictionary) -> bool:
@@ -112,7 +114,7 @@ static func idle(on: String, c: Dictionary) -> bool:
 ## How specific a line's `if` is, not counting `on`: what he holds himself of the news counts
 ## most (`view` 4, `whom` and `who_you` 3 each), a story fact 2 each, anything else 1 (so a man's own
 ## news of Harlan comes before the badge's word, and that before the hour's greeting; `once` 1).
-const WEIGHT := {"view": 4, "whom": 3, "who_you": 3}
+const WEIGHT := {"view": 4, "whom": 3, "who_you": 3, "laid_out": 4, "laid_you_out": 6}
 
 
 static func specificity(c: Dictionary) -> int:
@@ -126,7 +128,7 @@ static func specificity(c: Dictionary) -> int:
 			n += 2 * (c[k] as Dictionary).size()
 		elif k == "opinion":
 			n += (c[k] as Dictionary).size()
-		elif k == "you":
+		elif k == "you" or k == "saw":
 			for t: Variant in (c[k] if c[k] is Array else [c[k]]):
 				n += 0 if String(t).begins_with("!") else 3  # what he sees on you, over the story's facts (2 each)
 		else:
@@ -151,8 +153,8 @@ static func holds(c: Dictionary, ctx: Dictionary) -> bool:
 			"fact":
 				if not ValleyFolk.story_holds(want):
 					return false
-			"day":
-				if not _is_in(String(ctx.get("day_kind", "")), want):
+			"day":  # (a kind that's also another counts as it: Payday Night is a payday)
+				if not _day_is(String(ctx.get("day_kind", "")), want):
 					return false
 			"hour":
 				if not ctx.has("hour") or not in_hours(float(ctx.hour), float(want[0]), float(want[1])):
@@ -170,8 +172,8 @@ static func holds(c: Dictionary, ctx: Dictionary) -> bool:
 					any = any or tags.has(String(w))
 				if not any:
 					return false
-			"you":
-				var tags: Array = ctx.get("you", [])
+			"you", "saw":
+				var tags: Array = ctx.get(k, [])
 				for w: Variant in (want if want is Array else [want]):
 					var t := String(w)
 					if t.begins_with("!"):
@@ -179,6 +181,10 @@ static func holds(c: Dictionary, ctx: Dictionary) -> bool:
 							return false
 					elif not tags.has(t):
 						return false
+			"laid_out", "laid_you_out":
+				var n := int(ctx.get(k, -1))
+				if n < int(want[0]) or n > int(want[1]):
+					return false
 			"whom", "who_you", "shaken", "indoors", "sober":
 				if not ctx.has(k) or bool(ctx[k]) != bool(want):
 					return false
@@ -190,6 +196,13 @@ static func holds(c: Dictionary, ctx: Dictionary) -> bool:
 			_:
 				return false  # a condition this picker doesn't know: never guess
 	return true
+
+
+static func _day_is(have: String, want: Variant) -> bool:
+	for w: Variant in (want as Array if want is Array else [want]):
+		if have != "" and FolkDayBook.kind_is(have, String(w)):
+			return true
+	return false
 
 
 static func _is_in(have: String, want: Variant) -> bool:

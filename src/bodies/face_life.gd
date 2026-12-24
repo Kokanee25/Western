@@ -7,10 +7,13 @@ extends Node
 ##
 ## What he looks at: whoever his brain is fighting; else a sound he's just started at; else the
 ## people his Senses see, weighed by how near, the player, moving, just seen, and less the longer
-## he's looked (he holds a look a while, then may glance off at nothing); with nobody about, his
+## he's looked (he holds a look a while, then may glance off at nothing); whoever starts talking near
+## him draws his eyes in a moment, seen or only heard, and holds them better than a silent man (he looks
+## off more while he talks himself); with nobody about, his
 ## eyes wander ahead; a deed can have him watch his work (`attend_to`). His face: a start at a shot (brows up, a blink), his pain as a grimace as it
 ## arrives, wide eyes and quick blinks when afraid, his eyes narrowed aiming; out cold his lids
-## close, dead they settle part shut and his eyes go still. Numbers in config/face_life.tres.
+## close, dead they settle part shut and his eyes go still. His breath shows at his head and, breathing
+## hard, at his mouth (`_breathe`). Numbers in config/face_life.tres.
 ##
 ## HumanBody adds one to a man whose model has a talking face (its report's "facerig"); further
 ## from the camera than near_camera it rests (nobody can see his eyes there).
@@ -48,6 +51,10 @@ var _tone_frame := -10
 var _extra := {}                  # other shape name -> [[face index, blend shape]] (found once)
 var _extra_w := {}                # other shape name -> its weight now
 var _who: Node3D                  # whom he's looking at (null: a point)
+var _whom: Node3D                 # ... the person that is (null: not a person's face)
+var _said := {}                   # who -> his clock when their line ends (Events.spoke, overheard)
+var _aside := {}                  # who -> that line was said to another man, not the room (overheard)
+var _speech: FaceSpeech
 var _point := Vector3.ZERO        # the point he's looking at when nobody
 var _hold := 0.0                  # seconds left on this look
 var _startled := 0.0              # seconds left looking at what started him
@@ -92,6 +99,8 @@ func _ready() -> void:
 	_point = _ahead(Vector2.ZERO)
 	Events.exploded.connect(_on_exploded)
 	Events.near_miss.connect(_on_near_miss)
+	Events.spoke.connect(_on_spoke)
+	Events.overheard.connect(_on_overheard)
 
 
 ## Ticked by PeopleTick after his body, in his order (HumanBody.add_ticker); the engine calls no
@@ -189,8 +198,13 @@ func step(delta: float) -> void:
 	if attending() and (_attend_over or _startled <= 0.0 and not _fighting()):
 		_who = null   # at his work: his eyes on it
 		_point = _attend
+	if _who == null or not is_instance_valid(_whom):
+		_whom = null
 	gaze.target = _who
 	gaze.target_point = _point
+	gaze.on_face = _whom != null
+	gaze.face_talking = _whom != null and talking(_whom)
+	_breathe(delta)
 	var aiming := body.pose == &"aim" or body.pose == &"crouch_aim" or body.pose == &"prone_aim"
 	gaze.head = not aiming
 	gaze.blink_rate = lerpf(1.0, tuning.fear_blink, fear)
@@ -321,46 +335,67 @@ func _pick(fear: float) -> void:
 	# Fighting: on his man (the brain's target), whatever else.
 	var foe: Variant = _brain.get("target") if _brain != null and "target" in _brain else null
 	if is_instance_valid(foe) and foe is Node3D and _fighting():
-		_who = _face_of(foe)
+		_look_at(foe)
 		_hold = 0.5
 		return
 	if _startled > 0.0 or _hold > 0.0:
 		return
-	for d: Dictionary in [_looked, _first]:
+	for d: Dictionary in [_looked, _first, _said, _aside]:
 		for w: Variant in d.keys():
 			if not is_instance_valid(w):
 				d.erase(w)
 	var best: Node3D = null
 	var best_score := -INF
+	# Whoever he sees, and whoever he hears talking near him (behind him too: he turns to a voice).
+	var about := {}
 	if _senses != null:
 		for who: Variant in _senses.known.keys():
-			if not is_instance_valid(who) or not (who is Node3D) or who == body or not (who as Node3D).is_inside_tree() \
-					or not _senses.sees(who):  # (a man given back to wait is out of the world, #1167)
-				continue
-			var n := who as Node3D
-			if n is HumanBody and not (n as HumanBody).physiology.alive:
-				continue
-			if not _first.has(n):
-				_first[n] = _clock
-			var d := n.global_position.distance_to(body.global_position)
-			if d > tuning.interest_range:
-				continue
-			var score := (tuning.interest_range - d) / tuning.interest_range * 2.0
-			if n.is_in_group(&"player"):
-				score += tuning.player_bonus
-			if _clock - float(_first[n]) < 2.0:
-				score += tuning.new_bonus
-			if _moving(n):
-				score += tuning.moving_bonus
-			score -= tuning.bored_per_second * float(_looked.get(n, 0.0))
-			score += _rng.randf() * 0.5
-			if score > best_score:
-				best_score = score
-				best = n
+			if is_instance_valid(who) and _senses.sees(who):
+				about[who] = true
+	for who: Variant in _said.keys():
+		if _clock < float(_said[who]):
+			about[who] = true
+		else:
+			_said.erase(who)
+	for who: Variant in about:
+		if not (who is Node3D) or who == body or not (who as Node3D).is_inside_tree():
+			continue   # (a man given back to wait is out of the world, #1167)
+		var n := who as Node3D
+		if n is HumanBody and not (n as HumanBody).physiology.alive:
+			continue
+		if not _first.has(n):
+			_first[n] = _clock
+		var d := n.global_position.distance_to(body.global_position)
+		var talks := talking(n) and d <= tuning.talker_range
+		if d > tuning.interest_range or not (talks or (_senses != null and _senses.sees(n))):
+			continue
+		var score := (tuning.interest_range - d) / tuning.interest_range * 2.0
+		if n.is_in_group(&"player"):
+			score += tuning.player_bonus
+		if _clock - float(_first[n]) < 2.0:
+			score += tuning.new_bonus
+		if _moving(n):
+			score += tuning.moving_bonus
+		if talks:
+			# (Nearer voices pull harder: the card table's talk across the room doesn't take a barkeep's eyes
+			# off the man at his bar; a word said to another man pulls less than one said to the room.)
+			score += tuning.talker_bonus * (1.0 - d / tuning.talker_range) * (tuning.talker_aside if _aside.get(n, false) else 1.0)
+		score -= tuning.bored_per_second * float(_looked.get(n, 0.0)) * (tuning.talker_bored if talks else 1.0)
+		score += _rng.randf() * 0.5
+		if score > best_score:
+			best_score = score
+			best = n
 	var hold := _rng.randf_range(tuning.hold.x, tuning.hold.y) * lerpf(1.0, tuning.fear_hold, fear)
 	# Nobody worth it now (he's looked his fill), or a glance off at nothing as a hold ends.
+	# (Argyle & Cook, Gaze and Mutual Gaze, 1976: a listener looks at the speaker most of the time, about
+	# three quarters; the speaker at his listener well under half.)
+	var away := tuning.glance_away
+	if best != null and talking(best):
+		away *= tuning.listening_glance
+	elif talking(body):
+		away *= tuning.speaking_glance
 	var glancing := best != null and (best_score < tuning.nothing_score + _rng.randf() * 0.5
-			or (_who != null and _rng.randf() < tuning.glance_away))
+			or (_who != null and _rng.randf() < away))
 	if best == null or glancing:
 		_who = null
 		var spread := 1.0 + fear
@@ -369,11 +404,14 @@ func _pick(fear: float) -> void:
 		_hold = _rng.randf_range(tuning.glance.x, tuning.glance.y) if glancing \
 				else _rng.randf_range(tuning.wander_every.x, tuning.wander_every.y) * lerpf(1.0, tuning.fear_hold, fear)
 		return
-	_who = _face_of(best)
+	_look_at(best)
 	_hold = hold
 
 
 func _fighting() -> bool:
+	if not is_instance_valid(_brain):
+		_brain = null   # (his mind taken away under him: a body laid out, a man handed to a scene)
+		return false
 	if _brain is OutlawBrain:
 		var m: int = (_brain as OutlawBrain).mood
 		return m == OutlawBrain.Mood.FIGHTING or m == OutlawBrain.Mood.RELOADING
@@ -386,6 +424,30 @@ func _moving(n: Node3D) -> bool:
 	if n is HumanBody:
 		return (n as HumanBody).pose == &"walk" or (n as HumanBody).pose == &"run"
 	return false
+
+
+func _look_at(n: Node3D) -> void:
+	_who = _face_of(n)
+	_whom = n if (n is HumanBody or n is Player or n is Camera3D) else null   # (a camera: your eyes)
+
+
+## Is `who` saying a line now (as he heard it begin: Events.spoke, overheard)?
+func talking(who: Node) -> bool:
+	return _clock < float(_said.get(who, -INF))
+
+
+## His breath in his face (#2127 step 4), in step with his chest (HumanBody.breath_now): his head lifts a
+## little as he breathes in, more the harder he breathes; breathing hard (shock, a lung holed) his mouth
+## parts with each breath in, on a face that has the mouth's shapes (FaceSpeech's; T1 has none yet).
+func _breathe(delta: float) -> void:
+	var b := body.breath_now()
+	var hard := clampf(b.y - 1.0, 0.0, tuning.breath_hard_most)
+	gaze.breath = b.x * tuning.breath_head * (1.0 + hard)
+	if _speech == null:
+		_speech = body.get_node_or_null(^"FaceSpeech") as FaceSpeech
+	if _speech != null:
+		var part := hard * (0.5 + 0.5 * b.x)
+		_speech.rest_part = Vector2(tuning.breath_jaw, tuning.breath_lips) * part
 
 
 ## What to look at on someone: his head (a man's head part; the player's camera, his eyes).
@@ -414,7 +476,7 @@ func _start(at: Vector3, who: Node) -> void:
 	_startle = 1.0
 	gaze.blink()
 	if is_instance_valid(who) and who is Node3D and who != body:
-		_who = _face_of(who)
+		_look_at(who)
 	else:
 		_who = null
 		_point = at + Vector3.UP * 1.2
@@ -435,7 +497,7 @@ func _on_heard(at: Vector3, kind: StringName, who: Node) -> void:
 	elif _hold <= 0.0 and _startled <= 0.0:
 		# A quieter sound: a look that way, no start.
 		if is_instance_valid(who) and who is Node3D and who != body:
-			_who = _face_of(who)
+			_look_at(who)
 		else:
 			_who = null
 			_point = at + Vector3.UP * 1.0
@@ -450,3 +512,28 @@ func _on_exploded(at: Vector3, _kg: float) -> void:
 func _on_near_miss(person: Node, shooter: Node, _distance: float, at: Vector3, _speed: float, _tumbling: bool) -> void:
 	if person == body and _awake():
 		_start(at, shooter)
+
+
+func _on_spoke(speaker: Node, text: String) -> void:
+	_hears(speaker, text)
+
+
+func _on_overheard(speaker: Node, text: String, _info: Dictionary) -> void:
+	_hears(speaker, text, true)
+
+
+## Someone begins a line: he knows they're talking for as long as it takes to say, and, said to the room
+## from close by (`talker_turn_range`), his eyes are free to go to them in a moment (a start, a fight and
+## his own hold on a foe aside).
+func _hears(speaker: Node, text: String, aside := false) -> void:
+	if not (speaker is Node3D) or not _awake():
+		return
+	_said[speaker] = _clock + Speech.seconds_of(text)
+	_aside[speaker] = aside
+	# (Only a voice close by breaks the look he's holding; one further off waits for his next look.)
+	if speaker == body or aside or _startled > 0.0 or _fighting() \
+			or (speaker as Node3D).global_position.distance_to(body.global_position) > tuning.talker_turn_range:
+		return
+	var soon := _rng.randf_range(tuning.talker_turn.x, tuning.talker_turn.y)
+	_hold = minf(_hold, soon)
+	_pick_in = minf(_pick_in, soon + 0.001)

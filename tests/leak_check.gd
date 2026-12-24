@@ -33,6 +33,12 @@ const IGNORED_STATICS := {
 	"LookPreset.defaults": true,  # (each address as first read this run: the look panel's Reset)
 	"DepthMosaic.tuning": true,  # (its file, read on first use)
 	"CrashReports.packed": true,  # (what the black box packed this run)
+	# (#2200: counts of the members a resting building was asked to make, and by whom)
+	"StructureSleep.single_wakes": true, "StructureSleep.piece_wakes": true, "StructureSleep.looks": true,
+	"StructureSleep.made_us": true, "StructureSleep.whole_wakes": true,
+	"StructureSleep._burst": true, "StructureSleep._burst_tick": true,
+	"MeshRecipe.made": true, "MeshRecipe.made_us": true,  # (#2209: shared boards' meshes made again, a count)
+	"MeshRecipe._by_shape": true,  # (a recipe a board shape, for the run: the members of every building hold them)
 }
 
 ## Statics a scene's look sets as it runs (LightLooks blends them by the hour; every file that loads the

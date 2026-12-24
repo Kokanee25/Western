@@ -47,6 +47,16 @@ var _folk: ValleyFolk
 var _folk_was := &""
 var _rng := RandomNumberGenerator.new()
 var blows := 0
+## The fight's two quiet ends (#2206, the long run: a fight you were losing, or had stopped, never ended): his
+## blows on you since your last on him, and how long since you last went at him (a punch thrown, a hold).
+var unanswered := 0
+var quiet := 0.0
+## He's seen your haymaker coming (decided once a wind) and has his arms up for it.
+var _reads_it := false
+var _backed := 0.0
+var _wind_seen := false
+## Put down hurt: the fight ended with him on the floor (the room's "down" line, the log).
+var laid_out := false
 ## Lines said this fight (a line once).
 var said := {}
 
@@ -124,6 +134,8 @@ func fights() -> bool:
 ## A blow landed on him (`joules` on the part, `hard`: a haymaker), from `dir`.
 func took(joules: float, hard: bool, side: float) -> void:
 	blows += 1
+	unanswered = 0
+	quiet = 0.0
 	var fo := TryBrawl.cfg("foe")
 	will = clampf(will + float(fo.per_hard if hard else fo.per_blow), 0.0, 1.0)
 	TryBrawlReact.took(man, joules, side)
@@ -148,6 +160,12 @@ func step(delta: float) -> void:
 		state = &"down"
 		holds_you = 0.0
 		swing_t = -1.0
+		# Put down hurt (knocked cold, or too hurt to bounce up: not `rise_ok`'s unhurt fall), the fight's over
+		# for him and his own brain has him again: it gets him up when he can stand, or has him call for help
+		# (#2206: held by the brawl, the loudmouth lay awake on the saloon floor for an hour of the clock).
+		if man.limp and not man.rise_ok:
+			laid_out = true
+			state = &"done"
 		return
 	if state == &"down":
 		# Up again: it took something out of him.
@@ -167,8 +185,31 @@ func step(delta: float) -> void:
 	var held := brawl.gripping(man)
 	if not held and man.stumbling <= 0.0:
 		man.face(player.global_position + Vector3.UP * 1.5)
+	# The quiet ends (#2206). You've stopped going at him (no punch thrown his way, no hold): a man who'd had
+	# enough steps off after `let_be_s`; a man still fighting who has landed `point_blows` on you unanswered, or
+	# swung at your guard for `point_s`, has made his point and leaves it there.
+	quiet = 0.0 if held or brawl.winding() or brawl.punching() else quiet + delta
+	if state == &"square" and holds_you <= 0.0 and swing_t < 0.0:
+		if not fights() and quiet >= float(fo.get("let_be_s", 3.0)):
+			state = &"backing"
+		elif fights() and (unanswered >= int(fo.get("point_blows", 3)) or quiet >= float(fo.get("point_s", 12.0))):
+			brawl.say_once(self, "point")
+			brawl.log.append(["made_his_point", man.person_id, unanswered])
+			state = &"done"
+			return
 	cover_s = maxf(cover_s - delta, 0.0)
-	var want_cover := cover_s > 0.0 or (state != &"backing" and not fights() and brawl.winding())
+	# A wound haymaker is there to be seen (#2206: it put every man down in one, a 1.1 s fight): a man still
+	# fighting, on his feet and not mid-swing reads it by his nerve, once a wind, and gets his arms up in its way.
+	var wind := brawl.winding()
+	if wind and not _wind_seen:
+		# (staggered by the jab before it, he's half as likely to: the jab sets it up)
+		_reads_it = fights() and swing_t < 0.0 and not held \
+				and _rng.randf() < clampf(float(fo.get("reads_hay", 0.3)) + float(fo.get("reads_nerve", 0.5)) * float(mind.get("nerve", 0.5)), 0.0, 0.95) \
+				* (float(fo.get("reads_staggered", 0.5)) if man.stumbling > 0.0 else 1.0)
+	elif not wind and not brawl.punching():
+		_reads_it = false
+	_wind_seen = wind
+	var want_cover := cover_s > 0.0 or _reads_it or (state != &"backing" and not fights() and wind)
 	var cs: Dictionary = TryBrawl.cfg("fists")
 	cover = move_toward(cover, 1.0 if want_cover else 0.0, delta / float(cs.cover_s if want_cover else cs.uncover_s))
 	if cover > 0.01:
@@ -186,7 +227,10 @@ func step(delta: float) -> void:
 	match state:
 		&"backing":
 			# Had enough: a step or two off, and then his own brain has him (his fear of you takes him off).
-			if d < 2.2 and man.stumbling <= 0.0 and not held:
+			# (`back_s` at the most, #2206: backed against the bar he never got his two metres, and stood in the
+			# fight for half a minute more)
+			_backed = _backed + delta if not held else 0.0
+			if d < 2.2 and man.stumbling <= 0.0 and not held and _backed < float(fo.get("back_s", 2.5)):
 				man.walk_to(man.global_position - to_you.normalized() * 1.0, 1.4, delta, false)
 			elif not held:
 				state = &"done"

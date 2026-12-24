@@ -8,7 +8,8 @@ extends Node3D
 ## file with "stove"; idle (no process) until it spills.
 ##
 ## "stove": {"member": the firebox's member id, "door": [x, y, z] where the coals come out, "glow_at",
-## "radius", "seconds", "heating", "lit_from", "lit_until", "glow" (the light's energy)}.
+## "radius", "seconds", "heating", "lit_from", "lit_until", "glow" (the light's energy), "glow_range" (its reach, m;
+## 2.2 unless named: #2132's look audit, the box stove's light through its iron lit the whole box of sand cream-white)}.
 
 ## The coals land a moment after it starts over (it's falling), where its door is then.
 const SPILL_AFTER := 0.6
@@ -27,7 +28,7 @@ func _ready() -> void:
 	_glow = OmniLight3D.new()
 	_glow.name = "Glow"
 	_glow.light_color = Color(1.0, 0.45, 0.16)
-	_glow.omni_range = 2.2
+	_glow.omni_range = float(spec.get("glow_range", 2.2))
 	_glow.shadow_enabled = false
 	_glow.position = PropKit.vec(spec.get("glow_at", [0.0, 0.4, 0.0]))
 	add_child(_glow)

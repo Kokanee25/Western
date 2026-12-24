@@ -1,0 +1,5 @@
+# #1870: the lighting bake-off in the valley's undertaker: RoomLight, baked lightmaps, VoxelGI; stills, a slow pan, frame times, the wall shot out.
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --lot=undertaker --out=$OUT/undertaker --frames=/tmp/bakeoff_undertaker --warm=30
+@encode /tmp/bakeoff_undertaker/built_A $OUT/undertaker/pan_A.mp4 30
+@encode /tmp/bakeoff_undertaker/built_B $OUT/undertaker/pan_B.mp4 30
+@encode /tmp/bakeoff_undertaker/built_C $OUT/undertaker/pan_C.mp4 30

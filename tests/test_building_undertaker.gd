@@ -116,7 +116,21 @@ func test_the_cellar_is_rooms_and_every_room_is_lit() -> void:
 		if r.id != "loft":
 			check(lit.has(r.id), "the %s has a lamp" % r.id)
 	var probe := b.get_node(^"InteriorAmbient") as ReflectionProbe
-	check(probe.size.x >= b.width - 0.01 and probe.size.z >= b.depth - 0.01, "the fill reaches the outer walls (%s)" % probe.size)
+	# (whole 5 cm inside the outer faces, as it was: #2176 drew the box in by what it took off the blend)
+	var in_by := maxf(b.width - probe.size.x, b.depth - probe.size.z) * 0.5 + probe.blend_distance
+	check(in_by <= 0.0501, "the fill reaches the outer walls (%s, whole %.3f m in)" % [probe.size, in_by])
+	# (#2176, art's: the floor by day took the sky's ambient, lit in a shuttered room) The house's fill is whole on
+	# the ground floor's top and the cellar's on the boards' underside: each box's face a blend's depth past them,
+	# and the two never overlap.
+	var cellar := b.get_node(^"CellarAmbient") as ReflectionProbe
+	var top := float(spec.levels.ground.top)
+	var under := top - float(spec.frame.floor_board.thick)
+	var house_lo := probe.position.y - probe.size.y * 0.5
+	var cellar_hi := cellar.position.y + cellar.size.y * 0.5
+	check(top - house_lo >= probe.blend_distance - 0.0002 and house_lo > under,
+			"the house's fill whole on the floor's top (its box %.4f m under it, blend %.4f; the boards %.3f)" % [top - house_lo, probe.blend_distance, top - under])
+	check(cellar_hi - under >= cellar.blend_distance - 0.0002 and cellar_hi <= house_lo + 0.0002,
+			"the cellar's whole on the boards' underside (%.4f m over it, blend %.4f), under the house's" % [cellar_hi - under, cellar.blend_distance])
 
 
 ## The bulkhead (Bulkhead, the part): the passage through the foundation under its lintel is open,

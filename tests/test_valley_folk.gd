@@ -85,7 +85,11 @@ func _off_post(id: StringName) -> float:
 
 
 ## Leaves them all out of town (the clock at noon, a jump: gone at once).
+## (A happening an earlier test left running stands aside, as a sleep or a wait makes it in the game,
+## `ValleyFolk`'s "hours": the clock's jump alone left its men `called` into the next test's day, #1832.)
 func _empty() -> void:
+	if _folk().happen != null:
+		_folk().happen.stand_aside("hours")
 	await _at(12.0)
 	await physics_frames(2)
 
@@ -181,6 +185,8 @@ func _in_happening() -> Dictionary:
 			for k: String in ["a", "b", "w", "thief"]:
 				if e.has(k):
 					held[StringName(String(e[k]))] = true
+			for pid: Variant in e.get("crowd", []):  # (a fight's crowd)
+				held[StringName(String(pid))] = true
 	return held
 
 
@@ -218,7 +224,7 @@ func test_saloon_b_s_ways_in_are_walkable() -> void:
 ## drink): every one at his post in its bar room, none of them inside a prop (the bar, the tables and
 ## chairs, the stove, the piano; a man sat in his chair is in it), and no two in one place.
 func test_the_room_at_its_fullest_fits_saloon_b() -> void:
-	_clock().day = 2
+	_clock().day = 3  # (a Monday: day 2 is a Sunday, #1832)
 	await _empty()
 	await _at(20.25)
 	await physics_frames(60 * 4)
@@ -399,6 +405,8 @@ func _where_wrong(h: float) -> Array:
 
 
 func test_the_day_every_hour_bands_on_and_off() -> void:
+	var was_day := _clock().day
+	_clock().day = 3  # an ordinary day (#1832: day 1's a payday, day 2 a Sunday)
 	await _empty()
 	var f := _folk()
 	var walk_h: Variant = f.data.walk_in_h
@@ -426,6 +434,7 @@ func test_the_day_every_hour_bands_on_and_off() -> void:
 		check(most <= 24, "never more than 24 bodies in the world (%d)" % most)
 	Settings.people_bands = bands
 	f.data.walk_in_h = walk_h
+	_clock().day = was_day
 
 
 func test_the_book_shows_lit_windows_and_smoke() -> void:
@@ -452,10 +461,14 @@ func test_the_book_shows_lit_windows_and_smoke() -> void:
 	s = shows.call()
 	check(s.hotel.smoke and s.undertaker.smoke, "breakfast smoke (%s)" % [s])
 	check(not s.hotel.lit, "no lamp by day")
-	# Supper, after dark: the undertaker's lit and smoking; the hotel's smoke (the miner at supper).
+	# Supper: at half past six in June still day (#1832: the sun down 19:24), smoke and no lamp; by five
+	# to seven, dusk coming, the undertaker's lit and smoking; the hotel's smoke (the townsman at supper).
 	await _at(18.5)
 	s = shows.call()
-	check(s.undertaker.lit and s.undertaker.smoke and s.hotel.smoke, "supper (%s)" % [s])
+	check(s.undertaker.smoke and s.hotel.smoke and not s.undertaker.lit, "supper in daylight (%s)" % [s])
+	await _at(18.95)
+	s = shows.call()
+	check(s.undertaker.lit and s.undertaker.smoke and s.hotel.smoke, "supper by lamp (%s)" % [s])
 	await _at(12.5)
 	s = shows.call()
 	check(s.hotel.smoke and s.general_store.smoke and s.blacksmith.smoke and not s.undertaker.smoke, "dinner at noon, but the undertaker's on his walk (%s)" % [s])
@@ -488,6 +501,7 @@ func _run_clock(from: float, to: float, step := 0.02) -> void:
 func test_nobody_appears_or_vanishes_in_view() -> void:
 	await _empty()
 	var f := _folk()
+	f.happen.due.clear()  # (today's happenings off: this is the miner's coming and going, not a dispute's)
 	await _at(18.9)
 	await _watch_hotel(true)
 	var door: Vector3 = f.places.at(&"hotel")
@@ -530,10 +544,13 @@ func test_day_kinds_sunday_and_payday() -> void:
 	await _empty()
 	var f := _folk()
 	var c := _clock()
-	check_eq(String(f.day_kind(1)), "ordinary", "day 1 a working day")
-	check_eq(String(f.day_kind(7)), "sunday", "day 7 a Sunday")
-	check_eq(String(f.day_kind(13)), "payday", "day 13 a payday (the second Saturday)")
-	c.day = 7
+	# (#1832: day 1 is Saturday 24 June 1882, a payday; every Saturday one, Payday Night day 20)
+	check_eq(String(f.day_kind(1)), "payday", "day 1 a payday (a Saturday)")
+	check_eq(String(f.day_kind(2)), "sunday", "day 2 a Sunday")
+	check_eq(String(f.day_kind(3)), "ordinary", "day 3 a working day")
+	check_eq(String(f.day_kind(8)), "payday", "day 8 a payday (the next Saturday)")
+	check_eq(String(f.day_kind(20)), "payday_night", "day 20 Payday Night")
+	c.day = 2
 	await _at(4.0)  # (the day set while the clock's jumped: a cut, not a day kind changing as you watch)
 	await _at(12.0)
 	check(f.book.row(&"undertaker").get("in") == &"undertaker" and not f.people.has(&"undertaker"),
@@ -542,10 +559,10 @@ func test_day_kinds_sunday_and_payday() -> void:
 	await _at(8.7)
 	check_eq(String(f.book.row(&"townsman").get("do", "")), "breakfast", "a Sunday's late breakfast")
 	# A night past midnight is still Sunday's.
-	c.day = 8
+	c.day = 3
 	await _at(3.0)
 	check_eq(String(f.report()["_day"]["kind"]), "sunday", "three in the morning still Sunday's night")
-	c.day = 13
+	c.day = 8
 	await _at(18.5)
 	check(f.people.has(&"miner"), "payday: the miner at the bar early (%s)" % f.report().get("miner"))
 	c.day = 1

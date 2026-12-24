@@ -137,6 +137,12 @@ func hall_use(lot_id: String, id: String) -> Array:
 
 # --- The set: the bar, the card table, the piano ------------------------------------------------
 
+## The table's cards by this run of the town (#2230: a fresh game dealt Earl eights and fours every time); run 0, the
+## tests', as they always fell.
+static func seed_cards(game: CardGame, s: Dictionary, run: int) -> void:
+	game.rng.seed = int(s.get("cards_seed", 766)) + run
+
+
 ## The night's set is saloon B's own (#1230, Sean on #755: the evening moved in off the yard): its
 ## bar (`bar`: the kit bar section nearest `hall_bar` [x, z] in the building's space), No Law's card
 ## table (`table`: the kit card table nearest `hall_table`) and its four chairs (`chair_n` .. `chair_w`
@@ -148,7 +154,7 @@ func _build_set() -> void:
 	vf.cards = CardGame.new()
 	# The table talks between hands, not over them (#1293).
 	vf.cards.between_talk = func() -> float: return vf.overheard.table_break(vf._ran) if vf.overheard else 0.0
-	vf.cards.rng.seed = int(s.get("cards_seed", 766))
+	seed_cards(vf.cards, s, vf.run_seed)
 	var hall := String(s.get("hall", ""))
 	if vf.halls.has(hall) and is_instance_valid(vf.halls[hall]):
 		_bind_hall_set(s)
@@ -173,6 +179,30 @@ func _build_set() -> void:
 		i += 1
 
 
+## A table's chairs (the building puts four round each card table) by compass from it (north is -z, each
+## with meta `compass`): `chair_<pre>n` .. `chair_<pre>w`.
+func _bind_chairs(kit: Array, table: Node3D, pre: String, within: float) -> void:
+	var dirs := {"n": Vector3(0, 0, -1), "e": Vector3(1, 0, 0), "s": Vector3(0, 0, 1), "w": Vector3(-1, 0, 0)}
+	for k: Node in kit:
+		var c := k as KitProp
+		if c == null or c.kit_id != &"chair":
+			continue
+		var to := c.global_position - table.global_position
+		to.y = 0.0
+		if to.length() > within:
+			continue
+		var best := ""
+		var best_dot := -INF
+		for d: String in dirs:
+			var dd := to.normalized().dot(dirs[d])
+			if dd > best_dot:
+				best_dot = dd
+				best = d
+		if not vf.props.has("chair_" + pre + best):
+			c.set_meta(&"compass", best)
+			vf.props["chair_" + pre + best] = c
+
+
 func _bind_hall_set(s: Dictionary) -> void:
 	var hall := String(s.hall)
 	var b: Node3D = vf.halls[hall]
@@ -187,26 +217,18 @@ func _bind_hall_set(s: Dictionary) -> void:
 	if table == null:
 		return
 	vf.props["table"] = table
-	# Its chairs (the building puts four round each card table) by compass from it: north is -z.
-	var dirs := {"n": Vector3(0, 0, -1), "e": Vector3(1, 0, 0), "s": Vector3(0, 0, 1), "w": Vector3(-1, 0, 0)}
-	for k: Node in kit:
-		var c := k as KitProp
-		if c == null or c.kit_id != &"chair":
+	_bind_chairs(kit, table, "", float(s.get("chair_m", 1.3)))
+	# The room's other tables (#2206, payday: sixteen chairs stood empty every night): `tables` id -> [x, z],
+	# each one's chairs `chair_<id>_n` .. `chair_<id>_w` and the table `table_<id>`.
+	var more: Dictionary = s.get("tables", {})
+	for id: String in more:
+		if id.begins_with("_"):
 			continue
-		var to := c.global_position - table.global_position
-		to.y = 0.0
-		if to.length() > float(s.get("chair_m", 1.3)):
-			continue
-		var best := ""
-		var best_dot := -INF
-		for d: String in dirs:
-			var dd := to.normalized().dot(dirs[d])
-			if dd > best_dot:
-				best_dot = dd
-				best = d
-		if not vf.props.has("chair_" + best):
-			c.set_meta(&"compass", best)
-			vf.props["chair_" + best] = c
+		var at: Array = more[id]
+		var t := _nearest_kit(kit, &"card_table", hall_point(hall, [at[0], fl, at[1]]), 1.0)
+		if t != null and t != table:
+			vf.props["table_" + id] = t
+			_bind_chairs(kit, t, id + "_", float(s.get("chair_m", 1.3)))
 	var pd: Dictionary = s.get("hall_piano", {})
 	var dressed: Dictionary = (b.get(&"dressed") as Dictionary).get(String(pd.get("batch", "S1")), {})
 	if dressed.get(String(pd.get("id", "piano"))) is Node3D:
@@ -315,6 +337,10 @@ func spot_point(post: Dictionary) -> Array:
 		return [at, hall_point(lot_id, [fa[0], l[1], fa[1]], 1.5)]
 	if post.has("chair"):
 		var chair := vf.props.get("chair_" + String(post.chair)) as KitProp
+		if chair == null or not is_instance_valid(chair):
+			# (no such chair here, #2206: the social lab's town has no furniture, a region may leave the hall out)
+			var by := lot_point(String((vf.data.get("set", {}) as Dictionary).get("hall", "saloon")), 6.0, 6.0, 0.05)
+			return [by, by + Vector3.FORWARD]
 		return [Seating.spot(chair), Seating.faces(chair)]
 	if post.get("_seat") is KitProp and is_instance_valid(post._seat):
 		var seat: KitProp = post._seat

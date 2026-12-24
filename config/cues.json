@@ -23,7 +23,12 @@
       "arrest": "He's given up. G: bind him and take him in.",
       "drunk": "He's drunk. G: walk him to the jail to sleep it off."
     },
-    "kick": {
+    "word": {
+   "_doc": "T, the quick word (QuickWord), and what else parts a quarrel (#2230): the first time the deputy's in reach of one and looking at it (TownTrouble.could_part). Looked for with the law's.",
+   "seconds": 5.0,
+   "text": "T: a word to them. Or step in between."
+  },
+  "kick": {
       "_doc": "The line shack's barred door (NoJusticeCabin): the first time you press E (interact) within `door_m` of it before a kick has landed: it says the kick is F (#1868).",
       "door_m": 1.8, "seconds": 5.0,
       "text": "It's barred inside. Kick it: F."

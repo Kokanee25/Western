@@ -553,6 +553,7 @@ func _hour_come() -> bool:
 static func _hat(m: HumanBody, on: bool) -> void:
 	for piece: MeshInstance3D in m._hat_pieces():
 		piece.visible = on
+	m.bare_head(not on)  # his hair and scalp show without it (a MetaHuman's)
 
 
 func man(id: StringName) -> HumanBody:

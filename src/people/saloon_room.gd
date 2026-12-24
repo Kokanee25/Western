@@ -140,7 +140,7 @@ func open() -> bool:
 
 ## The room's building shows a lit window (BookLights): open, after dark, someone in.
 func lit() -> bool:
-	var dark: Array = (folk.data.get("book", {}) as Dictionary).get("dark", [18.0, 6.0])
+	var dark: Array = folk.dark_hours()
 	if not d.has("lights") or not open() or not ValleyFolk.in_hours(folk.hour(), dark):
 		return false
 	if not _built:
@@ -669,6 +669,9 @@ func _events(p: Node3D, dt: float) -> void:
 	if you_in and not was and _clock - _entered_at > _n("enter_again_s", 120.0):
 		_entered_at = _clock
 		_enter_tries = 4
+	# (Looked for longer than the hail: most are at their cards or their talk, and it's the evening's news, #2231.)
+	if you_in and _clock - _entered_at < _n("beaten_s", 20.0) and _hail_beaten(p):
+		_enter_tries = 0
 	# (A few looks for it: the man who hails him has to have seen him come in.)
 	if _enter_tries > 0 and you_in:
 		_enter_tries -= 1
@@ -768,6 +771,33 @@ func _you_came_in(p: Node3D) -> bool:
 	return true
 
 
+var _beaten_day := -1
+
+
+## Put on the floor by fists these last days (#2231): a man who knows it and sees you says so as you come in, the
+## one who did it first; once a town day, whatever they make of you.
+func _hail_beaten(p: Node3D) -> bool:
+	if _beaten_day == folk.town_day() or folk.news == null or since_trouble < _n("hold_s", 10.0) \
+			or not folk.news.records.any(func(r: Dictionary) -> bool: return r.whom == TownNews.HARLAN):
+		return false
+	var men: Array = ins.filter(func(o: StringName) -> bool: return int(folk.daybook.days_beaten(o)[0]) > 0)
+	men.sort_custom(func(a: StringName, b: StringName) -> bool: return folk.daybook.days_beaten(a)[1] > folk.daybook.days_beaten(b)[1])
+	for o: StringName in men:
+		var b := _brain(o)
+		if not can_do(o) or b == null or b.senses == null or not b.senses.sees(p):
+			continue
+		var l := folk.room_line(o, "room.beaten")
+		if l.is_empty() and folk.overheard != null and folk.overheard.busy(o):
+			folk.overheard.spoke(folk.folk_man(o), folk._ran)  # (he breaks off his talk for it, as a warm man does)
+			l = folk.room_line(o, "room.beaten")
+		if l.is_empty():
+			continue
+		_beaten_day = folk.town_day()
+		_give(o, {"what": &"hail", "for": 2.2, "look": p, "say": String(l[1]), "line": String(l[0]), "say_at": 0.3}, ["you"])
+		return true
+	return false
+
+
 ## The barkeep's glass, set down unasked before a man he's warm to (once a night).
 func _glass_step(p: Node3D, dt: float) -> void:
 	var g: Dictionary = d.get("glass", {})
@@ -841,6 +871,12 @@ func _on_deed(actor: Node, kind: StringName, _target: Node, at: Vector3) -> void
 func _on_shot(origin: Vector3, _direction: Vector3, shooter: Node) -> void:
 	if _built and inside(origin, float((d.get("trouble", {}) as Dictionary).get("shot_m", 15.0))):
 		trouble(origin, shooter as Node3D)
+
+
+## Is the room hushed for `at` (#2206): in it, and trouble within `hold_s` (a fight going on: every blow is
+## trouble again)? Nobody there starts a chat, an overheard exchange or the day's news to you through it.
+func hushed(at: Vector3) -> bool:
+	return _built and since_trouble < _n("hold_s", 10.0) and inside(at, 1.0)
 
 
 ## Trouble at `at` (by `who`): the director stops, and each man who hasn't sensed it himself looks

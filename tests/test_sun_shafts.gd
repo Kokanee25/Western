@@ -1,7 +1,8 @@
 extends TestCase
 ## SunShafts (#1576): the sun through a building's openings and board gaps hangs in its air as
 ## shafts, along the sun, gone when the sun is off that wall or down; motes only in them; dustier
-## rooms by their age and keeping; stirred by a shot inside; off takes it all away.
+## rooms by their age and keeping; stirred by a shot inside; off takes it all away. A ball's hole the sun
+## gets through (#2176) has its own pencil of dust and a spot where it lands, by day only.
 
 
 var was_real := false
@@ -294,3 +295,156 @@ func test_dust_by_age_and_keeping() -> void:
 class SpecLike:
 	extends Node
 	var spec := {}
+
+
+func test_a_building_is_near_by_where_the_camera_is_now() -> void:
+	# #2169: looked for again only once the camera has moved far enough for one to come or go.
+	var parts: Array = await _scene(Vector3(0.2, -0.8, 0.6))
+	var b: FalseFrontBuilding = parts[0]
+	var ss: SunShafts = parts[2]
+	var h := ss.house_of(b)
+	var cam := Camera3D.new()
+	add_child(cam)
+	cam.global_position = b.to_global(Vector3(b.width * 0.5, 1.6, -5.0))
+	cam.make_current()
+	await process_frames(2)
+	check(h.near and h.mesh.visible, "5 m off: its shafts drawn")
+	var near := SunShafts.tune().near
+	cam.global_position = b.to_global(Vector3(b.width * 0.5, 1.6, -near - 1.0))
+	await process_frames(2)
+	check(not h.near and not h.mesh.visible and not h.motes.visible, "past `near`: put away within a frame")
+	cam.global_position = b.to_global(Vector3(b.width * 0.5, 1.6, -near + 1.0))
+	await process_frames(2)
+	check(h.near and h.mesh.visible, "two metres nearer: back within a frame")
+	cam.queue_free()
+	await _tidy(parts)
+
+
+func test_the_shafts_shaders_follow_the_light() -> void:
+	# #2169: sent only when changed, so a change must go.
+	var parts: Array = await _scene(Vector3(0.2, -0.8, 0.6))
+	var h := (parts[2] as SunShafts).house_of(parts[0])
+	var sun: DirectionalLight3D = parts[4]
+	var was: Vector3 = h.material.get_shader_parameter(&"sun_light")
+	sun.light_energy = 0.5
+	await process_frames(2)
+	var now: Vector3 = h.material.get_shader_parameter(&"sun_light")
+	check(now.distance_to(was * 0.5) < 0.01 * was.length(), "half the sun, half the light in them (%s, %s)" % [was, now])
+	for u: StringName in [&"gain", &"phase_g", &"steps", &"extinction", &"sun_dir"]:
+		check(h.material.get_shader_parameter(u) != null, "%s sent" % u)
+	await _tidy(parts)
+
+
+## (#2176, Sean's hero moment) A ball's hole breaks nothing, so it's no opening: the hole the sun gets through
+## has a thin shaft in the dust down the sun's own line and a spot where it lands, by day only; a hole in a wall
+## the sun is off has none. The holed board casts its own carved shadow (out of its batch's joined one, #2118), so
+## its shadow follows the hole too.
+func test_a_balls_hole_the_sun_gets_through_has_a_pencil_of_dust_and_a_spot() -> void:
+	if not StructureMember.voxels_available():
+		check(false, "the native plugin carves (VoxelMember registered, voxel damage on)")
+		return
+	# The sun on the left wall (it has no window), in and down across the room.
+	var l := Vector3(1.0, -0.5, 0.15).normalized()
+	var parts: Array = await _scene(l)
+	var b: FalseFrontBuilding = parts[0]
+	var ss: SunShafts = parts[2]
+	var sun: DirectionalLight3D = parts[4]
+	var h := ss.house_of(b)
+	check(h.hole_lines.is_empty(), "no holes: no pencils")
+	var bal := Ballistics.new()
+	add_child(bal)
+	var space := b.get_world_3d().direct_space_state
+	# A place on the left wall's boards with no stud behind it, on the sun's line.
+	var at := Vector3.INF
+	var board: StructureMember = null
+	for i in 12:
+		var p := b.to_global(Vector3(0.0, 2.0, b.depth * 0.35 + 0.11 * i))
+		var q := PhysicsRayQueryParameters3D.create(p - l * 1.5, p + l * 0.25, Layers.WORLD)
+		var first := space.intersect_ray(q)
+		if first.is_empty() or not first.collider is StructureMember:
+			continue
+		q.exclude = [first.rid]
+		if space.intersect_ray(q).is_empty():
+			at = p
+			board = first.collider
+			break
+	check(board != null, "a board of the left wall with nothing behind it")
+	if board == null:
+		await _tidy(parts + [bal])
+		return
+	var whole := board.drawn_node().mesh if board.drawn_node() else null
+	var gun := RevolverTuning.new()
+	var ball := bal.fire(at - l * 1.5, l, gun.muzzle_velocity, gun.bullet_mass, gun.bullet_diameter)
+	for i in 90:
+		await physics_frames(1)
+		if bal.bullets.is_empty():
+			break
+	check(not ball.hits.is_empty() and ball.hits[0].penetrated, "the ball goes through the board")
+	check(not board.holes.is_empty(), "and leaves its hole in it")
+	var works := b.get_node_or_null(^"VoxelWorks") as VoxelWorks
+	if works:
+		works.finish()
+	await _settle(ss)
+	# The board's shadow follows its hole: out of its batch (and so its joined shadow), its own carved mesh casting.
+	var drawn := board.drawn_node()
+	check(not b._batched.has(board), "the holed board is out of its batch")
+	check(drawn != null and drawn.visible and drawn.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON,
+			"it casts its own shadow")
+	check(drawn != null and drawn.mesh != whole, "from its carved mesh: the hole is in its shadow")
+	# The pencil and its spot.
+	check_eq(h.hole_lines.size(), 1, "the sun gets through the hole")
+	if h.hole_lines.size() == 1:
+		var line: Dictionary = h.hole_lines[0]
+		check((line.from as Vector3).distance_to(at) < 0.05, "from the hole (%.3f m off)" % (line.from as Vector3).distance_to(at))
+		check(rad_to_deg(((line.to as Vector3) - (line.from as Vector3)).angle_to(l)) < 0.5, "down the sun's line")
+		var lands := b.to_local(line.to)
+		check(lands.x > 0.3 and lands.x < b.width + 0.1 and lands.y < 2.0, "on into the room and down (%s)" % lands)
+		check(is_instance_valid(h.hole_mesh) and h.hole_mesh.visible and h.hole_mesh.mesh != null, "its pencil drawn")
+		check(float(h.hole_material.get_shader_parameter(&"gain")) > 0.0, "lit in the room's dust")
+		# The sun's image through a pinhole (#2163's critic: no gold rod): the hole's own width at the wall, wider by
+		# the sun's half degree a metre, in a box that holds it; and the dust lit round its mouth, a second box.
+		var r := SunShafts.hole_radius(line)
+		check(float(line.get("radius", 0.0)) > 0.0 and r >= SunShafts.tune().hole_radius_min and r <= SunShafts.tune().hole_radius_max,
+				"the hole's own radius, within the dials (%.4f m of %.4f)" % [r, float(line.get("radius", 0.0))])
+		check_eq(float(h.hole_material.get_shader_parameter(&"pencil")), 1.0, "drawn as a pinhole's beam")
+		if is_instance_valid(h.hole_mesh) and h.hole_mesh.mesh != null:
+			var arrays := h.hole_mesh.mesh.surface_get_arrays(0)
+			var info: PackedFloat32Array = arrays[Mesh.ARRAY_CUSTOM3]
+			check_eq((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(), 16, "two boxes: its beam and its mouth's glow")
+			check_near(info[0], r, 0.0001, "the beam's box carries the hole's radius")
+			check_near(info[1], 2.0 * (r + SunShafts.SUN_HALF * float(line.run)) + 0.004, 0.0005,
+					"as wide as the sun's image at its far end (%.3f m over %.2f m)" % [info[1], float(line.run)])
+			check(info[1] > 2.0 * r + 0.01, "wider than the hole: it spreads")
+			check_near(info[32], -SunShafts.tune().hole_aureole_size, 0.0001, "the glow's box its ball's radius, marked by its sign")
+		var spots := h.hole_spots.filter(func(d: Decal) -> bool: return d.visible)
+		check_eq(spots.size(), 1, "one spot where it lands")
+		if spots.size() == 1:
+			var d: Decal = spots[0]
+			check(d.global_position.distance_to(line.to) < 0.01, "where the sun lands")
+			check(d.emission_energy > 0.0, "lit by the sun (%.2f)" % d.emission_energy)
+			check(d.size.x > maxf(2.0 * r, SunShafts.tune().hole_spot_size) * 2.0, "the sun's own image: wider the further it's thrown (%.3f m)" % d.size.x)
+		# The shots' own dust: a stirred room's pencils are brighter.
+		var calm: float = h.hole_material.get_shader_parameter(&"gain")
+		Events.shot_fired.emit(b.to_global(Vector3(b.width * 0.5, 1.5, b.depth * 0.5)), Vector3.FORWARD, null)
+		await process_frames(2)
+		check(float(h.hole_material.get_shader_parameter(&"gain")) > calm, "brighter in the dust a shot raised")
+	# A ball out through the far wall, the wall the sun is off: its hole has no sun behind it.
+	var out_at := b.to_global(Vector3(b.width, 1.2, b.depth * 0.5))
+	bal.fire(out_at - Vector3.RIGHT * 1.0, Vector3.RIGHT, gun.muzzle_velocity, gun.bullet_mass, gun.bullet_diameter)
+	for i in 90:
+		await physics_frames(1)
+		if bal.bullets.is_empty():
+			break
+	if works == null:
+		works = b.get_node_or_null(^"VoxelWorks") as VoxelWorks
+	if works:
+		works.finish()
+	await _settle(ss)
+	check(h.holed.size() >= 2, "the second ball's hole is known (%d members holed)" % h.holed.size())
+	check_eq(h.hole_lines.size(), 1, "a hole in the wall the sun is off has no pencil")
+	# By day only: the sun down, they're out.
+	sun.visible = false
+	await process_frames(2)
+	check(not h.hole_mesh.visible, "no sun, no pencil")
+	check(h.hole_spots.all(func(d: Decal) -> bool: return not d.visible), "and no spot")
+	await _tidy(parts + [bal])

@@ -192,6 +192,128 @@ the heater and its hot tank against the bath rooms' wall (pipes through it to ea
 | heater_room | back 2, 0.91 x 1.22, sill 1 | reflector_lamp back 4.2, h 1.7, 0.9/5 m, shadows, 5-19 h |
 | his_room | front 3.05, 0.91 x 1.22, sill 0.8 | reflector_lamp yard 5, h 1.6, 0.8/5 m, 19-22 h |
 
+### The lights the building has (`tools/props/light_census.gd`, asked of the building itself)
+
+The building's own dials (its spec's `light`): `window_day` 12.0, `day_fill` 0.25. Faces are the valley's compass; sun is when it stands in front of the opening (the game's sun: it crosses the north sky).
+
+| Room | Lamps (how many, energy, reach m, lit) | Doors and windows (faces, size m, sun) |
+| --- | --- | --- |
+| shop | 2 x 2.6, 3.75 m, 17-19 h | door S 0.91 x 2.51, no sun; window S 1.52 x 2.13, no sun; window E 0.91 x 1.42, sun 5:00-11:30 |
+| bath_1 | 1 x 2.08, 3 m, 17-19 h | window W 0.6 x 0.6, sun 13:00-19:30 |
+| bath_2 | 1 x 2.08, 3 m, 7-19 h | **none** |
+| passage | **none** | **none** |
+| heater_room | 1 x 2.34, 3.75 m, 17-19 h | door N 0.86 x 2.03, sun 6:30-18:30; window N 0.91 x 1.22, sun 6:30-18:30 |
+| his_room | 1 x 2.08, 3.75 m, 19-22 h | window S 0.91 x 1.22, no sun |
+| loft | **none** | window N 0.76 x 0.91, sun 6:30-18:30 |
+
+### The lighting plan (#2163; `docs/briefs/cinematography.md` section 4)
+
+**The building's light in a sentence:** a clean, plain shop that lives by daylight: the street's sky through the big front window and the morning sun through the east one, the white things (towels, jackets, the mug case, the mirrors) the brightest in the room and the back of the shop a stop darker; lamps only for the last two hours before he shuts at seven. Sean's 1B on #2162: by day about the saloon's level (median 15), through its own windows.
+
+Shots are building metres (x along the front, y up, z back); the rig renders each at each of its hours in the valley: `tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/barber.json`.
+
+#### shop
+
+**What its light says:** By day the front window's sky lights the chairs from the street side and falls off toward the bath rooms' doors; before noon the east window's sun lies across the floor and the first chair. From five the two bracket lamps over the dressing cases light the mirrors and the man in the chair, the door end left dim.
+
+**Every light and its source:**
+
+- The front window and the door's glass on Main Street (south: sky only, the game's sun crosses the north sky).
+- The east window (direct sun 5:00 to 11:30).
+- Two bracket lamps with tin reflectors on the alley wall over the dressing cases (KitLamp00, KitLamp01), lit five till seven.
+
+**Sun and sky:** Front (south): sky only. East window: direct sun from sunrise to 11:30, its patch crossing the floor toward the chairs.
+
+**Haze and smoke:** Clean air: a little steam from the bath rooms' doors and the hot towels, no smoke to speak of.
+
+| Key shot | From | Looks at | fov | Hours | What it must show |
+| --- | --- | --- | --- | --- | --- |
+| from_door | 1.6, 2.6, 0.8 | 4.6, 2.3, 6.6 | 66 | 9, 15, 18 | the shop as you walk in: the chairs, the cases and their mirrors, the back falling off |
+| chairs | 0.7, 2.6, 6.8 | 5.2, 2.2, 2.2 | 66 | 15, 18 | from the back corner: the chairs against the front window's light |
+
+**Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): day: p50 12-22, dark 0.05-0.5, clipped 0-0.02; night: p50 2-14, dark 0.3-0.8, clipped 0-0.01, pool_over_median 8-400
+
+#### bath_1
+
+**What its light says:** A small wet room with one high window: the afternoon sun comes in as a shaft through the steam onto the tub; at evening one lamp by the door.
+
+**Every light and its source:**
+
+- The high alley window (west: direct sun 13:00 to sundown).
+- One bracket lamp by the door (KitLamp02), five till seven.
+
+**Sun and sky:** West: direct sun from 13:00, a small square high on the east partition, dropping to the tub by evening.
+
+**Haze and smoke:** Steam from the tub: the one room in the house with air you can see.
+
+| Key shot | From | Looks at | fov | Hours | What it must show |
+| --- | --- | --- | --- | --- | --- |
+| from_door | 3.85, 2.6, 7.65 | 5.8, 1.8, 9.5 | 66 | 15, 18 | the tub under the high window |
+| back | 5.75, 2.6, 9.6 | 3.9, 2, 7.7 | 66 | 15, 18 | back to the door: the lamp and the partition |
+
+**Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): day: p50 6-22, dark 0.05-0.7, clipped 0-0.02; night: p50 2-14, dark 0.3-0.8, clipped 0-0.01, pool_over_median 8-400
+
+#### bath_2
+
+**What its light says:** The inside bath room: no window, a transom over its door; its lamp burns all day (seven till seven), so it is lamplit at noon, a warm box off a daylit passage.
+
+**Every light and its source:**
+
+- One bracket lamp (KitLamp03), lit seven in the morning till seven at night.
+- The transom over its door: the passage's borrowed light.
+
+**Sun and sky:** None.
+
+**Haze and smoke:** Steam.
+
+| Key shot | From | Looks at | fov | Hours | What it must show |
+| --- | --- | --- | --- | --- | --- |
+| from_door | 1.45, 2.6, 7.65 | 3.3, 1.8, 9.6 | 66 | 12 | the tub by lamplight at noon |
+| back | 3.3, 2.6, 9.6 | 1.5, 2, 7.7 | 66 | 12 | back to the door and its transom |
+
+**Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): day: p50 2-14, dark 0.3-0.8, clipped 0-0.01, pool_over_median 8-400
+
+#### heater_room
+
+**What its light says:** The working room at the back: the back door and window give it the day (and, on this side of the street, the sun), coal dust and the heater's iron dark against them; a lamp for the last hours.
+
+**Every light and its source:**
+
+- The back door and the back window (north: direct sun 6:30 to 18:30 in this valley).
+- One bracket lamp on the back wall (KitLamp04), five till seven.
+- The heater's fire door when it is stoked (not a light in the game today).
+
+**Sun and sky:** North: direct sun most of the day, patches on the floor toward the passage.
+
+**Haze and smoke:** Coal dust and a little steam from the hot tank.
+
+| Key shot | From | Looks at | fov | Hours | What it must show |
+| --- | --- | --- | --- | --- | --- |
+| from_passage | 0.5, 2.6, 10.2 | 5.5, 2, 11.8 | 66 | 12, 18 | the heater and tanks against the back window |
+| back | 5.6, 2.6, 10.3 | 0.8, 2.1, 11.9 | 66 | 12, 18 | to the back door |
+
+**Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): day: p50 12-22, dark 0.05-0.5, clipped 0-0.02; night: p50 2-14, dark 0.3-0.8, clipped 0-0.01, pool_over_median 8-400
+
+#### his_room
+
+**What its light says:** His own room over the shop: one front window by day, grey and plain; at night one lamp by the bed from seven till ten, the locked desk at the pool's edge.
+
+**Every light and its source:**
+
+- The front window (south: sky only).
+- One bracket lamp on the front wall (KitLamp05), seven till ten.
+
+**Sun and sky:** None direct.
+
+**Haze and smoke:** None.
+
+| Key shot | From | Looks at | fov | Hours | What it must show |
+| --- | --- | --- | --- | --- | --- |
+| from_back | 0.6, 6.26, 6.8 | 4, 5.8, 0.5 | 66 | 15, 20 | the room toward its window |
+| from_window | 5.5, 6.26, 0.7 | 1, 5.7, 6.5 | 66 | 15, 20 | back into the room from the window end |
+
+**Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): day: p50 6-22, dark 0.05-0.7, clipped 0-0.02; night: p50 2-14, dark 0.3-0.8, clipped 0-0.01, pool_over_median 8-400
+
 ### Lighting audit: how each building's light is set up today (#2019 step 4; report only)
 
 **One path, five lamp sources.** Every valley building (and the farmhouse, the line shack, Harlan's) is a `SpecBuilding` (`src/structures/spec_building.gd`), built in one order: `furnisher._chandelier()`, `furnisher._lamps()`, `_kit()`, `_dressing()`, then `_lamp_light()` and `_add_interior_ambient()` (spec_building.gd:260-272). Every light is an `OilLamp` (one OmniLight3D). They come from five places, each with its own defaults:
