@@ -131,6 +131,31 @@ func _stand(id: StringName, r: Dictionary, m: float, facing := true) -> void:
 	man.rotation.y = atan2(-to.x, -to.z)
 
 
+## How far before the hole `id` can be stood with nobody else in his line to it: 2.5 m, or nearer. The test
+## is of what a man facing the hole sees, not of who stands between (#2217's red: that evening the miner stood
+## 0.7 m before Earl, in his line, so he saw the miner's back and found nothing; on main the line was clear).
+func _clear_m(id: StringName, r: Dictionary) -> float:
+	var n: Vector3 = r.n
+	n.y = 0.0
+	n = n.normalized()
+	var at: Vector3 = r.at
+	var others: Array[Vector3] = [_player().global_position]
+	for b: CivilianBrain in valley.folk.news.brains:
+		if is_instance_valid(b) and b.body != null and is_instance_valid(b.body) and b.body.person_id != id:
+			others.append(b.body.global_position)
+	for m: float in [2.5, 2.0, 1.5, 1.1]:
+		var clear := true
+		for o: Vector3 in others:
+			var d := o - at
+			var along := d.x * n.x + d.z * n.z  # (out from the wall)
+			var off := absf(d.x * n.z - d.z * n.x)  # (along it)
+			if along > -0.3 and along < m + 0.4 and off < 0.6:
+				clear = false
+		if clear:
+			return m
+	return 0.8
+
+
 ## You 2.5 m before the hole, the room looked round, then `id` put 2 m before it facing it (in the frame the
 ## room looks again: his seat turns him back).
 func _by_hole(id: StringName, r: Dictionary) -> void:
@@ -178,12 +203,13 @@ func test_noticed_only_by_men_who_saw_you_fire_or_see_the_hole() -> void:
 	if finder == &"":
 		return
 	# (Asked in the frame he's turned: at his chore, his seat turns him back to his table.)
-	_stand(finder, r, 2.5, false)
+	var before := _clear_m(finder, r)
+	_stand(finder, r, before, false)
 	check(not valley.folk.holes.sees_hole(finder, r), "his back to it, he doesn't see it")
 	valley.folk.holes.room_step(room, _player())
 	check(news.version_of(finder, int(r.id)).is_empty(), "nor holds it")
-	_stand(finder, r, 2.5, true)
-	check(valley.folk.holes.sees_hole(finder, r), "facing it, he does")
+	_stand(finder, r, before, true)
+	check(valley.folk.holes.sees_hole(finder, r), "facing it, he does (%.1f m before it)" % before)
 	valley.folk.holes.room_step(room, _player())
 	var v := news.version_of(finder, int(r.id))
 	check_eq(v.get("how", &""), &"found", "found: he holds it now (%s)" % v)
