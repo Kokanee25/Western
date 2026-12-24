@@ -4265,7 +4265,7 @@
 				},
 				{
 					"id": "shaded_lamp_0",
-					"_doc_light": "#2163: the light at the flame's tip, 0.36 over the lamp's foot (`light` is the OilLamp's own foot, and its light burns 0.22 over that: at 0.33 the light stood at 0.55, over the dome's top at 0.47, so the shade threw its shadow down round the table and the lamp lit the walls to the ceiling; the critic, round 1: \"the light on the walls rather than the tables\"). Under the dome the rim cuts it 13 degrees under the level: the cloth, the floor and the lower walls, a ring on the ceiling through the dome's top.",
+					"_doc_light": "#2163: the light at the flame's tip, 0.36 over the lamp's foot (`light` is the OilLamp's own foot, and its light burns 0.22 over that: at 0.33 the light stood at 0.55, over the dome's top at 0.47, so the shade threw its shadow down round the table and the lamp lit the walls to the ceiling; the critic, round 1: \"the light on the walls rather than the tables\"). Under the dome the rim cuts it 13 degrees under the level: the cloth, the floor and the lower walls, a ring on the ceiling through the dome's top. `unlit`: the dome's white inside takes none of its own lamp's light (centimetres from the flame it burnt to a flat cream disc, \"electric pendants\": the critic, round 2); `flame_size`: the flame 3 cm wide, so the rim's edge on the walls is soft, not \"a ruled line\".",
 					"kit": "hanging_lamp_shaded",
 					"at": [
 						8.6,
@@ -4274,6 +4274,10 @@
 					],
 					"facing": 0,
 					"light": 0.14,
+					"unlit": [
+						"ShadeInner"
+					],
+					"flame_size": 0.03,
 					"shadows": true,
 					"halves": true,
 					"energy": 2.0,
@@ -4290,6 +4294,10 @@
 					],
 					"facing": 0,
 					"light": 0.14,
+					"unlit": [
+						"ShadeInner"
+					],
+					"flame_size": 0.03,
 					"shadows": true,
 					"halves": true,
 					"energy": 2.0,

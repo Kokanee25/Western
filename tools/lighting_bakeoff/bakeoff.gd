@@ -540,6 +540,13 @@ func _settle(frames := 30) -> void:
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	for i in warm:
 		await process_frame
+	# The shafts cast for this light (#2163: the first shot after the clock moved to night was taken before the
+	# moon's were, and read as a room with no moonlight).
+	var ss: Variant = load("res://src/render/sun_shafts.gd").find(self)
+	var waited := 0
+	while ss and ss.busy() and waited < 600:
+		await process_frame
+		waited += 1
 
 
 func _still(v: Array, name: String) -> void:
