@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-24T06:28:17+00:00",
+ "month_spend_before": 30.53818899199996,
+ "month_cap": 44.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "524",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/51523346498",
+ "branch": "claude/art-light-fable",
+ "request": "requests/render/light-five-before.txt",
+ "sha": "4aa8ca3fa4e038540aafeecbe4201e86219dd2fa",
+ "published": "2026-12-24T06:28:23+00:00"
+}
