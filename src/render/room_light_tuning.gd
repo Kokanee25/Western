@@ -187,7 +187,7 @@ extends Resource
 @export var open_cells := 4
 @export var open_full := 0.7
 @export var open_least := 0.04
-@export var open_recheck := 12.0
+@export var open_recheck := 30.0
 @export var open_probes := 2
 @export var open_ease := 0.35
 

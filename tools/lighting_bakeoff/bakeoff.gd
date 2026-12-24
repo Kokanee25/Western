@@ -10,7 +10,7 @@ extends SceneTree
 ##       --lot=saloon|undertaker --out=DIR [--frames=DIR] [--size=1280x720] [--methods=A,B,C] [--steps=stills,pan,bench,hero,break]
 ##       [--bake=DIR] [--density=16] [--quality=1] [--subdiv=2] [--views=wide,...] [--variants=FILE.json]
 ##
-## --variants (#2176): A's stills again under each set of dials in the file, in one load ({"name": {"dial": value}}:
+## --variants (#2176): A's stills (and its bench) again under each set of dials in the file, in one load ({"name": {"dial": value}}:
 ## RoomLight's dials by name, `soft_shadows` the real look's shadow filter, `sun.<dial>` SunShafts'), each saved as
 ## <state>_<view>_A_<name>.png; the game's own dials are put back after.
 ##
@@ -224,19 +224,23 @@ func _state(m: String, state: String, whole: bool) -> void:
 			if not only_views.is_empty() and not only_views.has(v):
 				continue
 			await _still(spec.views[v], "%s_%s_%s" % [state, v, m])
-		if m == "A":
-			for name: String in variants:
-				var was := _dials(variants[name])
-				await _settle(90)
-				for v: String in spec.views:
-					if only_views.is_empty() or only_views.has(v):
-						await _still(spec.views[v], "%s_%s_%s_%s" % [state, v, m, name])
-				_dials(was)
-			if not variants.is_empty():
-				await _settle(90)
 	if whole and "bench" in steps:
 		r["bench"] = await _bench()
 		say("%s bench %s" % [key, r.bench])
+	if m == "A":
+		for name: String in variants:  # (its stills and its frame times again under each set of dials)
+			var was := _dials(variants[name])
+			await _settle(90)
+			if "stills" in steps:
+				for v: String in spec.views:
+					if only_views.is_empty() or only_views.has(v):
+						await _still(spec.views[v], "%s_%s_%s_%s" % [state, v, m, name])
+			if whole and "bench" in steps:
+				r["bench_" + name] = await _bench()
+				say("%s bench %s %s" % [key, name, r["bench_" + name]])
+			_dials(was)
+		if not variants.is_empty():
+			await _settle(90)
 	if whole and "pan" in steps:
 		await _pan("%s_%s" % [state, m])
 	say("%s done, %s" % [key, r.memory])
