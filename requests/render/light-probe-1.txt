@@ -1,0 +1,2 @@
+# The pod's GPU and Vulkan, no game.
+@probe
