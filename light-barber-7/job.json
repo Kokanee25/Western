@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-24T23:40:15+00:00",
+ "month_spend_before": 31.007743200771984,
+ "month_cap": 44.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "556",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/51682706424",
+ "branch": "claude/art-light-windows",
+ "request": "requests/render/light-barber-7.txt",
+ "sha": "6e54efb5669caeb8caf541d3db09bbc30b15d21b",
+ "published": "2026-12-24T23:40:19+00:00"
+}
