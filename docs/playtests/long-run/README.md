@@ -21,3 +21,8 @@ thing looks like is said only where a drawn run or a clip was made, and each ent
 | --- | --- | --- | --- |
 | 1 | Sat 24 June (payday) | A first look: the bar, cards, a fight I watched, one I started, a man carried to the doctor's shut door | `evening-01.md` |
 | 2, 3 | Sat 24 June (payday) | The fight you start: a thief arrested and lost, a man laid out and the doctor fetched; then the same with the house answering (warned, told out, shoved to the door) | `evening-02.md` |
+| 4 | Sat 24 June (payday) | Asked for help: the barkeep and a drunk who won't go, twice (refused by accident; walked to the jail) | `evening-04.md` |
+| 5 | Sat 24 June (payday) | The brawl: thirty fights by a harness, measured; a fight now ends, the counter lands, a haymaker can be read | `brawl.md` |
+| 6 | Sat 24 June (payday) | Payday: nine more men at the tables, their talk, wages, a debt asked for and "Pay the man." | `evening-06.md` |
+| 7 to 9 | Sat 24 June (payday) | The nine speak to you; an appointment made at seven and kept at half past eight; a quarrel that died where I stood, a broken back from standing still, lines printed over each other | `evening-07.md` |
+| Blind | Sat 24 June (payday), twice | **The one blind playtest at the end**: a fresh agent, the build, "what happened, and was it worth playing?". Verdict: partly. The talk held it and a story came out unforced; trouble is cheap, and the deputy was never where he was needed | `blind-evening.md` |

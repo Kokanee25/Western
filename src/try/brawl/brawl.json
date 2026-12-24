@@ -14,10 +14,10 @@
 		"uncover_s": 0.213
 	},
 	"punch": {
-		"_about": "tap jabs, hold winds a haymaker (port: the lab has one straight a side, baseline.gd). The lab's straight: contact 0.135-0.306 s, 0.70-0.92 s in all; the rear hand 1, the lead 0.87 (motion.gd)",
+		"_about": "tap jabs, hold winds a haymaker (port: the lab has one straight a side, baseline.gd). The lab's straight: contact 0.135-0.306 s, 0.70-0.92 s in all; the rear hand 1, the lead 0.87 (motion.gd). reach_m is from your eyes to what the fist meets: 0.95 (#2206; it was 0.75, a hand's breadth short of a man stood at his own reach of 1.05 between your middles, so a counter after a block whiffed four times in six)",
 		"tap_s": 0.2,
 		"wind_full_s": 0.6,
-		"reach_m": 0.75,
+		"reach_m": 0.95,
 		"jab": {"hit_at": 0.12, "time": 0.42, "mass": 1.2, "speed": 6.5},
 		"haymaker": {"hit_at": 0.17, "time": 0.62, "mass": 1.6, "speed": 7.0, "wind_mass": 0.6, "wind_speed": 2.2},
 		"lead": 0.87,
@@ -108,7 +108,7 @@
 		"lift": 0.6
 	},
 	"foe": {
-		"_about": "the man's side (port; the lab has no minds): his will to fight from his temper, nerve and drink less his fear of you; his swing from defense.gd (wind to 0.78 s, drive from 1.04, done 1.29; your guard holds at 0.68 against a forearm 0.088 m round)",
+		"_about": "the man's side (port; the lab has no minds): his will to fight from his temper, nerve and drink less his fear of you; his swing from defense.gd (wind to 0.78 s, drive from 1.04, done 1.29; your guard holds at 0.68 against a forearm 0.088 m round). The quiet ends (#2206, port): once you stop going at him, a man who had stopped fighting steps off after let_be_s; a man still fighting leaves it after point_blows landed on you unanswered, or point_s of swinging at your guard. A wound haymaker is read by a man still fighting (on his feet, not mid-swing) with odds reads_hay + reads_nerve x his nerve, once a wind: his arms come up and it lands on them (staggered, reads_staggered of those odds). Backing off he's done after back_s at the most, wall behind him or not",
 		"fight": {"temper": 0.5, "nerve": 0.4, "drunk": 0.2, "fear": -0.5, "noise": 0.15},
 		"fights_at": 0.5,
 		"covers_at": 0.3,
@@ -127,7 +127,7 @@
 		"grab_every": 7.0,
 		"his_hold_s": 2.5,
 		"escape": 0.45,
-		"give_up_m": 7.0,
+		"reads_hay": 0.3, "reads_nerve": 0.5, "reads_staggered": 0.5, "back_s": 2.5, "let_be_s": 3.0, "point_blows": 3, "point_s": 12.0, "give_up_m": 7.0,
 		"give_up_s": 4.0,
 		"friend_m": 8.0,
 		"friend_liking": 0.5
