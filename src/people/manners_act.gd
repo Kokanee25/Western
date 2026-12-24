@@ -140,7 +140,8 @@ func step(delta: float) -> bool:
 func _trouble() -> bool:
 	var room := manners.folk.room
 	if kind == "put_out":
-		return brain.fear > _n("out_fear", 0.7)
+		# (#2230: your gun on him as he comes: his hands go up, and he's his own brain's again.)
+		return brain.fear > _n("out_fear", 0.7) or actor is Player and brain.gives_up_to(actor)
 	# (The room's trouble: not his own shove's, `shoved`.)
 	if brain.fear > 0.3 or (room != null and room.since_trouble < 3.0 and not info.get("shoved", false)):
 		return true
@@ -622,6 +623,9 @@ func _stand_by() -> Vector3:
 	var skip := FireFlight.exclude(man)
 	if actor is CollisionObject3D:
 		skip.append((actor as CollisionObject3D).get_rid())
+	var mine := man.get_node_or_null(^"Blocker") as CollisionObject3D
+	if mine != null:
+		skip.append(mine.get_rid())  # (his own standing body: beside you already, no spot by you ever looked clear, #2230)
 	var ball := SphereShape3D.new()
 	ball.radius = 0.25
 	var q := PhysicsShapeQueryParameters3D.new()
@@ -642,6 +646,9 @@ func _put_out(delta: float) -> bool:
 	if not is_instance_valid(actor) or room == null or not room.inside(actor.global_position):
 		why = "out"
 		return false  # he's gone: that's all that was asked
+	if actor is Player and TownManners.floored(actor as Player):
+		why = "floored"
+		return false  # (put on the floor by a man's fists, #2231: nobody shoves a man who's out)
 	_all += delta
 	if _all > _n("out_give_s", 45.0):
 		why = "gave up"
@@ -657,10 +664,14 @@ func _put_out(delta: float) -> bool:
 			if w < 0:
 				why = "gave up"
 				return false
-			if w == 1 or to.length() < _n("out_m", 0.75) + 0.25:
+			# (Near enough, but not stood between you and the door: his shove would be into himself, #2230.)
+			var near := to.length() < _n("out_m", 0.75) + 0.25 and (_door_dir().dot(-to.normalized()) <= 0.3 or _walked > 3.0)
+			if w == 1 or near:
 				phase = &"close"
 				t = 0.0
 				_say("manners.barred.go")
+				if actor is Player and (actor as Player).give_way != null:
+					(actor as Player).give_way.make_way(_door_dir(), man)  # (the room makes way: stepped aside by the shove)
 			return true
 		&"close":
 			_look_at(actor.global_position + Vector3.UP * 1.5)

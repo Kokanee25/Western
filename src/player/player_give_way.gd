@@ -475,6 +475,24 @@ func react_s(man: HumanBody) -> float:
 	return s + _n("crowd_s", 0.15) * mini(crowd, int(_n("crowd_most", 6.0)))
 
 
+## The men stood along `way` from you asked aside, but `but`: you're being put out through them (MannersAct `put_out`,
+## #2230: fifteen shoves moved you two metres and a half, the full room's men a wall behind you).
+func make_way(way: Vector3, but: HumanBody = null) -> void:
+	way.y = 0.0
+	if way.length() < 0.1 or player == null:
+		return
+	way = way.normalized()
+	for i: int in PeopleGrid.near(player.get_tree(), player.global_position, _see_m):
+		var man := PeopleGrid.people[i] as HumanBody
+		if man == null or man == but or aside.has(man) or not upright(man):
+			continue
+		var off := man.global_position - player.global_position
+		off.y = 0.0
+		var along := off.dot(way)
+		if along > 0.0 and (off - way * along).length() <= _lane_m:
+			_ask(man, way)
+
+
 func _ask(man: HumanBody, way: Vector3) -> void:
 	# (A scene's man it walks to his places itself, #1752: he stands, gone round, as a hostile man is.)
 	if hostile(man) or SceneHold.keeps_place(man):
