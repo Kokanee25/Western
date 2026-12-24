@@ -320,6 +320,9 @@
   moving, what something holds by the node (`pins_of`: kit props' feet and what they stand on, glass props'
   footing, stair ramps' stringers, dynamite's board) and what was touched in the last day
   (`touched_hold_s`) stay nodes, so damage is never lost and the save's difference reads the nodes alone.
+  Whoever wants to hear of a structure's members being hurt connects once to `Structure.member_hurt(m)`
+  (sent from `member_damaged`; kit props and what a prop holds, #2209), never to each member's `damaged`:
+  a member something is connected to can't rest (`why_not`: "listened to").
   While some rest, `members` holds the nodes, `_order` the nodes in build order (put right when read),
   `member_count` counts both, and a batch's list holds a row's number where its member was. **Whatever
   needs a member gets it made:** `get_member(id)`; `Structure.member_at(collider, shape)` / `resolve(hit)`

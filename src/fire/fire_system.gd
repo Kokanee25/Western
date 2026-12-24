@@ -489,7 +489,48 @@ func _finish(dt: float, gone: Array[StructureMember], spread: bool) -> void:
 				s.settle()
 			else:
 				settles.queue_again(s)
+	if active.is_empty() and spills.is_empty() and smouldering.is_empty() and not _members.is_empty():
+		_go_cold()
 	Prof.stop(&"fire_finish", t_finish)
+
+
+## Nothing is hot, wet, burning or smouldering any more: the fire lets go of everything it holds. Each
+## member it met takes its numbers back (its char and what it's burnt; the few degrees it was dropped
+## at are gone, as nothing was cooling it any more) and gives up its slot, and the grid and the core go
+## with them: the next fire places what's near it afresh, in the same order. (#2209: a member kept its
+## slot for good, and the grid gives one to everything it places, so after the first fire nothing it
+## had placed could ever rest as a row again: MemberRows.can_sleep.)
+func _go_cold() -> void:
+	for o: Variant in _members:
+		if not is_instance_valid(o):
+			continue
+		var m: StructureMember = o
+		if m.fire_core != _core or m.fire_slot < 0:
+			continue
+		var char_depth := m.char_depth
+		var burn_time := m.burn_time
+		var wet := m.wet
+		m.fire_slot = -1
+		m.fire_core = null
+		m.temperature = tuning.ambient_temperature
+		m.char_depth = char_depth
+		m.burn_time = burn_time
+		m.wet = wet
+	_core = null
+	_members = []
+	_structures = []
+	_structure_index.clear()
+	_grid.clear()
+	_grid_age = INF
+	_placed.clear()
+	_walked.clear()
+	_where.clear()
+	_by_id.clear()
+	_gone.clear()
+	_box.clear()
+	_rubble.clear()
+	_band_of.clear()
+	_bands = PackedInt32Array()
 
 
 ## The player, if there's one and the bands are on (else INF: everything ticks as near).

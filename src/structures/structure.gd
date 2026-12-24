@@ -2555,12 +2555,19 @@ func batch_count() -> int:
 
 # --- Standing and falling -----------------------------------------------------------------------
 
+## One of its members was damaged (after the structure's own handling, before the member's `damaged`):
+## one signal a structure with the member in hand, for whoever watches every member of it (a kit prop's
+## split, a barrel's leak). A connection a member (`m.damaged.connect(f.bind(m))`) is ~0.6 KB a member
+## and keeps each one a node for good (MemberRows.can_sleep: "listened to", #2209).
+signal member_hurt(m: StructureMember)
+
 ## One of its members was damaged (StructureMember._report_damage, before its `damaged` signal): out of
 ## its batch, and its loads checked again.
 func member_damaged(m: StructureMember) -> void:
 	unbatch(m)
 	mark_dirty(m.member_id)
 	settle_soon()
+	member_hurt.emit(m)
 
 
 ## A member whose loads or strength changed since the last analysis (broken, holed, charred, a man
