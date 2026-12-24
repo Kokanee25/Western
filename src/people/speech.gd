@@ -47,6 +47,10 @@ static var passing := false
 ## While `passing`: how long the line in the air is worth showing late (s: the opts' `keep_s`, else its tier's), for the
 ## subtitles' waiting list (PlayerWounds, #2089).
 static var passing_keep_s := 4.0
+## While `passing`: its tier, its key, who it's said to (the subtitles': how far it's heard, whose screen it's for, #2230).
+static var passing_tier := Tier.SCENE
+static var passing_key := ""
+static var passing_to: Object = null
 
 static var _data := {}
 static var _needs_cache := {}
@@ -248,12 +252,19 @@ static func say(speaker: Node, text: String, opts: Dictionary = {}) -> bool:
 		if pinned != null:
 			pinned.set(&"pin_next_talk", true)
 	passing = true
+	passing_tier = tier as Tier
+	passing_key = key
+	var to: Variant = opts.get("to")
+	passing_to = to if is_instance_valid(to) and to is Object else null
 	passing_keep_s = float(opts.get("keep_s", (data().get("keep_s", {}) as Dictionary).get(TIER_NAMES[tier], 4.0)))
 	if opts.has("heard"):
 		Events.overheard.emit(speaker, text, opts.heard)
 	else:
 		Events.spoke.emit(speaker, text)
 	passing = false
+	passing_tier = Tier.SCENE
+	passing_key = ""
+	passing_to = null
 	passing_keep_s = 4.0
 	if pinned != null and is_instance_valid(pinned):
 		pinned.set(&"pin_next_talk", false)
@@ -329,6 +340,11 @@ static func true_wordings(speaker: Node, key: String, lines: Array, opts: Dictio
 		if ok:
 			out.append([String(w), n])
 	return out
+
+
+## Does need `k` hold of `speaker` now (for a caller choosing between two lines)?
+static func holds(k: StringName, want: Variant, speaker: Node) -> bool:
+	return _holds(String(k), want, speaker, {})
 
 
 ## Would it be said now ("" yes; else why not)? The same check `say` makes, nothing changed.

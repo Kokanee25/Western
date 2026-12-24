@@ -288,6 +288,7 @@ func _ready() -> void:
 	# What stops an exchange (#1293): a shot, your shout, one of its men saying something else.
 	Events.shot_fired.connect(_heard_shot)
 	Speech.source(&"quiet", speech_quiet)
+	Speech.source(&"shots", speech_shots)
 	Speech.source(&"knows", speech_knows)  # (#2078: what a man could know, from the town's news)
 	Events.shouted.connect(_heard_shout)
 	Events.spoke.connect(_heard_spoke)
@@ -664,6 +665,12 @@ var _shot_ran := -INF
 
 func speech_quiet(want: Variant, _speaker: Node, _opts: Dictionary) -> bool:
 	return _ran - _shot_ran >= float(want)
+
+
+## Speech's `shots` need (#2230: "Somebody take that iron off him." of two men at their fists): one heard in town within
+## that many seconds.
+func speech_shots(want: Variant, _speaker: Node, _opts: Dictionary) -> bool:
+	return _ran - _shot_ran <= float(want)
 
 ## Speech's `knows` (#2078): what he saw, heard or was told, by the town's news. No news (a lab): he knows.
 func speech_knows(fact: Variant, speaker: Node, _opts: Dictionary) -> bool:

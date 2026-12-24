@@ -137,6 +137,12 @@ func hall_use(lot_id: String, id: String) -> Array:
 
 # --- The set: the bar, the card table, the piano ------------------------------------------------
 
+## The table's cards by this run of the town (#2230: a fresh game dealt Earl eights and fours every time); run 0, the
+## tests', as they always fell.
+static func seed_cards(game: CardGame, s: Dictionary, run: int) -> void:
+	game.rng.seed = int(s.get("cards_seed", 766)) + run
+
+
 ## The night's set is saloon B's own (#1230, Sean on #755: the evening moved in off the yard): its
 ## bar (`bar`: the kit bar section nearest `hall_bar` [x, z] in the building's space), No Law's card
 ## table (`table`: the kit card table nearest `hall_table`) and its four chairs (`chair_n` .. `chair_w`
@@ -148,7 +154,7 @@ func _build_set() -> void:
 	vf.cards = CardGame.new()
 	# The table talks between hands, not over them (#1293).
 	vf.cards.between_talk = func() -> float: return vf.overheard.table_break(vf._ran) if vf.overheard else 0.0
-	vf.cards.rng.seed = int(s.get("cards_seed", 766))
+	seed_cards(vf.cards, s, vf.run_seed)
 	var hall := String(s.get("hall", ""))
 	if vf.halls.has(hall) and is_instance_valid(vf.halls[hall]):
 		_bind_hall_set(s)

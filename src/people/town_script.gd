@@ -102,6 +102,11 @@ static func exchanges() -> Dictionary:
 	return _exchanges
 
 
+## Has the script a line `id`?
+static func has_words(id: String) -> bool:
+	return lines().has(id)
+
+
 ## The wordings of `id` (empty if the script hasn't it).
 static func words(id: String) -> Array:
 	return lines().get(id, [])

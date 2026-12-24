@@ -547,6 +547,9 @@ func _invite(dt: float) -> void:
 			or not chairs.any(func(c: KitProp) -> bool: return c != null and is_instance_valid(c) and c.seated == null and not c.loose):
 		_watched = 0.0
 		return
+	if refuses.is_valid() and not (refuses.call(_men().map(func(m: Node3D) -> String: return id_of(m))) as Array).is_empty():
+		_watched = 0.0
+		return  # (a man here won't play with you: nobody bids you sit, #2230)
 	_watched += dt
 	if _watched >= float(iv.get("after_s", 6.0)) and _clock - _invited_at >= float(iv.get("gap_s", 240.0)):
 		_invited_at = _clock
