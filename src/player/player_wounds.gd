@@ -112,6 +112,9 @@ var _heard_clarity := 0.0
 var _heard_ex := ""
 ## The last overheard subtitle: [who, the words as shown, clarity] (the tests, the bridge).
 var last_heard: Array = []
+## The overheard line's foot (px from the screen's), and a spoken row's height: `_place_heard`.
+const HEARD_BOTTOM := -64.0
+const HEARD_ROW := 24.0
 var _held := 0.0
 var _day_cycle: Node
 ## What a blast does to you that isn't a wound (#596 step 2; BlastTuning's "On you"), each by the
@@ -210,8 +213,8 @@ func _ready() -> void:
 	_heard.anchor_right = 0.9
 	_heard.anchor_top = 1.0
 	_heard.anchor_bottom = 1.0
-	_heard.offset_top = -112.0
-	_heard.offset_bottom = -64.0
+	_heard.offset_top = HEARD_BOTTOM - 48.0
+	_heard.offset_bottom = HEARD_BOTTOM
 	_heard.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_heard.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_heard.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -274,6 +277,15 @@ func _on_spoke(speaker: Node, text: String) -> void:
 static func _gives_up(speaker: Node) -> bool:
 	var b := speaker.get_node_or_null(^"Brain") as OutlawBrain if speaker is HumanBody else null
 	return b != null and b.mood == OutlawBrain.Mood.SURRENDERED and b.arrested_by == null
+
+
+## The overheard line sits above the spoken ones, however many rows those take (#2206: its place was fixed
+## where their second row comes, and with three people talking at once on a payday night the two were
+## printed one over the other).
+func _place_heard() -> void:
+	var rows := maxf(_message.size.y - HEARD_ROW, 0.0) if _message.text != "" else 0.0
+	_heard.offset_bottom = HEARD_BOTTOM - rows
+	_heard.offset_top = HEARD_BOTTOM - 48.0 - rows
 
 
 ## Two men talking near you (Overheard): the words as clearly as you hear them (`info.clarity`: whole
@@ -1486,6 +1498,7 @@ func _physics_step(delta: float) -> void:
 		if _heard_time <= 0.0:
 			_heard.text = ""
 			_heard_clarity = 0.0
+	_place_heard()
 
 
 ## You leave a trail: drops of your blood on the ground where you go.

@@ -61,6 +61,7 @@ var _look := 0.0
 ## Seconds run while there's something planned or going (the retries' clock: the game's may be held).
 var _t := 0.0
 var _later: Array = []
+var _foretell_next := 0.0
 ## Harlan's deeds since the last step: [kind, target].
 var _deeds: Array = []
 ## Harlan as the last step had him (the lab passes its own: its folk isn't in the tree).
@@ -74,6 +75,7 @@ func _init(f: ValleyFolk, dials: Dictionary = {}) -> void:
 	trouble = TownTrouble.new(self)
 	money = TownMoney.new(self, d.get("money", {}))
 	Speech.source(&"happening", speech_happening)
+	Speech.source(&"planned", speech_planned)
 
 
 ## What each man has on him and who owes whom (#2206: the payday's wages, a debt paid, a pocket picked).
@@ -93,6 +95,18 @@ func speech_happening(want: Variant, _speaker: Node, _opts: Dictionary) -> bool:
 		return false
 	var live := not running.is_empty() or not open.is_empty() or folk._ran - _live_at < _n("said_after_s", 30.0)
 	return live == bool(want)
+
+
+## The script's `needs.planned` (#2206): the speaker has one of today's planned happenings of this kind
+## still before him ("I'll have my four dollars off him tonight" only while he means to ask for it).
+func speech_planned(want: Variant, speaker: Node, _opts: Dictionary) -> bool:
+	var man := speaker as HumanBody
+	if man == null:
+		return false
+	for x: Dictionary in due:
+		if String(x.kind) == String(want) and (x.get("with", []) as Array).has(String(man.person_id)):
+			return true
+	return false
 
 
 func _n(k: String, dflt: float, from: Dictionary = d) -> float:
@@ -128,6 +142,7 @@ func step(delta: float, harlan: Node3D = null) -> void:
 	_harlan = harlan
 	_t += delta
 	_later_step()
+	_foretell_step()
 	for i in range(running.size() - 1, -1, -1):
 		var h: Dictionary = running[i]
 		if h.kind == "dispute":
@@ -240,6 +255,82 @@ func plan(day: int) -> Array:
 		asked += 1
 	log.append(["plan", day, due.map(func(x: Dictionary) -> String: return "%s@%.2f" % [x.kind, x.h])])
 	return due
+
+
+## An appointment the town keeps (#1941, #2206): within `foretell.before_h` of a debt's asking, the one
+## owed says to whoever's by him that he means to have it tonight, and about when (`happen.debt.means`,
+## slots `whom`, `sum`, `when`). Once a plan; not in the hearing of the man who owes; not with trouble on.
+func _foretell_step() -> void:
+	var f: Dictionary = d.get("foretell", {})
+	if f.is_empty() or not running.is_empty() or _t < _foretell_next:
+		return
+	_foretell_next = _t + _n("try_s", 5.0, f)
+	# Only while the asking itself could start (#2206: she said it into the murder's silence, Cody's gun
+	# still out; and on the murder's night nothing planned comes, so it would not have been true).
+	if not _free_to_start() or (folk.room != null and folk.room.since_trouble < _n("quiet_s", 20.0)):
+		return
+	var h := folk.hour()
+	for x: Dictionary in due:
+		var w: Array = x.get("with", [])
+		if String(x.kind) != "dispute" or w.size() < 2 or x.has("told") or h >= float(x.h) or h < float(x.h) - _n("before_h", 1.5, f):
+			continue
+		var to := StringName(w[0])
+		var ow := StringName(w[1])
+		var m := folk.folk_man(to)
+		if m == null or folk.state.get(to) != &"in" or not m.physiology.is_conscious() or money.debt(ow, to) <= 0:
+			continue
+		if folk.overheard != null and folk.overheard.busy(to):
+			continue  # (mid-talk with another: after it)
+		var mo := folk.folk_man(ow)
+		if mo != null and mo.global_position.distance_to(m.global_position) < _n("apart_m", 4.5, f):
+			continue  # (the man himself would hear it: the asking will do)
+		var ear := _ear(to, ow, _n("near_m", 3.5, f))
+		if ear == &"":
+			continue
+		if _say(to, "happen.debt.means", ow, {"sum": TownMoney.words(money.debt(ow, to)), "when": hour_words(float(x.h))}, false, folk.folk_man(ear)) != "":
+			x["told"] = true
+			log.append(["foretold", String(to), String(ow), float(x.h)])
+		return
+
+
+## Who'd hear `pid` say it: the nearest of the town's people within `near` m, free and calm, not `but`.
+func _ear(pid: StringName, but: StringName, near: float) -> StringName:
+	var m := folk.folk_man(pid)
+	var best := near
+	var who: StringName = &""
+	for o: StringName in folk.people.keys():
+		if o == pid or o == but:
+			continue
+		var mo := folk.folk_man(o)
+		if mo == null or folk.state.get(o) != &"in" or not mo.physiology.is_conscious():
+			continue
+		var dist := mo.global_position.distance_to(m.global_position)
+		if dist < best:
+			best = dist
+			who = o
+	return who
+
+
+## An hour as a man says it, to the half hour after: 21.3 "half past nine", 21.6 "ten", 24 "midnight".
+static func hour_words(h: float) -> String:
+	const NAMES := ["twelve", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven"]
+	var halves := int(ceil(h * 2.0 - 0.001))
+	var whole := (halves / 2) % 24
+	if halves % 2 == 1:
+		return "half past %s" % NAMES[whole % 12]
+	return "midnight" if whole == 0 else ("noon" if whole == 12 else NAMES[whole % 12])
+
+
+## Stepping between two men is a step (#2206: a quarrel that began where you already stood, at the man's
+## own table, ended in its first second, "All right, deputy. We're done."): you're `inside` their ground
+## having been off it (`outside`: clear of it by `between_out_m`) since it began. Stood there from the
+## start, you're in the way, not between them, till you step off and in again.
+static func stepped_in(h: Dictionary, inside: bool, outside: bool) -> bool:
+	if not h.has("stood_in"):
+		h["stood_in"] = inside
+	if outside:
+		h["stood_in"] = false
+	return inside and not bool(h.stood_in)
 
 
 ## The planned whose hour has come: cast from who's there now; else again in `retry_s`, till their hours end.
@@ -570,7 +661,7 @@ func _dispute_step(h: Dictionary, delta: float, harlan: Node3D) -> void:
 				_end_dispute(h, "cowed", harlan)
 				return
 		var flat := Vector2(harlan.global_position.x - (h.at as Vector3).x, harlan.global_position.z - (h.at as Vector3).z)
-		if flat.length() <= _n("between_m", 1.2, _dd()):
+		if stepped_in(h, flat.length() <= _n("between_m", 1.2, _dd()), flat.length() > _n("between_m", 1.2, _dd()) + _n("between_out_m", 0.6, _dd())):
 			_end_dispute(h, "settled", harlan, "between")
 			return
 		if harlan is Player and dist <= _n("shake_m", 6.0, _dd()):

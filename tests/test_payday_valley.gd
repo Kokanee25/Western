@@ -94,3 +94,37 @@ func test_an_ordinary_evening_has_none_of_them() -> void:
 	for pid: StringName in MEN:
 		check(folk.state.get(pid) != &"in", "%s isn't in town of a Monday (%s)" % [pid, folk.state.get(pid)])
 	check(not folk.happen.money.paid_today(&"night_miner"), "and nobody's been paid")
+
+
+## The piano player comes in at seven and sits at his piano (#2206: no place has a clear sweep to his stool,
+## in under the gallery stair; the straight walk he was given instead ran up the open stair, and every night
+## he sat down on the gallery, four metres over the stool, the piano playing with nobody at it).
+func test_the_piano_player_walks_in_across_the_floor_to_his_stool() -> void:
+	await _valley(3, 18.9)
+	var folk: ValleyFolk = valley.folk
+	var c := valley.get_node(^"DayCycle") as DayCycle
+	c.set_time(19.02)
+	folk._look = 0.0
+	var stool := folk.props.get("chair_piano") as Node3D
+	check(stool != null, "the bar room's piano has its stool")
+	if stool == null:
+		return
+	var top := -INF
+	var seen := false
+	for i in 60 * 45:
+		await physics_frames(1)
+		var m := folk.folk_man(&"pianist")
+		if m == null:
+			continue
+		seen = true
+		top = maxf(top, m.global_position.y)
+		if folk.state.get(&"pianist") == &"in":
+			break
+	var man := folk.folk_man(&"pianist")
+	check(seen and man != null, "he comes in at seven")
+	if man == null:
+		return
+	check(top < stool.global_position.y + 0.6, "never off the bar room's floor on his way (highest %.2f, the floor %.2f)" % [top, stool.global_position.y])
+	check_eq(folk.state.get(&"pianist"), &"in", "he gets there")
+	check(man.global_position.distance_to(Seating.spot(stool as KitProp)) < 0.6, "at his stool, not over it (%s, the stool %s)" % [man.global_position, Seating.spot(stool as KitProp)])
+

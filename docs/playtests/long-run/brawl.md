@@ -76,6 +76,22 @@ read as a mistake of the game's unless the picture shows him stepping in.
 
 ## The clips
 
-Software drawing of the valley's saloon is too slow to film here (one frame in about two minutes). The two
-clips (the best: guard and counter with the loudmouth; the worst: the haymaker that fells the wrong man) are
-a GPU film job from this piece's branch; its cost is in the status entry.
+One GPU film, two fights in the valley's saloon B on payday night, played by the harness
+(`docs/playtests/long-run/brawl_clips.txt`; RunPod RTX 3090, 39.8 pod minutes, **$0.15**): on the
+`gpu-renders` branch at `long-run-brawl-clips/film.mp4` (98 s, 1280x720), linked from the runner's comment on
+#2206. I looked at eight stills from it, not the motion.
+
+- **The best, 0:29 to 0:50: guard and counter with the loudmouth.** He stays square in front of you the whole
+  fight, close and lamplit, with the saloon woman watching over his shoulder. Four of his swings blocked, five
+  of yours landed, he gives up ("All right! All right!") and the barkeep says what started it. The keys are on
+  the screen. This is the fight to show.
+- **The worst, 1:03 to 1:33: jabs at the rancher.** After the first blows he backs round the post by the card
+  table and the harness, which doesn't turn, goes on jabbing at the post: most of the clip is a post and your
+  own arm. A player turns with the mouse, so the film says nothing about that; what it does show is that
+  nothing in the fight keeps the man in front of you, and that a man who has said "All right! All right!" can
+  be out of sight when he says it.
+- **Seen in the stills and not judged:** the loudmouth's lower face after five jabs is a dark red mask with
+  pale chips (the hurt's drawing: ChatGPT's and art's, not touched here); your fists fill the lower third of
+  the screen at guard.
+- **Found in the stills and fixed** (piece 7): with three people talking at once the overheard line was
+  printed over the spoken lines' second row.

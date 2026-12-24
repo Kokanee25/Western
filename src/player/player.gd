@@ -499,6 +499,14 @@ func get_forward() -> Vector3:
 	return -global_transform.basis.z
 
 
+## The speed he lands at, for the hurt of it: no more than the drop he really fell gives (#2206: wedged off
+## the floor between men in a full saloon, his feet on nothing, the speed built for twenty seconds while he
+## went nowhere, and coming down from no height broke his back). `drop`: the highest he's been since his
+## feet left the floor, less where he lands.
+static func landing_speed(falling: float, drop: float, gravity: float) -> float:
+	return minf(falling, sqrt(2.0 * gravity * maxf(drop, 0.0)))
+
+
 func _physics_process(delta: float) -> void:
 	var t := Prof.start()
 	_physics_step(delta)
@@ -617,9 +625,11 @@ func _physics_step(delta: float) -> void:
 	push_v = push_v.move_toward(Vector3.ZERO, tuning.push_settle * delta)
 	velocity += shoved
 	if on_floor:
+		_air_top = global_position.y
 		if wants_jump:
 			velocity.y = tuning.jump_velocity
 	else:
+		_air_top = maxf(_air_top, global_position.y)
 		velocity.y -= tuning.gravity * delta
 	var falling := -velocity.y
 	var walked := Vector3(velocity.x, 0.0, velocity.z)
@@ -637,7 +647,7 @@ func _physics_step(delta: float) -> void:
 	velocity -= shoved
 	_stoop(wish)
 	if not on_floor and is_on_floor() and wounds:
-		wounds.take_fall(falling)  # a fall from height hurts (issue #759): nothing under ~1.5 m
+		wounds.take_fall(landing_speed(falling, _air_top - global_position.y, tuning.gravity))  # a fall from height hurts (issue #759): nothing under ~1.5 m
 	_update_head(delta, falling)
 	Sight.moved(self)  # where he is now, for the lines asked after him this tick
 	_footsteps()
@@ -646,6 +656,8 @@ func _physics_step(delta: float) -> void:
 ## Shoved by a man (#1274, MannersAct `crowd`: out of his spot at the bar): `v` (m/s) on your walk,
 ## settling at `tuning.push_settle` m/s a second; a stagger of a step or two.
 var push_v := Vector3.ZERO
+## The highest he's been since his feet left the floor (`landing_speed`).
+var _air_top := 0.0
 
 
 func pushed(v: Vector3) -> void:

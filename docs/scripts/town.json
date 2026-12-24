@@ -5518,6 +5518,330 @@
      ],
      "added": "2026-11-23 (#1184)",
      "takes": []
+    },
+    {
+     "id": "store.card.bar_door",
+     "speaker": "storekeeper",
+     "trigger": "His card's line (docs/story/people.json), as you pass him (#2206, #1438)",
+     "when": "any day",
+     "if": {
+      "on": "pass",
+      "at": "store"
+     },
+     "condition": "",
+     "delivery": "flat",
+     "words": [
+      {
+       "text": "The bar goes across that door at dark. I don't open for a knock, and I don't care whose.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "store.card.book",
+     "speaker": "storekeeper",
+     "trigger": "His card's line (docs/story/people.json), as you pass him (#2206, #1438)",
+     "when": "any day",
+     "if": {
+      "on": "pass",
+      "at": "store"
+     },
+     "condition": "",
+     "delivery": "worried",
+     "words": [
+      {
+       "text": "Better than a thousand dollars on that book, and not forty in the drawer.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "store_wife.card.peck",
+     "speaker": "store_wife",
+     "trigger": "His card's line (docs/story/people.json), as you pass him (#2206, #1438)",
+     "when": "any day",
+     "if": {
+      "on": "pass",
+      "at": "store"
+     },
+     "condition": "",
+     "delivery": "dry",
+     "words": [
+      {
+       "text": "Mr. Peck was in again. A paper collar. That makes one a week since March, and never so much as a spool of thread with it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "store_wife.card.cash",
+     "speaker": "store_wife",
+     "trigger": "His card's line (docs/story/people.json), as you pass him (#2206, #1438)",
+     "when": "any day",
+     "if": {
+      "on": "pass",
+      "at": "store"
+     },
+     "condition": "",
+     "delivery": "low",
+     "words": [
+      {
+       "text": "She pays cash, that girl. I will say that for her, and I'll thank you not to repeat it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "livery.card.oats",
+     "speaker": "liveryman",
+     "trigger": "His card's line (docs/story/people.json), as you pass him (#2206, #1438)",
+     "when": "any day",
+     "if": {
+      "on": "pass",
+      "at": [
+       "livery",
+       "livery_door",
+       "livery_lean"
+      ]
+     },
+     "condition": "",
+     "delivery": "grumbling",
+     "words": [
+      {
+       "text": "Oats is two cents a pound now. Two cents. And that bay'd eat the manger if I let him.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "smith.card.cherry",
+     "speaker": "smith",
+     "trigger": "His card's line (docs/story/people.json), as you pass him (#2206, #1438)",
+     "when": "any day",
+     "if": {
+      "on": "pass",
+      "spot": "work",
+      "at": [
+       "smith_door",
+       "blacksmith"
+      ]
+     },
+     "condition": "",
+     "delivery": "mild",
+     "words": [
+      {
+       "text": "Cherry red, see. Go on to white and it's burnt, and you pay for the iron twice.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "landlady.card.carpet",
+     "speaker": "landlady",
+     "trigger": "His card's line (docs/story/people.json), as you pass him (#2206, #1438)",
+     "when": "any day",
+     "if": {
+      "on": "pass",
+      "at": [
+       "hotel",
+       "hotel_rug"
+      ]
+     },
+     "condition": "",
+     "delivery": "dry",
+     "words": [
+      {
+       "text": "Carpet in the front rooms now, and the mine's men in the back same as ever. I guess I know which pays on Saturday.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "landlady.card.husband",
+     "speaker": "landlady",
+     "trigger": "His card's line (docs/story/people.json), as you pass him (#2206, #1438)",
+     "when": "any day",
+     "if": {
+      "on": "pass",
+      "at": [
+       "hotel",
+       "hotel_rug"
+      ]
+     },
+     "condition": "",
+     "delivery": "flat",
+     "words": [
+      {
+       "text": "My husband built the back of it. The front is another man's notion.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "churchman.card.sunday",
+     "speaker": "churchman",
+     "trigger": "His card's line (docs/story/people.json), as you pass him (#2206, #1438)",
+     "when": "any day",
+     "if": {
+      "on": "pass"
+     },
+     "condition": "",
+     "delivery": "mild",
+     "words": [
+      {
+       "text": "I don't ask what's in the glass. I ask are you coming Sunday. There's a stove.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "churchman.card.shutters",
+     "speaker": "churchman",
+     "trigger": "His card's line (docs/story/people.json), as you pass him (#2206, #1438)",
+     "when": "any day",
+     "if": {
+      "on": "pass",
+      "at": [
+       "main_corner",
+       "preacher_hotel",
+       "preacher_store"
+      ]
+     },
+     "condition": "",
+     "delivery": "dry",
+     "words": [
+      {
+       "text": "Eleven shutters on that saloon. I have the one on the church, and it wants a hinge.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "peck.card.lots",
+     "speaker": "peck",
+     "trigger": "His card's line (docs/story/people.json), as you pass him (#2206, #1438)",
+     "when": "any day",
+     "if": {
+      "on": "pass"
+     },
+     "condition": "",
+     "delivery": "precise",
+     "words": [
+      {
+       "text": "Six lots, west end, fronting where the depot ought to have gone. I calculate the company owes me a depot.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "peck.card.stakes",
+     "speaker": "peck",
+     "trigger": "His card's line (docs/story/people.json), as you pass him (#2206, #1438)",
+     "when": "any day",
+     "if": {
+      "on": "pass",
+      "hour": [
+       9.0,
+       21.0
+      ]
+     },
+     "condition": "",
+     "delivery": "worried",
+     "words": [
+      {
+       "text": "The survey stakes run right past my corner. I walked out and looked at them again this morning.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "loud.card.railroad",
+     "speaker": "loudmouth",
+     "trigger": "His card's line (docs/story/people.json), as you pass him (#2206, #1438)",
+     "when": "any day",
+     "if": {
+      "on": "pass"
+     },
+     "condition": "",
+     "delivery": "loud",
+     "words": [
+      {
+       "text": "Railroad! Wasn't for the railroad I'd have forty head of oxen and a boy to cuss 'em for me.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "undertaker.card.measure",
+     "speaker": "undertaker",
+     "trigger": "His card's line (docs/story/people.json), as you pass him (#2206, #1438)",
+     "when": "any day",
+     "if": {
+      "on": "pass",
+      "at": [
+       "undertaker",
+       "undertaker_walk"
+      ]
+     },
+     "condition": "",
+     "delivery": "mild",
+     "words": [
+      {
+       "text": "Five foot ten and a half. Near enough. Stand easy, I was only looking.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "undertaker.card.mine",
+     "speaker": "undertaker",
+     "trigger": "His card's line (docs/story/people.json), as you pass him (#2206, #1438)",
+     "when": "any day",
+     "if": {
+      "on": "pass",
+      "at": [
+       "undertaker",
+       "undertaker_walk"
+      ]
+     },
+     "condition": "",
+     "delivery": "dry",
+     "words": [
+      {
+       "text": "Mine's under the bench. Walnut, brass handles. I lie in it Sundays to see it still fits.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
     }
    ]
   },
@@ -15788,6 +16112,215 @@
      ],
      "added": "2026-12-23 (#2206)",
      "takes": []
+    },
+    {
+     "id": "heard.thats_three.1",
+     "ex": "heard.thats_three",
+     "speaker": "barkeep",
+     "who": "barkeep",
+     "to": "miner",
+     "place": "saloon.bar",
+     "trigger": "Overheard: to Jory Trembath",
+     "when": "20:00 to 24:00",
+     "if": {
+      "on": "heard",
+      "hour": [
+       20.0,
+       24.0
+      ]
+     },
+     "condition": "",
+     "delivery": "dry",
+     "words": [
+      {
+       "text": "That's three, Jory. I'm counting if you ain't.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.thats_three.2",
+     "ex": "heard.thats_three",
+     "speaker": "townsman",
+     "who": "miner",
+     "to": "barkeep",
+     "place": "saloon.bar",
+     "trigger": "Overheard: to None",
+     "when": "20:00 to 24:00",
+     "condition": "",
+     "delivery": "slow",
+     "words": [
+      {
+       "text": "Count away, my son. Then count me a fourth.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.money_no_company.1",
+     "ex": "heard.money_no_company",
+     "speaker": "barkeep",
+     "who": "barkeep",
+     "to": "saloon_girl",
+     "place": "saloon.bar",
+     "trigger": "Overheard: to Catherine Dolan",
+     "when": "20:30 to 22:00, a payday",
+     "if": {
+      "on": "heard",
+      "hour": [
+       20.5,
+       22.0
+      ],
+      "day": "payday"
+     },
+     "condition": "",
+     "delivery": "sly",
+     "words": [
+      {
+       "text": "Kitty. Table by the window's got money and no company.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.money_no_company.2",
+     "ex": "heard.money_no_company",
+     "speaker": "townswoman",
+     "who": "saloon_girl",
+     "to": "barkeep",
+     "place": "saloon.bar",
+     "trigger": "Overheard: to None",
+     "when": "20:30 to 22:00, a payday",
+     "condition": "",
+     "delivery": "teasing",
+     "words": [
+      {
+       "text": "Then it's got one of them coming.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.no_paper.1",
+     "ex": "heard.no_paper",
+     "speaker": "townsman",
+     "who": "rancher",
+     "to": "barkeep",
+     "place": "saloon.bar",
+     "trigger": "Overheard: to None",
+     "when": "19:00 to 23:00",
+     "if": {
+      "on": "heard",
+      "hour": [
+       19.0,
+       23.0
+      ]
+     },
+     "condition": "",
+     "delivery": "low",
+     "words": [
+      {
+       "text": "My father watered sheep on that creek before there was a fence in this valley. Nobody asked him for a paper.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.no_paper.2",
+     "ex": "heard.no_paper",
+     "speaker": "barkeep",
+     "who": "barkeep",
+     "to": "rancher",
+     "place": "saloon.bar",
+     "trigger": "Overheard: to Anselmo Gallegos",
+     "when": "19:00 to 23:00",
+     "condition": "",
+     "delivery": "dry",
+     "words": [
+      {
+       "text": "Nobody had a paper to ask with.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.no_paper.3",
+     "ex": "heard.no_paper",
+     "speaker": "townsman",
+     "who": "rancher",
+     "to": "barkeep",
+     "place": "saloon.bar",
+     "trigger": "Overheard: to None",
+     "when": "19:00 to 23:00",
+     "condition": "",
+     "delivery": "flat",
+     "words": [
+      {
+       "text": "Now they have nothing else.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.stop_my_mouth.1",
+     "ex": "heard.stop_my_mouth",
+     "speaker": "loudmouth",
+     "who": "loudmouth",
+     "to": "barkeep",
+     "place": "saloon.bar",
+     "trigger": "Overheard: to None",
+     "when": "19:00 to 24:00",
+     "if": {
+      "on": "heard",
+      "hour": [
+       19.0,
+       24.0
+      ]
+     },
+     "condition": "",
+     "delivery": "loud",
+     "words": [
+      {
+       "text": "I said to him, I said, you can stop my credit but you can't stop my mouth, and he never had a word to say to that, not a word.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.stop_my_mouth.2",
+     "ex": "heard.stop_my_mouth",
+     "speaker": "barkeep",
+     "who": "barkeep",
+     "to": "loudmouth",
+     "place": "saloon.bar",
+     "trigger": "Overheard: to Rufus Mapes",
+     "when": "19:00 to 24:00",
+     "condition": "",
+     "delivery": "dry",
+     "words": [
+      {
+       "text": "I had one. You wasn't listening.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
     }
    ]
   },
@@ -19367,6 +19900,53 @@
       }
      ],
      "added": "2026-11-27 (#1293)",
+     "takes": []
+    },
+    {
+     "id": "heard.by_ear.1",
+     "ex": "heard.by_ear",
+     "speaker": "townsman",
+     "who": "fiddler",
+     "to": "pianist",
+     "place": "saloon.room",
+     "trigger": "Overheard: to Augustus Vogel",
+     "when": "19:00 to 24:00",
+     "if": {
+      "on": "heard",
+      "hour": [
+       19.0,
+       24.0
+      ]
+     },
+     "condition": "",
+     "delivery": "mild",
+     "words": [
+      {
+       "text": "You go on and read it off the paper, Professor. I'll be along by ear.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.by_ear.2",
+     "ex": "heard.by_ear",
+     "speaker": "townsman",
+     "who": "pianist",
+     "to": "fiddler",
+     "place": "saloon.room",
+     "trigger": "Overheard: to Lemuel Stiles",
+     "when": "19:00 to 24:00",
+     "condition": "",
+     "delivery": "sharp",
+     "words": [
+      {
+       "text": "You'll be along a bar late, Mr. Stiles. You always are.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
      "takes": []
     }
    ]
@@ -23852,6 +24432,618 @@
      ],
      "added": "2026-11-27 (#1293)",
      "takes": []
+    },
+    {
+     "id": "heard.you.shift_boss.meet",
+     "speaker": "shift_boss",
+     "trigger": "PROPOSED (#2206): he turns to you, the first time",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "once": "ever",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "flat",
+     "words": [
+      {
+       "text": "Garrow. I run the second level. If it's about one of my men, say which one.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.shift_boss.deputy",
+     "speaker": "shift_boss",
+     "trigger": "PROPOSED (#2206): he turns to you, the badge on you, once",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "once": "ever",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "flat",
+     "words": [
+      {
+       "text": "You're the law now. My men are paid at noon and drunk by nine. That's your half of it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.shift_boss.drink",
+     "speaker": "shift_boss",
+     "trigger": "PROPOSED (#2206): he turns to you",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "flat",
+     "words": [
+      {
+       "text": "I'm not buying. I'm not selling either.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.hardware.meet",
+     "speaker": "hardware",
+     "trigger": "PROPOSED (#2206): he turns to you, the first time",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "once": "ever",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "precise",
+     "words": [
+      {
+       "text": "Dunham. Hardware and Supply. The store's shut; I'm not.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.hardware.deputy",
+     "speaker": "hardware",
+     "trigger": "PROPOSED (#2206): he turns to you, the badge on you, once",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "once": "ever",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "precise",
+     "words": [
+      {
+       "text": "If it's cartridges you want, Deputy, come Monday. I don't open of a Saturday night for the Governor.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.hardware.drink",
+     "speaker": "hardware",
+     "trigger": "PROPOSED (#2206): he turns to you",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "precise",
+     "words": [
+      {
+       "text": "What do you want it to do? No, tell me that first, and then I'll say what it costs.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.wagonwright.meet",
+     "speaker": "wagonwright",
+     "trigger": "PROPOSED (#2206): he turns to you, the first time",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "once": "ever",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "slow",
+     "words": [
+      {
+       "text": "Well. Pratt. I build wagons, and mend what other men built.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.wagonwright.deputy",
+     "speaker": "wagonwright",
+     "trigger": "PROPOSED (#2206): he turns to you, the badge on you, once",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "once": "ever",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "slow",
+     "words": [
+      {
+       "text": "Well. A deputy. There's a hundred and eighteen dollars the law can't get me either.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.wagonwright.drink",
+     "speaker": "wagonwright",
+     "trigger": "PROPOSED (#2206): he turns to you",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "slow",
+     "words": [
+      {
+       "text": "Well. I don't talk a great deal. You'll get used to it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.swede.meet",
+     "speaker": "swede",
+     "trigger": "PROPOSED (#2206): he turns to you, the first time",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "once": "ever",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "slow",
+     "words": [
+      {
+       "text": "Lindqvist. I dig for Mister Colby. You, I hope I don't dig for.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.swede.deputy",
+     "speaker": "swede",
+     "trigger": "PROPOSED (#2206): he turns to you, the badge on you, once",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "once": "ever",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "slow",
+     "words": [
+      {
+       "text": "Deputy, ja? I dig them the same, law or no law. With law is easier on the back.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.swede.drink",
+     "speaker": "swede",
+     "trigger": "PROPOSED (#2206): he turns to you",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "slow",
+     "words": [
+      {
+       "text": "Is Saturday. One beer, two beer. Then I sleep.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.night_miner.meet",
+     "speaker": "night_miner",
+     "trigger": "PROPOSED (#2206): he turns to you, the first time",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "once": "ever",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "quick",
+     "words": [
+      {
+       "text": "Tregear. Billy John, they do call me. Six nights under the hill, and this one's mine.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.night_miner.deputy",
+     "speaker": "night_miner",
+     "trigger": "PROPOSED (#2206): he turns to you, the badge on you, once",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "once": "ever",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "quick",
+     "words": [
+      {
+       "text": "You'm the new law, then? I aren't done nothing. Not yet, any road.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.night_miner.drink",
+     "speaker": "night_miner",
+     "trigger": "PROPOSED (#2206): he turns to you",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "quick",
+     "words": [
+      {
+       "text": "I've the night to myself. Don't 'ee tell my mother.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.section_hand.meet",
+     "speaker": "section_hand",
+     "trigger": "PROPOSED (#2206): he turns to you, the first time",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "once": "ever",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "slow",
+     "words": [
+      {
+       "text": "Purdy. Dell. I lay track when they let me and drink here when they don't.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.section_hand.deputy",
+     "speaker": "section_hand",
+     "trigger": "PROPOSED (#2206): he turns to you, the badge on you, once",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "once": "ever",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "slow",
+     "words": [
+      {
+       "text": "I ain't done a thing, Deputy. Ask anybody.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.section_hand.drink",
+     "speaker": "section_hand",
+     "trigger": "PROPOSED (#2206): he turns to you",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "slow",
+     "words": [
+      {
+       "text": "Eighty acres, rented. Corn the first year. You know anybody selling a team cheap?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.gallegos_son.meet",
+     "speaker": "gallegos_son",
+     "trigger": "PROPOSED (#2206): he turns to you, the first time",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "once": "ever",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "even",
+     "words": [
+      {
+       "text": "Eusebio Gallegos. My father has the sheep on the west bench. I am not my father.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.gallegos_son.deputy",
+     "speaker": "gallegos_son",
+     "trigger": "PROPOSED (#2206): he turns to you, the badge on you, once",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "once": "ever",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "even",
+     "words": [
+      {
+       "text": "Good evening, Deputy. I have one beer. It is not against a law.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.gallegos_son.drink",
+     "speaker": "gallegos_son",
+     "trigger": "PROPOSED (#2206): he turns to you",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "even",
+     "words": [
+      {
+       "text": "You drop the pin when the cars come together. That is the whole of braking. I could do it tomorrow.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.joiner.meet",
+     "speaker": "joiner",
+     "trigger": "PROPOSED (#2206): he turns to you, the first time",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "once": "ever",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "loud",
+     "words": [
+      {
+       "text": "Lusk! Carpenter and joiner. That shelf back of the bar's mine. Don't put a level on it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.joiner.deputy",
+     "speaker": "joiner",
+     "trigger": "PROPOSED (#2206): he turns to you, the badge on you, once",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "once": "ever",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "loud",
+     "words": [
+      {
+       "text": "Deputy! You want a door for that jail, a rack, a gallows, you come to me. Not the gallows. I didn't say that.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.joiner.drink",
+     "speaker": "joiner",
+     "trigger": "PROPOSED (#2206): he turns to you",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "loud",
+     "words": [
+      {
+       "text": "Anything you want built, I build. Anything you want built square costs more.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.bank_clerk.meet",
+     "speaker": "bank_clerk",
+     "trigger": "PROPOSED (#2206): he turns to you, the first time",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "once": "ever",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "worried",
+     "words": [
+      {
+       "text": "Lathrop, of the bank. Edwin. It's the one glass, of a Saturday. I'm home by ten.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.bank_clerk.deputy",
+     "speaker": "bank_clerk",
+     "trigger": "PROPOSED (#2206): he turns to you, the badge on you, once",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "once": "ever",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "worried",
+     "words": [
+      {
+       "text": "Oh. Deputy. Good evening. There isn't... is there anything wrong at the bank?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "heard.you.bank_clerk.drink",
+     "speaker": "bank_clerk",
+     "trigger": "PROPOSED (#2206): he turns to you",
+     "when": "you've stood at their elbow a while",
+     "if": {
+      "on": "heard.you",
+      "day": "payday",
+      "at": "saloon"
+     },
+     "condition": "",
+     "delivery": "worried",
+     "words": [
+      {
+       "text": "I beg your pardon, the bank doesn't say anything. I'm not to, I mean.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
     }
    ]
   },
@@ -27068,6 +28260,42 @@
      "words": [
       {
        "text": "A man paid {whom} what he owed {at}, with the deputy stood over him.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "happen.debt.means",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2206, #1941): an appointment the town keeps. Within an hour and a half of a debt's asking that the day has planned, the one owed says to whoever's by them that they mean to have it tonight, and about when. {whom} the one who owes, {sum} the debt, {when} the hour, to the half hour after.",
+     "when": "a payday evening, before the asking",
+     "condition": "",
+     "delivery": "Low, to the one beside them, an eye on the room.",
+     "needs": {
+      "planned": "dispute",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 6
+      }
+     },
+     "words": [
+      {
+       "text": "{Whom}'s been paid today. I'll have my {sum} off him before {when}, or know why.",
+       "status": "new"
+      },
+      {
+       "text": "You see {whom} yonder? He owes me {sum}. I'll ask him for it by {when}, and I'll ask him loud.",
+       "status": "new"
+      },
+      {
+       "text": "I'm owed {sum} by {whom}, and it's payday. Come {when} I'll have it or I'll have words.",
+       "status": "new"
+      },
+      {
+       "text": "{Whom} can drink till {when} on my {sum}. Then I want it.",
        "status": "new"
       }
      ],
