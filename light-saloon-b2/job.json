@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-24T07:07:27+00:00",
+ "month_spend_before": 30.56225508537773,
+ "month_cap": 44.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "527",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/51529213509",
+ "branch": "claude/art-light-saloon-b",
+ "request": "requests/render/light-saloon-b2.txt",
+ "sha": "a6e48753f8a4a4bacd2168c2b4227e2b24055794",
+ "published": "2026-12-24T07:07:32+00:00"
+}
