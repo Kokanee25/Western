@@ -398,7 +398,9 @@ more than sixteen new buildings will; the valley's own 30 to 40 MB is the surer 
 1. Kit props' members as rows (5,164 could rest but for the `kit` meta; 2,833 at rest hold a mesh
    of their own, 52 MB).
 2. The allocator: with `MALLOC_MMAP_THRESHOLD_=65536` the same town's peak read 4,320 where it
-   read 4,346 (before this piece): 26 MB, for a line in the launcher.
+   read 4,346 (before this piece): 26 MB, for a line in the launcher, on Linux only (glibc's
+   setting; Sean's Windows build has another allocator). `MALLOC_ARENA_MAX=2` gave nothing (4,213,
+   inside the range above).
 3. Live members toward 11 to 13 KB, the load's first analyses, the light reading rows.
 4. One-off props' own meshes (a rifle on its pegs 9 MB, the shavings 5, a workbench 4): 40 MB the
    sharing can't reach, the prop lab's to slim.
