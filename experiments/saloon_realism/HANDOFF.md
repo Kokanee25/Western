@@ -2,6 +2,32 @@
 
 Start on `Kokanee25/Western` branch `experiment/saloon-realism-01`. Read [the review](README.md) and [camera list](VIEWS.md). The first task is proving the copy looks like the original in motion and in stills. Sean wants to judge Godot's potential before considering an engine change.
 
+## Mandatory stops and Astra reasoning levels
+
+**Stop after Realism 01, 02, 06, 09, 10 and 11.** Each row below is one work block. Work only within the current approved block. At a stop, wait for Sean's explicit approval before starting the next block, even if the level stays the same. On a new session, check the latest saved review and Sean's instructions for a pending stop. A new session does not count as approval.
+
+| Realism | GPT-6.3 Astra for this block | Stop and show Sean | Recommend for the next block |
+|---|---|---|---|
+| 01 | High | Fresh matched control and copy, camera tour, walkthrough and baseline verification | XHigh for 02 |
+| 02 | XHigh | Day and night lighting comparisons for approval | High for 03–06 |
+| 03–06 | High | Timber, furniture, glass, metals and room dressing for approval | XHigh for 07–09 |
+| 07–09 | XHigh | Atmosphere, characters and grading in stills and motion for approval | Max or Ultra for 10. Pick one and explain why. |
+| 10 | Max or Ultra | Engine changes and verification results, or evidence that no engine changes are needed | XHigh for 11 |
+| 11 | XHigh | Final populated saloon, destruction tests, frame times and memory | Finish and wait for Sean's review. No automatic merge. |
+
+### At every stop
+
+1. Save the work, review and selected evidence on `experiment/saloon-realism-01`. Record the current block, what passed, anything outstanding, the next task and recommended level. Mark the review **Waiting for Sean**. Push and verify the commit, or report any save failure.
+2. Show Sean the actual matched renders or clips, link the commit and summarize the result. Identify any missing captures or unverified tests. Keep an incomplete block open.
+3. Tell Sean which reasoning level to select and why. Ask him to change it if needed and confirm when ready. If the setting is unavailable, suggest the closest available option. Never claim to have changed or verified a setting you cannot see.
+4. **End the turn.** Do not start the next block or queue more renders while waiting. Resume only after Sean explicitly approves. If he requests revisions, stay in the current block and show the revised evidence again.
+
+**Stop early** if a specific problem warrants substantially higher reasoning. Follow the same steps, explain the blocker and what you tried, recommend the higher level for that task, and wait for approval. Resume from the saved point in the same block. Recommend returning to the scheduled level once the difficult task is resolved.
+
+Example after a verified baseline
+
+> Realism 01 is saved. Here are the matched views and walkthrough. Please switch GPT-6.3 Astra from High to XHigh for the lighting tests and confirm when you're ready for Realism 02.
+
 ## Protect the game
 
 - Use a separate checkout of the experiment branch. Keep all committed changes under `experiments/saloon_realism/`. Save small checkpoints on that branch. Leave main, Claude's branches, workflows, shared assets and approved golden images alone. No PR or merge.
@@ -66,4 +92,4 @@ Check the responses. Use the returned valley places for the remaining route and 
 | 06–08 | Believable room use, smoke and atmosphere, then faces, cloth and hair. Check the view up close. |
 | 09–11 | Grade, rendering experiments where needed, then crowds, destruction, frame times and memory. |
 
-Use GPT-6.3 Astra High for normal iterations, xHigh for difficult shader or rendering investigations if available. Preserve one change at a time and show the same views before and after.
+Make one change at a time and show the same views before and after. Follow the mandatory stops above.
