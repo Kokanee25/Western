@@ -426,7 +426,7 @@ func _find_footing() -> void:
 	q.collision_mask = Layers.WORLD
 	q.exclude = [body.get_rid()]
 	for hit in World.space(self).intersect_shape(q, 8):
-		var c: Object = hit.collider
+		var c: Object = Structure.resolve(hit).collider  # (a resting floor's board made again, #2200)
 		if c is StructureMember:
 			_under.append([c, (c as StructureMember).global_position])
 			if hook != null and _anchor == null:
