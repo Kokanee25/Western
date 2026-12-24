@@ -231,7 +231,8 @@
   `jailed`/`let_go` (a man out of the world holds it himself), regard `jailed`/`jailed_him`, `let_go_shooter`/`let_go_man`
   /`let_go_him` (`TownRegard.done_to` when he's out of the world), `react.jailed`/`react.let_go`. **The drunk tank**
   (merge 3): `drunk(man)` (a townsman `drunk_after_h` into a `drink` block, not Sarge or an act's; meta `drunk` overrides);
-  G at him (`drunk_in_front`: the badge, no gun out, `faced` within `lead_m`) `lead`s him (`_led`, state `called`,
+  G at him (`drunk_in_front`: the badge, no gun out, `faced` within `lead_m`, and the man you're looking at: `looked_at`,
+  nobody on his feet nearer the middle of your view, #2230; a thief and a fighter the same) `lead`s him (`_led`, state `called`,
   `walk_behind`; G again or `lead_lost_m` off: `stop_lead`); at the door `tank`: news `TownNews.bar(&"jailed_drunk", .., whom)`,
   regard `jailed_drunk`/`jailed_drunk_him`, `tank.jail` and `react.jailed_drunk`; on `kept` (why `drunk`, `until`
   `sober_until()`), `sleep_off`; `sober_step` (step's, the lab's place_all) frees him at the hour; let go frees him early.
@@ -273,7 +274,9 @@
   gun, or G (the drunk tank): the barkeep's thanks, and asked, TownManners' `kindness` (a glass a later day). Left
   to its height the barkeep sees to it (MannersAct `put_out` at the man; a `hot_temper` man goes only once shoved).
   The man stays `in` at his drink the whole time (G can take him). News verbs `seen_out`, `put_out`. A woman
-  pestered asks the deputy herself from stage 1 (`pester.ask_m`). Asked and it came to its end with Harlan standing
+  pestered asks the deputy herself from stage 1 (`pester.ask_m`). Whatever's asked, the keys that answer it go on the
+  screen with it (`tell_keys`, data `word.keys`, #2230). A shake counts only at one of them (`TownLaw.faced`); a man's
+  climb-down waits for his own last line (`CLIMB_DOWNS`, `_mouth`); `<line>.by.<id>` is a man's own wording of a line. Asked and it came to its end with Harlan standing
   by: regard `stood_by_him`, the asker's alone. `hp._say`'s last argument is who a line is said to when that isn't
   the man it's about.
    **Payday and the town's money** (#2206; `TownMoney` `src/people/town_money.gd`, `hp.money`, data `happen.money`,
@@ -717,4 +720,7 @@ script, `still` if it can stop being so. The before and after: `docs/playtests/l
   `PlayerWounds.own_say(text, s, "player.shout.<what>")` (tier PLAYER, `silent`: counted and his voice kept, nothing
   emitted, shown only if said; the quick word counts as `player.word.<line>`); a talk line waiting for room on the
   subtitles' list (`_waiting`) is dropped unshown once the director's `keep_s` for its tier (`Speech.passing_keep_s`)
-  has run out, as well as its own reading time. Tests: `tests/test_speech_ends.gd`.
+  has run out, as well as its own reading time. **What's printed** (#2230, `PlayerWounds._reads`; `Speech.passing_tier`,
+  `passing_key`, `passing_to` while a line's in the air): a scene's always; else talk within `TALK_M`, a shout (VIOLENCE)
+  `SHOUT_M`, each `WALL_SHARE` of it through a wall; talk that isn't yours (not said to you, nor at your elbow) only with
+  fewer than `TALK_ROWS` rows up, and it never waits; an overheard talk stays its `floor_s` before another takes its place. Tests: `tests/test_speech_ends.gd`.
