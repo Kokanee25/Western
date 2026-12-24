@@ -143,7 +143,7 @@ func _say(man: Node, l: Array, m: Dictionary, r: Dictionary) -> bool:
 	var ok := Speech.say(man, String(l[1]), {"tier": maxi(tier, 0), "key": String(l[0]), "moment": m, "to": p})
 	if not ok:
 		return false
-	if man is HumanBody and p != null and String(m.who) == String(TownNews.HARLAN):
+	if man is HumanBody and p != null and String(m.who) == String(TownNews.HARLAN) and m.kind != "met":  # (he's walking: he says it going by)
 		(man as HumanBody).face(p.global_position + Vector3.UP * 1.5)
 	_last_t = vf._ran
 	_again[_kind_of(m)] = vf._ran
@@ -218,6 +218,9 @@ func still(m: Dictionary) -> bool:
 			return _by(p, m.at, 14.0) and p.drink != null and not p.drink.gun_out() and not _fired(m.at)
 		"knock":
 			return _by(p, m.at, 7.0)
+		"met":
+			var man := vf.folk_man(StringName(String(m.whom)))
+			return man != null and p != null and man.global_position.distance_to(p.global_position) < 7.0 and man.physiology.is_conscious()
 		"came_in":
 			return p != null and vf.room != null and vf.room.inside(p.global_position)
 		"put_out":
