@@ -18,6 +18,8 @@ extends SceneTree
 ## its valley lot, and a room at a time its shots, each [name, from, at, fov, hours]), each at each of its hours under
 ## RoomLight (and under each of --variants' sets of dials), saved as <room>_<shot>_<hour>h.png, with the audit's
 ## measures (docs/briefs/cinematography.md section 5) in report.json. [--rooms=a,b] [--hours=12,21.5] narrow it.
+## [--cost] adds each shot's render cost (the render thread's CPU a frame and its draw calls); a variant's
+## `"unshadowed": [lamp names]` takes those lamps' shadows off (what a shadowed lamp costs its room).
 ##
 ## --bake: the bake's project folder (made there if it has no data.bin). Untyped where it names the game's classes:
 ## -s scripts compile before the autoloads exist. Never two at once.
@@ -70,6 +72,8 @@ var bake_dir := ""
 var size := Vector2i(1280, 720)
 var methods := ["A", "B", "C"]
 var steps := ["stills", "pan", "bench", "hero", "break"]
+## With a plan (`--cost`): each shot's render cost beside its measures.
+var cost := false
 var only_views: PackedStringArray = []
 var density := 16.0
 var quality := 1
@@ -114,6 +118,7 @@ func _initialize() -> void:
 		var v := a.substr(k.length() + 1)
 		match k:
 			"--lot": lot = v
+			"--cost": cost = true
 			"--out": out_dir = v
 			"--frames": frames_dir = v
 			"--bake": bake_dir = v
@@ -269,15 +274,42 @@ func _shoot_plan() -> void:
 		var name := "%s_%s_%sh" % [sh[0], sh[1], sh[2]]
 		await _still(sh[3], name)
 		measures[name] = _measures(vp.get_texture().get_image())
+		if cost:
+			measures[name].merge(await _cost())
 		say("%s %s" % [name, measures[name]])
 		for v: String in variants:
 			var was := _dials(variants[v])
 			await _settle(90)
 			await _still(sh[3], "%s_%s" % [name, v])
 			measures["%s_%s" % [name, v]] = _measures(vp.get_texture().get_image())
+			if cost:
+				measures["%s_%s" % [name, v]].merge(await _cost())
+				say("%s_%s %s" % [name, v, measures["%s_%s" % [name, v]]])
 			_dials(was)
 			await _settle(60)
 	report["shots"] = measures
+
+
+## What the view costs to draw (`--cost`, the plan's bench): the render thread's CPU a frame (the median of 24) and
+## the frame's draw calls, shadow passes included. Before and after a change, on the same machine.
+func _cost() -> Dictionary:
+	var rid := vp.get_viewport_rid()
+	var cpu: Array[float] = []
+	var draws := 0
+	for i in 24:
+		await process_frame
+		cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(rid) + RenderingServer.get_frame_setup_time_cpu())
+		draws = maxi(draws, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+	cpu.sort()
+	return {"cpu_ms": snappedf(cpu[12], 0.01), "draws": draws}
+
+
+## The building's lamps of these names, their shadows on or off (a variant's `unshadowed`: what a shadowed lamp costs).
+func _lamp_shadows(names: Array, on: bool) -> void:
+	for lamp: Node in b.find_children("*", "OilLamp", true, false):
+		if String(lamp.name) in names:
+			for l: Node in lamp.find_children("*", "OmniLight3D", true, false):
+				(l as OmniLight3D).shadow_enabled = on
 
 
 ## The building's fills as RoomLight has them now (each probe's level, by night and by full day, and what went
@@ -375,7 +407,10 @@ func _dials(set: Dictionary) -> Dictionary:
 	var shafts: Variant = load("res://src/render/sun_shafts.gd").tune()
 	var look: Variant = load("res://src/render/real_look.gd")
 	for k: String in set:
-		if k == "soft_shadows":
+		if k == "unshadowed" or k == "shadowed":  # lamps by name: `"unshadowed": ["shaded_lamp_0"]`
+			was["shadowed" if k == "unshadowed" else "unshadowed"] = set[k]
+			_lamp_shadows(set[k], k == "shadowed")
+		elif k == "soft_shadows":
 			was[k] = look.soft_shadows
 			look.soft_shadows = int(set[k])
 			RenderingServer.positional_soft_shadow_filter_set_quality(int(set[k]))
