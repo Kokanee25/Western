@@ -135,7 +135,11 @@ build (`SpecBuilding._dressing` -> `PropDressing.place`, `src/props/prop_dressin
 in every lab alike, its glass props' fixed parts drawn by a `StaticBatch` under it (`-- --no-dressing`:
 the rooms bare, the bench's before); `experiments/prop_lab/doctor/dress.gd` renders a batch's views from
 `building.dressed` (the doors' leaves set aside). A kit
-lamp's chimney is its light's (`GlassProp._take_hitbox` hands it to the OilLamp). Cloth wipes
+lamp's chimney is its light's (`GlassProp._take_hitbox` hands it to the OilLamp). A dressing lamp's
+`light` is the OilLamp's foot (its light burns 0.22 m over it); `unlit` names the prop's meshes its own
+light leaves alone (`PropDressing.OWN_LAMP_LAYER` through `OilLamp.cull_out`: a shade's white inside, which
+still casts its shadow) and `flame_size` is its flame's width, for a soft edge from a shade's rim (#2163,
+saloon B's gaming lamps). Cloth wipes
 (`ClothProp.wipe_at`, a kit file's `wipe_rate`) and hangs over a rail (`hang_over`).
 
 **Saloon B's props** (#866): `tools/props/saloon.py` writes batch S1's kit files (the bar's arm rail its own
