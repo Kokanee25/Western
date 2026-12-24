@@ -562,7 +562,7 @@ func _find_footing() -> void:
 		q.exclude = own
 		var under := []
 		for hit in space.intersect_shape(q, 16):
-			var c: Object = hit.collider
+			var c: Object = Structure.resolve(hit).collider  # (a resting floor's board made again, #2200)
 			if c is StructureMember:
 				under.append([c, _floor_place(c)])
 			elif c is StaticBody3D and not c.has_meta(&"oil_lamp"):
@@ -608,7 +608,7 @@ func _find_nails(space: PhysicsDirectSpaceState3D, own: Array[RID]) -> void:
 			q.collision_mask = Layers.WORLD
 			q.exclude = own
 			for hit in space.intersect_shape(q, 8):
-				var c: Object = hit.collider
+				var c: Object = Structure.resolve(hit).collider
 				if c is StructureMember:
 					into.append([c, _floor_place(c)])
 				elif c is StaticBody3D and not c.has_meta(&"oil_lamp"):

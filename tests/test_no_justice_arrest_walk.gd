@@ -122,7 +122,7 @@ func _pelvis_joe(m: NoJusticeCabin) -> void:
 
 
 ## Walks you along `pts` (game metres a step a few frames, as a man walks), facing on.
-func _walk(pts: Array) -> void:
+func _walk(pts: Array, on_ground := false) -> void:
 	var p := _player()
 	for to: Vector3 in pts:
 		for i in 200:
@@ -132,7 +132,8 @@ func _walk(pts: Array) -> void:
 				break
 			var step := d.normalized() * minf(0.12, d.length())
 			var at := p.global_position + step
-			_put(Vector3(at.x, to.y, at.z), at + step * 4.0 + Vector3.UP * 1.5)
+			# (`on_ground`: each step at the ground's own height there, not the far point's: never set into a slope.)
+			_put(Vector3(at.x, NoJusticeHideout._ground(at.x, at.z) if on_ground else to.y, at.z), at + step * 4.0 + Vector3.UP * 1.5)
 			await physics_frames(3)
 
 
@@ -368,11 +369,29 @@ func test_the_rides_card_takes_kett_off_your_shoulder() -> void:
 	await physics_frames(3)
 	check(p.carry.take(m.kett), "you take him up")
 	await physics_frames(30)
-	await _walk([m.hideout._shack_door(-0.8), m.hideout._shack_door(1.5)])
+	# Out the door by the keys, as you'd go (#2208's red, on CI only: `_shack_door` is at the ground's height,
+	# 0.3 m under the shack's floor, so set down a step at a time toward it you were put into the floor's boards
+	# every step and pushed out of them; where the bodies lay as CI's did that was aside, and you stood in the
+	# shack till the wait ran out: no card. The same words both times, t 63.42).
+	var inv := m.shack.global_transform.affine_inverse()
+	var out := m.hideout._shack_door(3.0) - m.hideout._shack_door(0.0)
+	out.y = 0.0
+	var inside := m._local([2.1, 1.0])
+	inside.y = p.global_position.y
+	_put(inside, inside + out.normalized() * 3.0 + Vector3.UP * 1.5)
+	await physics_frames(10)
+	Input.action_press(&"move_forward")
+	var got_out := await wait_until(func() -> bool: return (inv * p.global_position).z < -1.0, 60 * 10)
+	var against := _against(p)
+	Input.action_release(&"move_forward")
+	check(got_out, "out the door with him on your shoulder within 10 s (you %s, against %s)" % [inv * p.global_position, against])
+	check(p.carry.carrying(m.kett), "he's on your shoulder outside")
 	var line_at := m.horses_near(p.global_position)
 	var near := line_at + (p.global_position - line_at).normalized() * 1.8  # (#1966: by a horse)
 	near.y = NoJusticeHideout._ground(near.x, near.z)
-	await _walk([near])
+	await _walk([near], true)
+	check(NoJusticeCabin._flat(p.global_position, near) < 0.5, "by the horses (%.1f m off; you %s, against %s)" % [
+			NoJusticeCabin._flat(p.global_position, near), inv * p.global_position, _against(p)])
 	var rode := await wait_until(func() -> bool: return m.state in [&"ride", &"jail"], 60 * 40)
 	check(rode, "the ride's card (%s; %s)" % [m.state, m.result()])
 	check(not p.carry.carrying(m.kett), "off your shoulder at the card")
