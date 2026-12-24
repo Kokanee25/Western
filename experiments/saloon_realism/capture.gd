@@ -7,6 +7,9 @@ const HERO := "bar_room_tables_21.5h"
 const T1 := preload("res://experiments/saloon_realism/t1_cast.gd")
 var tour := false
 var take := "control"
+var walk_dir := ""
+var walk_log: FileAccess
+var walk_index := 0
 
 
 func _initialize() -> void:
@@ -18,6 +21,8 @@ func _initialize() -> void:
 	for arg in args:
 		if arg.begins_with("--out="):
 			out_dir = arg.trim_prefix("--out=")
+		elif arg.begins_with("--walk-frames="):
+			walk_dir = arg.trim_prefix("--walk-frames=")
 	if not check and not args.has("--live") and (not out_dir.is_absolute_path() or DisplayServer.get_name() == "headless"):
 		push_error("Use a Vulkan display and an absolute --out directory for captures.")
 		quit(2)
@@ -37,6 +42,7 @@ func _initialize() -> void:
 			report["rosters"] = {}
 			print("REALISM01 T1 ", applied.model, " mapped roles=", applied.roles)
 	if args.has("--live") and not check:
+		seed(1882)
 		_start_valley.call_deferred()
 		return
 	plan = (JSON.parse_string(FileAccess.get_file_as_string(LAB + "plan.json")) as Dictionary).lighting.plan
@@ -66,9 +72,44 @@ func _start_valley() -> void:
 	var settings = root.get_node(^"Settings")
 	settings.autosave = false
 	settings.set_world(&"valley")
+	if not walk_dir.is_empty():
+		if DisplayServer.get_name() == "headless" or not walk_dir.is_absolute_path() or DirAccess.dir_exists_absolute(walk_dir):
+			push_error("Use a new absolute --walk-frames directory and a display.")
+			quit(2)
+			return
+		if DirAccess.make_dir_recursive_absolute(walk_dir) != OK:
+			quit(2)
+			return
+		walk_log = FileAccess.open(walk_dir.path_join("feet.csv"), FileAccess.WRITE)
+		if not walk_log:
+			quit(2)
+			return
+		walk_log.store_line("frame,tick,local_x,local_y,local_z")
+		RenderingServer.frame_post_draw.connect(_record_player)
+	print("REALISM01 LIVE ", take, " ", FileAccess.get_sha256(COPY if take == "copy" else ORIGINAL))
 	if change_scene_to_file("res://scenes/main.tscn") != OK:
 		push_error("Could not load the valley.")
 		quit(2)
+
+
+func _record_player() -> void:
+	# Observe the game camera and physical player without moving either of them.
+	if not is_instance_valid(valley):
+		valley = root.find_child("Valley", true, false) as Node3D
+	if not valley:
+		return
+	var player := valley.get_node_or_null(^"Player") as Node3D
+	var saloon := valley.get("buildings").get("saloon") as Node3D
+	if not player or not saloon:
+		return
+	var feet := saloon.to_local(player.global_position)
+	var frame := root.get_texture().get_image()
+	if frame.save_jpg(walk_dir.path_join("%05d.jpg" % walk_index), 0.95) != OK:
+		push_error("Failed to save walkthrough frame")
+		quit(2)
+		return
+	walk_log.store_line("%d,%d,%.4f,%.4f,%.4f" % [walk_index, Engine.get_physics_frames(), feet.x, feet.y, feet.z])
+	walk_index += 1
 
 
 func _overlay() -> bool:
