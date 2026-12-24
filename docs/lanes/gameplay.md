@@ -75,8 +75,6 @@ session; no history (`docs/status/`). Under 10 KB.
 - **Doors** (#1883, #1995; `Doors`, `DoorLeaf`, `config/doors.json`): leaves swing, lock by hours, save; a leaf under
   45° is ajar (`Doors.ajar`). Open: keys can't be taken; saloon B's corner pair isn't a leaf.
 - **Try** (#2091, a README a folder): `fps` (`--fps-rig`), `doorkick`, `walks`, `gore`, `brawl` (#2141). Open: Sean's
-  word (#2101). **`weather`** (#1825; `src/try/weather/`, bridge `weather`): storms, dust, the creek in flood; Sean to
-  play. Open: fire from a strike (#1129), drawn cost. Trap: headless has no sky.
   word (#2101). **`weather`** (#1825; `src/try/weather/`, bridge `weather`): Sean to play; lines PROPOSED. Open: fire
   from a strike (#1129).
 - **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: recordings. Trap: `wait` counts frames.
