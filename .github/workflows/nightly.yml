@@ -409,8 +409,9 @@ jobs:
   # Saloon B at night with its crowd (#2145): the people's row and "else" held where that left them
   # (FrameBudget.saloon_night_gate, by this runner's speed). By hand: legs=saloon_b_people.
   # The bench's night is a payday (day 1, a Saturday), and since #2206 nine of the town's own people come in
-  # for it. The gate reads the room as the game has it, 22 men, 19 near, with no stand-ins: it had 12 on the
-  # street outside (17 near) when the room held 13; with 3 more (22 near) this runner read people 3.77 of 3.60.
+  # for it. The gate reads the room as the game has it, 22 men, 19 to 21 near, with no stand-ins (it had 12 on
+  # the street outside, 17 near, when the room held 13). Its figure is scaled to the middle runner by a rays
+  # probe (#2228: by the script probe it followed the runner, 2.26 to 3.63 over ten runners on one commit).
   saloon_b_people:
     needs: changed
     if: needs.changed.outputs.run == 'true' && contains(fromJSON('["all", "saloon_b_people"]'), github.event.inputs.legs || 'all')

@@ -70,15 +70,31 @@ extends Resource
 
 ## Saloon B at night with its crowd (perf_bench `--scene=night --gate`, the nightly's `saloon_b_people` leg):
 ## the bench's night is a payday, and since #2206 the room's crowd is the town's own, 22 men with the nine who
-## come in, 19 of them near you, so the gate adds no stand-ins (till then 12 on the street outside, 17 near;
-## with 3 more, 22 near, GitHub's runner read people 3.77, 2026-12-23): the most its rows may read, ms at Sean's core, by the least of the bench's
-## windows and this machine's speed (`machine_scale`). Not the budgets, and set for GitHub's runner, where the gate
-## runs. `else_engine` is "else" and `engine` together, what "else" was before #2159, so nothing of ours can hide
-## in the engine's row: it read 2.51-3.05 and 1.80-2.35 as #2145 left it, 2.28-3.07 and 1.36-2.11 after #2160 (three runs each,
-## 2026-12-22): 2.8 is the highest of those and a third. Before #2145 main cost 1.2x the people and 1.8x the "else". Another machine reads otherwise (#2145's container, probe 875 us: 4.9 and 4.0).
+## come in, 19 to 21 of them near you: more than the 17 it had with 12 stand-ins on the street when the room
+## held 13, so the gate adds none. The most its rows may read, ms, by the least of the bench's windows and this
+## machine's speed (`gate_scale`: its rays probe against `rays_ref_us`). Not the budgets, and set for GitHub's
+## runners, where the gate runs. `else_engine` is "else" and `engine` together, what "else" was before #2159,
+## so nothing of ours can hide in the engine's row.
+## **How it reads (#2228, ten runners on one commit, 2026-12-24):** people 2.53 to 3.16 (mean 2.84), else_engine
+## 1.49 to 2.19. Scaled by the script probe, as it was till then, the same ten read people 2.26 to 3.63 and one
+## was over: the gate went red or green by the runner it got (3.77 and 3.71 on two earlier nights, 2.42 on a
+## third, the same room; the 3.77 was first put down to three stand-ins, wrongly). A runner's neighbours still
+## move a reading by a tenth or so: two runs on one CPU model differed by 13%.
 @export var saloon_night_gate := {&"people": 3.6, &"else_engine": 2.8}
+## The rays probe (`probe_rays_us`, from the bench's spot in saloon B at night) on the middle of GitHub's
+## runners: the median of the ten of 2026-12-24 (6,527 to 9,398 us), where the script probe read this
+## workspace's 1,120 too, so the gate's limits mean what they meant.
+@export var rays_ref_us := 8270.0
 
 static var _machine := 0.0
+
+
+## The gate's speed factor for this machine: how its rays probe (`rays_us`) stands to the middle runner's,
+## held to a sensible range (a probe gone wrong moves no gate by more than half). 1.0 with no probe.
+func gate_scale(rays_us: float) -> float:
+	if rays_us <= 0.0 or rays_ref_us <= 0.0:
+		return 1.0
+	return clampf(rays_ref_us / rays_us, 0.6, 1.6)
 
 
 ## `clock_scale` for the machine this runs on (#1580, Sean's A: CI's shared runners are slower than
@@ -114,57 +130,12 @@ static func probe_us(runs := 100) -> float:
 	return best
 
 
-## Three more probes, each the best of a few runs (us), for holding `machine_scale` to what a crowd's frame
-## really costs from machine to machine (#2228: the script probe alone called a fast runner 1.9x a slow one
-## when the saloon's people row differed by 1.25x, and the gate went red or green by the runner it got).
-## Calls: engine objects' properties and methods, StringName-keyed dictionaries, a Callable: a brain's glue.
-static func probe_calls_us(runs := 40) -> float:
-	var best := INF
-	var n := Node3D.new()
-	var keys: Array[StringName] = [&"post", &"state", &"mood", &"near", &"told", &"hour", &"who"]
-	var d := {}
-	for k: StringName in keys:
-		d[k] = Vector3.ONE
-	var add := func(a: float, b: float) -> float: return a + b * 0.5
-	for run in runs:
-		var t0 := Time.get_ticks_usec()
-		var x := 0.0
-		for i in 3000:
-			n.position = n.position + Vector3(0.001, 0.0, 0.002)
-			x += n.position.distance_to(d[keys[i % 7]])
-			n.rotation.y = wrapf(n.rotation.y + 0.01, -PI, PI)
-			x = add.call(x, n.basis.z.x)
-			d[keys[(i * 3) % 7]] = n.transform.origin if i % 16 == 0 else d[keys[i % 7]]
-		best = minf(best, float(Time.get_ticks_usec() - t0))
-		if is_nan(x):
-			push_error("FrameBudget: the calls probe went wrong")
-	n.free()
-	return best
-
-
-## Memory: a scatter through 32 MB, more than a core's cache: what a busy frame's misses cost here.
-static func probe_memory_us(runs := 12) -> float:
-	var a := PackedInt64Array()
-	a.resize(1 << 22)
-	for i in a.size():
-		a[i] = i & 1023
-	var best := INF
-	var mask := a.size() - 1
-	for run in runs:
-		var t0 := Time.get_ticks_usec()
-		var sum := 0
-		var at := run * 7919
-		for i in 60000:
-			at = (at * 1103515245 + 12345) & mask
-			sum += a[at]
-		best = minf(best, float(Time.get_ticks_usec() - t0))
-		if sum < 0:
-			push_error("FrameBudget: the memory probe went wrong")
-	return best
-
-
-## Rays: `n` of them through `space` from `from`, round the compass and a little down (the people's sight,
-## cover and footing). The same scene from the same spot is the same work on any machine.
+## The gate's machine probe (#2228): `n` rays through `space` from `from`, round the compass and a little down
+## (the people's sight, cover and footing), the best of `runs`, us. The same scene from the same spot is the
+## same work on any machine, and it is the work a crowd's frame is made of: over ten of GitHub's runners on one
+## commit (2026-12-24) it followed the saloon's people row (r 0.85), where the script probe (`probe_us`) did
+## not (r 0.53: it called the newest Xeons 1.8x the EPYCs, whose people rows were 1.2x apart), nor did one of
+## engine calls (the same as the script's) or of memory (r 0.31).
 static func probe_rays_us(space: PhysicsDirectSpaceState3D, from: Vector3, n := 1500, runs := 8) -> float:
 	var best := INF
 	for run in runs:

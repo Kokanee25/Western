@@ -139,3 +139,20 @@ func test_the_engine_has_its_own_row() -> void:
 	check_near(FrameBudget.engine_ms(9.0, 2.0, 3.0, 0.0, 9.0), 4.0, 0.0001, "less the render CPU")
 	check_near(FrameBudget.engine_ms(9.0, 1.0, 0.0, 0.0, 3.0), 3.0, 0.0001, "no more than the frame has left")
 	check_near(FrameBudget.engine_ms(1.0, 2.0, 0.0, 0.0, 3.0), 0.0, 0.0001, "never under nothing")
+
+
+## The saloon gate's speed factor (#2228): by the rays probe against the middle runner's, never by more than
+## half; a probe that didn't run moves nothing. (By the script probe the gate followed the runner it got.)
+func test_the_gates_speed_factor_is_the_rays_probes() -> void:
+	var fb: FrameBudget = load("res://config/frame_budget.tres")
+	check(fb.rays_ref_us > 0.0, "the middle runner's rays probe is in the data")
+	check_eq(fb.gate_scale(fb.rays_ref_us), 1.0, "the middle runner reads as it is")
+	check(fb.gate_scale(fb.rays_ref_us * 0.8) > 1.0, "a faster machine's milliseconds count for more")
+	check(fb.gate_scale(fb.rays_ref_us * 1.25) < 1.0, "a slower machine's for less")
+	check_eq(fb.gate_scale(fb.rays_ref_us * 0.1), 1.6, "held to a sensible range above")
+	check_eq(fb.gate_scale(fb.rays_ref_us * 10.0), 0.6, "and below")
+	check_eq(fb.gate_scale(-1.0), 1.0, "no probe, no factor")
+	var world := World3D.new()
+	var us := FrameBudget.probe_rays_us(PhysicsServer3D.space_get_direct_state(world.space), Vector3.UP, 200, 2)
+	check(us > 0.0 and us < 1.0e6, "the probe runs and times itself (%.0f us)" % us)
+
