@@ -1,0 +1,4 @@
+# #2163: the barber's by day toward Sean's 1B on #2162 (the valley): the shop's three views (the look audit's own among them) as it stands and under seven sets of the building's own day dials (its windows' gain 15, 18, 22; its day fill 0.4, 0.55), each with the audit's measures and its render cost.
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/barber.json --rooms=shop --variants=tools/lighting_bakeoff/variants/barber_day.json --cost --shadows --out=$OUT/barber --size=1280x720 --warm=30
+@post 2163
+@post 2163
