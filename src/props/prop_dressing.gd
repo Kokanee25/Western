@@ -122,6 +122,8 @@ static func place(parent: Node3D, entries: Array, floor_y: float, structure_id :
 			lamp.casts_shadows = bool(e.get("shadows", true))
 			# `halves` (#1786): a hung lamp's shadow in two passes split at its horizon (OilLamp.shadow_halves).
 			lamp.shadow_halves = bool(e.get("halves", false))
+			# (`light` is the OilLamp's foot: its light burns 0.22 over it. A kit's `light_height` given as it stands
+			# puts the light 0.22 over the flame, which only shows under a shade: #2163, saloon B's gaming lamps.)
 			lamp.position = Vector3(0, float(e.light), 0)
 			node.add_child(lamp)
 			# `flame` (#1794, the viewing room's candles): the lamp's own flame shown at that scale over its light's foot
