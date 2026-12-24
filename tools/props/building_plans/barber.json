@@ -1436,21 +1436,21 @@
       {
        "name": "chairs",
        "from": [
-        0.7,
-        2.6,
-        6.8
+        0.6,
+        2.45,
+        3.3
        ],
        "at": [
-        5.2,
-        2.2,
-        2.2
+        5.6,
+        2.1,
+        2.9
        ],
-       "fov": 66,
+       "fov": 70,
        "hours": [
         15,
         18
        ],
-       "what": "from the back corner: the chairs against the front window's light"
+       "what": "from the waiting bench: the two chairs and their mirrors side-on, the front window's light from the left (#2163: from the back corner half the frame was the stair's boards)"
       },
       {
        "name": "audit",

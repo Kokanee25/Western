@@ -229,7 +229,7 @@ Shots are building metres (x along the front, y up, z back); the rig renders eac
 | Key shot | From | Looks at | fov | Hours | What it must show |
 | --- | --- | --- | --- | --- | --- |
 | from_door | 1.6, 2.6, 0.8 | 4.6, 2.3, 6.6 | 66 | 9, 15, 18 | the shop as you walk in: the chairs, the cases and their mirrors, the back falling off |
-| chairs | 0.7, 2.6, 6.8 | 5.2, 2.2, 2.2 | 66 | 15, 18 | from the back corner: the chairs against the front window's light |
+| chairs | 0.6, 2.45, 3.3 | 5.6, 2.1, 2.9 | 70 | 15, 18 | from the waiting bench: the two chairs and their mirrors side-on, the front window's light from the left (#2163: from the back corner half the frame was the stair's boards) |
 | audit | 0.5, 2.55, 6 | 4.8, 1.3, 1 | 72 | 14 | the look audit's own view (#2132): from the back corner toward the street door at two in the afternoon, the one Sean's 1B ("about median 15", #2162) was measured on |
 
 **Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): day: p50 12-22, dark 0.05-0.5, clipped 0-0.02; night: p50 2-14, dark 0.3-0.8, clipped 0-0.01, pool_over_median 8-400

@@ -1075,6 +1075,11 @@
    {
     "room": "shop",
     "kit": "reflector_lamp",
+    "flame": [
+     0.0,
+     0.24,
+     0.2
+    ],
     "wall": "alley",
     "level": "ground",
     "at": 2.87,
@@ -1090,6 +1095,11 @@
    {
     "room": "shop",
     "kit": "reflector_lamp",
+    "flame": [
+     0.0,
+     0.24,
+     0.2
+    ],
     "wall": "alley",
     "level": "ground",
     "at": 4.75,
@@ -1105,6 +1115,11 @@
    {
     "room": "bath_1",
     "kit": "reflector_lamp",
+    "flame": [
+     0.0,
+     0.24,
+     0.2
+    ],
     "wall": "baths",
     "side": "+",
     "level": "ground",
@@ -1120,6 +1135,11 @@
    {
     "room": "bath_2",
     "kit": "reflector_lamp",
+    "flame": [
+     0.0,
+     0.24,
+     0.2
+    ],
     "wall": "baths",
     "side": "-",
     "level": "ground",
@@ -1136,6 +1156,11 @@
    {
     "room": "heater_room",
     "kit": "reflector_lamp",
+    "flame": [
+     0.0,
+     0.24,
+     0.2
+    ],
     "wall": "back",
     "level": "ground",
     "at": 1.9,
@@ -1151,12 +1176,17 @@
    {
     "room": "his_room",
     "kit": "reflector_lamp",
+    "flame": [
+     0.0,
+     0.24,
+     0.2
+    ],
     "wall": "front",
     "level": "upper",
     "at": 1.9,
     "height": 1.0,
-    "energy": 0.8,
-    "reach": 5.0,
+    "energy": 1.0,
+    "reach": 7.0,
     "lit": [
      19,
      22
@@ -1177,7 +1207,8 @@
    0.6,
    0.57
   ],
-  "window_day": 12.0,
+  "_doc_window_day": "#2163 (Sean's 1B on #2162: the barber's by day toward saloon B's, about median 15, through its own window fill): 18, was 12. The look audit's view at two in the afternoon measures 15.1 (10.7 at 12; 12.9 at 15; 17.9 at 22: the GPU, light-barber-2); from the door 27 at three. `day_fill` moves nothing here (0.25, 0.4 and 0.55 measure the same): the room's day is its windows.",
+  "window_day": 18.0,
   "day_fill": 0.25,
   "lamps": {
    "falloff": 2.0,
