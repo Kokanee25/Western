@@ -30864,15 +30864,14 @@
      "takes": []
     },
     {
-     "id": "dusk.undertaker",
+     "id": "silence.met.undertaker",
      "speaker": "undertaker",
      "trigger": "PROPOSED (#2233): As you pass him in the street, evening and night (the hours the street had nothing to say).",
      "when": "any day",
      "if": {
-      "on": "pass",
-      "indoors": false,
+      "on": "silence.met",
       "hour": [
-       19.8,
+       19.5,
        21.0
       ]
      },
@@ -30888,13 +30887,12 @@
      "takes": []
     },
     {
-     "id": "night.storekeeper",
+     "id": "silence.met.storekeeper",
      "speaker": "storekeeper",
      "trigger": "PROPOSED (#2233): As you pass him in the street, evening and night (the hours the street had nothing to say).",
      "when": "any day",
      "if": {
-      "on": "pass",
-      "indoors": false,
+      "on": "silence.met",
       "hour": [
        21.3,
        22.5
@@ -30912,13 +30910,12 @@
      "takes": []
     },
     {
-     "id": "night.liveryman",
+     "id": "silence.met.liveryman",
      "speaker": "liveryman",
      "trigger": "PROPOSED (#2233): As you pass him in the street, evening and night (the hours the street had nothing to say).",
      "when": "any day",
      "if": {
-      "on": "pass",
-      "indoors": false,
+      "on": "silence.met",
       "hour": [
        21.9,
        23.5
@@ -30938,13 +30935,12 @@
      "takes": []
     },
     {
-     "id": "night.joiner",
+     "id": "silence.met.joiner",
      "speaker": "joiner",
      "trigger": "PROPOSED (#2233): As you pass him in the street, evening and night (the hours the street had nothing to say).",
      "when": "any day",
      "if": {
-      "on": "pass",
-      "indoors": false,
+      "on": "silence.met",
       "hour": [
        22.0,
        24.0
@@ -30963,13 +30959,12 @@
      "takes": []
     },
     {
-     "id": "night.wagonwright",
+     "id": "silence.met.wagonwright",
      "speaker": "wagonwright",
      "trigger": "PROPOSED (#2233): As you pass him in the street, evening and night (the hours the street had nothing to say).",
      "when": "any day",
      "if": {
-      "on": "pass",
-      "indoors": false,
+      "on": "silence.met",
       "hour": [
        22.5,
        24.0
@@ -30988,13 +30983,12 @@
      "takes": []
     },
     {
-     "id": "night.swede",
+     "id": "silence.met.swede",
      "speaker": "swede",
      "trigger": "PROPOSED (#2233): As you pass him in the street, evening and night (the hours the street had nothing to say).",
      "when": "any day",
      "if": {
-      "on": "pass",
-      "indoors": false,
+      "on": "silence.met",
       "hour": [
        22.8,
        25.0
@@ -31013,13 +31007,12 @@
      "takes": []
     },
     {
-     "id": "night.night_miner",
+     "id": "silence.met.night_miner",
      "speaker": "night_miner",
      "trigger": "PROPOSED (#2233): As you pass him in the street, evening and night (the hours the street had nothing to say).",
      "when": "any day",
      "if": {
-      "on": "pass",
-      "indoors": false,
+      "on": "silence.met",
       "hour": [
        23.4,
        26.0

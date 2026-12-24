@@ -14,30 +14,36 @@ the share that met a line, not the number.
 | What people saw | Before: seen | met a line | After: seen | met a line |
 | --- | ---: | ---: | ---: | ---: |
 | A knock at a shut door, somebody in | 12 | 0 | 12 | 12 |
-| The doctor: leaves | 4 | 1 | 2 | 2 |
-| The doctor: tends | 3 | 0 | 2 | 2 |
-| Your gun still out twenty seconds on | 3 | 1 | 3 | 3 |
-| A man out cold comes round | 2 | 0 | 2 | 2 |
-| A minute on the street with people by | 1 | 0 | 2 | 0 |
-| You standing by with the badge on | 3 | 2 | 2 | 2 |
+| The doctor: leaves | 4 | 1 | 1 | 1 |
+| The doctor: tends | 3 | 0 | - | - |
+| Your gun still out twenty seconds on | 3 | 1 | 3 | 2 |
+| A man out cold comes round | 2 | 0 | - | - |
+| A minute on the street with people by | 1 | 0 | 3 | 1 |
+| You standing by with the badge on | 3 | 2 | - | - |
 | A beaten man walks off to the doctor | 1 | 0 | - | - |
 | The doctor: done | 1 | 0 | - | - |
-| A theft | 1 | 1 | 1 | 1 |
+| A theft | 1 | 1 | 1 | 0 |
 | You in at the saloon's door | 4 | 4 | 4 | 4 |
-| A quarrel started | 8 | 8 | 8 | 8 |
-| You asked to step in | 4 | 4 | 3 | 3 |
+| A quarrel started | 8 | 8 | 5 | 5 |
+| You asked to step in | 4 | 4 | - | - |
 | Your gun drawn | 3 | 3 | 3 | 3 |
-| A quarrel over | 8 | 8 | 8 | 7 |
+| A quarrel over | 8 | 8 | 5 | 5 |
 | Your gun put up | 2 | 2 | 2 | 2 |
-| A man struck | 7 | 7 | 5 | 5 |
-| A man laid out | 2 | 2 | 2 | 2 |
-| The doctor: runs | 4 | 4 | 3 | 3 |
-| A man shoved | 7 | 7 | 5 | 5 |
+| A man struck | 7 | 7 | 3 | 3 |
+| A man laid out | 2 | 2 | - | - |
+| The doctor: runs | 4 | 4 | 1 | 1 |
+| A man shoved | 7 | 7 | 1 | 1 |
 | The doctor: told doctor | 1 | 1 | - | - |
 | A drink bought | 1 | 1 | 1 | 1 |
-| You by a man in the street | 1 | 1 | 4 | 2 |
+| You by a man in the street | 1 | 1 | 3 | 2 |
 | Your gun fired | 1 | 1 | 1 | 1 |
-| **All** | 84 | 58 | 75 | 70 |
+| You put out of the saloon | - | - | 1 | 1 |
+| **All** | 84 | 58 | 50 | 45 |
+
+The after was played on main as it stood that night, with #2230 in: the barkeep warns you, throws you out and runs for the
+doctor himself, so there was less fighting to see. No man was laid out in it. An earlier after, before #2230 came in, met 70 of
+75, and there a man coming round had his line both times. The five left silent: two minutes in the street, a man passed
+there, a theft nobody cried, and a gun still out after it had been fired.
 
 Cards, in a fourth night with the lines off: sitting down, a cheat called, being turned away and getting up each had their
 line already, six of six. Not met in any of these nights, so not measured: an arrest, a man jailed or let go, a death.
@@ -128,19 +134,21 @@ Never within three minutes of a shot. The barkeep's own word on it is #2230's.
 - **landlady** (`silence.gun_put_up.landlady`): "I guess that's where it lives. Leave it there."
 
 ### The street at dusk, late, and on Sunday morning
-Said as you pass, each at the hours it's true. Few men are out between half past six and seven, and after ten: a street with
-nobody on it stays quiet.
+Each at the hours it's true. The `met` ones answer a kind of moment of their own: you meet a man on his way somewhere, and the
+town's passing talk only ever came from a man who'd got there, so nobody walking home had ever said a word. Heard in play:
+Peck and the landlady at dusk, the wagonwright going home, the landlady on Sunday morning; the rest are only tested. Few men
+are out between half past six and seven, and after eleven: a street with nobody on it stays quiet.
 
 - **landlady** (`dusk.landlady`): "That piano goes till two, and I've men up at four."
 - **peck** (`dusk.peck`): "The hammering's stopped. I notice it more when it stops."
 - **storekeeper** (`dusk.storekeeper`): "Mrs. Hollis has the book open, so I'm out here."
-- **undertaker** (`dusk.undertaker`): "One beer of an evening. It's surprising who won't stand next to me."
-- **storekeeper** (`night.storekeeper`): "She'll have the bar across. I'll have to knock at my own door."
-- **liveryman** (`night.liveryman`): "They'll have been listening to that piano all night. Nobody asks a horse."
-- **joiner** (`night.joiner`): "He says that shelf's a quarter inch out. It's his floor that's out."
-- **wagonwright** (`night.wagonwright`): "Well. ... I'd two beers and I heard the same story twice."
-- **swede** (`night.swede`): "Is cool now. Good digging, ja?"
-- **night miner** (`night.night_miner`): "Tread soft, my 'andsome. Mrs. Rudd counts who comes in."
+- **undertaker** (`silence.met.undertaker`): "One beer of an evening. It's surprising who won't stand next to me."
+- **storekeeper** (`silence.met.storekeeper`): "She'll have the bar across. I'll have to knock at my own door."
+- **liveryman** (`silence.met.liveryman`): "They'll have been listening to that piano all night. Nobody asks a horse."
+- **joiner** (`silence.met.joiner`): "He says that shelf's a quarter inch out. It's his floor that's out."
+- **wagonwright** (`silence.met.wagonwright`): "Well. ... I'd two beers and I heard the same story twice."
+- **swede** (`silence.met.swede`): "Is cool now. Good digging, ja?"
+- **night miner** (`silence.met.night_miner`): "Tread soft, my 'andsome. Mrs. Rudd counts who comes in."
 - **landlady** (`sunday.landlady`): "Half my rooms want waking for church. The other half want a bucket."
 - **churchman** (`sunday.churchman`): "Are you coming up this morning? You can sit at the back. Most do."
 - **loudmouth** (`sunday.loudmouth`): "Don't shout. ... Was I shouting? Somebody was."
