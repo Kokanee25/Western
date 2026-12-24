@@ -1,0 +1,28 @@
+{
+ "A_built": {
+  "bench": {
+   "draws": 1038,
+   "fps_1pc": 37.7,
+   "fps_avg": 51.6,
+   "fps_worst": 29.6,
+   "gpu_ms": 7.48,
+   "gpu_worst_ms": 7.77,
+   "render_cpu_ms": 3.03
+  },
+  "memory": {
+   "static_mb": 1345,
+   "texture_mb": 2136,
+   "video_mb": 2603
+  }
+ },
+ "base": {
+  "static_mb": 1345,
+  "texture_mb": 2136,
+  "video_mb": 2602
+ },
+ "gpu": "NVIDIA RTX A4000",
+ "hour": 3.0,
+ "level_A": 0.0143073333659217,
+ "lot": "saloon",
+ "members": 7025
+}

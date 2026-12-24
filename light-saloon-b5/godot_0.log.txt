@@ -1,0 +1,190 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.3.277 - Forward+ - Using Device #0: NVIDIA - NVIDIA RTX A4000
+
+ValleyRegion: saloon (14, -21), 30 m: only what's within it is built
+ValleyRegion: the railway left out (29441 points asked)
+ValleyFolk: 30 men in the region, 9 left out (smith, runner, dying_sheriff, wife, preacher, baron, foreman, editor, cowboy)
+[real look] on
+[real sky] on
+RESULT 130s loaded saloon: 7025 members, NVIDIA RTX A4000, { "video_mb": 2614, "texture_mb": 2128, "static_mb": 1318 }
+RESULT 134s fills 9h: [{ "probe": "InteriorAmbient", "now": 0.3258, "night": 0.006, "day": 0.3258, "lamp_flux": 0.0, "window_flux": 277.6, "rho": 0.318, "area": 1210.1, "enclosure": 0.913 }]; openings lit: ["window front 7.81", "window front 7.30", "window front 6.77", "window front 4.17", "window right 6.04", "window right 6.04", "window right 6.04", "door right 3.17", "window right 4.17", "window right 4.17", "window right 4.17", "window right 4.17", "window right 4.17", "window left 3.40", "window left 4.82", "window left 4.82", "window left 3.80", "window back 3.94", "window back 3.80", "window back 3.80", "window back 3.80", "window back 3.80", "door front 7.42"]
+saved room_6_back_9h (mean 0.2727)
+RESULT 137s room_6_back_9h { "p5": 10.5, "p50": 55.6, "dark": 0.028, "clipped": 0.0, "pool_over_median": 2.8, "cpu_ms": 7.85, "draws": 5438, "shadowed_here": 21, "shadowed_elsewhere": 1 }
+saved room_6_from_door_9h (mean 0.2030)
+RESULT 139s room_6_from_door_9h { "p5": 6.5, "p50": 43.6, "dark": 0.069, "clipped": 0.0, "pool_over_median": 4.5, "cpu_ms": 1.75, "draws": 460, "shadowed_here": 21, "shadowed_elsewhere": 1 }
+saved store_room_from_bar_9h (mean 0.0232)
+RESULT 140s store_room_from_bar_9h { "p5": 3.2, "p50": 4.5, "dark": 0.666, "clipped": 0.0, "pool_over_median": 110.2, "cpu_ms": 2.32, "draws": 634, "shadowed_here": 21, "shadowed_elsewhere": 1 }
+saved store_room_back_9h (mean 0.0134)
+RESULT 143s store_room_back_9h { "p5": 3.0, "p50": 3.8, "dark": 0.787, "clipped": 0.0, "pool_over_median": 207.2, "cpu_ms": 10.39, "draws": 6174, "shadowed_here": 21, "shadowed_elsewhere": 1 }
+saved dance_hall_from_hall_9h (mean 0.0861)
+RESULT 145s dance_hall_from_hall_9h { "p5": 3.6, "p50": 17.1, "dark": 0.288, "clipped": 0.0, "pool_over_median": 29.2, "cpu_ms": 5.7, "draws": 2223, "shadowed_here": 21, "shadowed_elsewhere": 1 }
+saved dance_hall_across_9h (mean 0.0995)
+RESULT 148s dance_hall_across_9h { "p5": 4.1, "p50": 19.1, "dark": 0.176, "clipped": 0.0, "pool_over_median": 23.8, "cpu_ms": 6.05, "draws": 3822, "shadowed_here": 21, "shadowed_elsewhere": 1 }
+RESULT 151s fills 12h: [{ "probe": "InteriorAmbient", "now": 0.3258, "night": 0.006, "day": 0.3258, "lamp_flux": 0.0, "window_flux": 277.6, "rho": 0.318, "area": 1210.1, "enclosure": 0.913 }]; openings lit: ["window front 7.81", "window front 7.30", "window front 6.77", "window front 4.17", "window right 6.04", "window right 6.04", "window right 6.04", "door right 3.17", "window right 4.17", "window right 4.17", "window right 4.17", "window right 4.17", "window right 4.17", "window left 3.40", "window left 4.82", "window left 4.82", "window left 3.80", "window back 3.94", "window back 3.80", "window back 3.80", "window back 3.80", "window back 3.80", "door front 7.42"]
+saved kitchen_back_12h (mean 0.1250)
+RESULT 153s kitchen_back_12h { "p5": 6.2, "p50": 26.7, "dark": 0.131, "clipped": 0.0, "pool_over_median": 13.0, "cpu_ms": 4.18, "draws": 2559, "shadowed_here": 21, "shadowed_elsewhere": 1 }
+saved cellar_from_trap_12h (mean 0.0089)
+RESULT 155s cellar_from_trap_12h { "p5": 3.2, "p50": 5.9, "dark": 0.69, "clipped": 0.0, "pool_over_median": 39.4, "cpu_ms": 6.29, "draws": 3475, "shadowed_here": 21, "shadowed_elsewhere": 1 }
+saved cellar_back_12h (mean 0.0062)
+RESULT 158s cellar_back_12h { "p5": 3.2, "p50": 5.4, "dark": 0.671, "clipped": 0.0, "pool_over_median": 5.6, "cpu_ms": 10.02, "draws": 7249, "shadowed_here": 21, "shadowed_elsewhere": 1 }
+saved upper_hall_west_12h (mean 0.1363)
+RESULT 162s upper_hall_west_12h { "p5": 6.5, "p50": 23.9, "dark": 0.138, "clipped": 0.0, "pool_over_median": 12.4, "cpu_ms": 7.92, "draws": 5442, "shadowed_here": 21, "shadowed_elsewhere": 1 }
+saved upper_hall_east_12h (mean 0.0151)
+RESULT 164s upper_hall_east_12h { "p5": 3.4, "p50": 9.2, "dark": 0.418, "clipped": 0.0, "pool_over_median": 27.0, "cpu_ms": 6.58, "draws": 5299, "shadowed_here": 21, "shadowed_elsewhere": 1 }
+saved office_from_door_12h (mean 0.0522)
+RESULT 166s office_from_door_12h { "p5": 3.3, "p50": 14.8, "dark": 0.255, "clipped": 0.0, "pool_over_median": 33.5, "cpu_ms": 4.13, "draws": 2295, "shadowed_here": 21, "shadowed_elsewhere": 1 }
+saved office_back_12h (mean 0.1662)
+RESULT 169s office_back_12h { "p5": 8.7, "p50": 33.6, "dark": 0.038, "clipped": 0.0, "pool_over_median": 6.3, "cpu_ms": 9.84, "draws": 7263, "shadowed_here": 21, "shadowed_elsewhere": 1 }
+saved room_4_from_door_12h (mean 0.0494)
+RESULT 171s room_4_from_door_12h { "p5": 3.3, "p50": 14.3, "dark": 0.238, "clipped": 0.0, "pool_over_median": 32.4, "cpu_ms": 3.83, "draws": 2713, "shadowed_here": 21, "shadowed_elsewhere": 1 }
+saved room_4_back_12h (mean 0.1554)
+RESULT 174s room_4_back_12h { "p5": 8.7, "p50": 35.9, "dark": 0.042, "clipped": 0.0, "pool_over_median": 4.5, "cpu_ms": 8.67, "draws": 7260, "shadowed_here": 21, "shadowed_elsewhere": 1 }
+saved room_5_from_door_12h (mean 0.0528)
+RESULT 176s room_5_from_door_12h { "p5": 3.5, "p50": 15.4, "dark": 0.208, "clipped": 0.0, "pool_over_median": 28.4, "cpu_ms": 3.17, "draws": 2096, "shadowed_here": 21, "shadowed_elsewhere": 1 }
+saved room_5_back_12h (mean 0.1470)
+RESULT 179s room_5_back_12h { "p5": 7.9, "p50": 39.2, "dark": 0.053, "clipped": 0.0, "pool_over_median": 3.2, "cpu_ms": 11.11, "draws": 7106, "shadowed_here": 21, "shadowed_elsewhere": 1 }
+saved bar_room_from_door_12h (mean 0.0658)
+RESULT 182s bar_room_from_door_12h { "p5": 9.7, "p50": 22.3, "dark": 0.031, "clipped": 0.0, "pool_over_median": 7.8, "cpu_ms": 7.29, "draws": 6087, "shadowed_here": 21, "shadowed_elsewhere": 1 }
+saved kitchen_from_door_12h (mean 0.1642)
+RESULT 184s kitchen_from_door_12h { "p5": 3.9, "p50": 29.4, "dark": 0.156, "clipped": 0.0, "pool_over_median": 10.7, "cpu_ms": 4.49, "draws": 2410, "shadowed_here": 21, "shadowed_elsewhere": 1 }
+saved stair_hall_from_bar_12h (mean 0.0316)
+RESULT 186s stair_hall_from_bar_12h { "p5": 4.1, "p50": 7.4, "dark": 0.557, "clipped": 0.0, "pool_over_median": 60.5, "cpu_ms": 3.97, "draws": 2722, "shadowed_here": 21, "shadowed_elsewhere": 1 }
+saved change_room_back_12h (mean 0.0098)
+RESULT 189s change_room_back_12h { "p5": 3.3, "p50": 5.4, "dark": 0.732, "clipped": 0.0, "pool_over_median": 13.1, "cpu_ms": 9.39, "draws": 7429, "shadowed_here": 21, "shadowed_elsewhere": 1 }
+saved bar_room_bar_12h (mean 0.0746)
+RESULT 191s bar_room_bar_12h { "p5": 3.2, "p50": 4.4, "dark": 0.682, "clipped": 0.0, "pool_over_median": 219.9, "cpu_ms": 6.91, "draws": 5814, "shadowed_here": 21, "shadowed_elsewhere": 1 }
+saved change_room_from_door_12h (mean 0.0139)
+RESULT 193s change_room_from_door_12h { "p5": 3.4, "p50": 8.9, "dark": 0.435, "clipped": 0.0, "pool_over_median": 45.0, "cpu_ms": 4.5, "draws": 2801, "shadowed_here": 21, "shadowed_elsewhere": 1 }
+RESULT 196s fills 15h: [{ "probe": "InteriorAmbient", "now": 0.3258, "night": 0.006, "day": 0.3258, "lamp_flux": 0.0, "window_flux": 277.6, "rho": 0.318, "area": 1210.1, "enclosure": 0.913 }]; openings lit: ["window front 7.81", "window front 7.30", "window front 6.77", "window front 4.17", "window right 6.04", "window right 6.04", "window right 6.04", "door right 3.17", "window right 4.17", "window right 4.17", "window right 4.17", "window right 4.17", "window right 4.17", "window left 3.40", "window left 4.82", "window left 4.82", "window left 3.80", "window back 3.94", "window back 3.80", "window back 3.80", "window back 3.80", "window back 3.80", "door front 7.42"]
+saved stair_hall_back_door_15h (mean 0.0241)
+RESULT 199s stair_hall_back_door_15h { "p5": 3.3, "p50": 8.4, "dark": 0.468, "clipped": 0.0, "pool_over_median": 71.8, "cpu_ms": 9.34, "draws": 7021, "shadowed_here": 21, "shadowed_elsewhere": 1 }
+RESULT 203s fills 16h: [{ "probe": "InteriorAmbient", "now": 0.3203, "night": 0.006, "day": 0.3203, "lamp_flux": 0.0, "window_flux": 277.6, "rho": 0.318, "area": 1210.1, "enclosure": 0.913 }]; openings lit: ["window front 7.68", "window front 7.18", "window front 6.65", "window front 4.10", "window right 5.93", "window right 5.93", "window right 5.93", "door right 3.12", "window right 4.10", "window right 4.10", "window right 4.10", "window right 4.10", "window right 4.10", "window left 3.34", "window left 4.74", "window left 4.74", "window left 3.73", "window back 3.87", "window back 3.73", "window back 3.73", "window back 3.73", "window back 3.73", "door front 7.30"]
+saved card_room_table_16h (mean 0.1419)
+RESULT 206s card_room_table_16h { "p5": 6.6, "p50": 31.4, "dark": 0.069, "clipped": 0.0, "pool_over_median": 7.8, "cpu_ms": 7.79, "draws": 6532, "shadowed_here": 21, "shadowed_elsewhere": 3 }
+saved bar_room_tables_16h (mean 0.0475)
+RESULT 209s bar_room_tables_16h { "p5": 3.9, "p50": 15.0, "dark": 0.252, "clipped": 0.0, "pool_over_median": 23.1, "cpu_ms": 9.03, "draws": 7572, "shadowed_here": 21, "shadowed_elsewhere": 3 }
+saved card_room_from_gallery_16h (mean 0.0453)
+RESULT 212s card_room_from_gallery_16h { "p5": 3.4, "p50": 9.9, "dark": 0.419, "clipped": 0.0, "pool_over_median": 52.6, "cpu_ms": 6.18, "draws": 4979, "shadowed_here": 21, "shadowed_elsewhere": 3 }
+saved gallery_along_16h (mean 0.1334)
+RESULT 214s gallery_along_16h { "p5": 4.4, "p50": 32.8, "dark": 0.114, "clipped": 0.0, "pool_over_median": 6.0, "cpu_ms": 6.77, "draws": 5626, "shadowed_here": 21, "shadowed_elsewhere": 3 }
+saved gallery_down_16h (mean 0.1191)
+RESULT 217s gallery_down_16h { "p5": 18.2, "p50": 32.0, "dark": 0.0, "clipped": 0.0, "pool_over_median": 6.7, "cpu_ms": 8.61, "draws": 6359, "shadowed_here": 21, "shadowed_elsewhere": 3 }
+RESULT 222s fills 17.6h: [{ "probe": "InteriorAmbient", "now": 0.1137, "night": 0.0336, "day": 0.1137, "lamp_flux": 477.8, "window_flux": 277.6, "rho": 0.21, "area": 1210.1, "enclosure": 0.913 }]; openings lit: ["window front 4.35", "window front 4.06", "window front 3.77", "window front 2.32", "window right 3.36", "window right 3.36", "window right 3.36", "door right 1.77", "window right 2.32", "window right 2.32", "window right 2.32", "window right 2.32", "window right 2.32", "window left 1.89", "window left 2.69", "window left 2.69", "window left 2.11", "window back 2.19", "window back 2.11", "window back 2.11", "window back 2.11", "window back 2.11", "door front 4.13"]
+saved bar_room_from_door_17.6h (mean 0.0988)
+RESULT 225s bar_room_from_door_17.6h { "p5": 11.8, "p50": 25.3, "dark": 0.014, "clipped": 0.0, "pool_over_median": 11.3, "cpu_ms": 8.16, "draws": 5843, "shadowed_here": 25, "shadowed_elsewhere": 6 }
+RESULT 230s fills 21.5h: [{ "probe": "InteriorAmbient", "now": 0.0399, "night": 0.0399, "day": 0.087, "lamp_flux": 561.1, "window_flux": 277.6, "rho": 0.212, "area": 1210.1, "enclosure": 0.913 }]; openings lit: ["window front 1.65", "window front 1.54", "window front 1.43", "window front 0.88", "window right 1.28", "window right 1.28", "window right 1.28", "door right 0.67", "window right 0.88", "window right 0.88", "window right 0.88", "window right 0.88", "window right 0.88", "window left 0.72", "window left 1.02", "window left 1.02", "window left 0.80", "window back 0.83", "window back 0.80", "window back 0.80", "window back 0.80", "window back 0.80", "door front 1.57"]
+saved bar_room_tables_21.5h (mean 0.0142)
+RESULT 233s bar_room_tables_21.5h { "p5": 3.3, "p50": 6.0, "dark": 0.62, "clipped": 0.0, "pool_over_median": 55.1, "cpu_ms": 7.79, "draws": 4382, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved office_back_21.5h (mean 0.0376)
+RESULT 235s office_back_21.5h { "p5": 3.4, "p50": 9.9, "dark": 0.399, "clipped": 0.0, "pool_over_median": 71.7, "cpu_ms": 6.82, "draws": 3463, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved office_from_door_21.5h (mean 0.0466)
+RESULT 238s office_from_door_21.5h { "p5": 3.5, "p50": 9.0, "dark": 0.439, "clipped": 0.0, "pool_over_median": 87.9, "cpu_ms": 3.4, "draws": 956, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved upper_hall_east_21.5h (mean 0.0359)
+RESULT 240s upper_hall_east_21.5h { "p5": 3.2, "p50": 4.5, "dark": 0.67, "clipped": 0.0, "pool_over_median": 195.2, "cpu_ms": 5.49, "draws": 2414, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved room_4_from_door_21.5h (mean 0.0455)
+RESULT 242s room_4_from_door_21.5h { "p5": 3.3, "p50": 9.3, "dark": 0.416, "clipped": 0.0, "pool_over_median": 82.3, "cpu_ms": 2.82, "draws": 982, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved bar_room_bar_21.5h (mean 0.1304)
+RESULT 244s bar_room_bar_21.5h { "p5": 3.7, "p50": 20.1, "dark": 0.169, "clipped": 0.0, "pool_over_median": 22.4, "cpu_ms": 4.5, "draws": 2309, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved room_4_back_21.5h (mean 0.0330)
+RESULT 247s room_4_back_21.5h { "p5": 3.4, "p50": 9.1, "dark": 0.432, "clipped": 0.0, "pool_over_median": 81.5, "cpu_ms": 7.86, "draws": 3476, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved room_5_from_door_21.5h (mean 0.0476)
+RESULT 249s room_5_from_door_21.5h { "p5": 3.6, "p50": 10.3, "dark": 0.367, "clipped": 0.0, "pool_over_median": 70.4, "cpu_ms": 2.99, "draws": 1041, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved bar_room_from_door_21.5h (mean 0.0238)
+RESULT 252s bar_room_from_door_21.5h { "p5": 3.4, "p50": 6.9, "dark": 0.597, "clipped": 0.0, "pool_over_median": 92.2, "cpu_ms": 6.71, "draws": 3809, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved room_5_back_21.5h (mean 0.0345)
+RESULT 255s room_5_back_21.5h { "p5": 3.5, "p50": 10.0, "dark": 0.386, "clipped": 0.0, "pool_over_median": 70.0, "cpu_ms": 6.45, "draws": 3472, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved room_6_from_door_21.5h (mean 0.0410)
+RESULT 257s room_6_from_door_21.5h { "p5": 3.3, "p50": 7.8, "dark": 0.511, "clipped": 0.0, "pool_over_median": 106.0, "cpu_ms": 3.12, "draws": 1056, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved room_6_back_21.5h (mean 0.0334)
+RESULT 260s room_6_back_21.5h { "p5": 3.3, "p50": 8.1, "dark": 0.487, "clipped": 0.0, "pool_over_median": 97.1, "cpu_ms": 6.98, "draws": 3362, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved kitchen_from_door_21.5h (mean 0.0335)
+RESULT 262s kitchen_from_door_21.5h { "p5": 3.2, "p50": 5.3, "dark": 0.646, "clipped": 0.0, "pool_over_median": 173.5, "cpu_ms": 3.17, "draws": 983, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved kitchen_back_21.5h (mean 0.0060)
+RESULT 264s kitchen_back_21.5h { "p5": 3.2, "p50": 4.5, "dark": 0.785, "clipped": 0.0, "pool_over_median": 23.5, "cpu_ms": 4.39, "draws": 2032, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved store_room_from_bar_21.5h (mean 0.0083)
+RESULT 266s store_room_from_bar_21.5h { "p5": 3.0, "p50": 3.3, "dark": 0.936, "clipped": 0.0, "pool_over_median": 120.7, "cpu_ms": 4.14, "draws": 1395, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved change_room_back_21.5h (mean 0.0825)
+RESULT 269s change_room_back_21.5h { "p5": 4.6, "p50": 18.1, "dark": 0.202, "clipped": 0.0, "pool_over_median": 27.1, "cpu_ms": 7.21, "draws": 4346, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved store_room_back_21.5h (mean 0.0090)
+RESULT 272s store_room_back_21.5h { "p5": 3.0, "p50": 3.3, "dark": 0.894, "clipped": 0.0, "pool_over_median": 121.4, "cpu_ms": 6.09, "draws": 3023, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved cellar_from_trap_21.5h (mean 0.0027)
+RESULT 274s cellar_from_trap_21.5h { "p5": 3.0, "p50": 3.3, "dark": 0.992, "clipped": 0.0, "pool_over_median": 3.3, "cpu_ms": 4.05, "draws": 1583, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved change_room_from_door_21.5h (mean 0.0543)
+RESULT 276s change_room_from_door_21.5h { "p5": 3.3, "p50": 8.6, "dark": 0.475, "clipped": 0.0, "pool_over_median": 90.2, "cpu_ms": 3.54, "draws": 1132, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved cellar_back_21.5h (mean 0.0025)
+RESULT 279s cellar_back_21.5h { "p5": 3.0, "p50": 3.3, "dark": 1.0, "clipped": 0.0, "pool_over_median": 1.2, "cpu_ms": 7.88, "draws": 3502, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved dance_hall_from_hall_21.5h (mean 0.0112)
+RESULT 281s dance_hall_from_hall_21.5h { "p5": 3.2, "p50": 5.0, "dark": 0.69, "clipped": 0.0, "pool_over_median": 127.9, "cpu_ms": 4.92, "draws": 2178, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved stair_hall_back_door_21.5h (mean 0.0107)
+RESULT 283s stair_hall_back_door_21.5h { "p5": 3.0, "p50": 3.5, "dark": 0.889, "clipped": 0.0, "pool_over_median": 92.6, "cpu_ms": 6.0, "draws": 2886, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved dance_hall_across_21.5h (mean 0.0215)
+RESULT 286s dance_hall_across_21.5h { "p5": 3.3, "p50": 6.1, "dark": 0.646, "clipped": 0.0, "pool_over_median": 92.6, "cpu_ms": 6.01, "draws": 3014, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved card_room_from_gallery_21.5h (mean 0.0125)
+RESULT 288s card_room_from_gallery_21.5h { "p5": 3.2, "p50": 4.1, "dark": 0.786, "clipped": 0.0, "pool_over_median": 51.3, "cpu_ms": 4.42, "draws": 1248, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved card_room_table_21.5h (mean 0.0519)
+RESULT 291s card_room_table_21.5h { "p5": 3.2, "p50": 5.1, "dark": 0.641, "clipped": 0.0, "pool_over_median": 171.2, "cpu_ms": 9.21, "draws": 4059, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved gallery_along_21.5h (mean 0.0127)
+RESULT 294s gallery_along_21.5h { "p5": 3.0, "p50": 4.1, "dark": 0.728, "clipped": 0.0, "pool_over_median": 192.9, "cpu_ms": 4.86, "draws": 2174, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved gallery_down_21.5h (mean 0.0211)
+RESULT 297s gallery_down_21.5h { "p5": 4.8, "p50": 8.5, "dark": 0.42, "clipped": 0.0, "pool_over_median": 61.9, "cpu_ms": 6.79, "draws": 4065, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved upper_hall_west_21.5h (mean 0.0156)
+RESULT 299s upper_hall_west_21.5h { "p5": 3.3, "p50": 4.9, "dark": 0.798, "clipped": 0.0, "pool_over_median": 139.4, "cpu_ms": 7.13, "draws": 3208, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved stair_hall_from_bar_21.5h (mean 0.0389)
+RESULT 302s stair_hall_from_bar_21.5h { "p5": 3.3, "p50": 9.9, "dark": 0.442, "clipped": 0.0, "pool_over_median": 75.1, "cpu_ms": 3.37, "draws": 1082, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+RESULT 302s done
+WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
+Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
+     at: setup2 (main/main.cpp:3581)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1334:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5705:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2664:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+WARNING: PropKit: valley_saloon_dress_bed_6/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:138)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:510)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:79)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:271)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_buildings (res://src/world/valley_world.gd:566)
+         [12] _ready (res://src/world/valley_world.gd:108)
+         [13] _run (res://tools/lighting_bakeoff/bakeoff.gd:174)
+WARNING: PropKit: valley_saloon_dress_bed_4/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:138)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:510)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:79)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:271)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_buildings (res://src/world/valley_world.gd:566)
+         [12] _ready (res://src/world/valley_world.gd:108)
+         [13] _run (res://tools/lighting_bakeoff/bakeoff.gd:174)
+WARNING: 7 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:8900)
+WARNING: 203 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

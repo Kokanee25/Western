@@ -1,0 +1,61 @@
+pod: 0s packages
+pod: 9s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4000, 550.144.03, 16376 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-eglcore.so.550.144.03
+libnvidia-encode.so.1
+libnvidia-fbc.so.1
+libnvidia-glcore.so.550.144.03
+libnvidia-glsi.so.550.144.03
+libnvidia-glvkspirv.so.550.144.03
+libnvidia-gpucomp.so.550.144.03
+libnvidia-ml.so.1
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.550.144.03
+libnvidia-pkcs11.so.550.144.03
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.550.144.03
+libnvidia-tls.so.550.144.03
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4206869 (1.3.277)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 550.144.03
+	apiVersion         = 4206869 (1.3.277)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 550.144.03
+## cpu
+112
+model name	: AMD EPYC 7453 28-Core Processor
+pod: 10s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 12s screen :42 up
+pod: 12s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 19s the request
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/saloon_b.json --cost --shadows --out=/job/out/saloon_b --size=1280x720 --warm=30  (305.1 s)
+RESULT 130s loaded saloon: 7025 members, NVIDIA RTX A4000, { "video_mb": 2614, "texture_mb": 2128, "static_mb": 1318 }
+RESULT 134s fills 9h: [{ "probe": "InteriorAmbient", "now": 0.3258, "night": 0.006, "day": 0.3258, "lamp_flux": 0.0, "window_flux": 277.6, "rho": 0.318, "area": 1210.1, "enclosure": 0.913 }]; openings lit: ["window front 7.81", "window front 7.30", "window front 6.77", "window front 4.17", "window right 6.04", "window right 6.04", "window right 6.04", "door right 3.17", "window right 4.17", "window right 4.17", "window right 4.17", "window right 4.17", "window right 4.17", "wi
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --lot=saloon --methods=A --steps=bench --out=/job/out/bench --size=1280x720 --warm=30  (89.5 s)
+RESULT 70s loaded saloon: 7025 members, NVIDIA RTX A4000, { "video_mb": 2602, "texture_mb": 2136, "static_mb": 1345 }
+RESULT 86s A_built bench { "fps_avg": 51.6, "fps_worst": 29.6, "fps_1pc": 37.7, "render_cpu_ms": 3.03, "gpu_ms": 7.48, "gpu_worst_ms": 7.77, "draws": 1038 }
+RESULT 86s A_built done, { "video_mb": 2603, "texture_mb": 2136, "static_mb": 1345 }
+RESULT 87s done
+pod: 414s done (0)
