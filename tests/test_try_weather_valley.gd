@@ -2,8 +2,10 @@ extends TestCase
 ## A week of weather in the valley (`try weather`, #1825): one storm, one dust storm, one flood. Out in the rain men go in
 ## or under a roof, each to a place of his own; in the dust a witness sees a man at nine metres and not at twenty; the
 ## creek shuts the ford, carries you and sends a ride round by the bridge; a stroke picks its target and is written
-## down; and the next day the men who were in it can say so and one who slept through it can't. With the switch off,
-## none of it's there.
+## down; and the next day the men who were in it can say so and one who slept through it can't; a storm you sleep
+## through is held and its rain has washed the street; the test key leaves the summer's own storms be; a save made
+## without weather takes the town's seed; the switch off mid-storm leaves nobody hurrying. With the switch off, none
+## of it's there.
 
 var _murder_was := ValleyFolk.murder_auto
 var holder: Node
@@ -221,7 +223,16 @@ func test_7_the_talk_after() -> void:
 		var row := valley.folk.book.row(pid)
 		check(String(row.get("do", "")) == "sleep" or String(row.get("in", "")).contains("@") or valley.folk.state.get(pid) == &"dead",
 				"%s doesn't because he was asleep or away: %s" % [pid, row])
-	# A speaker's true to it: the gate passes a man who holds it, not one who doesn't.
+	# Out in it is under no roof at some look while it's on: no man who's stood under one all along says he was.
+	await physics_frames(60)
+	var key := String((w.now.event as Dictionary).id)
+	for pid: StringName in (w.town._out.get(key, {}) as Dictionary):
+		check(bool(news.version_of(pid, int(w.town._rids[key])).get("out", false)), "%s was out in it, and his version says so" % pid)
+	for pid: StringName in holds:
+		var man: HumanBody = valley.folk.people.get(pid)
+		if man != null and is_instance_valid(man) and not w.town._under_sky(man) and not (w.town._out.get(key, {}) as Dictionary).has(pid):
+			check(not bool(news.version_of(pid, int(w.town._rids[key])).get("out", false)), "%s, under a roof throughout, wasn't out in it" % pid)
+	# Saved and back, the storm's still on.
 	var d := w.save_dict()
 	w.load_dict(bytes_to_var(var_to_bytes(d)))
 	check_eq(w.report().event, "storm%d" % (w.plan._made), "the storm's still on after a load")
@@ -229,18 +240,29 @@ func test_7_the_talk_after() -> void:
 
 func test_8_the_test_key() -> void:
 	var w: TryWeather = await _on()
+	# The summer's own plan under it (day 1: nothing of its own on yet).
+	await _to(1, 12.0)
+	w.plan = WeatherPlan.new(5, w.tuning)
+	w.plan.plan_to(30)
+	var own := w.plan.events.duplicate(true)
+	var next := w.plan._next_storm
+	check(own.size() >= 5 and next < INF, "a summer planned (%d events)" % own.size())
 	var press := InputEventAction.new()
 	press.action = &"weather_next"
 	press.pressed = true
 	w._asked = -1
+	w._keyed.clear()
 	w._unhandled_input(press)
-	check(w.plan.events.size() == 1 and w.plan.events[0].kind == WeatherPlan.STORM and w.now.rain == 0.0, "a storm, coming")
+	check(w._keyed.size() == 1 and w.plan.event(w._keyed[0]).kind == WeatherPlan.STORM and w.now.rain == 0.0, "a storm, coming")
 	w._unhandled_input(press)
-	check(w.plan.events.size() == 1 and w.plan.events[0].kind == WeatherPlan.DUST, "then a dust storm")
+	check(w._keyed.size() == 1 and w.plan.event(w._keyed[0]).kind == WeatherPlan.DUST and w.plan.events.size() == own.size() + 1, "then a dust storm, the storm gone")
 	w._unhandled_input(press)
 	check(w.creek.closed(), "then the creek in flood")
 	w._unhandled_input(press)
-	check(w.plan.events.is_empty() and not w.creek.closed(), "then clear")
+	check(w._keyed.is_empty() and not w.creek.closed(), "then clear")
+	check(w.plan.events == own and w.plan._next_storm == next, "and the summer's own storms are still to come")
+	var back: Dictionary = bytes_to_var(var_to_bytes(w.save_dict()))
+	check(float(back.plan.next_storm) < INF, "saved so")
 
 
 func test_9_the_washing() -> void:
@@ -289,3 +311,97 @@ func test_a_the_frame() -> void:
 	var ms := (Time.get_ticks_usec() - u) / 200000.0
 	print("  a look at the plan: %.3f ms, ten a second" % ms)
 	check(ms < 1.0, "a look is cheap (%.3f ms)" % ms)
+
+
+func _held(kind: StringName, day: int) -> Array[StringName]:
+	var out: Array[StringName] = []
+	var news := valley.folk.news
+	for p: Dictionary in valley.folk.data.people:
+		var pid := StringName(p.id)
+		for rid: int in (news.versions.get(pid, {}) as Dictionary):
+			if news.kind_of(news.version_of(pid, rid)) == kind and int(news.record(rid).day) == day:
+				out.append(pid)
+				break
+	return out
+
+
+func test_b_slept_through() -> void:
+	var w: TryWeather = await _on()
+	w.clear()
+	await _to(14, 21.0)
+	w.force(WeatherPlan.STORM, 0.5, 3.0, 1.0)
+	await physics_frames(20)
+	check(_held(&"storm", 14).is_empty() and not w.raining(), "not on yet")
+	var at := Vector3(-6.0, valley.folk.ground(-6.0, 0.0) + 0.02, 0.0)
+	Blood.splat(valley, at, Vector3.UP, 40.0)
+	await physics_frames(5)
+	check(Blood.amount_near(at, 0.5) > 1.0, "blood on the street")
+	# As PlayerSleep.sleep: the clock on to dawn in one step.
+	_clock().pass_hours(8.5)
+	Events.hours_passed.emit(8.5, &"sleep")
+	valley.folk._look = 0.0
+	await physics_frames(30)
+	check(_clock().day == 15 and not w.raining(), "dawn, the storm over: %s" % w.report())
+	var held := _held(&"storm", 14)
+	check(held.size() >= 6, "the men who were up for it hold it (%d)" % held.size())
+	for pid: StringName in held:
+		var b := valley.folk.daybook.own_block(valley.folk._person(pid), 21.5)
+		check(not String(b.get("do", "")) in ["sleep", "away"], "%s was up and in town at half past nine" % pid)
+	if not held.is_empty():
+		var v: Dictionary = {}
+		for rid: int in (valley.folk.news.versions[held[0]] as Dictionary):
+			if valley.folk.news.kind_of(valley.folk.news.version_of(held[0], rid)) == &"storm" and int(valley.folk.news.record(rid).day) == 14:
+				v = valley.folk.news.version_of(held[0], rid)
+		var said := WeatherTown.words(held[0], v, 15)
+		check("last night" in said.to_lower(), "and it's last night's: %s" % said)
+	check(Blood.amount_near(at, 0.5) < 1.0, "the rain took the blood off the street (%.1f ml left)" % Blood.amount_near(at, 0.5))
+
+
+func test_c_the_seed_is_the_towns() -> void:
+	# Made fresh, nothing asked of it by hand.
+	Try.set_on(&"weather", false, false)
+	await physics_frames(3)
+	Try.set_on(&"weather", true, false)
+	await physics_frames(3)
+	var w := TryWeather.current
+	var was := valley.folk.run_seed
+	check_eq(w.plan.seed, was, "the summer's the town's run's")
+	# A save made with the switch off: its town's seed comes in after the weather's made, and no weather with it.
+	valley.folk.run_seed = was + 7
+	w.look()
+	check_eq(w.plan.seed, was + 7, "an old save's seed, put back after: the summer's made again from it")
+	# A save with its weather: that's the summer, whatever the town's seed.
+	w.load_dict(bytes_to_var(var_to_bytes({"plan": WeatherPlan.new(99, w.tuning).save_dict(), "hours": w.hours})))
+	valley.folk.run_seed = was + 8
+	w.look()
+	check_eq(w.plan.seed, 99, "a save's own weather stays")
+	valley.folk.run_seed = was
+
+
+func test_d_off_in_the_middle_of_it() -> void:
+	var w: TryWeather = await _on()
+	w.clear()
+	await _to(16, 14.6)
+	var slow := {}
+	for pid: StringName in valley.folk.people:
+		var br := w.town._brain(pid)
+		if br != null:
+			slow[pid] = br.walk_speed
+	w.force(WeatherPlan.STORM, -0.05, 2.0, 1.0)
+	await physics_frames(90)
+	var hurried := w.town._hurried.duplicate()
+	if check(not hurried.is_empty(), "men hurrying in out of it (%s)" % [hurried]):
+		check(is_equal_approx(w.town._brain(hurried[0]).walk_speed, WeatherTown.HURRY), "at a hurry")
+	w.force(WeatherPlan.DUST, -0.3, 1.0, 1.0)
+	await physics_frames(8)
+	check(SightLight.air_m < 20.0, "and dust in the air")
+	Try.set_on(&"weather", false, false)
+	await physics_frames(3)
+	check_eq(SightLight.air_m, INF, "off: the air's clear")
+	for pid: StringName in hurried:
+		var man: HumanBody = valley.folk.people.get(pid)
+		if man != null and is_instance_valid(man):
+			check_eq((man.get_node(^"Brain") as CivilianBrain).walk_speed, float(slow.get(pid, CivilianBrain.WALK)), "%s is back to his own pace" % pid)
+	for p: Dictionary in valley.folk.data.people:
+		if p.has("day") and not p.has("act"):
+			check_eq(valley.folk.block_now(p, valley.folk.hour()), valley.folk.daybook.own_block(p, valley.folk.hour()), "%s's day is his own again" % p.id)

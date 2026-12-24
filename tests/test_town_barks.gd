@@ -15,6 +15,9 @@ const ONS := ["pass", "chat", "chat.reply", "knock", "knock.wait", "react.shot_f
 	# Asked (#2206): a woman pestered asks the deputy; a man who won't go (`stay`).
 	"happen.pester.her.ask", "happen.stay.0", "happen.stay.1", "happen.stay.man", "happen.stay.man.goes", "happen.stay.ask",
 	"happen.stay.agreed", "happen.stay.refused", "happen.stay.out", "happen.stay.thanks",
+	# The saloon's last hour (#2238): TownLastHour's, and the shut bar's (BarService).
+	"happen.cut.offer", "happen.cut.take", "happen.cut.card", "happen.cut.square", "happen.cut.double",
+	"happen.last.call", "happen.last.answer", "happen.last.time", "happen.last.you", "bar.shut",
 	# Pushing by (#1939, PlayerGiveWay): the man nudged aside grumbles; again and again, it's rude.
 	"give_way.nudge", "give_way.rude",
 	# Put on the floor by fists (#2231): the room's word as he comes in the next day.
@@ -369,3 +372,27 @@ func test_a_man_pushed_by_grumbles() -> void:
 	check(not woman.is_empty() and woman[0] == "give_way.nudge.woman", "a woman's (%s)" % [woman])
 	var rude := TownBarks.fitting("give_way.rude", _ctx("m"))
 	check(not rude.is_empty() and rude[0] == "give_way.rude", "pushed by again: rude (%s)" % [rude])
+
+
+## The street at dusk, on Sunday morning, and the men going home (#2233): each of its lines is picked by its own man at its hour, on its day,
+## out of doors, and not three hours off it.
+func test_the_streets_lines_are_picked_at_their_hours() -> void:
+	var n := 0
+	for id: String in TownScript.meta():
+		if not (id.begins_with("dusk.") or id.begins_with("sunday.") or id.begins_with("silence.met.")):
+			continue
+		n += 1
+		var l: Dictionary = TownScript.meta()[id]
+		var c: Dictionary = l["if"]
+		var day := String(c.get("day", "ordinary"))
+		var mid := (float(c.hour[0]) + float(c.hour[1])) * 0.5
+		var got := func(hour: float) -> bool:
+			for k in 30:
+				var b := TownBarks.new({})
+				var r: Array = b.pick(String(c.on), _ctx("a", {"pools": [String(l.speaker)], "hour": fposmod(hour, 24.0), "day_kind": day}), k, 1000.0 * k)
+				if not r.is_empty() and String(r[0]) == id:
+					return true
+			return false
+		check(got.call(mid), "%s: said at %.1f" % [id, mid])
+		check(not got.call(fposmod(float(c.hour[1]) + 3.0, 24.0)), "%s: and not three hours after its time" % id)
+	check(n == 14, "the fourteen of them (%d)" % n)

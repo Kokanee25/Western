@@ -470,6 +470,8 @@ func batch_nodes() -> Array[MeshInstance3D]:
 				out.append(mi)
 	if _shadow and is_instance_valid(_shadow):
 		out.append(_shadow)
+	if _shadow_new and is_instance_valid(_shadow_new):
+		out.append(_shadow_new)  # (gameplay's, #2209: the shadow of its batches drawn again since it was built)
 	return out
 
 

@@ -95,7 +95,8 @@ func test_the_day_is_planned_from_its_book() -> void:
 	var max_n := 0
 	for day in range(2, 22):
 		hp.due.clear()
-		var p := hp.plan(day)
+		# (the last hour's own, #2238, is planned outside the cap and has its own hours: test_last_hour's)
+		var p := hp.plan(day).filter(func(x: Dictionary) -> bool: return not x.has("late"))
 		# (the house's own, a man who won't go, is planned outside the cap, #2206: test_town_trouble's; a payday
 		# has its own cap and its debts asked for: test_town_money's)
 		if Calendar.is_payday(day):

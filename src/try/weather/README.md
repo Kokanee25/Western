@@ -24,11 +24,12 @@ what was taken from it: `docs/briefs/weather.md`. Every number: `WeatherTuning` 
 section; `Horse.shy`; `RealSky` (`cell`, `gloom`, `murk`, `flash`); the global shader values `weather_wet` and `weather_flash` (the valley's ground:
 the rain on it, and the lit cloud its puddles mirror).
 
-**It gives:** `Events.lightning_struck(at, info)`, info `{what: roof|tree|ground, id, name, structure, day, hour}`. That's the hook for
+**It gives:** `Events.lightning_struck(at, info)`, info `{event, hours, at, what: roof|tree|ground, id (the structure's, "" else), h (m high), seen}`. That's the hook for
 fire (#1129): nothing burns yet, the stroke is only logged (`strikes`, saved).
 
 **To try it:** the test key Ctrl + , (comma) brings a storm, then a dust storm, the creek in flood, and clear; the bridge has `weather storm in=-0.5 hours=3 hard=1`, `weather dust`, `weather strike`,
 `weather flash m=700`, `weather clear`, `weather` alone for what the sky's doing. `-- --weather-seed=N` picks the summer; `-- --weather=storm` (or `dust`)
 has it on from the start, all day (the bench's).
 
-Tests: `test_try_weather` (the rules), `test_try_weather_valley` (a storm, a dust storm, a flood and the talk after).
+Tests: `test_try_weather` (the rules), `test_try_weather_valley` (a storm, a dust storm, a flood and the talk after; one slept
+through, the test key, the seed, the switch off mid-storm). Headless builds no sky or sound: nothing drawn or heard is tested.

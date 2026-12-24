@@ -42,6 +42,12 @@ var _tick := 0
 ## Thunder on its way: [when it's here (s), from where, m].
 var _coming: Array = []
 var _t := 0.0
+## The events the test key brought (their ids): the next press takes those away, never the summer's own.
+var _keyed: Array[String] = []
+## The seed's settled (a save's, or one asked for on the command line): else it follows the town's run.
+var _seed_set := false
+## Something's been asked for by hand (`force`, `clear`): the plan's no longer only the seed's.
+var _by_hand := false
 
 
 ## On the valley while the switch is on (ValleyWorld, once its town's up, and Try's listener): made or taken away.
@@ -78,6 +84,7 @@ func _ready() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--weather-seed="):
 			s = int(a.substr(15))
+			_seed_set = true
 	plan = WeatherPlan.new(s, tuning)
 	_dice.seed = hash("weather:%d" % s)
 	now = plan.at(0.0)
@@ -129,14 +136,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed(&"weather_next"):
 		return
 	_asked = (_asked + 1) % 4
-	plan.clear()
+	# (Only what the key brought goes: the summer's own storms stay planned, and saved.)
+	for id: String in _keyed:
+		plan.remove(id)
+	_keyed.clear()
 	match _asked:
 		0:
-			force(WeatherPlan.STORM, 0.1, 3.0, 1.0)
+			_keyed.append(String(force(WeatherPlan.STORM, 0.1, 3.0, 1.0).id))
 		1:
-			force(WeatherPlan.DUST, 0.05, 1.5, 1.0)
+			_keyed.append(String(force(WeatherPlan.DUST, 0.05, 1.5, 1.0).id))
 		2:
-			force(WeatherPlan.STORM, -2.6, 2.0, 1.0)
+			_keyed.append(String(force(WeatherPlan.STORM, -2.6, 2.0, 1.0).id))
 		3:
 			look()
 	var overlay := get_tree().root.find_child("DebugOverlay", true, false)
@@ -161,21 +171,38 @@ func _physics_process(delta: float) -> void:
 
 ## Take the clock in: the weather it makes, and any stroke on the town that's come due.
 func look() -> void:
+	_own_seed()
 	var h := clock_hours()
 	now = plan.at(h)
 	water = plan.creek(h)
 	if hours >= 0.0 and h > hours:
+		var jumped := h - hours > JUMP_H
 		for s: Array in plan.strikes_between(hours, h):
-			_strike(String(s[0]), int(s[1]), float(s[2]), h - hours > JUMP_H)
+			_strike(String(s[0]), int(s[1]), float(s[2]), jumped)
+		if jumped and town != null:
+			town.passed(hours, h)  # (slept or ridden through: the town was still in it)
 	hours = h
 	# (Dust at full is `dust_sight_m`; half as thick, twice as far.)
 	SightLight.air_m = tuning.dust_sight_m / float(now.dust) if float(now.dust) > 0.02 else INF
+
+
+## The summer is the town's run's (ValleyFolk.run_seed). A save made with the switch off has no weather of its own, and
+## the town's seed is put back after this was made: the plan's made again from it, so every load of that save has
+## the same sky. Never once a save's weather is in, a seed was asked for, or anything was brought on by hand.
+func _own_seed() -> void:
+	if _seed_set or _by_hand or valley == null or valley.folk == null or valley.folk.run_seed == plan.seed:
+		return
+	plan = WeatherPlan.new(valley.folk.run_seed, tuning)
+	_dice.seed = hash("weather:%d" % plan.seed)
+	if town != null:
+		town._dice.seed = hash("town:%d" % plan.seed)
 
 
 ## An event asked for (the bridge, a film, a test): breaking `in_hours` from now (minus: under way), `long` hours, `hard` 0..1.
 func force(kind: StringName, in_hours := 0.0, long := 0.0, hard := 1.0) -> Dictionary:
 	if long <= 0.0:
 		long = tuning.dust_hours.y if kind == WeatherPlan.DUST else tuning.night_hours.x
+	_by_hand = true
 	hours = clock_hours()
 	var e := plan.add(kind, hours + in_hours, long, hard)
 	look()
@@ -184,6 +211,7 @@ func force(kind: StringName, in_hours := 0.0, long := 0.0, hard := 1.0) -> Dicti
 
 ## Nothing planned nor to come (a film's or a test's clear sky): only what's `force`d.
 func clear() -> void:
+	_by_hand = true
 	plan.clear()
 	look()
 
@@ -318,6 +346,7 @@ func save_dict() -> Dictionary:
 func load_dict(d: Dictionary) -> void:
 	if d.is_empty():
 		return
+	_seed_set = true
 	plan.load_dict(d.get("plan", {}))
 	hours = float(d.get("hours", -1.0))
 	strikes.clear()
