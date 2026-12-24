@@ -32,6 +32,16 @@ the front-left corner, +z into the building, as the specs' `rect`s):
 A prop's `kit` names the kit file it is (existing) or will be (new): `status` is worked out, never written; `part`
 instead names a game part that isn't a kit file (a street's HitchingRail, WaterTrough, Horse; #2150).
 A plan's `kind` "street" (#2150) plans a street the same way: its stretches are the rooms, rects in world metres.
+
+The lighting plan (#2163; docs/briefs/cinematography.md section 4): `lighting.plan` {lot (the valley lot the rig
+loads), rule (the building's light in a sentence), rooms {id: {motive, sources [..every light and what 1882 thing
+gives it..], sun, haze, shots [{name, from [x, y, z], at [x, y, z], fov, hours [..], what}] (two or three a room,
+building metres), aim {day|night: {p50 [lo, hi], dark [lo, hi], ...}}}}, pass [..what the pass changed and how it
+was judged..]}. Its lamps, doors and windows are never listed by hand: `tools/props/light_census.gd` asks the
+building (`building_plans/light/<spec id>.json`) and the plan prints them, with the hours the sun stands at each
+window. A plan of `kind` "light" is a lighting plan alone (a building furnished before the planner: its rooms come
+from the census, it has no set list and no package). The rig shoots a plan's shots:
+`tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/<name>.json`.
 """
 import argparse
 import glob
@@ -260,6 +270,7 @@ def check(plan, kits):
         for l in r.get("lamps", []):
             if l.get("kit") not in kits:
                 faults.append("%s: lamp kit '%s' isn't in the kit" % (r["id"], l.get("kit")))
+    faults += check_light(plan)
     rooms = {r["id"] for r in plan.get("rooms", [])}
     for q in plan.get("quirks", []):
         for f in ("name", "room", "what", "who", "meets", "fixed"):
@@ -284,6 +295,130 @@ def check(plan, kits):
     return faults
 
 
+def check_light(plan):
+    """A lighting plan's faults (#2163): every room it lights is a room, has two or three key shots from inside it,
+    each with its hours, and says what its light is for and where each light comes from."""
+    lp = (plan.get("lighting") or {}).get("plan")
+    if plan.get("kind") == "light" and not lp:
+        return ["a lighting plan (kind light) needs lighting.plan"]
+    if not lp:
+        return []
+    faults = []
+    if not lp.get("lot"):
+        faults.append("lighting plan: no valley lot (the rig loads it)")
+    census = {r["id"]: r for r in plan.get("_census", {}).get("rooms", [])}
+    if not census:
+        faults.append("lighting plan: no census (godot --headless -s res://tools/props/light_census.gd -- --spec=res://%s)"
+                      % plan.get("spec", "config/buildings/<name>.json"))
+    for rid, r in lp.get("rooms", {}).items():
+        tag = "lighting plan/%s" % rid
+        if census and rid not in census:
+            faults.append("%s: not a room of the building" % tag)
+            continue
+        for f in ("motive", "sources"):
+            if not r.get(f):
+                faults.append("%s: no %s" % (tag, f))
+        shots = r.get("shots", [])
+        if not 2 <= len(shots) <= 3:
+            faults.append("%s: two or three key shots (cinematography.md section 4), not %d" % (tag, len(shots)))
+        names = set()
+        for sh in shots:
+            st = "%s/%s" % (tag, sh.get("name", "?"))
+            if not sh.get("name") or sh["name"] in names:
+                faults.append("%s: a shot needs its own name" % st)
+            names.add(sh.get("name"))
+            for f in ("from", "at"):
+                if len(sh.get(f, [])) != 3:
+                    faults.append("%s: %s must be [x, y, z]" % (st, f))
+            if not sh.get("hours") or any(not 0 <= float(h) < 24 for h in sh.get("hours", [])):
+                faults.append("%s: hours must be a list of hours of the day" % st)
+            if census and len(sh.get("from", [])) == 3:
+                x0, z0, x1, z1 = census[rid]["rect"]
+                x, y, z = sh["from"]
+                if not (x0 - 0.05 <= x <= x1 + 0.05 and z0 - 0.05 <= z <= z1 + 0.05 and y >= census[rid]["floor"] + 0.3):
+                    faults.append("%s: its camera %s isn't in its room (rect %s, floor %g)" % (st, sh["from"], census[rid]["rect"],
+                                                                                         census[rid]["floor"]))
+    return faults
+
+
+def _hours(h):
+    return "%d:%02d" % (int(h), round((h - int(h)) * 60))
+
+
+def render_light(plan, L):
+    """The census's table (every lamp, door and window the building has, by room) and the lighting plan."""
+    cen = plan.get("_census")
+    lp = (plan.get("lighting") or {}).get("plan")
+    if cen:
+        L.append("### The lights the building has (`tools/props/light_census.gd`, asked of the building itself)")
+        L.append("")
+        lt = cen.get("light", {})
+        L.append("The building's own dials (its spec's `light`): `window_day` %s, `day_fill` %s. Faces are the valley's compass; "
+                 "sun is when it stands in front of the opening (the game's sun: it crosses the %s sky)."
+                 % (lt.get("window_day"), lt.get("day_fill"), "north" if cen.get("sun_north", True) else "south"))
+        L.append("")
+        L.append("| Room | Lamps (how many, energy, reach m, lit) | Doors and windows (faces, size m, sun) |")
+        L.append("| --- | --- | --- |")
+        rows = list(cen["rooms"]) + ([{"id": "outside (the walk)", "lamps": cen["stray"]["lamps"], "openings": cen["stray"]["openings"]}]
+                                     if cen.get("stray", {}).get("lamps") or cen.get("stray", {}).get("openings") else [])
+        for r in rows:
+            groups = {}
+            for l in r["lamps"]:
+                key = (l["energy"], l["reach"], tuple(l["lit"]), l.get("shadows", False))
+                groups[key] = groups.get(key, 0) + 1
+            lamps = "; ".join("%d x %g, %g m, %d-%d h%s" % (n, k[0], k[1], k[2][0], k[2][1], ", shadows" if k[3] else "")
+                              for k, n in sorted(groups.items(), key=lambda kv: -kv[1])) or "**none**"
+            opens = "; ".join("%s %s %g x %g%s" % (o["kind"], o["faces"], o["w"], o["h"],
+                                                 ", sun " + ", ".join("%s-%s" % (_hours(a), _hours(b)) for a, b in o["sun"])
+                                                 if o["sun"] else ", no sun") for o in r["openings"]) or "**none**"
+            L.append("| %s | %s | %s |" % (r["id"], lamps, opens))
+        L.append("")
+    if not lp:
+        return
+    L.append("### The lighting plan (%s; `docs/briefs/cinematography.md` section 4)" % lp.get("issue", "#2163"))
+    L.append("")
+    if lp.get("rule"):
+        L.append(lp["rule"])
+        L.append("")
+    L.append("Shots are building metres (x along the front, y up, z back); the rig renders each at each of its hours in "
+             "the valley: `tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/%s.json`." % plan["id"])
+    for rid, r in lp.get("rooms", {}).items():
+        L.append("")
+        L.append("#### %s" % rid)
+        L.append("")
+        L.append("**What its light says:** %s" % r.get("motive", ""))
+        L.append("")
+        L.append("**Every light and its source:**")
+        L.append("")
+        for src in r.get("sources", []):
+            L.append("- %s" % src)
+        L.append("")
+        if r.get("sun"):
+            L.append("**Sun and sky:** %s" % r["sun"])
+            L.append("")
+        if r.get("haze"):
+            L.append("**Haze and smoke:** %s" % r["haze"])
+            L.append("")
+        L.append("| Key shot | From | Looks at | fov | Hours | What it must show |")
+        L.append("| --- | --- | --- | --- | --- | --- |")
+        for sh in r.get("shots", []):
+            L.append("| %s | %s | %s | %g | %s | %s |" % (sh["name"], ", ".join("%g" % v for v in sh["from"]),
+                                                     ", ".join("%g" % v for v in sh["at"]), sh.get("fov", 66),
+                                                     ", ".join("%g" % h for h in sh["hours"]), sh.get("what", "")))
+        if r.get("aim"):
+            L.append("")
+            L.append("**Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and "
+                     "clipped shares, the brightest pool over the median): " + "; ".join(
+                "%s: %s" % (when, ", ".join("%s %s-%s" % (k, v[0], v[1]) for k, v in m.items())) for when, m in r["aim"].items()))
+    if lp.get("pass"):
+        L.append("")
+        L.append("#### The pass")
+        L.append("")
+        for para in lp["pass"]:
+            L.append(para)
+            L.append("")
+
+
 def _src_refs(keys):
     return " ".join("[%s]" % k for k in keys) if keys else ""
 
@@ -295,6 +430,8 @@ WORDS = {
                  "place": "Place: building metres (x, z) from the front-left corner, z into the building; facing in "
                           "degrees as the specs' (0 = its front to +z).",
                  "light": "The light, room by room (what the plan gives the shared rig)"},
+    "light": {"plan": "the lighting plan", "the": "The building", "rooms": "The rooms", "room": "Room", "set": "",
+              "place": "", "light": "The light, room by room"},
     "street": {"plan": "the street dressing plan", "the": "The street", "rooms": "The stretches", "room": "Stretch",
                "set": "The set list, stretch by stretch",
                "place": "Place: a lot's `along` (m east of its x0) and `out` (m off its front; minus is into the street: "
@@ -310,9 +447,11 @@ def render_plan(plan, kits, spec):
     L = []
     L.append("# %s: %s (%s)" % (plan["title"], w["plan"], plan.get("issue", "#2019")))
     L.append("")
+    light_only = plan.get("kind") == "light"
     L.append("Written by `tools/props/building_plan.py %s` from `tools/props/building_plans/%s.json`%s: edit the JSON "
-             "and re-run, never this file. Its ChatGPT package: [`%s-chatgpt.md`](%s-chatgpt.md)." % (
-                 plan["id"], plan["id"], " and `%s`" % plan["spec"] if spec else "", plan["id"], plan["id"]))
+             "and re-run, never this file.%s" % (
+                 plan["id"], plan["id"], " and `%s`" % plan["spec"] if spec else "",
+                 "" if light_only else " Its ChatGPT package: [`%s-chatgpt.md`](%s-chatgpt.md)." % (plan["id"], plan["id"])))
     L.append("")
     L.append("## %s" % w["the"])
     L.append("")
@@ -357,12 +496,13 @@ def render_plan(plan, kits, spec):
                                                    u.get("why", "")))
     L.append("")
     # Set lists
-    L.append("## %s" % w["set"])
-    L.append("")
-    L.append("Sizes in cm (width x depth x height). " + w["place"] + " Kit: what exists in `assets/props/kit/` "
-             "(PARTS.md, `docs/parts/props.md`); **new** goes to ChatGPT. Breaks: in the game's terms.")
+    if not light_only:
+        L.append("## %s" % w["set"])
+        L.append("")
+        L.append("Sizes in cm (width x depth x height). " + w["place"] + " Kit: what exists in `assets/props/kit/` "
+                 "(PARTS.md, `docs/parts/props.md`); **new** goes to ChatGPT. Breaks: in the game's terms.")
     totals = {"kit": 0, "new": 0, "part": 0}
-    for r in plan["rooms"]:
+    for r in ([] if light_only else plan["rooms"]):
         L.append("")
         L.append("### %s" % r["id"])
         L.append("")
@@ -381,18 +521,20 @@ def render_plan(plan, kits, spec):
         for p in notes:
             L.append("")
             L.append("- *%s:* %s" % (p["id"], p["note"]))
-    L.append("")
-    newk = sorted({p["kit"] for r in plan["rooms"] for p in r.get("props", []) if _status(p, kits)[0] == "new"})
-    L.append("**In all:** %d things from the kit, %d new (%d new kit files: %s)%s." % (
-        totals["kit"], totals["new"], len(newk), ", ".join("`%s`" % k for k in newk),
-        ", %d of the game's parts" % totals["part"] if totals["part"] else ""))
-    L.append("")
+    if not light_only:
+        L.append("")
+        newk = sorted({p["kit"] for r in plan["rooms"] for p in r.get("props", []) if _status(p, kits)[0] == "new"})
+        L.append("**In all:** %d things from the kit, %d new (%d new kit files: %s)%s." % (
+            totals["kit"], totals["new"], len(newk), ", ".join("`%s`" % k for k in newk),
+            ", %d of the game's parts" % totals["part"] if totals["part"] else ""))
+        L.append("")
     # Lighting per room
     L.append("## %s" % w["light"])
     L.append("")
-    L.append("| " + w["room"] + " | Windows (wall, at, w x h, sill) | Lamps (kit, wall, at, height, energy, reach, shadows, lit) |")
-    L.append("| --- | --- | --- |")
-    for r in plan["rooms"]:
+    if not light_only:
+        L.append("| " + w["room"] + " | Windows (wall, at, w x h, sill) | Lamps (kit, wall, at, height, energy, reach, shadows, lit) |")
+        L.append("| --- | --- | --- |")
+    for r in ([] if light_only else plan["rooms"]):
         w = "; ".join("%s %g, %g x %g, sill %g" % (x["wall"], x["at"], x["w"], x["h"], x.get("sill", 0))
                       for x in r.get("windows", [])) or "none"
         lp = "; ".join("%s %s %g, h %g, %g/%g m%s, %s-%s h" % (l["kit"], l["wall"], l["at"], l["height"], l["energy"],
@@ -400,6 +542,10 @@ def render_plan(plan, kits, spec):
                                                             l["lit"][0], l["lit"][1]) for l in r.get("lamps", [])) or "none"
         L.append("| %s | %s | %s |" % (r["id"], w, lp))
     lt = plan.get("lighting")
+    if plan.get("_census") or (lt or {}).get("plan"):
+        if not light_only:
+            L.append("")
+        render_light(plan, L)
     if lt:
         L.append("")
         for sec in lt.get("sections", []):
@@ -592,6 +738,12 @@ def load(name):
     spec = None
     if plan.get("spec") and os.path.exists(os.path.join(ROOT, plan["spec"])):
         spec = json.load(open(os.path.join(ROOT, plan["spec"])))
+    census = os.path.join(PLANS, "light", (spec or {}).get("id", plan["id"]) + ".json")
+    if os.path.exists(census):
+        plan["_census"] = json.load(open(census))
+        if plan.get("kind") == "light" and not plan.get("rooms"):
+            plan["rooms"] = [{"id": r["id"], "level": r["level"], "rect": r["rect"], "use": r.get("use", "")}
+                             for r in plan["_census"]["rooms"]]
     return plan, spec
 
 
@@ -600,8 +752,9 @@ def run(name, only_check=False, kits=None):
     _KITS[:] = [kits]
     plan, spec = load(name)
     faults = check(plan, kits)
-    outs = {os.path.join(OUT, name + "-plan.md"): render_plan(plan, kits, spec),
-            os.path.join(OUT, name + "-chatgpt.md"): render_package(plan, kits)}
+    outs = {os.path.join(OUT, name + "-plan.md"): render_plan(plan, kits, spec)}
+    if plan.get("kind") != "light":
+        outs[os.path.join(OUT, name + "-chatgpt.md")] = render_package(plan, kits)
     if only_check:
         for path, text in outs.items():
             if not os.path.exists(path) or open(path).read() != text:

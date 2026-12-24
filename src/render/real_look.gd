@@ -111,12 +111,18 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--aa="):
 			aa = "taa" if a.substr(5) == "taa" else "fsr2"
+		elif a.begins_with("--soft-shadows="):
+			soft_shadows = clampi(int(a.substr(15)), 0, 5)
 	process_priority = 100  # after DayCycle and the light looks have set this frame's light
 	# Our own sky, its light, clouds and the valley's far land (#918), while the real look is on.
 	if RealSky.enabled:
 		var sky := RealSky.new()
 		sky.name = "RealSky"
 		add_child(sky)
+	# Clear air round the lamps' flames (#2176: the fog's flash by a lamp).
+	var air := LampAir.new()
+	air.name = "LampAir"
+	add_child(air)
 	# At once when the switch moves (a preset's later values, view.* say, then go over it).
 	Settings.changed.connect(_sync)
 	_sync.call_deferred()
@@ -238,6 +244,12 @@ func _set_applied(on: bool) -> void:
 	_environment(on)
 	RenderingServer.decals_set_filter(RenderingServer.DECAL_FILTER_LINEAR_MIPMAPS_ANISOTROPIC if on
 			else int(ProjectSettings.get_setting("rendering/textures/decals/filter", 0)) as RenderingServer.DecalFilter)
+	# The lamps' and the windows' shadows soft-edged under the real look (#2176): the project's are hard (the
+	# old look's squares), so a window's light threw its door frame's shadow razor-edged across a wall with no
+	# source in sight. A light with a size (RoomLight's day windows) spreads its edge by how far it falls. The
+	# sun's stay hard: a desert sun's are.
+	RenderingServer.positional_soft_shadow_filter_set_quality((soft_shadows if on
+			else int(ProjectSettings.get_setting("rendering/lights_and_shadows/positional_shadow/soft_shadow_filter_quality", 0))) as RenderingServer.ShadowQuality)
 	_filters(get_tree().root, on)
 	var tree := get_tree()
 	if on and not tree.node_added.is_connected(_added):
@@ -299,6 +311,9 @@ const VIEW_REAL := {
 ## kept the MetaHuman's beard strands and skin 25-60% sharper than TAA (requests/render/mh-aa-compare-2126.txt).
 const AA_TAA := {"scaling_3d_mode": Viewport.SCALING_3D_MODE_BILINEAR, "use_taa": true}
 static var aa := "fsr2"
+## The lamps' and windows' shadow filter under the real look (RenderingServer.ShadowQuality; 0 hard, the old
+## look's; `--soft-shadows=N` for a run): low, a few taps, the temporal filter smoothing them (#2176).
+static var soft_shadows: int = RenderingServer.SHADOW_QUALITY_SOFT_LOW
 
 
 func _view(on: bool) -> void:
