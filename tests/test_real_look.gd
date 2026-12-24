@@ -145,7 +145,10 @@ func test_hung_lamps_are_shaded_and_put_back() -> void:
 	var was := float(RealLook.dials.hung_energy)
 	RealLook.dials.hung_energy = 2.0
 	Settings.set_real_look(true)
-	await process_frames(3)
+	# (a lamp draws its flicker every FLICKER_FRAMES frames: one more than that, so it has drawn once with the
+	# eye the look set. At three, with a clock by day in the tree, one run in three read the light it drew
+	# before the look went on against the eye after: 2.80, #2246's red.)
+	await process_frames(OilLamp.FLICKER_FRAMES + 1)
 	check(light.shadow_enabled, "the lamp casts shadows, the camera near")
 	check(shade.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "and its shade casts one")
 	# (over the eye's share of a lamp's drawn light, #2163: under 1 by day)
