@@ -1,0 +1,4 @@
+# #2163: saloon B's bar room at golden hour (17.6) and at 16:00, as it is and with the sun shafts, the fill and the day bounce each turned off in turn: which of them washes the room out when the sun is low.
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/saloon_b.json --rooms=bar_room --hours=16,17.6 --variants=tools/lighting_bakeoff/variants/golden_hour.json --out=$OUT/saloon_b --size=1280x720 --warm=30
+@post 2163
+@post 2163

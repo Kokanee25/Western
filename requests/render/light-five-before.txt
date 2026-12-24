@@ -1,0 +1,8 @@
+# #2163: the lighting plans' key shots as the buildings stand before their passes (the valley, the game's own lamps and windows by the clock): the barber's, the hotel, the store, the church and the doctor's, each shot at its hours with the audit's measures.
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/barber.json --out=$OUT/barber --size=1280x720 --warm=30
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/hotel.json --out=$OUT/hotel --size=1280x720 --warm=30
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/store.json --out=$OUT/store --size=1280x720 --warm=30
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/church.json --out=$OUT/church --size=1280x720 --warm=30
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/doctor.json --out=$OUT/doctor --size=1280x720 --warm=30
+@post 2163
+@post 2163

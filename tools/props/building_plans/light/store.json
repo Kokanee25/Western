@@ -1,0 +1,648 @@
+{
+ "facing": 180.0,
+ "id": "store",
+ "light": {
+  "day_fill": 0.55,
+  "fill": [
+   0.62,
+   0.6,
+   0.57
+  ],
+  "haze": null,
+  "window_day": 26.0
+ },
+ "rooms": [
+  {
+   "floor": 1.1,
+   "id": "shop",
+   "lamps": [
+    {
+     "at": [
+      16.47,
+      3.04,
+      3.4
+     ],
+     "energy": 1.5,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      23
+     ],
+     "name": "KitLamp00",
+     "reach": 7.0,
+     "shadows": true
+    },
+    {
+     "at": [
+      16.47,
+      3.04,
+      8.0
+     ],
+     "energy": 1.5,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      23
+     ],
+     "name": "KitLamp01",
+     "reach": 7.0,
+     "shadows": true
+    },
+    {
+     "at": [
+      0.29,
+      3.04,
+      7.0
+     ],
+     "energy": 1.3,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      23
+     ],
+     "name": "KitLamp02",
+     "reach": 6.0,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      6.73,
+      3.0,
+      0.6
+     ],
+     "faces": "SW",
+     "h": 2.8,
+     "kind": "window",
+     "sun": [
+      [
+       17.0,
+       19.5
+      ]
+     ],
+     "w": 2.03,
+     "wall": "front"
+    },
+    {
+     "at": [
+      10.03,
+      3.0,
+      0.6
+     ],
+     "faces": "SE",
+     "h": 2.8,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       7.5
+      ]
+     ],
+     "w": 2.03,
+     "wall": "front"
+    },
+    {
+     "at": [
+      8.38,
+      2.75,
+      1.2
+     ],
+     "faces": "S",
+     "h": 3.3,
+     "kind": "door",
+     "sun": [],
+     "w": 1.22,
+     "wall": "front"
+    },
+    {
+     "at": [
+      3.66,
+      3.05,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.9,
+     "kind": "window",
+     "sun": [],
+     "w": 3.44,
+     "wall": "front"
+    },
+    {
+     "at": [
+      13.1,
+      3.05,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.9,
+     "kind": "window",
+     "sun": [],
+     "w": 3.44,
+     "wall": "front"
+    },
+    {
+     "at": [
+      0.0,
+      2.75,
+      2.3
+     ],
+     "faces": "E",
+     "h": 1.5,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 1.0,
+     "wall": "left"
+    },
+    {
+     "at": [
+      0.0,
+      2.75,
+      4.2
+     ],
+     "faces": "E",
+     "h": 1.5,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 1.0,
+     "wall": "left"
+    }
+   ],
+   "rect": [
+    0.1,
+    0.1,
+    16.66,
+    10.75
+   ],
+   "use": "the long shop: a counter along each side, shelving to the ceiling, the stove, the scale, the post office pigeonholes; customers browse and queue, the storekeeper serves and writes his day-book"
+  },
+  {
+   "floor": 1.1,
+   "id": "storeroom",
+   "lamps": [
+    {
+     "at": [
+      16.47,
+      2.94,
+      14.0
+     ],
+     "energy": 1.2,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      23
+     ],
+     "name": "KitLamp03",
+     "reach": 6.0,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      0.0,
+      2.8,
+      13.9
+     ],
+     "faces": "E",
+     "h": 1.4,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 1.0,
+     "wall": "left"
+    },
+    {
+     "at": [
+      0.0,
+      6.3,
+      14.5
+     ],
+     "faces": "E",
+     "h": 1.4,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.9,
+     "wall": "left"
+    },
+    {
+     "at": [
+      9.35,
+      2.16,
+      17.07
+     ],
+     "faces": "N",
+     "h": 2.13,
+     "kind": "door",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 1.07,
+     "wall": "back"
+    },
+    {
+     "at": [
+      4.1,
+      2.75,
+      17.07
+     ],
+     "faces": "N",
+     "h": 1.3,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.9,
+     "wall": "back"
+    },
+    {
+     "at": [
+      14.2,
+      2.75,
+      17.07
+     ],
+     "faces": "N",
+     "h": 1.3,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.9,
+     "wall": "back"
+    }
+   ],
+   "rect": [
+    0.1,
+    10.85,
+    16.66,
+    16.97
+   ],
+   "use": "stock and the back door; the stair up to the family's rooms"
+  },
+  {
+   "floor": -1.4,
+   "id": "cellar",
+   "lamps": [],
+   "level": "cellar",
+   "openings": [],
+   "rect": [
+    0.5,
+    0.5,
+    16.26,
+    9.0
+   ],
+   "use": "the goods cellar: flour, salt pork, pickles, a keg of powder; its stair behind the east counter, its doors under the dock"
+  },
+  {
+   "floor": 5.0,
+   "id": "loft",
+   "lamps": [
+    {
+     "at": [
+      16.47,
+      6.84,
+      5.0
+     ],
+     "energy": 1.2,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      23
+     ],
+     "name": "KitLamp04",
+     "reach": 6.0,
+     "shadows": false
+    }
+   ],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      3.66,
+      6.45,
+      0.0
+     ],
+     "faces": "S",
+     "h": 1.7,
+     "kind": "window",
+     "sun": [],
+     "w": 1.0,
+     "wall": "front"
+    },
+    {
+     "at": [
+      8.38,
+      6.45,
+      0.0
+     ],
+     "faces": "S",
+     "h": 1.7,
+     "kind": "window",
+     "sun": [],
+     "w": 1.0,
+     "wall": "front"
+    },
+    {
+     "at": [
+      13.1,
+      6.45,
+      0.0
+     ],
+     "faces": "S",
+     "h": 1.7,
+     "kind": "window",
+     "sun": [],
+     "w": 1.0,
+     "wall": "front"
+    },
+    {
+     "at": [
+      0.0,
+      6.35,
+      2.3
+     ],
+     "faces": "E",
+     "h": 1.5,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.9,
+     "wall": "left"
+    },
+    {
+     "at": [
+      0.0,
+      6.35,
+      5.4
+     ],
+     "faces": "E",
+     "h": 1.5,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.9,
+     "wall": "left"
+    },
+    {
+     "at": [
+      0.0,
+      6.35,
+      8.5
+     ],
+     "faces": "E",
+     "h": 1.5,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.9,
+     "wall": "left"
+    }
+   ],
+   "rect": [
+    0.1,
+    0.1,
+    16.66,
+    10.75
+   ],
+   "use": "stock loft over the shop: cloth, boots, hardware; windows over Main Street"
+  },
+  {
+   "floor": 5.0,
+   "id": "hall",
+   "lamps": [
+    {
+     "at": [
+      9.85,
+      6.84,
+      11.04
+     ],
+     "energy": 1.0,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      23
+     ],
+     "name": "KitLamp05",
+     "reach": 5.0,
+     "shadows": false
+    }
+   ],
+   "level": "upper",
+   "openings": [],
+   "rect": [
+    1.5,
+    10.85,
+    16.66,
+    12.05
+   ],
+   "use": "the upper hall at the stair's head"
+  },
+  {
+   "floor": 5.0,
+   "id": "room_1",
+   "lamps": [
+    {
+     "at": [
+      6.66,
+      6.74,
+      14.55
+     ],
+     "energy": 1.0,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      23
+     ],
+     "name": "KitLamp06",
+     "reach": 5.0,
+     "shadows": false
+    }
+   ],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      4.1,
+      6.3,
+      17.07
+     ],
+     "faces": "N",
+     "h": 1.4,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.9,
+     "wall": "back"
+    }
+   ],
+   "rect": [
+    1.4,
+    12.15,
+    6.85,
+    16.97
+   ],
+   "use": "the storekeeper's and his wife's bedroom"
+  },
+  {
+   "floor": 5.0,
+   "id": "room_2",
+   "lamps": [
+    {
+     "at": [
+      11.56,
+      6.74,
+      14.55
+     ],
+     "energy": 1.0,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      23
+     ],
+     "name": "KitLamp07",
+     "reach": 5.0,
+     "shadows": false
+    }
+   ],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      9.35,
+      6.3,
+      17.07
+     ],
+     "faces": "N",
+     "h": 1.4,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.9,
+     "wall": "back"
+    }
+   ],
+   "rect": [
+    6.95,
+    12.15,
+    11.75,
+    16.97
+   ],
+   "use": "the family's sitting room and table"
+  },
+  {
+   "floor": 5.0,
+   "id": "room_3",
+   "lamps": [
+    {
+     "at": [
+      16.47,
+      6.74,
+      14.5
+     ],
+     "energy": 1.0,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      23
+     ],
+     "name": "KitLamp08",
+     "reach": 5.0,
+     "shadows": false
+    }
+   ],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      14.2,
+      6.3,
+      17.07
+     ],
+     "faces": "N",
+     "h": 1.4,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.9,
+     "wall": "back"
+    }
+   ],
+   "rect": [
+    11.85,
+    12.15,
+    16.66,
+    16.97
+   ],
+   "use": "the children's room, or a lodger's"
+  }
+ ],
+ "spec": "res://config/buildings/store.json",
+ "stray": {
+  "lamps": [],
+  "openings": []
+ },
+ "valley_lot": "general_store"
+}

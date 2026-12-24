@@ -79,6 +79,8 @@
     "room.answer": {"to": {"alive": true, "awake": true, "within": 15}},
     "room.heckle": {"to": {"alive": true, "awake": true, "within": 20}},
     "room.not_funny": {"to": {"alive": true, "awake": true, "within": 20}},
+    "silence.": {"moment": true},
+    "silence.knock.": {"moment": true, "player": {"alive": true, "awake": true, "within": 8}},
     "manners.fists": {"to": {"alive": true, "awake": true, "within": 16}, "barred": false},
     "manners.": {"to": {"alive": true, "awake": true, "within": 16}}
   },

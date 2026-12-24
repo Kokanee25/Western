@@ -533,6 +533,13 @@
       {"_doc": "Kett killed in the fight: plain respect and some fear", "if": {"nojustice.kett": ["dead_outside", "dead_inside"]}, "all": {"respect": 0.3, "fear": 0.15}}
     ]
   },
+  "silences": {
+    "_doc": "Where nobody spoke (#2233, TownSilences): a moment people saw (TownMoments' kinds) that no line's met `after` s on has one said to it by the best placed who saw it (nearest first; `first`: the one it's about, `only` him; `shaken`: his nerves may be up). `gap_s` between any two, a kind again no sooner than `again_s`; not with somebody mid-line within `busy_m`, unless `over`. The lines: the town script's `silence.<kind>.*`. `doors`: who comes to a shut door first, by the place.",
+    "gap_s": 8.0, "busy_m": 9.0, "speaker_m": 12.0,
+    "kinds": {
+      "knock": {"after": 3.0, "over": true, "again_s": 5.0, "tier": "player", "doors": {"general_store": ["storekeeper", "store_wife"], "hotel": ["landlady"], "undertaker": ["undertaker", "swede"], "livery": ["liveryman", "town_drunk"]}}
+    }
+  },
   "barks": {
     "_doc": "The barks (townsfolk step 9, TownBarks): the town's script's lines with an `if` (config/town_script.json), the most specific that fits; once a day a person, no line another said within `same_line_s`, one bark at you a group (`group_m`) as you pass (again once you're `group_clear_m` off it). `pools`: each man's pools in the script, his own first (`_default` the rest).",
     "same_line_s": 600.0, "_same_line": "#1184: was 60; the gate heard one shared line from three men in ten minutes.", "group_m": 4.0, "group_clear_m": 10.0,
