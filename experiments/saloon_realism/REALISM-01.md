@@ -1,10 +1,16 @@
 # Realism 01 · The New Occidental
 
-**Waiting for Sean · Incomplete**
+**Realism 01 open · GPU review pending**
 
 24 December 2026 · [Measurements](checks-01.json) · [Route](route.txt) · [Run instructions](HANDOFF.md)
 
 The original and mounted copy agree on the measured scene state and player route. Neither produced a fresh Vulkan image on this machine. Pixel parity, visible character contact and lighting stability remain open. Keep Realism 01 active.
+
+## RunPod request
+
+Sean approved the existing GPU workflow and the single [request file](../../requests/render/saloon-realism-01-t1.txt) outside the lab. Use [GPU render](https://github.com/Kokanee25/Western/actions/workflows/render.yml) on `experiment/saloon-realism-01` with input `requests/render/saloon-realism-01-t1.txt`. Check for a running or completed job at the same commit before dispatch. The ordinary experiment branch push does not launch a pod. Keep the workflow and main's budget controls unchanged.
+
+The request runs the seven lead views and three pans, the 59-view set, then the first-person route. Review `first` before accepting any of the other results. Each stage needs its own `verified.json`. Check the job status, logs and GPU name as well. Scene reports and raw motion frames remain on the disposable pod. The published evidence is paired stills, selected motion frames, comparison metrics and route positions alongside the workflow's normal logs. The job does not publish videos. A passed comparison verifies matching inputs and measures differences. It cannot clear visual defects.
 
 ## What the cameras should show
 
