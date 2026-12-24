@@ -46,6 +46,9 @@ var guard := 0.0
 var near: HumanBody
 ## Every man in a fight with you: instance id -> TryBrawlFoe.
 var foes := {}
+## Men whose fight with you ended with them done for (backed off, laid out): instance id -> the brawl's seconds then.
+var _quit := {}
+var _t := 0.0
 ## A townsman holding you (TryBrawlFoe), or null.
 var held_by: TryBrawlFoe
 ## Your hold on a man: {man, foe, t, hands: [right, left], secure, pinned, energy, way, wound}; {} none.
@@ -372,6 +375,13 @@ func _strike(i: int, p: Dictionary) -> void:
 		log.append(["knuckles", i])
 
 
+## The town's word of a man hit when he'd quit.
+func _beat_on(man: HumanBody, at: Vector3) -> void:
+	var vf := get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk
+	if vf != null and vf.news != null and not vf.news.beaten(player, man, at).is_empty():
+		log.append(["beat_on", man.person_id])
+
+
 ## A fist on a man: the harm's the game's (take_blow: a bruise, a nosebleed, a concussion past 45 J that puts
 ## him down), a haymaker's weight a stagger (take_push), his head snapped back by BRW-10.
 func _land(man: HumanBody, part: Node3D, at: Vector3, flat: Vector3, m_e: float, v: float, i: int, hay: bool) -> void:
@@ -381,6 +391,8 @@ func _land(man: HumanBody, part: Node3D, at: Vector3, flat: Vector3, m_e: float,
 	var mom := float(k.momentum)
 	var foe := engage(man)
 	_fist_on(man, player)
+	if had_quit(foe):
+		_beat_on(man, at)
 	var harm := man.take_blow(part, joules, at, flat, mom)
 	if not man.limp and mom / man._body_mass() > float(pc.stagger_at) and man.stumbling <= 0.0 and holding_man() != man:
 		man.take_push(at, flat, mom, 0.0, player)
@@ -671,10 +683,20 @@ func engage(m: HumanBody) -> TryBrawlFoe:
 	return f
 
 
+## No fight left in him, and none for `after_quit_s` now: a blow on him is a beating (#2231, TownNews.beaten).
+func had_quit(f: TryBrawlFoe) -> bool:
+	var after := float(cfg("foe").get("after_quit_s", 1.0))
+	var at: float = _quit.get(f.man.get_instance_id(), INF)
+	return f.quit_s >= after or (_t - at >= after and _t - at < float(cfg("foe").get("quit_keeps_s", 30.0)))
+
+
 func _step_foes(delta: float) -> void:
+	_t += delta
 	for id: int in foes.keys():
 		var f: TryBrawlFoe = foes[id]
 		f.step(delta)
+		if f.swing_t >= 0.0 or f.holds_you > 0.0:
+			_quit.erase(id)  # he's in it again: it's a fight
 		if foes.is_empty():
 			return  # (he put you down: the fight's over for every man in it, #2231)
 		if (f.state == &"down" or f.laid_out) and not _room_said.has("down"):
@@ -687,6 +709,11 @@ func _step_foes(delta: float) -> void:
 				_let_go(&"done")
 			if held_by == f:
 				held_by = null
+			if is_instance_valid(f.man):
+				if f.laid_out or f.quit_s > 0.0:
+					_quit[id] = _t
+				else:
+					_quit.erase(id)
 			f.release()
 			foes.erase(id)
 			log.append(["over", f.man.person_id if is_instance_valid(f.man) else &""])

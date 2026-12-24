@@ -119,7 +119,7 @@
 		"house_m": 14.0
 	},
 	"foe": {
-		"_about": "the man's side (port; the lab has no minds): his will to fight from his temper, nerve and drink less his fear of you; his swing from defense.gd (wind to 0.78 s, drive from 1.04, done 1.29; your guard holds at 0.68 against a forearm 0.088 m round). The quiet ends (#2206, port): once you stop going at him, a man who had stopped fighting steps off after let_be_s; a man still fighting leaves it after point_blows landed on you unanswered, or point_s of swinging at your guard. A wound haymaker is read by a man still fighting (on his feet, not mid-swing) with odds reads_hay + reads_nerve x his nerve, once a wind: his arms come up and it lands on them (staggered, reads_staggered of those odds). Backing off he's done after back_s at the most, wall behind him or not",
+		"_about": "the man's side (port; the lab has no minds): his will to fight from his temper, nerve and drink less his fear of you; his swing from defense.gd (wind to 0.78 s, drive from 1.04, done 1.29; your guard holds at 0.68 against a forearm 0.088 m round). The quiet ends (#2206, port): once you stop going at him, a man who had stopped fighting steps off after let_be_s; a man still fighting leaves it after point_blows landed on you unanswered, or point_s of swinging at your guard. A wound haymaker is read by a man still fighting (on his feet, not mid-swing) with odds reads_hay + reads_nerve x his nerve, once a wind: his arms come up and it lands on them (staggered, reads_staggered of those odds). Backing off he's done after back_s at the most, wall behind him or not. Backing off or on the floor for after_quit_s, he's quit: a blow then, and for quit_keeps_s after the fight's over, is a beating (#2231, TownNews.beaten; PROPOSED)",
 		"fight": {"temper": 0.5, "nerve": 0.4, "drunk": 0.2, "fear": -0.5, "noise": 0.15},
 		"fights_at": 0.5,
 		"covers_at": 0.3,
@@ -138,7 +138,7 @@
 		"grab_every": 7.0,
 		"his_hold_s": 2.5,
 		"escape": 0.45,
-		"reads_hay": 0.3, "reads_nerve": 0.5, "reads_staggered": 0.5, "back_s": 2.5, "let_be_s": 3.0, "point_blows": 3, "point_s": 12.0, "give_up_m": 7.0,
+		"reads_hay": 0.3, "reads_nerve": 0.5, "reads_staggered": 0.5, "back_s": 2.5, "let_be_s": 3.0, "point_blows": 3, "point_s": 12.0, "after_quit_s": 1.0, "quit_keeps_s": 30.0, "give_up_m": 7.0,
 		"give_up_s": 4.0,
 		"friend_m": 8.0,
 		"friend_liking": 0.5

@@ -47,6 +47,8 @@ var _folk: ValleyFolk
 var _folk_was := &""
 var _rng := RandomNumberGenerator.new()
 var blows := 0
+## How long there's been no fight in him (s: backing off, or on the floor); 0 while he's in it (#2231).
+var quit_s := 0.0
 ## The fight's two quiet ends (#2206, the long run: a fight you were losing, or had stopped, never ended): his
 ## blows on you since your last on him, and how long since you last went at him (a punch thrown, a hold).
 var unanswered := 0
@@ -153,6 +155,7 @@ func took(joules: float, hard: bool, side: float) -> void:
 
 
 func step(delta: float) -> void:
+	quit_s = quit_s + delta if state in [&"backing", &"down"] else 0.0
 	if man == null or not is_instance_valid(man) or not man.physiology.alive:
 		state = &"done"
 		return

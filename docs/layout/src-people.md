@@ -593,6 +593,14 @@
   in. The screen's words at the bar are `BarService.offer()`. The barkeep's lines that offer you a drink need `barred: false`.
   Tests `test_manners.gd`, `test_manners_valley.gd`. The ban is this house's alone; no other saloon has a barkeep yet
   (the Railroad Saloon is off its lot: `spec_waits` in valley.json).
+  **The badge** (#2231, `TownBadge`, `config/badge.json`; script scene `badge`): the doctor, acting sheriff, keeps every charge
+  he has heard against you (`heard`, from his own `TownNews` versions of what you did since `nolaw.deputy` was set; saved), then
+  walks up to you (`call_out`, `near_m`, `hours`): `badge.word` first, and for a deed newer than that word `badge.take`. Each is
+  so only once `Speech.say` has said it. Gone: `nolaw.deputy` is **cleared**, not set false (most askers use `has_fact`),
+  `badge.taken` set, a `badge_taken` law record for the town. `Speech.unsworn` then turns "Deputy," to "mister," and "the
+  deputy" to "the new man" in every line; a line about the badge itself still needs its own fact. `TownNews.beaten`: a blow on a
+  man `after_quit_s` after he backed off or went down (`TryBrawl.had_quit`), or a boot at a man who's down. Tests
+  `test_badge.gd`, `test_badge_valley.gd`.
   **What the house owes you** (#2230): `fists_down` (a man out cold too) goes through `_owe`: answered at once if the
   barkeep sees it, else kept (`_owes`, this day only, not saved) and answered as soon as he's back and sees you there
   (`_look_owed`; past `late_s` by the row's `late` answer). He doesn't run for the doctor first (`answers_first`, asked by

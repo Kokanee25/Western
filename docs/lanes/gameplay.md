@@ -96,9 +96,8 @@ session; no history (`docs/status/`). Under 10 KB.
   days 1 and 2 loads the folk's own sheriff.
 - **The room walker** (#1849; `docs/walks/README.md`): remake `config/walk_rooms.json` on a room change.
 - **Free roam** (the long run #2206 done, Sean's calls #2228; log `docs/playtests/long-run/`; bridge
-  `lr_evening`, `lr_badge`): #2230's items 1-5 done; next `docs/briefs/free-roam-depth.md`. **Silences** (#2233;
-  `TownMoments`, `TownSilences`; bridge `lr_silences`). Step 1 (#2231): fists put you down
-  (`floor` in brawl.json); barred for days (`barred_days`; PROPOSED); left: the badge and the news (#1428; after #2182).
+  `lr_evening`, `lr_badge`); `docs/briefs/free-roam-depth.md`: step 1 done (#2231: the floor, barred for days, the doctor
+  takes the badge: `TownBadge`, PROPOSED; nothing gives it back), next step 2. **Silences** (#2233; `lr_silences`).
 - `test_valley` fails past 80% of `max_bodies` (#1327); a new world static is cleared in `GameReset.clear_world`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes the floors after rooms, furniture or routines change.
 

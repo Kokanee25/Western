@@ -224,6 +224,8 @@ static func tier_of(key: String, dflt: int) -> int:
 static func say(speaker: Node, text: String, opts: Dictionary = {}) -> bool:
 	if text == "" or speaker == null or not is_instance_valid(speaker):
 		return false
+	if StoryState.has_fact("badge.taken"):
+		text = unsworn(text)
 	var tier := int(opts.get("tier", Tier.AMBIENT))
 	var key := String(opts.get("key", ""))
 	var id := speaker.get_instance_id()
@@ -269,6 +271,29 @@ static func say(speaker: Node, text: String, opts: Dictionary = {}) -> bool:
 	if pinned != null and is_instance_valid(pinned):
 		pinned.set(&"pin_next_talk", false)
 	return true
+
+
+static var _the_deputy: RegEx
+static var _deputy: RegEx
+
+
+## `text` as it's said of or to a man who's had the badge taken off him (#2231, TownBadge; the fact `badge.taken`): talked
+## of, he's "the new man" again (TownNews.name_of's word for him); spoken to, "mister". One place for every line, whoever
+## wrote it: a line that's only true with the badge on still needs `nolaw.deputy` itself.
+static func unsworn(text: String) -> String:
+	if not text.containsn("deputy"):
+		return text
+	if _deputy == null:
+		_the_deputy = RegEx.create_from_string("\\b([Tt])(he|his|hat) [Dd]eputy\\b")
+		# Spoken to: "Deputy" at the start, a sentence's start or after a comma; not "a deputy", "no deputy".
+		_deputy = RegEx.create_from_string("(^\\W*|[.!?]\\W+|, )[Dd]eputy\\b")
+	text = _the_deputy.sub(text, "$1$2 new man", true)
+	var out := ""
+	var from := 0
+	for m: RegExMatch in _deputy.search_all(text):
+		out += text.substr(from, m.get_start() - from) + m.get_string(1) + ("mister" if m.get_string(1) == ", " else "Mister")
+		from = m.get_end()
+	return out + text.substr(from)
 
 
 ## A wording's own needs, by its key and text ("outlaw.call_press\tHe's empty! Get him!"), read when first asked
