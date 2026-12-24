@@ -440,8 +440,12 @@ func _happen_version(pid: StringName, r: Dictionary, who: StringName) -> Diction
 
 ## Weather (`try weather`, #1825; WeatherTown): `verb` (`storm`, `dust`, `flood`, `strike`), `over` what was hit. A
 ## record of its own like a happening's; who holds it, and whether he was out in it, by `weather_to`. Its id.
-func weather(verb: StringName, at: Vector3, over := "") -> int:
+## `day` and `hour`: when it was, for one the clock jumped over (slept through); else now.
+func weather(verb: StringName, at: Vector3, over := "", day := -1, hour := -1.0) -> int:
 	var r := _new_record(&"rough", at)
+	if day >= 0:
+		r["day"] = day
+		r["hour"] = hour
 	r["rough"] = true
 	r["weather"] = verb
 	r["over"] = over
