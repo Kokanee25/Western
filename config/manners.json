@@ -1,5 +1,5 @@
 {
- "_doc": "The manners list (#1274, DESIGN §2 pillar 6 'Everything you do gets an answer', for small deeds; TownManners, src/people/town_manners.gd). The everyday rules of 1882 as data. Each row: `on` the condition (sit: someone in `chair`'s seat who isn't its `owner`; knocked: a chair of the room's knocked over; tracked: boots shedding dirt on the room's boards; spot: someone in `spot` when its `owner` comes to it; stare: Harlan staring a man in the face `stare_s`, both in the saloon's room; wreck: the room's furniture broken; kind: a round stood, Earl carried to Doc's; won_pot: a pot taken off the table's men, CardGame), `if` the story's facts (as the folk's blocks'), `minds` who minds it (`owner`, `regular` the chair's man tonight, `table` the card table's men, a person's id; else nobody), `speak` how many of them say so. `answers`: the first that fits each minder (`who`: owner | other; `hot`: his temper at `hot_at` or more, or under; `band`: his regard for Harlan; `n`: the time this actor's done it to him, at least): `line` (said now, TownScript, docs/scripts/town.json scene `manners`), `act` (what his body does soon: stand_over, carry_back, wipe, crowd, guard, turn, look), `price` (cents on Harlan's next drinks till `price_drinks` are bought), `owed` (cents added to the next drink, once: paid, `paid` regard). Every answer leaves `regard` (TownRegard's deeds dial, Harlan only), a `rude` deed (Events.deed: Relations' pressure from it is capped at Relations.RUDE_CAP, below a warning), `news` (TownNews.bar, Harlan only), and the minder's memory of it (`held`, saved) for `remember_days`: a later day, within `later_m`, he says the row's `later` line once a day to whoever did it (Harlan or a townsman). `temper` per man (else his `nerve`). PROPOSED numbers and lines (#1150). Blows in the house (#2206): `fists`, Harlan's fist or boot on a man in the saloon's room who hadn't gone for him first (the first of a fight; `fight_s` quiet ends one): the barkeep's warning, the second time told out (`bar`: nothing poured till the town's day turns, TownManners.barred; `act` put_out: he comes round and, `out_wait_s` on, shoves you towards the door, `out_tries` times a stay, `out_again_s` apart, given up after `out_give_s` or past `out_fear`); `fists_down`, a man down within `down_s` of your blow, and `fists_more`, `out_blows` landed in one fight you started: told out at once (later shoves `out_next_s` apart). An answer's own `say_s` is its line's beat. PROPOSED numbers. Trouble has a price (#2230): an answer the barkeep couldn't give at the time (out after the doctor, his back turned) is owed till he sees you in the room that day (`late` answers past `late_s`), and it comes before running for the doctor (`owe_first_s`); `gun`, your gun out in his sight `gun_warn_s`, a second warning, and `gun_out`, `gun_s` of it, told out (not while there's law's work or a quarrel within `gun_cause_m`); `robbed`, a man with his hands up to your gun within `rob_m` and what he had on him taken (E). PROPOSED numbers.",
+ "_doc": "The manners list (#1274, DESIGN §2 pillar 6 'Everything you do gets an answer', for small deeds; TownManners, src/people/town_manners.gd). The everyday rules of 1882 as data. Each row: `on` the condition (sit: someone in `chair`'s seat who isn't its `owner`; knocked: a chair of the room's knocked over; tracked: boots shedding dirt on the room's boards; spot: someone in `spot` when its `owner` comes to it; stare: Harlan staring a man in the face `stare_s`, both in the saloon's room; wreck: the room's furniture broken; kind: a round stood, Earl carried to Doc's; won_pot: a pot taken off the table's men, CardGame), `if` the story's facts (as the folk's blocks'), `minds` who minds it (`owner`, `regular` the chair's man tonight, `table` the card table's men, a person's id; else nobody), `speak` how many of them say so. `answers`: the first that fits each minder (`who`: owner | other; `hot`: his temper at `hot_at` or more, or under; `band`: his regard for Harlan; `n`: the time this actor's done it to him, at least): `line` (said now, TownScript, docs/scripts/town.json scene `manners`), `act` (what his body does soon: stand_over, carry_back, wipe, crowd, guard, turn, look), `price` (cents on Harlan's next drinks till `price_drinks` are bought), `owed` (cents added to the next drink, once: paid, `paid` regard). Every answer leaves `regard` (TownRegard's deeds dial, Harlan only), a `rude` deed (Events.deed: Relations' pressure from it is capped at Relations.RUDE_CAP, below a warning), `news` (TownNews.bar, Harlan only), and the minder's memory of it (`held`, saved) for `remember_days`: a later day, within `later_m`, he says the row's `later` line once a day to whoever did it (Harlan or a townsman). `temper` per man (else his `nerve`). PROPOSED numbers and lines (#1150). Blows in the house (#2206): `fists`, Harlan's fist or boot on a man in the saloon's room who hadn't gone for him first (the first of a fight; `fight_s` quiet ends one): the barkeep's warning, the second time told out (`bar`: nothing poured till the town's day turns, TownManners.barred; `act` put_out: he comes round and, `out_wait_s` on, shoves you towards the door, `out_tries` times a stay, `out_again_s` apart, given up after `out_give_s` or past `out_fear`); `fists_down`, a man down within `down_s` of your blow, and `fists_more`, `out_blows` landed in one fight you started: told out at once (later shoves `out_next_s` apart). An answer's own `say_s` is its line's beat. PROPOSED numbers. Trouble has a price (#2230): an answer the barkeep couldn't give at the time (out after the doctor, his back turned) is owed till he sees you in the room that day (`late` answers past `late_s`), and it comes before running for the doctor (`owe_first_s`); `gun`, your gun out in his sight `gun_warn_s`, a second warning, and `gun_out`, `gun_s` of it, told out (not while there's law's work or a quarrel within `gun_cause_m`); `robbed`, a man with his hands up to your gun within `rob_m` and what he had on him taken (E). PROPOSED numbers. Barred for days (#2231): an answer's `barred_days` is how many town days he won't be served, the day itself the first (without it, that day only); saved. From the day after, he's told so as he comes in and has `barred_stay_s` to be at the bar before he's put out; a round for the men in the room or what he owes for damage takes `barred_off` days off it (round, owed), and he's let stand there that day. PROPOSED numbers.",
  "look_s": 0.5,
  "hot_at": 0.6,
  "again_s": 90.0,
@@ -301,12 +301,14 @@
      "late": true,
      "line": "manners.fists.late",
      "act": "put_out",
-     "bar": true
+     "bar": true,
+     "barred_days": 3
     },
     {
      "line": "manners.fists.down",
      "act": "put_out",
-     "bar": true
+     "bar": true,
+     "barred_days": 3
     }
    ],
    "later": "manners.fists.later"
@@ -366,5 +368,10 @@
  "gun_warn_s": 4.0,
  "gun_s": 10.0,
  "gun_cause_m": 10.0,
- "rob_m": 2.0
+ "rob_m": 2.0,
+ "barred_stay_s": 30.0,
+ "barred_off": {
+  "round": 1,
+  "owed": 1
+ }
 }

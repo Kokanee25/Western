@@ -307,6 +307,73 @@ func test_a_fight_you_start_in_the_house_gets_you_put_out() -> void:
 	check(not _m().barred(), "tomorrow he pours for you again")
 
 
+## Barred since yesterday for a man laid out (#2231): told so as you're seen, by the day he'll have you back; no drink;
+## a round for the men in the room (none for you) takes a day off each till he serves you. Stood about, you're put out.
+func test_barred_the_next_day_and_a_round_buys_you_back() -> void:
+	await _valley(20.0)
+	var p := _player()
+	var bk := _man(BarService.BARKEEP)
+	var sv := valley.folk.service
+	if not check(bk != null and sv != null, "the barkeep at his bar"):
+		return
+	var today := valley.folk.town_day()
+	var days := _m()._ban_days("fists_down")
+	_m().from_dict(JSON.parse_string(JSON.stringify({"held": {"barkeep": {"harlan": {"fists_down": {
+			"n": 1, "day": today - 1, "said": today - 1, "barred": today - 1, "until": today - 1 + days - 1}}}}})))
+	check(_m().barred() and _m().may_shorten(), "barred since yesterday, till day %d (today %d)" % [_m().barred_till(), today])
+	var at: Array = sv.customer_spot()
+	if not check(not at.is_empty(), "he's serving"):
+		return
+	p.global_position = at[0]
+	p.velocity = Vector3.ZERO
+	_face(p, at[1])
+	var back: Array = _words("manners.barred.days.back").map(func(w: String) -> String: return TownScript.fill(w, _m().barred_slots()))
+	check(await _until(func() -> bool: return _said_by(BarService.BARKEEP, back), 6.0), "told you're not drinking here, and till when (%s)" % [said.slice(-4)])
+	check(not _putting_you_out(), "and left to say your piece")
+	check(sv.offer().contains("Barred till " + String(_m().barred_slots().day)), "the screen says so (%s)" % sv.offer())
+	p.purse.take(2000, &"test")
+	var had := p.purse.cents
+	var o := sv.order(p, &"whiskey")
+	check(not o.ok and o.why == "barred" and p.purse.cents == had, "no drink, no money taken (%s)" % [o])
+	check(String(o.line).contains(String(_m().barred_slots().day)), "till %s (%s)" % [_m().barred_slots().day, o.line])
+	var men := sv._room_men().size()
+	if not check(men > 0, "men in the room to stand a round"):
+		return
+	var glasses := sv.served.size()
+	var n := 0
+	while _m().barred() and n < 5:
+		var till := _m().barred_till()
+		men = sv._room_men().size()
+		had = p.purse.cents
+		o = sv.order(p, &"round")
+		n += 1
+		check(o.ok and p.purse.cents == had - men * int(sv.d.round_cents), "a round for %d of them (%s)" % [men, o])
+		check(_m().barred_till() == till - 1, "a day off it")
+		check(bool(o.let_back) == not _m().barred(), "and he says which it is (%s)" % o.line)
+	check(n == days - 1, "%d rounds for the %d days left" % [n, days - 1])
+	check(sv.served.size() == glasses and sv._pour.is_empty(), "none of it poured for you")
+	o = sv.order(p, &"whiskey")
+	check(o.ok, "let back in, he serves you (%s)" % [o])
+
+
+func test_barred_and_stood_about_the_next_day_you_are_put_out() -> void:
+	await _valley(20.0)
+	var p := _player()
+	var bk := _man(BarService.BARKEEP)
+	if not check(bk != null, "the barkeep"):
+		return
+	var today := valley.folk.town_day()
+	_m().from_dict({"held": {"barkeep": {"harlan": {"fists_down": {"n": 1, "day": today - 1, "said": today - 1, "barred": today - 1, "until": today}}}}})
+	var m := _a_man_in_the_room()
+	var side := valley.folk.room.centre() - m.global_position
+	side.y = 0.0
+	p.global_position = m.global_position + side.normalized() * 1.2
+	_face(p, bk.global_position)
+	check(await _until(func() -> bool: return _m()._told_t >= 0.0, 10.0), "he sees you in")
+	_m().d["barred_stay_s"] = 3.0  # (the wait's the data's; the rule's what's tested)
+	check(await _until(_putting_you_out, 8.0), "time's up: he comes round to you (%s)" % [_m().ended])
+
+
 func test_hitting_back_is_not_the_house_s_quarrel() -> void:
 	await _valley(20.0)
 	var p := _player()

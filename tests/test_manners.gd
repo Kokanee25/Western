@@ -214,6 +214,56 @@ func test_the_price_and_the_damage() -> void:
 	check(area != "", "(the bar room)")
 
 
+## Barred for days (#2231): a man laid out costs you `barred_days` town days at the bar, kept through a save, whatever
+## you'd been told out for already that night; and a day comes off for what's paid from the next day on.
+func test_a_man_laid_out_bars_you_for_days_through_a_save() -> void:
+	_saloon(4, 20.6)
+	var m := _m()
+	m.broke("fists_more", t.harlan, t.harlan.position, {})
+	check(m.barred() and m.barred_till() == 4, "gone on hitting a man: tonight only (till day %d)" % m.barred_till())
+	check(m.barred_line("bar") == "manners.barred.bar", "and his word's for tonight")
+	m._owes["fists_down"] = {"at": t.harlan.position, "t": m._ran(), "day": 4, "incident": 99}
+	check(m.barred_till() < 4 + m._ban_days("fists_down") - 1, "then the man goes down: that's more than tonight's, still owed")
+	m.broke("fists_down", t.harlan, t.harlan.position, {})
+	var days := m._ban_days("fists_down")
+	check(days >= 2 and m.barred_till() == 4 + days - 1, "barred %d days, today the first (till day %d)" % [days, m.barred_till()])
+	check(m.told_out_today() and not m.may_shorten(), "no talking him round the same night")
+	check(m._speech_barred("days", null, {}) and m._speech_barred(true, null, {}), "a line of days to come is true")
+	# Slept, saved and loaded into a fresh town's manners: the same each of those days, then over.
+	var data: Dictionary = m.d
+	var kept := TownManners.new(null, data)
+	kept.from_dict(JSON.parse_string(JSON.stringify(m.to_dict())))
+	check(kept.barred_till() == m.barred_till(), "the same last day after a save (%d)" % kept.barred_till())
+	m.from_dict(kept.to_dict())
+	for i in range(1, days):
+		t.set_clock(4 + i, 18.0)
+		check(m.barred() and m.may_shorten(), "day %d: still barred" % (4 + i))
+	check(not m._speech_barred("days", null, {}), "the last day: nothing said of tomorrow")
+	var h: int = (t.folk.heard as Array).size()
+	m.look_later(t.harlan)
+	check(_said(h, "barkeep", "manners.fists").is_empty(), "barred, he doesn't ask if you're here to drink")
+	t.set_clock(4 + days, 18.0)
+	check(not m.barred(), "day %d: he pours for you again" % (4 + days))
+	check(not m._speech_barred(true, null, {}), "and no line says otherwise")
+
+
+func test_a_ban_is_shortened_by_what_you_pay() -> void:
+	_saloon(4, 20.6)
+	var m := _m()
+	m.broke("fists_down", t.harlan, t.harlan.position, {})
+	m.broke("wreck", t.harlan, t.harlan.position, {})
+	t.set_clock(5, 18.0)
+	var till := m.barred_till()
+	check(m.barred_slots().day == Calendar.weekday_name(till + 1), "he names the day he'll serve you (%s)" % m.barred_slots().day)
+	check(not m.shorten(1) and m.barred_till() == till - 1, "a day off (till %d)" % m.barred_till())
+	check(m.barred_slots().day == Calendar.weekday_name(till), "and the day he names moves with it")
+	m.settle()
+	check(m.owed() == 0, "the damage paid")
+	check(m.shorten(1) and not m.barred(), "another, and he's let back in")
+	t.set_clock(6, 18.0)
+	check(not m.barred(), "for good")
+
+
 func test_petty_stays_petty() -> void:
 	# Relations' pressure from rude deeds is capped: no row can start a fight on its own.
 	var me := Node.new()

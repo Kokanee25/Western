@@ -159,8 +159,7 @@ func order(p: Player, kind: StringName) -> Dictionary:
 		out.why = "gun"
 		out.line = _say(man, "bar.gun", p)
 	elif folk.manners != null and folk.manners.barred():
-		out.why = "barred"  # told out of the house for fighting (TownManners `fists`, #2206)
-		out.line = _say(man, "manners.barred.bar", p)
+		_order_barred(p, kind, man, out)  # told out of the house for fighting (TownManners `fists`, #2206)
 	elif p.drink != null and p.drink.units >= _n("cut_off", 7.0):
 		out.why = "drunk"
 		out.line = _say(man, "bar.cut_off", p)
@@ -202,6 +201,69 @@ func order(p: Player, kind: StringName) -> Dictionary:
 	return out
 
 
+## Barred (#2231): nothing's poured for you. From the day after, he'll take a round for the men in the room (`round`,
+## none of it yours) or what you owe him for damage (`owed`), and each takes its days off (`barred_off` in manners.json).
+func _order_barred(p: Player, kind: StringName, man: HumanBody, out: Dictionary) -> void:
+	var m := folk.manners
+	var men := _room_men()
+	var cents := _off_cents(kind, men)
+	if cents <= 0:
+		out.why = "barred"
+		out.line = _say(man, m.barred_line("bar"), p, m.barred_slots())
+		return
+	out.cents = cents
+	if p.purse == null or not p.purse.pay(cents, StringName("bar_" + String(kind))):
+		out.why = "money"
+		out.line = _say(man, "bar.no_money", p)
+		return
+	out.ok = true
+	p.purse.say_paid(cents, "A round for the house, none for you" if kind == &"round" else "What you owe him")
+	if kind == &"owed":
+		m.settle()
+	var over := m.shorten(int((m.d.get("barred_off", {}) as Dictionary).get(String(kind), 1)))
+	out["let_back"] = over
+	out.line = _say(man, "manners.barred.lifted" if over else "manners.barred.days." + String(kind), p, m.barred_slots())
+	if kind == &"round":
+		_answers_to_order(p, kind, men, false)
+
+
+## What `kind` would cost a barred man, paid to be let back in; 0 if he'd not take it (told out today, nobody to
+## stand a round, nothing owed, or it's a drink).
+func _off_cents(kind: StringName, men: Array) -> int:
+	if not folk.manners.may_shorten():
+		return 0
+	match kind:
+		&"round":
+			return int(d.get("round_cents", 10)) * men.size()
+		&"owed":
+			return folk.manners.owed()
+	return 0
+
+
+func _is_barred() -> bool:
+	return folk != null and folk.manners != null and folk.manners.barred()
+
+
+## What a tap of E at his bar asks for: a whiskey; barred and owing for damage, to pay it. PlayerDrink's.
+func tap_kind() -> StringName:
+	return &"owed" if _is_barred() and _off_cents(&"owed", []) > 0 else &"whiskey"
+
+
+## What you can ask him for, for the screen as you come to the bar; barred, that and what he'd take to let you back.
+func offer() -> String:
+	if not _is_barred():
+		return "E: a whiskey (%s) · hold E: beer, the bottle · G: a round" % PlayerPurse.money(price(&"whiskey"))
+	var m := folk.manners
+	var bits := PackedStringArray(["Barred till %s" % m.barred_slots().day if m.barred_till() > m._day() else "He won't serve you tonight"])
+	var owes := _off_cents(&"owed", [])
+	if owes > 0:
+		bits.append("E: pay what you owe (%s)" % PlayerPurse.money(owes))
+	var round_c := _off_cents(&"round", _room_men())
+	if round_c > 0:
+		bits.append("G: a round for them (%s)" % PlayerPurse.money(round_c))
+	return " · ".join(bits)
+
+
 ## What he charges you for `kind` now (cents): its price and anything he holds against you (#1677: the
 ## prompt said 15 cents and he took $1.15). A round's by the room (`order`).
 func price(kind: StringName) -> int:
@@ -234,13 +296,13 @@ func _round_line() -> String:
 
 ## His transactional word (said every time it's so, in a wording by the order: TownScript straight, not the
 ## day's barks' once-a-day): the line said ("" if none).
-func _say(man: HumanBody, id: String, _p: Node3D) -> String:
+func _say(man: HumanBody, id: String, _p: Node3D, slots: Dictionary = {}) -> String:
 	if man == null:
 		return ""
 	var seed := TownScript.seed_of(String(man.person_id), "%s:%d" % [id, _orders])
 	# Another wording if those by have heard this one today (#1426); said all the same if they've heard them all.
-	var text := folk.barks.words_said(String(man.person_id), id, seed, folk.town_day(), {}, true) if folk != null and folk.barks != null \
-			else TownScript.pick([id], seed, {})
+	var text := folk.barks.words_said(String(man.person_id), id, seed, folk.town_day(), slots, true) if folk != null and folk.barks != null \
+			else TownScript.pick([id], seed, slots)
 	if text == "":
 		return ""
 	var b := man.get_node_or_null(^"Brain") as CivilianBrain
@@ -431,7 +493,8 @@ func broke(g: GlassProp) -> void:
 
 # --- The answers (DESIGN §2 pillar 6) ------------------------------------------------------------------
 
-func _answers_to_order(p: Player, kind: StringName, men: Array) -> void:
+## (`yours` false: a round none of it for you, #2231: no word on the deputy's drinking.)
+func _answers_to_order(p: Player, kind: StringName, men: Array, yours := true) -> void:
 	var man := barkeep()
 	var at := spot_before(p)
 	if folk.regard != null:
@@ -461,7 +524,7 @@ func _answers_to_order(p: Player, kind: StringName, men: Array) -> void:
 					thanked += 1
 					log.append({"t": snappedf(_clock, 0.01), "what": "thanks", "by": String(m.person_id), "line": String(l[1])})
 			b.start_bit(bit)
-	if StoryState.get_fact("nolaw.deputy", false) == true:
+	if yours and StoryState.get_fact("nolaw.deputy", false) == true:
 		# The deputy drinking: a word from him (once a day), regard, and news.
 		var l := folk.room_line(BARKEEP, "bar.deputy")
 		if not l.is_empty():
