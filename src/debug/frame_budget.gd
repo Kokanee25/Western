@@ -114,6 +114,72 @@ static func probe_us(runs := 100) -> float:
 	return best
 
 
+## Three more probes, each the best of a few runs (us), for holding `machine_scale` to what a crowd's frame
+## really costs from machine to machine (#2228: the script probe alone called a fast runner 1.9x a slow one
+## when the saloon's people row differed by 1.25x, and the gate went red or green by the runner it got).
+## Calls: engine objects' properties and methods, StringName-keyed dictionaries, a Callable: a brain's glue.
+static func probe_calls_us(runs := 40) -> float:
+	var best := INF
+	var n := Node3D.new()
+	var keys: Array[StringName] = [&"post", &"state", &"mood", &"near", &"told", &"hour", &"who"]
+	var d := {}
+	for k: StringName in keys:
+		d[k] = Vector3.ONE
+	var add := func(a: float, b: float) -> float: return a + b * 0.5
+	for run in runs:
+		var t0 := Time.get_ticks_usec()
+		var x := 0.0
+		for i in 3000:
+			n.position = n.position + Vector3(0.001, 0.0, 0.002)
+			x += n.position.distance_to(d[keys[i % 7]])
+			n.rotation.y = wrapf(n.rotation.y + 0.01, -PI, PI)
+			x = add.call(x, n.basis.z.x)
+			d[keys[(i * 3) % 7]] = n.transform.origin if i % 16 == 0 else d[keys[i % 7]]
+		best = minf(best, float(Time.get_ticks_usec() - t0))
+		if is_nan(x):
+			push_error("FrameBudget: the calls probe went wrong")
+	n.free()
+	return best
+
+
+## Memory: a scatter through 32 MB, more than a core's cache: what a busy frame's misses cost here.
+static func probe_memory_us(runs := 12) -> float:
+	var a := PackedInt64Array()
+	a.resize(1 << 22)
+	for i in a.size():
+		a[i] = i & 1023
+	var best := INF
+	var mask := a.size() - 1
+	for run in runs:
+		var t0 := Time.get_ticks_usec()
+		var sum := 0
+		var at := run * 7919
+		for i in 60000:
+			at = (at * 1103515245 + 12345) & mask
+			sum += a[at]
+		best = minf(best, float(Time.get_ticks_usec() - t0))
+		if sum < 0:
+			push_error("FrameBudget: the memory probe went wrong")
+	return best
+
+
+## Rays: `n` of them through `space` from `from`, round the compass and a little down (the people's sight,
+## cover and footing). The same scene from the same spot is the same work on any machine.
+static func probe_rays_us(space: PhysicsDirectSpaceState3D, from: Vector3, n := 1500, runs := 8) -> float:
+	var best := INF
+	for run in runs:
+		var t0 := Time.get_ticks_usec()
+		var hits := 0
+		for i in n:
+			var a := TAU * float(i) / float(n) * 7.0
+			var to := from + Vector3(cos(a), -0.15 * float(i % 5), sin(a)) * 18.0
+			var q := PhysicsRayQueryParameters3D.create(from, to, Layers.WORLD)
+			if not space.intersect_ray(q).is_empty():
+				hits += 1
+		best = minf(best, float(Time.get_ticks_usec() - t0))
+	return best
+
+
 ## The engine's own share of a frame (ms): the stretches where none of our frame scripts run (`gaps`: from the last
 ## physics script to the first process script, and from the last process script to the next tick's first), less
 ## the physics server's step and render CPU, which have their rows, and less our own timers that ran in them

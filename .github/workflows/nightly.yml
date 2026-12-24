@@ -22,6 +22,9 @@ on:
       legs:
         description: "all, or one leg alone: saloon_b or saloon_b_people (to try a gate on a branch)"
         default: "all"
+      samples:
+        description: "saloon_b_people on this many runners at once, as a JSON list, e.g. [1,2,3,4,5,6,7,8] (#2228: the gate's figure by the runner it gets)"
+        default: "[1]"
 
 env:
   GODOT_VERSION: "4.7.2"
@@ -413,8 +416,14 @@ jobs:
     if: needs.changed.outputs.run == 'true' && contains(fromJSON('["all", "saloon_b_people"]'), github.event.inputs.legs || 'all')
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # (By hand, `samples`: the same gate on several runners at once, each its own machine, to see how the
+    # figure moves with the runner, #2228. The night's own run is one.)
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: ${{ fromJSON(github.event.inputs.samples || '[1]') }}
     concurrency:
-      group: nightly-saloon-b-people-${{ github.ref }}
+      group: nightly-saloon-b-people-${{ github.ref }}-${{ matrix.sample }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4   # the night's: main; by hand: the branch it was run on
@@ -449,6 +458,7 @@ jobs:
           set -o pipefail
           "$HOME/godot/godot" --headless --fixed-fps 60 -s res://tools/perf_bench.gd -- --world=valley --scene=night \
               --no-ablate --seconds=5 --gate 2>&1 | tee bench.log
+          { grep -m1 "model name" /proc/cpuinfo; grep "FrameBudget: this machine" bench.log; grep "gate probes:" bench.log; } | tee -a "$GITHUB_STEP_SUMMARY" || true
           grep "gate:" bench.log | tee -a "$GITHUB_STEP_SUMMARY"   # (no gate line: the bench never got there, red)
 
   # A red night says so where Sean looks (#863: the soak was red two weeks and blocked nothing):

@@ -778,6 +778,11 @@ func _gate(first: Dictionary) -> Dictionary:
 		for p in fb.saloon_night_gate:
 			least[p] = minf(float(least.get(p, INF)), float(b[p]))
 	var k: float = fb.machine_scale() / fb.clock_scale
+	# (The machine's probes beside the rows, for holding the speed factor to the workload, #2228.)
+	var who := root.get_tree().get_first_node_in_group(&"player") as Node3D if root.get_tree() else null
+	var rays := FrameBudget.probe_rays_us(who.get_world_3d().direct_space_state, who.global_position + Vector3.UP) if who != null else -1.0
+	print("   gate probes: script %.0f calls %.0f memory %.0f rays %.0f us" % [
+			FrameBudget.probe_us(), FrameBudget.probe_calls_us(), FrameBudget.probe_memory_us(), rays])
 	var out := {}
 	for p in fb.saloon_night_gate:
 		var most: float = fb.saloon_night_gate[p]
