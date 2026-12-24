@@ -1,0 +1,22 @@
+{
+ "ok": false,
+ "started": "2026-12-24T22:44:11+00:00",
+ "gpu": "NVIDIA RTX A4500",
+ "cloud": "COMMUNITY",
+ "rate_per_hour": 0.19,
+ "data_center": null,
+ "pod_minutes": 15.03,
+ "terminated": true,
+ "cost_estimate": 0.0476,
+ "month_spend_before": 30.96370411107364,
+ "month_spend_after": 31.007743200771984,
+ "month_cap": 44.0,
+ "wall_s": 905,
+ "error": "the pod never offered SSH",
+ "run": "555",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/51677089045",
+ "branch": "claude/art-light-windows",
+ "request": "requests/render/light-barber-6.txt",
+ "sha": "030a416102d5c46caa3812a123dbe7c4a025d37b",
+ "published": "2026-12-24T22:59:19+00:00"
+}
