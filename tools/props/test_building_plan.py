@@ -49,6 +49,25 @@ class BuildingPlanTest(unittest.TestCase):
         for d in days:
             self.assertLessEqual(d["units"], bp.DAY_UNITS)
 
+    def test_a_lighting_plan_is_checked(self):
+        # (#2163: saloon B's, a lighting plan alone; its rooms and lights are the census's)
+        plan, _ = bp.load("saloon_b")
+        self.assertEqual(bp.check(plan, self.kits), [])
+        self.assertEqual({r["id"] for r in plan["rooms"]}, {r["id"] for r in plan["_census"]["rooms"]})
+        page = bp.render_plan(plan, self.kits, None)
+        self.assertIn("The lights the building has", page)
+        self.assertNotIn("chatgpt.md", page)
+        rooms = copy.deepcopy(plan)["lighting"]["plan"]["rooms"]
+        bad = copy.deepcopy(plan)
+        lp = bad["lighting"]["plan"]
+        lp["rooms"]["bar_room"]["shots"][0]["from"] = [40.0, 2.5, 3.0]
+        lp["rooms"]["kitchen"]["shots"] = rooms["kitchen"]["shots"][:1]
+        lp["rooms"]["card_room"].pop("motive")
+        lp["rooms"]["parlour"] = rooms["office"]
+        faults = bp.check(bad, self.kits)
+        for said in ("isn't in its room", "two or three key shots", "card_room: no motive", "parlour: not a room"):
+            self.assertTrue(any(said in f for f in faults), said)
+
     def test_quirks_are_checked(self):
         plan = copy.deepcopy(self.plan)
         self.assertEqual(bp.check(plan, self.kits), [])

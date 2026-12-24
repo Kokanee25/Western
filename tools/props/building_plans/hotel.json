@@ -3449,7 +3449,893 @@
      "**The fill:** the spec's `light` (saloon B's dials for a big two-storey frame); the rig's own-lamp fill per room waits for R3."
     ]
    }
-  ]
+  ],
+  "plan": {
+   "lot": "hotel",
+   "issue": "#2163",
+   "rule": "**The building's light in a sentence:** a well-kept house, lit evenly and plainly rather than for show: tall windows and white linen by day, and at dusk a trimmed lamp in every public room, each a pool with the wall behind it left quiet; the desk is the brightest place in the lobby, the stair hall rises into its back windows, and the upper hall is a line of small pools with doors in the dark between. Every light is a lamp someone lit or a window (the look bible's motivated-lighting rule). Eleven of its forty rooms are planned here: the public rooms, the kitchen, the best and a plain bedroom, the upper hall and the beer cellar; the rest share their lamps' and windows' rules.",
+   "rooms": {
+    "lobby": {
+     "motive": "The first room a stranger sees: by day the street's sky through the front windows and the door's glass on the desk and the register; by night the desk is the pool, the landlady's face lit over the ledger, the corners and the ceiling left dark, the stair hall glowing through the arch behind.",
+     "sources": [
+      "Two front windows and the main doors (south: sky only, the game's sun crosses the north sky).",
+      "A bracket lamp with a reflector on the parlour wall by the desk (KitLamp01, the strongest lamp in the house), four till midnight.",
+      "Borrowed: the office's lamp through its door (KitLamp02), the stair hall's lamps through the arch."
+     ],
+     "sun": "None direct: sky only.",
+     "haze": "Cigar smoke by the stove in the evening; a little dust from the doors by day.",
+     "shots": [
+      {
+       "name": "from_corner",
+       "from": [
+        9.6,
+        2.35,
+        0.75
+       ],
+       "at": [
+        15.2,
+        2.3,
+        7.9
+       ],
+       "fov": 66,
+       "hours": [
+        10,
+        20.5
+       ],
+       "what": "from the corner by the door: the desk, the arch to the stair hall (the golden image hotel_lobby)"
+      },
+      {
+       "name": "to_door",
+       "from": [
+        16.9,
+        2.35,
+        7.9
+       ],
+       "at": [
+        11.5,
+        2.0,
+        1.0
+       ],
+       "fov": 66,
+       "hours": [
+        10,
+        20.5
+       ],
+       "what": "from behind the desk's end to the main doors and the front windows"
+      }
+     ],
+     "aim": {
+      "day": {
+       "p50": [
+        12,
+        26
+       ],
+       "dark": [
+        0.05,
+        0.5
+       ],
+       "clipped": [
+        0,
+        0.02
+       ]
+      },
+      "night": {
+       "p50": [
+        2,
+        14
+       ],
+       "dark": [
+        0.3,
+        0.8
+       ],
+       "clipped": [
+        0,
+        0.01
+       ],
+       "pool_over_median": [
+        8,
+        400
+       ]
+      }
+     }
+    },
+    "bar": {
+     "motive": "Small and fine: walnut and glass that catch one lamp; the afternoon sun low through the lane window along the bar top; by night a single warm pool at the bar's street end and the bottles' glints, the back of the room dark.",
+     "sources": [
+      "Two front windows (south: sky only) and the lane window (west: direct sun 13:00 to sundown).",
+      "One bracket lamp on the lobby wall (KitLamp00), four till one."
+     ],
+     "sun": "West: from 13:00, the lane window's patch on the floor and the bar's end.",
+     "haze": "Cigar smoke in the evening.",
+     "shots": [
+      {
+       "name": "from_back",
+       "from": [
+        18.2,
+        2.35,
+        8.0
+       ],
+       "at": [
+        23.5,
+        2.1,
+        1.0
+       ],
+       "fov": 66,
+       "hours": [
+        16,
+        21
+       ],
+       "what": "down the room to the front windows"
+      },
+      {
+       "name": "from_front",
+       "from": [
+        23.8,
+        2.35,
+        0.7
+       ],
+       "at": [
+        18.5,
+        2.0,
+        7.5
+       ],
+       "fov": 66,
+       "hours": [
+        16,
+        21
+       ],
+       "what": "from the street corner back along the bar"
+      }
+     ],
+     "aim": {
+      "day": {
+       "p50": [
+        12,
+        26
+       ],
+       "dark": [
+        0.05,
+        0.5
+       ],
+       "clipped": [
+        0,
+        0.02
+       ]
+      },
+      "night": {
+       "p50": [
+        2,
+        14
+       ],
+       "dark": [
+        0.3,
+        0.8
+       ],
+       "clipped": [
+        0,
+        0.01
+       ],
+       "pool_over_median": [
+        8,
+        400
+       ]
+      }
+     }
+    },
+    "parlour": {
+     "motive": "The ladies' parlour: the morning room, east sun across the settees and the piano; in the evening one lamp and the rest in a soft dark, the room for quiet talk.",
+     "sources": [
+      "Two east windows (direct sun 5:00 to 11:30), two front windows and a door (south: sky only).",
+      "One bracket lamp on the lobby wall (KitLamp03), five till eleven."
+     ],
+     "sun": "East: direct sun until 11:30, patches across the carpet toward the lobby wall.",
+     "haze": "None to speak of.",
+     "shots": [
+      {
+       "name": "from_lobby_wall",
+       "from": [
+        8.5,
+        2.35,
+        8.0
+       ],
+       "at": [
+        1.0,
+        2.0,
+        1.5
+       ],
+       "fov": 66,
+       "hours": [
+        9,
+        20
+       ],
+       "what": "across the room to the east and front windows"
+      },
+      {
+       "name": "from_front",
+       "from": [
+        0.7,
+        2.35,
+        0.8
+       ],
+       "at": [
+        8.0,
+        2.0,
+        7.5
+       ],
+       "fov": 66,
+       "hours": [
+        9,
+        20
+       ],
+       "what": "from the front corner to the lamp and the lobby's door"
+      }
+     ],
+     "aim": {
+      "day": {
+       "p50": [
+        12,
+        26
+       ],
+       "dark": [
+        0.05,
+        0.5
+       ],
+       "clipped": [
+        0,
+        0.02
+       ]
+      },
+      "night": {
+       "p50": [
+        2,
+        14
+       ],
+       "dark": [
+        0.3,
+        0.8
+       ],
+       "clipped": [
+        0,
+        0.01
+       ],
+       "pool_over_median": [
+        8,
+        400
+       ]
+      }
+     }
+    },
+    "dining": {
+     "motive": "White linen is the light in this room: by day the east windows on six laid tables; at supper one lamp over the cloths, glass and plate picking it up, the sideboards at the pool's edge.",
+     "sources": [
+      "Two east windows (direct sun 5:00 to 11:30) and the yard door (north).",
+      "One bracket lamp (KitLamp04), five till nine."
+     ],
+     "sun": "East: the breakfast sun across the tables until 11:30.",
+     "haze": "Steam and a little smoke from the kitchen's door at meals.",
+     "shots": [
+      {
+       "name": "from_hall_door",
+       "from": [
+        9.1,
+        2.4,
+        14.75
+       ],
+       "at": [
+        1.0,
+        1.4,
+        9.3
+       ],
+       "fov": 66,
+       "hours": [
+        8,
+        18.5
+       ],
+       "what": "across the tables to the east windows (the golden image hotel_dining)"
+      },
+      {
+       "name": "from_window",
+       "from": [
+        0.7,
+        2.35,
+        9.1
+       ],
+       "at": [
+        9.0,
+        1.8,
+        14.5
+       ],
+       "fov": 66,
+       "hours": [
+        8,
+        18.5
+       ],
+       "what": "back from the window corner to the hall's door"
+      }
+     ],
+     "aim": {
+      "day": {
+       "p50": [
+        12,
+        26
+       ],
+       "dark": [
+        0.05,
+        0.5
+       ],
+       "clipped": [
+        0,
+        0.02
+       ]
+      },
+      "night": {
+       "p50": [
+        2,
+        14
+       ],
+       "dark": [
+        0.3,
+        0.8
+       ],
+       "clipped": [
+        0,
+        0.01
+       ],
+       "pool_over_median": [
+        8,
+        400
+       ]
+      }
+     }
+    },
+    "grand_hall": {
+     "motive": "The stair hall: two storeys of back windows, and on this side of the street the sun comes in at them most of the day, so the stair climbs into light; by night a strong lamp at its foot and a small one burning all night, the upper flight rising into dark.",
+     "sources": [
+      "Four back windows on two storeys and the yard door (north: direct sun 6:30 to 18:30 in this valley).",
+      "A bracket lamp at the stair's foot (KitLamp05), four till midnight; the night lamp (KitLamp06), always lit."
+     ],
+     "sun": "North: direct sun through the day, patches down the flights and on the hall floor.",
+     "haze": "Dust in the sun's shafts; none at night.",
+     "shots": [
+      {
+       "name": "to_stair",
+       "from": [
+        13.4,
+        2.35,
+        9.0
+       ],
+       "at": [
+        13.4,
+        4.5,
+        15.0
+       ],
+       "fov": 66,
+       "hours": [
+        12,
+        21
+       ],
+       "what": "the stair against its windows"
+      },
+      {
+       "name": "from_back",
+       "from": [
+        16.5,
+        2.35,
+        14.6
+       ],
+       "at": [
+        10.5,
+        3.0,
+        9.2
+       ],
+       "fov": 66,
+       "hours": [
+        12,
+        21
+       ],
+       "what": "from the back corner to the arch and the lamp at the stair's foot"
+      }
+     ],
+     "aim": {
+      "day": {
+       "p50": [
+        12,
+        26
+       ],
+       "dark": [
+        0.05,
+        0.5
+       ],
+       "clipped": [
+        0,
+        0.02
+       ]
+      },
+      "night": {
+       "p50": [
+        2,
+        14
+       ],
+       "dark": [
+        0.3,
+        0.8
+       ],
+       "clipped": [
+        0,
+        0.01
+       ],
+       "pool_over_median": [
+        8,
+        400
+       ]
+      }
+     }
+    },
+    "kitchen": {
+     "motive": "The working room: lit before dawn by its one big lamp and the range's door, then by the back windows; steam in the light, the range a black mass against it.",
+     "sources": [
+      "Two back windows (north: direct sun 6:30 to 18:30), the yard door and an east window (morning sun).",
+      "One bracket lamp (KitLamp21), five in the morning till nine at night.",
+      "The range's fire door (not a light in the game today)."
+     ],
+     "sun": "North and east: sun on the table and floor through the day.",
+     "haze": "Steam from the range and the scullery's door; smoke when the range is fed.",
+     "shots": [
+      {
+       "name": "from_pantry_door",
+       "from": [
+        6.6,
+        2.35,
+        18.8
+       ],
+       "at": [
+        0.8,
+        1.9,
+        22.0
+       ],
+       "fov": 66,
+       "hours": [
+        6,
+        12
+       ],
+       "what": "the range and the table against the back windows"
+      },
+      {
+       "name": "from_yard_corner",
+       "from": [
+        0.6,
+        2.35,
+        22.0
+       ],
+       "at": [
+        6.5,
+        2.0,
+        18.8
+       ],
+       "fov": 66,
+       "hours": [
+        6,
+        12
+       ],
+       "what": "back to the lamp and the serving pantry's door"
+      }
+     ],
+     "aim": {
+      "day": {
+       "p50": [
+        12,
+        26
+       ],
+       "dark": [
+        0.05,
+        0.5
+       ],
+       "clipped": [
+        0,
+        0.02
+       ]
+      },
+      "night": {
+       "p50": [
+        2,
+        14
+       ],
+       "dark": [
+        0.3,
+        0.8
+       ],
+       "clipped": [
+        0,
+        0.01
+       ],
+       "pool_over_median": [
+        8,
+        400
+       ]
+      }
+     }
+    },
+    "hall": {
+     "motive": "Eighty feet of corridor: a window at each end by day, the middle dim; by night two small lamps, pools on the runner with doors in the dark between and light under some of them.",
+     "sources": [
+      "An end window each way (east: morning sun; west: afternoon sun from 13:00).",
+      "Two bracket lamps (KitLamp09, KitLamp10), five till midnight."
+     ],
+     "sun": "The end windows' patches on the runner: east till 11:30, west from 13:00.",
+     "haze": "None.",
+     "shots": [
+      {
+       "name": "west",
+       "from": [
+        0.8,
+        6.45,
+        7.3
+       ],
+       "at": [
+        24.0,
+        6.3,
+        7.3
+       ],
+       "fov": 66,
+       "hours": [
+        17.5,
+        22
+       ],
+       "what": "the whole hall toward the west window's evening sun"
+      },
+      {
+       "name": "east",
+       "from": [
+        23.6,
+        6.45,
+        7.3
+       ],
+       "at": [
+        0.5,
+        6.3,
+        7.3
+       ],
+       "fov": 66,
+       "hours": [
+        9,
+        22
+       ],
+       "what": "the whole hall toward the east window's morning sun"
+      }
+     ],
+     "aim": {
+      "day": {
+       "p50": [
+        4,
+        22
+       ],
+       "dark": [
+        0.1,
+        0.8
+       ],
+       "clipped": [
+        0,
+        0.02
+       ]
+      },
+      "night": {
+       "p50": [
+        2,
+        14
+       ],
+       "dark": [
+        0.3,
+        0.8
+       ],
+       "clipped": [
+        0,
+        0.01
+       ],
+       "pool_over_median": [
+        8,
+        400
+       ]
+      }
+     }
+    },
+    "suite_parlour": {
+     "motive": "The best room in the house: French doors onto the gallery over Main Street; by night one good lamp, the walnut and the carpet rich in it.",
+     "sources": [
+      "The French doors (south: sky only).",
+      "One bracket lamp (KitLamp11), six till midnight."
+     ],
+     "sun": "None direct.",
+     "haze": "None.",
+     "shots": [
+      {
+       "name": "to_doors",
+       "from": [
+        12.0,
+        6.45,
+        5.6
+       ],
+       "at": [
+        14.5,
+        6.0,
+        0.5
+       ],
+       "fov": 66,
+       "hours": [
+        15,
+        21
+       ],
+       "what": "to the French doors"
+      },
+      {
+       "name": "from_doors",
+       "from": [
+        14.8,
+        6.45,
+        0.6
+       ],
+       "at": [
+        12.0,
+        6.0,
+        5.6
+       ],
+       "fov": 66,
+       "hours": [
+        15,
+        21
+       ],
+       "what": "back into the room from the doors"
+      }
+     ],
+     "aim": {
+      "day": {
+       "p50": [
+        12,
+        26
+       ],
+       "dark": [
+        0.05,
+        0.5
+       ],
+       "clipped": [
+        0,
+        0.02
+       ]
+      },
+      "night": {
+       "p50": [
+        2,
+        14
+       ],
+       "dark": [
+        0.3,
+        0.8
+       ],
+       "clipped": [
+        0,
+        0.01
+       ],
+       "pool_over_median": [
+        8,
+        400
+       ]
+      }
+     }
+    },
+    "room_4": {
+     "motive": "A dressed front room: a brass bed that takes the window's light by day; at night the lodger's one lamp from eight, the bed's brass in it.",
+     "sources": [
+      "One front window (south: sky only).",
+      "One bracket lamp (KitLamp12), eight till eleven."
+     ],
+     "sun": "None direct.",
+     "haze": "None.",
+     "shots": [
+      {
+       "name": "to_window",
+       "from": [
+        7.4,
+        6.45,
+        5.6
+       ],
+       "at": [
+        4.6,
+        6.0,
+        0.6
+       ],
+       "fov": 66,
+       "hours": [
+        15,
+        21
+       ],
+       "what": "the bed toward the window"
+      },
+      {
+       "name": "from_window",
+       "from": [
+        4.5,
+        6.45,
+        0.6
+       ],
+       "at": [
+        7.3,
+        5.9,
+        5.5
+       ],
+       "fov": 66,
+       "hours": [
+        15,
+        21
+       ],
+       "what": "back to the door and the lamp"
+      }
+     ],
+     "aim": {
+      "day": {
+       "p50": [
+        12,
+        26
+       ],
+       "dark": [
+        0.05,
+        0.5
+       ],
+       "clipped": [
+        0,
+        0.02
+       ]
+      },
+      "night": {
+       "p50": [
+        2,
+        14
+       ],
+       "dark": [
+        0.3,
+        0.8
+       ],
+       "clipped": [
+        0,
+        0.01
+       ],
+       "pool_over_median": [
+        8,
+        400
+       ]
+      }
+     }
+    },
+    "room_6": {
+     "motive": "A plain back room with no lamp of its own: two windows by day, and at night whatever the lodger carries up.",
+     "sources": [
+      "A back window (north: direct sun 6:30 to 18:30) and a lane window (west: from 13:00).",
+      "No lamp."
+     ],
+     "sun": "North through the day, west from 13:00: the room's one riches.",
+     "haze": "None.",
+     "shots": [
+      {
+       "name": "from_door",
+       "from": [
+        20.55,
+        6.45,
+        9.0
+       ],
+       "at": [
+        23.6,
+        5.4,
+        13.5
+       ],
+       "fov": 66,
+       "hours": [
+        16
+       ],
+       "what": "the bed by its two windows (the golden image hotel_room)"
+      },
+      {
+       "name": "from_window",
+       "from": [
+        23.8,
+        6.45,
+        14.7
+       ],
+       "at": [
+        20.6,
+        5.9,
+        9.0
+       ],
+       "fov": 66,
+       "hours": [
+        16
+       ],
+       "what": "back to the door"
+      }
+     ],
+     "aim": {
+      "day": {
+       "p50": [
+        12,
+        26
+       ],
+       "dark": [
+        0.05,
+        0.5
+       ],
+       "clipped": [
+        0,
+        0.02
+       ]
+      }
+     }
+    },
+    "beer_cellar": {
+     "motive": "Under the bar: kegs on stillage by one lamp that never goes out, the bulkhead's edges the only daylight.",
+     "sources": [
+      "One lamp (KitLamp28), always lit."
+     ],
+     "sun": "None.",
+     "haze": "Damp air; no smoke.",
+     "shots": [
+      {
+       "name": "from_bulkhead",
+       "from": [
+        23.4,
+        -0.32,
+        10.4
+       ],
+       "at": [
+        18.2,
+        -1.0,
+        4.0
+       ],
+       "fov": 66,
+       "hours": [
+        12
+       ],
+       "what": "the kegs toward the lamp"
+      },
+      {
+       "name": "from_lamp",
+       "from": [
+        18.2,
+        -0.32,
+        3.8
+       ],
+       "at": [
+        23.4,
+        -1.0,
+        10.4
+       ],
+       "fov": 66,
+       "hours": [
+        12
+       ],
+       "what": "from the lamp's end to the bulkhead"
+      }
+     ],
+     "aim": {
+      "day": {
+       "p50": [
+        2,
+        14
+       ],
+       "dark": [
+        0.3,
+        0.8
+       ],
+       "clipped": [
+        0,
+        0.01
+       ],
+       "pool_over_median": [
+        8,
+        400
+       ]
+      }
+     }
+    }
+   },
+   "pass": []
+  }
  },
  "sources": {
   "teller_nrhp": {
