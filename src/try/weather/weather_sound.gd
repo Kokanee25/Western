@@ -19,6 +19,8 @@ var _rain: AudioStreamPlayer
 var _roof: AudioStreamPlayer
 var _wind: AudioStreamPlayer
 var _tasks: Array[int] = []
+## Thunder whose time has come, played the frame its sound's made: [task, {wav}, the flash, its nearest metres].
+var _due: Array = []
 var _made := {}
 var _under := 0.0
 var _look := 0.0
@@ -95,6 +97,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_thunder_due()
 	if _rain == null:
 		if _tasks.is_empty() or not WorkerThreadPool.is_task_completed(_tasks[0]):
 			return
@@ -154,17 +157,29 @@ func _on_flash(f: Dictionary) -> void:
 	var id := WorkerThreadPool.add_task(func() -> void:
 		out["wav"] = thunder(channel, f.strokes, e, near, r.randi()), true, "WeatherSound thunder")
 	_tasks.append(id)
-	# It's here when the nearest of the channel's sound is (made meanwhile: a few tens of milliseconds).
+	# It's here when the nearest of the channel's sound is. Making it takes a fifth of a second or so on its thread
+	# (measured, #1825's review): a stroke nearer than that in sound's time is heard as soon as it's made, a few
+	# frames late, and the game never waits on it.
 	get_tree().create_timer(maxf(near / GameAudio.SPEED_OF_SOUND, 0.05), false, true).timeout.connect(func() -> void:
-		if not is_inside_tree():
-			return
-		WorkerThreadPool.wait_for_task_completion(id)
-		_tasks.erase(id)
-		var way := ((f.at as Vector3) - w.ears()).normalized()
-		GameAudio.play(w, &"thunder", w.ears() + way * 30.0, {"stream": out.wav, "unit_size": 60.0, "delay": false,
-				"volume_db": 2.0 - 20.0 * maxf(log(near / LOUD_M) / log(10.0), -0.35), "panning": 0.6}))
+		if is_inside_tree():
+			_due.append([id, out, f, near]))
 	if Time.get_ticks_msec() - t0 > 50:
 		push_warning("[weather] thunder queued slowly")
+
+
+## Each thunder that's due and made: played.
+func _thunder_due() -> void:
+	for d: Array in _due.duplicate():
+		if not WorkerThreadPool.is_task_completed(d[0]):
+			continue
+		_due.erase(d)
+		WorkerThreadPool.wait_for_task_completion(d[0])  # (done: this only gives the task back)
+		_tasks.erase(d[0])
+		var at: Vector3 = (d[2] as Dictionary).at
+		var near := float(d[3])
+		var way := (at - w.ears()).normalized()
+		GameAudio.play(w, &"thunder", w.ears() + way * 30.0, {"stream": (d[1] as Dictionary).wav, "unit_size": 60.0, "delay": false,
+				"volume_db": 2.0 - 20.0 * maxf(log(near / LOUD_M) / log(10.0), -0.35), "panning": 0.6})
 
 
 ## The pressure at `ears` from `channel` let off at each of `strokes`, from the first of it to arrive.

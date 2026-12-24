@@ -55,28 +55,55 @@ func test_the_shadow_is_the_batches_vertices() -> void:
 	add_child(b)
 	await physics_frames(2)
 	var sources := 0
-	var want_v := PackedVector3Array()
-	var got: Array = []
-	for key: Array in b._batch_arrays:
-		var part: Variant = b._batch_arrays[key]
-		got.append(part)
-		if part is Dictionary:
+	# The built shadow itself (#2209: the batches' arrays aren't kept beside it, only where each batch's
+	# stretch is): its vertices against each batch's own.
+	check(b._batch_arrays.is_empty(), "no batch keeps its arrays once the shadow's built (%d do)" % b._batch_arrays.size())
+	var shadow: Array = (b._shadow.mesh as ArrayMesh).surface_get_arrays(0)
+	var got_v: PackedVector3Array = shadow[Mesh.ARRAY_VERTEX]
+	var covered := 0
+	var worst := 0.0
+	var short := 0
+	for key: Array in b._shadow_ranges:
+		var span: Vector2i = b._shadow_ranges[key]
+		var want_v: PackedVector3Array
+		if b._batch_axes.has(key):
 			sources += 1
 			# As it was before #1259: the batch's own vertices, put in the structure's space.
 			var inputs: Variant = b._member_inputs(b._batch_members[key], b._batch_axes[key])
 			var old: Array = Structure._in_structure(Structure._merge_members(inputs, false), b._batch_axes[key])
-			want_v.append_array(old[Mesh.ARRAY_VERTEX])
+			want_v = old[Mesh.ARRAY_VERTEX]
 		else:
-			want_v.append_array((part as Array)[Mesh.ARRAY_VERTEX])
+			want_v = ((b._batches[key] as MeshInstance3D).mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		if span.y != want_v.size():
+			short += 1
+			continue
+		covered += span.y
+		for i in span.y:
+			worst = maxf(worst, got_v[span.x + i].distance_to(want_v[i]))
 	check(sources > 0, "the board batches' shadow comes from their members (%d)" % sources)
 	# (Boards shared by shape are drawn as instances since #1262: their shadow is their boxes', test_board_instances.)
-	var merged: Array = Structure._merge_batches(got)
-	var got_v: PackedVector3Array = merged[Mesh.ARRAY_VERTEX]
-	check_eq(got_v.size(), want_v.size(), "as many shadow vertices as the batches have")
-	var worst := 0.0
-	for i in mini(got_v.size(), want_v.size()):
-		worst = maxf(worst, got_v[i].distance_to(want_v[i]))
+	check_eq(short, 0, "every batch's stretch of the shadow is as long as the batch")
+	check_eq(covered, got_v.size(), "as many shadow vertices as the batches have")
 	check(worst < 0.0005, "every shadow vertex where its batch's is (worst %.6f m)" % worst)
-	check_eq((merged[Mesh.ARRAY_NORMAL] as PackedVector3Array).size(), got_v.size(), "a normal at every vertex")
+	check_eq((shadow[Mesh.ARRAY_NORMAL] as PackedVector3Array).size(), got_v.size(), "a normal at every vertex")
+	# A batch drawn again: its stretch of the built shadow goes, and it casts from the merge of the
+	# batches drawn again alone, which are the only ones to keep their arrays.
+	var again: Array = []
+	for key: Array in b._shadow_ranges:
+		if not b._batch_axes.has(key) and not (b._batch_members[key] as Array).is_empty():
+			again = key
+			break
+	check(not again.is_empty(), "a merged batch to draw again")
+	if not again.is_empty():
+		var n: int = (b._shadow_ranges[again] as Vector2i).y
+		var ranges_before := b._shadow_ranges.size()
+		b._build_batch(again)
+		check_eq(b._batch_arrays.size(), 1, "the batch drawn again keeps its arrays, alone")
+		b._shadow_wanted = true
+		b._shadow_start()
+		await wait_until(func() -> bool: return b._shadow_task < 0, 600)
+		check_eq(b._shadow_ranges.size(), ranges_before - 1, "its stretch of the built shadow is given up")
+		check(b._shadow_new != null and (b._shadow_new.mesh as ArrayMesh).surface_get_array_len(0) == n,
+				"and it casts from the merge of the batches drawn again (%d vertices)" % n)
 	b.queue_free()
 	await physics_frames(2)
