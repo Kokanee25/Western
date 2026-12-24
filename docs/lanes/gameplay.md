@@ -105,7 +105,7 @@ session; no history (`docs/status/`). Under 10 KB.
 - **The mission critic** (#1853; `tools/pod_play.py`): ~$0.10 a run. Open: step 3's run again (#1863; its crash is fixed, #1825).
 - **The valley's people tests** (#925): odds by shifted starts (#1248).
 - **The nightly** (#863): soaks, the continuity soak (#2078: no fire in the valley;
-  tooth and nose wait on #2028), smoke legs, shuffled suite, saloon B's gates (#1667, #2145); red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
+  tooth and nose wait on #2028), smoke legs, shuffled suite, saloon B's gates (#1667, #2145, #2228); red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
   (`step_shared`); Windows smoke unpacks with `7z` (#1815); soak "held" is `StructureMember.held_nodes()` (#924);
   a man who can't leave tries another way, then sits 90 s (`_leave_failed`, #924); a stuck line names what blocks him.
 - **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592) needs `PR_BOT_TOKEN`, not set (#2014).

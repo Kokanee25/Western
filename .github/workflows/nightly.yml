@@ -22,6 +22,9 @@ on:
       legs:
         description: "all, or one leg alone: saloon_b or saloon_b_people (to try a gate on a branch)"
         default: "all"
+      samples:
+        description: "saloon_b_people's runners, as a JSON list: [1,2] is the gate's own two; [1,2,3,4,5,6,7,8,9,10] to see how the figure moves with the runner (#2228)"
+        default: "[1,2]"
 
 env:
   GODOT_VERSION: "4.7.2"
@@ -406,15 +409,26 @@ jobs:
   # Saloon B at night with its crowd (#2145): the people's row and "else" held where that left them
   # (FrameBudget.saloon_night_gate, by this runner's speed). By hand: legs=saloon_b_people.
   # The bench's night is a payday (day 1, a Saturday), and since #2206 nine of the town's own people come in
-  # for it. The gate reads the room as the game has it, 22 men, 19 near, with no stand-ins: it had 12 on the
-  # street outside (17 near) when the room held 13; with 3 more (22 near) this runner read people 3.77 of 3.60.
+  # for it. The gate reads the room as the game has it, 22 men, 19 to 21 near, with no stand-ins (it had 12 on
+  # the street outside, 17 near, when the room held 13).
+  # Two things keep its answer the code's and not the runner's (#2228: over twenty runners on one commit it
+  # read 2.25 to 3.64, and the fastest kind of runner was over two nights in three):
+  # - the figure is scaled to the middle runner by a rays probe, which follows the crowd's cost as the script
+  #   probe did not (FrameBudget.gate_scale);
+  # - it runs on two runners at once, each its own machine, and the gate is the least of them
+  #   (saloon_b_people_gate below): a runner's neighbours can put a reading up by a third, which no probe sees.
+  #   A leg here is red only when the bench never got to its gate. By hand, `samples` sets the runners.
   saloon_b_people:
     needs: changed
     if: needs.changed.outputs.run == 'true' && contains(fromJSON('["all", "saloon_b_people"]'), github.event.inputs.legs || 'all')
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: ${{ fromJSON(github.event.inputs.samples || '[1,2]') }}
     concurrency:
-      group: nightly-saloon-b-people-${{ github.ref }}
+      group: nightly-saloon-b-people-${{ github.ref }}-${{ matrix.sample }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4   # the night's: main; by hand: the branch it was run on
@@ -444,17 +458,43 @@ jobs:
       - name: Import project
         run: ~/godot/godot --headless --import || true
 
-      - name: The rows under their gate
+      - name: The rows, for the gate
         run: |
           set -o pipefail
+          code=0
           "$HOME/godot/godot" --headless --fixed-fps 60 -s res://tools/perf_bench.gd -- --world=valley --scene=night \
-              --no-ablate --seconds=5 --gate 2>&1 | tee bench.log
+              --no-ablate --seconds=5 --gate 2>&1 | tee bench.log || code=$?
+          { grep -m1 "model name" /proc/cpuinfo; grep "gate probes:" bench.log; } | tee -a "$GITHUB_STEP_SUMMARY" || true
           grep "gate:" bench.log | tee -a "$GITHUB_STEP_SUMMARY"   # (no gate line: the bench never got there, red)
+          mkdir -p reading && grep "gate" bench.log > reading/gate.txt
+          # Over on this runner is the gate job's to judge, with the other runner's; any other failure is red here.
+          if [ "$code" -ne 0 ] && ! grep -q "gate:.* OVER" bench.log; then exit "$code"; fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: saloon-gate-${{ matrix.sample }}
+          path: reading
+
+  # The gate's answer: each row's least over its runners against FrameBudget.saloon_night_gate (#2228).
+  saloon_b_people_gate:
+    needs: saloon_b_people
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: saloon-gate-*
+          path: readings
+
+      - name: The least of the runners under the gate
+        run: python3 tools/gate_verdict.py readings --summary="$GITHUB_STEP_SUMMARY"
 
   # A red night says so where Sean looks (#863: the soak was red two weeks and blocked nothing):
   # an issue labelled `nightly red`, or a comment on the one still open.
   red:
-    needs: [soak, continuity, smoke, shuffled, saloon_b, saloon_b_people]
+    needs: [soak, continuity, smoke, shuffled, saloon_b, saloon_b_people, saloon_b_people_gate]
     # (main's nights only, #2206: a gate tried on a branch by hand, `legs`, isn't a red main and opens no issue)
     if: failure() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
