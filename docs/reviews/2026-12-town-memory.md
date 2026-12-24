@@ -195,10 +195,19 @@ The furniture census (`--floor`): of the far buildings' furniture, 2,833 members
 mesh of their own (52 MB), 611 dressed members stay nodes with 1,240 meshes (76 MB; 1,100 vertices
 a mesh), and 5,164 could be rows but for the `kit` meta and the per-member `damaged` connection.
 
+**Third piece: a merge that comes in stale** (the second bug the review confirms,
+`Structure._batch_done`). Read in the source it isn't a wrong mesh that stays: a batch is merged
+by one job at a time and a batch changed meanwhile is merged again. What went wrong is the board
+between the two: a board unbatched before the first job is hidden till "its batch is drawn
+without it", the first job's mesh is exactly that, but the board was only shown if the batch
+hadn't changed since; a second shot into the same batch left the first board drawn by nothing
+till the second merge came in. Now a member is shown or hidden by whether the applied mesh draws
+it (`_show_rebuilt(key, drawn)`). `tests/test_member_memory.gd`
+(`test_a_second_shot_while_the_first_merge_is_out_leaves_no_board_undrawn`) fails on the old code.
+
 What's left, in the master chat's order: one board out of a batch without waking its neighbours;
 member and batch wakes counted in the tests; `MemberRows.can_sleep` refusing a fire slot and a
-per-member connection (one damage signal a structure, with the member's id); `_batch_done`
-applying a result when the batch was built again meanwhile (a direct `_build_batch` doesn't bump
-`_batch_gen`); `FireSystem._rebuild_grid` reading rows, not `get_members()`; then the furniture
-above, live members toward 11 to 13 KB, the load's analyses, the light, the allocator.
+per-member connection (one damage signal a structure, with the member's id);
+`FireSystem._rebuild_grid` reading rows, not `get_members()`; then the furniture above, live
+members toward 11 to 13 KB, the load's analyses, the light, the allocator.
 
