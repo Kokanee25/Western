@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-24T07:06:22+00:00",
+ "month_spend_before": 30.56225508537773,
+ "month_cap": 44.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "526",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/51523633828",
+ "branch": "claude/art-light-fable",
+ "request": "requests/render/light-saloon-gh.txt",
+ "sha": "6bba7f98651fe69a338327c0939ff21db14f7e04",
+ "published": "2026-12-24T07:06:25+00:00"
+}
