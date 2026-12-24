@@ -1,0 +1,1591 @@
+ instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5104)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5122)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5122)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: The vectors must not be zero.
+   at: Quaternion (./core/math/quaternion.h:140)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:5122)
+       [1] _reach_step (res://src/bodies/human_body.gd:5068)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+       [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+       [5] _physics_step (res://src/bodies/human_body.gd:2402)
+       [6] _tick (res://src/bodies/human_body.gd:2373)
+       [7] people_tick (res://src/bodies/human_body.gd:2364)
+       [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5125)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5125)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: The vectors must not be zero.
+   at: Quaternion (./core/math/quaternion.h:140)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:5125)
+       [1] _reach_step (res://src/bodies/human_body.gd:5068)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+       [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+       [5] _physics_step (res://src/bodies/human_body.gd:2402)
+       [6] _tick (res://src/bodies/human_body.gd:2373)
+       [7] people_tick (res://src/bodies/human_body.gd:2364)
+       [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5104)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5122)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5122)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: The vectors must not be zero.
+   at: Quaternion (./core/math/quaternion.h:140)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:5122)
+       [1] _reach_step (res://src/bodies/human_body.gd:5068)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+       [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+       [5] _physics_step (res://src/bodies/human_body.gd:2402)
+       [6] _tick (res://src/bodies/human_body.gd:2373)
+       [7] people_tick (res://src/bodies/human_body.gd:2364)
+       [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5125)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5125)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: The vectors must not be zero.
+   at: Quaternion (./core/math/quaternion.h:140)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:5125)
+       [1] _reach_step (res://src/bodies/human_body.gd:5068)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+       [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+       [5] _physics_step (res://src/bodies/human_body.gd:2402)
+       [6] _tick (res://src/bodies/human_body.gd:2373)
+       [7] people_tick (res://src/bodies/human_body.gd:2364)
+       [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5104)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5122)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5122)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: The vectors must not be zero.
+   at: Quaternion (./core/math/quaternion.h:140)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:5122)
+       [1] _reach_step (res://src/bodies/human_body.gd:5068)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+       [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+       [5] _physics_step (res://src/bodies/human_body.gd:2402)
+       [6] _tick (res://src/bodies/human_body.gd:2373)
+       [7] people_tick (res://src/bodies/human_body.gd:2364)
+       [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5125)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5125)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: The vectors must not be zero.
+   at: Quaternion (./core/math/quaternion.h:140)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:5125)
+       [1] _reach_step (res://src/bodies/human_body.gd:5068)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+       [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+       [5] _physics_step (res://src/bodies/human_body.gd:2402)
+       [6] _tick (res://src/bodies/human_body.gd:2373)
+       [7] people_tick (res://src/bodies/human_body.gd:2364)
+       [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5104)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5122)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5122)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: The vectors must not be zero.
+   at: Quaternion (./core/math/quaternion.h:140)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:5122)
+       [1] _reach_step (res://src/bodies/human_body.gd:5068)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+       [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+       [5] _physics_step (res://src/bodies/human_body.gd:2402)
+       [6] _tick (res://src/bodies/human_body.gd:2373)
+       [7] people_tick (res://src/bodies/human_body.gd:2364)
+       [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5125)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5125)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: The vectors must not be zero.
+   at: Quaternion (./core/math/quaternion.h:140)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:5125)
+       [1] _reach_step (res://src/bodies/human_body.gd:5068)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+       [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+       [5] _physics_step (res://src/bodies/human_body.gd:2402)
+       [6] _tick (res://src/bodies/human_body.gd:2373)
+       [7] people_tick (res://src/bodies/human_body.gd:2364)
+       [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Basis [X: (nan, nan, nan), Y: (nan, nan, nan), Z: (nan, nan, nan)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:717)
+   GDScript backtrace (most recent call first):
+       [0] _teleport (res://src/bodies/parts_sync.gd:164)
+       [1] place (res://src/bodies/parts_sync.gd:106)
+       [2] step (res://src/bodies/parts_sync.gd:94)
+       [3] _physics_step (res://src/bodies/human_body.gd:2426)
+       [4] _tick (res://src/bodies/human_body.gd:2373)
+       [5] people_tick (res://src/bodies/human_body.gd:2364)
+       [6] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: Failed to correctly scale body 'Part:<AnimatableBody3D#3975663357541>'. A scale of (nan, nan, nan) is not supported by Jolt Physics for this shape/body. The scale will instead be treated as (0.000001, 0.000001, 0.000001).
+   at: _try_build_shape (modules/jolt_physics/objects/jolt_shaped_object_3d.cpp:71)
+   GDScript backtrace (most recent call first):
+       [0] _teleport (res://src/bodies/parts_sync.gd:165)
+       [1] place (res://src/bodies/parts_sync.gd:106)
+       [2] step (res://src/bodies/parts_sync.gd:94)
+       [3] _physics_step (res://src/bodies/human_body.gd:2426)
+       [4] _tick (res://src/bodies/human_body.gd:2373)
+       [5] people_tick (res://src/bodies/human_body.gd:2364)
+       [6] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _skel_rig_native (res://src/bodies/human_body.gd:1839)
+         [1] _update_skeleton (res://src/bodies/human_body.gd:1588)
+         [2] _tick (res://src/bodies/human_body.gd:2378)
+         [3] people_tick (res://src/bodies/human_body.gd:2364)
+         [4] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _skel_rig_native (res://src/bodies/human_body.gd:1839)
+         [1] _update_skeleton (res://src/bodies/human_body.gd:1588)
+         [2] _tick (res://src/bodies/human_body.gd:2378)
+         [3] people_tick (res://src/bodies/human_body.gd:2364)
+         [4] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _skel_rig_native (res://src/bodies/human_body.gd:1839)
+         [1] _update_skeleton (res://src/bodies/human_body.gd:1588)
+         [2] _tick (res://src/bodies/human_body.gd:2378)
+         [3] people_tick (res://src/bodies/human_body.gd:2364)
+         [4] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: Basis [X: (0.0, 0.0, 0.0), Y: (0.0, 0.0, 0.0), Z: (0.0, 0.0, 0.0)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:717)
+   GDScript backtrace (most recent call first):
+       [0] _skel_rig_native (res://src/bodies/human_body.gd:1839)
+       [1] _update_skeleton (res://src/bodies/human_body.gd:1588)
+       [2] _tick (res://src/bodies/human_body.gd:2378)
+       [3] people_tick (res://src/bodies/human_body.gd:2364)
+       [4] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _update_skeleton (res://src/bodies/human_body.gd:1613)
+         [1] _tick (res://src/bodies/human_body.gd:2378)
+         [2] people_tick (res://src/bodies/human_body.gd:2364)
+         [3] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _update_skeleton (res://src/bodies/human_body.gd:1613)
+         [1] _tick (res://src/bodies/human_body.gd:2378)
+         [2] people_tick (res://src/bodies/human_body.gd:2364)
+         [3] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _update_skeleton (res://src/bodies/human_body.gd:1613)
+         [1] _tick (res://src/bodies/human_body.gd:2378)
+         [2] people_tick (res://src/bodies/human_body.gd:2364)
+         [3] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: Basis [X: (0.0, 0.0, 0.0), Y: (0.0, 0.0, 0.0), Z: (0.0, 0.0, 0.0)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:717)
+   GDScript backtrace (most recent call first):
+       [0] _update_skeleton (res://src/bodies/human_body.gd:1613)
+       [1] _tick (res://src/bodies/human_body.gd:2378)
+       [2] people_tick (res://src/bodies/human_body.gd:2364)
+       [3] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _skel_rig_native (res://src/bodies/human_body.gd:1839)
+         [1] _update_skeleton (res://src/bodies/human_body.gd:1588)
+         [2] _tick (res://src/bodies/human_body.gd:2378)
+         [3] people_tick (res://src/bodies/human_body.gd:2364)
+         [4] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _skel_rig_native (res://src/bodies/human_body.gd:1839)
+         [1] _update_skeleton (res://src/bodies/human_body.gd:1588)
+         [2] _tick (res://src/bodies/human_body.gd:2378)
+         [3] people_tick (res://src/bodies/human_body.gd:2364)
+         [4] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _skel_rig_native (res://src/bodies/human_body.gd:1839)
+         [1] _update_skeleton (res://src/bodies/human_body.gd:1588)
+         [2] _tick (res://src/bodies/human_body.gd:2378)
+         [3] people_tick (res://src/bodies/human_body.gd:2364)
+         [4] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: Basis [X: (0.0, 0.0, 0.0), Y: (0.0, 0.0, 0.0), Z: (0.0, 0.0, 0.0)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:717)
+   GDScript backtrace (most recent call first):
+       [0] _skel_rig_native (res://src/bodies/human_body.gd:1839)
+       [1] _update_skeleton (res://src/bodies/human_body.gd:1588)
+       [2] _tick (res://src/bodies/human_body.gd:2378)
+       [3] people_tick (res://src/bodies/human_body.gd:2364)
+       [4] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _update_skeleton (res://src/bodies/human_body.gd:1613)
+         [1] _tick (res://src/bodies/human_body.gd:2378)
+         [2] people_tick (res://src/bodies/human_body.gd:2364)
+         [3] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _update_skeleton (res://src/bodies/human_body.gd:1613)
+         [1] _tick (res://src/bodies/human_body.gd:2378)
+         [2] people_tick (res://src/bodies/human_body.gd:2364)
+         [3] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _update_skeleton (res://src/bodies/human_body.gd:1613)
+         [1] _tick (res://src/bodies/human_body.gd:2378)
+         [2] people_tick (res://src/bodies/human_body.gd:2364)
+         [3] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: Basis [X: (0.0, 0.0, 0.0), Y: (0.0, 0.0, 0.0), Z: (0.0, 0.0, 0.0)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:717)
+   GDScript backtrace (most recent call first):
+       [0] _update_skeleton (res://src/bodies/human_body.gd:1613)
+       [1] _tick (res://src/bodies/human_body.gd:2378)
+       [2] people_tick (res://src/bodies/human_body.gd:2364)
+       [3] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5104)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5122)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5122)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: The vectors must not be zero.
+   at: Quaternion (./core/math/quaternion.h:140)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:5122)
+       [1] _reach_step (res://src/bodies/human_body.gd:5068)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+       [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+       [5] _physics_step (res://src/bodies/human_body.gd:2402)
+       [6] _tick (res://src/bodies/human_body.gd:2373)
+       [7] people_tick (res://src/bodies/human_body.gd:2364)
+       [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5125)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5125)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: The vectors must not be zero.
+   at: Quaternion (./core/math/quaternion.h:140)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:5125)
+       [1] _reach_step (res://src/bodies/human_body.gd:5068)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+       [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+       [5] _physics_step (res://src/bodies/human_body.gd:2402)
+       [6] _tick (res://src/bodies/human_body.gd:2373)
+       [7] people_tick (res://src/bodies/human_body.gd:2364)
+       [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5104)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5122)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5122)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: The vectors must not be zero.
+   at: Quaternion (./core/math/quaternion.h:140)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:5122)
+       [1] _reach_step (res://src/bodies/human_body.gd:5068)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+       [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+       [5] _physics_step (res://src/bodies/human_body.gd:2402)
+       [6] _tick (res://src/bodies/human_body.gd:2373)
+       [7] people_tick (res://src/bodies/human_body.gd:2364)
+       [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5125)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5125)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: The vectors must not be zero.
+   at: Quaternion (./core/math/quaternion.h:140)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:5125)
+       [1] _reach_step (res://src/bodies/human_body.gd:5068)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+       [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+       [5] _physics_step (res://src/bodies/human_body.gd:2402)
+       [6] _tick (res://src/bodies/human_body.gd:2373)
+       [7] people_tick (res://src/bodies/human_body.gd:2364)
+       [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5104)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5122)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5122)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: The vectors must not be zero.
+   at: Quaternion (./core/math/quaternion.h:140)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:5122)
+       [1] _reach_step (res://src/bodies/human_body.gd:5068)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+       [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+       [5] _physics_step (res://src/bodies/human_body.gd:2402)
+       [6] _tick (res://src/bodies/human_body.gd:2373)
+       [7] people_tick (res://src/bodies/human_body.gd:2364)
+       [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5125)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5125)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: The vectors must not be zero.
+   at: Quaternion (./core/math/quaternion.h:140)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:5125)
+       [1] _reach_step (res://src/bodies/human_body.gd:5068)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+       [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+       [5] _physics_step (res://src/bodies/human_body.gd:2402)
+       [6] _tick (res://src/bodies/human_body.gd:2373)
+       [7] people_tick (res://src/bodies/human_body.gd:2364)
+       [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5104)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5122)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5122)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: The vectors must not be zero.
+   at: Quaternion (./core/math/quaternion.h:140)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:5122)
+       [1] _reach_step (res://src/bodies/human_body.gd:5068)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+       [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+       [5] _physics_step (res://src/bodies/human_body.gd:2402)
+       [6] _tick (res://src/bodies/human_body.gd:2373)
+       [7] people_tick (res://src/bodies/human_body.gd:2364)
+       [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5125)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5125)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: The vectors must not be zero.
+   at: Quaternion (./core/math/quaternion.h:140)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:5125)
+       [1] _reach_step (res://src/bodies/human_body.gd:5068)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+       [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+       [5] _physics_step (res://src/bodies/human_body.gd:2402)
+       [6] _tick (res://src/bodies/human_body.gd:2373)
+       [7] people_tick (res://src/bodies/human_body.gd:2364)
+       [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5104)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5122)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5122)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: The vectors must not be zero.
+   at: Quaternion (./core/math/quaternion.h:140)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:5122)
+       [1] _reach_step (res://src/bodies/human_body.gd:5068)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+       [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+       [5] _physics_step (res://src/bodies/human_body.gd:2402)
+       [6] _tick (res://src/bodies/human_body.gd:2373)
+       [7] people_tick (res://src/bodies/human_body.gd:2364)
+       [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5125)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5125)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: The vectors must not be zero.
+   at: Quaternion (./core/math/quaternion.h:140)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:5125)
+       [1] _reach_step (res://src/bodies/human_body.gd:5068)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+       [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+       [5] _physics_step (res://src/bodies/human_body.gd:2402)
+       [6] _tick (res://src/bodies/human_body.gd:2373)
+       [7] people_tick (res://src/bodies/human_body.gd:2364)
+       [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5104)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5122)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5122)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: The vectors must not be zero.
+   at: Quaternion (./core/math/quaternion.h:140)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:5122)
+       [1] _reach_step (res://src/bodies/human_body.gd:5068)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+       [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+       [5] _physics_step (res://src/bodies/human_body.gd:2402)
+       [6] _tick (res://src/bodies/human_body.gd:2373)
+       [7] people_tick (res://src/bodies/human_body.gd:2364)
+       [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5125)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5125)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: The vectors must not be zero.
+   at: Quaternion (./core/math/quaternion.h:140)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:5125)
+       [1] _reach_step (res://src/bodies/human_body.gd:5068)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+       [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+       [5] _physics_step (res://src/bodies/human_body.gd:2402)
+       [6] _tick (res://src/bodies/human_body.gd:2373)
+       [7] people_tick (res://src/bodies/human_body.gd:2364)
+       [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5104)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5122)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5122)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: The vectors must not be zero.
+   at: Quaternion (./core/math/quaternion.h:140)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:5122)
+       [1] _reach_step (res://src/bodies/human_body.gd:5068)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+       [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+       [5] _physics_step (res://src/bodies/human_body.gd:2402)
+       [6] _tick (res://src/bodies/human_body.gd:2373)
+       [7] people_tick (res://src/bodies/human_body.gd:2364)
+       [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5125)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5125)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: The vectors must not be zero.
+   at: Quaternion (./core/math/quaternion.h:140)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:5125)
+       [1] _reach_step (res://src/bodies/human_body.gd:5068)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+       [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+       [5] _physics_step (res://src/bodies/human_body.gd:2402)
+       [6] _tick (res://src/bodies/human_body.gd:2373)
+       [7] people_tick (res://src/bodies/human_body.gd:2364)
+       [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5104)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5122)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5122)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: The vectors must not be zero.
+   at: Quaternion (./core/math/quaternion.h:140)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:5122)
+       [1] _reach_step (res://src/bodies/human_body.gd:5068)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+       [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+       [5] _physics_step (res://src/bodies/human_body.gd:2402)
+       [6] _tick (res://src/bodies/human_body.gd:2373)
+       [7] people_tick (res://src/bodies/human_body.gd:2364)
+       [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5125)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _arm_to (res://src/bodies/human_body.gd:5125)
+         [1] _reach_step (res://src/bodies/human_body.gd:5068)
+         [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+         [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+         [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+         [5] _physics_step (res://src/bodies/human_body.gd:2402)
+         [6] _tick (res://src/bodies/human_body.gd:2373)
+         [7] people_tick (res://src/bodies/human_body.gd:2364)
+         [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: The vectors must not be zero.
+   at: Quaternion (./core/math/quaternion.h:140)
+   GDScript backtrace (most recent call first):
+       [0] _arm_to (res://src/bodies/human_body.gd:5125)
+       [1] _reach_step (res://src/bodies/human_body.gd:5068)
+       [2] _pose_writes_after (res://src/bodies/human_body.gd:3575)
+       [3] _pose_writes (res://src/bodies/human_body.gd:3470)
+       [4] _apply_pose (res://src/bodies/human_body.gd:3280)
+       [5] _physics_step (res://src/bodies/human_body.gd:2402)
+       [6] _tick (res://src/bodies/human_body.gd:2373)
+       [7] people_tick (res://src/bodies/human_body.gd:2364)
+       [8] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+ERROR: Condition "!v.is_finite()" is true.
+   at: instance_set_transform (servers/rendering/renderer_scene_cull.cpp:1000)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _skel_rig_native (res://src/bodies/human_body.gd:1839)
+         [1] _update_skeleton (res://src/bodies/human_body.gd:1588)
+         [2] _tick (res://src/bodies/human_body.gd:2378)
+         [3] people_tick (res://src/bodies/human_body.gd:2364)
+         [4] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _skel_rig_native (res://src/bodies/human_body.gd:1839)
+         [1] _update_skeleton (res://src/bodies/human_body.gd:1588)
+         [2] _tick (res://src/bodies/human_body.gd:2378)
+         [3] people_tick (res://src/bodies/human_body.gd:2364)
+         [4] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _skel_rig_native (res://src/bodies/human_body.gd:1839)
+         [1] _update_skeleton (res://src/bodies/human_body.gd:1588)
+         [2] _tick (res://src/bodies/human_body.gd:2378)
+         [3] people_tick (res://src/bodies/human_body.gd:2364)
+         [4] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: Basis [X: (0.0, 0.0, 0.0), Y: (0.0, 0.0, 0.0), Z: (0.0, 0.0, 0.0)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:717)
+   GDScript backtrace (most recent call first):
+       [0] _skel_rig_native (res://src/bodies/human_body.gd:1839)
+       [1] _update_skeleton (res://src/bodies/human_body.gd:1588)
+       [2] _tick (res://src/bodies/human_body.gd:2378)
+       [3] people_tick (res://src/bodies/human_body.gd:2364)
+       [4] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _update_skeleton (res://src/bodies/human_body.gd:1613)
+         [1] _tick (res://src/bodies/human_body.gd:2378)
+         [2] people_tick (res://src/bodies/human_body.gd:2364)
+         [3] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _update_skeleton (res://src/bodies/human_body.gd:1613)
+         [1] _tick (res://src/bodies/human_body.gd:2378)
+         [2] people_tick (res://src/bodies/human_body.gd:2364)
+         [3] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: Vector3 cannot be normalized, the elements must be finite. Making (0, 0, 0) as a fallback.
+     at: normalize (./core/math/vector3.h:551)
+     GDScript backtrace (most recent call first):
+         [0] _update_skeleton (res://src/bodies/human_body.gd:1613)
+         [1] _tick (res://src/bodies/human_body.gd:2378)
+         [2] people_tick (res://src/bodies/human_body.gd:2364)
+         [3] _physics_process (res://src/people/people_tick.gd:131)
+ERROR: Basis [X: (0.0, 0.0, 0.0), Y: (0.0, 0.0, 0.0), Z: (0.0, 0.0, 0.0)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:717)
+   GDScript backtrace (most recent call first):
+       [0] _update_skeleton (res://src/bodies/human_body.gd:1613)
+       [1] _tick (res://src/bodies/human_body.gd:2378)
+       [2] people_tick (res://src/bodies/human_body.gd:2364)
+       [3] _physics_process (res://src/people/people_tick.gd:131)
+WARNING: 7 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:8900)
+WARNING: 195 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

@@ -1,0 +1,159 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.3.280 - Forward+ - Using Device #0: NVIDIA - NVIDIA RTX A4000
+
+ValleyRegion: hotel (54, -18), 30 m: only what's within it is built
+ValleyRegion: the railway left out (29441 points asked)
+ValleyFolk: 34 men in the region, 5 left out (smith, preacher, baron, foreman, invite_man)
+[real look] on
+[real sky] on
+RESULT 125s loaded hotel: 15697 members, NVIDIA RTX A4000, { "video_mb": 2708, "texture_mb": 2207, "static_mb": 1371 }
+RESULT 132s fills 6h: [{ "probe": "InteriorAmbient", "now": 0.1764, "night": 0.0429, "day": 0.1764, "lamp_flux": 48.0, "window_flux": 508.1, "rho": 0.267, "area": 1406.5, "enclosure": 0.862 }]; openings lit: ["window front 2.32", "window front 2.32", "window front 2.32", "door front 1.70", "window front 2.32", "window front 2.32", "window front 2.32", "door front 1.23", "window front 1.64", "window front 1.64", "window front 1.64", "window front 1.64", "window front 1.64", "window front 1.64", "window back 1.77", "window back 1.64", "window back 1.64", "window back 1.64", "window back 2.05", "window right 1.64", "window right 1.64", "window right 1.22", "window back 1.64", "window back 1.64", "window back 1.64", "window back 1.22", "window back 1.37", "window back 1.64", "window back 1.64", "window left 1.64", "window left 1.64", "window left 1.64", "window left 1.64", "window right 2.13", "window right 2.19", "window right 1.64", "window right 1.64", "window right 1.64", "window left 2.32", "window left 2.19", "window left 2.19", "window left 2.19", "window left 1.64", "window left 1.64", "window left 1.64"]
+saved kitchen_from_yard_corner_6h (mean 0.1226)
+RESULT 134s kitchen_from_yard_corner_6h { "p5": 8.6, "p50": 29.7, "dark": 0.04, "clipped": 0.0, "pool_over_median": 10.3, "cpu_ms": 5.02, "draws": 3659, "shadowed_here": 44, "shadowed_elsewhere": 0 }
+saved kitchen_from_pantry_door_6h (mean 0.0830)
+RESULT 137s kitchen_from_pantry_door_6h { "p5": 5.3, "p50": 18.1, "dark": 0.209, "clipped": 0.0, "pool_over_median": 25.7, "cpu_ms": 2.07, "draws": 425, "shadowed_here": 44, "shadowed_elsewhere": 0 }
+RESULT 141s fills 8h: [{ "probe": "InteriorAmbient", "now": 0.4034, "night": 0.0429, "day": 0.4034, "lamp_flux": 48.0, "window_flux": 508.1, "rho": 0.267, "area": 1406.5, "enclosure": 0.862 }]; openings lit: ["window front 5.76", "window front 5.76", "window front 5.76", "door front 4.22", "window front 5.76", "window front 5.76", "window front 5.76", "door front 3.04", "window front 4.07", "window front 4.07", "window front 4.07", "window front 4.07", "window front 4.07", "window front 4.07", "window back 4.40", "window back 4.07", "window back 4.07", "window back 4.07", "window back 5.08", "window right 4.07", "window right 4.07", "window right 3.03", "window back 4.07", "window back 4.07", "window back 4.07", "window back 3.03", "window back 3.39", "window back 4.07", "window back 4.07", "window left 4.07", "window left 4.07", "window left 4.07", "window left 4.07", "window right 5.28", "window right 5.44", "window right 4.07", "window right 4.07", "window right 4.07", "window left 5.76", "window left 5.44", "window left 5.44", "window left 5.44", "window left 4.07", "window left 4.07", "window left 4.07"]
+saved dining_from_window_8h (mean 0.1709)
+RESULT 146s dining_from_window_8h { "p5": 10.2, "p50": 30.6, "dark": 0.015, "clipped": 0.0, "pool_over_median": 8.5, "cpu_ms": 13.42, "draws": 5789, "shadowed_here": 44, "shadowed_elsewhere": 14 }
+saved dining_from_hall_door_8h (mean 0.0817)
+RESULT 148s dining_from_hall_door_8h { "p5": 3.4, "p50": 10.6, "dark": 0.38, "clipped": 0.0, "pool_over_median": 59.9, "cpu_ms": 3.88, "draws": 1436, "shadowed_here": 44, "shadowed_elsewhere": 0 }
+RESULT 153s fills 9h: [{ "probe": "InteriorAmbient", "now": 0.3937, "night": 0.0427, "day": 0.3941, "lamp_flux": 48.0, "window_flux": 515.3, "rho": 0.267, "area": 1406.5, "enclosure": 0.857 }]; openings lit: ["window front 5.90", "window front 5.90", "window front 5.90", "door front 7.23", "window front 5.90", "window front 5.90", "window front 5.90", "door front 3.12", "window front 4.17", "window front 4.17", "window front 4.17", "window front 4.17", "window front 4.17", "window front 4.17", "window back 4.51", "window back 4.17", "window back 4.17", "window back 4.17", "window back 5.20", "window right 4.17", "window right 4.17", "window right 3.11", "window back 4.17", "window back 4.17", "window back 4.17", "window back 3.11", "window back 3.47", "window back 4.17", "window back 4.17", "window left 4.17", "window left 4.17", "window left 4.17", "window left 4.17", "window right 5.41", "window right 5.57", "window right 4.17", "window right 4.17", "window right 4.17", "window left 5.90", "window left 5.57", "window left 5.57", "window left 5.57", "window left 4.17", "window left 4.17", "window left 4.17"]
+saved hall_east_9h (mean 0.1843)
+RESULT 159s hall_east_9h { "p5": 7.8, "p50": 39.5, "dark": 0.055, "clipped": 0.0, "pool_over_median": 4.6, "cpu_ms": 16.23, "draws": 6692, "shadowed_here": 44, "shadowed_elsewhere": 0 }
+saved parlour_from_front_9h (mean 0.1867)
+RESULT 164s parlour_from_front_9h { "p5": 10.6, "p50": 39.4, "dark": 0.019, "clipped": 0.0, "pool_over_median": 4.9, "cpu_ms": 16.42, "draws": 8491, "shadowed_here": 44, "shadowed_elsewhere": 14 }
+saved parlour_from_lobby_wall_9h (mean 0.1532)
+RESULT 167s parlour_from_lobby_wall_9h { "p5": 3.4, "p50": 21.3, "dark": 0.217, "clipped": 0.0, "pool_over_median": 20.0, "cpu_ms": 5.49, "draws": 2662, "shadowed_here": 44, "shadowed_elsewhere": 0 }
+RESULT 172s fills 10h: [{ "probe": "InteriorAmbient", "now": 0.3909, "night": 0.0429, "day": 0.3909, "lamp_flux": 48.0, "window_flux": 508.1, "rho": 0.267, "area": 1406.5, "enclosure": 0.862 }]; openings lit: ["window front 5.90", "window front 5.90", "window front 5.90", "door front 4.32", "window front 5.90", "window front 5.90", "window front 5.90", "door front 3.12", "window front 4.17", "window front 4.17", "window front 4.17", "window front 4.17", "window front 4.17", "window front 4.17", "window back 4.51", "window back 4.17", "window back 4.17", "window back 4.17", "window back 5.20", "window right 4.17", "window right 4.17", "window right 3.11", "window back 4.17", "window back 4.17", "window back 4.17", "window back 3.11", "window back 3.47", "window back 4.17", "window back 4.17", "window left 4.17", "window left 4.17", "window left 4.17", "window left 4.17", "window right 5.41", "window right 5.57", "window right 4.17", "window right 4.17", "window right 4.17", "window left 5.90", "window left 5.57", "window left 5.57", "window left 5.57", "window left 4.17", "window left 4.17", "window left 4.17"]
+saved lobby_from_corner_10h (mean 0.1145)
+RESULT 177s lobby_from_corner_10h { "p5": 5.8, "p50": 21.9, "dark": 0.136, "clipped": 0.0, "pool_over_median": 13.3, "cpu_ms": 16.13, "draws": 7743, "shadowed_here": 44, "shadowed_elsewhere": 0 }
+saved lobby_to_door_10h (mean 0.0501)
+RESULT 182s lobby_to_door_10h { "p5": 3.5, "p50": 9.0, "dark": 0.443, "clipped": 0.0, "pool_over_median": 81.8, "cpu_ms": 13.08, "draws": 6391, "shadowed_here": 44, "shadowed_elsewhere": 0 }
+RESULT 188s fills 12h: [{ "probe": "InteriorAmbient", "now": 0.3937, "night": 0.0427, "day": 0.3941, "lamp_flux": 48.0, "window_flux": 515.3, "rho": 0.267, "area": 1406.5, "enclosure": 0.857 }]; openings lit: ["window front 5.90", "window front 5.90", "window front 5.90", "door front 7.23", "window front 5.90", "window front 5.90", "window front 5.90", "door front 3.12", "window front 4.17", "window front 4.17", "window front 4.17", "window front 4.17", "window front 4.17", "window front 4.17", "window back 4.51", "window back 4.17", "window back 4.17", "window back 4.17", "window back 5.20", "window right 4.17", "window right 4.17", "window right 3.11", "window back 4.17", "window back 4.17", "window back 4.17", "window back 3.11", "window back 3.47", "window back 4.17", "window back 4.17", "window left 4.17", "window left 4.17", "window left 4.17", "window left 4.17", "window right 5.41", "window right 5.57", "window right 4.17", "window right 4.17", "window right 4.17", "window left 5.90", "window left 5.57", "window left 5.57", "window left 5.57", "window left 4.17", "window left 4.17", "window left 4.17"]
+saved beer_cellar_from_lamp_12h (mean 0.0139)
+RESULT 192s beer_cellar_from_lamp_12h { "p5": 3.2, "p50": 5.7, "dark": 0.632, "clipped": 0.0, "pool_over_median": 50.5, "cpu_ms": 10.12, "draws": 4212, "shadowed_here": 44, "shadowed_elsewhere": 0 }
+saved beer_cellar_from_bulkhead_12h (mean 0.0086)
+RESULT 196s beer_cellar_from_bulkhead_12h { "p5": 3.2, "p50": 5.0, "dark": 0.712, "clipped": 0.0, "pool_over_median": 71.6, "cpu_ms": 15.92, "draws": 7356, "shadowed_here": 44, "shadowed_elsewhere": 0 }
+saved kitchen_from_yard_corner_12h (mean 0.1930)
+RESULT 202s kitchen_from_yard_corner_12h { "p5": 9.4, "p50": 44.1, "dark": 0.03, "clipped": 0.0, "pool_over_median": 4.5, "cpu_ms": 16.14, "draws": 8693, "shadowed_here": 44, "shadowed_elsewhere": 0 }
+saved kitchen_from_pantry_door_12h (mean 0.1140)
+RESULT 204s kitchen_from_pantry_door_12h { "p5": 5.9, "p50": 20.6, "dark": 0.16, "clipped": 0.0, "pool_over_median": 20.3, "cpu_ms": 3.4, "draws": 1174, "shadowed_here": 44, "shadowed_elsewhere": 0 }
+saved grand_hall_from_back_12h (mean 0.0305)
+RESULT 209s grand_hall_from_back_12h { "p5": 3.4, "p50": 8.9, "dark": 0.442, "clipped": 0.0, "pool_over_median": 38.3, "cpu_ms": 15.82, "draws": 8067, "shadowed_here": 44, "shadowed_elsewhere": 0 }
+saved grand_hall_to_stair_12h (mean 0.0930)
+RESULT 213s grand_hall_to_stair_12h { "p5": 3.2, "p50": 6.9, "dark": 0.524, "clipped": 0.0, "pool_over_median": 123.9, "cpu_ms": 7.54, "draws": 2545, "shadowed_here": 44, "shadowed_elsewhere": 0 }
+RESULT 218s fills 15h: [{ "probe": "InteriorAmbient", "now": 0.3909, "night": 0.0429, "day": 0.3909, "lamp_flux": 48.0, "window_flux": 508.1, "rho": 0.267, "area": 1406.5, "enclosure": 0.862 }]; openings lit: ["window front 5.90", "window front 5.90", "window front 5.90", "door front 4.32", "window front 5.90", "window front 5.90", "window front 5.90", "door front 3.12", "window front 4.17", "window front 4.17", "window front 4.17", "window front 4.17", "window front 4.17", "window front 4.17", "window back 4.51", "window back 4.17", "window back 4.17", "window back 4.17", "window back 5.20", "window right 4.17", "window right 4.17", "window right 3.11", "window back 4.17", "window back 4.17", "window back 4.17", "window back 3.11", "window back 3.47", "window back 4.17", "window back 4.17", "window left 4.17", "window left 4.17", "window left 4.17", "window left 4.17", "window right 5.41", "window right 5.57", "window right 4.17", "window right 4.17", "window right 4.17", "window left 5.90", "window left 5.57", "window left 5.57", "window left 5.57", "window left 4.17", "window left 4.17", "window left 4.17"]
+saved room_4_to_window_15h (mean 0.0874)
+RESULT 222s room_4_to_window_15h { "p5": 7.6, "p50": 21.0, "dark": 0.056, "clipped": 0.0, "pool_over_median": 16.5, "cpu_ms": 7.16, "draws": 2953, "shadowed_here": 44, "shadowed_elsewhere": 0 }
+saved suite_parlour_from_doors_15h (mean 0.0427)
+RESULT 227s suite_parlour_from_doors_15h { "p5": 3.6, "p50": 10.2, "dark": 0.385, "clipped": 0.0, "pool_over_median": 48.0, "cpu_ms": 15.43, "draws": 6410, "shadowed_here": 44, "shadowed_elsewhere": 0 }
+saved room_4_from_window_15h (mean 0.1075)
+RESULT 232s room_4_from_window_15h { "p5": 8.3, "p50": 31.2, "dark": 0.046, "clipped": 0.0, "pool_over_median": 6.6, "cpu_ms": 13.8, "draws": 8467, "shadowed_here": 44, "shadowed_elsewhere": 0 }
+saved suite_parlour_to_doors_15h (mean 0.0350)
+RESULT 236s suite_parlour_to_doors_15h { "p5": 3.4, "p50": 10.2, "dark": 0.398, "clipped": 0.0, "pool_over_median": 47.0, "cpu_ms": 9.13, "draws": 3382, "shadowed_here": 44, "shadowed_elsewhere": 0 }
+RESULT 241s fills 16h: [{ "probe": "InteriorAmbient", "now": 0.3463, "night": 0.1058, "day": 0.3463, "lamp_flux": 140.3, "window_flux": 508.1, "rho": 0.235, "area": 1406.5, "enclosure": 0.862 }]; openings lit: ["window front 5.80", "window front 5.80", "window front 5.80", "door front 4.25", "window front 5.80", "window front 5.80", "window front 5.80", "door front 3.07", "window front 4.10", "window front 4.10", "window front 4.10", "window front 4.10", "window front 4.10", "window front 4.10", "window back 4.43", "window back 4.10", "window back 4.10", "window back 4.10", "window back 5.12", "window right 4.10", "window right 4.10", "window right 3.06", "window back 4.10", "window back 4.10", "window back 4.10", "window back 3.06", "window back 3.41", "window back 4.10", "window back 4.10", "window left 4.10", "window left 4.10", "window left 4.10", "window left 4.10", "window right 5.32", "window right 5.48", "window right 4.10", "window right 4.10", "window right 4.10", "window left 5.80", "window left 5.48", "window left 5.48", "window left 5.48", "window left 4.10", "window left 4.10", "window left 4.10"]
+saved bar_from_front_16h (mean 0.1943)
+RESULT 246s bar_from_front_16h { "p5": 9.8, "p50": 33.4, "dark": 0.032, "clipped": 0.0, "pool_over_median": 8.1, "cpu_ms": 14.15, "draws": 6967, "shadowed_here": 46, "shadowed_elsewhere": 0 }
+saved bar_from_back_16h (mean 0.0971)
+RESULT 250s bar_from_back_16h { "p5": 3.5, "p50": 14.8, "dark": 0.346, "clipped": 0.0, "pool_over_median": 38.5, "cpu_ms": 10.62, "draws": 6794, "shadowed_here": 46, "shadowed_elsewhere": 0 }
+saved room_6_from_door_16h (mean 0.1866)
+RESULT 253s room_6_from_door_16h { "p5": 8.5, "p50": 34.6, "dark": 0.045, "clipped": 0.0, "pool_over_median": 7.6, "cpu_ms": 7.4, "draws": 4629, "shadowed_here": 46, "shadowed_elsewhere": 0 }
+saved room_6_from_window_16h (mean 0.1881)
+RESULT 258s room_6_from_window_16h { "p5": 12.0, "p50": 41.1, "dark": 0.027, "clipped": 0.0, "pool_over_median": 4.6, "cpu_ms": 15.57, "draws": 8203, "shadowed_here": 46, "shadowed_elsewhere": 0 }
+RESULT 264s fills 17.5h: [{ "probe": "InteriorAmbient", "now": 0.2646, "night": 0.2352, "day": 0.2646, "lamp_flux": 307.2, "window_flux": 508.1, "rho": 0.238, "area": 1406.5, "enclosure": 0.862 }]; openings lit: ["window front 3.50", "window front 3.50", "window front 3.50", "door front 2.56", "window front 3.50", "window front 3.50", "window front 3.50", "door front 1.85", "window front 2.47", "window front 2.47", "window front 2.47", "window front 2.47", "window front 2.47", "window front 2.47", "window back 2.68", "window back 2.47", "window back 2.47", "window back 2.47", "window back 3.09", "window right 2.47", "window right 2.47", "window right 1.84", "window back 2.47", "window back 2.47", "window back 2.47", "window back 1.84", "window back 2.06", "window back 2.47", "window back 2.47", "window left 2.47", "window left 2.47", "window left 2.47", "window left 2.47", "window right 3.21", "window right 3.30", "window right 2.47", "window right 2.47", "window right 2.47", "window left 3.50", "window left 3.30", "window left 3.30", "window left 3.30", "window left 2.47", "window left 2.47", "window left 2.47"]
+saved hall_west_17.5h (mean 0.0950)
+RESULT 269s hall_west_17.5h { "p5": 6.7, "p50": 27.5, "dark": 0.097, "clipped": 0.0, "pool_over_median": 7.4, "cpu_ms": 18.3, "draws": 9330, "shadowed_here": 47, "shadowed_elsewhere": 20 }
+RESULT 276s fills 18.5h: [{ "probe": "InteriorAmbient", "now": 0.1844, "night": 0.2584, "day": 0.1801, "lamp_flux": 342.2, "window_flux": 515.3, "rho": 0.237, "area": 1406.5, "enclosure": 0.857 }]; openings lit: ["window front 1.65", "window front 1.65", "window front 1.65", "door front 2.03", "window front 1.65", "window front 1.65", "window front 1.65", "door front 0.87", "window front 1.17", "window front 1.17", "window front 1.17", "window front 1.17", "window front 1.17", "window front 1.17", "window back 1.26", "window back 1.17", "window back 1.17", "window back 1.17", "window back 1.46", "window right 1.17", "window right 1.17", "window right 0.87", "window back 1.17", "window back 1.17", "window back 1.17", "window back 0.87", "window back 0.97", "window back 1.17", "window back 1.17", "window left 1.17", "window left 1.17", "window left 1.17", "window left 1.17", "window right 1.52", "window right 1.56", "window right 1.17", "window right 1.17", "window right 1.17", "window left 1.65", "window left 1.56", "window left 1.56", "window left 1.56", "window left 1.17", "window left 1.17", "window left 1.17"]
+saved dining_from_hall_door_18.5h (mean 0.0399)
+RESULT 281s dining_from_hall_door_18.5h { "p5": 3.5, "p50": 7.7, "dark": 0.513, "clipped": 0.0, "pool_over_median": 104.6, "cpu_ms": 11.96, "draws": 6626, "shadowed_here": 48, "shadowed_elsewhere": 6 }
+saved dining_from_window_18.5h (mean 0.0436)
+RESULT 288s dining_from_window_18.5h { "p5": 4.0, "p50": 12.5, "dark": 0.253, "clipped": 0.0, "pool_over_median": 36.7, "cpu_ms": 19.15, "draws": 9694, "shadowed_here": 48, "shadowed_elsewhere": 20 }
+RESULT 295s fills 20h: [{ "probe": "InteriorAmbient", "now": 0.2847, "night": 0.2847, "day": 0.3646, "lamp_flux": 376.9, "window_flux": 508.1, "rho": 0.236, "area": 1406.5, "enclosure": 0.862 }]; openings lit: ["window front 1.27", "window front 1.27", "window front 1.27", "door front 0.93", "window front 1.27", "window front 1.27", "window front 1.27", "door front 0.67", "window front 0.90", "window front 0.90", "window front 0.90", "window front 0.90", "window front 0.90", "window front 0.90", "window back 0.97", "window back 0.90", "window back 0.90", "window back 0.90", "window back 1.12", "window right 0.90", "window right 0.90", "window right 0.67", "window back 0.90", "window back 0.90", "window back 0.90", "window back 0.67", "window back 0.75", "window back 0.90", "window back 0.90", "window left 0.90", "window left 0.90", "window left 0.90", "window left 0.90", "window right 1.17", "window right 1.20", "window right 0.90", "window right 0.90", "window right 0.90", "window left 1.27", "window left 1.20", "window left 1.20", "window left 1.20", "window left 0.90", "window left 0.90", "window left 0.90"]
+saved parlour_from_front_20h (mean 0.0156)
+RESULT 299s parlour_from_front_20h { "p5": 3.2, "p50": 4.6, "dark": 0.862, "clipped": 0.0, "pool_over_median": 132.3, "cpu_ms": 7.65, "draws": 3325, "shadowed_here": 5, "shadowed_elsewhere": 6 }
+saved parlour_from_lobby_wall_20h (mean 0.0055)
+RESULT 302s parlour_from_lobby_wall_20h { "p5": 3.3, "p50": 5.9, "dark": 0.76, "clipped": 0.0, "pool_over_median": 5.4, "cpu_ms": 5.62, "draws": 1617, "shadowed_here": 5, "shadowed_elsewhere": 6 }
+RESULT 307s fills 20.5h: [{ "probe": "InteriorAmbient", "now": 0.2834, "night": 0.2831, "day": 0.3637, "lamp_flux": 376.9, "window_flux": 515.3, "rho": 0.236, "area": 1406.5, "enclosure": 0.857 }]; openings lit: ["window front 1.27", "window front 1.27", "window front 1.27", "door front 1.56", "window front 1.27", "window front 1.27", "window front 1.27", "door front 0.67", "window front 0.90", "window front 0.90", "window front 0.90", "window front 0.90", "window front 0.90", "window front 0.90", "window back 0.97", "window back 0.90", "window back 0.90", "window back 0.90", "window back 1.12", "window right 0.90", "window right 0.90", "window right 0.67", "window back 0.90", "window back 0.90", "window back 0.90", "window back 0.67", "window back 0.75", "window back 0.90", "window back 0.90", "window left 0.90", "window left 0.90", "window left 0.90", "window left 0.90", "window right 1.16", "window right 1.20", "window right 0.90", "window right 0.90", "window right 0.90", "window left 1.27", "window left 1.20", "window left 1.20", "window left 1.20", "window left 0.90", "window left 0.90", "window left 0.90"]
+saved lobby_from_corner_20.5h (mean 0.0413)
+RESULT 312s lobby_from_corner_20.5h { "p5": 3.5, "p50": 8.4, "dark": 0.459, "clipped": 0.0, "pool_over_median": 69.3, "cpu_ms": 10.29, "draws": 3967, "shadowed_here": 5, "shadowed_elsewhere": 6 }
+saved lobby_to_door_20.5h (mean 0.0298)
+RESULT 317s lobby_to_door_20.5h { "p5": 3.3, "p50": 6.1, "dark": 0.634, "clipped": 0.0, "pool_over_median": 102.1, "cpu_ms": 9.16, "draws": 3205, "shadowed_here": 5, "shadowed_elsewhere": 6 }
+RESULT 323s fills 21h: [{ "probe": "InteriorAmbient", "now": 0.2618, "night": 0.2618, "day": 0.3412, "lamp_flux": 348.6, "window_flux": 508.1, "rho": 0.235, "area": 1406.5, "enclosure": 0.862 }]; openings lit: ["window front 1.26", "window front 1.26", "window front 1.26", "door front 0.92", "window front 1.26", "window front 1.26", "window front 1.26", "door front 0.67", "window front 0.89", "window front 0.89", "window front 0.89", "window front 0.89", "window front 0.89", "window front 0.89", "window back 0.97", "window back 0.89", "window back 0.89", "window back 0.89", "window back 1.11", "window right 0.89", "window right 0.89", "window right 0.67", "window back 0.89", "window back 0.89", "window back 0.89", "window back 0.67", "window back 0.74", "window back 0.89", "window back 0.89", "window left 0.89", "window left 0.89", "window left 0.89", "window left 0.89", "window right 1.16", "window right 1.19", "window right 0.89", "window right 0.89", "window right 0.89", "window left 1.26", "window left 1.19", "window left 1.19", "window left 1.19", "window left 0.89", "window left 0.89", "window left 0.89"]
+saved room_4_from_window_21h (mean 0.0340)
+RESULT 326s room_4_from_window_21h { "p5": 3.3, "p50": 5.4, "dark": 0.776, "clipped": 0.0, "pool_over_median": 165.7, "cpu_ms": 7.38, "draws": 3113, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved bar_from_front_21h (mean 0.0461)
+RESULT 330s bar_from_front_21h { "p5": 3.2, "p50": 5.2, "dark": 0.687, "clipped": 0.0, "pool_over_median": 180.7, "cpu_ms": 7.45, "draws": 2523, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved room_4_to_window_21h (mean 0.0075)
+RESULT 333s room_4_to_window_21h { "p5": 3.3, "p50": 4.7, "dark": 0.807, "clipped": 0.0, "pool_over_median": 13.7, "cpu_ms": 4.77, "draws": 1036, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved suite_parlour_from_doors_21h (mean 0.0358)
+RESULT 336s suite_parlour_from_doors_21h { "p5": 3.3, "p50": 5.3, "dark": 0.752, "clipped": 0.0, "pool_over_median": 173.4, "cpu_ms": 5.89, "draws": 1601, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved suite_parlour_to_doors_21h (mean 0.0051)
+RESULT 339s suite_parlour_to_doors_21h { "p5": 3.2, "p50": 4.0, "dark": 0.899, "clipped": 0.0, "pool_over_median": 12.0, "cpu_ms": 4.27, "draws": 881, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved bar_from_back_21h (mean 0.0268)
+RESULT 343s bar_from_back_21h { "p5": 3.3, "p50": 4.4, "dark": 0.713, "clipped": 0.0, "pool_over_median": 126.1, "cpu_ms": 5.45, "draws": 1605, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved grand_hall_from_back_21h (mean 0.0085)
+RESULT 346s grand_hall_from_back_21h { "p5": 3.0, "p50": 3.4, "dark": 0.834, "clipped": 0.0, "pool_over_median": 71.1, "cpu_ms": 6.76, "draws": 2138, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+saved grand_hall_to_stair_21h (mean 0.0071)
+RESULT 349s grand_hall_to_stair_21h { "p5": 3.2, "p50": 4.1, "dark": 0.882, "clipped": 0.0, "pool_over_median": 61.9, "cpu_ms": 4.55, "draws": 755, "shadowed_here": 4, "shadowed_elsewhere": 6 }
+RESULT 354s fills 22h: [{ "probe": "InteriorAmbient", "now": 0.2618, "night": 0.2618, "day": 0.3412, "lamp_flux": 348.6, "window_flux": 508.1, "rho": 0.235, "area": 1406.5, "enclosure": 0.862 }]; openings lit: ["window front 1.22", "window front 1.22", "window front 1.22", "door front 0.89", "window front 1.22", "window front 1.22", "window front 1.22", "door front 0.65", "window front 0.86", "window front 0.86", "window front 0.86", "window front 0.86", "window front 0.86", "window front 0.86", "window back 0.93", "window back 0.86", "window back 0.86", "window back 0.86", "window back 1.08", "window right 0.86", "window right 0.86", "window right 0.64", "window back 0.86", "window back 0.86", "window back 0.86", "window back 0.64", "window back 0.72", "window back 0.86", "window back 0.86", "window left 0.86", "window left 0.86", "window left 0.86", "window left 0.86", "window right 1.12", "window right 1.15", "window right 0.86", "window right 0.86", "window right 0.86", "window left 1.22", "window left 1.15", "window left 1.15", "window left 1.15", "window left 0.86", "window left 0.86", "window left 0.86"]
+saved hall_east_22h (mean 0.0317)
+RESULT 357s hall_east_22h { "p5": 3.3, "p50": 6.5, "dark": 0.624, "clipped": 0.0, "pool_over_median": 93.3, "cpu_ms": 5.43, "draws": 2085, "shadowed_here": 4, "shadowed_elsewhere": 5 }
+saved hall_west_22h (mean 0.0159)
+RESULT 361s hall_west_22h { "p5": 3.3, "p50": 6.5, "dark": 0.741, "clipped": 0.0, "pool_over_median": 55.9, "cpu_ms": 7.94, "draws": 3333, "shadowed_here": 4, "shadowed_elsewhere": 5 }
+RESULT 361s done
+WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
+Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
+     at: setup2 (main/main.cpp:3581)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1334:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5705:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2664:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+WARNING: PropKit: valley_saloon_dress_bed_6/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:138)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:510)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:79)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:271)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_buildings (res://src/world/valley_world.gd:566)
+         [12] _ready (res://src/world/valley_world.gd:108)
+         [13] _run (res://tools/lighting_bakeoff/bakeoff.gd:174)
+WARNING: PropKit: valley_saloon_dress_bed_4/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:138)
+         [2] rebuild (res://src/structures/structure.gd:345)
+         [3] rebuild (res://src/props/kit_prop.gd:510)
+         [4] _ready (res://src/structures/structure.gd:271)
+         [5] _ready (res://src/props/kit_prop.gd:79)
+         [6] place (res://src/props/prop_dressing.gd:104)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:271)
+         [9] rebuild (res://src/structures/structure.gd:345)
+         [10] _ready (res://src/structures/structure.gd:271)
+         [11] _make_buildings (res://src/world/valley_world.gd:566)
+         [12] _ready (res://src/world/valley_world.gd:108)
+         [13] _run (res://tools/lighting_bakeoff/bakeoff.gd:174)
+WARNING: 7 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:8900)
+WARNING: 203 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

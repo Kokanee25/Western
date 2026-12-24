@@ -1,0 +1,186 @@
+{
+ "base": {
+  "static_mb": 890,
+  "texture_mb": 1432,
+  "video_mb": 1698
+ },
+ "fills_14h": [
+  {
+   "area": 648.5,
+   "day": 0.4192,
+   "enclosure": 0.924,
+   "lamp_flux": 0.0,
+   "night": 0.006,
+   "now": 0.4192,
+   "probe": "InteriorAmbient",
+   "rho": 0.318,
+   "window_flux": 189.1
+  }
+ ],
+ "fills_16h": [
+  {
+   "area": 648.5,
+   "day": 0.4121,
+   "enclosure": 0.924,
+   "lamp_flux": 0.0,
+   "night": 0.006,
+   "now": 0.4121,
+   "probe": "InteriorAmbient",
+   "rho": 0.318,
+   "window_flux": 189.1
+  }
+ ],
+ "fills_20h": [
+  {
+   "area": 648.5,
+   "day": 0.3409,
+   "enclosure": 0.924,
+   "lamp_flux": 132.3,
+   "night": 0.2627,
+   "now": 0.2627,
+   "probe": "InteriorAmbient",
+   "rho": 0.258,
+   "window_flux": 189.1
+  }
+ ],
+ "fills_9h": [
+  {
+   "area": 648.5,
+   "day": 0.4192,
+   "enclosure": 0.924,
+   "lamp_flux": 0.0,
+   "night": 0.006,
+   "now": 0.4192,
+   "probe": "InteriorAmbient",
+   "rho": 0.318,
+   "window_flux": 189.1
+  }
+ ],
+ "gpu": "NVIDIA RTX A4000",
+ "hour": 9.0,
+ "lot": "church",
+ "members": 4236,
+ "shots": {
+  "chancel_from_back_14h": {
+   "clipped": 0.0,
+   "cpu_ms": 2.11,
+   "dark": 0.018,
+   "draws": 970,
+   "p5": 11.2,
+   "p50": 35.9,
+   "pool_over_median": 7.1,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 13
+  },
+  "chancel_from_back_20h": {
+   "clipped": 0.0,
+   "cpu_ms": 2.28,
+   "dark": 0.169,
+   "draws": 910,
+   "p5": 4.9,
+   "p50": 15.7,
+   "pool_over_median": 24.5,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 1
+  },
+  "chancel_from_nave_east_14h": {
+   "clipped": 0.0,
+   "cpu_ms": 2.25,
+   "dark": 0.015,
+   "draws": 848,
+   "p5": 12.4,
+   "p50": 50.9,
+   "pool_over_median": 3.3,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 13
+  },
+  "chancel_from_nave_east_20h": {
+   "clipped": 0.0,
+   "cpu_ms": 2.21,
+   "dark": 0.183,
+   "draws": 745,
+   "p5": 4.2,
+   "p50": 18.7,
+   "pool_over_median": 24.4,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 1
+  },
+  "nave_aisle_14h": {
+   "clipped": 0.0,
+   "cpu_ms": 2.12,
+   "dark": 0.021,
+   "draws": 946,
+   "p5": 9.3,
+   "p50": 30.5,
+   "pool_over_median": 9.8,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 13
+  },
+  "nave_aisle_20h": {
+   "clipped": 0.0,
+   "cpu_ms": 2.18,
+   "dark": 0.33,
+   "draws": 887,
+   "p5": 3.3,
+   "p50": 11.2,
+   "pool_over_median": 30.2,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 1
+  },
+  "nave_aisle_9h": {
+   "clipped": 0.0,
+   "cpu_ms": 2.19,
+   "dark": 0.021,
+   "draws": 917,
+   "p5": 9.4,
+   "p50": 31.7,
+   "pool_over_median": 9.2,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 13
+  },
+  "nave_from_pulpit_14h": {
+   "clipped": 0.0,
+   "cpu_ms": 2.01,
+   "dark": 0.02,
+   "draws": 633,
+   "p5": 9.8,
+   "p50": 34.4,
+   "pool_over_median": 7.7,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 13
+  },
+  "nave_from_pulpit_20h": {
+   "clipped": 0.0,
+   "cpu_ms": 1.89,
+   "dark": 0.274,
+   "draws": 629,
+   "p5": 3.6,
+   "p50": 13.4,
+   "pool_over_median": 20.8,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 1
+  },
+  "nave_pews_16h": {
+   "clipped": 0.0,
+   "cpu_ms": 2.51,
+   "dark": 0.013,
+   "draws": 1146,
+   "p5": 11.5,
+   "p50": 35.3,
+   "pool_over_median": 7.3,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 13
+  },
+  "nave_pews_9h": {
+   "clipped": 0.0,
+   "cpu_ms": 2.43,
+   "dark": 0.007,
+   "draws": 1047,
+   "p5": 14.3,
+   "p50": 42.6,
+   "pool_over_median": 4.8,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 13
+  }
+ }
+}

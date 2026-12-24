@@ -1,0 +1,335 @@
+{
+ "base": {
+  "static_mb": 1029,
+  "texture_mb": 1764,
+  "video_mb": 2154
+ },
+ "fills_10h": [
+  {
+   "area": 1295.9,
+   "day": 0.5081,
+   "enclosure": 0.922,
+   "lamp_flux": 0.0,
+   "night": 0.006,
+   "now": 0.5081,
+   "probe": "InteriorAmbient",
+   "rho": 0.318,
+   "window_flux": 459.2
+  }
+ ],
+ "fills_12h": [
+  {
+   "area": 1295.9,
+   "day": 0.5081,
+   "enclosure": 0.922,
+   "lamp_flux": 0.0,
+   "night": 0.006,
+   "now": 0.5081,
+   "probe": "InteriorAmbient",
+   "rho": 0.318,
+   "window_flux": 459.2
+  }
+ ],
+ "fills_15h": [
+  {
+   "area": 1295.9,
+   "day": 0.5081,
+   "enclosure": 0.922,
+   "lamp_flux": 0.0,
+   "night": 0.006,
+   "now": 0.5081,
+   "probe": "InteriorAmbient",
+   "rho": 0.318,
+   "window_flux": 459.2
+  }
+ ],
+ "fills_16h": [
+  {
+   "area": 1295.9,
+   "day": 0.4995,
+   "enclosure": 0.922,
+   "lamp_flux": 0.0,
+   "night": 0.006,
+   "now": 0.4995,
+   "probe": "InteriorAmbient",
+   "rho": 0.318,
+   "window_flux": 459.2
+  }
+ ],
+ "fills_20h": [
+  {
+   "area": 1295.9,
+   "day": 0.2287,
+   "enclosure": 0.922,
+   "lamp_flux": 177.3,
+   "night": 0.1486,
+   "now": 0.1486,
+   "probe": "InteriorAmbient",
+   "rho": 0.227,
+   "window_flux": 459.2
+  }
+ ],
+ "fills_21h": [
+  {
+   "area": 1295.9,
+   "day": 0.2287,
+   "enclosure": 0.922,
+   "lamp_flux": 177.3,
+   "night": 0.1486,
+   "now": 0.1486,
+   "probe": "InteriorAmbient",
+   "rho": 0.227,
+   "window_flux": 459.2
+  }
+ ],
+ "fills_22h": [
+  {
+   "area": 1295.9,
+   "day": 0.2287,
+   "enclosure": 0.922,
+   "lamp_flux": 177.3,
+   "night": 0.1486,
+   "now": 0.1486,
+   "probe": "InteriorAmbient",
+   "rho": 0.227,
+   "window_flux": 459.2
+  }
+ ],
+ "gpu": "NVIDIA RTX A4000",
+ "hour": 10.0,
+ "lot": "general_store",
+ "members": 5671,
+ "shots": {
+  "cellar_from_back_12h": {
+   "clipped": 0.0,
+   "cpu_ms": 7.41,
+   "dark": 0.648,
+   "draws": 4127,
+   "p5": 3.2,
+   "p50": 6.2,
+   "pool_over_median": 14.7,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 19
+  },
+  "cellar_from_front_12h": {
+   "clipped": 0.0,
+   "cpu_ms": 6.89,
+   "dark": 0.656,
+   "draws": 3634,
+   "p5": 3.3,
+   "p50": 5.8,
+   "pool_over_median": 33.5,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 19
+  },
+  "loft_from_back_12h": {
+   "clipped": 0.0,
+   "cpu_ms": 6.82,
+   "dark": 0.41,
+   "draws": 3888,
+   "p5": 3.5,
+   "p50": 10.1,
+   "pool_over_median": 61.7,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 19
+  },
+  "loft_from_back_21h": {
+   "clipped": 0.0,
+   "cpu_ms": 3.25,
+   "dark": 0.903,
+   "draws": 1483,
+   "p5": 3.2,
+   "p50": 3.7,
+   "pool_over_median": 7.3,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 2
+  },
+  "loft_from_front_12h": {
+   "clipped": 0.0,
+   "cpu_ms": 6.11,
+   "dark": 0.049,
+   "draws": 3367,
+   "p5": 8.1,
+   "p50": 35.3,
+   "pool_over_median": 4.7,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 19
+  },
+  "loft_from_front_21h": {
+   "clipped": 0.0,
+   "cpu_ms": 3.3,
+   "dark": 0.922,
+   "draws": 1522,
+   "p5": 3.0,
+   "p50": 3.4,
+   "pool_over_median": 24.5,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 2
+  },
+  "room_2_from_door_15h": {
+   "clipped": 0.0,
+   "cpu_ms": 2.74,
+   "dark": 0.244,
+   "draws": 594,
+   "p5": 3.2,
+   "p50": 26.1,
+   "pool_over_median": 10.2,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 19
+  },
+  "room_2_from_door_20h": {
+   "clipped": 0.0,
+   "cpu_ms": 2.34,
+   "dark": 0.496,
+   "draws": 676,
+   "p5": 3.2,
+   "p50": 8.0,
+   "pool_over_median": 76.2,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 2
+  },
+  "room_2_from_window_15h": {
+   "clipped": 0.0,
+   "cpu_ms": 7.47,
+   "dark": 0.064,
+   "draws": 4223,
+   "p5": 7.1,
+   "p50": 35.3,
+   "pool_over_median": 5.4,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 19
+  },
+  "room_2_from_window_20h": {
+   "clipped": 0.0,
+   "cpu_ms": 3.52,
+   "dark": 0.554,
+   "draws": 2334,
+   "p5": 3.3,
+   "p50": 7.4,
+   "pool_over_median": 10.6,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 2
+  },
+  "shop_east_counter_16h": {
+   "clipped": 0.0,
+   "cpu_ms": 7.49,
+   "dark": 0.255,
+   "draws": 3665,
+   "p5": 3.5,
+   "p50": 17.7,
+   "pool_over_median": 27.4,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 19
+  },
+  "shop_east_counter_22h": {
+   "clipped": 0.0,
+   "cpu_ms": 3.37,
+   "dark": 0.642,
+   "draws": 1647,
+   "p5": 3.2,
+   "p50": 5.7,
+   "pool_over_median": 60.2,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 2
+  },
+  "shop_from_back_10h": {
+   "clipped": 0.0,
+   "cpu_ms": 2.9,
+   "dark": 0.334,
+   "draws": 1282,
+   "p5": 3.3,
+   "p50": 14.9,
+   "pool_over_median": 38.2,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 19
+  },
+  "shop_from_back_22h": {
+   "clipped": 0.0,
+   "cpu_ms": 3.64,
+   "dark": 0.383,
+   "draws": 1829,
+   "p5": 3.3,
+   "p50": 10.2,
+   "pool_over_median": 32.1,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 2
+  },
+  "shop_from_door_10h": {
+   "clipped": 0.0,
+   "cpu_ms": 1.95,
+   "dark": 0.018,
+   "draws": 574,
+   "p5": 10.6,
+   "p50": 41.2,
+   "pool_over_median": 5.2,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 19
+  },
+  "shop_from_door_16h": {
+   "clipped": 0.0,
+   "cpu_ms": 5.78,
+   "dark": 0.017,
+   "draws": 2532,
+   "p5": 10.5,
+   "p50": 40.3,
+   "pool_over_median": 5.5,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 19
+  },
+  "shop_from_door_22h": {
+   "clipped": 0.0,
+   "cpu_ms": 2.14,
+   "dark": 0.572,
+   "draws": 627,
+   "p5": 3.3,
+   "p50": 7.1,
+   "pool_over_median": 82.7,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 2
+  },
+  "storeroom_from_shop_12h": {
+   "clipped": 0.0,
+   "cpu_ms": 5.83,
+   "dark": 0.211,
+   "draws": 2977,
+   "p5": 4.7,
+   "p50": 22.6,
+   "pool_over_median": 10.3,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 19
+  },
+  "storeroom_from_shop_21h": {
+   "clipped": 0.0,
+   "cpu_ms": 2.89,
+   "dark": 0.651,
+   "draws": 1140,
+   "p5": 3.2,
+   "p50": 5.2,
+   "pool_over_median": 8.1,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 2
+  },
+  "storeroom_from_stair_12h": {
+   "clipped": 0.0,
+   "cpu_ms": 6.62,
+   "dark": 0.158,
+   "draws": 3664,
+   "p5": 5.0,
+   "p50": 26.5,
+   "pool_over_median": 9.6,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 19
+  },
+  "storeroom_from_stair_21h": {
+   "clipped": 0.0,
+   "cpu_ms": 3.4,
+   "dark": 0.967,
+   "draws": 1577,
+   "p5": 3.0,
+   "p50": 3.3,
+   "pool_over_median": 27.8,
+   "shadowed_elsewhere": 0,
+   "shadowed_here": 2
+  }
+ }
+}
