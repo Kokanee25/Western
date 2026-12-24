@@ -111,15 +111,6 @@ extends Resource
 ## window is a big soft source low in the wall: its light runs across a room, not down it.
 @export var day_window_height := 0.6
 @export var day_window_tilt := 18.0
-## Where the spot stands through its wall: this far in from the studs' inner face (m; under 0, inside the wall's
-## depth). -0.02 (#2163, the barber's blind critic: "an arch-topped cone of light on the inside of the street
-## door", "the same shape on the inside of the frosted lower sash", "these read as spot lamps, which 1882 did not
-## have"): at 0.05 it stood a hand in front of its own sashes, the door's leaf and the wall's boards, and its light
-## (the inverse square, `day_window_attenuation`) fell on them from centimetres off in the shape of its cone, down
-## from the spot's height like a lamp's shade. Behind their faces it lights none of them. It stands between the
-## two sashes' glass (0.055 and 0.09 from the studs' outer face; the lower sash is below it), so no bar of its own
-## window is between it and the room to throw a shadow across it. Its rays are cast from where it stood.
-@export var day_window_inside := -0.02
 ## Or, over 0, aimed at the floor this share of the way to the far wall (a high window steeper, a
 ## low one flatter: the sky comes down through a window onto the floor in front of it), its tilt
 ## between day_window_tilt_min and day_window_tilt_max.

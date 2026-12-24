@@ -1210,37 +1210,3 @@ func test_a_buildings_windows_cast_shadows_only_with_the_eye_in_it_or_near() -> 
 	await _tidy([store, rl])
 	clock.queue_free()
 
-
-
-## (#2163, the barber's blind critic) A window's spot stood a hand in front of its own sashes, its door's leaf and
-## the wall's boards, and its light (the inverse square) fell on them from centimetres off in the shape of its
-## cone: "a lamp's cone on the frosted lower sash", "on the inside of the street door", "spot lamps, which 1882
-## did not have". By day it stands inside the wall's depth, behind their faces and in front of the outer sash's
-## glass, and it is aimed and reaches as it did: its rays are cast from the room's side of the window.
-func test_by_day_a_windows_light_stands_behind_its_own_sash_and_the_walls_boards() -> void:
-	var made: Array = await _day_room(&"day_sash")
-	var b := made[0] as FalseFrontBuilding
-	var rl := made[1] as RoomLight
-	var seen := 0
-	for o: Dictionary in rl.openings_of(b):
-		if o.kind == &"hole":
-			continue
-		seen += 1
-		var s := o.spot as SpotLight3D
-		var w: Dictionary = o.frame
-		var inward: Vector3 = w.inward
-		var depth := (b.to_local(s.global_position) - (w.origin as Vector3)).dot(inward)
-		check(depth < FalseFrontBuilding.STUD_D, "a %s's light is behind the wall's inside face (%.3f in, the studs %.3f)" % [o.kind, depth, FalseFrontBuilding.STUD_D])
-		check(depth > 0.06, "and in front of the outer sash's glass (%.3f)" % depth)
-		var eye_depth := ((o.eye as Vector3) - (w.origin as Vector3)).dot(inward)
-		check_near(eye_depth, FalseFrontBuilding.STUD_D + 0.05, 0.001, "its rays start on the room's side")
-		var aim := -s.global_basis.z
-		if o.kind == &"window":
-			check(o.has("reach") and s.spot_range >= b.depth - 0.5, "it reaches the far wall as it did (%.1f m, %.1f deep)" % [s.spot_range, b.depth])
-			check(rad_to_deg(aim.angle_to(Vector3(aim.x, 0.0, aim.z))) < 30.0, "and runs across the room")
-		# The boards under it and beside it, and a sash or a leaf in its plane, face away from it: no light.
-		for off: Vector3 in [Vector3.DOWN * 0.4, Vector3.DOWN * 1.0, (w.along as Vector3) * 0.5]:
-			var on_wall: Vector3 = b.to_local(s.global_position) + off + inward * (FalseFrontBuilding.STUD_D + 0.02 - depth)
-			check((b.to_local(s.global_position) - on_wall).dot(inward) < 0.0, "the wall's face %s of it faces away" % off)
-	check(seen >= 2, "the room's windows and door (%d)" % seen)
-	await _tidy(made)
