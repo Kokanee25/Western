@@ -13,7 +13,7 @@ const READ := ["run_doc", "run_law", "runner", "runner.shot", "runner_dead", "ru
 		"runner_you.shot", "news.killing", "news.killing.you", "news.killing.nobody", "news.shooting",
 		"news.shooting.you", "news.shooting.nobody", "news.down", "news.shots", "news.first.saw",
 		"news.first.heard", "news.first.told", "news.count", "news.count.told", "news.told_by"]
-const SLOTS := ["who", "Who", "whom", "Whom", "where", "at", "shots", "teller", "when", "over", "owner", "sum"]  # over, owner: the small happenings (#993); Whom, sum: a debt asked for (#2206, TownHappenings._say)
+const SLOTS := ["who", "Who", "whom", "Whom", "where", "at", "shots", "teller", "when", "over", "owner", "sum", "day"]  # day: the weekday a barred man is served again (#2231, TownManners.barred_slots); over, owner: the small happenings (#993); Whom, sum: a debt asked for (#2206, TownHappenings._say)
 
 var news: TownNews
 
