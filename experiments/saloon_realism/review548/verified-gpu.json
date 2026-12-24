@@ -1,0 +1,151 @@
+{
+  "run": "548",
+  "revision": "64add85cdf612f10396ab8cf8cdb8f0ca526956e",
+  "gpu_revision": "1c5d13d808bd67f4d71ab58ca4714885b42f65ce",
+  "previews": "https://raw.githubusercontent.com/Kokanee25/Western/1c5d13d808bd67f4d71ab58ca4714885b42f65ce/saloon-realism-01-t1/",
+  "first": {
+    "gpu": "NVIDIA RTX A4500",
+    "engine": "4.7.2-stable (official)",
+    "members": 7025,
+    "matched_t1_rosters": 7,
+    "tour_frames_per_side": 360,
+    "zero_at_report_precision": 2,
+    "mean_abs_rgb": 0.43783,
+    "largest_mean_abs_rgb": 2.4949,
+    "largest_difference": "bar_room_from_door_12h"
+  },
+  "motion": [
+    {
+      "view": "door",
+      "frames": 120,
+      "mean_abs_rgb": 0.0,
+      "peak_abs_rgb": 0.0,
+      "peak_frame": 0,
+      "largest_step_rgb": [
+        5.6818,
+        5.6817
+      ],
+      "duplicate_steps": [
+        0,
+        0
+      ]
+    },
+    {
+      "view": "tables",
+      "frames": 120,
+      "mean_abs_rgb": 0.0,
+      "peak_abs_rgb": 0.0,
+      "peak_frame": 120,
+      "largest_step_rgb": [
+        4.0205,
+        4.0205
+      ],
+      "duplicate_steps": [
+        0,
+        0
+      ]
+    },
+    {
+      "view": "bar",
+      "frames": 120,
+      "mean_abs_rgb": 0.0002,
+      "peak_abs_rgb": 0.0005,
+      "peak_frame": 327,
+      "largest_step_rgb": [
+        8.2943,
+        8.2945
+      ],
+      "duplicate_steps": [
+        0,
+        0
+      ]
+    }
+  ],
+  "full": {
+    "gpu": "NVIDIA RTX A4500",
+    "engine": "4.7.2-stable (official)",
+    "members": 7025,
+    "matched_t1_rosters": 59,
+    "tour_frames_per_side": 0,
+    "zero_at_report_precision": 51,
+    "mean_abs_rgb": 6e-05,
+    "largest_mean_abs_rgb": 0.0013,
+    "largest_difference": "bar_room_from_door_12h"
+  },
+  "walk": {
+    "control": [
+      [
+        16.35,
+        1.11,
+        -15.43
+      ],
+      [
+        9.55,
+        1.11,
+        -16.43
+      ],
+      [
+        9.55,
+        5.07,
+        -23.12
+      ],
+      [
+        8.26,
+        5.07,
+        -22.92
+      ],
+      [
+        8.28,
+        5.07,
+        -18.81
+      ],
+      [
+        8.52,
+        5.07,
+        -18.81
+      ]
+    ],
+    "copy": [
+      [
+        16.35,
+        1.11,
+        -15.43
+      ],
+      [
+        9.55,
+        1.11,
+        -16.43
+      ],
+      [
+        9.55,
+        5.07,
+        -23.12
+      ],
+      [
+        8.26,
+        5.07,
+        -22.92
+      ],
+      [
+        8.28,
+        5.07,
+        -18.81
+      ],
+      [
+        8.52,
+        5.07,
+        -18.81
+      ]
+    ],
+    "max_separation_m": 0.0,
+    "rise_m": [
+      3.96,
+      3.96
+    ],
+    "frames": [
+      679,
+      679
+    ],
+    "fps": 30
+  }
+}
