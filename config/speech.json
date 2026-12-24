@@ -74,6 +74,7 @@
     "chat.cards.earl": {"fact": {"nolaw.earl": ["", "alive", "doctor's"]}},
     "chat.girl.earl": {"fact": {"nolaw.earl": ["", "alive", "doctor's"]}},
     "bar.round.thanks": {"player": {"alive": true, "awake": true, "within": 10}},
+    "room.beaten": {"player": {"alive": true, "awake": true, "within": 20}},
     "room.glass": {"player": {"alive": true, "awake": true, "within": 6}},
     "room.answer": {"to": {"alive": true, "awake": true, "within": 15}},
     "room.heckle": {"to": {"alive": true, "awake": true, "within": 20}},

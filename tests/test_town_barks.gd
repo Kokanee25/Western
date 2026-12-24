@@ -16,8 +16,10 @@ const ONS := ["pass", "chat", "chat.reply", "knock", "knock.wait", "react.shot_f
 	"happen.pester.her.ask", "happen.stay.0", "happen.stay.1", "happen.stay.man", "happen.stay.man.goes", "happen.stay.ask",
 	"happen.stay.agreed", "happen.stay.refused", "happen.stay.out", "happen.stay.thanks",
 	# Pushing by (#1939, PlayerGiveWay): the man nudged aside grumbles; again and again, it's rude.
-	"give_way.nudge", "give_way.rude"]
-const KNOWN := ["on", "once", "regard", "view", "fact", "day", "hour", "spot", "at", "whom", "who_you", "shaken", "indoors", "opinion", "you", "sober", "law"]
+	"give_way.nudge", "give_way.rude",
+	# Put on the floor by fists (#2231): the room's word as he comes in the next day.
+	"room.beaten"]
+const KNOWN := ["on", "once", "regard", "view", "fact", "day", "hour", "spot", "at", "whom", "who_you", "shaken", "indoors", "opinion", "you", "sober", "law", "laid_out", "laid_you_out"]
 const FACTS := ["news.", "nolaw.", "sheriff.", "nojustice.", "kett.", "day1."]
 
 var world: Node3D

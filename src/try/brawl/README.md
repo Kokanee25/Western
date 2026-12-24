@@ -75,6 +75,23 @@ left for hands on a controller are in `docs/playtests/long-run/brawl.md`):
   put every man in the room on the floor in 1.7 s.
 - **What to press** is on the screen once a fight (`TryBrawl.HINT`).
 
+## You, put on the floor (#2231, 2026-12-24: Sean's call; the port's own rule, none of the lab's)
+
+- **His blows on your head add up** (`floor` in `brawl.json`: `hit_by` -> `_head_takes`), ebbing; one on your guard is
+  none; no single blow knocks you cold (`blow_most_j`). Told as it nears (`HEAD_GOING`), down at `down_j`: four in a
+  row at the least, so one man making his point (`foe.point_blows`, three) leaves you standing. He and his friend
+  don't, nor does a fight you keep up with your guard down.
+- **Down** (`_put_down`): the fight's over for every man in it; he takes a share of your purse by his duty
+  (`TownMoney.from_harlan`: it's in his pocket); the town's news has it (`TownNews.happen`, `laid_out` or
+  `laid_out_robbed`, you as `whom`), held by those who saw; the man himself
+  holds a version of his own that names nobody, so gossip never tells him of his own deed.
+- **You come round** half an hour on (`PlayerWounds.floor_wake`), out on the walk if it was in the saloon's room with
+  the barkeep there to have you put out, else where you fell. A wound no doctor's seen still takes you to him.
+- **The next evening** the room says so: `SaloonRoom._hail_beaten` (`room.beaten`, `beaten_s` in valley_folk.json; the
+  man who did it first, once a town day), and in passing `harlan.beaten` (`TownBarks`: `laid_out`, `laid_you_out`).
+- **It calls** for this: `PlayerWounds.floor_wake`, `PlayerPurse.pay`, `TownMoney.from_harlan`, `TownNews.happen`,
+  `ValleyFolk.room`/`places`. Lines PROPOSED (`news.happen.laid_out*`, docs/scripts/town.json).
+
 ## How ChatGPT updates it
 
 1. ChatGPT works on a `chatgpt/brawl-<n>` branch and edits only this folder (docs/briefs/chatgpt-assets.md's

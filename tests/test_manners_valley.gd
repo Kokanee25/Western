@@ -469,6 +469,13 @@ func test_put_out_from_the_bar_he_never_shoves_you_into_himself() -> void:
 	await physics_frames(10)
 	check(valley.folk.room.inside(p.global_position), "you're at the bar")
 	_m().start_act("put_out", bk, p, _m().rows.get("fists", {}), {}, {})
+	# Floored by another man's fists meanwhile (#2231): he lets you lie; come round, he's at it again.
+	var was := p.wounds.physiology.concussion
+	p.wounds.physiology.concussion = 600.0
+	await physics_frames(5)
+	check(_m().acts.is_empty(), "nobody shoves a man who's out cold (%s)" % [_m().ended])
+	p.wounds.physiology.concussion = was
+	_m().start_act("put_out", bk, p, _m().rows.get("fists", {}), {}, {})
 	var out := func() -> bool: return not valley.folk.room.inside(p.global_position)
 	var ok: bool = await _until(out, 55.0)
 	check(ok, "out of the door (at %s; %s; %s)" % [p.global_position, _m().acts.map(func(x: MannersAct) -> String: return x.describe()), _m().ended])

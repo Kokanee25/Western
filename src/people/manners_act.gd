@@ -646,6 +646,9 @@ func _put_out(delta: float) -> bool:
 	if not is_instance_valid(actor) or room == null or not room.inside(actor.global_position):
 		why = "out"
 		return false  # he's gone: that's all that was asked
+	if actor is Player and TownManners.floored(actor as Player):
+		why = "floored"
+		return false  # (put on the floor by a man's fists, #2231: nobody shoves a man who's out)
 	_all += delta
 	if _all > _n("out_give_s", 45.0):
 		why = "gave up"

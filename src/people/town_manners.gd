@@ -532,6 +532,11 @@ func _rob_step(harlan: Player) -> void:
 		rob(harlan)
 
 
+## Out cold on the floor himself (TryBrawl's `_put_down`, #2231)?
+static func floored(p: Player) -> bool:
+	return p != null and p.wounds != null and not p.wounds.physiology.is_conscious()
+
+
 ## Each look: told out and still in the room (or back in it), the barkeep comes round to him (`put_out`),
 ## `out_tries` times a stay, `out_again_s` apart; after, he's only refused.
 func _look_barred(harlan: Player) -> void:
@@ -541,7 +546,7 @@ func _look_barred(harlan: Player) -> void:
 	if not inside:
 		_out_tries = 0
 		return
-	if not barred() or _covered(harlan) or acts.any(func(x: MannersAct) -> bool: return x.kind == "put_out"):
+	if not barred() or floored(harlan) or _covered(harlan) or acts.any(func(x: MannersAct) -> bool: return x.kind == "put_out"):
 		return
 	if _out_tries >= int(_n("out_tries", 2.0)) or _ran() - _out_t < _n("out_again_s", 20.0):
 		return

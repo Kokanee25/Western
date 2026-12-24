@@ -45,7 +45,10 @@ the lines (`Speech.say`) and the save stay the game's with a switch on. Credits:
   a window or a stair's head at the lab's speeds takes him over or through, by Structure.break_member and
   the ragdoll); Space or V throws him moving, shoves him still. The man (`foe.gd`) is off his brain while
   it lasts and fights by his dials; the room's lines through Speech.say. On, it replaces PlayerShove's
-  press when it has a man and TownTrouble's punch and swing at you (never both).
+  press when it has a man and TownTrouble's punch and swing at you (never both). **You can lose** (#2231, `floor` in
+  brawl.json; the port's own): blows on your head add up, and down you wake half an hour on where you fell or put
+  out on the saloon's walk (`PlayerWounds.floor_wake`), your purse lighter (`TownMoney.from_harlan`), the town
+  knowing (`TownNews` `laid_out`, `laid_out_robbed`) and the room saying so the next days (`SaloonRoom._hail_beaten`).
 - **The rest of the gore isn't in** (re-read 2026-12-19 at `experiment/gore10-wipe` 78c6954, now under
   Sean's all-rights-reserved notice, no GPL left): the face's blood and its runs, the wipe, the mouth,
   teeth, the swollen eye and the torn shirt are shader fragments spliced stage on stage into the
