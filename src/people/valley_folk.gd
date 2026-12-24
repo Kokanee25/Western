@@ -213,6 +213,8 @@ var law: TownLaw
 var happen: TownHappenings
 ## The manners list (#1274, TownManners; config/manners.json): small deeds answered by who minds them.
 var manners: TownManners
+## What happened in front of people, and whether anyone spoke to it (#2233, TownMoments).
+var moments: TownMoments
 ## Men talking to each other in your hearing (#1293).
 var overheard: Overheard
 ## The saloon at night as a room (townsfolk step 10, #1157): its mood, the bits, the hush.
@@ -353,6 +355,10 @@ func _ready() -> void:
 	Events.hours_passed.connect(_on_hours_passed)
 	Events.hour_changed.connect(_on_hour)
 	Events.deed.connect(_on_damage)
+	moments = TownMoments.new(self)
+	if data.has("silences"):
+		moments.silences = TownSilences.new(self, data.silences)
+	moments.start()
 	_prebuild.call_deferred()
 
 
@@ -363,6 +369,8 @@ func _notification(what: int) -> void:
 			Events.deed.disconnect(manners._on_deed)  # (#1274: the signal kept it, and its folk, alive)
 		if happen != null and Events.deed.is_connected(happen._on_deed):
 			Events.deed.disconnect(happen._on_deed)  # (#993, as manners')
+		if moments != null:
+			moments.stop()
 		for man: HumanBody in _waiting.values():
 			if is_instance_valid(man) and not man.is_inside_tree():
 				man.free()
@@ -419,6 +427,10 @@ func _physics_process(delta: float) -> void:
 		var th := Prof.start()
 		happen.step(delta)  # a dispute, a theft (#993): one check when none's planned or running
 		Prof.stop(&"happenings", th)
+	if moments:
+		var tq := Prof.start()
+		moments.step(delta)
+		Prof.stop(&"moments", tq)
 	if direction:
 		direction.step(delta)
 	if stages:
