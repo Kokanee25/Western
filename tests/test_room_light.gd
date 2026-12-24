@@ -1093,3 +1093,25 @@ func test_a_rooms_ball_holds_every_light_in_it() -> void:
 		var reach := (l as OmniLight3D).omni_range if l is OmniLight3D else (l as SpotLight3D).spot_range
 		check(l.global_position.distance_to(r.centre) + reach <= r.half + r.reach + 0.01, "%s: its reach inside the ball" % l.name)
 	await _tidy(parts)
+
+
+func test_the_lamps_share_of_the_days_fill_follows_the_eye() -> void:
+	# (#2163) A lamp lit by day gives the room no more than it does at night once the eye has opened to the day.
+	var z := RoomLight.Zone.new()
+	z.night_least = 0.01
+	z.day_floor = 0.16
+	z.lit = 1.0
+	z.lamps = 0.2
+	z.windows = 0.1
+	z.eye = 1.0
+	var full := RoomLight._zone_day(z)
+	check(is_equal_approx(full, 0.3), "the eye as at night: the lamps' fill and the windows' together")
+	z.eye = 0.25
+	var eyed := RoomLight._zone_day(z)
+	check(is_equal_approx(eyed, 0.16), "the eye opened: the lamps' share is a quarter, and the day's least holds (%.3f)" % eyed)
+	z.windows = 0.3
+	check(is_equal_approx(RoomLight._zone_day(z), 0.35), "with more window light it's the windows' and a quarter of the lamps'")
+	z.lit = 0.0
+	z.windows = 0.0
+	check(is_equal_approx(RoomLight._zone_day(z), 0.05), "shuttered, the least is the night's lamps as the eye has them")
+

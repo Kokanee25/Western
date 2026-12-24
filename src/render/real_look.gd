@@ -149,6 +149,7 @@ func set_aa(mode: String) -> void:
 
 
 func _exit_tree() -> void:
+	OilLamp.eye = 1.0
 	if Settings.changed.is_connected(_sync):
 		Settings.changed.disconnect(_sync)
 
@@ -223,6 +224,19 @@ func _ease_exposure(delta: float) -> void:
 	var want := lerpf(base, maxf(base, float(dials.exposure_indoor)), _adapted * clampf(day, 0.0, 1.0))
 	if not is_equal_approx(_attributes.exposure_multiplier, want):
 		_attributes.exposure_multiplier = want
+	OilLamp.eye = lamp_eye(base, want, _clock)
+
+
+## A lamp's drawn light against the eye (#2163, saloon B at golden hour: its 26 lamps lit at five under the day's
+## indoor exposure washed the bar room out, median 48%, no darks): what the night's exposure is of this moment's
+## (this look's multiplier x DayCycle's tonemap exposure), never over 1. A lamp is then as bright to the eye by
+## day as it is by night (in life it is weaker: the eye is less open), and daylight is what the eye opened for.
+static func lamp_eye(base: float, now: float, clock: DayCycle) -> float:
+	if clock == null or clock.config == null:
+		return clampf(base / maxf(now, 0.001), 0.0, 1.0)
+	var env := clock.world_environment.environment if clock.world_environment else null
+	var tonemap := env.tonemap_exposure if env else clock.config.exposure_night
+	return clampf(base * clock.config.exposure_night / maxf(now * tonemap, 0.001), 0.0, 1.0)
 
 
 ## The game's 3D viewport (Main's GameViewport), or null.
@@ -238,6 +252,8 @@ func _camera() -> Camera3D:
 
 func _set_applied(on: bool) -> void:
 	_applied = on
+	if not on:
+		OilLamp.eye = 1.0
 	swap_shaders(on)
 	_globals(on)
 	_view(on)

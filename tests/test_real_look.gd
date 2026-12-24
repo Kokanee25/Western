@@ -148,10 +148,11 @@ func test_hung_lamps_are_shaded_and_put_back() -> void:
 	await process_frames(3)
 	check(light.shadow_enabled, "the lamp casts shadows, the camera near")
 	check(shade.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "and its shade casts one")
-	var ratio := light.light_energy / maxf(lamp.energy, 0.0001)
+	# (over the eye's share of a lamp's drawn light, #2163: under 1 by day)
+	var ratio := light.light_energy / maxf(lamp.energy * OilLamp.eye, 0.0001)
 	check(ratio > 1.8 and ratio < 2.2, "its light x hung_energy over the flicker (%.2f)" % ratio)
 	await process_frames(3)
-	ratio = light.light_energy / maxf(lamp.energy, 0.0001)
+	ratio = light.light_energy / maxf(lamp.energy * OilLamp.eye, 0.0001)
 	check(ratio < 2.2, "not compounding frame on frame (%.2f)" % ratio)
 	Settings.set_real_look(false)
 	await process_frames(2)
@@ -181,3 +182,19 @@ func test_the_anti_aliasing_switches_between_fsr2_and_taa() -> void:
 	check(not vp.use_taa, "the painted look's own settings back")
 	RealLook.aa = "fsr2"
 	check(InputMap.has_action(&"debug_aa"), "key 0 is bound")
+
+
+func test_a_lamp_lit_by_day_is_no_brighter_for_the_eye_having_opened() -> void:
+	# (#2163) Saloon B at golden hour: its lamps lit at five under the day's indoor exposure washed the room out.
+	var clock := DayCycle.new()
+	clock.config = DayCycleConfig.new()
+	var night := clock.config.exposure_night
+	check(is_equal_approx(RealLook.lamp_eye(1.05, 1.05, null), 1.0), "with no clock and the eye as it was, a lamp's light is its own")
+	check(is_equal_approx(RealLook.lamp_eye(1.05, 2.8, null), 1.05 / 2.8), "the eye opened indoors, its light is divided back")
+	# With the day's clock: the night's exposure over this moment's (no environment: the night's tonemap stands in).
+	check(is_equal_approx(RealLook.lamp_eye(1.05, 1.05, clock), 1.0), "at night's exposure it's 1")
+	check(RealLook.lamp_eye(1.05, 2.8, clock) < 0.4, "by day indoors it's well under a half")
+	check(RealLook.lamp_eye(2.0, 1.0, clock) <= 1.0, "never over 1")
+	check(night > 0.0, "the night's exposure is set")
+	clock.free()
+

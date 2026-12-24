@@ -182,6 +182,14 @@ class Zone:
 	## The fill now (absolute probe energy), by night (its lamps) and by full day (its windows too).
 	var night := -1.0
 	var day := -1.0
+	## The day's parts (`_zone_day`): the least by night and by day, how much of its openings let light in, the
+	## lamps' fill and the windows', and the eye the lamps' was last taken at (OilLamp.eye).
+	var night_least := 0.0
+	var day_floor := 0.0
+	var lit := 1.0
+	var lamps := 0.0
+	var windows := 0.0
+	var eye := 1.0
 	## What went into it (the lab and the tests): the lamps' flux, the windows', the mean albedo, the
 	## surface (m2), the enclosure.
 	var lamp_flux := 0.0
@@ -1471,15 +1479,29 @@ func _zone_fills(r: Room) -> void:
 		var windows := fill_level(z.window_flux * float(fill.get("window_gain", tn.fill_window_gain)), z.rho, z.area, z.enclosure)
 		var nb := z.night_base if z.night_base >= 0.0 else (cfg.interior_ambient_night if cfg else 0.04)
 		var db := z.day_base if z.day_base >= 0.0 else (cfg.interior_ambient_day if cfg else 0.45)
-		z.night = maxf(nb * float(fill.get("floor", tn.fill_floor)), lamps)
+		z.night_least = nb * float(fill.get("floor", tn.fill_floor))
+		z.night = maxf(z.night_least, lamps)
 		# (#2176) The day's least is the daylight its doors and windows let in, so it follows them: every one of
 		# them shut or boarded, the room's least is the night's (a shuttered room by day was lit by nothing).
 		var lit := clampf(float(open.get(z, 0.0)) / float(built[z]), 0.0, 1.0) if float(built.get(z, 0.0)) > 0.0 else 1.0
-		z.day = maxf(lerpf(z.night, db * float(fill.get("day_floor", tn.fill_day_floor)), lit), lamps + windows)
+		z.day_floor = db * float(fill.get("day_floor", tn.fill_day_floor))
+		z.lit = lit
+		z.lamps = lamps
+		z.windows = windows
+		z.eye = OilLamp.eye
+		z.day = _zone_day(z)
 		if not is_equal_approx(float(z.probe.get_meta(&"room_fill_night", -1.0)), z.night):
 			z.probe.set_meta(&"room_fill_night", z.night)
 		if not is_equal_approx(float(z.probe.get_meta(&"room_fill_day", -1.0)), z.day):
 			z.probe.set_meta(&"room_fill_day", z.day)
+
+
+## A zone's fill by full day: its least (the night's with every opening shut, #2176) or its lamps' and windows'
+## together, the lamps' share as the eye has it by day (OilLamp.eye, #2163: a lamp lit by day isn't brighter for
+## the eye having opened to a dim room, and neither is what it gives the room).
+static func _zone_day(z: Zone) -> float:
+	var lamps := z.lamps * z.eye
+	return maxf(lerpf(maxf(z.night_least, lamps), z.day_floor, z.lit), lamps + z.windows)
 
 
 ## What a light at `at` puts on the surfaces of `box` (both in the building's space), per unit of its energy
@@ -1507,6 +1529,10 @@ func _zones_light(r: Room, day: float) -> void:
 	for z: Zone in r.zones:
 		if z.night < 0.0 or not is_instance_valid(z.probe):
 			continue
+		if absf(OilLamp.eye - z.eye) > 0.01:
+			z.eye = OilLamp.eye
+			z.day = _zone_day(z)
+			z.probe.set_meta(&"room_fill_day", z.day)
 		var e := lerpf(z.night, z.day, day)
 		if absf(z.probe.ambient_color_energy - e) > 0.001 * maxf(e, 0.01):
 			z.probe.ambient_color_energy = e
