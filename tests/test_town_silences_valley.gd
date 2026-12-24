@@ -229,3 +229,35 @@ func test_a_run_to_a_man_put_away() -> void:
 	r.errand = {"to": &"doctor", "man": gone, "at": Vector3(3.0, 0.0, 4.0)}
 	gone.free()
 	check(r._errand_point() == Vector3(3.0, 0.0, 4.0), "where he was")
+
+
+## A man walking home on payday night has a word as you meet him (the town's `pass` talk is only from a man who's got
+## where he's going), and not at an hour it isn't true.
+func test_a_man_met_on_his_way_home() -> void:
+	var id := &"wagonwright"
+	await _clock(8, 21.0)  # (at his table first, whatever hour the test before left the town at)
+	await wait_until(func() -> bool: return f.folk_man(id) != null and f.state.get(id) == &"in", 60 * 60)
+	await _clock(8, 22.76)
+	await wait_until(func() -> bool:
+		var m := f.folk_man(id)
+		return m != null and f.state.get(id) == &"going" and m.global_position.z > -8.0, 60 * 40)
+	var man := f.folk_man(id)
+	check(man != null and f.state.get(id) == &"going", "the wagonwright's on his way home (%s)" % [f.state.get(id)])
+	if man == null:
+		return
+	_quiet()
+	f.moments.log.clear()
+	f.moments._open.clear()
+	_stand(man.global_position + Vector3(-2.5, 0.0, 1.0))
+	await physics_frames(60)
+	var met := f.moments.log.filter(func(m: Dictionary) -> bool: return m.kind == "met" and m.whom == String(id))
+	check(met.size() == 1, "met in the street: written down (%s)" % [f.moments.log.map(func(m: Dictionary) -> String: return "%s %s" % [m.kind, m.whom])])
+	# (Straight to his line: with another walking home by him mid-word he'd let it go, as he should.)
+	_stand(man.global_position + Vector3(-2.0, 0.0, 1.0))
+	_said_when_true(_moment("met", "you", "harlan", String(id), man.global_position, "night"), "met on his way home")
+	var far := _moment("met", "you", "harlan", String(id), man.global_position, "night")
+	_stand(man.global_position + Vector3(0.0, 0.0, 20.0))
+	check(not _answer(far), "you nowhere by him: nothing said")
+	_stand(man.global_position + Vector3(0.0, 0.0, 2.0))
+	(valley.get_node(^"DayCycle") as DayCycle).set_time(20.6)
+	check(not _answer(_moment("met", "you", "harlan", String(id), man.global_position, "dusk")), "at twenty to nine it isn't so: nothing said")

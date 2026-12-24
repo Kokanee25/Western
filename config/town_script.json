@@ -31475,6 +31475,350 @@
      ],
      "added": "2026-12-24 (#2233)",
      "takes": []
+    },
+    {
+     "id": "dusk.landlady",
+     "speaker": "landlady",
+     "trigger": "PROPOSED (#2233): As you pass him in the street, evening and night (the hours the street had nothing to say).",
+     "when": "any day",
+     "if": {
+      "on": "pass",
+      "indoors": false,
+      "hour": [
+       19.0,
+       20.5
+      ]
+     },
+     "condition": "",
+     "delivery": "level, a look across at the saloon",
+     "words": [
+      {
+       "text": "That piano goes till two, and I've men up at four.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "dusk.peck",
+     "speaker": "peck",
+     "trigger": "PROPOSED (#2233): As you pass him in the street, evening and night (the hours the street had nothing to say).",
+     "when": "any day",
+     "if": {
+      "on": "pass",
+      "indoors": false,
+      "hour": [
+       18.5,
+       20.5
+      ]
+     },
+     "condition": "",
+     "delivery": "low, looking west",
+     "tag": "low",
+     "words": [
+      {
+       "text": "The hammering's stopped. I notice it more when it stops.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "dusk.storekeeper",
+     "speaker": "storekeeper",
+     "trigger": "PROPOSED (#2233): As you pass him in the street, evening and night (the hours the street had nothing to say).",
+     "when": "any day",
+     "if": {
+      "on": "pass",
+      "indoors": false,
+      "hour": [
+       17.5,
+       18.6
+      ]
+     },
+     "condition": "",
+     "delivery": "easy, off his feet",
+     "words": [
+      {
+       "text": "Mrs. Hollis has the book open, so I'm out here.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.met.undertaker",
+     "speaker": "undertaker",
+     "trigger": "PROPOSED (#2233): As you pass him in the street, evening and night (the hours the street had nothing to say).",
+     "when": "any day",
+     "if": {
+      "on": "silence.met",
+      "hour": [
+       19.5,
+       21.0
+      ]
+     },
+     "condition": "",
+     "delivery": "mild",
+     "words": [
+      {
+       "text": "One beer of an evening. It's surprising who won't stand next to me.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.met.storekeeper",
+     "speaker": "storekeeper",
+     "trigger": "PROPOSED (#2233): As you pass him in the street, evening and night (the hours the street had nothing to say).",
+     "when": "any day",
+     "if": {
+      "on": "silence.met",
+      "hour": [
+       21.3,
+       22.5
+      ]
+     },
+     "condition": "",
+     "delivery": "rueful, on his way home",
+     "words": [
+      {
+       "text": "She'll have the bar across. I'll have to knock at my own door.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.met.liveryman",
+     "speaker": "liveryman",
+     "trigger": "PROPOSED (#2233): As you pass him in the street, evening and night (the hours the street had nothing to say).",
+     "when": "any day",
+     "if": {
+      "on": "silence.met",
+      "hour": [
+       21.9,
+       23.5
+      ]
+     },
+     "condition": "",
+     "delivery": "grumbling, on his way home",
+     "tag": "angry",
+     "strength": 0.4,
+     "words": [
+      {
+       "text": "They'll have been listening to that piano all night. Nobody asks a horse.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.met.joiner",
+     "speaker": "joiner",
+     "trigger": "PROPOSED (#2233): As you pass him in the street, evening and night (the hours the street had nothing to say).",
+     "when": "any day",
+     "if": {
+      "on": "silence.met",
+      "hour": [
+       22.0,
+       24.0
+      ],
+      "day": "payday"
+     },
+     "condition": "",
+     "delivery": "flat, still at it",
+     "words": [
+      {
+       "text": "He says that shelf's a quarter inch out. It's his floor that's out.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.met.wagonwright",
+     "speaker": "wagonwright",
+     "trigger": "PROPOSED (#2233): As you pass him in the street, evening and night (the hours the street had nothing to say).",
+     "when": "any day",
+     "if": {
+      "on": "silence.met",
+      "hour": [
+       22.5,
+       24.0
+      ],
+      "day": "payday"
+     },
+     "condition": "",
+     "delivery": "slow",
+     "words": [
+      {
+       "text": "Well. ... I'd two beers and I heard the same story twice.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.met.swede",
+     "speaker": "swede",
+     "trigger": "PROPOSED (#2233): As you pass him in the street, evening and night (the hours the street had nothing to say).",
+     "when": "any day",
+     "if": {
+      "on": "silence.met",
+      "hour": [
+       22.8,
+       25.0
+      ],
+      "day": "payday"
+     },
+     "condition": "",
+     "delivery": "mild, a look at the ground",
+     "words": [
+      {
+       "text": "Is cool now. Good digging, ja?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.met.night_miner",
+     "speaker": "night_miner",
+     "trigger": "PROPOSED (#2233): As you pass him in the street, evening and night (the hours the street had nothing to say).",
+     "when": "any day",
+     "if": {
+      "on": "silence.met",
+      "hour": [
+       23.4,
+       26.0
+      ],
+      "day": "payday"
+     },
+     "condition": "",
+     "delivery": "a whisper, grinning",
+     "tag": "laughing",
+     "strength": 0.6,
+     "words": [
+      {
+       "text": "Tread soft, my 'andsome. Mrs. Rudd counts who comes in.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "sunday.landlady",
+     "speaker": "landlady",
+     "trigger": "PROPOSED (#2233): As you pass him in the street of a Sunday.",
+     "when": "any day",
+     "if": {
+      "on": "pass",
+      "indoors": false,
+      "hour": [
+       6.0,
+       12.0
+      ],
+      "day": "sunday"
+     },
+     "condition": "",
+     "delivery": "level",
+     "words": [
+      {
+       "text": "Half my rooms want waking for church. The other half want a bucket.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "sunday.churchman",
+     "speaker": "churchman",
+     "trigger": "PROPOSED (#2233): As you pass him in the street of a Sunday.",
+     "when": "any day",
+     "if": {
+      "on": "pass",
+      "indoors": false,
+      "hour": [
+       6.0,
+       11.0
+      ],
+      "day": "sunday"
+     },
+     "condition": "",
+     "delivery": "asking, easy",
+     "words": [
+      {
+       "text": "Are you coming up this morning? You can sit at the back. Most do.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "sunday.loudmouth",
+     "speaker": "loudmouth",
+     "trigger": "PROPOSED (#2233): As you pass him in the street of a Sunday.",
+     "when": "any day",
+     "if": {
+      "on": "pass",
+      "indoors": false,
+      "hour": [
+       11.9,
+       15.0
+      ],
+      "day": "sunday"
+     },
+     "condition": "",
+     "delivery": "a whisper, his eyes shut",
+     "tag": "low",
+     "words": [
+      {
+       "text": "Don't shout. ... Was I shouting? Somebody was.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "sunday.peck",
+     "speaker": "peck",
+     "trigger": "PROPOSED (#2233): As you pass him in the street of a Sunday.",
+     "when": "any day",
+     "if": {
+      "on": "pass",
+      "indoors": false,
+      "hour": [
+       9.5,
+       13.0
+      ],
+      "day": "sunday"
+     },
+     "condition": "",
+     "delivery": "low",
+     "tag": "low",
+     "words": [
+      {
+       "text": "You can hear the creek of a Sunday. That's how quiet it is.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
     }
    ]
   }

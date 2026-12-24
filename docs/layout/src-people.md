@@ -671,7 +671,7 @@ dead, or a town day turned since he was taken); Burial's mourners likewise. Folk
 `TownMoments` (`ValleyFolk.moments`) writes down what people see happen and whether a line met it within a few seconds:
 a man struck, laid out, still down, come round, dead; a gun drawn, kept out (20 s), put up, fired; a knock; the law's
 verbs; the doctor's trail; quarrels, asks, thefts and wages (off `TownHappenings.log`, `TownMoney.log`); drinks; the card
-table; you in at the saloon's door, or by a man in the street. Each: `kind`, `sub`, who did it, to whom, where, the hour, who saw it, the line
+table; you in at the saloon's door, or by a man in the street (`passed`; `met` if he's on his way somewhere). Each: `kind`, `sub`, who did it, to whom, where, the hour, who saw it, the line
 that answered it (by its key's family, `ABOUT`: talk of other things is counted `other`). Bridge `lr_silences`
 (`table`, `all`, a kind; `off`: the town without the next part). `TownSilences` answers one still unanswered `after` s on
 (only the kinds in the data): the nearest who saw it with a line that fits (`TownBarks.pick`, `on` `silence.<kind>`, `if`.`saw`

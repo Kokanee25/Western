@@ -544,6 +544,7 @@
       "doctor": {"after": 2.5, "over": true, "again_s": 30.0, "first": "who", "only": true, "shaken": true, "speaker_m": 20.0, "tier": "player"},
       "gun_kept_out": {"after": 1.0, "over": true, "again_s": 60.0, "shaken": true, "tier": "player"},
       "gun_put_up": {"after": 2.0, "again_s": 60.0, "shaken": true, "tier": "player"},
+      "met": {"after": 0.0, "again_s": 5.0, "first": "whom", "only": true},
       "knock": {"after": 3.0, "over": true, "again_s": 5.0, "tier": "player", "doors": {"general_store": ["storekeeper", "store_wife"], "hotel": ["landlady"], "undertaker": ["undertaker", "swede"], "livery": ["liveryman", "town_drunk"]}}
     }
   },
