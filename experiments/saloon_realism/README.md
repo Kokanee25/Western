@@ -1,8 +1,10 @@
-# The New Occidental · Realism 01
+# The New Occidental · Realism 02
+
+**[Realism 02 lighting tests](REALISM-02.md) · Waiting for Sean on GPU launch.** The images below are the frozen Realism 01 baseline. No new lighting renders yet.
 
 **[Realism 01 verification](REALISM-01.md)** · [Codex handoff](HANDOFF.md) · [All 59 frames](VIEWS.md) · [Original GPU report](archive/report.json)
 
-**Waiting for Sean · Realism 01** · [Fresh T1 pairs](REALISM-01.md#matched-t1-views) · [Both tours and walkthroughs](REALISM-01.md#motion-review) · [Verification](REALISM-01.md#verification-and-limits)
+**Realism 01 baseline** · [Fresh T1 pairs](REALISM-01.md#matched-t1-views) · [Both tours and walkthroughs](REALISM-01.md#motion-review) · [Verification](REALISM-01.md#verification-and-limits)
 
 | Control · 21:30 | Mounted copy · 21:30 |
 |---|---|

@@ -2,7 +2,7 @@
 
 Start on `Kokanee25/Western` branch `experiment/saloon-realism-01`. Read [the review](README.md) and [camera list](VIEWS.md). The first task is proving the copy looks like the original in motion and in stills. Sean wants to judge Godot's potential before considering an engine change.
 
-**Waiting for Sean · Realism 01.** [Run 548 review](REALISM-01.md) has the matched T1 stills, tours and walks. Attempt 7 succeeded, the pod terminated, the $0.30 ceiling was restored and automatic retries ended. Keep Realism 02 on hold. Use High for any approved repeat or close contact check, then XHigh for lighting once Sean accepts the baseline. Leave main, shared assets, workflows and the launcher alone.
+**Realism 02 · Waiting for Sean on GPU launch.** Sean approved the lighting block. Read [the current checkpoint](REALISM-02.md) before continuing. [Run 548](REALISM-01.md) is frozen. Attempt 7 succeeded, the pod terminated, the $0.30 ceiling was restored and automatic retries ended. The lighting code is tested locally. No Realism 02 GPU job has run. Keep XHigh for this block. Leave main, shared assets and workflows untouched. Do not start 03.
 
 ## Realism 01 update · Sean's T1 plays every NPC
 
