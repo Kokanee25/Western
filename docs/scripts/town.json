@@ -28853,6 +28853,505 @@
      "added": "2026-12-15 (#1970)"
     }
    ]
+  },
+  {
+   "id": "silence",
+   "title": "Where nobody spoke (#2233)",
+   "when": "Any day: a thing seen, and a beat gone by with nothing said to it",
+   "built": true,
+   "reads": "TownSilences (src/people/town_silences.gd), by TownBarks `on` \"silence.<kind>\": said only if nobody else has spoken to the moment, never in a scene. `if`.`saw`: the moment's own tags (TownSilences.tags). The `dusk.`, `night.` and `sunday.` lines are TownBarks `pass`.",
+   "setting": "The saloon, the street, a shut door.",
+   "lines": [
+    {
+     "id": "silence.knock.store",
+     "speaker": "storekeeper",
+     "trigger": "PROPOSED (#2233): Through a shut door you've knocked at, nobody else answering.",
+     "when": "any day",
+     "if": {
+      "on": "silence.knock",
+      "at": "general_store",
+      "saw": "!late"
+     },
+     "condition": "",
+     "delivery": "through the boards, not unkind",
+     "words": [
+      {
+       "text": "We're shut. Seven in the morning, and I'll be glad of you.",
+       "status": "new"
+      },
+      {
+       "text": "Counter's closed. It'll all be here at seven, and so will I.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.knock.store.late",
+     "speaker": "storekeeper",
+     "trigger": "PROPOSED (#2233): Through a shut door you've knocked at, nobody else answering.",
+     "when": "any day",
+     "if": {
+      "on": "silence.knock",
+      "at": "general_store",
+      "saw": "late"
+     },
+     "condition": "",
+     "delivery": "through the boards, low, awake at once",
+     "tag": "low",
+     "words": [
+      {
+       "text": "The bar's across, and it stays across till seven.",
+       "status": "new"
+      },
+      {
+       "text": "Who's that? ... No. Whatever it is, it'll keep till seven.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.knock.store_wife",
+     "speaker": "store_wife",
+     "trigger": "PROPOSED (#2233): Through a shut door you've knocked at, nobody else answering.",
+     "when": "any day",
+     "if": {
+      "on": "silence.knock",
+      "at": "general_store",
+      "saw": "!late"
+     },
+     "condition": "",
+     "delivery": "clear, through the door, no louder than she must",
+     "tag": "proud",
+     "strength": 0.6,
+     "words": [
+      {
+       "text": "The store shuts at six. I'll thank you to come back when it is open.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.knock.store_wife.late",
+     "speaker": "store_wife",
+     "trigger": "PROPOSED (#2233): Through a shut door you've knocked at, nobody else answering.",
+     "when": "any day",
+     "if": {
+      "on": "silence.knock",
+      "at": "general_store",
+      "hour": [
+       22.0,
+       24.0
+      ]
+     },
+     "condition": "",
+     "delivery": "cold, through the door",
+     "tag": "angry",
+     "strength": 0.4,
+     "words": [
+      {
+       "text": "It is past ten o'clock. I'll thank you to take your hand off my door.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.knock.hotel.supper",
+     "speaker": "landlady",
+     "trigger": "PROPOSED (#2233): Through a shut door you've knocked at, nobody else answering.",
+     "when": "any day",
+     "if": {
+      "on": "silence.knock",
+      "at": "hotel",
+      "hour": [
+       18.0,
+       19.0
+      ]
+     },
+     "condition": "",
+     "delivery": "through the door, a spoon in her hand",
+     "words": [
+      {
+       "text": "We're at table. Supper's at six, and you'd want to have been asked.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.knock.hotel",
+     "speaker": "landlady",
+     "trigger": "PROPOSED (#2233): Through a shut door you've knocked at, nobody else answering.",
+     "when": "any day",
+     "if": {
+      "on": "silence.knock",
+      "at": "hotel",
+      "saw": "!asleep",
+      "hour": [
+       19.0,
+       29.0
+      ]
+     },
+     "condition": "",
+     "delivery": "through the door, brisk",
+     "words": [
+      {
+       "text": "Supper's done and the door's to. I guess you can say it through the wood.",
+       "status": "new"
+      },
+      {
+       "text": "Door's shut once supper's done. If it's a room you're wanting, I let those by daylight.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.knock.hotel.late",
+     "speaker": "landlady",
+     "trigger": "PROPOSED (#2233): Through a shut door you've knocked at, nobody else answering.",
+     "when": "any day",
+     "if": {
+      "on": "silence.knock",
+      "at": "hotel",
+      "saw": "asleep"
+     },
+     "condition": "",
+     "delivery": "low and cross, not to wake the house",
+     "tag": "low",
+     "words": [
+      {
+       "text": "There's people asleep in here who pay to be. Go home.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.knock.hotel.clerk",
+     "speaker": "bank_clerk",
+     "trigger": "PROPOSED (#2233): Through a shut door you've knocked at, nobody else answering.",
+     "when": "any day",
+     "if": {
+      "on": "silence.knock",
+      "at": "hotel"
+     },
+     "condition": "",
+     "delivery": "through the door, embarrassed",
+     "words": [
+      {
+       "text": "I beg your pardon. Mrs. Rudd has the key, and I'm in my stocking feet.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.knock.hotel.peck",
+     "speaker": "peck",
+     "trigger": "PROPOSED (#2233): Through a shut door you've knocked at, nobody else answering.",
+     "when": "any day",
+     "if": {
+      "on": "silence.knock",
+      "at": "hotel"
+     },
+     "condition": "",
+     "delivery": "low, close to the door",
+     "tag": "low",
+     "words": [
+      {
+       "text": "Who is it? ... I can't open to you. I'm only a lodger here.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.knock.smithy",
+     "speaker": "smith",
+     "trigger": "PROPOSED (#2233): Through a shut door you've knocked at, nobody else answering.",
+     "when": "any day",
+     "if": {
+      "on": "silence.knock",
+      "at": "blacksmith",
+      "saw": "!asleep"
+     },
+     "condition": "",
+     "delivery": "from inside, flat",
+     "words": [
+      {
+       "text": "Fire's out.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.knock.smithy.late",
+     "speaker": "smith",
+     "trigger": "PROPOSED (#2233): Through a shut door you've knocked at, nobody else answering.",
+     "when": "any day",
+     "if": {
+      "on": "silence.knock",
+      "at": "blacksmith",
+      "saw": "asleep"
+     },
+     "condition": "",
+     "delivery": "from his bed, flat",
+     "words": [
+      {
+       "text": "Is it a horse? ... Then it'll keep.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.knock.undertaker",
+     "speaker": "undertaker",
+     "trigger": "PROPOSED (#2233): Through a shut door you've knocked at, nobody else answering.",
+     "when": "any day",
+     "if": {
+      "on": "silence.knock",
+      "at": "undertaker"
+     },
+     "condition": "",
+     "delivery": "mild, through the door",
+     "words": [
+      {
+       "text": "Is anybody gone? ... Then it will keep till morning.",
+       "status": "new"
+      },
+      {
+       "text": "If you're standing up to knock, you can wait till I open.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.knock.undertaker.swede",
+     "speaker": "swede",
+     "trigger": "PROPOSED (#2233): Through a shut door you've knocked at, nobody else answering.",
+     "when": "any day",
+     "if": {
+      "on": "silence.knock",
+      "at": "undertaker",
+      "saw": "late"
+     },
+     "condition": "",
+     "delivery": "slow, half asleep",
+     "words": [
+      {
+       "text": "Is late. The shovel, she is put away, ja?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.knock.hardware",
+     "speaker": "hardware",
+     "trigger": "PROPOSED (#2233): Through a shut door you've knocked at, nobody else answering.",
+     "when": "any day",
+     "if": {
+      "on": "silence.knock",
+      "at": "hardware",
+      "saw": "!asleep"
+     },
+     "condition": "",
+     "delivery": "through the door, civil",
+     "words": [
+      {
+       "text": "We're shut. What did you want it to do? ... It'll do it just as well tomorrow.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.knock.hardware.late",
+     "speaker": "hardware",
+     "trigger": "PROPOSED (#2233): Through a shut door you've knocked at, nobody else answering.",
+     "when": "any day",
+     "if": {
+      "on": "silence.knock",
+      "at": "hardware",
+      "saw": "asleep"
+     },
+     "condition": "",
+     "delivery": "from upstairs, careful",
+     "words": [
+      {
+       "text": "I sleep on top of the powder, friend. Knock softer.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.knock.doctor",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2233): Through a shut door you've knocked at, nobody else answering.",
+     "when": "any day",
+     "if": {
+      "on": "silence.knock",
+      "at": "doctor",
+      "saw": "!asleep"
+     },
+     "condition": "",
+     "delivery": "brisk, through the door",
+     "needs": {
+      "player": {
+       "wounded": false
+      }
+     },
+     "words": [
+      {
+       "text": "Are you bleeding? Is anyone? Then come to me in the morning.",
+       "status": "new"
+      },
+      {
+       "text": "If you can knock like that there is nothing the matter with you.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.knock.doctor.late",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2233): Through a shut door you've knocked at, nobody else answering.",
+     "when": "any day",
+     "if": {
+      "on": "silence.knock",
+      "at": "doctor",
+      "saw": "asleep"
+     },
+     "condition": "",
+     "delivery": "tired, through the door",
+     "tag": "sad",
+     "strength": 0.6,
+     "needs": {
+      "player": {
+       "wounded": false
+      }
+     },
+     "words": [
+      {
+       "text": "Is anyone hurt? ... Then I can do nothing for you but go back to bed.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.knock.livery.late",
+     "speaker": "liveryman",
+     "trigger": "PROPOSED (#2233): Through a shut door you've knocked at, nobody else answering.",
+     "when": "any day",
+     "if": {
+      "on": "silence.knock",
+      "at": "livery",
+      "saw": "asleep"
+     },
+     "condition": "",
+     "delivery": "grumbling, from the straw",
+     "tag": "angry",
+     "strength": 0.4,
+     "words": [
+      {
+       "text": "Two bits a night buys the horse a bed. It don't buy you me at this hour.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.knock.livery.sarge",
+     "speaker": "town_drunk",
+     "trigger": "PROPOSED (#2233): Through a shut door you've knocked at, nobody else answering.",
+     "when": "any day",
+     "if": {
+      "on": "silence.knock",
+      "at": "livery",
+      "saw": "badge"
+     },
+     "condition": "",
+     "delivery": "loud, through the boards, pleased with it",
+     "tag": "proud",
+     "strength": 0.7,
+     "words": [
+      {
+       "text": "Halt! Who goes there? ... Wrong. Go back and do it again, Brevet.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.knock.wagonwright",
+     "speaker": "wagonwright",
+     "trigger": "PROPOSED (#2233): Through a shut door you've knocked at, nobody else answering.",
+     "when": "any day",
+     "if": {
+      "on": "silence.knock",
+      "at": "wagonwright"
+     },
+     "condition": "",
+     "delivery": "slow, through the door",
+     "words": [
+      {
+       "text": "Well. ... The tools are down, and a wheel wants daylight.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    },
+    {
+     "id": "silence.knock.carpenter",
+     "speaker": "joiner",
+     "trigger": "PROPOSED (#2233): Through a shut door you've knocked at, nobody else answering.",
+     "when": "any day",
+     "if": {
+      "on": "silence.knock",
+      "at": "carpenter"
+     },
+     "condition": "",
+     "delivery": "flat, through the door",
+     "words": [
+      {
+       "text": "I've put the plane down. Two feet or twenty, it's tomorrow.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2233)",
+     "takes": []
+    }
+   ]
   }
  ]
 }

@@ -79,6 +79,8 @@
     "room.answer": {"to": {"alive": true, "awake": true, "within": 15}},
     "room.heckle": {"to": {"alive": true, "awake": true, "within": 20}},
     "room.not_funny": {"to": {"alive": true, "awake": true, "within": 20}},
+    "silence.": {"moment": true},
+    "silence.knock.": {"moment": true, "player": {"alive": true, "awake": true, "within": 8}},
     "manners.": {"to": {"alive": true, "awake": true, "within": 16}}
   },
   "tiers": {"civ.shoved": "player", "civ.damage": "player", "civ.damage_mine": "player", "civ.damage_mine_glass": "player", "civ.chair": "player",

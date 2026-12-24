@@ -632,6 +632,21 @@ free plot, `_claim_plot`), name, born, died, with (`buried_with`: his card's poc
 (the `regard` table, else the cards); only by a man who `knows` (#1991: TownNews `knows_dead`, his version holds him
 dead, or a town day turned since he was taken); Burial's mourners likewise. FolkDayBook `dead.seen_h` 5 (about half a day before he's taken).
 
+### Where nobody spoke (#2233; `src/people/town_moments.gd`, `town_silences.gd`, `config/valley_folk.json` `silences`)
+
+`TownMoments` (`ValleyFolk.moments`) writes down what people see happen and whether a line met it within a few seconds:
+a man struck, laid out, still down, come round, dead; a gun drawn, kept out (20 s), put up, fired; a knock; the law's
+verbs; the doctor's trail; quarrels, asks, thefts and wages (off `TownHappenings.log`, `TownMoney.log`); drinks; the card
+table; you in at the saloon's door, or by a man in the street. Each: `kind`, `sub`, who did it, to whom, where, the hour, who saw it, the line
+that answered it (by its key's family, `ABOUT`: talk of other things is counted `other`). Bridge `lr_silences`
+(`table`, `all`, a kind; `off`: the town without the next part). `TownSilences` answers one still unanswered `after` s on
+(only the kinds in the data): the nearest who saw it with a line that fits (`TownBarks.pick`, `on` `silence.<kind>`, `if`.`saw`
+the moment's `tags`), one a moment, `gap_s` between any two, never over a man mid-line or in a scene
+(`scene_on`), through `Speech.say` with the need `moment` (still so: the man still out, the gun still in your hand).
+A knock at a shut door is answered through it by someone the book has in there (`DoorVoice`: a voice, no body; the
+door stays barred; the subtitle's "Someone"). `tests/test_town_silences_valley.gd`. A new kind: its rule in the data, its lines in the
+script, `still` if it can stop being so. The before and after: `docs/playtests/long-run/silences.md`.
+
 ### Speech: the one gate and the one director (#2056; `src/people/speech.gd`, `speech_watch.gd`, `config/speech.json`)
 
 **Every line anyone says goes through `Speech.say(speaker, text, opts)`**; nothing else emits `Events.spoke` or

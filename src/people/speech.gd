@@ -47,6 +47,8 @@ static var passing := false
 ## While `passing`: how long the line in the air is worth showing late (s: the opts' `keep_s`, else its tier's), for the
 ## subtitles' waiting list (PlayerWounds, #2089).
 static var passing_keep_s := 4.0
+## While `passing`: the line's key (what it's about, for TownMoments, #2233).
+static var passing_key := ""
 
 static var _data := {}
 static var _needs_cache := {}
@@ -240,12 +242,14 @@ static func say(speaker: Node, text: String, opts: Dictionary = {}) -> bool:
 		if pinned != null:
 			pinned.set(&"pin_next_talk", true)
 	passing = true
+	passing_key = key
 	passing_keep_s = float(opts.get("keep_s", (data().get("keep_s", {}) as Dictionary).get(TIER_NAMES[tier], 4.0)))
 	if opts.has("heard"):
 		Events.overheard.emit(speaker, text, opts.heard)
 	else:
 		Events.spoke.emit(speaker, text)
 	passing = false
+	passing_key = ""
 	passing_keep_s = 4.0
 	if pinned != null and is_instance_valid(pinned):
 		pinned.set(&"pin_next_talk", false)
