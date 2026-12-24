@@ -358,6 +358,8 @@
   shadow-only mesh, in a kit prop's `batch_nodes()` too) and their stretches of the built one collapse
   in place when it's in (`_shadow_zero`, as PropBatch and RubbleRest zero theirs). Trap:
   `_batch_arrays` is empty for a batch not drawn again since the build; read the batch's mesh.
+  A merge applied after its batch changed again (`_batch_done`): members are shown or hidden by
+  whether that mesh draws them (`_show_rebuilt(key, drawn)`), not by the batch being current.
   Not landed (branch `claude/gameplay-town-memory-furniture-wip`): far furniture letting go of its own
   batches under its PropBatch cell; making them again costs ~2 ms a prop, which has to come off the
   main thread first.
