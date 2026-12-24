@@ -361,12 +361,35 @@ func _elsewhere_shadows(on: bool) -> Array:
 	return out
 
 
+## A lamp's name for a variant: a dressing lamp's id (`shaded_lamp_0`), a kit lamp's prop (`KitLamp12`), else its own.
+func _lamp_name(lamp: Node) -> String:
+	if lamp.has_meta(&"dress_id"):
+		return String(lamp.get_meta(&"dress_id"))
+	return String(lamp.get_parent().name) if String(lamp.name) == "Light" else String(lamp.name)
+
+
 ## The building's lamps of these names, their shadows on or off (a variant's `unshadowed`: what a shadowed lamp costs).
 func _lamp_shadows(names: Array, on: bool) -> void:
+	var found := 0
 	for lamp: Node in b.find_children("*", "OilLamp", true, false):
-		if String(lamp.name) in names:
+		if _lamp_name(lamp) in names:
 			for l: Node in lamp.find_children("*", "OmniLight3D", true, false):
 				(l as OmniLight3D).shadow_enabled = on
+				found += 1
+	say("lamp shadows %s: %d of %d found" % ["on" if on else "off", found, names.size()])
+
+
+## The building's lamps of these names, their light's height over the lamp's foot (a variant's
+## `lamp_light`: {name: height}); returns what they were.
+func _lamp_heights(set: Dictionary) -> Dictionary:
+	var was := {}
+	for lamp: Node in b.find_children("*", "OilLamp", true, false):
+		var n := _lamp_name(lamp)
+		if set.has(n):
+			was[n] = (lamp as Node3D).position.y
+			(lamp as Node3D).position.y = float(set[n])
+	say("lamp heights: %d of %d found" % [was.size(), set.size()])
+	return was
 
 
 ## The building's fills as RoomLight has them now (each probe's level, by night and by full day, and what went
@@ -466,7 +489,9 @@ func _dials(set: Dictionary) -> Dictionary:
 	for k: String in set:
 		if k == "elsewhere_unshadowed" or k == "extra_frames":  # (applied after the settle, in _shoot_plan)
 			continue
-		if k == "unshadowed" or k == "shadowed":  # lamps by name: `"unshadowed": ["shaded_lamp_0"]`
+		if k == "lamp_light":  # lamps by name: `"lamp_light": {"shaded_lamp_0": 0.38}`
+			was[k] = _lamp_heights(set[k])
+		elif k == "unshadowed" or k == "shadowed":  # lamps by name: `"unshadowed": ["shaded_lamp_0"]`
 			was["shadowed" if k == "unshadowed" else "unshadowed"] = set[k]
 			_lamp_shadows(set[k], k == "shadowed")
 		elif k == "soft_shadows":
