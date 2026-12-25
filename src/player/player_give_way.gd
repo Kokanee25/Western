@@ -134,8 +134,18 @@ func _steer(wish: Vector3, delta: float) -> Vector3:
 		_gap_legs.clear()
 		contact = null
 		return wish
-	var way := flat.normalized()
+	var wished := flat.normalized()
+	var way := wished
 	var me := player.global_position
+	# On your way round to a gap, it's the leg you're walking that a man's in the way of (Kett stood at the end of the
+	# shack's open leaf, the one way round it: touching him threw the way round away, and you walked back into the
+	# pocket behind the leaf, over and over: main's red of 2026-12-25).
+	var on_leg := false
+	if _gap_to != Vector3.INF and wished.dot(_gap_way_at) >= 0.7 and _gap_t <= GAP_MOST_S:
+		var leg := Vector3(_gap_to.x - me.x, 0.0, _gap_to.z - me.z)
+		if leg.length() > GAP_THERE_M:
+			on_leg = true
+			way = leg.normalized()
 	var r_me: float = player.tuning.radius if player.tuning else 0.3
 	var see := _see_m
 	var lane := _lane_m
@@ -167,9 +177,10 @@ func _steer(wish: Vector3, delta: float) -> Vector3:
 	if near_man == null:
 		contact = null
 		_stuck_t = 0.0
-		return _to_gap(wish, way, flat.length(), delta)
-	_gap_to = Vector3.INF
-	_gap_legs.clear()
+		return _to_gap(wish, wished, flat.length(), delta)
+	if not on_leg:
+		_gap_to = Vector3.INF
+		_gap_legs.clear()
 	if near_man != contact:
 		contact = near_man
 		_stuck_t = 0.0
@@ -181,7 +192,10 @@ func _steer(wish: Vector3, delta: float) -> Vector3:
 	n = n.normalized()
 	var into := way.dot(n)
 	if into < 0.2:
-		return wish  # glancing: the slide has it
+		return _to_gap(wish, wished, flat.length(), delta) if on_leg else wish  # glancing: the slide has it
+	if on_leg:
+		_gap_t += delta
+		_gap_stall = 0.0  # (a man's in it, not the leg blocked)
 	if _side == 0.0:
 		_side = _pick_side(near_man, way, n)
 	var tangent := Vector3(-n.z, 0.0, n.x) * _side
@@ -201,7 +215,10 @@ func _steer(wish: Vector3, delta: float) -> Vector3:
 		_side = -_side
 	if _stuck_t >= _nudge_after_s:
 		_stuck_t = 0.0
-		nudge(near_man, way)
+		# Nowhere for him to go, and none your way past him on this side: round him by the other, if that's open (Kett
+		# stood at one side of the shack's doorway, you held between him and its wall, the rest of the doorway clear).
+		if not nudge(near_man, way) and _through(player.global_transform, -tangent.normalized() * 0.5, false):
+			_side = -_side
 	return turned.normalized() * flat.length() * _squeeze_pace
 
 
@@ -344,7 +361,10 @@ func _through(xf: Transform3D, on: Vector3, past_men := true) -> bool:
 	q.from = xf
 	q.motion = on
 	q.margin = player.safe_margin
-	var ex: Array[RID] = []
+	# What's loose and touching you to begin with is left out first: a sweep that starts in anything meets nothing after
+	# (Jolt's), so with a bit of the broken door underfoot it read clear through the shack's leaf and its wall, and the
+	# look walked you into them over and over (main's red of 2026-12-25).
+	var ex: Array[RID] = _touching(xf, past_men)
 	for i in 4:
 		q.exclude_bodies = ex
 		var r := PhysicsTestMotionResult3D.new()
@@ -361,6 +381,26 @@ func _through(xf: Transform3D, on: Vector3, past_men := true) -> bool:
 	return false
 
 
+## What isn't fixed that you'd touch stood at `xf`: loose pieces, and men too with `men`.
+func _touching(xf: Transform3D, men: bool) -> Array[RID]:
+	var out: Array[RID] = []
+	var cs := player.collision
+	if cs == null or cs.shape == null:
+		return out
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = cs.shape
+	q.transform = xf * cs.transform
+	q.margin = TOUCH_M
+	q.collision_mask = player.collision_mask
+	q.exclude = [player.get_rid()]
+	for hit in World.space(player).intersect_shape(q, 16):
+		var co := hit.collider as CollisionObject3D
+		if co != null and (co is RigidBody3D or men and co.get_parent() is HumanBody):
+			out.append(co.get_rid())
+	return out
+
+
+const TOUCH_M := 0.02
 var _hit_n := Vector3.ZERO  # (what `_through` last stopped on: its face)
 var _gap_t := 0.0
 var _gap_from := Vector3.ZERO
@@ -536,6 +576,9 @@ func _drive(delta: float) -> void:
 			_look(m, 1.6)
 		var spot: Vector3 = e.spot
 		if spot == Vector3.INF:
+			# (No room found for him from there: you've moved since, so looked for again.)
+			if e.get("none", false) and e.t >= float(e.get("look_at", 0.0)) and rel.length() < _again_m:
+				_spot(m, e, me)
 			continue
 		m.give_way_go = true
 		var tw := Time.get_ticks_usec()
@@ -567,6 +610,7 @@ func _let_go(m: HumanBody) -> void:
 ## aren't in his room's way (a shoulder touching yours closed both sides before), only the line toward you is
 ## left out. No room at all: he turns side-on.
 func _spot(m: HumanBody, e: Dictionary, me: Vector3) -> void:
+	e["none"] = false
 	var way: Vector3 = e.way
 	var rel := m.global_position - me
 	rel.y = 0.0
@@ -595,6 +639,11 @@ func _spot(m: HumanBody, e: Dictionary, me: Vector3) -> void:
 			e.spot = m.global_position + pick * pick_got
 			return
 	e.spot = m.global_position + best * best_got if best != Vector3.ZERO else Vector3.INF
+	e["none"] = best == Vector3.ZERO
+	e["look_at"] = float(e.t) + LOOK_AGAIN_S
+
+
+const LOOK_AGAIN_S := 0.5
 
 
 ## How far he could step along `dir` (up to `want` m) before his walk's sweep meets something (a wall, a man,

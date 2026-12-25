@@ -20,6 +20,7 @@
   "groups": {
     "canary": [
       "test_slice_whole.gd", "test_no_law_carry.gd", "test_no_law_murder.gd", "test_no_justice_whole.gd", "test_no_justice_shack_walk.gd",
+      "test_no_justice_arrest_walk.gd",
       "test_card_game.gd", "test_sheriff.gd", "test_save_game.gd"
     ],
     "missions": [

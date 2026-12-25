@@ -761,6 +761,13 @@ func _step_over(delta: float) -> void:
 		_over_id = 0
 		return
 	if _over_id == 0:
+		var under := _underfoot() if _head_stopped() else null
+		if under != null:
+			_over_id = under.get_instance_id()
+			_over_from = global_position
+			_over_way = way
+			_over_s = 0.0
+			return
 		for k in get_slide_collision_count():
 			var col := get_slide_collision(k)
 			var rb := col.get_collider() as RigidBody3D
@@ -785,6 +792,29 @@ func _step_over(delta: float) -> void:
 	if held != null:
 		add_collision_exception_with(held)
 		_waded[held.get_instance_id()] = held.get_rid()
+
+
+## Your head's against something fixed: a doorway's lintel, you up on a stick lying across it, your shoulder too near the
+## jamb to stoop (the shack's front door, 2026-12-25: held there). Then it's the piece under your boots you step off.
+func _head_stopped() -> bool:
+	var cap := collision.shape as CapsuleShape3D
+	if cap == null:
+		return false
+	var brow := collision.global_position.y + cap.height * 0.5 - cap.radius
+	for k in get_slide_collision_count():
+		var col := get_slide_collision(k)
+		if col.get_collider() is StaticBody3D and col.get_position().y > brow:
+			return true
+	return false
+
+
+## The light loose piece you're stood on (null: none, or it's the ground).
+func _underfoot() -> RigidBody3D:
+	var hit := KinematicCollision3D.new()
+	if not test_move(global_transform, Vector3.DOWN * 0.05, hit):
+		return null
+	var rb := hit.get_collider() as RigidBody3D
+	return rb if rb != null and rb.mass <= tuning.wade_max_kg and rb.is_in_group(&"rubble") else null
 
 
 ## Is this piece let through you now (`_wade`)?
