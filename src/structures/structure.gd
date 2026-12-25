@@ -150,6 +150,27 @@ var _batch_arrays := {}
 ## so such boards batch only with boards facing the same way, merged in their own frame.
 var _batch_axes := {}
 var _batch_dirty := {}
+## Batch -> the ids of members that have left it since it was last drawn (`unbatch`). Only they come
+## out of what draws it, where they are, when that needs none of its other members (#2209: a ball into
+## a resting wall made its piece's members again, up to 512 of them, to draw the piece without one
+## board): an instanced batch moves its last instances into the board's place (`_inst_less`), a merged
+## one with members at rest collapses the board's stretch of vertices (`_merged_less`). Anything else
+## (`_batch_whole`: a member added, a look that wants places; a merged piece that's all nodes) is drawn
+## again from its list, as before.
+var _batch_gone := {}
+var _batch_whole := {}
+## Instanced batch drawn again since the build -> [its instances as its MultiMesh has them (20 floats
+## each), each instance's member's id]. Only these keep a copy: an untouched batch's instances are the
+## rendering server's alone.
+var _inst_live := {}
+## Merged batch with members at rest -> [each member's id in the order its mesh has them (&"" once its
+## stretch is collapsed), each one's first vertex (one more entry than members)]: read from its list the
+## first time one of them leaves (`_merged_note`).
+var _merged_at := {}
+## Counted for tests and measures: batches drawn again from every member they have, and members taken
+## out of one in place.
+static var batch_remakes := 0
+static var batch_edits := 0
 ## Batch -> [segments, role] for boards and strips shared by their shape (PropKit.shared_board,
 ## shared_strips) drawn by the library shader: drawn as instances of one board a metre each way
 ## (PropKit.unit_board; #1262), each board's place, size, seed, warp, nails and ground its instance's,
@@ -1111,6 +1132,7 @@ func _any_fire(list: Array) -> bool:
 func _apply_batch(key: Array, list: Array, arrays: Array, fire: bool, inputs: Variant = null) -> void:
 	var mat: Material = key[0]
 	var old: MeshInstance3D = _batches.get(key)
+	_merged_at.erase(key)  # (a new mesh: where its members' vertices are is read again when it's wanted)
 	if _shadow_ranges.has(key):
 		_shadow_gone[key] = true
 	if list.is_empty() or arrays.is_empty():
@@ -1277,8 +1299,10 @@ func unbatch(m: StructureMember, soon := false, aside := false) -> void:
 	_batched.erase(m)
 	_slot.erase(m)
 	_hide_after.erase(m)
-	(_batch_members.get(key, []) as Array).erase(m)
-	_dirty_batch(key)
+	var list := _batch_members.get(key, []) as Array
+	_merged_note(key, list)  # (where each member's vertices are, before the list closes up)
+	list.erase(m)
+	_batch_less(key, m.member_id)
 	_own_fire_look(m)  # charred, it stays charred
 	var mi := m.drawn_node()
 	if not soon:
@@ -1336,9 +1360,20 @@ func _batch_new(m: StructureMember) -> void:
 		_rebuild_dirty_batches.call_deferred()
 
 
+## A batch to be drawn again from its list, whole.
 func _dirty_batch(key: Array) -> void:
-	if sleep != null:
-		sleep.wake_key(key)  # (drawn again from its members: the piece's that rest as rows, made)
+	_batch_whole[key] = true
+	if sleep != null and not _batch_inst.has(key):
+		# A merge reads its members' nodes: the piece's that rest as rows, made. (An instanced batch reads a
+		# row where it's written down: `_board_rows`.)
+		sleep.wake_key(key)
+	_batch_dirty[key] = true
+	_batch_gen[key] = int(_batch_gen.get(key, 0)) + 1
+
+
+## A member has left batch `key` (`unbatch`): drawn again without it, its other members left as they are.
+func _batch_less(key: Array, id: StringName) -> void:
+	(_batch_gone.get_or_add(key, []) as Array).append(id)
 	_batch_dirty[key] = true
 	_batch_gen[key] = int(_batch_gen.get(key, 0)) + 1
 
@@ -1366,9 +1401,19 @@ func _rebuild_dirty_batches() -> void:
 	for key: Array in _batch_dirty.keys():
 		if _batch_over(t0):
 			break
+		var gone: Array = _batch_gone.get(key, [])
+		_batch_gone.erase(key)
+		if not _batch_whole.erase(key) and not gone.is_empty() and _batch_take_out(key, gone):
+			_batch_dirty.erase(key)
+			_show_rebuilt(key)
+			continue
+		if sleep != null and not _batch_inst.has(key):
+			sleep.wake_key(key)  # (a merged piece drawn again without a member, with no way to do it in place)
+		_merged_at.erase(key)
 		var list: Array = (_batch_members.get(key, []) as Array).duplicate()
 		_batch_frame_units += list.size()
 		_batch_dirty.erase(key)
+		batch_remakes += 1
 		if _batch_inst.has(key):
 			_apply_instances(key, list)  # (no merge: its instances' data, here)
 			_show_rebuilt(key)
@@ -1825,18 +1870,25 @@ func _set_shadow_new(mesh: ArrayMesh) -> void:
 func _shadow_zero(key: Array) -> void:
 	var span: Variant = _shadow_ranges.get(key)
 	_shadow_ranges.erase(key)
-	if span == null or (span as Vector2i).y <= 0 or _shadow == null or not is_instance_valid(_shadow):
+	if span == null:
+		return
+	_shadow_collapse((span as Vector2i).x, (span as Vector2i).y)
+	if _shadow_ranges.is_empty() and _shadow != null and is_instance_valid(_shadow):
+		_shadow.queue_free()  # (nothing of the built shadow left)
+		_shadow = null
+
+
+## `n` vertices of the built shadow from `first` collapsed in place (a batch's stretch, or one member's of it).
+func _shadow_collapse(first: int, n: int) -> void:
+	if n <= 0 or _shadow == null or not is_instance_valid(_shadow):
 		return
 	var mesh := _shadow.mesh as ArrayMesh
 	if mesh == null or mesh.get_surface_count() == 0:
 		return
 	var stride := RenderingServer.mesh_surface_get_format_vertex_stride(mesh.surface_get_format(0), mesh.surface_get_array_len(0))
 	var zeros := PackedByteArray()
-	zeros.resize((span as Vector2i).y * stride)
-	RenderingServer.mesh_surface_update_vertex_region(mesh.get_rid(), 0, (span as Vector2i).x * stride, zeros)
-	if _shadow_ranges.is_empty():
-		_shadow.queue_free()  # (nothing of the built shadow left)
-		_shadow = null
+	zeros.resize(n * stride)
+	RenderingServer.mesh_surface_update_vertex_region(mesh.get_rid(), 0, first * stride, zeros)
 
 
 ## The shadow mesh again, soon: on a worker thread, one at a time, at most every
@@ -1939,6 +1991,10 @@ func _clear_batches() -> void:
 	_batch_arrays.clear()
 	_batch_axes.clear()
 	_batch_dirty.clear()
+	_batch_gone.clear()
+	_batch_whole.clear()
+	_inst_live.clear()
+	_merged_at.clear()
 	_show_after.clear()
 	_hide_after.clear()
 	_fire_mats.clear()
@@ -1990,26 +2046,29 @@ func _apply_instances(key: Array, list: Array) -> void:
 	var n := 0
 	var bounds := [Vector3.INF, -Vector3.INF]
 	var ranges := {}  # member -> Vector2i(its first instance, how many)
-	for m: StructureMember in list:
-		var k := _board_rows(m, buf, shadow, bounds)
+	var building := _wood_collect is Dictionary
+	var ids: Array[StringName] = []  # (each instance's member: kept once it's drawn again, `_inst_live`)
+	for e: Variant in list:
+		var k := _board_rows(e, buf, shadow, bounds)
 		if k < 0:
-			m.drawn_node().visible = true
+			(e as StructureMember).drawn_node().visible = true
 		elif k > 0:
-			if _wood_collect is Dictionary:
-				ranges[m] = Vector2i(n, k)
+			if building:
+				ranges[e] = Vector2i(n, k)
+			else:
+				var id: StringName = sleep.rows.ids[e] if e is int else (e as StructureMember).member_id
+				for i in k:
+					ids.append(id)
 			n += k
 	var lo: Vector3 = bounds[0]
 	var hi: Vector3 = bounds[1]
 	if n == 0:
-		if node:
-			node.queue_free()
-		_batches.erase(key)
-		_inst_shadow.erase(key)
-		_inst_box.erase(key)
-		_wood_group_of.erase(key)
-		_wood_rows.erase(key)
-		_inst_shadow_soon()
+		_inst_none(key)
 		return
+	if building:
+		_inst_live.erase(key)
+	else:
+		_inst_live[key] = [buf, ids]
 	var ig: Array = _batch_inst[key]
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -2034,38 +2093,219 @@ func _apply_instances(key: Array, list: Array) -> void:
 	_inst_shadow_soon()
 
 
+## Nothing left of an instanced batch.
+func _inst_none(key: Array) -> void:
+	var node: Node = _batches.get(key)
+	if node:
+		node.queue_free()
+	_batches.erase(key)
+	_inst_live.erase(key)
+	_inst_shadow.erase(key)
+	_inst_box.erase(key)
+	_wood_group_of.erase(key)
+	_wood_rows.erase(key)
+	_inst_shadow_soon()
+
+
+## The members `gone` (ids) out of what draws batch `key`, in place: false if it can't be done without
+## reading the batch's other members (it's drawn again from its list then).
+func _batch_take_out(key: Array, gone: Array) -> bool:
+	return _inst_less(key, gone) if _batch_inst.has(key) else _merged_less(key, gone)
+
+
+## An instanced batch drawn without the members `gone`: for each of their instances the last one is
+## moved into its place and the count comes down by one, in the far lamps' boxes too. Needs the batch's
+## own copy of its instances (`_inst_live`: it has one once it's been drawn again from its list).
+func _inst_less(key: Array, gone: Array) -> bool:
+	var live: Variant = _inst_live.get(key)
+	var node := _batches.get(key) as MultiMeshInstance3D
+	if live == null or node == null or node.multimesh == null:
+		return false
+	var buf: PackedFloat32Array = live[0]
+	var ids: Array[StringName] = live[1]
+	var shadow: PackedFloat32Array = _inst_shadow.get(key, PackedFloat32Array())
+	live[0] = PackedFloat32Array()  # (their only holders while they're written: no copy of the whole on write)
+	_inst_shadow[key] = PackedFloat32Array()
+	var n := ids.size()
+	if shadow.size() != n * 12 or buf.size() != n * 20:
+		_inst_live.erase(key)
+		_inst_shadow[key] = shadow
+		return false
+	for id: StringName in gone:
+		var i := ids.find(id)
+		if i >= 0:
+			batch_edits += 1
+		while i >= 0:
+			n -= 1
+			if i != n:
+				for f in 20:
+					buf[i * 20 + f] = buf[n * 20 + f]
+				for f in 12:
+					shadow[i * 12 + f] = shadow[n * 12 + f]
+				ids[i] = ids[n]
+			ids.resize(n)
+			i = ids.find(id, i)
+	if n == 0:
+		_inst_none(key)
+		return true
+	buf.resize(n * 20)
+	shadow.resize(n * 12)
+	live[0] = buf
+	_inst_shadow[key] = shadow
+	node.multimesh.instance_count = n
+	node.multimesh.buffer = buf
+	_inst_shadow_soon()
+	return true
+
+
+## Where each member's vertices are in merged batch `key`'s mesh, read from its list as it stands (`list`,
+## before a member leaves it) the first time that's wanted: only for a piece with members at rest as rows
+## (one that's all nodes is merged again on a worker, as ever), whose mesh is its list's (not waiting to be
+## drawn again), each member's stretch as long as its own mesh's.
+func _merged_note(key: Array, list: Array) -> void:
+	if sleep == null or sleep.rows == null or _merged_at.has(key) or _batch_inst.has(key) or _batch_dirty.has(key) \
+			or _fire_mats.has(key) or _batch_task >= 0:
+		return
+	var resting := false
+	for e: Variant in list:
+		if e is int:
+			resting = true
+			break
+	var node := _batches.get(key) as MeshInstance3D
+	var mesh := node.mesh as ArrayMesh if node else null
+	if not resting or mesh == null or mesh.get_surface_count() == 0:
+		return
+	var ids: Array[StringName] = []
+	var firsts := PackedInt32Array()
+	var at := 0
+	var table := sleep.rows
+	for e: Variant in list:
+		var part: ArrayMesh
+		if e is int:
+			ids.append(table.ids[e])
+			part = table.mesh_of(e) as ArrayMesh
+		else:
+			ids.append((e as StructureMember).member_id)
+			part = (e as StructureMember).drawn_mesh() as ArrayMesh
+		if part == null or part.get_surface_count() == 0:
+			return
+		firsts.append(at)
+		at += part.surface_get_array_len(0)
+	firsts.append(at)
+	if at == mesh.surface_get_array_len(0):
+		_merged_at[key] = [ids, firsts]
+
+
+## A merged batch drawn without the members `gone`: each one's stretch of the mesh's vertices collapsed
+## to a point where it is (its triangles are only its own, so they draw nothing; no mesh made, no member
+## read), and its shadow's the same: in the built shadow if the batch still casts from it, else out of the
+## arrays the next shadow is merged from.
+func _merged_less(key: Array, gone: Array) -> bool:
+	var at: Variant = _merged_at.get(key)
+	var node := _batches.get(key) as MeshInstance3D
+	var mesh := node.mesh as ArrayMesh if node else null
+	if at == null or mesh == null or (_batch_members.get(key, []) as Array).is_empty():
+		return false
+	var ids: Array[StringName] = at[0]
+	var firsts: PackedInt32Array = at[1]
+	var stride := RenderingServer.mesh_surface_get_format_vertex_stride(mesh.surface_get_format(0), mesh.surface_get_array_len(0))
+	var again := _batch_arrays.has(key)  # (drawn again since the build: it casts from `_shadow_new`'s merge)
+	var built: Variant = null if again or _shadow_gone.has(key) or _shadow_going.has(key) else _shadow_ranges.get(key)
+	for id: StringName in gone:
+		var i := ids.find(id)
+		if i < 0:
+			continue  # (not in the mesh that's drawn: nothing of it to take out)
+		ids[i] = &""
+		var first := firsts[i]
+		var n := firsts[i + 1] - first
+		batch_edits += 1
+		if n <= 0:
+			continue
+		var zeros := PackedByteArray()
+		zeros.resize(n * stride)
+		RenderingServer.mesh_surface_update_vertex_region(mesh.get_rid(), 0, first * stride, zeros)
+		if built != null:
+			_shadow_collapse((built as Vector2i).x + first, n)
+		elif again:
+			_shadow_less(key, i, first, n)
+	return true
+
+
+## Member `i`'s vertices (`n` from `first`) out of what the next shadow is merged from for batch `key`
+## (`_batch_arrays`): a new entry in the old one's place, never the old one changed (a merge on a worker
+## may be reading it).
+func _shadow_less(key: Array, i: int, first: int, n: int) -> void:
+	var part: Variant = _batch_arrays[key]
+	if part is Dictionary:
+		var arrays: Array = (part.arrays as Array).duplicate()
+		if i < arrays.size():
+			var none: Array = []
+			none.resize(Mesh.ARRAY_MAX)
+			none[Mesh.ARRAY_VERTEX] = PackedVector3Array()
+			arrays[i] = none
+		_batch_arrays[key] = {"arrays": arrays, "xfs": part.xfs}
+	else:
+		var arrays: Array = (part as Array).duplicate()
+		var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for j in range(first, mini(first + n, v.size())):
+			v[j] = Vector3.ZERO
+		arrays[Mesh.ARRAY_VERTEX] = v
+		_batch_arrays[key] = arrays
+	_shadow_soon()
+
+
 ## A member's boards as instances (20 floats each into `buf`: a 3x4 transform by rows, the colour, the
 ## custom data; the far lamps' box of each into `shadow`, 12 floats) and their bounds into `box` ([lo, hi]):
 ## how many, or -1 if it isn't a shared board.
-func _board_rows(m: StructureMember, buf: PackedFloat32Array, shadow: PackedFloat32Array, box: Array) -> int:
+func _board_rows(e: Variant, buf: PackedFloat32Array, shadow: PackedFloat32Array, box: Array) -> int:
 	# Read as data: a resting member's nodes are freed (StructureMember._rest_data), not made again here,
-	# nor its shared mesh (MeshRecipe, #2209: its shape is all a row of instances needs).
-	var recipe := m.drawn_recipe()
-	if recipe == null:
-		if m.drawn_mesh() == null:
+	# nor its shared mesh (MeshRecipe, #2209: its shape is all a row of instances needs). A member at rest
+	# as a row (`e` its row, as its batch's list has it) is read where it's written down, nothing made.
+	var recipe: MeshRecipe
+	var xf: Transform3D
+	var b: Vector4
+	var ground := 0.0
+	var rng := 0
+	if e is int:
+		var table := sleep.rows
+		recipe = table.recipe_of(e)
+		if recipe == null:
 			return 0
-		push_warning("Structure: %s in an instanced batch isn't a shared board" % m.member_id)
-		return -1
-	var xf := m.transform * m.drawn_transform()
-	var b: Vector4 = m.drawn_meta(&"board", Vector4.ZERO)
-	var look := Vector4(b.y, b.z, b.w, float(m.drawn_meta(&"board_ground", 0.0)))
+		xf = table.transform_of(e) * table.mesh_place(e)
+		b = table.rest_meta(e, &"board", Vector4.ZERO)
+		ground = float(table.rest_meta(e, &"board_ground", 0.0))
+		if not recipe.strips.is_empty():
+			rng = table.rest_meta(e, &"strips_rng", 0)
+	else:
+		var m: StructureMember = e
+		recipe = m.drawn_recipe()
+		if recipe == null:
+			if m.drawn_mesh() == null:
+				return 0
+			push_warning("Structure: %s in an instanced batch isn't a shared board" % m.member_id)
+			return -1
+		xf = m.transform * m.drawn_transform()
+		b = m.drawn_meta(&"board", Vector4.ZERO)
+		ground = float(m.drawn_meta(&"board_ground", 0.0))
+		if not recipe.strips.is_empty():
+			rng = m.drawn_meta(&"strips_rng", 0)
+	var look := Vector4(b.y, b.z, b.w, ground)
 	var boards: Array = []  # [transform, size, seed]
 	if not recipe.strips.is_empty():
 		var sk: Array = recipe.strips
 		var widths: Array = recipe.strip_widths
 		var ys := PropKit.strip_centres(sk[1], widths)
-		var rng: int = m.drawn_meta(&"strips_rng", 0)
 		for i in widths.size():
 			boards.append([xf.translated_local(Vector3(0.0, ys[i], 0.0)), Vector3(sk[0], widths[i], sk[2]), PropKit.strip_seed(rng, i)])
 	else:
 		var k: Array = recipe.board
 		boards.append([xf, Vector3(k[0], k[1], k[2]), b.x])
-	for e: Array in boards:
-		var at: Transform3D = e[0]
-		var size: Vector3 = e[1]
+	for bd: Array in boards:
+		var at: Transform3D = bd[0]
+		var size: Vector3 = bd[1]
 		var bs := at.basis
 		buf.append_array([bs.x.x, bs.y.x, bs.z.x, at.origin.x, bs.x.y, bs.y.y, bs.z.y, at.origin.y,
-				bs.x.z, bs.y.z, bs.z.z, at.origin.z, look.x, look.y, look.z, look.w, size.x, size.y, size.z, e[2]])
+				bs.x.z, bs.y.z, bs.z.z, at.origin.z, look.x, look.y, look.z, look.w, size.x, size.y, size.z, bd[2]])
 		# The far lamps' shadow: a unit box (centred) scaled to the board, its middle where the board's is.
 		var c := at * Vector3(size.x * 0.5, 0.0, 0.0)
 		var sx := bs.x * size.x

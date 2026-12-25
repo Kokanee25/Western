@@ -360,6 +360,24 @@
   `_batch_arrays` is empty for a batch not drawn again since the build; read the batch's mesh.
   A merge applied after its batch changed again (`_batch_done`): members are shown or hidden by
   whether that mesh draws them (`_show_rebuilt(key, drawn)`), not by the batch being current.
+  **One board out of a batch, its neighbours left alone** (#2209, part 2's fourth piece): a ball into a
+  resting wall made its batch piece's members again (up to 512) to draw the piece without one board.
+  `unbatch` now only notes the member gone (`_batch_less`, `_batch_gone`); the rebuild takes it out of
+  what draws the batch in place (`_batch_take_out`) and nobody is woken. An instanced batch moves its
+  last instances into the board's place and brings the count down (`_inst_less`), the far lamps' boxes
+  the same; it needs its own copy of its instances (`_inst_live`: [the buffer, each instance's member's
+  id]), which it has from the first time it's drawn again from its list after the build, and that first
+  time reads its resting members where they're written down (`_board_rows` takes a row:
+  `MemberRows.recipe_of`, `mesh_place`, `rest_meta`). A merged batch with members at rest collapses the
+  board's stretch of vertices where it is (`_merged_less`; where each member's vertices are is read from
+  the list the first time, `_merged_note`), in the built shadow too (`_shadow_collapse`) or out of the
+  arrays the next shadow's merged from (`_shadow_less`); a merged piece that's all nodes is merged again
+  on a worker as before. `_dirty_batch` (a member added, a look that wants places) still draws the batch
+  again whole (`_batch_whole`): an instanced one from rows, a merged one with its piece made. Counted:
+  `Structure.batch_remakes`, `batch_edits`, beside `StructureSleep.single_wakes`, `piece_wakes`,
+  `whole_wakes`. Traps: the headless renderer doesn't keep a changed stretch of vertices, so the collapse
+  is read back only under a real one (`tests/test_town_memory.gd` says so and checks it there); a batch's
+  list holds a row's number where its member rests, so a new reader of a list takes an `int` or a member.
   Not landed (branch `claude/gameplay-town-memory-furniture-wip`): far furniture letting go of its own
   batches under its PropBatch cell; making them again costs ~2 ms a prop, which has to come off the
   main thread first.

@@ -317,6 +317,225 @@ func test_a_ball_into_a_resting_wall() -> void:
 	b.free()
 
 
+# A ray from outside `b` that meets one of its resting members' cells: [the hit, where it's from], or [].
+func _ray_to_a_cell(b: Structure) -> Array:
+	var box := b.global_transform * b.bounds()
+	var mid := box.get_center()
+	for dy: float in [1.4, 1.0, 1.8, 0.6, 2.4]:
+		for dx: float in [0.9, -0.9, 1.7, -1.7, 2.5, -2.5]:
+			for side: Vector3 in [Vector3(0, 0, 1), Vector3(0, 0, -1), Vector3(1, 0, 0), Vector3(-1, 0, 0)]:
+				var across := Vector3(side.z, 0, side.x) * dx
+				var from := Vector3(mid.x, box.position.y + dy, mid.z) + side * (box.size.length() + 2.0) + across
+				var q := PhysicsRayQueryParameters3D.create(from, Vector3(mid.x, box.position.y + dy, mid.z) + across, Layers.BULLETS)
+				var hit := World.space(self).intersect_ray(q)
+				if not hit.is_empty() and hit.collider is StructureCell:
+					return [hit, from]
+	return []
+
+
+## (#2209, part 2: one board out of a batch.) A ball into a far hotel at rest: the boards it strikes are
+## made, and the members the settle's update reads on the load's way down, each asked for by name. No
+## batch piece's members are made to draw the piece without the board (a piece is up to 512), no building
+## is made whole, and the only batches drawn again from their lists are the struck boards' own, their
+## resting members read where they're written down.
+func test_a_ball_into_a_far_hotel_wakes_only_what_it_needs() -> void:
+	var b := _building("hotel")
+	b.position = Vector3(120, 0, 0)
+	await physics_frames(3)
+	await b.warm_analysis()
+	await physics_frames(2)
+	var asleep := _rest(b)
+	var found := _ray_to_a_cell(b)
+	if not check(not found.is_empty(), "a ray from outside meets its resting members' cell"):
+		b.free()
+		return
+	var hit: Dictionary = found[0]
+	var from: Vector3 = found[1]
+	var dir := ((hit.position as Vector3) - from).normalized()
+	StructureSleep.whole_wakes.clear()
+	StructureSleep.piece_wakes = 0
+	StructureSleep.single_wakes = 0
+	var remakes := Structure.batch_remakes
+	var edits := Structure.batch_edits
+	var bal := Ballistics.new()
+	add_child(bal)
+	bal.fire(from, dir, 380.0, 0.0162, 0.0115)
+	await physics_frames(30)
+	var struck := 0
+	var out_of_batch := 0
+	for m: StructureMember in b.members.values():
+		if not m.holes.is_empty() or m.broken:
+			struck += 1
+		if not b._batched.has(m) and m.kind != &"glass" and (not m.holes.is_empty() or m.broken):
+			out_of_batch += 1
+	var made := asleep - b.sleep.asleep_n()
+	var read := b.last_analysis.last_set if b.last_analysis != null else 0
+	print("  the shot and its settle made %d members of %d: %d struck, the settle's update worked %d out again; %d batches drawn again from their lists, %d members taken out in place" % [
+			made, b.member_count(), struck, read, Structure.batch_remakes - remakes, Structure.batch_edits - edits])
+	check(struck >= 1, "the ball holes or breaks what it strikes (%d)" % struck)
+	check_eq(StructureSleep.piece_wakes, 0, "no batch piece's members are made to draw it without the board")
+	check_eq(StructureSleep.whole_wakes.size(), 0, "and the building isn't made whole (%s)" % [StructureSleep.whole_wakes])
+	check_eq(StructureSleep.single_wakes, made, "every member made was asked for by itself (%d of %d)" % [StructureSleep.single_wakes, made])
+	check(Structure.batch_remakes - remakes <= out_of_batch, "only the struck boards' batches are drawn again (%d for %d boards)" % [
+			Structure.batch_remakes - remakes, out_of_batch])
+	check(b._batch_dirty.is_empty() and b._batch_gone.is_empty(), "and each is drawn without its board")
+	bal.queue_free()
+	b.free()
+
+
+# A batch (instanced or merged, as asked) with the most members at rest as rows: its key, or [].
+static func _resting_batch(b: Structure, instanced: bool) -> Array:
+	var best: Array = []
+	var most := 1
+	for k: Array in b._batch_members:
+		if b._batch_inst.has(k) != instanced:
+			continue
+		var n := 0
+		for e: Variant in b._batch_members[k]:
+			if e is int:
+				n += 1
+		if n > most:
+			most = n
+			best = k
+	return best
+
+
+static func _sorted_rows(buf: PackedFloat32Array) -> Array:
+	var out: Array = []
+	for i in range(0, buf.size(), 20):
+		out.append(Array(buf.slice(i, i + 20)))
+	out.sort()
+	return out
+
+
+## (#2209) A board out of a resting instanced batch: the batch is drawn again from its list with its
+## resting members read where they're written down, none of them made, and what it draws of them is
+## what it drew when they were nodes.
+func test_a_resting_instanced_batch_is_drawn_again_from_its_rows() -> void:
+	var b := _building("doctor", "doctor_rows_drawn")
+	b.position = Vector3(40, 0, 0)
+	await physics_frames(3)
+	await b.warm_analysis()
+	await physics_frames(2)
+	var built := {}  # instanced batch -> its instances as built, every member a node
+	for k: Array in b._batch_inst:
+		built[k] = (b._batches[k] as MultiMeshInstance3D).multimesh.buffer
+	_rest(b)
+	var key := _resting_batch(b, true)
+	if not check(not key.is_empty(), "an instanced batch with members at rest"):
+		b.free()
+		return
+	var list: Array = b._batch_members[key]
+	var row := -1
+	for e: Variant in list:
+		if e is int:
+			row = e
+	StructureSleep.piece_wakes = 0
+	var m := b.get_member(b.sleep.rows.ids[row])
+	var asleep := b.sleep.asleep_n()
+	var its := PackedFloat32Array()
+	b._board_rows(m, its, PackedFloat32Array(), [Vector3.INF, -Vector3.INF])
+	var remakes := Structure.batch_remakes
+	b.unbatch(m)
+	await physics_frames(2)
+	check_eq(b.sleep.asleep_n(), asleep, "nobody else is made to draw the batch without it")
+	check_eq(StructureSleep.piece_wakes, 0, "nor its piece")
+	check_eq(Structure.batch_remakes - remakes, 1, "the batch is drawn again from its list")
+	var was := _sorted_rows(built[key])
+	for r: Array in _sorted_rows(its):
+		was.erase(r)
+	var now := _sorted_rows((b._batches[key] as MultiMeshInstance3D).multimesh.buffer)
+	check_eq(now.size(), was.size(), "its instances fewer by the board's own (%d)" % (its.size() / 20))
+	check(now == was, "every other board drawn as it was when it was a node, read from its row")
+	# The next one out is taken out in place, its neighbours still rows.
+	row = -1
+	for e: Variant in b._batch_members[key]:
+		if e is int:
+			row = e
+	var m2 := b.get_member(b.sleep.rows.ids[row])
+	asleep = b.sleep.asleep_n()
+	var its2 := PackedFloat32Array()
+	b._board_rows(m2, its2, PackedFloat32Array(), [Vector3.INF, -Vector3.INF])
+	var edits := Structure.batch_edits
+	b.unbatch(m2)
+	await physics_frames(2)
+	for r: Array in _sorted_rows(its2):
+		was.erase(r)
+	now = _sorted_rows((b._batches[key] as MultiMeshInstance3D).multimesh.buffer)
+	check(b.sleep.asleep_n() == asleep and Structure.batch_remakes - remakes == 1 and Structure.batch_edits - edits == 1,
+			"the next board out is taken out where it is, nobody made, nothing drawn again whole")
+	check(now == was, "and the rest are as they were")
+	b.free()
+
+
+## (#2209) A board out of a resting merged batch (posts, stone, framing: not boards drawn as instances):
+## its stretch of the batch's vertices is collapsed where it is, in the shadow's too, the mesh not made
+## again and none of the piece's other members made.
+func test_a_board_out_of_a_resting_merged_batch_collapses_where_it_is() -> void:
+	var b := _building("doctor", "doctor_collapse")
+	b.position = Vector3(40, 0, 0)
+	await physics_frames(3)
+	await b.warm_analysis()
+	await physics_frames(2)
+	_rest(b)
+	var key := _resting_batch(b, false)
+	if not check(not key.is_empty(), "a merged batch with members at rest"):
+		b.free()
+		return
+	var mesh := (b._batches[key] as MeshInstance3D).mesh as ArrayMesh
+	var n := mesh.surface_get_array_len(0)
+	var list: Array = b._batch_members[key]
+	var rows: Array = list.filter(func(e: Variant) -> bool: return e is int)
+	StructureSleep.piece_wakes = 0
+	var remakes := Structure.batch_remakes
+	var edits := Structure.batch_edits
+	var span: Variant = b._shadow_ranges.get(key)
+	var taken: Array = []  # [first vertex, how many] of each board out
+	for row: int in [rows[0], rows[-1]]:
+		var m := b.get_member(b.sleep.rows.ids[row])
+		var asleep := b.sleep.asleep_n()
+		b.unbatch(m)
+		await physics_frames(2)
+		check_eq(b.sleep.asleep_n(), asleep, "%s out: nobody else is made" % m.member_id)
+		var at: Array = b._merged_at.get(key, [[], PackedInt32Array()])
+		var gone := 0
+		for j in (at[0] as Array).size():
+			if at[0][j] == &"":
+				gone += 1
+		check_eq(gone, taken.size() + 1, "its stretch of the mesh is marked collapsed")
+		check((m.get_child(0) as MeshInstance3D).visible, "it's drawn on its own")
+		taken.append(m)
+	check_eq(StructureSleep.piece_wakes, 0, "the piece's members aren't made to merge it again")
+	check_eq(Structure.batch_remakes - remakes, 0, "the batch isn't drawn again from its list")
+	check_eq(Structure.batch_edits - edits, 2, "each board is taken out where it is")
+	check(is_same((b._batches[key] as MeshInstance3D).mesh, mesh) and mesh.surface_get_array_len(0) == n,
+			"the mesh is the same one, as long as it was")
+	if DisplayServer.get_name() != "headless":
+		# (Only a real renderer keeps a changed stretch: read back, the boards' vertices are one point.)
+		var at: Array = b._merged_at[key]
+		var v: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var sv: PackedVector3Array = (b._shadow.mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var zeroed := 0
+		var kept := 0
+		var shadow_zeroed := 0
+		for j in (at[0] as Array).size():
+			for k in range(at[1][j], at[1][j + 1]):
+				if at[0][j] == &"":
+					zeroed += 1 if v[k] == Vector3.ZERO else 0
+					shadow_zeroed += 1 if span != null and sv[(span as Vector2i).x + k] == Vector3.ZERO else 0
+				else:
+					kept += 1 if v[k] != Vector3.ZERO else 0
+		print("  read back: %d of the boards' vertices at a point, %d of the shadow's; %d others where they were" % [zeroed, shadow_zeroed, kept])
+		check(zeroed > 0 and kept > 0 and shadow_zeroed == zeroed, "the boards' vertices are collapsed, the batch's others not")
+	# Drawn again whole (a board added to it), it's the list's members and no more.
+	b._dirty_batch(key)
+	b._rebuild_dirty_batches()
+	await physics_frames(2)
+	var again := ((b._batches[key] as MeshInstance3D).mesh as ArrayMesh).surface_get_array_len(0)
+	check(again < n, "drawn again whole it's without them (%d vertices, %d before)" % [again, n])
+	b.free()
+
+
 # What a save keeps of it, but for where its rubble lies (a piece still rocking lies a hair differently
 # load to load, whole or resting): which members each piece is of.
 static func _saved(st: Structure) -> Dictionary:
