@@ -38,6 +38,7 @@ const IGNORED_STATICS := {
 	"StructureSleep.made_us": true, "StructureSleep.whole_wakes": true,
 	"StructureSleep._burst": true, "StructureSleep._burst_tick": true,
 	"MeshRecipe.made": true, "MeshRecipe.made_us": true,  # (#2209: shared boards' meshes made again, a count)
+	"Structure.batch_remakes": true, "Structure.batch_edits": true,  # (#2209: batches drawn again whole, members taken out in place)
 	"MeshRecipe._by_shape": true,  # (a recipe a board shape, for the run: the members of every building hold them)
 }
 
