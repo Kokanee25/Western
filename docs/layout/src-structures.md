@@ -355,6 +355,9 @@
   `Structure.shared_mesh`: the arrays' MD5 and the format, held weakly): every chair draws the one mesh.
   Never change a batch's or a shadow's mesh in place without `_own_mesh(node)` first (it copies a shared
   one as it's stored); `shared_made`/`shared_found`/`shared_copied` count them, the run tool prints them.
+  **So are a kit member's own drawn mesh and its dress layers** (`Structure.shared_as_made`, called in
+  `KitProp.build`: the mesh as it was made, or the one already made that holds the same; a `lib:` board,
+  drawn from its member's seed, is its member's alone): never change a member's mesh in place either.
   **A board's mesh by what it's made from** (#2209, part 2's first piece; `MeshRecipe`,
   `src/structures/mesh_recipe.gd`): PropKit makes one mesh a board shape, the same every time, and a
   board drawn as an instance of the unit board (`_batch_inst`) is read only by its shape. So at rest in

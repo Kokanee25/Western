@@ -73,8 +73,9 @@ extends Resource
 ## member counts (#2200; `tools/town_memory_run.gd -- --stand-ins --no-run --guard`, the nightly), in MB:
 ## held to what's reached (4,688 after #2200, 4,949 with every building whole; 4,457 after #2209's first
 ## piece; 4,346 to 4,359 after its second, of which Godot's own count is 3,643; 4,222 to 4,249 with the kit
-## props' meshes shared, own count 3,656), the step to `valley_peak_mb`.
-@export var town_peak_held_mb := 4300.0
+## props' meshes shared, own count 3,656; 4,173 to 4,181 with their members' meshes and dress layers shared
+## too, own count 3,585), the step to `valley_peak_mb`.
+@export var town_peak_held_mb := 4240.0
 ## This workspace's core against Sean's (2.1 / 3.25 GHz): the bench scales its wall-clock numbers
 ## by this before comparing them with the budgets.
 @export var clock_scale := 0.65

@@ -914,6 +914,76 @@ func test_two_of_a_kind_draw_one_mesh_and_a_hole_in_one_leaves_the_other() -> vo
 		p.free()
 
 
+# Each drawn member's own mesh and its dress layers' (by its name in the prop, the layers by their place).
+static func _member_meshes(p: KitProp) -> Dictionary:
+	var out := {}
+	for m: StructureMember in p.get_members():
+		if not (m.get_meta(&"kit", {}) as Dictionary).has("draw"):
+			continue
+		var name := String(m.member_id).get_slice("/", 1)
+		out[name] = m.drawn_mesh()
+		if not m.at_rest_as_row():
+			var at := 0
+			for c in m.drawn_node().get_children():
+				if c is MeshInstance3D and String(c.name).begins_with("Dress"):
+					out[[name, at]] = (c as MeshInstance3D).mesh
+					at += 1
+	return out
+
+
+## A drawn member's own mesh (a stave, a turned leg, a model's part) is the same vertices in the next prop
+## of its kind and often in the next member (#2209: the valley's 757 kit props held 5,800 such meshes and
+## dress layers, 114 MB of arrays, 62 MB of them distinct): two barrels hold one mesh a drawn member and one
+## a dress layer between them (`Structure.shared_as_made`), fewer meshes than members, a keg its own; a
+## stave hit in one barrel leaves the other's as they were, and one changed in place is copied first.
+func test_two_of_a_kind_hold_one_mesh_a_drawn_member() -> void:
+	var found := Structure.shared_found
+	var props: Array[KitProp] = []
+	for i in 3:
+		var p := PropKit.spawn(&"barrel" if i < 2 else &"beer_keg")
+		p.position = Vector3(2.0 * i, 0.02, 34.0)
+		_the_world().add_child(p)
+		props.append(p)
+	await physics_frames(KitProp.SETTLE_FRAMES + 40)
+	var a := _member_meshes(props[0])
+	var b := _member_meshes(props[1])
+	var k := _member_meshes(props[2])
+	var distinct := {}
+	for key: Variant in a:
+		distinct[a[key]] = true
+	print("  two barrels and a keg: %d drawn meshes and dress layers a barrel, %d distinct; %d found already made" % [
+			a.size(), distinct.size(), Structure.shared_found - found])
+	check(a.size() >= 8 and a.size() == b.size(), "each barrel has its drawn members and their dress (%d, %d)" % [a.size(), b.size()])
+	check(a.keys().any(func(key: Variant) -> bool: return key is Array), "a dress layer is among them")
+	for key: Variant in a:
+		check(b.has(key) and is_same(a[key], b[key]), "the two barrels hold one mesh for %s" % [key])
+	check(distinct.size() < a.size(), "and a barrel's staves are one mesh where they're the same (%d of %d)" % [distinct.size(), a.size()])
+	check(not distinct.keys().any(func(m: Variant) -> bool: return k.values().any(func(n: Variant) -> bool: return is_same(m, n))),
+			"the keg's meshes are its own")
+	var was := {}
+	for key: Variant in b:
+		was[key] = [(b[key] as Mesh).get_rid(), var_to_bytes((b[key] as Mesh).surface_get_arrays(0))]
+	# A stave of the first barrel hit: drawn on its own, the other barrel's meshes untouched.
+	var stave: StructureMember = props[0].get_members().filter(func(m: StructureMember) -> bool:
+			return (m.get_meta(&"kit", {}) as Dictionary).has("draw") and props[0]._batched.has(m))[0]
+	props[0].member_damaged(stave)
+	await physics_frames(40)
+	var b2 := _member_meshes(props[1])
+	var same := true
+	for key: Variant in was:
+		same = same and b2.has(key) and (b2[key] as Mesh).get_rid() == was[key][0] \
+				and var_to_bytes((b2[key] as Mesh).surface_get_arrays(0)) == was[key][1]
+	check(same, "the other barrel's meshes are the ones they were, vertex for vertex")
+	# Changed in place: copied first, the others left holding the shared one.
+	var node := stave.drawn_node()
+	var shared := node.mesh
+	var own := Structure._own_mesh(node)
+	check(not is_same(own, shared) and is_same(node.mesh, own), "a member's shared mesh is copied before it's changed in place")
+	check_eq(var_to_bytes(own.surface_get_arrays(0)), var_to_bytes(shared.surface_get_arrays(0)), "the copy holds the same vertices")
+	for p in props:
+		p.free()
+
+
 ## The keeper gathers a resting building's pins a slice a tick and keeps only that building's
 ## (`pins_some` with `only`, the glass among its nodes, then `pins_tail`): the same members of it as
 ## the town's pins found at once (`pins_of`), which is what the pass asks about.
