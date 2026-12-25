@@ -176,6 +176,26 @@ func glass_finish(original: ShaderMaterial) -> ShaderMaterial:
 	""")
 
 
+func chimney_finish(original: ShaderMaterial) -> ShaderMaterial:
+	# Both sides of the chimney draw. Keep most of each wall clear and narrow
+	# the luminous area towards the wick. Keep the real glow switch, flame
+	# height, bloom controls and the unlit material's response.
+	return _patch(original, "chimney", "ALPHA = mix(0.16", """
+	float sc_height = clamp((off.y + 0.016) / 0.048, 0.0, 1.0);
+	float sc_width = mix(0.0125, 0.0038, sc_height);
+	float sc_radius = length(off.xz) / sc_width;
+	float sc_wick = exp(-sc_radius * sc_radius - pow(abs(off.y) / 0.023, 2.0));
+	float sc_halo = sqrt(flame);
+	float sc_fresnel = edge * rim;
+	float sc_glint = pow(max(0.0, 1.0 - abs(dot(normalize(NORMAL), normalize(VIEW)))), 6.0);
+	vec3 sc_amber = vec3(0.90, 0.39, 0.10) * (0.29 + 0.85 * heat + sc_halo);
+	vec3 sc_reflect = vec3(0.94, 0.81, 0.56) * (0.13 * sc_fresnel + 1.2 * sc_glint);
+	vec3 sc_core = vec3(1.0, 0.76, 0.39) * sc_wick * (2.0 + bloom * 2.1);
+	ALBEDO = mix(clear, sc_amber + sc_reflect + sc_core, glow);
+	lit_alpha = 0.027 + 0.078 * heat + 0.23 * sc_halo + 1.4 * sc_wick + 0.48 * sc_fresnel + 0.32 * sc_glint;
+	""")
+
+
 func _metal(draw: MeshInstance3D) -> void:
 	var src := draw.material_override
 	if not src or not draw.is_visible_in_tree():
@@ -185,9 +205,7 @@ func _metal(draw: MeshInstance3D) -> void:
 		if sm.shader and sm.shader.resource_path == GLASS:
 			_put(draw, glass_finish(sm), "glass")
 		elif sm.shader and sm.shader.resource_path == CHIMNEY:
-			var m := sm.duplicate() as ShaderMaterial
-			m.set_shader_parameter("rim", 0.83)
-			_put(draw, m, "chimney")
+			_put(draw, chimney_finish(sm), "chimney")
 		elif src.resource_name in ["brass", "lamp_brass"]:
 			var m := sm.duplicate() as ShaderMaterial
 			m.set_shader_parameter("metallic", 0.68)

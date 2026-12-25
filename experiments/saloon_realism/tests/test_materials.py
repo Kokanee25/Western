@@ -10,6 +10,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "materials"))
 import measure36 as m
+import compare
 from measure36 import lab
 
 
@@ -75,6 +76,50 @@ class TestMaterials(unittest.TestCase):
             (root / ("fittings--" + lab.HERO + ".png")).unlink()
             with self.assertRaises(FileNotFoundError):
                 m.measure(root, root / "broken")
+
+    def test_local_comparison(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for i, state in enumerate(m.STATES):
+                for prefix in ("", "bar-"):
+                    if prefix and state == "furniture":
+                        continue
+                    value = 0 if state == "reset" else i * 10
+                    Image.new("RGB", (1152, 648), (value,)*3).save(root / (prefix + state + ".png"))
+            compare.generate(root, True)
+            html = (root / "index.html").read_text(encoding="utf-8")
+            self.assertEqual(html.count("data:image/png;base64,"), 11)
+            bar = lab.read(root / "bench.json")["views"]["Service counter"]["measurements"]
+            self.assertEqual(bar["fittings"]["step"], 20)
+            self.assertNotIn("furniture", bar)
+            (root / "reset.png").write_bytes((root / "timber.png").read_bytes())
+            with self.assertRaisesRegex(ValueError, "Restore changed"):
+                compare.bench(root)
+
+    def test_valley_comparison(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            record = sample()
+            record["matched_t1"] = True
+            (root / "verified.json").write_text(json.dumps(dict(views=10, stills=60)))
+            photo = root / "photo.jpg"
+            Image.new("RGB", (960, 540), "black").save(photo)
+            for state in m.STATES:
+                (root / state).mkdir()
+                for key, row in record["views"].items():
+                    (root / state / (key + ".jpg")).write_bytes(photo.read_bytes())
+                    row.setdefault("measurements", {})[state] = dict(base=2.13, step=1, changed_pct=15)
+            (root / "results.json").write_text(json.dumps(record))
+            compare.generate(root, False)
+            html = (root / "index.html").read_text(encoding="utf-8")
+            self.assertEqual(html.count("data:image/jpeg;base64,"), 60)
+            self.assertFalse("PRIVATE" in html)
+            data = json.loads(html.split('type="application/json">', 1)[1].split("</script>", 1)[0])
+            dusk = data["info"]["views"]["From door · 17:36 · Wick"]
+            self.assertEqual(dusk["measurements"]["timber"]["base"], 2.13)
+            (root / "dressed" / (lab.HERO + ".jpg")).unlink()
+            with self.assertRaises(FileNotFoundError):
+                compare.valley(root)
 
     def test_support_and_spacing(self):
         # Check rotated kit bounding boxes, the existing deck, stakes, lamps and drinks.

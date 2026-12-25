@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salt Creek · Materials and furnishing</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f6ecd7;--accent:#efc085;--fade:#c0b6a8;--line:#443a30}
+body{margin:0;background:#141312;color:var(--ink);font:15px/1.4 system-ui,sans-serif}
+main{width:min(96vw,130vh,1280px);margin:auto;padding:22px 0}
+header,nav,.controls,footer{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font:normal clamp(24px,3vw,36px)/1.12 Georgia,serif;margin:5px 0}
+small{color:var(--accent);letter-spacing:.16em;text-transform:uppercase;font-size:11px;font-weight:650}
+p{color:var(--fade);margin:3px 0 10px;font-size:14px}
+nav{margin:6px 0 10px;border-top:1px solid var(--line);padding-top:13px}
+section{display:flex;gap:6px;flex-wrap:wrap}
+button,select{background:#221f1b;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:8px 13px;font:inherit;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:var(--accent)}
+button[aria-pressed=true]{color:#24190b;background:var(--accent);border-color:transparent}
+button:focus-visible,select:focus-visible,figure:focus-within{outline:2px solid #fff2c3;outline-offset:2px}
+figure{margin:0 auto;position:relative;aspect-ratio:16/9;overflow:hidden;background:black;--pos:46%}
+img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none}
+#left{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+#divider{position:absolute;left:var(--pos);top:0;bottom:0;border-left:2px solid white;filter:drop-shadow(0 0 3px #000)}
+#divider:after{content:'‹  ›';position:absolute;top:50%;left:0;transform:translate(-50%,-50%);background:#fffbeb;color:#24170a;font:bold 23px/36px Georgia;text-align:center;width:36px;height:36px;border-radius:50%}
+label.badge{position:absolute;background:#100d09e8;font-weight:550;top:10px;left:10px;padding:5px 10px;border-radius:4px;font-size:13px}
+label#tagB{left:auto;right:10px}
+input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.controls{margin:12px 0}
+#metric{font-variant-numeric:tabular-nums;color:var(--accent)}
+footer{padding-top:10px;border-top:1px solid var(--line)}
+footer p{font-size:13px}
+@media(max-width:680px){button,select{padding:7px 8px;font-size:13px}label.badge{font-size:11px;padding:3px 6px}main{padding-top:12px}#metric{font-size:13px}}
+</style>
+<main>
+<header>
+<div><small>Salt Creek &nbsp; / &nbsp; Realism 03–06</small>
+<h1>The New Occidental</h1><p id="scope"></p></div>
+<select aria-label="Camera" id="view"></select>
+</header>
+<nav>
+<section id="steps" aria-label="Cumulative stage"></section>
+<select aria-label="Reference image" id="reference">
+<option value="base">Compare with original</option>
+<option value="previous">Compare with previous step</option>
+</select>
+</nav>
+<figure id="comparison">
+<img id="right" alt=""><img id="left" alt="">
+<div id="divider"></div>
+<label for="wipe" class="badge" id="tagA"></label><label for="wipe" class="badge" id="tagB"></label>
+<input type="range" min="0" max="100" value="46" id="wipe" aria-label="Amount of reference visible">
+</figure>
+<div class="controls">
+<section><button id="a">A only</button><button id="s">Split</button><button id="b">B only</button></section>
+<div id="metric" aria-live="polite"></div>
+</div>
+<footer><p>Drag across the image. Use A, S or B to switch views.</p>
+<p>Mean absolute RGB difference on a 0–255 scale, measured before JPEG compression.</p></footer>
+</main>
+<script id="dataset" type="application/json">/*REVIEW_DATA*/</script>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const {info,pictures}=JSON.parse(el('dataset').textContent);
+const names={base:'Original', timber:'03 Timber', furniture:'04 Furniture', fittings:'05 Glass & brass', dressed:'06 Dressing', reset:'Reset'};
+const local=info.scope==='isolated';
+el('scope').textContent=local?'Isolated material tests · Local lights · Simplified furniture · Godot Vulkan':'Populated saloon · Matched T1 views · Approved lighting · Godot Vulkan';
+for(const name of Object.keys(pictures)) el('view').add(new Option(name,name));
+let stage='dressed', split=46;
+function position(n){
+  el('wipe').value=n;
+  if(n>0&&n<100)split=n;
+  el('comparison').style.setProperty('--pos',n+'%');
+  el('tagA').hidden=n<18;
+  el('tagB').hidden=n>82;
+  el('divider').hidden=n===0||n===100;
+  for(const id of ['a','s','b'])el(id).setAttribute('aria-pressed',String(id===(n===0?'b':n===100?'a':'s')));
+}
+function draw(){
+  const name=el('view').value, frames=pictures[name], keys=Object.keys(frames);
+  if(!frames[stage])stage='dressed';
+  const prev=el('reference').value==='previous';
+  const ref=prev?keys[keys.indexOf(stage)-1]:'base';
+  el('left').src=frames[ref]; el('right').src=frames[stage];
+  el('tagA').textContent=el('left').alt='A · '+names[ref];
+  el('tagB').textContent=el('right').alt='B · '+names[stage];
+  const metric=info.views[name].measurements[stage];
+  const exact=local&&stage==='reset'&&!prev?' · Identical PNGs':'';
+  el('metric').textContent='A to B  ·  '+(prev?metric.step:metric.base).toFixed(3)+' RGB levels'+exact;
+  for(const button of el('steps').children)button.setAttribute('aria-pressed',String(stage===button.value));
+}
+function camera(){
+  const group=el('steps'); group.replaceChildren();
+  for(const key of Object.keys(pictures[el('view').value]).slice(1)){
+    const btn=document.createElement('button');
+    btn.textContent=names[key]; btn.value=key;
+    btn.onclick=()=>{stage=key; draw()};
+    group.append(btn);
+  }
+  draw();
+}
+el('view').onchange=camera;
+el('reference').onchange=draw;
+el('wipe').oninput=e=>position(Number(e.target.value));
+el('a').onclick=()=>position(100);
+el('b').onclick=()=>position(0);
+el('s').onclick=()=>position(split);
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.target.tagName==='SELECT')return;
+  const k=e.key.toLowerCase();
+  if(['a','s','b'].includes(k))el(k).click();
+});
+camera(); position(split);
+</script>
+</html>

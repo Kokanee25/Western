@@ -1,0 +1,87 @@
+{
+  "scope": "isolated",
+  "size": [
+    1152,
+    648
+  ],
+  "views": {
+    "Card table": {
+      "measurements": {
+        "base": {
+          "base": 0.0,
+          "step": 0.0,
+          "changed_pct": 0.0
+        },
+        "timber": {
+          "base": 0.92751,
+          "step": 0.92751,
+          "changed_pct": 3.028
+        },
+        "furniture": {
+          "base": 7.80832,
+          "step": 6.88459,
+          "changed_pct": 42.024
+        },
+        "fittings": {
+          "base": 7.90394,
+          "step": 0.09724,
+          "changed_pct": 0.925
+        },
+        "dressed": {
+          "base": 10.30408,
+          "step": 2.69191,
+          "changed_pct": 2.905
+        },
+        "reset": {
+          "base": 0.0,
+          "step": 10.30408,
+          "changed_pct": 46.727
+        }
+      },
+      "sha256": {
+        "base": "6f046557e9943c4026d1ecc82775eafb2437a764250895ccbba7bb527bac1a67",
+        "timber": "2cdb5d6be822c37e176c63acada7b5fe72a85bd646bf477bfc5b133d40ea6fbd",
+        "furniture": "aeefc9ca9d28ffeef940c0c11f9fa73a6ec26b67151c510961383d089f543e0b",
+        "fittings": "c6f323ecefb91a0764c64e2d97f53c0e62b646a3d64359ca490fddf01b747566",
+        "dressed": "d9f1f3bc471a66a46058e7aa15cf1e3065bf0533e0fe2af29e63f0d8047d9ce8",
+        "reset": "6f046557e9943c4026d1ecc82775eafb2437a764250895ccbba7bb527bac1a67"
+      }
+    },
+    "Service counter": {
+      "measurements": {
+        "base": {
+          "base": 0.0,
+          "step": 0.0,
+          "changed_pct": 0.0
+        },
+        "timber": {
+          "base": 4.36241,
+          "step": 4.36241,
+          "changed_pct": 35.575
+        },
+        "fittings": {
+          "base": 5.4912,
+          "step": 1.13228,
+          "changed_pct": 2.974
+        },
+        "dressed": {
+          "base": 7.09564,
+          "step": 2.17238,
+          "changed_pct": 5.018
+        },
+        "reset": {
+          "base": 0.0,
+          "step": 7.09564,
+          "changed_pct": 38.871
+        }
+      },
+      "sha256": {
+        "base": "c49ce638584bcffca543247c590f37a34322a2a1641265591b318c89b83c2d3e",
+        "timber": "5f8ac7f980d74468433156f3ee0ad948ec3cbafc05a8d870d36932a16b2e008d",
+        "fittings": "4f1404490255e91ac2f17f72d617bea7de3c760a829190e391fbac50f9d9eb4a",
+        "dressed": "ffb09ae79183f4842d25b26c647c016381f036faac49c373b95b9d9122931bd6",
+        "reset": "c49ce638584bcffca543247c590f37a34322a2a1641265591b318c89b83c2d3e"
+      }
+    }
+  }
+}

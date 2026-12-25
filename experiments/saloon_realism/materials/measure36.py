@@ -18,8 +18,7 @@ EXTRA = ["near_table_16h", "near_table_21.5h", "service_21.5h"]
 def metrics(images):
     base = previous = images["base"]
     result = {}
-    for state in STATES:
-        im = images[state]
+    for state, im in images.items():
         require(im.size == base.size, "Different image sizes")
         delta = ImageChops.difference(im, previous)
         rgb = ImageStat.Stat(ImageChops.difference(im, base))
