@@ -1,0 +1,12 @@
+[
+  {"id":"rail_beer","kit":"beer_bottle","at":[8.778,0.761,10.372],"facing":38,"variant":3},
+  {"id":"rail_glass","kit":"schooner","at":[8.712,0.761,10.58],"facing":14},
+  {"id":"other_seat","kit":"shot_glass","at":[9.48,0.761,10.49],"facing":38},
+  {"id":"stake","kit":"chip_stacks","at":[8.92,0.761,10.754],"facing":-24},
+  {"id":"accounts","kit":"ledger_book","at":[2.345,1.095,9.09],"facing":-84},
+  {"id":"order","kit":"schooner","at":[2.52,1.095,8.49],"facing":35},
+  {"id":"order_beer","kit":"beer_bottle","at":[2.687,1.095,8.59],"facing":-103,"variant":4},
+  {"id":"waiting","kit":"shot_glass","at":[2.52,1.095,8.28],"facing":50},
+  {"id":"carried","kit":"beer_bottle","at":[2.45,1.095,6.17],"facing":-72,"variant":1},
+  {"id":"left","kit":"schooner","at":[2.68,1.095,6.26],"facing":40}
+]

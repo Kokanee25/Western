@@ -2,6 +2,7 @@ extends SceneTree
 ## Small Vulkan material proof. These dimensioned test pieces are deliberately
 ## independent of game startup and do not count as valley or gameplay verification.
 const Finish := preload("res://experiments/saloon_realism/variant/finishes.gd")
+const Deal := preload("res://experiments/saloon_realism/variant/deal.gd")
 const OAK := "res://assets/textures/scans/oak_veneer_01/"
 var finish := Finish.new()
 var stage := Node3D.new()
@@ -68,6 +69,51 @@ func _plank(seed_value: float) -> ArrayMesh:
 	return st.commit()
 
 
+func _study_prop(parent: Node3D, kit: String, at: Vector3, yaw: float, version := 0) -> void:
+	# Draw Western's own meshes and texture sets without bringing up the valley.
+	var spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/props/kit/" + kit + ".json"))
+	var model: String = str(spec.get("model","glb:cards_chips")).trim_prefix("glb:")
+	var names := {}
+	if spec.has("members"):
+		var member: Dictionary = spec.members[0]
+		names[member.draw.part] = member.look
+		for layer: Dictionary in member.get("dress",[]):
+			names[layer.draw.part] = layer.look
+		at.y += member.at[1]
+	else:
+		for key: String in spec.looks:
+			names[key % version if key.contains("%d") else key] = spec.looks[key]
+	var path := "res://assets/props/models/"
+	var obj := (load(path + model + ".glb") as PackedScene).instantiate() as Node3D
+	parent.add_child(obj)
+	obj.position = at
+	obj.rotation.y = deg_to_rad(yaw)
+	var found := 0
+	for node: MeshInstance3D in obj.find_children("*","MeshInstance3D",true,false):
+		if not names.has(String(node.name)):
+			node.visible = false
+			continue
+		found += 1
+		var look: String = names[String(node.name)]
+		if look.begins_with("glass:"):
+			var glass := ShaderMaterial.new()
+			glass.shader = load(Finish.GLASS)
+			glass.set_shader_parameter("tint",Color(0.42,0.20,0.05,0.78) if look == "glass:amber" else Color(0.62,0.66,0.64,0.12))
+			node.material_override = finish.glass_finish(glass)
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		else:
+			var base := path + look.trim_prefix("pbr:")
+			var mat := StandardMaterial3D.new()
+			mat.albedo_texture = load(base + "_albedo.png")
+			mat.roughness_texture = load(base + "_orm.png")
+			mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+			mat.metallic_texture = mat.roughness_texture
+			mat.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
+			mat.metallic = 1.0
+			node.material_override = mat
+	assert(found == names.size())
+
+
 func _test() -> void:
 	root.add_child(stage)
 	var light := OmniLight3D.new()
@@ -118,25 +164,31 @@ func _test() -> void:
 	glass.shader = load(Finish.GLASS)
 	glass.set_shader_parameter("tint", Color(0.35,0.56,0.38,0.48))
 	var bottle := _turned([Vector2(0.001,0),Vector2(0.037,0),Vector2(0.041,0.007),Vector2(0.041,0.166),Vector2(0.039,0.18),Vector2(0.031,0.192),Vector2(0.017,0.208),Vector2(0.014,0.26),Vector2(0.018,0.265),Vector2(0.018,0.279),Vector2(0.012,0.279),Vector2(0.012,0.266)])
-	_piece(bottle,Vector3(-0.29,0.762,-0.13),glass,finish.glass_finish(glass),"glass")
+	var sample_bottle := _piece(bottle,Vector3(-0.29,0.762,-0.13),glass,finish.glass_finish(glass),"glass")
 	var brass := _flat(Color("bf8c46"))
 	brass.metallic = 0.78
 	brass.resource_name = "pbr_bar_rails"
 	var ring := _piece(_turned([Vector2(0.60,0.728),Vector2(0.602,0.730),Vector2(0.602,0.734),Vector2(0.60,0.736)]),Vector3.ZERO,brass)
-	for j in 3:
-		for i in [4,8,6][j]:
-			var chip := CylinderMesh.new()
-			chip.top_radius = 0.0195
-			chip.bottom_radius = 0.0195
-			chip.height = 0.0035
-			_piece(chip,Vector3(0.13 + 0.045*j,0.7628+i*0.0036,0.11),_flat([Color("b64638"),Color("d9c9a9"),Color("325884")][j]))
-	for step in ["base","timber","furniture","fittings","reset"]:
+	_study_prop(stage, "card_deck",Vector3(-0.12,0.761,-0.10),55)
+	_study_prop(stage, "chip_stacks",Vector3(0.18,0.761,0.14),10)
+	var tray := Node3D.new()
+	stage.add_child(tray)
+	for step in ["base","timber","furniture","fittings","dressed","reset"]:
 		if step == "reset":
+			tray.free()
+			sample_bottle.visible = true
 			finish.restore()
 			assert(ring.material_override == brass and finish.edits.is_empty() and finish.faults.is_empty())
 		elif step == "fittings":
 			finish._metal(ring)
 			assert(ring.material_override != brass)
+		elif step == "dressed":
+			sample_bottle.visible = false
+			var count := Deal.loose_hand(tray, Vector3.UP * 0.761)
+			assert(count == 26)
+			for entry: Dictionary in Deal.entries():
+				if entry.at[0] > 8.0:
+					_study_prop(tray, entry.kit,Vector3(entry.at[0]-9.1,0.761,entry.at[2]-10.55),entry.facing,entry.get("variant",0))
 		for e: Array in targets:
 			if step == {"timber":"timber","baize":"furniture","table":"furniture","glass":"fittings"}[e[2]]:
 				finish._put(e[0],e[1],e[2])
