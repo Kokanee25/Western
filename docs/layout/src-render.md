@@ -287,7 +287,13 @@ light, and a board pulled off gives it back. Each is looked at again in turn (a 
 a moment after a member of its building breaks, and 20 times a second while a door by it swings (`Doors.moving()`); its light eases over
 `open_ease`. A sun patch is cast from outside through the wall (`ray_past_glass`), so boards stop it too.
 A daylight window's cone is a cosine about its axis (`day_window_spread` 78, its edge 1: Lambert's law, so no cone's edge
-on the next wall), the same light whatever its cone (`DAY_LOBE` over `lobe()`). Its far wall (its reach, its bounce's
+on the next wall), the same light whatever its cone (`DAY_LOBE` over `lobe()`). **A window can't light its own wall**
+(#2163): its spot stands a hand in front of the wall, so its cone is narrowed as it tilts until it points no more
+than `day_window_back` (4) degrees back past straight down (`day_spread`; its energy on its axis as it was, so a
+steeply tilted window gives its room less: the church's pews and floor about 30% darker), where it used to
+fall on the lower sash and the boards from centimetres off in the cone's shape; and a part-shut opening's spot
+stands where it is open (`open_part`, the box of the cells `open_share`'s rays got through: a shut door's light
+is its transom's, not a lamp at the middle of its leaf). Its far wall (its reach, its bounce's
 place) is the farthest of six level rays across it (`_far_wall`): what stands in the window isn't the room's wall. A zone's least fill by day is the day
 its doors and windows let in (`_zone_fills`: all shut, the night's least). A spec with a cellar fill has its two probes
 meet `SpecBuilding.FILL_SEAM` under the floor's top, each whole on its own side of the boards (the floor took the sky's).

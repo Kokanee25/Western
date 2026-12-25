@@ -1671,10 +1671,10 @@
      "at": [
       0.16,
       1.75,
-      4.1
+      4.36
      ],
      "facing": 90,
-     "use": "the time for the waiting men, on the east wall over the bench's end (the plan's back wall is the stair's): The Lark (#2047's, in the plan's wall_clock's place)"
+     "use": "the time for the waiting men, on the east wall over the bench's end (the plan's back wall is the stair's): The Lark (#2047's, in the plan's wall_clock's place); clear of the side window's casing (#2163: at 4.1 its case hung over it)"
     },
     {
      "id": "print_1",
@@ -1704,10 +1704,10 @@
      "at": [
       0.16,
       1.55,
-      3.2
+      5.0
      ],
      "facing": 90,
-     "use": "the waiting wall's pictures over the chairs (#2047's; the river bather is Sean's call: not hung)"
+     "use": "the waiting wall's pictures (#2047's; the river bather is Sean's call: not hung); between the clock and the pegs (#2163: at 3.2 it hung across the side window, a centimetre in front of the window's light, and its frame's shadow was a hairline across the shop)"
     },
     {
      "id": "pegs",
