@@ -410,3 +410,77 @@ more than sixteen new buildings will; the valley's own 30 to 40 MB is the surer 
 3. Live members toward 11 to 13 KB, the load's first analyses, the light reading rows.
 4. One-off props' own meshes (a rifle on its pegs 9 MB, the shavings 5, a workbench 4): 40 MB the
    sharing can't reach, the prop lab's to slim.
+
+## Part 2, eighth piece (#2209): the run in's slow tick is the machine's, not a call of the keeper's
+
+The run in had a tick or two over 1 ms about one run in four (seventh piece), and on this session's
+workspace most runs had (2, 5, 5, 0, 1, 1, 1 ticks over in seven runs of main as it was). Every
+call inside the keeper's tick is now timed (`tools/town_memory_run.gd -- --stages`, below), and
+the ticks over are not one call that runs past its share:
+
+- **They land anywhere.** In turn: one row's member made in 2.0 to 5.8 ms (it takes 0.03), its
+  node added in 1.8 (0.02), a cell's body made in 3.5 (0.3), one made member put in its lists in
+  1.2, a look at 8 members in 1.3, and several times the bare loop over the ten buildings'
+  distances (1.0 to 2.5 ms; 0.05 as a rule). Never the same call twice running, and nothing made
+  in most.
+- **Not the thread put off its core by another of ours, not new memory:** on every such tick the
+  thread waited for no core and touched no page for the first time
+  (`/proc/thread-self/schedstat`, `stat`). Memory left untouched read back at once (3,000 cold
+  pages of 3 GB after 40 s, 0.05 ms at worst).
+- **The host takes the processor.** A loop that does nothing but read the clock, held to one core
+  (a measure, not in the repo), beside one run of the game for 170 s: 314 gaps over 0.2 ms, 99
+  over 0.7, **66 over 1 ms**, 36 over 2, the worst 5.3 ms; the kernel counts 160 ms of that core
+  as stolen by the host in that time (`/proc/stat`). With the machine idle, 60 s: 7 gaps over
+  0.7 ms, 1 over 1, the worst 2.4. A workspace is a small virtual machine on shared hardware, and
+  a working game beside it makes it worse: about one stall over 1 ms every 2.5 s for any thread
+  that is busy, wherever it is.
+- **The control stalls too.** A sum that asks for no memory and calls nothing of the engine's,
+  timed every tick beside the keeper, ran over 1 ms late on 4 ticks in the eight runs below (the
+  worst 2.9 ms) though it then ran a third as long as the keeper's share (0.10 to 0.15 ms).
+  Made as long as the share (0.26 ms; one run): 2 ticks over 1 ms for the control (the worst
+  3.0 ms), 2 for the keeper (1.09 and 1.67 ms).
+- **Not the C allocator, which was first suspected.** Every `malloc`, `realloc` and `free` of a
+  run was timed by a shim (`LD_PRELOAD`; a measure, not in the repo): 49 calls on the main
+  thread over 0.2 ms in the 160 s of resting and running in (`malloc(80)` 1.4 to 2.4 ms). That is
+  the same stall caught inside the allocator, where the thread spends a sixth of its time: the
+  share fits (49 of some 300). Under jemalloc two runs had no tick over and the next two had
+  (2.5 ms; 1.7 and 1.2): chance. A thread cache of 2,048 a size, no fast bins and a small block
+  asked for and given back every tick changed nothing (one run each).
+
+So there is no call to slice for these, and **eight clean runs in a row cannot be shown on this
+machine by any change to the game**: at one stall over 1 ms every 2.5 s, a 31 s run in that spends
+a fifth of its time in the keeper expects two or three.
+
+**What was the keeper's own, and is cut:** its usual worst was 0.7 to 0.9 ms, a third of it steps
+that ran on after the share was spent, which left a stall of 0.2 ms enough to cross 1 ms.
+
+| What | Was | Now |
+|---|---|---|
+| The order's rows, 256 between looks at the clock | 0.55 to 0.70 ms a tick | 64: under 0.45 |
+| A woken cell's body let go after its last member was made | 0.15 to 0.3 ms on top of the share | the next call's first work, once the share is spent |
+| A resting look, 8 members between looks at the clock | 0.4 to 0.7 ms | 2 (the count's pace under `World.deterministic` unchanged) |
+| The list of pin nodes and the first slice of pins on one tick | 0.6 to 0.7 ms | the list is a tick's work of its own |
+
+`StructureSleep.whole()` now also means no cell left (a cell waiting to be let go keeps its
+building in the keeper's hands one more tick).
+
+**Eight runs in a row, one at a time (this piece):** ticks over 1 ms: 4, 1, 4, 0, 0, 2, 1, 0
+(twelve in all, the worst 6.0 ms, one member's making; each with no wait for a core and no new
+page). The three clean runs' worst ticks: 0.72, 0.94 and 0.76 ms. The control was over 1 ms late
+in three of the five runs with ticks over and in none of the clean ones.
+
+**The stage timers stay** (`StructureSleep.lap`, `stage_us`; `TownMemory.slow_ticks`; nothing is
+kept unless `--stages` is given): each tick over the limit (`--stages=0.7` for the near misses)
+prints its stages (`keeper.scan/wake/whole/rest/warm`, `wake.order/place/cell_freed/order_rows/
+set_order/stop_rest`, `make.row/add/lists`, `rest.table/table_end/begin/look/cell/go/pins/
+pin_nodes/pins_tail/quiet`), the thread's wait for a core, the pages it first touched, and the
+control beside it (the same sum every tick, about as long as the keeper's share, with its own
+ticks over 1 ms). A tick over with no stage of its own long, on a run whose control was late
+too, is the machine's. **To hold the keeper to "no tick over 1 ms", measure where the control
+has none**: a real PC, or a run whose control stayed under.
+
+**What this means for the game.** Sean's PC is not a shared virtual machine: a stall like these
+is not expected there, and the keeper's own steps now stay under their share. Whether the run in
+has a tick over there is not known from here; a real play's log (#387) names `town_memory` if
+it is ever the slow system. Memory, measured in turn: unchanged by this piece (it holds nothing
+new; the warmed peak read 3,754 to 3,776 MB in the eight runs).

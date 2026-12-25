@@ -60,6 +60,12 @@ var worst_rest_ms := 0.0
 ## The longest a building's first analysis or its waiting settle took to begin, once it was whole.
 var worst_whole_ms := 0.0
 var _idle := false
+## With `StructureSleep.timing` on (the run tool's `--stages`): each tick over `slow_over_ms`, what it
+## was doing and where its time went: {"ms", "what", "stages": {stage: µs}, "cpu_us", "queued_us",
+## "switches", "new_pages"} (the last four the thread's own time on a core, its time waiting for one, how
+## often it was taken off and the pages of memory it touched for the first time, Linux only).
+var slow_over_ms := 1.0
+var slow_ticks: Array = []
 # The pins of the building about to rest, gathered a slice a tick (`StructureSleep.pins_some`).
 var _pin_nodes: Array = []
 var _pin_i := 0
@@ -121,6 +127,10 @@ func add(st: Structure, rest_now := false) -> void:
 func _physics_process(_delta: float) -> void:
 	if _all.is_empty():
 		return
+	var timing := StructureSleep.timing
+	var sched0 := _sched() if timing else PackedInt64Array()
+	if timing:
+		StructureSleep.stage_us.clear()
 	var t0 := Time.get_ticks_usec()
 	var prof := Prof.start()
 	var at := focus()
@@ -146,6 +156,7 @@ func _physics_process(_delta: float) -> void:
 			pass  # (between the two: a pass under way goes on; none begins)
 	if not alive:
 		_all = _all.filter(func(s: Variant) -> bool: return is_instance_valid(s))
+	var t_lap := StructureSleep.lap(&"keeper.scan", t0)
 	if not waking.is_empty():
 		waking.sort()
 		# (A building with a settle waiting on it, a far one something has just broken a board of, is
@@ -171,17 +182,41 @@ func _physics_process(_delta: float) -> void:
 				if done:
 					var t1 := Time.get_ticks_usec()
 					_whole(st)
-					worst_whole_ms = maxf(worst_whole_ms, (Time.get_ticks_usec() - t1) / 1000.0)
+					worst_whole_ms = maxf(worst_whole_ms, (StructureSleep.lap(&"keeper.whole", t1) - t1) / 1000.0)
 		_idle = false
-		last_ms = (Time.get_ticks_usec() - t0) / 1000.0
+		last_ms = (StructureSleep.lap(&"keeper.wake", t_lap) - t0) / 1000.0
 		worst_wake_ms = maxf(worst_wake_ms, last_ms)
 	else:
 		_rest_some(now)
+		t_lap = StructureSleep.lap(&"keeper.rest", t_lap)
 		_warm_next()
-		last_ms = (Time.get_ticks_usec() - t0) / 1000.0
+		last_ms = (StructureSleep.lap(&"keeper.warm", t_lap) - t0) / 1000.0
 		worst_rest_ms = maxf(worst_rest_ms, last_ms)
 	worst_ms = maxf(worst_ms, last_ms)
+	if timing and last_ms > slow_over_ms and slow_ticks.size() < 64:
+		var sched1 := _sched()
+		slow_ticks.append({"ms": last_ms, "what": "waking" if not waking.is_empty() else "resting", "tick": Engine.get_physics_frames(),
+				"stages": StructureSleep.stage_us.duplicate(), "cpu_us": (sched1[0] - sched0[0]) / 1000, "queued_us": (sched1[1] - sched0[1]) / 1000,
+				"switches": sched1[2] - sched0[2], "new_pages": sched1[3] - sched0[3]})
 	Prof.stop(&"town_memory", prof)
+
+
+# This thread's time on a core and waiting for one (ns) and how many times it's been put on one
+# (Linux's /proc/thread-self/schedstat; zeros elsewhere).
+static func _sched() -> PackedInt64Array:
+	var out := PackedInt64Array([0, 0, 0, 0])
+	var f := FileAccess.open("/proc/thread-self/schedstat", FileAccess.READ)
+	if f != null:
+		var parts := f.get_line().split(" ", false)
+		for i in mini(parts.size(), 3):
+			out[i] = int(parts[i])
+	# (and the pages it has touched for the first time: the tenth number of its stat line, after the name)
+	f = FileAccess.open("/proc/thread-self/stat", FileAccess.READ)
+	if f != null:
+		var parts := f.get_line().get_slice(") ", 1).split(" ", false)
+		if parts.size() > 7:
+			out[3] = int(parts[7])
+	return out
 
 
 ## Nothing left to wake or to rest as things stand (a measure waits for this).
@@ -221,22 +256,32 @@ func _rest_some(now: float) -> void:
 				continue
 			_resting = st
 			_pins = {}
+			var t_pin := Time.get_ticks_usec()
 			_pin_nodes = StructureSleep.pin_nodes(get_tree())
+			StructureSleep.lap(&"rest.pin_nodes", t_pin)
 			_pin_i = 0
-			break
+			# (The list is this tick's work, 0.2 ms for the valley's 700 structures and its glass; with the
+			# first slice of pins after it the tick's share was 0.7 ms. The pins begin on the next.)
+			_idle = false
+			return
 		_idle = not waiting
 	if _resting == null:
 		return
 	var st := _resting
 	var budget := WorkBudget.new(rest_ms, rest_units)
+	var t0 := Time.get_ticks_usec()
 	if not _pin_nodes.is_empty():
 		_pin_i = StructureSleep.pins_some(_pin_nodes, _pin_i, _pins, budget, st)
+		t0 = StructureSleep.lap(&"rest.pins", t0)
 		if _pin_i < _pin_nodes.size():
 			return
 		_pin_nodes = []
 		StructureSleep.pins_tail(st, _pins)
+		StructureSleep.lap(&"rest.pins_tail", t0)
 		return  # (the pass starts on the next tick)
-	if not st.quiet():
+	var is_quiet := st.quiet()
+	t0 = StructureSleep.lap(&"rest.quiet", t0)
+	if not is_quiet:
 		# (touched since the pass began: what's gone stays gone, the rest another time)
 		st.sleep.stop_sleeping()
 		_resting = null

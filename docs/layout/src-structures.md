@@ -339,7 +339,15 @@
   (`Structure.warm_now`) and rests there. **No step of it is done at once in play** (#2209: the run in has
   no tick over 1 ms): a pass's pins come a slice a tick (`pins_some` over `pin_nodes`: the structures and
   the glass; only the resting building's own are kept, then `pins_tail`), its table's end and each cell's
-  making are calls of their own, and the cells' order by how near reads `_cell_mid` (their middles, packed).
+  making are calls of their own, and the cells' order by how near reads `_cell_mid` (their middles, packed);
+  the list of pin nodes is a tick's work of its own, a woken cell's body is let go on the next call once the
+  share is spent, the order's rows come 64 a look at the clock and a resting look 2. **Where a tick's share
+  went** (`tools/town_memory_run.gd -- --stages[=ms]`; `StructureSleep.lap`, `stage_us`, `TownMemory.slow_ticks`):
+  each tick over the limit by stage (`keeper.*`, `wake.*`, `make.*`, `rest.*`), with the thread's wait for a
+  core, the pages it first touched and a control (the same sum every tick, as long as the keeper's share).
+  A tick over with no stage long, on a run whose control was late too, is the machine's (a workspace's host
+  takes its processor about once every 2.5 s for over 1 ms: the review's eighth piece); hold the keeper to
+  1 ms only where the control has no tick over.
   Guards: `kb_per_resting_member_held`, `town_peak_held_mb` (the
   nightly). Traps: a new query that reads `hit.collider as StructureMember` must go through
   `Structure.resolve`; a new reader of every member through `get_members()` makes the building whole.

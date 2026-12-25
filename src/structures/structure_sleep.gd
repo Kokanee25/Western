@@ -73,6 +73,10 @@ static var looks := 0
 static var piece_wakes := 0
 ## The time spent making members, whoever asked (us): a measure reads it a tick and zeroes it.
 static var made_us := 0
+## Where a tick's share went, stage by stage (µs), while `timing` is on (TownMemory zeroes it each
+## tick and keeps the ticks over its limit: `tools/town_memory_run.gd -- --stages`).
+static var timing := false
+static var stage_us := {}
 static var _burst_tick := -1
 static var _burst := 0
 
@@ -121,7 +125,7 @@ func asleep_n() -> int:
 
 ## Every member a node and `_order` as built.
 func whole() -> bool:
-	return asleep_n() == 0 and not order_stale
+	return asleep_n() == 0 and not order_stale and cells.is_empty()
 
 
 func note_added(m: StructureMember) -> void:
@@ -164,6 +168,14 @@ func _piece_of(key: Array) -> int:
 	return p
 
 
+# `t0` to now put down against `stage`; now.
+static func lap(stage: StringName, t0: int) -> int:
+	var t := Time.get_ticks_usec()
+	if timing:
+		stage_us[stage] = int(stage_us.get(stage, 0)) + t - t0
+	return t
+
+
 # --- waking -----------------------------------------------------------------------------------------
 
 # A row's member made and in the structure again (not yet in its batch's list: the caller's).
@@ -178,7 +190,9 @@ func _make(row: int) -> StructureMember:
 		_woke_at[row] = World.now()
 	else:
 		m = rows.make(row)
+	var t1 := lap(&"make.row", t0)
 	st.add_child(m)
+	t1 = lap(&"make.add", t1)
 	st.members[m.member_id] = m
 	var key: Array = keys[rows.piece[row]]
 	st._batched[m] = key
@@ -192,7 +206,7 @@ func _make(row: int) -> StructureMember:
 	order_stale = true
 	wakes += 1
 	last_wake = World.now()
-	made_us += Time.get_ticks_usec() - t0
+	made_us += lap(&"make.lists", t1) - t0
 	return m
 
 
@@ -227,8 +241,10 @@ func wake_row(row: int) -> StructureMember:
 
 # A row's member made and put where the row was in its batch's list.
 func _put(row: int) -> StructureMember:
+	var t0 := Time.get_ticks_usec()
 	var list: Array = st._batch_members[keys[rows.piece[row]]]
 	var at := _at_of(row, list)
+	lap(&"wake.place", t0)
 	var m := _make(row)
 	if at >= 0:
 		list[at] = m
@@ -321,9 +337,11 @@ func wake_all(why: StringName) -> void:
 func wake_some(budget: WorkBudget, near := Vector3.INF, within := INF) -> bool:
 	if rows == null:
 		return true
+	var t0 := Time.get_ticks_usec()
 	var here := st.global_transform.affine_inverse() * near if near != Vector3.INF else Vector3.ZERO
 	if _sleep_started:
 		stop_sleeping()
+		t0 = lap(&"wake.stop_rest", t0)
 	# (the order again once you've moved 3 m, on this building's tick of eight, so a street's buildings
 	# don't all sort their cells on one: the cell in hand first, the rest by how near)
 	var turn := (Engine.get_physics_frames() + int(st.get_instance_id())) % 8 == 0
@@ -352,6 +370,7 @@ func wake_some(budget: WorkBudget, near := Vector3.INF, within := INF) -> bool:
 			_waking.append(hand)
 		else:
 			_wake_i = -1
+		t0 = lap(&"wake.order", t0)
 	while not _waking.is_empty():
 		var b: int = _waking[-1]
 		var cell: StructureCell = cells.get(b)
@@ -371,29 +390,44 @@ func wake_some(budget: WorkBudget, near := Vector3.INF, within := INF) -> bool:
 				_put(row)
 				budget.spend(1)
 			_wake_i += 1
+		if budget.over():
+			# (The cell's body let go is a call's work of its own, 0.15 to 0.3 ms with its 32 shapes: on
+			# top of the members just made it took a tick's share to 0.9 ms. The next call begins with
+			# it. Its members are all nodes meanwhile and it stands where they do, as it has while
+			# they were being made.)
+			return false
+		var t1 := Time.get_ticks_usec()
 		cell.free()
 		cells.erase(b)
 		_waking.pop_back()
 		_wake_i = -1
+		lap(&"wake.cell_freed", t1)
 	if asleep_n() > 0:
 		return false  # (rows with no cell: none should be; the next call looks again)
 	# Every member a node: `_order` as built, a slice at a time (a lookup a row).
 	if order_stale:
+		t0 = Time.get_ticks_usec()
 		if _ordering < 0:
 			_ordering = 0
 			_ordered = []
 		var n := rows.size()
+		var by_id := st.members
+		var ids := rows.ids
 		while _ordering < n:
 			if budget.over():
+				lap(&"wake.order_rows", t0)
 				return false
-			var to := mini(_ordering + 256, n)
+			# (64 a look at the clock: 256 of them ran 0.2 to 0.35 ms past the tick's share)
+			var to := mini(_ordering + 64, n)
 			for row in range(_ordering, to):
-				var m: StructureMember = st.members.get(rows.ids[row])
+				var m: StructureMember = by_id.get(ids[row])
 				if m != null:
 					_ordered.append(m)
-			budget.spend(8)
+			budget.spend(2)
 			_ordering = to
+		t0 = lap(&"wake.order_rows", t0)
 		_set_order(_ordered)
+		lap(&"wake.set_order", t0)
 	return true
 
 
@@ -449,6 +483,7 @@ func stop_sleeping() -> void:
 func sleep_some(budget: WorkBudget, pinned: Dictionary) -> bool:
 	_now = World.now()
 	_tabled = false
+	var t0 := Time.get_ticks_usec()
 	if not _sleep_started:
 		if not order_stale and asleep_n() == 0 and rows != null and rows.size() != st.members.size() - extras.size():
 			# (members were taken out or the build changed since: a table of what's there now, what was
@@ -469,6 +504,7 @@ func sleep_some(budget: WorkBudget, pinned: Dictionary) -> bool:
 			var filled := false
 			while _table_i < order.size():
 				if budget.over():
+					lap(&"rest.table", t0)
 					return false
 				filled = true
 				var to := mini(_table_i + 128, order.size())
@@ -480,6 +516,7 @@ func sleep_some(budget: WorkBudget, pinned: Dictionary) -> bool:
 						_table_keep[m.member_id] = true
 				_table_i = to
 				budget.spend(3)
+			t0 = lap(&"rest.table", t0)
 			if filled and budget.over():
 				return false  # (the table's end is a call's work of its own: 0.5 ms for the hotel's)
 			rows = _table
@@ -518,6 +555,7 @@ func sleep_some(budget: WorkBudget, pinned: Dictionary) -> bool:
 					for m: StructureMember in l.members:
 						keep[m.member_id] = true
 		if _tabled:
+			lap(&"rest.table_end", t0)
 			return false  # (the table's last slice was this call's work: the pass starts on the next)
 		# What the last analysis found stays; the nodes it looked at are let go (they're about to be freed).
 		st.wait_analysis()
@@ -532,9 +570,13 @@ func sleep_some(budget: WorkBudget, pinned: Dictionary) -> bool:
 			for c in range((n + CELL_ROWS - 1) / CELL_ROWS):
 				_sleeping.append([key, c])
 		_sleep_started = true
+		t0 = lap(&"rest.begin", t0)
 	while true:
 		if not _going.is_empty():
-			if not _go_some(budget, pinned):
+			t0 = Time.get_ticks_usec()
+			var went := _go_some(budget, pinned)
+			lap(&"rest.go", t0)
+			if not went:
 				return false
 			continue
 		if _bp_key != null:
@@ -580,15 +622,19 @@ func _begin_piece(key: Array, c: int, budget: WorkBudget, pinned: Dictionary) ->
 		_bp_at = PackedInt32Array()
 		_bp_rows = PackedInt32Array()
 		_bp_tick = Engine.get_physics_frames()
+	var t0 := Time.get_ticks_usec()
 	var list: Array = st._batch_members.get(key, [])
 	var p := _piece_of(key)
 	var end := mini((c + 1) * CELL_ROWS, list.size())
 	var looked := false
 	while _bp_i < end:
 		if budget.over():
+			lap(&"rest.look", t0)
 			return false
 		looked = true
-		var to := mini(_bp_i + 8, end)
+		# (2 at a time: a look at a member and its row written is 0.04 to 0.08 ms, and 8 of them ran a
+		# resting tick's share from 0.25 ms to 0.7)
+		var to := mini(_bp_i + 2, end)
 		for i in range(_bp_i, to):
 			var e: Variant = list[i]
 			if not e is int and _may_sleep(e, key, pinned):
@@ -598,7 +644,9 @@ func _begin_piece(key: Array, c: int, budget: WorkBudget, pinned: Dictionary) ->
 				_bp_at.append(i)
 				_bp_rows.append(row)
 		_bp_i = to
-		budget.spend(1)
+		if to % 8 == 0 or to == end:
+			budget.spend(1)  # (a unit for 8 looked at, as it was: the count's pace under World.deterministic is unchanged)
+	t0 = lap(&"rest.look", t0)
 	if _bp_going.is_empty():
 		_bp_key = null
 		return true
@@ -625,6 +673,7 @@ func _begin_piece(key: Array, c: int, budget: WorkBudget, pinned: Dictionary) ->
 	_bp_key = null
 	_bp_going = []
 	budget.spend(1)
+	lap(&"rest.cell", t0)
 	return true
 
 
