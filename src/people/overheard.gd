@@ -72,9 +72,14 @@ func _init(f: ValleyFolk, dials: Dictionary = {}) -> void:
 	Speech.source(&"heard", speech_heard)
 
 
+## The talk that's kept once heard: the exchanges, and what's said over a happening. (Not a groan or a card called, which
+## filled the save with every line of the room's; a need on other talk adds its beginning here, #2248.)
+const KEPT: Array[String] = ["heard.", "happen."]
+
+
 func _on_heard(speaker: Node, key: String) -> void:
 	var pid := String((speaker as HumanBody).person_id) if speaker is HumanBody else ""
-	if key == "" or pid == "":
+	if pid == "" or not KEPT.any(func(k: String) -> bool: return key.begins_with(k)):
 		return
 	if not lines.has(key):
 		lines[key] = {}
@@ -572,7 +577,10 @@ static func garbled(text: String, clarity: float, full_at: float, seed: int) -> 
 
 
 func save_dict() -> Dictionary:
-	return {"heard_day": heard_day.duplicate(), "lines": lines.duplicate(true)}
+	var out := {"heard_day": heard_day.duplicate()}
+	if not lines.is_empty():
+		out["lines"] = lines.duplicate(true)
+	return out
 
 
 func load_dict(s: Dictionary) -> void:

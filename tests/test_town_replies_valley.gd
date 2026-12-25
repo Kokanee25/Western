@@ -128,8 +128,12 @@ func test_heard_at_the_table_and_used() -> void:
 	p.wounds.word.tap()
 	check(p.wounds.word.said_line == "reply.account", "T said it (%s)" % p.wounds.word.said_line)
 	check(await _until(func() -> bool: return not _spoke(WRIGHT).is_empty(), 6.0), "and he answers out loud: %s" % [said])
+	var his: String = _spoke(WRIGHT)[0] if not _spoke(WRIGHT).is_empty() else "?"
+	check(await _until(func() -> bool: return p.wounds._lines.any(func(l: Array) -> bool: return String(l[0]).contains(his)), 1.0), "on the screen too, the prompt's row given up to it: %s" % [p.wounds._lines])
+	check(not p.wounds._lines.any(func(l: Array) -> bool: return String(l[0]).begins_with("T: ")), "the prompt gone with the saying of it")
 	check(await _until(func() -> bool: return hp.running.any(func(h: Dictionary) -> bool: return h.kind == "dispute" and StringName(h.a) == WRIGHT and StringName(h.b) == BOSS), 45.0),
 			"up out of his chair and across the room to him: %s" % [hp.log.slice(-4)])
+	check(f.folk_man(WRIGHT).global_position.distance_to(f.folk_man(BOSS).global_position) < 2.2, "right up to him, not shouted from his own table (%.1f m)" % f.folk_man(WRIGHT).global_position.distance_to(f.folk_man(BOSS).global_position))
 	check(await _until(func() -> bool: return hp.log.any(func(x: Array) -> bool: return x[0] == "said" and String(x[2]) == "reply.account.asks"), 6.0), "and asks him for it before the room: %s" % [hp.log.slice(-4)])
 	hp.stand_aside("test")
 	hp.due.clear()

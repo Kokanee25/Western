@@ -221,7 +221,11 @@ func say(line: String, p: Node3D, threat := false) -> bool:
 	if not (d.get("replies", {}) as Dictionary).has(id):
 		return false
 	var o := open_now(id, p)
-	if o.is_empty() or not Speech.say(p, text_of(line, p), _opts(id, o)):
+	if o.is_empty():
+		return false
+	if p is Player and (p as Player).wounds != null:
+		(p as Player).wounds.unsay("T: " + text_of(line, p))  # (its pinned row is his answer's: played, it was never shown)
+	if not Speech.say(p, text_of(line, p), _opts(id, o)):
 		return false
 	var m: HumanBody = o.man
 	hp.log.append(["reply", id, String(m.person_id)])
@@ -346,6 +350,11 @@ func _errand_step(e: Dictionary, delta: float) -> void:
 		return
 	var side := there - m.global_position
 	side.y = 0.0
+	# (One sat at a table is come to from behind his chair: his table and its other chairs shut every other side, and the
+	# wagonwright, played, stood forty seconds at the end of his own.)
+	if String(o.pose).begins_with("sit"):
+		side = -o.global_basis.z
+		side.y = 0.0
 	b.go_to(there - (side.normalized() if side.length() > 0.05 else Vector3.FORWARD) * _n("stop_m", 1.1), there + Vector3.UP * 1.5)
 
 

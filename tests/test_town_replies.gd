@@ -97,6 +97,12 @@ func test_heard_is_a_line_by_its_key_or_its_beginning() -> void:
 	_hear("heard.eight_back.2", &"barkeep")
 	check(ask.call("heard.eight_back.2") and ask.call("heard.eight_back."), "heard, by its key and by its beginning")
 	check(not ask.call("heard.eight_back.1") and not ask.call("heard.eight"), "not another line, nor half a key")
+	_hear("civ.hurt", &"barkeep")
+	check(not ask.call("civ.hurt"), "a groan isn't kept: only the talk a need can stand on")
+	for id: String in t.folk.happen.replies.d.replies:
+		var want: Variant = t.folk.happen.replies.d.replies[id].heard
+		for k: String in (want if want is Array else [want]):
+			check(Overheard.KEPT.any(func(b: String) -> bool: return k.begins_with(b)), "%s stands on talk that's kept (%s)" % [id, k])
 	check(ask.call({"key": "heard.eight_back.2", "by": "barkeep", "today": true}), "said by the barkeep, today")
 	check(not ask.call({"key": "heard.eight_back.2", "by": "saloon_girl"}), "not by her")
 	check(not ask.call(["heard.eight_back.1", "heard.eight_back.2"]) and not ask.call([]) and not ask.call(""), "a list wants every one")

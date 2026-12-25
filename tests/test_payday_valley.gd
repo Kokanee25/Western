@@ -52,6 +52,8 @@ func test_the_town_fills_on_a_payday_night() -> void:
 		var sp: Dictionary = folk.spot(folk.block_now(folk._person(pid), folk.hour()).get("at", ""))
 		var want: Vector3 = folk.spot_point(sp)[0]
 		var off := Vector2(man.global_position.x - want.x, man.global_position.z - want.z).length()
+		if folk.state.get(pid) == &"called":
+			continue  # (up from his chair on some business: a thief at a table gets up for a purse now, #2248)
 		check(off < 0.6, "%s is at his place (%.2f m off)" % [pid, off])
 		if sp.has("chair"):
 			var chair := folk.props.get("chair_" + String(sp.chair)) as KitProp
