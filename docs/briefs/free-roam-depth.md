@@ -47,6 +47,8 @@ played through the dev bridge before its PR (`docs/playtests/long-run/README.md`
 
 ### 2. What you overhear, you can use
 
+**Done 2026-12-25 (#2248):** `TownReplies`, `config/replies.json`; played in `docs/playtests/long-run/overheard-used.md`.
+
 - A Speech source `heard` (key or prefix of a line Harlan stood and heard: `Overheard`'s own record, saved).
 - First uses, all from talk already in the script: the four dollars (press the section hand: "She means to
   have it by half past eight."); the $118 (tell the wagonwright where the shift boss drinks); "hold eight

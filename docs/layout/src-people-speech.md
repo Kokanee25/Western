@@ -13,7 +13,9 @@
   `.` or `_` the key begins with), in a town script line's own `needs` (`TownScript.says_needs`), in a moment's
   `needs.<beat>`. The needs: `armed`, `gun_out`, `loaded`, `wounded`, `hit_by_own`; `to` and `player` (`alive`, `awake`, `within`
   m, `gun_out`, `empty`); `scene`, `in_scene`; `fact` (the story's: a value, or a list of values, `""` for not set); `happening` (TownHappenings answers) and `quiet` (seconds since the
-  town heard a shot, ValleyFolk answers), through `Speech.source(name, callable)`; `awake: false` (a groan),
+  town heard a shot, ValleyFolk answers), through `Speech.source(name, callable)`; `heard` (#2248: Harlan stood and heard this line, whole
+  and on the screen: its key, a beginning ending `.` or `_`, `{key, by, today}`, or a list of them all; Overheard answers, for
+  talk under its `KEPT` beginnings); `awake: false` (a groan),
   `voice: false` (a grunt); `knows` (#2078: a fact or a list he must know, `{n}` the key's n-th part: `dead.<id>`,
   `down.<id>`, `killer.<id>`, `news.<rid>`, `theft`, `theft.who`, `harlan[.<what>|.shot]`, `scene.<moment>`; told outright by
   `Speech.tell` (an Act tells its cast `scene_knows()`: `scene.<moment>`, its data's `knows`, a death within 40 m of its
