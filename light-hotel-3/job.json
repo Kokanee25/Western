@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-25T15:58:16+00:00",
+ "month_spend_before": 31.28168794433168,
+ "month_cap": 44.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "565",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/51808900640",
+ "branch": "claude/art-light-hotel",
+ "request": "requests/render/light-hotel-3.txt",
+ "sha": "57be5350c63a3397b1ac156e4dc0d19d6b660d71",
+ "published": "2026-12-25T15:58:20+00:00"
+}
