@@ -60,6 +60,17 @@ var _by_id := {}
 var _gone: Array[StringName] = []
 ## Standing members' world boxes, from when they were placed (they don't move while standing).
 var _box := {}
+## Structures with members at rest as rows (#2200) that the fire has come near: only their members that
+## heat could reach are made and placed (`_place_resting`, which says what's kept here), the rest stay rows. A structure nothing hot
+## is near isn't walked at all (walking one, `get_members()`, makes it whole: a lamp lit in one saloon
+## made every resting building in the valley whole on that tick, #2209).
+var _partly := {}
+## A resting structure's members are placed this many of the fire's `reach` ahead of anything hot, and
+## the grid is looked at again this often (s) while there's one. Heat goes one `reach` from what burns,
+## and a member takes seconds to go from first warmed to alight (nine at the least, at the tuning's
+## 30 degrees a second in contact), so whatever it could heat when it catches is placed long before.
+const PLACE_AHEAD := 2.0
+const PARTLY_EVERY := 0.5
 ## In play, a burnt-away board's building goes on the settle queue (checked a slice a frame) rather
 ## than settling at the end of every frame a board goes.
 var _spreading := false
@@ -403,7 +414,7 @@ func _begin(dt: float) -> void:
 	# Only while there's something for it to find round (nothing heated or burning, no spill: a
 	# gunfight's town is ~0.2 ms a frame of placing every member every 2 s, for nothing). The first
 	# tick with something to do places them all, up to date.
-	if _grid_age > 2.0 and not (active.is_empty() and spills.is_empty()):
+	if _grid_age > (PARTLY_EVERY if not _partly.is_empty() else 2.0) and not (active.is_empty() and spills.is_empty()):
 		var t_grid := Prof.start()
 		_rebuild_grid()
 		Prof.stop(&"fire_grid", t_grid)
@@ -529,6 +540,7 @@ func _go_cold() -> void:
 	_gone.clear()
 	_box.clear()
 	_rubble.clear()
+	_partly.clear()
 	_band_of.clear()
 	_bands = PackedInt32Array()
 
@@ -638,8 +650,9 @@ func _heat(m: StructureMember, amount: float) -> void:
 ## lamp oil isn't put out by water (it floats, and goes on burning). Returns how many it put out.
 func douse(at: Vector3, radius: float, litres: float) -> int:
 	# Up to date for water thrown now (once a frame: a bucket comes down as many splashes).
-	if _grid_frame != Engine.get_physics_frames():
-		_rebuild_grid()
+	var wetted := AABB(at - Vector3.ONE * radius, Vector3.ONE * radius * 2.0)
+	if _grid_frame != Engine.get_physics_frames() or _resting_near(wetted):
+		_rebuild_grid(wetted)  # (a resting building the water lands on has those members made and placed)
 	var hit: Array[StructureMember] = []
 	var weights: Array[float] = []
 	var total := 0.0
@@ -731,10 +744,11 @@ func _consume(m: StructureMember) -> void:
 ## (`Events.member_broken`, `_gone`). What's placed goes in the order the full walk placed it (the
 ## structures in the group's order, each one's members in its order), so the cells list the same
 ## members in the same order and the fire comes out as it did.
-func _rebuild_grid() -> void:
+func _rebuild_grid(also: Variant = null) -> void:
 	_grid_age = 0.0
 	_grid_frame = Engine.get_physics_frames()
 	var todo := {}  # member -> true: to place (again) this time
+	var hot: Variant = null  # (what's hot now, worked out if a resting structure asks)
 	# Standing members that broke or burnt away since: out of their cells (broken ones go back in as
 	# rubble, where they are now).
 	for id: StringName in _gone:
@@ -758,6 +772,9 @@ func _rebuild_grid() -> void:
 		if is_instance_valid(m) and not (m as StructureMember).consumed:
 			todo[m] = true
 	# What's been added to each structure since (a new building, the pieces a cut board leaves).
+	for st: Variant in _partly.keys():
+		if not is_instance_valid(st):
+			_partly.erase(st)
 	var order := {}  # structure -> its place in the group, for the walk's order
 	var structures := get_tree().get_nodes_in_group(&"structures")
 	for si in structures.size():
@@ -765,9 +782,17 @@ func _rebuild_grid() -> void:
 		if st == null:
 			continue
 		order[st] = si
+		if st.sleep != null and st.sleep.asleep_n() > 0:
+			if hot == null:
+				hot = _hot_boxes(also)
+			_place_resting(st, si, hot, todo)
+			continue
+		var was_partly := _partly.erase(st)  # (whole again since: what's still to place is found by the member)
 		var all := st.get_members()
-		for i in range(int(_walked.get(st, 0)), all.size()):
+		for i in range(0 if was_partly else int(_walked.get(st, 0)), all.size()):
 			var m := all[i]
+			if was_partly and _where.has(m):
+				continue
 			_where[m] = Vector2i(si, i)
 			_by_id[m.member_id] = m
 			if not m.consumed:
@@ -798,6 +823,98 @@ func _rebuild_grid() -> void:
 			_placed[m] = cells
 			_box[m] = b
 		_get_core().place(_slot(m), b)  # the core's grid, the same cells in the same order
+
+
+## What's hot now, in the world: a box a structure round its members on the fire's list (hot, wet or
+## burning), one a spill, and `also` (water being thrown).
+func _hot_boxes(also: Variant = null) -> Array[AABB]:
+	var by := {}
+	for m: Variant in active:
+		if not is_instance_valid(m):
+			continue
+		var b := _aabb(m)
+		var p: Node = (m as Node).get_parent()
+		by[p] = (by[p] as AABB).merge(b) if by.has(p) else b
+	var out: Array[AABB] = []
+	out.assign(by.values())
+	for sp in spills:
+		var r: float = sp.radius
+		out.append(AABB((sp.position as Vector3) - Vector3.ONE * r, Vector3.ONE * r * 2.0))
+	if also is AABB:
+		out.append(also)
+	return out
+
+
+## A structure with members at rest as rows: those in the cells that anything hot comes within
+## `PLACE_AHEAD` reaches of are made, and its members that near (made now, or nodes already) are put on
+## `todo` to be placed, in the order its build made them. Nothing near it: it's not walked and nobody
+## is made. `_partly` keeps its members that are nodes but not placed yet, each with its box, so a
+## later look reads only those (and nothing at all if neither it nor what's hot has changed).
+func _place_resting(st: Structure, si: int, hot: Array[AABB], todo: Dictionary) -> void:
+	var ahead := tuning.reach * PLACE_AHEAD
+	var box := (st.global_transform * st.bounds()).grow(ahead)
+	var near: Array[AABB] = []
+	for h in hot:
+		if box.intersects(h):
+			near.append(h.grow(ahead))
+	if near.is_empty():
+		return
+	var rec: Array = _partly.get(st, [])
+	var known: bool = not rec.is_empty() and rec[0] == st.sleep.wakes and rec[1] == st.members.size()
+	if known and near == rec[3]:
+		return
+	var made: Array = []
+	for h in near:
+		st.sleep.wake_in(h, made)
+	var waiting: Dictionary = rec[2] if known else {}
+	if known:
+		for m: StructureMember in made:
+			waiting[m] = m.world_aabb()
+	else:
+		for m: StructureMember in st.members.values():
+			if not _where.has(m):
+				waiting[m] = m.world_aabb()
+	var table: MemberRows = st.sleep.rows
+	for m: Variant in waiting.keys():
+		if not is_instance_valid(m):
+			waiting.erase(m)  # (at rest again, or gone, since)
+			continue
+		var b: AABB = waiting[m]
+		var reached := false
+		for h in near:
+			if h.intersects(b):
+				reached = true
+				break
+		if not reached:
+			continue
+		waiting.erase(m)
+		# (Its place in the build's order: its row's number, as a whole walk's index is; one added since, after.)
+		var i: int = table.row_of.get(m.member_id, -1)
+		_where[m] = Vector2i(si, i if i >= 0 else table.size() + st.sleep.extras.find(m))
+		_by_id[m.member_id] = m
+		if not m.consumed:
+			todo[m] = true
+	_partly[st] = [st.sleep.wakes, st.members.size(), waiting, near]
+
+
+## Whether a structure with members at rest comes near `box` (water thrown at a building the fire
+## hasn't placed).
+func _resting_near(box: AABB) -> bool:
+	for st: Node in get_tree().get_nodes_in_group(&"structures"):
+		var s := st as Structure
+		if s == null or s.sleep == null or s.sleep.asleep_n() == 0 or not (s.global_transform * s.bounds()).intersects(box):
+			continue
+		# (Not if the last look placed everything there and nothing of it has been made or rested since.)
+		var rec: Array = _partly.get(s, [])
+		var placed := false
+		if not rec.is_empty() and rec[0] == s.sleep.wakes and rec[1] == s.members.size():
+			for h: AABB in rec[3]:
+				if h.encloses(box):
+					placed = true
+					break
+		if not placed:
+			return true
+	return false
 
 
 func _unplace(m: Variant, cells: Array) -> void:
@@ -1006,6 +1123,28 @@ func _box_of(s: Structure) -> AABB:
 		return _building_box[s]
 	var b := AABB()
 	var first := true
+	if s.sleep != null and s.sleep.asleep_n() > 0:
+		# Members at rest as rows: each row's box read from the table (the same box its member would
+		# give), nobody made.
+		var table: MemberRows = s.sleep.rows
+		var xf := s.global_transform
+		for row in table.size():
+			var a: AABB
+			if table.asleep[row] == 1:
+				a = table.world_box(row, xf)
+			else:
+				var m: StructureMember = s.members.get(table.ids[row])
+				if m == null or m.broken or m.consumed:
+					continue
+				a = m.world_aabb()
+			b = a if first else b.merge(a)
+			first = false
+		for m in s.sleep.extras:
+			if is_instance_valid(m) and not m.broken and not m.consumed:
+				b = m.world_aabb() if first else b.merge(m.world_aabb())
+				first = false
+		_building_box[s] = b
+		return b
 	for m: StructureMember in s.get_members():
 		if m.broken or m.consumed:
 			continue

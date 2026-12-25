@@ -221,7 +221,7 @@ func _rest_some(now: float) -> void:
 				continue
 			_resting = st
 			_pins = {}
-			_pin_nodes = get_tree().get_nodes_in_group(&"structures")
+			_pin_nodes = StructureSleep.pin_nodes(get_tree())
 			_pin_i = 0
 			break
 		_idle = not waiting
@@ -230,11 +230,11 @@ func _rest_some(now: float) -> void:
 	var st := _resting
 	var budget := WorkBudget.new(rest_ms, rest_units)
 	if not _pin_nodes.is_empty():
-		_pin_i = StructureSleep.pins_some(_pin_nodes, _pin_i, _pins, budget)
+		_pin_i = StructureSleep.pins_some(_pin_nodes, _pin_i, _pins, budget, st)
 		if _pin_i < _pin_nodes.size():
 			return
 		_pin_nodes = []
-		StructureSleep.pins_last(st, _pins)
+		StructureSleep.pins_tail(st, _pins)
 		return  # (the pass starts on the next tick)
 	if not st.quiet():
 		# (touched since the pass began: what's gone stays gone, the rest another time)

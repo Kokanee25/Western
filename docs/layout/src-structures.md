@@ -336,7 +336,11 @@
   rests a building past `release_m` once quiet for `hold_s`, makes it again inside `wake_m` (cells within
   `near_m` of you first, in every building), within `wake_ms`/`rest_ms` of structures' budget (timed as
   `town_memory` in its row); a building made far from the start has its first analysis in the load
-  (`Structure.warm_now`) and rests there. Guards: `kb_per_resting_member_held`, `town_peak_held_mb` (the
+  (`Structure.warm_now`) and rests there. **No step of it is done at once in play** (#2209: the run in has
+  no tick over 1 ms): a pass's pins come a slice a tick (`pins_some` over `pin_nodes`: the structures and
+  the glass; only the resting building's own are kept, then `pins_tail`), its table's end and each cell's
+  making are calls of their own, and the cells' order by how near reads `_cell_mid` (their middles, packed).
+  Guards: `kb_per_resting_member_held`, `town_peak_held_mb` (the
   nightly). Traps: a new query that reads `hit.collider as StructureMember` must go through
   `Structure.resolve`; a new reader of every member through `get_members()` makes the building whole.
   **A board's mesh by what it's made from** (#2209, part 2's first piece; `MeshRecipe`,

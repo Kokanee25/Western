@@ -122,7 +122,7 @@ static func opening_fire(m: StructureMember, box: AABB, tuning: FireTuning) -> D
 	way[thin] = 1.0
 	var s := m.get_parent() as Node3D
 	var from := box.get_center() - (s.global_position if s else Vector3.ZERO)
-	if s is Structure and (s as Structure).get_members().size() > 1:
+	if s is Structure and (s as Structure).member_count() > 1:
 		from = box.get_center() - _middle(s)
 	if from.dot(way) < 0.0:
 		way = -way
@@ -133,6 +133,8 @@ static func opening_fire(m: StructureMember, box: AABB, tuning: FireTuning) -> D
 
 ## A structure's middle, near enough to tell its inside from the street (worked out once).
 static func _middle(s: Structure) -> Vector3:
+	if s.sleep != null and s.sleep.asleep_n() > 0 and not s.has_meta(&"fire_middle"):
+		return s.global_transform * s.bounds().get_center()  # (some of it rows: its box's middle, nobody made)
 	if not s.has_meta(&"fire_middle"):
 		var sum := Vector3.ZERO
 		var members := s.get_members()

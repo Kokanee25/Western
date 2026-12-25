@@ -609,6 +609,157 @@ func test_a_saloon_lit_and_put_out_rests_again() -> void:
 	b.free()
 
 
+# A lamp smashed on saloon B's floor, the fire stepped for `seconds`: [ids alight, ids charred at all,
+# members that are nodes after the first tick, FireSystem]. `rest` puts the building to rows first.
+func _lamp_in_saloon_b(b: Structure, fire: FireSystem, at: Vector3, seconds: float) -> Array:
+	fire.spill(at)
+	var t := Time.get_ticks_usec()
+	fire.step(0.25)
+	_first_tick_ms = (Time.get_ticks_usec() - t) / 1000.0
+	var made_first := b.members.size()
+	for i in int(seconds / 0.25) - 1:
+		fire.step(0.25)
+	var alight := {}
+	var charred := {}
+	for m in fire.burning_members():
+		alight[m.member_id] = true
+	for m: StructureMember in b.members.values():
+		if m.char_depth > 0.0 or m.consumed:
+			charred[m.member_id] = true
+	return [alight, charred, made_first]
+
+
+var _first_tick_ms := 0.0
+
+
+# Where a lamp would land in it: just over a long floor board near its middle.
+func _lamp_spot(b: Structure, fire: FireSystem) -> Vector3:
+	var mid := b.global_transform * b.bounds().get_center()
+	var best := Vector3.INF
+	for m in b.get_members():
+		if m.kind != &"board" or not fire.flammable(m) or m.size.x < 1.0:
+			continue
+		var p := m.global_position
+		if p.y > b.global_position.y + 0.6:
+			continue
+		if best == Vector3.INF or Vector2(p.x - mid.x, p.z - mid.z).length() < Vector2(best.x - mid.x, best.z - mid.z).length():
+			best = p
+	return best + Vector3(0, 0.15, 0)
+
+
+func test_a_lamp_lit_in_a_resting_saloon_wakes_no_far_building() -> void:
+	var far := _building("barber", "barber_far")
+	far.position = Vector3(-20, 0, 0)
+	await physics_frames(3)
+	await far.warm_analysis()
+	var b := _building("saloon_b", "saloon_b_lamp")
+	b.position = Vector3(40, 0, 0)
+	await physics_frames(3)
+	await b.warm_analysis()
+	await physics_frames(2)
+	# (The fire after the buildings' first look at their loads: a settle asked of one with a fire in the
+	# world waits in the fire's queue, which runs on the fire's tick, and this test steps the fire itself.)
+	var fire := FireSystem.new()
+	_world.add_child(fire)
+	var at := _lamp_spot(b, fire)
+	if not check(at != Vector3.INF, "a floor board for the lamp to land on"):
+		b.free()
+		far.free()
+		fire.free()
+		return
+	var all := b.member_count()
+	var resting := _rest(b)
+	var far_resting := _rest(far)
+	var far_nodes := far.members.size()
+	check(resting > all / 2 and far_resting > 1000, "both at rest (%d of the saloon's %d, %d of the barber's)" % [resting, all, far_resting])
+	var nodes_before := b.members.size()
+	var wholes := StructureSleep.whole_wakes.size()
+	var got := await _lamp_in_saloon_b(b, fire, at, 30.0)
+	var rest_ms := _first_tick_ms
+	var alight: Dictionary = got[0]
+	var charred: Dictionary = got[1]
+	check_eq(StructureSleep.whole_wakes.size(), wholes, "no building is made whole for it")
+	check_eq(far.sleep.asleep_n(), far_resting, "the barber's across the way rests as it did")
+	check_eq(far.members.size(), far_nodes, "with not a member of it made")
+	var made_first := int(got[2]) - nodes_before
+	check(made_first > 0 and made_first < all / 8, "the lamp's first tick makes only what's round it (%d of %d)" % [made_first, all])
+	check(not alight.is_empty(), "and the saloon burns (%d alight, %d charred, %d of its %d members nodes after 30 s)" % [alight.size(), charred.size(), b.members.size(), all])
+	print("  a lamp in the resting saloon: %d of its %d members made on the first tick (%.1f ms, the fire's whole tick), %d nodes after 30 s; %d alight, %d charred; the barber's %d rows untouched" % [made_first, all, _first_tick_ms, b.members.size(), alight.size(), charred.size(), far_resting])
+	var slots := 0
+	for m: StructureMember in far.members.values():
+		slots += 1 if m.fire_slot >= 0 else 0
+	check_eq(slots, 0, "the fire holds none of the barber's")
+	await wait_until(func() -> bool: return b._letting_go == 0, 900)
+	fire.free()
+	b.free()
+	far.free()
+	await physics_frames(3)
+	# The same lamp in the same saloon, whole: the same boards alight and charred.
+	var w := _building("saloon_b", "saloon_b_lamp")
+	w.position = Vector3(40, 0, 0)
+	var fire2 := FireSystem.new()
+	_world.add_child(fire2)
+	await physics_frames(3)
+	await w.warm_analysis()
+	await physics_frames(2)
+	var whole := await _lamp_in_saloon_b(w, fire2, at, 30.0)
+	print("  the lamp's first tick: %.1f ms in the saloon at rest, %.1f ms in it whole" % [rest_ms, _first_tick_ms])
+	var only_rest := 0
+	var only_whole := 0
+	for id: StringName in alight:
+		only_rest += 0 if (whole[0] as Dictionary).has(id) else 1
+	for id: StringName in whole[0]:
+		only_whole += 0 if alight.has(id) else 1
+	check_eq(only_rest + only_whole, 0, "the same members are alight as in the saloon whole (%d there; %d only at rest, %d only whole)" % [(whole[0] as Dictionary).size(), only_rest, only_whole])
+	var char_diff := 0
+	for id: StringName in charred:
+		char_diff += 0 if (whole[1] as Dictionary).has(id) else 1
+	for id: StringName in whole[1]:
+		char_diff += 0 if charred.has(id) else 1
+	check_eq(char_diff, 0, "and the same ones charred (%d there)" % (whole[1] as Dictionary).size())
+	await wait_until(func() -> bool: return w._letting_go == 0, 900)
+	fire2.free()
+	w.free()
+
+
+func test_smoke_over_a_resting_building_is_drawn_from_its_rows() -> void:
+	if not SmokeField.available():
+		print("    (no native plugin: nothing to test)")
+		return
+	var b := _building("barber", "barber_smoke")
+	await physics_frames(3)
+	await b.warm_analysis()
+	await physics_frames(2)
+	var fire := FireSystem.new()
+	_world.add_child(fire)
+	# Whole: the fire's grid has every member, and the field draws them from it.
+	fire._rebuild_grid()
+	var whole_box := fire._box_of(b)
+	var over_whole := SmokeField.around(fire, whole_box, b)
+	await wait_until(func() -> bool: return over_whole._ready_cells, 600)
+	var solid := over_whole._solid.duplicate()
+	var filled := solid.count(1)
+	over_whole.free()
+	fire._go_cold()
+	fire._building_box.clear()
+	# At rest: the same box and the same cells solid, from the table, with nobody made.
+	var resting := _rest(b)
+	var nodes := b.members.size()
+	check(resting > 1500, "the barber's rests (%d rows)" % resting)
+	check_eq(fire._box_of(b), whole_box, "its box read from the rows is the box its members gave")
+	fire._rebuild_grid()  # (as in a fire: what's whole, its furniture, is in the grid; the barber's own rows aren't)
+	check_eq(b.members.size(), nodes, "the fire's grid, nothing hot near, makes none of it")
+	var over_rows := SmokeField.around(fire, fire._box_of(b), b)
+	await wait_until(func() -> bool: return over_rows._ready_cells, 600)
+	check(filled > 500, "the walls fill cells (%d of %d)" % [filled, solid.size()])
+	check(over_rows._solid == solid, "the same cells are solid to the smoke (%d against %d)" % [over_rows._solid.count(1), filled])
+	check_eq(b.members.size(), nodes, "and not a member was made for it")
+	check_eq(b.sleep.asleep_n(), resting, "every row rests still")
+	over_rows.free()
+	fire.free()
+	b.free()
+
+
 # What a save keeps of it, but for where its rubble lies (a piece still rocking lies a hair differently
 # load to load, whole or resting): which members each piece is of.
 static func _saved(st: Structure) -> Dictionary:
@@ -695,6 +846,37 @@ func test_furniture_stairs_and_doors_stand_through_a_rest() -> void:
 	await physics_frames(60)
 	check_eq(props.filter(func(p: KitProp) -> bool: return is_instance_valid(p) and p.loose).size(), loose_before, "nor after it's whole again")
 	check_eq(b.ramps.size(), ramps, "the ramps too")
+	b.free()
+
+
+## The keeper gathers a resting building's pins a slice a tick and keeps only that building's
+## (`pins_some` with `only`, the glass among its nodes, then `pins_tail`): the same members of it as
+## the town's pins found at once (`pins_of`), which is what the pass asks about.
+func test_the_keepers_pins_are_the_buildings_own_of_the_towns() -> void:
+	var b := _building("saloon_b")
+	var far := _building("barber", "PinsBarber")
+	far.position = Vector3(60, 0, 0)
+	await physics_frames(20)
+	var all := StructureSleep.pins_of(b)
+	var want := {}
+	for m: Variant in all:
+		if m is Node and (m as Node).get_parent() == b:
+			want[m] = true
+	var nodes := StructureSleep.pin_nodes(get_tree())
+	var got := {}
+	var at := 0
+	var calls := 0
+	while at < nodes.size():
+		at = StructureSleep.pins_some(nodes, at, got, WorkBudget.new(0.0, 0), b)
+		calls += 1
+	StructureSleep.pins_tail(b, got)
+	print("  saloon B's pins: %d of the %d the town's nodes hold, gathered in %d slices of %d nodes" % [got.size(), all.size(), calls, nodes.size()])
+	check(want.size() > 20, "saloon B has members held by the node (%d)" % want.size())
+	check(calls > 4, "gathered in slices (%d)" % calls)
+	check_eq(got.size(), want.size(), "as many as the town's pins have of it")
+	check(want.keys().all(func(m: Variant) -> bool: return got.has(m)), "and the same ones")
+	check(got.keys().all(func(m: Variant) -> bool: return (m as Node).get_parent() == b), "none of another building's")
+	far.free()
 	b.free()
 
 
