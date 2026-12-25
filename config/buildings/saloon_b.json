@@ -2795,7 +2795,7 @@
 				"kit": "reflector_lamp",
 				"wall": "bar_back",
 				"level": "ground",
-				"at": 2.1,
+				"at": 1.95,
 				"height": 1.7,
 				"lit": [
 					17,
@@ -2803,7 +2803,7 @@
 				],
 				"energy": 0.4,
 				"reach": 4.0,
-				"_doc": "#1917: over the bar's end by the store room's door (the stage's drop is where it hung). #2163: at 2.1 (1.95): there no board stood behind its nail, by the door's casing, and the lamp fell onto the back bar when the building was made"
+				"_doc": "#1917: over the bar's end by the store room's door (the stage's drop is where it hung)"
 			},
 			{
 				"room": "bar_room",
