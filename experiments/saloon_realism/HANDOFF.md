@@ -2,9 +2,9 @@
 
 Start on `Kokanee25/Western` branch `experiment/saloon-realism-01`. Read [the review](README.md) and [camera list](VIEWS.md). Sean wants to judge Godot's potential before considering an engine change.
 
-**Realism 02 · Waiting for Sean.** [Run 557](https://github.com/Kokanee25/Western/actions/runs/51684136241/attempts/3) succeeded, all pods terminated and the [matched lighting review](REALISM-02.md) is saved. No further launches. [Run 548](REALISM-01.md) is frozen and Sean authorized 02. Keep main, shared assets, the $0.30 ceiling and workflows untouched. The only render submission exceptions were the existing request slot and dedicated launcher.
+**Realism 03–06 · In progress.** Sean approved the [run 557 lighting recommendations](REALISM-02.md) and authorized the material and furnishing block. Start with [the current record](REALISM-03-06.md). High is recommended. Stop at 06 for review. Preserve main, shared assets, the $0.30 ceiling and workflows. Runs 548 and 557 are frozen.
 
-The proposed references are unchanged daylight, Wick at 17:36 and Balanced at 21:30. These were paused lab trials. The live update path, small differences within control variation, earlier noon anomaly and exit warnings remain open. If Sean wants revisions, stay in 02 with XHigh. Only after approval, recommend GPT-6.3 Astra High and begin 03 with timber and worn edges. Keep the same camera, hour and approved lighting on both sides of each material comparison. Stop again at 06.
+Keep unchanged daylight, Wick at 17:36 and Balanced at 21:30 on both sides of each comparison. These are paused lab references. The live update path, small differences within control variation, earlier noon anomaly and exit warnings remain open.
 
 ## Realism 01 update · Sean's T1 plays every NPC
 

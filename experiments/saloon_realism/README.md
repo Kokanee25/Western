@@ -1,6 +1,6 @@
-# The New Occidental · Realism 02
+# The New Occidental · Realism 03–06
 
-**[Realism 02 lighting review](REALISM-02.md) · Waiting for Sean.** Balanced brings out the table and cards at night. At dusk, dimming only the footlights preserves curtain detail. Keep the existing daylight for material work. [All seven comparisons](REALISM-02.md#matched-views) · [Measurements](review557/verified-gpu.json) · [Offline viewer](REALISM-02.md#offline-comparison)
+**[Material and furnishing trials](REALISM-03-06.md) · In progress.** Sean approved the [Realism 02 lighting](REALISM-02.md). Use Balanced at night, Wick at dusk and unchanged daylight for the matched views. [All seven lighting comparisons](REALISM-02.md#matched-views) · [Measurements](review557/verified-gpu.json) · [Offline viewer](REALISM-02.md#offline-comparison)
 
 | Under the stairs · 21:30 | Balanced · 21:30 |
 |---|---|

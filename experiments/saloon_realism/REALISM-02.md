@@ -1,6 +1,6 @@
 # Realism 02 · Saloon lighting
 
-**Waiting for Sean · Realism 02** · 24 December 2026 in Toronto
+**Approved by Sean · Realism 02** · 24 December 2026 in Toronto
 
 **Use Balanced as the night reference, dim the footlights at dusk and keep the original daylight.** At night the nearer table finally reads as green felt with cards. The fiddler still stands out against the stage. Behind the bar you can see the brass lamp base, the cup and the man's beard. The same mix takes useful light off the stairs in the afternoon. These are proposed visual references. The game and the mounted building spec remain unchanged.
 
@@ -80,4 +80,4 @@ python experiments/saloon_realism/lighting/review.py build/gpu557/saloon-realism
 
 Open the HTML file locally. A shows the settled copy. Choose a test for B, then drag the divider or use A, S and B to swap between full views and the split. Show regions to check which pixels contribute to the measurements. Night cameras also offer three matching samples from each pan. A change of camera retains the selected test if available and otherwise returns to Balanced.
 
-**Waiting for Sean.** Stay on XHigh for lighting revisions. After approval, select GPT-6.3 Astra High for 03–06. The next block compares timber grain and worn edges, furniture, glass, metals and dressing in these same views. Keep the light choices fixed for each before-and-after pair.
+Sean approved these lighting references and the [03–06 block](REALISM-03-06.md). Keep them fixed for each before-and-after pair.
