@@ -821,7 +821,8 @@
           "id": "morning.nobody",
           "if": {
             "nolaw.morning": true,
-            "!nolaw.deputy": true
+            "!nolaw.deputy": true,
+            "!badge.taken": true
           },
           "words": [
             "And who's to take Cody in? The sheriff's dying.",

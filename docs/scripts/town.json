@@ -1542,7 +1542,10 @@
       },
       {
        "text": "{who} wears the badge and drinks on duty, {at}.",
-       "status": "new"
+       "status": "new",
+       "need": [
+        "badge"
+       ]
       }
      ],
      "added": "2026-11-26 (#1292)",
@@ -1618,6 +1621,118 @@
        "status": "new"
       }
      ],
+     "takes": []
+    },
+    {
+     "id": "news.beaten.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2231; TownBadge): told to Harlan's face: he went on at a man with the fight gone out of him (TownNews.beaten)",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You kept on at {whom}, {at}, when it was finished.",
+       "status": "new"
+      },
+      {
+       "text": "{Whom} had quit, {at}. You hadn't.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "news.beaten",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2231; TownBadge): his version: Harlan went on at a man with the fight gone out of him (TownNews.beaten)",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} kept on at {whom}, {at}, when it was finished.",
+       "status": "new"
+      },
+      {
+       "text": "{Who} went on hitting {whom} {at}, and no fight left in it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "news.beaten.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2231; TownBadge): his version, who dropped in the telling",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Whom} took a beating {at}, long after it was finished.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "news.badge_taken.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2231; TownBadge): told to Harlan's face: the doctor's had the badge off him",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "I hear Doc's had that badge off you.",
+       "status": "new"
+      },
+      {
+       "text": "No badge on you. So it's true, what they said about Doc.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "news.badge_taken",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2231; TownBadge): his version: the doctor's had the badge off Harlan",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Doc's had the badge off {who}.",
+       "status": "new"
+      },
+      {
+       "text": "Doc took the badge back off {who}, {at}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "news.badge_taken.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2231; TownBadge): his version, who dropped in the telling",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Doc's had the badge back. There's no deputy now.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
      "takes": []
     },
     {
@@ -11546,6 +11661,36 @@
       }
      ],
      "takes": []
+    },
+    {
+     "id": "drunk.badge_gone",
+     "speaker": "town_drunk",
+     "trigger": "PROPOSED (#2231; TownBadge): TownDrunk's jibe: the doctor's taken the badge off him, and Sarge sees it's gone",
+     "when": "any",
+     "if": {
+      "on": "jibe",
+      "fact": {
+       "badge.taken": "*"
+      }
+     },
+     "condition": "",
+     "delivery": "Peering at the coat where it was, delighted.",
+     "words": [
+      {
+       "text": "Where's your tin, Brevet? Busted to private. It comes to all the great ones.",
+       "status": "new"
+      },
+      {
+       "text": "Look at that. Two little pinholes where a lawman used to be.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": [],
+     "who": "town_drunk",
+     "place": "street",
+     "tag": "proud",
+     "strength": 0.7
     }
    ]
   },
@@ -26457,6 +26602,400 @@
       }
      ],
      "added": "2026-12-24 (#2230)",
+     "takes": []
+    }
+   ]
+  },
+  {
+   "id": "badge",
+   "title": "The doctor and the badge",
+   "when": "Any day with the badge on, once he's heard something",
+   "built": true,
+   "reads": "TownBadge (src/people/town_badge.gd, #2231; config/badge.json): badge.heard.<charge> then badge.word; and, for a thing done after it, badge.again.<charge> (badge.again.same: the man he spoke of before), badge.take (the badge is gone as it's said), badge.taken. {whom}: the man it was done to, as the doctor has it.",
+   "setting": "The doctor is coroner, so acting sheriff (No Law, SheriffDies). He comes to find Harlan and says it to his face, wherever he is.",
+   "lines": [
+    {
+     "id": "badge.heard.killed",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2231; TownBadge): the word, what for: as he has it you shot {whom} dead without cause",
+     "when": "any",
+     "condition": "",
+     "delivery": "Hat on, no bag. Level.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "You shot {whom} dead. I've yet to meet the man who can tell me why.",
+       "status": "new"
+      },
+      {
+       "text": "You killed {whom}, and nobody's brought me a reason.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "badge.heard.shot",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2231; TownBadge): the word, what for: as he has it you shot {whom} without cause",
+     "when": "any",
+     "condition": "",
+     "delivery": "Level, tired.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "You put a ball in {whom}. I've heard no good reason for it.",
+       "status": "new"
+      },
+      {
+       "text": "You shot {whom}, and there's not a man can tell me what for.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "badge.heard.beaten",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2231; TownBadge): the word, what for: you went on hitting {whom} with the fight gone out of him",
+     "when": "any",
+     "condition": "",
+     "delivery": "Level, tired.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "You went on hitting {whom} when there was no fight left in it. That isn't keeping the peace.",
+       "status": "new"
+      },
+      {
+       "text": "There was no fight left in {whom}, and you went on hitting. That isn't what the badge is for.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "badge.heard.let_go",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2231; TownBadge): the word, what for: a man the town holds shot somebody ({whom}), arrested and let go",
+     "when": "any",
+     "condition": "",
+     "delivery": "Not raising his voice.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "You had {whom}, with a shooting to answer for, and you turned him loose.",
+       "status": "new"
+      },
+      {
+       "text": "You had your hands on {whom} for a shooting. And you let go.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "badge.heard.drunk",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2231; TownBadge): the word, what for: drunk with the badge on, more than once",
+     "when": "any",
+     "condition": "",
+     "delivery": "Leaning in a little, to smell it.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "More than once now I've heard of you drunk with that badge on.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "badge.heard.cheated",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2231; TownBadge): the word, what for: caught cheating at cards, more than once",
+     "when": "any",
+     "condition": "",
+     "delivery": "Dry.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "More than once now I've heard you were caught cheating at cards.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "badge.word",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2231; TownBadge): the word itself (the brief's)",
+     "when": "any",
+     "condition": "",
+     "delivery": "Eyes on the badge, then on him.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "I'll have that badge if I hear it again.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "badge.again.killed",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2231; TownBadge): after his word: another man shot dead without cause",
+     "when": "any",
+     "condition": "",
+     "delivery": "Quiet.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "Now it's {whom}. Shot dead, and you did it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "badge.again.shot",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2231; TownBadge): after his word: another man shot without cause",
+     "when": "any",
+     "condition": "",
+     "delivery": "Quiet.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "Now it's {whom}, with your ball in him.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "badge.again.beaten",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2231; TownBadge): after his word: another man beaten when he'd quit",
+     "when": "any",
+     "condition": "",
+     "delivery": "Quiet.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "Now it's {whom}. Beaten, with the fight all done.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "badge.again.let_go",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2231; TownBadge): after his word: a shooter let go",
+     "when": "any",
+     "condition": "",
+     "delivery": "Quiet.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "Now you've turned {whom} loose, and a shooting not answered for.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "badge.again.drunk",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2231; TownBadge): after his word: drunk with the badge on",
+     "when": "any",
+     "condition": "",
+     "delivery": "Quiet.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "You've been drunk with it on again.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "badge.again.cheated",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2231; TownBadge): after his word: caught cheating",
+     "when": "any",
+     "condition": "",
+     "delivery": "Quiet.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "You've been cheating at cards again.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "badge.again.same",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2231; TownBadge): after his word: the same man wronged again",
+     "when": "any",
+     "condition": "",
+     "delivery": "Quiet.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "{Whom}, again. After what I said to you.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "badge.take",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2231; TownBadge): he takes the badge off him",
+     "when": "any",
+     "condition": "",
+     "delivery": "Hand out, palm up.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "I told you how it would be. I'll have that badge.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "badge.taken",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2231; TownBadge): the badge in his pocket",
+     "when": "any",
+     "condition": "",
+     "delivery": "Putting it in his waistcoat. He goes.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "I'm sheriff till the commissioners name one. I'll do it without a deputy.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-24 (#2231)",
      "takes": []
     }
    ]

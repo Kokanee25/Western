@@ -80,7 +80,7 @@ session; no history (`docs/status/`). Under 10 KB.
 - **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: recordings. Trap: `wait` counts frames.
 - **A shot board's look** (#2020, `CarvedSkin`). Open: a turned member's hole walls are its box's.
 - **Memory** (#2121-#2209; `docs/reviews/2026-12-town-memory.md`): far buildings rest as rows (`TownMemory`), boards
-  by `MeshRecipe`; valley 3,777 MB, the town 4,350: 8 more fit; next, its last section. Trap: `Structure.resolve`.
+  by `MeshRecipe`; valley 3,745 MB, the town 4,235: 11 more fit; next, its last section. Trap: `Structure.resolve`.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
   Open: the blind run (#1873); no sheriff's-clue entry.
@@ -96,9 +96,9 @@ session; no history (`docs/status/`). Under 10 KB.
   days 1 and 2 loads the folk's own sheriff.
 - **The room walker** (#1849; `docs/walks/README.md`): remake `config/walk_rooms.json` on a room change.
 - **Free roam** (Sean's calls #2228; log `docs/playtests/long-run/`; bridge `lr_evening`, `lr_badge`, `lr_table`): #2230's
-  items 1-5, silences (#2233; `TownMoments`, `TownSilences`), fists put you down and barred for days (#2231; `floor` in brawl.json,
-  `barred_days`), dusk and the last hour (#2238; `TownLastHour`) done, lines PROPOSED. Left: the badge and the news (#1428;
-  after #2182), then `docs/briefs/free-roam-depth.md`. Trap: nobody comes out of a door in your view (`seen_m`).
+  items 1-5, silences (#2233), dusk and the last hour (#2238; `TownLastHour`) done, lines PROPOSED. `docs/briefs/free-roam-depth.md`:
+  step 1 done (#2231: `floor` in brawl.json, `barred_days`, the doctor takes the badge: `TownBadge`; nothing gives it back),
+  next step 2. Trap: nobody comes out of a door in your view (`seen_m`).
 - `test_valley` fails past 80% of `max_bodies` (#1327); a new world static is cleared in `GameReset.clear_world`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes the floors after rooms, furniture or routines change.
 

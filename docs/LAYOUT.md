@@ -31,6 +31,7 @@ means a section of this index (its file).
 - [src/moments](layout/src-moments.md)
 - [src/missions (the farmhouse)](layout/src-missions.md)
 - [src/people](layout/src-people.md)
+- [src/people: speech](layout/src-people-speech.md)
 - [src/audio](layout/src-audio.md)
 - [src/creatures (the horse)](layout/src-creatures.md)
 - [src/train (the train)](layout/src-train.md)

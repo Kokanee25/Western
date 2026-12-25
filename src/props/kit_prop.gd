@@ -70,6 +70,12 @@ var _seat_point := Vector3.ZERO
 var _seat_mass := 0.0
 
 
+## A kit prop's batches and shadow are the same vertices as the next of its kind's: one mesh for all
+## of them (`Structure.shared_mesh`, #2209).
+func shares_meshes() -> bool:
+	return true
+
+
 func _ready() -> void:
 	blast_first_whole = SLICED_ABOVE  # (settled on the blast's tick: _on_exploded reads what's left)
 	if definition.is_empty() and kit_id != &"":
@@ -157,8 +163,11 @@ func build() -> void:
 			# off to one end; StructureMember.apply_voxel_mesh puts them back when it's carved).
 			layer.transform = mi.transform.affine_inverse()
 			mi.add_child(layer)
-		m.damaged.connect(_check_split.bind(m))
 		m.set_meta(&"closed", m.transform)
+	# One connection for the prop, not one a member (gameplay's, #2209: a member something listens to
+	# can never rest as a row).
+	if not member_hurt.is_connected(_check_split):
+		member_hurt.connect(_check_split)
 	_hinge_angle.clear()
 	var seat: Dictionary = definition.get("seat", {})
 	_seat_member = members.get(StringName("%s/%s" % [structure_id, seat.get("member", "")]))
@@ -414,6 +423,13 @@ func _batch_all() -> void:
 	_batch_dress()
 
 
+## The custom channels' formats in a surface's format (what `SurfaceTool.commit` passes on).
+const CUSTOM_FORMATS := (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) \
+		| (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) \
+		| (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT) \
+		| (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM3_SHIFT)
+
+
 ## Its batches stay meshes (PropBatch joins them with its neighbours' at rest), not board instances.
 func _instanced_boards() -> bool:
 	return false
@@ -444,8 +460,10 @@ func _batch_dress() -> void:
 			_dress.erase(mat)
 	for mat: Variant in groups:
 		var st := SurfaceTool.new()
+		var custom := 0  # (the layers' custom channels' formats, as `SurfaceTool.commit` takes them: the last one's)
 		for e: Array in groups[mat]:
 			st.append_from(e[0], 0, e[1])
+			custom = (e[0] as Mesh).surface_get_format(0) & CUSTOM_FORMATS
 		var batch: MeshInstance3D = _dress.get(mat)
 		if batch == null or not is_instance_valid(batch):
 			batch = MeshInstance3D.new()
@@ -453,7 +471,8 @@ func _batch_dress() -> void:
 			batch.material_override = mat
 			add_child(batch, false, Node.INTERNAL_MODE_BACK)
 			_dress[mat] = batch
-		batch.mesh = st.commit()
+		# (#2209: the next of its kind's dress is the same vertices: one mesh for all of them, `shared_mesh`.)
+		batch.mesh = shared_mesh(st.commit_to_arrays(), custom)
 
 
 ## How many draw calls its untouched members and their dress take.

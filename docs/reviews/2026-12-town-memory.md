@@ -255,3 +255,158 @@ vertices at a point and 410 of the shadow's, the other 6,518 where they were.
 This piece holds no memory and gives none back: the numbers moved with main (25 to 40 MB since the
 second piece's). The town is 294 MB over 4,096; the guards stay where they were
 (`town_peak_held_mb` 4,420).
+
+## Part 2, fifth piece (#2209): one damage signal a structure, and a cold fire lets go
+
+Two things kept a member a node that `MemberRows.can_sleep` would otherwise let rest.
+
+- **A listener on each member.** Kit props connected to every member's `damaged` (2 a member:
+  `KitProp._check_split`, `PropContents._on_damaged`), and a member something is connected to can't
+  rest. Now a structure sends one signal, `Structure.member_hurt(m)`, from `member_damaged`, and both
+  listen to that. (It carries the member, which is what both read; its id is `m.member_id`.) Kit
+  members still stay nodes for their `kit` meta: that is the furniture's piece.
+- **A fire slot.** Every member the fire's grid placed got a slot in the core and kept it for good,
+  so after one fire anywhere no member it had walked could rest again. Once nothing is hot, wet,
+  smouldering or spilt, the fire now writes each member's char, burn time and wet back to it, takes
+  its slot away and drops its core and grid (`FireSystem._go_cold`). The test lights a saloon,
+  puts it out with water and waits for it to dry: of the 7,025 members the fire met, 6,331 rest as
+  rows again, and what charred stays a node with its char.
+
+| Measured in turn | Fourth piece | Now |
+|---|---|---|
+| Today's valley, warmed peak | 3,800 MB | 3,773 to 3,794 MB (own count 3,257) |
+| Today's valley, no TownMemory | 3,901 MB | 3,864 to 3,900 MB (own count 3,323) |
+| Planned town (16 stand-ins), warmed peak | 4,390 MB | 4,347 to 4,383 MB (own count 3,781) |
+| The run in: ticks over 1 ms | 4, worst 1.85 ms | 3, worst 1.83 ms |
+
+Two runs of each; they read 20 to 36 MB apart, and Godot's own count is the same as before to the
+MB. So nothing measurable here: the connections were small, and the members they were on stay nodes
+for the furniture's other reason. What this piece gives is that a building which has burnt can rest
+again. The guards stay where they were.
+
+## Part 2, sixth piece (#2209): the fire reads a resting building's rows
+
+`FireSystem._rebuild_grid()` called `get_members()` on every structure in the world, so the first
+lamp lit anywhere made every resting building whole on that tick, and the fire's grid then held a
+slot for every member of the town.
+
+Now it walks a whole structure as before, and one with members at rest only where something hot is
+near it: a box round each structure's members on the fire's list, each spill of oil, and water as
+it lands, each grown by two of the fire's reaches (2.6 m; heat crosses 1.3 m at most in a tick, and
+the grid is looked at again every half second while a building is partly placed). The rows whose
+own boxes touch are made members (`StructureSleep.wake_in`; `MemberRows.world_box` gives the box
+the member would) and only those get a slot. A resting building's box, its smoke field's solid cells
+and its burning door head are read from the rows without making anyone (`FireSystem._box_of`,
+`SmokeField._list_rows`, `FireFX._middle`).
+
+**The test** (`test_a_lamp_lit_in_a_resting_saloon_wakes_no_far_building`): a lamp smashed on saloon
+B's floor with the saloon at rest and a barber 60 m off at rest.
+
+| | Saloon at rest | Saloon whole (as before) |
+|---|---|---|
+| Members made on the lamp's tick | 262 of 7,025 | all 7,025 already nodes |
+| The fire's first tick | 53 to 56 ms | 145 to 156 ms |
+| Nodes after 30 s of fire | 2,493 | 7,025 |
+| Alight, charred after 30 s | 24, 24: the same boards | 24, 24 |
+| The barber's 2,315 rows, its nodes, its fire slots | untouched | (was made whole) |
+
+A second test holds the smoke: a resting building's solid cells are the same cells as when it is
+whole, and reading them makes no member.
+
+**What's left, plainly.**
+- The lamp's own tick still makes 262 members at once (53 ms): a third of the hitch the same lamp
+  gives in a whole building, but a hitch. Spreading it over ticks means the fire waiting for its
+  boards, which changes what catches when; not done here.
+- A building's hot box is one box round all its burning members, so a fire at both ends makes the
+  middle too. Thirty seconds of the lamp's fire had made 2,493 of the saloon's nodes for 24 boards
+  alight.
+- A burning building's check of its loads from the top (every so many settles) needs it whole: its
+  keeper is asked to make it whole a slice a tick first; with no keeper it is made whole at once, as
+  before.
+- A partly placed building's members go into the grid's cells in the order they were made, not the
+  order of a walk of the whole building. The twin run (the same lamp, the saloon whole) ends with the
+  same boards alight and charred.
+
+**The keeper's ticks over 1 ms, found and cut.** The run in still had two or three ticks over 1 ms,
+none of them making members. Timed stage by stage, they were four things done at once:
+
+| What | Was | Now |
+|---|---|---|
+| A resting pass's pins: every glass in the valley asked what it stands on | 1.4 to 2.1 ms | among the sliced nodes (`pins_some`) |
+| The town's pins let go at the pass's end (1,332 of them) | 1.2 ms | only the building's own are kept (477 for saloon B) |
+| A building's cells put in order by how near, each 3 m you walk | 1.0 to 1.3 ms (the hotel) | their middles read from one packed list: under 0.2 ms |
+| A cell's 32 members looked at and its body made in one call | 0.75 to 1.1 ms | the making is a call of its own |
+
+A test holds the pins: gathered in slices for one building, they are the town's pins of that
+building, the same members (`test_the_keepers_pins_are_the_buildings_own_of_the_towns`).
+
+| Measured in turn | Fifth piece | Now |
+|---|---|---|
+| Today's valley, warmed peak | 3,773 MB (own count 3,257) | 3,770 MB (own count 3,258) |
+| after the run in | 3,782 MB | 3,784 MB |
+| Today's valley, no TownMemory | 3,864 MB | 3,869 MB (own count 3,324) |
+| Planned town (16 stand-ins), warmed peak | 4,347 MB (own count 3,781) | 4,346 MB (own count 3,783) |
+| The run in: ticks over 1 ms | 3 of 3,600, worst 1.83 ms | none, worst 0.79 ms |
+| every member made on a tick | 1.34 ms at worst, 1 over | 0.61 ms at worst, none over |
+| Members still at rest within 10 m of you, at most | 29 | 0 |
+
+Memory didn't move: nothing burns in these runs, and what this piece saves is in a fire (the town
+no longer made whole, a slot a member, by the first lamp). The run into town now has no tick over
+1 ms. A building left behind takes about half as long again to go back to rest (a cell every three
+ticks, not two); the planned town's stand-ins settled in 1,775 ticks, from about 1,000.
+
+The town is 250 MB over 4,096 (4,346), which is about eight of the sixteen planned buildings
+fitting; the guards stay where they were (`town_peak_held_mb` 4,420: the reads are 4,346 to 4,390
+from run to run).
+
+## Part 2, seventh piece (#2209): the furniture's meshes, one for every prop that holds the same
+
+The furniture piece that didn't land (far kit props letting their batch meshes go, above) cost 2 to
+10 ms a prop to take back and gave nothing off the peak. Its other way was measured first: of the
+planned town's 1,128 kit props' own meshes (3,714 batch, shadow and dress meshes, 321 MB as arrays),
+96 MB are distinct. Every chair's batch is the same vertices as the next chair's; today's valley
+holds 182 MB of them for 93 distinct, and the stand-ins hold eight barbers' furniture.
+
+So a kit prop asks for its batch, dress and shadow meshes by what they hold (`Structure.shared_mesh`:
+the arrays' MD5 and the format; held weakly, so the last prop to let go frees it), and a building's
+stay its own. Nothing is made again and nothing waits on a worker: a prop touched is drawn again as
+it always was, into a mesh of its own, and the two places that change a mesh where it is (a board's
+stretch collapsed, the built shadow's) copy a shared one first, as it's stored (`_own_mesh`). Ten
+kinds' meshes were compared before and after, each one's bytes and format: the same. The test: two
+card tables draw one mesh each for their boards, their dress and their shadow, the chair its own; a
+hole in one table leaves the other's meshes vertex for vertex.
+
+| Measured in turn | Sixth piece | Now |
+|---|---|---|
+| Today's valley, warmed peak | 3,770 MB (own count 3,258) | 3,726 to 3,759 MB (own count 3,208) |
+| after the run in | 3,784 MB | 3,737 to 3,774 MB |
+| Today's valley, no TownMemory | 3,869 MB (3,324) | 3,816 MB (3,274) |
+| Planned town (16 stand-ins), warmed peak | 4,346 MB (3,783) | 4,222 to 4,249 MB (3,656) |
+| The run in: ticks over 1 ms | none, worst 0.79 ms | none on three runs of four (worst 0.68 to 0.90 ms) |
+
+The peak now moves 30 MB between runs of the same code (the valley settled in 765 ticks on one and
+1,240 on another), so each row is the range of three or four runs; Godot's own count is steady.
+**One run of four had two ticks over 1 ms** (1.04 and 3.94 ms, three members made in a slice): nothing
+of this piece ran on the run in on any of them (no mesh asked for by what it holds, none copied:
+the tool now prints both), and the next run of the same code had none. Not chased.
+
+**Measured again on main with saloon B's light in (5d1ed4df), this piece on it:** the valley 3,735
+to 3,748 MB warmed (3,833 with no TownMemory), the planned town 4,236; the run in clean on three
+runs of four (worst 0.62 to 0.91 ms), the fourth with one tick of 1.11 ms: the keeper's waking,
+two members made in its slices (0.10 ms), the rest of that call not found. So the run in is not
+yet clean every time: about one run in four has a tick or two over.
+
+**The town is 126 to 153 MB over 4,096**, from 250: about eleven of the sixteen planned buildings
+fit. `town_peak_held_mb` 4,420 to 4,300. (The stand-ins are today's buildings again, so they share
+more than sixteen new buildings will; the valley's own 30 to 40 MB is the surer number.)
+
+**What stands in the way now, in the order it would pay.**
+1. Kit props' members as rows (5,164 could rest but for the `kit` meta; 2,833 at rest hold a mesh
+   of their own, 52 MB).
+2. The allocator: with `MALLOC_MMAP_THRESHOLD_=65536` the same town's peak read 4,320 where it
+   read 4,346 (before this piece): 26 MB, for a line in the launcher, on Linux only (glibc's
+   setting; Sean's Windows build has another allocator). `MALLOC_ARENA_MAX=2` gave nothing (4,213,
+   inside the range above).
+3. Live members toward 11 to 13 KB, the load's first analyses, the light reading rows.
+4. One-off props' own meshes (a rifle on its pegs 9 MB, the shavings 5, a workbench 4): 40 MB the
+   sharing can't reach, the prop lab's to slim.

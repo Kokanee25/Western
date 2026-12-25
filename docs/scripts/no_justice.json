@@ -1561,6 +1561,21 @@
           "note": "Pays off doctor.badge ('Does it do anything?')."
         },
         {
+          "id": "cabin.nod_no_badge",
+          "speaker": "joe",
+          "trigger": "PROPOSED (#2231): you nod, and the doctor's had the badge off you",
+          "when": "nod; no badge",
+          "condition": "bitter, contained",
+          "delivery": "As cabin.nod.",
+          "words": [
+            {
+              "text": "Take him. Go on.",
+              "status": "new"
+            }
+          ],
+          "takes": []
+        },
+        {
           "id": "cabin.thanks",
           "speaker": "kett",
           "trigger": "Joe steps back",

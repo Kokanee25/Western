@@ -1156,8 +1156,10 @@ func _apply_batch(key: Array, list: Array, arrays: Array, fire: bool, inputs: Va
 	# What the shadow is merged from (`_merge_batches`): a board batch's members' own arrays (shared by
 	# shape) and where each sits, not a copy of its vertices (#1259: the copies were ~4 KB a member).
 	_batch_arrays[key] = _shadow_part(arrays) if frame == null or inputs == null else _shadow_source(inputs, frame)
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
+	var mesh := shared_mesh(arrays, flags) if shares_meshes() else null
+	if mesh == null:
+		mesh = ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
 	if old == null:
 		old = MeshInstance3D.new()
 		old.name = "Batch"
@@ -1820,15 +1822,74 @@ static func _merge_shadow_source(src: Dictionary, verts: PackedVector3Array, nor
 
 
 func _set_shadow(arrays: Array) -> void:
-	_set_shadow_mesh(_shadow_mesh(arrays))
+	_set_shadow_mesh(_shadow_mesh(arrays, shares_meshes()))
+
+
+## Whether its batch and shadow meshes are asked for by what they hold (`shared_mesh`): a kit prop's are
+## (every chair's batch is the same vertices as the next chair's); a building's are its own.
+func shares_meshes() -> bool:
+	return false
+
+
+## The mesh of these arrays, one for every structure that asks for the same (#2209: the planned town's
+## 1,128 kit props held 3,714 batch, shadow and dress meshes, 321 MB of arrays, of which 96 MB were
+## distinct). By their bytes' MD5 and the format flags; held weakly, so the last prop to let go frees
+## it. Never changed in place: `_own_mesh` first.
+static var _shared_meshes := {}
+static var shared_made := 0
+static var shared_found := 0
+static var shared_us := 0  # (what the asking took, its hashing: tools/town_memory_run.gd prints it for the run in)
+static var shared_copied := 0  # (shared meshes copied to be changed in place, and what that took)
+static var shared_copy_us := 0
+
+
+static func shared_mesh(arrays: Array, flags: int) -> ArrayMesh:
+	var t0 := Time.get_ticks_usec()
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_MD5)
+	ctx.update(var_to_bytes(arrays))
+	var key := "%s|%d" % [ctx.finish().hex_encode(), flags]
+	var w: WeakRef = _shared_meshes.get(key)
+	var mesh := w.get_ref() as ArrayMesh if w != null else null
+	shared_us += Time.get_ticks_usec() - t0
+	if mesh != null:
+		shared_found += 1
+		return mesh
+	mesh = ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
+	mesh.set_meta(&"shared_flags", flags)
+	shared_made += 1
+	if _shared_meshes.size() >= 64 and _shared_meshes.size() % 64 == 0:
+		for k: String in _shared_meshes.keys():
+			if (_shared_meshes[k] as WeakRef).get_ref() == null:
+				_shared_meshes.erase(k)
+	_shared_meshes[key] = weakref(mesh)
+	return mesh
+
+
+## `node`'s mesh to change in place: its own. One it shares (`shared_mesh`) is copied first, so the
+## other props that draw it are left as they are.
+static func _own_mesh(node: MeshInstance3D) -> ArrayMesh:
+	var mesh := node.mesh as ArrayMesh if node != null else null
+	if mesh == null or not mesh.has_meta(&"shared_flags") or mesh.get_surface_count() == 0:
+		return mesh
+	var t0 := Time.get_ticks_usec()
+	var own := mesh.duplicate() as ArrayMesh  # (its surfaces as they're stored: made again from its arrays, its normals came back a bit off)
+	own.remove_meta(&"shared_flags")
+	node.mesh = own
+	shared_copied += 1
+	shared_copy_us += Time.get_ticks_usec() - t0
+	return own
 
 
 ## The shadow mesh of merged arrays (null for none), on the main thread: made on a worker, the
 ## main thread used it before the rendering server had set it up (#538 tried it; the suite's
 ## barrel test caught it). ~30 ms here for the spec saloon, once a second while it changes.
-static func _shadow_mesh(arrays: Array) -> ArrayMesh:
+static func _shadow_mesh(arrays: Array, shared := false) -> ArrayMesh:
 	if arrays.is_empty():
 		return null
+	if shared:
+		return shared_mesh(arrays, 0)
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
@@ -1882,7 +1943,7 @@ func _shadow_zero(key: Array) -> void:
 func _shadow_collapse(first: int, n: int) -> void:
 	if n <= 0 or _shadow == null or not is_instance_valid(_shadow):
 		return
-	var mesh := _shadow.mesh as ArrayMesh
+	var mesh := _own_mesh(_shadow)
 	if mesh == null or mesh.get_surface_count() == 0:
 		return
 	var stride := RenderingServer.mesh_surface_get_format_vertex_stride(mesh.surface_get_format(0), mesh.surface_get_array_len(0))
@@ -1940,7 +2001,7 @@ func _shadow_done() -> void:
 	for key: Array in _shadow_going:
 		_shadow_zero(key)
 	_shadow_going = []
-	_set_shadow_new(_shadow_mesh(_shadow_result))
+	_set_shadow_new(_shadow_mesh(_shadow_result, shares_meshes()))
 	Prof.stop(&"shadow_set", t)
 	_shadow_result = []
 	if _shadow_wanted:
@@ -2206,6 +2267,7 @@ func _merged_less(key: Array, gone: Array) -> bool:
 	var mesh := node.mesh as ArrayMesh if node else null
 	if at == null or mesh == null or (_batch_members.get(key, []) as Array).is_empty():
 		return false
+	mesh = _own_mesh(node)
 	var ids: Array[StringName] = at[0]
 	var firsts: PackedInt32Array = at[1]
 	var stride := RenderingServer.mesh_surface_get_format_vertex_stride(mesh.surface_get_format(0), mesh.surface_get_array_len(0))
@@ -2555,12 +2617,19 @@ func batch_count() -> int:
 
 # --- Standing and falling -----------------------------------------------------------------------
 
+## One of its members was damaged (after the structure's own handling, before the member's `damaged`):
+## one signal a structure with the member in hand, for whoever watches every member of it (a kit prop's
+## split, a barrel's leak). A connection a member (`m.damaged.connect(f.bind(m))`) is ~0.6 KB a member
+## and keeps each one a node for good (MemberRows.can_sleep: "listened to", #2209).
+signal member_hurt(m: StructureMember)
+
 ## One of its members was damaged (StructureMember._report_damage, before its `damaged` signal): out of
 ## its batch, and its loads checked again.
 func member_damaged(m: StructureMember) -> void:
 	unbatch(m)
 	mark_dirty(m.member_id)
 	settle_soon()
+	member_hurt.emit(m)
 
 
 ## A member whose loads or strength changed since the last analysis (broken, holed, charred, a man
