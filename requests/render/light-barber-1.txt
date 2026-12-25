@@ -1,0 +1,5 @@
+# #2163: the barber's key shots as they stand before its pass (the valley), then its day shots under more window light (Sean's 1B on #2162: lift the barber's by day to about median 15 through its own window fill): the windows at 1.3 and 1.7 times, and 1.3 with a higher least fill.
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/barber.json --out=$OUT/barber --size=1280x720 --warm=30
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/barber.json --rooms=shop,bath_1,his_room --hours=9,15,18 --variants=tools/lighting_bakeoff/variants/barber_day.json --out=$OUT/barber_day --size=1280x720 --warm=30
+@post 2163
+@post 2163

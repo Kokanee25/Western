@@ -284,6 +284,16 @@ func box_of(row: int) -> AABB:
 	return transform_of(row) * AABB(-_size[row] * 0.5, _size[row])
 
 
+## A row's member's box in the world, as `StructureMember.world_aabb` gives it for one standing at rest
+## (the same sums in the same order: the fire places a member by it whether it's a row or a node).
+## `st`: its structure's transform.
+func world_box(row: int, st: Transform3D) -> AABB:
+	var i := _mesh[row]
+	var kept: Variant = _objs[i] if i >= 0 else null
+	var mesh_box: AABB = (kept as MeshRecipe).aabb if kept is MeshRecipe else ((kept as Mesh).get_aabb() if kept != null else AABB())
+	return st * transform_of(row) * _places[_mesh_at[row]] * mesh_box
+
+
 func shape_off(row: int) -> bool:
 	return (_flags[row] & SHAPE_OFF) != 0
 

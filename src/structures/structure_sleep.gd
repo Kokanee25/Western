@@ -81,6 +81,8 @@ static var _burst := 0
 var _waking: Array = []
 var _wake_near := Vector3.INF
 var _wake_i := -1
+# Each cell's middle by its number (`cells`' key), side by side for the order by how near (`wake_some`).
+var _cell_mid := PackedVector3Array()
 var _ordering := -1
 var _ordered: Array[StructureMember] = []
 # The sleep pass under way: the batch keys still to look at, and the piece in hand's members to go.
@@ -328,22 +330,28 @@ func wake_some(budget: WorkBudget, near := Vector3.INF, within := INF) -> bool:
 	if asleep_n() > 0 and (_waking.is_empty() or (turn and near != Vector3.INF and near.distance_squared_to(_wake_near) > 9.0)):
 		var hand: Variant = _waking[-1] if not _waking.is_empty() and _wake_i >= 0 else null
 		_waking = cells.keys()
-		_waking.sort()
-		if near != Vector3.INF:
+		if near == Vector3.INF:
+			_waking.sort()
+			_waking.reverse()  # (taken from the back: the first made first)
+		else:
+			# By how near, the nearest last. (Their middles read from one packed list and sorted as
+			# packed pairs: asking each cell for its middle was 1.0 to 1.3 ms for the hotel's, each
+			# 3 m you walked.)
 			_wake_near = near
+			var n := _waking.size()
 			var by := PackedVector2Array()
-			for b: int in _waking:
-				by.append(Vector2((cells[b] as StructureCell).middle.distance_squared_to(here), b))
+			by.resize(n)
+			for i in n:
+				var b: int = _waking[i]
+				by[i] = Vector2(_cell_mid[b].distance_squared_to(here), b)
 			by.sort()
-			_waking.clear()
-			for e in by:
-				_waking.append(int(e.y))
+			for i in n:
+				_waking[n - 1 - i] = int(by[i].y)
 		if hand != null and cells.has(hand):
 			_waking.erase(hand)
-			_waking.push_front(hand)
+			_waking.append(hand)
 		else:
 			_wake_i = -1
-		_waking.reverse()  # (taken from the back: the nearest last)
 	while not _waking.is_empty():
 		var b: int = _waking[-1]
 		var cell: StructureCell = cells.get(b)
@@ -458,9 +466,11 @@ func sleep_some(budget: WorkBudget, pinned: Dictionary) -> bool:
 				_table = MemberRows.new(order, st.structure_id, false)
 				_table_i = 0
 				_table_keep = {}
+			var filled := false
 			while _table_i < order.size():
 				if budget.over():
 					return false
+				filled = true
 				var to := mini(_table_i + 128, order.size())
 				_table.fill(order, _table_i, to)
 				for i in range(_table_i, to):
@@ -470,12 +480,17 @@ func sleep_some(budget: WorkBudget, pinned: Dictionary) -> bool:
 						_table_keep[m.member_id] = true
 				_table_i = to
 				budget.spend(3)
+			if filled and budget.over():
+				return false  # (the table's end is a call's work of its own: 0.5 ms for the hotel's)
 			rows = _table
 			_table = null
 			_tabled = true
 			keys.clear()
 			key_i.clear()
 			_piece_cells.clear()
+			if cells.is_empty():
+				_next_cell = 0
+				_cell_mid = PackedVector3Array()
 			extras.clear()
 			_wood_i = PackedInt32Array()
 			_wood_i.resize(rows.size())
@@ -568,9 +583,11 @@ func _begin_piece(key: Array, c: int, budget: WorkBudget, pinned: Dictionary) ->
 	var list: Array = st._batch_members.get(key, [])
 	var p := _piece_of(key)
 	var end := mini((c + 1) * CELL_ROWS, list.size())
+	var looked := false
 	while _bp_i < end:
 		if budget.over():
 			return false
+		looked = true
 		var to := mini(_bp_i + 8, end)
 		for i in range(_bp_i, to):
 			var e: Variant = list[i]
@@ -585,12 +602,17 @@ func _begin_piece(key: Array, c: int, budget: WorkBudget, pinned: Dictionary) ->
 	if _bp_going.is_empty():
 		_bp_key = null
 		return true
+	if looked and budget.over():
+		# (The cell's making is a call's work of its own: the look and the cell together were 0.75 to
+		# 1.1 ms of a tick. `_go_some` looks at each again, as it does whenever the tick has moved on.)
+		return false
 	var cell := StructureCell.make(st, p, _bp_rows, rows)
 	cell.asleep = 0
 	st.add_child(cell, false, Node.INTERNAL_MODE_BACK)
 	var b := _next_cell
 	_next_cell += 1
 	cells[b] = cell
+	_cell_mid.append(cell.middle)
 	if not _piece_cells.has(p):
 		_piece_cells[p] = PackedInt32Array()
 	(_piece_cells[p] as PackedInt32Array).append(b)
@@ -691,6 +713,7 @@ func _finish_piece() -> void:
 	var again := StructureCell.make(st, key_i[key], of_rows, rows)
 	st.add_child(again, false, Node.INTERNAL_MODE_BACK)
 	cells[b] = again
+	_cell_mid[b] = again.middle
 
 
 ## Its resting members in cells that come within `radius` of `at` (world) made now: a blast is about to
@@ -705,6 +728,36 @@ func wake_within(at: Vector3, radius: float) -> int:
 		var near := local.clamp(box.position, box.end)
 		if near.distance_to(local) <= radius:
 			_wake_block(b)
+	if before != asleep_n():
+		_waking.clear()
+		_wake_i = -1
+	return before - asleep_n()
+
+
+## Its resting members whose own boxes touch `box` (world) made now, one at a time out of their cells
+## (a cell with none left goes): the fire's grid, placing what heat could reach
+## (FireSystem._place_resting). How many that made; the members themselves onto `made`.
+func wake_in(box: AABB, made: Array = []) -> int:
+	if rows == null or cells.is_empty():
+		return 0
+	var xf := st.global_transform
+	# (A cell's bounds are its members' sizes; a dressed board's mesh can stand a little proud of that.)
+	var local := (xf.affine_inverse() * box).grow(0.3)
+	var before := asleep_n()
+	for b: int in cells.keys():
+		var cell: StructureCell = cells[b]
+		if not cell.bounds.intersects(local):
+			continue
+		for row in cell.rows:
+			if rows.asleep[row] == 0 or not rows.world_box(row, xf).intersects(box):
+				continue
+			made.append(_put(row))
+			cell.asleep -= 1
+			if cell.asleep > 0:
+				cell.off(row)
+		if cell.asleep <= 0:
+			cell.free()
+			cells.erase(b)
 	if before != asleep_n():
 		_waking.clear()
 		_wake_i = -1
@@ -817,12 +870,14 @@ static func pins_of(of: Structure) -> Dictionary:
 	return out
 
 
-## `pins_of` a slice at a time (the valley's 700 structures are 2 ms at once): `nodes` the structures
-## group, from `from`; returns where it got to (`nodes.size()`: done, then `pins_last`).
-static func pins_some(nodes: Array, from: int, out: Dictionary, budget: WorkBudget) -> int:
+## `pins_of` a slice at a time (the valley's 700 structures are 2 ms at once, its glass 1.4 to 2 ms):
+## `nodes` the structures group and the glass (`pin_nodes`), from `from`; returns where it got to
+## (`nodes.size()`: done, then `pins_tail`). `only`: just this building's members are written down
+## (the pass that rests it asks of no others, and the town's pins were 1.2 ms to let go of at its end).
+static func pins_some(nodes: Array, from: int, out: Dictionary, budget: WorkBudget, only: Structure = null) -> int:
 	var i := from
 	while i < nodes.size():
-		if i % 16 == 0:
+		if i % 8 == 0:
 			if budget.over():
 				return i
 			budget.spend(1)
@@ -833,32 +888,52 @@ static func pins_some(nodes: Array, from: int, out: Dictionary, budget: WorkBudg
 		var feet: Variant = s.get(&"_feet")  # (KitProp)
 		if feet is Dictionary:
 			for m: Variant in feet:
-				out[m] = true
+				_pin(out, m, only)
 				for u: Variant in feet[m]:
 					if u is Array and not (u as Array).is_empty() and u[0] != null:
-						out[u[0]] = true
+						_pin(out, u[0], only)
 		var ramps: Variant = s.get(&"ramps")  # (SpecBuilding)
 		if ramps is Array:
 			for r: Variant in ramps:
 				if r is Array and (r as Array).size() > 1 and r[1] is Array:
 					for m: Variant in r[1]:
-						out[m] = true
-	return i
-
-
-static func pins_last(of: Structure, out: Dictionary) -> void:
-	if not of.is_inside_tree():
-		return
-	var tree := of.get_tree()
-	for g: Node in tree.get_nodes_in_group(&"glass_props"):
-		var under: Variant = g.get(&"_under")
+						_pin(out, m, only)
+		var under: Variant = s.get(&"_under")  # (GlassProp: what it stands on)
 		if under is Array:
 			for u: Variant in under:
 				if u is Array and not (u as Array).is_empty() and u[0] != null:
-					out[u[0]] = true
-		var anchor: Variant = g.get(&"_anchor")
+					_pin(out, u[0], only)
+		var anchor: Variant = s.get(&"_anchor")  # (GlassProp: what it hangs from)
 		if anchor != null:
-			out[anchor] = true
+			_pin(out, anchor, only)
+	return i
+
+
+static func _pin(out: Dictionary, m: Variant, only: Structure) -> void:
+	if only == null or (m is Node and (m as Node).get_parent() == only):
+		out[m] = true
+
+
+## What `pins_some` goes through: the structures, then the glass.
+static func pin_nodes(tree: SceneTree) -> Array:
+	var nodes := tree.get_nodes_in_group(&"structures")
+	nodes.append_array(tree.get_nodes_in_group(&"glass_props"))
+	return nodes
+
+
+## The glass's pins, a door leaf's boards and what dynamite is stuck to, at once (`pins_of`, a tool).
+static func pins_last(of: Structure, out: Dictionary) -> void:
+	if not of.is_inside_tree():
+		return
+	pins_some(of.get_tree().get_nodes_in_group(&"glass_props"), 0, out, WorkBudget.new(INF, 1 << 40))
+	pins_tail(of, out)
+
+
+## `of`'s door leaves' boards and what dynamite is stuck to (few: not sliced).
+static func pins_tail(of: Structure, out: Dictionary) -> void:
+	if not of.is_inside_tree():
+		return
+	var tree := of.get_tree()
 	var doors := Doors.find(tree)
 	if doors != null:
 		for l: DoorLeaf in doors.leaves:

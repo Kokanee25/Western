@@ -1,0 +1,8 @@
+# #2163: the lighting plans' key shots as five buildings stand before their passes (the valley, the game's own lamps and windows by the clock, with the windows' shadows back and the low sun's changes): the barber's (with three sets of day dials toward Sean's 1B on #2162), the hotel, the store, the church and the doctor's, each shot at its hours with the audit's measures, its render cost and the lights asking for a shadow.
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/barber.json --variants=tools/lighting_bakeoff/variants/barber_day.json --cost --shadows --out=$OUT/barber --size=1280x720 --warm=30
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/hotel.json --cost --shadows --out=$OUT/hotel --size=1280x720 --warm=30
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/store.json --cost --shadows --out=$OUT/store --size=1280x720 --warm=30
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/church.json --cost --shadows --out=$OUT/church --size=1280x720 --warm=30
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/doctor.json --cost --shadows --out=$OUT/doctor --size=1280x720 --warm=30
+@post 2163
+@post 2163

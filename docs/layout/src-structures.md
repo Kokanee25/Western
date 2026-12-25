@@ -320,6 +320,9 @@
   moving, what something holds by the node (`pins_of`: kit props' feet and what they stand on, glass props'
   footing, stair ramps' stringers, dynamite's board) and what was touched in the last day
   (`touched_hold_s`) stay nodes, so damage is never lost and the save's difference reads the nodes alone.
+  Whoever wants to hear of a structure's members being hurt connects once to `Structure.member_hurt(m)`
+  (sent from `member_damaged`; kit props and what a prop holds, #2209), never to each member's `damaged`:
+  a member something is connected to can't rest (`why_not`: "listened to").
   While some rest, `members` holds the nodes, `_order` the nodes in build order (put right when read),
   `member_count` counts both, and a batch's list holds a row's number where its member was. **Whatever
   needs a member gets it made:** `get_member(id)`; `Structure.member_at(collider, shape)` / `resolve(hit)`
@@ -333,7 +336,11 @@
   rests a building past `release_m` once quiet for `hold_s`, makes it again inside `wake_m` (cells within
   `near_m` of you first, in every building), within `wake_ms`/`rest_ms` of structures' budget (timed as
   `town_memory` in its row); a building made far from the start has its first analysis in the load
-  (`Structure.warm_now`) and rests there. Guards: `kb_per_resting_member_held`, `town_peak_held_mb` (the
+  (`Structure.warm_now`) and rests there. **No step of it is done at once in play** (#2209: the run in has
+  no tick over 1 ms): a pass's pins come a slice a tick (`pins_some` over `pin_nodes`: the structures and
+  the glass; only the resting building's own are kept, then `pins_tail`), its table's end and each cell's
+  making are calls of their own, and the cells' order by how near reads `_cell_mid` (their middles, packed).
+  Guards: `kb_per_resting_member_held`, `town_peak_held_mb` (the
   nightly). Traps: a new query that reads `hit.collider as StructureMember` must go through
   `Structure.resolve`; a new reader of every member through `get_members()` makes the building whole.
   **A board's mesh by what it's made from** (#2209, part 2's first piece; `MeshRecipe`,
