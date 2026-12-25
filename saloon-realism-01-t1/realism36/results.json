@@ -1,0 +1,458 @@
+{
+ "gpu": "NVIDIA RTX 4000 Ada Generation",
+ "engine": "4.7.2-stable (official)",
+ "members": 7025,
+ "matched_t1": true,
+ "views": {
+  "bar_room_bar_12h": {
+   "lighting": "base",
+   "restored": true,
+   "surfaces": {
+    "baize": 6,
+    "brass": 54,
+    "card_table": 6,
+    "chair": 28,
+    "chimney": 48,
+    "glass": 119,
+    "timber": 95
+   },
+   "measurements": {
+    "base": {
+     "base": 0.0,
+     "step": 0.0,
+     "changed_pct": 0.0
+    },
+    "timber": {
+     "base": 1.31049,
+     "step": 1.31049,
+     "changed_pct": 5.24
+    },
+    "furniture": {
+     "base": 0.78757,
+     "step": 1.03384,
+     "changed_pct": 4.893
+    },
+    "fittings": {
+     "base": 1.40415,
+     "step": 0.96649,
+     "changed_pct": 4.349
+    },
+    "dressed": {
+     "base": 0.98039,
+     "step": 1.03124,
+     "changed_pct": 4.548
+    },
+    "reset": {
+     "base": 0.88955,
+     "step": 1.54803,
+     "changed_pct": 6.832
+    }
+   }
+  },
+  "bar_room_bar_21.5h": {
+   "lighting": "balanced",
+   "restored": true,
+   "surfaces": {
+    "baize": 6,
+    "brass": 54,
+    "card_table": 6,
+    "chair": 28,
+    "chimney": 48,
+    "glass": 119,
+    "timber": 95
+   },
+   "measurements": {
+    "base": {
+     "base": 0.0,
+     "step": 0.0,
+     "changed_pct": 0.0
+    },
+    "timber": {
+     "base": 3.24148,
+     "step": 3.24148,
+     "changed_pct": 18.438
+    },
+    "furniture": {
+     "base": 2.41246,
+     "step": 1.31192,
+     "changed_pct": 4.879
+    },
+    "fittings": {
+     "base": 3.50414,
+     "step": 1.56074,
+     "changed_pct": 5.664
+    },
+    "dressed": {
+     "base": 3.32844,
+     "step": 2.01602,
+     "changed_pct": 6.828
+    },
+    "reset": {
+     "base": 1.20456,
+     "step": 4.14112,
+     "changed_pct": 19.947
+    }
+   }
+  },
+  "bar_room_from_door_12h": {
+   "lighting": "base",
+   "restored": true,
+   "surfaces": {
+    "baize": 6,
+    "brass": 54,
+    "card_table": 6,
+    "chair": 28,
+    "chimney": 48,
+    "glass": 119,
+    "timber": 95
+   },
+   "measurements": {
+    "base": {
+     "base": 0.0,
+     "step": 0.0,
+     "changed_pct": 0.0
+    },
+    "timber": {
+     "base": 5.00253,
+     "step": 5.00253,
+     "changed_pct": 31.878
+    },
+    "furniture": {
+     "base": 4.12358,
+     "step": 3.4045,
+     "changed_pct": 17.333
+    },
+    "fittings": {
+     "base": 5.17459,
+     "step": 3.099,
+     "changed_pct": 16.882
+    },
+    "dressed": {
+     "base": 4.29648,
+     "step": 3.25306,
+     "changed_pct": 18.328
+    },
+    "reset": {
+     "base": 2.67815,
+     "step": 5.38081,
+     "changed_pct": 33.291
+    }
+   }
+  },
+  "bar_room_from_door_17.6h": {
+   "lighting": "wick",
+   "restored": true,
+   "surfaces": {
+    "baize": 6,
+    "brass": 54,
+    "card_table": 6,
+    "chair": 28,
+    "chimney": 48,
+    "glass": 119,
+    "timber": 95
+   },
+   "measurements": {
+    "base": {
+     "base": 0.0,
+     "step": 0.0,
+     "changed_pct": 0.0
+    },
+    "timber": {
+     "base": 6.0802,
+     "step": 6.0802,
+     "changed_pct": 40.4
+    },
+    "furniture": {
+     "base": 5.22245,
+     "step": 4.03497,
+     "changed_pct": 20.933
+    },
+    "fittings": {
+     "base": 6.63086,
+     "step": 3.28653,
+     "changed_pct": 16.736
+    },
+    "dressed": {
+     "base": 5.51999,
+     "step": 3.10386,
+     "changed_pct": 15.132
+    },
+    "reset": {
+     "base": 3.72169,
+     "step": 5.86359,
+     "changed_pct": 36.449
+    }
+   }
+  },
+  "bar_room_from_door_21.5h": {
+   "lighting": "balanced",
+   "restored": true,
+   "surfaces": {
+    "baize": 6,
+    "brass": 54,
+    "card_table": 6,
+    "chair": 28,
+    "chimney": 48,
+    "glass": 119,
+    "timber": 95
+   },
+   "measurements": {
+    "base": {
+     "base": 0.0,
+     "step": 0.0,
+     "changed_pct": 0.0
+    },
+    "timber": {
+     "base": 1.80038,
+     "step": 1.80038,
+     "changed_pct": 7.58
+    },
+    "furniture": {
+     "base": 1.08464,
+     "step": 1.25459,
+     "changed_pct": 4.921
+    },
+    "fittings": {
+     "base": 1.88878,
+     "step": 1.21192,
+     "changed_pct": 4.571
+    },
+    "dressed": {
+     "base": 1.14581,
+     "step": 1.19381,
+     "changed_pct": 4.539
+    },
+    "reset": {
+     "base": 1.19588,
+     "step": 1.8924,
+     "changed_pct": 8.055
+    }
+   }
+  },
+  "bar_room_tables_16h": {
+   "lighting": "base",
+   "restored": true,
+   "surfaces": {
+    "baize": 6,
+    "brass": 54,
+    "card_table": 6,
+    "chair": 28,
+    "chimney": 48,
+    "glass": 119,
+    "timber": 95
+   },
+   "measurements": {
+    "base": {
+     "base": 0.0,
+     "step": 0.0,
+     "changed_pct": 0.0
+    },
+    "timber": {
+     "base": 4.15909,
+     "step": 4.15909,
+     "changed_pct": 25.629
+    },
+    "furniture": {
+     "base": 3.95723,
+     "step": 3.17097,
+     "changed_pct": 17.39
+    },
+    "fittings": {
+     "base": 4.80584,
+     "step": 2.3884,
+     "changed_pct": 13.7
+    },
+    "dressed": {
+     "base": 4.15819,
+     "step": 2.63746,
+     "changed_pct": 15.226
+    },
+    "reset": {
+     "base": 2.16643,
+     "step": 4.9415,
+     "changed_pct": 28.972
+    }
+   }
+  },
+  "bar_room_tables_21.5h": {
+   "lighting": "balanced",
+   "restored": true,
+   "surfaces": {
+    "baize": 6,
+    "brass": 54,
+    "card_table": 6,
+    "chair": 28,
+    "chimney": 48,
+    "glass": 119,
+    "timber": 95
+   },
+   "measurements": {
+    "base": {
+     "base": 0.0,
+     "step": 0.0,
+     "changed_pct": 0.0
+    },
+    "timber": {
+     "base": 1.30175,
+     "step": 1.30175,
+     "changed_pct": 5.379
+    },
+    "furniture": {
+     "base": 1.03021,
+     "step": 0.98389,
+     "changed_pct": 4.037
+    },
+    "fittings": {
+     "base": 1.5084,
+     "step": 0.77394,
+     "changed_pct": 2.587
+    },
+    "dressed": {
+     "base": 1.09435,
+     "step": 0.82569,
+     "changed_pct": 2.724
+    },
+    "reset": {
+     "base": 0.79728,
+     "step": 1.55594,
+     "changed_pct": 6.855
+    }
+   }
+  },
+  "near_table_16h": {
+   "lighting": "base",
+   "restored": true,
+   "surfaces": {
+    "baize": 6,
+    "brass": 54,
+    "card_table": 6,
+    "chair": 28,
+    "chimney": 48,
+    "glass": 119,
+    "timber": 95
+   },
+   "measurements": {
+    "base": {
+     "base": 0.0,
+     "step": 0.0,
+     "changed_pct": 0.0
+    },
+    "timber": {
+     "base": 1.28928,
+     "step": 1.28928,
+     "changed_pct": 3.606
+    },
+    "furniture": {
+     "base": 5.73216,
+     "step": 5.50177,
+     "changed_pct": 36.666
+    },
+    "fittings": {
+     "base": 5.88324,
+     "step": 0.92715,
+     "changed_pct": 1.883
+    },
+    "dressed": {
+     "base": 7.81685,
+     "step": 3.18156,
+     "changed_pct": 5.058
+    },
+    "reset": {
+     "base": 0.84077,
+     "step": 7.96321,
+     "changed_pct": 39.536
+    }
+   }
+  },
+  "near_table_21.5h": {
+   "lighting": "balanced",
+   "restored": true,
+   "surfaces": {
+    "baize": 6,
+    "brass": 54,
+    "card_table": 6,
+    "chair": 28,
+    "chimney": 48,
+    "glass": 119,
+    "timber": 95
+   },
+   "measurements": {
+    "base": {
+     "base": 0.0,
+     "step": 0.0,
+     "changed_pct": 0.0
+    },
+    "timber": {
+     "base": 0.68933,
+     "step": 0.68933,
+     "changed_pct": 0.967
+    },
+    "furniture": {
+     "base": 3.07506,
+     "step": 2.89243,
+     "changed_pct": 15.56
+    },
+    "fittings": {
+     "base": 3.15633,
+     "step": 0.44481,
+     "changed_pct": 0.493
+    },
+    "dressed": {
+     "base": 4.34832,
+     "step": 1.82456,
+     "changed_pct": 3.093
+    },
+    "reset": {
+     "base": 0.39836,
+     "step": 4.41802,
+     "changed_pct": 18.014
+    }
+   }
+  },
+  "service_21.5h": {
+   "lighting": "balanced",
+   "restored": true,
+   "surfaces": {
+    "baize": 6,
+    "brass": 54,
+    "card_table": 6,
+    "chair": 28,
+    "chimney": 48,
+    "glass": 119,
+    "timber": 95
+   },
+   "measurements": {
+    "base": {
+     "base": 0.0,
+     "step": 0.0,
+     "changed_pct": 0.0
+    },
+    "timber": {
+     "base": 5.16607,
+     "step": 5.16607,
+     "changed_pct": 31.061
+    },
+    "furniture": {
+     "base": 4.58038,
+     "step": 1.41063,
+     "changed_pct": 6.056
+    },
+    "fittings": {
+     "base": 6.12656,
+     "step": 2.29704,
+     "changed_pct": 9.006
+    },
+    "dressed": {
+     "base": 7.80572,
+     "step": 3.93155,
+     "changed_pct": 12.204
+    },
+    "reset": {
+     "base": 1.01104,
+     "step": 8.29581,
+     "changed_pct": 36.115
+    }
+   }
+  }
+ }
+}
