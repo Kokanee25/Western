@@ -1384,6 +1384,8 @@ func _law_cue(delta: float) -> void:
 		var vf := n as ValleyFolk
 		if vf == null or vf.law == null:
 			continue
+		if vf.happen != null and vf.happen.tomorrow.having_it_out():
+			return  # (a first hint is held over people's talk: not over what a man's come across the room to say, #2256)
 		if not Cues.told("word") and vf.happen != null and vf.happen.trouble.could_part(player):
 			Cues.tell(player, "word", "text", _day_cycle as DayCycle)
 			return

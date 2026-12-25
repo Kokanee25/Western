@@ -522,6 +522,8 @@ func drunk_in_front(p: Player) -> HumanBody:
 			continue
 		if SceneHold.answers_for(&"arrest", m) or (folk.news != null and folk.news._is_story(pid)):
 			continue
+		if folk.happen != null and folk.happen.tomorrow.come_over(pid):
+			continue  # (he's come over to have it out: that first, and no hint held over what he says, #2256)
 		var off := off_view(p, m, _n("lead_m", 4.0))
 		if off < best_off:
 			best_off = off

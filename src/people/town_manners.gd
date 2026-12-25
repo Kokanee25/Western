@@ -210,6 +210,8 @@ func broke(row_id: String, actor: Node3D, at: Vector3, info: Dictionary = {}) ->
 			continue  # a scene has him
 		if folk.state.get(pid, &"in") in [&"coming", &"going"]:
 			continue  # (walking in or out: he minds it once he's here)
+		if folk.happen != null and folk.happen.tomorrow.come_over(pid):
+			continue  # (he's come over to say something bigger: #2256, shoved for his place at the bar in the middle of it)
 		var done_to := bool(info.get("to_him", false)) and (String(info.get("owner", "")) == String(pid) or (info.get("table", []) as Array).has(String(pid)))
 		if not notices(man, actor, at, done_to):
 			continue
