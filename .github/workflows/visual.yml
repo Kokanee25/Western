@@ -64,7 +64,9 @@ jobs:
         # A runner a building (#1753): a building's views take ~1-2.5 h under lavapipe.
         lot: [saloon, general_store, undertaker, church, hotel]
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    # 350, was 300 (#2163): the hotel's copy a took 4 h 53 on the 24th and was cut off at 5 h on the 25th,
+    # which skips the check for every building; a night view inside it is about an hour of shadowed lamps.
+    timeout-minutes: 350
     name: render (${{ matrix.copy }}, ${{ matrix.lot }})
     steps:
       - uses: actions/checkout@v4
