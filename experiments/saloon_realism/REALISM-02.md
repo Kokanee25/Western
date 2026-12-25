@@ -31,9 +31,18 @@ Two additional combinations test interactions. **Balanced** uses the isolated se
 - Inspect the original against the copy and the best isolated and combined alternatives at the same hours. Check the fixed image regions visually before interpreting luma, contrast or bright-area statistics. Flag zero-effect edits, noise and unstable shadows. A measured difference alone cannot select a winner.
 - Keep private cast assets and raw reports off GitHub. Save selected paired previews, review, job identity, cost and termination confirmation under this lab. Stop for Sean before Realism 03.
 
+## Run 557 · allocation record
+
+| Attempt | Result | Cleanup and GPU estimate |
+|---|---|---|
+| [1](https://github.com/Kokanee25/Western/actions/runs/51684136241/attempts/1) | All six Community types returned no available instances. | No pod or GPU charge. |
+| [2](https://github.com/Kokanee25/Western/actions/runs/51684136241/attempts/2) | Two RTX A4000 allocations at $0.17/hour. Both reported driver 595.91.07 and missing NVIDIA graphics libraries. The [Vulkan probe](https://github.com/Kokanee25/Western/blob/675d8244dea78683ff6a3d5f9d1e7573dad610fe/saloon-realism-01-t1/vkcube.txt) failed before Godot. | Both checked gone. About $0.0149 for the first from the allocation and termination times, plus [$0.0153 for the second](https://github.com/Kokanee25/Western/blob/675d8244dea78683ff6a3d5f9d1e7573dad610fe/saloon-realism-01-t1/job.json). |
+
+The workflow retried automatically within attempt 2. Its public job record covers only the last pod. The ledger step also warned that its row was missing. Use the job logs for the total estimate. No shared settings changed.
+
 ## Current checkpoint
 
-Godot 4.7.2 parsed the capture and export scripts in a minimal checkout. [The fixture test](tests/test_lighting.gd) checked 42 reversible states with disposable Godot lights. Eight Python tests passed, including a 93-still synthetic export, roster mismatch, privacy and frozen-pan checks. The real valley and renderer have yet to exercise this new code.
+Godot 4.7.2 parsed the capture and export scripts in a minimal checkout. [The fixture test](tests/test_lighting.gd) checked 42 reversible states with disposable Godot lights. Nine Python tests passed, including a 93-still synthetic export, roster mismatch, privacy, job identity, cost and frozen-pan checks. [Attempt 3](https://github.com/Kokanee25/Western/actions/runs/51684136241/attempts/3) was accepted for a fresh allocation. Check it before proceeding. Stop paid retries if the Vulkan fault repeats.
 
 The dedicated launcher uses the existing request slot, six Community GPU types, $0.30 hourly ceiling and $44 monthly budget. Check the run and public job metadata before any further action. Do not submit a duplicate. The published run 548 evidence remains pinned to `1c5d13d808bd67f4d71ab58ca4714885b42f65ce`.
 
