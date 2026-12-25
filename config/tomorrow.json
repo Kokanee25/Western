@@ -1,0 +1,41 @@
+{
+	"_doc": "Tomorrow remembers tonight (#2256; TownTomorrow, src/people/town_tomorrow.gd; docs/briefs/free-roam-depth.md step 3). `comeback`: the man Harlan laid out with his fists or boots (on the floor within `down_s` of the blow) and a friend, the next evening the book has him in the saloon, in `happen.hours.comeback`; at most `times` for one man, forgotten after `keep_days`. His friend is a `friend` or `family` tie on the cards (never `not_friends`), in the room if there's one, else fetched from wherever the book has him (`fetch_s`); come up to you they stop `stop_m` short, `beside_m` apart, give up getting to you after `come_s`; then `wait_s` for your answer, `walk_m` off is walking away. `cell`: from `hours`[0] to [1] a townsman you jailed is stood at his bars while you're within `near_m` of the jail (`cells`, the jail's own space: where he stands, what he looks at); within `call_m` he calls for his breakfast, once a morning. The hotel's landlady comes to her door with you within `door_m` of it, waits `door_s`. `replies`: T's words, as config/replies.json's. PROPOSED words and numbers.",
+	"look_s": 0.5,
+	"evening_h": 17.0,
+	"comeback": {
+		"down_s": 4.0,
+		"times": 2,
+		"keep_days": 15,
+		"not_friends": ["doctor", "churchman", "town_drunk", "barkeep"],
+		"fetch_s": 150.0,
+		"stop_m": 1.5,
+		"beside_m": 1.0,
+		"come_s": 45.0,
+		"gap_s": 0.6,
+		"wait_s": 16.0,
+		"walk_m": 6.0,
+		"gun_m": 10.0
+	},
+	"cell": {
+		"hours": [5.5, 11.0],
+		"near_m": 20.0,
+		"call_m": 8.0,
+		"out_m": 12.0,
+		"reply_m": 3.5,
+		"cook": "landlady",
+		"hotel": "hotel",
+		"door_m": 3.5,
+		"door_s": 45.0,
+		"door_stop_m": 1.6,
+		"cells": [
+			{"at": [8.75, 0.6, 16.2], "look": [7.3, 0.6, 16.2]},
+			{"at": [8.75, 0.6, 18.6], "look": [7.3, 0.6, 18.6]},
+			{"at": [8.75, 0.6, 21.1], "look": [7.3, 0.6, 21.1]}
+		],
+		"keys": "He wants his breakfast. The hotel does a plate, and the county pays."
+	},
+	"replies": {
+		"cell.ask": {"text": "I've a man in the cell wants his breakfast. The county's paying.", "many": "I've men in the cells want their breakfast. The county's paying."},
+		"cell.feed": {"text": "Here. Eat."}
+	}
+}

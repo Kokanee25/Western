@@ -30597,6 +30597,868 @@
    ]
   },
   {
+   "id": "tomorrow",
+   "title": "Tomorrow remembers tonight (#2256)",
+   "when": "Free roam: what Harlan did one day has somebody waiting on him a later one (the man he laid out, a debt he stepped into, the man in the cell of a morning).",
+   "built": true,
+   "reads": "TownTomorrow (src/people/town_tomorrow.gd) picks the tomorrow.* lines by id, said through TownHappenings._say. Slots: {when} when it was, {who} the deputy, {whom} the man it's about, {sum} what's owed, {over} what was paid.",
+   "setting": "The saloon of an evening; the jail and the hotel's door of a morning.",
+   "lines": [
+    {
+     "id": "tomorrow.back",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): The man Harlan laid out, come over to him a later evening. {when}: when it was.",
+     "when": "he and his friend are up to you",
+     "condition": "",
+     "delivery": "Level, not loud; he's thought about it.",
+     "tag": "proud",
+     "strength": 0.6,
+     "needs": {
+      "happening": "comeback",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "You put me on the floor {when}. I've not forgot it.",
+       "status": "new"
+      },
+      {
+       "text": "There he is. The man that laid me out {when}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.back.for_him",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): His friend says it, he being too timid or too frightened to. {whom} the man laid out, {when} when.",
+     "when": "as `tomorrow.back`",
+     "condition": "",
+     "delivery": "Plain and a bit hot, for his friend.",
+     "needs": {
+      "happening": "comeback",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "You put {whom} on the floor {when}. He'd not have come over and said so, so I'm saying it.",
+       "status": "new"
+      },
+      {
+       "text": "{Whom} won't tell you this himself. You laid him out {when}, and it's not been let go.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.back.friend",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): The friend beside him, after the man's said his piece.",
+     "when": "as `tomorrow.back`",
+     "condition": "",
+     "delivery": "Flat; he's here to be counted.",
+     "needs": {
+      "happening": "comeback",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "And there's two of us tonight.",
+       "status": "new"
+      },
+      {
+       "text": "I'm with him. Count us.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.back.asks",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): What he wants: own to it, or go again.",
+     "when": "as `tomorrow.back`",
+     "condition": "",
+     "delivery": "Quiet, his eyes on Harlan.",
+     "tag": "low",
+     "strength": 0.7,
+     "needs": {
+      "happening": "comeback",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "So you'll say you were wrong, or we'll go round again.",
+       "status": "new"
+      },
+      {
+       "text": "Own to it, or get your hands up.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.back.asks.for_him",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): His friend asks it for him.",
+     "when": "as `tomorrow.back`",
+     "condition": "",
+     "delivery": "Quiet, his eyes on Harlan.",
+     "tag": "low",
+     "strength": 0.7,
+     "needs": {
+      "happening": "comeback",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "So you'll own to it, to his face. Or you'll have it out with me.",
+       "status": "new"
+      },
+      {
+       "text": "You'll tell him you were wrong, or you'll tell me.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.back.made_up",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): Harlan nodded: he owned to it.",
+     "when": "after",
+     "condition": "",
+     "delivery": "Let down, nearly, and glad of it.",
+     "needs": {
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 16
+      }
+     },
+     "words": [
+      {
+       "text": "Well. That's all I came over for.",
+       "status": "new"
+      },
+      {
+       "text": "All right. That's more than I looked for.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.back.walked",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): Harlan walked off from them.",
+     "when": "after",
+     "condition": "",
+     "delivery": "Loud, for the room.",
+     "tag": "proud",
+     "strength": 0.6,
+     "needs": {
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 16
+      }
+     },
+     "words": [
+      {
+       "text": "Go on, walk. The room can see you.",
+       "status": "new"
+      },
+      {
+       "text": "That's right. Off you go.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.back.let_drop",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): Harlan said nothing, or no, and it stops at that.",
+     "when": "after",
+     "condition": "",
+     "delivery": "Dry, turning away.",
+     "tag": "sly",
+     "strength": 0.6,
+     "needs": {
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 16
+      }
+     },
+     "words": [
+      {
+       "text": "Nothing to say. I thought as much.",
+       "status": "new"
+      },
+      {
+       "text": "That's all I'll get, then. I've said mine.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.debt.word",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): A debt Harlan got quieted with a word, asked for again next payday. {who} the deputy, {when} then, {sum} what's owed.",
+     "when": "the asking's first line",
+     "condition": "",
+     "delivery": "Patience run out.",
+     "needs": {
+      "happening": "dispute",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 6
+      }
+     },
+     "words": [
+      {
+       "text": "{Who} got us quiet {when}. Quiet didn't pay me. You still owe me {sum}.",
+       "status": "new"
+      },
+      {
+       "text": "We were told to leave off {when}, and I left off. I've not seen a cent for it. It's {sum}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.debt.gun",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): A debt Harlan scared quiet, asked for again next payday.",
+     "when": "the asking's first line",
+     "condition": "",
+     "delivery": "Patience run out.",
+     "needs": {
+      "happening": "dispute",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 6
+      }
+     },
+     "words": [
+      {
+       "text": "{Who} scared us off it {when}. I'm over that. You owe me {sum}.",
+       "status": "new"
+      },
+      {
+       "text": "I let it drop {when}, and you know why. I'm picking it up again. It's {sum}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.debt.part",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): A debt Harlan got paid in part, the rest asked for next payday. {over} what was paid.",
+     "when": "the asking's first line",
+     "condition": "",
+     "delivery": "Civil; it's been going his way.",
+     "needs": {
+      "happening": "dispute",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 6
+      }
+     },
+     "words": [
+      {
+       "text": "You paid me {over} {when}, and that was {who}'s doing. There's {sum} to come.",
+       "status": "new"
+      },
+      {
+       "text": "That was {over} you gave me {when}. It leaves {sum}. I can count.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.debt.broke",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): A debt Harlan told him to pay when he hadn't it, asked for again next payday.",
+     "when": "the asking's first line",
+     "condition": "",
+     "delivery": "Dry.",
+     "tag": "sly",
+     "strength": 0.6,
+     "needs": {
+      "happening": "dispute",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 6
+      }
+     },
+     "words": [
+      {
+       "text": "It was empty pockets {when}, with {who} asking. Turn them out again. It's {sum}.",
+       "status": "new"
+      },
+      {
+       "text": "You'd nothing on you {when}. What have you got tonight? It's {sum}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.debt.stood_by",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): A debt Harlan was asked to see to and left alone, asked for again next payday.",
+     "when": "the asking's first line",
+     "condition": "",
+     "delivery": "Loud enough for the deputy.",
+     "tag": "proud",
+     "strength": 0.6,
+     "needs": {
+      "happening": "dispute",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 6
+      }
+     },
+     "words": [
+      {
+       "text": "I asked {who} to speak to you {when}, and got nothing for it. So I'm asking. It's {sum}.",
+       "status": "new"
+      },
+      {
+       "text": "I went to {who} about you {when}. I might have asked the stove. You owe me {sum}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.debt.ask.word",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): To Harlan, what he did last time in it.",
+     "when": "over a debt asked again, the deputy by",
+     "condition": "",
+     "delivery": "Straight at him.",
+     "needs": {
+      "happening": "dispute",
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "You got us quiet {when}, Deputy, and {whom} still owes me {sum}. Quiet won't do it twice.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.debt.ask.gun",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): To Harlan, what he did last time in it.",
+     "when": "over a debt asked again, the deputy by",
+     "condition": "",
+     "delivery": "Straight at him.",
+     "needs": {
+      "happening": "dispute",
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "You scared us off it {when}, Deputy. I'd sooner you scared {whom} into paying. It's {sum}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.debt.ask.part",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): To Harlan, what he did last time in it.",
+     "when": "over a debt asked again, the deputy by",
+     "condition": "",
+     "delivery": "Hopeful.",
+     "needs": {
+      "happening": "dispute",
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "You got me {over} of it {when}, Deputy. Get me the rest. It's {sum}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.debt.ask.broke",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): To Harlan, what he did last time in it.",
+     "when": "over a debt asked again, the deputy by",
+     "condition": "",
+     "delivery": "Dry.",
+     "tag": "sly",
+     "strength": 0.6,
+     "needs": {
+      "happening": "dispute",
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "You asked {whom} {when}, Deputy, and there was nothing on him. Ask him again. It's {sum}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.debt.ask.stood_by",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): To Harlan, who was asked last time and did nothing.",
+     "when": "over a debt asked again, the deputy by",
+     "condition": "",
+     "delivery": "Cool.",
+     "needs": {
+      "happening": "dispute",
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "I asked you {when}, Deputy, and got nothing for it. I'm asking again. It's {sum}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.cell.calls.drunk",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): A drunk slept off in the cell, the deputy in the jail of a morning.",
+     "when": "a kept man, once a morning",
+     "condition": "",
+     "delivery": "Croaking; his head hurts.",
+     "needs": {
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Is that somebody? What does a man get for breakfast in here?",
+       "status": "new"
+      },
+      {
+       "text": "Morning. Is it morning? I'd eat a boot, if you've one boiled.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.cell.calls.theft",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): A thief in the cell, the deputy in the jail of a morning.",
+     "when": "a kept man, once a morning",
+     "condition": "",
+     "delivery": "Aggrieved.",
+     "tag": "angry",
+     "strength": 0.5,
+     "needs": {
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "You'll feed a man you lock up. That's the law, isn't it?",
+       "status": "new"
+      },
+      {
+       "text": "I've had nothing since you shut that door. Does the county feed a thief, or not?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.cell.calls.fight",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): A man jailed for fighting, the deputy in the jail of a morning.",
+     "when": "a kept man, once a morning",
+     "condition": "",
+     "delivery": "Rueful.",
+     "needs": {
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "My knuckles hurt and I'm hungry, and you can only help with the one.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.cell.calls.man",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): Any other man in the cell, the deputy in the jail of a morning.",
+     "when": "a kept man, once a morning",
+     "condition": "",
+     "delivery": "Trying it on.",
+     "needs": {
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Morning, Deputy. Do I get fed, or is that extra?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.cell.door",
+     "speaker": "landlady",
+     "trigger": "PROPOSED (#2256): The hotel's landlady, come to her door to the deputy.",
+     "when": "he's at the hotel's door with a man unfed",
+     "condition": "",
+     "delivery": "Brisk, a cloth in her hand.",
+     "needs": {
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Yes? If it's a room, we've one. If it's breakfast, say so.",
+       "status": "new"
+      },
+      {
+       "text": "You're stood at my door like a bill. What is it?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.cell.plate",
+     "speaker": "landlady",
+     "trigger": "PROPOSED (#2256): The hotel's landlady, asked for the plate.",
+     "when": "Harlan's word to her",
+     "condition": "",
+     "delivery": "Brisk.",
+     "needs": {
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "On the county, is it? Then it's eggs and the good ham. Mind my plate.",
+       "status": "new"
+      },
+      {
+       "text": "Eggs and bread. And I'll have my plate back.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.cell.fed.drunk",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): A drunk in the cell, given his breakfast.",
+     "when": "the plate through the bars",
+     "condition": "",
+     "delivery": "Grateful, careful of his head.",
+     "needs": {
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "God bless the county. What did I do? No. Don't tell me till I've eaten.",
+       "status": "new"
+      },
+      {
+       "text": "That's the first kind thing I can remember. I can't remember much.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.cell.fed.theft",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): A thief in the cell, given his breakfast.",
+     "when": "the plate through the bars",
+     "condition": "",
+     "delivery": "Half sorry.",
+     "needs": {
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "I'd have paid for this, if I'd got away with it.",
+       "status": "new"
+      },
+      {
+       "text": "You needn't have. I'll say so, if anybody asks me.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.cell.fed.fight",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): A man jailed for fighting, given his breakfast.",
+     "when": "the plate through the bars",
+     "condition": "",
+     "delivery": "Mollified, no more.",
+     "needs": {
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "That's decent. I'd hit him again, mind. But that's decent.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.cell.fed.man",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): Any other man in the cell, given his breakfast.",
+     "when": "the plate through the bars",
+     "condition": "",
+     "delivery": "Surprised.",
+     "needs": {
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Obliged. I thought you'd let me go hungry.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.cell.out.fed",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): Let out in the morning, having been fed.",
+     "when": "out at the jail's door",
+     "condition": "",
+     "delivery": "Blinking at the light.",
+     "needs": {
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 16
+      }
+     },
+     "words": [
+      {
+       "text": "I'll say this, you fed me. I've been let out of worse.",
+       "status": "new"
+      },
+      {
+       "text": "Thank the landlady for me.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.cell.out.unfed",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): Let out in the morning, having asked for his breakfast and got none.",
+     "when": "out at the jail's door",
+     "condition": "",
+     "delivery": "Sour.",
+     "needs": {
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 16
+      }
+     },
+     "words": [
+      {
+       "text": "Not a crust all morning. I'll not forget the county's table.",
+       "status": "new"
+      },
+      {
+       "text": "You lock a man up and leave him hungry. I'll remember that.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    }
+   ]
+  },
+  {
    "id": "silence",
    "title": "Where nobody spoke (#2233)",
    "when": "Any day: a thing seen, and a beat gone by with nothing said to it",
