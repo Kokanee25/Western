@@ -54,7 +54,15 @@ func test_the_town_fills_on_a_payday_night() -> void:
 		var off := Vector2(man.global_position.x - want.x, man.global_position.z - want.z).length()
 		if folk.state.get(pid) == &"called":
 			continue  # (up from his chair on some business: a thief at a table gets up for a purse now, #2248)
-		check(off < 0.6, "%s is at his place (%.2f m off)" % [pid, off])
+		# (A theft or a quarrel just over, and he's on his way back to his chair, #2248: the young miner and the clerk's
+		# purse. He's given the walk; one nothing called away gets none.)
+		var called_away: bool = folk.happen.log.any(func(x: Array) -> bool: return String(x[0]) in ["took", "theft", "dispute", "dispute_end", "errand_end"] and x.has(String(pid)))
+		for i in (60 * 20 if called_away else 0):
+			if off < 0.6:
+				break
+			await physics_frames(1)
+			off = Vector2(man.global_position.x - want.x, man.global_position.z - want.z).length()
+		check(off < 0.6, "%s is at his place (%.2f m off: %s, %s; %s)" % [pid, off, man.pose, sp.get("chair", "stood"), folk.happen.log.slice(-8)])
 		if sp.has("chair"):
 			var chair := folk.props.get("chair_" + String(sp.chair)) as KitProp
 			check(chair != null and not taken.has(chair), "%s has a chair of his own (%s)" % [pid, sp.chair])
