@@ -3,6 +3,7 @@ render_mode cull_back, depth_draw_never, specular_schlick_ggx;
 uniform float glow = 1.0;
 uniform float burner = 0.18;
 uniform float lip = 0.38;
+uniform bool handled = false;
 uniform sampler2D scene : hint_screen_texture, filter_linear_mipmap, repeat_disable;
 varying vec3 local;
 varying vec3 eye;
@@ -44,4 +45,21 @@ void fragment() {
 			+vec3(1.0,0.40,0.073)*(0.39*heat*f+1.78*halo)
 			+vec3(0.55,0.41,0.23)*(streak+0.27*rim)+vec3(0.094,0.1,0.095)*f;
 	ALPHA = clamp(cover+0.27*f+0.23*rim+0.15*halo,0.0,0.75);
+	if (handled) {
+		// A source inside the glass shouldn't create a solid white specular
+		// disk on its *outer* surface. Keep the backplate and grazing glints.
+		SPECULAR = 0.0;
+		ROUGHNESS = 0.31;
+		float u = N.x+0.035*sin(125.0*height+N.x*9.0);
+		float reflection = (0.33*exp(-pow(abs(u+0.77)/0.051,2.0))+
+				0.16*exp(-pow(abs(u+0.65)/0.019,2.0))+
+				0.25*exp(-pow(abs(u-0.89)/0.064,2.0)))*
+				(1.0-smoothstep(0.18,0.63,abs(N.y)));
+		float soot = smoke*(0.6+0.25*sin(local.x*227.0+local.z*68.0+height*19.0));
+		float bead = smoothstep(0.71,0.98,abs(N.y))*smoothstep(lip-0.008,lip,local.y);
+		EMISSION = transmitted*(1.0-0.32*f-0.17*soot)*(1.0-0.74*halo)
+				+vec3(1.0,0.39,0.086)*(0.15*heat*f+1.37*halo+0.65*streak)
+				+vec3(0.63,0.71,0.78)*(reflection+0.23*bead+0.08*f);
+		ALPHA = clamp(0.32+0.38*f+0.18*rim+0.09*soot-0.18*halo,0.0,0.79);
+	}
 }

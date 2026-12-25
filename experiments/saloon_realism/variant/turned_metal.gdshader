@@ -5,6 +5,8 @@ uniform float finish = 0.26;
 uniform float metal = 0.86;
 uniform bool pierced = false;
 uniform bool knurl = false;
+uniform bool handled = false;
+uniform bool font = false;
 varying vec3 p;
 
 float hash3(vec3 x) {
@@ -56,4 +58,29 @@ void fragment() {
 	METALLIC = metal - 0.08 * film;
 	ROUGHNESS = clamp(finish + 0.105 * film + texture_amount * 0.41,0.19,0.72);
 	SPECULAR = 0.43;
+	if (handled) {
+		// Uneven oxide on sheltered surfaces. The raised bead, rolled edge
+		// and the outside of the adjuster stay bright from frequent handling.
+		float pits = stain(p * 1.28);
+		float rubbed = smoothstep(0.25,0.78,stain(p*vec3(0.033,0.19,0.033)));
+		float wear = clamp((0.44*a+0.26*b+0.30*pits-0.25)*1.9,0.0,1.0);
+		float ridge = (finish<0.20 || knurl) ? 1.0 : 0.0;
+		float dirt = clamp(0.35+0.89*wear-0.54*ridge-0.27*rubbed,0.0,1.0);
+		float seam = 0.0;
+		if (font) {
+			// Scribed lines above and below the soldered joint. Fade as
+			// their projected width drops below a pixel.
+			float gap = abs(abs(p.y-89.0)-4.8);
+			seam = (1.0-smoothstep(0.23,0.65+0.32*px,gap))*(1.0-smoothstep(1.1,2.7,px));
+			dirt = min(1.0,dirt+0.42*(1.0-rim)+0.36*seam);
+		}
+		vec3 oxide = mix(vec3(0.30,0.175,0.083),vec3(0.085,0.128,0.086),
+				smoothstep(0.63,0.83,wear)*smoothstep(0.46,0.88,b));
+		float glint = 0.90+0.10*turned+0.23*(pits-0.5);
+		ALBEDO = mix(alloy*vec3(0.72,0.77,0.84),oxide*0.34,dirt)*glint*(1.0-0.55*seam);
+		ROUGHNESS = clamp(finish+0.072+0.22*dirt-0.05*ridge+0.09*(pits-0.5),0.22,0.67);
+		METALLIC = mix(metal,0.39,dirt*dirt);
+		SPECULAR = 0.28;
+		AO = 0.43+0.51*visibility;
+	}
 }

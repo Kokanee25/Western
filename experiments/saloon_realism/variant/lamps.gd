@@ -30,6 +30,7 @@ func _alloy(kind := "gold") -> ShaderMaterial:
 	mat.set_shader_parameter("metal",spec[2])
 	mat.set_shader_parameter("knurl",kind=="wheel")
 	mat.set_shader_parameter("pierced",kind=="gallery")
+	mat.set_shader_parameter("font",kind=="gold")
 	_materials[kind] = mat
 	return mat
 
@@ -231,7 +232,17 @@ func install(model: Node3D, kind: StringName, lit: bool, tongue: MeshInstance3D=
 	return root
 
 
+## Call after installing the study fixtures. These materials belong only to
+## this instance, never to the imported models or the game's lighting rig.
+func set_handled(enabled: bool) -> void:
+	for key: String in _materials:
+		var finish := _materials[key] as ShaderMaterial
+		if finish.shader==GLASS or (finish.shader==METAL and key not in ["silver","wick"]):
+			finish.set_shader_parameter("handled",enabled)
+
+
 func restore() -> void:
+	set_handled(false)
 	for root: Node3D in _roots:
 		root.free()
 	_roots.clear()
