@@ -294,6 +294,9 @@ func _foretell_step() -> void:
 			continue
 		if folk.overheard != null and folk.overheard.busy(to):
 			continue  # (mid-talk with another: after it)
+		var you := _harlan_now()
+		if h < float(x.h) - _n("last_h", 0.4, f) and (you == null or you.global_position.distance_to(m.global_position) > _n("you_m", 8.0, f)):
+			continue  # (as the overheard talk: kept for him to be by, #2248; near the hour it's said all the same)
 		var mo := folk.folk_man(ow)
 		if mo != null and mo.global_position.distance_to(m.global_position) < _n("apart_m", 4.5, f):
 			continue  # (the man himself would hear it: the asking will do)
@@ -916,6 +919,7 @@ func _start_theft(c: Dictionary) -> bool:
 		var side := mo.global_position - mt.global_position
 		side.y = 0.0
 		var to := mo.global_position - (side.normalized() if side.length() > 0.05 else Vector3.FORWARD) * 0.7
+		folk.roster._stand_up(bt)  # (one sat at a table never got there, #2248: his chair kept him)
 		bt.go_to(to, mo.global_position + Vector3.UP * 1.0)
 	log.append(["theft", String(c.thief), String(c.owner), String(c.from), String(c.thing)])
 	return true

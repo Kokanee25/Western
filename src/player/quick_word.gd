@@ -71,6 +71,8 @@ func tap() -> void:
 	offered = scene_lines()
 	if offered.is_empty() and t != null:
 		offered = t.hp.replies.options(player)
+		if offered.is_empty() and t.hp.replies.held() and t.near(player).is_empty():
+			return  # (the reply on the screen can't be said this moment: nothing is, not some other word)
 	if offered.is_empty():
 		offered = t.options(player) if t != null else ["enough"]
 	shown = 0

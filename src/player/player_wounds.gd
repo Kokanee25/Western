@@ -326,10 +326,11 @@ func _reads(speaker: Node, at: Vector3) -> bool:
 		if d > far:
 			return false
 		# (The ray only on the physics frame, where the folk's lines go out; else as if nothing's between.)
-		if Engine.is_in_physics_frame() and not Sight.clear(player, ear, at + Vector3.UP * 1.6):
+		if Engine.is_in_physics_frame() and Overheard.walled(player, ear, at + Vector3.UP * 1.6):
 			return false
 	if tier >= Speech.Tier.PLAYER or d <= NEAR_M or Speech.passing_to == player \
-			or Speech.passing_key.begins_with("card.") and player.seat != null and player.seat.seated():
+			or Speech.passing_key.begins_with("card.") and player.seat != null and player.seat.seated() \
+			or TownReplies.stands_on(Speech.passing_key):  # (what you could use isn't lost among the room's chat, #2248)
 		return true
 	return _lines.size() + _waiting.size() + (1 if _heard_time > 0.0 else 0) < TALK_ROWS
 
@@ -356,9 +357,10 @@ func _on_overheard(speaker: Node, text: String, info: Dictionary) -> void:
 	if c < float(Overheard.DIALS.min_clarity):
 		return
 	var ex := String(info.get("exchange", ""))
-	if _heard_time > 0.0 and ex != _heard_ex and (c < _heard_clarity or _heard_up < _heard_floor):
+	var use := TownReplies.stands_on(String(info.get("line", "")))  # (what you could use isn't lost among the room's chat, #2248)
+	if _heard_time > 0.0 and ex != _heard_ex and (c < _heard_clarity or _heard_up < _heard_floor) and not use:
 		return  # the nearer talk stays up, and any till it could be read (#2230)
-	if _heard_time <= 0.0 and _lines.size() >= TALK_ROWS:
+	if _heard_time <= 0.0 and _lines.size() >= TALK_ROWS and not use:
 		return  # (the screen's full of talk: heard, not printed)
 	var full := float(Overheard.DIALS.full_at)
 	var shown := Overheard.garbled(text, c, full, hash(text))

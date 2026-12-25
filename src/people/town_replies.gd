@@ -45,6 +45,25 @@ static func load_data() -> Dictionary:
 	return v if v is Dictionary else {}
 
 
+## Does a reply stand on this line (the subtitles make room for it, PlayerWounds)?
+static func stands_on(key: String) -> bool:
+	if not _keys_read:
+		_keys_read = true
+		for r: Dictionary in (load_data().get("replies", {}) as Dictionary).values():
+			for k: Variant in (r.heard if r.heard is Array else [r.heard]):
+				_keys[String(k)] = true
+	return _keys.has(key)
+
+
+## The reply on the screen ("reply.eight"), and how long it's there yet (s).
+var _up := ""
+var _up_s := 0.0
+
+
+static var _keys := {}
+static var _keys_read := false
+
+
 func _n(k: String, dflt: float) -> float:
 	return float(d.get(k, dflt))
 
@@ -56,16 +75,22 @@ func going() -> bool:
 # --- What's open ------------------------------------------------------------------------------------------
 
 ## The replies open to Harlan now, as the quick word's lines ("reply.debt"): [] with trouble in reach of a word.
-func options(p: Node3D) -> Array:
+func options(p: Node3D, strict := false) -> Array:
 	var out: Array = []
 	if p == null or not is_instance_valid(p) or (p is Player and (p as Player).drink != null and (p as Player).drink.gun_out()):
 		return out
 	for id: String in _heard_for():
-		if not open_now(id, p).is_empty():
+		if not open_now(id, p, strict).is_empty():
 			out.append(KEY + id)
 	if not out.is_empty() and not hp.trouble.near(p).is_empty():
 		out.clear()
 	return out
+
+
+## A reply's words are on the screen: it holds while they are, though its man has turned or stepped off (#2248, played:
+## the saloon woman moved as T went down, and "That's enough." was said in its place). `strict`: as it stands, no hold.
+func held(id := "") -> bool:
+	return _up_s > 0.0 and (id == "" or _up == KEY + id)
 
 
 ## The replies whose lines he's heard (near enough: the gate asks again), looked at again only when he hears another or
@@ -84,8 +109,10 @@ func _heard_for() -> Array:
 
 ## Reply `id` as it stands now, {} if it isn't open: {man, pid, needs, slots, due (the debt's)}. The man first (a
 ## distance), then his state, then the gate's own word on it (`heard`, its needs).
-func open_now(id: String, p: Node3D) -> Dictionary:
+func open_now(id: String, p: Node3D, strict := false) -> Dictionary:
 	var r: Dictionary = d.replies[id]
+	var up := held(id) and not strict
+	var near := _n("near_m", 3.5) + (1.0 if up else 0.0)
 	var out := {"pid": StringName(String(r.get("to", ""))), "needs": {"heard": r.heard}, "slots": {}}
 	if id == "debt":
 		out = _debt_now(p)
@@ -94,12 +121,12 @@ func open_now(id: String, p: Node3D) -> Dictionary:
 	elif done.has(id) and (String(r.get("again", "")) != "day" or int(done[id]) == folk.town_day()):
 		return {}
 	var m := folk.folk_man(out.pid)
-	if m == null or m.global_position.distance_to(p.global_position) > _n("near_m", 3.5) or not _can_answer(m) or not _faced(p, m):
+	if m == null or m.global_position.distance_to(p.global_position) > near or not _can_answer(m) or not (up or _faced(p, m)):
 		return {}
 	if id == "account" and _boss(r) == null:
 		return {}
 	out["man"] = m
-	(out.needs as Dictionary)["to"] = {"alive": true, "awake": true, "within": _n("near_m", 3.5) + 0.5}
+	(out.needs as Dictionary)["to"] = {"alive": true, "awake": true, "within": near + 0.5}
 	return out if Speech.why_not(p, _opts(id, out)) == "" else {}
 
 
@@ -163,6 +190,7 @@ func text_of(line: String, p: Node3D) -> String:
 func step(delta: float, harlan: Node3D = null) -> void:
 	for i in range(errands.size() - 1, -1, -1):
 		_errand_step(errands[i], delta)
+	_up_s -= delta
 	_look -= delta
 	if _look > 0.0:
 		return
@@ -170,13 +198,16 @@ func step(delta: float, harlan: Node3D = null) -> void:
 	var p := (harlan if harlan != null else hp._player()) as Player
 	if p == null or p.wounds == null or not p.input_enabled:
 		return
-	var o := options(p)
+	var o := options(p, true)
 	if o.is_empty():
 		return
+	_up_s = maxf(_up_s if _up == o[0] else 0.0, _n("look_s", 0.25) * 3.0)
+	_up = o[0]
 	var text := "T: %s" % text_of(o[0], p)
 	if int(_told.get(o[0], -1)) != folk.town_day():
 		_told[o[0]] = folk.town_day()
 		p.wounds.say(text, Cues.read_s(text), false, true)
+		_up_s = Cues.read_s(text)
 		log.append(["open", o[0], text])
 	elif p.wounds.hint_up() in ["", text]:
 		p.wounds.hint(text, _n("look_s", 0.25) * 3.0)
@@ -304,6 +335,7 @@ func _errand_step(e: Dictionary, delta: float) -> void:
 	var b := m.get_node_or_null(^"Brain") as CivilianBrain
 	if b == null:
 		return
+	folk.roster._stand_up(b)  # (sat at a table he's sent nowhere: his chair keeps him)
 	if o == null:
 		b.go_to(there, there + (there - m.global_position).normalized())
 		return

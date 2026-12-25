@@ -14,7 +14,7 @@
 	"stays_h": 0.25,
 	"replies": {
 		"debt": {"heard": "happen.debt.means", "text": "{they} means to have it by {when}."},
-		"account": {"to": "wagonwright", "about": "shift_boss", "at": "tab_front_w", "heard": ["heard.hundred_eighteen.1", "heard.hundred_eighteen.2"], "again": "day",
+		"account": {"to": "wagonwright", "about": "shift_boss", "at": "tab_front_w", "heard": "heard.hundred_eighteen.1", "again": "day",
 			"text": "Garrow drinks at the front table. Ask him with the room listening."},
 		"eight": {"to": "saloon_girl", "heard": "heard.eight_back.2", "text": "Eight dollars to Pueblo. Somebody of yours there?"},
 		"bread": {"to": "drifter", "about": "liveryman", "heard": ["heard.wiley_eating.1", "heard.wiley_eating.2"], "thing": "bread off the feed bin",

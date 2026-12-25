@@ -528,9 +528,24 @@ func clarity_at(listener: Node3D, man: Node3D) -> float:
 		ear = (listener as Player).camera.global_position
 	var mouth := man.global_position + Vector3.UP * 1.6
 	var c := clarity_of(ear.distance_to(mouth), float(d.clear_m), float(d.hear_m))
-	if c > 0.0 and not Sight.clear(listener, ear, mouth):
+	if c > 0.0 and walled(listener, ear, mouth):
 		c *= float(d.wall)
 	return c
+
+
+## Half of what talk gets round (m): a post at your ear isn't a wall (#2248: stood by one of the bar room's, you had a
+## third of the man a yard and a half off).
+const ROUND_M := 0.4
+
+
+## Is there a wall between `ear` and `mouth`: the line's stopped, and a line past either side of the ear with it? On a
+## physics frame only (Sight).
+static func walled(world: Object, ear: Vector3, mouth: Vector3) -> bool:
+	if Sight.clear(world, ear, mouth):
+		return false
+	var side := (mouth - ear).cross(Vector3.UP).normalized() * ROUND_M
+	return not (Sight.clear(world, ear + side, mouth) and Sight.clear(world, ear, ear + side, [], 0.0)) \
+			and not (Sight.clear(world, ear - side, mouth) and Sight.clear(world, ear, ear - side, [], 0.0))
 
 
 static func clarity_of(dist: float, clear_m: float, hear_m: float) -> float:

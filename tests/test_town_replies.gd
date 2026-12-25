@@ -117,7 +117,7 @@ func test_no_reply_shows_before_its_line_was_heard() -> void:
 	var hp := _town()
 	_foretold(hp)
 	var lines := {"debt": [["happen.debt.means", GIRL]],
-			"account": [["heard.hundred_eighteen.1", WRIGHT], ["heard.hundred_eighteen.2", BOSS]],
+			"account": [["heard.hundred_eighteen.1", WRIGHT]],
 			"eight": [["heard.eight_back.2", &"barkeep"]],
 			"bread": [["heard.wiley_eating.1", GIRL], ["heard.wiley_eating.2", HIRAM]]}
 	var whose := {"debt": HAND, "account": WRIGHT, "eight": GIRL, "bread": WILEY}
@@ -201,7 +201,6 @@ func test_a_word_of_last_weeks_debt_is_no_use() -> void:
 func test_the_wagonwright_asks_him_with_the_room_listening() -> void:
 	var hp := _town()
 	_hear("heard.hundred_eighteen.1", WRIGHT)
-	_hear("heard.hundred_eighteen.2", BOSS)
 	_face(WRIGHT)
 	var at: Vector3 = t._token(BOSS).position
 	t.folk.state[BOSS] = &"out"
@@ -314,3 +313,25 @@ func test_t_is_the_reply_only_with_no_trouble_by() -> void:
 	check(w.said_line == "reply.bread" and hp.replies.done.has("bread"), "T says it (%s)" % w.said_line)
 	w.tap()
 	check_eq(w.said_line, "enough", "and then it's the plain word again")
+
+
+## The words on the screen hold while they're up (played: the man moved as T went down, and "That's enough." was said).
+func test_a_reply_on_the_screen_holds_under_your_thumb() -> void:
+	var hp := _town()
+	_hear("heard.wiley_eating.1", GIRL)
+	_hear("heard.wiley_eating.2", HIRAM)
+	var p := t.harlan as Player
+	_face(WILEY)
+	hp.replies._up = "reply.bread"
+	hp.replies._up_s = 2.0
+	p.camera.look_at(p.position + Vector3(5.0, 1.0, 5.0))
+	check_eq(hp.replies.options(p, true), [], "looked away: no reply as it stands")
+	check_eq(_open(), ["reply.bread"], "but its words are up, so it holds")
+	var w := QuickWord.new(p)
+	w.trouble = hp.trouble
+	t.folk.state[WILEY] = &"called"
+	w.tap()
+	check(w.said_n == 0 and not hp.replies.done.has("bread"), "he can't answer this moment: nothing's said, not some other word (%s)" % w.said_line)
+	t.folk.state[WILEY] = &"in"
+	hp.replies._up_s = 0.0
+	check_eq(_open(), [], "and once they're gone it's shut again")
