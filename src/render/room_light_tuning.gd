@@ -65,6 +65,12 @@ extends Resource
 @export_group("Openings")
 ## Sky through an opening by day: its energy for a metre square at full daylight, and colour.
 @export var opening_day_energy := 0.35
+## What the sky gives of that with the sun low (`RoomLight.sky_level`: all of it with the sun over ~37 degrees,
+## this with it on the horizon). The sky's own light falls with the sun (a clear sky gives a third at ten degrees
+## of what it gives at noon), and it's the low sun that lights a room then: #2163, saloon B at 17:36 with every
+## window's sky still at noon's strength was flat and pale, median 45%; without them it was the look bible's
+## rule 5, "a low sun's long shadows, the rest in warm dark".
+@export var day_window_low_sun := 0.25
 @export var opening_day_colour := Color(0.82, 0.88, 1.0)
 ## By night the moon's (DayCycleConfig moon_window_*), for a metre square over a front window's.
 @export var opening_night_gain := 1.0
@@ -113,6 +119,16 @@ extends Resource
 ## a window's light, so it lights its own room, not the next: judge round 1 of #829, "no shadows,
 ## nothing shows where the light comes from"). Doors don't (they stand open or shut).
 @export var day_window_shadows := true
+## Only while the eye is in the building or within this of its walls (0: always), `day_shadow_slack` further once it
+## is (#2163). The viewport's shadow atlas holds 64 lights (scenes/main.tscn) and every daylight building's every
+## window asked for a place: in saloon B at noon 21 of its own and 57 of its neighbours', and it was the saloon's
+## that went without, so the room was shadowless and flat (the blind critic chose the older render for its cast
+## shadows). From further off a room is a glimpse through its glass. And of the buildings that near, the nearest
+## always (the one you're in), the next while they all fit in `day_shadows_most` windows (48 of the atlas's 64, the
+## rest left to the lamps): in the doctor's by the hotel 14 and 44 and a third's asked for 65.
+@export var day_shadow_near := 6.0
+@export var day_shadow_slack := 2.0
+@export var day_shadows_most := 48
 ## And their colour: the sky's is opening_day_colour (pale blue: the rooms read a blue-grey wash
 ## to the judge, round 1); a daylight room's windows take this, near white.
 @export var day_window_colour := Color(1.0, 0.97, 0.92)

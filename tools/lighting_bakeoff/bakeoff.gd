@@ -18,6 +18,8 @@ extends SceneTree
 ## its valley lot, and a room at a time its shots, each [name, from, at, fov, hours]), each at each of its hours under
 ## RoomLight (and under each of --variants' sets of dials), saved as <room>_<shot>_<hour>h.png, with the audit's
 ## measures (docs/briefs/cinematography.md section 5) in report.json. [--rooms=a,b] [--hours=12,21.5] narrow it.
+## [--cost] adds each shot's render cost (the render thread's CPU a frame and its draw calls); a variant's
+## `"unshadowed": [lamp names]` takes those lamps' shadows off (what a shadowed lamp costs its room).
 ##
 ## --bake: the bake's project folder (made there if it has no data.bin). Untyped where it names the game's classes:
 ## -s scripts compile before the autoloads exist. Never two at once.
@@ -70,6 +72,10 @@ var bake_dir := ""
 var size := Vector2i(1280, 720)
 var methods := ["A", "B", "C"]
 var steps := ["stills", "pan", "bench", "hero", "break"]
+## With a plan (`--cost`): each shot's render cost beside its measures.
+var cost := false
+## With a plan (`--shadows`): the lights asking for a shadow at each shot, this building's and the rest's.
+var shadows := false
 var only_views: PackedStringArray = []
 var density := 16.0
 var quality := 1
@@ -114,6 +120,8 @@ func _initialize() -> void:
 		var v := a.substr(k.length() + 1)
 		match k:
 			"--lot": lot = v
+			"--cost": cost = true
+			"--shadows": shadows = true
 			"--out": out_dir = v
 			"--frames": frames_dir = v
 			"--bake": bake_dir = v
@@ -269,15 +277,119 @@ func _shoot_plan() -> void:
 		var name := "%s_%s_%sh" % [sh[0], sh[1], sh[2]]
 		await _still(sh[3], name)
 		measures[name] = _measures(vp.get_texture().get_image())
+		if cost:
+			measures[name].merge(await _cost())
+		if shadows:
+			measures[name].merge(_shadowed())
 		say("%s %s" % [name, measures[name]])
 		for v: String in variants:
 			var was := _dials(variants[v])
 			await _settle(90)
+			var others: Array = _elsewhere_shadows(false) if variants[v].has("elsewhere_unshadowed") else []
+			for i in int(variants[v].get("extra_frames", 0)):
+				await process_frame
 			await _still(sh[3], "%s_%s" % [name, v])
 			measures["%s_%s" % [name, v]] = _measures(vp.get_texture().get_image())
+			if cost:
+				measures["%s_%s" % [name, v]].merge(await _cost())
+			if shadows:
+				measures["%s_%s" % [name, v]].merge(_shadowed())
+			if cost or shadows:
+				say("%s_%s %s" % [name, v, measures["%s_%s" % [name, v]]])
+			for l: Light3D in others:
+				if is_instance_valid(l):
+					l.shadow_enabled = true
 			_dials(was)
 			await _settle(60)
 	report["shots"] = measures
+
+
+## What the view costs to draw (`--cost`, the plan's bench): the render thread's CPU a frame (the median of 24) and
+## the frame's draw calls, shadow passes included. Before and after a change, on the same machine.
+func _cost() -> Dictionary:
+	var rid := vp.get_viewport_rid()
+	var cpu: Array[float] = []
+	var draws := 0
+	for i in 24:
+		await process_frame
+		cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(rid) + RenderingServer.get_frame_setup_time_cpu())
+		draws = maxi(draws, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+	cpu.sort()
+	return {"cpu_ms": snappedf(cpu[12], 0.01), "draws": draws}
+
+
+## This building's own lights: its doors' and windows' (RoomLight's) and everything under it.
+func _here() -> Dictionary:
+	var out := {}
+	for l: Node in b.find_children("*", "Light3D", true, false):
+		out[l] = true
+	var r: Variant = rl._rooms.get(b)
+	if r != null:
+		for o: Dictionary in r.openings:
+			if o.get("spot") != null:
+				out[o.spot] = true
+	return out
+
+
+## The lights asking for a shadow now (`--shadows`): this building's and the rest's. The viewport's atlas holds 64
+## (scenes/main.tscn: four quadrants of 16); a light in view past that is drawn with no shadow.
+func _shadowed() -> Dictionary:
+	var here := _here()
+	var mine := 0
+	var rest := 0
+	for l: Node in root.find_children("*", "Light3D", true, false):
+		var li := l as Light3D
+		if li is DirectionalLight3D or not li.shadow_enabled or not li.is_visible_in_tree():
+			continue
+		if here.has(li):
+			mine += 1
+		else:
+			rest += 1
+	return {"shadowed_here": mine, "shadowed_elsewhere": rest}
+
+
+## Every other building's lights' shadows off (a variant's `elsewhere_unshadowed`); returns them, to put back.
+func _elsewhere_shadows(on: bool) -> Array:
+	var here := _here()
+	var out: Array = []
+	for l: Node in root.find_children("*", "Light3D", true, false):
+		var li := l as Light3D
+		if li is DirectionalLight3D or here.has(li) or li.shadow_enabled == on:
+			continue
+		li.shadow_enabled = on
+		out.append(li)
+	return out
+
+
+## A lamp's name for a variant: a dressing lamp's id (`shaded_lamp_0`), a kit lamp's prop (`KitLamp12`), else its own.
+func _lamp_name(lamp: Node) -> String:
+	if lamp.has_meta(&"dress_id"):
+		return String(lamp.get_meta(&"dress_id"))
+	return String(lamp.get_parent().name) if String(lamp.name) == "Light" else String(lamp.name)
+
+
+## The building's lamps of these names, their shadows on or off (a variant's `unshadowed`: what a shadowed lamp costs).
+func _lamp_shadows(names: Array, on: bool) -> void:
+	var found := 0
+	for lamp: Node in b.find_children("*", "OilLamp", true, false):
+		if _lamp_name(lamp) in names:
+			for l: Node in lamp.find_children("*", "OmniLight3D", true, false):
+				(l as OmniLight3D).shadow_enabled = on
+				found += 1
+	say("lamp shadows %s: %d of %d found" % ["on" if on else "off", found, names.size()])
+
+
+## The building's lamps of these names, their light's height over the lamp's foot (a variant's
+## `lamp_light`: {name: height}); returns what they were.
+func _lamp_heights(set: Dictionary) -> Dictionary:
+	var was := {}
+	for lamp: Node in b.find_children("*", "OilLamp", true, false):
+		var n := _lamp_name(lamp)
+		if set.has(n):
+			was[n] = (lamp as Node3D).position.y
+			(lamp as Node3D).position.y = float(set[n])
+	say("lamp heights: %d of %d found" % [was.size(), set.size()])
+	return was
 
 
 ## The building's fills as RoomLight has them now (each probe's level, by night and by full day, and what went
@@ -375,13 +487,27 @@ func _dials(set: Dictionary) -> Dictionary:
 	var shafts: Variant = load("res://src/render/sun_shafts.gd").tune()
 	var look: Variant = load("res://src/render/real_look.gd")
 	for k: String in set:
-		if k == "soft_shadows":
+		if k == "elsewhere_unshadowed" or k == "extra_frames":  # (applied after the settle, in _shoot_plan)
+			continue
+		if k == "lamp_light":  # lamps by name: `"lamp_light": {"shaded_lamp_0": 0.38}`
+			was[k] = _lamp_heights(set[k])
+		elif k == "unshadowed" or k == "shadowed":  # lamps by name: `"unshadowed": ["shaded_lamp_0"]`
+			was["shadowed" if k == "unshadowed" else "unshadowed"] = set[k]
+			_lamp_shadows(set[k], k == "shadowed")
+		elif k == "soft_shadows":
 			was[k] = look.soft_shadows
 			look.soft_shadows = int(set[k])
 			RenderingServer.positional_soft_shadow_filter_set_quality(int(set[k]))
 		elif k.begins_with("sun."):
 			was[k] = shafts.get(k.substr(4))
 			shafts.set(k.substr(4), set[k])
+		elif k.begins_with("real."):  # the real look's own dials (RealLook.dials: `real.exposure_indoor`)
+			was[k] = look.dials[k.substr(5)]
+			look.dials[k.substr(5)] = set[k]
+		elif k.begins_with("day."):  # the day's (DayCycleConfig: `day.sun_max_energy`); the clock is set again below
+			was[k] = clock.config.get(k.substr(4))
+			clock.config.set(k.substr(4), set[k])
+			clock.set_time(clock.time_of_day)
 		else:
 			was[k] = room.get(k)
 			room.set(k, set[k])
@@ -414,6 +540,13 @@ func _settle(frames := 30) -> void:
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	for i in warm:
 		await process_frame
+	# The shafts cast for this light (#2163: the first shot after the clock moved to night was taken before the
+	# moon's were, and read as a room with no moonlight).
+	var ss: Variant = load("res://src/render/sun_shafts.gd").find(self)
+	var waited := 0
+	while ss and ss.busy() and waited < 600:
+		await process_frame
+		waited += 1
 
 
 func _still(v: Array, name: String) -> void:

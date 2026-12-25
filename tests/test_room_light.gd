@@ -1093,3 +1093,120 @@ func test_a_rooms_ball_holds_every_light_in_it() -> void:
 		var reach := (l as OmniLight3D).omni_range if l is OmniLight3D else (l as SpotLight3D).spot_range
 		check(l.global_position.distance_to(r.centre) + reach <= r.half + r.reach + 0.01, "%s: its reach inside the ball" % l.name)
 	await _tidy(parts)
+
+
+func test_the_lamps_share_of_the_days_fill_follows_the_eye() -> void:
+	# (#2163) A lamp lit by day gives the room no more than it does at night once the eye has opened to the day.
+	var z := RoomLight.Zone.new()
+	z.night_least = 0.01
+	z.day_floor = 0.16
+	z.lit = 1.0
+	z.lamps = 0.2
+	z.windows = 0.1
+	z.eye = 1.0
+	var full := RoomLight._zone_day(z)
+	check(is_equal_approx(full, 0.3), "the eye as at night: the lamps' fill and the windows' together")
+	z.eye = 0.25
+	var eyed := RoomLight._zone_day(z)
+	check(is_equal_approx(eyed, 0.16), "the eye opened: the lamps' share is a quarter, and the day's least holds (%.3f)" % eyed)
+	z.windows = 0.3
+	check(is_equal_approx(RoomLight._zone_day(z), 0.35), "with more window light it's the windows' and a quarter of the lamps'")
+	z.lit = 0.0
+	z.windows = 0.0
+	check(is_equal_approx(RoomLight._zone_day(z), 0.05), "shuttered, the least is the night's lamps as the eye has them")
+
+
+func test_the_sky_gives_a_window_less_with_the_sun_low() -> void:
+	# (#2163) Saloon B at golden hour: every window's sky at noon's strength left the low sun nothing to do.
+	var clock := DayCycle.new()
+	clock.config = load("res://config/day_cycle.tres")
+	var dial := RoomLight.tune().day_window_low_sun
+	var at := {}
+	for h: float in [12.0, 15.0, 16.0, 17.6, 18.5]:
+		clock.time_of_day = h
+		at[h] = RoomLight.sky_level(clock)
+	check(is_equal_approx(at[12.0], 1.0), "at noon, all of it")
+	check(at[15.0] > 0.9, "at three nearly all (%.2f)" % at[15.0])
+	check(at[17.6] < at[16.0] and at[18.5] < at[17.6], "less as the sun goes down (%.2f, %.2f, %.2f)" % [at[16.0], at[17.6], at[18.5]])
+	check(at[17.6] < 0.6 and at[18.5] >= dial - 0.001, "under six tenths an hour and a half before sunset, never under the dial")
+	check(is_equal_approx(RoomLight.sky_level(null), 1.0), "with no clock, all of it")
+	clock.free()
+	var z := RoomLight.Zone.new()
+	z.day_floor = 0.16
+	z.windows = 0.3
+	z.sky = 0.3
+	check(is_equal_approx(RoomLight._zone_day(z), 0.09), "and the windows' fill by as much")
+
+
+func test_a_buildings_windows_cast_shadows_only_with_the_eye_in_it_or_near() -> void:
+	# (#2163) The shadow atlas holds 64 lights: every daylight building's every window asked, and the room you
+	# stood in went without.
+	var b := FalseFrontBuilding.new()
+	b.width = 8.0
+	b.depth = 10.0
+	var near := RoomLight.tune().day_shadow_near
+	var slack := RoomLight.tune().day_shadow_slack
+	check(RoomLight.eye_near(b, Vector3(4.0, 1.6, 5.0)), "inside: yes")
+	check(RoomLight.eye_near(b, Vector3(4.0, 1.6, -near + 0.5)), "on its walk: yes")
+	check(not RoomLight.eye_near(b, Vector3(4.0, 1.6, -near - 0.5)), "across the street: no")
+	check(RoomLight.eye_near(b, Vector3(4.0, 1.6, -near - 0.5), true), "but once it is, a little further (no flicker at the edge)")
+	check(not RoomLight.eye_near(b, Vector3(4.0, 1.6, -near - slack - 0.5), true), "and no further")
+	check(not RoomLight.eye_near(b, Vector3(8.0 + near, 1.6, 10.0 + near)), "off its corner, by the straight line")
+	check(RoomLight.eye_near(b, Vector3(4.0, 30.0, 5.0)), "over it counts as in it (its upper floors)")
+	check(RoomLight.eye_near(b, Vector3.INF), "with no eye to ask (a headless run): yes")
+	b.free()
+	# Of the buildings that near, the nearest always, the next while they all fit in the atlas's share.
+	var most := RoomLight.tune().day_shadows_most
+	check_eq(RoomLight.shadow_set([[0.0, 14, false], [3.0, 44, false], [5.0, 19, false]], near, slack, most), [true, false, false] as Array[bool],
+		"in the doctor's by the hotel: 14 and 44 pass %d, so the doctor's alone" % most)
+	check_eq(RoomLight.shadow_set([[0.0, 21, false], [4.0, 19, false], [40.0, 6, false]], near, slack, most), [true, true, false] as Array[bool],
+		"in the saloon by the store: both fit; the barber's across the street is too far")
+	check_eq(RoomLight.shadow_set([[0.0, 80, false], [2.0, 4, false]], near, slack, most), [true, false] as Array[bool],
+		"the one you're in always, however many its windows")
+	check_eq(RoomLight.shadow_set([[2.0, 44, false], [1.0, 6, false]], near, slack, most), [false, true] as Array[bool],
+		"from the walk: the nearer first, and the hotel's 44 no longer fit")
+	check_eq(RoomLight.shadow_set([[near + 1.0, 6, true], [near + 1.0, 6, false]], near, slack, most), [true, false] as Array[bool],
+		"one already casting holds a little further")
+	# In the game: a day store with the eye far off, then at its door.
+	var clock := DayCycle.new()
+	clock.config = load("res://config/day_cycle.tres")
+	var sun := DirectionalLight3D.new()
+	clock.sun = sun
+	clock.add_child(sun)
+	clock.world_environment = WorldEnvironment.new()
+	clock.world_environment.environment = Environment.new()
+	clock.add_child(clock.world_environment)
+	add_child(clock)
+	clock.set_process(false)
+	clock.set_physics_process(false)
+	clock.set_time(12.0)
+	var store := FalseFrontBuilding.new()
+	store.structure_id = &"shadow_store"
+	store.furnished = false
+	store.porch = false
+	store.set_meta(&"room_window_gain", 3.0)
+	add_child(store)
+	clock.apply_visuals()
+	var cam := _camera(store, Vector3(0, 0, 1))
+	var rl := RoomLight.new()
+	add_child(rl)
+	await physics_frames(2)
+	Settings.room_light = true
+	await _settle(rl)
+	for i in 8:
+		await physics_frames(1)
+		await process_frames(1)
+	var windows := rl.openings_of(store).filter(func(o: Dictionary) -> bool: return o.kind == &"window")
+	check(windows.size() > 0, "its windows")
+	for o: Dictionary in windows:
+		check((o.spot as SpotLight3D).visible and not (o.spot as SpotLight3D).shadow_enabled, "from 40 m off: lit, no shadow asked for")
+	cam.global_position = store.to_global(Vector3(store.width * 0.5, 1.6, -1.0))
+	for i in 24:  # (the buildings that cast are chosen four times a second)
+		await physics_frames(1)
+		await process_frames(1)
+	for o: Dictionary in windows:
+		check((o.spot as SpotLight3D).shadow_enabled, "at its door: casting")
+	cam.queue_free()
+	await _tidy([store, rl])
+	clock.queue_free()
+

@@ -18,8 +18,8 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   "src/render"): passing woods R1, C1, F2; the approved paints, `floor_fir_worn` FL1 (#825), `furniture_oak` FN1 and
   `furniture_painted_pine` FN2 are the library's (each with its ages); `furniture_walnut` FN3 parked. Buildings take finishes by name.
 - **Our own sky** (#918; LAYOUT "src/render" "The real sky"): `RealSky`, dials `config/looks/real_sky.json`. Weather (#947) after the slice.
-- **The look audit** (#2132; `docs/briefs/cinematography.md`; `critic.py bible`): windows' daylight falls off, shafts calmer, night sky fill cool. Trap: under the real look `RealSky` sets the ambient (DayCycle's dials don't reach it).
-- **The light, the Fable pass** (#2163): RoomLight by day told by the structure (#2176: soft window shadows, a cosine window cone, `DayBounce`, `open_share`, `_far_wall`), sun shafts through bullet holes (`SunShaftTuning.hole_*`), `LampAir`; the rig `tools/lighting_bakeoff/` (`--variants`, `--plan`). A building's **lighting plan** is in its building plan (`lighting.plan`, census `tools/props/light_census.gd`): saloon B's is written. Open: its pass, then the barber's (Sean's 1B, #2162), hotel (the lobby's cone), store, church, doctor's, the street, the hero films; a building's goldens go in its PR (the nightly is red on main). Traps: a shut door gives no daylight; the rig measures in percent; two valley renders at once run out of memory.
+- **The look audit** (#2132; `critic.py bible`): merged; Sean's 1B on #2162 (the barber's by day about median 15: its plan's `audit` shot). Trap: under the real look `RealSky` sets the ambient (DayCycle's dials don't reach it).
+- **The light, the Fable pass** (#2163): RoomLight by day told by the structure (#2176), a window's sky falls with the sun (`sky_level`), window shadows only for near buildings (`shadow_set`: the atlas's 64), lamps as the eye has them by day (`OilLamp.eye`), shafts through bullet holes, `LampAir`; the rig `tools/lighting_bakeoff/` (`--plan`, `--variants`). A building's **lighting plan** is in its plan (`lighting.plan`; `docs/briefs/cinematography.md` §4): six written; saloon B's done (the critic failed its night on moonlight: Sean's #1842). Open: the barber's (1B), hotel (lobby cone), store, church, doctor's, the street, the hero films. Traps: a shut door gives no daylight; the rig's medians are percent; one hour a process, run alone; a dressing lamp's `light` is its foot, the light 0.22 m over (a shade: `unlit`, `flame_size`).
 - **Over budget:** saloon B at night (#1799, GPU: bar room 4.36, gallery 4.60 at Sean's); the undertaker's embalming_shelves 9.6-11.8 (GPU).
 - **Goldens stale on main** (69 of 84 fail; the gun's pose): re-approve view by view, never in a blanket.
 - **Judges decide** (Sean, #721): materials judge (`tools/material_judge.py`,
@@ -68,7 +68,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   (re-run after rooms, furniture or routines change). Traps: kit props share one material (`PropKit.lib_material`: no wear
   context); a lab render without `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json` falls back to OpenGL quietly; `wear_debug`
   recompiles every shader; rooms on the GPU (lavapipe ~20 min a view).
-- **A building's lighting plan and pass**: the rule `docs/briefs/cinematography.md` §4; #2019's audit in `docs/briefs/buildings/barber-plan.md`.
+- **#2019's lighting audit**: `docs/briefs/buildings/barber-plan.md`.
 
 - **Mixed widths** (#1707): an entry's `board_mix` (`PropKit.mixed_boards`). Trap: wider members overload floors; narrower overrun the hotel's 16k.
 - **Joints shut** (#1725): `joint_close`. Trap: a gap over 4 mm brings the moiré back (valley only).

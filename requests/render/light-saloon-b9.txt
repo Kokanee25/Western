@@ -1,0 +1,4 @@
+# #2163: saloon B's card room after the critic's second round (the valley): its two shaded gaming lamps with the dome's inside left out of its own light and a flame 3 cm wide (a soft edge from the shade's rim), the card room's and the gallery's shots at their hours, taken once the moon's shafts are cast.
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/saloon_b.json --rooms=card_room,gallery --cost --shadows --out=$OUT/saloon_b --size=1280x720 --warm=30
+@post 2163
+@post 2163

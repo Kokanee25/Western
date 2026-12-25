@@ -448,3 +448,15 @@ func test_a_balls_hole_the_sun_gets_through_has_a_pencil_of_dust_and_a_spot() ->
 	check(not h.hole_mesh.visible, "no sun, no pencil")
 	check(h.hole_spots.all(func(d: Decal) -> bool: return not d.visible), "and no spot")
 	await _tidy(parts + [bal])
+
+
+func test_a_low_suns_dust_is_thinner() -> void:
+	# (#2163) Beams lying flat across a whole room: the eye looks through all of them at once.
+	var tn := SunShaftTuning.new()
+	check(is_equal_approx(SunShafts.low_sun(tn, 0.9), 1.0), "the sun high: all of the gain")
+	check(is_equal_approx(SunShafts.low_sun(tn, 0.6), 1.0), "and at 37 degrees still")
+	check(is_equal_approx(SunShafts.low_sun(tn, 0.0), tn.low_sun_gain), "on the horizon: the dial")
+	var mid := SunShafts.low_sun(tn, 0.165)
+	check(mid < 0.6 and mid > tn.low_sun_gain, "an hour and a half before sunset, most of the way to it (%.2f)" % mid)
+	check(tn.low_sun_gain < 1.0 and tn.low_sun_gain > 0.0, "thinner, never gone")
+

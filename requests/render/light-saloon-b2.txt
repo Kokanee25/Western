@@ -1,0 +1,4 @@
+# #2163: saloon B's key shots after its pass (the valley, the game's own lamps and windows by the clock): the chandelier lowered over its tables, the gaming lamps in the card room, the upper hall's lamp, the footlights.
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/saloon_b.json --out=$OUT/saloon_b --size=1280x720 --warm=30
+@post 2163
+@post 2163

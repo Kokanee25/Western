@@ -1,0 +1,4 @@
+# #2163: saloon B's final round (the valley): every key shot of its plan at its hours after the pass (the chandelier 2 m over its tables, the card room's gaming lamps shadowed, the lamps as the eye has them by day, the windows' sky falling with the sun), each with its render cost.
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/saloon_b.json --cost --out=$OUT/saloon_b --size=1280x720 --warm=30
+@post 2163
+@post 2163

@@ -68,6 +68,11 @@ var lit := true
 var broken := false
 
 var _light: OmniLight3D
+## The eye's share of every lamp's drawn light (art's, RealLook, #2163): inside by day the eye opens to a dim
+## room (the exposure up, #1053), and a lamp lit then is no brighter for it than it is at night, so its drawn
+## light is divided back by what the eye opened. 1 at night. Drawn light only: `energy` (what SightLight
+## reads) never changes.
+static var eye := 1.0
 var _shadow_check := 0.0
 var _building: Node
 var _flame: MeshInstance3D
@@ -165,7 +170,7 @@ func _process_step(delta: float) -> void:
 			_shadow_for_distance()
 	_time += delta
 	var flicker := 1.0 + sin(_time * 7.3) * 0.04 + sin(_time * 13.1 + 1.7) * 0.03
-	_light.light_energy = energy * flicker
+	_light.light_energy = energy * flicker * eye
 
 
 func _shadow_for_distance() -> void:
@@ -285,7 +290,7 @@ func _build() -> void:
 	_light = OmniLight3D.new()
 	_light.light_color = colour
 	_light.light_volumetric_fog_energy = haze
-	_light.light_energy = energy
+	_light.light_energy = energy * eye
 	_light.omni_range = light_range
 	_light.omni_attenuation = attenuation
 	_light.shadow_enabled = casts_shadows

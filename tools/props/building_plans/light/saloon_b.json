@@ -87,7 +87,7 @@
     {
      "at": [
       9.95,
-      5.64,
+      3.73,
       9.46
      ],
      "energy": 1.72,
@@ -104,7 +104,7 @@
     {
      "at": [
       9.39,
-      5.64,
+      3.73,
       9.79
      ],
      "energy": 1.72,
@@ -121,7 +121,7 @@
     {
      "at": [
       8.83,
-      5.64,
+      3.73,
       9.46
      ],
      "energy": 1.72,
@@ -138,7 +138,7 @@
     {
      "at": [
       8.83,
-      5.64,
+      3.73,
       8.82
      ],
      "energy": 1.72,
@@ -155,7 +155,7 @@
     {
      "at": [
       9.39,
-      5.64,
+      3.73,
       8.49
      ],
      "energy": 1.72,
@@ -172,7 +172,7 @@
     {
      "at": [
       9.95,
-      5.64,
+      3.73,
       8.82
      ],
      "energy": 1.72,
@@ -218,6 +218,244 @@
      ],
      "name": "Lamp31",
      "reach": 4.5,
+     "shadows": false
+    },
+    {
+     "at": [
+      2.87,
+      1.81,
+      10.98
+     ],
+     "energy": 0.99,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "Footlight0",
+     "reach": 3.0,
+     "shadows": false
+    },
+    {
+     "at": [
+      3.47,
+      1.81,
+      10.98
+     ],
+     "energy": 0.99,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "Footlight1",
+     "reach": 3.0,
+     "shadows": false
+    },
+    {
+     "at": [
+      4.07,
+      1.81,
+      10.98
+     ],
+     "energy": 0.99,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "Footlight2",
+     "reach": 3.0,
+     "shadows": false
+    },
+    {
+     "at": [
+      4.67,
+      1.81,
+      10.98
+     ],
+     "energy": 0.99,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "Footlight3",
+     "reach": 3.0,
+     "shadows": false
+    },
+    {
+     "at": [
+      5.27,
+      1.81,
+      10.98
+     ],
+     "energy": 0.99,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "Footlight4",
+     "reach": 3.0,
+     "shadows": false
+    },
+    {
+     "at": [
+      5.87,
+      1.81,
+      10.98
+     ],
+     "energy": 0.99,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "Footlight5",
+     "reach": 3.0,
+     "shadows": false
+    },
+    {
+     "at": [
+      6.47,
+      1.81,
+      10.98
+     ],
+     "energy": 0.99,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "Footlight6",
+     "reach": 3.0,
+     "shadows": false
+    },
+    {
+     "at": [
+      7.07,
+      1.81,
+      10.98
+     ],
+     "energy": 0.99,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "Footlight7",
+     "reach": 3.0,
+     "shadows": false
+    },
+    {
+     "at": [
+      3.4,
+      3.9,
+      3.51
+     ],
+     "energy": 2.6,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "Swing",
+     "reach": 5.25,
+     "shadows": false
+    },
+    {
+     "at": [
+      3.4,
+      3.9,
+      6.87
+     ],
+     "energy": 2.6,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "Swing",
+     "reach": 5.25,
+     "shadows": false
+    },
+    {
+     "at": [
+      3.4,
+      3.9,
+      10.22
+     ],
+     "energy": 2.6,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "Swing",
+     "reach": 5.25,
+     "shadows": false
+    },
+    {
+     "at": [
+      5.9,
+      3.9,
+      2.9
+     ],
+     "energy": 2.6,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "Swing",
+     "reach": 5.25,
+     "shadows": false
+    },
+    {
+     "at": [
+      5.9,
+      3.9,
+      5.65
+     ],
+     "energy": 2.6,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "Swing",
+     "reach": 5.25,
+     "shadows": false
+    },
+    {
+     "at": [
+      5.9,
+      3.9,
+      8.7
+     ],
+     "energy": 2.6,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "Swing",
+     "reach": 5.25,
      "shadows": false
     }
    ],
@@ -467,6 +705,23 @@
      "name": "KitLamp05",
      "reach": 3.0,
      "shadows": false
+    },
+    {
+     "at": [
+      9.75,
+      1.96,
+      17.55
+     ],
+     "energy": 4.16,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "OilLamp0",
+     "reach": 5.25,
+     "shadows": true
     }
    ],
    "level": "ground",
@@ -670,36 +925,36 @@
     },
     {
      "at": [
-      7.55,
-      6.75,
-      2.8
+      2.5,
+      7.58,
+      6.1
      ],
-     "energy": 3.12,
-     "falloff": 2.0,
-     "hanging": false,
-     "lit": [
-      17,
-      23
-     ],
-     "name": "KitLamp12",
-     "reach": 4.5,
-     "shadows": false
-    },
-    {
-     "at": [
-      1.0,
-      6.85,
-      0.29
-     ],
-     "energy": 0.52,
+     "energy": 2.6,
      "falloff": 2.0,
      "hanging": false,
      "lit": [
       17,
       4
      ],
-     "name": "KitLamp14",
-     "reach": 3.0,
+     "name": "Swing",
+     "reach": 5.25,
+     "shadows": false
+    },
+    {
+     "at": [
+      5.0,
+      7.58,
+      6.1
+     ],
+     "energy": 2.6,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "Swing",
+     "reach": 5.25,
      "shadows": false
     }
    ],
@@ -779,7 +1034,59 @@
   {
    "floor": 4.91,
    "id": "card_room",
-   "lamps": [],
+   "lamps": [
+    {
+     "at": [
+      7.55,
+      6.75,
+      2.8
+     ],
+     "energy": 1.04,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "KitLamp12",
+     "reach": 3.0,
+     "shadows": false
+    },
+    {
+     "at": [
+      8.6,
+      7.58,
+      3.05
+     ],
+     "energy": 5.2,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "Swing",
+     "reach": 3.75,
+     "shadows": true
+    },
+    {
+     "at": [
+      10.4,
+      7.58,
+      3.05
+     ],
+     "energy": 5.2,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "Swing",
+     "reach": 3.75,
+     "shadows": true
+    }
+   ],
    "level": "upper",
    "openings": [
     {
@@ -926,6 +1233,23 @@
    "floor": 4.91,
    "id": "upper_hall",
    "lamps": [
+    {
+     "at": [
+      3.0,
+      6.85,
+      15.0
+     ],
+     "energy": 0.52,
+     "falloff": 2.0,
+     "hanging": false,
+     "lit": [
+      17,
+      4
+     ],
+     "name": "KitLamp14",
+     "reach": 3.0,
+     "shadows": false
+    },
     {
      "at": [
       8.4,

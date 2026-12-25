@@ -191,7 +191,10 @@ scrolling as you walk a long frame every ~0.8 m, N's switch turns it on), every 
 exposure a `CameraAttributesPractical` multiplier (`real.exposure`: DayCycle sets the tonemap's
 own); inside a building by day (under a roof and in an `interior_ambient` probe's box, so not under a
 porch roof) the exposure eases to `real.exposure_indoor` (2.8, #1639) over `real.indoor_ease` s, scaled by
-daylight, snapping across a cut (#1053: the eye adapting; the street keeps `real.exposure`);
+daylight, snapping across a cut (#1053: the eye adapting; the street keeps `real.exposure`); a lamp's drawn
+light is divided by what the eye opened (`RealLook.lamp_eye` sets `OilLamp.eye`: the night's exposure over this
+moment's, #2163: saloon B's lamps lit at five under x2.8 washed the bar room out; RoomLight's `_zone_day` takes
+the lamps' share of the fill by it; `energy`, what SightLight reads, is untouched);
 SDFGI's energy eased to `real.sdfgi_indoor` under a roof (a ray up four times a second),
 `real.sdfgi_outdoor` in the open; StandardMaterial3Ds' and decals' nearest filtering made linear,
 what's added later too. Emitters that undo ACES (`aces.gdshaderinc`: fire, glass, backdrop) still
@@ -271,7 +274,13 @@ soft shadows; `RealLook.soft_shadows` turns the positional filter on, `-- --soft
 off the room: where each window's light lands (the floor along its aim, the far wall) a shadowless `DayBounce` spot
 faces back into the room (`_day_bounce`; near ones merged, the strongest `day_bounces_max` kept, `_day_merge`; its
 energy the windows' own x `day_bounce_gain` x the surface's lightness, no more than `day_bounce_most` of a window's,
-tinted by `day_bounce_tint`; group `room_light_day`; none at night). Every door and window is looked at by rays for
+tinted by `day_bounce_tint`; group `room_light_day`; none at night). The sky's light through an opening falls
+with the sun (`sky_level`: all of it over ~37 degrees, `day_window_low_sun` of it on the horizon, #2163: a low
+sun's streaks and long shadows carry the room, "the rest in warm dark"; the zone's day fill by it, `_zone_day`). A
+building's windows cast their shadows only while the eye is in it or within `day_shadow_near` of its walls, and
+of those the nearest always, the next while they all fit in `day_shadows_most` windows (`_shadow_set` four times a
+second, `shadow_set`; #2163: the viewport's shadow atlas holds 64 lights, `scenes/main.tscn`, and every daylight
+building's every window asked, so the room you stood in went without). Every door and window is looked at by rays for
 its open share (`open_share`: `open_cells` squared rays from 0.3 m outside to past the studs, glass let through;
 `let_in` scales its area by it, none under `open_least`): boards over a window, a shutter or a shut door give no
 light, and a board pulled off gives it back. Each is looked at again in turn (a round every `open_recheck` seconds: what no event tells),
@@ -345,7 +354,8 @@ the hole's own radius at the wall, `hole_radius_min`-`max`, wider by `SUN_HALF` 
 `hole_gain` x the room's dust, never under `hole_dust_min`, brighter while shots stir it), a second box the dust lit
 round its mouth (`hole_aureole`, a box of negative strength), and a `HoleSpot` decal where it lands, in that
 surface's colour (`hole_spots_max`); recast as the sun moves, none at night or by the moon. A holed member casts from
-its own carved mesh (it leaves the joined shadow, #2118), so the sun's own spot is the hole's too.
+its own carved mesh (it leaves the joined shadow, #2118), so the sun's own spot is the hole's too. With the sun low the dust's gain falls (`low_sun`, `low_sun_gain` 0.5 on the
+horizon, #2163: the beams lie flat across a whole room and the eye looks through them all); the sun's patches keep theirs.
 
 **Clear air round a lamp's flame** (#2176, `LampAir`, `src/render/lamp_air.gd`, `lamp_air.gdshader`; RealLook adds
 it): one world FogVolume whose shader takes the haze away within `RoomLightTuning.lamp_air_radius` (0.12 m) of the
