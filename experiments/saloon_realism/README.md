@@ -1,6 +1,10 @@
 # The New Occidental · Realism 03–06
 
-**[Material and furnishing trials](REALISM-03-06.md) · In progress.** Sean approved the [Realism 02 lighting](REALISM-02.md). Use Balanced at night, Wick at dusk and unchanged daylight for the matched views. [All seven lighting comparisons](REALISM-02.md#matched-views) · [Measurements](review557/verified-gpu.json) · [Offline viewer](REALISM-02.md#offline-comparison)
+**[Material and furnishing trials](REALISM-03-06.md) · Local tests passed.** The card table and service counter each returned to the exact starting image. [Eleven local frame measurements](materials/bench.json) · [Reproduce the comparison](REALISM-03-06.md#reproduce-the-local-comparison). The populated saloon comparison is pending.
+
+## Approved Realism 02 lighting
+
+Use Balanced at night, Wick at dusk and unchanged daylight for the matched views. The images below are from [Realism 02](REALISM-02.md). [All seven lighting comparisons](REALISM-02.md#matched-views) · [Measurements](review557/verified-gpu.json) · [Offline viewer](REALISM-02.md#offline-comparison)
 
 | Under the stairs · 21:30 | Balanced · 21:30 |
 |---|---|
