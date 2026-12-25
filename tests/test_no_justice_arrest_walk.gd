@@ -347,7 +347,11 @@ func test_out_the_shack_door_past_a_stick_across_it() -> void:
 		check(got_out, "a stick leant %s, turned %s (lay at %s): out within 8 s (you %s, stick %s, against %s)" % [c[0], c[1], lay,
 				m.shack.global_transform.affine_inverse() * p.global_position, m.shack.global_transform.affine_inverse() * stick.global_position, against])
 		await physics_frames(20)
-		check(not p.wading_through(stick), "clear of it, it's solid to you")
+		# (Clear of it for certain: a loose one can come out with you, under your boots, let through till you're off it.)
+		_put(p.global_position + out.normalized() * 2.5)
+		await physics_frames(5)
+		check(not p.wading_through(stick), "a stick leant %s, turned %s: clear of it, it's solid to you (you %s, stick %s)" % [c[0], c[1],
+				m.shack.global_transform.affine_inverse() * p.global_position, m.shack.global_transform.affine_inverse() * stick.global_position])
 		check(p.wounds.physiology.broken.is_empty(), "nothing of yours broken (%s)" % [p.wounds.physiology.broken])
 		stick.queue_free()
 		await physics_frames(3)

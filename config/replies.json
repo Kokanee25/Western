@@ -1,0 +1,24 @@
+{
+	"_doc": "What Harlan overhears, he can use (#2248; TownReplies, src/people/town_replies.gd; docs/briefs/free-roam-depth.md step 2): replies on T (QuickWord), each open only to the one it's for (`to`; a debt's is whoever owes it), faced within `near_m`, calm, no trouble by, no gun out, and only once Harlan has heard whole the line it stands on (`heard`: a town script key, a prefix ending in '.', or a list of them, all needed; Speech's need, kept by Overheard). `text` is what he says ({they}, {when} the debt's own). Used, it's spent for good, or for the day (`again` day). What each does is in TownReplies; the answers are the script's (docs/scripts/town.json, scene `reply`). PROPOSED words and numbers.",
+	"near_m": 3.5,
+	"look_s": 0.25,
+	"_walk": "a man sent over to somebody: he answers you `answer_s` first, is there within `by_m` of them (never before `say_first_s`), stops `stop_m` short, gives up after `walk_s`; the one paid thanks you if you're within `thanks_m`; the saloon woman keeps off `off_m` for `off_s` (hemmed in where she stands, out to the spot `off_at` for that long); the shift boss must have `stays_h` hours still to sit",
+	"answer_s": 1.2,
+	"say_first_s": 2.5,
+	"by_m": 1.8,
+	"stop_m": 1.1,
+	"walk_s": 40.0,
+	"thanks_m": 14.0,
+	"off_m": 4.0,
+	"off_at": "saloon_porch",
+	"off_s": 25.0,
+	"stays_h": 0.25,
+	"replies": {
+		"debt": {"heard": "happen.debt.means", "text": "{they} means to have it by {when}."},
+		"account": {"to": "wagonwright", "about": "shift_boss", "at": "tab_front_w", "heard": "heard.hundred_eighteen.1", "again": "day",
+			"text": "Garrow drinks at the front table. Ask him with the room listening."},
+		"eight": {"to": "saloon_girl", "heard": "heard.eight_back.2", "text": "Eight dollars to Pueblo. Somebody of yours there?"},
+		"bread": {"to": "drifter", "about": "liveryman", "heard": ["heard.wiley_eating.1", "heard.wiley_eating.2"], "thing": "bread off the feed bin",
+			"text": "There's bread goes missing off Hiram's feed bin.", "keys": "G: take him in for it. Or leave it lie."}
+	}
+}

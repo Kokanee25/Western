@@ -25,6 +25,7 @@ extends RefCounted
 ##   goes only once shoved. Asked and nothing done: he holds it (`stood_by_him`).
 ## - **Asked** (#2206): a woman pestered asks the deputy herself, once, from stage 1 (`pester.ask_m`); left to its
 ##   end after that, she holds it too.
+## - **What Harlan's heard** (#2248, TownReplies): with nothing on, T is a reply to the man he faces.
 ## - **The quick word** (`options`, `word`): the lines that fit the happening nearest Harlan (within `word.word_m`),
 ##   and the answer of the nearest man in it, from his nerve, temper (`dials.temper`, else 1 - duty), drink and
 ##   opinion of Harlan (`mind`, seedable): backs off, mouths off and goes, mouths off and stays, or escalates (a
@@ -914,28 +915,31 @@ func _pays(h: Dictionary, owes: StringName, p: Node3D, sour: bool) -> int:
 		_end(h, "settled", p, "quick")
 		return 0
 	hp._say(owes, "happen.debt.pays.part" if n < due else ("happen.debt.pays.sour" if sour else "happen.debt.pays"), to, sum, true)
-	var mt := folk.folk_man(to)
-	var mo := folk.folk_man(owes)
 	hp._later.append([2.2, func() -> void:
 		if is_instance_valid(p):
 			hp._say(to, "happen.debt.thanks" if n >= due else "happen.debt.thanks.part", owes, sum, true, p)])
+	hp.running.erase(h)
+	_release([StringName(h.a), StringName(h.b)])
+	paid_over(owes, to, n, h.at, p, "quick", String(h.over))
+	return n
+
+
+## `n` cents paid `to` by the man who `owes` them, Harlan's doing (`by` "quick" the word, "reply" what he'd heard,
+## #2248): the two men's regard, the town's news, the grudge, the history.
+func paid_over(owes: StringName, to: StringName, n: int, at: Vector3, p: Node3D, by: String, over := "debt") -> void:
+	var mt := folk.folk_man(to)
+	var mo := folk.folk_man(owes)
 	if folk.regard != null:
 		if mt != null:
-			folk.regard.saw_harlan("got_his_money", h.at, p, mt, [], true)
+			folk.regard.saw_harlan("got_his_money", at, p, mt, [], true)
 		if mo != null:
-			folk.regard.saw_harlan("made_to_pay", h.at, p, mo, [], true)
-	hp.running.erase(h)
-	for pid: StringName in [StringName(h.a), StringName(h.b)]:
-		if folk.state.get(pid) == &"called":
-			folk.state[pid] = &"in"
-			folk._due[pid] = true
+			folk.regard.saw_harlan("made_to_pay", at, p, mo, [], true)
 	if folk.news != null and mt != null and mo != null:
-		folk.news.happen(&"paid_up", mo, mt, h.at, TownMoney.words(n), [mo, mt], [mo, mt], p)
+		folk.news.happen(&"paid_up", mo, mt, at, TownMoney.words(n), [mo, mt], [mo, mt], p)
 	grudge(owes, to)
-	hp.history.append({"day": folk.town_day(), "h": snappedf(folk.hour(), 0.01), "kind": "dispute", "end": "paid", "by": "quick",
-			"who": String(owes), "whom": String(to), "over": String(h.over), "harlan": true, "cents": n})
-	hp.log.append(["dispute_end", "paid", "quick", String(owes), String(to), n])
-	return n
+	hp.history.append({"day": folk.town_day(), "h": snappedf(folk.hour(), 0.01), "kind": "dispute", "end": "paid", "by": by,
+			"who": String(owes), "whom": String(to), "over": over, "harlan": true, "cents": n})
+	hp.log.append(["dispute_end", "paid", by, String(owes), String(to), n])
 
 
 ## He escalates at Harlan: a hand to his gun (he carries one, nerve over `gun_nerve`), a swing (hot or drunk), else a

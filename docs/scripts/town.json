@@ -30316,6 +30316,287 @@
    ]
   },
   {
+   "id": "reply",
+   "title": "What Harlan's overheard, used (#2248)",
+   "when": "Free roam: Harlan says a thing he's heard to the one it's about (T; his words are config/replies.json's). Each answer is what they then do.",
+   "built": true,
+   "reads": "TownReplies (src/people/town_replies.gd) says the reply.* lines by id, through TownHappenings._say. Slots: {sum} what's paid.",
+   "setting": "The saloon, evenings.",
+   "lines": [
+    {
+     "id": "reply.debt.goes",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2248): told she means to have it tonight, he'll go over and pay.",
+     "when": "Harlan's word to a man who owes",
+     "condition": "",
+     "delivery": "Caught, and half glad of it.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "All right. I'd sooner pay it than hear about it.",
+       "status": "new"
+      },
+      {
+       "text": "I know what I owe. I'll go over there now.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2248)",
+     "takes": []
+    },
+    {
+     "id": "reply.debt.hot",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2248): told she means to have it tonight, he goes over to have it out.",
+     "when": "Harlan's word to a man who owes",
+     "condition": "",
+     "delivery": "On his feet before he's done saying it.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Then I'll hear it now, and so can the room.",
+       "status": "new"
+      },
+      {
+       "text": "Wait on it, will I? We'll have it out this minute.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2248)",
+     "takes": []
+    },
+    {
+     "id": "reply.debt.pays",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2248): the money put in the hand of the one owed. {sum} what he pays.",
+     "when": "he's walked over",
+     "condition": "",
+     "delivery": "Low, counting it out.",
+     "needs": {
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "There's your {sum}, before you come asking.",
+       "status": "new"
+      },
+      {
+       "text": "I'm told you want your {sum} tonight. There it is. Count it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2248)",
+     "takes": []
+    },
+    {
+     "id": "reply.debt.thanks",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2248): the one paid, to Harlan across the room.",
+     "when": "after",
+     "condition": "",
+     "delivery": "Warm, and a little surprised.",
+     "needs": {
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 16
+      }
+     },
+     "words": [
+      {
+       "text": "That was your doing. I saw you at him. Obliged.",
+       "status": "new"
+      },
+      {
+       "text": "He never walked over to pay on his own before. Obliged to you.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2248)",
+     "takes": []
+    },
+    {
+     "id": "reply.account.goes",
+     "speaker": "wagonwright",
+     "trigger": "PROPOSED (#2248): told to ask the shift boss with the room listening, he gets up.",
+     "when": "payday evening, put off again over the mine's account",
+     "condition": "",
+     "delivery": "Slow. He's turning it over, and he likes it.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Seven months I've asked him quiet. All right.",
+       "status": "new"
+      },
+      {
+       "text": "He'd have to answer then, wouldn't he. All right.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2248)",
+     "takes": []
+    },
+    {
+     "id": "reply.account.no",
+     "speaker": "wagonwright",
+     "trigger": "PROPOSED (#2248): the same, cold to Harlan or afraid of him.",
+     "when": "payday evening",
+     "condition": "",
+     "delivery": "Civil, and shut.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "I'll see to my own accounts, thank you.",
+       "status": "new"
+      },
+      {
+       "text": "That's between the mine and me.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2248)",
+     "takes": []
+    },
+    {
+     "id": "reply.account.asks",
+     "speaker": "wagonwright",
+     "trigger": "PROPOSED (#2248): stood at the shift boss's table, for the room to hear.",
+     "when": "he's walked over",
+     "condition": "",
+     "delivery": "Loud for him. It costs him something.",
+     "needs": {
+      "happening": "dispute",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "Mr. Garrow. A hundred and eighteen dollars, seven months owing. Tell the room when.",
+       "status": "new"
+      },
+      {
+       "text": "I'll have it said out loud, Mr. Garrow. You owe me a hundred and eighteen dollars.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2248)",
+     "takes": []
+    },
+    {
+     "id": "reply.eight.hers",
+     "speaker": "saloon_girl",
+     "trigger": "PROPOSED (#2248): he's let her know he heard where the eight dollars go.",
+     "when": "late, at the bar's end, or any night after",
+     "condition": "",
+     "delivery": "Very quiet. The room's face gone.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "You've long ears. That's mine, and you'll leave it where you heard it.",
+       "status": "new"
+      },
+      {
+       "text": "Who've you said that to? Nobody. Keep it nobody.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2248)",
+     "takes": []
+    },
+    {
+     "id": "reply.bread.owns",
+     "speaker": "drifter",
+     "trigger": "PROPOSED (#2248): told bread goes missing off the livery's feed bin.",
+     "when": "any evening after he's heard of it",
+     "condition": "",
+     "delivery": "No fuss. He won't look off.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "That's me. A heel of a morning. I fork his stalls, and I don't ask.",
+       "status": "new"
+      },
+      {
+       "text": "I ate it. I'd have asked him, only then he'd have had to say yes.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2248)",
+     "takes": []
+    },
+    {
+     "id": "reply.bread.caught",
+     "speaker": "drifter",
+     "trigger": "PROPOSED (#2248): taken for the bread.",
+     "when": "G",
+     "condition": "",
+     "delivery": "Tired, more than sore.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "For bread. All right.",
+       "status": "new"
+      },
+      {
+       "text": "Well. It's a dry bed.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2248)",
+     "takes": []
+    }
+   ]
+  },
+  {
    "id": "silence",
    "title": "Where nobody spoke (#2233)",
    "when": "Any day: a thing seen, and a beat gone by with nothing said to it",

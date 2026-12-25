@@ -266,6 +266,13 @@
   nearest man and his answer (`answer_of`: temper, nerve, drink, fear/respect/liking, heat, words said, a roll against
   `mind.at`): backs off, mouths off and goes, mouths off and stays (cools), escalates (`escalate`: a hand to his gun,
   a swing, a shove at you; a dispute comes to fists). The player's side is `QuickWord` (src/player).
+  **What you overhear, you can use** (#2248; `TownReplies` `src/people/town_replies.gd`, `hp.replies`, `config/replies.json`;
+  `test_town_replies.gd`, `test_town_replies_valley.gd`): with no trouble by, T is a reply to the man you face, if you've
+  heard the line it stands on (`heard`). Four: `debt` (he goes and pays, or has it out now), `account` (the wagonwright asks
+  Garrow before the room), `eight` (the saloon woman trusts you less and keeps off), `bread` (Wiley's a known theft: G, or
+  left lie). Men walk on `errands` (state `called`), stood up out of their chairs first; `done` and `left_lie` are saved.
+  A new one: its row in the data, its `match` in `say`, its answers in town.json's scene `reply`. Traps: whoever sends a
+  man with `go_to` stands him up first (`FolkRoster._stand_up`), and goes to a sat man from behind his chair.
   **Asked** (#2206, the long run: people start things with you). **A man who won't go** (`stay`, data `happen.stay`):
   the man at the counter and a man drunk in the room (`_stay_cast`: TownLaw's `drunk`); planned after the four and
   outside `max_a_day`, late (`hours.stay`). The barkeep tells him he's had his last; with the badge on and Harlan in
@@ -346,7 +353,8 @@
   `info.clarity` by distance and walls (`clarity_at`, Sight), `to`, `delivery`, `exchange`, `line`; FaceSpeech moves
   his mouth; `PlayerWounds._on_overheard` shows it on its own line, words dropping out below `full_at` (`garbled`).
   One begun (a line said) isn't held again that town day (`heard_day`, in the save; #1325), never-heard first;
-  `max_at_once` counts only those within your hearing (`_near_running`). Stopped by a shot, your
+  `max_at_once` counts only those within your hearing (`_near_running`). A line shown whole is kept (`lines`: key ->
+  who -> day, saved, off `Events.heard`, which PlayerWounds emits once it's on the screen; #2248). Stopped by a shot, your
   shout, a man of it not calm or saying something else (`ended`: why); stood at their elbow one may turn to you
   (`heard.you`). The card table's are started between hands (`CardGame.between_talk` -> `table_break`), the band's
   between tunes. The one-line `chat` goes out the same way (`murmur`). Bench: `experiments/overheard/` (run.py: what

@@ -7,6 +7,8 @@ extends RefCounted
 ## closes (one that's the only fit, at once). No menu, no tree. Said, it's a deed to the nearest man in the
 ## happening (TownTrouble.word: his answer from his mind); with a gun out or your hands on him in the last
 ## `hands_s`, a threat.
+## With no trouble in reach, T is a reply to the man you face, if something you've overheard opens one (#2248,
+## TownReplies): "reply.<id>", said through the same gate with its `needs`.
 
 var player: Player
 ## The town's side (tests set it; else the valley's folk's).
@@ -45,13 +47,15 @@ func _wd() -> Dictionary:
 	return t._wd() if t != null else {}
 
 
-## Trouble in reach of a word (the pad's d-pad left is the word's then, not G's).
+## Trouble in reach of a word, or a reply open (the pad's d-pad left is the word's then, not G's).
 func in_reach() -> bool:
 	var t := _trouble()
-	return t != null and not t.near(player).is_empty()
+	return t != null and (not t.near(player).is_empty() or not t.hp.replies.options(player).is_empty())
 
 
 func text_of(line: String) -> String:
+	if line.begins_with(TownReplies.KEY):
+		return _trouble().hp.replies.text_of(line, player)
 	var l: Dictionary = (_wd().get("lines", {}) as Dictionary).get(line, {})
 	return String(l.get("text", "\"That's enough.\""))
 
@@ -65,6 +69,10 @@ func tap() -> void:
 		return
 	var t := _trouble()
 	offered = scene_lines()
+	if offered.is_empty() and t != null:
+		offered = t.hp.replies.options(player)
+		if offered.is_empty() and t.hp.replies.held() and t.near(player).is_empty():
+			return  # (the reply on the screen can't be said this moment: nothing is, not some other word)
 	if offered.is_empty():
 		offered = t.options(player) if t != null else ["enough"]
 	shown = 0
@@ -111,6 +119,15 @@ func _say() -> void:
 	window = 0.0
 	var line: String = offered[shown] if not offered.is_empty() else "enough"
 	var t := _trouble()
+	if line.begins_with(TownReplies.KEY) and t != null:
+		if t.hp.replies.say(line, player, threatening()):
+			said_n += 1
+			said_line = line
+		elif player != null and player.wounds != null:
+			player.wounds.unsay(_text)  # (not true any more, or he's gone: it wasn't said)
+		last = {"line": line}
+		_text = ""
+		return
 	if player != null and player.wounds != null:
 		Speech.say(player, _text if _text != "" else line, {"tier": Speech.Tier.PLAYER, "key": "player.word." + line, "silent": true})  # (the director's count of your word, #2089)
 	said_n += 1
