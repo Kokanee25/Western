@@ -484,3 +484,64 @@ is not expected there, and the keeper's own steps now stay under their share. Wh
 has a tick over there is not known from here; a real play's log (#387) names `town_memory` if
 it is ever the slow system. Memory, measured in turn: unchanged by this piece (it holds nothing
 new; the warmed peak read 3,754 to 3,776 MB in the eight runs).
+
+
+## Part 2, ninth piece (#2209): a kit member's own mesh, one for every member that holds the same
+
+**The census first** (the valley as it loads, 757 kit props, 7,383 members): their members' own
+drawn meshes and dress layers were 5,800 meshes, 114 MB as arrays, of which **62 MB distinct by
+what they hold**. The largest: dress layers (1,650 meshes, 374 distinct: 38.6 MB to 24.8), a
+model's parts on members at rest (1,007, 412 distinct: 31.2 to 9.6) and on members whose nodes
+stay (222, 104: 24.1 to 17.3), turned and swept pieces (590 sweeps, 36 distinct). `PropKit.draw_mesh`
+makes a new mesh every call; only the batch, dress-batch and shadow meshes were shared (seventh
+piece). Not the members' specs: 3,127 dictionaries, 2 MB.
+
+**What this piece does** (`Structure.shared_as_made`, two lines of `KitProp.build`, art's and the
+prop lab's file): a drawn member's mesh and each dress layer, once made, is given up for the one
+already made that holds the same (the arrays' MD5 and the format, held weakly, as
+`shared_mesh`); the first of its kind is kept as it was made and marked shared. A `lib:` board is
+left out (drawn from its member's seed: 771 of 771 distinct). Nothing changes a member's mesh in
+place today (a hole, a tear, a carving and a fracture each put a new mesh on); anything that will
+must call `_own_mesh` first, as for a batch's.
+
+| Measured in turn, three runs each | Before (main, this workspace) | Now |
+|---|---|---|
+| Planned town (16 stand-ins), warmed peak | 4,222 to 4,249 MB (own count 3,656; the seventh piece's) | **4,173 to 4,181 MB** (3,585) |
+| Today's valley, warmed peak | 3,754 to 3,776 MB (3,220) | 3,729 to 3,740 MB (3,189) |
+| after the run in | 3,767 to 3,793 MB | 3,743 to 3,757 MB |
+| Today's valley, no TownMemory | 3,833 MB (3,274; the seventh piece's) | 3,827 to 3,830 MB (3,255) |
+| The hotel, KB a member (it has no furniture in its test) | 11.6 whole, 7.2 at rest | the same |
+
+The run in: nothing of this piece runs on it (no mesh asked for, none copied); two ticks over
+1 ms on the one timed run, the control two (eighth piece). `town_peak_held_mb` 4,300 to 4,240.
+
+**The town is 77 to 85 MB over 4,096**, from 126 to 153: a further building of the planned sixteen
+costs about 27 MB with its furniture now ((4,177 - 3,735) / 16), so **about thirteen of the
+sixteen fit**. (The stand-ins are today's buildings again, eight of them the barber: sixteen new
+buildings will share less than these do.)
+
+**The floor again** (`--floor`, the 22 far buildings): they hold 493 MB (8.98 KB a member), the
+floor is 383 (6.97), so 110 MB could go against the 80 the town is over:
+
+| What could still go | MB | In whose way |
+|---|---|---|
+| The furniture's own batch meshes while `PropBatch` draws it joined | 33.6 | making them again costs 2 to 10 ms a prop (second piece): a worker thread's job |
+| Stone pieces' own meshes (3,672 flags, piers and wall stones, a mesh each from its member's seed, `StoneFinish.piece_mesh`) | 28.8 | a recipe (size, faces, arris, seed, dressed) in the mesh's place, as a board's: gameplay's `MeshRecipe` and `spec_building.gd` |
+| The furniture's resting members' own meshes (what's distinct, and `lib:` boards) | 17.8 | the `lib:` boards by recipe (5.4); the rest is one of each |
+| The furniture's members to rows and cells (5,164 could but for their `kit` meta) | 12.4 | below |
+| The boards a light has looked at, held as nodes | 11.5 | art's `room_light.gd`: Sean's yes first |
+| The boards' shadow boxes | 3.5 | |
+
+Without the first it comes to 74 MB: **not enough alone**; the floor itself (383 MB: what the
+analyses found 53, the batches' meshes 51, the cells 38, the rows' rare values 38, the furniture's
+nodes that stay 36, lamps and dressing 33) or the near buildings have to give the rest.
+
+**Kit members as rows, what stands in the way** (surveyed, not built): 12.4 MB for a change that
+touches every reader of a prop's members. A kit member is held by its node in a seat
+(`_seat_member`), a hinge's ends (`_ends`), what's nailed (`_nailed`), a cloth's pins and the
+fittings' items; `_kit_member`, `open_hinge`, the swinging ram and the coach read `members`
+directly; mass, centre of weight, footprint and footing call `get_members()`, which makes it
+whole; its spec (`kit`), `solid_share`, dress layers and glass are what a row can't hold; and
+the keeper walks its buildings each tick, where 1,128 props would be too many, so props would
+rest and wake with their building. Worth doing after the stone pieces, which give twice as
+much for a tenth of the reach.

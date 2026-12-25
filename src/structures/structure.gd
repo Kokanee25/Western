@@ -1859,12 +1859,49 @@ static func shared_mesh(arrays: Array, flags: int) -> ArrayMesh:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
 	mesh.set_meta(&"shared_flags", flags)
 	shared_made += 1
+	_sweep_shared()
+	_shared_meshes[key] = weakref(mesh)
+	return mesh
+
+
+## A mesh just made, or the one already made that holds the same (#2209: a kit member's own drawn mesh
+## and its dress layers; the valley's 757 props held 5,800 of them, 114 MB of arrays, 62 MB distinct).
+## Only a plain one-surface mesh with nothing kept on it but its arrays (a library board's, drawn from
+## its member's own seed, is its member's alone and is left out). Shared as `shared_mesh`'s are: held
+## weakly, never changed in place (`_own_mesh` first).
+static func shared_as_made(mesh: Mesh) -> Mesh:
+	var am := mesh as ArrayMesh
+	if am == null or am.get_surface_count() != 1 or am.surface_get_material(0) != null or am.get_blend_shape_count() > 0:
+		return mesh
+	if am.has_meta(&"shared_flags"):
+		return am
+	for meta in am.get_meta_list():
+		if meta != &"arrays":
+			return mesh
+	var t0 := Time.get_ticks_usec()
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_MD5)
+	ctx.update(var_to_bytes(am.get_meta(&"arrays") if am.has_meta(&"arrays") else am.surface_get_arrays(0)))
+	var format := am.surface_get_format(0)
+	var key := "made|%s|%d|%d" % [ctx.finish().hex_encode(), format, am.surface_get_primitive_type(0)]
+	var w: WeakRef = _shared_meshes.get(key)
+	var found := w.get_ref() as ArrayMesh if w != null else null
+	shared_us += Time.get_ticks_usec() - t0
+	if found != null:
+		shared_found += 1
+		return found
+	am.set_meta(&"shared_flags", format)
+	shared_made += 1
+	_sweep_shared()
+	_shared_meshes[key] = weakref(am)
+	return am
+
+
+static func _sweep_shared() -> void:
 	if _shared_meshes.size() >= 64 and _shared_meshes.size() % 64 == 0:
 		for k: String in _shared_meshes.keys():
 			if (_shared_meshes[k] as WeakRef).get_ref() == null:
 				_shared_meshes.erase(k)
-	_shared_meshes[key] = weakref(mesh)
-	return mesh
 
 
 ## `node`'s mesh to change in place: its own. One it shares (`shared_mesh`) is copied first, so the
