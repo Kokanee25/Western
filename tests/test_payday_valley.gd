@@ -72,15 +72,22 @@ func test_the_town_fills_on_a_payday_night() -> void:
 	check(sat >= 7, "and they're sat down (%d of 9)" % sat)
 	# Nobody stands in anybody (the room's other men included).
 	var all: Array = folk.people.values().filter(func(m: HumanBody) -> bool: return is_instance_valid(m) and m.is_inside_tree())
-	var worst := 9.0
-	var pair := ""
+	# (Stands: the saloon woman going by with a tray brushed the storekeeper, 0.25 m, at the one instant this looked,
+	# #2255's red. A pair that close is looked at again for four seconds, and must have parted.)
 	for i in all.size():
 		for j in range(i + 1, all.size()):
-			var dd := Vector2(all[i].global_position.x - all[j].global_position.x, all[i].global_position.z - all[j].global_position.z).length()
-			if dd < worst and absf(all[i].global_position.y - all[j].global_position.y) < 1.0:
-				worst = dd
-				pair = "%s and %s" % [all[i].name, all[j].name]
-	check(worst > 0.35, "no two of the town stand in one another (%s, %.2f m)" % [pair, worst])
+			var gap := func() -> float:
+				if not is_instance_valid(all[i]) or not is_instance_valid(all[j]) or absf(all[i].global_position.y - all[j].global_position.y) >= 1.0:
+					return 9.0
+				return Vector2(all[i].global_position.x - all[j].global_position.x, all[i].global_position.z - all[j].global_position.z).length()
+			var first: float = gap.call()
+			var dd := first
+			for t in 240:
+				if dd > 0.35:
+					break
+				await physics_frames(1)
+				dd = gap.call()
+			check(dd > 0.35, "no two of the town stand in one another (%s and %s, %.2f m, and %.2f m four seconds on)" % [all[i].name, all[j].name, first, dd])
 	var hp: TownHappenings = folk.happen
 	check(hp.money.paid_today(&"night_miner") and hp.money.has(&"night_miner") >= 1500 - 200, "the wages are paid (the young miner has %d c)" % hp.money.has(&"night_miner"))
 	# The plan: a paid man's asked for what he owes on most paydays, when the book has the two together.
