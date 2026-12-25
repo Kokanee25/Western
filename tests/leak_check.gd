@@ -39,6 +39,9 @@ const IGNORED_STATICS := {
 	"StructureSleep._burst": true, "StructureSleep._burst_tick": true,
 	"MeshRecipe.made": true, "MeshRecipe.made_us": true,  # (#2209: shared boards' meshes made again, a count)
 	"Structure.batch_remakes": true, "Structure.batch_edits": true,  # (#2209: batches drawn again whole, members taken out in place)
+	"Structure.shared_made": true, "Structure.shared_found": true, "Structure.shared_us": true,
+	"Structure.shared_copied": true, "Structure.shared_copy_us": true,  # (#2209: kit props' meshes by what they hold, how many made and found)
+	"Structure._shared_meshes": true,  # (weak: the last prop to let go frees the mesh; dead entries swept as it grows)
 	"MeshRecipe._by_shape": true,  # (a recipe a board shape, for the run: the members of every building hold them)
 }
 
