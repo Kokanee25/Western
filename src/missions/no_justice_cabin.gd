@@ -935,8 +935,9 @@ func _answered(how: String) -> void:
 	_note("answer: " + how)
 	fact("nojustice.answer", how)
 	if how in ["nod", "between", "drew_on_joe", "drew_on_kett", "shoved_joe", "tied"]:
-		_say_once(joe, "nod")
-		_next_t = t + _gap(line_preview("nod"))
+		var nod := "nod" if TownBadge.worn() else "nod_no_badge"
+		_say_once(joe, nod)
+		_next_t = t + _gap(line_preview(nod))
 		_put_knife_away()
 		_go(&"stop")
 	else:

@@ -262,6 +262,8 @@ func _physics_process(delta: float) -> void:
 					or _flat(p.global_position, joe.global_position) < 3.0:
 				_beats = [["doctor", "who"], ["joe", "joe_wants"], ["joe", "badge"], ["doctor", "warning"],
 						["cowboy", "cowboy"], ["joe", "ask"], ["wait", "answer"]]
+				if not TownBadge.worn():  # (the doctor's had it off you, #2231: Joe doesn't ask what it does)
+					_beats.remove_at(2)
 				# The cowboy in the corner knows you: you sat at Earl's table (no_justice.json
 				# doctor.cowboy_table; `cowboy_carried` waits on carrying Earl, #1057).
 				if String(StoryState.get_fact("nolaw.seen_from", "")) == "table":

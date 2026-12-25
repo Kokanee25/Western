@@ -139,6 +139,8 @@ func refuses_you(ids: Array) -> Array:
 
 ## What the town says to send you on (the direction pass, #1874; TownDirection).
 var direction: TownDirection
+## The doctor, acting sheriff, and what he makes of the deputy (#2231, TownBadge; config/badge.json).
+var badge: TownBadge
 ## The town drunk (TownDrunk, #1312) and his notes about town (DrunkNotes).
 var drunk: TownDrunk
 ## Day 1's supply run (DayOne, #1850).
@@ -332,6 +334,7 @@ func _ready() -> void:
 	var dd := TownDirection.load_data()
 	if not dd.is_empty():
 		direction = TownDirection.new(self, dd)
+	badge = TownBadge.new(self)
 	# Day 1's supply run (#1850): the errands, the approaches, the barber's door.
 	if FileAccess.file_exists(DayOne.DATA):
 		day_one = DayOne.new(self)
@@ -433,6 +436,10 @@ func _physics_process(delta: float) -> void:
 		Prof.stop(&"moments", tq)
 	if direction:
 		direction.step(delta)
+	if badge:
+		var tw := Prof.start()
+		badge.step(delta)
+		Prof.stop(&"valley_folk", tw)
 	if stages:
 		var tb := Prof.start()
 		stages.step(delta)

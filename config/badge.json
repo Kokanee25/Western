@@ -1,0 +1,23 @@
+{
+  "_doc": "The doctor, as acting sheriff, and Harlan's badge (#2231 step 1; TownBadge, src/people/town_badge.gd; docs/briefs/free-roam-depth.md 'The badge'; Sean, 2026-12-24: the doctor takes it). What he judges by is the news he's heard (his TownNews versions, true or gone wrong in the telling), of things done since the badge was pinned on. `charges`, gravest first: `times` how many of a kind he must have heard of before it counts (the first time drunk or caught cheating he keeps to himself). `line`/`take` the script lines (config/town_script.json, scene `badge`) that name it. Then he comes to find Harlan: a word first, and the badge if he hears of it again (a thing done after the word). PROPOSED: what for, the numbers and the lines.",
+  "look_s": 1.0,
+  "charges": {
+    "killed": {"_doc": "a townsman shot dead without cause: as he has it, the man hadn't fired first nor shot anybody (TownNews.had_cause)", "times": 1},
+    "shot": {"_doc": "a townsman shot and hurt, without cause", "times": 1},
+    "beaten": {"_doc": "a townsman hit or kicked after the fight had gone out of him (TownNews.beaten)", "times": 1},
+    "let_go": {"_doc": "a man the town holds shot somebody, arrested and let go (TownLaw let_go, grave)", "times": 1},
+    "drunk": {"_doc": "drunk with the badge on", "times": 2},
+    "cheated": {"_doc": "caught cheating at cards", "times": 2}
+  },
+  "_come": "He comes for you: between `hours`, you within `near_m` of him or of the door he'd come out of for `after_s`, no scene on; out he goes and up to you, at `walk_mps`, stopping `stop_m` off; the talk begins once he's that near and has you in sight. Not got to you in `come_s`, or something's in the way, he goes back to his day and tries again after `again_s`. Walk off past `leave_m` in the middle and it isn't said: he'll come again.",
+  "hours": [7.0, 22.0],
+  "near_m": 70.0,
+  "after_s": 6.0,
+  "walk_mps": 1.6,
+  "stop_m": 1.8,
+  "come_s": 120.0,
+  "again_s": 90.0,
+  "leave_m": 6.0,
+  "gap_s": 0.7,
+  "taken_prompt": "The doctor has the badge. You're no deputy now."
+}

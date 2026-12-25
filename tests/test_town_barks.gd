@@ -23,7 +23,7 @@ const ONS := ["pass", "chat", "chat.reply", "knock", "knock.wait", "react.shot_f
 	# Put on the floor by fists (#2231): the room's word as he comes in the next day.
 	"room.beaten"]
 const KNOWN := ["on", "once", "regard", "view", "fact", "day", "hour", "spot", "at", "whom", "who_you", "shaken", "indoors", "opinion", "you", "sober", "law", "laid_out", "laid_you_out", "saw"]
-const FACTS := ["news.", "nolaw.", "sheriff.", "nojustice.", "kett.", "day1."]
+const FACTS := ["news.", "nolaw.", "sheriff.", "nojustice.", "kett.", "day1.", "badge."]
 
 var world: Node3D
 
