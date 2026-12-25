@@ -114,7 +114,8 @@
   fire marks its burning members each `settle_every`), working out again only what the change
   reaches: the broken member's `touching`, everything they hand load down through
   (`supported_by`), what lost its last support (`falling`, up through `StructureMember.dependents`)
-  and its neighbours; the rest keep last time's loads (`_received`, by contributor). Full from the
+  and its neighbours; the rest keep last time's loads (`_received`, by contributor: 24 bytes a load,
+  packed, the contributor numbered by its row in the support graph, `LoadRecord.row`, #2209). Full from the
   top when the graph is new (`infer_supports` → `invalidate_analysis()`), a third of the members
   changed, every 30th routine check (FireSystem `FULL_CHECK_EVERY`), or `-- --full-analysis`
   (`Structure.incremental` off: the before). `overloaded()` breaks ties by id. `settle(budget_ms)`:
@@ -308,7 +309,9 @@
   **Members only where they're needed** (#2200, part 1; `tests/test_town_memory.gd`, `tools/town_memory_run.gd`,
   `tools/valley_memory.gd`; the numbers and what's left: `docs/reviews/2026-12-town-memory.md`): a valley
   building nobody is near keeps its plain members as rows, not nodes. `MemberRows` is the table (a row a
-  member, its number its place in the build order; ~0.15 KB); `StructureCell` is one static body standing
+  member, its number its place in the build order; ~0.2 KB; a resting board's values, `board`,
+  `board_ground`, `strips_rng` and a strips member's own `strips` and `strips_across`, are columns of it,
+  what else few rows have a dictionary of the row's own, `_rare`: #2209); `StructureCell` is one static body standing
   for up to 32 resting members of a batch piece (shape index -> row; 32 because turning one shape of a body
   off has Jolt build the whole shape again), so it's solid where it was; the batches go on drawing it.
   `StructureSleep` (`Structure.sleep`) moves members both ways: `sleep_some`/`sleep_now` (a cell put in
