@@ -1,6 +1,4 @@
-# Realism 02. Matched valley controls and temporary lighting changes. No gameplay writes.
-# T1 first warms the copy, then the original. Export selected images and measurements only.
+# Realism 03-06. Use the locked lighting at every material step. No videos.
 @cast main
-@godot --path . --rendering-driver vulkan --audio-driver Dummy --fixed-fps 60 -s res://experiments/saloon_realism/lighting/take.gd -- --world=valley --region=saloon,30 --out=/job/game/build/realism02/copy --quick --copy
-@godot --path . --rendering-driver vulkan --audio-driver Dummy --fixed-fps 60 -s res://experiments/saloon_realism/lighting/take.gd -- --world=valley --region=saloon,30 --out=/job/game/build/realism02/control --quick
-@godot --headless --path . -s res://experiments/saloon_realism/lighting/export.gd
+@godot --path . --rendering-driver vulkan --audio-driver Dummy --fixed-fps 60 -s res://experiments/saloon_realism/materials/take.gd -- --world=valley --region=saloon,30 --out=/job/game/build/realism36 --quick --copy
+@godot --headless --path . -s res://experiments/saloon_realism/materials/export.gd
