@@ -1,32 +1,73 @@
-pod: 0s packages
-pod: 13s no libGLX_nvidia: the driver's graphics libraries weren't mounted
+pod: 1s packages
+pod: 19s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
 ## nvidia-smi
 name, driver_version, memory.total [MiB]
-NVIDIA RTX A4000, 595.91.07, 16376 MiB
+NVIDIA GeForce RTX 3090, 580.65.06, 24576 MiB
 ## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
 libnvidia-cfg.so.1
-libnvidia-gpucomp.so.595.91.07
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-eglcore.so.580.65.06
+libnvidia-encode.so.1
+libnvidia-fbc.so.1
+libnvidia-glcore.so.580.65.06
+libnvidia-glsi.so.580.65.06
+libnvidia-glvkspirv.so.580.65.06
+libnvidia-gpucomp.so.580.65.06
 libnvidia-ml.so.1
 libnvidia-nvvm.so.4
-libnvidia-nvvm70.so.4
 libnvidia-opencl.so.1
 libnvidia-opticalflow.so
 libnvidia-opticalflow.so.1
-libnvidia-pkcs11-openssl3.so.595.91.07
+libnvidia-pkcs11-openssl3.so.580.65.06
 libnvidia-ptxjitcompiler.so.1
-libnvidia-sandboxutils.so.1
-libnvidia-tileiras.so.595.91.07
+libnvidia-rtcore.so.580.65.06
+libnvidia-tls.so.580.65.06
 libvulkan.so.1
 ## vulkaninfo
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 580.65.06
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 580.65.06
 ## cpu
-96
-model name	: AMD EPYC 7K62 48-Core Processor
-pod: 13s presenting to a virtual screen (vkcube under xvfb)
-present: xvfb FAILED (Please look at the Getting Started guide for additional information.  )
-pod: 15s screen :42 up
-pod: 15s unpacking the game
+80
+model name	: Intel(R) Xeon(R) Gold 6138 CPU @ 2.00GHz
+pod: 20s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 24s screen :42 up
+pod: 24s unpacking the game
 ## godot
 4.7.2.stable.official.ed1daf0bf
 /job/game/.godot
 /job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
-pod: 25s no Vulkan surface
+pod: 33s the request
+> @godot --path . --rendering-driver vulkan --audio-driver Dummy --fixed-fps 60 -s res://experiments/saloon_realism/lighting/take.gd -- --world=valley --region=saloon,30 --out=/job/game/build/realism02/copy --quick --copy  (1265.8 s)
+RESULT 331s loaded saloon: 7025 members, NVIDIA GeForce RTX 3090, { "video_mb": 2974, "texture_mb": 2502, "static_mb": 1346 }
+RESULT 371s Realism 02 copy bar_room_from_door_12h, 7 states, 0 faults
+RESULT 389s Realism 02 copy bar_room_bar_12h, 7 states, 0 faults
+RESULT 415s Realism 02 copy bar_room_tables_16h, 7 states, 0 faults
+RESULT 465s Realism 02 copy bar_room_from_door_17.6h, 15 states, 0 faults
+RESULT 767s Realism 02 copy bar_room_from_door_21.5h, 13 states, 0 faults
+RESULT 1016s Realism 02 copy bar_room_bar_21.5h, 13 states, 0 faults
+RESULT 1262s Realism 02 copy bar_room_tables_21.5h, 1
+> @godot --path . --rendering-driver vulkan --audio-driver Dummy --fixed-fps 60 -s res://experiments/saloon_realism/lighting/take.gd -- --world=valley --region=saloon,30 --out=/job/game/build/realism02/control --quick  (186.6 s)
+RESULT 98s loaded saloon: 7025 members, NVIDIA GeForce RTX 3090, { "video_mb": 2974, "texture_mb": 2502, "static_mb": 1341 }
+RESULT 122s Realism 02 control bar_room_from_door_12h, 2 states, 0 faults
+RESULT 129s Realism 02 control bar_room_bar_12h, 2 states, 0 faults
+RESULT 143s Realism 02 control bar_room_tables_16h, 2 states, 0 faults
+RESULT 158s Realism 02 control bar_room_from_door_17.6h, 2 states, 0 faults
+RESULT 172s Realism 02 control bar_room_from_door_21.5h, 2 states, 0 faults
+RESULT 177s Realism 02 control bar_room_bar_21.5h, 2 states, 0 faults
+RESULT 183s Realism 02 control bar_room_
+> @godot --headless --path . -s res://experiments/saloon_realism/lighting/export.gd  (65.8 s)
+RESULT Realism 02 stills and pan measurements verified
+pod: 1551s done (0)

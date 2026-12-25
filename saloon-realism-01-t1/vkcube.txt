@@ -1,5 +1,1 @@
-vkEnumerateInstanceExtensionProperties failed to find the VK_KHR_surface extension.
-
-Do you have a compatible Vulkan installable client driver (ICD) installed?
-Please look at the Getting Started guide for additional information.
-
+Selected GPU 0: NVIDIA GeForce RTX 3090, type: 2
