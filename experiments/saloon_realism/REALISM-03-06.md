@@ -49,6 +49,12 @@ The lead table is at local X 9.1, Z 10.55. Its deck and chips already occupy the
 
 The [capture script](materials/take.gd) adds two near-table views and a night counter view to the seven room views. Each camera records the unchanged copy, four cumulative steps and a final reset. Verify the same T1 roster, pose of the camera, lighting, draw overrides, original members and collision shapes. Examine reset variation before attributing small differences to a shader. The [export](materials/measure36.py) measures 1280 × 720 PNGs and keeps the private report on the runner. Build the comparison with `python experiments/saloon_realism/materials/compare.py <realism36>` on the verified public result folder.
 
-The [request template](materials/request.txt) has not been submitted. Wait for Sean's permission to reuse the dedicated launcher and public results slot for the paid stills run. Keep the $0.30 hourly ceiling, the $44 monthly cap, existing GPU choices and workflow. Publish only the requested comparison stills and aggregate measurements. Keep private reports, raw frames, models and videos out of the review.
+Sean authorized the dedicated launcher and public results slot for 60 comparison stills and aggregate measurements. [Run 560](https://github.com/Kokanee25/Western/actions/runs/51715324312) accepted [request 46f2f16](https://github.com/Kokanee25/Western/commit/46f2f16d72462574806b5c760e11d82c59c05543). The $0.30 hourly ceiling, $44 monthly cap, six Community GPU choices and workflow are unchanged. Keep private reports, raw frames, models and videos out of the review. Check the latest attempt and the job record before any retry.
+
+For a clean checkout of the results, verify the job and export the local viewer outside that checkout with the following command.
+
+```text
+python experiments/saloon_realism/materials/review36.py <checkout>/saloon-realism-01-t1 560 46f2f16d72462574806b5c760e11d82c59c05543 <out>
+```
 
 Check sight lines, lamp clipping, glass edges, hands, seats and drinks in the actual room. These paused trials cannot certify live contact, collisions, furniture breakage, support, shattering, fire, persistence or performance. Keep the working originals in the game. Do not start 07 until Sean reviews the renders and approves the next block.

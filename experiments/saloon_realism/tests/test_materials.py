@@ -11,6 +11,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "materials"))
 import measure36 as m
 import compare
+import review36
 from measure36 import lab
 
 
@@ -103,13 +104,29 @@ class TestMaterials(unittest.TestCase):
             record["matched_t1"] = True
             (root / "verified.json").write_text(json.dumps(dict(views=10, stills=60)))
             photo = root / "photo.jpg"
-            Image.new("RGB", (960, 540), "black").save(photo)
+            example = Image.new("RGB", (960, 540), "black")
+            example.paste("white", (400, 220, 500, 320))
+            example.save(photo)
+            payload = photo.read_bytes()
+            photo.unlink()
             for state in m.STATES:
                 (root / state).mkdir()
                 for key, row in record["views"].items():
-                    (root / state / (key + ".jpg")).write_bytes(photo.read_bytes())
-                    row.setdefault("measurements", {})[state] = dict(base=2.13, step=1, changed_pct=15)
+                    (root / state / (key + ".jpg")).write_bytes(payload)
+                    row["surfaces"] = row["states"]["dressed"]
+                    row.setdefault("measurements", {})[state] = dict(
+                        base=0 if state == "base" else 2.13, step=0 if state == "base" else 1, changed_pct=15)
             (root / "results.json").write_text(json.dumps(record))
+            report = review36.summarize(root, "test")
+            self.assertNotIn("PRIVATE", json.dumps(report))
+            self.assertEqual(len(report["views"][lab.HERO]["steps_at_or_below_reset"]), 4)
+            with self.assertRaisesRegex(ValueError, "Renderer"):
+                review36.summarize(root, "wrong GPU")
+            extra = root / "raw.png"
+            extra.write_bytes(payload)
+            with self.assertRaisesRegex(ValueError, "Unexpected"):
+                review36.summarize(root, "test")
+            extra.unlink()
             compare.generate(root, False)
             html = (root / "index.html").read_text(encoding="utf-8")
             self.assertEqual(html.count("data:image/jpeg;base64,"), 60)
