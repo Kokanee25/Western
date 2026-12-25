@@ -1,0 +1,108 @@
+"""Privacy, placement and validation checks for the Realism 03–06 capture."""
+import json
+import math
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "materials"))
+import measure36 as m
+from measure36 import lab
+
+
+def sample():
+    result = dict(engine="4.7.2-stable", gpu="test", lot="saloon", take="copy",
+                  cast=dict(model=lab.T1, glb="PRIVATE", looks="PRIVATE"),
+                  members=7025, complete=True, faults=[], views={}, shots={}, rosters={},
+                  spec_sha256=lab.digest(lab.COPY), plan_sha256=lab.digest(lab.PLAN))
+    for key in lab.names(True) + m.EXTRA:
+        lighting, edits = ("base", 0)
+        if key.endswith("21.5h"):
+            lighting, edits = "balanced", 35
+        elif key.endswith("17.6h"):
+            lighting, edits = "wick", 8
+        view = dict(lighting=lighting, light_edits=edits, restored=True, placed=10, pieces=26, states={})
+        result["views"][key] = view
+        values = {}
+        for state, groups in zip(m.STATES, [[], ["timber"], ["chair", "card_table", "baize"],
+                                            ["brass", "glass", "chimney"], [], []]):
+            values.update({k: 1 for k in groups})
+            view["states"][state] = dict(values) if state != "reset" else {}
+            result["shots"][state + "--" + key] = {}
+            result["rosters"][state + "--" + key] = ["PRIVATE"]
+    return result
+
+
+class TestMaterials(unittest.TestCase):
+    def test_fail_closed(self):
+        r = sample()
+        m.validate(r)
+        for field, value in [("lighting", "wick"), ("light_edits", 34), ("restored", False),
+                             ("placed", 9), ("pieces", 25)]:
+            mutated = sample()
+            mutated["views"][lab.HERO][field] = value
+            with self.assertRaises(ValueError):
+                m.validate(mutated)
+        r["views"][lab.HERO]["states"]["fittings"].pop("glass")
+        with self.assertRaisesRegex(ValueError, "surface"):
+            m.validate(r)
+        r = sample()
+        r["rosters"]["dressed--" + lab.HERO] = ["wrong"]
+        with self.assertRaisesRegex(ValueError, "roster"):
+            m.validate(r)
+
+    def test_export(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            r = sample()
+            (root / "report.json").write_text(json.dumps(r))
+            for i, state in enumerate(m.STATES):
+                path = root / "source.png"
+                Image.new("RGB", (1280, 720), (0 if state == "reset" else i*10,)*3).save(path)
+                data = path.read_bytes()
+                for key in r["views"]:
+                    (root / (state + "--" + key + ".png")).write_bytes(data)
+            out = root / "result"
+            m.measure(root, out)
+            self.assertEqual(len(list(out.rglob("*.png"))), 60)
+            self.assertFalse(any("PRIVATE" in f.read_text() for f in out.glob("*.json")))
+            rows = lab.read(out / "results.json")["views"][lab.HERO]["measurements"]
+            self.assertEqual(rows["dressed"], dict(base=40, step=10, changed_pct=100))
+            self.assertEqual(rows["reset"]["base"], 0)
+            (root / ("fittings--" + lab.HERO + ".png")).unlink()
+            with self.assertRaises(FileNotFoundError):
+                m.measure(root, root / "broken")
+
+    def test_support_and_spacing(self):
+        # Check rotated kit bounding boxes, the existing deck, stakes, lamps and drinks.
+        # This is a static test. It cannot establish what happens when someone sits down.
+        entries = lab.read(lab.HERE / "variant/dressing.json")
+        self.assertEqual(len({e["id"] for e in entries}), 10)
+        spec = lab.read(lab.ORIGINAL)
+        reserved = [(x, z, 0.076) for x, z in spec["lamps"]["on_bar"]]
+        for old in spec["dressing"]["batches"]["S1"]:
+            if old["id"].startswith(("bar_glass_", "bar_bottle", "deck_1", "chips_1")):
+                x, _, z = old["at"]
+                reserved.append((x, z, 0.075))
+        for item in entries:
+            x, y, z = item["at"]
+            kit = lab.read(lab.ROOT / "assets/props/kit" / (item["kit"] + ".json"))
+            w, _, d = kit["size"] if "size" in kit else kit["members"][0]["size"]
+            r = math.hypot(w, d) / 2
+            angle = math.radians(item["facing"])
+            c, s = abs(math.cos(angle)), abs(math.sin(angle))
+            dx, dz = (w*c + d*s)/2, (w*s + d*c)/2
+            if x > 8:
+                self.assertEqual(y, 0.761)
+                self.assertLess(math.hypot(x-9.1, z-10.55) + r, 0.54)
+            else:
+                self.assertEqual(y, 1.095)
+                self.assertGreater(x-dx, 2.11)
+                self.assertLess(x+dx, 2.95)
+                self.assertTrue(4.15 < z-dz and z+dz < 10.15)
+            for a, b, radius in reserved:
+                self.assertGreater(math.hypot(x-a, z-b), r+radius, item["id"])
+            reserved.append((x,z,r))
