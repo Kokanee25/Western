@@ -1,0 +1,4 @@
+# #2163: the hotel's lighting pass, its final round on the GPU: every key shot of its plan at its hours, in the valley, with the audit's measures and the frame's cost (the day's dials, the lobby's lamp by the desk, the cellar's lamps shadowed).
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/hotel.json --cost --shadows --out=$OUT/hotel --size=1280x720 --warm=30
+@post 2163
+@post 2163
