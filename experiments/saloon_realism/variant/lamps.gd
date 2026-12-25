@@ -2,6 +2,7 @@ extends RefCounted
 ## A removable, paused visual study. All dimensions below are millimetres.
 ## Original meshes, shard groups, light drivers and collision remain in place.
 const METAL := preload("res://experiments/saloon_realism/variant/turned_metal.gdshader")
+const PRESSED := preload("res://experiments/saloon_realism/variant/pressed_metal.gdshader")
 const FLAME := preload("res://experiments/saloon_realism/variant/wick.gdshader")
 const GLASS := preload("res://experiments/saloon_realism/variant/lamp_glass.gdshader")
 const CONTACT := preload("res://experiments/saloon_realism/variant/lamp_contact.gdshader")
@@ -9,6 +10,7 @@ const TYPES := [&"oil_lamp", &"hanging_lamp", &"hanging_lamp_shaded", &"reflecto
 var _meshes := {}
 var _materials := {}
 var _hidden := []
+var _pressed := []
 var _roots := []
 var counts := {}
 var faults: Array[String] = []
@@ -167,6 +169,33 @@ func _glass(root: Node3D, low: float, top: float, wick: float, lit: bool) -> voi
 
 func _fixture(model: Node3D, root: Node3D, kind: StringName) -> void:
 	var wall := kind==&"reflector_lamp"
+	for label in ["Font","Burner","Chain","Bracket","Bell","Frame","Shade"]:
+		var part := model.get_node_or_null(label) as MeshInstance3D
+		if not part or not part.visible:
+			continue
+		var atlas := part.material_override as StandardMaterial3D
+		if not atlas or not atlas.albedo_texture or not atlas.roughness_texture:
+			continue
+		var worn := ShaderMaterial.new()
+		worn.shader=PRESSED
+		worn.set_shader_parameter("pigment",atlas.albedo_texture)
+		worn.set_shader_parameter("orm",atlas.roughness_texture)
+		worn.set_shader_parameter("wall",wall)
+		worn.set_shader_parameter("enamel",label=="Shade")
+		worn.set_shader_parameter("frame",label in ["Frame","Chain","Bracket"])
+		worn.set_shader_parameter("reservoir",label=="Font")
+		# The room's underlying material pass checks the identity of every
+		# override. Share the mesh and hide its original draw for the study.
+		var face := MeshInstance3D.new()
+		face.name="Worn"+label
+		face.mesh=part.mesh
+		face.transform=part.transform
+		face.layers=part.layers
+		face.cast_shadow=part.cast_shadow
+		face.material_override=worn
+		face.visible=false
+		root.add_child(face)
+		_pressed.append([part,face])
 	# The original burner has an open top. Seat the wick inside that opening.
 	var bridge := _part(root,"WickSeat",[[26,-18],[27,-16],[26,-13],[22,-11],[14,-10],
 		[11,-9],[10,-7],[9,-4],[8,-3],[0,-3]],_alloy("bronze"),48)
@@ -235,6 +264,9 @@ func install(model: Node3D, kind: StringName, lit: bool, tongue: MeshInstance3D=
 ## Call after installing the study fixtures. These materials belong only to
 ## this instance, never to the imported models or the game's lighting rig.
 func set_handled(enabled: bool) -> void:
+	for entry: Array in _pressed:
+		entry[0].visible=not enabled
+		entry[1].visible=enabled
 	for key: String in _materials:
 		var finish := _materials[key] as ShaderMaterial
 		if finish.shader==GLASS or (finish.shader==METAL and key not in ["silver","wick"]):
@@ -243,6 +275,7 @@ func set_handled(enabled: bool) -> void:
 
 func restore() -> void:
 	set_handled(false)
+	_pressed.clear()
 	for root: Node3D in _roots:
 		root.free()
 	_roots.clear()

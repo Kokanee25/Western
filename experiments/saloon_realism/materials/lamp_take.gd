@@ -27,6 +27,8 @@ func _apply_revision() -> void:
 			var glass := chimney.material_override as ShaderMaterial
 			var glow: Variant=glass.get_shader_parameter("glow")
 			revision.install(model,kind,glow!=null and float(glow)>0.5)
+	if "--handled" in OS.get_cmdline_user_args():
+		revision.set_handled(true)
 	if int(revision.counts.get(&"oil_lamp",0))<2:
 		faults.append("Missing counter lamps")
 	faults.append_array(revision.faults)
@@ -55,6 +57,7 @@ func _capture_series(key: String, h: float, view: Array) -> void:
 		surface._metal(mesh)
 	var row := {"lighting":label,"light_edits":edits,"states":{},"restored":false,
 			"placed":tray.get_meta("placed"),"pieces":tray.get_meta("pieces")}
+	row["handled"]="--handled" in OS.get_cmdline_user_args()
 	report.views[key]=row
 	var dressed := _signature()
 	for state in ["dressed","lamps","reset"]:

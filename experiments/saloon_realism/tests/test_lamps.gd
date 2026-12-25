@@ -103,9 +103,15 @@ func _save(step: String) -> void:
 
 func _sequence(label: String) -> void:
 	var pose := cam.global_transform
+	var originals := {}
+	for obj: Node3D in models.values():
+		for item: MeshInstance3D in obj.find_children("*","MeshInstance3D",true,false):
+			originals[item]=[item.material_override,item.visible]
 	for step in ["before","lit","reset","off"]:
 		if step=="reset":
 			study.restore()
+			for item in originals:
+				assert([item.material_override,item.visible]==originals[item])
 		if step=="lit" or step=="off":
 			for light: OmniLight3D in lights:
 				light.visible=step=="lit"
@@ -127,6 +133,14 @@ func _sequence(label: String) -> void:
 				assert(repl.find_children("*","Light3D",true,false).is_empty())
 			if "--handled" in OS.get_cmdline_user_args():
 				study.set_handled(true)
+				for item in originals:
+					assert(item.material_override==originals[item][0])
+				if kit:
+					for obj: Node3D in models.values():
+						assert(not obj.get_node("Font").visible)
+						var font: MeshInstance3D=obj.get_node("LampStudy05/WornFont")
+						assert(font.is_visible_in_tree() and font.material_override.shader==Study.PRESSED)
+					assert(models["hanging_lamp_shaded"].get_node("LampStudy05/WornShade").is_visible_in_tree())
 		for i in 16:
 			await process_frame
 		assert(cam.global_transform==pose and study.faults.is_empty())
@@ -144,4 +158,6 @@ func _sequence(label: String) -> void:
 	for obj: Node3D in models.values():
 		assert(obj.get_node("Chimney").visible and not obj.has_node("LampStudy05"))
 	assert(study.counts.is_empty())
+	for item in originals:
+		assert([item.material_override,item.visible]==originals[item])
 	print("LAMP PASS ",label)
