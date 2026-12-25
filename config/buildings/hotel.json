@@ -4729,18 +4729,18 @@
 				"shadows": true
 			},
 			{
-				"_doc": "#2163: on the bar wall by the desk, past the bar door's swing (it hung on the parlour wall at the wall clock's own place, 5 cm apart: the clock's face was the brightest thing in the room and read as the light, the blind critic). The desk, the register and the clerk's face are in its pool now; the settee and the clock are across the room in the dark.",
+				"_doc": "#2163: 1.3 m along the parlour wall from the wall clock, toward the arch (it hung at the clock's own place, 5 cm apart: the clock's face was the brightest thing in the room and read as the light, the blind critic). Tried on the bar wall by the desk: its light came through that wall into the bar (slits between the boards and a lit door leaf: the critic, round 2), so it stays on this wall, where the parlour's own lamp hangs behind it.",
 				"room": "lobby",
 				"kit": "reflector_lamp",
-				"wall": "g_bar",
+				"wall": "g_parlour",
 				"level": "ground",
-				"at": 6.2,
+				"at": 7.7,
 				"height": 1.7,
 				"lit": [
 					16,
 					24
 				],
-				"side": "-",
+				"side": "+",
 				"energy": 1.4,
 				"reach": 8.0,
 				"shadows": true
@@ -4924,7 +4924,7 @@
 				"reach": 7.0
 			},
 			{
-				"_doc": "#2163: reaching 8 m, was 5: the lamp's light stopped short of the gallery doors 4 m away (88% of that view within five levels of black). It casts shadows, so a longer reach lights no room through a wall.",
+				"_doc": "#2163: `reach` 8, was 5: its light goes 6 m, was 3.75 (the building's lamps reach 0.75 of this, `light.lamps.reach`), and stopped short of the gallery doors 4 m away (88% of that view within five levels of black).",
 				"room": "suite_parlour",
 				"kit": "reflector_lamp",
 				"wall": "u_front",

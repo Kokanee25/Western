@@ -68,3 +68,67 @@ grey-blue lit rectangle in the floor behind the bar's counter (both); a faint ha
 back door (both); slits of lamplight through a board partition and a door (both); the glow spots on the
 stair at night (both); thin black dashes on the upper hall's lit ceiling (worse in the software frame); and
 the lamp-shaped shadows above.
+
+### What was done about it (after round 1)
+
+- **The lamps that cast shadows keep the kit's flame** (the bar's, the lobby's, the dining room's, the
+  suite's, the cellar's three): 20 cm out, their light stood in front of their own chimney and hung the
+  lamp's silhouette on the wall. The 24 that cast none stay 20 cm out (chosen in the parlour and the stair
+  hall, a tie in the upper hall).
+- **The lobby's lamp off the wall clock**: it hung at the clock's own place on the parlour wall, 5 cm apart.
+- **The suite's lamp reaches 6 m**, was 3.75 (its `reach` 8, was 5; the building's lamps reach 0.75 of
+  theirs): its light stopped short of the gallery doors.
+- **The glow on the bar door's leaf** was already gone in the new frames (the cellar's lamp through the
+  lobby's floor: the cellar's lamps cast shadows now).
+- Left: the night's cool light (below), the stair at noon, the window light's curved edge on a side wall
+  (RoomLight's spot's rim, in every daylight building), the street's full day through the dining room's
+  windows at half past six (the street's step), the glow spots on the stair at night, and the sky through
+  the stair hall's joist ends (the building's, gameplay's).
+
+## Round 2 (2026-12-25): FAIL at night, and a trial of the night's window light
+
+Ten night views, as two questions the critic wasn't told apart:
+
+- **Views 01 to 06, the lamps:** the GPU's frames as the building stood against software frames of the
+  pass, the lobby's lamp then on the bar wall by the desk. The new render was A in 01, 02, 03 and 06.
+- **Views 07 to 10, the night's window light** (the lobby twice, the bar twice): the pass against the same
+  with every window's and door's night light at four times (`room.opening_night_gain` 5.6 for the look's
+  1.4), like for like in one run. **A trial for Sean's sheet; not merged.** The stronger one was B in 07, 08
+  and 10, A in 09.
+
+It chose:
+
+- **the new lamps** in the lobby from its corner (01, leaning: "A shows its lamp ... a gold pool on the
+  boards and ceiling, the floor and left partition stay dark, the stair hall glows beyond", where the old
+  has "a glow beside the wall box at the right edge with no lamp to be seen") and the suite toward its
+  doors (06, sure: the old "is murk ... too dark for a room with a lit lamp at your back");
+- **the building as it was** in the lobby toward its doors (02, leaning: with the lamp behind the camera
+  the walls are "one even mid-gold with no lamp in the frame"; the old has "dark between the lights" and
+  "pays with a clock lit like a lantern"), **the bar from its back (03, sure)**: "the door leaf filling the
+  right third is an evenly lit slab of red-orange wood, the biggest lit area in the frame, with no lamp on
+  that side", the bar from its counter (04, "almost the same") and the suite from its doors (05, leaning:
+  the new "lifts the left and right walls to a more even brown and has a stray glow at the foot of the
+  wall under the lamp"; the old's "black bell-shaped shadow under the lamp" is heavier);
+- **the stronger night windows in all four** (07 and 08 leaning, 09 and 10 sure): "a pale patch on the
+  floor under the two street windows, tied to them, and the counter front shows"; "B's dark holds its
+  shapes ... in A the left half is one black mass".
+
+**Verdict: FAIL.** "The night rule is not met in any of the twenty frames." The warm half (lamplight leads)
+is met in all; the cool half is missing outright in sixteen, and the four frames at four times "carry the
+start of it": a patch on the floor toward the street "cooler than the lamplight ... but still a grey-mauve
+brown, not the soft green-blue of the two Remington nights; soft-edged with no window shape, no shaft and
+no cool edge on anything". The windows themselves are "brown-olive black panes"; "under 0.2% of any frame
+is neutral or cooler". The change it says would do most: "real soft green-blue-grey moonlight in through
+the street windows and doors, visible at normal exposure as a window-shaped patch on floor and sill".
+
+### What was done about it (after round 2; not judged again: two rounds, the rest is Sean's)
+
+- **The lobby's lamp is back on the parlour wall, 1.3 m from the clock toward the arch.** On the bar wall
+  its light showed in the bar behind that wall: the evenly lit door leaf of view 03, and thin bright slits
+  between the wall's boards (a board partition, 2 cm gaps). The slits are true; why a lamp that casts
+  shadows lit a whole leaf behind its own wall isn't traced (which objects cast into which lamp is
+  #2220's ground). On the parlour wall the parlour's own lamp hangs behind it. Software, half past eight:
+  the bar door's leaf and the clock are no longer lit like lanterns, and no glow is left on the leaf.
+- **The suite's reach stays** (06 sure for it, 05 leaning against).
+- **The night's cool light is Sean's** (#2250): the frames at four times are on his sheet. Four times is
+  not enough by the critic's reading, and the colour is the look's (`day.moon_window_colour`).
