@@ -5358,7 +5358,14 @@
 			0.6,
 			0.57
 		],
-		"window_day": 14.0,
+		"_doc_window_day": "#2163 (the hotel's pass): 8, was 14, and its windows' share of the fill 7 (`bounce.fill.window_gain`, the default 3.33). A room seen from its window was a pale flat wall (medians 34 to 41 of 100 at four in the afternoon, the plan's aim 12 to 26): the windows' own light on the paper was most of it. Less of that and more of what the room throws back keeps the paper's colour and the fall-off across the room: the same views 26 to 31, and the view back at the windows 11.7 (was 15.3).",
+		"window_day": 8.0,
+		"bounce": {
+			"rooms": false,
+			"fill": {
+				"window_gain": 7.0
+			}
+		},
 		"day_fill": 0.32,
 		"lamps": {
 			"falloff": 2.0,
