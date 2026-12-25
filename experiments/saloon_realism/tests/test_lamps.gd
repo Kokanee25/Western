@@ -125,6 +125,8 @@ func _sequence(label: String) -> void:
 					assert(absf(rim.size.x-(0.118 if wall else 0.152))<0.001)
 				assert(repl.find_children("*","CollisionObject3D",true,false).is_empty())
 				assert(repl.find_children("*","Light3D",true,false).is_empty())
+			if "--handled" in OS.get_cmdline_user_args():
+				study.set_handled(true)
 		for i in 16:
 			await process_frame
 		assert(cam.global_transform==pose and study.faults.is_empty())
