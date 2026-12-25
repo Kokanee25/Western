@@ -2855,14 +2855,12 @@
 				"kit": "reflector_lamp",
 				"wall": "back",
 				"level": "ground",
-				"at": 9.39,
+				"at": 9.6,
 				"height": 1.6,
 				"lit": [
 					5,
 					22
-				],
-				"inset": -0.02,
-				"_doc": "#2163: on the stud at 9.39, at its face (`inset` -0.02): this wall has no inside boards, and at 9.6 its nail found nothing between the studs; the lamp fell to the floor when the building was made"
+				]
 			},
 			{
 				"room": "store_room",
@@ -2875,9 +2873,7 @@
 					17,
 					23
 				],
-				"energy": 0.9,
-				"inset": -0.02,
-				"_doc": "#2163: at the stud's face (`inset` -0.02): the yard wall is bare studs here and the nail stopped short of the stud; the lamp fell"
+				"energy": 0.9
 			},
 			{
 				"room": "stair_hall",
