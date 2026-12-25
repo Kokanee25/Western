@@ -22,6 +22,10 @@
   events in order (burnt away, caught, a pane cracked, done with, newly hot). `fire_near` asks the
   core (`burning_near`: each burning member's box, a standing one's from when it was placed,
   rubble's from the grid's last rebuild, ≤ 2 s); `burning_now()` is the smoke fields' list.
+  **A cold fire lets go** (#2209, `_go_cold`): once nothing is hot, wet, smouldering or spilt, each
+  member's char, burn time and wet are written back to it, its slot goes, and the core and the grid
+  are dropped: a member the fire only met can rest as a row again (`MemberRows.can_sleep` refuses one
+  with a slot), and the next fire places what it meets afresh.
   **What it costs** (more-cores step 5, `experiments/blast_freeze/results/2026-10-27_step5/`):
   the grid (2 m cells, for neighbours, spills,
   scorching) is kept up by what changed: a structure's members are only added at its end

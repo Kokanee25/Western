@@ -255,3 +255,28 @@ vertices at a point and 410 of the shadow's, the other 6,518 where they were.
 This piece holds no memory and gives none back: the numbers moved with main (25 to 40 MB since the
 second piece's). The town is 294 MB over 4,096; the guards stay where they were
 (`town_peak_held_mb` 4,420).
+
+## Part 2, fifth piece (#2209): one damage signal a structure, and a cold fire lets go
+
+Two things kept a member a node that `MemberRows.can_sleep` would otherwise let rest.
+
+- **A listener on each member.** Kit props connected to every member's `damaged` (2 a member:
+  `KitProp._check_split`, `PropContents._on_damaged`), and a member something is connected to can't
+  rest. Now a structure sends one signal, `Structure.member_hurt(m)`, from `member_damaged`, and both
+  listen to that. (It carries the member, which is what both read; its id is `m.member_id`.) Kit
+  members still stay nodes for their `kit` meta: that is the furniture's piece.
+- **A fire slot.** Every member the fire's grid placed got a slot in the core and kept it for good,
+  so after one fire anywhere no member it had walked could rest again. Once nothing is hot, wet,
+  smouldering or spilt, the fire now writes each member's char, burn time and wet back to it, takes
+  its slot away and drops its core and grid (`FireSystem._go_cold`). The test lights a saloon,
+  puts it out with water and waits for it to dry: of the 7,025 members the fire met, 6,331 rest as
+  rows again, and what charred stays a node with its char.
+
+| Measured in turn | Fourth piece | Now |
+|---|---|---|
+| Today's valley, warmed peak | 3,800 MB | 3,794 MB (own count 3,257) |
+| Today's valley, no TownMemory | 3,901 MB | 3,900 MB (own count 3,323) |
+| Planned town (16 stand-ins), warmed peak | 4,390 MB | 4,383 MB (own count 3,782) |
+
+Six or seven MB: the connections were small, and the members they were on stay nodes for the
+furniture's other reason. The town is 287 MB over 4,096; the guards stay where they were.

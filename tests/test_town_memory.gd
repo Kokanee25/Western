@@ -536,6 +536,79 @@ func test_a_board_out_of_a_resting_merged_batch_collapses_where_it_is() -> void:
 	b.free()
 
 
+## (#2209) Light a saloon and put it out: once nothing is hot, wet or burning the fire lets go of every
+## member it met, and the ones it never charred rest as rows again. (Its grid gives a slot to
+## everything it places, and a member with a slot can't be a row: after the first fire none ever was.)
+func test_a_saloon_lit_and_put_out_rests_again() -> void:
+	var b := _building("saloon_b", "saloon_b_lit")
+	b.position = Vector3(40, 0, 0)
+	var fire := FireSystem.new()
+	_world.add_child(fire)
+	await physics_frames(3)
+	await b.warm_analysis()
+	await physics_frames(2)
+	var board: StructureMember = null
+	for m in b.get_members():
+		if m.kind == &"board" and fire.flammable(m) and m.size.x > 1.0:
+			board = m
+			break
+	if not check(board != null, "a board of its wall to light"):
+		b.free()
+		return
+	fire.ignite(board)
+	for i in 24:
+		fire.step(0.25)
+	var met := {}  # id -> true: everything the fire gave a slot
+	for m: StructureMember in b.members.values():
+		if m.fire_slot >= 0:
+			met[m.member_id] = true
+	check(not fire.burning_members().is_empty(), "it burns (%d members alight)" % fire.burning_members().size())
+	check(met.size() > 100, "and the fire has met the building (%d members with a slot)" % met.size())
+	# Water on whatever burns till nothing does, then time for it to dry and cool.
+	for round in 40:
+		var alight := fire.burning_members()
+		if alight.is_empty():
+			break
+		for m in alight:
+			fire.douse(m.global_position, 0.8, 80.0)
+		fire.step(0.25)
+	check(fire.burning_members().is_empty(), "it's put out")
+	var steps := 0
+	while not fire.active.is_empty() and steps < 20000:
+		fire.step(0.5)
+		steps += 1
+	check(fire.active.is_empty(), "and dries and cools (%d half seconds)" % steps)
+	await physics_frames(30)  # (its loads looked at again, what was charred settled)
+	await wait_until(func() -> bool: return b._letting_go == 0, 900)
+	var held := 0
+	var charred := 0
+	for m: StructureMember in b.members.values():
+		held += 1 if m.fire_slot >= 0 else 0
+		charred += 1 if m.char_depth != 0.0 or m.consumed else 0
+	check_eq(held, 0, "the fire, cold, holds no member")
+	check(charred >= 1, "what burnt is charred still (%d)" % charred)
+	_rest(b)
+	var stuck := 0
+	var rows := 0
+	var why := {}
+	for id: StringName in met:
+		var m: StructureMember = b.members.get(id)
+		if m == null:
+			rows += 1 if b.sleep.rows.asleep[b.sleep.rows.row_of[id]] == 1 else 0
+			continue
+		if m.char_depth != 0.0 or m.burn_time != 0.0 or m.broken or m.consumed:
+			continue
+		var w := MemberRows.why_not(m)
+		if w in ["fire", "wet", "not at 20 degrees"]:
+			stuck += 1
+			why[w] = int(why.get(w, 0)) + 1
+	print("  of the %d members the fire met: %d rest as rows again, %d charred or burnt stay nodes" % [met.size(), rows, charred])
+	check_eq(stuck, 0, "none it only met is kept a node by the fire (%s)" % [why])
+	check(rows > met.size() / 2, "and most of them are rows again (%d of %d)" % [rows, met.size()])
+	await wait_until(func() -> bool: return b._letting_go == 0, 900)
+	b.free()
+
+
 # What a save keeps of it, but for where its rubble lies (a piece still rocking lies a hair differently
 # load to load, whole or resting): which members each piece is of.
 static func _saved(st: Structure) -> Dictionary:

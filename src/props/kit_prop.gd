@@ -157,8 +157,11 @@ func build() -> void:
 			# off to one end; StructureMember.apply_voxel_mesh puts them back when it's carved).
 			layer.transform = mi.transform.affine_inverse()
 			mi.add_child(layer)
-		m.damaged.connect(_check_split.bind(m))
 		m.set_meta(&"closed", m.transform)
+	# One connection for the prop, not one a member (gameplay's, #2209: a member something listens to
+	# can never rest as a row).
+	if not member_hurt.is_connected(_check_split):
+		member_hurt.connect(_check_split)
 	_hinge_angle.clear()
 	var seat: Dictionary = definition.get("seat", {})
 	_seat_member = members.get(StringName("%s/%s" % [structure_id, seat.get("member", "")]))
