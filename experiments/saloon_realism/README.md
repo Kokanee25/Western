@@ -1,6 +1,8 @@
 # The New Occidental · Realism 03–06
 
-**[Material and furnishing trials](REALISM-03-06.md) · Local tests passed.** The card table and service counter each returned to the exact starting image. [Eleven local frame measurements](materials/bench.json) · [Reproduce the comparison](REALISM-03-06.md#reproduce-the-local-comparison). The populated saloon comparison is pending.
+**[Realism 06 · Waiting for Sean](REALISM-03-06.md)** · [Ten matched cameras](REALISM-03-06.md#matched-valley-views) · [All 60 Godot stills](https://github.com/Kokanee25/Western/tree/fbe00bae60955e57aea055a65525632111bd1316/saloon-realism-01-t1/realism36) · [Checks and limits](REALISM-03-06.md#checks-and-limits)
+
+Start at the card table at 16:00. Compare the [original](https://github.com/Kokanee25/Western/blob/fbe00bae60955e57aea055a65525632111bd1316/saloon-realism-01-t1/realism36/base/near_table_16h.jpg), [new materials](https://github.com/Kokanee25/Western/blob/fbe00bae60955e57aea055a65525632111bd1316/saloon-realism-01-t1/realism36/furniture/near_table_16h.jpg) and [dealt game](https://github.com/Kokanee25/Western/blob/fbe00bae60955e57aea055a65525632111bd1316/saloon-realism-01-t1/realism36/dressed/near_table_16h.jpg). Then compare the 21:30 service counter [before](https://github.com/Kokanee25/Western/blob/fbe00bae60955e57aea055a65525632111bd1316/saloon-realism-01-t1/realism36/base/service_21.5h.jpg) and [after](https://github.com/Kokanee25/Western/blob/fbe00bae60955e57aea055a65525632111bd1316/saloon-realism-01-t1/realism36/dressed/service_21.5h.jpg). The local viewer is `build/realism36-review/index.html`.
 
 ## Approved Realism 02 lighting
 

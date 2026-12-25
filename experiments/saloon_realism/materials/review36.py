@@ -6,13 +6,36 @@ import re
 import subprocess
 import sys
 
-from PIL import Image, ImageStat
+from PIL import Image, ImageChops, ImageStat
 
 import compare
 from measure36 import EXTRA, STATES, lab, read, require
 
 sys.path.insert(0, str(lab.HERE / "lighting"))
 from review import job_summary
+
+
+def detail_checks(folder):
+    """Screen-space checks in the published 960 × 540 JPEGs, separate from the PNG metrics."""
+    result = {}
+    for name, key, box, before, after in (
+        ("table_day", "near_table_16h", (182, 149, 810, 512), "timber", "furniture"),
+        ("table_night", "near_table_21.5h", (182, 149, 810, 512), "timber", "furniture"),
+        ("chimney", "service_21.5h", (820, 160, 918, 363), "furniture", "fittings"),
+        ("counter", "service_21.5h", (414, 320, 755, 453), "base", "timber"),
+        ("book", "service_21.5h", (328, 289, 583, 437), "fittings", "dressed"),
+        ("floor", "bar_room_from_door_12h", (226, 426, 512, 540), "base", "timber"),
+    ):
+        pieces = {}
+        for stage in {before, after, "base", "reset"}:
+            with Image.open(folder / stage / (key + ".jpg")) as img:
+                pieces[stage] = img.convert("RGB").crop(box)
+        def delta(a, b):
+            diff = ImageChops.difference(pieces[a], pieces[b])
+            return round(sum(ImageStat.Stat(diff).mean) / 3, 2)
+        result[name] = dict(key=key, box=box, before=before, after=after,
+                            step=delta(after, before), reset=delta("base", "reset"))
+    return result
 
 
 def summarize(folder, gpu):
@@ -56,7 +79,8 @@ def summarize(folder, gpu):
         views[key] = dict(lighting=light, restored=True, surfaces={g: row["surfaces"][g] for g in groups},
                           png=measured, jpeg_luma=jpeg,
                           steps_at_or_below_reset=[s for s in STATES[1:-1] if measured[s]["step"] <= restore])
-    return dict(engine=report["engine"], matched_t1=True, members=7025, views=views)
+    return dict(engine=report["engine"], matched_t1=True, members=7025, views=views,
+                jpeg_detail_checks=detail_checks(folder))
 
 
 def review(root, run, request, dest):

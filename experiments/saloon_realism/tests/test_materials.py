@@ -120,6 +120,8 @@ class TestMaterials(unittest.TestCase):
             report = review36.summarize(root, "test")
             self.assertNotIn("PRIVATE", json.dumps(report))
             self.assertEqual(len(report["views"][lab.HERO]["steps_at_or_below_reset"]), 4)
+            self.assertEqual(len(report["jpeg_detail_checks"]), 6)
+            self.assertEqual(report["jpeg_detail_checks"]["table_day"]["step"], 0)
             with self.assertRaisesRegex(ValueError, "Renderer"):
                 review36.summarize(root, "wrong GPU")
             extra = root / "raw.png"

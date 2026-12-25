@@ -2,7 +2,9 @@
 
 Start on `Kokanee25/Western` branch `experiment/saloon-realism-01`. Read [the review](README.md) and [camera list](VIEWS.md). Sean wants to judge Godot's potential before considering an engine change.
 
-**Realism 03–06 · Open.** Sean approved the [run 557 lighting recommendations](REALISM-02.md) and this round of paid comparison stills and measurements. Check [run 560](https://github.com/Kokanee25/Western/actions/runs/51715324312) and [the review record](REALISM-03-06.md) before doing anything with the launcher. The local test viewer is `build/bench36/index.html`. High is recommended. Stop at 06 for review. Preserve main, shared assets, the $0.30 ceiling and workflows. Runs 548 and 557 are frozen.
+**Realism 06 · Waiting for Sean.** [Run 560](https://github.com/Kokanee25/Western/actions/runs/51715324312) succeeded. [Read the review](REALISM-03-06.md) and open `build/realism36-review/index.html` locally. The approved 60 public stills and measurements are pinned on gpu-renders. All ten sequences passed structural and light restoration. Pixel variation, character contact, live behaviour and exit warnings remain open. The pod was confirmed gone. The shared ledger write failed and $0.0396 is an estimate. Do not retry the completed render. Preserve main, shared assets, the $0.30 ceiling and workflows. Runs 548, 557 and 560 are frozen.
+
+Sean approved lighting and the paid 03–06 comparison. Wait for explicit approval of the 06 result before starting 07–09. Recommend GPT-6.3 Astra XHigh for the next block to judge the interaction of atmospheric light, people and grading in motion. No new paid render or publication is queued.
 
 Keep unchanged daylight, Wick at 17:36 and Balanced at 21:30 on both sides of each comparison. These are paused lab references. The live update path, small differences within control variation, earlier noon anomaly and exit warnings remain open.
 
