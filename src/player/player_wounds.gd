@@ -278,8 +278,29 @@ func _on_spoke(speaker: Node, text: String) -> void:
 		# kept up over the fight's barks (#1953: "I quit! Don't shoot!" went under three shouts and he
 		# was shot after it).
 		_talk_keep_s = Speech.passing_keep_s if Speech.passing else INF
-		_show("%s: \"%s\"" % [who, text], FaceSpeech.read_seconds(text), false, pin_next_talk or _gives_up(speaker), true)  # (#1845)
+		var line := "%s: \"%s\"" % [who, text]
+		if Speech.passing and Speech.passing_key != "":
+			_to_hear[line] = [speaker, Speech.passing_key]
+		_show(line, FaceSpeech.read_seconds(text), false, pin_next_talk or _gives_up(speaker), true)  # (#1845)
 		_talk_keep_s = INF
+		_hear_shown()
+
+
+## Lines said to be heard once they're on the screen: the row's text -> [who, the line's key] (#2248).
+var _to_hear := {}
+
+
+## What's come up on the screen has been heard (Events.heard); what waited and was dropped never was.
+func _hear_shown() -> void:
+	for line: String in _to_hear.keys():
+		var up := func(l: Array) -> bool: return String(l[0]) == line
+		if _lines.any(up):
+			var h: Array = _to_hear[line]
+			_to_hear.erase(line)
+			if is_instance_valid(h[0]):
+				Events.heard.emit(h[0], h[1])
+		elif not _waiting.any(up):
+			_to_hear.erase(line)
 
 
 ## How far the town's talk is read, and its shouts (m); what a wall between leaves of it (#2230: the card table's
@@ -352,6 +373,8 @@ func _on_overheard(speaker: Node, text: String, info: Dictionary) -> void:
 	_heard_up = 0.0
 	_heard_floor = floor_s(shown)
 	last_heard = [String(speaker.get("person_id")) if speaker.get("person_id") != null else "", shown, c]
+	if c >= full and String(info.get("line", "")) != "":
+		Events.heard.emit(speaker, String(info.line))
 
 
 ## Show a line; `hold` keeps people's talk off the screen while it shows; `pin` (a story's prompt,
@@ -564,6 +587,8 @@ func _lines_step(delta: float) -> void:
 		_draw_lines()
 	else:
 		_message_time = maxf(_message_time - delta, 0.0)
+	if not _to_hear.is_empty():
+		_hear_shown()
 
 
 ## Ballistics reached the player's capsule. Traces the rest of the path through the body inside.

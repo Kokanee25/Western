@@ -46,6 +46,9 @@ signal spoke(speaker: Node, text: String)
 ## `delivery` how it's said (angry, laughing, sly, low...: for the gestures), `exchange` and `line`
 ## (the town script's ids), `place`. His mouth moves as for `spoke`; the subtitle fades by `clarity`.
 signal overheard(speaker: Node, text: String, info: Dictionary)
+## Harlan heard a line (#2248): `key` (a town script line's id) by `speaker`, its words whole on his screen. Not one
+## said out of earshot, with words lost in it, or that found no room there. Overheard keeps them (Speech's `heard`).
+signal heard(speaker: Node, key: String)
 ## Someone's too close to a fire: `amount` is how badly it burnt them this moment.
 signal scorched(person: Node, amount: float)
 ## A charge went off: where, and how big (kg TNT as it hits: one on the ground counts 1.8 times its
