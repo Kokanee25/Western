@@ -407,6 +407,9 @@ static func _why_not(speaker: Node, tier: int, key: String, opts: Dictionary) ->
 	# A scene's man says the scene's lines.
 	if tier <= Tier.HAPPENING and in_scene(speaker) and not _starts(key, "cast_keeps"):
 		return "cast"
+	# A man in a cell (TownTomorrow) has the cell's lines and his cries, not the bar's (#2256: "My spot's still mine.").
+	if tier <= Tier.PLAYER and speaker.has_meta(&"in_cell") and not _starts(key, "in_cell"):
+		return "in_cell"
 	# One thing at a time.
 	var v: Variant = _voice.get(speaker.get_instance_id())
 	if v != null and now() < float(v[0]):

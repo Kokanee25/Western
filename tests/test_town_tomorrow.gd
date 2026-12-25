@@ -182,6 +182,7 @@ func test_each_way_it_can_end() -> void:
 			"backs_off", "mouths_goes", "escalates":
 				_answers(how)
 				hp.trouble.word(t.harlan, "easy")
+				check(_said("happen.word.").is_empty() and _said("tomorrow.back.swings" if how == "escalates" else "tomorrow.back.word." + how).size() == 1, "%s: in his own words about it: %s" % [how, t.folk.heard.slice(-2)])
 				want = {"backs_off": "settled", "mouths_goes": "went", "escalates": "fight"}[how]
 			"gun":
 				Events.deed.emit(t.harlan, &"draw", null, Vector3.ZERO)

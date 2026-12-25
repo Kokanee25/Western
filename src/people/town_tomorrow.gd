@@ -31,6 +31,7 @@ var plate := false
 ## The landlady at her door: {t, said}, {} when she isn't called.
 var door := {}
 ## Just struck by Harlan: man -> when (folk._ran).
+var _done_at := {}  # (pid -> when he was done with Harlan, `come_over`)
 var _struck := {}
 var _look := 0.0
 
@@ -220,7 +221,20 @@ func start_back(pid: StringName) -> bool:
 ## Free to come over, in the room, at something he can leave.
 func _may_come(pid: StringName) -> bool:
 	return hp.may_cast(pid) and _can_leave(folk._person(pid), hp.doing(pid)) \
-			and TownNews._calm(folk.folk_man(pid).get_node_or_null(^"Brain") as CivilianBrain)
+			and TownNews._calm(folk.folk_man(pid).get_node_or_null(^"Brain") as CivilianBrain) \
+			and (folk.manners == null or not folk.manners.acts.any(func(x: MannersAct) -> bool: return x.man == folk.folk_man(pid)))
+
+
+## Is anybody over at Harlan about last night, or only just done.
+func having_it_out() -> bool:
+	return _done_at.values().any(func(t: float) -> bool: return t + _n(_back(), "done_s", 8.0) > folk._ran) \
+			or hp.running.any(func(h: Dictionary) -> bool: return h.kind == "comeback")
+
+
+## Is he, or his friend, over at Harlan about last night now, or only just done and still at his last words (he
+## wanted his place at the bar in the same breath: #2256's play log).
+func come_over(pid: StringName) -> bool:
+	return float(_done_at.get(pid, -INF)) + _n(_back(), "done_s", 8.0) > folk._ran or hp.running.any(func(h: Dictionary) -> bool: return h.kind == "comeback" and (h.a == pid or h.b == pid))
 
 
 ## Is Harlan there to be come up to: in the room, up and about, his hands not on the cards?
@@ -403,7 +417,7 @@ func _his_mind(h: Dictionary, harlan: Node3D, heat: float) -> void:
 	x.heat = heat
 	var ans := TownTrouble.answer_of(x, &"order", false, hp.rng.randf(), hp.trouble._wd().get("mind", {}))
 	if ans in ["escalates", "mouths_stays"]:
-		hp._say(h.lead, "happen.word.escalates.swing", &"", {}, true)
+		hp._say(h.lead, "tomorrow.back.swings", &"", {}, true)
 		_fight(h, harlan, h.lead)
 	else:
 		end_back(h, "let_drop", harlan)
@@ -430,6 +444,11 @@ func end_back(h: Dictionary, how: String, harlan: Node3D, by := "") -> void:
 	hp.running.erase(h)
 	var pair := _pair(h)
 	hp.trouble._release(pair)
+	for pid: StringName in pair:
+		_done_at[pid] = folk._ran
+	var pl := hp._harlan_now() as Player
+	if pl != null and pl.wounds != null and String(h.get("keys", "")) != "":
+		pl.wounds.unsay(String(h.keys))  # (answered: how to answer comes down)
 	var e: Dictionary = laid.get(String(h.a), {})
 	if not e.is_empty():
 		e.done = true
@@ -567,6 +586,7 @@ func _stand_in(k: String, pid: StringName) -> void:
 	m.global_position = at
 	m.face(look)
 	m.set_meta(&"kept", true)  # (cast in nothing, and G there lets him go)
+	m.set_meta(&"in_cell", true)  # (Speech: only what's said from a cell, speech.json `in_cell`)
 	folk.state[pid] = &"called"
 	cells[k] = {"pid": pid, "slot": slot, "let_go": false}
 	hp.log.append(["in_cell", String(pid), slot])
@@ -579,6 +599,7 @@ func _back_on_book(k: String) -> void:
 	if m == null:
 		return
 	m.remove_meta(&"kept")
+	m.remove_meta(&"in_cell")
 	folk.state[pid] = &"in"
 	folk._going_to[pid] = [&"jail", &"sit"]
 	folk._gone(pid)
@@ -592,6 +613,7 @@ func _out(k: String, p: Node3D) -> void:
 	if m == null:
 		return
 	m.remove_meta(&"kept")
+	m.remove_meta(&"in_cell")
 	if not m.physiology.alive:
 		return
 	m.global_position = folk.law.jail_door()
@@ -599,7 +621,7 @@ func _out(k: String, p: Node3D) -> void:
 	hp.log.append(["out_of_cell", String(c.pid), bool(c.get("fed", false))])
 	if bool(c.let_go):
 		return  # (he's said his word to that, TownHappenings.on_law)
-	if p != null and _flat(p.global_position, m.global_position) <= _n(_cell(), "out_m", 12.0) and (c.has("fed") or c.has("called")):
+	if p != null and _flat(p.global_position, m.global_position) <= _n(_cell(), "out_m", 12.0) and _can_hear(p as Player, m) and (c.has("fed") or c.has("called")):
 		hp._say(c.pid, "tomorrow.cell.out.fed" if c.has("fed") else "tomorrow.cell.out.unfed", &"", {}, true, p)
 
 
@@ -621,7 +643,8 @@ func _calls(k: String, p: Node3D) -> void:
 	if int(e.get("fed", -1)) == today:
 		c["fed"] = true
 	var m := folk.folk_man(c.pid)
-	if c.has("called") or m == null or not m.physiology.is_conscious() or not hp.trouble._deputy_by(p, m.global_position, _n(_cell(), "call_m", 8.0)):
+	if c.has("called") or m == null or not m.physiology.is_conscious() or not hp.trouble._deputy_by(p, m.global_position, _n(_cell(), "call_m", 8.0)) \
+			or not _can_hear(p as Player, m):
 		return
 	if hp._say(c.pid, "tomorrow.cell.calls." + _why(e), &"", {}, true, p) == "":
 		return
@@ -632,6 +655,17 @@ func _calls(k: String, p: Node3D) -> void:
 	var pl := p as Player
 	if pl != null and pl.wounds != null and not plate:
 		pl.wounds.say(String(_cell().keys), Cues.read_s(String(_cell().keys)), false, true)
+
+
+## Would Harlan hear him, and read it: awake, nothing held on the screen, no wall between (he slept in the jail's own
+## bed, the man called at six through the wall, and only the hint came up: #2256's play log).
+static func _can_hear(p: Player, m: HumanBody) -> bool:
+	if p == null or p.wounds == null:
+		return true
+	if (p.sleep != null and p.sleep.sleeping) or not p.input_enabled or p.wounds.held_s() > 0.0:
+		return false
+	var ear := p.camera.global_position if p.camera != null else p.global_position + Vector3.UP * 1.6
+	return not Overheard.walled(p, ear, m.global_position + Vector3.UP * 1.6)
 
 
 static func _why(e: Dictionary) -> String:
@@ -696,9 +730,11 @@ func _to_door(p: Node3D) -> void:
 		return
 	b.chores = []
 	b.chore = null
-	var to := m.global_position - p.global_position
+	# To her own threshold, not to where he stood when she set out (he walks on, and she was on his toes).
+	var at := folk.places.at(StringName(String(_cell().get("hotel", "hotel"))))
+	var to := m.global_position - at
 	to.y = 0.0
-	b.go_to(p.global_position + to.normalized() * _n(_cell(), "door_stop_m", 1.6), p.global_position + Vector3.UP * 1.5)
+	b.go_to(at + to.normalized() * _n(_cell(), "door_stop_m", 1.6), p.global_position + Vector3.UP * 1.5)
 	door = {"t": 0.0, "said": false}
 	hp.log.append(["at_door", String(_cook())])
 

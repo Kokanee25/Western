@@ -700,7 +700,8 @@ func _dispute_say(h: Dictionary) -> void:
 
 ## The lines a man climbs down with: said after what he'd just threatened, never over it (#2230: "I'll put you
 ## through that bar." and "Fine. Another time." from one man in one instant). And when each man's mouth is free.
-const CLIMB_DOWNS := ["happen.settled", "happen.cowed", "happen.pester.off", "happen.stay.man.goes"]
+const CLIMB_DOWNS := ["happen.settled", "happen.cowed", "happen.pester.off", "happen.stay.man.goes",
+		"tomorrow.back.made_up", "tomorrow.back.walked", "tomorrow.back.let_drop"]
 const CLIMB_BEAT_S := 0.6
 var _mouth := {}
 
@@ -721,12 +722,15 @@ func _say(pid: StringName, id: String, other := &"", extra := {}, must := true, 
 				folk.town_day(), slots, must)
 	if text == "":
 		return ""
-	var o := {"tier": Speech.Tier.PLAYER if id.begins_with("happen.word.") or id.begins_with("reply.") else Speech.Tier.HAPPENING, "key": id}
+	var o := {"tier": Speech.Tier.PLAYER if id.begins_with("happen.word.") or id.begins_with("tomorrow.back.word.") or id.begins_with("reply.") else Speech.Tier.HAPPENING, "key": id}
 	# (Who it's said to: `other`, where the line is at him; the script's `needs.to` asks after him, #2070.)
 	var to: Node = at if at != null else (folk.folk_man(other) if other != &"" else null)  # (`at`: said to him, the deputy, about `other`)
 	if to != null:
 		o["to"] = to
-	var wait := maxf(Speech.left_s(m), float(_mouth.get(pid, 0.0)) - folk._ran) if id.get_slice(".by.", 0) in CLIMB_DOWNS else 0.0
+	if at is Player and id.begins_with("tomorrow."):
+		o["pin"] = true  # (said once, to his face, of what he did: not lost under the room's chat, #2256)
+	var wait := maxf(Speech.left_s(m), float(_mouth.get(pid, 0.0)) - folk._ran) \
+			if id.get_slice(".by.", 0) in CLIMB_DOWNS or id.begins_with("tomorrow.debt.") else 0.0  # (what he did last payday: said, not lost to her last word)
 	if wait > 0.0:
 		wait += CLIMB_BEAT_S
 		folk._later.append([folk._ran + wait, m, text, null, 0.0, o])

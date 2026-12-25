@@ -273,6 +273,19 @@
   left lie). Men walk on `errands` (state `called`), stood up out of their chairs first; `done` and `left_lie` are saved.
   A new one: its row in the data, its `match` in `say`, its answers in town.json's scene `reply`. Traps: whoever sends a
   man with `go_to` stands him up first (`FolkRoster._stand_up`), and goes to a sat man from behind his chair.
+  **Tomorrow remembers tonight** (#2256; `TownTomorrow` `src/people/town_tomorrow.gd`, `hp.tomorrow`, `config/tomorrow.json`;
+  `test_town_tomorrow.gd`, `test_town_tomorrow_valley.gd`): what Harlan did comes back in a later day's plan. **The man laid
+  out**: `laid` (`put_down`, from his deeds and `TryBrawl._put_down`; he puts Harlan down and it's `even`) puts a `comeback` in
+  `due` from the next evening till it's had out: he and a friend (`friends_of`; none in, one's sent for: phase `fetch`), what
+  he has to say, then `wait`: a nod makes it up, a word is answered (`tomorrow.back.word.*`), a gun cows, hands on or his own
+  mind is a fight (both of them), walking off is said. A frightened man's friend talks. Twice at most (`times`). **The debt**:
+  `debts` keeps the last thing he did about it (`debt_note`: word, gun, part, broke, stood_by); `debt_first` puts it at the
+  head of the next payday's pick, `debt_opens` gives the quarrel its true words, once. **The cell**: with the deputy near the
+  jail a townsman kept there stands in a cell (`_stand_in`, meta `kept` and `in_cell`; else he's on the book), calls once a
+  morning when he can be heard, T at the landlady gets a plate (she comes to the hotel's door), T at him gives it. `called`
+  and `fed` are kept in `TownLaw.kept`. `due` isn't saved, `laid` and `debts` are: a plan is made again from them after a
+  load. Traps: a man `in_cell` says only speech.json's `in_cell` keys; manners leave a man who's `come_over` alone; the badge
+  opens what the deputy holds (`Doors.may_unlock`), but the player's own ring is as it was.
   **Asked** (#2206, the long run: people start things with you). **A man who won't go** (`stay`, data `happen.stay`):
   the man at the counter and a man drunk in the room (`_stay_cast`: TownLaw's `drunk`); planned after the four and
   outside `max_a_day`, late (`hours.stay`). The barkeep tells him he's had his last; with the badge on and Harlan in

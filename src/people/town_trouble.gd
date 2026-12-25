@@ -802,6 +802,7 @@ func tell_keys(h: Dictionary, harlan: Node3D) -> void:
 	var said := String((((_wd().get("lines", {}) as Dictionary).get(options(p)[0], {})) as Dictionary).get("text", ""))
 	var text := String(keys.get(String(h.kind), keys.get("any", ""))).replace("{word}", said)
 	hp.log.append(["keys", String(h.kind), text])
+	h["keys"] = text
 	if text != "" and p.wounds != null:
 		p.wounds.say(text, Cues.read_s(text), false, true)
 
@@ -887,16 +888,19 @@ func word(p: Node3D, line: String, threat := false) -> Dictionary:
 	if pays and ans in ["backs_off", "mouths_goes"]:
 		out["paid"] = _pays(h, pid, p, ans == "mouths_goes")
 		return out
+	# (A man who's come over about last night isn't told to mind his business, nor tells Harlan to: his own words, #2256.)
+	var over: bool = h.kind == "comeback"
+	var said := "tomorrow.back.word." if over else "happen.word."
 	match ans:
 		"backs_off":
-			hp._say(pid, "happen.word.backs_off", &"", {}, true)
+			hp._say(pid, said + "backs_off", &"", {}, true, p if over else null)
 			_end(h, "settled", p, "quick")
 		"mouths_goes":
-			hp._say(pid, "happen.word.mouths_goes", &"", {}, true)
+			hp._say(pid, said + "mouths_goes", &"", {}, true, p if over else null)
 			h["went"] = String(pid)
 			_end(h, "went", p, "quick")
 		"mouths_stays":
-			hp._say(pid, "happen.word.mouths_stays", &"", {}, true)
+			hp._say(pid, said + "mouths_stays", &"", {}, true, p if over else null)
 			h.stayed = true
 			h.heat = maxf(float(h.heat) - _n(_wd(), "stay_cool", 0.25), 0.0)
 			if h.kind == "fight" and h.get("phase") == "square":
@@ -958,7 +962,7 @@ func escalate(h: Dictionary, pid: StringName, p: Node3D) -> String:
 	elif float(x.temper) >= _n(_wd(), "swing_temper", 0.75) or bool(x.drunk):
 		how = "swing"
 	h.escalated = how
-	hp._say(pid, "happen.word.escalates." + how, &"", {}, true)
+	hp._say(pid, "tomorrow.back.swings" if h.kind == "comeback" and how != "gun" else "happen.word.escalates." + how, &"", {}, true)
 	var m := folk.folk_man(pid)
 	if h.kind == "comeback" and how != "gun":  # (his friend's in it with him, #2256)
 		hp.tomorrow._fight(h, p, pid)

@@ -6,6 +6,8 @@ extends TestCase
 ## - a man jailed for the night is at his bars in the morning, calls for his breakfast, and has it off the hotel's
 ##   landlady by way of Harlan; the badge opens the jail's iron doors; let out, he's out at its door.
 
+const BED := Vector3(9.35, 0.4, 22.65)  # by the jail's own bed, where a sleep there wakes him
+
 var holder: Node
 var valley: ValleyWorld
 var said: Array = []
@@ -78,6 +80,10 @@ func _until(f: Callable, s: float) -> bool:
 	return bool(f.call())
 
 
+func _flat(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
 func _spoke(pid: StringName) -> Array:
 	return said.filter(func(e: Array) -> bool: return e[0] == String(pid)).map(func(e: Array) -> String: return e[1])
 
@@ -114,6 +120,9 @@ func test_he_comes_over_with_his_friend() -> void:
 	check(await _until(func() -> bool: return _on_screen("last night"), 2.0), "on the screen: %s" % [p.wounds._lines])
 	check(await _until(func() -> bool: return h.phase == "wait", 25.0) and _spoke(friend).size() >= 1, "his friend has his say too: %s" % [said])
 	check(await _until(func() -> bool: return _on_screen("Nod: you were in the wrong"), 3.0), "and how to answer him is up: %s" % [p.wounds._lines])
+	# In his place at the bar as he talks: that waits (played: he shoved at Harlan for it and floored his friend).
+	check(f.manners.broke("bar_spot", p, p.global_position, {"owner": "rancher", "late": false}).is_empty() \
+			and f.manners.broke("stare", p, p.global_position, {"owner": "rancher"}).is_empty(), "nor is he looked at too long, or stood in the way, meanwhile")
 	# A nod: down and up again, looking at him.
 	var y := f.folk_man(&"rancher").global_position + Vector3.UP * 1.6
 	for i in 4:
@@ -123,8 +132,10 @@ func test_he_comes_over_with_his_friend() -> void:
 			_look(y)
 			p._pitch = rad_to_deg(p.camera.rotation.x) - 14.0 * sin(PI * k / 12.0)
 			await physics_frames(1)
+	check(not _on_screen("Nod: you were in the wrong"), "how to answer him is down again")
 	check(hp.running.is_empty() and hp.history[-1].kind == "comeback" and hp.history[-1].end == "made_up", "a nod, and it's done: %s" % [hp.history.slice(-1)])
-	check(await _until(func() -> bool: return _spoke(&"rancher").size() >= 3, 6.0), "he says so: %s" % [said])
+	var last: Array = f.heard.filter(func(e: Array) -> bool: return e[1] == "tomorrow.back.made_up")
+	check(last.size() == 1 and await _until(func() -> bool: return _on_screen(String(last[0][2])), 8.0), "he says so, on the screen: %s, %s" % [last, said])
 	check(await _until(func() -> bool: return f.state.get(friend) != &"called" and f.state.get(&"rancher") != &"called", 3.0), "both back to their evening")
 	# And a payday's debt, stepped into the Saturday before: this Saturday's plan asks for that one.
 	hp.stand_aside("test")
@@ -169,6 +180,7 @@ func test_the_man_in_the_cell_has_his_breakfast() -> void:
 	check(await _until(func() -> bool: return not _spoke(man).is_empty(), 5.0), "he calls for his breakfast: %s" % [hp.log.slice(-4)])
 	check(await _until(func() -> bool: return _on_screen(_spoke(man)[0]), 2.0), "on the screen: %s" % [p.wounds._lines])
 	check(await _until(func() -> bool: return _on_screen("The hotel does a plate"), 8.0), "and where it's to be had: %s" % [p.wounds._lines])
+	check(not Speech.say(m, "My spot's still mine.", {"tier": Speech.Tier.PLAYER, "key": "manners.bar_spot.later"}), "no talk of his place at the bar from in there")
 	await physics_frames(120)
 	check(Vector2(m.global_position.x - in_cell.x, m.global_position.z - in_cell.z).length() < 1.4, "stood behind his bars (%s of %s)" % [m.global_position, in_cell])
 	check_eq(hp.replies.options(p), [], "nothing to give him yet")
@@ -177,7 +189,7 @@ func test_the_man_in_the_cell_has_his_breakfast() -> void:
 	var hotel := f.places.at(&"hotel")
 	var off := hotel - f.roster.inside_door(&"hotel")
 	off.y = 0.0
-	await _put(hotel + off.normalized() * 1.2 + Vector3.UP * 0.1)
+	await _put(hotel + off.normalized() * 0.1 + Vector3.UP * 0.1)
 	check(await _until(func() -> bool: return f.folk_man(&"landlady") != null, 4.0), "she comes to her door: %s" % [hp.log.slice(-3)])
 	var her := f.folk_man(&"landlady")
 	if her == null:
@@ -185,6 +197,9 @@ func test_the_man_in_the_cell_has_his_breakfast() -> void:
 	check(f.folk_man(man) == null and f.book.inside(&"jail").has(man), "(the miner on the book again, Harlan gone from by him)")
 	check(await _until(func() -> bool: _look(her.global_position + Vector3.UP * 1.3); return hp.replies.options(p) == ["reply.cell.ask"], 12.0), "T asks her for it: %s, %.1f m" % [hp.replies.options(p), her.global_position.distance_to(p.global_position)])
 	check(await _until(func() -> bool: return _on_screen("wants his breakfast"), 3.0), "T's words up: %s" % [p.wounds._lines])
+	await physics_frames(120)
+	var leaf := ds.door_of(&"hotel", hotel)
+	check(_flat(her.global_position, p.global_position) >= 0.9 and leaf.deg > 45.0, "she stands in her open door, not on his toes (%.2f m, the leaf %.0f deg)" % [_flat(her.global_position, p.global_position), leaf.deg])
 	p.wounds.word.tap()
 	check(p.wounds.word.said_line == "reply.cell.ask" and tm.plate, "said, and she's given it")
 	check(await _until(func() -> bool: return _spoke(&"landlady").any(func(x: String) -> bool: return x.contains("plate")), 6.0), "she says so: %s" % [_spoke(&"landlady")])
@@ -216,6 +231,12 @@ func test_a_night_in_the_cell_through_a_save() -> void:
 		f._gone(man)
 	f.law.kept["miner"] = {"since": 0.0, "why": "fight", "whom": "miner", "name": "the miner", "folk": true, "until": f._abs_hours() + 2.0}
 	f.book.put(man, &"jail", &"sit")
+	# Woken in the jail's own bed, a wall between them: he doesn't call to nobody.
+	await _put(BED)
+	check(await _until(func() -> bool: return f.folk_man(man) != null, 3.0), "in his cell")
+	check(f.folk_man(man) != null and f.folk_man(man).global_position.distance_to(BED) < 8.0, "(near enough, but for the wall)")
+	await physics_frames(120)
+	check(f.happen.tomorrow.asked.is_empty() and not f.law.kept["miner"].has("called"), "not called through the wall")
 	await _put(f.hall_point("jail", [7.335, 0.6, 16.2]))
 	check(await _until(func() -> bool: return f.happen.tomorrow.asked.size() == 1, 5.0), "in his cell, and asked")
 	f.happen.tomorrow.laid["rancher"] = {"day": 8, "h": 21.0, "n": 1, "came": 0, "done": false}

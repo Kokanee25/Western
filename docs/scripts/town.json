@@ -30836,6 +30836,122 @@
      "takes": []
     },
     {
+     "id": "tomorrow.back.word.backs_off",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): he's come over about it, Harlan says \"Easy.\" and that'll do him.",
+     "when": "after",
+     "condition": "",
+     "delivery": "Letting go of it.",
+     "tag": "low",
+     "strength": 0.4,
+     "needs": {
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 16
+      }
+     },
+     "words": [
+      {
+       "text": "All right. I've said it. That'll do me.",
+       "status": "new"
+      },
+      {
+       "text": "I've said my piece. Leave it there.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.back.word.mouths_goes",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): told \"Get out.\" or \"Easy.\", he goes, not quietly.",
+     "when": "after",
+     "condition": "",
+     "delivery": "Over his shoulder.",
+     "tag": "sly",
+     "strength": 0.6,
+     "needs": {
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 16
+      }
+     },
+     "words": [
+      {
+       "text": "That's your answer, is it? Good night to you.",
+       "status": "new"
+      },
+      {
+       "text": "I came to say it, and it's said. I'm going.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.back.word.mouths_stays",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): he'll not be put off so.",
+     "when": "after",
+     "condition": "",
+     "delivery": "Flat.",
+     "tag": "angry",
+     "strength": 0.5,
+     "needs": {
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 16
+      }
+     },
+     "words": [
+      {
+       "text": "That's no answer.",
+       "status": "new"
+      },
+      {
+       "text": "I didn't come over here for that.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
+     "id": "tomorrow.back.swings",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2256): he and Harlan go round again.",
+     "when": "after",
+     "condition": "",
+     "delivery": "Going at him.",
+     "tag": "angry",
+     "strength": 0.8,
+     "needs": {
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 16
+      }
+     },
+     "words": [
+      {
+       "text": "Up with them, then!",
+       "status": "new"
+      },
+      {
+       "text": "Round again it is!",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-25 (#2256)",
+     "takes": []
+    },
+    {
      "id": "tomorrow.debt.word",
      "speaker": "townsman",
      "trigger": "PROPOSED (#2256): A debt Harlan got quieted with a word, asked for again next payday. {who} the deputy, {when} then, {sum} what's owed.",

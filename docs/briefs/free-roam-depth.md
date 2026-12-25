@@ -59,6 +59,8 @@ played through the dev bridge before its PR (`docs/playtests/long-run/README.md`
 
 ### 3. Tomorrow remembers tonight
 
+**Done 2026-12-25 (#2256):** `TownTomorrow`, `config/tomorrow.json`; played in `docs/playtests/long-run/tomorrow.md`.
+
 - `TownHappenings.plan(day)` reads yesterday's deeds (`TownNews` records, `TownMoney` debts, regard) and adds
   `due` entries with a `book` of who and why: the same way payday's debts are planned today.
 - First three: the man you laid out (he and a friend, the next evening you're both in the room); the debt you
@@ -86,10 +88,10 @@ against a published source before it's built** (candidates below) and the source
 | Duty | What it is in play | Today | To build |
 | --- | --- | --- | --- |
 | **Keep the peace in the saloons** | part a fight, stand a man down, see a drunk out | yes (`TownLaw`, the asks, stepping between) | the threat kept (#2230) |
-| **The drunk tank** | walk a drunk to the cell to sleep it off | yes | his breakfast and his word in the morning (step 3) |
+| **The drunk tank** | walk a drunk to the cell to sleep it off | yes, with his breakfast and his word in the morning (step 3) | |
 | **Arrest, the cell, letting go** | G on a man who's given up; the jail's door | yes | the cell as a place with a count, who's in and since when |
 | **The night round** | walk Main Street after dark, try the shut doors (the store, the bank), a light where none should be | no | a round with real things to find, by the day's plan: a door left open, a man asleep on the walk, a lamp left burning |
-| **The cell's morning** | feed who's in (a plate from the hotel, on the county), let the sober go, hold the rest for the acting sheriff | no | with step 3 |
+| **The cell's morning** | feed who's in (a plate from the hotel, on the county), let the sober go, hold the rest for the acting sheriff | yes (#2256), but for the acting sheriff | who's held for him, and his word on it (step 4) |
 | **The morning's word with the doctor** | tell the acting sheriff the night; he has heard his own version | no | his judgement of you by the news he's heard: praise, a warning, the badge (step 1) |
 | **Debts and papers** | asked to make a man pay; a summons or an attachment served on him | the ask ("Tell him to pay.") | a paper from the doctor to serve: the $118 is the first |
 | **Fines** | a fine for a fight or a gun fired in town, paid to you, turned in or kept | no | `TownMoney`: the fine, the county's book, and what's said if you keep it |
