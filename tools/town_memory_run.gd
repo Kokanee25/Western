@@ -8,6 +8,8 @@ extends SceneTree
 ##                            their member counts, on the lots' line beyond the town's west end)
 ##       [--no-town-memory]   every building whole, as before (TownMemory's own switch): the before
 ##       [--no-run]           the memory only
+##       [--stages]           each tick of the run in over 1 ms: which of the keeper's calls took it, and
+##                            whether the thread was working or waiting for a core
 ##       [--floor]            then every far resting building stripped to what it needs to be drawn and
 ##                            solid, and what's left read (tools/town_floor_lib.gd, #2209); it ends there
 ##       [--guard]            exit 1 if the peak is over the budget's (config/frame_budget.tres:
@@ -193,9 +195,16 @@ func _run() -> void:
 		var made_over := 0
 		var dist := 0.0
 		var last_rows: int = counts.x
+		var control := PackedInt32Array()
 		tm.worst_whole_ms = 0.0
 		tm.worst_wake_ms = 0.0
 		tm.worst_rest_ms = 0.0
+		for a in OS.get_cmdline_user_args():
+			if a == "--stages" or a.begins_with("--stages="):
+				SS.timing = true
+				if a.contains("="):
+					tm.slow_over_ms = float(a.get_slice("=", 1))  # (--stages=0.8: the near misses too)
+		tm.slow_ticks.clear()
 		while dist < back + fore:
 			dist += RUN_SPEED / 60.0
 			var at: Vector3 = far + along * dist
@@ -206,6 +215,16 @@ func _run() -> void:
 			var meshes_us_at: int = mr.made_us
 			var woken_at: int = tm.woken
 			var shared_at: int = stc.shared_us + stc.shared_copy_us
+			if SS.timing:
+				# The control: the same sum every tick, about as long as the keeper's share (no memory asked
+				# for, nothing of the engine's called). What it takes over its usual is the machine's doing
+				# (the host taking the processor), not the game's: a run whose control is late can't be
+				# held against the keeper.
+				var c0 := Time.get_ticks_usec()
+				var acc := 0.0
+				for k in 10000:
+					acc += float(k) * 0.5
+				control.append(Time.get_ticks_usec() - c0)
 			await _ticks(1)
 			ticks += 1
 			shared_worst = maxi(shared_worst, stc.shared_us + stc.shared_copy_us - shared_at)
@@ -254,6 +273,33 @@ func _run() -> void:
 				SS.whole_wakes.size(), SS.whole_wakes, SS.single_wakes - single0, SS.piece_wakes - piece0, lag])
 		print("  every member made on a tick, whoever asked (a light's ray, a foot, the slices): %.2f ms at worst, %d ticks over 1 ms" % [made_worst, made_over])
 		print("  the worst tick's share: waking %.2f ms (of it a building's analysis beginning: %.2f), resting %.2f ms" % [tm.worst_wake_ms, tm.worst_whole_ms, tm.worst_rest_ms])
+		if SS.timing:
+			SS.timing = false
+			var sorted := control.duplicate()
+			sorted.sort()
+			var usual: int = sorted[sorted.size() / 2]
+			var late := [0, 0, 0]
+			for c in control:
+				for j in 3:
+					if c - usual > [300, 700, 1000][j]:
+						late[j] += 1
+			var control_over := 0
+			for c in control:
+				if c > 1000:
+					control_over += 1
+			out["run"]["control"] = {"usual_ms": usual / 1000.0, "worst_ms": sorted[-1] / 1000.0, "late_over_0_3": late[0], "late_over_0_7": late[1],
+					"late_over_1": late[2], "ticks_over_1": control_over}
+			print("  the control (the same sum every tick, %.2f ms as a rule): %.2f ms at worst, %d ticks over 1 ms; late by over 0.3 ms on %d ticks, over 0.7 on %d, over 1.0 on %d" % [
+					usual / 1000.0, sorted[-1] / 1000.0, control_over, late[0], late[1], late[2]])
+			out["run"]["slow_ticks"] = tm.slow_ticks
+			for e: Dictionary in tm.slow_ticks:
+				var parts: Array = []
+				for k: StringName in e.stages:
+					if int(e.stages[k]) >= 50:
+						parts.append([-int(e.stages[k]), "%s %.2f" % [k, int(e.stages[k]) / 1000.0]])
+				parts.sort()
+				print("    a %s tick of %.2f ms: waiting for a core %.2f ms (taken off %d times), %d pages touched for the first time; %s" % [e.what, e.ms,
+						e.queued_us / 1000.0, e.switches, e.new_pages, ", ".join(parts.map(func(x: Array) -> String: return x[1]))])
 		out["run"]["worst_wake_ms"] = tm.worst_wake_ms
 		out["run"]["worst_rest_ms"] = tm.worst_rest_ms
 		_table(tm)

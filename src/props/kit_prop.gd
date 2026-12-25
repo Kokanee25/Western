@@ -144,6 +144,10 @@ func build() -> void:
 		PropKit.dress_member(m, spec.get("draw", {}), own_look)
 		if own_look == "prop:picture":
 			mi.material_override = PropModels.picture(variant)
+		# (gameplay's, #2209: a drawn member's mesh is the same vertices in the next prop of its kind, and
+		# often in the next member: one mesh for all of them, `Structure.shared_as_made`.)
+		if spec.has("draw") and not own_look.begins_with("lib:"):
+			mi.mesh = shared_as_made(mi.mesh)
 		# Its dress, one layer a look (a barrel stave's four hoops are one mesh), each its own name
 		# (two "Dress" children: Godot renames the second, unreadably).
 		var looks := {}
@@ -155,7 +159,7 @@ func build() -> void:
 			var st := SurfaceTool.new()
 			for mesh: Mesh in looks[look]:
 				st.append_from(mesh, 0, Transform3D.IDENTITY)
-			layer.mesh = st.commit()
+			layer.mesh = shared_as_made(st.commit())  # (gameplay's, #2209: one mesh for every member dressed alike)
 			# A "wood:" look's first strip for every layer, as dress_member gives members: one batch a look.
 			layer.material_override = PropKit.material(look, 0 if look.begins_with("wood:") else hash(m.member_id))
 			# In the member's own space: a library board's mesh is drawn in its board's frame (#805:
