@@ -358,3 +358,55 @@ ticks, not two); the planned town's stand-ins settled in 1,775 ticks, from about
 The town is 250 MB over 4,096 (4,346), which is about eight of the sixteen planned buildings
 fitting; the guards stay where they were (`town_peak_held_mb` 4,420: the reads are 4,346 to 4,390
 from run to run).
+
+## Part 2, seventh piece (#2209): the furniture's meshes, one for every prop that holds the same
+
+The furniture piece that didn't land (far kit props letting their batch meshes go, above) cost 2 to
+10 ms a prop to take back and gave nothing off the peak. Its other way was measured first: of the
+planned town's 1,128 kit props' own meshes (3,714 batch, shadow and dress meshes, 321 MB as arrays),
+96 MB are distinct. Every chair's batch is the same vertices as the next chair's; today's valley
+holds 182 MB of them for 93 distinct, and the stand-ins hold eight barbers' furniture.
+
+So a kit prop asks for its batch, dress and shadow meshes by what they hold (`Structure.shared_mesh`:
+the arrays' MD5 and the format; held weakly, so the last prop to let go frees it), and a building's
+stay its own. Nothing is made again and nothing waits on a worker: a prop touched is drawn again as
+it always was, into a mesh of its own, and the two places that change a mesh where it is (a board's
+stretch collapsed, the built shadow's) copy a shared one first, as it's stored (`_own_mesh`). Ten
+kinds' meshes were compared before and after, each one's bytes and format: the same. The test: two
+card tables draw one mesh each for their boards, their dress and their shadow, the chair its own; a
+hole in one table leaves the other's meshes vertex for vertex.
+
+| Measured in turn | Sixth piece | Now |
+|---|---|---|
+| Today's valley, warmed peak | 3,770 MB (own count 3,258) | 3,726 to 3,759 MB (own count 3,208) |
+| after the run in | 3,784 MB | 3,737 to 3,774 MB |
+| Today's valley, no TownMemory | 3,869 MB (3,324) | 3,816 MB (3,274) |
+| Planned town (16 stand-ins), warmed peak | 4,346 MB (3,783) | 4,222 to 4,249 MB (3,656) |
+| The run in: ticks over 1 ms | none, worst 0.79 ms | none on three runs of four (worst 0.68 to 0.90 ms) |
+
+The peak now moves 30 MB between runs of the same code (the valley settled in 765 ticks on one and
+1,240 on another), so each row is the range of three or four runs; Godot's own count is steady.
+**One run of four had two ticks over 1 ms** (1.04 and 3.94 ms, three members made in a slice): nothing
+of this piece ran on the run in on any of them (no mesh asked for by what it holds, none copied:
+the tool now prints both), and the next run of the same code had none. Not chased.
+
+**Measured again on main with saloon B's light in (5d1ed4df), this piece on it:** the valley 3,735
+to 3,748 MB warmed (3,833 with no TownMemory), the planned town 4,236; the run in clean on three
+runs of four (worst 0.62 to 0.91 ms), the fourth with one tick of 1.11 ms: the keeper's waking,
+two members made in its slices (0.10 ms), the rest of that call not found. So the run in is not
+yet clean every time: about one run in four has a tick or two over.
+
+**The town is 126 to 153 MB over 4,096**, from 250: about eleven of the sixteen planned buildings
+fit. `town_peak_held_mb` 4,420 to 4,300. (The stand-ins are today's buildings again, so they share
+more than sixteen new buildings will; the valley's own 30 to 40 MB is the surer number.)
+
+**What stands in the way now, in the order it would pay.**
+1. Kit props' members as rows (5,164 could rest but for the `kit` meta; 2,833 at rest hold a mesh
+   of their own, 52 MB).
+2. The allocator: with `MALLOC_MMAP_THRESHOLD_=65536` the same town's peak read 4,320 where it
+   read 4,346 (before this piece): 26 MB, for a line in the launcher, on Linux only (glibc's
+   setting; Sean's Windows build has another allocator). `MALLOC_ARENA_MAX=2` gave nothing (4,213,
+   inside the range above).
+3. Live members toward 11 to 13 KB, the load's first analyses, the light reading rows.
+4. One-off props' own meshes (a rifle on its pegs 9 MB, the shavings 5, a workbench 4): 40 MB the
+   sharing can't reach, the prop lab's to slim.

@@ -343,6 +343,10 @@
   Guards: `kb_per_resting_member_held`, `town_peak_held_mb` (the
   nightly). Traps: a new query that reads `hit.collider as StructureMember` must go through
   `Structure.resolve`; a new reader of every member through `get_members()` makes the building whole.
+  **A kit prop's batch, dress and shadow meshes are shared by what they hold** (#2209; `shares_meshes()`,
+  `Structure.shared_mesh`: the arrays' MD5 and the format, held weakly): every chair draws the one mesh.
+  Never change a batch's or a shadow's mesh in place without `_own_mesh(node)` first (it copies a shared
+  one as it's stored); `shared_made`/`shared_found`/`shared_copied` count them, the run tool prints them.
   **A board's mesh by what it's made from** (#2209, part 2's first piece; `MeshRecipe`,
   `src/structures/mesh_recipe.gd`): PropKit makes one mesh a board shape, the same every time, and a
   board drawn as an instance of the unit board (`_batch_inst`) is read only by its shape. So at rest in

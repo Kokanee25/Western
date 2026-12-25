@@ -180,6 +180,9 @@ func _run() -> void:
 		var recipes_us0: int = mr.made_us
 		var dear: Array[String] = []
 		var woken0: int = tm.woken
+		var stc: GDScript = load("res://src/structures/structure.gd")
+		var shared0: Array = [stc.shared_made, stc.shared_found, stc.shared_us, stc.shared_copied, stc.shared_copy_us]
+		var shared_worst := 0
 		var worst := 0.0
 		var sum := 0.0
 		var ticks := 0
@@ -202,8 +205,10 @@ func _run() -> void:
 			var meshes_at: int = mr.made
 			var meshes_us_at: int = mr.made_us
 			var woken_at: int = tm.woken
+			var shared_at: int = stc.shared_us + stc.shared_copy_us
 			await _ticks(1)
 			ticks += 1
+			shared_worst = maxi(shared_worst, stc.shared_us + stc.shared_copy_us - shared_at)
 			var made_ms: float = SS.made_us / 1000.0
 			made_worst = maxf(made_worst, made_ms)
 			if made_ms > 1.0:
@@ -237,6 +242,12 @@ func _run() -> void:
 		out["run"]["meshes_made_ms"] = (mr.made_us - recipes_us0) / 1000.0
 		out["run"]["dear_ticks"] = dear
 		print("  shared boards' meshes made again (MeshRecipe): %d, %.1f ms in all" % [mr.made - recipes0, (mr.made_us - recipes_us0) / 1000.0])
+		out["run"]["shared_meshes"] = {"made": stc.shared_made - shared0[0], "found": stc.shared_found - shared0[1],
+				"ms": (stc.shared_us - shared0[2]) / 1000.0, "copied": stc.shared_copied - shared0[3],
+				"copy_ms": (stc.shared_copy_us - shared0[4]) / 1000.0, "worst_tick_ms": shared_worst / 1000.0}
+		print("  kit props' meshes asked for by what they hold (Structure.shared_mesh): %d made, %d found, %.1f ms; copied to be changed in place: %d, %.1f ms; %.2f ms a tick at worst" % [
+				stc.shared_made - shared0[0], stc.shared_found - shared0[1], (stc.shared_us - shared0[2]) / 1000.0,
+				stc.shared_copied - shared0[3], (stc.shared_copy_us - shared0[4]) / 1000.0, shared_worst / 1000.0])
 		for line in dear.slice(0, 24):
 			print("    over 1 ms at " + line)
 		print("  whole buildings made at once: %d %s; members made one at a time: %d; batch pieces at once: %d; most members resting in cells within 10 m of you: %d" % [
