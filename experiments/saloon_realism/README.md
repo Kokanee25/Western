@@ -1,6 +1,16 @@
 # The New Occidental · Realism 02
 
-**[Realism 02 lighting tests](REALISM-02.md) · GPU request submitted.** [Run 557](https://github.com/Kokanee25/Western/actions/runs/51684136241) covers seven cameras and hours. The images below are the frozen Realism 01 baseline.
+**[Realism 02 lighting review](REALISM-02.md) · Waiting for Sean.** Balanced brings out the table and cards at night. At dusk, dimming only the footlights preserves curtain detail. Keep the existing daylight for material work. [All seven comparisons](REALISM-02.md#matched-views) · [Measurements](review557/verified-gpu.json) · [Offline viewer](REALISM-02.md#offline-comparison)
+
+| Under the stairs · 21:30 | Balanced · 21:30 |
+|---|---|
+| ![Settled copy](review557/base-bar_room_tables_21.5h.jpg) | ![Balanced](review557/balanced-bar_room_tables_21.5h.jpg) |
+
+| Under the stairs · 16:00 | Balanced · 16:00 |
+|---|---|
+| ![Settled copy](review557/base-bar_room_tables_16h.jpg) | ![Balanced](review557/balanced-bar_room_tables_16h.jpg) |
+
+## Frozen Realism 01 reference
 
 **[Realism 01 verification](REALISM-01.md)** · [Codex handoff](HANDOFF.md) · [All 59 frames](VIEWS.md) · [Original GPU report](archive/report.json)
 
@@ -10,7 +20,7 @@
 |---|---|
 | ![T1 control](review548/control-bar_room_tables_21.5h.jpg) | ![T1 copy](review548/copy-bar_room_tables_21.5h.jpg) |
 
-The full pair closely matched across 59 cameras. The quick noon control showed black patches that disappeared on the full pass. Review that exception and the character contact notes before approving lighting work.
+The full pair closely matched across 59 cameras. The quick noon control showed black patches that disappeared on the full pass. The repeat in run 557 did not reproduce those patches. The cause and character contact checks remain open.
 
 ## Earlier lighting references · run 523
 

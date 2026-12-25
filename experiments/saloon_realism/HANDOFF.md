@@ -1,8 +1,10 @@
 # Codex handoff · Salt Creek · The New Occidental
 
-Start on `Kokanee25/Western` branch `experiment/saloon-realism-01`. Read [the review](README.md) and [camera list](VIEWS.md). The first task is proving the copy looks like the original in motion and in stills. Sean wants to judge Godot's potential before considering an engine change.
+Start on `Kokanee25/Western` branch `experiment/saloon-realism-01`. Read [the review](README.md) and [camera list](VIEWS.md). Sean wants to judge Godot's potential before considering an engine change.
 
-**Realism 02 · GPU request submitted.** Sean approved the lighting block, public comparison stills and measurements. Check [run 557](https://github.com/Kokanee25/Western/actions/runs/51684136241) and [the current checkpoint](REALISM-02.md) before continuing. [Run 548](REALISM-01.md) is frozen. Attempt 7 succeeded, the pod terminated, the $0.30 ceiling was restored and automatic retries ended. Keep XHigh for this block. Leave main, shared assets and workflows untouched. Do not start 03.
+**Realism 02 · Waiting for Sean.** [Run 557](https://github.com/Kokanee25/Western/actions/runs/51684136241/attempts/3) succeeded, all pods terminated and the [matched lighting review](REALISM-02.md) is saved. No further launches. [Run 548](REALISM-01.md) is frozen and Sean authorized 02. Keep main, shared assets, the $0.30 ceiling and workflows untouched. The only render submission exceptions were the existing request slot and dedicated launcher.
+
+The proposed references are unchanged daylight, Wick at 17:36 and Balanced at 21:30. These were paused lab trials. The live update path, small differences within control variation, earlier noon anomaly and exit warnings remain open. If Sean wants revisions, stay in 02 with XHigh. Only after approval, recommend GPT-6.3 Astra High and begin 03 with timber and worn edges. Keep the same camera, hour and approved lighting on both sides of each material comparison. Stop again at 06.
 
 ## Realism 01 update · Sean's T1 plays every NPC
 
