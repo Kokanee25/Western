@@ -1,5 +1,7 @@
 # The New Occidental · Realism 03–06
 
+**[Lamp revision · Realism 05 reopened](LAMPS-05.md)** · Local Godot studies of the counter, wall and hanging lamps are in `build/lamps05/index.html`. The older run below still shows the previous lamps. The 03–06 block remains open.
+
 **[Realism 06 · Waiting for Sean](REALISM-03-06.md)** · [Ten matched cameras](REALISM-03-06.md#matched-valley-views) · [All 60 Godot stills](https://github.com/Kokanee25/Western/tree/fbe00bae60955e57aea055a65525632111bd1316/saloon-realism-01-t1/realism36) · [Checks and limits](REALISM-03-06.md#checks-and-limits)
 
 Start at the card table at 16:00. Compare the [original](https://github.com/Kokanee25/Western/blob/fbe00bae60955e57aea055a65525632111bd1316/saloon-realism-01-t1/realism36/base/near_table_16h.jpg), [new materials](https://github.com/Kokanee25/Western/blob/fbe00bae60955e57aea055a65525632111bd1316/saloon-realism-01-t1/realism36/furniture/near_table_16h.jpg) and [dealt game](https://github.com/Kokanee25/Western/blob/fbe00bae60955e57aea055a65525632111bd1316/saloon-realism-01-t1/realism36/dressed/near_table_16h.jpg). Then compare the 21:30 service counter [before](https://github.com/Kokanee25/Western/blob/fbe00bae60955e57aea055a65525632111bd1316/saloon-realism-01-t1/realism36/base/service_21.5h.jpg) and [after](https://github.com/Kokanee25/Western/blob/fbe00bae60955e57aea055a65525632111bd1316/saloon-realism-01-t1/realism36/dressed/service_21.5h.jpg). The local viewer is `build/realism36-review/index.html`.

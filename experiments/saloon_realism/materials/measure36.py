@@ -30,7 +30,7 @@ def metrics(images):
     return result
 
 
-def validate(r):
+def validate_room(r):
     require(lab.digest(lab.ORIGINAL) == lab.digest(lab.COPY) == r["spec_sha256"], "Spec changed")
     require(r["plan_sha256"] == lab.digest(lab.PLAN), "Camera plan changed")
     require(r["engine"].startswith(("4.7.2-stable", "4.7.2.stable")) and bool(r["gpu"]), "Renderer")
@@ -43,6 +43,11 @@ def validate(r):
         expected = {"21.5h": ("balanced", 35), "17.6h": ("wick", 8)}.get(hour, ("base", 0))
         require((view["lighting"], view["light_edits"]) == expected, "Lighting mismatch " + key)
         require(view["restored"] and view["placed"] == 10 and view["pieces"] == 26, "Dressing or reset " + key)
+
+
+def validate(r):
+    validate_room(r)
+    for key, view in r["views"].items():
         expected_groups = [(), ("timber",), ("chair", "card_table", "baize"),
                            ("glass", "brass", "chimney"), (), ()]
         previous = {}

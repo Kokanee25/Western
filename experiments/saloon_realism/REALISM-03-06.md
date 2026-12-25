@@ -1,5 +1,7 @@
 # The New Occidental · Materials and furnishing
 
+**Update · [Lamp revision](LAMPS-05.md).** Sean flagged the lamps in this pass. The room renders below remain the original run 560 comparison. The new counter, wall and hanging lamp tests are local. Stay in 03–06.
+
 **Waiting for Sean · Realism 06** · [Run 560](https://github.com/Kokanee25/Western/actions/runs/51715324312) · [All 60 stills](https://github.com/Kokanee25/Western/tree/fbe00bae60955e57aea055a65525632111bd1316/saloon-realism-01-t1/realism36) · [Measurements](https://github.com/Kokanee25/Western/blob/fbe00bae60955e57aea055a65525632111bd1316/saloon-realism-01-t1/realism36/results.json) · [Job record](https://github.com/Kokanee25/Western/blob/fbe00bae60955e57aea055a65525632111bd1316/saloon-realism-01-t1/job.json) · [Approved lighting](REALISM-02.md) · [Handoff](HANDOFF.md)
 
 **Keep the oak rim, green cloth, clearer lamp glass and the card layout for the next visual comparison.** The strongest result is the afternoon card table. The original has a mottled surface and heavily scuffed rim. The new cloth makes the betting area easy to read, with distinct grain on the timber around it. At the bar the grain now runs through the pool of light, and you can see the burner inside the chimney.

@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "materials"))
 import measure36 as m
 import compare
 import review36
+import lamp_export
 from measure36 import lab
 
 
@@ -39,6 +40,34 @@ def sample():
 
 
 class TestMaterials(unittest.TestCase):
+    def test_lamp_export(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            report = sample()
+            for key, row in report["views"].items():
+                row["states"] = dict(dressed={}, lamps=dict(oil_lamp=2, reflector_lamp=24), reset={})
+                report["rosters"]["lamps--"+key] = ["PRIVATE"]
+                report["shots"]["lamps--"+key] = {}
+            for stage in lamp_export.STATES:
+                image = Image.new("RGB", (1280, 720), "white" if stage == "lamps" else "black")
+                path = root / "private.png"
+                image.save(path)
+                for key in report["views"]:
+                    (root / (stage+"--"+key+".png")).write_bytes(path.read_bytes())
+            (root / "report.json").write_text(json.dumps(report))
+            dest = root / "public"
+            lamp_export.export(root, dest)
+            self.assertEqual(len(list(dest.rglob("*.png"))), 30)
+            self.assertFalse(any("PRIVATE" in f.read_text() for f in dest.glob("*.json")))
+            stats = lab.read(dest / "results.json")["views"][lab.HERO]["measurements"]
+            self.assertEqual(stats["lamps"]["step"], 255)
+            self.assertEqual(stats["reset"]["base"], 0)
+            report["rosters"]["lamps--"+lab.HERO] = ["changed"]
+            (root / "report.json").write_text(json.dumps(report))
+            with self.assertRaisesRegex(ValueError, "Cast drift"):
+                lamp_export.export(root, root / "bad")
+            self.assertFalse((root / "bad").exists())
+
     def test_fail_closed(self):
         r = sample()
         m.validate(r)

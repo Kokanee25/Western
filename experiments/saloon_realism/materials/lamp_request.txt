@@ -1,0 +1,4 @@
+# Realism 05 lamp revision. Illustrate the lamps with run 560 dressing and fixed lighting.
+@cast main
+@godot --path . --rendering-driver vulkan --audio-driver Dummy --fixed-fps 60 -s res://experiments/saloon_realism/materials/lamp_take.gd -- --world=valley --region=saloon,30 --out=/job/game/build/lamp05 --quick --copy
+@godot --headless --path . -s res://experiments/saloon_realism/materials/lamp_export.gd
