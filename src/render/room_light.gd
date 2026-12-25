@@ -1794,7 +1794,10 @@ func _openings_light(r: Room, clock: DayCycle, sky: Vector2) -> void:
 ## straight down at its own wall by more than day_window_back. The spot stands a hand in front of its wall, so
 ## what it threw back fell on the sash, the door and the boards under it from centimetres off, in the shape of
 ## the cone (#2163, the barber's blind critic: "spot lamps, which 1882 did not have"). A window can't light its
-## own wall. Its energy is as it was: the cone loses what it threw back and up, nothing is gathered in.
+## own wall. Its energy on its axis is as it was and nothing is gathered in, so a tilted window gives the room
+## less than it did: the cone's profile is squeezed with it, and the floor at the window's foot loses light as
+## well as the sash (a window seen from under itself gives none). At a tilt of 31 (the church's lancets) the
+## cone is 63 degrees and holds 0.69 of what it held at 78; its pews and floor went about 30% darker.
 static func day_spread(tilt: float) -> float:
 	var tn := tune()
 	return clampf(90.0 + tn.day_window_back - tilt, 20.0, tn.day_window_spread)
