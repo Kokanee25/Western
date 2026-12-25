@@ -655,13 +655,13 @@ room 12, over the range: warm and cheap
 
 ### The lights the building has (`tools/props/light_census.gd`, asked of the building itself)
 
-The building's own dials (its spec's `light`): `window_day` 14.0, `day_fill` 0.32. Faces are the valley's compass; sun is when it stands in front of the opening (the game's sun: it crosses the north sky).
+The building's own dials (its spec's `light`): `window_day` 8.0, `day_fill` 0.32. Faces are the valley's compass; sun is when it stands in front of the opening (the game's sun: it crosses the north sky).
 
 | Room | Lamps (how many, energy, reach m, lit) | Doors and windows (faces, size m, sun) |
 | --- | --- | --- |
 | bar | 1 x 3.38, 5.25 m, 16-1 h, shadows | window S 1.22 x 2.74, no sun; window S 1.22 x 2.74, no sun; window W 1.22 x 2.3, sun 13:00-19:30 |
-| lobby | 1 x 3.64, 6 m, 16-24 h, shadows; 1 x 2.08, 3 m, 17-23 h | window S 1.22 x 2.74, no sun; door S 1.83 x 2.74, no sun; window S 1.22 x 2.74, no sun |
-| office | **none** | **none** |
+| lobby | 1 x 3.64, 6 m, 16-24 h, shadows | door S 1.83 x 2.74, no sun; window S 1.22 x 2.74, no sun |
+| office | 1 x 2.08, 3 m, 17-23 h | window S 1.22 x 2.74, no sun |
 | parlour | 1 x 3.12, 5.25 m, 17-23 h | window S 1.22 x 2.74, no sun; window S 1.22 x 2.74, no sun; door S 1.07 x 2.44, no sun; window E 1.22 x 2.74, sun 5:00-11:30; window E 1.22 x 2.44, sun 5:00-11:30 |
 | dining | 1 x 3.64, 6 m, 17-21 h, shadows | door N 1.22 x 2.29, sun 6:30-18:30; window E 1.22 x 2.44, sun 5:00-11:30; window E 1.22 x 2.44, sun 5:00-11:30 |
 | grand_hall | 1 x 3.38, 6 m, 16-24 h; 1 x 1.56, 3 m, 0-24 h | window N 1.22 x 1.6, sun 6:30-18:30; door N 0.86 x 1.98, sun 6:30-18:30; window N 0.91 x 1.83, sun 6:30-18:30; window N 1.22 x 2.13, sun 6:30-18:30 |
@@ -673,7 +673,7 @@ The building's own dials (its spec's `light`): `window_day` 14.0, `day_fill` 0.3
 | room_1 | **none** | window S 0.91 x 1.83, no sun; window W 0.91 x 1.83, sun 13:00-19:30 |
 | room_2 | **none** | window S 0.91 x 1.83, no sun |
 | room_3 | **none** | window S 0.91 x 1.83, no sun |
-| suite_parlour | 1 x 2.6, 3.75 m, 18-24 h, shadows | door S 1.22 x 2.3, no sun |
+| suite_parlour | 1 x 2.6, 6 m, 18-24 h, shadows | door S 1.22 x 2.3, no sun |
 | suite_bed | **none** | window S 0.91 x 1.83, no sun |
 | room_4 | 1 x 2.08, 3 m, 20-23 h | window S 0.91 x 1.83, no sun |
 | room_5 | **none** | window S 0.91 x 1.83, no sun; window E 0.91 x 1.83, sun 5:00-11:30 |
@@ -682,8 +682,8 @@ The building's own dials (its spec's `light`): `window_day` 14.0, `day_fill` 0.3
 | landlady_sit | 1 x 2.08, 3 m, 19-23 h | **none** |
 | landlady_bed | **none** | window E 0.91 x 1.83, sun 5:00-11:30 |
 | beer_cellar | 1 x 2.6, 4.5 m, 0-24 h, shadows | **none** |
-| stores | 1 x 2.08, 4.5 m, 0-24 h | **none** |
-| passage | 1 x 1.56, 3.75 m, 0-24 h | **none** |
+| stores | 1 x 2.08, 4.5 m, 0-24 h, shadows | **none** |
+| passage | 1 x 1.56, 3.75 m, 0-24 h, shadows | **none** |
 | coal | **none** | **none** |
 | ice_room | **none** | **none** |
 | wine_room | **none** | **none** |
@@ -713,7 +713,7 @@ Shots are building metres (x along the front, y up, z back); the rig renders eac
 **Every light and its source:**
 
 - Two front windows and the main doors (south: sky only, the game's sun crosses the north sky).
-- A bracket lamp with a reflector on the parlour wall by the desk (KitLamp01, the strongest lamp in the house), four till midnight.
+- A bracket lamp with a reflector on the parlour wall, 1.3 m from the wall clock toward the arch (KitLamp01, the strongest lamp in the house), four till midnight.
 - Borrowed: the office's lamp through its door (KitLamp02), the stair hall's lamps through the arch.
 
 **Sun and sky:** None direct: sky only.
@@ -926,6 +926,26 @@ Shots are building metres (x along the front, y up, z back); the rig renders eac
 | from_lamp | 18.2, -0.32, 3.8 | 23.4, -1, 10.4 | 66 | 12 | from the lamp's end to the bulkhead |
 
 **Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): day: p50 2-14, dark 0.3-0.8, clipped 0-0.01, pool_over_median 8-400
+
+#### The pass
+
+As it stood (the GPU, `light-five-2`; medians of the frame): by day a room seen from its window was a pale flat wall (the bar from its counter 33.4% at four, the dining room from its window 30.6 at eight, the parlour 39.4 at nine, the kitchen 44.1 at noon, room 4 31.2, room 6 34.6 and 41.1, the upper hall east 39.5; the aim 12 to 26), and what looks back at the windows or stands deep in the house was under it (the lobby toward its doors 9.0, the stair hall 8.9 and 6.9, the suite's parlour 10.2). By night every view was inside its median (3.4 to 8.4), with the stair hall, the parlour from its front, room 4 and the suite toward its doors over 80% within five levels of black. On the bar door's open leaf in the lobby, day and night, a round glow with no lamp.
+
+The lobby's glow (#2132's leftover): the highlight, in the varnish of the bar door's leaf, of the cellar's stores lamp (KitLamp29) two and a half metres below, shining up through the lobby's floor. A lamp that casts no shadows shines through floors and walls. Found by hiding each light that reaches the spot in turn (the cell 0.79 with it, 0.03 without). The stores' and the cellar passage's lamps cast shadows now, as the beer cellar's did, and the lamps' rule in the spec says so. Seen from the lobby at night the frame costs no more (render CPU 5.56 to 5.30 ms and 4.76 to 4.34 in software, the same draw calls).
+
+The day (`light.window_day` 8, was 14; the windows' share of the fill, `light.bounce.fill.window_gain`, 7, the default 3.33): less of the windows' own light on the paper and more of what the room throws back, so the paper keeps its colour and the light falls off across a room. In the valley, software, like for like: the bar from its counter at four 33.6 to 25.6 and back toward its windows 15.3 to 11.7; room 6 34.8 to 27.3 and 41.2 to 31.4; the lobby at ten 20.1 to 15.6 and toward its doors 8.9 to 8.0. The stair hall at noon 5.6 up the stair and 7.8 from its back (the GPU's 6.9 and 8.9): its stair is dark wood seen against its own windows. The blind critic chose the new render in all six of these views (sure in two).
+
+The lamps' light (`flame`, measured from the prop's middle, 13 cm off the wall). The 24 that cast no shadow stand 20 cm out, as in saloon B and the barber's (at the kit's 4 cm each burnt a cream disc on its own wall). The seven that cast shadows (the bar's, the lobby's, the dining room's, the suite's and the cellar's three) keep the kit's flame: at 20 cm their light stood in front of their own chimney and hung the lamp's silhouette on the wall behind (tried, and the blind critic chose the old in each: "as if it were lit from the room"); at the flame the shadow falls down the wall "as under a real lamp".
+
+The lobby's lamp hung on the parlour wall at the wall clock's own place, 5 cm apart (the critic: "the lamp sits right on the wall clock, so the clock face is the brightest thing in the room and reads as the light itself"). Tried on the bar wall by the desk, past the bar door's swing (the plan's rule: the desk is the brightest place in the lobby): its light showed in the bar behind that wall, as bright slits between the partition's boards and an evenly lit door leaf "with no lamp on that side" (the critic's second round, sure against it). It hangs on the parlour wall now, 1.3 m from the clock toward the arch (`g_parlour`, 7.7 m along), with the parlour's own lamp behind it: the clock and the settee are lit from the side, and the desk's end is the dark one until the desk has its own lamp. Software, half past eight: from the corner 6.5% with 63% dark (the GPU as it stood 8.4 and 46%), toward the doors 5.1 and 71% (6.1 and 63%): darker than it stood, inside the aim, for the lit clock face and the glow on the bar door's leaf were much of what was bright.
+
+The suite's parlour: its one lamp's light goes 6 m, was 3.75 (its `reach` 8, was 5; the building's lamps reach 0.75 of theirs, `light.lamps.reach`), for it stopped short of the gallery doors 4 m away: toward the gallery doors at nine 5.5 with 65% dark (4.0 and 90%), from the doors 7.8 and 52% (5.3 and 75%).
+
+As merged otherwise, at night (software; the GPU's as it stood in brackets): the bar at nine 4.1 from its back and 5.5 from its counter with 71% and 66% dark (4.4 and 5.2; 71% and 69%: its own lamp is as it was); the parlour at eight 6.4 and 4.9 with 69% and 82% dark (5.9 and 4.6; 76% and 86%); the stair hall at nine 4.2 and 3.4 with 86% and 81% (4.1 and 3.4; 88% and 83%); room 4 at nine 5.1 and 5.9 with 78% and 74% (4.7 and 5.4; 81% and 78%); the upper hall at ten 6.6 and 6.5 with 69% and 60% (6.5 and 6.5; 74% and 62%). **Over their aim still** (80% dark at most): the stair hall and the parlour from its front; both are one lamp in a big room, and the cool light the night rule asks of the windows doesn't show (below).
+
+The blind critic (`docs/screenshots/judge/2026-12-25_light_hotel/critic.md`), two rounds, pairs before and after in an order it wasn't told. **Round 1** (sixteen views): PASS by day, narrowly (it chose the new render in all six like-for-like day views; the stair black at noon, the window light's curved edge on a side wall and a grey halo round a street window against it); FAIL in the evening and at night (no cool light through any window, the darks crushed, the lobby's lamp on the clock, the lamp-shaped shadows of the lamps then 20 cm out). **Round 2** (ten night views, after the lamps were put right): FAIL: "the night rule is not met in any of the twenty frames". It chose the new lamps in the lobby from its corner and the suite toward its doors (sure), the old in the lobby toward its doors and **the bar from its back (sure)**, where the lobby's lamp, then on the bar wall by the desk, lit a door leaf in the bar through the wall. So the lobby's lamp is back on the parlour wall, 1.3 m from the clock toward the arch (not judged again). In four of the ten views it was shown the pass against the same with the night's window light at four times, and chose the stronger in all four (sure in two), while saying it only "carries the start" of the night rule: that trial is on Sean's sheet, not merged.
+
+Left: **no GPU round** (three requests, `light-hotel-1`, `-2` and `-3`, found no card: $0): the frames here are software's, the render cost of the building's views is the first round's (5 to 19 ms and 2,000 to 9,700 draw calls a view on the pod: #2220's ground). **The night's window light** doesn't show beside the lamps in any room (the critic's first fault in three buildings now): its strength is the look's (`room.opening_night_gain`), on Sean's sheet with frames at four times. **The window light's curved edge on a side wall** (the lobby, the stair hall): RoomLight's spot's rim, in every daylight building. **The stair at noon** reads black against its windows. **At half past six the street through the dining room's windows is still in full day** (the street's step). **Round glows on the stair at night**, most likely a lamp's highlight through the stair as the lobby's was (the stair hall's lamps cast no shadows): not traced. **Sky shows through gaps** between the joist ends at the top of the stair hall's back wall and behind the gallery's balusters (the building's, gameplay's). The rooms are part-furnished; the desk isn't in yet, and a lamp on it would be the lobby's truest light.
 
 ### The light here (#2081: the shared rig's rules applied where they can be without its code)
 

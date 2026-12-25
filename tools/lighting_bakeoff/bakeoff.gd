@@ -19,7 +19,8 @@ extends SceneTree
 ## RoomLight (and under each of --variants' sets of dials), saved as <room>_<shot>_<hour>h.png, with the audit's
 ## measures (docs/briefs/cinematography.md section 5) in report.json. [--rooms=a,b] [--hours=12,21.5] narrow it.
 ## [--cost] adds each shot's render cost (the render thread's CPU a frame and its draw calls); a variant's
-## `"unshadowed": [lamp names]` takes those lamps' shadows off (what a shadowed lamp costs its room).
+## `"unshadowed": [lamp names]` takes those lamps' shadows off (what a shadowed lamp costs its room), and
+## `"lamp_reach": {name: metres}` sets how far those lamps' light goes (what a longer reach costs).
 ##
 ## --bake: the bake's project folder (made there if it has no data.bin). Untyped where it names the game's classes:
 ## -s scripts compile before the autoloads exist. Never two at once.
@@ -433,6 +434,20 @@ func _lamp_energies(set: Dictionary, times: bool) -> Dictionary:
 	return was
 
 
+## Named lamps' reach set (the light's range, as the spec's `reach` leaves it); returns what each was.
+func _lamp_reaches(set: Dictionary) -> Dictionary:
+	var was := {}
+	for lamp: Node in b.find_children("*", "OilLamp", true, false):
+		var n := _lamp_name(lamp)
+		if set.has(n):
+			was[n] = float(lamp.get(&"light_range"))
+			lamp.set(&"light_range", float(set[n]))
+			for l: Node in lamp.find_children("*", "OmniLight3D", true, false):
+				(l as OmniLight3D).omni_range = float(set[n])
+			say("lamp %s: reach %.2f -> %.2f" % [n, float(was[n]), float(set[n])])
+	return was
+
+
 ## The building's fills as RoomLight has them now (each probe's level, by night and by full day, and what went
 ## into it) and its doors' and windows' light, for the report: what a still's shaded sides stand on.
 func _say_zones(tag: String) -> void:
@@ -534,6 +549,8 @@ func _dials(set: Dictionary) -> Dictionary:
 			was[k] = _lamp_heights(set[k])
 		elif k == "lamp_energy" or k == "lamp_energy_x":  # `"lamp_energy_x": {"KitLamp05": 1.5}`
 			was["lamp_energy"] = _lamp_energies(set[k], k == "lamp_energy_x")
+		elif k == "lamp_reach":  # `"lamp_reach": {"KitLamp11": 5.0}`: how far a lamp's light goes, in metres
+			was[k] = _lamp_reaches(set[k])
 		elif k.begins_with("bld."):  # the building's own day dials (its spec's `light`: `bld.window_day`, `bld.day_fill`)
 			was[k] = _building_dial(k.substr(4), float(set[k]))
 		elif k == "unshadowed" or k == "shadowed":  # lamps by name: `"unshadowed": ["shaded_lamp_0"]`
