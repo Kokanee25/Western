@@ -333,6 +333,36 @@ func layers_of(row: int) -> Vector2i:
 	return Vector2i(layer, mask)
 
 
+## What a resting row's batch reads of it without making the member (Structure._board_rows, _merged_note):
+## what its mesh is made from if it's a shared board's (null for any other mesh), its own mesh if it kept
+## one (null for a board kept by its recipe), where its mesh sits under it, and a meta of its mesh node.
+func recipe_of(row: int) -> MeshRecipe:
+	var i := _mesh[row]
+	if i < 0:
+		return null
+	var kept: Variant = _objs[i]
+	return kept if kept is MeshRecipe else MeshRecipe.of(kept)
+
+
+func mesh_of(row: int) -> Mesh:
+	var i := _mesh[row]
+	return _objs[i] as Mesh if i >= 0 else null
+
+
+func mesh_place(row: int) -> Transform3D:
+	return _places[_mesh_at[row]]
+
+
+func rest_meta(row: int, name: StringName, default: Variant = null) -> Variant:
+	var rare: Variant = _rare.get(row)
+	if rare != null and (rare as Dictionary).has(&"rest_metas"):
+		var metas: Array = rare.rest_metas
+		for i in range(0, metas.size(), 2):
+			if metas[i] == name:
+				return metas[i + 1]
+	return default
+
+
 ## The row's member made again as it was when it was taken: at rest, its nodes kept as data, not yet
 ## in the tree. The row is awake from here (its member is the caller's to keep).
 ## The member a row stands for, made again as its build left it. `awake` off: made to be looked at only

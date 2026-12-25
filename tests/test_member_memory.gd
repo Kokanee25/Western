@@ -107,3 +107,49 @@ func test_the_shadow_is_the_batches_vertices() -> void:
 				"and it casts from the merge of the batches drawn again (%d vertices)" % n)
 	b.queue_free()
 	await physics_frames(2)
+
+
+## Two shots into one merged batch, the second while the first's merge is out on a worker (#2209;
+## ChatGPT's review of #2221): the first board is shown the moment the batch is drawn without it,
+## the second stays in the batch that still draws it, and neither is ever drawn by nothing.
+func test_a_second_shot_while_the_first_merge_is_out_leaves_no_board_undrawn() -> void:
+	var was := World.deterministic
+	World.deterministic = false  # (the merge on a worker, as in play)
+	var b := SpecBuilding.new()
+	b.spec_path = "res://config/buildings/doctor.json"
+	b.structure_id = &"doctor_two_shots"
+	add_child(b)
+	await physics_frames(2)
+	await wait_until(func() -> bool: return b._batch_task < 0 and b._batch_dirty.is_empty(), 600)
+	# A batch merged on a worker (not boards drawn as instances), with members to spare.
+	var key: Array = []
+	for k: Array in b._batch_members:
+		var list: Array = b._batch_members[k]
+		if not b._batch_inst.has(k) and list.size() >= 4 and b._member_inputs(list, b._batch_axes.get(k)) != null:
+			key = k
+			break
+	check(not key.is_empty(), "a batch merged on a worker")
+	if key.is_empty():
+		World.deterministic = was
+		b.free()
+		return
+	var first: StructureMember = b._batch_members[key][0]
+	var second: StructureMember = b._batch_members[key][1]
+	var shown := func(m: StructureMember) -> bool:
+		return m.get_child_count() > 0 and (m.get_child(0) as MeshInstance3D).visible
+	b.unbatch(first, true)
+	b._rebuild_dirty_batches()
+	check(b._batch_task >= 0, "the first board's merge is out")
+	check(not shown.call(first), "the first board still drawn by its batch")
+	b.unbatch(second, true)  # (the batch changes again before that merge is in)
+	await wait_until(func() -> bool: return b._batch_task < 0, 600)
+	# The first merge is in: the batch draws the second board, not the first.
+	var drawn: int = ((b._batches[key] as MeshInstance3D).mesh as ArrayMesh).surface_get_array_len(0)
+	check(shown.call(first), "the first board is shown the moment its batch is drawn without it")
+	check(b._show_after.has(second) and not shown.call(second), "the second, still in the mesh, waits its turn")
+	await wait_until(func() -> bool: return b._batch_task < 0 and b._batch_dirty.is_empty() and not b._show_after.has(second), 600)
+	check(shown.call(second), "and is shown when the batch is drawn without it")
+	var now: int = ((b._batches[key] as MeshInstance3D).mesh as ArrayMesh).surface_get_array_len(0)
+	check(now < drawn, "the batch drawn without either (%d vertices, %d with the second)" % [now, drawn])
+	World.deterministic = was
+	b.free()

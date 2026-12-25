@@ -117,6 +117,74 @@ func test_a_hit_board_leaves_its_instances_and_draws_itself() -> void:
 	await physics_frames(2)
 
 
+## A buffer of instances (20 floats each) as a sorted list of its rows, to compare two whatever their order.
+static func _sorted_rows(buf: PackedFloat32Array) -> Array:
+	var out: Array = []
+	for i in range(0, buf.size(), 20):
+		out.append(Array(buf.slice(i, i + 20)))
+	out.sort()
+	return out
+
+
+## (#2209) Boards out of an instanced batch one after another: the first has the batch drawn again from
+## its list (it holds no copy of its instances till then); each one after is its last instances moved
+## into its place and the count brought down, the rest exactly as they were, the far lamps' boxes too.
+func test_boards_out_of_an_instanced_batch_leave_the_rest_as_they_were() -> void:
+	var b := _building(&"doctor_instances_swap")
+	await physics_frames(2)
+	var key: Array = []
+	for k: Array in b._batch_inst:
+		if key.is_empty() or (b._batch_members[k] as Array).size() > (b._batch_members[key] as Array).size():
+			key = k
+	var list: Array = (b._batch_members[key] as Array).duplicate()
+	if not check(list.size() >= 6, "an instanced batch with members to spare (%d)" % list.size()):
+		b.queue_free()
+		return
+	var rows_of := {}  # member -> its instances as its batch draws them
+	for m: StructureMember in list:
+		var buf := PackedFloat32Array()
+		b._board_rows(m, buf, PackedFloat32Array(), [Vector3.INF, -Vector3.INF])
+		rows_of[m] = buf
+	var mm := (b._batches[key] as MultiMeshInstance3D).multimesh
+	var left := func(but: Array) -> PackedFloat32Array:
+		var all := PackedFloat32Array()
+		for m: StructureMember in list:
+			if not m in but:
+				all.append_array(rows_of[m])
+		return all
+	check(_sorted_rows(mm.buffer) == _sorted_rows(left.call([])), "as built it draws each member's instances")
+	var first: StructureMember = list[0]
+	var remakes := Structure.batch_remakes
+	var edits := Structure.batch_edits
+	b.unbatch(first)
+	await physics_frames(2)
+	check_eq(Structure.batch_remakes - remakes, 1, "the first board out: drawn again from its list, once")
+	check(b._inst_live.has(key), "and it keeps its instances from then on")
+	mm = (b._batches[key] as MultiMeshInstance3D).multimesh
+	check(_sorted_rows(mm.buffer) == _sorted_rows(left.call([first])), "without the first board, the rest as they were")
+	# The next ones (one from the middle, the last, and the one moved into the middle one's place).
+	var out: Array = [first]
+	for m: StructureMember in [list[list.size() / 2], list[-1], list[-2]]:
+		out.append(m)
+		b.unbatch(m)
+		await physics_frames(2)
+		mm = (b._batches[key] as MultiMeshInstance3D).multimesh
+		var want: PackedFloat32Array = left.call(out)
+		check_eq(mm.instance_count, want.size() / 20, "%s out: its instances fewer by its own" % m.member_id)
+		check(_sorted_rows(mm.buffer) == _sorted_rows(want), "and every other board's as they were")
+		check_eq((b._inst_shadow[key] as PackedFloat32Array).size(), mm.instance_count * 12, "a far lamp's box for each still")
+		check((m.get_child(0) as MeshInstance3D).visible, "it's drawn on its own")
+	check_eq(Structure.batch_remakes - remakes, 1, "none of those drew the batch again from its list")
+	check_eq(Structure.batch_edits - edits, 3, "each was taken out where it was")
+	# A board added (a cut's end) has it drawn again whole, the boards out still out.
+	b._dirty_batch(key)
+	b._rebuild_dirty_batches()
+	mm = (b._batches[key] as MultiMeshInstance3D).multimesh
+	check(_sorted_rows(mm.buffer) == _sorted_rows(left.call(out)), "drawn again whole, it's the same boards")
+	b.queue_free()
+	await physics_frames(2)
+
+
 ## (#2118) A joined batch's member's rows in its group's buffer: [group, first float, floats], kept to look at
 ## after it's left (Structure._wood_rows).
 static func _rows_of(b: Structure, m: StructureMember, key: Array) -> Array:

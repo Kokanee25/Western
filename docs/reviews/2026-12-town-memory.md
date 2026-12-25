@@ -195,10 +195,63 @@ The furniture census (`--floor`): of the far buildings' furniture, 2,833 members
 mesh of their own (52 MB), 611 dressed members stay nodes with 1,240 meshes (76 MB; 1,100 vertices
 a mesh), and 5,164 could be rows but for the `kit` meta and the per-member `damaged` connection.
 
+**Third piece: a merge that comes in stale** (the second bug the review confirms,
+`Structure._batch_done`). Read in the source it isn't a wrong mesh that stays: a batch is merged
+by one job at a time and a batch changed meanwhile is merged again. What went wrong is the board
+between the two: a board unbatched before the first job is hidden till "its batch is drawn
+without it", the first job's mesh is exactly that, but the board was only shown if the batch
+hadn't changed since; a second shot into the same batch left the first board drawn by nothing
+till the second merge came in. Now a member is shown or hidden by whether the applied mesh draws
+it (`_show_rebuilt(key, drawn)`). `tests/test_member_memory.gd`
+(`test_a_second_shot_while_the_first_merge_is_out_leaves_no_board_undrawn`) fails on the old code.
+
 What's left, in the master chat's order: one board out of a batch without waking its neighbours;
 member and batch wakes counted in the tests; `MemberRows.can_sleep` refusing a fire slot and a
-per-member connection (one damage signal a structure, with the member's id); `_batch_done`
-applying a result when the batch was built again meanwhile (a direct `_build_batch` doesn't bump
-`_batch_gen`); `FireSystem._rebuild_grid` reading rows, not `get_members()`; then the furniture
-above, live members toward 11 to 13 KB, the load's analyses, the light, the allocator.
+per-member connection (one damage signal a structure, with the member's id);
+`FireSystem._rebuild_grid` reading rows, not `get_members()`; then the furniture above, live
+members toward 11 to 13 KB, the load's analyses, the light, the allocator.
 
+
+## Part 2, fourth piece (#2209): one board out of a batch, its neighbours left alone
+
+A ball through one board of a far hotel wall made every member of that wall's batch (64 or 512 of
+them) so the batch could be merged again. Now the struck board is made and nobody else.
+
+- **Boards drawn as instances** (most of a building: one unit board, a transform each): the first
+  board out after the build draws the batch again from its list, reading a resting row's place and
+  look from the table (no member made). After that a board out is its instance swapped for the last
+  and the count lowered: the far-lamp shadow's instances the same.
+- **Merged batches** (a few shapes each drawn once): where some of the batch rests, the struck
+  board's stretch of vertices collapses to a point where it is (as `_shadow_zero` and PropBatch do),
+  its stretch of the building's shadow too. A batch whose members are all nodes is merged again on a
+  worker as it always was: `tests/test_batch_rebuild.gd` and `test_member_memory.gd` pin that path.
+- **Counted in the tests** (`Structure.batch_remakes`, `batch_edits`, members made, beside
+  `StructureSleep.whole_wakes`): a ball into a resting hotel 120 m off makes 1 member of 15,697, draws
+  no batch again and takes 1 out in place.
+
+| Measured on the hotel (a piece of ~400 members), this workspace | |
+|---|---|
+| A piece woken for one board, as it was | 7.7 to 11.6 ms |
+| One member made | 0.12 to 0.14 ms |
+| Taken out in place | 0.035 to 0.06 ms |
+| An instanced batch's first draw from its rows (once a batch) | 2.9 to 3.9 ms, in the drawn frame's batch budget |
+
+Read back under Vulkan (lavapipe; the headless renderer keeps no vertex edit): 410 of the batch's
+vertices at a point and 410 of the shadow's, the other 6,518 where they were.
+
+**What a shot still makes.** A ball through a resting barber's wall makes 196 members where it made
+345: the two struck boards, and 194 the settle's analysis asks for by the node
+(`StructuralAnalysis.begin_update`). The analysis reading rows is the next saving for a shot.
+
+| Measured in turn (main as merged, `tools/town_memory_run.gd`) | Before (65f9c955) | Now |
+|---|---|---|
+| Today's valley, warmed peak | 3,806 MB | 3,800 MB (own count 3,264) |
+| Today's valley after the run through town | 3,823 MB | 3,814 MB |
+| Today's valley, no TownMemory | | 3,901 MB (own count 3,330) |
+| Planned town (16 stand-ins), warmed peak | | 4,390 MB (own count 3,792) |
+| The run into town: ticks over 1 ms | 3 (1.72 at worst) | 4 (1.85 at worst), all TownMemory's own resting and waking |
+| Every member made on a tick, at worst | 0.83 ms | 0.70 ms, no tick over 1 ms |
+
+This piece holds no memory and gives none back: the numbers moved with main (25 to 40 MB since the
+second piece's). The town is 294 MB over 4,096; the guards stay where they were
+(`town_peak_held_mb` 4,420).
