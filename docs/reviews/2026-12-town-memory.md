@@ -390,6 +390,12 @@ The peak now moves 30 MB between runs of the same code (the valley settled in 76
 of this piece ran on the run in on any of them (no mesh asked for by what it holds, none copied:
 the tool now prints both), and the next run of the same code had none. Not chased.
 
+**Measured again on main with saloon B's light in (5d1ed4df), this piece on it:** the valley 3,735
+to 3,748 MB warmed (3,833 with no TownMemory), the planned town 4,236; the run in clean on three
+runs of four (worst 0.62 to 0.91 ms), the fourth with one tick of 1.11 ms: the keeper's waking,
+two members made in its slices (0.10 ms), the rest of that call not found. So the run in is not
+yet clean every time: about one run in four has a tick or two over.
+
 **The town is 126 to 153 MB over 4,096**, from 250: about eleven of the sixteen planned buildings
 fit. `town_peak_held_mb` 4,420 to 4,300. (The stand-ins are today's buildings again, so they share
 more than sixteen new buildings will; the valley's own 30 to 40 MB is the surer number.)
