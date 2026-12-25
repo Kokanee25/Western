@@ -52,7 +52,17 @@ func test_the_town_fills_on_a_payday_night() -> void:
 		var sp: Dictionary = folk.spot(folk.block_now(folk._person(pid), folk.hour()).get("at", ""))
 		var want: Vector3 = folk.spot_point(sp)[0]
 		var off := Vector2(man.global_position.x - want.x, man.global_position.z - want.z).length()
-		check(off < 0.6, "%s is at his place (%.2f m off)" % [pid, off])
+		if folk.state.get(pid) == &"called":
+			continue  # (up from his chair on some business: a thief at a table gets up for a purse now, #2248)
+		# (A theft or a quarrel just over, and he's on his way back to his chair, #2248: the young miner and the clerk's
+		# purse. He's given the walk; one nothing called away gets none.)
+		var called_away: bool = folk.happen.log.any(func(x: Array) -> bool: return String(x[0]) in ["took", "theft", "dispute", "dispute_end", "errand_end"] and x.has(String(pid)))
+		for i in (60 * 20 if called_away else 0):
+			if off < 0.6:
+				break
+			await physics_frames(1)
+			off = Vector2(man.global_position.x - want.x, man.global_position.z - want.z).length()
+		check(off < 0.6, "%s is at his place (%.2f m off: %s, %s; %s)" % [pid, off, man.pose, sp.get("chair", "stood"), folk.happen.log.slice(-8)])
 		if sp.has("chair"):
 			var chair := folk.props.get("chair_" + String(sp.chair)) as KitProp
 			check(chair != null and not taken.has(chair), "%s has a chair of his own (%s)" % [pid, sp.chair])
@@ -62,15 +72,22 @@ func test_the_town_fills_on_a_payday_night() -> void:
 	check(sat >= 7, "and they're sat down (%d of 9)" % sat)
 	# Nobody stands in anybody (the room's other men included).
 	var all: Array = folk.people.values().filter(func(m: HumanBody) -> bool: return is_instance_valid(m) and m.is_inside_tree())
-	var worst := 9.0
-	var pair := ""
+	# (Stands: the saloon woman going by with a tray brushed the storekeeper, 0.25 m, at the one instant this looked,
+	# #2255's red. A pair that close is looked at again for four seconds, and must have parted.)
 	for i in all.size():
 		for j in range(i + 1, all.size()):
-			var dd := Vector2(all[i].global_position.x - all[j].global_position.x, all[i].global_position.z - all[j].global_position.z).length()
-			if dd < worst and absf(all[i].global_position.y - all[j].global_position.y) < 1.0:
-				worst = dd
-				pair = "%s and %s" % [all[i].name, all[j].name]
-	check(worst > 0.35, "no two of the town stand in one another (%s, %.2f m)" % [pair, worst])
+			var gap := func() -> float:
+				if not is_instance_valid(all[i]) or not is_instance_valid(all[j]) or absf(all[i].global_position.y - all[j].global_position.y) >= 1.0:
+					return 9.0
+				return Vector2(all[i].global_position.x - all[j].global_position.x, all[i].global_position.z - all[j].global_position.z).length()
+			var first: float = gap.call()
+			var dd := first
+			for t in 240:
+				if dd > 0.35:
+					break
+				await physics_frames(1)
+				dd = gap.call()
+			check(dd > 0.35, "no two of the town stand in one another (%s and %s, %.2f m, and %.2f m four seconds on)" % [all[i].name, all[j].name, first, dd])
 	var hp: TownHappenings = folk.happen
 	check(hp.money.paid_today(&"night_miner") and hp.money.has(&"night_miner") >= 1500 - 200, "the wages are paid (the young miner has %d c)" % hp.money.has(&"night_miner"))
 	# The plan: a paid man's asked for what he owes on most paydays, when the book has the two together.

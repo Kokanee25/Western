@@ -25,6 +25,8 @@ extends RefCounted
 ##   them may turn to you instead (`heard.you`, by his regard: pillar 6, people start things).
 ## - **The card table** talks between hands, not over them: CardGame asks `table_break` at each
 ##   hand's end; it starts a `saloon.table` exchange of the men sat there and answers how long to wait.
+## - **Kept** (#2248): each line you heard whole, by its key and who said it, with the day (`lines`, in the save): the
+##   Speech need `heard`, what Harlan's replies open on (TownReplies).
 ## - **The budget:** `step` every frame is a couple of compares; a start is looked for once `try_s`.
 ## Old one-line `chat` (ValleyFolk._chat_step) goes out the same way (`murmur`), so it fades too.
 
@@ -42,6 +44,10 @@ var d: Dictionary = DIALS.duplicate(true)
 
 ## Exchange id -> the town day you last heard it (saved); -1 never.
 var heard_day := {}
+## What Harlan's heard, whole (Events.heard): a line's key -> {who said it: the town day he last heard it} (saved).
+var lines := {}
+## Counts each line kept, so whoever asks after them needn't look again till there's another.
+var lines_n := 0
 ## The exchanges going on: [{ex, i, at, men {pid: HumanBody}, best, near_s, said}].
 var running: Array = []
 ## What ended and why: [ex id, why (done, shot, shout, spoke, gone, calm, story, noticed), lines said].
@@ -62,6 +68,46 @@ func _init(f: ValleyFolk, dials: Dictionary = {}) -> void:
 	for k: String in dials:
 		if not k.begins_with("_"):
 			d[k] = dials[k]
+	Events.heard.connect(_on_heard)
+	Speech.source(&"heard", speech_heard)
+
+
+## The talk that's kept once heard: the exchanges, and what's said over a happening. (Not a groan or a card called, which
+## filled the save with every line of the room's; a need on other talk adds its beginning here, #2248.)
+const KEPT: Array[String] = ["heard.", "happen."]
+
+
+func _on_heard(speaker: Node, key: String) -> void:
+	var pid := String((speaker as HumanBody).person_id) if speaker is HumanBody else ""
+	if pid == "" or not KEPT.any(func(k: String) -> bool: return key.begins_with(k)):
+		return
+	if not lines.has(key):
+		lines[key] = {}
+	(lines[key] as Dictionary)[pid] = folk.town_day()
+	lines_n += 1
+
+
+## Speech's `heard` need (#2248): has Harlan stood and heard this line? `want` its key, or a prefix (ending in '.' or
+## '_'); {"key", "by" (who said it), "today": true}; or a list, every one of them.
+func speech_heard(want: Variant, _speaker: Node, _opts: Dictionary) -> bool:
+	if want is Array:
+		return not (want as Array).is_empty() and (want as Array).all(func(w: Variant) -> bool: return speech_heard(w, null, {}))
+	var w: Dictionary = want if want is Dictionary else {"key": String(want)}
+	var key := String(w.get("key", ""))
+	if key == "":
+		return false
+	if not (key.ends_with(".") or key.ends_with("_")):
+		return _heard_one(key, w)
+	return lines.keys().any(func(k: String) -> bool: return k.begins_with(key) and _heard_one(k, w))
+
+
+func _heard_one(key: String, w: Dictionary) -> bool:
+	var by: Dictionary = lines.get(key, {})
+	var today := folk.town_day()
+	for pid: String in by:
+		if (not w.has("by") or pid == String(w.by)) and (not bool(w.get("today", false)) or int(by[pid]) == today):
+			return true
+	return false
 
 
 func _r(key: String, pid: String, what: String) -> float:
@@ -487,9 +533,24 @@ func clarity_at(listener: Node3D, man: Node3D) -> float:
 		ear = (listener as Player).camera.global_position
 	var mouth := man.global_position + Vector3.UP * 1.6
 	var c := clarity_of(ear.distance_to(mouth), float(d.clear_m), float(d.hear_m))
-	if c > 0.0 and not Sight.clear(listener, ear, mouth):
+	if c > 0.0 and walled(listener, ear, mouth):
 		c *= float(d.wall)
 	return c
+
+
+## Half of what talk gets round (m): a post at your ear isn't a wall (#2248: stood by one of the bar room's, you had a
+## third of the man a yard and a half off).
+const ROUND_M := 0.4
+
+
+## Is there a wall between `ear` and `mouth`: the line's stopped, and a line past either side of the ear with it? On a
+## physics frame only (Sight).
+static func walled(world: Object, ear: Vector3, mouth: Vector3) -> bool:
+	if Sight.clear(world, ear, mouth):
+		return false
+	var side := (mouth - ear).cross(Vector3.UP).normalized() * ROUND_M
+	return not (Sight.clear(world, ear + side, mouth) and Sight.clear(world, ear, ear + side, [], 0.0)) \
+			and not (Sight.clear(world, ear - side, mouth) and Sight.clear(world, ear, ear - side, [], 0.0))
 
 
 static func clarity_of(dist: float, clear_m: float, hear_m: float) -> float:
@@ -516,10 +577,15 @@ static func garbled(text: String, clarity: float, full_at: float, seed: int) -> 
 
 
 func save_dict() -> Dictionary:
-	return {"heard_day": heard_day.duplicate()}
+	var out := {"heard_day": heard_day.duplicate()}
+	if not lines.is_empty():
+		out["lines"] = lines.duplicate(true)
+	return out
 
 
 func load_dict(s: Dictionary) -> void:
 	heard_day = (s.get("heard_day", {}) as Dictionary).duplicate()
 	for k: String in heard_day:
 		heard_day[k] = int(heard_day[k])
+	lines = (s.get("lines", {}) as Dictionary).duplicate(true)
+	lines_n += 1

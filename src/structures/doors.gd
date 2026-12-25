@@ -250,7 +250,8 @@ func may_unlock(d: DoorLeaf, man: Node) -> bool:
 	if man == null:
 		return false
 	if man is Player:
-		return holds("player", d.key)
+		# (With the badge on he carries the deputy's ring, #2256: the jail and its cells are his to open.)
+		return holds("player", d.key) or (StoryState.has_fact("nolaw.deputy") and holds("deputy", d.key))
 	var pid := String(man.get(&"person_id")) if man.get(&"person_id") != null else ""
 	if holds(pid, d.key):
 		return true

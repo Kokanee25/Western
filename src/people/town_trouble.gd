@@ -25,6 +25,7 @@ extends RefCounted
 ##   goes only once shoved. Asked and nothing done: he holds it (`stood_by_him`).
 ## - **Asked** (#2206): a woman pestered asks the deputy herself, once, from stage 1 (`pester.ask_m`); left to its
 ##   end after that, she holds it too.
+## - **What Harlan's heard** (#2248, TownReplies): with nothing on, T is a reply to the man he faces.
 ## - **The quick word** (`options`, `word`): the lines that fit the happening nearest Harlan (within `word.word_m`),
 ##   and the answer of the nearest man in it, from his nerve, temper (`dials.temper`, else 1 - duty), drink and
 ##   opinion of Harlan (`mind`, seedable): backs off, mouths off and goes, mouths off and stays, or escalates (a
@@ -756,7 +757,7 @@ func near(p: Node3D) -> Dictionary:
 	var best := {}
 	var best_d := _n(_wd(), "word_m", 8.0)
 	for h: Dictionary in hp.running:
-		if not h.kind in ["dispute", "pester", "fight", "stay"] or (h.kind == "stay" and h.get("phase") == "house"):
+		if not h.kind in ["dispute", "pester", "fight", "stay", "comeback"] or (h.kind == "stay" and h.get("phase") == "house") or h.get("phase") == "fetch":
 			continue
 		var dd := p.global_position.distance_to(h.at as Vector3)
 		if dd <= best_d:
@@ -784,6 +785,8 @@ func options(p: Node3D) -> Array:
 			return ["leave_it", "get_out"]
 		"stay":
 			return ["get_out", "easy"]
+		"comeback":
+			return ["easy", "get_out"]
 		"fight":
 			return ["break_it_up", "enough"] if h.get("phase") == "fists" else ["break_it_up", "easy"]
 	return ["break_it_up", "easy"]
@@ -799,6 +802,7 @@ func tell_keys(h: Dictionary, harlan: Node3D) -> void:
 	var said := String((((_wd().get("lines", {}) as Dictionary).get(options(p)[0], {})) as Dictionary).get("text", ""))
 	var text := String(keys.get(String(h.kind), keys.get("any", ""))).replace("{word}", said)
 	hp.log.append(["keys", String(h.kind), text])
+	h["keys"] = text
 	if text != "" and p.wounds != null:
 		p.wounds.say(text, Cues.read_s(text), false, true)
 
@@ -814,6 +818,8 @@ func could_part(p: Player) -> bool:
 ## The man in `h` the word is to: the nearest of its men (never the woman).
 func man_of(h: Dictionary, p: Node3D) -> StringName:
 	var ids: Array = [StringName(h.a)] if h.kind in ["pester", "stay"] else [StringName(h.a), StringName(h.b)]
+	if h.kind == "comeback":
+		ids = [StringName(h.lead)]  # (the one who does the talking, #2256)
 	var best: StringName = ids[0]
 	var best_d := INF
 	for pid: StringName in ids:
@@ -882,16 +888,19 @@ func word(p: Node3D, line: String, threat := false) -> Dictionary:
 	if pays and ans in ["backs_off", "mouths_goes"]:
 		out["paid"] = _pays(h, pid, p, ans == "mouths_goes")
 		return out
+	# (A man who's come over about last night isn't told to mind his business, nor tells Harlan to: his own words, #2256.)
+	var over: bool = h.kind == "comeback"
+	var said := "tomorrow.back.word." if over else "happen.word."
 	match ans:
 		"backs_off":
-			hp._say(pid, "happen.word.backs_off", &"", {}, true)
+			hp._say(pid, said + "backs_off", &"", {}, true, p if over else null)
 			_end(h, "settled", p, "quick")
 		"mouths_goes":
-			hp._say(pid, "happen.word.mouths_goes", &"", {}, true)
+			hp._say(pid, said + "mouths_goes", &"", {}, true, p if over else null)
 			h["went"] = String(pid)
 			_end(h, "went", p, "quick")
 		"mouths_stays":
-			hp._say(pid, "happen.word.mouths_stays", &"", {}, true)
+			hp._say(pid, said + "mouths_stays", &"", {}, true, p if over else null)
 			h.stayed = true
 			h.heat = maxf(float(h.heat) - _n(_wd(), "stay_cool", 0.25), 0.0)
 			if h.kind == "fight" and h.get("phase") == "square":
@@ -912,30 +921,35 @@ func _pays(h: Dictionary, owes: StringName, p: Node3D, sour: bool) -> int:
 	if n <= 0:
 		hp._say(owes, "happen.debt.broke", to, sum, true)
 		_end(h, "settled", p, "quick")
+		hp.tomorrow.debt_note(owes, to, "broke")
 		return 0
 	hp._say(owes, "happen.debt.pays.part" if n < due else ("happen.debt.pays.sour" if sour else "happen.debt.pays"), to, sum, true)
-	var mt := folk.folk_man(to)
-	var mo := folk.folk_man(owes)
 	hp._later.append([2.2, func() -> void:
 		if is_instance_valid(p):
 			hp._say(to, "happen.debt.thanks" if n >= due else "happen.debt.thanks.part", owes, sum, true, p)])
+	hp.running.erase(h)
+	_release([StringName(h.a), StringName(h.b)])
+	paid_over(owes, to, n, h.at, p, "quick", String(h.over))
+	return n
+
+
+## `n` cents paid `to` by the man who `owes` them, Harlan's doing (`by` "quick" the word, "reply" what he'd heard,
+## #2248): the two men's regard, the town's news, the grudge, the history.
+func paid_over(owes: StringName, to: StringName, n: int, at: Vector3, p: Node3D, by: String, over := "debt") -> void:
+	var mt := folk.folk_man(to)
+	var mo := folk.folk_man(owes)
 	if folk.regard != null:
 		if mt != null:
-			folk.regard.saw_harlan("got_his_money", h.at, p, mt, [], true)
+			folk.regard.saw_harlan("got_his_money", at, p, mt, [], true)
 		if mo != null:
-			folk.regard.saw_harlan("made_to_pay", h.at, p, mo, [], true)
-	hp.running.erase(h)
-	for pid: StringName in [StringName(h.a), StringName(h.b)]:
-		if folk.state.get(pid) == &"called":
-			folk.state[pid] = &"in"
-			folk._due[pid] = true
+			folk.regard.saw_harlan("made_to_pay", at, p, mo, [], true)
 	if folk.news != null and mt != null and mo != null:
-		folk.news.happen(&"paid_up", mo, mt, h.at, TownMoney.words(n), [mo, mt], [mo, mt], p)
+		folk.news.happen(&"paid_up", mo, mt, at, TownMoney.words(n), [mo, mt], [mo, mt], p)
 	grudge(owes, to)
-	hp.history.append({"day": folk.town_day(), "h": snappedf(folk.hour(), 0.01), "kind": "dispute", "end": "paid", "by": "quick",
-			"who": String(owes), "whom": String(to), "over": String(h.over), "harlan": true, "cents": n})
-	hp.log.append(["dispute_end", "paid", "quick", String(owes), String(to), n])
-	return n
+	hp.tomorrow.debt_note(owes, to, "part", n)
+	hp.history.append({"day": folk.town_day(), "h": snappedf(folk.hour(), 0.01), "kind": "dispute", "end": "paid", "by": by,
+			"who": String(owes), "whom": String(to), "over": over, "harlan": true, "cents": n})
+	hp.log.append(["dispute_end", "paid", by, String(owes), String(to), n])
 
 
 ## He escalates at Harlan: a hand to his gun (he carries one, nerve over `gun_nerve`), a swing (hot or drunk), else a
@@ -948,8 +962,12 @@ func escalate(h: Dictionary, pid: StringName, p: Node3D) -> String:
 	elif float(x.temper) >= _n(_wd(), "swing_temper", 0.75) or bool(x.drunk):
 		how = "swing"
 	h.escalated = how
-	hp._say(pid, "happen.word.escalates." + how, &"", {}, true)
+	hp._say(pid, "tomorrow.back.swings" if h.kind == "comeback" and how != "gun" else "happen.word.escalates." + how, &"", {}, true)
 	var m := folk.folk_man(pid)
+	if h.kind == "comeback" and how != "gun":  # (his friend's in it with him, #2256)
+		hp.tomorrow._fight(h, p, pid)
+		hp.log.append(["escalates", how, String(pid)])
+		return how
 	match how:
 		"gun":
 			Events.deed.emit(m, &"hand_to_gun", p, m.global_position)
@@ -963,6 +981,8 @@ func escalate(h: Dictionary, pid: StringName, p: Node3D) -> String:
 		if how != "gun" and hp.is_free(StringName(c.a)) and hp.is_free(StringName(c.b)) \
 				and not is_woman(StringName(c.a)) and not is_woman(StringName(c.b)):
 			start_fight(c)
+	elif h.kind == "comeback":
+		hp.tomorrow.end_back(h, "gun", null)
 	hp.log.append(["escalates", how, String(pid)])
 	return how
 
@@ -994,5 +1014,7 @@ func _end(h: Dictionary, how: String, p: Node3D, by: String) -> void:
 			end_fight(h, how, p, by)
 		"stay":
 			end_stay(h, how, p, by)
+		"comeback":
+			hp.tomorrow.end_back(h, how, p, by)
 		_:
 			hp._end_dispute(h, "settled" if how == "settled" else "went", p, by)

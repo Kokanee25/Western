@@ -35,6 +35,20 @@ func _box(size: Vector3, at: Vector3) -> StaticBody3D:
 	return b
 
 
+func _loose(size: Vector3, at: Vector3) -> RigidBody3D:
+	var b := RigidBody3D.new()
+	b.collision_layer = Layers.WORLD
+	b.freeze = true
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	b.add_child(shape)
+	b.position = at
+	world.add_child(b)
+	return b
+
+
 func _man(at: Vector3, facing_deg := 0.0) -> HumanBody:
 	var man := HumanBody.new()
 	man.position = at
@@ -172,6 +186,64 @@ func test_a_slanted_leg_behind_you_does_not_stop_the_look_back() -> void:
 	check(out, "out of the pocket and through (at %s)" % player.global_position)
 
 
+## Main's red of 2026-12-25 (the shack's front door again): a loose bit of the broken door underfoot. A sweep that starts
+## in anything meets nothing after, so the look read clear through the leaf and the wall.
+func test_a_loose_piece_underfoot_does_not_hide_the_wall() -> void:
+	_box(Vector3(8, 2.4, 0.2), Vector3(0, 1.2, -1.0))
+	await _player(Vector3(0, 0.05, 0), Vector3(0, 0, -5))
+	var gw := player.give_way
+	var bits: Array[RigidBody3D] = []
+	for touch: float in [0.0, 0.002, 0.005, 0.01, 0.015, 0.02, 0.04]:
+		for b in bits:
+			b.position.y = -5.0
+		bits = [_loose(Vector3(0.6, 0.1, 0.6), Vector3(0.0, 0.05, 0.0)), _loose(Vector3(0.1, 0.6, 0.6), Vector3(player.tuning.radius + 0.05 - touch, 0.4, 0.0))]
+		player.global_position = Vector3(0, 0.1 - touch, 0)
+		await physics_frames(1)
+		var xf := Transform3D(player.global_basis, Vector3(0, 0.1 - touch, 0))
+		check(not gw._through(xf, Vector3(0, 0, -2.0)), "a wall before you is a wall, with a loose piece touching you by %.3f m" % touch)
+		check(gw._through(xf, Vector3(0, 0, 1.0)), "and the open way behind you is open (%.3f m)" % touch)
+
+
+## Up on a loose board lying in a doorway, your head at its lintel, your shoulder a finger off its jamb (the shack's front
+## door, 2026-12-25: the jamb stopped the stoop, and you were held there): you step off it, and through.
+func test_up_on_a_loose_board_with_your_head_at_the_lintel_you_step_off_it() -> void:
+	await _player(Vector3(0, 0.05, 3.0), Vector3(0, 0, -8))
+	await physics_frames(10)
+	var tall := player.collision.position.y + (player.collision.shape as CapsuleShape3D).height * 0.5
+	_box(Vector3(6, 0.5, 0.3), Vector3(0, tall + 0.03 + 0.25, -0.5))  # (the lintel)
+	_box(Vector3(1.0, 2.4, 0.3), Vector3(-0.5 - player.tuning.radius * 0.95 + 0.01, 1.2, -0.55))  # (the jamb, at your left)
+	var board := _loose(Vector3(1.25, 0.23, 1.2), Vector3(0.36, 0.115, -0.35))
+	board.mass = 4.0
+	board.add_to_group(&"rubble")
+	player.global_position = Vector3(0, 0.24, 0.1)
+	player.velocity = Vector3.ZERO
+	Input.action_press(&"move_forward")
+	var out := await wait_until(func() -> bool: return player.global_position.z < -1.5, 60 * 6)
+	Input.action_release(&"move_forward")
+	check(out, "off it and through (you %s)" % player.global_position)
+	await physics_frames(20)
+	check(not player.wading_through(board), "clear of it, it's solid to you")
+
+
+## And a man stood at the leaf's end, on the one way round it out of its pocket: he's asked to give way, and the way
+## round isn't thrown away on touching him.
+func test_a_man_on_the_way_round_a_leaf_gives_way() -> void:
+	_box(Vector3(6, 2.4, 0.2), Vector3(-3.5, 1.2, -2.0))
+	_box(Vector3(6, 2.4, 0.2), Vector3(3.35, 1.2, -2.0))
+	_box(Vector3(0.05, 2.0, 0.9), Vector3(0.325, 1.0, -1.45))  # (the leaf: from the wall's face to z -1)
+	_box(Vector3(0.2, 2.4, 6.0), Vector3(1.3, 1.2, 0.0))  # (the bunk's side of the pocket)
+	for x: float in [0.0, 0.15, 0.3]:
+		var man := _man(Vector3(x, 0.0, -0.6), 0.0)
+		await _player(Vector3(0.78, 0.02, -1.55), Vector3(0.78, 0, -8))
+		Input.action_press(&"move_forward")
+		var out := await wait_until(func() -> bool: return player.global_position.z < -2.6, 60 * 8)
+		Input.action_release(&"move_forward")
+		check(out, "he's at %.2f: out of the pocket and through (you %s, he %s)" % [x, player.global_position, man.global_position])
+		man.queue_free()
+		player.queue_free()
+		await physics_frames(2)
+
+
 func test_a_man_in_a_doorway_backs_out_and_you_are_through() -> void:
 	_box(Vector3(6, 2.4, 0.2), Vector3(-3.5, 1.2, -2.0))
 	_box(Vector3(6, 2.4, 0.2), Vector3(3.5, 1.2, -2.0))
@@ -182,6 +254,25 @@ func test_a_man_in_a_doorway_backs_out_and_you_are_through() -> void:
 	check(took < 5.0, "through the doorway in %.1f s" % took)
 	check(not _in_a_wall(man), "he's not in the wall (%s)" % man.global_position)
 	check(absf(man.global_position.z + 2.0) > 0.3, "he backed out of it (z %.2f)" % man.global_position.z)
+
+
+## The shack's door, Kett come back into it (2026-12-25): a man in a nook with nowhere to step, a wall
+## on the side you'd been going round him by, the floor open on the other. Held there for as long as you walked;
+## after a beat it's round him by the open side.
+func test_held_between_a_man_who_cant_move_and_a_wall_you_go_round_the_other_side() -> void:
+	_box(Vector3(0.2, 2.4, 30.0), Vector3(-0.45, 1.2, 0.0))  # the wall at your left
+	_box(Vector3(0.36, 2.4, 0.3), Vector3(-0.17, 1.2, -0.75))  # and its return, at his left
+	_box(Vector3(1.0, 2.4, 0.2), Vector3(0.1, 1.2, -1.0))  # behind him
+	_box(Vector3(0.1, 2.4, 0.3), Vector3(0.66, 1.2, -0.75))  # at his right
+	var man := _man(Vector3(0.32, 0.0, -0.6), 180.0)
+	await _player(Vector3(0.0, 0.05, 0.0), Vector3(0.0, 0.0, -5.0))
+	var gw := player.give_way
+	Input.action_press(&"move_forward")
+	var held := await wait_until(func() -> bool: return gw.contact == man, 60)
+	check(held, "you're against him")
+	gw._side = -1.0  # by the wall (his right-hand side of the line to him is +x)
+	var out := await wait_until(func() -> bool: return player.global_position.x > 0.6, 60 * 5)
+	check(out, "round him by the open side within 5 s (you %s, he %s, %s)" % [player.global_position, man.global_position, gw.stats])
 
 
 func test_a_slow_man_in_a_narrow_way_gets_a_gentle_push() -> void:

@@ -278,8 +278,29 @@ func _on_spoke(speaker: Node, text: String) -> void:
 		# kept up over the fight's barks (#1953: "I quit! Don't shoot!" went under three shouts and he
 		# was shot after it).
 		_talk_keep_s = Speech.passing_keep_s if Speech.passing else INF
-		_show("%s: \"%s\"" % [who, text], FaceSpeech.read_seconds(text), false, pin_next_talk or _gives_up(speaker), true)  # (#1845)
+		var line := "%s: \"%s\"" % [who, text]
+		if Speech.passing and Speech.passing_key != "":
+			_to_hear[line] = [speaker, Speech.passing_key]
+		_show(line, FaceSpeech.read_seconds(text), false, pin_next_talk or _gives_up(speaker), true)  # (#1845)
 		_talk_keep_s = INF
+		_hear_shown()
+
+
+## Lines said to be heard once they're on the screen: the row's text -> [who, the line's key] (#2248).
+var _to_hear := {}
+
+
+## What's come up on the screen has been heard (Events.heard); what waited and was dropped never was.
+func _hear_shown() -> void:
+	for line: String in _to_hear.keys():
+		var up := func(l: Array) -> bool: return String(l[0]) == line
+		if _lines.any(up):
+			var h: Array = _to_hear[line]
+			_to_hear.erase(line)
+			if is_instance_valid(h[0]):
+				Events.heard.emit(h[0], h[1])
+		elif not _waiting.any(up):
+			_to_hear.erase(line)
 
 
 ## How far the town's talk is read, and its shouts (m); what a wall between leaves of it (#2230: the card table's
@@ -305,10 +326,11 @@ func _reads(speaker: Node, at: Vector3) -> bool:
 		if d > far:
 			return false
 		# (The ray only on the physics frame, where the folk's lines go out; else as if nothing's between.)
-		if Engine.is_in_physics_frame() and not Sight.clear(player, ear, at + Vector3.UP * 1.6):
+		if Engine.is_in_physics_frame() and Overheard.walled(player, ear, at + Vector3.UP * 1.6):
 			return false
 	if tier >= Speech.Tier.PLAYER or d <= NEAR_M or Speech.passing_to == player \
-			or Speech.passing_key.begins_with("card.") and player.seat != null and player.seat.seated():
+			or Speech.passing_key.begins_with("card.") and player.seat != null and player.seat.seated() \
+			or TownReplies.stands_on(Speech.passing_key):  # (what you could use isn't lost among the room's chat, #2248)
 		return true
 	return _lines.size() + _waiting.size() + (1 if _heard_time > 0.0 else 0) < TALK_ROWS
 
@@ -335,9 +357,10 @@ func _on_overheard(speaker: Node, text: String, info: Dictionary) -> void:
 	if c < float(Overheard.DIALS.min_clarity):
 		return
 	var ex := String(info.get("exchange", ""))
-	if _heard_time > 0.0 and ex != _heard_ex and (c < _heard_clarity or _heard_up < _heard_floor):
+	var use := TownReplies.stands_on(String(info.get("line", "")))  # (what you could use isn't lost among the room's chat, #2248)
+	if _heard_time > 0.0 and ex != _heard_ex and (c < _heard_clarity or _heard_up < _heard_floor) and not use:
 		return  # the nearer talk stays up, and any till it could be read (#2230)
-	if _heard_time <= 0.0 and _lines.size() >= TALK_ROWS:
+	if _heard_time <= 0.0 and _lines.size() >= TALK_ROWS and not use:
 		return  # (the screen's full of talk: heard, not printed)
 	var full := float(Overheard.DIALS.full_at)
 	var shown := Overheard.garbled(text, c, full, hash(text))
@@ -352,6 +375,8 @@ func _on_overheard(speaker: Node, text: String, info: Dictionary) -> void:
 	_heard_up = 0.0
 	_heard_floor = floor_s(shown)
 	last_heard = [String(speaker.get("person_id")) if speaker.get("person_id") != null else "", shown, c]
+	if c >= full and String(info.get("line", "")) != "":
+		Events.heard.emit(speaker, String(info.line))
 
 
 ## Show a line; `hold` keeps people's talk off the screen while it shows; `pin` (a story's prompt,
@@ -564,6 +589,8 @@ func _lines_step(delta: float) -> void:
 		_draw_lines()
 	else:
 		_message_time = maxf(_message_time - delta, 0.0)
+	if not _to_hear.is_empty():
+		_hear_shown()
 
 
 ## Ballistics reached the player's capsule. Traces the rest of the path through the body inside.
@@ -1357,6 +1384,8 @@ func _law_cue(delta: float) -> void:
 		var vf := n as ValleyFolk
 		if vf == null or vf.law == null:
 			continue
+		if vf.happen != null and vf.happen.tomorrow.having_it_out():
+			return  # (a first hint is held over people's talk: not over what a man's come across the room to say, #2256)
 		if not Cues.told("word") and vf.happen != null and vf.happen.trouble.could_part(player):
 			Cues.tell(player, "word", "text", _day_cycle as DayCycle)
 			return

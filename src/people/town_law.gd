@@ -522,6 +522,8 @@ func drunk_in_front(p: Player) -> HumanBody:
 			continue
 		if SceneHold.answers_for(&"arrest", m) or (folk.news != null and folk.news._is_story(pid)):
 			continue
+		if folk.happen != null and folk.happen.tomorrow.come_over(pid):
+			continue  # (he's come over to have it out: that first, and no hint held over what he says, #2256)
 		var off := off_view(p, m, _n("lead_m", 4.0))
 		if off < best_off:
 			best_off = off
@@ -599,7 +601,10 @@ func _tank_step(delta: float, p: Player) -> void:
 		if float(_led[pid]) > 0.0:
 			continue
 		_led[pid] = 0.5
-		walk_behind(m.get_node_or_null(^"Brain") as CivilianBrain, m, p, door)
+		var b := m.get_node_or_null(^"Brain") as CivilianBrain
+		if b != null:
+			folk.roster._stand_up(b)  # (sat at a table he never got up for it: his chair kept him, #2248)
+		walk_behind(b, m, p, door)
 
 
 ## A pace behind Harlan on his way to `door`; the last of it, the door itself (TownDrunk's walk, shared).

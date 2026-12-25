@@ -289,6 +289,14 @@ func test_a_planned_debt_starts_between_its_own_two() -> void:
 ## An appointment the town keeps (#1941, #2206): before a planned asking the one owed says so, and when,
 ## to whoever's beside her; once; not in the man's own hearing; and the asking then comes at its hour.
 func test_the_one_owed_says_beforehand_when_she_means_to_ask() -> void:
+	_foretold(true)
+
+
+func test_she_says_it_near_the_hour_whether_harlan_is_by_or_not() -> void:
+	_foretold(false)
+
+
+func _foretold(you_by: bool) -> void:
 	# (Said before anything is running: not under `happen.`'s need of a happening, which Speech refused it by.)
 	var needs := Speech.needs_of("happen.debt.means")
 	check(needs.has("planned") and needs.has("to") and not needs.has("happening"), "it needs the plan and a listener, not a happening: %s" % [needs])
@@ -322,6 +330,13 @@ func test_the_one_owed_says_beforehand_when_she_means_to_ask() -> void:
 	SceneHold.live.erase(scene)
 	scene.free()
 	check(_said("happen.debt.means").is_empty(), "nothing while a scene has the town: %s" % [_said("happen.debt.means")])
+	# Kept for Harlan to be by (#2248), but not for ever: `last_h` before the asking it's said with him or without.
+	_run(hp, 8.0)
+	check(_said("happen.debt.means").is_empty(), "an hour before, with Harlan off across town, it's kept: %s" % [_said("happen.debt.means")])
+	if you_by:
+		t.harlan.position = her + Vector3(0.0, 0.0, 4.0)
+	else:
+		t.set_clock(8, 22.0)
 	_run(hp, 8.0)
 	var said := _said("happen.debt.means")
 	check_eq(said.size(), 1, "she says it once: %s" % [said])

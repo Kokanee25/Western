@@ -783,6 +783,8 @@ func _put_down(foe: TryBrawlFoe) -> void:
 	if out != Vector3.INF:
 		w.floor_wake.where = "on the walk outside, where they've put you"
 	_news_of_it(vf, man, took)
+	if vf != null and vf.happen != null:
+		vf.happen.tomorrow.even(man.person_id)  # (they're even: he's nothing to come back for, #2256)
 	head_j = 0.0
 	_head_told = false
 	log.append(["put_down", man.person_id, took, out != Vector3.INF])

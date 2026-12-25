@@ -136,7 +136,8 @@
   (`run.py` 20 seeds, `tally.py`, `fp_view.gd` first-person frames).
 - `QuickWord` (`quick_word.gd`, #2038; PlayerWounds' `word`): T (the pad's d-pad left, G's, when trouble's in reach)
   says the line for the moment (TownTrouble.options); two fit: the first shows, a tap within `swap_s` swaps, said
-  when the window shuts; a threat with a gun out or your hands on him (`hands_s`). Ctrl+T stays the test key (exact).
+  when the window shuts; a threat with a gun out or your hands on him (`hands_s`). No trouble by: a reply (`reply.<id>`,
+  TownReplies, #2248), which holds while its words are up. Ctrl+T stays the test key (exact).
 - `PlayerGiveWay` (`player_give_way.gd`, `config/give_way.json`; #1939): never stuck behind a man. A man stood in
   your path (`see_m`, `lane_m`) steps aside after his reaction (slower drunk, busy, hemmed in; a hostile one never), to
   his side, the other, a diagonal back, or straight back out of a doorway (`_spot`, `room()` casts his walk's sweep);
@@ -153,6 +154,9 @@
   `GAP_ON_M` past where you stood: walked to back then along, `_gap_legs`; a loose piece, any RigidBody3D, or a man's
   blocker isn't a wall). #2000: square to it (`GAP_SQUARE_ON`), a slide mostly sideways isn't headway (the kicked
   front leaf's end slid you into the pocket on its hinge side); behind the storeroom's leaf you're taken round its end.
+  2026-12-25: a man on the leg you're walking round to a gap is the one asked, and the way round kept (`on_leg`); what's
+  loose and touching you is left out before a sweep starts (`_touching`: Jolt's sweep from a touch meets nothing after).
+  Up on a loose piece with your head at a lintel and no room to stoop, `Player._step_over` lets the piece go (`_underfoot`).
 
 Even steps (#643): `tests/test_walk_steps.gd` walks 30 steps down Main Street headless (each step's
 length to `user://walk_steps.csv`; none over 1.15x the median, no tick's travel over 1.15x). A
