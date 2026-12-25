@@ -8,13 +8,13 @@ void vertex() {
 
 void fragment() {
 	float edge = clamp(dot(normalize(NORMAL),normalize(VIEW)),0.0,1.0);
-	float center = smoothstep(0.05,0.98,edge);
+	float center = smoothstep(0.33,1.0,edge);
 	float mantle = smoothstep(0.015,0.19,height) * (1.0-smoothstep(0.34,1.06,height));
 	float core = center * mantle;
-	vec3 hue = mix(vec3(1.0,0.22,0.021),vec3(1.0,0.70,0.27),core);
-	hue = mix(vec3(0.27,0.43,0.72),hue,smoothstep(0.015,0.105,height));
+	vec3 hue = mix(vec3(1.0,0.106,0.002),vec3(1.0,0.56,0.086),core);
+	hue = mix(vec3(0.15,0.28,0.67),hue,smoothstep(0.015,0.135,height));
 	float foot = smoothstep(0.0,0.08,height);
-	ALBEDO = hue * (1.2 + 3.8*mantle + 4.7*core);
-	ALPHA = (0.38 + 0.62*smoothstep(0.02,0.58,edge)) *
+	ALBEDO = hue * (0.39 + 0.54*mantle + 0.96*core);
+	ALPHA = (0.22 + 0.78*smoothstep(0.07,0.86,edge)) *
 			(0.5+0.5*foot) * (1.0-smoothstep(0.65,1.0,height));
 }

@@ -65,12 +65,15 @@ def valley(root):
 
 def generate(root, local, dest=None):
     detail, pictures = bench(root) if local else valley(root)
-    dest = dest or root
+    write_page(dest or root, detail, pictures)
+
+
+def write_page(dest, detail, pictures):
     dest.mkdir(parents=True, exist_ok=True)
     template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
     data = json.dumps(dict(info=detail, pictures=pictures), allow_nan=False).replace("<", "\\u003c")
     page = template.replace("/*REVIEW_DATA*/", data)
-    if local:
+    if detail["scope"] == "isolated":
         (dest / "bench.json").write_text(json.dumps(detail, indent=2) + "\n", encoding="utf-8")
     (dest / "index.html").write_text(page, encoding="utf-8")
     print("Compared", sum(map(len, pictures.values())), "stills in", dest / "index.html")

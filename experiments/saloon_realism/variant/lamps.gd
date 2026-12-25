@@ -4,6 +4,7 @@ extends RefCounted
 const METAL := preload("res://experiments/saloon_realism/variant/turned_metal.gdshader")
 const FLAME := preload("res://experiments/saloon_realism/variant/wick.gdshader")
 const GLASS := preload("res://experiments/saloon_realism/variant/lamp_glass.gdshader")
+const CONTACT := preload("res://experiments/saloon_realism/variant/lamp_contact.gdshader")
 const TYPES := [&"oil_lamp", &"hanging_lamp", &"hanging_lamp_shaded", &"reflector_lamp"]
 var _meshes := {}
 var _materials := {}
@@ -21,7 +22,8 @@ func _alloy(kind := "gold") -> ShaderMaterial:
 	var spec: Array = {
 		"gold": ["d8ac63",0.23,0.85], "bead": ["e5be79",0.18,0.92],
 		"bronze": ["79502c",0.35,0.78], "gallery": ["c99250",0.32,0.82],
-		"wheel": ["deaf64",0.27,0.88], "wick": ["231c17",0.65,0.12]
+		"wheel": ["deaf64",0.27,0.88], "wick": ["231c17",0.65,0.12],
+		"silver": ["73726e",0.42,0.84]
 	}[kind]
 	mat.set_shader_parameter("alloy",Color(spec[0]))
 	mat.set_shader_parameter("finish",spec[1])
@@ -33,8 +35,11 @@ func _alloy(kind := "gold") -> ShaderMaterial:
 
 
 func _make_mesh(key: String, path: Array, n: int) -> ArrayMesh:
-	if _meshes.has(key):
-		return _meshes[key]
+	# A wall lamp and a hanging lamp both name their trim Rim, but their
+	# oil reservoirs have different heights. Cache by profile as well.
+	var mesh_id := [key,path,n]
+	if _meshes.has(mesh_id):
+		return _meshes[mesh_id]
 	var points := PackedVector2Array()
 	for row: Array in path:
 		points.append(Vector2(row[0],row[1]))
@@ -53,7 +58,7 @@ func _make_mesh(key: String, path: Array, n: int) -> ArrayMesh:
 			var v := r*p.x+Vector3.UP*p.y
 			if key=="Flame":
 				v.z *= 0.67
-				v.x += 3.1*pow(p.y/52.0,2.4)
+				v.x += 3.8*pow(p.y/52.0,2.4)-1.1*sin(p.y*0.103)
 			pos.append(v*0.001)
 			norms.append((r*tangent.y-Vector3.UP*tangent.x).normalized())
 			uv.append(Vector2(float(s)/n,p.y))
@@ -68,7 +73,7 @@ func _make_mesh(key: String, path: Array, n: int) -> ArrayMesh:
 	arrays[Mesh.ARRAY_INDEX]=idx
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-	_meshes[key]=mesh
+	_meshes[mesh_id]=mesh
 	return mesh
 
 
@@ -84,6 +89,11 @@ func _part(parent: Node3D, key: String, path: Array, mat: Material, n:=80) -> Me
 
 
 func _base(root: Node3D) -> void:
+	if not _materials.has("Contact"):
+		var shade := ShaderMaterial.new()
+		shade.shader=CONTACT
+		_materials["Contact"]=shade
+	_part(root,"Contact",[[95,0.32],[0,0.32]],_materials["Contact"],48)
 	# A weighted foot with two rolled edges, a narrow pedestal and a rounded oil font.
 	_part(root,"Foot",[[0,0],[64,0],[67,0.2],[69,1],[70,2.5],[70,4],[69.4,5.5],[68,6.2],
 		[66,6.6],[66,8],[65.6,9],[64,10],[58,11],[56,12],[54,14],[51,16],[46,18],
@@ -110,7 +120,7 @@ func _base(root: Node3D) -> void:
 		clip.position=turn*Vector3(0,0.152,0.029)
 		clip.basis=turn*Basis(Vector3.RIGHT,0.17)*Basis.from_scale(Vector3(1.85,1,0.52))
 	var cap := _part(root,"Filler",[[10,0],[10,3],[9,4],[8,5],[9,6],[10.5,6.5],[10.5,11],[10,11.5],[7,12],[0,12]],_alloy("wheel"),64)
-	cap.position=Vector3(-0.032,0.105,0.024)
+	cap.position=Vector3(-0.032,0.1075,0.024)
 	cap.rotation.z=0.32
 	var shaft := _part(root,"Spindle",[[1.5,0],[1.7,39],[1.5,41],[0,42]],_alloy("bronze"),16)
 	shaft.position=Vector3(0,0.132,0)
@@ -129,6 +139,7 @@ func _glass(root: Node3D, low: float, top: float, wick: float, lit: bool) -> voi
 		m.shader=GLASS
 		m.set_shader_parameter("glow",1.0 if lit else 0.0)
 		m.set_shader_parameter("burner",wick*0.001)
+		m.set_shader_parameter("lip",top*0.001)
 		m.render_priority=2
 		_materials[glass_key]=m
 	var path := []
@@ -153,6 +164,43 @@ func _glass(root: Node3D, low: float, top: float, wick: float, lit: bool) -> voi
 		tongue.position.y=tip.position.y
 
 
+func _fixture(model: Node3D, root: Node3D, kind: StringName) -> void:
+	var wall := kind==&"reflector_lamp"
+	# The original burner has an open top. Seat the wick inside that opening.
+	var bridge := _part(root,"WickSeat",[[26,-18],[27,-16],[26,-13],[22,-11],[14,-10],
+		[11,-9],[10,-7],[9,-4],[8,-3],[0,-3]],_alloy("bronze"),48)
+	bridge.position.y=0.215 if wall else 0.284
+	var band := _part(root,"Band",[[31,143],[32,144],[32,150],[31,151]],_alloy("gallery"),72)
+	band.position.y=0.053 if wall else 0.124
+	if wall:
+		_part(root,"Rim",[[57,87],[58.4,88],[59,90],[58.5,92],[57,93]],_alloy("bead"))
+	else:
+		_part(root,"Rim",[[72,211],[75,212],[76,214],[75,216],[72,217]],_alloy("bead"))
+		_part(root,"LowerRim",[[59,154],[61,155],[62,157],[61,159]],_alloy("bronze"))
+	# Keep the actual reflector and enamel shade meshes. Give the inner
+	# surfaces their own materials without modifying the shared atlases.
+	for label in ["Reflector","ShadeInner"]:
+		var src := model.get_node_or_null(label) as MeshInstance3D
+		if not src or not src.visible:
+			continue
+		var face := MeshInstance3D.new()
+		face.mesh=src.mesh
+		face.transform=src.transform
+		face.cast_shadow=src.cast_shadow
+		face.layers=src.layers
+		if label=="Reflector":
+			face.material_override=_alloy("silver")
+		elif src.material_override is StandardMaterial3D:
+			var enamel := src.material_override.duplicate() as StandardMaterial3D
+			enamel.albedo_color*=Color(0.51,0.53,0.56)
+			face.material_override=enamel
+		else:
+			continue
+		_hidden.append([src,true])
+		src.visible=false
+		root.add_child(face)
+
+
 func install(model: Node3D, kind: StringName, lit: bool, tongue: MeshInstance3D=null) -> Node3D:
 	var shell := model.get_node_or_null("Chimney") as MeshInstance3D
 	if not kind in TYPES or not shell or not shell.is_visible_in_tree():
@@ -169,6 +217,8 @@ func install(model: Node3D, kind: StringName, lit: bool, tongue: MeshInstance3D=
 	root.name="LampStudy05"
 	model.add_child(root)
 	_roots.append(root)
+	if kind!=&"oil_lamp":
+		_fixture(model,root,kind)
 	match kind:
 		&"oil_lamp":
 			_base(root)

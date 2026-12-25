@@ -35,7 +35,7 @@ void fragment() {
 	float b = stain(p * 0.38);
 	float film = smoothstep(0.33,0.88,a * 0.75 + b * 0.25);
 	float turned = sin((length(p.xz) * 0.63 + p.y) * 14.0) * (1.0-smoothstep(0.07,0.42,px));
-	float texture_amount = 0.055 * turned + 0.115*(b-0.5);
+	float texture_amount = 0.029 * turned + 0.064*(b-0.5);
 	float lightness = 0.99 - 0.34 * film + texture_amount;
 	if (pierced) {
 		vec2 slot = vec2((fract(UV.x * 36.0) - 0.5) * 5.6, max(0.0, abs(UV.y-147.0)-1.72));
@@ -45,8 +45,15 @@ void fragment() {
 		float flute = sin(2.0*PI*UV.x*42.0) * (1.0 - smoothstep(0.3, 1.3, px));
 		lightness *= 0.81 + 0.18 * flute;
 	}
-	ALBEDO = alloy * lightness;
+	// Account for the reservoir overhanging the foot and the burner shielding
+	// the top of the reservoir. The light itself retains its original energy.
+	float foot = 1.0-smoothstep(34.0,80.0,p.y);
+	float rim = smoothstep(24.0,62.0,length(p.xz));
+	float visibility = mix(0.26+0.39*rim,0.08+0.10*rim,foot);
+	ALBEDO = alloy * lightness * (0.38+visibility);
+	AO = 0.42+0.58*visibility;
+	AO_LIGHT_AFFECT = 0.82;
 	METALLIC = metal - 0.08 * film;
-	ROUGHNESS = clamp(finish + 0.17 * film + texture_amount * 0.53,0.18,0.72);
+	ROUGHNESS = clamp(finish + 0.105 * film + texture_amount * 0.41,0.19,0.72);
 	SPECULAR = 0.43;
 }

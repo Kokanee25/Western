@@ -67,7 +67,15 @@ const names={base:'Original', timber:'03 Timber', furniture:'04 Furniture', fitt
 const local=info.scope==='isolated';
 el('scope').textContent=local?'Isolated material tests · Local lights · Simplified furniture · Godot Vulkan':'Populated saloon · Matched T1 views · Approved lighting · Godot Vulkan';
 for(const name of Object.keys(pictures)) el('view').add(new Option(name,name));
-let stage='dressed', split=46;
+const lamps=info.scope==='lamps';
+if(lamps){
+  document.title='Salt Creek · Oil lamp study';
+  document.querySelector('small').textContent='Salt Creek  /  Realism 05';
+  document.querySelector('h1').textContent='Oil lamps';
+  el('scope').textContent='Local Godot renders · Fixed lights for the lit pair · Off switches off the lamp light';
+  Object.assign(names,{base:'Earlier test',lamps:'New lamp',off:'Off'});
+}
+let stage=lamps?'lamps':'dressed', split=lamps?25:46;
 function position(n){
   el('wipe').value=n;
   if(n>0&&n<100)split=n;
@@ -86,7 +94,7 @@ function draw(){
   el('tagA').textContent=el('left').alt='A · '+names[ref];
   el('tagB').textContent=el('right').alt='B · '+names[stage];
   const metric=info.views[name].measurements[stage];
-  const exact=local&&stage==='reset'&&!prev?' · Identical PNGs':'';
+  const exact=(local||lamps)&&stage==='reset'&&!prev?' · Identical PNGs':'';
   el('metric').textContent='A to B  ·  '+(prev?metric.step:metric.base).toFixed(3)+' RGB levels'+exact;
   for(const button of el('steps').children)button.setAttribute('aria-pressed',String(stage===button.value));
 }

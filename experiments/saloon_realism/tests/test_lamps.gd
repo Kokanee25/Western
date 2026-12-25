@@ -96,11 +96,8 @@ func _save(step: String) -> void:
 	cam.position=model.position+Vector3(-0.095,0.275,0.795)
 	cam.look_at(model.position+Vector3(-0.087,0.186,0))
 	cam.fov=32
-	cam.attributes=CameraAttributesPractical.new()
-	cam.attributes.dof_blur_far_enabled=true
-	cam.attributes.dof_blur_far_distance=1.0
-	cam.attributes.dof_blur_far_transition=0.8
-	cam.attributes.dof_blur_amount=0.19
+	# Keep transparent glass in focus. Screen-space DOF reads the wall depth
+	# through the chimney and blurs the glass and flame along with that wall.
 	await _sequence("portrait")
 
 
@@ -121,6 +118,11 @@ func _sequence(label: String) -> void:
 				if kind=="oil_lamp":
 					var box: AABB=repl.get_node("Foot").get_aabb()
 					assert(absf(box.position.y)<0.00001 and box.size.x<=0.14001)
+				else:
+					var rim: AABB=repl.get_node("Rim").get_aabb()
+					var wall := kind=="reflector_lamp"
+					assert(absf(rim.get_center().y-(0.090 if wall else 0.214))<0.001)
+					assert(absf(rim.size.x-(0.118 if wall else 0.152))<0.001)
 				assert(repl.find_children("*","CollisionObject3D",true,false).is_empty())
 				assert(repl.find_children("*","Light3D",true,false).is_empty())
 		for i in 16:
