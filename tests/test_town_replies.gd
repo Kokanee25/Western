@@ -240,7 +240,7 @@ func test_the_saloon_woman_knows_you_know() -> void:
 	var now: Dictionary = t.folk.regard.opinions(GIRL)
 	check(float(now.trust) < float(was.trust) and float(now.fear) > float(was.fear), "she trusts him less, and fears him some")
 	check(t.folk.state[GIRL] == &"called" and _said("reply.eight.hers").size() == 1, "she says so, and moves off")
-	_run(26.0)
+	_run(32.0)
 	check(t.folk.state[GIRL] == &"in", "and comes back to her place")
 	check_eq(_open(), [], "said once, it's said")
 	# Kept: the use of it and what she holds.
@@ -271,6 +271,31 @@ func test_wileys_bread_taken_for_it() -> void:
 	hp.on_law(&"jailed", WILEY)
 	check(float(t.folk.regard.opinions(HIRAM).trust) < his, "Hiram, who left it out for him, holds it against the deputy")
 	check(hp.history[-1].end == "jailed" and hp.history[-1].kind == "theft", "remembered")
+
+
+## He'd two dollars of somebody's the same night (played): taken for the bread you'd just told him of, and jailed, it all
+## goes back; none of it is left lie after.
+func test_the_bread_and_two_dollars() -> void:
+	var hp := _town()
+	StoryState.set_fact("nolaw.deputy", true)
+	hp.took(t._token(WILEY), t._token(&"miner"), "two dollars", t.harlan)
+	hp.open[-1].known = true
+	var cents := int(hp.open[-1].get("cents", 0))
+	check(cents > 0, "he has the miner's money (%d c)" % cents)
+	_hear("heard.wiley_eating.1", GIRL)
+	_hear("heard.wiley_eating.2", HIRAM)
+	hp.running.clear()
+	_face(WILEY)
+	check(hp.replies.say("reply.bread", t.harlan), "told of the bread")
+	check(hp.take(t._token(WILEY), t.harlan) and _said("reply.bread.caught").size() == 1, "G takes him for the bread")
+	var his := hp.money.has(&"miner")
+	hp.on_law(&"jailed", WILEY)
+	check(hp.money.has(&"miner") == his + cents, "the miner's money goes back too (%d c)" % cents)
+	check(hp.open.all(func(o: Dictionary) -> bool: return o.answered == "jailed"), "nothing of his left open: %s" % [hp.open])
+	var likes := float(t.folk.regard.opinions(WILEY).liking)
+	hp._new_day(9)
+	check(float(t.folk.regard.opinions(WILEY).liking) <= likes and not hp.history.any(func(e: Dictionary) -> bool: return e.end == "let_lie"), "and he wasn't let lie")
+	check(hp.bold_thieves().is_empty(), "nor got away with it")
 
 
 func test_wileys_bread_left_lie() -> void:

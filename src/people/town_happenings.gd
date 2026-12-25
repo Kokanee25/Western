@@ -1060,7 +1060,8 @@ func tell(o: Dictionary, harlan: Node3D) -> bool:
 
 ## The open theft Harlan knows of whose thief `pid` is, or {}.
 func known_theft(pid: StringName) -> Dictionary:
-	for o: Dictionary in open:
+	for i in range(open.size() - 1, -1, -1):  # (the last he learned of: what he's just been told of, #2248)
+		var o: Dictionary = open[i]
 		if StringName(o.thief) == pid and bool(o.known) and String(o.answered) == "":
 			return o
 	return {}
@@ -1096,11 +1097,16 @@ func take(m: HumanBody, harlan: Node3D) -> bool:
 	return true
 
 
+## His theft of today: the one he's taken for, else the first.
 func _open_of(pid: StringName) -> Dictionary:
+	var first := {}
 	for o: Dictionary in open:
 		if StringName(o.thief) == pid:
-			return o
-	return {}
+			if String(o.answered) == "taken":
+				return o
+			if first.is_empty():
+				first = o
+	return first
 
 
 ## TownLaw's word back (#993): a thief jailed or let go. The owner keeps it of Harlan; the thief's tally.
@@ -1121,6 +1127,15 @@ func on_law(verb: StringName, pid: StringName) -> void:
 			o.answered = "jailed"
 			money.move(pid, owner, int(o.get("cents", 0)), "given_back")
 			_close(o, "jailed")
+		# (His pockets turned out: whatever else he had of anybody's today goes back with it, #2248.)
+		for other: Dictionary in open:
+			if other == o or StringName(other.thief) != pid or String(other.answered) in ["jailed", "let_go"]:
+				continue
+			other.answered = "jailed"
+			money.move(pid, StringName(other.owner), int(other.get("cents", 0)), "given_back")
+			if folk.regard != null:
+				folk.regard.done_to(StringName(other.owner), "jailed_thief" if not other.has("left_out") else "jailed_his_man")
+			_close(other, "jailed")
 	elif verb == &"let_go":
 		if not o.has("left_out"):
 			_tally(pid, "let_go")

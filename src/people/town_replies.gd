@@ -271,8 +271,13 @@ func _eight(m: HumanBody, p: Node3D) -> void:
 	away.y = 0.0
 	away = away.normalized() if away.length() > 0.05 else Vector3.FORWARD
 	var to := hp.trouble._off_to(m, away, _n("off_m", 4.0))
-	if to != Vector3.INF:
-		_send("off", m.person_id, &"", {"at": to})
+	# (Played: by the stair, with the tables and you round her, there was no clear line to anywhere and she stayed put.)
+	if to == Vector3.INF:
+		var sp := folk.spot(String(d.get("off_at", "")))
+		if sp.is_empty():
+			return
+		to = folk.spot_point(sp)[0]
+	_send("off", m.person_id, &"", {"at": to, "for": _n("off_s", 25.0) + m.global_position.distance_to(to) / CivilianBrain.WALK})
 
 
 ## Wiley owns to the bread: a theft Harlan knows of, taken for with G, or left lie (`let_lie`, as the day turns).
@@ -316,7 +321,7 @@ func _errand_step(e: Dictionary, delta: float) -> void:
 	var there: Vector3 = o.global_position if o != null else e.at
 	var far := Vector2(m.global_position.x - there.x, m.global_position.z - there.z).length()
 	if e.kind == "off":
-		if float(e.t) >= _n("off_s", 25.0):
+		if float(e.t) >= float(e["for"]):
 			_off(e, "back")
 			return
 	elif far <= _n("by_m", 1.8) and float(e.t) >= _n("say_first_s", 2.5):

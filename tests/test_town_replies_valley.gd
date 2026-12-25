@@ -149,3 +149,17 @@ func test_heard_at_the_table_and_used() -> void:
 			"up from his table and over to her, and she has it: %s" % [hp.log.slice(-4)])
 	# His day has him back in his chair after.
 	check(await _until(func() -> bool: return String(f.folk_man(HAND).pose).begins_with("sit"), 40.0), "and back to his seat (%s, %s)" % [f.state.get(HAND), f.folk_man(HAND).pose])
+	# Taken by the badge where he sits: up, and after you to the jail.
+	f.law.lead(f.folk_man(HAND))
+	await _by(HAND, 2.0)
+	check(await _until(func() -> bool: return not String(f.folk_man(HAND).pose).begins_with("sit"), 4.0), "led off, he gets up out of his chair (%s)" % f.folk_man(HAND).pose)
+	f.law.stop_lead(HAND)
+	check(await _until(func() -> bool: return String(f.folk_man(HAND).pose).begins_with("sit"), 40.0), "and let go, he sits again (%s)" % f.folk_man(HAND).pose)
+	# Told whose the Pueblo money is, the saloon woman goes from him, though she stands boxed in by the stair and the tables.
+	Events.heard.emit(f.folk_man(&"barkeep"), "heard.eight_back.2")
+	await _by(GIRL, 1.2, Vector3(0.0, 0.0, 1.0))
+	check(await _until(func() -> bool: _look(GIRL); return hp.replies.options(p) == ["reply.eight"], 15.0), "T is a word to her: %s" % [hp.replies.options(p)])
+	var stood := f.folk_man(GIRL).global_position
+	p.wounds.word.tap()
+	check(await _until(func() -> bool: return f.folk_man(GIRL).global_position.distance_to(stood) > 1.8, 20.0), "and she's off away from him (%s)" % [hp.replies.errands])
+	check(await _until(func() -> bool: return hp.replies.errands.is_empty() and f.folk_man(GIRL).global_position.distance_to(stood) < 1.5, 90.0), "and back when she's ready (%s)" % f.folk_man(GIRL).global_position)
