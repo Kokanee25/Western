@@ -1,0 +1,1 @@
+{"w15": {"bld.window_day": 15.0}, "w18": {"bld.window_day": 18.0}, "w22": {"bld.window_day": 22.0}, "f40": {"bld.day_fill": 0.4}, "w15f40": {"bld.window_day": 15.0, "bld.day_fill": 0.4}, "w18f40": {"bld.window_day": 18.0, "bld.day_fill": 0.4}, "w18f55": {"bld.window_day": 18.0, "bld.day_fill": 0.55}}
