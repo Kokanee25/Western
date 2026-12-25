@@ -450,6 +450,68 @@ func test_a_thing_standing_in_the_window_isnt_the_rooms_far_wall() -> void:
 	await _tidy(parts)
 
 
+## (#2163, the barber's blind critic: "spot lamps, which 1882 did not have") A window can't light its own wall. Its
+## spot stands a hand in front of the wall, so whatever of its cone pointed back past straight down fell on the lower
+## sash, the door and the boards from centimetres off, in the cone's shape. The cone is narrowed as the spot tilts.
+func test_by_day_a_windows_cone_never_points_back_at_its_own_wall() -> void:
+	var tn := RoomLight.tune()
+	check_near(RoomLight.day_spread(5.0), tn.day_window_spread, 0.01, "a level spot keeps the whole cone")
+	check_near(RoomLight.day_spread(45.0), 45.0 + tn.day_window_back, 0.01, "tilted 45 it has what is left to straight down, and day_window_back")
+	check(RoomLight.day_spread(tn.day_window_tilt_max) >= 20.0, "at its steepest still a wide cone")
+	var parts: Array = await _day_room(&"day_cone")
+	var b: FalseFrontBuilding = parts[0]
+	var rl: RoomLight = parts[1]
+	var seen := 0
+	for o: Dictionary in rl.openings_of(b):
+		var s := o.spot as SpotLight3D
+		if o.kind == &"hole" or not s.visible:
+			continue
+		seen += 1
+		var aim := -s.global_basis.z
+		var tilt := rad_to_deg(asin(clampf(-aim.y, -1.0, 1.0)))
+		check(o.get("shaped", false), "shaped across its room (%s)" % o.kind)
+		check(tilt + s.spot_angle <= 90.0 + tn.day_window_back + 0.5,
+				"tilted %.0f with a cone of %.0f: no more than %.0f past straight down (%s)" % [tilt, s.spot_angle, tn.day_window_back, o.kind])
+		check(s.spot_angle <= tn.day_window_spread + 0.01, "and never wider than day_window_spread")
+	check(seen >= 2, "the room's windows were looked at (%d)" % seen)
+	await _tidy(parts)
+
+
+## (#2163) An opening that is part shut gives its light where it is open: a door boarded up to its top quarter (a
+## shut door under a transom) has its light up there, not at the middle of the boards, which it lit from a hand away.
+func test_a_part_shut_openings_light_stands_where_it_is_open() -> void:
+	var parts: Array = await _day_room(&"day_part")
+	var b: FalseFrontBuilding = parts[0]
+	var rl: RoomLight = parts[1]
+	var doors := rl.openings_of(b).filter(func(o: Dictionary) -> bool: return o.kind == &"door")
+	check(doors.size() >= 1, "the front door")
+	if doors.is_empty():
+		await _tidy(parts)
+		return
+	var o: Dictionary = doors[0]
+	var w: Dictionary = o.frame
+	var r: Rect2 = o.rect
+	var s := o.spot as SpotLight3D
+	var tn := RoomLight.tune()
+	check(not o.has("open_part"), "open as built: no part of it named")
+	var was := b.to_local(s.global_position).y
+	check_near(was, r.position.y + r.size.y * tn.day_window_height, 0.02, "its light at day_window_height of the doorway")
+	# Boards across all but its top quarter, outside.
+	var low := Rect2(r.position, Vector2(r.size.x, r.size.y * 0.75))
+	var mid: Vector3 = (w.origin as Vector3) + (w.along as Vector3) * low.get_center().x + Vector3.UP * low.get_center().y
+	b.add_member("test/part_boards", &"trim", b.get_members()[0].wood,
+			Vector3(low.size.x + 0.3, low.size.y, 0.025), mid - (w.inward as Vector3) * 0.08, Basis.looking_at(w.inward, Vector3.UP))
+	await _look_again(rl)
+	check(o.has("open_part"), "boarded to its top quarter: the open part is named")
+	if o.has("open_part"):
+		var part: Rect2 = o.open_part
+		check(part.position.y >= r.position.y + r.size.y * 0.7 and part.end.y <= r.end.y + 0.01, "and is the top quarter (%.2f to %.2f)" % [part.position.y, part.end.y])
+	var now := b.to_local(s.global_position).y
+	check(now > r.position.y + r.size.y * 0.75, "its light stands in the open quarter (%.2f m up, was %.2f)" % [now, was])
+	check(s.visible and RoomLight.let_in(o) > 0.0, "and still gives what gets through")
+	await _tidy(parts)
+
+
 ## (#2176, fault 3) A window boarded over gives no light: no sky through it, no sun patch behind the boards, less
 ## bounce in the room; the boards taken off give it back. Told by the structure: rays through the opening.
 func test_a_boarded_window_gives_no_light_and_a_board_off_gives_it_back() -> void:

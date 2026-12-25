@@ -87,7 +87,7 @@
     ],
     "look": [
       "test_pixel_art.gd", "test_real_*", "test_light_looks.gd", "test_look_panel.gd", "test_material_*",
-      "test_room_light.gd", "test_lamp_air.gd", "test_saloon_light.gd", "test_lamp_shadows.gd", "test_wall_lamps_hang.gd", "test_shot_match.gd",
+      "test_room_light.gd", "test_lamp_air.gd", "test_saloon_light.gd", "test_lamp_shadows.gd", "test_wall_lamps_hang.gd", "test_window_clear.gd", "test_shot_match.gd",
       "test_street.gd", "test_signs.gd", "test_tone_fade.gd", "test_probe_mosaic.gd", "test_inside_woods.gd",
       "test_valley_ground_art.gd", "test_wood_use.gd", "test_eased_edges.gd", "test_building_age.gd",
       "test_day_cycle.gd", "test_wear_*"
@@ -131,6 +131,7 @@
     {"name": "people", "paths": ["src/people/**", "config/civilian_lines.json", "config/sight.tres", "config/speech.tres", "config/speech.json", "config/gaze.tres", "config/people_tick.tres", "config/town_script.json", "config/badge.json", "config/walks.json", "config/street_wear.json", "config/private_cast.json", "config/card_game.json", "config/companion_joe.json", "config/drunk_notes.json", "config/town_direction.json", "config/mop.tres", "config/wipe.tres", "config/band.json", "config/manners.json"], "tests": ["@people"]},
     {"name": "missions and moments", "paths": ["src/missions/**", "config/farm_lines.json", "src/moments/**", "config/moments/**", "config/missions.json", "config/coffin_stock.json", "config/body_stages.json", "config/farmhouse.tres", "config/coach_fight.tres", "config/ride_there.json"], "tests": ["@missions", "test_game_reset.gd", "test_direction.gd"]},
     {"name": "a building", "paths": ["config/buildings/{b}.json"], "tests": ["test_building_{b}*", "test_{b}*", "test_valley_{b}*", "test_{b}_*", "test_valley.gd", "test_valley_town.gd", "test_town_buildings.gd", "test_building_lab.gd", "test_walk_rooms.gd", "@canary"]},
+    {"name": "a window with nothing hung across it, and wall lamps that hang (#2163)", "paths": ["config/buildings/*.json", "assets/props/kit/*.json"], "tests": ["test_window_clear.gd", "test_wall_lamps_hang.gd"]},
     {"name": "wood that cracks, doors kicked in (#1954)", "paths": ["src/structures/wood_fracture.gd", "src/structures/dress_tear.gd", "src/structures/door_kick.gd", "src/structures/wood_chips.gd", "config/wood_fracture.json", "config/doors.json", "src/player/shove_tuning.gd", "src/player/player_shove.gd"], "tests": ["test_door_kick.gd", "test_wood_fracture.gd", "test_wood_reuse.gd", "test_dress_tear.gd", "test_kick_shove.gd"]},
     {"name": "structures", "paths": ["src/structures/**", "config/destruction/**", "config/timber.tres", "config/voxel_damage.tres", "config/dents.tres", "config/wood_fracture.json", "config/building_age.tres", "config/trestle.tres", "config/town_memory.json"], "tests": ["@structures", "@canary"]},
     {"name": "blast", "paths": ["src/blast/**", "config/blast.tres"], "tests": ["@blast", "@canary"]},

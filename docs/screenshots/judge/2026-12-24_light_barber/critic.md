@@ -58,7 +58,53 @@ versions of its pair: the pass as judged neither made them nor cured them.
 - **Nothing shows the low sun at six**, and the window's sky at six is still the afternoon's colour (the
   critic: "the same pale sky as at 14:00"): not looked into in this piece.
 
-## The critic's report, as written
+## Round 2 (2026-12-25): PASS by day (narrowly), FAIL in the evening (narrowly) and at night
+
+The second and last round, after the next piece (`docs/screenshots/judge/2026-12-24_light_windows/`): a window's
+cone kept off its own wall, a shut door's light at its transom, his lamp hung, the pale walls' lamps cut. The
+same eight views and the same brief. Before: as in round 1. After: software frames of that branch (no GPU: one
+card came and never answered, another request found none). The key, kept from the critic: the new render was A
+in views 1, 2, 4 and 7, and B in views 3, 5, 6 and 8.
+
+So it chose:
+
+- **the new render in five**: 1 (the audit's view, leaning: the old one "has a lit patch on the open door with
+  nothing to cast it"), 4 (the shop at six, leaning: the lamps are "objects" again and the dark wood dark), 6
+  (the heater room, sure: the old one "has a lamp-shaped lit bar in the window where no lamp is") and 7 and 8
+  (his room, sure);
+- **the old one in three**: 2 and 3 (the shop from the door at nine and at three, leaning: the new is "the
+  flatter" and "evenly bright, almost no shade left": Sean's lift, as in round 1) and 5 (the heater room from
+  the passage, leaning: the old lamp's "tighter pool with darker surround", though the old has "a small false
+  lit shape in the window" that the new has not).
+
+Its verdict on the chosen eight:
+
+- **Day: PASS, narrowly.** Cream highlights unclipped, umber shadows that hold their shapes, wood and paint
+  their own colours. Against: nine in the morning and three in the afternoon are "the same picture" from the
+  door; a blue-grey ring round the transom; a flame in the mirror with every lamp out (in the GPU's frames
+  only, old and new: not a light of RoomLight's, still not traced).
+- **Evening: FAIL, narrowly.** "Nothing says an hour before sunset": the sky and the hills through the windows
+  at six are as at two, no gold, no long shadow; the shop's lamp wall at six is "a flat plateau", brighter than
+  the same wall at three; a quarter to a third of the heater room is flat black.
+- **Night: FAIL on the night rule**; "the lamplight itself passes". No cool light at all (#1842); half of his
+  room still flat black; his window's panes glow warm from the lamp beside them; the lantern is lost in a cream
+  patch on the gable behind it.
+
+Its five worst faults are each in both versions of their pair (the first less so): no cool night light; dusk
+does not read; the shop's lamp wall at six; half of his room flat black; the same picture at nine and three.
+
+**What it found that the new frames showed, fixed after the round:** a hairline of shadow across the shop (its
+"thin dark straight line" in views 1 to 4). A probe traced it to the side window's light: the railway photo
+hung across that window (and the clock over its casing), the frame a centimetre in front of the window's light,
+and a sliver of the frame's shadow lay in the light's own plane, from the waiting wall to the stair's. It was
+there before too, under the wider cone, too thin for the shadow's map to hold. The photo and the clock are
+moved clear of the window in the building's spec (`config/buildings/barber.json`, gameplay's: two `at` lines).
+
+**No third round** (two is the most): what is left is on Sean's sheet (#2250) and in the handover: moonlight
+indoors (#1842), the evening that does not read as dusk (the sky's colour and the low sun at six: the street's
+step), the shop's lamp wall at six, the lamp against his pale gable, and the lift itself.
+
+## The critic's report, as written (round 1)
 
 Chosen versions: **1B, 2A, 3B, 4B, 5B, 6B, 7A, 8B.**
 
@@ -283,3 +329,170 @@ milky haze, grey or white shafts, flat even light, posterising, teal-and-orange.
 is not shown, but views 7A and 8B are one colour in effect. "Light that ignores the time of day" is
 committed in a small way by the cone on the street door at 14:00, and the windows at 18:00 show the same
 pale sky as at 14:00. No view has a face in it, so "a lit face with no source" could not be tested.
+
+## The critic's report, as written (round 2)
+
+
+**Verdict: day PASS (narrow) / evening FAIL (narrow) / night FAIL (on the night rule; the lamplight itself passes).**
+
+| View | Closer to the bible | How sure | The deciding point |
+|---|---|---|---|
+| 1 shop, back corner, 2 pm | **A** | leaning | B has a lit patch on the open door with nothing to cast it |
+| 2 shop, 9 am | **B** | leaning | A is the flatter, and its beam has no lit patch under it |
+| 3 shop, 3 pm | **A** | leaning | B is evenly bright, almost no shade left |
+| 4 shop, 6 pm | **A** | leaning | B's glow swallows the lamps and veils the dark wood |
+| 5 heater room from the passage, 6 pm | **A** | leaning | A's lamp makes the tighter pool with darker surround |
+| 6 heater room to its back door, 6 pm | **B** | sure | A has a lamp-shaped lit bar in the window where no lamp is |
+| 7 barber's room to the window, 8 pm | **A** | sure | B is 90% flat black and its light has no lamp |
+| 8 barber's room from the window, 8 pm | **B** | sure | A is 86% flat black, nothing to read |
+
+All coordinates are pixels in the 960x540 frame; boxes are (x0–x1, y0–y1); colours are median RGB; "lum" is luminance 0–255.
+Measured with PIL and numpy only. The black floor of every frame is (9,8,6), lum 8.
+
+### 1. The eight views
+
+**View 1: A, leaning.** B puts a grey-green, arch-topped patch of light on the dark open door leaf at
+(222–286, 194–284), hard top edge near y=215 (door lum 68 against 37 in A), with nothing that could cast it, on
+the focal point of the frame; A's door stays a dark shape against the transom, as it should. Not a clean win: B
+has the deeper shade (floor (700–900, 420–520) lum 13 against 17) and a side window that lights its own sill
+((30–70, 235–330) lum 50 against 20, where A's window gives the room nothing at 2 pm).
+
+**View 2: B, leaning.** A is the flatter: back wall (450–680, 140–290) lum 152 and floor (420–700, 430–530) lum
+93, against 132 and 66 in B, and its beam over the bench (800–940, 330–470) is a veil with no lit patch under
+it. B's beam lands on a patch on the bench seat (862–945, 393–432). B carries a false flame in the mirror at
+(262, 232).
+
+**View 3: A, leaning.** The same as view 2: B is evenly bright (back wall 152, floor 93; A 126 and 65) with
+almost no shade in the room; A keeps the right side in brown dark and the bench still reads ((820–940, 340–460):
+half under lum 12, a quarter in B). A has the same false flame in the mirror at (262, 232).
+
+**View 4: A, leaning.** B's glow swallows both wall lamps at (165, 215) and (328, 225) (the fixture reads lum
+182–212, the same as the wall) and lays a cream veil over the dark mirror frame (240–298, 202–214): its darkest
+tenth is lum 81 against 32 in A; B's wall is also paler, (228,217,157) against A's more golden (226,206,144).
+A keeps the lamps as objects and the dark wood dark. B does keep the rest of the room darker (floor 42 against
+54), which is right, so only leaning.
+
+**View 5: A, leaning.** A's lamp at (760, 170) makes a pool with a hotter core and a quicker fall-off (column
+x 770–810: lum 223 at y≈100 down to 38 at y≈280; B 212 down to 55) and a darker surround (wall (700–880,
+300–480) lum 22 against 28). A has a small false lit shape in the window at (543–563, 215–236) that B has not.
+
+**View 6: B, sure.** A puts a pale green-white lit bar with a bright cap on the mullion of the lower sash at
+(205–245, 226–335) (mullion lum 151 against 23 in B), with a pool on the frosted glass round it: it reads as a
+lamp standing in the window, on the brightest part of the frame. Otherwise close; A's lamp pool at (430, 170)
+is slightly the better.
+
+**View 7: A, sure.** B is 89.7% under lum 12: rafters, right wall and floor are flat (9,8,6), and its one pool
+comes from chair-seat height behind the chair (peak at (345, 314)) with no lamp drawn there. A has a hung
+lantern at (362, 268), a pool on the gable wall, and rafters (450–700, 60–240), side wall (560–760, 265–340)
+and floor that hold their shapes.
+
+**View 8: B, sure.** A is 85.5% under lum 12; everything left of about x=630–710 is flat (9,8,6). B shows roof
+boards, rafters, wainscot, floor and, just, the bed at (120–260, 365–430), with real dark still on the left.
+
+### 2. The chosen eight as a set (1A, 2B, 3A, 4A, 5A, 6B, 7A, 8B)
+
+### Day (1A, 2B, 3A): PASS, narrowly
+
+For it:
+- Highlights are cream and unclipped: the transom in 1A (215–285, 125–150) is (229,225,199); nothing is over
+  lum 243 in any frame but one dust speck.
+- Shadows are umber, not grey, and hold their shapes: floor in 1A (700–900, 420–520) is (26,15,9); about 0.2%
+  or less of any frame is below lum 5.
+- Wood, paint and marble keep their own colours; contrast is firm in view 1.
+
+Against it:
+- **9 am and 3 pm are the same picture.** 2B and 3A differ by 5.8 levels on average; the floor light and the
+  chair's shadow at (150–520, 380–520) differ by 3.0; the lit patch on the bench (862–945, 393–432) has the same
+  shape at both hours. That is the "light that ignores the time of day" never.
+- A false flame in the mirror at (262, 232) in 2B and 3A, with every lamp out.
+- A blue-grey glare ring round the transom and door edge in 1A: (196–212, 115–200) is (90,101,105). It is the one
+  cool highlight of the set, against line 1.
+- Views 2 and 3 are soft: the whole pale wall sits at lum 126–152 and there is no sun patch anywhere; short of
+  the reference saloon's contrast.
+
+It passes because each frame alone keeps the dozen lines and breaks a "never" only locally. If the morning has
+to look different from the afternoon, it fails.
+
+### Evening (4A, 5A, 6B): FAIL, narrowly
+
+- **Nothing says "an hour before sunset."** The sky in 6B's window (130–205, 100–150) is (220,216,192); the
+  2 pm sky in 1A (380–440, 130–180) is (227,224,197). The hills in 5A (548–576, 184–200) are (122,140,151) and
+  the neighbouring wall in 6B (128–172, 158–212) is (138,147,150): cool grey-blue. No gold, no long shadow, no
+  sun shaft, no lit dust in any of the three (lines 5 and 6).
+- **View 4A's lamp wall is a flat plateau:** lum 189–215 unbroken from x≈80 to x≈340 at y≈130–260, no dark
+  between the three lamps, and brighter than the same wall in daylight at 3 pm (146 in 3A), while the right third
+  (820–940, 340–460) is 93% under lum 12. It reads as night with one floodlit wall, not dusk.
+- A quarter to a third of 5A and 6B is flat (9,8,6) with no texture: (0–130, 100–500) in 5A is 95% under lum
+  12; (0–110, 60–360) in 6B is 100%.
+
+What passes: the lamps are gold ((224,198,134) in 5A's pool), nothing clips (max lum 233–239), the pools on the
+plank walls in 5A and 6B fall away properly, the shadows are umber, the hills pale to grey-blue (line 9).
+
+### Night (7A, 8B): FAIL on the night rule
+
+- **No cool light at all.** Pixels with blue above red: 0.01% of 7A, 0.00% of 8B. Every lit pixel of 8B lies
+  between hue 16° and 34°: one colour.
+- **7A's window glows warm fog** in the middle of the frame: panes (395–442, 222–285) are (163,130,74), lum 133,
+  brighter and warmer than any night outside. It should be the cool accent, or dark.
+- **The darks read as murk, not night:** 8B's left 40% (0–400, 100–500) is 98% under lum 12; 7A's right end
+  (780–960, 100–500) and upper left (0–300, 0–120) are 100% flat (9,8,6).
+- 7A's lantern at (362, 268) is no brighter than the wall behind it ((229,222,167) against (229,224,170)): the
+  source disappears into a cream plateau at (295–404, 193–316).
+
+What passes: a warm pool with real darkness round it, nothing clipped (max lum 230), a believable source (a
+hung lantern), and the lit side holds its shapes. One cool window and a faint cool patch would turn this.
+
+### 3. The five worst faults left in the chosen frames
+
+| # | Where | What | Also in the other version? |
+|---|---|---|---|
+| 1 | View 7A, window (395–442, 222–285); all of 7A and 8B | No cool night light anywhere; the window glows warm fog, (163,130,74) | No cool there either (7B panes (39,26,15)); the glowing panes are only in A |
+| 2 | Views 4A, 5A, 6B; windows at 6B (125–270, 95–215) and 5A (546–578, 165–215) | Dusk does not read: sky and hills the same as at 2 pm, no gold | Yes, the same (6A sky (219,215,192); 5B hills (126,148,157)) |
+| 3 | View 4A, lamp wall (80–340, 130–260) | Flat plateau at lum 189–215, no dark between the lamps | Yes, and worse (196–225, and the glow hides the lamps) |
+| 4 | View 8B (0–400, 100–500); view 7A (780–960, 100–500) | Half the room is flat black; the bed barely separates (max lum 34) | Yes, far worse (8A 85.5% and 7B 89.7% under lum 12) |
+| 5 | Views 2B and 3A, floor (150–520, 380–520) and bench (862–945, 393–432) | The same picture at 9 am and 3 pm | Yes (2A against 3B: 3.4 levels) |
+
+Next in line, all in the chosen frames:
+- 2B and 3A: false flame in the mirror at (262, 232), peak lum 234. Not in the other version (peak 160).
+- 1A: blue-grey glare ring at (196–212, 115–200). Also in 1B.
+- 1A: thin dark straight line from (260, 230) to (372, 283) across the door and wainscot; 4A: the same kind of
+  line from (570, 353) to (680, 310) behind the stove. Not in the other version.
+- 5A: false lit shape in the window at (543–563, 215–236). Not in 5B.
+- 2B: one dust speck at (951, 455) is (255,243,232), the only pixel over lum 243 in the set. 2A has one at (869, 426).
+
+### 4. What looks like a rendering bug rather than a lighting choice
+
+In every frame, whichever I chose:
+
+- **1B, door:** an arch-topped grey-green patch of light on the open door leaf at (222–286, 194–284). A lit shape
+  with no source.
+- **6A, window:** the lower sash's mullion and a cap under the meeting rail lit pale green-white, (155,152,118),
+  at (205–245, 226–335), with a pool on the frosted glass: as if a light sat just inside the glass. **5A** seems to
+  show the same window from the passage, with the same shape at (543–563, 215–236).
+- **2B, 3A, 4B, mirror:** a flame-shaped glow at (262, 232), peak lum 229–234, at 9 am, 3 pm and 6 pm alike. At
+  6 pm a lamp could explain it; at 9 am and 3 pm no lamp is lit.
+- **1A, 2A, 3B, 4A, thin lines:** a hairline dark straight diagonal with no cause, (260, 230) to (372, 283) in
+  1A and (570, 353) to (680, 310) in the other three.
+- **7B and 8A, the night light:** the glow comes from chair-seat height behind the chair (peak (345, 314) in 7B)
+  and the lantern that 7A shows at (362, 268) is not there. The pool also stops dead: beyond it the frame is
+  flat (9,8,6) with no fall-off (in 8A everything left of x≈630–710).
+- **7A, window panes:** lit like a frosted sheet at night, (163,130,74). Glass seen from a lit room at night
+  should be dark.
+- **2B and 3A, bench:** the lit patch at (862–945, 393–432) is the same shape at 9 am and 3 pm, so that light is
+  fixed and not the sun. In 2A the 9 am beam over the bench has no patch at all.
+- **2A and 2B, dust:** a single oversized speck at near-white, (869, 426) in A and (951, 455) in B, in shade.
+- **View 4, both:** the kettle on the closed stove is lit orange from low on its left at about (636–648,
+  345–356), and the hearth at (572–610, 405–440) is (150,72,42), the most saturated colour in the set.
+  Believable only if the stove's door is on its left end.
+
+### 5. One thing I was not told but can see
+
+The sixteen frames look like two families, told apart by their marks:
+{1A, 2A, 3B, 4A, 5B, 6B, 7A, 8B} has more fill, crisp lamps and the hairline dark lines;
+{1B, 2B, 3A, 4B, 5A, 6A, 7B, 8A} has darker rooms, glow round the lamps, the mirror flame and the lit shapes at
+the door and window. This is my inference from the pictures. I chose the first family in views 1, 4, 6, 7 and 8
+and the second in views 2, 3 and 5. The second has the better daytime contrast and lamp pools; it loses on its
+sourceless lit shapes and on a night that is all black.
+
+Crops and difference maps are in `crops/` beside this file (`diff_vN.jpg`: red where A is brighter, blue where
+B is).
