@@ -32,6 +32,17 @@ const SEND_AMOUNT := 0.003
 const AIR_STEP := 0.00017
 ## The hours the stars turn before their frame is worked out again (0.075 degrees: a quarter of SEND_DEGREES).
 const STAR_STEP_H := 0.005
+## The twilight (twilight_sun): the sky's sun sinks slowly till the true one is this far under the horizon (the end
+## of nautical twilight), and is the true sun again from this far (the end of astronomical twilight). Radians.
+const TWILIGHT_HOLDS := 0.2094
+const TWILIGHT_ENDS := 0.3142
+## The eye is fully open for the dusk (twilight_eye's `dusk`) from the sun this far under the horizon (its
+## direction's height: 4 degrees).
+const TWILIGHT_EYE_DUSK := 0.07
+## The blue hour's colour (twilight_tint; the shader's `twilight_colour`), of luminance 1: bluer than it is to be
+## seen, since the grade lays its gold on the brightest thing in the frame, which at dusk is the sky (through grade
+## A this draws a soft grey-blue, never vivid; the model's own rose drew maroon).
+const TWILIGHT_COLOUR := Vector3(0.88, 1.0, 1.4)
 ## The transparent pass's order at the back (sorting depth from the camera, larger first): LightFinish's
 ## full-screen quad (1000: it lays the screen as it was before the pass over the frame), the clouds,
 ## the far land; everything else nearer than the far plane comes after.
@@ -81,6 +92,8 @@ var murk_colour := Color(0.66, 0.47, 0.29)
 const NIGHT_STORM := Vector3(0.080, 0.118, 0.126)
 var _flash_was := 0.0
 var _day := 1.0
+## How far the eye is open for the day's light now (twilight_eye): on the sun's and the sky's light, not the lamps'.
+var _eye := 1.0
 
 
 ## Lightning in or under the cloud: where (metres from town), how bright (the sun's energy), its colour.
@@ -187,7 +200,7 @@ func _attach(dc: DayCycle, env: Environment) -> void:
 		_mat.shader = load(SKY_SHADER)
 	_mat.set_shader_parameter(&"transmittance_lut", model.lut_texture())
 	var s := _section("sky")
-	for k: String in ["turbidity", "mie_g", "altitude", "multi", "gain", "sun_radius", "sun_bright", "moon_radius"]:
+	for k: String in ["turbidity", "mie_g", "altitude", "multi", "gain", "sun_radius", "sun_bright", "moon_radius", "twilight_blue"]:
 		if s.has(k):
 			_mat.set_shader_parameter(StringName(k), float(s[k]))
 	if s.has("night_glow"):
@@ -302,6 +315,10 @@ func update(delta: float) -> void:
 	var dc := _dc
 	var hour := dc.time_of_day
 	var sun_dir := dc.get_sun_direction()
+	# The sky's own sun (the twilight, below): the true one while it is up.
+	var sky_dir := twilight_sun(sun_dir, float(skies.get("twilight_stretch", 1.0)))
+	_eye = twilight_eye(sun_dir.y, float(skies.get("twilight_eye", 1.0)), float(skies.get("twilight_eye_from", 0.12)),
+			float(skies.get("twilight_eye_dusk", -1.0)))
 	# The real moon by the date (#1832), else the look's: full on `full_day`, its hour trailing by phase.
 	var phase := dc.moon_phase(hour) if dc.calendar_sky else SkyModel.moon_phase(dc.day, hour, _dial("moon", "full_day", 1.0))
 	var moon_dir := dc.moon_direction(hour) if dc.calendar_sky else dc.get_moon_direction(hour - SkyModel.moon_hour_lag(phase))
@@ -318,7 +335,7 @@ func update(delta: float) -> void:
 	# The sun: what the air leaves of it.
 	if dc.sun:
 		var e := float(lights.get("sun_energy", 1.6)) * SkyModel.luminance(t_sun) / t_zen \
-				* smoothstep(-0.012, 0.02, sun_dir.y) * lerpf(1.0, float(lights.get("overcast_sun", 0.12)), over) * thick
+				* smoothstep(-0.012, 0.02, sun_dir.y) * lerpf(1.0, float(lights.get("overcast_sun", 0.12)), over) * thick * _eye
 		dc.sun.light_color = _colour(t_sun) if murk <= 0.0 else _colour(t_sun).lerp(murk_colour, murk * 0.7)
 		dc.sun.light_energy = e
 		dc.sun.visible = e > 0.001
@@ -332,7 +349,8 @@ func update(delta: float) -> void:
 		dc.moon.visible = me > 0.001
 	# The sky.
 	var moon_sky := float(skies.get("moon_sky", 0.0045)) * bright
-	_send(&"sky_sun", sun_dir, true)
+	_send(&"sky_sun", sky_dir, true)
+	_send(&"sun_light", _eye)
 	_send(&"sky_moon", moon_dir, true)
 	_send(&"moon_lit_dir", SkyModel.moon_lit_from(moon_dir, sun_dir, phase), true)
 	_send(&"moon_light", moon_sky)
@@ -360,10 +378,10 @@ func update(delta: float) -> void:
 		_send(&"eye_height", snappedf(cam.global_position.y, 25.0))
 	# The horizon's colour for the fog, and the zenith's for the clouds: worked out on the CPU only
 	# when the lights have moved.
-	var key := Vector4(sun_dir.y, sun_dir.x, moon_dir.y + moon_sky * 10.0, over + gloom * 3.0 + murk * 9.0)
+	var key := Vector4(sky_dir.y, sky_dir.x, moon_dir.y + moon_sky * 10.0, over + gloom * 3.0 + murk * 9.0)
 	if key.distance_to(_fog_key) > 0.004:
 		_fog_key = key
-		_horizon_colours(sun_dir, moon_dir, moon_sky, over)
+		_horizon_colours(sky_dir, moon_dir, moon_sky, over)
 	_send(&"overcast_color", _overcast_grey(over))
 	if _env:
 		_env.fog_light_color = _fog
@@ -383,7 +401,7 @@ func update(delta: float) -> void:
 		_env.ambient_light_energy = float(lights.get("ambient_energy", 1.0)) \
 				* lerpf(1.0, float(lights.get("ambient_low_sun", 1.0)), golden)
 		_env.ambient_light_color = _fog.lerp(dc.config.ambient_night_colour, dc.config.ambient_night_cool * night)
-	_clouds_update(delta, sun_dir, moon_dir, bright, lights)
+	_clouds_update(delta, sky_dir, moon_dir, bright, lights)
 	if is_instance_valid(_far):
 		# The far land's light: the sun's (or the moon's) as the engine's lights have it now.
 		var sun_on := dc.sun != null and dc.sun.visible
@@ -393,6 +411,53 @@ func update(delta: float) -> void:
 		FarLand.set_light(sun_dir if sun_on else moon_dir, Vector3(ll.r, ll.g, ll.b) * le, _zenith, _horizon_rad)
 
 
+## The sun the sky is lit by (#2163, the street's dusk): the true sun while it is up; under the horizon it sinks
+## `stretch` as fast (config/looks/real_sky.json `sky.twilight_stretch`; 1 = the true sun) till the true one is
+## TWILIGHT_HOLDS down, and is the true one again from TWILIGHT_ENDS (the night is the night it was). The real
+## air's twilight falls 200 times between sunset and the sun 6 degrees down, and the eye opens with it; the game's
+## night is not that far under its day (the night sky's glow is an 80th of noon's zenith), so on the true sun the
+## sky was at its night's level 4 degrees down, a quarter of an hour after sunset, and the street black under it.
+## At 0.3 the same fall takes till the sun is 12 degrees down (the end of nautical twilight, 50 minutes after
+## sunset in June): the afterglow, the sky's light on the street and the clouds' last colour go down slowly, as
+## they are seen to. The sun's own light, its disk, the stars and the moon keep the true sun.
+static func twilight_sun(sun_dir: Vector3, stretch: float) -> Vector3:
+	if sun_dir.y >= 0.0 or stretch >= 1.0:
+		return sun_dir
+	var flat := Vector2(sun_dir.x, sun_dir.z)
+	if flat.length_squared() < 1e-8:
+		return sun_dir
+	var down := -asin(clampf(sun_dir.y, -1.0, 0.0))
+	down *= lerpf(maxf(stretch, 0.0), 1.0, smoothstep(TWILIGHT_HOLDS, TWILIGHT_ENDS, down))
+	flat = flat.normalized() * cos(down)
+	return Vector3(flat.x, -sin(down), flat.y)
+
+
+## The blue hour (#2163; the sky shader's `twilight_blue`, which this copies for the fog, the clouds and the far
+## land): with the sky's sun under the horizon, the sun's scattered light `rad` toward `d` goes `blue` of the way
+## (all of it from the sky's sun a degree down, the true one 3) to TWILIGHT_COLOUR at its own brightness, but for the afterglow,
+## low on the sun's side. Single scattering leaves the twilight sky rose, then maroon.
+static func twilight_tint(rad: Vector3, d: Vector3, sun_dir: Vector3, blue: float) -> Vector3:
+	if blue <= 0.0 or sun_dir.y >= 0.0:
+		return rad
+	var tw := blue * (1.0 - smoothstep(-0.0175, 0.0, sun_dir.y))
+	var side := (Vector2(d.x, d.z) + Vector2(1e-6, 1e-6)).normalized().dot((Vector2(sun_dir.x, sun_dir.z) + Vector2(1e-6, 1e-6)).normalized())
+	var glow := smoothstep(0.2, 0.9, side) * (1.0 - smoothstep(0.02, 0.4, d.y))
+	return rad.lerp(TWILIGHT_COLOUR * SkyModel.luminance(rad), tw * (1.0 - glow))
+
+
+## How far the eye is open for the day's own light (#2163; `sky.twilight_eye`, 1 = shut off): 1 with the sun over
+## `from` (its direction's height: 0.12 is 7 degrees up), `open` at the horizon, `dusk` from TWILIGHT_EYE_DUSK
+## under it (`sky.twilight_eye_dusk`; under 0: `open`), smooth between. The sun's light, the sky's and what the
+## clouds and the haze take of them are times this; lamps, fires, the moon and the stars are not (it is the eye's
+## opening for daylight as it fails, laid on the light and not on the camera, so a lamp is as bright at dusk as at
+## night and a room's own light is untouched). At 1 the street at sunset drew a fifth as bright as an hour before
+## it, and near black at the sun's last light.
+static func twilight_eye(sun_y: float, open: float, from: float, dusk := -1.0) -> float:
+	var under := open if dusk < 0.0 else lerpf(dusk, open, smoothstep(-TWILIGHT_EYE_DUSK, 0.0, sun_y))
+	return lerpf(under, 1.0, smoothstep(0.0, maxf(from, 0.001), sun_y))
+
+
+## (`sun_dir`: the sky's sun, twilight_sun.)
 func _clouds_update(delta: float, sun_dir: Vector3, moon_dir: Vector3, bright: float, lights: Dictionary) -> void:
 	if _cloud_mat == null or not is_instance_valid(_clouds):
 		return
@@ -407,13 +472,13 @@ func _clouds_update(delta: float, sun_dir: Vector3, moon_dir: Vector3, bright: f
 	# The sun lights the clouds till it's well under their horizon; then the moon.
 	var sun_w := smoothstep(-0.12, -0.04, sun_dir.y)
 	# (lit as at a third of its height: the low sun's gold on the clouds, which a judge missed)
-	var lit_sun := _air(&"cloud_sun", sun_dir, h * 0.3) * float(lights.get("sun_energy", 1.6)) * 0.75
+	var lit_sun := _air(&"cloud_sun", sun_dir, h * 0.3) * float(lights.get("sun_energy", 1.6)) * 0.75 * _eye
 	var mc := _dc.config.moon_color
 	var lit_moon := _air(&"cloud_moon", moon_dir, h) * Vector3(mc.r, mc.g, mc.b) * float(lights.get("moon_energy", 0.45)) * bright * 0.5 \
 			* smoothstep(-0.02, 0.05, moon_dir.y)
 	var light_dir := sun_dir if sun_w > 0.5 or moon_dir.y < 0.0 else moon_dir
 	var light := lit_sun * sun_w + lit_moon * (1.0 - sun_w) * (1.0 - gloom * 0.85)
-	var ground := _air(&"sun", sun_dir) * maxf(sun_dir.y, 0.0) * 0.12 + Vector3.ONE * 0.002
+	var ground := _air(&"sun", sun_dir) * maxf(sun_dir.y, 0.0) * 0.12 * _eye + Vector3.ONE * 0.002
 	_cloud_mat.set_shader_parameter(&"wind_offset", _wind)
 	_send_cloud(&"coverage", coverage)
 	_send_cloud(&"light_dir", light_dir)
@@ -448,12 +513,14 @@ func _air(what: StringName, dir: Vector3, height := 0.0) -> Vector3:
 ## model, for the fog and the clouds.
 func _horizon_colours(sun_dir: Vector3, moon_dir: Vector3, moon_sky: float, over: float) -> void:
 	var sum := Vector3.ZERO
+	var blue := _dial("sky", "twilight_blue", 0.0)
 	for i in 4:
 		var a := TAU * i / 4.0 + 0.4
 		var d := Vector3(cos(a) * 0.9986, 0.0523, sin(a) * 0.9986)
-		sum += model.radiance(d, sun_dir, 10) + model.radiance(d, moon_dir, 8) * moon_sky
+		sum += twilight_tint(model.radiance(d, sun_dir, 10), d, sun_dir, blue) * _eye + model.radiance(d, moon_dir, 8) * moon_sky
 	sum /= 4.0
-	_zenith = model.radiance(Vector3.UP, sun_dir, 10) + model.radiance(Vector3.UP, moon_dir, 8) * moon_sky
+	_zenith = twilight_tint(model.radiance(Vector3.UP, sun_dir, 10), Vector3.UP, sun_dir, blue) * _eye \
+			+ model.radiance(Vector3.UP, moon_dir, 8) * moon_sky
 	var g := _overcast_grey(over)
 	sum = sum.lerp(g, over)
 	_zenith = _zenith.lerp(g, over)

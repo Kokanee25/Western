@@ -236,6 +236,15 @@ the pole (opposite the noon sun, `sun_tilt_degrees` up). Its uniforms are named 
 sky's (DayCycle keeps sending `sun_dir`/`moon_dir`/`star_strength` to whatever sky is in place); it
 reads no `POSITION` (a sky that does is re-lit whenever the camera moves: `eye_height` in 25 m steps).
 `sky.<uniform>` addresses reach it while it's on; `sky.coverage` is the clouds' coverage.
+**The twilight** (#2163): the sky is lit by its own sun, `RealSky.twilight_sun`: the true sun while it is up,
+and under the horizon one that sinks `sky.twilight_stretch` as fast (till the true sun is 12 degrees down; the
+true one again from 18: the night is untouched), so the afterglow, the sky's light on the
+street and the clouds' last colour come down over the real twilight's length (the true air's fall reaches the
+game's night level a quarter of an hour after sunset). `RealSky.twilight_eye` is the eye opening for the
+failing daylight: the sun's light, the sky's (the shader's `sun_light`) and what the clouds and haze take of
+them times `sky.twilight_eye` from the horizon down, 1 with the sun over `sky.twilight_eye_from`; never the
+lamps, the moon or the stars. The sun's own light, its disk, the stars and the moon keep the true sun.
+DayCycle's `daylight` (exposure, RoomLight's windows, SightLight) still ends with the sun 3 degrees down.
 **The clouds** (`src/render/cloud_layer.gdshader`): a dome kept on the camera, drawn at the back of the
 depth range (behind everything, over the sky), a flat sheet `height` m up, two scales of a tiling noise
 and a broad one bunching them, Beer and powder along the light (Schneider 2015), lit by the sun at a

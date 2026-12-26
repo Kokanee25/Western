@@ -15,12 +15,16 @@ extends SceneTree
 ## <state>_<view>_A_<name>.png; the game's own dials are put back after.
 ##
 ## --plan=FILE (#2163): a building's key shots from its plan (tools/props/building_plans/<name>.json, `lighting.plan`:
-## its valley lot, and a room at a time its shots, each [name, from, at, fov, hours]), each at each of its hours under
+## its valley lot, and a room at a time its shots, each [name, from, at, fov, hours]; a shot with `"world": true` is
+## in the valley's own metres, not the building's: the street's, tools/lighting_bakeoff/plans/street.json), each at each of its hours under
 ## RoomLight (and under each of --variants' sets of dials), saved as <room>_<shot>_<hour>h.png, with the audit's
-## measures (docs/briefs/cinematography.md section 5) in report.json. [--rooms=a,b] [--hours=12,21.5] narrow it.
+## measures (docs/briefs/cinematography.md section 5) in report.json. [--rooms=a,b] [--shots=a,b] [--hours=12,21.5]
+## narrow it.
 ## [--cost] adds each shot's render cost (the render thread's CPU a frame and its draw calls); a variant's
 ## `"unshadowed": [lamp names]` takes those lamps' shadows off (what a shadowed lamp costs its room), and
 ## `"lamp_reach": {name: metres}` sets how far those lamps' light goes (what a longer reach costs).
+## `"sky.<section>.<dial>"` sets one of the real sky's (`sky.sky.turbidity`: the dust in the air), `"day.<dial>"` one
+## of the day's (`day.sun_tilt_degrees`: -35 puts the sun's arc in the south).
 ## [--day=N] the story's day the shots are taken on (the sky is the real 1882 one by the date, #1832): the game
 ## starts on day 1 (Saturday 24 June: a half moon low in the west, a sixth of a full moon's light, set by half past
 ## midnight); day 7 is the night of the full moon (up at seven in the evening).
@@ -95,6 +99,7 @@ var variants := {}
 var plan := {}
 var only_rooms: PackedStringArray = []
 var only_hours: PackedStringArray = []
+var only_shots: PackedStringArray = []
 
 var spec: Dictionary
 var vp: SubViewport
@@ -143,9 +148,14 @@ func _initialize() -> void:
 			"--hour": hour = float(v)
 			"--hero-hour": hero_hour = float(v)
 			"--day": day = int(v)
-			"--variants": variants = JSON.parse_string(FileAccess.get_file_as_string(v))
+			"--variants":
+				variants = JSON.parse_string(FileAccess.get_file_as_string(v))
+				for note: String in variants.keys():  # (a file's own notes: `_doc`)
+					if note.begins_with("_"):
+						variants.erase(note)
 			"--plan": plan = (JSON.parse_string(FileAccess.get_file_as_string(v)) as Dictionary).lighting.plan
 			"--rooms": only_rooms = v.split(",")
+			"--shots": only_shots = v.split(",")
 			"--hours": only_hours = v.split(",")
 	_run.call_deferred()
 
@@ -256,12 +266,15 @@ func _plan_shots() -> Array:
 		if not only_rooms.is_empty() and not only_rooms.has(room):
 			continue
 		for sh: Dictionary in (plan.rooms[room] as Dictionary).get("shots", []):
+			if not only_shots.is_empty() and not only_shots.has(sh.name):
+				continue
 			var f: Array = sh.from
 			var a: Array = sh.at
 			for h: Variant in sh.hours:
 				var name := ("%s" % h).trim_suffix(".0")
 				if only_hours.is_empty() or only_hours.has(name):
-					out.append([room, sh.name, name, [Vector3(f[0], f[1], f[2]), Vector3(a[0], a[1], a[2]), float(sh.get("fov", 66.0))], float(h)])
+					out.append([room, sh.name, name, [Vector3(f[0], f[1], f[2]), Vector3(a[0], a[1], a[2]), float(sh.get("fov", 66.0)),
+							bool(sh.get("world", false))], float(h)])
 	out.sort_custom(func(x: Array, y: Array) -> bool: return x[4] < y[4])
 	return out
 
@@ -292,7 +305,8 @@ func _shoot_plan() -> void:
 		say("%s %s" % [name, measures[name]])
 		for v: String in variants:
 			var was := _dials(variants[v])
-			await _settle(90)
+			var sky_only := _sky_only(variants[v])  # (the sky's own dials move no room's light: a short wait)
+			await _settle(6 if sky_only else 90)
 			var others: Array = _elsewhere_shadows(false) if variants[v].has("elsewhere_unshadowed") else []
 			for i in int(variants[v].get("extra_frames", 0)):
 				await process_frame
@@ -308,7 +322,7 @@ func _shoot_plan() -> void:
 				if is_instance_valid(l):
 					l.shadow_enabled = true
 			_dials(was)
-			await _settle(60)
+			await _settle(6 if sky_only else 60)
 	report["shots"] = measures
 
 
@@ -570,6 +584,20 @@ func _dials(set: Dictionary) -> Dictionary:
 		elif k.begins_with("sun."):
 			was[k] = shafts.get(k.substr(4))
 			shafts.set(k.substr(4), set[k])
+		elif k.begins_with("sky."):  # the real sky's own (config/looks/real_sky.json: `sky.sky.turbidity`, `sky.light.sun_energy`)
+			var parts := k.split(".")
+			var rs: Variant = get_first_node_in_group(&"real_sky")
+			var section: Dictionary = rs.cfg[parts[1]]
+			was[k] = section[parts[2]]
+			section[parts[2]] = set[k]
+			if parts[1] == "sky":  # (the model's table and the shader's own copy of the dial)
+				rs._apply_model_dials()
+				rs._mat.set_shader_parameter(&"transmittance_lut", rs.model.lut_texture())
+				if not (set[k] is Array):
+					rs._mat.set_shader_parameter(StringName(parts[2]), float(set[k]))
+			rs._sent.clear()
+			rs._air_kept.clear()
+			rs._fog_key = Vector4(9, 9, 9, 9)
 		elif k.begins_with("real."):  # the real look's own dials (RealLook.dials: `real.exposure_indoor`)
 			was[k] = look.dials[k.substr(5)]
 			look.dials[k.substr(5)] = set[k]
@@ -580,14 +608,24 @@ func _dials(set: Dictionary) -> Dictionary:
 		else:
 			was[k] = room.get(k)
 			room.set(k, set[k])
-	rl.redo()
-	_recast_shafts()
+	if not _sky_only(set):
+		rl.redo()
+		_recast_shafts()
 	return was
 
 
+## A set of dials that are all the real sky's own (`sky.<section>.<dial>`).
+func _sky_only(set: Dictionary) -> bool:
+	for k: String in set:
+		if not k.begins_with("sky."):
+			return false
+	return not set.is_empty()
+
+
 func _look(v: Array) -> void:
-	cam.global_position = b.to_global(v[0])
-	cam.look_at(b.to_global(v[1]), Vector3.UP)
+	var world: bool = v.size() > 3 and v[3]  # (a street shot: the valley's own metres)
+	cam.global_position = v[0] if world else b.to_global(v[0])
+	cam.look_at(v[1] if world else b.to_global(v[1]), Vector3.UP)
 	cam.fov = float(v[2])
 
 
