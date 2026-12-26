@@ -1736,6 +1736,158 @@
      "takes": []
     },
     {
+     "id": "news.round.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2259; TownDeputy): told to Harlan's face: he was seen walking the round",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You were trying doors last night. I heard you go by.",
+       "status": "new"
+      },
+      {
+       "text": "That was you trying the doors, was it? I sleep better for it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "news.round",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2259; TownDeputy): his version: Harlan walked the round",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} walks the street last thing now, trying the doors.",
+       "status": "new"
+      },
+      {
+       "text": "{Who} was trying the doors, late on.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "news.round.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2259; TownDeputy): his version, who dropped in the telling",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Somebody was trying doors, late on.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "news.door_left.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2259; TownDeputy): told to Harlan's face: a door stood open all night on his round",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Whom} came down to an open door this week. Weren't you meant to be walking the street?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "news.door_left",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2259; TownDeputy): his version: a door stood open all night on Harlan's round",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Whom} came down to a door stood open all night. {Who} was meant to be walking the street.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "news.door_left.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2259; TownDeputy): his version, who dropped in the telling",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Whom} came down to a door stood open all night.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "news.lied.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2259; TownDeputy): told to Harlan's face: he told the doctor the street was walked",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You told {whom} the street was walked. It wasn't, was it?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "news.lied",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2259; TownDeputy): his version: Harlan told the doctor the street was walked, and it wasn't",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} told {whom} the street was walked. It wasn't.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "news.lied.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2259; TownDeputy): his version, who dropped in the telling",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Somebody told {whom} the street was walked. It wasn't.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
      "id": "news.bar.earls_chair.you",
      "speaker": "townsman",
      "trigger": "PROPOSED stand-in (#1274, the manners list): the writing waits for the new people (#1438) and the lab's demand list. His version told to Harlan's face (TownNews.bar, a manners row's news)",
@@ -3530,7 +3682,10 @@
       "fact": {
        "nolaw.deputy": true
       },
-      "once": "ever"
+      "once": "ever",
+      "not_who": [
+       "doctor"
+      ]
      },
      "condition": "",
      "delivery": "",
@@ -26769,6 +26924,29 @@
      "takes": []
     },
     {
+     "id": "badge.heard.lied",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): the word, what for: told him the round was walked when it wasn't, more than once",
+     "when": "any",
+     "condition": "",
+     "delivery": "Quiet.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "Twice now you've told me the street was walked when it wasn't.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
      "id": "badge.word",
      "speaker": "doctor",
      "trigger": "PROPOSED (#2231; TownBadge): the word itself (the brief's)",
@@ -26927,6 +27105,29 @@
       }
      ],
      "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "badge.again.lied",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): after his word: told him again the round was walked",
+     "when": "any",
+     "condition": "",
+     "delivery": "Quiet.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "You've told me again that you walked it, and you hadn't.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
      "takes": []
     },
     {
@@ -31570,6 +31771,826 @@
       }
      ],
      "added": "2026-12-25 (#2256)",
+     "takes": []
+    }
+   ]
+  },
+  {
+   "id": "deputy",
+   "title": "The deputy's job (#2259)",
+   "when": "Free roam, the badge on: the doctor comes to find Harlan of a morning, an evening, and on a payday.",
+   "built": true,
+   "reads": "TownDeputy (src/people/town_deputy.gd; config/deputy.json) picks the deputy.* lines by id; TownBadge walks him up and says them. Slots: {whom} the man it's about, {who} the other, {where} whose door, {when} the hour, {sum} the days' pay, {over} the fees.",
+   "setting": "Wherever Harlan is; the doctor on his feet, his hat on.",
+   "lines": [
+    {
+     "id": "deputy.morning.quiet",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): the first morning, and he's heard nothing of you, good or bad",
+     "when": "any",
+     "condition": "",
+     "delivery": "Mild.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "quiet"
+     },
+     "words": [
+      {
+       "text": "Nobody's been to me about you. That's how a town ought to be.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.round.ask",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): the evening's round asked for the first time",
+     "when": "any",
+     "condition": "",
+     "delivery": "Plain, a thing to be got through.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "There's a job goes with that badge. Once it's gone ten, somebody walks the street.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.round.doors",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): what the round is",
+     "when": "any",
+     "condition": "",
+     "delivery": "Counting them off.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "Try the store's door, the bank's and the undertaker's. Every night, not only when it suits.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.round.ask.again",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): asked for again, the evening after one that wasn't walked, or not answered for",
+     "when": "any",
+     "condition": "",
+     "delivery": "Not asking.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "asked"
+     },
+     "words": [
+      {
+       "text": "Walk the street tonight. The doors want trying after ten.",
+       "status": "new"
+      },
+      {
+       "text": "Tonight, then. The street, after ten, and try the doors.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.round.asks",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): the morning after: he's not heard whether it was walked",
+     "when": "any",
+     "condition": "",
+     "delivery": "Straight at him, waiting.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "asked"
+     },
+     "words": [
+      {
+       "text": "Did you walk the street last night?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.round.heard",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): the morning after: somebody saw or heard you walking it, and told him",
+     "when": "any",
+     "condition": "",
+     "delivery": "A nod.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "heard_round"
+     },
+     "words": [
+      {
+       "text": "I hear you were trying doors last night. Good.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.round.good",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): you nod: walked (or he's no reason to doubt it)",
+     "when": "any",
+     "condition": "",
+     "delivery": "Dry.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "asked"
+     },
+     "words": [
+      {
+       "text": "Good. It's dull work. It's meant to be.",
+       "status": "new"
+      },
+      {
+       "text": "Good. A dull night's what the county pays for.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.round.good.door",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): you nod, and you found a door open and shut it. {where}: whose",
+     "when": "any",
+     "condition": "",
+     "delivery": "Pleased, near enough.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "asked"
+     },
+     "words": [
+      {
+       "text": "Good. {where} door standing open, was it? That's what the round's for.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.round.good.lamp",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): you nod, and you found a lamp left burning",
+     "when": "any",
+     "condition": "",
+     "delivery": "Sober.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "asked"
+     },
+     "words": [
+      {
+       "text": "Good. And a lamp left burning. That's a street of dry boards you walked down.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.round.missed",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): you nod, and you did walk it, but not past the door that stood open. {where}: whose",
+     "when": "any",
+     "condition": "",
+     "delivery": "Flat.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "door_left"
+     },
+     "words": [
+      {
+       "text": "Then you missed one. {where} door stood open till morning.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.round.lied",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): you nod, you didn't, and a door stood open all night. {where}: whose",
+     "when": "any",
+     "condition": "",
+     "delivery": "Quiet. He looks at the badge.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "door_left"
+     },
+     "words": [
+      {
+       "text": "No, you didn't. {where} door stood open till morning, and I've had to hear about it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.round.no",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): you shake your head",
+     "when": "any",
+     "condition": "",
+     "delivery": "Level.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "asked"
+     },
+     "words": [
+      {
+       "text": "Then say so, and walk it tonight.",
+       "status": "new"
+      },
+      {
+       "text": "That's honest. Walk it tonight.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.round.no.door",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): you shake your head, and a door stood open all night. {where}: whose",
+     "when": "any",
+     "condition": "",
+     "delivery": "Tired.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "door_left"
+     },
+     "words": [
+      {
+       "text": "No. {where} door stood open till morning. Walk it tonight.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.round.silent",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): you give him no answer",
+     "when": "any",
+     "condition": "",
+     "delivery": "Waits, then says it.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "asked"
+     },
+     "words": [
+      {
+       "text": "I'll take that for a no.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.heard.down",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): he's heard you put {whom} on the ground",
+     "when": "any",
+     "condition": "",
+     "delivery": "Level, tired.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "I'm told you put {whom} on the ground. A deputy's there to stop that.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.heard.looked_away",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): he's heard you stood by while {whom} was hurt or robbed",
+     "when": "any",
+     "condition": "",
+     "delivery": "Level.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "They tell me {whom} was wronged in front of you, and you stood there.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.heard.settled",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): he's heard you settled {who} and {whom}",
+     "when": "any",
+     "condition": "",
+     "delivery": "Approving, not much of it.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "I hear {who} and {whom} had words, and you got them quiet. That's the job.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.book.shooter",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): the jail's book: a man who'd shot somebody, brought in and no longer held",
+     "when": "any",
+     "condition": "",
+     "delivery": "Means it.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "I see by the book you brought {whom} in, and there's a shooting to his name. That was well done.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.book.theft",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): the jail's book: a thief brought in and let out since",
+     "when": "any",
+     "condition": "",
+     "delivery": "A nod.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "I see by the book you had {whom} in for a thief. Good.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.book.fight",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): the jail's book: a man in for fighting and let out since",
+     "when": "any",
+     "condition": "",
+     "delivery": "Dry.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "I see by the book you had {whom} in for fighting. He's cooler for it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.book.drunk",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): the jail's book: a drunk walked in to sleep it off",
+     "when": "any",
+     "condition": "",
+     "delivery": "Mild.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "I see by the book {whom} slept it off in the jail. Better there than in the street.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.cell.shooter",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): his word on a man still held, who shot somebody: kept",
+     "when": "any",
+     "condition": "",
+     "delivery": "No room in it.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "held"
+     },
+     "words": [
+      {
+       "text": "{Whom} stays where he is. A shooting's for the judge, and he'll not be hurried.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.cell.theft",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): his word on a thief still held. {when}: when he's let out",
+     "when": "any",
+     "condition": "",
+     "delivery": "Brisk.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "held"
+     },
+     "words": [
+      {
+       "text": "Keep {whom} in till {when}. Let him think about it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.cell.fight",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): his word on a man in for fighting. {when}: when he's let out",
+     "when": "any",
+     "condition": "",
+     "delivery": "Brisk.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "held"
+     },
+     "words": [
+      {
+       "text": "{Whom} can cool off till {when}. Then I want him gone.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.cell.man",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): his word on a townsman held with nothing written against him: home at {when}",
+     "when": "any",
+     "condition": "",
+     "delivery": "Dry.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "held"
+     },
+     "words": [
+      {
+       "text": "There's nothing in the book against {whom} but his name. He goes home at {when}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.cell.stranger",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): his word on a man who isn't the town's, held with nothing written against him",
+     "when": "any",
+     "condition": "",
+     "delivery": "Dry.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "held"
+     },
+     "words": [
+      {
+       "text": "{Whom} can sit there till I know who wants him.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.wage",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): payday. {sum}: the days' pay",
+     "when": "any",
+     "condition": "",
+     "delivery": "Counting it out.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "payday"
+     },
+     "words": [
+      {
+       "text": "Payday, and that's you as well. {sum}, for the days.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.wage.late",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): the day after payday or later: he's not got to you till now",
+     "when": "any",
+     "condition": "",
+     "delivery": "Counting it out.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "owed"
+     },
+     "words": [
+      {
+       "text": "I've your wages here since payday. {sum}, for the days.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.wage.arrests",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): the fees on it. {over}: what they come to",
+     "when": "any",
+     "condition": "",
+     "delivery": "As one paying a butcher.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "owed"
+     },
+     "words": [
+      {
+       "text": "And {over} for the men you brought in. It's two dollars a man.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.wage.off",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2259; TownDeputy): the badge is off you: what you were owed to the day",
+     "when": "any",
+     "condition": "",
+     "delivery": "Counting it out.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "deputy": "off"
+     },
+     "words": [
+      {
+       "text": "The county owes you {sum}. There. We're square.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-26 (#2259)",
      "takes": []
     }
    ]

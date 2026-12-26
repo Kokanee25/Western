@@ -70,6 +70,9 @@ played through the dev bridge before its PR (`docs/playtests/long-run/README.md`
 
 ### 4. The deputy's job
 
+**First PR done 2026-12-26 (#2259):** `TownDeputy`, `config/deputy.json` (the wage's sources in its `_doc`); played in
+`docs/playtests/long-run/deputys-job.md`. **Next: the second** (papers, fees and fines), then the one blind playtest.
+
 The list is the next section. First PR: the wage, the round, the cell's morning and the morning's word with
 the doctor. Second: papers, fees and fines. The town's chores go last and only if they're fun.
 
@@ -90,9 +93,9 @@ against a published source before it's built** (candidates below) and the source
 | **Keep the peace in the saloons** | part a fight, stand a man down, see a drunk out | yes (`TownLaw`, the asks, stepping between) | the threat kept (#2230) |
 | **The drunk tank** | walk a drunk to the cell to sleep it off | yes, with his breakfast and his word in the morning (step 3) | |
 | **Arrest, the cell, letting go** | G on a man who's given up; the jail's door | yes | the cell as a place with a count, who's in and since when |
-| **The night round** | walk Main Street after dark, try the shut doors (the store, the bank), a light where none should be | no | a round with real things to find, by the day's plan: a door left open, a man asleep on the walk, a lamp left burning |
-| **The cell's morning** | feed who's in (a plate from the hotel, on the county), let the sober go, hold the rest for the acting sheriff | yes (#2256), but for the acting sheriff | who's held for him, and his word on it (step 4) |
-| **The morning's word with the doctor** | tell the acting sheriff the night; he has heard his own version | no | his judgement of you by the news he's heard: praise, a warning, the badge (step 1) |
+| **The night round** | walk Main Street after dark, try the shut doors (the store, the bank), a light where none should be | yes (#2259): three doors, a door left open, a lamp left burning | a man asleep on the walk |
+| **The cell's morning** | feed who's in (a plate from the hotel, on the county), let the sober go, hold the rest for the acting sheriff | yes (#2256, #2259) | |
+| **The morning's word with the doctor** | tell the acting sheriff the night; he has heard his own version | yes (#2259) | |
 | **Debts and papers** | asked to make a man pay; a summons or an attachment served on him | the ask ("Tell him to pay.") | a paper from the doctor to serve: the $118 is the first |
 | **Fines** | a fine for a fight or a gun fired in town, paid to you, turned in or kept | no | `TownMoney`: the fine, the county's book, and what's said if you keep it |
 | **Licence and other fees** | the saloon's and the card table's fee, collected on a set day | no | PROPOSED, after fines: needs its source first |
@@ -103,7 +106,7 @@ against a published source before it's built** (candidates below) and the source
 | **Fire** | raise the alarm, start the bucket line | fire spreads and is put out with water | the alarm as the deputy's to raise |
 | **A gun rule in town** | whether Salt Creek has one (guns left at the bar) | "Put that up or get out" | **Sean's call later**: a town ordinance or none |
 | **The town's chores** | the street lamps, a dead dog in the road, a loose plank in the walk | no | last; only if they're funny |
-| **Your wage** | so much a month and so much an arrest or a paper served, paid by the doctor | no | from the published figures |
+| **Your wage** | so much a month and so much an arrest or a paper served, paid by the doctor | yes (#2259): $75 a month, $2 an arrest | the paper's fee |
 
 **Sources to check (candidates, not yet read):** the town ordinances of the Kansas cattle towns and Tombstone's
 of 1881 (duties of the marshal and his deputies, fines, the fees for arrests and papers); the US Bureau of

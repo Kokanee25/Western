@@ -259,6 +259,8 @@ func jailed(man: HumanBody, harlan: Node3D, why := "", until := -1.0) -> String:
 			man.face(cell[1])
 			man.set_meta(&"kept", true)  # (G there is let go, not the arrest's come-on: PlayerWounds)
 	log[-1].append(k)
+	if folk.badge != null:
+		folk.badge.job.booked(whom, String(kept[k].why), String(kept[k].name))  # (the deputy's fee, and the doctor's reading: #2259)
 	if folk.happen != null:
 		folk.happen.on_law(&"jailed", whom)
 	return k
@@ -271,6 +273,8 @@ func let_go(key: String, harlan: Node3D) -> bool:
 	var e: Dictionary = kept[key]
 	kept.erase(key)
 	var whom := StringName(String(e.whom))
+	if folk.badge != null:
+		folk.badge.job.freed(whom)
 	var man: HumanBody = _cells.get(key)
 	var in_cell := _cells.has(key)
 	_cells.erase(key)
@@ -699,6 +703,8 @@ func tank(man: HumanBody, harlan: Node3D) -> String:
 			"folk": true, "until": sober_until()}
 	sleep_off(whom)
 	log[-1].append(k)
+	if folk.badge != null:
+		folk.badge.job.booked(whom, "drunk", String(kept[k].name))
 	return k
 
 

@@ -1479,7 +1479,7 @@ func line_of(pid: StringName, rid: int, to := &"") -> String:
 	elif int(v.shots) > 1 and k != &"shots" and k != &"hole":
 		parts.append(_worded(pid, rid, ["news.count.told"] if v.how == &"told" else ["news.count"], slots,
 				_count(int(v.shots)) + ", " + ("I counted." if v.how != &"told" else "they say.")))
-	if v.how == &"told" and v.by != &"":
+	if v.how == &"told" and v.by != &"" and v.by != v.whom:  # (his own story, told by him: "Mr. Hollis came down to ...", no more)
 		parts.append(_worded(pid, rid, ["news.told_by"], slots, "%s told me." % _cap(name_of(v.by))))
 	return " ".join(parts)
 
@@ -1574,6 +1574,12 @@ func _built_head(v: Dictionary, to: StringName, here := false) -> String:
 					return "%s let %s go, %s." % [doer, _whom(v), at]
 				&"looked_away":
 					return "%s stood there and watched %s get knocked about, %s." % [doer, _whom(v), at]
+				&"round":
+					return "%s walked the street last thing, trying the doors." % doer
+				&"door_left":
+					return "%s found the door standing open in the morning." % _cap(_whom(v))
+				&"lied":
+					return "%s told %s the street was walked, and it wasn't." % [doer, _whom(v)]
 				&"badge_taken":
 					return "Doc's had the badge off %s." % ("you" if v.who == HARLAN and to == HARLAN else name_of(v.who))
 			return "%s arrested %s, %s." % [doer, _whom(v), at]

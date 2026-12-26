@@ -97,8 +97,8 @@ session; no history (`docs/status/`). Under 10 KB.
 - **The room walker** (#1849; `docs/walks/README.md`): remake `config/walk_rooms.json` on a room change.
 - **Free roam** (Sean's calls #2228; log `docs/playtests/long-run/`; bridge `lr_evening`, `lr_badge`, `lr_table`): #2230's
   items 1-5, silences (#2233), dusk and the last hour (#2238; `TownLastHour`) done, lines PROPOSED. `docs/briefs/free-roam-depth.md`:
-  steps 1 (#2231; nothing gives the badge back), 2 (#2248: `TownReplies`) and 3 (#2256: `TownTomorrow`) done, next step 4.
-  Traps: nobody comes out of a door in your view (`seen_m`); stand a sat man up before `go_to`.
+  steps 1 (#2231; nothing gives the badge back), 2 (#2248), 3 (#2256) and 4's first PR (#2259: `TownDeputy`) done, next papers, fees and fines.
+  Traps: nobody comes out of a door in your view; stand a sat man up before `go_to`.
 - `test_valley` fails past 80% of `max_bodies` (#1327); a new world static is cleared in `GameReset.clear_world`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes the floors after rooms, furniture or routines change.
 

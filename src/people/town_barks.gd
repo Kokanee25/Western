@@ -21,6 +21,7 @@ extends RefCounted
 ##   all be in ctx `you` ("!x": must not be; TownDrunk.you_tags, #1312: what the drunk sees on him and
 ##   the town knows he did today), each counting 3; `saw` the same of the moment a silence's line answers
 ##   (`on` "silence.<kind>", TownSilences.tags, #2233); `sober` (true or false: the drunk's own, #1312);
+##   `not_who` (ids it can't be true of);
 ##   `law` what the law verb was done to (TownLaw, #1433: `shooter` a man the town holds shot somebody,
 ##   `man` anyone else), a value or a list; `laid_out` [from, to] town days since Harlan was put on the floor by
 ##   fists, as his own version has it (0 today; #2231), `laid_you_out` the same, for the man who did it.
@@ -120,7 +121,7 @@ const WEIGHT := {"view": 4, "whom": 3, "who_you": 3, "laid_out": 4, "laid_you_ou
 static func specificity(c: Dictionary) -> int:
 	var n := 0
 	for k: String in c:
-		if k == "on":
+		if k == "on" or k == "not_who":
 			continue
 		if k == "once":
 			n += 1  # a moment once for good (the badge first seen) before the day's ordinary line
@@ -184,6 +185,9 @@ static func holds(c: Dictionary, ctx: Dictionary) -> bool:
 			"laid_out", "laid_you_out":
 				var n := int(ctx.get(k, -1))
 				if n < int(want[0]) or n > int(want[1]):
+					return false
+			"not_who":  # (a man it can't be true of: the doctor pinned the badge on, he's not seeing it for the first time)
+				if (want as Array).has(String(ctx.get("pid", ""))):
 					return false
 			"whom", "who_you", "shaken", "indoors", "sober":
 				if not ctx.has(k) or bool(ctx[k]) != bool(want):
