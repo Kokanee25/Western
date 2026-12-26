@@ -92,8 +92,7 @@ func prepare(count: int) -> bool:
 	if _recs.size() != _sorted.size():
 		_recs.resize(_sorted.size())
 	for i in range(_prepared, to):
-		var m := _sorted[i]
-		_recs[i] = _structure.load_record(m) if is_instance_valid(m) else null
+		_recs[i] = _structure.record_of(_sorted[i])
 	_prepared = to
 	return _prepared >= _sorted.size()
 
@@ -137,7 +136,9 @@ func running() -> bool:
 # done: FireSystem checks burning buildings that way, so a big one isn't one long frame).
 var _structure: Structure
 var _gone := {}
-var _sorted: Array[StructureMember] = []
+## The members to work out, top-down, by id: a record is taken from the node, or from the row of one
+## at rest as a row (Structure.record_of), so an update makes none (#2209).
+var _sorted: Array[StringName] = []
 var _next := 0
 ## The last begin_update's seeds and the members it works (for the labs).
 var last_seeds := 0
@@ -161,7 +162,7 @@ func begin(structure: Structure, extra_broken := {}) -> void:
 	var up := structure.by_stack()
 	for i in range(up.size() - 1, -1, -1):
 		if not _gone.has(up[i].member_id):
-			_sorted.append(up[i])
+			_sorted.append(up[i].member_id)
 	load.clear()
 	utilisation.clear()
 	mode.clear()
@@ -197,18 +198,26 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 		return false
 	var t_seeds := Prof.start()
 	_fresh = false
+	# A member is read where it is: its node, or, at rest as a row, its row (MemberRows: `tab`, none
+	# made for the reading; #2209: a ball through a resting barber's wall made 193 members here, the
+	# hit board's supports down to the ground). What rests as a row has nothing done to it: not broken.
+	var nodes := structure.members
+	var tab: MemberRows = structure.sleep.rows if structure.sleep != null and structure.sleep.asleep_n() > 0 else null
+	var g := structure.support_graph
 	var seeds := {}
 	var newly_gone: Array[StringName] = []
 	# A run left unfinished (a slice a frame, then something gave way): its remainder is done again.
 	for i in range(_next, _sorted.size()):
-		var m := _sorted[i]
-		if is_instance_valid(m) and not _gone.has(m.member_id):
-			seeds[m.member_id] = true
+		var id := _sorted[i]
+		if not _gone.has(id) and (is_instance_valid(nodes.get(id)) or (tab != null and tab.resting(id) >= 0)):
+			seeds[id] = true
 	for id: StringName in dirty:
-		var m := structure.get_member(id)
+		var m: StructureMember = nodes.get(id)
 		if m == null:
-			return false
-		if m.broken:
+			if tab == null or tab.resting(id) < 0:
+				return false
+			seeds[id] = true
+		elif m.broken:
 			if _gone.has(id):
 				falling.erase(id)  # dropped since it was found falling
 			else:
@@ -224,25 +233,39 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 	# members themselves (the ground dug from under one) and what rested on the newly gone.
 	var queue: Array[StringName] = newly_gone.duplicate()
 	for id: StringName in seeds.keys():
-		var m := structure.get_member(id)
-		if m != null and not m.grounded and not _held(m):
-			_fall(structure, id, seeds, queue)
+		var m: StructureMember = nodes.get(id)
+		if m != null:
+			if not m.grounded and not _held(m.rests_on()):
+				_fall(id, m.touches(), seeds, queue)
+		elif tab != null:
+			var row := tab.resting(id)
+			if row >= 0 and not tab.grounded(row) and not _held(tab.rests_on(row, g)):
+				_fall(id, tab.touches(row, g), seeds, queue)
 	while not queue.is_empty():
-		var g: StringName = queue.pop_back()
-		var gm := structure.get_member(g)
-		if gm == null:
-			continue
-		for d: StringName in gm.holds_up():
+		var gone_id: StringName = queue.pop_back()
+		var gm: StructureMember = nodes.get(gone_id)
+		var held_up: Array[StringName]
+		if gm != null:
+			held_up = gm.holds_up()
+		else:
+			var grow := tab.resting(gone_id) if tab != null else -1
+			if grow < 0:
+				continue
+			held_up = tab.holds_up(grow, g)
+		for d: StringName in held_up:
 			if _gone.has(d):
 				continue
-			var dm := structure.get_member(d)
-			if dm == null:
-				continue
-			if dm.broken:
-				_gone[d] = true  # broken behind the structure's back: gone all the same
-				continue
-			if not dm.grounded and not _held(dm):
-				_fall(structure, d, seeds, queue)
+			var dm: StructureMember = nodes.get(d)
+			if dm != null:
+				if dm.broken:
+					_gone[d] = true  # broken behind the structure's back: gone all the same
+					continue
+				if not dm.grounded and not _held(dm.rests_on()):
+					_fall(d, dm.touches(), seeds, queue)
+			elif tab != null:
+				var drow := tab.resting(d)
+				if drow >= 0 and not tab.grounded(drow) and not _held(tab.rests_on(drow, g)):
+					_fall(d, tab.touches(drow, g), seeds, queue)
 	Prof.stop(&"bu_seeds", t_seeds)
 	var t_closure := Prof.start()
 	# Down through the supports: everything the seeds hand their load to.
@@ -252,13 +275,19 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 		var id: StringName = stack.pop_back()
 		if set.has(id) or _gone.has(id):
 			continue
-		var m := structure.get_member(id)
-		if m == null or m.broken:
-			continue
+		var m: StructureMember = nodes.get(id)
+		var row := -1
+		if m != null:
+			if m.broken:
+				continue
+		else:
+			row = tab.resting(id) if tab != null else -1
+			if row < 0:
+				continue
 		set[id] = true
 		if stop.has(id):
 			continue
-		for sup in m.rests_on():
+		for sup in (m.rests_on() if m != null else tab.rests_on(row, g)):
 			if not _gone.has(sup) and not set.has(sup):
 				stack.append(sup)
 	Prof.stop(&"bu_closure", t_closure)
@@ -266,19 +295,35 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 	# Those gone take their numbers (and what they handed down) with them; those to do again start
 	# clean, their loads from above kept but for what the set itself hands down, worked out afresh.
 	for id: StringName in newly_gone:
-		_forget(id, structure.get_member(id))
+		_forget(id, _grounded(id, nodes, tab))
 		_received.erase(id)
 	for id: StringName in falling:
-		_forget(id, structure.get_member(id))
+		_forget(id, _grounded(id, nodes, tab))
 		_received.erase(id)
-	# Top-down, as the whole is (a member's supports always come lower in the stack).
-	_sorted.clear()
+	# Top-down, as the whole is (a member's supports always come lower in the stack): the set's places
+	# sorted by their members' rungs (the same comparisons in the same order as the members themselves
+	# sorted, so two on one rung come out as they always did).
+	var in_set: Array[StringName] = []
+	var rungs := PackedFloat64Array()
+	var places: Array[int] = []
 	for id: StringName in set:
-		var m := structure.get_member(id)
-		_sorted.append(m)
-		_forget(id, m)
+		var m: StructureMember = nodes.get(id)
+		var on_ground: bool
+		if m != null:
+			rungs.append(m.stack_key)
+			on_ground = m.grounded
+		else:
+			var row := tab.resting(id)
+			rungs.append(tab.stack_of(row))
+			on_ground = tab.grounded(row)
+		places.append(in_set.size())
+		in_set.append(id)
+		_forget(id, on_ground)
 	Prof.stop(&"bu_forget", t_forget)
-	_sorted.sort_custom(func(a: StructureMember, b: StructureMember) -> bool: return a.stack_key > b.stack_key)
+	places.sort_custom(func(a: int, b: int) -> bool: return rungs[a] > rungs[b])
+	_sorted.clear()
+	for at in places:
+		_sorted.append(in_set[at])
 	last_set = set.size()
 	last_seeds = seeds.size()
 	_next = 0
@@ -287,25 +332,32 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 	return true
 
 
-## Has `m` a support still standing?
-func _held(m: StructureMember) -> bool:
-	for s in m.rests_on():
+## Has a member that rests on `on` a support still standing?
+func _held(on: Array[StringName]) -> bool:
+	for s in on:
 		if not _gone.has(s):
 			return true
 	return false
 
 
-func _fall(structure: Structure, id: StringName, seeds: Dictionary, queue: Array[StringName]) -> void:
+# `id` falls: gone, and what it touches (`touching`) to work out again.
+func _fall(id: StringName, touching: Array[StringName], seeds: Dictionary, queue: Array[StringName]) -> void:
 	_gone[id] = true
 	falling.append(id)
 	queue.append(id)
 	seeds.erase(id)
-	var m := structure.get_member(id)
-	if m == null:
-		return
-	for n in m.touches():
+	for n in touching:
 		if not _gone.has(n):
 			seeds[n] = true
+
+
+# Is `id` on the ground (its node's word, or its row's)? False for one that's neither.
+static func _grounded(id: StringName, nodes: Dictionary, tab: MemberRows) -> bool:
+	var m: StructureMember = nodes.get(id)
+	if m != null:
+		return m.grounded
+	var row := tab.resting(id) if tab != null else -1
+	return row >= 0 and tab.grounded(row)
 
 
 ## A member's numbers out of the tables (gone, or about to be worked out again), and what it
@@ -313,8 +365,8 @@ func _fall(structure: Structure, id: StringName, seeds: Dictionary, queue: Array
 ## (What it handed down comes off its supports as it's worked out again, in `advance`: a gone
 ## member's supports are gone with it or worked out again themselves, and a support worked out
 ## again reads only the live members' loads.)
-func _forget(id: StringName, m: StructureMember) -> void:
-	if m != null and m.grounded:
+func _forget(id: StringName, on_ground: bool) -> void:
+	if on_ground:
 		ground_load -= float(load.get(id, 0.0))
 	load.erase(id)
 	utilisation.erase(id)
@@ -400,8 +452,9 @@ func let_go_of_done() -> void:
 		if _recs[i] == null:
 			break
 		_recs[i] = null
-		if is_instance_valid(_sorted[i]):
-			_sorted[i].forget_analysis()
+		var m: StructureMember = _structure.members.get(_sorted[i])
+		if m != null and is_instance_valid(m):
+			m.forget_analysis()
 	if left() <= 0:
 		let_go()
 
@@ -554,36 +607,75 @@ static func geometry_of(m: StructureMember, structure: Structure) -> Dictionary:
 	var support_t := {}
 	var on := m.rests_on()
 	for k_on in on.size():
-		var s := on[k_on]
-		# Where along the member it bears on this support: a point, or both ends of a long
-		# contact (lying along a beam, a plank on a sleeper it crosses at an angle...).
-		var ts_here: Array[float] = []
 		var box := m.bearing_box(k_on)
-		if box.size.x >= 0.0:
-			var lo := INF
-			var hi := -INF
-			for k in 8:
-				var t := (box.get_endpoint(k) - origin).dot(axis)
-				lo = minf(lo, t)
-				hi = maxf(hi, t)
-			lo = clampf(lo, -half, half)
-			hi = clampf(hi, -half, half)
-			ts_here.append((lo + hi) * 0.5)
-			if hi - lo > 0.1:
-				ts_here = [lo, hi]
-		else:
-			ts_here.append(clampf((m.bearing_point(k_on) - origin).dot(axis), -half, half))
-		support_t[s] = ts_here
-	var partners: Array[StringName] = []
-	if m.kind == &"rafter":
-		for id in m.touches():
-			var o := structure.get_member(id)
-			if o != null and o.kind == &"rafter" and not o.axis().is_equal_approx(axis):
-				partners.append(id)
+		support_t[on[k_on]] = _along(box, origin, axis, half) if box.size.x >= 0.0 \
+				else _at_point(m.bearing_point(k_on), origin, axis, half)
+	var partners: Array[StringName] = _ridge_partners(m.touches(), axis, structure) if m.kind == &"rafter" else ([] as Array[StringName])
 	c = {"transform": m.transform, "size": m.size, "length": length, "half": half, "axis": axis,
 			"origin": origin, "support_t": support_t, "partners": partners}
 	m.analysis_cache = c
 	return c
+
+
+## `geometry_of` for a member at rest as a row (MemberRows): the same note from the row's size, place
+## and links, none made and nothing kept (an update asks for the few dozen it works out again).
+static func geometry_of_row(rows: MemberRows, row: int, structure: Structure) -> Dictionary:
+	var g := structure.support_graph
+	var size := rows.size_of(row)
+	var transform := rows.transform_of(row)
+	var length: float = size[StructureMember.axis_index_of(size)]
+	var half := length * 0.5
+	var axis := rows.axis_of(row)
+	var origin := transform.origin
+	var support_t := {}
+	var on := rows.rests_on(row, g)
+	for k_on in on.size():
+		var box := rows.bearing_box(row, k_on, g)
+		support_t[on[k_on]] = _along(box, origin, axis, half) if box.size.x >= 0.0 \
+				else _at_point(rows.bearing_point(row, k_on, g), origin, axis, half)
+	var partners: Array[StringName] = _ridge_partners(rows.touches(row, g), axis, structure) if rows.kind_of(row) == &"rafter" \
+			else ([] as Array[StringName])
+	return {"transform": transform, "size": size, "length": length, "half": half, "axis": axis,
+			"origin": origin, "support_t": support_t, "partners": partners}
+
+
+# Where along a member (from its middle `origin` along `axis`, `half` its half length) it bears on a
+# support it meets over `box`: a point, or both ends of a long contact (lying along a beam, a plank on
+# a sleeper it crosses at an angle...).
+static func _along(box: AABB, origin: Vector3, axis: Vector3, half: float) -> Array[float]:
+	var lo := INF
+	var hi := -INF
+	for k in 8:
+		var t := (box.get_endpoint(k) - origin).dot(axis)
+		lo = minf(lo, t)
+		hi = maxf(hi, t)
+	lo = clampf(lo, -half, half)
+	hi = clampf(hi, -half, half)
+	if hi - lo > 0.1:
+		return [lo, hi]
+	return [(lo + hi) * 0.5]
+
+
+# The same for a bearing known only as a point.
+static func _at_point(point: Vector3, origin: Vector3, axis: Vector3, half: float) -> Array[float]:
+	return [clampf((point - origin).dot(axis), -half, half)]
+
+
+# The rafters among `touching` that a rafter lying along `axis` meets at the ridge (another way up):
+# each read where it is, its node or its row (none made: a rafter's record made everything it touched).
+static func _ridge_partners(touching: Array[StringName], axis: Vector3, structure: Structure) -> Array[StringName]:
+	var partners: Array[StringName] = []
+	var tab: MemberRows = structure.sleep.rows if structure.sleep != null and structure.sleep.asleep_n() > 0 else null
+	for id in touching:
+		var o: StructureMember = structure.members.get(id)
+		if o != null:
+			if o.kind == &"rafter" and not o.axis().is_equal_approx(axis):
+				partners.append(id)
+		elif tab != null:
+			var row := tab.resting(id)
+			if row >= 0 and tab.kind_of(row) == &"rafter" and not tab.axis_of(row).is_equal_approx(axis):
+				partners.append(id)
+	return partners
 
 
 func _bend(m: LoadRecord, loads: Array, supports: Array[StringName], gone: Dictionary) -> void:

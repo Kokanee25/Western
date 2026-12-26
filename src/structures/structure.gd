@@ -2700,6 +2700,34 @@ func load_record(m: StructureMember) -> LoadRecord:
 	return r
 
 
+## A member's record by its id: its node's (`load_record`), or, where it rests as a row, taken from the
+## row with no member made (LoadRecord.take_row, #2209); null for one that's gone. Kept and taken again
+## by the same rules either way: a record taken from a row is the member's own when it's made a node.
+func record_of(id: StringName) -> LoadRecord:
+	var m: StructureMember = members.get(id)
+	if m != null:
+		return load_record(m) if is_instance_valid(m) else null
+	var row := sleep.rows.resting(id) if sleep != null and sleep.rows != null else -1
+	if row < 0:
+		return null
+	if not _records_from_rows():
+		return load_record(sleep.wake_row(row))
+	var r: LoadRecord = _records.get(id)
+	if r == null or r.taken_in != _record_round or _record_stale.has(id):
+		if r == null:
+			r = LoadRecord.new()
+			_records[id] = r
+		r.take_row(sleep.rows, row, tuning, self)
+		r.taken_in = _record_round
+		_record_stale.erase(id)
+	return r
+
+
+## Whether a resting row says all its record needs (a masonry structure's reads its wall by the member).
+func _records_from_rows() -> bool:
+	return true
+
+
 ## Every record to take again (an analysis from the top: anything changed without saying so is
 ## caught there).
 func records_all_stale() -> void:
