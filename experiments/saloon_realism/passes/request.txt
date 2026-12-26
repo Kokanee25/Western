@@ -1,0 +1,4 @@
+# Realism 07-09. Paused matched stills and aggregate measurements only.
+@cast main
+@godot --path . --rendering-driver vulkan --audio-driver Dummy --fixed-fps 60 -s res://experiments/saloon_realism/passes/take.gd -- --world=valley --region=saloon,30 --out=/job/game/build/realism79 --quick --copy --handled
+@godot --headless --path . -s res://experiments/saloon_realism/passes/export.gd
