@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_back, depth_draw_never, specular_schlick_ggx;
 uniform float glow = 1.0;
+instance uniform float output_scale = 1.0;
 uniform float burner = 0.18;
 uniform float lip = 0.38;
 uniform bool handled = false;
@@ -21,8 +22,8 @@ void fragment() {
 	vec3 wick = vec3(0.0,burner+0.022,0.0);
 	vec3 along = eye + ray * dot(wick-eye,ray) - wick;
 	float d = length(along*vec3(1.0,0.67,1.0));
-	float halo = exp(-d*56.0)*glow;
-	float heat = exp(-abs(local.y-burner-0.017)*23.0)*glow;
+	float halo = exp(-d*56.0)*glow*output_scale;
+	float heat = exp(-abs(local.y-burner-0.017)*23.0)*glow*output_scale;
 	float smoke = smoothstep(burner+0.093,burner+0.195,local.y);
 	// The visible flame lives inside the chimney. Only a weak veil and the
 	// highlights at glancing angles belong to the glass.
