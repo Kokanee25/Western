@@ -57,7 +57,7 @@ Shots are building metres (x along the front, y up, z back); the rig renders eac
 | from_pulpit | 4.3, 2.9, 9 | 4.3, 2.4, 0.5 | 66 | 14, 20 | the preacher's view: the pews, the doors |
 | pews | 0.6, 2.55, 0.7 | 7.5, 2.2, 8.8 | 66 | 9, 16 | across the pews from the back corner, against the far lancets |
 
-**Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): day: p50 14-34, dark 0.02-0.4, clipped 0-0.02; night: p50 2-14, dark 0.3-0.8, clipped 0-0.01, pool_over_median 8-400
+**Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): day: p50 24-42, dark 0.0-0.2, clipped 0-0.02; night: p50 6-16, dark 0.2-0.6, clipped 0-0.01, pool_over_median 8-400
 
 #### chancel
 
@@ -77,7 +77,21 @@ Shots are building metres (x along the front, y up, z back); the rig renders eac
 | from_nave_east | 2, 2.9, 9.8 | 5.8, 2.6, 13 | 66 | 14, 20 | the pulpit and the back window |
 | from_back | 6.5, 2.9, 12.9 | 2.5, 2.4, 9.8 | 66 | 14, 20 | from the back wall out over the pews' end |
 
-**Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): day: p50 12-26, dark 0.05-0.5, clipped 0-0.02; night: p50 2-14, dark 0.3-0.8, clipped 0-0.01, pool_over_median 8-400
+**Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): day: p50 28-50, dark 0.0-0.2, clipped 0-0.02; night: p50 10-22, dark 0.1-0.5, clipped 0-0.01, pool_over_median 8-400
+
+#### The pass
+
+The pass changes nothing in the church: it was shot, a dimmer church was tried, and the blind critic chose the church as it stood. As it stands (software in the valley, 960x540; medians of the frame): by day the nave 29 to 40% and the platform's back wall 47 from the nave, 34 from its back; at an evening service the nave 11.6 and 13.3 with about a third of the frame near black, the platform 19.2 and 15.3 with a sixth.
+
+The trial, not taken: `light.window_day` 10 for 16, which put the nave at 20 to 30 and the platform's back at 24 and 36 (the plan's first aims, written before any frame was judged: 14 to 34 and 12 to 26); and the platform's two lamps at 1.15 and 1.0 for 1.6 and 1.4, the one that casts no shadow with its light 20 cm off the wall. Whitewash in a room of eleven windows is pale, and a step darker it reads as khaki, not as shade. The aims above are now the judged church's.
+
+Also tried and not taken: a softer edge on the windows' cones (`day_window_angle_attenuation` 0.7 and 0.5 for 1). The curved edge of a window's light on the next wall stays and the room is a quarter and a half brighter: the engine's profile is 1 - rim^e, which has a slope at the rim for every e, and under 1 it gathers the light to the cone's axis. The edge is the cone's own: tilted down 31 degrees at these tall windows it is 63 degrees wide, so a window's light begins on the next wall about 1.2 m from the corner. RoomLight's, a piece of its own (it moves every daylight view indoors).
+
+The moon. The rig and the game have the real 1882 sky by the date (#1832): on the first night (24 June) the moon is a half moon low in the west with a sixth of a full moon's light, and each of the church's windows gives 1.15 (RoomLight's units; by day 6.1). On the night of the full moon (30 June, the moon an hour up in the east at eight) each gives 5.5: the east lancets throw shafts across the nave and their shapes onto the west wall, the nave goes from 11.6 to 16.8 and the platform from 19.2 to 30.7 with none of the frame near black. In a room of eleven tall windows the moon is the key light and the lamps' gold is lost.
+
+The blind critic (one round, fifteen pairs in an order it wasn't told: seven by day, four at eight in the evening on the first night, the same four on the night of the full moon; `docs/screenshots/judge/2026-12-26_light_church/critic.md`): it chose the church as it stood in fourteen of the fifteen. By day it was sure in three (the dimmed whitewash 'reads khaki': shaded wall L 87 against 123) and leaning in three; only across the pews at nine did it lean to the dimmer room (the wall there was 162, 'flatter'). By night it leaned to the stronger platform lamps in six and found two pairs nearly the same. So nothing in the trial is taken. Its verdicts on the frames it chose: the day PASS ('warm highlights', 'deep brown-black shadows', 'dust in the air the colour of the sun' all met; first change the hard, compass-drawn edge of the windows' light on the walls); the first night FAIL (no cool light at all: the panes brown, 'murk, not night'; and the nave's lamps throw no pools: even walls, flat black pews); the full moon's night FAIL (the moon's haze leads the picture: the hazed east wall L 135, the lamplit west wall 94, the blacks lifted to grey).
+
+Left, and whose. The window cones' edge: RoomLight's (above). The night's cool light through the windows and the full moon's strength indoors: Sean's (#2250, choices 2 and 8; the church is the plainest case of both). The nave's pools: its three lamps hang on one-metre chains from ties 4.35 m over the floor, so their light is 3.7 m up and falls evenly on walls 4.3 m away; a church's lamps hung on long chains or rods at seven or eight feet, where the pews under a lamp would take three and a half times the light the walls do (1.7 times now). That is a longer hanging for the kit's lamp (the prop lab's) and the spec's `hang` (gameplay's). The slots of sky between the rafters along the rake and at the wall heads: gameplay's. No GPU round (none asked for): every frame is software, in the valley.
 
 ## Sources
 
