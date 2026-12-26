@@ -80,7 +80,7 @@ session; no history (`docs/status/`). Under 10 KB.
 - **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: recordings. Trap: `wait` counts frames.
 - **A shot board's look** (#2020, `CarvedSkin`). Open: a turned member's hole walls are its box's.
 - **Memory** (#2121-#2209; `docs/reviews/2026-12-town-memory.md`): far buildings rest as rows (`TownMemory`), boards
-  by `MeshRecipe`, kit meshes shared, the analysis packed by row; town 4,070 MB: 16 fit. Next: the loads handed down packed (12.6 MB). Trap: `resolve`.
+  by `MeshRecipe`, kit meshes shared, the analysis packed by row; town 4,070 MB. Next: handed-down loads packed (12.6 MB). Trap: `resolve`.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
   Open: the blind run (#1873); no sheriff's-clue entry.
@@ -108,7 +108,7 @@ session; no history (`docs/status/`). Under 10 KB.
 - **The nightly** (#863): soaks, the continuity soak (#2078: no fire in the valley;
   tooth and nose wait on #2028), smoke legs, shuffled suite, saloon B's gates (#1667); red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
   (`step_shared`); Windows smoke unpacks with `7z` (#1815); soak "held" is `StructureMember.held_nodes()` (#924);
-  a man who can't leave tries another way, then sits 90 s (`_leave_failed`, #924); a static table never holds a lambda (it aborts at quit).
+  a man who can't leave tries another way, then sits 90 s (`_leave_failed`, #924); no lambda in a static table (aborts at quit).
 - **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592) needs `PR_BOT_TOKEN` (#2014).
 
 ## Traps
