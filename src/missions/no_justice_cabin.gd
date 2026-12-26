@@ -98,7 +98,7 @@ func begin() -> void:
 	if joe != null and is_instance_valid(joe) and joe_brain != null:
 		JoeLost.watch(self, joe, joe_brain)
 	kett = hideout.kett
-	Speech.source(&"crew_dead", func(want: Variant, _s: Node, _o: Dictionary) -> bool: return crew_dead() == bool(want))
+	Speech.source(&"crew_dead", speech_crew_dead)
 	shack = hideout.shack
 	Events.deed.connect(_on_deed)
 	add_to_group(&"takes_kicks")
@@ -2641,6 +2641,11 @@ func crew_dead() -> bool:
 	var c: Variant = StoryState.get_fact("nojustice.crew", {})
 	return c is Dictionary and int((c as Dictionary).get("dead", 0)) > 0 \
 			and int((c as Dictionary).get("down", 0)) + int((c as Dictionary).get("quit", 0)) + int((c as Dictionary).get("fled", 0)) == 0
+
+
+## Speech's `crew_dead` (a line true only with the crew dead, or not).
+func speech_crew_dead(want: Variant, _speaker: Node, _opts: Dictionary) -> bool:
+	return crew_dead() == bool(want)
 
 
 ## Who a beat is said to, for its `to` need (#2080): Joe's "Look at me" is at Kett.

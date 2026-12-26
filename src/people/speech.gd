@@ -95,6 +95,8 @@ static func settle() -> void:
 
 
 ## A fact Speech can't see for itself (`happening`, `quiet`): who knows it answers. One a name; the last wins.
+## A method, never a lambda: `_sources` is static, so the engine frees it at quit after the scripts, and a
+## lambda whose script has gone writes into freed memory as it goes (the cabin's aborted at quit, #924).
 static func source(name: StringName, f: Callable) -> void:
 	_sources[name] = f
 
