@@ -21,6 +21,9 @@ extends SceneTree
 ## [--cost] adds each shot's render cost (the render thread's CPU a frame and its draw calls); a variant's
 ## `"unshadowed": [lamp names]` takes those lamps' shadows off (what a shadowed lamp costs its room), and
 ## `"lamp_reach": {name: metres}` sets how far those lamps' light goes (what a longer reach costs).
+## [--day=N] the story's day the shots are taken on (the sky is the real 1882 one by the date, #1832): the game
+## starts on day 1 (Saturday 24 June: a half moon low in the west, a sixth of a full moon's light, set by half past
+## midnight); day 7 is the night of the full moon (up at seven in the evening).
 ##
 ## --bake: the bake's project folder (made there if it has no data.bin). Untyped where it names the game's classes:
 ## -s scripts compile before the autoloads exist. Never two at once.
@@ -86,6 +89,7 @@ var hole_gain := 5.0
 var warm := 10  # frames drawn before a picture (the probes, the shadows, the voxels' light, TAA)
 var hour := -1.0
 var hero_hour := -1.0
+var day := 0  # the story's day the shots are taken on (--day; 0: the game's own)
 var variants := {}
 ## --plan: the building's lighting plan (its `lighting.plan`), and what of it to shoot.
 var plan := {}
@@ -138,6 +142,7 @@ func _initialize() -> void:
 			"--hole-gain": hole_gain = float(v)
 			"--hour": hour = float(v)
 			"--hero-hour": hero_hour = float(v)
+			"--day": day = int(v)
 			"--variants": variants = JSON.parse_string(FileAccess.get_file_as_string(v))
 			"--plan": plan = (JSON.parse_string(FileAccess.get_file_as_string(v)) as Dictionary).lighting.plan
 			"--rooms": only_rooms = v.split(",")
@@ -189,6 +194,8 @@ func _run() -> void:
 		n.visible = false
 	clock = valley.find_child("DayCycle", true, false)
 	clock.set_physics_process(false)
+	if day > 0:
+		clock.day = day
 	clock.set_time(hour)
 	cam = Camera3D.new()
 	cam.name = "BakeoffCamera"

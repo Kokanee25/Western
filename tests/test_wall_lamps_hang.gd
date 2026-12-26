@@ -12,6 +12,9 @@ const SPECS: Array[String] = [
 	"res://config/buildings/barber.json",
 	"res://config/buildings/saloon_b.json",
 	"res://config/buildings/hotel.json",
+	"res://config/buildings/store.json",
+	"res://config/buildings/church.json",
+	"res://config/buildings/doctor.json",
 ]
 
 ## Lamps known to fall still, by building, each with why; nothing is added here to pass the test.

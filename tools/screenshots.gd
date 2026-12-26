@@ -35,10 +35,11 @@ const VIEWS := [
 	["saloon_front_dusk", 19.0, "saloon", Vector3(9.4, 2.4, -19.0), Vector3(9.4, 4.6, 0.0), 58.0, "", "saloon,30"],
 	# (#2163: from behind the bar's near end, z 9.9; at 12.3 the camera stood inside the stage main added in #1917.)
 	["saloon_night", 21.5, "saloon", Vector3(1.2, 2.65, 9.9), Vector3(8.34, 2.4, 3.5), 72.0, "", "saloon,30"],
-	# The general store (the store lab's views): its front at noon, the shop by day and by lamp.
+	# The general store (the store lab's views): its front at noon, the shop by day and by lamp (#2163: from the
+	# entry into the west half; the old place, in the street door, looked into the end of the party wall, #1995).
 	["store_front_noon", 12.0, "general_store", Vector3(8.4, 1.75, -17.0), Vector3(8.4, 5.2, 0.0), 52.0, ""],
-	["inside_store_afternoon", 16.0, "general_store", Vector3(8.4, 2.75, 1.0), Vector3(8.4, 2.6, 10.0), 72.0, ""],
-	["inside_store_night", 22.0, "general_store", Vector3(8.4, 2.75, 1.0), Vector3(8.4, 2.6, 10.0), 72.0, ""],
+	["inside_store_afternoon", 16.0, "general_store", Vector3(9.6, 2.75, 3.0), Vector3(14.0, 2.3, 10.0), 72.0, ""],
+	["inside_store_night", 22.0, "general_store", Vector3(9.6, 2.75, 3.0), Vector3(14.0, 2.3, 10.0), 72.0, ""],
 	# The undertaker's (his lab's front and showroom).
 	["undertaker_front", 17.0, "undertaker", Vector3(6.5, 1.7, -16.0), Vector3(6.1, 3.6, 0.0), 58.0, ""],
 	["undertaker_showroom", 15.0, "undertaker", Vector3(11.6, 2.75, 5.7), Vector3(8.0, 1.6, 0.6), 72.0, ""],
