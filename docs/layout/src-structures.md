@@ -131,7 +131,8 @@
   clumps). `tests/test_settle_incremental.gd` holds it to the full analysis member by member.
   **The analysis on a worker** (more-cores step 8): `StructuralAnalysis.advance` reads no member,
   only its `LoadRecord` (weight, capacities, weakest point, supports, geometry: the member's own
-  methods, worked out on the main thread). A structure keeps one a member (`load_record`), taken
+  methods, worked out on the main thread). A structure keeps one a member (`load_record`; `record_of(id)`
+  for the analysis, from the row of one at rest as a row), taken
   again when it's been `mark_dirty`'d since or for an analysis from the top (`records_all_stale`).
   The settle queue (`SettleQueue`, src/structures/settle_queue.gd, group `settle_queue`; a FireSystem's child,
   run from its tick, or the valley's own, on its physics frame, #1128; `Structure.settle` hands an over-budget
@@ -334,7 +335,12 @@
   without making it (a footstep, the sun's shafts); `Structure.look(hit)` hands a light's ray the member
   made but out of the tree, the row still resting (the same object goes in when it's made a node);
   `get_members()`, `by_stack` and a rebatch make it whole. A settle with an analysis is an update that
-  makes the members it reads; with none, `_wake_to_settle` asks TownMemory for the whole a slice a tick,
+  reads a member where it is, its node or its row, and makes none (`StructuralAnalysis.begin_update`; a
+  record from a row: `Structure.record_of(id)`, `LoadRecord.take_row`, `StructuralAnalysis.geometry_of_row`,
+  the row's own `rests_on`, `touches`, `holds_up`, `bearing_*`, `grounded`, `stack_of`; held to the member's
+  field for field by `tests/test_town_memory.gd`, every building's loads to main's by `tools/loads_sum.gd`):
+  only what snaps or falls is made (#2209: a ball through a resting barber's wall made 193 for the reading; `--
+  --trace-wakes` tallies who asked in `StructureSleep.wake_callers`); with none, `_wake_to_settle` asks TownMemory for the whole a slice a tick,
   then settles. `TownMemory` (the valley's, `config/town_memory.json`; off with `-- --no-town-memory`)
   rests a building past `release_m` once quiet for `hold_s`, makes it again inside `wake_m` (cells within
   `near_m` of you first, in every building), within `wake_ms`/`rest_ms` of structures' budget (timed as

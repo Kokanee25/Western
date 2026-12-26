@@ -94,6 +94,11 @@ func infer_supports() -> void:
 		b.note_touch(a.member_id)
 
 
+## (A stone's record reads its wall by the member: one at rest as a row is made for it.)
+func _records_from_rows() -> bool:
+	return false
+
+
 ## What StructuralAnalysis reads of a masonry member (LoadRecord.take): its axis along the wall,
 ## its half-length, its bed on each support, and each bonded bed and head joint's moment (S2:
 ## tension x b x d² / 6, b the joint's width through the wall, d its length in the bending's

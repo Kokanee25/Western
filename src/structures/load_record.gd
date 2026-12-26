@@ -66,23 +66,8 @@ func take(m: StructureMember, tuning: TimberTuning, structure: Structure) -> voi
 	else:
 		weak_given = not m.holes.is_empty()
 	weak_t = m.weakest_t(0.0) if weak_given else 0.0
-	if compression:
-		var w := tuning.wood(m.wood)
-		var dims := m.cross_section()
-		var b: float = minf(dims.x, dims.y)
-		var h: float = maxf(dims.x, dims.y)
-		var keep := m.section_left(tuning)
-		var crush: float = w.compression * b * h * keep
-		var k := tuning.braced_buckling_factor if m.kind in StructuralAnalysis.BRACED_KINDS else tuning.free_buckling_factor
-		var length := m.length()
-		var inertia := h * b * b * b / 12.0
-		var euler: float = PI * PI * float(w.stiffness) * inertia * keep / pow(k * length, 2.0)
-		c_capacity = minf(crush, euler)
-		c_mode = &"compression" if crush <= euler else &"buckling"
-	if bending:
-		var w := tuning.wood(m.wood)
-		var dims := m.cross_section()
-		b_capacity = float(w.bending) * dims.x * dims.y * dims.y / 6.0 * m.section_left(tuning)
+	if compression or bending:
+		_strengths(m.kind, m.wood, m.cross_section(), m.section_left(tuning), m.length(), tuning)
 	masonry = false
 	if structure is MasonryStructure:
 		(structure as MasonryStructure).masonry_record(m, self)
@@ -90,6 +75,57 @@ func take(m: StructureMember, tuning: TimberTuning, structure: Structure) -> voi
 		geo = {}
 		return
 	geo = StructuralAnalysis.geometry_of(m, structure).duplicate() if not upright else {}
+
+
+## Copied (again) from the row a member rests as (MemberRows; `structure` its structure): none made
+## (#2209: a ball through a resting barber's wall made 193 members for the settle to read). Every number
+## is the member's own: a resting row has no hole, char, voxels or missing share (MemberRows.can_sleep),
+## so its weight and capacities come from its wood and size by the same sums (`_strengths`, the member's
+## static `weight_of`, `cross_section_of`); tests/test_town_memory.gd holds it to the member's, field
+## for field. Not a masonry structure's (its record reads the wall by the member: Structure.record_of).
+func take_row(rows: MemberRows, r: int, tuning: TimberTuning, structure: Structure) -> void:
+	var g := structure.support_graph
+	var size := rows.size_of(r)
+	var t := rows.transform_of(r)
+	var kind := rows.kind_of(r)
+	var wood := rows.wood_of(r)
+	member_id = rows.ids[r]
+	row = rows.link_of(r)
+	weight = StructureMember.weight_of(size, wood, 0.0, 1.0, tuning)
+	extra_load = rows.extra_load_of(r)
+	extra_points = rows.extra_points_of(r).duplicate()
+	supported_by = rows.rests_on(r, g).duplicate()
+	support_at = rows.bearing_points(r, g)
+	grounded = rows.grounded(r)
+	var ai := StructureMember.axis_index_of(size)
+	upright = absf(t.basis[ai].normalized().y) > 0.7
+	origin = t.origin
+	compression = kind in StructuralAnalysis.COMPRESSION_KINDS
+	bending = kind in StructuralAnalysis.BENDING_KINDS
+	weak_given = false
+	weak_t = 0.0
+	if compression or bending:
+		_strengths(kind, wood, StructureMember.cross_section_of(t.basis, size, 0.0), 1.0, size[ai], tuning)
+	masonry = false
+	geo = StructuralAnalysis.geometry_of_row(rows, r, structure).duplicate() if not upright else {}
+
+
+# What it holds in compression and in bending: from its kind, wood, sound cross-section (`dims`), the
+# share of its section its holes leave (`keep`) and its length.
+func _strengths(kind: StringName, wood: StringName, dims: Vector2, keep: float, length: float, tuning: TimberTuning) -> void:
+	if compression:
+		var w := tuning.wood(wood)
+		var b: float = minf(dims.x, dims.y)
+		var h: float = maxf(dims.x, dims.y)
+		var crush: float = w.compression * b * h * keep
+		var k := tuning.braced_buckling_factor if kind in StructuralAnalysis.BRACED_KINDS else tuning.free_buckling_factor
+		var inertia := h * b * b * b / 12.0
+		var euler: float = PI * PI * float(w.stiffness) * inertia * keep / pow(k * length, 2.0)
+		c_capacity = minf(crush, euler)
+		c_mode = &"compression" if crush <= euler else &"buckling"
+	if bending:
+		var w := tuning.wood(wood)
+		b_capacity = float(w.bending) * dims.x * dims.y * dims.y / 6.0 * keep
 
 
 ## Where it bears on its support `s` (structure space).

@@ -68,6 +68,11 @@ static var whole_wakes: Array = []
 ## `-- --trace-wakes`: each whole wake printed with who asked (finding what makes a building whole).
 static var trace := "--trace-wakes" in OS.get_cmdline_user_args()
 static var single_wakes := 0
+## With the trace on: who asked for each member made one at a time, "function (file:line)" -> how many
+## (the first caller outside this file and outside the structure's own `get_member`, `member_at`,
+## `resolve`): which call of a settle makes how many.
+static var wake_callers := {}
+const _ASKERS: Array[String] = ["get_member", "member_at", "member_near", "resolve", "wake_id", "wake_row"]
 ## Members made to be looked at (`look_row`).
 static var looks := 0
 static var piece_wakes := 0
@@ -220,6 +225,11 @@ func wake_row(row: int) -> StructureMember:
 	_woke_at[row] = World.now()
 	single_wakes += 1
 	if trace:
+		for f: Dictionary in get_stack():
+			if not String(f.function) in _ASKERS:
+				var who := "%s (%s:%d)" % [f.function, String(f.source).get_file(), f.line]
+				wake_callers[who] = int(wake_callers.get(who, 0)) + 1
+				break
 		if Engine.get_physics_frames() != _burst_tick:
 			_burst_tick = Engine.get_physics_frames()
 			_burst = 0
