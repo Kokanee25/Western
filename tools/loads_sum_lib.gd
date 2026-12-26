@@ -72,6 +72,8 @@ static func run(parent: Node, spec: String) -> Array[String]:
 	var a := b.start_analysis(true)
 	a.advance(a.left())
 	out.append("%s: %d members, from the top (%d ms): %s" % [spec, b.member_count(), Time.get_ticks_msec() - t0, line(a)])
+	if b.member_count() == 0:
+		return out  # (not one building's spec: the homestead's is a yard of them)
 	var by_kind := {}
 	for m in b.get_members():
 		if not by_kind.has(m.kind):
