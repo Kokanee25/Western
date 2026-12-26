@@ -1,0 +1,136 @@
+{
+ "base": {
+  "static_mb": 1268,
+  "texture_mb": 2167,
+  "video_mb": 2636
+ },
+ "fills_19.6h": [
+  {
+   "area": 1210.1,
+   "day": 0.0872,
+   "enclosure": 0.913,
+   "lamp_flux": 564.0,
+   "night": 0.0402,
+   "now": 0.0402,
+   "probe": "InteriorAmbient",
+   "rho": 0.212,
+   "window_flux": 277.6
+  }
+ ],
+ "fills_19.9h": [
+  {
+   "area": 1210.1,
+   "day": 0.0872,
+   "enclosure": 0.913,
+   "lamp_flux": 564.0,
+   "night": 0.0402,
+   "now": 0.0402,
+   "probe": "InteriorAmbient",
+   "rho": 0.212,
+   "window_flux": 277.6
+  }
+ ],
+ "fills_20.2h": [
+  {
+   "area": 1210.1,
+   "day": 0.0872,
+   "enclosure": 0.913,
+   "lamp_flux": 564.0,
+   "night": 0.0402,
+   "now": 0.0402,
+   "probe": "InteriorAmbient",
+   "rho": 0.212,
+   "window_flux": 277.6
+  }
+ ],
+ "gpu": "NVIDIA RTX A4500",
+ "hour": 19.6,
+ "lot": "saloon",
+ "members": 7025,
+ "shots": {
+  "street_east_19.6h": {
+   "clipped": 0.0,
+   "dark": 0.588,
+   "p5": 3.3,
+   "p50": 5.1,
+   "pool_over_median": 84.0
+  },
+  "street_east_19.6h_before": {
+   "clipped": 0.0,
+   "dark": 0.981,
+   "p5": 3.0,
+   "p50": 3.3,
+   "pool_over_median": 13.8
+  },
+  "street_east_19.9h": {
+   "clipped": 0.0,
+   "dark": 0.657,
+   "p5": 3.2,
+   "p50": 3.6,
+   "pool_over_median": 21.8
+  },
+  "street_east_19.9h_before": {
+   "clipped": 0.0,
+   "dark": 0.98,
+   "p5": 3.0,
+   "p50": 3.3,
+   "pool_over_median": 15.1
+  },
+  "street_east_20.2h": {
+   "clipped": 0.0,
+   "dark": 0.977,
+   "p5": 3.0,
+   "p50": 3.3,
+   "pool_over_median": 14.9
+  },
+  "street_east_20.2h_before": {
+   "clipped": 0.0,
+   "dark": 0.98,
+   "p5": 3.0,
+   "p50": 3.3,
+   "pool_over_median": 13.4
+  },
+  "street_west_19.6h": {
+   "clipped": 0.0,
+   "dark": 0.507,
+   "p5": 3.3,
+   "p50": 7.6,
+   "pool_over_median": 88.2
+  },
+  "street_west_19.6h_before": {
+   "clipped": 0.0,
+   "dark": 0.854,
+   "p5": 3.0,
+   "p50": 3.3,
+   "pool_over_median": 17.4
+  },
+  "street_west_19.9h": {
+   "clipped": 0.0,
+   "dark": 0.627,
+   "p5": 3.2,
+   "p50": 4.3,
+   "pool_over_median": 110.5
+  },
+  "street_west_19.9h_before": {
+   "clipped": 0.0,
+   "dark": 0.999,
+   "p5": 3.0,
+   "p50": 3.3,
+   "pool_over_median": 2.5
+  },
+  "street_west_20.2h": {
+   "clipped": 0.0,
+   "dark": 0.696,
+   "p5": 3.0,
+   "p50": 3.3,
+   "pool_over_median": 52.3
+  },
+  "street_west_20.2h_before": {
+   "clipped": 0.0,
+   "dark": 0.998,
+   "p5": 3.0,
+   "p50": 3.3,
+   "pool_over_median": 2.3
+  }
+ }
+}
