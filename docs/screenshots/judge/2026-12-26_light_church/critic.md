@@ -5,7 +5,7 @@ A and B in an order it wasn't told, with the look bible (`docs/concept/look-bibl
 changed. It names the closer of each pair, judges the chosen ones against the bible's lines, lists the five
 worst faults and anything that looks like a rendering mistake, and gives a verdict. Every frame is software,
 960x540, shot in the valley; no GPU round. The pairs are on `trial.jpg` (the church as it stands on the left
-of each).
+of each); `night_full_moon.jpg` is the church as it stands on the two nights, side by side.
 
 The fifteen views: the nave from its doors and across its pews at nine (01, 02), from the doors and from the
 pulpit at two (03, 04), across the pews at four (05), the platform from the nave and from its own back wall at
