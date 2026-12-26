@@ -14,12 +14,24 @@ var practicals: Array = []
 var probe: ReflectionProbe
 var original: Environment
 var hour := 21.5
+var eyes := {}
+var glint: OmniLight3D
+var focus := CameraAttributesPractical.new()
 
 
 func _setup_set() -> void:
 	study.set_handled(true)
 	_return_light(true)
 	original = cam.environment
+	assert(cam.attributes == null)
+	focus.dof_blur_far_enabled = true
+	focus.dof_blur_far_distance = 1.97
+	focus.dof_blur_far_transition = 0.82
+	for part: MeshInstance3D in actor.find_children("*","MeshInstance3D",true,false):
+		var label := String(part.name).to_lower()
+		if label.contains("eye") and not label.contains("brow") and not label.contains("lash"):
+			eyes[part] = part.layers
+	assert(eyes.size() == 1)
 	for child in stage.get_children():
 		if child is ReflectionProbe:
 			probe = child
@@ -51,7 +63,7 @@ func _setup_set() -> void:
 	key.shadow_enabled = true
 	key.shadow_bias = 0.017
 	key.shadow_normal_bias = 0.33
-	key.shadow_blur = 1.7
+	key.shadow_blur = 2.2
 
 
 func _hour(value: float) -> void:
@@ -64,7 +76,7 @@ func _hour(value: float) -> void:
 	pane.emission_energy_multiplier = 0.058 if night else (1.65 if day else 0.8)
 	key.visible = not night
 	key.light_color = Color("fff3df") if day else Color("ffb675")
-	key.light_energy = 5.4 if day else 3.9
+	key.light_energy = 3.9 if day else 2.78
 	for row: Array in practicals:
 		var fixture := row[0] as OmniLight3D
 		fixture.light_energy = row[1] * (1.0 if night else (0.32 if day else 0.59))
@@ -95,9 +107,17 @@ func _shot(label: String) -> void:
 		"portrait": _travel(1.0)
 		"bar": _travel(0.0)
 		"dusk":
-			_aim(Vector3(3.79,1.506,9.91),Vector3(1.93,1.391,9.29),31.5)
+			_aim(Vector3(3.88,1.506,9.91),Vector3(1.93,1.363,9.29),31.5)
 		"day":
 			_aim(Vector3(3.66,1.54,8.36),Vector3(1.81,1.408,8.94),32.0)
+
+
+func _portrait_focus(progress: float) -> void:
+	# Keep the transparent lamp sharp until it has left the shot. Focus on
+	# the eyes as the camera clears the counter and approaches the subject.
+	var amount := smoothstep(0.68,0.96,progress)
+	focus.dof_blur_amount = 0.155 * amount
+	cam.attributes = focus if amount > 0 else null
 
 
 func _change(step: String, t: float) -> void:
@@ -110,10 +130,24 @@ func _change(step: String, t: float) -> void:
 				errors.append("character setup")
 				return
 			performance.sample(t)
-			print("TAKE appearance ",performance.changed_count()," surfaces")
+			print("TAKE appearance ",performance.changed_count()," surfaces, crown ",performance._cards.size())
+			for eye in eyes:
+				eye.layers = eyes[eye] | 16
+			# A small reflected source on the cornea. Keep its light out of
+			# the surrounding skin, cloth, shadows and atmospheric scattering.
+			glint = _source(Vector3(2.28,1.91,9.19),Color("ffe2bc"),0.082,2.32,0.0)
+			glint.light_specular = 1.75
+			glint.light_cull_mask = 16
+			glint.light_volumetric_fog_energy = 0.0
+			glint.shadow_enabled = false
 		"09":
 			grade.install(cam,hour)
 		"reset":
+			cam.attributes = null
+			if is_instance_valid(glint):
+				glint.free()
+			for eye in eyes:
+				eye.layers = eyes[eye]
 			grade.restore()
 			performance.restore()
 			air.restore()
@@ -137,15 +171,21 @@ func _still(label: String) -> void:
 	var field := rig.inventory()
 	var t := 0.44 if label == "dusk" else 2.30
 	root.use_taa = false
-	for step in ["06","07","08","09","reset"]:
+	if mode != "preview":
+		for step in ["06","07","08","09","reset"]:
+			_change(step,t)
+			if step == "09" and label == "portrait":
+				_portrait_focus(1.0)
+			await _render_frame(label+"-"+step,8)
+			assert(cam.global_transform == pose and rig.inventory() == field)
+	root.use_taa = true
+	for step in ["07","08","09"]:
 		_change(step,t)
-		if mode != "preview":
-			await _render_frame(label+"-"+step,7)
-		assert(cam.global_transform == pose and rig.inventory() == field)
-		if step == "09":
-			root.use_taa = true
-			await _render_frame(label+"-hero",16)
-			root.use_taa = false
+	if label == "portrait":
+		_portrait_focus(1.0)
+	await _render_frame(label+"-hero",16)
+	_change("reset",0)
+	root.use_taa = false
 
 func _record(tag: String) -> void:
 	_travel(0.0)
@@ -169,6 +209,7 @@ func _record(tag: String) -> void:
 		if tag == "09":
 			air.sample(t)
 			performance.sample(t)
+			_portrait_focus(float(i)/(FRAMES-1))
 		await process_frame
 		await RenderingServer.frame_post_draw
 		var image := root.get_texture().get_image()

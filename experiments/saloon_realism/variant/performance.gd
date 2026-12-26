@@ -10,6 +10,8 @@ var _skeleton: Skeleton3D
 var _joints := {}
 var _faces: Array = []
 var _surfaces: Array = []
+var _brim := Plane()
+var _cards: Array[ShaderMaterial] = []
 
 
 func changed_count() -> int:
@@ -94,6 +96,44 @@ func _room(base: ShaderMaterial, family: String) -> ShaderMaterial:
 	return mat
 
 
+func _fit_brim(parts: Array[Node]) -> void:
+	# Fit the bottom of the brim near the front and rear of the band.
+	# Exclude the curved tips on both sides. Read only the small hat mesh.
+	for hat: MeshInstance3D in parts:
+		if not hat.visible or not hat.mesh or not String(hat.name).to_lower().contains("hat"):
+			continue
+		var bounds := hat.mesh.get_aabb()
+		var middle := bounds.get_center()
+		var ends := [Vector3.INF, Vector3.INF]
+		for surface in hat.mesh.get_surface_count():
+			var vertices: PackedVector3Array = hat.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+			for v in vertices:
+				var d := v - middle
+				if absf(d.x) > 0.26*bounds.size.x or absf(d.z) < 0.24*bounds.size.z:
+					continue
+				var side := int(d.z > 0)
+				if v.y < ends[side].y:
+					ends[side] = v
+		if ends.has(Vector3.INF):
+			continue
+		var axis: Vector3 = ends[1] - ends[0]
+		var n := axis.cross(Vector3.RIGHT).normalized()
+		var point: Vector3 = (ends[0] + ends[1])*0.5 + n*0.002
+		var head_rest := _skeleton.get_bone_global_rest(_joints[&"head"][0])
+		var hat_to_head := (_skeleton.global_transform * head_rest).affine_inverse() * hat.global_transform
+		_brim = hat_to_head * Plane(n, point)
+		return
+
+
+func _crown(base: StandardMaterial3D) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://experiments/saloon_realism/variant/brim.gdshader")
+	mat.set_shader_parameter("strands", base.albedo_texture)
+	mat.set_shader_parameter("tint", base.albedo_color)
+	_cards.append(mat)
+	return mat
+
+
 func _appearance(node: MeshInstance3D) -> void:
 	for i in (1 if node.material_override else node.mesh.get_surface_count()):
 		var base := node.get_active_material(i)
@@ -107,7 +147,11 @@ func _appearance(node: MeshInstance3D) -> void:
 			continue
 		var copy: Material
 		if base is StandardMaterial3D:
-			copy = _imported(base, family)
+			var crown := family == "hair" and String(node.name).to_lower().contains("hair")
+			if crown and _brim.normal != Vector3.ZERO and base.albedo_texture:
+				copy = _crown(base)
+			else:
+				copy = _imported(base, family)
 		elif base is ShaderMaterial:
 			copy = _room(base, family)
 		if not copy:
@@ -124,6 +168,7 @@ func install(person: Node3D, animate := true) -> bool:
 	restore()
 	if not is_instance_valid(person):
 		return false
+	var parts := person.find_children("*", "MeshInstance3D", true, false)
 	if animate:
 		var found := person.find_children("*", "Skeleton3D", true, false)
 		if found.size() != 1:
@@ -137,7 +182,8 @@ func install(person: Node3D, animate := true) -> bool:
 				return false
 			var frame := _skeleton.get_bone_global_rest(parent).basis.orthonormalized()
 			_joints[name] = [bone, _skeleton.get_bone_pose_rotation(bone), frame]
-	for mesh: MeshInstance3D in person.find_children("*", "MeshInstance3D", true, false):
+		_fit_brim(parts)
+	for mesh: MeshInstance3D in parts:
 		if not mesh.mesh or not mesh.skin or not mesh.visible:
 			continue
 		_appearance(mesh)
@@ -186,6 +232,12 @@ func sample(seconds: float) -> void:
 			&"blink_l":blink, &"blink_r":blink}
 	for face: Array in _faces:
 		face[0].set_blend_shape_value(face[1],eyes[face[2]])
+	if not _cards.is_empty():
+		var head := _skeleton.get_bone_global_pose(_joints[&"head"][0])
+		var plane := _skeleton.global_transform * head * _brim
+		var n := plane.normal
+		for mat in _cards:
+			mat.set_shader_parameter("brim_plane", Vector4(n.x, n.y, n.z, -plane.d))
 
 
 func restore() -> void:
@@ -203,6 +255,8 @@ func restore() -> void:
 			else:
 				node.set_surface_override_material(entry[1],entry[2])
 	_skeleton = null
+	_brim = Plane()
+	_cards.clear()
 	_joints.clear()
 	_faces.clear()
 	_surfaces.clear()

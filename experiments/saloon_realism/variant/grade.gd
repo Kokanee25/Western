@@ -9,8 +9,8 @@ var layer: CanvasLayer
 static func ramp(hour: float) -> ImageTexture:
 	# A monotone toe and a gentle shoulder. Ease red out of the darkest
 	# timber, preserve warmth in skin, let the wick approach a warm white.
-	var low := Color(0.015,0.023,0.035) if hour >= 18.0 else Color(0.011,0.019,0.029)
-	var mid := Color(0.064,0.058,0.043) if hour >= 18.0 else Color(0.023,0.024,0.022)
+	var low := Color(0.005,0.012,0.024) if hour >= 18.0 else Color(0.005,0.012,0.019)
+	var mid := Color(0.039,0.043,0.038) if hour >= 18.0 else Color(0.013,0.018,0.023)
 	var white := Color(0.985,0.973,0.947)
 	var image := Image.create(256,1,false,Image.FORMAT_RGB8)
 	for i in 256:
@@ -18,6 +18,8 @@ static func ramp(hour: float) -> ImageTexture:
 		var toe := pow(1.0-x,4)
 		var shoulder := pow(x,5)
 		var color := Color(x,x,x) + low*toe + mid*(4*x*(1-x))
+		var slope := 0.093 * x * (1.0-x) * (2.0*x-1.0)
+		color += Color(slope,slope,slope)
 		color -= (Color.WHITE-white)*shoulder
 		color.a = 1.0
 		image.set_pixel(i,0,color)

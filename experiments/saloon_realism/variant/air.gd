@@ -32,7 +32,7 @@ func install(cam: Camera3D, hour: float, floor_space := Transform3D.IDENTITY) ->
 	volume.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX
 	volume.position = volume.size/2
 	fog.shader = HAZE
-	fog.set_shader_parameter("mass", 0.029 if hour >= 18.0 else 0.016)
+	fog.set_shader_parameter("mass", 0.013 if hour >= 18.0 else 0.009)
 	volume.material = fog
 	bank.add_child(volume)
 	var quad := QuadMesh.new()
