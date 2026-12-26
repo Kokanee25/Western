@@ -404,7 +404,7 @@ func _cmd_bf_analyse(_a: Array) -> Dictionary:
 		var n := a.left()
 		var t_all := Time.get_ticks_usec()
 		for i in n:
-			var m: StructureMember = a._sorted[a._next]
+			var m := saloon.get_member(a._sorted[a._next])
 			var t := Time.get_ticks_usec()
 			a.advance(1)
 			var us := Time.get_ticks_usec() - t
@@ -412,7 +412,7 @@ func _cmd_bf_analyse(_a: Array) -> Dictionary:
 			k[0] += 1
 			k[1] += us
 			k[2] = maxi(k[2], us)
-			slow.append([us, String(m.member_id), m.rests_on().size(), (a._received.get(m.member_id, {}) as Dictionary).size()])
+			slow.append([us, String(m.member_id), m.rests_on().size(), (a._received.get(m.member_id, PackedByteArray()) as PackedByteArray).size() / StructuralAnalysis._LOAD])
 		var total := Time.get_ticks_usec() - t_all
 		slow.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
 		var kinds := {}

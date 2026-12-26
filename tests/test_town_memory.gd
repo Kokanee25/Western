@@ -177,6 +177,64 @@ func test_a_member_made_again_is_the_one_that_went() -> void:
 	b.free()
 
 
+static func _same_value(x: Variant, y: Variant) -> bool:
+	return typeof(x) == typeof(y) and x == y
+
+
+## A resting board's values (its seed and wear, its ground, a strips member's own number) are kept in the
+## rows' packed columns, not in a dictionary and an array a row (#2209: 37.7 MB for the planned town's
+## 45,000 resting boards): read at rest and again after a wake, each is what it was, to the bit.
+func test_a_resting_boards_values_come_back_as_they_went() -> void:
+	var b := _building("barber")
+	await physics_frames(3)
+	var names: Array[StringName] = [&"board", &"board_ground", &"strips_rng"]
+	var before := {}
+	var with_rng := 0
+	for m in b.get_members():
+		before[m.member_id] = names.map(func(n: StringName) -> Variant: return m.drawn_meta(n, &"none"))
+		(before[m.member_id] as Array).append_array([m.get_meta(&"strips", &"none"), m.get_meta(&"strips_across", &"none"), m.get_meta_list().size()])
+		if not _same_value(before[m.member_id][2], &"none"):
+			with_rng += 1
+	var asleep := _rest(b)
+	var rows := b.sleep.rows
+	var packed := 0
+	var packed_rng := 0
+	var packed_strips := 0
+	var in_a_dictionary := 0
+	var same := true
+	for row in rows.size():
+		if rows.asleep[row] != 1:
+			continue
+		var was: Array = before[rows.ids[row]]
+		var is_board := (rows._flags[row] & MemberRows.BOARD) != 0
+		var is_strips := (rows._flags[row] & MemberRows.STRIPS) != 0
+		packed += 1 if is_board else 0
+		packed_rng += 1 if (rows._flags[row] & MemberRows.BOARD_RNG) != 0 else 0
+		packed_strips += 1 if is_strips else 0
+		var rare: Dictionary = rows._rare.get(row, {})
+		if (is_board and rare.has(&"rest_metas")) or (is_strips and rare.has(&"metas")):
+			in_a_dictionary += 1
+		same = same and (not is_strips or (_same_value(rows._strip[row], was[3]) and _same_value(rows._across[row], was[4])))
+		for i in names.size():
+			same = same and _same_value(rows.rest_meta(row, names[i], &"none"), was[i])
+	print("  barber: %d rows, %d of them boards with their values packed (%d with a strips number, %d with their strip's width and way); %d rows keep a dictionary" % [
+			asleep, packed, packed_rng, packed_strips, rows._rare.size()])
+	check(with_rng == 0 or packed_strips > 0, "a strips member's own width and way are packed too (%d)" % packed_strips)
+	check(packed > asleep / 2, "most resting rows are boards, their values packed (%d of %d)" % [packed, asleep])
+	check(with_rng == 0 or packed_rng > 0, "a strips member's number is packed with them (%d)" % packed_rng)
+	check_eq(in_a_dictionary, 0, "and none of them keeps them in a dictionary too")
+	check(same, "read at rest, a row's board, ground and strips number are what its member had")
+	var woke := true
+	for m in b.get_members():
+		var was: Array = before[m.member_id]
+		for i in names.size():
+			woke = woke and _same_value(m.drawn_meta(names[i], &"none"), was[i])
+		woke = woke and _same_value(m.get_meta(&"strips", &"none"), was[3]) and _same_value(m.get_meta(&"strips_across", &"none"), was[4]) \
+				and m.get_meta_list().size() == int(was[5])
+	check(woke, "and woken, each member has them as it had")
+	b.free()
+
+
 func test_a_boards_mesh_let_go_is_made_again_the_same() -> void:
 	# (#2209) A shared board drawn as an instance in its batch holds what its mesh is made from, not
 	# the mesh (MeshRecipe): one recipe a shape, the mesh gone while nothing draws with it, and made
@@ -311,13 +369,141 @@ func test_a_ball_into_a_resting_wall() -> void:
 		var bal := Ballistics.new()
 		add_child(bal)
 		var asleep_now := b.sleep.asleep_n()
+		var were := b.members.duplicate()
+		StructureSleep.wake_callers.clear()
 		bal.fire(from, dir, 380.0, 0.0162, 0.0115)
 		await physics_frames(30)
 		check(not m.holes.is_empty() or m.broken, "a ball along the same line holes it")
 		check_eq(StructureSleep.whole_wakes.size(), 0, "and the building wasn't made whole for the shot or its settle (%s)" % [StructureSleep.whole_wakes])
-		print("  the shot and its settle made %d more members of %d" % [asleep_now - b.sleep.asleep_n(), b.member_count()])
+		# The settle's update reads the rows of what the holed board hands its load down to (193 members
+		# made for the reading, before #2209's second part): only what the ball struck is a node now, and
+		# what broke or fell for it.
+		var made := asleep_now - b.sleep.asleep_n()
+		var for_nothing: Array[StringName] = []
+		for id: StringName in b.members:
+			var am: StructureMember = b.members[id]
+			if not were.has(id) and am.holes.is_empty() and not am.broken and am.voxels == null:
+				for_nothing.append(id)
+		print("  the shot and its settle made %d more members of %d; the update worked %d out again" % [made, b.member_count(),
+				b.last_analysis.last_set])
+		check(for_nothing.is_empty(), "the shot and its settle make only what the ball struck and what broke or fell (and %d more: %s)" % [
+				for_nothing.size(), for_nothing.slice(0, 4)])
+		check(b.last_analysis.last_set > made, "the update worked out more members than were made (%d, %d made): it read their rows" % [
+				b.last_analysis.last_set, made])
+		if StructureSleep.trace:
+			for who: String in StructureSleep.wake_callers:
+				print("    %4d  %s" % [StructureSleep.wake_callers[who], who])
+		StructureSleep.wake_callers.clear()
 		check(b.maybe_changed(), "a save sees it changed")
 		bal.queue_free()
+	b.free()
+
+
+const RECORD_FIELDS: Array[StringName] = [&"member_id", &"row", &"weight", &"extra_load", &"extra_points", &"supported_by",
+		&"support_at", &"grounded", &"upright", &"origin", &"compression", &"c_capacity", &"c_mode", &"bending", &"b_capacity",
+		&"weak_given", &"weak_t", &"geo", &"masonry"]
+
+
+# What the analysis reads of a member (its LoadRecord) taken from the row it rests as is what's taken
+# from the member itself, every field to the bit: the weight, the capacities, where it bears, its
+# geometry note (#2209: the settle's update reads rows and makes none).
+func test_a_resting_rows_record_is_its_members() -> void:
+	var b := _building("barber")
+	await physics_frames(3)
+	var asleep := _rest(b)
+	var rows := b.sleep.rows
+	var from_rows := {}
+	var kinds := {}
+	for row in rows.size():
+		if rows.asleep[row] == 1:
+			var r := LoadRecord.new()
+			r.take_row(rows, row, b.tuning, b)
+			from_rows[rows.ids[row]] = r
+			kinds[rows.kind_of(row)] = true
+	check(from_rows.size() > 2000 and kinds.size() >= 8, "the barber's rests (%d rows of %d kinds)" % [from_rows.size(), kinds.size()])
+	check_eq(b.sleep.asleep_n(), asleep, "a record is taken from a row with no member made")
+	check_eq(b.record_of(rows.ids[rows.asleep.find(1)]).member_id, rows.ids[rows.asleep.find(1)], "the structure hands out a resting member's record by its id")
+	check_eq(b.sleep.asleep_n(), asleep, "making none")
+	b.get_members()
+	var differ: Array[String] = []
+	for id: StringName in from_rows:
+		var r := LoadRecord.new()
+		r.take(b.get_member(id), b.tuning, b)
+		for f in RECORD_FIELDS:
+			if r.get(f) != (from_rows[id] as LoadRecord).get(f):
+				differ.append("%s.%s: the member's %s, the row's %s" % [id, f, r.get(f), (from_rows[id] as LoadRecord).get(f)])
+	check(differ.is_empty(), "every row's record is its member's, field for field (%d differ: %s)" % [differ.size(), differ.slice(0, 3)])
+	b.free()
+
+
+# The barber's with a member of each of `kinds` broken in turn (the middle one by id), each settled at
+# once: what the kept analysis holds after each ([its four tables, the ground's load, what's broken]),
+# and how many members the breaks and their settles made of those at rest.
+func _break_in_turn(b: Structure, ids: Array[StringName]) -> Array:
+	var out: Array = []
+	var before := b.sleep.asleep_n() if b.sleep != null else 0
+	for id in ids:
+		b.break_member(b.get_member(id))
+		var a := b.last_analysis
+		var broken: Array[String] = []
+		for mid: StringName in b.members:
+			if (b.members[mid] as StructureMember).broken:
+				broken.append(String(mid))
+		broken.sort()
+		out.append([a.load.duplicate(), a.utilisation.duplicate(), a.mode.duplicate(), a.critical_t.duplicate(), a.ground_load, broken])
+	return [out, before - (b.sleep.asleep_n() if b.sleep != null else 0)]
+
+
+# A member broken in a building at rest settles exactly as in one that's whole: the settle's update
+# reads the rows of what the break reaches, so the loads come out the same to the bit, the same members
+# fall, and only what broke or fell is made (#2209).
+func test_a_break_in_a_resting_building_settles_as_in_a_whole_one() -> void:
+	var was := World.deterministic
+	World.deterministic = true
+	var a := _building("barber")
+	await physics_frames(3)
+	await a.warm_analysis()
+	var by_kind := {}
+	for m in a.get_members():
+		if not by_kind.has(m.kind):
+			by_kind[m.kind] = []
+		(by_kind[m.kind] as Array).append(String(m.member_id))
+	var ids: Array[StringName] = []
+	for kind: StringName in [&"board", &"stud", &"joist", &"rafter", &"post", &"plate"]:
+		var of: Array = by_kind.get(kind, [])
+		of.sort()
+		if not of.is_empty():
+			ids.append(StringName(of[of.size() / 2]))
+	var whole: Array = _break_in_turn(a, ids)
+	a.free()
+	await physics_frames(3)
+	var b := _building("barber")
+	await physics_frames(3)
+	await b.warm_analysis()
+	var asleep := _rest(b)
+	var at_rest := 0
+	for id in ids:
+		at_rest += 1 if b.members.get(id) == null else 0
+	check(ids.size() >= 5 and at_rest >= 3, "a member of each kind to break, most of them at rest in the resting one (%d of %d)" % [at_rest, ids.size()])
+	StructureSleep.whole_wakes.clear()
+	var were := b.members.duplicate()
+	var resting: Array = _break_in_turn(b, ids)
+	World.deterministic = was
+	var names: Array[String] = ["loads", "utilisation", "what governs", "weakest point", "the ground's load", "what's broken"]
+	for i in ids.size():
+		for k in names.size():
+			if not check(resting[0][i][k] == whole[0][i][k], "after the %s breaks, %s the same at rest as whole" % [ids[i], names[k]]):
+				break
+	var broken := (resting[0][ids.size() - 1][5] as Array).size()
+	print("  %d breaks in the resting barber's (%d rows): %d broken or fallen, %d members made" % [ids.size(), asleep, broken, resting[1]])
+	check(broken > ids.size(), "something fell with what was broken (%d broken, %d breaks)" % [broken, ids.size()])
+	var for_nothing: Array[StringName] = []
+	for id: StringName in b.members:
+		if not were.has(id) and not (b.members[id] as StructureMember).broken:
+			for_nothing.append(id)
+	check(resting[1] > 0 and for_nothing.is_empty(), "only what broke or fell was made (%d made; %d of them neither: %s)" % [resting[1],
+			for_nothing.size(), for_nothing.slice(0, 4)])
+	check(StructureSleep.whole_wakes.is_empty(), "and it wasn't made whole (%s)" % [StructureSleep.whole_wakes])
 	b.free()
 
 

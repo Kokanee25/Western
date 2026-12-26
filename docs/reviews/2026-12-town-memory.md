@@ -526,7 +526,7 @@ floor is 383 (6.97), so 110 MB could go against the 80 the town is over:
 | What could still go | MB | In whose way |
 |---|---|---|
 | The furniture's own batch meshes while `PropBatch` draws it joined | 33.6 | making them again costs 2 to 10 ms a prop (second piece): a worker thread's job |
-| Stone pieces' own meshes (3,672 flags, piers and wall stones, a mesh each from its member's seed, `StoneFinish.piece_mesh`) | 28.8 | a recipe (size, faces, arris, seed, dressed) in the mesh's place, as a board's: gameplay's `MeshRecipe` and `spec_building.gd` |
+| Stone pieces' own meshes (3,672 flags, piers and wall stones, a mesh each from its member's seed, `StoneFinish.piece_mesh`) | 28.8 | a recipe (size, faces, arris, seed, dressed) in the mesh's place, as a board's: gameplay's `MeshRecipe` and `spec_building.gd` (**no**: 0.47 ms a piece to make again, the tenth piece) |
 | The furniture's resting members' own meshes (what's distinct, and `lib:` boards) | 17.8 | the `lib:` boards by recipe (5.4); the rest is one of each |
 | The furniture's members to rows and cells (5,164 could but for their `kit` meta) | 12.4 | below |
 | The boards a light has looked at, held as nodes | 11.5 | art's `room_light.gd`: Sean's yes first |
@@ -545,3 +545,146 @@ whole; its spec (`kit`), `solid_share`, dress layers and glass are what a row ca
 the keeper walks its buildings each tick, where 1,128 props would be too many, so props would
 rest and wake with their building. Worth doing after the stone pieces, which give twice as
 much for a tenth of the reach.
+
+## Part 2, tenth piece (#2209): what the analysis keeps and what a row keeps, packed; the town at the line
+
+**Counted first** (the valley as it loads, each table of a building's kept analysis copied and
+weighed): the ten buildings' `last_analysis` held 46 MB, the hotel's 15.4 (about 1 KB a member),
+and four fifths of it was one table, `_received`: what each member was handed from above last
+time, kept so `begin_update` can leave most of a building alone. It was an Array a support of
+`[id, where, N, ...]`, 72 bytes a load and an Array's own 40: the hotel's 160,000 loads in 12,121
+lists, 13.7 MB. And the floor's "rows' rare values" (ninth piece: 38 MB in the 22 far buildings):
+45,439 resting rows each held a dictionary of their own, about 830 bytes, and 44,961 of them for
+nothing but a board's resting mesh's metas (`board`, a Vector4; `board_ground`, a float; a strips
+member's `strips_rng`, an int), one row in five also for the strips member's own two (`strips`,
+`strips_across`).
+
+**What this piece does**, all in gameplay's files:
+
+- **A load is 24 bytes** (`StructuralAnalysis._received`, a `PackedByteArray` a support): the
+  contributor's number (int32), where (three float32, as a Vector3 holds them) and N (float64), so
+  what's read back is what went in to the bit. An analysis from the top (`begin`) takes nothing
+  back off a support (every member is worked out once: `_fresh`).
+- **A contributor's number is its row in the support graph** (`LoadRecord.row`, from the member's
+  `_links`; `_number_of`), so the analysis keeps no table of its own (id -> number was 104 bytes a
+  member). One the graph doesn't hold (a cut's new end) gets the next number past the rows; one
+  whose record has lost its row (links of its own since) is looked up by its id and keeps the
+  number it had.
+- **A resting board's values are columns of its table** (`MemberRows._board`, `_ground`, `_rng`,
+  `_strip`, `_across`, 48 bytes a row, with a bit each in `_flags`): `rest_meta` and `make` give
+  them back as they were, in the order they were in. The barber's: 2,522 rows, 2,490 boards
+  packed, 45 rows still with a dictionary (586 before the strips members' two went in).
+
+**The same loads to the last digit**, and no slower (each building's analysis from the top, best
+of three, another game running beside both; the sum of every member's load and the ground's):
+
+| | Before | Now | The loads' sum (N), before and now |
+|---|---|---|---|
+| Saloon (7,025 members) | 581 ms | 536 ms | 5405584.502776447 |
+| Hotel (15,697) | 1,730 ms | 1,633 ms | 10842836.733784288 |
+| Barber (2,554) | 377 ms | 245 ms | 1262333.052562666 |
+
+| Measured in turn, three runs each | Before (ninth piece) | Loads packed | and a board's values | and the strips', loads by graph row: **now** |
+|---|---|---|---|---|
+| Planned town (16 stand-ins), warmed peak | 4,173 to 4,181 MB (own count 3,585) | 4,142 to 4,149 (3,550) | 4,102 to 4,109 (3,524) | **4,081 to 4,090 MB** (3,508) |
+| Today's valley, warmed peak | 3,729 to 3,740 MB (3,189) | 3,705 to 3,714 (3,168) | 3,693 to 3,700 (3,159) | 3,689 to 3,692 MB (3,151) |
+| after the run in | 3,743 to 3,757 MB | 3,714 to 3,734 | 3,711 to 3,718 | 3,701 to 3,707 MB |
+| Today's valley, no TownMemory | 3,827 to 3,830 MB (3,255) | 3,804 to 3,808 (3,234) | 3,802 to 3,816 (3,233) | 3,805 to 3,807 MB (3,228) |
+| The hotel, KB a member, in a run of its own | 11.6 whole, 7.2 at rest | | | 11.6 whole, **6.6 at rest** |
+
+(The strips' two values alone, before the loads went by graph row: the town 4,094, 4,098 and
+4,105, the valley not run.) **Three more of the town on the newest main** (the hotel's light,
+#2263, merged meanwhile; Godot's own count the same 3,508): 4,089, 4,097 and 4,099, the last
+beside a test run. Six runs of this code: 4,081 to 4,099, four of them under 4,096. The hotel's test measures before its first analysis is in, so the
+loads don't show in its whole figure. `town_peak_held_mb` 4,240 to 4,150;
+`kb_per_resting_member_held` 8.0 to 7.2; `kb_per_member_held` stays 15.0 (14.6 built alone).
+
+**The planned town is at 4,096 MB, not clear of it: 4,081 to 4,099 over six runs, four under.**
+A further building costs about 25 MB with its furniture ((4,087 - 3,691) / 16), so **the
+sixteen fit with nothing to spare**. Two cautions: the peak has moved 30 MB between runs of the
+same code on other machines (here the six are within 18), and the stand-ins are today's
+buildings again, eight of them the barber, so sixteen new buildings will share less than these
+do. The light's boards (11.5 MB, below) would put it clear.
+
+**A correction to the ninth piece's table:** the stone pieces' own meshes (28.8 MB) can't go by
+a recipe as a board's does. `StoneFinish.piece_mesh` (art's) takes 0.47 ms a piece (2,000 calls:
+466.8 µs each), so a blast or a wake that made twenty stones again would be 9 ms on one
+frame. What would work: a lighter piece (282 vertices each at
+full exposure: art's file) or the making on a worker. They stay.
+
+**Not done, in the order worth doing:** the settle's analysis reading rows (a ball through a
+resting barber's wall still makes 194 members: `begin_update` asks for them by the node, and
+`LoadRecord.take` reads the member; a row holds nearly all a record needs but its weight and
+capacities, which come from the member's wood and holes); the light reading rows (11.5 MB;
+art's `room_light.gd`: #2262 is with Sean, and the art lane's note there says how to judge it);
+the furniture's batch meshes under `PropBatch` (33.6 MB: a worker's job); kit members as rows
+(12.4 MB, every reader of a prop's members in the way). The analysis's other four tables
+(`load`, `utilisation`, `mode`, `critical_t`: 1.7 MB of the hotel's, so some 11 MB in the
+planned town) could go the same way as its loads, by graph row, but everything that draws or
+asks for a member's load reads them by id.
+
+## Part 2, eleventh piece (#2209): the settle's update reads rows, and makes only what breaks or falls
+
+**Counted first** (`-- --trace-wakes`, which now tallies who asked for each member made one at a
+time: `StructureSleep.wake_callers`): a ball through a resting barber's wall made 195 members, 2
+the boards the ball struck (`Ballistics.step`) and **193 one line of
+`StructuralAnalysis.begin_update`**: the walk down from the holed board through everything it
+hands its load to, each asked for by its node (`Structure.get_member`) to read whether it's
+broken and what it rests on. The records were then taken from those nodes; a rafter's record
+(`geometry_of`) made every member it touches besides.
+
+**What this piece does**, all in gameplay's files:
+
+- **The update reads a member where it is** (`begin_update`): its node, or, at rest as a row, the
+  row (`MemberRows.resting`, `grounded`, `stack_of`, `rests_on`, `touches`, `holds_up`: the
+  member's own of the same name, from the row's columns and the support graph). What rests as a
+  row has nothing done to it, so it's never the broken one. The members to work out are kept by
+  id (`_sorted`), sorted by their rungs with the same comparisons in the same order as before,
+  so two on one rung come out as they always did.
+- **A record is taken from a row** (`Structure.record_of(id)`, `LoadRecord.take_row`,
+  `StructuralAnalysis.geometry_of_row`): the weight and the capacities by the member's own sums
+  from the row's wood and size (`StructureMember.weight_of`, `cross_section_of`, static, which the
+  member's `weight` and `cross_section` now call; `LoadRecord._strengths`, shared by both), where
+  it bears from the graph's boxes (`MemberRows.bearing_*`). A resting row has no hole, char or
+  missing share (`can_sleep`), so its section is whole. A rafter's ridge partners are read from
+  their rows too (`_ridge_partners`). A masonry structure's record still reads its wall by the
+  member (`_records_from_rows` false: none rests in the valley).
+- **Only what snaps or falls is made**, by `apply_round` as before.
+
+**Held to the member, and to main** (`tools/loads_sum.gd`, new: each spec built in a game of its
+own, analysed from the top, rested, every resting row's record against its member's, then a
+member of each of nine kinds broken in it at rest, the settle's update after each; a line each
+with the sum and a hash of `load`, `utilisation`, `critical_t`, `mode`, the ground's load and
+what's falling):
+
+| | |
+|---|---|
+| Rows' records against their members', fourteen buildings | 53,945 rows, 19 fields each: **none differs** |
+| Main's lines against the branch's (from the top and after each of 121 breaks) | **150 of 150 the same, to the last digit and the hash** |
+| Members the 121 breaks' settles made (beyond the one broken) | main 24,400; now **172** (what fell) |
+| The breaks' time, whole on one call (no settle queue), all fourteen | main 16.6 s; now 14.0 s |
+| The ball through the resting barber's wall | 195 members made; now **2** (the boards it struck), the update working 159 out again |
+
+`tests/test_town_memory.gd`: `test_a_ball_into_a_resting_wall` now fails if the shot or its
+settle makes a member the ball didn't hole and that didn't break; two new,
+`test_a_resting_rows_record_is_its_members` (the barber's 2,500 rows, field for field) and
+`test_a_break_in_a_resting_building_settles_as_in_a_whole_one` (six breaks in a barber whole and
+in one at rest: the four tables, the ground's load and what's broken equal after each; 40 broken
+or fallen, 36 made, none of them for nothing).
+
+**The town's memory is as it was** (this piece changes what a shot or a break makes, not what
+stands; three runs each, one at a time, this workspace):
+
+| | Tenth piece | Now |
+|---|---|---|
+| Planned town (16 stand-ins), warmed peak | 4,081 to 4,099 MB over six (own count 3,508) | 4,086, 4,086, 4,090 MB (3,509 to 3,510) |
+| Today's valley, warmed peak | 3,689 to 3,692 MB | 3,688, 3,696, 3,688 MB (3,153) |
+| after the run in | 3,701 to 3,707 MB | 3,701, 3,705, 3,701 MB |
+| Today's valley, no TownMemory | 3,805 to 3,807 MB | 3,796, 3,804, 3,805 MB (3,230) |
+
+The run in: no tick over 1 ms on two runs, three on the third (worst 2.5 ms; the eighth piece's
+host). The guards stay where they were (`town_peak_held_mb` 4,150, `kb_per_resting_member_held`
+7.2, `kb_per_member_held` 15.0): nothing here lowers what's held.
+
+**Still not done:** the light reading rows (11.5 MB; #2262 with Sean); the analysis's other four
+tables by graph row; the furniture's batch meshes on a worker; kit members as rows.

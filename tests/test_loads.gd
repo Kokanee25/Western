@@ -252,3 +252,58 @@ func test_what_the_analysis_keeps_gives_the_same_answer() -> void:
 		for k in 20:
 			members[rng.randi() % members.size()].char_depth += rng.randf() * 0.004
 		await physics_frames(1)
+
+
+## What a member was handed from above is kept packed (#2209: 24 bytes a load where an Array's three
+## values were 72): it reads back to the bit as it was put in, a contributor's loads together, and one
+## contributor's come off its support's list without the others'.
+func test_loads_from_above_read_back_as_they_went_in() -> void:
+	var a := StructuralAnalysis.new()
+	var who: Array[StringName] = [&"t/joist_a", &"t/joist_a", &"t/joist_b", &"t/board", &"t/board", &"t/board"]
+	var put := []
+	for i in who.size():
+		var r := LoadRecord.new()
+		r.member_id = who[i]
+		var at := Vector3(1.0 / 3.0 + i, -0.1 * i, 7.25 + 1.0 / (i + 7.0))
+		var newtons := 1234.56789012345 * (i + 1) + 1.0 / 3.0
+		a._deliver(r, &"t/beam", at, newtons)
+		put.append([who[i], at, newtons])
+	var list: PackedByteArray = a._received[&"t/beam"]
+	check_eq(list.size(), who.size() * StructuralAnalysis._LOAD, "a load is %d bytes" % StructuralAnalysis._LOAD)
+	var same := true
+	for i in put.size():
+		var k := i * StructuralAnalysis._LOAD
+		var at := Vector3(list.decode_float(k + 4), list.decode_float(k + 8), list.decode_float(k + 12))
+		same = same and a._ids[list.decode_s32(k)] == put[i][0] and at == put[i][1] and list.decode_double(k + 16) == put[i][2]
+	check(same, "who, where and how much read back as they were put in")
+	var less := StructuralAnalysis._take_back(list, int(a._number[&"t/joist_b"]))
+	check_eq(less.size(), 5 * StructuralAnalysis._LOAD, "one contributor's load comes off")
+	check(less.slice(0, 2 * StructuralAnalysis._LOAD) == list.slice(0, 2 * StructuralAnalysis._LOAD)
+			and less.slice(2 * StructuralAnalysis._LOAD) == list.slice(3 * StructuralAnalysis._LOAD), "the others' are left as they were, in their order")
+	less = StructuralAnalysis._take_back(less, int(a._number[&"t/board"]))
+	check_eq(less.size(), 2 * StructuralAnalysis._LOAD, "a contributor's three loads come off together")
+	check_eq(StructuralAnalysis._take_back(less, 99).size(), less.size(), "one that handed nothing down takes nothing off")
+	# A contributor's number is its row in the support graph, with no table of the analysis's own; one
+	# the graph doesn't hold gets a number past the rows, and one whose record has lost its row keeps its number.
+	var b := StructuralAnalysis.new()
+	b._rows = [&"t/post", &"t/joist_a", &"t/joist_b"] as Array[StringName]
+	var in_graph := LoadRecord.new()
+	in_graph.member_id = &"t/joist_b"
+	in_graph.row = 2
+	var a_cut_end := LoadRecord.new()
+	a_cut_end.member_id = &"t/joist_a#1"
+	b._deliver(in_graph, &"t/beam", Vector3.ONE, 10.0)
+	b._deliver(a_cut_end, &"t/beam", Vector3.ONE, 20.0)
+	var both: PackedByteArray = b._received[&"t/beam"]
+	check_eq(both.decode_s32(0), 2, "a member in the graph is numbered by its row")
+	check_eq(b._number.size(), 1, "and only the one the graph doesn't hold is in the analysis's own table")
+	check_eq(both.decode_s32(StructuralAnalysis._LOAD), 3, "which gets the next number past the rows")
+	check_eq(b._ids[3 - b._rows.size()], &"t/joist_a#1", "its id read back from it")
+	check_eq(b._number_of(a_cut_end, false), 3, "the same number the next time")
+	in_graph.row = -1  # (links of its own since: its record has no row)
+	check_eq(b._number_of(in_graph, false), 2, "one whose record has lost its row keeps the number it had")
+	in_graph.row = 0  # (a row that isn't its own, were the graph another: looked up by its id)
+	check_eq(b._number_of(in_graph, false), 2, "and a row that isn't its own isn't believed")
+	var nobody := LoadRecord.new()
+	nobody.member_id = &"t/never"
+	check_eq(b._number_of(nobody, false), -1, "one that has handed nothing down has no number")

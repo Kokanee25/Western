@@ -20,7 +20,7 @@ on:
         description: Minutes of game time
         default: "240"
       legs:
-        description: "all, or one leg alone: saloon_b or saloon_b_people (to try a gate on a branch)"
+        description: "all, or one leg alone: saloon_b, saloon_b_people or town_peak (to try a gate on a branch)"
         default: "all"
       samples:
         description: "saloon_b_people's runners, as a JSON list: [1,2] is the gate's own two; [1,2,3,4,5,6,7,8,9,10] to see how the figure moves with the runner (#2228)"
@@ -491,8 +491,43 @@ jobs:
       - name: The least of the runners under the gate
         run: python3 tools/gate_verdict.py readings --summary="$GITHUB_STEP_SUMMARY"
 
-      # The valley's warmed peak with the planned town's sixteen more buildings stood in (#2200): under
-      # config/frame_budget.tres's `town_peak_held_mb`, or red.
+  # The valley's warmed peak with the planned town's sixteen more buildings stood in (#2200): under
+  # config/frame_budget.tres's `town_peak_held_mb`, or red. A job of its own with Godot, the plugin and the
+  # import (#2209: as a step of the gate's job above, which sets none of them up, it found no Godot, printed
+  # nothing and was red every night, so the guard was never checked: #924, 25 Dec).
+  town_peak:
+    needs: changed
+    if: needs.changed.outputs.run == 'true' && contains(fromJSON('["all", "town_peak"]'), github.event.inputs.legs || 'all')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}
+
+      - name: Download Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          curl -fsSLO "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q "Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" godot
+          rm ./*.zip
+
+      - name: Build the native plugin (Linux)
+        uses: ./.github/actions/native-build
+        with:
+          target: x86_64-unknown-linux-gnu
+          tests: "false"
+
+      - name: Import project
+        run: ~/godot/godot --headless --import || true
+
       - name: The town's peak under its guard
         run: |
           set -o pipefail
@@ -502,7 +537,7 @@ jobs:
   # A red night says so where Sean looks (#863: the soak was red two weeks and blocked nothing):
   # an issue labelled `nightly red`, or a comment on the one still open.
   red:
-    needs: [soak, continuity, smoke, shuffled, saloon_b, saloon_b_people, saloon_b_people_gate]
+    needs: [soak, continuity, smoke, shuffled, saloon_b, saloon_b_people, saloon_b_people_gate, town_peak]
     # (main's nights only, #2206: a gate tried on a branch by hand, `legs`, isn't a red main and opens no issue)
     if: failure() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest

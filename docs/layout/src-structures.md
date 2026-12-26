@@ -114,7 +114,8 @@
   fire marks its burning members each `settle_every`), working out again only what the change
   reaches: the broken member's `touching`, everything they hand load down through
   (`supported_by`), what lost its last support (`falling`, up through `StructureMember.dependents`)
-  and its neighbours; the rest keep last time's loads (`_received`, by contributor). Full from the
+  and its neighbours; the rest keep last time's loads (`_received`, by contributor: 24 bytes a load,
+  packed, the contributor numbered by its row in the support graph, `LoadRecord.row`, #2209). Full from the
   top when the graph is new (`infer_supports` → `invalidate_analysis()`), a third of the members
   changed, every 30th routine check (FireSystem `FULL_CHECK_EVERY`), or `-- --full-analysis`
   (`Structure.incremental` off: the before). `overloaded()` breaks ties by id. `settle(budget_ms)`:
@@ -130,7 +131,8 @@
   clumps). `tests/test_settle_incremental.gd` holds it to the full analysis member by member.
   **The analysis on a worker** (more-cores step 8): `StructuralAnalysis.advance` reads no member,
   only its `LoadRecord` (weight, capacities, weakest point, supports, geometry: the member's own
-  methods, worked out on the main thread). A structure keeps one a member (`load_record`), taken
+  methods, worked out on the main thread). A structure keeps one a member (`load_record`; `record_of(id)`
+  for the analysis, from the row of one at rest as a row), taken
   again when it's been `mark_dirty`'d since or for an analysis from the top (`records_all_stale`).
   The settle queue (`SettleQueue`, src/structures/settle_queue.gd, group `settle_queue`; a FireSystem's child,
   run from its tick, or the valley's own, on its physics frame, #1128; `Structure.settle` hands an over-budget
@@ -308,7 +310,9 @@
   **Members only where they're needed** (#2200, part 1; `tests/test_town_memory.gd`, `tools/town_memory_run.gd`,
   `tools/valley_memory.gd`; the numbers and what's left: `docs/reviews/2026-12-town-memory.md`): a valley
   building nobody is near keeps its plain members as rows, not nodes. `MemberRows` is the table (a row a
-  member, its number its place in the build order; ~0.15 KB); `StructureCell` is one static body standing
+  member, its number its place in the build order; ~0.2 KB; a resting board's values, `board`,
+  `board_ground`, `strips_rng` and a strips member's own `strips` and `strips_across`, are columns of it,
+  what else few rows have a dictionary of the row's own, `_rare`: #2209); `StructureCell` is one static body standing
   for up to 32 resting members of a batch piece (shape index -> row; 32 because turning one shape of a body
   off has Jolt build the whole shape again), so it's solid where it was; the batches go on drawing it.
   `StructureSleep` (`Structure.sleep`) moves members both ways: `sleep_some`/`sleep_now` (a cell put in
@@ -331,7 +335,12 @@
   without making it (a footstep, the sun's shafts); `Structure.look(hit)` hands a light's ray the member
   made but out of the tree, the row still resting (the same object goes in when it's made a node);
   `get_members()`, `by_stack` and a rebatch make it whole. A settle with an analysis is an update that
-  makes the members it reads; with none, `_wake_to_settle` asks TownMemory for the whole a slice a tick,
+  reads a member where it is, its node or its row, and makes none (`StructuralAnalysis.begin_update`; a
+  record from a row: `Structure.record_of(id)`, `LoadRecord.take_row`, `StructuralAnalysis.geometry_of_row`,
+  the row's own `rests_on`, `touches`, `holds_up`, `bearing_*`, `grounded`, `stack_of`; held to the member's
+  field for field by `tests/test_town_memory.gd`, every building's loads to main's by `tools/loads_sum.gd`):
+  only what snaps or falls is made (#2209: a ball through a resting barber's wall made 193 for the reading; `--
+  --trace-wakes` tallies who asked in `StructureSleep.wake_callers`); with none, `_wake_to_settle` asks TownMemory for the whole a slice a tick,
   then settles. `TownMemory` (the valley's, `config/town_memory.json`; off with `-- --no-town-memory`)
   rests a building past `release_m` once quiet for `hold_s`, makes it again inside `wake_m` (cells within
   `near_m` of you first, in every building), within `wake_ms`/`rest_ms` of structures' budget (timed as

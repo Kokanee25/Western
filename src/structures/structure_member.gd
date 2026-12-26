@@ -638,6 +638,16 @@ func axis_index() -> int:
 	return a
 
 
+## `axis_index` for a size with no member (a resting row's: LoadRecord.take_row, MemberRows.axis_of).
+## The same rule, kept beside it; tests/test_town_memory.gd holds a row's record to its member's.
+static func axis_index_of(sz: Vector3) -> int:
+	var a := 0
+	for i in 3:
+		if sz[i] > sz[a]:
+			a = i
+	return a
+
+
 ## Unit vector along the member's length.
 func axis() -> Vector3:
 	return transform.basis[axis_index()].normalized()
@@ -655,18 +665,23 @@ func is_upright() -> bool:
 ## Vector2(breadth, depth) of the cross-section, depth being the side nearest vertical (what
 ## resists bending under gravity).
 func cross_section() -> Vector2:
-	var ai := axis_index()
+	return cross_section_of(transform.basis, size, char_depth)
+
+
+## `cross_section` of a member of this basis and size, charred `charred` deep (a resting row's too).
+static func cross_section_of(basis: Basis, sz: Vector3, charred: float) -> Vector2:
+	var ai := axis_index_of(sz)
 	var others: Array[int] = []
 	for i in 3:
 		if i != ai:
 			others.append(i)
-	var d0 := absf(transform.basis[others[0]].normalized().y)
-	var d1 := absf(transform.basis[others[1]].normalized().y)
+	var d0 := absf(basis[others[0]].normalized().y)
+	var d1 := absf(basis[others[1]].normalized().y)
 	var deep := others[0] if d0 >= d1 else others[1]
 	var broad := others[1] if deep == others[0] else others[0]
 	# Char has no strength: what's left is the sound wood inside it.
-	var burnt := char_depth * 2.0
-	return Vector2(maxf(size[broad] - burnt, 0.001), maxf(size[deep] - burnt, 0.001))
+	var burnt := charred * 2.0
+	return Vector2(maxf(sz[broad] - burnt, 0.001), maxf(sz[deep] - burnt, 0.001))
 
 
 ## Thinnest side of the sound wood left (m).
@@ -684,17 +699,27 @@ func volume() -> float:
 func weight(tuning: TimberTuning) -> float:
 	if consumed:
 		return 0.0
-	var c := char_depth * 2.0
-	var sound := maxf(size.x - c, 0.0) * maxf(size.y - c, 0.0) * maxf(size.z - c, 0.0) * solid_share
+	return weight_of(size, wood, char_depth, solid_share, tuning)
+
+
+## The weight (N) of a member of this size and wood, charred `charred` deep, `share` of it still there
+## (a resting row's too: nothing charred, all of it there).
+static func weight_of(sz: Vector3, of_wood: StringName, charred: float, share: float, tuning: TimberTuning) -> float:
+	var c := charred * 2.0
+	var sound := maxf(sz.x - c, 0.0) * maxf(sz.y - c, 0.0) * maxf(sz.z - c, 0.0) * share
 	# Char weighs about a fifth of the wood it was.
-	return (sound + (volume() - sound) * 0.2) * density(tuning) * 9.81
+	return (sound + (sz.x * sz.y * sz.z - sound) * 0.2) * density_of(of_wood, tuning) * 9.81
 
 
 ## kg/m³: masonry's from materials.json (MasonryMaterials), the rest TimberTuning's.
 func density(tuning: TimberTuning) -> float:
-	if wood != MasonryMaterials.OLD_STONE and MasonryMaterials.is_masonry(wood):
-		return MasonryMaterials.density(wood)
-	return float(tuning.wood(wood).density)
+	return density_of(wood, tuning)
+
+
+static func density_of(of_wood: StringName, tuning: TimberTuning) -> float:
+	if of_wood != MasonryMaterials.OLD_STONE and MasonryMaterials.is_masonry(of_wood):
+		return MasonryMaterials.density(of_wood)
+	return float(tuning.wood(of_wood).density)
 
 
 ## Stone, brick or adobe (MasonryMaterials.is_masonry): never burns, carves as stone, rings and

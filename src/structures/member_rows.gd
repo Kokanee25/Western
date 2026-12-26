@@ -13,6 +13,9 @@ extends RefCounted
 
 const GROUNDED := 1
 const SHAPE_OFF := 2
+const BOARD := 4  # (its resting mesh's metas are a board's, kept in `_board` and `_ground`, not in `_rare`)
+const BOARD_RNG := 8  # (and its strips' `strips_rng`, in `_rng`)
+const STRIPS := 16  # (its only metas are a strips member's `strips` and `strips_across`, in `_strip` and `_across`)
 
 ## Row -> member id, every member the structure had when the table was made (asleep or not).
 var ids: Array[StringName] = []
@@ -47,8 +50,19 @@ var _shape := PackedInt32Array()
 var _shape_at := PackedInt32Array()
 ## The batch piece it's drawn in (an index into StructureSleep's `keys`).
 var piece := PackedInt32Array()
+## A board's resting mesh's metas, which four rows in five have and nothing else (#2209: in `_rare`
+## they were a dictionary and an array a row, 37.7 MB for the planned town's 45,000 resting boards):
+## `board` (a Vector4, four floats a row), `board_ground` (a float) and a strips member's `strips_rng`
+## (an int), where `_flags` says so (BOARD, BOARD_RNG). `rest_meta` and `make` give them back as they were.
+var _board := PackedFloat32Array()
+var _ground := PackedFloat64Array()
+var _rng := PackedInt64Array()
+## A strips member's own two metas (`strips`, a float: its strip's width; `strips_across`, an int), where
+## they are all it has (STRIPS): one row in five of a boarded building, a dictionary of dictionaries each.
+var _strip := PackedFloat64Array()
+var _across := PackedInt64Array()
 ## What few rows have: row -> {name, layers ([layer, mask]), metas ({name: value}), rest_metas (the
-## resting mesh's, [name, value, ...]), links, extra_load, extra_points}.
+## resting mesh's, [name, value, ...], when they aren't a board's), links, extra_load, extra_points}.
 var _rare := {}
 ## The collision layer and mask nearly every member has (the first one's).
 var layer := 1
@@ -90,6 +104,11 @@ func _init(order: Array, structure_id: StringName, fill_now := true) -> void:
 	_xf.resize(n * 12)
 	_flags.resize(n)
 	_stack.resize(n)
+	_board.resize(n * 4)
+	_ground.resize(n)
+	_rng.resize(n)
+	_strip.resize(n)
+	_across.resize(n)
 	if n > 0:
 		layer = (order[0] as StructureMember).collision_layer
 		mask = (order[0] as StructureMember).collision_mask
@@ -243,13 +262,33 @@ func take(row: int, m: StructureMember, piece_i: int) -> void:
 	if m.collision_layer != layer or m.collision_mask != mask:
 		rare[&"layers"] = [m.collision_layer, m.collision_mask]
 	var metas := m.get_meta_list()
-	if not metas.is_empty():
+	if metas.size() == 2 and metas[0] == &"strips" and metas[1] == &"strips_across" and m.get_meta(&"strips") is float \
+			and m.get_meta(&"strips_across") is int:
+		_strip[row] = m.get_meta(&"strips")
+		_across[row] = m.get_meta(&"strips_across")
+		_flags[row] |= STRIPS
+	elif not metas.is_empty():
 		var kept := {}
 		for k: StringName in metas:
 			kept[k] = m.get_meta(k)
 		rare[&"metas"] = kept
-	if not (d[StructureMember._R_METAS] as Array).is_empty():
-		rare[&"rest_metas"] = d[StructureMember._R_METAS]
+	var rest_metas: Array = d[StructureMember._R_METAS]
+	if not rest_metas.is_empty():
+		var count := rest_metas.size()
+		if (count == 4 or (count == 6 and rest_metas[4] == &"strips_rng" and rest_metas[5] is int)) and rest_metas[0] == &"board" \
+				and rest_metas[1] is Vector4 and rest_metas[2] == &"board_ground" and rest_metas[3] is float:
+			var board: Vector4 = rest_metas[1]
+			_board[row * 4] = board.x
+			_board[row * 4 + 1] = board.y
+			_board[row * 4 + 2] = board.z
+			_board[row * 4 + 3] = board.w
+			_ground[row] = rest_metas[3]
+			_flags[row] |= BOARD
+			if count == 6:
+				_rng[row] = rest_metas[5]
+				_flags[row] |= BOARD_RNG
+		else:
+			rare[&"rest_metas"] = rest_metas
 	if m.extra_load != 0.0:
 		rare[&"extra_load"] = m.extra_load
 	if not m.extra_points.is_empty():
@@ -364,6 +403,15 @@ func mesh_place(row: int) -> Transform3D:
 
 
 func rest_meta(row: int, name: StringName, default: Variant = null) -> Variant:
+	var flags := _flags[row]
+	if (flags & BOARD) != 0:
+		if name == &"board":
+			return Vector4(_board[row * 4], _board[row * 4 + 1], _board[row * 4 + 2], _board[row * 4 + 3])
+		if name == &"board_ground":
+			return _ground[row]
+		if name == &"strips_rng" and (flags & BOARD_RNG) != 0:
+			return _rng[row]
+		return default
 	var rare: Variant = _rare.get(row)
 	if rare != null and (rare as Dictionary).has(&"rest_metas"):
 		var metas: Array = rare.rest_metas
@@ -371,6 +419,103 @@ func rest_meta(row: int, name: StringName, default: Variant = null) -> Variant:
 			if metas[i] == name:
 				return metas[i + 1]
 	return default
+
+
+# --- What the settle's analysis reads of a resting row, none made (#2209) ----------------------------
+# Each is the member's own of the same name (StructureMember: `grounded`, `stack_key`, `touches`,
+# `rests_on`, `holds_up`, `bearing_*`, `axis`), read from the row's columns and the structure's support
+# graph `g`: a resting row has nothing done to it, so its row says all the analysis asks.
+
+## The row `id` rests as, -1 if its member is a node or it isn't in the table.
+func resting(id: StringName) -> int:
+	var row: int = row_of.get(id, -1)
+	return row if row >= 0 and asleep[row] == 1 else -1
+
+
+func grounded(row: int) -> bool:
+	return (_flags[row] & GROUNDED) != 0
+
+
+func stack_of(row: int) -> float:
+	return _stack[row]
+
+
+## Its row in the support graph (StructureMember._links as an int), -1 with lists of its own or none.
+func link_of(row: int) -> int:
+	return maxi(_link[row], -1)
+
+
+func touches(row: int, g: SupportGraph) -> Array[StringName]:
+	var link := _link[row]
+	if link >= 0:
+		return g.names(g.touch, g.touch_at, link)
+	return (_rare[row][&"links"] as Array)[StructureMember._TOUCH] if link == -2 else StructureMember._NO_IDS
+
+
+func rests_on(row: int, g: SupportGraph) -> Array[StringName]:
+	var link := _link[row]
+	if link >= 0:
+		return g.names(g.rest, g.rest_at, link)
+	return (_rare[row][&"links"] as Array)[StructureMember._REST] if link == -2 else StructureMember._NO_IDS
+
+
+func holds_up(row: int, g: SupportGraph) -> Array[StringName]:
+	var link := _link[row]
+	if link >= 0:
+		return g.names(g.hold, g.hold_at, link)
+	return (_rare[row][&"links"] as Array)[StructureMember._HOLD] if link == -2 else StructureMember._NO_IDS
+
+
+## The contact region with its `k`th support (StructureMember.bearing_box).
+func bearing_box(row: int, k: int, g: SupportGraph) -> AABB:
+	var link := _link[row]
+	if link == -2:
+		var b: PackedVector3Array = (_rare[row][&"links"] as Array)[StructureMember._BEAR]
+		return AABB(b[k * 3 + 1], b[k * 3 + 2])
+	var at := (g.rest_at[link] + k) * 2
+	return AABB(g.boxes[at], g.boxes[at + 1])
+
+
+## Where it bears on its `k`th support (StructureMember.bearing_point).
+func bearing_point(row: int, k: int, g: SupportGraph) -> Vector3:
+	if _link[row] == -2:
+		return ((_rare[row][&"links"] as Array)[StructureMember._BEAR] as PackedVector3Array)[k * 3]
+	return bearing_box(row, k, g).get_center()
+
+
+## Where it bears on each of its supports, in their order (StructureMember.bearing_points).
+func bearing_points(row: int, g: SupportGraph) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var link := _link[row]
+	if link == -1:
+		return out
+	if link == -2:
+		var b: PackedVector3Array = (_rare[row][&"links"] as Array)[StructureMember._BEAR]
+		out.resize(b.size() / 3)
+		for k in out.size():
+			out[k] = b[k * 3]
+		return out
+	var from := g.rest_at[link]
+	out.resize(g.rest_at[link + 1] - from)
+	for k in out.size():
+		out[k] = AABB(g.boxes[(from + k) * 2], g.boxes[(from + k) * 2 + 1]).get_center()
+	return out
+
+
+## Unit vector along its length (StructureMember.axis).
+func axis_of(row: int) -> Vector3:
+	var at := row * 12 + StructureMember.axis_index_of(_size[row]) * 3
+	return Vector3(_xf[at], _xf[at + 1], _xf[at + 2]).normalized()
+
+
+func extra_load_of(row: int) -> float:
+	var rare: Variant = _rare.get(row)
+	return float((rare as Dictionary).get(&"extra_load", 0.0)) if rare != null else 0.0
+
+
+func extra_points_of(row: int) -> PackedVector2Array:
+	var rare: Variant = _rare.get(row)
+	return (rare as Dictionary).get(&"extra_points", PackedVector2Array()) if rare != null else PackedVector2Array()
 
 
 ## The row's member made again as it was when it was taken: at rest, its nodes kept as data, not yet
@@ -405,7 +550,10 @@ func make(row: int, awake := true) -> StructureMember:
 	else:
 		m.collision_layer = layer
 		m.collision_mask = mask
-	if rare.has(&"metas"):
+	if (_flags[row] & STRIPS) != 0:
+		m.set_meta(&"strips", _strip[row])
+		m.set_meta(&"strips_across", _across[row])
+	elif rare.has(&"metas"):
 		var metas: Dictionary = rare.metas
 		for k: StringName in metas:
 			m.set_meta(k, metas[k])
@@ -420,8 +568,17 @@ func make(row: int, awake := true) -> StructureMember:
 		m.shape_owner_set_disabled(owner_id, true)
 	var mesh_i := _mesh[row]
 	var mat_i := _mat[row]
+	var rest_metas: Array = StructureMember._NO_METAS
+	if (_flags[row] & BOARD) != 0:
+		rest_metas = [&"board", Vector4(_board[row * 4], _board[row * 4 + 1], _board[row * 4 + 2], _board[row * 4 + 3]),
+				&"board_ground", _ground[row]]
+		if (_flags[row] & BOARD_RNG) != 0:
+			rest_metas.append(&"strips_rng")
+			rest_metas.append(_rng[row])
+	elif rare.has(&"rest_metas"):
+		rest_metas = rare.rest_metas
 	m._rest_data = [_objs[mesh_i] if mesh_i >= 0 else null, _objs[mat_i] if mat_i >= 0 else null, _places[_mesh_at[row]],
-			rare.rest_metas if rare.has(&"rest_metas") else StructureMember._NO_METAS, _objs[_alike[row]], owner_id]
+			rest_metas, _objs[_alike[row]], owner_id]
 	if awake:
 		woke(row)
 	return m
