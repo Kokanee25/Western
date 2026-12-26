@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>New Occidental · At the bar</title>
+<style>
+:root{color-scheme:dark;--ink:#ebdfce;--gold:#f1c88b}
+body{margin:0 auto;padding:1.5rem 3vw;max-width:1280px;background:#161412;color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem}
+header,nav{margin-bottom:1rem}
+h1{font:normal clamp(26px,4vw,42px) Georgia,serif;margin:0}
+small{display:block;font-size:12px;letter-spacing:.17em;text-transform:uppercase;color:var(--gold)}
+button,a,select{background:#272320;border:1px solid #50473c;border-radius:5px;color:var(--ink);font:inherit;padding:.45em .72em;text-decoration:none;cursor:pointer}
+button:hover,a:hover,select:hover{border-color:var(--gold)}
+button[aria-pressed=true]{background:var(--gold);color:#211809}
+section{position:relative;background:#090808;aspect-ratio:16/9;overflow:hidden;touch-action:pan-y;cursor:ew-resize}
+img{pointer-events:none;width:100%;height:100%;display:block;position:absolute;inset:0}
+#cut{width:1px;height:100%;position:absolute;background:#ffe7c8}
+input{width:100%;accent-color:var(--gold);margin:.75rem 0}
+p{color:#b9ac99;margin-top:.65rem}
+b{color:var(--gold)}
+</style>
+<header><div><small>Salt Creek &nbsp; / &nbsp; Realism 05 &nbsp; / &nbsp; Godot Forward+</small><h1>At the New Occidental</h1></div>
+<div><a href="service05-film/bar.png">Wide</a> <a href="service05-film/brass.png">Detail</a> <a href="service05-film/bar.mp4">▶ 4 s</a></div></header>
+<nav><div><button id="close" aria-pressed="true">Close</button> <button id="bar" aria-pressed="false">Counter</button></div>
+<label>Left <select id="left"></select></label><label>Right <select id="right"></select></label>
+<button id="flip">Swap</button></nav>
+<section><img id="a" alt="Left lamp comparison"><img id="b" alt="Right lamp comparison"><div id="cut"></div></section>
+<input id="range" aria-label="Reveal left image" type="range" min="0" max="1000" value="370">
+<footer><button id="one">Left only</button><button id="both">Split</button><button id="two">Right only</button></footer>
+<p><b>Look below the seam.</b> Drag across the lamp to compare the lower bowl. Choose Worn on the left to isolate the light reflected from the counter. Choose Out to see the near lamp’s effect on the cheek and wood.</p>
+<p>Both views use the same local service set and fixed exposure. The clip and detail links use temporal antialiasing. The comparison uses fixed frames. The bartender holds a still pose throughout.</p>
+<script>
+const el=id=>document.getElementById(id), slider=el('range'), stage=document.querySelector('section');
+let shot='close';
+const opts={polished:'Polished',worn:'Worn',bounce:'Worn + reflected light',out:'Out',relit:'Relit',reset:'Polished reset'};
+for(const side of ['left','right']){
+ for(const [key,word] of Object.entries(opts))el(side).add(new Option(word,key));
+ el(side).onchange=refresh;
+}
+el('right').value='bounce';
+function refresh(){
+ el('a').src='service05-fixed/'+shot+'-'+el('left').value+'.png';
+ el('b').src='service05-fixed/'+shot+'-'+el('right').value+'.png';
+ for(const id of ['close','bar'])el(id).setAttribute('aria-pressed',String(id===shot));
+}
+function slide(v){
+ slider.value=v;
+ const x=slider.value/10;
+ el('b').style.clipPath='inset(0 0 0 '+x+'%)';
+ el('cut').style.left=x+'%';
+ el('cut').hidden=x===0||x===100;
+}
+slider.oninput=()=>slide(slider.value);
+for(const id of ['close','bar'])el(id).onclick=()=>{shot=id;refresh();slide(id==='close'?370:217)};
+el('flip').onclick=()=>{const a=el('left'),b=el('right');[a.value,b.value]=[b.value,a.value];refresh()};
+el('one').onclick=()=>slide(1000);el('two').onclick=()=>slide(0);el('both').onclick=()=>slide(shot==='close'?370:217);
+function drag(e){const r=stage.getBoundingClientRect();slide((e.clientX-r.left)/r.width*1000)}
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag(e)};
+stage.onpointermove=e=>{if(stage.hasPointerCapture(e.pointerId))drag(e)};
+refresh();slide(slider.value);
+</script></html>

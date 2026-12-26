@@ -17,6 +17,7 @@ var panes := 0
 var top_mat: ShaderMaterial
 var hero: Vector3
 var baseline: Dictionary
+var reflected_light: Array[OmniLight3D] = []
 
 
 func _xyz(at: Array) -> Vector3:
@@ -117,9 +118,9 @@ func _install_bar(plan: Dictionary) -> void:
 	rng.seed = 560
 	for batch in ["S1", "S5"]:
 		for item: Dictionary in plan.dressing.batches[batch]:
-			if item.id.begins_with("bar_glass_") or item.id == "bar_bottle":
+			if item.id.begins_with("bar_glass_") or item.id == "bar_bottle" or item.get("kit") == "decanter":
 				_study_prop(room, item.kit, _xyz(item.at), item.get("facing",0), item.get("variant",0))
-			if not item.id.begins_with("bottles"):
+			if not item.id.begins_with("bottles") and item.id not in ["shots_back","schooners_back"]:
 				continue
 			var row: Dictionary = item.row
 			for i in int(row.count):
@@ -127,8 +128,9 @@ func _install_bar(plan: Dictionary) -> void:
 				var j: Array = row.jitter
 				at += Vector3(rng.randf_range(-j[0],j[0]), 0, rng.randf_range(-j[1],j[1]))
 				var yaw: float = item.facing + rng.randf_range(-j[2],j[2])
-				_study_prop(bottles, row.kits[i], at, yaw, row.variants[i])
-	print("SERVICE panes ", panes, " bottles ", bottles.get_child_count(), " counter props ", room.get_child_count())
+				var version: int = row.variants[i] if row.has("variants") else 0
+				_study_prop(bottles, row.kits[i % row.kits.size()], at, yaw, version)
+	print("SERVICE panes ", panes, " row props ", bottles.get_child_count(), " individual props ", room.get_child_count())
 
 func _lighting(plan: Dictionary) -> void:
 	var models_on_bar: Array[Node3D] = []
@@ -169,10 +171,17 @@ func _lighting(plan: Dictionary) -> void:
 			overhead.light_specular = 0.21
 			overhead.shadow_enabled = false
 	# Approximate room bounce and a cool edge from the side opening.
-	_source(Vector3(0.99,2.31,7.36), Color("9ec6fc"), 0.44, 3.1, 0.0)
-	_source(Vector3(2.82,1.93,8.36), Color("ffddba"), 0.19, 3.1, 0.0)
+	_source(Vector3(0.81,2.03,7.73), Color("89baff"), 0.76, 2.47, 0.0)
+	_source(Vector3(2.45,1.87,8.35), Color("ffe8ce"), 0.32, 2.87, 0.0)
+	for dz in [-0.23,0.19]:
+		var low := _source(hero+Vector3(0.228,0.013,dz), Color("ffb777"), 0.0, 0.74, 0.0)
+		low.shadow_enabled = false
+		low.light_specular = 0.29
+		low.light_cull_mask = 2
+		low.omni_attenuation = 1.25
+		reflected_light.append(low)
 	for z in [5.34,8.12,10.55]:
-		var bounce := _source(Vector3(0.84,2.26,z), Color("ffb46d"), 0.148, 2.12, 0.0)
+		var bounce := _source(Vector3(0.84,2.26,z), Color("ffbd7c"), 0.092, 2.12, 0.0)
 		bounce.light_specular = 0.3
 		bounce.shadow_enabled = false
 	var probe := ReflectionProbe.new()
@@ -227,17 +236,80 @@ func _setup_counter(wood: ShaderMaterial) -> void:
 
 
 func _view(t: float) -> void:
-	var eye := Vector3(4.13,1.49,9.28).lerp(Vector3(3.28,1.39,9.98),t)
-	var point := Vector3(2.3,1.37,9.30).lerp(hero+Vector3(-0.03,0.18,-0.07),t)
-	_aim(eye, point, lerpf(29.8,32.0,t))
+	var eye := Vector3(4.09,1.53,9.02).lerp(Vector3(3.30,1.34,9.58),t)
+	var point := Vector3(2.3,1.38,9.23).lerp(hero+Vector3(-0.02,0.20,-0.105),t)
+	_aim(eye, point, lerpf(29.5,32.0,t))
+
+
+func _return_light(enabled: bool) -> void:
+	# Two low samples stand in for the warm counter reflected in the metal.
+	# The lamp layer keeps the test out of the room lights and the floor.
+	for node in reflected_light:
+		node.light_energy = figure_lamp.light_energy*0.29 if enabled else 0.0
+
+
+func _compare(t: float, label: String) -> void:
+	_view(t)
+	var viewpoint := cam.global_transform
+	var other := draft[0].light.light_energy
+	for step in ["polished", "worn", "bounce", "out", "relit", "reset"]:
+		study.set_handled(step not in ["polished","reset"])
+		if step == "out":
+			draft[1].extinguish()
+		else:
+			draft[1].restore()
+		_return_light(step in ["bounce","out","relit"])
+		await _render_frame(label+"-"+step, 5)
+		assert(cam.global_transform == viewpoint and other == draft[0].light.light_energy)
+		assert((step == "out") == (not draft[1].flame.visible))
+		assert((step == "out") == (figure_lamp.light_energy == 0.0))
+		assert(step == "out" or rig.held())
+
+
+func _move() -> void:
+	# Keep a single bounded video stream instead of individual frames.
+	var movie := FileAccess.open(dest.path_join("bar.mjpg"), FileAccess.WRITE)
+	if not movie:
+		errors.append("movie")
+		return
+	for i in FRAMES:
+		var t := float(i)/(FRAMES-1)
+		_view(t*t*(3.0-2.0*t))
+		for lamp in draft:
+			lamp.sample(float(i)/FPS)
+		_return_light(true)
+		await process_frame
+		await RenderingServer.frame_post_draw
+		var frame := root.get_texture().get_image()
+		var buf := frame.save_jpg_to_buffer(0.94)
+		if buf.is_empty() or movie.get_position()+buf.size() > 32*1024*1024 or not movie.store_buffer(buf):
+			errors.append("motion frame "+str(i))
+			break
+	movie.close()
+	for lamp in draft:
+		lamp.restore()
+	print("SERVICE motion ", FRAMES, " frames at ", FPS, " fps")
 
 
 func _series() -> void:
 	study.set_handled(true)
 	_view(0)
-	await _render_frame("bar",20)
-	_view(1)
-	await _render_frame("close",6)
+	for tick in 18:
+		await process_frame
+	if mode == "verify":
+		await _compare(0, "bar")
+		await _compare(1, "close")
+	else:
+		root.use_taa = true
+		_return_light(true)
+		await _render_frame("bar",15)
+		if mode == "movie":
+			await _move()
+		_view(1)
+		await _render_frame("close",15)
+		_aim(hero+Vector3(0.39,0.328,0.572), hero+Vector3(0.01,0.191,-0.02), 35.5)
+		await _render_frame("brass",15)
+	_return_light(false)
 	assert(rig.held() and study.faults.is_empty())
 	rig.restore()
 	assert(rig.inventory() == baseline)
