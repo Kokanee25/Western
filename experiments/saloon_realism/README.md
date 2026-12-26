@@ -1,10 +1,14 @@
-# The New Occidental · Realism 03–06
+# The New Occidental · Realism 07–09
+
+**[Realism 07–09 · Waiting for Sean](REALISM-07-09.md)** · Open `build/realism79-b/index.html` locally. Compare the four matched views, then switch to Motion. The [fixed measurements](passes/local79.json) cover the service study. The full-saloon run is pending publication approval. The approval to begin 07–09 supersedes the older 06 stop.
+
+## Earlier reviews
 
 **[Service counter · Realism 05](SERVICE-05.md)** · Open `build/service05.html` locally to compare polished brass, worn brass, reflected light and extinction. The four-second camera move approaches the near lamp. Full-room and character movement checks remain open.
 
-**[Lamp revision · Realism 05 reopened](LAMPS-05.md)** · Compare the polished and worn finishes at `build/counter05/index.html` locally. The wall, hanging and counter lamp tests are in `build/lamps05-pressed/index.html`. The older run below still shows the original lamps. The 03–06 block remains open.
+**[Lamp revision · Realism 05](LAMPS-05.md)** · Compare the polished and worn finishes at `build/counter05/index.html` locally. The wall, hanging and counter lamp tests are in `build/lamps05-pressed/index.html`. The older run below still shows the original lamps.
 
-**[Realism 06 · Waiting for Sean](REALISM-03-06.md)** · [Ten matched cameras](REALISM-03-06.md#matched-valley-views) · [All 60 Godot stills](https://github.com/Kokanee25/Western/tree/fbe00bae60955e57aea055a65525632111bd1316/saloon-realism-01-t1/realism36) · [Checks and limits](REALISM-03-06.md#checks-and-limits)
+**[Realism 06](REALISM-03-06.md)** · [Ten matched cameras](REALISM-03-06.md#matched-valley-views) · [All 60 Godot stills](https://github.com/Kokanee25/Western/tree/fbe00bae60955e57aea055a65525632111bd1316/saloon-realism-01-t1/realism36) · [Checks and limits](REALISM-03-06.md#checks-and-limits)
 
 Start at the card table at 16:00. Compare the [original](https://github.com/Kokanee25/Western/blob/fbe00bae60955e57aea055a65525632111bd1316/saloon-realism-01-t1/realism36/base/near_table_16h.jpg), [new materials](https://github.com/Kokanee25/Western/blob/fbe00bae60955e57aea055a65525632111bd1316/saloon-realism-01-t1/realism36/furniture/near_table_16h.jpg) and [dealt game](https://github.com/Kokanee25/Western/blob/fbe00bae60955e57aea055a65525632111bd1316/saloon-realism-01-t1/realism36/dressed/near_table_16h.jpg). Then compare the 21:30 service counter [before](https://github.com/Kokanee25/Western/blob/fbe00bae60955e57aea055a65525632111bd1316/saloon-realism-01-t1/realism36/base/service_21.5h.jpg) and [after](https://github.com/Kokanee25/Western/blob/fbe00bae60955e57aea055a65525632111bd1316/saloon-realism-01-t1/realism36/dressed/service_21.5h.jpg). The local viewer is `build/realism36-review/index.html`.
 

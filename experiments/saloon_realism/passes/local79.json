@@ -1,0 +1,405 @@
+{
+  "size": [
+    1280,
+    720
+  ],
+  "views": {
+    "bar": {
+      "hero": true,
+      "reset_exact": true,
+      "exposure": {
+        "06": {
+          "p01": 0.0,
+          "median": 11.81,
+          "p99": 140.54,
+          "dark_pct": 61.9264,
+          "clipped_pixels": 888,
+          "white_pixels": 31
+        },
+        "07": {
+          "p01": 1.21,
+          "median": 21.28,
+          "p99": 141.4,
+          "dark_pct": 48.3304,
+          "clipped_pixels": 880,
+          "white_pixels": 28
+        },
+        "08": {
+          "p01": 1.35,
+          "median": 21.22,
+          "p99": 140.75,
+          "dark_pct": 48.4723,
+          "clipped_pixels": 857,
+          "white_pixels": 28
+        },
+        "09": {
+          "p01": 3.93,
+          "median": 23.52,
+          "p99": 145.95,
+          "dark_pct": 44.2464,
+          "clipped_pixels": 0,
+          "white_pixels": 0
+        },
+        "reset": {
+          "p01": 0.0,
+          "median": 11.81,
+          "p99": 140.54,
+          "dark_pct": 61.9264,
+          "clipped_pixels": 888,
+          "white_pixels": 31
+        }
+      },
+      "pairs": {
+        "06-07": {
+          "changed_pixels": 717545,
+          "mean_abs_rgb": 5.2754192,
+          "max_channel": 169
+        },
+        "06-08": {
+          "changed_pixels": 727855,
+          "mean_abs_rgb": 6.3401215,
+          "max_channel": 213
+        },
+        "06-09": {
+          "changed_pixels": 921569,
+          "mean_abs_rgb": 9.2686024,
+          "max_channel": 213
+        },
+        "06-reset": {
+          "changed_pixels": 0,
+          "mean_abs_rgb": 0.0,
+          "max_channel": 0
+        },
+        "07-08": {
+          "changed_pixels": 144742,
+          "mean_abs_rgb": 1.5583185,
+          "max_channel": 212
+        },
+        "07-09": {
+          "changed_pixels": 921564,
+          "mean_abs_rgb": 4.7641851,
+          "max_channel": 212
+        },
+        "07-reset": {
+          "changed_pixels": 717545,
+          "mean_abs_rgb": 5.2754192,
+          "max_channel": 169
+        },
+        "08-09": {
+          "changed_pixels": 921582,
+          "mean_abs_rgb": 3.5857588,
+          "max_channel": 48
+        },
+        "08-reset": {
+          "changed_pixels": 727855,
+          "mean_abs_rgb": 6.3401215,
+          "max_channel": 213
+        },
+        "09-reset": {
+          "changed_pixels": 921569,
+          "mean_abs_rgb": 9.2686024,
+          "max_channel": 213
+        }
+      }
+    },
+    "portrait": {
+      "hero": true,
+      "reset_exact": true,
+      "exposure": {
+        "06": {
+          "p01": 0.0,
+          "median": 9.28,
+          "p99": 142.91,
+          "dark_pct": 74.5995,
+          "clipped_pixels": 53,
+          "white_pixels": 18
+        },
+        "07": {
+          "p01": 1.21,
+          "median": 14.04,
+          "p99": 143.11,
+          "dark_pct": 63.6734,
+          "clipped_pixels": 52,
+          "white_pixels": 18
+        },
+        "08": {
+          "p01": 1.21,
+          "median": 11.55,
+          "p99": 141.82,
+          "dark_pct": 64.4566,
+          "clipped_pixels": 52,
+          "white_pixels": 18
+        },
+        "09": {
+          "p01": 4.36,
+          "median": 15.68,
+          "p99": 146.48,
+          "dark_pct": 58.8115,
+          "clipped_pixels": 0,
+          "white_pixels": 0
+        },
+        "reset": {
+          "p01": 0.0,
+          "median": 9.28,
+          "p99": 142.91,
+          "dark_pct": 74.5995,
+          "clipped_pixels": 53,
+          "white_pixels": 18
+        }
+      },
+      "pairs": {
+        "06-07": {
+          "changed_pixels": 635672,
+          "mean_abs_rgb": 3.364307,
+          "max_channel": 202
+        },
+        "06-08": {
+          "changed_pixels": 682254,
+          "mean_abs_rgb": 7.072764,
+          "max_channel": 221
+        },
+        "06-09": {
+          "changed_pixels": 921447,
+          "mean_abs_rgb": 11.3461411,
+          "max_channel": 223
+        },
+        "06-reset": {
+          "changed_pixels": 0,
+          "mean_abs_rgb": 0.0,
+          "max_channel": 0
+        },
+        "07-08": {
+          "changed_pixels": 352247,
+          "mean_abs_rgb": 4.7139735,
+          "max_channel": 220
+        },
+        "07-09": {
+          "changed_pixels": 921552,
+          "mean_abs_rgb": 9.2737171,
+          "max_channel": 222
+        },
+        "07-reset": {
+          "changed_pixels": 635672,
+          "mean_abs_rgb": 3.364307,
+          "max_channel": 202
+        },
+        "08-09": {
+          "changed_pixels": 921591,
+          "mean_abs_rgb": 5.8109241,
+          "max_channel": 222
+        },
+        "08-reset": {
+          "changed_pixels": 682254,
+          "mean_abs_rgb": 7.072764,
+          "max_channel": 221
+        },
+        "09-reset": {
+          "changed_pixels": 921447,
+          "mean_abs_rgb": 11.3461411,
+          "max_channel": 223
+        }
+      }
+    },
+    "dusk": {
+      "hero": true,
+      "reset_exact": false,
+      "exposure": {
+        "06": {
+          "p01": 0.0,
+          "median": 22.06,
+          "p99": 201.4,
+          "dark_pct": 48.2803,
+          "clipped_pixels": 914,
+          "white_pixels": 30
+        },
+        "07": {
+          "p01": 2.57,
+          "median": 30.38,
+          "p99": 201.4,
+          "dark_pct": 36.9353,
+          "clipped_pixels": 907,
+          "white_pixels": 30
+        },
+        "08": {
+          "p01": 2.71,
+          "median": 29.74,
+          "p99": 201.4,
+          "dark_pct": 37.361,
+          "clipped_pixels": 867,
+          "white_pixels": 30
+        },
+        "09": {
+          "p01": 4.07,
+          "median": 29.66,
+          "p99": 200.75,
+          "dark_pct": 36.1968,
+          "clipped_pixels": 0,
+          "white_pixels": 0
+        },
+        "reset": {
+          "p01": 0.0,
+          "median": 22.06,
+          "p99": 201.4,
+          "dark_pct": 48.2801,
+          "clipped_pixels": 914,
+          "white_pixels": 30
+        }
+      },
+      "pairs": {
+        "06-07": {
+          "changed_pixels": 684968,
+          "mean_abs_rgb": 4.4391291,
+          "max_channel": 210
+        },
+        "06-08": {
+          "changed_pixels": 697501,
+          "mean_abs_rgb": 5.5952268,
+          "max_channel": 253
+        },
+        "06-09": {
+          "changed_pixels": 921288,
+          "mean_abs_rgb": 6.9743851,
+          "max_channel": 239
+        },
+        "06-reset": {
+          "changed_pixels": 585,
+          "mean_abs_rgb": 0.0007964,
+          "max_channel": 82
+        },
+        "07-08": {
+          "changed_pixels": 140794,
+          "mean_abs_rgb": 1.6956803,
+          "max_channel": 249
+        },
+        "07-09": {
+          "changed_pixels": 921063,
+          "mean_abs_rgb": 4.1030823,
+          "max_channel": 235
+        },
+        "07-reset": {
+          "changed_pixels": 685121,
+          "mean_abs_rgb": 4.4389135,
+          "max_channel": 210
+        },
+        "08-09": {
+          "changed_pixels": 921069,
+          "mean_abs_rgb": 2.6896134,
+          "max_channel": 34
+        },
+        "08-reset": {
+          "changed_pixels": 697391,
+          "mean_abs_rgb": 5.5944708,
+          "max_channel": 253
+        },
+        "09-reset": {
+          "changed_pixels": 921288,
+          "mean_abs_rgb": 6.9736147,
+          "max_channel": 239
+        }
+      }
+    },
+    "day": {
+      "hero": true,
+      "reset_exact": false,
+      "exposure": {
+        "06": {
+          "p01": 0.0,
+          "median": 18.47,
+          "p99": 220.75,
+          "dark_pct": 52.0604,
+          "clipped_pixels": 121,
+          "white_pixels": 45
+        },
+        "07": {
+          "p01": 2.0,
+          "median": 25.16,
+          "p99": 219.89,
+          "dark_pct": 44.9508,
+          "clipped_pixels": 120,
+          "white_pixels": 44
+        },
+        "08": {
+          "p01": 2.0,
+          "median": 24.7,
+          "p99": 222.16,
+          "dark_pct": 45.0666,
+          "clipped_pixels": 117,
+          "white_pixels": 44
+        },
+        "09": {
+          "p01": 3.14,
+          "median": 25.54,
+          "p99": 221.18,
+          "dark_pct": 44.0999,
+          "clipped_pixels": 0,
+          "white_pixels": 0
+        },
+        "reset": {
+          "p01": 0.0,
+          "median": 18.47,
+          "p99": 220.75,
+          "dark_pct": 52.0604,
+          "clipped_pixels": 121,
+          "white_pixels": 45
+        }
+      },
+      "pairs": {
+        "06-07": {
+          "changed_pixels": 693606,
+          "mean_abs_rgb": 4.3782964,
+          "max_channel": 196
+        },
+        "06-08": {
+          "changed_pixels": 706979,
+          "mean_abs_rgb": 7.2841779,
+          "max_channel": 233
+        },
+        "06-09": {
+          "changed_pixels": 921485,
+          "mean_abs_rgb": 8.4315419,
+          "max_channel": 231
+        },
+        "06-reset": {
+          "changed_pixels": 89,
+          "mean_abs_rgb": 9.58e-05,
+          "max_channel": 7
+        },
+        "07-08": {
+          "changed_pixels": 149666,
+          "mean_abs_rgb": 3.4160768,
+          "max_channel": 233
+        },
+        "07-09": {
+          "changed_pixels": 921493,
+          "mean_abs_rgb": 5.4486578,
+          "max_channel": 231
+        },
+        "07-reset": {
+          "changed_pixels": 693606,
+          "mean_abs_rgb": 4.3782577,
+          "max_channel": 196
+        },
+        "08-09": {
+          "changed_pixels": 921575,
+          "mean_abs_rgb": 2.336169,
+          "max_channel": 38
+        },
+        "08-reset": {
+          "changed_pixels": 706979,
+          "mean_abs_rgb": 7.2841262,
+          "max_channel": 233
+        },
+        "09-reset": {
+          "changed_pixels": 921485,
+          "mean_abs_rgb": 8.4314475,
+          "max_channel": 231
+        }
+      }
+    }
+  },
+  "clips": [
+    "06.mp4",
+    "09.mp4"
+  ],
+  "method": "Full RGB, 8-bit. Display luma uses 0.2126 R + 0.7152 G + 0.0722 B. Dark is below 20.4. Clipped counts any channel at 255. White requires all three. Mean differences use absolute RGB channel deltas. Reset compares 06 with reset."
+}
