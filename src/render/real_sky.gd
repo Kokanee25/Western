@@ -433,13 +433,14 @@ static func twilight_sun(sun_dir: Vector3, stretch: float) -> Vector3:
 
 
 ## The blue hour (#2163; the sky shader's `twilight_blue`, which this copies for the fog, the clouds and the far
-## land): with the sky's sun under the horizon, the sun's scattered light `rad` toward `d` goes `blue` of the way
-## (all of it from the sky's sun a degree down, the true one 3) to TWILIGHT_COLOUR at its own brightness, but for the afterglow,
-## low on the sun's side. Single scattering leaves the twilight sky rose, then maroon.
+## land): with the sky's sun under the horizon, the sun's scattered light `rad` toward `d` goes toward
+## TWILIGHT_COLOUR at its own brightness, but for the afterglow, low on the sun's side: `blue` of the way from the
+## sky's sun a degree down (the true one 3), all of it from 2.5 down (the true one 8). Single scattering leaves the
+## twilight sky rose, then maroon.
 static func twilight_tint(rad: Vector3, d: Vector3, sun_dir: Vector3, blue: float) -> Vector3:
 	if blue <= 0.0 or sun_dir.y >= 0.0:
 		return rad
-	var tw := blue * (1.0 - smoothstep(-0.0175, 0.0, sun_dir.y))
+	var tw := (1.0 - smoothstep(-0.0175, 0.0, sun_dir.y)) * lerpf(1.0, blue, smoothstep(-0.045, -0.0175, sun_dir.y))
 	var side := (Vector2(d.x, d.z) + Vector2(1e-6, 1e-6)).normalized().dot((Vector2(sun_dir.x, sun_dir.z) + Vector2(1e-6, 1e-6)).normalized())
 	var glow := smoothstep(0.2, 0.9, side) * (1.0 - smoothstep(0.02, 0.4, d.y))
 	return rad.lerp(TWILIGHT_COLOUR * SkyModel.luminance(rad), tw * (1.0 - glow))

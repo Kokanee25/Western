@@ -39,7 +39,8 @@ uniform float gain = 24.0;
 // The night sky's own faint glow (airglow and starlight between the stars), linear.
 uniform vec3 night_glow : source_color = vec3(0.0, 0.0, 0.0);
 // The blue hour (#2163; RealSky.twilight_tint is the CPU's copy): with the sky's sun under the horizon, the
-// sun's scattered light away from the afterglow goes this far toward `twilight_colour` at its own brightness.
+// sun's scattered light away from the afterglow goes this far toward `twilight_colour` at its own brightness
+// (and all the way as the dusk deepens).
 // Single scattering leaves the twilight sky rose, then maroon (ozone takes the green of the long paths); the
 // sky seen is a soft grey-blue, from the light scattered again in the air the Earth already shades.
 uniform float twilight_blue = 0.0;
@@ -135,7 +136,8 @@ vec3 scatter(vec3 d, float cam_h, int n) {
 		sum_m += tv * dt * lm * (sr * pr_m + vec3(sm * pm_m) + ms);
 	}
 	if (twilight_blue > 0.0 && sky_sun.y < 0.0) {
-		float tw = twilight_blue * (1.0 - smoothstep(-0.0175, 0.0, sky_sun.y));
+		// (the dial's share from the sky's sun a degree down, all of it from 2.5 down: the dusk's last rose goes)
+		float tw = (1.0 - smoothstep(-0.0175, 0.0, sky_sun.y)) * mix(1.0, twilight_blue, smoothstep(-0.045, -0.0175, sky_sun.y));
 		// (the afterglow keeps its gold: low, on the sun's side)
 		float side = dot(normalize(d.xz + vec2(1e-6)), normalize(sky_sun.xz + vec2(1e-6)));
 		float glow = smoothstep(0.2, 0.9, side) * (1.0 - smoothstep(0.02, 0.4, d.y));

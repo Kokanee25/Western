@@ -1,0 +1,4 @@
+{
+	"_doc": "#2163: the street as it stood before the twilight (config/looks/real_sky.json's `sky.twilight_*` dials off), for a before beside each shot.",
+	"before": {"sky.sky.twilight_stretch": 1.0, "sky.sky.twilight_eye": 1.0, "sky.sky.twilight_eye_dusk": 1.0, "sky.sky.twilight_blue": 0.0}
+}
