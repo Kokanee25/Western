@@ -400,7 +400,7 @@ func test_a_ball_into_a_resting_wall() -> void:
 
 
 const RECORD_FIELDS: Array[StringName] = [&"member_id", &"row", &"weight", &"extra_load", &"extra_points", &"supported_by",
-		&"support_at", &"grounded", &"upright", &"origin", &"compression", &"c_capacity", &"c_mode", &"bending", &"b_capacity",
+		&"support_rows", &"support_at", &"grounded", &"upright", &"origin", &"compression", &"c_capacity", &"c_mode", &"bending", &"b_capacity",
 		&"weak_given", &"weak_t", &"geo", &"masonry"]
 
 

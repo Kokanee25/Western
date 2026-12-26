@@ -269,7 +269,7 @@ func test_loads_from_above_read_back_as_they_went_in() -> void:
 		var newtons := 1234.56789012345 * (i + 1) + 1.0 / 3.0
 		a._deliver(r, &"t/beam", at, newtons)
 		put.append([who[i], at, newtons])
-	var list: PackedByteArray = a._received[&"t/beam"]
+	var list: PackedByteArray = a.received_by(&"t/beam")
 	check_eq(list.size(), who.size() * StructuralAnalysis._LOAD, "a load is %d bytes" % StructuralAnalysis._LOAD)
 	var same := true
 	for i in put.size():
@@ -287,7 +287,7 @@ func test_loads_from_above_read_back_as_they_went_in() -> void:
 	# A contributor's number is its row in the support graph, with no table of the analysis's own; one
 	# the graph doesn't hold gets a number past the rows, and one whose record has lost its row keeps its number.
 	var b := StructuralAnalysis.new()
-	b._rows = [&"t/post", &"t/joist_a", &"t/joist_b"] as Array[StringName]
+	b._rows = [&"t/post", &"t/joist_a", &"t/joist_b", &"t/beam"] as Array[StringName]
 	var in_graph := LoadRecord.new()
 	in_graph.member_id = &"t/joist_b"
 	in_graph.row = 2
@@ -295,12 +295,12 @@ func test_loads_from_above_read_back_as_they_went_in() -> void:
 	a_cut_end.member_id = &"t/joist_a#1"
 	b._deliver(in_graph, &"t/beam", Vector3.ONE, 10.0)
 	b._deliver(a_cut_end, &"t/beam", Vector3.ONE, 20.0)
-	var both: PackedByteArray = b._received[&"t/beam"]
+	var both: PackedByteArray = b.received_by(&"t/beam")
 	check_eq(both.decode_s32(0), 2, "a member in the graph is numbered by its row")
-	check_eq(b._number.size(), 1, "and only the one the graph doesn't hold is in the analysis's own table")
-	check_eq(both.decode_s32(StructuralAnalysis._LOAD), 3, "which gets the next number past the rows")
-	check_eq(b._ids[3 - b._rows.size()], &"t/joist_a#1", "its id read back from it")
-	check_eq(b._number_of(a_cut_end, false), 3, "the same number the next time")
+	check(b._number.has(&"t/joist_a#1") and not b._number.has(&"t/joist_b"), "and of the two only the one the graph doesn't hold is in the analysis's own table")
+	check_eq(both.decode_s32(StructuralAnalysis._LOAD), 4, "which gets the next number past the rows")
+	check_eq(b._ids[4 - b._rows.size()], &"t/joist_a#1", "its id read back from it")
+	check_eq(b._number_of(a_cut_end, false), 4, "the same number the next time")
 	in_graph.row = -1  # (links of its own since: its record has no row)
 	check_eq(b._number_of(in_graph, false), 2, "one whose record has lost its row keeps the number it had")
 	in_graph.row = 0  # (a row that isn't its own, were the graph another: looked up by its id)
@@ -308,3 +308,26 @@ func test_loads_from_above_read_back_as_they_went_in() -> void:
 	var nobody := LoadRecord.new()
 	nobody.member_id = &"t/never"
 	check_eq(b._number_of(nobody, false), -1, "one that has handed nothing down has no number")
+
+
+## What a support was handed is found by its row, which the contributor's record carries (the worker reads no
+## member): a row that isn't the support's own (it has links of its own since) isn't believed, and a
+## support the graph doesn't hold (a cut's new end) has its own place past the rows.
+func test_a_supports_loads_are_found_by_its_row() -> void:
+	var a := StructuralAnalysis.new()
+	a._rows = [&"t/post_a", &"t/post_b", &"t/joist"] as Array[StringName]
+	var r := LoadRecord.new()
+	r.member_id = &"t/joist"
+	r.row = 2
+	r.supported_by = [&"t/post_a", &"t/post_b", &"t/post_c#1"] as Array[StringName]
+	r.support_rows = PackedInt32Array([0, 0, -1])
+	for k in 3:
+		a._deliver(r, r.supported_by[k], Vector3.ONE * k, 10.0 + k)
+	for k in 3:
+		var got := a.received_by(r.supported_by[k])
+		check_eq(got.size(), StructuralAnalysis._LOAD, "%s was handed one load" % r.supported_by[k])
+		check(got.size() > 0 and got.decode_double(16) == 10.0 + k, "and it's its own")
+	check(a._received[1] != null and a._received[3] != null and a._received[2] == null,
+			"post_b's under its own row whatever the record said, the cut's end past the rows, nothing on the joist")
+	a._let_go_of_received(1)
+	check_eq(a.received_by(&"t/post_b").size(), 0, "one that's gone keeps none")
