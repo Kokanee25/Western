@@ -234,9 +234,10 @@ func test_what_the_analysis_keeps_gives_the_same_answer() -> void:
 	var answer := func() -> String:
 		var a := StructuralAnalysis.new(store.tuning).analyse(store)
 		var out := str(a.falling) + var_to_str(a.ground_load)
-		for id: StringName in a.load:
-			out += "%s %s %s %s %s|" % [id, var_to_str(a.load[id]), var_to_str(a.utilisation.get(id, -1.0)),
-					a.mode.get(id, &""), var_to_str(a.critical_t.get(id, 0.0))]
+		var loads: Dictionary = a.load
+		for id: StringName in loads:
+			out += "%s %s %s %s %s|" % [id, var_to_str(loads[id]), var_to_str(a.utilisation_of(id, -1.0)),
+					a.mode_of(id), var_to_str(a.critical_t_of(id))]
 		return out
 	for round_ in 3:
 		var kept: String = answer.call()  # second time round, from what it kept

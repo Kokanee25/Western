@@ -76,8 +76,9 @@ extends Resource
 ## piece; 4,346 to 4,359 after its second, of which Godot's own count is 3,643; 4,222 to 4,249 with the kit
 ## props' meshes shared, own count 3,656; 4,173 to 4,181 with their members' meshes and dress layers shared
 ## too, own count 3,585; 4,081 to 4,099 over six runs, at `valley_peak_mb`, with the analysis's kept loads
-## and the rows' board values packed, own count 3,508), the step to `valley_peak_mb`.
-@export var town_peak_held_mb := 4150.0
+## and the rows' board values packed, own count 3,508; 4,061 to 4,071 with what the analysis found kept
+## packed by graph row, own count 3,497), the step to `valley_peak_mb`.
+@export var town_peak_held_mb := 4120.0
 ## This workspace's core against Sean's (2.1 / 3.25 GHz): the bench scales its wall-clock numbers
 ## by this before comparing them with the budgets.
 @export var clock_scale := 0.65

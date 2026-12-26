@@ -146,12 +146,13 @@ static func stands(b: Structure, crowd := 1915.0, balcony := 2873.0) -> Dictiona
 
 
 static func _worst(a: StructuralAnalysis, n: int) -> Array:
-	var ids: Array = a.utilisation.keys()
-	ids.sort_custom(func(x: StringName, y: StringName) -> bool: return a.utilisation[x] > a.utilisation[y])
+	var u: Dictionary = a.utilisation  # (made once: the analysis keeps it packed)
+	var ids: Array = u.keys()
+	ids.sort_custom(func(x: StringName, y: StringName) -> bool: return u[x] > u[y])
 	var out := []
 	for id: StringName in ids.slice(0, n):
 		out.append([String(id).get_slice("/", 1) + "/" + String(id).trim_prefix(String(id).get_slice("/", 0) + "/" + String(id).get_slice("/", 1) + "/"),
-				snappedf(a.utilisation[id], 0.01), String(a.mode[id])])
+				snappedf(u[id], 0.01), String(a.mode_of(id))])
 	return out
 
 

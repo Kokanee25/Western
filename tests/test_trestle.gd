@@ -39,11 +39,12 @@ func test_the_viaduct_is_built_and_stands() -> void:
 	var a := StructuralAnalysis.new(tr.tuning).analyse(tr)
 	var worst := ""
 	var u := 0.0
-	for id in a.utilisation:
-		if float(a.utilisation[id]) > u:
-			u = float(a.utilisation[id])
+	var us: Dictionary = a.utilisation
+	for id in us:
+		if float(us[id]) > u:
+			u = float(us[id])
 			worst = String(id)
-	print("  worst under its own weight: %s %.3f (%s)" % [worst, u, a.mode.get(StringName(worst), "")])
+	print("  worst under its own weight: %s %.3f (%s)" % [worst, u, a.mode_of(StringName(worst))])
 	check(a.overloaded().is_empty(), "nothing overloaded under its own weight")
 	var broke := tr.settle()
 	check(broke.is_empty(), "nothing breaks under its own weight (%d)" % broke.size())
@@ -92,12 +93,13 @@ func _worst(tr: Trestle, kinds: Array) -> Array:
 	var a := StructuralAnalysis.new(tr.tuning).analyse(tr)
 	var u := 0.0
 	var id := &""
-	for k in a.utilisation:
+	var us: Dictionary = a.utilisation
+	for k in us:
 		var m := tr.get_member(k)
-		if m and (kinds.is_empty() or m.kind in kinds) and float(a.utilisation[k]) > u:
-			u = float(a.utilisation[k])
+		if m and (kinds.is_empty() or m.kind in kinds) and float(us[k]) > u:
+			u = float(us[k])
 			id = k
-	return [u, id, a.mode.get(id, &"")]
+	return [u, id, a.mode_of(id)]
 
 
 ## On a sound deck the engine and its tender can't break anything, wherever they stand: the full
