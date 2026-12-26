@@ -1,5 +1,7 @@
 # The New Occidental · Realism 03–06
 
+**[Service counter · Realism 05](SERVICE-05.md)** · Open `build/service05.html` locally to compare polished brass, worn brass, reflected light and extinction. The four-second camera move approaches the near lamp. Full-room and character movement checks remain open.
+
 **[Lamp revision · Realism 05 reopened](LAMPS-05.md)** · Compare the polished and worn finishes at `build/counter05/index.html` locally. The wall, hanging and counter lamp tests are in `build/lamps05-pressed/index.html`. The older run below still shows the original lamps. The 03–06 block remains open.
 
 **[Realism 06 · Waiting for Sean](REALISM-03-06.md)** · [Ten matched cameras](REALISM-03-06.md#matched-valley-views) · [All 60 Godot stills](https://github.com/Kokanee25/Western/tree/fbe00bae60955e57aea055a65525632111bd1316/saloon-realism-01-t1/realism36) · [Checks and limits](REALISM-03-06.md#checks-and-limits)
