@@ -633,6 +633,20 @@
   deputy" to "the new man" in every line; a line about the badge itself still needs its own fact. `TownNews.beaten`: a blow on a
   man `after_quit_s` after he backed off or went down (`TryBrawl.had_quit`), or a boot at a man who's down. Tests
   `test_badge.gd`, `test_badge_valley.gd`.
+  **The deputy's job** (#2259, `TownDeputy` `src/people/town_deputy.gd`, `vf.badge.job`; `config/deputy.json`, its `_doc` the
+  wage's sources; script scene `deputy`; `test_town_deputy.gd`, `test_town_deputy_valley.gd`): what the badge brings while it's worn.
+  The doctor says all of it on TownBadge's errand (`cur.kind` `job`, or after a word about the badge): `lines()` is what he has to
+  say now, each `[id, text, what it settles]`; `said(l)` makes it so as it's said, so what's cut short is said next time. **The
+  wage**: `month_c`/`days` a day served since `paid_to`, `arrest_c` a man in `arrests` (`booked` by TownLaw and TownDrunk; `freed`
+  soon after, no fee), on a payday or the first he can get to you after; squared up as the badge goes (`pay_off`). **The round**:
+  asked for between `ask_hours` (`asked_from`), then every night in `hours`; `nights[day]` {tried, find, answered, round, left}; E at one of its
+  `doors` is `try_door` (PlayerDoors and PlayerKnock ask it before they bang). The night's `find`, drawn with the evening: a `door`
+  put open out of your sight (pull it to) or a `lamp` (BookLights by `lamps()`); a door left open is news its owner tells the
+  doctor (`door_left`; `_told`, so it may reach him wrong). **The morning** (once a day, `word_day`): `_round_word` (heard of it:
+  says so; else he asks, TownBadge's phase `ask`, a nod or a shake: `answer`; a yes a door he's heard of gives the lie to is
+  badge.json's charge `lied`; the door counts whoever's name he had with it), `_remarks` (one against, one for: his news, `remarks`, and the jail's book), `_cells` (kept[k].word:
+  hold, or go: home at noon). Speech's need `deputy`. Saved under the badge's. Traps: a town day turns at five, so two in the
+  morning is still that night; `news.law` with no man and no Harlan gives the record to `whom` alone.
   **What the house owes you** (#2230): `fists_down` (a man out cold too) goes through `_owe`: answered at once if the
   barkeep sees it, else kept (`_owes`, this day only, not saved) and answered as soon as he's back and sees you there
   (`_look_owed`; past `late_s` by the row's `late` answer). He doesn't run for the doctor first (`answers_first`, asked by

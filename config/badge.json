@@ -7,7 +7,8 @@
     "beaten": {"_doc": "a townsman hit or kicked after the fight had gone out of him (TownNews.beaten)", "times": 1},
     "let_go": {"_doc": "a man the town holds shot somebody, arrested and let go (TownLaw let_go, grave)", "times": 1},
     "drunk": {"_doc": "drunk with the badge on", "times": 2},
-    "cheated": {"_doc": "caught cheating at cards", "times": 2}
+    "cheated": {"_doc": "caught cheating at cards", "times": 2},
+    "lied": {"_doc": "told him the round was walked when a door stood open all night (#2259, TownDeputy)", "times": 2}
   },
   "_come": "He comes for you: between `hours`, you within `near_m` of him or of the door he'd come out of for `after_s`, no scene on; out he goes and up to you, at `walk_mps`, stopping `stop_m` off; the talk begins once he's that near and has you in sight. Not got to you in `come_s`, or something's in the way, he goes back to his day and tries again after `again_s`. Walk off past `leave_m` in the middle and it isn't said: he'll come again.",
   "hours": [7.0, 22.0],

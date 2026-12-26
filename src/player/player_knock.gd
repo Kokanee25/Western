@@ -90,7 +90,13 @@ func _physics_process(delta: float) -> void:
 	_look_t = LOOK_EVERY
 	var d := door_here()
 	var place: StringName = d.get("place", &"")
-	if place != _told_for:
+	var folk := get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk
+	var job: TownDeputy = folk.badge.job if folk != null and folk.badge != null else null
+	var todo := job.hint_at(place) if job != null else ""
+	if todo != "" and player.wounds and not _door_hand():
+		player.wounds.hint(todo, 0.5)
+		_told_for = place  # (and once it's tried, no word of banging on it this approach)
+	elif place != _told_for:
 		_told_for = place
 		# Once an approach (#1095: it came back each time you stepped in and out of reach).
 		var now := _clock
@@ -100,6 +106,9 @@ func _physics_process(delta: float) -> void:
 			_said_at[place] = now
 	if pressed and not _man_over() and not _door_hand() and not _talk_first():
 		var any := d if not d.is_empty() else door_here(true)
+		var on_round: StringName = any.get("place", &"") if not any.is_empty() else (job.plain_door(player) if job != null else &"")
+		if job != null and on_round != &"" and job.try_door(on_round, player):
+			return  # (the deputy's round, #2259: tried, not banged on)
 		if not any.is_empty():
 			bang(any)
 

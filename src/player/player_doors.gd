@@ -10,7 +10,8 @@ extends Node
 var player: Player
 ## The leaf under the crosshair (looked for a few times a second, and on E).
 var aimed: DoorLeaf
-## The last E's outcome: &"open", &"shut", &"locked", &"barred", &"unlocked" (the tests read it).
+## The last E's outcome: &"open", &"shut", &"locked", &"barred", &"unlocked", &"tried" (the deputy's round)
+## (the tests read it).
 var last := &""
 var _look_t := 0.0
 const LOOK_EVERY := 0.2
@@ -83,7 +84,8 @@ func _physics_process(delta: float) -> void:
 	# Up while you look at it (#1985: the store's glass door "has no prompt": told once, 1.2 s, and
 	# never again while you stood at it); the hint's own line says it once a showing (#1975).
 	if aimed != null and player.wounds and not _other_e():
-		player.wounds.hint("E: %s the door" % ("open" if ds.ajar(aimed) else "shut"), 1.2)
+		var todo := "" if not aimed.is_shut() or _job() == null else _job().hint_at(aimed.place)
+		player.wounds.hint(todo if todo != "" else "E: %s the door" % ("open" if ds.ajar(aimed) else "shut"), 1.2)
 	if pressed and aimed != null and not _other_e():
 		use(aimed)
 
@@ -104,6 +106,9 @@ func use(d: DoorLeaf) -> StringName:
 	var side := d.side_of(player.global_position)
 	var key := ds.may_unlock(d, player)
 	if d.refuses(side, key):
+		if _job() != null and _job().try_door(d.place, player):
+			last = &"tried"  # (the deputy's round, #2259: tried, not banged on)
+			return last
 		last = &"barred" if d.lock == &"barred" else &"locked"
 		_say("Barred." if last == &"barred" else "Locked.")
 		_bang(d)
@@ -114,6 +119,12 @@ func use(d: DoorLeaf) -> StringName:
 	if last == &"unlocked":
 		_say("You unlock it.")
 	return last
+
+
+## The deputy's job in the valley's town (#2259), null elsewhere.
+func _job() -> TownDeputy:
+	var folk := get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk
+	return folk.badge.job if folk != null and folk.badge != null else null
 
 
 func _say(text: String) -> void:

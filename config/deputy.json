@@ -1,0 +1,42 @@
+{
+  "_doc": "The deputy's job (#2259; TownDeputy, src/people/town_deputy.gd; docs/briefs/free-roam-depth.md step 4). The doctor, acting sheriff, says all of it to your face (TownBadge's errand: config/badge.json's hours, distances and pace). PROPOSED: the numbers and the lines (config/town_script.json, scene `deputy`) but for the wage's two figures.",
+  "look_s": 1.0,
+  "wage": {
+    "_doc": "What the county pays you. `month_c`: 75 dollars a month, Dodge City's assistant marshal's under 'the old ordinance' (till July 1883): the Ford County Globe, 17 July 1883, in Nyle H. Miller and Joseph W. Snell, 'Some Notes on Kansas Cowtown Police Officers and Gun Fighters', Kansas Historical Quarterly vol. 26 no. 1 (Spring 1960), p. 25. `arrest_c`: two dollars an arrest: the Ford County Globe, 15 April 1879 ('When an officer makes an arrest he is allowed a fee of $2'), the same, vol. 26 no. 3 (Autumn 1960), p. 326; Caldwell's ordinance of 14 August 1879 gives its marshal the same (p. 333). Both read at archive.org (kansashistorical26kansrich). Those towns paid by the month; Salt Creek pays on its paydays (Calendar.is_payday), a day's wage being a `days`th of the month: PROPOSED, as are the rest. The first payday after `first_days` days' service; later the doctor's a day or more late and says so. One fee a man a day, at most `most_a_day`; none for a man you let go yourself within `let_go_h`.",
+    "month_c": 7500,
+    "days": 30,
+    "arrest_c": 200,
+    "most_a_day": 3,
+    "first_days": 3,
+    "let_go_h": 4.0,
+    "hours": [7.0, 21.0]
+  },
+  "round": {
+    "_doc": "The night round: asked for once between `ask_hours` (again the evening after one you didn't walk, or didn't answer for), and every night after while the badge is on. In `hours` E at each of `doors` (building id: what it's called, on the screen and in a line) tries it; `enough` of them is a round walked. `finds`: the odds of what a night has in it, planned with the evening and kept in the save (the `first` night's is given): a door standing open (`deg`; pull it to), a lamp left burning in a shut house (try its door); only at `find_at`, places with somebody living in who'd know of it in the morning. Never set up within `unseen_m` of you or in your sight.",
+    "ask_hours": [17.0, 20.5],
+    "hours": [22.0, 4.75],
+    "doors": {"general_store": "the store", "bank": "the bank", "undertaker": "the undertaker's"},
+    "enough": 2,
+    "find_at": ["general_store", "undertaker"],
+    "first": "door",
+    "finds": {"door": 0.45, "lamp": 0.3},
+    "deg": 70.0,
+    "unseen_m": 14.0,
+    "by_m": 5.0,
+    "tell_m": 45.0,
+    "bank_m": 2.4
+  },
+  "morning": {
+    "_doc": "The morning's word, between `hours`, from the day after you were sworn: the round (what he's heard of it, else he asks: a nod or a shake, `answer_s` to give it), one thing against you and one for you that he's heard of or has in the jail's book, and his word on up to `cells` of the men still held. `go_h`: when a man held for nothing goes home.",
+    "hours": [7.0, 12.0],
+    "answer_s": 10.0,
+    "cells": 2,
+    "go_h": 12.0
+  },
+  "keys": {
+    "asks": "Nod: you walked it. Shake your head: you didn't.",
+    "round": "The round, after ten: E at the doors of {doors}.",
+    "try": "E: try the door",
+    "shut": "E: pull the door to"
+  }
+}
