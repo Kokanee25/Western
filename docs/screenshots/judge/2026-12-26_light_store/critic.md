@@ -41,7 +41,8 @@ the wall head upstairs, a white hot spot on a shelf "with no fixture" (new rende
   planks); and where the floor has no cellar under it the joists and the boards' sides were in neither fill
   (the white dashes). The two now meet in the middle of the boards, each full 5 mm from its face and
   overlapping by as much, and the cellar's fill covers the whole underfloor (`SpecBuilding`,
-  `tests/test_building_store.gd`). The undertaker's takes the same.
+  `tests/test_building_store.gd`). The undertaker's showroom had the same pale boards (its golden view shows
+  them, `goldens.jpg`): gone there too.
 - **The back door.** A plank door hung to open outward lies shut with its planks' inside face 2 mm inside
   the wall line, where the house's fill had not begun: it took the sky's light. The fill is full from the
   wall lines in now (with a cellar fill; the other buildings still fade it in over 5 cm).
@@ -96,10 +97,39 @@ Three changes answer the second round's notes on views 08 and 09; no critic has 
 The night frames in `before_after.jpg` are these last ones (08 to 12); the day frames are round 2's but for
 02 and 03, shot again with the lamps where they now hang.
 
+## The night rule and the moon (found after round 2; `night_full_moon.jpg`)
+
+Both critics failed the night for one thing, as in the three buildings before: "no night light through any
+window". Every night frame they have judged was shot on the game's first night. The sky is the real 1882 one
+by the date (#1832): on day 1, Saturday 24 June, the moon is a day past first quarter, low in the west, gives
+a sixth of a full moon's light by the game's own phase law, and has set by half past midnight; the store's
+west wall has no window. The golden views are different: they keep a fixed full moon
+(`tools/screenshots.gd`), which is why `inside_store_night` has a strong cool edge on the entry post that
+the rig's frame of the same view has only faintly.
+
+The rig takes `--day=N` now. The store's five night views on day 7 (30 June, the full moon, up at seven),
+with nothing else changed, beside the first night's:
+
+| view | first night | full moon | pixels cooler than neutral (of 518,400) |
+|---|---|---|---|
+| shop, west half, 22:00 | 10.5%, 32% near black | 12.7%, 28% | 2,515 to 38,098 |
+| shop, east half, 22:00 | 6.9%, 59% | 7.5%, 53% | 906 to 50,058 |
+| shop from its back, 22:00 | 10.2%, 39% | 11.4%, 35% | 2 to 3,680 |
+| sitting room, 20:00 | 8.6%, 46% | 10.4%, 41% | 0 to 188 |
+| loft, 21:00 | 3.3%, 95% | 3.8%, 75% | 0 to 75,664 |
+
+Under the full moon the loft has a cool patch of moonlight across its floor from a window, the sitting room
+a shaft through its window, the shop's entry posts a blue-white face, and the street through the show
+windows is moonlit: the bible's "cool moonlight is the accent (window shafts, a cool patch on the floor)".
+So the look's night is not missing its light; the first night has little moon to give. Not judged blind (the
+store's two rounds are used). What follows is Sean's (#2250): whether a night with little moon should be
+given more of the sky's own light at the windows, and whether the full moon's light on the entry posts, as
+bright as the lamplit wall behind them, is too much.
+
 ## Left, and whose it is
 
-- **The night's light through the windows** (both rounds, and the three buildings before): the look's own
-  strength (#1801), Sean's to pick (#2250).
+- **The night's light through the windows** (both rounds, and the three buildings before): on a night with
+  little moon, the look's own strength (#1801), Sean's to pick (#2250); under a full moon it is there (above).
 - **The cellar**: dark as its plan says, or lit to read as it was: Sean's eye (#2250).
 - **The loft**: flat by day and one lamp's halo at night. The house has one fill (RoomLight's zones are a
   probe each), so a bare room upstairs can't be set under the shop; a fill a storey is the next step in
