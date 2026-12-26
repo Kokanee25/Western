@@ -115,9 +115,7 @@
   reaches: the broken member's `touching`, everything they hand load down through
   (`supported_by`), what lost its last support (`falling`, up through `StructureMember.dependents`)
   and its neighbours; the rest keep last time's loads (`_received`, by contributor: 24 bytes a load,
-  packed, the contributor numbered by its row in the support graph, `LoadRecord.row`; an array by the
-  support's own number, which the contributor's record carries, `LoadRecord.support_rows`; ask by id,
-  `received_by(id)`, #2209). **What it
+  packed, the contributor numbered by its row in the support graph, `LoadRecord.row`, #2209). **What it
   found is kept packed by that number too** (#2209: `_load`, `_util`, `_crit` 8 bytes each and `_mode` a
   byte a member, NaN or 0 for none; as four dictionaries by id they were 83 bytes a load and 64 each of
   the rest): ask by id, `load_of(id)`, `utilisation_of`, `mode_of`, `critical_t_of`; `load`,

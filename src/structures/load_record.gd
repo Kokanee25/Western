@@ -17,9 +17,6 @@ var weight := 0.0
 var extra_load := 0.0
 var extra_points := PackedVector2Array()
 var supported_by: Array[StringName] = []
-## The rows of `supported_by` in the support graph, in their order (-1 for one with links of its own,
-## or none): what StructuralAnalysis finds a support's loads by with no member read (#2209).
-var support_rows := PackedInt32Array()
 ## Where it bears on each of `supported_by` (structure space), in their order.
 var support_at := PackedVector3Array()
 var grounded := false
@@ -58,7 +55,6 @@ func take(m: StructureMember, tuning: TimberTuning, structure: Structure) -> voi
 	extra_load = m.extra_load
 	extra_points = m.extra_points.duplicate()
 	supported_by = m.rests_on().duplicate()
-	support_rows = _rows_of_supports(row, supported_by, structure)
 	support_at = m.bearing_points()
 	grounded = m.grounded
 	upright = m.is_upright()
@@ -99,7 +95,6 @@ func take_row(rows: MemberRows, r: int, tuning: TimberTuning, structure: Structu
 	extra_load = rows.extra_load_of(r)
 	extra_points = rows.extra_points_of(r).duplicate()
 	supported_by = rows.rests_on(r, g).duplicate()
-	support_rows = _rows_of_supports(row, supported_by, structure)
 	support_at = rows.bearing_points(r, g)
 	grounded = rows.grounded(r)
 	var ai := StructureMember.axis_index_of(size)
@@ -113,19 +108,6 @@ func take_row(rows: MemberRows, r: int, tuning: TimberTuning, structure: Structu
 		_strengths(kind, wood, StructureMember.cross_section_of(t.basis, size, 0.0), 1.0, size[ai], tuning)
 	masonry = false
 	geo = StructuralAnalysis.geometry_of_row(rows, r, structure).duplicate() if not upright else {}
-
-
-# The rows of what a member rests on: straight from the graph for one that reads its links there
-# (`from` its row), else each support's own, asked of its node or its resting row.
-static func _rows_of_supports(from: int, ids: Array[StringName], structure: Structure) -> PackedInt32Array:
-	var g := structure.support_graph
-	if from >= 0 and g != null:
-		return g.rest.slice(g.rest_at[from], g.rest_at[from + 1])
-	var out := PackedInt32Array()
-	out.resize(ids.size())
-	for k in ids.size():
-		out[k] = structure.graph_row_of(ids[k])
-	return out
 
 
 # What it holds in compression and in bending: from its kind, wood, sound cross-section (`dims`), the

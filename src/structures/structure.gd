@@ -2723,16 +2723,6 @@ func record_of(id: StringName) -> LoadRecord:
 	return r
 
 
-## A member's row in the support graph by its id, as its node or its resting row says; -1 for one with
-## links of its own or none, or that's gone.
-func graph_row_of(id: StringName) -> int:
-	var m: StructureMember = members.get(id)
-	if m != null:
-		return m._links if m._links is int else -1
-	var row := sleep.rows.resting(id) if sleep != null and sleep.rows != null else -1
-	return sleep.rows.link_of(row) if row >= 0 else -1
-
-
 ## Whether a resting row says all its record needs (a masonry structure's reads its wall by the member).
 func _records_from_rows() -> bool:
 	return true

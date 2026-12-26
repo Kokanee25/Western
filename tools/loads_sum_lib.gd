@@ -7,7 +7,7 @@ const SpecBuilding := preload("res://src/structures/spec_building.gd")
 ## The kinds a member of each is broken in turn (the middle one by id of those at rest as rows).
 const BREAK_KINDS: Array[StringName] = [&"board", &"stud", &"floor_board", &"joist", &"roof_board", &"rafter", &"post", &"plate", &"beam"]
 const RECORD_FIELDS: Array[StringName] = [&"member_id", &"row", &"weight", &"extra_load", &"extra_points", &"supported_by",
-		&"support_rows", &"support_at", &"grounded", &"upright", &"origin", &"compression", &"c_capacity", &"c_mode", &"bending", &"b_capacity",
+		&"support_at", &"grounded", &"upright", &"origin", &"compression", &"c_capacity", &"c_mode", &"bending", &"b_capacity",
 		&"weak_given", &"weak_t", &"geo", &"masonry"]
 
 

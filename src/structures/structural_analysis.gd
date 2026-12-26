@@ -62,14 +62,13 @@ var mode: Dictionary:
 var falling: Array[StringName] = []
 ## Total load delivered to the ground (N): should equal the structure's weight.
 var ground_load := 0.0
-## What each member was handed from above last time, by the support's number (`_number_of`; null for one
-## handed nothing: #2209, as a dictionary by id it was 114 bytes a support), a contributor's loads
+## What each member was handed from above last time, support id -> its loads, a contributor's
 ## together: kept between runs for the members `begin_update` doesn't work out again. Packed, 24
 ## bytes a load (`_LOAD`): the contributor's number (`_number_of`, int32), where in structure space
 ## (three float32, as a Vector3 holds them) and N (float64), so what's read back is what was put in.
 ## (#2209: as [id, where, N, ...] in an Array it was 72 bytes a load and four fifths of what a
 ## building's analysis keeps: the hotel's 160,000 loads 13.7 MB of its 15.4.)
-var _received: Array = []
+var _received := {}
 const _LOAD := 24
 ## A contributor's number in `_received` is its row in the structure's support graph as this analysis
 ## began (`_rows`, row -> id: the graph's own list, not a copy), so nearly none needs a table (id -> int
@@ -187,7 +186,7 @@ func begin(structure: Structure, extra_broken := {}) -> void:
 	for i in range(up.size() - 1, -1, -1):
 		if not _gone.has(up[i].member_id):
 			_sorted.append(up[i].member_id)
-	_received = []
+	_received.clear()
 	_rows = structure.support_graph.ids if structure.support_graph != null else ([] as Array[StringName])
 	_number = {}
 	_ids = []
@@ -320,13 +319,11 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 	# Those gone take their numbers (and what they handed down) with them; those to do again start
 	# clean, their loads from above kept but for what the set itself hands down, worked out afresh.
 	for id: StringName in newly_gone:
-		var n := _number_of_id(id)
-		_forget(n, _grounded(id, nodes, tab))
-		_let_go_of_received(n)
+		_forget(_number_of_id(id), _grounded(id, nodes, tab))
+		_received.erase(id)
 	for id: StringName in falling:
-		var n := _number_of_id(id)
-		_forget(n, _grounded(id, nodes, tab))
-		_let_go_of_received(n)
+		_forget(_number_of_id(id), _grounded(id, nodes, tab))
+		_received.erase(id)
 	# Top-down, as the whole is (a member's supports always come lower in the stack): the set's places
 	# sorted by their members' rungs (the same comparisons in the same order as the members themselves
 	# sorted, so two on one rung come out as they always did).
@@ -407,12 +404,6 @@ func _forget(n: int, on_ground: bool) -> void:
 	_mode[n] = 0
 
 
-# What was handed to number `n` from above, dropped (it's gone).
-func _let_go_of_received(n: int) -> void:
-	if n >= 0 and n < _received.size():
-		_received[n] = null
-
-
 ## Work out the next `count` members (top-down), their records copied first. True when they're
 ## all done. (Main thread; the worker's is `_advance`.)
 func advance(count: int) -> bool:
@@ -435,9 +426,7 @@ func _advance(count: int) -> bool:
 		if m == null:
 			continue  # freed
 		var loads: Array = []
-		var number := _number_of(m, true)
-		_room(number)
-		var from_above: Variant = _received[number]
+		var from_above: Variant = _received.get(m.member_id)
 		if from_above != null:
 			var fa: PackedByteArray = from_above
 			for k in range(0, fa.size(), _LOAD):
@@ -450,20 +439,20 @@ func _advance(count: int) -> bool:
 			total += ep.y
 		for li in range(1, loads.size(), 2):
 			total += float(loads[li])
+		var number := _number_of(m, true)
+		_room(number)
 		_load[number] = total
 		var supports: Array[StringName] = []
-		for k_on in m.supported_by.size():
-			var s := m.supported_by[k_on]
+		for s in m.supported_by:
 			if not gone.has(s):
 				supports.append(s)
 				# Last pass's loads from this member off the support, before this pass's go on.
 				if not fresh:
-					var under := _number_at(m.support_rows[k_on], s, true)
-					var onto: Variant = _received[under] if under < _received.size() else null
+					var onto: Variant = _received.get(s)
 					if onto != null:
 						var less := _take_back(onto, number)
 						if less.size() != (onto as PackedByteArray).size():
-							_received[under] = less
+							_received[s] = less
 		if m.masonry:
 			if m.grounded:
 				ground_load += total
@@ -521,10 +510,7 @@ func left() -> int:
 ## above (by contributor, so `begin_update` can take m's back).
 func _deliver(m: LoadRecord, s: StringName, at: Vector3, newtons: float) -> void:
 	var n := _number_of(m, true)
-	var k_on := m.supported_by.find(s)
-	var under := _number_at(m.support_rows[k_on] if k_on >= 0 else -1, s, true)
-	_room(under)
-	var got: Variant = _received[under]
+	var got: Variant = _received.get(s)
 	var onto: PackedByteArray = got if got != null else PackedByteArray()
 	var k := onto.size()
 	onto.resize(k + _LOAD)
@@ -533,36 +519,24 @@ func _deliver(m: LoadRecord, s: StringName, at: Vector3, newtons: float) -> void
 	onto.encode_float(k + 8, at.y)
 	onto.encode_float(k + 12, at.z)
 	onto.encode_double(k + 16, newtons)
-	_received[under] = onto
-
-
-## What member `id` was handed from above, `_LOAD` bytes a load (empty: nothing).
-func received_by(id: StringName) -> PackedByteArray:
-	var n := _number_of_id(id)
-	var got: Variant = _received[n] if n >= 0 and n < _received.size() else null
-	return got if got != null else PackedByteArray()
+	_received[s] = onto
 
 
 ## `m`'s number in `_received` (above): the same every time it's asked. -1 for one with none yet, when
 ## `make` is off (it has handed nothing down).
 func _number_of(m: LoadRecord, make: bool) -> int:
-	return _number_at(m.row, m.member_id, make)
-
-
-# The number of member `id`, whose record says it's row `row` in the graph (-1: none): that row where
-# it's its own, else looked up by its id.
-func _number_at(row: int, id: StringName, make: bool) -> int:
-	if row >= 0 and row < _rows.size() and _rows[row] == id:
+	var row := m.row
+	if row >= 0 and row < _rows.size() and _rows[row] == m.member_id:
 		return row
-	var n: int = _number.get(id, -1)
+	var n: int = _number.get(m.member_id, -1)
 	if n < 0:
-		n = _rows.find(id)
+		n = _rows.find(m.member_id)
 		if n < 0:
 			if not make:
 				return -1
 			n = _rows.size() + _ids.size()
-			_ids.append(id)
-		_number[id] = n
+			_ids.append(m.member_id)
+		_number[m.member_id] = n
 	return n
 
 
@@ -600,7 +574,6 @@ func _room(n: int) -> void:
 	_util.resize(n + 1)
 	_crit.resize(n + 1)
 	_mode.resize(n + 1)
-	_received.resize(n + 1)
 	if from == 0:
 		_load.fill(NAN)
 		_util.fill(NAN)
