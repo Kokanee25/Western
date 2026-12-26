@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The New Occidental · Realism 07–09</title>
+<style>
+:root {color-scheme:dark; --gold:#efc181; --dim:#baab97; --line:#493f36}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0 auto; max-width:1328px; padding:20px 2%; background:#151412; color:#f2e9dc; font:15px/1.45 system-ui,sans-serif}
+header,nav,footer,.controls,#transport {display:flex; gap:.55rem; align-items:center; flex-wrap:wrap}
+header,.controls,footer {justify-content:space-between}
+h1 {font:normal clamp(25px,3vw,38px)/1.16 Georgia,serif; margin:4px 0}
+small {color:var(--gold); font-size:11px; letter-spacing:.18em; text-transform:uppercase}
+button,select {padding:.5em .8em; background:#231f1b; border:1px solid var(--line); color:inherit; font:inherit; border-radius:5px; cursor:pointer}
+button:hover,select:hover {border-color:var(--gold)}
+button[aria-pressed=true] {background:var(--gold); color:#25190d}
+label,footer,aside {color:var(--dim)}
+select {margin-left:.3em; color:#f7e7d2}
+a {color:var(--gold); text-underline-offset:.18em}
+.controls {margin:16px 0 9px; border-top:1px solid var(--line); padding-top:14px}
+#stage {position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; background:black; --split:50%}
+img,video {position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none}
+.right {clip-path:inset(0 0 0 var(--split))}
+#divider {position:absolute; top:0; left:var(--split); height:100%; border-left:1px solid #fff4d6; box-shadow:0 0 3px #20160f}
+#divider::after {content:"‹  ›"; white-space:pre; position:absolute; top:50%; transform:translate(-50%,-50%); padding:5px 11px; background:#17130fda; color:white; border:1px solid #fff4d6; border-radius:20px}
+#split {position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize}
+#stage:focus-within {outline:2px solid var(--gold); outline-offset:2px}
+footer,#transport {padding:12px 0}
+#time {flex:1; min-width:120px; accent-color:var(--gold)}
+output {font-variant-numeric:tabular-nums}
+#numbers {border-top:1px solid var(--line); padding-top:9px}
+table {width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; text-align:right; font-size:14px}
+td,th {padding:.36em .45em}
+th {color:var(--dim); font-weight:400}
+td:first-child,th:first-child {text-align:left}
+.summary {display:flex; gap:8px 20px; flex-wrap:wrap; margin:8px 0; color:var(--gold)}
+.warn {color:#ffae8c}
+aside {font-size:13px; margin:.4rem 0}
+@media(max-width:680px) {
+ body {font-size:13px; padding:12px}
+ nav {gap:4px}
+ button,select {padding:.44em .5em}
+ .controls label {width:100%; display:flex; justify-content:space-between; align-items:center}
+ .controls nav {order:3}
+ #numbers {overflow-x:auto}
+ table {font-size:12px; min-width:435px}
+}
+</style>
+</head>
+<body>
+<header>
+<div><small>Salt Creek · Realism 07–09</small><h1>The New Occidental</h1></div>
+<nav id="views" aria-label="View"></nav>
+</header>
+<main>
+<div class="controls" id="passes">
+<label>Left <select id="first"></select></label>
+<nav aria-label="Pass controls">
+<button id="swap">Swap</button><button id="previous">Compare with previous</button>
+</nav>
+<label>Right <select id="second"></select></label>
+</div>
+<div id="transport" hidden>
+<a href="06.mp4">06 · Baseline</a>
+<button id="play">Play both</button>
+<input id="time" type="range" min="0" step="0.001" value="0" aria-label="Video time" disabled>
+<output id="clock">0.00 s</output>
+<a href="09.mp4">09 · Grade</a>
+</div>
+<div id="stage">
+<img id="left" alt="Left render">
+<img id="right" class="right" alt="Right render">
+<video muted playsinline preload="metadata" id="before" hidden></video>
+<video muted playsinline preload="metadata" class="right" id="after" hidden></video>
+<div id="divider"></div>
+<input id="split" aria-label="Reveal left render" type="range" min="0" max="1000" value="500">
+</div>
+<footer>
+<nav aria-label="Divider position">
+<button id="showLeft">Left only</button><button id="centre">Split</button><button id="showRight">Right only</button>
+</nav>
+<span id="hint">Drag the divider or use the arrow keys.</span>
+<a href="metrics.json">Measurements</a>
+</footer>
+<div id="numbers">
+<div class="summary"><span id="delta"></span><span id="reset"></span></div>
+<table>
+<thead><tr><th>Fixed view</th><th>Median</th><th>99th percentile</th><th>Dark</th><th>Clipped px</th><th>White px</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<aside>Display luma runs from 0 to 255. Dark pixels fall below 8%. Clipped pixels reach 255 on any channel. White pixels reach 255 on all three.</aside>
+</div>
+</main>
+<script>
+const data = __METRICS__;
+const $ = id => document.getElementById(id);
+const names = {bar:'Bar', portrait:'Portrait', dusk:'Dusk', day:'Daylight', motion:'Motion'};
+const labels = new Map([['06','06 · Baseline'], ['07','07 · Atmosphere'], ['08','08 · Character'],
+                        ['09','09 · Grade'], ['reset','Reset'], ['hero','Temporal preview']]);
+const [first, second] = [$('first'), $('second')];
+const [a, b] = [$('before'), $('after')];
+const time = $('time');
+let view, animation;
+function reveal(amount) {
+  $('split').value = amount;
+  $('stage').style.setProperty('--split', amount / 10 + '%');
+  $('divider').hidden = amount === 0 || amount === 1000;
+}
+$('split').oninput = e => reveal(+e.target.value);
+$('showLeft').onclick = () => reveal(1000);
+$('showRight').onclick = () => reveal(0);
+$('centre').onclick = () => reveal(500);
+function refresh() {
+  const shot = data.views[view];
+  const pair = [first.value, second.value];
+  for (const [index, side] of ['left','right'].entries()) {
+    $(side).src = view + '-' + pair[index] + '.png';
+    $(side).alt = names[view] + ' · ' + labels.get(pair[index]);
+  }
+  const temporal = pair.includes('hero');
+  $('numbers').hidden = temporal;
+  $('hint').textContent = temporal ? 'Temporal preview excluded from fixed comparisons.' : 'Drag the divider or use the arrow keys.';
+  $('previous').disabled = !['07','08','09'].includes(second.value);
+  if (temporal) return;
+  const diff = shot.pairs[pair.slice().sort().join('-')];
+  $('delta').textContent = diff ? 'Mean RGB difference ' + diff.mean_abs_rgb.toFixed(4) +
+      ' · ' + diff.changed_pixels.toLocaleString() + ' changed pixels' : 'Same frame on both sides';
+  $('reset').textContent = shot.reset_exact ? '06 reset matches every RGB pixel' :
+      '06 reset changed ' + shot.pairs['06-reset'].changed_pixels.toLocaleString() + ' pixels';
+  $('reset').className = shot.reset_exact ? '' : 'warn';
+  $('rows').replaceChildren();
+  for (const key of pair) {
+    const x = shot.exposure[key];
+    const row = $('rows').insertRow();
+    for (const value of [labels.get(key), x.median.toFixed(2), x.p99.toFixed(2),
+                         x.dark_pct.toFixed(2)+'%', x.clipped_pixels.toLocaleString(), x.white_pixels.toLocaleString()])
+      row.insertCell().textContent = value;
+  }
+}
+first.onchange = second.onchange = refresh;
+$('previous').onclick = () => {first.value = '0' + (Number(second.value)-1); refresh()};
+$('swap').onclick = () => {[first.value, second.value] = [second.value, first.value]; refresh()};
+function pause() {
+  a.pause(); b.pause(); cancelAnimationFrame(animation);
+  $('play').textContent = 'Play both';
+}
+function updateClock() {
+  $('clock').textContent = a.currentTime.toFixed(2) + ' s';
+  time.value = a.currentTime;
+}
+function tick() {
+  updateClock();
+  if (a.ended || b.ended || a.currentTime >= +time.max) {pause(); return}
+  if (Math.abs(a.currentTime-b.currentTime) > 1/24 && !b.seeking) b.currentTime = a.currentTime;
+  animation = requestAnimationFrame(tick);
+}
+function seek(t) {a.currentTime = b.currentTime = t; updateClock()}
+time.oninput = () => {pause(); seek(+time.value)};
+$('play').onclick = async () => {
+  if (!a.paused) {pause(); return}
+  if (a.ended || b.ended || +time.value >= +time.max) seek(0);
+  try {
+    await Promise.all([a.play(), b.play()]);
+    if (view !== 'motion') {pause(); return}
+    $('play').textContent = 'Pause';
+    tick();
+  } catch {pause(); $('hint').textContent = 'Use the two clip links to open each movie.'}
+};
+function choose(key) {
+  pause();
+  view = key;
+  const motion = key === 'motion';
+  for (const tab of $('views').children) tab.setAttribute('aria-pressed', String(tab.dataset.view === key));
+  $('passes').hidden = $('left').hidden = $('right').hidden = motion;
+  $('transport').hidden = a.hidden = b.hidden = !motion;
+  if (motion) {
+    $('numbers').hidden = true;
+    $('hint').textContent = 'Left 06 · Right 09 · Drag to compare during playback.';
+    return;
+  }
+  for (const select of [first,second]) {
+    const previous = select.value;
+    select.replaceChildren();
+    for (const [code, name] of labels)
+      if (code !== 'hero' || data.views[key].hero) select.add(new Option(name,code));
+    select.value = previous && (previous !== 'hero' || data.views[key].hero) ?
+      previous : (select === first ? '06' : '09');
+  }
+  refresh();
+}
+const tabs = Object.keys(data.views);
+if (data.clips.length === 2) {
+  tabs.push('motion');
+  $('play').disabled = true;
+  a.onloadedmetadata = b.onloadedmetadata = () => {
+    const end = Math.min(a.duration,b.duration);
+    if (Number.isFinite(end) && end > 0) {
+      time.max = end;
+      time.disabled = $('play').disabled = false;
+    }
+  };
+  [a.src,b.src] = data.clips;
+}
+for (const key of tabs) {
+  const tab = document.createElement('button');
+  tab.textContent = names[key];
+  tab.dataset.view = key;
+  tab.onclick = () => choose(key);
+  $('views').append(tab);
+}
+choose('bar');
+</script>
+</body>
+</html>
