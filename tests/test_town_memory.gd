@@ -177,6 +177,64 @@ func test_a_member_made_again_is_the_one_that_went() -> void:
 	b.free()
 
 
+static func _same_value(x: Variant, y: Variant) -> bool:
+	return typeof(x) == typeof(y) and x == y
+
+
+## A resting board's values (its seed and wear, its ground, a strips member's own number) are kept in the
+## rows' packed columns, not in a dictionary and an array a row (#2209: 37.7 MB for the planned town's
+## 45,000 resting boards): read at rest and again after a wake, each is what it was, to the bit.
+func test_a_resting_boards_values_come_back_as_they_went() -> void:
+	var b := _building("barber")
+	await physics_frames(3)
+	var names: Array[StringName] = [&"board", &"board_ground", &"strips_rng"]
+	var before := {}
+	var with_rng := 0
+	for m in b.get_members():
+		before[m.member_id] = names.map(func(n: StringName) -> Variant: return m.drawn_meta(n, &"none"))
+		(before[m.member_id] as Array).append_array([m.get_meta(&"strips", &"none"), m.get_meta(&"strips_across", &"none"), m.get_meta_list().size()])
+		if not _same_value(before[m.member_id][2], &"none"):
+			with_rng += 1
+	var asleep := _rest(b)
+	var rows := b.sleep.rows
+	var packed := 0
+	var packed_rng := 0
+	var packed_strips := 0
+	var in_a_dictionary := 0
+	var same := true
+	for row in rows.size():
+		if rows.asleep[row] != 1:
+			continue
+		var was: Array = before[rows.ids[row]]
+		var is_board := (rows._flags[row] & MemberRows.BOARD) != 0
+		var is_strips := (rows._flags[row] & MemberRows.STRIPS) != 0
+		packed += 1 if is_board else 0
+		packed_rng += 1 if (rows._flags[row] & MemberRows.BOARD_RNG) != 0 else 0
+		packed_strips += 1 if is_strips else 0
+		var rare: Dictionary = rows._rare.get(row, {})
+		if (is_board and rare.has(&"rest_metas")) or (is_strips and rare.has(&"metas")):
+			in_a_dictionary += 1
+		same = same and (not is_strips or (_same_value(rows._strip[row], was[3]) and _same_value(rows._across[row], was[4])))
+		for i in names.size():
+			same = same and _same_value(rows.rest_meta(row, names[i], &"none"), was[i])
+	print("  barber: %d rows, %d of them boards with their values packed (%d with a strips number, %d with their strip's width and way); %d rows keep a dictionary" % [
+			asleep, packed, packed_rng, packed_strips, rows._rare.size()])
+	check(with_rng == 0 or packed_strips > 0, "a strips member's own width and way are packed too (%d)" % packed_strips)
+	check(packed > asleep / 2, "most resting rows are boards, their values packed (%d of %d)" % [packed, asleep])
+	check(with_rng == 0 or packed_rng > 0, "a strips member's number is packed with them (%d)" % packed_rng)
+	check_eq(in_a_dictionary, 0, "and none of them keeps them in a dictionary too")
+	check(same, "read at rest, a row's board, ground and strips number are what its member had")
+	var woke := true
+	for m in b.get_members():
+		var was: Array = before[m.member_id]
+		for i in names.size():
+			woke = woke and _same_value(m.drawn_meta(names[i], &"none"), was[i])
+		woke = woke and _same_value(m.get_meta(&"strips", &"none"), was[3]) and _same_value(m.get_meta(&"strips_across", &"none"), was[4]) \
+				and m.get_meta_list().size() == int(was[5])
+	check(woke, "and woken, each member has them as it had")
+	b.free()
+
+
 func test_a_boards_mesh_let_go_is_made_again_the_same() -> void:
 	# (#2209) A shared board drawn as an instance in its batch holds what its mesh is made from, not
 	# the mesh (MeshRecipe): one recipe a shape, the mesh gone while nothing draws with it, and made

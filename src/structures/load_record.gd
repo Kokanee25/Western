@@ -8,6 +8,9 @@ extends RefCounted
 ## the dirty contract), and all of them for an analysis from the top.
 
 var member_id: StringName
+## Its row in the structure's support graph as it was taken (StructureMember._links), -1 with links of
+## its own or none: what StructuralAnalysis numbers the loads it hands down by.
+var row := -1
 ## The structure's record round it was taken in (Structure.load_record).
 var taken_in := -1
 var weight := 0.0
@@ -47,6 +50,7 @@ var bond: Array = []
 ## Copied (again) from `m` as it stands now.
 func take(m: StructureMember, tuning: TimberTuning, structure: Structure) -> void:
 	member_id = m.member_id
+	row = m._links if m._links is int else -1
 	weight = m.weight(tuning)
 	extra_load = m.extra_load
 	extra_points = m.extra_points.duplicate()

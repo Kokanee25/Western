@@ -39,11 +39,26 @@ var critical_t := {}
 var falling: Array[StringName] = []
 ## Total load delivered to the ground (N): should equal the structure's weight.
 var ground_load := 0.0
-## What each member was handed from above last time, support id -> [contributor id, where (structure
-## space), N, ...], a contributor's together: kept between runs for the members `begin_update` doesn't
-## work out again. (One flat list, not lists in a dictionary: every member of a warmed building keeps
-## one, #2121.)
+## What each member was handed from above last time, support id -> its loads, a contributor's
+## together: kept between runs for the members `begin_update` doesn't work out again. Packed, 24
+## bytes a load (`_LOAD`): the contributor's number (`_number_of`, int32), where in structure space
+## (three float32, as a Vector3 holds them) and N (float64), so what's read back is what was put in.
+## (#2209: as [id, where, N, ...] in an Array it was 72 bytes a load and four fifths of what a
+## building's analysis keeps: the hotel's 160,000 loads 13.7 MB of its 15.4.)
 var _received := {}
+const _LOAD := 24
+## A contributor's number in `_received` is its row in the structure's support graph as this analysis
+## began (`_rows`, row -> id: the graph's own list, not a copy), so nearly none needs a table (id -> int
+## for every member was 104 bytes each). One the graph doesn't hold (a cut's new end) gets the next
+## number past the rows, its id back from `_ids[number - _rows.size()]`; that one, and one whose record
+## has lost its row (links of its own since: looked up by its id, so it's the number it had), is in
+## `_number`.
+var _rows: Array[StringName] = []
+var _number := {}
+var _ids: Array[StringName] = []
+## From the top (`begin`): every member is worked out once, so none has last time's loads to take
+## back off its supports (`begin_update`'s members have).
+var _fresh := true
 
 
 func _init(t: TimberTuning = null) -> void:
@@ -152,6 +167,10 @@ func begin(structure: Structure, extra_broken := {}) -> void:
 	mode.clear()
 	critical_t.clear()
 	_received.clear()
+	_rows = structure.support_graph.ids if structure.support_graph != null else ([] as Array[StringName])
+	_number = {}
+	_ids = []
+	_fresh = true
 	ground_load = 0.0
 	_next = 0
 	_recs.clear()
@@ -177,6 +196,7 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 	if _structure != structure or _structure == null:
 		return false
 	var t_seeds := Prof.start()
+	_fresh = false
 	var seeds := {}
 	var newly_gone: Array[StringName] = []
 	# A run left unfinished (a slice a frame, then something gave way): its remainder is done again.
@@ -314,6 +334,10 @@ func advance(count: int) -> bool:
 ## The next `count` members worked out from their records: no Node read.
 func _advance(count: int) -> bool:
 	var gone := _gone
+	var rows := _rows
+	var n_rows := rows.size()
+	var ids := _ids
+	var fresh := _fresh
 	var to := mini(_next + count, _recs.size())
 	for i in range(_next, to):
 		var m: LoadRecord = _recs[i]
@@ -322,10 +346,12 @@ func _advance(count: int) -> bool:
 		var loads: Array = []
 		var from_above: Variant = _received.get(m.member_id)
 		if from_above != null:
-			for k in range(0, (from_above as Array).size(), 3):
-				if not gone.has(from_above[k]):  # a gone member's last loads are still listed; they don't count
-					loads.append(from_above[k + 1])
-					loads.append(from_above[k + 2])
+			var fa: PackedByteArray = from_above
+			for k in range(0, fa.size(), _LOAD):
+				var n := fa.decode_s32(k)
+				if not gone.has(rows[n] if n < n_rows else ids[n - n_rows]):  # a gone member's last loads are still listed; they don't count
+					loads.append(Vector3(fa.decode_float(k + 4), fa.decode_float(k + 8), fa.decode_float(k + 12)))
+					loads.append(fa.decode_double(k + 16))
 		var total := m.weight + m.extra_load
 		for ep: Vector2 in m.extra_points:
 			total += ep.y
@@ -337,9 +363,12 @@ func _advance(count: int) -> bool:
 			if not gone.has(s):
 				supports.append(s)
 				# Last pass's loads from this member off the support, before this pass's go on.
-				var onto: Variant = _received.get(s)
-				if onto != null:
-					_take_back(onto, m.member_id)
+				if not fresh:
+					var onto: Variant = _received.get(s)
+					if onto != null:
+						var less := _take_back(onto, _number_of(m, false))
+						if less.size() != (onto as PackedByteArray).size():
+							_received[s] = less
 		if m.masonry:
 			if m.grounded:
 				ground_load += total
@@ -395,26 +424,52 @@ func left() -> int:
 ## `m` hands `newtons` down onto its support `s` at `at` (structure space): onto s's loads from
 ## above (by contributor, so `begin_update` can take m's back).
 func _deliver(m: LoadRecord, s: StringName, at: Vector3, newtons: float) -> void:
-	var onto: Variant = _received.get(s)
-	if onto == null:
-		_received[s] = [m.member_id, at, newtons]
-		return
-	(onto as Array).append(m.member_id)
-	(onto as Array).append(at)
-	(onto as Array).append(newtons)
+	var n := _number_of(m, true)
+	var got: Variant = _received.get(s)
+	var onto: PackedByteArray = got if got != null else PackedByteArray()
+	var k := onto.size()
+	onto.resize(k + _LOAD)
+	onto.encode_s32(k, n)
+	onto.encode_float(k + 4, at.x)
+	onto.encode_float(k + 8, at.y)
+	onto.encode_float(k + 12, at.z)
+	onto.encode_double(k + 16, newtons)
+	_received[s] = onto
 
 
-## `id`'s loads out of a support's list (they're together in it).
-static func _take_back(onto: Array, id: StringName) -> void:
-	var from := onto.find(id)
-	if from < 0:
-		return
-	var to := from + 3
-	while to < onto.size() and onto[to] == id:
-		to += 3
-	for k in range(to, onto.size()):
-		onto[k - (to - from)] = onto[k]
-	onto.resize(onto.size() - (to - from))
+## `m`'s number in `_received` (above): the same every time it's asked. -1 for one with none yet, when
+## `make` is off (it has handed nothing down).
+func _number_of(m: LoadRecord, make: bool) -> int:
+	var row := m.row
+	if row >= 0 and row < _rows.size() and _rows[row] == m.member_id:
+		return row
+	var n: int = _number.get(m.member_id, -1)
+	if n < 0:
+		n = _rows.find(m.member_id)
+		if n < 0:
+			if not make:
+				return -1
+			n = _rows.size() + _ids.size()
+			_ids.append(m.member_id)
+		_number[m.member_id] = n
+	return n
+
+
+## A support's loads without contributor `n`'s (they're together in it): the same list if it has none.
+static func _take_back(onto: PackedByteArray, n: int) -> PackedByteArray:
+	var size := onto.size()
+	var from := 0
+	while from < size and onto.decode_s32(from) != n:
+		from += _LOAD
+	if from >= size:
+		return onto
+	var to := from + _LOAD
+	while to < size and onto.decode_s32(to) == n:
+		to += _LOAD
+	var less := onto.slice(0, from)
+	if to < size:
+		less.append_array(onto.slice(to))
+	return less
 
 
 ## Is anything overloaded? Returns the ids over capacity, worst first (two worked as hard, to a

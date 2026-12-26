@@ -67,15 +67,17 @@ extends Resource
 ## Godot's static memory (its row, its cell's shape, and what its building keeps for it: its mesh, its
 ## place in the batches and the graph). tests/test_member_memory.gd holds the hotel to it: 14.2 whole,
 ## 9.4 to 9.8 at rest, measured in turn; 11.7 whole and 7.4 at rest once its boards' meshes went (#2209);
-## 11.6 and 7.3 without the batches' kept arrays.
-@export var kb_per_resting_member_held := 8.0
+## 11.6 and 7.3 without the batches' kept arrays; 11.6 and 6.6 with a resting board's values columns of
+## its table (#2209's tenth piece), 5.4 to 5.6 measured after other files.
+@export var kb_per_resting_member_held := 7.2
 ## The valley's warmed peak RSS with the planned town's sixteen more buildings stood in at about their
 ## member counts (#2200; `tools/town_memory_run.gd -- --stand-ins --no-run --guard`, the nightly), in MB:
 ## held to what's reached (4,688 after #2200, 4,949 with every building whole; 4,457 after #2209's first
 ## piece; 4,346 to 4,359 after its second, of which Godot's own count is 3,643; 4,222 to 4,249 with the kit
 ## props' meshes shared, own count 3,656; 4,173 to 4,181 with their members' meshes and dress layers shared
-## too, own count 3,585), the step to `valley_peak_mb`.
-@export var town_peak_held_mb := 4240.0
+## too, own count 3,585; 4,081 to 4,099 over six runs, at `valley_peak_mb`, with the analysis's kept loads
+## and the rows' board values packed, own count 3,508), the step to `valley_peak_mb`.
+@export var town_peak_held_mb := 4150.0
 ## This workspace's core against Sean's (2.1 / 3.25 GHz): the bench scales its wall-clock numbers
 ## by this before comparing them with the budgets.
 @export var clock_scale := 0.65
