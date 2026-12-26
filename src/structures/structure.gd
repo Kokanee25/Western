@@ -2954,7 +2954,7 @@ func apply_round(a: StructuralAnalysis, changed: Array[StringName] = []) -> bool
 	if not over.is_empty():
 		# The worst goes first; the rest may be fine once the loads find new paths.
 		var m := get_member(over[0])
-		_snap(m, float(a.critical_t.get(m.member_id, 0.0)))
+		_snap(m, a.critical_t_of(m.member_id))
 		changed.append(m.member_id)
 		return true
 	if a.falling.is_empty():
