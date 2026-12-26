@@ -688,3 +688,53 @@ host). The guards stay where they were (`town_peak_held_mb` 4,150, `kb_per_resti
 
 **Still not done:** the light reading rows (11.5 MB; #2262 with Sean); the analysis's other four
 tables by graph row; the furniture's batch meshes on a worker; kit members as rows.
+
+## Part 2, twelfth piece (#2209): what the analysis found, kept packed by graph row
+
+Sean hadn't answered #2262 (the light), so this is the handover's third item, all in gameplay's files.
+
+**What was kept:** a structure keeps its last analysis, and the analysis kept what it found as four
+dictionaries by id: `load` (83 bytes an entry measured in the hotel, 15,697 of them), `utilisation`,
+`mode` and `critical_t` (64 bytes each, 4,527 of each): 2.2 MB in the hotel.
+
+**Now** they're four packed arrays by the member's number (`_number_of`: its row in the support
+graph, the number its loads already go by): `_load`, `_util`, `_crit` eight bytes each and `_mode` a
+byte, 25 bytes a member, NaN (or mode 0) for one with none; a cut's new end, which has no row, takes
+a number past the rows as before. The sums are the same sums in the same order (only where the
+result is put changed). `overloaded()` gives the same members in the same order (the same
+comparison, ties by id). A member is asked about by id: `load_of(id)`, `utilisation_of`, `mode_of`,
+`critical_t_of` (`apply_round`'s snap, the breakage and trestle labs). `load`, `utilisation`, `mode`
+and `critical_t` are still there as dictionaries by id for a test, a lab's table or a tool, **made
+on each read**: the tests and labs that indexed one in a loop take it once now.
+
+**Held to main** (`tools/loads_sum.gd`, a process a building, fourteen buildings, from the top and
+after each of 121 breaks at rest): **135 of 135 lines the same as main's, to the last digit and the
+hash**, `load`, `utilisation`, `critical_t`, `mode`, the ground's load and what's falling; 53,945
+rows' records against their members', none differs.
+
+**The town** (three runs each, one at a time, this workspace):
+
+| | Eleventh piece | Now |
+|---|---|---|
+| Planned town (16 stand-ins), warmed peak | 4,086, 4,086, 4,090 MB (own count 3,509 to 3,510) | **4,071, 4,070, 4,061 MB** (3,497) |
+| Today's valley, warmed peak | 3,688, 3,696, 3,688 MB (3,153) | 3,680, 3,679, 3,679 MB (3,146) |
+| after the run in | 3,701, 3,705, 3,701 MB | 3,690, 3,691, 3,696 MB |
+| Today's valley, no TownMemory | 3,796, 3,804, 3,805 MB (3,230) | 3,796, 3,797, 3,790 MB (3,223) |
+
+Godot's own count is down 12.5 MB in the planned town and 7 MB in today's valley; the peak by 15 to
+29 MB. **Every run of the planned town is under 4,096 MB, by 25 to 35 MB.** The run in: no tick over
+1 ms on any of the three (worst 0.74 to 1.00 ms). `town_peak_held_mb` 4,150 -> 4,120 (the highest
+run and 49 MB); `kb_per_member_held` (15.0; the hotel built alone 14.6) and
+`kb_per_resting_member_held` (7.2; 6.6) stay: the hotel's readings didn't move a tenth.
+
+**A red of the eleventh piece's, fixed in its PR (#2265):** `experiments/blast_freeze/bridge.gd`'s
+per-member profile read `_sorted` as members, a parse error once the list held ids;
+`test_dev_bridge`, `test_valley_town` and `test_valley_markers` report a lab that won't load, and
+none of the three was in the files run here before the push. Run `test_dev_bridge` when an
+analysis's insides change.
+
+**Still not done:** the light reading rows (11.5 MB; #2262 with Sean); the loads handed down
+(`_received`) as an array by number instead of a dictionary by id (114 bytes of dictionary a
+support, 1.35 MB in the hotel, perhaps 6 MB in the planned town: a record would have to carry its
+supports' rows, since the worker reads no member); the furniture's batch meshes on a worker (33.6 MB;
+`src/props/prop_batch.gd` is the prop lab's); kit members as rows.

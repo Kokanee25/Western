@@ -1070,11 +1070,11 @@ func _target_result(timber: TimberTuning, charge: Vector3) -> Dictionary:
 	var s := m.get_parent() as Structure
 	var a0: StructuralAnalysis = _analysis_before.get(s)
 	if a0:
-		r["utilisation_before"] = snappedf(float(a0.utilisation.get(m.member_id, 0.0)), 0.001)
-		r["mode"] = a0.mode.get(m.member_id, &"")
+		r["utilisation_before"] = snappedf(a0.utilisation_of(m.member_id), 0.001)
+		r["mode"] = a0.mode_of(m.member_id)
 	if not m.broken and s:
 		var a1 := StructuralAnalysis.new(s.tuning).analyse(s)
-		r["utilisation_after"] = snappedf(float(a1.utilisation.get(m.member_id, 0.0)), 0.001)
+		r["utilisation_after"] = snappedf(a1.utilisation_of(m.member_id), 0.001)
 	if charge != Vector3.INF:
 		r["blast"] = blast_demand(m, charge, Blast.t().tnt_per_stick, timber)
 	r["result"] = ("shattered" if m.kind == &"glass" else "broken") if m.broken else ("holed" if r.holes > 0 or r.carved else "holds")
@@ -1191,7 +1191,7 @@ func _broken(timber: TimberTuning) -> Dictionary:
 		var a0: StructuralAnalysis = _analysis_before.get(s)
 		list.append({"id": "%s:%s" % [s.name, m.member_id], "kind": m.kind, "wood": m.wood,
 				"m_from_event": snappedf(_nearest_on(m, _event_at).distance_to(_event_at) if not m.has_meta(&"snapped") else m.global_position.distance_to(_event_at), 0.01),
-				"utilisation_before": snappedf(float(a0.utilisation.get(m.member_id, 0.0)), 0.01) if a0 else null,
+				"utilisation_before": snappedf(a0.utilisation_of(m.member_id), 0.01) if a0 else null,
 				"snapped": m.has_meta(&"snapped")})
 	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.m_from_event < b.m_from_event)
 	return {"count": list.size(), "cut": cut_n, "holed_not_broken": holed, "by_kind": by_kind, "by_building": structures,

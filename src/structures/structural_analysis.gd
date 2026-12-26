@@ -27,14 +27,37 @@ const SAME_SUPPORT := 0.03
 const ONE_BEARING := 0.2
 
 var tuning: TimberTuning
-## id -> newtons coming down through the member (its own weight and everything it carries)
-var load := {}
-## id -> demand / capacity, for checked members
-var utilisation := {}
-## id -> &"bending", &"compression", &"buckling" or &"joint": what's governing
-var mode := {}
-## id -> t along the member where it's working hardest (for where it snaps)
-var critical_t := {}
+## What it found, a member at a time: `load_of(id)` newtons coming down through the member (its own
+## weight and everything it carries), `utilisation_of` demand / capacity for a checked member,
+## `mode_of` what's governing (&"bending", &"compression", &"buckling", &"joint"; masonry's &"bearing",
+## &"bond"), `critical_t_of` t along the member where it's working hardest (for where it snaps).
+## Kept packed by the member's number (`_number_of`: its row in the support graph), 25 bytes a member
+## (#2209: as four dictionaries by id they were 83 bytes a load and 64 each of the rest, 2.1 MB of the
+## hotel's kept analysis); NaN, or mode 0, where a member has none.
+var _load := PackedFloat64Array()
+var _util := PackedFloat64Array()
+var _crit := PackedFloat64Array()
+var _mode := PackedByteArray()
+const MODES: Array[StringName] = [&"", &"bending", &"compression", &"buckling", &"joint", &"bearing", &"bond"]
+enum {_NONE, _BENDING, _COMPRESSION, _BUCKLING, _JOINT, _BEARING, _BOND}
+## The same as dictionaries by id, made for the asking (a test, a lab's table, a tool): every member's
+## at once. Whatever asks about one member in play asks `load_of` and the rest.
+var load: Dictionary:
+	get:
+		return _table(_load)
+var utilisation: Dictionary:
+	get:
+		return _table(_util)
+var critical_t: Dictionary:
+	get:
+		return _table(_crit)
+var mode: Dictionary:
+	get:
+		var out := {}
+		for n in _mode.size():
+			if _mode[n] != 0:
+				out[_id_of(n)] = MODES[_mode[n]]
+		return out
 ## Members with no load path to the ground.
 var falling: Array[StringName] = []
 ## Total load delivered to the ground (N): should equal the structure's weight.
@@ -163,14 +186,15 @@ func begin(structure: Structure, extra_broken := {}) -> void:
 	for i in range(up.size() - 1, -1, -1):
 		if not _gone.has(up[i].member_id):
 			_sorted.append(up[i].member_id)
-	load.clear()
-	utilisation.clear()
-	mode.clear()
-	critical_t.clear()
 	_received.clear()
 	_rows = structure.support_graph.ids if structure.support_graph != null else ([] as Array[StringName])
 	_number = {}
 	_ids = []
+	_load.clear()
+	_util.clear()
+	_crit.clear()
+	_mode.clear()
+	_room(_rows.size() - 1)
 	_fresh = true
 	ground_load = 0.0
 	_next = 0
@@ -295,10 +319,10 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 	# Those gone take their numbers (and what they handed down) with them; those to do again start
 	# clean, their loads from above kept but for what the set itself hands down, worked out afresh.
 	for id: StringName in newly_gone:
-		_forget(id, _grounded(id, nodes, tab))
+		_forget(_number_of_id(id), _grounded(id, nodes, tab))
 		_received.erase(id)
 	for id: StringName in falling:
-		_forget(id, _grounded(id, nodes, tab))
+		_forget(_number_of_id(id), _grounded(id, nodes, tab))
 		_received.erase(id)
 	# Top-down, as the whole is (a member's supports always come lower in the stack): the set's places
 	# sorted by their members' rungs (the same comparisons in the same order as the members themselves
@@ -309,16 +333,20 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 	for id: StringName in set:
 		var m: StructureMember = nodes.get(id)
 		var on_ground: bool
+		var link := -1
 		if m != null:
 			rungs.append(m.stack_key)
 			on_ground = m.grounded
+			if m._links is int:
+				link = m._links
 		else:
 			var row := tab.resting(id)
 			rungs.append(tab.stack_of(row))
 			on_ground = tab.grounded(row)
+			link = tab.link_of(row)
 		places.append(in_set.size())
 		in_set.append(id)
-		_forget(id, on_ground)
+		_forget(link if link >= 0 and link < _rows.size() and _rows[link] == id else _number_of_id(id), on_ground)
 	Prof.stop(&"bu_forget", t_forget)
 	places.sort_custom(func(a: int, b: int) -> bool: return rungs[a] > rungs[b])
 	_sorted.clear()
@@ -365,13 +393,15 @@ static func _grounded(id: StringName, nodes: Dictionary, tab: MemberRows) -> boo
 ## (What it handed down comes off its supports as it's worked out again, in `advance`: a gone
 ## member's supports are gone with it or worked out again themselves, and a support worked out
 ## again reads only the live members' loads.)
-func _forget(id: StringName, on_ground: bool) -> void:
-	if on_ground:
-		ground_load -= float(load.get(id, 0.0))
-	load.erase(id)
-	utilisation.erase(id)
-	mode.erase(id)
-	critical_t.erase(id)
+func _forget(n: int, on_ground: bool) -> void:
+	if n < 0 or n >= _load.size():
+		return
+	if on_ground and not is_nan(_load[n]):
+		ground_load -= _load[n]
+	_load[n] = NAN
+	_util[n] = NAN
+	_crit[n] = NAN
+	_mode[n] = 0
 
 
 ## Work out the next `count` members (top-down), their records copied first. True when they're
@@ -409,7 +439,9 @@ func _advance(count: int) -> bool:
 			total += ep.y
 		for li in range(1, loads.size(), 2):
 			total += float(loads[li])
-		load[m.member_id] = total
+		var number := _number_of(m, true)
+		_room(number)
+		_load[number] = total
 		var supports: Array[StringName] = []
 		for s in m.supported_by:
 			if not gone.has(s):
@@ -418,30 +450,30 @@ func _advance(count: int) -> bool:
 				if not fresh:
 					var onto: Variant = _received.get(s)
 					if onto != null:
-						var less := _take_back(onto, _number_of(m, false))
+						var less := _take_back(onto, number)
 						if less.size() != (onto as PackedByteArray).size():
 							_received[s] = less
 		if m.masonry:
 			if m.grounded:
 				ground_load += total
 			elif not supports.is_empty():
-				_masonry(m, loads, supports, gone, total)
+				_masonry(m, number, loads, supports, gone, total)
 			continue
 		if m.grounded:
 			ground_load += total
 			if m.compression and m.upright:
-				_check_compression(m, total)
+				_check_compression(m, number, total)
 			continue
 		if supports.is_empty():
 			continue  # can't happen: it would be falling
 		if m.upright:
 			if m.compression:
-				_check_compression(m, total)
+				_check_compression(m, number, total)
 			var share := total / supports.size()
 			for s in supports:
 				_deliver(m, s, m.bears_at(s), share)
 		else:
-			_bend(m, loads, supports, gone)
+			_bend(m, number, loads, supports, gone)
 	_next = to
 	return _next >= _recs.size()
 
@@ -508,6 +540,85 @@ func _number_of(m: LoadRecord, make: bool) -> int:
 	return n
 
 
+## The number of a member by its id, for a read or an update on the main thread (-1: it has none): its
+## row in the graph where its node or its resting row still says so, else the one it was given.
+func _number_of_id(id: StringName) -> int:
+	var st := _structure
+	if st != null:
+		var link := -1
+		var m: StructureMember = st.members.get(id)
+		if m != null:
+			if m._links is int:
+				link = m._links
+		elif st.sleep != null and st.sleep.rows != null:
+			var row := st.sleep.rows.resting(id)
+			if row >= 0:
+				link = st.sleep.rows.link_of(row)
+		if link >= 0 and link < _rows.size() and _rows[link] == id:
+			return link
+	var n: int = _number.get(id, -1)
+	return n if n >= 0 else _rows.find(id)
+
+
+# The member of a number.
+func _id_of(n: int) -> StringName:
+	return _rows[n] if n < _rows.size() else _ids[n - _rows.size()]
+
+
+# Room in the tables for number `n` (one past the graph's rows: a cut's new end), empty.
+func _room(n: int) -> void:
+	var from := _load.size()
+	if n < from:
+		return
+	_load.resize(n + 1)
+	_util.resize(n + 1)
+	_crit.resize(n + 1)
+	_mode.resize(n + 1)
+	if from == 0:
+		_load.fill(NAN)
+		_util.fill(NAN)
+		_crit.fill(NAN)
+		_mode.fill(0)
+		return
+	for i in range(from, n + 1):
+		_load[i] = NAN
+		_util[i] = NAN
+		_crit[i] = NAN
+		_mode[i] = 0
+
+
+func _table(of: PackedFloat64Array) -> Dictionary:
+	var out := {}
+	for n in of.size():
+		if not is_nan(of[n]):
+			out[_id_of(n)] = of[n]
+	return out
+
+
+## Newtons coming down through member `id` (0 for one with none: gone, or not worked out).
+func load_of(id: StringName) -> float:
+	var n := _number_of_id(id)
+	return _load[n] if n >= 0 and n < _load.size() and not is_nan(_load[n]) else 0.0
+
+
+## Demand over capacity for a checked member, `none` for any other.
+func utilisation_of(id: StringName, none := 0.0) -> float:
+	var n := _number_of_id(id)
+	return _util[n] if n >= 0 and n < _util.size() and not is_nan(_util[n]) else none
+
+
+## What governs a checked member (MODES), &"" for any other.
+func mode_of(id: StringName) -> StringName:
+	var n := _number_of_id(id)
+	return MODES[_mode[n]] if n >= 0 and n < _mode.size() else &""
+
+
+## Where along a checked member it's working hardest, `none` for any other.
+func critical_t_of(id: StringName, none := 0.0) -> float:
+	var n := _number_of_id(id)
+	return _crit[n] if n >= 0 and n < _crit.size() and not is_nan(_crit[n]) else none
+
+
 ## A support's loads without contributor `n`'s (they're together in it): the same list if it has none.
 static func _take_back(onto: PackedByteArray, n: int) -> PackedByteArray:
 	var size := onto.size()
@@ -529,12 +640,15 @@ static func _take_back(onto: PackedByteArray, n: int) -> PackedByteArray:
 ## part in a billion, by their ids: the same one first whichever way the loads were summed).
 func overloaded() -> Array[StringName]:
 	var out: Array[StringName] = []
-	for id: StringName in utilisation:
-		if utilisation[id] > 1.0:
+	var over := {}
+	for n in _util.size():
+		if _util[n] > 1.0:  # (NaN, a member not checked, isn't)
+			var id := _id_of(n)
 			out.append(id)
+			over[id] = roundi(_util[n] * 1e9)
 	out.sort_custom(func(a: StringName, b: StringName) -> bool:
-		var ua := roundi(float(utilisation[a]) * 1e9)
-		var ub := roundi(float(utilisation[b]) * 1e9)
+		var ua: int = over[a]
+		var ub: int = over[b]
 		return ua > ub if ua != ub else String(a) < String(b))
 	return out
 
@@ -548,7 +662,7 @@ func overloaded() -> Array[StringName]:
 ##   (its load x how far its line falls outside the bearing): utilisation = moment / what they hold.
 ## Mode &"bearing" or &"bond". Never the timber checks (TimberTuning's `stone` bending would break
 ## stones the mortar holds). The arch rule (S3) is the masonry lab's step 3.
-func _masonry(m: LoadRecord, loads: Array, supports: Array[StringName], gone: Dictionary, total: float) -> void:
+func _masonry(m: LoadRecord, number: int, loads: Array, supports: Array[StringName], gone: Dictionary, total: float) -> void:
 	var lo := INF
 	var hi := -INF
 	var bearing := 0.0
@@ -570,8 +684,8 @@ func _masonry(m: LoadRecord, loads: Array, supports: Array[StringName], gone: Di
 	var share := bearing / maxf(2.0 * m.half, 1e-6)
 	var outside := maxf(lo - line, line - hi)
 	if share >= m.min_share and outside <= 0.0:
-		utilisation[m.member_id] = absf(line - (lo + hi) * 0.5) / maxf((hi - lo) * 0.5, 1e-6)
-		mode[m.member_id] = &"bearing"
+		_util[number] = absf(line - (lo + hi) * 0.5) / maxf((hi - lo) * 0.5, 1e-6)
+		_mode[number] = _BEARING
 		return
 	var lever := maxf(outside, 0.0)
 	if share < m.min_share:
@@ -580,15 +694,15 @@ func _masonry(m: LoadRecord, loads: Array, supports: Array[StringName], gone: Di
 	for bj: Array in m.bond:
 		if not gone.has(bj[0]):
 			holds += float(bj[1])
-	utilisation[m.member_id] = total * lever / maxf(holds, 1e-6)
-	mode[m.member_id] = &"bond"
+	_util[number] = total * lever / maxf(holds, 1e-6)
+	_mode[number] = _BOND
 
 
 ## (Its capacity, crushing or buckling, worked out with its record: LoadRecord.take.)
-func _check_compression(m: LoadRecord, force: float) -> void:
-	utilisation[m.member_id] = force / maxf(m.c_capacity, 1.0)
-	mode[m.member_id] = m.c_mode
-	critical_t[m.member_id] = m.weakest()
+func _check_compression(m: LoadRecord, number: int, force: float) -> void:
+	_util[number] = force / maxf(m.c_capacity, 1.0)
+	_mode[number] = _BUCKLING if m.c_mode == &"buckling" else _COMPRESSION
+	_crit[number] = m.weakest()
 
 
 ## A lying member: loads along it, supports under it, bending over each span.
@@ -678,7 +792,7 @@ static func _ridge_partners(touching: Array[StringName], axis: Vector3, structur
 	return partners
 
 
-func _bend(m: LoadRecord, loads: Array, supports: Array[StringName], gone: Dictionary) -> void:
+func _bend(m: LoadRecord, number: int, loads: Array, supports: Array[StringName], gone: Dictionary) -> void:
 	var geo := m.geo
 	var length: float = geo.length
 	var half: float = geo.half
@@ -740,13 +854,15 @@ func _bend(m: LoadRecord, loads: Array, supports: Array[StringName], gone: Dicti
 	var one_support := ts.size() == 1 or ts[ts.size() - 1] - ts[0] <= ONE_BEARING
 	if one_support:
 		capacity = minf(capacity, tuning.joint_moment)
-	utilisation[m.member_id] = float(result.moment) / maxf(capacity, 0.01)
-	mode[m.member_id] = &"joint" if one_support else &"bending"
+	var u := float(result.moment) / maxf(capacity, 0.01)
+	var governs := _JOINT if one_support else _BENDING
 	var lift := float(result.uplift) / tuning.joint_uplift
-	if lift > utilisation[m.member_id]:
-		utilisation[m.member_id] = lift
-		mode[m.member_id] = &"joint"
-	critical_t[m.member_id] = m.weakest(result.at)
+	if lift > u:
+		u = lift
+		governs = _JOINT
+	_util[number] = u
+	_mode[number] = governs
+	_crit[number] = m.weakest(result.at)
 
 
 ## Supports (in order) grouped by where they bear along the member, within SAME_SUPPORT of the
