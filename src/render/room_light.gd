@@ -177,7 +177,8 @@ class Pool:
 ## A probe's fill from the light in it (B2): the house's (InteriorAmbient), a cellar's (CellarAmbient).
 class Zone:
 	var probe: ReflectionProbe
-	## The probe's box in the building's space.
+	## Its box in the building's space: the probe's, or what the probe says is its room (`fill_box`: a cellar's probe
+	## covers the whole underfloor, #2163).
 	var box := AABB()
 	## The building's own constants (its probe's `night_ambient`, `day_ambient`; -1 the DayCycle's), the floors' base.
 	var night_base := -1.0
@@ -1478,7 +1479,8 @@ func _fill_zones(r: Room) -> void:
 			continue
 		var z := Zone.new()
 		z.probe = probe
-		z.box = AABB(probe.position - probe.size * 0.5, probe.size)
+		# (a cellar's probe covers the whole underfloor; its zone is the cellar: SpecBuilding's `fill_box`, #2163)
+		z.box = probe.get_meta(&"fill_box", AABB(probe.position - probe.size * 0.5, probe.size))
 		z.night_base = float(probe.get_meta(&"night_ambient", -1.0))
 		z.day_base = float(probe.get_meta(&"day_ambient", -1.0))
 		r.zones.append(z)

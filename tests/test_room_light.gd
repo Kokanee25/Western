@@ -874,6 +874,10 @@ func test_a_rooms_fill_comes_from_its_own_lamps() -> void:
 	var r: RoomLight.Room = rl._rooms[b]
 	check_eq(r.zones.size(), 2, "the house's fill and the cellar's, each a zone")
 	var probe := b.get_node(^"CellarAmbient") as ReflectionProbe
+	# (#2163: the probe covers the whole underfloor; its lamps' light is spread on the cellar's own walls)
+	for z: RoomLight.Zone in r.zones:
+		if z.probe == probe:
+			check(z.box.size.z < probe.size.z - 1.0, "the cellar's zone is the cellar, not the underfloor its probe covers (%s in %s)" % [z.box.size, probe.size])
 	var floor_ := float(probe.get_meta(&"night_ambient")) * RoomLight.tune().fill_floor
 	var all := await _cellar_fill(rl, b, 99)
 	var two := await _cellar_fill(rl, b, 2)

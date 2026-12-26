@@ -1,0 +1,3 @@
+{"far": {"lamp_reach": {"KitLamp03": 10.0, "KitLamp04": 10.0}},
+ "far_cast": {"lamp_reach": {"KitLamp03": 10.0, "KitLamp04": 10.0}, "shadowed": ["KitLamp03", "KitLamp04"]},
+ "far_cast_e": {"lamp_reach": {"KitLamp03": 10.0, "KitLamp04": 10.0}, "shadowed": ["KitLamp03", "KitLamp04"], "lamp_energy_x": {"KitLamp03": 1.6, "KitLamp04": 1.6}}}

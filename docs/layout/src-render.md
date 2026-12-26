@@ -296,7 +296,11 @@ stands where it is open (`open_part`, the box of the cells `open_share`'s rays g
 is its transom's, not a lamp at the middle of its leaf). Its far wall (its reach, its bounce's
 place) is the farthest of six level rays across it (`_far_wall`): what stands in the window isn't the room's wall. A zone's least fill by day is the day
 its doors and windows let in (`_zone_fills`: all shut, the night's least). A spec with a cellar fill has its two probes
-meet `SpecBuilding.FILL_SEAM` under the floor's top, each whole on its own side of the boards (the floor took the sky's).
+meet in the middle of the ground floor's boards, each whole `SpecBuilding.FILL_EDGE` from its face and running that far
+into the other (#2163: a board resting low, and the boards' sides between two faces, took the sky's); the cellar's
+probe covers the whole underfloor (the joists where no cellar is; its zone is the cellar alone, the probe's `fill_box`),
+and the house's box stands a blend outside the wall lines, whole from the lines in (an outward plank door's planks,
+shut, are 2 mm inside the line).
 By night (#1801) `opening_night_tilt` turns a daylight room's openings down under their heads (a cool pool by
 each window, not the day's level wash; 0 keeps the day's aim) and `opening_night_sky` lets the moonless sky's glow
 in (a share of a high full moon's); both 0 but in `grade_remington_soft.json`.
