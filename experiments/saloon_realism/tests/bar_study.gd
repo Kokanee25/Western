@@ -33,8 +33,10 @@ func _study_prop(parent: Node3D, kind: String, at: Vector3, yaw: float, version 
 	# the wall. Keep the original flat flask and square case clearances.
 	var offset := old_stock.size()
 	var angle := yaw if yaw > 30.0 else 90.0
-	if kind in ["liquor_quart","liquor_quart_flint","beer_bottle"] and offset%6 == 4:
-		angle -= 108.0
+	if kind in ["liquor_quart","liquor_quart_flint","beer_bottle"]:
+		angle += 15.0*sin(1.231*offset)+7.0*sin(3.86*offset)
+		if offset%6 == 4:
+			angle -= 108.0
 	obj.rotation.y = deg_to_rad(78.0 if featured else angle)
 	var shape := AABB()
 	var first := true

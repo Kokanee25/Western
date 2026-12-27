@@ -32,12 +32,16 @@ void fragment() {
 	streak *= 1.0-smoothstep(0.14,0.71,abs(n.y));
 	float divide = abs(fract(UV.x*2.0)-0.5);
 	float seam = 1.0-smoothstep(0.003,0.008+fwidth(divide),divide);
-	float stripe = (0.115+0.095*edge)*streak + seam*0.009 + f*0.049;
+	// The thick heel and the rim return more light. Give clear bottles
+	// a sharper highlight so their profiles survive against the mirror.
+	float clear = 1.0-smoothstep(0.22,0.66,dark);
+	float stripe = (0.16+0.105*edge)*streak + seam*0.009 + f*0.087;
+	stripe *= 1.0+clear*0.74;
 	ALBEDO = tint * (0.069 + 0.042*edge);
 	ROUGHNESS = 0.136 + 0.031*ripple + 0.05*edge;
-	SPECULAR = 0.41;
+	SPECULAR = 0.49;
 	METALLIC = 0.0;
 	EMISSION = through*tint*(1.0-0.72*f) + mix(vec3(1.0),tint,0.23)*stripe
-			+ tint*0.021*(f+0.3*edge);
+			+ tint*0.028*(f+0.48*edge);
 	ALPHA = clamp(dark + f*0.32 + edge*0.22 + 0.25*streak,0.14,0.965);
 }

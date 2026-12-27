@@ -19,6 +19,20 @@ func _rail(start: Vector3, along: Vector3, radius: float, tone: Color, steps:=24
 		var v := start + radius*(up*cos(a)+side*sin(a))
 		var w := start + radius*(up*cos(b)+side*sin(b))
 		wood.face(v,w,w+along,v+along,tone)
+		if tone == BRASS:
+			wood.face(start,w,v,v,tone)
+			wood.face(start+along,v+along,w+along,w+along,tone)
+
+
+func _sleeve(finish: Material, step: Vector3) -> ArrayMesh:
+	# Centre the ferrule on the joint between the two 2.9 m rails.
+	assert(step.is_equal_approx(Vector3.LEFT*3.0))
+	wood = Batch.new()
+	var mid := step*0.5+Vector3(0,0.16,0.5)
+	_rail(mid-Vector3.RIGHT*0.05,Vector3.RIGHT*0.10,0.026,BRASS,48)
+	for offset in [-0.03,0.0,0.03]:
+		_rail(mid+Vector3.RIGHT*(offset-0.004),Vector3.RIGHT*0.008,0.030,BRASS)
+	return wood.build(finish)
 
 
 func _bead(at: Vector3, w: float, h: float, dz: float, tone: Color) -> void:
@@ -138,6 +152,7 @@ func build(parent: Node3D, plan: Dictionary) -> void:
 		var turn := Basis(Vector3.UP,deg_to_rad(fixture.facing))
 		var step: Array = fixture.repeat.step
 		var count := int(fixture.repeat.count)
+		var sleeve := _sleeve(finish, turn.inverse()*Vector3(step[0],0,step[1]))
 		for i in count:
 			var at := Vector3(fixture.at[0]+i*step[0],0,fixture.at[1]+i*step[1])
 			_countertop(-1.57 if i == count-1 else -1.50,1.57 if i == 0 else 1.50)
@@ -146,7 +161,10 @@ func build(parent: Node3D, plan: Dictionary) -> void:
 			mat.set_shader_parameter("oak",load(OAK+"albedo.jpg"))
 			mat.set_shader_parameter("grain",load(OAK+"rough.jpg"))
 			mat.set_shader_parameter("board_seed",0.42*i)
-			for mesh in [panels,slab.build(mat)]:
+			var parts := [panels,slab.build(mat)]
+			if i < count-1:
+				parts.append(sleeve)
+			for mesh in parts:
 				var item := MeshInstance3D.new()
 				item.mesh = mesh
 				item.transform = Transform3D(turn,at)
