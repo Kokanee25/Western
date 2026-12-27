@@ -254,8 +254,8 @@ toward `TWILIGHT_COLOUR` at its own brightness, the dial's share 13 minutes afte
 an hour (single scattering has no blue hour: the dusk sky drew rose, then maroon through grade A); low and away
 from the sun it starts with the sun 4 degrees up, the dial's share by the time the sun is on the horizon (the
 model leaves a gold band there, which read as a second sunrise). **The ground under it**
-(`RealSky.twilight_fill`, `sky.twilight_fill`): the ambient times the dial from the sun on the horizon to 12
-degrees under it, in from 4 degrees up and out by 18 under (by day the look keeps the shade deep beside the
+(`RealSky.twilight_fill`, `sky.twilight_fill`): the sky's own share of the ambient (not the night's set colour)
+times the dial from the sun on the horizon to 12 degrees under it, in from 4 degrees up and out by 18 under (by day the look keeps the shade deep beside the
 sun; with no sun the sky-lit road drew at the black floor under a lit sky); the night's own fill is DayCycle's,
 untouched. **The stars** come out from `sky.stars_first` to `sky.stars_all` (the sun 6 to 13 degrees under:
 `RealSky.star_fade`). **The far land's haze is by bearing** (`FarLand.set_haze`'s `toward` and `bearing`, the

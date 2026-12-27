@@ -145,6 +145,12 @@ func test_the_ground_takes_the_twilight_skys_fill() -> void:
 	check(is_equal_approx(RealSky.twilight_fill(-0.35, 3.0), 1.0), "the night's own fill is as it was")
 	check(is_equal_approx(RealSky.twilight_fill(-0.1, 1.0), 1.0), "off at 1")
 	check(float(RealSky.load_config().sky.twilight_fill) > 1.5, "the game's dusk has it (%s)" % RealSky.load_config().sky.twilight_fill)
+	# It is the sky's own share that is filled, never the night's set colour: at the twilight's end, with the sky
+	# dark, twelve times all of it left the walls brighter than the sky.
+	var a := RealSky.filled_ambient(0.7, 12.0)
+	check(is_equal_approx(a.x * a.y, 8.4), "the sky's share of the ambient is twelve times what it was (%.2f)" % (a.x * a.y))
+	check(is_equal_approx((1.0 - a.x) * a.y, 0.3), "the set colour's share is what it was (%.2f)" % ((1.0 - a.x) * a.y))
+	check(RealSky.filled_ambient(0.7, 1.0).is_equal_approx(Vector2(0.7, 1.0)), "and at 1 nothing has changed")
 
 
 func test_the_stars_wait_for_the_dark() -> void:

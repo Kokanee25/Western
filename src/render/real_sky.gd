@@ -394,14 +394,16 @@ func update(delta: float) -> void:
 		# radiance is near black between the stars: the street read as murk), the rest the horizon's colour
 		# taken ambient_night_cool toward the night sky's faint blue-grey glow. 1 and 0 as before.
 		var night := 1.0 - daylight
-		_env.ambient_light_sky_contribution = float(lights.get("ambient_sky", 1.0)) \
-				- (1.0 - dc.config.ambient_sky_night) * night
+		var sky_share := clampf(float(lights.get("ambient_sky", 1.0)) - (1.0 - dc.config.ambient_sky_night) * night, 0.0, 1.0)
 		# (#2132, rule 5: a low sun's long shadows "the rest in warm dark") the sky's fill x `ambient_low_sun` with the
 		# sun low (DayCycle's golden: all of it from the horizon to ~6 degrees, none from ~35 up or at night).
 		var golden := (1.0 - smoothstep(0.1, 0.6, sun_dir.y)) * daylight
+		# (#2163) under the twilight the sky's own share of the fill is times `sky.twilight_fill` (twilight_fill): the
+		# night's set colour, the rest of it, is not, so the ground comes down to the night's with the sky.
+		var filled := filled_ambient(sky_share, twilight_fill(sun_dir.y, float(skies.get("twilight_fill", 1.0))))
+		_env.ambient_light_sky_contribution = filled.x
 		_env.ambient_light_energy = float(lights.get("ambient_energy", 1.0)) \
-				* lerpf(1.0, float(lights.get("ambient_low_sun", 1.0)), golden) \
-				* twilight_fill(sun_dir.y, float(skies.get("twilight_fill", 1.0)))
+				* lerpf(1.0, float(lights.get("ambient_low_sun", 1.0)), golden) * filled.y
 		_env.ambient_light_color = _fog.lerp(dc.config.ambient_night_colour, dc.config.ambient_night_cool * night)
 	_clouds_update(delta, sky_dir, moon_dir, bright, lights)
 	if is_instance_valid(_far):
@@ -467,11 +469,20 @@ static func twilight_eye(sun_y: float, open: float, from: float, dusk := -1.0) -
 ## The sky's fill on the ground under the twilight (#2163, the bible's rule 11: the darks hold their shapes;
 ## `sky.twilight_fill`, 1 = off): by day the look keeps the shade deep beside the sun; with the sun down there is no
 ## sun to set it against, the sky is the only light and the eye takes the ground under it as its mid-tone. `fill`
-## times the ambient from the sun on the horizon to 12 degrees under it, easing in from 4 degrees up and out by 18
-## under: the night's own fill (DayCycle's) is as it was. At 1 the road under a lit dusk sky drew at the black floor.
+## times the sky's own share of the ambient from the sun on the horizon to 12 degrees under it, easing in from 4
+## degrees up and out by 18 under: the night's set colour (DayCycle's ambient_night_colour) is never multiplied and
+## the night's own fill is as it was. At 1 the road under a lit dusk sky drew at the black floor.
 static func twilight_fill(sun_y: float, fill: float) -> float:
 	var k := (1.0 - smoothstep(0.0, 0.07, sun_y)) * smoothstep(-sin(TWILIGHT_ENDS), -sin(TWILIGHT_HOLDS), sun_y)
 	return lerpf(1.0, fill, k)
+
+
+## The ambient with the sky's own share of it (`sky_share`, 0 to 1) times `fill` and the rest, the set colour, left
+## alone: the sky's contribution to give the engine (x) and what to multiply the ambient's energy by (y).
+static func filled_ambient(sky_share: float, fill: float) -> Vector2:
+	var filled := sky_share * fill
+	var whole := filled + 1.0 - sky_share
+	return Vector2(filled / whole if whole > 0.0 else sky_share, whole)
 
 
 ## How much of the stars is out (0 to 1) with the sun at this height: none till it is `first` under the horizon,
@@ -538,12 +549,16 @@ func _air(what: StringName, dir: Vector3, height := 0.0) -> Vector3:
 ## model, for the fog and the clouds.
 func _horizon_colours(sun_dir: Vector3, moon_dir: Vector3, moon_sky: float, over: float) -> void:
 	var sum := Vector3.ZERO
+	var moon_part := Vector3.ZERO
 	var blue := _dial("sky", "twilight_blue", 0.0)
 	for i in 4:
 		var a := TAU * i / 4.0 + 0.4
 		var d := Vector3(cos(a) * 0.9986, 0.0523, sin(a) * 0.9986)
-		sum += twilight_tint(model.radiance(d, sun_dir, 10), d, sun_dir, blue) * _eye + model.radiance(d, moon_dir, 8) * moon_sky
+		var by_moon := model.radiance(d, moon_dir, 8) * moon_sky
+		moon_part += by_moon
+		sum += twilight_tint(model.radiance(d, sun_dir, 10), d, sun_dir, blue) * _eye + by_moon
 	sum /= 4.0
+	moon_part /= 4.0
 	_zenith = twilight_tint(model.radiance(Vector3.UP, sun_dir, 10), Vector3.UP, sun_dir, blue) * _eye \
 			+ model.radiance(Vector3.UP, moon_dir, 8) * moon_sky
 	var g := _overcast_grey(over)
@@ -554,9 +569,11 @@ func _horizon_colours(sun_dir: Vector3, moon_dir: Vector3, moon_sky: float, over
 	# alone. (Its share in the mean round the horizon made the hills away from a low sun turquoise.)
 	var bearing := Vector2(sun_dir.x, sun_dir.z)
 	bearing = bearing.normalized() if bearing.length_squared() > 1e-8 else Vector2.RIGHT
-	var toward := _horizon_at(bearing, sun_dir, moon_dir, moon_sky, blue).lerp(g, over)
-	var away := ((_horizon_at(-bearing, sun_dir, moon_dir, moon_sky, blue) + _horizon_at(bearing.orthogonal(), sun_dir, moon_dir, moon_sky, blue)
-			+ _horizon_at(-bearing.orthogonal(), sun_dir, moon_dir, moon_sky, blue)) / 3.0).lerp(g, over)
+	# (Four more of the model's sums each time the lights have moved, 0.5 ms on that frame: the moon's share is
+	# the mean the loop above has already.)
+	var toward := (_horizon_at(bearing, sun_dir, blue) + moon_part).lerp(g, over)
+	var away := ((_horizon_at(-bearing, sun_dir, blue) + _horizon_at(bearing.orthogonal(), sun_dir, blue)
+			+ _horizon_at(-bearing.orthogonal(), sun_dir, blue)) / 3.0 + moon_part).lerp(g, over)
 	# (In dust the far land's gone into the sky's own brown.)
 	if murk > 0.0:
 		toward = toward.lerp(_overcast_grey(over), murk)
@@ -574,10 +591,11 @@ static func haze_even(sun_y: float) -> float:
 	return 1.0 - smoothstep(0.0, 0.25, sun_y)
 
 
-## The sky's radiance 3 degrees up on this bearing (a unit vector on the ground), as _horizon_colours sums it.
-func _horizon_at(bearing: Vector2, sun_dir: Vector3, moon_dir: Vector3, moon_sky: float, blue: float) -> Vector3:
+## The sun's share of the sky's radiance 3 degrees up on this bearing (a unit vector on the ground), as
+## _horizon_colours sums it.
+func _horizon_at(bearing: Vector2, sun_dir: Vector3, blue: float) -> Vector3:
 	var d := Vector3(bearing.x * 0.9986, 0.0523, bearing.y * 0.9986)
-	return twilight_tint(model.radiance(d, sun_dir, 10), d, sun_dir, blue) * _eye + model.radiance(d, moon_dir, 8) * moon_sky
+	return twilight_tint(model.radiance(d, sun_dir, 10), d, sun_dir, blue) * _eye
 
 
 ## An overcast sky's grey: the clear sky's brightness at this hour, spread even.
