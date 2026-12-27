@@ -345,8 +345,6 @@ func _notification(what: int) -> void:
 		if _batch_task >= 0:
 			WorkerThreadPool.wait_for_task_completion(_batch_task)
 			_batch_task = -1
-		if sleep != null:
-			sleep.free_views()  # (members made to be looked at are in no tree: #2200)
 
 
 ## The ground was dug (Ground, docs/briefs/dig-ground.md): a member standing on it (a post, a sill)
@@ -525,19 +523,29 @@ static func resolve(hit: Dictionary) -> Dictionary:
 	return hit
 
 
-## A query's hit for something that only looks (a room's light): where it found a resting member's
-## cell, its collider is that member made to be looked at (StructureSleep.look_row: in no tree, the row
-## still resting); the hit's body is still the cell's. Returns it.
+## A query's hit for something that only looks (a room's light): where it found a resting member's cell,
+## the row it rests as too, for the looker to read (#2262: no member is made): `rows` (the MemberRows),
+## `row` and `structure`; its collider is still the cell. A member that's a node is as the ray found it,
+## and stays one a while. Returns it.
 static func look(hit: Dictionary) -> Dictionary:
 	var c: Variant = hit.get("collider")
 	if c is StructureCell:
 		var cell := c as StructureCell
-		if cell.structure != null and cell.structure.sleep != null:
-			var m := cell.structure.sleep.look_row(cell.row_at(int(hit.get("shape", -1))))
-			if m != null:
-				hit["collider"] = m
-				hit["cell"] = cell
-	elif c is StructureMember:
+		var sl := cell.structure.sleep if cell.structure != null else null
+		var row := cell.row_at(int(hit.get("shape", -1)))
+		if row < 0 or sl == null or sl.rows == null:
+			return hit
+		if sl.rows.asleep[row] == 0:
+			c = sl.wake_row(row)  # (a node already, its cell not gone yet: it's the member's)
+			if c != null:
+				hit["collider"] = c
+				hit["rid"] = (c as StructureMember).get_rid()
+		else:
+			sl.note_looked(row)
+			hit["structure"] = cell.structure
+			hit["rows"] = sl.rows
+			hit["row"] = row
+	if c is StructureMember:
 		var s := (c as StructureMember).get_parent() as Structure
 		if s != null and s.sleep != null:
 			s.sleep.note_touched(c)
@@ -545,18 +553,12 @@ static func look(hit: Dictionary) -> Dictionary:
 
 
 ## The body to leave out to carry on past a `look`'s hit: the one board's, not its cell's every board
-## (a looked-at member is made a node for it).
+## (it's made a node for it: the few boards a ray goes on past, a counter under a window).
 static func body_of(hit: Dictionary) -> RID:
-	var cell: Variant = hit.get("cell")
-	var m: Variant = hit.get("collider")
-	if cell is StructureCell and m is StructureMember and (cell as StructureCell).structure != null \
-			and (cell as StructureCell).structure.sleep != null:
-		var sl := (cell as StructureCell).structure.sleep
-		var row := sl.looked_row(m)
-		if row >= 0:
-			sl.wake_row(row)
-		if (m as StructureMember).is_inside_tree():
-			return (m as StructureMember).get_rid()
+	if hit.has("row") and is_instance_valid(hit.structure):
+		var m := (hit.structure as Structure).sleep.wake_row(hit.row)
+		if m != null:
+			return m.get_rid()
 	return hit.rid
 
 

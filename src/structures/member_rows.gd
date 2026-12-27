@@ -398,6 +398,16 @@ func mesh_of(row: int) -> Mesh:
 	return _objs[i] as Mesh if i >= 0 else null
 
 
+## The material it's drawn in (StructureMember.drawn_material; its mesh's own where it has none over it).
+func drawn_material_of(row: int) -> Material:
+	var i := _mat[row]
+	if i >= 0 and _objs[i] != null:
+		return _objs[i]
+	var recipe := recipe_of(row)
+	var mesh: Mesh = recipe.mesh() if recipe != null else mesh_of(row)
+	return mesh.surface_get_material(0) if mesh != null and mesh.get_surface_count() > 0 else null
+
+
 func mesh_place(row: int) -> Transform3D:
 	return _places[_mesh_at[row]]
 
@@ -520,9 +530,7 @@ func extra_points_of(row: int) -> PackedVector2Array:
 
 ## The row's member made again as it was when it was taken: at rest, its nodes kept as data, not yet
 ## in the tree. The row is awake from here (its member is the caller's to keep).
-## The member a row stands for, made again as its build left it. `awake` off: made to be looked at only
-## (StructureSleep.look_row), the row still a row till `woke`.
-func make(row: int, awake := true) -> StructureMember:
+func make(row: int) -> StructureMember:
 	assert(asleep[row] == 1)
 	var rare: Dictionary = _rare.get(row, {})
 	var m := StructureMember.new()
@@ -579,13 +587,6 @@ func make(row: int, awake := true) -> StructureMember:
 		rest_metas = rare.rest_metas
 	m._rest_data = [_objs[mesh_i] if mesh_i >= 0 else null, _objs[mat_i] if mat_i >= 0 else null, _places[_mesh_at[row]],
 			rest_metas, _objs[_alike[row]], owner_id]
-	if awake:
-		woke(row)
+	asleep[row] = 0
+	asleep_n -= 1
 	return m
-
-
-## A row's member is a node again.
-func woke(row: int) -> void:
-	if asleep[row] == 1:
-		asleep[row] = 0
-		asleep_n -= 1
