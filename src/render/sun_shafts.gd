@@ -948,6 +948,33 @@ func _build_hole_motes(h: House) -> void:
 	h.hole_sent = -1.0  # (its dials sent with the pencils')
 
 
+## A pencil's motes as a building has them, for the shader warm-up (ShaderWarmup): one mote of a short pencil, its
+## material lit, so its pipeline (a MultiMesh with custom data) is made in the load and not at the first shot
+## through a wall.
+static func hole_motes_warm() -> MultiMeshInstance3D:
+	var line := {"from": Vector3.ZERO, "to": Vector3.DOWN * 0.05, "run": 0.05, "radius": 0.01}
+	var mat := ShaderMaterial.new()
+	mat.shader = HOLE_MOTE_SHADER
+	mat.set_shader_parameter(&"gain", 1.0)
+	mat.set_shader_parameter(&"sun_light", Vector3.ONE)
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	quad.material = mat
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = quad
+	var data := hole_mote_data([line], 20.0, 1)
+	mm.instance_count = data.size() / 16
+	mm.buffer = data
+	var mi := MultiMeshInstance3D.new()
+	mi.name = "HoleMotesWarm"
+	mi.multimesh = mm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.custom_aabb = AABB(Vector3.ONE * -0.1, Vector3.ONE * 0.2)
+	return mi
+
+
 ## The motes' instances for these pencils ([{from, run, radius...}]): `per_m` a metre of each, `most` in all (every
 ## pencil thinned alike past that), 16 floats a mote: its transform (the hole's mouth) and its custom data (the
 ## pencil's run, the hole's radius as drawn, the hole's seed, the mote's number). The seed is the hole's own place,
