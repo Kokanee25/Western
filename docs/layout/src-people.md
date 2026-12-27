@@ -647,22 +647,24 @@
   badge.json's charge `lied`; the door counts whoever's name he had with it), `_remarks` (one against, one for: his news, `remarks`, and the jail's book), `_cells` (kept[k].word:
   hold, or go: home at noon). Speech's need `deputy`. Saved under the badge's. Traps: a town day turns at five, so two in the
   morning is still that night; `news.law` with no man and no Harlan gives the record to `whom` alone.
-  **Papers to serve** (#2272, `TownPapers` `src/people/town_papers.gd`, `job.papers`; `config/deputy.json` `papers`, its `_doc` the
-  fee's source and the rules; lines `deputy.paper.*`, `reply.paper.*`; `test_town_papers.gd`, `test_town_papers_valley.gd`): one out at a
-  time from `list` (a `debt` one only while TownMoney has it owing). `day_lines` when the doctor has nothing else to say, `morning` once a day (one matter:
-  what came of one, a lie found out, heard, or asked). T at the man, faced (`TownReplies._keeper`: a reply that isn't an overheard one is kept by
-  whoever has `replies`, `reply_now`, `reply_text`, `replied`; `at_man` allows a man on his way along the street, ABOUT). `held[id]` {state given/served/off, known, lied, told,
-  paid, came}: a nod is a yes till the man who wanted it served tells the doctor (`not_served`: badge.json's `lied`). `fee_c` on the next
-  wage for each he has as served (`TownBadge` counts the wage again after an answer: `recount`). Traps: the need of a wage line must
-  still hold once the day's pay is paid (`owed`); small told news fades at five, so what he's told of the county's goes down in `marked`, saved; a line said to Harlan's face over a full screen is lost unless pinned (`_say` pins `reply.*`).
-  **The county's money** (#2272, `TownFines` `src/people/town_fines.gd`, `job.fines`; `config/deputy.json` `fines`, `table`, their `_doc`
-  the sources; lines `deputy.fines.*`, `deputy.table.*`, `reply.fine.*`, `reply.table.*`; `test_town_fines.gd`, `test_town_fines_valley.gd`): a man at
-  fists in town (`TownHappenings.offence`: a fight's winner, both of one stopped, both of a shoving) can be fined that day, T; he pays, or won't or can't
-  and there's G. The card table's fee: asked for in the month's first week, T at the barkeep. `takes` [{kind, whom, cents, rid, state}]: `held` in your
-  purse; the doctor asks (`_talk`: once he's heard of the fight or the fine, or of a payday; the table's each morning), a nod puts it `in` TownMoney's `county`; else `denied`, and once
-  he's heard of it (at once: asked `again`; the barkeep tells him the day after) it's `kept`: the news `kept`, badge.json's charge, and `deputy.wage.stopped` (`owe`, `stop`). Named wrong in
-  the telling it's still a fine; never heard of, it's yours. The badge going, what he's heard of comes off the pay (`square_up`). `_county` keeps a morning to one question
-  beside the round's. Whole cents: pocket + purse + book never changes but by the wage. Trap: `offences` aren't saved (a save is at dawn).
+  **Papers to serve** (#2272, `TownPapers`, `job.papers`; `config/deputy.json` `papers`, its `_doc` the sources and the rules;
+  lines `deputy.paper.*`, `reply.paper.*`; `test_town_papers*.gd`): one out at a time from `list` (a `debt` one only while
+  TownMoney has it owing). `day_lines` when the doctor has nothing else to say, `morning` once a day (one matter). T at the man,
+  faced (`TownReplies._keeper`: a reply that isn't an overheard one is kept by whoever has `replies`, `reply_now`, `reply_text`,
+  `replied`; `at_man` allows a man in the street, ABOUT). `held[id]` {state given/served/off, known, lied, told, paid, came}: a
+  nod is a yes till the man who wanted it served tells the doctor (`not_served`: badge.json's `lied`). `fee_c` on the next wage
+  (`recount` after an answer). Traps: the need of a wage line must still hold once the day's pay is paid (`owed`); small told
+  news fades at five, so what he's told of the county's goes down in `marked`, saved; a line said to Harlan over a full screen
+  is lost unless pinned (`_say` pins `reply.*`).
+  **The county's money** (#2272, `TownFines`, `job.fines`; `config/deputy.json` `fines`, `table`, their `_doc` the sources; lines
+  `deputy.fines.*`, `deputy.table.*`, `reply.fine.*`, `reply.table.*`; `test_town_fines*.gd`): a man at fists in town
+  (`TownHappenings.offence`) can be fined that day, T; he pays, or won't or can't and there's G. The card table's fee: asked for
+  in the month's first week, T at the barkeep. `takes` [{kind, whom, cents, rid, state}]: `held` in your purse; the doctor asks
+  (`_talk`: once he's heard of the fight or the fine, or of a payday; the table's each morning), a nod puts it `in` TownMoney's
+  `county`; else `denied`, and once he's heard of it (at once: asked `again`; the barkeep tells him the day after) it's `kept`:
+  the news `kept`, badge.json's charge, `deputy.wage.stopped` (`owe`, `stop`). Never heard of, it's yours. The badge going,
+  `square_up`. `_county` keeps a morning to one question beside the round's. Pocket + purse + book never changes but by the
+  wage. Trap: `offences` aren't saved (a save is at dawn).
   **What the house owes you** (#2230): `fists_down` (a man out cold too) goes through `_owe`: answered at once if the
   barkeep sees it, else kept (`_owes`, this day only, not saved) and answered as soon as he's back and sees you there
   (`_look_owed`; past `late_s` by the row's `late` answer). He doesn't run for the doctor first (`answers_first`, asked by
