@@ -140,6 +140,15 @@ extends Resource
 ## sun must run at least this far (m) on into the room for a shaft.
 @export var hole_probe := 0.003
 @export var hole_run_min := 0.25
+## A hole the sun's own line doesn't run through still lets it in, as film has it (#2163; Sean's rule of motivated
+## light, #2132: the player believes the source, he doesn't measure it). A ball's hole is a tunnel a board thick, or
+## a lined wall thick: the sun runs through it only when the shot came within about 25 degrees of the sun's own
+## line (5 through a lined wall), so a man shooting level into a room at four in the afternoon made holes and no
+## shafts. With this over 0, a hole has its shaft when, from its mouth on the room's side, the sun's line runs on
+## into the room, and up that line nothing but the wall itself stands in the way within this far (m): the sun up to
+## about 68 degrees off a lined wall's face. Past the wall the line must still be open to the sun (a porch roof or
+## a neighbour shades it as before). 0: only a hole the sun truly runs through.
+@export var hole_wall_reach := 0.35
 ## The shaft: the sun's image through a pinhole (critic round 1 of #2163: a box of one width and one brightness
 ## "read as drawn lines, gold rods"). At the wall it's the hole's own width (the ball's carve, between
 ## hole_radius_min and hole_radius_max, m), its edge hole_edge_soft; from there it widens by the sun's half degree

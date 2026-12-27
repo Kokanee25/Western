@@ -450,6 +450,89 @@ func test_a_balls_hole_the_sun_gets_through_has_a_pencil_of_dust_and_a_spot() ->
 	await _tidy(parts + [bal])
 
 
+## (#2163, film's way: `hole_wall_reach`) A level shot with the sun high: the sun's line doesn't run through the
+## hole (the board's own thickness stands in it), so by the true test it has no shaft. With the dial it has one,
+## from the hole's mouth on the room's side, down the sun's line.
+func test_a_level_shots_hole_has_its_shaft_as_film_has_it() -> void:
+	if not StructureMember.voxels_available():
+		check(false, "the native plugin carves (VoxelMember registered, voxel damage on)")
+		return
+	var l := Vector3(1.0, -0.9, 0.15).normalized()  # (on the left wall, 42 degrees up)
+	var parts: Array = await _scene(l)
+	var b: FalseFrontBuilding = parts[0]
+	var ss: SunShafts = parts[2]
+	var h := ss.house_of(b)
+	var tn := SunShafts.tune()
+	var was := tn.hole_wall_reach
+	check(was > 0.0, "the game has it on (%.2f m)" % was)
+	tn.hole_wall_reach = 0.0
+	var bal := Ballistics.new()
+	add_child(bal)
+	var space := b.get_world_3d().direct_space_state
+	var way := Vector3.RIGHT  # (level, square on to the left wall)
+	# A place on the left wall's boards with no stud behind it, nor in the sun's line on into the room.
+	var at := Vector3.INF
+	for i in 16:
+		var p := b.to_global(Vector3(0.0, 2.0, b.depth * 0.35 + 0.11 * i))
+		var q := PhysicsRayQueryParameters3D.create(p - way * 1.5, p + way * 0.25, Layers.WORLD)
+		var first := space.intersect_ray(q)
+		if first.is_empty() or not first.collider is StructureMember:
+			continue
+		q.exclude = [first.rid]
+		if not space.intersect_ray(q).is_empty():
+			continue
+		var inside: Vector3 = first.position + way * 0.06
+		if space.intersect_ray(PhysicsRayQueryParameters3D.create(inside, inside + l * 0.6, Layers.WORLD)).is_empty():
+			at = p
+			break
+	check(at.is_finite(), "a board of the left wall with nothing behind it")
+	if not at.is_finite():
+		tn.hole_wall_reach = was
+		await _tidy(parts + [bal])
+		return
+	var gun := RevolverTuning.new()
+	var ball := bal.fire(at - way * 1.5, way, gun.muzzle_velocity, gun.bullet_mass, gun.bullet_diameter)
+	for i in 90:
+		await physics_frames(1)
+		if bal.bullets.is_empty():
+			break
+	check(not ball.hits.is_empty() and ball.hits[0].penetrated, "the ball goes through the board")
+	var works := b.get_node_or_null(^"VoxelWorks") as VoxelWorks
+	if works:
+		works.finish()
+	await _settle(ss)
+	var holed := h.holed.size()
+	check(holed >= 1, "its hole is known (%d members holed)" % holed)
+	check_eq(h.hole_lines.size(), 0, "by the true test the sun doesn't run through a level hole: no shaft")
+	tn.hole_wall_reach = was
+	ss.redo()
+	await _settle(ss)
+	check_eq(h.hole_lines.size(), 1, "as film has it: the hole has its shaft")
+	if h.hole_lines.size() == 1:
+		var line: Dictionary = h.hole_lines[0]
+		check((line.from as Vector3).distance_to(at) < 0.08, "from the hole's mouth in the room (%.3f m off)" % (line.from as Vector3).distance_to(at))
+		check(b.to_local(line.from).x > 0.0, "on the room's side of the board")
+		check(rad_to_deg(((line.to as Vector3) - (line.from as Vector3)).angle_to(l)) < 0.5, "down the sun's line, not the ball's")
+		var lands := b.to_local(line.to)
+		check(lands.x > 0.3 and lands.x < b.width + 0.1 and lands.y < 2.0, "on into the room and down (%s)" % lands)
+		check_eq(h.hole_spots.filter(func(d: Decal) -> bool: return d.visible).size(), 1, "one spot where it lands")
+	# A ball out through the far wall, which the sun is off: the room's own walls and roof shade that line.
+	var out_at := b.to_global(Vector3(b.width, 1.2, b.depth * 0.5))
+	bal.fire(out_at - way * 1.0, way, gun.muzzle_velocity, gun.bullet_mass, gun.bullet_diameter)
+	for i in 90:
+		await physics_frames(1)
+		if bal.bullets.is_empty():
+			break
+	if works == null:
+		works = b.get_node_or_null(^"VoxelWorks") as VoxelWorks
+	if works:
+		works.finish()
+	await _settle(ss)
+	check(h.holed.size() > holed, "the second ball's hole is known (%d members holed)" % h.holed.size())
+	check_eq(h.hole_lines.size(), 1, "a hole in the wall the sun is off still has none")
+	await _tidy(parts + [bal])
+
+
 func test_a_low_suns_dust_is_thinner() -> void:
 	# (#2163) Beams lying flat across a whole room: the eye looks through all of them at once.
 	var tn := SunShaftTuning.new()

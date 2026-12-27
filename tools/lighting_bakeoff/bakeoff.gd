@@ -7,7 +7,7 @@ extends SceneTree
 ##   (D, HDDAGI, isn't in Godot 4.7 or 4.8: skipped.)
 ##
 ##   xvfb-run -a godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- \
-##       --lot=saloon|undertaker --out=DIR [--frames=DIR] [--size=1280x720] [--methods=A,B,C] [--steps=stills,pan,bench,hero,break]
+##       --lot=saloon|undertaker --out=DIR [--frames=DIR] [--size=1280x720] [--methods=A,B,C] [--steps=stills,pan,bench,hero,break] (herofilm: the hero shot as a film, into --frames)
 ##       [--bake=DIR] [--density=16] [--quality=1] [--subdiv=2] [--views=wide,...] [--variants=FILE.json]
 ##
 ## --variants (#2176): A's stills (and its bench) again under each set of dials in the file, in one load ({"name": {"dial": value}}:
@@ -247,7 +247,7 @@ func _run() -> void:
 			await _state(m, "built", true)
 	if "B" in methods:
 		await _state("B", "built", true)
-	if "hero" in steps and spec.has("hero_view"):
+	if ("hero" in steps or "herofilm" in steps) and spec.has("hero_view"):
 		await _hero()
 	if "break" in steps:
 		await _break()
@@ -1283,13 +1283,16 @@ func _hero() -> void:
 				clear = false
 		if clear:
 			spots.append(p)
-	for i in spots.size():
-		var dir := (inward + (wf.along as Vector3) * rng.randf_range(-0.05, 0.05) + Vector3.UP * rng.randf_range(-0.03, 0.03)).normalized() if i < 16 else sun.normalized()
-		if dir.dot(inward) < 0.15:
-			dir = inward
-		var at: Vector3 = (wf.origin as Vector3) + (wf.along as Vector3) * spots[i].x + Vector3.UP * spots[i].y
-		_fire_balls(at - dir * (1.2 / dir.dot(inward)), dir)
-	_recast_shafts()
+	if "herofilm" in steps:
+		await _hero_film(spots, wf)
+	else:
+		for i in spots.size():
+			var dir := (inward + (wf.along as Vector3) * rng.randf_range(-0.05, 0.05) + Vector3.UP * rng.randf_range(-0.03, 0.03)).normalized() if i < 16 else sun.normalized()
+			if dir.dot(inward) < 0.15:
+				dir = inward
+			var at: Vector3 = (wf.origin as Vector3) + (wf.along as Vector3) * spots[i].x + Vector3.UP * spots[i].y
+			_fire_balls(at - dir * (1.2 / dir.dot(inward)), dir)
+		_recast_shafts()
 	await _tick(180)
 	var holes: Array = []
 	for m in b.get_members():
@@ -1314,6 +1317,50 @@ func _hero() -> void:
 	clock.set_time(hour)
 	_recast_shafts()
 	await _set_method("A")
+
+
+## The hero shot as a film (#2163; Sean's moment 7 on #2132: shot at in a dark building): the showroom boarded and
+## dark, then balls through the alley wall, level, as men in the alley would fire them (never down the sun's own
+## line: what play gives), three slow, then quicker, then in bursts. Nothing is told to SunShafts: each hole's
+## shaft and spot come as the game finds them (`hole_wait` after the last hit, so a burst's come together). The
+## camera holds `hero_view`, then eases to `hero_close`, along the wall into the beams. Frames at 30 a second
+## into <frames>/hero_film (two of the game's frames each), for `@encode`.
+func _hero_film(spots: Array[Vector2], wf: Dictionary) -> void:
+	var dir_name := frames_dir + "/hero_film"
+	DirAccess.make_dir_recursive_absolute(dir_name)
+	var inward: Vector3 = wf.inward
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1882
+	var at: Array[float] = []
+	var t := 3.0
+	for i in spots.size():
+		at.append(t)
+		if i < 3:
+			t += 1.2
+		elif i < 10:
+			t += rng.randf_range(0.45, 0.8)
+		else:  # (bursts of four, a breath between them)
+			t += 0.7 if (i - 10) % 4 == 3 else rng.randf_range(0.1, 0.18)
+	var shots_end := t
+	var total := shots_end + 7.5
+	var a: Array = spec.hero_view
+	var c: Array = spec.hero_close
+	_look(a)
+	await _settle(24)
+	var next := 0
+	for f in int(total * 30.0):
+		var now := f / 30.0
+		while next < at.size() and at[next] <= now:
+			var dir := (inward + (wf.along as Vector3) * rng.randf_range(-0.15, 0.15) + Vector3.UP * rng.randf_range(-0.05, 0.03)).normalized()
+			var p: Vector3 = (wf.origin as Vector3) + (wf.along as Vector3) * spots[next].x + Vector3.UP * spots[next].y
+			_fire_balls(p - dir * (1.2 / dir.dot(inward)), dir)
+			next += 1
+		var k := smoothstep(shots_end + 0.5, total - 2.0, now)
+		_look([(a[0] as Vector3).lerp(c[0], k), (a[1] as Vector3).lerp(c[1], k), lerpf(a[2], c[2], k)])
+		await process_frame
+		await process_frame
+		vp.get_texture().get_image().save_png("%s/%04d.png" % [dir_name, f])
+	say("hero film: %d balls in %.1f s, %d frames" % [spots.size(), shots_end, int(total * 30.0)])
 
 
 func _recast_shafts() -> void:
