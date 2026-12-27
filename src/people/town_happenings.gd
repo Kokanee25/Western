@@ -727,8 +727,8 @@ func _say(pid: StringName, id: String, other := &"", extra := {}, must := true, 
 	var to: Node = at if at != null else (folk.folk_man(other) if other != &"" else null)  # (`at`: said to him, the deputy, about `other`)
 	if to != null:
 		o["to"] = to
-	if at is Player and id.begins_with("tomorrow."):
-		o["pin"] = true  # (said once, to his face, of what he did: not lost under the room's chat, #2256)
+	if at is Player and (id.begins_with("tomorrow.") or id.begins_with("reply.")):
+		o["pin"] = true  # (said once, to his face, of what he did: not lost under the room's chat, #2256, #2272)
 	var wait := maxf(Speech.left_s(m), float(_mouth.get(pid, 0.0)) - folk._ran) \
 			if id.get_slice(".by.", 0) in CLIMB_DOWNS or id.begins_with("tomorrow.debt.") else 0.0  # (what he did last payday: said, not lost to her last word)
 	if wait > 0.0:

@@ -1848,7 +1848,7 @@
      "delivery": "",
      "words": [
       {
-       "text": "You told {whom} the street was walked. It wasn't, was it?",
+       "text": "You told {whom} a thing was done, and it wasn't. It's got about.",
        "status": "new"
       }
      ],
@@ -1864,7 +1864,7 @@
      "delivery": "",
      "words": [
       {
-       "text": "{Who} told {whom} the street was walked. It wasn't.",
+       "text": "{Who} told {whom} a thing was done, and it wasn't.",
        "status": "new"
       }
      ],
@@ -1880,7 +1880,7 @@
      "delivery": "",
      "words": [
       {
-       "text": "Somebody told {whom} the street was walked. It wasn't.",
+       "text": "Somebody told {whom} a thing was done, and it wasn't.",
        "status": "new"
       }
      ],
@@ -2137,6 +2137,102 @@
       }
      ],
      "added": "2026-12-23 (#2206)",
+     "takes": []
+    },
+    {
+     "id": "news.served.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownPapers): his version: the deputy served a paper (to Harlan's face)",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You served that paper on {whom}, {at}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "news.served",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownPapers): his version: the deputy served a paper",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} served a paper on {whom}, {at}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "news.served.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownPapers): his version: the deputy served a paper (who dropped in the telling)",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Somebody served a paper on {whom}, {at}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "news.not_served.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownPapers): his version: a paper that never was served (to Harlan's face)",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Whom} went to the doctor about that paper you never served.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "news.not_served",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownPapers): his version: a paper that never was served",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Whom} went to the doctor about a paper. It was never served.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "news.not_served.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownPapers): his version: a paper that never was served (who dropped in the telling)",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Whom} went to the doctor about a paper. It was never served.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
      "takes": []
     }
    ]
@@ -3440,6 +3536,7 @@
      },
      "condition": "",
      "delivery": "Low, not to Harlan's face.",
+     "tag": "low",
      "words": [
       {
        "text": "Badge on his chest and he just stands there.",
@@ -3462,6 +3559,7 @@
      },
      "condition": "",
      "delivery": "Low, not to Harlan's face.",
+     "tag": "low",
      "words": [
       {
        "text": "Badge on and he watched {whom} get robbed.",
@@ -6096,6 +6194,8 @@
      },
      "condition": "",
      "delivery": "worried",
+     "tag": "scared",
+     "strength": 0.5,
      "words": [
       {
        "text": "Better than a thousand dollars on that book, and not forty in the drawer.",
@@ -6116,6 +6216,8 @@
      },
      "condition": "",
      "delivery": "dry",
+     "tag": "sly",
+     "strength": 0.6,
      "words": [
       {
        "text": "Mr. Peck was in again. A paper collar. That makes one a week since March, and never so much as a spool of thread with it.",
@@ -6136,6 +6238,7 @@
      },
      "condition": "",
      "delivery": "low",
+     "tag": "low",
      "words": [
       {
        "text": "She pays cash, that girl. I will say that for her, and I'll thank you not to repeat it.",
@@ -6160,6 +6263,8 @@
      },
      "condition": "",
      "delivery": "grumbling",
+     "tag": "angry",
+     "strength": 0.4,
      "words": [
       {
        "text": "Oats is two cents a pound now. Two cents. And that bay'd eat the manger if I let him.",
@@ -6207,6 +6312,8 @@
      },
      "condition": "",
      "delivery": "dry",
+     "tag": "sly",
+     "strength": 0.6,
      "words": [
       {
        "text": "Carpet in the front rooms now, and the mine's men in the back same as ever. I guess I know which pays on Saturday.",
@@ -6273,6 +6380,8 @@
      },
      "condition": "",
      "delivery": "dry",
+     "tag": "sly",
+     "strength": 0.6,
      "words": [
       {
        "text": "Eleven shutters on that saloon. I have the one on the church, and it wants a hinge.",
@@ -6315,6 +6424,8 @@
      },
      "condition": "",
      "delivery": "worried",
+     "tag": "scared",
+     "strength": 0.5,
      "words": [
       {
        "text": "The survey stakes run right past my corner. I walked out and looked at them again this morning.",
@@ -6334,6 +6445,8 @@
      },
      "condition": "",
      "delivery": "loud",
+     "tag": "proud",
+     "strength": 0.6,
      "words": [
       {
        "text": "Railroad! Wasn't for the railroad I'd have forty head of oxen and a boy to cuss 'em for me.",
@@ -6380,6 +6493,8 @@
      },
      "condition": "",
      "delivery": "dry",
+     "tag": "sly",
+     "strength": 0.6,
      "words": [
       {
        "text": "Mine's under the bench. Walnut, brass handles. I lie in it Sundays to see it still fits.",
@@ -16552,6 +16667,8 @@
      },
      "condition": "",
      "delivery": "dry",
+     "tag": "sly",
+     "strength": 0.6,
      "words": [
       {
        "text": "That shelf's a quarter inch off the level, Lusk.",
@@ -16612,6 +16729,8 @@
      "when": "19:30 to 22:15, a payday",
      "condition": "",
      "delivery": "dry",
+     "tag": "sly",
+     "strength": 0.6,
      "words": [
       {
        "text": "That's a third thing.",
@@ -16660,6 +16779,8 @@
      "when": "19:30 to 22:15, a payday",
      "condition": "",
      "delivery": "dry",
+     "tag": "sly",
+     "strength": 0.6,
      "words": [
       {
        "text": "Is it nailed?",
@@ -16680,6 +16801,7 @@
      "when": "19:30 to 22:15, a payday",
      "condition": "",
      "delivery": "proud",
+     "tag": "proud",
      "words": [
       {
        "text": "It's nailed and it's standing. That's more than a box has to do.",
@@ -16707,6 +16829,8 @@
      },
      "condition": "",
      "delivery": "dry",
+     "tag": "sly",
+     "strength": 0.6,
      "words": [
       {
        "text": "That's three, Jory. I'm counting if you ain't.",
@@ -16755,6 +16879,7 @@
      },
      "condition": "",
      "delivery": "sly",
+     "tag": "sly",
      "words": [
       {
        "text": "Kitty. Table by the window's got money and no company.",
@@ -16775,6 +16900,8 @@
      "when": "20:30 to 22:00, a payday",
      "condition": "",
      "delivery": "teasing",
+     "tag": "mocking",
+     "strength": 0.7,
      "words": [
       {
        "text": "Then it's got one of them coming.",
@@ -16802,6 +16929,7 @@
      },
      "condition": "",
      "delivery": "low",
+     "tag": "low",
      "words": [
       {
        "text": "My father watered sheep on that creek before there was a fence in this valley. Nobody asked him for a paper.",
@@ -16822,6 +16950,8 @@
      "when": "19:00 to 23:00",
      "condition": "",
      "delivery": "dry",
+     "tag": "sly",
+     "strength": 0.6,
      "words": [
       {
        "text": "Nobody had a paper to ask with.",
@@ -16869,6 +16999,8 @@
      },
      "condition": "",
      "delivery": "loud",
+     "tag": "proud",
+     "strength": 0.6,
      "words": [
       {
        "text": "I said to him, I said, you can stop my credit but you can't stop my mouth, and he never had a word to say to that, not a word.",
@@ -16889,6 +17021,8 @@
      "when": "19:00 to 24:00",
      "condition": "",
      "delivery": "dry",
+     "tag": "sly",
+     "strength": 0.6,
      "words": [
       {
        "text": "I had one. You wasn't listening.",
@@ -19032,6 +19166,7 @@
      "when": "19:00 to 24:00, a payday",
      "condition": "",
      "delivery": "sly",
+     "tag": "sly",
      "words": [
       {
        "text": "Tell him so.",
@@ -19052,6 +19187,8 @@
      "when": "19:00 to 24:00, a payday",
      "condition": "",
      "delivery": "dry",
+     "tag": "sly",
+     "strength": 0.6,
      "words": [
       {
        "text": "I told'n. He cut a notch in his stick.",
@@ -19080,6 +19217,7 @@
      },
      "condition": "",
      "delivery": "sly",
+     "tag": "sly",
      "words": [
       {
        "text": "What'd they hand you?",
@@ -19100,6 +19238,8 @@
      "when": "19:00 to 24:00, a payday",
      "condition": "",
      "delivery": "dry",
+     "tag": "sly",
+     "strength": 0.6,
      "words": [
       {
        "text": "Fifteen. Less the candle.",
@@ -19120,6 +19260,8 @@
      "when": "19:00 to 24:00, a payday",
      "condition": "",
      "delivery": "grumbling",
+     "tag": "angry",
+     "strength": 0.4,
      "words": [
       {
        "text": "Seven and a half, me. And the Company calls it wages.",
@@ -19140,6 +19282,8 @@
      "when": "19:00 to 24:00, a payday",
      "condition": "",
      "delivery": "warm",
+     "tag": "laughing",
+     "strength": 0.35,
      "words": [
       {
        "text": "Thee wants to come underground.",
@@ -19248,6 +19392,8 @@
      "when": "19:00 to 00:30, a payday",
      "condition": "",
      "delivery": "dry",
+     "tag": "sly",
+     "strength": 0.6,
      "words": [
       {
        "text": "My father has a team. He would not rent it for corn.",
@@ -19276,6 +19422,7 @@
      },
      "condition": "",
      "delivery": "proud",
+     "tag": "proud",
      "words": [
       {
        "text": "Link and pin. You drop the pin when the cars come together. I have watched it a hundred times.",
@@ -19296,6 +19443,8 @@
      "when": "20:00 to 23:00, a payday",
      "condition": "",
      "delivery": "dry",
+     "tag": "sly",
+     "strength": 0.6,
      "words": [
       {
        "text": "And how many fingers have they, the men thee watched?",
@@ -19336,6 +19485,8 @@
      "when": "20:00 to 23:00, a payday",
      "condition": "",
      "delivery": "warm",
+     "tag": "laughing",
+     "strength": 0.35,
      "words": [
       {
        "text": "I'd go down a wet shaft sooner. A shaft don't come at 'ee backwards.",
@@ -19364,6 +19515,8 @@
      },
      "condition": "",
      "delivery": "loud",
+     "tag": "proud",
+     "strength": 0.6,
      "words": [
       {
        "text": "That's a store shirt. That's a two-dollar shirt.",
@@ -19404,6 +19557,7 @@
      "when": "20:00 to 23:00, a payday",
      "condition": "",
      "delivery": "sly",
+     "tag": "sly",
      "words": [
       {
        "text": "Sheep don't pay for that. Who's paying you, Sebio?",
@@ -19424,6 +19578,8 @@
      "when": "20:00 to 23:00, a payday",
      "condition": "",
      "delivery": "cold",
+     "tag": "angry",
+     "strength": 0.4,
      "words": [
       {
        "text": "A man who does not ask what I buy.",
@@ -19512,6 +19668,8 @@
      "when": "19:30 to 22:45, a payday",
      "condition": "",
      "delivery": "cold",
+     "tag": "angry",
+     "strength": 0.4,
      "words": [
       {
        "text": "Then it knows the figure.",
@@ -19600,6 +19758,7 @@
      "when": "19:45 to 22:45, a payday",
      "condition": "",
      "delivery": "low",
+     "tag": "low",
      "words": [
       {
        "text": "A horse. He step on it. ... Ja, a horse.",
@@ -19668,6 +19827,8 @@
      "when": "20:15 to 22:00, a payday",
      "condition": "",
      "delivery": "worried",
+     "tag": "scared",
+     "strength": 0.5,
      "words": [
       {
        "text": "Those are, I'm afraid, not free.",
@@ -19688,6 +19849,8 @@
      "when": "20:15 to 22:00, a payday",
      "condition": "",
      "delivery": "dry",
+     "tag": "sly",
+     "strength": 0.6,
      "words": [
       {
        "text": "So. I dig some more.",
@@ -19736,6 +19899,8 @@
      "when": "20:15 to 22:00, a payday",
      "condition": "",
      "delivery": "worried",
+     "tag": "scared",
+     "strength": 0.5,
      "words": [
       {
        "text": "I was passing, Mr. Pratt. On the way to the creek.",
@@ -19776,6 +19941,7 @@
      "when": "20:15 to 22:00, a payday",
      "condition": "",
      "delivery": "low",
+     "tag": "low",
      "words": [
       {
        "text": "Yes, sir. I found that out.",
@@ -19804,6 +19970,8 @@
      },
      "condition": "",
      "delivery": "grumbling",
+     "tag": "angry",
+     "strength": 0.4,
      "words": [
       {
        "text": "Forty men, and not one of them sick till the doctor asked.",
@@ -19844,6 +20012,8 @@
      "when": "19:15 to 22:30, a payday",
      "condition": "",
      "delivery": "grumbling",
+     "tag": "angry",
+     "strength": 0.4,
      "words": [
       {
        "text": "Whether the dust troubled them. Now it troubles them all.",
@@ -19864,6 +20034,8 @@
      "when": "19:15 to 22:30, a payday",
      "condition": "",
      "delivery": "dry",
+     "tag": "sly",
+     "strength": 0.6,
      "words": [
       {
        "text": "I'd not have asked.",
@@ -19932,6 +20104,8 @@
      "when": "19:15 to 22:30, a payday",
      "condition": "",
      "delivery": "dry",
+     "tag": "sly",
+     "strength": 0.6,
      "words": [
       {
        "text": "Wolves, they tell me.",
@@ -19952,6 +20126,8 @@
      "when": "19:15 to 22:30, a payday",
      "condition": "",
      "delivery": "dry",
+     "tag": "sly",
+     "strength": 0.6,
      "words": [
       {
        "text": "There's a deal of wolves this year, then.",
@@ -19980,6 +20156,8 @@
      },
      "condition": "",
      "delivery": "grumbling",
+     "tag": "angry",
+     "strength": 0.4,
      "words": [
       {
        "text": "Hollis sells cartridges off the same shelf as his calico. A nickel under me.",
@@ -20020,6 +20198,8 @@
      "when": "19:15 to 22:30, a payday",
      "condition": "",
      "delivery": "dry",
+     "tag": "sly",
+     "strength": 0.6,
      "words": [
       {
        "text": "He knows the price of them.",
@@ -20516,6 +20696,8 @@
      "when": "19:00 to 24:00",
      "condition": "",
      "delivery": "sharp",
+     "tag": "angry",
+     "strength": 0.7,
      "words": [
       {
        "text": "You'll be along a bar late, Mr. Stiles. You always are.",
@@ -25501,6 +25683,8 @@
      },
      "condition": "",
      "delivery": "loud",
+     "tag": "proud",
+     "strength": 0.6,
      "words": [
       {
        "text": "Lusk! Carpenter and joiner. That shelf back of the bar's mine. Don't put a level on it.",
@@ -25526,6 +25710,8 @@
      },
      "condition": "",
      "delivery": "loud",
+     "tag": "proud",
+     "strength": 0.6,
      "words": [
       {
        "text": "Deputy! You want a door for that jail, a rack, a gallows, you come to me. Not the gallows. I didn't say that.",
@@ -25547,6 +25733,8 @@
      },
      "condition": "",
      "delivery": "loud",
+     "tag": "proud",
+     "strength": 0.6,
      "words": [
       {
        "text": "Anything you want built, I build. Anything you want built square costs more.",
@@ -25569,6 +25757,8 @@
      },
      "condition": "",
      "delivery": "worried",
+     "tag": "scared",
+     "strength": 0.5,
      "words": [
       {
        "text": "Lathrop, of the bank. Edwin. It's the one glass, of a Saturday. I'm home by ten.",
@@ -25594,6 +25784,8 @@
      },
      "condition": "",
      "delivery": "worried",
+     "tag": "scared",
+     "strength": 0.5,
      "words": [
       {
        "text": "Oh. Deputy. Good evening. There isn't... is there anything wrong at the bank?",
@@ -25615,6 +25807,8 @@
      },
      "condition": "",
      "delivery": "worried",
+     "tag": "scared",
+     "strength": 0.5,
      "words": [
       {
        "text": "I beg your pardon, the bank doesn't say anything. I'm not to, I mean.",
@@ -25713,6 +25907,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Dry.",
+     "tag": "sly",
+     "strength": 0.6,
      "words": [
       {
        "text": "Found your own chair yet?",
@@ -25733,6 +25929,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Quiet. Not a request.",
+     "tag": "low",
+     "strength": 0.7,
      "words": [
       {
        "text": "Not that one.",
@@ -25801,6 +25999,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Sharp.",
+     "tag": "angry",
+     "strength": 0.7,
      "words": [
       {
        "text": "You knock it down, you pick it up. Or I will.",
@@ -26013,6 +26213,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Uneasy.",
+     "tag": "scared",
+     "strength": 0.5,
      "words": [
       {
        "text": "Something on my face?",
@@ -26061,6 +26263,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Amused.",
+     "tag": "laughing",
+     "strength": 0.5,
      "words": [
       {
        "text": "Do I owe you money?",
@@ -26125,6 +26329,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Cold.",
+     "tag": "angry",
+     "strength": 0.4,
      "words": [
       {
        "text": "You owe me for a chair.",
@@ -26256,6 +26462,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Loud; the towel thrown down.",
+     "tag": "proud",
+     "strength": 0.6,
      "words": [
       {
        "text": "That's enough! You're done here tonight. Out.",
@@ -26331,6 +26539,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Close, quiet, not moving.",
+     "tag": "low",
+     "strength": 0.7,
      "needs": {
       "barred": true
      },
@@ -26614,6 +26824,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Quieter than the first time. Both hands where you can see them.",
+     "tag": "low",
+     "strength": 0.7,
      "needs": {
       "to": {
        "gun_out": true
@@ -26695,6 +26907,7 @@
      "when": "any",
      "condition": "",
      "delivery": "Low and hard.",
+     "tag": "low",
      "words": [
       {
        "text": "You'd rob a man in my house? Get out. Out!",
@@ -26803,6 +27016,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Level, tired.",
+     "tag": "sad",
+     "strength": 0.6,
      "needs": {
       "player": {
        "alive": true,
@@ -26830,6 +27045,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Level, tired.",
+     "tag": "sad",
+     "strength": 0.6,
      "needs": {
       "player": {
        "alive": true,
@@ -26907,6 +27124,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Dry.",
+     "tag": "sly",
+     "strength": 0.6,
      "needs": {
       "player": {
        "alive": true,
@@ -26930,6 +27149,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Quiet.",
+     "tag": "low",
+     "strength": 0.7,
      "needs": {
       "player": {
        "alive": true,
@@ -26939,7 +27160,7 @@
      },
      "words": [
       {
-       "text": "Twice now you've told me the street was walked when it wasn't.",
+       "text": "Twice now you've told me a thing was done when it wasn't.",
        "status": "new"
       }
      ],
@@ -26976,6 +27197,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Quiet.",
+     "tag": "low",
+     "strength": 0.7,
      "needs": {
       "player": {
        "alive": true,
@@ -26999,6 +27222,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Quiet.",
+     "tag": "low",
+     "strength": 0.7,
      "needs": {
       "player": {
        "alive": true,
@@ -27022,6 +27247,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Quiet.",
+     "tag": "low",
+     "strength": 0.7,
      "needs": {
       "player": {
        "alive": true,
@@ -27045,6 +27272,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Quiet.",
+     "tag": "low",
+     "strength": 0.7,
      "needs": {
       "player": {
        "alive": true,
@@ -27068,6 +27297,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Quiet.",
+     "tag": "low",
+     "strength": 0.7,
      "needs": {
       "player": {
        "alive": true,
@@ -27091,6 +27322,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Quiet.",
+     "tag": "low",
+     "strength": 0.7,
      "needs": {
       "player": {
        "alive": true,
@@ -27114,6 +27347,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Quiet.",
+     "tag": "low",
+     "strength": 0.7,
      "needs": {
       "player": {
        "alive": true,
@@ -27123,7 +27358,7 @@
      },
      "words": [
       {
-       "text": "You've told me again that you walked it, and you hadn't.",
+       "text": "You've told me again that a thing was done, and it wasn't.",
        "status": "new"
       }
      ],
@@ -27137,6 +27372,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Quiet.",
+     "tag": "low",
+     "strength": 0.7,
      "needs": {
       "player": {
        "alive": true,
@@ -27219,6 +27456,8 @@
      },
      "condition": "",
      "delivery": "Sour, not loud.",
+     "tag": "proud",
+     "strength": 0.6,
      "words": [
       {
        "text": "You still owe me. Don't think I forgot.",
@@ -27253,6 +27492,8 @@
      },
      "condition": "",
      "delivery": "Louder; the room hears.",
+     "tag": "proud",
+     "strength": 0.6,
      "words": [
       {
        "text": "I've asked civil. I'm done asking civil.",
@@ -27321,6 +27562,8 @@
      },
      "condition": "",
      "delivery": "Sour, not loud.",
+     "tag": "proud",
+     "strength": 0.6,
      "words": [
       {
        "text": "Well. Look who crawled in.",
@@ -27355,6 +27598,8 @@
      },
      "condition": "",
      "delivery": "Louder; the room hears.",
+     "tag": "proud",
+     "strength": 0.6,
      "words": [
       {
        "text": "Say that again. Go on.",
@@ -27423,6 +27668,8 @@
      },
      "condition": "",
      "delivery": "Sour, not loud.",
+     "tag": "proud",
+     "strength": 0.6,
      "words": [
       {
        "text": "That's my drink you've got down my sleeve.",
@@ -27457,6 +27704,8 @@
      },
      "condition": "",
      "delivery": "Louder; the room hears.",
+     "tag": "proud",
+     "strength": 0.6,
      "words": [
       {
        "text": "You'll buy me another, that's what you'll do.",
@@ -27641,6 +27890,8 @@
      },
      "condition": "",
      "delivery": "Loud.",
+     "tag": "proud",
+     "strength": 0.6,
      "words": [
       {
        "text": "Hey! That's mine!",
@@ -27663,6 +27914,8 @@
      },
      "condition": "",
      "delivery": "Loud.",
+     "tag": "proud",
+     "strength": 0.6,
      "words": [
       {
        "text": "Hey! {Whom}'s lifting {over}!",
@@ -27735,6 +27988,7 @@
      },
      "condition": "",
      "delivery": "Low, to Harlan.",
+     "tag": "low",
      "words": [
       {
        "text": "Deputy. I saw {whom} take {over} off {owner}.",
@@ -27847,6 +28101,7 @@
      },
      "condition": "",
      "delivery": "Sly.",
+     "tag": "sly",
      "words": [
       {
        "text": "Obliged, deputy. Won't happen again.",
@@ -28139,6 +28394,8 @@
      },
      "condition": "",
      "delivery": "Sharp.",
+     "tag": "angry",
+     "strength": 0.7,
      "words": [
       {
        "text": "I said no. Take your hand off the bar and go.",
@@ -28169,6 +28426,8 @@
      },
      "condition": "",
      "delivery": "Loud, so the bar hears.",
+     "tag": "proud",
+     "strength": 0.6,
      "words": [
       {
        "text": "Get away from me.",
@@ -28257,6 +28516,8 @@
      },
      "condition": "",
      "delivery": "Quiet, shaken or wry.",
+     "tag": "low",
+     "strength": 0.7,
      "words": [
       {
        "text": "Thank you.",
@@ -28484,6 +28745,8 @@
      },
      "condition": "",
      "delivery": "Loud, enjoying it.",
+     "tag": "proud",
+     "strength": 0.6,
      "words": [
       {
        "text": "Fight! Fight!",
@@ -28697,6 +28960,8 @@
      },
      "condition": "",
      "delivery": "Low and cold.",
+     "tag": "angry",
+     "strength": 0.4,
      "words": [
       {
        "text": "You want to make it that kind of night?",
@@ -29149,6 +29414,7 @@
      },
      "condition": "",
      "delivery": "Across the bar, low, a nod at the man.",
+     "tag": "low",
      "needs": {
       "happening": "stay",
       "fact": {
@@ -29221,6 +29487,8 @@
      },
      "condition": "",
      "delivery": "Dry. He lifts the bar's flap.",
+     "tag": "sly",
+     "strength": 0.6,
      "needs": {
       "to": {
        "alive": true,
@@ -29255,6 +29523,8 @@
      },
      "condition": "",
      "delivery": "At his shoulder, quiet.",
+     "tag": "low",
+     "strength": 0.7,
      "needs": {
       "to": {
        "alive": true,
@@ -29421,6 +29691,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Sharp, low.",
+     "tag": "angry",
+     "strength": 0.7,
      "needs": {
       "happening": "dispute",
       "to": {
@@ -29857,6 +30129,7 @@
      "when": "a payday evening, before the asking",
      "condition": "",
      "delivery": "Low, to the one beside them, an eye on the room.",
+     "tag": "low",
      "needs": {
       "planned": "dispute",
       "to": {
@@ -29896,6 +30169,7 @@
      },
      "condition": "",
      "delivery": "Low, a pack squared on the wood.",
+     "tag": "low",
      "needs": {
       "happening": "cut",
       "to": {
@@ -29927,6 +30201,8 @@
      },
      "condition": "",
      "delivery": "Dry.",
+     "tag": "sly",
+     "strength": 0.6,
      "needs": {
       "happening": "cut",
       "to": {
@@ -30164,6 +30440,8 @@
      },
      "condition": "",
      "delivery": "Tired, not unkind.",
+     "tag": "sad",
+     "strength": 0.6,
      "needs": {
       "happening": "closing",
       "player": {
@@ -30337,6 +30615,7 @@
      },
      "condition": "",
      "delivery": "Not to him: to whoever's beside him, not quite low enough.",
+     "tag": "low",
      "words": [
       {
        "text": "That's him. The one brought the sheriff in.",
@@ -30404,6 +30683,7 @@
      },
      "condition": "",
      "delivery": "Low, to the man beside him, watching Harlan.",
+     "tag": "low",
      "words": [
       {
        "text": "That's the one walked on past him, they say. Left him lying in the road.",
@@ -30454,6 +30734,8 @@
      },
      "condition": "",
      "delivery": "Quiet, looking up and down the street first.",
+     "tag": "low",
+     "strength": 0.7,
      "words": [
       {
        "text": "Paper says the sheriff named the man that shot him. To you. Half the town wants to know who, and the other half's afraid you'll say.",
@@ -30481,6 +30763,8 @@
      },
      "condition": "",
      "delivery": "Amused.",
+     "tag": "laughing",
+     "strength": 0.5,
      "words": [
       {
        "text": "Clarion says the man who brought the sheriff in wouldn't say a word. Bérubé's sore as a boil about it.",
@@ -30505,6 +30789,8 @@
      },
      "condition": "",
      "delivery": "Amused.",
+     "tag": "laughing",
+     "strength": 0.5,
      "words": [
       {
        "text": "Clarion says the man who rode past the sheriff wouldn't say a word to the paper either. Bérubé's sore as a boil about it.",
@@ -30585,6 +30871,7 @@
      "when": "he's walked over",
      "condition": "",
      "delivery": "Low, counting it out.",
+     "tag": "low",
      "needs": {
       "to": {
        "alive": true,
@@ -30612,6 +30899,8 @@
      "when": "after",
      "condition": "",
      "delivery": "Warm, and a little surprised.",
+     "tag": "laughing",
+     "strength": 0.35,
      "needs": {
       "to": {
        "alive": true,
@@ -30693,6 +30982,8 @@
      "when": "he's walked over",
      "condition": "",
      "delivery": "Loud for him. It costs him something.",
+     "tag": "proud",
+     "strength": 0.6,
      "needs": {
       "happening": "dispute",
       "to": {
@@ -30721,6 +31012,8 @@
      "when": "late, at the bar's end, or any night after",
      "condition": "",
      "delivery": "Very quiet. The room's face gone.",
+     "tag": "low",
+     "strength": 0.7,
      "needs": {
       "player": {
        "alive": true,
@@ -30775,6 +31068,8 @@
      "when": "G",
      "condition": "",
      "delivery": "Tired, more than sore.",
+     "tag": "sad",
+     "strength": 0.6,
      "needs": {
       "player": {
        "alive": true,
@@ -30793,6 +31088,189 @@
       }
      ],
      "added": "2026-12-25 (#2248)",
+     "takes": []
+    },
+    {
+     "id": "reply.paper.takes",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownPapers): handed a paper by the deputy, he takes it",
+     "when": "any",
+     "condition": "",
+     "delivery": "Holding his hand out for it.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Well. Let's have it.",
+       "status": "new"
+      },
+      {
+       "text": "Give it here, then.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "reply.paper.takes.hundred_eighteen",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownPapers): the shift boss, handed the mine's paper",
+     "when": "any",
+     "condition": "",
+     "delivery": "Bored.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "That's the mine's business, not mine. Give it here. I'll send it up.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "reply.paper.sour",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownPapers): he takes it badly",
+     "when": "any",
+     "condition": "",
+     "delivery": "Not looking at it.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "What do they pay you for that, Deputy?",
+       "status": "new"
+      },
+      {
+       "text": "All right. You've run your errand.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "reply.paper.sour.hundred_eighteen",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownPapers): the shift boss takes it badly",
+     "when": "any",
+     "condition": "",
+     "delivery": "Level, tired of it.",
+     "tag": "sad",
+     "strength": 0.6,
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "The office has the account. I've told him that, and I'll tell the judge.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "reply.paper.throws",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownPapers): he won't look at it: served all the same",
+     "when": "any",
+     "condition": "",
+     "delivery": "Angry. He lets it drop.",
+     "tag": "angry",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "I'm not reading that.",
+       "status": "new"
+      },
+      {
+       "text": "You can take that back where you got it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "reply.paper.throws.hundred_eighteen",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownPapers): the shift boss won't look at it",
+     "when": "any",
+     "condition": "",
+     "delivery": "Angry, low.",
+     "tag": "angry",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "So he's sent the law in after me. In front of my own men.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "reply.paper.thanks",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownPapers): the one who wanted it served, by and watching",
+     "when": "any",
+     "condition": "",
+     "delivery": "Quiet, pleased.",
+     "tag": "low",
+     "strength": 0.7,
+     "needs": {
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 16
+      }
+     },
+     "words": [
+      {
+       "text": "Obliged, Deputy. I never thought I'd see it done.",
+       "status": "new"
+      },
+      {
+       "text": "He's got it, then. Obliged to you.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
      "takes": []
     }
    ]
@@ -31954,6 +32432,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Dry.",
+     "tag": "sly",
+     "strength": 0.6,
      "needs": {
       "player": {
        "alive": true,
@@ -31985,6 +32465,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Pleased, near enough.",
+     "tag": "proud",
+     "strength": 0.7,
      "needs": {
       "player": {
        "alive": true,
@@ -32012,6 +32494,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Sober.",
+     "tag": "sad",
+     "strength": 0.5,
      "needs": {
       "player": {
        "alive": true,
@@ -32066,6 +32550,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Quiet. He looks at the badge.",
+     "tag": "low",
+     "strength": 0.7,
      "needs": {
       "player": {
        "alive": true,
@@ -32124,6 +32610,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Tired.",
+     "tag": "sad",
+     "strength": 0.6,
      "needs": {
       "player": {
        "alive": true,
@@ -32178,6 +32666,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Level, tired.",
+     "tag": "sad",
+     "strength": 0.6,
      "needs": {
       "player": {
        "alive": true,
@@ -32308,6 +32798,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Dry.",
+     "tag": "sly",
+     "strength": 0.6,
      "needs": {
       "player": {
        "alive": true,
@@ -32441,6 +32933,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Dry.",
+     "tag": "sly",
+     "strength": 0.6,
      "needs": {
       "player": {
        "alive": true,
@@ -32468,6 +32962,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Dry.",
+     "tag": "sly",
+     "strength": 0.6,
      "needs": {
       "player": {
        "alive": true,
@@ -32591,6 +33087,410 @@
       }
      ],
      "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "deputy.paper.give",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownPapers): a paper to serve on {whom}, wanted by {owner}, over {sum}",
+     "when": "any",
+     "condition": "",
+     "delivery": "Plain.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "paper"
+     },
+     "words": [
+      {
+       "text": "There's a paper to serve on {whom}. {owner} wants the {sum} he's owing.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.paper.give.hundred_eighteen",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownPapers): the first paper: the wagonwright's hundred and eighteen dollars. Only on a payday, when the shift boss is in town",
+     "when": "any",
+     "condition": "",
+     "delivery": "Plain.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "paper"
+     },
+     "words": [
+      {
+       "text": "There's a paper to serve. The wagonwright's suing the mine for his hundred and eighteen dollars.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.paper.fee",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownPapers): as he gives you one: how, and what it pays",
+     "when": "any",
+     "condition": "",
+     "delivery": "Holding it out.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "paper"
+     },
+     "words": [
+      {
+       "text": "It goes to {whom}, in his own hand. There's a dollar in it for you.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.paper.heard",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownPapers): the morning after: he's heard it was served",
+     "when": "any",
+     "condition": "",
+     "delivery": "Plain.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "paper_served"
+     },
+     "words": [
+      {
+       "text": "I hear {whom} got his paper. There's a dollar down to you for it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.paper.asks",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownPapers): the morning after, and he's heard nothing. A nod or a shake answers it",
+     "when": "any",
+     "condition": "",
+     "delivery": "Asking, not looking up.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "paper_out"
+     },
+     "words": [
+      {
+       "text": "That paper for {whom}. Has he got it?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.paper.good",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownPapers): you nod: he believes you",
+     "when": "any",
+     "condition": "",
+     "delivery": "Plain.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "Then that's off my desk. There's a dollar down to you.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.paper.no",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownPapers): you shake your head",
+     "when": "any",
+     "condition": "",
+     "delivery": "Plain.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "He can't answer it till he has it. Find him.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.paper.silent",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownPapers): you give him no answer",
+     "when": "any",
+     "condition": "",
+     "delivery": "Plain.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "I'll take it he hasn't.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.paper.lied",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownPapers): you told him it was served, it wasn't, and the one who wanted it served has been to see him",
+     "when": "any",
+     "condition": "",
+     "delivery": "Quiet. He looks at the badge.",
+     "tag": "low",
+     "strength": 0.7,
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "paper_lied"
+     },
+     "words": [
+      {
+       "text": "{owner} was in to see me. That paper was never served, and you told me it was.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.paper.came.paid",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownPapers): days on: the man served has paid. {sum} what he paid",
+     "when": "any",
+     "condition": "",
+     "delivery": "Plain.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "paper_came"
+     },
+     "words": [
+      {
+       "text": "{whom} paid {owner} the {sum}. It was your paper did that.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.paper.came.part",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownPapers): days on: he's paid as far as his pocket went",
+     "when": "any",
+     "condition": "",
+     "delivery": "Plain.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "paper_came"
+     },
+     "words": [
+      {
+       "text": "{whom} paid {owner} {sum} on that paper. It's all he had.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.paper.came.broke",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownPapers): days on: he'd nothing to pay with",
+     "when": "any",
+     "condition": "",
+     "delivery": "Plain.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "paper_came"
+     },
+     "words": [
+      {
+       "text": "{whom} hadn't a cent to put against that paper of {owner}'s.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.paper.came.time",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownPapers): days on, the mine's own paper: no money yet",
+     "when": "any",
+     "condition": "",
+     "delivery": "Plain.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "paper_came"
+     },
+     "words": [
+      {
+       "text": "The mine's asked for time on the wagonwright's hundred and eighteen dollars.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.wage.papers",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownPapers): payday: the fees for papers he has as served. {over}: what they come to",
+     "when": "any",
+     "condition": "",
+     "delivery": "Counting it out.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "owed"
+     },
+     "words": [
+      {
+       "text": "And {over} for serving papers.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.paper.fee.hundred_eighteen",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownPapers): as he gives you the first one: how, where, and what it pays",
+     "when": "any",
+     "condition": "",
+     "delivery": "Holding it out.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "paper"
+     },
+     "words": [
+      {
+       "text": "Put it in the shift boss's hand. He's in the saloon of a payday. There's a dollar in it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
      "takes": []
     }
    ]
