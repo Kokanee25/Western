@@ -261,8 +261,10 @@ untouched. **The stars** come out from `sky.stars_first` to `sky.stars_all` (the
 `RealSky.star_fade`). **The far land's haze is by bearing** (`FarLand.set_haze`'s `toward` and `bearing`, the
 shader's `haze_sun`, `sun_bearing`): toward the sun the land is seen through the sun's glow low on that side,
 taken evenly by every colour (the dust's forward glow: the sun's colour), the rest through the horizon's
-radiance away from the sun (the mean round the compass made the hills away from a low sun turquoise). The sun's
-own light, its disk and the moon keep the true sun. DayCycle's `daylight` (exposure, RoomLight's
+radiance away from the sun, and with the sun low (`RealSky.haze_even`, the shader's `haze_even`) the air takes
+that colour evenly on every bearing, not the short waves first (the mean round the compass and the day's blue
+weights made the hills away from a low sun turquoise). The sun's own light, its disk and the moon keep the true
+sun. DayCycle's `daylight` (exposure, RoomLight's
 windows, SightLight) still ends with the sun 3 degrees down. The rig's street shots:
 `tools/lighting_bakeoff/plans/street.json` (`"world": true` shots, `--shots=`), trial dials `sky.<section>.<dial>`.
 **The clouds** (`src/render/cloud_layer.gdshader`): a dome kept on the camera, drawn at the back of the

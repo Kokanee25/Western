@@ -1,5 +1,5 @@
 {
-	"_doc": "#2163: the sky's fill on the ground under the twilight (config/looks/real_sky.json's `sky.twilight_fill`) at 1 (off: the road at the black floor under a lit dusk sky) and at 5, beside the game's own.",
-	"fill1": {"sky.sky.twilight_fill": 1.0},
-	"fill5": {"sky.sky.twilight_fill": 5.0}
+	"_doc": "#2163: the sky's fill on the ground under the twilight (config/looks/real_sky.json's `sky.twilight_fill`) at 6 and at 20, beside the game's own. (At 1, off, the road under a lit dusk sky draws at the black floor; at 5 it has barely moved: grade A's toe, and a low moon that gives the road six times the dusk sky's fill.)",
+	"fill6": {"sky.sky.twilight_fill": 6.0},
+	"fill20": {"sky.sky.twilight_fill": 20.0}
 }

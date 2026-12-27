@@ -158,6 +158,18 @@ func test_the_stars_wait_for_the_dark() -> void:
 	check(is_equal_approx(RealSky.star_fade(-0.1, -0.03, -0.2), 1.0 - smoothstep(-0.2, -0.03, -0.1)), "the old fade with the old numbers")
 
 
+func test_the_far_lands_haze_is_by_bearing() -> void:
+	# (#2163, the bible's rule 9: a turquoise peak away from the dawn sun, a teal band under it)
+	check(is_equal_approx(RealSky.haze_even(0.5), 0.0), "by day the air scatters in the short waves first (blue hills)")
+	check(is_equal_approx(RealSky.haze_even(0.0), 1.0), "with the sun on the horizon it takes the horizon's colour evenly")
+	check(is_equal_approx(RealSky.haze_even(-0.2), 1.0), "and under it")
+	var mid := RealSky.haze_even(0.07)
+	check(mid > 0.5 and mid < 1.0, "most of the way with the sun 4 degrees up (%.2f)" % mid)
+	var code := FileAccess.get_file_as_string("res://src/render/far_land.gdshader")
+	for u: String in ["haze_sun", "sun_bearing", "haze_even"]:
+		check(code.contains("uniform") and code.contains(u), "the far land's shader takes %s" % u)
+
+
 func test_the_moon_by_date() -> void:
 	check(absf(SkyModel.moon_phase(1, 12.0) - 0.5) < 0.001, "day 1 at noon is the full moon (every shot so far)")
 	check(absf(SkyModel.moon_hour_lag(SkyModel.moon_phase(1, 12.0))) < 0.05, "and it rides where it always did")

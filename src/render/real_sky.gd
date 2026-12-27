@@ -561,10 +561,17 @@ func _horizon_colours(sun_dir: Vector3, moon_dir: Vector3, moon_sky: float, over
 	if murk > 0.0:
 		toward = toward.lerp(_overcast_grey(over), murk)
 		away = away.lerp(_overcast_grey(over), murk)
-	FarLand.set_haze(away, 1.6 * (1.0 + 2.5 * over + 4.0 * gloom + 400.0 * murk), toward, bearing)
+	FarLand.set_haze(away, 1.6 * (1.0 + 2.5 * over + 4.0 * gloom + 400.0 * murk), toward, bearing, haze_even(sun_dir.y))
 	var m := maxf(maxf(sum.x, sum.y), maxf(sum.z, 1e-5))
 	_fog_energy = clampf(m, 0.0, 4.0)
 	_fog = Color(sum.x / m, sum.y / m, sum.z / m).linear_to_srgb()
+
+
+## How evenly the far land's air takes the horizon's colour (FarLand.set_haze's `even`): 0 with the sky's sun over
+## 14 degrees up, 1 on the horizon and under it. A low sun's light has lost its blue on the way to the air between
+## here and the hills, so that air no longer scatters in the short waves first (a turquoise peak at dawn).
+static func haze_even(sun_y: float) -> float:
+	return 1.0 - smoothstep(0.0, 0.25, sun_y)
 
 
 ## The sky's radiance 3 degrees up on this bearing (a unit vector on the ground), as _horizon_colours sums it.
