@@ -1,0 +1,22 @@
+{
+ "ok": false,
+ "started": "2026-12-27T11:35:38+00:00",
+ "gpu": "NVIDIA RTX A4500",
+ "cloud": "COMMUNITY",
+ "rate_per_hour": 0.19,
+ "data_center": null,
+ "pod_minutes": 15.07,
+ "terminated": true,
+ "cost_estimate": 0.0477,
+ "month_spend_before": 31.7446874078787,
+ "month_spend_after": 31.781421297598172,
+ "month_cap": 44.0,
+ "wall_s": 907,
+ "error": "the pod never offered SSH",
+ "run": "581",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/52100045984",
+ "branch": "claude/art-light-hero",
+ "request": "requests/render/light-hero-2.txt",
+ "sha": "99c570833daca8cb115e34c7f99e972857b389ea",
+ "published": "2026-12-27T11:50:47+00:00"
+}
