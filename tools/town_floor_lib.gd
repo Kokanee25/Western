@@ -160,10 +160,11 @@ static func run(tree: SceneTree, tm: Node) -> Dictionary:
 		st.sleep.sleep_now(_pins(tree, st))
 		m.step("the boards under the furniture to rows")
 		r.rows_unpinned = st.sleep.asleep_n()
-		# And the boards a room's light looked at before the building rested (held a day as nodes).
+		# And the boards touched in the last day: nearly all what its furniture stands on (woken as it found its
+		# feet), a few a window's ray went on past (#2283).
 		st.sleep.touched_hold_s = 0.0
 		st.sleep.sleep_now(_pins(tree, st))
-		m.step("the boards a light has looked at to rows")
+		m.step("the boards touched in the last day (the furniture's floor) to rows")
 		_rows_meshes_go(st)
 		m.step("resting members' own meshes")
 		r.rows_after = st.sleep.asleep_n()
@@ -486,7 +487,7 @@ static func report(t: Dictionary, over_mb: float) -> void:
 		keys.sort_custom(func(a: String, b: String) -> bool: return d[a] > d[b])
 		for k: String in keys:
 			print("    %-78s %8.1f  %6.2f" % [k, float(d[k]) / 1024.0, float(d[k]) / n])
-	print("  by building: members (+ furniture's, in how many props), now and floor in KB a member, MB given back; rows of its own before > with the furniture's feet off > with the lights' looks let go, furniture's rows")
+	print("  by building: members (+ furniture's, in how many props), now and floor in KB a member, MB given back; rows of its own before > with the furniture's feet off > with what was touched in the last day let go, furniture's rows")
 	for r: Dictionary in t.buildings:
 		var bn := float(maxi(int(r.members) + int(r.kit_members), 1))
 		var s := 0.0
