@@ -38,7 +38,12 @@ for the county, and kept it. I had it from Doc."
 card table. Get it off him and bring it to me." T over the bar. "The county never dealt a hand in here. Take it." $28.40, five of
 it the county's.
 
-SUNDAY_HERE
+**Turned in.** Sunday 2 July: "That five dollars off the card table. Have you got it?" I nodded. $23.40 left, all mine, and
+$8.00 in the book.
+
+**Kept.** The same morning, and no. "Then get it. It's owed." I slept on it. Monday, by his door: "Now it's what the barkeep paid
+you. I never saw that either." "I told you how it would be. I'll have that badge." "What you kept comes to all I owed you.
+There's nothing over." Two days' pay is five dollars, and so was the table's: $28.40 in the purse, $8.00 in the book.
 
 ## What it found, and what was done
 
