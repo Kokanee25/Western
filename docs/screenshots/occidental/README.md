@@ -1,8 +1,44 @@
 # Salt Creek · The New Occidental
 
-[Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
+[Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
 
 Godot 4.7.2 captured these views under fixed sunlight with software Vulkan. Each pair uses the same camera. Select a picture to see it at full size. This small scene leaves out the surrounding town.
+
+## Round 4 · Cottonwoods and wind
+
+Two cottonwoods frame the saloon. Look for the shade on the side walk, bunchgrass around the posts and dust blowing across the road. The red siding has a little chalking and grime.
+
+![Cottonwoods framing the New Occidental, with a clear approach to the stairs](grove-corner.jpg)
+
+### Four seconds on the corner
+
+The camera and sun stay fixed. Watch the leaves and the moving patches of light on the wall to the left of the door.
+
+![A breeze moving the cottonwoods and their shadows on the saloon](grove-wind.gif)
+
+### At walking height
+
+**Before** · Round 3 daylight
+
+![The original approach to the saloon under Round 3 daylight](light-entry-trial.jpg)
+
+**After** · Round 4 under the same sun
+
+![Bunchgrass and shade beside the stairs, leaving the walkway clear](grove-entry.jpg)
+
+### Across the street
+
+**Before** · Round 3 daylight
+
+![The street before planting](light-corner-trial.jpg)
+
+**After** · Round 4
+
+![Matching camera with the new cottonwoods and roadside details](grove-corner.jpg)
+
+Both new control captures matched the Round 3 frames exactly. The smaller exterior scene omits the street props, people, furnishings and interior lighting. Some preview textures were limited to 512 pixels. The loop uses 40 frames from Godot and plays at 10 fps.
+
+Run `python3 tools/occidental/lab.py play grove` to see the corner in the valley, or `python3 tools/occidental/lab.py play light` to compare. The live scene checks both tree sites against the town's paths and props.
 
 ## Round 3 · Saloon daylight
 

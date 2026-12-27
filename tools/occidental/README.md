@@ -2,7 +2,7 @@
 
 [View the Godot screenshots](../../docs/screenshots/occidental/README.md)
 
-This branch starts from Western main at `18877bb`. It uses the game's valley, player, saloon, day cycle, terrain and scanned materials. The default launch stays on the existing look. The ground and wood trials cover the north boardwalk. The lighting trial fades around the saloon.
+This branch starts from Western main at `18877bb`. It uses the game's valley, player, saloon, day cycle, terrain and scanned materials. The default launch stays on the existing look. The ground and wood trials cover the north boardwalk. The lighting trial fades around the saloon. The grove trial adds cottonwoods and grass to the same corner.
 
 [Backyard](https://github.com/RezAIT00/backyard) is a reference for how daylight, shade and fine detail read at walking distance. Salt Creek stays in 1882. Check the ground at the foot of the steps, the transition onto the boards and the view through the doorway. The target is a street that looks used, with a clear path to the door.
 
@@ -15,6 +15,7 @@ python3 tools/occidental/lab.py play control
 python3 tools/occidental/lab.py play verge
 python3 tools/occidental/lab.py play porch
 python3 tools/occidental/lab.py play light
+python3 tools/occidental/lab.py play grove
 python3 tools/occidental/lab.py play daylight
 python3 tools/occidental/lab.py play both
 ```
@@ -52,6 +53,21 @@ python3 tools/occidental/lab.py compare light
 The first command makes an offline slider. The scene uses the valley builder to place the saloon and its side walk on the real lot. Both cameras use the same ground, wood, sun direction and building. The control uses the earlier study’s fixed light. The trial adds soft sunlight, tighter contact shading, screen-space indirect light, a small exposure lift and warm haze. Screen-space bounce can only use what the camera sees. This exterior test uses a procedural sky and omits the surrounding town, indoor furnishings, lamps and reflection probes.
 
 In play, compare `play porch` with `play light`. Both use Remington Soft. The latter adds `--occidental-light` to the valley’s existing real sky, contact shadows, indirect light and exposure adaptation. Its influence fades between 14 and 32 metres from the walk, going inside the bar and at dusk. The valley comparison uses the porch as its control for the light trial. Check motion, shadow stability and frame time on the target machine.
+
+## Round 4 · Cottonwoods and wind
+
+```sh
+python3 tools/occidental/lab.py ground grove
+python3 tools/occidental/lab.py ground grove --motion
+python3 tools/occidental/lab.py play grove
+python3 tools/occidental/lab.py compare grove
+```
+
+The first command makes the same two-view slider with Round 3 as the control. The second writes 40 PNG frames at 720 × 450. Play them at 10 fps for a four-second wind loop with the sun and camera fixed. The study leaves out the other buildings, street props and people. In the full valley, compare `play light` with `play grove`. Both use Remington Soft and the same ground, wood and daylight.
+
+`--occidental-grove` adds two seeded cottonwoods, bunchgrass at the walk, blowing dust and light weathering on the saloon's red paint. The side tree assumes the owner waters it. The eastern tree stands past the trough. The game checks both footprints against the dressed street before placing the trunks. They have solid bases. Grass, dust and leaves have no collision. Leaves and grass bend in the shadow pass too. Rain suppresses the dust.
+
+Check the side balcony for stray branches and the canopy for shimmer as you walk or ride. The trees use individual leaves and draw out to 200 m. Check their frame cost and the transition at that distance before adopting the trial.
 
 ## Compare in the valley
 

@@ -56,13 +56,26 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 	var light = load("res://src/art/occidental_light.gd").new()
 	env.fog_density = 0.0
 	env.fog_light_color = Color("dde1dc")
+	var grove := "--grove" in OS.get_cmdline_user_args()
+	var motion := grove and "--wind-loop" in OS.get_cmdline_user_args()
 	for trial in [false, true]:
-		if trial:
+		# For the grove, switch the light on before the control and leave it on.
+		if (grove and not trial) or (not grove and trial):
 			env.ssao_light_affect = 0.2
 			env.ssil_enabled = true
 			env.fog_enabled = true
 			env.tonemap_exposure = light.exposure(1.0)
 			light.apply(env, sun, 1.0)
+		if motion and not trial:
+			continue
+		if trial and grove:
+			var plants = load("res://src/art/occidental_grove.gd").new()
+			plants.plant(vp, vp.get_node("Building_saloon"))
+			if motion:
+				var result := await _loop(vp, cam, plants, out)
+				light.restore()
+				return result
+			plants.freeze(0.5)
 		for view in [
 			["corner", Vector3(0.4, 1.75, 3.5), Vector3(12.2, 5.3, -12.4), 49.0],
 			["entry", Vector3(5.85, 1.78, -3.05), Vector3(10.25, 1.78, -9.8), 55.0],
@@ -82,4 +95,23 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 				return 1
 			print("Saved ", path)
 	light.restore()
+	return 0
+
+
+## A four-second cycle at 10 fps. Lock the sun, camera and clouds, and
+## advance just the gusts so movement in the shade is easy to inspect.
+static func _loop(vp: SubViewport, cam: Camera3D, plants, out: String) -> int:
+	vp.size = Vector2i(720, 450)
+	cam.position = Vector3(-1.5, 1.75, -1.7)
+	cam.look_at(Vector3(7.7, 4.65, -13.6), Vector3.UP)
+	cam.fov = 49.0
+	for frame in range(-1, 40):
+		plants.freeze(maxi(0, frame) * 0.1)
+		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		await RenderingServer.frame_post_draw
+		if frame < 0:
+			continue
+		if vp.get_texture().get_image().save_png("%s/wind_%02d.png" % [out, frame]) != OK:
+			return 1
+		print("Wind ", frame)
 	return 0

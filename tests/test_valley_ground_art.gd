@@ -202,3 +202,30 @@ func test_occidental_verge_only_adds_detail_beside_the_walk() -> void:
 			added[kind] = added.get(kind, 0) + 1
 	check(added.get("pebbles", 0) >= 80 and added.get("grasstwo", 0) >= 20, "both scans placed")
 	print("  Occidental verge: ", added)
+
+
+func test_occidental_grove_keeps_the_steps_open_and_repeats_the_wind() -> void:
+	var study := preload("res://src/art/occidental_grove.gd").new()
+	var grove := study.plant(world, null)
+	check_eq(grove.get_child_count(), 4, "two trees, bunchgrass and road dust")
+	for i in study.SITES.size():
+		var tree := grove.get_node("Cottonwood%d" % i) as StaticBody3D
+		var p := tree.position
+		check_near(p.y, ValleyTerrain.main().height(p.x, p.z), 0.001, "root at terrain height")
+		check(tree.get_child(0) is CollisionShape3D, "trunk is solid")
+		var crown := tree.get_node("Leaves") as MeshInstance3D
+		check(crown.get_aabb().position.y > 3.0, "branches clear riders")
+		check(crown.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "leaves cast shadows")
+	var grass := grove.get_node("Bunchgrass") as MeshInstance3D
+	var clear := true
+	for p: Vector3 in grass.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		if p.x > 7.8 and p.x < 10.0:
+			clear = false
+			break
+	check(clear, "the flight and its approach stay clear")
+	study.freeze(0.5)
+	for material in study.materials:
+		check_eq(material.get_shader_parameter(&"study_time"), 0.5, "one wind clock")
+	var again := preload("res://src/art/occidental_grove.gd").new().plant(world, null)
+	for part in ["Cottonwood0/Leaves", "Cottonwood1/Leaves", "Bunchgrass", "RoadDust"]:
+		check_eq(grove.get_node(part).get_aabb(), again.get_node(part).get_aabb(), "same seeded shape")

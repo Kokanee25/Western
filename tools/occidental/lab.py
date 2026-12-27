@@ -14,6 +14,7 @@ MODES = {
     "verge": ["--grade=remington_soft", "--occidental-verge"],
     "porch": ["--grade=remington_soft", "--occidental-verge", "--occidental-wood"],
     "light": ["--grade=remington_soft", "--occidental-verge", "--occidental-wood", "--occidental-light"],
+    "grove": ["--grade=remington_soft", "--occidental-verge", "--occidental-wood", "--occidental-light", "--occidental-grove"],
     "daylight": ["--grade=daylight"],
     "both": ["--grade=daylight", "--occidental-verge"],
 }
@@ -56,7 +57,7 @@ oninput="this.previousElementSibling.style.setProperty('--split',this.value+'%')
     (out / "index.html").write_text("\n".join(page), encoding="utf-8")
 
 
-def ground_sheet(out, note="", porch=False, lighting=False):
+def ground_sheet(out, note="", porch=False, lighting=False, grove=False):
     """Pack the captured pixels so the comparison can travel as a single file."""
     frames = {}
     cameras = {"corner": "Street corner", "entry": "Entrance"} if lighting else {"verge": "Road edge", "steps": "Stairs"}
@@ -86,6 +87,10 @@ def ground_sheet(out, note="", porch=False, lighting=False):
         labels.update(before="Control", after="Light trial",
                       focus="Compare the shade under the balcony, the stair treads and the sunlit trim. "
                             "Both versions use the same sun direction, wood and ground.")
+    if grove:
+        labels.update(before="Round 3", after="Cottonwoods",
+                      focus="Follow the shadows across the side walk and look for grass near the steps. "
+                            "Both views keep the same daylight, ground and wood.")
     buttons = [f'<button aria-pressed="{str(i == 0).lower()}" data-view="{key}">{name}</button>'
                for i, (key, name) in enumerate(cameras.items())]
     page = page.replace("{{buttons}}", "".join(buttons))
@@ -101,8 +106,11 @@ def main():
     parser.add_argument("mode", choices=MODES, default="verge", nargs="?")
     parser.add_argument("--godot", default="godot")
     parser.add_argument("--quick", action="store_true", help="Only the verge at noon, no timings")
+    parser.add_argument("--motion", action="store_true", help="With ground grove, save a four-second PNG sequence at 10 fps")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
+    if args.motion and (args.action, args.mode) != ("ground", "grove"):
+        parser.error("--motion requires ground grove")
     base = [args.godot, "--path", str(ROOT), "--rendering-driver", "vulkan"]
 
     def run(cmd):
@@ -118,24 +126,31 @@ def main():
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     out = ROOT / "build" / "occidental" / stamp
     if args.action == "ground":
-        if args.mode not in ("verge", "porch", "light"):
-            parser.error("Choose verge, porch or light for a fixed-camera study")
+        if args.mode not in ("verge", "porch", "light", "grove"):
+            parser.error("Choose verge, porch, light or grove for a fixed-camera study")
         porch = args.mode == "porch"
-        lighting = args.mode == "light"
+        grove = args.mode == "grove"
+        lighting = grove or args.mode == "light"
         flags = ["--lighting"] if lighting else (["--porch"] if porch else [])
+        if grove:
+            flags.append("--grove")
+        if args.motion:
+            flags.append("--wind-loop")
         run(base + ["--audio-driver", "Dummy", "--fixed-fps", "60", "-s",
                     "res://tools/occidental/ground_study.gd", "--", "--real", *flags,
                     f"--out={out.as_posix()}"])
-        if not args.dry_run:
-            ground_sheet(out, porch=porch, lighting=lighting)
+        if args.motion:
+            print(out)
+        elif not args.dry_run:
+            ground_sheet(out, porch=porch, lighting=lighting, grove=grove)
             print(out / "index.html")
         return
     names = [name for shot, hour, name in shots() if not args.quick or shot == "verge"]
     flags = (["--shots=verge", "--size=800x450", "--warm=3"] if args.quick
              else ["--size=1280x720", "--cost"])
     for mode in ("control", args.mode):
-        # Hold the ground and wood fixed in the valley lighting pair too.
-        preset = "porch" if args.mode == "light" and mode == "control" else mode
+        # Each new pass keeps the previous round as its control.
+        preset = {"light": "porch", "grove": "light"}.get(args.mode, mode) if mode == "control" else mode
         run(base + ["--audio-driver", "Dummy", "--fixed-fps", "60", "-s",
                     "res://tools/lighting_bakeoff/bakeoff.gd", "--", "--real",
                     "--day=1", f"--plan={PLAN.as_posix()}", f"--out={(out / mode).as_posix()}",
