@@ -2116,6 +2116,8 @@ func _name_of(who: Node) -> String:
 		return ""
 	if who is HumanBody and (who as HumanBody).person_id != &"":
 		var id := (who as HumanBody).person_id
+		if TownStrangers.is_one(id):
+			return TownStrangers.seen_as(id)  # (you've not had his name, #2279)
 		return CALLED.get(id, String(id).capitalize())
 	return "Somebody"
 

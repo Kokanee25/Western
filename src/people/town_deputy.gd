@@ -19,14 +19,16 @@ const DOC := FetchHelp.DOCTOR
 ## A door shut this soon after it was put open was the nine o'clock locking up, come late (Doors._stand_by_hours).
 const SETTLE_S := 4.0
 ## What the news holds that he'd speak of, worst first, and the good after.
-const AGAINST := ["down", "looked_away"]
+const AGAINST := ["down", "strangers_watched", "strangers_ran", "strangers_laughed", "looked_away"]
 ## News that's the deputy's doing whoever's name he had with it (one telling in three goes wrong): a door left open all
 ## night, and what nobody but the deputy does.
 const NAMELESS := [&"door_left", &"served", &"not_served", &"fined", &"table_paid"]
 ## What of it goes down in his book as he's told it (`marked`), and that there was fighting.
 const MARKS := [&"served", &"not_served", &"fined", &"table_paid"]
 const FIGHTS := [&"fist_fight", &"fight_stopped"]
-const FOR := ["shooter", "theft", "settled", "fight", "drunk"]
+const FOR := ["shooter", "theft", "strangers", "strangers_out", "settled", "fight", "drunk"]
+## An evening with strangers in the saloon (#2279, TownStrangers), as he heard it went.
+const STRANGERS := [&"strangers_watched", &"strangers_ran", &"strangers_laughed", &"strangers_out"]
 
 var badge: TownBadge
 var vf: ValleyFolk
@@ -502,6 +504,8 @@ func _remark_of(rid: int, v: Dictionary) -> String:
 		return ""
 	match TownNews.kind_of(v):
 		&"happen":
+			if v.happen in STRANGERS:
+				return String(v.happen)
 			return "settled" if v.happen == &"settled" and bool(v.get("harlan", false)) and v.who != &"" and v.whom != &"" else ""
 		&"law":
 			return "looked_away" if v.law == &"looked_away" and v.who == TownNews.HARLAN and v.whom != &"" else ""
@@ -699,7 +703,8 @@ func _remark(what: String) -> Array:
 			if v.is_empty():
 				v = vf.news.record(int(k))
 			var whom := vf.news.name_of(StringName(v.get("whom", &"")))
-			return _line("deputy.heard." + what, {"whom": whom, "Whom": _cap(whom), "who": vf.news.name_of(StringName(v.get("who", &"")))}, {"rid": k})
+			return _line("deputy.heard." + what, {"whom": whom, "Whom": _cap(whom), "who": vf.news.name_of(StringName(v.get("who", &""))),
+					"over": String(v.get("over", "")), "Over": _cap(String(v.get("over", "")))}, {"rid": k})
 	for i in range(arrests.size() - 1, -1, -1):
 		var a: Dictionary = arrests[i]
 		if String(a.why) == what and not bool(a.said) and int(a.day) < vf.town_day() and not _held(StringName(String(a.whom))):
@@ -722,7 +727,7 @@ func _cells() -> Array:
 			continue
 		var name := String(e.get("name", ""))
 		name = name if name != "" else "that man"
-		var why := String(e.why) if String(e.why) in ["shooter", "theft", "fight"] else ("man" if bool(e.get("folk", false)) else "stranger")
+		var why := String(e.why) if String(e.why) in ["shooter", "theft", "fight", "strangers"] else ("man" if bool(e.get("folk", false)) else "stranger")
 		out.append(_line("deputy.cell." + why, {"whom": name, "Whom": _cap(name),
 				"when": TownHappenings.hour_words(fmod(float(e.get("until", float(_m().get("go_h", 12.0)))), 24.0))}, {"cell": k, "why": why}))
 	return out

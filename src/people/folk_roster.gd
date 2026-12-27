@@ -961,6 +961,8 @@ func call_over(id: StringName) -> void:
 ## The folk man by id in the world, or null.
 func folk_man(id: StringName) -> HumanBody:
 	var m: HumanBody = vf.people.get(id)
+	if m == null and vf.happen != null and TownStrangers.is_one(id):
+		return vf.happen.strangers.man(id)  # (in town for the evening, #2279)
 	return m if m != null and is_instance_valid(m) else null
 
 

@@ -1,0 +1,50 @@
+{
+  "_doc": "Strangers in town (TownStrangers, #2279; docs/briefs/strangers-in-town.md, step 1): two or three rough men ride in one weekday evening, drink, and lean on people a step at a time as far as a shove. Every number is PROPOSED.",
+  "day": {
+    "_doc": "Drawn from the run's seed: at most one evening a town week, by `odds`, on one of `days` (0 Sunday .. 6 Saturday: never a Saturday, payday has its own trouble), from town day `first`; they come between `from` and `until` (h, the town's night: 24.5 is half past midnight), the moment nobody's looking at the rail.",
+    "odds": 0.85, "days": [0, 1, 2, 3, 4, 5], "first": 3, "from": 18.9, "to": 19.9, "until": 21.5, "three": 0.6
+  },
+  "men": {
+    "_doc": "A light card each (CANON P25): a name, where he's from, a line of who he is. Bodies already in the game in other clothes. `role`: the leader answers for all of them, the hothead starts it, the green one breaks first. `seen_as`: what the screen calls him, since nobody has his name. PROPOSED people.",
+    "stranger_harve": {"name": "Harve Mundy", "seen_as": "The quiet stranger", "from": "Fort Scott, Kansas", "born": "1846", "who": "Drove cattle till the wages stopped, and found men paid him anyway if he stood close enough.", "role": "leader",
+      "dials": {"temper": 0.4, "nerve": 0.8}, "model": "bold_cowboy_s3_talking", "seed": 611, "shirt": [0.42, 0.4, 0.36], "coat": [0.16, 0.15, 0.13], "hat": [0.1, 0.09, 0.08]},
+    "stranger_virgil": {"name": "Virgil Sayre", "seen_as": "The big stranger", "from": "Joplin, Missouri", "born": "1841", "who": "Was a deputy once, two counties back. He knows what one can do and what one mostly won't.", "role": "leader",
+      "dials": {"temper": 0.3, "nerve": 0.9}, "model": "heavy_factory", "seed": 612, "shirt": [0.36, 0.38, 0.42], "coat": [0.22, 0.17, 0.12], "hat": [0.2, 0.17, 0.13]},
+    "stranger_lon": {"name": "Lon Teague", "seen_as": "The loud stranger", "from": "the Nueces country, Texas", "born": "1857", "who": "Can't sit through a quiet evening. Three towns have asked him not to come back.", "role": "hothead",
+      "dials": {"temper": 0.85, "nerve": 0.6}, "model": "hothead_lyle_s2_talking", "seed": 613, "shirt": [0.5, 0.24, 0.18], "coat": [0, 0, 0, 0], "hat": [0.3, 0.24, 0.17]},
+    "stranger_cullen": {"name": "Cullen Rask", "seen_as": "The rough stranger", "from": "Pueblo, Colorado", "born": "1855", "who": "Broke horses, then a foreman's jaw. Drinks fast and hears insults in most things.", "role": "hothead",
+      "dials": {"temper": 0.8, "nerve": 0.65}, "model": "young_factory", "seed": 614, "shirt": [0.3, 0.34, 0.3], "coat": [0.28, 0.2, 0.13], "hat": [0.38, 0.32, 0.24]},
+    "stranger_newt": {"name": "Newt Amory", "seen_as": "The young stranger", "from": "a farm near Salina, Kansas", "born": "1863", "who": "Left home in April with a cousin's horse. Laughs when the others do.", "role": "green",
+      "dials": {"temper": 0.35, "nerve": 0.25}, "model": "young_drifter_s3_talking", "seed": 615, "shirt": [0.58, 0.55, 0.46], "coat": [0, 0, 0, 0], "hat": [0.42, 0.35, 0.25]}
+  },
+  "places": {
+    "_doc": "In saloon B's own space [x, up, z]: where they stand at the bar (the gap between its drinkers' places), the way each faces. The rail: beside its horses, [m along the saloon's lot, m out from its front].",
+    "hall": "saloon", "bar": [[3.39, 0.95, 4.88], [3.39, 0.95, 5.54], [4.25, 0.95, 5.2]], "bar_faces": [2.0, 5.2],
+    "lot": "saloon", "horses": [[0.9, -5.0], [2.6, -5.0], [-0.8, -5.0]], "stand_off_m": 1.1, "by_horse_m": 2.4
+  },
+  "visit": {
+    "_doc": "Seconds (a town hour is 112): the first drink `drink_s`, each leaning `lean_s` with a line about every `say_s`, `gap_s` between two (`short_gap_s` when the deputy's word only stirred them), the man leaned on asks the deputy from `ask_s` if he's within `ask_m`. `walk_s`: how long a man's given to get where he's going. `most_stops`: stopped this often, they go, whatever their leader thinks.",
+    "drink_s": 45, "lean_s": 50, "say_s": 6.0, "gap_s": 18, "short_gap_s": 5, "ask_s": 14, "ask_m": 12.0, "walk_s": 16, "most_stops": 3, "close_m": 0.85, "off_m": 2.6
+  },
+  "leans": {
+    "_doc": "In order, each worse than the last; a step 1 visit ends at the shove (the till, the beating and the guns are the brief's step 2). `by`: whose doing (the first of these still there). `to`: who's leaned on (`drinker` the nearest man drinking, `meek` the one with least nerve).",
+    "order": ["unpaid", "place", "pester", "shove"],
+    "unpaid": {"by": ["leader", "hothead", "green"], "to": "barkeep"},
+    "place": {"by": ["hothead", "leader", "green"], "to": "drinker"},
+    "pester": {"by": ["hothead", "leader"], "to": "woman"},
+    "shove": {"by": ["hothead", "leader"], "to": "meek"}
+  },
+  "answers": {
+    "_doc": "How the deputy's body stops one (TownTrouble._harlan_answers): stepping between them, a shake of the head at him, a gun drawn or hands on him.",
+    "between_m": 0.9, "between_out_m": 0.6, "shake_m": 6.0, "gun_m": 10.0, "nod_heat": 0.0
+  },
+  "mind": {
+    "_doc": "What they've seen of the deputy tonight, as fear (0..1) in the mind the quick word asks (TownTrouble.answer_of): each time he's stopped them, each of them he's taken, a gun he's drawn. An arrest asked again wears a man down by `again` askings.",
+    "stop": 0.12, "taken": 0.35, "gun": 0.25, "again": 2
+  },
+  "law": {
+    "_doc": "G within `out_m` of them sends them all out; within `arrest_m`, badge on and looking at one who's leaned on somebody, it takes him. Jailed, he's let go at `free_h` the next day.",
+    "out_m": 8.0, "arrest_m": 2.6, "free_h": 12.0
+  },
+  "after": {"_doc": "`gone_s`: at their horses this long, unwatched, they're gone.", "gone_s": 3.0}
+}
