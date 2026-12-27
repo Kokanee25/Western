@@ -1,0 +1,180 @@
+{
+  "size": [
+    1280,
+    720
+  ],
+  "views": {
+    "service": {
+      "old_shelf": {
+        "mean_channel_error": 3.1773571,
+        "changed": 137756,
+        "above_five": 97783,
+        "max_channel_error": 242
+      },
+      "shelf_new": {
+        "mean_channel_error": 1.2922826,
+        "changed": 243277,
+        "above_five": 92415,
+        "max_channel_error": 206
+      },
+      "old_new": {
+        "mean_channel_error": 3.9279593,
+        "changed": 301856,
+        "above_five": 157731,
+        "max_channel_error": 236
+      },
+      "old_reset": {
+        "mean_channel_error": 2.2e-06,
+        "changed": 2,
+        "above_five": 0,
+        "max_channel_error": 3
+      },
+      "reference_old": {
+        "mean_channel_error": 0.0020577,
+        "changed": 5595,
+        "above_five": 1,
+        "max_channel_error": 6
+      }
+    },
+    "stock": {
+      "old_shelf": {
+        "mean_channel_error": 5.2721531,
+        "changed": 246335,
+        "above_five": 149453,
+        "max_channel_error": 249
+      },
+      "shelf_new": {
+        "mean_channel_error": 2.0950152,
+        "changed": 357705,
+        "above_five": 128187,
+        "max_channel_error": 199
+      },
+      "old_new": {
+        "mean_channel_error": 6.7585037,
+        "changed": 486834,
+        "above_five": 253805,
+        "max_channel_error": 249
+      },
+      "old_reset": {
+        "mean_channel_error": 0.0,
+        "changed": 0,
+        "above_five": 0,
+        "max_channel_error": 0
+      },
+      "reference_old": {
+        "mean_channel_error": 0.0006568,
+        "changed": 1800,
+        "above_five": 0,
+        "max_channel_error": 1
+      }
+    },
+    "dusk": {
+      "old_shelf": {
+        "mean_channel_error": 3.9936896,
+        "changed": 142300,
+        "above_five": 101087,
+        "max_channel_error": 244
+      },
+      "shelf_new": {
+        "mean_channel_error": 4.9485681,
+        "changed": 274439,
+        "above_five": 122134,
+        "max_channel_error": 204
+      },
+      "old_new": {
+        "mean_channel_error": 7.8547801,
+        "changed": 335077,
+        "above_five": 190226,
+        "max_channel_error": 244
+      },
+      "old_reset": {
+        "mean_channel_error": 0.0,
+        "changed": 0,
+        "above_five": 0,
+        "max_channel_error": 0
+      },
+      "reference_old": {
+        "mean_channel_error": 0.0014001,
+        "changed": 3829,
+        "above_five": 0,
+        "max_channel_error": 1
+      }
+    },
+    "front": {
+      "old_shelf": {
+        "mean_channel_error": 1.3965462,
+        "changed": 70071,
+        "above_five": 40917,
+        "max_channel_error": 241
+      },
+      "shelf_new": {
+        "mean_channel_error": 2.1024063,
+        "changed": 123808,
+        "above_five": 49787,
+        "max_channel_error": 209
+      },
+      "old_new": {
+        "mean_channel_error": 3.128635,
+        "changed": 157760,
+        "above_five": 78726,
+        "max_channel_error": 241
+      },
+      "old_reset": {
+        "mean_channel_error": 8e-06,
+        "changed": 6,
+        "above_five": 0,
+        "max_channel_error": 2
+      },
+      "reference_old": {
+        "mean_channel_error": 0.0003989,
+        "changed": 1078,
+        "above_five": 0,
+        "max_channel_error": 2
+      }
+    },
+    "sash": {
+      "old_shelf": {
+        "mean_channel_error": 5.9061212,
+        "changed": 200808,
+        "above_five": 129809,
+        "max_channel_error": 246
+      },
+      "shelf_new": {
+        "mean_channel_error": 15.0670631,
+        "changed": 373557,
+        "above_five": 202917,
+        "max_channel_error": 201
+      },
+      "old_new": {
+        "mean_channel_error": 19.2211415,
+        "changed": 486743,
+        "above_five": 296174,
+        "max_channel_error": 246
+      },
+      "old_reset": {
+        "mean_channel_error": 0.0,
+        "changed": 0,
+        "above_five": 0,
+        "max_channel_error": 0
+      }
+    }
+  },
+  "dusk_window": {
+    "box": [
+      144,
+      174,
+      282,
+      329
+    ],
+    "shelf": {
+      "peak_luma": 209,
+      "mean_luma": 129.28728,
+      "share_above_160": 0.5158485
+    },
+    "new": {
+      "peak_luma": 209,
+      "mean_luma": 55.39705,
+      "share_above_160": 0.0037868
+    }
+  }
+}
