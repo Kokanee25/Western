@@ -60,6 +60,8 @@ static func stands_on(key: String) -> bool:
 ## The reply on the screen ("reply.eight"), and how long it's there yet (s).
 var _up := ""
 var _up_s := 0.0
+## The man last faced for one of the deputy's own replies (`at_man`): two may stand side by side with the same words due.
+var _at := &""
 
 
 ## In the world, at his place or on his way to or from it.
@@ -157,10 +159,14 @@ func _keeper(id: String) -> RefCounted:
 
 ## `pid` as the man reply `id` is for: near, his own man, calm, faced (as `open_now`). {} when he isn't.
 func at_man(pid: StringName, id: String, p: Node3D, strict := false) -> Dictionary:
-	var up := held(id) and not strict
+	var up := held(id) and not strict and pid == _at  # (its words are up for him, and no other man)
 	var near := _n("near_m", 3.5) + (1.0 if up else 0.0)
 	var m := folk.folk_man(pid)
-	if m == null or m.global_position.distance_to(p.global_position) > near or not _can_answer(m, ABOUT) or not (up or _faced(p, m)):
+	if m == null or m.global_position.distance_to(p.global_position) > near or not _can_answer(m, ABOUT):
+		return {}
+	if _faced(p, m):
+		_at = pid
+	elif not up:
 		return {}
 	return {"man": m, "pid": pid, "slots": {}, "needs": {"to": {"alive": true, "awake": true, "within": near + 0.5}, "fact": {"nolaw.deputy": true}}}
 

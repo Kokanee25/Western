@@ -136,12 +136,21 @@ func test_a_fine_and_the_tables_fee_taken_and_one_turned_in() -> void:
 	hp.money.cents[TownFines.KEEPER] = 2000
 	# A mild man: he pays.
 	valley.folk._person(MAN)["dials"] = {"temper": 0.0, "nerve": 0.0}
-	hp.offence([MAN])
+	# Another who fought stands at his elbow, and was first: it's the man you face who's fined.
+	var other: HumanBody = null
+	for pid: StringName in valley.folk.people:
+		if valley.folk.state.get(pid) == &"in" and not pid in [MAN, TownFines.KEEPER] and hp.may_cast(pid):
+			other = valley.folk.folk_man(pid)
+			break
+	check(other != null, "a second man")
+	other.global_position = player.clear_spot_near(man.global_position + Vector3(0.0, 0.0, 1.0))
+	hp.offence([other.person_id, MAN])
 	var cents := player.purse.cents
 	player.global_position = player.clear_spot_near(man.global_position + Vector3(1.6, 0.0, 0.0))
 	await physics_frames(3)
 	await _ask(man, "reply.fine.fight", "You've been fighting. That's three dollars.", ["reply.fine.pays", "reply.fine.sour"])
 	check_eq([player.purse.cents - cents, hp.money.has(MAN)], [300, 600], "out of his pocket and into yours")
+	valley.folk.badge.job.fines.answered(other.person_id)
 	check(await _until(func() -> bool: return _on_screen("$3.00 of it the county's"), 4.0), "and you're told whose it is: %s" % [player.wounds._lines])
 	# Over the bar.
 	_job().fines.table = {"month": "1882-06", "asked": 7, "word": -1, "n": 0}

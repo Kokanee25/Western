@@ -654,7 +654,7 @@
   whoever has `replies`, `reply_now`, `reply_text`, `replied`; `at_man` allows a man on his way along the street, ABOUT). `held[id]` {state given/served/off, known, lied, told,
   paid, came}: a nod is a yes till the man who wanted it served tells the doctor (`not_served`: badge.json's `lied`). `fee_c` on the next
   wage for each he has as served (`TownBadge` counts the wage again after an answer: `recount`). Traps: the need of a wage line must
-  still hold once the day's pay is paid (`owed`); a line said to Harlan's face over a full screen is lost unless pinned (`_say` pins `reply.*`).
+  still hold once the day's pay is paid (`owed`); small told news fades at five, so what he's told of the county's goes down in `marked`, saved; a line said to Harlan's face over a full screen is lost unless pinned (`_say` pins `reply.*`).
   **The county's money** (#2272, `TownFines` `src/people/town_fines.gd`, `job.fines`; `config/deputy.json` `fines`, `table`, their `_doc`
   the sources; lines `deputy.fines.*`, `deputy.table.*`, `reply.fine.*`, `reply.table.*`; `test_town_fines.gd`, `test_town_fines_valley.gd`): a man at
   fists in town (`TownHappenings.offence`: a fight's winner, both of one stopped, both of a shoving) can be fined that day, T; he pays, or won't or can't

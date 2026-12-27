@@ -98,6 +98,7 @@ func _fine(whom := MAN) -> Dictionary:
 ## The doctor's versions of everything so far gone: nobody's told him a thing.
 func _untold() -> void:
 	(t.folk.news.versions.get(DOC, {}) as Dictionary).clear()
+	j.marked.clear()
 
 
 func _tell(e: Dictionary) -> void:
@@ -194,7 +195,7 @@ func test_denied_and_heard_and_given_up() -> void:
 	_town()
 	_tell(_fine())
 	_at(4, 8.0)
-	check_eq(_county(_hear([&"shake", &"nod"])), ["deputy.fines.asks", "deputy.fines.no", "deputy.fines.heard", "deputy.fines.late"], "asked twice")
+	check_eq(_county(_hear([&"shake", &"nod"])), ["deputy.fines.asks", "deputy.fines.heard", "deputy.fines.late"], "asked twice")
 	check_eq([purse.cents, t.folk.happen.money.county, f.owing()], [1000, 300, 0], "you forgot")
 	t.folk.badge.listen()
 	check(not t.folk.badge.heard.values().has("kept"), "nothing against you")
@@ -242,9 +243,9 @@ func test_the_wrong_name_on_it_is_still_a_fine() -> void:
 	_town()
 	var e := _fine()
 	_tell(e)
-	var v: Dictionary = t.folk.news.version_of(DOC, int(e.rid))
 	t.folk.news.versions[DOC][int(e.rid)].whom = &"drifter"
-	check(not v.is_empty() and f._heard(e), "the money's what he's heard of")
+	j.look(null)
+	check(f._heard(e), "the money's what he's heard of")
 	_at(4, 8.0)
 	var said := _lines()
 	j.said(said.filter(func(l: Array) -> bool: return l[0] == "deputy.fines.asks")[0])
@@ -252,12 +253,36 @@ func test_the_wrong_name_on_it_is_still_a_fine() -> void:
 	check(l[0] == "deputy.fines.heard" and t.folk.news.name_of(&"drifter") in String(l[1]), "and he says the name he was told: %s" % l[1])
 
 
+func test_what_he_is_told_at_supper_he_has_in_the_morning() -> void:
+	_town()
+	var e := _fine()
+	_tell(e)
+	j.look(null)
+	t.folk.news.overnight()
+	check(t.folk.news.version_of(DOC, int(e.rid)).is_empty() or t.folk.news.version_of(DOC, int(e.rid)).how == &"saw", "small news told fades")
+	_at(4, 8.0)
+	check_eq(_ids(), ["deputy.fines.asks"], "it's in his book")
+
+
+func test_he_asks_for_the_fighting_he_heard_of() -> void:
+	_town()
+	_fine()
+	_untold()
+	var a: HumanBody = t._token(MAN)
+	var b: HumanBody = t._token(&"drifter")
+	t.folk.news.happen(&"fist_fight", a, b, a.global_position, "nothing much", [a, b], [a, b], null)
+	var r: Dictionary = t.folk.news.records[-1]
+	t.folk.news._told(MAN, DOC, int(r.id))
+	_at(4, 8.0)
+	check_eq(_ids(), ["deputy.fines.asks"], "nobody's told him of a fine, but there was a fight")
+
+
 func test_a_spent_fine_cannot_be_handed_over() -> void:
 	_town()
 	_tell(_fine())
 	purse.cents = 120
 	_at(4, 8.0)
-	check_eq(_county(_hear([&"nod", &"nod"])), ["deputy.fines.asks", "deputy.fines.empty", "deputy.fines.heard", "deputy.fines.kept"], "a nod's no good with an empty purse")
+	check_eq(_county(_hear([&"nod", &"nod"])), ["deputy.fines.asks", "deputy.fines.spent"], "a nod's no good with an empty purse")
 	check_eq([purse.cents, t.folk.happen.money.county, f.owing()], [120, 0, 300], "it's owed")
 
 
@@ -322,6 +347,28 @@ func test_the_barkeep_says_he_paid_it() -> void:
 	check_eq(f.owing(), 500, "then he's asked the barkeep")
 	t.folk.badge.listen()
 	check_eq(String(t.folk.badge.due().get("charge", "")), "kept", "a charge")
+
+
+func test_got_late_or_with_no_barkeep() -> void:
+	_town(8, 14.0)
+	j.paid_to = 8
+	_hear()
+	for day in [9, 10, 11]:
+		_at(day, 8.0)
+		_hear([&"shake"])
+	_at(12, 8.0)
+	check(_ids().is_empty(), "asked three mornings, he leaves it")
+	t.folk.happen.money.cents[TownFines.KEEPER] = 2000
+	f.replied(TownFines.TABLE, t._token(TownFines.KEEPER), t.harlan)
+	_at(13, 8.0)
+	check_eq(_county(_hear([&"nod"])), ["deputy.table.asks", "deputy.table.in"], "got after all: he takes it")
+	await after_each()
+	_town(8, 14.0)
+	j.paid_to = 8
+	_hear()
+	t.folk.gone_for_good[TownFines.KEEPER] = true
+	_at(9, 8.0)
+	check(_ids().is_empty(), "nobody to get it from")
 
 
 func test_an_empty_till_is_asked_again_tomorrow() -> void:

@@ -2340,7 +2340,7 @@
      "delivery": "",
      "words": [
       {
-       "text": "The doctor says you kept what {whom} paid you.",
+       "text": "The doctor says you had money off {whom} for the county, and kept it.",
        "status": "new"
       }
      ],
@@ -2356,7 +2356,7 @@
      "delivery": "",
      "words": [
       {
-       "text": "{Who} kept what {whom} paid him for the county.",
+       "text": "{Who} had money off {whom} for the county, and kept it.",
        "status": "new"
       }
      ],
@@ -2372,7 +2372,7 @@
      "delivery": "",
      "words": [
       {
-       "text": "Somebody kept what {whom} paid the county.",
+       "text": "Somebody had money off {whom} for the county, and kept it.",
        "status": "new"
       }
      ],
@@ -33973,32 +33973,6 @@
      "takes": []
     },
     {
-     "id": "deputy.fines.empty",
-     "speaker": "doctor",
-     "trigger": "PROPOSED (#2272; TownFines): a nod, and the purse hasn't got it",
-     "when": "any",
-     "condition": "",
-     "delivery": "Plain.",
-     "needs": {
-      "player": {
-       "alive": true,
-       "awake": true,
-       "within": 8
-      },
-      "fact": {
-       "nolaw.deputy": true
-      }
-     },
-     "words": [
-      {
-       "text": "Then where is it? I don't see it.",
-       "status": "new"
-      }
-     ],
-     "added": "2026-12-27 (#2272)",
-     "takes": []
-    },
-    {
      "id": "deputy.fines.heard",
      "speaker": "doctor",
      "trigger": "PROPOSED (#2272; TownFines): you've said there's none, and he's heard of one. {whom} as he was told it. He asks once more",
@@ -34316,6 +34290,33 @@
      "words": [
       {
        "text": "What you kept comes to all I owed you. There's nothing over.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.fines.spent",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownFines): a nod, and the purse hasn't got it: he knows now that you had it",
+     "when": "any",
+     "condition": "",
+     "delivery": "Waiting, then writing.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "stopping"
+     },
+     "words": [
+      {
+       "text": "I don't see it. Then it comes out of your pay.",
        "status": "new"
       }
      ],

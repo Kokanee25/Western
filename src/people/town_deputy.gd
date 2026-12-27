@@ -23,6 +23,9 @@ const AGAINST := ["down", "looked_away"]
 ## News that's the deputy's doing whoever's name he had with it (one telling in three goes wrong): a door left open all
 ## night, and what nobody but the deputy does.
 const NAMELESS := [&"door_left", &"served", &"not_served", &"fined", &"table_paid"]
+## What of it goes down in his book as he's told it (`marked`), and that there was fighting.
+const MARKS := [&"served", &"not_served", &"fined", &"table_paid"]
+const FIGHTS := [&"fist_fight", &"fight_stopped"]
 const FOR := ["shooter", "theft", "settled", "fight", "drunk"]
 
 var badge: TownBadge
@@ -44,6 +47,8 @@ var word_day := -1
 var remarks := {}
 ## Every record he's taken in (as text), spoken of or not.
 var known := {}
+## The county's matters he's been told of: record id -> {law, whom (as he was told it), day}.
+var marked := {}
 ## Papers to serve (#2272).
 var papers: TownPapers
 ## The county's money (#2272): fines and the card table's fee, turned in or kept.
@@ -398,11 +403,12 @@ func _wage_lines(day: int, id := "") -> Array:
 	var served := papers.fee()
 	if days + fees + served <= 0:
 		return []
-	var less := mini(fines.owing(), days + fees + served)  # (the county's, kept: it comes off)
-	if id == "deputy.wage.off":  # (squared up: one sum, one line)
+	var off := id == "deputy.wage.off"
+	var less := mini(fines.owing(off), days + fees + served)  # (the county's, kept: it comes off)
+	if off:  # (squared up: one sum, one line)
 		var all := days + fees + served - less
 		return [_line(id if less <= 0 else (id + (".less" if all > 0 else ".none")), {"sum": TownMoney.words(all)},
-				{"pay": all, "day": day, "fees": true, "papers": papers.unpaid(), "stop": less})]
+				{"pay": all, "day": day, "fees": true, "papers": papers.unpaid(), "stop": less, "square": true})]
 	if id == "":
 		id = "deputy.wage" if day == vf.town_day() else "deputy.wage.late"
 	var out := [_line(id, {"sum": TownMoney.words(days)}, {"pay": days, "day": day, "fees": fees == 0})]
@@ -435,6 +441,8 @@ func _pay(x: Dictionary) -> void:
 	if bool(x.get("fees", false)):
 		for a: Dictionary in arrests:
 			a.paid = true
+	if bool(x.get("square", false)):
+		fines.square_up()
 	fines.stop(int(x.get("stop", 0)))
 	var p := badge._player()
 	var purse := fines._purse()
@@ -451,7 +459,6 @@ func _pay(x: Dictionary) -> void:
 
 ## The badge taken: what he's owed to the day.
 func pay_off() -> Array:
-	fines.square_up()
 	return _wage_lines(vf.town_day(), "deputy.wage.off")
 
 
@@ -463,6 +470,7 @@ func listen() -> void:
 		return
 	for rid: int in (vf.news.versions.get(DOC, {}) as Dictionary):
 		var k := str(rid)
+		_mark(k, rid)
 		if known.has(k):
 			continue
 		var v := vf.news.version_of(DOC, rid)
@@ -473,6 +481,19 @@ func listen() -> void:
 			_note("heard", [what])
 		elif v.who == TownNews.HARLAN and v.get("law", &"") != &"round" and badge._since_sworn(vf.news.record(rid)):
 			known[k] = "other"
+
+
+## The county's matters he's been told of go down in his book: told news as small as that fades from every other man
+## overnight (TownNews.overnight), and he'd ask next morning after what he'd been told at supper.
+func _mark(k: String, rid: int) -> void:
+	var v := vf.news.version_of(DOC, rid)
+	if marked.has(k) or v.is_empty():
+		return
+	var fight: bool = TownNews.kind_of(v) == &"fight" or v.get("happen", &"") in FIGHTS
+	if fight or v.get("law", &"") in MARKS:
+		marked[k] = {"law": "fight" if fight else String(v.law), "whom": String(v.whom), "day": int(vf.news.record(rid).get("day", vf.town_day()))}
+		if marked.size() > 40:
+			marked.erase(marked.keys()[0])
 
 
 func _remark_of(rid: int, v: Dictionary) -> String:
@@ -495,6 +516,8 @@ func _remark_of(rid: int, v: Dictionary) -> String:
 func _has(rid: int, verb: StringName) -> bool:
 	if rid <= 0 or vf.news == null:
 		return false
+	if marked.has(str(rid)) and marked[str(rid)].law == String(verb):
+		return true
 	var v := vf.news.version_of(DOC, rid)
 	return not v.is_empty() and v.get("law", &"") == verb and (verb in NAMELESS or v.who == TownNews.HARLAN)
 
@@ -781,7 +804,7 @@ func _note(what: String, more: Array = []) -> void:
 
 func to_dict() -> Dictionary:
 	return {"asked_from": asked_from, "asked_day": asked_day, "nights": nights.duplicate(true), "arrests": arrests.duplicate(true),
-			"paid_to": paid_to, "word_day": word_day, "remarks": remarks.duplicate(), "known": known.duplicate(),
+			"paid_to": paid_to, "word_day": word_day, "remarks": remarks.duplicate(), "known": known.duplicate(), "marked": marked.duplicate(true),
 			"papers": papers.to_dict(), "fines": fines.to_dict()}
 
 
@@ -794,6 +817,7 @@ func from_dict(s: Dictionary) -> void:
 	arrests = (s.get("arrests", []) as Array).duplicate(true)
 	remarks = (s.get("remarks", {}) as Dictionary).duplicate()
 	known = (s.get("known", {}) as Dictionary).duplicate()
+	marked = (s.get("marked", {}) as Dictionary).duplicate(true)
 	papers.from_dict(s.get("papers", {}))
 	fines.from_dict(s.get("fines", {}))
 	asking = {"ask": "round"}

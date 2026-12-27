@@ -98,7 +98,7 @@ func look() -> void:
 		if e.state != "denied":
 			continue
 		# (The table's: he's only to ask the barkeep, and does, the day after.)
-		if e.kind == "table" and today > int(e.on) and vf.news != null:
+		if e.kind == "table" and today > int(e.on) and vf.news != null and not _keeper_gone():
 			vf.news._told(KEEPER, DOC, int(e.rid))
 		if _heard(e):
 			_keep(e)
@@ -124,8 +124,8 @@ func _keep(e: Dictionary) -> void:
 
 ## (Whose, as he was told it: a fine's a fine with the wrong man's name on it.)
 func _slots(e: Dictionary) -> Dictionary:
-	var v := vf.news.version_of(DOC, int(e.rid)) if vf.news != null else {}
-	var whom := vf.news.name_of(StringName(v.get("whom", e.whom)) if StringName(v.get("whom", &"")) != &"" else StringName(e.whom)) if vf.news != null else "him"
+	var was := StringName(String((job.marked.get(str(int(e.rid)), {}) as Dictionary).get("whom", "")))
+	var whom := vf.news.name_of(was if was != &"" else StringName(e.whom)) if vf.news != null else "him"
 	return {"whom": whom, "Whom": TownDeputy._cap(whom), "sum": TownMoney.words(int(e.cents))}
 
 
@@ -156,22 +156,19 @@ func morning() -> Array:
 
 ## Has he heard of the fighting, or of a fine for it, on a day you took one? (Else he's no cause to ask, but of a payday.)
 func _talk() -> bool:
-	if vf.news == null:
-		return false
-	var days := _in("held", "fight").map(func(e: Dictionary) -> int: return int(e.day))
-	for rid: int in (vf.news.versions.get(DOC, {}) as Dictionary):
-		var rec := vf.news.record(rid)
-		if rec.is_empty() or not int(rec.day) in days:
-			continue
-		var v := vf.news.version_of(DOC, rid)
-		if TownNews.kind_of(v) == &"fight" or v.get("happen", &"") in [&"fist_fight", &"fight_stopped"] or v.get("law", &"") == &"fined":
-			return true
-	return false
+	return _in("held", "fight").any(func(e: Dictionary) -> bool: return _heard(e) or job.marked.values().any(func(x: Dictionary) -> bool:
+			return x.law == "fight" and int(x.day) == int(e.day)))
 
 
 func _table_due() -> bool:
-	return not table.is_empty() and int(table.asked) >= 0 and int(table.asked) < vf.town_day() and int(table.n) < int(_t().get("asks", 3)) \
-			and (not _in("held", "table").is_empty() or not takes.any(func(e: Dictionary) -> bool: return e.kind == "table" and int(e.day) >= int(table.asked)))
+	if table.is_empty() or int(table.asked) < 0 or int(table.asked) >= vf.town_day():
+		return false
+	return not _in("held", "table").is_empty() or (not _had() and not _keeper_gone() and int(table.n) < int(_t().get("asks", 3)))
+
+
+## Has the month's been got from him?
+func _had() -> bool:
+	return takes.any(func(e: Dictionary) -> bool: return e.kind == "table" and int(e.day) >= int(table.asked))
 
 
 ## Your answer: to "any money taken?" (`what` "fines"), the table's ("table"), or asked again of one he's heard of ("again").
@@ -185,30 +182,34 @@ func answer(what: String, g: StringName) -> Array:
 	var e: Dictionary = (_in("again") + [{}])[0]
 	if e.is_empty():
 		return []
-	if g == &"nod" and _hand_over([e]) > 0:
-		return [job._line("deputy.fines.late", _slots(e))]
+	if g == &"nod":
+		return [job._line("deputy.fines.late", _slots(e))] if _hand_over([e]) > 0 else _spent([e])
 	_keep(e)
 	return [job._line("deputy.fines.kept" if g != &"" else "deputy.fines.mum", _slots(e))]
 
 
+## Owned to, and not there to hand over: it's owed.
+func _spent(list: Array) -> Array:
+	for e: Dictionary in list:
+		_keep(e)
+	return [job._line("deputy.fines.spent")]
+
+
 func _turn_in(g: StringName, kind: String, yes: String, no: String) -> Array:
-	var out: Array = []
 	var held := _in("held", kind)
-	var n := _hand_over(held) if g == &"nod" else 0
-	if n > 0:
-		out.append(job._line(yes, {"sum": TownMoney.words(n)}))
-	else:
-		out.append(job._line("deputy.fines.empty" if g == &"nod" and kind == "fight" else no))
-	for e: Dictionary in _in("held", kind):
+	if g == &"nod" and not held.is_empty():
+		var n := _hand_over(held)
+		var out: Array = [job._line(yes, {"sum": TownMoney.words(n)})] if n > 0 else []
+		return out + (_spent(_in("held", kind)) if not _in("held", kind).is_empty() else [])
+	for e: Dictionary in held:
 		e.state = "denied"
 		e.on = vf.town_day()
 	for e: Dictionary in _in("denied", kind):
-		if _heard(e):
+		if _heard(e):  # (one's enough to be asked twice about; `look` finds the rest)
 			e.state = "again"
 			job._told_you(int(e.rid))
-			out.append(job._line("deputy.fines.heard", _slots(e), {"ask": "again"}))
-			break  # (one's enough to be asked twice about; `look` finds the rest)
-	return out
+			return [job._line("deputy.fines.heard", _slots(e), {"ask": "again"})]
+	return [job._line(no)]
 
 
 ## Out of your purse and into his book, each whole, as far as the purse goes: the cents.
@@ -238,9 +239,13 @@ func said(x: Dictionary) -> void:
 			p.wounds.say(t, Cues.read_s(t), false, true)
 
 
-## What he knows you kept, and hasn't had back.
-func owing() -> int:
-	return _in("kept").reduce(func(s: int, e: Dictionary) -> int: return s + int(e.get("owe", e.cents)), 0)
+## What he knows you kept, and hasn't had back; `all`: with what he's heard you took and has still to ask you for.
+func owing(all := false) -> int:
+	return _in("kept").reduce(func(s: int, e: Dictionary) -> int: return s + int(e.get("owe", e.cents)), 0) + (_sum(_told_of()) if all else 0)
+
+
+func _told_of() -> Array:
+	return takes.filter(func(e: Dictionary) -> bool: return e.state in ["held", "again", "denied"] and _heard(e))
 
 
 ## `n` cents of it had back out of your wage, oldest first, into his book.
@@ -258,10 +263,9 @@ func stop(n: int) -> void:
 
 ## The badge going: what he's heard you took and hasn't had is set against your pay (no charge: there's no badge to lose).
 func square_up() -> void:
-	for e: Dictionary in takes:
-		if e.state in ["held", "again", "denied"] and _heard(e):
-			e.state = "kept"
-			e["owe"] = int(e.cents)
+	for e: Dictionary in _told_of():
+		e.state = "kept"
+		e["owe"] = int(e.cents)
 
 
 # --- T: the fine, and the table's fee (TownReplies says them) -------------------------------------------------------
@@ -286,8 +290,7 @@ func reply_now(id: String, p: Node3D, strict := false) -> Dictionary:
 
 ## The month's fee asked for, and not got from him yet (nor refused today).
 func _to_collect() -> bool:
-	return not table.is_empty() and int(table.asked) >= 0 and int(refused.get(KEEPER, -1)) != vf.town_day() \
-			and not takes.any(func(e: Dictionary) -> bool: return e.kind == "table" and int(e.day) >= int(table.asked))
+	return not table.is_empty() and int(table.asked) >= 0 and int(refused.get(KEEPER, -1)) != vf.town_day() and not _had()
 
 
 func reply_text(id: String) -> String:

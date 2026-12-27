@@ -1587,7 +1587,7 @@ func _built_head(v: Dictionary, to: StringName, here := false) -> String:
 				&"table_paid":
 					return "%s had the county's money off %s, %s." % [doer, _whom(v), at]
 				&"kept":
-					return "%s kept what %s paid him for the county." % [doer, _whom(v)]
+					return "%s had money off %s for the county, and kept it." % [doer, _whom(v)]
 				&"not_served":
 					return "%s went to the doctor about a paper, and it was never served." % _cap(_whom(v))
 				&"badge_taken":
