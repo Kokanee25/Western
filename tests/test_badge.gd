@@ -132,6 +132,9 @@ func test_a_man_held_up_is_a_charge_as_he_has_it() -> void:
 	check(_b().due().is_empty(), "nobody's told him")
 	var r := _heard({"law": &"robbed", "whom": &"earl"})
 	check_eq([_b().due().get("kind", ""), _b().due().get("charge", "")], ["word", "robbed"], "heard of, it's a word")
+	var b := _n().law(&"robbed", t._token(&"miner"), null, Vector3.ZERO, {"grave": true})
+	_n().overnight()
+	check(not _n().version_of(DOC, int(b.id)).is_empty(), "a hold-up is all over town by morning, and he has it")
 	check(_n().line_of(DOC, int(r.id), TownNews.HARLAN).begins_with("You held a gun on "), _n().line_of(DOC, int(r.id), TownNews.HARLAN))
 
 

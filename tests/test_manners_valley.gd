@@ -527,6 +527,7 @@ func test_take_whatever_you_want_has_something_to_take() -> void:
 	check(has > 0, "he's money on him (%d)" % has)
 	var purse := p.purse.cents
 	check(valley.folk.claims_use(p), "E is his pocket")
+	check(p.seat._holding_up() and p.seat.chair_here() == null, "and no chair by him takes it")
 	check_eq(_m().rob(p), has, "you take what he has")
 	check_eq(p.purse.cents, purse + has, "it's in your purse")
 	check_eq(_m().pocket_of(m), 0, "and none in his")
