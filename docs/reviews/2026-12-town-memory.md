@@ -864,14 +864,25 @@ The run into town: none of its ticks has a light reading a resting board, on mai
 runs on it. Ticks over 1 ms: 0, 4 and 1 over three runs (worst 0.88, 5.33 and 2.54 ms), main 1 in its one run (4.66).
 Each comes with a handful of boards made in the slices, as many as on any quiet tick; no building made whole.
 
-**3 MB, not the 11.5 #2262 promised.** `--floor` on both says why: "the boards a light has looked at" is **12.0 MB on
-main and 12.0 now**. Those aren't boards made for a look. They're boards the light met as nodes, before their building
-first rested, and holds a day; the ones made for a look are the 3 MB on top, and those are gone.
+**3 MB, not the 11.5 #2262 promised.** `--floor` on both: what it called "the boards a light has looked at" is **12.0 MB
+on main and 12.0 now**. The boards made for a look were 3 MB on top, and those are gone. What the 12 MB is: below.
 
-**Why the 12 MB stays.** A ray's hit on a cell isn't its hit on the board's own body: the seventh digit differs. Let the
-held boards rest and the next cast is off a cell. Tried (this piece's first version, the same 10,980 lines): 1,085
-differ, most in the last digit, but 58 by more than one part in a thousand, where a ray falls the other side of an
-edge or a sun patch lands on a cell (below). That isn't equal, so it's Sean's to choose.
+**What the 12 MB is: the boards the furniture stands on, not the light's** (27 Dec, #2283; every wake and touch counted by
+who asked, today's valley, warmed). A resting building's boards made again in the load: **760 by furniture finding its
+feet** (612 floorboards by `KitProp._find_footing`, 97 wall boards by `_find_nails`, 51 by `GlassProp._find_footing`), 64 by a
+window's ray that goes on past a board, 29 by the undertaker's stains: 853, against the 812 the far six buildings keep as
+nodes. A prop looks at its boards by the node four times a second (`_has_footing`) and pins them (`pins_of`), so they
+can't rest as things are. The tool let the furniture's pins go first and the day's hold (`touched_hold_s`) second, and
+the second step got the name; it's renamed.
+
+**Letting go of what the light holds was tried, and isn't worth it** (Sean's yes to it on #2283 was given on the wrong
+figure): `Structure.look` holding nothing, but for the boards the sun's patches lie on. At the crossroads it frees no
+board at all; after a visit 408 (44,341 resting to 44,749, about 2 MB). And 33 to 45 of the 46 to 66 lit sun patches
+change, by up to 22%, for they land on cells and take the default colour (below). The code was taken out again.
+
+**What would free it:** a prop keeping its footing by structure and id, as `RoomLight._met` does, so that its board may rest
+(at rest it hasn't gone or moved). It's `src/props/kit_prop.gd` and `glass_prop.gd`, art's files, and wants the sun
+patches' colour put right first, or more of them land on resting boards.
 
 **Found, on main as here, and left** (mending either changes the light): a window's sun patch that lands on a resting
 board takes the default colour, not the wood's (`_sun_patch` reads the ray's collider, which is the cell; the hotel's
@@ -882,5 +893,5 @@ goes on past a board still makes that board (`_floor_under`: 61 near the start, 
 Guards: `town_peak_held_mb` 4,110 -> 4,100 (the highest run and 32 MB). `kb_per_member_held` and
 `kb_per_resting_member_held` stay: the hotel reads 11.6 whole and 6.6 at rest, as before (no light in its test).
 
-**Still not done:** the 12 MB of held boards with the sun patches' colour (Sean's to choose, above); the furniture's
+**Still not done:** the 12 MB of boards under the furniture (above, after the sun patches' colour); the furniture's
 batch meshes on a worker (33.6 MB; `src/props/prop_batch.gd` is the prop lab's); kit members as rows.
