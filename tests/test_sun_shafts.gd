@@ -516,6 +516,15 @@ func test_a_level_shots_hole_has_its_shaft_as_film_has_it() -> void:
 		var lands := b.to_local(line.to)
 		check(lands.x > 0.3 and lands.x < b.width + 0.1 and lands.y < 2.0, "on into the room and down (%s)" % lands)
 		check_eq(h.hole_spots.filter(func(d: Decal) -> bool: return d.visible).size(), 1, "one spot where it lands")
+		# Its landing gives a little of the sun back to the room (`hole_bounce_*`).
+		var back: Array = h.hole_lights.filter(func(s: SpotLight3D) -> bool: return s.visible)
+		check_eq(back.size(), 1, "one light back off where it lands")
+		if back.size() == 1:
+			var s: SpotLight3D = back[0]
+			check(not s.shadow_enabled and s.light_specular == 0.0, "a bounce: no shadow, no highlight")
+			check(s.light_energy > 0.0 and s.light_energy <= tn.hole_bounce_most, "lit, within the dial (%.3f)" % s.light_energy)
+			check((-s.global_basis.z).dot(line.normal as Vector3) > 0.99, "facing into the room off what the sun lands on")
+			check(s.global_position.distance_to(line.to) < 0.35, "from where it lands")
 	# A ball out through the far wall, which the sun is off: the room's own walls and roof shade that line.
 	var out_at := b.to_global(Vector3(b.width, 1.2, b.depth * 0.5))
 	bal.fire(out_at - way * 1.0, way, gun.muzzle_velocity, gun.bullet_mass, gun.bullet_diameter)
@@ -531,6 +540,30 @@ func test_a_level_shots_hole_has_its_shaft_as_film_has_it() -> void:
 	check(h.holed.size() > holed, "the second ball's hole is known (%d members holed)" % h.holed.size())
 	check_eq(h.hole_lines.size(), 1, "a hole in the wall the sun is off still has none")
 	await _tidy(parts + [bal])
+
+
+func test_the_holes_landings_merge_into_a_few_lights() -> void:
+	# (#2163, `hole_bounce_*`) Forty holes are not forty lights: landings near one another on one face are one.
+	var l := Vector3(1.0, -1.0, 0.0).normalized()
+	var lines: Array = []
+	for i in 10:  # (ten on the floor, within a metre)
+		var to := Vector3(2.0 + 0.1 * i, 0.0, 1.0)
+		lines.append({"from": to - l * 2.0, "to": to, "normal": Vector3.UP, "colour": Color(0.4, 0.3, 0.2), "lands": true})
+	for i in 3:  # (three on the far wall)
+		var to := Vector3(6.0, 1.0 + 0.2 * i, 1.0)
+		lines.append({"from": to - l * 2.0, "to": to, "normal": Vector3.LEFT, "colour": Color(0.8, 0.8, 0.8), "lands": true})
+	lines.append({"from": Vector3.ZERO, "to": l * 9.0, "normal": -l, "colour": Color.WHITE, "lands": false})  # (out a door)
+	lines.append({"from": Vector3(0, 3, 9), "to": Vector3(3, 0, 9), "normal": Vector3.UP, "colour": Color(0.4, 0.3, 0.2), "lands": true})  # (one alone, far off)
+	var all: Array = SunShafts.hole_clusters(lines, 1.6, 8)
+	check_eq(all.size(), 3, "the floor's, the wall's and the one alone")
+	if all.size() == 3:
+		check(is_equal_approx(all[0].holes, 10.0 * l.dot(Vector3.DOWN)), "the floor's first: ten holes, by how squarely the sun lands (%.2f)" % all[0].holes)
+		check((all[0].pos as Vector3).distance_to(Vector3(2.45, 0.0, 1.0)) < 0.01, "at their middle")
+		check((all[0].normal as Vector3).is_equal_approx(Vector3.UP), "facing up off the floor")
+		check((all[0].colour as Color).is_equal_approx(Color(0.4, 0.3, 0.2)), "in the boards' colour")
+		check((all[1].normal as Vector3).is_equal_approx(Vector3.LEFT), "then the wall's")
+	check_eq(SunShafts.hole_clusters(lines, 1.6, 2).size(), 2, "no more than the dial's count: the most holes kept")
+	check_eq(SunShafts.hole_clusters([], 1.6, 3).size(), 0, "no holes, no lights")
 
 
 func test_a_low_suns_dust_is_thinner() -> void:

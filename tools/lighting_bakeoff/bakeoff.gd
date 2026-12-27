@@ -67,6 +67,7 @@ const LOTS := {
 		"hero_wall": &"right",
 		"hero_patch": Rect2(0.35, 1.5, 5.6, 2.5),
 		"hero_hour": 16.0,
+		"hero_gap": 0.16,
 		"hero_view": [Vector3(7.0, 2.75, 0.9), Vector3(11.8, 1.9, 3.8), 74.0],
 		# The same from close to: two metres off the wall, looking back along it into the beams.
 		"hero_close": [Vector3(10.3, 2.5, 6.0), Vector3(12.2, 2.75, 2.2), 58.0],
@@ -1248,7 +1249,10 @@ func _hero() -> void:
 		var r: Rect2 = o.rect
 		var s := StaticBody3D.new()
 		s.collision_layer = 1
-		var sz := Vector3(r.size.x + 0.25, r.size.y + 0.25, 0.035)
+		# A window's boards stop short of its head (`hero_gap` of its height: the top board off), so the room is
+		# dark, not black: RoomLight finds the slot itself and lets that much of the sky in. Doors are boarded whole.
+		var gap := r.size.y * float(spec.get("hero_gap", 0.0)) if o.kind == &"window" else 0.0
+		var sz := Vector3(r.size.x + 0.25, r.size.y + 0.25 - gap, 0.035)
 		var cs := CollisionShape3D.new()
 		cs.shape = BoxShape3D.new()
 		(cs.shape as BoxShape3D).size = sz
@@ -1259,7 +1263,7 @@ func _hero() -> void:
 		s.add_child(mi)
 		s.set_meta(&"size", sz)
 		b.add_child(s)
-		s.transform = Transform3D(Basis.looking_at(w.inward, Vector3.UP), (w.origin as Vector3) + (w.along as Vector3) * r.get_center().x + Vector3.UP * r.get_center().y + (w.inward as Vector3) * (b.STUD_D + 0.06))
+		s.transform = Transform3D(Basis.looking_at(w.inward, Vector3.UP), (w.origin as Vector3) + (w.along as Vector3) * r.get_center().x + Vector3.UP * (r.get_center().y - gap * 0.5) + (w.inward as Vector3) * (b.STUD_D + 0.06))
 		_shutters.append(s)
 	# (RoomLight finds the boards itself since #2176: each opening's own rays, on its next looks.)
 	rl.redo()
@@ -1308,6 +1312,22 @@ func _hero() -> void:
 	var house: Variant = sh.house_of(b) if sh else null
 	report.hero["sun_through"] = (house.hole_lines as Array).size() if house else 0
 	say("hole shafts: the sun gets through %d of %d" % [report.hero.sun_through, spots.size()])
+	# What the shafts cost to draw (#2163: the frame budget with dozens of holes): the render's CPU a frame and
+	# its draws from the hero view, with them and with none (`holes_max` 0).
+	_look(spec.hero_view)
+	await _settle(24)
+	report.hero["cost"] = await _cost()
+	var tn: Variant = load("res://src/render/sun_shafts.gd").tune()
+	var keep: int = tn.holes_max
+	tn.holes_max = 0
+	_recast_shafts()
+	await _tick(90)
+	await _settle(24)
+	report.hero["cost_no_shafts"] = await _cost()
+	tn.holes_max = keep
+	_recast_shafts()
+	await _tick(90)
+	say("hole shafts cost: %s with, %s without" % [report.hero.cost, report.hero.cost_no_shafts])
 	for s: Node in _shutters:
 		s.queue_free()
 	_shutters.clear()

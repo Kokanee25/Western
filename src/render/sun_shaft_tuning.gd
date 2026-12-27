@@ -182,4 +182,18 @@ extends Resource
 ## a building shows.
 @export var hole_spot_gain := 1.0
 @export var hole_spot_size := 0.03
+## The holes' sun given back to the room (#2163): where the pencils land, the boards give some of their light
+## back, so a wall shot to a sieve lights the room it's shot into (the afternoon sun through a 12 mm hole is some
+## 11 lumens; forty holes on boards that give a third back are a lamp's worth, low by the wall). With the room's
+## windows boarded the shafts hung in a black frame. The landings, merged by where they lie (within
+## hole_bounce_merge, m) and the way they face, are at most hole_bounce_max shadowless spots facing into the room,
+## as RoomLight's day bounces are: each hole_bounce_gain a hole x the sun's energy x the landing's lightness,
+## never over hole_bounce_most; reaching hole_bounce_reach (m). hole_bounce_gain 0: none. Set by eye under grade
+## A's toe (0.02 a hole, the first try, left the room on the black floor with forty holes in its wall): one hole
+## lights nothing to speak of, ten are a dim lamp's bounce, and a sieve is held at the most.
+@export var hole_bounce_gain := 0.15
+@export var hole_bounce_most := 0.45
+@export var hole_bounce_max := 3
+@export var hole_bounce_merge := 1.6
+@export var hole_bounce_reach := 5.0
 @export var hole_spots_max := 24
