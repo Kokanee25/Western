@@ -410,12 +410,20 @@ func test_a_balls_hole_the_sun_gets_through_has_a_pencil_of_dust_and_a_spot() ->
 		if is_instance_valid(h.hole_mesh) and h.hole_mesh.mesh != null:
 			var arrays := h.hole_mesh.mesh.surface_get_arrays(0)
 			var info: PackedFloat32Array = arrays[Mesh.ARRAY_CUSTOM3]
-			check_eq((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(), 16, "two boxes: its beam and its mouth's glow")
+			check_eq((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(), 24, "three boxes: its beam, the dust's glow round it and its mouth's glow")
 			check_near(info[0], r, 0.0001, "the beam's box carries the hole's radius")
 			check_near(info[1], 2.0 * (r + SunShafts.SUN_HALF * float(line.run)) + 0.004, 0.0005,
 					"as wide as the sun's image at its far end (%.3f m over %.2f m)" % [info[1], float(line.run)])
+			# (#2163) ... and the dust's glow round it (`hole_halo`), to where that's gone.
+			var tnh := SunShafts.tune()
+			check(tnh.hole_halo > 0.0 and tnh.hole_halo_size > 0.0, "the game has the dust's glow round a pencil on")
+			# (CUSTOM3 is four floats a vertex, eight vertices a box: the second box's start at 32)
+			check_near(info[32], 1.0 + r, 0.0001, "the glow's box says so (1 + the radius)")
+			check_near(info[33], 4.4 * (r + SunShafts.SUN_HALF * float(line.run) + tnh.hole_halo_size), 0.0005,
+					"wide enough for the glow to be gone at its sides (%.3f m)" % info[33])
+			check_eq(float(h.hole_material.get_shader_parameter(&"halo")), tnh.hole_halo, "the glow sent to the shader")
 			check(info[1] > 2.0 * r + 0.01, "wider than the hole: it spreads")
-			check_near(info[32], -SunShafts.tune().hole_aureole_size, 0.0001, "the glow's box its ball's radius, marked by its sign")
+			check_near(info[64], -SunShafts.tune().hole_aureole_size, 0.0001, "the glow's box its ball's radius, marked by its sign")
 		var spots := h.hole_spots.filter(func(d: Decal) -> bool: return d.visible)
 		check_eq(spots.size(), 1, "one spot where it lands")
 		if spots.size() == 1:
@@ -503,6 +511,7 @@ func test_a_level_shots_hole_has_its_shaft_as_film_has_it() -> void:
 	await _settle(ss)
 	var holed := h.holed.size()
 	check(holed >= 1, "its hole is known (%d members holed)" % holed)
+	check(h.stir > 0.0, "the ball threw the board's dust into the room (stir %.2f)" % h.stir)
 	check_eq(h.hole_lines.size(), 0, "by the true test the sun doesn't run through a level hole: no shaft")
 	tn.hole_wall_reach = was
 	ss.redo()

@@ -68,6 +68,7 @@ const LOTS := {
 		"hero_patch": Rect2(0.35, 1.5, 5.6, 2.5),
 		"hero_hour": 16.0,
 		"hero_gap": 0.16,
+		"hero_lamps": 0.4,
 		"hero_view": [Vector3(7.0, 2.75, 0.9), Vector3(11.8, 1.9, 3.8), 74.0],
 		# The same from close to: two metres off the wall, looking back along it into the beams.
 		"hero_close": [Vector3(10.3, 2.5, 6.0), Vector3(12.2, 2.75, 2.2), 58.0],
@@ -1272,6 +1273,18 @@ func _hero() -> void:
 		b.add_child(s)
 		s.transform = Transform3D(Basis.looking_at(w.inward, Vector3.UP), (w.origin as Vector3) + (w.along as Vector3) * r.get_center().x + Vector3.UP * (r.get_center().y + (over - 0.125 - gap) * 0.5) + (w.inward as Vector3) * (b.STUD_D + 0.06))
 		_shutters.append(s)
+	# A shuttered room has its lamp lit, turned low (`hero_lamps`: the lamps in the room's box, this much of their light).
+	if float(spec.get("hero_lamps", 0.0)) > 0.0:
+		var lo: Vector3 = spec.room[0]
+		var hi: Vector3 = spec.room[1]
+		var lit_now := 0
+		for lamp in b.find_children("*", "OilLamp", true, false):
+			var at: Vector3 = b.to_local(lamp.global_position)
+			if not lamp.broken and at.x > lo.x and at.x < hi.x and at.y > lo.y and at.y < hi.y and at.z > lo.z and at.z < hi.z:
+				lamp.energy *= float(spec.hero_lamps)
+				lamp.set_lit(true)
+				lit_now += 1
+		say("hero lamps lit: %d" % lit_now)
 	# (RoomLight finds the boards itself since #2176: each opening's own rays, on its next looks.)
 	rl.redo()
 	_recast_shafts()

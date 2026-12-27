@@ -682,6 +682,7 @@ func _on_bullet_hit(info: Dictionary) -> void:
 	h.holed[m] = true
 	h.holes_due = true
 	h.holes_in = tune().hole_wait
+	h.stir = minf(h.stir + tune().stir_hit, 1.5)  # (its dust and splinters, thrown into the room)
 
 
 ## A building's holes made before it was watched (a save's, or shot from far off): its members looked through
@@ -840,6 +841,11 @@ func _finish_holes(h: House) -> void:
 			var wide := 2.0 * (r + SUN_HALF * float(line.run)) + 0.004
 			boxes.append({"a": (line.from as Vector3) - (u + v) * (wide * 0.5), "u": u * wide, "v": v * wide,
 					"e": l * float(line.run), "kind": &"hole", "strength": r})
+			# The dust's glow round the beam: a wider box of its own (strength 1 + the radius), to where it's gone.
+			if tn.hole_halo > 0.0 and tn.hole_halo_size > 0.0:
+				var glow := 4.4 * (r + SUN_HALF * float(line.run) + tn.hole_halo_size)
+				boxes.append({"a": (line.from as Vector3) - (u + v) * (glow * 0.5), "u": u * glow, "v": v * glow,
+						"e": l * float(line.run), "kind": &"hole", "strength": 1.0 + r})
 			# The dust lit round its mouth: a soft ball just inside the wall.
 			if tn.hole_aureole > 0.0 and tn.hole_aureole_size > 0.0:
 				var side := tn.hole_aureole_size * 5.0
@@ -1037,6 +1043,8 @@ func _draw_holes(h: House) -> void:
 	m.set_shader_parameter(&"pencil", 1.0)
 	m.set_shader_parameter(&"sun_half", SUN_HALF)
 	m.set_shader_parameter(&"aureole", tn.hole_aureole)
+	m.set_shader_parameter(&"halo", tn.hole_halo)
+	m.set_shader_parameter(&"halo_size", tn.hole_halo_size)
 	m.set_shader_parameter(&"fade_in", tn.hole_fade_in)
 	m.set_shader_parameter(&"extinction", tn.hole_extinction)
 	m.set_shader_parameter(&"clump_scale", tn.clump_scale)

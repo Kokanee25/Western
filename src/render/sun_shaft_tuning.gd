@@ -120,6 +120,9 @@ extends Resource
 @export var stir_walker := 0.05
 @export var stir_crash := 0.5
 @export var stir_shot := 0.6
+## A ball through a board of the house throws its dust and splinters into the room (#2163: the men firing stand
+## outside, where their shots stir nothing).
+@export var stir_hit := 0.25
 @export var stir_blast_kg := 2.0
 @export var stir_half_life := 5.0
 ## The turbulence at rest and fully stirred, and the share of the motes up (more raised).
@@ -159,7 +162,7 @@ extends Resource
 @export var hole_width := 0.036
 @export var hole_radius_min := 0.006
 @export var hole_radius_max := 0.016
-@export var hole_edge_soft := 0.003
+@export var hole_edge_soft := 0.006
 @export var hole_penumbra := 0.002
 @export var hole_fade_in := 0.03
 @export var hole_extinction := 0.06
@@ -172,12 +175,19 @@ extends Resource
 ## Its light per metre of air x the room's dust, never less than hole_dust_min (a pencil crosses only centimetres
 ## of air, and the air by a wall just shot through hangs with its dust and the powder's smoke), and x 1 + hole_stir
 ## with the room fully stirred (the shots' own stir, easing off by stir_half_life).
-@export var hole_gain := 14.0
+@export var hole_gain := 10.0
 @export var hole_dust_min := 0.3
 @export var hole_stir := 1.0
 ## The sun's colour in it, warmed as the room's own shafts are by its sunlit boards (the bible: gold, never grey
 ## or white).
-@export var hole_warm := Color(1.0, 0.8, 0.52)
+@export var hole_warm := Color(1.0, 0.76, 0.46)
+## The dust's own glow round each pencil (#2163; the blind critic of the hero shot: "rods or arrows stuck in the
+## wall: constant width, hard edges, no dust"): hole_halo of the beam's light spread hole_halo_size (m) past its
+## edge, light scattered again on its way out of dusty air (a box of its own in the mesh: in the beam's, widened
+## to hold it, the march's few steps missed the beam and it drew as beads). 0: the bare beam (as it was, at
+## hole_gain 14 and an edge of 3 mm).
+@export var hole_halo := 1.0
+@export var hole_halo_size := 0.03
 ## The spot where it lands: the sun's own image through the hole (the hole's width, never under hole_spot_size, m, + 0.0093 m a metre of
 ## its run: the sun's half degree), in the colour of what it lands on x the sun's energy x hole_spot_gain; the most
 ## a building shows.
@@ -190,10 +200,11 @@ extends Resource
 ## hole_bounce_merge, m) and the way they face, are at most hole_bounce_max shadowless spots facing into the room,
 ## as RoomLight's day bounces are: each hole_bounce_gain a hole x the sun's energy x the landing's lightness,
 ## never over hole_bounce_most; reaching hole_bounce_reach (m). hole_bounce_gain 0: none. Set by eye under grade
-## A's toe (0.02 a hole, the first try, left the room on the black floor with forty holes in its wall): one hole
-## lights nothing to speak of, ten are a dim lamp's bounce, and a sieve is held at the most.
-@export var hole_bounce_gain := 0.15
-@export var hole_bounce_most := 0.45
+## A's toe (0.02 a hole, the first try, left the room on the black floor with forty holes in its wall; 0.15 and
+## 0.45 lit a wall the shafts cross flat and pale once a lamp was lit in the room): one hole lights nothing to
+## speak of, ten are a dim lamp's bounce, and a sieve is held at the most.
+@export var hole_bounce_gain := 0.1
+@export var hole_bounce_most := 0.3
 ## How far its light takes the landing's own hue (0 the sun's colour, 1 the boards' own): all of it turned a room
 ## of red fir the colour of oxblood, wood lit by wood's light twice over (as RoomLight's day_bounce_tint).
 @export var hole_bounce_tint := 0.45
