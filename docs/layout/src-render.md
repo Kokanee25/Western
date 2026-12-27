@@ -240,6 +240,36 @@ the pole (opposite the noon sun, `sun_tilt_degrees` up). Its uniforms are named 
 sky's (DayCycle keeps sending `sun_dir`/`moon_dir`/`star_strength` to whatever sky is in place); it
 reads no `POSITION` (a sky that does is re-lit whenever the camera moves: `eye_height` in 25 m steps).
 `sky.<uniform>` addresses reach it while it's on; `sky.coverage` is the clouds' coverage.
+**The twilight** (#2163): the sky is lit by its own sun, `RealSky.twilight_sun`: the true sun while it is up,
+and under the horizon one that sinks `sky.twilight_stretch` as fast (till the true sun is 12 degrees down; the
+true one again from 18: the night is untouched), so the afterglow, the sky's light on the
+street and the clouds' last colour come down over the real twilight's length (the true air's fall reaches the
+game's night level a quarter of an hour after sunset). `RealSky.twilight_eye` is the eye opening for the
+failing daylight: the sun's light, the sky's (the shader's `sun_light`) and what the clouds and haze take of
+them times `sky.twilight_eye` at the horizon and `sky.twilight_eye_dusk` from 4 degrees under it, 1 with the
+sun over `sky.twilight_eye_from`; never the lamps, the moon or the stars. **The blue hour**
+(`sky.twilight_blue`, the shader's `scatter` and its CPU copy `RealSky.twilight_tint` for the fog, the clouds
+and the far land): with the sky's sun under the horizon the sun's scattered light away from the afterglow goes
+toward `TWILIGHT_COLOUR` at its own brightness, the dial's share 13 minutes after sunset and all of it by half
+an hour (single scattering has no blue hour: the dusk sky drew rose, then maroon through grade A); low and away
+from the sun it starts with the sun 8 degrees up, the dial's share by the time the sun is on the horizon (the
+model leaves a gold band there, which read as a second sunrise). **The ground under it**
+(`RealSky.twilight_fill`, `sky.twilight_fill`): the ambient times the dial with the sun between the horizon and
+3 degrees under it, in from 8 degrees up (`TWILIGHT_FROM`; half at 4, or the street brightens as the sun goes
+behind the hills) and down with the sky to nothing at 12 under (by day the look keeps the
+shade deep beside the sun; with no sun the sky-lit road drew at the black floor under a lit sky). It multiplies
+the night's set colour too, which stands for the dusk sky's cool light (the sky's own share of the ambient is a
+fifth by then: on that share alone the dial did little); the night's own fill is DayCycle's, untouched.
+**The stars** come out from `sky.stars_first` to `sky.stars_all` (the sun 6 to 13 degrees under:
+`RealSky.star_fade`). **The far land's haze is by bearing** (`FarLand.set_haze`'s `toward` and `bearing`, the
+shader's `haze_sun`, `sun_bearing`): toward the sun the land is seen through the sun's glow low on that side,
+taken evenly by every colour (the dust's forward glow: the sun's colour), the rest through the horizon's
+radiance away from the sun, and with the sun low (`RealSky.haze_even`, the shader's `haze_even`) the air takes
+that colour evenly on every bearing, not the short waves first (the mean round the compass and the day's blue
+weights made the hills away from a low sun turquoise). The sun's own light, its disk and the moon keep the true
+sun. DayCycle's `daylight` (exposure, RoomLight's
+windows, SightLight) still ends with the sun 3 degrees down. The rig's street shots:
+`tools/lighting_bakeoff/plans/street.json` (`"world": true` shots, `--shots=`), trial dials `sky.<section>.<dial>`.
 **The clouds** (`src/render/cloud_layer.gdshader`): a dome kept on the camera, drawn at the back of the
 depth range (behind everything, over the sky), a flat sheet `height` m up, two scales of a tiling noise
 and a broad one bunching them, Beer and powder along the light (Schneider 2015), lit by the sun at a

@@ -132,10 +132,17 @@ func _sort_bake(at: Vector3) -> void:
 ## The air between the eye and the far land (RealSky, as the sky changes): the sky's radiance low
 ## round the horizon (linear, as the sky shader draws it), what it scatters in.
 ## `thick`: the air's haze (1.6 clear; more under cloud, where far land greys out).
-static func set_haze(horizon: Vector3, thick := 1.6) -> void:
+## `toward`, `bearing` (#2163): the sky's radiance low on the sun's side and the sun's bearing on the ground (a unit
+## vector), when the caller has them: the land that way is seen through that glow, the rest through `horizon`
+## (which then leaves the sun's side out). Without them the haze is `horizon` all round. `even`: 0 by day, 1 with
+## the sun on the horizon or under it (the air then takes the horizon's colour evenly, not the short waves first).
+static func set_haze(horizon: Vector3, thick := 1.6, toward := Vector3(-1.0, 0.0, 0.0), bearing := Vector2.RIGHT, even := 0.0) -> void:
 	if _material:
 		_material.set_shader_parameter(&"haze_color", horizon)
 		_material.set_shader_parameter(&"haze", thick)
+		_material.set_shader_parameter(&"haze_sun", horizon if toward.x < 0.0 else toward)
+		_material.set_shader_parameter(&"sun_bearing", bearing)
+		_material.set_shader_parameter(&"haze_even", even)
 
 
 

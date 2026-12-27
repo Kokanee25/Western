@@ -114,8 +114,13 @@
   fire marks its burning members each `settle_every`), working out again only what the change
   reaches: the broken member's `touching`, everything they hand load down through
   (`supported_by`), what lost its last support (`falling`, up through `StructureMember.dependents`)
-  and its neighbours; the rest keep last time's loads (`_received`, by contributor: 24 bytes a load,
-  packed, the contributor numbered by its row in the support graph, `LoadRecord.row`, #2209). **What it
+  and its neighbours; the rest keep last time's loads (by contributor: 24 bytes a load,
+  the contributor numbered by its row in the support graph, `LoadRecord.row`, #2209; ask `received_by(id)`).
+  **They're one packed list a building** (#2209: `_packed`, `_at[number]` where a support's begin): from the top
+  a member's list is packed as it's worked out, on whatever thread; an update's `begin_update` takes the lists
+  it will change out into `_received` (by id), and the worker packs them back (`_repack`, 10 ms in the hotel)
+  once a quarter of the packed list is dead. A support's loads are in one place or the other, never both, once an
+  update has begun. Never hold a second reference to `_packed` while it's added to: the next write copies it all. **What it
   found is kept packed by that number too** (#2209: `_load`, `_util`, `_crit` 8 bytes each and `_mode` a
   byte a member, NaN or 0 for none; as four dictionaries by id they were 83 bytes a load and 64 each of
   the rest): ask by id, `load_of(id)`, `utilisation_of`, `mode_of`, `critical_t_of`; `load`,
