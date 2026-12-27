@@ -809,12 +809,19 @@ breaks): **165 of 165 lines the same as main's, to the last digit and the hash.*
 | Planned town, warmed peak, MB | 4,078, 4,080, 4,083 | 4,072, 4,078, 4,067 |
 | Today's valley, no TownMemory, own count | 3,226, 3,225, 3,225 | 3,221, 3,221, 3,219 |
 | Today's valley, no TownMemory, warmed peak | 3,822, 3,803, 3,802 | 3,823, 3,801, 3,800 |
-| Today's valley, warmed peak | | RUN_PEAK |
-| after the run in | | RUN_AFTER |
+| Today's valley, warmed peak | | 3,686, 3,688, 3,686 |
+| after the run in | | 3,694, 3,705, 3,704 |
 
 **About 10.6 MB of Godot's own count in the planned town** (12.6 was the sum of the containers alone). The process's
 peak is about 8 MB lower on the average, inside its own spread. `town_peak_held_mb` 4,120 -> 4,110 (the highest run
-and 32 MB); `kb_per_member_held` and `kb_per_resting_member_held` KBNOTE RUNNOTE
+and 32 MB); `kb_per_member_held` and `kb_per_resting_member_held` stay (the hotel reads
+11.6 whole and 6.6 at rest, as before: its test runs no analysis). The run into town: making members 0.66 to
+0.80 ms a tick at worst, none over 1 ms, no building made whole.
+
+**Checked in play as well:** a throwaway copy kept main's table beside the packed list, every change made to both,
+and compared them at every read: the valley's save test (a blast, a cut, a hole and a break in the general store,
+then the load) 129,137 reads, none different, and every building's lists the same before and after; the loads,
+settle and trestle tests, none different, 31 updates over an unfinished run among them.
 
 **Still not done:** the light reading rows (11.5 MB; #2262 with Sean); the furniture's batch meshes on a worker
 (33.6 MB; `src/props/prop_batch.gd` is the prop lab's); kit members as rows.
