@@ -26,7 +26,8 @@
   ],
   "grade.white": 0.88,
   "grade.white_knee": 0.65,
-  "finish.grain": 0.045,
+  "finish.grain": 0.0,
+  "finish.mid_dip": 0.045,
   "finish.vignette": 0.45,
   "finish.vignette_from": 0.35
  },
