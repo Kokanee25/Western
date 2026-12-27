@@ -116,6 +116,22 @@ func _answered(m: HumanBody, ways: Array) -> bool:
 	return false
 
 
+## He's walked up to where you were, and you've stepped by him as he came (played: he stood two minutes with his back to
+## you): he comes round to you.
+func _step_past_him() -> void:
+	var b := valley.folk.badge
+	check(await _until(func() -> bool: return b.cur.get("phase", "") == "come", 60.0), "he sets out: %s" % [b.report()])
+	var man: HumanBody = b.cur.man
+	var to: Vector3 = b.cur.to
+	var dir := (man.global_position - to) * Vector3(1, 0, 1)
+	dir = dir.normalized()
+	player.global_position = to + dir * 1.4 + dir.cross(Vector3.UP) * 0.5
+	man.global_position = to + dir * 1.1
+	man.look_at(man.global_position - dir, Vector3.UP, true)
+	b.cur.brain.senses.known.erase(player)
+	check(await _until(func() -> bool: return b.cur.get("phase", "") != "come", 20.0), "he finds you at his elbow: %s" % [b.report()])
+
+
 func test_a_fine_and_the_tables_fee_taken_and_one_turned_in() -> void:
 	StoryState.clear()
 	await _valley(7, 20.0)
@@ -175,6 +191,7 @@ func test_a_fine_and_the_tables_fee_taken_and_one_turned_in() -> void:
 	said = []
 	cents = player.purse.cents
 	await _by_doctors()
+	await _step_past_him()
 	check(await _until(func() -> bool: return valley.folk.badge.cur.get("phase", "") == "ask", 150.0), "he comes and asks: %s" % [valley.folk.badge.report()])
 	check(await _until(func() -> bool: return _on_screen("Nod: hand over what you took."), 8.0), "how to answer's on the screen: %s" % [player.wounds._lines])
 	await _nod()

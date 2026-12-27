@@ -225,7 +225,8 @@ func _hand_over(list: Array) -> int:
 		job._told_you(int(e.rid))
 		_hp().money.county_in(int(e.cents), String(e.whom))
 	if n > 0 and p != null and p.wounds != null:
-		p.wounds.say("You hand over %s. You have %s." % [PlayerPurse.money(n), PlayerPurse.money(p.purse.cents)], 4.0)
+		var t := "You hand over %s. You have %s." % [PlayerPurse.money(n), PlayerPurse.money(p.purse.cents)]
+		p.wounds.say(t, Cues.read_s(t), false, true)
 	job._note("turned_in", [n])
 	return n
 
@@ -344,7 +345,8 @@ func _take(m: HumanBody, p: Node3D, c: int, kind: String) -> void:
 		mine.take(c, &"county")
 	var pl := p as Player
 	if pl != null and pl.wounds != null and mine != null:
-		pl.wounds.say("%s, the county's. You have %s, %s of it the county's." % [PlayerPurse.money(c), PlayerPurse.money(mine.cents), PlayerPurse.money(in_pocket())], 4.0)
+		var t := "%s, the county's. You have %s, %s of it the county's." % [PlayerPurse.money(c), PlayerPurse.money(mine.cents), PlayerPurse.money(in_pocket())]
+		pl.wounds.say(t, Cues.read_s(t), false, true)
 	if takes.size() > 40:
 		takes = takes.filter(func(x: Dictionary) -> bool: return not x.state in ["in", "stopped"]) + takes.filter(func(x: Dictionary) -> bool: return x.state in ["in", "stopped"]).slice(-10)
 	job._note("took", [pid, c, kind])

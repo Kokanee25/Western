@@ -220,8 +220,12 @@ func _run(delta: float) -> void:
 			cur["wait"] = 0.0
 		elif cur.t > _n("come_s", 120.0):
 			_end("never got to you")
-		elif (cur.to as Vector3).distance_to(p.global_position) > 1.5:
-			_to(p)
+		else:
+			# By you and not seeing you (you took a step as he came: he stands facing where you were): he comes to you again.
+			cur["by"] = float(cur.get("by", 0.0)) + delta if off <= _n("stop_m", 1.8) + 0.3 else 0.0
+			if (cur.to as Vector3).distance_to(p.global_position) > 1.5 or cur.by > 1.5:
+				cur.by = 0.0
+				_to(p)
 		return
 	if off > _n("leave_m", 6.0):
 		_end("walked off")
