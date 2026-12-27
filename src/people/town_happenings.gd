@@ -844,6 +844,7 @@ func _end_dispute(h: Dictionary, how: String, harlan: Node3D, by := "") -> void:
 			_say(a, "happen.shove", b)
 			_shove(ma, mb)
 			if how == "fight":
+				offence([a, b])
 				_later.append([0.9, func() -> void: _shove(mb, ma)])
 	if verb != &"" and folk.news != null and ma != null and mb != null:
 		folk.news.happen(verb, ma, mb, at, over_say, [ma, mb], [ma, mb], harlan if how in ["settled", "cowed", "went"] else null)
@@ -1266,9 +1267,18 @@ func shouted(p: Node3D) -> bool:
 	var f := fighter_in_front(p as Player)
 	if f != null and folk.law != null and folk.law.take(f, p, "fight", folk.law.sober_until(_n("until_h", 9.0, _td()))):
 		fighters.erase(String(f.person_id))
+		if folk.badge != null:
+			folk.badge.job.fines.answered(f.person_id)
 		log.append(["taken", String(f.person_id), "fight"])
 		return true
 	return false
+
+
+## These have been at fists in town: the deputy may fine them for it today (#2272, TownFines).
+func offence(ids: Array) -> void:
+	if folk.badge != null:
+		for pid: StringName in ids:
+			folk.badge.job.fines.offence(pid)
 
 
 ## Today's fist fight's winner G would take (#2038): the badge on, no gun out, faced within `lead_m`.

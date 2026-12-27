@@ -1487,7 +1487,16 @@ func line_of(pid: StringName, rid: int, to := &"") -> String:
 ## One part of his line: the script's wording by his seed (of those his version's `facts` fit), else `built`.
 func _worded(pid: StringName, rid: int, ids: Array, slots: Dictionary, built: String, facts: Array = []) -> String:
 	var t := TownScript.pick(ids, TownScript.seed_of(String(pid), "%d:%s" % [rid, ids[0]]), slots, facts)
-	return t if t != "" else built
+	return _own_grammar(t if t != "" else built, version_of(pid, rid), pid)
+
+
+## Told by a man who was in it: "Me got knocked about" is "I got", and what settled the two of them settled "us".
+static func _own_grammar(t: String, v: Dictionary, pid: StringName) -> String:
+	if pid == &"" or not pid in [v.get("who", &""), v.get("whom", &"")]:
+		return t
+	if t.begins_with("Me got "):
+		t = "I got " + t.substr(7)
+	return t.replace(" settled them", " settled us").replace(" parted them", " parted us")
 
 
 ## What a version holds that a wording may need (#1529; the script's `need`): a pot's "cleaned" (it
@@ -1582,6 +1591,14 @@ func _built_head(v: Dictionary, to: StringName, here := false) -> String:
 					return "%s told %s a thing was done, and it wasn't." % [doer, _whom(v)]
 				&"served":
 					return "%s served a paper on %s, %s." % [doer, _whom(v), at]
+				&"fined":
+					return "%s fined %s for fighting, %s." % [doer, _whom(v), at]
+				&"table_paid":
+					return "%s had the county's money off %s, %s." % [doer, _whom(v), at]
+				&"kept":
+					return "%s had money off %s for the county, and kept it." % [doer, _whom(v)]
+				&"robbed":
+					return "%s held a gun on %s, %s, and took the money." % [doer, _whom(v), at]
 				&"not_served":
 					return "%s went to the doctor about a paper, and it was never served." % _cap(_whom(v))
 				&"badge_taken":

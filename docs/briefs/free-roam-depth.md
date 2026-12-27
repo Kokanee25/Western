@@ -27,6 +27,7 @@ played through the dev bridge before its PR (`docs/playtests/long-run/README.md`
 | 2 | **What you overhear, you can use** | `Overheard` (what you stood and heard), the notebook, each line's `needs`, the suggested replies | A Speech source `heard` ("Harlan heard this line"): replies that open only once you've heard the thing; the replies written |
 | 3 | **Tomorrow remembers tonight** | `TownHappenings`' day plan (`due`), `TownMoney`'s debts, `TownNews`, regard, the save | A deed leaves an entry in a later day's plan: the man you laid out comes back with a friend, the debt is asked again with you named in it, the drunk you jailed wants his breakfast |
 | 4 | **The deputy's job** | `TownLaw` (arrest, the jail, let go, the drunk tank, looking the other way), the asks (#2206 piece 3), wages on payday | Your own wage, a round, the cell's morning, the morning's word with the doctor; then papers, fees and fines (the list below) |
+| 4b | **Strangers in town** (Sean, 2026-12-27: before step 5) | `OutlawBrain`, `TownHappenings`, `TownLaw` | Bandits ride in on a weekday and make trouble: `docs/briefs/strangers-in-town.md`, in three steps |
 | 5 | **Evenings differ** | the seeded plan and deals | Seeded by the day and the save, not by the start: a fresh game is another evening |
 
 ### 1. Ways to lose
@@ -70,8 +71,13 @@ played through the dev bridge before its PR (`docs/playtests/long-run/README.md`
 
 ### 4. The deputy's job
 
-**First PR done 2026-12-26 (#2259):** `TownDeputy`, `config/deputy.json` (the wage's sources in its `_doc`); played in
-`docs/playtests/long-run/deputys-job.md`. **Next: the second** (papers, fees and fines), then the one blind playtest.
+**Done 2026-12-27.** The first PR (#2259): `TownDeputy`, `config/deputy.json`; played in `docs/playtests/long-run/deputys-job.md`.
+The second (#2272): `TownPapers` and `TownFines`; played in `docs/playtests/long-run/papers-and-fines.md`, with the blind playtest
+`blind-deputy.md`. Each figure's source is in the data's `_doc`.
+**The blind verdict was not yet a yes:** partly for the dutiful one (Saturday a real evening's work, Sunday to Friday empty), yes for the
+bad one's lies, no for his violence. The hold-up costs the badge now (fixed after). **Left:**
+a man shot who stays standing is no news to anyone, and the days between paydays have little for a deputy to do: both go to step 4b,
+before step 5 (Sean, 2026-12-27). The smaller things are in `blind-deputy.md`.
 
 The list is the next section. First PR: the wage, the round, the cell's morning and the morning's word with
 the doctor. Second: papers, fees and fines. The town's chores go last and only if they're fun.
@@ -96,17 +102,17 @@ against a published source before it's built** (candidates below) and the source
 | **The night round** | walk Main Street after dark, try the shut doors (the store, the bank), a light where none should be | yes (#2259): three doors, a door left open, a lamp left burning | a man asleep on the walk |
 | **The cell's morning** | feed who's in (a plate from the hotel, on the county), let the sober go, hold the rest for the acting sheriff | yes (#2256, #2259) | |
 | **The morning's word with the doctor** | tell the acting sheriff the night; he has heard his own version | yes (#2259) | |
-| **Debts and papers** | asked to make a man pay; a summons or an attachment served on him | the ask ("Tell him to pay.") | a paper from the doctor to serve: the $118 is the first |
-| **Fines** | a fine for a fight or a gun fired in town, paid to you, turned in or kept | no | `TownMoney`: the fine, the county's book, and what's said if you keep it |
-| **Licence and other fees** | the saloon's and the card table's fee, collected on a set day | no | PROPOSED, after fines: needs its source first |
+| **Debts and papers** | asked to make a man pay; a summons or an attachment served on him | yes (#2272): the $118 first, then the debts owing | an attachment (his goods held) |
+| **Fines** | a fine for a fight or a gun fired in town, paid to you, turned in or kept | yes for a fight (#2272): $3, the county's book, and what's said if you keep it | a gun fired in town, once a townsman fires one |
+| **Licence and other fees** | the saloon's and the card table's fee, collected on a set day | the card table's (#2272): $5 a month, the first of it | the saloon's own is a yearly sum paid in to the treasurer: not the deputy's |
 | **A body found** | send for the doctor (the coroner), keep people off it, the undertaker after | the doctor fetched for the hurt | the dead: who's sent for, who's kept back |
 | **Things missing** | a theft told to you (the bread off the feed bin), a pickpocket, a strayed horse | a thief can be arrested | a report you can follow by what you've heard (step 2) |
 | **The pay** | the mine's pay comes in on Saturday; you're asked to stand by it | payday itself | the ask, and what's lost if you're at cards instead |
-| **Strangers** | who rode in today and where he's staying; a notice that came by the post | no | PROPOSED: with the gang's part of the story, not before |
+| **Strangers** | who rode in today and where he's staying; a notice that came by the post | no | step 4b (Sean, 2026-12-27): `strangers-in-town.md` |
 | **Fire** | raise the alarm, start the bucket line | fire spreads and is put out with water | the alarm as the deputy's to raise |
 | **A gun rule in town** | whether Salt Creek has one (guns left at the bar) | "Put that up or get out" | **Sean's call later**: a town ordinance or none |
 | **The town's chores** | the street lamps, a dead dog in the road, a loose plank in the walk | no | last; only if they're funny |
-| **Your wage** | so much a month and so much an arrest or a paper served, paid by the doctor | yes (#2259): $75 a month, $2 an arrest | the paper's fee |
+| **Your wage** | so much a month and so much an arrest or a paper served, paid by the doctor | yes (#2259, #2272): $75 a month, $2 an arrest, $1 a paper | |
 
 **Sources to check (candidates, not yet read):** the town ordinances of the Kansas cattle towns and Tombstone's
 of 1881 (duties of the marshal and his deputies, fines, the fees for arrests and papers); the US Bureau of

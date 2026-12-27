@@ -634,6 +634,8 @@ func end_fight(h: Dictionary, how: String, harlan: Node3D, by := "") -> void:
 	var crowd: Array = h.crowd
 	_release([a, b] + crowd)
 	var verb := &"fight_stopped"
+	if h.phase == "fists" and how in ["settled", "cowed", "went"]:
+		hp.offence([a, b])
 	match how:
 		"settled", "cowed", "went":
 			_regard(how if how != "went" else "settled", h.at, harlan, [ma, mb])
@@ -648,6 +650,7 @@ func end_fight(h: Dictionary, how: String, harlan: Node3D, by := "") -> void:
 			hp._say(winner, "happen.fight.down", loser, {}, false)
 			hp._later.append([_n(_fd(), "after_s", 25.0), func() -> void: _to_doctor(loser)])
 			hp.fighters[String(winner)] = {"day": folk.town_day(), "rid": 0}
+			hp.offence([winner])
 			grudge(loser, winner)
 	if how != "broken" and folk.news != null and ma != null and mb != null:
 		var who := mb if how == "down" and StringName(String(h.winner)) == b else ma

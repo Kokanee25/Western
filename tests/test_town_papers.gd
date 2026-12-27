@@ -269,6 +269,29 @@ func test_a_fee_paid_for_a_lie_is_not_paid_again() -> void:
 	check(j.papers.unpaid().is_empty(), "and served at last, there's no second dollar")
 
 
+func test_caught_at_it_his_word_is_no_good_for_that_paper() -> void:
+	var j := _given(false)
+	_at(2, 8.0)
+	_hear(j, &"nod")
+	_at(3, 8.0)
+	j.look(null)
+	_hear(j)
+	_at(8, 8.0)
+	j.paid_to = 1
+	var l := _hear(j, &"nod")
+	check_eq(_paper_ids(l), ["deputy.paper.asks", "deputy.paper.prove"], "he doesn't take it")
+	check(j.papers.unpaid().is_empty() and not l.has("deputy.wage.papers"), "and there's no dollar for it: %s" % [l])
+	_at(9, 8.0)
+	j.look(null)
+	check_eq(_paper_ids(_hear(j)), ["deputy.paper.lied"], "a second lie's a second lie")
+	_serve(j, &"shift_boss")
+	_untold()
+	_at(10, 8.0)
+	j.look(null)
+	check_eq(_paper_ids(_hear(j)), ["deputy.paper.heard"], "served at last, the man says so himself")
+	check_eq(j.papers.unpaid().size(), 1, "and that's a dollar")
+
+
 func test_the_badge_gone_the_paper_is_squared_up_with_the_rest() -> void:
 	var j := _given(true)
 	_at(2, 8.0)
