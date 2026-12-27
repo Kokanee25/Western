@@ -1,0 +1,54 @@
+{
+ "base": {
+  "static_mb": 1238,
+  "texture_mb": 2168,
+  "video_mb": 2625
+ },
+ "fills_12h": [
+  {
+   "area": 1210.1,
+   "day": 0.3258,
+   "enclosure": 0.913,
+   "lamp_flux": 0.0,
+   "night": 0.006,
+   "now": 0.3258,
+   "probe": "InteriorAmbient",
+   "rho": 0.318,
+   "window_flux": 277.6
+  }
+ ],
+ "gpu": "NVIDIA RTX A4500",
+ "hour": 12.0,
+ "lot": "saloon",
+ "members": 7025,
+ "shots": {
+  "bar_room_from_door_12h": {
+   "clipped": 0.0,
+   "dark": 0.033,
+   "p5": 9.3,
+   "p50": 21.5,
+   "pool_over_median": 7.9
+  },
+  "bar_room_from_door_12h_grain3": {
+   "clipped": 0.0,
+   "dark": 0.033,
+   "p5": 9.3,
+   "p50": 21.6,
+   "pool_over_median": 7.9
+  },
+  "bar_room_from_door_12h_grain6": {
+   "clipped": 0.0,
+   "dark": 0.033,
+   "p5": 9.4,
+   "p50": 21.6,
+   "pool_over_median": 7.9
+  },
+  "bar_room_from_door_12h_south": {
+   "clipped": 0.0,
+   "dark": 0.033,
+   "p5": 9.3,
+   "p50": 21.5,
+   "pool_over_median": 7.9
+  }
+ }
+}

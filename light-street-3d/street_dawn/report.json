@@ -1,0 +1,95 @@
+{
+ "base": {
+  "static_mb": 1162,
+  "texture_mb": 2095,
+  "video_mb": 2520
+ },
+ "fills_4.4h": [
+  {
+   "area": 1210.1,
+   "day": 0.0815,
+   "enclosure": 0.913,
+   "lamp_flux": 0.0,
+   "night": 0.006,
+   "now": 0.006,
+   "probe": "InteriorAmbient",
+   "rho": 0.318,
+   "window_flux": 277.6
+  }
+ ],
+ "fills_5.1h": [
+  {
+   "area": 1210.1,
+   "day": 0.0815,
+   "enclosure": 0.913,
+   "lamp_flux": 0.0,
+   "night": 0.006,
+   "now": 0.0457,
+   "probe": "InteriorAmbient",
+   "rho": 0.318,
+   "window_flux": 277.6
+  }
+ ],
+ "gpu": "NVIDIA RTX A4500",
+ "hour": 4.4,
+ "lot": "saloon",
+ "members": 7025,
+ "shots": {
+  "street_east_4.4h": {
+   "clipped": 0.0,
+   "dark": 0.68,
+   "p5": 3.2,
+   "p50": 3.5,
+   "pool_over_median": 208.4
+  },
+  "street_east_4.4h_before": {
+   "clipped": 0.0,
+   "dark": 0.96,
+   "p5": 3.0,
+   "p50": 3.3,
+   "pool_over_median": 8.3
+  },
+  "street_east_5.1h": {
+   "clipped": 0.0,
+   "dark": 0.355,
+   "p5": 3.5,
+   "p50": 11.9,
+   "pool_over_median": 53.1
+  },
+  "street_east_5.1h_before": {
+   "clipped": 0.0,
+   "dark": 0.401,
+   "p5": 3.5,
+   "p50": 10.6,
+   "pool_over_median": 61.9
+  },
+  "street_west_4.4h": {
+   "clipped": 0.0,
+   "dark": 0.474,
+   "p5": 3.3,
+   "p50": 8.6,
+   "pool_over_median": 31.7
+  },
+  "street_west_4.4h_before": {
+   "clipped": 0.0,
+   "dark": 0.999,
+   "p5": 3.0,
+   "p50": 3.3,
+   "pool_over_median": 1.5
+  },
+  "street_west_5.1h": {
+   "clipped": 0.0,
+   "dark": 0.378,
+   "p5": 4.1,
+   "p50": 24.7,
+   "pool_over_median": 12.5
+  },
+  "street_west_5.1h_before": {
+   "clipped": 0.0,
+   "dark": 0.418,
+   "p5": 3.6,
+   "p50": 20.8,
+   "pool_over_median": 16.0
+  }
+ }
+}

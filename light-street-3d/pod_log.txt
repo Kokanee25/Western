@@ -1,0 +1,66 @@
+pod: 0s packages
+pod: 7s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4500, 550.107.02, 20470 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-eglcore.so.550.107.02
+libnvidia-encode.so.1
+libnvidia-fbc.so.1
+libnvidia-glcore.so.550.107.02
+libnvidia-glsi.so.550.107.02
+libnvidia-glvkspirv.so.550.107.02
+libnvidia-gpucomp.so.550.107.02
+libnvidia-ml.so.1
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.550.107.02
+libnvidia-pkcs11.so.550.107.02
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.550.107.02
+libnvidia-tls.so.550.107.02
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4206869 (1.3.277)
+	deviceName         = NVIDIA RTX A4500
+	driverName         = NVIDIA
+	driverInfo         = 550.107.02
+	apiVersion         = 4206869 (1.3.277)
+	deviceName         = NVIDIA RTX A4500
+	driverName         = NVIDIA
+	driverInfo         = 550.107.02
+## cpu
+16
+model name	: AMD Ryzen 7 7700 8-Core Processor
+pod: 7s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 9s screen :42 up
+pod: 9s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 13s the request
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/lighting_bakeoff/plans/street.json --hours=4.4,5.1 --variants=tools/lighting_bakeoff/variants/street_before.json --out=/job/out/street_dawn --size=1280x720 --warm=60  (106.8 s)
+RESULT 89s loaded saloon: 7025 members, NVIDIA RTX A4500, { "video_mb": 2520, "texture_mb": 2095, "static_mb": 1162 }
+RESULT 91s fills 4.4h: [{ "probe": "InteriorAmbient", "now": 0.006, "night": 0.006, "day": 0.0815, "lamp_flux": 0.0, "window_flux": 277.6, "rho": 0.318, "area": 1210.1, "enclosure": 0.913 }]; openings lit: ["window front 0.70", "window front 0.65", "window front 0.60", "window front 0.37", "window right 0.54", "window right 0.54", "window right 0.54", "door right 0.28", "window right 0.37", "window right 0.37", "window right 0.37", "window right 0.37", "window right 0.37", "win
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/lighting_bakeoff/plans/street.json --hours=12,18.5 --variants=tools/lighting_bakeoff/variants/street_day.json --out=/job/out/street_day --size=1280x720 --warm=60  (76.4 s)
+RESULT 38s loaded saloon: 7025 members, NVIDIA RTX A4500, { "video_mb": 2612, "texture_mb": 2166, "static_mb": 1230 }
+RESULT 40s fills 12h: [{ "probe": "InteriorAmbient", "now": 0.3258, "night": 0.006, "day": 0.3258, "lamp_flux": 0.0, "window_flux": 277.6, "rho": 0.318, "area": 1210.1, "enclosure": 0.913 }]; openings lit: ["window front 7.81", "window front 7.30", "window front 6.77", "window front 4.17", "window right 6.04", "window right 6.04", "window right 6.04", "door right 3.17", "window right 4.17", "window right 4.17", "window right 4.17", "window right 4.17", "window right 4.17", "win
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/lighting_bakeoff/plans/street.json --hours=19.3,19.6,19.9,20.2,23 --variants=tools/lighting_bakeoff/variants/street_before.json --out=/job/out/street_dusk --size=1280x720 --warm=60  (81.6 s)
+RESULT 38s loaded saloon: 7025 members, NVIDIA RTX A4500, { "video_mb": 2627, "texture_mb": 2167, "static_mb": 1277 }
+RESULT 40s fills 19.3h: [{ "probe": "InteriorAmbient", "now": 0.0485, "night": 0.0402, "day": 0.0851, "lamp_flux": 564.0, "window_flux": 277.6, "rho": 0.212, "area": 1210.1, "enclosure": 0.913 }]; openings lit: ["window front 1.71", "window front 1.60", "window front 1.48", "window front 0.91", "window right 1.32", "window right 1.32", "window right 1.32", "door right 0.70", "window right 0.91", "window right 0.91", "window right 0.91", "window right 0.91", "window right 0.91",
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/saloon_b.json --rooms=bar_room --shots=from_door,tables --hours=12,18 --variants=tools/lighting_bakeoff/variants/street_day.json --out=/job/out/saloon_arc --size=1280x720 --warm=60  (52.4 s)
+RESULT 38s loaded saloon: 7025 members, NVIDIA RTX A4500, { "video_mb": 2625, "texture_mb": 2168, "static_mb": 1238 }
+RESULT 40s fills 12h: [{ "probe": "InteriorAmbient", "now": 0.3258, "night": 0.006, "day": 0.3258, "lamp_flux": 0.0, "window_flux": 277.6, "rho": 0.318, "area": 1210.1, "enclosure": 0.913 }]; openings lit: ["window front 7.81", "window front 7.30", "window front 6.77", "window front 4.17", "window right 6.04", "window right 6.04", "window right 6.04", "door right 3.17", "window right 4.17", "window right 4.17", "window right 4.17", "window right 4.17", "window right 4.17", "win
+pod: 330s done (0)
