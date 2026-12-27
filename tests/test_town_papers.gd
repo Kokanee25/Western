@@ -131,6 +131,18 @@ func test_nothing_without_the_badge_or_for_the_dead() -> void:
 
 # --- Served, and the doctor's word ------------------------------------------------------------------------------
 
+func test_a_man_on_his_way_along_the_street_can_be_served() -> void:
+	var j := _given(false)
+	var m: HumanBody = t._token(&"shift_boss")
+	t.folk.people[&"shift_boss"] = m
+	for s: StringName in [&"in", &"coming", &"going", &"called", &"away"]:
+		t.folk.state[&"shift_boss"] = s
+		check_eq(t.folk.happen.may_cast(&"shift_boss", TownReplies.ABOUT), s in [&"in", &"coming", &"going"], "%s" % s)
+	t.folk.state[&"shift_boss"] = &"coming"
+	check(not t.folk.happen.may_cast(&"shift_boss"), "(but no happening is cast with a man on the road)")
+	check_eq(j.papers.in_hand(), "hundred_eighteen", "still to serve")
+
+
 func test_served_and_he_has_heard() -> void:
 	var j := _given(true)
 	check_eq(j.papers.in_hand(), "", "out of your hands")

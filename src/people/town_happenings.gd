@@ -479,11 +479,11 @@ func doing(pid: StringName) -> String:
 
 
 ## `is_free` less what he's busy at (a cut for a debt is at the card table, or over the bar with its keeper).
-func may_cast(pid: StringName) -> bool:
+func may_cast(pid: StringName, at := [&"in"]) -> bool:
 	if pid == TownDrunk.ID or pid == &"":
 		return false
 	var p := folk._person(pid)
-	if p.is_empty() or p.has("act") or folk.state.get(pid) != &"in":
+	if p.is_empty() or p.has("act") or not folk.state.get(pid) in at:
 		return false
 	var m: HumanBody = folk.people.get(pid)
 	if m == null or not is_instance_valid(m) or not m.physiology.is_conscious() or m.has_meta(&"kept"):

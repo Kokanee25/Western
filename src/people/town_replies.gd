@@ -62,6 +62,9 @@ var _up := ""
 var _up_s := 0.0
 
 
+## In the world, at his place or on his way to or from it.
+const ABOUT := [&"in", &"coming", &"going"]
+
 static var _keys := {}
 static var _keys_read := false
 
@@ -86,7 +89,7 @@ func options(p: Node3D, strict := false) -> Array:
 			out.append(KEY + id)
 	if not out.is_empty() and not hp.trouble.near(p).is_empty():
 		out.clear()
-	for k: RefCounted in _keepers():  # (the deputy's own business, to the man he's facing: trouble across the room waits)
+	for k: RefCounted in _keepers():  # (the deputy's own business, to the man he's facing: trouble across the room waits; his own is first, `may_cast`)
 		for id: String in k.replies(p, strict):
 			out.append(KEY + id)
 	return out
@@ -155,11 +158,8 @@ func at_man(pid: StringName, id: String, p: Node3D, strict := false) -> Dictiona
 	var up := held(id) and not strict
 	var near := _n("near_m", 3.5) + (1.0 if up else 0.0)
 	var m := folk.folk_man(pid)
-	if m == null or m.global_position.distance_to(p.global_position) > near or not _can_answer(m) or not (up or _faced(p, m)):
+	if m == null or m.global_position.distance_to(p.global_position) > near or not _can_answer(m, ABOUT) or not (up or _faced(p, m)):
 		return {}
-	var h := hp.trouble.near(p)
-	if not h.is_empty() and pid in [StringName(String(h.get("a", ""))), StringName(String(h.get("w", "")))]:
-		return {}  # (his own quarrel first)
 	return {"man": m, "pid": pid, "slots": {}, "needs": {"to": {"alive": true, "awake": true, "within": near + 0.5}, "fact": {"nolaw.deputy": true}}}
 
 
@@ -194,9 +194,10 @@ func _boss(r: Dictionary) -> HumanBody:
 	return m if String(r.at) == String(folk.block_now(folk._person(pid), folk.hour() + _n("stays_h", 0.25)).get("at", "")) else null
 
 
-## Is he his own man, calm, at his day (a player at the cards and the man at the counter too)?
-func _can_answer(m: HumanBody) -> bool:
-	if folk.state.get(m.person_id) != &"in" or not m.physiology.is_conscious() or Speech.in_scene(m) or not hp.may_cast(m.person_id):
+## Is he his own man, calm, at his day (a player at the cards and the man at the counter too)? `at`: the states he may be in
+## (the deputy's own business stops a man on his way along the street as well, ABOUT).
+func _can_answer(m: HumanBody, at := [&"in"]) -> bool:
+	if not folk.state.get(m.person_id) in at or not m.physiology.is_conscious() or Speech.in_scene(m) or not hp.may_cast(m.person_id, at):
 		return false
 	var b := m.get_node_or_null(^"Brain") as CivilianBrain
 	return b != null and b.may_speak() and TownNews._calm(b)
