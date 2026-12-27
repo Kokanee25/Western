@@ -193,6 +193,9 @@ extends Resource
 ## lights nothing to speak of, ten are a dim lamp's bounce, and a sieve is held at the most.
 @export var hole_bounce_gain := 0.15
 @export var hole_bounce_most := 0.45
+## How far its light takes the landing's own hue (0 the sun's colour, 1 the boards' own): all of it turned a room
+## of red fir the colour of oxblood, wood lit by wood's light twice over (as RoomLight's day_bounce_tint).
+@export var hole_bounce_tint := 0.45
 @export var hole_bounce_max := 3
 @export var hole_bounce_merge := 1.6
 @export var hole_bounce_reach := 5.0

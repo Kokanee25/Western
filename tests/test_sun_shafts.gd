@@ -523,6 +523,8 @@ func test_a_level_shots_hole_has_its_shaft_as_film_has_it() -> void:
 			var s: SpotLight3D = back[0]
 			check(not s.shadow_enabled and s.light_specular == 0.0, "a bounce: no shadow, no highlight")
 			check(s.light_energy > 0.0 and s.light_energy <= tn.hole_bounce_most, "lit, within the dial (%.3f)" % s.light_energy)
+			var sunny := s.light_color.r >= s.light_color.g and s.light_color.g >= s.light_color.b
+			check(sunny and s.light_color.b > 0.25, "the sun's colour warmed by the boards, not the boards' own (%s)" % s.light_color)
 			check((-s.global_basis.z).dot(line.normal as Vector3) > 0.99, "facing into the room off what the sun lands on")
 			check(s.global_position.distance_to(line.to) < 0.35, "from where it lands")
 	# A ball out through the far wall, which the sun is off: the room's own walls and roof shade that line.

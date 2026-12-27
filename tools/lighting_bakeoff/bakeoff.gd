@@ -71,6 +71,11 @@ const LOTS := {
 		"hero_view": [Vector3(7.0, 2.75, 0.9), Vector3(11.8, 1.9, 3.8), 74.0],
 		# The same from close to: two metres off the wall, looking back along it into the beams.
 		"hero_close": [Vector3(10.3, 2.5, 6.0), Vector3(12.2, 2.75, 2.2), 58.0],
+		# The film: a man's eye, square on the wall; then down behind the coffins, looking up at it.
+		"hero_tries": [
+			[Vector3(8.0, 2.55, 3.2), Vector3(12.3, 2.6, 3.2), 75.0],
+			[Vector3(9.0, 1.4, 1.5), Vector3(12.3, 3.0, 4.0), 70.0],
+		],
 	},
 }
 
@@ -1250,9 +1255,11 @@ func _hero() -> void:
 		var s := StaticBody3D.new()
 		s.collision_layer = 1
 		# A window's boards stop short of its head (`hero_gap` of its height: the top board off), so the room is
-		# dark, not black: RoomLight finds the slot itself and lets that much of the sky in. Doors are boarded whole.
-		var gap := r.size.y * float(spec.get("hero_gap", 0.0)) if o.kind == &"window" else 0.0
-		var sz := Vector3(r.size.x + 0.25, r.size.y + 0.25 - gap, 0.035)
+		# dark, not black: RoomLight finds the slot itself and lets that much of the sky in. Doors are boarded
+		# whole, and so are the shot wall's own windows (the sun is on it: a slot there floods the room).
+		var gap := r.size.y * float(spec.get("hero_gap", 0.0)) if o.kind == &"window" and o.wall != spec.hero_wall else 0.0
+		var over := 0.125 if gap <= 0.0 else 0.0  # (lapped over the head too, unless the slot is there)
+		var sz := Vector3(r.size.x + 0.25, r.size.y + 0.125 + over - gap, 0.035)
 		var cs := CollisionShape3D.new()
 		cs.shape = BoxShape3D.new()
 		(cs.shape as BoxShape3D).size = sz
@@ -1263,7 +1270,7 @@ func _hero() -> void:
 		s.add_child(mi)
 		s.set_meta(&"size", sz)
 		b.add_child(s)
-		s.transform = Transform3D(Basis.looking_at(w.inward, Vector3.UP), (w.origin as Vector3) + (w.along as Vector3) * r.get_center().x + Vector3.UP * (r.get_center().y - gap * 0.5) + (w.inward as Vector3) * (b.STUD_D + 0.06))
+		s.transform = Transform3D(Basis.looking_at(w.inward, Vector3.UP), (w.origin as Vector3) + (w.along as Vector3) * r.get_center().x + Vector3.UP * (r.get_center().y + (over - 0.125 - gap) * 0.5) + (w.inward as Vector3) * (b.STUD_D + 0.06))
 		_shutters.append(s)
 	# (RoomLight finds the boards itself since #2176: each opening's own rays, on its next looks.)
 	rl.redo()
@@ -1343,7 +1350,8 @@ func _hero() -> void:
 ## dark, then balls through the alley wall, level, as men in the alley would fire them (never down the sun's own
 ## line: what play gives), three slow, then quicker, then in bursts. Nothing is told to SunShafts: each hole's
 ## shaft and spot come as the game finds them (`hole_wait` after the last hit, so a burst's come together). The
-## camera holds `hero_view`, then eases to `hero_close`, along the wall into the beams. Frames at 30 a second
+## camera stands at a man's eye facing the wall (`hero_tries`' first), and after the third ball is down behind the
+## coffins looking up at it (its second); without them it holds `hero_view`, then eases to `hero_close`. Frames at 30 a second
 ## into <frames>/hero_film (two of the game's frames each), for `@encode`.
 func _hero_film(spots: Array[Vector2], wf: Dictionary) -> void:
 	var dir_name := frames_dir + "/hero_film"
@@ -1363,8 +1371,11 @@ func _hero_film(spots: Array[Vector2], wf: Dictionary) -> void:
 			t += 0.7 if (i - 10) % 4 == 3 else rng.randf_range(0.1, 0.18)
 	var shots_end := t
 	var total := shots_end + 7.5
-	var a: Array = spec.hero_view
-	var c: Array = spec.hero_close
+	# He stands facing the wall; after the third ball he's down behind the coffins, looking up at it.
+	var tries: Array = spec.get("hero_tries", [])
+	var a: Array = tries[0] if tries.size() > 1 else spec.hero_view
+	var c: Array = tries[1] if tries.size() > 1 else spec.hero_close
+	var duck := at[mini(2, at.size() - 1)] + 0.35
 	_look(a)
 	await _settle(24)
 	var next := 0
@@ -1375,7 +1386,7 @@ func _hero_film(spots: Array[Vector2], wf: Dictionary) -> void:
 			var p: Vector3 = (wf.origin as Vector3) + (wf.along as Vector3) * spots[next].x + Vector3.UP * spots[next].y
 			_fire_balls(p - dir * (1.2 / dir.dot(inward)), dir)
 			next += 1
-		var k := smoothstep(shots_end + 0.5, total - 2.0, now)
+		var k := smoothstep(duck, duck + 1.6, now) if tries.size() > 1 else smoothstep(shots_end + 0.5, total - 2.0, now)
 		_look([(a[0] as Vector3).lerp(c[0], k), (a[1] as Vector3).lerp(c[1], k), lerpf(a[2], c[2], k)])
 		await process_frame
 		await process_frame
@@ -1399,3 +1410,7 @@ func _hero_stills(what: String) -> void:
 		await _still(spec.hero_view, "hero_%s_%s" % [what, m])
 		if spec.has("hero_close") and what == "shot":
 			await _still(spec.hero_close, "heroclose_%s_%s" % [what, m])
+		# Other places to stand (`hero_tries`): where the film's camera might go.
+		var tries: Array = spec.get("hero_tries", [])
+		for i in tries.size():
+			await _still(tries[i], "herotry%d_%s_%s" % [i, what, m])

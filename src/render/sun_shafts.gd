@@ -1020,9 +1020,9 @@ func _draw_holes(h: House) -> void:
 		var holes := float(s.get_meta(&"holes", 0.0))
 		if holes <= 0.0:
 			continue
-		var c: Color = (s.get_meta(&"colour", Color.WHITE) as Color) * hue
+		var c: Color = s.get_meta(&"colour", Color.WHITE)
 		var light := maxf(maxf(c.r, c.g), maxf(c.b, 0.0001))
-		s.light_color = Color(c.r / light, c.g / light, c.b / light)
+		s.light_color = Color.WHITE.lerp(Color(c.r / light, c.g / light, c.b / light), tn.hole_bounce_tint) * hue
 		s.light_energy = minf(tn.hole_bounce_gain * holes * peak * light, tn.hole_bounce_most)
 	if not is_instance_valid(h.hole_mesh):
 		return
