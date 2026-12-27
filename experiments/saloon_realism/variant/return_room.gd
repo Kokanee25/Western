@@ -100,9 +100,9 @@ func _outside() -> void:
 func _interior(plan: Dictionary) -> void:
 	# The mirror sees a return wall and a real opening around the existing sash.
 	for span: Array in [[0.0,8.91],[10.57,13.62]]:
-		_block(7.32,2.2,(span[0]+span[1])/2.0,0.11,4.4,span[1]-span[0],"925235")
+		_block(7.32,2.2,(span[0]+span[1])/2.0,0.11,4.4,span[1]-span[0],"656152")
 	_block(7.32,0.50,9.74,0.11,1.01,1.69,"79452b")
-	_block(7.32,3.56,9.74,0.11,1.54,1.69,"94512e")
+	_block(7.32,3.56,9.74,0.11,1.54,1.69,"656152")
 	for z in [8.84,10.64]:
 		_block(7.01,1.91,z,0.103,1.97,0.145,"492719")
 		_block(6.95,1.91,z,0.028,1.98,0.027,"b1804a")
@@ -117,14 +117,19 @@ func _interior(plan: Dictionary) -> void:
 		var z := 0.02+n*0.155
 		_block(7.18,0.45,z,0.04,0.90,0.151,"6b3723")
 		if z < 8.76 or z>10.72:
-			_block(7.24,1.91,z,0.029,1.79,0.011,"77412a")
-	for z in [3.44,5.64,7.63,11.87]:
-		for entry: Array in [[0,1.07,0.82,"452b1f"],[0.026,1.01,0.76,"be8747"],
-				[0.041,0.96,0.71,"523322"],[0.058,0.87,0.62,"476269"]]:
-			_block(7.18-entry[0],1.76,z,0.04,entry[2],entry[1],entry[3])
-		for side in [-1,1]:
-			_block(7.096,1.705,z+side*0.207,0.014,0.07,0.416,"cb9258",1.0,-0.11*side)
-		_block(7.090,1.565,z,0.018,0.20,0.862,"374036")
+			_block(7.24,1.91,z,0.029,1.79,0.011,"635341")
+	# Different sizes, subjects and hanging heights on the return wall.
+	for frame: Array in [[4.12,1.84,1.24],[7.34,1.86,0.96],[11.97,1.72,0.79]]:
+		var z: float = frame[0]
+		var y: float = frame[1]
+		var s: float = frame[2]
+		for edge: Array in [[0,1.07,0.82,"452b1f"],[0.026,1.01,0.76,"be8747"],[0.041,0.96,0.71,"523322"]]:
+			_block(7.18-edge[0],y,z,0.04,edge[2]*s,edge[1]*s,edge[3])
+		var w := 0.445*s
+		var h := 0.321*s
+		var art := _tone("ffffff",0.75)
+		mesh.face(Vector3(7.1,y-h,z-w),Vector3(7.1,y-h,z+w),Vector3(7.1,y+h,z+w),
+				Vector3(7.1,y+h,z-w),art,Vector2.ZERO)
 	_block(4.86,3.81,6.89,5.1,0.1,13.7,"472515")
 	for i in 9:
 		_block(4.86,3.67,0.55+i*1.54,5.1,0.18,0.14,"67371e")

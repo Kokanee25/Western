@@ -3,6 +3,7 @@ extends "res://experiments/saloon_realism/tests/bar_study.gd"
 const Dressing := preload("res://experiments/saloon_realism/variant/shelf_dressing.gd")
 var dressing := Dressing.new()
 const ReturnRoom := preload("res://experiments/saloon_realism/variant/return_room.gd")
+const TARNISH := preload("res://experiments/saloon_realism/variant/tarnish.gdshader")
 var returns := ReturnRoom.new()
 var max_error := 0.0
 
@@ -39,6 +40,8 @@ func _state(tag: String) -> void:
 	var changed := tag == "new" or tag == "hero"
 	dressing.apply(changed or tag == "shelf")
 	returns.apply(changed,hour)
+	silver.shader = TARNISH if changed else SILVER
+	silver.set_shader_parameter("scuff",load(OAK+"rough.jpg"))
 	silver.set_shader_parameter("reflected",mirror.get_texture())
 
 
@@ -80,7 +83,7 @@ func _series() -> void:
 		# Capture the same probe as bar09-c before switching to the rebuilt bar.
 		_switch("old")
 		if angle == "sash":
-			_aim(Vector3(1.99,1.677,9.61),Vector3(0.25,1.657,9.775),23.1)
+			_aim(Vector3(2.04,1.672,10.19),Vector3(0.25,1.651,10.068),23.1)
 		else:
 			_place(angle)
 		aisle.visible = angle == "front"
