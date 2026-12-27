@@ -530,6 +530,8 @@ func test_take_whatever_you_want_has_something_to_take() -> void:
 	check_eq(_m().rob(p), has, "you take what he has")
 	check_eq(p.purse.cents, purse + has, "it's in your purse")
 	check_eq(_m().pocket_of(m), 0, "and none in his")
+	var r: Dictionary = valley.folk.news.records[-1]
+	check(r.get("law", &"") == &"robbed" and r.whom == m.person_id and not valley.folk.news.version_of(m.person_id, int(r.id)).is_empty(), "news, and he has it: %s" % [r])
 	check(_m().held_up(p) == null, "nothing more to take")
 	check(not Speech.true_wordings(m, "civ.beg", CivilianBrain.LINES[&"beg"]).any(func(w: Array) -> bool: return String(w[0]).contains("whatever you want")),
 			"and he doesn't offer it again")

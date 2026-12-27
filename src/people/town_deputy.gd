@@ -558,7 +558,7 @@ func lines(plain := false) -> Array:
 		else:
 			out.append(_line("deputy.round.ask.again", {}, {"asked": true}))
 	if out.is_empty() and not plain:  # (one matter at a time: the next is another walk out)
-		out = fines.day_lines()
+		out = fines.day_lines()  # (the table's first: it's of the month's first days, and a paper keeps)
 		if out.is_empty():
 			out = papers.day_lines()
 	return out.filter(func(l: Array) -> bool: return String(l[1]) != "")

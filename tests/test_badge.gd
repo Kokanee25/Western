@@ -126,6 +126,15 @@ func test_after_the_word_only_what_is_done_after_it_takes_the_badge_and_it_keeps
 	check_eq(_b().due().get("kind", ""), "take", "loaded: he has it still")
 
 
+func test_a_man_held_up_is_a_charge_as_he_has_it() -> void:
+	_town()
+	_heard({"law": &"robbed", "whom": &"earl"}, 4, false)
+	check(_b().due().is_empty(), "nobody's told him")
+	var r := _heard({"law": &"robbed", "whom": &"earl"})
+	check_eq([_b().due().get("kind", ""), _b().due().get("charge", "")], ["word", "robbed"], "heard of, it's a word")
+	check(_n().line_of(DOC, int(r.id), TownNews.HARLAN).begins_with("You held a gun on "), _n().line_of(DOC, int(r.id), TownNews.HARLAN))
+
+
 func test_every_charge_has_its_words() -> void:
 	_town()
 	var r := _beat()

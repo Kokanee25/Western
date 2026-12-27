@@ -585,6 +585,8 @@ func rob(p: Player) -> int:
 	p.purse.take(c, &"robbed")
 	p.purse.say_paid(c, "You take what he has")
 	log.append(["robbed", HARLAN, String(man.person_id), "", "", str(c)])
+	if folk.news != null:
+		folk.news.law(&"robbed", man, p, man.global_position)  # (whoever saw it has it: the doctor, a charge against the badge)
 	if folk.regard != null:
 		folk.regard.saw_harlan("robbed", man.global_position, p, man)
 	_say_later(man, "manners.robbed.him", p, 0)

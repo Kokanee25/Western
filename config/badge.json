@@ -4,6 +4,10 @@
   "charges": {
     "killed": {"_doc": "a townsman shot dead without cause: as he has it, the man hadn't fired first nor shot anybody (TownNews.had_cause)", "times": 1},
     "shot": {"_doc": "a townsman shot and hurt, without cause", "times": 1},
+    "robbed": {
+      "_doc": "a townsman held up, his money taken at the point of a gun (TownManners.rob; the blind playtest, #2272)",
+      "times": 1
+    },
     "beaten": {"_doc": "a townsman hit or kicked after the fight had gone out of him (TownNews.beaten)", "times": 1},
     "let_go": {"_doc": "a man the town holds shot somebody, arrested and let go (TownLaw let_go, grave)", "times": 1},
     "drunk": {"_doc": "drunk with the badge on", "times": 2},

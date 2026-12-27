@@ -2378,6 +2378,54 @@
      ],
      "added": "2026-12-27 (#2272)",
      "takes": []
+    },
+    {
+     "id": "news.robbed.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownManners.rob, TownBadge): his version: the deputy held a man up (to Harlan's face)",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You held a gun on {whom}, {at}, and took the money.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "news.robbed",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownManners.rob, TownBadge): his version: the deputy held a man up",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} held a gun on {whom}, {at}, and took the money.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "news.robbed.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownManners.rob, TownBadge): his version: the deputy held a man up (who dropped in the telling)",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Somebody held a gun on {whom}, {at}, and took the money.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
     }
    ]
   },
@@ -27212,6 +27260,31 @@
      "takes": []
     },
     {
+     "id": "badge.heard.robbed",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownManners.rob, TownBadge): his word: a man held up",
+     "when": "any",
+     "condition": "",
+     "delivery": "Level, tired.",
+     "tag": "sad",
+     "strength": 0.6,
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "You held a gun on {whom} and took the money. There's a word for that, and it isn't deputy.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
      "id": "badge.heard.let_go",
      "speaker": "doctor",
      "trigger": "PROPOSED (#2231; TownBadge): the word, what for: a man the town holds shot somebody ({whom}), arrested and let go",
@@ -27432,6 +27505,31 @@
       }
      ],
      "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "badge.again.robbed",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownManners.rob, TownBadge): after the word: a man held up",
+     "when": "any",
+     "condition": "",
+     "delivery": "Quiet.",
+     "tag": "low",
+     "strength": 0.7,
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "Now it's {whom}. A gun, and the money gone.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
      "takes": []
     },
     {
@@ -34317,6 +34415,33 @@
      "words": [
       {
        "text": "I don't see it. Then it comes out of your pay.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.paper.prove",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownPapers): a nod about a paper he's caught you lying about already: he doesn't take it, and pays nothing",
+     "when": "any",
+     "condition": "",
+     "delivery": "Not looking up.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "paper_out"
+     },
+     "words": [
+      {
+       "text": "You told me that before. I'll hear it from {whom}.",
        "status": "new"
       }
      ],

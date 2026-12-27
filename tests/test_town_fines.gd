@@ -331,6 +331,14 @@ func test_the_tables_fee_once_a_month() -> void:
 	check(_ids().has("deputy.table.ask"), "the first of August")
 
 
+func test_the_tables_fee_goes_before_another_paper() -> void:
+	_town(8, 14.0)
+	j.paid_to = 8
+	t.folk.badge.job.d.papers.list = [{"id": "board", "whom": "townsman", "by": "landlady", "debt": true}]
+	check(not j.papers._next().is_empty(), "he's a paper to give as well")
+	check_eq(_ids(), ["deputy.table.ask"], "the table's first: a paper keeps")
+
+
 func test_the_barkeep_says_he_paid_it() -> void:
 	_town(8, 14.0)
 	j.paid_to = 8
