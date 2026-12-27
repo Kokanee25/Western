@@ -23,6 +23,8 @@ const AGAINST := ["down", "looked_away"]
 ## News that's the deputy's doing whoever's name he had with it (one telling in three goes wrong): a door left open all
 ## night, and what nobody but the deputy does.
 const NAMELESS := [&"door_left", &"served", &"not_served"]
+## What of it goes down in his book as he's told it (`marked`).
+const MARKS := [&"served", &"not_served"]
 const FOR := ["shooter", "theft", "settled", "fight", "drunk"]
 
 var badge: TownBadge
@@ -44,6 +46,8 @@ var word_day := -1
 var remarks := {}
 ## Every record he's taken in (as text), spoken of or not.
 var known := {}
+## The county's matters he's been told of: record id -> {law, whom (as he was told it), day}.
+var marked := {}
 ## Papers to serve (#2272).
 var papers: TownPapers
 ## The question he's waiting on (`ask` of its line): "round", or a paper's.
@@ -448,6 +452,7 @@ func listen() -> void:
 		return
 	for rid: int in (vf.news.versions.get(DOC, {}) as Dictionary):
 		var k := str(rid)
+		_mark(k, rid)
 		if known.has(k):
 			continue
 		var v := vf.news.version_of(DOC, rid)
@@ -458,6 +463,16 @@ func listen() -> void:
 			_note("heard", [what])
 		elif v.who == TownNews.HARLAN and v.get("law", &"") != &"round" and badge._since_sworn(vf.news.record(rid)):
 			known[k] = "other"
+
+
+## The county's matters he's been told of go down in his book: told news as small as that fades from every other man
+## overnight (TownNews.overnight), and he'd ask next morning after what he'd been told at supper.
+func _mark(k: String, rid: int) -> void:
+	var v := vf.news.version_of(DOC, rid)
+	if not marked.has(k) and v.get("law", &"") in MARKS:
+		marked[k] = {"law": String(v.law), "whom": String(v.whom), "day": int(vf.news.record(rid).get("day", vf.town_day()))}
+		if marked.size() > 40:
+			marked.erase(marked.keys()[0])
 
 
 func _remark_of(rid: int, v: Dictionary) -> String:
@@ -480,6 +495,8 @@ func _remark_of(rid: int, v: Dictionary) -> String:
 func _has(rid: int, verb: StringName) -> bool:
 	if rid <= 0 or vf.news == null:
 		return false
+	if marked.has(str(rid)) and marked[str(rid)].law == String(verb):
+		return true
 	var v := vf.news.version_of(DOC, rid)
 	return not v.is_empty() and v.get("law", &"") == verb and (verb in NAMELESS or v.who == TownNews.HARLAN)
 
@@ -747,7 +764,7 @@ func _note(what: String, more: Array = []) -> void:
 
 func to_dict() -> Dictionary:
 	return {"asked_from": asked_from, "asked_day": asked_day, "nights": nights.duplicate(true), "arrests": arrests.duplicate(true),
-			"paid_to": paid_to, "word_day": word_day, "remarks": remarks.duplicate(), "known": known.duplicate(),
+			"paid_to": paid_to, "word_day": word_day, "remarks": remarks.duplicate(), "known": known.duplicate(), "marked": marked.duplicate(true),
 			"papers": papers.to_dict()}
 
 
@@ -760,6 +777,7 @@ func from_dict(s: Dictionary) -> void:
 	arrests = (s.get("arrests", []) as Array).duplicate(true)
 	remarks = (s.get("remarks", {}) as Dictionary).duplicate()
 	known = (s.get("known", {}) as Dictionary).duplicate()
+	marked = (s.get("marked", {}) as Dictionary).duplicate(true)
 	papers.from_dict(s.get("papers", {}))
 	asking = {"ask": "round"}
 	_told_night = -1

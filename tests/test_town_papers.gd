@@ -158,6 +158,32 @@ func test_served_and_he_has_heard() -> void:
 	check(_paper_ids(_ids(j)).is_empty(), "nor again")
 
 
+func test_what_he_is_told_at_supper_he_has_in_the_morning() -> void:
+	var j := _given(true)
+	_untold()
+	var rid := int(j.papers.held.hundred_eighteen.rid)
+	t.folk.news._told(&"shift_boss", DOC, rid)
+	j.look(null)
+	t.folk.news.overnight()
+	check(t.folk.news.version_of(DOC, rid).is_empty(), "faded, as small news told does")
+	j.from_dict(bytes_to_var(var_to_bytes(j.to_dict())))
+	_at(2, 8.0)
+	check_eq(_paper_ids(_ids(j)), ["deputy.paper.heard"], "but it's in his book, saved with the rest")
+
+
+func test_a_lie_found_out_keeps_till_he_can_say_so() -> void:
+	var j := _given(false)
+	_at(2, 8.0)
+	_hear(j, &"nod")
+	_at(3, 8.0)
+	j.look(null)
+	j.look(null)  # (said to him, and then heard: he's looked at once a second)
+	t.folk.news.overnight()
+	_at(4, 8.0)
+	j.look(null)
+	check_eq(_paper_ids(_ids(j)), ["deputy.paper.lied"], "a day he couldn't get to you doesn't lose it")
+
+
 func test_served_and_he_has_not_heard_a_nod_a_shake_and_nothing() -> void:
 	for how: Array in [[&"nod", "good", true], [&"shake", "no", false], [&"", "silent", false]]:
 		var j := _given(true)
