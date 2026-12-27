@@ -104,10 +104,22 @@ func listen() -> void:
 		var k := str(rid)
 		if heard.has(k):
 			continue
+		_ask_the_man(rid)
 		var c := charge_of(rid, vf.news.version_of(FetchHelp.DOCTOR, rid))
 		if c != "":
 			heard[k] = c
 			_note("heard", c)
+
+
+## A hold-up he's heard of with nobody's name on it: he asks the man it was done to, who knows.
+func _ask_the_man(rid: int) -> void:
+	var v := vf.news.version_of(FetchHelp.DOCTOR, rid)
+	if v.get("law", &"") != &"robbed" or v.who != &"" or not vf.folk_man(StringName(v.whom)) is HumanBody:
+		return
+	var his := vf.news.version_of(StringName(v.whom), rid)
+	if not his.is_empty() and his.who != &"":
+		v.who = his.who
+		v.wrong = ""
 
 
 ## What he has to say to Harlan now: {kind: "word" or "take", charge, rid}, the gravest first; {} nothing.
