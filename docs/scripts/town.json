@@ -2234,6 +2234,150 @@
      ],
      "added": "2026-12-27 (#2272)",
      "takes": []
+    },
+    {
+     "id": "news.fined.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownFines): a man fined for fighting by the deputy (to Harlan's face)",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You fined {whom} for fighting, {at}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "news.fined",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownFines): a man fined for fighting by the deputy",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} fined {whom} for fighting, {at}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "news.fined.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownFines): a man fined for fighting by the deputy (who dropped in the telling)",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Somebody fined {whom} for fighting, {at}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "news.table_paid.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownFines): the card table's fee had off the barkeep (to Harlan's face)",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You had the county's money off {whom}, {at}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "news.table_paid",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownFines): the card table's fee had off the barkeep",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} had the county's money off {whom}, {at}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "news.table_paid.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownFines): the card table's fee had off the barkeep (who dropped in the telling)",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Somebody had the county's money off {whom}, {at}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "news.kept.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownFines): the doctor's word: money taken for the county and not handed in (to Harlan's face)",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "The doctor says you kept what {whom} paid you.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "news.kept",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownFines): the doctor's word: money taken for the county and not handed in",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} kept what {whom} paid him for the county.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "news.kept.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownFines): the doctor's word: money taken for the county and not handed in (who dropped in the telling)",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Somebody kept what {whom} paid the county.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
     }
    ]
   },
@@ -27168,6 +27312,31 @@
      "takes": []
     },
     {
+     "id": "badge.heard.kept",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownFines): he's heard you took money for the county and never handed it in",
+     "when": "any",
+     "condition": "",
+     "delivery": "Quiet.",
+     "tag": "low",
+     "strength": 0.7,
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "What {whom} paid you was the county's. I never saw it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
      "id": "badge.word",
      "speaker": "doctor",
      "trigger": "PROPOSED (#2231; TownBadge): the word itself (the brief's)",
@@ -27363,6 +27532,31 @@
       }
      ],
      "added": "2026-12-26 (#2259)",
+     "takes": []
+    },
+    {
+     "id": "badge.again.kept",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownFines): and again after his word",
+     "when": "any",
+     "condition": "",
+     "delivery": "Quiet.",
+     "tag": "low",
+     "strength": 0.7,
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "Now it's what {whom} paid you. I never saw that either.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
      "takes": []
     },
     {
@@ -31272,6 +31466,185 @@
      ],
      "added": "2026-12-27 (#2272)",
      "takes": []
+    },
+    {
+     "id": "reply.fine.pays",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownFines): told to pay a fine for fighting: he pays",
+     "when": "any",
+     "condition": "",
+     "delivery": "Counting it out.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Here. I've had worse value for it.",
+       "status": "new"
+      },
+      {
+       "text": "{sum}. All right. Here.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "reply.fine.sour",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownFines): he pays, and doesn't like it",
+     "when": "any",
+     "condition": "",
+     "delivery": "Sour.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "{sum}, for that? Take it.",
+       "status": "new"
+      },
+      {
+       "text": "Take it. I hope the county chokes on it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "reply.fine.wont",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownFines): he won't pay",
+     "when": "any",
+     "condition": "",
+     "delivery": "Flat.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "I'll not pay it.",
+       "status": "new"
+      },
+      {
+       "text": "I'm paying nobody for that.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "reply.fine.broke",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownFines): he hasn't got it",
+     "when": "any",
+     "condition": "",
+     "delivery": "Plain.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "I haven't got {sum}.",
+       "status": "new"
+      },
+      {
+       "text": "I haven't got it on me. That's the truth.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "reply.table.pays",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownFines): the barkeep pays the card table's fee",
+     "when": "any",
+     "condition": "",
+     "delivery": "Counting it onto the bar.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "There. Put down that I paid it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "reply.table.sour",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownFines): he pays, and has something to say of it",
+     "when": "any",
+     "condition": "",
+     "delivery": "Dry, counting it onto the bar.",
+     "tag": "sly",
+     "strength": 0.6,
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "The county never dealt a hand in here. Take it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "reply.table.broke",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2272; TownFines): the till hasn't got it today",
+     "when": "any",
+     "condition": "",
+     "delivery": "Plain.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "The till hasn't got it. Ask me tomorrow.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
     }
    ]
   },
@@ -33487,6 +33860,462 @@
      "words": [
       {
        "text": "Put it in the shift boss's hand. He's in the saloon of a payday. There's a dollar in it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.fines.asks",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownFines): the morning after a fine, and he's heard of the fighting. A nod hands over what's held, a shake says there's none",
+     "when": "any",
+     "condition": "",
+     "delivery": "Asking, the book open.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "fine_talk"
+     },
+     "words": [
+      {
+       "text": "I hear there was fighting. Did you take a fine off anybody?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.fines.asks.payday",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownFines): payday, a fine held and nobody's told him of it",
+     "when": "any",
+     "condition": "",
+     "delivery": "The book open.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "payday"
+     },
+     "words": [
+      {
+       "text": "It's payday, and the book has to balance. Any fines to go in it?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.fines.in",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownFines): handed in: {sum} what came",
+     "when": "any",
+     "condition": "",
+     "delivery": "Writing it down.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "That's {sum}, and it's in the book.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.fines.no",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownFines): a shake, or no answer",
+     "when": "any",
+     "condition": "",
+     "delivery": "Plain.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "Nothing, then. All right.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.fines.empty",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownFines): a nod, and the purse hasn't got it",
+     "when": "any",
+     "condition": "",
+     "delivery": "Plain.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "Then where is it? I don't see it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.fines.heard",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownFines): you've said there's none, and he's heard of one. {whom} as he was told it. He asks once more",
+     "when": "any",
+     "condition": "",
+     "delivery": "Quiet, putting the pen down.",
+     "tag": "low",
+     "strength": 0.7,
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "fine_heard"
+     },
+     "words": [
+      {
+       "text": "I heard {whom} paid you {sum}. Where is it?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.fines.late",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownFines): asked twice, you hand it over",
+     "when": "any",
+     "condition": "",
+     "delivery": "Dry.",
+     "tag": "sly",
+     "strength": 0.6,
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "There it is. We'll say you forgot.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.fines.kept",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownFines): asked twice, you still say there was none",
+     "when": "any",
+     "condition": "",
+     "delivery": "Quiet.",
+     "tag": "low",
+     "strength": 0.7,
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "fine_heard"
+     },
+     "words": [
+      {
+       "text": "Then one of you is lying, and I've known him longer. It comes out of your pay.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.fines.mum",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownFines): asked twice, you say nothing",
+     "when": "any",
+     "condition": "",
+     "delivery": "Quiet.",
+     "tag": "low",
+     "strength": 0.7,
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "fine_heard"
+     },
+     "words": [
+      {
+       "text": "You've nothing to say. Then it comes out of your pay.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.table.ask",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownFines): the first of the month: the card table's fee to be got from the barkeep",
+     "when": "any",
+     "condition": "",
+     "delivery": "Plain.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "table"
+     },
+     "words": [
+      {
+       "text": "It's a new month. The county has {sum} on the barkeep's card table. Get it off him and bring it to me.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.table.asks",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownFines): the mornings after: have you got it?",
+     "when": "any",
+     "condition": "",
+     "delivery": "Asking, not looking up.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "table_asked"
+     },
+     "words": [
+      {
+       "text": "That {sum} off the card table. Have you got it?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.table.in",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownFines): handed in",
+     "when": "any",
+     "condition": "",
+     "delivery": "Writing it down.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "The card table, {sum}. That's in the book.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.table.no",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownFines): a shake, or no answer",
+     "when": "any",
+     "condition": "",
+     "delivery": "Plain.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "table_asked"
+     },
+     "words": [
+      {
+       "text": "Then get it. It's owed.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.table.none",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownFines): a nod, and there's nothing to hand over",
+     "when": "any",
+     "condition": "",
+     "delivery": "Plain.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "table_asked"
+     },
+     "words": [
+      {
+       "text": "I don't see it. Get it off him and bring it here.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.wage.stopped",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownFines): payday: what he knows you kept comes off it. {over}: how much",
+     "when": "any",
+     "condition": "",
+     "delivery": "Counting it back.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "stopping"
+     },
+     "words": [
+      {
+       "text": "Less {over} that you kept. That was the county's.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.wage.off.less",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownFines): the badge taken: what he's owed, less what he kept. {sum} what's left",
+     "when": "any",
+     "condition": "",
+     "delivery": "Counting it out.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "deputy": "off"
+     },
+     "words": [
+      {
+       "text": "You've {sum} coming, with what you kept taken off it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.wage.off.none",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2272; TownFines): the badge taken, and what he kept was as much as he was owed",
+     "when": "any",
+     "condition": "",
+     "delivery": "Plain.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "deputy": "off"
+     },
+     "words": [
+      {
+       "text": "What you kept comes to all I owed you. There's nothing over.",
        "status": "new"
       }
      ],

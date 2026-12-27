@@ -1582,6 +1582,12 @@ func _built_head(v: Dictionary, to: StringName, here := false) -> String:
 					return "%s told %s a thing was done, and it wasn't." % [doer, _whom(v)]
 				&"served":
 					return "%s served a paper on %s, %s." % [doer, _whom(v), at]
+				&"fined":
+					return "%s fined %s for fighting, %s." % [doer, _whom(v), at]
+				&"table_paid":
+					return "%s had the county's money off %s, %s." % [doer, _whom(v), at]
+				&"kept":
+					return "%s kept what %s paid him for the county." % [doer, _whom(v)]
 				&"not_served":
 					return "%s went to the doctor about a paper, and it was never served." % _cap(_whom(v))
 				&"badge_taken":

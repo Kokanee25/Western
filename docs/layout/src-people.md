@@ -655,6 +655,14 @@
   paid, came}: a nod is a yes till the man who wanted it served tells the doctor (`not_served`: badge.json's `lied`). `fee_c` on the next
   wage for each he has as served (`TownBadge` counts the wage again after an answer: `recount`). Traps: the need of a wage line must
   still hold once the day's pay is paid (`owed`); a line said to Harlan's face over a full screen is lost unless pinned (`_say` pins `reply.*`).
+  **The county's money** (#2272, `TownFines` `src/people/town_fines.gd`, `job.fines`; `config/deputy.json` `fines`, `table`, their `_doc`
+  the sources; lines `deputy.fines.*`, `deputy.table.*`, `reply.fine.*`, `reply.table.*`; `test_town_fines.gd`, `test_town_fines_valley.gd`): a man at
+  fists in town (`TownHappenings.offence`: a fight's winner, both of one stopped, both of a shoving) can be fined that day, T; he pays, or won't or can't
+  and there's G. The card table's fee: asked for in the month's first week, T at the barkeep. `takes` [{kind, whom, cents, rid, state}]: `held` in your
+  purse; the doctor asks (`_talk`: once he's heard of the fight or the fine, or of a payday; the table's each morning), a nod puts it `in` TownMoney's `county`; else `denied`, and once
+  he's heard of it (at once: asked `again`; the barkeep tells him the day after) it's `kept`: the news `kept`, badge.json's charge, and `deputy.wage.stopped` (`owe`, `stop`). Named wrong in
+  the telling it's still a fine; never heard of, it's yours. The badge going, what he's heard of comes off the pay (`square_up`). `_county` keeps a morning to one question
+  beside the round's. Whole cents: pocket + purse + book never changes but by the wage. Trap: `offences` aren't saved (a save is at dawn).
   **What the house owes you** (#2230): `fists_down` (a man out cold too) goes through `_owe`: answered at once if the
   barkeep sees it, else kept (`_owes`, this day only, not saved) and answered as soon as he's back and sees you there
   (`_look_owed`; past `late_s` by the row's `late` answer). He doesn't run for the doctor first (`answers_first`, asked by

@@ -8,7 +8,8 @@
     "let_go": {"_doc": "a man the town holds shot somebody, arrested and let go (TownLaw let_go, grave)", "times": 1},
     "drunk": {"_doc": "drunk with the badge on", "times": 2},
     "cheated": {"_doc": "caught cheating at cards", "times": 2},
-    "lied": {"_doc": "told him a thing was done that wasn't: the round walked when a door stood open all night (#2259, TownDeputy), a paper served that never was (#2272, TownPapers)", "times": 2}
+    "lied": {"_doc": "told him a thing was done that wasn't: the round walked when a door stood open all night (#2259, TownDeputy), a paper served that never was (#2272, TownPapers)", "times": 2},
+    "kept": {"_doc": "money taken for the county, a fine or the card table's fee, and not handed in, by what the doctor's heard (#2272, TownFines); it's stopped out of the wage as well", "times": 1}
   },
   "_come": "He comes for you: between `hours`, you within `near_m` of him or of the door he'd come out of for `after_s`, no scene on; out he goes and up to you, at `walk_mps`, stopping `stop_m` off; the talk begins once he's that near and has you in sight. Not got to you in `come_s`, or something's in the way, he goes back to his day and tries again after `again_s`. Walk off past `leave_m` in the middle and it isn't said: he'll come again.",
   "hours": [7.0, 22.0],

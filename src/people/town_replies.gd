@@ -12,8 +12,8 @@ extends RefCounted
 ## - **bread**: Wiley and the livery's bread: he owns to it, a theft Harlan can take him for (G) or leave lie. The
 ##   livery man left it out for him, and holds the taking against the deputy (`jailed_his_man`); left lie, Wiley
 ##   remembers it (`let_it_lie`).
-## The deputy's own, on T the same way: the plate for the man in the cell (#2256, TownTomorrow) and the paper to serve (#2272,
-## TownPapers), each keeping its own `replies`, `reply_now`, `reply_text` and `replied` (`_keeper`).
+## The deputy's own, on T the same way: the plate for the man in the cell (#2256, TownTomorrow) the paper to serve (#2272,
+## TownPapers) and the county's money (TownFines), each keeping its own `replies`, `reply_now`, `reply_text` and `replied` (`_keeper`).
 ## Used is spent (`done`, saved): a debt's by its evening, the account's for the day, the other two for good.
 ## A walk to somebody (`errands`) holds its man `called`, as a happening does; a scene or a sleep ends it.
 
@@ -144,13 +144,15 @@ func open_now(id: String, p: Node3D, strict := false) -> Dictionary:
 
 ## Who keeps the deputy's own replies, and which of them has `id` (null: one of the overheard's, `d.replies`).
 func _keepers() -> Array:
-	return [hp.tomorrow] if folk.badge == null else [hp.tomorrow, folk.badge.job.papers]
+	return [hp.tomorrow] if folk.badge == null else [hp.tomorrow, folk.badge.job.papers, folk.badge.job.fines]
 
 
 func _keeper(id: String) -> RefCounted:
 	if id.begins_with(TownTomorrow.CELL):
 		return hp.tomorrow
-	return folk.badge.job.papers if folk.badge != null and id == TownPapers.ID else null
+	if folk.badge == null:
+		return null
+	return folk.badge.job.papers if id == TownPapers.ID else (folk.badge.job.fines if id in [TownFines.FINE, TownFines.TABLE] else null)
 
 
 ## `pid` as the man reply `id` is for: near, his own man, calm, faced (as `open_now`). {} when he isn't.

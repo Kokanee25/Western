@@ -75,6 +75,8 @@ func charge_of(rid: int, v: Dictionary) -> String:
 		&"law":
 			if v.law == &"lied":
 				return "lied"  # (to his face, about the round: TownDeputy.answer)
+			if v.law == &"kept":
+				return "kept"  # (the county's money: TownFines)
 			return "let_go" if v.law == &"let_go" and v.get("grave", false) else ""
 		&"bar":
 			return "drunk" if v.bar == &"drunk" else ""
