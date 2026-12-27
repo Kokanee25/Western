@@ -229,3 +229,39 @@ func test_occidental_grove_keeps_the_steps_open_and_repeats_the_wind() -> void:
 	var again := preload("res://src/art/occidental_grove.gd").new().plant(world, null)
 	for part in ["Cottonwood0/Leaves", "Cottonwood1/Leaves", "Bunchgrass", "RoadDust"]:
 		check_eq(grove.get_node(part).get_aabb(), again.get_node(part).get_aabb(), "same seeded shape")
+
+
+func test_occidental_street_keeps_the_walk_open_and_the_horses_distinct() -> void:
+	ValleyRegion.set_to(Vector2(12.0, -7.5), 0.5, "saloon steps")
+	var town := ValleyTown.new()
+	world.add_child(town)
+	var street := ValleyStreetDressing.new()
+	street.town = town
+	street.places = Waypoints.new()
+	town.add_ways(street.places)
+	world.add_child(street)
+	var trial := preload("res://src/art/occidental_street.gd")
+	if not "--occidental-street" in OS.get_cmdline_user_args():
+		check(not street.summary().by.has("plank_bench"), "no bench by default")
+		trial.dress(street)
+	ValleyRegion.off()
+	check(street.skipped.is_empty(), "clear of paths and other street props: %s" % [street.skipped])
+	var by: Dictionary = street.summary().by
+	for entry in trial.PORCH:
+		check_eq(by.get(entry.kit, 0), 1, "one %s on the walk" % entry.kit)
+	if not Horse.available():
+		return
+	var phases := {}
+	var coats := {}
+	for horse: Horse in street.horses:
+		var p := horse.global_position
+		if horse.tied and p.z < 0.0 and p.x > 10.0 and p.x < 16.0:
+			phases[horse.animation.current_animation_position] = true
+			var near := horse.parts[&"coat"] as MeshInstance3D
+			var far := horse.parts[&"coat_lod"] as MeshInstance3D
+			var tint = near.material_override.get_shader_parameter(&"tint")
+			check_eq(tint, far.material_override.get_shader_parameter(&"tint"), "same coat at a distance")
+			check(near.material_override != Horse.material(Horse.COAT), "shared horse material stays intact")
+			coats[tint] = true
+	check_eq(phases.size(), 3, "each horse starts at a different point in the idle")
+	check_eq(coats.size(), 3, "three coats at the saloon rail")

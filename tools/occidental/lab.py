@@ -9,12 +9,20 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAN = Path(__file__).with_name("plan.json").resolve()
+STUDIES = {
+    "verge": [],
+    "porch": ["--porch"],
+    "light": ["--lighting"],
+    "grove": ["--lighting", "--grove"],
+    "street": ["--lighting", "--grove", "--street"],
+}
 MODES = {
     "control": ["--grade=remington_soft"],
     "verge": ["--grade=remington_soft", "--occidental-verge"],
     "porch": ["--grade=remington_soft", "--occidental-verge", "--occidental-wood"],
     "light": ["--grade=remington_soft", "--occidental-verge", "--occidental-wood", "--occidental-light"],
     "grove": ["--grade=remington_soft", "--occidental-verge", "--occidental-wood", "--occidental-light", "--occidental-grove"],
+    "street": ["--grade=remington_soft", "--occidental-verge", "--occidental-wood", "--occidental-light", "--occidental-grove", "--occidental-street"],
     "daylight": ["--grade=daylight"],
     "both": ["--grade=daylight", "--occidental-verge"],
 }
@@ -57,10 +65,14 @@ oninput="this.previousElementSibling.style.setProperty('--split',this.value+'%')
     (out / "index.html").write_text("\n".join(page), encoding="utf-8")
 
 
-def ground_sheet(out, note="", porch=False, lighting=False, grove=False):
+def ground_sheet(out, study, note=""):
     """Pack the captured pixels so the comparison can travel as a single file."""
     frames = {}
+    porch = study == "porch"
+    lighting = "--lighting" in STUDIES[study]
     cameras = {"corner": "Street corner", "entry": "Entrance"} if lighting else {"verge": "Road edge", "steps": "Stairs"}
+    if study == "street":
+        cameras.update(main="Main Street", yard="Trough and yard")
     for view in cameras:
         pair = []
         for mode in ("control", "trial"):
@@ -83,14 +95,18 @@ def ground_sheet(out, note="", porch=False, lighting=False, grove=False):
                   "Look where the grass meets the soil and where boots would wear a path to the stairs."),
         "note": note,
     }
-    if lighting:
+    if study == "light":
         labels.update(before="Control", after="Light trial",
                       focus="Compare the shade under the balcony, the stair treads and the sunlit trim. "
                             "Both versions use the same sun direction, wood and ground.")
-    if grove:
+    if study == "grove":
         labels.update(before="Round 3", after="Cottonwoods",
                       focus="Follow the shadows across the side walk and look for grass near the steps. "
                             "Both views keep the same daylight, ground and wood.")
+    if study == "street":
+        labels.update(before="Round 4", after="Main Street", subject="saloon block",
+                      focus="Watch the hitching rail and the boardwalk. Look east for the jail and hotel, "
+                            "or toward the trough for the casks in the yard.")
     buttons = [f'<button aria-pressed="{str(i == 0).lower()}" data-view="{key}">{name}</button>'
                for i, (key, name) in enumerate(cameras.items())]
     page = page.replace("{{buttons}}", "".join(buttons))
@@ -106,11 +122,11 @@ def main():
     parser.add_argument("mode", choices=MODES, default="verge", nargs="?")
     parser.add_argument("--godot", default="godot")
     parser.add_argument("--quick", action="store_true", help="Only the verge at noon, no timings")
-    parser.add_argument("--motion", action="store_true", help="With ground grove, save a four-second PNG sequence at 10 fps")
+    parser.add_argument("--motion", action="store_true", help="With ground grove or ground street, save a four-second PNG sequence at 10 fps")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
-    if args.motion and (args.action, args.mode) != ("ground", "grove"):
-        parser.error("--motion requires ground grove")
+    if args.motion and (args.action != "ground" or args.mode not in ("grove", "street")):
+        parser.error("--motion requires ground grove or ground street")
     base = [args.godot, "--path", str(ROOT), "--rendering-driver", "vulkan"]
 
     def run(cmd):
@@ -126,14 +142,9 @@ def main():
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     out = ROOT / "build" / "occidental" / stamp
     if args.action == "ground":
-        if args.mode not in ("verge", "porch", "light", "grove"):
-            parser.error("Choose verge, porch, light or grove for a fixed-camera study")
-        porch = args.mode == "porch"
-        grove = args.mode == "grove"
-        lighting = grove or args.mode == "light"
-        flags = ["--lighting"] if lighting else (["--porch"] if porch else [])
-        if grove:
-            flags.append("--grove")
+        if args.mode not in STUDIES:
+            parser.error("Choose verge, porch, light, grove or street for a fixed-camera study")
+        flags = STUDIES[args.mode].copy()
         if args.motion:
             flags.append("--wind-loop")
         run(base + ["--audio-driver", "Dummy", "--fixed-fps", "60", "-s",
@@ -142,15 +153,14 @@ def main():
         if args.motion:
             print(out)
         elif not args.dry_run:
-            ground_sheet(out, porch=porch, lighting=lighting, grove=grove)
+            ground_sheet(out, args.mode)
             print(out / "index.html")
         return
     names = [name for shot, hour, name in shots() if not args.quick or shot == "verge"]
     flags = (["--shots=verge", "--size=800x450", "--warm=3"] if args.quick
              else ["--size=1280x720", "--cost"])
-    for mode in ("control", args.mode):
-        # Each new pass keeps the previous round as its control.
-        preset = {"light": "porch", "grove": "light"}.get(args.mode, mode) if mode == "control" else mode
+    baseline = {"light": "porch", "grove": "light", "street": "grove"}.get(args.mode, "control")
+    for mode, preset in (("control", baseline), (args.mode, args.mode)):
         run(base + ["--audio-driver", "Dummy", "--fixed-fps", "60", "-s",
                     "res://tools/lighting_bakeoff/bakeoff.gd", "--", "--real",
                     "--day=1", f"--plan={PLAN.as_posix()}", f"--out={(out / mode).as_posix()}",

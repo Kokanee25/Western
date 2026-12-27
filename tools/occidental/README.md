@@ -2,7 +2,7 @@
 
 [View the Godot screenshots](../../docs/screenshots/occidental/README.md)
 
-This branch starts from Western main at `18877bb`. It uses the game's valley, player, saloon, day cycle, terrain and scanned materials. The default launch stays on the existing look. The ground and wood trials cover the north boardwalk. The lighting trial fades around the saloon. The grove trial adds cottonwoods and grass to the same corner.
+This branch starts from Western main at `18877bb`. It uses the game's valley, player, saloon, day cycle, terrain and scanned materials. The default launch stays on the existing look. The ground and wood trials cover the north boardwalk. The lighting trial fades around the saloon. The grove trial adds cottonwoods and grass. The street trial dresses the porch and varies the three horses tied outside.
 
 [Backyard](https://github.com/RezAIT00/backyard) is a reference for how daylight, shade and fine detail read at walking distance. Salt Creek stays in 1882. Check the ground at the foot of the steps, the transition onto the boards and the view through the doorway. The target is a street that looks used, with a clear path to the door.
 
@@ -16,6 +16,7 @@ python3 tools/occidental/lab.py play verge
 python3 tools/occidental/lab.py play porch
 python3 tools/occidental/lab.py play light
 python3 tools/occidental/lab.py play grove
+python3 tools/occidental/lab.py play street
 python3 tools/occidental/lab.py play daylight
 python3 tools/occidental/lab.py play both
 ```
@@ -68,6 +69,21 @@ The first command makes the same two-view slider with Round 3 as the control. Th
 `--occidental-grove` adds two seeded cottonwoods, bunchgrass at the walk, blowing dust and light weathering on the saloon's red paint. The side tree assumes the owner waters it. The eastern tree stands past the trough. The game checks both footprints against the dressed street before placing the trunks. They have solid bases. Grass, dust and leaves have no collision. Leaves and grass bend in the shadow pass too. Rain suppresses the dust.
 
 Check the side balcony for stray branches and the canopy for shimmer as you walk or ride. The trees use individual leaves and draw out to 200 m. Check their frame cost and the transition at that distance before adopting the trial.
+
+## Round 5 · Main Street
+
+```sh
+python3 tools/occidental/lab.py ground street
+python3 tools/occidental/lab.py ground street --motion
+python3 tools/occidental/lab.py play street
+python3 tools/occidental/lab.py compare street
+```
+
+The fixed study shows how the corner fits into town. Drag the slider at the street corner, the steps, on Main Street and by the trough. The left side is Round 4. The right adds the jail, hotel, horses, wagons, barrels and porch details. The first two cameras match Round 4. The other two look down the street and into the yard. The study uses the game's building and street placement code. It omits people, indoor furnishings, lamps and reflection probes.
+
+The motion command writes 40 PNG frames, `rail_00.png` through `rail_39.png`. Play them at 10 fps. This four-second excerpt samples the horses' longer idle animation and redraws the tied reins as their heads move.
+
+The full valley already has the buildings, horses and street freight. Compare `play grove` with `play street` to isolate the new changes in play. The `--occidental-street` switch gives the three horses at the saloon rail individual coat tints and idle timing. It places a plank bench, a water barrel, a tin pail and a broom against the saloon wall. The street builder checks each footprint against paths and other props. Test walking past the bench and approaching the rail on horseback on the target machine.
 
 ## Compare in the valley
 

@@ -1,34 +1,59 @@
 extends RefCounted
 ## Build the town's saloon and side walk using the valley's own placement code.
 ## The world is only a factory here. It never enters the tree or starts missions.
-static func build(vp: SubViewport, town) -> bool:
+static func build(vp: SubViewport, town, neighbours := false) -> bool:
 	var factory = load("res://src/world/valley_world.gd").new()
 	factory.markers = load("res://src/world/valley_markers.gd").new()
 	factory.markers.town = town
 	factory.layout = load("res://src/world/valley_layout.gd").new()
-	factory.layout.data = {"town": {"north": [town.layout.lot("saloon")]}}
-	load("res://src/world/valley_region.gd").set_to(Vector2(14.0, -21.0), 1.0, "saloon lot")
+	if neighbours:
+		factory.layout = town.layout
+	else:
+		factory.layout.data = {"town": {"north": [town.layout.lot("saloon")]}}
+		load("res://src/world/valley_region.gd").set_to(Vector2(14.0, -21.0), 1.0, "saloon lot")
 	factory._make_buildings()
-	var saloon = factory.buildings.get("saloon")
+	var buildings: Dictionary = factory.buildings
 	factory.markers.free()
-	if not saloon:
-		factory.free()
-		return false
 	for part in factory.get_children():
 		factory.remove_child(part)
 		vp.add_child(part)
 		part.process_mode = Node.PROCESS_MODE_DISABLED
 	factory.free()
-	# Daylight study. Keep the lamps off and omit interior reflection captures.
-	saloon.get_node("Furnishings").visible = false
 	for lamp in vp.get_tree().get_nodes_in_group(&"oil_lamps"):
 		lamp.set_lit(false)
-	for child in saloon.find_children("*", "Light3D", true, false):
-		child.visible = false
-	for child in saloon.find_children("*", "ReflectionProbe", true, false):
-		child.visible = false
-	print("Occidental ", saloon.member_count(), " members at ", saloon.position)
-	return saloon.member_count() > 0
+	for house in buildings.values():
+		var interior := house.get_node_or_null("Furnishings") as Node3D
+		if interior:
+			interior.visible = false
+		for child in house.find_children("*", "Light3D", true, false):
+			child.visible = false
+		for child in house.find_children("*", "ReflectionProbe", true, false):
+			child.visible = false
+		print(house.name, " ", house.member_count(), " members at ", house.position)
+		if house.member_count() == 0:
+			return false
+	return buildings.has("hotel") and buildings.has("jail") if neighbours else buildings.has("saloon")
+
+
+static func _street(vp: SubViewport) -> bool:
+	var block = load("res://tools/occidental/street_study.gd").new()
+	var town := vp.get_node("Town") as ValleyTown
+	ValleyRegion.set_to(Vector2(26.0, -3.0), 45.0, "Main Street")
+	# The first town already supplied the saloon walk. Build only the other
+	# two walks, using their real lot dimensions and ground heights.
+	var adjacent := ValleyTown.new()
+	adjacent.name = "Neighbours"
+	adjacent.layout = ValleyLayout.new({"town": {"north": [town.layout.lot("hotel")],
+		"south": [town.layout.lot("jail")], "main_street": town.layout.town().main_street}})
+	vp.add_child(adjacent)
+	if not build(vp, adjacent, true):
+		push_error("Missing neighbouring building")
+		return false
+	block.layout = town.layout
+	block.town = town
+	vp.add_child(block)
+	block.process_mode = Node.PROCESS_MODE_DISABLED
+	return block.complete()
 
 
 static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: String) -> int:
@@ -57,7 +82,9 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 	env.fog_density = 0.0
 	env.fog_light_color = Color("dde1dc")
 	var grove := "--grove" in OS.get_cmdline_user_args()
+	var street := "--street" in OS.get_cmdline_user_args()
 	var motion := grove and "--wind-loop" in OS.get_cmdline_user_args()
+	var plants
 	for trial in [false, true]:
 		# For the grove, switch the light on before the control and leave it on.
 		if (grove and not trial) or (not grove and trial):
@@ -66,20 +93,28 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 			env.fog_enabled = true
 			env.tonemap_exposure = light.exposure(1.0)
 			light.apply(env, sun, 1.0)
+		# Round 4 adds the trees in its trial. Round 5 keeps them in both views.
+		if grove and trial != street:
+			plants = load("res://src/art/occidental_grove.gd").new()
+			plants.plant(vp, vp.get_node("Building_saloon"))
+			plants.freeze(0.5)
 		if motion and not trial:
 			continue
-		if trial and grove:
-			var plants = load("res://src/art/occidental_grove.gd").new()
-			plants.plant(vp, vp.get_node("Building_saloon"))
-			if motion:
-				var result := await _loop(vp, cam, plants, out)
-				light.restore()
-				return result
-			plants.freeze(0.5)
-		for view in [
+		if street and trial and not _street(vp):
+			light.restore()
+			return 1
+		if motion:
+			var result := await _loop(vp, cam, plants, out, street)
+			light.restore()
+			return result
+		var views := [
 			["corner", Vector3(0.4, 1.75, 3.5), Vector3(12.2, 5.3, -12.4), 49.0],
 			["entry", Vector3(5.85, 1.78, -3.05), Vector3(10.25, 1.78, -9.8), 55.0],
-		]:
+		]
+		if street:
+			views.append(["main", Vector3(3.0, 1.85, -0.6), Vector3(28, 3.45, -2.1), 54.0])
+			views.append(["yard", Vector3(15.8, 1.72, -1.9), Vector3(21.3, 1.4, -9.4), 51.0])
+		for view in views:
 			cam.position = view[1]
 			cam.look_at(view[2], Vector3.UP)
 			cam.fov = view[3]
@@ -98,20 +133,29 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 	return 0
 
 
-## A four-second cycle at 10 fps. Lock the sun, camera and clouds, and
-## advance just the gusts so movement in the shade is easy to inspect.
-static func _loop(vp: SubViewport, cam: Camera3D, plants, out: String) -> int:
+## Four seconds at 10 fps. Hold the camera and daylight fixed. The street
+## excerpt also advances the horses and the reins tied to their bits.
+static func _loop(vp: SubViewport, cam: Camera3D, plants, out: String, street: bool) -> int:
 	vp.size = Vector2i(720, 450)
 	cam.position = Vector3(-1.5, 1.75, -1.7)
 	cam.look_at(Vector3(7.7, 4.65, -13.6), Vector3.UP)
 	cam.fov = 49.0
+	var horses: Array[Horse] = []
+	if street:
+		cam.position = Vector3(8.05, 1.62, -7.25)
+		cam.look_at(Vector3(12.6, 1.30, -5.45), Vector3.UP)
+		horses = (vp.get_node("MainStreetDressing") as ValleyStreetDressing).horses
 	for frame in range(-1, 40):
+		if frame > 0:
+			for horse in horses:
+				horse._process(0.1)
 		plants.freeze(maxi(0, frame) * 0.1)
 		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 		await RenderingServer.frame_post_draw
 		if frame < 0:
 			continue
-		if vp.get_texture().get_image().save_png("%s/wind_%02d.png" % [out, frame]) != OK:
+		var name := "rail" if street else "wind"
+		if vp.get_texture().get_image().save_png("%s/%s_%02d.png" % [out, name, frame]) != OK:
 			return 1
-		print("Wind ", frame)
+		print(name, " ", frame)
 	return 0

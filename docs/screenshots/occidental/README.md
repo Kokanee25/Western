@@ -1,8 +1,71 @@
 # Salt Creek · The New Occidental
 
-[Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
+[Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
 
-Godot 4.7.2 captured these views under fixed sunlight with software Vulkan. Each pair uses the same camera. Select a picture to see it at full size. This small scene leaves out the surrounding town.
+Godot 4.7.2 captured these views under fixed sunlight with software Vulkan. Each pair uses the same camera. Select a picture to see it at full size. Round 5 includes three buildings. Earlier studies isolate the saloon or its boardwalk.
+
+## Round 5 · Main Street
+
+![Three horses at the rail outside the New Occidental with the hotel beyond](street-corner.jpg)
+
+### At the hitching rail
+
+Watch the three horses shift their weight and move their heads. The reins follow the bits. This four-second excerpt plays at 10 fps.
+
+![Godot capture beside the hitching rail](street-rail.gif)
+
+### Looking east
+
+The hotel stands beyond the cottonwood on the left. The stone wall on the right belongs to the jail.
+
+![Main Street from the crossroads, with horses and wagons on the road](street-main.jpg)
+
+### The saloon yard
+
+![View past the trough toward the barrels, kegs and wagons](street-yard.jpg)
+
+### At the steps
+
+**Before** · Round 4
+
+![Steps and boardwalk beneath the cottonwoods](grove-entry.jpg)
+
+**After** · Round 5
+
+![A horse at the rail beside the clear approach to the door](street-entry.jpg)
+
+<details>
+<summary>Compare the street corner, road and yard with the same cameras</summary>
+
+**Corner before**
+
+![The stand-alone saloon](grove-corner.jpg)
+
+**Corner after**
+
+![The saloon with its neighbours and horses](street-corner.jpg)
+
+**Road before**
+
+![The street looking east without the neighbouring buildings or traffic](street-main-before.jpg)
+
+**Road after**
+
+![The same road with the hotel, jail, horses and wagons](street-main.jpg)
+
+**Yard before**
+
+![The yard without the street props](street-yard-before.jpg)
+
+**Yard after**
+
+![The drinking trough in front of the boardwalk and the freight beyond](street-yard.jpg)
+
+</details>
+
+The full game already has the hotel, jail, horses and street freight. The new playable changes are a plank bench, a fire barrel with a pail, a broom and individual coats and idle timing for the three horses at the saloon. Compare `python3 tools/occidental/lab.py play grove` with `python3 tools/occidental/lab.py play street`.
+
+The fixed study uses the game's lots and street layout. It omits people, interiors and the rest of town. Some preview textures were limited to 512 pixels. The corner and entrance “before” frames match the published Round 4 views.
 
 ## Round 4 · Cottonwoods and wind
 
