@@ -282,11 +282,11 @@ func _ask_step(p: Player, man: HumanBody, delta: float) -> void:
 		p.wounds.unsay(_ask_keys())
 	cur.phase = "talk"
 	cur.wait = 0.4
-	cur.say = job.answer(g) + (cur.say as Array)
+	cur.say = job.answer(g) + job.recount(cur.say)
 
 
 func _ask_keys() -> String:
-	return String((job.d.get("keys", {}) as Dictionary).get("asks", ""))
+	return job.ask_keys()
 
 
 ## The badge is off him.
