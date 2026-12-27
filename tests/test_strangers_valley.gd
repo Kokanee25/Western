@@ -122,6 +122,7 @@ func test_an_evening_each_way() -> void:
 	check(await _come(["stranger_harve", "stranger_lon"]), "they ride in %s" % [_st().report()])
 	if not check(_st().horses.size() == 2, "on two horses"):
 		return
+	check(_st().men.keys().all(func(id: StringName) -> bool: return _st()._brain(id).relations.most == Relations.Stance.WARNING), "a shove won't have them draw")
 	check(await _gone(), "and ride out %s" % [_st().report()])
 	check(_log("strangers_did").map(func(x: Array) -> String: return x[1]) == ["unpaid", "place", "pester", "shove"], "each worse than the last, to a shove %s" % [_log("strangers_did")])
 	check(shots == 0, "and not a shot")
