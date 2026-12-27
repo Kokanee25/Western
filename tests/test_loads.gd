@@ -269,7 +269,7 @@ func test_loads_from_above_read_back_as_they_went_in() -> void:
 		var newtons := 1234.56789012345 * (i + 1) + 1.0 / 3.0
 		a._deliver(r, &"t/beam", at, newtons)
 		put.append([who[i], at, newtons])
-	var list: PackedByteArray = a._received[&"t/beam"]
+	var list: PackedByteArray = a.received_by(&"t/beam")
 	check_eq(list.size(), who.size() * StructuralAnalysis._LOAD, "a load is %d bytes" % StructuralAnalysis._LOAD)
 	var same := true
 	for i in put.size():
@@ -295,7 +295,7 @@ func test_loads_from_above_read_back_as_they_went_in() -> void:
 	a_cut_end.member_id = &"t/joist_a#1"
 	b._deliver(in_graph, &"t/beam", Vector3.ONE, 10.0)
 	b._deliver(a_cut_end, &"t/beam", Vector3.ONE, 20.0)
-	var both: PackedByteArray = b._received[&"t/beam"]
+	var both: PackedByteArray = b.received_by(&"t/beam")
 	check_eq(both.decode_s32(0), 2, "a member in the graph is numbered by its row")
 	check_eq(b._number.size(), 1, "and only the one the graph doesn't hold is in the analysis's own table")
 	check_eq(both.decode_s32(StructuralAnalysis._LOAD), 3, "which gets the next number past the rows")
@@ -308,3 +308,72 @@ func test_loads_from_above_read_back_as_they_went_in() -> void:
 	var nobody := LoadRecord.new()
 	nobody.member_id = &"t/never"
 	check_eq(b._number_of(nobody, false), -1, "one that has handed nothing down has no number")
+
+
+## What every member of the store was handed, id -> its loads.
+func _handed_down(a: StructuralAnalysis) -> Dictionary:
+	var out := {}
+	for m in store.get_members():
+		var got := a.received_by(m.member_id)
+		if not got.is_empty():
+			out[m.member_id] = got
+	return out
+
+
+## The loads handed down are one packed list a building (#2209), a support's packed as it's worked out;
+## what an update changes comes out of it, and goes back when it's packed again, to the byte.
+func test_the_loads_handed_down_are_one_packed_list() -> void:
+	var a := store.start_analysis(true)
+	a.advance(a.left() / 2)
+	check(not a._received.is_empty(), "half way, the lists still being handed to are on their own")
+	a.advance(a.left())
+	check(a._received.is_empty(), "from the top, every support's list ends up packed")
+	var whole := _handed_down(a)
+	var bytes := 0
+	for id: StringName in whole:
+		bytes += StructuralAnalysis._HEAD + (whole[id] as PackedByteArray).size()
+	check(whole.size() > 100 and a._packed.size() == bytes, "and the packed list is those and nothing else")
+	# Broken into: what changes is taken out, packed again or not the same.
+	var boards := store.get_members().filter(func(m: StructureMember) -> bool: return m.kind == &"board" and not m.broken)
+	for k in 3:
+		store.break_member(boards[(k + 1) * boards.size() / 4])
+	a = store.last_analysis
+	check(a._dead > 0 and not a._received.is_empty(), "an update's lists are taken out of the packed one")
+	var both := false
+	for id: StringName in a._received:
+		var n := a._number_of_id(id)
+		both = both or (n >= 0 and a._at[n] >= 0)
+	check(not both, "each is in one place only")
+	var changed := _handed_down(a)
+	check(changed != whole, "(the loads have moved)")
+	a._repack()
+	check(a._dead == 0 and a._received.is_empty(), "packed again: nothing dead in it, nothing beside it")
+	check(_handed_down(a) == changed, "and every member's loads read back as they were")
+	# An update after it finds them where they are now: the same as one from the top.
+	store.break_member(boards[boards.size() / 3])
+	var now: Dictionary = store.last_analysis.load
+	var top: Dictionary = StructuralAnalysis.new(store.tuning).analyse(store).load
+	var worst := 0.0
+	for id: StringName in top:
+		worst = maxf(worst, absf(float(now.get(id, INF)) - float(top[id])))
+	check(now.size() == top.size() and worst < 0.01, "an update after it gives the loads from the top (%.6f N apart at most)" % worst)
+
+
+## A support handed more after its list was packed (one an update doesn't work out: `stop`'s) has both.
+func test_a_support_handed_more_once_its_packed() -> void:
+	var a := StructuralAnalysis.new()
+	a._rows = [&"t/post", &"t/joist"] as Array[StringName]
+	a._room(1)
+	var r := LoadRecord.new()
+	r.member_id = &"t/joist"
+	r.row = 1
+	a._deliver(r, &"t/post", Vector3.ONE, 10.0)
+	a._pack(0, a._received[&"t/post"])
+	a._received.erase(&"t/post")
+	a._deliver(r, &"t/post", Vector3.ZERO, 20.0)
+	var list := a.received_by(&"t/post")
+	check(list.size() == 2 * StructuralAnalysis._LOAD and list.decode_double(16) == 10.0
+			and list.decode_double(StructuralAnalysis._LOAD + 16) == 20.0, "both, in the order they came")
+	check(a._handed(&"t/post") == list and a._at[0] == -1, "taken out to be changed, it's all of them, and out of the packed list")
+	check_eq(a.received_by(&"t/post"), list, "read the same after")
+	check(a._handed(&"t/joist").is_empty(), "nothing on the joist")
