@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-27T16:20:27+00:00",
+ "month_spend_before": 31.962052883948672,
+ "month_cap": 44.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "588",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/52133732579",
+ "branch": "claude/art-light-hero",
+ "request": "requests/render/light-hero-6.txt",
+ "sha": "e05624e4f13a4f95d2c95b7e23def6751d0a5446",
+ "published": "2026-12-27T16:20:31+00:00"
+}
