@@ -120,6 +120,9 @@ extends Resource
 @export var stir_walker := 0.05
 @export var stir_crash := 0.5
 @export var stir_shot := 0.6
+## A ball through a board of the house throws its dust and splinters into the room (#2163: the men firing stand
+## outside, where their shots stir nothing).
+@export var stir_hit := 0.25
 @export var stir_blast_kg := 2.0
 @export var stir_half_life := 5.0
 ## The turbulence at rest and fully stirred, and the share of the motes up (more raised).
@@ -134,12 +137,22 @@ extends Resource
 @export var holes_max := 48
 @export var hole_tests_max := 160
 ## A wall's holes are looked at this long (s) after the last ball went through it: their carved shapes come off a
-## worker.
-@export var hole_wait := 0.3
+## worker (and are waited for, however long this is). 0.3 until #2163: a slow shot's light came most of a second
+## after its ball, the wait and the look both; a burst's still come together.
+@export var hole_wait := 0.1
 ## A hole is looked through across its middle this far apart (m; a 3 x 3 grid of rays down the sun's line), and the
 ## sun must run at least this far (m) on into the room for a shaft.
 @export var hole_probe := 0.003
 @export var hole_run_min := 0.25
+## A hole the sun's own line doesn't run through still lets it in, as film has it (#2163; Sean's rule of motivated
+## light, #2132: the player believes the source, he doesn't measure it). A ball's hole is a tunnel a board thick, or
+## a lined wall thick: the sun runs through it only when the shot came within about 25 degrees of the sun's own
+## line (5 through a lined wall), so a man shooting level into a room at four in the afternoon made holes and no
+## shafts. With this over 0, a hole has its shaft when, from its mouth on the room's side, the sun's line runs on
+## into the room, and up that line nothing but the wall itself stands in the way within this far (m): the sun up to
+## about 68 degrees off a lined wall's face. Past the wall the line must still be open to the sun (a porch roof or
+## a neighbour shades it as before). 0: only a hole the sun truly runs through.
+@export var hole_wall_reach := 0.35
 ## The shaft: the sun's image through a pinhole (critic round 1 of #2163: a box of one width and one brightness
 ## "read as drawn lines, gold rods"). At the wall it's the hole's own width (the ball's carve, between
 ## hole_radius_min and hole_radius_max, m), its edge hole_edge_soft; from there it widens by the sun's half degree
@@ -149,7 +162,7 @@ extends Resource
 @export var hole_width := 0.036
 @export var hole_radius_min := 0.006
 @export var hole_radius_max := 0.016
-@export var hole_edge_soft := 0.003
+@export var hole_edge_soft := 0.006
 @export var hole_penumbra := 0.002
 @export var hole_fade_in := 0.03
 @export var hole_extinction := 0.06
@@ -162,15 +175,40 @@ extends Resource
 ## Its light per metre of air x the room's dust, never less than hole_dust_min (a pencil crosses only centimetres
 ## of air, and the air by a wall just shot through hangs with its dust and the powder's smoke), and x 1 + hole_stir
 ## with the room fully stirred (the shots' own stir, easing off by stir_half_life).
-@export var hole_gain := 14.0
+@export var hole_gain := 10.0
 @export var hole_dust_min := 0.3
 @export var hole_stir := 1.0
 ## The sun's colour in it, warmed as the room's own shafts are by its sunlit boards (the bible: gold, never grey
 ## or white).
-@export var hole_warm := Color(1.0, 0.8, 0.52)
+@export var hole_warm := Color(1.0, 0.76, 0.46)
+## The dust's own glow round each pencil (#2163; the blind critic of the hero shot: "rods or arrows stuck in the
+## wall: constant width, hard edges, no dust"): hole_halo of the beam's light spread hole_halo_size (m) past its
+## edge, light scattered again on its way out of dusty air (a box of its own in the mesh: in the beam's, widened
+## to hold it, the march's few steps missed the beam and it drew as beads). 0: the bare beam (as it was, at
+## hole_gain 14 and an edge of 3 mm).
+@export var hole_halo := 1.0
+@export var hole_halo_size := 0.03
 ## The spot where it lands: the sun's own image through the hole (the hole's width, never under hole_spot_size, m, + 0.0093 m a metre of
 ## its run: the sun's half degree), in the colour of what it lands on x the sun's energy x hole_spot_gain; the most
 ## a building shows.
 @export var hole_spot_gain := 1.0
 @export var hole_spot_size := 0.03
+## The holes' sun given back to the room (#2163): where the pencils land, the boards give some of their light
+## back, so a wall shot to a sieve lights the room it's shot into (the afternoon sun through a 12 mm hole is some
+## 11 lumens; forty holes on boards that give a third back are a lamp's worth, low by the wall). With the room's
+## windows boarded the shafts hung in a black frame. The landings, merged by where they lie (within
+## hole_bounce_merge, m) and the way they face, are at most hole_bounce_max shadowless spots facing into the room,
+## as RoomLight's day bounces are: each hole_bounce_gain a hole x the sun's energy x the landing's lightness,
+## never over hole_bounce_most; reaching hole_bounce_reach (m). hole_bounce_gain 0: none. Set by eye under grade
+## A's toe (0.02 a hole, the first try, left the room on the black floor with forty holes in its wall; 0.15 and
+## 0.45 lit a wall the shafts cross flat and pale once a lamp was lit in the room): one hole lights nothing to
+## speak of, ten are a dim lamp's bounce, and a sieve is held at the most.
+@export var hole_bounce_gain := 0.1
+@export var hole_bounce_most := 0.3
+## How far its light takes the landing's own hue (0 the sun's colour, 1 the boards' own): all of it turned a room
+## of red fir the colour of oxblood, wood lit by wood's light twice over (as RoomLight's day_bounce_tint).
+@export var hole_bounce_tint := 0.45
+@export var hole_bounce_max := 3
+@export var hole_bounce_merge := 1.6
+@export var hole_bounce_reach := 5.0
 @export var hole_spots_max := 24

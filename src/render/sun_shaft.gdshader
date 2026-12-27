@@ -10,7 +10,9 @@
 // hole's radius, and across the sun's way its light is a disc that widens by the sun's own half angle a metre
 // (0.267 degrees: Meeus, Astronomical Algorithms, the sun's semidiameter), its edge blurred by as much and
 // its brightness down as its area goes up, so a needle at the wall is a soft dim beam across the room. A box of
-// negative strength is the dust lit round the hole's mouth (a ball of that radius, soft).
+// negative strength is the dust lit round the hole's mouth (a ball of that radius, soft), and a box whose
+// strength is 1 + the hole's radius is the dust's glow round its beam (`halo`: a wide box of its own, so the
+// beam's stays tight and its few steps all fall in it).
 // Only the exit fragment draws (the entry face discards), whichever way the faces wind, so a pixel
 // counts its shaft once, and the camera inside one still sees it.
 shader_type spatial;
@@ -35,6 +37,10 @@ uniform float clump = 0.55;
 uniform float pencil = 0.0;
 uniform float sun_half = 0.00465;
 uniform float aureole = 0.0;
+// The dust's own glow round a pencil (its light scattered again on the way out): `halo` of the beam's light,
+// spread `halo_size` (m) past its edge. 0: the bare beam.
+uniform float halo = 0.0;
+uniform float halo_size = 0.03;
 // Steps along the ray (at most MAX_STEPS). A float: a loop bound by an int uniform crashed llvmpipe
 // (lavapipe, #1576), so the loop's bound is a constant and it breaks early.
 uniform float steps = 8.0;
@@ -133,6 +139,14 @@ void fragment() {
 			if (pencil > 0.5 && info.x < 0.0) {
 				vec3 q = (u - vec3(0.5)) * info.yzw;
 				lit = aureole * exp(-dot(q, q) / (info.x * info.x));
+			} else if (pencil > 0.5 && info.x >= 1.0) {
+				// The glow round a beam: `halo` of its light (the hole's area's worth), in a soft skirt.
+				float r = info.x - 1.0;
+				float hw = r + sun_half * along + halo_size;
+				vec2 q = (u.xy - vec2(0.5)) * info.yz;
+				lit = halo * (r * r) / (hw * hw) * exp(-dot(q, q) / (hw * hw));
+				lit *= smoothstep(0.0, fade_in, along) * exp(-extinction * along);
+				lit *= 1.0 - smoothstep(0.92, 1.0, u.z);
 			} else if (pencil > 0.5) {
 				float wide = info.x + sun_half * along;
 				float soft = clamp(edge_soft + 2.0 * sun_half * along, 1e-4, wide);
