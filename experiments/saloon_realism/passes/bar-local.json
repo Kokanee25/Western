@@ -1,0 +1,138 @@
+{
+  "size": [
+    1280,
+    720
+  ],
+  "views": {
+    "service": {
+      "old_wood": {
+        "mean_channel_error": 8.6299812,
+        "changed": 586002,
+        "above_five": 496416,
+        "max_channel_error": 239
+      },
+      "wood_new": {
+        "mean_channel_error": 3.110727,
+        "changed": 154845,
+        "above_five": 106344,
+        "max_channel_error": 235
+      },
+      "old_new": {
+        "mean_channel_error": 11.6652503,
+        "changed": 691154,
+        "above_five": 594663,
+        "max_channel_error": 239
+      },
+      "old_reset": {
+        "mean_channel_error": 0.0,
+        "changed": 0,
+        "above_five": 0,
+        "max_channel_error": 0
+      }
+    },
+    "rye": {
+      "old_wood": {
+        "mean_channel_error": 9.2992824,
+        "changed": 606908,
+        "above_five": 540193,
+        "max_channel_error": 222
+      },
+      "wood_new": {
+        "mean_channel_error": 2.5745356,
+        "changed": 136552,
+        "above_five": 95632,
+        "max_channel_error": 232
+      },
+      "old_new": {
+        "mean_channel_error": 11.7700022,
+        "changed": 696376,
+        "above_five": 627615,
+        "max_channel_error": 232
+      },
+      "old_reset": {
+        "mean_channel_error": 4e-07,
+        "changed": 1,
+        "above_five": 0,
+        "max_channel_error": 1
+      }
+    },
+    "stock": {
+      "old_wood": {
+        "mean_channel_error": 14.6807726,
+        "changed": 668267,
+        "above_five": 532706,
+        "max_channel_error": 238
+      },
+      "wood_new": {
+        "mean_channel_error": 4.1629944,
+        "changed": 189641,
+        "above_five": 128075,
+        "max_channel_error": 240
+      },
+      "old_new": {
+        "mean_channel_error": 18.6266663,
+        "changed": 770426,
+        "above_five": 652721,
+        "max_channel_error": 240
+      },
+      "old_reset": {
+        "mean_channel_error": 0.0,
+        "changed": 0,
+        "above_five": 0,
+        "max_channel_error": 0
+      }
+    },
+    "dusk": {
+      "old_wood": {
+        "mean_channel_error": 10.7874407,
+        "changed": 605076,
+        "above_five": 513991,
+        "max_channel_error": 245
+      },
+      "wood_new": {
+        "mean_channel_error": 3.7753049,
+        "changed": 146851,
+        "above_five": 109557,
+        "max_channel_error": 231
+      },
+      "old_new": {
+        "mean_channel_error": 14.4636672,
+        "changed": 692983,
+        "above_five": 614013,
+        "max_channel_error": 245
+      },
+      "old_reset": {
+        "mean_channel_error": 0.0,
+        "changed": 0,
+        "above_five": 0,
+        "max_channel_error": 0
+      }
+    },
+    "front": {
+      "old_wood": {
+        "mean_channel_error": 12.7697237,
+        "changed": 534410,
+        "above_five": 476526,
+        "max_channel_error": 246
+      },
+      "wood_new": {
+        "mean_channel_error": 1.2148897,
+        "changed": 58966,
+        "above_five": 38859,
+        "max_channel_error": 226
+      },
+      "old_new": {
+        "mean_channel_error": 13.9520482,
+        "changed": 568763,
+        "above_five": 512963,
+        "max_channel_error": 246
+      },
+      "old_reset": {
+        "mean_channel_error": 0.0,
+        "changed": 0,
+        "above_five": 0,
+        "max_channel_error": 0
+      }
+    }
+  }
+}

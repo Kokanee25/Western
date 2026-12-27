@@ -1,5 +1,7 @@
 # The New Occidental · Realism 07–09
 
+**[New bar and bottles](BAR-09.md)** · Open `build/bar09-c/index.html` locally. Start at dusk and select **Compare**. Use **Bar front** to inspect the brass rail and raised panels. Try **Shelf** with **Isolate bottles** to see the glass and labels against the same woodwork.
+
 **[Realism 07–09 · Waiting for Sean](REALISM-07-09.md)** · Open `build/realism79-b/index.html` locally. Compare the four matched views, then switch to Motion. The [fixed measurements](passes/local79.json) cover the service study. The full-saloon run is pending publication approval. The approval to begin 07–09 supersedes the older 06 stop.
 
 ## Earlier reviews
