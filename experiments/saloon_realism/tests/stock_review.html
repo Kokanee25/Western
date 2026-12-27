@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salt Creek · The back bar</title>
+<style>
+:root{color-scheme:dark;--paper:#ede3d0;--brass:#e6b36d;--line:#514534;--muted:#c1b5a1;background:#151513;color:var(--paper);font:15px/1.45 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{max-width:1400px;padding:22px clamp(12px,3vw,44px);margin:auto}
+header,nav,footer,.strip,.modes{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header,footer,.strip{justify-content:space-between}
+h1{margin:1px 0 10px;font:normal clamp(1.9rem,4vw,3.1rem) Georgia,serif;letter-spacing:-.03em}
+small{font-size:.7rem;letter-spacing:.16em;font-weight:700;color:var(--brass);text-transform:uppercase}
+.strip,footer{padding:12px 0;border-top:1px solid var(--line)}
+header{margin-bottom:5px}
+button,a{font:inherit;color:var(--paper);text-decoration:none;cursor:pointer;background:#211f1b;border:1px solid var(--line);border-radius:4px;padding:.42em .78em}
+button[aria-pressed=true]{background:var(--brass);color:#23190f;border-color:var(--brass)}
+a:hover,button:hover{border-color:var(--brass)}
+figure{position:relative;aspect-ratio:16/9;margin:0;background:#090806;overflow:hidden;--cut:0%}
+img{position:absolute;width:100%;height:100%;pointer-events:none}
+#right{clip-path:inset(0 0 0 var(--cut))}
+#divider{position:absolute;top:0;bottom:0;left:var(--cut);width:1px;background:#ffebbe;box-shadow:0 0 5px black}
+#divider:before{content:"‹  ›";display:block;position:absolute;top:48%;left:-17px;text-align:center;width:35px;padding:2px 0;font-weight:bold;color:#3b2618;background:#ffebbe;border-radius:20px}
+#slider{position:absolute;width:100%;height:100%;inset:0;margin:0;opacity:0;cursor:ew-resize}
+figure:focus-within{outline:2px solid var(--brass)}
+.cap{position:absolute;bottom:12px;font-size:.86rem;background:#17100dd9;padding:4px 10px;pointer-events:none;border-radius:3px}
+#lc{left:12px}#rc{right:12px}
+p{color:var(--muted);margin:.62em 0}
+#note{max-width:75ch}
+footer a{font-size:.9rem}
+@media(max-width:600px){button,a{font-size:.85rem;padding:.4em .52em}nav,.modes{gap:5px}.strip{padding:8px 0}.cap{font-size:.7rem;bottom:6px}}
+</style>
+<header>
+<div><small>Salt Creek · Realism 07–09 · Godot 4.7.2</small><h1>The back bar</h1></div>
+<nav id="tabs" aria-label="Camera"></nav>
+</header>
+<div class="strip">
+<div class="modes" id="modes" role="group" aria-label="Test"></div>
+<nav><button id="old">Before</button><button id="split">Compare</button><button id="new">After</button></nav>
+</div>
+<figure>
+<img id="left" alt="Before"><img id="right" alt="After">
+<div id="divider"></div><span id="lc" class="cap"></span><span id="rc" class="cap"></span>
+<input type="range" id="slider" min="0" max="1000" value="0" aria-label="Reveal the earlier image">
+</figure>
+<p id="note" aria-live="polite"></p>
+<footer>
+<nav><a id="openA">Open left</a><a id="openB">Open right</a></nav>
+<nav><a href="geometry.json">Clearances</a><a href="measurements.json">Pixel checks</a></nav>
+</footer>
+<script>
+const $=id=>document.getElementById(id);
+const views={
+ dusk:['Dusk','The window in the left mirror is behind the rye and ginger beer.'],
+ sash:['Window','Look beyond the sash at the porch posts and far windows.'],
+ stock:['Shelf','Follow the gaps between labels and the way the bottles overlap.'],
+ service:['Night','Check the glass edges and the warm light in the mirrors.'],
+ front:['Bar front','Compare the rhythm of the bays and the reflected room at noon.']
+};
+const pairs={
+ finish:['Smooth previews','before','hero','Earlier bar','Revised bar'],
+ shelf:['Bottles only','old','shelf','Even rows','Grouped bottles'],
+ mirror:['Mirrors only','shelf','new','Earlier reflection','Revised reflection'],
+ all:['Both changes','old','new','Earlier bar','Revised bar'],
+ reset:['Reset check','old','reset','Earlier bar','Restored']
+};
+let angle='dusk',mode='finish';
+function slide(n) {
+ $('slider').value=n;
+ document.querySelector('figure').style.setProperty('--cut',n/10+'%');
+ $('divider').hidden=n===0||n===1000;
+ $('lc').hidden=n<290; $('rc').hidden=n>710;
+}
+function update(){
+ const [,a,b,left,right]=pairs[mode];
+ $('left').src=$('openA').href=angle+'-'+a+'.png';
+ $('right').src=$('openB').href=angle+'-'+b+'.png';
+ $('left').alt=$('lc').textContent=left;
+ $('right').alt=$('rc').textContent=right;
+ $('note').textContent=views[angle][1]+' Drag across the image. '+(mode==='finish'?'Temporal antialiasing is on.':'These are fixed comparison frames.');
+ for(const [id,key] of [['tabs',angle],['modes',mode]]){
+   for(const el of $(id).children)el.setAttribute('aria-pressed',String(el.dataset.key===key));
+ }
+}
+for(const [id,items] of [['tabs',views],['modes',pairs]]){
+ for(const [key,[title]] of Object.entries(items)){
+   const button=document.createElement('button');
+   button.textContent=title;button.dataset.key=key;
+   button.onclick=()=>{if(id==='tabs'){angle=key}else{mode=key;slide(500)}update()};
+   $(id).append(button);
+ }
+}
+$('slider').oninput=e=>slide(Number(e.target.value));
+$('old').onclick=()=>slide(1000);$('new').onclick=()=>slide(0);$('split').onclick=()=>slide(500);
+update();slide(0);
+</script>
+</html>
