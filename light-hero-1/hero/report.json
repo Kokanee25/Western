@@ -1,0 +1,27 @@
+{
+ "A_built": {
+  "memory": {
+   "static_mb": 1036,
+   "texture_mb": 1956,
+   "video_mb": 2378
+  }
+ },
+ "base": {
+  "static_mb": 986,
+  "texture_mb": 1956,
+  "video_mb": 2377
+ },
+ "gpu": "NVIDIA RTX 4000 Ada Generation",
+ "hero": {
+  "balls": 40,
+  "holes_through_members": 130,
+  "hour": 16.0,
+  "sun": "(-0.74, -0.56, -0.39)",
+  "sun_energy": 1.47600662708282,
+  "sun_through": 40
+ },
+ "hour": 15.0,
+ "level_A": 0.0321671200592133,
+ "lot": "undertaker",
+ "members": 4601
+}
