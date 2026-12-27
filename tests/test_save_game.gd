@@ -339,7 +339,8 @@ func test_the_valley_saved_and_loaded_matches() -> void:
 	Blast.detonate(valley, (boards[8] as StructureMember).global_position + Vector3(0, 0.2, 0), 0.4)
 	# You: moved, hurt, three rounds gone, no shotgun, sticks used.
 	var p := _player()
-	p.global_position += Vector3(2.0, 0.0, 1.0)
+	# (Clear of what's there: stood against it, a load eases you off it, 2 cm here and 5 cm up a step on CI.)
+	p.global_position = p.clear_spot_near(p.global_position + Vector3(2.0, 0.0, 1.0))
 	p.rotation.y = 1.1
 	p.wounds.physiology.blood_ml -= 350.0
 	p.revolver().state.belt -= 3
