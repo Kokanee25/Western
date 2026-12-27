@@ -1,0 +1,64 @@
+pod: 0s packages
+pod: 9s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA GeForce RTX 3090, 565.57.01, 24576 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-eglcore.so.565.57.01
+libnvidia-encode.so.1
+libnvidia-fbc.so.1
+libnvidia-glcore.so.565.57.01
+libnvidia-glsi.so.565.57.01
+libnvidia-glvkspirv.so.565.57.01
+libnvidia-gpucomp.so.565.57.01
+libnvidia-ml.so.1
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.565.57.01
+libnvidia-pkcs11.so.565.57.01
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.565.57.01
+libnvidia-tls.so.565.57.01
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4206881 (1.3.289)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 565.57.01
+	apiVersion         = 4206881 (1.3.289)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 565.57.01
+## cpu
+48
+model name	: AMD EPYC 7402P 24-Core Processor
+pod: 10s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 13s screen :42 up
+pod: 13s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 21s the request
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --lot=undertaker --steps=herofilm --methods=A --out=/job/out/hero --frames=/tmp/hero_frames --size=1280x720 --warm=30 --hero-lamps=1.0  (555.1 s)
+RESULT 124s loaded undertaker: 4601 members, NVIDIA GeForce RTX 3090, { "video_mb": 2376, "texture_mb": 1956, "static_mb": 1006 }
+RESULT 130s A_built done, { "video_mb": 2376, "texture_mb": 1956, "static_mb": 1033 }
+RESULT 131s hero lamps lit: 2
+RESULT 531s hero film: 40 balls in 18.6 s, 784 frames
+RESULT 534s hero: { "sun": "(-0.74, -0.56, -0.39)", "sun_energy": 1.47600662708282, "balls": 40, "holes_through_members": 129, "hour": 16.0 }
+RESULT 542s hole shafts: the sun gets through 40 of 40
+RESULT 549s hole shafts cost: { "cpu_ms": 3.55, "draws": 2334 } with, { "cpu_ms": 3.7, "draws": 2333 } 
+> @encode /tmp/hero_frames/hero_film /job/out/hero/hero_shot.mp4 30  (9.4 s)
+{"encoded": "/job/out/hero/hero_shot.mp4", "ok": true, "error": ""}
+pod: 586s done (0)

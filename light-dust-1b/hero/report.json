@@ -1,0 +1,35 @@
+{
+ "A_built": {
+  "memory": {
+   "static_mb": 1033,
+   "texture_mb": 1956,
+   "video_mb": 2376
+  }
+ },
+ "base": {
+  "static_mb": 1006,
+  "texture_mb": 1956,
+  "video_mb": 2376
+ },
+ "gpu": "NVIDIA GeForce RTX 3090",
+ "hero": {
+  "balls": 40,
+  "cost": {
+   "cpu_ms": 3.55,
+   "draws": 2334
+  },
+  "cost_no_shafts": {
+   "cpu_ms": 3.7,
+   "draws": 2333
+  },
+  "holes_through_members": 129,
+  "hour": 16.0,
+  "sun": "(-0.74, -0.56, -0.39)",
+  "sun_energy": 1.47600662708282,
+  "sun_through": 40
+ },
+ "hour": 15.0,
+ "level_A": 0.0321795353988631,
+ "lot": "undertaker",
+ "members": 4601
+}
