@@ -1,0 +1,67 @@
+{
+ "base": {
+  "static_mb": 1170,
+  "texture_mb": 2127,
+  "video_mb": 2556
+ },
+ "fills_12h": [
+  {
+   "area": 1210.1,
+   "day": 0.3258,
+   "enclosure": 0.913,
+   "lamp_flux": 0.0,
+   "night": 0.006,
+   "now": 0.3258,
+   "probe": "InteriorAmbient",
+   "rho": 0.318,
+   "window_flux": 277.6
+  }
+ ],
+ "fills_5.1h": [
+  {
+   "area": 1210.1,
+   "day": 0.0815,
+   "enclosure": 0.913,
+   "lamp_flux": 0.0,
+   "night": 0.006,
+   "now": 0.0457,
+   "probe": "InteriorAmbient",
+   "rho": 0.318,
+   "window_flux": 277.6
+  }
+ ],
+ "gpu": "NVIDIA RTX A4000",
+ "hour": 5.1,
+ "lot": "saloon",
+ "members": 7025,
+ "shots": {
+  "street_east_12h": {
+   "clipped": 0.0,
+   "dark": 0.055,
+   "p5": 7.7,
+   "p50": 27.8,
+   "pool_over_median": 9.1
+  },
+  "street_east_5.1h": {
+   "clipped": 0.0,
+   "dark": 0.153,
+   "p5": 5.3,
+   "p50": 18.2,
+   "pool_over_median": 25.4
+  },
+  "street_west_12h": {
+   "clipped": 0.0,
+   "dark": 0.004,
+   "p5": 15.5,
+   "p50": 31.2,
+   "pool_over_median": 7.2
+  },
+  "street_west_5.1h": {
+   "clipped": 0.0,
+   "dark": 0.118,
+   "p5": 6.2,
+   "p50": 37.5,
+   "pool_over_median": 5.4
+  }
+ }
+}
