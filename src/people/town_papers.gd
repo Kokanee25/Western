@@ -67,6 +67,10 @@ func look() -> void:
 		if e.state == "given" and not (_about(StringName(e.whom)) and _about(StringName(e.by))):
 			e.state = "off"
 		# A yes that wasn't so: whoever wanted it served comes to the doctor about it, the morning after.
+		# Caught at it once, he waits for the man's own word that he's got it: the man brings it, the morning after.
+		if e.state == "served" and int(e.get("caught", 0)) > 0 and not bool(e.known) and today > int(e.on) and vf.hour() >= _n("told_h", 6.5) \
+				and vf.news != null and not job._has(int(e.rid), &"served"):
+			vf.news._told(StringName(e.whom), DOC, int(e.rid))
 		if e.state == "given" and int(e.lied) >= 0 and int(e.told) == 0 and today > int(e.lied) and vf.hour() >= _n("told_h", 6.5) and vf.news != null:
 			e.told = int(vf.news.law(&"not_served", null, null, vf.places.at(&"doctor") if vf.places != null and vf.places.has(&"doctor") else Vector3.ZERO, {"whom": StringName(e.by)}).id)
 			vf.news._told(StringName(e.by), DOC, int(e.told))
@@ -154,9 +158,9 @@ func morning() -> Array:
 			return [job._line("deputy.paper.came." + String(e.came), s, {"paper_came": id})]
 		if e.state == "off" or int(e.day) >= today:
 			continue
+		if e.state == "given" and int(e.lied) >= 0 and job._has(int(e.told), &"not_served"):
+			return [job._line("deputy.paper.lied", _slots(e), {"paper_lied": id})]
 		if bool(e.known):
-			if e.state == "given" and job._has(int(e.told), &"not_served"):
-				return [job._line("deputy.paper.lied", _slots(e), {"paper_lied": id})]
 			continue
 		if e.state == "served" and job._has(int(e.rid), &"served"):
 			return [job._line("deputy.paper.heard", _slots(e), {"paper_heard": id})]
@@ -173,11 +177,13 @@ func answer(id: String, g: StringName) -> Array:
 	e.word = vf.town_day()
 	if g != &"nod":
 		return [job._line("deputy.paper.no" if g == &"shake" else "deputy.paper.silent", _slots(e))]
-	_known(e)
 	if e.state == "given":
 		e.lied = vf.town_day()
 		e.told = 0
 	job._note("paper_yes", [id, e.state])
+	if int(e.get("caught", 0)) > 0:  # (told him so before, and it wasn't: no dollar on your word)
+		return [job._line("deputy.paper.prove", _slots(e))]
+	_known(e)
 	return [job._line("deputy.paper.good", _slots(e))]
 
 
@@ -206,6 +212,7 @@ func said(x: Dictionary) -> void:
 		var e: Dictionary = held[x.paper_lied]
 		job._told_you(int(e.told))
 		e.known = false
+		e["caught"] = 1
 		e.lied = -1
 		e.word = vf.town_day()
 		job.lied()

@@ -375,6 +375,6 @@ func test_it_all_keeps_through_a_save() -> void:
 func test_every_line_of_his_has_a_need_that_can_hold() -> void:
 	_town(3)
 	for id: String in TownScript.lines():
-		if id.begins_with("deputy.") and String(id.get_slice(".", 1)) in ["morning", "round", "heard", "book", "cell", "wage", "paper"]:
+		if id.begins_with("deputy.") and String(id.get_slice(".", 1)) in ["morning", "round", "heard", "book", "cell", "wage", "paper", "fines", "table"]:
 			var n := TownScript.says_needs(id)
-			check(n.has("player") and (n.has("fact") or id == "deputy.wage.off"), "%s asks for you, and the badge" % id)
+			check(n.has("player") and (n.has("fact") or id.begins_with("deputy.wage.off")), "%s asks for you, and the badge" % id)

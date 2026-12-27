@@ -129,7 +129,17 @@ func chair_here() -> KitProp:
 	# runs every tick, #2145.)
 	if player.drink != null and player.drink.claims_over_chair(player, c):
 		return null
+	if _holding_up():
+		return null
 	return c
+
+
+## A man's hands are up to your gun: E is his pocket ("E: take what he has"), not the chair by him (played, #2272).
+func _holding_up() -> bool:
+	if player.drink == null or not player.drink.gun_out():
+		return false
+	return get_tree().get_nodes_in_group(&"claims_use").any(func(n: Node) -> bool:
+		return n is ValleyFolk and (n as ValleyFolk).manners != null and (n as ValleyFolk).manners.held_up(player) != null)
 
 
 ## Why E wouldn't sit you in `c` now (or in any chair by you, with none), in plain words; "" if it would

@@ -75,6 +75,10 @@ func charge_of(rid: int, v: Dictionary) -> String:
 		&"law":
 			if v.law == &"lied":
 				return "lied"  # (to his face, about the round: TownDeputy.answer)
+			if v.law == &"kept":
+				return "kept"  # (the county's money: TownFines)
+			if v.law == &"robbed":
+				return "robbed"  # (a man held up: TownManners.rob)
 			return "let_go" if v.law == &"let_go" and v.get("grave", false) else ""
 		&"bar":
 			return "drunk" if v.bar == &"drunk" else ""
@@ -100,10 +104,22 @@ func listen() -> void:
 		var k := str(rid)
 		if heard.has(k):
 			continue
+		_ask_the_man(rid)
 		var c := charge_of(rid, vf.news.version_of(FetchHelp.DOCTOR, rid))
 		if c != "":
 			heard[k] = c
 			_note("heard", c)
+
+
+## A hold-up he's heard of with nobody's name on it: he asks the man it was done to, who knows.
+func _ask_the_man(rid: int) -> void:
+	var v := vf.news.version_of(FetchHelp.DOCTOR, rid)
+	if v.get("law", &"") != &"robbed" or v.who != &"" or not vf.folk_man(StringName(v.whom)) is HumanBody:
+		return
+	var his := vf.news.version_of(StringName(v.whom), rid)
+	if not his.is_empty() and his.who != &"":
+		v.who = his.who
+		v.wrong = ""
 
 
 ## What he has to say to Harlan now: {kind: "word" or "take", charge, rid}, the gravest first; {} nothing.
@@ -218,8 +234,12 @@ func _run(delta: float) -> void:
 			cur["wait"] = 0.0
 		elif cur.t > _n("come_s", 120.0):
 			_end("never got to you")
-		elif (cur.to as Vector3).distance_to(p.global_position) > 1.5:
-			_to(p)
+		else:
+			# By you and not seeing you (you took a step as he came: he stands facing where you were): he comes to you again.
+			cur["by"] = float(cur.get("by", 0.0)) + delta if off <= _n("stop_m", 1.8) + 0.3 else 0.0
+			if (cur.to as Vector3).distance_to(p.global_position) > 1.5 or cur.by > 1.5:
+				cur.by = 0.0
+				_to(p)
 		return
 	if off > _n("leave_m", 6.0):
 		_end("walked off")

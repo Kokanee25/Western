@@ -126,6 +126,28 @@ func test_after_the_word_only_what_is_done_after_it_takes_the_badge_and_it_keeps
 	check_eq(_b().due().get("kind", ""), "take", "loaded: he has it still")
 
 
+func test_a_man_held_up_is_a_charge_as_he_has_it() -> void:
+	_town()
+	_heard({"law": &"robbed", "whom": &"earl"}, 4, false)
+	check(_b().due().is_empty(), "nobody's told him")
+	var r := _heard({"law": &"robbed", "whom": &"earl"})
+	check_eq([_b().due().get("kind", ""), _b().due().get("charge", "")], ["word", "robbed"], "heard of, it's a word")
+	check(_n().line_of(DOC, int(r.id), TownNews.HARLAN).begins_with("You held a gun on "), _n().line_of(DOC, int(r.id), TownNews.HARLAN))
+
+
+func test_a_hold_up_is_all_over_town_and_the_man_names_you() -> void:
+	_town()
+	var man: HumanBody = t._token(&"miner")
+	var b := _n().law(&"robbed", man, t.harlan, man.global_position, {"grave": true})
+	_n().overnight()
+	var v := _n().version_of(DOC, int(b.id))
+	if not check(not v.is_empty(), "he has it by morning"):
+		return
+	v.who = &""  # (the name dropped in the telling)
+	_b().listen()
+	check_eq(_b().due().get("charge", ""), "robbed", "he asks the man himself: %s" % [v])
+
+
 func test_every_charge_has_its_words() -> void:
 	_town()
 	var r := _beat()
