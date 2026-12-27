@@ -24,6 +24,8 @@ var paid_day := -1
 ## What happened: [what (paid, moved, debt, drink, taken), who, to, cents] (the last `LOG_MAX`).
 var log: Array = []
 const LOG_MAX := 200
+## The county's book, as the doctor keeps it (#2272): the cents turned in to him, or stopped out of a deputy's wage.
+var county := 0
 ## The last drinks round paid for (day * 1000 + its count in the day).
 var _round := -1
 
@@ -137,6 +139,20 @@ func from_harlan(pid: StringName, n: int, why := "moved") -> void:
 	log.append([why, "harlan", String(pid), n])
 
 
+## `n` cents out of `pid`'s pocket into Harlan's (his purse is PlayerPurse's: whoever calls puts it in there).
+func to_harlan(pid: StringName, n: int, why := "moved") -> void:
+	if n <= 0:
+		return
+	cents[pid] = has(pid) - n
+	log.append([why, String(pid), "harlan", n])
+
+
+## `n` cents into the county's book, `whom` they were had from.
+func county_in(n: int, whom: String) -> void:
+	county += n
+	log.append(["county", whom, "", n])
+
+
 ## `a` pays `b` what he owes him, as far as his pocket goes: what was paid (the debt's less by it).
 func settle(a: StringName, b: StringName) -> int:
 	var n := move(a, b, debt(a, b), "debt")
@@ -189,7 +205,7 @@ func to_dict() -> Dictionary:
 	var c := {}
 	for pid: StringName in cents:
 		c[String(pid)] = int(cents[pid])
-	return {"cents": c, "owed": owed.duplicate(), "quits": quits.duplicate(), "paid_day": paid_day}
+	return {"cents": c, "owed": owed.duplicate(), "quits": quits.duplicate(), "paid_day": paid_day, "county": county}
 
 
 func from_dict(s: Dictionary) -> void:
@@ -203,3 +219,4 @@ func from_dict(s: Dictionary) -> void:
 		owed[k] = int(owed[k])
 	quits = (s.get("quits", {}) as Dictionary).duplicate()
 	paid_day = int(s.get("paid_day", -1))
+	county = int(s.get("county", 0))

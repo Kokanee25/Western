@@ -583,8 +583,12 @@ func rob(p: Player) -> int:
 		return 0
 	var c := folk.happen.money.taken(man.person_id)
 	p.purse.take(c, &"robbed")
-	p.purse.say_paid(c, "You take what he has")
+	if p.wounds != null:
+		p.wounds.say("You take what he has: %s. You have %s." % [PlayerPurse.money(c), PlayerPurse.money(p.purse.cents)], 3.0)
 	log.append(["robbed", HARLAN, String(man.person_id), "", "", str(c)])
+	if folk.news != null:
+		# (Grave: all the town has it by morning, the doctor with them, and it's a charge against the badge.)
+		folk.news.law(&"robbed", man, p, man.global_position, {"grave": true})
 	if folk.regard != null:
 		folk.regard.saw_harlan("robbed", man.global_position, p, man)
 	_say_later(man, "manners.robbed.him", p, 0)

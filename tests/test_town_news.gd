@@ -285,6 +285,14 @@ func test_a_news_item_from_two_tellers_is_heard_once() -> void:
 
 ## #1426: a teller tells one item, then a gap (the miner recited four items in sixteen seconds): holding
 ## three, by a man who has none, he tells one and begins no other within `TELL_GAP_S`.
+func test_a_man_in_it_tells_it_of_himself() -> void:
+	var v := {"who": &"shift_boss", "whom": &"miner"}
+	check_eq(TownNews._own_grammar("Me got knocked about right here.", v, &"miner"), "I got knocked about right here.", "I, not me")
+	check_eq(TownNews._own_grammar("The shift boss and me were at it. The deputy settled them.", v, &"miner"),
+			"The shift boss and me were at it. The deputy settled us.", "us, not them")
+	check_eq(TownNews._own_grammar("They were at it. The deputy settled them.", v, &"earl"), "They were at it. The deputy settled them.", "another man's telling as it was")
+
+
 func test_a_teller_tells_one_item_then_a_gap() -> void:
 	var a := _man("teller", 51, Vector3(0.0, 0.0, 0.0), Vector3(2.0, 1.5, 0.0))
 	var b := _man("hearer", 52, Vector3(2.0, 0.0, 0.0), Vector3(0.0, 1.5, 0.0))

@@ -22,9 +22,10 @@ const SETTLE_S := 4.0
 const AGAINST := ["down", "looked_away"]
 ## News that's the deputy's doing whoever's name he had with it (one telling in three goes wrong): a door left open all
 ## night, and what nobody but the deputy does.
-const NAMELESS := [&"door_left", &"served", &"not_served"]
-## What of it goes down in his book as he's told it (`marked`).
-const MARKS := [&"served", &"not_served"]
+const NAMELESS := [&"door_left", &"served", &"not_served", &"fined", &"table_paid"]
+## What of it goes down in his book as he's told it (`marked`), and that there was fighting.
+const MARKS := [&"served", &"not_served", &"fined", &"table_paid"]
+const FIGHTS := [&"fist_fight", &"fight_stopped"]
 const FOR := ["shooter", "theft", "settled", "fight", "drunk"]
 
 var badge: TownBadge
@@ -50,6 +51,8 @@ var known := {}
 var marked := {}
 ## Papers to serve (#2272).
 var papers: TownPapers
+## The county's money (#2272): fines and the card table's fee, turned in or kept.
+var fines: TownFines
 ## The question he's waiting on (`ask` of its line): "round", or a paper's.
 var asking := {"ask": "round"}
 var log: Array = []
@@ -62,6 +65,7 @@ func _init(b: TownBadge = null, data: Dictionary = {}) -> void:
 	vf = b.vf if b != null else null
 	d = data if not data.is_empty() else load_data()
 	papers = TownPapers.new(self)
+	fines = TownFines.new(self)
 	Speech.source(&"deputy", speech_deputy)
 
 
@@ -103,6 +107,7 @@ func look(p: Player) -> void:
 		return
 	listen()
 	papers.look()
+	fines.look()
 	if asked_from < 0:
 		return
 	var today := vf.town_day()
@@ -398,9 +403,12 @@ func _wage_lines(day: int, id := "") -> Array:
 	var served := papers.fee()
 	if days + fees + served <= 0:
 		return []
-	if id == "deputy.wage.off":  # (squared up: one sum, one line)
-		var all := days + fees + served
-		return [_line(id, {"sum": TownMoney.words(all)}, {"pay": all, "day": day, "fees": true, "papers": papers.unpaid()})]
+	var off := id == "deputy.wage.off"
+	var less := mini(fines.owing(off), days + fees + served)  # (the county's, kept: it comes off)
+	if off:  # (squared up: one sum, one line)
+		var all := days + fees + served - less
+		return [_line(id if less <= 0 else (id + (".less" if all > 0 else ".none")), {"sum": TownMoney.words(all)},
+				{"pay": all, "day": day, "fees": true, "papers": papers.unpaid(), "stop": less, "square": true})]
 	if id == "":
 		id = "deputy.wage" if day == vf.town_day() else "deputy.wage.late"
 	var out := [_line(id, {"sum": TownMoney.words(days)}, {"pay": days, "day": day, "fees": fees == 0})]
@@ -408,6 +416,8 @@ func _wage_lines(day: int, id := "") -> Array:
 		out.append(_line("deputy.wage.arrests", {"over": TownMoney.words(fees)}, {"pay": fees, "fees": true}))
 	if served > 0:
 		out.append(_line("deputy.wage.papers", {"over": TownMoney.words(served)}, {"pay": served, "papers": papers.unpaid()}))
+	if less > 0:
+		out.append(_line("deputy.wage.stopped", {"over": TownMoney.words(less)}, {"pay": -less, "stop": less}))
 	return out
 
 
@@ -423,7 +433,7 @@ func recount(say: Array) -> Array:
 	return say if at < 0 else out.slice(0, at) + _wage_lines(wage_due()) + out.slice(at)
 
 
-## Into his hand, as it's said.
+## Into his hand, as it's said; what he kept of the county's (`stop`) back out of it.
 func _pay(x: Dictionary) -> void:
 	if x.has("day"):
 		paid_to = int(x.day)
@@ -431,12 +441,20 @@ func _pay(x: Dictionary) -> void:
 	if bool(x.get("fees", false)):
 		for a: Dictionary in arrests:
 			a.paid = true
+	if bool(x.get("square", false)):
+		fines.square_up()
+	fines.stop(int(x.get("stop", 0)))
 	var p := badge._player()
-	if p != null and p.purse != null and int(x.pay) > 0:
-		p.purse.take(int(x.pay), &"wage")
-		if p.wounds != null:
-			p.wounds.say("The county pays you %s. You have %s." % [PlayerPurse.money(int(x.pay)), PlayerPurse.money(p.purse.cents)], 4.0)
-	_note("paid", [int(x.pay)])
+	var purse := fines._purse()
+	var pay := int(x.pay)
+	if purse != null and pay != 0:
+		if pay > 0:
+			purse.take(pay, &"wage")
+		else:
+			purse.pay(mini(-pay, purse.cents), &"stopped")
+		if p != null and p.wounds != null:
+			p.wounds.say(("The county pays you %s. You have %s." if pay > 0 else "%s stopped out of your pay. You have %s.") % [PlayerPurse.money(absi(pay)), PlayerPurse.money(purse.cents)], 4.0)
+	_note("paid", [pay])
 
 
 ## The badge taken: what he's owed to the day.
@@ -469,8 +487,11 @@ func listen() -> void:
 ## overnight (TownNews.overnight), and he'd ask next morning after what he'd been told at supper.
 func _mark(k: String, rid: int) -> void:
 	var v := vf.news.version_of(DOC, rid)
-	if not marked.has(k) and v.get("law", &"") in MARKS:
-		marked[k] = {"law": String(v.law), "whom": String(v.whom), "day": int(vf.news.record(rid).get("day", vf.town_day()))}
+	if marked.has(k) or v.is_empty():
+		return
+	var fight: bool = TownNews.kind_of(v) == &"fight" or v.get("happen", &"") in FIGHTS
+	if fight or v.get("law", &"") in MARKS:
+		marked[k] = {"law": "fight" if fight else String(v.law), "whom": String(v.whom), "day": int(vf.news.record(rid).get("day", vf.town_day()))}
 		if marked.size() > 40:
 			marked.erase(marked.keys()[0])
 
@@ -522,7 +543,7 @@ func lines(plain := false) -> Array:
 	var out: Array = []
 	if word_day != vf.town_day() and vf.town_day() > sworn_day() and FolkDayBook.in_hours(h, _m().get("hours", [7.0, 12.0])):
 		out = _round_word()
-		out += papers.morning()
+		out += _county()
 		if not plain:
 			out += _remarks()
 		out += _cells()
@@ -537,8 +558,24 @@ func lines(plain := false) -> Array:
 		else:
 			out.append(_line("deputy.round.ask.again", {}, {"asked": true}))
 	if out.is_empty() and not plain:  # (one matter at a time: the next is another walk out)
-		out = papers.day_lines()
+		out = fines.day_lines()  # (the table's first: it's of the month's first days, and a paper keeps)
+		if out.is_empty():
+			out = papers.day_lines()
 	return out.filter(func(l: Array) -> bool: return String(l[1]) != "")
+
+
+## The county's matters of a morning, papers and money: all he has to tell you, and the first thing he has to ask (the round's asked
+## already; what else there is keeps till tomorrow).
+func _county() -> Array:
+	var asked := false
+	var out: Array = []
+	for l: Array in papers.morning() + fines.morning():
+		if (l[2] as Dictionary).has("ask"):
+			if asked:
+				continue
+			asked = true
+		out.append(l)
+	return out
 
 
 func _heard_nothing() -> bool:
@@ -574,6 +611,8 @@ func ask_keys() -> String:
 func answer(g: StringName) -> Array:
 	if asking.ask == "paper":
 		return papers.answer(String(asking.paper), g)
+	if asking.ask != "round":
+		return fines.answer(String(asking.ask), g)
 	var n := _last_night()
 	if n.is_empty():
 		return []
@@ -695,6 +734,7 @@ func said(l: Array) -> void:
 	if x.has("ask"):
 		asking = x
 	papers.said(x)
+	fines.said(x)
 	if x.has("answer"):
 		_told_you(int(_last_night().round))
 		_last_night()["answered"] = String(x.answer)
@@ -751,7 +791,7 @@ func speech_deputy(want: Variant, _speaker: Node, _opts: Dictionary) -> bool:
 			return vf.law != null and not vf.law.kept.is_empty()
 		"quiet":
 			return _heard_nothing()
-	return papers.speech(String(want))
+	return papers.speech(String(want)) or fines.speech(String(want))
 
 
 func _note(what: String, more: Array = []) -> void:
@@ -765,7 +805,7 @@ func _note(what: String, more: Array = []) -> void:
 func to_dict() -> Dictionary:
 	return {"asked_from": asked_from, "asked_day": asked_day, "nights": nights.duplicate(true), "arrests": arrests.duplicate(true),
 			"paid_to": paid_to, "word_day": word_day, "remarks": remarks.duplicate(), "known": known.duplicate(), "marked": marked.duplicate(true),
-			"papers": papers.to_dict()}
+			"papers": papers.to_dict(), "fines": fines.to_dict()}
 
 
 func from_dict(s: Dictionary) -> void:
@@ -779,11 +819,12 @@ func from_dict(s: Dictionary) -> void:
 	known = (s.get("known", {}) as Dictionary).duplicate()
 	marked = (s.get("marked", {}) as Dictionary).duplicate(true)
 	papers.from_dict(s.get("papers", {}))
+	fines.from_dict(s.get("fines", {}))
 	asking = {"ask": "round"}
 	_told_night = -1
 
 
 func report() -> Dictionary:
 	return {"asked_from": asked_from, "nights": nights.duplicate(true), "arrests": arrests.duplicate(true), "paid_to": paid_to,
-			"wage_due": wage_due(), "papers": papers.to_dict(), "remarks": remarks.duplicate(), "to_say": lines().map(func(l: Array) -> String: return l[0]) if vf != null else [],
+			"wage_due": wage_due(), "papers": papers.to_dict(), "fines": fines.to_dict(), "remarks": remarks.duplicate(), "to_say": lines().map(func(l: Array) -> String: return l[0]) if vf != null else [],
 			"log": log.slice(-20)}
