@@ -856,7 +856,13 @@ lamps read the same whole, at rest, and whole again, and no board is made).
 | Planned town, warmed peak, MB | 4,082, 4,074, 4,072 | 4,060, 4,067, 4,068 |
 | Today's valley, no TownMemory, own count | 3,223 | 3,222, 3,223, 3,222 |
 | Today's valley, no TownMemory, warmed peak | 3,795 | 3,804, 3,810, 3,804 |
-@TIMED@
+| Today's valley, own count | 3,145 | 3,145, 3,143, 3,143 |
+| Today's valley, warmed peak | 3,680 | 3,697, 3,680, 3,680 |
+| after the run in | 3,702 | 3,719, 3,692, 3,697 |
+
+The run into town: none of its ticks has a light reading a resting board, on main or here, so nothing of this piece
+runs on it. Ticks over 1 ms: 0, 4 and 1 over three runs (worst 0.88, 5.33 and 2.54 ms), main 1 in its one run (4.66).
+Each comes with a handful of boards made in the slices, as many as on any quiet tick; no building made whole.
 
 **3 MB, not the 11.5 #2262 promised.** `--floor` on both says why: "the boards a light has looked at" is **12.0 MB on
 main and 12.0 now**. Those aren't boards made for a look. They're boards the light met as nodes, before their building
