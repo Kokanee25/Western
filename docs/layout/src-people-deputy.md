@@ -4,7 +4,8 @@ Part of `src-people.md` (the town's folk); the badge, the doctor's word on it, a
 
 - **The badge** (#2231, `TownBadge`, `config/badge.json`; script scene `badge`): the doctor, acting sheriff, keeps every charge
   he has heard against you (`heard`, from his own `TownNews` versions of what you did since `nolaw.deputy` was set; saved), then
-  walks up to you (`call_out`, `near_m`, `hours`): `badge.word` first, and for a deed newer than that word `badge.take`. Each is
+  walks up to you (`call_out`, `near_m`, `hours`): `badge.word` first, and for a deed newer than that word `badge.take`. `robbed` (`TownManners.rob`, a grave `law` record: all over town by morning): with the
+  name dropped in the telling he asks the man robbed (`_ask_the_man`). Each is
   so only once `Speech.say` has said it. Gone: `nolaw.deputy` is **cleared**, not set false (most askers use `has_fact`),
   `badge.taken` set, a `badge_taken` law record for the town. `Speech.unsworn` then turns "Deputy," to "mister," and "the
   deputy" to "the new man" in every line; a line about the badge itself still needs its own fact. `TownNews.beaten`: a blow on a
@@ -29,7 +30,7 @@ Part of `src-people.md` (the town's folk); the badge, the doctor's word on it, a
   TownMoney has it owing). `day_lines` when the doctor has nothing else to say, `morning` once a day (one matter). T at the man,
   faced (`TownReplies._keeper`: a reply that isn't an overheard one is kept by whoever has `replies`, `reply_now`, `reply_text`,
   `replied`; `at_man` allows a man in the street, ABOUT). `held[id]` {state given/served/off, known, lied, told, paid, came}: a
-  nod is a yes till the man who wanted it served tells the doctor (`not_served`: badge.json's `lied`). `fee_c` on the next wage
+  nod is a yes till the man who wanted it served tells the doctor (`not_served`: badge.json's `lied`; `caught`, and a nod's no good for that one again: the man brings his own word). `fee_c` on the next wage
   (`recount` after an answer). Traps: the need of a wage line must still hold once the day's pay is paid (`owed`); small told
   news fades at five, so what he's told of the county's goes down in `marked`, saved; a line said to Harlan over a full screen
   is lost unless pinned (`_say` pins `reply.*`).

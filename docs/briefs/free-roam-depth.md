@@ -73,6 +73,10 @@ played through the dev bridge before its PR (`docs/playtests/long-run/README.md`
 **Done 2026-12-27.** The first PR (#2259): `TownDeputy`, `config/deputy.json`; played in `docs/playtests/long-run/deputys-job.md`.
 The second (#2272): `TownPapers` and `TownFines`; played in `docs/playtests/long-run/papers-and-fines.md`, with the blind playtest
 `blind-deputy.md`. Each figure's source is in the data's `_doc`.
+**The blind verdict was not yet a yes:** partly for the dutiful one (Saturday a real evening's work, Sunday to Friday empty), yes for the
+bad one's lies, no for his violence. The hold-up costs the badge now (fixed after). **Left, Sean's to place before or after step 5:**
+a man shot who stays standing is no news to anyone; the days between paydays have little for a deputy to do; the smaller things
+in `blind-deputy.md`.
 
 The list is the next section. First PR: the wage, the round, the cell's morning and the morning's word with
 the doctor. Second: papers, fees and fines. The town's chores go last and only if they're fun.
