@@ -25,6 +25,7 @@ extends SceneTree
 ## `"lamp_reach": {name: metres}` sets how far those lamps' light goes (what a longer reach costs).
 ## `"sky.<section>.<dial>"` sets one of the real sky's (`sky.sky.turbidity`: the dust in the air), `"day.<dial>"` one
 ## of the day's (`day.sun_tilt_degrees`: -35 puts the sun's arc in the south).
+## `"finish.<dial>"` one of the finishing pass's (LightFinish: `finish.grain`).
 ## [--day=N] the story's day the shots are taken on (the sky is the real 1882 one by the date, #1832): the game
 ## starts on day 1 (Saturday 24 June: a half moon low in the west, a sixth of a full moon's light, set by half past
 ## midnight); day 7 is the night of the full moon (up at seven in the evening).
@@ -598,6 +599,10 @@ func _dials(set: Dictionary) -> Dictionary:
 			rs._sent.clear()
 			rs._air_kept.clear()
 			rs._fog_key = Vector4(9, 9, 9, 9)
+		elif k.begins_with("finish."):  # the finishing pass's (LightFinish: `finish.grain`, `finish.mid_dip`)
+			var lf: Variant = load("res://src/render/light_finish.gd")
+			was[k] = lf.dials[k.substr(7)]
+			lf.set_dial(self, k.substr(7), set[k])
 		elif k.begins_with("real."):  # the real look's own dials (RealLook.dials: `real.exposure_indoor`)
 			was[k] = look.dials[k.substr(5)]
 			look.dials[k.substr(5)] = set[k]
@@ -614,10 +619,11 @@ func _dials(set: Dictionary) -> Dictionary:
 	return was
 
 
-## A set of dials that are all the real sky's own (`sky.<section>.<dial>`).
+## A set of dials that are all the real sky's own (`sky.<section>.<dial>`) or the finishing pass's (`finish.<dial>`):
+## no lamp or room is looked at again for those.
 func _sky_only(set: Dictionary) -> bool:
 	for k: String in set:
-		if not k.begins_with("sky."):
+		if not (k.begins_with("sky.") or k.begins_with("finish.")):
 			return false
 	return not set.is_empty()
 
