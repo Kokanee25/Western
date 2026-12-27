@@ -774,3 +774,54 @@ on 26 Dec (own count 3,497), as a workspace does.
 **Still not done:** the loads handed down as one packed list a building (12.6 MB); the light reading rows (11.5 MB;
 #2262 with Sean); the furniture's batch meshes on a worker (33.6 MB; `src/props/prop_batch.gd` is the prop
 lab's); kit members as rows.
+
+## Part 2, fourteenth piece (#2209): the handed-down loads as one packed list a building
+
+Sean hadn't answered #2262 (the light), so this is what the thirteenth piece's measuring pointed at.
+
+**What was kept:** a dictionary by id with an allocation of its own for every support's loads: 6.27 MB in the
+hotel for 3.83 of loads. **Now** one packed list a building (`StructuralAnalysis._packed`, a support's loads behind
+their length) and an int a member for where they begin (`_at`): **3.76 MB in the hotel**.
+
+**The shape is simpler than the thirteenth piece thought.**
+
+- **From the top there's no packing step:** the analysis goes top-down, so when a member is worked out everything
+  over it has been, and its list is final. It's packed there and then, on whatever thread is working, and only the
+  lists still being handed to are on their own. The hotel from the top is as quick as main (1.26 to 1.32 s of
+  `_advance` over four; main 1.15 to 2.13, the machine's spread).
+- **An update takes out what it will change:** `begin_update`, on the main thread, already has every member it will
+  work out and its number, so it lifts their lists out of the packed one into the table by id (`_unpack`), and the
+  worker finds them as it always did. The records needn't carry their supports' rows (21c3426d's `support_rows`).
+  A support handed to that the update doesn't work out (under a trestle's `stop`) is taken out as it's met
+  (`_handed`), by its id alone.
+- **Packed again** (`_repack`) once a quarter of the list is dead: 10 ms in the hotel, so only on the worker, at the
+  end of the analysis that's there anyway. A settle done whole on its frame never packs; its few lists wait.
+
+**Held to main** (`tools/loads_sum.gd`, a process a building, all fifteen specs, from the top and after each break
+at rest; this time with a hash of every support's handed-down loads as well, and a `_repack` forced between
+breaks): **165 of 165 lines the same as main's, to the last digit and the hash.**
+
+**The town** (three runs each, this workspace, main 18b7499b; the memory readings two games at a time):
+
+| | Main | Now |
+|---|---|---|
+| Planned town (16 stand-ins), Godot's own count, MB | 3,500.5, 3,500.1, 3,500.2 | **3,489.7, 3,489.8, 3,489.5** |
+| Planned town, warmed peak, MB | 4,078, 4,080, 4,083 | 4,072, 4,078, 4,067 |
+| Today's valley, no TownMemory, own count | 3,226, 3,225, 3,225 | 3,221, 3,221, 3,219 |
+| Today's valley, no TownMemory, warmed peak | 3,822, 3,803, 3,802 | 3,823, 3,801, 3,800 |
+| Today's valley, warmed peak | | 3,686, 3,688, 3,686 |
+| after the run in | | 3,694, 3,705, 3,704 |
+
+**About 10.6 MB of Godot's own count in the planned town** (12.6 was the sum of the containers alone). The process's
+peak is about 8 MB lower on the average, inside its own spread. `town_peak_held_mb` 4,120 -> 4,110 (the highest run
+and 32 MB); `kb_per_member_held` and `kb_per_resting_member_held` stay (the hotel reads
+11.6 whole and 6.6 at rest, as before: its test runs no analysis). The run into town: making members 0.66 to
+0.80 ms a tick at worst, none over 1 ms, no building made whole.
+
+**Checked in play as well:** a throwaway copy kept main's table beside the packed list, every change made to both,
+and compared them at every read: the valley's save test (a blast, a cut, a hole and a break in the general store,
+then the load) 129,137 reads, none different, and every building's lists the same before and after; the loads,
+settle and trestle tests, none different, 31 updates over an unfinished run among them.
+
+**Still not done:** the light reading rows (11.5 MB; #2262 with Sean); the furniture's batch meshes on a worker
+(33.6 MB; `src/props/prop_batch.gd` is the prop lab's); kit members as rows.
