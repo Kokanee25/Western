@@ -17,6 +17,13 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_back, skip_vertex_transf
 // radiance round the horizon (RealSky sends it).
 
 uniform vec3 haze_color = vec3(0.6, 0.7, 0.8);
+// (#2163) the sky's radiance low on the sun's side, and the sun's bearing on the ground: the land that way is seen
+// through the sun's glow in the dust, the rest through `haze_color` (the horizon's away from the sun).
+uniform vec3 haze_sun = vec3(0.6, 0.7, 0.8);
+uniform vec2 sun_bearing = vec2(1.0, 0.0);
+// How evenly the air takes the horizon's colour whatever the bearing: 0 by day (the short waves first), 1 with the
+// sun on the horizon or under it.
+uniform float haze_even = 0.0;
 uniform vec3 light_dir = vec3(0.0, 1.0, 0.0);
 // (linear, the energy in it, as a lit surface of albedo 1 facing it would show)
 uniform vec3 light_color = vec3(1.6);
@@ -94,6 +101,13 @@ void fragment() {
 	vec3 sky = mix(sky_side, sky_up, 0.5 + 0.5 * nrm.y);
 	sky = mix(vec3(dot(sky, vec3(0.2126, 0.7152, 0.0722))), sky, 0.5);
 	vec3 lit = light_color * max(dot(nrm, light_dir), 0.0) + sky * 0.9;
-	ALBEDO = c * lit * tr + haze_color * (1.0 - tr);
+	// What the air scatters in. By day and away from the sun it is the air's own (the short waves first: far hills
+	// go blue). Toward the sun it is the dust's forward glow, which takes every colour alike: the sun's colour, not
+	// teal. And with the sun low its light reaches the air between here and the hills by a long path that has lost
+	// its blue, so the air scatters in the horizon's colour evenly: grey-blue hills, not turquoise ones.
+	vec3 wd = (INV_VIEW_MATRIX * vec4(VERTEX, 0.0)).xyz;
+	float toward = pow(max(dot(normalize(wd.xz + vec2(1e-6)), sun_bearing), 0.0), 4.0);
+	vec3 in_air = 1.0 - tr;
+	ALBEDO = c * lit * tr + mix(haze_color, haze_sun, toward) * mix(in_air, vec3(dot(in_air, vec3(1.0 / 3.0))), max(toward, haze_even));
 	ALPHA = 1.0;
 }
