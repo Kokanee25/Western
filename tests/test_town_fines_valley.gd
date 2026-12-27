@@ -128,7 +128,10 @@ func _step_past_him() -> void:
 	player.global_position = to + dir * 1.4 + dir.cross(Vector3.UP) * 0.5
 	man.global_position = to + dir * 1.1
 	man.look_at(man.global_position - dir, Vector3.UP, true)
+	b.cur.brain.go_to(man.global_position, to)  # (he's there: nowhere left to walk)
 	b.cur.brain.senses.known.erase(player)
+	await physics_frames(60)
+	check(b.cur.get("phase", "") == "come" and not b.cur.brain.senses.sees(player), "his back's to you: %s" % [b.report()])
 	check(await _until(func() -> bool: return b.cur.get("phase", "") != "come", 20.0), "he finds you at his elbow: %s" % [b.report()])
 
 
