@@ -1,0 +1,80 @@
+extends RefCounted
+## Alternate visuals for the saloon walk. Each piece stays on its own damageable
+## member. All geometry is in the scan shader's frame (X along, Z out).
+const DECK := Basis(Vector3.BACK, Vector3.RIGHT, Vector3.UP)
+const STAIR := Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP)
+const POST := Basis(Vector3.UP, Vector3.RIGHT, Vector3.FORWARD)
+const TREAD := 0.045
+const LIP := 0.023
+
+
+static func _pine(age: float) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://src/render/scan_wood.gdshader")
+	MaterialLibrary.apply(mat, MaterialLibrary.entry("rough_pine_batten"), age, &"wall")
+	mat.set_shader_parameter(&"use_wear", 0.85)
+	mat.set_shader_parameter(&"edge_round", Vector2(0.003, 0.008))
+	mat.set_shader_parameter(&"joint_close", 0.0)
+	mat.set_shader_parameter(&"wall_top", 3.0)
+	return mat
+
+
+static func dress(members: Array[StructureMember], ground_at: Callable) -> void:
+	var pine := _pine(0.72)
+	pine.set_shader_parameter(&"grain_contrast", 0.9)
+	pine.set_shader_parameter(&"value_jitter", 0.21)
+	pine.set_shader_parameter(&"weathering", 0.86)
+	pine.set_shader_parameter(&"tint_old", Color("d8c6b2"))
+	pine.set_shader_parameter(&"contact", 0.8)
+	pine.set_shader_parameter(&"checks", 0.45)
+	pine.set_shader_parameter(&"end_rot", 0.6)
+	var rough := _pine(0.82)
+	for m in members:
+		var part := String(m.member_id).get_slice("/", 1)
+		var mi := m.drawn_node()
+		var s := m.size
+		var seed_value := float(posmod(hash(m.member_id), 100000)) / 100000.0
+		var ground := float(ground_at.call(m.position.x, m.position.z))
+		match part:
+			"plank":
+				mi.transform = Transform3D(DECK, Vector3.FORWARD * s.z * 0.5)
+				PropKit.shared_board(mi, s.z, s.x, s.y, seed_value, 0.36, Vector2(2, 0.68), ground, PropKit.LIB_ROLES.walk)
+				mi.material_override = pine
+			"step":
+				mi.transform = Transform3D(STAIR, Vector3.LEFT * s.x * 0.5)
+				mi.mesh = _step(s, seed_value, ground)
+				mi.material_override = pine
+			"fascia", "joist":
+				mi.transform = Transform3D(Basis.IDENTITY, Vector3.LEFT * s.x * 0.5)
+				var nails := Vector2(2, 0.55) if part == "fascia" else Vector2.ZERO
+				PropKit.shared_board(mi, s.x, s.y, s.z, seed_value, 0.08, nails, ground)
+				mi.material_override = rough
+			"post":
+				mi.transform = Transform3D(POST, Vector3.DOWN * s.y * 0.5)
+				PropKit.shared_board(mi, s.y, s.x, s.z, seed_value, 0.0, Vector2.ZERO, ground)
+				mi.material_override = rough
+
+
+## A 45 mm tread over a recessed riser. Merge the two boards in one frame
+## so the existing carver, batching, ramp and collision still see a single step.
+static func _step(s: Vector3, seed_value: float, ground: float) -> ArrayMesh:
+	var cap := PropKit.board_mesh(s.x, s.z, TREAD, seed_value, 0.0, Vector2(2, 0.62), ground, PropKit.LIB_ROLES.tread)
+	var base := PropKit.board_mesh(s.x, s.z - LIP, s.y - TREAD, fposmod(seed_value + 0.43, 1.0), 0.0, Vector2.ZERO, ground)
+	var a: Array = cap.get_meta(&"arrays")
+	var b: Array = base.get_meta(&"arrays")
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var offset := v.size()
+	for i in offset:
+		v[i].z += (s.y - TREAD) * 0.5
+	for p: Vector3 in b[Mesh.ARRAY_VERTEX]:
+		v.append(p - Vector3(0.0, LIP, TREAD) * 0.5)
+	a[Mesh.ARRAY_VERTEX] = v
+	for k in [Mesh.ARRAY_NORMAL, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2]:
+		a[k].append_array(b[k])
+	for i: int in b[Mesh.ARRAY_INDEX]:
+		a[Mesh.ARRAY_INDEX].append(i + offset)
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, cap.surface_get_format(0))
+	mesh.set_meta(&"arrays", a)
+	mesh.set_meta(&"board_frame", true)
+	return mesh

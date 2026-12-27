@@ -12,6 +12,7 @@ PLAN = Path(__file__).with_name("plan.json").resolve()
 MODES = {
     "control": ["--grade=remington_soft"],
     "verge": ["--grade=remington_soft", "--occidental-verge"],
+    "porch": ["--grade=remington_soft", "--occidental-verge", "--occidental-wood"],
     "daylight": ["--grade=daylight"],
     "both": ["--grade=daylight", "--occidental-verge"],
 }
@@ -54,7 +55,7 @@ oninput="this.previousElementSibling.style.setProperty('--split',this.value+'%')
     (out / "index.html").write_text("\n".join(page), encoding="utf-8")
 
 
-def ground_sheet(out, note=""):
+def ground_sheet(out, note="", porch=False):
     """Pack the captured pixels so the comparison can travel as a single file."""
     frames = {}
     for view in ("steps", "verge"):
@@ -68,7 +69,17 @@ def ground_sheet(out, note=""):
             raise ValueError(f"No visible change at {view}")
         frames[view] = pair
     page = Path(__file__).with_name("study.html").read_text(encoding="utf-8")
-    page = page.replace("{{frames}}", json.dumps(frames)).replace("{{note}}", html.escape(note))
+    labels = {
+        "before": "Original wood" if porch else "Original",
+        "after": "Weathered pine" if porch else "Ground trial",
+        "focus": ("Look at the tread edges, nail heads and darkening at the foot of the posts. "
+                  "Both views include the same roadside grass, stones and soil." if porch else
+                  "Look where the grass meets the soil and where boots would wear a path to the stairs."),
+        "note": note,
+    }
+    for key, value in labels.items():
+        page = page.replace("{{" + key + "}}", html.escape(value))
+    page = page.replace("{{frames}}", json.dumps(frames))
     (out / "index.html").write_text(page, encoding="utf-8")
 
 
@@ -95,13 +106,15 @@ def main():
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     out = ROOT / "build" / "occidental" / stamp
     if args.action == "ground":
-        if args.mode != "verge":
-            parser.error("The ground study compares control and verge under fixed light")
+        if args.mode not in ("verge", "porch"):
+            parser.error("Choose verge or porch for a fixed-light study")
+        porch = args.mode == "porch"
+        flags = ["--porch"] if porch else []
         run(base + ["--audio-driver", "Dummy", "--fixed-fps", "60", "-s",
-                    "res://tools/occidental/ground_study.gd", "--", "--real",
+                    "res://tools/occidental/ground_study.gd", "--", "--real", *flags,
                     f"--out={out.as_posix()}"])
         if not args.dry_run:
-            ground_sheet(out)
+            ground_sheet(out, porch=porch)
             print(out / "index.html")
         return
     names = [name for shot, hour, name in shots() if not args.quick or shot == "verge"]

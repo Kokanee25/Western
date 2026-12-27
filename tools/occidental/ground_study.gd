@@ -55,11 +55,9 @@ func _run() -> void:
 	var block: Vector2 = (centre - Vector2(terrain.x0, terrain.z0)) / land.chunk_size()
 	land._build_block(0, Vector2i(block.floor()), null)
 	load("res://src/world/valley_region.gd").set_to(centre, 0.5, "saloon steps")
-	var town = load("res://src/world/valley_town.gd").new()
-	vp.add_child(town)
-	print("Walk ready")
+	var porch := "--porch" in OS.get_cmdline_user_args()
 	var groups := []
-	for trial in [false, true]:
+	for trial in ([true] if porch else [false, true]):
 		var scatter = load("res://src/art/valley_scatter.gd").new()
 		scatter.occidental_verge = trial
 		var tuning = load("res://config/valley_scatter.tres").duplicate()
@@ -71,17 +69,22 @@ func _run() -> void:
 				scatter._make(Vector3i(s.index, 0, -1))
 		print("Trial ", trial, " ", scatter.placed)
 		groups.append(scatter)
-	for view in [
-		["verge", Vector3(10.25, 1.85, -5.8), Vector3(11.9, 0.25, -7.4), 55.0],
-		["steps", Vector3(7.4, 1.72, -4.6), Vector3(9.4, 0.04, -7.15), 48.0],
-	]:
-		cam.position = view[1]
-		cam.look_at(view[2], Vector3.UP)
-		cam.fov = view[3]
-		for i in 2:
-			art.material.set_shader_parameter(&"occidental_verge", i == 1)
+	# The second study holds the ground fixed and changes only the wood.
+	for i in 2:
+		art.material.set_shader_parameter(&"occidental_verge", porch or i == 1)
+		var town = load("res://src/world/valley_town.gd").new()
+		town.occidental_wood = porch and i == 1
+		vp.add_child(town)
+		if not porch:
 			groups[0].visible = i == 0
 			groups[1].visible = i == 1
+		for view in [
+			["verge", Vector3(10.25, 1.85, -5.8), Vector3(11.9, 0.25, -7.4), 55.0],
+			["steps", Vector3(7.4, 1.72, -4.6), Vector3(9.4, 0.04, -7.15), 48.0],
+		]:
+			cam.position = view[1]
+			cam.look_at(view[2], Vector3.UP)
+			cam.fov = view[3]
 			for j in 2:
 				vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 				await RenderingServer.frame_post_draw
@@ -92,4 +95,5 @@ func _run() -> void:
 				quit(1)
 				return
 			print("Saved ", path)
+		town.free()
 	quit()

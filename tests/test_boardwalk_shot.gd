@@ -18,7 +18,15 @@ func before_each() -> void:
 	add_child(world)
 	ballistics = Ballistics.new()
 	world.add_child(ballistics)
+	_build_walk(false)
+	broke.clear()
+	Events.member_broken.connect(_on_broken)
+	await physics_frames(2)
+
+
+func _build_walk(porch: bool) -> void:
 	walk = Boardwalk.new()
+	walk.occidental_wood = porch
 	walk.structure_id = &"shotwalk"
 	walk.length = 16.4
 	walk.walk_depth = 2.4
@@ -31,9 +39,6 @@ func before_each() -> void:
 	# The ground under it rises 0.25 m along it and 0.1 m toward the building (the side walk's).
 	walk.ground_at = func(x: float, z: float) -> float: return x * 0.015 - (z + 2.4) * 0.04
 	world.add_child(walk)
-	broke.clear()
-	Events.member_broken.connect(_on_broken)
-	await physics_frames(2)
 
 
 func after_each() -> void:
@@ -99,3 +104,49 @@ func test_a_ball_through_an_awning_post_and_a_plank_leaves_the_walk_up() -> void
 	check(apost.holes.size() >= 1 and not apost.broken, "the awning post holed, standing")
 	check(plank.holes.size() >= 1, "the plank holed")
 	check(broke.size() <= 1, "at most the plank itself gave (%d: %s)" % [broke.size(), broke.slice(0, 6)])
+
+
+func test_occidental_wood_keeps_the_ramp_supports_and_damage() -> void:
+	var before := {}
+	for m in walk.get_members():
+		before[m.member_id] = [m.size, m.transform, m.rests_on()]
+	var ramp := walk.get_node("StepRamp") as StaticBody3D
+	var slope := ramp.transform
+	var box := (ramp.get_child(0) as CollisionShape3D).shape as BoxShape3D
+	check(not _first("plank/020").drawn_mesh().has_meta(&"board_frame"), "plain walk by default")
+	walk.free()
+	_build_walk(true)
+	await physics_frames(2)
+	ramp = walk.get_node("StepRamp") as StaticBody3D
+	check_eq(ramp.transform, slope, "same walking slope")
+	check_eq(((ramp.get_child(0) as CollisionShape3D).shape as BoxShape3D).size, box.size, "same ramp")
+	check_eq(walk.member_count(), before.size(), "no extra damageable bodies")
+	for m in walk.get_members():
+		check_eq([m.size, m.transform, m.rests_on()], before[m.member_id], String(m.member_id))
+	var step := _first("step/0_1")
+	var drawn := step.drawn_transform() * step.drawn_mesh().get_aabb()
+	check(drawn.size.is_equal_approx(step.size) and drawn.get_center().is_zero_approx(), "tread inside step box")
+	var plank := _first("plank/020")
+	for m: StructureMember in [plank, step, _first("fascia"), _first("post/0_3")]:
+		check(m.drawn_mesh().has_meta(&"board_frame"), "scanned boards on " + String(m.member_id))
+	var shot := _fire_at(plank, Vector3(1.0, 2.5, -4.0))
+	await wait_until(func() -> bool: return not shot.alive, 60)
+	await physics_frames(60)
+	check(plank.holes.size() >= 1, "the dressed plank takes the hit")
+	check(broke.size() <= 1, "the rest of the walk stays up")
+
+
+func test_only_the_saloon_gets_the_porch_finish() -> void:
+	# Resolve the real lots outside the tree so the rest of town needn't build.
+	var town := ValleyTown.new()
+	town.layout = ValleyLayout.main()
+	town.terrain = ValleyTerrain.main()
+	town.occidental_wood = true
+	town._find_walks()
+	town._build_walks()
+	var changed: Array[String] = []
+	for lot in town.walks:
+		if lot.node.occidental_wood:
+			changed.append(lot.id)
+	check_eq(changed, ["saloon"], "only the saloon receives the wood treatment")
+	town.free()
