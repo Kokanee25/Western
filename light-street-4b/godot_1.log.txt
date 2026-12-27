@@ -1,0 +1,101 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.3.277 - Forward+ - Using Device #0: NVIDIA - NVIDIA RTX A4000
+
+ValleyRegion: saloon (14, -21), 30 m: only what's within it is built
+ValleyRegion: the railway left out (29441 points asked)
+ValleyFolk: 30 men in the region, 9 left out (smith, runner, dying_sheriff, wife, preacher, baron, foreman, editor, cowboy)
+[real look] on
+[real sky] on
+RESULT 71s loaded saloon: 7025 members, NVIDIA RTX A4000, { "video_mb": 2630, "texture_mb": 2167, "static_mb": 1286 }
+RESULT 76s fills 19.3h: [{ "probe": "InteriorAmbient", "now": 0.0485, "night": 0.0402, "day": 0.0851, "lamp_flux": 564.0, "window_flux": 277.6, "rho": 0.212, "area": 1210.1, "enclosure": 0.913 }]; openings lit: ["window front 1.71", "window front 1.60", "window front 1.48", "window front 0.91", "window right 1.32", "window right 1.32", "window right 1.32", "door right 0.70", "window right 0.91", "window right 0.91", "window right 0.91", "window right 0.91", "window right 0.91", "window left 0.75", "window left 1.06", "window left 1.06", "window left 0.83", "window back 0.86", "window back 0.83", "window back 0.83", "window back 0.83", "window back 0.83", "door front 1.63"]
+saved street_east_19.3h (mean 0.1024)
+RESULT 79s street_east_19.3h { "p5": 5.7, "p50": 14.2, "dark": 0.154, "clipped": 0.0, "pool_over_median": 31.4 }
+saved street_east_19.3h_before (mean 0.0394)
+saved street_west_19.3h (mean 0.1383)
+RESULT 86s street_west_19.3h { "p5": 6.5, "p50": 31.1, "dark": 0.099, "clipped": 0.0, "pool_over_median": 8.4 }
+saved street_west_19.3h_before (mean 0.0534)
+RESULT 95s fills 19.6h: [{ "probe": "InteriorAmbient", "now": 0.0402, "night": 0.0402, "day": 0.0872, "lamp_flux": 564.0, "window_flux": 277.6, "rho": 0.212, "area": 1210.1, "enclosure": 0.913 }]; openings lit: ["window front 1.68", "window front 1.57", "window front 1.46", "window front 0.90", "window right 1.30", "window right 1.30", "window right 1.30", "door right 0.68", "window right 0.90", "window right 0.90", "window right 0.90", "window right 0.90", "window right 0.90", "window left 0.73", "window left 1.04", "window left 1.04", "window left 0.82", "window back 0.85", "window back 0.82", "window back 0.82", "window back 0.82", "window back 0.82", "door front 1.60"]
+saved street_east_19.6h (mean 0.0613)
+RESULT 97s street_east_19.6h { "p5": 5.0, "p50": 12.3, "dark": 0.215, "clipped": 0.0, "pool_over_median": 22.6 }
+saved street_east_19.6h_before (mean 0.0029)
+saved street_west_19.6h (mean 0.0998)
+RESULT 105s street_west_19.6h { "p5": 5.7, "p50": 25.5, "dark": 0.156, "clipped": 0.0, "pool_over_median": 10.9 }
+saved street_west_19.6h_before (mean 0.0048)
+RESULT 114s fills 19.9h: [{ "probe": "InteriorAmbient", "now": 0.0402, "night": 0.0402, "day": 0.0872, "lamp_flux": 564.0, "window_flux": 277.6, "rho": 0.212, "area": 1210.1, "enclosure": 0.913 }]; openings lit: ["window front 1.68", "window front 1.57", "window front 1.46", "window front 0.90", "window right 1.30", "window right 1.30", "window right 1.30", "door right 0.68", "window right 0.90", "window right 0.90", "window right 0.90", "window right 0.90", "window right 0.90", "window left 0.73", "window left 1.04", "window left 1.04", "window left 0.82", "window back 0.85", "window back 0.82", "window back 0.82", "window back 0.82", "window back 0.82", "door front 1.60"]
+saved street_east_19.9h (mean 0.0201)
+RESULT 117s street_east_19.9h { "p5": 4.2, "p50": 9.8, "dark": 0.332, "clipped": 0.0, "pool_over_median": 9.0 }
+saved street_east_19.9h_before (mean 0.0027)
+saved street_west_19.9h (mean 0.0520)
+RESULT 126s street_west_19.9h { "p5": 4.9, "p50": 19.3, "dark": 0.25, "clipped": 0.0, "pool_over_median": 12.0 }
+saved street_west_19.9h_before (mean 0.0028)
+RESULT 136s fills 20.2h: [{ "probe": "InteriorAmbient", "now": 0.0402, "night": 0.0402, "day": 0.0872, "lamp_flux": 564.0, "window_flux": 277.6, "rho": 0.212, "area": 1210.1, "enclosure": 0.913 }]; openings lit: ["window front 1.68", "window front 1.57", "window front 1.46", "window front 0.90", "window right 1.30", "window right 1.30", "window right 1.30", "door right 0.68", "window right 0.90", "window right 0.90", "window right 0.90", "window right 0.90", "window right 0.90", "window left 0.73", "window left 1.04", "window left 1.04", "window left 0.82", "window back 0.85", "window back 0.82", "window back 0.82", "window back 0.82", "window back 0.82", "door front 1.60"]
+saved street_east_20.2h (mean 0.0089)
+RESULT 138s street_east_20.2h { "p5": 3.3, "p50": 6.6, "dark": 0.722, "clipped": 0.0, "pool_over_median": 13.4 }
+saved street_east_20.2h_before (mean 0.0027)
+saved street_west_20.2h (mean 0.0259)
+RESULT 148s street_west_20.2h { "p5": 4.2, "p50": 11.2, "dark": 0.358, "clipped": 0.0, "pool_over_median": 11.3 }
+saved street_west_20.2h_before (mean 0.0027)
+RESULT 157s fills 23h: [{ "probe": "InteriorAmbient", "now": 0.0352, "night": 0.0352, "day": 0.0819, "lamp_flux": 497.2, "window_flux": 277.6, "rho": 0.211, "area": 1210.1, "enclosure": 0.913 }]; openings lit: ["window front 1.45", "window front 1.35", "window front 1.26", "window front 0.77", "window right 1.12", "window right 1.12", "window right 1.12", "door right 0.59", "window right 0.77", "window right 0.77", "window right 0.77", "window right 0.77", "window right 0.77", "window left 0.63", "window left 0.90", "window left 0.90", "window left 0.70", "window back 0.73", "window back 0.70", "window back 0.70", "window back 0.70", "window back 0.70", "door front 1.38"]
+saved street_east_23h (mean 0.0033)
+RESULT 160s street_east_23h { "p5": 3.0, "p50": 3.3, "dark": 0.973, "clipped": 0.0, "pool_over_median": 15.6 }
+saved street_east_23h_before (mean 0.0027)
+saved street_west_23h (mean 0.0026)
+RESULT 168s street_west_23h { "p5": 3.0, "p50": 3.3, "dark": 0.995, "clipped": 0.0, "pool_over_median": 2.9 }
+saved street_west_23h_before (mean 0.0026)
+RESULT 172s done
+WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
+Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
+     at: setup2 (main/main.cpp:3581)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1334:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5705:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2664:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+WARNING: PropKit: valley_saloon_dress_bed_6/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:144)
+         [2] rebuild (res://src/structures/structure.gd:399)
+         [3] rebuild (res://src/props/kit_prop.gd:535)
+         [4] _ready (res://src/structures/structure.gd:310)
+         [5] _ready (res://src/props/kit_prop.gd:85)
+         [6] place (res://src/props/prop_dressing.gd:109)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:271)
+         [9] rebuild (res://src/structures/structure.gd:399)
+         [10] _ready (res://src/structures/structure.gd:310)
+         [11] _make_buildings (res://src/world/valley_world.gd:575)
+         [12] _ready (res://src/world/valley_world.gd:117)
+         [13] _run (res://tools/lighting_bakeoff/bakeoff.gd:191)
+WARNING: PropKit: valley_saloon_dress_bed_4/slats: a library wood draws boards, boards cut to an outline and boards run to a profile only (its "draw" left out)
+     at: push_warning (core/variant/variant_utility.cpp:1033)
+     GDScript backtrace (most recent call first):
+         [0] dress_member (res://src/props/prop_kit.gd:374)
+         [1] build (res://src/props/kit_prop.gd:144)
+         [2] rebuild (res://src/structures/structure.gd:399)
+         [3] rebuild (res://src/props/kit_prop.gd:535)
+         [4] _ready (res://src/structures/structure.gd:310)
+         [5] _ready (res://src/props/kit_prop.gd:85)
+         [6] place (res://src/props/prop_dressing.gd:109)
+         [7] _dressing (res://src/structures/building_furnishing.gd:412)
+         [8] build (res://src/structures/spec_building.gd:271)
+         [9] rebuild (res://src/structures/structure.gd:399)
+         [10] _ready (res://src/structures/structure.gd:310)
+         [11] _make_buildings (res://src/world/valley_world.gd:575)
+         [12] _ready (res://src/world/valley_world.gd:117)
+         [13] _run (res://tools/lighting_bakeoff/bakeoff.gd:191)
+WARNING: 7 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:8900)
+WARNING: 205 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 8 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

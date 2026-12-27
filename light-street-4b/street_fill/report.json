@@ -1,0 +1,178 @@
+{
+ "base": {
+  "static_mb": 1252,
+  "texture_mb": 2167,
+  "video_mb": 2630
+ },
+ "fills_19.3h": [
+  {
+   "area": 1210.1,
+   "day": 0.0851,
+   "enclosure": 0.913,
+   "lamp_flux": 564.0,
+   "night": 0.0402,
+   "now": 0.0485,
+   "probe": "InteriorAmbient",
+   "rho": 0.212,
+   "window_flux": 277.6
+  }
+ ],
+ "fills_19.6h": [
+  {
+   "area": 1210.1,
+   "day": 0.0872,
+   "enclosure": 0.913,
+   "lamp_flux": 564.0,
+   "night": 0.0402,
+   "now": 0.0402,
+   "probe": "InteriorAmbient",
+   "rho": 0.212,
+   "window_flux": 277.6
+  }
+ ],
+ "fills_19.9h": [
+  {
+   "area": 1210.1,
+   "day": 0.0872,
+   "enclosure": 0.913,
+   "lamp_flux": 564.0,
+   "night": 0.0402,
+   "now": 0.0402,
+   "probe": "InteriorAmbient",
+   "rho": 0.212,
+   "window_flux": 277.6
+  }
+ ],
+ "gpu": "NVIDIA RTX A4000",
+ "hour": 19.3,
+ "lot": "saloon",
+ "members": 7025,
+ "shots": {
+  "street_east_19.3h": {
+   "clipped": 0.0,
+   "dark": 0.155,
+   "p5": 5.7,
+   "p50": 14.2,
+   "pool_over_median": 31.4
+  },
+  "street_east_19.3h_fill20": {
+   "clipped": 0.0,
+   "dark": 0.062,
+   "p5": 7.6,
+   "p50": 19.1,
+   "pool_over_median": 18.4
+  },
+  "street_east_19.3h_fill6": {
+   "clipped": 0.0,
+   "dark": 0.338,
+   "p5": 4.4,
+   "p50": 10.3,
+   "pool_over_median": 53.4
+  },
+  "street_east_19.6h": {
+   "clipped": 0.0,
+   "dark": 0.216,
+   "p5": 5.0,
+   "p50": 12.2,
+   "pool_over_median": 22.8
+  },
+  "street_east_19.6h_fill20": {
+   "clipped": 0.0,
+   "dark": 0.088,
+   "p5": 7.0,
+   "p50": 17.0,
+   "pool_over_median": 12.8
+  },
+  "street_east_19.6h_fill6": {
+   "clipped": 0.0,
+   "dark": 0.485,
+   "p5": 3.5,
+   "p50": 8.4,
+   "pool_over_median": 41.0
+  },
+  "street_east_19.9h": {
+   "clipped": 0.0,
+   "dark": 0.332,
+   "p5": 4.2,
+   "p50": 9.8,
+   "pool_over_median": 8.9
+  },
+  "street_east_19.9h_fill20": {
+   "clipped": 0.0,
+   "dark": 0.146,
+   "p5": 5.7,
+   "p50": 13.3,
+   "pool_over_median": 10.3
+  },
+  "street_east_19.9h_fill6": {
+   "clipped": 0.0,
+   "dark": 0.542,
+   "p5": 3.3,
+   "p50": 6.6,
+   "pool_over_median": 11.0
+  },
+  "street_west_19.3h": {
+   "clipped": 0.0,
+   "dark": 0.099,
+   "p5": 6.5,
+   "p50": 31.1,
+   "pool_over_median": 8.4
+  },
+  "street_west_19.3h_fill20": {
+   "clipped": 0.0,
+   "dark": 0.038,
+   "p5": 8.5,
+   "p50": 37.7,
+   "pool_over_median": 5.6
+  },
+  "street_west_19.3h_fill6": {
+   "clipped": 0.0,
+   "dark": 0.259,
+   "p5": 4.8,
+   "p50": 23.1,
+   "pool_over_median": 15.1
+  },
+  "street_west_19.6h": {
+   "clipped": 0.0,
+   "dark": 0.156,
+   "p5": 5.7,
+   "p50": 25.6,
+   "pool_over_median": 11.0
+  },
+  "street_west_19.6h_fill20": {
+   "clipped": 0.0,
+   "dark": 0.058,
+   "p5": 7.7,
+   "p50": 32.1,
+   "pool_over_median": 6.9
+  },
+  "street_west_19.6h_fill6": {
+   "clipped": 0.0,
+   "dark": 0.384,
+   "p5": 3.9,
+   "p50": 17.3,
+   "pool_over_median": 23.1
+  },
+  "street_west_19.9h": {
+   "clipped": 0.0,
+   "dark": 0.25,
+   "p5": 4.9,
+   "p50": 19.3,
+   "pool_over_median": 12.0
+  },
+  "street_west_19.9h_fill20": {
+   "clipped": 0.0,
+   "dark": 0.083,
+   "p5": 6.7,
+   "p50": 22.2,
+   "pool_over_median": 9.1
+  },
+  "street_west_19.9h_fill6": {
+   "clipped": 0.0,
+   "dark": 0.426,
+   "p5": 3.4,
+   "p50": 13.4,
+   "pool_over_median": 22.6
+  }
+ }
+}

@@ -1,0 +1,62 @@
+pod: 0s packages
+pod: 10s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4000, 550.144.03, 16376 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-eglcore.so.550.144.03
+libnvidia-encode.so.1
+libnvidia-fbc.so.1
+libnvidia-glcore.so.550.144.03
+libnvidia-glsi.so.550.144.03
+libnvidia-glvkspirv.so.550.144.03
+libnvidia-gpucomp.so.550.144.03
+libnvidia-ml.so.1
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.550.144.03
+libnvidia-pkcs11.so.550.144.03
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.550.144.03
+libnvidia-tls.so.550.144.03
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4206869 (1.3.277)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 550.144.03
+	apiVersion         = 4206869 (1.3.277)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 550.144.03
+## cpu
+112
+model name	: AMD EPYC 7453 28-Core Processor
+pod: 10s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 12s screen :42 up
+pod: 12s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 20s the request
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/lighting_bakeoff/plans/street.json --hours=4.4,5.1,12,18.5 --variants=tools/lighting_bakeoff/variants/street_before.json --out=/job/out/street_dawn --size=1280x720 --warm=60  (199.9 s)
+RESULT 129s loaded saloon: 7025 members, NVIDIA RTX A4000, { "video_mb": 2523, "texture_mb": 2095, "static_mb": 1230 }
+RESULT 133s fills 4.4h: [{ "probe": "InteriorAmbient", "now": 0.006, "night": 0.006, "day": 0.0815, "lamp_flux": 0.0, "window_flux": 277.6, "rho": 0.318, "area": 1210.1, "enclosure": 0.913 }]; openings lit: ["window front 0.70", "window front 0.65", "window front 0.60", "window front 0.37", "window right 0.54", "window right 0.54", "window right 0.54", "door right 0.28", "window right 0.37", "window right 0.37", "window right 0.37", "window right 0.37", "window right 0.37", "w
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/lighting_bakeoff/plans/street.json --hours=19.0,19.3,19.6,19.9,20.2,23 --variants=tools/lighting_bakeoff/variants/street_before.json --out=/job/out/street_dusk --size=1280x720 --warm=60  (174.8 s)
+RESULT 71s loaded saloon: 7025 members, NVIDIA RTX A4000, { "video_mb": 2630, "texture_mb": 2167, "static_mb": 1286 }
+RESULT 76s fills 19.3h: [{ "probe": "InteriorAmbient", "now": 0.0485, "night": 0.0402, "day": 0.0851, "lamp_flux": 564.0, "window_flux": 277.6, "rho": 0.212, "area": 1210.1, "enclosure": 0.913 }]; openings lit: ["window front 1.71", "window front 1.60", "window front 1.48", "window front 0.91", "window right 1.32", "window right 1.32", "window right 1.32", "door right 0.70", "window right 0.91", "window right 0.91", "window right 0.91", "window right 0.91", "window right 0.91",
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/lighting_bakeoff/plans/street.json --hours=19.3,19.6,19.9 --variants=tools/lighting_bakeoff/variants/street_fill.json --out=/job/out/street_fill --size=1280x720 --warm=60  (172.7 s)
+RESULT 75s loaded saloon: 7025 members, NVIDIA RTX A4000, { "video_mb": 2630, "texture_mb": 2167, "static_mb": 1252 }
+RESULT 81s fills 19.3h: [{ "probe": "InteriorAmbient", "now": 0.0485, "night": 0.0402, "day": 0.0851, "lamp_flux": 564.0, "window_flux": 277.6, "rho": 0.212, "area": 1210.1, "enclosure": 0.913 }]; openings lit: ["window front 1.71", "window front 1.60", "window front 1.48", "window front 0.91", "window right 1.32", "window right 1.32", "window right 1.32", "door right 0.70", "window right 0.91", "window right 0.91", "window right 0.91", "window right 0.91", "window right 0.91",
+pod: 568s done (0)
