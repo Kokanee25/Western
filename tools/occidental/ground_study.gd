@@ -15,6 +15,7 @@ func _run() -> void:
 	var stage := Node3D.new()
 	root.add_child(stage)
 	var vp := SubViewport.new()
+	var lighting := "--lighting" in OS.get_cmdline_user_args()
 	vp.size = Vector2i(1920, 1080)
 	vp.msaa_3d = Viewport.MSAA_2X
 	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -55,7 +56,7 @@ func _run() -> void:
 	var block: Vector2 = (centre - Vector2(terrain.x0, terrain.z0)) / land.chunk_size()
 	land._build_block(0, Vector2i(block.floor()), null)
 	load("res://src/world/valley_region.gd").set_to(centre, 0.5, "saloon steps")
-	var porch := "--porch" in OS.get_cmdline_user_args()
+	var porch := lighting or "--porch" in OS.get_cmdline_user_args()
 	var groups := []
 	for trial in ([true] if porch else [false, true]):
 		var scatter = load("res://src/art/valley_scatter.gd").new()
@@ -69,6 +70,22 @@ func _run() -> void:
 				scatter._make(Vector3i(s.index, 0, -1))
 		print("Trial ", trial, " ", scatter.placed)
 		groups.append(scatter)
+	if lighting:
+		var study = load("res://tools/occidental/saloon_study.gd")
+		var town = load("res://src/world/valley_town.gd").new()
+		town.occidental_wood = true
+		vp.add_child(town)
+		art.material.set_shader_parameter(&"occidental_verge", true)
+		for x in range(-1, 2):
+			for z in range(-1, 2):
+				if x or z:
+					land._build_block(0, Vector2i(block.floor()) + Vector2i(x, z), null)
+		if not study.build(vp, town):
+			push_error("Saloon could not be built")
+			quit(1)
+			return
+		quit(await study.shoot(vp, cam, sun, out))
+		return
 	# The second study holds the ground fixed and changes only the wood.
 	for i in 2:
 		art.material.set_shader_parameter(&"occidental_verge", porch or i == 1)

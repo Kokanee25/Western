@@ -96,6 +96,8 @@ var _hung := {}
 ## every `FIND_AGAIN` frames.
 var _we: WorldEnvironment
 var _clock: DayCycle
+var _study_light := "--occidental-light" in OS.get_cmdline_user_args()
+var _street_share := 0.0
 var _found_at := -1000
 const FIND_AGAIN := 30
 ## The hung lamps are looked for in their group when an OilLamp comes into the tree (its light is
@@ -221,6 +223,13 @@ func _ease_exposure(delta: float) -> void:
 	_adapted = move_toward(_adapted, 1.0 if _indoors else 0.0, delta / ease)
 	var day := _clock.get_daylight() if _clock else 0.0
 	var base := float(dials.exposure)
+	if _study_light:
+		var eye := _camera()
+		_street_share = 0.0
+		if eye and _clock and _clock.get_parent().is_in_group(&"valley_world"):
+			var study = preload("res://src/art/occidental_light.gd")
+			_street_share = study.share(eye.global_position, _clock.get_sun_direction().y)
+			base *= study.exposure(_street_share)
 	var want := lerpf(base, indoor_eye(base, float(dials.exposure_indoor), _clock), _adapted * clampf(day, 0.0, 1.0))
 	if not is_equal_approx(_attributes.exposure_multiplier, want):
 		_attributes.exposure_multiplier = want
@@ -442,6 +451,8 @@ func _ease_ssao() -> void:
 	if env == null or not env.ssao_enabled:
 		return
 	var out := float(_dial_values.get("env.ssao_light_affect", 0.0))
+	if _study_light:
+		out = lerpf(out, 0.2, _street_share)
 	var want := lerpf(out, float(dials.ssao_light_indoor), _adapted)
 	if not is_equal_approx(env.ssao_light_affect, want):
 		env.ssao_light_affect = want

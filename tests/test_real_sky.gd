@@ -317,3 +317,25 @@ func test_far_land_is_coloured_below_the_snow() -> void:
 	print("far land low colour %s over %d, white %d" % [low, n, white])
 	check(low.r < 0.7 and white < n / 20, "below the snow line it's desert and timber (mean %s, %d of %d white)" % [low, white, n])
 	fl.free()
+
+
+func test_occidental_light_fades_outside_and_after_daylight() -> void:
+	var study := preload("res://src/art/occidental_light.gd")
+	var here := Vector3(8.9, 1.7, -6.0)
+	check_eq(study.share(here, 0.65), 1.0, "full strength at the stairs")
+	check_eq(study.share(here, -0.1), 0.0, "off at night")
+	check_eq(study.share(Vector3(13, 1.7, -17), 0.65), 0.0, "off in the bar")
+	check_eq(study.share(Vector3(100, 1.7, 0), 0.65), 0.0, "off down the street")
+	check_eq(study.exposure(0.0), 1.0, "no exposure offset outside")
+	var sun := DirectionalLight3D.new()
+	var env := Environment.new()
+	var light := study.new()
+	var before := [sun.shadow_blur, sun.light_angular_distance, env.ssao_intensity, env.ssil_intensity]
+	light.apply(env, sun, 1.0)
+	check(sun.light_angular_distance > 0.0, "sun has a size")
+	check(env.ssao_intensity > before[2], "more contact shade")
+	check(env.ssil_intensity > before[3], "more bounce")
+	light.apply(env, sun, 0.0)
+	check_eq([sun.shadow_blur, sun.light_angular_distance, env.ssao_intensity, env.ssil_intensity],
+			before, "the street restores its settings")
+	sun.free()

@@ -1,0 +1,59 @@
+extends RefCounted
+## Daylight at the saloon. RealSky supplies a fresh sun, fog and sky fill each
+## frame. Keep the other settings so leaving the street restores them exactly.
+const CENTRE := Vector2(12.0, -7.5)
+const FILTER := "rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality"
+const CONTACT := {"ssao_radius": 0.48, "ssao_intensity": 2.6,
+	"ssil_radius": 3.6, "ssil_intensity": 1.6}
+var _env: Environment
+var _sun: DirectionalLight3D
+var _original := {}
+var _rays := Vector2.ZERO
+
+
+static func share(at: Vector3, sun_height: float) -> float:
+	var street := 1.0 - smoothstep(14.0, 32.0, Vector2(at.x, at.z).distance_to(CENTRE))
+	var outside := smoothstep(-13.0, -9.5, at.z)
+	return street * outside * smoothstep(0.06, 0.34, sun_height)
+
+
+static func exposure(weight: float) -> float:
+	return lerpf(1.0, 1.08, weight)
+
+
+func apply(env: Environment, sun: DirectionalLight3D, weight: float) -> void:
+	if env != _env or sun != _sun or weight <= 0.0:
+		restore()
+	if weight <= 0.0:
+		return
+	if not _env:
+		_env = env
+		_sun = sun
+		_rays = Vector2(sun.light_angular_distance, sun.shadow_blur)
+		for key in CONTACT:
+			_original[key] = env.get(key)
+		RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM)
+	for key in CONTACT:
+		env.set(key, lerpf(_original[key], CONTACT[key], weight))
+	sun.light_angular_distance = lerpf(_rays.x, 0.85, weight)
+	sun.shadow_blur = lerpf(_rays.y, 1.4, weight)
+	sun.light_color *= Color.WHITE.lerp(Color(1.0, 0.95, 0.89), weight)
+	env.ambient_light_energy *= 1.0 + 0.1 * weight
+	env.fog_density += 0.0007 * weight
+	env.fog_light_color = env.fog_light_color.lerp(Color("e1c39d"), 0.65 * weight)
+
+
+func restore(restore_environment := true) -> void:
+	if not _env:
+		return
+	if restore_environment:
+		for key in _original:
+			_env.set(key, _original[key])
+	if is_instance_valid(_sun):
+		_sun.light_angular_distance = _rays.x
+		_sun.shadow_blur = _rays.y
+	RenderingServer.directional_soft_shadow_filter_set_quality(
+			int(ProjectSettings.get_setting(FILTER, 0)) as RenderingServer.ShadowQuality)
+	_env = null
+	_sun = null
+	_original.clear()

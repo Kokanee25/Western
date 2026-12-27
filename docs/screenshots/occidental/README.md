@@ -1,8 +1,36 @@
-# Salt Creek · The Occidental boardwalk
+# Salt Creek · The New Occidental
 
-[Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
+[Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
 
 Godot 4.7.2 captured these views under fixed sunlight with software Vulkan. Each pair uses the same camera. Select a picture to see it at full size. This small scene leaves out the surrounding town.
+
+## Round 3 · Saloon daylight
+
+The valley builder placed the New Occidental on its Salt Creek lot. Both shots keep the ground and wood from the first two rounds. The sun stays in the same position.
+
+### From the street
+
+**Before** · Fixed daylight
+
+![The saloon from the street under the original study light](light-corner-control.jpg)
+
+**After** · Softer sunlight, a warmer haze and a small lift in exposure
+
+![The same view of the saloon with the daylight trial](light-corner-trial.jpg)
+
+### At the steps
+
+**Before**
+
+![Original shade under the balcony and on the entry steps](light-entry-control.jpg)
+
+**After** · Look at the shadow edges on the boards and the shade at the foot of the stairs.
+
+![The same entrance with contact shading and indirect light](light-entry-trial.jpg)
+
+These exterior studies use the game’s sky shader and distant ridges. Furnishings, lamps and reflection probes are off. Some textures were limited to 512 pixels for the preview. Screen-space indirect light uses only what the camera sees.
+
+To compare in the full valley, run `python3 tools/occidental/lab.py play porch` and then `python3 tools/occidental/lab.py play light`. The valley already has a moving sun and indirect light, so the change can look different in play.
 
 ## Round 1 · Ground
 

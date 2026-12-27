@@ -1,8 +1,8 @@
 # Occidental lab
 
-[View both rounds of Godot screenshots](../../docs/screenshots/occidental/README.md)
+[View the Godot screenshots](../../docs/screenshots/occidental/README.md)
 
-This branch starts from Western main at `18877bb`. It uses the game's valley, player, saloon, day cycle, terrain and scanned materials. The default launch stays on the existing look. The trial is confined to the north boardwalk between the crossroads and saloon yard.
+This branch starts from Western main at `18877bb`. It uses the game's valley, player, saloon, day cycle, terrain and scanned materials. The default launch stays on the existing look. The ground and wood trials cover the north boardwalk. The lighting trial fades around the saloon.
 
 [Backyard](https://github.com/RezAIT00/backyard) is a reference for how daylight, shade and fine detail read at walking distance. Salt Creek stays in 1882. Check the ground at the foot of the steps, the transition onto the boards and the view through the doorway. The target is a street that looks used, with a clear path to the door.
 
@@ -14,11 +14,12 @@ Use the normal Godot 4.7.2 project setup, including the native library. On Linux
 python3 tools/occidental/lab.py play control
 python3 tools/occidental/lab.py play verge
 python3 tools/occidental/lab.py play porch
+python3 tools/occidental/lab.py play light
 python3 tools/occidental/lab.py play daylight
 python3 tools/occidental/lab.py play both
 ```
 
-The player starts at the crossroads. Walk east with the saloon on the left. Follow the boardwalk to the steps, go into the bar, then look back out. The control uses Remington Soft. The verge trial adds patches of coarser, less orange dirt, small stones and dry grass beside the walk. It uses the valley’s terrain heights and scanned meshes. The new stones and grass have their own tints and shadow-casting batches. They add no collision bodies. The porch trial adds the saloon wood pass to the verge. The daylight trial changes the grade alone. The `both` mode keeps its original meaning of daylight plus verge. Use `--godot PATH` if the executable isn't on PATH.
+The player starts at the crossroads. Walk east with the saloon on the left. Follow the boardwalk to the steps, go into the bar, then look back out. The control uses Remington Soft. The verge trial adds patches of coarser, less orange dirt, small stones and dry grass beside the walk. It uses the valley’s terrain heights and scanned meshes. The new stones and grass have their own tints and shadow-casting batches. They add no collision bodies. The porch trial adds the saloon wood pass to the verge. The light trial adds the lighting from Round 3 to the porch. The daylight trial changes the grade alone. The `both` mode keeps its original meaning of daylight plus verge. Use `--godot PATH` if the executable isn't on PATH.
 
 ## Inspect the ground
 
@@ -40,19 +41,32 @@ This pair holds the improved ground fixed and swaps only the saloon walk. Compar
 
 To try just the wood in the valley, launch Godot with `-- --real --world=valley --occidental-wood`. The flag is off by default. Try walking up the steps and shooting a plank, and check the shadows at low sun.
 
+## Round 3 · Saloon daylight
+
+```sh
+python3 tools/occidental/lab.py ground light
+python3 tools/occidental/lab.py play light
+python3 tools/occidental/lab.py compare light
+```
+
+The first command makes an offline slider. The scene uses the valley builder to place the saloon and its side walk on the real lot. Both cameras use the same ground, wood, sun direction and building. The control uses the earlier study’s fixed light. The trial adds soft sunlight, tighter contact shading, screen-space indirect light, a small exposure lift and warm haze. Screen-space bounce can only use what the camera sees. This exterior test uses a procedural sky and omits the surrounding town, indoor furnishings, lamps and reflection probes.
+
+In play, compare `play porch` with `play light`. Both use Remington Soft. The latter adds `--occidental-light` to the valley’s existing real sky, contact shadows, indirect light and exposure adaptation. Its influence fades between 14 and 32 metres from the walk, going inside the bar and at dusk. The valley comparison uses the porch as its control for the light trial. Check motion, shadow stability and frame time on the target machine.
+
 ## Compare in the valley
 
 ```sh
 python3 tools/occidental/lab.py compare verge --quick
 python3 tools/occidental/lab.py compare verge
 python3 tools/occidental/lab.py compare porch
+python3 tools/occidental/lab.py compare light
 python3 tools/occidental/lab.py compare daylight
 python3 tools/occidental/lab.py compare both
 ```
 
 Each run makes a fresh control and trial under `build/occidental/`. Open the printed index.html to slide between matched views. Quick captures one low-resolution view at noon. The valley porch comparison shows both ground and wood against the original game. The full run covers eight views across noon, low sun and night in the game's existing lighting rig. Its saloon region limits distant buildings. The views freeze people for photography. Check motion in play.
 
-Use the same GPU and resolution for both runs. The reports include clipped and dark pixel fractions, render CPU time and draw calls. Only a real playthrough on the target PC can confirm 60 fps, GPU cost, shadow stability, collision and destruction. A software render can check position and framing but may misrepresent the sky or lighting.
+Use the same GPU and resolution for both runs. The reports include clipped and dark pixel fractions, render CPU time and draw calls. Only a real playthrough on the target PC can confirm 60 fps, GPU cost, shadow stability, collision and destruction. Software renders help check position and framing. Compare the sky and lighting on the target GPU.
 
 ## Decide what graduates
 

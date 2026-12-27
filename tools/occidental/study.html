@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Salt Creek · The Occidental boardwalk</title>
+<title>Salt Creek · {{title}}</title>
 <style>
 * {box-sizing:border-box}
 body {margin:0;background:#1d211f;color:#f7eddb;font:16px/1.45 system-ui}
@@ -24,15 +24,15 @@ p {color:#c8cec4;max-width:75ch}
 </style>
 <main>
 <small>SALT CREEK &nbsp; / &nbsp; GODOT 4.7</small>
-<header><h1>The Occidental boardwalk</h1>
-<nav aria-label="Camera"><button aria-pressed="true" data-view="verge">Road edge</button><button aria-pressed="false" data-view="steps">Stairs</button></nav></header>
+<header><h1>{{title}}</h1>
+<nav aria-label="Camera">{{buttons}}</nav></header>
 <figure>
 <img alt="{{before}}"><img alt="{{after}}">
 <div></div><input type="range" min="0" max="100" value="42" aria-label="Original view percentage">
 </figure>
 <aside><b>{{before}}</b><span>Drag to compare</span><b>{{after}}</b></aside>
-<p>{{focus}} The camera and sunlight stay fixed.</p>
-<p>Isolated Godot study of the game’s terrain and boardwalk. The surrounding town, moving shadows and gameplay are outside this test. {{note}}</p>
+<p>{{focus}} The camera stays fixed.</p>
+<p>Isolated Godot study of the game’s {{subject}}. The surrounding town, moving shadows and gameplay are outside this test. {{note}}</p>
 </main>
 <script>
 const frames = {{frames}};
@@ -44,6 +44,6 @@ function show(view) {
 }
 buttons.forEach(b => b.onclick = () => show(b.dataset.view));
 document.querySelector('input').oninput = e => e.target.parentNode.style.setProperty('--cut',e.target.value+'%');
-show('verge');
+show('{{first}}');
 </script>
 </html>

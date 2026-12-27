@@ -13,6 +13,7 @@ MODES = {
     "control": ["--grade=remington_soft"],
     "verge": ["--grade=remington_soft", "--occidental-verge"],
     "porch": ["--grade=remington_soft", "--occidental-verge", "--occidental-wood"],
+    "light": ["--grade=remington_soft", "--occidental-verge", "--occidental-wood", "--occidental-light"],
     "daylight": ["--grade=daylight"],
     "both": ["--grade=daylight", "--occidental-verge"],
 }
@@ -55,10 +56,11 @@ oninput="this.previousElementSibling.style.setProperty('--split',this.value+'%')
     (out / "index.html").write_text("\n".join(page), encoding="utf-8")
 
 
-def ground_sheet(out, note="", porch=False):
+def ground_sheet(out, note="", porch=False, lighting=False):
     """Pack the captured pixels so the comparison can travel as a single file."""
     frames = {}
-    for view in ("steps", "verge"):
+    cameras = {"corner": "Street corner", "entry": "Entrance"} if lighting else {"verge": "Road edge", "steps": "Stairs"}
+    for view in cameras:
         pair = []
         for mode in ("control", "trial"):
             data = (out / f"{view}_{mode}.png").read_bytes()
@@ -70,6 +72,9 @@ def ground_sheet(out, note="", porch=False):
         frames[view] = pair
     page = Path(__file__).with_name("study.html").read_text(encoding="utf-8")
     labels = {
+        "title": "The New Occidental" if lighting else "The Occidental boardwalk",
+        "first": next(iter(cameras)),
+        "subject": "saloon, terrain and boardwalk" if lighting else "terrain and boardwalk",
         "before": "Original wood" if porch else "Original",
         "after": "Weathered pine" if porch else "Ground trial",
         "focus": ("Look at the tread edges, nail heads and darkening at the foot of the posts. "
@@ -77,6 +82,13 @@ def ground_sheet(out, note="", porch=False):
                   "Look where the grass meets the soil and where boots would wear a path to the stairs."),
         "note": note,
     }
+    if lighting:
+        labels.update(before="Control", after="Light trial",
+                      focus="Compare the shade under the balcony, the stair treads and the sunlit trim. "
+                            "Both versions use the same sun direction, wood and ground.")
+    buttons = [f'<button aria-pressed="{str(i == 0).lower()}" data-view="{key}">{name}</button>'
+               for i, (key, name) in enumerate(cameras.items())]
+    page = page.replace("{{buttons}}", "".join(buttons))
     for key, value in labels.items():
         page = page.replace("{{" + key + "}}", html.escape(value))
     page = page.replace("{{frames}}", json.dumps(frames))
@@ -106,25 +118,28 @@ def main():
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     out = ROOT / "build" / "occidental" / stamp
     if args.action == "ground":
-        if args.mode not in ("verge", "porch"):
-            parser.error("Choose verge or porch for a fixed-light study")
+        if args.mode not in ("verge", "porch", "light"):
+            parser.error("Choose verge, porch or light for a fixed-camera study")
         porch = args.mode == "porch"
-        flags = ["--porch"] if porch else []
+        lighting = args.mode == "light"
+        flags = ["--lighting"] if lighting else (["--porch"] if porch else [])
         run(base + ["--audio-driver", "Dummy", "--fixed-fps", "60", "-s",
                     "res://tools/occidental/ground_study.gd", "--", "--real", *flags,
                     f"--out={out.as_posix()}"])
         if not args.dry_run:
-            ground_sheet(out, porch=porch)
+            ground_sheet(out, porch=porch, lighting=lighting)
             print(out / "index.html")
         return
     names = [name for shot, hour, name in shots() if not args.quick or shot == "verge"]
     flags = (["--shots=verge", "--size=800x450", "--warm=3"] if args.quick
              else ["--size=1280x720", "--cost"])
     for mode in ("control", args.mode):
+        # Hold the ground and wood fixed in the valley lighting pair too.
+        preset = "porch" if args.mode == "light" and mode == "control" else mode
         run(base + ["--audio-driver", "Dummy", "--fixed-fps", "60", "-s",
                     "res://tools/lighting_bakeoff/bakeoff.gd", "--", "--real",
                     "--day=1", f"--plan={PLAN.as_posix()}", f"--out={(out / mode).as_posix()}",
-                    *flags, *MODES[mode]])
+                    *flags, *MODES[preset]])
     if not args.dry_run:
         compare(out, args.mode, names)
         print(out / "index.html")
