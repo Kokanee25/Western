@@ -40,8 +40,8 @@ full is on #2200.
   rested past 60 m of you once quiet for 8 s, made again within 45 m, nearest cells first, 0.35 ms a
   tick of structures' 1.0. A building made far from the start has its first analysis in the load and
   rests there.
-- **A light's look** (`Structure.look`, used by art's room light): the member is made but kept out
-  of the tree, the row still resting; the same object goes in when the board is next made a node.
+- **A light's look** (`Structure.look`, used by art's room light): reads the board's row, none made
+  (since #2209's fifteenth piece; before it the member was made, kept out of the tree).
 - Off with `-- --no-town-memory` (the before, for measuring).
 
 Nothing a member does changed: the same code runs on the same `StructureMember` once it's made.
@@ -825,3 +825,56 @@ settle and trestle tests, none different, 31 updates over an unfinished run amon
 
 **Still not done:** the light reading rows (11.5 MB; #2262 with Sean); the furniture's batch meshes on a worker
 (33.6 MB; `src/props/prop_batch.gd` is the prop lab's); kit members as rows.
+
+## Part 2, fifteenth piece (#2209, #2262 A): the light reads resting boards from their rows
+
+Sean answered A (27 Dec). The code is art's `src/render/room_light.gd`.
+
+**What was kept:** when a lamp's or a window's ray landed on a resting board, `Structure.look` made the board, out of
+the tree, for the light to read its colour, wood and char, and kept it. **Now** `look` hands over the board's row,
+`RoomLight` reads the material and the wood there (`hit_albedo`), and it remembers what it met by structure and id
+(`_met`). No board is made for a look.
+
+**Held to main** (`tools/light_sum.gd`, new: every room's lamps, their rays' hits, bounces, openings, sun patches and
+fills written down in full, in the valley at 10:00 and 22:00, with the town as it loads, all of it at rest, and after
+a visit). One machine, main fcab06cf against this:
+
+| | Lines | Different |
+|---|---|---|
+| Main against itself | 3,659 | 0 |
+| As the game plays | 10,980 | **0** |
+| Nothing held, so the hotel and saloon B are read wholly off rows | 10,980 | **0** |
+
+`tests/test_room_light.gd` is unchanged and passes; `test_town_memory` has a new test (saloon B's and the undertaker's
+lamps read the same whole, at rest, and whole again, and no board is made).
+
+**What it gave** (this workspace, warmed; the memory readings two games at a time):
+
+| | Main | Now |
+|---|---|---|
+| Planned town (16 stand-ins), own count, MB | 3,491, 3,491, 3,490 | **3,488, 3,488, 3,488** |
+| Planned town, warmed peak, MB | 4,082, 4,074, 4,072 | 4,060, 4,067, 4,068 |
+| Today's valley, no TownMemory, own count | 3,223 | 3,222, 3,223, 3,222 |
+| Today's valley, no TownMemory, warmed peak | 3,795 | 3,804, 3,810, 3,804 |
+@TIMED@
+
+**3 MB, not the 11.5 #2262 promised.** `--floor` on both says why: "the boards a light has looked at" is **12.0 MB on
+main and 12.0 now**. Those aren't boards made for a look. They're boards the light met as nodes, before their building
+first rested, and holds a day; the ones made for a look are the 3 MB on top, and those are gone.
+
+**Why the 12 MB stays.** A ray's hit on a cell isn't its hit on the board's own body: the seventh digit differs. Let the
+held boards rest and the next cast is off a cell. Tried (this piece's first version, the same 10,980 lines): 1,085
+differ, most in the last digit, but 58 by more than one part in a thousand, where a ray falls the other side of an
+edge or a sun patch lands on a cell (below). That isn't equal, so it's Sean's to choose.
+
+**Found, on main as here, and left** (mending either changes the light): a window's sun patch that lands on a resting
+board takes the default colour, not the wood's (`_sun_patch` reads the ray's collider, which is the cell; the hotel's
+opening 32 has a gain of 0.56, 0.47 with the board whole), and so does a sun shaft (`sun_shafts.gd`,
+`RoomLight.drawn_albedo(hit.collider)`). `Structure.look` and `hit_albedo` would mend both. And a window's ray that
+goes on past a board still makes that board (`_floor_under`: 61 near the start, 221 with the whole town at rest).
+
+Guards: `town_peak_held_mb` 4,110 -> 4,100 (the highest run and 32 MB). `kb_per_member_held` and
+`kb_per_resting_member_held` stay: the hotel reads 11.6 whole and 6.6 at rest, as before (no light in its test).
+
+**Still not done:** the 12 MB of held boards with the sun patches' colour (Sean's to choose, above); the furniture's
+batch meshes on a worker (33.6 MB; `src/props/prop_batch.gd` is the prop lab's); kit members as rows.
