@@ -101,6 +101,7 @@ var hole_gain := 5.0
 var warm := 10  # frames drawn before a picture (the probes, the shadows, the voxels' light, TAA)
 var hour := -1.0
 var hero_hour := -1.0
+var hero_lamps := -1.0  # (--hero-lamps=F: the shuttered room's lamps at this much of their light; under 0 the lot's own)
 var day := 0  # the story's day the shots are taken on (--day; 0: the game's own)
 var variants := {}
 ## --plan: the building's lighting plan (its `lighting.plan`), and what of it to shoot.
@@ -155,6 +156,7 @@ func _initialize() -> void:
 			"--hole-gain": hole_gain = float(v)
 			"--hour": hour = float(v)
 			"--hero-hour": hero_hour = float(v)
+			"--hero-lamps": hero_lamps = float(v)
 			"--day": day = int(v)
 			"--variants":
 				variants = JSON.parse_string(FileAccess.get_file_as_string(v))
@@ -1274,14 +1276,16 @@ func _hero() -> void:
 		s.transform = Transform3D(Basis.looking_at(w.inward, Vector3.UP), (w.origin as Vector3) + (w.along as Vector3) * r.get_center().x + Vector3.UP * (r.get_center().y + (over - 0.125 - gap) * 0.5) + (w.inward as Vector3) * (b.STUD_D + 0.06))
 		_shutters.append(s)
 	# A shuttered room has its lamp lit, turned low (`hero_lamps`: the lamps in the room's box, this much of their light).
-	if float(spec.get("hero_lamps", 0.0)) > 0.0:
+	if hero_lamps < 0.0:
+		hero_lamps = float(spec.get("hero_lamps", 0.0))
+	if hero_lamps > 0.0:
 		var lo: Vector3 = spec.room[0]
 		var hi: Vector3 = spec.room[1]
 		var lit_now := 0
 		for lamp in b.find_children("*", "OilLamp", true, false):
 			var at: Vector3 = b.to_local(lamp.global_position)
 			if not lamp.broken and at.x > lo.x and at.x < hi.x and at.y > lo.y and at.y < hi.y and at.z > lo.z and at.z < hi.z:
-				lamp.energy *= float(spec.hero_lamps)
+				lamp.energy *= hero_lamps
 				lamp.set_lit(true)
 				lit_now += 1
 		say("hero lamps lit: %d" % lit_now)
