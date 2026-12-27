@@ -1,0 +1,38 @@
+# Occidental lab
+
+This branch starts from Western main at `18877bb`. It uses the game's valley, player, saloon, day cycle, terrain and scanned materials. The default launch stays on the existing look. The trial is confined to the north boardwalk between the crossroads and saloon yard.
+
+[Backyard](https://github.com/RezAIT00/backyard) is a reference for how daylight, shade and fine detail read at walking distance. Salt Creek stays in 1882. Check the ground at the foot of the steps, the transition onto the boards and the view through the doorway. The target is a street that looks used, with a clear path to the door.
+
+## Play
+
+Use the normal Godot 4.7.2 project setup, including the native library. On Linux, `bash tools/setup.sh` builds and imports the project with Rust installed. From the repository root, run one of the following.
+
+```sh
+python3 tools/occidental/lab.py play control
+python3 tools/occidental/lab.py play verge
+python3 tools/occidental/lab.py play daylight
+python3 tools/occidental/lab.py play both
+```
+
+The player starts at the crossroads. Walk east with the saloon on the left. Follow the boardwalk to the steps, go into the bar, then look back out. The control uses Remington Soft. The verge trial adds small stones and dry grass beside the walk using the same terrain heights, scanned meshes, distance fades and batches as the rest of the valley. The daylight trial changes the grade alone. Both combines them. Use `--godot PATH` if the executable isn't on PATH.
+
+## Compare
+
+```sh
+python3 tools/occidental/lab.py compare verge --quick
+python3 tools/occidental/lab.py compare verge
+python3 tools/occidental/lab.py compare daylight
+python3 tools/occidental/lab.py compare both
+```
+
+Each run makes a fresh control and trial under `build/occidental/`. Open the printed index.html to slide between matched views. Quick captures one low-resolution view at noon. The full run covers eight views across noon, low sun and night in the game's existing lighting rig. Its saloon region limits distant buildings. The views freeze people for photography. Check motion in play.
+
+Use the same GPU and resolution for both runs. The reports include clipped and dark pixel fractions, render CPU time and draw calls. Only a real playthrough on the target PC can confirm 60 fps, GPU cost, shadow stability, collision and destruction. A software render can check position and framing but may misrepresent the sky or lighting.
+
+## Decide what graduates
+
+1. Compare the verge alone. Reject floating stones, evenly spaced grass, visible popping or any obstruction at the stairs. Keep the wagon lane bare.
+2. Compare daylight alone. Look for grain on the bright trim and detail under the awning. At night the bar and moonlit street should retain their existing colours.
+3. Check the combined view in motion, including a shot through the wall and a broken lamp. Record performance against control. Keep changes independently reversible.
+4. Next test the porch close up, then window reflections and light through the door. Add a street tree only after finding a watered spot clear of traffic and testing its moving shadows. Move successful changes back separately after review.

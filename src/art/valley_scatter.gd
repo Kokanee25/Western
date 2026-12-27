@@ -24,6 +24,8 @@ var focus: Variant = null
 var placed := {}
 var cells_made := 0
 
+var occidental_verge := "--occidental-verge" in OS.get_cmdline_user_args()
+
 var _species: Array = []
 var _cells := {}  # Vector3i(species, cx, cz) -> Node3D
 var _noise := FastNoiseLite.new()
@@ -434,6 +436,14 @@ func _make(key: Vector3i) -> void:
 				elif art.kept_clear(cx, cz, float(d.clear)):
 					continue
 			_place(s, d, cx, cz, piece, size, turn, origin, xfs, points, shapes)
+	# Share the game's batches, slope, ground contact and distance fades. Leave
+	# the regular scatter RNG untouched so the control is the same street.
+	if occidental_verge:
+		var bounds := Rect2(key.y * cell, key.z * cell, cell, cell)
+		var extras := preload("res://src/art/occidental_verge.gd").samples(d.name, bounds)
+		for i in extras.size():
+			var p := extras[i]
+			_place(s, d, p.x, p.y, i % pieces, p.z, p.w, origin, xfs, points, shapes)
 	_finish(node, s, d, origin, pieces, xfs, points, shapes)
 
 

@@ -168,3 +168,28 @@ func test_the_scatter_frees_what_it_leaves() -> void:
 		if not cell.is_queued_for_deletion() and Vector2(cell.position.x, cell.position.z).distance_to(Vector2(480, 120)) < 300.0:
 			far += 1
 	check_eq(far, 0, "none left round the first place")
+
+
+func test_occidental_verge_only_adds_detail_beside_the_walk() -> void:
+	var control := _scatter()
+	control.occidental_verge = false
+	var trial := _scatter()
+	trial.occidental_verge = true
+	var added := {}
+	for s: ValleyScatter in [control, trial]:
+		for species: ValleyScatter.Species in s._species:
+			if species.d.name in ["pebbles", "grasstwo"]:
+				s._make(Vector3i(species.index, 0, -1))
+				s._make(Vector3i(species.index, -1, -1))
+	for cell: Node3D in trial.get_children():
+		var other := control.get_node(NodePath(cell.name))
+		var before: PackedVector3Array = other.get_meta(&"points")
+		var after: PackedVector3Array = cell.get_meta(&"points")
+		check_eq(after.slice(0, before.size()), before, "the original scatter stays put")
+		for p: Vector3 in after.slice(before.size()):
+			check(p.x > 5.16 and p.x < 20.34 and p.z > -7.65 and p.z < -6.2, "inside saloon verge")
+			check(absf(p.x - 8.9) > 1.4, "nothing in front of the steps")
+			var kind := String(cell.name).get_slice("_", 0)
+			added[kind] = added.get(kind, 0) + 1
+	check(added.get("pebbles", 0) >= 80 and added.get("grasstwo", 0) >= 20, "both scans placed")
+	print("  Occidental verge: ", added)

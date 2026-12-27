@@ -1,0 +1,92 @@
+"""Play or compare the Occidental block. No paid services or network calls."""
+import argparse
+import datetime
+import html
+import json
+from pathlib import Path
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[2]
+PLAN = Path(__file__).with_name("plan.json").resolve()
+MODES = {
+    "control": ["--grade=remington_soft"],
+    "verge": ["--grade=remington_soft", "--occidental-verge"],
+    "daylight": ["--grade=daylight"],
+    "both": ["--grade=daylight", "--occidental-verge"],
+}
+
+
+def shots():
+    rooms = json.loads(PLAN.read_text())["lighting"]["plan"]["rooms"]
+    for room, spec in rooms.items():
+        for shot in spec["shots"]:
+            for hour in shot["hours"]:
+                yield shot["name"], hour, f"{room}_{shot['name']}_{hour}h"
+
+
+def compare(out, trial, names):
+    reports = [json.loads((out / mode / "report.json").read_text())
+               for mode in ("control", trial)]
+    if any(r["lot"] != "saloon" or set(r["shots"]) != set(names) for r in reports):
+        raise ValueError("Capture plan and reports disagree")
+    page = ['''<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Occidental · Salt Creek</title><style>
+body{max-width:1200px;margin:auto;padding:4vw;background:#171915;color:#f7edda;font:16px system-ui}
+article{position:relative}img{display:block;width:100%}img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--split,50%))}
+input{width:100%;accent-color:#ecac5f}p{color:#dbcbb1}h2{margin-top:2.2em}
+</style><h1>Salt Creek · Occidental</h1>''',
+            f'<p>Control on the left · {trial} on the right · {html.escape(reports[0]["gpu"])}</p>']
+    for name in names:
+        page.append(f'<h2>{name.replace("_", " ")}</h2><article>')
+        for mode in ("control", trial):
+            image = Path(mode) / (name + ".png")
+            with (out / image).open("rb") as f:
+                if f.read(8) != b"\x89PNG\r\n\x1a\n":
+                    raise ValueError(f"Invalid capture {image}")
+            page.append(f'<img src="{image.as_posix()}" alt="{mode}">')
+        page.append('''</article><input type="range" aria-label="Control share" value="50"
+oninput="this.previousElementSibling.style.setProperty('--split',this.value+'%')">''')
+        for mode, report in zip(("control", trial), reports):
+            s = report["shots"][name]
+            cost = f" · render CPU {s['cpu_ms']} ms · {s['draws']} draws" if "cpu_ms" in s else ""
+            page.append(f"<p>{mode} · dark {s['dark']:.1%} · clipped {s['clipped']:.1%}{cost}</p>")
+    (out / "index.html").write_text("\n".join(page), encoding="utf-8")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=["play", "compare"])
+    parser.add_argument("mode", choices=MODES, default="verge", nargs="?")
+    parser.add_argument("--godot", default="godot")
+    parser.add_argument("--quick", action="store_true", help="Only the verge at noon, no timings")
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args()
+    base = [args.godot, "--path", str(ROOT), "--rendering-driver", "vulkan"]
+
+    def run(cmd):
+        print(subprocess.list2cmdline(cmd), flush=True)
+        if not args.dry_run:
+            subprocess.run(cmd, cwd=ROOT, check=True)
+
+    if args.action == "play":
+        run(base + ["--", "--world=valley", "--real", *MODES[args.mode]])
+        return
+    if args.mode == "control":
+        parser.error("Choose a trial to compare with control")
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    out = ROOT / "build" / "occidental" / stamp
+    names = [name for shot, hour, name in shots() if not args.quick or shot == "verge"]
+    flags = (["--shots=verge", "--size=800x450", "--warm=3"] if args.quick
+             else ["--size=1280x720", "--cost"])
+    for mode in ("control", args.mode):
+        run(base + ["--audio-driver", "Dummy", "--fixed-fps", "60", "-s",
+                    "res://tools/lighting_bakeoff/bakeoff.gd", "--", "--real",
+                    "--day=1", f"--plan={PLAN.as_posix()}", f"--out={(out / mode).as_posix()}",
+                    *flags, *MODES[mode]])
+    if not args.dry_run:
+        compare(out, args.mode, names)
+        print(out / "index.html")
+
+
+if __name__ == "__main__":
+    main()
