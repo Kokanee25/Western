@@ -134,8 +134,9 @@ extends Resource
 @export var holes_max := 48
 @export var hole_tests_max := 160
 ## A wall's holes are looked at this long (s) after the last ball went through it: their carved shapes come off a
-## worker.
-@export var hole_wait := 0.3
+## worker (and are waited for, however long this is). 0.3 until #2163: a slow shot's light came most of a second
+## after its ball, the wait and the look both; a burst's still come together.
+@export var hole_wait := 0.1
 ## A hole is looked through across its middle this far apart (m; a 3 x 3 grid of rays down the sun's line), and the
 ## sun must run at least this far (m) on into the room for a shaft.
 @export var hole_probe := 0.003

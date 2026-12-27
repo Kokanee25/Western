@@ -1387,7 +1387,11 @@ func _hero_film(spots: Array[Vector2], wf: Dictionary) -> void:
 			_fire_balls(p - dir * (1.2 / dir.dot(inward)), dir)
 			next += 1
 		var k := smoothstep(duck, duck + 1.6, now) if tries.size() > 1 else smoothstep(shots_end + 0.5, total - 2.0, now)
-		_look([(a[0] as Vector3).lerp(c[0], k), (a[1] as Vector3).lerp(c[1], k), lerpf(a[2], c[2], k)])
+		# (the firing over, he edges out toward the wall)
+		var creep := 0.14 * smoothstep(shots_end, total, now) if tries.size() > 1 else 0.0
+		var eye := (a[0] as Vector3).lerp(c[0], k)
+		var aim := (a[1] as Vector3).lerp(c[1], k)
+		_look([eye.lerp(aim, creep), aim, lerpf(a[2], c[2], k)])
 		await process_frame
 		await process_frame
 		vp.get_texture().get_image().save_png("%s/%04d.png" % [dir_name, f])

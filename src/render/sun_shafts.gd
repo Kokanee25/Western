@@ -719,7 +719,7 @@ func _begin_holes(h: House, l: Vector3, moon: bool) -> void:
 			continue
 		if m.voxels != null and m.voxels.busy():
 			h.holes_due = true  # (its carved shape still on its worker: soon)
-			h.holes_in = 0.1
+			h.holes_in = 0.05
 			return
 		var xf := m.global_transform
 		for hole: Dictionary in m.holes:
