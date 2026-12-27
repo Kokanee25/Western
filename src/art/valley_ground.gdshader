@@ -75,6 +75,7 @@ uniform float gauge = 1.55;
 uniform float street_lane = 2.4;
 uniform float lane_wander = 0.45;
 // Main Street's boardwalks' street edge, from the street's middle (m): the dust gathers against it.
+uniform bool occidental_verge = false;
 uniform float walk_edge = 7.65;
 // Hoof prints: how many a square metre in a lane, their depth (m).
 uniform float hoof_density = 0.9;
@@ -459,6 +460,23 @@ void fragment() {
 		w_grass *= 1.0 - on_road * (1.0 - crown);
 		w_dry *= 1.0 - on_road * 0.9;
 	}
+	// The sheltered north edge of the saloon walk. The fine dirt on the
+	// approach stays packed, with coarser grit in pockets beside the steps.
+	float verge = 0.0;
+	float grit = 0.0;
+	if (occidental_verge) {
+		float edge = xz.y + walk_edge;
+		verge = smoothstep(2.0, 6.0, xz.x) * (1.0 - smoothstep(19.5, 23.5, xz.x))
+				* smoothstep(-4.0, -1.0, edge) * (1.0 - smoothstep(3.0, 6.5, edge));
+		if (verge > 0.0) {
+			float pockets = fbm(xz * 2.7);
+			float worn = smoothstep(0.68, 1.35, abs(xz.x - 8.9) + (pockets - 0.5) * 0.6);
+			grit = verge * worn * smoothstep(0.23, 0.7, pockets)
+					* (1.0 - smoothstep(0.12, 2.6, abs(edge)));
+			w_trail += grit * 1.8;
+			w_dry += grit * 0.9;
+		}
+	}
 	// The water's beds and banks, and a ford: cracked mud and stones.
 	float bed = 1.0 - smoothstep(0.0, 3.0, water);
 	w_mud = max(bed * 0.8, ford * 0.6);
@@ -592,6 +610,11 @@ void fragment() {
 	col *= 0.84 + macro * 0.32;
 	float l = dot(col, vec3(0.299, 0.587, 0.114));
 	col = mix(vec3(l), col, grade_sat) * grade;
+	if (verge > 0.0) {
+		float value = dot(col, vec3(0.299, 0.587, 0.114));
+		vec3 dust = mix(vec3(value), col, 0.46) * vec3(1.07, 1.06, 1.06);
+		col = mix(col, dust, verge) * (1.0 - 0.28 * grit);
+	}
 	if (dug_tile) {
 		float loose = clamp(COLOR.r * 4.0, 0.0, 1.0);
 		col = mix(col, col * vec3(0.78, 0.72, 0.66), loose);

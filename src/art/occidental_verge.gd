@@ -24,8 +24,26 @@ static func samples(kind: String, cell: Rect2) -> Array[Vector4]:
 			var x := patch.x + rng.randf_range(-patch.y, patch.y)
 			var spread := pow(rng.randf(), 2.4)
 			var z := -7.55 + spread * (1.3 if stones else 0.28)
-			var scale := rng.randf_range(0.35, 1.15) if stones else rng.randf_range(0.7, 1.65)
+			var scale := rng.randf_range(0.24, 1.1) if stones else rng.randf_range(1.45, 3.35)
 			var yaw := rng.randf() * TAU
 			if cell.has_point(Vector2(x, z)):
 				out.append(Vector4(x, z, scale, yaw))
 	return out
+
+
+## Keep the normal valley batches untouched. Only these few metres cast
+## small-object shadows, with varied dusty stone and sun-bleached grass.
+static func verge_mesh(source: Mesh, kind: String, piece: int) -> Mesh:
+	var mesh := source.duplicate() as Mesh
+	for surface in mesh.get_surface_count():
+		var mat := mesh.surface_get_material(surface).duplicate() as Material
+		if kind == "pebbles" and mat is StandardMaterial3D:
+			var colours := [Color("908274"), Color("b49f89"), Color("76685a")]
+			mat.albedo_color *= colours[piece % colours.size()]
+		elif mat is ShaderMaterial:
+			var blades := [Color("9e9c60"), Color("c7b073"), Color("858751")]
+			mat.set_shader_parameter(&"tint", blades[piece % blades.size()])
+			mat.set_shader_parameter(&"foot_dark", 0.66)
+			mat.set_shader_parameter(&"translucency", 0.22)
+		mesh.surface_set_material(surface, mat)
+	return mesh

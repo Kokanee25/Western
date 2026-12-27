@@ -86,6 +86,7 @@ func _make(dug: bool) -> ShaderMaterial:
 	for dial: String in ValleyGroundArtTuning.DIALS:
 		m.set_shader_parameter(StringName(dial), tuning.get(dial))
 	m.set_shader_parameter(&"dug_tile", dug)
+	m.set_shader_parameter(&"occidental_verge", "--occidental-verge" in OS.get_cmdline_user_args())
 	return m
 
 

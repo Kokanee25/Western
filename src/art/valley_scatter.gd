@@ -436,15 +436,27 @@ func _make(key: Vector3i) -> void:
 				elif art.kept_clear(cx, cz, float(d.clear)):
 					continue
 			_place(s, d, cx, cz, piece, size, turn, origin, xfs, points, shapes)
-	# Share the game's batches, slope, ground contact and distance fades. Leave
-	# the regular scatter RNG untouched so the control is the same street.
+	_finish(node, s, d, origin, pieces, xfs, points, shapes)
 	if occidental_verge:
 		var bounds := Rect2(key.y * cell, key.z * cell, cell, cell)
 		var extras := preload("res://src/art/occidental_verge.gd").samples(d.name, bounds)
-		for i in extras.size():
-			var p := extras[i]
-			_place(s, d, p.x, p.y, i % pieces, p.z, p.w, origin, xfs, points, shapes)
-	_finish(node, s, d, origin, pieces, xfs, points, shapes)
+		if not extras.is_empty():
+			_add_verge(node, s, origin, extras, points)
+
+
+func _add_verge(node: Node3D, s: Species, origin: Vector3, extras: Array[Vector4],
+		points: PackedVector3Array) -> void:
+	var draws: Array = []
+	for k in s.near.size():
+		draws.append([])
+	for i in extras.size():
+		var p := extras[i]
+		_place(s, s.d, p.x, p.y, i % draws.size(), p.z, p.w, origin, draws, points, [])
+	for k in draws.size():
+		if not draws[k].is_empty():
+			var mesh := preload("res://src/art/occidental_verge.gd").verge_mesh(s.near[k], s.d.name, k)
+			_multi(node, mesh, draws[k], 0.0, s.d.range, {"shadows": true})
+	node.set_meta(&"points", points)
 
 
 ## One instance at (x, z): stood on the ground (sunk, leaning with the slope), its body's shape kept.

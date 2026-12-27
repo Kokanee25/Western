@@ -1,5 +1,6 @@
 """Play or compare the Occidental block. No paid services or network calls."""
 import argparse
+import base64
 import datetime
 import html
 import json
@@ -53,9 +54,27 @@ oninput="this.previousElementSibling.style.setProperty('--split',this.value+'%')
     (out / "index.html").write_text("\n".join(page), encoding="utf-8")
 
 
+def ground_sheet(out, note=""):
+    """Pack the captured pixels so the comparison can travel as a single file."""
+    frames = {}
+    for view in ("steps", "verge"):
+        pair = []
+        for mode in ("control", "trial"):
+            data = (out / f"{view}_{mode}.png").read_bytes()
+            if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+                raise ValueError(f"Invalid {view} capture")
+            pair.append("data:image/png;base64," + base64.b64encode(data).decode())
+        if pair[0] == pair[1]:
+            raise ValueError(f"No visible change at {view}")
+        frames[view] = pair
+    page = Path(__file__).with_name("study.html").read_text(encoding="utf-8")
+    page = page.replace("{{frames}}", json.dumps(frames)).replace("{{note}}", html.escape(note))
+    (out / "index.html").write_text(page, encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["play", "compare"])
+    parser.add_argument("action", choices=["play", "compare", "ground"])
     parser.add_argument("mode", choices=MODES, default="verge", nargs="?")
     parser.add_argument("--godot", default="godot")
     parser.add_argument("--quick", action="store_true", help="Only the verge at noon, no timings")
@@ -75,6 +94,16 @@ def main():
         parser.error("Choose a trial to compare with control")
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     out = ROOT / "build" / "occidental" / stamp
+    if args.action == "ground":
+        if args.mode != "verge":
+            parser.error("The ground study compares control and verge under fixed light")
+        run(base + ["--audio-driver", "Dummy", "--fixed-fps", "60", "-s",
+                    "res://tools/occidental/ground_study.gd", "--", "--real",
+                    f"--out={out.as_posix()}"])
+        if not args.dry_run:
+            ground_sheet(out)
+            print(out / "index.html")
+        return
     names = [name for shot, hour, name in shots() if not args.quick or shot == "verge"]
     flags = (["--shots=verge", "--size=800x450", "--warm=3"] if args.quick
              else ["--size=1280x720", "--cost"])

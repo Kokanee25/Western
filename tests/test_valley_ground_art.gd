@@ -186,6 +186,15 @@ func test_occidental_verge_only_adds_detail_beside_the_walk() -> void:
 		var before: PackedVector3Array = other.get_meta(&"points")
 		var after: PackedVector3Array = cell.get_meta(&"points")
 		check_eq(after.slice(0, before.size()), before, "the original scatter stays put")
+		var new_instances := 0
+		for i in range(other.get_child_count(), cell.get_child_count()):
+			var batch := cell.get_child(i) as MultiMeshInstance3D
+			check(batch != null, "detail adds no collision body")
+			if batch:
+				check_eq(batch.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_ON,
+						"each extra batch casts a shadow")
+				new_instances += batch.multimesh.instance_count
+		check_eq(new_instances, after.size() - before.size(), "one draw instance per extra point")
 		for p: Vector3 in after.slice(before.size()):
 			check(p.x > 5.16 and p.x < 20.34 and p.z > -7.65 and p.z < -6.2, "inside saloon verge")
 			check(absf(p.x - 8.9) > 1.4, "nothing in front of the steps")

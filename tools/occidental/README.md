@@ -15,9 +15,19 @@ python3 tools/occidental/lab.py play daylight
 python3 tools/occidental/lab.py play both
 ```
 
-The player starts at the crossroads. Walk east with the saloon on the left. Follow the boardwalk to the steps, go into the bar, then look back out. The control uses Remington Soft. The verge trial adds small stones and dry grass beside the walk using the same terrain heights, scanned meshes, distance fades and batches as the rest of the valley. The daylight trial changes the grade alone. Both combines them. Use `--godot PATH` if the executable isn't on PATH.
+The player starts at the crossroads. Walk east with the saloon on the left. Follow the boardwalk to the steps, go into the bar, then look back out. The control uses Remington Soft. The verge trial adds patches of coarser, less orange dirt, small stones and dry grass beside the walk. It uses the valley’s terrain heights and scanned meshes. The new stones and grass have their own tints and shadow-casting batches. They add no collision bodies. The daylight trial changes the grade alone. Both combines them. Use `--godot PATH` if the executable isn't on PATH.
 
-## Compare
+## Inspect the ground
+
+```sh
+python3 tools/occidental/lab.py ground
+```
+
+Open the printed `index.html` in a browser. The file includes all four frames and works offline. Choose **Road edge** or **Stairs** and drag across the image. The left side shows the original ground and the right shows the trial.
+
+This small scene builds one terrain block, the boardwalk and steps, and nearby pebbles, clods and grass. It uses fixed sunlight and the same two cameras for both versions. Use it to check the spacing of grass, shadows under stones and the worn path to the stairs. It leaves out the surrounding buildings, day cycle and period grade. Use the valley comparison below for those.
+
+## Compare in the valley
 
 ```sh
 python3 tools/occidental/lab.py compare verge --quick
