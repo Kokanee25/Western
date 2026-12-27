@@ -1,0 +1,35 @@
+{
+ "A_built": {
+  "memory": {
+   "static_mb": 1012,
+   "texture_mb": 1956,
+   "video_mb": 2378
+  }
+ },
+ "base": {
+  "static_mb": 960,
+  "texture_mb": 1956,
+  "video_mb": 2377
+ },
+ "gpu": "NVIDIA RTX A4500",
+ "hero": {
+  "balls": 40,
+  "cost": {
+   "cpu_ms": 3.4,
+   "draws": 2304
+  },
+  "cost_no_shafts": {
+   "cpu_ms": 3.75,
+   "draws": 2303
+  },
+  "holes_through_members": 130,
+  "hour": 16.0,
+  "sun": "(-0.74, -0.56, -0.39)",
+  "sun_energy": 1.47600662708282,
+  "sun_through": 40
+ },
+ "hour": 15.0,
+ "level_A": 0.032164571800602,
+ "lot": "undertaker",
+ "members": 4601
+}
