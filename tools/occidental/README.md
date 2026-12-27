@@ -1,5 +1,7 @@
 # Occidental lab
 
+[View both rounds of Godot screenshots](../../docs/screenshots/occidental/README.md)
+
 This branch starts from Western main at `18877bb`. It uses the game's valley, player, saloon, day cycle, terrain and scanned materials. The default launch stays on the existing look. The trial is confined to the north boardwalk between the crossroads and saloon yard.
 
 [Backyard](https://github.com/RezAIT00/backyard) is a reference for how daylight, shade and fine detail read at walking distance. Salt Creek stays in 1882. Check the ground at the foot of the steps, the transition onto the boards and the view through the doorway. The target is a street that looks used, with a clear path to the door.
