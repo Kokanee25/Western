@@ -148,15 +148,15 @@ class Lamp:
 	var room: FalseFrontBuilding
 	## Its room's pool in the building (a spec room's id; &"" the building's own).
 	var pool := &""
-	## [{pos, normal, gain (per unit of the lamp's light energy), colour, rho}]
+	## [{pos, normal, gain (per unit of the lamp's light energy), colour, met (`_met`: what it came off), ...}]
 	var hits: Array = []
 	## What its light puts on the room's surfaces, per unit of its energy (4 pi x the rays' mean falloff x
 	## d^2: a ray that leaves the room or its range puts nothing), and their mean albedo (linear; B2's fill).
 	var flux := 0.0
 	var rho := 0.0
-	## Every ray's surface for the flux (B3: re-weighed as it chars): [[collider, weight, sound albedo], ...]
+	## Every ray's surface for the flux (B3: re-weighed as it chars): [[what it met (`_met`), weight, sound albedo], ...]
 	var seen: Array = []
-	## What its rays hit (collider -> true): a break there re-casts it (B3).
+	## The members its rays hit (member id -> `_met`): a break there re-casts it (B3).
 	var touches := {}
 	var dirty := true
 
@@ -997,7 +997,7 @@ func _flux(l: Lamp, from: Vector3, seen: Array, drawn: bool) -> void:
 	for hit: Dictionary in seen:
 		if hit.is_empty():
 			continue
-		l.touches[hit.collider] = true
+		var met := _met(l, hit)
 		# A ray out through a hole or a blown-out wall lands outside: it put nothing in the room (B3).
 		if is_instance_valid(l.room) and not _holds(l.room, hit.position):
 			continue
@@ -1005,8 +1005,8 @@ func _flux(l: Lamp, from: Vector3, seen: Array, drawn: bool) -> void:
 		# d^-attenuation falls slower than the inverse square, so a far wall takes more than a near one).
 		var d := from.distance_to(hit.position)
 		var win := omni_falloff(d, l.range_, l.falloff) * d * d
-		var albedo := drawn_albedo(hit.collider, hit.normal) if drawn else surface_colour(hit.collider)
-		l.seen.append([hit.collider, win, albedo])
+		var albedo := hit_albedo(hit) if drawn else hit_colour(hit)
+		l.seen.append([met, win, albedo])
 	l.flux = 0.0
 	if not seen.is_empty():
 		var w := 0.0
@@ -1021,7 +1021,7 @@ func _weigh(l: Lamp) -> void:
 	var w := 0.0
 	var rho := 0.0
 	for s: Array in l.seen:
-		var a := charred_albedo(s[2], char_of(s[0])) if is_instance_valid(s[0]) else (s[2] as Color)
+		var a := charred_albedo(s[2], met_char(s[0]))
 		w += float(s[1])
 		rho += float(s[1]) * a.get_luminance()
 	l.rho = rho / w if w > 0.0 else 0.0
@@ -1044,14 +1044,52 @@ func _holds(b: FalseFrontBuilding, at: Vector3) -> bool:
 static func _ray(space: PhysicsDirectSpaceState3D, from: Vector3, dir: Vector3, reach: float, exclude: Array[RID]) -> Dictionary:
 	var q := PhysicsRayQueryParameters3D.create(from + dir * RAY_START, from + dir * reach, Layers.WORLD)
 	q.exclude = exclude
-	return Structure.look(space.intersect_ray(q))  # (a resting building's board, to look at: #2200)
+	return Structure.look(space.intersect_ray(q))  # (a resting building's board: its row to read, none made, #2262)
+
+
+## What a ray met, as its lamp keeps hold of it (gameplay's, #2262): [the member or null, its structure, its
+## id], one a member a lamp (its `touches`); empty for what isn't a member. By its id, for a resting board
+## has no member, and one that rests later loses the one it had.
+static func _met(l: Lamp, hit: Dictionary) -> Array:
+	var id: StringName
+	var met: Array
+	if hit.has("row"):
+		id = (hit.rows as MemberRows).ids[hit.row]
+		met = [null, hit.structure, id]
+	elif hit.collider is StructureMember:
+		var m := hit.collider as StructureMember
+		id = m.member_id
+		met = [m, m.get_parent(), id]
+	else:
+		return []
+	if not l.touches.has(id):
+		l.touches[id] = met
+	return l.touches[id]
+
+
+## How charred what a ray met is now (`char_of`): 0 for a board at rest (nothing's been done to it, or it
+## couldn't rest) and for what isn't a member; -1 once it's gone.
+static func met_char(met: Array) -> float:
+	if met.is_empty():
+		return 0.0
+	if not is_instance_valid(met[0]):
+		met[0] = null
+		if not is_instance_valid(met[1]) or not met[1] is Structure:
+			return -1.0
+		var s := met[1] as Structure
+		if s.sleep != null and s.sleep.rows != null and s.sleep.rows.resting(met[2]) >= 0:
+			return 0.0
+		met[0] = s.members.get(met[2])  # (made a node since)
+		if met[0] == null:
+			return -1.0
+	return char_of(met[0])
 
 
 ## What one ray's surface gives back, per unit of its lamp's light energy.
 func _bounce(lamp: OilLamp, l: Lamp, from: Vector3, hit: Dictionary, share := PATCH_SHARE, drawn := false) -> Dictionary:
 	var tn := tune()
 	var d := from.distance_to(hit.position)
-	var albedo := drawn_albedo(hit.collider, hit.normal) if drawn else surface_colour(hit.collider)
+	var albedo := hit_albedo(hit) if drawn else hit_colour(hit)
 	# How much it gives back: its lightness as it looks (sRGB), the painted look's, not linear's.
 	var lightness := albedo.linear_to_srgb().get_luminance()
 	var hue := albedo / maxf(maxf(albedo.r, albedo.g), maxf(albedo.b, 0.001))
@@ -1063,13 +1101,13 @@ func _bounce(lamp: OilLamp, l: Lamp, from: Vector3, hit: Dictionary, share := PA
 	# A ray stands for a sixth of the lamp's light (4 pi / 6 sr): what falls on that patch, as
 	# a diffuse surface gives it back (over pi), the same near or far (a far patch is bigger and
 	# dimmer) but inside the lamp's range (the engine's window).
-	l.touches[hit.collider] = true
+	var met := _met(l, hit)
 	var per := tn.bounce_gain * share * omni_window(d, l.range_)
-	var burnt := char_of(hit.collider)
+	var burnt := met_char(met)
 	if burnt > 0.0:
 		lightness = charred_albedo(albedo, burnt).linear_to_srgb().get_luminance()
 	return {"pos": hit.position, "normal": hit.normal, "colour": colour, "gain": per * lightness,
-			"member": hit.collider, "sound": albedo, "per": per, "char": burnt}
+			"member": hit.collider, "met": met, "sound": albedo, "per": per, "char": burnt}
 
 
 ## The window the engine puts on an omni light's reach: (1 - (d/range)^4)^2.
@@ -1131,10 +1169,8 @@ func _char_step() -> void:
 			continue
 		var moved := false
 		for h: Dictionary in l.hits:
-			if not h.has("member") or not is_instance_valid(h.member):
-				continue
-			var burnt := char_of(h.member)
-			if absf(burnt - float(h.char)) < 0.02:
+			var burnt := met_char(h.get("met", []))
+			if burnt < 0.0 or absf(burnt - float(h.char)) < 0.02:
 				continue
 			moved = true
 			h.char = burnt
@@ -1143,7 +1179,7 @@ func _char_step() -> void:
 		var weigh := moved
 		if not weigh:
 			for sn: Array in l.seen:
-				if is_instance_valid(sn[0]) and (sn[0] as Object) is StructureMember and char_of(sn[0]) > 0.0:
+				if met_char(sn[0]) > 0.0:
 					weigh = true
 					break
 		if weigh:
@@ -1156,9 +1192,16 @@ func _char_step() -> void:
 ## A surface's colour: its wood's texture averaged (a member's look or wood), else the default.
 static func surface_colour(collider: Object) -> Color:
 	var m := collider as StructureMember
-	if m == null:
-		return tune().default_albedo
-	var wood := m.look if m.look != &"" else m.wood
+	return wood_colour(m.look if m.look != &"" else m.wood) if m != null else tune().default_albedo
+
+
+## `surface_colour` of what a ray met (`_ray`'s hit): a resting board's read from its row (gameplay's, #2262).
+static func hit_colour(hit: Dictionary) -> Color:
+	return wood_colour((hit.rows as MemberRows).drawn_wood_of(hit.row)) if hit.has("row") else surface_colour(hit.collider)
+
+
+## A wood's texture averaged (linear).
+static func wood_colour(wood: StringName) -> Color:
 	if _albedo.has(wood):
 		return _albedo[wood]
 	var c := tune().default_albedo
@@ -1196,14 +1239,26 @@ static func drawn_albedo(collider: Object, normal: Vector3) -> Color:
 		m = mi.material_override
 		if m == null and mi.mesh and mi.mesh.get_surface_count() > 0:
 			m = mi.get_active_material(0)
+	return _drawn_mean(m, normal, {"collider": collider})
+
+
+## `drawn_albedo` of what a ray met (`_ray`'s hit): a resting board's material read from its row.
+static func hit_albedo(hit: Dictionary) -> Color:
+	if not hit.has("row"):
+		return drawn_albedo(hit.collider, hit.normal)
+	return _drawn_mean((hit.rows as MemberRows).drawn_material_of(hit.row), hit.normal, hit)
+
+
+# A material's mean by which way its face looks, kept; `hit`'s palette's where there's none to tell.
+static func _drawn_mean(m: Material, normal: Vector3, hit: Dictionary) -> Color:
 	if m == null:
-		return surface_colour(collider)
+		return hit_colour(hit)
 	var up := normal.y > 0.7
 	var key := "%d/%s" % [m.get_instance_id(), up]
 	if _albedo.has(key):
 		return _albedo[key]
 	var c: Variant = material_albedo(m, up)
-	var out: Color = c if c is Color else surface_colour(collider)
+	var out: Color = c if c is Color else hit_colour(hit)
 	_albedo[key] = out
 	return out
 
@@ -2078,7 +2133,7 @@ func _day_bounce(r: Room, o: Dictionary, space: PhysicsDirectSpaceState3D, level
 		var d := maxf(to.length(), 0.3)
 		var fall := omni_falloff(d, reach, tn.day_window_attenuation) \
 				* spot_cone(rad_to_deg(aim.angle_to(to)), s.spot_angle, tn.day_window_angle_attenuation)
-		var albedo := drawn_albedo(hit.collider, hit.normal)
+		var albedo := hit_albedo(hit)
 		var lightness := albedo.linear_to_srgb().get_luminance()
 		var hue := albedo / maxf(maxf(albedo.r, albedo.g), maxf(albedo.b, 0.001))
 		var gain := minf(tn.day_bounce_gain * fall, tn.day_bounce_most) * lightness
@@ -2231,8 +2286,12 @@ static func _floor_under(space: PhysicsDirectSpaceState3D, from: Vector3) -> Dic
 		var hit := _ray(space, from, Vector3.DOWN, 6.0, skip)
 		if hit.is_empty():
 			return hit
-		var m := hit.collider as StructureMember
-		if m and String(m.kind).begins_with("floor"):
+		var kind: StringName = &""
+		if hit.has("row"):
+			kind = (hit.rows as MemberRows).kind_of(hit.row)
+		elif hit.collider is StructureMember:
+			kind = (hit.collider as StructureMember).kind
+		if String(kind).begins_with("floor"):
 			return hit
 		skip.append(Structure.body_of(hit))  # (the one board's body, where it rested in a cell: #2200)
 	return {}
@@ -2348,7 +2407,7 @@ func _on_member_broken(id: StringName) -> void:
 		if m == null:
 			return
 		# The lamps that saw it look again (B3), on the next physics tick: _recast_broken.
-		(_rooms[b] as Room).broke[m] = true
+		(_rooms[b] as Room).broke[id] = true
 		_any_broke = true
 		if (_rooms[b] as Room).look_in < 0.0:  # (a board torn off a window: its openings looked at again, once)
 			(_rooms[b] as Room).look_in = OPEN_AFTER_BREAK

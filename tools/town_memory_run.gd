@@ -256,7 +256,7 @@ func _run() -> void:
 		print("the run in (%.0f m at %.0f m/s, %d ticks): making members took %.2f ms a tick at worst, %.2f on average, %d ticks over 1 ms; %d members made, %d at most a tick" % [
 				dist, RUN_SPEED, ticks, worst, sum / ticks, over, tm.woken - woken0, most_rows])
 		out["run"]["looks"] = SS.looks - looks0
-		print("  members made to be looked at (a light's ray): %d" % (SS.looks - looks0))
+		print("  resting boards a light's rays read, none made: %d" % (SS.looks - looks0))
 		out["run"]["meshes_made"] = mr.made - recipes0
 		out["run"]["meshes_made_ms"] = (mr.made_us - recipes_us0) / 1000.0
 		out["run"]["dear_ticks"] = dear

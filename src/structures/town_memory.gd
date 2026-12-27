@@ -25,7 +25,8 @@ var release_m := 60.0
 var near_m := 15.0
 var hold_s := 8.0
 ## A member something touched or looked at on its own (a light's ray, a foot) stays a node this long: a
-## day, since a room's light looks at the same boards every time it's worked out.
+## day, since a room's light looks at the same boards every time it's worked out. (One it finds at rest
+## it reads as a row, and doesn't make: #2262.)
 var touched_hold_s := 86400.0
 var wake_ms := 0.35
 var wake_units := 10

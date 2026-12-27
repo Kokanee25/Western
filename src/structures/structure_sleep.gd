@@ -42,14 +42,15 @@ var keep := {}
 # Row -> where its member's boards are in its batch's joined shadow (`Structure._wood_rows`), -1 none:
 # the member made again takes its place there (the rows are found by the member's instance).
 var _wood_i := PackedInt32Array()
-## A member made on its own because something touched or looked at it (a light's ray, a foot, a ball)
-## stays a node this long before it may be a row again (TownMemory sets it: a light looks at the same
-## boards every time, and letting them go between looks would make them over and over).
+## A member made on its own because something touched it (a foot, a ball) stays a node this long before it
+## may be a row again (TownMemory sets it), and so does one a light's ray met as a node, or read as a row
+## (`note_looked`) and that's been made since: a ray's hit on a cell isn't its hit on the board itself to
+## the last digit, so what a light has met stays what it met and its numbers stay put.
 var touched_hold_s := 0.0
 var _woke_at := PackedFloat64Array()
 var _touched := {}  # (id -> when, till there's a table)
-# Row -> its member made to be looked at (`look_row`), in no tree, till the row's made a node.
-var _views := {}
+# Rows a light's ray has read where they rest (1): held (`touched_hold_s`) once they're made.
+var _looked := PackedByteArray()
 # Row -> where it is in its batch's list (`Structure._batch_members`), and the cell it rests in.
 var _list_at := PackedInt32Array()
 var _cell_of := PackedInt32Array()
@@ -73,7 +74,7 @@ static var single_wakes := 0
 ## `resolve`): which call of a settle makes how many.
 static var wake_callers := {}
 const _ASKERS: Array[String] = ["get_member", "member_at", "member_near", "resolve", "wake_id", "wake_row"]
-## Members made to be looked at (`look_row`).
+## Resting members a light's ray read where they rest (`Structure.look`), none made.
 static var looks := 0
 static var piece_wakes := 0
 ## The time spent making members, whoever asked (us): a measure reads it a tick and zeroes it.
@@ -144,7 +145,6 @@ func drop() -> void:
 		if is_instance_valid(cells[p]):
 			(cells[p] as Node).free()
 	cells.clear()
-	free_views()
 	rows = null
 	_touched.clear()
 	want_whole = false
@@ -186,15 +186,10 @@ static func lap(stage: StringName, t0: int) -> int:
 # A row's member made and in the structure again (not yet in its batch's list: the caller's).
 func _make(row: int) -> StructureMember:
 	var t0 := Time.get_ticks_usec()
-	var m: StructureMember = _views.get(row)
-	if m != null and is_instance_valid(m):
-		# What a light has been looking at is the member now: the same object, so whoever holds it
-		# (a lamp's list of what its rays touch) holds the member.
-		_views.erase(row)
-		rows.woke(row)
+	var m := rows.make(row)
+	if _looked[row] == 1:
+		_looked[row] = 0
 		_woke_at[row] = World.now()
-	else:
-		m = rows.make(row)
 	var t1 := lap(&"make.row", t0)
 	st.add_child(m)
 	t1 = lap(&"make.add", t1)
@@ -545,6 +540,8 @@ func sleep_some(budget: WorkBudget, pinned: Dictionary) -> bool:
 			_woke_at = PackedFloat64Array()
 			_woke_at.resize(rows.size())
 			_woke_at.fill(-1e18)
+			_looked = PackedByteArray()
+			_looked.resize(rows.size())
 			for id: StringName in _touched:
 				var row: int = rows.row_of.get(id, -1)
 				if row >= 0:
@@ -823,46 +820,15 @@ func wake_in(box: AABB, made: Array = []) -> int:
 	return before - asleep_n()
 
 
-## The member of a row for something that only looks at it (a room's light: its ray reads the board's
-## wood and its drawn colour, and keeps hold of it to hear of its breaking): the member itself if it's a
-## node; if it's a row, the member made but kept to one side, in no tree and no physics space, the row
-## still resting and its cell still what's solid there. When the row is next made a node, that same
-## object is the one that goes in (`_make`). A third of a wake's cost, and a room's light looks at a
-## hundred boards of a wall on one tick.
-func look_row(row: int) -> StructureMember:
-	if rows == null or row < 0 or row >= rows.size():
-		return null
-	if rows.asleep[row] == 0:
-		_woke_at[row] = World.now()
-		return st.members.get(rows.ids[row])
-	var v: StructureMember = _views.get(row)
-	if v == null or not is_instance_valid(v):
-		var t0 := Time.get_ticks_usec()
-		v = rows.make(row, false)
-		_views[row] = v
+## A light's ray read this row where it rests (`Structure.look`): nothing made.
+func note_looked(row: int) -> void:
+	if _looked[row] == 0:
+		_looked[row] = 1
 		looks += 1
-		made_us += Time.get_ticks_usec() - t0
-	return v
-
-
-## The row a looked-at member stands for (`look_row` made it), -1 if it isn't one.
-func looked_row(m: StructureMember) -> int:
-	if rows == null or m.is_inside_tree():
-		return -1
-	var row: int = rows.row_of.get(m.member_id, -1)
-	return row if row >= 0 and _views.get(row) == m else -1
-
-
-## The looked-at members freed (they're in no tree: the structure's going, or being built again).
-func free_views() -> void:
-	for v: Variant in _views.values():
-		if is_instance_valid(v):
-			(v as Node).free()
-	_views.clear()
 
 
 ## Something looked at or touched this member while it was a node (a light's ray, a ball): it stays one
-## (`touched_hold_s`), as one made for a look does.
+## (`touched_hold_s`).
 func note_touched(m: StructureMember) -> void:
 	if touched_hold_s <= 0.0:
 		return
