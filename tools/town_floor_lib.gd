@@ -66,7 +66,6 @@ static func _pins(tree: SceneTree, of: Structure) -> Dictionary:
 static func _rows_meshes_go(st: Structure) -> void:
 	if st.sleep == null or st.sleep.rows == null:
 		return
-	st.sleep.free_views()
 	var rows := st.sleep.rows
 	for i in rows._objs.size():
 		if rows._objs[i] is Mesh:
