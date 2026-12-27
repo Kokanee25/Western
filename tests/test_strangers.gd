@@ -8,7 +8,8 @@ extends TestCase
 ## - under a story night (No Law's murder still to come) nobody comes;
 ## - nobody has their names; they warn a man off for a shove and never draw for it, and fight if shot at;
 ## - what they've seen of the deputy tonight makes them likelier to go;
-## - they moving round him isn't his stepping between them.
+## - they moving round him isn't his stepping between them;
+## - a gun out in the house has no cause in men who're only drinking; it has once they've leaned on someone.
 
 const Run := preload("res://experiments/social_lab/lab_run.gd")
 
@@ -192,3 +193,17 @@ func test_every_line_is_there() -> void:
 		check(not TownScript.words("strangers." + k).is_empty(), "strangers.%s has words" % k)
 	for v: StringName in TownNews.WHOLE_TOWN + [&"strangers_in", &"strangers_unpaid", &"strangers_place"]:
 		check(not TownScript.words("news.happen.%s" % v).is_empty() and not TownScript.words("news.happen.%s.nobody" % v).is_empty(), "news.happen.%s" % v)
+
+
+## Found by test_manners_valley.gd the night they came: a gun out all evening, and the barkeep let it be.
+func test_men_drinking_are_no_cause_for_a_gun_out() -> void:
+	_town()
+	var hp := t.folk.happen as TownHappenings
+	var m := t.folk.manners as TownManners
+	var h := {"kind": "strangers", "phase": "drink", "at": (t.harlan as Node3D).global_position}
+	hp.running = [h]
+	check(not m._gun_has_cause(t.harlan), "they're at their drinks: put it up")
+	for phase: String in ["lean", "gap"]:
+		h.phase = phase
+		check(m._gun_has_cause(t.harlan), "they've started on someone (%s): the house lets it be" % phase)
+	hp.running = []

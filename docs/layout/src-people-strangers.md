@@ -24,6 +24,8 @@ Part of `src-people.md` (the town's folk). #2279, `docs/briefs/strangers-in-town
 - **The hours jumped** (a sleep, a ride: `hours()`): a visit under way is over by morning and told as it had gone; one slept through has been, and is
   told by who was in the saloon then. **Saved**: the weeks had, and tonight's if it's still to come. A save made with them in the room (only the
   bridge can) has them not yet come.
+- **Your gun out in the house** has cause (`TownManners._gun_has_cause`) once they've leaned on someone, not while they're only drinking.
+- **In tests**: the valley's own run draws them for day 3 (19.3), the evening most saloon tests set: they ride in on it, unless the murder's still to come.
 - **Not yet**: guns, the till, a beating (step 2); his friends coming for a jailed man (step 3). A fist doesn't land on them (`TryBrawlFoe` fights
   townsfolk only); V's shove does. Tests `test_strangers.gd` (the rules), `test_strangers_valley.gd` (an evening each way);
   `perf_bench --scene=night --strangers`.
