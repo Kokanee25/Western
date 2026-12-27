@@ -398,7 +398,10 @@ came within about 25 degrees of it, 5 through a lined wall, so level shots made 
 the room's side (`hole_mouth`) the line runs on into the room and only the wall itself stands in it; each the sun gets through
 (to `holes_max`) is a box in one `HoleShafts` mesh (the shaft shader's `pencil`: the sun's image through a pinhole,
 the hole's own radius at the wall, `hole_radius_min`-`max`, wider by `SUN_HALF` a metre and dimmer as it spreads;
-`hole_gain` x the room's dust, never under `hole_dust_min`, brighter while shots stir it), a second box the dust lit
+`hole_gain` x the room's dust, never under `hole_dust_min`, brighter while shots stir it, and a ball through a board
+of the house stirs it too: `stir_hit`, #2163), a second box the dust's own glow round the beam (`hole_halo`,
+`hole_halo_size`: a soft skirt of its light, a box of strength 1 + the radius, wide; in the beam's own box the march
+missed the beam and drew beads), a third the dust lit
 round its mouth (`hole_aureole`, a box of negative strength), and a `HoleSpot` decal where it lands, in that
 surface's colour (`hole_spots_max`), and the landings give a little of the sun back to the room (#2163,
 `hole_bounce_*`: merged by `hole_clusters` into at most `hole_bounce_max` shadowless `HoleBounce` spots facing off
