@@ -7,7 +7,7 @@ extends SceneTree
 ##   (D, HDDAGI, isn't in Godot 4.7 or 4.8: skipped.)
 ##
 ##   xvfb-run -a godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- \
-##       --lot=saloon|undertaker --out=DIR [--frames=DIR] [--size=1280x720] [--methods=A,B,C] [--steps=stills,pan,bench,hero,break]
+##       --lot=saloon|undertaker --out=DIR [--frames=DIR] [--size=1280x720] [--methods=A,B,C] [--steps=stills,pan,bench,hero,break] (herofilm: the hero shot as a film, into --frames)
 ##       [--bake=DIR] [--density=16] [--quality=1] [--subdiv=2] [--views=wide,...] [--variants=FILE.json]
 ##
 ## --variants (#2176): A's stills (and its bench) again under each set of dials in the file, in one load ({"name": {"dial": value}}:
@@ -67,9 +67,16 @@ const LOTS := {
 		"hero_wall": &"right",
 		"hero_patch": Rect2(0.35, 1.5, 5.6, 2.5),
 		"hero_hour": 16.0,
+		"hero_gap": 0.16,
+		"hero_lamps": 0.4,
 		"hero_view": [Vector3(7.0, 2.75, 0.9), Vector3(11.8, 1.9, 3.8), 74.0],
 		# The same from close to: two metres off the wall, looking back along it into the beams.
 		"hero_close": [Vector3(10.3, 2.5, 6.0), Vector3(12.2, 2.75, 2.2), 58.0],
+		# The film: a man's eye, square on the wall; then down behind the coffins, looking up at it.
+		"hero_tries": [
+			[Vector3(8.0, 2.55, 3.2), Vector3(12.3, 2.6, 3.2), 75.0],
+			[Vector3(9.0, 1.4, 1.5), Vector3(12.3, 3.0, 4.0), 70.0],
+		],
 	},
 }
 
@@ -94,6 +101,7 @@ var hole_gain := 5.0
 var warm := 10  # frames drawn before a picture (the probes, the shadows, the voxels' light, TAA)
 var hour := -1.0
 var hero_hour := -1.0
+var hero_lamps := -1.0  # (--hero-lamps=F: the shuttered room's lamps at this much of their light; under 0 the lot's own)
 var day := 0  # the story's day the shots are taken on (--day; 0: the game's own)
 var variants := {}
 ## --plan: the building's lighting plan (its `lighting.plan`), and what of it to shoot.
@@ -148,6 +156,7 @@ func _initialize() -> void:
 			"--hole-gain": hole_gain = float(v)
 			"--hour": hour = float(v)
 			"--hero-hour": hero_hour = float(v)
+			"--hero-lamps": hero_lamps = float(v)
 			"--day": day = int(v)
 			"--variants":
 				variants = JSON.parse_string(FileAccess.get_file_as_string(v))
@@ -247,7 +256,7 @@ func _run() -> void:
 			await _state(m, "built", true)
 	if "B" in methods:
 		await _state("B", "built", true)
-	if "hero" in steps and spec.has("hero_view"):
+	if ("hero" in steps or "herofilm" in steps) and spec.has("hero_view"):
 		await _hero()
 	if "break" in steps:
 		await _break()
@@ -1248,7 +1257,12 @@ func _hero() -> void:
 		var r: Rect2 = o.rect
 		var s := StaticBody3D.new()
 		s.collision_layer = 1
-		var sz := Vector3(r.size.x + 0.25, r.size.y + 0.25, 0.035)
+		# A window's boards stop short of its head (`hero_gap` of its height: the top board off), so the room is
+		# dark, not black: RoomLight finds the slot itself and lets that much of the sky in. Doors are boarded
+		# whole, and so are the shot wall's own windows (the sun is on it: a slot there floods the room).
+		var gap := r.size.y * float(spec.get("hero_gap", 0.0)) if o.kind == &"window" and o.wall != spec.hero_wall else 0.0
+		var over := 0.125 if gap <= 0.0 else 0.0  # (lapped over the head too, unless the slot is there)
+		var sz := Vector3(r.size.x + 0.25, r.size.y + 0.125 + over - gap, 0.035)
 		var cs := CollisionShape3D.new()
 		cs.shape = BoxShape3D.new()
 		(cs.shape as BoxShape3D).size = sz
@@ -1259,8 +1273,22 @@ func _hero() -> void:
 		s.add_child(mi)
 		s.set_meta(&"size", sz)
 		b.add_child(s)
-		s.transform = Transform3D(Basis.looking_at(w.inward, Vector3.UP), (w.origin as Vector3) + (w.along as Vector3) * r.get_center().x + Vector3.UP * r.get_center().y + (w.inward as Vector3) * (b.STUD_D + 0.06))
+		s.transform = Transform3D(Basis.looking_at(w.inward, Vector3.UP), (w.origin as Vector3) + (w.along as Vector3) * r.get_center().x + Vector3.UP * (r.get_center().y + (over - 0.125 - gap) * 0.5) + (w.inward as Vector3) * (b.STUD_D + 0.06))
 		_shutters.append(s)
+	# A shuttered room has its lamp lit, turned low (`hero_lamps`: the lamps in the room's box, this much of their light).
+	if hero_lamps < 0.0:
+		hero_lamps = float(spec.get("hero_lamps", 0.0))
+	if hero_lamps > 0.0:
+		var lo: Vector3 = spec.room[0]
+		var hi: Vector3 = spec.room[1]
+		var lit_now := 0
+		for lamp in b.find_children("*", "OilLamp", true, false):
+			var at: Vector3 = b.to_local(lamp.global_position)
+			if not lamp.broken and at.x > lo.x and at.x < hi.x and at.y > lo.y and at.y < hi.y and at.z > lo.z and at.z < hi.z:
+				lamp.energy *= hero_lamps
+				lamp.set_lit(true)
+				lit_now += 1
+		say("hero lamps lit: %d" % lit_now)
 	# (RoomLight finds the boards itself since #2176: each opening's own rays, on its next looks.)
 	rl.redo()
 	_recast_shafts()
@@ -1283,13 +1311,16 @@ func _hero() -> void:
 				clear = false
 		if clear:
 			spots.append(p)
-	for i in spots.size():
-		var dir := (inward + (wf.along as Vector3) * rng.randf_range(-0.05, 0.05) + Vector3.UP * rng.randf_range(-0.03, 0.03)).normalized() if i < 16 else sun.normalized()
-		if dir.dot(inward) < 0.15:
-			dir = inward
-		var at: Vector3 = (wf.origin as Vector3) + (wf.along as Vector3) * spots[i].x + Vector3.UP * spots[i].y
-		_fire_balls(at - dir * (1.2 / dir.dot(inward)), dir)
-	_recast_shafts()
+	if "herofilm" in steps:
+		await _hero_film(spots, wf)
+	else:
+		for i in spots.size():
+			var dir := (inward + (wf.along as Vector3) * rng.randf_range(-0.05, 0.05) + Vector3.UP * rng.randf_range(-0.03, 0.03)).normalized() if i < 16 else sun.normalized()
+			if dir.dot(inward) < 0.15:
+				dir = inward
+			var at: Vector3 = (wf.origin as Vector3) + (wf.along as Vector3) * spots[i].x + Vector3.UP * spots[i].y
+			_fire_balls(at - dir * (1.2 / dir.dot(inward)), dir)
+		_recast_shafts()
 	await _tick(180)
 	var holes: Array = []
 	for m in b.get_members():
@@ -1305,6 +1336,22 @@ func _hero() -> void:
 	var house: Variant = sh.house_of(b) if sh else null
 	report.hero["sun_through"] = (house.hole_lines as Array).size() if house else 0
 	say("hole shafts: the sun gets through %d of %d" % [report.hero.sun_through, spots.size()])
+	# What the shafts cost to draw (#2163: the frame budget with dozens of holes): the render's CPU a frame and
+	# its draws from the hero view, with them and with none (`holes_max` 0).
+	_look(spec.hero_view)
+	await _settle(24)
+	report.hero["cost"] = await _cost()
+	var tn: Variant = load("res://src/render/sun_shafts.gd").tune()
+	var keep: int = tn.holes_max
+	tn.holes_max = 0
+	_recast_shafts()
+	await _tick(90)
+	await _settle(24)
+	report.hero["cost_no_shafts"] = await _cost()
+	tn.holes_max = keep
+	_recast_shafts()
+	await _tick(90)
+	say("hole shafts cost: %s with, %s without" % [report.hero.cost, report.hero.cost_no_shafts])
 	for s: Node in _shutters:
 		s.queue_free()
 	_shutters.clear()
@@ -1314,6 +1361,58 @@ func _hero() -> void:
 	clock.set_time(hour)
 	_recast_shafts()
 	await _set_method("A")
+
+
+## The hero shot as a film (#2163; Sean's moment 7 on #2132: shot at in a dark building): the showroom boarded and
+## dark, then balls through the alley wall, level, as men in the alley would fire them (never down the sun's own
+## line: what play gives), three slow, then quicker, then in bursts. Nothing is told to SunShafts: each hole's
+## shaft and spot come as the game finds them (`hole_wait` after the last hit, so a burst's come together). The
+## camera stands at a man's eye facing the wall (`hero_tries`' first), and after the third ball is down behind the
+## coffins looking up at it (its second); without them it holds `hero_view`, then eases to `hero_close`. Frames at 30 a second
+## into <frames>/hero_film (two of the game's frames each), for `@encode`.
+func _hero_film(spots: Array[Vector2], wf: Dictionary) -> void:
+	var dir_name := frames_dir + "/hero_film"
+	DirAccess.make_dir_recursive_absolute(dir_name)
+	var inward: Vector3 = wf.inward
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1882
+	var at: Array[float] = []
+	var t := 3.0
+	for i in spots.size():
+		at.append(t)
+		if i < 3:
+			t += 1.2
+		elif i < 10:
+			t += rng.randf_range(0.45, 0.8)
+		else:  # (bursts of four, a breath between them)
+			t += 0.7 if (i - 10) % 4 == 3 else rng.randf_range(0.1, 0.18)
+	var shots_end := t
+	var total := shots_end + 7.5
+	# He stands facing the wall; after the third ball he's down behind the coffins, looking up at it.
+	var tries: Array = spec.get("hero_tries", [])
+	var a: Array = tries[0] if tries.size() > 1 else spec.hero_view
+	var c: Array = tries[1] if tries.size() > 1 else spec.hero_close
+	var duck := at[mini(2, at.size() - 1)] + 0.35
+	_look(a)
+	await _settle(24)
+	var next := 0
+	for f in int(total * 30.0):
+		var now := f / 30.0
+		while next < at.size() and at[next] <= now:
+			var dir := (inward + (wf.along as Vector3) * rng.randf_range(-0.15, 0.15) + Vector3.UP * rng.randf_range(-0.05, 0.03)).normalized()
+			var p: Vector3 = (wf.origin as Vector3) + (wf.along as Vector3) * spots[next].x + Vector3.UP * spots[next].y
+			_fire_balls(p - dir * (1.2 / dir.dot(inward)), dir)
+			next += 1
+		var k := smoothstep(duck, duck + 1.6, now) if tries.size() > 1 else smoothstep(shots_end + 0.5, total - 2.0, now)
+		# (the firing over, he edges out toward the wall)
+		var creep := 0.14 * smoothstep(shots_end, total, now) if tries.size() > 1 else 0.0
+		var eye := (a[0] as Vector3).lerp(c[0], k)
+		var aim := (a[1] as Vector3).lerp(c[1], k)
+		_look([eye.lerp(aim, creep), aim, lerpf(a[2], c[2], k)])
+		await process_frame
+		await process_frame
+		vp.get_texture().get_image().save_png("%s/%04d.png" % [dir_name, f])
+	say("hero film: %d balls in %.1f s, %d frames" % [spots.size(), shots_end, int(total * 30.0)])
 
 
 func _recast_shafts() -> void:
@@ -1332,3 +1431,7 @@ func _hero_stills(what: String) -> void:
 		await _still(spec.hero_view, "hero_%s_%s" % [what, m])
 		if spec.has("hero_close") and what == "shot":
 			await _still(spec.hero_close, "heroclose_%s_%s" % [what, m])
+		# Other places to stand (`hero_tries`): where the film's camera might go.
+		var tries: Array = spec.get("hero_tries", [])
+		for i in tries.size():
+			await _still(tries[i], "herotry%d_%s_%s" % [i, what, m])

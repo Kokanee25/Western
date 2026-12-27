@@ -26,10 +26,13 @@ extends Node
 ##   docs/briefs/material-layers.md names them (#1631 M1 builds that context; then it reads it there).
 ## - **Bullet holes (#2176).** A ball's hole breaks nothing, so it's no opening of RoomLight's: each member holed
 ##   through is remembered (`Events.bullet_hit`; a save's holes found once, as a building comes near), and once its
-##   carved shape is in, rays down the sun's own line through each hole say whether the sun gets through (both
-##   skins of a lined wall must line up with it) and where it lands. Each that does is a pencil of dust (the same
+##   carved shape is in, rays down the sun's own line through each hole say whether the sun gets through and where
+##   it lands (a hole the line doesn't truly run through has it too, where the wall itself is all that stands in
+##   the way: film's way, `hole_wall_reach`). Each that does is a pencil of dust (the same
 ##   shader, its own dials: `hole_*`) and a spot where it lands (the sun's image through a pinhole, a decal in the
-##   landing's own colour). By day only, the newest `holes_max`; looked at again as the sun moves.
+##   landing's own colour), and the landings give a little light back to the room (`hole_bounce_*`: a few
+##   shadowless spots, as RoomLight's day bounces). By day only, the newest `holes_max`; looked at again as the
+##   sun moves.
 ## Gone with the sun off the wall, behind cloud (the sun's energy) or under the horizon.
 ## By night the moon's (#1831, Sean 2026-12-10): with the sun down and the moon up the same shafts and motes
 ## are cast and lit by the moon (its direction, colour and energy, times `moon_gain`; 0 none).
@@ -47,6 +50,8 @@ const INSIDE := FalseFrontBuilding.STUD_D + 0.1
 const SUN_HALF := 0.00465
 ## A hole is looked through from this far outside it, up the sun's line (m), and its spot's decal is this deep.
 const HOLE_BACK := 0.8
+## A hole's mouth is taken this far (m) clear of the board's face.
+const HOLE_MOUTH := 0.012
 const HOLE_SPOT_DEPTH := 0.3
 
 ## How often a drawn building's dials go to its shaders (s), and the buildings near are looked for again, and the
@@ -137,6 +142,8 @@ class House:
 	var hole_mesh: MeshInstance3D
 	var hole_material: ShaderMaterial
 	var hole_spots: Array[Decal] = []
+	## The holes' sun given back to the room (`hole_bounce_*`): its spots.
+	var hole_lights: Array[SpotLight3D] = []
 	var hole_sent := -1.0
 	var hole_sent_light := Vector3.INF
 
@@ -335,7 +342,7 @@ func _start() -> void:
 func _stop() -> void:
 	active = false
 	for h: House in _houses.values():
-		for n: Node in [h.mesh, h.motes, h.hole_mesh] + (h.hole_spots as Array):
+		for n: Node in [h.mesh, h.motes, h.hole_mesh] + (h.hole_spots as Array) + (h.hole_lights as Array):
 			if is_instance_valid(n):
 				n.queue_free()
 	_houses.clear()
@@ -675,6 +682,7 @@ func _on_bullet_hit(info: Dictionary) -> void:
 	h.holed[m] = true
 	h.holes_due = true
 	h.holes_in = tune().hole_wait
+	h.stir = minf(h.stir + tune().stir_hit, 1.5)  # (its dust and splinters, thrown into the room)
 
 
 ## A building's holes made before it was watched (a save's, or shot from far off): its members looked through
@@ -712,13 +720,13 @@ func _begin_holes(h: House, l: Vector3, moon: bool) -> void:
 			continue
 		if m.voxels != null and m.voxels.busy():
 			h.holes_due = true  # (its carved shape still on its worker: soon)
-			h.holes_in = 0.1
+			h.holes_in = 0.05
 			return
 		var xf := m.global_transform
 		for hole: Dictionary in m.holes:
 			if hole.get("through", false):
 				var mid := xf * (((hole.entry as Vector3) + (hole.exit as Vector3)) * 0.5)
-				at.append(Vector4(mid.x, mid.y, mid.z, float(hole.get("radius", 0.0))))
+				at.append([Vector4(mid.x, mid.y, mid.z, float(hole.get("radius", 0.0))), hole_mouth(xf * (hole.entry as Vector3), xf * (hole.exit as Vector3), l)])
 	if at.size() > tn.hole_tests_max:
 		at = at.slice(at.size() - tn.hole_tests_max)
 	at.reverse()  # (the newest first: they're the ones kept)
@@ -737,7 +745,8 @@ func _hole_step(h: House, rays: int) -> int:
 	var u := l.cross(Vector3.UP).normalized()
 	var v := l.cross(u).normalized()
 	while rays > 0 and not h.hole_jobs.is_empty():
-		var at: Vector4 = h.hole_jobs.pop_front()
+		var job: Array = h.hole_jobs.pop_front()
+		var at: Vector4 = job[0]
 		if h.hole_found.size() >= tn.holes_max:
 			h.hole_jobs.clear()
 			break
@@ -750,7 +759,7 @@ func _hole_step(h: House, rays: int) -> int:
 				break
 		if twin:
 			continue
-		var line := hole_line(space, Vector3(at.x, at.y, at.z), l, u, v)
+		var line := hole_line(space, Vector3(at.x, at.y, at.z), l, u, v, job[1])
 		line["radius"] = at.w
 		rays -= int(line.rays)
 		if line.has("from"):
@@ -760,11 +769,19 @@ func _hole_step(h: House, rays: int) -> int:
 	return rays
 
 
+## A hole's mouth on the side the sun (its way `l`) leaves it by, a little clear of the board: the ball's way out
+## if it went with the sun, its way in if it went against it (a shot out of the room).
+static func hole_mouth(entry: Vector3, exit: Vector3, l: Vector3) -> Vector3:
+	var way := (exit - entry).normalized()
+	return exit + way * HOLE_MOUTH if way.dot(l) >= 0.0 else entry - way * HOLE_MOUTH
+
+
 ## Does the sun (its way `l`) get through the hole at `at` (world; `u`, `v` across it)? {rays} if not; else
 ## {rays, from, run, to, normal, colour}: where it starts, how far it runs and what it lands on (white: nothing in
 ## reach). A grid of rays across the hole from outside the wall: one that runs on into the room, with open sky
-## behind it.
-static func hole_line(space: PhysicsDirectSpaceState3D, at: Vector3, l: Vector3, u: Vector3, v: Vector3) -> Dictionary:
+## behind it. Failing that, film's way (`hole_wall_reach`): from the hole's `mouth` on the room's side the line
+## runs on into the room, and up it only the wall itself stands in the way.
+static func hole_line(space: PhysicsDirectSpaceState3D, at: Vector3, l: Vector3, u: Vector3, v: Vector3, mouth := Vector3.INF) -> Dictionary:
 	var tn := tune()
 	var used := 0
 	for k in 9:
@@ -784,7 +801,26 @@ static func hole_line(space: PhysicsDirectSpaceState3D, at: Vector3, l: Vector3,
 			colour = RoomLight.drawn_albedo(hit.collider, hit.normal)
 		return {"rays": used, "from": o, "run": run, "to": o + l * run, "normal": hit.get("normal", -l),
 				"colour": colour, "lands": not hit.is_empty()}
-	return {"rays": used}
+	if tn.hole_wall_reach <= 0.0 or not mouth.is_finite():
+		return {"rays": used}
+	used += 1
+	var on := _ray(space, mouth, l, tn.max_length)
+	var far := tn.max_length if on.is_empty() else mouth.distance_to(on.position)
+	if far < maxf(tn.hole_run_min, tn.hole_wall_reach):
+		return {"rays": used}  # (the outer skin's hole: its mouth is in the wall)
+	var outside := mouth - l * HOLE_BACK
+	used += 1
+	var wall := _ray(space, outside, l, HOLE_BACK)
+	if not wall.is_empty() and outside.distance_to(wall.position) < HOLE_BACK - tn.hole_wall_reach:
+		return {"rays": used}  # (something out past the wall stands in the sun's line)
+	used += 1
+	if not _ray(space, outside, -l, 60.0).is_empty():
+		return {"rays": used}
+	var tint := Color.WHITE
+	if not on.is_empty() and on.collider is Node:
+		tint = RoomLight.drawn_albedo(on.collider, on.normal)
+	return {"rays": used, "from": mouth, "run": far, "to": mouth + l * far, "normal": on.get("normal", -l),
+			"colour": tint, "lands": not on.is_empty()}
 
 
 ## The holes the sun gets through to their pencils (one mesh) and their spots.
@@ -805,6 +841,11 @@ func _finish_holes(h: House) -> void:
 			var wide := 2.0 * (r + SUN_HALF * float(line.run)) + 0.004
 			boxes.append({"a": (line.from as Vector3) - (u + v) * (wide * 0.5), "u": u * wide, "v": v * wide,
 					"e": l * float(line.run), "kind": &"hole", "strength": r})
+			# The dust's glow round the beam: a wider box of its own (strength 1 + the radius), to where it's gone.
+			if tn.hole_halo > 0.0 and tn.hole_halo_size > 0.0:
+				var glow := 4.4 * (r + SUN_HALF * float(line.run) + tn.hole_halo_size)
+				boxes.append({"a": (line.from as Vector3) - (u + v) * (glow * 0.5), "u": u * glow, "v": v * glow,
+						"e": l * float(line.run), "kind": &"hole", "strength": 1.0 + r})
 			# The dust lit round its mouth: a soft ball just inside the wall.
 			if tn.hole_aureole > 0.0 and tn.hole_aureole_size > 0.0:
 				var side := tn.hole_aureole_size * 5.0
@@ -857,6 +898,70 @@ func _finish_holes(h: House) -> void:
 	for i in range(spots, h.hole_spots.size()):
 		h.hole_spots[i].visible = false
 		h.hole_spots[i].set_meta(&"share", 0.0)
+	_hole_bounces(h)
+
+
+## The holes' sun given back to the room (`hole_bounce_*`): the landings merged into a few shadowless spots facing
+## into the room off what they land on, each carrying how many holes it stands for and their landings' colour.
+func _hole_bounces(h: House) -> void:
+	var tn := tune()
+	var clusters: Array = hole_clusters(h.hole_lines, tn.hole_bounce_merge, tn.hole_bounce_max) if tn.hole_bounce_gain > 0.0 else []
+	for i in clusters.size():
+		if i >= h.hole_lights.size():
+			var s := SpotLight3D.new()
+			s.name = "HoleBounce%d" % i
+			s.shadow_enabled = false
+			s.light_specular = 0.0
+			s.light_volumetric_fog_energy = 0.0
+			s.light_energy = 0.0
+			s.visible = false
+			s.top_level = true
+			s.add_to_group(&"sun_shaft_bounce")
+			h.building.add_child(s)
+			h.hole_lights.append(s)
+		var c: Dictionary = clusters[i]
+		var s := h.hole_lights[i]
+		var n: Vector3 = c.normal
+		s.global_transform = Transform3D(Basis.looking_at(n, Vector3.UP if absf(n.y) < 0.9 else Vector3.FORWARD), (c.pos as Vector3) + n * 0.3)
+		s.spot_angle = 89.0
+		s.spot_range = tn.hole_bounce_reach
+		s.spot_attenuation = 0.6
+		s.spot_angle_attenuation = 1.0
+		s.set_meta(&"holes", c.holes)
+		s.set_meta(&"colour", c.colour)
+	for i in range(clusters.size(), h.hole_lights.size()):
+		h.hole_lights[i].visible = false
+		h.hole_lights[i].set_meta(&"holes", 0.0)
+
+
+## The pencils' landings merged: those within `merge` of one another on faces turned the same way are one
+## {pos, normal, colour, holes} (their mean, and how many, each by how squarely the sun lands), the `most` with
+## the most holes kept.
+static func hole_clusters(lines: Array, merge: float, most: int) -> Array:
+	var out: Array = []
+	for line: Dictionary in lines:
+		if not line.get("lands", false):
+			continue
+		var n: Vector3 = line.normal
+		var w := clampf(-((line.to as Vector3) - (line.from as Vector3)).normalized().dot(n), 0.15, 1.0)
+		var into: Variant = null
+		for c: Dictionary in out:
+			if (c.normal as Vector3).dot(n) > 0.7 and ((c.sum as Vector3) / float(c.holes)).distance_to(line.to) < merge:
+				into = c
+				break
+		if into == null:
+			into = {"sum": Vector3.ZERO, "normal": n, "tint": Color(0, 0, 0, 0), "holes": 0.0}
+			out.append(into)
+		into.sum += (line.to as Vector3) * w
+		into.tint += (line.colour as Color) * w
+		into.holes += w
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.holes > b.holes)
+	if out.size() > most:
+		out.resize(most)
+	for c: Dictionary in out:
+		c["pos"] = (c.sum as Vector3) / float(c.holes)
+		c["colour"] = (c.tint as Color) / float(c.holes)
+	return out
 
 
 ## A hole's radius as its shaft is drawn (m): the ball's own carve, kept between the dials (a splintered exit is
@@ -895,6 +1000,10 @@ func _draw_holes(h: House) -> void:
 		var on := shown and float(d.get_meta(&"share", 0.0)) > 0.0
 		if d.visible != on:
 			d.visible = on
+	for s: SpotLight3D in h.hole_lights:
+		var lit := shown and float(s.get_meta(&"holes", 0.0)) > 0.0
+		if s.visible != lit:
+			s.visible = lit
 	if not shown:
 		return
 	var tn := tune()
@@ -913,6 +1022,14 @@ func _draw_holes(h: House) -> void:
 		var c: Color = (d.get_meta(&"colour", Color.WHITE) as Color) * hue
 		d.modulate = Color(c.r, c.g, c.b).linear_to_srgb()
 		d.emission_energy = peak * tn.hole_spot_gain * share
+	for s: SpotLight3D in h.hole_lights:
+		var holes := float(s.get_meta(&"holes", 0.0))
+		if holes <= 0.0:
+			continue
+		var c: Color = s.get_meta(&"colour", Color.WHITE)
+		var light := maxf(maxf(c.r, c.g), maxf(c.b, 0.0001))
+		s.light_color = Color.WHITE.lerp(Color(c.r / light, c.g / light, c.b / light), tn.hole_bounce_tint) * hue
+		s.light_energy = minf(tn.hole_bounce_gain * holes * peak * light, tn.hole_bounce_most)
 	if not is_instance_valid(h.hole_mesh):
 		return
 	var m := h.hole_material
@@ -926,6 +1043,8 @@ func _draw_holes(h: House) -> void:
 	m.set_shader_parameter(&"pencil", 1.0)
 	m.set_shader_parameter(&"sun_half", SUN_HALF)
 	m.set_shader_parameter(&"aureole", tn.hole_aureole)
+	m.set_shader_parameter(&"halo", tn.hole_halo)
+	m.set_shader_parameter(&"halo_size", tn.hole_halo_size)
 	m.set_shader_parameter(&"fade_in", tn.hole_fade_in)
 	m.set_shader_parameter(&"extinction", tn.hole_extinction)
 	m.set_shader_parameter(&"clump_scale", tn.clump_scale)

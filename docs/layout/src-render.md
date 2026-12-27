@@ -392,12 +392,20 @@ out of it; a few big ones, varied glints, blurred near the eye. Dust a building 
 red where the depth hides the box). Labs take `--hour=H`.
 **Bullet holes** (#2176): a ball through a member of a near building (`Events.bullet_hit`, `penetrated`) marks the
 house; `hole_wait` after, by day only, each through-hole's channel (the newest `hole_tests_max`) is tried by 3 x 3
-rays down the sun's line (`hole_line`: clear sky behind it, a run of `hole_run_min` inside); each the sun gets through
+rays down the sun's line (`hole_line`: clear sky behind it, a run of `hole_run_min` inside), and failing that film's
+way (#2163, `hole_wall_reach` 0.35 m; 0 the true test alone: the sun's line runs through a hole only when the shot
+came within about 25 degrees of it, 5 through a lined wall, so level shots made no shafts): from the hole's mouth on
+the room's side (`hole_mouth`) the line runs on into the room and only the wall itself stands in it; each the sun gets through
 (to `holes_max`) is a box in one `HoleShafts` mesh (the shaft shader's `pencil`: the sun's image through a pinhole,
 the hole's own radius at the wall, `hole_radius_min`-`max`, wider by `SUN_HALF` a metre and dimmer as it spreads;
-`hole_gain` x the room's dust, never under `hole_dust_min`, brighter while shots stir it), a second box the dust lit
+`hole_gain` x the room's dust, never under `hole_dust_min`, brighter while shots stir it, and a ball through a board
+of the house stirs it too: `stir_hit`, #2163), a second box the dust's own glow round the beam (`hole_halo`,
+`hole_halo_size`: a soft skirt of its light, a box of strength 1 + the radius, wide; in the beam's own box the march
+missed the beam and drew beads), a third the dust lit
 round its mouth (`hole_aureole`, a box of negative strength), and a `HoleSpot` decal where it lands, in that
-surface's colour (`hole_spots_max`); recast as the sun moves, none at night or by the moon. A holed member casts from
+surface's colour (`hole_spots_max`), and the landings give a little of the sun back to the room (#2163,
+`hole_bounce_*`: merged by `hole_clusters` into at most `hole_bounce_max` shadowless `HoleBounce` spots facing off
+what they land on, as RoomLight's day bounces; a wall shot to a sieve lights its room); recast as the sun moves, none at night or by the moon. A holed member casts from
 its own carved mesh (it leaves the joined shadow, #2118), so the sun's own spot is the hole's too. With the sun low the dust's gain falls (`low_sun`, `low_sun_gain` 0.5 on the
 horizon, #2163: the beams lie flat across a whole room and the eye looks through them all); the sun's patches keep theirs.
 
