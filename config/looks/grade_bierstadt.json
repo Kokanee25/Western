@@ -13,7 +13,8 @@
   ],
   "grade.white": 0.97,
   "grade.white_knee": 0.8,
-  "finish.grain": 0.02,
+  "finish.grain": 0.0,
+  "finish.mid_dip": 0.02,
   "finish.vignette": 0.3
  },
  "day_values": {
