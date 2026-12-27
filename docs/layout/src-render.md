@@ -251,8 +251,18 @@ sun over `sky.twilight_eye_from`; never the lamps, the moon or the stars. **The 
 (`sky.twilight_blue`, the shader's `scatter` and its CPU copy `RealSky.twilight_tint` for the fog, the clouds
 and the far land): with the sky's sun under the horizon the sun's scattered light away from the afterglow goes
 toward `TWILIGHT_COLOUR` at its own brightness, the dial's share 13 minutes after sunset and all of it by half
-an hour (single scattering has no blue hour: the dusk sky drew rose, then maroon through grade A). The sun's own
-light, its disk, the stars and the moon keep the true sun. DayCycle's `daylight` (exposure, RoomLight's
+an hour (single scattering has no blue hour: the dusk sky drew rose, then maroon through grade A); low and away
+from the sun it starts with the sun 4 degrees up, the dial's share by the time the sun is on the horizon (the
+model leaves a gold band there, which read as a second sunrise). **The ground under it**
+(`RealSky.twilight_fill`, `sky.twilight_fill`): the ambient times the dial from the sun on the horizon to 12
+degrees under it, in from 4 degrees up and out by 18 under (by day the look keeps the shade deep beside the
+sun; with no sun the sky-lit road drew at the black floor under a lit sky); the night's own fill is DayCycle's,
+untouched. **The stars** come out from `sky.stars_first` to `sky.stars_all` (the sun 6 to 13 degrees under:
+`RealSky.star_fade`). **The far land's haze is by bearing** (`FarLand.set_haze`'s `toward` and `bearing`, the
+shader's `haze_sun`, `sun_bearing`): toward the sun the land is seen through the sun's glow low on that side,
+taken evenly by every colour (the dust's forward glow: the sun's colour), the rest through the horizon's
+radiance away from the sun (the mean round the compass made the hills away from a low sun turquoise). The sun's
+own light, its disk and the moon keep the true sun. DayCycle's `daylight` (exposure, RoomLight's
 windows, SightLight) still ends with the sun 3 degrees down. The rig's street shots:
 `tools/lighting_bakeoff/plans/street.json` (`"world": true` shots, `--shots=`), trial dials `sky.<section>.<dial>`.
 **The clouds** (`src/render/cloud_layer.gdshader`): a dome kept on the camera, drawn at the back of the

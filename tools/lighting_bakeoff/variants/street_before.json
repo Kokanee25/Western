@@ -1,4 +1,4 @@
 {
-	"_doc": "#2163: the street as it stood before the twilight (config/looks/real_sky.json's `sky.twilight_*` dials off), for a before beside each shot.",
-	"before": {"sky.sky.twilight_stretch": 1.0, "sky.sky.twilight_eye": 1.0, "sky.sky.twilight_eye_dusk": 1.0, "sky.sky.twilight_blue": 0.0}
+	"_doc": "#2163: the street as it stood before the twilight (config/looks/real_sky.json's `sky.twilight_*` dials off, the stars out from 2 degrees under), for a before beside each shot. (The far land's haze by bearing is code, not a dial: a before has it too.)",
+	"before": {"sky.sky.twilight_stretch": 1.0, "sky.sky.twilight_eye": 1.0, "sky.sky.twilight_eye_dusk": 1.0, "sky.sky.twilight_blue": 0.0, "sky.sky.twilight_fill": 1.0, "sky.sky.stars_first": -0.03, "sky.sky.stars_all": -0.2}
 }

@@ -1,14 +1,14 @@
 {
-	"_doc": "The street's key shots for the lighting rig (#2163; tools/lighting_bakeoff/bakeoff.gd --plan=): Main Street from the crossroads, both ways, in the valley's own metres (x east, z south, the crossroads 0,0; `world`). The hours are 24 June's (day 1): the sun is up at 4:40 and down at 19:23, so 4.4 is before dawn (the sun 3 degrees down), 5.1 dawn (4 degrees up, due east), 18 is six in the evening (15 degrees), 18.5 golden hour (9 degrees, due west), 19.3 sunset (the sun a degree up), 19.6 dusk (3 degrees down) and 19.9 deep dusk (7 down), 20.2 the twilight's end (12 down), 23 the night (a half moon low in the west; `--day=7` the full moon). `lot` is only the rig's anchor (it wants a building).",
+	"_doc": "The street's key shots for the lighting rig (#2163; tools/lighting_bakeoff/bakeoff.gd --plan=): Main Street from the crossroads, both ways, in the valley's own metres (x east, z south, the crossroads 0,0; `world`). The hours are 24 June's (day 1): the sun is up at 4:40 and down at 19:23, so 4.4 is before dawn (the sun 3 degrees down), 5.1 dawn (4 degrees up, due east), 18 is six in the evening (15 degrees), 18.5 golden hour (9 degrees, due west), 19.0 the last of the sun (4 degrees up, as dawn's), 19.3 sunset (the sun a degree up, behind the western hills), 19.6 dusk (3 degrees down) and 19.9 deep dusk (7 down), 20.2 the twilight's end (12 down), 23 the night (a half moon low in the west; `--day=7` the full moon). `lot` is only the rig's anchor (it wants a building).",
 	"lighting": {
 		"plan": {
 			"lot": "saloon",
 			"rooms": {
 				"street": {
 					"shots": [
-						{"name": "east", "world": true, "from": [-7.0, 1.7, 2.0], "at": [60.0, 3.2, -1.5], "fov": 62.0, "hours": [4.4, 5.1, 12, 18, 18.5, 19.3, 19.6, 19.9, 20.2, 23],
+						{"name": "east", "world": true, "from": [-7.0, 1.7, 2.0], "at": [60.0, 3.2, -1.5], "fov": 62.0, "hours": [4.4, 5.1, 12, 18, 18.5, 19.0, 19.3, 19.6, 19.9, 20.2, 23],
 							"what": "East down Main Street: saloon B on the left, the jail on the right, the hotel beyond. Into the sun at dawn; the sun behind at golden hour."},
-						{"name": "west", "world": true, "from": [7.0, 1.7, 2.0], "at": [-60.0, 3.2, -1.5], "fov": 62.0, "hours": [4.4, 5.1, 12, 18, 18.5, 19.3, 19.6, 19.9, 20.2, 23],
+						{"name": "west", "world": true, "from": [7.0, 1.7, 2.0], "at": [-60.0, 3.2, -1.5], "fov": 62.0, "hours": [4.4, 5.1, 12, 18, 18.5, 19.0, 19.3, 19.6, 19.9, 20.2, 23],
 							"what": "West down Main Street: the butcher's and the bakery on the right, the livery on the left. Into the sun at golden hour; the sun behind at dawn."}
 					]
 				}

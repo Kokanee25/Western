@@ -1,0 +1,5 @@
+{
+	"_doc": "#2163: the sky's fill on the ground under the twilight (config/looks/real_sky.json's `sky.twilight_fill`) at 1 (off: the road at the black floor under a lit dusk sky) and at 5, beside the game's own.",
+	"fill1": {"sky.sky.twilight_fill": 1.0},
+	"fill5": {"sky.sky.twilight_fill": 5.0}
+}

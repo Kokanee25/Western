@@ -135,13 +135,17 @@ vec3 scatter(vec3 d, float cam_h, int n) {
 		sum += tv * dt * ls * (sr * pr_s + vec3(sm * pm_s) + ms);
 		sum_m += tv * dt * lm * (sr * pr_m + vec3(sm * pm_m) + ms);
 	}
-	if (twilight_blue > 0.0 && sky_sun.y < 0.0) {
+	if (twilight_blue > 0.0 && sky_sun.y < 0.07) {
 		// (the dial's share from the sky's sun a degree down, all of it from 2.5 down: the dusk's last rose goes)
 		float tw = (1.0 - smoothstep(-0.0175, 0.0, sky_sun.y)) * mix(1.0, twilight_blue, smoothstep(-0.045, -0.0175, sky_sun.y));
 		// (the afterglow keeps its gold: low, on the sun's side)
 		float side = dot(normalize(d.xz + vec2(1e-6)), normalize(sky_sun.xz + vec2(1e-6)));
-		float glow = smoothstep(0.2, 0.9, side) * (1.0 - smoothstep(0.02, 0.4, d.y));
-		sum = mix(sum, twilight_colour * dot(sum, vec3(0.2126, 0.7152, 0.0722)), tw * (1.0 - glow));
+		float low = 1.0 - smoothstep(0.02, 0.4, d.y);
+		float glow = smoothstep(0.2, 0.9, side) * low;
+		// (the earth's shadow rising: low and away from a sun near the horizon the sky is going to the twilight's
+		// colour already, the dial's share by the time the sun is on the horizon. Single scattering left it gold.)
+		float anti = smoothstep(0.2, 0.9, -side) * low * (1.0 - smoothstep(0.0, 0.07, sky_sun.y)) * twilight_blue;
+		sum = mix(sum, twilight_colour * dot(sum, vec3(0.2126, 0.7152, 0.0722)), max(tw * (1.0 - glow), anti));
 	}
 	sum += sum_m;
 	if (ground) {

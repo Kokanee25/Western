@@ -121,6 +121,43 @@ func test_the_blue_hour_cools_the_twilight_but_not_the_afterglow() -> void:
 	check(float(RealSky.load_config().sky.twilight_blue) > 0.3, "the game's dusk has it (%s)" % RealSky.load_config().sky.twilight_blue)
 
 
+func test_low_and_away_from_a_setting_sun_the_sky_is_not_gold() -> void:
+	# (#2163, the blind critic's sheet 5: a gold band on the east horizon at sunset read as a second sunrise)
+	var sun := Vector3(-0.99985, 0.0175, 0.0)  # (a degree up, due west)
+	var gold := Vector3(0.22, 0.15, 0.05)
+	var east := RealSky.twilight_tint(gold, Vector3(0.9986, 0.0523, 0.0), sun, 0.7)
+	check(east.z / east.x > 2.0 * gold.z / gold.x, "low in the east it has lost its gold (%s)" % east)
+	check(absf(SkyModel.luminance(east) - SkyModel.luminance(gold)) < SkyModel.luminance(gold) * 0.01, "as bright as it was")
+	var west := RealSky.twilight_tint(gold, Vector3(-0.9986, 0.0523, 0.0), sun, 0.7)
+	check(west.is_equal_approx(gold), "the sun's own side keeps it (%s)" % west)
+	check(RealSky.twilight_tint(gold, Vector3.UP, sun, 0.7).is_equal_approx(gold), "and overhead is as it was")
+	var high := Vector3(-0.9962, 0.0872, 0.0)  # (5 degrees up)
+	check(RealSky.twilight_tint(gold, Vector3(0.9986, 0.0523, 0.0), high, 0.7).is_equal_approx(gold), "none with the sun 5 degrees up")
+
+
+func test_the_ground_takes_the_twilight_skys_fill() -> void:
+	# (#2163, the bible's rule 11: under a lit dusk sky the road drew at the black floor)
+	check(is_equal_approx(RealSky.twilight_fill(0.2, 3.0), 1.0), "none with the sun well up")
+	check(is_equal_approx(RealSky.twilight_fill(0.0, 3.0), 3.0), "all of it with the sun on the horizon")
+	check(is_equal_approx(RealSky.twilight_fill(-0.15, 3.0), 3.0), "and through the dusk (the sun 9 degrees under)")
+	var late := RealSky.twilight_fill(-0.26, 3.0)
+	check(late > 1.0 and late < 3.0, "going as the twilight ends (%.2f with the sun 15 under)" % late)
+	check(is_equal_approx(RealSky.twilight_fill(-0.35, 3.0), 1.0), "the night's own fill is as it was")
+	check(is_equal_approx(RealSky.twilight_fill(-0.1, 1.0), 1.0), "off at 1")
+	check(float(RealSky.load_config().sky.twilight_fill) > 1.5, "the game's dusk has it (%s)" % RealSky.load_config().sky.twilight_fill)
+
+
+func test_the_stars_wait_for_the_dark() -> void:
+	var sky: Dictionary = RealSky.load_config().sky
+	var first := float(sky.stars_first)
+	var all := float(sky.stars_all)
+	check(is_equal_approx(RealSky.star_fade(-0.052, first, all), 0.0), "none with the sun 3 degrees under (a bright dusk sky)")
+	var some := RealSky.star_fade(-0.13, first, all)
+	check(some > 0.0 and some < 0.3, "the first few half an hour after sunset (%.2f)" % some)
+	check(is_equal_approx(RealSky.star_fade(-0.26, first, all), 1.0), "all of them by the twilight's end")
+	check(is_equal_approx(RealSky.star_fade(-0.1, -0.03, -0.2), 1.0 - smoothstep(-0.2, -0.03, -0.1)), "the old fade with the old numbers")
+
+
 func test_the_moon_by_date() -> void:
 	check(absf(SkyModel.moon_phase(1, 12.0) - 0.5) < 0.001, "day 1 at noon is the full moon (every shot so far)")
 	check(absf(SkyModel.moon_hour_lag(SkyModel.moon_phase(1, 12.0))) < 0.05, "and it rides where it always did")
