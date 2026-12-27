@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-27T06:33:10+00:00",
+ "month_spend_before": 31.530164830754984,
+ "month_cap": 44.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "575",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/52067248110",
+ "branch": "claude/art-light-street",
+ "request": "requests/render/light-street-5.txt",
+ "sha": "aa00859de61d3db891b211fe118b92c03ba1b880",
+ "published": "2026-12-27T06:33:15+00:00"
+}
