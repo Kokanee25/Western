@@ -41,6 +41,7 @@ const TUNING := "res://config/sun_shafts.tres"
 const GROUP := &"sun_shafts"
 const SHAFT_SHADER := preload("res://src/render/sun_shaft.gdshader")
 const MOTE_SHADER := preload("res://src/render/dust_mote.gdshader")
+const HOLE_MOTE_SHADER := preload("res://src/render/hole_mote.gdshader")
 ## The casting looks at the walls round the opening from just outside its face and just inside the
 ## studs (FalseFrontBuilding.STUD_D).
 const OUTSIDE := 0.06
@@ -146,6 +147,11 @@ class House:
 	var hole_lights: Array[SpotLight3D] = []
 	var hole_sent := -1.0
 	var hole_sent_light := Vector3.INF
+	## The pencils' motes (`hole_motes_per_m`: a MultiMesh, placed by its shader), and the air's clock they and
+	## the pencils' clumps go by (s; quicker while the room is stirred).
+	var hole_motes: MultiMeshInstance3D
+	var hole_mote_material: ShaderMaterial
+	var hole_clock := 0.0
 
 
 static func tune() -> SunShaftTuning:
@@ -226,7 +232,7 @@ func _process(delta: float) -> void:
 			h.tint = floor_tint(RoomLight.find(get_tree()), h.building)
 		_settle(h, delta)
 		_draw(h, delta)
-		_draw_holes(h)
+		_draw_holes(h, delta)
 	Prof.stop(&"sun_shafts", t)
 
 
@@ -263,7 +269,7 @@ func _look(tn: SunShaftTuning) -> void:
 		else:
 			_settle(h, gone)
 			_draw(h, gone)
-			_draw_holes(h)
+			_draw_holes(h, gone)
 
 
 ## The air stirred in a building settling.
@@ -342,7 +348,7 @@ func _start() -> void:
 func _stop() -> void:
 	active = false
 	for h: House in _houses.values():
-		for n: Node in [h.mesh, h.motes, h.hole_mesh] + (h.hole_spots as Array) + (h.hole_lights as Array):
+		for n: Node in [h.mesh, h.motes, h.hole_mesh, h.hole_motes] + (h.hole_spots as Array) + (h.hole_lights as Array):
 			if is_instance_valid(n):
 				n.queue_free()
 	_houses.clear()
@@ -869,6 +875,7 @@ func _finish_holes(h: House) -> void:
 			h.building.add_child(h.hole_mesh)
 			h.hole_mesh.global_transform = Transform3D.IDENTITY
 		h.hole_mesh.mesh = made[0]
+	_build_hole_motes(h)
 	# The spots: the newest that land on something, each the sun's image through its hole.
 	var spots := 0
 	for line: Dictionary in h.hole_lines:
@@ -899,6 +906,69 @@ func _finish_holes(h: House) -> void:
 		h.hole_spots[i].visible = false
 		h.hole_spots[i].set_meta(&"share", 0.0)
 	_hole_bounces(h)
+
+
+## The pencils' motes (`hole_motes_per_m`; hole_mote.gdshader): one MultiMesh a building, an instance a mote.
+func _build_hole_motes(h: House) -> void:
+	var tn := tune()
+	var quality := 1.0 if Settings.sun_dust == &"full" else tn.low_motes
+	var data := hole_mote_data(h.hole_lines, tn.hole_motes_per_m * quality, tn.hole_motes_max) if h.hole_sun != Vector3.ZERO else PackedFloat32Array()
+	if data.is_empty():
+		if is_instance_valid(h.hole_motes):
+			h.hole_motes.visible = false
+			h.hole_motes.multimesh.instance_count = 0
+		return
+	if not is_instance_valid(h.hole_motes):
+		h.hole_mote_material = ShaderMaterial.new()
+		h.hole_mote_material.shader = HOLE_MOTE_SHADER
+		var quad := QuadMesh.new()
+		quad.size = Vector2.ONE  # (unit: the shader sizes it)
+		quad.material = h.hole_mote_material
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = true
+		mm.mesh = quad
+		h.hole_motes = MultiMeshInstance3D.new()
+		h.hole_motes.name = "HoleMotes"
+		h.hole_motes.multimesh = mm
+		h.hole_motes.top_level = true
+		h.hole_motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		h.hole_motes.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		h.hole_motes.add_to_group(&"sun_shaft_hole_motes")
+		h.building.add_child(h.hole_motes)
+		h.hole_motes.global_transform = Transform3D.IDENTITY
+	var mm := h.hole_motes.multimesh
+	mm.instance_count = data.size() / 16
+	mm.buffer = data
+	# (the shader places them along the pencils: the instances' own bounds are only the holes' mouths)
+	var all := AABB(h.hole_lines[0].from as Vector3, Vector3.ZERO)
+	for line: Dictionary in h.hole_lines:
+		all = all.expand(line.from as Vector3).expand(line.to as Vector3)
+	h.hole_motes.custom_aabb = all.grow(0.5)
+	h.hole_sent = -1.0  # (its dials sent with the pencils')
+
+
+## The motes' instances for these pencils ([{from, run, radius...}]): `per_m` a metre of each, `most` in all (every
+## pencil thinned alike past that), 16 floats a mote: its transform (the hole's mouth) and its custom data (the
+## pencil's run, the hole's radius as drawn, the hole's seed, the mote's number). The seed is the hole's own place,
+## so a hole's motes stay where they are when another ball comes through.
+static func hole_mote_data(lines: Array, per_m: float, most: int) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	if per_m <= 0.0 or most <= 0 or lines.is_empty():
+		return out
+	var want := 0.0
+	for line: Dictionary in lines:
+		want += float(line.run) * per_m
+	var share := minf(1.0, float(most) / maxf(want, 1.0))
+	for line: Dictionary in lines:
+		var from: Vector3 = line.from
+		var n := int(float(line.run) * per_m * share)
+		var seed_ := float(absi(hash(Vector3i((from * 200.0).round()))) % 65536) / 65535.0
+		var r := hole_radius(line)
+		for k in n:
+			out.append_array([1.0, 0.0, 0.0, from.x, 0.0, 1.0, 0.0, from.y, 0.0, 0.0, 1.0, from.z,
+					float(line.run), r, seed_, float(k)])
+	return out
 
 
 ## The holes' sun given back to the room (`hole_bounce_*`): the landings merged into a few shadowless spots facing
@@ -991,11 +1061,14 @@ static func _spot_texture() -> ImageTexture:
 
 ## This frame's sun on a building's hole pencils and spots: out by night, with the sun down or off, or far off.
 ## Sent only what's changed.
-func _draw_holes(h: House) -> void:
+func _draw_holes(h: House, delta := 0.0) -> void:
 	var shown := h.near and _shown and not _moon and not h.hole_lines.is_empty()
 	var drawn := shown and is_instance_valid(h.hole_mesh) and h.hole_mesh.mesh != null and parts != &"motes"
 	if is_instance_valid(h.hole_mesh) and h.hole_mesh.visible != drawn:
 		h.hole_mesh.visible = drawn
+	var motes := shown and is_instance_valid(h.hole_motes) and h.hole_motes.multimesh.instance_count > 0 and parts != &"shafts"
+	if is_instance_valid(h.hole_motes) and h.hole_motes.visible != motes:
+		h.hole_motes.visible = motes
 	for d: Decal in h.hole_spots:
 		var on := shown and float(d.get_meta(&"share", 0.0)) > 0.0
 		if d.visible != on:
@@ -1007,7 +1080,14 @@ func _draw_holes(h: House) -> void:
 	if not shown:
 		return
 	var tn := tune()
-	var gain := tn.hole_gain * maxf(h.dust, tn.hole_dust_min) * (1.0 + tn.hole_stir * clampf(h.stir, 0.0, 1.0))
+	# The air's clock (the pencils' clumps and motes drift by it): quicker while the room is stirred.
+	h.hole_clock += delta * (1.0 + tn.hole_air_stir * clampf(h.stir, 0.0, 1.0))
+	if drawn and tn.hole_fine > 0.0:
+		h.hole_material.set_shader_parameter(&"air_clock", h.hole_clock)
+	if motes:
+		h.hole_mote_material.set_shader_parameter(&"air_clock", h.hole_clock)
+	var dusty := maxf(h.dust, tn.hole_dust_min) * (1.0 + tn.hole_stir * clampf(h.stir, 0.0, 1.0))
+	var gain := tn.hole_gain * dusty
 	if absf(gain - h.hole_sent) <= 0.01 * gain and _light == h.hole_sent_light:
 		return
 	h.hole_sent = gain
@@ -1049,7 +1129,34 @@ func _draw_holes(h: House) -> void:
 	m.set_shader_parameter(&"extinction", tn.hole_extinction)
 	m.set_shader_parameter(&"clump_scale", tn.clump_scale)
 	m.set_shader_parameter(&"clump", tn.hole_clump)
+	m.set_shader_parameter(&"fine", tn.hole_fine)
+	m.set_shader_parameter(&"fine_scale", tn.hole_fine_scale)
+	m.set_shader_parameter(&"fine_drift", tn.hole_fine_drift)
 	m.set_shader_parameter(&"steps", float(tn.steps if Settings.sun_dust == &"full" else tn.low_steps))
+	if not is_instance_valid(h.hole_motes):
+		return
+	var mm := h.hole_mote_material
+	mm.set_shader_parameter(&"gain", tn.hole_mote_gain * dusty)
+	mm.set_shader_parameter(&"sun_light", _light * Vector3(tn.hole_warm.r, tn.hole_warm.g, tn.hole_warm.b))
+	mm.set_shader_parameter(&"sun_dir", h.hole_sun)
+	mm.set_shader_parameter(&"phase_g", tn.phase_g)
+	mm.set_shader_parameter(&"phase_share", tn.phase_share)
+	mm.set_shader_parameter(&"sun_half", SUN_HALF)
+	mm.set_shader_parameter(&"edge_soft", tn.hole_edge_soft)
+	mm.set_shader_parameter(&"fade_in", tn.hole_fade_in)
+	mm.set_shader_parameter(&"extinction", tn.hole_extinction)
+	mm.set_shader_parameter(&"halo", tn.hole_halo)
+	mm.set_shader_parameter(&"halo_size", tn.hole_halo_size)
+	mm.set_shader_parameter(&"tube", tn.hole_mote_tube)
+	mm.set_shader_parameter(&"drift", tn.mote_drift)
+	mm.set_shader_parameter(&"fall", tn.mote_fall)
+	mm.set_shader_parameter(&"min_px", tn.mote_min_px)
+	mm.set_shader_parameter(&"mote_size", tn.mote_size)
+	mm.set_shader_parameter(&"big_share", tn.mote_big_share)
+	mm.set_shader_parameter(&"big", tn.mote_big)
+	mm.set_shader_parameter(&"glint", tn.mote_glint)
+	mm.set_shader_parameter(&"focus", tn.mote_focus)
+	mm.set_shader_parameter(&"blur", tn.mote_blur)
 
 
 # --- drawing --------------------------------------------------------------------------------------
