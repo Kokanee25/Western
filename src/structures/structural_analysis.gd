@@ -62,15 +62,32 @@ var mode: Dictionary:
 var falling: Array[StringName] = []
 ## Total load delivered to the ground (N): should equal the structure's weight.
 var ground_load := 0.0
-## What each member was handed from above last time, support id -> its loads, a contributor's
-## together: kept between runs for the members `begin_update` doesn't work out again. Packed, 24
+## What each member was handed from above last time, a contributor's loads together: kept between runs
+## for the members `begin_update` doesn't work out again (`received_by(id)`). A load is packed, 24
 ## bytes a load (`_LOAD`): the contributor's number (`_number_of`, int32), where in structure space
 ## (three float32, as a Vector3 holds them) and N (float64), so what's read back is what was put in.
 ## (#2209: as [id, where, N, ...] in an Array it was 72 bytes a load and four fifths of what a
 ## building's analysis keeps: the hotel's 160,000 loads 13.7 MB of its 15.4.)
+##
+## Kept as one list a building (#2209: a list a support was an allocation each and a dictionary over
+## them, 31 MB in the planned town for 18 of loads). `_packed` holds every worked-out support's loads,
+## each support's behind how many bytes they are (int32, `_HEAD`); `_at[number]` is where a support's
+## begin, -1 for none. From the top, a member's list is packed as it's worked out: everything over it
+## has been by then, so nothing more comes. `_received` (support id -> its loads) holds the lists still
+## being handed to, and those an update has changed: `begin_update` takes what it works out again out of
+## the packed list (`_unpack`), and `_repack` puts them back once enough of the packed list is dead.
+var _packed := PackedByteArray()
+var _at := PackedInt32Array()
+## The bytes of `_packed` no support's any more.
+var _dead := 0
+## `_packed` has been added to since it was last cut to its size (`_trim`).
+var _loose := false
 var _received := {}
 const _LOAD := 24
-## A contributor's number in `_received` is its row in the structure's support graph as this analysis
+const _HEAD := 4
+## Packed again (on the worker) once more than one part in this many of `_packed` is dead.
+const REPACK_PART := 4
+## A contributor's number in its loads is its row in the structure's support graph as this analysis
 ## began (`_rows`, row -> id: the graph's own list, not a copy), so nearly none needs a table (id -> int
 ## for every member was 104 bytes each). One the graph doesn't hold (a cut's new end) gets the next
 ## number past the rows, its id back from `_ids[number - _rows.size()]`; that one, and one whose record
@@ -137,6 +154,8 @@ func run_async() -> void:
 
 func _run_rest() -> void:
 	_advance(_prepared - _next)
+	if left() <= 0 and _dead * REPACK_PART > _packed.size():
+		_repack()
 
 
 ## Done with the worker (blocks till it is).
@@ -186,7 +205,11 @@ func begin(structure: Structure, extra_broken := {}) -> void:
 	for i in range(up.size() - 1, -1, -1):
 		if not _gone.has(up[i].member_id):
 			_sorted.append(up[i].member_id)
-	_received.clear()
+	_received = {}
+	_packed = PackedByteArray()
+	_at = PackedInt32Array()
+	_dead = 0
+	_loose = true
 	_rows = structure.support_graph.ids if structure.support_graph != null else ([] as Array[StringName])
 	_number = {}
 	_ids = []
@@ -221,6 +244,8 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 	if _structure != structure or _structure == null:
 		return false
 	var t_seeds := Prof.start()
+	if _fresh:
+		_in_one_place()
 	_fresh = false
 	# A member is read where it is: its node, or, at rest as a row, its row (MemberRows: `tab`, none
 	# made for the reading; #2209: a ball through a resting barber's wall made 193 members here, the
@@ -310,7 +335,7 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 				continue
 		set[id] = true
 		if stop.has(id):
-			continue
+			continue  # (what it rests on is taken out of the packed list as it's handed to: `_handed`)
 		for sup in (m.rests_on() if m != null else tab.rests_on(row, g)):
 			if not _gone.has(sup) and not set.has(sup):
 				stack.append(sup)
@@ -319,10 +344,14 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 	# Those gone take their numbers (and what they handed down) with them; those to do again start
 	# clean, their loads from above kept but for what the set itself hands down, worked out afresh.
 	for id: StringName in newly_gone:
-		_forget(_number_of_id(id), _grounded(id, nodes, tab))
+		var n := _number_of_id(id)
+		_forget(n, _grounded(id, nodes, tab))
+		_unpack(id, n)
 		_received.erase(id)
 	for id: StringName in falling:
-		_forget(_number_of_id(id), _grounded(id, nodes, tab))
+		var n := _number_of_id(id)
+		_forget(n, _grounded(id, nodes, tab))
+		_unpack(id, n)
 		_received.erase(id)
 	# Top-down, as the whole is (a member's supports always come lower in the stack): the set's places
 	# sorted by their members' rungs (the same comparisons in the same order as the members themselves
@@ -346,7 +375,9 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 			link = tab.link_of(row)
 		places.append(in_set.size())
 		in_set.append(id)
-		_forget(link if link >= 0 and link < _rows.size() and _rows[link] == id else _number_of_id(id), on_ground)
+		var number := link if link >= 0 and link < _rows.size() and _rows[link] == id else _number_of_id(id)
+		_forget(number, on_ground)
+		_unpack(id, number)
 	Prof.stop(&"bu_forget", t_forget)
 	places.sort_custom(func(a: int, b: int) -> bool: return rungs[a] > rungs[b])
 	_sorted.clear()
@@ -426,7 +457,7 @@ func _advance(count: int) -> bool:
 		if m == null:
 			continue  # freed
 		var loads: Array = []
-		var from_above: Variant = _received.get(m.member_id)
+		var from_above: Variant = _received.get(m.member_id) if fresh else _handed(m.member_id)
 		if from_above != null:
 			var fa: PackedByteArray = from_above
 			for k in range(0, fa.size(), _LOAD):
@@ -442,17 +473,20 @@ func _advance(count: int) -> bool:
 		var number := _number_of(m, true)
 		_room(number)
 		_load[number] = total
+		if from_above != null and (fresh or (from_above as PackedByteArray).is_empty()):
+			if fresh:  # all it will be handed: packed (`_packed`)
+				_pack(number, from_above)
+			_received.erase(m.member_id)
 		var supports: Array[StringName] = []
 		for s in m.supported_by:
 			if not gone.has(s):
 				supports.append(s)
 				# Last pass's loads from this member off the support, before this pass's go on.
 				if not fresh:
-					var onto: Variant = _received.get(s)
-					if onto != null:
-						var less := _take_back(onto, number)
-						if less.size() != (onto as PackedByteArray).size():
-							_received[s] = less
+					var onto := _handed(s)
+					var less := _take_back(onto, number)
+					if less.size() != onto.size():
+						_received[s] = less
 		if m.masonry:
 			if m.grounded:
 				ground_load += total
@@ -475,6 +509,8 @@ func _advance(count: int) -> bool:
 		else:
 			_bend(m, number, loads, supports, gone)
 	_next = to
+	if left() <= 0:
+		_trim()
 	return _next >= _recs.size()
 
 
@@ -522,7 +558,97 @@ func _deliver(m: LoadRecord, s: StringName, at: Vector3, newtons: float) -> void
 	_received[s] = onto
 
 
-## `m`'s number in `_received` (above): the same every time it's asked. -1 for one with none yet, when
+## What member `id` was handed from above, `_LOAD` bytes a load (empty: nothing). Main thread.
+func received_by(id: StringName) -> PackedByteArray:
+	var n := _number_of_id(id)
+	var out := _packed_at(n)
+	out.append_array(_received.get(id, PackedByteArray()))  # (both: handed more since it was packed)
+	return out
+
+
+# Number `n`'s loads in the packed list, a copy (empty: none there).
+func _packed_at(n: int) -> PackedByteArray:
+	var at := _at[n] if n >= 0 and n < _at.size() else -1
+	return _packed.slice(at + _HEAD, at + _HEAD + _packed.decode_s32(at)) if at >= 0 else PackedByteArray()
+
+
+# `list`, all that number `n` is handed, onto the end of the packed list.
+func _pack(n: int, list: PackedByteArray) -> void:
+	var at := _packed.size()
+	_at[n] = at
+	_packed.resize(at + _HEAD)
+	_packed.encode_s32(at, list.size())
+	_packed.append_array(list)
+
+
+# Member `id`'s loads (its number `n`) out of the packed list into `_received`, to be changed: an empty
+# list where it has none, so `_handed` knows it's been looked for.
+func _unpack(id: StringName, n: int) -> void:
+	var at := _at[n] if n >= 0 and n < _at.size() else -1
+	if at < 0:
+		if not _received.has(id):
+			_received[id] = PackedByteArray()
+		return
+	var list := _packed_at(n)
+	_dead += _HEAD + list.size()
+	_at[n] = -1
+	var since: Variant = _received.get(id)  # (handed to it since it was packed)
+	if since != null:
+		list.append_array(since)
+	_received[id] = list
+
+
+# From the top is over: a support handed more after its list was packed (one on a rung with what it holds
+# up) has it all in `_received`, so an update finds each support's in one place or the other.
+func _in_one_place() -> void:
+	for id: StringName in _received.keys():
+		_unpack(id, _number_of_id(id))
+
+
+# An update's: what `id` has been handed. `begin_update` has taken out of the packed list everything it
+# works out again; anything else handed to (under a member of `stop`) is taken out here, its number by
+# its id alone (the worker reads no member).
+func _handed(id: StringName) -> PackedByteArray:
+	var got: Variant = _received.get(id)
+	if got == null:
+		var n: int = _number.get(id, -1)
+		_unpack(id, n if n >= 0 else _rows.find(id))
+		got = _received[id]
+	return got
+
+
+# The packed list written again without what's dead in it, and with the lists updates have changed.
+func _repack() -> void:
+	var old := _packed
+	_packed = PackedByteArray()
+	_dead = 0
+	for n in _at.size():
+		var at := _at[n]
+		if at >= 0:
+			_at[n] = _packed.size()
+			_packed.append_array(old.slice(at, at + _HEAD + old.decode_s32(at)))
+			continue
+		var id := _id_of(n)
+		var list: Variant = _received.get(id)
+		if list != null:
+			if not (list as PackedByteArray).is_empty():
+				_pack(n, list)
+			_received.erase(id)
+	_loose = true
+	_trim()
+
+
+# The room the packed list grew into and didn't need, and the emptied table's, let go.
+func _trim() -> void:
+	if not _loose:
+		return
+	_loose = false
+	_packed = _packed.slice(0)
+	if _received.is_empty():
+		_received = {}
+
+
+## `m`'s number in its loads (`_LOAD`): the same every time it's asked. -1 for one with none yet, when
 ## `make` is off (it has handed nothing down).
 func _number_of(m: LoadRecord, make: bool) -> int:
 	var row := m.row
@@ -574,7 +700,9 @@ func _room(n: int) -> void:
 	_util.resize(n + 1)
 	_crit.resize(n + 1)
 	_mode.resize(n + 1)
+	_at.resize(n + 1)
 	if from == 0:
+		_at.fill(-1)
 		_load.fill(NAN)
 		_util.fill(NAN)
 		_crit.fill(NAN)
@@ -585,6 +713,7 @@ func _room(n: int) -> void:
 		_util[i] = NAN
 		_crit[i] = NAN
 		_mode[i] = 0
+		_at[i] = -1
 
 
 func _table(of: PackedFloat64Array) -> Dictionary:
