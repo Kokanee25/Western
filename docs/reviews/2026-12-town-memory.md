@@ -738,3 +738,39 @@ analysis's insides change.
 support, 1.35 MB in the hotel, perhaps 6 MB in the planned town: a record would have to carry its
 supports' rows, since the worker reads no member); the furniture's batch meshes on a worker (33.6 MB;
 `src/props/prop_batch.gd` is the prop lab's); kit members as rows.
+
+## Part 2, thirteenth piece (#2209): the handed-down loads by number, built, measured and taken out
+
+Sean hadn't answered #2262 (the light), so this was the twelfth piece's next item: `_received`, the loads handed
+down, as an array by the support's number where a dictionary by id is. The handover's rule: under 3 MB in the
+planned town, stop and say so. **It came to about 1.8 MB there, so it isn't in.** The code is commit 21c3426d
+(taken out in the same PR by a revert): a `LoadRecord` carried its supports' graph rows (`support_rows`, taken
+on the main thread, from the graph's own list where the member reads its links there), each guarded as a
+member's own row is.
+
+**It was right, only small.** `tools/loads_sum.gd`, a process a building, all fifteen specs, from the top and
+after each break at rest: every line of loads the same as main's, to the last digit and the hash.
+
+| Planned town (16 stand-ins), this workspace | Main (d9d0afc9) | With it |
+|---|---|---|
+| Godot's own count, MB | 3,496.9, 3,495.6 | 3,494.6, 3,494.4, 3,494.3 |
+| Warmed peak, MB | 4,075, 4,082 | 4,072, 4,080, 4,065 |
+
+**Why so small:** the containers alone, measured in the warmed town (29 buildings analysed, 83,284 rows, 59,548
+supports with loads): 5.2 MB as dictionaries, 2.0 as arrays (24 bytes a row, whether it holds anything or not),
+3.2 between them. In the hotel 1.36 and 0.38: 0.99 less, not 1.35.
+
+**Where the memory really is, measured the same way:** each support's list is an allocation of its own, and those
+cost more than the containers. The loads' own data is 18.1 MB; as a list a support they take 25.9, and the
+dictionary 5.2 more: **31.1 MB. As one packed list a building, with where each support's begins (an int a row),
+18.5: 12.6 MB less than main,** more than the light's 11.5, and all in gameplay's files. The shape it would
+take: an analysis finished from the top is packed (its lists are never touched again but by an update); an update
+keeps the lists it changes beside it, by number, and reads those first. It needs the rows in the records that
+21c3426d already has.
+
+The guards stay where they were (`town_peak_held_mb` 4,120); the nightly's `town_peak` read 4,070 MB on a runner
+on 26 Dec (own count 3,497), as a workspace does.
+
+**Still not done:** the loads handed down as one packed list a building (12.6 MB); the light reading rows (11.5 MB;
+#2262 with Sean); the furniture's batch meshes on a worker (33.6 MB; `src/props/prop_batch.gd` is the prop
+lab's); kit members as rows.

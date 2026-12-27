@@ -385,6 +385,8 @@ func _step(delta: float) -> void:
 		var also: Array[StringName] = []
 		if vf.room and vf.room.lit():
 			also.append(StringName(String(vf.room.d.get("lights", "saloon"))))
+		if vf.badge:
+			also.append_array(vf.badge.job.lamps())  # (a lamp left burning, the round's to find: #2259)
 		vf.lights.show_book(vf.book, h, also)
 	# A save coming in (#2001): the story's back but the clock is still the fresh valley's noon and the
 	# town not yet the save's. No scene starts on it (the sheriff's ran at "12:00" with a cast the load

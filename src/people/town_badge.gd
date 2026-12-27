@@ -11,6 +11,10 @@ extends RefCounted
 ## - **The badge gone**: the story's `nolaw.deputy` isn't set any more, so everything that asks for it stops of itself
 ##   (the lines' needs, TownLaw, the drunk's jibes); `badge.taken` is the day. `Speech.unsworn` sees to "Deputy".
 ##
+## Everything else he has to say to the deputy goes out on the same errand (#2259, TownDeputy `job`: the wage, the round,
+## who's in the cells, how you've kept the town): after a word about the badge, or by itself. A question of his waits for a
+## nod or a shake of the head (`ask`).
+##
 ## The word and the loss are StoryState facts (`badge.word`: the last news record when he gave it; `badge.taken`), so
 ## a mission's retry and a save have them with the rest of the story; `heard` is saved with the folk (FolkSave).
 
@@ -23,7 +27,10 @@ var vf: ValleyFolk
 var d := {}
 ## News record id (as text) -> the charge it is (`charges`' keys).
 var heard := {}
-## His errand to Harlan, {} for none: {kind ("word", "take"), charge, rid, phase ("come", "talk"), t, say: [[id, text]], wait}.
+## The deputy's job (#2259).
+var job: TownDeputy
+## His errand to Harlan, {} for none: {kind ("word", "take", "job"), charge, rid, phase ("come", "talk", "ask"), t, say:
+## [[id, text, what it settles]], wait}.
 var cur := {}
 ## What happened, in order: [what, charge, the folk's seconds].
 var log: Array = []
@@ -35,6 +42,7 @@ var _again_at := -INF
 func _init(f: ValleyFolk = null, data: Dictionary = {}) -> void:
 	vf = f
 	d = data if not data.is_empty() else load_data()
+	job = TownDeputy.new(self)
 
 
 static func load_data() -> Dictionary:
@@ -65,6 +73,8 @@ func charge_of(rid: int, v: Dictionary) -> String:
 		&"beaten":
 			return "beaten" if _townsman(v.whom) else ""
 		&"law":
+			if v.law == &"lied":
+				return "lied"  # (to his face, about the round: TownDeputy.answer)
 			return "let_go" if v.law == &"let_go" and v.get("grave", false) else ""
 		&"bar":
 			return "drunk" if v.bar == &"drunk" else ""
@@ -118,6 +128,7 @@ func step(delta: float) -> void:
 			_end("no badge to take")
 		if cur.is_empty():
 			return
+	job.step(delta, _player())
 	if not cur.is_empty():
 		_run(delta)
 		return
@@ -128,6 +139,8 @@ func step(delta: float) -> void:
 	_look = 0.0
 	listen()
 	var what := due()
+	if what.is_empty() and not job.lines().is_empty():
+		what = {"kind": "job", "charge": "", "rid": 0}
 	var p := _player()
 	if what.is_empty() or p == null or vf._ran < _again_at or not _may_come(p):
 		_near_s = 0.0
@@ -201,7 +214,7 @@ func _run(delta: float) -> void:
 	if cur.phase == "come":
 		if off <= _n("stop_m", 1.8) + 0.3 and cur.brain.senses != null and cur.brain.senses.sees(p):
 			cur.phase = "talk"
-			cur["say"] = _words(String(cur.kind), String(cur.charge), int(cur.rid))
+			cur["say"] = _piece()
 			cur["wait"] = 0.0
 		elif cur.t > _n("come_s", 120.0):
 			_end("never got to you")
@@ -213,9 +226,13 @@ func _run(delta: float) -> void:
 		return
 	man.face(p.global_position + Vector3.UP * 1.5)
 	cur.wait -= delta
+	if cur.phase == "ask":
+		_ask_step(p, man, delta)
+		return
 	if cur.wait > 0.0:
 		return
 	if (cur.say as Array).is_empty():
+		job.said_all()
 		_end("done")
 		return
 	var l: Array = cur.say[0]
@@ -233,6 +250,43 @@ func _run(delta: float) -> void:
 		_note("word", String(cur.charge))
 	elif l[0] == "badge.take":
 		_take(man, p)
+	elif l.size() > 2:
+		job.said(l)
+		if (l[2] as Dictionary).has("ask"):
+			cur.phase = "ask"
+			cur["asked_s"] = 0.0
+			cur["gesture"] = HeadGesture.new()
+
+
+## All he's come to say: the badge first, then the job.
+func _piece() -> Array:
+	match String(cur.kind):
+		"take":
+			return _words("take", String(cur.charge), int(cur.rid)) + job.pay_off()
+		"word":
+			return _words("word", String(cur.charge), int(cur.rid)) + job.lines(true)
+	return job.lines()
+
+
+## He's asked, and waits on a nod or a shake of the head given facing him; nothing given is its own answer.
+func _ask_step(p: Player, man: HumanBody, delta: float) -> void:
+	if cur.wait > 0.0 and cur.wait <= delta and p.wounds != null:
+		p.wounds.say(_ask_keys(), Cues.read_s(_ask_keys()), false, true)
+	cur.asked_s += delta
+	var g: StringName = (cur.gesture as HeadGesture).feed(rad_to_deg(p.rotation.y), p.get_pitch_degrees(), delta)
+	if g != &"" and not TownLaw.faced(p, man, 5.0, 40.0):
+		g = &""
+	if g == &"" and float(cur.asked_s) < float((job.d.get("morning", {}) as Dictionary).get("answer_s", 10.0)):
+		return
+	if p.wounds != null:
+		p.wounds.unsay(_ask_keys())
+	cur.phase = "talk"
+	cur.wait = 0.4
+	cur.say = job.answer(g) + (cur.say as Array)
+
+
+func _ask_keys() -> String:
+	return String((job.d.get("keys", {}) as Dictionary).get("asks", ""))
 
 
 ## The badge is off him.
@@ -277,15 +331,16 @@ func _note(what: String, charge: String) -> void:
 # --- Saved, and for the bridge --------------------------------------------------------------------------
 
 func to_dict() -> Dictionary:
-	return {"heard": heard.duplicate()}
+	return {"heard": heard.duplicate(), "job": job.to_dict()}
 
 
 func from_dict(s: Dictionary) -> void:
 	heard = (s.get("heard", {}) as Dictionary).duplicate()
+	job.from_dict(s.get("job", {}))
 	cur = {}
 	_again_at = -INF
 
 
 func report() -> Dictionary:
 	return {"worn": worn(), "heard": heard.duplicate(), "due": due(), "word": StoryState.get_fact(WORD), "taken": StoryState.get_fact(TAKEN),
-			"coming": String(cur.get("phase", "")), "log": log.slice(-20)}
+			"coming": String(cur.get("phase", "")), "log": log.slice(-20), "job": job.report()}

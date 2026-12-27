@@ -169,7 +169,11 @@ correction: split tone, oranges pulled back (`orange_pull_hi` the highlights' ow
 red-brown is reached, #1801), saturation, an S of contrast; strength 0 = off and the
 environment's adjustments off as before; the period grades `config/looks/grade_*.json`, `remington_soft` A dialled back), `finish.*` (`LightFinish`: a quad the player's camera
 carries, vignette, grain, heat shimmer by day on far level ground seen just under the horizon, never a
-building (#1266: `shimmer_flat`, `shimmer_band`, `shimmer_rise`); none carried at 0), the saloon's lamps
+building (#1266: `shimmer_flat`, `shimmer_band`, `shimmer_rise`); none carried at 0; the grain's noise is an
+integer hash, `grain_noise`, with its tested copy `LightFinish.grain_noise` (#2163: the float hash before it was
+stripes 9.7 pixels apart from 15 seconds after the game started and one flat value from a minute), and
+`finish.mid_dip` is that flat value's darkening of the mid tones kept as a dial, which every look carries with
+its `finish.grain` at 0: the picture as it was played and judged, till Sean picks a grain, #2250), the saloon's lamps
 by kind (`lamps.saloon_hanging|saloon_wall`) and night fill. Today's = every address they set put
 back to what LookPreset read first. Not saved; the goldens are today's until Sean picks.
 

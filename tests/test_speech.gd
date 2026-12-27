@@ -7,7 +7,7 @@ extends TestCase
 ##   scene's man says no happening's or ambient line; a line past its moment is dropped;
 ## - SpeechWatch catches a line that went round, and one by a man out cold.
 
-const KNOWN := ["awake", "voice", "armed", "gun_out", "loaded", "wounded", "to", "player", "scene", "in_scene", "fact", "happening", "quiet", "crew_dead", "hit_by_own", "knows_down", "fighting", "knows", "barred", "planned", "pocket", "shots", "moment", "heard"]
+const KNOWN := ["awake", "voice", "armed", "gun_out", "loaded", "wounded", "to", "player", "scene", "in_scene", "fact", "happening", "quiet", "crew_dead", "hit_by_own", "knows_down", "fighting", "knows", "barred", "planned", "pocket", "shots", "moment", "heard", "deputy"]
 ## What a person's need (`to`, `player`) may ask of him.
 const PERSON_KNOWN := ["alive", "awake", "within", "gun_out", "empty", "wounded", "person"]
 
@@ -552,3 +552,18 @@ func test_a_line_of_a_shooting_needs_a_shot() -> void:
 	ago[0] = 20.0
 	check(iron.call(), "one heard: they do")
 	Speech._sources.erase(&"shots")
+
+
+## A fact's source is a method, never a lambda (#924): Speech's table of them is static, so at quit it's freed after
+## the scripts, and a lambda whose script has gone writes into freed memory as it goes (the cabin's aborted the game
+## at quit). Every `Speech.source(` in src/ is read; the lambdas in this file go with `clear`.
+func test_no_source_in_the_game_is_a_lambda() -> void:
+	var files: Array = []
+	_gd_files("res://src", files)
+	var found := 0
+	for f: String in files:
+		for line: String in FileAccess.get_file_as_string(f).split("\n"):
+			if line.get_slice("#", 0).contains("Speech.source("):
+				found += 1
+				check(not line.contains("func("), "%s hands Speech.source a method, not a lambda" % f)
+	check(found >= 3, "the sources are found (%d)" % found)
