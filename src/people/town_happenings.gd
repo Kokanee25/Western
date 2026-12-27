@@ -63,6 +63,8 @@ var last: TownLastHour
 var replies: TownReplies
 ## What he did, remembered a later day (#2256).
 var tomorrow: TownTomorrow
+## Rough men in for an evening (#2279).
+var strangers: TownStrangers
 ## What was said and done, the tests' and the bridge's: [what, ...].
 var log: Array = []
 var rng := RandomNumberGenerator.new()
@@ -87,6 +89,7 @@ func _init(f: ValleyFolk, dials: Dictionary = {}) -> void:
 	last = TownLastHour.new(self, d.get("last", {}))
 	replies = TownReplies.new(self)
 	tomorrow = TownTomorrow.new(self)
+	strangers = TownStrangers.new(self)
 	Speech.source(&"happening", speech_happening)
 	Speech.source(&"planned", speech_planned)
 
@@ -146,6 +149,7 @@ func step(delta: float, harlan: Node3D = null) -> void:
 	last.step(delta)
 	replies.step(delta, harlan)
 	tomorrow.step(delta, harlan)
+	strangers.step(delta, harlan if harlan != null else _player())
 	if running.is_empty() and due.is_empty() and open.is_empty() and _later.is_empty() and not replies.going():
 		_deeds.clear()
 		return
@@ -171,6 +175,8 @@ func step(delta: float, harlan: Node3D = null) -> void:
 			trouble.stay_step(h, delta, harlan)
 		elif h.kind == "comeback":
 			tomorrow.back_step(h, delta, harlan)
+		elif h.kind == "strangers":
+			pass  # (`strangers.step`, above: they've a step of their own out of the room too)
 		else:
 			_theft_step(h, delta)
 	_deeds.clear()
@@ -276,6 +282,7 @@ func plan(day: int) -> Array:
 		asked += 1
 	last.plan(day, due)  # (#2238: and something for the saloon's last hour, outside the count)
 	tomorrow.plan(day, due)  # (#2256: and who's come about what Harlan did)
+	strangers.plan(day)
 	log.append(["plan", day, due.map(func(x: Dictionary) -> String: return "%s@%.2f" % [x.kind, x.h])])
 	return due
 
@@ -388,6 +395,8 @@ func _due_step() -> void:
 		# (Not into a room already in trouble, #2206: the pestering began a second after a fight's first blow.)
 		if not _free_to_start() or (folk.room != null and folk.room.since_trouble < _n("quiet_s", 20.0)):
 			continue
+		if not strangers.h.is_empty():
+			continue  # (one trouble in the room at a time: the town's own waits for theirs, #2279)
 		if start(String(x.kind), x.get("with", [])):
 			due.remove_at(i)
 			continue
@@ -437,12 +446,15 @@ func stand_aside(why: String) -> void:
 				trouble.end_stay(h, "broken", null)
 			"comeback":
 				tomorrow._off(h, "stood_aside")
+			"strangers":
+				pass  # (below)
 			_:
 				_theft_off(h, "broken")
 	running.clear()
 	last.stand_aside()
 	replies.stand_aside()
 	tomorrow.stand_aside()
+	strangers.stand_aside(why)
 	log.append(["stood_aside", why])
 
 
@@ -1149,6 +1161,7 @@ func _open_of(pid: StringName) -> Dictionary:
 ## TownLaw's word back (#993): a thief jailed or let go. The owner keeps it of Harlan; the thief's tally.
 func on_law(verb: StringName, pid: StringName) -> void:
 	tomorrow.on_law(verb, pid)
+	strangers.on_law(verb, pid)
 	var o := _open_of(pid)
 	var last := {}
 	for e: Dictionary in history:
@@ -1235,6 +1248,9 @@ func shout_words(p: Node3D) -> String:
 	var pl := p as Player
 	if pl != null and pl.wounds != null and pl.wounds._at_cards():
 		return ""  # (sat at the cards, G calls a cheat: the table's, not a dispute's by it, #2038)
+	var out := strangers.shout_words(p)
+	if out != "":
+		return out
 	if not dispute_near(p).is_empty():
 		return "That's enough, the both of you. Settle it."
 	var led := _led_thief()
@@ -1251,6 +1267,8 @@ func shout_words(p: Node3D) -> String:
 
 
 func shouted(p: Node3D) -> bool:
+	if strangers.shouted(p):
+		return true
 	var h := dispute_near(p)
 	if not h.is_empty():
 		_end_dispute(h, "settled", p, "word")
@@ -1314,7 +1332,7 @@ func _led_thief() -> StringName:
 
 func to_dict() -> Dictionary:
 	return {"thieves": thieves.duplicate(true), "history": history.slice(-40), "grudges": grudges.duplicate(), "money": money.to_dict(),
-			"replies": replies.to_dict(), "tomorrow": tomorrow.to_dict()}
+			"replies": replies.to_dict(), "tomorrow": tomorrow.to_dict(), "strangers": strangers.to_dict()}
 
 
 func from_dict(s: Dictionary) -> void:
@@ -1324,6 +1342,7 @@ func from_dict(s: Dictionary) -> void:
 	money.from_dict(s.get("money", {}))
 	replies.from_dict(s.get("replies", {}))
 	tomorrow.from_dict(s.get("tomorrow", {}))
+	strangers.from_dict(s.get("strangers", {}))
 	fighters.clear()
 	last.clear()
 	planned_day = -1  # (today planned again from its seed: a save is at dawn)

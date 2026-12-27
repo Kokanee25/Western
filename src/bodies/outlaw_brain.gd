@@ -132,6 +132,8 @@ const LEADER_HOLD := 0.15
 
 ## Where he can go in this town (set by whoever brought him in: TownLife), and his place at the bar.
 var places: Waypoints
+## The place a man leaving town goes out by (the valley has its own: TownStrangers).
+var way_out := &"west_edge"
 var bar_spot := &""
 ## What he means to do, in order. Steps: {do: &"go", to: <place>}, {do: &"drink", seconds, face},
 ## {do: &"harass", who, seconds, rough}, {do: &"call_out", who}, {do: &"duel", who},
@@ -1423,6 +1425,8 @@ func _go_about(delta: float) -> void:
 			_keep_post(delta)
 		&"duel":
 			done = _duel(step)
+		&"to":
+			_stand_at(step, delta)
 		_:
 			done = true
 	if done and not agenda.is_empty() and agenda[0] == step:
@@ -1459,6 +1463,10 @@ func _begin_step(step: Dictionary) -> void:
 		&"go":
 			if places and places.has(step.to):
 				_route = places.route(space, body.global_position, step.to, _exclude())
+		&"to":
+			if places:
+				var on := func(from: Vector3) -> Array[Vector3]: return places.route_to_point(space, from, step.at, _exclude())
+				_route = _side_way(space, step.at, on) if step.get("tries", 0) > 0 else on.call(body.global_position)
 		&"leave":
 			if places:
 				_route = _leave_way(space)
@@ -1491,10 +1499,17 @@ const LEAVE_SIDESTEP_M := 1.6
 ## (#924: Lyle stood 12 minutes behind something, his way out asked and walked into again every 9 s,
 ## the same two points each time; the Kid, 61 s, the same way, Dec 10 and 13).
 func _leave_way(space: PhysicsDirectSpaceState3D) -> Array[Vector3]:
+	var on := func(from: Vector3) -> Array[Vector3]: return places.route(space, from, way_out, _exclude())
+	if _leave_tries == 0 or not places.has(way_out):
+		return on.call(body.global_position)
+	return _side_way(space, places.at(way_out), on)
+
+
+## The way a man takes when the straight one's blocked: a step to the side his walk can clear, the one most toward
+## `goal`, and `on` (from a point: the way on from there); as it was if there's none.
+func _side_way(space: PhysicsDirectSpaceState3D, goal: Vector3, on: Callable) -> Array[Vector3]:
 	var from := body.global_position
-	if _leave_tries == 0 or not places.has(&"west_edge"):
-		return places.route(space, from, &"west_edge", _exclude())
-	var out := places.at(&"west_edge") - from
+	var out := goal - from
 	out.y = 0.0
 	var toward := out.normalized() if out.length() > 0.01 else Vector3.FORWARD
 	# The steps he can take (a sweep each), most toward the road out first; the town's way asked on
@@ -1508,12 +1523,12 @@ func _leave_way(space: PhysicsDirectSpaceState3D) -> Array[Vector3]:
 			steps.append([dir.dot(toward), side])
 	steps.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 	for s: Array in steps:
-		var on := places.route(space, s[1], &"west_edge", _exclude())
-		if not on.is_empty():
+		var rest: Array[Vector3] = on.call(s[1])
+		if not rest.is_empty():
 			var way: Array[Vector3] = [s[1]]
-			way.append_array(on)
+			way.append_array(rest)
 			return way
-	return places.route(space, from, &"west_edge", _exclude())
+	return on.call(from)
 
 
 ## Where a step of `move` from `from` ends if his walk's own sweep (HumanBody._slide: its ball, height and
@@ -1548,8 +1563,8 @@ func _clear_step(space: PhysicsDirectSpaceState3D, from: Vector3, move: Vector3)
 ## afresh; never stood frozen, walking into the same thing for good (#924).
 func _leave_failed() -> void:
 	var d := INF
-	if places != null and places.has(&"west_edge"):
-		var v := places.at(&"west_edge") - body.global_position
+	if places != null and places.has(way_out):
+		var v := places.at(way_out) - body.global_position
 		v.y = 0.0
 		d = v.length()
 	if d < _leave_best - 1.0:
@@ -1567,11 +1582,34 @@ func _leave_failed() -> void:
 
 ## Is he at the road out of town (the leave step's end)? Only there is he gone (#562).
 func _at_way_out() -> bool:
-	if places == null or not places.has(&"west_edge"):
+	if places == null or not places.has(way_out):
 		return false
-	var d := places.at(&"west_edge") - body.global_position
+	var d := places.at(way_out) - body.global_position
 	d.y = 0.0
 	return d.length() <= WAY_OUT_M
+
+
+## To a point (`at`) and there he stays, facing `face`, till he's given something else to do (TownStrangers: a place at
+## the bar, a man he's leaning on, his horse). Short of it by over `near` m, he looks for the way again in a while;
+## stopped on it TO_STUCK_S (s), he tries round to the side.
+const TO_STUCK_S := 1.0
+func _stand_at(step: Dictionary, delta: float) -> void:
+	_ease_off(delta)
+	if not _walk_route(delta, float(step.get("speed", walk_speed))):
+		if _stuck > TO_STUCK_S:  # (someone's stood in his way: round him, not into him point after point)
+			step["tries"] = int(step.get("tries", 0)) + 1
+			_step_started = false
+		return
+	var off := (step.at as Vector3) - body.global_position
+	off.y = 0.0
+	if off.length() > float(step.get("near", 0.8)):
+		_leave_retry += delta
+		if _leave_retry > LEAVE_RETRY_S:
+			step["tries"] = int(step.get("tries", 0)) + 1
+			_step_started = false  # (`_begin_step` works the way out afresh)
+	body.set_pose(&"stand")
+	if step.has("face"):
+		body.face(step.face)
 
 
 ## Along the way he worked out; true when he's there. Stuck on something, he tries the next point.

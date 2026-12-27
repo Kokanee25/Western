@@ -59,6 +59,8 @@ const LOOK_EVERY := 1.0
 ## Overnight, this big and more reaches everyone; less, and only told, it fades.
 const OVERNIGHT := 0.5
 ## The size of a version by what it holds.
+## Small happenings the whole town has by morning (#2279): an evening with strangers in the saloon.
+const WHOLE_TOWN := [&"strangers_watched", &"strangers_ran", &"strangers_laughed", &"strangers_out", &"strangers_jailed"]
 const SIZES := {&"killing": 1.0, &"shooting": 0.7, &"down": 0.4, &"cheat": 0.35, &"shots": 0.3, &"hole": 0.3, &"rough": 0.2, &"cards": 0.15, &"bar": 0.15, &"night": 0.3, &"law": 0.35, &"fight": 0.2, &"happen": 0.25, &"beaten": 0.5,
 		&"strike": 0.35, &"flood": 0.3, &"storm": 0.25, &"dust": 0.25}  # (the weather's, `weather`)
 ## The bar (#1292, BarService): a round Harlan stood the house, Harlan drunk, the deputy drinking on duty; a
@@ -234,7 +236,7 @@ func _on_deed(actor: Node, kind: StringName, target: Node, at: Vector3) -> void:
 func _a_townsman(id: StringName) -> bool:
 	if id == &"" or id == HARLAN or _is_story(id):
 		return false
-	return folk == null or (not folk._person(id).is_empty() and folk.state.get(id) != &"act")
+	return folk == null or TownStrangers.is_one(id) or (not folk._person(id).is_empty() and folk.state.get(id) != &"act")
 
 
 ## `man` took a ball: he knows it, and so does each townsman who has him in sight. Who fired it only if he saw him
@@ -403,7 +405,7 @@ func is_fight(actor: Node, kind: StringName, target: Node) -> bool:
 		return false
 	var a := id_of(actor)
 	var b := id_of(target)
-	if folk == null or a == &"" or b == &"" or folk._person(a).is_empty() or folk._person(b).is_empty():
+	if folk == null or a == &"" or b == &"" or not [a, b].all(func(id: StringName) -> bool: return TownStrangers.is_one(id) or not folk._person(id).is_empty()):
 		return false
 	return not SceneHold.answers_for(kind, target) and not _is_story(a) and not _is_story(b)
 
@@ -969,6 +971,8 @@ static func size_of(v: Dictionary) -> float:
 	var k := kind_of(v)
 	if k == &"law" and v.get("grave", false):
 		return LAW_GRAVE
+	if k == &"happen" and v.happen in WHOLE_TOWN:
+		return OVERNIGHT
 	return float(SIZES.get(k, 0.0))
 
 
@@ -1086,7 +1090,7 @@ func step(delta: float) -> void:
 			continue
 		var a: CivilianBrain = t.a
 		var b: CivilianBrain = t.b
-		if not _calm(a) or not _calm(b):
+		if not _may_talk(a) or not _may_talk(b):
 			talks.erase(t)  # broken off: trouble, or one of them sent off
 			continue
 		if a.body.global_position.distance_to(b.body.global_position) > TALK_M + 1.5:
@@ -1107,11 +1111,11 @@ func step(delta: float) -> void:
 	_found_step()
 	for i in brains.size():
 		var a := brains[i]
-		if not _calm(a) or _talking(a):
+		if not _may_talk(a) or _talking(a):
 			continue
 		for j in range(i + 1, brains.size()):
 			var b := brains[j]
-			if not _calm(b) or _talking(b) or a.body.global_position.distance_to(b.body.global_position) > TALK_M:
+			if not _may_talk(b) or _talking(b) or a.body.global_position.distance_to(b.body.global_position) > TALK_M:
 				continue
 			var ida := a.body.person_id
 			var idb := b.body.person_id
@@ -1179,6 +1183,11 @@ func _talking(b: CivilianBrain) -> bool:
 		if t.a == b or t.b == b:
 			return true
 	return false
+
+
+## Calm, and no stranger in his face (#2279): free to pass the news on.
+func _may_talk(b: CivilianBrain) -> bool:
+	return _calm(b) and not (folk != null and folk.happen != null and folk.happen.strangers.leaning_on(b.body.person_id))
 
 
 static func _calm(b: CivilianBrain) -> bool:
@@ -1405,7 +1414,7 @@ func knows(pid: StringName, fact: String) -> bool:
 # --- What he says of it -----------------------------------------------------------------------------
 
 ## Proper names the town uses (the rest by what they do: "the storekeeper").
-const PROPER := {&"earl": "Earl", &"cody": "Cody", &"doctor": "Doc"}
+const PROPER := {&"earl": "Earl", &"cody": "Cody", &"doctor": "Doc", &"town_drunk": "Sarge"}
 
 
 func name_of(id: StringName) -> String:
@@ -1415,6 +1424,8 @@ func name_of(id: StringName) -> String:
 		return "the deputy" if StoryState.get_fact("nolaw.deputy", false) == true else "the new man"
 	if PROPER.has(id):
 		return String(PROPER[id])
+	if TownStrangers.is_one(id):
+		return "one of them that rode in"  # (nobody here has his name, #2279)
 	var n := String(id).replace("_", " ")
 	if folk != null and not folk._person(id).is_empty():
 		n = String(folk._person(id).get("name", n))
