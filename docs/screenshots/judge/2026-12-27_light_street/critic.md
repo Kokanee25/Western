@@ -46,17 +46,55 @@ The key, kept from the critic: the twilight was A in 01, 05, 06 and 07, B in the
 
 - **The road under the dusk sky (rule 11)**: the sky's fill on the ground was the day's, which the look keeps
   deep beside the sun (a sky-lit road measured 50 to 70 times under the sky in the picture; the sunlit road at
-  noon 5). With the sun down there is no sun to set the shade against: `sky.twilight_fill` times the sky's fill
-  from the sun on the horizon to 12 degrees under it (`RealSky.twilight_fill`), back to the night's own by 18.
+  noon 5). With the sun down there is no sun to set the shade against: the fill is times `sky.twilight_fill`
+  (12) with the sun between the horizon and 3 degrees under it (`RealSky.twilight_fill`), and comes down with
+  the sky to the night's own at 12 under. Two forms were tried and dropped on the GPU first: held to 12 under,
+  the walls at the twilight's end drew four times as bright as the sky over them (job `light-street-4b`); on the
+  sky's own share of the fill alone (not the night's set colour) the dial did little, the sky's share being a
+  fifth of the fill by dusk (job `light-street-5b`).
 - **The gold band away from the sun (view 05)**: the model's single scattering leaves the sky low and opposite a
-  sun near the horizon gold. The blue hour's tint now starts there from the sun 4 degrees up (the earth's shadow
-  rising), its full share by the time the sun is on the horizon; the sun's own side is untouched. The evening's
-  sun is now also judged at 4 degrees up (19.0), as dawn's is: at a degree up it is behind the western hills,
-  which is why view 05 had no disc, lit faces or shadows.
+  sun near the horizon gold. The blue hour's tint now starts there as the sun comes down to the horizon (the
+  earth's shadow rising), its full share by the time the sun is on it; the sun's own side is untouched. The
+  evening's sun is now also judged at 4 degrees up (19.0), as dawn's is: at a degree up it is behind the western
+  hills, which is why view 05 had no disc, lit faces or shadows.
 - **The stars**: none till the sun is 6 degrees under, all by 13 (`sky.stars_first`, `sky.stars_all`); they came
   out from 2 degrees under, which suited a sky that went black at sunset.
 - **The teal band and the turquoise peak (rule 9)**: the far land's haze was the horizon's mean round the
   compass, so the sun's glow lit the haze over hills away from it. It is now by bearing: the sun's side through
   the sun's glow (the dust's, every colour alike, so it is the sun's colour), the rest through the horizon away
-  from the sun.
+  from the sun; with a low sun all of it is even in colour (`RealSky.haze_even`), which took the turquoise out
+  of the far peak.
+- **The jail wall's hatched blocks (03)**: not in round 2's frame of the same view, nor in any software frame:
+  one GPU frame's fault.
 - **The night street (rule 8)**: left as it is, by Sean's answer; on his sheet again with this verdict.
+
+## Round 2 (2026-12-27, the last): the twilight in all thirteen pairs it changes, its twilights pass, and a FAIL on the night street and the low sun behind the camera
+
+The same critic's brief, a new critic, new frames (job `light-street-5d`), fourteen views: round 1's, with the
+last of the sun in the evening (19.0, the sun 4 degrees up) looking east and west (05, 06), so that sunset is
+07 and 08, 13 minutes after it 09 and 10, half an hour 11 and 12, fifty minutes 13 (west) and the night 14.
+The key, kept from the critic: the twilight was A in 03, 09 and 12, B in the rest.
+
+- **It chose the twilight in all thirteen pairs it changes** (14, the night, is the same picture twice: "same"),
+  four of them "slightly" (the four with the sun 4 degrees up, where little differs). "The brighter way wins
+  every twilight pair, and its twilights (01, 02, 07 to 12) pass; the darker shows stars and near-black with the
+  sun 2 to 6 degrees down." As it stood it could read the street in six of the thirteen; with the twilight in
+  twelve, and "barely" at fifty minutes (13). Best frames: 13 minutes after sunset looking west ("the best dusk
+  frame") and the last sun looking into it ("the best sun frame").
+- **FAIL, two ways, neither of them the twilight's pairs**:
+  1. *Rules 8 and 11, view 14*: the night street under a low half moon "reads as moonless murk": no moonlit
+     ground, no moon shadows, the ground one flat black. (The same picture both sides: the night street is as
+     Sean chose it on #2162, answer 2A. On his sheet again.)
+  2. *Rule 5, views 04 and 05*: with the sun 4 degrees up behind the camera there are no gold faces and no long
+     shadows: dawn looking west "reads as sunset" for a yellow glow on the horizon opposite the sun, and the last
+     sun looking east "reads as after sunset", the road near black with the sun up (rule 11).
+- **Named as physically wrong**: the yellow glow opposite the sun (04, 05, 07); **the street brightens when the
+  sun goes behind the hills (05 to 07)**; the sun rises and sets on the street's axis at both ends, "an equinox
+  path", where June's is about 30 degrees north of east and west; the western peak stays pale after sunset
+  beside a ridge that is black at every hour.
+- **Also named**: no dust or haze in the air into a low sun, and the evening the same as the dawn where it should
+  be dustier (03, 06; rules 6 and 9); too many stars half an hour after sunset (11); the road "almost gone" at
+  half an hour and flat black at fifty minutes (11 to 13); the last glow at fifty minutes "theatrical" magenta;
+  the road's dark streaks and pale squares read as shadows with no sun before dawn (01); the night's stars
+  "dense, uniform, white". Nothing wrong for 1882.
+

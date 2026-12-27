@@ -252,10 +252,11 @@ sun over `sky.twilight_eye_from`; never the lamps, the moon or the stars. **The 
 and the far land): with the sky's sun under the horizon the sun's scattered light away from the afterglow goes
 toward `TWILIGHT_COLOUR` at its own brightness, the dial's share 13 minutes after sunset and all of it by half
 an hour (single scattering has no blue hour: the dusk sky drew rose, then maroon through grade A); low and away
-from the sun it starts with the sun 4 degrees up, the dial's share by the time the sun is on the horizon (the
+from the sun it starts with the sun 8 degrees up, the dial's share by the time the sun is on the horizon (the
 model leaves a gold band there, which read as a second sunrise). **The ground under it**
 (`RealSky.twilight_fill`, `sky.twilight_fill`): the ambient times the dial with the sun between the horizon and
-3 degrees under it, in from 4 degrees up and down with the sky to nothing at 12 under (by day the look keeps the
+3 degrees under it, in from 8 degrees up (`TWILIGHT_FROM`; half at 4, or the street brightens as the sun goes
+behind the hills) and down with the sky to nothing at 12 under (by day the look keeps the
 shade deep beside the sun; with no sun the sky-lit road drew at the black floor under a lit sky). It multiplies
 the night's set colour too, which stands for the dusk sky's cool light (the sky's own share of the ambient is a
 fifth by then: on that share alone the dial did little); the night's own fill is DayCycle's, untouched.

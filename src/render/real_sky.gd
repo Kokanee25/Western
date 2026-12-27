@@ -43,6 +43,11 @@ const TWILIGHT_EYE_DUSK := 0.07
 ## seen, since the grade lays its gold on the brightest thing in the frame, which at dusk is the sky (through grade
 ## A this draws a soft grey-blue, never vivid; the model's own rose drew maroon).
 const TWILIGHT_COLOUR := Vector3(0.88, 1.0, 1.4)
+## The sun's height (its direction's y: 8 degrees up) from which the light starts to be the twilight's: the
+## ground's fill and the tint away from the sun come in from here, whole by the time the sun is on the horizon
+## (#2163: from 4 degrees up the street brightened as the sun went behind the hills, the road being near black
+## in its last light).
+const TWILIGHT_FROM := 0.14
 ## The transparent pass's order at the back (sorting depth from the camera, larger first): LightFinish's
 ## full-screen quad (1000: it lays the screen as it was before the pass over the frame), the clouds,
 ## the far land; everything else nearer than the far plane comes after.
@@ -440,16 +445,16 @@ static func twilight_sun(sun_dir: Vector3, stretch: float) -> Vector3:
 ## TWILIGHT_COLOUR at its own brightness, but for the afterglow, low on the sun's side: `blue` of the way from the
 ## sky's sun a degree down (the true one 3), all of it from 2.5 down (the true one 8). Single scattering leaves the
 ## twilight sky rose, then maroon. Low and away from the sun it starts sooner, `blue` of the way by the time the sun
-## is on the horizon from none at 4 degrees up (the earth's shadow rising): single scattering left a gold band
+## is on the horizon from none at TWILIGHT_FROM (the earth's shadow rising): single scattering left a gold band
 ## there, which read as a second sun about to rise.
 static func twilight_tint(rad: Vector3, d: Vector3, sun_dir: Vector3, blue: float) -> Vector3:
-	if blue <= 0.0 or sun_dir.y >= 0.07:
+	if blue <= 0.0 or sun_dir.y >= TWILIGHT_FROM:
 		return rad
 	var tw := (1.0 - smoothstep(-0.0175, 0.0, sun_dir.y)) * lerpf(1.0, blue, smoothstep(-0.045, -0.0175, sun_dir.y))
 	var side := (Vector2(d.x, d.z) + Vector2(1e-6, 1e-6)).normalized().dot((Vector2(sun_dir.x, sun_dir.z) + Vector2(1e-6, 1e-6)).normalized())
 	var low := 1.0 - smoothstep(0.02, 0.4, d.y)
 	var glow := smoothstep(0.2, 0.9, side) * low
-	var anti := smoothstep(0.2, 0.9, -side) * low * (1.0 - smoothstep(0.0, 0.07, sun_dir.y)) * blue
+	var anti := smoothstep(0.2, 0.9, -side) * low * (1.0 - smoothstep(0.0, TWILIGHT_FROM, sun_dir.y)) * blue
 	return rad.lerp(TWILIGHT_COLOUR * SkyModel.luminance(rad), maxf(tw * (1.0 - glow), anti))
 
 
@@ -469,12 +474,13 @@ static func twilight_eye(sun_y: float, open: float, from: float, dusk := -1.0) -
 ## `sky.twilight_fill`, 1 = off): by day the look keeps the shade deep beside the sun; with the sun down there is no
 ## sun to set it against, the sky is the only light and the eye takes the ground under it as its mid-tone. `fill`
 ## times the ambient (the sky's share and the night's set colour, which stands here for the dusk sky's cool light:
-## the sky's own share is a fifth of it by then) from 4 degrees up, all of it with the sun between the horizon and
+## the sky's own share is a fifth of it by then) from TWILIGHT_FROM, half with the sun 4 degrees up (its light on
+## the road is by then a fifth of the sky's), all of it with the sun between the horizon and
 ## 3 degrees under, then down with the sky to nothing at 12 under, where the twilight ends: the night's own fill is
 ## as it was. At 1 the road under a lit dusk sky drew at the black floor; held to 12 under, the walls at the
 ## twilight's end drew four times as bright as the sky over them.
 static func twilight_fill(sun_y: float, fill: float) -> float:
-	var k := (1.0 - smoothstep(0.0, 0.07, sun_y)) * smoothstep(-sin(TWILIGHT_HOLDS), -0.0523, sun_y)
+	var k := (1.0 - smoothstep(0.0, TWILIGHT_FROM, sun_y)) * smoothstep(-sin(TWILIGHT_HOLDS), -0.0523, sun_y)
 	return lerpf(1.0, fill, k)
 
 

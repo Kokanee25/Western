@@ -131,13 +131,20 @@ func test_low_and_away_from_a_setting_sun_the_sky_is_not_gold() -> void:
 	var west := RealSky.twilight_tint(gold, Vector3(-0.9986, 0.0523, 0.0), sun, 0.7)
 	check(west.is_equal_approx(gold), "the sun's own side keeps it (%s)" % west)
 	check(RealSky.twilight_tint(gold, Vector3.UP, sun, 0.7).is_equal_approx(gold), "and overhead is as it was")
-	var high := Vector3(-0.9962, 0.0872, 0.0)  # (5 degrees up)
-	check(RealSky.twilight_tint(gold, Vector3(0.9986, 0.0523, 0.0), high, 0.7).is_equal_approx(gold), "none with the sun 5 degrees up")
+	# (the critic's second round: still a yellow glow opposite the sun with the sun 4 degrees up)
+	var last := RealSky.twilight_tint(gold, Vector3(0.9986, 0.0523, 0.0), Vector3(-0.9976, 0.07, 0.0), 0.7)
+	check(last.z / last.x > 1.5 * gold.z / gold.x and last.z / last.x < east.z / east.x, "some of it gone with the sun 4 degrees up (%s)" % last)
+	var high := Vector3(-0.9877, 0.1564, 0.0)  # (9 degrees up)
+	check(RealSky.twilight_tint(gold, Vector3(0.9986, 0.0523, 0.0), high, 0.7).is_equal_approx(gold), "none with the sun 9 degrees up")
 
 
 func test_the_ground_takes_the_twilight_skys_fill() -> void:
 	# (#2163, the bible's rule 11: under a lit dusk sky the road drew at the black floor)
 	check(is_equal_approx(RealSky.twilight_fill(0.2, 12.0), 1.0), "none with the sun well up")
+	check(is_equal_approx(RealSky.twilight_fill(0.165, 12.0), 1.0), "none in the golden hour (the sun 9.5 degrees up)")
+	var last := RealSky.twilight_fill(0.07, 12.0)
+	# (the critic's second round: the street brightened when the sun went behind the hills)
+	check(last > 5.0 and last < 8.0, "half of it with the sun 4 degrees up: the street does not brighten as the sun goes (%.1f)" % last)
 	check(is_equal_approx(RealSky.twilight_fill(0.0, 12.0), 12.0), "all of it with the sun on the horizon")
 	check(is_equal_approx(RealSky.twilight_fill(-0.05, 12.0), 12.0), "and 13 minutes after sunset (the sun 3 degrees under)")
 	var deep := RealSky.twilight_fill(-0.13, 12.0)
