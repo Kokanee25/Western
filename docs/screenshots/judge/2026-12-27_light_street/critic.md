@@ -98,3 +98,24 @@ The key, kept from the critic: the twilight was A in 03, 09 and 12, B in the res
   the road's dark streaks and pale squares read as shadows with no sun before dawn (01); the night's stars
   "dense, uniform, white". Nothing wrong for 1882.
 
+## After round 2 (two rounds is the limit: these are checked by measure and by eye, not by a critic)
+
+The two faults the second critic named that are the twilight's own were fixed; the frames are job
+`light-street-6` (`after_round2.jpg`: the low sun as the critic saw it, and now).
+
+- **The street brightened when the sun went behind the hills**: the ground's fill came in between the sun 4
+  degrees up and the horizon, the road being near black in the last sun. It now comes in from 8 degrees up
+  (`RealSky.TWILIGHT_FROM`), half-way at 4: by then the sun's light on the road is a fifth of the sky's. The
+  road in the picture, looking east, an hour before sunset to 13 minutes after it (display-linear): 0.0104,
+  0.0136, 0.0132, 0.0090, where it was 0.0105, 0.0069, 0.0116, 0.0090; the lit stone wall falls all the way
+  (101, 93, 85, 63 of 255). The golden hour (9.5 degrees up) and everything from 13 minutes after sunset are
+  the frames the critic saw, to the level.
+- **The yellow glow opposite a sun 4 degrees up (04, 05)**: the tint away from the sun starts at 8 degrees up
+  too. It is a third of the way at 4 degrees: paler, not gone.
+- The road with the sun 4 degrees up behind the camera (rule 11 in 04 and 05) is the same change: it now reads.
+
+**Left, and whose**: the night street (Sean, #2250); the sun's arc, which sets on the street's axis and crosses
+the north sky (Sean, #2250: `sun_arc.jpg`); gold faces and long shadows from a sun 4 degrees up and dust in the
+air into it (rules 5, 6 and 9: the next piece of the light, art); the stars by brightness, the brightest first
+(art); the western peak pale beside a black ridge, and the ground from fifty minutes after sunset (art, with
+the night).
