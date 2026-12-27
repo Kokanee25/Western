@@ -351,14 +351,16 @@ func test_a_ball_into_a_resting_wall() -> void:
 	check(surface[0] != &"" and b.sleep.asleep_n() == asleep, "what kind of board it is can be read without making it (%s)" % [surface])
 	var at: Vector3 = hit.position
 	var dir := (at - from).normalized()
-	# A light's look at it (a room's light reads its wood and keeps hold of it): the member, in no tree,
-	# the row still resting; and it's that same object that goes in when the board is made.
-	var looked := Structure.look(hit.duplicate()).collider as StructureMember
-	check(looked != null and not looked.is_inside_tree() and b.sleep.asleep_n() == asleep, "a look gets the member without making it a node")
-	check(is_same(Structure.look(hit.duplicate()).collider, looked), "a second look gets the same one")
+	# A light's look at it: the row it rests as, to read its wood and its material from; no member is made.
+	var looked := Structure.look(hit.duplicate())
+	check(looked.has("row") and is_same(looked.collider, hit.collider) and b.sleep.asleep_n() == asleep, "a look gets its row, and makes nothing")
+	var row: int = looked.row
+	var drawn := [b.sleep.rows.drawn_material_of(row), b.sleep.rows.drawn_wood_of(row), RoomLight.hit_albedo(looked), RoomLight.hit_colour(looked)]
 	var m := Structure.resolve(hit).collider as StructureMember
 	check(m != null and b.sleep.asleep_n() == asleep - 1, "the member it stands for is made, and only that one")
-	check(is_same(m, looked) and m.is_inside_tree() and m.get_parent() == b, "and it's the one the look held")
+	check(m.member_id == b.sleep.rows.ids[row] and m.is_inside_tree() and m.get_parent() == b, "and it's the one the look read")
+	check(is_same(m.drawn_material(), drawn[0]) and m.drawn_wood() == drawn[1], "drawn in the material and the wood its row said")
+	check(RoomLight.drawn_albedo(m, hit.normal) == drawn[2] and RoomLight.surface_colour(m) == drawn[3], "of the colour the light read of its row")
 	check(hit.rid == m.get_rid(), "the hit's body is the member's own")
 	if m != null:
 		check_eq(m.kind, surface[0], "of the kind read")
@@ -835,6 +837,141 @@ func _lamp_spot(b: Structure, fire: FireSystem) -> Vector3:
 		if best == Vector3.INF or Vector2(p.x - mid.x, p.z - mid.z).length() < Vector2(best.x - mid.x, best.z - mid.z).length():
 			best = p
 	return best + Vector3(0, 0.15, 0)
+
+
+# Each of a building's lamps: what its rays found ([its numbers, its surfaces' colours]).
+static func _light_of(rl: RoomLight, b: FalseFrontBuilding) -> Dictionary:
+	var out := {}
+	for l: RoomLight.Lamp in rl._lamps.values():
+		if l.room != b or not l.shines:
+			continue
+		var numbers: Array = [l.flux, l.rho]
+		var colours: Array = []
+		for h: Dictionary in l.hits:
+			numbers.append_array([h.pos.x, h.pos.y, h.pos.z, h.gain])
+			colours.append_array([h.sound, h.colour, h.char])
+		for s: Array in l.seen:
+			numbers.append(s[1])
+			colours.append(s[2])
+		out[l.node] = [numbers, colours]
+	for z: RoomLight.Zone in (rl._rooms[b] as RoomLight.Room).zones:
+		out[z.probe.name] = [[z.night, z.lamp_flux, z.rho, z.enclosure], []]
+	return out
+
+
+func _light_settled(rl: RoomLight) -> void:
+	var least := int(ceil((RoomLight.tune().refresh_seconds + 0.05) * 60.0))
+	for i in 600:
+		await physics_frames(1)
+		await process_frames(1)
+		if not rl.busy() and i > least:
+			break
+
+
+static func _same_light(a: Array, b: Array) -> bool:
+	if a[1] != b[1] or (a[0] as Array).size() != (b[0] as Array).size():
+		return false
+	for i in (a[0] as Array).size():
+		if absf(float(a[0][i]) - float(b[0][i])) > 0.0001 * maxf(absf(float(a[0][i])), 1.0):
+			return false
+	return true
+
+
+## #2262: every resting board's material and wood read from its row are its member's; a room's light worked
+## out off the rows is the whole building's (its colours the same; its distances but for the last digits: a
+## ray's hit on a cell isn't quite its hit on the board) and makes none of its members; and a lamp still hears of a board it saw at rest breaking or
+## charring.
+func test_the_light_reads_a_resting_buildings_boards() -> void:
+	var was_real: bool = Settings.real_look
+	var was_light: bool = Settings.room_light
+	Settings.real_look = true
+	Settings.room_light = true
+	for spec: String in ["saloon_b", "undertaker"]:
+		var b := _building(spec, spec + "_light")
+		await physics_frames(3)
+		await b.warm_analysis()
+		# Lamps of its own, hung in the air (its furnishing's may shift where they stand, and are put out).
+		for n: Node in get_tree().get_nodes_in_group(&"oil_lamps"):
+			(n as OilLamp).set_lit(false)
+		var lamps: Array[OilLamp] = []
+		for at: Vector3 in [Vector3(0.3, 2.0, 0.25), Vector3(0.7, 1.6, 0.5), Vector3(0.4, 2.2, 0.8), Vector3(0.15, 1.2, 0.6), Vector3(0.85, 2.4, 0.15)]:
+			var lamp := OilLamp.new()
+			lamp.casts_shadows = false
+			b.add_child(lamp)
+			lamp.position = Vector3(at.x * b.width, b.floor_top + at.y, at.z * b.depth)
+			lamp.set_lit(true)
+			lamps.append(lamp)
+		var rl := RoomLight.new()
+		_world.add_child(rl)
+		await _light_settled(rl)
+		var whole := _light_of(rl, b)
+		check(whole.size() > lamps.size(), "%s: its lamps' light worked out (%d)" % [spec, whole.size()])
+		var drawn := {}
+		for m in b.get_members():
+			drawn[m.member_id] = [m.drawn_material(), m.drawn_wood(), RoomLight.drawn_albedo(m, Vector3.UP), RoomLight.surface_colour(m)]
+		var asleep := _rest(b)
+		var rows := b.sleep.rows
+		var wrong := 0
+		for row in rows.size():
+			if rows.asleep[row] == 0:
+				continue
+			var was: Array = drawn[rows.ids[row]]
+			var hit := {"rows": rows, "row": row, "normal": Vector3.UP}
+			if not is_same(rows.drawn_material_of(row), was[0]) or rows.drawn_wood_of(row) != was[1] \
+					or RoomLight.hit_albedo(hit) != was[2] or RoomLight.hit_colour(hit) != was[3]:
+				wrong += 1
+		check(wrong == 0 and asleep > 1000, "%s: every resting board's row says its member's material, wood and colour (%d wrong of %d)" % [spec, wrong, asleep])
+		var single := StructureSleep.single_wakes
+		var looks := StructureSleep.looks
+		# (What the lamps saw as nodes has rested: they hold it by its id.)
+		var rested := 0
+		for l: RoomLight.Lamp in rl._lamps.values():
+			for id: StringName in l.touches:
+				rested += 1 if b.sleep.rows.resting(id) >= 0 else 0
+		check(rested > 0, "%s: boards its lamps' rays met rest too, the light holding none of them (%d)" % [spec, rested])
+		rl.redo()
+		await _light_settled(rl)
+		check(StructureSleep.looks - looks > 0, "%s: the light read its rows (%d)" % [spec, StructureSleep.looks - looks])
+		# (A window's ray to the floor under it goes on past what stands there, and that board is made for it.)
+		var past := StructureSleep.single_wakes - single
+		check(past <= rl.openings_of(b).size() * 4 and asleep - b.sleep.asleep_n() == past, "%s: only what its windows look past was made (%d)" % [spec, past])
+		single = StructureSleep.single_wakes
+		await physics_frames(1)
+		for l: RoomLight.Lamp in rl._lamps.values():
+			if l.shines and l.room == b:
+				rl._cast(l.node, l)
+		check_eq(StructureSleep.single_wakes, single, "%s: every lamp cast again makes none" % spec)
+		var resting := _light_of(rl, b)
+		var bad := 0
+		for k: Variant in whole:
+			if not resting.has(k) or not _same_light(whole[k], resting[k]):
+				bad += 1
+				if bad < 4:
+					print("    %s %s: whole %s, resting %s" % [spec, k, whole[k], resting.get(k)])
+		check(bad == 0 and resting.size() == whole.size(), "%s: the light is the whole building's (%d differ of %d)" % [spec, bad, whole.size()])
+		# A resting board a lamp saw made a node and charred, then broken.
+		var lamp: RoomLight.Lamp = null
+		var hit := {}
+		for l: RoomLight.Lamp in rl._lamps.values():
+			for h: Dictionary in l.hits:
+				if l.room == b and l.shines and not (h.met as Array).is_empty() and b.sleep.rows.resting(h.met[2]) >= 0:
+					lamp = l
+					hit = h
+		if check(lamp != null, "%s: a lamp's bounce off a resting board" % spec):
+			check_eq(RoomLight.met_char(hit.met), 0.0, "at rest it's sound")
+			var m := b.get_member(hit.met[2])
+			b.show_fire(m, 1.0, 0.0)
+			check(is_equal_approx(RoomLight.met_char(hit.met), 1.0), "made a node and charred, the lamp's hold on it says so (%.2f)" % RoomLight.met_char(hit.met))
+			var hits := lamp.hits.duplicate()
+			rl._on_member_broken(m.member_id)
+			rl._recast_broken()
+			check(lamp.dirty and hits.size() > 0, "%s: a board it saw at rest breaks: the lamp looks again" % spec)
+		await wait_until(func() -> bool: return b._letting_go == 0, 900)
+		rl.free()
+		b.free()
+		await physics_frames(3)
+	Settings.room_light = was_light
+	Settings.real_look = was_real
 
 
 func test_a_lamp_lit_in_a_resting_saloon_wakes_no_far_building() -> void:

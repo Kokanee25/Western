@@ -342,8 +342,9 @@
   needs a member gets it made:** `get_member(id)`; `Structure.member_at(collider, shape)` / `resolve(hit)`
   at every query that reads a collider as a member (a ball, a body's contact, a footing, a floor mark, a
   kick, a stain); `member_near` for a contact with no shape; `surface_at` and `boxes_with` read a row
-  without making it (a footstep, the sun's shafts); `Structure.look(hit)` hands a light's ray the member
-  made but out of the tree, the row still resting (the same object goes in when it's made a node);
+  without making it (a footstep, the sun's shafts); `Structure.look(hit)` hands a light's ray the row
+  (`rows`, `row`, `structure`), none made and nothing held: RoomLight reads its wood and material there
+  (`hit_albedo`) and keeps what it saw by structure and id (`_met`, #2262);
   `get_members()`, `by_stack` and a rebatch make it whole. A settle with an analysis is an update that
   reads a member where it is, its node or its row, and makes none (`StructuralAnalysis.begin_update`; a
   record from a row: `Structure.record_of(id)`, `LoadRecord.take_row`, `StructuralAnalysis.geometry_of_row`,

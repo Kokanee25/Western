@@ -8,9 +8,11 @@ extends SceneTree
 ##
 ##   godot --headless --fixed-fps 60 -s res://tools/light_sum.gd -- --world=valley --deterministic --no-folk --no-missions
 ##       [--out=build/light_sum.txt] [--hours=10,22]
-##       [--visit]            then in to the crossroads' buildings, the light worked out with them made of nodes,
-##                            out of town till they rest, and all of it again (what the light looked at while
-##                            they were nodes rests too)
+##       [--visit]            then out of town till all of it rests, and all of it again ("away"); then in
+##                            down Main Street, the light worked out with its buildings made of nodes, out
+##                            again, and all of it a third time ("back")
+##       [--unheld]           nothing a light looked at while it was a node is held one (TownMemory's
+##                            `touched_hold_s` 0): with `--visit`, every room's light read off resting boards
 ##       [--no-town-memory]   every building whole: what the light is when nothing rests
 ##
 ## What it printed (not in the file): how many members are rows, and how many the light's rays made.
@@ -18,6 +20,7 @@ extends SceneTree
 var out_path := "build/light_sum.txt"
 var hours: Array = [10.0, 22.0]
 var visit := false
+var unheld := false
 var _lines: Array[String] = []
 var _rl: Node
 var _tm: Node
@@ -34,6 +37,8 @@ func _initialize() -> void:
 			hours = Array(a.trim_prefix("--hours=").split_floats(","))
 		elif a == "--visit":
 			visit = true
+		elif a == "--unheld":
+			unheld = true
 	_run.call_deferred()
 
 
@@ -55,33 +60,42 @@ func _run() -> void:
 	_clock = valley.find_child("DayCycle", true, false)
 	_clock.set_time(hours[0])
 	_clock.set_physics_process(false)
+	if unheld and _tm != null:
+		for st: Node in _tm._all:
+			st.sleep.touched_hold_s = 0.0
 	await _rested()
 	for h: float in hours:
 		await _pass("rest", h)
 	if visit:
 		var player: Node3D = get_first_node_in_group(&"player")
-		var home := player.global_position
 		var cross: Vector3 = valley.layout.crossroads()
 		var heading: float = valley.layout.main_street_heading()
 		var along := Vector3(-sin(heading), 0.0, -cos(heading))
-		for step: float in [-60.0, 0.0, 60.0, 120.0]:
-			await _hold(player, cross + along * step, 1200)
-			_relight()
-			await _hold(player, cross + along * step, 600)
-		await _hold(player, cross - along * 700.0, 1200)
-		var n := 0
-		while _tm != null and not _tm.settled() and n < 30000:
-			await _hold(player, cross - along * 700.0, 60)
-			n += 60
-		player.global_position = home
+		var out := cross - along * 700.0
+		await _out_of_town(player, out)
 		for h: float in hours:
-			await _pass("back", h, player, cross - along * 700.0)
+			await _pass("away", h, player, out)
+		for step: float in [-50.0, 20.0, 90.0]:
+			await _hold(player, cross + along * step, 600)
+			_relight()
+			await _hold(player, cross + along * step, 240)
+		await _out_of_town(player, out)
+		for h: float in hours:
+			await _pass("back", h, player, out)
 	DirAccess.make_dir_recursive_absolute(out_path.get_base_dir())
 	var f := FileAccess.open(out_path, FileAccess.WRITE)
 	f.store_string("\n".join(_lines) + "\n")
 	f.close()
 	print("light_sum: %d lines to %s" % [_lines.size(), out_path])
 	quit(0)
+
+
+func _out_of_town(player: Node3D, at: Vector3) -> void:
+	await _hold(player, at, 600)  # (TownMemory's `hold_s`, and past it)
+	var n := 0
+	while _tm != null and not _tm.settled() and n < 20000:
+		await _hold(player, at, 30)
+		n += 30
 
 
 func _hold(player: Node3D, at: Vector3, n: int) -> void:
@@ -126,8 +140,8 @@ func _pass(name: String, h: float, player: Node3D = null, at := Vector3.ZERO) ->
 		n += 1
 		still = 0 if _rl.busy() else still + 1
 	var counts: Vector2i = _tm.counts() if _tm != null else Vector2i.ZERO
-	print("%s, %.1f h: %d of %d members are rows; the light made %d nodes and looked at %d resting boards (%.2f MB); %d ticks" % [
-			name, h, counts.x, counts.y, SS.single_wakes - before[0], SS.looks - before[1],
+	print("%s, %.1f h: %d of %d members are rows; the light made %d nodes and looked at %d resting boards (%d since the start; %.2f MB); %d ticks" % [
+			name, h, counts.x, counts.y, SS.single_wakes - before[0], SS.looks - before[1], SS.looks,
 			(OS.get_static_memory_usage() - int(before[2])) / 1048576.0, n])
 	_dump("%s@%s" % [name, h])
 
