@@ -84,7 +84,7 @@ func _place(angle: String) -> void:
 		"rye":
 			_aim(Vector3(3.59,1.346,8.988),Vector3(2.58,1.272,9.19),31.8)
 		"front":
-			_aim(Vector3(5.57,1.25,10.71),Vector3(1.80,1.34,8.53),43.0)
+			_aim(Vector3(5.92,1.36,10.46),Vector3(1.80,1.27,8.43),46.0)
 		"stock":
 			_aim(Vector3(1.527,1.709,10.777),Vector3(0.29,1.658,10.056),27.8)
 
@@ -112,12 +112,19 @@ func _series() -> void:
 		errors.append("output blocked")
 		return
 	_setup_set()
+	# Supply broad return light from the missing customer room in the full
+	# cabinet view. Keep it fixed across the entire four-state sequence.
+	var aisle := _source(Vector3(4.90,1.32,8.39),Color("ecd7b3"),1.65,5.3,0)
+	aisle.shadow_enabled = false
+	aisle.light_specular = 0.37
+	aisle.light_volumetric_fog_energy = 0.0
 	_place("service")
 	var last := 0.0
 	for angle: String in ANGLES:
 		var next := 21.5 if angle in ["service","rye"] else (17.6 if angle in ["stock","dusk"] else 12.0)
 		_switch("old")
 		_place(angle)
+		aisle.visible = angle == "front"
 		if last != next:
 			await _hour(next)
 			last = next

@@ -32,12 +32,12 @@ void fragment() {
 	streak *= 1.0-smoothstep(0.14,0.71,abs(n.y));
 	float divide = abs(fract(UV.x*2.0)-0.5);
 	float seam = 1.0-smoothstep(0.003,0.008+fwidth(divide),divide);
-	float stripe = (0.13+0.08*edge)*streak + seam*0.016 + f*0.094;
-	ALBEDO = tint * (0.135 + 0.09*edge);
+	float stripe = (0.115+0.095*edge)*streak + seam*0.009 + f*0.049;
+	ALBEDO = tint * (0.069 + 0.042*edge);
 	ROUGHNESS = 0.136 + 0.031*ripple + 0.05*edge;
 	SPECULAR = 0.41;
 	METALLIC = 0.0;
-	EMISSION = through*tint*(1.0-0.72*f) + vec3(0.95,0.87,0.72)*stripe
-			+ tint*0.045*(f+0.3*edge);
+	EMISSION = through*tint*(1.0-0.72*f) + mix(vec3(1.0),tint,0.23)*stripe
+			+ tint*0.021*(f+0.3*edge);
 	ALPHA = clamp(dark + f*0.32 + edge*0.22 + 0.25*streak,0.14,0.965);
 }

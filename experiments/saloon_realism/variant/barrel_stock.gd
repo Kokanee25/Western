@@ -6,14 +6,14 @@ const GLASS := preload("res://experiments/saloon_realism/variant/bottle_wall.gds
 const SPIRITS := preload("res://experiments/saloon_realism/variant/spirits.gdshader")
 # Glass tint, absorption, liquor and capsule.
 const TYPES := {
-	"liquor_quart":["b97232",0.56,"a2490f","6d2117"],
-	"liquor_quart_flint":["cde2cc",0.25,"b96416","552c1c"],
-	"liquor_flask":["ad6a2c",0.52,"b34c0d","37503c"],
+	"liquor_quart":["956131",0.67,"94551c","6d2117"],
+	"liquor_quart_flint":["cde2cc",0.25,"ab6b22","552c1c"],
+	"liquor_flask":["9a6a34",0.66,"995b19","37503c"],
 	"beer_bottle":["73401b",0.67,"7a340c","714636"],
 	"bitters_bottle":["7e4319",0.54,"82280d","a24821"],
 	"gin_case_bottle":["297044",0.72,"27563a","3b4031"],
 	"ginger_beer_bottle":["d4af82",0.54,"846651","714522"],
-	"decanter":["d8e7e5",0.20,"bd601b","ac7626"]
+	"decanter":["d8e7e5",0.20,"ab691a","ac7626"]
 }
 var shapes := Shapes.new()
 var labels := Labels.new()

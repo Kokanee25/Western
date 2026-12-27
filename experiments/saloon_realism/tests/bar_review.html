@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The New Occidental · Millwork and bottles</title>
+<style>
+:root{color-scheme:dark;--paper:#f1e4cd;--gold:#e3b571;--rule:#564837}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:24px 3vw;max-width:1390px;background:#151311;color:var(--paper);font:15px/1.45 system-ui,sans-serif}
+header,nav,.tools,footer,.trail{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.tools,footer,.trail{justify-content:space-between}
+h1{font:normal clamp(28px,3vw,44px) Georgia,serif;letter-spacing:-.025em;margin:.12em 0 .25em}
+p{color:#ccbeaa;margin:.65em 0}
+small{color:var(--gold);font-weight:600;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+button,select,a{font:inherit;border:1px solid var(--rule);background:#24201c;color:var(--paper);border-radius:4px;padding:.46em .8em;text-decoration:none;cursor:pointer}
+button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#231b13}
+a:hover,button:hover,select:hover{border-color:var(--gold)}
+.tools{padding:.78rem 0;border-top:1px solid var(--rule)}
+label{color:#b9a790}
+select{margin-left:.6em}
+figure{position:relative;margin:0;aspect-ratio:16/9;overflow:hidden;background:#060504;--cut:50%}
+img{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+#right{clip-path:inset(0 0 0 var(--cut))}
+#divider{position:absolute;left:var(--cut);width:1px;height:100%;background:#ffe7ca;pointer-events:none;box-shadow:0 0 6px #000}
+#slider{position:absolute;inset:0;height:100%;width:100%;margin:0;opacity:0;cursor:ew-resize}
+figure:focus-within{outline:2px solid var(--gold)}
+.cap{position:absolute;bottom:.8rem;padding:.2em .64em;border:1px solid #a9865566;background:#15110edd;color:var(--paper);border-radius:.25em;pointer-events:none}
+#lc{left:.8rem}#rc{right:.8rem}
+footer{padding:.8rem 0;border-bottom:1px solid var(--rule)}
+.trail{margin-top:.65rem}
+@media(max-width:770px){body{padding:12px;font-size:13px}.tools nav{order:3}header nav{margin-bottom:.8em}button,select,a{padding:.42em .57em}.cap{bottom:6px}}
+</style>
+<header>
+<div><small>Salt Creek · Godot 4.7.2 · Bar study</small><h1>The New Occidental</h1></div>
+<nav id="tabs" aria-label="Camera angle"></nav>
+</header>
+<div class="tools">
+<label>Left<select id="a"></select></label>
+<nav><button id="wood">Isolate woodwork</button><button id="glass">Isolate bottles</button></nav>
+<label>Right<select id="b"></select></label>
+</div>
+<figure>
+<img id="left" alt="Left comparison"><img id="right" alt="Right comparison">
+<div id="divider"></div>
+<span id="lc" class="cap"></span><span id="rc" class="cap"></span>
+<input type="range" id="slider" aria-label="Reveal the left image" min="0" max="1000" value="500">
+</figure>
+<footer>
+<nav><button id="old">Original</button><button id="split">Compare</button><button id="new">Rebuilt</button></nav>
+<span>Drag anywhere on the image to compare.</span>
+<a id="hero">Open smooth preview ↗</a>
+</footer>
+<div class="trail"><p id="note"></p><nav><a href="labels.png">11 labels</a><a href="measurements.json">Pixel checks</a></nav></div>
+<script>
+const $=id=>document.getElementById(id);
+const options={old:'Original',wood:'New bar only',new:'New bar and bottles',reset:'Original restored'};
+const angles={
+ dusk:['Dusk','Watch the lamp reflection cross the oak. Check the labels in the mirror bays.'],
+ front:['Bar front','Compare the curved counter edge, raised panels, brackets and brass rail.'],
+ rye:['Rye bottle','Look at the paper edge, wax seal, shoulder and the level of the spirit.'],
+ stock:['Shelf','Compare the bottle shapes, glass colours and placement against the woodwork.'],
+ service:['Night','Check how much detail survives at customer distance in the lamplight.']
+};
+const a=$('a'), b=$('b');
+let view='dusk';
+function setSlide(v){
+ $('slider').value=v;
+ document.querySelector('figure').style.setProperty('--cut',v/10+'%');
+ $('divider').hidden=v===0||v===1000;
+ $('lc').hidden=v<240;$('rc').hidden=v>760;
+}
+function refresh(){
+ $('left').src=view+'-'+a.value+'.png'; $('right').src=view+'-'+b.value+'.png';
+ $('lc').textContent=options[a.value]; $('rc').textContent=options[b.value];
+ $('hero').href=view+'-hero.png'; $('note').textContent=angles[view][1];
+ for(const tab of $('tabs').children)tab.setAttribute('aria-pressed',String(tab.dataset.key===view));
+}
+function show(l,r,p=500){a.value=l;b.value=r;refresh();setSlide(p)}
+for(const [key,[title]] of Object.entries(angles)){
+ const tab=document.createElement('button');tab.textContent=title;tab.dataset.key=key;
+ tab.onclick=()=>{view=key;refresh()};$('tabs').append(tab);
+}
+for(const el of [a,b]){
+ for(const [v,name] of Object.entries(options))el.add(new Option(name,v));
+ el.onchange=()=>{refresh();setSlide(500)};
+}
+$('slider').oninput=e=>setSlide(+e.target.value);
+$('wood').onclick=()=>show('old','wood');
+$('glass').onclick=()=>show('wood','new');
+$('old').onclick=()=>show('old','new',1000);
+$('new').onclick=()=>show('old','new',0);
+$('split').onclick=()=>show('old','new');
+show('old','new',0);
+</script>
+</html>

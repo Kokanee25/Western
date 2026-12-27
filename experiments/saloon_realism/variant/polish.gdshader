@@ -4,11 +4,9 @@ uniform sampler2D oak : source_color, repeat_enable, filter_linear_mipmap_anisot
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float board_seed = 0.0;
 varying vec3 local;
-varying vec3 n;
 
 void vertex() {
 	local = VERTEX;
-	n = NORMAL;
 }
 
 float ring(vec2 delta, float radius, float scuff) {
@@ -23,8 +21,8 @@ void fragment() {
 	float z = local.z + max(0.0,1.095-local.y)*smoothstep(0.44,0.5,local.z);
 	vec2 uv = vec2(local.x,z);
 	float k = floor((z+0.34)/0.1615);
-	vec2 scan = uv * vec2(0.89,1.43) + vec2(0.093,0.244)*k+vec2(board_seed,0.211);
-	vec3 timber = texture(oak,scan).rgb;
+	vec2 scan = uv.yx * vec2(1.74,0.50) + vec2(0.137,0.244)*k+vec2(board_seed,0.211);
+	vec3 timber = mix(texture(oak,scan).rgb,vec3(0.34,0.185,0.092),0.20);
 	float scuff = texture(grain,scan*vec2(0.32,0.81)).r;
 	float tooth = texture(grain,scan*1.32).r;
 	float px = max(fwidth(z),0.00001);
@@ -32,7 +30,7 @@ void fragment() {
 	float seam = (1.0-smoothstep(0.00025,0.0008+px,line))*min(1.0,0.001/px);
 	float rubbed = smoothstep(0.275,0.50,z+0.07*(scuff-0.5));
 	float figure = sin(local.x*5.3+sin(z*9.61)+tooth*1.5);
-	vec3 stain = mix(vec3(0.365,0.174,0.084),vec3(0.64,0.35,0.17),rubbed);
+	vec3 stain = mix(vec3(0.24,0.168,0.102),vec3(0.45,0.325,0.182),rubbed);
 	vec3 wood = timber * stain * (0.86+0.058*figure+0.09*cos(k*2.71)+0.39*scuff);
 	float marks = ring(uv-vec2(-0.53,0.187),0.034,scuff);
 	marks += ring(uv-vec2(-0.495,0.177),0.035,tooth)*0.5;
@@ -42,7 +40,7 @@ void fragment() {
 	float edge = min(abs(z-0.411),abs(z-0.426));
 	float border = (1.0-smoothstep(0.001,0.0016+px,edge))*min(1.0,0.003/px);
 	ALBEDO = mix(wood*(1.0-0.5*seam+0.39*marks), vec3(0.51,0.27,0.069),border);
-	ROUGHNESS = clamp(0.27+tooth*0.18+seam*0.34+marks*0.25-0.09*rubbed,0.23,0.71);
+	ROUGHNESS = clamp(0.247+tooth*0.18+seam*0.34+marks*0.25-0.05*rubbed,0.24,0.71);
 	SPECULAR = 0.36;
 	METALLIC = border*0.76;
 	// Small variations in the finish break up the long specular reflection.
