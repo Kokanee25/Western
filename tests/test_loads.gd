@@ -374,6 +374,7 @@ func test_a_support_handed_more_once_its_packed() -> void:
 	var list := a.received_by(&"t/post")
 	check(list.size() == 2 * StructuralAnalysis._LOAD and list.decode_double(16) == 10.0
 			and list.decode_double(StructuralAnalysis._LOAD + 16) == 20.0, "both, in the order they came")
+	a._in_one_place()  # (as an update begins)
 	check(a._handed(&"t/post") == list and a._at[0] == -1, "taken out to be changed, it's all of them, and out of the packed list")
 	check_eq(a.received_by(&"t/post"), list, "read the same after")
 	check(a._handed(&"t/joist").is_empty(), "nothing on the joist")

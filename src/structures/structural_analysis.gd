@@ -244,6 +244,8 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 	if _structure != structure or _structure == null:
 		return false
 	var t_seeds := Prof.start()
+	if _fresh:
+		_in_one_place()
 	_fresh = false
 	# A member is read where it is: its node, or, at rest as a row, its row (MemberRows: `tab`, none
 	# made for the reading; #2209: a ball through a resting barber's wall made 193 members here, the
@@ -594,6 +596,13 @@ func _unpack(id: StringName, n: int) -> void:
 	if since != null:
 		list.append_array(since)
 	_received[id] = list
+
+
+# From the top is over: a support handed more after its list was packed (one on a rung with what it holds
+# up) has it all in `_received`, so an update finds each support's in one place or the other.
+func _in_one_place() -> void:
+	for id: StringName in _received.keys():
+		_unpack(id, _number_of_id(id))
 
 
 # An update's: what `id` has been handed. `begin_update` has taken out of the packed list everything it
