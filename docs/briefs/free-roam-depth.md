@@ -27,6 +27,7 @@ played through the dev bridge before its PR (`docs/playtests/long-run/README.md`
 | 2 | **What you overhear, you can use** | `Overheard` (what you stood and heard), the notebook, each line's `needs`, the suggested replies | A Speech source `heard` ("Harlan heard this line"): replies that open only once you've heard the thing; the replies written |
 | 3 | **Tomorrow remembers tonight** | `TownHappenings`' day plan (`due`), `TownMoney`'s debts, `TownNews`, regard, the save | A deed leaves an entry in a later day's plan: the man you laid out comes back with a friend, the debt is asked again with you named in it, the drunk you jailed wants his breakfast |
 | 4 | **The deputy's job** | `TownLaw` (arrest, the jail, let go, the drunk tank, looking the other way), the asks (#2206 piece 3), wages on payday | Your own wage, a round, the cell's morning, the morning's word with the doctor; then papers, fees and fines (the list below) |
+| 4b | **Strangers in town** (Sean, 2026-12-27: before step 5) | `OutlawBrain`, `TownHappenings`, `TownLaw` | Bandits ride in on a weekday and make trouble: `docs/briefs/strangers-in-town.md`, in three steps |
 | 5 | **Evenings differ** | the seeded plan and deals | Seeded by the day and the save, not by the start: a fresh game is another evening |
 
 ### 1. Ways to lose
@@ -74,9 +75,9 @@ played through the dev bridge before its PR (`docs/playtests/long-run/README.md`
 The second (#2272): `TownPapers` and `TownFines`; played in `docs/playtests/long-run/papers-and-fines.md`, with the blind playtest
 `blind-deputy.md`. Each figure's source is in the data's `_doc`.
 **The blind verdict was not yet a yes:** partly for the dutiful one (Saturday a real evening's work, Sunday to Friday empty), yes for the
-bad one's lies, no for his violence. The hold-up costs the badge now (fixed after). **Left, Sean's to place before or after step 5:**
-a man shot who stays standing is no news to anyone; the days between paydays have little for a deputy to do; the smaller things
-in `blind-deputy.md`.
+bad one's lies, no for his violence. The hold-up costs the badge now (fixed after). **Left:**
+a man shot who stays standing is no news to anyone, and the days between paydays have little for a deputy to do: both go to step 4b,
+before step 5 (Sean, 2026-12-27). The smaller things are in `blind-deputy.md`.
 
 The list is the next section. First PR: the wage, the round, the cell's morning and the morning's word with
 the doctor. Second: papers, fees and fines. The town's chores go last and only if they're fun.
@@ -107,7 +108,7 @@ against a published source before it's built** (candidates below) and the source
 | **A body found** | send for the doctor (the coroner), keep people off it, the undertaker after | the doctor fetched for the hurt | the dead: who's sent for, who's kept back |
 | **Things missing** | a theft told to you (the bread off the feed bin), a pickpocket, a strayed horse | a thief can be arrested | a report you can follow by what you've heard (step 2) |
 | **The pay** | the mine's pay comes in on Saturday; you're asked to stand by it | payday itself | the ask, and what's lost if you're at cards instead |
-| **Strangers** | who rode in today and where he's staying; a notice that came by the post | no | PROPOSED: with the gang's part of the story, not before |
+| **Strangers** | who rode in today and where he's staying; a notice that came by the post | no | step 4b (Sean, 2026-12-27): `strangers-in-town.md` |
 | **Fire** | raise the alarm, start the bucket line | fire spreads and is put out with water | the alarm as the deputy's to raise |
 | **A gun rule in town** | whether Salt Creek has one (guns left at the bar) | "Put that up or get out" | **Sean's call later**: a town ordinance or none |
 | **The town's chores** | the street lamps, a dead dog in the road, a loose plank in the walk | no | last; only if they're funny |
