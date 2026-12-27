@@ -242,9 +242,15 @@ true one again from 18: the night is untouched), so the afterglow, the sky's lig
 street and the clouds' last colour come down over the real twilight's length (the true air's fall reaches the
 game's night level a quarter of an hour after sunset). `RealSky.twilight_eye` is the eye opening for the
 failing daylight: the sun's light, the sky's (the shader's `sun_light`) and what the clouds and haze take of
-them times `sky.twilight_eye` from the horizon down, 1 with the sun over `sky.twilight_eye_from`; never the
-lamps, the moon or the stars. The sun's own light, its disk, the stars and the moon keep the true sun.
-DayCycle's `daylight` (exposure, RoomLight's windows, SightLight) still ends with the sun 3 degrees down.
+them times `sky.twilight_eye` at the horizon and `sky.twilight_eye_dusk` from 4 degrees under it, 1 with the
+sun over `sky.twilight_eye_from`; never the lamps, the moon or the stars. **The blue hour**
+(`sky.twilight_blue`, the shader's `scatter` and its CPU copy `RealSky.twilight_tint` for the fog, the clouds
+and the far land): with the sky's sun under the horizon the sun's scattered light away from the afterglow goes
+toward `TWILIGHT_COLOUR` at its own brightness, the dial's share 13 minutes after sunset and all of it by half
+an hour (single scattering has no blue hour: the dusk sky drew rose, then maroon through grade A). The sun's own
+light, its disk, the stars and the moon keep the true sun. DayCycle's `daylight` (exposure, RoomLight's
+windows, SightLight) still ends with the sun 3 degrees down. The rig's street shots:
+`tools/lighting_bakeoff/plans/street.json` (`"world": true` shots, `--shots=`), trial dials `sky.<section>.<dial>`.
 **The clouds** (`src/render/cloud_layer.gdshader`): a dome kept on the camera, drawn at the back of the
 depth range (behind everything, over the sky), a flat sheet `height` m up, two scales of a tiling noise
 and a broad one bunching them, Beer and powder along the light (Schneider 2015), lit by the sun at a
