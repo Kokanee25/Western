@@ -27,6 +27,7 @@ func _town(day := 3, h := 14.0) -> TownDeputy:
 	t = Run.make(7, self)
 	StoryState.set_fact("nolaw.deputy", true, 2, 10.0)
 	_at(day, h)
+	t.folk.badge.job.d.papers.list = []  # (papers to serve are test_town_papers.gd's)
 	return t.folk.badge.job
 
 
@@ -47,6 +48,8 @@ func _hear(j: TownDeputy, g: StringName = &"") -> Array:
 		var l: Array = say.pop_front()
 		out.append(l[0])
 		check(l[1] != "" and not "{" in String(l[1]), "%s has its words: %s" % [l[0], l[1]])
+		var need := String(Speech.needs_of(String(l[0])).get("deputy", ""))
+		check(need == "" or j.speech_deputy(need, null, {}), "%s is true as he says it (%s)" % [l[0], need])  # (or Speech turns it down: a fee went unpaid)
 		j.said(l)
 		if (l[2] as Dictionary).has("ask"):
 			say = j.answer(g) + say
@@ -372,6 +375,6 @@ func test_it_all_keeps_through_a_save() -> void:
 func test_every_line_of_his_has_a_need_that_can_hold() -> void:
 	_town(3)
 	for id: String in TownScript.lines():
-		if id.begins_with("deputy.") and String(id.get_slice(".", 1)) in ["morning", "round", "heard", "book", "cell", "wage"]:
+		if id.begins_with("deputy.") and String(id.get_slice(".", 1)) in ["morning", "round", "heard", "book", "cell", "wage", "paper"]:
 			var n := TownScript.says_needs(id)
 			check(n.has("player") and (n.has("fact") or id == "deputy.wage.off"), "%s asks for you, and the badge" % id)

@@ -1579,7 +1579,11 @@ func _built_head(v: Dictionary, to: StringName, here := false) -> String:
 				&"door_left":
 					return "%s found the door standing open in the morning." % _cap(_whom(v))
 				&"lied":
-					return "%s told %s the street was walked, and it wasn't." % [doer, _whom(v)]
+					return "%s told %s a thing was done, and it wasn't." % [doer, _whom(v)]
+				&"served":
+					return "%s served a paper on %s, %s." % [doer, _whom(v), at]
+				&"not_served":
+					return "%s went to the doctor about a paper, and it was never served." % _cap(_whom(v))
 				&"badge_taken":
 					return "Doc's had the badge off %s." % ("you" if v.who == HARLAN and to == HARLAN else name_of(v.who))
 			return "%s arrested %s, %s." % [doer, _whom(v), at]

@@ -33,8 +33,30 @@
     "cells": 2,
     "go_h": 12.0
   },
+  "papers": {
+    "_doc": "Papers to serve (#2272; TownPapers, src/people/town_papers.gd). `fee_c`: a dollar a paper. Caldwell, Kansas, paid its marshal 'for serving legal process, the same fee as Sheriffs in like cases' (ordinance of 14 August 1879, sec. 7: Kansas Historical Quarterly vol. 26 no. 3, Autumn 1960, p. 333), and a sheriff's in Colorado's first-class counties was, 'For serving and returning summons on each party served, one (1) dollar' (General Laws of the State of Colorado, 1877, sec. 1172, pp. 432-433; a dollar and a quarter in the second class; mileage left out). Read at archive.org (kansashistorical26kansrich, generallawsstat00clargoog). The rest PROPOSED. One paper at a time, the next no sooner than `every_days` after the last was given, handed over between `hours` when he's nothing else to say; `list` in order: `whom` it's for, `by` whom, over `sum` cents, or a `debt` TownMoney still has owing; `on` payday: only then (the shift boss is in town of a Saturday). He asks after one the next morning, then each `ask_days`. Told a yes that wasn't so, he hears of it from `by` the morning after (`told_h`). `court_days` after it's served a debt's paid as far as the man's pocket goes. `by`, within `thanks_m`, thanks you `thanks_s` on.",
+    "fee_c": 100,
+    "hours": [9.0, 21.5],
+    "every_days": 3,
+    "ask_days": 3,
+    "told_h": 6.5,
+    "court_days": 3,
+    "thanks_m": 14.0,
+    "thanks_s": 5.0,
+    "list": [
+      {"id": "hundred_eighteen", "whom": "shift_boss", "by": "wagonwright", "sum": 11800, "on": "payday"},
+      {"id": "board", "whom": "townsman", "by": "landlady", "debt": true},
+      {"id": "four_dollars", "whom": "section_hand", "by": "saloon_girl", "debt": true}
+    ]
+  },
+  "replies": {
+    "_doc": "Harlan's words on T (TownReplies), PROPOSED",
+    "paper.serve": "This is for you. It's from the county."
+  },
   "keys": {
     "asks": "Nod: you walked it. Shake your head: you didn't.",
+    "asks_paper": "Nod: he's got it. Shake your head: he hasn't.",
+    "paper": "A paper for {whom}. Find him and face him: T hands it over.",
     "round": "The round, after ten: E at the doors of {doors}.",
     "try": "E: try the door",
     "shut": "E: pull the door to"

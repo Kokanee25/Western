@@ -39,6 +39,7 @@ func _valley(day: int, hour: float) -> void:
 	holder.add_child(valley)
 	await physics_frames(5)
 	player = get_tree().get_first_node_in_group(&"player") as Player
+	valley.folk.badge.job.d.papers.list = []  # (papers to serve are test_town_papers_valley.gd's)
 	await _at(day, hour)
 
 

@@ -12,6 +12,7 @@ extends RefCounted
 ## - **The morning's word**: did you walk it? He goes by what he's heard (TownNews, his own versions) and the jail's
 ##   book; when he's heard nothing he asks, and a yes the open door gives the lie to is held against you
 ##   (config/badge.json's `lied`). Then a thing against you and a thing for you, as he has them.
+## - **Papers to serve** (#2272): TownPapers `papers`.
 
 const DATA := "res://config/deputy.json"
 const DOC := FetchHelp.DOCTOR
@@ -19,6 +20,11 @@ const DOC := FetchHelp.DOCTOR
 const SETTLE_S := 4.0
 ## What the news holds that he'd speak of, worst first, and the good after.
 const AGAINST := ["down", "looked_away"]
+## News that's the deputy's doing whoever's name he had with it (one telling in three goes wrong): a door left open all
+## night, and what nobody but the deputy does.
+const NAMELESS := [&"door_left", &"served", &"not_served"]
+## What of it goes down in his book as he's told it (`marked`).
+const MARKS := [&"served", &"not_served"]
 const FOR := ["shooter", "theft", "settled", "fight", "drunk"]
 
 var badge: TownBadge
@@ -40,6 +46,12 @@ var word_day := -1
 var remarks := {}
 ## Every record he's taken in (as text), spoken of or not.
 var known := {}
+## The county's matters he's been told of: record id -> {law, whom (as he was told it), day}.
+var marked := {}
+## Papers to serve (#2272).
+var papers: TownPapers
+## The question he's waiting on (`ask` of its line): "round", or a paper's.
+var asking := {"ask": "round"}
 var log: Array = []
 var _look := 0.0
 var _told_night := -1
@@ -49,6 +61,7 @@ func _init(b: TownBadge = null, data: Dictionary = {}) -> void:
 	badge = b
 	vf = b.vf if b != null else null
 	d = data if not data.is_empty() else load_data()
+	papers = TownPapers.new(self)
 	Speech.source(&"deputy", speech_deputy)
 
 
@@ -89,6 +102,7 @@ func look(p: Player) -> void:
 	if not TownBadge.worn():
 		return
 	listen()
+	papers.look()
 	if asked_from < 0:
 		return
 	var today := vf.town_day()
@@ -381,23 +395,40 @@ func wage_due() -> int:
 func _wage_lines(day: int, id := "") -> Array:
 	var fees := _fees().size() * int(_w().get("arrest_c", 0))
 	var days := days_owed(day)
-	if days + fees <= 0:
+	var served := papers.fee()
+	if days + fees + served <= 0:
 		return []
 	if id == "deputy.wage.off":  # (squared up: one sum, one line)
-		return [_line(id, {"sum": TownMoney.words(days + fees)}, {"pay": days + fees, "day": day, "fees": true})]
+		var all := days + fees + served
+		return [_line(id, {"sum": TownMoney.words(all)}, {"pay": all, "day": day, "fees": true, "papers": papers.unpaid()})]
 	if id == "":
 		id = "deputy.wage" if day == vf.town_day() else "deputy.wage.late"
 	var out := [_line(id, {"sum": TownMoney.words(days)}, {"pay": days, "day": day, "fees": fees == 0})]
 	if fees > 0:
 		out.append(_line("deputy.wage.arrests", {"over": TownMoney.words(fees)}, {"pay": fees, "fees": true}))
+	if served > 0:
+		out.append(_line("deputy.wage.papers", {"over": TownMoney.words(served)}, {"pay": served, "papers": papers.unpaid()}))
 	return out
+
+
+## `say`, what he's still to say, its pay counted again: your answer just now may have put a paper on it.
+func recount(say: Array) -> Array:
+	var at := -1
+	var out: Array = []
+	for l: Array in say:
+		if l.size() > 2 and (l[2] as Dictionary).has("pay"):
+			at = out.size() if at < 0 else at
+		else:
+			out.append(l)
+	return say if at < 0 else out.slice(0, at) + _wage_lines(wage_due()) + out.slice(at)
 
 
 ## Into his hand, as it's said.
 func _pay(x: Dictionary) -> void:
 	if x.has("day"):
 		paid_to = int(x.day)
-	if bool(x.fees):
+	papers.pay(x.get("papers", []))
+	if bool(x.get("fees", false)):
 		for a: Dictionary in arrests:
 			a.paid = true
 	var p := badge._player()
@@ -421,6 +452,7 @@ func listen() -> void:
 		return
 	for rid: int in (vf.news.versions.get(DOC, {}) as Dictionary):
 		var k := str(rid)
+		_mark(k, rid)
 		if known.has(k):
 			continue
 		var v := vf.news.version_of(DOC, rid)
@@ -431,6 +463,16 @@ func listen() -> void:
 			_note("heard", [what])
 		elif v.who == TownNews.HARLAN and v.get("law", &"") != &"round" and badge._since_sworn(vf.news.record(rid)):
 			known[k] = "other"
+
+
+## The county's matters he's been told of go down in his book: told news as small as that fades from every other man
+## overnight (TownNews.overnight), and he'd ask next morning after what he'd been told at supper.
+func _mark(k: String, rid: int) -> void:
+	var v := vf.news.version_of(DOC, rid)
+	if not marked.has(k) and v.get("law", &"") in MARKS:
+		marked[k] = {"law": String(v.law), "whom": String(v.whom), "day": int(vf.news.record(rid).get("day", vf.town_day()))}
+		if marked.size() > 40:
+			marked.erase(marked.keys()[0])
 
 
 func _remark_of(rid: int, v: Dictionary) -> String:
@@ -453,8 +495,10 @@ func _remark_of(rid: int, v: Dictionary) -> String:
 func _has(rid: int, verb: StringName) -> bool:
 	if rid <= 0 or vf.news == null:
 		return false
+	if marked.has(str(rid)) and marked[str(rid)].law == String(verb):
+		return true
 	var v := vf.news.version_of(DOC, rid)
-	return not v.is_empty() and v.get("law", &"") == verb and (verb == &"door_left" or v.who == TownNews.HARLAN)
+	return not v.is_empty() and v.get("law", &"") == verb and (verb in NAMELESS or v.who == TownNews.HARLAN)
 
 
 ## What he's just spoken of to Harlan he's no need to tell him again as news.
@@ -478,6 +522,7 @@ func lines(plain := false) -> Array:
 	var out: Array = []
 	if word_day != vf.town_day() and vf.town_day() > sworn_day() and FolkDayBook.in_hours(h, _m().get("hours", [7.0, 12.0])):
 		out = _round_word()
+		out += papers.morning()
 		if not plain:
 			out += _remarks()
 		out += _cells()
@@ -491,6 +536,8 @@ func lines(plain := false) -> Array:
 			out += [_line("deputy.round.ask"), _line("deputy.round.doors", {}, {"asked": true})]
 		else:
 			out.append(_line("deputy.round.ask.again", {}, {"asked": true}))
+	if out.is_empty() and not plain:  # (one matter at a time: the next is another walk out)
+		out = papers.day_lines()
 	return out.filter(func(l: Array) -> bool: return String(l[1]) != "")
 
 
@@ -514,11 +561,19 @@ func _round_word() -> Array:
 		return []
 	if _has(int(n.round), &"round") and walked(n) and not _has(int(n.left), &"door_left"):
 		return [_line("deputy.round.heard", {}, {"answer": "heard"})]
-	return [_line("deputy.round.asks", {}, {"ask": true})]
+	return [_line("deputy.round.asks", {}, {"ask": "round"})]
 
 
-## Harlan's answer to "Did you walk it?": &"nod", &"shake" or &"" (nothing). What he says to it.
+## How to answer him, on the screen.
+func ask_keys() -> String:
+	return String((d.get("keys", {}) as Dictionary).get("asks" if asking.ask == "round" else "asks_" + String(asking.ask), ""))
+
+
+## Harlan's answer to what he asked (`asking`; the round's "Did you walk it?" here): &"nod", &"shake" or &"" (nothing).
+## What he says to it.
 func answer(g: StringName) -> Array:
+	if asking.ask == "paper":
+		return papers.answer(String(asking.paper), g)
 	var n := _last_night()
 	if n.is_empty():
 		return []
@@ -550,12 +605,26 @@ func answer(g: StringName) -> Array:
 	if left:
 		_told_you(int(n.left))
 	_note("answered", [how, walked(n)])
-	if how == "lied" and vf.news != null:
-		var r := vf.news._new_record(&"rough", Vector3.ZERO)
-		r.merge({"rough": true, "law": &"lied", "grave": false, "who": TownNews.HARLAN, "whom": DOC}, true)
-		vf.news._version(DOC, r, &"saw").merge({"how": &"saw", "rough": true, "law": &"lied", "grave": false, "who": TownNews.HARLAN, "whom": DOC}, true)
-		_told_you(int(r.id))
+	if how == "lied":
+		lied()
 	return [_line(id, slots)]
+
+
+## He has it that Harlan told him what wasn't so, and has said it to his face.
+func lied() -> void:
+	_his_own(&"lied", DOC)
+
+
+## What the doctor knows for himself of Harlan: a piece of news he holds as seen, and needn't tell him.
+func _his_own(verb: StringName, whom: StringName) -> int:
+	if vf.news == null:
+		return 0
+	var r := vf.news._new_record(&"rough", Vector3.ZERO)
+	var it := {"rough": true, "law": verb, "grave": false, "who": TownNews.HARLAN, "whom": whom}
+	r.merge(it, true)
+	vf.news._version(DOC, r, &"saw").merge(it.merged({"how": &"saw"}), true)
+	_told_you(int(r.id))
+	return int(r.id)
 
 
 ## One thing against him, and one for him: of the news he's heard, and the jail's book.
@@ -623,6 +692,9 @@ func _cells() -> Array:
 ## `l` said out loud: what it settles is so.
 func said(l: Array) -> void:
 	var x: Dictionary = l[2] if l.size() > 2 else {}
+	if x.has("ask"):
+		asking = x
+	papers.said(x)
 	if x.has("answer"):
 		_told_you(int(_last_night().round))
 		_last_night()["answered"] = String(x.answer)
@@ -664,7 +736,7 @@ func said_all() -> void:
 func speech_deputy(want: Variant, _speaker: Node, _opts: Dictionary) -> bool:
 	match String(want):
 		"owed":
-			return days_owed(vf.town_day()) > 0 or not _fees().is_empty()
+			return days_owed(vf.town_day()) > 0 or not _fees().is_empty() or papers.fee() > 0
 		"off":
 			return not TownBadge.worn() and StoryState.has_fact(TownBadge.TAKEN)
 		"payday":
@@ -679,7 +751,7 @@ func speech_deputy(want: Variant, _speaker: Node, _opts: Dictionary) -> bool:
 			return vf.law != null and not vf.law.kept.is_empty()
 		"quiet":
 			return _heard_nothing()
-	return false
+	return papers.speech(String(want))
 
 
 func _note(what: String, more: Array = []) -> void:
@@ -692,7 +764,8 @@ func _note(what: String, more: Array = []) -> void:
 
 func to_dict() -> Dictionary:
 	return {"asked_from": asked_from, "asked_day": asked_day, "nights": nights.duplicate(true), "arrests": arrests.duplicate(true),
-			"paid_to": paid_to, "word_day": word_day, "remarks": remarks.duplicate(), "known": known.duplicate()}
+			"paid_to": paid_to, "word_day": word_day, "remarks": remarks.duplicate(), "known": known.duplicate(), "marked": marked.duplicate(true),
+			"papers": papers.to_dict()}
 
 
 func from_dict(s: Dictionary) -> void:
@@ -704,10 +777,13 @@ func from_dict(s: Dictionary) -> void:
 	arrests = (s.get("arrests", []) as Array).duplicate(true)
 	remarks = (s.get("remarks", {}) as Dictionary).duplicate()
 	known = (s.get("known", {}) as Dictionary).duplicate()
+	marked = (s.get("marked", {}) as Dictionary).duplicate(true)
+	papers.from_dict(s.get("papers", {}))
+	asking = {"ask": "round"}
 	_told_night = -1
 
 
 func report() -> Dictionary:
 	return {"asked_from": asked_from, "nights": nights.duplicate(true), "arrests": arrests.duplicate(true), "paid_to": paid_to,
-			"wage_due": wage_due(), "remarks": remarks.duplicate(), "to_say": lines().map(func(l: Array) -> String: return l[0]) if vf != null else [],
+			"wage_due": wage_due(), "papers": papers.to_dict(), "remarks": remarks.duplicate(), "to_say": lines().map(func(l: Array) -> String: return l[0]) if vf != null else [],
 			"log": log.slice(-20)}

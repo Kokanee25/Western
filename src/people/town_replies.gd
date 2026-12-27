@@ -12,6 +12,8 @@ extends RefCounted
 ## - **bread**: Wiley and the livery's bread: he owns to it, a theft Harlan can take him for (G) or leave lie. The
 ##   livery man left it out for him, and holds the taking against the deputy (`jailed_his_man`); left lie, Wiley
 ##   remembers it (`let_it_lie`).
+## The deputy's own, on T the same way: the plate for the man in the cell (#2256, TownTomorrow) and the paper to serve (#2272,
+## TownPapers), each keeping its own `replies`, `reply_now`, `reply_text` and `replied` (`_keeper`).
 ## Used is spent (`done`, saved): a debt's by its evening, the account's for the day, the other two for good.
 ## A walk to somebody (`errands`) holds its man `called`, as a happening does; a scene or a sleep ends it.
 
@@ -60,6 +62,9 @@ var _up := ""
 var _up_s := 0.0
 
 
+## In the world, at his place or on his way to or from it.
+const ABOUT := [&"in", &"coming", &"going"]
+
 static var _keys := {}
 static var _keys_read := false
 
@@ -82,10 +87,11 @@ func options(p: Node3D, strict := false) -> Array:
 	for id: String in _heard_for():
 		if not open_now(id, p, strict).is_empty():
 			out.append(KEY + id)
-	for id: String in hp.tomorrow.replies(p, strict):  # (the plate for the man in the cell, #2256)
-		out.append(KEY + id)
 	if not out.is_empty() and not hp.trouble.near(p).is_empty():
 		out.clear()
+	for k: RefCounted in _keepers():  # (the deputy's own business, to the man he's facing: trouble across the room waits; his own is first, `may_cast`)
+		for id: String in k.replies(p, strict):
+			out.append(KEY + id)
 	return out
 
 
@@ -112,8 +118,9 @@ func _heard_for() -> Array:
 ## Reply `id` as it stands now, {} if it isn't open: {man, pid, needs, slots, due (the debt's)}. The man first (a
 ## distance), then his state, then the gate's own word on it (`heard`, its needs).
 func open_now(id: String, p: Node3D, strict := false) -> Dictionary:
-	if id.begins_with(TownTomorrow.CELL):
-		var c := hp.tomorrow.reply_now(id, p, strict)
+	var by := _keeper(id)
+	if by != null:
+		var c: Dictionary = by.reply_now(id, p, strict)
 		return c if not c.is_empty() and Speech.why_not(p, _opts(id, c)) == "" else {}
 	var r: Dictionary = d.replies[id]
 	var up := held(id) and not strict
@@ -133,6 +140,27 @@ func open_now(id: String, p: Node3D, strict := false) -> Dictionary:
 	out["man"] = m
 	(out.needs as Dictionary)["to"] = {"alive": true, "awake": true, "within": near + 0.5}
 	return out if Speech.why_not(p, _opts(id, out)) == "" else {}
+
+
+## Who keeps the deputy's own replies, and which of them has `id` (null: one of the overheard's, `d.replies`).
+func _keepers() -> Array:
+	return [hp.tomorrow] if folk.badge == null else [hp.tomorrow, folk.badge.job.papers]
+
+
+func _keeper(id: String) -> RefCounted:
+	if id.begins_with(TownTomorrow.CELL):
+		return hp.tomorrow
+	return folk.badge.job.papers if folk.badge != null and id == TownPapers.ID else null
+
+
+## `pid` as the man reply `id` is for: near, his own man, calm, faced (as `open_now`). {} when he isn't.
+func at_man(pid: StringName, id: String, p: Node3D, strict := false) -> Dictionary:
+	var up := held(id) and not strict
+	var near := _n("near_m", 3.5) + (1.0 if up else 0.0)
+	var m := folk.folk_man(pid)
+	if m == null or m.global_position.distance_to(p.global_position) > near or not _can_answer(m, ABOUT) or not (up or _faced(p, m)):
+		return {}
+	return {"man": m, "pid": pid, "slots": {}, "needs": {"to": {"alive": true, "awake": true, "within": near + 0.5}, "fact": {"nolaw.deputy": true}}}
 
 
 func _opts(id: String, o: Dictionary) -> Dictionary:
@@ -166,9 +194,10 @@ func _boss(r: Dictionary) -> HumanBody:
 	return m if String(r.at) == String(folk.block_now(folk._person(pid), folk.hour() + _n("stays_h", 0.25)).get("at", "")) else null
 
 
-## Is he his own man, calm, at his day (a player at the cards and the man at the counter too)?
-func _can_answer(m: HumanBody) -> bool:
-	if folk.state.get(m.person_id) != &"in" or not m.physiology.is_conscious() or Speech.in_scene(m) or not hp.may_cast(m.person_id):
+## Is he his own man, calm, at his day (a player at the cards and the man at the counter too)? `at`: the states he may be in
+## (the deputy's own business stops a man on his way along the street as well, ABOUT).
+func _can_answer(m: HumanBody, at := [&"in"]) -> bool:
+	if not folk.state.get(m.person_id) in at or not m.physiology.is_conscious() or Speech.in_scene(m) or not hp.may_cast(m.person_id, at):
 		return false
 	var b := m.get_node_or_null(^"Brain") as CivilianBrain
 	return b != null and b.may_speak() and TownNews._calm(b)
@@ -184,8 +213,9 @@ func _faced(p: Node3D, m: HumanBody) -> bool:
 ## Harlan's words for `line` ("reply.debt"), as things stand.
 func text_of(line: String, p: Node3D) -> String:
 	var id := line.trim_prefix(KEY)
-	if id.begins_with(TownTomorrow.CELL):
-		return "\"%s\"" % hp.tomorrow.reply_text(id)
+	var by := _keeper(id)
+	if by != null:
+		return "\"%s\"" % by.reply_text(id)
 	var o := open_now(id, p)
 	return "\"%s\"" % TownScript.fill(String((d.replies[id] as Dictionary).text), o.get("slots", {}))
 
@@ -225,7 +255,8 @@ func step(delta: float, harlan: Node3D = null) -> void:
 ## Harlan says it: true if it was said (the gate), and then what it does.
 func say(line: String, p: Node3D, threat := false) -> bool:
 	var id := line.trim_prefix(KEY)
-	if not (d.get("replies", {}) as Dictionary).has(id) and not id.begins_with(TownTomorrow.CELL):
+	var by := _keeper(id)
+	if by == null and not (d.get("replies", {}) as Dictionary).has(id):
 		return false
 	var o := open_now(id, p)
 	if o.is_empty():
@@ -237,8 +268,8 @@ func say(line: String, p: Node3D, threat := false) -> bool:
 	var m: HumanBody = o.man
 	hp.log.append(["reply", id, String(m.person_id)])
 	log.append(["said", id, String(m.person_id)])
-	if id.begins_with(TownTomorrow.CELL):
-		hp.tomorrow.replied(id, m, p)
+	if by != null:
+		by.replied(id, m, p)
 		return true
 	if id != "debt":
 		done[id] = folk.town_day()
