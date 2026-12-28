@@ -19,7 +19,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   `furniture_painted_pine` FN2 are the library's (each with its ages); `furniture_walnut` FN3 parked. Buildings take finishes by name.
 - **Our own sky** (#918; LAYOUT "src/render" "The real sky"): `RealSky`, dials `config/looks/real_sky.json`. Weather (#947) after the slice.
 - **The look audit** (#2132; `critic.py bible`): merged. Trap: under the real look `RealSky` sets the ambient (DayCycle's dials don't reach it).
-- **The light, the Fable pass** (#2163): RoomLight by day (#2176; `shadow_set`: the shadow atlas holds 64); hole shafts film's way (`hole_wall_reach`, `hole_bounce_*`, `hole_halo`; `--steps=herofilm`); the rig `tools/lighting_bakeoff/`. Each building's **lighting plan** is in its plan (`lighting.plan`; cinematography.md §4): all six pass by day, fail by night (#2250: no cool light indoors; a full moon floods the church: `--day=7`). **The street**: the twilight (`sky.twilight_*`). **Next**: #2132's other films; dust in the pencils; the low sun; stale goldens; RoomLight: a fill a room. Traps: a shut door gives no daylight; a lamp that casts no shadow lights through floors and walls; a house has one fill (a cellar's only with `light.cellar_fill`); a dressing lamp's `light` is a height; goldens only at CI's pace; the grain is `finish.mid_dip` till Sean picks; a wall lamp falls where its nail finds no board (`test_wall_lamps_hang.gd`); nothing hangs across a window (`test_window_clear.gd`).
+- **The light, the Fable pass** (#2163): RoomLight by day (#2176; `shadow_set`: the shadow atlas holds 64); hole shafts film's way (`hole_wall_reach`, `hole_bounce_*`, `hole_halo`) in dusty air (`hole_fine*`, `hole_mote*`, `hole_air_stir`; LAYOUT "src/render" "A pencil's air"); the rig `tools/lighting_bakeoff/` (`--steps=herofilm`). Each building's **lighting plan** is in its plan (`lighting.plan`; cinematography.md §4): all six pass by day, fail by night (#2250: no cool light indoors; a full moon floods the church: `--day=7`). **The street**: the twilight (`sky.twilight_*`). **Next**: the golden gate (`docs/briefs/golden-gate.md`); the low sun; RoomLight: a fill a room; #2132's other films. Traps: a shut door gives no daylight; a lamp that casts no shadow lights through floors and walls; a house has one fill (a cellar's only with `light.cellar_fill`); a dressing lamp's `light` is a height; the grain is `finish.mid_dip` till Sean picks; a wall lamp falls where its nail finds no board (`test_wall_lamps_hang.gd`); nothing hangs across a window (`test_window_clear.gd`); the pencils' dust is Sean's to pick (#2250, 15): at `hole_gain` 7.5 glowing rods, at 3.8 with a hard edge wires.
 - **Over budget:** saloon B at night (#1799, GPU: bar room 4.36, gallery 4.60 at Sean's); the undertaker's embalming_shelves 9.6-11.8 (GPU).
 - **The golden gate** (#2163; `docs/briefs/golden-gate.md`): nineteen views, each at its own frame of a fixed step. Approve view by view.
 - **Judges decide** (Sean, #721): materials judge (`tools/material_judge.py`,
@@ -37,7 +37,11 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   over; the rear wing and brackets are Sean's) done; each building's README in `experiments/building_lab/<name>/`.
 - **The church** (#1203, `church/` README r7): open truss nave. Open: #1217 (ceiling), #1202 q2 (pews).
 - **The hotel** (#1220, #1226, #2081; `hotel/` README): on lot 10 (15.7k members, cap 16k), walked to the gallery; plan and ChatGPT package (#2081; Sean sends it in ~5 days, 2026-12-20); quirks kept: ninth step, weeping chandelier, proud board; kit-dressed: porch, lobby, room 6 (the rest out for memory); `valley_peak_mb` back at 4,096, `kb_per_member_held` 17.5 (#2121). Next: the critic's night porch lamp, room light, cornice; ChatGPT's batch. Trap: fronts render in 40 m (lavapipe, 15 GB); prop sheets import lossless headless unless set (BC7).
-- **The bank** (#2187; `bank/` README): three lab layouts built and checked (A 1.9k, B 1.9k, C 2.8k members), plan and ChatGPT package on A; waits on Sean's pick. Then: a library brick, `stone.gd`'s gaps (README), and memory (~31-46 MB; 11 spare).
+- **The bank, the blacksmith & farrier, the livery** (#2187, #2188 lot 15, #2189; each `<name>/` README): research, three lab layouts,
+  the plan and ChatGPT package done for each (the bank's on A); all wait on Sean's pick (the livery's #2197), then a spec and a lot. Each needs
+  25-46 MB and its props; the valley has ~11 MB left (#2121). The bank then: a library brick, `stone.gd`'s gaps. Traps: an earth floor has no
+  member under it (a partition or a log wall's leaf there needs a girder or the buck); a partition stops 0.27 m under `levels.upper.top`;
+  `livery_barn.gd` is lab only.
 - **The Railroad Saloon, THE SILVER SPIKE** (#1285, #1286; `railroad_saloon/` README): built, on its lot, tested; its crowd is over the people budget (~2.5x) and the fall's worst frame over 100 ms (gameplay's). Not dressed: #1222.
 - **Harlan's homestead** (#1126, #1160, `homestead/` README): look pass 1 merged (R3, R4 unapproved). Left: golden light, thinner pines, chimney courses, yard props.
 - **The line shack** (#1250, PR #1267; `line_shack/` README): in No Justice from its spec. Not built: patches, shutter, guys.
@@ -45,12 +49,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **The barber's** (#2049, #2105, #2118, `barber/` README): on lot 13, dressed. Front 5,155 draws, 4.08-4.30 ms at Sean's,
   shop 3,334 (README "The wood's shadows joined"; `Structure.wood_shadows`, `--shadow-ab-wood`). Traps: a PropBatch cell
   builds whole (~250 ms): a late join hitches; `Stair.build`'s posts short on a sloped stringer; no shadows on a lamp lit
-  all day; a fresh container needs `apt-get install mesa-vulkan-drivers` (else OpenGL); a view ~50 min a process.
-- **The blacksmith & farrier** (#2188, lot 15; `blacksmith/` README): research, three layouts in the lab, the plan and ChatGPT package
-  done; waits on Sean's pick, then its own spec and the lot. Any of them needs ~25 MB and its props; the valley has ~11 MB left. Traps: an earth
-  floor has no member under it (a partition or a log wall's leaf there needs a girder or the buck); a partition stops 0.27 m under `levels.upper.top`.
-- **The livery** (#2189; `livery/` README): three layouts, plan and package made, waiting on Sean's pick (#2197); placing it needs 32-40 MB found
-  first (#2121). Its barn builder (`livery_barn.gd`) is lab only until then.
+  all day; a view ~50 min a process.
 - **Stone and lime from scans** (#928, #1522; LAYOUT "Stone and lime"): S1, PL1 new/few/old, PL2 new/few approved; PL2 old after
   slice. Traps: judge on the GPU runner; a sine hash on a lattice differs across triangles on the GPU (use `hi()`); never give
   `gpu_render.py run` the requests/render/<name>.txt itself (it empties it).
@@ -66,7 +65,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   (B4, #1638; `--room-light=off` the before; every spec with `light` fills from its own lamps); wear layers M1-M3 merged
   (`WearContext`, `wl_walls`, `wl_floor`, `--wear-m3=off`), floors r3 (#1834), footfall baked by `tools/footfall.sh`
   (re-run after rooms, furniture or routines change). Traps: kit props share one material (`PropKit.lib_material`: no wear
-  context); a lab render without `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json` falls back to OpenGL quietly; `wear_debug`
+  context); `wear_debug`
   recompiles every shader; rooms on the GPU (lavapipe ~20 min a view).
 
 - **Mixed widths** (#1707): an entry's `board_mix` (`PropKit.mixed_boards`). Trap: wider members overload floors; narrower overrun the hotel's 16k.

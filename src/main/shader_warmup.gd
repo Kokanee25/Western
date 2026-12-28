@@ -69,7 +69,7 @@ const EFFECT_SOURCES := {
 	"res://src/bodies/wound_signs.gd": "WoundSigns.swarm_particles: the flies over the dead",
 	"res://src/weapons/bucket_viewmodel.gd": "BucketViewmodel.spray_particles: a bucket's water",
 	"res://src/people/book_lights.gd": "BookLights._smoke: a lamp's smoke",
-	"res://src/render/sun_shafts.gd": "SunShafts.shaft_mesh with its shaft shader; a mote emitter as _build_motes makes it",
+	"res://src/render/sun_shafts.gd": "SunShafts.shaft_mesh with its shaft shader; a mote emitter as _build_motes makes it; a hole's motes (hole_motes_warm)",
 	"res://src/render/lamp_air.gd": "its fog volume is in the world from the load under the real look; fog by the fog pass",
 	"res://src/art/floor_dust.gd": "in the rooms from the load (CPU particles: no particle shader)",
 	"res://src/structures/false_front_building.gd": "its haze is in the world from the load; fog by the fog pass",
@@ -443,6 +443,11 @@ func _effects(world: Node3D, camera: Camera3D, at: Vector3) -> void:
 	add_child(motes)
 	motes.position = _spot(59)
 	_keep(motes)
+	# A bullet hole's motes in its pencil of sun (art's, #2163: a MultiMesh with custom data, its own shader).
+	var hole_motes := SunShafts.hole_motes_warm()
+	add_child(hole_motes)
+	hole_motes.position = _spot(57)
+	_keep(hole_motes)
 	# Dynamite: the stick and its fuse burning.
 	var stick := Node3D.new()
 	add_child(stick)
