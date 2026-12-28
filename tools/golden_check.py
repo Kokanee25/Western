@@ -28,14 +28,24 @@ One look (#1753): the game's own (the real look, period grade A since #1778), in
 view in its own region of it (tools/screenshots.gd; #1615). The old street's views, painted and
 real, are retired with it.
 
+The gate's pace (docs/briefs/golden-gate.md, #2163): Godot is started with `--fixed-fps 60`, so
+tools/screenshots.gd counts its waits in frames, stages each view at its own frame of its lot's run and
+writes <out>/frames.json (kept here as frames_<lot>.json); a view staged late, or rendered without the fixed step, fails here and is not
+approved (a render made before frames.json existed is checked as it is). A view asked for and not
+rendered fails (`--render`: the views it set out to render; `--from=DIR --whole`: every view, CI's check;
+a plain `--from=DIR` checks what is there). A lot's render is stopped after GOLDEN_LOT_MINUTES (180)
+and the next lot goes on.
+
 The renders are what a software GPU (lavapipe) draws at 1280x720; a real GPU differs a little
 everywhere (filtering, precision), so goldens are compared only against renders made the same
 way. A failing view writes <diffs>/<view>.png: golden | render | the difference, amplified.
 """
 import argparse
+import glob
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 
@@ -113,10 +123,11 @@ def lots():
     return out
 
 
-def render(out_dir, only, lot_only=""):
+def render(out_dir, only, lot_only="", extra=()):
     """A fresh Godot a building (#1753): its views share one load of the valley in its region
     (#1615; a load is most of a view's time under lavapipe), and the next building's gets the
-    memory back (the old street's lesson, 2026-10-06: one process kept counting the scenes before)."""
+    memory back (the old street's lesson, 2026-10-06: one process kept counting the scenes before).
+    Returns the views it set out to render. `extra`: more flags for screenshots.gd (the gate's own tests)."""
     godot = os.environ.get("GODOT", "godot")
     names = selected(only)
     lot = lots()
@@ -126,13 +137,53 @@ def render(out_dir, only, lot_only=""):
         if keep is None or lot.get(v, v) in keep:
             groups.setdefault(lot.get(v, v), []).append(v)
     os.makedirs(out_dir, exist_ok=True)
+    minutes = float(os.environ.get("GOLDEN_LOT_MINUTES", "180"))
+    asked = []
     for batch in groups.values():
-        cmd = [godot, "--path", ROOT, "--rendering-driver", "vulkan", "-s", "res://tools/screenshots.gd",
-               "--", "--out=" + out_dir, "--only=" + ",".join(batch)]
+        asked += batch
+        # (the gate's pace: a frame is 1/60 s of game time however long it takes to draw)
+        cmd = [godot, "--path", ROOT, "--rendering-driver", "vulkan", "--fixed-fps", "60", "-s",
+               "res://tools/screenshots.gd", "--", "--out=" + out_dir, "--only=" + ",".join(batch)] + list(extra)
         if not os.environ.get("DISPLAY"):
             cmd = ["xvfb-run", "-a"] + cmd
         print("rendering:", " ".join(cmd), flush=True)
-        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        log = open(os.path.join(out_dir, "godot_%s.log" % lot.get(batch[0], batch[0])), "w")
+        proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        try:
+            code = proc.wait(timeout=minutes * 60.0)
+            if code != 0:
+                print("  the render of %s ended with exit code %d: its missing views fail" % (",".join(batch), code), flush=True)
+        except subprocess.TimeoutExpired:
+            os.killpg(proc.pid, signal.SIGKILL)  # (xvfb-run's whole group: Godot with it)
+            proc.wait()
+            print("  the render of %s was stopped after %g minutes: its missing views fail" % (",".join(batch), minutes), flush=True)
+        log.close()
+        # (each process writes its own frames.json: kept a lot, so CI's shards' folders merge into one)
+        if os.path.exists(os.path.join(out_dir, "frames.json")):
+            os.replace(os.path.join(out_dir, "frames.json"), os.path.join(out_dir, "frames_%s.json" % lot.get(batch[0], batch[0])))
+    return asked
+
+
+def view_frames(src):
+    """What tools/screenshots.gd wrote beside its renders: view -> {frame, due, late, saved, drawn, fixed}."""
+    out = {}
+    for path in sorted(glob.glob(os.path.join(src, "frames*.json"))):
+        with open(path) as f:
+            out.update(json.load(f))
+    return out
+
+
+def off_pace(src, v):
+    """Why a render isn't the gate's (staged late, or not on the fixed step), or None. A render with no
+    record (made before frames.json) is taken as it is."""
+    rec = view_frames(src).get(v)
+    if rec is None:
+        return None
+    if not rec.get("fixed", False):
+        return "rendered without --fixed-fps 60"
+    if rec.get("late", False):
+        return "staged late (frame %s, its own is %s)" % (rec.get("frame"), rec.get("due"))
+    return None
 
 
 def tolerances():
@@ -150,7 +201,8 @@ def selected(only):
     return [v for v in names if any(k in v for k in keys)]
 
 
-def check(src, only, diffs, allow_new):
+def check(src, only, diffs, allow_new, expected=()):
+    """`expected`: views that must have a render (one missing fails); the rest are checked if they're there."""
     tol_all = tolerances()
     failed = 0
     missing = 0
@@ -161,7 +213,14 @@ def check(src, only, diffs, allow_new):
         rpath = os.path.join(src, v + ".png")
         gpath = os.path.join(GOLDEN, v + ".png")
         if not os.path.exists(rpath):
-            rows.append((v, "no render"))
+            rows.append((v, "no render" + ("  FAIL" if v in expected else "")))
+            if v in expected:
+                failed += 1
+            continue
+        why = off_pace(src, v)
+        if why:
+            rows.append((v, "FAIL  %s" % why))
+            failed += 1
             continue
         if not os.path.exists(gpath):
             rows.append((v, "no golden" + ("" if allow_new else "  FAIL")))
@@ -195,6 +254,10 @@ def approve(src, only, noise):
         if not os.path.exists(rpath):
             print("  %s: no render, skipped" % v)
             continue
+        why = off_pace(src, v)
+        if why:
+            print("  %s: %s, not approved" % (v, why))
+            continue
         shutil.copyfile(rpath, os.path.join(GOLDEN, v + ".png"))
         n += 1
         if pair:
@@ -225,6 +288,9 @@ def main():
     ap.add_argument("--allow-new", action="store_true")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--gpu", action="store_true", help="with --render: on the GPU runner (render.yml)")
+    ap.add_argument("--whole", action="store_true", help="with --from: every view (of --only) must have a render (CI's check)")
+    ap.add_argument("--stall", type=int, default=0, help="with --render: screenshots.gd idles this many frames more after each load (the pictures must not change)")
+    ap.add_argument("--drawn", type=int, default=0, help="with --render: frames drawn before a view's mean (default screenshots.gd's DRAWN)")
     args = ap.parse_args()
     if args.render and args.gpu:
         cmd = [sys.executable, os.path.join(ROOT, "tools", "gpu_render.py"), "golden"]
@@ -234,16 +300,18 @@ def main():
             print(("golden " if os.path.exists(os.path.join(GOLDEN, v + ".png")) else "       ") + v)
         return
     src = args.src
+    expected = selected(args.only) if args.whole else []
     if args.render:
         src = args.out
         os.makedirs(src, exist_ok=True)
-        render(src, args.only, args.lots)
+        extra = (["--stall=%d" % args.stall] if args.stall else []) + (["--drawn=%d" % args.drawn] if args.drawn else [])
+        expected = render(src, args.only, args.lots, extra)
     if not src:
         ap.error("--render or --from=DIR")
     if args.approve:
         approve(src, args.only, args.noise)
         return
-    ok = check(src, args.only, args.diffs or os.path.join(args.out, "diffs"), args.allow_new)
+    ok = check(src, args.only, args.diffs or os.path.join(args.out, "diffs"), args.allow_new, expected)
     sys.exit(0 if ok else 1)
 
 
