@@ -56,7 +56,7 @@ static func _street(vp: SubViewport) -> bool:
 	return block.complete()
 
 
-static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: String) -> int:
+static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: String, scatter: ValleyScatter) -> int:
 	var env := cam.environment
 	var toward := sun.global_basis.z
 	var sky := ShaderMaterial.new()
@@ -83,6 +83,7 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 	env.fog_light_color = Color("dde1dc")
 	var grove := "--grove" in OS.get_cmdline_user_args()
 	var street := "--street" in OS.get_cmdline_user_args()
+	var road := "--road" in OS.get_cmdline_user_args()
 	var motion := grove and "--wind-loop" in OS.get_cmdline_user_args()
 	var plants
 	for trial in [false, true]:
@@ -100,9 +101,18 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 			plants.freeze(0.5)
 		if motion and not trial:
 			continue
-		if street and trial and not _street(vp):
+		# Round 6 keeps the Round 5 street in both views.
+		if street and trial != road and not _street(vp):
 			light.restore()
 			return 1
+		if road and trial:
+			scatter.art.material.set_shader_parameter(&"occidental_road", true)
+			var gravel := Node3D.new()
+			vp.add_child(gravel)
+			for s in scatter._species:
+				if s.d.name == "pebbles":
+					var bounds := preload("res://src/art/occidental_verge.gd").ROAD
+					scatter.add_road_gravel(gravel, s, Vector3.ZERO, bounds, PackedVector3Array())
 		if motion:
 			var result := await _loop(vp, cam, plants, out, street)
 			light.restore()
@@ -114,6 +124,8 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 		if street:
 			views.append(["main", Vector3(3.0, 1.85, -0.6), Vector3(28, 3.45, -2.1), 54.0])
 			views.append(["yard", Vector3(15.8, 1.72, -1.9), Vector3(21.3, 1.4, -9.4), 51.0])
+		if road:
+			views.append(["track", Vector3(7.9, 1.02, -1.8), Vector3(10.0, 0.04, -2.52), 55.0])
 		for view in views:
 			cam.position = view[1]
 			cam.look_at(view[2], Vector3.UP)

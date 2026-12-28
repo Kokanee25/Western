@@ -204,6 +204,52 @@ func test_occidental_verge_only_adds_detail_beside_the_walk() -> void:
 	print("  Occidental verge: ", added)
 
 
+func test_occidental_gravel_is_stable_across_streaming_cells() -> void:
+	const Verge := preload("res://src/art/occidental_verge.gd")
+	var all := Verge.road_samples(Verge.ROAD)
+	check_eq(all, Verge.road_samples(Verge.ROAD), "same gravel after revisiting town")
+	check(all.size() > 900 and all.size() < 2400, "bounded number of stones")
+	var remaining := {}
+	for sample in all:
+		remaining[sample] = true
+		check(sample.y >= -5.5 or absf(sample.x - 8.9) >= 1.45, "step approach clear")
+	for x in range(-1, 2):
+		for z in range(-1, 1):
+			var cell := Rect2(x * 32, z * 32, 32, 32)
+			for sample in Verge.road_samples(cell):
+				check(remaining.erase(sample), "each stone belongs to a single cell")
+	check(remaining.is_empty(), "cell seams lose no gravel")
+	check(Verge.road_samples(Rect2(64, 0, 32, 32)).is_empty(), "outside the trial")
+	print("  Occidental road stones: ", all.size())
+
+
+func test_occidental_road_only_adds_visual_detail() -> void:
+	var control := _scatter()
+	var trial := _scatter()
+	var enabled := "--occidental-road" in OS.get_cmdline_user_args()
+	check_eq(control.occidental_road, enabled, "gravel switch")
+	for mat: ShaderMaterial in [control.art.material, control.art.tile_material]:
+		check_eq(mat.get_shader_parameter(&"occidental_road"), enabled, "surface switch")
+	control.occidental_road = false
+	trial.occidental_road = true
+	for s: ValleyScatter in [control, trial]:
+		for species: ValleyScatter.Species in s._species:
+			if species.d.name == "pebbles":
+				s._make(Vector3i(species.index, 0, -1))
+	var before := control.get_node("pebbles_0_-1")
+	var after := trial.get_node("pebbles_0_-1")
+	var old: PackedVector3Array = before.get_meta(&"points")
+	var points: PackedVector3Array = after.get_meta(&"points")
+	check_eq(points.slice(0, old.size()), old, "base scatter unchanged")
+	var count := 0
+	for i in range(before.get_child_count(), after.get_child_count()):
+		var batch := after.get_child(i) as MultiMeshInstance3D
+		check(batch != null, "no collision bodies")
+		if batch:
+			count += batch.multimesh.instance_count
+	check(count > 0 and count == points.size() - old.size(), "one instance per stone")
+
+
 func test_occidental_grove_keeps_the_steps_open_and_repeats_the_wind() -> void:
 	var study := preload("res://src/art/occidental_grove.gd").new()
 	var grove := study.plant(world, null)

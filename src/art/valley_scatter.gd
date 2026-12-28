@@ -25,6 +25,7 @@ var placed := {}
 var cells_made := 0
 
 var occidental_verge := "--occidental-verge" in OS.get_cmdline_user_args()
+var occidental_road := "--occidental-road" in OS.get_cmdline_user_args()
 
 var _species: Array = []
 var _cells := {}  # Vector3i(species, cx, cz) -> Node3D
@@ -437,21 +438,34 @@ func _make(key: Vector3i) -> void:
 					continue
 			_place(s, d, cx, cz, piece, size, turn, origin, xfs, points, shapes)
 	_finish(node, s, d, origin, pieces, xfs, points, shapes)
-	if occidental_verge:
+	if occidental_verge or occidental_road:
 		var bounds := Rect2(key.y * cell, key.z * cell, cell, cell)
-		var extras := preload("res://src/art/occidental_verge.gd").samples(d.name, bounds)
-		if not extras.is_empty():
-			_add_verge(node, s, origin, extras, points)
+		if occidental_verge:
+			var extras := preload("res://src/art/occidental_verge.gd").samples(d.name, bounds)
+			if not extras.is_empty():
+				_add_verge(node, s, origin, extras, points)
+		if occidental_road and d.name == "pebbles":
+			add_road_gravel(node, s, origin, bounds, points)
+
+
+func add_road_gravel(node: Node3D, s: Species, origin: Vector3, bounds: Rect2,
+		points: PackedVector3Array) -> void:
+	var extras := preload("res://src/art/occidental_verge.gd").road_samples(bounds)
+	if not extras.is_empty():
+		_add_verge(node, s, origin, extras, points, true)
 
 
 func _add_verge(node: Node3D, s: Species, origin: Vector3, extras: Array[Vector4],
-		points: PackedVector3Array) -> void:
+		points: PackedVector3Array, road := false) -> void:
 	var draws: Array = []
 	for k in s.near.size():
 		draws.append([])
 	for i in extras.size():
 		var p := extras[i]
-		_place(s, s.d, p.x, p.y, i % draws.size(), p.z, p.w, origin, draws, points, [])
+		# Road gravel is batched per cell in play and as one patch in the
+		# fixed study. Pick its stone by position, independent of batch order.
+		var piece := hash(Vector2(p.x, p.y)) % draws.size() if road else i % draws.size()
+		_place(s, s.d, p.x, p.y, piece, p.z, p.w, origin, draws, points, [])
 	for k in draws.size():
 		if not draws[k].is_empty():
 			var mesh := preload("res://src/art/occidental_verge.gd").verge_mesh(s.near[k], s.d.name, k)

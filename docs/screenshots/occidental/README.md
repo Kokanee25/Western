@@ -1,8 +1,61 @@
 # Salt Creek · The New Occidental
 
-[Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
+[Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
 
-Godot 4.7.2 captured these views under fixed sunlight with software Vulkan. Each pair uses the same camera. Select a picture to see it at full size. Round 5 includes three buildings. Earlier studies isolate the saloon or its boardwalk.
+Godot 4.7.2 captured these views under fixed sunlight with software Vulkan. Each pair uses the same camera. Select a picture to see it at full size. Rounds 5 and 6 include the saloon, hotel and jail. Earlier studies isolate the saloon or its boardwalk.
+
+## Round 6 · Wagon tracks
+
+### Looking east from the crossroads
+
+**Round 5**
+
+![The orange dirt road between the saloon and jail](street-main.jpg)
+
+**Round 6**
+
+![Worn wheel lanes and patches of loose soil on Main Street](road-main.jpg)
+
+### A metre above the dirt
+
+**Round 5**
+
+![The original surface at the height of a wagon wheel](road-track-before.jpg)
+
+**Round 6**
+
+![Hoofprints in the dirt between wagon ruts](road-track.jpg)
+
+The wheel marks follow the existing traffic lanes. The hoofprints and stones stay in place as you move. They add surface detail only. Horses and wagons still travel over the same terrain.
+
+<details>
+<summary>Compare the corner, the steps and the trough</summary>
+
+**Street corner · Round 5**
+
+![The saloon from across the original road](street-corner.jpg)
+
+**Street corner · Round 6**
+
+![The saloon across the worn road](road-corner.jpg)
+
+**At the steps · Round 5**
+
+![Packed dirt leading to the saloon steps](street-entry.jpg)
+
+**At the steps · Round 6**
+
+![Gravel on the shoulder alongside the approach to the steps](road-entry.jpg)
+
+**At the trough · Round 5**
+
+![The original surface by the trough](street-yard.jpg)
+
+**At the trough · Round 6**
+
+![Dirt and gravel between the trough and the street](road-yard.jpg)
+
+</details>
 
 ## Round 5 · Main Street
 

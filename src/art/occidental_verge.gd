@@ -31,6 +31,37 @@ static func samples(kind: String, cell: Rect2) -> Array[Vector4]:
 	return out
 
 
+## Gravel washes on the shoulders, with smaller loose chips between wheel lanes.
+## Roll the whole patch before clipping to cell boundaries so streaming order
+## never moves a stone or doubles a cluster across a seam.
+const ROAD := Rect2(-5, -7, 39, 14)
+
+
+static func road_samples(cell: Rect2) -> Array[Vector4]:
+	var out: Array[Vector4] = []
+	if not cell.intersects(ROAD):
+		return out
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 188206
+	for i in 162:
+		var centre := Vector2(rng.randf_range(-5, 34), rng.randf_range(4.4, 6.8))
+		var shoulder := i < 96
+		if not shoulder:
+			centre.y = rng.randf_range(-0.24, 0.24) + [-2.4, 0.15, 2.4][i % 3]
+		elif i % 2 == 0:
+			centre.y *= -1.0
+		var spread := Vector2(rng.randf_range(0.32, 1.8), 0.77 if shoulder else 0.36)
+		for j in rng.randi_range(4, 18):
+			var p := centre + Vector2.from_angle(rng.randf() * TAU) * spread * rng.randf()
+			var size := rng.randf_range(0.38, 1.6) * (1.0 if shoulder else 0.68)
+			var yaw := rng.randf() * TAU
+			if p.y < -5.5 and absf(p.x - 8.9) < 1.45:
+				continue
+			if ROAD.has_point(p) and cell.has_point(p):
+				out.append(Vector4(p.x, p.y, size, yaw))
+	return out
+
+
 ## Keep the normal valley batches untouched. Only these few metres cast
 ## small-object shadows, with varied dusty stone and sun-bleached grass.
 static func verge_mesh(source: Mesh, kind: String, piece: int) -> Mesh:

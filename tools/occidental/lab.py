@@ -16,6 +16,7 @@ STUDIES = {
     "grove": ["--lighting", "--grove"],
     "street": ["--lighting", "--grove", "--street"],
 }
+STUDIES["road"] = [*STUDIES["street"], "--road"]
 MODES = {
     "control": ["--grade=remington_soft"],
     "verge": ["--grade=remington_soft", "--occidental-verge"],
@@ -26,6 +27,7 @@ MODES = {
     "daylight": ["--grade=daylight"],
     "both": ["--grade=daylight", "--occidental-verge"],
 }
+MODES["road"] = [*MODES["street"], "--occidental-road"]
 
 
 def shots():
@@ -73,6 +75,8 @@ def ground_sheet(out, study, note=""):
     cameras = {"corner": "Street corner", "entry": "Entrance"} if lighting else {"verge": "Road edge", "steps": "Stairs"}
     if study == "street":
         cameras.update(main="Main Street", yard="Trough and yard")
+    if study == "road":
+        cameras = {"main": "Main Street", "track": "Wheel tracks", **cameras, "yard": "Trough and yard"}
     for view in cameras:
         pair = []
         for mode in ("control", "trial"):
@@ -107,6 +111,9 @@ def ground_sheet(out, study, note=""):
         labels.update(before="Round 4", after="Main Street", subject="saloon block",
                       focus="Watch the hitching rail and the boardwalk. Look east for the jail and hotel, "
                             "or toward the trough for the casks in the yard.")
+    if study == "road":
+        labels.update(before="Round 5", after="Worn road", subject="saloon block",
+                      focus="Follow the wagon ruts east. Switch to Wheel tracks for hoofprints and loose gravel.")
     buttons = [f'<button aria-pressed="{str(i == 0).lower()}" data-view="{key}">{name}</button>'
                for i, (key, name) in enumerate(cameras.items())]
     page = page.replace("{{buttons}}", "".join(buttons))
@@ -143,7 +150,7 @@ def main():
     out = ROOT / "build" / "occidental" / stamp
     if args.action == "ground":
         if args.mode not in STUDIES:
-            parser.error("Choose verge, porch, light, grove or street for a fixed-camera study")
+            parser.error("Choose verge, porch, light, grove, street or road for a fixed-camera study")
         flags = STUDIES[args.mode].copy()
         if args.motion:
             flags.append("--wind-loop")
@@ -159,7 +166,7 @@ def main():
     names = [name for shot, hour, name in shots() if not args.quick or shot == "verge"]
     flags = (["--shots=verge", "--size=800x450", "--warm=3"] if args.quick
              else ["--size=1280x720", "--cost"])
-    baseline = {"light": "porch", "grove": "light", "street": "grove"}.get(args.mode, "control")
+    baseline = {"light": "porch", "grove": "light", "street": "grove", "road": "street"}.get(args.mode, "control")
     for mode, preset in (("control", baseline), (args.mode, args.mode)):
         run(base + ["--audio-driver", "Dummy", "--fixed-fps", "60", "-s",
                     "res://tools/lighting_bakeoff/bakeoff.gd", "--", "--real",

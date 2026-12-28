@@ -84,7 +84,7 @@ func _run() -> void:
 			push_error("Saloon could not be built")
 			quit(1)
 			return
-		quit(await study.shoot(vp, cam, sun, out))
+		quit(await study.shoot(vp, cam, sun, out, groups[0]))
 		return
 	# The second study holds the ground fixed and changes only the wood.
 	for i in 2:
