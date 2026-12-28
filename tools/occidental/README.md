@@ -20,6 +20,8 @@ python3 tools/occidental/lab.py play street
 python3 tools/occidental/lab.py play road
 python3 tools/occidental/lab.py play landscape
 python3 tools/occidental/lab.py play frontage
+python3 tools/occidental/lab.py play threshold
+python3 tools/occidental/lab.py play bounce
 python3 tools/occidental/lab.py play daylight
 python3 tools/occidental/lab.py play both
 ```
@@ -127,6 +129,18 @@ The visual reference is [Backyard's shop from the pavement](https://github.com/R
 In the fixed study the camera positions and sun direction stay fixed. The control uses the Round 7 setup. The trial shows the saloon's existing furnishings and enables any local reflection probes that the study had hidden. This makes the comparison sensitive to staging as well as rendering. The full game already has the furnishings. In play, compare `play landscape` with `play frontage` to isolate the effect of `--occidental-frontage`.
 
 The flag changes the balance of daylight and shade near the steps, alters the saloon's paint and pane materials, adds lettering to individual glass members and changes branch and leaf geometry on the two cottonwoods. The saloon glass uses local copies of the pane materials. The trees use the previous collision cylinders. Check canopy movement, glass at grazing angles, performance and lighting transitions on the target GPU.
+
+## Entrance and hitching rail
+
+Use `python3 tools/occidental/lab.py play threshold` to walk up the steps in the valley. The baseline is `play frontage`. The extra switch is `--occidental-threshold`. Both runs have the furnished saloon. The screen-space lighting and sun settings stay the same.
+
+* Look for the New Occidental sign above the steps, braced timber posts, handbills, an exterior reflection probe and worn treads. The trim is decorative. The original posts and steps carry the load and the flight keeps its ramp. The two delivery casks use the game's street placement checks.
+* The verge uses the existing Poly Haven stone, grass and shrub scans. The sign and timber trim use the rough wood colour, normal and roughness maps. See [credits](../../CREDITS.md).
+* At the rail, three horses use a close coat mesh with 46,400 triangles. The offline bake refines the existing 2,900-triangle bay and three pieces of tack. It interpolates skin weights on the original rig. The far meshes, body shapes, reins and idle are unchanged. Run `godot --headless -s res://tools/occidental/bake_horse.gd` after importing the project to regenerate the four checked-in meshes. No character service is needed.
+
+Run `python3 tools/occidental/lab.py ground threshold` to make an offline comparison with four views and a separate bounce-light comparison at the entrance. The bounce view adds four SDFGI cascades with 25 cm minimum cells and sky light. It allows six frames for the field to update. A fixed view cannot establish the cost of walking through the scene.
+
+Use `python3 tools/occidental/lab.py play bounce` for that hardware test. Walk toward the door, enter the bar, turn around and head back toward the crossroads. Compare frame times with `play threshold`. The game previously disabled SDFGI because the cascades caused stutters during movement (#643). The additional switch `--occidental-bounce` is experimental and the original environment settings return when the local light pass ends.
 
 ## Compare in the valley
 

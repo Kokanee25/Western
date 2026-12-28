@@ -383,3 +383,25 @@ func test_occidental_light_fades_outside_and_after_daylight() -> void:
 	check_eq([sun.shadow_blur, sun.light_angular_distance, env.ssao_intensity, env.ssil_intensity],
 			before, "the street restores its settings")
 	sun.free()
+
+
+func test_occidental_bounce_restores_gi_after_leaving_the_steps() -> void:
+	var light := preload("res://src/art/occidental_light.gd").new()
+	var env := Environment.new()
+	var sun := DirectionalLight3D.new()
+	env.sdfgi_min_cell_size = 0.42
+	env.sdfgi_enabled = false
+	var old := {}
+	for key in light.BOUNCE:
+		old[key] = env.get(key)
+	light.frontage = true
+	light.apply(env, sun, 1.0)
+	check(not env.sdfgi_enabled, "ordinary storefront leaves GI alone")
+	light.restore()
+	light.bounce = true
+	light.apply(env, sun, 1.0)
+	check(env.sdfgi_enabled, "bounce trial enabled")
+	light.apply(env, sun, 0.0)
+	for key in old:
+		check_eq(env.get(key), old[key], "original %s restored" % key)
+	sun.free()

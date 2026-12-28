@@ -119,3 +119,25 @@ func test_the_streets_horses_stand_on_the_ground_tied_at_their_rails() -> void:
 			check(p.y - g > -0.03 and p.y - g < 0.07, "%s's %s on the ground (%.3f m off)" % [h.name, bone, p.y - g])
 	world.queue_free()
 	await physics_frames(1)
+
+
+func test_occidental_near_horse_keeps_the_rig_and_far_mesh() -> void:
+	var far: Mesh = horse.parts.coat_lod.mesh
+	var rig := horse.skeleton
+	var old := _tris(horse.parts.coat)
+	preload("res://src/art/occidental_threshold.gd").equip(horse, 1)
+	check_eq(_tris(horse.parts.coat), old * 16, "two subdivisions")
+	check(horse.skeleton == rig and horse.parts.coat_lod.mesh == far, "rig and far mesh unchanged")
+	for key in [&"coat", &"blanket", &"saddle", &"saddlebags"]:
+		var part := horse.parts[key] as MeshInstance3D
+		var arrays := part.mesh.surface_get_arrays(0)
+		var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+		check_eq(bones.size(), 4 * arrays[Mesh.ARRAY_VERTEX].size(), "four bone slots")
+		var worst := 0.0
+		var high := 0
+		for i in range(0, weights.size(), 4):
+			worst = maxf(worst, absf(weights[i] + weights[i+1] + weights[i+2] + weights[i+3] - 1.0))
+			for j in 4:
+				high = maxi(high, bones[i+j])
+		check(high < part.skin.get_bind_count() and worst < 0.001, "all vertices bound to the original skin")

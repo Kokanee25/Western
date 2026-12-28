@@ -38,7 +38,14 @@ p {color:#c8cec4;max-width:75ch}
 const frames = {{frames}};
 const photos = document.querySelectorAll('img');
 const buttons = document.querySelectorAll('button');
+const labels = document.querySelectorAll("aside b");
+const original = [...labels].map(label => label.textContent);
 function show(view) {
+  const caption = view === 'bounce' ? ['Threshold', 'Threshold with SDFGI'] : original;
+  labels.forEach((label, i) => {
+    label.textContent = caption[i];
+    photos[i].alt = caption[i];
+  });
   buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view===view)));
   photos.forEach((photo,i) => photo.src = frames[view][i]);
 }

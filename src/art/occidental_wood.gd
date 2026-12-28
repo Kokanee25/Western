@@ -57,14 +57,24 @@ static func dress(members: Array[StructureMember], ground_at: Callable) -> void:
 
 ## A 45 mm tread over a recessed riser. Merge the two boards in one frame
 ## so the existing carver, batching, ramp and collision still see a single step.
-static func _step(s: Vector3, seed_value: float, ground: float) -> ArrayMesh:
-	var cap := PropKit.board_mesh(s.x, s.z, TREAD, seed_value, 0.0, Vector2(2, 0.62), ground, PropKit.LIB_ROLES.tread)
+static func _step(s: Vector3, seed_value: float, ground: float, worn := false) -> ArrayMesh:
+	var cap := PropKit.board_mesh(s.x, s.z, TREAD, seed_value, 0.0, Vector2(2, 0.62), ground, PropKit.LIB_ROLES.tread, 56 if worn else 0)
 	var base := PropKit.board_mesh(s.x, s.z - LIP, s.y - TREAD, fposmod(seed_value + 0.43, 1.0), 0.0, Vector2.ZERO, ground)
 	var a: Array = cap.get_meta(&"arrays")
 	var b: Array = base.get_meta(&"arrays")
 	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var offset := v.size()
 	for i in offset:
+		if worn:
+			# Worn hollow under boots, split lip and rounded leading edge.
+			# Evaluate all faces in the board frame to keep seams shut.
+			var u := v[i].x / s.x
+			var lip := smoothstep(0.0, s.z * 0.5, v[i].y)
+			var traffic := 1.0 - smoothstep(0.02, 0.46, absf(u - 0.48 - 0.08 * seed_value))
+			var split := pow(maxf(0.0, sin(78.0 * u + 11.0 * seed_value)), 14.0)
+			var top := smoothstep(-0.02, 0.02, v[i].z)
+			v[i].z -= traffic * (0.004 + 0.008 * lip) + lip * top * (0.004 + 0.005 * split)
+			v[i].y -= lip * (0.004 * top + 0.009 * split + 0.008 * traffic)
 		v[i].z += (s.y - TREAD) * 0.5
 	for p: Vector3 in b[Mesh.ARRAY_VERTEX]:
 		v.append(p - Vector3(0.0, LIP, TREAD) * 0.5)

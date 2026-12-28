@@ -8,6 +8,10 @@ const CONTACT := {"ssao_radius": 0.48, "ssao_intensity": 2.6,
 const FRONT := {"ssao_radius": 0.92, "ssao_intensity": 4.25, "ssao_power": 1.8,
 	"ssao_light_affect": 0.48, "ssil_radius": 2.8, "ssil_intensity": 0.95}
 var frontage := "--occidental-frontage" in OS.get_cmdline_user_args()
+var bounce := "--occidental-bounce" in OS.get_cmdline_user_args()
+const BOUNCE := {"sdfgi_cascades": 4, "sdfgi_min_cell_size": 0.25,
+	"sdfgi_use_occlusion": true, "sdfgi_read_sky_light": true, "sdfgi_bounce_feedback": 0.35,
+	"sdfgi_enabled": true}
 var _bias := Vector2.ZERO
 var _env: Environment
 var _sun: DirectionalLight3D
@@ -38,6 +42,10 @@ func apply(env: Environment, sun: DirectionalLight3D, weight: float) -> void:
 		_rays = Vector2(sun.light_angular_distance, sun.shadow_blur)
 		for key in settings:
 			_original[key] = env.get(key)
+		if bounce:
+			for key in BOUNCE:
+				_original[key] = env.get(key)
+				env.set(key, BOUNCE[key])
 		RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM)
 	for key in settings:
 		env.set(key, lerpf(_original[key], settings[key], weight))

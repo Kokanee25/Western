@@ -1,8 +1,69 @@
 # Salt Creek · The New Occidental
 
-[Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
+[The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
 
 Godot 4.7.2 captured these views under fixed sunlight with software Vulkan. Each pair uses the same camera. Select a picture to see it at full size. Rounds 5 through 7 include the saloon, hotel and jail. Earlier studies isolate the saloon or its boardwalk.
+
+## The saloon entrance
+
+[Backyard storefront reference](https://github.com/RezAIT00/backyard/blob/main/docs/pictures/store_front.jpg) · [Play the experiment](../../../tools/occidental/README.md#entrance-and-hitching-rail)
+
+**New entrance**
+
+![The saloon at street level with a suspended sign and delivery casks](threshold-front.jpg)
+
+**Previous storefront**
+
+![The same furnished saloon from the same position before the entrance changes](frontage-front.jpg)
+
+Both views include the same room, camera, sun and sky. The three returning controls come from the previous storefront capture. All views use reduced texture imports. The fixed scene leaves out the townspeople and most of the neighbouring buildings.
+
+### Up close at the rail
+
+**New near mesh**
+
+![Close view of the bay and its tack](threshold-rail.jpg)
+
+**Previous mesh**
+
+![The original low-poly horse at the rail](threshold-rail-before.jpg)
+
+The near coat has 46,400 triangles, up from 2,900. It uses the same horse, rig and painted texture. The saddle, blanket and bags have their own higher-detail meshes. The silhouette is smoother, but the painted patches on the flank and the solid tail remain visible.
+
+### At the foot of the stairs
+
+**New entrance**
+
+![A closer view of the front steps, handbills and porch](threshold-entry.jpg)
+
+**Previous storefront**
+
+![The steps and doorway before the new study](frontage-entry.jpg)
+
+### Bounce light
+
+Both images use the same new geometry and camera. The first comes from the entrance pass. The second image adds Godot’s signed distance field global illumination (SDFGI). The deeper porch shadow obscures some of the window trim. This is a still comparison. Check for stutter when walking before adopting it.
+
+**Standard lighting**
+
+![New entrance with screen-space bounce](threshold-entry.jpg)
+
+**Experimental lighting**
+
+![New entrance with SDFGI enabled](threshold-bounce.jpg)
+
+<details>
+<summary>Compare the side walk</summary>
+
+**New entrance**
+
+![Post detail and scanned plants along the side walk](threshold-side.jpg)
+
+**Previous storefront**
+
+![The same side of the saloon before the new study](frontage-side.jpg)
+
+</details>
 
 ## Storefront study
 

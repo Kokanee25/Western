@@ -88,6 +88,7 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 	var road := "--road" in OS.get_cmdline_user_args()
 	var landscape := "--landscape" in OS.get_cmdline_user_args()
 	var frontage := "--frontage" in OS.get_cmdline_user_args()
+	var threshold := "--threshold" in OS.get_cmdline_user_args()
 	var motion := grove and "--wind-loop" in OS.get_cmdline_user_args()
 	var plants
 	for trial in [false, true]:
@@ -166,25 +167,59 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 				["entry", Vector3(5.85, 1.78, -3.05), Vector3(10.25, 1.78, -9.8), 55.0],
 				["side", Vector3(1.16, 1.82, -8.1), Vector3(7.6, 2.45, -15.6), 51.0],
 			]
-		for view in views:
-			for ground: MeshInstance3D in extension:
-				ground.visible = view[0] == "east"
-			cam.position = view[1]
-			cam.look_at(view[2], Vector3.UP)
-			cam.fov = view[3]
-			print("Drawing ", view[0], " trial ", trial)
-			for j in 2:
-				vp.render_target_update_mode = SubViewport.UPDATE_ONCE
-				await RenderingServer.frame_post_draw
-				print("Frame ", j, " at ", Time.get_ticks_msec())
-			var picture := vp.get_texture().get_image()
-			picture.resize(1280, 720, Image.INTERPOLATE_LANCZOS)
-			var path := "%s/%s_%s.png" % [out, view[0], "trial" if trial else "control"]
-			if picture.save_png(path) != OK:
+		if threshold:
+			if not trial:
+				continue
+			views.append(["rail", Vector3(8.92, 1.46, -3.74), Vector3(12.75, 1.19, -5.58), 42.0])
+			var before := views.slice(3) if "--reuse-frontage" in OS.get_cmdline_user_args() else views
+			if not await _views(vp, cam, before, extension, out, false):
 				return 1
-			print("Saved ", path)
+			var block := vp.get_node("MainStreetDressing") as ValleyStreetDressing
+			preload("res://src/art/occidental_threshold.gd").new().dress(
+					vp.get_node("Building_saloon"), block, vp.get_node("OccidentalGrove"))
+			if not block.skipped.is_empty():
+				push_error(str(block.skipped))
+				return 1
+			await vp.get_tree().process_frame
+		if not await _views(vp, cam, views, extension, out, trial):
+			return 1
+		if threshold:
+			# Re-use the entry camera, keeping every prop and the sun fixed.
+			if DirAccess.copy_absolute(out + "/entry_trial.png", out + "/bounce_control.png") != OK:
+				return 1
+			light.restore()
+			light.bounce = true
+			sun.light_energy = 2.5
+			env.ambient_light_energy = 0.52
+			light.apply(env, sun, 1.0)
+			var entry: Array = views[1].duplicate()
+			entry[0] = "bounce"
+			if not await _views(vp, cam, [entry], extension, out, true, 6):
+				return 1
 	light.restore()
 	return 0
+
+
+static func _views(vp: SubViewport, cam: Camera3D, views: Array, extension: Array,
+		out: String, trial: bool, frames := 2) -> bool:
+	for view in views:
+		for ground: MeshInstance3D in extension:
+			ground.visible = view[0] == "east"
+		cam.position = view[1]
+		cam.look_at(view[2], Vector3.UP)
+		cam.fov = view[3]
+		print("Drawing ", view[0], " trial ", trial)
+		for j in frames:
+			vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+			await RenderingServer.frame_post_draw
+			print("Frame ", j, " at ", Time.get_ticks_msec())
+		var picture := vp.get_texture().get_image()
+		picture.resize(1280, 720, Image.INTERPOLATE_LANCZOS)
+		var path := "%s/%s_%s.png" % [out, view[0], "trial" if trial else "control"]
+		if picture.save_png(path) != OK:
+			return false
+		print("Saved ", path)
+	return true
 
 
 ## Build only the study's visible cells. In play these stream with ValleyScatter.

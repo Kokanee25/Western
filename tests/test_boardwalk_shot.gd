@@ -150,3 +150,14 @@ func test_only_the_saloon_gets_the_porch_finish() -> void:
 			changed.append(lot.id)
 	check_eq(changed, ["saloon"], "only the saloon receives the wood treatment")
 	town.free()
+
+
+func test_threshold_tread_wears_inside_the_original_step() -> void:
+	var wood := preload("res://src/art/occidental_wood.gd")
+	var size := Vector3(1.8, 0.29, 0.30)
+	var original := wood._step(size, 0.25, 0.1)
+	var worn := wood._step(size, 0.25, 0.1, true)
+	var a := original.get_aabb().grow(0.0001)
+	check(a.encloses(worn.get_aabb()), "worn step stays inside its collision")
+	check(worn.surface_get_array_len(0) > original.surface_get_array_len(0), "subdivided lip")
+	check(worn.has_meta(&"board_frame"), "damageable board")
