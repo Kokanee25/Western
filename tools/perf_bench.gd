@@ -94,9 +94,11 @@ var catch_up_guard := false
 var phys_probe := false
 ## --frame-parts (#1323): the frame cut into physics scripts, step, process scripts and the tail.
 var frame_parts := false
+## --strangers (#2279): with `night`, three rough men ridden in, stood at the bar and leaning on the barkeep before it measures.
 ## `--gate` (#2145): the scene measured in GATE_WINDOWS windows, the least of each row by this machine's speed
 ## against `FrameBudget.saloon_night_gate`; over, the bench exits 1.
 var gate := false
+var strangers := false
 const GATE_WINDOWS := 3
 var _gate_failed := false
 ## --parts-ab (#1471): after a valley scene's budget, the frame with the men's standing hitboxes parked
@@ -194,6 +196,8 @@ func _initialize() -> void:
 			render = true
 		elif a.begins_with("--scene="):
 			only = a.substr(8)
+		elif a == "--strangers":
+			strangers = true
 		elif a.begins_with("--out="):
 			out_path = a.substr(6)
 		elif a == "--no-budget":
@@ -971,6 +975,8 @@ func _run_valley() -> void:
 			var lit: Array = load("res://tools/fire_sites.gd").light(street, "street")
 			print("west_fire: %d members alight on the lots west of the crossroads" % lit.size())
 		await _frames(120)
+		if strangers and s == "night":
+			await _strangers(folk)
 		if strip_dir != "":
 			await _strip(player, made)
 		var extra := {}
@@ -1885,6 +1891,21 @@ func _stand(player: Node3D, at: Vector3, heading: float) -> void:
 	player.global_position = at
 	player.velocity = Vector3.ZERO
 	player.rotation = Vector3(0.0, -deg_to_rad(heading), 0.0)
+
+
+## Three strangers in the bar room and at it (#2279, TownStrangers), as an evening of theirs has them.
+func _strangers(folk: Node) -> void:  # (untyped, as all here: a class named in this script loads before the autoloads)
+	load("res://src/missions/story_state.gd").set_fact("nolaw.murder", "done")  # (its night's behind them: nobody rides in on it)
+	load("res://src/missions/story_state.gd").set_fact("nolaw.morning", true)
+	var st: Variant = folk.happen.strangers
+	st.d.visit.merge({"drink_s": 1.0, "lean_s": 600.0}, true)
+	st.come(["stranger_harve", "stranger_lon", "stranger_newt"])
+	var t := 0
+	while t < 60 * 90 and not bool(st.h.get("up", false)):
+		await _frames(30)
+		t += 30
+	await _frames(300)  # (the third's at the bar by now)
+	print("strangers: %s" % [st.report()])
 
 
 ## `brawl` (#2141, only by --scene=brawl; with --townsfolk=12 --band=near, the issue's case): the night's bar

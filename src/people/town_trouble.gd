@@ -64,13 +64,18 @@ static func _n(from: Dictionary, k: String, dflt: float) -> float:
 
 ## A man's temper 0..1: his card's `temper` dial, else the want of duty (the lower his duty, the readier).
 func temper_of(pid: StringName) -> float:
-	var p := folk._person(pid)
+	var p := _who(pid)
 	var dd: Dictionary = p.get("dials", {})
 	return float(dd.get("temper", 1.0 - float(ValleyFolk.dials_of(p).duty)))
 
 
 func nerve_of(pid: StringName) -> float:
-	return float(ValleyFolk.dials_of(folk._person(pid)).nerve)
+	return float(ValleyFolk.dials_of(_who(pid)).nerve)
+
+
+## His card: the town's, or a stranger's in for the evening (#2279).
+func _who(pid: StringName) -> Dictionary:
+	return hp.strangers.card(pid) if TownStrangers.is_one(pid) else folk._person(pid)
 
 
 func is_woman(pid: StringName) -> bool:
@@ -362,13 +367,14 @@ func _deputy_by(harlan: Node3D, at: Vector3, m: float) -> bool:
 
 
 ## Asked, and it came to its end without him: `asker` holds it (regard `stood_by_him`), if he was still by.
-func _stood_by(h: Dictionary, asker: HumanBody) -> void:
+func _stood_by(h: Dictionary, asker: HumanBody) -> bool:
 	var harlan := hp._harlan_now()
 	if not bool(h.get("asked", false)) or asker == null or folk.regard == null \
 			or not _deputy_by(harlan, asker.global_position, _n(_sd(), "by_m", 14.0)):
-		return
+		return false
 	folk.regard.saw_harlan("stood_by_him", h.at, harlan, asker, [], true)
 	hp.log.append(["stood_by", String(asker.person_id)])
+	return true
 
 
 func start_stay(c: Dictionary) -> bool:
@@ -760,7 +766,7 @@ func near(p: Node3D) -> Dictionary:
 	var best := {}
 	var best_d := _n(_wd(), "word_m", 8.0)
 	for h: Dictionary in hp.running:
-		if not h.kind in ["dispute", "pester", "fight", "stay", "comeback"] or (h.kind == "stay" and h.get("phase") == "house") or h.get("phase") == "fetch":
+		if not h.kind in ["dispute", "pester", "fight", "stay", "comeback", "strangers"] or (h.kind == "stay" and h.get("phase") == "house") or h.get("phase") == "fetch":
 			continue
 		var dd := p.global_position.distance_to(h.at as Vector3)
 		if dd <= best_d:
@@ -790,6 +796,8 @@ func options(p: Node3D) -> Array:
 			return ["get_out", "easy"]
 		"comeback":
 			return ["easy", "get_out"]
+		"strangers":
+			return ["leave_it", "get_out"] if h.lean in ["place", "pester", "shove"] else ["get_out", "easy"]
 		"fight":
 			return ["break_it_up", "enough"] if h.get("phase") == "fists" else ["break_it_up", "easy"]
 	return ["break_it_up", "easy"]
@@ -840,7 +848,8 @@ func mind_of(pid: StringName, h: Dictionary) -> Dictionary:
 	var drunk := bool(h.get("drunk", false)) or (m != null and m.has_meta(&"drunk") and bool(m.get_meta(&"drunk")))
 	if not drunk and folk.law != null and m != null:
 		drunk = folk.law.drunk(m)
-	return {"nerve": nerve_of(pid), "temper": temper_of(pid), "drunk": drunk, "fear": float(o.fear),
+	var seen := hp.strangers.fear() if TownStrangers.is_one(pid) else 0.0
+	return {"nerve": nerve_of(pid), "temper": temper_of(pid), "drunk": drunk, "fear": float(o.fear) + seen,
 			"respect": float(o.respect), "liking": float(o.liking), "heat": float(h.get("heat", 0.0)), "again": int(h.get("words", 0))}
 
 
@@ -1019,5 +1028,7 @@ func _end(h: Dictionary, how: String, p: Node3D, by: String) -> void:
 			end_stay(h, how, p, by)
 		"comeback":
 			hp.tomorrow.end_back(h, how, p, by)
+		"strangers":
+			hp.strangers.end(how, p)
 		_:
 			hp._end_dispute(h, "settled" if how == "settled" else "went", p, by)

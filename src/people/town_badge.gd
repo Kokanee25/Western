@@ -89,7 +89,7 @@ func charge_of(rid: int, v: Dictionary) -> String:
 
 func _townsman(id: StringName) -> bool:
 	var p := vf._person(id)
-	return not p.is_empty() and not p.has("act")
+	return TownStrangers.is_one(id) or (not p.is_empty() and not p.has("act"))  # (a stranger's a man like any other, #2279)
 
 
 ## Done since the badge was pinned on him.
