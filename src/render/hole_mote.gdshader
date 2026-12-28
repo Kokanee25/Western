@@ -43,6 +43,11 @@ uniform float big = 3.5;
 uniform float glint = 0.6;
 uniform float focus = 1.6;
 uniform float blur = 0.004;
+// The most a mote is drawn (pixels across, its blur with it), and the distance it is gone by (m; fading from
+// half of it). The first blind critic of the pencils' dust (#2163): "specks too big near", and far off they "cut
+// the thin beams into dashes, strings of beads": a mote is a sparkle on the beam, never the beam.
+uniform float max_px = 5.0;
+uniform float far = 8.0;
 
 varying float glow;
 
@@ -95,13 +100,14 @@ void vertex() {
 	float depth = max(-view_c.z, 0.01);
 	float px = 2.0 * depth / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y);
 	float coc = blur * max(focus - depth, 0.0) / max(depth, 0.05);
-	float drawn = max(max(size, px * min_px), coc);
+	float drawn = min(max(max(size, px * min_px), coc), px * max(max_px, min_px));
 	// Scattered toward the eye, as the shaft's air is (Henyey and Greenstein 1941).
 	vec3 cam = INV_VIEW_MATRIX[3].xyz;
 	float c = dot(l, normalize(cam - centre));
 	float g = phase_g;
 	float hg = (1.0 - g * g) / pow(max(1.0 + g * g - 2.0 * g * c, 1e-4), 1.5);
-	glow = gain * lit * mix(1.0, hg, phase_share) * (size * size) / (drawn * drawn) * (1.0 + glint * (2.0 * h1 - 1.0));
+	glow = gain * lit * mix(1.0, hg, phase_share) * min((size * size) / (drawn * drawn), 1.0) * (1.0 + glint * (2.0 * h1 - 1.0))
+			* (1.0 - smoothstep(0.5 * far, far, depth));
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0] * drawn, INV_VIEW_MATRIX[1] * drawn, INV_VIEW_MATRIX[2] * drawn, vec4(centre, 1.0));
 	MODELVIEW_NORMAL_MATRIX = mat3(1.0);
 }
