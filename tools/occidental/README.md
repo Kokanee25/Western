@@ -21,6 +21,7 @@ python3 tools/occidental/lab.py play road
 python3 tools/occidental/lab.py play landscape
 python3 tools/occidental/lab.py play frontage
 python3 tools/occidental/lab.py play threshold
+python3 tools/occidental/lab.py play patina
 python3 tools/occidental/lab.py play bounce
 python3 tools/occidental/lab.py play daylight
 python3 tools/occidental/lab.py play both
@@ -141,6 +142,16 @@ Use `python3 tools/occidental/lab.py play threshold` to walk up the steps in the
 Run `python3 tools/occidental/lab.py ground threshold` to make an offline comparison with four views and a separate bounce-light comparison at the entrance. The bounce view adds four SDFGI cascades with 25 cm minimum cells and sky light. It allows six frames for the field to update. A fixed view cannot establish the cost of walking through the scene.
 
 Use `python3 tools/occidental/lab.py play bounce` for that hardware test. Walk toward the door, enter the bar, turn around and head back toward the crossroads. Compare frame times with `play threshold`. The game previously disabled SDFGI because the cascades caused stutters during movement (#643). The additional switch `--occidental-bounce` is experimental and the original environment settings return when the local light pass ends.
+
+## Coat, timber and dirt
+
+Run `python3 tools/occidental/lab.py play patina` to try this pass. It adds `--occidental-patina` to `play threshold`. Both use the same standard lighting.
+
+Walk to the rail and watch the tail as the bay shifts its weight. The three bays share a mesh of tapered locks bound to the tail joints. The coat uses the existing markings, softer colour on the flank and fine directional noise in the skin UVs. The saddle has a separate leather finish. Take it off to check that it keeps its material.
+
+At the steps, compare the dry path up the middle with the churned ground at the hitching rail. Look along the edges of the porch boards and at the stacked timber on the sides of the stairs. The original ramp and damageable step bodies stay in place.
+
+Run `python3 tools/occidental/lab.py ground patina` for an offline slider at the front, entrance, side and rail. Use `python3 tools/occidental/lab.py compare patina` to compare with the previous entrance in the valley lighting rig.
 
 ## Compare in the valley
 

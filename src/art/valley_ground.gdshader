@@ -76,6 +76,7 @@ uniform float street_lane = 2.4;
 uniform float lane_wander = 0.45;
 // Main Street's boardwalks' street edge, from the street's middle (m): the dust gathers against it.
 uniform bool occidental_verge = false;
+uniform bool occidental_patina = false;
 uniform bool occidental_road = false;
 uniform bool occidental_landscape = false;
 uniform float walk_edge = 7.65;
@@ -704,6 +705,21 @@ void fragment() {
 			col = mix(col, dust * (0.66 + 0.30 * cover), outskirts * (1.0 - w_rock));
 			g.nrm += (look_n(trail_normal, fines).xy * 2.0 - 1.0) * near * outskirts * 0.55;
 		}
+	}
+	if (occidental_patina && verge > 0.0) {
+		// Runoff along the drip line and churned soil where the team stands.
+		// Leave the boot path to the steps dry and compact.
+		float lumps = fbm(xz * 3.4);
+		float pools = fbm(xz * 1.08 + 17.2);
+		float path = smoothstep(0.38, 1.09, abs(xz.x - 8.9) + 0.42 * (lumps - 0.5));
+		float drip = 1.0 - smoothstep(0.12, 1.47, abs(xz.y + walk_edge) + 0.8 * (pools - 0.5));
+		vec2 stable = (xz - vec2(13.4, -5.15)) / vec2(3.45, 1.42);
+		float worn = 1.0 - smoothstep(0.48, 1.12, length(stable) + (lumps - 0.5) * 0.42);
+		float soil = max(drip, worn) * path * verge;
+		float dark = soil * smoothstep(0.18, 0.67, pools * 0.53 + lumps * 0.47);
+		col *= mix(vec3(1.0), vec3(0.34, 0.28, 0.23), dark);
+		rough = mix(rough, 0.64, dark);
+		h += soil * (lumps - 0.5) * 0.021;
 	}
 	if (dug_tile) {
 		float loose = clamp(COLOR.r * 4.0, 0.0, 1.0);

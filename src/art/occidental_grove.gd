@@ -37,6 +37,8 @@ func plant(parent: Node, saloon: Node3D, street = null) -> Node3D:
 			preload("res://src/art/occidental_frontage.gd").dress(saloon)
 			if street and "--occidental-threshold" in OS.get_cmdline_user_args():
 				preload("res://src/art/occidental_threshold.gd").new().dress(saloon, street, group)
+				if "--occidental-patina" in OS.get_cmdline_user_args():
+					preload("res://src/art/occidental_patina.gd").dress(saloon, street)
 	return group
 
 

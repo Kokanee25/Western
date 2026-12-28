@@ -79,6 +79,7 @@ uniform vec2 wear_band = vec2(0.85, 1.15);
 // The lab's before/after switches: 0 turns off part 1 (every board the scan's same place, no
 // flips, no shifts, no large-scale layer) or part 5 (every board true).
 uniform float variety : hint_range(0.0, 1.0) = 1.0;
+uniform bool patina = false;
 uniform float warp_gain = 1.0;
 // Rough-sawn: a circular saw's arcs across the face (a 48 in blade, ~5 mm a tooth), worn down by age.
 uniform float saw_marks = 0.0;
@@ -279,6 +280,18 @@ void vertex() {
 	if (joint_close > 0.0 && abs(CUSTOM0.z) > 0.999 && c2.w < 9.5) {
 		VERTEX.y += sign(CUSTOM0.z) * joint_close;
 		VERTEX.z -= CUSTOM0.z > 0.0 ? sign(VERTEX.z) * joint_close * 0.25 : 0.0;
+	}
+	// The saloon's narrow spindles settle on their bottom nails. The
+	// handrail covers the top ends. Floorboards stagger at the street.
+	if (patina && !raw_cut) {
+		if (W < 0.05 && c1.z < 0.05 && L > 0.9 && L < 1.0) {
+			VERTEX.y += 0.028 * rnd(seed, 97.0) * CUSTOM0.y;
+			VERTEX.z += 0.011 * rnd(seed, 98.0) * (1.0 - a*a);
+		}
+		if (abs(c2.w - 5.0) < 0.1) {
+			VERTEX.x += 0.032 * rnd(seed, 99.0) * CUSTOM0.y;
+			VERTEX.z += 0.004 * rnd(seed, 102.0) * a;
+		}
 	}
 	// (raw wood: how deep in the board's thickness, carried in v_cover's x: the varyings are at the limit, 32)
 	float raw_depth = c1.z * 0.5 - abs(VERTEX.z);
@@ -1008,6 +1021,21 @@ void fragment() {
 		col = mix(col, col * 0.25, split);
 		col = mix(col, col * 0.32, shingle_joint);
 		rough = mix(rough, 1.0, shingle_joint);
+	}
+	if (patina && !raw_cut) {
+		// Splashback above earth and deck, dark runoff on vertical paint.
+		vec2 wall = vec2(v_world.x + v_world.z, v_world.y);
+		float streak = texture(big_noise, wall * vec2(1.9, 0.15)).r;
+		float flecks = texture(big_noise, (wall + v_world.xz * 0.4) * 3.8).r;
+		float foot = v_world.y - v_ground;
+		float splash = 1.0 - smoothstep(0.02, 0.72, foot + (0.5 - flecks) * 0.33);
+		float deck = v_world.y - 1.11;
+		float drip = smoothstep(0.52, 0.81, streak * 0.75 + flecks * 0.25);
+		float vertical = 1.0 - abs(v_wnormal.y);
+		float stain = vertical * (0.34 * drip + 0.54 * (1.0 - smoothstep(0.0, 0.56, abs(deck) + 0.23 * (0.5 - streak))));
+		float dirt = clamp(0.76 * splash + stain, 0.0, 0.9);
+		col *= mix(vec3(1.0), vec3(0.28, 0.21, 0.16), dirt);
+		rough = mix(rough, 0.95, dirt);
 	}
 	// Layers 4-6 on the walls and ceilings inside (#1556 M2; wear_layers.gdshaderinc's wl_walls): grime and grease,
 	// damp, soot and tobacco from the building's wear context.

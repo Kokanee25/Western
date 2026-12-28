@@ -1,8 +1,58 @@
 # Salt Creek · The New Occidental
 
-[The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
+[Coat, timber and dirt](#coat-timber-and-dirt) · [The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
 
 Godot 4.7.2 captured these views under fixed sunlight with software Vulkan. Each pair uses the same camera. Select a picture to see it at full size. Rounds 5 through 7 include the saloon, hotel and jail. Earlier studies isolate the saloon or its boardwalk.
+
+## Coat, timber and dirt
+
+[Play this pass](../../../tools/occidental/README.md#coat-timber-and-dirt) · [Backyard reference](https://github.com/RezAIT00/backyard/blob/main/docs/pictures/store_front.jpg)
+
+**Across the street**
+
+![The New Occidental with weathered stairs and ground at the rail](patina-front.jpg)
+
+<details>
+<summary>Show previous street view</summary>
+
+![Previous street view from the same camera](threshold-front.jpg)
+
+</details>
+
+**At the hitching rail**
+
+![A bay with a darker coat, worn leather and individual locks of tail hair](patina-rail.jpg)
+
+<details>
+<summary>Show previous horse</summary>
+
+![Previous horse from the same camera](threshold-rail.jpg)
+
+</details>
+
+**At the entrance**
+
+![Stacked timbers under the stair treads and dirt along the porch](patina-entry.jpg)
+
+<details>
+<summary>Show previous entrance</summary>
+
+![Previous entrance from the same camera](threshold-entry.jpg)
+
+</details>
+
+**Along the side**
+
+![The side walk and balcony at the New Occidental](patina-side.jpg)
+
+<details>
+<summary>Show previous side view</summary>
+
+![Previous side view from the same camera](threshold-side.jpg)
+
+</details>
+
+The finest tail hairs show jagged edges at this resolution. The four previous views come from the previous entrance study. The camera positions, daylight and standard lighting settings are unchanged. These 1280 × 720 captures use reduced texture imports and omit townspeople. Use `lab.py ground patina` for four before-and-after sliders.
 
 ## The saloon entrance
 

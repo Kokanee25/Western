@@ -141,3 +141,43 @@ func test_occidental_near_horse_keeps_the_rig_and_far_mesh() -> void:
 			for j in 4:
 				high = maxi(high, bones[i+j])
 		check(high < part.skin.get_bind_count() and worst < 0.001, "all vertices bound to the original skin")
+
+
+func test_patina_follows_the_rig_and_the_loose_saddle() -> void:
+	var study := preload("res://src/art/occidental_patina.gd")
+	preload("res://src/art/occidental_threshold.gd").equip(horse, 0)
+	var coat := horse.parts.coat as MeshInstance3D
+	var locks := study._tail(coat.skin)
+	study.groom(horse, 0, locks)
+	var hair := coat.get_parent().get_node("TailHair") as MeshInstance3D
+	check(hair.skin == coat.skin and hair.get_node(hair.skeleton) == horse.skeleton, "idle drives the hair")
+	check_eq(hair.visibility_range_end, coat.visibility_range_end, "hair ends at the near cutoff")
+	var arrays := locks.surface_get_arrays(0)
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var names := {}
+	for i in weights.size():
+		if weights[i] > 0:
+			names[coat.skin.get_bind_name(bones[i])] = true
+	check_eq(names.size(), 6, "six tail joints")
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var reach := AABB()
+	for i in 49:
+		horse.animation.seek(i * 0.25, true)
+		var tip := horse.bone_move(horse.skeleton.find_bone("tail6"))
+		# Each lock ends with a pair of vertices weighted to tail6.
+		for k in range(36, points.size(), 38):
+			var p := tip * points[k]
+			if i == 0 and k == 36:
+				reach = AABB(p, Vector3.ZERO)
+			reach = reach.expand(p)
+	check(reach.position.y > 0.01 and reach.size.z > 0.2, "swish above ground %s" % reach)
+	var near := coat.material_override as ShaderMaterial
+	var far := horse.parts.coat_lod.material_override as ShaderMaterial
+	check_eq(near.get_shader_parameter("bay"), far.get_shader_parameter("bay"), "matched pigment")
+	check(not near.get_shader_parameter("leather"), "hair shading")
+	var saddle := horse.take_off(&"saddle")
+	var leather := (saddle.get_child(0) as MeshInstance3D).material_override as ShaderMaterial
+	check(leather.get_shader_parameter("leather"), "loose tack keeps leather")
+	horse.put_on(&"saddle")
+	saddle.queue_free()

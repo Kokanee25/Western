@@ -20,6 +20,7 @@ STUDIES["road"] = [*STUDIES["street"], "--road"]
 STUDIES["landscape"] = [*STUDIES["road"], "--landscape"]
 STUDIES["frontage"] = [*STUDIES["landscape"], "--frontage"]
 STUDIES["threshold"] = [*STUDIES["frontage"], "--threshold"]
+STUDIES["patina"] = [*STUDIES["threshold"], "--patina"]
 MODES = {
     "control": ["--grade=remington_soft"],
     "verge": ["--grade=remington_soft", "--occidental-verge"],
@@ -34,6 +35,7 @@ MODES["road"] = [*MODES["street"], "--occidental-road"]
 MODES["landscape"] = [*MODES["road"], "--occidental-landscape"]
 MODES["frontage"] = [*MODES["landscape"], "--occidental-frontage"]
 MODES["threshold"] = [*MODES["frontage"], "--occidental-threshold"]
+MODES["patina"] = [*MODES["threshold"], "--occidental-patina"]
 MODES["bounce"] = [*MODES["threshold"], "--occidental-bounce"]
 
 
@@ -86,10 +88,11 @@ def ground_sheet(out, study, note=""):
         cameras = {"main": "Main Street", "track": "Wheel tracks", **cameras, "yard": "Trough and yard"}
     if study == "landscape":
         cameras = {"east": "East Road", "main": "Main Street", "corner": "Street corner", "yard": "Trough and yard"}
-    if study in ("frontage", "threshold"):
+    if study in ("frontage", "threshold", "patina"):
         cameras = {"front": "Across the street", "entry": "Entrance", "side": "Side walk"}
-    if study == "threshold":
+    if study in ("threshold", "patina"):
         cameras["rail"] = "Hitching rail"
+    if study == "threshold":
         cameras["bounce"] = "Bounce light"
     for view in cameras:
         pair = []
@@ -139,6 +142,10 @@ def ground_sheet(out, study, note=""):
         labels.update(before="Storefront", after="Threshold", subject="saloon entrance",
                       focus="Both sides show the furnished saloon. Compare the sign, treads and the horses at the rail. "
                             "Bounce light holds the new entrance fixed and toggles SDFGI.")
+    if study == "patina":
+        labels.update(before="Threshold", after="Patina", subject="saloon and hitching rail",
+                      focus="Look at the flank and saddle, the timber beneath the treads, "
+                            "and the darker soil along the walk. Both sides use standard lighting.")
     buttons = [f'<button aria-pressed="{str(i == 0).lower()}" data-view="{key}">{name}</button>'
                for i, (key, name) in enumerate(cameras.items())]
     page = page.replace("{{buttons}}", "".join(buttons))
@@ -175,7 +182,7 @@ def main():
     out = ROOT / "build" / "occidental" / stamp
     if args.action == "ground":
         if args.mode not in STUDIES:
-            parser.error("Choose verge, porch, light, grove, street, road, landscape, frontage or threshold for a fixed-camera study")
+            parser.error("Choose verge, porch, light, grove, street, road, landscape, frontage, threshold or patina for a fixed-camera study")
         flags = STUDIES[args.mode].copy()
         if args.motion:
             flags.append("--wind-loop")
@@ -192,7 +199,7 @@ def main():
     flags = (["--shots=verge", "--size=800x450", "--warm=3"] if args.quick
              else ["--size=1280x720", "--cost"])
     baseline = {"light": "porch", "grove": "light", "street": "grove", "road": "street", "landscape": "road", "frontage": "landscape",
-                "threshold": "frontage", "bounce": "threshold"}.get(args.mode, "control")
+                "threshold": "frontage", "bounce": "threshold", "patina": "threshold"}.get(args.mode, "control")
     for mode, preset in (("control", baseline), (args.mode, args.mode)):
         run(base + ["--audio-driver", "Dummy", "--fixed-fps", "60", "-s",
                     "res://tools/lighting_bakeoff/bakeoff.gd", "--", "--real",

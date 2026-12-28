@@ -89,6 +89,7 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 	var landscape := "--landscape" in OS.get_cmdline_user_args()
 	var frontage := "--frontage" in OS.get_cmdline_user_args()
 	var threshold := "--threshold" in OS.get_cmdline_user_args()
+	var patina := "--patina" in OS.get_cmdline_user_args()
 	var motion := grove and "--wind-loop" in OS.get_cmdline_user_args()
 	var plants
 	for trial in [false, true]:
@@ -172,7 +173,7 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 				continue
 			views.append(["rail", Vector3(8.92, 1.46, -3.74), Vector3(12.75, 1.19, -5.58), 42.0])
 			var before := views.slice(3) if "--reuse-frontage" in OS.get_cmdline_user_args() else views
-			if not await _views(vp, cam, before, extension, out, false):
+			if not patina and not await _views(vp, cam, before, extension, out, false):
 				return 1
 			var block := vp.get_node("MainStreetDressing") as ValleyStreetDressing
 			preload("res://src/art/occidental_threshold.gd").new().dress(
@@ -181,9 +182,15 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 				push_error(str(block.skipped))
 				return 1
 			await vp.get_tree().process_frame
+			if patina:
+				if not await _views(vp, cam, views, extension, out, false):
+					return 1
+				preload("res://src/art/occidental_patina.gd").dress(vp.get_node("Building_saloon"), block)
+				scatter.art.material.set_shader_parameter(&"occidental_patina", true)
+				await vp.get_tree().process_frame
 		if not await _views(vp, cam, views, extension, out, trial):
 			return 1
-		if threshold:
+		if threshold and not patina:
 			# Re-use the entry camera, keeping every prop and the sun fixed.
 			if DirAccess.copy_absolute(out + "/entry_trial.png", out + "/bounce_control.png") != OK:
 				return 1

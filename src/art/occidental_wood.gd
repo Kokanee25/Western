@@ -55,13 +55,11 @@ static func dress(members: Array[StructureMember], ground_at: Callable) -> void:
 				mi.material_override = rough
 
 
-## A 45 mm tread over a recessed riser. Merge the two boards in one frame
+## A 45 mm tread over a recessed riser. Merge the boards in one frame
 ## so the existing carver, batching, ramp and collision still see a single step.
-static func _step(s: Vector3, seed_value: float, ground: float, worn := false) -> ArrayMesh:
+static func _step(s: Vector3, seed_value: float, ground: float, worn := false, coursed := false) -> ArrayMesh:
 	var cap := PropKit.board_mesh(s.x, s.z, TREAD, seed_value, 0.0, Vector2(2, 0.62), ground, PropKit.LIB_ROLES.tread, 56 if worn else 0)
-	var base := PropKit.board_mesh(s.x, s.z - LIP, s.y - TREAD, fposmod(seed_value + 0.43, 1.0), 0.0, Vector2.ZERO, ground)
 	var a: Array = cap.get_meta(&"arrays")
-	var b: Array = base.get_meta(&"arrays")
 	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var offset := v.size()
 	for i in offset:
@@ -74,15 +72,30 @@ static func _step(s: Vector3, seed_value: float, ground: float, worn := false) -
 			var split := pow(maxf(0.0, sin(78.0 * u + 11.0 * seed_value)), 14.0)
 			var top := smoothstep(-0.02, 0.02, v[i].z)
 			v[i].z -= traffic * (0.004 + 0.008 * lip) + lip * top * (0.004 + 0.005 * split)
+			if coursed:
+				var knot := smoothstep(0.0, 1.0, 1.0 - absf(u - (0.12 + 0.67 * seed_value)) * 21.0)
+				v[i].y -= lip * (knot * 0.026 + 0.006 + 0.006 * sin(u * 33.0 + seed_value * 21.0))
+				v[i].z -= lip * knot * top * 0.013
 			v[i].y -= lip * (0.004 * top + 0.009 * split + 0.008 * traffic)
 		v[i].z += (s.y - TREAD) * 0.5
-	for p: Vector3 in b[Mesh.ARRAY_VERTEX]:
-		v.append(p - Vector3(0.0, LIP, TREAD) * 0.5)
+	# Set the riser back under the cap. Stack rough courses at the sides
+	# of tall steps, leaving a narrow reveal where two timbers meet.
+	var rows := maxi(1, roundi((s.y - TREAD) / 0.19)) if coursed else 1
+	var height := (s.y - TREAD) / rows
+	for row in rows:
+		var grain := fposmod(seed_value + 0.43 + 0.317 * row, 1.0)
+		var inset := (0.022 + grain * 0.019) if coursed else 0.0
+		var base := PropKit.board_mesh(s.x - 2.0 * inset, s.z - LIP, height - (0.005 if coursed else 0.0),
+				grain, 0.0, Vector2.ZERO, ground)
+		var b: Array = base.get_meta(&"arrays")
+		offset = v.size()
+		for p: Vector3 in b[Mesh.ARRAY_VERTEX]:
+			v.append(p + Vector3(inset, -LIP * 0.5, height * (row + 0.5) - s.y * 0.5))
+		for k in [Mesh.ARRAY_NORMAL, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2]:
+			a[k].append_array(b[k])
+		for i: int in b[Mesh.ARRAY_INDEX]:
+			a[Mesh.ARRAY_INDEX].append(i + offset)
 	a[Mesh.ARRAY_VERTEX] = v
-	for k in [Mesh.ARRAY_NORMAL, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2]:
-		a[k].append_array(b[k])
-	for i: int in b[Mesh.ARRAY_INDEX]:
-		a[Mesh.ARRAY_INDEX].append(i + offset)
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, cap.surface_get_format(0))
 	mesh.set_meta(&"arrays", a)

@@ -161,3 +161,14 @@ func test_threshold_tread_wears_inside_the_original_step() -> void:
 	check(a.encloses(worn.get_aabb()), "worn step stays inside its collision")
 	check(worn.surface_get_array_len(0) > original.surface_get_array_len(0), "subdivided lip")
 	check(worn.has_meta(&"board_frame"), "damageable board")
+
+
+func test_patina_step_courses_stay_under_the_cap() -> void:
+	var wood := preload("res://src/art/occidental_wood.gd")
+	for size in [Vector3(1.8, 0.865, 0.3), Vector3(2.4, 0.1, 0.3), Vector3(2.4, 0.878, 0.3)]:
+		var plain := wood._step(size, 0.42, 0.15, true)
+		var built := wood._step(size, 0.42, 0.15, true, true)
+		check(plain.get_aabb().grow(0.0001).encloses(built.get_aabb()), "inside step")
+		check(built.has_meta(&"board_frame"), "one damageable step")
+		if size.y > 0.5:
+			check(built.surface_get_array_len(0) > plain.surface_get_array_len(0), "several courses")
