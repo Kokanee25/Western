@@ -201,6 +201,7 @@ func test_an_evening_each_way() -> void:
 	check(e.get("why", "") == "strangers" and is_equal_approx(fmod(float(e.get("until", 0.0)), 24.0), 12.0), "till noon %s" % [e])
 	check(not _story(&"strangers_jailed").is_empty() and not vf.news.version_of(BarService.BARKEEP, int(_story(&"strangers_jailed").get("id", 0))).is_empty(), "the saloon knows where he went")
 	check(await _gone(), "the other's gone home without him")
+	_st().night.owed = {}  # (his friends' coming for him that night is test_strangers_night_valley.gd's)
 	# A save in the night, and the load: he's on his bunk still, his gun gone.
 	var kept := bytes_to_var(var_to_bytes(vf.law.to_dict())) as Dictionary
 	man.queue_free()

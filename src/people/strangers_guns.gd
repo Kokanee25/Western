@@ -37,7 +37,8 @@ func _on_shot(origin: Vector3, _dir: Vector3, by: Node) -> void:
 		return
 	var pid := TownNews.id_of(by)
 	var ours := by is HumanBody and TownStrangers.is_one(pid)
-	if not s.visit.is_empty() and s.visit.phase != "planned" and (ours or s._in_room(origin)):
+	var by_jail := s.night.shot(origin)
+	if not s.visit.is_empty() and s.visit.phase != "planned" and (ours or by_jail or s._in_room(origin)):
 		s.visit["shots"] = int(s.visit.get("shots", 0)) + 1
 	if by is HumanBody and s.folk.folk_man(pid) == by and s.folk.badge != null and s.folk.places != null \
 			and s.folk.places.has(&"saloon") and origin.distance_to(s.folk.places.at(&"saloon")) <= _n("town_m", 150.0):
@@ -374,6 +375,11 @@ func pay_up() -> void:
 
 ## He's got away: what's on him is out of the town with him.
 func rides_off(id: StringName) -> void:
+	var m := s.man(id)
+	if m != null and not s.visit.is_empty() and m.physiology.can_stand() and m.physiology.total_bleed_rate() <= 0.01:
+		(s.visit.get_or_add("off", []) as Array).append(String(id))  # (fit to come back for a friend, StrangersNight.owe)
+		if m.held_gun != null:
+			(s.visit.get_or_add("armed", []) as Array).append(String(id))
 	money().leaves(id, "rode_off")
 
 

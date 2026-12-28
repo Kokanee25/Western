@@ -61,9 +61,10 @@ const OVERNIGHT := 0.5
 ## The size of a version by what it holds.
 ## Small happenings the whole town has by morning (#2279): an evening with strangers in the saloon.
 const WHOLE_TOWN := [&"strangers_watched", &"strangers_ran", &"strangers_laughed", &"strangers_out", &"strangers_jailed",
-		&"strangers_beat", &"strangers_till", &"strangers_purse", &"strangers_guns", &"strangers_fight", &"strangers_back"]
+		&"strangers_beat", &"strangers_till", &"strangers_purse", &"strangers_guns", &"strangers_fight", &"strangers_back",
+		&"strangers_broke", &"strangers_took", &"strangers_let_take", &"strangers_handed", &"strangers_held", &"strangers_tried", &"strangers_jail_fight"]
 ## A stranger who had a gun on somebody (#2286): cause for the deputy's own.
-const GUN_ON := [&"strangers_gun_on", &"strangers_till", &"strangers_purse", &"strangers_guns"]
+const GUN_ON := [&"strangers_gun_on", &"strangers_till", &"strangers_purse", &"strangers_guns", &"strangers_took", &"strangers_jail_fight"]
 const SIZES := {&"killing": 1.0, &"shooting": 0.7, &"down": 0.4, &"cheat": 0.35, &"shots": 0.3, &"hole": 0.3, &"rough": 0.2, &"cards": 0.15, &"bar": 0.15, &"night": 0.3, &"law": 0.35, &"fight": 0.2, &"happen": 0.25, &"beaten": 0.5,
 		&"strike": 0.35, &"flood": 0.3, &"storm": 0.25, &"dust": 0.25}  # (the weather's, `weather`)
 ## The bar (#1292, BarService): a round Harlan stood the house, Harlan drunk, the deputy drinking on duty; a

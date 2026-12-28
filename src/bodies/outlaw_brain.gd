@@ -1629,7 +1629,7 @@ func _stand_at(step: Dictionary, delta: float) -> void:
 		if _leave_retry > LEAVE_RETRY_S:
 			step["tries"] = int(step.get("tries", 0)) + 1
 			_step_started = false  # (`_begin_step` works the way out afresh)
-	body.set_pose(&"stand")
+	body.set_pose(step.get("pose", &"stand"))
 	if step.has("face"):
 		body.face(step.face)
 
