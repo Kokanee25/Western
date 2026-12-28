@@ -57,6 +57,9 @@ extends Resource
 @export var fill_window_gain := 3.33
 ## The least fill, over the building's own night / day constants (`night_ambient`, `day_ambient`,
 ## a cellar's `cellar_fill`): a room with every lamp out is dark but never black.
+## A spec's rooms with their own fill (`light.fills`, RoomLight._room_zones): off, the house's one fill in them
+## (the lab's before).
+@export var room_fills := true
 @export var fill_floor := 0.15
 @export var fill_day_floor := 0.5
 ## The most a room's mean albedo counts for (the sum's 1 / (1 - it) runs away near 1).
@@ -71,6 +74,14 @@ extends Resource
 ## window's sky still at noon's strength was flat and pale, median 45%; without them it was the look bible's
 ## rule 5, "a low sun's long shadows, the rest in warm dark".
 @export var day_window_low_sun := 0.25
+## What a window gives through the twilight, of its noon light (`RoomLight.dusk_level`, #2163): this from the low
+## sun down to the sun 1 degree under, then down with the sky to nothing at 12 under, as the street's own light
+## goes (RealSky's twilight: the eye opens as the day fails, so the sky is still a light to it). A window's light
+## went by DayCycle's `daylight`, a tenth at sunset and nothing 13 minutes after: a room's windows were dark
+## under a sky that lit the street for fifty minutes. 0: as it was.
+@export var day_window_dusk := 0.25
+## And its colour by then: the dusk sky's soft grey-blue (the sun's warmth goes with the sun).
+@export var dusk_window_colour := Color(0.72, 0.8, 1.0)
 @export var opening_day_colour := Color(0.82, 0.88, 1.0)
 ## By night the moon's (DayCycleConfig moon_window_*), for a metre square over a front window's.
 @export var opening_night_gain := 1.0

@@ -255,13 +255,19 @@ an hour (single scattering has no blue hour: the dusk sky drew rose, then maroon
 from the sun it starts with the sun 8 degrees up, the dial's share by the time the sun is on the horizon (the
 model leaves a gold band there, which read as a second sunrise). **The ground under it**
 (`RealSky.twilight_fill`, `sky.twilight_fill`): the ambient times the dial with the sun between the horizon and
-3 degrees under it, in from 8 degrees up (`TWILIGHT_FROM`; half at 4, or the street brightens as the sun goes
-behind the hills) and down with the sky to nothing at 12 under (by day the look keeps the
+3 degrees under it, in from `sky.twilight_fill_from` (6 degrees up: a fifth at 4, with the eye opening from
+`twilight_eye_from` 11.5 degrees, so the road holds its level through the last sun and as it goes behind the
+hills; from 8 degrees and half at 4 the last sun's long shadows drowned in the fill) and down with the sky to nothing at 12 under (by day the look keeps the
 shade deep beside the sun; with no sun the sky-lit road drew at the black floor under a lit sky). It multiplies
 the night's set colour too, which stands for the dusk sky's cool light (the sky's own share of the ambient is a
 fifth by then: on that share alone the dial did little); the night's own fill is DayCycle's, untouched.
 **The stars** come out from `sky.stars_first` to `sky.stars_all` (the sun 6 to 13 degrees under:
-`RealSky.star_fade`). **The far land's haze is by bearing** (`FarLand.set_haze`'s `toward` and `bearing`, the
+`RealSky.star_fade`), the brightest first (`RealSky.stars_out`, `sky.stars_few`; the shader's `star_out`: a
+star is out once its rank is in the share that is). **The low sun's dust** (`RealSky.low_sun_dust`; the bible's
+rules 6 and 9): with the sun from the horizon to 6 degrees up (none from 24) the scene's fog is
+`light.dust_low_sun` a metre thicker, a `light.dust_dawn` share of it before the day has raised it, and
+`light.dust_sun_scatter` of it glows toward the sun in the sun's colour (the fog's own sun scatter); the fog
+takes the sky's colour behind it (`aerial_perspective`), so it is the sun's gold into the sun and pale away. **The far land's haze is by bearing** (`FarLand.set_haze`'s `toward` and `bearing`, the
 shader's `haze_sun`, `sun_bearing`): toward the sun the land is seen through the sun's glow low on that side,
 taken evenly by every colour (the dust's forward glow: the sun's colour), the rest through the horizon's
 radiance away from the sun, and with the sun low (`RealSky.haze_even`, the shader's `haze_even`) the air takes
@@ -354,6 +360,32 @@ that leaves the room puts nothing) and `rho` (the mean albedo hit); a zone's fil
 windows' sky spots too (x `fill_window_gain`). Never under `fill_floor` / `fill_day_floor` x the building's own
 constants (`night_ambient`, `day_ambient`, `cellar_fill`). Written as the probe's metas `room_fill_night` /
 `room_fill_day` (DayCycle prefers them) and to the probe while the clock is held. `bounce_fill` 0 is the before.
+**A room's own fill** (#2163; a spec's `light.fills`: `[{id, rooms: [ids], gain, window_gain, floor, day_floor,
+day_fill, night_fill}]`; the doctor's front office, surgery and sick room): `_room_zones` makes a probe
+`RoomAmbient_<id>` inside the house's, over the rooms' rects (`room_fill_box`: to a partition's middle, the house's
+own face at an outside wall, from the house's floor, or just under an upper room's own boards' top, to just under
+the top of the boards over it), its `Zone` worked out from the windows and lamps in its box with its own dials.
+The same light still counts in the house's zone, so the house's fill is as it was wherever no room has its own.
+**Where two probes overlap Godot gives the smaller one's fill** and the larger's only over the smaller's blend
+distance from its faces (measured in 4.7.2 with two coloured probes: no mean of the two, whichever was made
+first), so a room's probe needs no hole in the house's. Each is one of the reflection atlas's 64 probes: name the
+rooms that need one. `room_fills` off is the house's one fill (the lab's before).
+**The cone's edge** (not fixed, #2163; the church's critic: a side window's light starts on the end wall with a
+curved edge, 1.5 m from the corner). It is the day cone's rim: tilted down past 16 degrees the cone is squeezed
+to 90 + `day_window_back` - tilt (63 at the church's 31) so that nothing points back at the window's own wall, and
+the engine's profile, 1 - rim^e, meets nothing with a slope for every e (0.7 and 0.5 were refused by eye in the
+church: the flux is kept, so the room brightens). One spot cannot do it. What could: Lambert's own lobe (the axis
+level, the cone 90: its rim lies in the window's wall, where nothing is lit) with the sky's downward lean got
+another way, since level it lights a ceiling as much as a floor and every daylight room would be judged again;
+a second, narrow spot aimed at the floor to carry that lean (a spot more a window, and its shadows); or a
+projector's soft falloff, which Godot draws only on lights that cast shadows (the windows near the eye). The
+spot can't stand in or behind the wall instead: with shadows on, the sash bars throw a fan of hard shadows from
+a point, and the reveals a few centimetres off burn out (the falloff is the inverse square).
+**Through the twilight** (#2163): a window's light and its share of the fill are the greater of the day's
+(`daylight` x `sky_level`) and `dusk_level` (`day_window_dusk` till the sun is a degree under, down with the sky
+to nothing at 12 under), cooling to `dusk_window_colour` as the sun goes under (`dusk_cool`); the fill's night
+level takes the windows' share of it (`_zone_night`), since DayCycle's blend to the day's fill is gone with
+`daylight`. They had gone out 13 minutes after sunset under a sky that lights the street for fifty.
 **Breaks and fire** (#1629, B3): a member broken or burnt away re-casts the lamps whose rays touched it (`Lamp.touches`;
 a ray that then leaves the building, `_holds`, puts nothing in it), and its hole lowers the enclosure once probed (~0.7 s).
 Char: every refresh `_char_step` re-weighs each lamp's hits at `charred_albedo` (the mean of char.gdshaderinc's squares at

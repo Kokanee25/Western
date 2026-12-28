@@ -109,6 +109,7 @@ var variants := {}
 var plan := {}
 var only_rooms: PackedStringArray = []
 var only_hours: PackedStringArray = []
+var at_hours := PackedStringArray()
 var only_shots: PackedStringArray = []
 
 var spec: Dictionary
@@ -171,6 +172,7 @@ func _initialize() -> void:
 			"--rooms": only_rooms = v.split(",")
 			"--shots": only_shots = v.split(",")
 			"--hours": only_hours = v.split(",")
+			"--at-hours": at_hours = v.split(",")  # (every chosen shot at these hours, not its plan's own)
 	_run.call_deferred()
 
 
@@ -284,7 +286,12 @@ func _plan_shots() -> Array:
 				continue
 			var f: Array = sh.from
 			var a: Array = sh.at
-			for h: Variant in sh.hours:
+			var hours: Array = sh.hours
+			if not at_hours.is_empty():
+				hours = []
+				for t: String in at_hours:
+					hours.append(float(t))
+			for h: Variant in hours:
 				var name := ("%s" % h).trim_suffix(".0")
 				if only_hours.is_empty() or only_hours.has(name):
 					out.append([room, sh.name, name, [Vector3(f[0], f[1], f[2]), Vector3(a[0], a[1], a[2]), float(sh.get("fov", 66.0)),

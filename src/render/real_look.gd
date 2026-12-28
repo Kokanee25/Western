@@ -82,6 +82,9 @@ var _under_roof := false
 ## Inside a building (under a roof and in its interior's box), and how far the eye has adapted to it.
 var _indoors := false
 var _adapted := 0.0
+## That, for whoever draws the open air (RealSky's low-sun dust: the street's haze isn't in a room): 0 out of
+## doors, 1 once the eye is inside a building, easing as the eye does.
+static var indoors := 0.0
 var _checked_at := Vector3.INF
 var _sdfgi := 1.0
 ## real_dials.json's values as last applied (the outdoor AO share, `_ease_ssao`).
@@ -150,6 +153,7 @@ func set_aa(mode: String) -> void:
 
 func _exit_tree() -> void:
 	OilLamp.eye = 1.0
+	indoors = 0.0
 	if Settings.changed.is_connected(_sync):
 		Settings.changed.disconnect(_sync)
 
@@ -219,6 +223,7 @@ func _ease_exposure(delta: float) -> void:
 		return
 	var ease := maxf(float(dials.indoor_ease), 0.01)
 	_adapted = move_toward(_adapted, 1.0 if _indoors else 0.0, delta / ease)
+	indoors = _adapted
 	var day := _clock.get_daylight() if _clock else 0.0
 	var base := float(dials.exposure)
 	var want := lerpf(base, indoor_eye(base, float(dials.exposure_indoor), _clock), _adapted * clampf(day, 0.0, 1.0))
@@ -264,6 +269,7 @@ func _set_applied(on: bool) -> void:
 	_applied = on
 	if not on:
 		OilLamp.eye = 1.0
+		indoors = 0.0
 	swap_shaders(on)
 	_globals(on)
 	_view(on)
