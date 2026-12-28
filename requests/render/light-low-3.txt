@@ -1,0 +1,3 @@
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/lighting_bakeoff/plans/street.json --hours=5.1,18,18.5,19,19.3,19.6,19.9,20.2 --out=$OUT/street --size=1280x720 --warm=60
+@post 2163
+@post 2163
