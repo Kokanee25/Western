@@ -224,13 +224,17 @@ func _stairs(walk: Boardwalk) -> void:
 ## Poly Haven scans from the valley's own library, placed in the lee of the
 ## walk and around the cottonwood. Keep both flights of steps open.
 func _plant(grove: Node3D) -> void:
+	var clumps := [Vector2(3.66,-11.88), Vector2(4.18,-11.21), Vector2(4.7,-14.65),
+			Vector2(5.29,-7.41), Vector2(6.82,-7.23), Vector2(7.6,-6.89),
+			Vector2(10.16,-6.94), Vector2(10.76,-7.37), Vector2(12.1,-7.37), Vector2(13.5,-7.33)]
+	scatter_patches(grove, clumps)
+
+
+static func scatter_patches(grove: Node3D, clumps: Array) -> void:
 	var terrain := ValleyTerrain.main()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 188209
 	var scatter := ValleyScatter.new()
-	var clumps := [Vector2(3.66,-11.88), Vector2(4.18,-11.21), Vector2(4.7,-14.65),
-			Vector2(5.29,-7.41), Vector2(6.82,-7.23), Vector2(7.6,-6.89),
-			Vector2(10.16,-6.94), Vector2(10.76,-7.37), Vector2(12.1,-7.37), Vector2(13.5,-7.33)]
 	for scan: String in ["grass_medium_02", "wild_rooibos_bush", "namaqualand_stones_01"]:
 		var bush := scan == "wild_rooibos_bush"
 		var stone := scan == "namaqualand_stones_01"

@@ -90,6 +90,7 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 	var frontage := "--frontage" in OS.get_cmdline_user_args()
 	var threshold := "--threshold" in OS.get_cmdline_user_args()
 	var patina := "--patina" in OS.get_cmdline_user_args()
+	var east_block := "--block" in OS.get_cmdline_user_args()
 	var motion := grove and "--wind-loop" in OS.get_cmdline_user_args()
 	var plants
 	for trial in [false, true]:
@@ -183,10 +184,26 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 				return 1
 			await vp.get_tree().process_frame
 			if patina:
-				if not await _views(vp, cam, views, extension, out, false):
+				if not east_block and not await _views(vp, cam, views, extension, out, false):
 					return 1
 				preload("res://src/art/occidental_patina.gd").dress(vp.get_node("Building_saloon"), block)
 				scatter.art.material.set_shader_parameter(&"occidental_patina", true)
+				await vp.get_tree().process_frame
+			if east_block:
+				views = [
+					["main", Vector3(3.0, 1.85, -0.6), Vector3(28, 3.45, -2.1), 54.0],
+					["yard", Vector3(15.8, 1.72, -1.9), Vector3(21.3, 1.4, -9.4), 51.0],
+					["saloon", Vector3(21.8, 1.85, 4.9), Vector3(12.7, 3.7, -9.6), 46.0],
+					views[0],
+				]
+				if not await _views(vp, cam, views, extension, out, false):
+					return 1
+				preload("res://src/art/occidental_block.gd").dress(vp.get_node("Building_saloon"), block,
+						vp.get_node("OccidentalGrove"))
+				if not block.skipped.is_empty():
+					push_error(str(block.skipped))
+					return 1
+				light.street_haze(env, 1.0)
 				await vp.get_tree().process_frame
 		if not await _views(vp, cam, views, extension, out, trial):
 			return 1

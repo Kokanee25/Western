@@ -22,6 +22,7 @@ python3 tools/occidental/lab.py play landscape
 python3 tools/occidental/lab.py play frontage
 python3 tools/occidental/lab.py play threshold
 python3 tools/occidental/lab.py play patina
+python3 tools/occidental/lab.py play block
 python3 tools/occidental/lab.py play bounce
 python3 tools/occidental/lab.py play daylight
 python3 tools/occidental/lab.py play both
@@ -152,6 +153,17 @@ Walk to the rail and watch the tail as the bay shifts its weight. The three bays
 At the steps, compare the dry path up the middle with the churned ground at the hitching rail. Look along the edges of the porch boards and at the stacked timber on the sides of the stairs. The original ramp and damageable step bodies stay in place.
 
 Run `python3 tools/occidental/lab.py ground patina` for an offline slider at the front, entrance, side and rail. Use `python3 tools/occidental/lab.py compare patina` to compare with the previous entrance in the valley lighting rig.
+
+## East block
+
+Use `python3 tools/occidental/lab.py play block` to walk east from the crossroads toward the Salt Creek Hotel. This adds `--occidental-block` to `play patina`. It keeps SDFGI off and adds a little warm haze in daylight near the saloon.
+
+* Start at the corner and look along the row of canvas shades. Each one hangs from a beam. The original steps and sign remain clear.
+* Walk past the trough to the wagon in the saloon yard. The hay, grain, coffee, cases and spare wheel use the existing prop kits. Look for the chaff around the feeding places.
+* Cross the road to the jail. Four solid telegraph poles carry the two wires along this side of the street. The wires and canvas are decorative. Check the low point between the poles and the view back toward the corner.
+* The five additional cottonwoods share the original two trees’ crowns and wind. The other teams use the coat and leather materials on their ordinary meshes. Only the three bays at the saloon get the close meshes and extra tail hair.
+
+Run `python3 tools/occidental/lab.py ground block` to compare the four fixed views with the previous pass. For the full valley lighting rig, run `python3 tools/occidental/lab.py compare block`. The default game launch remains unchanged.
 
 ## Compare in the valley
 

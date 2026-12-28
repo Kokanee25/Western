@@ -8,6 +8,7 @@ const CONTACT := {"ssao_radius": 0.48, "ssao_intensity": 2.6,
 const FRONT := {"ssao_radius": 0.92, "ssao_intensity": 4.25, "ssao_power": 1.8,
 	"ssao_light_affect": 0.48, "ssil_radius": 2.8, "ssil_intensity": 0.95}
 var frontage := "--occidental-frontage" in OS.get_cmdline_user_args()
+var block := "--occidental-block" in OS.get_cmdline_user_args()
 var bounce := "--occidental-bounce" in OS.get_cmdline_user_args()
 const BOUNCE := {"sdfgi_cascades": 4, "sdfgi_min_cell_size": 0.25,
 	"sdfgi_use_occlusion": true, "sdfgi_read_sky_light": true, "sdfgi_bounce_feedback": 0.35,
@@ -50,6 +51,8 @@ func apply(env: Environment, sun: DirectionalLight3D, weight: float) -> void:
 	for key in settings:
 		env.set(key, lerpf(_original[key], settings[key], weight))
 	if frontage:
+		if block:
+			street_haze(env, weight)
 		# RealSky sets direct and ambient energy anew before each call.
 		# Let the sky fill under the overhang fall away from the sunlit street.
 		sun.light_angular_distance = lerpf(_rays.x, 0.65, weight)
@@ -65,6 +68,13 @@ func apply(env: Environment, sun: DirectionalLight3D, weight: float) -> void:
 	env.ambient_light_energy *= 1.0 + 0.1 * weight
 	env.fog_density += 0.0007 * weight
 	env.fog_light_color = env.fog_light_color.lerp(Color("e1c39d"), 0.65 * weight)
+
+
+## RealSky supplies the underlying weather again on each tick. The far
+## mountains have their own aerial perspective, independent of scene fog.
+static func street_haze(env: Environment, weight: float) -> void:
+	env.fog_density += 0.0024 * weight
+	env.fog_light_color = env.fog_light_color.lerp(Color("edd3af"), 0.44 * weight)
 
 
 func restore(restore_environment := true) -> void:

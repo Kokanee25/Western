@@ -393,3 +393,41 @@ func test_occidental_street_keeps_the_walk_open_and_the_horses_distinct() -> voi
 			coats[tint] = true
 	check_eq(phases.size(), 3, "each horse starts at a different point in the idle")
 	check_eq(coats.size(), 3, "three coats at the saloon rail")
+
+
+func test_east_block_keeps_the_wagon_lane_and_door_paths_open() -> void:
+	var study := preload("res://src/art/occidental_block.gd")
+	ValleyRegion.set_to(Vector2(30, -4), 39.0, "east block")
+	var town := ValleyTown.new()
+	world.add_child(town)
+	var street := ValleyStreetDressing.new()
+	street.town = town
+	street.places = Waypoints.new()
+	town.add_ways(street.places)
+	world.add_child(street)
+	var before := street.made.size()
+	study._line(world, street)
+	for entry in study.LOADS:
+		street._entry(entry, "street")
+	for p: Vector2 in study.TREELINE:
+		check(study._site(street, p, 0.32, "cottonwood").is_finite(), "room for tree at %s" % p)
+	ValleyRegion.off()
+	check(street.skipped.is_empty(), "no rejected placements %s" % [street.skipped])
+	check_eq(street.made.size() - before, 14, "all freight and stores")
+	check_eq(world.find_children("Telegraph*", "StaticBody3D", false, false).size(), 4, "four pole bodies")
+	var wire := world.get_node("Wires") as MeshInstance3D
+	check(wire.get_aabb().position.y > 5.2, "wire clears the covered wagon")
+	for i in range(before, street.made.size()):
+		check(absf(street.made[i].at.z) > 5.0, "nothing stacked in the wheel tracks")
+
+
+func test_east_block_canvas_and_chaff_are_visual_only() -> void:
+	var study := preload("res://src/art/occidental_block.gd")
+	var canopy := study._canvas()
+	var bounds := canopy.get_aabb()
+	check(bounds.size.x < 3.0 and bounds.position.y > -1.0, "inside one street bay and above the rider")
+	check(bounds.size.z > 1.2, "projects over the boardwalk")
+	study._litter(world)
+	var litter := world.get_node("Chaff") as MeshInstance3D
+	check(litter.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "no chaff shadow draw")
+	check(world.find_children("*", "CollisionObject3D", true, false).is_empty(), "no loose blockers")

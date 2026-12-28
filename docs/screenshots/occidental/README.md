@@ -1,8 +1,60 @@
 # Salt Creek · The New Occidental
 
-[Coat, timber and dirt](#coat-timber-and-dirt) · [The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
+[East block](#east-block) · [Coat, timber and dirt](#coat-timber-and-dirt) · [The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
 
 Godot 4.7.2 captured these views under fixed sunlight with software Vulkan. Each pair uses the same camera. Select a picture to see it at full size. Rounds 5 through 7 include the saloon, hotel and jail. Earlier studies isolate the saloon or its boardwalk.
+
+## East block
+
+[Play the east block](../../../tools/occidental/README.md#east-block) · [Backyard reference](https://github.com/RezAIT00/backyard/blob/main/docs/pictures/store_front.jpg)
+
+Look along the telegraph wires toward the hotel, then back at the three canvas shades over the saloon windows. The delivery yard has feed by the trough and freight stacked clear of the wagon lane.
+
+Each pair compares the previous coat and timber pass with the new block under the same sun. These 1280 × 720 captures use reduced texture imports and show the saloon, hotel and jail on valley terrain without townspeople. Hardware performance is unmeasured.
+
+**Main Street from the crossroads**
+
+![Main Street with cottonwoods and the telegraph line running toward the hotel](block-main.jpg)
+
+<details>
+<summary>Show previous view</summary>
+
+![Main Street from the crossroads before the east block changes](block-main-before.jpg)
+
+</details>
+
+**Looking back from the jail**
+
+![The New Occidental with striped awnings over the hitching rail](block-saloon.jpg)
+
+<details>
+<summary>Show previous view</summary>
+
+![Looking back from the jail before the east block changes](block-saloon-before.jpg)
+
+</details>
+
+**Delivery yard**
+
+![West end of the delivery yard with feed beside the trough](block-yard.jpg)
+
+<details>
+<summary>Show previous view</summary>
+
+![Delivery yard before the east block changes](block-yard-before.jpg)
+
+</details>
+
+**At the corner**
+
+![The saloon entrance and canvas shades from the corner](block-front.jpg)
+
+<details>
+<summary>Show previous view</summary>
+
+![At the corner before the east block changes](block-front-before.jpg)
+
+</details>
 
 ## Coat, timber and dirt
 

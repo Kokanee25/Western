@@ -405,3 +405,20 @@ func test_occidental_bounce_restores_gi_after_leaving_the_steps() -> void:
 	for key in old:
 		check_eq(env.get(key), old[key], "original %s restored" % key)
 	sun.free()
+
+
+func test_east_block_haze_is_daylight_only_and_keeps_the_weather() -> void:
+	var light := preload("res://src/art/occidental_light.gd").new()
+	var env := Environment.new()
+	env.fog_density = 0.003
+	var sun := DirectionalLight3D.new()
+	light.frontage = true
+	light.block = true
+	var at := Vector3(8.9, 1.7, -6.0)
+	light.apply(env, sun, light.share(at, -0.2))
+	check_near(env.fog_density, 0.003, 0.00001, "night stays unchanged")
+	light.apply(env, sun, light.share(at, 0.7))
+	check_near(env.fog_density, 0.0054, 0.00001, "dust adds to the weather")
+	check(not env.sdfgi_enabled, "standard lighting")
+	light.restore()
+	sun.free()

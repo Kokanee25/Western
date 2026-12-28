@@ -19,6 +19,19 @@ static func dress(saloon: Node3D, street: ValleyStreetDressing) -> void:
 
 
 static func groom(horse: Horse, stall: int, locks: ArrayMesh) -> void:
+	shade(horse, stall)
+	var coat := horse.parts.coat as MeshInstance3D
+	var fall := MeshInstance3D.new()
+	fall.name = "TailHair"
+	fall.mesh = locks
+	fall.skin = coat.skin
+	fall.skeleton = coat.skeleton
+	fall.transform = coat.transform
+	fall.visibility_range_end = coat.visibility_range_end
+	coat.get_parent().add_child(fall)
+
+
+static func shade(horse: Horse, stall: int) -> void:
 	for key: StringName in [&"coat", &"coat_lod", &"blanket", &"saddle", &"saddlebags", &"bridle", &"tack_lod"]:
 		var part := horse.parts[key] as MeshInstance3D
 		var coat := key in [&"coat", &"coat_lod"]
@@ -32,15 +45,6 @@ static func groom(horse: Horse, stall: int, locks: ArrayMesh) -> void:
 		mat.set_shader_parameter(&"blanket", key == &"blanket")
 		mat.set_shader_parameter(&"leather", not coat and key != &"blanket")
 		part.material_override = mat
-	var coat := horse.parts.coat as MeshInstance3D
-	var fall := MeshInstance3D.new()
-	fall.name = "TailHair"
-	fall.mesh = locks
-	fall.skin = coat.skin
-	fall.skeleton = coat.skeleton
-	fall.transform = coat.transform
-	fall.visibility_range_end = coat.visibility_range_end
-	coat.get_parent().add_child(fall)
 
 
 static func _carpentry(saloon: Node3D, walk: Boardwalk) -> void:
