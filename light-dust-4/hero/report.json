@@ -1,0 +1,35 @@
+{
+ "A_built": {
+  "memory": {
+   "static_mb": 1026,
+   "texture_mb": 1916,
+   "video_mb": 2333
+  }
+ },
+ "base": {
+  "static_mb": 1027,
+  "texture_mb": 1916,
+  "video_mb": 2332
+ },
+ "gpu": "NVIDIA RTX A4000",
+ "hero": {
+  "balls": 40,
+  "cost": {
+   "cpu_ms": 4.0,
+   "draws": 2240
+  },
+  "cost_no_shafts": {
+   "cpu_ms": 5.8,
+   "draws": 5482
+  },
+  "holes_through_members": 130,
+  "hour": 16.0,
+  "sun": "(-0.74, -0.56, -0.39)",
+  "sun_energy": 1.47600662708282,
+  "sun_through": 40
+ },
+ "hour": 15.0,
+ "level_A": 0.0321720706432649,
+ "lot": "undertaker",
+ "members": 4601
+}
