@@ -90,6 +90,7 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 	var frontage := "--frontage" in OS.get_cmdline_user_args()
 	var threshold := "--threshold" in OS.get_cmdline_user_args()
 	var patina := "--patina" in OS.get_cmdline_user_args()
+	var canopy := "--canopy" in OS.get_cmdline_user_args()
 	var east_block := "--block" in OS.get_cmdline_user_args()
 	var motion := grove and "--wind-loop" in OS.get_cmdline_user_args()
 	var plants
@@ -196,15 +197,28 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 					["saloon", Vector3(21.8, 1.85, 4.9), Vector3(12.7, 3.7, -9.6), 46.0],
 					views[0],
 				]
-				if not await _views(vp, cam, views, extension, out, false):
+				if not canopy and not await _views(vp, cam, views, extension, out, false):
 					return 1
 				preload("res://src/art/occidental_block.gd").dress(vp.get_node("Building_saloon"), block,
 						vp.get_node("OccidentalGrove"))
 				if not block.skipped.is_empty():
 					push_error(str(block.skipped))
 					return 1
+				var density := env.fog_density
+				var colour := env.fog_light_color
 				light.street_haze(env, 1.0)
 				await vp.get_tree().process_frame
+				if canopy:
+					if not await _views(vp, cam, views, extension, out, false):
+						return 1
+					preload("res://src/art/occidental_canopy.gd").dress(vp.get_node("OccidentalGrove"), block)
+					if not block.skipped.is_empty():
+						push_error(str(block.skipped))
+						return 1
+					env.fog_density = density
+					env.fog_light_color = colour
+					light.canopy_light(env, sun, 1.0)
+					await vp.get_tree().process_frame
 		if not await _views(vp, cam, views, extension, out, trial):
 			return 1
 		if threshold and not patina:

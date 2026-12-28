@@ -5,6 +5,7 @@ render_mode cull_disabled;
 // the phase of one leaf or stem. The shadow pass sees the same displacement.
 uniform float study_time = -1.0;
 uniform bool grass = false;
+uniform bool canopy = false;
 varying vec3 pigment;
 
 void vertex() {
@@ -15,6 +16,12 @@ void vertex() {
 	float bend = UV.x * (wind + 0.28 * rustle);
 	VERTEX += vec3(0.098, -0.017, 0.036) * bend;
 	pigment = COLOR.rgb * (1.0 + 0.08 * rustle * UV.x);
+	if (canopy) {
+		// Lower leaves near the leader receive less sky than exposed tips.
+		float edge = smoothstep(1.0, 4.6, length(VERTEX.xz));
+		float top = smoothstep(5.5, 10.0, VERTEX.y);
+		pigment *= mix(vec3(0.32, 0.44, 0.48), vec3(0.96, 1.05, 1.04), max(edge, top));
+	}
 }
 
 void fragment() {

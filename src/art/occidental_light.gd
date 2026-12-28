@@ -8,6 +8,7 @@ const CONTACT := {"ssao_radius": 0.48, "ssao_intensity": 2.6,
 const FRONT := {"ssao_radius": 0.92, "ssao_intensity": 4.25, "ssao_power": 1.8,
 	"ssao_light_affect": 0.48, "ssil_radius": 2.8, "ssil_intensity": 0.95}
 var frontage := "--occidental-frontage" in OS.get_cmdline_user_args()
+var canopy := "--occidental-canopy" in OS.get_cmdline_user_args()
 var block := "--occidental-block" in OS.get_cmdline_user_args()
 var bounce := "--occidental-bounce" in OS.get_cmdline_user_args()
 const BOUNCE := {"sdfgi_cascades": 4, "sdfgi_min_cell_size": 0.25,
@@ -51,7 +52,9 @@ func apply(env: Environment, sun: DirectionalLight3D, weight: float) -> void:
 	for key in settings:
 		env.set(key, lerpf(_original[key], settings[key], weight))
 	if frontage:
-		if block:
+		if canopy:
+			canopy_light(env, sun, weight)
+		elif block:
 			street_haze(env, weight)
 		# RealSky sets direct and ambient energy anew before each call.
 		# Let the sky fill under the overhang fall away from the sunlit street.
@@ -68,6 +71,16 @@ func apply(env: Environment, sun: DirectionalLight3D, weight: float) -> void:
 	env.ambient_light_energy *= 1.0 + 0.1 * weight
 	env.fog_density += 0.0007 * weight
 	env.fog_light_color = env.fog_light_color.lerp(Color("e1c39d"), 0.65 * weight)
+
+
+## Keep the weather and a thin layer of road dust. Less warm scatter at
+## short distances lets skylight colour the shade under the crowns.
+static func canopy_light(env: Environment, sun: DirectionalLight3D, weight: float) -> void:
+	env.fog_density += 0.00068 * weight
+	env.ambient_light_color = env.ambient_light_color.lerp(Color("accbf5"), 0.48 * weight)
+	env.ambient_light_energy *= 1.0 + 0.25 * weight
+	sun.light_color = sun.light_color.lerp(Color("fff4e4"), 0.32 * weight)
+	sun.light_energy *= 1.0 + 0.12 * weight
 
 
 ## RealSky supplies the underlying weather again on each tick. The far

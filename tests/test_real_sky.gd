@@ -422,3 +422,25 @@ func test_east_block_haze_is_daylight_only_and_keeps_the_weather() -> void:
 	check(not env.sdfgi_enabled, "standard lighting")
 	light.restore()
 	sun.free()
+
+
+func test_canopy_preserves_weather_and_reduces_near_dust_in_daylight() -> void:
+	var light := preload("res://src/art/occidental_light.gd").new()
+	light.frontage = true
+	light.block = true
+	light.canopy = true
+	var env := Environment.new()
+	env.fog_density = 0.003
+	var sun := DirectionalLight3D.new()
+	var angle := sun.rotation
+	var at := Vector3(8.9, 1.7, -6.0)
+	light.apply(env, sun, light.share(at, -0.1))
+	check_near(env.fog_density, 0.003, 0.00001, "night weather unchanged")
+	check_eq(sun.light_color, Color.WHITE, "night light unchanged")
+	light.apply(env, sun, light.share(at, 0.7))
+	check_near(env.fog_density, 0.00368, 0.00001, "thin dust, original weather underneath")
+	check(env.ambient_light_color.b > env.ambient_light_color.r, "cooler sky under the trees")
+	check_eq(sun.rotation, angle, "sun still in the same place")
+	check(not env.sdfgi_enabled, "standard light path")
+	light.restore()
+	sun.free()

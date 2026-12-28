@@ -41,6 +41,8 @@ func plant(parent: Node, saloon: Node3D, street = null) -> Node3D:
 					preload("res://src/art/occidental_patina.gd").dress(saloon, street)
 					if "--occidental-block" in OS.get_cmdline_user_args():
 						preload("res://src/art/occidental_block.gd").dress(saloon, street, group)
+						if "--occidental-canopy" in OS.get_cmdline_user_args():
+							preload("res://src/art/occidental_canopy.gd").dress(group, street)
 	return group
 
 

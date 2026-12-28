@@ -23,6 +23,7 @@ python3 tools/occidental/lab.py play frontage
 python3 tools/occidental/lab.py play threshold
 python3 tools/occidental/lab.py play patina
 python3 tools/occidental/lab.py play block
+python3 tools/occidental/lab.py play canopy
 python3 tools/occidental/lab.py play bounce
 python3 tools/occidental/lab.py play daylight
 python3 tools/occidental/lab.py play both
@@ -164,6 +165,15 @@ Use `python3 tools/occidental/lab.py play block` to walk east from the crossroad
 * The five additional cottonwoods share the original two trees’ crowns and wind. The other teams use the coat and leather materials on their ordinary meshes. Only the three bays at the saloon get the close meshes and extra tail hair.
 
 Run `python3 tools/occidental/lab.py ground block` to compare the four fixed views with the previous pass. For the full valley lighting rig, run `python3 tools/occidental/lab.py compare block`. The default game launch remains unchanged.
+
+## Canopy
+
+Run `python3 tools/occidental/lab.py play canopy` for the east block with nine more cottonwoods and a mix of tall grass and sage. Start at the crossroads and walk east. Watch the shadows move over the ruts. Turn back from the jail to see how the trees frame the hanging sign. The trunks are solid. The five batches of low plants have no collision.
+
+The lab uses the same sun direction and clock. Close to the saloon in daylight, it reduces the extra road haze, cools the sky fill and lifts the direct light. The weather still sets the underlying fog. The lower leaves near the trunk get a darker tint and move with the same gusts as the exposed tips.
+
+* `python3 tools/occidental/lab.py ground canopy` makes four matched comparisons against `block`. These cameras show the saloon, hotel and jail with the wind on the cottonwoods held at half a second.
+* `python3 tools/occidental/lab.py compare canopy` runs the valley lighting comparison. Measure frame time on the target GPU before considering this for the default game. The new trees share the original meshes but each visible crown still casts its own shadow.
 
 ## Compare in the valley
 

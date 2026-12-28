@@ -431,3 +431,56 @@ func test_east_block_canvas_and_chaff_are_visual_only() -> void:
 	var litter := world.get_node("Chaff") as MeshInstance3D
 	check(litter.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "no chaff shadow draw")
 	check(world.find_children("*", "CollisionObject3D", true, false).is_empty(), "no loose blockers")
+
+
+func test_canopy_crossing_has_clear_tracks_and_independent_trunk_shapes() -> void:
+	var study := preload("res://src/art/occidental_canopy.gd")
+	ValleyRegion.set_to(Vector2(30, -4), 39.0, "east block")
+	var town := ValleyTown.new()
+	world.add_child(town)
+	var street := ValleyStreetDressing.new()
+	street.town = town
+	street.places = Waypoints.new()
+	town.add_ways(street.places)
+	world.add_child(street)
+	var grove := preload("res://src/art/occidental_grove.gd").new().plant(world, null)
+	var block := Node3D.new()
+	block.name = "EastBlock"
+	grove.add_child(block)
+	study.dress(grove, street)
+	study.dress(grove, street)
+	ValleyRegion.off()
+	check_eq(block.get_child_count(), 1, "one canopy")
+	check(street.skipped.is_empty(), "trunks off the ways and clear of the teams %s" % [street.skipped])
+	var group := block.get_node("Canopy")
+	check_eq(group.find_children("*", "CollisionShape3D", true, false).size(), study.SITES.size(),
+			"one collider per trunk and none in the grass")
+	var original := grove.get_node("Cottonwood1").get_child(0) as CollisionShape3D
+	check_near(original.shape.radius, 0.26, 0.001, "shared source stays the same size")
+	for i in study.SITES.size():
+		var tree := group.get_node("Crossing%d" % i) as StaticBody3D
+		var hit := tree.get_child(0) as CollisionShape3D
+		check_near(hit.shape.radius, 0.26 * study.SITES[i].z, 0.001, "radius follows the tree")
+		check(absf(tree.position.z) > 5.5, "clear wheel tracks")
+		check_eq(tree.get_node("Leaves").material_override, grove.get_node("Cottonwood0/Leaves").material_override,
+				"one wind clock")
+	var plants := group.find_children("*", "MultiMeshInstance3D", false, false)
+	check_eq(plants.size(), 5, "two sage meshes, three grasses")
+	# The headless renderer returns identity for every MultiMesh transform.
+	# Check the same seeded placements before they reach the renderer.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 188204
+	var patches := study.POCKETS.duplicate()
+	for site: Vector4 in study.SITES:
+		patches.append(study.root_patch(site))
+	for node: MultiMeshInstance3D in plants:
+		var batch := node.multimesh
+		var centre := batch.mesh.get_aabb().get_center()
+		var points := study.samples(batch.mesh, patches, node.name.begins_with("wild_"), rng)
+		check_eq(points.size(), batch.instance_count, "repeatable planting")
+		var clear := true
+		for xf: Transform3D in points:
+			var p := xf * Vector3(centre.x, 0, centre.z)
+			if absf(p.z) < 5.09 or absf(p.x) < 2.69:
+				clear = false
+		check(clear, "keep both wagon lanes clear of grass and sage")

@@ -1,8 +1,60 @@
 # Salt Creek · The New Occidental
 
-[East block](#east-block) · [Coat, timber and dirt](#coat-timber-and-dirt) · [The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
+[Canopy](#canopy) · [East block](#east-block) · [Coat, timber and dirt](#coat-timber-and-dirt) · [The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
 
 Godot 4.7.2 captured these views under fixed sunlight with software Vulkan. Each pair uses the same camera. Select a picture to see it at full size. Rounds 5 through 7 include the saloon, hotel and jail. Earlier studies isolate the saloon or its boardwalk.
+
+## Canopy
+
+[Play the canopy pass](../../../tools/occidental/README.md#canopy) · [Backyard reference](https://github.com/RezAIT00/backyard/blob/main/docs/pictures/store_front.jpg)
+
+Start with the shadow across the wagon tracks, then look beyond the jail wall and into the yard beside the saloon. Nine additional cottonwoods shade the crossing and yards. The sky fill is cooler and less dust hangs between the camera and the buildings. The foreground shade runs dark, especially under the horses.
+
+These four views use the same cameras, sun direction and three buildings as the east block captures. The study runs on valley terrain without townspeople, with reduced texture imports and software Vulkan. Each image opens at 1280 × 720.
+
+**Main Street from the crossroads**
+
+![Shade over the wagon tracks and cottonwoods behind the jail wall](canopy-main.jpg)
+
+<details>
+<summary>Show the previous east block view</summary>
+
+![Main Street from the crossroads before the canopy pass](block-main.jpg)
+
+</details>
+
+**Looking back from the jail**
+
+![The New Occidental from across the road with cottonwoods at the crossing](canopy-saloon.jpg)
+
+<details>
+<summary>Show the previous east block view</summary>
+
+![Looking back from the jail before the canopy pass](block-saloon.jpg)
+
+</details>
+
+**Delivery yard**
+
+![Sage and tall grass around the tree by the trough](canopy-yard.jpg)
+
+<details>
+<summary>Show the previous east block view</summary>
+
+![Delivery yard before the canopy pass](block-yard.jpg)
+
+</details>
+
+**At the corner**
+
+![Saloon steps and the bay horses under the striped awnings](canopy-front.jpg)
+
+<details>
+<summary>Show the previous east block view</summary>
+
+![At the corner before the canopy pass](block-front.jpg)
+
+</details>
 
 ## East block
 
