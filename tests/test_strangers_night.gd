@@ -78,7 +78,8 @@ func test_what_brings_them() -> void:
 	if check(r.size() == 1, "and the town has it that he was let go"):
 		var line: String = t.folk.news.line_of(&"barkeep", int(r[0].id), TownNews.HARLAN)
 		check("let" in line and "last night" in line and not "{" in line, "to his face: %s" % line)
-		check(t.folk.badge.job._remark_of(int(r[0].id), t.folk.news.version_of(&"doctor", int(r[0].id))) == "strangers_let_go", "and the doctor has a word on it")
+		t.folk.news.happen_to(&"doctor", int(r[0].id), StringName(HARVE))  # (told on overnight: the town's own clock isn't run here)
+		check(t.folk.badge.job._remark_of(int(r[0].id), t.folk.news.version_of(&"doctor", int(r[0].id))) == "strangers_let_go", "and the doctor has a word on it %s" % [t.folk.news.version_of(&"doctor", int(r[0].id))])
 
 
 func test_one_word_won_t_turn_a_man_who_d_have_the_door_in() -> void:

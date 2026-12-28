@@ -119,7 +119,13 @@ func _let_him_go(id: StringName) -> void:
 	var m: Variant = loose.get(id)
 	var r := s.folk.news.happen(&"strangers_let_go", null, null, door_at(), "one", [], [m] if is_instance_valid(m) else [], s.hp._harlan_now())
 	r["who"] = id
+	r["harlan"] = true  # (nobody else has the key)
+	for pid: StringName in s.folk.news.versions:
+		var v := s.folk.news.version_of(pid, int(r.id))
+		if not v.is_empty():
+			v.merge({"who": id, "harlan": true}, true)
 	_morning_has(r, [])
+	s._dated(r)
 
 
 func let_go(id: StringName) -> void:
