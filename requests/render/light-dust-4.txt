@@ -1,0 +1,5 @@
+# #2163, the hero shot again with the pencils' dust (the valley, the undertaker's showroom): its windows boarded by day, its lamp at its full light, shot at through the alley wall, level; the sun through each hole, in clumps that drift, motes crossing. A film.
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --lot=undertaker --steps=herofilm --methods=A --out=$OUT/hero --frames=/tmp/hero_frames --size=1280x720 --warm=30 --hero-lamps=1.0
+@encode /tmp/hero_frames/hero_film $OUT/hero/hero_shot.mp4 30
+@post 2163
+@post 2163

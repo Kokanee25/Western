@@ -101,6 +101,7 @@ var hole_gain := 5.0
 var warm := 10  # frames drawn before a picture (the probes, the shadows, the voxels' light, TAA)
 var hour := -1.0
 var hero_hour := -1.0
+var hero_dials := {}  # (--hero-dials=K:V,K:V: dials put on for the hero shot, as --variants' keys)
 var hero_lamps := -1.0  # (--hero-lamps=F: the shuttered room's lamps at this much of their light; under 0 the lot's own)
 var day := 0  # the story's day the shots are taken on (--day; 0: the game's own)
 var variants := {}
@@ -157,6 +158,9 @@ func _initialize() -> void:
 			"--hour": hour = float(v)
 			"--hero-hour": hero_hour = float(v)
 			"--hero-lamps": hero_lamps = float(v)
+			"--hero-dials":  # (`sun.hole_fine:0,sun.hole_motes_per_m:0`: _dials' keys, numbers only, for a take before a change)
+				for pair: String in v.split(","):
+					hero_dials[pair.get_slice(":", 0)] = float(pair.get_slice(":", 1))
 			"--day": day = int(v)
 			"--variants":
 				variants = JSON.parse_string(FileAccess.get_file_as_string(v))
@@ -1249,6 +1253,9 @@ func _break() -> void:
 ## sides lets the sun through only where both holes line up with it).
 func _hero() -> void:
 	await _set_method("A")
+	if not hero_dials.is_empty():
+		_dials(hero_dials)
+		say("hero dials: %s" % hero_dials)
 	if hero_hour < 0.0:
 		hero_hour = spec.hero_hour
 	clock.set_time(hero_hour)
@@ -1330,6 +1337,21 @@ func _hero() -> void:
 	report["hero"] = {"sun": str(sun.snappedf(0.01)), "sun_energy": clock.sun.light_energy, "balls": spots.size(), "holes_through_members": holes.size(), "hour": hero_hour}
 	say("hero: %s" % report.hero)
 	await _hero_stills("shot")
+	# (#2163) The shot room again under each of --variants' sets of dials, from close to and from the floor behind
+	# the coffins (the film's second camera): one load for a round of the pencils' dials.
+	for v: String in variants:
+		var was := _dials(variants[v])
+		_recast_shafts()
+		await _tick(180)
+		if spec.has("hero_close"):
+			await _still(spec.hero_close, "heroclose_shot_%s" % v)
+		var places: Array = spec.get("hero_tries", [])
+		if places.size() > 1:
+			await _still(places[1], "herotry1_shot_%s" % v)
+		_dials(was)
+	if not variants.is_empty():
+		_recast_shafts()
+		await _tick(180)
 	# The game's own hole shafts since #2176 (SunShafts: a pencil of dust and a spot for each hole the sun gets
 	# through), so the "shot" stills above hold them; how many, for the report.
 	var sh: Variant = load("res://src/render/sun_shafts.gd").find(self)

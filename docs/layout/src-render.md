@@ -405,7 +405,15 @@ missed the beam and drew beads), a third the dust lit
 round its mouth (`hole_aureole`, a box of negative strength), and a `HoleSpot` decal where it lands, in that
 surface's colour (`hole_spots_max`), and the landings give a little of the sun back to the room (#2163,
 `hole_bounce_*`: merged by `hole_clusters` into at most `hole_bounce_max` shadowless `HoleBounce` spots facing off
-what they land on, as RoomLight's day bounces; a wall shot to a sieve lights its room); recast as the sun moves, none at night or by the moon. A holed member casts from
+what they land on, as RoomLight's day bounces; a wall shot to a sieve lights its room); recast as the sun moves, none at night or by the moon.
+**A pencil's air** (#2163): the beam and its glow in finer clumps than a window's (`hole_fine`, `hole_fine_scale` 22 cm and a third of it,
+drifting by `hole_fine_drift`: bright and faint by turns along its length), and its motes (`HoleMotes`, one MultiMesh a
+building, `hole_motes_per_m` a metre, `hole_motes_max`; `hole_mote.gdshader`, `SunShafts.hole_mote_data`): nothing
+simulated, an instance is its hole (the mouth, the run, the radius, the hole's seed, the mote's number) and the shader
+places it crossing a tube `hole_mote_tube` beam-widths wide, lit by the pencil's own image there (the shadow map
+would leave them dark, film's way), so it is faint in the glow and flares in the beam; one is never drawn over
+`hole_mote_most_px` pixels and fades out by `hole_mote_far` m (the first critic: discs near, beads along a far beam). Clumps and motes go by one
+clock a house (`hole_clock`, 1 + `hole_air_stir` times as fast fully stirred), sent each frame only while its holes show. A holed member casts from
 its own carved mesh (it leaves the joined shadow, #2118), so the sun's own spot is the hole's too. With the sun low the dust's gain falls (`low_sun`, `low_sun_gain` 0.5 on the
 horizon, #2163: the beams lie flat across a whole room and the eye looks through them all); the sun's patches keep theirs.
 
