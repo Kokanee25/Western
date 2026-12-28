@@ -50,3 +50,48 @@ in 2, 3 and 5. The take before it is the film of job `light-hero-5`.
   the window boards and at the door); each sun patch the brightest thing and the beam's core in air well below
   it, softer and without the halo; the motes smaller and dimmer over a continuous faint beam.
 - Its blind was whole by its own word: nothing told it which take was which or what was changed.
+
+## After round 1
+
+- **The sunlit patch brighter than the air**: the pencil's light per metre of air about half (`hole_gain` 3.8
+  for 7.5), its glow less (`hole_halo` 0.6 for 1.5), its edge softer (9 mm for 6), and the spot it lands on
+  twice as bright (`hole_spot_gain` 2).
+- **The beam whole**: the clumps cut less of it (`hole_fine` 0.4 for 0.85), so a far pencil is uneven, not dashed.
+- **The motes small**: 0.7 of a window's, never drawn over 5 pixels (out of focus near the eye they were discs),
+  less than half as bright, and gone by 8 m from the eye (`hole_mote_size`, `hole_mote_most_px`, `hole_mote_far`).
+- **Not this piece's**: how dark the room is (Sean's, #2250); the slot's pool and its blue-white bloom
+  (RoomLight's window cone, its own piece); the cubes (gameplay's debris).
+
+## Round 2 (2026-12-28, the last; the film of job `light-dust-2`, the lamp at its full light): round 2's take in three pairs of five, and the beams FAIL again, the other way
+
+`pairs_r2.jpg`, `film_r2.jpg`. A fresh critic, the same references and rule; told also that the first ball breaks
+the lamp, and to give no verdict on how dark the room is (the director's, decided apart), only its measure. The
+pairs: round 1's take (job `light-dust-1b`) against round 2's, the same three stills and two film frames. The
+key, kept from the critic: round 2's take was A in pairs 1 and 4, B in 2, 3 and 5.
+
+- **It chose round 2's take in three of the five pairs** (1 weakly, 4 "fairly surely": "clean pencils, wiry near
+  the wall and convincing where the big one widens", where round 1's is "a sparkler or tracer: lumpy beaded core,
+  large white motes"; 5 weakly: round 1's is "past the limit: fat neon tubes and comet blobs") and round 1's in
+  two (2 "fairly surely": "sunlight in dusty air: soft warm bands with fine motes", round 2's "the same thing
+  thinner and paler, a faint tan veil, but still sunlight"; 3 weakly: round 1's "light in air, but as glowing
+  rods with haloes, brighter than what they strike", round 2's "cream string strung across the room, with no
+  dust").
+- **The value order, measured**: in round 1's take the air outshines the wood it lands on by 20 to 120 levels;
+  in round 2's the wood is the brighter along the beams (212 to 219 against a core of 162) and level along the
+  wall, and the air still leads by 20 to 70 from the floor, looking up the beams toward the holes. Colour within
+  the rules in both (warm cream, nothing clipped, no grey or blue).
+- **The beams: FAIL**, in the takes it preferred. "The colour and the tie from hole to patch pass. They fail on
+  dust (the thin takes have none, the dusty ones have glitter and haloes) and on air brighter than the lit
+  wood." In the film (round 2's take): "hairlines of constant width and brightness with no dust; they read as
+  wires" (frames 3 to 8, rule 6); the first beam crosses the lamp's glow at full strength with no lit patch to
+  be seen; one beam three times its neighbours' width; the big central beam fades out in mid-air toward the
+  camera; a dim disc in the black left of the leaning lid (a pencil's patch on the unlit wall); the patches
+  "tiny crisp decals that throw no bounce".
+- Not the beams': the cone-edged pool on the holed wall and the gold lid after the lamp breaks ("an unseen spot
+  lamp": the slot over the window boards, RoomLight's window cone); the slot blue-white. Near-black (under 16):
+  41 to 60% of the film's frames.
+- Its three changes: the patch the brightest thing (the air's cores about half its value; the patches larger,
+  soft-edged, throwing a warm bounce); the pencil "a soft-edged body with no halo, as wide as its hole and
+  spreading slightly, brightness drifting gently along it" (round 1's softness in pair 3 "without its glow is
+  the upper limit"); the motes fine, sun-coloured and only inside the pencil, no beading or dashes.
+- Its blind was whole by its own word.
