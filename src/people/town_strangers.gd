@@ -791,7 +791,7 @@ func fear_of(v: Dictionary) -> float:
 	if v.is_empty():
 		return 0.0
 	var m: Dictionary = d.get("mind", {})
-	return clampf(_n(m, "stop", 0.12) * int(v.stops) + _n(m, "taken", 0.35) * (v.taken as Array).size() + _n(m, "gun", 0.25) * int(v.guns), 0.0, 1.0)
+	return clampf(_n(m, "stop", 0.12) * (int(v.stops) - int(v.get("argued", 0))) + _n(m, "taken", 0.35) * (v.taken as Array).size() + _n(m, "gun", 0.25) * int(v.guns), 0.0, 1.0)
 
 
 ## The one G would take: badge on, before his eyes within `arrest_m`, and he's leaned on somebody.

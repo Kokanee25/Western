@@ -33574,9 +33574,6 @@
      "when": "any",
      "condition": "",
      "delivery": "",
-     "needs": {
-      "happening": "strangers"
-     },
      "words": [
       {
        "text": "Sit tight. They'll have to let you out tomorrow.",
@@ -33853,9 +33850,6 @@
      "when": "any",
      "condition": "",
      "delivery": "",
-     "needs": {
-      "happening": "strangers"
-     },
      "words": [
       {
        "text": "That's long enough.",
@@ -33876,9 +33870,6 @@
      "when": "any",
      "condition": "",
      "delivery": "",
-     "needs": {
-      "happening": "strangers"
-     },
      "words": [
       {
        "text": "Obliged, deputy. You won't see us again.",
@@ -33899,9 +33890,6 @@
      "when": "any",
      "condition": "",
      "delivery": "",
-     "needs": {
-      "happening": "strangers"
-     },
      "words": [
       {
        "text": "About time.",
@@ -33922,9 +33910,6 @@
      "when": "any",
      "condition": "",
      "delivery": "",
-     "needs": {
-      "happening": "strangers"
-     },
      "words": [
       {
        "text": "Got him. Let's go.",
@@ -33945,9 +33930,6 @@
      "when": "any",
      "condition": "",
      "delivery": "Backing off.",
-     "needs": {
-      "happening": "strangers"
-     },
      "words": [
       {
        "text": "All right. Keep him. It's your bread he's eating.",
@@ -33988,9 +33970,6 @@
      "when": "any",
      "condition": "",
      "delivery": "",
-     "needs": {
-      "happening": "strangers"
-     },
      "words": [
       {
        "text": "Deputy! That's the jail. Somebody's kicking the door in!",
@@ -34071,9 +34050,6 @@
      "when": "any",
      "condition": "",
      "delivery": "Not quite a shout.",
-     "needs": {
-      "happening": "strangers"
-     },
      "words": [
       {
        "text": "He'll be back for me. You'll see.",
@@ -34281,9 +34257,6 @@
      "when": "any",
      "condition": "",
      "delivery": "",
-     "needs": {
-      "happening": "strangers"
-     },
      "words": [
       {
        "text": "Out. Move.",

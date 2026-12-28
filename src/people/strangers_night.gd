@@ -486,6 +486,8 @@ func _in_the_way(delta: float, p: Node3D) -> bool:
 	if not there:
 		h.stood_t = maxf(float(h.stood_t) - delta, 0.0)
 		return false
+	if float(h.stood_t) <= 0.0 and float(h.t) < 2.5:
+		return true  # (what he means to do is out of his mouth first)
 	if float(h.stood_t) <= 0.0:
 		s._say(h.a if h.phase == "door" else h.who, "strangers.night.stand", &"", true, p)
 		s.visit["met"] = true
@@ -704,9 +706,10 @@ func stopped(harlan: Node3D, threat := false, stood := false) -> void:
 	var id := s.lead()
 	var ans := s.hp.trouble.answer_of(s.hp.trouble.mind_of(id, h), &"order", threat, s.hp.rng.randf(), mind())
 	s.hp.log.append(["friends_stopped", String(h.phase), threat, stood, ans, snappedf(will(id), 0.01)])
-	if not threat and not stood and int(s.visit.stops) == 1 and ans in ["backs_off", "mouths_goes"] and dares("door_at"):
-		ans = "mouths_stays"  # (he's ridden back all this way: one word won't turn a man who'd have the door in)
-	if stood and ans == "mouths_stays":
+	if not threat and not stood and int(s.visit.stops) == 1 and ans != "escalates":
+		ans = "mouths_stays"  # (he's ridden back all this way: he'll argue it, if he only goes home after)
+		s.visit["argued"] = 1  # (and it hasn't put the wind up him: `TownStrangers.fear_of`)
+	if stood and ans in ["mouths_stays", "mouths_goes"]:
 		ans = "escalates" if dares("guns_at") else "mouths_goes"
 	if ans in ["backs_off", "mouths_goes"] or int(s.visit.stops) >= int(_n("most_stops", 4.0)):
 		give_up(harlan)

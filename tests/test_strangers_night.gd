@@ -82,16 +82,17 @@ func test_what_brings_them() -> void:
 		check(t.folk.badge.job._remark_of(int(r[0].id), t.folk.news.version_of(&"doctor", int(r[0].id))) == "strangers_let_go", "and the doctor has a word on it %s" % [t.folk.news.version_of(&"doctor", int(r[0].id))])
 
 
-func test_one_word_won_t_turn_a_man_who_d_have_the_door_in() -> void:
+func test_one_word_won_t_turn_a_man_who_s_come_all_that_way() -> void:
 	_town()
-	_jail([CULLEN], [HARVE])
-	st.night.owed.luck[HARVE] = 0.5
-	check(st.night.dares("door_at"), "he'd have the door in")
-	st.visit = st._fresh({"day": 4, "h": 22.5, "men": [HARVE]})
+	_jail([HARVE], [CULLEN])
+	st.night.owed.luck[CULLEN] = -1.0
+	check(not st.night.dares("door_at"), "he wouldn't have the door in")
+	st.visit = st._fresh({"day": 4, "h": 22.5, "men": [CULLEN]})
 	st.visit.merge({"night": true, "owed": st.night.owed, "phase": "in"}, true)
-	st.h = {"phase": "call", "a": HARVE, "b": HARVE, "t": 0.0, "say_t": 0.0, "words": 0, "heat": 0.0, "waits": 0.0}
+	st.h = {"phase": "call", "a": CULLEN, "b": CULLEN, "t": 0.0, "say_t": 0.0, "words": 0, "heat": 0.0, "waits": 0.0}
 	st.night.stopped(t.harlan)
 	check(st.visit.phase == "in" and int(st.visit.stops) == 1, "told no, he argues it (%s)" % [st.visit])
+	check(is_zero_approx(st.fear_of(st.visit)), "and it hasn't frightened him")
 	st.visit = {}
 	st.h = {}
 
@@ -176,6 +177,9 @@ func test_every_line_of_it_is_there() -> void:
 	for k: String in ["boast", "call.1", "call.2", "asks", "asks.2", "door.0", "door.1", "door.2", "door.3", "in", "got_him", "wont", "waits", "after.called", "after.tried"]:
 		var one := TownScript.words("strangers.night.alone." + k)
 		check(not one.is_empty() and not one.any(func(x: Variant) -> bool: return " us" in str(x) or "We" in str(x) or "They" in str(x)), "a man by himself has his own %s" % k)
+	# (Said as it ends, or when it's over: with `needs` of a visit running they're swallowed. Played: he went without a word.)
+	for k: String in ["goes", "got_him", "obliged", "waited", "not_worth", "town", "told", "boast", "after.nobody", "after.called", "after.tried", "alone.got_him"]:
+		check(not (TownScript.says_needs("strangers.night." + k)).has("happening"), "%s can be said as they go" % k)
 	for v: StringName in TownDeputy.NIGHT:
 		check(v in TownNews.WHOLE_TOWN and not TownScript.words("news.happen.%s" % v).is_empty(), "the town has a word for %s" % v)
 		check(not TownScript.words("deputy.heard.%s" % v).is_empty() and (String(v) in TownDeputy.FOR or String(v) in TownDeputy.AGAINST), "so has the doctor")
