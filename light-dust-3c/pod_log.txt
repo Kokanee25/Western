@@ -1,0 +1,61 @@
+pod: 0s packages
+pod: 9s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4000, 550.144.03, 16376 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-eglcore.so.550.144.03
+libnvidia-encode.so.1
+libnvidia-fbc.so.1
+libnvidia-glcore.so.550.144.03
+libnvidia-glsi.so.550.144.03
+libnvidia-glvkspirv.so.550.144.03
+libnvidia-gpucomp.so.550.144.03
+libnvidia-ml.so.1
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.550.144.03
+libnvidia-pkcs11.so.550.144.03
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.550.144.03
+libnvidia-tls.so.550.144.03
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4206869 (1.3.277)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 550.144.03
+	apiVersion         = 4206869 (1.3.277)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 550.144.03
+## cpu
+112
+model name	: AMD EPYC 7453 28-Core Processor
+pod: 10s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 12s screen :42 up
+pod: 12s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 20s the request
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --lot=undertaker --steps=hero --methods=A --out=/job/out/hero --size=1280x720 --warm=30 --variants=tools/lighting_bakeoff/variants/hole_dust.json --hero-lamps=1.0  (182.9 s)
+RESULT 124s loaded undertaker: 4601 members, NVIDIA RTX A4000, { "video_mb": 2376, "texture_mb": 1956, "static_mb": 1028 }
+RESULT 134s A_built done, { "video_mb": 2376, "texture_mb": 1956, "static_mb": 1026 }
+RESULT 135s hero lamps lit: 2
+RESULT 147s hero: { "sun": "(-0.74, -0.56, -0.39)", "sun_energy": 1.47600662708282, "balls": 40, "holes_through_members": 125, "hour": 16.0 }
+RESULT 171s hole shafts: the sun gets through 37 of 40
+RESULT 176s hole shafts cost: { "cpu_ms": 6.06, "draws": 2341 } with, { "cpu_ms": 4.2, "draws": 2339 } without
+RESULT 180s done
+pod: 203s done (0)
