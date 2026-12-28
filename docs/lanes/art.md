@@ -11,7 +11,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   **A dialled back with its colour is the default** (Sean 2026-12-10, #1804: "not just a sepia filter"; `grade_remington_soft`,
   grade=4 in saloon B's variants), with RoomLight's night openings (`opening_night_tilt`, `opening_night_sky`). The moon:
   A + B (Sean, #1804): the moon's arc raised (`config/day_cycle.tres` moon_tilt -30, was -79.3) and the windows' share 1.4; its dust shafts at `moon_gain` 4 (#1831), no gaps' by the moon (#1838); their strength: Sean's on #1842.
-  Traps: lavapipe goldens draw a black sky; a lab run's first variant renders darker: compare the rest.
+  Traps: a lab run's first variant renders darker: compare the rest.
   Render grades in the valley: saloon B's `render_frame.gd` `grade=0..4`, the church's `render_valley.gd -- --grade=NAME`.
   Day exposure blended by the sun (`config/looks/real_light.json`). SDFGI off (#643).
 - **Material library** (`config/material_library.json`, `SamplePanel`, `scan_wood.gdshader`; LAYOUT
@@ -21,7 +21,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **The look audit** (#2132; `critic.py bible`): merged. Trap: under the real look `RealSky` sets the ambient (DayCycle's dials don't reach it).
 - **The light, the Fable pass** (#2163): RoomLight by day (#2176; `shadow_set`: the shadow atlas holds 64); hole shafts film's way (`hole_wall_reach`, `hole_bounce_*`, `hole_halo`) in dusty air (`hole_fine*`, `hole_mote*`, `hole_air_stir`; LAYOUT "src/render" "A pencil's air"); the rig `tools/lighting_bakeoff/` (`--steps=herofilm`). Each building's **lighting plan** is in its plan (`lighting.plan`; cinematography.md §4): all six pass by day, fail by night (#2250: no cool light indoors; a full moon floods the church: `--day=7`). **The street**: the twilight (`sky.twilight_*`). **Next**: the golden gate (`docs/briefs/golden-gate.md`); the low sun; RoomLight: a fill a room; #2132's other films. Traps: a shut door gives no daylight; a lamp that casts no shadow lights through floors and walls; a house has one fill (a cellar's only with `light.cellar_fill`); a dressing lamp's `light` is a height; the grain is `finish.mid_dip` till Sean picks; a wall lamp falls where its nail finds no board (`test_wall_lamps_hang.gd`); nothing hangs across a window (`test_window_clear.gd`); the pencils' dust is Sean's to pick (#2250, 15): at `hole_gain` 7.5 glowing rods, at 3.8 with a hard edge wires.
 - **Over budget:** saloon B at night (#1799, GPU: bar room 4.36, gallery 4.60 at Sean's); the undertaker's embalming_shelves 9.6-11.8 (GPU).
-- **Goldens stale on main** (69 of 84 fail; the gun's pose): re-approve view by view, never in a blanket.
+- **The golden gate** (#2163; `docs/briefs/golden-gate.md`): nineteen views, each at its own frame of a fixed step. Approve view by view.
 - **Judges decide** (Sean, #721): materials judge (`tools/material_judge.py`,
   `docs/concept/judge/MATERIAL.md`): a swatch passes at "game" or better with no tile tell. Cheap judge
   (`critic.py cheap`, `--refs=<Studio>/references`) for whole views. Judges vary about a grade run to run.
@@ -79,13 +79,13 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   variants; local runs ~14 GB, no private cast); `build.yml` adds 8 GB swap; a PR touching a shader runs it (test_map's
   `drawn_smoke`). Read its `memory peak` in the run's summary before a shader merge.
 - The sky: LightFinish's quad (sorting -1000) wipes any transparent sorted before it; a sky shader reading POSITION
-  re-lights on every move; the valley's sun stands in the north at noon (-Z). Poly Haven is blocked here.
+  re-lights on every move; the valley's sun stands in the north at noon (-Z).
 - **The GPU runner** (#1411, docs/layout/ci.md): `tools/gpu_render.py shots|golden|film|bench|run` sends a job to a
   Runpod pod (real NVIDIA Vulkan). ~15-35 min a round trip, ~$0.03-0.11 a job; a failed xvfb present hangs it to 60 min, a pod without NVIDIA's graphics libraries fails in 30 s: rerun. Only films, a look's final judged round,
   and night, lamplight, sky, materials (#1565); working rounds on software. Cap $44/month: `config/gpu_budget.json`;
   who spent what: `python3 tools/gpu/ledger.py show`.
 - One lavapipe render at a time, nothing heavy beside it (tests included): the valley ~14.7 GB; a lab's region (#1615,
-  `--region=`) ~9.6-11.6 GB. A real-look view ~10 min; a full golden render ~2.5 h (batches with `--only=`).
+  `--region=`) ~9.6-11.6 GB. A golden view ~4-7 min after a lot's 4 min load; all nineteen ~2.2 h (`--lots=`, `--only=`).
 - Start with `--game-args=--real`: switching the real look on at runtime crashes lavapipe. Needs
   `mesa-vulkan-drivers` (or `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json`), or Vulkan falls back to OpenGL.
 - Moving the clock re-blends the look (a bridge `set` before `time` is lost); wait ~5 s after a clock jump
