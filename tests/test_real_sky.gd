@@ -153,6 +153,38 @@ func test_the_ground_takes_the_twilight_skys_fill() -> void:
 	check(is_equal_approx(RealSky.twilight_fill(-0.35, 12.0), 1.0), "the night's own fill is as it was")
 	check(is_equal_approx(RealSky.twilight_fill(-0.1, 1.0), 1.0), "off at 1")
 	check(float(RealSky.load_config().sky.twilight_fill) > 1.5, "the game's dusk has it (%s)" % RealSky.load_config().sky.twilight_fill)
+	# (#2163, the low sun: from 8 degrees up the fill was six times the sky's own with the sun 4 degrees up, and the
+	# sun's long shadows on the road drowned in it)
+	var from := float(RealSky.load_config().sky.twilight_fill_from)
+	check(from > 0.0 and from <= 0.14, "the game's comes in with the sun under 8 degrees (%.3f)" % from)
+	check(is_equal_approx(RealSky.twilight_fill(from, 12.0, from), 1.0), "none where it starts")
+	check(is_equal_approx(RealSky.twilight_fill(0.0, 12.0, from), 12.0), "all of it with the sun on the horizon, wherever it starts")
+	check(RealSky.twilight_fill(0.07, 12.0, 0.035) < RealSky.twilight_fill(0.07, 12.0, 0.14), "a later start leaves the last sun its shadows")
+
+
+func test_the_low_sun_has_dust_in_the_air() -> void:
+	# (#2163, the bible's rules 6 and 9; the street's second critic: no dust into a low sun, the evening as the dawn)
+	check(is_equal_approx(RealSky.low_sun_dust(0.07, 19.0, 0.4), 1.0), "all of it with the sun 4 degrees up of an evening")
+	check(is_equal_approx(RealSky.low_sun_dust(0.07, 5.1, 0.4), 0.4), "the dawn's share of it at dawn: the night has laid the day's dust")
+	check(is_equal_approx(RealSky.low_sun_dust(0.5, 16.0, 0.4), 0.0), "none with the sun high")
+	check(is_equal_approx(RealSky.low_sun_dust(-0.12, 20.0, 0.4), 0.0), "none once the sun is 6 degrees under: nothing lights it")
+	var golden := RealSky.low_sun_dust(0.165, 18.5, 0.4)
+	check(golden > 0.5 and golden < 1.0, "most of it in the golden hour (%.2f)" % golden)
+	check(RealSky.low_sun_dust(0.0, 19.4, 0.4) > RealSky.low_sun_dust(-0.05, 19.6, 0.4), "going as the sun goes under")
+	var light: Dictionary = RealSky.load_config().light
+	check(float(light.dust_low_sun) > 0.0 and float(light.dust_low_sun) < 0.01, "the game has it, and a street is still seen through it (%s a metre)" % light.dust_low_sun)
+	check(float(light.dust_dawn) < 1.0, "and its dawn is clearer than its evening (%s)" % light.dust_dawn)
+
+
+func test_the_first_stars_out_are_the_brightest() -> void:
+	# (#2163, the street's second critic: too many stars half an hour after sunset)
+	check(is_equal_approx(RealSky.stars_out(1.0, 2.0), 1.0), "all of them in the dark")
+	check(is_equal_approx(RealSky.stars_out(0.0, 2.0), 0.0), "none before the first")
+	check(RealSky.stars_out(0.3, 2.0) < 0.12, "a tenth of them with a third of their light out (%.2f)" % RealSky.stars_out(0.3, 2.0))
+	check(is_equal_approx(RealSky.stars_out(0.3, 1.0), 0.3), "at 1, with their light")
+	check(float(RealSky.load_config().sky.stars_few) > 1.0, "the game's come out the brightest first (%s)" % RealSky.load_config().sky.stars_few)
+	var shader := FileAccess.get_file_as_string("res://src/render/real_sky.gdshader")
+	check(shader.contains("uniform float star_out"), "the sky's shader is told how many")
 
 
 func test_the_stars_wait_for_the_dark() -> void:
