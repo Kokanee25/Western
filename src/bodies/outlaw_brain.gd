@@ -1390,6 +1390,8 @@ func _can_go_about() -> bool:
 		return true
 	# On his way out of town he keeps an eye on a man he's wary of, and keeps going.
 	var holds := Relations.Stance.WARNING if agenda[0].do == &"leave" else Relations.Stance.WARY
+	if relations.most == Relations.Stance.WARNING:
+		holds = Relations.Stance.THREAT  # (one who'll do no more than warn says it and gets on: stood beside him, you kept him in the saloon all night, #2286)
 	for who in relations.entries.keys():  # a copy (see above)
 		var e: Dictionary = relations.entries[who]
 		if is_instance_valid(who) and e.stance >= holds and not e.cowed:

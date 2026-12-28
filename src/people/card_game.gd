@@ -1479,6 +1479,8 @@ func _say(who: Variant, kind: String, fill := {}, always := false, to: Node3D = 
 		fresh = pick.filter(func(l: Variant) -> bool: return _clock - float(_line_at.get(String(l), -INF)) >= gap)
 	# Nor words one who'd hear him has heard today (#1426: the town's barks' hearers, in the valley).
 	var vf := get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk if is_inside_tree() else null
+	if not always and vf != null and vf.room != null and vf.room.hushed((who as HumanBody).global_position):
+		return  # (nobody calls his hand through a fight or a drawn gun, #2286: "Raise." over a man being beaten)
 	var who_hears: Array = vf.barks.hearers(String(id)) if vf != null and vf.barks != null else []
 	if not who_hears.is_empty():
 		fresh = fresh.filter(func(l: Variant) -> bool: return not vf.barks.any_heard(who_hears, TownBarks.key_of("card." + kind, String(l)), vf.town_day()))

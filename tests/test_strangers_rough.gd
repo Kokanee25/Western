@@ -157,6 +157,10 @@ func test_past_the_shove() -> void:
 	_st().stopped(player, true)
 	check(_st().visit.why == "out", "stopped, they go %s" % [_st().report()])
 	check(await _till(func() -> bool: return lead.gun_holstered, 6.0), "it's put up")
+	# (Sore at a deputy who stands right by him, he still goes.)
+	var from := lead.global_position
+	(lead.get_node(^"Brain") as OutlawBrain).relations.entry(player).pressure = 9.0
+	check(await _till(func() -> bool: return lead.global_position.distance_to(from) > 1.5, 12.0), "and he's off, whoever's stood by him %s" % [_st().report()])
 	check(not _story(&"strangers_gun_on").is_empty() and _story(&"strangers_till").is_empty(), "he'd a gun on him, and robbed nobody")
 	check(await _gone(), "gone")
 	check(hp.money.has(BarService.BARKEEP) == house and _cents() == town, "every cent's where it was (%d, %d)" % [_cents(), town])

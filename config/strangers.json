@@ -39,8 +39,8 @@
     "guns": {"by": ["leader", "hothead"], "to": "room", "share": 0.7}
   },
   "rough": {
-    "_doc": "Past the shove (StrangersGuns, #2286). The beating: a blow each `swing_s` within `reach_m`. The guns out: a ball over the room's heads after `shot_s`, aimed `over_m` up in 4 m, and only where nobody's within `clear_m` of its line; then the man of the room whose nerve and temper together (`goes_noise` either way) come to `goes_at` goes for the nearest within `goes_m`, at `goes_mps`, for `goes_s` at most; a mate put down like that, one of theirs with nerve over `backs_mate` draws on him. A shot within `town_m` of the saloon is a gun fired in town (TownFines).",
-    "swing_s": 1.4, "reach_m": 1.6, "shot_s": 5.0, "over_m": 1.6, "clear_m": 1.4,
+    "_doc": "Past the shove (StrangersGuns, #2286). The beating: a blow each `swing_s` within `reach_m`. The guns out: a ball over the room's heads after `shot_s`, aimed `over_m` up in 4 m, and only where it goes `clear_m` or more to the side of everybody or over his hat; then the man of the room whose nerve and temper together (`goes_noise` either way) come to `goes_at` goes for the nearest within `goes_m`, at `goes_mps`, for `goes_s` at most; a mate put down like that, one of theirs with nerve over `backs_mate` draws on him. A shot within `town_m` of the saloon is a gun fired in town (TownFines).",
+    "swing_s": 1.4, "reach_m": 1.6, "shot_s": 5.0, "over_m": 2.6, "clear_m": 0.4,
     "goes_at": 1.25, "goes_noise": 0.2, "goes_m": 6.0, "goes_mps": 2.6, "goes_s": 12.0, "backs_mate": 0.7, "town_m": 150.0
   },
   "answers": {

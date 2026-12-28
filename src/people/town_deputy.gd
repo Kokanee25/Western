@@ -19,7 +19,7 @@ const DOC := FetchHelp.DOCTOR
 ## A door shut this soon after it was put open was the nine o'clock locking up, come late (Doors._stand_by_hours).
 const SETTLE_S := 4.0
 ## What the news holds that he'd speak of, worst first, and the good after.
-const AGAINST := ["down", "strangers_till", "strangers_purse", "strangers_guns", "strangers_beat", "strangers_watched", "strangers_ran", "strangers_laughed", "looked_away"]
+const AGAINST := ["down", "strangers_watched", "strangers_till", "strangers_purse", "strangers_guns", "strangers_beat", "strangers_ran", "strangers_laughed", "looked_away"]
 ## News that's the deputy's doing whoever's name he had with it (one telling in three goes wrong): a door left open all
 ## night, and what nobody but the deputy does.
 const NAMELESS := [&"door_left", &"served", &"not_served", &"fined", &"table_paid"]
@@ -485,6 +485,12 @@ func listen() -> void:
 			_note("heard", [what])
 		elif v.who == TownNews.HARLAN and v.get("law", &"") != &"round" and badge._since_sworn(vf.news.record(rid)):
 			known[k] = "other"
+
+
+## Record `rid` turned out otherwise than he'd heard it (strangers sent off, and then shot at): he takes it in afresh.
+func heard_otherwise(rid: int) -> void:
+	known.erase(str(rid))
+	remarks.erase(str(rid))
 
 
 ## The county's matters he's been told of go down in his book: told news as small as that fades from every other man

@@ -171,8 +171,7 @@ func test_only_your_own_step_puts_you_between() -> void:
 	var h := {"stayed": false, "gesture": HeadGesture.new(), "heat": 0.0, "w": b.person_id, "a": a.person_id}
 	var said := func() -> String:
 		st.h = h
-		st._still_between(a, b, me)
-		return t.folk.happen.trouble._harlan_answers(h, [a], st.d.answers, 0.05, me, b.global_position, a.global_position)
+		return st._answered(0.05, a, b, me)
 	b.global_position = at + Vector3(2.0, 0, 0)
 	me.global_position = at + Vector3(4.0, 0, 0)
 	check(said.call() == "", "off to the side of them, he's nothing")
@@ -183,6 +182,19 @@ func test_only_your_own_step_puts_you_between() -> void:
 	check(said.call() == "", "a step off")
 	me.global_position = at + Vector3(4.0, 0, 0)
 	check(said.call() == "between", "and in between them: that's a stand")
+	# They edge round him a hand's breadth at a time, and he's not moved.
+	me.global_position = at + Vector3(2.0, 0, 1.6)
+	b.global_position = at + Vector3(4.0, 0, 0)
+	said.call()
+	for i in 40:
+		said.call()
+	var stands := 0
+	for i in 40:
+		a.global_position = at + Vector3(0, 0, 0.04 * i)
+		b.global_position = at + Vector3(4.0, 0, 0.04 * i)
+		stands += 1 if said.call() != "" else 0
+	check(stands == 0, "they edging till he's between them isn't his doing (%d)" % stands)
+	a.global_position = at
 	st.h = {}
 
 
@@ -307,8 +319,55 @@ func test_a_man_who_had_a_gun_on_somebody_is_fair_game() -> void:
 	var o := news.version_of(&"barkeep", other)
 	o.merge(shot, true)
 	check(news.had_cause(&"barkeep", other), "he'd had a gun on the miner: the deputy had cause")
+	o["whom"] = &"stranger_lon"
+	check(news.had_cause(&"barkeep", other), "nor does anybody ask which of them it was, that night")
+	news.record(held)["day"] = int(news.record(other).day) - 1
+	check(not news.had_cause(&"barkeep", other), "another night's is that man's alone")
+	o["whom"] = &"stranger_harve"
+	check(news.had_cause(&"barkeep", other), "and his it stays")
 	v["happen"] = &"strangers_place"
 	check(not news.had_cause(&"barkeep", other), "for his place at the bar: none")
+
+
+## Sent off, and it comes to shooting on the way out: the doctor doesn't say there was nobody to sew up.
+func test_sent_off_and_shot_at_is_told_as_a_fight() -> void:
+	_town()
+	var st: TownStrangers = t.folk.happen.strangers
+	var news: TownNews = t.folk.news
+	st.visit = st._fresh({"day": 4, "h": 19.0, "men": ["stranger_harve", "stranger_lon"]})
+	st.visit["why"] = "out"
+	var r := news.happen(&"strangers_out", null, null, (t.harlan as Node3D).global_position, "two men", [t.folk.folk_man(&"barkeep"), t.folk.folk_man(&"doctor")], [], t.harlan)
+	var job: TownDeputy = t.folk.badge.job
+	job.listen()
+	check(job.remarks.values().has("strangers_out"), "the doctor's heard they were sent off %s" % [job.remarks])
+	check(t.folk.badge.job._remark_of(int(r.id), news.version_of(&"barkeep", int(r.id))) == "strangers_out", "sent off, that's what's said")
+	st._told_over(true, &"stranger_harve")
+	check(t.folk.badge.job._remark_of(int(r.id), news.version_of(&"barkeep", int(r.id))) == "strangers_fight", "then shot at, it's that")
+	job.listen()
+	check(job.remarks.values() == ["strangers_fight"], "and he's to say that, not that there was nobody to sew up %s" % [job.remarks])
+	var you := news.line_of(&"barkeep", int(r.id), TownNews.HARLAN)
+	check("shooting" in you, "to his face too: %s" % you)
+
+
+## It came to a fight nobody but them and a townsman was in: asked and never moved, that's told as well; away, it can't be;
+## in it himself, it isn't.
+func test_a_fight_he_stood_and_watched_says_so() -> void:
+	_town()
+	var st: TownStrangers = t.folk.happen.strangers
+	var news: TownNews = t.folk.news
+	var said := func(stood: int, stops: int, his: bool) -> Array:
+		st.visit = st._fresh({"day": 4, "h": 19.0, "men": ["stranger_harve", "stranger_lon"]})
+		st.visit.merge({"stood": stood, "stops": stops, "by_harlan": his, "shots": 3}, true)
+		st.men = {&"stranger_harve": t.folk.folk_man(&"drifter")}  # (any body does for where it was)
+		var had := news.records.size()
+		st._tell_evening("fight")
+		st.men = {}
+		return news.records.slice(had).map(func(r: Dictionary) -> String: return String(r.get("happen", "")))
+	check(said.call(4, 0, false) == ["strangers_fight", "strangers_watched"], "asked, he stood there")
+	check(said.call(0, 0, false) == ["strangers_fight"], "away from it, nobody says he watched")
+	check(said.call(4, 0, true) == ["strangers_fight"], "in the fight himself, nobody says he never moved")
+	check(said.call(4, 1, false) == ["strangers_fight"], "he'd told them once: not that he never moved")
+	check(TownDeputy.AGAINST.find("strangers_watched") < TownDeputy.AGAINST.find("strangers_till"), "and it's the first the doctor has to say")
 
 
 func test_a_gun_fired_in_town_is_a_fine() -> void:

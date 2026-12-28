@@ -71,10 +71,16 @@ func gunned() -> bool:
 	return s.h.get("lean", "") in GUNS and bool(s.h.get("up", false))
 
 
-## Anyone with a gun in his hand, or trouble in the room they've only just walked away from.
+## Anyone with a gun in his hand, a fight, or trouble in the room they've only just walked away from.
 func hot() -> bool:
-	return gunned() or s.h.get("phase", "") in ["fight", "fists"] or (s.visit.get("phase", "") == "going" and s.visit.get("why", "") == "fight" \
-			and s.men.keys().any(func(id: StringName) -> bool: return s.man(id) != null and s._in_room(s.man(id).global_position)))
+	if gunned() or s.h.get("phase", "") in ["fight", "fists"]:
+		return true
+	var over: bool = s.visit.get("phase", "") == "going" and s.visit.get("why", "") == "fight"
+	for id: StringName in s.men:
+		var b := s._brain(id)
+		if b != null and b.mood in [OutlawBrain.Mood.FIGHTING, OutlawBrain.Mood.RELOADING] or over and s.man(id) != null and s._in_room(s.man(id).global_position):
+			return true
+	return false
 
 
 ## The room's stopped what it was at (a gun out in it is trouble, as a shot is): no cards, no story, no order.
@@ -169,6 +175,7 @@ func _beat_step(delta: float, ma: HumanBody, mw: HumanBody) -> bool:
 	h.swing_t = _n("swing_s", 1.4) * s.hp.rng.randf_range(0.8, 1.2)
 	h.hits = int(h.hits) + 1
 	s.hp.trouble.punch(ma, mw, int(h.hits) >= int(h.take))
+	hush(ma)
 	if int(h.hits) == 1:
 		s.hp._shove_law(ma, mw)
 		s.hp.offence([ma.person_id])
@@ -213,23 +220,26 @@ func _over_their_heads(id: StringName) -> bool:
 	if b == null or m.held_gun == null or not m.gun_ready():
 		return false
 	var from := m.global_position + Vector3.UP * 1.5
+	var up := _n("over_m", 2.6)
 	var best := Vector3.INF
 	var most := 0.0
 	for i in 16:
-		var to := from + Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 16.0) * 4.0 + Vector3.UP * _n("over_m", 1.6)
-		var dir := (to - from).normalized()
+		var flat := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 16.0)
 		var clear := INF
 		for n: Node in s.folk.get_tree().get_nodes_in_group(&"people") + s.folk.get_tree().get_nodes_in_group(&"player"):
 			var o := n as Node3D
 			if o == null or o == m or o.global_position.distance_to(from) > 60.0:
 				continue
-			var mid := o.global_position + Vector3.UP * 0.9 - from
-			if mid.dot(dir) > 0.0:
-				clear = minf(clear, (mid - dir * mid.dot(dir)).length())
+			# How far off him it goes: to the side, or over the top of him.
+			var out := o.global_position - from
+			var along := out.dot(flat)
+			if along > -0.3:
+				var side := Vector2(out.x - flat.x * along, out.z - flat.z * along).length()
+				clear = minf(clear, maxf(side - 0.35, maxf(along, 0.0) * up / 4.0 - (out.y + 1.9)))
 		if clear > most:
 			most = clear
-			best = to
-	if most < _n("clear_m", 1.4):
+			best = from + flat * 4.0 + Vector3.UP * up
+	if most < _n("clear_m", 0.4):
 		return false
 	b.fire_over(best)
 	return true

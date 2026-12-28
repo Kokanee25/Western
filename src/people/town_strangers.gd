@@ -592,8 +592,7 @@ func _lean_step(delta: float, harlan: Node3D) -> void:
 			mw.face(ma.global_position + Vector3.UP * 1.5)
 		rough.begin(what, h.a, mw)
 		_say(h.a, "strangers.%s.0" % what, h.w, true, mw)
-	_still_between(ma, mw, harlan)
-	var by := hp.trouble._harlan_answers(h, [ma], d.answers, delta, harlan, mw.global_position, ma.global_position)
+	var by := _answered(delta, ma, mw, harlan)
 	if by != "":
 		stopped(harlan, by == "cowed")
 		return
@@ -614,6 +613,21 @@ func _lean_step(delta: float, harlan: Node3D) -> void:
 			_say(h.w, "strangers.%s.them.%d" % [what, late - 1], h.a, false, ma)
 		else:
 			_say(h.a, "strangers.%s.%d" % [what, late], h.w, false, mw))
+
+
+## What the deputy's body says to it (TownTrouble._harlan_answers). A stand between them is a step of his own just now, not
+## the two of them edging round a man who hasn't stirred (played: stood at the bar watching, he'd "stopped" them).
+func _answered(delta: float, ma: HumanBody, mw: HumanBody, harlan: Node3D) -> String:
+	_still_between(ma, mw, harlan)
+	if harlan != null:
+		var was: Vector3 = h.get("me", harlan.global_position)
+		h["still_s"] = 0.0 if was.distance_to(harlan.global_position) > 0.005 else float(h.get("still_s", 9.0)) + delta
+		h["me"] = harlan.global_position
+	var by := hp.trouble._harlan_answers(h, [ma], d.answers, delta, harlan, mw.global_position, ma.global_position)
+	if by == "between" and float(h.still_s) > 0.6:
+		h["stood_in"] = true
+		return ""
+	return by
 
 
 ## Stepping between them is his doing: when it's they who've moved (the barkeep down his bar) and he's stood where he
@@ -805,7 +819,8 @@ func take(id: StringName, p: Node3D, threat := false) -> String:
 		"mouths_stays":
 			_say(id, "strangers.wont", &"", true, p)
 		"escalates":
-			hp.trouble.escalate(h, id, p)
+			if not rough.answers(ans, id, p):
+				hp.trouble.escalate(h, id, p)
 		_:
 			var b := _brain(id)
 			if h.lean != "":
@@ -860,7 +875,14 @@ func _go(why: String) -> void:
 	if why == "ran" and not some.is_empty():
 		_say(lead(), "strangers.done", &"", true)
 	hp.trouble._release((visit.get("moved", []) as Array).map(func(x: String) -> StringName: return StringName(x)))
-	# The evening as the room has it, told by those in it now and all over town by the morning.
+	_tell_evening(why)
+	hp.log.append(["strangers_go", why])
+	for id: StringName in some:
+		_to_horse(id)
+
+
+## The evening as the room has it, told by those in it now and all over town by the morning.
+func _tell_evening(why: String) -> void:
 	if why == "ran":
 		_news(_how(), lead(), &"", _count_words(), [], int(visit.stood) > 0 and int(visit.stops) == 0)
 	elif why == "out":
@@ -870,9 +892,9 @@ func _go(why: String) -> void:
 			_tell(&"strangers_out", StringName(String(visit.men[0])), &"", _count_words(), [], true)
 	elif why == "fight":
 		_tell(&"strangers_fight", StringName(String(visit.men[0])), &"", _count_words(), [], bool(visit.get("by_harlan", false)))
-	hp.log.append(["strangers_go", why])
-	for id: StringName in some:
-		_to_horse(id)
+	# (It came to a fight, and the deputy was asked and never moved: that's told too, or watching's the same as being away.)
+	if why == "fight" and _how() == &"strangers_watched" and not bool(visit.get("by_harlan", false)):
+		_tell(&"strangers_watched", StringName(String(visit.men[0])), &"", _count_words(), [], true)
 
 
 ## An evening nobody put a stop to, by what the deputy did in it: spoke and was laughed at, was asked and stood there, or
@@ -900,6 +922,10 @@ func _going_step(dt: float) -> void:
 			continue
 		if not m.physiology.is_conscious() or b == null:
 			continue  # (he lies where he fell: the doctor, or the morning, sees to him)
+		if b.mood == OutlawBrain.Mood.FIGHTING and visit.why != "fight" and int(visit.get("shots", 0)) > 0:
+			# (Sent off, and it came to shooting on the way: that's the evening's story, not that they went.)
+			_told_over(b.target is Player, id)
+			visit.why = "fight"
 		if b.arrested_by != null:
 			continue  # (on his way to the jail, or stood waiting on the deputy)
 		if b.mood == OutlawBrain.Mood.SURRENDERED and _in_room(m.global_position):
@@ -923,6 +949,24 @@ func _going_step(dt: float) -> void:
 	_drop_horse(&"")
 	if men.is_empty() and horses.is_empty():
 		_settle(String(visit.why))
+
+
+## The evening told over as a fight: whoever has it that the deputy sent them on their way has that he'd to shoot, instead.
+func _told_over(by_harlan: bool, id: StringName) -> void:
+	var news := folk.news
+	if news == null:
+		return
+	for i in range(news.records.size() - 1, -1, -1):
+		var r: Dictionary = news.records[i]
+		if visit.why == "out" and r.get("happen", &"") == &"strangers_out" and int(r.get("day", -1)) == folk.town_day():
+			r["happen"] = &"strangers_fight"
+			for pid: StringName in news.versions:
+				var v: Dictionary = (news.versions[pid] as Dictionary).get(r.id, {})
+				if not v.is_empty():
+					v["happen"] = &"strangers_fight"
+			folk.badge.job.heard_otherwise(int(r.id))
+			return
+	_tell(&"strangers_fight", id, &"", _count_words(), [], by_harlan)
 
 
 ## Given up, and nobody's come to take him: he walks out to his horse.
