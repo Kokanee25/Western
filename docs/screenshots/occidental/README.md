@@ -1,8 +1,55 @@
 # Salt Creek · The New Occidental
 
-[Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
+[Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
 
-Godot 4.7.2 captured these views under fixed sunlight with software Vulkan. Each pair uses the same camera. Select a picture to see it at full size. Rounds 5 and 6 include the saloon, hotel and jail. Earlier studies isolate the saloon or its boardwalk.
+Godot 4.7.2 captured these views under fixed sunlight with software Vulkan. Each pair uses the same camera. Select a picture to see it at full size. Rounds 5 through 7 include the saloon, hotel and jail. Earlier studies isolate the saloon or its boardwalk.
+
+## Round 7 · Open country
+
+### Leaving Salt Creek on the East Road
+
+The new camera stands just beyond the last town lots, about 140 metres east of the crossroads. The study shows the same strip of terrain on both sides of the comparison.
+
+**Round 6**
+
+![East Road before the landscape pass](landscape-east-before.jpg)
+
+**Round 7**
+
+![Dry grasses, sagebrush and rocks along the East Road beneath the new ridges](landscape-east.jpg)
+
+### Back on Main Street
+
+**Round 6**
+
+![The low eastern skyline past the horses and covered wagon](road-main.jpg)
+
+**Round 7**
+
+![Eastern ridges framed by the hotel and jail](landscape-main.jpg)
+
+<details>
+<summary>Compare the view from the corner and the saloon yard</summary>
+
+**Corner · Round 6**
+
+![The saloon and the old horizon](road-corner.jpg)
+
+**Corner · Round 7**
+
+![The saloon with the new skyline](landscape-corner.jpg)
+
+**Yard · Round 6**
+
+![The yard looking past the trough](road-yard.jpg)
+
+**Yard · Round 7**
+
+![The new ridges beyond the trough and hotel](landscape-yard.jpg)
+
+</details>
+
+The ridges sit beyond the playable ground. The grass and shrubs use the game's existing scans and load with nearby terrain. The fixed study omits much of the town and the valley's usual distant vegetation. These captures use reduced texture imports.
 
 ## Round 6 · Wagon tracks
 

@@ -250,6 +250,38 @@ func test_occidental_road_only_adds_visual_detail() -> void:
 	check(count > 0 and count == points.size() - old.size(), "one instance per stone")
 
 
+func test_occidental_landscape_repeats_and_keeps_the_east_road_clear() -> void:
+	const Scrub := preload("res://src/art/occidental_landscape.gd")
+	var s := _scatter()
+	var enabled := "--occidental-landscape" in OS.get_cmdline_user_args()
+	check_eq(s.occidental_landscape, enabled, "landscape flag")
+	for mat: ShaderMaterial in [s.art.material, s.art.tile_material]:
+		check_eq(mat.get_shader_parameter(&"occidental_landscape"), enabled, "ground flag")
+	s.occidental_landscape = true
+	for species: ValleyScatter.Species in s._species:
+		var kind := String(species.d.name)
+		if not Scrub.PLANTS.has(kind):
+			continue
+		var side := float(species.d.cell)
+		var cx := floori(145.0 / side)
+		var cell := Rect2(cx * side, -side, side, side)
+		var samples := Scrub.samples(kind, cell, s.art)
+		check_eq(samples, Scrub.samples(kind, cell, s.art), "same %s on return" % kind)
+		check(Scrub.samples(kind, Rect2(0, 0, side, side), s.art).is_empty(), "none in town")
+		for p in samples:
+			check(cell.has_point(Vector2(p.x, p.y)), "belongs to the streamed cell")
+			check(not s.art.kept_clear(p.x, p.y, Scrub.PLANTS[kind][5]), "outside roads, lots and pads")
+			check(s.art.water_at(p.x, p.y) >= 2.0, "dry ground")
+		var key := Vector3i(species.index, cx, -1)
+		s._make(key)
+		var node := s._cells[key] as Node3D
+		var points: PackedVector3Array = node.get_meta(&"points")
+		check(not samples.is_empty() and points.size() >= samples.size(), "placed %s" % kind)
+		for child in node.get_children():
+			check(child is MultiMeshInstance3D, "no new bodies")
+	print("  East Road cell counts ", s.placed)
+
+
 func test_occidental_grove_keeps_the_steps_open_and_repeats_the_wind() -> void:
 	var study := preload("res://src/art/occidental_grove.gd").new()
 	var grove := study.plant(world, null)

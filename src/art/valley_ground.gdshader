@@ -77,6 +77,7 @@ uniform float lane_wander = 0.45;
 // Main Street's boardwalks' street edge, from the street's middle (m): the dust gathers against it.
 uniform bool occidental_verge = false;
 uniform bool occidental_road = false;
+uniform bool occidental_landscape = false;
 uniform float walk_edge = 7.65;
 // Hoof prints: how many a square metre in a lane, their depth (m).
 uniform float hoof_density = 0.9;
@@ -683,6 +684,25 @@ void fragment() {
 			float mark = max(tracks, prints(xz, 0.36, tether * 0.65, 0.08)) * fine * road * hoof_density;
 			h -= mark * hoof_depth;
 			col *= 1.0 - mark * 0.55;
+		}
+	}
+	if (occidental_landscape) {
+		// Faded ochre and straw on the approach to the gorge. Narrow the
+		// town's ochre band to the wheel lanes as the country opens up.
+		float outskirts = smoothstep(28.0, 114.0, xz.x) * (1.0 - smoothstep(180.0, 265.0, xz.x))
+				* (1.0 - smoothstep(48.0, 93.0, abs(xz.y)));
+		if (outskirts > 0.0) {
+			float cover = fbm(xz * 0.21 + 21.0);
+			float meadow = smoothstep(0.27, 0.68, cover * 0.76 + tuft_fine * 0.24);
+			vec3 straw = mix(vec3(0.53, 0.48, 0.30), vec3(1.15, 0.91, 0.55), meadow);
+			float silt = dot(col, vec3(0.30, 0.55, 0.15));
+			vec3 dry = mix(straw, vec3(1.26, 0.96, 0.70), on_road);
+			Tap fines = tap(xz, 3.2);
+			float grain = dot(look_a(trail_albedo, fines).rgb, vec3(0.30, 0.50, 0.20));
+			float grains = clamp(0.72 + 1.45 * grain, 0.70, 1.34);
+			vec3 dust = (col * 0.20 + silt * dry * 0.80) * grains;
+			col = mix(col, dust * (0.66 + 0.30 * cover), outskirts * (1.0 - w_rock));
+			g.nrm += (look_n(trail_normal, fines).xy * 2.0 - 1.0) * near * outskirts * 0.55;
 		}
 	}
 	if (dug_tile) {

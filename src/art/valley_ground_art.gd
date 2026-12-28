@@ -88,6 +88,7 @@ func _make(dug: bool) -> ShaderMaterial:
 	m.set_shader_parameter(&"dug_tile", dug)
 	m.set_shader_parameter(&"occidental_verge", "--occidental-verge" in OS.get_cmdline_user_args())
 	m.set_shader_parameter(&"occidental_road", "--occidental-road" in OS.get_cmdline_user_args())
+	m.set_shader_parameter(&"occidental_landscape", "--occidental-landscape" in OS.get_cmdline_user_args())
 	return m
 
 

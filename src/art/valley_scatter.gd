@@ -26,6 +26,7 @@ var cells_made := 0
 
 var occidental_verge := "--occidental-verge" in OS.get_cmdline_user_args()
 var occidental_road := "--occidental-road" in OS.get_cmdline_user_args()
+var occidental_landscape := "--occidental-landscape" in OS.get_cmdline_user_args()
 
 var _species: Array = []
 var _cells := {}  # Vector3i(species, cx, cz) -> Node3D
@@ -437,6 +438,11 @@ func _make(key: Vector3i) -> void:
 				elif art.kept_clear(cx, cz, float(d.clear)):
 					continue
 			_place(s, d, cx, cz, piece, size, turn, origin, xfs, points, shapes)
+	if occidental_landscape:
+		var bounds := Rect2(key.y * cell, key.z * cell, cell, cell)
+		var scrub := preload("res://src/art/occidental_landscape.gd")
+		for p in scrub.samples(d.name, bounds, art):
+			_place(s, d, p.x, p.y, hash(Vector2(p.x, p.y)) % pieces, p.z, p.w, origin, xfs, points, shapes)
 	_finish(node, s, d, origin, pieces, xfs, points, shapes)
 	if occidental_verge or occidental_road:
 		var bounds := Rect2(key.y * cell, key.z * cell, cell, cell)

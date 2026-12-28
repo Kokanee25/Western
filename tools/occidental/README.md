@@ -2,7 +2,7 @@
 
 [View the Godot screenshots](../../docs/screenshots/occidental/README.md)
 
-This branch starts from Western main at `18877bb`. It uses the game's valley, player, saloon, day cycle, terrain and scanned materials. The default launch stays on the existing look. The ground and wood trials cover the north boardwalk. The lighting trial fades around the saloon. The grove trial adds cottonwoods and grass. The street trial dresses the porch and varies the three horses tied outside. The road trial changes the ground around the crossroads.
+This branch starts from Western main at `18877bb`. It uses the game's valley, player, saloon, day cycle, terrain and scanned materials. The default launch stays on the existing look. The ground and wood trials cover the north boardwalk. The lighting trial fades around the saloon. The grove trial adds cottonwoods and grass. The street trial dresses the porch and varies the three horses tied outside. The road trial changes the ground around the crossroads. The landscape trial follows the East Road into open country.
 
 [Backyard](https://github.com/RezAIT00/backyard) is a reference for how daylight, shade and fine detail read at walking distance. Salt Creek stays in 1882. Check the ground at the foot of the steps, the transition onto the boards and the view through the doorway. The target is a street that looks used, with a clear path to the door.
 
@@ -18,6 +18,7 @@ python3 tools/occidental/lab.py play light
 python3 tools/occidental/lab.py play grove
 python3 tools/occidental/lab.py play street
 python3 tools/occidental/lab.py play road
+python3 tools/occidental/lab.py play landscape
 python3 tools/occidental/lab.py play daylight
 python3 tools/occidental/lab.py play both
 ```
@@ -97,6 +98,20 @@ python3 tools/occidental/lab.py compare road
 Start with **Main Street** in the slider, then choose **Wheel tracks** for the view from a metre above the dirt. Both sides keep the same Round 5 buildings, horses, sun and trees. The three remaining angles show how the dirt meets the boardwalk and yard.
 
 In the valley, compare `play street` with `play road`. The extra flag is `--occidental-road`. The ground shader uses the existing wheel lanes, mixes the valley's rocky trail scan into the dirt and adds hoofprints on two lines of travel and by the rail. Pebbles stream in with the other stones. The marks are fixed surface detail. They don't follow live traffic or change contact heights, movement or collisions. The treatment fades out beyond the block.
+
+## Round 7 · Open country
+
+```sh
+python3 tools/occidental/lab.py ground landscape
+python3 tools/occidental/lab.py play landscape
+python3 tools/occidental/lab.py compare landscape
+```
+
+Start with **East Road** in the slider, about 140 metres east of the crossroads. Check the gaps between grass clumps, the width of the wagon road and the skyline. Switch to **Main Street**, **Street corner** or **Trough and yard** to compare the ridges from the same positions as Round 6. The East Road camera draws an extra strip of terrain on both sides of its comparison. The other cameras use the original terrain blocks.
+
+Compare `play road` with `play landscape`. The extra switch is `--occidental-landscape`. The lab uses the valley's existing sagebrush stand-in, dry grasses and rocks. They load in the regular scatter cells along the eastern approach. Placement checks the road, lots, rail bed, pads, fords and distance to water. The ridge mesh changes beyond the playable area toward the north and east. The experimental mesh has 1,440 segments and 220 rings, up from 720 and 110. The western gap stays open for sunset. Playable ground heights and collision shapes stay the same.
+
+The fixed study leaves out most of town and distant vegetation. In the full valley, ride out past the hotel and follow the East Road to check how the grass and shrubs fade with distance. Measure frame time on the target GPU.
 
 ## Compare in the valley
 

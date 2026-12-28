@@ -273,6 +273,33 @@ func test_far_land_rises_to_the_ranges() -> void:
 	fl.free()
 
 
+func test_occidental_ranges_only_move_the_distant_skyline() -> void:
+	var t := ValleyTerrain.main()
+	var fl := FarLand.new()
+	fl._noises()
+	for p in [Vector2(140, 0), Vector2(1800, 800), Vector2(-21000, 0), Vector2(0, 9000)]:
+		check_eq(fl.land_height(t, p.x, p.y, true), fl.land_height(t, p.x, p.y),
+				"playable heights, sunset notch and south mesas stay put")
+	for x in [5300.0, 10700.0]:
+		var lift := fl.land_height(t, x, 0.0, true) - fl.land_height(t, x, 0.0)
+		check(lift > 60.0, "east ridge at %.0f m rises %.0f m" % [x, lift])
+	fl.free()
+
+
+func test_occidental_ridge_faces_follow_the_top_of_the_terrain() -> void:
+	var fl := FarLand.new()
+	var mesh := fl.ring_mesh(ValleyTerrain.main(), true)
+	var arrays := mesh.surface_get_arrays(0)
+	var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	for i in range(0, idx.size(), 3 * 997):
+		var a := v[idx[i]]
+		var b := v[idx[i + 1]]
+		var c := v[idx[i + 2]]
+		check((c - a).cross(b - a).y > 0.0, "Godot clockwise front faces point up")
+	fl.free()
+
+
 func test_far_land_paints_the_bake_back_to_front() -> void:
 	var t := ValleyTerrain.main()
 	if not t.is_loaded():

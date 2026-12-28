@@ -84,7 +84,12 @@ func _run() -> void:
 			push_error("Saloon could not be built")
 			quit(1)
 			return
-		quit(await study.shoot(vp, cam, sun, out, groups[0]))
+		var extension := []
+		if "--landscape" in OS.get_cmdline_user_args():
+			for z in range(-1, 2):
+				var extra = land._build_block(0, Vector2i(block.floor()) + Vector2i(2, z), null)
+				extension.append(extra.mi)
+		quit(await study.shoot(vp, cam, sun, out, groups[0], extension))
 		return
 	# The second study holds the ground fixed and changes only the wood.
 	for i in 2:

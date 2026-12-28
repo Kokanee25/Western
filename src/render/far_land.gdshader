@@ -30,6 +30,7 @@ uniform vec3 light_color = vec3(1.6);
 uniform vec3 sky_up = vec3(0.2, 0.3, 0.5);
 uniform vec3 sky_side = vec3(0.5, 0.6, 0.7);
 uniform float haze = 1.6;
+instance uniform bool occidental_landscape = false;
 // The snow line and the tree line, metres over the valley's ground.
 uniform float snow_line = 1650.0;
 uniform float tree_line = 1450.0;
@@ -96,6 +97,15 @@ void fragment() {
 	float dist = length(VERTEX);
 	vec3 ext = (vec3(5.802e-6, 13.558e-6, 33.1e-6) * 0.77 + vec3(4.44e-6 * 0.18)) * haze;
 	vec3 tr = exp(-ext * dist);
+	if (occidental_landscape) {
+		// Dust between the foothills and the higher range. Follow the real
+		// sky radiance so the ridges still darken with the rest of the valley.
+		float air = smoothstep(2300.0, 15500.0, dist);
+		tr *= exp(-vec3(0.24, 0.29, 0.36) * (0.38 + air) * haze);
+		float scree = fbm(xz / 82.0 + y * 0.006);
+		c = mix(c, pinon, (1.0 - s) * 0.23);
+		c *= (0.71 + 0.44 * scree) * vec3(0.82, 0.88, 0.98);
+	}
 	vec3 nrm = normalize(v_world_normal);
 	// The sky's light in the shade, half its blue taken out (the land round about bounces warm).
 	vec3 sky = mix(sky_side, sky_up, 0.5 + 0.5 * nrm.y);

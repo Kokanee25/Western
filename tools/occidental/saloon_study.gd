@@ -56,7 +56,8 @@ static func _street(vp: SubViewport) -> bool:
 	return block.complete()
 
 
-static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: String, scatter: ValleyScatter) -> int:
+static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: String,
+		scatter: ValleyScatter, extension: Array) -> int:
 	var env := cam.environment
 	var toward := sun.global_basis.z
 	var sky := ShaderMaterial.new()
@@ -69,7 +70,8 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 	sky.set_shader_parameter(&"cloud_scale", 1.1)
 	sky.set_shader_parameter(&"cloud_band", Vector2(1.15, 0.95))
 	var hills = load("res://src/render/far_land.gd")
-	vp.add_child(hills.new())
+	var horizon = hills.new()
+	vp.add_child(horizon)
 	hills.set_haze(Vector3(0.63, 0.72, 0.84), 1.4)
 	hills.set_light(toward, Vector3(2.5, 2.1, 1.7), Vector3(0.16, 0.29, 0.55), Vector3(0.65, 0.68, 0.71))
 	env.sky = Sky.new()
@@ -84,6 +86,7 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 	var grove := "--grove" in OS.get_cmdline_user_args()
 	var street := "--street" in OS.get_cmdline_user_args()
 	var road := "--road" in OS.get_cmdline_user_args()
+	var landscape := "--landscape" in OS.get_cmdline_user_args()
 	var motion := grove and "--wind-loop" in OS.get_cmdline_user_args()
 	var plants
 	for trial in [false, true]:
@@ -105,7 +108,7 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 		if street and trial != road and not _street(vp):
 			light.restore()
 			return 1
-		if road and trial:
+		if road and trial != landscape:
 			scatter.art.material.set_shader_parameter(&"occidental_road", true)
 			var gravel := Node3D.new()
 			vp.add_child(gravel)
@@ -113,6 +116,12 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 				if s.d.name == "pebbles":
 					var bounds := preload("res://src/art/occidental_verge.gd").ROAD
 					scatter.add_road_gravel(gravel, s, Vector3.ZERO, bounds, PackedVector3Array())
+		if landscape and trial:
+			horizon.ring_instance.mesh = horizon.ring_mesh(scatter.terrain, true)
+			horizon.ring_instance.set_instance_shader_parameter(&"occidental_landscape", true)
+			scatter.art.material.set_shader_parameter(&"occidental_landscape", true)
+			scatter.occidental_landscape = true
+			_grow_east(scatter)
 		if motion:
 			var result := await _loop(vp, cam, plants, out, street)
 			light.restore()
@@ -126,7 +135,13 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 			views.append(["yard", Vector3(15.8, 1.72, -1.9), Vector3(21.3, 1.4, -9.4), 51.0])
 		if road:
 			views.append(["track", Vector3(7.9, 1.02, -1.8), Vector3(10.0, 0.04, -2.52), 55.0])
+		if landscape:
+			var eye := Vector3(141.0, scatter.terrain.height(141, -2.8) + 1.68, -2.8)
+			var east := ["east", eye, eye + Vector3(20, -1.5, 2.0), 52.0]
+			views = [east, views[2], views[0], views[3]]
 		for view in views:
+			for ground: MeshInstance3D in extension:
+				ground.visible = view[0] == "east"
 			cam.position = view[1]
 			cam.look_at(view[2], Vector3.UP)
 			cam.fov = view[3]
@@ -143,6 +158,23 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 			print("Saved ", path)
 	light.restore()
 	return 0
+
+
+## Build only the study's visible cells. In play these stream with ValleyScatter.
+static func _grow_east(scatter: ValleyScatter) -> void:
+	const Scrub := preload("res://src/art/occidental_landscape.gd")
+	for s: ValleyScatter.Species in scatter._species:
+		if not Scrub.PLANTS.has(s.d.name):
+			continue
+		var side := float(s.d.cell)
+		var start := Vector2i((Scrub.EDGE.position / side).floor())
+		var end := Vector2i((Scrub.EDGE.end / side).ceil())
+		for x in range(start.x, end.x):
+			for z in range(start.y, end.y):
+				var key := Vector3i(s.index, x, z)
+				if scatter._dist(key, Vector3(141, 0, -2.8)) <= s.d.range + side * 0.71:
+					scatter._make(key)
+	print("East Road scatter ", scatter.placed)
 
 
 ## Four seconds at 10 fps. Hold the camera and daylight fixed. The street
