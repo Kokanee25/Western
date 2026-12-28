@@ -16,7 +16,6 @@ extends RefCounted
 ## - **Nobody there** (`resolve`): the same minds with nobody in their way; the door's broken and the cell's empty by morning,
 ##   or they thought better of it, and the town says which. Asleep in the jail itself, you wake (`wakes_in_h`).
 
-const DOOR_BY_HAND_M := 1.5
 
 var s: TownStrangers
 ## {day, h, whom: [ids in the jail], men: [ids who may come], armed: [ids], seen (their fear of you from the evening), luck: {id: -1..1}}; {} none.
@@ -108,6 +107,19 @@ func comers() -> Array:
 func dares(step_at: String) -> bool:
 	var id := s.lead() if on() else (StringName(comers()[0]) if not comers().is_empty() else &"")
 	return id != &"" and will(id) >= _n(step_at, 0.5)
+
+
+## Let out of his cell by the deputy with his friends yet to come for him: with nobody left to come for, they don't, and the
+## town has it that he let him go.
+func _let_him_go(id: StringName) -> void:
+	var for_him: bool = not owed.is_empty() and (owed.whom as Array).has(String(id))
+	let_go(id)
+	if not for_him or s.folk.news == null:
+		return
+	var m: Variant = loose.get(id)
+	var r := s.folk.news.happen(&"strangers_let_go", null, null, door_at(), "one", [], [m] if is_instance_valid(m) else [], s.hp._harlan_now())
+	r["who"] = id
+	_morning_has(r, [])
 
 
 func let_go(id: StringName) -> void:
@@ -260,6 +272,8 @@ func step(delta: float, harlan: Node3D) -> void:
 			s.visit["by_harlan"] = true
 		return
 	if s.rough.at_fists():
+		if h.phase != "fists":
+			h["was"] = h.phase
 		h.phase = "fists"
 		h.t = 0.0
 		return
@@ -274,8 +288,9 @@ func step(delta: float, harlan: Node3D) -> void:
 			go("fight")
 			return
 		"fists":
-			h.phase = "call"
-			if not TownManners.floored(harlan as Player):
+			h.phase = h.get("was", "call")
+			h.kick_t = 2.0
+			if not s.rough.beat_you(harlan):
 				stopped(harlan, true)
 			return
 	h.heat = float((_f().get("heat", {}) as Dictionary).get(String(h.phase), 0.5))
@@ -309,7 +324,8 @@ func step(delta: float, harlan: Node3D) -> void:
 
 ## Up to them, with the badge on: near enough to talk to, and to answer for what's done.
 func _met(p: Node3D) -> bool:
-	return s.hp.trouble._deputy_by(p, s.h.at, _n("ask_m", 12.0)) and s.folk.daybook.seen_man_at(s.h.at)
+	return s.hp.trouble._deputy_by(p, s.h.at, _n("ask_m", 12.0)) \
+			and (_flat(p.global_position, s.h.at) < _n("near_m", 5.0) or s.folk.daybook.seen_man_at(s.h.at))
 
 
 func _nearest_to(p: Node3D) -> Vector3:
@@ -331,36 +347,53 @@ func _prisoner() -> StringName:
 	return StringName(String(some[0])) if not some.is_empty() else &""
 
 
+## The deputy's come up to them, before or after they've started on the door: they say what they're here for, once.
+func _ask(harlan: Node3D) -> void:
+	var h := s.h
+	if bool(h.asked) or not _met(harlan) or _says(h.a, "asks", &"", true, harlan) == "":
+		return
+	h.asked = true
+	h.say_t = 0.0
+	if h.phase == "call":
+		h.t = 0.0
+	else:
+		h.kick_t = maxf(float(h.get("kick_t", 0.0)), _n("ask_s", 8.0))
+	s.hp.log.append(["asked", "friends", String(h.a)])
+	s.hp.trouble.tell_keys(h, harlan)
+
+
 ## They call to him, and he answers from his cell; a deputy who's by is asked for him.
 func _call_step(delta: float, harlan: Node3D) -> void:
 	var h := s.h
-	if not bool(h.asked) and _met(harlan) and s._say(h.a, "strangers.night.asks", &"", true, harlan) != "":
-		h.asked = true
-		h.t = 0.0
-		h.say_t = 0.0
-		s.hp.log.append(["asked", "friends", String(h.a)])
-		s.hp.trouble.tell_keys(h, harlan)
+	_ask(harlan)
 	s._say_in_turn(delta, func() -> void:
 		if bool(h.asked):
-			_once("strangers.night.asks.%d", h.a, &"", harlan)
+			_once("asks.%d", h.a, &"", harlan)
 		elif int(h.turn) % 2 == 0:
-			_once("strangers.night.call.%d", h.a, _prisoner(), s.man(_prisoner()))
+			_once("call.%d", h.a, _prisoner(), s.man(_prisoner()))
 		else:
-			_once("strangers.night.cell.%d", _prisoner(), h.a, s.man(h.a)))
+			_once("cell.%d", _prisoner(), h.a, s.man(h.a)))
 	if float(h.t) >= _n("call_s", 35.0):
 		if dares("door_at"):
 			_phase("door")
-			s._say(h.a, "strangers.night.door.0", &"", true, harlan if bool(h.asked) else null)
+			_says(h.a, "door.0", &"", true, harlan if bool(h.asked) else null)
 		else:
-			s._say(h.a, "strangers.night.not_worth", _prisoner(), true, s.man(_prisoner()))
+			_says(h.a, "not_worth", _prisoner(), true, s.man(_prisoner()))
 			go("called")
+
+
+## A line of the night's (`strangers.night.<k>`), in the words of a man come by himself (`.alone.`) if he is.
+func _says(id: StringName, k: String, other: StringName, must: bool, at: Node = null) -> String:
+	var n: int = (s.visit.men as Array).size() if on() else ((owed.men as Array).size() if not owed.is_empty() else int(last.get("n", 2)))
+	var alone := "strangers.night.alone." + k
+	return s._say(id, alone if n == 1 and not TownScript.words(alone).is_empty() else "strangers.night." + k, other, must, at)
 
 
 ## The next line of a run of them (`line` with its number to come), each said once a night.
 func _once(line: String, id: StringName, other: StringName, at: Node) -> void:
 	var n: Dictionary = s.h.get_or_add("told", {})
 	n[line] = int(n.get(line, 0)) + 1
-	s._say(id, line % int(n[line]), other, false, at)
+	_says(id, line % int(n[line]), other, false, at)
 
 
 func _phase(k: String) -> void:
@@ -390,10 +423,11 @@ func _door_step(delta: float, harlan: Node3D) -> void:
 			_wakes("door")
 		h["who"] = id
 		_phase("in")
-		s._say(h.a, "strangers.night.in", id, false, s.man(id))
+		_says(h.a, "in", id, false, s.man(id))
 		_legs = _way_in()
 		_leg_t = 0.0
 		return
+	_ask(harlan)
 	if _in_the_way(delta, harlan):
 		return
 	var at := _out_pt(_spots().get("kick", [5.5, -0.35]))
@@ -411,7 +445,7 @@ func _door_step(delta: float, harlan: Node3D) -> void:
 	elif float(h.kick_t) < -8.0:
 		_walk(id, at, door_at())
 		h.kick_t = 3.0
-	s._say_in_turn(delta, func() -> void: _once("strangers.night.door.%d", h.a, id, s.man(id)), 1.6)
+	s._say_in_turn(delta, func() -> void: _once("door.%d", h.a, id, s.man(id)), 1.6)
 
 
 func _kick(id: StringName) -> void:
@@ -464,7 +498,9 @@ func _blocks(p: Node3D) -> bool:
 		return false
 	var on := (_legs[0].at as Vector3) - m.global_position
 	var to := p.global_position - m.global_position
-	return Vector2(on.x, on.z).normalized().dot(Vector2(to.x, to.z).normalized()) > 0.5
+	var dir := Vector2(on.x, on.z).normalized()
+	var off := Vector2(to.x, to.z)
+	return dir.dot(off) > 0.0 and absf(dir.cross(off)) < 0.7  # (square in his road, not beside it)
 
 
 # --- In, and out with him ------------------------------------------------------------------------------------------------------
@@ -590,7 +626,7 @@ func _free_him(by: StringName) -> void:
 	if m != null:
 		s.men[id] = m
 		_his_own_man(id)
-		s._say(id, "strangers.night.freed", by, true, s.man(by))
+		_says(id, "freed", by, true, s.man(by))
 		s.hp._later.append([_n("door_opens_s", 1.8), func() -> void:
 			if on() and s.present(id):
 				_out_he_walks(id)])
@@ -635,7 +671,7 @@ func _out_he_walks(id: StringName) -> void:
 
 
 func _got_him() -> void:
-	s._say(s.h.a, "strangers.night.got_him", &"", true)
+	_says(s.h.a, "got_him", &"", true)
 	go("broke")
 
 
@@ -662,6 +698,8 @@ func stopped(harlan: Node3D, threat := false, stood := false) -> void:
 	var id := s.lead()
 	var ans := s.hp.trouble.answer_of(s.hp.trouble.mind_of(id, h), &"order", threat, s.hp.rng.randf(), mind())
 	s.hp.log.append(["friends_stopped", String(h.phase), threat, stood, ans, snappedf(will(id), 0.01)])
+	if not threat and not stood and int(s.visit.stops) == 1 and ans in ["backs_off", "mouths_goes"] and dares("door_at"):
+		ans = "mouths_stays"  # (he's ridden back all this way: one word won't turn a man who'd have the door in)
 	if stood and ans == "mouths_stays":
 		ans = "escalates" if dares("guns_at") else "mouths_goes"
 	if ans in ["backs_off", "mouths_goes"] or int(s.visit.stops) >= int(_n("most_stops", 4.0)):
@@ -669,7 +707,7 @@ func stopped(harlan: Node3D, threat := false, stood := false) -> void:
 	elif ans == "escalates" and escalates(harlan):
 		pass
 	else:
-		s._say(id, "strangers.night.wont", &"", true, harlan)
+		_says(id, "wont", &"", true, harlan)
 		if h.phase == "call":
 			h.t = maxf(float(h.t), _n("call_s", 35.0) - 8.0)
 
@@ -680,18 +718,20 @@ func mind() -> Dictionary:
 
 
 func give_up(harlan: Node3D) -> void:
-	s._say(s.lead(), "strangers.night.goes", &"", true, harlan)
 	_put_up()
-	if s.h.phase == "out" or not (s.visit.get("freed", []) as Array).is_empty():
-		_left_behind(harlan)
+	_left_behind(harlan)
+	if (s.visit.get("freed", []) as Array).is_empty():
+		_says(s.lead(), "goes", &"", true, harlan)
 	go("sent")
 
 
-## They'd got him as far as the corridor or the door, and leave him to it.
+## They'd got him out of his cell, or out of the door, with you there: they leave him to you. (One well off down the street
+## is gone.)
 func _left_behind(harlan: Node3D) -> void:
 	for x: String in (s.visit.get("freed", []) as Array).duplicate():
 		var id := StringName(x)
-		if s.present(id) and _inside(s.man(id).global_position):
+		if s.present(id) and harlan != null and (_inside(s.man(id).global_position) \
+				or _flat(s.man(id).global_position, harlan.global_position) < _n("left_m", 10.0)):
 			s._brain(id).leads = false
 			s._brain(id)._surrender()
 			s._brain(id).arrest(harlan)  # (his friends have left him to you: he comes along)
@@ -722,7 +762,7 @@ func escalates(harlan: Node3D) -> bool:
 	for o: StringName in s.here():
 		if _armed(o) and s._role(o) != "green" and s.man(o).global_position.distance_to(harlan.global_position) < 14.0:
 			_level(o, harlan)
-	s._say(id, "strangers.night.guns", &"", true, harlan)
+	_says(id, "guns", &"", true, harlan)
 	s.hp.trouble.tell_keys(s.h, harlan)
 	s.hp.log.append(["friends_guns", String(id)])
 	return true
@@ -750,11 +790,11 @@ func _guns_step(delta: float, p: Node3D) -> void:
 			b.agenda[0].face = p.global_position + Vector3.UP * 1.3
 	var clear := p == null or (p.global_position.distance_to(_nearest_to(p)) > _n("clear_m", 7.0) and not in_doorway(p))
 	if clear:
-		s._say(h.a, "strangers.night.thats_it", &"", false, p)
+		_says(h.a, "thats_it", &"", false, p)
 		_put_up()
 		_on_with_it()
 		return
-	s._say_in_turn(delta, func() -> void: _once("strangers.night.guns.%d", h.a, &"", p), 1.3)
+	s._say_in_turn(delta, func() -> void: _once("guns.%d", h.a, &"", p), 1.3)
 	if float(h.guns_t) >= _n("guns_s", 20.0):
 		s.hp.log.append(["friends_shoot_or_go", dares("fires_at")])
 		if dares("fires_at"):
@@ -801,7 +841,7 @@ func fetch(p: Node3D) -> Dictionary:
 	s.visit["met"] = true
 	Events.deed.emit(p, &"calm", s.man(id), p.global_position)
 	_put_up()
-	s._say(id, "strangers.night.waits", &"", true, p)
+	_says(id, "waits", &"", true, p)
 	s.hp.log.append(["friends_wait"])
 	for o: StringName in s.here():
 		_to_front(o)
@@ -813,7 +853,7 @@ func _waits_step(delta: float, p: Node3D) -> void:
 	s.h.waits = float(s.h.waits) - delta
 	if float(s.h.waits) > 0.0:
 		return
-	s._say(s.h.a, "strangers.night.waited", &"", true, p)
+	_says(s.h.a, "waited", &"", true, p)
 	if dares("door_at"):
 		_phase("door")
 	else:
@@ -841,7 +881,7 @@ func end(p: Node3D) -> void:
 ## TownLaw let one of theirs go: before they came, or to them.
 func on_let_go(id: StringName) -> void:
 	if not on() or not (s.visit.owed.whom as Array).has(String(id)):
-		let_go(id)
+		_let_him_go(id)
 		return
 	s.hp.log.append(["friends_handed", String(id)])
 	(s.visit.get_or_add("freed", []) as Array).append(String(id))
@@ -855,7 +895,7 @@ func on_let_go(id: StringName) -> void:
 		if on() and not s.h.is_empty():
 			for x: String in s.visit.freed:
 				_his_own_man(StringName(x))
-			s._say(s.lead(), "strangers.night.obliged", &"", true, s.hp._harlan_now())
+			_says(s.lead(), "obliged", &"", true, s.hp._harlan_now())
 			_put_up()
 			go("handed")])
 
@@ -906,7 +946,7 @@ func _out_he_comes(pid: StringName) -> void:
 	dir.y = 0.0
 	var ab: Array = (_spots().get("town", [[-4.0, -8.0], [15.0, -8.0]]) as Array)[i % 2]
 	b.go_to(_out_pt(ab), door_at() + Vector3.UP * 1.4)
-	s._say(pid, "strangers.night.town", &"", true)
+	_says(pid, "town", &"", true)
 
 
 ## Heard in the town while you're elsewhere: whoever's by you says what it is.
@@ -921,7 +961,7 @@ func _runs_for_you() -> void:
 			continue
 		if m.global_position.distance_to(p.global_position) < 10.0 and (best == null or m.global_position.distance_to(p.global_position) < best.global_position.distance_to(p.global_position)):
 			best = m
-	if best != null and s._say(best.person_id, "strangers.night.told", &"", true, p) != "":
+	if best != null and _says(best.person_id, "told", &"", true, p) != "":
 		s.visit["ran"] = String(best.person_id)
 
 
@@ -950,7 +990,7 @@ func go(why: String) -> void:
 	var verb := _verb(why, got)
 	var n := (s.visit.men as Array).size()
 	s.h = {}
-	last = {"day": s.folk.town_day(), "how": "got" if got else ("tried" if int(s.visit.get("burst", false)) > 0 or why != "called" else "called"), "whom": held, "talked": false}
+	last = {"day": s.folk.town_day(), "n": n, "how": "got" if got else ("tried" if int(s.visit.get("burst", false)) > 0 or why != "called" else "called"), "whom": held, "talked": false}
 	if verb != &"":
 		_tell(verb, n, bool(s.visit.get("met", false)) and verb != &"strangers_broke")
 	for id: StringName in s.here():
@@ -1066,7 +1106,7 @@ func told_over(by_harlan: bool) -> void:
 
 func _over(how: String) -> void:
 	s.hp.log.append(["friends_over", how])
-	last = {"day": s.folk.town_day(), "how": how, "whom": still_in(), "talked": false}
+	last = {"day": s.folk.town_day(), "n": 2, "how": how, "whom": still_in(), "talked": false}
 	owed = {}
 
 
@@ -1091,7 +1131,7 @@ func resolve() -> void:
 			var m := s.folk.law.taken_out(key_of(StringName(x)))
 			if m != null and is_instance_valid(m):
 				m.queue_free()
-	last = {"day": int(owed.day), "how": how, "whom": [] if how == "got" else whom, "talked": false}
+	last = {"day": int(owed.day), "n": ids.size(), "how": how, "whom": [] if how == "got" else whom, "talked": false}
 	if how == "got" and s.folk.news != null:
 		var news := s.folk.news
 		var r := news._new_record(&"rough", door_at())
@@ -1162,10 +1202,10 @@ func _cell_talk(p: Node3D) -> void:
 			continue
 		if not owed.is_empty() and not _boast.has(id):
 			_boast[id] = true
-			s._say(id, "strangers.night.boast", &"", true, p)
+			_says(id, "boast", &"", true, p)
 		elif owed.is_empty() and (last.get("whom", []) as Array).has(String(id)) and not bool(last.get("talked", true)):
 			last.talked = true
-			s._say(id, "strangers.night.after." + String(last.how), &"", true, p)
+			_says(id, "after." + String(last.how), &"", true, p)
 
 
 # --- Saved ----------------------------------------------------------------------------------------------------------------------------------------

@@ -339,6 +339,11 @@ func at_fists() -> bool:
 	return s.men.keys().any(func(id: StringName) -> bool: return s._brain(id) != null and s._brain(id).fists)
 
 
+## A fist fight's over and it went their way: you're on the floor, or he'd made his point and left it there.
+func beat_you(harlan: Node3D) -> bool:
+	return TownManners.floored(harlan as Player) or s.here().any(func(id: StringName) -> bool: return s._brain(id).fists_won)
+
+
 ## Those of his friends near who'd be in it with him.
 func mates(of: HumanBody, within: float) -> Array[HumanBody]:
 	var out: Array[HumanBody] = []

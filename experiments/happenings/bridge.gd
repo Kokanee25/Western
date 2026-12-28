@@ -141,6 +141,9 @@ func _cmd_hp_out(a: Array) -> Dictionary:
 	for n: String in ["saloonb_front_in", "saloonb_corner_inside", "saloonb_corner_in", "saloonb_corner_out", "saloon"]:
 		if vf.places.has(StringName(n)):
 			pts.append(vf.places.at(StringName(n)))
+	# (From the bar, along the front: straight at the corner is through the card tables, and a bound man keeps to your steps.)
+	if vf.places.has(&"saloonb_bar_front") and not pts.is_empty() and player.global_position.distance_to(vf.places.at(&"saloonb_bar_front")) < player.global_position.distance_to(pts[0]) + 2.0:
+		pts.push_front(vf.places.at(&"saloonb_bar_front"))
 	if a.size() > 0 and String(a[0]) == "jail" and vf.law != null:
 		var from: Vector3 = pts[-1] if not pts.is_empty() else player.global_position
 		var to := vf.law.jail_door()
@@ -167,15 +170,25 @@ func _cmd_hp_out(a: Array) -> Dictionary:
 		if back.length() > 0.1:
 			player.rotation.y = atan2(back.x, back.z)  # (facing on, the man behind)
 		var waited := 0.0
-		while waited < 15.0 and not led.is_empty():
-			var m := vf.folk_man(StringName(led[0]))
-			if m == null or m.global_position.distance_to(player.global_position) < 3.0 or vf.law.report().led.is_empty():
+		while waited < 15.0:
+			var m := _bound() if led.is_empty() else vf.folk_man(StringName(led[0]))
+			if m == null or m.global_position.distance_to(player.global_position) < 3.0:
 				break
 			await seconds(0.25)
 			waited += 0.25
 		legs.append([arr(p), waited])
 		led = vf.law.report().led
 	return {"legs": legs, "at": arr(player.global_position), "led": vf.law.report().led, "kept": vf.law.kept.keys()}
+
+
+## The man whose hands you've bound and who's following you (an arrest walked in keeps to your steps: #2292), or null.
+func _bound() -> HumanBody:
+	for m: Node in get_tree().get_nodes_in_group(&"people"):
+		var b := m.get_node_or_null(^"Brain") as OutlawBrain
+		if b != null and b.mood == OutlawBrain.Mood.SURRENDERED and b.arrested_by == player and b.follow \
+				and (m as Node3D).global_position.distance_to(player.global_position) < 40.0:
+			return m as HumanBody
+	return null
 
 
 ## hp_prof [S] (#2038): the happenings' own cost a frame over S s (Prof, as F3 times it), and the frame's.

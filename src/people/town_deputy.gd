@@ -26,13 +26,13 @@ const NAMELESS := [&"door_left", &"served", &"not_served", &"fined", &"table_pai
 ## What of it goes down in his book as he's told it (`marked`), and that there was fighting.
 const MARKS := [&"served", &"not_served", &"fined", &"table_paid"]
 const FIGHTS := [&"fist_fight", &"fight_stopped"]
-const FOR := ["shooter", "strangers_jail_fight", "strangers_held", "strangers_took", "strangers_tried", "strangers_fight", "strangers_back", "theft", "strangers", "strangers_out", "settled", "fight", "drunk"]
+const FOR := ["shooter", "strangers_jail_fight", "strangers_held", "strangers_took", "strangers_tried", "strangers_fight", "strangers_back", "theft", "strangers", "strangers_out", "strangers_let_go", "settled", "fight", "drunk"]
 ## An evening with strangers in the saloon (#2279, TownStrangers), as he heard it went.
 const STRANGERS := [&"strangers_watched", &"strangers_ran", &"strangers_laughed", &"strangers_out"]
 ## What they did past the shove (#2286, StrangersGuns); the last two only where it was the deputy's doing.
 const ROUGH := [&"strangers_till", &"strangers_purse", &"strangers_guns", &"strangers_beat", &"strangers_fight", &"strangers_back"]
 ## The night his friends came to the jail for one of them (#2292, StrangersNight).
-const NIGHT := [&"strangers_let_take", &"strangers_broke", &"strangers_handed", &"strangers_jail_fight", &"strangers_held", &"strangers_took", &"strangers_tried"]
+const NIGHT := [&"strangers_let_take", &"strangers_broke", &"strangers_handed", &"strangers_jail_fight", &"strangers_held", &"strangers_took", &"strangers_tried", &"strangers_let_go"]
 
 var badge: TownBadge
 var vf: ValleyFolk

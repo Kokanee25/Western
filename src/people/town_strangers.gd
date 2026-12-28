@@ -423,8 +423,8 @@ func _room_step(delta: float, harlan: Node3D) -> void:
 		"fight":
 			_go("fight")  # (it's come to shooting and it's over: they've had enough of this town)
 		"fists":
-			if TownManners.floored(harlan as Player):
-				h.phase = "gap"  # (you're on the floor: they carry on)
+			if rough.beat_you(harlan):
+				h.phase = "gap"  # (you had the worst of it: they carry on)
 			else:
 				stopped(harlan, true)
 		"drink", "gap":
