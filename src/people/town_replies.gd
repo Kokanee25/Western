@@ -154,7 +154,7 @@ func _keeper(id: String) -> RefCounted:
 		return hp.tomorrow
 	if folk.badge == null:
 		return null
-	return folk.badge.job.papers if id == TownPapers.ID else (folk.badge.job.fines if id in [TownFines.FINE, TownFines.TABLE] else null)
+	return folk.badge.job.papers if id == TownPapers.ID else (folk.badge.job.fines if id in [TownFines.FINE, TownFines.GUN, TownFines.TABLE] else null)
 
 
 ## `pid` as the man reply `id` is for: near, his own man, calm, faced (as `open_now`). {} when he isn't.
@@ -205,6 +205,8 @@ func _boss(r: Dictionary) -> HumanBody:
 ## Is he his own man, calm, at his day (a player at the cards and the man at the counter too)? `at`: the states he may be in
 ## (the deputy's own business stops a man on his way along the street as well, ABOUT).
 func _can_answer(m: HumanBody, at := [&"in"]) -> bool:
+	if TownStrangers.is_one(m.person_id):
+		return hp.strangers.present(m.person_id) and not Speech.in_scene(m)
 	if not folk.state.get(m.person_id) in at or not m.physiology.is_conscious() or Speech.in_scene(m) or not hp.may_cast(m.person_id, at):
 		return false
 	var b := m.get_node_or_null(^"Brain") as CivilianBrain

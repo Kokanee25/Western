@@ -1293,10 +1293,10 @@ func shouted(p: Node3D) -> bool:
 
 
 ## These have been at fists in town: the deputy may fine them for it today (#2272, TownFines).
-func offence(ids: Array) -> void:
+func offence(ids: Array, kind := "fight") -> void:
 	if folk.badge != null:
 		for pid: StringName in ids:
-			folk.badge.job.fines.offence(pid)
+			folk.badge.job.fines.offence(pid, kind)
 
 
 ## Today's fist fight's winner G would take (#2038): the badge on, no gun out, faced within `lead_m`.

@@ -30767,10 +30767,10 @@
   },
   {
    "id": "strangers",
-   "title": "Strangers in town (free roam, #2279)",
-   "when": "Free roam, one weekday evening a week at most: two or three rough men in the saloon lean on people as far as a shove (TownStrangers).",
+   "title": "Strangers in town (free roam, #2279, #2286)",
+   "when": "Free roam, one weekday evening a week at most: two or three rough men in the saloon lean on people, a step at a time, as far as the till and their guns out (TownStrangers, StrangersGuns).",
    "built": true,
-   "reads": "TownStrangers (src/people/town_strangers.gd) says the strangers.* lines by id through TownHappenings._say; TownNews.line_of says news.happen.strangers_* from a man's version. Slots: {over}/{Over} how many of them (\"two men\", \"three men\"; for the jail \"one\"), {when} the night, {whom} who was leaned on.",
+   "reads": "TownStrangers (src/people/town_strangers.gd) and StrangersGuns (src/people/strangers_guns.gd) says the strangers.* lines by id through TownHappenings._say; TownNews.line_of says news.happen.strangers_* from a man's version. Slots: {over}/{Over} how many of them (\"two men\", \"three men\"; for the jail \"one\"), {when} the night, {whom} who was leaned on; for the till, a pocket and money given back {over} is the sum.",
    "setting": "Saloon B's bar room, a weekday evening.",
    "lines": [
     {
@@ -30780,6 +30780,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Loud enough to be heard.",
+     "tag": "proud",
+     "strength": 0.6,
      "words": [
       {
        "text": "Long road for short whiskey.",
@@ -30924,6 +30926,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Quieter than he'd like.",
+     "tag": "low",
+     "strength": 0.7,
      "needs": {
       "happening": "strangers",
       "to": {
@@ -30952,6 +30956,7 @@
      "when": "any",
      "condition": "",
      "delivery": "Across the bar, low.",
+     "tag": "low",
      "needs": {
       "happening": "strangers",
       "fact": {
@@ -31322,6 +31327,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Sharp.",
+     "tag": "angry",
+     "strength": 0.7,
      "needs": {
       "happening": "strangers",
       "to": {
@@ -31608,6 +31615,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Amused.",
+     "tag": "laughing",
+     "strength": 0.5,
      "words": [
       {
        "text": "You hear that, boys? The law's in.",
@@ -31656,6 +31665,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Pleased with himself.",
+     "tag": "proud",
+     "strength": 0.7,
      "words": [
       {
        "text": "That's us. Obliged for the hospitality.",
@@ -31720,6 +31731,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Cold.",
+     "tag": "angry",
+     "strength": 0.4,
      "words": [
       {
        "text": "That's how it is? Fine. We've seen your town.",
@@ -32099,6 +32112,1259 @@
       }
      ],
      "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.beat.0",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): it begins",
+     "when": "any",
+     "condition": "",
+     "delivery": "Low and hard.",
+     "tag": "low",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "You. I've had enough of your face.",
+       "status": "new"
+      },
+      {
+       "text": "You've been talking about us. I heard you.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.beat.1",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): he keeps on",
+     "when": "any",
+     "condition": "",
+     "delivery": "Low and hard.",
+     "tag": "low",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Say it again. I'd like to hear it plain.",
+       "status": "new"
+      },
+      {
+       "text": "Put your glass down. You'll want your hands.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.beat.2",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): nobody's stopped him, and it's nearly done",
+     "when": "any",
+     "condition": "",
+     "delivery": "Low and hard.",
+     "tag": "low",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Nobody's coming to help you. Look at them.",
+       "status": "new"
+      },
+      {
+       "text": "I'm going to enjoy this.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.beat.them.0",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): him it's done to, early",
+     "when": "any",
+     "condition": "",
+     "delivery": "Afraid.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "I never said a word about you.",
+       "status": "new"
+      },
+      {
+       "text": "Mister, I don't want to fight you.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.beat.them.1",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): him it's done to, late",
+     "when": "any",
+     "condition": "",
+     "delivery": "Afraid.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Please. I've done nothing to you.",
+       "status": "new"
+      },
+      {
+       "text": "Somebody. Anybody.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.beat.ask",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): to the deputy, who's near",
+     "when": "any",
+     "condition": "",
+     "delivery": "Afraid.",
+     "needs": {
+      "happening": "strangers",
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 14
+      }
+     },
+     "words": [
+      {
+       "text": "Deputy! He's going to beat me!",
+       "status": "new"
+      },
+      {
+       "text": "Deputy, for God's sake, get him off me.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.beat.done",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): it's done",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "That's manners. Anybody else want some?",
+       "status": "new"
+      },
+      {
+       "text": "He'll learn. Anybody else?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.till.0",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): it begins",
+     "when": "any",
+     "condition": "",
+     "delivery": "Low and hard.",
+     "tag": "low",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Open the drawer.",
+       "status": "new"
+      },
+      {
+       "text": "The till, friend. All of it, on the bar.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.till.1",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): he keeps on",
+     "when": "any",
+     "condition": "",
+     "delivery": "Low and hard.",
+     "tag": "low",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Slow. Both hands where I can see them.",
+       "status": "new"
+      },
+      {
+       "text": "I've asked politely. This is me asking politely.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.till.2",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): nobody's stopped him, and it's nearly done",
+     "when": "any",
+     "condition": "",
+     "delivery": "Low and hard.",
+     "tag": "low",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "It's not your money you're dying for. Think about that.",
+       "status": "new"
+      },
+      {
+       "text": "I'll count to ten. I'm not good at counting.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.till.them.0",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): him it's done to, early",
+     "when": "any",
+     "condition": "",
+     "delivery": "Afraid.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Easy. Easy with that.",
+       "status": "new"
+      },
+      {
+       "text": "You'll have it. Just point that somewhere else.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.till.them.1",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): him it's done to, late",
+     "when": "any",
+     "condition": "",
+     "delivery": "Afraid.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "That's a week's takings. That's all there is.",
+       "status": "new"
+      },
+      {
+       "text": "I'm getting it. Look, I'm getting it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.till.ask",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): to the deputy, who's near",
+     "when": "any",
+     "condition": "",
+     "delivery": "Afraid.",
+     "needs": {
+      "happening": "strangers",
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 14
+      }
+     },
+     "words": [
+      {
+       "text": "Deputy. He's got a gun on me.",
+       "status": "new"
+      },
+      {
+       "text": "Deputy! They're robbing the house!",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.till.done",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): it's done",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Pleasure doing business.",
+       "status": "new"
+      },
+      {
+       "text": "That squares the bottle, I think.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.holdup.0",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): it begins",
+     "when": "any",
+     "condition": "",
+     "delivery": "Low and hard.",
+     "tag": "low",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Turn out your pockets.",
+       "status": "new"
+      },
+      {
+       "text": "Let's see what you've got on you.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.holdup.1",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): he keeps on",
+     "when": "any",
+     "condition": "",
+     "delivery": "Low and hard.",
+     "tag": "low",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "All of it. I can hear it when you leave some.",
+       "status": "new"
+      },
+      {
+       "text": "Don't look at them. Look at me.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.holdup.2",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): nobody's stopped him, and it's nearly done",
+     "when": "any",
+     "condition": "",
+     "delivery": "Low and hard.",
+     "tag": "low",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Quicker. I'm getting tired of holding this up.",
+       "status": "new"
+      },
+      {
+       "text": "It's only money. You can make more, if you're let.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.holdup.them.0",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): him it's done to, early",
+     "when": "any",
+     "condition": "",
+     "delivery": "Afraid.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "All right. Don't shoot. All right.",
+       "status": "new"
+      },
+      {
+       "text": "I haven't got much, mister.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.holdup.them.1",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): him it's done to, late",
+     "when": "any",
+     "condition": "",
+     "delivery": "Afraid.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "That's my wages. That's all I have.",
+       "status": "new"
+      },
+      {
+       "text": "Take it. Take it and leave me be.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.holdup.ask",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): to the deputy, who's near",
+     "when": "any",
+     "condition": "",
+     "delivery": "Afraid.",
+     "needs": {
+      "happening": "strangers",
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 14
+      }
+     },
+     "words": [
+      {
+       "text": "Deputy! He's robbing me!",
+       "status": "new"
+      },
+      {
+       "text": "Deputy. He's got a gun on me. Look.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.holdup.done",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): it's done",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "There. That didn't hurt.",
+       "status": "new"
+      },
+      {
+       "text": "Obliged to you. You're a generous man.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.guns.0",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): it begins",
+     "when": "any",
+     "condition": "",
+     "delivery": "Low and hard.",
+     "tag": "low",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 18
+      }
+     },
+     "words": [
+      {
+       "text": "Nobody moves. Hands on the bar, the lot of you.",
+       "status": "new"
+      },
+      {
+       "text": "This is how it is. We're walking out, and you're all standing still.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.guns.1",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): he keeps on",
+     "when": "any",
+     "condition": "",
+     "delivery": "Low and hard.",
+     "tag": "low",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 18
+      }
+     },
+     "words": [
+      {
+       "text": "I see a hand go down, I shoot the man it's on.",
+       "status": "new"
+      },
+      {
+       "text": "Quiet. I want it quiet.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.guns.2",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): nobody's stopped him, and it's nearly done",
+     "when": "any",
+     "condition": "",
+     "delivery": "Low and hard.",
+     "tag": "low",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 18
+      }
+     },
+     "words": [
+      {
+       "text": "Anybody follows us out, he won't go far.",
+       "status": "new"
+      },
+      {
+       "text": "Remember us kindly.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.guns.them.0",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): him it's done to, early",
+     "when": "any",
+     "condition": "",
+     "delivery": "Afraid.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 18
+      }
+     },
+     "words": [
+      {
+       "text": "Nobody's moving. Nobody.",
+       "status": "new"
+      },
+      {
+       "text": "God Almighty.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.guns.them.1",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): him it's done to, late",
+     "when": "any",
+     "condition": "",
+     "delivery": "Afraid.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 18
+      }
+     },
+     "words": [
+      {
+       "text": "Just go. Nobody's stopping you.",
+       "status": "new"
+      },
+      {
+       "text": "Take what you want and go.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.guns.ask",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): to the deputy, who's near",
+     "when": "any",
+     "condition": "",
+     "delivery": "Afraid.",
+     "needs": {
+      "happening": "strangers",
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 14
+      }
+     },
+     "words": [
+      {
+       "text": "Deputy, do something!",
+       "status": "new"
+      },
+      {
+       "text": "Deputy! They'll kill somebody!",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.guns.done",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): it's done",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 18
+      }
+     },
+     "words": [
+      {
+       "text": "Good night, all.",
+       "status": "new"
+      },
+      {
+       "text": "That's us. Finish your drinks.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.gun.nothing",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): a gun on him, and he hadn't a cent",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "That's it? That's all there is?",
+       "status": "new"
+      },
+      {
+       "text": "Not a cent. What sort of a town is this?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.guns.shot",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): he's just put a ball into the wall over their heads",
+     "when": "any",
+     "condition": "",
+     "delivery": "Shouted.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 18
+      }
+     },
+     "words": [
+      {
+       "text": "The next one's lower!",
+       "status": "new"
+      },
+      {
+       "text": "That's one. I've five more.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.guns.goes",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): going for one of them with his fists, their guns out",
+     "when": "any",
+     "condition": "",
+     "delivery": "Shouted.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 18
+      }
+     },
+     "words": [
+      {
+       "text": "The hell with this!",
+       "status": "new"
+      },
+      {
+       "text": "You'll not do that in here!",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.guns.wont",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): the deputy's told him to stop, and his gun's in his hand",
+     "when": "any",
+     "condition": "",
+     "delivery": "Low and hard.",
+     "tag": "low",
+     "words": [
+      {
+       "text": "Stay where you are, deputy. I'm busy.",
+       "status": "new"
+      },
+      {
+       "text": "You can see what I'm holding, deputy?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.guns.turns",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): the deputy's told him to stop, and he turns the gun on him",
+     "when": "any",
+     "condition": "",
+     "delivery": "Shouted.",
+     "words": [
+      {
+       "text": "You should've stayed out of it, deputy!",
+       "status": "new"
+      },
+      {
+       "text": "All right, deputy. You, then!",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.pays",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): sent on their way, he pays for the bottle",
+     "when": "any",
+     "condition": "",
+     "delivery": "Put out.",
+     "words": [
+      {
+       "text": "There. For the bottle. Now we're square.",
+       "status": "new"
+      },
+      {
+       "text": "Here's your bottle money. God, the fuss.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_beat",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): a stranger beat a man",
+     "when": "happen strangers_beat",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} beat {whom} in the saloon {when}. For nothing.",
+       "status": "new"
+      },
+      {
+       "text": "{Who} laid into {whom} {when}. He'd not said a word to them.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_beat.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): as news.happen.strangers_beat, the man it was forgotten",
+     "when": "happen strangers_beat",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Somebody beat {whom} in the saloon {when}. For nothing.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_gun_on",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): a stranger held a gun on a man, and it came to nothing",
+     "when": "happen strangers_gun_on",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} had a gun on {whom} {when}.",
+       "status": "new"
+      },
+      {
+       "text": "{Who} pulled a gun on {whom} {when}, in front of everybody.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_gun_on.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): as news.happen.strangers_gun_on, the man it was forgotten",
+     "when": "happen strangers_gun_on",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Somebody had a gun on {whom} {when}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_till",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): the till taken at gunpoint; {over} the sum",
+     "when": "happen strangers_till",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} held a gun on {whom} {when} and had {over} out of the till.",
+       "status": "new"
+      },
+      {
+       "text": "The saloon was robbed {when}. {Over}, and a gun on {whom} for it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_till.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): as news.happen.strangers_till, the man it was forgotten",
+     "when": "happen strangers_till",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "The saloon was robbed {when}. {Over}, and a gun on {whom} for it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_purse",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): a man's pocket taken at gunpoint; {over} the sum",
+     "when": "happen strangers_purse",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} robbed {whom} {when}, with a gun. {Over}, and that was all he had.",
+       "status": "new"
+      },
+      {
+       "text": "{Who} had {over} off {whom} {when}, at the point of a gun.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_purse.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): as news.happen.strangers_purse, the man it was forgotten",
+     "when": "happen strangers_purse",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Somebody robbed {whom} {when}, with a gun. {Over}, all he had.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_guns",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): their guns out on the room",
+     "when": "happen strangers_guns",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Over} had their guns on the whole saloon {when}.",
+       "status": "new"
+      },
+      {
+       "text": "{Over} pulled their guns in the saloon {when}, on everybody in it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_guns.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): as news.happen.strangers_guns, the man it was forgotten",
+     "when": "happen strangers_guns",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Over} had their guns on the whole saloon {when}.",
+       "status": "new"
+      },
+      {
+       "text": "{Over} pulled their guns in the saloon {when}, on everybody in it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_fight",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): it came to shooting with them",
+     "when": "happen strangers_fight",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "There was shooting at the saloon {when}. {Over} that rode in, and trouble with them.",
+       "status": "new"
+      },
+      {
+       "text": "It came to shooting at the saloon {when}, with {over} that rode in.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_fight.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): as news.happen.strangers_fight, the man it was forgotten",
+     "when": "happen strangers_fight",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "There was shooting at the saloon {when}. {Over} that rode in, and trouble with them.",
+       "status": "new"
+      },
+      {
+       "text": "It came to shooting at the saloon {when}, with {over} that rode in.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_fight.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): as news.happen.strangers_fight, to the deputy whose doing it was",
+     "when": "happen strangers_fight",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "It came to shooting {when}, you and those {over}. I'm glad you're on your feet.",
+       "status": "new"
+      },
+      {
+       "text": "I heard the shooting {when}. You and those {over} at the saloon.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_back",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): what they took given back; {over} the sum",
+     "when": "happen strangers_back",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Whom} got his money back off those strangers. {Over}.",
+       "status": "new"
+      },
+      {
+       "text": "They took {over} off {whom}, and he's got it back.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_back.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): as news.happen.strangers_back, the man it was forgotten",
+     "when": "happen strangers_back",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Whom} got his money back off those strangers. {Over}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_back.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): as news.happen.strangers_back, to the deputy whose doing it was",
+     "when": "happen strangers_back",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You got {whom} his money back. {Over}. He'll not forget that.",
+       "status": "new"
+      },
+      {
+       "text": "I hear {whom} has his {over} back, and it was you got it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
      "takes": []
     }
    ]
@@ -35801,6 +37067,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Quiet, and not pleased.",
+     "tag": "low",
+     "strength": 0.7,
      "needs": {
       "player": {
        "alive": true,
@@ -35853,6 +37121,8 @@
      "when": "any",
      "condition": "",
      "delivery": "Dry.",
+     "tag": "sly",
+     "strength": 0.6,
      "needs": {
       "player": {
        "alive": true,
@@ -35896,6 +37166,162 @@
       }
      ],
      "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "deputy.heard.strangers_till",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): his morning word: the till was robbed",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "They had {over} out of the saloon's till, with a gun in {whom}'s face. We swore a man in so that wouldn't happen.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "deputy.heard.strangers_purse",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): his morning word: a man was robbed",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "{Whom} was robbed of {over} at the point of a gun, I'm told, in a room full of people.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "deputy.heard.strangers_guns",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): his morning word: the guns were out",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "{Over} had their guns on the whole saloon, I hear. One finger too tight, and I'd have been digging lead till morning.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "deputy.heard.strangers_beat",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): his morning word: a man was beaten",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "I hear one of those men in the saloon beat {whom}, with everybody looking on.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "deputy.heard.strangers_fight",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): his morning word: it came to shooting with the deputy in it",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "I heard the shooting. You and those {over}. I'd sooner they'd gone quietly, but I'd sooner it was you left standing.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "deputy.heard.strangers_back",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2286; TownStrangers, StrangersGuns): his morning word: the money was got back",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "{Whom} has {over} back that they took off him, and I hear it was your doing. Well done.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2286)",
      "takes": []
     },
     {

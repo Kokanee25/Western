@@ -414,6 +414,8 @@ const STEADY_ON := {&"shot": &"shot", &"shot_seen": &"shot", &"at_me": &"shot", 
 
 
 func _decide() -> void:
+	if not is_instance_valid(who):
+		who = null  # (ridden off, or taken up, since he last looked)
 	var nerve := _nerve()
 	var nosy := _nosy()
 	var duty := _duty()

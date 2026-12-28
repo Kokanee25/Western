@@ -147,6 +147,21 @@ func to_harlan(pid: StringName, n: int, why := "moved") -> void:
 	log.append([why, String(pid), "harlan", n])
 
 
+## A man from outside the town (TownStrangers) comes with `n` cents on him, and leaves it with what he has then.
+func comes_with(pid: StringName, n: int) -> void:
+	cents[pid] = maxi(n, 0)
+	log.append(["came_with", String(pid), "", maxi(n, 0)])
+
+
+func leaves(pid: StringName, why: String) -> int:
+	if not cents.has(pid):
+		return 0
+	var n := int(cents[pid])
+	cents.erase(pid)
+	log.append([why, String(pid), "", n])
+	return n
+
+
 ## `n` cents into the county's book, `whom` they were had from.
 func county_in(n: int, whom: String) -> void:
 	county += n

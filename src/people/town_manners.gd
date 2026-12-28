@@ -447,6 +447,8 @@ func _blow(p: Player, man: HumanBody, at: Vector3) -> void:
 	var f := _fight(String(man.person_id), HARLAN, "fist")
 	f["struck"] = _ran()
 	f["n"] = int(f.n) + 1
+	if TownStrangers.is_one(man.person_id) and folk.happen != null and folk.happen.strangers._leaned(man.person_id):
+		f["first"] = String(man.person_id)  # (he'd been at the house's people: the house doesn't mind who stops him, #2286)
 	if String(f.first) != HARLAN:
 		return  # (he struck first: hitting back isn't the house's quarrel with you)
 	broke("fists", p, at)
@@ -528,6 +530,8 @@ func _gun_has_cause(harlan: Player) -> bool:
 		return true
 	if folk.happen == null:
 		return false
+	if folk.happen.strangers.rough.hot():
+		return true
 	return folk.happen.running.any(func(h: Dictionary) -> bool:
 		return not (h.kind == "strangers" and h.phase == "drink") and h.get("at") is Vector3 and (h.at as Vector3).distance_to(harlan.global_position) <= _n("gun_cause_m", 10.0))
 
