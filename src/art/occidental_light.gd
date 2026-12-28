@@ -5,6 +5,10 @@ const CENTRE := Vector2(12.0, -7.5)
 const FILTER := "rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality"
 const CONTACT := {"ssao_radius": 0.48, "ssao_intensity": 2.6,
 	"ssil_radius": 3.6, "ssil_intensity": 1.6}
+const FRONT := {"ssao_radius": 0.92, "ssao_intensity": 4.25, "ssao_power": 1.8,
+	"ssao_light_affect": 0.48, "ssil_radius": 2.8, "ssil_intensity": 0.95}
+var frontage := "--occidental-frontage" in OS.get_cmdline_user_args()
+var _bias := Vector2.ZERO
 var _env: Environment
 var _sun: DirectionalLight3D
 var _original := {}
@@ -26,15 +30,27 @@ func apply(env: Environment, sun: DirectionalLight3D, weight: float) -> void:
 		restore()
 	if weight <= 0.0:
 		return
+	var settings := FRONT if frontage else CONTACT
 	if not _env:
 		_env = env
+		_bias = Vector2(sun.shadow_bias, sun.shadow_normal_bias)
 		_sun = sun
 		_rays = Vector2(sun.light_angular_distance, sun.shadow_blur)
-		for key in CONTACT:
+		for key in settings:
 			_original[key] = env.get(key)
 		RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM)
-	for key in CONTACT:
-		env.set(key, lerpf(_original[key], CONTACT[key], weight))
+	for key in settings:
+		env.set(key, lerpf(_original[key], settings[key], weight))
+	if frontage:
+		# RealSky sets direct and ambient energy anew before each call.
+		# Let the sky fill under the overhang fall away from the sunlit street.
+		sun.light_angular_distance = lerpf(_rays.x, 0.65, weight)
+		sun.shadow_blur = lerpf(_rays.y, 1.15, weight)
+		sun.shadow_bias = lerpf(_bias.x, 0.022, weight)
+		sun.shadow_normal_bias = lerpf(_bias.y, 0.48, weight)
+		sun.light_energy *= 1.0 + 0.29 * weight
+		env.ambient_light_energy *= 1.0 - 0.36 * weight
+		return
 	sun.light_angular_distance = lerpf(_rays.x, 0.85, weight)
 	sun.shadow_blur = lerpf(_rays.y, 1.4, weight)
 	sun.light_color *= Color.WHITE.lerp(Color(1.0, 0.95, 0.89), weight)
@@ -52,6 +68,9 @@ func restore(restore_environment := true) -> void:
 	if is_instance_valid(_sun):
 		_sun.light_angular_distance = _rays.x
 		_sun.shadow_blur = _rays.y
+		if frontage:
+			_sun.shadow_bias = _bias.x
+			_sun.shadow_normal_bias = _bias.y
 	RenderingServer.directional_soft_shadow_filter_set_quality(
 			int(ProjectSettings.get_setting(FILTER, 0)) as RenderingServer.ShadowQuality)
 	_env = null

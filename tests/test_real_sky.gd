@@ -346,6 +346,23 @@ func test_far_land_is_coloured_below_the_snow() -> void:
 	fl.free()
 
 
+func test_frontage_sun_keeps_direction_and_restores_shadow_bias() -> void:
+	var light := preload("res://src/art/occidental_light.gd").new()
+	light.frontage = true
+	var sun := DirectionalLight3D.new()
+	var env := Environment.new()
+	sun.rotation = Vector3(-0.6, 0.9, 0.0)
+	var angle := sun.rotation
+	var before := [sun.shadow_bias, sun.shadow_normal_bias, env.ssao_power, env.ssao_light_affect]
+	light.apply(env, sun, 1.0)
+	check_eq(sun.rotation, angle, "sun direction unchanged")
+	check(sun.light_energy > 1.0 and env.ambient_light_energy < 1.0, "separate sun and shade")
+	light.restore()
+	check_eq([sun.shadow_bias, sun.shadow_normal_bias, env.ssao_power, env.ssao_light_affect],
+			before, "shadow and contact settings restored")
+	sun.free()
+
+
 func test_occidental_light_fades_outside_and_after_daylight() -> void:
 	var study := preload("res://src/art/occidental_light.gd")
 	var here := Vector3(8.9, 1.7, -6.0)

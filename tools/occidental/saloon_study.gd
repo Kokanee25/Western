@@ -87,6 +87,7 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 	var street := "--street" in OS.get_cmdline_user_args()
 	var road := "--road" in OS.get_cmdline_user_args()
 	var landscape := "--landscape" in OS.get_cmdline_user_args()
+	var frontage := "--frontage" in OS.get_cmdline_user_args()
 	var motion := grove and "--wind-loop" in OS.get_cmdline_user_args()
 	var plants
 	for trial in [false, true]:
@@ -116,12 +117,32 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 				if s.d.name == "pebbles":
 					var bounds := preload("res://src/art/occidental_verge.gd").ROAD
 					scatter.add_road_gravel(gravel, s, Vector3.ZERO, bounds, PackedVector3Array())
-		if landscape and trial:
+		if landscape and trial != frontage:
 			horizon.ring_instance.mesh = horizon.ring_mesh(scatter.terrain, true)
 			horizon.ring_instance.set_instance_shader_parameter(&"occidental_landscape", true)
 			scatter.art.material.set_shader_parameter(&"occidental_landscape", true)
 			scatter.occidental_landscape = true
 			_grow_east(scatter)
+		if frontage and trial:
+			# Switch the same local materials and lighting used by play.
+			# RealSky normally supplies these input values on each tick.
+			light.restore()
+			light.frontage = true
+			sun.light_color = Color("fff0d6")
+			env.ambient_light_energy = 0.52
+			env.fog_density = 0.0
+			env.fog_light_color = Color("dde1dc")
+			light.apply(env, sun, 1.0)
+			var saloon := vp.get_node("Building_saloon")
+			vp.get_node("OccidentalGrove").free()
+			plants.frontage = true
+			plants.plant(vp, saloon)
+			plants.freeze(0.5)
+			var interior := saloon.get_node_or_null("Furnishings") as Node3D
+			if interior:
+				interior.visible = true
+			for child in saloon.find_children("*", "ReflectionProbe", true, false):
+				child.visible = true
 		if motion:
 			var result := await _loop(vp, cam, plants, out, street)
 			light.restore()
@@ -139,6 +160,12 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 			var eye := Vector3(141.0, scatter.terrain.height(141, -2.8) + 1.68, -2.8)
 			var east := ["east", eye, eye + Vector3(20, -1.5, 2.0), 52.0]
 			views = [east, views[2], views[0], views[3]]
+		if frontage:
+			views = [
+				["front", Vector3(3.8, 1.73, 0.8), Vector3(10.6, 2.35, -10.4), 43.0],
+				["entry", Vector3(5.85, 1.78, -3.05), Vector3(10.25, 1.78, -9.8), 55.0],
+				["side", Vector3(1.16, 1.82, -8.1), Vector3(7.6, 2.45, -15.6), 51.0],
+			]
 		for view in views:
 			for ground: MeshInstance3D in extension:
 				ground.visible = view[0] == "east"

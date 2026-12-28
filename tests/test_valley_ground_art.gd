@@ -282,6 +282,56 @@ func test_occidental_landscape_repeats_and_keeps_the_east_road_clear() -> void:
 	print("  East Road cell counts ", s.placed)
 
 
+func test_frontage_letters_follow_the_glass_and_leave_other_lots_alone() -> void:
+	var frontage := preload("res://src/art/occidental_frontage.gd")
+	var shared := SashWindow.pane_material()
+	var local := {}
+	var words := []
+	for column in [1, 0]:
+		var pane := MeshInstance3D.new()
+		world.add_child(pane)
+		pane.material_override = shared
+		frontage._glaze(pane, "side/window_353_170/lower/pane%d_0" % column, local)
+		check(pane.material_override != shared, "saloon has its own glass")
+		var letters := pane.get_node("Lettering") as Label3D
+		words.append(letters.text)
+		check(letters.is_visible_in_tree(), "visible on the pane")
+		pane.hide()
+		check(not letters.is_visible_in_tree(), "gone with the pane")
+	check_eq(words, ["ROOMS", "TO LET"], "read from the side walk")
+	check_eq(local.size(), 1, "same size shares a local copy")
+	check(shared.get_shader_parameter(&"frontage") != true, "other buildings untouched")
+
+
+func test_frontage_keeps_the_original_trunk_collision_and_independent_leaf_meshes() -> void:
+	var test_grove := preload("res://src/art/occidental_grove.gd").new()
+	test_grove.frontage = false
+	var before := test_grove.plant(world, null)
+	test_grove.frontage = true
+	var after := test_grove.plant(world, null)
+	for name in ["Cottonwood0", "Cottonwood1"]:
+		var original := before.get_node(name) as StaticBody3D
+		var tree := after.get_node(name) as StaticBody3D
+		check_eq(tree.position, original.position, "trunk placement")
+		var shape := (tree.get_child(0) as CollisionShape3D).shape as CylinderShape3D
+		var old := (original.get_child(0) as CollisionShape3D).shape as CylinderShape3D
+		check_eq(Vector2(shape.radius, shape.height), Vector2(old.radius, old.height), "trunk collider")
+		var bark := tree.get_node("Bark") as MeshInstance3D
+		var arrays := bark.mesh.surface_get_arrays(0)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var reversed := 0
+		for i in range(0, vertices.size(), 3):
+			var a := vertices[i + 1] - vertices[i]
+			var b := vertices[i + 2] - vertices[i]
+			if b.cross(a).dot(normals[i] + normals[i + 1] + normals[i + 2]) < 0.0:
+				reversed += 1
+		check_eq(reversed, 0, "trunk and limbs both face out")
+		var canopy := tree.get_node("Leaves") as MeshInstance3D
+		check(canopy.mesh != original.get_node("Leaves").mesh, "separate leaves")
+		check(canopy.get_aabb().position.y > 3.0, "leaves above riders")
+
+
 func test_occidental_grove_keeps_the_steps_open_and_repeats_the_wind() -> void:
 	var study := preload("res://src/art/occidental_grove.gd").new()
 	var grove := study.plant(world, null)

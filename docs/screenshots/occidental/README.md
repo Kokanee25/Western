@@ -1,8 +1,46 @@
 # Salt Creek · The New Occidental
 
-[Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
+[Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
 
 Godot 4.7.2 captured these views under fixed sunlight with software Vulkan. Each pair uses the same camera. Select a picture to see it at full size. Rounds 5 through 7 include the saloon, hotel and jail. Earlier studies isolate the saloon or its boardwalk.
+
+## Storefront study
+
+[Backyard reference](https://github.com/RezAIT00/backyard/blob/main/docs/pictures/store_front.jpg) · [Run this study in Godot](../../../tools/occidental/README.md#storefront-realism-study)
+
+### Across the street
+
+**New study**
+
+![The Occidental in daylight with the bar visible through the lower panes](frontage-front.jpg)
+
+**Round 7 settings**
+
+![The same saloon with pale glass and the furnishings hidden](frontage-front-before.jpg)
+
+The camera and sun direction match in each pair. The new views use weathered paint, clearer glass, gold lettering and finer cottonwood leaves. The capture also shows the saloon furnishings and enables local reflection probes hidden in the earlier study. The playable valley already furnished the saloon.
+
+### At the steps
+
+**New study**
+
+![Entry with the tables in shade behind the doors](frontage-entry.jpg)
+
+**Round 7 settings**
+
+![Entry with the room empty](frontage-entry-before.jpg)
+
+### On the side walk
+
+**New study**
+
+![Side windows with gold lettering behind a cottonwood](frontage-side.jpg)
+
+**Round 7 settings**
+
+![Side windows behind the previous trunk and branches](frontage-side-before.jpg)
+
+These fixed views use reduced texture imports and omit people and most neighbouring lots. The straight edges on the stairs, the horses’ angular silhouettes and the empty stretch beyond the boardwalk are still visible at walking height.
 
 ## Round 7 · Open country
 

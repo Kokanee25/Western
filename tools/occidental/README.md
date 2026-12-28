@@ -19,6 +19,7 @@ python3 tools/occidental/lab.py play grove
 python3 tools/occidental/lab.py play street
 python3 tools/occidental/lab.py play road
 python3 tools/occidental/lab.py play landscape
+python3 tools/occidental/lab.py play frontage
 python3 tools/occidental/lab.py play daylight
 python3 tools/occidental/lab.py play both
 ```
@@ -112,6 +113,20 @@ Start with **East Road** in the slider, about 140 metres east of the crossroads.
 Compare `play road` with `play landscape`. The extra switch is `--occidental-landscape`. The lab uses the valley's existing sagebrush stand-in, dry grasses and rocks. They load in the regular scatter cells along the eastern approach. Placement checks the road, lots, rail bed, pads, fords and distance to water. The ridge mesh changes beyond the playable area toward the north and east. The experimental mesh has 1,440 segments and 220 rings, up from 720 and 110. The western gap stays open for sunset. Playable ground heights and collision shapes stay the same.
 
 The fixed study leaves out most of town and distant vegetation. In the full valley, ride out past the hotel and follow the East Road to check how the grass and shrubs fade with distance. Measure frame time on the target GPU.
+
+## Storefront realism study
+
+```sh
+python3 tools/occidental/lab.py ground frontage
+python3 tools/occidental/lab.py play frontage
+python3 tools/occidental/lab.py compare frontage
+```
+
+The visual reference is [Backyard's shop from the pavement](https://github.com/RezAIT00/backyard/blob/main/docs/pictures/store_front.jpg). Compare shadow under the canopy, the depth behind glass, the texture of the wood and the irregularity of branches. Salt Creek keeps its own 1882 saloon and assets.
+
+In the fixed study the camera positions and sun direction stay fixed. The control uses the Round 7 setup. The trial shows the saloon's existing furnishings and enables any local reflection probes that the study had hidden. This makes the comparison sensitive to staging as well as rendering. The full game already has the furnishings. In play, compare `play landscape` with `play frontage` to isolate the effect of `--occidental-frontage`.
+
+The flag changes the balance of daylight and shade near the steps, alters the saloon's paint and pane materials, adds lettering to individual glass members and changes branch and leaf geometry on the two cottonwoods. The saloon glass uses local copies of the pane materials. The trees use the previous collision cylinders. Check canopy movement, glass at grazing angles, performance and lighting transitions on the target GPU.
 
 ## Compare in the valley
 

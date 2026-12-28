@@ -12,6 +12,7 @@ uniform vec3 tint : source_color = vec3(0.55, 0.65, 0.60);
 uniform float clear_alpha = 0.22;
 uniform vec3 dust : source_color = vec3(0.60, 0.55, 0.46);
 // How much dust: the film over all, in the corners and edges, along the bottom.
+uniform bool frontage = false;
 uniform float film = 0.10;
 uniform float edges = 0.45;
 uniform float bottom = 0.35;
@@ -54,4 +55,12 @@ void fragment() {
 	ROUGHNESS = mix(0.12, 0.85, clamp(d * 1.4, 0.0, 1.0));
 	SPECULAR = mix(0.8, 0.3, clamp(d * 1.4, 0.0, 1.0));
 	METALLIC = 0.0;
+	if (frontage) {
+		// Slight waviness of cylinder glass, strongest at grazing angles.
+		vec2 ripple = vec2(noise(p * vec2(13.0, 2.0)), noise(p * 5.0 + 3.2)) - 0.5;
+		NORMAL = normalize(NORMAL + vec3(ripple * 0.038, 0.0));
+		float glance = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
+		ALPHA = mix(ALPHA, 0.88, glance);
+		ROUGHNESS = mix(0.055, 0.64, d);
+	}
 }
