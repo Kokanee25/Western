@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-28T17:24:22+00:00",
+ "month_spend_before": 32.63335533690861,
+ "month_cap": 44.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "616",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/52343792869",
+ "branch": "claude/art-light-films",
+ "request": "requests/render/film-funeral-2.txt",
+ "sha": "e56173bdf4f013e5d175f7ca97ec5916e406b101",
+ "published": "2026-12-28T17:24:27+00:00"
+}
