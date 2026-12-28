@@ -1,0 +1,8 @@
+{
+ "shadows": {"sky.sky.twilight_fill_from": 0.035},
+ "eye": {"sky.sky.twilight_fill_from": 0.035, "sky.sky.twilight_eye_from": 0.2},
+ "eye_dust": {"sky.sky.twilight_fill_from": 0.035, "sky.sky.twilight_eye_from": 0.2, "sky.light.dust_low_sun": 0.0012, "sky.light.dust_dawn": 0.4, "sky.light.dust_sun_scatter": 0.4, "sky.sky.stars_few": 2.0},
+ "mid_dust": {"sky.sky.twilight_fill_from": 0.07, "sky.sky.twilight_eye_from": 0.2, "sky.light.dust_low_sun": 0.0012, "sky.light.dust_dawn": 0.4, "sky.light.dust_sun_scatter": 0.4, "sky.sky.stars_few": 2.0},
+ "wide_dust": {"sky.sky.twilight_fill_from": 0.035, "sky.sky.twilight_eye_from": 0.26, "sky.light.dust_low_sun": 0.0012, "sky.light.dust_dawn": 0.4, "sky.light.dust_sun_scatter": 0.4, "sky.sky.stars_few": 2.0},
+ "eye_thick": {"sky.sky.twilight_fill_from": 0.035, "sky.sky.twilight_eye_from": 0.2, "sky.light.dust_low_sun": 0.003, "sky.light.dust_dawn": 0.4, "sky.light.dust_sun_scatter": 0.8, "sky.sky.stars_few": 2.0}
+}

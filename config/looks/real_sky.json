@@ -4,10 +4,11 @@
  "sky": {"turbidity": 1.6, "mie_g": 0.8, "altitude": 2070.0, "multi": 0.35, "gain": 14.0,
   "night_glow": [0.0012, 0.0016, 0.0034], "sun_radius": 0.0075, "sun_bright": 60.0,
   "moon_radius": 0.009, "moon_bright": 2.5, "moon_day": 0.06, "moon_sky": 0.0045, "stars": 1.6, "milky_way": 1.0,
-  "twilight_stretch": 0.3, "twilight_eye": 2.0, "twilight_eye_dusk": 3.0, "twilight_eye_from": 0.12, "twilight_blue": 0.7, "twilight_fill": 12.0, "stars_first": -0.105, "stars_all": -0.225},
+  "twilight_stretch": 0.3, "twilight_eye": 2.0, "twilight_eye_dusk": 3.0, "twilight_eye_from": 0.12, "twilight_blue": 0.7, "twilight_fill": 12.0, "twilight_fill_from": 0.14, "stars_first": -0.105, "stars_all": -0.225, "stars_few": 1.0},
  "light": {"sun_energy": 1.6, "moon_energy": 0.8, "ambient_sky": 1.0, "ambient_energy": 1.0,
   "ambient_low_sun": 0.6,
-  "fog": 0.5, "fog_far": 0.006, "aerial_perspective": 1.0, "overcast_sun": 0.2, "overcast_bright": 2.2},
+  "fog": 0.5, "fog_far": 0.006, "aerial_perspective": 1.0,
+  "dust_low_sun": 0.0, "dust_dawn": 1.0, "dust_sun_scatter": 0.0, "overcast_sun": 0.2, "overcast_bright": 2.2},
  "clouds": {"coverage": 0.3, "height": 2600.0, "wind": [6.0, -2.5], "time_scale": 6.0, "thickness": 2.5, "scale": 14000.0, "detail_scale": 3500.0},
  "moon": {"full_day": 1.0}
 }
