@@ -172,12 +172,16 @@ jobs:
         run: |
           mkdir -p build/visual
           set +e
-          python3 tools/golden_check.py --from=build/render_a --diffs=build/visual/diffs > build/visual/golden.txt 2>&1
+          # --whole (#2163): a view that was never rendered fails, and so does one staged late or off the fixed step.
+          python3 tools/golden_check.py --from=build/render_a --whole --diffs=build/visual/diffs > build/visual/golden.txt 2>&1
           golden=$?
           python3 tools/visual_checks.py --from=build/render_a --twin=build/render_b --probe=build/probe > build/visual/checks.txt 2>&1
           checks=$?
           set -e
           cat build/visual/golden.txt build/visual/checks.txt
+          # Each view's numbers as an annotation on the run (#2163): a session can read those through the
+          # API, where the logs and the artifacts are on a host it cannot reach.
+          echo "::notice title=Golden images::$(head -60 build/visual/golden.txt | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
           {
             echo "### Golden images (exit $golden)"
             echo '```'
