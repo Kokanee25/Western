@@ -91,6 +91,13 @@ cells 1.5 to 3.7 apart, the building and the road 0.02 to 0.3; the two pictures'
 The other lots' times and the nineteen approvals are in the PR; this container against CI is read from the
 first run of `visual.yml` on the new goldens.
 
+**All nineteen** (2026-12-28, this container, one lot after another): 2 h 2 min, no view late, the largest lot's
+peak 12.7 GB. The first set, drawn before the world stood still for the mean, was looked over pair by pair
+against the old goldens: seventeen sound, the two close views' man doubled (above); the second set differs from
+the first by under 0.3 outside the night rooms' lamps (0.5 to 0.9) and the two close views, whose man now has
+the detail of a single frame (237 and 209 against 148 and 154; the old goldens' 226 and 218). All nineteen
+approved from the second set, a view at a time.
+
 **Seen on the way:** a window's shafts come and go with their dust's clumps, which drift by the shaders' clock
 (`sun_shaft.gdshader`): the showroom's golden of 12-26 caught them thick and the new one, 35 s into its run,
 thin. Both are the game; the gate now always sees the same moment.
