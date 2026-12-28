@@ -1,0 +1,3 @@
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/doctor.json --rooms=front_office --hours=18.5,19.3,19.6,19.9 --variants=tools/lighting_bakeoff/variants/dusk_windows.json --out=$OUT/doctor --size=960x540 --warm=20
+@post 2163
+@post 2163

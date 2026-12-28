@@ -804,7 +804,7 @@ static func hole_line(space: PhysicsDirectSpaceState3D, at: Vector3, l: Vector3,
 			return {"rays": used}
 		var colour := Color.WHITE
 		if not hit.is_empty() and hit.collider is Node:
-			colour = RoomLight.drawn_albedo(hit.collider, hit.normal)
+			colour = RoomLight.hit_albedo(Structure.look(hit))  # (a resting board is a row: #2262)
 		return {"rays": used, "from": o, "run": run, "to": o + l * run, "normal": hit.get("normal", -l),
 				"colour": colour, "lands": not hit.is_empty()}
 	if tn.hole_wall_reach <= 0.0 or not mouth.is_finite():
@@ -824,7 +824,7 @@ static func hole_line(space: PhysicsDirectSpaceState3D, at: Vector3, l: Vector3,
 		return {"rays": used}
 	var tint := Color.WHITE
 	if not on.is_empty() and on.collider is Node:
-		tint = RoomLight.drawn_albedo(on.collider, on.normal)
+		tint = RoomLight.hit_albedo(Structure.look(on))
 	return {"rays": used, "from": mouth, "run": far, "to": mouth + l * far, "normal": on.get("normal", -l),
 			"colour": tint, "lands": not on.is_empty()}
 
