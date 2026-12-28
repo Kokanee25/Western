@@ -431,11 +431,34 @@ func test_a_balls_hole_the_sun_gets_through_has_a_pencil_of_dust_and_a_spot() ->
 			check(d.global_position.distance_to(line.to) < 0.01, "where the sun lands")
 			check(d.emission_energy > 0.0, "lit by the sun (%.2f)" % d.emission_energy)
 			check(d.size.x > maxf(2.0 * r, SunShafts.tune().hole_spot_size) * 2.0, "the sun's own image: wider the further it's thrown (%.3f m)" % d.size.x)
-		# The shots' own dust: a stirred room's pencils are brighter.
+		# (#2163) The pencil is dusty air: finer clumps that drift, and motes crossing it, by the air's own clock.
+		var tna := SunShafts.tune()
+		check(tna.hole_fine > 0.0 and tna.hole_motes_per_m > 0.0, "the game has a pencil's clumps and motes on")
+		check_eq(float(h.hole_material.get_shader_parameter(&"fine")), tna.hole_fine, "the finer clumps sent to the shader")
+		check(is_instance_valid(h.hole_motes) and h.hole_motes.visible, "its motes drawn")
+		if is_instance_valid(h.hole_motes):
+			check_eq(h.hole_motes.multimesh.instance_count, int(float(line.run) * tna.hole_motes_per_m), "so many a metre of it")
+			check(h.hole_motes.custom_aabb.has_point(line.from) and h.hole_motes.custom_aabb.has_point(line.to), "kept in view from its mouth to its landing")
+			check(float(h.hole_mote_material.get_shader_parameter(&"gain")) > 0.0, "lit by the pencil in the room's dust")
+			check((h.hole_mote_material.get_shader_parameter(&"sun_dir") as Vector3).is_equal_approx(h.hole_sun), "along the pencil's own line")
+			# (the dust's first critic: "specks too big near", and far off they "cut the thin beams into dashes")
+			check_eq(float(h.hole_mote_material.get_shader_parameter(&"max_px")), tna.hole_mote_most_px, "a mote never drawn bigger than its cap")
+			check_eq(float(h.hole_mote_material.get_shader_parameter(&"far")), tna.hole_mote_far, "and gone by its distance")
+			check(tna.hole_mote_most_px >= tna.mote_min_px and tna.hole_mote_far > 1.0, "the cap over the least a mote is drawn, the distance past arm's length")
+		var t0: float = h.hole_material.get_shader_parameter(&"air_clock")
+		await process_frames(10)
+		var t1: float = h.hole_material.get_shader_parameter(&"air_clock")
+		check(t1 > t0, "the air moves (%.3f s in ten frames)" % (t1 - t0))
+		if is_instance_valid(h.hole_motes):
+			check_eq(float(h.hole_mote_material.get_shader_parameter(&"air_clock")), t1, "the motes on the same clock as the clumps")
+		# The shots' own dust: a stirred room's pencils are brighter, and its air quicker.
 		var calm: float = h.hole_material.get_shader_parameter(&"gain")
 		Events.shot_fired.emit(b.to_global(Vector3(b.width * 0.5, 1.5, b.depth * 0.5)), Vector3.FORWARD, null)
 		await process_frames(2)
 		check(float(h.hole_material.get_shader_parameter(&"gain")) > calm, "brighter in the dust a shot raised")
+		var t2: float = h.hole_material.get_shader_parameter(&"air_clock")
+		await process_frames(10)
+		check(float(h.hole_material.get_shader_parameter(&"air_clock")) - t2 > (t1 - t0) * 1.5, "and the stirred air moves faster")
 	# A ball out through the far wall, the wall the sun is off: its hole has no sun behind it.
 	var out_at := b.to_global(Vector3(b.width, 1.2, b.depth * 0.5))
 	bal.fire(out_at - Vector3.RIGHT * 1.0, Vector3.RIGHT, gun.muzzle_velocity, gun.bullet_mass, gun.bullet_diameter)
@@ -575,6 +598,32 @@ func test_the_holes_landings_merge_into_a_few_lights() -> void:
 		check((all[1].normal as Vector3).is_equal_approx(Vector3.LEFT), "then the wall's")
 	check_eq(SunShafts.hole_clusters(lines, 1.6, 2).size(), 2, "no more than the dial's count: the most holes kept")
 	check_eq(SunShafts.hole_clusters([], 1.6, 3).size(), 0, "no holes, no lights")
+
+
+func test_a_pencils_motes_are_its_own() -> void:
+	# (#2163, `hole_motes_per_m`) Each pencil has its motes by its length; a building's are capped, every pencil
+	# thinned alike; and a hole's motes stay as they are when another ball comes through.
+	var l := Vector3(1.0, -1.0, 0.0).normalized()
+	var one := {"from": Vector3(1.0, 2.0, 3.0), "to": Vector3(1.0, 2.0, 3.0) + l * 2.0, "run": 2.0, "radius": 0.01}
+	var two := {"from": Vector3(1.0, 1.5, 4.0), "to": Vector3(1.0, 1.5, 4.0) + l * 1.0, "run": 1.0, "radius": 0.012}
+	var a := SunShafts.hole_mote_data([one], 50.0, 1000)
+	check_eq(a.size(), 100 * 16, "fifty a metre of a two-metre pencil, 16 floats each")
+	if a.size() == 100 * 16:
+		check(Vector3(a[3], a[7], a[11]).is_equal_approx(one.from), "each at its hole's mouth (the shader places it along the pencil)")
+		check(is_equal_approx(a[12], 2.0) and is_equal_approx(a[13], SunShafts.hole_radius(one)), "carrying its pencil's run and the hole's radius as drawn")
+		check(is_equal_approx(a[16 + 15], 1.0) and is_equal_approx(a[99 * 16 + 15], 99.0), "numbered within its hole")
+		check(a[14] >= 0.0 and a[14] <= 1.0, "with its hole's seed (%.4f)" % a[14])
+	var both := SunShafts.hole_mote_data([two, one], 50.0, 1000)
+	check_eq(both.size(), 150 * 16, "another hole's motes beside them")
+	if both.size() == 150 * 16 and a.size() == 100 * 16:
+		check(both.slice(50 * 16) == a, "the first hole's motes are as they were")
+		check(not is_equal_approx(both[14], a[14]), "the new hole's seed its own")
+	var capped := SunShafts.hole_mote_data([two, one], 50.0, 60)
+	check_eq(capped.size(), 60 * 16, "no more than the building's most")
+	if capped.size() == 60 * 16:
+		check(is_equal_approx(capped[12], 1.0) and is_equal_approx(capped[20 * 16 + 12], 2.0), "every pencil thinned alike (20 and 40)")
+	check_eq(SunShafts.hole_mote_data([one], 0.0, 1000).size(), 0, "none a metre: none")
+	check_eq(SunShafts.hole_mote_data([], 50.0, 1000).size(), 0, "no holes: none")
 
 
 func test_a_low_suns_dust_is_thinner() -> void:
