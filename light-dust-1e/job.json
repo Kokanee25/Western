@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-28T01:15:17+00:00",
+ "month_spend_before": 32.16978260975611,
+ "month_cap": 44.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "597",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/52198713800",
+ "branch": "claude/art-light-dust",
+ "request": "requests/render/light-dust-1e.txt",
+ "sha": "98843eeb1af61ab74ebdea5a9852f09777bbd44b",
+ "published": "2026-12-28T01:15:23+00:00"
+}
