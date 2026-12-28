@@ -218,7 +218,7 @@ func _attach(dc: DayCycle, env: Environment) -> void:
 	_sent.clear()
 	_air_kept.clear()
 	_fog_key = Vector4(9, 9, 9, 9)
-	for k: String in ["fog_aerial_perspective", "fog_light_energy"]:
+	for k: String in ["fog_aerial_perspective", "fog_light_energy", "fog_sun_scatter"]:
 		_env_before[k] = env.get(k)
 	_shadow_before = dc.sun.shadow_opacity if dc.sun else 1.0
 	_make_clouds(dc.get_parent())
@@ -364,10 +364,13 @@ func update(delta: float) -> void:
 	_send(&"sun_tint", t_sun)
 	# (the eye's moon is near white even low: the air's red softened)
 	_send(&"moon_tint", Vector3(sqrt(t_moon.x), sqrt(t_moon.y), sqrt(t_moon.z)))
-	var stars := float(skies.get("stars", 1.6)) \
-			* star_fade(sun_dir.y, float(skies.get("stars_first", -0.03)), float(skies.get("stars_all", -0.2))) \
+	# The stars: the brightest first as their light comes out (stars_out); with `stars_few` 1 all together, as before.
+	var out := star_fade(sun_dir.y, float(skies.get("stars_first", -0.03)), float(skies.get("stars_all", -0.2)))
+	var few := float(skies.get("stars_few", 1.0))
+	var stars := float(skies.get("stars", 1.6)) * (out if few <= 1.0 else minf(out * 4.0, 1.0)) \
 			* lerpf(1.0, 0.5, bright * smoothstep(0.0, 0.2, moon_dir.y))
 	_send(&"star_light", stars)
+	_send(&"star_out", stars_out(out, few) if few > 1.0 else 1.0)
 	if stars > 0.0:
 		var turn_key := Vector3(snappedf(hour, STAR_STEP_H), dc.day, dc.config.sun_tilt_degrees)
 		if turn_key != _star_key or not _sent.has(&"star_frame"):
@@ -393,7 +396,12 @@ func update(delta: float) -> void:
 		_env.fog_light_color = _fog
 		_env.fog_light_energy = _fog_energy
 		var thin := float(lights.get("fog_far", 0.006)) if is_instance_valid(_far) else float(lights.get("fog", 0.5))
-		_env.fog_density = dc.config.fog_density * thin
+		# The low sun's dust (low_sun_dust): the street's haze thicker, and lit toward the sun in the sun's colour.
+		# Never in a room (RealLook.indoors): the fog takes the sky's colour whatever stands behind it, and over a
+		# dim room's ten metres that was a pale veil on its far wall.
+		var dust := low_sun_dust(sun_dir.y, hour, float(lights.get("dust_dawn", 1.0))) * (1.0 - over) * (1.0 - RealLook.indoors)
+		_env.fog_density = dc.config.fog_density * thin + float(lights.get("dust_low_sun", 0.0)) * dust
+		_env.fog_sun_scatter = float(lights.get("dust_sun_scatter", 0.0)) * dust
 		_env.fog_aerial_perspective = float(lights.get("aerial_perspective", 1.0))
 		# (#2132, the bible's rule 8) by night the sky gives DayCycle's ambient_sky_night of the ambient (its own
 		# radiance is near black between the stars: the street read as murk), the rest the horizon's colour
@@ -407,7 +415,7 @@ func update(delta: float) -> void:
 		# (#2163) under the twilight the fill is times `sky.twilight_fill` (twilight_fill).
 		_env.ambient_light_energy = float(lights.get("ambient_energy", 1.0)) \
 				* lerpf(1.0, float(lights.get("ambient_low_sun", 1.0)), golden) \
-				* twilight_fill(sun_dir.y, float(skies.get("twilight_fill", 1.0)))
+				* twilight_fill(sun_dir.y, float(skies.get("twilight_fill", 1.0)), float(skies.get("twilight_fill_from", TWILIGHT_FROM)))
 		_env.ambient_light_color = _fog.lerp(dc.config.ambient_night_colour, dc.config.ambient_night_cool * night)
 	_clouds_update(delta, sky_dir, moon_dir, bright, lights)
 	if is_instance_valid(_far):
@@ -479,9 +487,29 @@ static func twilight_eye(sun_y: float, open: float, from: float, dusk := -1.0) -
 ## 3 degrees under, then down with the sky to nothing at 12 under, where the twilight ends: the night's own fill is
 ## as it was. At 1 the road under a lit dusk sky drew at the black floor; held to 12 under, the walls at the
 ## twilight's end drew four times as bright as the sky over them.
-static func twilight_fill(sun_y: float, fill: float) -> float:
-	var k := (1.0 - smoothstep(0.0, TWILIGHT_FROM, sun_y)) * smoothstep(-sin(TWILIGHT_HOLDS), -0.0523, sun_y)
+static func twilight_fill(sun_y: float, fill: float, from := TWILIGHT_FROM) -> float:
+	var k := (1.0 - smoothstep(0.0, maxf(from, 0.001), sun_y)) * smoothstep(-sin(TWILIGHT_HOLDS), -0.0523, sun_y)
 	return lerpf(1.0, fill, k)
+
+
+## The low sun's dust in the air (#2163, the bible's rules 6 and 9: "dust in the air where the sun crosses it, the
+## colour of the sun", "distance pales to a warm haze on the ground"): 0 to 1, how much of `light.dust_low_sun`
+## the street's haze has. All of it with the sun from the horizon to 6 degrees up, none from 24 degrees (a high
+## sun lights the dust from above and the eye looks across it: the town's noon is clear) or once the sun is 6
+## degrees under (nothing lights it). `dawn` is the morning's share of the evening's: the night lays the day's
+## dust, and wheels, hooves and the wind raise it again by mid-afternoon. It is the street's: `update` takes it
+## away as the eye goes indoors.
+static func low_sun_dust(sun_y: float, hour: float, dawn: float) -> float:
+	var low := (1.0 - smoothstep(0.1, 0.4, sun_y)) * smoothstep(-0.1, 0.0, sun_y)
+	return low * lerpf(dawn, 1.0, smoothstep(6.0, 15.0, fposmod(hour, 24.0)))
+
+
+## The share of the stars that are out (0 to 1, the brightest first) when `out` of their light is (star_fade):
+## `out` to the power `few` (`sky.stars_few`). At 1 they all came out together, faint, so half an hour after sunset
+## the dusk sky stood full of stars (the street's second critic); the eye finds the evening's first few at the
+## end of civil twilight and the faint ones only in the dark.
+static func stars_out(out: float, few: float) -> float:
+	return pow(clampf(out, 0.0, 1.0), maxf(few, 1.0))
 
 
 ## How much of the stars is out (0 to 1) with the sun at this height: none till it is `first` under the horizon,

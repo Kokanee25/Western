@@ -60,6 +60,8 @@ uniform vec3 moon_tint = vec3(1.0);
 // stars' frame (equatorial: y the celestial pole, turned by the clock; world -> stars), the size
 // of a star on screen (radians, about a pixel) and how many there are.
 uniform float star_light = 0.0;
+// The share of the stars that are out, the brightest first (RealSky.stars_out; 1: all of them).
+uniform float star_out = 1.0;
 uniform mat3 star_frame = mat3(1.0);
 uniform float star_size = 0.0012;
 uniform float star_density = 0.0025;
@@ -256,8 +258,9 @@ vec3 stars(vec3 s) {
 			}
 			vec2 at = vec2(c) + vec2(cell_rand(c, face, 1u), cell_rand(c, face, 2u));
 			float dist = length(g - at);
-			// Magnitudes: brightness ~ u^8, so few bright ones.
-			float m = pow(cell_rand(c, face, 3u), 8.0) * 3.0 + 0.04;
+			// Magnitudes: brightness ~ u^8, so few bright ones; the top `star_out` of them are out.
+			float u = cell_rand(c, face, 3u);
+			float m = (pow(u, 8.0) * 3.0 + 0.04) * smoothstep(1.0 - 1.15 * star_out - 0.0001, 1.0 - star_out, u);
 			float t = cell_rand(c, face, 4u);
 			vec3 tint = t < 0.2 ? vec3(1.0, 0.82, 0.62) : (t < 0.55 ? vec3(0.78, 0.86, 1.0) : vec3(1.0));
 			col += tint * m * exp(-dist * dist / (2.0 * sigma * sigma));
@@ -278,7 +281,7 @@ void sky() {
 		// The night's own glow, brightest low (airglow is a layer ~90 km up: seen edge-on at the horizon).
 		vec3 col = scatter(d, cam_h, steps) + night_glow * (0.6 + 1.8 * pow(1.0 - clamp(d.y, 0.0, 1.0), 4.0));
 		if (star_light > 0.001 && milky_way > 0.0 && d.y > -0.05) {
-			col += milky(star_frame * d) * milky_way * star_light * 0.06;
+			col += milky(star_frame * d) * milky_way * star_light * 0.06 * smoothstep(0.7, 1.0, star_out);
 		}
 		COLOR = mix(col, overcast_color, overcast);
 	} else {

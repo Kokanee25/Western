@@ -255,13 +255,19 @@ an hour (single scattering has no blue hour: the dusk sky drew rose, then maroon
 from the sun it starts with the sun 8 degrees up, the dial's share by the time the sun is on the horizon (the
 model leaves a gold band there, which read as a second sunrise). **The ground under it**
 (`RealSky.twilight_fill`, `sky.twilight_fill`): the ambient times the dial with the sun between the horizon and
-3 degrees under it, in from 8 degrees up (`TWILIGHT_FROM`; half at 4, or the street brightens as the sun goes
-behind the hills) and down with the sky to nothing at 12 under (by day the look keeps the
+3 degrees under it, in from `sky.twilight_fill_from` (6 degrees up: a fifth at 4, with the eye opening from
+`twilight_eye_from` 11.5 degrees, so the road holds its level through the last sun and as it goes behind the
+hills; from 8 degrees and half at 4 the last sun's long shadows drowned in the fill) and down with the sky to nothing at 12 under (by day the look keeps the
 shade deep beside the sun; with no sun the sky-lit road drew at the black floor under a lit sky). It multiplies
 the night's set colour too, which stands for the dusk sky's cool light (the sky's own share of the ambient is a
 fifth by then: on that share alone the dial did little); the night's own fill is DayCycle's, untouched.
 **The stars** come out from `sky.stars_first` to `sky.stars_all` (the sun 6 to 13 degrees under:
-`RealSky.star_fade`). **The far land's haze is by bearing** (`FarLand.set_haze`'s `toward` and `bearing`, the
+`RealSky.star_fade`), the brightest first (`RealSky.stars_out`, `sky.stars_few`; the shader's `star_out`: a
+star is out once its rank is in the share that is). **The low sun's dust** (`RealSky.low_sun_dust`; the bible's
+rules 6 and 9): with the sun from the horizon to 6 degrees up (none from 24) the scene's fog is
+`light.dust_low_sun` a metre thicker, a `light.dust_dawn` share of it before the day has raised it, and
+`light.dust_sun_scatter` of it glows toward the sun in the sun's colour (the fog's own sun scatter); the fog
+takes the sky's colour behind it (`aerial_perspective`), so it is the sun's gold into the sun and pale away. **The far land's haze is by bearing** (`FarLand.set_haze`'s `toward` and `bearing`, the
 shader's `haze_sun`, `sun_bearing`): toward the sun the land is seen through the sun's glow low on that side,
 taken evenly by every colour (the dust's forward glow: the sun's colour), the rest through the horizon's
 radiance away from the sun, and with the sun low (`RealSky.haze_even`, the shader's `haze_even`) the air takes
