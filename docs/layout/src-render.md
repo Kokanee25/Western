@@ -411,7 +411,8 @@ drifting by `hole_fine_drift`: bright and faint by turns along its length), and 
 building, `hole_motes_per_m` a metre, `hole_motes_max`; `hole_mote.gdshader`, `SunShafts.hole_mote_data`): nothing
 simulated, an instance is its hole (the mouth, the run, the radius, the hole's seed, the mote's number) and the shader
 places it crossing a tube `hole_mote_tube` beam-widths wide, lit by the pencil's own image there (the shadow map
-would leave them dark, film's way), so it is faint in the glow and flares in the beam. Clumps and motes go by one
+would leave them dark, film's way), so it is faint in the glow and flares in the beam; one is never drawn over
+`hole_mote_most_px` pixels and fades out by `hole_mote_far` m (the first critic: discs near, beads along a far beam). Clumps and motes go by one
 clock a house (`hole_clock`, 1 + `hole_air_stir` times as fast fully stirred), sent each frame only while its holes show. A holed member casts from
 its own carved mesh (it leaves the joined shadow, #2118), so the sun's own spot is the hole's too. With the sun low the dust's gain falls (`low_sun`, `low_sun_gain` 0.5 on the
 horizon, #2163: the beams lie flat across a whole room and the eye looks through them all); the sun's patches keep theirs.

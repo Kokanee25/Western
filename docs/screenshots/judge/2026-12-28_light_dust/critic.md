@@ -95,3 +95,32 @@ key, kept from the critic: round 2's take was A in pairs 1 and 4, B in 2, 3 and 
   spreading slightly, brightness drifting gently along it" (round 1's softness in pair 3 "without its glow is
   the upper limit"); the motes fine, sun-coloured and only inside the pencil, no beading or dashes.
 - Its blind was whole by its own word.
+
+## After round 2 (no third critic: by measure and by eye, and Sean's call)
+
+Two rounds is the limit, and they failed the beams from opposite sides: round 1's take is glitter and glowing
+rods, round 2's is wires with no dust. Five sets of dials between them were drawn in the same shot room on the
+GPU (`light-dust-3c`: `tools/lighting_bakeoff/variants/hole_dust.json`, the sets `r1`, `between`, `body`, `glow`
+beside round 2's), and the dials are now between the two: the beam soft right across (`hole_edge_soft` 16 mm
+for 9), a little more of it (`hole_gain` 4.4 for 3.8), its glow drawn in (`hole_halo` 0.6 over 25 mm for 30),
+the motes back inside the pencil (`hole_mote_tube` 1.6 for 3) and a little brighter (`hole_mote_gain` 3 for
+2.2), the spot `hole_spot_gain` 2.2. A beam with no glow at all (`body`) lost the air round it and read as a
+painted line.
+
+The film of it, in the valley's undertaker's (`light-dust-4`, the lamp at full until the first ball breaks it):
+https://raw.githubusercontent.com/Kokanee25/Western/gpu-renders/light-dust-4/hero/hero_shot.mp4
+
+Measured in the films at 15 s and 24 s (luma of 255: the brightest thousandth of the frame, which is the beams'
+cores, and the brightest hundredth, which is the lit wall and the patches with them):
+
+| take | cores | wall and patches |
+|---|---|---|
+| A, round 1 (`light-dust-1b`) | 214, 215 | 170, 174 |
+| B, round 2 (`light-dust-2`) | 197, 198 | 142, 149 |
+| C, between (`light-dust-4`) | 201, 202 | 145, 151 |
+
+By eye (`takes.jpg`: the three films at 9, 15 and 24 s): C's beams are soft-edged and a hand wide near the
+camera where B's are hairlines, without A's bloom or its beads; the far beams are still thin and even, and the
+cores still outshine the wood they land on from the floor, looking up the beams toward the holes (the second
+critic's ask, air at half the patch, would take the dust out of them again). Which of the three is the game's
+is Sean's call: 15 on #2250.
