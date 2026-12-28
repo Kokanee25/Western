@@ -57,6 +57,9 @@ extends Resource
 @export var fill_window_gain := 3.33
 ## The least fill, over the building's own night / day constants (`night_ambient`, `day_ambient`,
 ## a cellar's `cellar_fill`): a room with every lamp out is dark but never black.
+## A spec's rooms with their own fill (`light.fills`, RoomLight._room_zones): off, the house's one fill in them
+## (the lab's before).
+@export var room_fills := true
 @export var fill_floor := 0.15
 @export var fill_day_floor := 0.5
 ## The most a room's mean albedo counts for (the sum's 1 / (1 - it) runs away near 1).

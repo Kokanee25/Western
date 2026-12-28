@@ -148,6 +148,61 @@ func test_a_spec_building_that_names_no_bounce_fills_from_its_own_light() -> voi
 	await _tidy([lab, rl])
 
 
+func test_a_room_the_spec_names_has_a_fill_of_its_own() -> void:
+	# (#2163) One fill a house: the doctor's dim rooms could not rise without paling his lit ones.
+	var tops := {"ground": 0.95, "upper": 4.61}
+	var house := AABB(Vector3(-0.02, 0.9, -0.02), Vector3(8.57, 9.0, 14.67))
+	var rooms := [{"id": "a", "level": "ground", "rect": [0.1, 0.1, 8.43, 3.76]}, {"id": "b", "level": "ground", "rect": [0.1, 3.86, 4.0, 8.13]},
+			{"id": "up", "level": "upper", "rect": [0.1, 0.1, 8.43, 14.53]}]
+	var a := RoomLight.room_fill_box(rooms, ["a"], tops, house)
+	check(is_equal_approx(a.position.x, house.position.x) and is_equal_approx(a.end.x, house.end.x) and is_equal_approx(a.position.z, house.position.z),
+			"at an outside wall its side is the house's own")
+	check_near(a.end.z, 3.81, 0.001, "at a partition, its middle")
+	check(is_equal_approx(a.position.y, house.position.y), "from the house's floor")
+	check(a.end.y < 4.61 and a.end.y > 4.61 - 0.01, "to just under the top of the boards over it: their underside in it, their top the loft's (%.3f)" % a.end.y)
+	var bb := RoomLight.room_fill_box(rooms, ["b"], tops, house)
+	check_near(bb.position.z, 3.81, 0.001, "the next room's side at the same partition's middle")
+	check_near(bb.end.x, 4.05, 0.001, "and its own other partition's")
+	var up := RoomLight.room_fill_box(rooms, ["up"], tops, house)
+	check(up.position.y < 4.61 - RoomLight.ROOM_FILL_EDGE and up.position.y > 4.61 - 0.03, "a room upstairs from just under its own boards' top (%.3f)" % up.position.y)
+	check(is_equal_approx(up.end.y, house.end.y), "to the house's top")
+	check(RoomLight.room_fill_box(rooms, ["none"], tops, house).size.x <= 0.0, "a room the spec doesn't have: no box")
+	var Lab: GDScript = load("res://experiments/building_lab/lab.gd")
+	Lab.set(&"spec_path", "res://config/buildings/doctor.json")
+	var lab: Node3D = Lab.new()
+	add_child(lab)
+	Lab.set(&"spec_path", "")
+	await physics_frames(3)
+	var rl := RoomLight.new()
+	add_child(rl)
+	Settings.room_light = true
+	await _settle(rl)
+	var b: FalseFrontBuilding = lab.get(&"building")
+	var fills: Array = (b.get(&"spec").light as Dictionary).get("fills", [])
+	check(not fills.is_empty(), "the doctor's names rooms with their own fill")
+	var r: RoomLight.Room = rl._rooms[b]
+	var hz: RoomLight.Zone = r.zones[0]
+	var hp := b.get_node(^"InteriorAmbient") as ReflectionProbe
+	var seen := 0
+	for z: RoomLight.Zone in r.zones:
+		print("  zone %s: windows' flux %.3f, lamps' %.3f, rho %.2f, area %.0f, enclosure %.2f; lamps %.3f windows %.3f night %.3f day %.3f (least %.3f, day floor %.3f)" % [
+				z.probe.name, z.window_flux, z.lamp_flux, z.rho, z.area, z.enclosure, z.lamps, z.windows, z.night, z.day, z.night_least, z.day_floor])
+		if not z.room:
+			continue
+		seen += 1
+		check(z.probe.get_parent() == b and z.probe.is_in_group(&"interior_ambient"), "%s: a probe of the building's, in DayCycle's group" % z.probe.name)
+		check(z.probe.size.x * z.probe.size.y * z.probe.size.z < 0.5 * hp.size.x * hp.size.y * hp.size.z, "%s: smaller than the house's (Godot gives the smaller one's fill)" % z.probe.name)
+		check(z.window_flux > 0.0 and z.window_flux < hz.window_flux, "%s: its own windows' light, a part of the house's (%.2f of %.2f)" % [z.probe.name, z.window_flux, hz.window_flux])
+		check(z.probe.has_meta(&"room_fill_day") and float(z.probe.get_meta(&"room_fill_day")) > 0.0, "%s: its fill written for DayCycle" % z.probe.name)
+	check_eq(seen, fills.size(), "a zone each")
+	# The house's own is as it was: every window and lamp still counts in it.
+	var all := 0.0
+	for o: Dictionary in r.openings:
+		all += RoomLight.let_in(o)
+	check(all > 0.0 and hz.window_flux > 0.0, "the house's zone still has every opening's light")
+	await _tidy([lab, rl])
+
+
 func test_a_lamps_bounce_lands_where_its_light_does_and_follows_it() -> void:
 	var parts: Array = await _room()
 	var b: FalseFrontBuilding = parts[0]

@@ -183,6 +183,11 @@ class Zone:
 	## The building's own constants (its probe's `night_ambient`, `day_ambient`; -1 the DayCycle's), the floors' base.
 	var night_base := -1.0
 	var day_base := -1.0
+	## A room's own (a spec's `light.fills`, #2163): its dict there, whose `gain`, `window_gain`, `floor` and
+	## `day_floor` stand before the house's. Its light counts in the house's zone too: the house's fill is as it
+	## was wherever no room has its own.
+	var room := false
+	var dials := {}
 	## The fill now (absolute probe energy), by night (its lamps) and by full day (its windows too).
 	var night := -1.0
 	var day := -1.0
@@ -1536,9 +1541,12 @@ func _shares() -> void:
 func _fill(r: Room, day: float, level := 1.0, dusk := 0.0) -> void:
 	if not is_instance_valid(r.probe):
 		return
+	var tn := tune()
+	for z: Zone in r.zones:
+		if z.room and is_instance_valid(z.probe) and z.probe.visible != tn.room_fills:
+			z.probe.visible = tn.room_fills
 	if _zones_on(r):
 		_zones_light(r, day, level, dusk)
-	var tn := tune()
 	var scale := tn.ambient_scale * (r.share if tn.ambient_follows_lamps else 1.0)
 	if not is_equal_approx(float(r.probe.get_meta(&"room_light_scale", -1.0)), scale):
 		r.probe.set_meta(&"room_light_scale", scale)
@@ -1563,6 +1571,109 @@ func _fill_zones(r: Room) -> void:
 		z.night_base = float(probe.get_meta(&"night_ambient", -1.0))
 		z.day_base = float(probe.get_meta(&"day_ambient", -1.0))
 		r.zones.append(z)
+	_room_zones(r)
+
+
+## How far a room's fill probe stands past its rooms' rects toward a room beside them (m: the middle of a
+## partition), how near the house's own probe's face it takes that face instead (an outside wall), and the
+## distance its fill is full from its faces (a partition's face is ROOM_FILL_PAST inside it).
+const ROOM_FILL_PAST := 0.05
+const ROOM_FILL_SNAP := 0.4
+const ROOM_FILL_EDGE := 0.02
+
+
+## A spec's rooms with their own fill (#2163; `light.fills`: [{id, rooms: [ids], and any of the fill's dials}]):
+## a probe each inside the house's, over its rooms' rects from their floor to the boards over them. Of two
+## probes at one point Godot gives the smaller one's fill, fading to the larger's only over the smaller's own
+## blend distance from its faces (measured, 4.7.2: no mean, no order of making), so a room's probe stands for
+## the house's inside its box and the house's is untouched round it. One fill a house set a dim room and a lit
+## one against each other only by their windows: the doctor's dispensary could not rise without paling his
+## front office (the critic chose the new light in every dim room and the old in every lit one). Each is a
+## reflection probe of the atlas's 64: name the rooms that need one, not every room.
+func _room_zones(r: Room) -> void:
+	var b := r.building
+	var spec: Variant = b.get(&"spec")
+	var hp := r.probe
+	if not is_instance_valid(hp) or r.zones.is_empty() or not spec is Dictionary or not (spec as Dictionary).get("light") is Dictionary:
+		return
+	var fills: Variant = ((spec as Dictionary).light as Dictionary).get("fills")
+	if not fills is Array:
+		return
+	var lv: Dictionary = (spec as Dictionary).get("levels", {})
+	var tops := {}
+	for k: String in ["cellar", "ground", "upper"]:
+		if lv.get(k) is Dictionary and (lv[k] as Dictionary).has("top"):
+			tops[k] = float(lv[k].top)
+	var hbox := AABB(hp.position - hp.size * 0.5, hp.size)
+	for f: Variant in fills:
+		if not f is Dictionary or not (f as Dictionary).get("rooms") is Array:
+			continue
+		var box := room_fill_box((spec as Dictionary).get("rooms", []), (f as Dictionary).rooms, tops, hbox)
+		if box.size.x <= 0.0:
+			continue
+		var name := "RoomAmbient_%s" % String((f as Dictionary).get("id", (f as Dictionary).rooms[0]))
+		var probe := b.get_node_or_null(NodePath(name)) as ReflectionProbe
+		if probe == null:
+			probe = ReflectionProbe.new()
+			probe.name = name
+			probe.interior = true
+			probe.box_projection = true
+			probe.intensity = hp.intensity
+			probe.ambient_mode = ReflectionProbe.AMBIENT_COLOR
+			probe.update_mode = ReflectionProbe.UPDATE_ONCE
+			probe.add_to_group(&"interior_ambient")
+			b.add_child(probe)
+		probe.size = box.size
+		probe.position = box.get_center()
+		probe.blend_distance = ROOM_FILL_EDGE
+		probe.ambient_color = hp.ambient_color
+		probe.ambient_color_energy = hp.ambient_color_energy
+		# (DayCycle's, with RoomLight's fill off: the house's own constants, or the room's)
+		probe.set_meta(&"night_ambient", float((f as Dictionary).get("night_fill", hp.get_meta(&"night_ambient", 0.04))))
+		if (f as Dictionary).has("day_fill") or hp.has_meta(&"day_ambient"):
+			probe.set_meta(&"day_ambient", float((f as Dictionary).get("day_fill", hp.get_meta(&"day_ambient", 0.45))))
+		var z := Zone.new()
+		z.probe = probe
+		z.box = box
+		z.room = true
+		z.dials = f
+		z.night_base = float(probe.get_meta(&"night_ambient", -1.0))
+		z.day_base = float(probe.get_meta(&"day_ambient", -1.0))
+		r.zones.append(z)
+
+
+## The box of a room fill's probe, in the building's space: its rooms' rects together, ROOM_FILL_PAST past them
+## (to a partition's middle), a side within ROOM_FILL_SNAP of the house's probe's taking the house's (an outside
+## wall: the house's fill is full from the wall line in); from the house's floor, or for rooms upstairs from
+## just under their own boards' top, to just under the top of the boards over them, or the house's top.
+static func room_fill_box(rooms: Array, ids: Array, tops: Dictionary, house: AABB) -> AABB:
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	var level := ""
+	for room: Variant in rooms:
+		if not room is Dictionary or not ids.has((room as Dictionary).get("id")):
+			continue
+		var rc: Array = (room as Dictionary).rect
+		lo = Vector2(minf(lo.x, float(rc[0])), minf(lo.y, float(rc[1])))
+		hi = Vector2(maxf(hi.x, float(rc[2])), maxf(hi.y, float(rc[3])))
+		level = String((room as Dictionary).get("level", "ground"))
+	if lo.x == INF or not tops.has(level):
+		return AABB()
+	var he := house.end
+	var x0 := house.position.x if lo.x - house.position.x < ROOM_FILL_SNAP else lo.x - ROOM_FILL_PAST
+	var x1 := he.x if he.x - hi.x < ROOM_FILL_SNAP else hi.x + ROOM_FILL_PAST
+	var z0 := house.position.z if lo.y - house.position.z < ROOM_FILL_SNAP else lo.y - ROOM_FILL_PAST
+	var z1 := he.z if he.z - hi.y < ROOM_FILL_SNAP else hi.y + ROOM_FILL_PAST
+	var floor_y: float = tops[level]
+	var y0 := house.position.y
+	var y1 := he.y
+	for k: String in tops:
+		var t: float = tops[k]
+		if t < floor_y - 0.5 and house.position.y < floor_y - 0.5:
+			y0 = floor_y - ROOM_FILL_EDGE - 0.002  # (a storey under it: from its own boards' top down that far)
+		if t > floor_y + 0.5 and t - 0.002 < y1:
+			y1 = t - 0.002
+	return AABB(Vector3(x0, y0, z0), Vector3(x1 - x0, y1 - y0, z1 - z0))
 
 
 func _zones_on(r: Room) -> bool:
@@ -1574,6 +1685,8 @@ static func _zone_of(r: Room, local: Vector3) -> Zone:
 	var best: Zone = null
 	var gap := INF
 	for z: Zone in r.zones:
+		if z.room:
+			continue
 		if z.box.grow(0.3).has_point(local):
 			return z
 		var d := absf(local.y - z.box.get_center().y)
@@ -1581,6 +1694,15 @@ static func _zone_of(r: Room, local: Vector3) -> Zone:
 			gap = d
 			best = z
 	return best
+
+
+## The zones a light at `local` counts in: the house's or the cellar's (`_zone_of`), and each room's own that holds it.
+static func _zones_of(r: Room, local: Vector3) -> Array[Zone]:
+	var out: Array[Zone] = [_zone_of(r, local)]
+	for z: Zone in r.zones:
+		if z.room and z.box.has_point(local):
+			out.append(z)
+	return out
 
 
 ## Each zone's fill from the light in it now (on a refresh): its lamps' flux on its surfaces, and by day its
@@ -1608,10 +1730,10 @@ func _zone_fills(r: Room) -> void:
 	for l: Lamp in _lamps.values():
 		if l.room != b or not l.shines or l.flux <= 0.0:
 			continue
-		var z := _zone_of(r, to_local * l.pos)
 		var f := l.energy * l.flux
-		z.lamp_flux += f
-		z.rho += f * l.rho
+		for z: Zone in _zones_of(r, to_local * l.pos):
+			z.lamp_flux += f
+			z.rho += f * l.rho
 	# The fire's own light (B3): each of FireSystem's lights in a zone, on its box's surfaces, at the
 	# albedo its lamps found (charring as it burns), else the default's.
 	var fs := FireSystem.find(get_tree()) if is_inside_tree() else null
@@ -1620,29 +1742,41 @@ func _zone_fills(r: Room) -> void:
 			if not is_instance_valid(fl) or not fl.visible:
 				continue
 			var local := to_local * fl.global_position
+			var housed := false
 			for z: Zone in r.zones:
-				if z.box.grow(0.5).has_point(local):
+				if (z.room or not housed) and z.box.grow(0.5).has_point(local):
 					var f := float(fl.get_meta(&"energy", fl.light_energy)) * box_flux(local, z.box, fl.omni_range, fl.omni_attenuation)
 					z.fire_flux += f
-					break
+					housed = housed or not z.room
 	var open := {}
 	var built := {}
 	for o: Dictionary in r.openings:
 		var rect: Rect2 = o.rect
 		var mid: Vector3 = r.zones[0].box.get_center()
-		var z := _zone_of(r, Vector3(mid.x, rect.get_center().y, mid.z))
-		if o.kind != &"hole":
-			built[z] = float(built.get(z, 0.0)) + float(o.get("area", rect.get_area()))
+		var its: Array[Zone] = [_zone_of(r, Vector3(mid.x, rect.get_center().y, mid.z))]
+		# (a room's own: by where the opening is, a step in from its wall)
+		var w: Dictionary = o.get("frame", {})
+		if w.has("origin"):
+			var c := rect.get_center()
+			var at: Vector3 = (w.origin as Vector3) + (w.along as Vector3) * c.x + Vector3.UP * c.y + (w.inward as Vector3) * 0.4
+			for rz: Zone in r.zones:
+				if rz.room and rz.box.has_point(at):
+					its.append(rz)
+		for z: Zone in its:
+			if o.kind != &"hole":
+				built[z] = float(built.get(z, 0.0)) + float(o.get("area", rect.get_area()))
 		var area := let_in(o)  # (shut or boarded, it's wall again: #2176)
 		if area <= 0.0:
 			continue
-		open[z] = float(open.get(z, 0.0)) + area
+		for z: Zone in its:
+			open[z] = float(open.get(z, 0.0)) + area
 		# The sky through it at full daylight: its spot's energy (as _openings_light gives it) over its cone.
 		var size := clampf(sqrt(area / WINDOW_AREA), 0.15, sqrt(tn.opening_max_area / WINDOW_AREA))
 		var e := tn.opening_day_energy * float(b.get_meta(&"room_window_gain", 1.0)) * size
 		# (over its cone as its light is spread in it: a daylight window's DAY_LOBE whatever its dials, as its energy is)
 		var spread := (o.spot as SpotLight3D).spot_angle if is_instance_valid(o.spot) else 45.0
-		z.window_flux += e * TAU * (DAY_LOBE if r.daylight and o.kind != &"hole" else lobe(spread, 1.5))
+		for z: Zone in its:
+			z.window_flux += e * TAU * (DAY_LOBE if r.daylight and o.kind != &"hole" else lobe(spread, 1.5))
 	for z: Zone in r.zones:
 		var s := z.box.size
 		z.area = 2.0 * (s.x * s.y + s.y * s.z + s.x * s.z)
@@ -1650,15 +1784,16 @@ func _zone_fills(r: Room) -> void:
 		z.lamp_flux += z.fire_flux
 		var walls := 2.0 * (s.x + s.z) * s.y
 		z.enclosure = clampf(1.0 - float(open.get(z, 0.0)) / maxf(walls, 0.01), 0.0, 1.0)
-		var lamps := fill_level(z.lamp_flux * float(fill.get("gain", tn.fill_gain)), z.rho, z.area, z.enclosure)
-		var windows := fill_level(z.window_flux * float(fill.get("window_gain", tn.fill_window_gain)), z.rho, z.area, z.enclosure)
+		var own: Dictionary = z.dials
+		var lamps := fill_level(z.lamp_flux * float(own.get("gain", fill.get("gain", tn.fill_gain))), z.rho, z.area, z.enclosure)
+		var windows := fill_level(z.window_flux * float(own.get("window_gain", fill.get("window_gain", tn.fill_window_gain))), z.rho, z.area, z.enclosure)
 		var nb := z.night_base if z.night_base >= 0.0 else (cfg.interior_ambient_night if cfg else 0.04)
 		var db := z.day_base if z.day_base >= 0.0 else (cfg.interior_ambient_day if cfg else 0.45)
-		z.night_least = nb * float(fill.get("floor", tn.fill_floor))
+		z.night_least = nb * float(own.get("floor", fill.get("floor", tn.fill_floor)))
 		# (#2176) The day's least is the daylight its doors and windows let in, so it follows them: every one of
 		# them shut or boarded, the room's least is the night's (a shuttered room by day was lit by nothing).
 		var lit := clampf(float(open.get(z, 0.0)) / float(built[z]), 0.0, 1.0) if float(built.get(z, 0.0)) > 0.0 else 1.0
-		z.day_floor = db * float(fill.get("day_floor", tn.fill_day_floor))
+		z.day_floor = db * float(own.get("day_floor", fill.get("day_floor", tn.fill_day_floor)))
 		z.lit = lit
 		z.lamps = lamps
 		z.windows = windows
