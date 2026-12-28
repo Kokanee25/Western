@@ -94,11 +94,12 @@ var catch_up_guard := false
 var phys_probe := false
 ## --frame-parts (#1323): the frame cut into physics scripts, step, process scripts and the tail.
 var frame_parts := false
-## --strangers (#2279): with `night`, three rough men ridden in, stood at the bar and leaning on the barkeep before it measures.
+## --strangers (#2279): with `night`, three rough men ridden in, stood at the bar and leaning on the barkeep before it measures; =guns (#2286): their guns on the room.
 ## `--gate` (#2145): the scene measured in GATE_WINDOWS windows, the least of each row by this machine's speed
 ## against `FrameBudget.saloon_night_gate`; over, the bench exits 1.
 var gate := false
 var strangers := false
+var strangers_guns := false
 const GATE_WINDOWS := 3
 var _gate_failed := false
 ## --parts-ab (#1471): after a valley scene's budget, the frame with the men's standing hitboxes parked
@@ -196,8 +197,9 @@ func _initialize() -> void:
 			render = true
 		elif a.begins_with("--scene="):
 			only = a.substr(8)
-		elif a == "--strangers":
+		elif a in ["--strangers", "--strangers=guns"]:
 			strangers = true
+			strangers_guns = a.ends_with("=guns")
 		elif a.begins_with("--out="):
 			out_path = a.substr(6)
 		elif a == "--no-budget":
@@ -1905,6 +1907,13 @@ func _strangers(folk: Node) -> void:  # (untyped, as all here: a class named in 
 		await _frames(30)
 		t += 30
 	await _frames(300)  # (the third's at the bar by now)
+	if strangers_guns:
+		# (#2286: held at the worst of it, their guns on the room and nobody going for them.)
+		st.d.leans.guns.share = 100.0
+		st.d.rough.merge({"shot_s": 3.0, "goes_at": 9.0}, true)
+		st._drop_lean()
+		st._begin("guns", st.lead(), st._victim("room"))
+		await _frames(400)
 	print("strangers: %s" % [st.report()])
 
 

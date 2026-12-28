@@ -19,16 +19,18 @@ const DOC := FetchHelp.DOCTOR
 ## A door shut this soon after it was put open was the nine o'clock locking up, come late (Doors._stand_by_hours).
 const SETTLE_S := 4.0
 ## What the news holds that he'd speak of, worst first, and the good after.
-const AGAINST := ["down", "strangers_watched", "strangers_ran", "strangers_laughed", "looked_away"]
+const AGAINST := ["down", "strangers_watched", "strangers_till", "strangers_purse", "strangers_guns", "strangers_beat", "strangers_ran", "strangers_laughed", "looked_away"]
 ## News that's the deputy's doing whoever's name he had with it (one telling in three goes wrong): a door left open all
 ## night, and what nobody but the deputy does.
 const NAMELESS := [&"door_left", &"served", &"not_served", &"fined", &"table_paid"]
 ## What of it goes down in his book as he's told it (`marked`), and that there was fighting.
 const MARKS := [&"served", &"not_served", &"fined", &"table_paid"]
 const FIGHTS := [&"fist_fight", &"fight_stopped"]
-const FOR := ["shooter", "theft", "strangers", "strangers_out", "settled", "fight", "drunk"]
+const FOR := ["shooter", "strangers_fight", "strangers_back", "theft", "strangers", "strangers_out", "settled", "fight", "drunk"]
 ## An evening with strangers in the saloon (#2279, TownStrangers), as he heard it went.
 const STRANGERS := [&"strangers_watched", &"strangers_ran", &"strangers_laughed", &"strangers_out"]
+## What they did past the shove (#2286, StrangersGuns); the last two only where it was the deputy's doing.
+const ROUGH := [&"strangers_till", &"strangers_purse", &"strangers_guns", &"strangers_beat", &"strangers_fight", &"strangers_back"]
 
 var badge: TownBadge
 var vf: ValleyFolk
@@ -485,6 +487,12 @@ func listen() -> void:
 			known[k] = "other"
 
 
+## Record `rid` turned out otherwise than he'd heard it (strangers sent off, and then shot at): he takes it in afresh.
+func heard_otherwise(rid: int) -> void:
+	known.erase(str(rid))
+	remarks.erase(str(rid))
+
+
 ## The county's matters he's been told of go down in his book: told news as small as that fades from every other man
 ## overnight (TownNews.overnight), and he'd ask next morning after what he'd been told at supper.
 func _mark(k: String, rid: int) -> void:
@@ -506,6 +514,8 @@ func _remark_of(rid: int, v: Dictionary) -> String:
 		&"happen":
 			if v.happen in STRANGERS:
 				return String(v.happen)
+			if v.happen in ROUGH:
+				return String(v.happen) if ROUGH.find(v.happen) < 4 or bool(v.get("harlan", false)) else ""
 			return "settled" if v.happen == &"settled" and bool(v.get("harlan", false)) and v.who != &"" and v.whom != &"" else ""
 		&"law":
 			return "looked_away" if v.law == &"looked_away" and v.who == TownNews.HARLAN and v.whom != &"" else ""

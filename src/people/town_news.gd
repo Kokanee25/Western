@@ -60,7 +60,10 @@ const LOOK_EVERY := 1.0
 const OVERNIGHT := 0.5
 ## The size of a version by what it holds.
 ## Small happenings the whole town has by morning (#2279): an evening with strangers in the saloon.
-const WHOLE_TOWN := [&"strangers_watched", &"strangers_ran", &"strangers_laughed", &"strangers_out", &"strangers_jailed"]
+const WHOLE_TOWN := [&"strangers_watched", &"strangers_ran", &"strangers_laughed", &"strangers_out", &"strangers_jailed",
+		&"strangers_beat", &"strangers_till", &"strangers_purse", &"strangers_guns", &"strangers_fight", &"strangers_back"]
+## A stranger who had a gun on somebody (#2286): cause for the deputy's own.
+const GUN_ON := [&"strangers_gun_on", &"strangers_till", &"strangers_purse", &"strangers_guns"]
 const SIZES := {&"killing": 1.0, &"shooting": 0.7, &"down": 0.4, &"cheat": 0.35, &"shots": 0.3, &"hole": 0.3, &"rough": 0.2, &"cards": 0.15, &"bar": 0.15, &"night": 0.3, &"law": 0.35, &"fight": 0.2, &"happen": 0.25, &"beaten": 0.5,
 		&"strike": 0.35, &"flood": 0.3, &"storm": 0.25, &"dust": 0.25}  # (the weather's, `weather`)
 ## The bar (#1292, BarService): a round Harlan stood the house, Harlan drunk, the deputy drinking on duty; a
@@ -1301,8 +1304,10 @@ func had_cause(pid: StringName, rid: int) -> bool:
 		return true
 	for rid2: int in (versions.get(pid, {}) as Dictionary):
 		var w := version_of(pid, rid2)
-		if rid2 != rid and w.who == v.whom and has_shot(w):
+		if rid2 != rid and w.who == v.whom and (has_shot(w) or w.get("happen", &"") in GUN_ON):
 			return true
+		if rid2 != rid and w.get("happen", &"") in GUN_ON and TownStrangers.is_one(v.whom) and int(record(rid2).get("day", -1)) == int(record(rid).get("day", -2)):
+			return true  # (one of the lot that had their guns out that night: nobody asks which)
 	return false
 
 

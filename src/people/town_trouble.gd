@@ -797,7 +797,8 @@ func options(p: Node3D) -> Array:
 		"comeback":
 			return ["easy", "get_out"]
 		"strangers":
-			return ["leave_it", "get_out"] if h.lean in ["place", "pester", "shove"] else ["get_out", "easy"]
+			return ["leave_it", "get_out"] if h.lean in ["place", "pester", "shove", "beat"] else \
+					(["easy", "get_out"] if hp.strangers.rough.gunned() else ["get_out", "easy"])
 		"fight":
 			return ["break_it_up", "enough"] if h.get("phase") == "fists" else ["break_it_up", "easy"]
 	return ["break_it_up", "easy"]
@@ -918,7 +919,10 @@ func word(p: Node3D, line: String, threat := false) -> Dictionary:
 			if h.kind == "fight" and h.get("phase") == "square":
 				h.t = 0.0  # (squaring off all over again)
 		"escalates":
-			out.how = escalate(h, pid, p)
+			if h.kind == "strangers" and hp.strangers.rough.answers(ans, pid, p):
+				out.how = "gun"  # (it's in his hand already, #2286)
+			else:
+				out.how = escalate(h, pid, p)
 	return out
 
 

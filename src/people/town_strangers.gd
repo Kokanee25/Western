@@ -1,11 +1,11 @@
 class_name TownStrangers
 extends RefCounted
-## Strangers in town (#2279; docs/briefs/strangers-in-town.md, step 1): one weekday evening two or three rough men ride
-## in, drink at the saloon's bar, and lean on people a step at a time as far as a shove; then they go. The day is drawn
+## Strangers in town (#2279; docs/briefs/strangers-in-town.md): one weekday evening two or three rough men ride in, drink
+## at the saloon's bar, and lean on people a step at a time: a shove, a beating, the till at gunpoint, the guns out (past
+## the shove it's StrangersGuns', #2286); then they go. The day is drawn
 ## from the town's `run_seed` (`day_of`), at most one a week. The numbers and the men's cards: config/strangers.json; the
 ## lines: docs/scripts/town.json, scene `strangers`.
-## - **What they are**: OutlawBrains (their nerve, their crew, giving up), not rows of the town's folk. No pocket, no day,
-##   no name anybody knows ("one of them that rode in"); but a man all the same: shot, he's news and the badge's business
+## - **What they are**: OutlawBrains (their nerve, their crew, giving up), not rows of the town's folk. No day, no name anybody knows ("one of them that rode in"); but a man all the same: shot, he's news and the badge's business
 ##   (TownNews, TownBadge). They warn a man off and never draw of themselves (`Relations.most`); shot at, they fight.
 ## - **How they run**: one happening of kind `strangers` in TownHappenings.running (`h`), so T (the quick word), standing
 ##   between, a shake of the head and a drawn gun reach it as they do a quarrel. G sends them out, or up close takes one
@@ -22,10 +22,13 @@ var hp: TownHappenings
 var folk: ValleyFolk
 var d: Dictionary
 ## This week's: {day, h, men: [ids], phase (planned, in, going), done (leans run to their end), by (whose), stops, words (by the deputy),
-## taken: [ids], jailed: [ids], guns}. {} when none's drawn or it's over.
+## taken: [ids], jailed: [ids], guns, took: [{by, from, cents, what, back}], tab: {by, to, cents} the bottle's, shots (over the room's heads),
+## by_harlan (it came to a fight, and with him)}. {} when none's drawn or it's over.
 var visit := {}
 ## Town weeks whose evening is settled (had, or missed): week -> how it ended.
 var had := {}
+## Past the shove (#2286).
+var rough: StrangersGuns
 ## Those in the world: id -> HumanBody.
 var men := {}
 var horses := {}
@@ -36,6 +39,7 @@ var _look := 0.0
 var _was := []
 var _tries := {}
 var _gone_t := {}
+var _left_t := {}
 ## A man's moved from where he stood (m).
 const STOOD_M := 0.3
 static var _seen_as := {}
@@ -45,6 +49,7 @@ func _init(owner: TownHappenings, data: Dictionary = {}) -> void:
 	hp = owner
 	folk = owner.folk
 	d = data if not data.is_empty() else load_data()
+	rough = StrangersGuns.new(self)
 
 
 static func load_data() -> Dictionary:
@@ -76,7 +81,7 @@ func card(id: StringName) -> Dictionary:
 
 
 func man(id: StringName) -> HumanBody:
-	var m: Variant = men.get(id)
+	var m: Variant = men.get(id, rough.bodies.get(id) if not folk.gone_for_good.has(id) else null)
 	return m as HumanBody if m != null and is_instance_valid(m) else null
 
 
@@ -123,7 +128,7 @@ static func draw(run_seed: int, week: int, dd: Dictionary) -> Dictionary:
 func plan(day: int) -> void:
 	if not visit.is_empty() or had.has(week_of(day)):
 		return
-	var x := draw(folk.run_seed, week_of(day), d)
+	var x := rough.living(draw(folk.run_seed, week_of(day), d))
 	if x.is_empty() or int(x.day) != day:
 		return
 	visit = _fresh(x)
@@ -132,7 +137,7 @@ func plan(day: int) -> void:
 
 func _fresh(x: Dictionary) -> Dictionary:
 	return {"day": int(x.day), "h": float(x.h), "men": (x.men as Array).duplicate(), "phase": "planned", "done": [], "by": [], "stops": 0,
-			"words": 0, "stood": 0, "taken": [], "saw": [], "jailed": [], "guns": 0}
+			"words": 0, "stood": 0, "taken": [], "saw": [], "jailed": [], "guns": 0, "took": []}
 
 
 ## Tonight, now (the bridge's and the tests'): whoever `ids` names, else the week's own draw of men.
@@ -151,6 +156,8 @@ func come(ids: Array = []) -> bool:
 func step(delta: float, harlan: Node3D) -> void:
 	if not h.is_empty():
 		_room_step(delta, harlan)
+	if not rough.goes.is_empty():
+		rough.goes_step(delta)
 	_look -= delta
 	if _look > 0.0:
 		return
@@ -211,6 +218,7 @@ func _settle(how: String) -> void:
 	visit = {}
 	_tries.clear()
 	_gone_t.clear()
+	_left_t.clear()
 
 
 # --- In ------------------------------------------------------------------------------------------------
@@ -248,6 +256,7 @@ func _ride_in() -> bool:
 		var id := StringName(String(visit.men[i]))
 		_put_horse(id, spots[i])
 		_put_man(id, spots[i][1], (spots[i][0] as Transform3D).origin)
+		rough.arrives(id)
 	visit.phase = "in"
 	h = {"kind": "strangers", "phase": "drink", "t": 0.0, "a": lead(), "b": lead(), "w": &"", "heat": 0.0, "stayed": false, "escalated": "",
 			"words": 0, "gesture": HeadGesture.new(), "at": man(lead()).global_position, "lean": "", "next": 0, "say_t": 0.0, "turn": 0}
@@ -276,17 +285,24 @@ func _put_horse(id: StringName, spot: Array) -> void:
 		(dress as ValleyStreetDressing).horses.append(horse)
 
 
-func _put_man(id: StringName, at: Vector3, faces: Vector3, gun := true) -> void:
+## His body by his card, not in the world yet (BodyStages remakes a dead one's from it).
+func make_body(id: StringName) -> HumanBody:
 	var c := card(id)
 	var m := HumanBody.new()
 	m.name = String(c.get("name", id))
 	m.person_id = id
 	m.rng_seed = int(c.get("seed", 600))
-	m.has_gun = gun
 	m.body_model = StringName(String(c.get("model", "outlaw")))
 	m.shirt_color = FolkRoster._colour(c.get("shirt", [0.5, 0.45, 0.4]))
 	m.coat_color = FolkRoster._colour(c.get("coat", [0, 0, 0, 0]))
 	m.hat_color = FolkRoster._colour(c.get("hat", [0.2, 0.17, 0.13]))
+	return m
+
+
+func _put_man(id: StringName, at: Vector3, faces: Vector3, gun := true) -> void:
+	var c := card(id)
+	var m := make_body(id)
+	m.has_gun = gun
 	var b := OutlawBrain.new()
 	b.name = "Brain"
 	b.temper = _n(c.get("dials", {}), "temper", 0.5)
@@ -321,6 +337,11 @@ func present(id: StringName) -> bool:
 	var b := _brain(id)
 	return m != null and b != null and m.physiology.is_conscious() and not m.limp and b.mood == OutlawBrain.Mood.CALM \
 			and not (visit.get("taken", []) as Array).has(String(id))
+
+
+## Every one of them still in the world with a mind of his own.
+func here_or_not() -> Array:
+	return men.keys().filter(func(id: StringName) -> bool: return _brain(id) != null)
 
 
 func here() -> Array[StringName]:
@@ -365,7 +386,20 @@ func _room_step(delta: float, harlan: Node3D) -> void:
 			OutlawBrain.Mood.RELOADING, OutlawBrain.Mood.FLEEING, OutlawBrain.Mood.TENDING]):
 		if h.lean != "":
 			_drop_lean()
+		if h.phase != "fight":
+			hp.log.append(["strangers_fight"])
 		h.phase = "fight"
+		h.t = 0.0
+		var at_it := here_or_not().filter(func(id: StringName) -> bool: return _brain(id).mood in [OutlawBrain.Mood.FIGHTING, OutlawBrain.Mood.RELOADING] and _in_room(man(id).global_position))
+		if not at_it.is_empty():
+			rough.hush(man(at_it[0]))
+		if harlan != null and here_or_not().any(func(id: StringName) -> bool: return _brain(id).target == harlan):
+			visit["by_harlan"] = true
+		return
+	if rough.at_fists():
+		if h.lean != "":
+			_drop_lean()
+		h.phase = "fists"  # (yours on one of them: whatever they were at waits on how it comes out)
 		h.t = 0.0
 		return
 	var some := here()
@@ -375,6 +409,11 @@ func _room_step(delta: float, harlan: Node3D) -> void:
 	match String(h.phase):
 		"fight":
 			_go("fight")  # (it's come to shooting and it's over: they've had enough of this town)
+		"fists":
+			if TownManners.floored(harlan as Player):
+				h.phase = "gap"  # (you're on the floor: they carry on)
+			else:
+				stopped(harlan, true)
 		"drink", "gap":
 			h.a = lead()
 			h.b = h.a
@@ -429,15 +468,16 @@ func _next_lean() -> void:
 	var leans: Dictionary = d.leans
 	var order: Array = leans.order
 	while int(h.next) < order.size():
-		var what := String(order[int(h.next)])
+		var ways := rough.choices(order[int(h.next)])
 		h.next = int(h.next) + 1
-		var off := _offender(leans[what])
-		var on := _victim(String((leans[what] as Dictionary).to))
-		if off == &"" or on == &"":
-			hp.log.append(["strangers_skip", what, String(off), String(on)])
-			continue
-		_begin(what, off, on)
-		return
+		for what: String in ways:
+			var off := _offender(leans[what])
+			var on := _victim(String((leans[what] as Dictionary).to))
+			if off == &"" or on == &"":
+				hp.log.append(["strangers_skip", what, String(off), String(on)])
+				continue
+			_begin(what, off, on)
+			return
 	_go("ran")
 
 
@@ -450,7 +490,7 @@ func _offender(l: Dictionary) -> StringName:
 
 
 ## Who there is to lean on, `to`: the barkeep at his bar; a woman of the room; a man drinking there, the
-## nearest (`meek`: the one with least nerve).
+## nearest (`meek`: the one with least nerve; `purse`: with most on him); `room`: whoever's awake in it.
 func _victim(to: String) -> StringName:
 	var near := man(lead()).global_position
 	var best: StringName = &""
@@ -467,10 +507,16 @@ func _victim(to: String) -> StringName:
 				fits = doing == "counter" and hp.may_cast(pid)
 			"woman":
 				fits = woman and hp.may_cast(pid)
+			"room":
+				fits = m.physiology.is_conscious()
 			_:
-				fits = not woman and doing in ["drink", "lean", "stand", "talk"] and hp.is_free(pid)
+				fits = not woman and doing in ["drink", "lean", "stand", "talk"] and hp.is_free(pid) and not m.limp
 		var far := m.global_position.distance_to(near)
-		if to in ["drinker", "meek"] and not fits and (visit.get("moved", []) as Array).has(String(pid)) and m.physiology.is_conscious():
+		if to == "purse":
+			if hp.money.has(pid) <= 0:
+				continue
+			far -= hp.money.has(pid)
+		if to in ["drinker", "meek", "purse"] and not fits and (visit.get("moved", []) as Array).has(String(pid)) and m.physiology.is_conscious():
 			fits = not woman  # (nobody else to pick on: him they've had off the bar)
 			far += 100.0
 		if to == "meek":
@@ -490,9 +536,15 @@ func _begin(what: String, off: StringName, on: StringName) -> void:
 			"say_t": 0.0, "turn": 0, "up": false, "asked": false}, true)
 	h.erase("stood_in")
 	h.erase("stood")
+	for k: String in ["hits", "take", "swing_t", "closing", "shot_t"]:
+		h.erase(k)
 	h.at = folk.folk_man(on).global_position
-	if what != "unpaid":
-		folk.state[on] = &"called"  # (held where he is; the barkeep has his bar)
+	if what == "unpaid":
+		visit["tab"] = {"by": String(off), "to": String(on), "cents": int(_n(_v(), "bottle_c", 150.0))}
+	elif what == "till":
+		_to_bar(off, 0)
+	elif what != "guns":
+		folk.state[on] = &"called"  # (held where he is; the barkeep has his bar, and the room its own minds)
 		_close_in()
 	hp.log.append(["strangers_lean", what, String(off), String(on)])
 
@@ -509,36 +561,50 @@ func _close_in() -> void:
 	_send(h.a, on.global_position + dir * _n(_v(), "close_m", 0.85), on.global_position + Vector3.UP * 1.5, 0.6)
 
 
+## How long this one goes on before it's done (s).
+func lean_s(what := String(h.lean)) -> float:
+	return _n(_v(), "lean_s", 50.0) * _n(d.leans[what], "share", 1.0)
+
+
 func _lean_step(delta: float, harlan: Node3D) -> void:
 	var ma := man(h.a)
 	var mw := folk.folk_man(h.w)
 	if ma == null or mw == null or not present(h.a) or not mw.physiology.is_conscious():
+		if rough.beaten():
+			_lean_done(harlan)
+			return
+		if h.lean == "guns" and present(h.a) and _victim("room") != &"":
+			h.w = _victim("room")
+			return
 		_drop_lean()
 		h.phase = "gap"
 		h.t = 0.0
 		return
-	h.at = mw.global_position
+	h.at = mw.global_position if h.lean != "guns" else ma.global_position
 	var what := String(h.lean)
 	if not bool(h.up):
 		# On his way over. (He starts on him from where he's got to, if there's no nearer.)
-		if what != "unpaid" and ma.global_position.distance_to(mw.global_position) > _n(_v(), "close_m", 0.85) + 0.7 and float(h.t) < _n(_v(), "walk_s", 16.0):
+		if not what in ["unpaid", "till", "guns"] and ma.global_position.distance_to(mw.global_position) > _n(_v(), "close_m", 0.85) + 0.7 and float(h.t) < _n(_v(), "walk_s", 16.0):
 			return
 		h.up = true
 		h.t = 0.0
-		mw.face(ma.global_position + Vector3.UP * 1.5)
+		if what != "guns":
+			mw.face(ma.global_position + Vector3.UP * 1.5)
+		rough.begin(what, h.a, mw)
 		_say(h.a, "strangers.%s.0" % what, h.w, true, mw)
-	_still_between(ma, mw, harlan)
-	var by := hp.trouble._harlan_answers(h, [ma], d.answers, delta, harlan, mw.global_position, ma.global_position)
+	var by := _answered(delta, ma, mw, harlan)
 	if by != "":
 		stopped(harlan, by == "cowed")
 		return
-	h.heat = clampf(float(h.t) / _n(_v(), "lean_s", 50.0), 0.0, 1.0)
+	h.heat = clampf(float(h.t) / lean_s(), 0.0, 1.0)
+	if rough.step(delta, ma, mw):
+		return
 	if not bool(h.asked) and float(h.t) >= _n(_v(), "ask_s", 14.0) and hp.trouble._deputy_by(harlan, mw.global_position, _n(_v(), "ask_m", 12.0)) \
 			and _say(h.w, "strangers.%s.ask" % what, h.a, false, harlan) != "":
 		h.asked = true
 		hp.log.append(["asked", "strangers", String(h.w)])
 		hp.trouble.tell_keys(h, harlan)
-	if float(h.t) >= _n(_v(), "lean_s", 50.0):
+	if float(h.t) >= lean_s():
 		_lean_done(harlan)
 		return
 	_say_in_turn(delta, func() -> void:
@@ -547,6 +613,24 @@ func _lean_step(delta: float, harlan: Node3D) -> void:
 			_say(h.w, "strangers.%s.them.%d" % [what, late - 1], h.a, false, ma)
 		else:
 			_say(h.a, "strangers.%s.%d" % [what, late], h.w, false, mw))
+
+
+## What the deputy's body says to it (TownTrouble._harlan_answers). A stand between them is a step of his own just now, not
+## the two of them edging round a man who hasn't stirred (played: stood at the bar watching, he'd "stopped" them).
+func _answered(delta: float, ma: HumanBody, mw: HumanBody, harlan: Node3D) -> String:
+	_still_between(ma, mw, harlan)
+	if harlan != null:
+		var was: Vector3 = h.get("me", harlan.global_position)
+		# (On his own feet, or set there; not knocked a hand's breadth by the man being beaten beside him.)
+		var went := was.distance_to(harlan.global_position)
+		var walked := went > 0.005 and (not harlan is Player or (harlan as Player).is_walking() or went > 0.3)
+		h["still_s"] = 0.0 if walked else float(h.get("still_s", 9.0)) + delta
+		h["me"] = harlan.global_position
+	var by := hp.trouble._harlan_answers(h, [ma], d.answers, delta, harlan, mw.global_position, ma.global_position)
+	if by == "between" and float(h.still_s) > 0.6:
+		h["stood_in"] = true
+		return ""
+	return by
 
 
 ## Stepping between them is his doing: when it's they who've moved (the barkeep down his bar) and he's stood where he
@@ -588,9 +672,24 @@ func _lean_done(harlan: Node3D) -> void:
 		"shove":
 			_say(h.a, "strangers.shove.done", h.w, true, mw)
 			hp._shove(ma, mw)
+		"beat":
+			_say(h.a, "strangers.beat.done", h.w, true, mw)
+			_news(&"strangers_beat", h.a, h.w, "", [mw], false)
+			var who := StringName(h.w)
+			hp._later.append([hp.trouble._n(hp.trouble._fd(), "after_s", 25.0), func() -> void: hp.trouble._to_doctor(who)])
+		"till", "holdup":
+			var n := rough.rob(h.a, h.w, what)
+			_say(h.a, "strangers.%s.done" % what if n > 0 else "strangers.gun.nothing", h.w, true, mw)
+			if n > 0:
+				_news(&"strangers_till" if what == "till" else &"strangers_purse", h.a, h.w, TownMoney.words(n), [mw], false)
+		"guns":
+			_news(&"strangers_guns", h.a, &"", _count_words(), [], false)
 	if hp.trouble._stood_by(h, mw):
 		visit.stood = int(visit.stood) + 1
 	_drop_lean()
+	if what == "guns":
+		_go("ran")  # (there's nothing worse, and nobody stays to finish his drink)
+		return
 	h.phase = "gap"
 	h.t = 0.0
 	h["stirred"] = false
@@ -610,6 +709,11 @@ func _move_off(on: HumanBody, from: HumanBody) -> void:
 
 ## Off the one he was leaning on. One he's moved off keeps clear till they're gone; the rest have their evening back.
 func _drop_lean() -> void:
+	if rough.gunned():
+		# (A gun was on him, whatever came of it: those who saw it know it, and it's cause enough for the deputy's, TownNews.had_cause.)
+		if h.lean != "guns" and not (visit.done as Array).has(h.lean):
+			_news(&"strangers_gun_on", h.a, h.w, "", [folk.folk_man(h.w)], false)
+		rough.put_up()
 	if h.w != &"" and not (visit.get("moved", []) as Array).has(String(h.w)):
 		hp.trouble._release([h.w])
 	h.lean = ""
@@ -625,15 +729,19 @@ func stopped(harlan: Node3D, threat := false) -> void:
 	if threat:
 		visit.guns = int(visit.guns) + 1
 	hp.log.append(["strangers_stopped", String(h.lean), threat])
+	var id := lead()
+	var ans := hp.trouble.answer_of(hp.trouble.mind_of(id, h), &"order", threat, hp.rng.randf(), hp.d.word.mind)
+	hp.log.append(["strangers_lead", String(id), ans])
+	if int(visit.stops) < int(_n(_v(), "most_stops", 3.0)) and rough.answers(ans, id, harlan):
+		h.erase("stood_in")
+		return
 	if h.lean != "" and folk.regard != null and harlan != null:
 		folk.regard.saw_harlan("cowed" if threat else "settled", h.at, harlan, null, [], false)
 		folk.regard.saw_harlan("settled_him", h.at, harlan, folk.folk_man(h.w), [], true)
 	_drop_lean()
-	var id := lead()
-	var ans := hp.trouble.answer_of(hp.trouble.mind_of(id, h), &"order", threat, hp.rng.randf(), hp.d.word.mind)
-	hp.log.append(["strangers_lead", String(id), ans])
 	if ans in ["backs_off", "mouths_goes"] or int(visit.stops) >= int(_n(_v(), "most_stops", 3.0)):
 		_say(id, "strangers.goes", &"", true, harlan)
+		rough.pay_up()
 		_go("out")
 		return
 	_say(id, "strangers.laughs", &"", true, harlan)
@@ -714,7 +822,8 @@ func take(id: StringName, p: Node3D, threat := false) -> String:
 		"mouths_stays":
 			_say(id, "strangers.wont", &"", true, p)
 		"escalates":
-			hp.trouble.escalate(h, id, p)
+			if not rough.answers(ans, id, p):
+				hp.trouble.escalate(h, id, p)
 		_:
 			var b := _brain(id)
 			if h.lean != "":
@@ -740,6 +849,7 @@ func on_law(verb: StringName, id: StringName) -> void:
 		return
 	if verb == &"jailed":
 		(visit.jailed as Array).append(String(id))
+		rough.give_back(id, true)
 		_news(&"strangers_jailed", id, &"", _count_words((visit.jailed as Array).size()),
 				(visit.saw as Array).map(func(x: String) -> HumanBody: return folk.folk_man(StringName(x))).filter(func(m: HumanBody) -> bool: return m != null), true)
 		men.erase(id)  # (the cell's now: TownLaw has him till his time's up)
@@ -759,6 +869,7 @@ func free_at() -> float:
 func _go(why: String) -> void:
 	if h.get("lean", "") != "":
 		_drop_lean()
+	rough.put_up()
 	visit.phase = "going"
 	visit["why"] = why
 	hp.running.erase(h)
@@ -767,14 +878,26 @@ func _go(why: String) -> void:
 	if why == "ran" and not some.is_empty():
 		_say(lead(), "strangers.done", &"", true)
 	hp.trouble._release((visit.get("moved", []) as Array).map(func(x: String) -> StringName: return StringName(x)))
-	# The evening as the room has it, told by those in it now and all over town by the morning.
+	_tell_evening(why)
+	hp.log.append(["strangers_go", why])
+	for id: StringName in some:
+		_to_horse(id)
+
+
+## The evening as the room has it, told by those in it now and all over town by the morning.
+func _tell_evening(why: String) -> void:
 	if why == "ran":
 		_news(_how(), lead(), &"", _count_words(), [], int(visit.stood) > 0 and int(visit.stops) == 0)
 	elif why == "out":
 		_news(&"strangers_out", lead(), &"", _count_words(), [], true)
-	hp.log.append(["strangers_go", why])
-	for id: StringName in some:
-		_to_horse(id)
+	elif why == "fight" and int(visit.get("shots", 0)) == 0:
+		if bool(visit.get("by_harlan", false)):
+			_tell(&"strangers_out", StringName(String(visit.men[0])), &"", _count_words(), [], true)
+	elif why == "fight":
+		_tell(&"strangers_fight", StringName(String(visit.men[0])), &"", _count_words(), [], bool(visit.get("by_harlan", false)))
+	# (It came to a fight, and the deputy was asked and never moved: that's told too, or watching's the same as being away.)
+	if why == "fight" and _how() == &"strangers_watched" and not bool(visit.get("by_harlan", false)):
+		_tell(&"strangers_watched", StringName(String(visit.men[0])), &"", _count_words(), [], true)
 
 
 ## An evening nobody put a stop to, by what the deputy did in it: spoke and was laughed at, was asked and stood there, or
@@ -797,10 +920,19 @@ func _going_step(dt: float) -> void:
 			_drop_horse(id)
 			continue
 		var b := _brain(id)
-		if not m.physiology.alive or not m.physiology.is_conscious() or b == null:
-			continue  # (he lies where he fell: the morning sees to him)
-		if (visit.taken as Array).has(String(id)) and b.arrested_by != null:
+		if not m.physiology.alive:
+			rough.fell(id)
+			continue
+		if not m.physiology.is_conscious() or b == null:
+			continue  # (he lies where he fell: the doctor, or the morning, sees to him)
+		if b.mood == OutlawBrain.Mood.FIGHTING and visit.why != "fight" and int(visit.get("shots", 0)) > 0:
+			# (Sent off, and it came to shooting on the way: that's the evening's story, not that they went.)
+			_told_over(b.target is Player, id)
+			visit.why = "fight"
+		if b.arrested_by != null:
 			continue  # (on his way to the jail, or stood waiting on the deputy)
+		if b.mood == OutlawBrain.Mood.SURRENDERED and _in_room(m.global_position):
+			_left_be(id, m, b, dt)
 		if b.mood == OutlawBrain.Mood.CALM and (b.agenda.is_empty() or b.agenda[0].do != &"to"):
 			_to_horse(id)
 		var by: Vector3 = _horse_spot((visit.men as Array).find(String(id)))[1]
@@ -811,6 +943,7 @@ func _going_step(dt: float) -> void:
 			_gone_t[id] = float(_gone_t.get(id, 0.0)) + dt
 			if float(_gone_t[id]) >= _n(d.get("after", {}), "gone_s", 3.0):
 				hp.log.append(["strangers_gone", String(id)])
+				rough.rides_off(id)
 				m.queue_free()
 				men.erase(id)
 				_drop_horse(id)
@@ -819,6 +952,35 @@ func _going_step(dt: float) -> void:
 	_drop_horse(&"")
 	if men.is_empty() and horses.is_empty():
 		_settle(String(visit.why))
+
+
+## The evening told over as a fight: whoever has it that the deputy sent them on their way has that he'd to shoot, instead.
+func _told_over(by_harlan: bool, id: StringName) -> void:
+	var news := folk.news
+	if news == null:
+		return
+	for i in range(news.records.size() - 1, -1, -1):
+		var r: Dictionary = news.records[i]
+		if visit.why == "out" and r.get("happen", &"") == &"strangers_out" and int(r.get("day", -1)) == folk.town_day():
+			r["happen"] = &"strangers_fight"
+			for pid: StringName in news.versions:
+				var v: Dictionary = (news.versions[pid] as Dictionary).get(r.id, {})
+				if not v.is_empty():
+					v["happen"] = &"strangers_fight"
+			folk.badge.job.heard_otherwise(int(r.id))
+			return
+	_tell(&"strangers_fight", id, &"", _count_words(), [], by_harlan)
+
+
+## Given up, and nobody's come to take him: he walks out to his horse.
+func _left_be(id: StringName, m: HumanBody, b: OutlawBrain, dt: float) -> void:
+	var p := hp._player()
+	var by := p != null and TownBadge.worn() and p.global_position.distance_to(m.global_position) < _n(d.law, "holds_m", 15.0)
+	_left_t[id] = 0.0 if by else float(_left_t.get(id, 0.0)) + dt
+	if float(_left_t[id]) < _n(d.law, "left_s", 30.0) or m.limp or not m.physiology.can_stand():
+		return
+	b._set_mood(OutlawBrain.Mood.CALM)
+	_to_horse(id)
 
 
 ## `id`'s horse gone with him, once nobody's looking (&"": any left whose man's gone).
@@ -854,21 +1016,24 @@ func hours() -> void:
 			if h.lean != "":
 				_drop_lean()
 			why = "ran"
-			_been(int(visit.day), float(_was[1]) if not _was.is_empty() else float(visit.h), _how())
+			var then := float(_was[1]) if not _was.is_empty() else float(visit.h)
+			rough.slept(int(visit.day), then)
+			_been(int(visit.day), then, _how())
 		_clear()
 		_settle(why)
 	var from: Array = _was if not _was.is_empty() else now
 	for w in range(week_of(int(from[0])), week_of(int(now[0])) + 1):
 		if had.has(w):
 			continue
-		var x := draw(folk.run_seed, w, d)
+		var x := rough.living(draw(folk.run_seed, w, d))
 		if x.is_empty() or not _before(from, [x.day, x.h]) or not _before([x.day, float(x.h) + _stay_h()], now):
 			continue
 		visit = _fresh(x)
 		if folk._story_on() or not (folk._murder_data.is_empty() or StoryState.has_fact("nolaw.murder")):
 			_settle("missed")
 			continue
-		visit.done = (d.leans.order as Array).duplicate()
+		visit.done = (d.leans.order as Array).filter(func(w: Variant) -> bool: return w is String and not w in ["beat", "guns"])
+		rough.slept(int(x.day), float(x.h) + _stay_h())
 		_been(int(x.day), float(x.h) + _stay_h(), &"strangers_ran")
 		_settle("ran")
 	if not visit.is_empty() and visit.phase == "planned" and int(visit.day) != int(now[0]):
@@ -879,7 +1044,10 @@ func hours() -> void:
 ## How long a visit nobody stops takes (h).
 func _stay_h() -> float:
 	var v := _v()
-	return (_n(v, "drink_s", 45.0) + (_n(v, "lean_s", 50.0) + _n(v, "gap_s", 18.0)) * (d.leans.order as Array).size()) / 112.5
+	var s := _n(v, "drink_s", 45.0)
+	for w: Variant in d.leans.order:
+		s += lean_s(String((w as Array)[0] if w is Array else w)) + _n(v, "gap_s", 18.0)
+	return s / 112.5
 
 
 static func _before(a: Array, b: Array) -> bool:
@@ -889,9 +1057,18 @@ static func _before(a: Array, b: Array) -> bool:
 ## Everyone of theirs out of the world at once (nobody watched the hours go).
 func _clear() -> void:
 	for id: StringName in men.keys():
+		if man(id) != null and not man(id).physiology.alive:
+			rough.fell(id)
+			continue
 		if man(id) != null and not (folk.law != null and folk.law.kept.values().any(func(e: Dictionary) -> bool: return String(e.whom) == String(id))):
+			if not man(id).physiology.is_conscious() or _brain(id) != null and _brain(id).mood == OutlawBrain.Mood.SURRENDERED:
+				rough.give_back(id, false)  # (left on the floor, or with his hands up: his pockets were gone through)
+			else:
+				rough.rides_off(id)
 			man(id).queue_free()
 	men.clear()
+	while not rough.goes.is_empty():
+		rough._come_off(0)
 	for o: StringName in horses:
 		if is_instance_valid(horses[o]):
 			(horses[o] as Node).queue_free()
@@ -908,10 +1085,15 @@ func _count_words(n := -1) -> String:
 ## A record of `verb` as TownHappenings makes one, held by whoever saw him and by `also`; the whole evening's, by
 ## everyone in the room. Its id.
 func _news(verb: StringName, id: StringName, whom: StringName, over: String, also: Array, harlan: bool) -> int:
+	return _tell(verb, id, whom, over, also, harlan) if man(id) != null else 0
+
+
+## (Of one who may be dead or gone by now.)
+func _tell(verb: StringName, id: StringName, whom: StringName, over: String, also: Array, harlan: bool) -> int:
 	if folk.news == null or man(id) == null:
 		return 0
-	var in_it: Array = also.duplicate()
-	if verb in TownDeputy.STRANGERS:
+	var in_it: Array = also.filter(func(m: HumanBody) -> bool: return m != null)
+	if verb in TownDeputy.STRANGERS or verb in [&"strangers_guns", &"strangers_fight", &"strangers_back"]:
 		in_it.append_array(_in_there())
 	var at := man(id).global_position
 	var r := folk.news.happen(verb, man(id), folk.folk_man(whom) if whom != &"" else null, at, over, in_it, [man(id)], hp._harlan_now() if harlan else null)
@@ -947,13 +1129,13 @@ func _dated(r: Dictionary) -> void:
 
 ## An evening of theirs nobody (you) was by for: told by whoever the day's book had in the saloon then, and, a night gone
 ## by since, by the rest of the town as they heard it.
-func _been(day: int, hour: float, verb: StringName) -> void:
+func _been(day: int, hour: float, verb: StringName, whom := &"", over := "") -> void:
 	hp.log.append(["strangers_been", day, snappedf(hour, 0.01), String(verb)])
 	if folk.news == null:
 		return
 	var r := folk.news._new_record(&"rough", folk.roster.hall_point(String(_places().hall), (_places().bar as Array)[0]))
-	r.merge({"day": day, "hour": fmod(hour, 24.0), "rough": true, "happen": verb, "over": _count_words(), "harlan": false,
-			"who": StringName(String(visit.men[0])), "whom": &""}, true)
+	r.merge({"day": day, "hour": fmod(hour, 24.0), "rough": true, "happen": verb, "over": over if over != "" else _count_words(), "harlan": false,
+			"who": StringName(String(visit.men[0])), "whom": whom}, true)
 	var saw: Array[StringName] = []
 	for pid: StringName in folk.news._town():
 		var b := folk.block_now(folk._person(pid), fmod(hour, 24.0))
@@ -972,7 +1154,7 @@ func _been(day: int, hour: float, verb: StringName) -> void:
 # --- Saved, and the bridge's ------------------------------------------------------------------------------
 
 func to_dict() -> Dictionary:
-	return {"had": had.duplicate(), "visit": visit.duplicate(true) if visit.get("phase", "") == "planned" else {}}
+	return {"dead": rough.to_dict(), "had": had.duplicate(), "visit": visit.duplicate(true) if visit.get("phase", "") == "planned" else {}}
 
 
 func from_dict(s: Dictionary) -> void:
@@ -980,12 +1162,14 @@ func from_dict(s: Dictionary) -> void:
 	hp.running.erase(h)
 	h = {}
 	visit = (s.get("visit", {}) as Dictionary).duplicate(true)
+	rough.from_dict(s.get("dead", {}))
 	had = {}
 	for k: Variant in s.get("had", {}):
 		had[int(k)] = s.had[k]
 	_was = []
 	_tries.clear()
 	_gone_t.clear()
+	_left_t.clear()
 
 
 func report() -> Dictionary:
@@ -996,5 +1180,5 @@ func report() -> Dictionary:
 		where[String(id)] = {"at": m.global_position.snappedf(0.1), "mood": OutlawBrain.MOOD_NAMES[b.mood]} if m != null and b != null else {}
 	var x := h.duplicate()
 	x.erase("gesture")
-	return {"visit": visit.duplicate(true), "had": had.duplicate(), "men": where, "h": x, "fear": fear(),
+	return {"visit": visit.duplicate(true), "had": had.duplicate(), "dead": rough.dead.duplicate(), "goes": rough.goes.duplicate(true), "men": where, "h": x, "fear": fear(),
 			"draw": draw(folk.run_seed, week_of(folk.town_day()), d)}

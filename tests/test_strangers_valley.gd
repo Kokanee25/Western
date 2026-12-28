@@ -1,6 +1,6 @@
 extends TestCase
 ## Strangers in town (#2279, TownStrangers) in the valley, bodies and all, the visit's own clock run short:
-## - nobody by: they ride in, drink, lean in order to a shove and no further, no gun out, and ride off with their horses;
+## - nobody by: they ride in, drink, lean in order from the bottle to their guns out (#2286: test_strangers_rough.gd has what goes wrong), and ride off with their horses;
 ##   who saw it tells it, and the doctor would have it against the deputy;
 ## - the deputy between them stops it (his standing still while they move doesn't), and it's told as his doing;
 ## - a word stops it sooner or later (`most_stops`), a drawn gun at once;
@@ -124,8 +124,12 @@ func test_an_evening_each_way() -> void:
 		return
 	check(_st().men.keys().all(func(id: StringName) -> bool: return _st()._brain(id).relations.most == Relations.Stance.WARNING), "a shove won't have them draw")
 	check(await _gone(), "and ride out %s" % [_st().report()])
-	check(_log("strangers_did").map(func(x: Array) -> String: return x[1]) == ["unpaid", "place", "pester", "shove"], "each worse than the last, to a shove %s" % [_log("strangers_did")])
-	check(shots == 0, "and not a shot")
+	check(_log("strangers_did").map(func(x: Array) -> String: return x[1]) == ["unpaid", "place", "pester", "shove", "beat", "till", "guns"], "each worse than the last, to their guns out %s" % [_log("strangers_did")])
+	check(not _story(&"strangers_till").is_empty() and not _story(&"strangers_guns").is_empty() and not _story(&"strangers_beat").is_empty(), "each told of")
+	check(hp.money.log.any(func(e: Array) -> bool: return e[0] == "rode_off" and e[1] == "stranger_harve" and int(e[3]) > int(_st().card(&"stranger_harve").pocket_c)), "the till's gone with him %s" % [hp.money.log])
+	shots = 0
+	# (The rest of these are what stops them short of that.)
+	_st().d.leans.order = ["unpaid", "place", "pester", "shove"]
 	check(_st().had.values() == ["ran"], "nobody stopped them %s" % [_st().had])
 	await _none_left("run its course")
 	var r := _story(&"strangers_ran")
@@ -228,4 +232,4 @@ func test_an_evening_each_way() -> void:
 	check(_st().visit.is_empty() and _st().had.values() == ["ran"], "it's over by morning %s" % [_st().report()])
 	check(int(_story(&"strangers_ran").get("day", 0)) == 5, "and it was last night's %s" % [_story(&"strangers_ran")])
 	check(vf.state.get(on) != &"called", "and %s has his day back" % on)
-	check(shots == 0, "no gun went off in any of it")
+	check(shots == 0, "no gun went off in any of the rest")

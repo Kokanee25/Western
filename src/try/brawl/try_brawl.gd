@@ -940,6 +940,15 @@ func _friend_joins(m: HumanBody) -> void:
 	if vf == null or vf.happen == null:
 		return
 	var fo := cfg("foe")
+	if TownStrangers.is_one(m.person_id):
+		for o: HumanBody in vf.happen.strangers.rough.mates(m, float(fo.friend_m)):
+			if TryBrawlFoe.may_fight(o):
+				var of := engage(o)
+				of.will = maxf(of.will, float(fo.fights_at) + 0.1)
+				_say(o, "friend", player)
+				log.append(["friend", o.person_id])
+				return
+		return
 	for pid: StringName in vf.people:
 		var fm := vf.folk_man(pid)
 		if fm == null or fm == m or fm.global_position.distance_to(m.global_position) > float(fo.friend_m):
@@ -997,8 +1006,7 @@ static func town_at_harlan(m: HumanBody, p: Node3D) -> bool:
 	var b := (p as Player).brawl as TryBrawl
 	if not b._awake():
 		return true  # (you're down: he leaves it)
-	var brain := m.get_node_or_null(^"Brain") as CivilianBrain
-	if brain == null:
+	if m.get_node_or_null(^"Brain") as CivilianBrain == null and not TownStrangers.is_one(m.person_id):
 		return false
 	var f := b.engage(m)
 	f.will = maxf(f.will, float(cfg("foe").fights_at) + 0.05)

@@ -50,8 +50,9 @@
     ]
   },
   "fines": {
-    "_doc": "Fines for fighting (#2272; TownFines, src/people/town_fines.gd). `fight_c`: three dollars. Caldwell, Kansas, for fighting: 'A fine of from one to ten dollars was usually assessed' (Kansas Historical Quarterly vol. 26 no. 2, Summer 1960, p. 164); a man there was 'arrested and fined $1 for fighting in the city' on 12 May 1882 (vol. 26 no. 4, Winter 1960, p. 445); Hays City's fined five for a blow in 1870 (the same, p. 428). Read at archive.org (kansashistorical26kansrich). Three, inside that range, is PROPOSED, and so is the rest: a man at fists today (TownHappenings.offence) can be told to pay on T. There a police judge set the sum and the marshal brought it in; Salt Creek has no judge, so the deputy takes it and the doctor keeps the book. He asks for it the morning after he's heard of the fighting, or of a payday.",
-    "fight_c": 300
+    "_doc": "Fines for fighting (#2272; TownFines, src/people/town_fines.gd). `fight_c`: three dollars. Caldwell, Kansas, for fighting: 'A fine of from one to ten dollars was usually assessed' (Kansas Historical Quarterly vol. 26 no. 2, Summer 1960, p. 164); a man there was 'arrested and fined $1 for fighting in the city' on 12 May 1882 (vol. 26 no. 4, Winter 1960, p. 445); Hays City's fined five for a blow in 1870 (the same, p. 428). Read at archive.org (kansashistorical26kansrich). Three, inside that range, is PROPOSED, and so is the rest: a man at fists today (TownHappenings.offence) can be told to pay on T. There a police judge set the sum and the marshal brought it in; Salt Creek has no judge, so the deputy takes it and the doctor keeps the book. `gun_c`: five dollars, for a gun fired in town (#2286). Caldwell, 1880: 'arrests were made for the unlawful discharge of firearms within the city limits. Fines ran from one to five dollars and costs' (vol. 26 no. 4, Winter 1960, pp. 453-454). He asks for it the morning after he's heard of the fighting, or of a payday.",
+    "fight_c": 300,
+    "gun_c": 500
   },
   "table": {
     "_doc": "The card table's fee (#2272; TownFines). `fee_c`: five dollars a month a table. Dodge City, 1883: 'a \"fine\" of $5 a month being collected on account of each table' (Kansas Historical Quarterly vol. 28 no. 1, Spring 1962, p. 76), and its marshal was paid for being its 'collector of license fees' (the same volume, p. 374). Read at archive.org (kansashistorical28kansrich). The day is PROPOSED: the first of the month, till the `till`th, between `hours`; he asks after it each morning, at most `asks` times. Not here: the saloon's own licence, a sum a year paid in to the treasurer (General Laws of the State of Colorado, 1877, sec. 1625), no deputy's to collect.",
@@ -64,6 +65,7 @@
     "_doc": "Harlan's words on T (TownReplies), PROPOSED",
     "paper.serve": "This is for you. It's from the county.",
     "fine.fight": "You've been fighting. That's {sum}.",
+    "fine.gun": "You let a gun off in town. That's {sum}.",
     "fine.table": "I've come for the county's {sum}. For the card table."
   },
   "keys": {

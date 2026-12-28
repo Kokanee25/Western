@@ -189,6 +189,8 @@ var mood := Mood.CALM
 ## Held by a scene (SceneHold, #1050; No Justice's camp and cabin walk Joe so): while it's calm the
 ## scene walks and turns him, not his own business; a man squaring up to him, or a fight, is still his.
 var held := false
+## In a fist fight with you: the brawl walks and turns him (TryBrawlFoe) while it's no worse than fists.
+var fists := false
 var fear := 0.0
 ## Where his fear came from (`_scare`): why -> how much, all told.
 var fear_from := {}
@@ -1179,6 +1181,8 @@ func _physics_step(delta: float) -> void:
 	_pick_fight(delta)
 	match mood:
 		Mood.CALM:
+			if fists:
+				return
 			if held and not _held_reacts():
 				return  # the scene has him
 			if not held and _mind_fire(delta):
@@ -1280,7 +1284,7 @@ func _social(delta: float) -> void:
 			body.set_pose(&"wary")
 			if st == Relations.Stance.WARNING and _say_again <= 0.0:
 				say(&"warning")
-				_say_again = 7.0
+				_say_again = _warned_for()
 			_ease_off(delta)
 		Relations.Stance.THREAT:
 			# Covering him: gun out and on him, not firing unless it comes to it.
@@ -1314,6 +1318,18 @@ const RUNG_AFTER_FIGHT := 10.0
 var _fought_at := -99.0
 
 
+## How long till he says it again. One who'll do no more than warn (TownStrangers) says it less and less: stood by him in
+## a saloon, it was "Walk on, mister." every 7 s for four minutes (#2286's play).
+var _warnings := 0
+
+
+func _warned_for() -> float:
+	if relations.most != Relations.Stance.WARNING:
+		return 7.0
+	_warnings += 1
+	return minf(10.0 * pow(2.0, _warnings), 120.0)
+
+
 ## Stepping onto a new rung: say so.
 func _on_rung(from: Relations.Stance, to: Relations.Stance) -> void:
 	if _now - _fought_at < RUNG_AFTER_FIGHT:
@@ -1323,8 +1339,9 @@ func _on_rung(from: Relations.Stance, to: Relations.Stance) -> void:
 			Relations.Stance.WARY:
 				say(&"wary")
 			Relations.Stance.WARNING:
-				say(&"warning")
-				_say_again = 7.0
+				if relations.most != Relations.Stance.WARNING or _warnings == 0 or _say_again <= 0.0:
+					say(&"warning")
+					_say_again = _warned_for()
 			Relations.Stance.THREAT:
 				say(&"threat")
 				_say_again = 6.0
@@ -1373,6 +1390,8 @@ func _can_go_about() -> bool:
 		return true
 	# On his way out of town he keeps an eye on a man he's wary of, and keeps going.
 	var holds := Relations.Stance.WARNING if agenda[0].do == &"leave" else Relations.Stance.WARY
+	if relations.most == Relations.Stance.WARNING:
+		holds = Relations.Stance.THREAT  # (one who'll do no more than warn says it and gets on: stood beside him, you kept him in the saloon all night, #2286)
 	for who in relations.entries.keys():  # a copy (see above)
 		var e: Dictionary = relations.entries[who]
 		if is_instance_valid(who) and e.stance >= holds and not e.cowed:
@@ -1594,6 +1613,9 @@ func _at_way_out() -> bool:
 ## stopped on it TO_STUCK_S (s), he tries round to the side.
 const TO_STUCK_S := 1.0
 func _stand_at(step: Dictionary, delta: float) -> void:
+	if step.get("gun", false) and body.held_gun != null and body.physiology.can_hold("r"):
+		_stand_over(step, delta)
+		return
 	_ease_off(delta)
 	if not _walk_route(delta, float(step.get("speed", walk_speed))):
 		if _stuck > TO_STUCK_S:  # (someone's stood in his way: round him, not into him point after point)
@@ -1610,6 +1632,33 @@ func _stand_at(step: Dictionary, delta: float) -> void:
 	body.set_pose(&"stand")
 	if step.has("face"):
 		body.face(step.face)
+
+
+## `gun`: there with his gun out, on the man he's robbing (`aim`) or on nobody yet, facing `face`.
+func _stand_over(step: Dictionary, delta: float) -> void:
+	if body.gun_holstered:
+		body.draw_gun()
+		Events.deed.emit(body, &"draw", step.get("aim"), body.global_position)
+	var m: Variant = step.get("aim")
+	if m is HumanBody and is_instance_valid(m) and (m as HumanBody).physiology.is_conscious():
+		body.face((m.parts[&"chest"] as Node3D).global_position if m.parts.has(&"chest") else m.global_position + Vector3.UP * 1.2)
+		body.set_pose(&"aim")
+		_step_deed -= delta
+		if _step_deed <= 0.0:
+			_step_deed = PlayerDeeds.EVERY
+			Events.deed.emit(body, &"aim_at", m, senses.eye())
+		return
+	body.set_pose(&"wary")
+	if step.has("face"):
+		body.face(step.face)
+
+
+## A shot let off at `point` for the noise of it (TownStrangers: over a room's heads), as true as his hand is.
+func fire_over(point: Vector3) -> void:
+	body.set_pose(&"aim")
+	body.face(point)
+	hand.dir = (point - (body.held_gun as RevolverModel).muzzle.global_position).normalized()
+	_fire_at(point, null)
 
 
 ## Along the way he worked out; true when he's there. Stuck on something, he tries the next point.

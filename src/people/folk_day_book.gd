@@ -950,11 +950,14 @@ func _abs_hours() -> float:
 ## own way (`_morning_step`), and an act's men are the act's.
 func _dead_step(h: float) -> void:
 	var dd: Dictionary = vf.data.get("dead", {})
-	for p: Dictionary in vf.data.people:
+	for p: Dictionary in vf.data.people + (vf.happen.strangers.rough.to_bury() if vf.happen != null else []):
 		var id := StringName(p.id)
 		if id == &"earl" or p.has("act") or not p.has("day") or vf.gone_for_good.has(id) or vf.laid.has(id) or vf.state.get(id) != &"dead":
 			continue
 		var man := vf.roster.folk_man(id)
+		if man == null and TownStrangers.is_one(id):
+			to_undertaker(id)  # (a save made with him lying there, #2286: he was taken up in the night)
+			continue
 		if man == null or man.dragged_by != null:
 			continue
 		if not vf.dead_out.has(id):

@@ -226,6 +226,10 @@ func test_saloon_b_s_ways_in_are_walkable() -> void:
 func test_the_room_at_its_fullest_fits_saloon_b() -> void:
 	_clock().day = 3  # (a Monday: day 2 is a Sunday, #1832)
 	await _empty()
+	# (An evening with no strangers in it: this run's draw has them in on day 3, and two minutes in, on a slow machine, one of
+	# them has had the miner off his place at the bar, #2286. The room's own people at their fullest is what's asked here.)
+	_folk().happen.strangers.visit = {}
+	_folk().happen.strangers.had[TownStrangers.week_of(3)] = "none"
 	await _at(20.25)
 	await physics_frames(60 * 4)
 	var f := _folk()

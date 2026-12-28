@@ -50,3 +50,58 @@ right." The rest rode off. He followed me over to the jail, and at noon the next
 - It takes its time: about six minutes from the first drink to the shove. Whether that's a slow burn or a wait is Sean's to say.
 - A punch does nothing to them: fists only land on townsfolk. V's shove does. For step 2.
 - Nobody else in the room lifts a hand, whoever's being leaned on.
+
+# Step 2: the till, guns out, the fight in the house (2026-12-28, #2286)
+
+The same week, seed and draw, by the bridge, headless: nothing seen or heard. Every line said is PROPOSED.
+
+## Never near the saloon
+
+At the doctor's all Wednesday evening. The bottle, Jory off the bar, Kitty, Mr. Hollis shoved, then Don Anselmo beaten; $26.20 out of the till at
+the point of a gun; guns on the whole room, and Rufe went for Harve with his fists and was shot. They rode off with $32.60 and $2.10, their own and the till.
+**Rufe died in the night.** **Thursday:** the drifter: "The saloon was robbed last night. Twenty-six dollars and twenty cents, and a gun on the barkeep for it." "It came to
+shooting at the saloon last night, with two men that rode in. The piano player told me." The barkeep: "Rufe got shot by the saloon. It was one of
+them that rode in done it. A lot of shots. I counted them." The doctor: "Did you walk the street last night?" and, no answer, "I'll take that for a no."
+
+## Stopped early
+
+G as soon as they leaned on the barkeep. Harve said no once, then came. I walked him over to the jail; his mate rode off. The bottle was paid for
+out of his own $6.40 ($1.50), and the rest was still his. **Thursday:** "You put one of those strangers in the jail last night. Good." "I hear
+you've one of that lot behind bars." At noon the cell was empty.
+
+## Left to run, and me stood there
+
+The bottle, Jory off the bar, Kitty, a shove for Mr. Hollis, then Cullen on Don Anselmo ("You've been talking about us. I heard you."), who asked
+me: "Deputy, for God's sake, get him off me." Harve put a gun on the barkeep: "Deputy! They're robbing the house!" $25.90. Then "This is how it is.
+We're walking out, and you're all standing still", a ball over everybody's heads ("The next one's lower!"), and Rufe went for Harve with his fists:
+"You'll not do that in here!" Shooting, half the room out of the door and the rest on the floor. They rode off with $32.30 and $2.10, their own and the
+till. **Kitty caught one of the balls and died in the night** (played twice before, it was Rufe who was shot: once he died, once he lived). **Thursday:** the drifter: "You stood there last night
+and let two men do as they pleased. We asked you, too." Another: "Two men pushed folk about in the saloon last night and you watched it. What's that badge
+made of?" The miner: "Mr. Hollis got knocked about right here, and you just watched." The doctor's first word is that they asked me and I stood there.
+
+## By hand: stopped at the till, then shot at
+
+(The leanings cut short for it.) I told them out at the till and they were going: "Here's your bottle money. God, the fuss." I shot at Harve's back. They
+shot me through the lung, and my misses hit Rufe, Kitty and the fiddler. Both gave up; Harve died in the house, and Cullen rode off. **Thursday:** "It
+came to shooting last night, you and those two men. I'm glad you're on your feet." The doctor: "You put a ball in the saloon woman. I've heard no
+good reason for it."
+
+## What it found, and what was done
+
+1. **It ran past closing**: the last leanings never came. Each is shorter (`lean_s` 42 for 50, `drink_s` 30 for 45, `gap_s` 12 for 18, `ask_s` 12 for 14).
+2. **He was shot for watching**: the till began, and the leader drew on a deputy who'd done nothing. Only what you say or do turns the gun on you.
+3. **The beating was one blow.** He goes after him till he's down or clear away.
+4. **Standing still stopped them**, again: they edged round me, or the man being beaten knocked me a hand's breadth. Only your own walking counts.
+5. **"Walk on, mister." every seven seconds**, and stood beside one he never went home. It's said now and then, and he goes.
+6. **No ball over their heads** in a full room: nowhere was clear to the side. Over a man's hat counts.
+7. **Cards, stories and drinks through a drawn gun.** The room goes quiet (a line already begun is finished).
+8. **Told no by a man with a gun out, he shoved me.** He turns the gun on you.
+9. **"You sent them off. I'd no one to sew up"**, the doctor, after I'd shot at them on their way out. It's told as the shooting it was.
+10. **Watching was the same as being away**, again: nobody said I'd stood there once it had come to shooting. They do, and it's the first thing the doctor
+    has to say. Played again for it.
+
+## What was dull, or odd
+
+- Six minutes from their riding in to the guns out, for a deputy who stands there. A slow burn or a wait: Sean's to say.
+- **Left alone, somebody of the town gets shot**: Rufe goes for them bare-handed, or a ball meant for him finds another. Four plays in four; in three
+  of them that one died, for good. Whether that's wanted is Sean's (#2290).
