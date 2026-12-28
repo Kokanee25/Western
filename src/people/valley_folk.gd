@@ -877,12 +877,12 @@ func load_laid(d: Dictionary) -> void:
 ## somewhere in it (his home, a door his day goes in at, a spot he stands or sits at); the rest aren't
 ## made. A spot in saloon B's set (a chair, the bar) is the set's hall's.
 func _keep_region() -> void:
-	if not ValleyRegion.on:
+	if not ValleyRegion.on or ValleyRegion.all_men:  # (`--region-men=all`: a film's moment takes the town's men)
 		return
 	var kept: Array = []
 	var left: PackedStringArray = []
 	for p: Dictionary in data.people:
-		if _in_region(p):
+		if _in_region(p) or ValleyRegion.men.has(String(p.id)):
 			kept.append(p)
 		else:
 			left.append(String(p.id))

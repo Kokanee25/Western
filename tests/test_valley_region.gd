@@ -47,6 +47,19 @@ func test_the_command_line_sets_and_clears_it() -> void:
 	check(not ValleyRegion.from_args(PackedStringArray(["--other"])), "no flag, nothing set")
 
 
+func test_a_radius_after_a_slash_and_the_men_kept() -> void:
+	# (#2163, tools/films/funeral.gd: the dev bridge splits its game args at commas, and a film's moment takes
+	# men whose day never comes near its place.)
+	check(ValleyRegion.from_args(PackedStringArray(["--region=-100:-195/36", "--region-men=wife+doctor"])), "set from --region=x:z/r")
+	check(ValleyRegion.on and is_equal_approx(ValleyRegion.radius, 36.0) and ValleyRegion.centre == Vector2(-100, -195), "36 m round the point")
+	check(ValleyRegion.men.has("wife") and ValleyRegion.men.has("doctor") and not ValleyRegion.men.has("barkeep"), "the men named are kept")
+	check(not ValleyRegion.all_men, "not every man")
+	ValleyRegion.from_args(PackedStringArray(["--region=undertaker", "--region-men=all"]))
+	check(ValleyRegion.all_men, "--region-men=all keeps every man")
+	ValleyRegion.from_args(PackedStringArray(["--region=undertaker"]))
+	check(not ValleyRegion.all_men and ValleyRegion.men.is_empty(), "and a region with no men named keeps none beyond its own")
+
+
 func test_a_render_tool_picks_the_margin_by_its_cameras() -> void:
 	ValleyRegion.for_render("undertaker", [Vector3(5.6, 0.05, 12.3)])
 	check(ValleyRegion.on and is_equal_approx(ValleyRegion.radius, ValleyRegion.MARGIN), "every camera inside: the tight margin")
