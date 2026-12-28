@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-28T11:02:07+00:00",
+ "month_spend_before": 32.58395635494253,
+ "month_cap": 44.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "610",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/52278344960",
+ "branch": "claude/art-light-roomlight",
+ "request": "requests/render/light-room-1.txt",
+ "sha": "95440bf6cfdd1fe63b9bea406be0c0428d64a4c5",
+ "published": "2026-12-28T11:02:11+00:00"
+}
