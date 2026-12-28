@@ -1204,6 +1204,43 @@ func test_the_sky_gives_a_window_less_with_the_sun_low() -> void:
 	check(is_equal_approx(RoomLight._zone_day(z), 0.09), "and the windows' fill by as much")
 
 
+func test_a_windows_light_holds_through_the_twilight() -> void:
+	# (#2163) A window's light went by `daylight`: a tenth at sunset, nothing 13 minutes after, under a sky that
+	# lights the street for fifty minutes.
+	var tn := RoomLight.tune()
+	check(tn.day_window_dusk > 0.0 and tn.day_window_dusk <= tn.day_window_low_sun + 0.001, "the game has it, never over the low sun's share (%s)" % tn.day_window_dusk)
+	check(is_equal_approx(RoomLight.dusk_share(0.1), 1.0) and is_equal_approx(RoomLight.dusk_share(0.0), 1.0), "all of it with the sun low and on the horizon")
+	check(RoomLight.dusk_share(-0.052) > 0.75, "most of it 13 minutes after sunset (3 degrees under: %.2f)" % RoomLight.dusk_share(-0.052))
+	var deep := RoomLight.dusk_share(-0.122)
+	check(deep > 0.2 and deep < 0.6, "less at 7 under (%.2f)" % deep)
+	check(is_zero_approx(RoomLight.dusk_share(-0.21)), "none at the twilight's end (12 under)")
+	var clock := DayCycle.new()
+	clock.config = load("res://config/day_cycle.tres")
+	var last := INF
+	var falls := true
+	var at_sunset := 0.0
+	for i in 81:
+		clock.time_of_day = 15.0 + i * 0.1
+		var w := maxf(clock.get_daylight() * RoomLight.sky_level(clock), RoomLight.dusk_level(clock))
+		falls = falls and w <= last + 0.0001
+		if clock.get_sun_direction().y >= 0.0:
+			at_sunset = w
+		last = w
+	check(falls, "never brighter as the sun goes down")
+	check(at_sunset >= tn.day_window_dusk - 0.001, "the low sun's share still there at sunset (%.3f)" % at_sunset)
+	check(is_zero_approx(last), "and none at eleven at night")
+	check(is_zero_approx(RoomLight.dusk_level(null)), "with no clock, none")
+	clock.free()
+	check(is_zero_approx(RoomLight.dusk_cool(0.1)) and is_equal_approx(RoomLight.dusk_cool(-0.1), 1.0), "its colour the day's with the sun up, the dusk sky's with it under")
+	var z := RoomLight.Zone.new()
+	z.night_least = 0.01
+	z.lamps = 0.05
+	z.windows = 0.4
+	check(is_equal_approx(RoomLight._zone_night(z), 0.05), "the night's fill is the lamps'")
+	z.dusk = 0.25
+	check(is_equal_approx(RoomLight._zone_night(z), 0.15), "and under the twilight the windows' share with them")
+
+
 func test_a_buildings_windows_cast_shadows_only_with_the_eye_in_it_or_near() -> void:
 	# (#2163) The shadow atlas holds 64 lights: every daylight building's every window asked, and the room you
 	# stood in went without.

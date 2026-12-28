@@ -196,6 +196,8 @@ class Zone:
 	var eye := 1.0
 	## What the sky gives of its noon light (`sky_level`): the windows' fill and the day's least by it.
 	var sky := 1.0
+	## And under the twilight (`dusk_level`): the windows' share of the night's fill.
+	var dusk := 0.0
 	## What went into it (the lab and the tests): the lamps' flux, the windows', the mean albedo, the
 	## surface (m2), the enclosure.
 	var lamp_flux := 0.0
@@ -252,6 +254,7 @@ class Room:
 	## The share of its lamps lit (by energy), and the sky last lit its openings by.
 	var share := 1.0
 	var sky_was := Vector2(-1.0, -1.0)
+	var cool_was := -1.0
 	## Its windows light the room by day (#829: a building with its own `light`).
 	var daylight := false
 	## The eye is in it or near it (`eye_near`): its windows cast their shadows by day.
@@ -329,6 +332,7 @@ func _process(delta: float) -> void:
 	_sun_was_up = up
 	var sky := _sky_now(clock)
 	var level := sky_level(clock)
+	var dusk := dusk_level(clock)
 	var frame := Engine.get_process_frames()
 	var n := frame
 	var purged := false
@@ -374,10 +378,10 @@ func _process(delta: float) -> void:
 		for l: Lamp in r.lamps:
 			_turn(l)
 		_flicker(r)
-		_fill(r, sky.y, level)
+		_fill(r, sky.y, level, dusk)
 		if r.easing:
 			_ease_opens(r, dt)
-		_openings_light(r, clock, Vector2(sky.x, sky.y * level))
+		_openings_light(r, clock, Vector2(sky.x, maxf(sky.y * level, dusk)))
 		if r.daylight:
 			_sun_light(r, clock)
 			if r.day_due:
@@ -514,6 +518,26 @@ static func sky_level(clock: DayCycle) -> float:
 		return 1.0
 	var low := 1.0 - smoothstep(0.1, 0.6, clock.get_sun_direction().y)
 	return lerpf(1.0, tune().day_window_low_sun, low)
+
+
+## What a window gives under the twilight, of its noon light (RoomLightTuning.day_window_dusk, #2163): the dial
+## till the sun is a degree under, then down with the sky to nothing at 12 under (RealSky.TWILIGHT_HOLDS). The
+## windows' light is the greater of this and the day's (`daylight` x `sky_level`), so it never rises as the sun
+## goes.
+static func dusk_level(clock: DayCycle) -> float:
+	if clock == null or clock.config == null:
+		return 0.0
+	return tune().day_window_dusk * dusk_share(clock.get_sun_direction().y)
+
+
+static func dusk_share(sun_y: float) -> float:
+	return smoothstep(-sin(RealSky.TWILIGHT_HOLDS), -0.0175, sun_y)
+
+
+## How far a window's light has gone from the day's colour to the dusk sky's: 0 with the sun 3 degrees up, 1
+## with it 3 under.
+static func dusk_cool(sun_y: float) -> float:
+	return 1.0 - smoothstep(-0.0523, 0.0523, sun_y)
 
 
 func _physics_process(delta: float) -> void:
@@ -1509,11 +1533,11 @@ func _shares() -> void:
 		(_rooms[b] as Room).share = float(lit.get(b, 0.0)) / a if a > 0.0 else 1.0
 
 
-func _fill(r: Room, day: float, level := 1.0) -> void:
+func _fill(r: Room, day: float, level := 1.0, dusk := 0.0) -> void:
 	if not is_instance_valid(r.probe):
 		return
 	if _zones_on(r):
-		_zones_light(r, day, level)
+		_zones_light(r, day, level, dusk)
 	var tn := tune()
 	var scale := tn.ambient_scale * (r.share if tn.ambient_follows_lamps else 1.0)
 	if not is_equal_approx(float(r.probe.get_meta(&"room_light_scale", -1.0)), scale):
@@ -1631,7 +1655,6 @@ func _zone_fills(r: Room) -> void:
 		var nb := z.night_base if z.night_base >= 0.0 else (cfg.interior_ambient_night if cfg else 0.04)
 		var db := z.day_base if z.day_base >= 0.0 else (cfg.interior_ambient_day if cfg else 0.45)
 		z.night_least = nb * float(fill.get("floor", tn.fill_floor))
-		z.night = maxf(z.night_least, lamps)
 		# (#2176) The day's least is the daylight its doors and windows let in, so it follows them: every one of
 		# them shut or boarded, the room's least is the night's (a shuttered room by day was lit by nothing).
 		var lit := clampf(float(open.get(z, 0.0)) / float(built[z]), 0.0, 1.0) if float(built.get(z, 0.0)) > 0.0 else 1.0
@@ -1640,6 +1663,7 @@ func _zone_fills(r: Room) -> void:
 		z.lamps = lamps
 		z.windows = windows
 		z.eye = OilLamp.eye
+		z.night = _zone_night(z)
 		z.day = _zone_day(z)
 		if not is_equal_approx(float(z.probe.get_meta(&"room_fill_night", -1.0)), z.night):
 			z.probe.set_meta(&"room_fill_night", z.night)
@@ -1651,6 +1675,12 @@ func _zone_fills(r: Room) -> void:
 ## together, the lamps' share as the eye has it by day (OilLamp.eye, #2163: a lamp lit by day isn't brighter for
 ## the eye having opened to a dim room, and neither is what it gives the room), the windows' and the day's least
 ## as the sky gives them (`sky_level`: less with the sun low).
+## A zone's fill with no daylight: its least or its lamps', and under the twilight its windows' too
+## (`dusk_level`: what DayCycle's blend toward the day's fill no longer gives once `daylight` is gone).
+static func _zone_night(z: Zone) -> float:
+	return maxf(z.night_least, z.lamps + z.windows * z.dusk)
+
+
 static func _zone_day(z: Zone) -> float:
 	var lamps := z.lamps * z.eye
 	return maxf(lerpf(maxf(z.night_least, lamps), z.day_floor * z.sky, z.lit), lamps + z.windows * z.sky)
@@ -1677,7 +1707,7 @@ static func fill_level(flux: float, rho: float, area: float, enclosure: float) -
 
 
 ## Each zone's probe at its fill now (DayCycle sets it too when its clock runs; the labs hold it).
-func _zones_light(r: Room, day: float, level := 1.0) -> void:
+func _zones_light(r: Room, day: float, level := 1.0, dusk := 0.0) -> void:
 	for z: Zone in r.zones:
 		if z.night < 0.0 or not is_instance_valid(z.probe):
 			continue
@@ -1686,6 +1716,10 @@ func _zones_light(r: Room, day: float, level := 1.0) -> void:
 			z.sky = level
 			z.day = _zone_day(z)
 			z.probe.set_meta(&"room_fill_day", z.day)
+		if absf(dusk - z.dusk) > 0.002:
+			z.dusk = dusk
+			z.night = _zone_night(z)
+			z.probe.set_meta(&"room_fill_night", z.night)
 		var e := lerpf(z.night, z.day, day)
 		if absf(z.probe.ambient_color_energy - e) > 0.001 * maxf(e, 0.01):
 			z.probe.ambient_color_energy = e
@@ -1778,9 +1812,11 @@ func _openings_light(r: Room, clock: DayCycle, sky: Vector2) -> void:
 	if clock == null or clock.config == null:
 		return
 	# Only when the sky has moved on, or an opening is new (a hole).
-	if sky.distance_to(r.sky_was) < 0.002:
+	var cool := dusk_cool(clock.get_sun_direction().y)
+	if sky.distance_to(r.sky_was) < 0.002 and absf(cool - r.cool_was) < 0.02:
 		return
 	r.sky_was = sky
+	r.cool_was = cool
 	r.fill_due = true
 	r.day_light_due = true
 	var tn := tune()
@@ -1812,6 +1848,7 @@ func _openings_light(r: Room, clock: DayCycle, sky: Vector2) -> void:
 			continue
 		# Written only when it's moved on (each write wakes the render thread when it's on).
 		var day_colour := tn.day_window_colour if r.daylight and o.kind != &"hole" else tn.opening_day_colour
+		day_colour = day_colour.lerp(tn.dusk_window_colour, cool)
 		# A daylight room's windows cast shadows by day (the moon's light is too faint to show one,
 		# and each shadowed light costs render CPU: the night view 2.0 -> 3.2 ms with them on).
 		var shadows: bool = r.daylight and r.shadows_near and tn.day_window_shadows and o.kind == &"window" and day_e > night_e
@@ -2332,7 +2369,7 @@ func _sun_patch(r: Room, o: Dictionary, l: Vector3, space: PhysicsDirectSpaceSta
 			lit += 1
 			pos += hit.position
 			normal += hit.normal
-			albedo += surface_colour(hit.collider)
+			albedo += hit_colour(Structure.look(hit))  # (a resting building's board is a row, not a node: #2262)
 	if lit == 0:
 		return
 	var share := float(lit) / float(n * n)

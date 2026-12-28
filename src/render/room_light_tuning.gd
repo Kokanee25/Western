@@ -71,6 +71,14 @@ extends Resource
 ## window's sky still at noon's strength was flat and pale, median 45%; without them it was the look bible's
 ## rule 5, "a low sun's long shadows, the rest in warm dark".
 @export var day_window_low_sun := 0.25
+## What a window gives through the twilight, of its noon light (`RoomLight.dusk_level`, #2163): this from the low
+## sun down to the sun 1 degree under, then down with the sky to nothing at 12 under, as the street's own light
+## goes (RealSky's twilight: the eye opens as the day fails, so the sky is still a light to it). A window's light
+## went by DayCycle's `daylight`, a tenth at sunset and nothing 13 minutes after: a room's windows were dark
+## under a sky that lit the street for fifty minutes. 0: as it was.
+@export var day_window_dusk := 0.25
+## And its colour by then: the dusk sky's soft grey-blue (the sun's warmth goes with the sun).
+@export var dusk_window_colour := Color(0.72, 0.8, 1.0)
 @export var opening_day_colour := Color(0.82, 0.88, 1.0)
 ## By night the moon's (DayCycleConfig moon_window_*), for a metre square over a front window's.
 @export var opening_night_gain := 1.0
