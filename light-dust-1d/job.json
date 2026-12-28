@@ -1,0 +1,22 @@
+{
+ "ok": false,
+ "started": "2026-12-28T00:41:32+00:00",
+ "gpu": "NVIDIA RTX 4000 Ada Generation",
+ "cloud": "COMMUNITY",
+ "rate_per_hour": 0.2,
+ "data_center": null,
+ "pod_minutes": 15.02,
+ "terminated": true,
+ "cost_estimate": 0.0501,
+ "month_spend_before": 32.16714364856762,
+ "month_spend_after": 32.16978260975611,
+ "month_cap": 44.0,
+ "wall_s": 905,
+ "error": "the pod never offered SSH",
+ "run": "596",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/52194246073",
+ "branch": "claude/art-light-dust",
+ "request": "requests/render/light-dust-1d.txt",
+ "sha": "64d6df533d0ac391a87a8dbfe7363c407d4ff571",
+ "published": "2026-12-28T00:56:39+00:00"
+}
