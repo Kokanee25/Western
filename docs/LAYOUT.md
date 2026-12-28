@@ -33,6 +33,7 @@ means a section of this index (its file).
 - [src/people](layout/src-people.md)
 - [src/people: speech](layout/src-people-speech.md)
 - [src/people: the deputy](layout/src-people-deputy.md)
+- [src/people: strangers in town](layout/src-people-strangers.md)
 - [src/audio](layout/src-audio.md)
 - [src/creatures (the horse)](layout/src-creatures.md)
 - [src/train (the train)](layout/src-train.md)

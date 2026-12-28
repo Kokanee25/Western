@@ -521,14 +521,15 @@ func _look_owed(harlan: Player) -> void:
 # --- A gun out in the house (#2230) ------------------------------------------------------------------------------
 
 ## Is Harlan's gun out for the law's work, or a quarrel's: a crime's window open by him, a bound man, a fight, a
-## theft or a man who won't go in hand (TownHappenings)? The house lets that be.
+## theft or a man who won't go in hand (TownHappenings)? The house lets that be. Strangers in and only drinking
+## (#2279) are no trouble yet.
 func _gun_has_cause(harlan: Player) -> bool:
 	if folk.law != null and (folk.law._crime_near(harlan) or folk.law.bound_in_reach(harlan) != null):
 		return true
 	if folk.happen == null:
 		return false
 	return folk.happen.running.any(func(h: Dictionary) -> bool:
-		return h.get("at") is Vector3 and (h.at as Vector3).distance_to(harlan.global_position) <= _n("gun_cause_m", 10.0))
+		return not (h.kind == "strangers" and h.phase == "drink") and h.get("at") is Vector3 and (h.at as Vector3).distance_to(harlan.global_position) <= _n("gun_cause_m", 10.0))
 
 
 ## Each look: his gun out in the house, seen by the barkeep. `gun_warn_s` of it and he's told once more to put it up

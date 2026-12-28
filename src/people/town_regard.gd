@@ -69,7 +69,7 @@ func _harlan_shot(pid: StringName) -> int:
 	var n := 0
 	for rid: int in (folk.news.versions.get(pid, {}) as Dictionary):
 		var v := folk.news.version_of(pid, rid)
-		if v.who == TownNews.HARLAN and v.whom != &"" and v.down:
+		if v.who == TownNews.HARLAN and v.whom != &"" and TownNews.has_shot(v):
 			n += 1
 	return n
 
@@ -123,7 +123,7 @@ func _harlan_fired(pid: StringName) -> int:
 	var n := 0
 	for rid: int in (folk.news.versions.get(pid, {}) as Dictionary):
 		var v := folk.news.version_of(pid, rid)
-		if v.who == TownNews.HARLAN and not v.down and not v.get("rough", false):
+		if v.who == TownNews.HARLAN and not TownNews.has_shot(v) and not v.get("rough", false):
 			n += 1
 	return n
 

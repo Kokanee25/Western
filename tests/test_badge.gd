@@ -80,6 +80,20 @@ func test_a_man_who_had_it_coming_is_no_charge_as_he_has_it() -> void:
 	check_eq(_b().due().get("charge", ""), "killed", "the gravest is what he speaks of")
 
 
+## #2279: a man shot who stayed on his feet (`hit`, not `down`) is the `shot` charge; one who had shot somebody himself isn't.
+func test_a_man_shot_on_his_feet_is_a_charge() -> void:
+	_town()
+	_heard({"what": &"shooting", "whom": &"miner", "first": TownNews.HARLAN, "hit": true, "shots": 1})
+	check_eq([_b().due().get("kind", ""), _b().due().get("charge", "")], ["word", "shot"], "one shot and standing")
+	t.close()
+	StoryState.clear()
+	_town()
+	var r := _n()._new_record(&"shooting", Vector3.ZERO)
+	_n()._version(DOC, r, &"told").merge({"who": &"miner", "whom": &"barkeep", "first": &"miner", "hit": true, "shots": 1}, true)
+	_heard({"what": &"shooting", "whom": &"miner", "first": TownNews.HARLAN, "hit": true, "shots": 1})
+	check(_b().due().is_empty(), "he'd shot the barkeep: cause")
+
+
 func test_drink_and_cards_count_the_second_time() -> void:
 	for k: Array in [[{"bar": &"drunk", "rough": true}, "drunk"], [{"cards": &"cheated"}, "cheated"]]:
 		_town()

@@ -196,6 +196,8 @@
   `deed` hit/kill and a fall or death near it set whom and what); `versions` per person id, filled only by his
   CivilianBrain (`heard`: shots, who only if he saw him fire, first = who fired the first shot he saw; `saw_down`:
   whom, dead), a body still lying found by anyone who sees it within 25 m (`_found_step`), the dead's own erased.
+  A townsman shot who stays on his feet (#2279, `_saw_hit`): he and whoever sees him within `HIT_SEEN_M` hold `hit` (kind
+  `shooting`; `has_shot`: down or hit), so the badge's `shot` charge and the regard see it; an act's man hit is only shots.
   Telling: two calm men within 3 m, 6-10 s, the biggest piece the hearer lacks, one in three a slot wrong
   (`_go_wrong`: first swapped, shots ±1, who or where dropped); two on the book in one house each clock hour;
   the runner to the doctor (`hand_over`). `overnight` at the town's day turn (`ValleyFolk._news_turn`): size 0.5+

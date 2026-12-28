@@ -193,6 +193,9 @@ func step(_delta: float) -> void:
 	var p := _player()
 	_let_go_step(p, _delta)
 	for i in range(_bound.size() - 1, -1, -1):
+		if not is_instance_valid(_bound[i]):
+			_bound.remove_at(i)  # (a stranger, gone with the hours: #2279)
+			continue
 		var m := _bound[i]
 		var b := _brain(m)
 		if b == null or not (b.arrested_by is Player) or not m.physiology.is_conscious():
@@ -221,6 +224,12 @@ func sober_step() -> void:
 	for k: String in kept.keys():
 		var e: Dictionary = kept[k]
 		if e.has("until") and folk._abs_hours() >= float(e.until):
+			var his: Variant = _cells.get(k)
+			if not e.get("folk", false) and his != null and is_instance_valid(his):
+				if folk.daybook != null and folk.daybook.seen_man_at((his as HumanBody).global_position):
+					continue  # (a stranger's time's up: out and gone when you're not looking, #2279)
+				(his as HumanBody).queue_free()
+			_cells.erase(k)
 			kept.erase(k)
 			folk.kept_out.erase(StringName(String(e.whom)))
 			log.append(["sober", String(e.whom), false, [], 0, k])
@@ -242,6 +251,9 @@ func jailed(man: HumanBody, harlan: Node3D, why := "", until := -1.0) -> String:
 	var townsman := whom != &"" and not folk._person(whom).is_empty()
 	kept[k] = {"since": folk._abs_hours(), "why": why if why != "" else ("shooter" if shooter else "man"), "whom": String(whom),
 			"name": folk.news.name_of(whom) if folk.news != null and whom != &"" else "", "folk": townsman}
+	if TownStrangers.is_one(whom) and folk.happen != null:
+		kept[k].why = kept[k].why if shooter else "strangers"
+		until = folk.happen.strangers.free_at() if until < 0.0 else until
 	if until >= 0.0:
 		kept[k]["until"] = until
 	if townsman:
@@ -249,6 +261,7 @@ func jailed(man: HumanBody, harlan: Node3D, why := "", until := -1.0) -> String:
 		folk._going_to[whom] = [&"jail", &"sit"]
 		folk._gone(whom)
 	else:
+		_bound.erase(man)
 		_cells[k] = man
 		var b := _brain(man)
 		if b != null:

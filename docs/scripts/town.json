@@ -210,6 +210,14 @@
    "bible": "docs/story/people.json town_drunk; VOICES.md (Rourke, His war)",
    "brief": "Late fifties, a broken Union first sergeant from central Illinois; hoarse and carrying, fast and loud drunk, short and exact sober; crude about the body, never about a woman, and every joke has him getting the worst of it too.",
    "voice": null
+  },
+  {
+   "id": "stranger",
+   "name": "One of the strangers",
+   "called": "",
+   "bible": "docs/briefs/strangers-in-town.md; the cards in config/strangers.json",
+   "brief": "Twenties to forties, drifted cattle-town men; easy and pleasant until they aren't. Never hurried.",
+   "voice": null
   }
  ],
  "scenes": [
@@ -30758,6 +30766,1344 @@
    ]
   },
   {
+   "id": "strangers",
+   "title": "Strangers in town (free roam, #2279)",
+   "when": "Free roam, one weekday evening a week at most: two or three rough men in the saloon lean on people as far as a shove (TownStrangers).",
+   "built": true,
+   "reads": "TownStrangers (src/people/town_strangers.gd) says the strangers.* lines by id through TownHappenings._say; TownNews.line_of says news.happen.strangers_* from a man's version. Slots: {over}/{Over} how many of them (\"two men\", \"three men\"; for the jail \"one\"), {when} the night, {whom} who was leaned on.",
+   "setting": "Saloon B's bar room, a weekday evening.",
+   "lines": [
+    {
+     "id": "strangers.drink",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2279; TownStrangers): at the bar, among themselves, nothing begun",
+     "when": "any",
+     "condition": "",
+     "delivery": "Loud enough to be heard.",
+     "words": [
+      {
+       "text": "Long road for short whiskey.",
+       "status": "new"
+      },
+      {
+       "text": "Quiet, ain't it? I don't care for quiet.",
+       "status": "new"
+      },
+      {
+       "text": "I've been in livelier graveyards.",
+       "status": "new"
+      },
+      {
+       "text": "Who runs this place? Anybody?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.unpaid.0",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2279; TownStrangers): he won't pay: the first of it, to the barkeep",
+     "when": "any",
+     "condition": "",
+     "delivery": "Pleasant.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "We'll settle up when we're done. We ain't done.",
+       "status": "new"
+      },
+      {
+       "text": "Leave the bottle. We'll talk money after.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.unpaid.1",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2279; TownStrangers): he won't pay, the barkeep asking",
+     "when": "any",
+     "condition": "",
+     "delivery": "Still smiling.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "You're counting awful close for a friendly house.",
+       "status": "new"
+      },
+      {
+       "text": "I heard you the first time.",
+       "status": "new"
+      },
+      {
+       "text": "Put it on the slate. Put it under 'friends'.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.unpaid.2",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2279; TownStrangers): he won't pay, late",
+     "when": "any",
+     "condition": "",
+     "delivery": "No smile now.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Ask me for it again. Go on.",
+       "status": "new"
+      },
+      {
+       "text": "You've a lot of glass back there. I'd hate to see it broke.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.unpaid.them.0",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2279; TownStrangers): the barkeep wants his money",
+     "when": "any",
+     "condition": "",
+     "delivery": "Stiff.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "That bottle's a dollar and a half, gentlemen.",
+       "status": "new"
+      },
+      {
+       "text": "I pour, you pay. That's the whole trade.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.unpaid.them.1",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2279; TownStrangers): the barkeep, late in it",
+     "when": "any",
+     "condition": "",
+     "delivery": "Quieter than he'd like.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "I don't want trouble. I want my dollar and a half.",
+       "status": "new"
+      },
+      {
+       "text": "You've drunk it. It wants paying for.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.unpaid.ask",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2279; TownStrangers): he asks the deputy, across the bar",
+     "when": "any",
+     "condition": "",
+     "delivery": "Across the bar, low.",
+     "needs": {
+      "happening": "strangers",
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 14
+      }
+     },
+     "words": [
+      {
+       "text": "Deputy. These men have drunk a bottle and won't pay for it.",
+       "status": "new"
+      },
+      {
+       "text": "Deputy. A word with these gentlemen, about what they owe?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.unpaid.done",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2279; TownStrangers): nobody made him pay",
+     "when": "any",
+     "condition": "",
+     "delivery": "Tapping the bar.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "That's settled, then. Your health.",
+       "status": "new"
+      },
+      {
+       "text": "See? Friendly house after all.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.place.0",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2279; TownStrangers): he wants a man's place at the bar",
+     "when": "any",
+     "condition": "",
+     "delivery": "At his shoulder.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "You're in my spot.",
+       "status": "new"
+      },
+      {
+       "text": "Move down, friend. I like it here.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.place.1",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2279; TownStrangers): he wants the place, the man slow about it",
+     "when": "any",
+     "condition": "",
+     "delivery": "Closer.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "There's a whole bar there. Go and stand at it.",
+       "status": "new"
+      },
+      {
+       "text": "I said it nice.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.place.2",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2279; TownStrangers): he wants the place, late",
+     "when": "any",
+     "condition": "",
+     "delivery": "In his face.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "You deaf, or only slow?",
+       "status": "new"
+      },
+      {
+       "text": "I'll count for you, if you can't.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.place.them.0",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): the man told to move",
+     "when": "any",
+     "condition": "",
+     "delivery": "Not sure of himself.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "I've been stood here since I came in.",
+       "status": "new"
+      },
+      {
+       "text": "I'm only having my drink.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.place.them.1",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): the man told to move, late",
+     "when": "any",
+     "condition": "",
+     "delivery": "Looking for help.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "There's no call for this.",
+       "status": "new"
+      },
+      {
+       "text": "I don't know you, mister.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.place.ask",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): he asks the deputy",
+     "when": "any",
+     "condition": "",
+     "delivery": "Past the man, to the badge.",
+     "needs": {
+      "happening": "strangers",
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 14
+      }
+     },
+     "words": [
+      {
+       "text": "Deputy? You seeing this?",
+       "status": "new"
+      },
+      {
+       "text": "Deputy. I was here first. Ask anybody.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.place.done",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): he gives up his place",
+     "when": "any",
+     "condition": "",
+     "delivery": "Taking his glass with him.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Have it, then. Have it.",
+       "status": "new"
+      },
+      {
+       "text": "All right. It's only a bit of wood.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.pester.0",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2279; TownStrangers): at a woman of the room",
+     "when": "any",
+     "condition": "",
+     "delivery": "Leaning in.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Evening, miss. They didn't tell us about you.",
+       "status": "new"
+      },
+      {
+       "text": "Come and drink with us. We're good company.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.pester.1",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2279; TownStrangers): at her, she's said no",
+     "when": "any",
+     "condition": "",
+     "delivery": "Pushier; the room hears.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "We rode all day. You can manage a smile.",
+       "status": "new"
+      },
+      {
+       "text": "Nobody's asking you for much.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.pester.2",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2279; TownStrangers): at her, late",
+     "when": "any",
+     "condition": "",
+     "delivery": "Ugly, close.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "I ain't done talking. Stand still.",
+       "status": "new"
+      },
+      {
+       "text": "You'll be civil to a man with money.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.pester.them.0",
+     "speaker": "townswoman",
+     "trigger": "PROPOSED (#2279; TownStrangers): her answer",
+     "when": "any",
+     "condition": "",
+     "delivery": "Flat.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "No. Thank you. No.",
+       "status": "new"
+      },
+      {
+       "text": "I'm working. Find your own company.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.pester.them.1",
+     "speaker": "townswoman",
+     "trigger": "PROPOSED (#2279; TownStrangers): her answer, late",
+     "when": "any",
+     "condition": "",
+     "delivery": "Sharp.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Take your hand off the rail and let me by.",
+       "status": "new"
+      },
+      {
+       "text": "I said no. You heard it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.pester.ask",
+     "speaker": "townswoman",
+     "trigger": "PROPOSED (#2279; TownStrangers): she asks the deputy",
+     "when": "any",
+     "condition": "",
+     "delivery": "Over his shoulder, level.",
+     "needs": {
+      "happening": "strangers",
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 14
+      }
+     },
+     "words": [
+      {
+       "text": "Deputy. Would you tell this man no? He can't hear it from me.",
+       "status": "new"
+      },
+      {
+       "text": "Deputy! A little law over here.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.pester.done",
+     "speaker": "townswoman",
+     "trigger": "PROPOSED (#2279; TownStrangers): nobody stopped him: she gets herself away",
+     "when": "any",
+     "condition": "",
+     "delivery": "Going.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "That's enough. I'm going where you aren't.",
+       "status": "new"
+      },
+      {
+       "text": "God, what a roomful of men. Not one of you.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.shove.0",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2279; TownStrangers): picking on a man of the room",
+     "when": "any",
+     "condition": "",
+     "delivery": "Turning to him.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "What are you looking at?",
+       "status": "new"
+      },
+      {
+       "text": "You've been staring at me since I walked in.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.shove.1",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2279; TownStrangers): picking on him, he's said nothing much",
+     "when": "any",
+     "condition": "",
+     "delivery": "Stepping in.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "You think it's funny?",
+       "status": "new"
+      },
+      {
+       "text": "Say it louder. So they all hear.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.shove.2",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2279; TownStrangers): picking on him, late",
+     "when": "any",
+     "condition": "",
+     "delivery": "Chest to chest.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "Go on. Walk away from me. See what happens.",
+       "status": "new"
+      },
+      {
+       "text": "Somebody ought to teach this town to be polite.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.shove.them.0",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): the man picked on",
+     "when": "any",
+     "condition": "",
+     "delivery": "Hands where they can be seen.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "I wasn't looking at anything.",
+       "status": "new"
+      },
+      {
+       "text": "I've no quarrel with you, mister.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.shove.them.1",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): the man picked on, late",
+     "when": "any",
+     "condition": "",
+     "delivery": "Backing a little.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "I don't want this. Let me by.",
+       "status": "new"
+      },
+      {
+       "text": "Leave off. Please.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.shove.ask",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): he asks the deputy",
+     "when": "any",
+     "condition": "",
+     "delivery": "Not taking his eyes off the man.",
+     "needs": {
+      "happening": "strangers",
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 14
+      }
+     },
+     "words": [
+      {
+       "text": "Deputy. Deputy, he means to hit me.",
+       "status": "new"
+      },
+      {
+       "text": "Deputy, call him off, would you?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.shove.done",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2279; TownStrangers): nobody stopped it: he shoves him",
+     "when": "any",
+     "condition": "",
+     "delivery": "As he shoves.",
+     "needs": {
+      "happening": "strangers",
+      "to": {
+       "alive": true,
+       "awake": true,
+       "within": 10
+      }
+     },
+     "words": [
+      {
+       "text": "There! Now you've something to look at.",
+       "status": "new"
+      },
+      {
+       "text": "Out of my road!",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.laughs",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2279; TownStrangers): stopped by the deputy, their leader isn't minded to go",
+     "when": "any",
+     "condition": "",
+     "delivery": "Amused.",
+     "words": [
+      {
+       "text": "You hear that, boys? The law's in.",
+       "status": "new"
+      },
+      {
+       "text": "We'll be along when we're dry, deputy.",
+       "status": "new"
+      },
+      {
+       "text": "He's only playing, deputy. Ain't you, son?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.goes",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2279; TownStrangers): stopped by the deputy, their leader calls it a night",
+     "when": "any",
+     "condition": "",
+     "delivery": "Unhurried; a last look round.",
+     "words": [
+      {
+       "text": "All right. It's a poor sort of town anyhow. Come on.",
+       "status": "new"
+      },
+      {
+       "text": "Drink up, boys. We've been asked nice.",
+       "status": "new"
+      },
+      {
+       "text": "No need for that. We were leaving.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.done",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2279; TownStrangers): they've had their evening and go",
+     "when": "any",
+     "condition": "",
+     "delivery": "Pleased with himself.",
+     "words": [
+      {
+       "text": "That's us. Obliged for the hospitality.",
+       "status": "new"
+      },
+      {
+       "text": "Good little town. Nobody minds a thing.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.wont",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2279; TownStrangers): the deputy means to take him, and he won't come",
+     "when": "any",
+     "condition": "",
+     "delivery": "Not moving.",
+     "words": [
+      {
+       "text": "For what? Standing here?",
+       "status": "new"
+      },
+      {
+       "text": "You and who else?",
+       "status": "new"
+      },
+      {
+       "text": "I'll finish this first. Then I'll think about it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.comes",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2279; TownStrangers): the deputy takes him and he comes",
+     "when": "any",
+     "condition": "",
+     "delivery": "Hands out from his sides.",
+     "words": [
+      {
+       "text": "All right. All right. I'm coming.",
+       "status": "new"
+      },
+      {
+       "text": "Easy, deputy. You've made your point.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "strangers.left_him",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2279; TownStrangers): one of them taken, to the deputy",
+     "when": "any",
+     "condition": "",
+     "delivery": "Cold.",
+     "words": [
+      {
+       "text": "That's how it is? Fine. We've seen your town.",
+       "status": "new"
+      },
+      {
+       "text": "He never did a thing you'd hang for, deputy. Mind you treat him right.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_in",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): somebody saw them come",
+     "when": "happen strangers_in",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Over} rode in {when}. Hard-looking. Nobody I know.",
+       "status": "new"
+      },
+      {
+       "text": "{Over} at the saloon {when} I never saw before.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_in.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): as above, garbled",
+     "when": "happen strangers_in.nobody",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Over} rode in {when}, they say.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_unpaid",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): one of them drank and wouldn't pay",
+     "when": "happen strangers_unpaid",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} drank a bottle off {whom} {when} and wouldn't pay for it.",
+       "status": "new"
+      },
+      {
+       "text": "{Who} never paid {whom} a cent. Whole bottle gone, and a laugh to finish.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_unpaid.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): as above, who dropped",
+     "when": "happen strangers_unpaid.nobody",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Somebody drank a bottle off {whom} {when} and wouldn't pay.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_place",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): one of them took a man's place at the bar",
+     "when": "happen strangers_place",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Who} told {whom} to move down the bar, and it got done.",
+       "status": "new"
+      },
+      {
+       "text": "{Who} wanted {whom} off the bar and stood there till it was so.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_place.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): as above, who dropped",
+     "when": "happen strangers_place.nobody",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Some fellow shifted {whom} off the bar like a chair.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_ran",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): the whole evening, nobody stopping them",
+     "when": "happen strangers_ran",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Over} had the run of the saloon {when}. Drank for nothing and pushed folk about, and not a soul stopped them.",
+       "status": "new"
+      },
+      {
+       "text": "Did you hear? {Over} did as they pleased in the saloon {when}. Nobody said a word to them.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_watched",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): the whole evening, the deputy asked and standing by",
+     "when": "happen strangers_watched",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Over} did as they pleased in the saloon {when}, and the deputy stood there and watched.",
+       "status": "new"
+      },
+      {
+       "text": "They asked the deputy for help in the saloon {when}. {Over} drinking for nothing, shoving folk about. He never moved.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_watched.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): as news.happen.strangers_watched, the man who led them forgotten",
+     "when": "happen strangers_watched",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Over} did as they pleased in the saloon {when}, and the deputy stood there and watched.",
+       "status": "new"
+      },
+      {
+       "text": "They asked the deputy for help in the saloon {when}. {Over} drinking for nothing, shoving folk about. He never moved.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_watched.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): to Harlan's face",
+     "when": "happen strangers_watched",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You stood there {when} and let {over} do as they pleased. We asked you, too.",
+       "status": "new"
+      },
+      {
+       "text": "{Over} pushed folk about in the saloon {when} and you watched it. What's that badge made of?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_laughed",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): the evening, the deputy's word not enough",
+     "when": "happen strangers_laughed",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Over} did as they pleased in the saloon {when}. The deputy spoke to them. They laughed.",
+       "status": "new"
+      },
+      {
+       "text": "The deputy had a word with those {over} in the saloon {when}. A word's all it was.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_out",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): the deputy sent them on their way",
+     "when": "happen strangers_out",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Over} were making themselves unpleasant in the saloon {when}. The deputy sent them on their way.",
+       "status": "new"
+      },
+      {
+       "text": "The deputy got {over} out of the saloon {when}. Rough ones. They went, too.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_out.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): to Harlan's face",
+     "when": "happen strangers_out.you",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You sent those {over} on their way {when}. I slept better for it.",
+       "status": "new"
+      },
+      {
+       "text": "That was you, seeing {over} out of the saloon {when}. Obliged.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_jailed",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): the deputy jailed one of them",
+     "when": "happen strangers_jailed",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Those rough ones in the saloon {when}: the deputy's put {over} of them in the jail.",
+       "status": "new"
+      },
+      {
+       "text": "The deputy walked {over} of those strangers over to the jail {when}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_jailed.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): to Harlan's face",
+     "when": "happen strangers_jailed.you",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You put {over} of those strangers in the jail {when}. Good.",
+       "status": "new"
+      },
+      {
+       "text": "I hear you've {over} of that lot behind bars. About time somebody did.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_ran.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): as news.happen.strangers_ran, the man who led them forgotten",
+     "when": "happen strangers_ran",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Over} had the run of the saloon {when}. Drank for nothing and pushed folk about, and not a soul stopped them.",
+       "status": "new"
+      },
+      {
+       "text": "Did you hear? {Over} did as they pleased in the saloon {when}. Nobody said a word to them.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_laughed.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): as news.happen.strangers_laughed, the man who led them forgotten",
+     "when": "happen strangers_laughed",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Over} did as they pleased in the saloon {when}. The deputy spoke to them. They laughed.",
+       "status": "new"
+      },
+      {
+       "text": "The deputy had a word with those {over} in the saloon {when}. A word's all it was.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_out.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): as news.happen.strangers_out, the man who led them forgotten",
+     "when": "happen strangers_out",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Over} were making themselves unpleasant in the saloon {when}. The deputy sent them on their way.",
+       "status": "new"
+      },
+      {
+       "text": "The deputy got {over} out of the saloon {when}. Rough ones. They went, too.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_jailed.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2279; TownStrangers): as news.happen.strangers_jailed, the man who led them forgotten",
+     "when": "happen strangers_jailed",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Those rough ones in the saloon {when}: the deputy's put {over} of them in the jail.",
+       "status": "new"
+      },
+      {
+       "text": "The deputy walked {over} of those strangers over to the jail {when}.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    }
+   ]
+  },
+  {
    "id": "day_one",
    "title": "Day 1: the supply run",
    "when": "Day 1, from the sheriff brought in till the night's murder; the paper the morning after",
@@ -34446,6 +35792,163 @@
       }
      ],
      "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.heard.strangers_watched",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2279; TownStrangers): he's heard you were asked and stood by",
+     "when": "any",
+     "condition": "",
+     "delivery": "Quiet, and not pleased.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "{Over} had the run of the saloon, and you were in it. They asked you, and you stood there. I didn't pin that on you for a decoration.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "deputy.heard.strangers_ran",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2279; TownStrangers): he's heard they had the run of the saloon",
+     "when": "any",
+     "condition": "",
+     "delivery": "Level.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "{Over} had the run of the saloon, I hear, and nobody stopped them. That's what the badge is for.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "deputy.heard.strangers_laughed",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2279; TownStrangers): he's heard you spoke to them and they stayed",
+     "when": "any",
+     "condition": "",
+     "delivery": "Dry.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "{Over} laughed at you in the saloon, I'm told. You did speak up. Next time, be sure of the second word.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "deputy.heard.strangers_out",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2279; TownStrangers): he's heard you sent them on their way",
+     "when": "any",
+     "condition": "",
+     "delivery": "Approving, not much of it.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "I hear {over} came looking for trouble and you sent them off without any. I'd no one to sew up. That's how I like it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "deputy.book.strangers",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2279; TownStrangers): the jail's book: one of them, let out since",
+     "when": "any",
+     "condition": "",
+     "delivery": "A nod.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "I see by the book you had {whom} in overnight. He'll have told the others about our hospitality.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "deputy.cell.strangers",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2279; TownStrangers): his word on one of them still held. {when}: when he's let out",
+     "when": "any",
+     "condition": "",
+     "delivery": "Brisk.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      },
+      "deputy": "held"
+     },
+     "words": [
+      {
+       "text": "{Whom} can go at {when}. He can walk after his friends.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-27 (#2279)",
      "takes": []
     }
    ]
