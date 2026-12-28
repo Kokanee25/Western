@@ -36,7 +36,7 @@ nothing is paid for. One leads, one's a hothead, one's green: that decides who s
    **the visit up to a shove**: they ride in, drink, lean, and go; a word, standing between, seeing them out and arrest all work.
 2. **Guns.** The hold-up, the fight in the house, who flees, who gives up, who's hurt; the till and the money followed to the cent; a fine for a
    gun fired in town, now that somebody fires one.
-3. **The jailed man's friends**, that night. Then the blind playtest.
+3. **The jailed man's friends**, that night. Then the blind playtest. (Built, #2292.)
 
 ## Built from (use these, make no second one)
 
