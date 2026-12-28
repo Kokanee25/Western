@@ -54,6 +54,13 @@ func test_each_view_has_its_own_frame_of_its_lots_run() -> void:
 				"a lot's second region has a load's pad of its own")
 	check_eq(s.view_frame(s.VIEWS[1], 500), 500 + (s.SLOT if String(s.VIEWS[1][2]) == String(s.VIEWS[0][2]) else 0), "--pad= moves it")
 	check(s.SLOT >= 40 + 60 + 40 + 300 + 900 + s.DRAWN + s.MEAN, "a slot holds a view's longest waits (RoomLight's settle at its most)")
+	# A view rendered by itself stands still for the views of its load before it: its world has ticked as in the whole run.
+	var counted := {}
+	for v: Array in s.VIEWS:
+		var load_key := [String(v[2]), String(v[7]) if v.size() > 7 else ""]
+		check_eq(s.views_before(v), int(counted.get(load_key, 0)), "%s: the views of its own load before it" % v[0])
+		counted[load_key] = int(counted.get(load_key, 0)) + 1
+	check(s.STILL >= 1 and s.STILL < s.DRAWN, "the world moves, drawn, before it stands still for the mean")
 
 
 func test_the_gate_keeps_its_pace() -> void:
@@ -61,6 +68,8 @@ func test_the_gate_keeps_its_pace() -> void:
 	check(shots.contains("SubViewport.UPDATE_DISABLED"), "screenshots.gd doesn't draw the world through the waits")
 	check(not shots.contains("vp.get_texture().get_image().save_png"), "and saves no single frame: every picture is `_shot`'s mean")
 	check(shots.contains("frames.json"), "it writes down the frame each view was staged at")
+	check(shots.contains("paused = true") and shots.contains("paused = false"), "the mean's frames are of a world standing still")
+	check(shots.contains("people_bands = false"), "and its people tick as they do near you, not by how far the parked player is")
 	var check_py := FileAccess.get_file_as_string(CHECK)
 	check(check_py.contains('"--fixed-fps", "60"'), "golden_check.py starts Godot on the fixed step")
 	check(check_py.contains("def off_pace("), "and fails a view staged late or rendered off the step")

@@ -20,6 +20,7 @@ extends SceneTree
 ## --stall=N idles N frames more after each load (the gate's own test: the pictures must not change);
 ## --drawn=N draws that many frames before the mean (its other test: nothing still settling at DRAWN).
 ## --prof: where the undrawn frames go, by system (Prof's timers), printed for each wait.
+## --singles: each of a view's eight frames saved too (<out>/singles/<view>_<k>.png): what still moves in them.
 ##
 ## --only=a,b renders every view whose name contains a or b. A building's views share one load of
 ## the valley in its region (~25 min under lavapipe, then a few minutes a view; ~12.5 GB: one run at a
@@ -84,6 +85,10 @@ const PAD := 600
 const SLOT := 1500
 const DRAWN := 40
 const MEAN := 8
+## A view's last drawn frames and its mean's are of a world standing still (the tree paused): the mean is of the
+## anti-aliasing's eight jitters, not of a man's sway or a horse's head across them (a man three metres off
+## moved four pixels in the eight, and was doubled in the mean).
+const STILL := 8
 
 ## Run with --fixed-fps (the gate's pace): the waits in frames, each view at its own frame.
 var _fixed := false
@@ -95,6 +100,12 @@ var _frames := {}
 var _mean_s := 0.0
 var _vp: SubViewport
 var _prof := false
+## The still spans (STILL + MEAN frames each) spent since the load: one a view shot, and one for each view of
+## this load that wasn't asked for, so a view rendered by itself has ticked as often as in its lot's whole run.
+var _stills := 0
+var _singles := false
+var _kept: Array[PackedByteArray] = []
+var _kept_size := Vector2i.ZERO
 
 
 func _initialize() -> void:
@@ -159,6 +170,8 @@ func _run() -> void:
 			_drawn = maxi(int(arg.substr(8)), 1)
 		elif arg.begins_with("--pad="):
 			_pad = int(arg.substr(6))
+		elif arg == "--singles":
+			_singles = true
 		elif arg == "--prof":
 			_prof = true
 			load("res://src/debug/prof.gd").on = true
@@ -205,6 +218,7 @@ func _run() -> void:
 			quit(1)
 			return
 		print("loaded %s by frame %d" % [lot_now, Engine.get_process_frames() - epoch])
+		_stills = 0
 		for _i in _stall:
 			await process_frame
 		for v: Array in group:
@@ -215,6 +229,14 @@ func _run() -> void:
 				late = Engine.get_process_frames() > due
 				if late:
 					push_error("screenshots.gd: LATE: %s is staged at frame %d, after its own (%d): the load or the views before it ran past PAD or SLOT" % [name, Engine.get_process_frames() - epoch, due - epoch])
+				# (the still frames of this load's views that weren't asked for: its own ticks as in the whole run)
+				var owed := (views_before(v) - _stills) * (STILL + MEAN)
+				if owed > 0:
+					paused = true
+					for _i in owed:
+						await process_frame
+					paused = false
+					_stills = views_before(v)
 				await _idle(due - Engine.get_process_frames())
 				# (to the frame itself: an await can come back a frame short of the count asked)
 				while Engine.get_process_frames() < due:
@@ -224,6 +246,11 @@ func _run() -> void:
 			await _view(v)
 			var t1 := Time.get_ticks_msec()
 			(await _shot(vp)).save_png("%s/%s.png" % [out, name])
+			if _singles:
+				DirAccess.make_dir_recursive_absolute("%s/singles" % out)
+				for k in _kept.size():
+					Image.create_from_data(_kept_size.x, _kept_size.y, false, Image.FORMAT_RGB8, _kept[k]).save_png(
+							"%s/singles/%s_%d.png" % [out, name, k])
 			print("%s: waits %.0f s (%d frames), drawn and saved %.0f s (the mean %.0f s)" % [name, (t1 - t0) / 1000.0,
 					Engine.get_process_frames() - epoch - staged - _drawn - MEAN, (Time.get_ticks_msec() - t1) / 1000.0, _mean_s])
 			_frames[name] = {"frame": staged, "due": due - epoch, "late": late, "saved": Engine.get_process_frames() - epoch,
@@ -253,6 +280,18 @@ func _run() -> void:
 			# Its pictures are saved: the world goes undrawn again until the next view's last frames.
 			_world(false)
 	quit()
+
+
+## How many views of its own load (its lot's and its region's) come before a view in VIEWS.
+static func views_before(v: Array) -> int:
+	var key := String(v[7]) if v.size() > 7 else ""
+	var n := 0
+	for w: Array in VIEWS:
+		if String(w[0]) == String(v[0]):
+			break
+		if String(w[2]) == String(v[2]) and (String(w[7]) if w.size() > 7 else "") == key:
+			n += 1
+	return n
 
 
 ## The frame of its lot's run a view is staged at (--fixed-fps): PAD a load up to and with its own (its lot's
@@ -307,6 +346,8 @@ func _shot(vp: SubViewport) -> Image:
 	var took := PackedFloat32Array()
 	var t_last := Time.get_ticks_msec()
 	for i in _drawn:
+		if i == maxi(_drawn - STILL, 0):
+			paused = true  # (the world stands still from here to the last of the mean's frames)
 		await process_frame
 		took.append((Time.get_ticks_msec() - t_last) / 1000.0)
 		t_last = Time.get_ticks_msec()
@@ -324,6 +365,10 @@ func _shot(vp: SubViewport) -> Image:
 		img.convert(Image.FORMAT_RGB8)
 		size = img.get_size()
 		shots.append(img.get_data())
+	paused = false
+	_stills += 1
+	_kept = shots if _singles else ([] as Array[PackedByteArray])
+	_kept_size = size
 	var t := Time.get_ticks_msec()
 	var mean := mean_bytes(shots)
 	_mean_s = (Time.get_ticks_msec() - t) / 1000.0
@@ -393,6 +438,10 @@ func _ready_valley(main: Node, lot: String, size: Vector2i) -> SubViewport:
 			w.visible = false
 		player.global_position = Vector3(0, -50, 0)
 		player.set_physics_process(false)
+		# The people tick as they do near you, every tick: by his distance to the parked player a man three
+		# metres from the camera was the far band's, ticked every fourth or eighth, and stood in two places
+		# in a view's eight frames (the close views' man doubled in their mean, #2163).
+		root.get_node(^"Settings").people_bands = false
 	# The valley's place names and posts are a map's, not the picture's.
 	for n in _valley.find_children("*", "Label3D", true, false) + _valley.find_children("Posts", "MultiMeshInstance3D", true, false):
 		n.visible = false

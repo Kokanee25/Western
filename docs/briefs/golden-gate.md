@@ -43,6 +43,13 @@ All of it in the gate's own tools; nothing in the game changes.
   history, the fog's reprojection, the shadow and decal atlases, the pipelines' first use), then eight more are
   read back and their mean saved: a whole cycle of FSR2's jitter at native scale, so the picture no longer
   hangs on which phase the save lands on.
+- **A world standing still for the mean.** The tree is paused for the last `STILL` (8) of the drawn frames and
+  the mean's eight, so the mean is of the jitter alone. Without it whatever moves is doubled: the close views'
+  man sways about 7 cm a second, four pixels across the eight frames, and his face in the mean had half the
+  detail of any one frame (found by the look-over of the first nineteen). A view rendered alone stands still as
+  long as the views of its load before it would have, so its world has ticked as often as in the whole run
+  (`views_before`). And the views' people tick every tick, as they do near you (`people_bands` off): by his
+  distance to the parked player the man was the far band's, moved every fourth tick.
 - **`golden_check.py`:** a view asked for and not rendered is a failure (today it is listed and passed); a
   timeout a lot, so a hung render ends as a red job, not a cancelled nightly.
 - **All nineteen approved again**, each looked at beside its old golden before it goes in (never in a blanket):
@@ -67,6 +74,26 @@ Measured on one lot first (the undertaker's two views: an outdoor front and a sh
 The floor (1.5 mean, 1% of pixels) stays where it is; `tolerances.json` stays empty unless a view's own noise
 earns it. If the pad or the drawn frames can't make a view hold (a thing that moves by wall time, or by a
 thread's luck), the brief's answer is to say which and how far, not to raise the floor.
+
+## Measured (2026-12-28, this container, the undertaker's lot: its front from the street and its showroom by day)
+
+| Measure | Was | Is |
+|---|---|---|
+| The same build twice | 0.02 | front 0.00 (the same bytes), showroom 0.018 |
+| The load made 250 frames longer (`--stall=250`) against a plain run | 1.5 to 2.5 | front 0.013, showroom 0.017 |
+| Frames drawn a view | about 240 | 48 |
+| The lot's render | 25 min of load, then about 240 drawn frames a view (5.8 to 7.3 s a frame here: over 20 min a view) | 15 min: 4 of load, 5 to 6 a view |
+| 48 drawn frames against 160 (`--drawn=160`) | - | showroom 0.08; front 0.51 |
+
+The front's 0.51 is not a picture unsettled: the 160-frame run is saved 1.9 s of game time later, and all of
+the difference is the clouds, the two horses at the rail and the panes' reflections having moved on (the sky's
+cells 1.5 to 3.7 apart, the building and the road 0.02 to 0.3; the two pictures' levels the same to 0.01).
+The other lots' times and the nineteen approvals are in the PR; this container against CI is read from the
+first run of `visual.yml` on the new goldens.
+
+**Seen on the way:** a window's shafts come and go with their dust's clumps, which drift by the shaders' clock
+(`sun_shaft.gdshader`): the showroom's golden of 12-26 caught them thick and the new one, 35 s into its run,
+thin. Both are the game; the gate now always sees the same moment.
 
 ## Not in this
 
