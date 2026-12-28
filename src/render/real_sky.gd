@@ -397,7 +397,9 @@ func update(delta: float) -> void:
 		_env.fog_light_energy = _fog_energy
 		var thin := float(lights.get("fog_far", 0.006)) if is_instance_valid(_far) else float(lights.get("fog", 0.5))
 		# The low sun's dust (low_sun_dust): the street's haze thicker, and lit toward the sun in the sun's colour.
-		var dust := low_sun_dust(sun_dir.y, hour, float(lights.get("dust_dawn", 1.0))) * (1.0 - over)
+		# Never in a room (RealLook.indoors): the fog takes the sky's colour whatever stands behind it, and over a
+		# dim room's ten metres that was a pale veil on its far wall.
+		var dust := low_sun_dust(sun_dir.y, hour, float(lights.get("dust_dawn", 1.0))) * (1.0 - over) * (1.0 - RealLook.indoors)
 		_env.fog_density = dc.config.fog_density * thin + float(lights.get("dust_low_sun", 0.0)) * dust
 		_env.fog_sun_scatter = float(lights.get("dust_sun_scatter", 0.0)) * dust
 		_env.fog_aerial_perspective = float(lights.get("aerial_perspective", 1.0))
@@ -495,7 +497,8 @@ static func twilight_fill(sun_y: float, fill: float, from := TWILIGHT_FROM) -> f
 ## the street's haze has. All of it with the sun from the horizon to 6 degrees up, none from 24 degrees (a high
 ## sun lights the dust from above and the eye looks across it: the town's noon is clear) or once the sun is 6
 ## degrees under (nothing lights it). `dawn` is the morning's share of the evening's: the night lays the day's
-## dust, and wheels, hooves and the wind raise it again by mid-afternoon.
+## dust, and wheels, hooves and the wind raise it again by mid-afternoon. It is the street's: `update` takes it
+## away as the eye goes indoors.
 static func low_sun_dust(sun_y: float, hour: float, dawn: float) -> float:
 	var low := (1.0 - smoothstep(0.1, 0.4, sun_y)) * smoothstep(-0.1, 0.0, sun_y)
 	return low * lerpf(dawn, 1.0, smoothstep(6.0, 15.0, fposmod(hour, 24.0)))

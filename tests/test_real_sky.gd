@@ -262,6 +262,7 @@ func test_real_sky_swaps_the_sky_and_lights_the_world() -> void:
 	sky.update(0.0)
 	var noon_e := dc.sun.light_energy
 	var noon_c := dc.sun.light_color
+	var noon_haze := env.fog_density
 	# (a low sun by the date's own sunset, 19:24 on day 1, #1832: at 18:12 the June sun's still well up)
 	dc.set_time(Calendar.sun_times(dc.day).y - 0.2)
 	await process_frames(2)
@@ -269,6 +270,17 @@ func test_real_sky_swaps_the_sky_and_lights_the_world() -> void:
 	var low_c := dc.sun.light_color
 	check(low_c.b / low_c.r < noon_c.b / noon_c.r - 0.2, "the sun's colour from the air: warmer low (%s, noon %s)" % [low_c, noon_c])
 	check(dc.sun.light_energy < noon_e, "and fainter")
+	# (#2163) The low sun's dust is the street's: the fog takes the sky's colour whatever stands behind it, so in
+	# a room it was a pale veil on the far wall.
+	var low_haze := env.fog_density
+	check(low_haze > noon_haze + 0.002, "the street's haze is dust with the sun low (%s a metre, noon %s)" % [low_haze, noon_haze])
+	check(env.fog_sun_scatter > 0.0, "lit toward the sun")
+	RealLook.indoors = 1.0
+	sky.update(0.0)
+	check(is_equal_approx(env.fog_density, noon_haze), "none of it once the eye is in a room (%s)" % env.fog_density)
+	check(is_zero_approx(env.fog_sun_scatter), "nor its glow")
+	RealLook.indoors = 0.0
+	sky.update(0.0)
 	dc.set_time(12.0)
 	sky.set_coverage(1.0)
 	await process_frames(2)
