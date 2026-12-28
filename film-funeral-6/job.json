@@ -1,0 +1,22 @@
+{
+ "ok": false,
+ "started": "2026-12-28T23:43:25+00:00",
+ "gpu": "NVIDIA RTX 4000 Ada Generation",
+ "cloud": "COMMUNITY",
+ "rate_per_hour": 0.2,
+ "data_center": null,
+ "pod_minutes": 15.02,
+ "terminated": true,
+ "cost_estimate": 0.0501,
+ "month_spend_before": 32.729597153088434,
+ "month_spend_after": 32.729597153088434,
+ "month_cap": 44.0,
+ "wall_s": 906,
+ "error": "the pod never offered SSH",
+ "run": "622",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/52408488595",
+ "branch": "claude/art-light-funeral",
+ "request": "requests/render/film-funeral-6.txt",
+ "sha": "0ab8feaa71e19d87b4a9f8b4f7bc90168d3f086c",
+ "published": "2026-12-28T23:58:32+00:00"
+}
