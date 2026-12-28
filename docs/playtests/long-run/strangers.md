@@ -104,4 +104,4 @@ good reason for it."
 
 - Six minutes from their riding in to the guns out, for a deputy who stands there. A slow burn or a wait: Sean's to say.
 - **Left alone, somebody of the town gets shot**: Rufe goes for them bare-handed, or a ball meant for him finds another. Four plays in four; in three
-  of them that one died, for good. Whether that's wanted is Sean's (his issue: see the status entry).
+  of them that one died, for good. Whether that's wanted is Sean's (#2290).
