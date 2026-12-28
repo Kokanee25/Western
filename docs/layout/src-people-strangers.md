@@ -41,7 +41,7 @@ Part of `src-people.md` (the town's folk). #2279, #2286, `docs/briefs/strangers-
   - **The room** goes quiet while a gun's out, a fight's on or a man's being beaten (`hot`, `hush`): no story, no order, nobody calls his cards.
   - **Told**: `strangers_beat`, `_gun_on` (a gun on a man, and it came to nothing), `_till`, `_purse`, `_guns`, `_fight`, `_back`; the doctor's
     `TownDeputy.ROUGH`. Sent off and then shot at, the evening's told over as the fight
-    (`_told_over`). Shooting one who'd a gun on somebody isn't a charge (`TownNews.GUN_ON`, `had_cause`).
+    (`_told_over`); a fight he was asked to stop and only watched is told as `_watched` too (`_tell_evening`). Shooting one who'd a gun on somebody isn't a charge (`TownNews.GUN_ON`, `had_cause`).
   - **Their dead** go to the undertaker as the town's do (`to_bury`, `FolkDayBook._dead_step`; `BodyStages.body_of` makes one again from his card), and
     don't ride again (`living`: another of his role, or nobody).
   - **A gun fired in town** is `TownFines`' `fine.gun` (`gun_c`), for a townsman or one of them on his way out.

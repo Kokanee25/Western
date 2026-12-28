@@ -621,7 +621,10 @@ func _answered(delta: float, ma: HumanBody, mw: HumanBody, harlan: Node3D) -> St
 	_still_between(ma, mw, harlan)
 	if harlan != null:
 		var was: Vector3 = h.get("me", harlan.global_position)
-		h["still_s"] = 0.0 if was.distance_to(harlan.global_position) > 0.005 else float(h.get("still_s", 9.0)) + delta
+		# (On his own feet, or set there; not knocked a hand's breadth by the man being beaten beside him.)
+		var went := was.distance_to(harlan.global_position)
+		var walked := went > 0.005 and (not harlan is Player or (harlan as Player).is_walking() or went > 0.3)
+		h["still_s"] = 0.0 if walked else float(h.get("still_s", 9.0)) + delta
 		h["me"] = harlan.global_position
 	var by := hp.trouble._harlan_answers(h, [ma], d.answers, delta, harlan, mw.global_position, ma.global_position)
 	if by == "between" and float(h.still_s) > 0.6:

@@ -79,6 +79,28 @@ func _story(verb: StringName) -> Dictionary:
 	return of[-1] if not of.is_empty() else {}
 
 
+## What it comes to when the player goes from 2 m off to right between two men, 5 cm a step, walking `meant` or not at all.
+func _edged_in(meant: Vector3) -> String:
+	var a := valley.folk.folk_man(&"earl")
+	var b := valley.folk.folk_man(&"drifter")
+	var was: Array = [a.global_position, b.global_position, player.global_position, player._meant]
+	var at := Vector3(0, 0, 0)
+	a.global_position = at
+	b.global_position = at + Vector3(2.0, 0, 0)
+	_st().h = {"stayed": false, "gesture": HeadGesture.new(), "heat": 0.0, "w": b.person_id, "a": a.person_id}
+	player._meant = meant
+	var by := ""
+	for i in 41:
+		player.global_position = at + Vector3(1.0, 0, 2.0 - 0.05 * i)
+		by = by if by != "" else _st()._answered(0.05, a, b, player)
+	_st().h = {}
+	a.global_position = was[0]
+	b.global_position = was[1]
+	player.global_position = was[2]
+	player._meant = was[3]
+	return by
+
+
 func _cents() -> int:
 	var n := 0
 	for id: Variant in valley.folk.happen.money.cents:
@@ -135,6 +157,10 @@ func test_past_the_shove() -> void:
 	check(await _till(func() -> bool: return int(_st().visit.get("stops", 0)) > stops, 3.0), "you're on your feet: that stopped them %s" % [_st().report()])
 	check(await _gone(), "off they go")
 	check(_cents() >= town, "the bottle's the house's or it isn't, and nobody's poorer (%d, %d)" % [_cents(), town])
+
+	# --- Knocked in between two of them, a hand's breadth at a time, is no step of yours; walked there, it is.
+	check(_edged_in(Vector3.ZERO) == "", "the man beaten beside him shoves him between them: he's done nothing")
+	check(_edged_in(Vector3(0, 0, 1)) == "between", "on his own feet, that's a stand")
 
 	# --- The till, stopped.
 	town = _cents()
