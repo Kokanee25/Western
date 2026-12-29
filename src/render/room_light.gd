@@ -1974,6 +1974,7 @@ func _openings_light(r: Room, clock: DayCycle, sky: Vector2) -> void:
 		if r.daylight and o.kind != &"hole":
 			# The same light whatever its cone (each building's `window_day` was set through DAY_LOBE's).
 			day_e *= DAY_LOBE / maxf(lobe(tn.day_window_spread, tn.day_window_angle_attenuation), 0.01)
+			day_e *= lerpf(1.0, day_steep(float(o.get("tilt", tn.day_window_tilt))), tn.day_window_steep_keep)
 		var e := (night_e + day_e) * size
 		var shown := e > 0.001
 		o["day_e"] = day_e * size if shown else 0.0  # (its bounce by day: `_day_light`)
@@ -2039,10 +2040,18 @@ static func day_spread(tilt: float) -> float:
 ## wall: the cone's edge then fell on the end wall as a curve, a compass arc of light starting a metre from the
 ## corner (#2163, the church's blind critic: "a spotlight's edge, which a window does not have"). A window is a
 ## flat patch of sky: it lights everything in front of its wall and nothing behind it, with no edge between. So
-## the cone stays near level and as wide as the wall allows (90 + day_window_back - its lean), where the engine's
-## cosine profile is all but out at the rim, and only the bounce off the floor (`_day_bounce`) follows the aim.
+## the cone leans no more than the wall allows it whole (90 + day_window_back - day_window_spread), where the
+## engine's cosine profile is all but out at the rim, and only the bounce off the floor (`_day_bounce`) follows
+## the aim. Its light is what it was (`day_steep`).
 static func day_axis(tilt: float) -> float:
 	return minf(tilt, tune().day_window_axis_max)
+
+
+## What a window aimed `tilt` degrees down gave of a level one's light when its cone was squeezed to its aim
+## (`day_spread(tilt)` against the cone it has now): 1 up to day_window_axis_max, 0.69 at 31.
+static func day_steep(tilt: float) -> float:
+	var edge := tune().day_window_angle_attenuation
+	return lobe(day_spread(tilt), edge) / maxf(lobe(day_spread(day_axis(tilt)), edge), 0.01)
 
 
 ## What a spot's cone holds of a sphere's light, over 2 pi: its profile (the engine's 1 - rim^edge, the rim by

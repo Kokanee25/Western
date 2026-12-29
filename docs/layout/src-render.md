@@ -326,13 +326,14 @@ its open share (`open_share`: `open_cells` squared rays from 0.3 m outside to pa
 light, and a board pulled off gives it back. Each is looked at again in turn (a round every `open_recheck` seconds: what no event tells),
 a moment after a member of its building breaks, and 20 times a second while a door by it swings (`Doors.moving()`); its light eases over
 `open_ease`. A sun patch is cast from outside through the wall (`ray_past_glass`), so boards stop it too.
-A daylight window's cone is a cosine about its axis (`day_window_spread` 85, its edge 1: Lambert's law, so no cone's edge
+A daylight window's cone is a cosine about its axis (`day_window_spread` 78, its edge 1: Lambert's law, so no cone's edge
 on the next wall), the same light whatever its cone (`DAY_LOBE` over `lobe()`). **A window can't light its own wall**
 (#2163): its spot stands a hand in front of the wall, so its cone points no more than `day_window_back` (4) degrees
 back past straight down (`day_spread`), where it used to fall on the lower sash and the boards from centimetres
 off in the cone's shape. **Its cone and its aim are two things** (`day_axis`): the cone itself leans no more than
-`day_window_axis_max` (9, which with 85 and 4 needs no narrowing), and the aim (`o.tilt`, at the floor
-`day_window_aim` of the way across) is only where its floor bounce lands. A part-shut opening's spot
+`day_window_axis_max` (16, which with 78 and 4 needs no narrowing), and the aim (`o.tilt`, at the floor
+`day_window_aim` of the way across) is only where its floor bounce lands; a steeply aimed window still gives
+what it gave squeezed (`day_steep`, `day_window_steep_keep`), since every building's level was set with that. A part-shut opening's spot
 stands where it is open (`open_part`, the box of the cells `open_share`'s rays got through: a shut door's light
 is its transom's, not a lamp at the middle of its leaf). Its far wall (its reach, its bounce's
 place) is the farthest of six level rays across it (`_far_wall`): what stands in the window isn't the room's wall. A zone's least fill by day is the day
@@ -375,15 +376,16 @@ rooms that need one. `room_fills` off is the house's one fill (the lab's before)
 edge, 1.5 m from the corner). It was the day cone's rim: the cone leaned with its aim, and past 16 degrees it was
 squeezed to 90 + `day_window_back` - tilt (63 at the church's 31) so that nothing pointed back at the window's
 own wall; the engine's profile, 1 - rim^e, meets nothing with a slope for every e (0.7 and 0.5 were refused by
-eye in the church). Now the cone is near Lambert's own lobe: it leans 9 degrees at most and is 85 wide, so its
-rim lies within 4 degrees of the window's own wall, where the cosine has all but gone out, and the sky's
-downward lean is carried by the floor bounce alone, which still lands where the window is aimed. Tried in the
-church on the rig (`tools/lighting_bakeoff/variants/cone_before.json` is the before): capping the aim itself at
-16, or level at 78, left small arcs in the corners; 89 is cleanest but a shadowed spot can't draw it (its shadow
-map is a perspective of twice the cone and breaks up on the pews), and unshadowed windows light through
-partitions. The spot can't stand in or behind the wall instead: with shadows on, the sash bars throw a fan of
-hard shadows from a point, and the reveals a few centimetres off burn out (the falloff is the inverse square).
-What it costs: a window lights the ceiling and the far wall more and the floor at its foot less than it did.
+eye in the church). Now the cone is never squeezed: it leans 16 degrees at most and keeps its 78, so its rim
+lies within 12 degrees of the window's own wall, where the cosine has all but gone out, and the sky's downward
+lean is carried by the floor bounce alone, which still lands where the window is aimed. The window's light is
+what it was (`day_steep`: 0.69 of a level one's at the church's 31), so the rooms keep their levels: less of it
+on the floor at the window's foot, more on the walls. Tried on the rig (`tools/lighting_bakeoff/variants/
+cone_before.json` is the before): a wider cone hides the rim better (85 and 9: the church's end wall clean) but a
+shadowed spot's shadow map is a perspective of twice its cone, and it breaks into blocks on the store's ceiling
+at 85, faintly at 80, on the pews at 89; unshadowed windows light through partitions. The spot can't stand in or
+behind the wall instead: with shadows on, the sash bars throw a fan of hard shadows from a point, and the
+reveals a few centimetres off burn out (the falloff is the inverse square).
 **Through the twilight** (#2163): a window's light and its share of the fill are the greater of the day's
 (`daylight` x `sky_level`) and `dusk_level` (`day_window_dusk` till the sun is a degree under, down with the sky
 to nothing at 12 under), cooling to `dusk_window_colour` as the sun goes under (`dusk_cool`); the fill's night

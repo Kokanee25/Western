@@ -543,6 +543,11 @@ func test_by_day_a_windows_cone_is_never_squeezed_and_its_bounce_keeps_its_aim()
 	check_near(RoomLight.day_spread(RoomLight.day_axis(tn.day_window_tilt_max)), tn.day_window_spread, 0.01,
 			"at its steepest aim the cone is still the whole day_window_spread")
 	check(tn.day_window_axis_max + tn.day_window_spread <= 90.0 + tn.day_window_back + 0.01, "the dials agree: that lean needs no squeeze")
+	check_near(RoomLight.day_steep(tn.day_window_axis_max), 1.0, 0.001, "aimed no steeper than its cone leans, it gives all its light")
+	check(RoomLight.day_steep(31.0) > 0.6 and RoomLight.day_steep(31.0) < 0.8, "aimed 31 down it gives what it gave squeezed (%.2f of it)" % RoomLight.day_steep(31.0))
+	# (The test room's windows are aimed 12 to 15 down: a cap of 6 for it, so the two differ.)
+	var cap := tn.day_window_axis_max
+	tn.day_window_axis_max = 6.0
 	var parts: Array = await _day_room(&"day_cone_axis")
 	var b: FalseFrontBuilding = parts[0]
 	var rl: RoomLight = parts[1]
@@ -575,6 +580,7 @@ func test_by_day_a_windows_cone_is_never_squeezed_and_its_bounce_keeps_its_aim()
 		check(found, "aimed %.0f down, its bounce is on the floor where it is aimed, not where the cone points (%s:%s)" % [tilt, o.kind, why])
 	check(seen >= 2, "the room's windows were looked at (%d)" % seen)
 	check(steep >= 1, "one at least is aimed steeper than its cone leans (%d)" % steep)
+	tn.day_window_axis_max = cap
 	await _tidy(parts)
 
 
