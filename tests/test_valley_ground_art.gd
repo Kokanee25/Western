@@ -515,3 +515,82 @@ func test_surface_trough_keeps_the_water_and_the_original_damageable_members() -
 		check_near(mat.get_shader_parameter(&"trough_base"), 0.31, 0.001, "damp line relative to the trough")
 		var box := m.drawn_transform() * m.drawn_mesh().get_aabb()
 		check(AABB(-m.size * 0.5, m.size).grow(0.001).encloses(box), "mesh fits its member")
+
+
+func test_relief_follows_the_drawn_grid_and_leaves_a_hole_open() -> void:
+	const Relief := preload("res://src/art/occidental_relief.gd")
+	var land := ValleyGround.new()
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var c := PackedColorArray()
+	for j in 4:
+		for i in 4:
+			v.append(Vector3(2*i, float(i*j), 2*j))
+			n.append(Vector3.UP)
+			c.append(Color.WHITE)
+	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_NORMAL] = n
+	a[Mesh.ARRAY_COLOR] = c
+	var idx := land._grid_index(3, 3, {Vector2i(1, 1): true})
+	a[Mesh.ARRAY_INDEX] = idx
+	land.free()
+	var mat := ShaderMaterial.new()
+	mat.shader = load(ValleyGroundArt.SHADER)
+	Relief.enable(mat)
+	var refine: Callable = mat.get_meta(&"refine_ground")
+	refine.call(a, Vector3(192,0,0), 3, 3)
+	check_eq(a[Mesh.ARRAY_VERTEX].size(), 16, "distant mesh unchanged")
+	refine.call(a, Vector3(8,0,-6), 3, 3)
+	check_eq(a[Mesh.ARRAY_INDEX].size(), idx.size() * Relief.DIVISIONS * Relief.DIVISIONS, "eight quads refined")
+	var points: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var weights: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	var clear := true
+	var seam := true
+	var moved := false
+	for i in range(16, points.size()):
+		var p := points[i]
+		var edge := maxf(absf(p.x - 3.0), absf(p.z - 3.0))
+		clear = clear and edge >= 1.0
+		if edge == 1.0 or edge == 3.0:
+			seam = seam and weights[i].x == 0.0
+		moved = moved or weights[i].x == 1.0
+	check(clear, "hole stays clear")
+	check(seam, "mesh matches both the dig and the coarse grid")
+	check(moved, "only the interior receives displacement")
+	check_eq(points[16 + (Relief.DIVISIONS + 2) * (Relief.DIVISIONS / 2)].y, 0.0, "original diagonal")
+	check_eq(points.size(), 16 + 8 * (Relief.DIVISIONS + 1) * (Relief.DIVISIONS + 1), "local refinement only")
+	check_eq(idx.size(), 48, "shared index untouched")
+
+
+func test_relief_low_plants_repeat_and_keep_the_paths_clear() -> void:
+	const Plants := preload("res://src/art/occidental_meadow.gd")
+	var first := Plants.meadow(ValleyTerrain.main()).surface_get_arrays(0)
+	var second := Plants.meadow(ValleyTerrain.main()).surface_get_arrays(0)
+	check(first[Mesh.ARRAY_VERTEX] == second[Mesh.ARRAY_VERTEX], "same plants at the same sites")
+	var clear := true
+	var town := ValleyTown.new()
+	town.layout = ValleyLayout.main()
+	town.terrain = ValleyTerrain.main()
+	town._find_walks()
+	var lot: Dictionary = town.walks.filter(func(w): return w.id == "saloon")[0]
+	town.free()
+	var roots := 0
+	var tips := 0
+	var points: PackedVector3Array = first[Mesh.ARRAY_VERTEX]
+	var uv: PackedVector2Array = first[Mesh.ARRAY_TEX_UV]
+	for i in points.size():
+		var p := points[i]
+		# Worst-case excursion from occidental_wind.gdshader, including rustle.
+		var bend := uv[i].x * (1.0 + 0.35 + 0.28)
+		var margin := 0.20 if uv[i].x == 0.0 else 0.02
+		var from_edge := absf(p.x - float(lot.door)) - float(lot.door_w) * 0.5
+		clear = clear and absf(p.z) - 0.036 * bend > 5.0
+		clear = clear and (p.z > 0.0 or from_edge - 0.098 * bend > margin)
+		if uv[i].x == 0.0:
+			roots += 1
+		elif uv[i].x > 0.5:
+			tips += 1
+	check(clear, "clear of the cart path and actual stair edges even in a gust")
+	check(roots > 0 and tips > 0, "fixed roots and flexible seed heads")

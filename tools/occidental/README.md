@@ -25,6 +25,7 @@ python3 tools/occidental/lab.py play patina
 python3 tools/occidental/lab.py play block
 python3 tools/occidental/lab.py play canopy
 python3 tools/occidental/lab.py play surface
+python3 tools/occidental/lab.py play relief
 python3 tools/occidental/lab.py play bounce
 python3 tools/occidental/lab.py play daylight
 python3 tools/occidental/lab.py play both
@@ -185,6 +186,16 @@ Run `python3 tools/occidental/lab.py play surface` to walk the new pass. It adds
 * Walk up the steps, turn your back to the sunny road and walk inside. Screen-space indirect lighting (SSIL) can only bounce light from visible surfaces. A little extra sky fill keeps the shaded porch readable as the street leaves the frame. The light changes fade inside, at night and away from the saloon. This pass leaves the sun and SDFGI settings alone.
 
 Run `python3 tools/occidental/lab.py ground surface` for six matched views, including the foot of the steps and the porch. `python3 tools/occidental/lab.py compare surface` compares the two modes on the valley lighting route. The comparison uses the canopy pass as the control. Godot draws ten warm-up frames for the reflection probes, then renders both sides at 1280 × 720. Check frame times and screen-edge changes while walking on a target GPU.
+
+## Board edges, ground displacement and vegetation
+
+Run `python3 tools/occidental/lab.py play relief` to walk the saloon stretch of Main Street. This adds `--occidental-relief` to the surface pass.
+
+* At the stairs, look along the chipped leading edges. Each bevel tapers to meet the end grain. The boards on the porch have skewed cuts and the siding varies along both edges. The existing stair ramp and breakable members stay in place.
+* Look down the street from the hitching rail. Over a 36 × 16 metre area, the finest terrain block goes from two metres between points to 6.25 cm. The vertex shader follows the existing wheel tracks and builds small ridges along the shoulders. Displacement is limited to 4.5 cm down and 5.3 cm up. It fades at the perimeter and around excavations. Collision, digging and saves still use the original heights.
+* Check the cottonwood trunks and clusters of olive and silver leaves. Low plants and tall seed heads grow in 22 sheltered patches. They share the bunchgrass wind and leave the middle of the stairs clear.
+
+Run `python3 tools/occidental/lab.py ground relief` for seven comparisons against `surface`, including a low view across the wheel tracks. Run `python3 tools/occidental/lab.py compare relief` for the valley lighting route. Check close foot and hoof contact, the cost of rebuilding the mesh when digging, and frame times on the target GPU before using this outside the lab.
 
 ## Compare in the valley
 

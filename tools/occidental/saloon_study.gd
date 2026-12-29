@@ -57,7 +57,7 @@ static func _street(vp: SubViewport) -> bool:
 
 
 static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: String,
-		scatter: ValleyScatter, extension: Array) -> int:
+		scatter: ValleyScatter, extension: Array, land: ValleyGround) -> int:
 	var env := cam.environment
 	var toward := sun.global_basis.z
 	var sky := ShaderMaterial.new()
@@ -90,6 +90,7 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 	var frontage := "--frontage" in OS.get_cmdline_user_args()
 	var threshold := "--threshold" in OS.get_cmdline_user_args()
 	var patina := "--patina" in OS.get_cmdline_user_args()
+	var relief := "--relief" in OS.get_cmdline_user_args()
 	var surface := "--surface" in OS.get_cmdline_user_args()
 	var canopy := "--canopy" in OS.get_cmdline_user_args()
 	var east_block := "--block" in OS.get_cmdline_user_args()
@@ -223,13 +224,24 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 					if surface:
 						views.append(["steps", Vector3(7.74, 1.37, -4.10), Vector3(8.95, 0.54, -6.65), 49.0])
 						views.append(["gallery", Vector3(10.3, 2.63, -8.05), Vector3(13.2, 2.38, -10.22), 46.0])
+						if relief:
+							views.append(["rut", Vector3(7.1, 0.32, -2.75), Vector3(12.4, 0.60, -5.35), 50.0])
 						await _warm_porch(vp, cam, views[3])
-						if not await _views(vp, cam, views, extension, out, false):
+						if not relief and not await _views(vp, cam, views, extension, out, false):
 							return 1
 						preload("res://src/art/occidental_surface.gd").dress(vp.get_node("Building_saloon"), block)
 						scatter.art.material.set_shader_parameter(&"occidental_surface", true)
 						light.surface_fill(env, 1.0)
 						await vp.get_tree().process_frame
+						if relief:
+							if not await _views(vp, cam, views, extension, out, false):
+								return 1
+							preload("res://src/art/occidental_surface.gd").relief(vp.get_node("Building_saloon"),
+									block, vp.get_node("OccidentalGrove"))
+							preload("res://src/art/occidental_relief.gd").enable(scatter.art.material)
+							for patch in land._blocks.values():
+								patch.mi.mesh = land._block_mesh(patch)
+							await vp.get_tree().process_frame
 		if not await _views(vp, cam, views, extension, out, trial):
 			return 1
 		if threshold and not patina:

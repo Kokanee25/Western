@@ -44,3 +44,28 @@ static func _trough(trough: WaterTrough) -> void:
 		trough.unbatch(m)
 		PropKit.dress_lib(m, "lib:rough_pine_batten/old")
 		m.drawn_node().material_override = wood
+
+
+static func relief(saloon: Node3D, street: ValleyStreetDressing, grove: Node3D) -> void:
+	for house in [saloon, saloon.get_parent().get_node_or_null("Building_hotel")]:
+		if house:
+			for part in ["exterior", "trim"]:
+				var finish: Dictionary = house.finish(part)
+				if String(finish.get("entry", "")).begins_with("painted_"):
+					house._lib_material(finish, house.global_position.y).set_shader_parameter(&"wane", true)
+	var walk := street.town.get_node("Walk_saloon") as Boardwalk
+	for m: StructureMember in walk.get_members():
+		var part := String(m.member_id).get_slice("/", 1)
+		if part == "plank" or part == "fascia":
+			var mat := m.drawn_material() as ShaderMaterial
+			if mat and mat.get_shader_parameter(&"patina") == true:
+				mat.set_shader_parameter(&"wane", true)
+		if part == "step" or part == "end_step":
+			# Patina has already oriented and unbatched both flights.
+			var s := m.size
+			if part == "end_step":
+				s = Vector3(s.z, s.y, s.x)
+			var p := m.global_position
+			var grain := float(posmod(hash(m.member_id), 100000)) / 100000.0
+			m.drawn_node().mesh = WOOD._step(s, grain, ValleyTerrain.main().height(p.x, p.z), true, true, true)
+	preload("res://src/art/occidental_meadow.gd").plant(grove)

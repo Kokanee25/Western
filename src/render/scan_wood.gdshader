@@ -80,6 +80,7 @@ uniform vec2 wear_band = vec2(0.85, 1.15);
 // flips, no shifts, no large-scale layer) or part 5 (every board true).
 uniform float variety : hint_range(0.0, 1.0) = 1.0;
 uniform bool patina = false;
+uniform bool wane = false;
 uniform float street_wear = 0.0;
 uniform float trough_base = -1000.0;
 uniform float warp_gain = 1.0;
@@ -294,6 +295,19 @@ void vertex() {
 			VERTEX.x += 0.032 * rnd(seed, 99.0) * CUSTOM0.y;
 			VERTEX.z += 0.004 * rnd(seed, 102.0) * a;
 		}
+	}
+	// Wane along the two sawn edges. Calculate from board coordinates
+	// on every face, including the end grain and the shadow pass.
+	if (wane && !raw_cut && c2.w < 9.5 && W > 0.055 && L > 0.26) {
+		float deck = 1.0 - step(0.1, abs(c2.w - 5.0));
+		float side_seed = seed + sign(w) * 0.318;
+		float split = 1.0 - smoothstep(0.0, 0.21, abs(a - 0.8 * rnd(side_seed, 73.0)));
+		float waviness = 0.5 + 0.5 * sin(9.0 * a + 73.0 * side_seed);
+		float shrink = 0.001 + 0.0028 * waviness + 0.0038 * split;
+		dy -= w * shrink * street_wear * (1.0 + deck * 0.64);
+		dz += (1.0 - a*a) * (0.0048 * w * rnd(seed, 71.0) - 0.005 * split * abs(w));
+		// A skewed crosscut at the loose ends of the porch boards.
+		VERTEX.x -= deck * CUSTOM0.y * (0.013 + w * 0.012 * rnd(seed, 72.0));
 	}
 	// (raw wood: how deep in the board's thickness, carried in v_cover's x: the varyings are at the limit, 32)
 	float raw_depth = c1.z * 0.5 - abs(VERTEX.z);

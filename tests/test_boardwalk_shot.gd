@@ -172,3 +172,36 @@ func test_patina_step_courses_stay_under_the_cap() -> void:
 		check(built.has_meta(&"board_frame"), "one damageable step")
 		if size.y > 0.5:
 			check(built.surface_get_array_len(0) > plain.surface_get_array_len(0), "several courses")
+
+
+func test_relief_chips_make_a_closed_bevel_inside_the_step() -> void:
+	const Wood := preload("res://src/art/occidental_wood.gd")
+	var size := Vector3(1.8, 0.29, 0.30)
+	var original := Wood._step(size, 0.42, 0.0, true, true)
+	var chipped := Wood._step(size, 0.42, 0.0, true, true, true)
+	check(chipped.has_meta(&"board_frame"), "still one damageable board frame")
+	check(AABB(Vector3(0, -0.15, -0.145), Vector3(size.x, size.z, size.y)).grow(0.0001).encloses(chipped.get_aabb()), "inside step")
+	var a := chipped.surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	check(v.size() > original.surface_get_array_len(0), "finer lip")
+	var bevels := 0
+	var corners := {}
+	for i in v.size():
+		var key := Vector3i((v[i] * 10000).round())
+		corners[key] = int(corners.get(key, 0)) + 1
+		if n[i].y > 0.1 and n[i].z > 0.1:
+			bevels += 1
+	check(bevels > 180, "the bevel has its own normals")
+	var attached := true
+	for i in v.size():
+		if n[i].y > 0.1 and n[i].z > 0.1:
+			attached = attached and corners[Vector3i((v[i] * 10000).round())] >= 2
+	check(attached, "every bevel vertex meets the cap or its front face")
+	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var sound := true
+	for i in range(0, idx.size(), 3):
+		var p := v[idx[i]]
+		var area := (v[idx[i+1]] - p).cross(v[idx[i+2]] - p)
+		sound = sound and area.length_squared() > 1e-15
+	check(sound, "no collapsed faces where the cut runs out")

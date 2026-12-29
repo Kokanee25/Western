@@ -7,7 +7,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 - **Realistic, graded like the period** (Sean 2026-12-08, #1746: not toward RDR2; the look bible
   `docs/concept/look-bible/`). Period grades A Remington, B albumen, C Bierstadt (`config/looks/grade_*.json`,
   `Settings.period_grade`, `--grade=`). [Occidental lab](../../tools/occidental/README.md) on this branch.
-  `lab.py ground [verge|porch|light|grove|street|road|landscape|frontage|threshold|patina|block|canopy|surface]` for matched views.
+  `lab.py ground [verge|porch|light|grove|street|road|landscape|frontage|threshold|patina|block|canopy|surface|relief]` for matched views.
   **A dialled back with its colour is the default** (Sean 2026-12-10, #1804: "not just a sepia filter"; `grade_remington_soft`,
   grade=4 in saloon B's variants), with RoomLight's night openings (`opening_night_tilt`, `opening_night_sky`). The moon:
   A + B (Sean, #1804): the moon's arc raised (`config/day_cycle.tres` moon_tilt -30, was -79.3) and the windows' share 1.4; its dust shafts at `moon_gain` 4 (#1831), no gaps' by the moon (#1838); their strength: Sean's on #1842.

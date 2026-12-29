@@ -76,6 +76,7 @@ uniform float street_lane = 2.4;
 uniform float lane_wander = 0.45;
 // Main Street's boardwalks' street edge, from the street's middle (m): the dust gathers against it.
 uniform bool occidental_verge = false;
+uniform bool occidental_relief = false;
 uniform bool occidental_surface = false;
 uniform bool occidental_patina = false;
 uniform bool occidental_road = false;
@@ -361,8 +362,35 @@ float straw(vec2 p, float cell, float chance) {
 	return s;
 }
 
+// Only the fine grid carries a nonzero weight. Reuse the same wheel
+// paths as the fragment pass so shadows, ridges and damp hollows agree.
+varying float road_mesh;
+varying float shoulder_height;
+
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	road_mesh = 0.0;
+	shoulder_height = 0.0;
+	if (occidental_relief && UV.x > 0.0) {
+		vec2 p = world_pos.xz;
+		vec4 map = textureLod(map_a, ((p - map_origin) / map_spacing + 0.5) / map_size, 0.0);
+		float cls = road_class(p);
+		if (cls > 0.5 && cls < 1.5) {
+			float lane, busy, crown;
+			vec2 wheels;
+			float r = road_profile(p, map.r, cls, map.g, lane, busy, crown, wheels);
+			float verge = smoothstep(3.4, 6.6, abs(p.y));
+			float bank = fbm(p * vec2(1.8, 3.7));
+			float grit = vnoise(p * 10.7);
+			road_mesh = UV.x;
+			shoulder_height = road_mesh * ((bank - 0.46) * 0.075 + (grit - 0.48) * 0.022
+					+ smoothstep(0.50, 0.77, bank) * 0.032) * mix(0.33, 1.0, verge);
+			float rut = r * (0.7 + vnoise(p * 0.6) * 0.6) + wheels.y * 0.42 * (1.0 - wheels.x);
+			float dy = clamp(road_mesh * rut * rut_depth + shoulder_height, -0.045, 0.053);
+			VERTEX.y += dy;
+			world_pos.y += dy;
+		}
+	}
 	world_nrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
@@ -446,7 +474,7 @@ void fragment() {
 			float cr;
 			for (int k = 0; k < 2; k++) {
 				float depth = -rut_h * rut_depth * rut_scale;
-				shift = per_m * depth * near * rut_fine;
+				shift = per_m * depth * near * rut_fine * (1.0 - road_mesh);
 				rut_h = road_profile(xz + shift, across + dot(across_dir, shift), cls, half_w, lm, tr, cr, wheels) * on_road;
 			}
 			txz = xz + shift;
@@ -744,6 +772,12 @@ void fragment() {
 		g.nrm += mask * mix(clay.nrm * 1.12, stone.nrm * 1.28, coarse);
 		h += mask * fine_mask * (relief * 0.004 + (bank - 0.5) * 0.028);
 		rough = mix(rough, clamp(mix(clay.rough, stone.rough, coarse) - 0.17 * bed_wear, 0.57, 0.97), 0.8 * mask);
+	}
+	if (road_mesh > 0.0) {
+		// The fine rut profile already contributes its slope below. Only
+		// add the coarse earth here, darkening the hollows between clods.
+		h += shoulder_height * near;
+		col *= 1.0 + clamp(shoulder_height * 8.0, -0.26, 0.21);
 	}
 	if (dug_tile) {
 		float loose = clamp(COLOR.r * 4.0, 0.0, 1.0);

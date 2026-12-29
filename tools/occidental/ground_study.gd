@@ -90,7 +90,7 @@ func _run() -> void:
 			for z in range(-1, 2):
 				var extra = land._build_block(0, Vector2i(block.floor()) + Vector2i(2, z), null)
 				extension.append(extra.mi)
-		quit(await study.shoot(vp, cam, sun, out, groups[0], extension))
+		quit(await study.shoot(vp, cam, sun, out, groups[0], extension, land))
 		return
 	# The second study holds the ground fixed and changes only the wood.
 	for i in 2:

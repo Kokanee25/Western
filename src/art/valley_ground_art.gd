@@ -91,6 +91,8 @@ func _make(dug: bool) -> ShaderMaterial:
 	m.set_shader_parameter(&"occidental_patina", "--occidental-patina" in OS.get_cmdline_user_args())
 	m.set_shader_parameter(&"occidental_road", "--occidental-road" in OS.get_cmdline_user_args())
 	m.set_shader_parameter(&"occidental_landscape", "--occidental-landscape" in OS.get_cmdline_user_args())
+	if not dug and "--occidental-relief" in OS.get_cmdline_user_args():
+		preload("res://src/art/occidental_relief.gd").enable(m)
 	return m
 
 

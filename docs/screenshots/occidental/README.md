@@ -1,8 +1,93 @@
 # Salt Creek · The New Occidental
 
-[Ground, timber and indirect light](#ground-timber-and-indirect-light) · [Canopy](#canopy) · [East block](#east-block) · [Coat, timber and dirt](#coat-timber-and-dirt) · [The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
+[Board edges, ground displacement and vegetation](#board-edges-ground-displacement-and-vegetation) · [Ground, timber and indirect light](#ground-timber-and-indirect-light) · [Canopy](#canopy) · [East block](#east-block) · [Coat, timber and dirt](#coat-timber-and-dirt) · [The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
 
 Godot 4.7.2 captured these views under fixed sunlight with software Vulkan. Each pair uses the same camera. Select a picture to see it at full size. Rounds 5 through 7 include the saloon, hotel and jail. Earlier studies isolate the saloon or its boardwalk.
+
+## Board edges, ground displacement and vegetation
+
+[Walk the block](../../../tools/occidental/README.md#board-edges-ground-displacement-and-vegetation) · [Backyard reference](https://github.com/RezAIT00/backyard/blob/main/docs/pictures/store_front.jpg)
+
+Start at the steps. Follow the worn line along the front of each tread, then look for seed heads above the shorter leaves beside the rail. The low view puts the camera 32 cm above the road so you can see the ridges left by wagon wheels. The high views show how much carries from the far side of the street.
+
+These pictures compare `relief` with `surface` at the same sun angle, wind time and camera positions. Each pair was captured in Godot at 1280 × 720 with software Vulkan and reduced texture imports. The saloon, jail and hotel are present. Townspeople are off.
+
+**At the saloon steps**
+
+![Worn edges on the treads, ground ridges and low leaves by the hitching rail](relief-steps.jpg)
+
+<details>
+<summary>Show the previous surface pass</summary>
+
+![Worn edges on the treads, ground ridges and low leaves by the hitching rail in the previous pass](relief-steps-before.jpg)
+
+</details>
+
+**At ground level**
+
+![The dirt road and wheel tracks seen from just above the ground](relief-rut.jpg)
+
+<details>
+<summary>Show the previous surface pass</summary>
+
+![The dirt road and wheel tracks seen from just above the ground in the previous pass](relief-rut-before.jpg)
+
+</details>
+
+**Beside the trough**
+
+![Cottonwood bark, leaves and seed heads around the trough](relief-yard.jpg)
+
+<details>
+<summary>Show the previous surface pass</summary>
+
+![Cottonwood bark, leaves and seed heads around the trough in the previous pass](relief-yard-before.jpg)
+
+</details>
+
+**On the porch**
+
+![Board ends and painted siding along the walk](relief-gallery.jpg)
+
+<details>
+<summary>Show the previous surface pass</summary>
+
+![Board ends and painted siding along the walk in the previous pass](relief-gallery-before.jpg)
+
+</details>
+
+**At the corner**
+
+![The saloon porch from the street](relief-front.jpg)
+
+<details>
+<summary>Show the previous surface pass</summary>
+
+![The saloon porch from the street in the previous pass](relief-front-before.jpg)
+
+</details>
+
+**Main Street**
+
+![The road through the shaded crossing toward the hotel](relief-main.jpg)
+
+<details>
+<summary>Show the previous surface pass</summary>
+
+![The road through the shaded crossing toward the hotel in the previous pass](relief-main-before.jpg)
+
+</details>
+
+**Looking back from the jail**
+
+![Siding, trees and the saloon entrance across Main Street](relief-saloon.jpg)
+
+<details>
+<summary>Show the previous surface pass</summary>
+
+![Siding, trees and the saloon entrance across Main Street in the previous pass](relief-saloon-before.jpg)
+
+</details>
 
 ## Ground, timber and indirect light
 

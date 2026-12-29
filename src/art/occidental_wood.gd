@@ -57,9 +57,12 @@ static func dress(members: Array[StructureMember], ground_at: Callable) -> void:
 
 ## A 45 mm tread over a recessed riser. Merge the boards in one frame
 ## so the existing carver, batching, ramp and collision still see a single step.
-static func _step(s: Vector3, seed_value: float, ground: float, worn := false, coursed := false) -> ArrayMesh:
-	var cap := PropKit.board_mesh(s.x, s.z, TREAD, seed_value, 0.0, Vector2(2, 0.62), ground, PropKit.LIB_ROLES.tread, 56 if worn else 0)
+static func _step(s: Vector3, seed_value: float, ground: float, worn := false, coursed := false, chipped := false) -> ArrayMesh:
+	var segments := 112 if chipped else (56 if worn else 0)
+	var cap := PropKit.board_mesh(s.x, s.z, TREAD, seed_value, 0.0, Vector2(2, 0.62), ground, PropKit.LIB_ROLES.tread, segments)
 	var a: Array = cap.get_meta(&"arrays")
+	if chipped:
+		_nosing(a, segments, seed_value)
 	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var offset := v.size()
 	for i in offset:
@@ -101,3 +104,57 @@ static func _step(s: Vector3, seed_value: float, ground: float, worn := false, c
 	mesh.set_meta(&"arrays", a)
 	mesh.set_meta(&"board_frame", true)
 	return mesh
+
+
+## Cut a variable bevel across the leading edge of the tread. Use separate
+## vertices for its worn face so it can catch light independently of the top.
+## Leave the two end caps intact by running the bevel out at both ends.
+static func _nosing(a: Array, segments: int, grain: float) -> void:
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	var c0: PackedFloat32Array = a[Mesh.ARRAY_CUSTOM0]
+	var c1: PackedFloat32Array = a[Mesh.ARRAY_CUSTOM1]
+	var c2: PackedFloat32Array = a[Mesh.ARRAY_CUSTOM2]
+	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1882 + roundi(grain * 100000.0)
+	var chip := rng.randf_range(0.23, 0.76)
+	var rim := v.size()
+	# PropKit.board_mesh builds the top, underside, then the +Y edge
+	# running back from the other end. The duplicate corners must meet.
+	var row := segments + 1
+	for i in row:
+		var top := 2 * row + i
+		var side := 7 * row + segments - i
+		var u := float(i) / segments
+		var loss := 1.0 - smoothstep(0.005, 0.052, absf(u - chip))
+		var wear := sin(PI * u) * 0.008 + 0.005 + rng.randf_range(-0.002, 0.002)
+		var depth := (wear + loss * rng.randf_range(0.008, 0.025)) if i > 0 and i < segments else 0.0
+		var drop := minf(0.014, depth * 0.72)
+		v[top].y -= depth
+		v[side].z -= drop
+		uv[top].y -= depth
+		uv[side].y -= drop
+		var normal := Vector3(0.0, drop, depth).normalized() if depth else Vector3.BACK
+		for p: Vector3 in [v[top], v[side]]:
+			v.append(p)
+			n.append(normal)
+			uv.append(Vector2(p.x, p.z))
+			for j in 4:
+				c0.append(c0[4 * side + j])
+				c1.append(c1[4 * side + j])
+				c2.append(c2[4 * side + j])
+		if i > 0:
+			var k := rim + 2 * i
+			if i > 1:
+				idx.append_array([k - 2, k - 1, k])
+			if i < segments:
+				idx.append_array([k, k - 1, k + 1])
+	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_NORMAL] = n
+	a[Mesh.ARRAY_TEX_UV] = uv
+	a[Mesh.ARRAY_CUSTOM0] = c0
+	a[Mesh.ARRAY_CUSTOM1] = c1
+	a[Mesh.ARRAY_CUSTOM2] = c2
+	a[Mesh.ARRAY_INDEX] = idx
