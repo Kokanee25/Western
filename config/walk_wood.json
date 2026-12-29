@@ -1,8 +1,8 @@
 {
  "_doc": "WalkWood (src/art/walk_wood.gd; #2301): the town's boardwalks and their steps drawn in the material library's rough pine, each board its own. entry: the library's wood. deck and frame: the age and scan_wood dials of what is walked on, and of what holds it up. nails: how many a board end and where across it (0..1). tread: a step's cap (m thick), how far its nose stands over the block under it (m), how deep boots have dished it (m, least and most), and the courses its block is drawn in (m high at most). warp: how far a plank bows (m).",
  "entry": "rough_pine_batten",
- "deck": {"age": 0.72, "grain_contrast": 0.9, "value_jitter": 0.21, "weathering": 0.86, "tint_old": [0.847, 0.776, 0.698], "contact": 0.8, "checks": 0.45, "end_rot": 0.6, "use_wear": 0.85},
- "frame": {"age": 0.82, "use_wear": 0.85, "grain_contrast": 0.8, "value_jitter": 0.16, "end_rot": 0.6},
+ "deck": {"age": 0.72, "grain_contrast": 0.6, "value_jitter": 0.21, "weathering": 0.86, "tint_mid": [1.15, 1.02, 0.86], "tint_old": [1.3, 1.24, 1.14], "grime": 0.4, "contact": 0.5, "checks": 0.45, "end_rot": 0.6, "use_wear": 0.85},
+ "frame": {"age": 0.82, "use_wear": 0.85, "grain_contrast": 0.6, "tint_mid": [1.05, 0.93, 0.78], "tint_old": [1.15, 1.1, 1.0], "grime": 0.5, "value_jitter": 0.16, "end_rot": 0.6},
  "nails": [2, 0.68],
  "warp": 0.004,
  "tread": {"cap": 0.045, "nose": 0.023, "dish": [0.004, 0.012], "course": 0.2, "segments": 24}

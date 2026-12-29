@@ -76,7 +76,7 @@ How films lit by (or as if by) candle, lamp and window light did it, in words (n
   light constant. The window is the motivation; the strength is the film's choice.
 - **McCabe & Mrs. Miller** (1971, Vilmos Zsigmond): the negative flashed (pre-fogged) and filters on the camera for
   a faded, antique look. A warning as much as a model: a flash lifts every black, which is the bible's "milky haze".
-  Our lift is a touch, toward umber, in the grade (`grade.black` 0.035).
+  Our lift is a touch in the grade (`grade.black`): neutral by day (#2301), toward umber at night.
 
 The principles they share, which the pass holds every room to:
 
@@ -146,6 +146,6 @@ locked, the render budget stated for each room.
 ## 5. How a render is checked against it (the audit's measures)
 
 On a 1280x720 render in the game's grade: the luma's 5th and 50th percentiles (darks that are dark, not grey),
-the share of the frame under 0.08 (real darkness), the darks' hue (umber by day and lamp, olive-black under
+the share of the frame under 0.08 (real darkness), the darks' hue (neutral to a little cool by day, #2301; umber by lamp, olive-black under
 the moon), the clipped share over 0.98 (rule 10: near none), and for a lamplit room the ratio between the
 brightest pool and the room's median (at least 8x, 3 stops). The numbers guide; the critic and Sean decide.

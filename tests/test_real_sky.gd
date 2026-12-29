@@ -297,6 +297,20 @@ func test_real_sky_swaps_the_sky_and_lights_the_world() -> void:
 	Settings.real_look = was
 
 
+## The sunlit street's light in the shade by day (#2301): what the engine makes of day_fill's three numbers is the
+## sky's own share, less the fifth given up, and the thrown light whole; and with none thrown nothing is new at night.
+func test_the_day_s_fill_carries_the_thrown_light() -> void:
+	var thrown := Vector3(0.16, 0.15, 0.13)
+	var f := RealSky.day_fill(1.0, Color(0.5, 0.6, 0.7), 1.0, thrown)
+	check_near(f[0], 0.8, 0.001, "a fifth of the sky's share carries it")
+	var lin := (f[1] as Color).srgb_to_linear()
+	var flat := Vector3(lin.r, lin.g, lin.b) * float(f[2]) * (1.0 - float(f[0]))
+	check(flat.distance_to(thrown) < 0.002, "the thrown light arrives whole (%s)" % flat)
+	var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://config/looks/real_sky.json"))
+	check(float(cfg.light.get("bounce_day", 0.0)) > 0.0, "it is on in the game")
+	check(float((cfg.sky.ground_albedo as Array)[0]) > 0.2, "and the sky's own ground is dry dirt, not coal")
+
+
 func test_far_land_rises_to_the_ranges() -> void:
 	var t := ValleyTerrain.main()
 	if not t.is_loaded():

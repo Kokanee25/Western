@@ -417,6 +417,16 @@ func update(delta: float) -> void:
 				* lerpf(1.0, float(lights.get("ambient_low_sun", 1.0)), golden) \
 				* twilight_fill(sun_dir.y, float(skies.get("twilight_fill", 1.0)), float(skies.get("twilight_fill_from", TWILIGHT_FROM)))
 		_env.ambient_light_color = _fog.lerp(dc.config.ambient_night_colour, dc.config.ambient_night_cool * night)
+		# (#2301, the bible's day rules) with the sun up, the light the sunlit street and the fronts across it throw into
+		# a porch's shade: the sky's radiance alone hasn't got it, and the shade read near black.
+		var thrown := float(lights.get("bounce_day", 0.0)) * maxf(daylight - golden, 0.0) * (1.0 - over)
+		if thrown > 0.0:
+			var tint: Array = lights.get("bounce_tint", [1.0, 0.93, 0.82])
+			var fill := day_fill(sky_share, _env.ambient_light_color, _env.ambient_light_energy,
+					Vector3(tint[0], tint[1], tint[2]) * thrown * float(lights.get("sun_energy", 1.0)))
+			_env.ambient_light_sky_contribution = fill[0]
+			_env.ambient_light_color = fill[1]
+			_env.ambient_light_energy = fill[2]
 	_clouds_update(delta, sky_dir, moon_dir, bright, lights)
 	if is_instance_valid(_far):
 		# The far land's light: the sun's (or the moon's) as the engine's lights have it now.
@@ -476,6 +486,19 @@ static func twilight_tint(rad: Vector3, d: Vector3, sun_dir: Vector3, blue: floa
 static func twilight_eye(sun_y: float, open: float, from: float, dusk := -1.0) -> float:
 	var under := open if dusk < 0.0 else lerpf(dusk, open, smoothstep(-TWILIGHT_EYE_DUSK, 0.0, sun_y))
 	return lerpf(under, 1.0, smoothstep(0.0, maxf(from, 0.001), sun_y))
+
+
+## The day's fill with `thrown` (linear light) from the sunlit ground added: [the sky's share, the flat part's colour, its
+## energy]. The engine gives sky x share + flat x (1 - share), and never scales the sky's part by the energy, so
+## a little of the sky's share is given up (THROWN_SHARE) to carry it.
+const THROWN_SHARE := 0.2
+
+static func day_fill(sky_share: float, colour: Color, energy: float, thrown: Vector3) -> Array:
+	var share := sky_share * (1.0 - THROWN_SHARE)
+	var was := colour.srgb_to_linear()
+	var flat := (Vector3(was.r, was.g, was.b) * energy * (1.0 - sky_share) + thrown) / (1.0 - share)
+	var top := maxf(maxf(flat.x, maxf(flat.y, flat.z)), 1e-6)
+	return [share, Color(flat.x / top, flat.y / top, flat.z / top).linear_to_srgb(), top]
 
 
 ## The sky's fill on the ground under the twilight (#2163, the bible's rule 11: the darks hold their shapes;

@@ -110,7 +110,7 @@ func _run() -> void:
 			_look_from(player, eye, to)
 			await process_frame
 		if stills:
-			_still(vp, name)
+			await _still(vp, name)
 			continue
 		var riding := name == "ride"
 		var way := to - eye
@@ -136,7 +136,7 @@ func _run() -> void:
 			draws += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME) / n
 			prims += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / n
 			last = Time.get_ticks_usec()
-		_still(vp, name)
+		await _still(vp, name)
 		for l: Array in [wall, cpu, gpu]:
 			l.sort()
 		var r := {"frame_ms": wall[n / 2], "frame_p99_ms": wall[int(n * 0.99)], "render_cpu_ms": cpu[n / 2],
@@ -156,8 +156,18 @@ func _run() -> void:
 
 func _still(vp: SubViewport, name: String) -> void:
 	if shots_dir != "" and DisplayServer.get_name() != "headless":
+		# The picture without the game's words over it.
+		var hidden: Array[CanvasLayer] = []
+		for l: CanvasLayer in vp.find_children("*", "CanvasLayer", true, false):
+			if l.visible:
+				l.visible = false
+				hidden.append(l)
+		for i in 3:
+			await process_frame
 		DirAccess.make_dir_recursive_absolute(shots_dir)
 		vp.get_texture().get_image().save_png("%s/%s_%s.png" % [shots_dir, name, tag])
+		for l in hidden:
+			l.visible = true
 
 
 ## The player stood with his eye at `eye`, looking at `to`: his camera carries the streaming, the look's

@@ -16,13 +16,15 @@ extends Resource
 @export var rock_from := 30.0
 @export var rock_full := 44.0
 @export var water_near := 25.0
-@export var grade := Vector3(1.0, 0.89, 0.76)
-@export var grade_sat := 1.08
-@export var street_tint := Vector3(1.08, 0.95, 0.82)
+## (#2301, realism first: dry dirt in sun as the look bible's daylight photographs have it, L* 53-60 and chroma 14-20 on
+## screen; it was L* 35, chroma 26, a red brown.)
+@export var grade := Vector3(1.0, 0.95, 0.86)
+@export var grade_sat := 0.8
+@export var street_tint := Vector3(1.8, 1.75, 1.7)
 @export var trail_tint := Vector3(0.86, 0.8, 0.72)
 
 @export_group("Streets and roads")
-@export var packed_dark := 0.8
+@export var packed_dark := 0.9
 @export var rut_dark := 0.9
 @export var rut_depth := 0.11
 @export var rut_half := 0.12

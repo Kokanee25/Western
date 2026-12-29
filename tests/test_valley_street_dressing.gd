@@ -44,6 +44,7 @@ func test_it_is_all_made_and_nothing_left_out() -> void:
 	if Horse.available():
 		check(int(s.horses) >= 20, "horses at the rails and in the traces (%d)" % int(s.horses))
 	check(int(s.made) > 120, "a busy street (%d things)" % int(s.made))
+	check(int(by.get("cottonwood", 0)) >= 4, "cottonwoods planted along it (%d)" % int(by.get("cottonwood", 0)))
 
 
 func test_out_in_the_street_not_only_at_the_kerb() -> void:
