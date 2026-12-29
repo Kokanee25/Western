@@ -30,6 +30,7 @@ python3 tools/occidental/lab.py play horizon
 python3 tools/occidental/lab.py play detail
 python3 tools/occidental/lab.py play shopfront
 python3 tools/occidental/lab.py play foothills
+python3 tools/occidental/lab.py play canvas
 python3 tools/occidental/lab.py play bounce
 python3 tools/occidental/lab.py play daylight
 python3 tools/occidental/lab.py play both
@@ -244,6 +245,22 @@ Run `python3 tools/occidental/lab.py play foothills`. From the crossing, face ea
 * The distant ridge mesh follows the valley height map with extra relief outside town. Split rails, barns, wind pumps and two species of trees occupy the middle distance. These are visual scenery for the crossing. They have no collision and fade out between 52 and 75 metres from the origin as the player leaves town.
 
 Run `python3 tools/occidental/lab.py ground foothills` for seven native 1920 × 1080 PNGs and an offline comparison. The viewer uses the checked-in `shopfront-*.png` images on the left, captured with the same cameras, fixed sun direction and wind time. Use `python3 tools/occidental/lab.py compare foothills` to run both looks in the valley lighting test.
+
+## Canvas fall test
+
+[Watch the balcony drop](../../docs/screenshots/occidental/README.md#canvas-fall-test)
+
+Run `python3 tools/occidental/lab.py play canvas`. Find the three green and cream awnings above the saloon boardwalk. Watch the scalloped edges in a gust, then send a character over the balcony onto the stripes. A fall beyond the roller misses the cloth. The earlier `foothills` mode keeps the awnings still.
+
+The cloth and the cottonwoods use the same travelling gust in their shaders. The wall seam and front roller stay pinned. A downward crossing by the player or a limp human loads the fabric at the point of contact. A spring and damper slow the fall over 32 cm of travel. The frame flexes and a hard hit leaves a bend. The canvas splits along its weave, with one flap hanging from each seam. The native cloth solver moves those scraps until they settle. Wind keeps the edges moving. Without the native solver, the scraps hang in a fixed fold with shader wind.
+
+Contact uses the resting surface of the awning. Wind and loose scraps are visual. Each bay handles one falling body at a time. The hole stays open until the scene reloads. The usual landing and injury rules still apply.
+
+To repeat the shot, run `python3 tools/occidental/lab.py ground canvas`. It releases a ragdoll over the railing on a three-bay cutaway and writes 144 PNGs at 1280 × 720 in the printed folder. The simulation runs at 60 Hz. For the six-second slow-motion clip, run this command in that folder.
+
+```sh
+ffmpeg -framerate 24 -i frame_%03d.png -vf scale=in_range=pc:out_range=tv:out_color_matrix=bt709 -pix_fmt yuv420p -c:v libx264 -crf 16 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart -an canvas-drop.mp4
+```
 
 ## Compare in the valley
 

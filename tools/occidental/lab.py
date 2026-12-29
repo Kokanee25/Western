@@ -52,6 +52,7 @@ MODES["horizon"] = [*MODES["relief"], "--occidental-horizon"]
 MODES["detail"] = [*MODES["horizon"], "--occidental-detail", "--aa=smaa"]
 MODES["shopfront"] = [*MODES["detail"], "--occidental-shopfront"]
 MODES["foothills"] = [*MODES["shopfront"], "--occidental-foothills"]
+MODES["canvas"] = [*MODES["foothills"], "--occidental-canvas"]
 MODES["bounce"] = [*MODES["threshold"], "--occidental-bounce"]
 
 
@@ -238,6 +239,12 @@ def main():
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     out = ROOT / "build" / "occidental" / stamp
     if args.action == "ground":
+        if args.mode == "canvas":
+            run(base + ["--audio-driver", "Dummy", "--fixed-fps", "60",
+                        "res://tools/occidental/canvas_study.tscn", "--", "--real",
+                        f"--out={out.as_posix()}"])
+            print(out)
+            return
         if args.mode not in STUDIES:
             parser.error("Choose verge, porch, light, grove, street, road, landscape, frontage, threshold, patina, block, canopy, surface, relief, horizon, detail, shopfront or foothills for a fixed-camera study")
         flags = STUDIES[args.mode].copy()
@@ -257,7 +264,7 @@ def main():
              else ["--size=1280x720", "--cost"])
     baseline = {"light": "porch", "grove": "light", "street": "grove", "road": "street", "landscape": "road", "frontage": "landscape",
                 "threshold": "frontage", "bounce": "threshold", "patina": "threshold", "block": "patina",
-                "canopy": "block", "surface": "canopy", "relief": "surface", "horizon": "relief", "detail": "horizon", "shopfront": "detail", "foothills": "shopfront"}.get(args.mode, "control")
+                "canopy": "block", "surface": "canopy", "relief": "surface", "horizon": "relief", "detail": "horizon", "shopfront": "detail", "foothills": "shopfront", "canvas": "foothills"}.get(args.mode, "control")
     for mode, preset in (("control", baseline), (args.mode, args.mode)):
         run(base + ["--audio-driver", "Dummy", "--fixed-fps", "60", "-s",
                     "res://tools/lighting_bakeoff/bakeoff.gd", "--", "--real",

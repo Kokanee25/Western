@@ -4,6 +4,7 @@ extends RefCounted
 const TRIM := preload("res://src/art/occidental_threshold.gd")
 const TREES := preload("res://src/art/valley_trees.gd")
 const CANVAS := preload("res://src/art/occidental_canvas.gdshader")
+const Sheet := preload("res://src/art/tear_canvas.gd")
 const IRON := Color("393630")
 
 
@@ -33,7 +34,7 @@ static func dress(saloon: Node3D, street: ValleyStreetDressing, grove: Node3D) -
 	var block := Node3D.new()
 	block.name = "EastBlock"
 	grove.add_child(block)
-	_awnings(saloon)
+	_awnings(saloon, "--occidental-canvas" in OS.get_cmdline_user_args())
 	_line(block, street)
 	for load_spec in LOADS:
 		street._entry(load_spec, "street")
@@ -178,7 +179,7 @@ static func _line(block: Node3D, street: ValleyStreetDressing) -> void:
 
 ## A separate frame on each of the three street beams. The sign above
 ## the stair and the corner facing the cross street stay clear.
-static func _awnings(saloon: Node3D) -> void:
+static func _awnings(saloon: Node3D, live := false) -> void:
 	var cloth := ShaderMaterial.new()
 	cloth.shader = CANVAS
 	cloth.set_shader_parameter(&"noise_map", MaterialLibrary.noise())
@@ -209,25 +210,26 @@ static func _awnings(saloon: Node3D) -> void:
 		TRIM._text(frame, ["ROOMS", "LAGER BEER", "FINE WINES"][i],
 				Vector3(0, -0.696, 1.224), 1.18 if i == 0 else 1.98, Color("f5ddad"))
 		frame.scale.z = reach
+		if live:
+			Sheet.new().fit(cover)
 
 
 static func _canvas() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	const COLUMNS := 96
-	var stride := COLUMNS + 1
-	for row in 14:
-		var t := minf(1.0, row / 9.0)
-		var hang := maxf(0.0, (row - 9) / 4.0)
+	var stride := Sheet.COLUMNS + 1
+	for row in Sheet.ROWS + 5:
+		var t := minf(1.0, float(row) / Sheet.ROWS)
+		var hang := maxf(0.0, (row - Sheet.ROWS) / 4.0)
 		for k in stride:
-			var u := float(k) / COLUMNS
+			var u := float(k) / Sheet.COLUMNS
 			var fold := sin(u * TAU * 8.0)
 			var scallop := 0.5 - cos(u * TAU * 8.0) * 0.5
-			var fall := 0.54 * t + sin(PI * t) * (0.065 + 0.016 * fold + 0.012 * sin(43.0 * u))
+			var fall := Sheet.sag(u, t)
 			var hem := 0.31 * hang + 0.055 * scallop * hang * hang
 			st.set_uv(Vector2(u, t + hang))
-			st.set_smooth_group(1 if row > 9 else 0)
-			st.add_vertex(Vector3((u - 0.5) * 2.98, -fall - hem, 1.21 * t + 0.01 * fold * hang))
+			st.set_smooth_group(1 if row > Sheet.ROWS else 0)
+			st.add_vertex(Vector3((u - 0.5) * Sheet.WIDTH, -fall - hem, Sheet.DEPTH * t + 0.01 * fold * hang))
 			if row and k:
 				var n := row * stride + k
 				for index in [n - stride - 1, n - stride, n, n - stride - 1, n, n - 1]:
