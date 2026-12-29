@@ -270,7 +270,7 @@ the ambient's flat part (the engine never scales the sky's part by the ambient's
 rules 6 and 9): with the sun from the horizon to 6 degrees up (none from 16: a day's air is clear) the scene's fog is
 `light.dust_low_sun` a metre thicker, a `light.dust_dawn` share of it before the day has raised it, and
 `light.dust_sun_scatter` of it glows toward the sun in the sun's colour (the fog's own sun scatter); the fog
-takes the sky's colour behind it (`aerial_perspective`), so it is the sun's gold into the sun and pale away. **The far land's haze is by bearing** (`FarLand.set_haze`'s `toward` and `bearing`, the
+takes the sky's colour behind it (`aerial_perspective`), so it is the sun's gold into the sun and pale away. The day's haze is `light.far_haze` (the air's thickness) and `light.far_even` (how evenly it takes the horizon's colour; #2301: at 1.6 and 0 the hills' feet read as a sea). **The far land's haze is by bearing** (`FarLand.set_haze`'s `toward` and `bearing`, the
 shader's `haze_sun`, `sun_bearing`): toward the sun the land is seen through the sun's glow low on that side,
 taken evenly by every colour (the dust's forward glow: the sun's colour), the rest through the horizon's
 radiance away from the sun, and with the sun low (`RealSky.haze_even`, the shader's `haze_even`) the air takes

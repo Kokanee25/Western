@@ -9,9 +9,9 @@ render_mode cull_disabled;
 uniform sampler2D sprays : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float cut = 0.42;
 uniform float sheet_px = 1024.0;
-uniform vec3 deep = vec3(0.42, 0.50, 0.52);
+uniform vec3 deep = vec3(0.55, 0.62, 0.58);
 uniform vec3 open = vec3(1.0, 0.98, 0.90);
-uniform float through = 0.55;
+uniform float through = 0.95;
 // The wind: metres at a card's tip, and how fast a gust comes and goes (radians a second).
 uniform float sway_m = 0.07;
 uniform float gust = 1.3;
@@ -44,9 +44,10 @@ void fragment() {
 	}
 	vec3 c = s.rgb * tint * mix(deep, open, COLOR.r);
 	ALBEDO = c;
-	ROUGHNESS = 0.72;
-	SPECULAR = 0.25;
-	BACKLIGHT = c * vec3(1.0, 1.05, 0.7) * through;
+	// (a leaf's shine taken small: a card's flat sheen paled the whole sunlit side)
+	ROUGHNESS = 0.9;
+	SPECULAR = 0.08;
+	BACKLIGHT = c * vec3(1.05, 1.1, 0.55) * through;
 	// (both faces lit by the crown's own normal)
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 }

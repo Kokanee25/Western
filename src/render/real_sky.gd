@@ -421,7 +421,7 @@ func update(delta: float) -> void:
 		# a porch's shade: the sky's radiance alone hasn't got it, and the shade read near black.
 		var thrown := float(lights.get("bounce_day", 0.0)) * maxf(daylight - golden, 0.0) * (1.0 - over)
 		if thrown > 0.0:
-			var tint: Array = lights.get("bounce_tint", [1.0, 0.93, 0.82])
+			var tint: Array = lights.get("bounce_tint", [1.0, 0.96, 0.9])
 			var fill := day_fill(sky_share, _env.ambient_light_color, _env.ambient_light_energy,
 					Vector3(tint[0], tint[1], tint[2]) * thrown * float(lights.get("sun_energy", 1.0)))
 			_env.ambient_light_sky_contribution = fill[0]
@@ -628,7 +628,9 @@ func _horizon_colours(sun_dir: Vector3, moon_dir: Vector3, moon_sky: float, over
 	if murk > 0.0:
 		toward = toward.lerp(_overcast_grey(over), murk)
 		away = away.lerp(_overcast_grey(over), murk)
-	FarLand.set_haze(away, 1.6 * (1.0 + 2.5 * over + 4.0 * gloom + 400.0 * murk), toward, bearing, haze_even(sun_dir.y))
+	# (`light.far_haze`, `light.far_even`, #2301: the day's hills crisp and blue-grey, not a flat sea blue.)
+	var dials := _section("light")
+	FarLand.set_haze(away, float(dials.get("far_haze", 1.6)) * (1.0 + 2.5 * over + 4.0 * gloom + 400.0 * murk), toward, bearing, maxf(haze_even(sun_dir.y), float(dials.get("far_even", 0.0))))
 	var m := maxf(maxf(sum.x, sum.y), maxf(sum.z, 1e-5))
 	_fog_energy = clampf(m, 0.0, 4.0)
 	_fog = Color(sum.x / m, sum.y / m, sum.z / m).linear_to_srgb()

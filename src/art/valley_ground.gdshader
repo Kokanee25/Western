@@ -219,6 +219,17 @@ vec4 map_at(sampler2D m, vec2 xz) {
 	vec2 uv = ((xz - map_origin) / map_spacing + 0.5) / map_size;
 	return texture(m, uv);
 }
+// The same, blended here and not by the sampler: a graphics card blends in steps of 1/256 of a texel (8 mm of this map's
+// 2 m), and a rut's slope read off those stairs drew rows of black dashes in the street (#2301; lavapipe blends
+// exactly, so no software render shows it).
+vec4 map_fine(sampler2D m, vec2 xz) {
+	vec2 at = clamp((xz - map_origin) / map_spacing, vec2(0.0), map_size - 1.0);
+	ivec2 i = ivec2(floor(at));
+	ivec2 j = min(i + 1, ivec2(map_size) - 1);
+	vec2 f = at - floor(at);
+	return mix(mix(texelFetch(m, i, 0), texelFetch(m, ivec2(j.x, i.y), 0), f.x),
+			mix(texelFetch(m, ivec2(i.x, j.y), 0), texelFetch(m, j, 0), f.x), f.y);
+}
 float road_class(vec2 xz) {
 	ivec2 ij = ivec2(round((xz - map_origin) / map_spacing));
 	ij = clamp(ij, ivec2(0), ivec2(map_size) - 1);
@@ -365,7 +376,7 @@ void fragment() {
 	// pixel is a few millimetres and every mark is drawn as before.
 	vec2 fw = fwidth(xz);
 	float px = max(fw.x, fw.y);
-	vec4 ma = map_at(map_a, xz);
+	vec4 ma = map_fine(map_a, xz);
 	vec4 mb = map_at(map_b, xz);
 	float across = ma.r;
 	float half_w = ma.g;
