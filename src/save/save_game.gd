@@ -16,7 +16,7 @@ const VERSION := 1
 const DIR := "user://saves"
 const MAGIC := "SALTCREEK-SAVE"
 ## The sections, in the order they're put back.
-const SECTIONS: Array[String] = ["story", "clock", "weather", "structures", "doors", "ground", "floor", "blood", "dynamite", "folk", "people", "player", "horse"]
+const SECTIONS: Array[String] = ["story", "clock", "weather", "structures", "awnings", "doors", "ground", "floor", "blood", "dynamite", "folk", "people", "player", "horse"]
 
 ## Bringing an old save up: version -> a Callable(Dictionary) -> Dictionary giving the next
 ## version's shape. `read` runs them in turn until the save is this build's; a save from a newer
@@ -82,6 +82,13 @@ static func capture(tree: SceneTree) -> Dictionary:
 			continue
 		structures[sd.id] = sd
 	d["structures"] = structures
+	var awnings := {}
+	for bay in tree.get_nodes_in_group(&"occidental_awnings"):
+		var damage: Dictionary = bay.save_dict()
+		if not damage.is_empty():
+			awnings[bay.beam_id] = damage
+	if not awnings.is_empty():
+		d["awnings"] = awnings
 	# Each door changed from how the town stands it: open, shut, locked, its lock shot off (#1883).
 	var doors := Doors.find(tree)
 	d["doors"] = doors.save_dict() if doors else {}
@@ -237,6 +244,11 @@ static func _apply_section(tree: SceneTree, world: Node3D, section: String, sd: 
 				var n := s.from_dict(sd[id])
 				if n > 0:
 					missed.append("%d members of %s" % [n, id])
+		"awnings":
+			if sd is Dictionary:
+				for bay in tree.get_nodes_in_group(&"occidental_awnings"):
+					if sd.get(bay.beam_id) is Dictionary:
+						bay.load_dict(sd[bay.beam_id])
 		"doors":
 			var doors := Doors.find(tree)
 			if doors and not (sd as Dictionary).is_empty():

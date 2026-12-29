@@ -254,7 +254,11 @@ Run `python3 tools/occidental/lab.py play canvas`. Find the three green and crea
 
 The cloth and the cottonwoods use the same travelling gust in their shaders. The wall seam and front roller stay pinned. A downward crossing by the player or a limp human loads the fabric at the point of contact. A spring and damper slow the fall over 32 cm of travel. The frame flexes and a hard hit leaves a bend. The canvas splits along its weave, with one flap hanging from each seam. The native cloth solver moves those scraps until they settle. Wind keeps the edges moving. Without the native solver, the scraps hang in a fixed fold with shader wind.
 
-Contact uses the resting surface of the awning. Wind and loose scraps are visual. Each bay handles one falling body at a time. The hole stays open until the scene reloads. The usual landing and injury rules still apply.
+Contact uses the resting surface of the awning. Wind and loose scraps are visual. Each bay handles one falling body at a time. The usual landing and injury rules still apply.
+
+Sleep in a bed to save damage. Load that save in `canvas` mode to see the holes and bent frames again. Each damaged bay stores the edges and depth of its tears plus the permanent bend. Flaps hang in a settled pose on load and still move in the wind. The exact folds and motion at bedtime are discarded. Earlier modes have no live awnings, so saving again in those modes omits the damage.
+
+Run `python3 tools/occidental/lab.py check canvas` for the automated valley check. It drops a ragdoll and the player onto two separate saloon awnings, saves to a temporary test slot, builds the street again and checks the restored damage. It also runs the smaller tests for repeated falls, untouched neighbours and broken beams.
 
 To repeat the shot, run `python3 tools/occidental/lab.py ground canvas`. It releases a ragdoll over the railing on a three-bay cutaway and writes 144 PNGs at 1280 × 720 in the printed folder. The simulation runs at 60 Hz. For the six-second slow-motion clip, run this command in that folder.
 

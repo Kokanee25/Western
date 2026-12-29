@@ -215,7 +215,7 @@ def ground_sheet(out, study, note=""):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["play", "compare", "ground"])
+    parser.add_argument("action", choices=["play", "compare", "ground", "check"])
     parser.add_argument("mode", choices=MODES, default="verge", nargs="?")
     parser.add_argument("--godot", default="godot")
     parser.add_argument("--quick", action="store_true", help="Only the verge at noon, no timings")
@@ -231,6 +231,13 @@ def main():
         if not args.dry_run:
             subprocess.run(cmd, cwd=ROOT, check=True)
 
+    if args.action == "check":
+        if args.mode != "canvas":
+            parser.error("Use check canvas to run the saloon drop and reload test")
+        run([args.godot, "--path", str(ROOT), "--headless", "--fixed-fps", "60",
+             "-s", "res://tests/run_tests.gd", "--", "--files=test_tear_canvas.gd",
+             "--real", "--world=valley", "--no-folk", "--no-posts", *MODES["canvas"]])
+        return
     if args.action == "play":
         run(base + ["--", "--world=valley", "--real", *MODES[args.mode]])
         return

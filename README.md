@@ -11,8 +11,12 @@ This branch explores daylight, materials and physical detail on Salt Creek’s M
 Give the next session the branch link above and ask it to read this page, [the lab guide](tools/occidental/README.md) and the [art notes](docs/lanes/art.md). The Git history preserves each experiment. The [status log](docs/status/2026-12-26_onward.md) records measurements and limitations. The repository contains project files and notes. Chat history, credentials and personal game saves stay outside it.
 
 * Use `canvas` for the interactive saloon awnings and `foothills` for the previous lighting and landscaping pass.
-* The [balcony clip](docs/screenshots/occidental/README.md#canvas-fall-test) uses a three-bay cutaway. The same awnings are on the saloon in the playable valley.
+* The [balcony clip](docs/screenshots/occidental/README.md#canvas-fall-test) uses a three-bay cutaway. The same awnings are on the saloon in the playable valley. Sleep in a bed and reload in `canvas` mode to keep tears and bent supports.
 * Inspect the 1080p [shopfront and foothills comparisons](docs/screenshots/occidental/README.md#foothills-and-afternoon-shade) before changing the look. Preserve the matched cameras and label any new comparison.
+
+## Keep the next round recoverable
+
+For each Salt Creek round, update the lab guide and status log with the launch command, what changed, what was tested and any remaining issues. Include the source, tests, new original captures and enough information to rebuild any downloadable viewer. Keep the existing archive intact. Verify the branch name before committing and push only `chatgpt/occidental-lab`. Compare the remote branch tip with the local commit and check that new media open from the remote copy. Leave `main` alone.
 
 ## Recover the work on another computer
 
@@ -22,13 +26,14 @@ For the playable project, start in an empty parent directory with Git, Python 3,
 git clone --single-branch --branch chatgpt/occidental-lab https://github.com/Kokanee25/Western.git Salt-Creek-Lab
 cd Salt-Creek-Lab
 bash tools/setup.sh
+python3 tools/occidental/lab.py check canvas
 python3 tools/occidental/lab.py play canvas
 ```
 
 For the pictures, video and early experiments alone, this smaller checkout skips the game assets. It needs Git and Python 3.
 
 ```sh
-git clone --filter=blob:none --sparse --single-branch --branch chatgpt/occidental-lab https://github.com/Kokanee25/Western.git Salt-Creek-Gallery
+git clone --depth=1 --filter=blob:none --sparse --single-branch --branch chatgpt/occidental-lab https://github.com/Kokanee25/Western.git Salt-Creek-Gallery
 cd Salt-Creek-Gallery
 git sparse-checkout set docs/screenshots/occidental tools/occidental
 python3 tools/occidental/recover.py --out ../Salt-Creek-Downloads

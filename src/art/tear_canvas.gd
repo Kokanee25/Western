@@ -17,6 +17,8 @@ var frame: Node3D
 var cover: MeshInstance3D
 var cloth: ShaderMaterial
 var cuts: Array[Vector2i] = []
+var _depths := PackedFloat32Array()
+var beam_id: String
 var absorbed := 0.0
 var stretch := 0.0
 var _hit := Vector2.ZERO
@@ -48,6 +50,40 @@ func fit(sheet: MeshInstance3D) -> void:
 	add_child(sensor)
 	scale.z = 1.0 / frame.scale.z
 	frame.add_child(self)
+	beam_id = String(frame.get_parent().member_id)
+	add_to_group(&"occidental_awnings")
+
+
+## A bed save keeps only the permanent bend and the torn strips, in order.
+## The supporting member supplies a stable ID regardless of scene order.
+func save_dict() -> Dictionary:
+	if cuts.is_empty() or frame.get_parent().broken:
+		return {}
+	return {"cuts": cuts.duplicate(), "depths": _depths.duplicate(), "angle": _set_angle}
+
+
+func load_dict(state: Dictionary) -> void:
+	if not cuts.is_empty() or frame.get_parent().broken:
+		return
+	var spans = state.get("cuts")
+	var depths = state.get("depths")
+	if not spans is Array or not depths is PackedFloat32Array or spans.size() != depths.size():
+		return
+	if spans.size() > COLUMNS:
+		return
+	for i in spans.size():
+		if not spans[i] is Vector2i or not (depths[i] >= 0.0 and depths[i] <= 1.0):
+			continue
+		var cut: Vector2i = spans[i]
+		if cut.x < 0 or cut.y > COLUMNS or cut.x >= cut.y:
+			continue
+		if cuts.any(func(old: Vector2i) -> bool: return old.x < cut.y and old.y > cut.x):
+			continue
+		_detach(cut, depths[i], true)
+	var angle = state.get("angle")
+	if not cuts.is_empty() and angle is float and is_finite(angle):
+		_set_angle = clampf(angle, 0.0, 0.32)
+		frame.rotation.x = _set_angle
 
 
 func _physics_process(delta: float) -> void:
@@ -206,7 +242,12 @@ func _split() -> void:
 			cut.x = maxi(cut.x, old.y)
 		elif old.x >= column:
 			cut.y = mini(cut.y, old.x)
+	_detach(cut, _hit.y, false)
+
+
+func _detach(cut: Vector2i, depth: float, settled: bool) -> void:
 	cuts.append(cut)
+	_depths.append(depth)
 	var arrays := cover.mesh.surface_get_arrays(0)
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
@@ -219,7 +260,7 @@ func _split() -> void:
 			kept.append_array(indices.slice(i, i + 3))
 		else:
 			var rip := sin(0.57 * x) + 0.65 * sin(3.7 * x)
-			var seam := clampi(roundi(_hit.y * ROWS + rip), 2, ROWS - 2)
+			var seam := clampi(roundi(depth * ROWS + rip), 2, ROWS - 2)
 			torn[int(centre.y * ROWS >= seam)].append_array(indices.slice(i, i + 3))
 	arrays[Mesh.ARRAY_INDEX] = kept
 	# The exposed bias curls down between the two stitched seams.
@@ -240,10 +281,10 @@ func _split() -> void:
 	cover.mesh = remaining
 	arrays[Mesh.ARRAY_VERTEX] = original
 	for side in 2:
-		_flap(arrays, torn[side], side)
+		_flap(arrays, torn[side], side, settled)
 
 
-func _flap(arrays: Array, indices: PackedInt32Array, side: int) -> void:
+func _flap(arrays: Array, indices: PackedInt32Array, side: int, settled: bool) -> void:
 	var points := PackedVector3Array()
 	var tex := PackedVector2Array()
 	var triangles := PackedInt32Array()
@@ -271,8 +312,10 @@ func _flap(arrays: Array, indices: PackedInt32Array, side: int) -> void:
 	fabric.set_shader_parameter(&"strain", 0.0)
 	# Use the frame's coordinates as the solver's space. Both fixed
 	# seams follow the rack even after it bends away from the balcony.
-	var flap := SolverCloth.make(points, triangles, tex, fabric, 0.52,
-			{"bend_stiffness": 0.045, "damping": 3.0, "floor_on": 0.0, "substeps": 5})
+	var flap: SolverCloth
+	if not settled:
+		flap = SolverCloth.make(points, triangles, tex, fabric, 0.52,
+				{"bend_stiffness": 0.045, "damping": 3.0, "floor_on": 0.0, "substeps": 5})
 	if flap:
 		frame.add_child(flap)
 		flap.hold_on(pins)
@@ -281,8 +324,8 @@ func _flap(arrays: Array, indices: PackedInt32Array, side: int) -> void:
 		flap.mesh_instance.visibility_range_end = cover.visibility_range_end
 		flap.mesh_instance.extra_cull_margin = 0.2
 	else:
-		# A source checkout may lack the native cloth library. Keep both
-		# scraps hanging from their seams with the same UVs and wind.
+		# After sleep, or without the native solver, hang the flaps from
+		# their seams with wind and no second impact.
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for id in triangles:
@@ -291,6 +334,7 @@ func _flap(arrays: Array, indices: PackedInt32Array, side: int) -> void:
 			st.add_vertex(Vector3(points[id].x, -side * DROP - length, side * DEPTH))
 		st.generate_normals()
 		var scrap := MeshInstance3D.new()
+		scrap.name = ("WallFlap" if side == 0 else "RollerFlap") + str(cuts.size())
 		scrap.mesh = st.commit()
 		scrap.material_override = fabric
 		scrap.visibility_range_end = cover.visibility_range_end

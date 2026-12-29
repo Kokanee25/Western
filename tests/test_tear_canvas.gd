@@ -7,6 +7,10 @@ var panel: Canvas
 
 
 func before_each() -> void:
+	await _build_bays()
+
+
+func _build_bays() -> void:
 	house = Structure.new()
 	house.structure_id = &"test_awning"
 	add_child(house)
@@ -19,8 +23,9 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	house.queue_free()
-	await physics_frames(2)
+	if is_instance_valid(house):
+		house.queue_free()
+		await physics_frames(2)
 
 
 func test_player_stretches_and_ruptures_one_bay() -> void:
@@ -126,3 +131,111 @@ func test_earlier_lab_modes_have_no_contact_or_wind() -> void:
 	check(cover.material_override.get_shader_parameter(&"wind") != true, "fixed canvas")
 	still.queue_free()
 	await physics_frames(2)
+
+
+func test_save_restores_two_tears_and_bend_without_a_second_impact() -> void:
+	check(not SaveGame.capture(get_tree()).has("awnings"), "no section until a bay tears")
+	var player := load("res://scenes/player.tscn").instantiate() as Player
+	player.input_enabled = false
+	house.add_child(player)
+	for x in [-0.74, 0.54]:
+		player.position = Vector3(x, 5.45, 0.68)
+		player.velocity = Vector3.ZERO
+		await physics_frames(56)
+	var slot := "test_canvas_%d" % Time.get_ticks_usec()
+	var state := SaveGame.capture(get_tree())
+	check_eq(state.get("awnings", {}).size(), 1, "store only this bay")
+	check_eq(SaveGame.write(state, slot), OK, "write a real save")
+	var disk := SaveGame.read(slot)
+	DirAccess.remove_absolute(SaveGame.path_of(slot))
+	var original := panel.cover.mesh.surface_get_arrays(0)
+	var spans := panel.cuts.duplicate()
+	house.queue_free()
+	await physics_frames(2)
+	await _build_bays()
+	var report := SaveGame.apply(get_tree(), {"awnings": disk.get("awnings", {})})
+	check(report.missed.is_empty(), "found the beam in the new building")
+	check_eq(panel.cuts, spans, "both cuts in order")
+	check(panel.cover.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] == original[Mesh.ARRAY_INDEX], "same fabric left")
+	check(panel.frame.rotation.x > 0.01, "permanent bend")
+	check(panel.stretch == 0.0 and panel.absorbed == 0.0, "no second impact")
+	check_eq(panel.frame.find_children("*Flap*", "MeshInstance3D", false, false).size(), 4, "four resting flaps")
+	check_eq(SaveGame.capture(get_tree()).get("awnings"), state.get("awnings"), "stable on resave")
+	player = load("res://scenes/player.tscn").instantiate() as Player
+	player.input_enabled = false
+	player.position = Vector3(0.54, 5.45, 0.68)
+	house.add_child(player)
+	await physics_frames(56)
+	check(player.position.y < 3.0 and panel.absorbed == 0.0, "pass through restored hole")
+
+
+func test_broken_beam_and_invalid_saved_spans_cannot_recreate_canvas() -> void:
+	var damage := {"cuts": [Vector2i(-4, 100), Vector2i(62, 80), Vector2i(72, 90)],
+		"depths": PackedFloat32Array([0.4, 0.4, 0.5]), "angle": 0.1}
+	panel.load_dict(damage)
+	check_eq(panel.cuts.size(), 1, "invalid and overlapping cuts skipped")
+	var other: Canvas = house.get_member("test_awning/street/beam/0").get_node("Sunshade/CanvasContact")
+	other.frame.get_parent().broken = true
+	other.load_dict(damage)
+	check(other.cuts.is_empty() and other.save_dict().is_empty(), "broken beam stays gone")
+
+
+## Run with lab.py check canvas. Building the finished street requires
+## the same launch flags as play canvas, including the opt-in art passes.
+func test_valley_save_with_and_without_canvas_mode() -> void:
+	house.queue_free()
+	await physics_frames(2)
+	if "--occidental-canvas" not in OS.get_cmdline_user_args():
+		var dormant := {"valley_saloon/street/beam/0": {"cuts": [Vector2i(12, 40)],
+			"depths": PackedFloat32Array([0.45]), "angle": 0.11}}
+		var result := SaveGame.apply(get_tree(), {"awnings": dormant})
+		check(result.missed.is_empty(), "an older mode can open a canvas save")
+		check(not SaveGame.capture(get_tree()).has("awnings"), "no live bays in this mode")
+		return
+	ValleyRegion.set_to(Vector2(30, -4), 39.0, "east block")
+	var scene := load("res://scenes/valley.tscn") as PackedScene
+	var valley := scene.instantiate() as ValleyWorld
+	add_child(valley)
+	await physics_frames(5)
+	var saloon: Structure = valley.buildings.saloon
+	var bays := saloon.find_children("CanvasContact", "Area3D", true, false)
+	if not check(bays.size() == 3, "three live covers in the valley"):
+		valley.queue_free()
+		ValleyRegion.off()
+		return
+	var middle: Canvas = saloon.get_member("valley_saloon/street/beam/1").get_node("Sunshade/CanvasContact")
+	var short_bay: Canvas = saloon.get_member("valley_saloon/street/beam/0").get_node("Sunshade/CanvasContact")
+	var man := HumanBody.new()
+	man.position = middle.frame.to_global(Vector3(-0.18, 1.67, 0.61))
+	valley.add_child(man)
+	await physics_frames(2)
+	man.go_limp(Vector3.DOWN * 0.4)
+	await physics_frames(77)
+	check_eq(middle.cuts.size(), 1, "ragdoll tore the centre")
+	check(short_bay.cuts.is_empty(), "neighbour undisturbed")
+	man.queue_free()
+	var player := valley.get_node("Player") as Player
+	player.input_enabled = false
+	player.global_position = short_bay.frame.to_global(Vector3(-0.35, 1.5, 0.72))
+	player.velocity = Vector3(0.2, -0.5, 0.05)
+	await physics_frames(80)
+	check_eq(short_bay.cuts.size(), 1, "player tore the shorter bay")
+	check(player.global_position.y < short_bay.global_position.y - 2.0, "player below the canvas")
+	var slot := "test_valley_canvas_%d" % Time.get_ticks_usec()
+	check_eq(SaveGame.save(get_tree(), slot).error, OK, "save the valley")
+	var saved := SaveGame.read(slot)
+	DirAccess.remove_absolute(SaveGame.path_of(slot))
+	check_eq(saved.get("awnings", {}).size(), 2, "two damaged bays")
+	valley.queue_free()
+	await physics_frames(4)
+	valley = scene.instantiate() as ValleyWorld
+	add_child(valley)
+	await physics_frames(5)
+	check(not SaveGame.capture(get_tree()).has("awnings"), "fresh valley intact")
+	var report := SaveGame.apply(get_tree(), saved)
+	check(report.missed.is_empty(), "all saved objects restored %s" % [report.missed])
+	await physics_frames(5)
+	check_eq(SaveGame.capture(get_tree()).get("awnings"), saved.get("awnings"), "two bays restored on the rebuilt street")
+	valley.queue_free()
+	ValleyRegion.off()
+	await physics_frames(4)
