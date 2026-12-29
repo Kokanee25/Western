@@ -3,9 +3,11 @@ extends RefCounted
 ## The valley's trees built in code (#891): Poly Haven's scanned trees are millions of triangles
 ## (the scans' fetch skips them), so a ponderosa pine and a cottonwood are made here, each a trunk
 ## (and the cottonwood's limbs) and a crown of noise-holed blobs (src/art/foliage.gdshader), at two
-## levels of detail. Seeded: the same tree every run. ValleyScatter instances them.
+## levels of detail; the cottonwood's crown is leaf sprays on cards, fewer and bigger far off (#2301, leaf_cards.gdshader). Seeded: the same tree every run. ValleyScatter instances them.
 
 const FOLIAGE := "res://src/art/foliage.gdshader"
+const LEAVES := "res://src/art/leaf_cards.gdshader"
+const SPRAYS := "res://assets/textures/foliage/cottonwood_sprays.png"
 const BARK_NORMAL := "res://assets/textures/scans/Wood086/normal.jpg"
 
 static var _cache := {}
@@ -176,23 +178,63 @@ static func _cottonwood(near: bool, variant := 0) -> Dictionary:
 		var tip: Vector3 = fork + Vector3(cos(a) * reach, rng.randf_range(4.0, 6.5) * h / 14.0, sin(a) * reach) + lean
 		_limb(st, fork, tip, 0.3, 0.1, sides, 3 if near else 1)
 		tips.append(tip)
-	var trunk := st.commit()
-	trunk.surface_set_material(0, _bark(Color(0.40, 0.36, 0.31)))
 	var cs := SurfaceTool.new()
 	cs.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var centre := Vector3(0, h * 0.62, 0)
-	var blobs := 30 if near else 9
+	var blobs := 34 if near else 12
 	for i in blobs:
-		# Unevenly shared between the limbs: one carries more.
-		var tip: Vector3 = tips[0 if rng.randf() < 0.4 else i % tips.size()]
-		var dir := Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.4, 0.8), rng.randf_range(-1, 1)).normalized()
-		var p := tip + dir * rng.randf_range(0.5, 3.0)
-		p.y = clampf(p.y, 5.5, h - 1.2)
-		var r := rng.randf_range(1.5, 2.4) * (1.0 if near else 1.4)
-		_blob(cs, p, Vector3(r, r * 0.85, r), centre, 2 if near else 1, rng)
+		# Unevenly shared between the limbs: one carries more. Down the limb as well as past its tip, so the crown is
+		# round and hangs low, not a parasol (#2301).
+		var tip: Vector3 = tips[0 if rng.randf() < 0.34 else i % tips.size()]
+		var dir := Vector3(rng.randf_range(-1, 1), 0.0, rng.randf_range(-1, 1)).normalized()
+		var rise := rng.randf()
+		var p := fork.lerp(tip, lerpf(0.62, 1.12, rise)) + dir * rng.randf_range(0.4, 2.9) * lerpf(1.0, 0.55, rise * rise)
+		p.y = clampf(p.y + lerpf(-1.3, 3.1, rise) * h / 14.0, h * 0.29, h * 0.84)
+		var r := rng.randf_range(1.35, 2.2) * (1.0 if near else 1.3)
+		if near:
+			# The bough that carries it, seen through the leaves.
+			_limb(st, fork.lerp(tip, rng.randf_range(0.35, 0.85)), p, 0.07, 0.02, 4, 1)
+		_spray_cards(cs, p, Vector3(r, r * 0.8, r), centre, h * 0.45, 42 if near else 14, rng, 1.0 if near else 1.7)
+	var trunk := st.commit()
+	trunk.surface_set_material(0, _bark(Color(0.40, 0.36, 0.31)))
 	var crown := cs.commit()
-	crown.surface_set_material(0, _foliage(Color(0.30, 0.36, 0.15), Color(0.50, 0.52, 0.25), 0.0, 0.0))
+	crown.surface_set_material(0, _leaves())
 	return {"trunk": trunk, "crown": crown, "height": h, "trunk_r": 0.5}
+
+
+static func _leaves() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load(LEAVES)
+	m.set_shader_parameter(&"sprays", load(SPRAYS))
+	return m
+
+
+## A bough's leaves (#2301): `cards` sprays standing out of the ellipsoid `r` round `p`, most near its skin and more on
+## its sunny top than under it; a card's normals run out from `crown`'s middle (leaf_cards.gdshader says why).
+static func _spray_cards(st: SurfaceTool, p: Vector3, r: Vector3, crown: Vector3, reach: float, cards: int, rng: RandomNumberGenerator, big := 1.0) -> void:
+	for i in cards:
+		var dir := Vector3(rng.randfn(), rng.randfn() * 0.8 + 0.25, rng.randfn()).normalized()
+		var root := p + dir * r * pow(rng.randf(), 0.45) * 0.75
+		root.y = maxf(root.y, crown.y * 0.36)  # (a man walks in under it)
+		# Along its twig: outward and up, drooping at the skirts.
+		var up := (dir + Vector3.UP * rng.randf_range(-0.35, 0.75) + Vector3(rng.randfn(), rng.randfn(), rng.randfn()) * 0.35).normalized()
+		if root.y < crown.y * 0.5:
+			up.y = absf(up.y)
+		var side := up.cross(Vector3(rng.randfn(), rng.randfn(), rng.randfn())).normalized()
+		var size := rng.randf_range(1.05, 1.75) * big
+		var cell := Vector2(rng.randi() % 2, rng.randi() % 2) * 0.5
+		var flip := 1.0 if rng.randf() < 0.5 else -1.0
+		var phase := rng.randf()
+		var corners := [Vector2(-0.5, 0.0), Vector2(0.5, 0.0), Vector2(0.5, 1.0), Vector2(-0.5, 1.0)]
+		for k in [0, 1, 2, 0, 2, 3]:
+			var c: Vector2 = corners[k]
+			var v := root + side * c.x * size * flip + up * (c.y - 0.12) * size
+			var out := (v - crown)
+			st.set_normal((out.normalized() + up * 0.35 + Vector3.UP * 0.15).normalized())
+			st.set_color(Color(clampf(smoothstep(0.35, 1.0, out.length() / reach) * 0.75 + 0.25 * dir.dot(out.normalized()), 0.0, 1.0),
+					phase, 0.35 + 0.65 * c.y))
+			st.set_uv(cell + Vector2(c.x + 0.5, 1.0 - c.y) * 0.5)
+			st.add_vertex(v)
 
 
 ## A tapered limb from a to b, `rings` + 1 rings of `sides`, open at its ends.
