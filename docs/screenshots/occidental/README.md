@@ -1,8 +1,26 @@
 # Salt Creek · The New Occidental
 
-[Canvas fall test](#canvas-fall-test) · [Foothills and afternoon shade](#foothills-and-afternoon-shade) · [Saloon windows and the boardwalk](#saloon-windows-and-the-boardwalk) · [Siding, leaves and daylight](#siding-leaves-and-daylight) · [Cottonwoods, distant ridges and shadows](#cottonwoods-distant-ridges-and-shadows) · [Board edges, ground displacement and vegetation](#board-edges-ground-displacement-and-vegetation) · [Ground, timber and indirect light](#ground-timber-and-indirect-light) · [Canopy](#canopy) · [East block](#east-block) · [Coat, timber and dirt](#coat-timber-and-dirt) · [The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
+[Saloon awnings at 1080p](#saloon-awnings-at-1080p) · [Canvas fall test](#canvas-fall-test) · [Foothills and afternoon shade](#foothills-and-afternoon-shade) · [Saloon windows and the boardwalk](#saloon-windows-and-the-boardwalk) · [Siding, leaves and daylight](#siding-leaves-and-daylight) · [Cottonwoods, distant ridges and shadows](#cottonwoods-distant-ridges-and-shadows) · [Board edges, ground displacement and vegetation](#board-edges-ground-displacement-and-vegetation) · [Ground, timber and indirect light](#ground-timber-and-indirect-light) · [Canopy](#canopy) · [East block](#east-block) · [Coat, timber and dirt](#coat-timber-and-dirt) · [The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
 
 Godot 4.7.2 captured these views under fixed sunlight with software Vulkan. Each pair uses the same camera. Select a picture to see it at full size. Rounds 5 through 7 include the saloon, hotel and jail. Earlier studies isolate the saloon or its boardwalk.
+
+## Saloon awnings at 1080p
+
+[Before](canvas-before.png) · [During the fall](canvas-fall.png) · [After](canvas-torn.png) · [Restored from disk](canvas-restored.png) · [From the street](canvas-below.png)
+
+The first four views hold the camera over the same three bays of the New Occidental. Follow the stripes above the Lager Beer sign, then compare the height of the front roller with the one next to it. The surrounding town and street traffic are outside this close-up study.
+
+| Before the fall | Partway through |
+| --- | --- |
+| ![Green and cream canvas over the boardwalk](canvas-before.png) | ![Ragdoll going through the middle awning](canvas-fall.png) |
+| **After the tear** | **After loading the saved awning** |
+| ![Torn strip above the Lager Beer sign](canvas-torn.png) | ![Hole and bent front roller restored from disk](canvas-restored.png) |
+
+**Looking up from the street**
+
+![Loose striped fabric under the front roller](canvas-below.png)
+
+[Reproduce the shots in Godot](../../../tools/occidental/README.md#canvas-fall-test) · [Recover the five original PNGs as a ZIP](../../../README.md#recover-the-work-on-another-computer)
 
 ## Canvas fall test
 

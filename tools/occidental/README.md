@@ -248,7 +248,7 @@ Run `python3 tools/occidental/lab.py ground foothills` for seven native 1920 × 
 
 ## Canvas fall test
 
-[Watch the balcony drop](../../docs/screenshots/occidental/README.md#canvas-fall-test)
+[See the 1080p saloon stills](../../docs/screenshots/occidental/README.md#saloon-awnings-at-1080p) · [Watch the balcony drop](../../docs/screenshots/occidental/README.md#canvas-fall-test)
 
 Run `python3 tools/occidental/lab.py play canvas`. Find the three green and cream awnings above the saloon boardwalk. Watch the scalloped edges in a gust, then send a character over the balcony onto the stripes. A fall beyond the roller misses the cloth. The earlier `foothills` mode keeps the awnings still.
 
@@ -260,7 +260,9 @@ Sleep in a bed to save damage. Load that save in `canvas` mode to see the holes 
 
 Run `python3 tools/occidental/lab.py check canvas` for the automated valley check. It drops a ragdoll and the player onto two separate saloon awnings, saves to a temporary test slot, builds the street again and checks the restored damage. It also runs the smaller tests for repeated falls, untouched neighbours and broken beams.
 
-To repeat the shot, run `python3 tools/occidental/lab.py ground canvas`. It releases a ragdoll over the railing on a three-bay cutaway and writes 144 PNGs at 1280 × 720 in the printed folder. The simulation runs at 60 Hz. For the six-second slow-motion clip, run this command in that folder.
+Run `python3 tools/occidental/lab.py stills canvas` for five 1920 × 1080 PNGs. The close-up uses the valley’s saloon and boardwalk with the street traffic omitted. It drops a ragdoll above the center panel, records the damage, writes a temporary save, rebuilds the awnings on the same building and applies their saved state. The camera moves below the roller for the last view. Use `check canvas` to test a complete street rebuild.
+
+To repeat the video shot, run `python3 tools/occidental/lab.py ground canvas`. It releases a ragdoll over the railing on a three-bay cutaway and writes 144 PNGs at 1280 × 720 in the printed folder. The simulation runs at 60 Hz. For the six-second slow-motion clip, run this command in that folder.
 
 ```sh
 ffmpeg -framerate 24 -i frame_%03d.png -vf scale=in_range=pc:out_range=tv:out_color_matrix=bt709 -pix_fmt yuv420p -c:v libx264 -crf 16 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart -an canvas-drop.mp4

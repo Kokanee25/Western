@@ -215,7 +215,7 @@ def ground_sheet(out, study, note=""):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["play", "compare", "ground", "check"])
+    parser.add_argument("action", choices=["play", "compare", "ground", "check", "stills"])
     parser.add_argument("mode", choices=MODES, default="verge", nargs="?")
     parser.add_argument("--godot", default="godot")
     parser.add_argument("--quick", action="store_true", help="Only the verge at noon, no timings")
@@ -245,6 +245,14 @@ def main():
         parser.error("Choose a trial to compare with control")
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     out = ROOT / "build" / "occidental" / stamp
+    if args.action == "stills":
+        if args.mode != "canvas":
+            parser.error("Use stills canvas for the saloon save comparison")
+        run(base + ["--audio-driver", "Dummy", "--fixed-fps", "60", "-s",
+                    "res://tools/occidental/ground_study.gd", "--", "--real", "--lighting",
+                    "--canvas-stills", *MODES["canvas"], f"--out={out.as_posix()}"])
+        print(out)
+        return
     if args.action == "ground":
         if args.mode == "canvas":
             run(base + ["--audio-driver", "Dummy", "--fixed-fps", "60",

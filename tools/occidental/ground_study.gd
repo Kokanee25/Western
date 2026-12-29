@@ -86,6 +86,9 @@ func _run() -> void:
 			push_error("Saloon could not be built")
 			quit(1)
 			return
+		if "--canvas-stills" in OS.get_cmdline_user_args():
+			quit(await load("res://tools/occidental/canvas_stills.gd").shoot(vp, cam, sun, out))
+			return
 		var extension := []
 		if "--landscape" in OS.get_cmdline_user_args():
 			for z in range(-1, 2):
