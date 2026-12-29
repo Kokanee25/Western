@@ -594,3 +594,35 @@ func test_relief_low_plants_repeat_and_keep_the_paths_clear() -> void:
 			tips += 1
 	check(clear, "clear of the cart path and actual stair edges even in a gust")
 	check(roots > 0 and tips > 0, "fixed roots and flexible seed heads")
+
+
+func test_horizon_shares_five_crowns_and_leaves_the_trunks_in_place() -> void:
+	var maker := preload("res://src/art/occidental_grove.gd").new()
+	maker.frontage = true
+	var grove := maker.plant(world, null)
+	var row := Node3D.new()
+	grove.add_child(row)
+	for i in 6:
+		var copy := grove.get_node("Cottonwood%d" % (i % 2)).duplicate() as StaticBody3D
+		row.add_child(copy)
+		copy.position.x += 4.0 * i
+	var trunks := {}
+	for tree: StaticBody3D in grove.find_children("*", "StaticBody3D", true, false):
+		trunks[tree] = [tree.global_transform, tree.get_child(0).shape]
+	maker.freeze(0.5)
+	preload("res://src/art/occidental_crowns.gd").dress(grove, maker)
+	var crowns := {}
+	var outlines := {}
+	for tree: StaticBody3D in trunks:
+		check_eq([tree.global_transform, tree.get_child(0).shape], trunks[tree], "trunk and collision unchanged")
+		var leaves := tree.get_node("Leaves") as MeshInstance3D
+		var bounds := leaves.get_aabb()
+		crowns[leaves.mesh] = true
+		outlines[bounds] = true
+		check(bounds.position.y > 3.0, "room under the crown")
+		check_eq(leaves.material_override.get_shader_parameter(&"study_time"), 0.5, "same wind clock")
+		check(leaves.material_override.get_shader_parameter(&"branch_light") == true, "two-sided foliage lighting")
+		if tree.name == &"Cottonwood0" and tree.get_parent() == grove:
+			check(bounds.end.x < 1.0, "west tree reaches away from the balcony")
+	check_eq(crowns.size(), 5, "copies reuse the three open shapes")
+	check_eq(outlines.size(), 5, "the five silhouettes differ")

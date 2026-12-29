@@ -6,6 +6,7 @@ render_mode cull_disabled;
 uniform float study_time = -1.0;
 uniform bool grass = false;
 uniform bool summer = false;
+uniform bool branch_light = false;
 uniform bool canopy = false;
 varying vec3 pigment;
 
@@ -35,11 +36,11 @@ void vertex() {
 }
 
 void fragment() {
-	if (!FRONT_FACING) {
+	if (!FRONT_FACING && !branch_light) {
 		NORMAL = -NORMAL;
 	}
 	ALBEDO = pigment;
 	ROUGHNESS = 0.88;
 	SPECULAR = 0.12;
-	BACKLIGHT = pigment * (grass ? 0.24 : 0.55);
+	BACKLIGHT = pigment * (grass ? 0.24 : (branch_light ? 0.38 : 0.55));
 }

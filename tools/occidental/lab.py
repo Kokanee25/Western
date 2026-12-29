@@ -25,6 +25,7 @@ STUDIES["block"] = [*STUDIES["patina"], "--block"]
 STUDIES["canopy"] = [*STUDIES["block"], "--canopy"]
 STUDIES["surface"] = [*STUDIES["canopy"], "--surface"]
 STUDIES["relief"] = [*STUDIES["surface"], "--relief"]
+STUDIES["horizon"] = [*STUDIES["relief"], "--horizon"]
 MODES = {
     "control": ["--grade=remington_soft"],
     "verge": ["--grade=remington_soft", "--occidental-verge"],
@@ -44,6 +45,7 @@ MODES["block"] = [*MODES["patina"], "--occidental-block"]
 MODES["canopy"] = [*MODES["block"], "--occidental-canopy"]
 MODES["surface"] = [*MODES["canopy"], "--occidental-surface"]
 MODES["relief"] = [*MODES["surface"], "--occidental-relief"]
+MODES["horizon"] = [*MODES["relief"], "--occidental-horizon"]
 MODES["bounce"] = [*MODES["threshold"], "--occidental-bounce"]
 
 
@@ -102,11 +104,11 @@ def ground_sheet(out, study, note=""):
         cameras["rail"] = "Hitching rail"
     if study == "threshold":
         cameras["bounce"] = "Bounce light"
-    if study in ("block", "canopy", "surface", "relief"):
+    if study in ("block", "canopy", "surface", "relief", "horizon"):
         cameras = {"main": "Main Street", "yard": "Delivery yard", "saloon": "From the jail", "front": "At the corner"}
-    if study in ("surface", "relief"):
+    if study in ("surface", "relief", "horizon"):
         cameras.update(steps="By the steps", gallery="On the porch")
-    if study == "relief":
+    if study in ("relief", "horizon"):
         cameras["rut"] = "At ground level"
     for view in cameras:
         pair = []
@@ -176,6 +178,10 @@ def ground_sheet(out, study, note=""):
         labels.update(before="Surface", after="Relief", subject="saloon, hotel and jail",
                       focus="Follow the bevels along the steps and the seed heads beside the rail. "
                             "Use the low camera to inspect the wheel ruts.")
+    if study == "horizon":
+        labels.update(before="Relief", after="Horizon", subject="saloon, hotel and jail",
+                      focus="Look through the branches to the ridges. Compare the shadows under the rail "
+                            "and the visibility of distant wagons.")
     buttons = [f'<button aria-pressed="{str(i == 0).lower()}" data-view="{key}">{name}</button>'
                for i, (key, name) in enumerate(cameras.items())]
     page = page.replace("{{buttons}}", "".join(buttons))
@@ -212,7 +218,7 @@ def main():
     out = ROOT / "build" / "occidental" / stamp
     if args.action == "ground":
         if args.mode not in STUDIES:
-            parser.error("Choose verge, porch, light, grove, street, road, landscape, frontage, threshold, patina, block, canopy, surface or relief for a fixed-camera study")
+            parser.error("Choose verge, porch, light, grove, street, road, landscape, frontage, threshold, patina, block, canopy, surface, relief or horizon for a fixed-camera study")
         flags = STUDIES[args.mode].copy()
         if args.motion:
             flags.append("--wind-loop")
@@ -230,7 +236,7 @@ def main():
              else ["--size=1280x720", "--cost"])
     baseline = {"light": "porch", "grove": "light", "street": "grove", "road": "street", "landscape": "road", "frontage": "landscape",
                 "threshold": "frontage", "bounce": "threshold", "patina": "threshold", "block": "patina",
-                "canopy": "block", "surface": "canopy", "relief": "surface"}.get(args.mode, "control")
+                "canopy": "block", "surface": "canopy", "relief": "surface", "horizon": "relief"}.get(args.mode, "control")
     for mode, preset in (("control", baseline), (args.mode, args.mode)):
         run(base + ["--audio-driver", "Dummy", "--fixed-fps", "60", "-s",
                     "res://tools/lighting_bakeoff/bakeoff.gd", "--", "--real",

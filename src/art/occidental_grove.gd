@@ -19,6 +19,9 @@ func plant(parent: Node, saloon: Node3D, street = null) -> Node3D:
 	parent.add_child(group)
 	var terrain := ValleyTerrain.main()
 	var foliage := _material(WIND)
+	var shapes := {}
+	var args := OS.get_cmdline_user_args()
+	var skyline := frontage and "--occidental-horizon" in args
 	for i in SITES.size():
 		var site: Vector2 = SITES[i]
 		var at := Vector3(site.x, terrain.height(site.x, site.y), site.y)
@@ -27,7 +30,9 @@ func plant(parent: Node, saloon: Node3D, street = null) -> Node3D:
 			if not street._check(FOOT, Transform3D(Basis.IDENTITY, at), "saloon", "cottonwood"):
 				continue
 		rng.seed = 1882 + i * 187
-		_tree(group, at, i, foliage)
+		if skyline:
+			shapes[i] = crown(i)
+		_tree(group, at, i, foliage, shapes.get(i, []))
 	rng.seed = 1879
 	_grass(group, terrain)
 	_dust(group, terrain)
@@ -37,7 +42,6 @@ func plant(parent: Node, saloon: Node3D, street = null) -> Node3D:
 	if not frontage:
 		return group
 	preload("res://src/art/occidental_frontage.gd").dress(saloon)
-	var args := OS.get_cmdline_user_args()
 	if not street or not "--occidental-threshold" in args:
 		return group
 	preload("res://src/art/occidental_threshold.gd").new().dress(saloon, street, group)
@@ -54,6 +58,8 @@ func plant(parent: Node, saloon: Node3D, street = null) -> Node3D:
 		preload("res://src/art/occidental_surface.gd").dress(saloon, street)
 		if "--occidental-relief" in args:
 			preload("res://src/art/occidental_surface.gd").relief(saloon, street, group)
+			if skyline:
+				preload("res://src/art/occidental_crowns.gd").dress(group, self, shapes)
 	return group
 
 
@@ -85,10 +91,10 @@ func _surface() -> SurfaceTool:
 	return st
 
 
-func _draw(parent: Node3D, label: String, st: SurfaceTool, mat: Material, limit: float) -> MeshInstance3D:
+func _draw(parent: Node3D, label: String, mesh: ArrayMesh, mat: Material, limit: float) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = label
-	mi.mesh = st.commit()
+	mi.mesh = mesh
 	mi.material_override = mat
 	mi.visibility_range_end = limit
 	mi.extra_cull_margin = 0.3
@@ -96,7 +102,7 @@ func _draw(parent: Node3D, label: String, st: SurfaceTool, mat: Material, limit:
 	return mi
 
 
-func _tree(parent: Node3D, at: Vector3, index: int, foliage: ShaderMaterial) -> void:
+func _tree(parent: Node3D, at: Vector3, index: int, foliage: ShaderMaterial, meshes: Array) -> void:
 	var body := StaticBody3D.new()
 	body.name = "Cottonwood%d" % index
 	body.position = at
@@ -108,6 +114,25 @@ func _tree(parent: Node3D, at: Vector3, index: int, foliage: ShaderMaterial) -> 
 	shape.shape = trunk
 	shape.position.y = 1.29
 	body.add_child(shape)
+	if meshes.is_empty():
+		meshes = _original_crown(index)
+	var bark := TREES._bark(Color("c5b8a6"))
+	const SCAN := "res://assets/textures/scans/Wood086/albedo.jpg"
+	if ResourceLoader.exists(SCAN):
+		bark.albedo_texture = load(SCAN)
+	else:
+		bark.albedo_color = Color("776253")
+	if frontage:
+		bark.vertex_color_use_as_albedo = true
+		if bark.albedo_texture:
+			bark.albedo_color = Color("ac9f91")
+		bark.uv1_scale = Vector3(2.8, 0.46, 2.8)
+		bark.normal_scale = 2.2
+	_draw(body, "Bark", meshes[0], bark, 200.0)
+	_draw(body, "Leaves", meshes[1], foliage, 200.0)
+
+
+func _original_crown(index: int) -> Array:
 	var wood := _surface()
 	var leaves := _surface()
 	var fork := Vector3(-0.07, 2.55, 0.05)
@@ -152,20 +177,7 @@ func _tree(parent: Node3D, at: Vector3, index: int, foliage: ShaderMaterial) -> 
 				sprig.y += rng.randf_range(-0.42, 0.72)
 				TREES._limb(wood, tip, sprig, 0.012, 0.005, 3, 1, frontage)
 				_spray(leaves, tip, sprig)
-	var bark := TREES._bark(Color("c5b8a6"))
-	const SCAN := "res://assets/textures/scans/Wood086/albedo.jpg"
-	if ResourceLoader.exists(SCAN):
-		bark.albedo_texture = load(SCAN)
-	else:
-		bark.albedo_color = Color("776253")
-	if frontage:
-		bark.vertex_color_use_as_albedo = true
-		if bark.albedo_texture:
-			bark.albedo_color = Color("ac9f91")
-		bark.uv1_scale = Vector3(2.8, 0.46, 2.8)
-		bark.normal_scale = 2.2
-	_draw(body, "Bark", wood, bark, 200.0)
-	_draw(body, "Leaves", leaves, foliage, 200.0)
+	return [wood.commit(), leaves.commit()]
 
 
 ## The root flares and the bark ridges share a continuous surface. Narrow
@@ -299,7 +311,7 @@ func _grass(parent: Node3D, terrain: ValleyTerrain) -> void:
 					st.add_vertex(pt)
 	var mat := _material(WIND)
 	mat.set_shader_parameter(&"grass", true)
-	_draw(parent, "Bunchgrass", st, mat, 64.0)
+	_draw(parent, "Bunchgrass", st.commit(), mat, 64.0)
 
 
 func _dust(parent: Node3D, terrain: ValleyTerrain) -> void:
@@ -313,6 +325,10 @@ func _dust(parent: Node3D, terrain: ValleyTerrain) -> void:
 			st.set_color(phase)
 			st.set_uv(uv)
 			st.add_vertex(centre)
-	var mi := _draw(parent, "RoadDust", st, _material(DUST), 42.0)
+	var mi := _draw(parent, "RoadDust", st.commit(), _material(DUST), 42.0)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.extra_cull_margin = 5.0
+
+
+func crown(kind: int) -> Array:
+	return preload("res://src/art/occidental_crowns.gd").new().build(self, kind)

@@ -7,6 +7,8 @@ const CONTACT := {"ssao_radius": 0.48, "ssao_intensity": 2.6,
 	"ssil_radius": 3.6, "ssil_intensity": 1.6}
 const FRONT := {"ssao_radius": 0.92, "ssao_intensity": 4.25, "ssao_power": 1.8,
 	"ssao_light_affect": 0.48, "ssil_radius": 2.8, "ssil_intensity": 0.95}
+var horizon := "--occidental-horizon" in OS.get_cmdline_user_args()
+var _splits := {}
 var frontage := "--occidental-frontage" in OS.get_cmdline_user_args()
 const SURFACE := {"ssao_radius": 0.68, "ssao_intensity": 3.1, "ssao_power": 1.45,
 	"ssao_light_affect": 0.30, "ssil_radius": 4.6, "ssil_intensity": 1.95}
@@ -69,6 +71,8 @@ func apply(env: Environment, sun: DirectionalLight3D, weight: float) -> void:
 		sun.shadow_normal_bias = lerpf(_bias.y, 0.48, weight)
 		sun.light_energy *= 1.0 + 0.29 * weight
 		env.ambient_light_energy *= 1.0 - 0.36 * weight
+		if horizon:
+			street_depth(env, sun, weight)
 		return
 	sun.light_angular_distance = lerpf(_rays.x, 0.85, weight)
 	sun.shadow_blur = lerpf(_rays.y, 1.4, weight)
@@ -105,6 +109,28 @@ static func street_haze(env: Environment, weight: float) -> void:
 	env.fog_light_color = env.fog_light_color.lerp(Color("edd3af"), 0.44 * weight)
 
 
+## Space the cascades around the first two trees. A tighter first split
+## anchors thin rails and grass, while the last reaches beyond the crossing.
+## RealSky refreshes fog from the weather before each call.
+func street_depth(env: Environment, sun: DirectionalLight3D, weight: float) -> void:
+	if _splits.is_empty():
+		for key in ["directional_shadow_split_1", "directional_shadow_split_2",
+				"directional_shadow_split_3", "directional_shadow_max_distance", "directional_shadow_blend_splits"]:
+			_splits[key] = sun.get(key)
+		RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH)
+	sun.directional_shadow_max_distance = lerpf(_splits.directional_shadow_max_distance, 82.0, weight)
+	sun.directional_shadow_split_1 = lerpf(_splits.directional_shadow_split_1, 0.088, weight)
+	sun.directional_shadow_split_2 = lerpf(_splits.directional_shadow_split_2, 0.23, weight)
+	sun.directional_shadow_split_3 = lerpf(_splits.directional_shadow_split_3, 0.49, weight)
+	sun.directional_shadow_blend_splits = true
+	sun.shadow_bias = lerpf(_bias.x, 0.018, weight)
+	sun.shadow_normal_bias = lerpf(_bias.y, 0.36, weight)
+	sun.light_angular_distance = lerpf(_rays.x, 0.54, weight)
+	sun.shadow_blur = lerpf(_rays.y, 1.32, weight)
+	env.fog_density += 0.00165 * weight
+	env.fog_light_color = env.fog_light_color.lerp(Color("e4ceaf"), weight * 0.44)
+
+
 func restore(restore_environment := true) -> void:
 	if not _env:
 		return
@@ -112,6 +138,8 @@ func restore(restore_environment := true) -> void:
 		for key in _original:
 			_env.set(key, _original[key])
 	if is_instance_valid(_sun):
+		for key in _splits:
+			_sun.set(key, _splits[key])
 		_sun.light_angular_distance = _rays.x
 		_sun.shadow_blur = _rays.y
 		if frontage:
@@ -122,3 +150,4 @@ func restore(restore_environment := true) -> void:
 	_env = null
 	_sun = null
 	_original.clear()
+	_splits.clear()

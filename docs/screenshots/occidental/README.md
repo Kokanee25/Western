@@ -1,8 +1,95 @@
 # Salt Creek · The New Occidental
 
-[Board edges, ground displacement and vegetation](#board-edges-ground-displacement-and-vegetation) · [Ground, timber and indirect light](#ground-timber-and-indirect-light) · [Canopy](#canopy) · [East block](#east-block) · [Coat, timber and dirt](#coat-timber-and-dirt) · [The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
+[Cottonwoods, distant ridges and shadows](#cottonwoods-distant-ridges-and-shadows) · [Board edges, ground displacement and vegetation](#board-edges-ground-displacement-and-vegetation) · [Ground, timber and indirect light](#ground-timber-and-indirect-light) · [Canopy](#canopy) · [East block](#east-block) · [Coat, timber and dirt](#coat-timber-and-dirt) · [The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
 
 Godot 4.7.2 captured these views under fixed sunlight with software Vulkan. Each pair uses the same camera. Select a picture to see it at full size. Rounds 5 through 7 include the saloon, hotel and jail. Earlier studies isolate the saloon or its boardwalk.
+
+## Cottonwoods, distant ridges and shadows
+
+[Walk the block](../../../tools/occidental/README.md#cottonwoods-distant-ridges-and-shadows) · [Backyard reference](https://github.com/RezAIT00/backyard/blob/main/docs/pictures/store_front.jpg)
+
+Look east along Main Street. Follow the outlines of the cottonwoods and the gaps where daylight reaches the road. Compare the lower slopes with the higher peaks, then check the shadows beneath the balcony and the hitching rail.
+
+The `horizon` and `relief` views use the same cameras, sun direction and wind time. Godot rendered both at 1280 × 720 with software Vulkan and reduced texture imports. The study includes the saloon, jail and hotel, with townspeople switched off.
+
+The Main Street and yard comparisons use the original `relief` captures because the reflection probes were still updating on those two retakes. The other five retakes matched the earlier views pixel for pixel.
+
+**Main Street**
+
+![Trees framing the road and the eastern ridges](horizon-main.jpg)
+
+<details>
+<summary>Show the same view in the relief pass</summary>
+
+![Trees framing the road and the eastern ridges in the previous pass](horizon-main-before.jpg)
+
+</details>
+
+**Beside the trough**
+
+![The cottonwood at the trough with the hotel beyond](horizon-yard.jpg)
+
+<details>
+<summary>Show the same view in the relief pass</summary>
+
+![The cottonwood at the trough with the hotel beyond in the previous pass](horizon-yard-before.jpg)
+
+</details>
+
+**Across from the jail**
+
+![The saloon in sunlight between two cottonwoods](horizon-saloon.jpg)
+
+<details>
+<summary>Show the same view in the relief pass</summary>
+
+![The saloon in sunlight between two cottonwoods in the previous pass](horizon-saloon-before.jpg)
+
+</details>
+
+**Across the wheel tracks**
+
+![Horses and the ridge beyond the road from ground level](horizon-rut.jpg)
+
+<details>
+<summary>Show the same view in the relief pass</summary>
+
+![Horses and the ridge beyond the road from ground level in the previous pass](horizon-rut-before.jpg)
+
+</details>
+
+**At the corner**
+
+![Sun and shadow on the saloon entrance](horizon-front.jpg)
+
+<details>
+<summary>Show the same view in the relief pass</summary>
+
+![Sun and shadow on the saloon entrance in the previous pass](horizon-front-before.jpg)
+
+</details>
+
+**On the porch**
+
+![The shaded walk and the tree shadow on the hotel](horizon-gallery.jpg)
+
+<details>
+<summary>Show the same view in the relief pass</summary>
+
+![The shaded walk and the tree shadow on the hotel in the previous pass](horizon-gallery-before.jpg)
+
+</details>
+
+**At the steps**
+
+![The treads and the hitching rail in the shade](horizon-steps.jpg)
+
+<details>
+<summary>Show the same view in the relief pass</summary>
+
+![The treads and the hitching rail in the shade in the previous pass](horizon-steps-before.jpg)
+
+</details>
 
 ## Board edges, ground displacement and vegetation
 

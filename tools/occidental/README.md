@@ -26,6 +26,7 @@ python3 tools/occidental/lab.py play block
 python3 tools/occidental/lab.py play canopy
 python3 tools/occidental/lab.py play surface
 python3 tools/occidental/lab.py play relief
+python3 tools/occidental/lab.py play horizon
 python3 tools/occidental/lab.py play bounce
 python3 tools/occidental/lab.py play daylight
 python3 tools/occidental/lab.py play both
@@ -196,6 +197,16 @@ Run `python3 tools/occidental/lab.py play relief` to walk the saloon stretch of 
 * Check the cottonwood trunks and clusters of olive and silver leaves. Low plants and tall seed heads grow in 22 sheltered patches. They share the bunchgrass wind and leave the middle of the stairs clear.
 
 Run `python3 tools/occidental/lab.py ground relief` for seven comparisons against `surface`, including a low view across the wheel tracks. Run `python3 tools/occidental/lab.py compare relief` for the valley lighting route. Check close foot and hoof contact, the cost of rebuilding the mesh when digging, and frame times on the target GPU before using this outside the lab.
+
+## Cottonwoods, distant ridges and shadows
+
+Run `python3 tools/occidental/lab.py play horizon` to add `--occidental-horizon` to the relief pass. Start at the crossroads facing east, then walk to the trough.
+
+* Look up through the branches. Two shapes grow away from the saloon and three more alternate along the street. The same trunks block the same paths. The leaf clusters share wind with the earlier pass.
+* Follow the road into the distance. The nearer benches and the high ridges rise separately beyond the playable terrain. Patches of woodland break up the slopes. The far shader uses elevation and distance for haze and follows the valley's changing daylight. The western sunset notch stays open.
+* Look at the shadow under the rail and then walk under the balcony. High-quality filtering and four overlapping shadow cascades cover 82 metres at full strength. The sun angle is unchanged. Street dust adds to the weather in daylight. Going inside, walking away or reaching night restores the original shadow settings.
+
+Run `python3 tools/occidental/lab.py ground horizon` to compare seven cameras with `relief`. Run `python3 tools/occidental/lab.py compare horizon` for the valley lighting route. Profile startup, shadow cost and movement across the split boundaries on target hardware. The fixed cameras hold wind at half a second and cannot measure motion or frame rate.
 
 ## Compare in the valley
 

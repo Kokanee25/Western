@@ -90,6 +90,7 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 	var frontage := "--frontage" in OS.get_cmdline_user_args()
 	var threshold := "--threshold" in OS.get_cmdline_user_args()
 	var patina := "--patina" in OS.get_cmdline_user_args()
+	var skyline := "--horizon" in OS.get_cmdline_user_args()
 	var relief := "--relief" in OS.get_cmdline_user_args()
 	var surface := "--surface" in OS.get_cmdline_user_args()
 	var canopy := "--canopy" in OS.get_cmdline_user_args()
@@ -226,7 +227,7 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 						views.append(["gallery", Vector3(10.3, 2.63, -8.05), Vector3(13.2, 2.38, -10.22), 46.0])
 						if relief:
 							views.append(["rut", Vector3(7.1, 0.32, -2.75), Vector3(12.4, 0.60, -5.35), 50.0])
-						await _warm_porch(vp, cam, views[3])
+						await _warm_porch(vp, cam, views[3], 18 if skyline else 10)
 						if not relief and not await _views(vp, cam, views, extension, out, false):
 							return 1
 						preload("res://src/art/occidental_surface.gd").dress(vp.get_node("Building_saloon"), block)
@@ -234,7 +235,7 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 						light.surface_fill(env, 1.0)
 						await vp.get_tree().process_frame
 						if relief:
-							if not await _views(vp, cam, views, extension, out, false):
+							if not skyline and not await _views(vp, cam, views, extension, out, false):
 								return 1
 							preload("res://src/art/occidental_surface.gd").relief(vp.get_node("Building_saloon"),
 									block, vp.get_node("OccidentalGrove"))
@@ -242,6 +243,14 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 							for patch in land._blocks.values():
 								patch.mi.mesh = land._block_mesh(patch)
 							await vp.get_tree().process_frame
+							if skyline:
+								if not await _views(vp, cam, views, extension, out, false):
+									return 1
+								preload("res://src/art/occidental_crowns.gd").dress(vp.get_node("OccidentalGrove"), plants)
+								horizon.ring_instance.mesh = horizon.ring_mesh(scatter.terrain, true, true)
+								horizon.horizon_air()
+								light.street_depth(env, sun, 1.0)
+								await vp.get_tree().process_frame
 		if not await _views(vp, cam, views, extension, out, trial):
 			return 1
 		if threshold and not patina:
@@ -264,14 +273,14 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 ## Give the porch and interior reflection probes time to finish their
 ## cubemaps before either set of shots. Capturing mid-update can leave
 ## parts of the shaded wood black. Only the camera buffer shrinks here.
-static func _warm_porch(vp: SubViewport, cam: Camera3D, view: Array) -> void:
+static func _warm_porch(vp: SubViewport, cam: Camera3D, view: Array, frames: int) -> void:
 	var size := vp.size
 	vp.size = Vector2i(320, 180)
 	cam.position = view[1]
 	cam.look_at(view[2], Vector3.UP)
 	cam.fov = view[3]
-	print("Warming porch probes")
-	for i in 10:
+	print("Warming porch probes for ", frames, " frames")
+	for i in frames:
 		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 		await RenderingServer.frame_post_draw
 	vp.size = size

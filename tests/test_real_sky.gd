@@ -479,3 +479,60 @@ func test_surface_street_fill_changes_indirect_light_and_restores_the_rig() -> v
 	previous.restore()
 	direct.free()
 	sun.free()
+
+
+func test_horizon_layers_the_eastern_ranges_and_keeps_the_valley_and_notch() -> void:
+	var land := ValleyTerrain.main()
+	var far := FarLand.new()
+	far._noises()
+	for p: Vector2 in [Vector2(0, 0), Vector2(2300, -800), Vector2(-21000, 0), Vector2(0, 9000)]:
+		check_eq(far.land_height(land, p.x, p.y, true, true), far.land_height(land, p.x, p.y, true),
+				"valley, sunset notch and southern mesas stay put")
+	for bearing in [55, 70, 90, 110]:
+		var dir := Vector2(sin(deg_to_rad(bearing)), -cos(deg_to_rad(bearing)))
+		var front := 0.0
+		var before := 0.0
+		var after := 0.0
+		for d in range(2200, 24000, 60):
+			var p := dir * d
+			var rise := far.land_height(land, p.x, p.y, true, true) / d
+			before = maxf(before, far.land_height(land, p.x, p.y, true) / d)
+			after = maxf(after, rise)
+			if d < 5900:
+				front = maxf(front, rise)
+		check(front > 0.035 and after > front + 0.06, "separate foothill and high crest")
+		check(after > before + 0.02, "broken skyline rises above old ridge")
+	far.free()
+
+
+func test_horizon_shadows_restore_the_day_cycle_splits() -> void:
+	var env := Environment.new()
+	var sun := DirectionalLight3D.new()
+	var rig := preload("res://src/art/occidental_light.gd").new()
+	rig.frontage = true
+	rig.canopy = true
+	rig.surface = true
+	rig.horizon = true
+	sun.directional_shadow_max_distance = 90.0
+	sun.directional_shadow_blend_splits = false
+	sun.rotation = Vector3(-0.61, 0.76, 0.0)
+	var basis := sun.basis
+	var saved := {}
+	for key in ["directional_shadow_split_1", "directional_shadow_split_2",
+			"directional_shadow_split_3", "directional_shadow_blend_splits",
+			"directional_shadow_max_distance", "light_angular_distance", "shadow_blur",
+			"shadow_bias", "shadow_normal_bias"]:
+		saved[key] = sun.get(key)
+	env.fog_density = 0.003
+	rig.apply(env, sun, 1.0)
+	check_eq(sun.basis, basis, "cast in the same direction")
+	check(sun.directional_shadow_blend_splits, "overlap shadow cascades")
+	check_near(env.fog_density, 0.00533, 0.00001, "street dust added to existing weather")
+	check_near(sun.directional_shadow_split_1 * sun.directional_shadow_max_distance, 7.216, 0.001,
+			"first cascade covers the space from the rail to the steps")
+	rig.apply(env, sun, 0.5)
+	check_near(sun.directional_shadow_max_distance, 86.0, 0.001, "blend from the original distance")
+	rig.apply(env, sun, 0.0)
+	for key in saved:
+		check_eq(sun.get(key), saved[key], "restored " + key)
+	sun.free()
