@@ -25,22 +25,34 @@ static var on := false
 static var centre := Vector2.ZERO
 static var radius := 0.0
 static var place := ""
+## `--region-men=all` or `--region-men=wife+doctor+preacher` (#2163: a film's moment that gathers the
+## town, the funeral on the cemetery hill): these men of the folk are kept whatever their day
+## (ValleyFolk._keep_region), so a moment can take them. All 39 cost about 4 GB under lavapipe: name them.
+static var all_men := false
+static var men: PackedStringArray = []
 
 
 ## Set from the command line's `--region=` (if any); true if it set something (on or off).
 static func from_args(args: PackedStringArray = OS.get_cmdline_user_args()) -> bool:
+	all_men = false
+	men = PackedStringArray()
+	for a: String in args:
+		if a.begins_with("--region-men="):
+			all_men = a.substr(13) == "all"
+			men = a.substr(13).split("+", false)
 	for a: String in args:
 		if a.begins_with("--region="):
 			return set_from(a.substr(9))
 	return false
 
 
-## `place[,radius]`, `x:z[,radius]` or `all`.
+## `place[,radius]`, `x:z[,radius]` or `all`. The radius may follow a `/` too (`-100:-190/70`): the dev
+## bridge's `--game-args=` are split at their commas.
 static func set_from(spec: String) -> bool:
 	if spec == "all" or spec == "":
 		off()
 		return true
-	var parts := spec.split(",")
+	var parts := spec.replace("/", ",").split(",")
 	var r := MARGIN if parts.size() < 2 else float(parts[1])
 	var at: Variant = where(parts[0])
 	if at == null:
@@ -86,6 +98,8 @@ static func set_to(at: Vector2, r: float, name := "") -> void:
 
 static func off() -> void:
 	on = false
+	all_men = false
+	men = PackedStringArray()
 	centre = Vector2.ZERO
 	radius = 0.0
 	place = ""

@@ -46,6 +46,7 @@ means a section of this index (its file).
 - [The prop kit (src/props/prop_kit.gd, kit_prop.gd)](layout/the-prop-kit.md)
 - [The building planner (tools/props/building_plan.py)](layout/the-building-planner.md)
 - [src/art/saloon_dressing.gd](layout/src-art-saloon-dressing-gd.md)
+- [src/art/grave_dressing.gd (a grave's dug earth)](layout/src-art-grave-dressing-gd.md)
 - [src/art/sign_art.gd and the backdrop](layout/src-art-sign-art-gd-and-the-backdrop.md)
 - [Characters by image-to-3D (tools/characters)](layout/characters-by-image-to-3d.md)
 - [Training the image model on our style (tools/style)](layout/training-the-image-model-on-our-style.md)
