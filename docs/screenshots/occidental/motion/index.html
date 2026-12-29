@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111b19">
+<title>Salt Creek · Motion studies</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111b19;color:#f7eee0;font:16px/1.4 system-ui,sans-serif}
+main{width:min(100% - 40px,980px,114vh);margin:clamp(16px,3.5vh,54px) auto 44px}
+header,section,footer,nav,button{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{border-top:1px solid #876f4f;padding:12px 0 16px}
+h1,h2{font:normal clamp(2rem,5vw,3rem)/1.1 Georgia,serif;letter-spacing:-.025em;margin:0}
+header span{font-size:.82rem;font-weight:650;letter-spacing:.18em;text-transform:uppercase;color:#dfb881}
+video{display:block;width:100%;aspect-ratio:16/9;background:black;object-fit:contain;box-shadow:0 7px 24px #0003}
+section{padding:18px 0 22px}
+h2{font-size:clamp(1.55rem,3.8vw,2rem)}
+p{color:#c1ccc5;margin:5px 0 0}
+a{color:#f5d4a1;text-underline-offset:4px}
+#download{display:flex;align-items:center;gap:7px;text-decoration:none;border:1px solid #79684c;padding:10px 14px;white-space:nowrap;border-radius:4px}
+nav{align-items:stretch}
+button{cursor:pointer;flex:1;padding:6px;background:#1e2b27;color:inherit;text-align:left;border:1px solid #364641;border-radius:4px;font:inherit;justify-content:flex-start;gap:12px}
+button[aria-pressed=true]{border-color:#ecc181;background:#2f3830}
+button:hover,#download:hover{background:#3f483e}
+button img{width:40%;aspect-ratio:1.6;object-fit:cover;border-radius:2px}
+button b{font-size:.98rem;line-height:1.18;font-weight:550}
+small{display:block;font:normal .86rem/1.4 system-ui;color:#c4cfc6;margin-top:4px}
+footer{border-top:1px solid #394841;margin-top:22px;padding-top:12px;color:#b6c4bc;font-size:.9rem}
+:focus-visible{outline:3px solid #ffca7a;outline-offset:3px}
+@media(max-width:700px){main{width:calc(100% - 28px)}nav{flex-direction:column;gap:9px}button img{width:96px}section{flex-wrap:wrap;gap:12px;padding:16px 0}header span{font-size:.76rem;letter-spacing:.12em}footer{flex-wrap:wrap}}
+</style>
+<main>
+<header><h1>Salt Creek</h1><span>Motion studies</span></header>
+<video id="player" controls playsinline muted loop preload="metadata" poster="awning.jpg" aria-label="Balcony fall">
+<source src="awning.mp4" type="video/mp4"><source src="awning.webm" type="video/webm">
+</video>
+<section><div aria-live="polite"><h2 id="title">Balcony fall</h2><p id="caption">The saloon awning gives way in slow motion.</p></div>
+<a id="download" href="awning.mp4" download="Salt-Creek-awning.mp4"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Save MP4</a></section>
+<nav aria-label="Choose a clip">
+<button aria-pressed="true" data-file="awning" data-caption="The saloon awning gives way in slow motion."><img src="awning.jpg" alt=""><b>Balcony fall<small>0:06</small></b></button>
+<button aria-pressed="false" data-file="horses" data-caption="The horses shift their weight at the hitching rail."><img src="horses.jpg" alt=""><b>Hitching rail<small>0:04</small></b></button>
+<button aria-pressed="false" data-file="wind" data-caption="A breeze moves through the trees outside the Occidental."><img src="wind.jpg" alt=""><b>Cottonwoods<small>0:04</small></b></button>
+</nav>
+<footer><span>Silent Godot captures</span><a href="awning.webm" id="alt" download>Save WebM instead</a></footer>
+</main>
+<script>
+const player=document.getElementById('player'), buttons=document.querySelectorAll('button');
+const caption=document.getElementById('caption');
+function fallback(){caption.textContent='Try Save MP4 or Save WebM to play this clip on your device.'}
+player.addEventListener('error',fallback);
+for(const button of buttons) button.onclick=()=>{
+ const file=button.dataset.file, title=button.querySelector('b').firstChild.textContent;
+ for(const b of buttons)b.setAttribute('aria-pressed', String(b===button));
+ document.getElementById('title').textContent=title;
+ caption.textContent=button.dataset.caption;
+ const save=document.getElementById('download');
+ save.href=file+'.mp4';save.download='Salt-Creek-'+file+'.mp4';
+ document.getElementById('alt').href=file+'.webm';
+ player.setAttribute('aria-label',title);
+ player.poster=file+'.jpg';
+ for(const source of player.querySelectorAll('source'))source.src=file+'.'+source.type.split('/')[1];
+ player.load();
+ player.play().catch(e=>{if(e.name==='NotAllowedError')caption.textContent='Press play to start the clip.';else if(e.name!=='AbortError')fallback()});
+};
+</script>
+</html>

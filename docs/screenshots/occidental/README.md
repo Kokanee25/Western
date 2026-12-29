@@ -1,8 +1,22 @@
 # Salt Creek · The New Occidental
 
-[Saloon awnings at 1080p](#saloon-awnings-at-1080p) · [Canvas fall test](#canvas-fall-test) · [Foothills and afternoon shade](#foothills-and-afternoon-shade) · [Saloon windows and the boardwalk](#saloon-windows-and-the-boardwalk) · [Siding, leaves and daylight](#siding-leaves-and-daylight) · [Cottonwoods, distant ridges and shadows](#cottonwoods-distant-ridges-and-shadows) · [Board edges, ground displacement and vegetation](#board-edges-ground-displacement-and-vegetation) · [Ground, timber and indirect light](#ground-timber-and-indirect-light) · [Canopy](#canopy) · [East block](#east-block) · [Coat, timber and dirt](#coat-timber-and-dirt) · [The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
+[Play the clips](#play-the-clips) · [Saloon awnings at 1080p](#saloon-awnings-at-1080p) · [Canvas fall test](#canvas-fall-test) · [Foothills and afternoon shade](#foothills-and-afternoon-shade) · [Saloon windows and the boardwalk](#saloon-windows-and-the-boardwalk) · [Siding, leaves and daylight](#siding-leaves-and-daylight) · [Cottonwoods, distant ridges and shadows](#cottonwoods-distant-ridges-and-shadows) · [Board edges, ground displacement and vegetation](#board-edges-ground-displacement-and-vegetation) · [Ground, timber and indirect light](#ground-timber-and-indirect-light) · [Canopy](#canopy) · [East block](#east-block) · [Coat, timber and dirt](#coat-timber-and-dirt) · [The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
 
 Godot 4.7.2 captured these views under fixed sunlight with software Vulkan. Each pair uses the same camera. Select a picture to see it at full size. Rounds 5 through 7 include the saloon, hotel and jail. Earlier studies isolate the saloon or its boardwalk.
+
+## Play the clips
+
+Choose a file below. If GitHub shows a file page, use **Download raw file** and open the saved clip in your device’s video player. The MP4s use H.264 Baseline. The WebM files use VP9.
+
+| Godot capture | Time | MP4 | WebM |
+| --- | --- | --- | --- |
+| Balcony fall in slow motion | 6 seconds | [Download MP4](motion/awning.mp4?raw=true) | [Download WebM](motion/awning.webm?raw=true) |
+| Horses at the hitching rail | 4 seconds | [Download MP4](motion/horses.mp4?raw=true) | [Download WebM](motion/horses.webm?raw=true) |
+| Wind in the cottonwoods | 4 seconds | [Download MP4](motion/wind.mp4?raw=true) | [Download WebM](motion/wind.webm?raw=true) |
+
+![Small looping preview of the balcony fall](motion/preview.gif)
+
+For offline playback, open `motion/index.html` in your local copy with the other files in the same folder. The [recovery guide](../../../README.md#recover-the-work-on-another-computer) also rebuilds `Salt-Creek-Videos.zip` with all three MP4s. Each clip is silent.
 
 ## Saloon awnings at 1080p
 
@@ -24,7 +38,7 @@ The first four views hold the camera over the same three bays of the New Occiden
 
 ## Canvas fall test
 
-[Download the 720p slow-motion clip](canvas-drop.mp4) · [Try it in the valley](../../../tools/occidental/README.md#canvas-fall-test)
+[Small MP4](motion/awning.mp4?raw=true) · [Original 720p clip](canvas-drop.mp4?raw=true) · [Try it in the valley](../../../tools/occidental/README.md#canvas-fall-test)
 
 Watch the green stripe under the falling man's shoulder. The fabric dips, the iron arms tip down and the stripe splits between the wall and the roller. The neighbouring awnings stay up.
 

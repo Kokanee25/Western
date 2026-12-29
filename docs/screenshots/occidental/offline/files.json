@@ -41,7 +41,8 @@
     "Salt-Creek-Shopfront.html": "00bc006bc11a7882e1b44c1b50e36d4c77928410436e49b1139d9c61b6b72d59",
     "Salt-Creek-Steps.png": "2a33f0b249b60349df4193493e3adc488163d5df4f12fb155af6037b19351a39",
     "Salt-Creek-Surface.html": "e769ad74bc8e3cab50bb0470d9a0526e0bb6f4905f6ffd966a212bb7df989ff3",
-    "Salt-Creek-Threshold.html": "f06ded65dd408f276f8a01a37377fc66d392ebaea050d35d22cc79cdaaedb2bc"
+    "Salt-Creek-Threshold.html": "f06ded65dd408f276f8a01a37377fc66d392ebaea050d35d22cc79cdaaedb2bc",
+    "Salt-Creek-Videos.zip": "ca7998600e452d4c127535aa413a6a18824c168bd8ef5cf737225d83142d8f00"
   },
   "zips": {
     "Salt-Creek-Canvas-1080p.zip": [
@@ -427,6 +428,50 @@
           4
         ],
         25165824,
+        0
+      ]
+    ],
+    "Salt-Creek-Videos.zip": [
+      [
+        "Salt-Creek-awning.mp4",
+        "../motion/awning.mp4",
+        [
+          2026,
+          12,
+          29,
+          19,
+          21,
+          4
+        ],
+        2172649472,
+        0
+      ],
+      [
+        "Salt-Creek-horses.mp4",
+        "../motion/horses.mp4",
+        [
+          2026,
+          12,
+          29,
+          19,
+          21,
+          24
+        ],
+        2172649472,
+        0
+      ],
+      [
+        "Salt-Creek-wind.mp4",
+        "../motion/wind.mp4",
+        [
+          2026,
+          12,
+          29,
+          19,
+          21,
+          30
+        ],
+        2172649472,
         0
       ]
     ]
