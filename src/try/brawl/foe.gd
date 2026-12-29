@@ -100,6 +100,7 @@ func _take() -> void:
 		_was_held = true
 	if outlaw != null:
 		outlaw.fists = true
+		outlaw.fists_won = false
 	_folk = player.get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk if player.is_inside_tree() else null
 	if _folk != null and _folk.state.get(man.person_id) == &"in":
 		_folk.state[man.person_id] = &"called"
@@ -211,6 +212,8 @@ func step(delta: float) -> void:
 		if not fights() and quiet >= float(fo.get("let_be_s", 3.0)):
 			state = &"backing"
 		elif fights() and (unanswered >= int(fo.get("point_blows", 3)) or quiet >= float(fo.get("point_s", 12.0))):
+			if outlaw != null:
+				outlaw.fists_won = true
 			brawl.say_once(self, "point")
 			brawl.log.append(["made_his_point", man.person_id, unanswered])
 			state = &"done"

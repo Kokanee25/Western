@@ -4,7 +4,7 @@ extends Structure
 ## plank gate (its two leaves standing open), and the graves: a low mound each with a wooden cross, a headboard
 ## or a small stone marker at its head (the prop lab's kit: `wood_cross`, `headboard`, `grave_marker`). The
 ## fence is members of this Structure (a ball breaks a picket); the markers are kit props; the mounds are
-## plain ground (a low box each). The funeral's graves (config/moments/funeral.json `old_graves`) are laid
+## drawn only (art's `GraveDressing.mound`). The funeral's graves (config/moments/funeral.json `old_graves`) are laid
 ## first, at the same places the scene's stand-ins were; its new grave is the funeral's own.
 ##
 ## Its origin is the yard's middle on the ground (the pad is level: `pad_y`); positions are [east, south] of it.
@@ -166,26 +166,16 @@ func _graves() -> void:
 			x += float(rows.along)
 		z += float(rows.apart)
 		row += 1
-	var dirt := Color(0.45, 0.37, 0.28)  # (settled and dried to the yard's colour, #1170: not dark domes)
 	var k := 0
 	for p: Vector2 in spots:
 		var kind := _kind(rng, kinds)
-		var mound := MeshInstance3D.new()
-		# A mound of earth heaped over the grave and settled (half a squashed sphere above the ground).
-		var mesh := SphereMesh.new()
-		mesh.radius = 0.5
-		mesh.height = 1.0
-		mesh.radial_segments = 16
-		mesh.rings = 8
-		mound.mesh = mesh
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = dirt.lightened(0.06 * float(k % 3))
-		mat.roughness = 1.0
-		mound.material_override = mat
+		# A mound of earth heaped over the grave and settled: low, slumped and uneven (art's GraveDressing, #2163:
+		# each was half a squashed ball of one colour, "untextured capsules" to the funeral's blind critic).
+		var mound := GraveDressing.mound(k, k % 3)
 		mound.name = "Mound%d" % k
 		add_child(mound)
-		mound.scale = Vector3(1.9, 0.16 + 0.06 * float(k % 3), 0.85)
-		mound.position = Vector3(p.x - global_position.x, -0.02, p.y - global_position.z)
+		mound.scale = Vector3(1.9, 0.13 + 0.04 * float(k % 3), 0.85)
+		mound.position = Vector3(p.x - global_position.x, 0.0, p.y - global_position.z)
 		mound.rotation.y = deg_to_rad(rng.randf_range(-4.0, 4.0))
 		var marker := PropKit.spawn(kind)
 		marker.name = "Marker%d" % k
