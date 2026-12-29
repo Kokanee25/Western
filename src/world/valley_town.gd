@@ -50,7 +50,6 @@ var terrain: ValleyTerrain
 ## {id, side, x0, x1 (world, west to east), y (its origin: the ground at its street edge's middle),
 ## top (world), door (x), joined_w, joined_e (the walk it meets over a tight gap, or ""), node} each.
 var walks: Array[Dictionary] = []
-var occidental_wood := "--occidental-wood" in OS.get_cmdline_user_args()
 ## {id, side, x0, x1, x (its middle), kind, junk (bool)} each passage, west to east a side.
 var passages: Array[Dictionary] = []
 ## {id, boxes: [{centre (Vector3, the box's middle), size}]} each lot's junk.
@@ -162,7 +161,6 @@ func _build_walks() -> void:
 		var y := float(w.y)
 		var bw := Boardwalk.new()
 		bw.name = "Walk_%s" % w.id
-		bw.occidental_wood = occidental_wood and w.id == "saloon"
 		bw.structure_id = StringName("valley_walk_%s" % w.id)
 		bw.build_seed = hash(String(w.id)) & 0xffff
 		bw.length = float(w.x1) - float(w.x0)

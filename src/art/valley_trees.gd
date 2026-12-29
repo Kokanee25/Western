@@ -196,12 +196,10 @@ static func _cottonwood(near: bool, variant := 0) -> Dictionary:
 
 
 ## A tapered limb from a to b, `rings` + 1 rings of `sides`, open at its ends.
-static func _limb(st: SurfaceTool, a: Vector3, b: Vector3, ra: float, rb: float, sides: int, rings: int, clockwise := false) -> void:
+static func _limb(st: SurfaceTool, a: Vector3, b: Vector3, ra: float, rb: float, sides: int, rings: int) -> void:
 	var axis := (b - a).normalized()
 	var side := axis.cross(Vector3.FORWARD if absf(axis.z) < 0.9 else Vector3.RIGHT).normalized()
-	# Keep the original mesh order for existing trees and their bakes.
-	# For a clockwise surface, wind the ring so the front matches the radial normals.
-	var up := (axis.cross(side) if clockwise else side.cross(axis)).normalized()
+	var up := side.cross(axis).normalized()
 	var ring_pts: Array = []
 	for k in rings + 1:
 		var t := float(k) / rings

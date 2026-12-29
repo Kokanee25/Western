@@ -85,8 +85,6 @@ func _ready() -> void:
 			_entry(e, lot_id)
 	for e: Dictionary in data.get("street", []):
 		_entry(e, "street")
-	if "--occidental-street" in OS.get_cmdline_user_args() and not layout.lot("saloon").is_empty():
-		preload("res://src/art/occidental_street.gd").dress(self)
 	if not skipped.is_empty():
 		push_warning("ValleyStreetDressing: left out %d: %s" % [skipped.size(), skipped])
 

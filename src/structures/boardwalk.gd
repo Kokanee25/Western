@@ -56,15 +56,6 @@ const PLANK_T := 0.03
 const SLEEPER_W := 0.1
 const SEGMENT := 4.9
 
-## The valley enables the optional wood study on the saloon walk only.
-var occidental_wood := false
-
-
-func _before_batch() -> void:
-	if occidental_wood:
-		var ground := func(x: float, z: float) -> float: return global_position.y + _under_y(x, z)
-		preload("res://src/art/occidental_wood.gd").dress(get_members(), ground)
-
 
 func build() -> void:
 	var sleeper_top := top - PLANK_T

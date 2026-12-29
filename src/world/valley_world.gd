@@ -160,8 +160,6 @@ func _ready() -> void:
 			street_dress.places = markers.places
 			street_dress.ride = ride
 			add_child(street_dress)
-			if "--occidental-grove" in OS.get_cmdline_user_args() and buildings.has("saloon"):
-				preload("res://src/art/occidental_grove.gd").new().plant(self, buildings.saloon, street_dress)
 			u = _took(&"street_dress", u)
 	Try.listen(TryWeather.on_switch)
 	if markers_default:
