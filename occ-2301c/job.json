@@ -1,7 +1,7 @@
 {
  "ok": false,
- "started": "2026-12-29T19:18:31+00:00",
- "month_spend_before": 33.45238264609816,
+ "started": "2026-12-29T22:21:55+00:00",
+ "month_spend_before": 33.60552283085872,
  "month_cap": 44.0,
  "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
  "run": "630",
@@ -9,5 +9,5 @@
  "branch": "claude/art-occidental-promote",
  "request": "requests/render/occ-2301c.txt",
  "sha": "014f16a2e87cda20e60c483c0e3dfa25443d866f",
- "published": "2026-12-29T19:18:37+00:00"
+ "published": "2026-12-29T22:22:00+00:00"
 }
