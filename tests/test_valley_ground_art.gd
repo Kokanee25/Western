@@ -153,13 +153,15 @@ func test_weeds_at_the_walks_feet_keep_off_the_doors() -> void:
 	art.door_w.assign(was_w)
 
 
-## The cottonwoods' crowns (#2301): leaf sprays, fewer triangles than the blobs they took over from.
-func test_a_cottonwood_is_leaves_at_a_small_cost() -> void:
-	for v in ValleyTrees.VARIANTS:
-		for near in [true, false]:
-			var t := ValleyTrees.meshes(&"cottonwood", near, v)
+## The trees' crowns (#2301): leaf sprays, fewer triangles than the blobs they took over from.
+func test_a_tree_is_leaves_at_a_small_cost() -> void:
+	for k in ValleyTrees.VARIANTS * 4:
+		var v := k / 4
+		var near := k % 2 == 0
+		for kind: StringName in [&"cottonwood" if k % 4 < 2 else &"pine"]:
+			var t := ValleyTrees.meshes(kind, near, v)
 			var tris: int = ((t.crown as Mesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
-			check(tris > 100 and tris <= (4000 if near else 500), "%d %s: %d triangles of leaf" % [v, "near" if near else "far", tris])
+			check(tris > 100 and tris <= (4000 if near else 500), "%s %d %s: %d triangles of leaf" % [kind, v, "near" if near else "far", tris])
 			var m := (t.crown as Mesh).surface_get_material(0) as ShaderMaterial
 			check(m != null and m.get_shader_parameter(&"sprays") is Texture2D, "drawn from the leaf sheet")
 			var box := (t.crown as Mesh).get_aabb()

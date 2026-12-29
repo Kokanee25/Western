@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""Cottonwood leaf sprays (#2301; ValleyTrees' near crowns): four forked twigs of leaves drawn from a leaf's own
-measurements, as one 2 x 2 sheet (colour and alpha) for src/art/leaf_cards.gdshader. Nothing scanned or copied.
+"""The valley's trees' foliage (#2301; ValleyTrees' crowns): four forked twigs of cottonwood leaves and four boughs of
+ponderosa needles, drawn from their own measurements, each kind one 2 x 2 sheet (colour and alpha) for
+src/art/leaf_cards.gdshader. Nothing scanned or copied.
 
-    python3 tools/textures/leaf_sprays.py            # -> assets/textures/foliage/cottonwood_sprays.png
+    python3 tools/textures/leaf_sprays.py            # -> assets/textures/foliage/<kind>_sprays.png
 
 A narrowleaf/plains cottonwood's leaf is a blunt triangle 5-10 cm long on a long stalk that lets it hang and flutter
-(USDA Fire Effects Information System, Populus deltoides); a spray here is 1.5 m of branch with leaves at that scale.
+(USDA Fire Effects Information System, Populus deltoides); a spray here is 1.5 m of branch with leaves at that scale. A ponderosa's needles are 12-25 cm, in threes, held in brushes at the twigs' ends
+with bare twig behind them (the same source, Pinus ponderosa): a bough here is 1.6 m.
 """
 import math, os, random
 from PIL import Image, ImageDraw, ImageFilter
 
 CELL, SS = 512, 3
-OUT = os.path.join(os.path.dirname(__file__), "../../assets/textures/foliage/cottonwood_sprays.png")
+OUT = os.path.join(os.path.dirname(__file__), "../../assets/textures/foliage")
 
 
 def leaf(d, x, y, a, size, col, rnd):
@@ -78,6 +80,56 @@ def spray(rnd):
         col = tuple(max(0, min(255, int(c * v))) for c in base) + (255,)
         d.line([(px, py), (lx, ly)], fill=(120, 116, 66, 255), width=max(1, int(n * 0.0025)))
         leaf(d, lx, ly, la, n * rnd.uniform(0.046, 0.074), col, rnd)
+    return finish(im)
+
+
+def bough(rnd):
+    """A ponderosa's bough: a drooping branch, twigs off it, a brush of long needles round each twig's end."""
+    n = CELL * SS
+    im = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    x0, y0 = n * 0.5, n * 0.98
+    main = -math.pi / 2 + rnd.uniform(-0.15, 0.15)
+    ends, twigs = [], []
+    tip = (x0 + math.cos(main) * n * 0.80, y0 + math.sin(main) * n * 0.80)
+    twigs.append(((x0, y0), tip, 0.010))
+    ends.append((tip, main))
+    for k in range(12):
+        t = 0.18 + 0.065 * k
+        bx, by = x0 + (tip[0] - x0) * t, y0 + (tip[1] - y0) * t
+        a = main + (1 if k % 2 else -1) * rnd.uniform(0.55, 1.0)
+        run = n * rnd.uniform(0.27, 0.46) * (1.2 - 0.6 * t)
+        ex, ey = bx + math.cos(a) * run, by + math.sin(a) * run
+        twigs.append(((bx, by), (ex, ey), 0.006))
+        ends.append(((min(max(ex, n * 0.12), n * 0.88), ey), a))
+        if rnd.random() < 0.6:
+            b = a + rnd.choice([-1, 1]) * rnd.uniform(0.4, 0.8)
+            r = run * rnd.uniform(0.4, 0.6)
+            mx, my = (bx + ex) / 2, (by + ey) / 2
+            twigs.append(((mx, my), (mx + math.cos(b) * r, my + math.sin(b) * r), 0.005))
+            ends.append(((mx + math.cos(b) * r, my + math.sin(b) * r), b))
+    for p, q, w in twigs:
+        d.line([p, q], fill=(84, 66, 50, 255), width=int(n * w))
+    rnd.shuffle(ends)
+    for i, ((ex, ey), a) in enumerate(ends):
+        v = 0.55 + 0.45 * i / len(ends)
+        for k in range(120):
+            back = rnd.uniform(0.0, 0.07) * n             # the brush runs a little way back down the twig
+            px, py = ex - math.cos(a) * back, ey - math.sin(a) * back
+            la = a + rnd.gauss(0.0, 0.62)
+            size = n * rnd.uniform(0.075, 0.125) * (1.0 - 0.25 * min(1.0, abs(la - a)))
+            shade = v * rnd.uniform(0.72, 1.2)
+            old = rnd.random() < 0.05
+            base = (128, 104, 60) if old else (86, 100, 54)
+            col = tuple(max(0, min(255, int(c * shade))) for c in base) + (255,)
+            bend = rnd.uniform(-0.18, 0.18)
+            mx, my = px + math.cos(la) * size * 0.55, py + math.sin(la) * size * 0.55
+            d.line([(px, py), (mx, my), (mx + math.cos(la + bend) * size * 0.45, my + math.sin(la + bend) * size * 0.45)],
+                   fill=col, width=max(2, int(n * 0.0032)))
+    return finish(im)
+
+
+def finish(im):
     # Colour bled out under the alpha so the mips don't draw a dark rim.
     small = im.resize((CELL, CELL), Image.LANCZOS)
     alpha = small.getchannel("A")
@@ -96,14 +148,16 @@ def spray(rnd):
 
 
 def main():
-    rnd = random.Random(1882)
-    sheet = Image.new("RGBA", (CELL * 2, CELL * 2), (90, 104, 52, 0))
-    for k in range(4):
-        sheet.paste(spray(rnd), ((k % 2) * CELL, (k // 2) * CELL))
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    sheet.save(OUT, optimize=True)
-    a = sheet.getchannel("A").tobytes()
-    print("%s: %d KB, %.0f%% leaf" % (os.path.normpath(OUT), os.path.getsize(OUT) // 1024, 100.0 * sum(v > 127 for v in a) / len(a)))
+    os.makedirs(OUT, exist_ok=True)
+    for kind, draw, under in (("cottonwood", spray, (90, 104, 52, 0)), ("pine", bough, (70, 82, 44, 0))):
+        rnd = random.Random(1882)
+        sheet = Image.new("RGBA", (CELL * 2, CELL * 2), under)
+        for k in range(4):
+            sheet.paste(draw(rnd), ((k % 2) * CELL, (k // 2) * CELL))
+        path = os.path.normpath(os.path.join(OUT, kind + "_sprays.png"))
+        sheet.save(path, optimize=True)
+        a = sheet.getchannel("A").tobytes()
+        print("%s: %d KB, %.0f%% leaf" % (path, os.path.getsize(path) // 1024, 100.0 * sum(v > 127 for v in a) / len(a)))
 
 
 main()

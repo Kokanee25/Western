@@ -2,12 +2,13 @@ class_name ValleyTrees
 extends RefCounted
 ## The valley's trees built in code (#891): Poly Haven's scanned trees are millions of triangles
 ## (the scans' fetch skips them), so a ponderosa pine and a cottonwood are made here, each a trunk
-## (and the cottonwood's limbs) and a crown of noise-holed blobs (src/art/foliage.gdshader), at two
-## levels of detail; the cottonwood's crown is leaf sprays on cards, fewer and bigger far off (#2301, leaf_cards.gdshader). Seeded: the same tree every run. ValleyScatter instances them.
+## (and the cottonwood's limbs) and a crown, at two
+## levels of detail; their crowns are sprays of leaf or needles on cards, fewer and
+## bigger far off (#2301, src/art/leaf_cards.gdshader). Seeded: the same tree every run. ValleyScatter instances them.
 
 const FOLIAGE := "res://src/art/foliage.gdshader"
 const LEAVES := "res://src/art/leaf_cards.gdshader"
-const SPRAYS := "res://assets/textures/foliage/cottonwood_sprays.png"
+const SPRAYS := "res://assets/textures/foliage/%s_sprays.png"
 const BARK_NORMAL := "res://assets/textures/scans/Wood086/normal.jpg"
 
 static var _cache := {}
@@ -91,8 +92,6 @@ static func _pine(near: bool, variant := 0) -> Dictionary:
 			var a := rng.randf() * TAU
 			var dir := Vector3(cos(a), rng.randf_range(-0.25, 0.1), sin(a)).normalized()
 			_limb(st, Vector3(0, y, 0), Vector3(0, y, 0) + dir * rng.randf_range(0.5, 1.4), 0.05, 0.015, 4, 1)
-	var trunk := st.commit()
-	trunk.surface_set_material(0, _bark(Color(0.36, 0.25, 0.18)))
 	var cs := SurfaceTool.new()
 	cs.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var blobs := 44 if near else 12
@@ -113,15 +112,21 @@ static func _pine(near: bool, variant := 0) -> Dictionary:
 		var spread := (3.0 * pow(1.0 - t, 0.6) * (0.55 + 0.45 * sin(PI * minf(1.0, t * 1.5 + 0.25)))) + 0.35
 		spread *= width * (1.0 + 0.4 * dir.dot(heavy)) * rng.randf_range(0.5, 1.05)
 		var off := dir * spread
-		var r := lerpf(1.15, 0.6, t) * rng.randf_range(0.75, 1.25) * (1.0 if near else 1.45)
-		# A spray: wider than tall, drooping a little at its tip.
-		_blob(cs, Vector3(off.x, y - 0.35 * spread * 0.3, off.z), Vector3(r * 1.5, r * rng.randf_range(0.45, 0.7), r * 1.5), centre, 2 if near else 1, rng)
+		var r := lerpf(1.1, 0.55, t) * rng.randf_range(0.75, 1.25) * (1.0 if near else 1.3)
+		# A bough's sprays: wider than tall, drooping a little at its tip.
+		var p := Vector3(off.x, y - 0.1 * spread, off.z)
+		if near:
+			_limb(st, Vector3(0, y - 0.15 * spread, 0), p, 0.06, 0.02, 4, 1)
+		_spray_cards(cs, p, Vector3(r * 1.35, r * 0.5, r * 1.35), centre, h * 0.36, 13 if near else 9, rng, 0.95 if near else 1.7)
+	var trunk := st.commit()
+	trunk.surface_set_material(0, _bark(Color(0.36, 0.25, 0.18)))
 	var crown := cs.commit()
+	var fm := _leaves(&"pine")
 	var dark: float = [1.0, 0.9, 1.05, 0.95, 0.85][v]
-	var fm := _foliage(Color(0.17, 0.23, 0.12) * dark, Color(0.32, 0.38, 0.19) * dark, 0.0, 0.0)
-	# More broken at the sprays' edges (#962's judge: pom-poms), finer needles.
-	fm.set_shader_parameter(&"hole", 0.58)
-	fm.set_shader_parameter(&"leaf_scale", 6.5)
+	fm.set_shader_parameter(&"deep", Vector3(0.45, 0.50, 0.52) * dark)
+	fm.set_shader_parameter(&"open", Vector3(1.0, 1.0, 0.94) * dark)
+	fm.set_shader_parameter(&"through", 0.3)
+	fm.set_shader_parameter(&"sway_m", 0.04)
 	crown.surface_set_material(0, fm)
 	return {"trunk": trunk, "crown": crown, "height": h, "trunk_r": 0.32}
 
@@ -198,14 +203,14 @@ static func _cottonwood(near: bool, variant := 0) -> Dictionary:
 	var trunk := st.commit()
 	trunk.surface_set_material(0, _bark(Color(0.40, 0.36, 0.31)))
 	var crown := cs.commit()
-	crown.surface_set_material(0, _leaves())
+	crown.surface_set_material(0, _leaves(&"cottonwood"))
 	return {"trunk": trunk, "crown": crown, "height": h, "trunk_r": 0.5}
 
 
-static func _leaves() -> ShaderMaterial:
+static func _leaves(kind: StringName) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load(LEAVES)
-	m.set_shader_parameter(&"sprays", load(SPRAYS))
+	m.set_shader_parameter(&"sprays", load(SPRAYS % kind))
 	return m
 
 
@@ -230,7 +235,7 @@ static func _spray_cards(st: SurfaceTool, p: Vector3, r: Vector3, crown: Vector3
 			var c: Vector2 = corners[k]
 			var v := root + side * c.x * size * flip + up * (c.y - 0.12) * size
 			var out := (v - crown)
-			st.set_normal((out.normalized() + up * 0.35 + Vector3.UP * 0.15).normalized())
+			st.set_normal((out.normalized() + up * 0.35 + Vector3.UP * 0.4).normalized())
 			st.set_color(Color(clampf(smoothstep(0.35, 1.0, out.length() / reach) * 0.75 + 0.25 * dir.dot(out.normalized()), 0.0, 1.0),
 					phase, 0.35 + 0.65 * c.y))
 			st.set_uv(cell + Vector2(c.x + 0.5, 1.0 - c.y) * 0.5)

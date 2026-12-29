@@ -1,6 +1,6 @@
 shader_type spatial;
-// A cottonwood's leaves (#2301; ValleyTrees): sprays of leaf on cards (tools/textures/leaf_sprays.py); the pines'
-// crowns stay foliage.gdshader's blobs. A card's light is the crown's: its normal runs out from the
+// The valley's trees' foliage (#2301; ValleyTrees): sprays of cottonwood leaf or pine needles on cards
+// (tools/textures/leaf_sprays.py). A card's light is the crown's: its normal runs out from the
 // crown's middle, so the lit side reads as one mass with sky through it, and the leaves glow with the sun behind them.
 // COLOR: r how open to the sky the card is (0 deep in the crown, 1 at its rim), g its place in the gust, b how far it
 // sways, as a share of `sway_m`. The MultiMesh's instance custom data is a tint and a seed, as foliage.gdshader's.
