@@ -252,6 +252,11 @@ func sleep(bed: Node3D = null) -> bool:
 	await _fade(1.0)
 	var clock := player.get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
 	var hours := hours_to_dawn(clock.time_of_day) if clock else 8.0
+	# (Asleep in the jail with a man's friends on their way to it: they wake you, and the night's not over, #2292.)
+	var till := _woken_in(stood.origin)
+	var woken := till >= 0.0 and till < hours
+	if woken:
+		hours = till
 	if clock:
 		clock.pass_hours(hours)
 		clock.apply_visuals()
@@ -283,6 +288,14 @@ func sleep(bed: Node3D = null) -> bool:
 	# Up by the bed where you lay down, and the save taken: you wake at dawn.
 	player.global_transform = stood
 	player.velocity = Vector3.ZERO
+	if woken:
+		last = {"slept": hours, "day": clock.day if clock else 0, "hour": clock.time_of_day if clock else 0.0, "woken": true}
+		await _fade(0.0)
+		player.input_enabled = was_input
+		sleeping = false
+		if player.wounds:
+			player.wounds.say("Something wakes you. There's somebody outside.", 5.0)
+		return true
 	var u := Time.get_ticks_usec()
 	last_capture = SaveGame.capture(player.get_tree())
 	var c := Time.get_ticks_usec()
@@ -303,6 +316,12 @@ func sleep(bed: Node3D = null) -> bool:
 		player.wounds.say(line, 4.0)
 	slept.emit(last)
 	return true
+
+
+## Hours till somebody comes to the jail you're lying in (StrangersNight), -1 if nobody will.
+func _woken_in(at: Vector3) -> float:
+	var folk := player.get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk
+	return folk.happen.strangers.night.wakes_in_h(at) if folk != null and folk.happen != null else -1.0
 
 
 ## Time let pass awake (#1850): sat in a chair, Z lets the day go by till evening (`pass_time_from_seat`);

@@ -12,6 +12,8 @@ extends RefCounted
 ##   who's leaned on somebody. Stopped, their leader makes up his mind (TownTrouble.answer_of): they go, or he laughs.
 ## - **Nobody rides yet**: no man in the game sits a horse but you. Their horses are put at the saloon while you're
 ##   looking elsewhere and they walk in from them; they go the same way.
+## - **One of them jailed**, his friends come back for him that night (StrangersNight, `night`, #2292): `visit` and `h` are
+##   theirs then, marked `night`, and what's done to them there goes to it.
 ## - **Slept through** (or a clock jumped), the visit has still been, with nobody to stop it, and the town tells it. A save
 ##   is made only when you wake, so none is ever saved half done.
 
@@ -29,6 +31,8 @@ var visit := {}
 var had := {}
 ## Past the shove (#2286).
 var rough: StrangersGuns
+## The night after one's jailed (#2292).
+var night: StrangersNight
 ## Those in the world: id -> HumanBody.
 var men := {}
 var horses := {}
@@ -50,6 +54,7 @@ func _init(owner: TownHappenings, data: Dictionary = {}) -> void:
 	folk = owner.folk
 	d = data if not data.is_empty() else load_data()
 	rough = StrangersGuns.new(self)
+	night = StrangersNight.new(self)
 
 
 static func load_data() -> Dictionary:
@@ -82,6 +87,8 @@ func card(id: StringName) -> Dictionary:
 
 func man(id: StringName) -> HumanBody:
 	var m: Variant = men.get(id, rough.bodies.get(id) if not folk.gone_for_good.has(id) else null)
+	if m == null and is_one(id) and folk.law != null:
+		m = folk.law._cells.get(night.key_of(id), night.loose.get(id))  # (in the jail, or let out of it)
 	return m as HumanBody if m != null and is_instance_valid(m) else null
 
 
@@ -155,7 +162,10 @@ func come(ids: Array = []) -> bool:
 
 func step(delta: float, harlan: Node3D) -> void:
 	if not h.is_empty():
-		_room_step(delta, harlan)
+		if night.on():
+			night.step(delta, harlan)
+		else:
+			_room_step(delta, harlan)
 	if not rough.goes.is_empty():
 		rough.goes_step(delta)
 	_look -= delta
@@ -166,6 +176,7 @@ func step(delta: float, harlan: Node3D) -> void:
 		_was = [folk.town_day(), hp.night_hour()]
 	if folk.law != null and not folk.law.kept.is_empty():
 		_back_in_cell(harlan)
+	night.look(harlan)
 	if visit.is_empty():
 		return
 	match String(visit.phase):
@@ -181,7 +192,7 @@ func _back_in_cell(harlan: Node3D) -> void:
 		var id := StringName(String(folk.law.kept[k].whom))
 		if not is_one(id) or folk.law._cells.has(k) or men.has(id):
 			continue
-		var cell := folk.law._jail_spot("jail_cell")
+		var cell := folk.law.cell_spot(int(folk.law.kept[k].get("slot", 0)))
 		if cell.is_empty() or folk.daybook.seen_man_at(cell[0]):
 			continue
 		_put_man(id, cell[0], cell[1], false)
@@ -211,9 +222,11 @@ func _due() -> void:
 
 ## The visit's over: how, for the week's book; nobody left to run.
 func _settle(how: String) -> void:
-	had[week_of(int(visit.day))] = how
+	if not night.on():
+		had[week_of(int(visit.day))] = how
 	hp.log.append(["strangers_over", how, (visit.done as Array).duplicate(), int(visit.stops)])
 	hp.running.erase(h)
+	night.owe(visit)
 	h = {}
 	visit = {}
 	_tries.clear()
@@ -410,8 +423,8 @@ func _room_step(delta: float, harlan: Node3D) -> void:
 		"fight":
 			_go("fight")  # (it's come to shooting and it's over: they've had enough of this town)
 		"fists":
-			if TownManners.floored(harlan as Player):
-				h.phase = "gap"  # (you're on the floor: they carry on)
+			if rough.beat_you(harlan):
+				h.phase = "gap"  # (you had the worst of it: they carry on)
 			else:
 				stopped(harlan, true)
 		"drink", "gap":
@@ -725,6 +738,9 @@ func _drop_lean() -> void:
 ## He's stopped it: the leader makes up his mind, they go or he laughs it off (and sooner starts again, if it's only
 ## stirred them).
 func stopped(harlan: Node3D, threat := false) -> void:
+	if night.on():
+		night.stopped(harlan, threat)
+		return
 	visit.stops = int(visit.stops) + 1
 	if threat:
 		visit.guns = int(visit.guns) + 1
@@ -755,15 +771,27 @@ func stopped(harlan: Node3D, threat := false) -> void:
 
 ## The quick word's end (TownTrouble._end): the man it was said to gave way.
 func end(_how: String, p: Node3D) -> void:
-	stopped(p)
+	if night.on():
+		night.end(p)
+	else:
+		stopped(p)
+
+
+## One of them won't be told (`ans`, TownTrouble.answer_of): true when it's gone past words, a gun in it.
+func answers(ans: String, id: StringName, harlan: Node3D) -> bool:
+	return night.escalates(harlan) if night.on() and ans == "escalates" else rough.answers(ans, id, harlan)
 
 
 ## The mind's fear of the deputy, from what they've seen of him tonight.
 func fear() -> float:
-	if visit.is_empty():
+	return fear_of(visit)
+
+
+func fear_of(v: Dictionary) -> float:
+	if v.is_empty():
 		return 0.0
 	var m: Dictionary = d.get("mind", {})
-	return clampf(_n(m, "stop", 0.12) * int(visit.stops) + _n(m, "taken", 0.35) * (visit.taken as Array).size() + _n(m, "gun", 0.25) * int(visit.guns), 0.0, 1.0)
+	return clampf(_n(m, "stop", 0.12) * (int(v.stops) - int(v.get("argued", 0))) + _n(m, "taken", 0.35) * (v.taken as Array).size() + _n(m, "gun", 0.25) * int(v.guns), 0.0, 1.0)
 
 
 ## The one G would take: badge on, before his eyes within `arrest_m`, and he's leaned on somebody.
@@ -789,11 +817,11 @@ func _near(p: Node3D) -> bool:
 
 ## G's words here ("" when it isn't theirs).
 func shout_words(p: Node3D) -> String:
-	if not _near(p) or not _in_room(p.global_position):
+	if not _near(p) or not (night.on() or _in_room(p.global_position)):
 		return ""
 	if in_front(p as Player) != null:
 		return "That'll do. You're coming with me."
-	return "That's enough. Drink up and ride on, the lot of you."
+	return "He stays where he is. Go on home." if night.on() else "That's enough. Drink up and ride on, the lot of you."
 
 
 func shouted(p: Node3D) -> bool:
@@ -822,7 +850,7 @@ func take(id: StringName, p: Node3D, threat := false) -> String:
 		"mouths_stays":
 			_say(id, "strangers.wont", &"", true, p)
 		"escalates":
-			if not rough.answers(ans, id, p):
+			if not answers(ans, id, p):
 				hp.trouble.escalate(h, id, p)
 		_:
 			var b := _brain(id)
@@ -838,13 +866,18 @@ func take(id: StringName, p: Node3D, threat := false) -> String:
 			b.arrest(p)
 			var left := here()
 			if not left.is_empty():
-				_say(lead(), "strangers.left_him", id, true, p)
+				_say(lead(), "strangers.night.goes" if night.on() else "strangers.left_him", id, true, p)
 			_go("taken")
 	return ans
 
 
 ## TownLaw's word: one of them in the jail, or let go.
 func on_law(verb: StringName, id: StringName) -> void:
+	if is_one(id):
+		if verb == &"let_go":
+			night.on_let_go(id)
+		elif verb == &"jailed":
+			night.lock_up(id)
 	if not is_one(id) or visit.is_empty():
 		return
 	if verb == &"jailed":
@@ -867,6 +900,9 @@ func free_at() -> float:
 
 ## They go, for `why`: out to their horses.
 func _go(why: String) -> void:
+	if night.on():
+		night.go(why)
+		return
 	if h.get("lean", "") != "":
 		_drop_lean()
 	rough.put_up()
@@ -907,6 +943,9 @@ func _how() -> StringName:
 
 
 func _to_horse(id: StringName) -> void:
+	if night.on():
+		night._off_home(id)
+		return
 	var i := (visit.men as Array).find(String(id))
 	var s := _horse_spot(i)
 	_send(id, s[1], (s[0] as Transform3D).origin + Vector3.UP * 1.3)
@@ -935,7 +974,7 @@ func _going_step(dt: float) -> void:
 			_left_be(id, m, b, dt)
 		if b.mood == OutlawBrain.Mood.CALM and (b.agenda.is_empty() or b.agenda[0].do != &"to"):
 			_to_horse(id)
-		var by: Vector3 = _horse_spot((visit.men as Array).find(String(id)))[1]
+		var by: Vector3 = night.off_spot(id)[0] if night.on() else _horse_spot((visit.men as Array).find(String(id)))[1]
 		var off := by - m.global_position
 		off.y = 0.0
 		var away := b.mood in [OutlawBrain.Mood.FLEEING, OutlawBrain.Mood.SURRENDERED] and not _in_room(m.global_position)
@@ -957,6 +996,9 @@ func _going_step(dt: float) -> void:
 ## The evening told over as a fight: whoever has it that the deputy sent them on their way has that he'd to shoot, instead.
 func _told_over(by_harlan: bool, id: StringName) -> void:
 	var news := folk.news
+	if night.on():
+		night.told_over(by_harlan)
+		return
 	if news == null:
 		return
 	for i in range(news.records.size() - 1, -1, -1):
@@ -1010,6 +1052,10 @@ func stand_aside(why: String) -> void:
 ## The clock jumped: every visit whose hour it went over has been and gone, with nobody to stop what was left of it.
 func hours() -> void:
 	var now := [folk.town_day(), hp.night_hour()]
+	if night.on():
+		night.resolve()
+		_clear()
+		_settle(String(visit.get("why", "hours")))
 	if not visit.is_empty() and visit.phase != "planned":
 		var why := String(visit.get("why", ""))
 		if visit.phase == "in":
@@ -1038,6 +1084,7 @@ func hours() -> void:
 		_settle("ran")
 	if not visit.is_empty() and visit.phase == "planned" and int(visit.day) != int(now[0]):
 		_settle("missed")
+	night.hours(now)
 	_was = now
 
 
@@ -1154,7 +1201,7 @@ func _been(day: int, hour: float, verb: StringName, whom := &"", over := "") -> 
 # --- Saved, and the bridge's ------------------------------------------------------------------------------
 
 func to_dict() -> Dictionary:
-	return {"dead": rough.to_dict(), "had": had.duplicate(), "visit": visit.duplicate(true) if visit.get("phase", "") == "planned" else {}}
+	return {"dead": rough.to_dict(), "night": night.to_dict(), "had": had.duplicate(), "visit": visit.duplicate(true) if visit.get("phase", "") == "planned" else {}}
 
 
 func from_dict(s: Dictionary) -> void:
@@ -1163,6 +1210,7 @@ func from_dict(s: Dictionary) -> void:
 	h = {}
 	visit = (s.get("visit", {}) as Dictionary).duplicate(true)
 	rough.from_dict(s.get("dead", {}))
+	night.from_dict(s.get("night", {}))
 	had = {}
 	for k: Variant in s.get("had", {}):
 		had[int(k)] = s.had[k]
@@ -1180,5 +1228,5 @@ func report() -> Dictionary:
 		where[String(id)] = {"at": m.global_position.snappedf(0.1), "mood": OutlawBrain.MOOD_NAMES[b.mood]} if m != null and b != null else {}
 	var x := h.duplicate()
 	x.erase("gesture")
-	return {"visit": visit.duplicate(true), "had": had.duplicate(), "dead": rough.dead.duplicate(), "goes": rough.goes.duplicate(true), "men": where, "h": x, "fear": fear(),
+	return {"visit": visit.duplicate(true), "had": had.duplicate(), "dead": rough.dead.duplicate(), "goes": rough.goes.duplicate(true), "men": where, "h": x, "fear": fear(), "night": {"owed": night.owed, "last": night.last, "comers": night.comers()},
 			"draw": draw(folk.run_seed, week_of(folk.town_day()), d)}

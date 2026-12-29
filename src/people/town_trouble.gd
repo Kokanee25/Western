@@ -782,6 +782,8 @@ func options(p: Node3D) -> Array:
 	var h := near(p)
 	if h.is_empty():
 		return ["enough"]
+	if h.get("night", false):
+		return hp.strangers.night.options()
 	if String(h.escalated) != "":
 		return ["easy", "get_out"]
 	# A quarrel over a debt he could pay out of his own pocket (#2206): "Pay the man." first, told once already or not.
@@ -812,7 +814,7 @@ func tell_keys(h: Dictionary, harlan: Node3D) -> void:
 		return
 	var keys: Dictionary = _wd().get("keys", {})
 	var said := String((((_wd().get("lines", {}) as Dictionary).get(options(p)[0], {})) as Dictionary).get("text", ""))
-	var text := String(keys.get(String(h.kind), keys.get("any", ""))).replace("{word}", said)
+	var text := String(keys.get(String(h.get("tell", h.kind)), keys.get("any", ""))).replace("{word}", said)
 	hp.log.append(["keys", String(h.kind), text])
 	h["keys"] = text
 	if text != "" and p.wounds != null:
@@ -883,6 +885,8 @@ func word(p: Node3D, line: String, threat := false) -> Dictionary:
 	if h.is_empty():
 		return {}
 	var pid := man_of(h, p)
+	if h.get("night", false) and line == "fetch_him":
+		return hp.strangers.night.fetch(p)  # (his friends at the jail, #2292)
 	var pays: bool = line == "pay_up" and String(h.kind) == "dispute"
 	if pays:  # (said to the man who owes, wherever he stands)
 		pid = hp.money.debtor_of(StringName(h.a), StringName(h.b))
@@ -894,7 +898,7 @@ func word(p: Node3D, line: String, threat := false) -> Dictionary:
 	var lines: Dictionary = _wd().get("lines", {})
 	var deed := StringName(String((lines.get(line, {}) as Dictionary).get("deed", "order")))
 	Events.deed.emit(p, &"threat" if threat else deed, m, p.global_position)
-	var ans := answer_of(mind_of(pid, h), deed, threat, hp.rng.randf(), _wd().get("mind", {}))
+	var ans := answer_of(mind_of(pid, h), deed, threat, hp.rng.randf(), hp.strangers.night.mind() if h.get("night", false) else _wd().get("mind", {}))
 	h["words"] = int(h.get("words", 0)) + 1
 	var out := {"line": line, "to": String(pid), "answer": ans, "how": ""}
 	hp.log.append(["word", line, String(pid), ans, threat])
@@ -919,7 +923,7 @@ func word(p: Node3D, line: String, threat := false) -> Dictionary:
 			if h.kind == "fight" and h.get("phase") == "square":
 				h.t = 0.0  # (squaring off all over again)
 		"escalates":
-			if h.kind == "strangers" and hp.strangers.rough.answers(ans, pid, p):
+			if h.kind == "strangers" and hp.strangers.answers(ans, pid, p):
 				out.how = "gun"  # (it's in his hand already, #2286)
 			else:
 				out.how = escalate(h, pid, p)

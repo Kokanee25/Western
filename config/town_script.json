@@ -30770,7 +30770,7 @@
    "title": "Strangers in town (free roam, #2279, #2286)",
    "when": "Free roam, one weekday evening a week at most: two or three rough men in the saloon lean on people, a step at a time, as far as the till and their guns out (TownStrangers, StrangersGuns).",
    "built": true,
-   "reads": "TownStrangers (src/people/town_strangers.gd) and StrangersGuns (src/people/strangers_guns.gd) says the strangers.* lines by id through TownHappenings._say; TownNews.line_of says news.happen.strangers_* from a man's version. Slots: {over}/{Over} how many of them (\"two men\", \"three men\"; for the jail \"one\"), {when} the night, {whom} who was leaned on; for the till, a pocket and money given back {over} is the sum.",
+   "reads": "TownStrangers (src/people/town_strangers.gd) and StrangersGuns (src/people/strangers_guns.gd) and StrangersNight (src/people/strangers_night.gd, the strangers.night.* lines) says the strangers.* lines by id through TownHappenings._say; TownNews.line_of says news.happen.strangers_* from a man's version. Slots: {over}/{Over} how many of them (\"two men\", \"three men\"; for the jail \"one\"), {when} the night, {whom} who was leaned on; for the till, a pocket and money given back {over} is the sum.",
    "setting": "Saloon B's bar room, a weekday evening.",
    "lines": [
     {
@@ -32003,7 +32003,7 @@
      "delivery": "",
      "words": [
       {
-       "text": "Those rough ones in the saloon {when}: the deputy's put {over} of them in the jail.",
+       "text": "Those rough ones in the saloon {when}: the deputy put {over} of them in the jail.",
        "status": "new"
       },
       {
@@ -32027,7 +32027,7 @@
        "status": "new"
       },
       {
-       "text": "I hear you've {over} of that lot behind bars. About time somebody did.",
+       "text": "I hear you put {over} of that lot behind bars {when}. About time somebody did.",
        "status": "new"
       }
      ],
@@ -32103,7 +32103,7 @@
      "delivery": "",
      "words": [
       {
-       "text": "Those rough ones in the saloon {when}: the deputy's put {over} of them in the jail.",
+       "text": "Those rough ones in the saloon {when}: the deputy put {over} of them in the jail.",
        "status": "new"
       },
       {
@@ -33365,6 +33365,1375 @@
       }
      ],
      "added": "2026-12-28 (#2286)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.boast",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): in his cell that evening, to the deputy by it, his friends got clean away",
+     "when": "any",
+     "condition": "",
+     "delivery": "From the bunk, easy.",
+     "words": [
+      {
+       "text": "They'll be back for me. You'll see.",
+       "status": "new"
+      },
+      {
+       "text": "You think they'll ride off and leave me sat here? You don't know them.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.call.1",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): at the jail's front in the night, called to the one inside",
+     "when": "any",
+     "condition": "",
+     "delivery": "Not quite a shout.",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "You in there? It's us.",
+       "status": "new"
+      },
+      {
+       "text": "Hey! You hear me in there?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.call.2",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): as strangers.night.call.1, the second time",
+     "when": "any",
+     "condition": "",
+     "delivery": "Not quite a shout.",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "Sit tight. We'll have you out.",
+       "status": "new"
+      },
+      {
+       "text": "What've they got you in?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.call.3",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): as strangers.night.call.1, the third time",
+     "when": "any",
+     "condition": "",
+     "delivery": "Not quite a shout.",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "Anybody in there with you?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.cell.1",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): the one inside, answering",
+     "when": "any",
+     "condition": "",
+     "delivery": "Shouted through the house.",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "Back here! They've got me caged.",
+       "status": "new"
+      },
+      {
+       "text": "In here! What kept you?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.cell.2",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): as strangers.night.cell.1: where the ring hangs",
+     "when": "any",
+     "condition": "",
+     "delivery": "Shouted through the house.",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "The keys are by the table! Back room!",
+       "status": "new"
+      },
+      {
+       "text": "There's a ring of keys by the table back here!",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.asks",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): to the deputy, who's by",
+     "when": "any",
+     "condition": "",
+     "delivery": "Level.",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "We've come for our friend, deputy. Open up and we're gone.",
+       "status": "new"
+      },
+      {
+       "text": "You've got a man of ours in there. We'll have him, and nobody's hurt.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.asks.1",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): as strangers.night.asks, waited on",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "Well? It's one man, deputy. What's he to you?",
+       "status": "new"
+      },
+      {
+       "text": "He's nothing to you, deputy. Let's have him.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.asks.2",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): as strangers.night.asks, waited on longer",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "We can stand here all night. I'd sooner not.",
+       "status": "new"
+      },
+      {
+       "text": "I'm asking nicely. I don't do it long.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.not_worth",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): called to the one inside: they won't try the door",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Sit tight. They'll have to let you out tomorrow.",
+       "status": "new"
+      },
+      {
+       "text": "It ain't worth it. You'll keep till morning.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.door.0",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): they'll have the door in",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "All right. Have the door in.",
+       "status": "new"
+      },
+      {
+       "text": "Then we'll do it the loud way. Kick it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.door.1",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): at the door, between kicks",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "Harder. It's only wood.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.door.2",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): at the door, between kicks",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "Lower down. By the lock.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.door.3",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): at the door, between kicks",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "It's going. Again.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.in",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): the way's open, to the one who goes in",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "Get him. Look for the keys.",
+       "status": "new"
+      },
+      {
+       "text": "Go on. Be quick.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.stand",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): to the deputy, stood in their way",
+     "when": "any",
+     "condition": "",
+     "delivery": "Quiet.",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "Move, deputy.",
+       "status": "new"
+      },
+      {
+       "text": "You're in the road, deputy. Shift.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.wont",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): told no, and he's staying",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "That's not how it goes. He's coming with us.",
+       "status": "new"
+      },
+      {
+       "text": "Say it all you like, deputy. We ain't leaving without him.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.guns",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): his gun out on the deputy",
+     "when": "any",
+     "condition": "",
+     "delivery": "Cold.",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "Now get out of the way. I won't ask again.",
+       "status": "new"
+      },
+      {
+       "text": "You had it easy, deputy. Now step off.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.guns.1",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): as strangers.night.guns, waited on",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "I mean it. Get clear.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.guns.2",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): as strangers.night.guns, waited on longer",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "One man, deputy. He ain't worth it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.thats_it",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): the deputy's got clear of them",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "That's it. You stay there.",
+       "status": "new"
+      },
+      {
+       "text": "Good. Keep it that way.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.waits",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): told he'll be fetched",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "Be quick about it.",
+       "status": "new"
+      },
+      {
+       "text": "That's more like it. We'll wait. Not long.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.waited",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): he wasn't fetched",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "That's long enough.",
+       "status": "new"
+      },
+      {
+       "text": "He ain't coming, is he. All right.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.obliged",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): he's been let go to them",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Obliged, deputy. You won't see us again.",
+       "status": "new"
+      },
+      {
+       "text": "There. That wasn't hard. Good night to you.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.freed",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): out of his cell, to the one who opened it",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "About time.",
+       "status": "new"
+      },
+      {
+       "text": "Took you long enough. Come on.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.got_him",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): he's out, and they're off",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Got him. Let's go.",
+       "status": "new"
+      },
+      {
+       "text": "That's him. Move.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.goes",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): they give it up",
+     "when": "any",
+     "condition": "",
+     "delivery": "Backing off.",
+     "words": [
+      {
+       "text": "All right. Keep him. It's your bread he's eating.",
+       "status": "new"
+      },
+      {
+       "text": "Have it your way. He's not worth a hole in me.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.town",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; StrangersNight): a townsman out of his bed to look",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "What in God's name's going on out here?",
+       "status": "new"
+      },
+      {
+       "text": "Who's that at the jail?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.told",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; StrangersNight): a townsman by the deputy, as the jail's door is kicked at",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Deputy! That's the jail. Somebody's kicking the door in!",
+       "status": "new"
+      },
+      {
+       "text": "You hear that? That's your jail, deputy!",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.after.nobody",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): in his cell in the morning: nobody came",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "They never came. Not one of them.",
+       "status": "new"
+      },
+      {
+       "text": "Well, now I know who my friends are.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.after.called",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): in his cell in the morning: they came, and wouldn't try the door",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "They stood out there and called to me, and then they went home. Some friends.",
+       "status": "new"
+      },
+      {
+       "text": "They came. Took one look at your door and left.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.after.tried",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): in his cell in the morning: they came for him and it came to nothing",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "They'd have had me out of here. Nearly did.",
+       "status": "new"
+      },
+      {
+       "text": "They tried, anyhow. That's more than most would.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.alone.boast",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): as strangers.night.boast, with one friend got clear",
+     "when": "any",
+     "condition": "",
+     "delivery": "Not quite a shout.",
+     "words": [
+      {
+       "text": "He'll be back for me. You'll see.",
+       "status": "new"
+      },
+      {
+       "text": "You think he'll ride off and leave me sat here? You don't know him.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.alone.call.1",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): as strangers.night.call.1, by a man come alone",
+     "when": "any",
+     "condition": "",
+     "delivery": "Not quite a shout.",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "You in there? It's me.",
+       "status": "new"
+      },
+      {
+       "text": "Hey! You hear me in there?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.alone.call.2",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): as strangers.night.call.2, by a man come alone",
+     "when": "any",
+     "condition": "",
+     "delivery": "Not quite a shout.",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "Sit tight. I'll have you out.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.alone.asks",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): as strangers.night.asks, by a man come alone",
+     "when": "any",
+     "condition": "",
+     "delivery": "Level.",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "I've come for my friend, deputy. Open up and I'm gone.",
+       "status": "new"
+      },
+      {
+       "text": "You've got a man in there I rode in with. I'll have him, and nobody's hurt.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.alone.asks.2",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): as strangers.night.asks.2, by a man come alone",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "I can stand here all night. I'd sooner not.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.alone.door.0",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): as strangers.night.door.0, by a man come alone",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "All right. I'm coming in for you.",
+       "status": "new"
+      },
+      {
+       "text": "Then I'll come in and get you.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.alone.door.1",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): as strangers.night.door.1, by a man come alone",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "Come on. Give.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.alone.door.2",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): as strangers.night.door.2, by a man come alone",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "Damn door.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.alone.door.3",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): as strangers.night.door.3, by a man come alone",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "Nearly there.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.alone.in",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): as strangers.night.in, by a man come alone",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "Where've they got you?",
+       "status": "new"
+      },
+      {
+       "text": "Sing out. Which way?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.alone.got_him",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): as strangers.night.got_him, by a man come alone",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Out. Move.",
+       "status": "new"
+      },
+      {
+       "text": "Come on. Quick.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.alone.wont",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): as strangers.night.wont, by a man come alone",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "That's not how it goes. He's coming with me.",
+       "status": "new"
+      },
+      {
+       "text": "Say it all you like, deputy. I ain't leaving without him.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.alone.waits",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): as strangers.night.waits, by a man come alone",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "happening": "strangers"
+     },
+     "words": [
+      {
+       "text": "Be quick about it.",
+       "status": "new"
+      },
+      {
+       "text": "That's more like it. I'll wait. Not long.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.alone.after.called",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): as strangers.night.after.called, by a man come alone",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "He stood out there and called to me, and then he went home. Some friend.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "strangers.night.alone.after.tried",
+     "speaker": "stranger",
+     "trigger": "PROPOSED (#2292; StrangersNight): as strangers.night.after.tried, by a man come alone",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "He'd have had me out of here. Nearly did.",
+       "status": "new"
+      },
+      {
+       "text": "He tried, anyhow. That's more than most would.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_broke",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; StrangersNight): they broke their friend out, nobody by",
+     "when": "happen strangers_broke",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Over} broke into the jail {when} and took their friend out of it.",
+       "status": "new"
+      },
+      {
+       "text": "They had the jail's door in {when}, {over} of that lot, and let the other one out.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_broke.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; StrangersNight): as news.happen.strangers_broke, by one who never saw who",
+     "when": "happen strangers_broke",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "The jail was broken into {when}. The door's kicked in, and the one the deputy had in there is gone.",
+       "status": "new"
+      },
+      {
+       "text": "Somebody had the jail's door in {when}. That stranger's gone out of it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_took",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; StrangersNight): they got him in spite of the deputy",
+     "when": "happen strangers_took",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Over} came to the jail for their friend {when}. The deputy told them no, and they took him anyway.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_took.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; StrangersNight): as news.happen.strangers_took, by one who never saw who",
+     "when": "happen strangers_took",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "They had that stranger out of the jail {when}. The deputy told them no, for all the good it did.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_took.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; StrangersNight): they got him in spite of the deputy, to the deputy's face",
+     "when": "happen strangers_took.you",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "They got him away from you {when}, I hear. You told them no. That's something.",
+       "status": "new"
+      },
+      {
+       "text": "You stood up to {over} at the jail {when}, and they took him all the same.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_let_take",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; StrangersNight): the deputy by, who never said a word",
+     "when": "happen strangers_let_take",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Over} broke their friend out of the jail {when}, and the deputy stood there and let them.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_let_take.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; StrangersNight): as news.happen.strangers_let_take, by one who never saw who",
+     "when": "happen strangers_let_take",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "That stranger was broken out of the jail {when}, with the deputy looking on.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_let_take.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; StrangersNight): the deputy by, who never said a word, to the deputy's face",
+     "when": "happen strangers_let_take.you",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You stood there {when} while they broke that man out of your own jail.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_handed",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; StrangersNight): the deputy let him go to them",
+     "when": "happen strangers_handed",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Over} came to the jail {when} and asked for their friend, and the deputy gave him to them.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_handed.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; StrangersNight): as news.happen.strangers_handed, by one who never saw who",
+     "when": "happen strangers_handed",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "The deputy let that stranger out of the jail {when}. His friends came asking.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_handed.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; StrangersNight): the deputy let him go to them, to the deputy's face",
+     "when": "happen strangers_handed.you",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "I hear you let that one out {when}, because his friends asked you to.",
+       "status": "new"
+      },
+      {
+       "text": "They came for him {when} and you handed him over. Well. Nobody got shot.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_held",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; StrangersNight): they came for him and the deputy sent them off",
+     "when": "happen strangers_held",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Over} came to the jail for their friend {when}. The deputy wouldn't have it, and they went without him.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_let_go",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; StrangersNight): the deputy let one of them out before his friends came for him",
+     "when": "happen strangers_let_go",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "The deputy had one of those strangers in the jail {when}, and let him go again the same night.",
+       "status": "new"
+      },
+      {
+       "text": "The deputy let that stranger out of the jail {when}. He'd hardly been in it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_held.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; StrangersNight): as news.happen.strangers_held, by one who never saw who",
+     "when": "happen strangers_held",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Some of that lot came to the jail {when} for their friend. The deputy sent them off.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_let_go.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; StrangersNight): as news.happen.strangers_let_go",
+     "when": "happen strangers_let_go",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "The deputy had one of those strangers in the jail {when}, and let him go again the same night.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_held.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; StrangersNight): they came for him and the deputy sent them off, to the deputy's face",
+     "when": "happen strangers_held.you",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "They came for that one in the jail {when}, and you sent them off without him. Good for you.",
+       "status": "new"
+      },
+      {
+       "text": "{Over} at the jail {when}, I hear, and they left with nothing. That's your doing.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_let_go.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; StrangersNight): to Harlan's face",
+     "when": "happen strangers_let_go.you",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "I hear you let that one out again {when}. Well. You'd know.",
+       "status": "new"
+      },
+      {
+       "text": "You'd one of those strangers in the jail {when}, and you let him go. I hope he's grateful.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_tried",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; StrangersNight): they kicked at the door and it held, nobody by",
+     "when": "happen strangers_tried",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Over} tried to kick the jail's door in {when}. It held.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_tried.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; StrangersNight): as news.happen.strangers_tried, by one who never saw who",
+     "when": "happen strangers_tried",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "Somebody was kicking at the jail's door {when}. It held, by the look of it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_jail_fight",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; StrangersNight): it came to shooting at the jail, with the deputy",
+     "when": "happen strangers_jail_fight",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "There was shooting at the jail {when}. {Over} came for their friend, and the deputy was in the way of it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_jail_fight.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; StrangersNight): as news.happen.strangers_jail_fight, by one who never saw who",
+     "when": "happen strangers_jail_fight",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "There was shooting down at the jail {when}. They'd come for that stranger.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_jail_fight.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; StrangersNight): it came to shooting at the jail, with the deputy, to the deputy's face",
+     "when": "happen strangers_jail_fight.you",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "It came to shooting at the jail {when}, you and {over}. I'm glad you're on your feet.",
+       "status": "new"
+      },
+      {
+       "text": "That was you at the jail {when}, with {over} come for their friend. I heard it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
      "takes": []
     }
    ]
@@ -37375,6 +38744,214 @@
       }
      ],
      "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "deputy.heard.strangers_broke",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2292; StrangersNight): his morning word: they had the jail open and nobody by",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "They've had the jail's door in, and the man you put there is gone. If you've a man with friends in that cell, that's where you want to be of a night.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "deputy.heard.strangers_took",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2292; StrangersNight): his morning word: they took him in spite of the deputy",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "They took him off you, I hear. You told them no, and you're not on my table. I'll call that a fair night.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "deputy.heard.strangers_let_take",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2292; StrangersNight): his morning word: the deputy by and never a word",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "You stood and watched them empty my jail? I can't make sense of that. The badge is for exactly that.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "deputy.heard.strangers_handed",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2292; StrangersNight): his morning word: he was let go to them",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "You gave him back to them. I don't say I'd have done otherwise, with {over} at the door. But they'll tell it down the road that this town gives them back.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "deputy.heard.strangers_held",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2292; StrangersNight): his morning word: they were sent off without him",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "{Over} at the jail door, and you sent them home without him. That's what I pinned that badge on you for.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "deputy.heard.strangers_let_go",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2292; StrangersNight): the doctor's word on it",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "You'd one of those men in a cell and you let him go the same night. You'll have had your reasons. I'd have let him sleep on it.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "deputy.heard.strangers_tried",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2292; StrangersNight): his morning word: the door held, nobody by",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "Somebody's been at the jail's door in the night. It held. I'd not count on it a second time.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "deputy.heard.strangers_jail_fight",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2292; StrangersNight): his morning word: it came to shooting at the jail",
+     "when": "any",
+     "condition": "",
+     "delivery": "",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "Shooting, at the jail. You and {over}, over one man in a cell. I'm glad it's you I'm talking to.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-28 (#2292)",
      "takes": []
     }
    ]
