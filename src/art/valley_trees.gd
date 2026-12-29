@@ -8,6 +8,7 @@ extends RefCounted
 
 const FOLIAGE := "res://src/art/foliage.gdshader"
 const LEAVES := "res://src/art/leaf_cards.gdshader"
+const BARK_SCAN := "res://assets/textures/scans/rough_wood/albedo.jpg"
 const SPRAYS := "res://assets/textures/foliage/%s_sprays.png"
 const BARK_NORMAL := "res://assets/textures/scans/Wood086/normal.jpg"
 
@@ -50,14 +51,16 @@ static func build(kind: StringName, near: bool, variant := 0) -> Dictionary:
 
 static func _bark(colour: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
-	m.albedo_color = colour
+	# (furrows up the trunk: the weathered wood scan, #2301, about 0.4 grey, so the colour is lifted by as much)
+	m.albedo_texture = load(BARK_SCAN)
+	m.albedo_color = Color(colour.r * 1.9, colour.g * 1.9, colour.b * 1.9)
 	m.roughness = 1.0
+	m.uv1_triplanar = true
+	m.uv1_scale = Vector3(1.6, 0.35, 1.6)
 	if ResourceLoader.exists(BARK_NORMAL):
 		m.normal_enabled = true
 		m.normal_texture = load(BARK_NORMAL)
 		m.normal_scale = 1.6
-		m.uv1_triplanar = true
-		m.uv1_scale = Vector3(1.6, 0.35, 1.6)
 	return m
 
 
