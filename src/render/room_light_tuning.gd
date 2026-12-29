@@ -149,8 +149,17 @@ extends Resource
 ## on the wall beside a window, the cone's edge at 62 degrees where a window still gives half its light). With an
 ## edge of 1 the engine's cone is a cosine about the window's axis, which is what a window is (the sky through it
 ## a diffuse source: Lambert's law), all but gone at 78; the light is the same (RoomLight.DAY_LOBE), spread as a
-## window spreads it. Were 62 and 1.5.
+## window spreads it. Were 62 and 1.5. (85 was tried for the cone's edge, #2163: a shadowed spot's shadow map is
+## a perspective of twice its cone, and past 80 it breaks up into blocks on a ceiling; at 89 on the pews.)
 @export var day_window_spread := 78.0
+## The most a day window's cone itself leans down (degrees), whatever its aim (RoomLight.day_axis): 16, which is
+## 90 + day_window_back - day_window_spread, the steepest that keeps the whole cone. Its bounce off the floor
+## still lands where it is aimed. 50: the before (the cone followed the aim and was squeezed, and its edge showed
+## on the next wall: the church's blind critic).
+@export var day_window_axis_max := 16.0
+## A steeply aimed window's light, kept as it was (1) or let up to the whole cone's (0): squeezed, its cone held
+## less (0.69 of it at the church's 31 degrees), and each building's `window_day` was set and judged with that.
+@export var day_window_steep_keep := 1.0
 ## How far past straight down a day window's cone may point back at its own wall (degrees): the cone is narrowed
 ## to it as the spot tilts (RoomLight.day_spread). 4 (#2163): at 78 with the spot tilted 45 in a small room the cone
 ## reached 33 degrees back, and its inverse-square light fell on the lower sash from centimetres off.

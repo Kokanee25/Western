@@ -532,6 +532,58 @@ func test_by_day_a_windows_cone_never_points_back_at_its_own_wall() -> void:
 	await _tidy(parts)
 
 
+## (#2163, the church's blind critic: a side window's light started on the end wall with a curved edge, "a
+## spotlight's edge, which a window does not have") A window's cone is as wide as its wall allows whatever it is
+## aimed at: the cone itself leans no more than day_window_axis_max, so it is never squeezed, and only the bounce
+## off the floor follows the aim.
+func test_by_day_a_windows_cone_is_never_squeezed_and_its_bounce_keeps_its_aim() -> void:
+	var tn := RoomLight.tune()
+	check_near(RoomLight.day_axis(31.0), tn.day_window_axis_max, 0.01, "aimed 31 down (the church's lancets), the cone leans day_window_axis_max")
+	check_near(RoomLight.day_axis(4.0), 4.0, 0.01, "aimed flatter than that, it leans as it is aimed")
+	check_near(RoomLight.day_spread(RoomLight.day_axis(tn.day_window_tilt_max)), tn.day_window_spread, 0.01,
+			"at its steepest aim the cone is still the whole day_window_spread")
+	check(tn.day_window_axis_max + tn.day_window_spread <= 90.0 + tn.day_window_back + 0.01, "the dials agree: that lean needs no squeeze")
+	check_near(RoomLight.day_steep(tn.day_window_axis_max), 1.0, 0.001, "aimed no steeper than its cone leans, it gives all its light")
+	check(RoomLight.day_steep(31.0) > 0.6 and RoomLight.day_steep(31.0) < 0.8, "aimed 31 down it gives what it gave squeezed (%.2f of it)" % RoomLight.day_steep(31.0))
+	# (The test room's windows are aimed 12 to 15 down: a cap of 6 for it, so the two differ.)
+	var cap := tn.day_window_axis_max
+	tn.day_window_axis_max = 6.0
+	var parts: Array = await _day_room(&"day_cone_axis")
+	var b: FalseFrontBuilding = parts[0]
+	var rl: RoomLight = parts[1]
+	var seen := 0
+	var steep := 0
+	for o: Dictionary in rl.openings_of(b):
+		var s := o.spot as SpotLight3D
+		if o.kind == &"hole" or not s.visible or not o.has("tilt"):
+			continue
+		seen += 1
+		var axis := -s.global_basis.z
+		var lean := rad_to_deg(asin(clampf(-axis.y, -1.0, 1.0)))
+		var tilt: float = o.tilt
+		check(lean <= tn.day_window_axis_max + 0.1, "its cone leans %.1f, no more than day_window_axis_max (%s)" % [lean, o.kind])
+		check_near(s.spot_angle, tn.day_window_spread, 0.01, "and is the whole spread (%s)" % o.kind)
+		check(tilt >= tn.day_window_tilt_min - 0.01, "its aim keeps its tilt (%.0f)" % tilt)
+		if tilt < tn.day_window_axis_max + 2.0 or o.kind != &"window":
+			continue  # (a door's floor ray starts from its open part, well off its spot's line)
+		steep += 1
+		var level := Vector3(axis.x, 0.0, axis.z).normalized()
+		var aim := level * cos(deg_to_rad(tilt)) + Vector3.DOWN * sin(deg_to_rad(tilt))
+		var found := false
+		var why := ""
+		for h: Dictionary in o.get("bounce", []):
+			# (Cast from the clear part of the window, so a little off the spot's own line.)
+			var to: Vector3 = (h.pos as Vector3) - s.global_position
+			why += " [%.0f off its aim, %.0f off its axis, normal y %.1f]" % [rad_to_deg(aim.angle_to(to)), rad_to_deg(axis.angle_to(to)), (h.normal as Vector3).y]
+			if (h.normal as Vector3).y > 0.7 and aim.angle_to(to) < axis.angle_to(to) and rad_to_deg(aim.angle_to(to)) < 10.0:
+				found = true
+		check(found, "aimed %.0f down, its bounce is on the floor where it is aimed, not where the cone points (%s:%s)" % [tilt, o.kind, why])
+	check(seen >= 2, "the room's windows were looked at (%d)" % seen)
+	check(steep >= 1, "one at least is aimed steeper than its cone leans (%d)" % steep)
+	tn.day_window_axis_max = cap
+	await _tidy(parts)
+
+
 ## (#2163) An opening that is part shut gives its light where it is open: a door boarded up to its top quarter (a
 ## shut door under a transom) has its light up there, not at the middle of the boards, which it lit from a hand away.
 func test_a_part_shut_openings_light_stands_where_it_is_open() -> void:
