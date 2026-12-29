@@ -1,0 +1,365 @@
+{
+ "base": {
+  "static_mb": 1312,
+  "texture_mb": 2104,
+  "video_mb": 2577
+ },
+ "fills_10h": [
+  {
+   "area": 599.2,
+   "day": 0.4529,
+   "enclosure": 0.941,
+   "lamp_flux": 0.0,
+   "night": 0.1132,
+   "now": 0.4529,
+   "probe": "InteriorAmbient",
+   "rho": 0.318,
+   "window_flux": 68.6
+  },
+  {
+   "area": 178.7,
+   "day": 0.1917,
+   "enclosure": 0.916,
+   "lamp_flux": 0.0,
+   "night": 0.0479,
+   "now": 0.1917,
+   "probe": "RoomAmbient_front_office",
+   "rho": 0.318,
+   "window_flux": 26.7
+  },
+  {
+   "area": 113.0,
+   "day": 0.1579,
+   "enclosure": 0.957,
+   "lamp_flux": 0.0,
+   "night": 0.0395,
+   "now": 0.1579,
+   "probe": "RoomAmbient_surgery",
+   "rho": 0.318,
+   "window_flux": 10.4
+  },
+  {
+   "area": 92.7,
+   "day": 0.2032,
+   "enclosure": 0.984,
+   "lamp_flux": 0.0,
+   "night": 0.0508,
+   "now": 0.2032,
+   "probe": "RoomAmbient_sick_room",
+   "rho": 0.318,
+   "window_flux": 4.1
+  }
+ ],
+ "fills_12h": [
+  {
+   "area": 599.2,
+   "day": 0.4529,
+   "enclosure": 0.941,
+   "lamp_flux": 0.0,
+   "night": 0.1132,
+   "now": 0.4529,
+   "probe": "InteriorAmbient",
+   "rho": 0.318,
+   "window_flux": 68.6
+  },
+  {
+   "area": 178.7,
+   "day": 0.1917,
+   "enclosure": 0.916,
+   "lamp_flux": 0.0,
+   "night": 0.0479,
+   "now": 0.1917,
+   "probe": "RoomAmbient_front_office",
+   "rho": 0.318,
+   "window_flux": 26.7
+  },
+  {
+   "area": 113.0,
+   "day": 0.1579,
+   "enclosure": 0.957,
+   "lamp_flux": 0.0,
+   "night": 0.0395,
+   "now": 0.1579,
+   "probe": "RoomAmbient_surgery",
+   "rho": 0.318,
+   "window_flux": 10.4
+  },
+  {
+   "area": 92.7,
+   "day": 0.2032,
+   "enclosure": 0.984,
+   "lamp_flux": 0.0,
+   "night": 0.0508,
+   "now": 0.2032,
+   "probe": "RoomAmbient_sick_room",
+   "rho": 0.318,
+   "window_flux": 4.1
+  }
+ ],
+ "fills_16h": [
+  {
+   "area": 599.2,
+   "day": 0.4452,
+   "enclosure": 0.941,
+   "lamp_flux": 0.0,
+   "night": 0.1132,
+   "now": 0.4452,
+   "probe": "InteriorAmbient",
+   "rho": 0.318,
+   "window_flux": 68.6
+  },
+  {
+   "area": 178.7,
+   "day": 0.1885,
+   "enclosure": 0.916,
+   "lamp_flux": 0.0,
+   "night": 0.0479,
+   "now": 0.1885,
+   "probe": "RoomAmbient_front_office",
+   "rho": 0.318,
+   "window_flux": 26.7
+  },
+  {
+   "area": 113.0,
+   "day": 0.1552,
+   "enclosure": 0.957,
+   "lamp_flux": 0.0,
+   "night": 0.0395,
+   "now": 0.1552,
+   "probe": "RoomAmbient_surgery",
+   "rho": 0.318,
+   "window_flux": 10.4
+  },
+  {
+   "area": 92.7,
+   "day": 0.1997,
+   "enclosure": 0.984,
+   "lamp_flux": 0.0,
+   "night": 0.0508,
+   "now": 0.1997,
+   "probe": "RoomAmbient_sick_room",
+   "rho": 0.318,
+   "window_flux": 4.1
+  }
+ ],
+ "fills_9h": [
+  {
+   "area": 599.2,
+   "day": 0.4529,
+   "enclosure": 0.941,
+   "lamp_flux": 0.0,
+   "night": 0.1132,
+   "now": 0.4529,
+   "probe": "InteriorAmbient",
+   "rho": 0.318,
+   "window_flux": 68.6
+  },
+  {
+   "area": 178.7,
+   "day": 0.1917,
+   "enclosure": 0.916,
+   "lamp_flux": 0.0,
+   "night": 0.0479,
+   "now": 0.1917,
+   "probe": "RoomAmbient_front_office",
+   "rho": 0.318,
+   "window_flux": 26.7
+  },
+  {
+   "area": 113.0,
+   "day": 0.1579,
+   "enclosure": 0.957,
+   "lamp_flux": 0.0,
+   "night": 0.0395,
+   "now": 0.1579,
+   "probe": "RoomAmbient_surgery",
+   "rho": 0.318,
+   "window_flux": 10.4
+  },
+  {
+   "area": 92.7,
+   "day": 0.2032,
+   "enclosure": 0.984,
+   "lamp_flux": 0.0,
+   "night": 0.0508,
+   "now": 0.2032,
+   "probe": "RoomAmbient_sick_room",
+   "rho": 0.318,
+   "window_flux": 4.1
+  }
+ ],
+ "gpu": "NVIDIA RTX A4500",
+ "hour": 9.0,
+ "lot": "doctor",
+ "members": 3748,
+ "shots": {
+  "dispensary_from_back_16h": {
+   "clipped": 0.0,
+   "dark": 0.274,
+   "p5": 3.3,
+   "p50": 14.0,
+   "pool_over_median": 30.9
+  },
+  "dispensary_from_back_16h_before": {
+   "clipped": 0.0,
+   "dark": 0.24,
+   "p5": 3.3,
+   "p50": 13.6,
+   "pool_over_median": 32.8
+  },
+  "dispensary_from_hall_door_16h": {
+   "clipped": 0.0,
+   "dark": 0.438,
+   "p5": 3.2,
+   "p50": 9.5,
+   "pool_over_median": 46.0
+  },
+  "dispensary_from_hall_door_16h_before": {
+   "clipped": 0.0,
+   "dark": 0.431,
+   "p5": 3.2,
+   "p50": 9.4,
+   "pool_over_median": 46.1
+  },
+  "front_office_from_east_10h": {
+   "clipped": 0.0,
+   "dark": 0.096,
+   "p5": 6.1,
+   "p50": 29.1,
+   "pool_over_median": 10.7
+  },
+  "front_office_from_east_10h_before": {
+   "clipped": 0.0,
+   "dark": 0.092,
+   "p5": 6.5,
+   "p50": 29.9,
+   "pool_over_median": 10.1
+  },
+  "front_office_from_west_10h": {
+   "clipped": 0.0,
+   "dark": 0.123,
+   "p5": 6.0,
+   "p50": 26.0,
+   "pool_over_median": 13.1
+  },
+  "front_office_from_west_10h_before": {
+   "clipped": 0.0,
+   "dark": 0.117,
+   "p5": 6.1,
+   "p50": 25.0,
+   "pool_over_median": 14.3
+  },
+  "hall_to_back_12h": {
+   "clipped": 0.0,
+   "dark": 0.532,
+   "p5": 3.2,
+   "p50": 6.4,
+   "pool_over_median": 23.3
+  },
+  "hall_to_back_12h_before": {
+   "clipped": 0.0,
+   "dark": 0.528,
+   "p5": 3.2,
+   "p50": 6.8,
+   "pool_over_median": 69.0
+  },
+  "hall_to_front_12h": {
+   "clipped": 0.0,
+   "dark": 0.147,
+   "p5": 3.5,
+   "p50": 18.6,
+   "pool_over_median": 7.3
+  },
+  "hall_to_front_12h_before": {
+   "clipped": 0.0,
+   "dark": 0.144,
+   "p5": 3.5,
+   "p50": 18.8,
+   "pool_over_median": 7.7
+  },
+  "sick_room_from_door_9h": {
+   "clipped": 0.0,
+   "dark": 0.225,
+   "p5": 3.3,
+   "p50": 20.9,
+   "pool_over_median": 17.8
+  },
+  "sick_room_from_door_9h_before": {
+   "clipped": 0.0,
+   "dark": 0.215,
+   "p5": 3.3,
+   "p50": 21.2,
+   "pool_over_median": 17.4
+  },
+  "sick_room_from_window_9h": {
+   "clipped": 0.0,
+   "dark": 0.15,
+   "p5": 4.3,
+   "p50": 31.0,
+   "pool_over_median": 6.5
+  },
+  "sick_room_from_window_9h_before": {
+   "clipped": 0.0,
+   "dark": 0.142,
+   "p5": 4.4,
+   "p50": 31.2,
+   "pool_over_median": 6.5
+  },
+  "sitting_room_from_door_16h": {
+   "clipped": 0.0,
+   "dark": 0.215,
+   "p5": 3.3,
+   "p50": 15.4,
+   "pool_over_median": 23.2
+  },
+  "sitting_room_from_door_16h_before": {
+   "clipped": 0.0,
+   "dark": 0.214,
+   "p5": 3.3,
+   "p50": 15.8,
+   "pool_over_median": 22.1
+  },
+  "sitting_room_from_window_16h": {
+   "clipped": 0.0,
+   "dark": 0.151,
+   "p5": 4.6,
+   "p50": 16.4,
+   "pool_over_median": 15.2
+  },
+  "sitting_room_from_window_16h_before": {
+   "clipped": 0.0,
+   "dark": 0.159,
+   "p5": 4.7,
+   "p50": 16.3,
+   "pool_over_median": 15.6
+  },
+  "surgery_from_back_9h": {
+   "clipped": 0.0,
+   "dark": 0.25,
+   "p5": 3.3,
+   "p50": 21.5,
+   "pool_over_median": 19.5
+  },
+  "surgery_from_back_9h_before": {
+   "clipped": 0.0,
+   "dark": 0.229,
+   "p5": 3.5,
+   "p50": 24.2,
+   "pool_over_median": 15.5
+  },
+  "surgery_from_hall_door_9h": {
+   "clipped": 0.0,
+   "dark": 0.241,
+   "p5": 3.3,
+   "p50": 21.4,
+   "pool_over_median": 17.6
+  },
+  "surgery_from_hall_door_9h_before": {
+   "clipped": 0.0,
+   "dark": 0.239,
+   "p5": 3.3,
+   "p50": 20.5,
+   "pool_over_median": 19.3
+  }
+ }
+}

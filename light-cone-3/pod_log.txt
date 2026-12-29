@@ -1,0 +1,88 @@
+pod: 0s packages
+pod: 10s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4500, 580.173.02, 20470 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so
+libnvidia-allocator.so.1
+libnvidia-cfg.so
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-eglcore.so.580.173.02
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-fbc.so
+libnvidia-fbc.so.1
+libnvidia-glcore.so.580.173.02
+libnvidia-glsi.so.580.173.02
+libnvidia-glvkspirv.so.580.173.02
+libnvidia-gpucomp.so.580.173.02
+libnvidia-ml.so
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so
+libnvidia-nvvm.so.4
+libnvidia-nvvm70.so
+libnvidia-nvvm70.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.580.173.02
+libnvidia-pkcs11.so.580.173.02
+libnvidia-present.so.580.173.02
+libnvidia-ptxjitcompiler.so
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.580.173.02
+libnvidia-tls.so.580.173.02
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA RTX A4500
+	driverName         = NVIDIA
+	driverInfo         = 580.173.02
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA RTX A4500
+	driverName         = NVIDIA
+	driverInfo         = 580.173.02
+## cpu
+14
+model name	: Intel(R) Core(TM) Ultra 5 245K
+pod: 10s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 13s screen :42 up
+pod: 13s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 16s the request
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/barber.json --hours=9,12,14,15 --variants=tools/lighting_bakeoff/variants/cone_before.json --out=/job/out/barber --size=1280x720 --warm=60  (190.5 s)
+RESULT 94s loaded barber: 2554 members, NVIDIA RTX A4500, { "video_mb": 2576, "texture_mb": 2103, "static_mb": 1292 }
+RESULT 99s fills 9h: [{ "probe": "InteriorAmbient", "now": 0.186, "night": 0.0817, "day": 0.186, "lamp_flux": 13.7, "window_flux": 75.3, "rho": 0.245, "area": 453.1, "enclosure": 0.972 }]; openings lit: ["door front 2.83", "window front 5.69", "window front 4.37", "window back 2.92", "window back 3.45", "window left 3.54", "window right 0.75"]
+RESULT 100s shop_from_door_9h { "p5": 4.8, "p50": 26.7, "dark": 0.143, "clipped": 0.0, "pool_over_median": 9.1 }
+RESULT 108s fills 12h: 
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/church.json --hours=9,14,16 --variants=tools/lighting_bakeoff/variants/cone_before.json --out=/job/out/church --size=1280x720 --warm=60  (53.7 s)
+RESULT 17s loaded church: 4236 members, NVIDIA RTX A4500, { "video_mb": 1693, "texture_mb": 1432, "static_mb": 890 }
+RESULT 20s fills 9h: [{ "probe": "InteriorAmbient", "now": 0.4192, "night": 0.1048, "day": 0.4192, "lamp_flux": 0.0, "window_flux": 189.1, "rho": 0.318, "area": 648.5, "enclosure": 0.924 }]; openings lit: ["window front 5.64", "window front 5.64", "window back 5.37", "window left 4.43", "window left 4.43", "window left 4.43", "window left 4.43", "window right 4.43", "window right 4.43", "window right 4.43", "window right 4.43", "door front 1.17", "window left 1.33", "window righ
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/doctor.json --hours=9,10,12,16 --variants=tools/lighting_bakeoff/variants/cone_before.json --out=/job/out/doctor --size=1280x720 --warm=60  (144.4 s)
+RESULT 46s loaded doctor: 3748 members, NVIDIA RTX A4500, { "video_mb": 2577, "texture_mb": 2104, "static_mb": 1312 }
+RESULT 50s fills 9h: [{ "probe": "InteriorAmbient", "now": 0.4529, "night": 0.1132, "day": 0.4529, "lamp_flux": 0.0, "window_flux": 68.6, "rho": 0.318, "area": 599.2, "enclosure": 0.941 }, { "probe": "RoomAmbient_front_office", "now": 0.1917, "night": 0.0479, "day": 0.1917, "lamp_flux": 0.0, "window_flux": 26.7, "rho": 0.318, "area": 178.7, "enclosure": 0.916 }, { "probe": "RoomAmbient_surgery", "now": 0.1579, "night": 0.0395, "day": 0.1579, "lamp_flux": 0.0, "window_flux": 10.
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/hotel.json --hours=8,9,10,12,15,16,17.5 --variants=tools/lighting_bakeoff/variants/cone_before.json --out=/job/out/hotel --size=1280x720 --warm=60  (334.2 s)
+RESULT 50s loaded hotel: 15697 members, NVIDIA RTX A4500, { "video_mb": 2653, "texture_mb": 2206, "static_mb": 1297 }
+RESULT 53s fills 8h: [{ "probe": "InteriorAmbient", "now": 0.4391, "night": 0.1588, "day": 0.4391, "lamp_flux": 58.9, "window_flux": 290.3, "rho": 0.258, "area": 1406.5, "enclosure": 0.862 }]; openings lit: ["window front 2.73", "window front 2.72", "window front 1.17", "door front 1.90", "window front 3.09", "window front 2.73", "window front 2.73", "door front 1.46", "window front 2.32", "window front 2.32", "window front 2.32", "window front 2.05", "window front 2.32", "wind
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/saloon_b.json --hours=9,12,15,16 --variants=tools/lighting_bakeoff/variants/cone_before.json --out=/job/out/saloon_b --size=1280x720 --warm=60  (290.4 s)
+RESULT 47s loaded saloon: 7025 members, NVIDIA RTX A4500, { "video_mb": 2583, "texture_mb": 2128, "static_mb": 1276 }
+RESULT 52s fills 9h: [{ "probe": "InteriorAmbient", "now": 0.3258, "night": 0.0815, "day": 0.3258, "lamp_flux": 0.0, "window_flux": 277.6, "rho": 0.318, "area": 1210.1, "enclosure": 0.913 }]; openings lit: ["window front 7.81", "window front 7.30", "window front 6.77", "window front 3.10", "window right 5.78", "window right 5.78", "window right 6.04", "door right 1.12", "window right 3.05", "window right 4.17", "window right 4.17", "window right 4.17", "window right 3.99", "win
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/store.json --hours=10,12,15,16 --variants=tools/lighting_bakeoff/variants/cone_before.json --out=/job/out/store --size=1280x720 --warm=60  (114.1 s)
+RESULT 33s loaded general_store: 5671 members, NVIDIA RTX A4500, { "video_mb": 2120, "texture_mb": 1764, "static_mb": 998 }
+RESULT 36s fills 10h: [{ "probe": "InteriorAmbient", "now": 0.5021, "night": 0.1255, "day": 0.5021, "lamp_flux": 0.0, "window_flux": 317.9, "rho": 0.318, "area": 1129.3, "enclosure": 0.899 }, { "probe": "CellarAmbient", "now": 0.015, "night": 0.0045, "day": 0.015, "lamp_flux": 0.0, "window_flux": 0.0, "rho": 0.318, "area": 449.3, "enclosure": 1.0 }]; openings lit: ["window front 9.60", "window front 9.68", "door front 7.73", "window front 12.15", "window front 12.15", "wi
+pod: 1143s done (0)

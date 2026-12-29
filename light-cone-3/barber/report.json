@@ -1,0 +1,233 @@
+{
+ "base": {
+  "static_mb": 1292,
+  "texture_mb": 2103,
+  "video_mb": 2576
+ },
+ "fills_12h": [
+  {
+   "area": 453.1,
+   "day": 0.186,
+   "enclosure": 0.972,
+   "lamp_flux": 13.7,
+   "night": 0.0817,
+   "now": 0.186,
+   "probe": "InteriorAmbient",
+   "rho": 0.245,
+   "window_flux": 75.3
+  }
+ ],
+ "fills_14h": [
+  {
+   "area": 453.1,
+   "day": 0.186,
+   "enclosure": 0.972,
+   "lamp_flux": 13.7,
+   "night": 0.0817,
+   "now": 0.186,
+   "probe": "InteriorAmbient",
+   "rho": 0.245,
+   "window_flux": 75.3
+  }
+ ],
+ "fills_15h": [
+  {
+   "area": 453.1,
+   "day": 0.186,
+   "enclosure": 0.972,
+   "lamp_flux": 13.7,
+   "night": 0.0817,
+   "now": 0.186,
+   "probe": "InteriorAmbient",
+   "rho": 0.245,
+   "window_flux": 75.3
+  }
+ ],
+ "fills_9h": [
+  {
+   "area": 453.1,
+   "day": 0.186,
+   "enclosure": 0.972,
+   "lamp_flux": 13.7,
+   "night": 0.0817,
+   "now": 0.186,
+   "probe": "InteriorAmbient",
+   "rho": 0.245,
+   "window_flux": 75.3
+  }
+ ],
+ "gpu": "NVIDIA RTX A4500",
+ "hour": 9.0,
+ "lot": "barber",
+ "members": 2554,
+ "shots": {
+  "bath_1_back_15h": {
+   "clipped": 0.0,
+   "dark": 0.297,
+   "p5": 3.3,
+   "p50": 17.8,
+   "pool_over_median": 18.1
+  },
+  "bath_1_back_15h_before": {
+   "clipped": 0.0,
+   "dark": 0.264,
+   "p5": 3.6,
+   "p50": 17.5,
+   "pool_over_median": 17.6
+  },
+  "bath_1_from_door_15h": {
+   "clipped": 0.0,
+   "dark": 0.258,
+   "p5": 3.3,
+   "p50": 15.6,
+   "pool_over_median": 33.9
+  },
+  "bath_1_from_door_15h_before": {
+   "clipped": 0.0,
+   "dark": 0.247,
+   "p5": 3.4,
+   "p50": 18.5,
+   "pool_over_median": 24.7
+  },
+  "bath_2_back_12h": {
+   "clipped": 0.0,
+   "dark": 0.314,
+   "p5": 3.3,
+   "p50": 19.3,
+   "pool_over_median": 13.9
+  },
+  "bath_2_back_12h_before": {
+   "clipped": 0.0,
+   "dark": 0.305,
+   "p5": 3.3,
+   "p50": 21.4,
+   "pool_over_median": 12.0
+  },
+  "bath_2_from_door_12h": {
+   "clipped": 0.0,
+   "dark": 0.189,
+   "p5": 3.3,
+   "p50": 21.1,
+   "pool_over_median": 17.5
+  },
+  "bath_2_from_door_12h_before": {
+   "clipped": 0.0,
+   "dark": 0.181,
+   "p5": 3.3,
+   "p50": 23.5,
+   "pool_over_median": 14.1
+  },
+  "heater_room_back_12h": {
+   "clipped": 0.0,
+   "dark": 0.306,
+   "p5": 3.5,
+   "p50": 14.7,
+   "pool_over_median": 39.6
+  },
+  "heater_room_back_12h_before": {
+   "clipped": 0.0,
+   "dark": 0.293,
+   "p5": 3.8,
+   "p50": 15.5,
+   "pool_over_median": 36.3
+  },
+  "heater_room_from_passage_12h": {
+   "clipped": 0.0,
+   "dark": 0.688,
+   "p5": 3.0,
+   "p50": 3.7,
+   "pool_over_median": 147.3
+  },
+  "heater_room_from_passage_12h_before": {
+   "clipped": 0.0,
+   "dark": 0.714,
+   "p5": 3.0,
+   "p50": 3.4,
+   "pool_over_median": 142.4
+  },
+  "his_room_from_back_15h": {
+   "clipped": 0.0,
+   "dark": 0.655,
+   "p5": 3.3,
+   "p50": 5.8,
+   "pool_over_median": 112.2
+  },
+  "his_room_from_back_15h_before": {
+   "clipped": 0.0,
+   "dark": 0.67,
+   "p5": 3.3,
+   "p50": 5.7,
+   "pool_over_median": 115.4
+  },
+  "his_room_from_window_15h": {
+   "clipped": 0.0,
+   "dark": 0.323,
+   "p5": 3.7,
+   "p50": 11.6,
+   "pool_over_median": 42.6
+  },
+  "his_room_from_window_15h_before": {
+   "clipped": 0.0,
+   "dark": 0.374,
+   "p5": 3.5,
+   "p50": 10.3,
+   "pool_over_median": 48.9
+  },
+  "shop_audit_14h": {
+   "clipped": 0.0,
+   "dark": 0.315,
+   "p5": 3.3,
+   "p50": 15.6,
+   "pool_over_median": 35.2
+  },
+  "shop_audit_14h_before": {
+   "clipped": 0.0,
+   "dark": 0.284,
+   "p5": 3.3,
+   "p50": 16.5,
+   "pool_over_median": 32.1
+  },
+  "shop_chairs_15h": {
+   "clipped": 0.0,
+   "dark": 0.13,
+   "p5": 5.7,
+   "p50": 28.1,
+   "pool_over_median": 11.5
+  },
+  "shop_chairs_15h_before": {
+   "clipped": 0.0,
+   "dark": 0.092,
+   "p5": 6.5,
+   "p50": 30.2,
+   "pool_over_median": 9.9
+  },
+  "shop_from_door_15h": {
+   "clipped": 0.0,
+   "dark": 0.184,
+   "p5": 4.3,
+   "p50": 24.9,
+   "pool_over_median": 9.4
+  },
+  "shop_from_door_15h_before": {
+   "clipped": 0.0,
+   "dark": 0.167,
+   "p5": 4.9,
+   "p50": 26.8,
+   "pool_over_median": 7.7
+  },
+  "shop_from_door_9h": {
+   "clipped": 0.0,
+   "dark": 0.143,
+   "p5": 4.8,
+   "p50": 26.7,
+   "pool_over_median": 9.1
+  },
+  "shop_from_door_9h_before": {
+   "clipped": 0.0,
+   "dark": 0.129,
+   "p5": 5.3,
+   "p50": 29.1,
+   "pool_over_median": 7.2
+  }
+ }
+}

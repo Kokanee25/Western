@@ -1,0 +1,150 @@
+{
+ "base": {
+  "static_mb": 890,
+  "texture_mb": 1432,
+  "video_mb": 1693
+ },
+ "fills_14h": [
+  {
+   "area": 648.5,
+   "day": 0.4192,
+   "enclosure": 0.924,
+   "lamp_flux": 0.0,
+   "night": 0.1048,
+   "now": 0.4192,
+   "probe": "InteriorAmbient",
+   "rho": 0.318,
+   "window_flux": 189.1
+  }
+ ],
+ "fills_16h": [
+  {
+   "area": 648.5,
+   "day": 0.4121,
+   "enclosure": 0.924,
+   "lamp_flux": 0.0,
+   "night": 0.1048,
+   "now": 0.4121,
+   "probe": "InteriorAmbient",
+   "rho": 0.318,
+   "window_flux": 189.1
+  }
+ ],
+ "fills_9h": [
+  {
+   "area": 648.5,
+   "day": 0.4192,
+   "enclosure": 0.924,
+   "lamp_flux": 0.0,
+   "night": 0.1048,
+   "now": 0.4192,
+   "probe": "InteriorAmbient",
+   "rho": 0.318,
+   "window_flux": 189.1
+  }
+ ],
+ "gpu": "NVIDIA RTX A4500",
+ "hour": 9.0,
+ "lot": "church",
+ "members": 4236,
+ "shots": {
+  "chancel_from_back_14h": {
+   "clipped": 0.0,
+   "dark": 0.022,
+   "p5": 10.3,
+   "p50": 29.4,
+   "pool_over_median": 10.6
+  },
+  "chancel_from_back_14h_before": {
+   "clipped": 0.0,
+   "dark": 0.03,
+   "p5": 9.5,
+   "p50": 32.6,
+   "pool_over_median": 8.6
+  },
+  "chancel_from_nave_east_14h": {
+   "clipped": 0.0,
+   "dark": 0.021,
+   "p5": 10.6,
+   "p50": 44.3,
+   "pool_over_median": 4.5
+  },
+  "chancel_from_nave_east_14h_before": {
+   "clipped": 0.0,
+   "dark": 0.023,
+   "p5": 10.1,
+   "p50": 45.0,
+   "pool_over_median": 4.4
+  },
+  "nave_aisle_14h": {
+   "clipped": 0.0,
+   "dark": 0.028,
+   "p5": 8.9,
+   "p50": 25.4,
+   "pool_over_median": 14.0
+  },
+  "nave_aisle_14h_before": {
+   "clipped": 0.0,
+   "dark": 0.051,
+   "p5": 7.9,
+   "p50": 28.2,
+   "pool_over_median": 11.4
+  },
+  "nave_aisle_9h": {
+   "clipped": 0.0,
+   "dark": 0.028,
+   "p5": 8.9,
+   "p50": 26.3,
+   "pool_over_median": 13.3
+  },
+  "nave_aisle_9h_before": {
+   "clipped": 0.0,
+   "dark": 0.051,
+   "p5": 7.9,
+   "p50": 29.1,
+   "pool_over_median": 10.9
+  },
+  "nave_from_pulpit_14h": {
+   "clipped": 0.0,
+   "dark": 0.027,
+   "p5": 9.2,
+   "p50": 28.0,
+   "pool_over_median": 11.7
+  },
+  "nave_from_pulpit_14h_before": {
+   "clipped": 0.0,
+   "dark": 0.045,
+   "p5": 8.3,
+   "p50": 30.7,
+   "pool_over_median": 9.7
+  },
+  "nave_pews_16h": {
+   "clipped": 0.0,
+   "dark": 0.028,
+   "p5": 9.3,
+   "p50": 28.7,
+   "pool_over_median": 11.1
+  },
+  "nave_pews_16h_before": {
+   "clipped": 0.0,
+   "dark": 0.028,
+   "p5": 9.4,
+   "p50": 31.7,
+   "pool_over_median": 9.1
+  },
+  "nave_pews_9h": {
+   "clipped": 0.0,
+   "dark": 0.009,
+   "p5": 13.2,
+   "p50": 35.7,
+   "pool_over_median": 6.9
+  },
+  "nave_pews_9h_before": {
+   "clipped": 0.0,
+   "dark": 0.011,
+   "p5": 12.4,
+   "p50": 38.9,
+   "pool_over_median": 5.8
+  }
+ }
+}
