@@ -153,6 +153,21 @@ func test_weeds_at_the_walks_feet_keep_off_the_doors() -> void:
 	art.door_w.assign(was_w)
 
 
+## A trunk's faces look out (#2301: wound the other way, they drew black).
+func test_a_trunk_s_faces_look_out() -> void:
+	for kind: StringName in [&"cottonwood", &"pine", &"snag"]:
+		var a := (ValleyTrees.meshes(kind, true, 0).trunk as Mesh).surface_get_arrays(0)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+		var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(v.size()))
+		var wrong := 0
+		for t in range(0, idx.size(), 3):
+			var face := (v[idx[t + 2]] - v[idx[t]]).cross(v[idx[t + 1]] - v[idx[t]])  # (Godot's front is clockwise)
+			if face.dot(n[idx[t]]) < 0.0 and face.length() > 1e-6:
+				wrong += 1
+		check(wrong == 0, "%s: %d of its trunk's %d faces look in" % [kind, wrong, idx.size() / 3])
+
+
 ## The trees' crowns (#2301): leaf sprays, fewer triangles than the blobs they took over from.
 func test_a_tree_is_leaves_at_a_small_cost() -> void:
 	for k in ValleyTrees.VARIANTS * 4:

@@ -52,7 +52,6 @@ static func _bark(colour: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = colour
 	m.roughness = 1.0
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	if ResourceLoader.exists(BARK_NORMAL):
 		m.normal_enabled = true
 		m.normal_texture = load(BARK_NORMAL)
@@ -119,7 +118,7 @@ static func _pine(near: bool, variant := 0) -> Dictionary:
 			_limb(st, Vector3(0, y - 0.15 * spread, 0), p, 0.06, 0.02, 4, 1)
 		_spray_cards(cs, p, Vector3(r * 1.35, r * 0.5, r * 1.35), centre, h * 0.36, 13 if near else 9, rng, 0.95 if near else 1.7)
 	var trunk := st.commit()
-	trunk.surface_set_material(0, _bark(Color(0.36, 0.25, 0.18)))
+	trunk.surface_set_material(0, _bark(Color(0.46, 0.32, 0.23)))
 	var crown := cs.commit()
 	var fm := _leaves(&"pine")
 	var dark: float = [1.0, 0.9, 1.05, 0.95, 0.85][v]
@@ -201,7 +200,7 @@ static func _cottonwood(near: bool, variant := 0) -> Dictionary:
 			_limb(st, fork.lerp(tip, rng.randf_range(0.35, 0.85)), p, 0.07, 0.02, 4, 1)
 		_spray_cards(cs, p, Vector3(r, r * 0.8, r), centre, h * 0.45, 42 if near else 14, rng, 1.0 if near else 1.7)
 	var trunk := st.commit()
-	trunk.surface_set_material(0, _bark(Color(0.40, 0.36, 0.31)))
+	trunk.surface_set_material(0, _bark(Color(0.52, 0.47, 0.40)))
 	var crown := cs.commit()
 	crown.surface_set_material(0, _leaves(&"cottonwood"))
 	return {"trunk": trunk, "crown": crown, "height": h, "trunk_r": 0.5}
@@ -261,7 +260,7 @@ static func _limb(st: SurfaceTool, a: Vector3, b: Vector3, ra: float, rb: float,
 	for k in rings:
 		for s in sides:
 			var q := [ring_pts[k][s], ring_pts[k][s + 1], ring_pts[k + 1][s + 1], ring_pts[k + 1][s]]
-			for idx in [0, 2, 1, 0, 3, 2]:
+			for idx in [0, 1, 2, 0, 2, 3]:  # (clockwise from outside: the other way its normals were turned in and it drew black)
 				st.set_normal(q[idx][1])
 				st.set_uv(q[idx][2])
 				st.add_vertex(q[idx][0])

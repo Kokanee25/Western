@@ -20,7 +20,7 @@ extends Resource
 ## screen; it was L* 35, chroma 26, a red brown.)
 @export var grade := Vector3(1.0, 0.95, 0.86)
 @export var grade_sat := 0.8
-@export var street_tint := Vector3(1.8, 1.75, 1.7)
+@export var street_tint := Vector3(1.55, 1.5, 1.44)
 @export var trail_tint := Vector3(0.86, 0.8, 0.72)
 
 @export_group("Streets and roads")
