@@ -1,0 +1,130 @@
+pod: 0s packages
+pod: 9s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4000, 550.144.03, 16376 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-eglcore.so.550.144.03
+libnvidia-encode.so.1
+libnvidia-fbc.so.1
+libnvidia-glcore.so.550.144.03
+libnvidia-glsi.so.550.144.03
+libnvidia-glvkspirv.so.550.144.03
+libnvidia-gpucomp.so.550.144.03
+libnvidia-ml.so.1
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.550.144.03
+libnvidia-pkcs11.so.550.144.03
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.550.144.03
+libnvidia-tls.so.550.144.03
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4206869 (1.3.277)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 550.144.03
+	apiVersion         = 4206869 (1.3.277)
+	deviceName         = NVIDIA RTX A4000
+	driverName         = NVIDIA
+	driverInfo         = 550.144.03
+## cpu
+112
+model name	: AMD EPYC 7453 28-Core Processor
+pod: 10s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 12s screen :42 up
+pod: 12s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 21s the request
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --tag=plain  (312.8 s)
+RESULT plain loaded in 161.5 s on NVIDIA RTX A4000
+RESULT plain crossroads frame 46.45 p99 76.23 cpu 9.22 gpu 14.10 draws 4637 prims_k 16380 video_mb 3026 static_mb 1811 peak_mb 9596
+RESULT plain street frame 41.89 p99 54.55 cpu 8.82 gpu 13.56 draws 3947 prims_k 14804 video_mb 3029 static_mb 1810 peak_mb 9596
+RESULT plain steps frame 50.63 p99 62.23 cpu 9.83 gpu 21.90 draws 6173 prims_k 36736 video_mb 3031 static_mb 1809 peak_mb 9604
+RESULT plain bar frame 57.88 p99 68.09 cpu 11.80 gpu 25.95 draws 6599 prims_k 40829 video_mb 3038 static_mb 1807 peak_mb 9604
+RESULT plain ride frame 25.75 p99 41
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --tag=verge --occidental-verge  (244.9 s)
+RESULT verge loaded in 99.3 s on NVIDIA RTX A4000
+RESULT verge crossroads frame 43.47 p99 67.06 cpu 8.38 gpu 13.69 draws 4557 prims_k 16996 video_mb 3034 static_mb 1775 peak_mb 5196
+RESULT verge street frame 41.76 p99 56.94 cpu 8.55 gpu 13.68 draws 3980 prims_k 15566 video_mb 3016 static_mb 1769 peak_mb 5197
+RESULT verge steps frame 54.97 p99 66.78 cpu 10.10 gpu 26.38 draws 6600 prims_k 46202 video_mb 3019 static_mb 1769 peak_mb 5231
+RESULT verge bar frame 61.77 p99 71.73 cpu 12.02 gpu 30.03 draws 7133 prims_k 49723 video_mb 3026 static_mb 1767 peak_mb 5235
+RESULT verge ride frame 25.10 p99 38
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --tag=wood --occidental-verge --occidental-wood  (253.9 s)
+RESULT wood loaded in 101.2 s on NVIDIA RTX A4000
+RESULT wood crossroads frame 53.12 p99 92.06 cpu 10.93 gpu 17.65 draws 4679 prims_k 17236 video_mb 3036 static_mb 1776 peak_mb 5180
+RESULT wood street frame 47.57 p99 60.95 cpu 9.72 gpu 14.48 draws 3954 prims_k 15523 video_mb 3020 static_mb 1772 peak_mb 5180
+RESULT wood steps frame 51.74 p99 64.17 cpu 10.49 gpu 20.54 draws 6128 prims_k 39030 video_mb 3023 static_mb 1772 peak_mb 5216
+RESULT wood bar frame 56.49 p99 72.65 cpu 11.94 gpu 23.49 draws 6557 prims_k 41159 video_mb 3030 static_mb 1770 peak_mb 5216
+RESULT wood ride frame 26.63 p99 43.78 
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --tag=light --occidental-light  (253.5 s)
+RESULT light loaded in 102.5 s on NVIDIA RTX A4000
+RESULT light crossroads frame 47.20 p99 77.96 cpu 9.44 gpu 16.08 draws 4618 prims_k 16382 video_mb 3034 static_mb 1822 peak_mb 7302
+RESULT light street frame 47.15 p99 61.87 cpu 9.35 gpu 16.12 draws 3908 prims_k 14660 video_mb 3027 static_mb 1820 peak_mb 7361
+RESULT light steps frame 51.09 p99 65.64 cpu 10.12 gpu 22.50 draws 6105 prims_k 36397 video_mb 3029 static_mb 1819 peak_mb 7400
+RESULT light bar frame 58.33 p99 72.78 cpu 12.50 gpu 26.27 draws 6501 prims_k 40409 video_mb 3036 static_mb 1817 peak_mb 7400
+RESULT light ride frame 26.03 p99 4
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --tag=grove --occidental-verge --occidental-grove  (242.6 s)
+RESULT grove loaded in 102.7 s on NVIDIA RTX A4000
+RESULT grove crossroads frame 42.12 p99 67.74 cpu 8.02 gpu 13.89 draws 4607 prims_k 17384 video_mb 3039 static_mb 1856 peak_mb 6015
+RESULT grove street frame 40.21 p99 49.24 cpu 8.07 gpu 13.35 draws 3998 prims_k 15724 video_mb 3045 static_mb 1856 peak_mb 6015
+RESULT grove steps frame 51.41 p99 61.67 cpu 9.97 gpu 23.61 draws 6574 prims_k 42066 video_mb 3048 static_mb 1855 peak_mb 6053
+RESULT grove bar frame 57.09 p99 70.14 cpu 11.44 gpu 27.24 draws 6858 prims_k 43978 video_mb 3055 static_mb 1852 peak_mb 6053
+RESULT grove ride frame 25.17 p99 38
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --tag=street --occidental-verge --occidental-grove --occidental-street  (247.6 s)
+RESULT street loaded in 98.7 s on NVIDIA RTX A4000
+RESULT street crossroads frame 44.54 p99 73.47 cpu 8.89 gpu 14.53 draws 4570 prims_k 17196 video_mb 3042 static_mb 1804 peak_mb 5312
+RESULT street street frame 48.55 p99 63.41 cpu 10.26 gpu 15.51 draws 3966 prims_k 15591 video_mb 3043 static_mb 1803 peak_mb 5312
+RESULT street steps frame 53.56 p99 68.30 cpu 10.53 gpu 23.66 draws 6414 prims_k 41742 video_mb 3046 static_mb 1802 peak_mb 5355
+RESULT street bar frame 57.70 p99 80.15 cpu 11.49 gpu 27.12 draws 6756 prims_k 43558 video_mb 3053 static_mb 1802 peak_mb 5355
+RESULT street ride frame 26.30
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --tag=road --occidental-road  (258.2 s)
+RESULT road loaded in 104.0 s on NVIDIA RTX A4000
+RESULT road crossroads frame 46.45 p99 72.46 cpu 9.37 gpu 14.16 draws 4653 prims_k 18700 video_mb 3027 static_mb 1802 peak_mb 5255
+RESULT road street frame 47.41 p99 60.30 cpu 10.41 gpu 14.31 draws 3994 prims_k 17146 video_mb 3028 static_mb 1801 peak_mb 5255
+RESULT road steps frame 58.93 p99 75.92 cpu 12.33 gpu 26.21 draws 6822 prims_k 47136 video_mb 3031 static_mb 1800 peak_mb 5285
+RESULT road bar frame 64.24 p99 79.92 cpu 13.22 gpu 29.98 draws 7302 prims_k 49862 video_mb 3038 static_mb 1799 peak_mb 5286
+RESULT road ride frame 27.34 p99 45.29 
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --tag=landscape --occidental-landscape  (266.8 s)
+RESULT landscape loaded in 107.2 s on NVIDIA RTX A4000
+RESULT landscape crossroads frame 48.10 p99 92.54 cpu 9.68 gpu 14.10 draws 4594 prims_k 16845 video_mb 3043 static_mb 1802 peak_mb 5213
+RESULT landscape street frame 48.74 p99 80.02 cpu 9.88 gpu 16.67 draws 3926 prims_k 15336 video_mb 3038 static_mb 1800 peak_mb 5214
+RESULT landscape steps frame 58.86 p99 73.84 cpu 11.46 gpu 25.85 draws 6605 prims_k 44473 video_mb 3040 static_mb 1800 peak_mb 5255
+RESULT landscape bar frame 65.77 p99 83.65 cpu 12.74 gpu 29.98 draws 7203 prims_k 49954 video_mb 3047 static_mb 1799 peak_mb 5255
+RESULT landscap
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --tag=daylight --grade=daylight  (231.5 s)
+RESULT daylight loaded in 97.1 s on NVIDIA RTX A4000
+RESULT daylight crossroads frame 42.17 p99 59.78 cpu 7.89 gpu 13.49 draws 4634 prims_k 16478 video_mb 3034 static_mb 1801 peak_mb 5232
+RESULT daylight street frame 40.20 p99 61.08 cpu 7.88 gpu 13.09 draws 3937 prims_k 14902 video_mb 3019 static_mb 1796 peak_mb 5233
+RESULT daylight steps frame 49.42 p99 57.63 cpu 8.67 gpu 22.20 draws 6068 prims_k 37133 video_mb 3022 static_mb 1795 peak_mb 5266
+RESULT daylight bar frame 53.79 p99 66.13 cpu 9.87 gpu 26.20 draws 6555 prims_k 41159 video_mb 3029 static_mb 1792 peak_mb 5266
+RESULT daylight ride fr
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --tag=smaa --aa=smaa  (233.6 s)
+RESULT smaa loaded in 98.3 s on NVIDIA RTX A4000
+RESULT smaa crossroads frame 44.10 p99 70.99 cpu 8.52 gpu 14.87 draws 4260 prims_k 16288 video_mb 3056 static_mb 1794 peak_mb 5170
+RESULT smaa street frame 40.18 p99 52.77 cpu 7.91 gpu 13.88 draws 3642 prims_k 14835 video_mb 3041 static_mb 1849 peak_mb 5192
+RESULT smaa steps frame 49.61 p99 59.70 cpu 8.58 gpu 23.05 draws 5692 prims_k 36801 video_mb 3043 static_mb 1848 peak_mb 5221
+RESULT smaa bar frame 56.44 p99 70.11 cpu 10.30 gpu 27.92 draws 6244 prims_k 40761 video_mb 3051 static_mb 1846 peak_mb 5221
+RESULT smaa ride frame 23.09 p99 35.80 cpu
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --tag=plain2  (234.9 s)
+RESULT plain2 loaded in 97.2 s on NVIDIA RTX A4000
+RESULT plain2 crossroads frame 41.75 p99 68.65 cpu 8.51 gpu 13.77 draws 4591 prims_k 16350 video_mb 3028 static_mb 1802 peak_mb 5249
+RESULT plain2 street frame 39.13 p99 51.39 cpu 7.89 gpu 12.93 draws 3917 prims_k 14787 video_mb 3026 static_mb 1799 peak_mb 5250
+RESULT plain2 steps frame 54.85 p99 71.42 cpu 10.32 gpu 25.88 draws 6604 prims_k 43992 video_mb 3028 static_mb 1798 peak_mb 5279
+RESULT plain2 bar frame 61.90 p99 73.34 cpu 11.87 gpu 29.96 draws 7189 prims_k 49370 video_mb 3036 static_mb 1796 peak_mb 5279
+RESULT plain2 ride frame 24.07 
+pod: 2801s done (0)
