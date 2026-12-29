@@ -1919,7 +1919,7 @@ func _place_opening(r: Room, o: Dictionary) -> void:
 	# the middle of its leaf, which it lit from a hand away).
 	var part: Rect2 = o.get("open_part", rect) if day else rect
 	var up := part.position.y + part.size.y * tn.day_window_height if day else rect.end.y - 0.1
-	var tilt := deg_to_rad(tn.day_window_tilt if day else tn.opening_night_tilt if night else 38.0)
+	var tilt := deg_to_rad(day_axis(tn.day_window_tilt) if day else tn.opening_night_tilt if night else 38.0)
 	var inward: Vector3 = w.inward
 	var at: Vector3 = (w.origin as Vector3) + (w.along as Vector3) * part.get_center().x + Vector3.UP * up + inward * (FalseFrontBuilding.STUD_D + 0.05)
 	var dir := (inward * cos(tilt) + Vector3.DOWN * sin(tilt)).normalized()
@@ -2005,7 +2005,7 @@ func _openings_light(r: Room, clock: DayCycle, sky: Vector2) -> void:
 			if not o.get("shaped", false) or s.spot_range != reach:
 				o["shaped"] = o.has("reach")
 				s.spot_range = reach
-				s.spot_angle = day_spread(float(o.get("tilt", tn.day_window_tilt)))
+				s.spot_angle = day_spread(day_axis(float(o.get("tilt", tn.day_window_tilt))))
 				s.spot_attenuation = tn.day_window_attenuation
 				s.spot_angle_attenuation = tn.day_window_angle_attenuation
 				# A wide soft source (#2176): its shadows' edges spread with how far they fall.
@@ -2026,10 +2026,23 @@ func _openings_light(r: Room, clock: DayCycle, sky: Vector2) -> void:
 ## own wall. Its energy on its axis is as it was and nothing is gathered in, so a tilted window gives the room
 ## less than it did: the cone's profile is squeezed with it, and the floor at the window's foot loses light as
 ## well as the sash (a window seen from under itself gives none). At a tilt of 31 (the church's lancets) the
-## cone is 63 degrees and holds 0.69 of what it held at 78; its pews and floor went about 30% darker.
+## cone was 63 degrees and held 0.69 of what it held at 78; its pews and floor went about 30% darker. The tilt
+## here is the cone's own (`day_axis`), which by its dials is now never steep enough to be squeezed.
 static func day_spread(tilt: float) -> float:
 	var tn := tune()
 	return clampf(90.0 + tn.day_window_back - tilt, 20.0, tn.day_window_spread)
+
+
+## How far down a day window's cone itself leans (degrees), for where its light is aimed (`tilt`, at the floor
+## partway across the room): no further than day_window_axis_max. The two were one, and a high window in a short
+## room (the church's side lancets, 31 degrees down) had its cone squeezed to 63 degrees to keep it off its own
+## wall: the cone's edge then fell on the end wall as a curve, a compass arc of light starting a metre from the
+## corner (#2163, the church's blind critic: "a spotlight's edge, which a window does not have"). A window is a
+## flat patch of sky: it lights everything in front of its wall and nothing behind it, with no edge between. So
+## the cone stays near level and as wide as the wall allows (90 + day_window_back - its lean), where the engine's
+## cosine profile is all but out at the rim, and only the bounce off the floor (`_day_bounce`) follows the aim.
+static func day_axis(tilt: float) -> float:
+	return minf(tilt, tune().day_window_axis_max)
 
 
 ## What a spot's cone holds of a sphere's light, over 2 pi: its profile (the engine's 1 - rim^edge, the rim by
@@ -2280,7 +2293,8 @@ func _far_wall(space: PhysicsDirectSpaceState3D, o: Dictionary, from: Vector3, l
 
 
 ## Where a window's light lands by day, for its bounce (physics frame, with its reach): the far wall, level
-## across the room (`far`, the reach's own ray), and the floor or what stands on it along its spot's aim. Each
+## across the room (`far`, the reach's own ray), and the floor or what stands on it along its aim (the opening's
+## `tilt`, steeper than its cone's axis: `day_axis`). Each
 ## {pos, normal, gain (per unit of its spot's energy), colour, reach}: its spot's own falloff there x the
 ## surface's lightness as drawn, its hue by day_bounce_tint.
 func _day_bounce(r: Room, o: Dictionary, space: PhysicsDirectSpaceState3D, level: Vector3, far: Dictionary, clear := Vector3.INF) -> Array:
@@ -2291,7 +2305,11 @@ func _day_bounce(r: Room, o: Dictionary, space: PhysicsDirectSpaceState3D, level
 	var s := o.spot as SpotLight3D
 	var from := s.global_position
 	var reach: float = o.reach
-	var aim := -s.global_basis.z
+	# Its aim, at the floor partway across; its cone's own axis leans less (`day_axis`).
+	var axis := -s.global_basis.z
+	var tilt := deg_to_rad(float(o.get("tilt", tn.day_window_tilt)))
+	var aim := (level * cos(tilt) + Vector3.DOWN * sin(tilt)).normalized()
+	var spread := day_spread(rad_to_deg(asin(clampf(-axis.y, -1.0, 1.0))))
 	var depth := from.distance_to(far.position) if not far.is_empty() else reach
 	var lit := clampf(depth * tn.day_bounce_reach, tn.day_bounce_reach_min, tn.day_bounce_reach_max)
 	var hits: Array = [far]
@@ -2304,7 +2322,7 @@ func _day_bounce(r: Room, o: Dictionary, space: PhysicsDirectSpaceState3D, level
 		var to: Vector3 = (hit.position as Vector3) - from
 		var d := maxf(to.length(), 0.3)
 		var fall := omni_falloff(d, reach, tn.day_window_attenuation) \
-				* spot_cone(rad_to_deg(aim.angle_to(to)), s.spot_angle, tn.day_window_angle_attenuation)
+				* spot_cone(rad_to_deg(axis.angle_to(to)), spread, tn.day_window_angle_attenuation)
 		var albedo := hit_albedo(hit)
 		var lightness := albedo.linear_to_srgb().get_luminance()
 		var hue := albedo / maxf(maxf(albedo.r, albedo.g), maxf(albedo.b, 0.001))
@@ -2427,9 +2445,10 @@ func _daylight_step(r: Room, l: Vector3) -> void:
 			if not down.is_empty():
 				var h: float = s.global_position.y - (down.position as Vector3).y
 				var tilt := clampf(rad_to_deg(atan2(h, d * tn.day_window_aim)), tn.day_window_tilt_min, tn.day_window_tilt_max)
-				var dir := level * cos(deg_to_rad(tilt)) + Vector3.DOWN * sin(deg_to_rad(tilt))
+				var lean := deg_to_rad(day_axis(tilt))
+				var dir := level * cos(lean) + Vector3.DOWN * sin(lean)
 				s.global_basis = Basis.looking_at(dir, Vector3.UP)
-				o["tilt"] = tilt
+				o["tilt"] = tilt  # (its aim, for its bounce; the cone leans `day_axis` of it)
 		o["bounce"] = _day_bounce(r, o, space, level, hit, look.from)
 		r.day_due = true
 		r.sky_was = Vector2(-1.0, -1.0)  # shaped on the next frame
