@@ -1,8 +1,93 @@
 # Salt Creek · The New Occidental
 
-[Saloon windows and the boardwalk](#saloon-windows-and-the-boardwalk) · [Siding, leaves and daylight](#siding-leaves-and-daylight) · [Cottonwoods, distant ridges and shadows](#cottonwoods-distant-ridges-and-shadows) · [Board edges, ground displacement and vegetation](#board-edges-ground-displacement-and-vegetation) · [Ground, timber and indirect light](#ground-timber-and-indirect-light) · [Canopy](#canopy) · [East block](#east-block) · [Coat, timber and dirt](#coat-timber-and-dirt) · [The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
+[Foothills and afternoon shade](#foothills-and-afternoon-shade) · [Saloon windows and the boardwalk](#saloon-windows-and-the-boardwalk) · [Siding, leaves and daylight](#siding-leaves-and-daylight) · [Cottonwoods, distant ridges and shadows](#cottonwoods-distant-ridges-and-shadows) · [Board edges, ground displacement and vegetation](#board-edges-ground-displacement-and-vegetation) · [Ground, timber and indirect light](#ground-timber-and-indirect-light) · [Canopy](#canopy) · [East block](#east-block) · [Coat, timber and dirt](#coat-timber-and-dirt) · [The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
 
 Godot 4.7.2 captured these views under fixed sunlight with software Vulkan. Each pair uses the same camera. Select a picture to see it at full size. Rounds 5 through 7 include the saloon, hotel and jail. Earlier studies isolate the saloon or its boardwalk.
+
+## Foothills and afternoon shade
+
+[Walk the block](../../../tools/occidental/README.md#foothills-and-afternoon-shade) · [Backyard reference](https://github.com/RezAIT00/backyard/blob/main/docs/pictures/store_front.jpg)
+
+Both passes use full-size textures and the same seven Godot cameras at 1920 × 1080. The sun direction and wind time match. Each picture comes straight from the viewport. Expand the previous view under each picture to compare it with the shopfront pass.
+
+Start on Main Street and look past the wagon to the foothills. From the trough, follow the branches up from the trunk. On the boardwalk, compare the shade around the window frames and the light on the bench.
+
+**Main Street**
+
+![The road east between the saloon and jail](foothills-main.png)
+
+<details>
+<summary>Show the previous 1080p view</summary>
+
+![The road east between the saloon and jail in the shopfront pass](shopfront-main.png)
+
+</details>
+
+**Across the street**
+
+![The New Occidental and the land beyond its west porch](foothills-saloon.png)
+
+<details>
+<summary>Show the previous 1080p view</summary>
+
+![The New Occidental and the land beyond its west porch in the shopfront pass](shopfront-saloon.png)
+
+</details>
+
+**Saloon corner**
+
+![The entrance, steps and horses under the street trees](foothills-front.png)
+
+<details>
+<summary>Show the previous 1080p view</summary>
+
+![The entrance, steps and horses under the street trees in the shopfront pass](shopfront-front.png)
+
+</details>
+
+**By the trough**
+
+![The cottonwood between the trough and hotel](foothills-yard.png)
+
+<details>
+<summary>Show the previous 1080p view</summary>
+
+![The cottonwood between the trough and hotel in the shopfront pass](shopfront-yard.png)
+
+</details>
+
+**Along the boardwalk**
+
+![Windows along the shaded boardwalk](foothills-gallery.png)
+
+<details>
+<summary>Show the previous 1080p view</summary>
+
+![Windows along the shaded boardwalk in the shopfront pass](shopfront-gallery.png)
+
+</details>
+
+**At the window**
+
+![Dance and supper notices above the window lettering](foothills-bills.png)
+
+<details>
+<summary>Show the previous 1080p view</summary>
+
+![Dance and supper notices above the window lettering in the shopfront pass](shopfront-bills.png)
+
+</details>
+
+**The carpenter’s bench**
+
+![Saw and ginger beer bottle on the bench under the window](foothills-bench.png)
+
+<details>
+<summary>Show the previous 1080p view</summary>
+
+![Saw and ginger beer bottle on the bench under the window in the shopfront pass](shopfront-bench.png)
+
+</details>
 
 ## Saloon windows and the boardwalk
 
