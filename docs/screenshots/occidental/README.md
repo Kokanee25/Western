@@ -1,8 +1,93 @@
 # Salt Creek · The New Occidental
 
-[Cottonwoods, distant ridges and shadows](#cottonwoods-distant-ridges-and-shadows) · [Board edges, ground displacement and vegetation](#board-edges-ground-displacement-and-vegetation) · [Ground, timber and indirect light](#ground-timber-and-indirect-light) · [Canopy](#canopy) · [East block](#east-block) · [Coat, timber and dirt](#coat-timber-and-dirt) · [The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
+[Siding, leaves and daylight](#siding-leaves-and-daylight) · [Cottonwoods, distant ridges and shadows](#cottonwoods-distant-ridges-and-shadows) · [Board edges, ground displacement and vegetation](#board-edges-ground-displacement-and-vegetation) · [Ground, timber and indirect light](#ground-timber-and-indirect-light) · [Canopy](#canopy) · [East block](#east-block) · [Coat, timber and dirt](#coat-timber-and-dirt) · [The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
 
 Godot 4.7.2 captured these views under fixed sunlight with software Vulkan. Each pair uses the same camera. Select a picture to see it at full size. Rounds 5 through 7 include the saloon, hotel and jail. Earlier studies isolate the saloon or its boardwalk.
+
+## Siding, leaves and daylight
+
+[Walk the block](../../../tools/occidental/README.md#siding-leaves-and-daylight) · [Backyard reference](https://github.com/RezAIT00/backyard/blob/main/docs/pictures/store_front.jpg)
+
+Start at the saloon corner. Follow the lettering along the awning and look at the wood grain on the shaded posts. In the trough view, check the white siding between the hotel windows. On Main Street, check the wires against the sky and the gaps between leaves.
+
+The new `detail` views use 4× MSAA, SMAA and 16× anisotropic filtering. Expand each comparison for the previous `horizon` capture with 2× MSAA. Both runs used the same seven cameras, sun direction and wind time at 1280 × 720 with reduced texture imports. These stills show the combined changes to light, materials and filtering.
+
+**At the corner**
+
+![Painted boards and the sunlit corner of the porch](detail-front.jpg)
+
+<details>
+<summary>Show the same view in the horizon pass</summary>
+
+![Painted boards and the sunlit corner of the porch in the previous pass](horizon-front.jpg)
+
+</details>
+
+**Beside the trough**
+
+![White hotel siding behind the tree and trough](detail-yard.jpg)
+
+<details>
+<summary>Show the same view in the horizon pass</summary>
+
+![White hotel siding behind the tree and trough in the previous pass](horizon-yard.jpg)
+
+</details>
+
+**Main Street**
+
+![Wires crossing the sky above the wagon road](detail-main.jpg)
+
+<details>
+<summary>Show the same view in the horizon pass</summary>
+
+![Wires crossing the sky above the wagon road in the previous pass](horizon-main.jpg)
+
+</details>
+
+**Across from the jail**
+
+![Cottonwoods framing the saloon balcony](detail-saloon.jpg)
+
+<details>
+<summary>Show the same view in the horizon pass</summary>
+
+![Cottonwoods framing the saloon balcony in the previous pass](horizon-saloon.jpg)
+
+</details>
+
+**At the steps**
+
+![Worn planks and grass beside the steps](detail-steps.jpg)
+
+<details>
+<summary>Show the same view in the horizon pass</summary>
+
+![Worn planks and grass beside the steps in the previous pass](horizon-steps.jpg)
+
+</details>
+
+**On the porch**
+
+![Window lettering and light on the floorboards](detail-gallery.jpg)
+
+<details>
+<summary>Show the same view in the horizon pass</summary>
+
+![Window lettering and light on the floorboards in the previous pass](horizon-gallery.jpg)
+
+</details>
+
+**Across the wheel tracks**
+
+![Low view across the shaded road and hitching rail](detail-rut.jpg)
+
+<details>
+<summary>Show the same view in the horizon pass</summary>
+
+![Low view across the shaded road and hitching rail in the previous pass](horizon-rut.jpg)
+
+</details>
 
 ## Cottonwoods, distant ridges and shadows
 
