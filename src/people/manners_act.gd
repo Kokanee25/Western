@@ -19,7 +19,7 @@ extends RefCounted
 ## - **put_out** (the barkeep, a man told out of the house for fighting, #2206): round the bar and up to him
 ##   wherever he's gone in the room (`out_m`), a word there; still in the room `out_wait_s` on, both hands and a
 ##   shove towards the door (out of a chair first), and after him again; over once he's out of the room, or
-##   given up after `out_give_s`. The room's trouble doesn't stop it (it's the trouble's answer); real fear does.
+##   given up after `out_give_s` with him no nearer the door. The room's trouble doesn't stop it (it's the trouble's answer); real fear does.
 
 var manners: TownManners
 var kind := ""
@@ -605,12 +605,20 @@ func _door_dir() -> Vector3:
 				dir = p - from
 				break
 		_via = via
+		_left = 0.0
+		var at := from
+		for p: Vector3 in via:
+			_left += Vector2(p.x - at.x, p.z - at.z).length()
+			at = p
 	dir.y = 0.0
 	return dir.normalized() if dir.length() > 0.05 else -man.global_basis.z
 
 
 var _stood_for := Vector3.INF
 var _via: Array = []
+## Metres still to go to the door by the ways, and the least it's come to (`_put_out`).
+var _left := INF
+var _least := INF
 
 
 ## Where he stands to put the man out: a pace (`out_m`) from him, behind him as the door lies (the shove's
@@ -650,6 +658,10 @@ func _put_out(delta: float) -> bool:
 		why = "floored"
 		return false  # (put on the floor by a man's fists, #2231: nobody shoves a man who's out)
 	_all += delta
+	# (Getting nowhere's what he gives up at: he'd let you be a step short of the door, a man coming in having held you up, #2286.)
+	if _left < _least - 1.0:
+		_least = _left
+		_all = 0.0
 	if _all > _n("out_give_s", 45.0):
 		why = "gave up"
 		return false

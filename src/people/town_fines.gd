@@ -6,6 +6,8 @@ extends RefCounted
 ##
 ## - **A fine**: a man who's been at fists in town (`offence`, TownHappenings' fights) can be told to pay, T, that day. He
 ##   pays out of his own pocket (TownMoney) as his mind has it, or won't, or hasn't it: then there's G and the jail.
+## - **A gun fired in town** (#2286, StrangersGuns._on_shot): the same, on `gun_c`, at a man who's let one off today; one of the
+##   strangers can be told once they've been stopped and are on their way (`_open_to`).
 ## - **The card table's fee**: the first of the month, once the doctor's asked for it: T at the barkeep.
 ## - **Turned in or kept**: what's taken is in your purse, and on `takes`. The doctor asks in the morning: a nod hands over
 ##   what's yours to hand, oldest first (TownMoney.county, his book); a shake or nothing says there's none. He asks once
@@ -16,6 +18,7 @@ extends RefCounted
 
 const DOC := FetchHelp.DOCTOR
 const FINE := "fine.fight"
+const GUN := "fine.gun"
 const TABLE := "fine.table"
 const KEEPER := &"barkeep"
 
@@ -23,9 +26,11 @@ var job: TownDeputy
 var vf: ValleyFolk
 ## Who's been fighting today and isn't fined for it: person -> the town day. (A save is at dawn: not kept.)
 var offences := {}
+## Who's let a gun off in town today, the same.
+var shots := {}
 ## Who's said he won't pay, or can't: person -> the day.
 var refused := {}
-## Money taken for the county: [{n, kind ("fight", "table"), whom, cents, day, rid, state ("held", "denied", "again" being
+## Money taken for the county: [{n, kind ("fight", "gun", "table"), whom, cents, day, rid, state ("held", "denied", "again" being
 ## asked a second time, "in" the book, "kept", "stopped" out of your wage), on (the day it was denied)}].
 var takes: Array = []
 ## The month's table fee: {month ("1882-07"), asked (the day he asked you to get it), word (his last asking's), n}.
@@ -57,7 +62,7 @@ func _hp() -> TownHappenings:
 
 
 func _in(state: String, kind := "") -> Array:
-	return takes.filter(func(e: Dictionary) -> bool: return e.state == state and (kind == "" or e.kind == kind))
+	return takes.filter(func(e: Dictionary) -> bool: return e.state == state and (kind == "" or e.kind == kind or (kind == "fight" and e.kind == "gun")))
 
 
 static func _sum(list: Array) -> int:
@@ -71,16 +76,17 @@ func in_pocket() -> int:
 
 # --- What's to be fined for -----------------------------------------------------------------------------------
 
-## `pid` was at fists in town just now.
-func offence(pid: StringName) -> void:
+## `pid` was at fists in town just now, or let a gun off (`kind` "gun").
+func offence(pid: StringName, kind := "fight") -> void:
 	if TownBadge.worn() and pid != &"" and not vf._person(pid).has("act"):
-		offences[pid] = vf.town_day()
+		(shots if kind == "gun" else offences)[pid] = vf.town_day()
 		refused.erase(pid)
 
 
 ## Jailed for it, or paid: it's answered.
 func answered(pid: StringName) -> void:
 	offences.erase(pid)
+	shots.erase(pid)
 	refused.erase(pid)
 
 
@@ -88,9 +94,10 @@ func answered(pid: StringName) -> void:
 
 func look() -> void:
 	var today := vf.town_day()
-	for pid: StringName in offences.keys():
-		if int(offences[pid]) != today:
-			answered(pid)
+	for of: Dictionary in [offences, shots]:
+		for pid: StringName in of.keys():
+			if int(of[pid]) != today or (TownStrangers.is_one(pid) and vf.folk_man(pid) == null):
+				answered(pid)
 	var asking := not job.badge.cur.is_empty()
 	for e: Dictionary in takes:
 		if e.state == "again" and not asking:
@@ -272,7 +279,7 @@ func square_up() -> void:
 # --- T: the fine, and the table's fee (TownReplies says them) -------------------------------------------------------
 
 func replies(p: Node3D, strict := false) -> Array:
-	return [FINE, TABLE].filter(func(id: String) -> bool: return not reply_now(id, p, strict).is_empty())
+	return [GUN, FINE, TABLE].filter(func(id: String) -> bool: return not reply_now(id, p, strict).is_empty())
 
 
 func reply_now(id: String, p: Node3D, strict := false) -> Dictionary:
@@ -280,13 +287,22 @@ func reply_now(id: String, p: Node3D, strict := false) -> Dictionary:
 		return {}
 	if id == TABLE:
 		return _hp().replies.at_man(KEEPER, id, p, strict) if _to_collect() else {}
-	for pid: StringName in offences:
-		if refused.has(pid):
+	for pid: StringName in (shots if id == GUN else offences):
+		if refused.has(pid) or (id == FINE and shots.has(pid)) or not _open_to(pid):  # (the one fine, the graver)
 			continue
 		var o := _hp().replies.at_man(pid, id, p, strict)
 		if not o.is_empty():
 			return o
 	return {}
+
+
+## One of the strangers: not in the middle of it (T's the quick word then), but told to go and on his way.
+func _open_to(pid: StringName) -> bool:
+	return not TownStrangers.is_one(pid) or _hp().strangers.visit.get("phase", "") == "going"
+
+
+func _cents(id: String) -> int:
+	return int(_t().get("fee_c", 0)) if id == TABLE else int(_f().get("gun_c" if id == GUN else "fight_c", 0))
 
 
 ## The month's fee asked for, and not got from him yet (nor refused today).
@@ -295,7 +311,7 @@ func _to_collect() -> bool:
 
 
 func reply_text(id: String) -> String:
-	var c := int(_t().get("fee_c", 0)) if id == TABLE else int(_f().get("fight_c", 0))
+	var c := _cents(id)
 	return TownScript.fill(String((job.d.get("replies", {}) as Dictionary).get(id, "")), {"sum": TownMoney.words(c)})
 
 
@@ -304,7 +320,7 @@ func replied(id: String, m: HumanBody, p: Node3D) -> void:
 	var hp := _hp()
 	var pid := m.person_id
 	var is_table := id == TABLE
-	var c := int(_t().get("fee_c", 0)) if is_table else int(_f().get("fight_c", 0))
+	var c := _cents(id)
 	var ans := TownTrouble.answer_of(hp.trouble.mind_of(pid, {}), &"order", false, hp.rng.randf(), hp.trouble._wd().get("mind", {}))
 	var base := "reply.table." if is_table else "reply.fine."
 	var slots := {"sum": TownMoney.words(c)}
@@ -315,13 +331,13 @@ func replied(id: String, m: HumanBody, p: Node3D) -> void:
 		refused[pid] = vf.town_day()
 		hp._say(pid, base + "wont", &"", slots, true, p)
 	else:
-		_take(m, p, c, "table" if is_table else "fight")
+		_take(m, p, c, "table" if is_table else ("gun" if id == GUN else "fight"))
 		hp._say(pid, base + ("pays" if ans == "backs_off" else "sour"), &"", slots, true, p)
 		if not is_table:
 			hp.fighters.erase(String(pid))
 			answered(pid)
 		return
-	if not is_table:
+	if not is_table and not TownStrangers.is_one(pid):  # (them he takes as he would any that's leaned on somebody)
 		hp.fighters[String(pid)] = {"day": vf.town_day(), "rid": 0}  # (G takes him for it, as any man who's won a fight)
 	if not is_table and p is Player and (p as Player).wounds != null:
 		var t := String(job.d.keys.wont)
@@ -337,7 +353,7 @@ func _take(m: HumanBody, p: Node3D, c: int, kind: String) -> void:
 	takes.append(e)
 	if vf.news != null:
 		e.rid = int(vf.news.law(&"table_paid" if kind == "table" else &"fined", m, p, m.global_position).id)
-	if vf.regard != null and kind == "fight":
+	if vf.regard != null and kind != "table":
 		vf.regard.saw_harlan("fined", m.global_position, p, null, [], false, m)
 		vf.regard.done_to(pid, "fined_him")
 	var mine := _purse()
@@ -377,4 +393,5 @@ func from_dict(s: Dictionary) -> void:
 	takes = (s.get("takes", []) as Array).duplicate(true)
 	table = (s.get("table", {}) as Dictionary).duplicate()
 	offences.clear()
+	shots.clear()
 	refused.clear()

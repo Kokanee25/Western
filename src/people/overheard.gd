@@ -201,6 +201,7 @@ func fitting(now: float, table := false) -> Array:
 	var found: Array = []
 	var all := TownScript.exchanges()
 	var cards := {}
+	var ctxs := {}  # (one a man a look: it goes through all the town's news, and a man may open a dozen exchanges)
 	var hour := folk.hour()
 	for id: String in all:
 		var ex: Dictionary = all[id]
@@ -237,7 +238,9 @@ func fitting(now: float, table := false) -> Array:
 		if not ok or not _together(men, p.global_position):
 			continue
 		var opener := StringName(String(ex.lines[0].who))
-		if not TownBarks.holds(c, folk.bark_ctx(opener, men[opener])):
+		if not ctxs.has(opener):
+			ctxs[opener] = folk.bark_ctx(opener, men[opener])
+		if not TownBarks.holds(c, ctxs[opener]):
 			continue
 		found.append([0 if last < 0 else 1, last, -(TownBarks.specificity(c) + (ex.cast as Array).size()),
 				TownScript.seed_of(id, "%d:%d" % [day, folk.run_seed]) % 9973, id, men])

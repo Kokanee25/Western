@@ -664,6 +664,11 @@ func pushed(v: Vector3) -> void:
 	push_v = Vector3(v.x, 0.0, v.z)
 
 
+## Going somewhere on his own feet this step, whatever's shoved or carried him besides.
+func is_walking() -> bool:
+	return _meant.length() > 0.1
+
+
 ## Crawling among light loose pieces (rubble no heavier than `tuning.wade_max_kg`: a broken chair's,
 ## a plank): they don't collide with you, and each one at or in you is shoved out of your way
 ## (`wade_push`, plus your own crawl into it). A CharacterBody3D doesn't push rigid bodies, and the

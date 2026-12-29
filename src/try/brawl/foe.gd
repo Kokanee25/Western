@@ -15,6 +15,8 @@ extends RefCounted
 
 var man: HumanBody
 var brain: CivilianBrain
+## His, if he's one of the strangers (`brain` is null then): it leaves his body to the brawl while `fists`.
+var outlaw: OutlawBrain
 var player: Player
 var brawl: TryBrawl
 ## What his will is now (0..1) and what the fight's numbers made him (`mind`).
@@ -63,13 +65,17 @@ var laid_out := false
 var said := {}
 
 
-## May the brawl fight `m`? A townsman on his feet, awake, not a scene's (its cast is its own), never Joe
+## May the brawl fight `m`? A townsman on his feet, awake, not a scene's (its cast is its own), or one of the
+## strangers with no gun in his hand (#2286, TownStrangers); never Joe
 ## (#1937, "Joe is never a joke and never a prop") and not Kett here (No Justice's brawl is #2098's).
 static func may_fight(m: HumanBody) -> bool:
 	if m == null or not is_instance_valid(m) or not m.is_inside_tree() or not m.physiology.alive:
 		return false
 	if m.person_id in [&"joe", &"kett"] or m.carried or m.dragged_by != null:
 		return false
+	var o := m.get_node_or_null(^"Brain") as OutlawBrain
+	if o != null and TownStrangers.is_one(m.person_id):
+		return o.mood == OutlawBrain.Mood.CALM and (m.held_gun == null or m.gun_holstered) and not o.held and not o.fists
 	var b := m.get_node_or_null(^"Brain") as CivilianBrain
 	if b == null or b.held:
 		return false  # an outlaw, Joe, a man a scene holds: not the brawl's
@@ -83,6 +89,7 @@ func _init(m: HumanBody, p: Player, owner: TryBrawl) -> void:
 	player = p
 	brawl = owner
 	brain = m.get_node_or_null(^"Brain") as CivilianBrain
+	outlaw = m.get_node_or_null(^"Brain") as OutlawBrain
 	_rng.seed = hash(String(m.person_id)) ^ 0x2141
 	_take()
 
@@ -91,6 +98,8 @@ func _take() -> void:
 	if brain != null and not brain.held:
 		brain.held = true
 		_was_held = true
+	if outlaw != null:
+		outlaw.fists = true
 	_folk = player.get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk if player.is_inside_tree() else null
 	if _folk != null and _folk.state.get(man.person_id) == &"in":
 		_folk.state[man.person_id] = &"called"
@@ -110,7 +119,7 @@ func _take() -> void:
 
 ## His mind's inputs: the town's where it knows him (TownTrouble.mind_of), else his brain's dials.
 func _mind() -> Dictionary:
-	if _folk != null and _folk.happen != null and _folk.happen.trouble != null and _folk.people.has(man.person_id):
+	if _folk != null and _folk.happen != null and _folk.happen.trouble != null and (_folk.people.has(man.person_id) or outlaw != null):
 		return _folk.happen.trouble.mind_of(man.person_id, {})
 	var d: Dictionary = brain.dials if brain != null else {}
 	return {"nerve": float(d.get("nerve", 0.5)), "temper": float(d.get("temper", 1.0 - float(d.get("duty", 0.5)))),
@@ -122,6 +131,8 @@ func release() -> void:
 	if _was_held and brain != null and is_instance_valid(brain):
 		brain.held = false
 	_was_held = false
+	if outlaw != null and is_instance_valid(outlaw):
+		outlaw.fists = false
 	if _folk != null and is_instance_valid(_folk) and _folk_was == &"in" and _folk.state.get(man.person_id) == &"called":
 		_folk.state[man.person_id] = &"in"
 		_folk._due[man.person_id] = true
@@ -158,6 +169,10 @@ func step(delta: float) -> void:
 	quit_s = quit_s + delta if state in [&"backing", &"down"] else 0.0
 	if man == null or not is_instance_valid(man) or not man.physiology.alive:
 		state = &"done"
+		return
+	if outlaw != null and outlaw.mood != OutlawBrain.Mood.CALM and not man.limp:
+		state = &"done"  # (given up, run, or gone for his gun: it's no fist fight now)
+		holds_you = 0.0
 		return
 	if man.limp or man.rising:
 		state = &"down"
