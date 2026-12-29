@@ -266,7 +266,8 @@ fifth by then: on that share alone the dial did little); the night's own fill is
 star is out once its rank is in the share that is). **The day's shade** (#2301; `RealSky.day_fill`): with the sun up,
 `light.bounce_day` (a share of the sun's light, `bounce_tint`) is what the sunlit street throws into a porch, carried in
 the ambient's flat part (the engine never scales the sky's part by the ambient's energy: `ambient_energy` and
-`ambient_low_sun` do nothing while the sky gives all of it); `sky.ground_albedo` the sky's own ground. **The low sun's dust** (`RealSky.low_sun_dust`; the bible's
+`ambient_low_sun` do nothing while the sky gives all of it). Trap: `sky.ground_albedo` raised
+pales all the far land at a low sun (the dust takes the sky's colour under the horizon). **The low sun's dust** (`RealSky.low_sun_dust`; the bible's
 rules 6 and 9): with the sun from the horizon to 6 degrees up (none from 24) the scene's fog is
 `light.dust_low_sun` a metre thicker, a `light.dust_dawn` share of it before the day has raised it, and
 `light.dust_sun_scatter` of it glows toward the sun in the sun's colour (the fog's own sun scatter); the fog

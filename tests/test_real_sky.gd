@@ -308,7 +308,6 @@ func test_the_day_s_fill_carries_the_thrown_light() -> void:
 	check(flat.distance_to(thrown) < 0.002, "the thrown light arrives whole (%s)" % flat)
 	var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://config/looks/real_sky.json"))
 	check(float(cfg.light.get("bounce_day", 0.0)) > 0.0, "it is on in the game")
-	check(float((cfg.sky.ground_albedo as Array)[0]) > 0.2, "and the sky's own ground is dry dirt, not coal")
 
 
 func test_far_land_rises_to_the_ranges() -> void:
