@@ -7,6 +7,11 @@ const CONTACT := {"ssao_radius": 0.48, "ssao_intensity": 2.6,
 	"ssil_radius": 3.6, "ssil_intensity": 1.6}
 const FRONT := {"ssao_radius": 0.92, "ssao_intensity": 4.25, "ssao_power": 1.8,
 	"ssao_light_affect": 0.48, "ssil_radius": 2.8, "ssil_intensity": 0.95}
+# Spatial coverage for the fine leaves, rails and wires. No history is
+# needed when the study jumps from one camera to the next.
+const AA_DETAIL := {"scaling_3d_mode": Viewport.SCALING_3D_MODE_BILINEAR, "use_taa": false,
+	"msaa_3d": Viewport.MSAA_4X, "screen_space_aa": Viewport.SCREEN_SPACE_AA_SMAA}
+var detail := "--occidental-detail" in OS.get_cmdline_user_args()
 var horizon := "--occidental-horizon" in OS.get_cmdline_user_args()
 var _splits := {}
 var frontage := "--occidental-frontage" in OS.get_cmdline_user_args()
@@ -73,6 +78,8 @@ func apply(env: Environment, sun: DirectionalLight3D, weight: float) -> void:
 		env.ambient_light_energy *= 1.0 - 0.36 * weight
 		if horizon:
 			street_depth(env, sun, weight)
+			if detail:
+				daylight(env, sun, weight)
 		return
 	sun.light_angular_distance = lerpf(_rays.x, 0.85, weight)
 	sun.shadow_blur = lerpf(_rays.y, 1.4, weight)
@@ -129,6 +136,20 @@ func street_depth(env: Environment, sun: DirectionalLight3D, weight: float) -> v
 	sun.shadow_blur = lerpf(_rays.y, 1.32, weight)
 	env.fog_density += 0.00165 * weight
 	env.fog_light_color = env.fog_light_color.lerp(Color("e4ceaf"), weight * 0.44)
+
+
+## Leave more blue skylight in the shadow and less dust at eye level.
+## RealSky supplies new light and fog values each frame. Only the local
+## contribution to the fog changes, so storm fog stays in place.
+static func daylight(env: Environment, sun: DirectionalLight3D, weight: float) -> void:
+	env.fog_density = maxf(0.0, env.fog_density - 0.00112 * weight)
+	env.ambient_light_color = env.ambient_light_color.lerp(Color("b4d2fc"), 0.56 * weight)
+	env.ambient_light_energy *= 1.0 - 0.12 * weight
+	sun.light_energy *= 1.0 + 0.14 * weight
+	sun.light_color = sun.light_color.lerp(Color("ffe2b7"), 0.38 * weight)
+	env.ssao_radius = lerpf(env.ssao_radius, 0.46, weight)
+	env.ssao_intensity = lerpf(env.ssao_intensity, 3.85, weight)
+	env.ssil_radius = lerpf(env.ssil_radius, 2.65, weight)
 
 
 func restore(restore_environment := true) -> void:

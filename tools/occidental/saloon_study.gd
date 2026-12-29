@@ -90,6 +90,7 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 	var frontage := "--frontage" in OS.get_cmdline_user_args()
 	var threshold := "--threshold" in OS.get_cmdline_user_args()
 	var patina := "--patina" in OS.get_cmdline_user_args()
+	var detail := "--detail" in OS.get_cmdline_user_args()
 	var skyline := "--horizon" in OS.get_cmdline_user_args()
 	var relief := "--relief" in OS.get_cmdline_user_args()
 	var surface := "--surface" in OS.get_cmdline_user_args()
@@ -244,13 +245,18 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 								patch.mi.mesh = land._block_mesh(patch)
 							await vp.get_tree().process_frame
 							if skyline:
-								if not await _views(vp, cam, views, extension, out, false):
+								if not detail and not await _views(vp, cam, views, extension, out, false):
 									return 1
 								preload("res://src/art/occidental_crowns.gd").dress(vp.get_node("OccidentalGrove"), plants)
 								horizon.ring_instance.mesh = horizon.ring_mesh(scatter.terrain, true, true)
 								horizon.horizon_air()
 								light.street_depth(env, sun, 1.0)
 								await vp.get_tree().process_frame
+			if detail:
+				if not await _views(vp, cam, views, extension, out, false):
+					return 1
+				_detail(vp, env, sun)
+				await _warm_porch(vp, cam, views[3], 18)
 		if not await _views(vp, cam, views, extension, out, trial):
 			return 1
 		if threshold and not patina:
@@ -268,6 +274,16 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 				return 1
 	light.restore()
 	return 0
+
+
+static func _detail(vp: SubViewport, env: Environment, sun: DirectionalLight3D) -> void:
+	const Light := preload("res://src/art/occidental_light.gd")
+	preload("res://src/art/occidental_surface.gd").detail(vp.get_node("Building_saloon"),
+			vp.get_node("OccidentalGrove"))
+	Light.daylight(env, sun, 1.0)
+	for key in Light.AA_DETAIL:
+		vp.set(key, Light.AA_DETAIL[key])
+	vp.anisotropic_filtering_level = Viewport.ANISOTROPY_16X
 
 
 ## Give the porch and interior reflection probes time to finish their

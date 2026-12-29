@@ -7,6 +7,7 @@ uniform float study_time = -1.0;
 uniform bool grass = false;
 uniform bool summer = false;
 uniform bool branch_light = false;
+uniform bool leaf_detail = false;
 uniform bool canopy = false;
 varying vec3 pigment;
 
@@ -33,6 +34,20 @@ void vertex() {
 		float top = smoothstep(5.5, 10.0, VERTEX.y);
 		pigment *= mix(vec3(0.32, 0.44, 0.48), vec3(0.96, 1.05, 1.04), max(edge, top));
 	}
+	if (leaf_detail) {
+		// Keep neighbouring leaves in the same pocket of light. Use the
+		// undeformed position so colour stays with the branch in wind.
+		float pocket = 0.5 + 0.5 * sin(p.x * 1.65 + p.y * 2.1) * cos(p.z * 2.65 - p.y);
+		float tip = smoothstep(0.32, 0.86, UV.x);
+		if (grass) {
+			pigment *= mix(vec3(0.48, 0.55, 0.58), vec3(0.92, 0.86, 0.69), tip);
+		} else if (branch_light) {
+			float outer = smoothstep(2.1, 5.3, length(VERTEX.xz) + 0.43 * (VERTEX.y - 5.0));
+			float sky = clamp(outer * 0.64 + 0.5 * pocket, 0.0, 1.0);
+			pigment *= mix(vec3(0.42, 0.61, 0.76), vec3(1.12, 1.04, 0.72), sky);
+			pigment *= 0.78 + 0.32 * tip;
+		}
+	}
 }
 
 void fragment() {
@@ -42,5 +57,5 @@ void fragment() {
 	ALBEDO = pigment;
 	ROUGHNESS = 0.88;
 	SPECULAR = 0.12;
-	BACKLIGHT = pigment * (grass ? 0.24 : (branch_light ? 0.38 : 0.55));
+	BACKLIGHT = pigment * (grass ? 0.24 : (branch_light ? (leaf_detail ? 0.61 : 0.38) : 0.55));
 }

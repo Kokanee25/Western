@@ -536,3 +536,27 @@ func test_horizon_shadows_restore_the_day_cycle_splits() -> void:
 	for key in saved:
 		check_eq(sun.get(key), saved[key], "restored " + key)
 	sun.free()
+
+
+func test_detail_preserves_weather_and_restores_ambient_occlusion() -> void:
+	var env := Environment.new()
+	var sun := DirectionalLight3D.new()
+	var rig := preload("res://src/art/occidental_light.gd").new()
+	rig.frontage = true
+	rig.canopy = true
+	rig.surface = true
+	rig.horizon = true
+	rig.detail = true
+	var radius := env.ssao_radius
+	var bounce := env.ssil_radius
+	env.fog_density = 0.006
+	sun.light_energy = 1.0
+	rig.apply(env, sun, 1.0)
+	check_near(env.fog_density, 0.00721, 0.00001, "retain weather under the lighter dust")
+	check_near(sun.light_energy, 1.12 * 1.29 * 1.14, 0.0001, "daylight reaches the street")
+	check_near(env.ssao_radius, 0.46, 0.0001, "occlusion follows nearby surfaces")
+	check_near(env.ssil_radius, 2.65, 0.0001, "keep bounce local")
+	rig.apply(env, sun, 0.0)
+	check_eq(env.ssao_radius, radius, "restore ambient occlusion")
+	check_eq(env.ssil_radius, bounce, "restore bounce distance")
+	sun.free()

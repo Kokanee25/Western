@@ -221,3 +221,27 @@ func test_the_streets_low_sun_exposure_stays_in_the_street() -> void:
 	we.free()
 	clock.free()
 
+
+
+func test_detail_filters_reset_on_switch_and_restore_the_viewport() -> void:
+	var vp := SubViewport.new()
+	vp.name = "GameViewport"
+	vp.msaa_3d = Viewport.MSAA_2X
+	holder.add_child(vp)
+	var original := RealLook.aa
+	real.set_aa("smaa")
+	Settings.set_real_look(true)
+	await process_frames(2)
+	check_eq(vp.msaa_3d, Viewport.MSAA_4X, "four coverage samples")
+	check_eq(vp.screen_space_aa, Viewport.SCREEN_SPACE_AA_SMAA, "filter thin wires")
+	check(vp.scaling_3d_mode == Viewport.SCALING_3D_MODE_BILINEAR and not vp.use_taa,
+			"no temporal history for the detail pass")
+	real.set_aa("fsr2")
+	check_eq(vp.msaa_3d, Viewport.MSAA_DISABLED, "FSR2 takes over from MSAA")
+	check_eq(vp.screen_space_aa, Viewport.SCREEN_SPACE_AA_DISABLED, "no second filter on FSR2")
+	real.set_aa("smaa")
+	Settings.set_real_look(false)
+	await process_frames(2)
+	check_eq(vp.msaa_3d, Viewport.MSAA_2X, "previous coverage restored")
+	check_eq(vp.screen_space_aa, Viewport.SCREEN_SPACE_AA_DISABLED, "previous filter restored")
+	RealLook.aa = original

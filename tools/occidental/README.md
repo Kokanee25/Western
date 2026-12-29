@@ -27,6 +27,7 @@ python3 tools/occidental/lab.py play canopy
 python3 tools/occidental/lab.py play surface
 python3 tools/occidental/lab.py play relief
 python3 tools/occidental/lab.py play horizon
+python3 tools/occidental/lab.py play detail
 python3 tools/occidental/lab.py play bounce
 python3 tools/occidental/lab.py play daylight
 python3 tools/occidental/lab.py play both
@@ -207,6 +208,18 @@ Run `python3 tools/occidental/lab.py play horizon` to add `--occidental-horizon`
 * Look at the shadow under the rail and then walk under the balcony. High-quality filtering and four overlapping shadow cascades cover 82 metres at full strength. The sun angle is unchanged. Street dust adds to the weather in daylight. Going inside, walking away or reaching night restores the original shadow settings.
 
 Run `python3 tools/occidental/lab.py ground horizon` to compare seven cameras with `relief`. Run `python3 tools/occidental/lab.py compare horizon` for the valley lighting route. Profile startup, shadow cost and movement across the split boundaries on target hardware. The fixed cameras hold wind at half a second and cannot measure motion or frame rate.
+
+## Siding, leaves and daylight
+
+Run `python3 tools/occidental/lab.py play detail` to walk the `horizon` block with the new materials and light.
+
+* Look past the trough at the hotel. The painted wall boards overlap by a few extra millimetres. Wear on the edges exposes wood along the grain, fading as the chips get smaller than a pixel. The steps and walking surfaces keep their gaps.
+* Follow the cottonwood limbs into the light. The bark uses the roughness map from the same Wood086 scan as its colour and normal. Clumps of leaves share a tint. Thin tips let through more light. The grass has cooler, darker roots.
+* Compare the shaded windows with the sunlit posts. The pass reduces dust close to the camera and shortens the reach of bounced light. The valley still controls the sun direction and weather.
+
+The lab starts this mode with `--aa=smaa` for 4× MSAA and a second pass over high-contrast edges. It runs for the whole viewport. Press **0** once to return to FSR2 while keeping the new materials and light, then restart the lab to return to SMAA. The ordinary game launch still uses FSR2. Compare frame times, moving leaves and wire edges on a GPU before choosing a default.
+
+Run `python3 tools/occidental/lab.py ground detail` for seven fixed views against `horizon`. The control retains the study's 2× MSAA. The trial uses the same spatial filters as play and 16× anisotropic filtering. For the valley route use `python3 tools/occidental/lab.py compare detail`.
 
 ## Compare in the valley
 

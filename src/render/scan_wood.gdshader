@@ -81,6 +81,7 @@ uniform vec2 wear_band = vec2(0.85, 1.15);
 uniform float variety : hint_range(0.0, 1.0) = 1.0;
 uniform bool patina = false;
 uniform bool wane = false;
+uniform bool lap_wear = false;
 uniform float street_wear = 0.0;
 uniform float trough_base = -1000.0;
 uniform float warp_gain = 1.0;
@@ -1073,6 +1074,18 @@ void fragment() {
 		col *= 1.0 - seam * 0.48;
 		nrm.y += v_side * v_across * (0.14 * face_wear + seam * 0.27);
 		rough = mix(rough, mix(0.62, 0.96, bleach), wear_k * 0.64);
+		if (lap_wear && face < 0.5) {
+			// Scuffed high spots expose dry wood. Fade the narrow chips
+			// and the highlight on the lip once a pixel spans the joint.
+			float resolved = 1.0 - smoothstep(0.003, 0.015, pixel_m);
+			float lip = 1.0 - smoothstep(0.002, 0.021, edge_m);
+			float chips = smoothstep(0.51, 0.75, fibre + 0.26 * grain + 0.12 * drain);
+			float bare = resolved * lip * chips * wear_k;
+			col = mix(col, vec3(0.23, 0.14, 0.076) * (0.72 + fibre), bare * 0.77);
+			rough = mix(rough, 0.94, bare);
+			nrm.xy *= mix(0.45, 1.0, resolved);
+			col *= 1.0 - 0.18 * lip * wear_k;
+		}
 		if (trough_base > -999.0) {
 			float rise = v_world.y - trough_base;
 			float soak = 1.0 - smoothstep(0.18, 0.49, rise + 0.23 * (drain - 0.5));

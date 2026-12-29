@@ -69,3 +69,27 @@ static func relief(saloon: Node3D, street: ValleyStreetDressing, grove: Node3D) 
 			var grain := float(posmod(hash(m.member_id), 100000)) / 100000.0
 			m.drawn_node().mesh = WOOD._step(s, grain, ValleyTerrain.main().height(p.x, p.z), true, true, true)
 	preload("res://src/art/occidental_meadow.gd").plant(grove)
+
+
+## The chipped edges previously opened sight lines through the hotel.
+## Let the long edges lap behind one another, then shade the joint on
+## the face. Keep the gaps between actual floorboards and stair treads.
+static func detail(saloon: Node3D, grove: Node3D) -> void:
+	for house in [saloon, saloon.get_parent().get_node_or_null("Building_hotel")]:
+		if not house:
+			continue
+		var finish: Dictionary = house.finish("exterior")
+		if String(finish.get("entry", "")).begins_with("painted_"):
+			var paint: ShaderMaterial = house._lib_material(finish, house.global_position.y)
+			paint.set_shader_parameter(&"joint_close", 0.006)
+			paint.set_shader_parameter(&"lap_wear", true)
+	for mi: MeshInstance3D in grove.find_children("*", "MeshInstance3D", true, false):
+		var wind := mi.material_override as ShaderMaterial
+		if wind and wind.shader == preload("res://src/art/occidental_wind.gdshader"):
+			wind.set_shader_parameter(&"leaf_detail", true)
+		if mi.name == &"Bark" and mi.material_override is StandardMaterial3D:
+			var bark := mi.material_override as StandardMaterial3D
+			bark.roughness_texture = preload("res://assets/textures/scans/Wood086/rough.jpg")
+			bark.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+			bark.uv1_scale = Vector3(1.62, 0.84, 1.62)
+			bark.normal_scale = 1.48

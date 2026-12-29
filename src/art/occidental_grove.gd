@@ -60,6 +60,8 @@ func plant(parent: Node, saloon: Node3D, street = null) -> Node3D:
 			preload("res://src/art/occidental_surface.gd").relief(saloon, street, group)
 			if skyline:
 				preload("res://src/art/occidental_crowns.gd").dress(group, self, shapes)
+				if "--occidental-detail" in args:
+					preload("res://src/art/occidental_surface.gd").detail(saloon, group)
 	return group
 
 

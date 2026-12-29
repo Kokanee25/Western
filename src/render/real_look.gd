@@ -112,7 +112,7 @@ func _ready() -> void:
 	add_to_group(&"real_look")
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--aa="):
-			aa = "taa" if a.substr(5) == "taa" else "fsr2"
+			aa = a.substr(5) if a.substr(5) in ["taa", "smaa"] else "fsr2"
 		elif a.begins_with("--soft-shadows="):
 			soft_shadows = clampi(int(a.substr(15)), 0, 5)
 	process_priority = 100  # after DayCycle and the light looks have set this frame's light
@@ -141,11 +141,17 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Sets the real look's anti-aliasing now (and for later switches of the look).
 func set_aa(mode: String) -> void:
+	var reset_spatial := aa == "smaa" and mode != "smaa"
 	aa = mode
 	var vp := viewport()
 	if vp == null or not _applied:
 		return
 	var vals: Dictionary = AA_TAA if aa == "taa" else {"scaling_3d_mode": VIEW_REAL["scaling_3d_mode"], "use_taa": VIEW_REAL["use_taa"]}
+	if reset_spatial:
+		vp.msaa_3d = VIEW_REAL.msaa_3d
+		vp.screen_space_aa = VIEW_REAL.screen_space_aa
+	if aa == "smaa":
+		vals = preload("res://src/art/occidental_light.gd").AA_DETAIL
 	for k: String in vals:
 		vp.set(k, vals[k])
 
@@ -339,6 +345,7 @@ const VIEW_REAL := {
 	"anisotropic_filtering_level": Viewport.ANISOTROPY_16X, "use_debanding": true,
 	"scaling_3d_mode": Viewport.SCALING_3D_MODE_FSR2, "scaling_3d_scale": 1.0, "fsr_sharpness": 0.2,
 }
+## The detail lab adds --aa=smaa (4x MSAA and SMAA). Key 0 returns to FSR2.
 ## The anti-aliasing under the real look: "fsr2" (the default, VIEW_REAL's) or "taa" (Godot's TAA, no
 ## upscaler). Sean's test (#721, 2026-11-09): under lavapipe FSR2 at native scale anti-aliased almost
 ## nothing (a 1 m old board's pixel noise 11.8, TAA 3.1); on his PC, key 0 (`debug_aa`) switches it
@@ -360,9 +367,8 @@ func _view(on: bool) -> void:
 			if not _view_before.has(k):
 				_view_before[k] = vp.get(k)
 			vp.set(k, VIEW_REAL[k])
-		if aa == "taa":
-			for k: String in AA_TAA:
-				vp.set(k, AA_TAA[k])
+		if aa != "fsr2":
+			set_aa(aa)
 	else:
 		for k: String in _view_before:
 			vp.set(k, _view_before[k])
