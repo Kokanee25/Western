@@ -326,12 +326,13 @@ its open share (`open_share`: `open_cells` squared rays from 0.3 m outside to pa
 light, and a board pulled off gives it back. Each is looked at again in turn (a round every `open_recheck` seconds: what no event tells),
 a moment after a member of its building breaks, and 20 times a second while a door by it swings (`Doors.moving()`); its light eases over
 `open_ease`. A sun patch is cast from outside through the wall (`ray_past_glass`), so boards stop it too.
-A daylight window's cone is a cosine about its axis (`day_window_spread` 78, its edge 1: Lambert's law, so no cone's edge
+A daylight window's cone is a cosine about its axis (`day_window_spread` 85, its edge 1: Lambert's law, so no cone's edge
 on the next wall), the same light whatever its cone (`DAY_LOBE` over `lobe()`). **A window can't light its own wall**
-(#2163): its spot stands a hand in front of the wall, so its cone is narrowed as it tilts until it points no more
-than `day_window_back` (4) degrees back past straight down (`day_spread`; its energy on its axis as it was, so a
-steeply tilted window gives its room less: the church's pews and floor about 30% darker), where it used to
-fall on the lower sash and the boards from centimetres off in the cone's shape; and a part-shut opening's spot
+(#2163): its spot stands a hand in front of the wall, so its cone points no more than `day_window_back` (4) degrees
+back past straight down (`day_spread`), where it used to fall on the lower sash and the boards from centimetres
+off in the cone's shape. **Its cone and its aim are two things** (`day_axis`): the cone itself leans no more than
+`day_window_axis_max` (9, which with 85 and 4 needs no narrowing), and the aim (`o.tilt`, at the floor
+`day_window_aim` of the way across) is only where its floor bounce lands. A part-shut opening's spot
 stands where it is open (`open_part`, the box of the cells `open_share`'s rays got through: a shut door's light
 is its transom's, not a lamp at the middle of its leaf). Its far wall (its reach, its bounce's
 place) is the farthest of six level rays across it (`_far_wall`): what stands in the window isn't the room's wall. A zone's least fill by day is the day
@@ -370,17 +371,19 @@ The same light still counts in the house's zone, so the house's fill is as it wa
 distance from its faces (measured in 4.7.2 with two coloured probes: no mean of the two, whichever was made
 first), so a room's probe needs no hole in the house's. Each is one of the reflection atlas's 64 probes: name the
 rooms that need one. `room_fills` off is the house's one fill (the lab's before).
-**The cone's edge** (not fixed, #2163; the church's critic: a side window's light starts on the end wall with a
-curved edge, 1.5 m from the corner). It is the day cone's rim: tilted down past 16 degrees the cone is squeezed
-to 90 + `day_window_back` - tilt (63 at the church's 31) so that nothing points back at the window's own wall, and
-the engine's profile, 1 - rim^e, meets nothing with a slope for every e (0.7 and 0.5 were refused by eye in the
-church: the flux is kept, so the room brightens). One spot cannot do it. What could: Lambert's own lobe (the axis
-level, the cone 90: its rim lies in the window's wall, where nothing is lit) with the sky's downward lean got
-another way, since level it lights a ceiling as much as a floor and every daylight room would be judged again;
-a second, narrow spot aimed at the floor to carry that lean (a spot more a window, and its shadows); or a
-projector's soft falloff, which Godot draws only on lights that cast shadows (the windows near the eye). The
-spot can't stand in or behind the wall instead: with shadows on, the sash bars throw a fan of hard shadows from
-a point, and the reveals a few centimetres off burn out (the falloff is the inverse square).
+**The cone's edge** (#2163; the church's critic: a side window's light started on the end wall with a curved
+edge, 1.5 m from the corner). It was the day cone's rim: the cone leaned with its aim, and past 16 degrees it was
+squeezed to 90 + `day_window_back` - tilt (63 at the church's 31) so that nothing pointed back at the window's
+own wall; the engine's profile, 1 - rim^e, meets nothing with a slope for every e (0.7 and 0.5 were refused by
+eye in the church). Now the cone is near Lambert's own lobe: it leans 9 degrees at most and is 85 wide, so its
+rim lies within 4 degrees of the window's own wall, where the cosine has all but gone out, and the sky's
+downward lean is carried by the floor bounce alone, which still lands where the window is aimed. Tried in the
+church on the rig (`tools/lighting_bakeoff/variants/cone_before.json` is the before): capping the aim itself at
+16, or level at 78, left small arcs in the corners; 89 is cleanest but a shadowed spot can't draw it (its shadow
+map is a perspective of twice the cone and breaks up on the pews), and unshadowed windows light through
+partitions. The spot can't stand in or behind the wall instead: with shadows on, the sash bars throw a fan of
+hard shadows from a point, and the reveals a few centimetres off burn out (the falloff is the inverse square).
+What it costs: a window lights the ceiling and the far wall more and the floor at its foot less than it did.
 **Through the twilight** (#2163): a window's light and its share of the fill are the greater of the day's
 (`daylight` x `sky_level`) and `dusk_level` (`day_window_dusk` till the sun is a degree under, down with the sky
 to nothing at 12 under), cooling to `dusk_window_colour` as the sun goes under (`dusk_cool`); the fill's night
