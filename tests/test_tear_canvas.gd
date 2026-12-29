@@ -174,6 +174,7 @@ func test_broken_beam_and_invalid_saved_spans_cannot_recreate_canvas() -> void:
 		"depths": PackedFloat32Array([0.4, 0.4, 0.5]), "angle": 0.1}
 	panel.load_dict(damage)
 	check_eq(panel.cuts.size(), 1, "invalid and overlapping cuts skipped")
+	check_eq(panel.rack.failed, 0, "older save without mounting data keeps both arms")
 	var other: Canvas = house.get_member("test_awning/street/beam/0").get_node("Sunshade/CanvasContact")
 	other.frame.get_parent().broken = true
 	other.load_dict(damage)
@@ -239,3 +240,83 @@ func test_valley_save_with_and_without_canvas_mode() -> void:
 	valley.queue_free()
 	ValleyRegion.off()
 	await physics_frames(4)
+
+
+func test_corner_pulls_one_mount_and_retracts_the_leading_edge() -> void:
+	var player := load("res://scenes/player.tscn").instantiate() as Player
+	player.input_enabled = false
+	player.position = Vector3(0.76, 5.65, 0.91)
+	house.add_child(player)
+	await physics_frames(100)
+	var rack = panel.rack
+	print("Rack ", rack.failed, " motion ", rack.swing, " cuts ", panel.cuts)
+	check_eq(rack.failed, 2, "right fastening pulled out")
+	var left: Node3D = panel.frame.get_node("LeftArm")
+	var right: Node3D = panel.frame.get_node("RightArm")
+	check_near(left.position.y, -0.569, 0.001, "left still attached")
+	check(right.position.y < left.position.y - 0.6, "free corner fell")
+	check_near(left.position.distance_to(right.position), 2.78, 0.001, "roller length")
+	check(right.rotation.x < -1.0 and is_zero_approx(left.rotation.x), "only one arm hangs")
+	check_eq(panel.frame.find_children("Fringe*", "MeshInstance3D", false, false).size(), 2, "two fringes")
+	var plate := left.get_child(0) as MeshInstance3D
+	check(plate.get_aabb().end.y + left.position.y < 0.0, "plate below balcony")
+	check(plate.get_aabb().position.y + left.position.y < -0.70, "plate spans the arm hinge")
+	var first := panel.frame.get_node("Fringe") as MeshInstance3D
+	var vertices := first.mesh.surface_get_arrays(0)
+	check(vertices[Mesh.ARRAY_VERTEX].size() >= 18 * 30, "individual warp threads")
+	var fibre := vertices[Mesh.ARRAY_TEX_UV2] as PackedVector2Array
+	check(fibre[0].x == 0.0 and fibre[8].x == 1.0, "anchored roots and free tips")
+	var shift: Vector3 = panel.cloth.get_shader_parameter(&"roller_shift")
+	check(shift.y < -0.3, "fabric travels with the iron")
+	var sample := Vector3(-0.45, -0.33, 0.68)
+	var bent: Vector3 = sample + rack.displacement(sample.x, sample.z / Canvas.DEPTH)
+	check(rack.sheet_point(bent, Canvas.DEPTH).distance_to(sample) < 0.001, "surface follows the tilted roller")
+	var state := panel.save_dict()
+	house.queue_free()
+	await physics_frames(2)
+	await _build_bays()
+	panel.load_dict(state)
+	check_eq(panel.rack.failed, 2, "failure saved")
+	check_eq(panel.save_dict(), state, "unchanged on reload")
+	check_eq(panel.frame.find_children("Fringe*", "MeshInstance3D", false, false).size(), 2, "fringe restored")
+	var back := panel.frame.get_node("Fringe") as MeshInstance3D
+	check(back.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV] == vertices[Mesh.ARRAY_TEX_UV],
+			"the same threads return after loading")
+	check(not back.is_physics_processing(), "no per-frame geometry rebuild after loading")
+	# The intact sliver beyond the hole no longer reaches its old position.
+	player = load("res://scenes/player.tscn").instantiate() as Player
+	player.input_enabled = false
+	player.position = Vector3(1.35, 5.65, 1.08)
+	house.add_child(player)
+	await physics_frames(70)
+	check_eq(panel.cuts.size(), 1, "no phantom hit past the pulled-in corner")
+
+
+func test_centre_load_and_two_successive_mount_failures() -> void:
+	var rack = panel.rack
+	rack.strike(Vector2(0.5, 0.55), 540.0)
+	check_eq(rack.failed, 0, "centre load shared")
+	rack.strike(Vector2(0.04, 0.1), 700.0)
+	check_eq(rack.failed, 0, "little leverage near wall")
+	rack.strike(Vector2(0.12, 0.8), 520.0)
+	await physics_frames(80)
+	check_eq(rack.failed, 1, "left mount can fail first")
+	check(rack.displacement(-1.39, 1.0).y < -0.6 and rack.displacement(1.39, 1.0).length() < 0.001,
+			"right end is the pivot")
+	rack.strike(Vector2(0.86, 0.72), 540.0)
+	await physics_frames(90)
+	check_eq(rack.failed, 3, "both released")
+	check_near(rack.displacement(1.39, 1.0).y, -0.65, 0.001, "roller supported by the fabric")
+
+
+func test_torn_weave_is_repeatable_and_depends_on_where_it_was_hit() -> void:
+	var cut := Vector2i(21, 57)
+	var unique := {}
+	for i in range(cut.x, cut.y + 1):
+		var depth := Canvas.rip_depth(i, cut, 0.42)
+		check_eq(depth, Canvas.rip_depth(i, cut, 0.42), "repeatable")
+		check(depth > 0.1 and depth < 0.9, "seams intact")
+		unique[roundi(depth * 500)] = true
+	check(unique.size() > 18, "continuous torn edge instead of whole rows")
+	check(Canvas.rip_depth(32, cut, 0.42) != Canvas.rip_depth(32, Vector2i(16, 52), 0.42),
+			"sideways impact changes pattern")

@@ -10,9 +10,11 @@ const DEPTH := 1.21
 const DROP := 0.54
 const COLUMNS := 96
 const ROWS := 9
+const SEAM := 4
 const TRAVEL := 0.32
 const PLAYER_KG := 80.0
 
+var rack := preload("res://src/art/awning_rack.gd").new()
 var frame: Node3D
 var cover: MeshInstance3D
 var cloth: ShaderMaterial
@@ -37,8 +39,9 @@ func fit(sheet: MeshInstance3D) -> void:
 	# independent strain, cut indices and a sensor in unscaled metres.
 	cloth = cover.material_override.duplicate()
 	cloth.set_shader_parameter(&"wind", true)
+	rack.bind(cloth)
 	cover.material_override = cloth
-	cover.extra_cull_margin = 0.65
+	cover.extra_cull_margin = 1.4
 	collision_layer = 0
 	collision_mask = Layers.RAGDOLL | Layers.WORLD
 	monitorable = false
@@ -59,7 +62,7 @@ func fit(sheet: MeshInstance3D) -> void:
 func save_dict() -> Dictionary:
 	if cuts.is_empty() or frame.get_parent().broken:
 		return {}
-	return {"cuts": cuts.duplicate(), "depths": _depths.duplicate(), "angle": _set_angle}
+	return {"cuts": cuts.duplicate(), "depths": _depths.duplicate(), "angle": _set_angle, "mounts": rack.failed}
 
 
 func load_dict(state: Dictionary) -> void:
@@ -80,6 +83,8 @@ func load_dict(state: Dictionary) -> void:
 		if cuts.any(func(old: Vector2i) -> bool: return old.x < cut.y and old.y > cut.x):
 			continue
 		_detach(cut, depths[i], true)
+	if not cuts.is_empty() and state.get("mounts") is int and state.mounts in [1, 2, 3]:
+		rack.restore(state.mounts)
 	var angle = state.get("angle")
 	if not cuts.is_empty() and angle is float and is_finite(angle):
 		_set_angle = clampf(angle, 0.0, 0.32)
@@ -92,6 +97,7 @@ func _physics_process(delta: float) -> void:
 		monitoring = false
 		set_physics_process(false)
 		return
+	rack.step(delta)
 	if not is_instance_valid(_load) and stretch > 0.0:
 		stretch = move_toward(stretch, 0.0, delta * 2.45)
 		cloth.set_shader_parameter(&"strain", stretch)
@@ -109,7 +115,7 @@ func _physics_process(delta: float) -> void:
 				velocity = body.velocity
 				# A player can climb back above the sheet while the capsule
 				# is still inside the broad sensor. Re-arm once both feet clear.
-				if _passed.has(actor) and _gap(frame.to_local(foot)) > 0.20:
+				if _passed.has(actor) and _gap(rack.sheet_point(frame.to_local(foot), DEPTH)) > 0.20:
 					_passed.erase(actor)
 			elif body is RigidBody3D and body.collision_layer & Layers.RAGDOLL:
 				if not body.has_meta(&"human_body"):
@@ -126,8 +132,8 @@ func _physics_process(delta: float) -> void:
 			if _passed.has(actor) or velocity.y >= -0.15:
 				continue
 			# Sweep the leading point so a fast body cannot skip the fabric.
-			var p := frame.to_local(foot)
-			var prev := frame.to_local(foot - velocity * delta)
+			var p := rack.sheet_point(frame.to_local(foot), DEPTH)
+			var prev := rack.sheet_point(frame.to_local(foot - velocity * delta), DEPTH)
 			var a := _gap(prev)
 			var b := _gap(p)
 			if a < -0.055 or b > 0.0 or b >= a:
@@ -137,8 +143,8 @@ func _physics_process(delta: float) -> void:
 				continue
 			if actor is HumanBody:
 				# A hand can touch first. Bias the load towards the torso.
-				var pelvis := frame.to_local((actor as HumanBody).parts.pelvis.global_position)
-				at.x = move_toward(at.x, pelvis.x, 0.26)
+				var pelvis := rack.sheet_point(frame.to_local((actor as HumanBody).parts.pelvis.global_position), DEPTH)
+				at.x = clampf(move_toward(at.x, pelvis.x, 0.26), -WIDTH * 0.499, WIDTH * 0.499)
 			_passed[actor] = true
 			if open_at(at.x):
 				continue
@@ -224,6 +230,8 @@ func _pull(delta: float) -> void:
 	if stretch >= TRAVEL - 0.00001:
 		var at := Vector3((_hit.x - 0.5) * WIDTH, -DROP * _hit.y, DEPTH * _hit.y)
 		at.y -= _gap(at)
+		at += rack.displacement(at.x, _hit.y)
+		rack.strike(_hit, absorbed)
 		_split()
 		_set_angle = minf(0.32, _set_angle + 0.022 * maxf(0.0, _entry_speed - 2.4))
 		_angular_speed += minf(_entry_speed * 0.28, 3.0)
@@ -259,9 +267,7 @@ func _detach(cut: Vector2i, depth: float, settled: bool) -> void:
 		if centre.y >= 1.0 or x < cut.x or x >= cut.y:
 			kept.append_array(indices.slice(i, i + 3))
 		else:
-			var rip := sin(0.57 * x) + 0.65 * sin(3.7 * x)
-			var seam := clampi(roundi(depth * ROWS + rip), 2, ROWS - 2)
-			torn[int(centre.y * ROWS >= seam)].append_array(indices.slice(i, i + 3))
+			torn[int(centre.y * ROWS >= SEAM)].append_array(indices.slice(i, i + 3))
 	arrays[Mesh.ARRAY_INDEX] = kept
 	# The exposed bias curls down between the two stitched seams.
 	# Leave its UVs in place so the stripes follow the ragged edge.
@@ -281,15 +287,27 @@ func _detach(cut: Vector2i, depth: float, settled: bool) -> void:
 	cover.mesh = remaining
 	arrays[Mesh.ARRAY_VERTEX] = original
 	for side in 2:
-		_flap(arrays, torn[side], side, settled)
+		_flap(arrays, torn[side], side, settled, cut, depth)
 
 
-func _flap(arrays: Array, indices: PackedInt32Array, side: int, settled: bool) -> void:
+## Redistribute the rows on either side of a continuous cross-cut. Both
+## halves use the identical boundary and weave coordinates at release.
+static func rip_depth(column: int, cut: Vector2i, depth: float) -> float:
+	var f := float(column - cut.x) / (cut.y - cut.x)
+	var phase := cut.x * 0.73 + cut.y * 0.41 + depth * 8.3
+	var run := 0.095 * sin(f * 5.8 + phase) + 0.049 * sin(0.69 * column + phase)
+	var tooth := 0.019 * sin(2.67 * column + 3.0 * phase)
+	return clampf(depth, 0.3, 0.7) + run + tooth
+
+
+func _flap(arrays: Array, indices: PackedInt32Array, side: int, settled: bool,
+		cut: Vector2i, depth: float) -> void:
 	var points := PackedVector3Array()
 	var tex := PackedVector2Array()
 	var triangles := PackedInt32Array()
 	var pins: Array[int] = []
 	var remap := {}
+	var fringe: Array[int] = []
 	for id in indices:
 		var coord: Vector2 = arrays[Mesh.ARRAY_TEX_UV][id]
 		# SurfaceTool may split a position for normals. Weld by grid cell.
@@ -297,9 +315,18 @@ func _flap(arrays: Array, indices: PackedInt32Array, side: int, settled: bool) -
 		if not remap.has(cell):
 			if cell.y == side * ROWS:
 				pins.append(points.size())
+			if cell.y == SEAM:
+				fringe.append(points.size())
+			var seam := rip_depth(cell.x, cut, depth)
+			if side == 0:
+				coord.y = seam * cell.y / SEAM
+			else:
+				coord.y = lerpf(seam, 1.0, float(cell.y - SEAM) / (ROWS - SEAM))
 			remap[cell] = points.size()
 			# Start in the stretched position seen on the last intact frame.
 			var p: Vector3 = arrays[Mesh.ARRAY_VERTEX][id]
+			p.y = -sag(coord.x, coord.y)
+			p.z = coord.y * DEPTH
 			var offset := (coord - _hit) * Vector2(4.5, 1.8)
 			p.y -= stretch * exp(-offset.length_squared()) * smoothstep(0.0, 0.43, sin(PI * coord.y))
 			points.append(p)
@@ -308,6 +335,8 @@ func _flap(arrays: Array, indices: PackedInt32Array, side: int, settled: bool) -
 	if pins.is_empty():
 		return
 	var fabric := cloth.duplicate() as ShaderMaterial
+	rack.bind(fabric)
+	fabric.set_shader_parameter(&"roller_end", float(side))
 	fabric.set_shader_parameter(&"loose", true)
 	fabric.set_shader_parameter(&"strain", 0.0)
 	# Use the frame's coordinates as the solver's space. Both fixed
@@ -322,21 +351,26 @@ func _flap(arrays: Array, indices: PackedInt32Array, side: int, settled: bool) -
 		flap.rest_speed = 0.04
 		flap.core.add_velocity(Vector3.DOWN * minf(4.0, _entry_speed * 0.8))
 		flap.mesh_instance.visibility_range_end = cover.visibility_range_end
-		flap.mesh_instance.extra_cull_margin = 0.2
+		flap.mesh_instance.extra_cull_margin = 1.4
 	else:
 		# After sleep, or without the native solver, hang the flaps from
 		# their seams with wind and no second impact.
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for id in triangles:
+		for id in points.size():
 			var length: float = absf(tex[id].y - side) * sqrt(DEPTH * DEPTH + DROP * DROP)
+			var fold := length * (0.07 * sin(47.0 * tex[id].x) + 0.042 * sin(89.0 * tex[id].x))
+			points[id] = Vector3(points[id].x, -side * DROP - length, side * DEPTH + fold)
+		for id in triangles:
 			st.set_uv(tex[id])
-			st.add_vertex(Vector3(points[id].x, -side * DROP - length, side * DEPTH))
+			st.add_vertex(points[id])
 		st.generate_normals()
 		var scrap := MeshInstance3D.new()
 		scrap.name = ("WallFlap" if side == 0 else "RollerFlap") + str(cuts.size())
 		scrap.mesh = st.commit()
 		scrap.material_override = fabric
 		scrap.visibility_range_end = cover.visibility_range_end
-		scrap.extra_cull_margin = 0.2
+		scrap.extra_cull_margin = 1.4
 		frame.add_child(scrap)
+	var threads := preload("res://src/art/loose_threads.gd").new()
+	threads.attach(frame, flap, fringe, tex, points, fabric, cut.x * 193 + cut.y * 3 + side)

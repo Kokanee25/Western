@@ -8,6 +8,9 @@ uniform vec3 flax : source_color = vec3(0.87, 0.77, 0.57);
 
 uniform bool wind = false;
 uniform bool loose = false;
+uniform vec3 roller_shift;
+uniform vec3 roller_slope;
+uniform float roller_end = 0.0;
 uniform float study_time = -1.0;
 uniform vec2 impact;
 uniform float strain = 0.0;
@@ -29,11 +32,25 @@ void vertex() {
 				(UV - impact) * vec2(4.5, 1.8))) * smoothstep(0.0, 0.43, span);
 		VERTEX.y += span * billow * (loose ? 0.022 : 0.055) + hem * abs(billow) * 0.033 - pulled;
 		VERTEX.z += billow * (0.085 * hem + (loose ? 0.12 * span : 0.0));
+		// A gust can push the wall flap against the timber. Leave the
+		// stitched edge in place while keeping the folds outside the beam.
+		if (loose && roller_end < 0.5) {
+			VERTEX.z = max(VERTEX.z, 0.055 * smoothstep(0.0, 0.12, -VERTEX.y));
+		}
 		// Keep the free ends inside the front roller as they swing down.
 		if (loose && VERTEX.y < -0.54) {
 			float over = max(0.0, VERTEX.z - 1.185);
 			VERTEX.z -= over * 1.35 * smoothstep(0.54, 0.59, -VERTEX.y);
 		}
+		float reach = loose ? roller_end : clamp(UV.y, 0.0, 1.0);
+		vec3 delta = roller_shift + roller_slope * ((UV.x - 0.5) * 2.98);
+		VERTEX += reach * delta;
+		if (loose) {
+			VERTEX.x += UV2.x * 0.027 * (flutter + wave);
+			VERTEX.z += UV2.x * 0.042 * billow;
+		}
+		NORMAL.x -= reach * dot(roller_slope, NORMAL);
+		if (!loose && UV.y < 1.0) NORMAL.z -= dot(delta, NORMAL) / 1.21;
 		NORMAL = normalize(NORMAL + vec3(0.095 * flutter * (span + hem), 0.0,
 				0.14 * billow * span));
 	}
@@ -50,6 +67,9 @@ void fragment() {
 	float tape = UV.y < 1.0 ? stripe : max(border, piping);
 	vec3 cloth = mix(dye, flax, tape);
 	ALBEDO = cloth * (0.60 + 0.55 * fade + 0.26 * dirt) + vec3(0.029, 0.021, 0.014) * fade;
+	if (loose && UV2.y > 0.5) {
+		ALBEDO = mix(ALBEDO, flax, 0.47 + 0.25 * UV2.x);
+	}
 	ROUGHNESS = 0.94;
 	SPECULAR = 0.13;
 	BACKLIGHT = ALBEDO * 0.32;

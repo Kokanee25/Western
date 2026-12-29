@@ -220,8 +220,12 @@ def main():
     parser.add_argument("--godot", default="godot")
     parser.add_argument("--quick", action="store_true", help="Only the verge at noon, no timings")
     parser.add_argument("--motion", action="store_true", help="With ground grove or ground street, save a four-second PNG sequence at 10 fps")
+    parser.add_argument("--corner", action="store_true", help="In the canvas studies, drop onto the right bracket")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
+    if args.corner and (args.mode != "canvas" or args.action not in ("stills", "ground")):
+        parser.error("--corner requires stills canvas or ground canvas")
+    aim = ["--corner"] if args.corner else []
     if args.motion and (args.action != "ground" or args.mode not in ("grove", "street")):
         parser.error("--motion requires ground grove or ground street")
     base = [args.godot, "--path", str(ROOT), "--rendering-driver", "vulkan"]
@@ -250,13 +254,13 @@ def main():
             parser.error("Use stills canvas for the saloon save comparison")
         run(base + ["--audio-driver", "Dummy", "--fixed-fps", "60", "-s",
                     "res://tools/occidental/ground_study.gd", "--", "--real", "--lighting",
-                    "--canvas-stills", *MODES["canvas"], f"--out={out.as_posix()}"])
+                    "--canvas-stills", *MODES["canvas"], *aim, f"--out={out.as_posix()}"])
         print(out)
         return
     if args.action == "ground":
         if args.mode == "canvas":
             run(base + ["--audio-driver", "Dummy", "--fixed-fps", "60",
-                        "res://tools/occidental/canvas_study.tscn", "--", "--real",
+                        "res://tools/occidental/canvas_study.tscn", "--", "--real", *aim,
                         f"--out={out.as_posix()}"])
             print(out)
             return

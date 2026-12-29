@@ -17,7 +17,8 @@ func _run() -> void:
 			out = arg.trim_prefix("--out=")
 	DirAccess.make_dir_recursive_absolute(out)
 	var vp := SubViewport.new()
-	vp.size = Vector2i(1280, 720)
+	var corner := "--corner" in OS.get_cmdline_user_args()
+	vp.size = Vector2i(960, 540) if corner else Vector2i(1280, 720)
 	vp.own_world_3d = true
 	vp.msaa_3d = Viewport.MSAA_2X
 	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -61,14 +62,19 @@ func _run() -> void:
 		var y := 4.48 - follow * 1.82 - land * 1.34 + 2.23 * return_to_tear
 		camera.position = Vector3(1.68, 6.76 - follow * 1.25 - land * 2.46 + return_to_tear * 4.02,
 				4.55 + land * 0.74 - 2.78 * return_to_tear)
-		camera.look_at(Vector3(-0.08, y, 0.42), Vector3.UP)
+		if corner:
+			camera.position.x -= 2.5
+			y += 0.54 * (1.0 - follow)
+			camera.look_at(Vector3(0.45, y - return_to_tear * 0.28, 0.42), Vector3.UP)
+		else:
+			camera.look_at(Vector3(-0.08, y, 0.42), Vector3.UP)
 		for shade: Canvas in house.find_children("CanvasContact", "Area3D", true, false):
 			shade.cloth.set_shader_parameter(&"study_time", i / 60.0)
 			for flap: SolverCloth in shade.frame.find_children("*", "SolverCloth", false, false):
 				flap.look.set_shader_parameter(&"study_time", i / 60.0)
 		if torn < 0 and not bay.cuts.is_empty():
 			torn = i
-			print("Canvas tore at frame ", i, " cuts ", bay.cuts, " absorbed ", bay.absorbed, " J")
+			print("Canvas tore at frame ", i, " cuts ", bay.cuts, " absorbed ", bay.absorbed, " J, mounts ", bay.rack.failed, " hit ", bay._hit)
 		if i % 12 == 0 or bay.stretch != last:
 			print("Frame ", i, " pelvis ", man.parts.pelvis.global_position, " strain ", bay.stretch)
 		last = bay.stretch
@@ -78,6 +84,8 @@ func _run() -> void:
 			get_tree().quit(1)
 			return
 	var passed: bool = torn > 0 and bay.absorbed > 0.0 and man.parts.pelvis.global_position.y < 2.0
+	if corner:
+		passed = passed and bay.rack.failed == 2
 	vp.queue_free()
 	await get_tree().process_frame
 	get_tree().quit(0 if passed else 1)
@@ -86,14 +94,19 @@ func _run() -> void:
 ## Tip his centre of mass over the rail. Once released he is entirely
 ## in Jolt's hands, including any contact with the top rail or deck.
 func _drop(man: HumanBody) -> void:
+	var corner := "--corner" in OS.get_cmdline_user_args()
 	man.go_limp()
 	var centre: Vector3 = man.parts.pelvis.global_position
 	var turn := Basis(Vector3.RIGHT, 1.03) * Basis(Vector3.UP, 2.94)
 	var offset := Vector3(-0.19, 5.56, 0.21)
+	if corner:
+		offset.x = 0.74
+		offset.z = 0.43
+		offset.y = 5.83
 	for rb: RigidBody3D in man.parts.values():
 		rb.global_transform = Transform3D(turn * rb.global_basis, turn * (rb.global_position - centre) + offset)
 		rb.angular_velocity = Vector3(0.78, 0, 0.14)
-		rb.linear_velocity = Vector3(0.18, -0.28, 0.55) + rb.angular_velocity.cross(rb.global_position - offset)
+		rb.linear_velocity = Vector3(0.18, -0.28, 0.95 if corner else 0.55) + rb.angular_velocity.cross(rb.global_position - offset)
 
 
 func _balcony(vp: SubViewport) -> Structure:

@@ -194,24 +194,32 @@ static func _awnings(saloon: Node3D, live := false) -> void:
 		beam.add_child(frame)
 		frame.global_transform = Transform3D(Basis.IDENTITY, beam.global_position + Vector3(0, 0.06, 0.084))
 		var reach: float = [0.91, 1.0, 0.96][i]
-		for side in [-1.0, 1.0]:
-			var x: float = side * 1.39
-			TRIM._piece(frame, Vector3(0.048, 0.63, 0.052), Vector3(x,-0.47,-0.025), iron)
-			var arm := TRIM._piece(frame, Vector3(0.03, 0.036, 1.20), Vector3(x,-0.631,0.586), iron)
-			arm.rotation.x = -0.125
-		TRIM._piece(frame, Vector3(3.02, 0.05, 0.05), Vector3(0,-0.569,1.168), iron)
-		TRIM._join(frame)
+		var contact: Sheet
+		var roller := frame
+		var lettering := Vector3(0, -0.696, 1.224)
+		if live:
+			contact = Sheet.new()
+			roller = contact.rack.build(frame, iron)
+			lettering -= roller.position
+		else:
+			for side in [-1.0, 1.0]:
+				var x: float = side * 1.39
+				TRIM._piece(frame, Vector3(0.048, 0.63, 0.052), Vector3(x,-0.47,-0.025), iron)
+				var arm := TRIM._piece(frame, Vector3(0.03, 0.036, 1.20), Vector3(x,-0.631,0.586), iron)
+				arm.rotation.x = -0.125
+			TRIM._piece(frame, Vector3(3.02, 0.05, 0.05), Vector3(0,-0.569,1.168), iron)
+			TRIM._join(frame)
 		var cover := MeshInstance3D.new()
 		cover.name = "Ticking"
 		cover.mesh = mesh
 		cover.material_override = cloth
 		cover.visibility_range_end = 75
 		frame.add_child(cover)
-		TRIM._text(frame, ["ROOMS", "LAGER BEER", "FINE WINES"][i],
-				Vector3(0, -0.696, 1.224), 1.18 if i == 0 else 1.98, Color("f5ddad"))
+		TRIM._text(roller, ["ROOMS", "LAGER BEER", "FINE WINES"][i],
+				lettering, 1.18 if i == 0 else 1.98, Color("f5ddad"))
 		frame.scale.z = reach
 		if live:
-			Sheet.new().fit(cover)
+			contact.fit(cover)
 
 
 static func _canvas() -> ArrayMesh:

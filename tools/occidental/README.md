@@ -252,17 +252,26 @@ Run `python3 tools/occidental/lab.py ground foothills` for seven native 1920 × 
 
 Run `python3 tools/occidental/lab.py play canvas`. Find the three green and cream awnings above the saloon boardwalk. Watch the scalloped edges in a gust, then send a character over the balcony onto the stripes. A fall beyond the roller misses the cloth. The earlier `foothills` mode keeps the awnings still.
 
-The cloth and the cottonwoods use the same travelling gust in their shaders. The wall seam and front roller stay pinned. A downward crossing by the player or a limp human loads the fabric at the point of contact. A spring and damper slow the fall over 32 cm of travel. The frame flexes and a hard hit leaves a bend. The canvas splits along its weave, with one flap hanging from each seam. The native cloth solver moves those scraps until they settle. Wind keeps the edges moving. Without the native solver, the scraps hang in a fixed fold with shader wind.
+The cloth and the cottonwoods use the same travelling gust in their shaders. One seam stays fixed to the wall. The other travels with the roller. A downward crossing by the player or a limp human loads the fabric at the point of contact. A spring and damper slow the fall over 32 cm of travel. The frame flexes and a hard hit leaves a bend. The canvas opens along the weave and splits across the impact. The two flaps share a jagged edge at release. Loose threads stay rooted to each flap as it swings. The native cloth solver moves those scraps until they settle. Wind keeps the edges moving. Without the native solver, the scraps hang in a fixed fold with shader wind.
 
-Contact uses the resting surface of the awning. Wind and loose scraps are visual. Each bay handles one falling body at a time. The usual landing and injury rules still apply.
+Try hitting near the front of a bay, off to one side. Each bracket takes a share of the energy the canvas absorbs, based on distance from the wall and position between the arms. A share above 205 joules pulls that arm out. This is a gameplay tuning value. The released arm hangs from the roller, which swings down around the opposite pin. If both fastenings go, the top seam still holds the fabric and roller. The lettering stays with the front band.
 
-Sleep in a bed to save damage. Load that save in `canvas` mode to see the holes and bent frames again. Each damaged bay stores the edges and depth of its tears plus the permanent bend. Flaps hang in a settled pose on load and still move in the wind. The exact folds and motion at bedtime are discarded. Earlier modes have no live awnings, so saving again in those modes omits the damage.
+Contact follows the tilted, retracted sheet. Wind, threads, ironwork and loose scraps are visual. Each bay handles one falling body at a time. The usual landing and injury rules still apply.
+
+Sleep in a bed to save damage. Load that save in `canvas` mode to see the holes and bent frames again. Each damaged bay stores the edges and depth of its tears, the permanent bend and which mounts gave way. Older saves keep both arms attached. Flaps hang in a settled pose on load and still move in the wind. The exact folds and motion at bedtime are discarded. Earlier modes have no live awnings, so saving again in those modes omits the damage.
 
 Run `python3 tools/occidental/lab.py check canvas` for the automated valley check. It drops a ragdoll and the player onto two separate saloon awnings, saves to a temporary test slot, builds the street again and checks the restored damage. It also runs the smaller tests for repeated falls, untouched neighbours and broken beams.
 
 Run `python3 tools/occidental/lab.py stills canvas` for five 1920 × 1080 PNGs. The close-up uses the valley’s saloon and boardwalk with the street traffic omitted. It drops a ragdoll above the center panel, records the damage, writes a temporary save, rebuilds the awnings on the same building and applies their saved state. The camera moves below the roller for the last view. Use `check canvas` to test a complete street rebuild.
 
-To repeat the video shot, run `python3 tools/occidental/lab.py ground canvas`. It releases a ragdoll over the railing on a three-bay cutaway and writes 144 PNGs at 1280 × 720 in the printed folder. The simulation runs at 60 Hz. For the six-second slow-motion clip, run this command in that folder.
+Add `--corner` to either capture command for the right hand bracket study. The stills use the same camera as the original for the first four frames. The last frame looks up from closer to the loose corner. The corner video uses a 960 × 540 viewport. Both runs fail if the right arm does not release on its own.
+
+```sh
+python3 tools/occidental/lab.py stills canvas --corner
+python3 tools/occidental/lab.py ground canvas --corner
+```
+
+To repeat the center video shot, run `python3 tools/occidental/lab.py ground canvas`. It releases a ragdoll over the railing on a three-bay cutaway and writes 144 PNGs at 1280 × 720 in the printed folder. The simulation runs at 60 Hz. For the six-second slow-motion clip, run this command in that folder.
 
 ```sh
 ffmpeg -framerate 24 -i frame_%03d.png -vf scale=in_range=pc:out_range=tv:out_color_matrix=bt709 -pix_fmt yuv420p -c:v libx264 -crf 16 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart -an canvas-drop.mp4

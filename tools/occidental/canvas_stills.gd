@@ -43,9 +43,10 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 	await tree.physics_frame
 	if not await _photo(vp, out, "before"):
 		return 1
+	var corner := "--corner" in OS.get_cmdline_user_args()
 	var man := HumanBody.new()
 	man.rng_seed = 7
-	man.position = origin + Vector3(-0.12, 1.64, 0.66)
+	man.position = origin + (Vector3(0.74, 1.76, 0.88) if corner else Vector3(-0.12, 1.64, 0.66))
 	vp.add_child(man)
 	for i in 3:
 		await tree.physics_frame
@@ -54,8 +55,8 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 		await tree.physics_frame
 		if middle.cuts.size() == 1:
 			break
-	print("Torn strip ", middle.cuts, " work ", middle.absorbed)
-	if middle.cuts.size() != 1 or middle.absorbed <= 0.0:
+	print("Torn strip ", middle.cuts, " work ", middle.absorbed, " mounts ", middle.rack.failed)
+	if middle.cuts.size() != 1 or middle.absorbed <= 0.0 or (corner and middle.rack.failed != 2):
 		return 1
 	for i in 8:
 		await tree.physics_frame
@@ -88,6 +89,9 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 	cam.position = origin + Vector3(1.85, -1.58, 3.82)
 	cam.look_at(origin + Vector3(-0.05, -0.51, 0.76), Vector3.UP)
 	cam.fov = 39.0
+	if corner:
+		cam.position = origin + Vector3(1.92, -1.91, 2.7)
+		cam.look_at(origin + Vector3(0.51, -1.09, 0.86), Vector3.UP)
 	var ok := await _photo(vp, out, "below")
 	light.restore()
 	return 0 if ok else 1
