@@ -1,6 +1,8 @@
 {
   "files": {
     "Salt-Creek-Awning.mp4": "../canvas-drop.mp4",
+    "Salt-Creek-Corner.mp4": "../motion/corner.mp4",
+    "Salt-Creek-Corner.webm": "../motion/corner.webm",
     "Salt-Creek-Daylight.patch": "Salt-Creek-Daylight.patch.gz",
     "Salt-Creek-Occidental-Lab.patch": "Salt-Creek-Occidental-Lab.patch.gz",
     "Salt-Creek-Original.png": "originals/boardwalk-verge-before.png",
@@ -15,6 +17,9 @@
     "Salt-Creek-Boardwalk.html": "092f6d78ec15a768053f59b5b211bed5584a7bffc86f9a75e25346abbb76886c",
     "Salt-Creek-Canopy.html": "f18f50e8b40b095d1416a6630d88e618eb81706cb924582393c91d0567a2c6cc",
     "Salt-Creek-Canvas-1080p.zip": "3aa5a609de3b47f7113664864d2f5ff70de8b644bb35bc37a338e849f8db97ad",
+    "Salt-Creek-Corner-1080p.zip": "afc09426cb1cd7886508511368b0ef25e4df3dbb789e499ad0dc055530c4111e",
+    "Salt-Creek-Corner.mp4": "da93cfc7d1f8cbb511a964666a56496bc3db4643552bb2a1dee34800915c40ce",
+    "Salt-Creek-Corner.webm": "f07a0e28cfef658b025de5b5f88be91ba2f572e72b962af75f53445588292c6a",
     "Salt-Creek-Cottonwoods.html": "5a39c1ab46dbcbd7b18096a887384a8ff89789befe502ce6298a5a7f9a50912e",
     "Salt-Creek-Daylight.patch": "2ba1d7ca7e285f78ca94627d01b284f4351d81f7cef6c1c94e3131d8ca1fdf77",
     "Salt-Creek-Detail.html": "537c9d1a83f55fb7e00ee50a6a353473220030b59a603a62cd6296b961966e3a",
@@ -112,6 +117,78 @@
           18,
           46,
           12
+        ],
+        2172649472,
+        0
+      ]
+    ],
+    "Salt-Creek-Corner-1080p.zip": [
+      [
+        "01-corner-before.png",
+        "../corner-before.png",
+        [
+          2026,
+          12,
+          29,
+          19,
+          58,
+          22
+        ],
+        2172649472,
+        0
+      ],
+      [
+        "02-corner-fall.png",
+        "../corner-fall.png",
+        [
+          2026,
+          12,
+          29,
+          19,
+          58,
+          22
+        ],
+        2172649472,
+        0
+      ],
+      [
+        "03-corner-torn.png",
+        "../corner-torn.png",
+        [
+          2026,
+          12,
+          29,
+          19,
+          58,
+          22
+        ],
+        2172649472,
+        0
+      ],
+      [
+        "04-corner-restored.png",
+        "../corner-restored.png",
+        [
+          2026,
+          12,
+          29,
+          19,
+          58,
+          22
+        ],
+        2172649472,
+        0
+      ],
+      [
+        "05-corner-below.png",
+        "../corner-below.png",
+        [
+          2026,
+          12,
+          29,
+          19,
+          58,
+          22
         ],
         2172649472,
         0

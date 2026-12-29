@@ -1,8 +1,30 @@
 # Salt Creek · The New Occidental
 
-[Play the clips](#play-the-clips) · [Saloon awnings at 1080p](#saloon-awnings-at-1080p) · [Canvas fall test](#canvas-fall-test) · [Foothills and afternoon shade](#foothills-and-afternoon-shade) · [Saloon windows and the boardwalk](#saloon-windows-and-the-boardwalk) · [Siding, leaves and daylight](#siding-leaves-and-daylight) · [Cottonwoods, distant ridges and shadows](#cottonwoods-distant-ridges-and-shadows) · [Board edges, ground displacement and vegetation](#board-edges-ground-displacement-and-vegetation) · [Ground, timber and indirect light](#ground-timber-and-indirect-light) · [Canopy](#canopy) · [East block](#east-block) · [Coat, timber and dirt](#coat-timber-and-dirt) · [The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
+[Bracket failure](#bracket-failure) · [Play the clips](#play-the-clips) · [Saloon awnings at 1080p](#saloon-awnings-at-1080p) · [Canvas fall test](#canvas-fall-test) · [Foothills and afternoon shade](#foothills-and-afternoon-shade) · [Saloon windows and the boardwalk](#saloon-windows-and-the-boardwalk) · [Siding, leaves and daylight](#siding-leaves-and-daylight) · [Cottonwoods, distant ridges and shadows](#cottonwoods-distant-ridges-and-shadows) · [Board edges, ground displacement and vegetation](#board-edges-ground-displacement-and-vegetation) · [Ground, timber and indirect light](#ground-timber-and-indirect-light) · [Canopy](#canopy) · [East block](#east-block) · [Coat, timber and dirt](#coat-timber-and-dirt) · [The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
 
 Godot 4.7.2 captured these views under fixed sunlight with software Vulkan. Each pair uses the same camera. Select a picture to see it at full size. Rounds 5 through 7 include the saloon, hotel and jail. Earlier studies isolate the saloon or its boardwalk.
+
+## Bracket failure
+
+[Before](corner-before.png) · [Impact](corner-fall.png) · [After](corner-torn.png) · [Reloaded](corner-restored.png) · [Under the roller](corner-below.png) · [MP4](motion/corner.mp4?raw=true) · [WebM](motion/corner.webm?raw=true)
+
+Watch the right end of the Lager Beer awning. A fall near the corner pulls its bracket out of the timber. The roller drops and swings back toward the wall while the left end holds. The stripes split along the weave and short threads follow the torn edges in the wind.
+
+![A slow-motion fall through the right side of the striped canvas](corner-loop.gif)
+
+The six-second clip uses a three-bay cutaway at 960 × 540. Godot ran the fall at 60 Hz and the video plays the frames at 24 fps. The five 1920 × 1080 stills below use the saloon and boardwalk with street traffic omitted.
+
+| Before the fall | Impact |
+| --- | --- |
+| ![Three intact saloon awnings](corner-before.png) | ![The falling body catches the right side of the center bay](corner-fall.png) |
+| **After the fall** | **After loading the saved awnings** |
+| ![Dropped right corner and torn fabric](corner-torn.png) | ![The saved tear and loose bracket in the rebuilt awning](corner-restored.png) |
+
+**Under the roller**
+
+Compare the [earlier street view](canvas-below.png) with this closer look up at the loose arm. The save keeps the torn edges and failed bracket. The fabric settles into a resting pose when loaded.
+
+![View up at the broken bracket and split canvas](corner-below.png)
 
 ## Play the clips
 
@@ -10,13 +32,14 @@ Choose a file below. If GitHub shows a file page, use **Download raw file** and 
 
 | Godot capture | Time | MP4 | WebM |
 | --- | --- | --- | --- |
+| Bracket failure in slow motion | 6 seconds | [Download MP4](motion/corner.mp4?raw=true) | [Download WebM](motion/corner.webm?raw=true) |
 | Balcony fall in slow motion | 6 seconds | [Download MP4](motion/awning.mp4?raw=true) | [Download WebM](motion/awning.webm?raw=true) |
 | Horses at the hitching rail | 4 seconds | [Download MP4](motion/horses.mp4?raw=true) | [Download WebM](motion/horses.webm?raw=true) |
 | Wind in the cottonwoods | 4 seconds | [Download MP4](motion/wind.mp4?raw=true) | [Download WebM](motion/wind.webm?raw=true) |
 
 ![Small looping preview of the balcony fall](motion/preview.gif)
 
-For offline playback, open `motion/index.html` in your local copy with the other files in the same folder. The [recovery guide](../../../README.md#recover-the-work-on-another-computer) also rebuilds `Salt-Creek-Videos.zip` with all three MP4s. Each clip is silent.
+For offline playback, open `motion/index.html` in your local copy with the other files in the same folder. The [recovery guide](../../../README.md#recover-the-work-on-another-computer) also rebuilds `Salt-Creek-Videos.zip` with the three earlier MP4s and recovers the corner study separately in both formats. Each clip is silent.
 
 ## Saloon awnings at 1080p
 
