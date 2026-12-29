@@ -167,6 +167,7 @@ func test_the_low_sun_has_dust_in_the_air() -> void:
 	check(is_equal_approx(RealSky.low_sun_dust(0.07, 19.0, 0.4), 1.0), "all of it with the sun 4 degrees up of an evening")
 	check(is_equal_approx(RealSky.low_sun_dust(0.07, 5.1, 0.4), 0.4), "the dawn's share of it at dawn: the night has laid the day's dust")
 	check(is_equal_approx(RealSky.low_sun_dust(0.5, 16.0, 0.4), 0.0), "none with the sun high")
+	check(is_equal_approx(RealSky.low_sun_dust(0.29, 17.0, 0.4), 0.0), "none at five, the sun 17 degrees up: the day's air is clear to the hills (#2301)")
 	check(is_equal_approx(RealSky.low_sun_dust(-0.12, 20.0, 0.4), 0.0), "none once the sun is 6 degrees under: nothing lights it")
 	var golden := RealSky.low_sun_dust(0.165, 18.5, 0.4)
 	check(golden > 0.5 and golden < 1.0, "most of it in the golden hour (%.2f)" % golden)

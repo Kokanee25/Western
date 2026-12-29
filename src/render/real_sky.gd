@@ -517,13 +517,13 @@ static func twilight_fill(sun_y: float, fill: float, from := TWILIGHT_FROM) -> f
 
 ## The low sun's dust in the air (#2163, the bible's rules 6 and 9: "dust in the air where the sun crosses it, the
 ## colour of the sun", "distance pales to a warm haze on the ground"): 0 to 1, how much of `light.dust_low_sun`
-## the street's haze has. All of it with the sun from the horizon to 6 degrees up, none from 24 degrees (a high
-## sun lights the dust from above and the eye looks across it: the town's noon is clear) or once the sun is 6
+## the street's haze has. All of it with the sun from the horizon to 6 degrees up, none from 16 degrees (a high
+## sun lights the dust from above and the eye looks across it: the day is clear; #2301: from 24 it whitened the valley past a kilometre at five) or once the sun is 6
 ## degrees under (nothing lights it). `dawn` is the morning's share of the evening's: the night lays the day's
 ## dust, and wheels, hooves and the wind raise it again by mid-afternoon. It is the street's: `update` takes it
 ## away as the eye goes indoors.
 static func low_sun_dust(sun_y: float, hour: float, dawn: float) -> float:
-	var low := (1.0 - smoothstep(0.1, 0.4, sun_y)) * smoothstep(-0.1, 0.0, sun_y)
+	var low := (1.0 - smoothstep(0.1, 0.27, sun_y)) * smoothstep(-0.1, 0.0, sun_y)
 	return low * lerpf(dawn, 1.0, smoothstep(6.0, 15.0, fposmod(hour, 24.0)))
 
 
