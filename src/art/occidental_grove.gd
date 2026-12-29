@@ -8,6 +8,7 @@ const DUST := preload("res://src/art/occidental_dust.gdshader")
 const TREES := preload("res://src/art/valley_trees.gd")
 const PAINT := {&"paint_chalk": 0.72, &"paint_relief": 0.73, &"paint_thin": 0.48,
 	&"streaks": 1.05, &"grime": 0.92, &"value_jitter": 0.16}
+var foothills := "--occidental-foothills" in OS.get_cmdline_user_args()
 var frontage := "--occidental-frontage" in OS.get_cmdline_user_args()
 var rng := RandomNumberGenerator.new()
 var materials: Array[ShaderMaterial] = []
@@ -64,6 +65,8 @@ func plant(parent: Node, saloon: Node3D, street = null) -> Node3D:
 					preload("res://src/art/occidental_surface.gd").detail(saloon, group)
 					if "--occidental-shopfront" in args:
 						preload("res://src/art/occidental_shopfront.gd").new().dress(saloon, street)
+						if foothills:
+							preload("res://src/art/occidental_foothills.gd").new().plant(group)
 	return group
 
 
@@ -335,4 +338,4 @@ func _dust(parent: Node3D, terrain: ValleyTerrain) -> void:
 
 
 func crown(kind: int) -> Array:
-	return preload("res://src/art/occidental_crowns.gd").new().build(self, kind)
+	return preload("res://src/art/occidental_crowns.gd").new().build(self, kind, foothills)

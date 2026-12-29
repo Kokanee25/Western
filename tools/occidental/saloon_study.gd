@@ -90,6 +90,7 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 	var frontage := "--frontage" in OS.get_cmdline_user_args()
 	var threshold := "--threshold" in OS.get_cmdline_user_args()
 	var patina := "--patina" in OS.get_cmdline_user_args()
+	var foothills := "--foothills" in OS.get_cmdline_user_args()
 	var shopfront := "--shopfront" in OS.get_cmdline_user_args()
 	var detail := "--detail" in OS.get_cmdline_user_args()
 	var skyline := "--horizon" in OS.get_cmdline_user_args()
@@ -249,6 +250,7 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 							if skyline:
 								if not detail and not await _views(vp, cam, views, extension, out, false):
 									return 1
+								plants.foothills = foothills
 								preload("res://src/art/occidental_crowns.gd").dress(vp.get_node("OccidentalGrove"), plants)
 								horizon.ring_instance.mesh = horizon.ring_mesh(scatter.terrain, true, true)
 								horizon.horizon_air()
@@ -260,6 +262,9 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 				_detail(vp, env, sun)
 				if shopfront:
 					preload("res://src/art/occidental_shopfront.gd").new().dress(vp.get_node("Building_saloon"), block)
+					if foothills:
+						preload("res://src/art/occidental_foothills.gd").new().plant(vp.get_node("OccidentalGrove"))
+						light.raking_light(env, sun, 1.0)
 					# Only the new views. Keep the original viewport resolution.
 					views = _shopfront_views(views)
 				await _warm_porch(vp, cam, views[0] if shopfront else views[3], 18)

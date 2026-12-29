@@ -29,6 +29,7 @@ python3 tools/occidental/lab.py play relief
 python3 tools/occidental/lab.py play horizon
 python3 tools/occidental/lab.py play detail
 python3 tools/occidental/lab.py play shopfront
+python3 tools/occidental/lab.py play foothills
 python3 tools/occidental/lab.py play bounce
 python3 tools/occidental/lab.py play daylight
 python3 tools/occidental/lab.py play both
@@ -233,6 +234,16 @@ Run `python3 tools/occidental/lab.py play shopfront` with Godot 4.7.2 Forward+. 
 Run `python3 tools/occidental/lab.py ground shopfront` to save seven native 1920 × 1080 PNGs in the printed directory. It uses the full viewport after 18 frames for the reflection probes. The front, gallery, saloon, Main Street and yard cameras match the previous pass. Two closer views cover the bills and bench. Each PNG comes directly from the viewport. The previous pass used smaller texture imports and a 720p viewport, so the gallery presents the new set on its own.
 
 Use `python3 tools/occidental/lab.py compare shopfront` to compare with `detail` in the valley lighting test.
+
+## Foothills and afternoon shade
+
+Run `python3 tools/occidental/lab.py play foothills`. From the crossing, face east past the last wagon. Walk to the trough, look up through the cottonwoods and turn back to the shaded bench.
+
+* The wider sun softens shadow edges. A shorter ambient occlusion radius keeps contact shadows close to the wood. Screen-space indirect lighting picks up nearby colours, with warmer ambient fill under the awning.
+* The original trunks carry uneven forks, partly bare branches and drooping clusters of leaves. Gusts vary in strength across the street. The new stands of wild oats share the other grasses’ wind clock.
+* The distant ridge mesh follows the valley height map with extra relief outside town. Split rails, barns, wind pumps and two species of trees occupy the middle distance. These are visual scenery for the crossing. They have no collision and fade out between 52 and 75 metres from the origin as the player leaves town.
+
+Run `python3 tools/occidental/lab.py ground foothills` for seven native 1920 × 1080 PNGs and an offline comparison. The viewer uses the checked-in `shopfront-*.png` images on the left, captured with the same cameras, fixed sun direction and wind time. Use `python3 tools/occidental/lab.py compare foothills` to run both looks in the valley lighting test.
 
 ## Compare in the valley
 

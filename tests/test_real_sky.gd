@@ -560,3 +560,32 @@ func test_detail_preserves_weather_and_restores_ambient_occlusion() -> void:
 	check_eq(env.ssao_radius, radius, "restore ambient occlusion")
 	check_eq(env.ssil_radius, bounce, "restore bounce distance")
 	sun.free()
+
+
+func test_foothills_softens_the_sun_and_restores_contact_and_bounce() -> void:
+	var env := Environment.new()
+	var sun := DirectionalLight3D.new()
+	var rig := preload("res://src/art/occidental_light.gd").new()
+	rig.frontage = true
+	rig.canopy = true
+	rig.surface = true
+	rig.horizon = true
+	rig.detail = true
+	rig.foothills = true
+	var settings := {}
+	for key in rig.FRONT:
+		settings[key] = env.get(key)
+	var normal_bias := sun.shadow_normal_bias
+	var angle := sun.light_angular_distance
+	env.fog_density = 0.003
+	rig.apply(env, sun, 1.0)
+	check_near(sun.light_angular_distance, 0.92, 0.001, "wider source")
+	check_near(env.ssao_radius, 0.34, 0.001, "shorter contact shadows")
+	check_near(env.ssil_intensity, 2.85, 0.001, "more indirect light")
+	check_near(env.fog_density, 0.00591, 0.00001, "distance haze over weather")
+	rig.apply(env, sun, 0.0)
+	for key in settings:
+		check_eq(env.get(key), settings[key], "restored " + key)
+	check_eq(sun.shadow_normal_bias, normal_bias, "restore bias")
+	check_eq(sun.light_angular_distance, angle, "restore sun")
+	sun.free()

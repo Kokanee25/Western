@@ -28,6 +28,7 @@ STUDIES["relief"] = [*STUDIES["surface"], "--relief"]
 STUDIES["horizon"] = [*STUDIES["relief"], "--horizon"]
 STUDIES["detail"] = [*STUDIES["horizon"], "--detail"]
 STUDIES["shopfront"] = [*STUDIES["detail"], "--shopfront"]
+STUDIES["foothills"] = [*STUDIES["shopfront"], "--foothills"]
 MODES = {
     "control": ["--grade=remington_soft"],
     "verge": ["--grade=remington_soft", "--occidental-verge"],
@@ -50,6 +51,7 @@ MODES["relief"] = [*MODES["surface"], "--occidental-relief"]
 MODES["horizon"] = [*MODES["relief"], "--occidental-horizon"]
 MODES["detail"] = [*MODES["horizon"], "--occidental-detail", "--aa=smaa"]
 MODES["shopfront"] = [*MODES["detail"], "--occidental-shopfront"]
+MODES["foothills"] = [*MODES["shopfront"], "--occidental-foothills"]
 MODES["bounce"] = [*MODES["threshold"], "--occidental-bounce"]
 
 
@@ -114,10 +116,16 @@ def ground_sheet(out, study, note=""):
         cameras.update(steps="By the steps", gallery="On the porch")
     if study in ("relief", "horizon", "detail"):
         cameras["rut"] = "At ground level"
+    if study == "foothills":
+        cameras = {"main": "Main Street", "saloon": "Across the street", "front": "Corner",
+                   "yard": "Trough", "gallery": "Boardwalk", "bills": "Menu", "bench": "Bench"}
     for view in cameras:
         pair = []
         for mode in ("control", "trial"):
-            data = (out / f"{view}_{mode}.png").read_bytes()
+            source = out / f"{view}_{mode}.png"
+            if study == "foothills" and mode == "control":
+                source = ROOT / "docs/screenshots/occidental" / f"shopfront-{view}.png"
+            data = source.read_bytes()
             if not data.startswith(b"\x89PNG\r\n\x1a\n"):
                 raise ValueError(f"Invalid {view} capture")
             pair.append("data:image/png;base64," + base64.b64encode(data).decode())
@@ -190,6 +198,11 @@ def ground_sheet(out, study, note=""):
         labels.update(before="Horizon", after="Detail", subject="saloon, hotel and jail",
                       focus="Check the white siding behind the trough, the thin wires against the sky "
                             "and the shade under the cottonwoods.")
+    if study == "foothills":
+        labels.update(before="Shopfront · 1080p", after="Foothills · 1080p",
+                      focus="Compare the view past the last wagon, the shadows along the steps "
+                            "and the leaf clusters by the trough.",
+                      note="The left side uses the previous seven shopfront PNGs from this branch.")
     buttons = [f'<button aria-pressed="{str(i == 0).lower()}" data-view="{key}">{name}</button>'
                for i, (key, name) in enumerate(cameras.items())]
     page = page.replace("{{buttons}}", "".join(buttons))
@@ -226,7 +239,7 @@ def main():
     out = ROOT / "build" / "occidental" / stamp
     if args.action == "ground":
         if args.mode not in STUDIES:
-            parser.error("Choose verge, porch, light, grove, street, road, landscape, frontage, threshold, patina, block, canopy, surface, relief, horizon, detail or shopfront for a fixed-camera study")
+            parser.error("Choose verge, porch, light, grove, street, road, landscape, frontage, threshold, patina, block, canopy, surface, relief, horizon, detail, shopfront or foothills for a fixed-camera study")
         flags = STUDIES[args.mode].copy()
         if args.motion:
             flags.append("--wind-loop")
@@ -244,7 +257,7 @@ def main():
              else ["--size=1280x720", "--cost"])
     baseline = {"light": "porch", "grove": "light", "street": "grove", "road": "street", "landscape": "road", "frontage": "landscape",
                 "threshold": "frontage", "bounce": "threshold", "patina": "threshold", "block": "patina",
-                "canopy": "block", "surface": "canopy", "relief": "surface", "horizon": "relief", "detail": "horizon", "shopfront": "detail"}.get(args.mode, "control")
+                "canopy": "block", "surface": "canopy", "relief": "surface", "horizon": "relief", "detail": "horizon", "shopfront": "detail", "foothills": "shopfront"}.get(args.mode, "control")
     for mode, preset in (("control", baseline), (args.mode, args.mode)):
         run(base + ["--audio-driver", "Dummy", "--fixed-fps", "60", "-s",
                     "res://tools/lighting_bakeoff/bakeoff.gd", "--", "--real",

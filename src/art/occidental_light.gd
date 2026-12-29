@@ -11,6 +11,7 @@ const FRONT := {"ssao_radius": 0.92, "ssao_intensity": 4.25, "ssao_power": 1.8,
 # needed when the study jumps from one camera to the next.
 const AA_DETAIL := {"scaling_3d_mode": Viewport.SCALING_3D_MODE_BILINEAR, "use_taa": false,
 	"msaa_3d": Viewport.MSAA_4X, "screen_space_aa": Viewport.SCREEN_SPACE_AA_SMAA}
+var foothills := "--occidental-foothills" in OS.get_cmdline_user_args()
 var detail := "--occidental-detail" in OS.get_cmdline_user_args()
 var horizon := "--occidental-horizon" in OS.get_cmdline_user_args()
 var _splits := {}
@@ -80,6 +81,8 @@ func apply(env: Environment, sun: DirectionalLight3D, weight: float) -> void:
 			street_depth(env, sun, weight)
 			if detail:
 				daylight(env, sun, weight)
+				if foothills:
+					raking_light(env, sun, weight)
 		return
 	sun.light_angular_distance = lerpf(_rays.x, 0.85, weight)
 	sun.shadow_blur = lerpf(_rays.y, 1.4, weight)
@@ -150,6 +153,25 @@ static func daylight(env: Environment, sun: DirectionalLight3D, weight: float) -
 	env.ssao_radius = lerpf(env.ssao_radius, 0.46, weight)
 	env.ssao_intensity = lerpf(env.ssao_intensity, 3.85, weight)
 	env.ssil_radius = lerpf(env.ssil_radius, 2.65, weight)
+
+
+## Warmer reflected dirt light under the porch. Keep the contact radius
+## short so it darkens the plank joints without dimming entire walls.
+## These settings are already saved by FRONT and street_depth.
+static func raking_light(env: Environment, sun: DirectionalLight3D, weight: float) -> void:
+	sun.light_angular_distance = lerpf(sun.light_angular_distance, 0.92, weight)
+	sun.shadow_blur = lerpf(sun.shadow_blur, 1.57, weight)
+	sun.shadow_normal_bias = lerpf(sun.shadow_normal_bias, 0.27, weight)
+	env.ssao_radius = lerpf(env.ssao_radius, 0.34, weight)
+	env.ssao_intensity = lerpf(env.ssao_intensity, 4.7, weight)
+	env.ssao_light_affect = lerpf(env.ssao_light_affect, 0.46, weight)
+	env.ssil_radius = lerpf(env.ssil_radius, 3.85, weight)
+	env.ssil_intensity = lerpf(env.ssil_intensity, 2.85, weight)
+	env.ambient_light_color = env.ambient_light_color.lerp(Color("ffdfba"), 0.32 * weight)
+	env.ambient_light_energy *= 1.0 + 0.17 * weight
+	sun.light_energy *= 1.0 - 0.075 * weight
+	env.fog_density += 0.0017 * weight
+	env.fog_light_color = env.fog_light_color.lerp(Color("c6d0db"), 0.63 * weight)
 
 
 func restore(restore_environment := true) -> void:

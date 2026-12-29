@@ -675,3 +675,49 @@ func test_shopfront_bench_draws_its_seat_under_the_tools() -> void:
 		check_near(box.position.y, -0.5 * top.size.y, 0.0001, "plank meets the legs")
 		check_near(box.end.y, 0.5 * top.size.y, 0.003, "worn surface supports the saw")
 		check_eq(top.global_position, at, "collision stays in place")
+
+
+func test_foothills_fills_the_distance_without_adding_obstacles() -> void:
+	var maker := preload("res://src/art/occidental_grove.gd").new()
+	var grove := maker.plant(world, null)
+	var scene := preload("res://src/art/occidental_foothills.gd").new()
+	var grass := grove.get_node("Bunchgrass") as MeshInstance3D
+	maker.freeze(0.5)
+	scene.plant(grove)
+	scene.plant(grove)
+	var land := grove.get_node("Foothills")
+	check_eq(grove.find_children("Foothills*", "", false, false).size(), 1, "one set per block")
+	check(land.find_children("*", "CollisionObject3D", true, false).is_empty(), "no new collision")
+	var rise := land.get_node("RollingGround") as MeshInstance3D
+	var walls := land.get_node("Outbuildings") as MeshInstance3D
+	check(rise.get_aabb().size.y > 30.0 and walls.get_aabb().size.y > 10.0, "folds and wind pumps")
+	check_eq(scene._rise(Vector2(22, -7)), 0.0, "no lift beneath the street")
+	check_eq(scene._rise(Vector2(224, 0)), 0.0, "open East Road")
+	for site: Vector2 in scene.PASTURES:
+		check(not scene.art.kept_clear(site.x, site.y, 9.0), "farm clear of roads and other lots")
+	var stands := 0
+	for layer: GeometryInstance3D in land.get_children():
+		check_eq(layer.custom_aabb.get_center(), Vector3.ZERO, "ranges measured from town")
+		check(layer.visibility_range_end <= 75.0, "distant scenery stays in the town study")
+		if layer is MultiMeshInstance3D and "_trunk_" in String(layer.name):
+			stands += layer.multimesh.instance_count
+	check(stands > 200, "cottonwoods and pines on the slopes")
+	var oats := grove.get_node("WildOats") as MeshInstance3D
+	check_eq(oats.material_override, grass.material_override, "shared wind clock")
+	check_eq(oats.material_override.get_shader_parameter(&"study_time"), 0.5, "frozen wind for stills")
+	check(oats.material_override.get_shader_parameter(&"foothills") == true, "gusts enabled")
+	check(oats.mesh.surface_get_array_len(0) > 35000, "scattered stems")
+
+
+func test_foothills_cottonwood_keeps_the_walk_and_balcony_clear() -> void:
+	var maker := preload("res://src/art/occidental_grove.gd").new()
+	maker.frontage = true
+	maker.foothills = true
+	var west := maker.crown(0)
+	var east := maker.crown(1)
+	var blades: AABB = west[1].get_aabb()
+	check(blades.end.x < 1.0 and east[1].get_aabb().position.x > -1.6, "balcony clearance")
+	check(blades.position.y > 3.0 and east[1].get_aabb().position.y > 3.0, "walk clearance")
+	check_eq(maker.crown(0)[1].get_aabb(), blades, "same seed and branch habit")
+	maker.foothills = false
+	check(maker.crown(0)[1].get_aabb() != blades, "earlier crown stays available")

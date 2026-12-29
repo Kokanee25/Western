@@ -4,6 +4,7 @@ render_mode cull_disabled;
 // The same gust runs down both streets. UV.x is flexibility, UV.y is
 // the phase of one leaf or stem. The shadow pass sees the same displacement.
 uniform float study_time = -1.0;
+uniform bool foothills = false;
 uniform bool grass = false;
 uniform bool summer = false;
 uniform bool branch_light = false;
@@ -17,6 +18,14 @@ void vertex() {
 	float wind = sin(t - p.x * 0.53 + p.z * 0.37) + 0.35 * sin(t * 2.0 - p.z * 1.2);
 	float rustle = sin(t * 5.0 + UV.y);
 	float bend = UV.x * (wind + 0.28 * rustle);
+	if (foothills) {
+		// Broad travelling fronts with quieter spells, then flutter at the tips.
+		float gust = smoothstep(-0.86, 0.84, sin(t - 0.21 * p.x + 0.15 * p.z));
+		bend *= mix(0.29, 1.42, gust);
+		float twist = UV.x * sin(3.0 * t + 0.6 * p.x + UV.y) * (0.25 + gust);
+		VERTEX.z += twist * (grass ? 0.028 : 0.018);
+		NORMAL = normalize(NORMAL + vec3(twist * 0.17, 0.0, twist * 0.22));
+	}
 	VERTEX += vec3(0.098, -0.017, 0.036) * bend;
 	pigment = COLOR.rgb * (1.0 + 0.08 * rustle * UV.x);
 	if (summer) {

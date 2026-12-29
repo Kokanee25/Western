@@ -33,7 +33,7 @@ static func dress(group: Node3D, builder, shapes := {}) -> void:
 		blades.material_override.set_shader_parameter(&"branch_light", true)
 
 
-func build(builder, kind: int) -> Array:
+func build(builder, kind: int, wild := false) -> Array:
 	rng.seed = 186200 + kind * 741
 	wood.begin(Mesh.PRIMITIVE_TRIANGLES)
 	leaves.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -46,15 +46,34 @@ func build(builder, kind: int) -> Array:
 		var high := i < 5
 		var offset := (12 - i) / 12.0
 		var base := FORK + LEADER * offset
+		if wild:
+			# Wind has shifted the leader and opened gaps between fans.
+			base += LEADER * sin(2.84 * i + kind) * 0.034
 		var broken := absf(angle_difference(bearing, habit.z)) < 0.50
 		var run := habit.x * rng.randf_range(0.64, 1.1) * (0.51 if high else 1.0)
 		var rise := habit.y * (rng.randf_range(0.72, 1.0) if high else rng.randf_range(0.26, 0.61))
 		# Reach away from the balcony before forking. One low, ageing
 		# scaffold on the open side can sag under the weight of the twigs.
 		var end := _clear(FORK + dir * run + Vector3.UP * rise, kind)
-		var bend := side * rng.randf_range(-0.61, 0.61)
+		if wild:
+			var lean := Vector3(0.62, sin(i * 1.42 + kind) * 0.74, -0.33)
+			end = _clear(end + lean + dir * sin(4.51 * i + kind) * 0.69, kind)
+		var bend := side * rng.randf_range(-0.61, 0.61) * (1.6 if wild else 1.0)
 		var elbow := base.lerp(end, 0.42) + bend + Vector3.UP * (0.6 if high else 0.19)
 		var wrist := elbow.lerp(end, 0.63) - bend * 0.51 - Vector3.UP * 0.27
+		if wild:
+			elbow = _clear(elbow, kind)
+			wrist = _clear(wrist, kind)
+			# Lower, partly dead wood in the gaps below the main fans.
+			if i >= 6 and i % 2 == kind % 2 and not broken:
+				var joint := _clear(elbow + side * 0.63 + dir * 0.48 - Vector3.UP * 0.24, kind)
+				_bough(elbow, joint, 0.061, 0.031, -dir * 0.11)
+				for n in 4:
+					var branch := _clear(joint + side * (0.39 + 0.16 * n) + dir * (n - 1) * 0.41
+							+ Vector3.UP * (0.44 * sin(n + kind)), kind)
+					Trees._limb(wood, joint, branch, 0.025, 0.004, 5, 1, true)
+					if n != 1:
+						_spray(joint, branch, 0.68, Color("839246").srgb_to_linear(), kind, true)
 		_bough(base, elbow, 0.133, 0.085, side * 0.085 - Vector3.UP * 0.13)
 		if broken:
 			var snag := elbow.lerp(wrist, 0.59)
@@ -76,7 +95,7 @@ func build(builder, kind: int) -> Array:
 				var root := from.lerp(twig, 0.38 + k * 0.12)
 				var tip := _clear(root + (axis * 0.68 + Vector3.UP * rng.randf_range(-0.42, 0.95)) * reach, kind)
 				Trees._limb(wood, root, tip, 0.012, 0.003, 3, 1, true)
-				_spray(root, tip, reach, tone, kind)
+				_spray(root, tip, reach, tone, kind, wild)
 	return [wood.commit(), leaves.commit()]
 
 
@@ -126,13 +145,22 @@ static func _clear(p: Vector3, kind: int) -> Vector3:
 
 ## Separate sprays leave daylight through the forks. Each leaf folds
 ## around a midrib, dark at its stem and translucent at its tip.
-func _spray(root: Vector3, tip: Vector3, reach: float, tint: Color, kind: int) -> void:
+func _spray(root: Vector3, tip: Vector3, reach: float, tint: Color, kind: int, wild := false) -> void:
 	var size := rng.randf_range(0.32, 0.65) * reach
 	var colour := tint.lerp(Color("bbbf68").srgb_to_linear(), rng.randf_range(0.0, 0.28))
-	for i in 52:
+	var count := 52
+	if wild:
+		count = rng.randi_range(24, 76)
+		size *= lerpf(0.52, 1.06, count / 76.0)
+	for i in count:
 		var aim := Vector3.RIGHT.rotated(Vector3.UP, i * 2.39996)
 		var out := aim * sqrt(rng.randf()) + Vector3.UP * rng.randf_range(-0.72, 0.89)
 		var p := _clear(root.lerp(tip, rng.randf_range(0.35, 1.26)) + out * size, kind)
+		if wild:
+			# Three clusters per spray, with a drooping outer tip.
+			var along := 0.54 + 0.25 * (i % 3)
+			var centre := root.lerp(tip, along) - Vector3.UP * size * pow(along, 3.0) * 0.57
+			p = _clear(centre + out * size * 0.83, kind)
 		var axis := (aim + Vector3.UP * rng.randf_range(-1.6, 0.51)).normalized()
 		var length := rng.randf_range(0.051, 0.109)
 		var width := aim.cross(Vector3.UP).rotated(axis, rng.randf_range(-1.0, 1.0)) * length * 0.69
