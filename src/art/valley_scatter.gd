@@ -401,6 +401,9 @@ func _make(key: Vector3i) -> void:
 	var origin := Vector3((key.y + 0.5) * cell, 0.0, (key.z + 0.5) * cell)
 	var points := PackedVector3Array()
 	var sc: Array = d.scale
+	if d.has("walks"):
+		_by_walks(s, d, Rect2(key.y * cell, key.z * cell, cell, cell), rng, origin, xfs, points, shapes)
+		n = 0
 	for k in n:
 		var x := (key.y + rng.randf()) * cell
 		var z := (key.z + rng.randf()) * cell
@@ -435,6 +438,35 @@ func _make(key: Vector3i) -> void:
 					continue
 			_place(s, d, cx, cz, piece, size, turn, origin, xfs, points, shapes)
 	_finish(node, s, d, origin, pieces, xfs, points, shapes)
+
+
+## A species at the boardwalks' feet (`walks` {per_m, out: [from, to], door}; #2301): weeds and stones where wheels and
+## boots don't go, `out` m from a walk's street edge, none within `door` m of its door's flight.
+func _by_walks(s: Species, d: Dictionary, box: Rect2, rng: RandomNumberGenerator, origin: Vector3,
+		xfs: Array, points: PackedVector3Array, shapes: Array) -> void:
+	var rule: Dictionary = d.walks
+	var sc: Array = d.scale
+	var pm := float(d.get("patch_m", 3.0))
+	for w in art.walks.size():
+		var walk: Vector4 = art.walks[w]
+		var a := maxf(walk.x, box.position.x)
+		var b := minf(walk.y, box.end.x)
+		var edge: float = walk.z * art.tuning.walk_edge
+		if b <= a or edge < box.position.y or edge >= box.end.y:
+			continue
+		for k in int(round((b - a) * float(rule.per_m))):
+			var x := rng.randf_range(a, b)
+			# (thickest against the walk)
+			var out := lerpf(float(rule.out[0]), float(rule.out[1]), pow(rng.randf(), 1.7))
+			var size := rng.randf_range(float(sc[0]), float(sc[1]))
+			var turn := rng.randf() * TAU
+			var piece := rng.randi() % s.near.size()
+			var pn := _noise.get_noise_2d(x / pm + 17.0, edge) * 0.5 + 0.5
+			if rng.randf() > lerpf(1.0, smoothstep(0.4, 0.62, pn), float(d.get("patch", 0.0))):
+				continue
+			if absf(x - walk.w) < art.door_w[w] * 0.5 + float(rule.door):
+				continue
+			_place(s, d, x, edge - walk.z * out, piece, size, turn, origin, xfs, points, shapes)
 
 
 ## One instance at (x, z): stood on the ground (sunk, leaning with the slope), its body's shape kept.

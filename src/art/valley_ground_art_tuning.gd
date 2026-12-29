@@ -33,6 +33,12 @@ extends Resource
 @export var street_lane := 2.4
 @export var lane_wander := 0.45
 @export var walk_edge := 7.65
+## The walks' feet (#2301): the grit along them and how far out (m), the path worn to each door (half-width, reach, m),
+## and the loose gravel off the wheels' lines.
+@export var verge_grit := 0.7
+@export var verge_m := 1.6
+@export var path_m := Vector2(0.75, 3.6)
+@export var street_gravel := 0.55
 @export var hoof_density := 0.9
 @export var hoof_depth := 0.018
 @export var manure_density := 3.0
@@ -52,6 +58,6 @@ extends Resource
 
 ## The dials the shader takes, by name.
 const DIALS := ["rock_from", "rock_full", "water_near", "grade", "grade_sat", "street_tint", "trail_tint", "packed_dark", "rut_dark",
-	"rut_depth", "rut_half", "gauge", "street_lane", "lane_wander", "walk_edge", "hoof_density",
+	"rut_depth", "rut_half", "gauge", "street_lane", "lane_wander", "walk_edge", "verge_grit", "verge_m", "path_m", "street_gravel", "hoof_density",
 	"hoof_depth", "manure_density", "straw_density", "puddle_cover", "detail_far", "scan_soft",
 	"berm_h", "berm_light", "rut_shadow", "grassland_a", "grassland_b", "grassland_near", "grassland_far", "grassland_tufts", "grass_cover"]

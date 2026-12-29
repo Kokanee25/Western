@@ -27,6 +27,9 @@ extends Resource
 ## pad): grows only from `inner` m off the rect's edge, thinning to nothing at `outer`; `side` (a direction from the
 ## rect's middle) favours that half, down to `side_min` (0..1) opposite. The pad itself stays clear (kept_clear).
 
+## #2301 added `walks` {per_m, out: [from, to], door}: at Main Street's boardwalks' feet only, so many a metre of walk,
+## from..to m out from its street edge, none within `door` m of its door's flight; `patch` as elsewhere.
+
 @export var species: Array[Dictionary] = [
 	{"name": "grass", "dir": "res://assets/props/scans/grass_medium_02/",
 	 "meshes": ["grass_medium_02_a", "grass_medium_02_c", "grass_medium_02_e"],
@@ -84,6 +87,20 @@ extends Resource
 	 "on_road": [1, 2], "inside": 0.8, "squash": 0.55, "cluster": [3, 0.35, 1],
 	 "cell": 32.0, "per_100m2": 2.0, "range": 30.0, "near_m": 30.0, "fade": 8.0, "scale": [1.6, 3.2],
 	 "sink": 0.35, "tilt": 1.0, "shadows": false, "tint": [0.6, 0.5, 0.4], "patch": 0.7, "patch_m": 7.0},
+	# At the walks' feet (#2301): dry weeds and stones along the drip line, broken by every door's worn path.
+	{"name": "walk_weeds", "dir": "res://assets/props/scans/grass_medium_01/",
+	 "meshes": ["grass_medium_01_small_a_lod0", "grass_medium_01_mid_a_lod0", "grass_medium_01_mid_c_lod0"],
+	 "walks": {"per_m": 7.0, "out": [0.02, 0.42], "door": 0.5},
+	 "cell": 24.0, "per_100m2": 0.0, "range": 36.0, "near_m": 36.0, "fade": 8.0, "scale": [0.7, 1.7],
+	 "sink": 0.08, "tilt": 0.6, "shadows": true, "tint": [0.92, 0.88, 0.7],
+	 "plant": {"saturation": 0.75, "brightness": 0.9, "vary": 0.35, "translucency": 0.45, "bend": 0.35, "foot_dark": 0.4,
+		"albedo": "res://assets/props/scans/grass_medium_01/textures/grass_medium_01_dry_diff_1k_alpha.png"},
+	 "patch": 0.95, "patch_m": 2.2},
+	{"name": "walk_stones", "dir": "res://assets/props/scans/namaqualand_stones_01/",
+	 "meshes": ["namaqualand_stones_01_b", "namaqualand_stones_01_c", "namaqualand_stones_01_e"],
+	 "walks": {"per_m": 6.0, "out": [0.03, 1.1], "door": 0.2},
+	 "cell": 24.0, "per_100m2": 0.0, "range": 32.0, "near_m": 32.0, "fade": 8.0, "scale": [0.7, 2.4],
+	 "sink": 0.45, "tilt": 1.0, "shadows": true, "tint": [1.0, 0.95, 0.88], "patch": 0.5, "patch_m": 1.8},
 	{"name": "rocks", "dir": "res://assets/props/scans/namaqualand_rocks_01/",
 	 "meshes": ["namaqualand_rocks_02_a", "namaqualand_rocks_02_c", "namaqualand_rocks_02_d"],
 	 "cell": 64.0, "per_100m2": 0.8, "range": 160.0, "near_m": 45.0, "fade": 25.0, "scale": [2.5, 6.0],
