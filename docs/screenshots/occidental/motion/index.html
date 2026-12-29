@@ -18,32 +18,33 @@ h2{font-size:clamp(1.55rem,3.8vw,2rem)}
 p{color:#c1ccc5;margin:5px 0 0}
 a{color:#f5d4a1;text-underline-offset:4px}
 #download{display:flex;align-items:center;gap:7px;text-decoration:none;border:1px solid #79684c;padding:10px 14px;white-space:nowrap;border-radius:4px}
-nav{align-items:stretch}
-button{cursor:pointer;flex:1;padding:6px;background:#1e2b27;color:inherit;text-align:left;border:1px solid #364641;border-radius:4px;font:inherit;justify-content:flex-start;gap:12px}
+nav{align-items:stretch;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+button{min-width:0;cursor:pointer;flex:1;padding:6px;background:#1e2b27;color:inherit;text-align:left;border:1px solid #364641;border-radius:4px;font:inherit;justify-content:flex-start;gap:12px}
 button[aria-pressed=true]{border-color:#ecc181;background:#2f3830}
 button:hover,#download:hover{background:#3f483e}
-button img{width:40%;aspect-ratio:1.6;object-fit:cover;border-radius:2px}
-button b{font-size:.98rem;line-height:1.18;font-weight:550}
+button img{width:36%;aspect-ratio:1.6;object-fit:cover;border-radius:2px}
+button b{overflow-wrap:anywhere;font-size:.92rem;line-height:1.18;font-weight:550}
 small{display:block;font:normal .86rem/1.4 system-ui;color:#c4cfc6;margin-top:4px}
 footer{border-top:1px solid #394841;margin-top:22px;padding-top:12px;color:#b6c4bc;font-size:.9rem}
 :focus-visible{outline:3px solid #ffca7a;outline-offset:3px}
-@media(min-width:701px) and (max-width:940px){nav{display:grid;grid-template-columns:1fr 1fr}}
-@media(max-width:700px){main{width:calc(100% - 28px)}nav{flex-direction:column;gap:9px}button img{width:96px}section{flex-wrap:wrap;gap:12px;padding:16px 0}header span{font-size:.76rem;letter-spacing:.12em}footer{flex-wrap:wrap}}
+@media(min-width:701px) and (max-width:970px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){main{width:calc(100% - 28px)}nav{display:flex;flex-direction:column;gap:9px}button img{width:96px}section{flex-wrap:wrap;gap:12px;padding:16px 0}header span{font-size:.76rem;letter-spacing:.12em}footer{flex-wrap:wrap}}
 </style>
 <main>
 <header><h1>Salt Creek</h1><span>Motion studies</span></header>
-<video id="player" controls playsinline muted loop preload="metadata" poster="corner.jpg" aria-label="Bracket failure">
-<source src="corner.mp4" type="video/mp4"><source src="corner.webm" type="video/webm">
+<video id="player" controls playsinline muted loop preload="metadata" poster="damage.jpg" aria-label="Canvas damage">
+<source src="damage.mp4" type="video/mp4"><source src="damage.webm" type="video/webm">
 </video>
-<section><div aria-live="polite"><h2 id="title">Bracket failure</h2><p id="caption">A fall near the right arm pulls it free. The left end holds.</p></div>
-<a id="download" href="corner.mp4" download="Salt-Creek-corner.mp4"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Save MP4</a></section>
+<section><div aria-live="polite"><h2 id="title">Canvas damage</h2><p id="caption">A flap catches during the fall. Four shots and a separate fire damage the next awning.</p></div>
+<a id="download" href="damage.mp4" download="Salt-Creek-damage.mp4"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Save MP4</a></section>
 <nav aria-label="Choose a clip">
-<button aria-pressed="true" data-file="corner" data-caption="A fall near the right arm pulls it free. The left end holds."><img src="corner.jpg" alt=""><b>Bracket failure<small>0:06</small></b></button>
+<button aria-pressed="true" data-file="damage" data-caption="A flap catches during the fall. Four shots and a separate fire damage the next awning."><img src="damage.jpg" alt=""><b>Canvas damage<small>0:06</small></b></button>
+<button aria-pressed="false" data-file="corner" data-caption="A fall near the right arm pulls it free. The left end holds."><img src="corner.jpg" alt=""><b>Bracket failure<small>0:06</small></b></button>
 <button aria-pressed="false" data-file="awning" data-caption="The saloon awning gives way in slow motion."><img src="awning.jpg" alt=""><b>Balcony fall<small>0:06</small></b></button>
 <button aria-pressed="false" data-file="horses" data-caption="The horses shift their weight at the hitching rail."><img src="horses.jpg" alt=""><b>Hitching rail<small>0:04</small></b></button>
 <button aria-pressed="false" data-file="wind" data-caption="A breeze moves through the trees outside the Occidental."><img src="wind.jpg" alt=""><b>Cottonwoods<small>0:04</small></b></button>
 </nav>
-<footer><span>Silent Godot captures</span><a href="corner.webm" id="alt" download>Save WebM instead</a></footer>
+<footer><span>Silent Godot captures</span><a href="damage.webm" id="alt" download>Save WebM instead</a></footer>
 </main>
 <script>
 const player=document.getElementById('player'), buttons=document.querySelectorAll('button');

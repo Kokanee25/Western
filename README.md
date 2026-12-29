@@ -1,6 +1,6 @@
 # Salt Creek · The New Occidental
 
-**Working branch** [chatgpt/occidental-lab](https://github.com/Kokanee25/Western/tree/chatgpt/occidental-lab) · [Gallery](docs/screenshots/occidental/README.md) · [Run the lab](tools/occidental/README.md) · [Bracket failure](docs/screenshots/occidental/README.md#bracket-failure) · [1080p awnings](docs/screenshots/occidental/README.md#saloon-awnings-at-1080p) · [Videos](docs/screenshots/occidental/README.md#play-the-clips)
+**Working branch** [chatgpt/occidental-lab](https://github.com/Kokanee25/Western/tree/chatgpt/occidental-lab) · [Gallery](docs/screenshots/occidental/README.md) · [Run the lab](tools/occidental/README.md) · [Canvas damage](docs/screenshots/occidental/README.md#canvas-damage) · [Bracket failure](docs/screenshots/occidental/README.md#bracket-failure) · [1080p awnings](docs/screenshots/occidental/README.md#saloon-awnings-at-1080p) · [Videos](docs/screenshots/occidental/README.md#play-the-clips)
 
 This branch explores daylight, materials and physical detail on Salt Creek’s Main Street in Godot. The visual reference is [Backyard](https://github.com/RezAIT00/backyard). The period, buildings and characters belong to Salt Creek. The lab starts at `18877bb` and keeps the experiments behind launch options. Keep work on this branch unless the project owner asks to merge.
 
@@ -10,6 +10,7 @@ This branch explores daylight, materials and physical detail on Salt Creek’s M
 
 Give the next session the branch link above and ask it to read this page, [the lab guide](tools/occidental/README.md) and the [art notes](docs/lanes/art.md). The Git history preserves each experiment. The [status log](docs/status/2026-12-26_onward.md) records measurements and limitations. The repository contains project files and notes. Chat history, credentials and personal game saves stay outside it.
 
+* Run `python3 tools/occidental/lab.py ground canvas --damage` for six stills of a fall, four shots and a separate fire. Add `--motion` for the sequence.
 * Use `canvas` for the interactive saloon awnings and `foothills` for the previous lighting and landscaping pass.
 * The [balcony clip](docs/screenshots/occidental/README.md#canvas-fall-test) uses a three-bay cutaway. The same awnings are on the saloon in the playable valley. Sleep in a bed and reload in `canvas` mode to keep tears, bent frames and broken brackets. Run `python3 tools/occidental/lab.py stills canvas --corner` to reproduce the off-center fall.
 * Inspect the 1080p [shopfront and foothills comparisons](docs/screenshots/occidental/README.md#foothills-and-afternoon-shade) before changing the look. Preserve the matched cameras and label any new comparison.
@@ -39,6 +40,6 @@ git sparse-checkout set docs/screenshots/occidental tools/occidental
 python3 tools/occidental/recover.py --out ../Salt-Creek-Downloads
 ```
 
-The recovery tool checks all 35 downloads against their SHA-256 checksums. The corner study has its own MP4, WebM and `Salt-Creek-Corner-1080p.zip`. Find the three earlier MP4s in `Salt-Creek-Videos.zip`. The five saloon views are in `Salt-Creek-Canvas-1080p.zip`. Omit `--out` for verification alone. Choose a new output folder each time. Open `Salt-Creek-Foothills.html` locally to compare both passes offline.
+The recovery tool checks all 38 downloads against their SHA-256 checksums. Find the latest stills in `Salt-Creek-Canvas-Damage-1080p.zip` with matching MP4 and WebM files alongside it. The corner study has its own MP4, WebM and `Salt-Creek-Corner-1080p.zip`. Find the three earlier MP4s in `Salt-Creek-Videos.zip`. The five saloon views are in `Salt-Creek-Canvas-1080p.zip`. Omit `--out` for verification alone. Choose a new output folder each time. Open `Salt-Creek-Foothills.html` locally to compare both passes offline.
 
 The [offline folder](docs/screenshots/occidental/offline) contains 18 comparison pages with shared PNGs. Keep the gallery folders together or use the recovery tool to make self-contained copies. The two original patches are historical experiments against `18877bb`. The daylight patch includes the generated concept image and an earlier default grade. The lab uses an optional daylight grade. Applying either patch over this branch can conflict with later work.

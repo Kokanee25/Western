@@ -19,6 +19,10 @@ func _run() -> void:
 	var vp := SubViewport.new()
 	var corner := "--corner" in OS.get_cmdline_user_args()
 	vp.size = Vector2i(960, 540) if corner else Vector2i(1280, 720)
+	var damage := "--damage" in OS.get_cmdline_user_args()
+	var motion := "--motion" in OS.get_cmdline_user_args()
+	if damage:
+		vp.size = Vector2i(960, 540) if motion else Vector2i(1920, 1080)
 	vp.own_world_3d = true
 	vp.msaa_3d = Viewport.MSAA_2X
 	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -46,6 +50,12 @@ func _run() -> void:
 	sun.look_at(Vector3(0.55, -0.83, -0.4), Vector3.UP)
 	var house := _balcony(vp)
 	var bay: Canvas = house.get_member("study/street/beam/1").get_node("Sunshade/CanvasContact")
+	if damage:
+		var ok := await _damage_study(house, vp, camera, out, motion)
+		vp.queue_free()
+		await get_tree().process_frame
+		get_tree().quit(0 if ok else 1)
+		return
 	var man := HumanBody.new()
 	man.rng_seed = 7
 	man.position = Vector3(-0.19, 6.2, 0)
@@ -106,7 +116,7 @@ func _drop(man: HumanBody) -> void:
 	for rb: RigidBody3D in man.parts.values():
 		rb.global_transform = Transform3D(turn * rb.global_basis, turn * (rb.global_position - centre) + offset)
 		rb.angular_velocity = Vector3(0.78, 0, 0.14)
-		rb.linear_velocity = Vector3(0.18, -0.28, 0.95 if corner else 0.55) + rb.angular_velocity.cross(rb.global_position - offset)
+		rb.linear_velocity = Vector3(0.18, -0.28, 0.95 if corner else (0.20 if "--damage" in OS.get_cmdline_user_args() else 0.55)) + rb.angular_velocity.cross(rb.global_position - offset)
 
 
 func _balcony(vp: SubViewport) -> Structure:
@@ -160,3 +170,83 @@ func _solid(parent: Node, at: Vector3, size: Vector3) -> void:
 	solid.add_child(collision)
 	solid.position = at
 	parent.add_child(solid)
+
+
+## A real fall, followed by a close view of the next bay. Advance the same
+## physics ticks for the stills and the movie, drawing only the frames needed.
+func _damage_study(house: Structure, vp: SubViewport, cam: Camera3D, out: String, motion: bool) -> bool:
+	var bay: Canvas = house.get_member("study/street/beam/1").get_node("Sunshade/CanvasContact")
+	var other: Canvas = house.get_member("study/street/beam/2").get_node("Sunshade/CanvasContact")
+	var man := HumanBody.new()
+	man.rng_seed = 7
+	man.position = Vector3(-0.19, 6.2, 0)
+	vp.add_child(man)
+	# Warm bounce off the sunlit boards under the cutaway.
+	var bounce := OmniLight3D.new()
+	bounce.position = Vector3(0.25, 1.26, 2.64)
+	bounce.omni_range = 4.9
+	bounce.light_color = Color("ffe2c4")
+	bounce.light_energy = 2.1
+	vp.add_child(bounce)
+	var balls := Ballistics.new()
+	vp.add_child(balls)
+	for i in 3:
+		await get_tree().physics_frame
+	_drop(man)
+	var peak := 0
+	var frame := 0
+	var stills := {41: "impact", 48: "wrap", 70: "release", 108: "holes", 220: "fire", 505: "char"}
+	for i in 506:
+		if i < 80:
+			var follow := smoothstep(28, 69, i)
+			cam.position = Vector3(1.05, 5.75 - 2.2 * follow, 3.15)
+			cam.look_at(Vector3(-0.05, 4.38 - 1.93 * follow, 0.58), Vector3.UP)
+			cam.fov = 39.0
+			if i >= 46:
+				var slide := smoothstep(49, 75, i)
+				cam.position = Vector3(1.86, 2.2 - slide * 1.12, 3.0 + slide * 1.0)
+				cam.look_at(Vector3(0.0, 2.96 - slide * 2.26, 0.90), Vector3.UP)
+				cam.fov = 32.0 + slide * 12.0
+		else:
+			var centre := other.frame.to_global(Vector3(0.0, -0.32, 0.63))
+			var widen := smoothstep(110, 210, i)
+			cam.position = centre + Vector3(0.24, 0.65, 0.62) * (1.0 + 1.6 * widen)
+			cam.look_at(centre, Vector3.UP)
+			cam.fov = 35.0
+		if i in [82, 88, 94, 100]:
+			var xz: Vector2 = [Vector2(-0.13, 0.56), Vector2(0.05, 0.65), Vector2(0.19, 0.47), Vector2(-0.03, 0.78)][(i-82)/6]
+			balls.fire(other.frame.to_global(Vector3(xz.x, -1.5, xz.y)), Vector3.UP, 238, 0.016, 0.0115)
+		if i == 81:
+			man.queue_free()
+		if i == 118:
+			other.damage.ignite(Vector2(0.56, 0.45))
+		if i == 249:
+			other.damage.douse(other.frame.to_global(Vector3(0,-0.3,0.6)), 1.2, 4.0)
+		await get_tree().physics_frame
+		var count := 0
+		for wrap in bay.wraps:
+			count += wrap.contacts
+		if count and i % 4 == 0:
+			var reach := 0.0
+			for flap: SolverCloth in bay.frame.find_children("*", "SolverCloth", false, false):
+				for v in flap.points_now():
+					reach = maxf(reach, -v.y)
+			print("Contact ", i, " points ", count, " reach ", reach)
+		peak = maxi(count, peak)
+		var take := (i >= 17 and i < 80) or (i >= 80 and i < 116 and i % 2 == 0) or (i >= 116 and i < 300 and i % 4 == 0) or (i >= 300 and i % 10 == 5)
+		if (not motion and not stills.has(i)) or (motion and not take):
+			continue
+		for shade: Canvas in house.find_children("CanvasContact", "Area3D", true, false):
+			shade.cloth.set_shader_parameter(&"study_time", i / 60.0)
+			for flap: SolverCloth in shade.frame.find_children("*", "SolverCloth", false, false):
+				flap.look.set_shader_parameter(&"study_time", i / 60.0)
+		var file := "frame_%03d" % frame if motion else String(stills[i])
+		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		await RenderingServer.frame_post_draw
+		if vp.get_texture().get_image().save_png("%s/%s.png" % [out, file]) != OK:
+			return false
+		frame += 1
+		if not motion or frame % 20 == 0:
+			print("Saved ", file, " on tick ", i, " holes ", other.damage.shots.size(), " radius ", other.damage.radius)
+	print("Damage study ", frame, " frames, contact peak ", peak, ", holes ", other.damage.shots.size())
+	return peak > 0 and bay.wraps.is_empty() and other.damage.shots.size() == 4 and other.damage.radius > 0.4 and not other.damage.burning

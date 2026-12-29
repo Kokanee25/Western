@@ -14,6 +14,9 @@ uniform float roller_end = 0.0;
 uniform float study_time = -1.0;
 uniform vec2 impact;
 uniform float strain = 0.0;
+uniform int hole_count = 0;
+uniform vec4 holes[32];
+uniform vec4 scorch = vec4(0.0);
 
 void vertex() {
 	if (wind) {
@@ -69,6 +72,27 @@ void fragment() {
 	ALBEDO = cloth * (0.60 + 0.55 * fade + 0.26 * dirt) + vec3(0.029, 0.021, 0.014) * fade;
 	if (loose && UV2.y > 0.5) {
 		ALBEDO = mix(ALBEDO, flax, 0.47 + 0.25 * UV2.x);
+	}
+	// Measure the unfolded sheet in metres, including the short valance.
+	vec2 p = vec2(UV.x * 2.98, min(UV.y, 1.0) * 1.33 + max(UV.y - 1.0, 0.0) * 0.34);
+	for (int i = 0; i < hole_count; i++) {
+		vec2 d = p - holes[i].xy;
+		float size = holes[i].z;
+		if (dot(d,d) > 4.0 * size * size) { continue; }
+		float a = atan(d.y, d.x) + holes[i].x * 47.0;
+		float r = length(d) / size + 0.13 * sin(7.0 * a) + 0.11 * cos(13.0 * a + holes[i].y * 6.0) + 0.1 * sin(a * 2.0);
+		if (r < 1.0) { discard; }
+		ALBEDO = mix(ALBEDO, flax * 0.52, 1.0 - smoothstep(1.0, 1.32, r));
+	}
+	if (scorch.z > 0.0) {
+		float teeth = sin(17.0*p.x + 8.0*p.y)*sin(21.0*p.y)*0.047 + sin(61.0*p.x)*0.013;
+		float edge = length((p - scorch.xy)*vec2(0.89, 1.26)) - scorch.z
+				+ teeth * smoothstep(0.0, 0.24, scorch.z);
+		edge += 0.006*sin(379.0*p.x + sin(91.0*p.y))*cos(287.0*p.y) + 0.021*(dirt-0.5);
+		if (edge < 0.0) { discard; }
+		vec3 ash = mix(vec3(0.011,0.006,0.004),vec3(0.060,0.023,0.009),smoothstep(0.025,0.09,edge));
+		ALBEDO = mix(ash, ALBEDO, smoothstep(0.025,0.100,edge + 0.035*(fade-0.5)));
+		EMISSION = vec3(2.8,0.38,0.02) * scorch.w * smoothstep(-0.4,0.7,sin(86.0*p.x + 42.0*p.y) + dirt - 0.45) * (1.0 - smoothstep(0.0,0.010,edge)) * (0.6 + dirt);
 	}
 	ROUGHNESS = 0.94;
 	SPECULAR = 0.13;

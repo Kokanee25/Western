@@ -164,6 +164,11 @@ func step(b: Bullet, delta: float) -> void:
 		q.exclude = b.exclude
 		Prof.count(&"q_balls")
 		var hit := Structure.resolve(space.intersect_ray(q))  # (a resting building's board made again: #2200)
+		# Thin cloth records the actual free flight up to the next obstacle.
+		# Never extend a stopped shot through a wall or straighten a ricochet.
+		if b.kind == &"" and is_inside_tree() and get_tree().has_group(&"occidental_awnings"):
+			get_tree().call_group(&"occidental_awnings", &"canvas_shot", get_viewport().find_world_3d(),
+					b.position, to if hit.is_empty() else hit.position, b.diameter)
 		if hit.is_empty():
 			b.position = to
 			remaining = 0.0

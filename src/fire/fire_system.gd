@@ -649,6 +649,8 @@ func _heat(m: StructureMember, amount: float) -> void:
 ## knocked back (it burns as if just lit). Others are cooled to boiling at most and soak it up. Burning
 ## lamp oil isn't put out by water (it floats, and goes on burning). Returns how many it put out.
 func douse(at: Vector3, radius: float, litres: float) -> int:
+	if is_inside_tree() and get_tree().has_group(&"occidental_awnings"):
+		get_tree().call_group(&"occidental_awnings", &"canvas_water", get_world_3d(), at, radius, litres)
 	# Up to date for water thrown now (once a frame: a bucket comes down as many splashes).
 	var wetted := AABB(at - Vector3.ONE * radius, Vector3.ONE * radius * 2.0)
 	if _grid_frame != Engine.get_physics_frames() or _resting_near(wetted):

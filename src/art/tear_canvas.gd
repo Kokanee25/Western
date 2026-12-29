@@ -14,6 +14,9 @@ const SEAM := 4
 const TRAVEL := 0.32
 const PLAYER_KG := 80.0
 
+const Wrap := preload("res://src/art/canvas_wrap.gd")
+var damage := preload("res://src/art/canvas_damage.gd").new()
+var wraps: Array[Wrap] = []
 var rack := preload("res://src/art/awning_rack.gd").new()
 var frame: Node3D
 var cover: MeshInstance3D
@@ -41,6 +44,7 @@ func fit(sheet: MeshInstance3D) -> void:
 	cloth.set_shader_parameter(&"wind", true)
 	rack.bind(cloth)
 	cover.material_override = cloth
+	damage.bind(cover)
 	cover.extra_cull_margin = 1.4
 	collision_layer = 0
 	collision_mask = Layers.RAGDOLL | Layers.WORLD
@@ -57,16 +61,42 @@ func fit(sheet: MeshInstance3D) -> void:
 	add_to_group(&"occidental_awnings")
 
 
-## A bed save keeps only the permanent bend and the torn strips, in order.
+func _exit_tree() -> void:
+	damage.stop()
+
+
+func canvas_shot(world: World3D, a: Vector3, b: Vector3, diameter: float) -> void:
+	if world == get_world_3d() and not frame.get_parent().broken:
+		damage.trace(frame.to_local(a), frame.to_local(b), diameter, rack)
+
+
+## The valley has no building fire controller. Use the debug ignition
+## action on the visible canvas, stopping the aim ray at solid cover.
+func light_from(eye: Vector3, aim: Vector3, exclude: Array[RID]) -> void:
+	var ray := PhysicsRayQueryParameters3D.create(eye, aim, Layers.WORLD, exclude)
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	var uv := damage.trace(frame.to_local(eye), frame.to_local(hit.get("position", aim)), 0.0, rack)
+	if uv.is_finite():
+		damage.ignite(uv)
+
+
+func canvas_water(world: World3D, at: Vector3, reach: float, litres: float) -> void:
+	if world == get_world_3d():
+		damage.douse(at, reach, litres)
+
+
+## A bed save keeps permanent damage even on a sheet without a fall.
 ## The supporting member supplies a stable ID regardless of scene order.
 func save_dict() -> Dictionary:
-	if cuts.is_empty() or frame.get_parent().broken:
+	if frame.get_parent().broken or (cuts.is_empty() and damage.shots.is_empty() and damage.radius == 0.0):
 		return {}
-	return {"cuts": cuts.duplicate(), "depths": _depths.duplicate(), "angle": _set_angle, "mounts": rack.failed}
+	var state := {"cuts": cuts.duplicate(), "depths": _depths.duplicate(), "angle": _set_angle, "mounts": rack.failed}
+	damage.save(state)
+	return state
 
 
 func load_dict(state: Dictionary) -> void:
-	if not cuts.is_empty() or frame.get_parent().broken:
+	if not cuts.is_empty() or not damage.shots.is_empty() or damage.radius > 0.0 or frame.get_parent().broken:
 		return
 	var spans = state.get("cuts")
 	var depths = state.get("depths")
@@ -85,6 +115,7 @@ func load_dict(state: Dictionary) -> void:
 		_detach(cut, depths[i], true)
 	if not cuts.is_empty() and state.get("mounts") is int and state.mounts in [1, 2, 3]:
 		rack.restore(state.mounts)
+	damage.restore(self, state)
 	var angle = state.get("angle")
 	if not cuts.is_empty() and angle is float and is_finite(angle):
 		_set_angle = clampf(angle, 0.0, 0.32)
@@ -93,11 +124,21 @@ func load_dict(state: Dictionary) -> void:
 
 func _physics_process(delta: float) -> void:
 	if frame.get_parent() is StructureMember and frame.get_parent().broken:
+		for wrap in wraps:
+			wrap.step(1.0, rack)
+		wraps.clear()
+		damage.stop()
 		frame.hide()
 		monitoring = false
 		set_physics_process(false)
 		return
 	rack.step(delta)
+	if Input.is_action_just_pressed(&"debug_ignite") and not FireSystem.find(get_tree()):
+		var player := get_tree().get_first_node_in_group(&"player") as Player
+		if player and player.camera and player.get_world_3d() == get_world_3d():
+			var cam := player.camera
+			light_from(cam.global_position, cam.global_position - cam.global_basis.z * 25.0, [player.get_rid()])
+	damage.step(self, delta)
 	if not is_instance_valid(_load) and stretch > 0.0:
 		stretch = move_toward(stretch, 0.0, delta * 2.45)
 		cloth.set_shader_parameter(&"strain", stretch)
@@ -146,7 +187,7 @@ func _physics_process(delta: float) -> void:
 				var pelvis := rack.sheet_point(frame.to_local((actor as HumanBody).parts.pelvis.global_position), DEPTH)
 				at.x = clampf(move_toward(at.x, pelvis.x, 0.26), -WIDTH * 0.499, WIDTH * 0.499)
 			_passed[actor] = true
-			if open_at(at.x):
+			if open_at(at.x) or damage.gone(Vector2(at.x / WIDTH + 0.5, at.z / DEPTH)):
 				continue
 			_load = actor
 			_hit = Vector2(at.x / WIDTH + 0.5, at.z / DEPTH)
@@ -167,6 +208,9 @@ func _physics_process(delta: float) -> void:
 		var dt := minf(delta, 1.0 / 30.0)
 		_angular_speed += ((_set_angle + stretch * 0.35 - angle) * 215.0 - _angular_speed * 13.0) * dt
 		frame.rotation.x += _angular_speed * dt
+	for i in range(wraps.size() - 1, -1, -1):
+		if not wraps[i].step(delta, rack):
+			wraps.remove_at(i)
 
 
 static func _lowest(part: RigidBody3D) -> Vector3:
@@ -347,7 +391,11 @@ func _flap(arrays: Array, indices: PackedInt32Array, side: int, settled: bool,
 				{"bend_stiffness": 0.045, "damping": 3.0, "floor_on": 0.0, "substeps": 5})
 	if flap:
 		frame.add_child(flap)
+		damage.bind(flap.mesh_instance)
 		flap.hold_on(pins)
+		var wrap := Wrap.new()
+		if wrap.start(_load, flap, side == 1, rack, fringe):
+			wraps.append(wrap)
 		flap.rest_speed = 0.04
 		flap.core.add_velocity(Vector3.DOWN * minf(4.0, _entry_speed * 0.8))
 		flap.mesh_instance.visibility_range_end = cover.visibility_range_end
@@ -372,5 +420,6 @@ func _flap(arrays: Array, indices: PackedInt32Array, side: int, settled: bool,
 		scrap.visibility_range_end = cover.visibility_range_end
 		scrap.extra_cull_margin = 1.4
 		frame.add_child(scrap)
+		damage.bind(scrap)
 	var threads := preload("res://src/art/loose_threads.gd").new()
 	threads.attach(frame, flap, fringe, tex, points, fabric, cut.x * 193 + cut.y * 3 + side)

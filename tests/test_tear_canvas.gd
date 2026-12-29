@@ -73,6 +73,16 @@ func test_player_stretches_and_ruptures_one_bay() -> void:
 				hanging += 1
 		check(fixed > 2 and hanging > 5, "hinges and hangs")
 	check_eq(count, original.surface_get_array_index_len(0), "every triangle accounted for")
+	var active := flaps[0] as SolverCloth
+	var indices := active.triangles()
+	var pts := active.points_now()
+	var a := pts[indices[0]]
+	var b := pts[indices[1]]
+	var c := pts[indices[2]]
+	var centre := (a + b + c) / 3.0
+	var normal := (b - a).cross(c - a).normalized()
+	panel.damage.trace(centre - normal * 0.03, centre + normal * 0.03, 0.011, panel.rack)
+	check(not panel.damage.shots.is_empty(), "bullet crosses a moving flap")
 	player.position = Vector3(0.54, 5.45, 0.68)
 	player.velocity = Vector3.ZERO
 	await physics_frames(52)
@@ -90,7 +100,22 @@ func test_ragdoll_rips_canvas_without_repeated_limb_hits() -> void:
 	house.add_child(man)
 	await physics_frames(2)
 	man.go_limp(Vector3.DOWN * 0.5)
-	await physics_frames(60)
+	var peak := 0
+	var ticks := 0
+	for i in 65:
+		await physics_frames(1)
+		var touching := 0
+		for wrap in panel.wraps:
+			touching += wrap.contacts
+		if touching > 0:
+			peak = maxi(peak, touching)
+			ticks += 1
+	print("Wrap contacts ", peak, " across ", ticks, " ticks")
+	check(peak > 3 and ticks >= 3, "cloth rides moving body")
+	await physics_frames(40)
+	check(panel.wraps.is_empty(), "body released")
+	for flap: SolverCloth in panel.frame.find_children("*", "SolverCloth", false, false):
+		check(not flap.core.has_body() and flap.stretch() < 1.15, "cloth lets go without runaway stretch")
 	print("Canvas ragdoll ", panel.absorbed, " J, cuts ", panel.cuts, " pelvis ", man.parts.pelvis.global_position)
 	check(panel.open_at(-0.44) and panel.absorbed > 0.0, "impact on the left")
 	check_eq(panel.cuts.size(), 1, "one person, one cut")
@@ -222,6 +247,13 @@ func test_valley_save_with_and_without_canvas_mode() -> void:
 	await physics_frames(80)
 	check_eq(short_bay.cuts.size(), 1, "player tore the shorter bay")
 	check(player.global_position.y < short_bay.global_position.y - 2.0, "player below the canvas")
+	middle.damage.puncture(Vector2(0.83, 0.37), 0.011)
+	var aim := short_bay.frame.to_global(Vector3(-1.01, -0.13, 0.24))
+	short_bay.light_from(aim - Vector3.UP, aim + Vector3.UP * 0.22, [])
+	check(short_bay.damage.burning, "lab ignition can target the intact cloth")
+	await physics_frames(21)
+	short_bay.damage.douse(short_bay.global_position, 2.3, 4)
+	check(not short_bay.damage.burning and short_bay.damage.radius > 0.0, "wet, charred canvas")
 	var slot := "test_valley_canvas_%d" % Time.get_ticks_usec()
 	check_eq(SaveGame.save(get_tree(), slot).error, OK, "save the valley")
 	var saved := SaveGame.read(slot)
@@ -320,3 +352,112 @@ func test_torn_weave_is_repeatable_and_depends_on_where_it_was_hit() -> void:
 	check(unique.size() > 18, "continuous torn edge instead of whole rows")
 	check(Canvas.rip_depth(32, cut, 0.42) != Canvas.rip_depth(32, Vector2i(16, 52), 0.42),
 			"sideways impact changes pattern")
+
+
+func test_shots_follow_free_flight_and_save_without_tearing() -> void:
+	var balls := Ballistics.new()
+	house.add_child(balls)
+	var block := StaticBody3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.5, 0.2, 1.0)
+	var solid := CollisionShape3D.new()
+	solid.shape = box
+	block.add_child(solid)
+	block.position = Vector3(-0.7, 4.7, 0.61)
+	house.add_child(block)
+	await physics_frames(2)
+	var through := balls.fire(Vector3(0.4, 5.6, 0.61), Vector3.DOWN, 240, 0.016, 0.011)
+	balls.fire(Vector3(-0.7, 5.6, 0.61), Vector3.DOWN, 240, 0.016, 0.011)
+	await physics_frames(2)
+	check(through.alive and through.position.y < 3.0, "thin canvas lets the ball through")
+	if not check_eq(panel.damage.shots.size(), 1, "the covered shot stops before the cloth"):
+		return
+	var shot := panel.damage.shots[0]
+	check_near(shot.x, 1.89, 0.005, "one actual puncture on the right")
+	check(panel.cuts.is_empty(), "a ball does not drop the roller")
+	balls.fire(Vector3(0.4, 1.5, 0.61), Vector3.UP, 240, 0.016, 0.011)
+	await physics_frames(2)
+	check_eq(panel.damage.shots.size(), 1, "same hole from underneath")
+	var slot := "canvas_shots_%d" % Time.get_ticks_usec()
+	check_eq(SaveGame.write(SaveGame.capture(get_tree()), slot), OK, "write holes")
+	var disk := SaveGame.read(slot)
+	DirAccess.remove_absolute(SaveGame.path_of(slot))
+	house.queue_free()
+	await physics_frames(2)
+	await _build_bays()
+	SaveGame.apply(get_tree(), {"awnings": disk.get("awnings", {})})
+	check_eq(panel.damage.shots.size(), 1, "saved with no tears")
+	check_eq(panel.cloth.get_shader_parameter(&"hole_count"), 1, "visible after loading")
+	panel._detach(Vector2i(40, 75), 0.6, true)
+	check_eq(panel.frame.get_node("WallFlap1").material_override.get_shader_parameter(&"hole_count"), 1,
+			"same coordinates on the folded cloth")
+
+
+func test_beam_fire_burns_through_and_water_preserves_the_scorch() -> void:
+	house.collapses = false  # The three test beams stand without posts.
+	var fire := FireSystem.new()
+	house.add_child(fire)
+	fire.ignite(panel.frame.get_parent())
+	await physics_frames(22)
+	check(panel.damage.burning, "catches from the beam")
+	var radius := panel.damage.radius
+	await physics_frames(55)
+	check(panel.damage.radius > radius and panel.damage.gone(Vector2(0.5, 0.13)), "fire opens the weave")
+	check(not panel.damage.gone(Vector2(0.83, 0.51)), "far side still carries weight")
+	var lit := panel.save_dict()
+	fire.douse(Vector3(6, 3.95, 0), 0.5, 2.0)
+	check(panel.damage.burning, "water too far away")
+	fire.douse(Vector3(0, 3.95, 0.1), 1.0, 12.0)
+	check(not panel.damage.burning, "water stops the spread")
+	var wet := panel.save_dict()
+	await physics_frames(16)
+	check_eq(wet, panel.save_dict(), "water leaves a permanent charred edge")
+	house.queue_free()
+	await physics_frames(2)
+	await _build_bays()
+	panel.load_dict(wet)
+	check_eq(panel.save_dict(), wet, "cold char restored")
+	var adjacent: Canvas = house.get_member("test_awning/street/beam/0").get_node("Sunshade/CanvasContact")
+	adjacent.load_dict(lit)
+	await physics_frames(10)
+	check(adjacent.damage.burning and adjacent.damage.radius > lit.fire.z, "active burn resumes")
+
+
+func test_ash_does_not_catch_a_fall_or_leave_a_floating_sign() -> void:
+	panel.damage.ignite(Vector2(0.53, 0.6))
+	for i in 170:
+		panel.damage.step(panel, 0.1)
+	check(not panel.damage.burning and panel.damage.radius >= panel.damage.ASH, "fuel runs out")
+	check(not panel.frame.get_node("Roller").find_children("*", "Label3D", false, false)[0].visible, "lettering gone")
+	var player := load("res://scenes/player.tscn").instantiate() as Player
+	player.input_enabled = false
+	player.position = Vector3(0, 5.4, 0.56)
+	house.add_child(player)
+	await physics_frames(55)
+	check(panel.absorbed == 0.0 and panel.cuts.is_empty() and player.position.y < 3.0, "falls right through")
+
+
+func test_shot_through_a_released_corner_and_restored_flap() -> void:
+	panel._detach(Vector2i(34, 58), 0.48, true)
+	panel.rack.restore(2)
+	var a := panel.frame.to_global(Vector3(1.18, 1, 1.13))
+	panel.canvas_shot(panel.get_world_3d(), a, a + Vector3.DOWN * 3.0, 0.011)
+	check(panel.damage.shots.is_empty(), "shot misses pulled-in corner")
+	a = panel.frame.to_global(Vector3(1.18, 1, 0.4))
+	panel.canvas_shot(panel.get_world_3d(), a, a + Vector3.DOWN * 3.0, 0.011)
+	check_eq(panel.damage.shots.size(), 1, "shot crosses the sloping sheet")
+	panel.damage.trace(Vector3(0,-0.25,-0.3), Vector3(0,-0.25,0.25), 0.011, panel.rack)
+	check_eq(panel.damage.shots.size(), 2, "shot pierces the folded wall flap")
+	for i in 48:
+		panel.damage.puncture(Vector2(0.01 + 0.019 * i, 0.8), 0.011)
+	check_eq(panel.damage.shots.size(), 32, "bounded shader data")
+
+
+func test_valley_bucket_arc_hits_the_live_rim_before_the_floor() -> void:
+	panel.light_from(Vector3(0, 2, 0.6), Vector3(0, 4.1, 0.6), [])
+	await physics_frames(12)
+	check(panel.damage.burning, "aimed lab ignition with no fire controller")
+	var at := BucketViewmodel._fly(panel.get_world_3d().direct_space_state, Vector3(0, 2, 0.6),
+			Vector3.UP * 8.0, [], [panel], 0.25)
+	check(at.is_finite() and not panel.damage.burning, "water arc reaches live edge")
+	check(panel.damage.shots.is_empty(), "aim ray does not puncture fabric")

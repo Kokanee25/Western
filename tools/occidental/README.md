@@ -256,9 +256,26 @@ The cloth and the cottonwoods use the same travelling gust in their shaders. One
 
 Try hitting near the front of a bay, off to one side. Each bracket takes a share of the energy the canvas absorbs, based on distance from the wall and position between the arms. A share above 205 joules pulls that arm out. This is a gameplay tuning value. The released arm hangs from the roller, which swings down around the opposite pin. If both fastenings go, the top seam still holds the fabric and roller. The lettering stays with the front band.
 
-Contact follows the tilted, retracted sheet. Wind, threads, ironwork and loose scraps are visual. Each bay handles one falling body at a time. The usual landing and injury rules still apply.
+Contact follows the tilted, retracted sheet. Wind, threads and swinging ironwork are visual. Each bay handles one falling body at a time. The usual landing and injury rules still apply.
 
-Sleep in a bed to save damage. Load that save in `canvas` mode to see the holes and bent frames again. Each damaged bay stores the edges and depth of its tears, the permanent bend and which mounts gave way. Older saves keep both arms attached. Flaps hang in a settled pose on load and still move in the wind. The exact folds and motion at bedtime are discarded. Earlier modes have no live awnings, so saving again in those modes omits the damage.
+**Cloth contact, shots and fire**
+
+With the native cloth solver, a fall carries the torn edges around the moving player capsule or ragdoll limbs. The nearest loose ends can catch for up to 0.22 seconds. They slip off sooner if they reach their limit. The two seams remain pinned. The solver follows the person for at most 0.75 seconds. The cloth cushions the original fall. A loose flap cannot haul a person back up.
+
+In `play canvas`, aim up through the stripes from the boardwalk. Each unobstructed leg of a ball or pellet's path can pierce the sheet, the hem and the moving or resting flaps. A hit leaves a ragged hole without stopping the projectile or igniting the sheet. The latest 32 distinct punctures per bay travel with the stripes. The shot follows the mesh and the bracket movement. The small wind displacements are visual.
+
+In a debug build of the valley, aim at intact cloth and press Ctrl+L to light that spot. The valley leaves town fire off. In scenes with a fire controller, a burning support or nearby heat can ignite the cloth. To stop the burn, choose the bucket with 4, fill it at a trough with R and throw water at the burning rim. The burned opening stays clear for a subsequent fall. A bay tracks one spreading burn. The fabric does not ignite the surrounding buildings. The game's normal lamp ignition setting is unchanged.
+
+Run these from the project root for the six 1920 × 1080 stills and the separate 960 × 540 sequence of 148 frames.
+
+```sh
+python3 tools/occidental/lab.py ground canvas --damage
+python3 tools/occidental/lab.py ground canvas --damage --motion
+```
+
+The three-bay cutaway follows a ragdoll through the center awning. The next shot moves to the right bay, where four rounds pass upward. The study then lights that sheet directly and douses it. The valley and component tests cover the saved damage and the burning timber separately. Play the movie at 24 fps. It takes one frame per tick during the fall, then samples every two, four and finally ten ticks so the burn and cooldown fit into six seconds.
+
+Sleep in a bed to save damage. Load that save in `canvas` mode to see the holes and bent frames again. Each damaged bay stores the edges and depth of its tears, the permanent bend and which mounts gave way. Punctures, char and any active burn also survive a reload. Older saves keep both arms attached. Flaps hang in a settled pose on load and still move in the wind. The exact folds and motion at bedtime are discarded. Earlier modes have no live awnings, so saving again in those modes omits the damage.
 
 Run `python3 tools/occidental/lab.py check canvas` for the automated valley check. It drops a ragdoll and the player onto two separate saloon awnings, saves to a temporary test slot, builds the street again and checks the restored damage. It also runs the smaller tests for repeated falls, untouched neighbours and broken beams.
 

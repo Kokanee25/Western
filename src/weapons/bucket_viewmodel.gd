@@ -186,13 +186,21 @@ func _let_go() -> Dictionary:
 	var landed: Array[Vector3] = []
 	var fire := FireSystem.find(get_tree())
 	var put_out := 0
+	var canvas: Array[Node] = []
+	for bay in get_tree().get_nodes_in_group(&"occidental_awnings"):
+		if bay.damage.burning and bay.get_world_3d() == get_world_3d():
+			canvas.append(bay)
 	for i in DROPS:
 		var dir := fwd.rotated(basis.y, deg_to_rad(_rng_throw.randf_range(-SPREAD_ACROSS, SPREAD_ACROSS)))
 		dir = dir.rotated(basis.x, deg_to_rad(_rng_throw.randf_range(-SPREAD_UP, SPREAD_UP)))
 		var v := dir * THROW_SPEED * _rng_throw.randf_range(0.8, 1.1) + Vector3.UP * THROW_LIFT
 		if _player:
 			v += _player.velocity
-		var at := _fly(space, from, v, exclude)
+		var at := _fly(space, from, v, exclude, canvas, each)
+		for j in range(canvas.size() - 1, -1, -1):
+			if not canvas[j].damage.burning:
+				put_out += 1
+				canvas.remove_at(j)
 		if at == Vector3.INF:
 			continue
 		landed.append(at)
@@ -207,7 +215,8 @@ func _let_go() -> Dictionary:
 
 
 ## Where a drop leaving `from` at `v` comes down (Vector3.INF if it doesn't within FLIGHT).
-static func _fly(space: PhysicsDirectSpaceState3D, from: Vector3, v: Vector3, exclude: Array[RID]) -> Vector3:
+static func _fly(space: PhysicsDirectSpaceState3D, from: Vector3, v: Vector3, exclude: Array[RID],
+		canvas: Array[Node] = [], litres := 0.0) -> Vector3:
 	var p := from
 	var t := 0.0
 	while t < FLIGHT:
@@ -216,6 +225,10 @@ static func _fly(space: PhysicsDirectSpaceState3D, from: Vector3, v: Vector3, ex
 		var q := PhysicsRayQueryParameters3D.create(p, next, Layers.WORLD | Layers.PEOPLE)
 		q.exclude = exclude
 		var hit := space.intersect_ray(q)
+		for bay in canvas:
+			var wet: Vector3 = bay.damage.splash(p, hit.get("position", next), litres)
+			if wet.is_finite():
+				return wet
 		if not hit.is_empty():
 			return hit.position
 		p = next

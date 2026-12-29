@@ -114,3 +114,8 @@ func sheet_point(p: Vector3, depth: float) -> Vector3:
 
 func displacement(x: float, fraction: float) -> Vector3:
 	return (_shift + x * _slope) * fraction
+
+
+func roller_local(point: Vector3) -> Vector3:
+	var x := (point.x - _shift.x) / (1.0 + _slope.x)
+	return point - displacement(x, 1.0)
