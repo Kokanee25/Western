@@ -11,7 +11,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   windows' share 1.4; its dust shafts at `moon_gain` 4 (#1831), their strength Sean's on #1842.
   Traps: a lab run's first variant renders darker: compare the rest. Render grades in the valley: saloon B's `render_frame.gd` `grade=0..4`,
   the church's `render_valley.gd -- --grade=NAME`. Day exposure by the sun (`config/looks/real_light.json`). SDFGI off (#643).
-- **What came in of ChatGPT's Occidental lab** (#2301, our own code; PR open for Sean's call): `WalkWood`, the trees' leaf cards, the ground at the walks' feet, five
+- **What came in of ChatGPT's Occidental lab** (#2301, our own code; PR #2302 waits on #2303): `WalkWood`, the trees' leaf cards, the ground at the walks' feet, five
   street trees (a `tree` in `config/valley_street.json`). Cost and stills of any look at the valley's four places: `tools/look_cost.gd -- --world=valley`
   (`--stills --region=saloon,16` under lavapipe: ~5 min a view).
 - **Material library** (`config/material_library.json`, `SamplePanel`, `scan_wood.gdshader`; LAYOUT
