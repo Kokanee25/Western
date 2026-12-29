@@ -1,8 +1,82 @@
 # Salt Creek · The New Occidental
 
-[Canopy](#canopy) · [East block](#east-block) · [Coat, timber and dirt](#coat-timber-and-dirt) · [The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
+[Ground, timber and indirect light](#ground-timber-and-indirect-light) · [Canopy](#canopy) · [East block](#east-block) · [Coat, timber and dirt](#coat-timber-and-dirt) · [The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
 
 Godot 4.7.2 captured these views under fixed sunlight with software Vulkan. Each pair uses the same camera. Select a picture to see it at full size. Rounds 5 through 7 include the saloon, hotel and jail. Earlier studies isolate the saloon or its boardwalk.
+
+## Ground, timber and indirect light
+
+[Play this pass](../../../tools/occidental/README.md#ground-timber-and-indirect-light) · [Backyard reference](https://github.com/RezAIT00/backyard/blob/main/docs/pictures/store_front.jpg)
+
+Compare the cracked earth and gravel where they meet the stairs. Look along the boards for cupping at the edges, worn paint and rain streaks. In the yard, the trough darkens toward the ground. The saloon has seen more wear than the hotel.
+
+The direct light and trees stay fixed. The new pass increases sky fill and the range and strength of screen-space indirect light. Both versions were captured again after ten warm-up frames for the reflection probes. They show the saloon, hotel and jail on valley terrain without townspeople. Godot rendered them with reduced texture imports on software Vulkan. Each picture opens at 1280 × 720.
+
+**At the corner**
+
+![New Occidental entrance with worn siding and open shade around the steps](surface-front.jpg)
+
+<details>
+<summary>Show the same camera with the canopy pass</summary>
+
+![At the corner in the canopy pass](surface-front-before.jpg)
+
+</details>
+
+**By the steps**
+
+![Close view of the soil and the treads at the foot of the saloon steps](surface-steps.jpg)
+
+<details>
+<summary>Show the same camera with the canopy pass</summary>
+
+![By the steps in the canopy pass](surface-steps-before.jpg)
+
+</details>
+
+**On the porch**
+
+![Timber and glass along the sheltered saloon frontage](surface-gallery.jpg)
+
+<details>
+<summary>Show the same camera with the canopy pass</summary>
+
+![On the porch in the canopy pass](surface-gallery-before.jpg)
+
+</details>
+
+**Delivery yard**
+
+![Damp pine at the base of the trough and hotel siding beyond the yard](surface-yard.jpg)
+
+<details>
+<summary>Show the same camera with the canopy pass</summary>
+
+![Delivery yard in the canopy pass](surface-yard-before.jpg)
+
+</details>
+
+**Looking back from the jail**
+
+![Painted boards and trim on the sunlit upper storey](surface-saloon.jpg)
+
+<details>
+<summary>Show the same camera with the canopy pass</summary>
+
+![Looking back from the jail in the canopy pass](surface-saloon-before.jpg)
+
+</details>
+
+**Main Street from the crossroads**
+
+![Gravel and wheel tracks under the cottonwoods](surface-main.jpg)
+
+<details>
+<summary>Show the same camera with the canopy pass</summary>
+
+![Main Street from the crossroads in the canopy pass](surface-main-before.jpg)
+
+</details>
 
 ## Canopy
 

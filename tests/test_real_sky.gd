@@ -444,3 +444,38 @@ func test_canopy_preserves_weather_and_reduces_near_dust_in_daylight() -> void:
 	check(not env.sdfgi_enabled, "standard light path")
 	light.restore()
 	sun.free()
+
+
+func test_surface_street_fill_changes_indirect_light_and_restores_the_rig() -> void:
+	var study := preload("res://src/art/occidental_light.gd")
+	var env := Environment.new()
+	var sun := DirectionalLight3D.new()
+	var light := study.new()
+	light.frontage = true
+	light.canopy = true
+	light.surface = true
+	env.ssil_enabled = true
+	env.ssil_radius = 5.0
+	env.ssil_intensity = 1.2
+	var saved := {}
+	for key in study.SURFACE:
+		saved[key] = env.get(key)
+	var base := Environment.new()
+	var direct := DirectionalLight3D.new()
+	var previous := study.new()
+	previous.frontage = true
+	previous.canopy = true
+	previous.apply(base, direct, 1.0)
+	light.apply(env, sun, 1.0)
+	check_eq(sun.light_color, direct.light_color, "same direct colour")
+	check_eq(sun.light_energy, direct.light_energy, "same direct energy")
+	check(env.ssil_radius > base.ssil_radius and env.ssil_intensity > base.ssil_intensity, "more screen bounce")
+	check(env.ambient_light_energy > base.ambient_light_energy, "shade receives sky fill")
+	check(env.ssao_radius < base.ssao_radius, "tighter contact shade")
+	check(not env.sdfgi_enabled, "no additional GI cascades")
+	light.apply(env, sun, 0.0)
+	for key in saved:
+		check_eq(env.get(key), saved[key], "restored %s on leaving" % key)
+	previous.restore()
+	direct.free()
+	sun.free()

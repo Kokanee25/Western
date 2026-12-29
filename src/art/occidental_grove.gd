@@ -31,18 +31,27 @@ func plant(parent: Node, saloon: Node3D, street = null) -> Node3D:
 	rng.seed = 1879
 	_grass(group, terrain)
 	_dust(group, terrain)
-	if saloon:
-		_weather(saloon)
-		if frontage:
-			preload("res://src/art/occidental_frontage.gd").dress(saloon)
-			if street and "--occidental-threshold" in OS.get_cmdline_user_args():
-				preload("res://src/art/occidental_threshold.gd").new().dress(saloon, street, group)
-				if "--occidental-patina" in OS.get_cmdline_user_args():
-					preload("res://src/art/occidental_patina.gd").dress(saloon, street)
-					if "--occidental-block" in OS.get_cmdline_user_args():
-						preload("res://src/art/occidental_block.gd").dress(saloon, street, group)
-						if "--occidental-canopy" in OS.get_cmdline_user_args():
-							preload("res://src/art/occidental_canopy.gd").dress(group, street)
+	if not saloon:
+		return group
+	_weather(saloon)
+	if not frontage:
+		return group
+	preload("res://src/art/occidental_frontage.gd").dress(saloon)
+	var args := OS.get_cmdline_user_args()
+	if not street or not "--occidental-threshold" in args:
+		return group
+	preload("res://src/art/occidental_threshold.gd").new().dress(saloon, street, group)
+	if not "--occidental-patina" in args:
+		return group
+	preload("res://src/art/occidental_patina.gd").dress(saloon, street)
+	if not "--occidental-block" in args:
+		return group
+	preload("res://src/art/occidental_block.gd").dress(saloon, street, group)
+	if not "--occidental-canopy" in args:
+		return group
+	preload("res://src/art/occidental_canopy.gd").dress(group, street)
+	if "--occidental-surface" in args:
+		preload("res://src/art/occidental_surface.gd").dress(saloon, street)
 	return group
 
 

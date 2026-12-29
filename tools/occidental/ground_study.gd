@@ -16,7 +16,8 @@ func _run() -> void:
 	root.add_child(stage)
 	var vp := SubViewport.new()
 	var lighting := "--lighting" in OS.get_cmdline_user_args()
-	vp.size = Vector2i(1920, 1080)
+	# Run the surface comparison at its delivery resolution on both sides.
+	vp.size = Vector2i(1280, 720) if "--surface" in OS.get_cmdline_user_args() else Vector2i(1920, 1080)
 	vp.msaa_3d = Viewport.MSAA_2X
 	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	vp.own_world_3d = true

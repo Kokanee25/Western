@@ -80,6 +80,8 @@ uniform vec2 wear_band = vec2(0.85, 1.15);
 // flips, no shifts, no large-scale layer) or part 5 (every board true).
 uniform float variety : hint_range(0.0, 1.0) = 1.0;
 uniform bool patina = false;
+uniform float street_wear = 0.0;
+uniform float trough_base = -1000.0;
 uniform float warp_gain = 1.0;
 // Rough-sawn: a circular saw's arcs across the face (a 48 in blade, ~5 mm a tooth), worn down by age.
 uniform float saw_marks = 0.0;
@@ -1036,6 +1038,33 @@ void fragment() {
 		float dirt = clamp(0.76 * splash + stain, 0.0, 0.9);
 		col *= mix(vec3(1.0), vec3(0.28, 0.21, 0.16), dirt);
 		rough = mix(rough, 0.95, dirt);
+	}
+	if (street_wear > 0.0 && !raw_cut) {
+		// A dried board cups across the grain. Its raised edge catches
+		// daylight, the narrow joint below traps dust and loses sky fill.
+		float face_wear = face < 0.5 ? street_wear : 0.0;
+		float edge_m = max(0.0, (1.0 - abs(v_across)) * v_width * 0.5);
+		float pixel_m = max(0.0001, fwidth(v_m.y));
+		float seam = (1.0 - smoothstep(0.001, 0.008 + pixel_m, edge_m))
+				* min(1.0, 0.011 / pixel_m) * face_wear;
+		vec2 along_board = v_m * vec2(0.24, 2.3) + seed * 9.0;
+		float fibre = texture(big_noise, along_board).r;
+		float bleach = smoothstep(0.37, 0.73, fibre + 0.10 * rnd(seed, 61.0));
+		float drain = texture(big_noise, vec2((v_world.x + v_world.z) * 0.74, v_world.y * 0.085)).r;
+		float wash = smoothstep(0.46, 0.76, drain + 0.21 * (fibre - 0.5)) * (1.0 - abs(v_wnormal.y));
+		float grain = clamp(grain_hp - 1.0, -0.43, 0.39);
+		float wear_k = street_wear * (1.0 - nail);
+		col *= 1.0 + wear_k * (0.14 * rnd(seed, 62.0) + 0.43 * grain + 0.24 * (bleach - 0.5));
+		col *= mix(vec3(1.0), vec3(0.59, 0.54, 0.48), wash * wear_k);
+		col *= 1.0 - seam * 0.48;
+		nrm.y += v_side * v_across * (0.14 * face_wear + seam * 0.27);
+		rough = mix(rough, mix(0.62, 0.96, bleach), wear_k * 0.64);
+		if (trough_base > -999.0) {
+			float rise = v_world.y - trough_base;
+			float soak = 1.0 - smoothstep(0.18, 0.49, rise + 0.23 * (drain - 0.5));
+			col *= mix(vec3(0.70, 0.64, 0.55), vec3(0.21, 0.19, 0.13), soak);
+			rough = mix(rough, 0.47, soak);
+		}
 	}
 	// Layers 4-6 on the walls and ceilings inside (#1556 M2; wear_layers.gdshaderinc's wl_walls): grime and grease,
 	// damp, soot and tobacco from the building's wear context.

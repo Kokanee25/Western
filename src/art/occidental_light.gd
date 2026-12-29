@@ -8,6 +8,9 @@ const CONTACT := {"ssao_radius": 0.48, "ssao_intensity": 2.6,
 const FRONT := {"ssao_radius": 0.92, "ssao_intensity": 4.25, "ssao_power": 1.8,
 	"ssao_light_affect": 0.48, "ssil_radius": 2.8, "ssil_intensity": 0.95}
 var frontage := "--occidental-frontage" in OS.get_cmdline_user_args()
+const SURFACE := {"ssao_radius": 0.68, "ssao_intensity": 3.1, "ssao_power": 1.45,
+	"ssao_light_affect": 0.30, "ssil_radius": 4.6, "ssil_intensity": 1.95}
+var surface := "--occidental-surface" in OS.get_cmdline_user_args()
 var canopy := "--occidental-canopy" in OS.get_cmdline_user_args()
 var block := "--occidental-block" in OS.get_cmdline_user_args()
 var bounce := "--occidental-bounce" in OS.get_cmdline_user_args()
@@ -54,6 +57,8 @@ func apply(env: Environment, sun: DirectionalLight3D, weight: float) -> void:
 	if frontage:
 		if canopy:
 			canopy_light(env, sun, weight)
+			if surface:
+				surface_fill(env, weight)
 		elif block:
 			street_haze(env, weight)
 		# RealSky sets direct and ambient energy anew before each call.
@@ -81,6 +86,16 @@ static func canopy_light(env: Environment, sun: DirectionalLight3D, weight: floa
 	env.ambient_light_energy *= 1.0 + 0.25 * weight
 	sun.light_color = sun.light_color.lerp(Color("fff4e4"), 0.32 * weight)
 	sun.light_energy *= 1.0 + 0.12 * weight
+
+
+## SSIL transfers colour between visible surfaces. Open up the sky fill
+## as well so shadow detail survives when the bright road leaves the frame.
+## The keys are a subset of FRONT, which apply saves and restore resets.
+static func surface_fill(env: Environment, weight: float) -> void:
+	for key in SURFACE:
+		env.set(key, lerpf(env.get(key), SURFACE[key], weight))
+	env.ambient_light_energy *= 1.0 + 0.67 * weight
+	env.ambient_light_color = env.ambient_light_color.lerp(Color("c6dbff"), 0.38 * weight)
 
 
 ## RealSky supplies the underlying weather again on each tick. The far

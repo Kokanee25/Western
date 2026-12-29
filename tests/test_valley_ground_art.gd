@@ -484,3 +484,34 @@ func test_canopy_crossing_has_clear_tracks_and_independent_trunk_shapes() -> voi
 			if absf(p.z) < 5.09 or absf(p.x) < 2.69:
 				clear = false
 		check(clear, "keep both wagon lanes clear of grass and sage")
+
+
+func test_surface_ground_follows_the_flag_for_land_and_dug_tiles() -> void:
+	var art := ValleyGroundArt.main()
+	for mat: ShaderMaterial in [art.material, art.tile_material]:
+		check_eq(mat.get_shader_parameter(&"occidental_surface"), "--occidental-surface" in OS.get_cmdline_user_args(),
+				"same ground on both sides of the tile seam")
+		for layer in ["mud", "dry"]:
+			check(mat.get_shader_parameter(StringName(layer + "_rough")) is Texture2D, "roughness for " + layer)
+
+
+func test_surface_trough_keeps_the_water_and_the_original_damageable_members() -> void:
+	var trough := WaterTrough.new()
+	trough.structure_id = &"surface_trough"
+	trough.position.y = 0.31
+	trough.length = 2.4
+	trough.rests = true
+	world.add_child(trough)
+	var water := trough.get_node("Water") as MeshInstance3D
+	var level := water.global_position
+	var boards := trough.get_members().duplicate()
+	check(boards.size() > 4, "built the trough")
+	preload("res://src/art/occidental_surface.gd")._trough(trough)
+	check_eq(trough.get_members(), boards, "same bodies")
+	check_eq(water.global_position, level, "water height preserved")
+	check(trough.is_in_group(&"water_source"), "bucket source kept")
+	for m: StructureMember in boards:
+		var mat := m.drawn_material() as ShaderMaterial
+		check_near(mat.get_shader_parameter(&"trough_base"), 0.31, 0.001, "damp line relative to the trough")
+		var box := m.drawn_transform() * m.drawn_mesh().get_aabb()
+		check(AABB(-m.size * 0.5, m.size).grow(0.001).encloses(box), "mesh fits its member")

@@ -76,6 +76,7 @@ uniform float street_lane = 2.4;
 uniform float lane_wander = 0.45;
 // Main Street's boardwalks' street edge, from the street's middle (m): the dust gathers against it.
 uniform bool occidental_verge = false;
+uniform bool occidental_surface = false;
 uniform bool occidental_patina = false;
 uniform bool occidental_road = false;
 uniform bool occidental_landscape = false;
@@ -720,6 +721,29 @@ void fragment() {
 		col *= mix(vec3(1.0), vec3(0.34, 0.28, 0.23), dark);
 		rough = mix(rough, 0.64, dark);
 		h += soil * (lumps - 0.5) * 0.021;
+	}
+	if (occidental_surface && road > 0.0 && near > 0.0) {
+		// Where the cart wheels press the fines flat, dry clay shows through.
+		// Off their line, broken crust and coarse gravel catch the grazing sun.
+		float mask = road * near;
+		float shoulder = smoothstep(2.8, 5.7, abs(xz.y));
+		float bed_wear = clamp(wheels.x + 0.25 * travel, 0.0, 1.0);
+		float bank = fbm(txz * vec2(0.88, 1.48) + vec2(1.6, 3.1));
+		float coarse = smoothstep(0.28, 0.74, bank + 0.18 * shoulder - 0.27 * bed_wear);
+		Layer stone = layer(dry_albedo, dry_normal, dry_rough, txz, 1.74);
+		Layer clay = layer(mud_albedo, mud_normal, mud_rough, txz + vec2(3.1, 0.5), 1.42);
+		// Both scans average around 0.20 linear. Modulate the underlying
+		// soil so old prints, wheel beds and the patina pass still read.
+		float chips = clamp((stone.height - 0.20) * 4.0, -0.58, 0.80);
+		float flakes = clamp((clay.height - 0.20) * 7.8, -0.60, 0.58);
+		float relief = mix(flakes, chips, coarse);
+		float fine_mask = 1.0 - smoothstep(0.012, 0.055, px);
+		float silt = smoothstep(0.25, 0.71, bank + 0.17 * relief);
+		vec3 mineral = mix(vec3(0.68, 0.66, 0.66), vec3(1.16, 1.11, 1.03), silt);
+		col *= mix(vec3(1.0), mineral * (1.0 + 0.91 * relief), mask);
+		g.nrm += mask * mix(clay.nrm * 1.12, stone.nrm * 1.28, coarse);
+		h += mask * fine_mask * (relief * 0.004 + (bank - 0.5) * 0.028);
+		rough = mix(rough, clamp(mix(clay.rough, stone.rough, coarse) - 0.17 * bed_wear, 0.57, 0.97), 0.8 * mask);
 	}
 	if (dug_tile) {
 		float loose = clamp(COLOR.r * 4.0, 0.0, 1.0);

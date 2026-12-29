@@ -24,6 +24,7 @@ python3 tools/occidental/lab.py play threshold
 python3 tools/occidental/lab.py play patina
 python3 tools/occidental/lab.py play block
 python3 tools/occidental/lab.py play canopy
+python3 tools/occidental/lab.py play surface
 python3 tools/occidental/lab.py play bounce
 python3 tools/occidental/lab.py play daylight
 python3 tools/occidental/lab.py play both
@@ -174,6 +175,16 @@ The lab uses the same sun direction and clock. Close to the saloon in daylight, 
 
 * `python3 tools/occidental/lab.py ground canopy` makes four matched comparisons against `block`. These cameras show the saloon, hotel and jail with the wind on the cottonwoods held at half a second.
 * `python3 tools/occidental/lab.py compare canopy` runs the valley lighting comparison. Measure frame time on the target GPU before considering this for the default game. The new trees share the original meshes but each visible crown still casts its own shadow.
+
+## Ground, timber and indirect light
+
+Run `python3 tools/occidental/lab.py play surface` to walk the new pass. It adds `--occidental-surface` to `play canopy`. The default launch and the earlier comparisons keep their existing materials.
+
+* Walk east from the crossroads. The wheel beds pick up more of the cracked clay scan and the loose shoulders pick up more of the dry gravel scan. Both supply colour, normal and roughness. Small changes to the apparent height fade with distance. Rain and standing water still cover the detail.
+* Look at the lower edges of the painted boards and at the joints between them. The saloon has stronger weathering than the hotel. The trough beside the saloon has a darker band of damp pine around its base. Its thirteen pieces still break independently.
+* Walk up the steps, turn your back to the sunny road and walk inside. Screen-space indirect lighting (SSIL) can only bounce light from visible surfaces. A little extra sky fill keeps the shaded porch readable as the street leaves the frame. The light changes fade inside, at night and away from the saloon. This pass leaves the sun and SDFGI settings alone.
+
+Run `python3 tools/occidental/lab.py ground surface` for six matched views, including the foot of the steps and the porch. `python3 tools/occidental/lab.py compare surface` compares the two modes on the valley lighting route. The comparison uses the canopy pass as the control. Godot draws ten warm-up frames for the reflection probes, then renders both sides at 1280 × 720. Check frame times and screen-edge changes while walking on a target GPU.
 
 ## Compare in the valley
 
