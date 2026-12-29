@@ -680,7 +680,7 @@
     {
       "tree": "cottonwood",
       "variant": 1,
-      "x": 22.8,
+      "x": 29.0,
       "z": -7.0,
       "yaw": 200.0,
       "scale": 0.55
@@ -688,7 +688,7 @@
     {
       "tree": "cottonwood",
       "variant": 3,
-      "x": 49.5,
+      "x": 65.0,
       "z": -7.0,
       "yaw": 110.0,
       "scale": 0.5
@@ -696,7 +696,7 @@
     {
       "tree": "cottonwood",
       "variant": 2,
-      "x": -22.0,
+      "x": -29.0,
       "z": 7.0,
       "yaw": 300.0,
       "scale": 0.52
