@@ -55,9 +55,14 @@ func _ready() -> void:
 		_material = ShaderMaterial.new()
 		_material.shader = load(SHADER)
 	var terrain := ValleyTerrain.main()
-	if _ring_mesh == null:
+	var trial := "--occidental-landscape" in OS.get_cmdline_user_args()
+	if not trial and _ring_mesh == null:
 		_ring_mesh = ring_mesh(terrain)
-	ring_instance = _instance(_ring_mesh, "Ranges", RealSky.SORT_FAR_LAND)
+	var horizon := "--occidental-horizon" in OS.get_cmdline_user_args()
+	var ranges := ring_mesh(terrain, true, horizon) if trial else _ring_mesh
+	ring_instance = _instance(ranges, "Ranges", RealSky.SORT_FAR_LAND)
+	if trial:
+		ring_instance.set_instance_shader_parameter(&"occidental_landscape", true)
 
 	if terrain.is_loaded():
 		if _bake_arrays.is_empty():
@@ -68,6 +73,14 @@ func _ready() -> void:
 		_bake_nz = int(r.size.y / BAKE_STEP) + 1
 		# (after the ranges: nearer)
 		bake_instance = _instance(_bake_mesh, "Bake", RealSky.SORT_FAR_LAND - 1.0)
+	if horizon:
+		horizon_air()
+
+
+func horizon_air() -> void:
+	for mi in [ring_instance, bake_instance]:
+		if mi:
+			mi.set_instance_shader_parameter(&"occidental_horizon", true)
 
 
 func _process(_delta: float) -> void:
@@ -215,26 +228,29 @@ func _instance(mesh: Mesh, n: String, sort: float) -> MeshInstance3D:
 
 
 ## The ranges: a polar grid round the bake's middle, rings spaced by a constant ratio.
-func ring_mesh(t: ValleyTerrain) -> ArrayMesh:
+func ring_mesh(t: ValleyTerrain, landscape := false, horizon := false) -> ArrayMesh:
 	_noises()
 	var r := t.rect() if t.is_loaded() else Rect2(-2000, -1400, 4480, 3712)
 	var centre := r.get_center()
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
 	var cols := PackedColorArray()
-	var nx := SEGMENTS + 1
-	var nz := RINGS + 1
+	# Sample the nearer crests more finely than the original distant skyline.
+	var segments := SEGMENTS * 2 if landscape else SEGMENTS
+	var rings := RINGS * 2 if landscape else RINGS
+	var nx := segments + 1
+	var nz := rings + 1
 	verts.resize(nx * nz)
 	norms.resize(nx * nz)
 	cols.resize(nx * nz)
 	var heights := PackedFloat32Array()
 	heights.resize(nx * nz)
 	for j in nz:
-		var rad := RING_IN * pow(RING_OUT / RING_IN, float(j) / RINGS)
+		var rad := RING_IN * pow(RING_OUT / RING_IN, float(j) / rings)
 		for i in nx:
-			var b := 360.0 * i / SEGMENTS
+			var b := 360.0 * i / segments
 			var p := centre + Vector2(sin(deg_to_rad(b)), -cos(deg_to_rad(b))) * rad
-			var y := land_height(t, p.x, p.y)
+			var y := land_height(t, p.x, p.y, landscape, horizon)
 			heights[j * nx + i] = y
 			var d := p.length()
 			verts[j * nx + i] = Vector3(p.x, y - d * d / (2.0 * EARTH), p.y)
@@ -242,8 +258,8 @@ func ring_mesh(t: ValleyTerrain) -> ArrayMesh:
 	for j in nz:
 		for i in nx:
 			var k := j * nx + i
-			var il := posmod(i - 1, SEGMENTS)
-			var ir := posmod(i + 1, SEGMENTS)
+			var il := posmod(i - 1, segments)
+			var ir := posmod(i + 1, segments)
 			var across := verts[j * nx + ir] - verts[j * nx + il]
 			var out := verts[mini(j + 1, nz - 1) * nx + i] - verts[maxi(j - 1, 0) * nx + i]
 			var n := out.cross(across).normalized()
@@ -256,7 +272,7 @@ func ring_mesh(t: ValleyTerrain) -> ArrayMesh:
 			var snow := smoothstep(SNOW_LINE - ALTITUDE - 120.0, SNOW_LINE - ALTITUDE + 150.0, yn)
 			var c := _range_colour(p, y, n.y).lerp(Color(0.92, 0.93, 0.96), snow)
 			cols[k] = c
-	return _grid(verts, norms, cols, nx, nz)
+	return _grid(verts, norms, cols, nx, nz, landscape)
 
 
 func _noises() -> void:
@@ -289,7 +305,7 @@ static func bearing_window(b: float, a: float, c: float, soft: float) -> float:
 
 
 ## The land's height (m above the town's ground) at x, z: the bake inside it, the ranges beyond.
-func land_height(t: ValleyTerrain, x: float, z: float) -> float:
+func land_height(t: ValleyTerrain, x: float, z: float, landscape := false, horizon := false) -> float:
 	var inside := 0.0
 	var edge_h := 0.0
 	var out_by := 0.0
@@ -326,6 +342,31 @@ func land_height(t: ValleyTerrain, x: float, z: float) -> float:
 	# Uplands east, past the gorge.
 	var east := bearing_window(b, 60.0, 140.0, 20.0)
 	h += east * smoothstep(1500.0, 10000.0, out_by) * (120.0 + 260.0 * ridge)
+	if landscape:
+		# Two broken ridgelines beyond the playable valley. Keep the western
+		# sunset notch and southern mesas, and leave the baked ground intact.
+		var arc := bearing_window(b, 324.0, 123.0, 24.0)
+		var fold := _ridges.get_noise_2d(x * 2.8, z * 2.8) * 0.5 + 0.5
+		var spur := _hills.get_noise_2d(x * 3.2, z * 3.2)
+		var bench := smoothstep(600.0, 2600.0, out_by) * (1.0 - smoothstep(3500.0, 5800.0, out_by))
+		var crest := smoothstep(5600.0, 9800.0, d) * (1.0 - smoothstep(11500.0, 15800.0, d))
+		var relief := _mesas.get_noise_2d(x * 0.4, z * 0.4)
+		h += arc * (bench * (105.0 + 195.0 * fold + 150.0 * spur)
+				+ crest * (410.0 + 700.0 * ridge * fold + 260.0 * spur + 580.0 * relief))
+		if horizon and arc > 0.0:
+			# An eroded bench, then a deeper cut and the serrated high
+			# country beyond. Distances vary across each spur.
+			var gully := _ridges.get_noise_2d(x * 7.8, z * 7.8) * 0.5 + 0.5
+			var knoll := _hills.get_noise_2d(x * 12.0, z * 12.0)
+			var range_m := d + 670.0 * spur + 410.0 * relief
+			var front := smoothstep(2600.0, 3530.0, range_m) * (1.0 - smoothstep(3610.0, 4490.0, range_m))
+			var high := smoothstep(7200.0, 10600.0, range_m) * (1.0 - smoothstep(12600.0, 16100.0, range_m))
+			# A broad shoulder toward the San Juans keeps their lower
+			# northern saddle visible over the bench without a sharp peak.
+			var shoulder := 105.0 * bearing_window(b, 31.0, 56.0, 17.0)
+			h += arc * (front * (85.0 + 106.0 * gully + 95.0 * knoll)
+					+ bench * (105.0 * knoll - 110.0 * (1.0 - gully))
+					+ high * (138.0 + shoulder + 138.0 * gully + 226.0 * spur + 68.0 * knoll + 120.0 * relief))
 	return lerpf(edge_h, edge_h * (1.0 - smoothstep(0.0, 8000.0, out_by)) + h, lift)
 
 
@@ -352,7 +393,7 @@ func _range_colour(p: Vector2, y: float, up: float) -> Color:
 ## A grid of nx x nz points (row-major) as one indexed triangle mesh, its last rows' triangles first
 ## (the painter's order: the far rings drawn before the near).
 static func _grid(verts: PackedVector3Array, norms: PackedVector3Array, cols: PackedColorArray,
-		nx: int, nz: int) -> ArrayMesh:
+		nx: int, nz: int, landscape := false) -> ArrayMesh:
 	var idx := PackedInt32Array()
 	idx.resize((nx - 1) * (nz - 1) * 6)
 	var w := 0
@@ -363,8 +404,14 @@ static func _grid(verts: PackedVector3Array, norms: PackedVector3Array, cols: Pa
 			var b := a + 1
 			var c := a + nx
 			var d := c + 1
-			idx[w] = a; idx[w + 1] = b; idx[w + 2] = c
-			idx[w + 3] = b; idx[w + 4] = d; idx[w + 5] = c
+			# Bearings increase clockwise. Wind the experimental triangles
+			# toward the sky so the upper slopes occlude the reverse faces.
+			if landscape:
+				idx[w] = a; idx[w + 1] = c; idx[w + 2] = b
+				idx[w + 3] = b; idx[w + 4] = c; idx[w + 5] = d
+			else:
+				idx[w] = a; idx[w + 1] = b; idx[w + 2] = c
+				idx[w + 3] = b; idx[w + 4] = d; idx[w + 5] = c
 			w += 6
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)

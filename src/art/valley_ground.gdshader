@@ -75,6 +75,12 @@ uniform float gauge = 1.55;
 uniform float street_lane = 2.4;
 uniform float lane_wander = 0.45;
 // Main Street's boardwalks' street edge, from the street's middle (m): the dust gathers against it.
+uniform bool occidental_verge = false;
+uniform bool occidental_relief = false;
+uniform bool occidental_surface = false;
+uniform bool occidental_patina = false;
+uniform bool occidental_road = false;
+uniform bool occidental_landscape = false;
 uniform float walk_edge = 7.65;
 // Hoof prints: how many a square metre in a lane, their depth (m).
 uniform float hoof_density = 0.9;
@@ -229,7 +235,8 @@ float rut(float d, float churn) {
 // map's across-offset `across` (m) and its class: lanes of ruts in a town street, one pair on a road,
 // and how travelled it is (`travel`), the lanes' middles (`lane_mid`, the hooves') and a grass crown.
 // A function of (xz, across) alone, so the parallax and the sun's shadow can ask it elsewhere (#962).
-float road_profile(vec2 xz, float across, float cls, float half_w, out float lane_mid, out float travel, out float crown) {
+float road_profile(vec2 xz, float across, float cls, float half_w, out float lane_mid, out float travel, out float crown, out vec2 wheels) {
+	wheels = vec2(0.0);
 	lane_mid = 0.0;
 	travel = 0.0;
 	crown = 0.0;
@@ -251,8 +258,12 @@ float road_profile(vec2 xz, float across, float cls, float half_w, out float lan
 				+ (vnoise(xz * 0.021 + fs * 3.3) - 0.5) * 1.4;
 			float c = across - off - wv;
 			float g = gauge * 0.5 + (vnoise(xz * 0.3 + fs) - 0.5) * 0.1;
-			rr = min(rr, 1.0 - (1.0 - rut(c - g, churn)) * depth);
-			rr = min(rr, 1.0 - (1.0 - rut(c + g, churn)) * depth);
+			vec2 pair = (1.0 - vec2(rut(c - g, churn), rut(c + g, churn))) * depth;
+			float cut = max(pair.x, pair.y);
+			rr = min(rr, 1.0 - cut);
+			// Keep the raised lips separately. Taking the lowest of five lanes
+			// otherwise flattens every ridge back to the undisturbed surface.
+			wheels = max(wheels, vec2(cut, -min(pair.x, pair.y)));
 			lane_mid = max(lane_mid, (1.0 - smoothstep(0.25, 0.6, abs(c))) * depth);
 			travel = max(travel, (1.0 - smoothstep(g + 0.2, g + 1.4, abs(c))) * depth);
 		}
@@ -273,6 +284,23 @@ float road_profile(vec2 xz, float across, float cls, float half_w, out float lan
 	// A path: one trodden line.
 	travel = 1.0 - smoothstep(0.15, 0.55, abs(across - wander * 0.3));
 	return 0.0;
+}
+
+// Alternate left and right along a wandering line. Keep the mark inside
+// its stride cell, with an open heel, shallow sole and a deeper iron rim.
+float shoe_track(vec2 p, float seed, float px) {
+	float step_id = floor(p.x / 0.66);
+	vec2 die = hash22(vec2(step_id, seed));
+	vec2 q = p - vec2((step_id + 0.35 + die.x * 0.3) * 0.66,
+			(mod(step_id, 2.0) - 0.5) * 0.26 + (die.y - 0.5) * 0.15);
+	q.y -= (vnoise(vec2(p.x * 0.32, seed)) - 0.5) * 0.8;
+	q.y += q.x * (die.x - 0.5) * 0.8;
+	q /= vec2(0.086, 0.074);
+	float aa = 0.08 + px * 7.0;
+	float rim = 1.0 - smoothstep(0.9 - aa, 0.9 + aa, length(q));
+	float sole = smoothstep(0.56 - aa, 0.56 + aa, length(q + vec2(0.31, 0.0)));
+	return rim * (0.23 + 0.77 * sole) * smoothstep(-0.79, -0.43, q.x)
+			* smoothstep(0.08, 0.46, hash12(vec2(seed, step_id)));
 }
 
 float prints(vec2 p, float cell, float keep, float r) {
@@ -334,8 +362,35 @@ float straw(vec2 p, float cell, float chance) {
 	return s;
 }
 
+// Only the fine grid carries a nonzero weight. Reuse the same wheel
+// paths as the fragment pass so shadows, ridges and damp hollows agree.
+varying float road_mesh;
+varying float shoulder_height;
+
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	road_mesh = 0.0;
+	shoulder_height = 0.0;
+	if (occidental_relief && UV.x > 0.0) {
+		vec2 p = world_pos.xz;
+		vec4 map = textureLod(map_a, ((p - map_origin) / map_spacing + 0.5) / map_size, 0.0);
+		float cls = road_class(p);
+		if (cls > 0.5 && cls < 1.5) {
+			float lane, busy, crown;
+			vec2 wheels;
+			float r = road_profile(p, map.r, cls, map.g, lane, busy, crown, wheels);
+			float verge = smoothstep(3.4, 6.6, abs(p.y));
+			float bank = fbm(p * vec2(1.8, 3.7));
+			float grit = vnoise(p * 10.7);
+			road_mesh = UV.x;
+			shoulder_height = road_mesh * ((bank - 0.46) * 0.075 + (grit - 0.48) * 0.022
+					+ smoothstep(0.50, 0.77, bank) * 0.032) * mix(0.33, 1.0, verge);
+			float rut = r * (0.7 + vnoise(p * 0.6) * 0.6) + wheels.y * 0.42 * (1.0 - wheels.x);
+			float dy = clamp(road_mesh * rut * rut_depth + shoulder_height, -0.045, 0.053);
+			VERTEX.y += dy;
+			world_pos.y += dy;
+		}
+	}
 	world_nrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
@@ -365,10 +420,20 @@ void fragment() {
 			map_at(map_a, xz + vec2(0.0, 0.5)).r - map_at(map_a, xz - vec2(0.0, 0.5)).r);
 		across_dir = dot(gr, gr) > 1e-4 ? normalize(gr) : vec2(0.0);
 	}
+	float road = 0.0;
+	if (occidental_road) {
+		// Feather into the unmodified valley along both arms of the crossroads.
+		float main_st = (1.0 - smoothstep(20.0, 31.0, abs(xz.x - 15.0)))
+				* (1.0 - smoothstep(6.5, 9.2, abs(xz.y)));
+		float side_st = (1.0 - smoothstep(3.5, 6.0, abs(xz.x)))
+				* (1.0 - smoothstep(9.0, 18.0, abs(xz.y + 10.0)));
+		road = max(main_st, side_st);
+	}
 	float rut_scale = 0.7 + vnoise(xz * 0.6) * 0.6;
 	// How many pixels across a rut is here: under a few, its walls' slope (a height read by the
 	// screen's 2x2 derivatives) and the parallax alias into a zip along it (#962's judge), so both fade.
 	float rut_fine = smoothstep(3.0, 9.0, rut_half / max(fwidth(across), 1e-4));
+	rut_scale *= 1.0 + 0.24 * road;
 	float pad = mb.r;
 	float lot = mb.g;
 	float rail = mb.b;
@@ -385,6 +450,7 @@ void fragment() {
 	float on_road = 0.0;
 	float travel = 0.0;
 	float rut_h = 0.0;
+	vec2 wheels = vec2(0.0);
 	float lane_mid = 0.0;
 	float gather = 0.0;
 	float crown = 0.0;
@@ -396,7 +462,7 @@ void fragment() {
 		float e = half_w + rag;
 		float a = abs(across);
 		on_road = 1.0 - smoothstep(e - 0.5, e + 0.35, a);
-		rut_h = road_profile(xz, across, cls, half_w, lane_mid, travel, crown) * on_road;
+		rut_h = road_profile(xz, across, cls, half_w, lane_mid, travel, crown, wheels) * on_road;
 		if (on_road > 0.02 && near > 0.0 && dot(across_dir, across_dir) > 0.25) {
 			// Parallax occlusion along the road's across (the ruts run along it, #962): the eye's ray
 			// stepped into the trench twice, so a rut's near wall hides its bottom and a berm stands up.
@@ -408,8 +474,8 @@ void fragment() {
 			float cr;
 			for (int k = 0; k < 2; k++) {
 				float depth = -rut_h * rut_depth * rut_scale;
-				shift = per_m * depth * near * rut_fine;
-				rut_h = road_profile(xz + shift, across + dot(across_dir, shift), cls, half_w, lm, tr, cr) * on_road;
+				shift = per_m * depth * near * rut_fine * (1.0 - road_mesh);
+				rut_h = road_profile(xz + shift, across + dot(across_dir, shift), cls, half_w, lm, tr, cr, wheels) * on_road;
 			}
 			txz = xz + shift;
 			// The sun's shadow in the trench: its height along the sun's way across the road.
@@ -419,10 +485,11 @@ void fragment() {
 				float h0 = rut_h * rut_depth;
 				// Along the sun's way across the road only (the trench runs along it), so the profile
 				// is asked at the same xz: its noise stays put and the shadow's edge is smooth.
+				vec2 probe;
 				float along = dot(sh, across_dir);
 				for (int k = 1; k <= 4; k++) {
 					float d = rut_half * 0.8 * float(k);
-					float hk = road_profile(xz + shift, across + dot(across_dir, shift) + along * d, cls, half_w, lm, tr, cr) * on_road * rut_depth;
+					float hk = road_profile(xz + shift, across + dot(across_dir, shift) + along * d, cls, half_w, lm, tr, cr, probe) * on_road * rut_depth;
 					rut_shade = max(rut_shade, smoothstep(0.0, rut_depth * 0.35, hk - h0 - d * rise));
 				}
 				rut_shade *= near;
@@ -458,6 +525,23 @@ void fragment() {
 		w_trail = max(w_trail, on_road * (1.0 - packed) * 0.8 + gather * 0.6);
 		w_grass *= 1.0 - on_road * (1.0 - crown);
 		w_dry *= 1.0 - on_road * 0.9;
+	}
+	// The sheltered north edge of the saloon walk. The fine dirt on the
+	// approach stays packed, with coarser grit in pockets beside the steps.
+	float verge = 0.0;
+	float grit = 0.0;
+	if (occidental_verge) {
+		float edge = xz.y + walk_edge;
+		verge = smoothstep(2.0, 6.0, xz.x) * (1.0 - smoothstep(19.5, 23.5, xz.x))
+				* smoothstep(-4.0, -1.0, edge) * (1.0 - smoothstep(3.0, 6.5, edge));
+		if (verge > 0.0) {
+			float pockets = fbm(xz * 2.7);
+			float worn = smoothstep(0.68, 1.35, abs(xz.x - 8.9) + (pockets - 0.5) * 0.6);
+			grit = verge * worn * smoothstep(0.23, 0.7, pockets)
+					* (1.0 - smoothstep(0.12, 2.6, abs(edge)));
+			w_trail += grit * 1.8;
+			w_dry += grit * 0.9;
+		}
 	}
 	// The water's beds and banks, and a ford: cracked mud and stones.
 	float bed = 1.0 - smoothstep(0.0, 3.0, water);
@@ -592,6 +676,109 @@ void fragment() {
 	col *= 0.84 + macro * 0.32;
 	float l = dot(col, vec3(0.299, 0.587, 0.114));
 	col = mix(vec3(l), col, grade_sat) * grade;
+	if (verge > 0.0) {
+		float value = dot(col, vec3(0.299, 0.587, 0.114));
+		vec3 dust = mix(vec3(value), col, 0.46) * vec3(1.07, 1.06, 1.06);
+		col = mix(col, dust, verge) * (1.0 - 0.28 * grit);
+	}
+	if (road > 0.0) {
+		// Blend cooler silt and warmer dry dust in broken patches. Preserve
+		// the lighting, old boot marks and ruts in the underlying dirt.
+		float wash = fbm(xz * vec2(0.52, 0.83) + 6.7);
+		float clods = fbm(xz * vec2(3.2, 5.3));
+		float dust = smoothstep(0.24, 0.75, wash * 0.66 + clods * 0.34);
+		vec3 earth = mix(vec3(0.91, 0.71, 0.57), vec3(1.58, 1.16, 0.81), dust);
+		// A second scale of the valley's rocky trail scan, strongest in pockets
+		// of loose gravel out of the wheel beds.
+		Tap chips = tap(xz, 2.35);
+		float grains = dot(look_a(trail_albedo, chips).rgb, vec3(0.30, 0.50, 0.20));
+		float loose = smoothstep(0.24, 0.69, clods + 0.14 * (wash - 0.5));
+		wheels *= on_road;
+		float wheel_bed = wheels.x * (0.66 + 0.65 * clods);
+		float lip = wheels.y * loose * (1.0 - wheels.x);
+		float grit_strength = (0.33 + loose * 0.65) * (1.0 - 0.68 * wheel_bed);
+		float relief = clamp((grains - 0.24) * 4.6, -0.72, 1.0);
+		vec3 soil = mix(vec3(dot(col, vec3(0.30, 0.55, 0.15))), col, 0.12) * earth;
+		soil *= (1.0 + grit_strength * relief) * (1.0 - 0.49 * wheel_bed + 0.52 * lip);
+		col = mix(col, soil, road);
+		g.nrm += (look_n(trail_normal, chips).xy * 2.0 - 1.0) * road * grit_strength * near;
+		h += road * lip * rut_depth * 0.58 * rut_fine;
+		rough = mix(rough, 0.94 - 0.18 * wheel_bed, 0.6 * road);
+
+		float fine = near * (1.0 - smoothstep(0.009, 0.038, px));
+		if (fine > 0.0) {
+			float tracks = max(shoe_track(xz + vec2(0.0, street_lane), 31.0, px),
+					shoe_track(-xz + vec2(0.0, street_lane), 67.0, px));
+			float tether = (1.0 - smoothstep(2.5, 4.6, abs(xz.x - 13.0)))
+					* (1.0 - smoothstep(0.7, 1.8, abs(xz.y + 4.9)));
+			float mark = max(tracks, prints(xz, 0.36, tether * 0.65, 0.08)) * fine * road * hoof_density;
+			h -= mark * hoof_depth;
+			col *= 1.0 - mark * 0.55;
+		}
+	}
+	if (occidental_landscape) {
+		// Faded ochre and straw on the approach to the gorge. Narrow the
+		// town's ochre band to the wheel lanes as the country opens up.
+		float outskirts = smoothstep(28.0, 114.0, xz.x) * (1.0 - smoothstep(180.0, 265.0, xz.x))
+				* (1.0 - smoothstep(48.0, 93.0, abs(xz.y)));
+		if (outskirts > 0.0) {
+			float cover = fbm(xz * 0.21 + 21.0);
+			float meadow = smoothstep(0.27, 0.68, cover * 0.76 + tuft_fine * 0.24);
+			vec3 straw = mix(vec3(0.53, 0.48, 0.30), vec3(1.15, 0.91, 0.55), meadow);
+			float silt = dot(col, vec3(0.30, 0.55, 0.15));
+			vec3 dry = mix(straw, vec3(1.26, 0.96, 0.70), on_road);
+			Tap fines = tap(xz, 3.2);
+			float grain = dot(look_a(trail_albedo, fines).rgb, vec3(0.30, 0.50, 0.20));
+			float grains = clamp(0.72 + 1.45 * grain, 0.70, 1.34);
+			vec3 dust = (col * 0.20 + silt * dry * 0.80) * grains;
+			col = mix(col, dust * (0.66 + 0.30 * cover), outskirts * (1.0 - w_rock));
+			g.nrm += (look_n(trail_normal, fines).xy * 2.0 - 1.0) * near * outskirts * 0.55;
+		}
+	}
+	if (occidental_patina && verge > 0.0) {
+		// Runoff along the drip line and churned soil where the team stands.
+		// Leave the boot path to the steps dry and compact.
+		float lumps = fbm(xz * 3.4);
+		float pools = fbm(xz * 1.08 + 17.2);
+		float path = smoothstep(0.38, 1.09, abs(xz.x - 8.9) + 0.42 * (lumps - 0.5));
+		float drip = 1.0 - smoothstep(0.12, 1.47, abs(xz.y + walk_edge) + 0.8 * (pools - 0.5));
+		vec2 stable = (xz - vec2(13.4, -5.15)) / vec2(3.45, 1.42);
+		float worn = 1.0 - smoothstep(0.48, 1.12, length(stable) + (lumps - 0.5) * 0.42);
+		float soil = max(drip, worn) * path * verge;
+		float dark = soil * smoothstep(0.18, 0.67, pools * 0.53 + lumps * 0.47);
+		col *= mix(vec3(1.0), vec3(0.34, 0.28, 0.23), dark);
+		rough = mix(rough, 0.64, dark);
+		h += soil * (lumps - 0.5) * 0.021;
+	}
+	if (occidental_surface && road > 0.0 && near > 0.0) {
+		// Where the cart wheels press the fines flat, dry clay shows through.
+		// Off their line, broken crust and coarse gravel catch the grazing sun.
+		float mask = road * near;
+		float shoulder = smoothstep(2.8, 5.7, abs(xz.y));
+		float bed_wear = clamp(wheels.x + 0.25 * travel, 0.0, 1.0);
+		float bank = fbm(txz * vec2(0.88, 1.48) + vec2(1.6, 3.1));
+		float coarse = smoothstep(0.28, 0.74, bank + 0.18 * shoulder - 0.27 * bed_wear);
+		Layer stone = layer(dry_albedo, dry_normal, dry_rough, txz, 1.74);
+		Layer clay = layer(mud_albedo, mud_normal, mud_rough, txz + vec2(3.1, 0.5), 1.42);
+		// Both scans average around 0.20 linear. Modulate the underlying
+		// soil so old prints, wheel beds and the patina pass still read.
+		float chips = clamp((stone.height - 0.20) * 4.0, -0.58, 0.80);
+		float flakes = clamp((clay.height - 0.20) * 7.8, -0.60, 0.58);
+		float relief = mix(flakes, chips, coarse);
+		float fine_mask = 1.0 - smoothstep(0.012, 0.055, px);
+		float silt = smoothstep(0.25, 0.71, bank + 0.17 * relief);
+		vec3 mineral = mix(vec3(0.68, 0.66, 0.66), vec3(1.16, 1.11, 1.03), silt);
+		col *= mix(vec3(1.0), mineral * (1.0 + 0.91 * relief), mask);
+		g.nrm += mask * mix(clay.nrm * 1.12, stone.nrm * 1.28, coarse);
+		h += mask * fine_mask * (relief * 0.004 + (bank - 0.5) * 0.028);
+		rough = mix(rough, clamp(mix(clay.rough, stone.rough, coarse) - 0.17 * bed_wear, 0.57, 0.97), 0.8 * mask);
+	}
+	if (road_mesh > 0.0) {
+		// The fine rut profile already contributes its slope below. Only
+		// add the coarse earth here, darkening the hollows between clods.
+		h += shoulder_height * near;
+		col *= 1.0 + clamp(shoulder_height * 8.0, -0.26, 0.21);
+	}
 	if (dug_tile) {
 		float loose = clamp(COLOR.r * 4.0, 0.0, 1.0);
 		col = mix(col, col * vec3(0.78, 0.72, 0.66), loose);

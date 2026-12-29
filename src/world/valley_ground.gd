@@ -614,6 +614,8 @@ func _block_mesh(b: Block) -> ArrayMesh:
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colors
 	arrays[Mesh.ARRAY_INDEX] = index
+	if b.level == 0 and material and material.has_meta(&"refine_ground"):
+		material.get_meta(&"refine_ground").call(arrays, centre, nx, nz)
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	if material:

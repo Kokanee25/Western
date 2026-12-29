@@ -80,6 +80,7 @@ var _star_key := Vector3.INF
 var _air_kept := {}
 var _env_before := {}
 var _shadow_before := 1.0
+var _occidental: RefCounted
 var _fog_key := Vector4(9, 9, 9, 9)
 var _fog := Color(0.6, 0.65, 0.72)
 var _fog_energy := 1.0
@@ -223,6 +224,8 @@ func _attach(dc: DayCycle, env: Environment) -> void:
 	_shadow_before = dc.sun.shadow_opacity if dc.sun else 1.0
 	_make_clouds(dc.get_parent())
 	var valley := get_tree().get_first_node_in_group(&"valley_world") as Node3D
+	if valley and "--occidental-light" in OS.get_cmdline_user_args():
+		_occidental = preload("res://src/art/occidental_light.gd").new()
 	if valley and FarLand.enabled:
 		_far = FarLand.new()
 		valley.add_child(_far)
@@ -231,7 +234,16 @@ func _attach(dc: DayCycle, env: Environment) -> void:
 	print("[real sky] on")
 
 
+func _exit_tree() -> void:
+	if _occidental:
+		_occidental.restore()
+
+
 func _detach() -> void:
+	if _occidental:
+		# RealLook has already put back the painted environment on a look switch.
+		_occidental.restore(Settings.real_look)
+		_occidental = null
 	_applied = false
 	if is_instance_valid(_sky) and _sky.sky_material == _mat:
 		_sky.sky_material = _painted
@@ -417,6 +429,10 @@ func update(delta: float) -> void:
 				* lerpf(1.0, float(lights.get("ambient_low_sun", 1.0)), golden) \
 				* twilight_fill(sun_dir.y, float(skies.get("twilight_fill", 1.0)), float(skies.get("twilight_fill_from", TWILIGHT_FROM)))
 		_env.ambient_light_color = _fog.lerp(dc.config.ambient_night_colour, dc.config.ambient_night_cool * night)
+	if _occidental and dc.sun:
+		var eye := dc.get_viewport().get_camera_3d()
+		var weight: float = _occidental.share(eye.global_position, sun_dir.y) if eye else 0.0
+		_occidental.apply(_env, dc.sun, weight)
 	_clouds_update(delta, sky_dir, moon_dir, bright, lights)
 	if is_instance_valid(_far):
 		# The far land's light: the sun's (or the moon's) as the engine's lights have it now.

@@ -30,6 +30,8 @@ uniform vec3 light_color = vec3(1.6);
 uniform vec3 sky_up = vec3(0.2, 0.3, 0.5);
 uniform vec3 sky_side = vec3(0.5, 0.6, 0.7);
 uniform float haze = 1.6;
+instance uniform bool occidental_horizon = false;
+instance uniform bool occidental_landscape = false;
 // The snow line and the tree line, metres over the valley's ground.
 uniform float snow_line = 1650.0;
 uniform float tree_line = 1450.0;
@@ -96,7 +98,34 @@ void fragment() {
 	float dist = length(VERTEX);
 	vec3 ext = (vec3(5.802e-6, 13.558e-6, 33.1e-6) * 0.77 + vec3(4.44e-6 * 0.18)) * haze;
 	vec3 tr = exp(-ext * dist);
+	if (occidental_landscape) {
+		// Dust between the foothills and the higher range. Follow the real
+		// sky radiance so the ridges still darken with the rest of the valley.
+		float air = smoothstep(2300.0, 15500.0, dist);
+		tr *= exp(-vec3(0.24, 0.29, 0.36) * (0.38 + air) * haze);
+		float scree = fbm(xz / 82.0 + y * 0.006);
+		c = mix(c, pinon, (1.0 - s) * 0.23);
+		c *= (0.71 + 0.44 * scree) * vec3(0.82, 0.88, 0.98);
+	}
 	vec3 nrm = normalize(v_world_normal);
+	if (occidental_horizon) {
+		// Dry grass, stands of pinon and exposed stone break up the
+		// nearer valley. Exclude the snowfields and the bare cliff faces.
+		float trees = smoothstep(0.42, 0.69, fbm(xz / 156.0 + n1 * 3.8) + (n2 - 0.5) * 0.35);
+		float timber = smoothstep(0.56, 0.81, up) * (1.0 - s) * smoothstep(200.0, 1060.0, dist);
+		c = mix(c, mix(pinon, spruce, smoothstep(100.0, 800.0, yn)), 0.83 * trees * timber);
+		// Project rock detail along the slope. Reduce contrast when a pixel
+		// spans several outcrops, especially looking across the plain.
+		float span = max(length(dFdx(v_world)), length(dFdy(v_world)));
+		float stone = fbm(xz * 0.009 + vec2(0.003, 0.006) * y + n2 * 1.6);
+		float strata = mix(smoothstep(0.26, 0.78, stone), 0.50, smoothstep(14.0, 79.0, span));
+		c *= mix(0.73, 1.09, strata) * (0.84 + 0.30 * n2);
+		// Ground dust stays low. The high ridges see clearer air,
+		// while the distant ranges gradually take on the sky colour.
+		float dust = exp(-max(v_world.y, 0.0) / 370.0);
+		float air = 0.28 * dust * (1.0 - exp(-dist / 1400.0)) + 0.52 * smoothstep(4300.0, 15700.0, dist);
+		tr = exp(-ext * dist - vec3(0.92, 0.96, 1.02) * air * haze);
+	}
 	// The sky's light in the shade, half its blue taken out (the land round about bounces warm).
 	vec3 sky = mix(sky_side, sky_up, 0.5 + 0.5 * nrm.y);
 	sky = mix(vec3(dot(sky, vec3(0.2126, 0.7152, 0.0722))), sky, 0.5);
@@ -108,6 +137,12 @@ void fragment() {
 	vec3 wd = (INV_VIEW_MATRIX * vec4(VERTEX, 0.0)).xyz;
 	float toward = pow(max(dot(normalize(wd.xz + vec2(1e-6)), sun_bearing), 0.0), 4.0);
 	vec3 in_air = 1.0 - tr;
+	if (occidental_horizon) {
+		// Soft self-shadow on the lee faces. Keep RealSky's moon and dusk.
+		float day = smoothstep(0.04, 0.52, light_dir.y) * (1.0 - haze_even);
+		float lee = smoothstep(-0.17, 0.50, dot(nrm, light_dir));
+		lit *= mix(vec3(1.0), mix(vec3(0.57, 0.71, 0.87), vec3(1.07, 1.02, 0.94), lee), day);
+	}
 	ALBEDO = c * lit * tr + mix(haze_color, haze_sun, toward) * mix(in_air, vec3(dot(in_air, vec3(1.0 / 3.0))), max(toward, haze_even));
 	ALPHA = 1.0;
 }
