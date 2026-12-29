@@ -191,6 +191,8 @@ var mood := Mood.CALM
 var held := false
 ## In a fist fight with you: the brawl walks and turns him (TryBrawlFoe) while it's no worse than fists.
 var fists := false
+## The last of those ended his way: he'd hit you till he'd made his point, and left it there (#2292).
+var fists_won := false
 var fear := 0.0
 ## Where his fear came from (`_scare`): why -> how much, all told.
 var fear_from := {}
@@ -411,6 +413,10 @@ var _free_to := Vector3.INF
 var _trail: Array[Vector3] = []
 const TRAIL_STEP := 0.5
 const TRAIL_MAX := 80
+## Led, and not a step nearer for this long (s): he looks for another way (`_go_along`).
+const LED_STUCK_S := 2.5
+var _led_stuck := 0.0
+var _led_at := Vector3.INF
 ## A ball in him since he gave up (`_hurt_given_up`).
 var _hit_given_up := false
 ## Down on the ground with his legs gone, how soon he looks again for a gun coming at him.
@@ -1629,7 +1635,7 @@ func _stand_at(step: Dictionary, delta: float) -> void:
 		if _leave_retry > LEAVE_RETRY_S:
 			step["tries"] = int(step.get("tries", 0)) + 1
 			_step_started = false  # (`_begin_step` works the way out afresh)
-	body.set_pose(&"stand")
+	body.set_pose(step.get("pose", &"stand"))
 	if step.has("face"):
 		body.face(step.face)
 
@@ -4392,6 +4398,17 @@ func _go_along(delta: float) -> void:
 	if _trail.size() > 1:
 		to = Vector3(_trail[0].x, me.y, _trail[0].z)
 	body.walk_to(to, walk_speed, delta)
+	# Caught on something your steps went round, or where you came by a way he can't (#2292: a card table, and he
+	# walked into it for the evening): the places' way to you, then your steps from there.
+	_led_stuck = _led_stuck + delta if Vector2(me.x - _led_at.x, me.z - _led_at.z).length() < 0.25 else 0.0
+	if _led_stuck <= 0.0:
+		_led_at = me
+	elif _led_stuck > LED_STUCK_S and places != null:
+		_led_stuck = 0.0
+		_led_at = me
+		var way: Array[Vector3] = places.route_to_point(World.space(body), me, by, _exclude(null))
+		if not way.is_empty():
+			_trail = way
 
 
 func describe() -> String:

@@ -266,7 +266,9 @@ func jailed(man: HumanBody, harlan: Node3D, why := "", until := -1.0) -> String:
 		var b := _brain(man)
 		if b != null:
 			b.follow = false  # he waits in there
-		var cell := _jail_spot("jail_cell")
+		var slot := _free_slot(k)
+		kept[k]["slot"] = slot
+		var cell := cell_spot(slot)
 		if not cell.is_empty():
 			man.global_position = cell[0]
 			man.face(cell[1])
@@ -277,6 +279,41 @@ func jailed(man: HumanBody, harlan: Node3D, why := "", until := -1.0) -> String:
 	if folk.happen != null:
 		folk.happen.on_law(&"jailed", whom)
 	return k
+
+
+## The first cell with nobody of ours in it but `k`.
+func _free_slot(k: String) -> int:
+	var taken := {}
+	for o: String in kept:
+		if o != k and _cells.has(o):
+			taken[int(kept[o].get("slot", 0))] = true
+	for i in 3:
+		if not taken.has(i):
+			return i
+	return 0
+
+
+## Where a man sits in cell `slot` (0 the first), as `_jail_spot`.
+func cell_spot(slot: int) -> Array:
+	var first := _jail_spot("jail_cell")
+	if slot <= 0 or first.is_empty():
+		return first
+	var u := folk.roster.hall_use("jail", "cell_%d_bunk" % (slot + 1))
+	return [u[0], u[1]] if u.size() > 1 else first
+
+
+## The man kept by `key` got out by his friends (#2292): off the book, with nobody's word for it. His body, or null.
+func taken_out(key: String) -> HumanBody:
+	if not kept.has(key):
+		return null
+	var man: Variant = _cells.get(key)
+	log.append(["taken_out", String(kept[key].whom), false, [], 0, key])
+	kept.erase(key)
+	_cells.erase(key)
+	if man == null or not is_instance_valid(man):
+		return null
+	(man as HumanBody).remove_meta(&"kept")
+	return man as HumanBody
 
 
 ## The kept man by `key` freed by `harlan`: his hands, the book, the news, regard and lines; he walks off.
@@ -301,6 +338,8 @@ func let_go(key: String, harlan: Node3D) -> bool:
 			e.why == "shooter")
 	log[-1].append(key)
 	if folk.happen != null:
+		if TownStrangers.is_one(whom) and man != null:
+			folk.happen.strangers.night.loose[whom] = man  # (its body's theirs again, #2292)
 		folk.happen.on_law(&"let_go", whom)
 	_free(man, harlan, in_cell)
 	return true
@@ -405,10 +444,15 @@ func _kept_by(p: Node3D) -> String:
 	var d := cell_door()
 	if Vector2(p.global_position.x - d.x, p.global_position.z - d.z).length() > _n("let_go_m", 3.0):
 		return ""
-	for k: String in kept:
-		if _cells.has(k):
-			return k  # a man in a cell before one on the book alone
-	return String(kept.keys()[0])
+	var best := ""
+	var near := INF
+	for k: String in kept:  # a man in a cell before one on the book alone; of two, the nearest
+		var m: Variant = _cells.get(k)
+		best = k if best == "" and _cells.has(k) else best
+		if m != null and is_instance_valid(m) and (m as HumanBody).global_position.distance_to(p.global_position) < near:
+			near = (m as HumanBody).global_position.distance_to(p.global_position)
+			best = k
+	return best if best != "" else String(kept.keys()[0])
 
 
 ## A bound man of Harlan's in reach, in front of him (not one in a cell), or null.

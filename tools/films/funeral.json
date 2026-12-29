@@ -1,0 +1,129 @@
+{
+ "_doc": "The funeral at dawn's shots (#2163; tools/films/funeral.gd): each from/at is [east, up, south] of the grave's middle on the ground (the grave at -104, -197 on the cemetery's pad, his head to the west; the sun rises due east at 5.1 h, 4 degrees up). The mourners' places are config/moments/funeral.json's: the widow and the doctor north of the grave, the preacher at its foot (east), the town south and north, the Baron and his foreman apart to the south-east, the earth and the spade at its head.",
+ "shots": [
+  {
+   "name": "carry",
+   "cue": "carry",
+   "mark": [
+    14.0,
+    0.0,
+    22.0
+   ],
+   "within": 10.0,
+   "cap_s": 700,
+   "secs": 9.0,
+   "ground": true,
+   "from": [
+    8.2,
+    0.6,
+    30.5
+   ],
+   "at": [
+    16.2,
+    1.25,
+    26.5
+   ],
+   "fov": 44.0,
+   "to_from": [
+    7.9,
+    0.6,
+    29.9
+   ],
+   "to_at": [
+    15.2,
+    1.25,
+    24.4
+   ],
+   "what": "The coffin on the bearers' shoulders coming up Church Lane, in profile against the sunrise."
+  },
+  {
+   "name": "wide",
+   "cue": "gathered",
+   "cap_s": 700,
+   "secs": 6.0,
+   "from": [
+    -7.5,
+    1.7,
+    5.0
+   ],
+   "at": [
+    0.5,
+    0.9,
+    -0.3
+   ],
+   "fov": 46.0,
+   "to_from": [
+    -7.1,
+    1.7,
+    4.7
+   ],
+   "what": "The town gathered at the grave, from among the old graves south-west of it into the dawn, at a standing man's eye."
+  },
+  {
+   "name": "prayer",
+   "cue": "service",
+   "secs": 7.0,
+   "from": [
+    -5.0,
+    0.9,
+    -1.2
+   ],
+   "at": [
+    2.3,
+    1.35,
+    0.0
+   ],
+   "fov": 38.0,
+   "to_from": [
+    -4.6,
+    0.9,
+    -1.1
+   ],
+   "what": "The preacher reads at the grave's foot, seen low from its head over the dug earth; the sun behind the widow."
+  },
+  {
+   "name": "lowering",
+   "cue": "lowering",
+   "secs": 9.0,
+   "from": [
+    -5.2,
+    2.0,
+    -0.9
+   ],
+   "at": [
+    0.8,
+    0.5,
+    0.1
+   ],
+   "fov": 40.0,
+   "to_from": [
+    -4.9,
+    1.85,
+    -0.85
+   ],
+   "what": "The box goes down: down the length of the grave from over its head, the town either side."
+  },
+  {
+   "name": "after",
+   "cue": "after",
+   "secs": 6.0,
+   "from": [
+    -6.9,
+    0.7,
+    3.0
+   ],
+   "at": [
+    2.0,
+    1.2,
+    -0.6
+   ],
+   "fov": 35.0,
+   "to_from": [
+    -6.6,
+    0.7,
+    2.9
+   ],
+   "what": "They stand a while after: low, between two of them, their shadows reaching the camera."
+  }
+ ]
+}

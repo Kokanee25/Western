@@ -1,0 +1,8 @@
+# film: valley
+# #2163, hero film 3 of #2132: the funeral at dawn, in the valley, on the cemetery hill (tools/films/funeral.gd: the
+# game's own funeral staged at 5.1 h for the film; the coffin carried up Church Lane, the town at the grave, the
+# preacher's words, the box lowered). A film and a still of each shot.
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/films/funeral.gd -- --out=$OUT/funeral --frames=/tmp/funeral_frames --size=1280x720
+@encode /tmp/funeral_frames $OUT/funeral/funeral_at_dawn.mp4 30
+@post 2163
+@post 2163
