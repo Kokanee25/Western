@@ -1,0 +1,65 @@
+{
+ "frames": 1110,
+ "gpu": "NVIDIA RTX A4000",
+ "hour": 5.1,
+ "notes": [
+  "111s the funeral at 5.10 h, the grave at (-104.0, 10.5, -197.0), 12 mourners",
+  "111s carry: carry, the leader at (111, -9)",
+  "145s carry: carry, the leader at (93, -0)",
+  "175s carry: carry, the leader at (63, -0)",
+  "205s carry: carry, the leader at (41, -9)",
+  "238s carry: carry, the leader at (38, -37)",
+  "270s carry: carry, the leader at (23, -51)",
+  "301s carry: carry, the leader at (0, -59)",
+  "333s carry: carry, the leader at (0, -86)",
+  "362s carry: carry, the leader at (-16, -108)",
+  "391s carry: carry, the leader at (-42, -123)",
+  "420s carry: carry, the leader at (-67, -136)",
+  "448s carry: carry, the leader at (-83, -161)",
+  "453s carry: the bearers at the mark after 336 s",
+  "619s shot carry: frames 0 to 269 (gather)",
+  "655s gathered: 12 mourners, the coffin carried up",
+  "732s shot wide: frames 270 to 449 (gather)",
+  "732s service: begun after 0.0 s",
+  "838s shot prayer: frames 450 to 659 (service)",
+  "969s shot lowering: frames 660 to 929 (service)",
+  "1053s shot after: frames 930 to 1109 (service)"
+ ],
+ "shots": [
+  {
+   "first": 0,
+   "frames": 270,
+   "name": "carry",
+   "state": "gather",
+   "t": 345.050000000015
+  },
+  {
+   "first": 270,
+   "frames": 180,
+   "name": "wide",
+   "state": "gather",
+   "t": 389.566666666641
+  },
+  {
+   "first": 450,
+   "frames": 210,
+   "name": "prayer",
+   "state": "service",
+   "t": 396.749999999968
+  },
+  {
+   "first": 660,
+   "frames": 270,
+   "name": "lowering",
+   "state": "service",
+   "t": 411.049999999955
+  },
+  {
+   "first": 930,
+   "frames": 180,
+   "name": "after",
+   "state": "service",
+   "t": 417.216666666616
+  }
+ ]
+}
