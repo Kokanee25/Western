@@ -105,3 +105,44 @@ good reason for it."
 - Six minutes from their riding in to the guns out, for a deputy who stands there. A slow burn or a wait: Sean's to say.
 - **Left alone, somebody of the town gets shot**: Rufe goes for them bare-handed, or a ball meant for him finds another. Four plays in four; in three
   of them that one died, for good. Whether that's wanted is Sean's (#2290).
+
+# Step 3: the jailed man's friends (2026-12-28, #2292)
+
+The same Wednesday and draw, by the bridge, headless: nothing seen or heard. Two rode in, so one jailed leaves one to come back; who that is depends on
+who you took. The clock was moved on to the night, and Harve or Cullen walked to the jail from the saloon each time. Every line said is PROPOSED.
+
+## At the jail
+
+**Stood in the door, Harve come for Cullen.** Just past eleven: "You've got a man in there I rode in with. I'll have him, and nobody's hurt." G. "Say it all you like, deputy. I
+ain't leaving without him." "He's nothing to you, deputy. Let's have him." Then, to the cell: "Then I'll come in and get you." I stood in the doorway: "Move, deputy." Nine seconds of it, and
+"All right. Keep him. It's your bread he's eating." **Thursday,** the doctor: "One man at the jail door, and you sent them home without him. That's what I pinned that badge on you for."
+
+**Stood by and said nothing.** He asked three times, kicked the door in ("Damn door."), went in for the keys and walked Cullen out past me, with the doctor and the old rancher
+come out to look. **Thursday,** the doctor: "You stood and watched them empty my jail? I can't make sense of that. The badge is for exactly that."
+
+**"Wait there. I'll get him."** Cullen come for Harve: "Be quick about it." I let Harve out: "Obliged, deputy. You won't see us again." No door broken.
+
+## Asleep
+
+In the hotel, Cullen come for Harve. **Thursday,** the barkeep: "The jail was broken into last night. The door's kicked in, and the one the deputy had in there is gone." It was, and he was.
+
+## Let go before dark
+
+G at his cell at half past eight. "Obliged, deputy." Nobody came. **Thursday,** the doctor: "You'd one of those men in a cell and you let him go the same night. You'll have had your
+reasons. I'd have let him sleep on it."
+
+## What it found, and what was done
+
+1. **He called to the cell with me beside him** and never asked me: they only knew me if I faced them. Near enough counts now.
+2. **"It's us." "Kick it."**, from a man by himself. He has his own words.
+3. **He knocked me about, said "That'll learn you", and went home beaten.** A fight he won is his.
+4. **One word sent him home**, without a word back (his last line needed the visit it was the end of, and was swallowed). He argues the first no, and has his say as he goes.
+5. **"You're in the road, deputy"**, stood a yard to the side of it.
+6. **"I hear you've one of that lot behind bars"** the morning after he was gone. It's told as what you did, not as how it stands.
+7. **Nobody said I'd let him go.** The town and the doctor do.
+8. **A bound man walked into a card table and stayed there.** He looks for another way. And stood at the jail's own door with him a step behind, he was never taken in: a longer reach.
+
+## What was dull, or odd
+
+- One man come alone, and you there, mostly talks and goes. Three ride in some weeks, and then it's two at the door, and the shooting's likelier: not played here, only in the tests.
+- The jail's door stays broken: nobody mends it.
