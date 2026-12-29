@@ -285,8 +285,8 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 ## Front and gallery first. The new cameras look down at the tools and
 ## squarely at the bills. The remaining views retain the earlier framing.
 static func _shopfront_views(views: Array) -> Array:
-	var bench := ["bench", Vector3(13.74, 2.32, -8.14), Vector3(14.87, 1.98, -10.0), 48.0]
-	var bills := ["bills", Vector3(12.84, 2.66, -7.97), Vector3(12.84, 2.79, -10.08), 56.0]
+	var bench := ["bench", Vector3(13.74, 2.32, -8.14), Vector3(14.97, 1.73, -10.0), 48.0]
+	var bills := ["bills", Vector3(12.72, 2.66, -7.97), Vector3(12.72, 2.79, -10.08), 60.0]
 	return [views[3], views[5], bills, bench, views[2], views[0], views[1]]
 
 

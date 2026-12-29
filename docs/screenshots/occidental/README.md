@@ -1,8 +1,44 @@
 # Salt Creek · The New Occidental
 
-[Siding, leaves and daylight](#siding-leaves-and-daylight) · [Cottonwoods, distant ridges and shadows](#cottonwoods-distant-ridges-and-shadows) · [Board edges, ground displacement and vegetation](#board-edges-ground-displacement-and-vegetation) · [Ground, timber and indirect light](#ground-timber-and-indirect-light) · [Canopy](#canopy) · [East block](#east-block) · [Coat, timber and dirt](#coat-timber-and-dirt) · [The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
+[Saloon windows and the boardwalk](#saloon-windows-and-the-boardwalk) · [Siding, leaves and daylight](#siding-leaves-and-daylight) · [Cottonwoods, distant ridges and shadows](#cottonwoods-distant-ridges-and-shadows) · [Board edges, ground displacement and vegetation](#board-edges-ground-displacement-and-vegetation) · [Ground, timber and indirect light](#ground-timber-and-indirect-light) · [Canopy](#canopy) · [East block](#east-block) · [Coat, timber and dirt](#coat-timber-and-dirt) · [The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
 
 Godot 4.7.2 captured these views under fixed sunlight with software Vulkan. Each pair uses the same camera. Select a picture to see it at full size. Rounds 5 through 7 include the saloon, hotel and jail. Earlier studies isolate the saloon or its boardwalk.
+
+## Saloon windows and the boardwalk
+
+[Walk the block](../../../tools/occidental/README.md#saloon-windows-and-the-boardwalk) · [Backyard reference](https://github.com/RezAIT00/backyard/blob/main/docs/pictures/store_front.jpg)
+
+Godot 4.7.2 rendered these seven PNGs directly at 1920 × 1080 in Forward+ with full-size texture imports, 4× MSAA, SMAA and 16× anisotropic filtering. The previous set used 720p and smaller texture imports. Five camera positions carry over. The window and bench close-ups are new.
+
+Start at the corner, then move under the awning. Look for the bottle shelves through the lower panes and the reflections in the glass above the notices. The saloon uses a static street reflection. These stills show the furnished room without townspeople.
+
+**At the saloon corner**
+
+![The New Occidental from the corner of the porch](shopfront-front.png)
+
+**Along the boardwalk**
+
+![An oblique view of the street windows and projecting sills](shopfront-gallery.png)
+
+**At the window**
+
+![Dance and supper notices on either side of a framed slate menu](shopfront-bills.png)
+
+**The carpenter’s bench**
+
+![A handsaw and ginger beer bottle on the bench](shopfront-bench.png)
+
+**Across the street**
+
+![The saloon frontage from across the road](shopfront-saloon.png)
+
+**Main Street**
+
+![Looking along Main Street toward the hotel and jail](shopfront-main.png)
+
+**Beside the trough**
+
+![The trough and hotel yard](shopfront-yard.png)
 
 ## Siding, leaves and daylight
 

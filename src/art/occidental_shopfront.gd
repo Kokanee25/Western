@@ -98,11 +98,15 @@ func _board(jamb: Node3D) -> void:
 	var chalk := Color("f1ddad")
 	Trim._text(board, "BILL OF FARE", Vector3(0, 0.331, 0.025), 0.53, chalk)
 	var menu := [["Stew", "25¢"], ["Beans", "10¢"], ["Pie", "10¢"], ["Coffee", "5¢"]]
+	# One chalk size, with dishes flush left and prices flush right.
+	var scale := 0.291 / Trim.TYPE.get_string_size("Coffee", HORIZONTAL_ALIGNMENT_LEFT, -1, 128).x
 	for i in menu.size():
 		var line: Array = menu[i]
 		var y := 0.16 - i * 0.106
-		Trim._text(board, line[0], Vector3(-0.117, y, 0.025), 0.24, chalk)
-		Trim._text(board, line[1], Vector3(0.183, y, 0.025), 0.114, chalk)
+		for col in 2:
+			var width := scale * Trim.TYPE.get_string_size(line[col], HORIZONTAL_ALIGNMENT_LEFT, -1, 128).x
+			var x := (0.24 - width * 0.5) * (-1.0 if col == 0 else 1.0)
+			Trim._text(board, line[col], Vector3(x, y, 0.025), width, chalk)
 	Trim._text(board, "HOT BISCUITS", Vector3(0, -0.33, 0.025), 0.432, chalk)
 
 
@@ -137,11 +141,27 @@ static func _bench_and_barrel(street: ValleyStreetDressing) -> void:
 		if not support:
 			continue
 		if item.what == &"plank_bench":
+			_align_seat(support)
 			_on_top(street, support, "top", &"handsaw", -0.17, 0, 0.0)
 			_on_top(street, support, "top", &"ginger_beer_bottle", 0.49, 0.01, -0.26)
 		elif item.what == &"whiskey_barrel_brandauer":
 			_on_top(street, support, "head_top1", &"beer_bottle", 0.0, -0.08, 0.35)
 			_on_top(street, support, "head_top0", &"tin_cup", 0.0, 0.04, -0.45)
+
+
+## The kit defines its seat boxes relative to the top, but the box
+## builder treats them as relative to the whole bench. Align this one
+## drawing with the underside of its collider, preserving the worn patch.
+static func _align_seat(bench: KitProp) -> void:
+	var top := bench.get_member("%s/top" % bench.structure_id)
+	if not top:
+		return
+	var seat := top.drawn_node()
+	var bottom := (seat.transform * seat.get_aabb()).position.y
+	var lift := -0.5 * top.size.y - bottom
+	if not is_zero_approx(lift):
+		bench.unbatch(top)
+		top.drawn_node().position.y += lift
 
 
 static func _on_top(street: ValleyStreetDressing, support: KitProp, part: String, kit: StringName,

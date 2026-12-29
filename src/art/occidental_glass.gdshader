@@ -38,7 +38,7 @@ void fragment() {
 		noise2(q * vec2(3.5, 6.5)) - 0.5);
 	vec3 across = wide ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 0.0, 1.0);
 	vec3 slope = mat3(VIEW_MATRIX * MODEL_MATRIX) * (across * bend.x + vec3(0.0, bend.y, 0.0));
-	NORMAL = normalize(NORMAL + slope * 0.091);
+	NORMAL = normalize(NORMAL + slope * 0.058);
 	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float grazing = pow(1.0 - facing, 3.0);
 	float streak = smoothstep(0.59, 0.87, noise2(q * vec2(106.0, 3.2)));

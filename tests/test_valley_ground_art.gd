@@ -630,7 +630,7 @@ func test_horizon_shares_five_crowns_and_leaves_the_trunks_in_place() -> void:
 
 func test_shopfront_keeps_each_pane_and_trim_on_its_own_member() -> void:
 	var house := Structure.new()
-	house.structure_id = &"test_occasion"
+	house.structure_id = &"test_shopfront"
 	world.add_child(house)
 	var probe := ReflectionProbe.new()
 	probe.name = "StreetReflections"
@@ -661,3 +661,17 @@ func test_shopfront_keeps_each_pane_and_trim_on_its_own_member() -> void:
 	pane.hide()
 	check(not bill.is_visible_in_tree(), "paper disappears with the pane")
 	check(jamb.get_node("Casing/BillOfFare").is_visible_in_tree(), "menu stays with the jamb")
+
+
+func test_shopfront_bench_draws_its_seat_under_the_tools() -> void:
+	var bench := PropKit.spawn(&"plank_bench")
+	world.add_child(bench)
+	var top := bench.get_member("%s/top" % bench.structure_id)
+	var at := top.global_position
+	for i in 2:
+		preload("res://src/art/occidental_shopfront.gd")._align_seat(bench)
+		var seat := top.drawn_node()
+		var box := seat.transform * seat.get_aabb()
+		check_near(box.position.y, -0.5 * top.size.y, 0.0001, "plank meets the legs")
+		check_near(box.end.y, 0.5 * top.size.y, 0.003, "worn surface supports the saw")
+		check_eq(top.global_position, at, "collision stays in place")
