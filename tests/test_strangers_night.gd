@@ -87,12 +87,15 @@ func test_one_word_won_t_turn_a_man_who_s_come_all_that_way() -> void:
 	_jail([HARVE], [CULLEN])
 	st.night.owed.luck[CULLEN] = -1.0
 	check(not st.night.dares("door_at"), "he wouldn't have the door in")
-	st.visit = st._fresh({"day": 4, "h": 22.5, "men": [CULLEN]})
-	st.visit.merge({"night": true, "owed": st.night.owed, "phase": "in"}, true)
-	st.h = {"phase": "call", "a": CULLEN, "b": CULLEN, "t": 0.0, "say_t": 0.0, "words": 0, "heat": 0.0, "waits": 0.0}
-	st.night.stopped(t.harlan)
-	check(st.visit.phase == "in" and int(st.visit.stops) == 1, "told no, he argues it (%s)" % [st.visit])
-	check(is_zero_approx(st.fear_of(st.visit)), "and it hasn't frightened him")
+	for roll in 40:  # (however he takes it: his answer's a roll of the town's dice)
+		st.hp.rng.seed = roll
+		st.visit = st._fresh({"day": 4, "h": 22.5, "men": [CULLEN]})
+		st.visit.merge({"night": true, "owed": st.night.owed, "phase": "in"}, true)
+		st.h = {"phase": "call", "a": CULLEN, "b": CULLEN, "t": 0.0, "say_t": 0.0, "words": 0, "heat": 0.0, "waits": 0.0}
+		st.night.stopped(t.harlan)
+		var told := "%d, %s" % [roll, st.hp.log.back()]
+		check(st.visit.phase == "in" and int(st.visit.stops) == 1 and st.h.get("lean", "") != "guns", "told no, he argues it (%s)" % told)
+		check(is_zero_approx(st.fear_of(st.visit)), "and it hasn't frightened him (%s)" % told)
 	st.visit = {}
 	st.h = {}
 

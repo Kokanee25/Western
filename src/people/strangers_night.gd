@@ -706,7 +706,7 @@ func stopped(harlan: Node3D, threat := false, stood := false) -> void:
 	var id := s.lead()
 	var ans := s.hp.trouble.answer_of(s.hp.trouble.mind_of(id, h), &"order", threat, s.hp.rng.randf(), mind())
 	s.hp.log.append(["friends_stopped", String(h.phase), threat, stood, ans, snappedf(will(id), 0.01)])
-	if not threat and not stood and int(s.visit.stops) == 1 and ans != "escalates":
+	if not threat and not stood and int(s.visit.stops) == 1 and not (ans == "escalates" and _armed(id) and dares("guns_at")):
 		ans = "mouths_stays"  # (he's ridden back all this way: he'll argue it, if he only goes home after)
 		s.visit["argued"] = 1  # (and it hasn't put the wind up him: `TownStrangers.fear_of`)
 	if stood and ans in ["mouths_stays", "mouths_goes"]:
