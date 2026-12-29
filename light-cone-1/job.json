@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-29T00:59:53+00:00",
+ "month_spend_before": 32.7806379119329,
+ "month_cap": 44.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "624",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/52417992156",
+ "branch": "claude/art-light-cone",
+ "request": "requests/render/light-cone-1.txt",
+ "sha": "1e78014fa2730fc2869ffd7a9d1c0dc7e71f40c8",
+ "published": "2026-12-29T00:59:57+00:00"
+}
