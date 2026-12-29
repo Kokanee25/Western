@@ -1,0 +1,111 @@
+pod: 0s packages
+pod: 25s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA GeForce RTX 3090, 580.65.06, 24576 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-eglcore.so.580.65.06
+libnvidia-encode.so.1
+libnvidia-fbc.so.1
+libnvidia-glcore.so.580.65.06
+libnvidia-glsi.so.580.65.06
+libnvidia-glvkspirv.so.580.65.06
+libnvidia-gpucomp.so.580.65.06
+libnvidia-ml.so.1
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.580.65.06
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.580.65.06
+libnvidia-tls.so.580.65.06
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 580.65.06
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 580.65.06
+## cpu
+128
+model name	: AMD Eng Sample: 100-000000314-04_30/16_N
+pod: 26s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 29s screen :42 up
+pod: 29s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 36s the request
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --tag=mine  (258.4 s)
+RESULT mine loaded in 131.4 s on NVIDIA GeForce RTX 3090
+RESULT mine crossroads frame 39.95 p99 62.18 cpu 7.01 gpu 13.14 draws 4594 prims_k 16801 video_mb 3021 static_mb 1797 peak_mb 10415
+RESULT mine street frame 38.65 p99 47.27 cpu 7.06 gpu 13.35 draws 4009 prims_k 15545 video_mb 3031 static_mb 1796 peak_mb 10415
+RESULT mine steps frame 44.99 p99 78.43 cpu 9.39 gpu 18.98 draws 6910 prims_k 46382 video_mb 3033 static_mb 1794 peak_mb 10514
+RESULT mine bar frame 50.08 p99 56.51 cpu 10.91 gpu 21.11 draws 7416 prims_k 50883 video_mb 3040 static_mb 1793 peak_mb 10514
+RESULT mine ride frame 22.97 p
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --no-ablate --seconds=20 --scene=day  (201.2 s)
+== day: avg 38.70 ms (26 fps), p99 60.52 ms, max 277.6 ms; render cpu 7.00 ms, draw calls 4625, objects in frame 6533
+   main thread: process 1.51 ms, physics 6.87 ms a frame (1.00 ticks, 1200 frames)
+   budget (ms at 3.25 GHz): people 1.87/4.0  physics 1.06/2.0  structures 0.84/1.0  fire_effects 0.00/2.0  render_cpu 4.55/4.0 OVER  else 2.24/1.0 OVER  engine 14.60 (no limit)  total 25.16/14.0 OVER
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --no-ablate --seconds=20 --scene=night  (200.4 s)
+== night: avg 38.70 ms (26 fps), p99 52.02 ms, max 280.4 ms; render cpu 7.21 ms, draw calls 4624, objects in frame 6532
+   main thread: process 1.52 ms, physics 7.06 ms a frame (1.00 ticks, 1200 frames)
+   budget (ms at 3.25 GHz): people 1.94/4.0  physics 1.08/2.0  structures 0.86/1.0  fire_effects 0.00/2.0  render_cpu 4.68/4.0 OVER  else 2.24/1.0 OVER  engine 14.36 (no limit)  total 25.16/14.0 OVER
+> @godot --headless -s res://tools/measure_before.gd -- before  (15.0 s)
+RESULT before 64 files
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --tag=before  (226.5 s)
+RESULT before loaded in 104.4 s on NVIDIA GeForce RTX 3090
+RESULT before crossroads frame 39.98 p99 57.52 cpu 7.33 gpu 13.39 draws 4527 prims_k 16387 video_mb 3018 static_mb 1817 peak_mb 6199
+RESULT before street frame 37.51 p99 86.15 cpu 6.54 gpu 12.69 draws 3957 prims_k 14937 video_mb 3031 static_mb 1817 peak_mb 6203
+RESULT before steps frame 45.71 p99 56.63 cpu 9.83 gpu 18.37 draws 6902 prims_k 44324 video_mb 3033 static_mb 1815 peak_mb 6234
+RESULT before bar frame 50.23 p99 60.73 cpu 11.00 gpu 20.74 draws 7302 prims_k 49791 video_mb 3040 static_mb 1814 peak_mb 6234
+RESULT before ride frame
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --no-ablate --seconds=20 --scene=day  (202.9 s)
+== day: avg 39.46 ms (25 fps), p99 47.69 ms, max 286.7 ms; render cpu 7.05 ms, draw calls 4657, objects in frame 6564
+   main thread: process 1.51 ms, physics 7.29 ms a frame (1.00 ticks, 1200 frames)
+   budget (ms at 3.25 GHz): people 2.09/4.0  physics 1.09/2.0  structures 0.84/1.0  fire_effects 0.00/2.0  render_cpu 4.58/4.0 OVER  else 2.28/1.0 OVER  engine 14.78 (no limit)  total 25.65/14.0 OVER
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --no-ablate --seconds=20 --scene=night  (201.9 s)
+== night: avg 39.32 ms (25 fps), p99 52.74 ms, max 280.4 ms; render cpu 6.95 ms, draw calls 4652, objects in frame 6561
+   main thread: process 1.52 ms, physics 7.50 ms a frame (1.00 ticks, 1200 frames)
+   budget (ms at 3.25 GHz): people 2.13/4.0  physics 1.09/2.0  structures 0.88/1.0  fire_effects 0.00/2.0  render_cpu 4.52/4.0 OVER  else 1.67/1.0 OVER  engine 15.27 (no limit)  total 25.56/14.0 OVER
+> @godot --headless -s res://tools/measure_before.gd -- mine  (8.0 s)
+RESULT mine 64 files
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --tag=mine2  (217.2 s)
+RESULT mine2 loaded in 102.8 s on NVIDIA GeForce RTX 3090
+RESULT mine2 crossroads frame 37.97 p99 58.47 cpu 6.26 gpu 12.75 draws 4572 prims_k 17136 video_mb 3034 static_mb 1788 peak_mb 5244
+RESULT mine2 street frame 37.52 p99 46.94 cpu 6.05 gpu 13.02 draws 3989 prims_k 15510 video_mb 3025 static_mb 1782 peak_mb 5246
+RESULT mine2 steps frame 41.56 p99 47.56 cpu 8.10 gpu 16.25 draws 6203 prims_k 39180 video_mb 3028 static_mb 1780 peak_mb 5283
+RESULT mine2 bar frame 44.54 p99 56.33 cpu 9.52 gpu 18.31 draws 6680 prims_k 42251 video_mb 3035 static_mb 1780 peak_mb 5283
+RESULT mine2 ride frame 20.01 
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --no-ablate --seconds=20 --scene=day  (199.8 s)
+== day: avg 38.13 ms (26 fps), p99 49.49 ms, max 276.9 ms; render cpu 7.08 ms, draw calls 4707, objects in frame 6615
+   main thread: process 1.52 ms, physics 6.94 ms a frame (1.00 ticks, 1200 frames)
+   budget (ms at 3.25 GHz): people 2.01/4.0  physics 1.00/2.0  structures 0.86/1.0  fire_effects 0.00/2.0  render_cpu 4.60/4.0 OVER  else 2.63/1.0 OVER  engine 13.68 (no limit)  total 24.78/14.0 OVER
+> @godot --headless -s res://tools/measure_before.gd -- before  (7.9 s)
+RESULT before 64 files
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --tag=before2  (213.5 s)
+RESULT before2 loaded in 100.6 s on NVIDIA GeForce RTX 3090
+RESULT before2 crossroads frame 37.79 p99 57.96 cpu 6.19 gpu 12.65 draws 4554 prims_k 16642 video_mb 3027 static_mb 1778 peak_mb 5207
+RESULT before2 street frame 34.48 p99 44.94 cpu 5.69 gpu 12.48 draws 3935 prims_k 14836 video_mb 3012 static_mb 1771 peak_mb 5212
+RESULT before2 steps frame 39.80 p99 50.71 cpu 7.95 gpu 15.57 draws 6007 prims_k 36814 video_mb 3015 static_mb 1769 peak_mb 5240
+RESULT before2 bar frame 42.33 p99 50.96 cpu 8.55 gpu 17.92 draws 6448 prims_k 40762 video_mb 3022 static_mb 1769 peak_mb 5240
+RESULT before2 ride 
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --no-ablate --seconds=20 --scene=day  (199.5 s)
+== day: avg 38.53 ms (26 fps), p99 49.80 ms, max 271.7 ms; render cpu 7.21 ms, draw calls 4693, objects in frame 6602
+   main thread: process 1.52 ms, physics 6.79 ms a frame (1.00 ticks, 1200 frames)
+   budget (ms at 3.25 GHz): people 1.93/4.0  physics 1.01/2.0  structures 0.84/1.0  fire_effects 0.00/2.0  render_cpu 4.69/4.0 OVER  else 2.11/1.0 OVER  engine 14.46 (no limit)  total 25.04/14.0 OVER
+pod: 2189s done (0)
