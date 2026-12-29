@@ -371,3 +371,20 @@ func test_a_teller_tells_one_item_then_a_gap() -> void:
 	check_eq(news.trail.filter(func(l: Array) -> bool: return l[1] == "talk").size(), 1, "one talk begun")
 	a.body.queue_free()
 	b.body.queue_free()
+
+
+## #2292, played blind: put out a shove at a time, a man said "Please, I don't want any trouble" fifteen times in a minute.
+func test_shoved_on_he_says_so_once() -> void:
+	var b := _man("miner", 5, Vector3.ZERO, Vector3(0, 0, -5))
+	var by := _man("rancher", 6, Vector3(0, 0, -1), Vector3.ZERO)
+	await physics_frames(5)
+	var said := []
+	var on := func(who: Node, text: String) -> void:
+		if who == b.body:
+			said.append(text)
+	Events.spoke.connect(on)
+	for i in 6:
+		b._on_deed(by.body, &"shove", b.body, b.body.global_position)
+		await physics_frames(30)
+	Events.spoke.disconnect(on)
+	check(said.size() == 1, "shoved six times by one man, he says it once (%s)" % [said])

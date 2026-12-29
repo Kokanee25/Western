@@ -80,6 +80,58 @@ func test_a_man_who_had_it_coming_is_no_charge_as_he_has_it() -> void:
 	check_eq(_b().due().get("charge", ""), "killed", "the gravest is what he speaks of")
 
 
+## #2292, played blind: the deputy shot two men dead in the saloon and it cost him nothing. The doctor had heard the shots
+## from his own rooms, and a man who'd heard them was never told whose they were.
+func test_shots_he_only_heard_he_is_told_whose() -> void:
+	_town()
+	var r := _heard({"what": &"killing", "whom": &"miner", "first": TownNews.HARLAN, "dead": true, "down": true, "shots": 3}, 4, false)
+	var saw := _n()._version(&"barkeep", r, &"saw")
+	saw.merge({"who": TownNews.HARLAN, "whom": &"miner", "first": TownNews.HARLAN, "dead": true, "down": true, "shots": 3}, true)
+	_n()._version(DOC, r, &"heard").merge({"shots": 3}, true)
+	_b().listen()
+	check(_b().due().is_empty(), "bangs in the night, and nobody's name to them")
+	check(_n()._piece(&"barkeep", DOC) == int(r.id), "the barkeep has it to tell him")
+	_n().overnight()
+	var v := _n().version_of(DOC, int(r.id))
+	check(v.whom == &"miner" and v.how == &"told", "by morning he's been told (%s)" % [v])
+	v.who = &""  # (one telling in three goes wrong: whoever told him couldn't say who)
+	_b().listen()
+	check_eq([_b().due().get("kind", ""), _b().due().get("charge", "")], ["take", "killed"], "he asks one who saw, and there's no word first")
+	var ids: Array = _b()._words("take", "killed", int(r.id)).map(func(l: Array) -> String: return l[0])
+	check_eq(ids, ["badge.heard.killed", "badge.take.now", "badge.taken"], "what he's heard, and the badge: not that he'd warned him")
+	# What a man saw is still his own, whatever he's told.
+	_n()._told(DOC, &"barkeep", int(r.id))
+	check(_n().version_of(&"barkeep", int(r.id)).how == &"saw", "the barkeep saw it")
+
+
+## Shot, and given his word for it, and the man dies of it after: that's a killing (#2292).
+func test_a_man_who_dies_of_it_is_a_killing() -> void:
+	_town()
+	var r := _heard({"what": &"shooting", "whom": &"miner", "first": TownNews.HARLAN, "hit": true, "shots": 1})
+	check_eq([_b().due().get("kind", ""), _b().due().get("charge", "")], ["word", "shot"], "shot: a word")
+	StoryState.set_fact(TownBadge.WORD, _n().records.size(), 4, 14.0)
+	check(_b().due().is_empty(), "he's had it")
+	t.folk.state[&"miner"] = &"dead"
+	_b().listen()
+	check_eq([_b().due().get("kind", ""), _b().due().get("charge", "")], ["take", "killed"], "dead of it: the badge (%s)" % [_b().heard])
+
+
+## A man doesn't bring up his own thieving, nor Sarge what Sarge said (#2292, played blind).
+func test_nobody_tells_it_on_himself() -> void:
+	_town()
+	for k: Array in [[&"miner", {"happen": &"theft", "who": &"miner", "whom": &"liveryman", "over": "a watch"}], [TownDrunk.ID, {"bar": &"jibe", "who": TownNews.HARLAN}],
+			[&"liveryman", {"bar": &"jailed_drunk", "who": TownNews.HARLAN, "whom": &"liveryman"}]]:
+		var r := _n()._new_record(&"rough", Vector3.ZERO)
+		r.merge(k[1], true)
+		r["rough"] = true
+		r.last_frame = -100000000
+		for pid: StringName in [k[0], &"barkeep"]:
+			_n()._version(pid, r, &"saw").merge((k[1] as Dictionary).merged({"rough": true}), true)
+		check(_n().to_say(k[0]) == 0 and _n()._piece(k[0], &"rancher") == 0, "%s keeps it to himself" % k[0])
+		check(_n().to_say(&"barkeep") == int(r.id), "the barkeep doesn't")
+		_n().versions.clear()
+
+
 ## #2279: a man shot who stayed on his feet (`hit`, not `down`) is the `shot` charge; one who had shot somebody himself isn't.
 func test_a_man_shot_on_his_feet_is_a_charge() -> void:
 	_town()

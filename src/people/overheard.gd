@@ -242,6 +242,10 @@ func fitting(now: float, table := false) -> Array:
 			ctxs[opener] = folk.bark_ctx(opener, men[opener])
 		if not TownBarks.holds(c, ctxs[opener]):
 			continue
+		if bool(ctxs[opener].get("grim", false)) and not TownBarks.NEWS_KEYS.any(func(k: String) -> bool: return c.has(k)):
+			continue  # (a man shot in here a little while since: nobody's counting Jory's beers, #2292 played blind)
+		if _at_odds(ex.cast):
+			continue
 		found.append([0 if last < 0 else 1, last, -(TownBarks.specificity(c) + (ex.cast as Array).size()),
 				TownScript.seed_of(id, "%d:%d" % [day, folk.run_seed]) % 9973, id, men])
 	found.sort_custom(func(x: Array, y: Array) -> bool:
@@ -250,6 +254,24 @@ func fitting(now: float, table := false) -> Array:
 				return x[i] < y[i]
 		return false)
 	return found
+
+
+## Has one of these had his hands on another of them, or been at him, today or yesterday? Then they've no easy talk together
+## (played blind, #2292: ten seconds after Jory had hold of her, "You'd not buy a lady a drink, Jory?").
+const ODDS_HAPPEN := [&"pester", &"pester_stopped", &"fist_fight", &"fight_stopped", &"theft"]
+
+
+func _at_odds(cast: Array) -> bool:
+	if folk.news == null:
+		return false
+	var today := folk.town_day()
+	for i in range(folk.news.records.size() - 1, -1, -1):
+		var r: Dictionary = folk.news.records[i]
+		if int(r.get("day", today)) < today - 1:
+			return false
+		if r.get("happen", &"") in ODDS_HAPPEN and cast.has(String(r.who)) and cast.has(String(r.whom)):
+			return true
+	return false
 
 
 ## A table exchange is the card table's own (started between hands) if its cast sit at the cards.

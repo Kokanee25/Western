@@ -345,6 +345,24 @@
    "later": "manners.gun.later"
   },
   {
+   "id": "shot",
+   "on": "shot",
+   "minds": [
+    "barkeep"
+   ],
+   "speak": 1,
+   "regard": "manners_fists_down",
+   "answers": [
+    {
+     "line": "manners.shot",
+     "act": "put_out",
+     "bar": true,
+     "barred_days": 7
+    }
+   ],
+   "later": "manners.shot.later"
+  },
+  {
    "id": "robbed",
    "on": "rob",
    "minds": [

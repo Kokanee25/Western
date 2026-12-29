@@ -363,7 +363,7 @@ func end_pester(h: Dictionary, how: String, harlan: Node3D, by := "") -> void:
 ## The deputy, by: the badge on, within `m` of `at`, conscious.
 func _deputy_by(harlan: Node3D, at: Vector3, m: float) -> bool:
 	return harlan != null and is_instance_valid(harlan) and StoryState.has_fact("nolaw.deputy") \
-			and harlan.global_position.distance_to(at) <= m
+			and not TownManners.floored(harlan as Player) and harlan.global_position.distance_to(at) <= m
 
 
 ## Asked, and it came to its end without him: `asker` holds it (regard `stood_by_him`), if he was still by.

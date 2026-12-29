@@ -2,7 +2,7 @@
   "_doc": "The doctor, as acting sheriff, and Harlan's badge (#2231 step 1; TownBadge, src/people/town_badge.gd; docs/briefs/free-roam-depth.md 'The badge'; Sean, 2026-12-24: the doctor takes it). What he judges by is the news he's heard (his TownNews versions, true or gone wrong in the telling), of things done since the badge was pinned on. `charges`, gravest first: `times` how many of a kind he must have heard of before it counts (the first time drunk or caught cheating he keeps to himself). `line`/`take` the script lines (config/town_script.json, scene `badge`) that name it. Then he comes to find Harlan: a word first, and the badge if he hears of it again (a thing done after the word). PROPOSED: what for, the numbers and the lines.",
   "look_s": 1.0,
   "charges": {
-    "killed": {"_doc": "a townsman shot dead without cause: as he has it, the man hadn't fired first nor shot anybody (TownNews.had_cause)", "times": 1},
+    "killed": {"_doc": "a townsman shot dead without cause: as he has it, the man hadn't fired first nor shot anybody (TownNews.had_cause). `at_once`: the badge, with no word first (#2292, played blind: two men dead, and it cost him nothing)", "times": 1, "at_once": true},
     "shot": {"_doc": "a townsman shot and hurt, without cause", "times": 1},
     "robbed": {
       "_doc": "a townsman held up, his money taken at the point of a gun (TownManners.rob; the blind playtest, #2272)",
