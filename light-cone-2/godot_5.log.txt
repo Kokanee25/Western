@@ -1,0 +1,72 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.3.277 - Forward+ - Using Device #0: NVIDIA - NVIDIA RTX A4000
+
+ValleyRegion: general_store (-46, -19), 30 m: only what's within it is built
+ValleyRegion: the railway left out (29441 points asked)
+ValleyFolk: 15 men in the region, 24 left out (barkeep, miner, rancher, earl, fiddler, pianist, saloon_girl, cody, stranger, runner, dying_sheriff, wife, preacher, baron, foreman, invite_man, editor, cowboy, shift_boss, swede, night_miner, section_hand, gallegos_son, bank_clerk)
+[real look] on
+[real sky] on
+RESULT 45s loaded general_store: 5671 members, NVIDIA RTX A4000, { "video_mb": 2112, "texture_mb": 1764, "static_mb": 1006 }
+RESULT 49s fills 10h: [{ "probe": "InteriorAmbient", "now": 0.5021, "night": 0.1255, "day": 0.5021, "lamp_flux": 0.0, "window_flux": 317.9, "rho": 0.318, "area": 1129.3, "enclosure": 0.899 }, { "probe": "CellarAmbient", "now": 0.015, "night": 0.0045, "day": 0.015, "lamp_flux": 0.0, "window_flux": 0.0, "rho": 0.318, "area": 449.3, "enclosure": 1.0 }]; openings lit: ["window front 8.58", "window front 8.58", "door front 7.23", "window front 11.38", "window front 11.38", "window front 4.70", "window front 4.70", "window front 4.70", "window left 4.41", "window left 4.41", "window left 4.26", "window left 4.19", "window left 4.19", "window left 4.19", "window left 4.04", "window back 3.90", "window back 3.90", "window back 4.04", "window back 4.04", "window back 4.04"]
+saved shop_from_door_10h (mean 0.1064)
+RESULT 51s shop_from_door_10h { "p5": 5.5, "p50": 17.0, "dark": 0.135, "clipped": 0.0, "pool_over_median": 27.8 }
+saved shop_from_door_10h_before (mean 0.1116)
+saved shop_door_east_10h (mean 0.1431)
+RESULT 57s shop_door_east_10h { "p5": 6.1, "p50": 20.7, "dark": 0.094, "clipped": 0.0, "pool_over_median": 19.8 }
+saved shop_door_east_10h_before (mean 0.1479)
+saved shop_from_back_10h (mean 0.0901)
+RESULT 64s shop_from_back_10h { "p5": 3.3, "p50": 13.4, "dark": 0.348, "clipped": 0.0, "pool_over_median": 45.9 }
+saved shop_from_back_10h_before (mean 0.0842)
+RESULT 73s fills 12h: [{ "probe": "InteriorAmbient", "now": 0.5021, "night": 0.1255, "day": 0.5021, "lamp_flux": 0.0, "window_flux": 317.9, "rho": 0.318, "area": 1129.3, "enclosure": 0.899 }, { "probe": "CellarAmbient", "now": 0.015, "night": 0.0045, "day": 0.015, "lamp_flux": 0.0, "window_flux": 0.0, "rho": 0.318, "area": 449.3, "enclosure": 1.0 }]; openings lit: ["window front 8.58", "window front 8.58", "door front 7.23", "window front 11.38", "window front 11.38", "window front 4.70", "window front 4.70", "window front 4.70", "window left 4.41", "window left 4.41", "window left 4.26", "window left 4.19", "window left 4.19", "window left 4.19", "window left 4.04", "window back 3.90", "window back 3.90", "window back 4.04", "window back 4.04", "window back 4.04"]
+saved storeroom_from_shop_12h (mean 0.0462)
+RESULT 75s storeroom_from_shop_12h { "p5": 3.9, "p50": 18.3, "dark": 0.289, "clipped": 0.0, "pool_over_median": 10.9 }
+saved storeroom_from_shop_12h_before (mean 0.0471)
+saved storeroom_from_stair_12h (mean 0.0551)
+RESULT 84s storeroom_from_stair_12h { "p5": 4.4, "p50": 20.9, "dark": 0.205, "clipped": 0.0, "pool_over_median": 12.5 }
+saved storeroom_from_stair_12h_before (mean 0.0548)
+saved loft_from_back_12h (mean 0.0432)
+RESULT 93s loft_from_back_12h { "p5": 3.4, "p50": 9.0, "dark": 0.459, "clipped": 0.0, "pool_over_median": 73.7 }
+saved loft_from_back_12h_before (mean 0.0424)
+saved loft_from_front_12h (mean 0.0741)
+RESULT 102s loft_from_front_12h { "p5": 6.7, "p50": 26.6, "dark": 0.074, "clipped": 0.0, "pool_over_median": 4.7 }
+saved loft_from_front_12h_before (mean 0.0776)
+saved cellar_from_front_12h (mean 0.0037)
+RESULT 111s cellar_from_front_12h { "p5": 3.0, "p50": 3.3, "dark": 0.943, "clipped": 0.0, "pool_over_median": 15.9 }
+saved cellar_from_front_12h_before (mean 0.0042)
+saved cellar_from_back_12h (mean 0.0028)
+RESULT 120s cellar_from_back_12h { "p5": 3.0, "p50": 3.3, "dark": 0.98, "clipped": 0.0, "pool_over_median": 6.9 }
+saved cellar_from_back_12h_before (mean 0.0030)
+RESULT 130s fills 15h: [{ "probe": "InteriorAmbient", "now": 0.5021, "night": 0.1255, "day": 0.5021, "lamp_flux": 0.0, "window_flux": 317.9, "rho": 0.318, "area": 1129.3, "enclosure": 0.899 }, { "probe": "CellarAmbient", "now": 0.015, "night": 0.0045, "day": 0.015, "lamp_flux": 0.0, "window_flux": 0.0, "rho": 0.318, "area": 449.3, "enclosure": 1.0 }]; openings lit: ["window front 8.58", "window front 8.58", "door front 7.23", "window front 11.38", "window front 11.38", "window front 4.70", "window front 4.70", "window front 4.70", "window left 4.41", "window left 4.41", "window left 4.26", "window left 4.19", "window left 4.19", "window left 4.19", "window left 4.04", "window back 3.90", "window back 3.90", "window back 4.04", "window back 4.04", "window back 4.04"]
+saved room_2_from_door_15h (mean 0.0823)
+RESULT 132s room_2_from_door_15h { "p5": 3.2, "p50": 19.8, "dark": 0.28, "clipped": 0.0, "pool_over_median": 17.0 }
+saved room_2_from_door_15h_before (mean 0.0783)
+saved room_2_from_window_15h (mean 0.1156)
+RESULT 140s room_2_from_window_15h { "p5": 5.6, "p50": 28.7, "dark": 0.109, "clipped": 0.0, "pool_over_median": 7.4 }
+saved room_2_from_window_15h_before (mean 0.1028)
+RESULT 152s fills 16h: [{ "probe": "InteriorAmbient", "now": 0.4936, "night": 0.1255, "day": 0.4936, "lamp_flux": 0.0, "window_flux": 317.9, "rho": 0.318, "area": 1129.3, "enclosure": 0.899 }, { "probe": "CellarAmbient", "now": 0.0147, "night": 0.0045, "day": 0.0147, "lamp_flux": 0.0, "window_flux": 0.0, "rho": 0.318, "area": 449.3, "enclosure": 1.0 }]; openings lit: ["window front 8.44", "window front 8.44", "door front 7.11", "window front 11.18", "window front 11.18", "window front 4.62", "window front 4.62", "window front 4.62", "window left 4.34", "window left 4.34", "window left 4.19", "window left 4.11", "window left 4.11", "window left 4.11", "window left 3.97", "window back 3.83", "window back 3.83", "window back 3.97", "window back 3.97", "window back 3.97"]
+saved shop_from_door_16h (mean 0.1057)
+RESULT 154s shop_from_door_16h { "p5": 5.4, "p50": 16.8, "dark": 0.138, "clipped": 0.0, "pool_over_median": 28.5 }
+saved shop_from_door_16h_before (mean 0.1106)
+RESULT 160s done
+WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
+Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
+     at: setup2 (main/main.cpp:3581)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1334:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5182:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5705:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2664:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:258)
+WARNING: 7 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:8900)
+WARNING: 213 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 12 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

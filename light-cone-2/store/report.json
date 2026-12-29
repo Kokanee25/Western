@@ -1,0 +1,277 @@
+{
+ "base": {
+  "static_mb": 1006,
+  "texture_mb": 1764,
+  "video_mb": 2112
+ },
+ "fills_10h": [
+  {
+   "area": 1129.3,
+   "day": 0.5021,
+   "enclosure": 0.899,
+   "lamp_flux": 0.0,
+   "night": 0.1255,
+   "now": 0.5021,
+   "probe": "InteriorAmbient",
+   "rho": 0.318,
+   "window_flux": 317.9
+  },
+  {
+   "area": 449.3,
+   "day": 0.015,
+   "enclosure": 1.0,
+   "lamp_flux": 0.0,
+   "night": 0.0045,
+   "now": 0.015,
+   "probe": "CellarAmbient",
+   "rho": 0.318,
+   "window_flux": 0.0
+  }
+ ],
+ "fills_12h": [
+  {
+   "area": 1129.3,
+   "day": 0.5021,
+   "enclosure": 0.899,
+   "lamp_flux": 0.0,
+   "night": 0.1255,
+   "now": 0.5021,
+   "probe": "InteriorAmbient",
+   "rho": 0.318,
+   "window_flux": 317.9
+  },
+  {
+   "area": 449.3,
+   "day": 0.015,
+   "enclosure": 1.0,
+   "lamp_flux": 0.0,
+   "night": 0.0045,
+   "now": 0.015,
+   "probe": "CellarAmbient",
+   "rho": 0.318,
+   "window_flux": 0.0
+  }
+ ],
+ "fills_15h": [
+  {
+   "area": 1129.3,
+   "day": 0.5021,
+   "enclosure": 0.899,
+   "lamp_flux": 0.0,
+   "night": 0.1255,
+   "now": 0.5021,
+   "probe": "InteriorAmbient",
+   "rho": 0.318,
+   "window_flux": 317.9
+  },
+  {
+   "area": 449.3,
+   "day": 0.015,
+   "enclosure": 1.0,
+   "lamp_flux": 0.0,
+   "night": 0.0045,
+   "now": 0.015,
+   "probe": "CellarAmbient",
+   "rho": 0.318,
+   "window_flux": 0.0
+  }
+ ],
+ "fills_16h": [
+  {
+   "area": 1129.3,
+   "day": 0.4936,
+   "enclosure": 0.899,
+   "lamp_flux": 0.0,
+   "night": 0.1255,
+   "now": 0.4936,
+   "probe": "InteriorAmbient",
+   "rho": 0.318,
+   "window_flux": 317.9
+  },
+  {
+   "area": 449.3,
+   "day": 0.0147,
+   "enclosure": 1.0,
+   "lamp_flux": 0.0,
+   "night": 0.0045,
+   "now": 0.0147,
+   "probe": "CellarAmbient",
+   "rho": 0.318,
+   "window_flux": 0.0
+  }
+ ],
+ "gpu": "NVIDIA RTX A4000",
+ "hour": 10.0,
+ "lot": "general_store",
+ "members": 5671,
+ "shots": {
+  "cellar_from_back_12h": {
+   "clipped": 0.0,
+   "dark": 0.98,
+   "p5": 3.0,
+   "p50": 3.3,
+   "pool_over_median": 6.9
+  },
+  "cellar_from_back_12h_before": {
+   "clipped": 0.0,
+   "dark": 0.973,
+   "p5": 3.0,
+   "p50": 3.3,
+   "pool_over_median": 9.9
+  },
+  "cellar_from_front_12h": {
+   "clipped": 0.0,
+   "dark": 0.943,
+   "p5": 3.0,
+   "p50": 3.3,
+   "pool_over_median": 15.9
+  },
+  "cellar_from_front_12h_before": {
+   "clipped": 0.0,
+   "dark": 0.93,
+   "p5": 3.0,
+   "p50": 3.3,
+   "pool_over_median": 22.6
+  },
+  "loft_from_back_12h": {
+   "clipped": 0.0,
+   "dark": 0.459,
+   "p5": 3.4,
+   "p50": 9.0,
+   "pool_over_median": 73.7
+  },
+  "loft_from_back_12h_before": {
+   "clipped": 0.0,
+   "dark": 0.457,
+   "p5": 3.4,
+   "p50": 9.0,
+   "pool_over_median": 73.7
+  },
+  "loft_from_front_12h": {
+   "clipped": 0.0,
+   "dark": 0.074,
+   "p5": 6.7,
+   "p50": 26.6,
+   "pool_over_median": 4.7
+  },
+  "loft_from_front_12h_before": {
+   "clipped": 0.0,
+   "dark": 0.088,
+   "p5": 6.3,
+   "p50": 27.5,
+   "pool_over_median": 4.8
+  },
+  "room_2_from_door_15h": {
+   "clipped": 0.0,
+   "dark": 0.28,
+   "p5": 3.2,
+   "p50": 19.8,
+   "pool_over_median": 17.0
+  },
+  "room_2_from_door_15h_before": {
+   "clipped": 0.0,
+   "dark": 0.292,
+   "p5": 3.2,
+   "p50": 20.4,
+   "pool_over_median": 16.1
+  },
+  "room_2_from_window_15h": {
+   "clipped": 0.0,
+   "dark": 0.109,
+   "p5": 5.6,
+   "p50": 28.7,
+   "pool_over_median": 7.4
+  },
+  "room_2_from_window_15h_before": {
+   "clipped": 0.0,
+   "dark": 0.112,
+   "p5": 5.4,
+   "p50": 28.6,
+   "pool_over_median": 6.4
+  },
+  "shop_door_east_10h": {
+   "clipped": 0.0,
+   "dark": 0.094,
+   "p5": 6.1,
+   "p50": 20.7,
+   "pool_over_median": 19.8
+  },
+  "shop_door_east_10h_before": {
+   "clipped": 0.0,
+   "dark": 0.083,
+   "p5": 6.4,
+   "p50": 22.5,
+   "pool_over_median": 17.1
+  },
+  "shop_from_back_10h": {
+   "clipped": 0.0,
+   "dark": 0.348,
+   "p5": 3.3,
+   "p50": 13.4,
+   "pool_over_median": 45.9
+  },
+  "shop_from_back_10h_before": {
+   "clipped": 0.0,
+   "dark": 0.347,
+   "p5": 3.3,
+   "p50": 13.6,
+   "pool_over_median": 44.6
+  },
+  "shop_from_door_10h": {
+   "clipped": 0.0,
+   "dark": 0.135,
+   "p5": 5.5,
+   "p50": 17.0,
+   "pool_over_median": 27.8
+  },
+  "shop_from_door_10h_before": {
+   "clipped": 0.0,
+   "dark": 0.121,
+   "p5": 5.8,
+   "p50": 18.4,
+   "pool_over_median": 24.7
+  },
+  "shop_from_door_16h": {
+   "clipped": 0.0,
+   "dark": 0.138,
+   "p5": 5.4,
+   "p50": 16.8,
+   "pool_over_median": 28.5
+  },
+  "shop_from_door_16h_before": {
+   "clipped": 0.0,
+   "dark": 0.125,
+   "p5": 5.6,
+   "p50": 18.0,
+   "pool_over_median": 25.5
+  },
+  "storeroom_from_shop_12h": {
+   "clipped": 0.0,
+   "dark": 0.289,
+   "p5": 3.9,
+   "p50": 18.3,
+   "pool_over_median": 10.9
+  },
+  "storeroom_from_shop_12h_before": {
+   "clipped": 0.0,
+   "dark": 0.286,
+   "p5": 3.9,
+   "p50": 18.7,
+   "pool_over_median": 11.1
+  },
+  "storeroom_from_stair_12h": {
+   "clipped": 0.0,
+   "dark": 0.205,
+   "p5": 4.4,
+   "p50": 20.9,
+   "pool_over_median": 12.5
+  },
+  "storeroom_from_stair_12h_before": {
+   "clipped": 0.0,
+   "dark": 0.248,
+   "p5": 3.9,
+   "p50": 21.7,
+   "pool_over_median": 12.0
+  }
+ }
+}
