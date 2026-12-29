@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-29T16:31:22+00:00",
+ "month_spend_before": 33.32333093131183,
+ "month_cap": 44.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "631",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/52560448798",
+ "branch": "claude/art-occidental-promote",
+ "request": "requests/render/occ-2301d.txt",
+ "sha": "d7c5b7561e0deb93f2dbde34262b748da965b16d",
+ "published": "2026-12-29T16:31:28+00:00"
+}
