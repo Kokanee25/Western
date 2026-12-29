@@ -227,3 +227,11 @@ func test_the_scatter_frees_what_it_leaves() -> void:
 		if not cell.is_queued_for_deletion() and Vector2(cell.position.x, cell.position.z).distance_to(Vector2(480, 120)) < 300.0:
 			far += 1
 	check_eq(far, 0, "none left round the first place")
+
+
+func test_the_road_s_place_is_blended_exactly() -> void:
+	# (#2301) A card's sampler blends in 1/256 of a texel: 8 mm stairs on this map's 2 m, and the ruts' slope read off
+	# them drew rows of black dashes that no software render shows. So the shader blends that read itself.
+	var code := (load("res://src/art/valley_ground.gdshader") as Shader).code
+	check(code.contains("vec4 ma = map_fine(map_a, xz)"), "the across-offset the ruts are cut by comes from map_fine")
+	check(code.contains("texelFetch(m, j, 0)"), "and map_fine blends whole texels, not the sampler's steps")
