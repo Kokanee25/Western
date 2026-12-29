@@ -5,7 +5,8 @@ Part of `src-people.md` (the town's folk); the badge, the doctor's word on it, a
 - **The badge** (#2231, `TownBadge`, `config/badge.json`; script scene `badge`): the doctor, acting sheriff, keeps every charge
   he has heard against you (`heard`, from his own `TownNews` versions of what you did since `nolaw.deputy` was set; saved), then
   walks up to you (`call_out`, `near_m`, `hours`): `badge.word` first, and for a deed newer than that word `badge.take`. `robbed` (`TownManners.rob`, a grave `law` record: all over town by morning): with the
-  name dropped in the telling he asks the man robbed (`_ask_the_man`). Each is
+  name dropped in the telling he asks the man robbed (`_ask_the_man`), and of a man shot, one who saw. `killed` (`at_once`, #2292): `badge.take.now`, no word first,
+  a man who died of it after (`_died`) counted. Each is
   so only once `Speech.say` has said it. Gone: `nolaw.deputy` is **cleared**, not set false (most askers use `has_fact`),
   `badge.taken` set, a `badge_taken` law record for the town. `Speech.unsworn` then turns "Deputy," to "mister," and "the
   deputy" to "the new man" in every line; a line about the badge itself still needs its own fact. `TownNews.beaten`: a blow on a

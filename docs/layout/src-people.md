@@ -201,7 +201,7 @@
   Telling: two calm men within 3 m, 6-10 s, the biggest piece the hearer lacks, one in three a slot wrong
   (`_go_wrong`: first swapped, shots ±1, who or where dropped); two on the book in one house each clock hour;
   the runner to the doctor (`hand_over`). `overnight` at the town's day turn (`ValleyFolk._news_turn`): size 0.5+
-  to everyone as told, small told news fades; StoryState `news.yesterday` (calendar kind `uneasy`), `news.harlan`
+  to everyone as told (a man who only heard shots included: `only_heard`, #2292), small told news fades; StoryState `news.yesterday` (calendar kind `uneasy`), `news.harlan`
   (`view_of_harlan`: stopped_a_killer / shot_a_man / split), `news.dead.<id>`. Story records (an act man's shot)
   travel but don't set the day and aren't spoken (`to_say`). The folk's talk says a calm man's own version once
   (`line_of`). **The words are the town's script's** (#1144, `TownScript`, `src/people/town_script.gd`): `docs/scripts/town.json`
@@ -215,7 +215,7 @@
   **A shove is news** (#1272, `_rough`): Harlan's shove or kick is a record `what` rough (`rough` true; never merged
   with shots: `_record_near`/`_record_heard`/`_record_of` skip it), held by the man it was done to and each townsman who
   saw it (within `ROUGH_SEEN_M`); kind `rough`, size 0.2 (told on; only told, it fades overnight); not told nor said to
-  your face for `ROUGH_TELL_S` (30 s, `_too_soon`); `news.rough[.you|.nobody]`, `{whom}` "me" from the man shoved.
+  your face for `ROUGH_TELL_S` (30 s, `_too_soon`); a man's own thieving, or his night in the jail, he never brings up (`own_shame`, #2292); `news.rough[.you|.nobody]`, `{whom}` "me" from the man shoved.
   **The law's verbs** (#1433, `docs/briefs/law-verbs.md`; `TownLaw` `src/people/town_law.gd`, `ValleyFolk.law`, data
   `law`; `tests/test_town_law.gd`, on the social lab's tokens): **an arrest answered** (`Events.person_arrested` by
   Harlan): `TownNews.law` (a `rough` record with `law` the verb, kind `law`, 0.35 told on; `grave`, the town holds him
@@ -335,7 +335,7 @@
   **A theft** (`pocket`: a man at a drink; `goods`: the storekeeper's walk): `took` (who saw the thief holds it; the
   owner by `notice`, never drunk; a cry; Harlan by: `law.crime`), unseen `missed` later (`happen_to`, who blank), a
   holder `tell`s Harlan within `tell_m`; known, G at the thief (`thief_in_front`) is `TownLaw.take` (arrest answered,
-  walked in like a drunk, `jailed(.., "theft", until)`); G again `stop_lead` lets him go; `on_law` back: the owner's
+  walked in like a drunk, `jailed(.., "theft", until)`); G asks first, on the screen, and again within `sure_s` `stop_lead` lets him go (#2292); `on_law` back: the owner's
   `jailed_thief`/`let_go_thief`, the thieves' tally; let go or got away: `bold_thieves`, planned again (`again_odds`).
   Saved: `thieves`, `history` (FolkSave `happen`).
   **Regard and the barks** (townsfolk step 9, #1152; `TownRegard` `src/people/town_regard.gd`, `TownBarks`
@@ -364,7 +364,8 @@
   `who` to `to` with a `delivery`, cast by person, tagged with a people.json `place`; `TownScript.exchanges()`). It
   starts with its cast in play, calm, at spots carrying its place (`tags_of`, data `tags`) and within `talk_m`, you
   within `start_m`; its first line's `if` (`on: heard`; hour, day, fact, regard, once) asked of the opener
-  (`TownBarks.holds`). Lines go out as `Events.overheard(speaker, text, info)` on the physics frame (`flush`):
+  (`TownBarks.holds`); none near a man just shot (`grim`), nor between two who've had hands on each other since yesterday (`_at_odds`, #2292).
+  Lines go out as `Events.overheard(speaker, text, info)` on the physics frame (`flush`):
   `info.clarity` by distance and walls (`clarity_at`, Sight), `to`, `delivery`, `exchange`, `line`; FaceSpeech moves
   his mouth; `PlayerWounds._on_overheard` shows it on its own line, words dropping out below `full_at` (`garbled`).
   One begun (a line said) isn't held again that town day (`heard_day`, in the save; #1325), never-heard first;
@@ -627,6 +628,8 @@
   in. The screen's words at the bar are `BarService.offer()`. The barkeep's lines that offer you a drink need `barred: false`.
   Tests `test_manners.gd`, `test_manners_valley.gd`. The ban is this house's alone; no other saloon has a barkeep yet
   (the Railroad Saloon is off its lot: `spec_waits` in valley.json).
+  **A man shot in the room** without cause, as the barkeep has it (`answer_shots`, row `shot`, #2292): told out for a week, that night or the
+  next time he's seen.
   **The badge, the deputy's job, papers and the county's money** (`TownBadge`, `TownDeputy`, `TownPapers`, `TownFines`): `src-people-deputy.md`.
   **What the house owes you** (#2230): `fists_down` (a man out cold too) goes through `_owe`: answered at once if the
   barkeep sees it, else kept (`_owes`, this day only, not saved) and answered as soon as he's back and sees you there
