@@ -1,27 +1,26 @@
 extends SceneTree
-## What a look costs to draw (docs/briefs/renderer.md, "Cost"): the game viewport's measured
-## render time, CPU and GPU, and the frame's wall clock, averaged over a still of the saloon
-## shot and the street shot at 1280x720. Run it once per look and compare:
+## What a look costs to draw, in the valley (docs/briefs/renderer.md, "Cost"; #2301): the crossroads, the street,
+## the saloon's steps, inside its bar, riding the East Road and the crossroads by night (PLACES), each as the
+## player stands there at 1280x720: the whole frame and its 99th percentile, render CPU (with the frame's set-up),
+## GPU, draws, primitives and memory. Run it once per look and compare; put the plain game first and last, so the
+## spread between those two says how much of a difference is noise:
 ##
-##   xvfb-run -a godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- [--blocks | --quantise-once] [--msaa=4] [--frames=120] [--views=saloon_night,street_golden_hour] [--out=file.json]
+##   godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real [--tag=NAME]
+##       [--places=crossroads,steps] [--shots=DIR] [--frames=240] [--ride-secs=12] [--msaa=4] [--out=file.json]
+##       [--stills [--warm=40]] [--region=saloon,30]
 ##
-## THE VALLEY (#2301): `-- --world=valley --real` measures four places in the valley instead (PLACES: the crossroads,
-## the saloon's steps, inside its bar, riding the East Road; the crossroads by night too), each as the player
-## stands there, with the whole frame (`frame`, its 99th percentile), render CPU (with the frame's set-up), GPU,
-## draws, primitives and memory, and a still of each into --shots=DIR. [--places=crossroads,steps,...] narrows it;
-## [--tag=NAME] names the run in its lines ("RESULT NAME place ..."), so one job can run several looks in turn.
-## [--no-stills] [--frames=240] [--ride-secs=12].
-##
-## The look flags are Settings' own (read from the command line, nothing saved). Under lavapipe
-## the "GPU" time is the software rasteriser's CPU time, so only the ratio between looks means
-## anything for a real card; the render CPU (the engine's own work a frame) is the number the
-## frame budget holds (config/frame_budget.tres). Untyped where it touches game classes: -s
-## scripts compile before the autoloads exist.
+## `--tag` names the run in its lines ("RESULT NAME place ..."), so one GPU job can run several looks in turn;
+## `--shots` keeps a still of each place. `--stills` only draws them (a look under lavapipe: `--region=` loads the
+## valley near one place, ValleyRegion). The look flags are Settings' own (read from the command line, nothing
+## saved). Under lavapipe the "GPU" time is the software rasteriser's CPU time; the render CPU (the engine's own
+## work a frame) is the number the frame budget holds (config/frame_budget.tres). Untyped where it touches game
+## classes: -s scripts compile before the autoloads exist.
 
-var frames := 120
-var views := ["saloon_night", "street_golden_hour"]
+var frames := 240
+var warm := 60
+var stills := false
 var out := ""
-# --msaa=2|4|8: the game viewport multisampled (the anti-aliasing question, merge 3).
+# --msaa=2|4|8: the game viewport multisampled.
 var msaa := -1
 ## The valley's (#2301): name -> [hour, from (x, eye's height over the ground, z), to (the same), in the saloon's own metres].
 const PLACES := {
@@ -41,11 +40,6 @@ var ride_secs := 12.0
 
 
 func _initialize() -> void:
-	var valley := false
-	for a in OS.get_cmdline_user_args():
-		if a == "--world=valley":
-			valley = true
-			frames = 240
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--places="):
 			places = Array(a.substr(9).split(","))
@@ -57,87 +51,18 @@ func _initialize() -> void:
 			ride_secs = float(a.substr(12))
 		if a.begins_with("--frames="):
 			frames = int(a.substr(9))
-		elif a.begins_with("--views="):
-			views = Array(a.substr(8).split(","))
+		elif a == "--stills":
+			stills = true
+		elif a.begins_with("--warm="):
+			warm = int(a.substr(7))
 		elif a.begins_with("--out="):
 			out = a.substr(6)
 		elif a.begins_with("--msaa="):
 			msaa = {0: 0, 2: 1, 4: 2, 8: 3}.get(int(a.substr(7)), 0)
-	if valley:
-		_run_valley.call_deferred()
-	else:
-		_run.call_deferred()
+	_run.call_deferred()
 
 
 func _run() -> void:
-	var settings = root.get_node(^"Settings")
-	settings.autosave = false
-	settings.internal_resolution = Vector2i(1280, 720)
-	var main: Node = load("res://scenes/main.tscn").instantiate()
-	root.add_child(main)
-	await process_frame
-	(main.get_node(^"DebugOverlay") as CanvasLayer).visible = false
-	var viewport: SubViewport = main.get_node(^"GameViewport")
-	if msaa >= 0:
-		viewport.msaa_3d = msaa
-	RenderingServer.viewport_set_measure_render_time(viewport.get_viewport_rid(), true)
-	var street: Node3D = main.get_node(^"GameViewport/TestStreet")
-	var clock = street.get_node(^"DayCycle")
-	var player = street.get_node(^"Player")
-	var town = main.find_child("TownLife", true, false)
-	if town:
-		town.gang_arrives = 1e9
-	player.input_enabled = false
-	clock.set_physics_process(false)
-	var shots: Variant = load("res://tools/screenshots.gd")
-	var report := {"look": settings.look_description(), "frames": frames, "views": {}}
-	for name in views:
-		var v: Array = []
-		for s in shots.VIEWS:
-			if s[0] == name:
-				v = s
-		if v.is_empty():
-			push_error("no view " + str(name))
-			continue
-		clock.set_time(v[1])
-		player.global_position = v[2]
-		player.velocity = Vector3.ZERO
-		player.rotation = Vector3(0.0, deg_to_rad(v[3]), 0.0)
-		player.input_enabled = true
-		player.add_look(Vector2(0.0, v[4] - player.get_pitch_degrees()))
-		player.input_enabled = false
-		for w in player.weapons:
-			w.selected = false
-			w.drawn = false
-			w.visible = false
-		for i in 90:
-			await process_frame
-		var cpu := 0.0
-		var gpu := 0.0
-		var wall := 0.0
-		var draws := 0.0
-		var t0 := Time.get_ticks_usec()
-		for i in frames:
-			await process_frame
-			var t1 := Time.get_ticks_usec()
-			wall += float(t1 - t0) / 1000.0
-			t0 = t1
-			cpu += RenderingServer.viewport_get_measured_render_time_cpu(viewport.get_viewport_rid())
-			gpu += RenderingServer.viewport_get_measured_render_time_gpu(viewport.get_viewport_rid())
-			draws += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
-		var r := {"frame_ms": wall / frames, "render_cpu_ms": cpu / frames, "render_gpu_ms": gpu / frames,
-				"draw_calls": draws / frames}
-		report.views[name] = r
-		print("%-20s %-32s frame %6.2f ms  render cpu %5.2f ms  gpu %6.2f ms  draws %5.0f" % [
-				name, report.look, r.frame_ms, r.render_cpu_ms, r.render_gpu_ms, r.draw_calls])
-	if out != "":
-		var fh := FileAccess.open(out, FileAccess.WRITE)
-		fh.store_string(JSON.stringify(report, " "))
-		fh.close()
-	quit()
-
-
-func _run_valley() -> void:
 	var settings = root.get_node(^"Settings")
 	settings.autosave = false
 	settings.internal_resolution = Vector2i(1280, 720)
@@ -153,6 +78,10 @@ func _run_valley() -> void:
 	var rid := vp.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(rid, true)
 	var street: Node3D = main.find_child("Valley", true, false)
+	if street == null:
+		push_error("look_cost: it measures the valley: --world=valley")
+		quit(1)
+		return
 	var ground: Node = street.get_node(^"Ground")
 	var clock: Node = street.get_node(^"DayCycle")
 	var player: Node3D = street.get_node(^"Player")
@@ -174,12 +103,15 @@ func _run_valley() -> void:
 			eye.y += ground.height_at(eye.x, eye.z)
 			to.y += ground.height_at(to.x, to.z)
 		_look_from(player, eye, to)
-		for i in 60:
+		for i in warm / 2:
 			await process_frame
 		await load("res://src/render/room_light.gd").settle(self)
-		for i in 60:
+		for i in warm:
 			_look_from(player, eye, to)
 			await process_frame
+		if stills:
+			_still(vp, name)
+			continue
 		var riding := name == "ride"
 		var way := to - eye
 		way.y = 0.0
@@ -204,9 +136,7 @@ func _run_valley() -> void:
 			draws += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME) / n
 			prims += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / n
 			last = Time.get_ticks_usec()
-		if shots_dir != "" and DisplayServer.get_name() != "headless":
-			DirAccess.make_dir_recursive_absolute(shots_dir)
-			vp.get_texture().get_image().save_png("%s/%s_%s.png" % [shots_dir, name, tag])
+		_still(vp, name)
 		for l: Array in [wall, cpu, gpu]:
 			l.sort()
 		var r := {"frame_ms": wall[n / 2], "frame_p99_ms": wall[int(n * 0.99)], "render_cpu_ms": cpu[n / 2],
@@ -222,6 +152,12 @@ func _run_valley() -> void:
 		fh.store_string(JSON.stringify(report, " "))
 		fh.close()
 	quit()
+
+
+func _still(vp: SubViewport, name: String) -> void:
+	if shots_dir != "" and DisplayServer.get_name() != "headless":
+		DirAccess.make_dir_recursive_absolute(shots_dir)
+		vp.get_texture().get_image().save_png("%s/%s_%s.png" % [shots_dir, name, tag])
 
 
 ## The player stood with his eye at `eye`, looking at `to`: his camera carries the streaming, the look's
