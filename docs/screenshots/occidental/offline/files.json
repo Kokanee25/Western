@@ -1,0 +1,361 @@
+{
+  "files": {
+    "Salt-Creek-Awning.mp4": "../canvas-drop.mp4",
+    "Salt-Creek-Daylight.patch": "Salt-Creek-Daylight.patch.gz",
+    "Salt-Creek-Occidental-Lab.patch": "Salt-Creek-Occidental-Lab.patch.gz",
+    "Salt-Creek-Original.png": "originals/boardwalk-verge-before.png",
+    "Salt-Creek-Pine-Before.png": "originals/pine-steps-before.png",
+    "Salt-Creek-Pine-Deck.png": "originals/pine-verge-after.png",
+    "Salt-Creek-Pine-Steps.png": "originals/pine-steps-after.png",
+    "Salt-Creek-Road-Edge.png": "originals/boardwalk-verge-after.png",
+    "Salt-Creek-Steps.png": "originals/boardwalk-steps-after.png"
+  },
+  "sha256": {
+    "Salt-Creek-Awning.mp4": "0897812b37b250499f594b29277d8a3c7c89dd19595867cb30ed9b1337343f54",
+    "Salt-Creek-Boardwalk.html": "092f6d78ec15a768053f59b5b211bed5584a7bffc86f9a75e25346abbb76886c",
+    "Salt-Creek-Canopy.html": "f18f50e8b40b095d1416a6630d88e618eb81706cb924582393c91d0567a2c6cc",
+    "Salt-Creek-Cottonwoods.html": "5a39c1ab46dbcbd7b18096a887384a8ff89789befe502ce6298a5a7f9a50912e",
+    "Salt-Creek-Daylight.patch": "2ba1d7ca7e285f78ca94627d01b284f4351d81f7cef6c1c94e3131d8ca1fdf77",
+    "Salt-Creek-Detail.html": "537c9d1a83f55fb7e00ee50a6a353473220030b59a603a62cd6296b961966e3a",
+    "Salt-Creek-East-Block.html": "838c50bf8566242f30e9de3d1c9a4617850928ad42cac13af03d569f085ab593",
+    "Salt-Creek-Foothills-1080p.zip": "d81da067aaf9893f29ede59497344b7ba6eb1ae593a6573e1d3eb3535ea7b7cc",
+    "Salt-Creek-Foothills.html": "0c6c9ffcbe54b2dbb99e82dbb59fd2a05c96ecc0933dd8df1d4a907d64271eff",
+    "Salt-Creek-Frontage.html": "2a7e91675d334e54c916af30a24c3ff2b65c8614ad4a45df5831fef50fa4dd87",
+    "Salt-Creek-Godot-PNGs.zip": "a212b167955bd9907fd8ded69c027e40b6e98d485643910c0106a493a7c28b12",
+    "Salt-Creek-Horizon.html": "ee99603705ec2943b477f100db651fe70cff8c5b453e47dcbf5aaaa6aeedbaaf",
+    "Salt-Creek-Landscape.html": "bbb6d4920d62064f6a94f4e80ce43802de761e61b3da73c064fde01e968c7792",
+    "Salt-Creek-Light.html": "5a7006ac513e3c471c6b3fb27751fb1b62085b5620a0824d6e909383a7a80738",
+    "Salt-Creek-Main-Street.html": "c09b1c84d9504751c04e9d1a5f6fad666229eea407a368aa76ac79bef946821e",
+    "Salt-Creek-Occidental-Lab.patch": "0585e7826843b1f013a9f72e93dcf142a5c04b098d32c0938642248dba165e9b",
+    "Salt-Creek-Original.png": "4e53bef82f58ce961f92d9e4a988af0936e36273fdafbffe32d95cb4cda1c59b",
+    "Salt-Creek-Patina.html": "e157ec079fa74710d6cee3bb08c6c7152a6e7dbdc763b44ab16232c2264b831b",
+    "Salt-Creek-Pine-Before.png": "14a78f2c8b38bb22b522ec77e259aa9bc501465a7611f2b9091ee9ed7df09cad",
+    "Salt-Creek-Pine-Deck.png": "093a7e2c3f7be84a678f5f81c0c157821f4af109f540564a633cb35963abb0f7",
+    "Salt-Creek-Pine-Steps.png": "77c133f6ed133a3a0591453be1f7787f6a4af588bc5dce95b4c1068b4dd4bc75",
+    "Salt-Creek-Pine.html": "becc23f3a43a3649cda6f237c33f1652c9935ce15143f473f8ad0e260e5a2696",
+    "Salt-Creek-Relief.html": "7d5a6469ecca551377d8d98fbd462e01aa8d69753754a1fa965693b11e5b1dd5",
+    "Salt-Creek-Road-Edge.png": "818d188ec65cda4b19f006df6f858da9237ff670e2b3d36f27cf183d1fa7453f",
+    "Salt-Creek-Road.html": "2cbd1534feef52b123d8db7b71cbd52321193cd3780c91081eeae1441e784441",
+    "Salt-Creek-Shopfront-1080p.zip": "a9e99f00c06cd5d803b041ab10965bd808406f0547d99177687a28ca2628c13d",
+    "Salt-Creek-Shopfront.html": "00bc006bc11a7882e1b44c1b50e36d4c77928410436e49b1139d9c61b6b72d59",
+    "Salt-Creek-Steps.png": "2a33f0b249b60349df4193493e3adc488163d5df4f12fb155af6037b19351a39",
+    "Salt-Creek-Surface.html": "e769ad74bc8e3cab50bb0470d9a0526e0bb6f4905f6ffd966a212bb7df989ff3",
+    "Salt-Creek-Threshold.html": "f06ded65dd408f276f8a01a37377fc66d392ebaea050d35d22cc79cdaaedb2bc"
+  },
+  "zips": {
+    "Salt-Creek-Foothills-1080p.zip": [
+      [
+        "foothills-main.png",
+        "../foothills-main.png",
+        [
+          2026,
+          12,
+          29,
+          13,
+          9,
+          2
+        ],
+        2172649472,
+        0
+      ],
+      [
+        "foothills-saloon.png",
+        "../foothills-saloon.png",
+        [
+          2026,
+          12,
+          29,
+          13,
+          9,
+          2
+        ],
+        2172649472,
+        0
+      ],
+      [
+        "foothills-front.png",
+        "../foothills-front.png",
+        [
+          2026,
+          12,
+          29,
+          13,
+          9,
+          2
+        ],
+        2172649472,
+        0
+      ],
+      [
+        "foothills-yard.png",
+        "../foothills-yard.png",
+        [
+          2026,
+          12,
+          29,
+          13,
+          9,
+          2
+        ],
+        2172649472,
+        0
+      ],
+      [
+        "foothills-gallery.png",
+        "../foothills-gallery.png",
+        [
+          2026,
+          12,
+          29,
+          13,
+          9,
+          2
+        ],
+        2172649472,
+        0
+      ],
+      [
+        "foothills-bills.png",
+        "../foothills-bills.png",
+        [
+          2026,
+          12,
+          29,
+          13,
+          9,
+          2
+        ],
+        2172649472,
+        0
+      ],
+      [
+        "foothills-bench.png",
+        "../foothills-bench.png",
+        [
+          2026,
+          12,
+          29,
+          13,
+          9,
+          2
+        ],
+        2172649472,
+        0
+      ]
+    ],
+    "Salt-Creek-Godot-PNGs.zip": [
+      [
+        "ground-steps-after.png",
+        "originals/boardwalk-steps-after.png",
+        [
+          2026,
+          12,
+          27,
+          20,
+          41,
+          12
+        ],
+        2172649472,
+        8
+      ],
+      [
+        "ground-steps-before.png",
+        "originals/boardwalk-steps-before.png",
+        [
+          2026,
+          12,
+          27,
+          20,
+          41,
+          12
+        ],
+        2172649472,
+        8
+      ],
+      [
+        "ground-verge-after.png",
+        "originals/boardwalk-verge-after.png",
+        [
+          2026,
+          12,
+          27,
+          20,
+          41,
+          12
+        ],
+        2172649472,
+        8
+      ],
+      [
+        "ground-verge-before.png",
+        "originals/boardwalk-verge-before.png",
+        [
+          2026,
+          12,
+          27,
+          20,
+          41,
+          12
+        ],
+        2172649472,
+        8
+      ],
+      [
+        "wood-steps-after.png",
+        "originals/pine-steps-after.png",
+        [
+          2026,
+          12,
+          27,
+          20,
+          41,
+          12
+        ],
+        2172649472,
+        8
+      ],
+      [
+        "wood-steps-before.png",
+        "originals/pine-steps-before.png",
+        [
+          2026,
+          12,
+          27,
+          20,
+          41,
+          12
+        ],
+        2172649472,
+        8
+      ],
+      [
+        "wood-verge-after.png",
+        "originals/pine-verge-after.png",
+        [
+          2026,
+          12,
+          27,
+          20,
+          41,
+          12
+        ],
+        2172649472,
+        8
+      ],
+      [
+        "wood-verge-before.png",
+        "originals/pine-verge-before.png",
+        [
+          2026,
+          12,
+          27,
+          20,
+          41,
+          12
+        ],
+        2172649472,
+        8
+      ]
+    ],
+    "Salt-Creek-Shopfront-1080p.zip": [
+      [
+        "shopfront-front.png",
+        "../shopfront-front.png",
+        [
+          2026,
+          12,
+          29,
+          10,
+          27,
+          4
+        ],
+        25165824,
+        0
+      ],
+      [
+        "shopfront-gallery.png",
+        "../shopfront-gallery.png",
+        [
+          2026,
+          12,
+          29,
+          10,
+          27,
+          4
+        ],
+        25165824,
+        0
+      ],
+      [
+        "shopfront-bills.png",
+        "../shopfront-bills.png",
+        [
+          2026,
+          12,
+          29,
+          10,
+          27,
+          4
+        ],
+        25165824,
+        0
+      ],
+      [
+        "shopfront-bench.png",
+        "../shopfront-bench.png",
+        [
+          2026,
+          12,
+          29,
+          10,
+          27,
+          4
+        ],
+        25165824,
+        0
+      ],
+      [
+        "shopfront-saloon.png",
+        "../shopfront-saloon.png",
+        [
+          2026,
+          12,
+          29,
+          10,
+          27,
+          4
+        ],
+        25165824,
+        0
+      ],
+      [
+        "shopfront-main.png",
+        "../shopfront-main.png",
+        [
+          2026,
+          12,
+          29,
+          10,
+          27,
+          4
+        ],
+        25165824,
+        0
+      ],
+      [
+        "shopfront-yard.png",
+        "../shopfront-yard.png",
+        [
+          2026,
+          12,
+          29,
+          10,
+          27,
+          4
+        ],
+        25165824,
+        0
+      ]
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salt Creek · The New Occidental</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#1d211f;color:#f7eddb;font:16px/1.45 system-ui}
+main {width:min(100% - 32px,960px);margin:4vh auto}
+header,nav,aside {display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1 {font:normal clamp(1.8rem,4vw,2.55rem)/1.15 Georgia,serif;margin:.28em 0 .5em}
+small {font-weight:650;letter-spacing:.15em;color:#e5bd88}
+button {font:inherit;cursor:pointer;background:#323934;color:inherit;border:0;padding:9px 16px;border-radius:4px}
+button[aria-pressed=true] {background:#e5bd88;color:#272520}
+figure {margin:1em 0;position:relative;--cut:42%;background:#151915;aspect-ratio:16/9}
+img {position:absolute;width:100%;height:100%;inset:0;display:block}
+img+img {clip-path:inset(0 0 0 var(--cut))}
+figure div {position:absolute;left:var(--cut);width:2px;height:100%;background:#fdf6e6;pointer-events:none}
+figure div::after {content:'‹ ›';white-space:nowrap;text-align:center;position:absolute;top:50%;transform:translate(-50%,-50%);background:#fdf6e6;color:#222;border-radius:50%;width:40px;line-height:40px;font-weight:bold}
+input {position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
+figure:focus-within {outline:2px solid #e5bd88;outline-offset:5px}
+aside {font-size:.9rem;color:#e5bd88}
+p {color:#c8cec4;max-width:75ch}
+</style>
+<main>
+<small>SALT CREEK &nbsp; / &nbsp; GODOT 4.7</small>
+<header><h1>The New Occidental</h1>
+<nav aria-label="Camera"><button aria-pressed="true" data-view="main">Main Street</button><button aria-pressed="false" data-view="saloon">Across the street</button><button aria-pressed="false" data-view="front">Corner</button><button aria-pressed="false" data-view="yard">Trough</button><button aria-pressed="false" data-view="gallery">Boardwalk</button><button aria-pressed="false" data-view="bills">Menu</button><button aria-pressed="false" data-view="bench">Bench</button></nav></header>
+<figure>
+<img alt="Shopfront · 1080p"><img alt="Foothills · 1080p">
+<div></div><input type="range" min="0" max="100" value="42" aria-label="Original view percentage">
+</figure>
+<aside><b>Shopfront · 1080p</b><span>Drag to compare</span><b>Foothills · 1080p</b></aside>
+<p>Compare the view past the last wagon, the shadows along the steps and the leaf clusters by the trough. The camera stays fixed.</p>
+<p>Isolated Godot study of the game’s saloon, terrain and boardwalk. The surrounding town, moving shadows and gameplay are outside this test. The left side uses the previous seven shopfront PNGs from this branch.</p>
+</main>
+<script>
+const frames = {"main": ["../shopfront-main.png", "../foothills-main.png"], "saloon": ["../shopfront-saloon.png", "../foothills-saloon.png"], "front": ["../shopfront-front.png", "../foothills-front.png"], "yard": ["../shopfront-yard.png", "../foothills-yard.png"], "gallery": ["../shopfront-gallery.png", "../foothills-gallery.png"], "bills": ["../shopfront-bills.png", "../foothills-bills.png"], "bench": ["../shopfront-bench.png", "../foothills-bench.png"]};
+const photos = document.querySelectorAll('img');
+const buttons = document.querySelectorAll('button');
+const labels = document.querySelectorAll("aside b");
+const original = [...labels].map(label => label.textContent);
+function show(view) {
+  const caption = view === 'bounce' ? ['Threshold', 'Threshold with SDFGI'] : original;
+  labels.forEach((label, i) => {
+    label.textContent = caption[i];
+    photos[i].alt = caption[i];
+  });
+  buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view===view)));
+  photos.forEach((photo,i) => photo.src = frames[view][i]);
+}
+buttons.forEach(b => b.onclick = () => show(b.dataset.view));
+document.querySelector('input').oninput = e => e.target.parentNode.style.setProperty('--cut',e.target.value+'%');
+show('main');
+</script>
+</html>

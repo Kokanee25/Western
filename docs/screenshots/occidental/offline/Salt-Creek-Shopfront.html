@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salt Creek · The New Occidental</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#1d211f;color:#f7eddb;font:16px/1.45 system-ui}
+main {width:min(100% - 32px,min(1920px,133vh));margin:2vh auto}
+header,nav,aside {display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1 {font:normal clamp(1.8rem,4vw,2.55rem)/1.15 Georgia,serif;margin:.28em 0 .5em}
+small {font-weight:650;letter-spacing:.15em;color:#e5bd88}
+button {font:inherit;cursor:pointer;background:#323934;color:inherit;border:0;padding:9px 16px;border-radius:4px}
+button[aria-pressed=true] {background:#e5bd88;color:#272520}
+figure {margin:1em 0;position:relative;--cut:0%;background:#151915;aspect-ratio:16/9}
+img {position:absolute;width:100%;height:100%;inset:0;display:block}
+img+img {clip-path:inset(0 0 0 var(--cut))}
+figure div {position:absolute;left:var(--cut);width:2px;height:100%;background:#fdf6e6;pointer-events:none}
+figure div::after {content:'‹ ›';white-space:nowrap;text-align:center;position:absolute;top:50%;transform:translate(-50%,-50%);background:#fdf6e6;color:#222;border-radius:50%;width:40px;line-height:40px;font-weight:bold}
+input {position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
+figure:focus-within {outline:2px solid #e5bd88;outline-offset:5px}
+aside {font-size:.9rem;color:#e5bd88}
+p {color:#c8cec4;max-width:75ch}
+
+a {color:inherit} [hidden]{display:none!important}
+nav {gap:.42em}
+button {font-size:.9rem;padding:.5em .86em}
+figure {overflow:hidden}
+@media(max-width:720px){main {width:calc(100% - 24px)}}
+</style>
+<main>
+<small>SALT CREEK &nbsp; / &nbsp; GODOT 4.7.2</small>
+<header><h1>The New Occidental</h1>
+<nav aria-label="Camera"><button data-view="front">Saloon corner</button><button data-view="gallery">Boardwalk</button><button data-view="bills">Menu</button><button data-view="bench">Bench</button><button data-view="saloon">Across the street</button><button data-view="main">Main Street</button><button data-view="yard">Trough</button></nav></header>
+<figure>
+<img alt="Previous · 720p"><img alt="Shopfront · 1080p">
+<div></div><input type="range" min="0" max="100" value="0" aria-label="Original view percentage">
+</figure>
+<aside><b>Previous · 720p</b><span>Drag to compare</span><b>Shopfront · 1080p</b></aside>
+<header><p id="note" aria-live="polite"></p><a download>Save full-size PNG ↓</a></header>
+<p>Godot rendered these views in fixed sunlight. Five cameras match the earlier study, which used smaller texture imports. The menu and bench are new angles.</p>
+</main>
+<script>
+const frames={"front": ["originals/detail-front-after.png", "../shopfront-front.png"], "gallery": ["originals/detail-gallery-after.png", "../shopfront-gallery.png"], "bills": [null, "../shopfront-bills.png"], "bench": [null, "../shopfront-bench.png"], "saloon": ["originals/detail-saloon-after.png", "../shopfront-saloon.png"], "main": ["originals/detail-main-after.png", "../shopfront-main.png"], "yard": ["originals/detail-yard-after.png", "../shopfront-yard.png"]};
+const photos=document.querySelectorAll('img'), buttons=document.querySelectorAll('button');
+const get=s=>document.querySelector(s), range=get('input'), save=get('a');
+const position=()=>get('figure').style.setProperty('--cut',range.value+'%');
+range.oninput=position;
+function show(button) {
+ const view=button.dataset.view, [prev,now]=frames[view];
+ buttons.forEach(b=>b.setAttribute('aria-pressed', String(button===b)));
+ photos[0].src=prev||now;
+ photos[1].src=now;
+ photos[0].alt=button.textContent+' · Previous';
+ photos[1].alt=button.textContent+' · Shopfront';
+ photos[0].hidden=range.hidden=get('figure div').hidden=get('aside').hidden=!prev;
+ range.value=0;
+ position();
+ get('#note').textContent=button.textContent+' · 1920 × 1080';
+ save.href=now;
+ save.download='shopfront-'+view+'.png';
+}
+buttons.forEach(b=>b.onclick=()=>show(b));
+show(buttons[0]);
+</script>
+</html>
