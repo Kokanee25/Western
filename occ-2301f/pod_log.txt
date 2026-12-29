@@ -1,0 +1,76 @@
+pod: 0s packages
+pod: 10s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4500, 570.211.01, 20470 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so
+libnvidia-allocator.so.1
+libnvidia-cfg.so
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-eglcore.so.570.211.01
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-fbc.so
+libnvidia-fbc.so.1
+libnvidia-glcore.so.570.211.01
+libnvidia-glsi.so.570.211.01
+libnvidia-glvkspirv.so.570.211.01
+libnvidia-gpucomp.so.570.211.01
+libnvidia-ml.so
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.570.211.01
+libnvidia-pkcs11.so.570.211.01
+libnvidia-ptxjitcompiler.so
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.570.211.01
+libnvidia-tls.so.570.211.01
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4210991 (1.4.303)
+	deviceName         = NVIDIA RTX A4500
+	driverName         = NVIDIA
+	driverInfo         = 570.211.01
+	apiVersion         = 4210991 (1.4.303)
+	deviceName         = NVIDIA RTX A4500
+	driverName         = NVIDIA
+	driverInfo         = 570.211.01
+## cpu
+32
+model name	: AMD Ryzen Threadripper PRO 5955WX 16-Cores
+pod: 10s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 13s screen :42 up
+pod: 13s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 19s the request
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --tag=mine3  (240.9 s)
+RESULT mine3 loaded in 147.6 s on NVIDIA RTX A4500
+RESULT mine3 crossroads frame 26.38 p99 38.52 cpu 3.86 gpu 11.38 draws 4438 prims_k 16806 video_mb 3033 static_mb 1809 peak_mb 6470
+RESULT mine3 street frame 24.76 p99 29.31 cpu 3.54 gpu 11.04 draws 3988 prims_k 15444 video_mb 3027 static_mb 1802 peak_mb 6471
+RESULT mine3 steps frame 31.97 p99 37.82 cpu 4.36 gpu 18.74 draws 6026 prims_k 38847 video_mb 3030 static_mb 1801 peak_mb 6528
+RESULT mine3 bar frame 36.45 p99 40.16 cpu 5.28 gpu 21.22 draws 6558 prims_k 41853 video_mb 3037 static_mb 1802 peak_mb 6528
+RESULT mine3 ride frame 16.69 p99 25.
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --world=valley --no-ablate --seconds=20 --scene=day  (138.0 s)
+== day: avg 27.31 ms (37 fps), p99 30.70 ms, max 180.5 ms; render cpu 3.45 ms, draw calls 4659, objects in frame 6567
+   main thread: process 0.89 ms, physics 4.22 ms a frame (1.00 ticks, 1200 frames)
+   budget (ms at 3.25 GHz): people 1.10/4.0  physics 0.71/2.0  structures 0.60/1.0  fire_effects 0.00/2.0  render_cpu 2.24/4.0  else 1.26/1.0 OVER  engine 11.83 (no limit)  total 17.75/14.0 OVER
+pod: 398s done (0)
