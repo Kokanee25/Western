@@ -188,6 +188,7 @@ func _windows(saloon: Node3D) -> void:
 		if not id.ends_with("/upper/pane1_0") or pane.global_position.y > 4.2:
 			continue
 		var board := Node3D.new()
+		board.name = "WindowBill"
 		pane.add_child(board)
 		board.global_transform = Transform3D(Basis.IDENTITY, pane.global_position + Vector3(0, -0.19, 0.009))
 		board.rotation.z += 0.028 if id.contains("808_") else -0.046

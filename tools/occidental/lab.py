@@ -27,6 +27,7 @@ STUDIES["surface"] = [*STUDIES["canopy"], "--surface"]
 STUDIES["relief"] = [*STUDIES["surface"], "--relief"]
 STUDIES["horizon"] = [*STUDIES["relief"], "--horizon"]
 STUDIES["detail"] = [*STUDIES["horizon"], "--detail"]
+STUDIES["shopfront"] = [*STUDIES["detail"], "--shopfront"]
 MODES = {
     "control": ["--grade=remington_soft"],
     "verge": ["--grade=remington_soft", "--occidental-verge"],
@@ -48,6 +49,7 @@ MODES["surface"] = [*MODES["canopy"], "--occidental-surface"]
 MODES["relief"] = [*MODES["surface"], "--occidental-relief"]
 MODES["horizon"] = [*MODES["relief"], "--occidental-horizon"]
 MODES["detail"] = [*MODES["horizon"], "--occidental-detail", "--aa=smaa"]
+MODES["shopfront"] = [*MODES["detail"], "--occidental-shopfront"]
 MODES["bounce"] = [*MODES["threshold"], "--occidental-bounce"]
 
 
@@ -224,14 +226,14 @@ def main():
     out = ROOT / "build" / "occidental" / stamp
     if args.action == "ground":
         if args.mode not in STUDIES:
-            parser.error("Choose verge, porch, light, grove, street, road, landscape, frontage, threshold, patina, block, canopy, surface, relief, horizon or detail for a fixed-camera study")
+            parser.error("Choose verge, porch, light, grove, street, road, landscape, frontage, threshold, patina, block, canopy, surface, relief, horizon, detail or shopfront for a fixed-camera study")
         flags = STUDIES[args.mode].copy()
         if args.motion:
             flags.append("--wind-loop")
         run(base + ["--audio-driver", "Dummy", "--fixed-fps", "60", "-s",
                     "res://tools/occidental/ground_study.gd", "--", "--real", *flags,
                     f"--out={out.as_posix()}"])
-        if args.motion:
+        if args.motion or args.mode == "shopfront":
             print(out)
         elif not args.dry_run:
             ground_sheet(out, args.mode)
@@ -242,7 +244,7 @@ def main():
              else ["--size=1280x720", "--cost"])
     baseline = {"light": "porch", "grove": "light", "street": "grove", "road": "street", "landscape": "road", "frontage": "landscape",
                 "threshold": "frontage", "bounce": "threshold", "patina": "threshold", "block": "patina",
-                "canopy": "block", "surface": "canopy", "relief": "surface", "horizon": "relief", "detail": "horizon"}.get(args.mode, "control")
+                "canopy": "block", "surface": "canopy", "relief": "surface", "horizon": "relief", "detail": "horizon", "shopfront": "detail"}.get(args.mode, "control")
     for mode, preset in (("control", baseline), (args.mode, args.mode)):
         run(base + ["--audio-driver", "Dummy", "--fixed-fps", "60", "-s",
                     "res://tools/lighting_bakeoff/bakeoff.gd", "--", "--real",

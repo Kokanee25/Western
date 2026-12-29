@@ -28,6 +28,7 @@ python3 tools/occidental/lab.py play surface
 python3 tools/occidental/lab.py play relief
 python3 tools/occidental/lab.py play horizon
 python3 tools/occidental/lab.py play detail
+python3 tools/occidental/lab.py play shopfront
 python3 tools/occidental/lab.py play bounce
 python3 tools/occidental/lab.py play daylight
 python3 tools/occidental/lab.py play both
@@ -220,6 +221,18 @@ Run `python3 tools/occidental/lab.py play detail` to walk the `horizon` block wi
 The lab starts this mode with `--aa=smaa` for 4× MSAA and a second pass over high-contrast edges. It runs for the whole viewport. Press **0** once to return to FSR2 while keeping the new materials and light, then restart the lab to return to SMAA. The ordinary game launch still uses FSR2. Compare frame times, moving leaves and wire edges on a GPU before choosing a default.
 
 Run `python3 tools/occidental/lab.py ground detail` for seven fixed views against `horizon`. The control retains the study's 2× MSAA. The trial uses the same spatial filters as play and 16× anisotropic filtering. For the valley route use `python3 tools/occidental/lab.py compare detail`.
+
+## Saloon windows and the boardwalk
+
+Run `python3 tools/occidental/lab.py play shopfront` with Godot 4.7.2 Forward+. Walk up the steps and look obliquely through the windows, then turn to face them. Compare the lettering against the reflected street and look for the shelves beyond it.
+
+* The saloon's street panes use the porch reflection probe. The new shader bends the opaque room image slightly and varies the dust and ripples across the sheets. Screen refraction is limited to what the camera sees. The probe captures the street once, so moving objects can be missing from reflections.
+* Projecting sills, applied mouldings and drip caps deepen the recess around the original sash. The bills follow their panes. The slate follows the jamb. The trim has no separate collision.
+* A carpenter left a saw and ginger beer on the bench. The tin cup and beer bottle rest on the delivery barrel. These use the existing prop kit. Check the approach to both flights of steps and try moving the props in play.
+
+Run `python3 tools/occidental/lab.py ground shopfront` to save seven native 1920 × 1080 PNGs in the printed directory. It uses the full viewport after 18 frames for the reflection probes. The front, gallery, saloon, Main Street and yard cameras match the previous pass. Two closer views cover the bills and bench. Each PNG comes directly from the viewport. The previous pass used smaller texture imports and a 720p viewport, so the gallery presents the new set on its own.
+
+Use `python3 tools/occidental/lab.py compare shopfront` to compare with `detail` in the valley lighting test.
 
 ## Compare in the valley
 

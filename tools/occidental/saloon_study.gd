@@ -90,6 +90,7 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 	var frontage := "--frontage" in OS.get_cmdline_user_args()
 	var threshold := "--threshold" in OS.get_cmdline_user_args()
 	var patina := "--patina" in OS.get_cmdline_user_args()
+	var shopfront := "--shopfront" in OS.get_cmdline_user_args()
 	var detail := "--detail" in OS.get_cmdline_user_args()
 	var skyline := "--horizon" in OS.get_cmdline_user_args()
 	var relief := "--relief" in OS.get_cmdline_user_args()
@@ -228,7 +229,8 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 						views.append(["gallery", Vector3(10.3, 2.63, -8.05), Vector3(13.2, 2.38, -10.22), 46.0])
 						if relief:
 							views.append(["rut", Vector3(7.1, 0.32, -2.75), Vector3(12.4, 0.60, -5.35), 50.0])
-						await _warm_porch(vp, cam, views[3], 18 if skyline else 10)
+						if not shopfront:
+							await _warm_porch(vp, cam, views[3], 18 if skyline else 10)
 						if not relief and not await _views(vp, cam, views, extension, out, false):
 							return 1
 						preload("res://src/art/occidental_surface.gd").dress(vp.get_node("Building_saloon"), block)
@@ -253,11 +255,15 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 								light.street_depth(env, sun, 1.0)
 								await vp.get_tree().process_frame
 			if detail:
-				if not await _views(vp, cam, views, extension, out, false):
+				if not shopfront and not await _views(vp, cam, views, extension, out, false):
 					return 1
 				_detail(vp, env, sun)
-				await _warm_porch(vp, cam, views[3], 18)
-		if not await _views(vp, cam, views, extension, out, trial):
+				if shopfront:
+					preload("res://src/art/occidental_shopfront.gd").new().dress(vp.get_node("Building_saloon"), block)
+					# Only the new views. Keep the original viewport resolution.
+					views = _shopfront_views(views)
+				await _warm_porch(vp, cam, views[0] if shopfront else views[3], 18)
+		if not await _views(vp, cam, views, extension, out, trial, 1 if shopfront else 2, shopfront):
 			return 1
 		if threshold and not patina:
 			# Re-use the entry camera, keeping every prop and the sun fixed.
@@ -274,6 +280,14 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 				return 1
 	light.restore()
 	return 0
+
+
+## Front and gallery first. The new cameras look down at the tools and
+## squarely at the bills. The remaining views retain the earlier framing.
+static func _shopfront_views(views: Array) -> Array:
+	var bench := ["bench", Vector3(13.74, 2.32, -8.14), Vector3(14.87, 1.98, -10.0), 48.0]
+	var bills := ["bills", Vector3(12.84, 2.66, -7.97), Vector3(12.84, 2.79, -10.08), 56.0]
+	return [views[3], views[5], bills, bench, views[2], views[0], views[1]]
 
 
 static func _detail(vp: SubViewport, env: Environment, sun: DirectionalLight3D) -> void:
@@ -297,13 +311,14 @@ static func _warm_porch(vp: SubViewport, cam: Camera3D, view: Array, frames: int
 	cam.fov = view[3]
 	print("Warming porch probes for ", frames, " frames")
 	for i in frames:
+		print("Probe frame ", i + 1, " of ", frames)
 		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 		await RenderingServer.frame_post_draw
 	vp.size = size
 
 
 static func _views(vp: SubViewport, cam: Camera3D, views: Array, extension: Array,
-		out: String, trial: bool, frames := 2) -> bool:
+		out: String, trial: bool, frames := 2, native_size := false) -> bool:
 	for view in views:
 		for ground: MeshInstance3D in extension:
 			ground.visible = view[0] == "east"
@@ -316,7 +331,12 @@ static func _views(vp: SubViewport, cam: Camera3D, views: Array, extension: Arra
 			await RenderingServer.frame_post_draw
 			print("Frame ", j, " at ", Time.get_ticks_msec())
 		var picture := vp.get_texture().get_image()
-		picture.resize(1280, 720, Image.INTERPOLATE_LANCZOS)
+		if native_size:
+			if picture.get_size() != Vector2i(1920, 1080):
+				push_error("Expected a native 1080p frame")
+				return false
+		else:
+			picture.resize(1280, 720, Image.INTERPOLATE_LANCZOS)
 		var path := "%s/%s_%s.png" % [out, view[0], "trial" if trial else "control"]
 		if picture.save_png(path) != OK:
 			return false

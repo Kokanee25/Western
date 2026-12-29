@@ -626,3 +626,38 @@ func test_horizon_shares_five_crowns_and_leaves_the_trunks_in_place() -> void:
 			check(bounds.end.x < 1.0, "west tree reaches away from the balcony")
 	check_eq(crowns.size(), 5, "copies reuse the three open shapes")
 	check_eq(outlines.size(), 5, "the five silhouettes differ")
+
+
+func test_shopfront_keeps_each_pane_and_trim_on_its_own_member() -> void:
+	var house := Structure.new()
+	house.structure_id = &"test_occasion"
+	world.add_child(house)
+	var probe := ReflectionProbe.new()
+	probe.name = "StreetReflections"
+	house.add_child(probe)
+	var jamb := house.add_member("front/trim_808_154/jamb0", &"trim", &"dark_trim",
+			Vector3(0.1, 2.5, 0.02), Vector3(1, 2, 0))
+	var size := Vector3(0.832, 1.103, 0.003)
+	var id := "front/window_808_154/upper/pane1_0"
+	var member := house.add_member(id, &"glass", &"glass", size, Vector3(0, 2, 0))
+	SashWindow.dress_pane(member)
+	var pane := member.drawn_node()
+	var shared := pane.material_override
+	preload("res://src/art/occidental_frontage.gd")._glaze(pane, id, {})
+	preload("res://src/art/occidental_threshold.gd").new()._windows(house)
+	var street := ValleyStreetDressing.new()
+	var shop := preload("res://src/art/occidental_shopfront.gd").new()
+	shop.dress(house, street)
+	shop.dress(house, street)
+	street.free()
+	check_eq(house.member_count(), 2, "no extra collision or damage members")
+	check_eq(house.panes(), [member], "pane can still be shattered")
+	check_eq(shared, SashWindow.pane_material(size * 0.5), "library unchanged")
+	check_eq(pane.material_override.shader, preload("res://src/art/occidental_glass.gdshader"), "local glass")
+	check_eq(pane.material_override.get_shader_parameter(&"half_size"), size * 0.5, "putty follows pane size")
+	check_eq(jamb.find_children("Casing*", "", false, false).size(), 1, "one casing per support")
+	var bill := pane.get_node("WindowBill") as Node3D
+	check_eq(bill.find_children("*", "Label3D", true, false).size(), 5, "printed notice")
+	pane.hide()
+	check(not bill.is_visible_in_tree(), "paper disappears with the pane")
+	check(jamb.get_node("Casing/BillOfFare").is_visible_in_tree(), "menu stays with the jamb")
