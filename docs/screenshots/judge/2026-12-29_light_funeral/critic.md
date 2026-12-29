@@ -13,6 +13,11 @@ twelve mourners kept): the whole valley does not fit in a session's memory and t
 the status entry). So there is no town behind, no coffin from the shop and no carry up Church Lane in them; the
 carry shot was left out of both rounds (nothing to see in a region). `tools/films/funeral.gd --place --stills`.
 
+**The film** (`film.jpg`: a still from the middle of each of its five shots) was drawn after both rounds, on the
+GPU in the whole valley (job `film-funeral-8`, 37 s, 1280x720): the same four shots as round 2, with the carry up
+Church Lane before them and the shop's own coffin in place of the box. No critic has seen it.
+https://raw.githubusercontent.com/Kokanee25/Western/gpu-renders/film-funeral-8/funeral/funeral_at_dawn.mp4
+
 ## Round 1 (`round1.jpg`): FAIL
 
 - **Wide:** reads as a burial, long shadows (line 5 met); "does not hold beside Bierstadt": fence and horizon
@@ -80,3 +85,6 @@ In the critic's order, and whose each is:
 4. **The old graves' mounds, the fence, the kit's markers** (art's mound; the prop lab's slab and headboard):
    the mounds want the ground's own material; the fence wants weather and a lean.
 5. **The preacher** (gameplay's and characters'): nothing marks him (no book, no collar, his hat is hidden).
+
+Found on the way: the sun's shadows are hard by setting (`project.godot`
+`directional_shadow/soft_shadow_filter_quality=0`, and the sun has no angular size), which is fault 1.
