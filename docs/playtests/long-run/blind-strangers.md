@@ -37,3 +37,29 @@ He never jailed a stranger, so nobody saw the night his friends come.
 - **Hooks with nothing behind them** (the Baron, the land office, the fenced spring, Kitty's Pueblo money): the missions', not free roam's.
 - G does five things, and T says "That's enough" to a landlady at hello. A bought whiskey doesn't say how to drink it.
 - Jory's place read a metre under the saloon's floor for some minutes; not seen again.
+
+## The second round: partly
+
+One week, Monday to Friday, with the fixes above in, as a deputy who "believes in the jail". The last blind round there is (two at most, then Sean).
+
+- **Monday to Wednesday, yes.** The round, a pickpocket, a paper served, three men's breakfast on the county: "Does the county feed a thief, or not?"
+- **Best:** "eavesdropping that becomes something you can do, with the cell afterwards. The bread arrest, from rumour to confession to choice to breakfast, is
+  the best thing here." Wiley: "I ate it. I'd have asked him, only then he'd have had to say yes."
+- **Worst:** "the lines get shuffled between mouths and repeated nightly until the people stop being people." By Thursday "I was hearing the week again".
+- **The strangers:** he told one "Get out" by a slip of the T key, they went, and he was thanked for it all week without knowing why it mattered.
+  **So no blind player has jailed one of them, and the night his friends come has only been played by us** (`strangers.md`, eight nights).
+
+### Fixed after it, tested, not played blind again
+
+- Hiram's "There's bread goes missing... I ain't looked into it", after Wiley was jailed for it: he's done with it.
+- "Nobody said a thing", of a man the deputy had jailed for it. Now "with a room full of men looking on".
+- "walked me into the jail, by the jail"; "He wants his breakfast", of three men.
+
+### Left, for #2275 or for Sean
+
+- **The same set pieces every night:** "Hold eight back for the first" five nights of five; "Fellow got down off the noon train", Sarge's "I been lit since noon" and "The
+  Baron's outfit's hiring", four.
+- **One set of insults for everybody:** Don Anselmo pesters Kitty in Jory's words, and Kitty gets the bigot's ("Didn't know they let your sort in here").
+- **The jail costs nobody anything:** no fine, no grudge, and the same men back each night.
+- G took the wrong man in a crowd twice. The "Ride to" list stayed open and held him still (perhaps the bridge: it has no Esc).
+- After eleven there's nothing on.

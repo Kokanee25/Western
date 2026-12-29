@@ -1588,7 +1588,15 @@ func line_of(pid: StringName, rid: int, to := &"") -> String:
 ## One part of his line: the script's wording by his seed (of those his version's `facts` fit), else `built`.
 func _worded(pid: StringName, rid: int, ids: Array, slots: Dictionary, built: String, facts: Array = []) -> String:
 	var t := TownScript.pick(ids, TownScript.seed_of(String(pid), "%d:%s" % [rid, ids[0]]), slots, facts)
-	return _own_grammar(t if t != "" else built, version_of(pid, rid), pid)
+	return _once_by_the_jail(_own_grammar(t if t != "" else built, version_of(pid, rid), pid))
+
+
+## "He walked me into the jail, by the jail." (played blind, #2292): the jail's said once.
+static func _once_by_the_jail(t: String) -> String:
+	var i := t.find("by the jail")
+	if i <= 0 or not t.substr(0, i).contains("the jail"):
+		return t
+	return t.replace(", by the jail, I heard", ", I heard").replace(", by the jail,", "").replace(", by the jail", "").replace(" by the jail", "")
 
 
 ## Told by a man who was in it: "Me got knocked about" is "I got", and what settled the two of them settled "us".

@@ -1174,6 +1174,8 @@ func on_law(verb: StringName, pid: StringName) -> void:
 		_tally(pid, "jailed")
 		if folk.regard != null:
 			folk.regard.done_to(owner, "jailed_thief" if not o.has("left_out") else "jailed_his_man")
+		if o.has("left_out"):
+			StoryState.set_fact("town.bread_jailed", true)  # (Hiram's "I ain't looked into it" is done with, #2292)
 		if not o.is_empty():
 			o.answered = "jailed"
 			money.move(pid, owner, int(o.get("cents", 0)), "given_back")

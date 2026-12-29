@@ -654,7 +654,7 @@ func _calls(k: String, p: Node3D) -> void:
 	hp.log.append(["asked", "cell", String(c.pid)])
 	var pl := p as Player
 	if pl != null and pl.wounds != null and not plate:
-		pl.wounds.say(String(_cell().keys), Cues.read_s(String(_cell().keys)), false, true)
+		pl.wounds.say(cell_keys(), Cues.read_s(cell_keys()), false, true)
 
 
 ## Would Harlan hear him, and read it: awake, nothing held on the screen, no wall between (he slept in the jail's own
@@ -776,6 +776,11 @@ func reply_now(id: String, p: Node3D, strict := false) -> Dictionary:
 		if up or hp.replies._faced(p, m):
 			return {"man": m, "pid": pid, "slots": {}, "needs": {"to": {"alive": true, "awake": true, "within": near + 0.5}, "fact": {"nolaw.deputy": true}}}
 	return {}
+
+
+## What a man at his bars wants, on the screen: one of them, or all.
+func cell_keys() -> String:
+	return String(_cell().keys_many if folk.law != null and folk.law.kept.size() > 1 else _cell().keys)
 
 
 func reply_text(id: String) -> String:

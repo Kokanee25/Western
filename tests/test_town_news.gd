@@ -388,3 +388,11 @@ func test_shoved_on_he_says_so_once() -> void:
 		await physics_frames(30)
 	Events.spoke.disconnect(on)
 	check(said.size() == 1, "shoved six times by one man, he says it once (%s)" % [said])
+
+
+func test_the_jail_is_said_once() -> void:
+	for l: Array in [["The deputy walked me into the jail, by the jail.", "The deputy walked me into the jail."],
+			["The deputy walked Sarge off to the jail, by the jail, to sleep it off.", "The deputy walked Sarge off to the jail to sleep it off."],
+			["Put Sarge in the jail to dry out, by the jail, I heard.", "Put Sarge in the jail to dry out, I heard."],
+			["There was a fight by the jail.", "There was a fight by the jail."]]:
+		check_eq(TownNews._once_by_the_jail(l[0]), l[1], l[0])

@@ -18036,7 +18036,10 @@
       "hour": [
        19.0,
        22.0
-      ]
+      ],
+      "fact": {
+       "town.bread_jailed": false
+      }
      },
      "condition": "",
      "delivery": "low",
@@ -29493,7 +29496,7 @@
      "delivery": "",
      "words": [
       {
-       "text": "{Who} was pestering {whom} {at}. Nobody said a thing.",
+       "text": "{Who} was pestering {whom} {at}, with a room full of men looking on.",
        "status": "new"
       },
       {
