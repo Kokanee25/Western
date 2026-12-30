@@ -1,0 +1,147 @@
+pod: 0s packages
+pod: 10s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4500, 580.159.03, 20470 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so
+libnvidia-allocator.so.1
+libnvidia-cfg.so
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-eglcore.so.580.159.03
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-fbc.so
+libnvidia-fbc.so.1
+libnvidia-glcore.so.580.159.03
+libnvidia-glsi.so.580.159.03
+libnvidia-glvkspirv.so.580.159.03
+libnvidia-gpucomp.so.580.159.03
+libnvidia-ml.so
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.580.159.03
+libnvidia-pkcs11.so.580.159.03
+libnvidia-present.so.580.159.03
+libnvidia-ptxjitcompiler.so
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.580.159.03
+libnvidia-tls.so.580.159.03
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA RTX A4500
+	driverName         = NVIDIA
+	driverInfo         = 580.159.03
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA RTX A4500
+	driverName         = NVIDIA
+	driverInfo         = 580.159.03
+## cpu
+16
+model name	: AMD Ryzen 7 7700 8-Core Processor
+pod: 11s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 13s screen :42 up
+pod: 13s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 17s the request
+> @godot --headless -s res://tools/before_2305/swap.gd -- before  (4.1 s)
+RESULT swap before: 17 files
+> @godot --headless --import  (7.7 s)
+[  80% ] [90m[1mreimport[22m | close_man_golden.png[39m[0m
+[  85% ] [90m[1mreimport[22m | church_nave.png[39m[0m
+[  90% ] [90m[1mreimport[22m | church_front.png[39m[0m
+[  95% ] [90m[1mreimport[22m | Finalizing Asset Import...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (19 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing post-reimport operations...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] 
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --places=steps,crossroads,night --place=bay:12:14.2,1.7,-6.2:15.6,2.4,-10.05 --place=across:14:13.5,1.7,3.0:13.5,3.2,-10.05 --place=far:14:-15,1.7,6:13,3,-9 --tag=before  (192.2 s)
+RESULT before loaded in 117.3 s on NVIDIA RTX A4500
+RESULT before steps frame 32.27 p99 47.16 cpu 3.80 gpu 19.56 draws 6159 prims_k 42461 video_mb 3037 static_mb 1806 peak_mb 5736 draws_med 6000 draws_max 7306
+RESULT before crossroads frame 22.17 p99 27.53 cpu 2.85 gpu 10.95 draws 4130 prims_k 15056 video_mb 3030 static_mb 1806 peak_mb 5736 draws_med 4130 draws_max 4133
+RESULT before night frame 28.19 p99 34.39 cpu 4.94 gpu 12.75 draws 5084 prims_k 22700 video_mb 3172 static_mb 1812 peak_mb 5771 draws_med 5080 draws_max 5142
+RESULT before bay frame 35.72 p99 43.35 cpu 4.54 gpu 22.32 draws 6820
+> @godot --headless -s res://tools/before_2305/swap.gd -- mine  (4.0 s)
+RESULT swap mine: 17 files
+> @godot --headless --import  (6.1 s)
+[  35% ] [90m[1mupdate_scripts_classes[22m | DepthMosaic[39m[0m
+[  42% ] [90m[1mupdate_scripts_classes[22m | LightFinish[39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | Outline[39m[0m
+[  57% ] [90m[1mupdate_scripts_classes[22m | ProbeMosaic[39m[0m
+[  64% ] [90m[1mupdate_scripts_classes[22m | RealLook[39m[0m
+[  71% ] [90m[1mupdate_scripts_classes[22m | Fittings[39m[0m
+[  78% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  85% ] [90m[1mupdate_scripts_classes[22m | Structure[39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --places=steps,crossroads,night --place=bay:12:14.2,1.7,-6.2:15.6,2.4,-10.05 --place=across:14:13.5,1.7,3.0:13.5,3.2,-10.05 --place=far:14:-15,1.7,6:13,3,-9 --place=close:14:15.0,1.6,-9.0:15.5,1.7,-10.05 --place=across_late:17.5:13.5,1.7,3.0:13.5,3.2,-10.05 --place=across_night:21.5:13.5,1.7,3.0:13.5,3.2,-10.05 --place=steps_late:17.5:8.9,1.7,-4.2:11.2,1.1,-9.0 --place=walk:14:17.5,2.65,-8.6:9.5,2.4,-9.6 --tag=mine  (183.3 s)
+RESULT mine loaded in 59.8 s on NVIDIA RTX A4500
+RESULT mine steps frame 33.61 p99 119.75 cpu 4.28 gpu 19.80 draws 6895 prims_k 44779 video_mb 3262 static_mb 1835 peak_mb 5680 draws_med 7052 draws_max 8449
+RESULT mine crossroads frame 22.14 p99 27.21 cpu 2.87 gpu 10.94 draws 4166 prims_k 15052 video_mb 3247 static_mb 1831 peak_mb 5680 draws_med 4165 draws_max 4171
+RESULT mine night frame 28.59 p99 37.17 cpu 5.05 gpu 12.84 draws 5119 prims_k 22658 video_mb 3298 static_mb 1835 peak_mb 5680 draws_med 5115 draws_max 5177
+RESULT mine bay frame 36.05 p99 43.31 cpu 4.52 gpu 22.82 draws 6848 prims_k 5
+> @godot --headless -s res://tools/before_2305/swap.gd -- before  (4.1 s)
+RESULT swap before: 17 files
+> @godot --headless --import  (6.1 s)
+[  35% ] [90m[1mupdate_scripts_classes[22m | DepthMosaic[39m[0m
+[  42% ] [90m[1mupdate_scripts_classes[22m | LightFinish[39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | Outline[39m[0m
+[  57% ] [90m[1mupdate_scripts_classes[22m | ProbeMosaic[39m[0m
+[  64% ] [90m[1mupdate_scripts_classes[22m | RealLook[39m[0m
+[  71% ] [90m[1mupdate_scripts_classes[22m | Fittings[39m[0m
+[  78% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  85% ] [90m[1mupdate_scripts_classes[22m | Structure[39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --places=steps,crossroads,night --place=bay:12:14.2,1.7,-6.2:15.6,2.4,-10.05 --place=across:14:13.5,1.7,3.0:13.5,3.2,-10.05 --place=far:14:-15,1.7,6:13,3,-9 --tag=before2  (122.8 s)
+RESULT before2 loaded in 53.7 s on NVIDIA RTX A4500
+RESULT before2 steps frame 32.78 p99 48.00 cpu 3.95 gpu 19.47 draws 6340 prims_k 42745 video_mb 3035 static_mb 1783 peak_mb 4931 draws_med 6183 draws_max 7483
+RESULT before2 crossroads frame 22.59 p99 26.08 cpu 2.94 gpu 11.01 draws 4237 prims_k 15295 video_mb 3029 static_mb 1780 peak_mb 4932 draws_med 4237 draws_max 4243
+RESULT before2 night frame 28.21 p99 35.92 cpu 5.00 gpu 12.73 draws 5085 prims_k 22700 video_mb 3169 static_mb 1786 peak_mb 4997 draws_med 5081 draws_max 5143
+RESULT before2 bay frame 36.44 p99 42.32 cpu 4.64 gpu 22.71 draws 
+> @godot --headless -s res://tools/before_2305/swap.gd -- mine  (4.0 s)
+RESULT swap mine: 17 files
+> @godot --headless --import  (6.1 s)
+[  35% ] [90m[1mupdate_scripts_classes[22m | DepthMosaic[39m[0m
+[  42% ] [90m[1mupdate_scripts_classes[22m | LightFinish[39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | Outline[39m[0m
+[  57% ] [90m[1mupdate_scripts_classes[22m | ProbeMosaic[39m[0m
+[  64% ] [90m[1mupdate_scripts_classes[22m | RealLook[39m[0m
+[  71% ] [90m[1mupdate_scripts_classes[22m | Fittings[39m[0m
+[  78% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  85% ] [90m[1mupdate_scripts_classes[22m | Structure[39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --places=steps,crossroads,night --place=bay:12:14.2,1.7,-6.2:15.6,2.4,-10.05 --place=across:14:13.5,1.7,3.0:13.5,3.2,-10.05 --place=far:14:-15,1.7,6:13,3,-9 --tag=mine2  (124.1 s)
+RESULT mine2 loaded in 53.9 s on NVIDIA RTX A4500
+RESULT mine2 steps frame 34.17 p99 119.95 cpu 4.39 gpu 20.08 draws 7049 prims_k 44972 video_mb 3260 static_mb 1802 peak_mb 5080 draws_med 7208 draws_max 8558
+RESULT mine2 crossroads frame 22.89 p99 26.16 cpu 3.09 gpu 11.01 draws 4333 prims_k 15130 video_mb 3263 static_mb 1803 peak_mb 5082 draws_med 4333 draws_max 4336
+RESULT mine2 night frame 28.55 p99 37.74 cpu 5.03 gpu 12.84 draws 5121 prims_k 22664 video_mb 3300 static_mb 1802 peak_mb 5146 draws_med 5115 draws_max 5176
+RESULT mine2 bay frame 35.99 p99 43.01 cpu 4.53 gpu 22.74 draws 6920 prim
+pod: 681s done (0)
