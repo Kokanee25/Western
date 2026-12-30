@@ -417,6 +417,16 @@ func update(delta: float) -> void:
 				* lerpf(1.0, float(lights.get("ambient_low_sun", 1.0)), golden) \
 				* twilight_fill(sun_dir.y, float(skies.get("twilight_fill", 1.0)), float(skies.get("twilight_fill_from", TWILIGHT_FROM)))
 		_env.ambient_light_color = _fog.lerp(dc.config.ambient_night_colour, dc.config.ambient_night_cool * night)
+		# (#2301, the bible's day rules) with the sun up, the light the sunlit street and the fronts across it throw into
+		# a porch's shade: the sky's radiance alone hasn't got it, and the shade read near black.
+		var thrown := float(lights.get("bounce_day", 0.0)) * maxf(daylight - golden, 0.0) * (1.0 - over)
+		if thrown > 0.0:
+			var tint: Array = lights.get("bounce_tint", [1.0, 0.96, 0.9])
+			var fill := day_fill(sky_share, _env.ambient_light_color, _env.ambient_light_energy,
+					Vector3(tint[0], tint[1], tint[2]) * thrown * float(lights.get("sun_energy", 1.0)))
+			_env.ambient_light_sky_contribution = fill[0]
+			_env.ambient_light_color = fill[1]
+			_env.ambient_light_energy = fill[2]
 	_clouds_update(delta, sky_dir, moon_dir, bright, lights)
 	if is_instance_valid(_far):
 		# The far land's light: the sun's (or the moon's) as the engine's lights have it now.
@@ -478,6 +488,19 @@ static func twilight_eye(sun_y: float, open: float, from: float, dusk := -1.0) -
 	return lerpf(under, 1.0, smoothstep(0.0, maxf(from, 0.001), sun_y))
 
 
+## The day's fill with `thrown` (linear light) from the sunlit ground added: [the sky's share, the flat part's colour, its
+## energy]. The engine gives sky x share + flat x (1 - share), and never scales the sky's part by the energy, so
+## a little of the sky's share is given up (THROWN_SHARE) to carry it.
+const THROWN_SHARE := 0.2
+
+static func day_fill(sky_share: float, colour: Color, energy: float, thrown: Vector3) -> Array:
+	var share := sky_share * (1.0 - THROWN_SHARE)
+	var was := colour.srgb_to_linear()
+	var flat := (Vector3(was.r, was.g, was.b) * energy * (1.0 - sky_share) + thrown) / (1.0 - share)
+	var top := maxf(maxf(flat.x, maxf(flat.y, flat.z)), 1e-6)
+	return [share, Color(flat.x / top, flat.y / top, flat.z / top).linear_to_srgb(), top]
+
+
 ## The sky's fill on the ground under the twilight (#2163, the bible's rule 11: the darks hold their shapes;
 ## `sky.twilight_fill`, 1 = off): by day the look keeps the shade deep beside the sun; with the sun down there is no
 ## sun to set it against, the sky is the only light and the eye takes the ground under it as its mid-tone. `fill`
@@ -494,13 +517,13 @@ static func twilight_fill(sun_y: float, fill: float, from := TWILIGHT_FROM) -> f
 
 ## The low sun's dust in the air (#2163, the bible's rules 6 and 9: "dust in the air where the sun crosses it, the
 ## colour of the sun", "distance pales to a warm haze on the ground"): 0 to 1, how much of `light.dust_low_sun`
-## the street's haze has. All of it with the sun from the horizon to 6 degrees up, none from 24 degrees (a high
-## sun lights the dust from above and the eye looks across it: the town's noon is clear) or once the sun is 6
+## the street's haze has. All of it with the sun from the horizon to 6 degrees up, none from 16 degrees (a high
+## sun lights the dust from above and the eye looks across it: the day is clear; #2301: from 24 it whitened the valley past a kilometre at five) or once the sun is 6
 ## degrees under (nothing lights it). `dawn` is the morning's share of the evening's: the night lays the day's
 ## dust, and wheels, hooves and the wind raise it again by mid-afternoon. It is the street's: `update` takes it
 ## away as the eye goes indoors.
 static func low_sun_dust(sun_y: float, hour: float, dawn: float) -> float:
-	var low := (1.0 - smoothstep(0.1, 0.4, sun_y)) * smoothstep(-0.1, 0.0, sun_y)
+	var low := (1.0 - smoothstep(0.1, 0.27, sun_y)) * smoothstep(-0.1, 0.0, sun_y)
 	return low * lerpf(dawn, 1.0, smoothstep(6.0, 15.0, fposmod(hour, 24.0)))
 
 
@@ -605,7 +628,9 @@ func _horizon_colours(sun_dir: Vector3, moon_dir: Vector3, moon_sky: float, over
 	if murk > 0.0:
 		toward = toward.lerp(_overcast_grey(over), murk)
 		away = away.lerp(_overcast_grey(over), murk)
-	FarLand.set_haze(away, 1.6 * (1.0 + 2.5 * over + 4.0 * gloom + 400.0 * murk), toward, bearing, haze_even(sun_dir.y))
+	# (`light.far_haze`, `light.far_even`, #2301: the day's hills crisp and blue-grey, not a flat sea blue.)
+	var dials := _section("light")
+	FarLand.set_haze(away, float(dials.get("far_haze", 1.6)) * (1.0 + 2.5 * over + 4.0 * gloom + 400.0 * murk), toward, bearing, maxf(haze_even(sun_dir.y), float(dials.get("far_even", 0.0))))
 	var m := maxf(maxf(sum.x, sum.y), maxf(sum.z, 1e-5))
 	_fog_energy = clampf(m, 0.0, 4.0)
 	_fog = Color(sum.x / m, sum.y / m, sum.z / m).linear_to_srgb()

@@ -19,7 +19,10 @@ boardwalks outside it (ValleyTown: their shapes still answer `surface`/`end_way`
 folk's men whose day never comes into it (ValleyFolk `_keep_region`: home, doors, spots). The ground,
 its scatter (made by the camera anyway), the sky, the sun and the grey-box blocks stay whole. The
 game never sets it (the game's own region loading is after the slice); any tool that loads the
-valley takes the flag (the dev bridge: `start --game-args=--world=valley,--region=saloon`).
+valley takes the flag (the dev bridge: `start --game-args=--world=valley,--region=saloon`). The radius may
+follow a `/` (`--region=-100:-195/36`: the bridge splits its game args at commas), and `--region-men=a+b`
+(or `all`) keeps those men of the folk whatever their day, for a moment that takes them (#2163: the
+funeral's twelve; each man is about half a gigabyte under lavapipe, so name them).
 
 **The building lab's renders use one by default**: each `render_valley.gd` (and saloon B's
 `render_frame.gd`, the store's `light_review.gd`, the doctor's `light_views.gd`, the prop lab's
@@ -55,3 +58,15 @@ stagings, shot_match) are retired with it. **The old street is guarded** (`tests
 a file loading `test_street.tscn`, `TestStreet`, `--world=town` or `TownLayout` that isn't in
 `config/old_street_callers.json` fails the build, a listed one that stopped is taken off; the look's judges
 (screenshots, golden_check, visual_checks, scene_probe, tour, judge, critic) never may.
+
+**A film of a moment** (#2163; `tools/films/funeral.gd`, its shots `tools/films/funeral.json`): the game's own
+funeral staged in the valley at dawn and shot from composed cameras, each shot waiting for its cue in the
+moment (the bearers at a mark on the lane, the town gathered, the preacher begun, the box going down) with
+nothing drawn between, then a frame every thirtieth of a second with a slow push; the clock held at the
+film's hour, the HUD and the grey box's posts hidden, you unseen and stood where the moment's rules need you
+(in the yard so that nothing skips to its place, far off so that everything does, by the fence for the
+preacher to begin). On the GPU: `@godot ... -s res://tools/films/funeral.gd -- --out=$OUT/funeral
+--frames=/tmp/funeral_frames --size=1280x720`, then `@encode`. Here, to compose: `--region=-100:-195/36
+--region-men=<the mourners> --place --stills --size=640x360` (a minute to load, nine for five shots' first and
+last frames; no undertaker's shop in the region, so the box is the scene's plain one and nothing is carried).
+A shot's `from`/`at` are [east, up, south] of the grave. The next moment's film: copy it.

@@ -76,6 +76,16 @@ uniform float street_lane = 2.4;
 uniform float lane_wander = 0.45;
 // Main Street's boardwalks' street edge, from the street's middle (m): the dust gathers against it.
 uniform float walk_edge = 7.65;
+// The walks along it (ValleyTown's, set_walks): x from, x to, side (-1 north, 1 south), the door flight's x.
+uniform vec4 walks[32];
+uniform int walk_count = 0;
+// The ground at their feet (#2301): grit and gravel in pockets along the drip line, how far out it reaches (m), and
+// the path worn from each door's flight into the street (its half-width and reach, m).
+uniform float verge_grit = 0.7;
+uniform float verge_m = 1.6;
+uniform vec2 path_m = vec2(0.75, 3.6);
+// The loose gravel and broken crust lying off the wheels' lines in the town's streets (0 none).
+uniform float street_gravel = 0.55;
 // Hoof prints: how many a square metre in a lane, their depth (m).
 uniform float hoof_density = 0.9;
 uniform float hoof_depth = 0.018;
@@ -209,6 +219,17 @@ vec4 map_at(sampler2D m, vec2 xz) {
 	vec2 uv = ((xz - map_origin) / map_spacing + 0.5) / map_size;
 	return texture(m, uv);
 }
+// The same, blended here and not by the sampler: a graphics card blends in steps of 1/256 of a texel (8 mm of this map's
+// 2 m), and a rut's slope read off those stairs drew rows of black dashes in the street (#2301; lavapipe blends
+// exactly, so no software render shows it).
+vec4 map_fine(sampler2D m, vec2 xz) {
+	vec2 at = clamp((xz - map_origin) / map_spacing, vec2(0.0), map_size - 1.0);
+	ivec2 i = ivec2(floor(at));
+	ivec2 j = min(i + 1, ivec2(map_size) - 1);
+	vec2 f = at - floor(at);
+	return mix(mix(texelFetch(m, i, 0), texelFetch(m, ivec2(j.x, i.y), 0), f.x),
+			mix(texelFetch(m, ivec2(i.x, j.y), 0), texelFetch(m, j, 0), f.x), f.y);
+}
 float road_class(vec2 xz) {
 	ivec2 ij = ivec2(round((xz - map_origin) / map_spacing));
 	ij = clamp(ij, ivec2(0), ivec2(map_size) - 1);
@@ -239,7 +260,8 @@ float road_profile(vec2 xz, float across, float cls, float half_w, out float lan
 		// The town's streets: lanes each side of the middle (and a third down it on Main Street),
 		// each two ruts; several sets so it's churned, not ruled.
 		float lanes = cls < 1.5 ? street_lane : street_lane * 0.6;
-		float rr = 1.0;
+		float cut = 0.0;
+		float lip = 0.0;
 		for (int s = 0; s < 5; s++) {
 			float fs = float(s);
 			float off = s == 0 ? lanes : (s == 1 ? -lanes : (s == 2 ? 0.15 * lanes : (s == 3 ? 1.75 * lanes : -1.6 * lanes)));
@@ -251,11 +273,15 @@ float road_profile(vec2 xz, float across, float cls, float half_w, out float lan
 				+ (vnoise(xz * 0.021 + fs * 3.3) - 0.5) * 1.4;
 			float c = across - off - wv;
 			float g = gauge * 0.5 + (vnoise(xz * 0.3 + fs) - 0.5) * 0.1;
-			rr = min(rr, 1.0 - (1.0 - rut(c - g, churn)) * depth);
-			rr = min(rr, 1.0 - (1.0 - rut(c + g, churn)) * depth);
+			vec2 pair = (1.0 - vec2(rut(c - g, churn), rut(c + g, churn))) * depth;
+			cut = max(cut, max(pair.x, pair.y));
+			lip = max(lip, -min(pair.x, pair.y));
 			lane_mid = max(lane_mid, (1.0 - smoothstep(0.25, 0.6, abs(c))) * depth);
 			travel = max(travel, (1.0 - smoothstep(g + 0.2, g + 1.4, abs(c))) * depth);
 		}
+		// The deepest wheel's trench, and the earth pushed up beside it where no other wheel has cut it (#2301: the
+		// lowest of the five alone flattened every lip).
+		float rr = 1.0 - cut + lip * (1.0 - smoothstep(0.0, 0.5, cut));
 		// Churned between the ruts: clods and hollows where hooves and wheels have worked it.
 		rr += (fbm(xz * 2.6) - 0.5) * 0.6 * travel + (fbm(xz * 0.9 + 4.0) - 0.5) * 1.2 * travel;
 		return rr - 1.0;
@@ -350,7 +376,7 @@ void fragment() {
 	// pixel is a few millimetres and every mark is drawn as before.
 	vec2 fw = fwidth(xz);
 	float px = max(fw.x, fw.y);
-	vec4 ma = map_at(map_a, xz);
+	vec4 ma = map_fine(map_a, xz);
 	vec4 mb = map_at(map_b, xz);
 	float across = ma.r;
 	float half_w = ma.g;
@@ -458,6 +484,33 @@ void fragment() {
 		w_trail = max(w_trail, on_road * (1.0 - packed) * 0.8 + gather * 0.6);
 		w_grass *= 1.0 - on_road * (1.0 - crown);
 		w_dry *= 1.0 - on_road * 0.9;
+	}
+	// Loose gravel off the wheels' lines; and at the walks' feet, grit in pockets with a path worn through it to
+	// each door's flight (#2301).
+	float verge = 0.0;
+	float path = 0.0;
+	if (street) {
+		float pockets = fbm(xz * vec2(0.9, 1.4) + 1.6);
+		w_trail += street_gravel * on_road * (1.0 - travel) * smoothstep(0.42, 0.68, pockets);
+		float off = walk_edge - abs(across);
+		if (cls < 1.5 && off > -0.6 && off < path_m.y + 1.0) {
+			for (int k = 0; k < walk_count; k++) {
+				if (walks[k].z * xz.y < 0.0 || xz.x < walks[k].x - 0.8 || xz.x > walks[k].y + 0.8) {
+					continue;
+				}
+				float ends = smoothstep(-0.8, 0.2, xz.x - walks[k].x) * smoothstep(-0.8, 0.2, walks[k].y - xz.x);
+				float band = (1.0 - smoothstep(verge_m * 0.25, verge_m, off + (pockets - 0.5) * 1.6)) * smoothstep(-0.6, -0.1, off);
+				verge = max(verge, ends * band);
+				float wide = path_m.x * (1.0 + 0.6 * clamp(off / path_m.y, 0.0, 1.0)) + (pockets - 0.5) * 0.7;
+				path = max(path, (1.0 - smoothstep(wide * 0.6, wide * 1.3, abs(xz.x - walks[k].w)))
+						* (1.0 - smoothstep(path_m.y * 0.55, path_m.y, off)));
+			}
+			verge *= 1.0 - path;
+			float grit = verge * smoothstep(0.25, 0.6, fbm(xz * 2.7));
+			w_trail = mix(w_trail, 1.8 * verge_grit, grit);
+			w_dry += grit * 0.6 * verge_grit;
+			w_trail *= 1.0 - path * 0.9;
+		}
 	}
 	// The water's beds and banks, and a ford: cracked mud and stones.
 	float bed = 1.0 - smoothstep(0.0, 3.0, water);
@@ -570,6 +623,10 @@ void fragment() {
 		col *= 1.0 - gather * 0.18;
 		float contact = 1.0 - smoothstep(0.0, 0.45, abs(abs(across) - walk_edge));
 		col *= 1.0 - contact * 0.35 * (cls < 1.5 ? 1.0 : 0.0);
+		// The drip line's damp grit; the path to a door trodden smooth and pale with dust.
+		col *= 1.0 - verge * 0.16;
+		col = mix(col, col * vec3(1.16, 1.13, 1.08), path * 0.7);
+		rough = mix(rough, rough * 0.9, path);
 		// Dried puddle stains: a darker rim, a smoother middle.
 		col *= 1.0 - puddle * 0.12;
 		rough = mix(rough, rough * 0.8, puddle);
