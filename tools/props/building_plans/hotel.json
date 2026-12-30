@@ -4384,13 +4384,13 @@
      "kit": "scarlet_case",
      "job": "A scarlet leather case lined in satin, open and empty",
      "qty": 1,
-     "place": "on the floor by the bed, open and empty",
+     "place": "on the floor by the wall, open and empty",
      "source": [
       "gpt_scarlet_case"
      ],
      "at": [
-      10.9,
-      3.3
+      11.25,
+      1.7
      ],
      "facing": 270
     },

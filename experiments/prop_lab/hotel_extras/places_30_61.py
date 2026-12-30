@@ -116,7 +116,7 @@ PLACES = [
     ("suite_bed", "silk_parasol", (11.3, UP, 0.4), 0, "in the corner by the window", WAITS),
     ("suite_bed", "mayors_linen", (8.25, DRESS, 3.1), 90, "on the dresser, where it shouldn't be", WAITS),
     ("suite_bed", "mahogany_travel_case", (10.8, UP, 4.0), 270, "under the bed's edge", B),
-    ("suite_bed", "scarlet_case", (10.9, UP, 3.3), 270, "on the floor by the bed, open and empty", B),
+    ("suite_bed", "scarlet_case", (11.25, UP, 1.7), 270, "on the floor by the wall, open and empty", B),
     ("suite_bed", "french_leaflet", (10.8, UP + 0.142, 4.0), 260, "on the locked case", B),
     ("suite_bed", "crank_massager", (8.25, DRESS, 2.3), 90, "on the dresser when its case is open", WAITS),
     ("hall", "landscape_eye", (12.55, UP + 1.6, 6.17), 0, "beside the suite's door: it looks into the bedroom", B),

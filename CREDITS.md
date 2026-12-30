@@ -99,7 +99,8 @@ adds its own lines.
   and washstand, made by ChatGPT, 2026-12-18, on the same terms (the chair's size from the Smithsonian's record
   1981.0740.07, facts only).
 - **ChatGPT's hotel extras** (#2178): made by ChatGPT, 2026-12, for Sean (Western branches `chatgpt/hotel-day11` to
-  `chatgpt/hotel-day29`): the 51 props of `experiments/prop_lab/hotel_extras/README.md` (`assets/props/models/<id>*`,
+  `chatgpt/hotel-day61` and `chatgpt/hotel-day51-scandal`): the 51 props of `experiments/prop_lab/hotel_extras/README.md` and the 134
+  of its `days_30_61.md` ("What came in") (`assets/props/models/<id>*`,
   `assets/props/kit/<id>.json`). Their READMEs on those branches: all geometry, decoration and maps original to the work, no
   third-party files, no source pictures or fonts embedded; period catalogues and museum and dealers' records used for facts only
   (each prop's are in `docs/briefs/buildings/hotel-plan.md`). The parlour mantel's iron summer front is ours.

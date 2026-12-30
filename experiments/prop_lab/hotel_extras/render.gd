@@ -28,6 +28,22 @@ const VIEWS := {
 	"suite_bed": [Vector3(8.6, UP + 1.7, 2.0), Vector3(10.0, UP + 0.6, 5.6), 66.0],
 	"suite_wash": [Vector3(10.8, UP + 1.65, 3.6), Vector3(9.2, UP + 0.9, 0.6), 66.0],
 	"bath": [Vector3(12.2, UP + 1.7, 22.0), Vector3(11.4, UP + 0.3, 19.4), 68.0],
+	# Days 30 to 61.
+	"pigeonholes": [Vector3(15.0, G + 1.65, 6.4), Vector3(17.5, G + 0.75, 7.1), 58.0],
+	"desk_rules": [Vector3(12.3, G + 1.65, 1.9), Vector3(14.6, G + 1.5, 1.8), 60.0],
+	"office": [Vector3(15.0, G + 1.65, 2.7), Vector3(16.6, G + 0.5, 0.7), 78.0],
+	"camera": [Vector3(5.2, G + 1.6, 4.3), Vector3(7.6, G + 0.9, 1.8), 62.0],
+	"bar_top": [Vector3(20.9, G + 1.75, 3.4), Vector3(22.2, G + 1.05, 3.5), 64.0],
+	"wagon": [Vector3(6.0, G + 1.6, 10.6), Vector3(7.95, G + 0.6, 8.9), 60.0],
+	"kitchen": [Vector3(4.6, G + 1.65, 21.6), Vector3(2.9, G + 0.7, 18.6), 66.0],
+	"scullery": [Vector3(0.8, G + 1.6, 15.7), Vector3(1.9, G + 0.4, 17.9), 74.0],
+	"back_hall": [Vector3(10.4, G + 1.65, 20.2), Vector3(12.1, G + 0.5, 21.9), 76.0],
+	"claim_map": [Vector3(14.3, UP + 1.65, 3.6), Vector3(11.7, UP + 1.5, 4.6), 58.0],
+	"spy_holes": [Vector3(13.4, UP + 1.65, 8.2), Vector3(13.45, UP + 1.45, 6.2), 74.0],
+	"room_6": [Vector3(22.9, UP + 1.65, 12.4), Vector3(21.9, UP + 0.4, 9.4), 78.0],
+	"linen_cart": [Vector3(10.4, UP + 1.65, 19.6), Vector3(11.3, UP + 0.3, 22.0), 66.0],
+	"wine_rack": [Vector3(13.6, -0.35, 12.2), Vector3(15.0, -1.4, 14.5), 62.0],
+	"porch": [Vector3(10.6, G + 1.6, -2.1), Vector3(12.8, G + 1.0, 0.0), 66.0],
 }
 ## Part A's pieces: [id, day folder, x, y over the ground floor, z, facing].
 const EXTRA := [

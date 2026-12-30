@@ -13,17 +13,21 @@ func test_the_hotel_costs_under_the_budget_a_member() -> void:
 	var fb: FrameBudget = load("res://config/frame_budget.tres")
 	# What the first building loads once (scripts, materials, textures) isn't a member's: a small one first.
 	await Lib.measure(self, "res://config/buildings/doctor.json")
-	await _load_props("res://config/buildings/hotel.json")
+	var once := await _load_props("res://config/buildings/hotel.json")
 	var r: Dictionary = await Lib.measure(self, "res://config/buildings/hotel.json")
+	once.free()
 	Lib.print_report(r)
 	check(int(r.members) > 12000, "the hotel is built (%d members)" % r.members)
 	check(float(r.kb_per_member) <= fb.kb_per_member_held, "%.1f KB a member, held to %.1f (the aim %.1f)" % [
 			r.kb_per_member, fb.kb_per_member_held, fb.kb_per_member])
 
 
-## One of each kit prop a building's furnished with, made and freed: its model and maps, loaded once for the whole town, aren't its
-## members' (#2178: 25 of ChatGPT's hotel props are 50 MB of them; the valley's peak counts them, tools/valley_memory.gd).
-func _load_props(spec_path: String) -> void:
+## One of each kit prop a building's furnished with, made and kept till the measure's done: its model, maps and shared meshes
+## (`Structure.shared_mesh`), there once for the whole town, aren't its members' (#2178: the hotel has over 80 kinds of ChatGPT's). The
+## town's own peak counts them (tools/town_memory_run.gd --guard, tools/valley_memory.gd).
+func _load_props(spec_path: String) -> Node3D:
+	var once := Node3D.new()
+	add_child(once)
 	var ids := {}
 	var look := [JSON.parse_string(FileAccess.get_file_as_string(spec_path))]
 	while not look.is_empty():
@@ -38,16 +42,16 @@ func _load_props(spec_path: String) -> void:
 		if PropKit.definition(id).is_empty():
 			continue
 		var p := PropKit.make(id)
-		add_child(p)
-		await physics_frames(2)
-		p.queue_free()
-	await physics_frames(2)
+		once.add_child(p)
+		p.position = Vector3(500.0 + 5.0 * once.get_child_count(), 0.0, 0.0)
+	await physics_frames(4)
+	return once
 
 
 ## At rest (#2200): its plain members rows, a cell's shape each, the batches still drawing it.
 func test_the_hotel_at_rest_costs_less() -> void:
 	var fb: FrameBudget = load("res://config/frame_budget.tres")
-	await _load_props("res://config/buildings/hotel.json")
+	var once := await _load_props("res://config/buildings/hotel.json")
 	var m0 := OS.get_static_memory_usage()
 	var b := SpecBuilding.new()
 	b.spec_path = "res://config/buildings/hotel.json"
@@ -69,6 +73,7 @@ func test_the_hotel_at_rest_costs_less() -> void:
 	check(rows > n * 9 / 10, "nearly all of the hotel rests (%d of %d)" % [rows, n])
 	check(resting <= fb.kb_per_resting_member_held, "%.1f KB a member at rest, held to %.1f" % [resting, fb.kb_per_resting_member_held])
 	b.free()
+	once.free()
 	await physics_frames(3)
 	StructureSleep.made_us = 0
 
