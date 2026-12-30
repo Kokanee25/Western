@@ -9,11 +9,11 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   (`config/looks/grade_*.json`, `--grade=`) are for hero shots. **A porch's shade by day** is `light.bounce_day` (`RealSky.day_fill`: the
   sunlit street's light; the engine never scales the sky's own ambient by `ambient_energy`). The moon: its arc raised (moon_tilt -30), the
   windows' share 1.4; its dust shafts at `moon_gain` 4 (#1831), their strength Sean's on #1842.
-  Traps: a lab run's first variant renders darker: compare the rest. Render grades in the valley: saloon B's `render_frame.gd` `grade=0..4`,
-  the church's `render_valley.gd -- --grade=NAME`. Day exposure by the sun (`config/looks/real_light.json`). SDFGI off (#643).
-- **What came in of ChatGPT's Occidental lab** (#2301, our own code; PR #2302 waits on #2303): `WalkWood`, the trees' leaf cards, the ground at the walks' feet, five
-  street trees (a `tree` in `config/valley_street.json`). Cost and stills of any look at the valley's four places: `tools/look_cost.gd -- --world=valley`
-  (`--stills --region=saloon,16` under lavapipe: ~5 min a view).
+  Traps: a lab run's first variant renders darker. Grades in the valley: saloon B's `render_frame.gd` `grade=0..4`, the church's
+  `render_valley.gd -- --grade=NAME`. Day exposure by the sun (`config/looks/real_light.json`). SDFGI off (#643).
+- **The New Occidental's front** (#2305, on #2301's; `docs/layout/src-art-street-front-gd.md`): judged against the Backyard shop front too
+  (look bible "How real"). Its awnings fall with their beams; PR 2 makes them tear, burn and save. Stills: `tools/look_cost.gd -- --stills
+  --region=saloon,16 --places= --place=NAME:HOUR:eye:target` (~6 min a view; stop it after). Trap: the front never has the sun.
 - **Material library** (`config/material_library.json`, `SamplePanel`, `scan_wood.gdshader`; LAYOUT
   "src/render"): passing woods R1, C1, F2; the approved paints, `floor_fir_worn` FL1 (#825), `furniture_oak` FN1 and
   `furniture_painted_pine` FN2 are the library's (each with its ages); `furniture_walnut` FN3 parked. Buildings take finishes by name.

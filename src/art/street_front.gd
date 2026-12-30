@@ -26,12 +26,12 @@ const BLACK := Color(0.035, 0.032, 0.03)
 const GILT := Color(0.6, 0.45, 0.19)
 const IRON := Color(0.06, 0.057, 0.055)
 const SLATE := Color(0.075, 0.085, 0.09)
-const PINE := Color(0.42, 0.31, 0.2)
+const PINE := Color(0.3, 0.215, 0.13)
 const CHALK := Color(0.84, 0.83, 0.78, 0.9)
-const PAPER := Color(0.71, 0.63, 0.47)
+const PAPER := Color(0.47, 0.41, 0.29)
 const INK := Color(0.07, 0.06, 0.055)
 const BODY := "res://assets/fonts/IMFellEnglish-Regular.ttf"
-const GOLD_LEAF := Color(0.9, 0.74, 0.36)
+const GOLD_LEAF := Color(1.5, 1.2, 0.55)  # (leaf in shade mirrors the bright street: over 1, as a mirror is)
 
 static var _paint: StandardMaterial3D
 static var _canvas := {}

@@ -61,7 +61,8 @@ func test_saloon_b_stays_under_80_percent_of_the_buffer() -> void:
 	var panes := 0
 	for mi in lab.find_children("*", "MeshInstance3D", true, false):
 		var m := (mi as MeshInstance3D).material_override as ShaderMaterial
-		if m and m.shader and m.shader.resource_path.ends_with("window_glass.gdshader"):
+		# (#2305: saloon B's panes wear the street's glass; a pane is a pane either way)
+		if m and m.shader and (m.shader.resource_path.ends_with("window_glass.gdshader") or m.shader.resource_path.ends_with("street_glass.gdshader")):
 			panes += 1
 	print("  saloon B: %d lamps, %d panes; %s" % [lamps, panes, InstanceUniforms.line(c)])
 	check(panes > 20, "the room has its windows' panes to count (%d)" % panes)

@@ -251,7 +251,7 @@ func test_the_bills_are_tacked_to_the_walls_boards() -> void:
 		return
 	for bill: Node3D in bills:
 		var on := bill.get_parent() as StructureMember
-		var at := b.to_local(bill.global_position)
+		var at: Vector3 = b.to_local(bill.global_position)
 		check(AABB(on.position - on.size * 0.5, on.size).grow(0.03).has_point(at), "%s: on its board" % on.member_id)
 		check(at.z < -0.03 and at.z > -0.06, "and on the wall's street face (%.3f)" % at.z)
 		check((bill.get_node("Words") as Label3D).text.length() > 3 and bill.get_node_or_null("Body") != null, "with its head and its lines")
