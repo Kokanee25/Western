@@ -1,0 +1,91 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Started Scanning actions... (19 steps)[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | church_front.png[39m[0m
+[   5% ] [90m[1m_update_scan_actions[22m | church_nave.png[39m[0m
+[  10% ] [90m[1m_update_scan_actions[22m | close_man_golden.png[39m[0m
+[  15% ] [90m[1m_update_scan_actions[22m | close_man_night.png[39m[0m
+[  20% ] [90m[1m_update_scan_actions[22m | hotel_dining.png[39m[0m
+[  25% ] [90m[1m_update_scan_actions[22m | hotel_front_day.png[39m[0m
+[  30% ] [90m[1m_update_scan_actions[22m | hotel_front_night.png[39m[0m
+[  35% ] [90m[1m_update_scan_actions[22m | hotel_lobby.png[39m[0m
+[  40% ] [90m[1m_update_scan_actions[22m | hotel_room.png[39m[0m
+[  45% ] [90m[1m_update_scan_actions[22m | inside_store_afternoon.png[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | inside_store_night.png[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | saloon_front_dusk.png[39m[0m
+[  60% ] [90m[1m_update_scan_actions[22m | saloon_night.png[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | store_front_noon.png[39m[0m
+[  70% ] [90m[1m_update_scan_actions[22m | street_golden_hour.png[39m[0m
+[  75% ] [90m[1m_update_scan_actions[22m | street_morning.png[39m[0m
+[  80% ] [90m[1m_update_scan_actions[22m | street_night.png[39m[0m
+[  85% ] [90m[1m_update_scan_actions[22m | undertaker_front.png[39m[0m
+[  90% ] [90m[1m_update_scan_actions[22m | undertaker_showroom.png[39m[0m
+[92m[ DONE ][39m [1m_update_scan_actions[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (19 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   5% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  10% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  15% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  20% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  30% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  35% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  40% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  45% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  55% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  60% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  65% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  70% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  75% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  80% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  85% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  90% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing pre-reimport operations...[39m[0m
+[   0% ] [90m[1mreimport[22m | undertaker_showroom.png[39m[0m
+[   5% ] [90m[1mreimport[22m | undertaker_front.png[39m[0m
+[  10% ] [90m[1mreimport[22m | street_night.png[39m[0m
+[  15% ] [90m[1mreimport[22m | street_morning.png[39m[0m
+[  20% ] [90m[1mreimport[22m | street_golden_hour.png[39m[0m
+[  25% ] [90m[1mreimport[22m | store_front_noon.png[39m[0m
+[  30% ] [90m[1mreimport[22m | saloon_night.png[39m[0m
+[  35% ] [90m[1mreimport[22m | saloon_front_dusk.png[39m[0m
+[  40% ] [90m[1mreimport[22m | inside_store_night.png[39m[0m
+[  45% ] [90m[1mreimport[22m | inside_store_afternoon.png[39m[0m
+[  50% ] [90m[1mreimport[22m | hotel_room.png[39m[0m
+[  55% ] [90m[1mreimport[22m | hotel_lobby.png[39m[0m
+[  60% ] [90m[1mreimport[22m | hotel_front_night.png[39m[0m
+[  65% ] [90m[1mreimport[22m | hotel_front_day.png[39m[0m
+[  70% ] [90m[1mreimport[22m | hotel_dining.png[39m[0m
+[  75% ] [90m[1mreimport[22m | close_man_night.png[39m[0m
+[  80% ] [90m[1mreimport[22m | close_man_golden.png[39m[0m
+[  85% ] [90m[1mreimport[22m | church_nave.png[39m[0m
+[  90% ] [90m[1mreimport[22m | church_front.png[39m[0m
+[  95% ] [90m[1mreimport[22m | Finalizing Asset Import...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (19 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing post-reimport operations...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+WARNING: Started the engine as `root`/superuser. This is a security risk, and subsystems like audio may not work correctly.
+Set the environment variable `GODOT_SILENCE_ROOT_WARNING` to 1 to silence this warning.
+     at: setup2 (main/main.cpp:3581)
+WARNING: Detected another project.godot at res://tools/lighting_bakeoff/bake_project. The folder will be ignored.
+     at: _should_skip_directory (editor/file_system/editor_file_system.cpp:3497)
