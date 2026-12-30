@@ -67,7 +67,7 @@ var by_ticks := false
 ## Each scene against config/frame_budget.tres (off with --no-budget, and with --quick).
 var budget_report := true
 ## Leave out the render time read (viewport_get_measured_render_time_cpu makes a separate render
-## thread wait for the main one every frame, so it hides what the thread gains): --no-render-time.
+## thread wait for the main one every frame, so it hides what the thread gains): --no-render-time (--heads-ab too).
 var render_time := true
 ## Times the street's kit props (1: as it is).
 var clutter := 1
@@ -1712,7 +1712,7 @@ func _heads_ab(blocks: int, made: Array) -> Dictionary:
 	var people := {}
 	var rcpu := {}
 	var draws := {}
-	var vp: Viewport = main.get_node_or_null(^"GameViewport") if main and render else null
+	var vp: Viewport = main.get_node_or_null(^"GameViewport") if main and render and render_time else null
 	var vp_rid: RID = vp.get_viewport_rid() if vp else RID()
 	if vp_rid.is_valid():
 		RenderingServer.viewport_set_measure_render_time(vp_rid, true)
