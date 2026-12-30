@@ -98,6 +98,7 @@ session; no history (`docs/status/`). Under 10 KB.
 - **Free roam** (Sean's calls #2228; log `docs/playtests/long-run/`; bridge `lr_evening`, `lr_badge`, `lr_table`): #2230's
   items 1-5, silences (#2233), dusk and the last hour (#2238; `TownLastHour`) done, lines PROPOSED. `docs/briefs/free-roam-depth.md`:
   steps 1-4 done (`blind-deputy.md`); `strangers-in-town.md`: built (`TownStrangers`), blind playtest #2292; next step 5 (#2275).
+  RPG plan: `docs/briefs/rpg-layer.md`.
   Traps: nobody comes out of a door, or rides in, in your view; stand a sat man up before `go_to`.
 - `test_valley` fails past 80% of `max_bodies` (#1327); a new world static is cleared in `GameReset.clear_world`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes the floors after rooms, furniture or routines change.
