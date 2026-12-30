@@ -7,7 +7,7 @@ extends SceneTree
 ##
 ##   godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real [--tag=NAME]
 ##       [--places=crossroads,steps] [--shots=DIR] [--frames=240] [--ride-secs=12] [--msaa=4] [--out=file.json]
-##       [--stills [--warm=40]] [--region=saloon,30]
+##       [--stills [--warm=40]] [--region=saloon,30] [--place=NAME:HOUR:ex,ey,ez:tx,ty,tz ...] [--size=960x540]
 ##
 ## `--tag` names the run in its lines ("RESULT NAME place ..."), so one GPU job can run several looks in turn;
 ## `--shots` keeps a still of each place. `--stills` only draws them (a look under lavapipe: `--region=` loads the
@@ -34,6 +34,8 @@ const PLACES := {
 ## A lope, m/s: what the ride's frame has to stream.
 const RIDE_SPEED := 8.0
 var places := PLACES.keys()
+var extra := {}
+var size := Vector2i(1280, 720)
 var tag := "plain"
 var shots_dir := ""
 var ride_secs := 12.0
@@ -42,7 +44,16 @@ var ride_secs := 12.0
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--places="):
-			places = Array(a.substr(9).split(","))
+			places = Array(a.substr(9).split(",", false))  # (`--places=` alone: only the --place= views)
+		elif a.begins_with("--place="):
+			# (#2305) a view of one's own, added to the list: --place=NAME:HOUR:ex,ey,ez:tx,ty,tz (the valley's
+			# metres, each height over the ground there), after any --places=.
+			var f := a.substr(8).split(":")
+			if f.size() == 4:
+				var e := f[2].split_floats(",")
+				var t := f[3].split_floats(",")
+				extra[f[0]] = [float(f[1]), Vector3(e[0], e[1], e[2]), Vector3(t[0], t[1], t[2]), false]
+				places.append(f[0])
 		elif a.begins_with("--tag="):
 			tag = a.substr(6)
 		elif a.begins_with("--shots="):
@@ -57,6 +68,11 @@ func _initialize() -> void:
 			warm = int(a.substr(7))
 		elif a.begins_with("--out="):
 			out = a.substr(6)
+		elif a.begins_with("--size="):
+			# (#2305) the stills' size, for a quicker working round under lavapipe (the costs are measured at 1280x720)
+			var wh := a.substr(7).split("x")
+			if wh.size() == 2:
+				size = Vector2i(int(wh[0]), int(wh[1]))
 		elif a.begins_with("--msaa="):
 			msaa = {0: 0, 2: 1, 4: 2, 8: 3}.get(int(a.substr(7)), 0)
 	_run.call_deferred()
@@ -65,7 +81,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var settings = root.get_node(^"Settings")
 	settings.autosave = false
-	settings.internal_resolution = Vector2i(1280, 720)
+	settings.internal_resolution = size
 	var t0 := Time.get_ticks_msec()
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
@@ -92,7 +108,10 @@ func _run() -> void:
 			"gpu": RenderingServer.get_video_adapter_name(), "load_ms": Time.get_ticks_msec() - t0, "places": {}}
 	print("RESULT %s loaded in %.1f s on %s" % [tag, report.load_ms / 1000.0, report.gpu])
 	for name: String in places:
-		var p: Array = PLACES[name]
+		var p: Array = extra.get(name, PLACES.get(name, []))
+		if p.is_empty():
+			push_error("look_cost: no place %s" % name)
+			continue
 		clock.set_time(p[0])
 		var eye: Vector3 = p[1]
 		var to: Vector3 = p[2]

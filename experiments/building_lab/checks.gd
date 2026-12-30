@@ -15,7 +15,7 @@ const EXCEPTIONS := {
 	&"shadow_only": "a shadow and nothing drawn or hit: the sheet in the boards over a cellar that keeps the sun out of it (SpecBuilding._cellar_seal, #1502) - art, src/structures/spec_building.gd",
 }
 ## Not things (they neither collide nor draw a surface): allowed, counted.
-const NOT_THINGS := "a stage's cloths (DrawCurtain, PaintedDrop: fittings, counted as `cloths`), the lamps' lights (OilLamp), the room's light probe and haze (FalseFrontBuilding._add_interior_ambient), use points (Marker3D), the dust in the air under a floor (FloorDust), a clock's hands and pendulum (WallClock)"
+const NOT_THINGS := "a stage's cloths and a front's awnings (DrawCurtain, PaintedDrop, StreetAwning: fittings, counted as `cloths`), the lamps' lights (OilLamp), the room's light probe and haze (FalseFrontBuilding._add_interior_ambient), use points (Marker3D), the dust in the air under a floor (FloorDust), a clock's hands and pendulum (WallClock)"
 
 
 ## The walk: every node under `root` that collides or draws, sorted. "bad" lists any that's
@@ -36,9 +36,10 @@ static func _walk(n: Node, building: Structure, out: Dictionary) -> void:
 			out.kit_props += 1
 			out.lamps += c.find_children("*", "OilLamp", true, false).size()
 			continue
-		if c is DrawCurtain or c is PaintedDrop:
+		if c is DrawCurtain or c is PaintedDrop or c is StreetAwning:
 			# A stage's cloth (#902): the curtain on its rod, the drop on its batten; drawn, nothing to
-			# hit, a fitting (Fittings drops it when what it hangs on goes).
+			# hit, a fitting (Fittings drops it when what it hangs on goes). A front's canvas awning
+			# (#2305, art's StreetAwning) the same, until its cloth is made a thing (its PR 2).
 			out.cloths += 1
 			continue
 		if c is WallClock:

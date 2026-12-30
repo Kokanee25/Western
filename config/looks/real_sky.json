@@ -6,7 +6,7 @@
   "moon_radius": 0.009, "moon_bright": 2.5, "moon_day": 0.06, "moon_sky": 0.0045, "stars": 1.6, "milky_way": 1.0,
   "twilight_stretch": 0.3, "twilight_eye": 2.0, "twilight_eye_dusk": 3.0, "twilight_eye_from": 0.2, "twilight_blue": 0.7, "twilight_fill": 12.0, "twilight_fill_from": 0.1, "stars_first": -0.105, "stars_all": -0.225, "stars_few": 2.0},
  "light": {"sun_energy": 1.6, "moon_energy": 0.8, "ambient_sky": 1.0, "ambient_energy": 1.0,
-  "ambient_low_sun": 0.6, "bounce_day": 0.42, "bounce_tint": [1.0, 0.96, 0.9],
+  "ambient_low_sun": 0.6, "bounce_day": 0.52, "bounce_tint": [0.97, 0.98, 1.0],
   "fog": 0.5, "fog_far": 0.006, "aerial_perspective": 1.0, "far_haze": 1.0, "far_even": 0.35,
   "dust_low_sun": 0.003, "dust_dawn": 0.4, "dust_sun_scatter": 0.8, "overcast_sun": 0.2, "overcast_bright": 2.2},
  "clouds": {"coverage": 0.3, "height": 2600.0, "wind": [6.0, -2.5], "time_scale": 6.0, "thickness": 2.5, "scale": 14000.0, "detail_scale": 3500.0},

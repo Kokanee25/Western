@@ -2069,6 +2069,22 @@
 		"look": "wood:int_oak"
 	},
 	"front": {
+		"street": {
+			"_doc": "#2305 (art's StreetFront): what the house hangs out on Main Street. A black and gilt board under the walk's beam over the steps, three bays of striped canvas off the beam (FINE WINES, LAGER BEER, ROOMS as the street reads them), gilt words on the show windows' lower lights, a slate of the day's fare between the second and third windows. The board and the slate are members (trim: a ball splinters them, they fall with the beam and the boards that hold them); the awnings hang on their beams alone, drawn only until their cloth is made real (PR 2). Prices: DESIGN.md's 1882 (a whiskey 15 cents, two bits the good stuff).",
+			"out": "-z",
+			"sign": {"beam": "street/beam/3", "text": "THE NEW OCCIDENTAL", "size": [2.3, 0.58], "drop": 0.05},
+			"awnings": {"beams": ["street/beam/0", "street/beam/1", "street/beam/2"], "words": ["ROOMS", "LAGER BEER", "FINE WINES"], "out": 1.05, "drop": 0.85, "valance": 0.26, "inset": 0.25, "fade": 0.28, "stripe": [0.2, 0.36, 0.27], "ground": [0.84, 0.8, 0.68], "stripe_m": 0.105},
+			"glass": [
+				{"x": [8.0, 10.0], "y": [1.55, 2.75], "z": [-0.3, 0.3], "words": ["CARDS", "DANCING"], "tall": 0.12},
+				{"x": [4.8, 7.1], "y": [1.55, 2.75], "z": [-0.3, 0.3], "words": ["WINES", "LIQUORS"], "tall": 0.14},
+				{"x": [1.5, 4.0], "y": [1.55, 2.75], "z": [-0.3, 0.3], "words": ["LAGER", "BEER"], "tall": 0.14}
+			],
+			"bills": [
+				{"at": [4.42, 2.36, -0.047], "size": [0.3, 0.42], "tilt": -1.5, "head": "TO-NIGHT", "lines": ["On the stage of the", "NEW OCCIDENTAL", "Songs and Dances", "Doors open at Eight"]},
+				{"at": [0.78, 2.58, -0.047], "size": [0.24, 0.32], "tilt": 2.0, "head": "FARO BANK", "lines": ["Open day and night", "A square game", "Keno Saturdays"]}
+			],
+			"slate": {"wall": "front", "at": 7.55, "y": 2.15, "size": [0.46, 0.62], "title": "Bill of Fare", "lines": ["Beef stew  25", "Beans & bread  15", "Coffee  5", "Whiskey  15", "The good  2 bits"]}
+		},
 		"sign": "THE NEW OCCIDENTAL",
 		"sign_from": 7.9,
 		"sign_width": 4.9,
@@ -3165,6 +3181,19 @@
 		"wall_boards": "int_boards",
 		"woodwork": "wood:int_oak",
 		"timber": "wood:int_timber",
+		"glass": {
+			"_doc": "#2305 (art's StreetGlass, src/render/street_glass.gdshader): its panes old cylinder glass that mirrors the street, faint face on and strong at a glancing angle; the other fronts keep the town's pane until #2304",
+			"look": "street",
+			"mirrors": [
+				{"_doc": "Main Street's front (out -z): its panes' plane to the fronts opposite, taken from the middle of the road at a man's eye", "box": [6.4, 5.2, -9.9, 15.0, 10.0, 20.4], "eye": [6.4, 2.6, -8.0]},
+				{"_doc": "the side street's front (out +x)", "box": [22.7, 5.2, 9.0, 20.4, 10.0, 20.0], "eye": [20.8, 2.6, 9.0]}
+			]
+		},
+		"edges": {
+			"_doc": "#2305 (art's FrontEdges): the outside casings and the walk's posts drawn as joinery (a capped head, a sloped sill past the casing, a beaded jamb; the 6x6 posts' arrises chamfered from 3 ft over the walk to under the beam). Drawn only: each member's box is what it was",
+			"casings": true,
+			"posts": {"prefix": "street/post/", "chamfer": 0.022, "foot": 1.85, "head": 0.42}
+		},
 		"trim_outside": "dark_trim",
 		"roof": "weathered_pine",
 		"rough": "framing",
@@ -3173,7 +3202,13 @@
 			"exterior": {
 				"want": {
 					"entry": "painted_oxblood_batten",
-					"age": "few"
+					"age": "few",
+					"set": {
+						"_doc": "#2305 (Sean: the New Occidental as real as possible): the coat on the scan (scan_wood's `paint_scan`), this building's own dials over the library entry's, so the other fronts that take the entry stay as judged until #2304. Its red: the library's ox-blood reflects 4% (a fresh coat in a tin); iron oxide in oil a few years on a dusty street stands near 8%, browner and duller (paint_color, paint_under: the first coat's brown-red under it)",
+						"paint_scan": 1.0,
+						"paint_color": [0.64, 0.29, 0.22],
+						"paint_under": [0.5, 0.27, 0.2]
+					}
 				},
 				"use": {
 					"entry": "rough_pine_batten",
@@ -3184,7 +3219,12 @@
 			"trim": {
 				"want": {
 					"entry": "painted_buff_drop",
-					"age": "few"
+					"age": "few",
+					"set": {
+						"_doc": "#2305: as the exterior's; `paint_scan_rooms`: some of the trim is in the rooms (casings, skirtings, the sashes' inner faces) and keeps the coat as it was",
+						"paint_scan": 1.0,
+						"paint_scan_rooms": 1.0
+					}
 				},
 				"use": {
 					"entry": "common_pine_lap",

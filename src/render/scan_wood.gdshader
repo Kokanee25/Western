@@ -186,6 +186,25 @@ uniform float paint_yellow = 0.0;
 uniform vec3 paint_dust : source_color = vec3(0.58, 0.49, 0.39);
 // Where the sun works hardest, in the world (south-west: the afternoon's heat; DayCycle's south is -Z).
 uniform vec3 paint_sun = vec3(-0.6, 0.0, -0.8);
+// The coat on the scan (#2305, Sean: the New Occidental "as real as possible"; the look of ChatGPT's baked
+// saloon bay, chatgpt/surfaces-1, made here from the board's own weathered scan so it covers a whole building
+// with no atlas a board). Outside only, 0 as before. The film lies on the weathered scan's relief and takes its
+// value (dirt in the grooves, the ridges rubbed pale); it is gone from the scan's open cracks, goes first from
+// the ridges where anything drives it, and chips in the scan's own figure, so a chip runs along the real grain;
+// what it leaves bare is the weathered scan itself. With it the film also fails where a front is used and
+// rained on: a board's foot at the walk (its lower end, not only the street's ground), the top of anything
+// narrow that faces up (a sill, a rail: water sits), the hand's height on a post or a jamb (`wear_band`), and
+// each board a little more or less than the next (no two posts alike). The scan's relief stands in for its
+// height: the library keeps no height map, and a weathered board's dark is its low (a crack, a soft band worn
+// down), its pale the hard grain left proud (FPL Wood Handbook ch. 16: weathering erodes the earlywood first).
+uniform float paint_scan : hint_range(0.0, 1.0) = 0.0;
+// The walk's top over the ground (m; SpecBuilding sets its ground floor's): with `paint_scan`, what stands
+// above it is splashed, dusted and handled from the walk up, not from the street's ground.
+uniform float paint_walk = 0.0;
+// 1 where some of the finish's boards are a room's (a building's trim: its casings and skirtings inside, the inner
+// faces of its sashes): each face is asked whether it is one (wl_indoors, by the building's plan), and a room's
+// keeps the coat as it was. Indoor paint doesn't change.
+uniform float paint_scan_rooms : hint_range(0.0, 1.0) = 0.0;
 
 // Furniture (#825; the review's cause 5): a joined piece's finish, not a wall board's. Its arrises and
 // ends rubbed through to paler wood (or through the paint to primer and wood); round a drawer's pulls
@@ -597,6 +616,12 @@ void fragment() {
 		fdust *= furniture;
 	}
 
+	// The weathered scan here, kept for the paint over it (`paint_scan`): its colour, normal and roughness.
+	bool sb_have = false;
+	vec3 sb_col = vec3(0.0);
+	vec3 sb_nrm = vec3(0.0, 0.0, 1.0);
+	float sb_rough = 0.8;
+	vec2 sb_uv = vec2(0.0);
 	// Weathering: toward the grey scan, first where the sun and rain reach (patchy, the top and the
 	// sun faces), all of it when old.
 	if (has_b && weathering > 0.0 && bisect >= 6) {
@@ -648,12 +673,25 @@ void fragment() {
 				nb = normalize(mix(nb, nb2, sw));
 				rb = mix(rb, rb2, sw);
 			}
+			sb_have = true;
+			sb_col = colb;
+			sb_nrm = nb;
+			sb_rough = rb;
+			sb_uv = uvb;
 			col = mix(col, colb, wx);
 			nrm = normalize(mix(nrm, nb, wx * 0.5));
 			rough = mix(rough, rb, wx);
 		}
 	}
 
+	// The coat on the scan (#2305, `paint_scan`): how much of it this face takes (none indoors).
+	float scan_k = 0.0;
+	if (paint_scan > 0.0 && has_b && bisect >= 9) {
+		scan_k = paint_scan * (1.0 - paint_inside);
+		if (paint_scan_rooms > 0.5 && has_traffic_map) {
+			scan_k *= 1.0 - wl_indoors(v_world, v_wnormal);
+		}
+	}
 	// Paint (the uniforms' note): the coat by where it is on the wall and how long it's been there.
 	float pcov = 0.0;
 	vec3 pcol = paint_color;
@@ -669,6 +707,37 @@ void fragment() {
 		float pag = mix(ag, age, 0.75);
 		float years = 0.35 * smoothstep(0.0, 0.5, pag) + 0.65 * smoothstep(0.45, 1.0, pag);
 		float drive = wl_paint_drive(years, outside, sunk, pag, hp, floor_face, face, v_axis, v_yaxis, v_across, v_m, v_length);
+		// The coat on the scan (the uniform's note): the weathered scan's relief here, fine (`sh`: under 1 a crack
+		// or a groove, over 1 a ridge) and broad (`shm`: the figure a chip follows), and where a front is used.
+		float pscan = scan_k;
+		float sh = 1.0;
+		float shm = 1.0;
+		float sh_run = 1.0;
+		float board_k = 0.5;
+		if (pscan > 0.0) {
+			if (!sb_have) {
+				vec2 fbs;
+				sb_uv = scan_uv(m, tile_b, grain_v_b, seed, 2.0, fbs);
+				sb_col = texture(albedo_b, sb_uv, weathered_bias).rgb * tint_old;
+				sb_nrm = scan_normal(normal_b, sb_uv, fbs, grain_v_b);
+				sb_rough = texture(rough_b, sb_uv, detail_bias).r;
+			}
+			float smean = max(dot(textureLod(albedo_b, sb_uv, 6.0).rgb * tint_old, vec3(0.333)), 0.01);
+			sh = dot(sb_col, vec3(0.333)) / smean;
+			shm = dot(textureLod(albedo_b, sb_uv, 2.5).rgb * tint_old, vec3(0.333)) / smean;
+			// A crack runs with the grain: dark here and 7 mm either way along it. A dark fleck of the scan that
+			// doesn't run on is no crack (the planed scans' pin knots drew the trim's chips as pepper).
+			vec2 sgo = (grain_v_b ? vec2(0.0, 1.0) : vec2(1.0, 0.0)) * 0.007 / max(grain_v_b ? tile_b.y : tile_b.x, 0.01);
+			sh_run = max(sh, max(dot(texture(albedo_b, sb_uv + sgo, weathered_bias).rgb * tint_old, vec3(0.333)),
+					dot(texture(albedo_b, sb_uv - sgo, weathered_bias).rgb * tint_old, vec3(0.333))) / smean);
+			hp = hp > paint_walk - 0.05 ? hp - paint_walk : hp;
+			// Each board took the brush and the weather its own way: this one's share of the wall's wear.
+			board_k = hash11(seed * 47.3 + 0.7);
+			drive = wl_paint_used(drive, years, pscan, hp, floor_face, face, seed, v_axis, v_wnormal, v_m, v_length, v_width, n2);
+			// One board in three has let go a good deal somewhere along it; the rest hold but for their cracks
+			// and where they are used (a film that fails in spots on every board alike reads as spatter).
+			drive = max(drive, paint_peel * years * pscan * 1.45 * smoothstep(0.6, 1.0, board_k));
+		}
 		// A painted piece of furniture chips and rubs through at its arrises and round its pulls.
 		drive = max(drive, fwear_edge * 1.6 * smoothstep(0.15, 0.6, ag));
 		// The film's failure field, in the board's own metres (flat seed: its own place), strips along
@@ -680,13 +749,30 @@ void fragment() {
 		float flake = texture(big_noise, vec2(pm.x / 0.12, pm.y / 0.05) + so * 0.7).r;
 		// Stretched to about a 0.2 spread, so nothing peels where nothing drives it (no stray flecks).
 		float field = (strip * 0.45 + blot * 0.4 + flake * 0.15 - 0.5) * 2.2 + 0.5;
+		if (pscan > 0.0) {
+			// On the scan a flake lifts in slivers along the grain, not in blots.
+			field = mix(field, (strip * 0.5 + flake * 0.36 + blot * 0.14 - 0.5) * 2.2 + 0.5, pscan);
+		}
 		float thr = 1.02 - 0.6 * drive;
+		if (pscan > 0.0) {
+			// A chip takes the scan's figure, and the ridges go first.
+			field += pscan * (1.1 * (shm - 1.0) + 0.45 * (sh - 1.0));
+		}
 		float fw = max(fwidth(field), 0.003);
 		float bare_top = drive > 0.0 ? smoothstep(thr - fw, thr + fw, field) : 0.0;
 		float bare_wood = drive > 0.0 ? smoothstep(thr + 0.03 - fw, thr + 0.03 + fw, field) : 0.0;
 		// The film's lifted edge round each peel (lit), and its shadow on what's under it.
 		float lip = drive > 0.0 ? smoothstep(thr - 0.018 - fw, thr - fw, field) * (1.0 - bare_top) : 0.0;
 		float under = drive > 0.0 ? bare_top * (1.0 - smoothstep(thr + fw, thr + 0.012 + fw, field)) : 0.0;
+		if (pscan > 0.0) {
+			// No film bridges an open crack: bare in the scan's deep darks from the first years, faded out
+			// before a crack is under a pixel (never a sparkle of dark specks far off).
+			float sfw = fwidth(sh);
+			float crack = (1.0 - smoothstep(0.5 - sfw, 0.72 + sfw, sh_run)) * pscan * smoothstep(0.0, 0.3, years)
+					* (1.0 - smoothstep(0.25, 0.6, sfw));
+			bare_top = max(bare_top, crack);
+			bare_wood = max(bare_wood, crack);
+		}
 		// Cracks with the grain (a few years on), and across it as well when old (alligatoring), faded
 		// before they'd alias.
 		float near_k = 1.0 - smoothstep(0.35, 1.0, fwidth(pm.y) / 0.0015);
@@ -719,10 +805,27 @@ void fragment() {
 		float ghp = clamp(grain_hp, 0.45, 1.6);
 		pcol *= mix(1.0, ghp, thin);
 		pcol *= 1.0 + paint_brush * 0.07 * bn * bfade;
+		if (pscan > 0.0) {
+			// The film takes the weathered scan's value: dark in its grooves (dirt, and its own shadow), the ridges
+			// rubbed thin and pale, the wood's colour coming through them as the years go.
+			float sv = clamp(sh, 0.5, 1.45);
+			pcol *= mix(1.0, sv, pscan * (0.5 + 0.3 * years));
+			// One bucket, but no two boards took it alike: a shade and a breath of hue a board.
+			pcol *= 1.0 + pscan * 0.11 * rnd(seed, 36.0);
+			pcol *= mix(vec3(1.0), vec3(1.05, 0.98, 0.93), pscan * rnd(seed, 37.0));
+			// The ridges rubbed through to the wood (the hard grain stands proud: hands, brooms, the weather).
+			float ridge = smoothstep(1.0, 1.28, sh) * pscan * (0.3 + 0.7 * clamp(drive * 1.6 + 0.5 * board_k, 0.0, 1.0));
+			pcol = mix(pcol, sb_col * 1.15, ridge * (0.35 + 0.45 * years));
+		}
 		vec3 prim = paint_under * mix(1.0, ghp, thin * 0.7);
 		vec3 c = mix(pcol, prim, bare_top);
 		// Bare wood out from under the coat greys in the sun as any bare wood does.
 		vec3 bare = mix(col, vec3(dot(col, vec3(0.3, 0.59, 0.11))) * 1.12, 0.2 + 0.4 * sunk);
+		if (pscan > 0.0) {
+			// (the scan's own weathered wood, each board's shade its own)
+			// (wood a few seasons out from under a film: between the board's own colour and the scan's silver)
+			bare = mix(bare, sb_col * vec3(1.08, 1.0, 0.88) * (1.0 + value_jitter * variety * rnd(seed, 34.0)), pscan * 0.6);
+		}
 		c = mix(c, bare, bare_wood);
 		c *= 1.0 + 0.1 * lip;
 		c *= 1.0 - 0.45 * under;
@@ -739,19 +842,39 @@ void fragment() {
 		}
 		// Dust splashed up from the street, speckled at the foot, a film higher (outside).
 		if (!floor_face) {
-			c = wl_paint_dust(c, q, hp, ag, n2, outside, ghp);
+			if (pscan > 0.0) {
+				// A dry street's dust: thick at the foot where boots and the broom throw it (a soft band, ragged with
+				// the wall's own patches, never the speckle), lodged in the grain's grooves within a man's reach of
+				// the walk, a breath of it to the top of the wall (under a porch no rain takes it off).
+				float groove = 1.0 - smoothstep(0.78, 1.02, sh);
+				float low = 1.0 - smoothstep(0.3, 2.6, hp);
+				float foot_d = (1.0 - smoothstep(0.0, 0.3 + 0.35 * n2, hp)) * (0.55 + 0.45 * groove);
+				float film_d = (0.1 + 0.9 * groove) * (0.1 + 0.3 * low) * (0.6 + 0.8 * n2);
+				c = mix(c, paint_dust * mix(1.08, ghp, 0.2), pscan * clamp(max(0.62 * foot_d, film_d), 0.0, 0.8) * (1.0 - bare_wood * 0.4));
+				c = mix(wl_paint_dust(c, q, hp, ag, n2, outside, ghp), c, pscan);
+			} else {
+				c = wl_paint_dust(c, q, hp, ag, n2, outside, ghp);
+			}
 		}
 		pcov = paint * (1.0 - bare_wood);
 		col = mix(col, c, paint);
 		// The wood's relief through the coat (more as it erodes), the brush's ridges, the cracks' and
 		// the peels' edges.
 		float relief = mix(paint_relief, min(paint_relief * 1.7, 1.0), years);
+		if (pscan > 0.0) {
+			// The film lies on the weathered wood: its relief is the scan's.
+			nrm = normalize(mix(nrm, sb_nrm, pscan * 0.85));
+		}
 		nrm.xy *= mix(1.0, relief, pcov);
 		nrm.y += pcov * paint_brush * 0.25 * bn * bfade * (1.0 - years);
 		float g1 = texture(big_noise, vec2(pm.x / 0.7, (pm.y + 0.002) / 0.06) + so).r - strip;
 		nrm.y -= paint * lip * clamp(g1 * 60.0, -1.0, 1.0) * 0.6;
 		float pr = mix(paint_rough_new, 0.94, max(chalk, years * 0.55));
 		pr = mix(pr, 0.3, rub * 0.6);
+		if (pscan > 0.0) {
+			rough = mix(rough, sb_rough, pscan * (1.0 - pcov));
+			pr = mix(pr, max(pr, sb_rough), pscan * 0.5);
+		}
 		rough = mix(rough, pr, pcov);
 	}
 
@@ -841,6 +964,10 @@ void fragment() {
 	}
 	// Grime from the ground up (splash and dust), patchy.
 	float hgt = v_world.y - v_ground;
+	if (scan_k > 0.0 && hgt > paint_walk - 0.05) {
+		// (#2305: over the walk the splash and the hand's band start at the walk)
+		hgt -= paint_walk;
+	}
 	float g = grime * age_layer * (1.0 - smoothstep(0.0, 0.55, hgt)) * (0.55 + 0.45 * n2);
 	if (!floor_face && bisect >= 8) {
 		col = mix(col, col * vec3(0.62, 0.55, 0.47), g);
