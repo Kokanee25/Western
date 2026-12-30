@@ -365,7 +365,8 @@ def rosewood(albedo: Image.Image, orm: Image.Image):
 
 
 def maps(albedo: bytes, orm: bytes, side: int, kid: str):
-    """Its two maps no wider than `side`, as RGB PNGs, their metals and woods as this game's light needs them."""
+    """Its two maps no wider than `side`, as RGB PNGs, their metals and woods as this game's light needs them; its ORM half as wide as
+    its paint (its shine shows less than its colour, and it's a quarter of the memory)."""
     both = []
     for png in (albedo, orm):
         im = Image.open(io.BytesIO(png)).convert("RGB")
@@ -373,6 +374,7 @@ def maps(albedo: bytes, orm: bytes, side: int, kid: str):
     both = silver(*both)
     if kid in ROSEWOOD:
         both = rosewood(*both)
+    both = [both[0], both[1].resize((both[0].width // 2,) * 2, Image.BOX)]
     out = []
     for im in both:
         b = io.BytesIO()
