@@ -2,6 +2,7 @@ extends Node
 ## Valley lighting experiment. Run alongside RealLook, before RealSky computes
 ## the actual sun, sky and far-land radiance from the current atmosphere.
 const Porch = preload("res://lighting-1/porch.gd")
+const Saloon = preload("res://lighting-1/saloon.gd")
 const Glass = preload("res://lighting-1/glass.gd")
 const SHADOWS := {
 	"directional_shadow_mode": DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS,
@@ -27,6 +28,8 @@ var _shadows := {}
 var _contact := {}
 var _porch: Porch
 var _glass: Glass
+var _saloon: Saloon
+var materials := true
 var _room: RoomLight
 var _shafts: SunShafts
 var _room_order: int
@@ -41,12 +44,18 @@ func _ready() -> void:
 	process_priority = 100
 	var args := OS.get_cmdline_user_args()
 	enabled = not "--lighting=off" in args
+	materials = not "--materials=off" in args
 	reflections = not "--lighting=low" in args
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_BACKSLASH:
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if event.keycode == KEY_BACKSLASH:
 		set_enabled(not enabled)
+		get_viewport().set_input_as_handled()
+	elif event.keycode == KEY_BRACKETRIGHT and enabled:
+		materials = not materials
 		get_viewport().set_input_as_handled()
 
 
@@ -89,8 +98,10 @@ func _process(delta: float) -> void:
 		_shadows = _apply(_sun, SHADOWS)
 		_contact = _apply(_env, CONTACT)
 		_porch = Porch.new(view, world.buildings)
-		if reflections and world.buildings.has("saloon"):
-			_glass = Glass.new(view, world.buildings.saloon)
+		if world.buildings.has("saloon"):
+			_saloon = Saloon.new(world.buildings.saloon)
+			if reflections:
+				_glass = Glass.new(view, world.buildings.saloon)
 
 	var direction := clock.get_sun_direction()
 	var height := direction.y
@@ -104,8 +115,10 @@ func _process(delta: float) -> void:
 	_source.ambient_energy = _original.ambient_energy * (1.0 - 0.34 * clear - 0.09 * day)
 	var strength := day * (1.0 - 0.7 * sky.gloom) * (1.0 - 0.55 * sky.murk)
 	_porch.update(cam, delta, strength, height, over)
-	if _glass:
-		_glass.update(cam, delta, env.sky, strength)
+	if _saloon and (materials or reflections or _saloon.atlas):
+		_saloon.update(cam.global_position, materials)
+	if _glass and _saloon.atlas:
+		_glass.update(cam, delta, env.sky, strength, _saloon.atlas, materials)
 
 
 # Discard a stale volume on a clock jump or abrupt cloud cut. Normal motion
@@ -165,6 +178,9 @@ func _release() -> void:
 	if _glass:
 		_glass.dispose()
 		_glass = null
+	if _saloon:
+		_saloon.dispose()
+		_saloon = null
 	_clock = null
 	_sky = null
 	_env = null

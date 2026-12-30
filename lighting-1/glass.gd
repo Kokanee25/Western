@@ -4,7 +4,7 @@ const WINDOW := "valley_saloon/front/window_808_154/"
 const LAYER := 1 << 18
 const SIZE := Vector2i(336, 240)
 const HEIGHT := 2.92
-const ATLAS := "res://surfaces-1/saloon-bay.png"
+const PANE := preload("res://lighting-1/pane.gdshader")
 const MATERIAL := preload("res://lighting-1/glass.gdshader")
 
 var _view: SubViewport
@@ -16,8 +16,7 @@ var _center := Vector3.ZERO
 var _shown := false
 var _last := Vector3.INF
 var _age := 0.0
-var _loading := false
-var _failed := false
+var _response := false
 
 
 func _init(view: SubViewport, house: Structure) -> void:
@@ -68,7 +67,8 @@ func _show(on: bool, daylight: float) -> void:
 		if on and is_instance_valid(pane.member) and not pane.member.broken:
 			mesh.layers = LAYER
 			mesh.material_override = pane.mat
-			pane.mat.set_shader_parameter(&"daylight", daylight)
+			if not _response:
+				pane.mat.set_shader_parameter(&"daylight", daylight)
 		elif mesh.material_override == pane.mat:
 			mesh.material_override = pane.before
 			mesh.layers = pane.layers
@@ -91,26 +91,17 @@ func invalidate() -> void:
 	_age = 0.4
 
 
-func update(cam: Camera3D, delta: float, sky: Sky, daylight: float) -> void:
+func update(cam: Camera3D, delta: float, sky: Sky, daylight: float, atlas: Texture2D, response: bool) -> void:
 	var eye := cam.global_position
 	if not _mirror:
-		if _failed or not is_instance_valid(_house) or daylight < 0.01:
-			return
-		var range_sq := eye.distance_squared_to(_house.global_position)
-		if range_sq > 55.0 * 55.0:
-			return
-		if not _loading:
-			_loading = ResourceLoader.load_threaded_request(ATLAS, "Texture2D") == OK
-			_failed = not _loading
-			return
-		if range_sq > 36.0 * 36.0 or ResourceLoader.load_threaded_get_status(ATLAS) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			return
-		var atlas := ResourceLoader.load_threaded_get(ATLAS) as Texture2D
-		_loading = false
-		if not atlas:
-			_failed = true
+		if not is_instance_valid(_house) or daylight < 0.01:
 			return
 		_prepare(atlas)
+	if response != _response:
+		_response = response
+		for pane in _panes:
+			pane.mat.shader = PANE if response else MATERIAL
+		invalidate()
 	var distance := eye.distance_to(_center)
 	var d := eye.z - _center.z
 	if d < 0.16 or distance > 18.0 or daylight < 0.01 or not _visible(cam):
@@ -136,8 +127,6 @@ func update(cam: Camera3D, delta: float, sky: Sky, daylight: float) -> void:
 
 
 func dispose() -> void:
-	if _loading:
-		ResourceLoader.load_threaded_get(ATLAS)
 	_show(false, 0.0)
 	_panes.clear()
 	if is_instance_valid(_mirror):
