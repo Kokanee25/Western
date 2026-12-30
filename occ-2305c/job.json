@@ -1,0 +1,22 @@
+{
+ "ok": false,
+ "started": "2026-12-30T13:31:37+00:00",
+ "gpu": "NVIDIA RTX 4000 Ada Generation",
+ "cloud": "COMMUNITY",
+ "rate_per_hour": 0.2,
+ "data_center": null,
+ "pod_minutes": 15.05,
+ "terminated": true,
+ "cost_estimate": 0.0502,
+ "month_spend_before": 33.929250278398285,
+ "month_spend_after": 33.929250278398285,
+ "month_cap": 44.0,
+ "wall_s": 906,
+ "error": "the pod never offered SSH",
+ "run": "641",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/52756312596",
+ "branch": "claude/art-occidental-real",
+ "request": "requests/render/occ-2305c.txt",
+ "sha": "d591f85e4b11fc9a814ae1a16d76d6c6245faac3",
+ "published": "2026-12-30T13:46:46+00:00"
+}
