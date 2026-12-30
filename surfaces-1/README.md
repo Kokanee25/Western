@@ -2,15 +2,35 @@
 
 ## Saloon window bay
 
-[Open the full comparison](./saloon.jpg) · [View the packed texture](./saloon-bay.png) · [Map layout](#saloon-map-layout) · [Other surfaces](#review)
+[Open the glass and lighting comparison](./saloon.jpg) · [Earlier timber comparison](https://github.com/Kokanee25/Western/blob/554b5f2b2e0857677fe7dea623ac4c9793ced741/surfaces-1/saloon.jpg) · [Texture layout](#saloon-map-layout) · [Other surfaces](#review)
 
-The left column of each pair shows the previous painted finish. The right column shows the same boards with scanned wood, chipped paint and matched normal, roughness and ambient occlusion maps. Only the boards around one ground-floor window, its woodwork and the post in front of it change. The glass, adjacent bays, lights, exposure and geometry stay fixed in each pair.
+Each pair shows the same window. The left frame comes from the scanned timber study. The right frame changes the four panes and the lighting. The geometry, timber textures, lens, sun direction and AgX exposure of 1.16 match. The two changes are shown together.
 
-[![Bodie photograph and Salt Creek saloon, followed by paired wall and post renders](./saloon.jpg)](./saloon.jpg)
+[![Previous and revised saloon glass at noon, in late afternoon and under overcast skies](./saloon.jpg)](./saloon.jpg)
 
-The photograph at the top is a detail of [Bodie CA - church](https://commons.wikimedia.org/wiki/File:Bodie_CA_-_church.jpg) by Mispahn, 2009, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). It was cropped and reduced for the sheet. The Salt Creek image beside it uses late afternoon light. The photograph is a visual reference only. The boards in Bodie run horizontally. The Bodie sill has a bright lip with a tight shadow underneath. The revised Salt Creek sill has a similar light edge. The paint still covers more of the grain than at Bodie. At 10 m the stronger vertical seams carry the change, while individual chips mostly disappear.
+The first pair is a detail from the 3 m noon view. Nine full pairs follow, grouped by distance. At 3 m, look for the porch post in the reflection and the stair treads behind it. At 1 m, check the lower edge of the pane and the grain below the sill. The 10 m view uses a 23° vertical field of view to keep the window in frame. Each Godot 4.7.2 source frame is 636 × 452.
 
-The two series show the wall and sill first, then the post. Each distance has noon, late afternoon and overcast views. Godot 4.7.2 rendered the 36 frames at 636 × 452. The distance runs from the camera to the selected surface detail. Framing tightens at 10 m with a 23° vertical field of view for the wall and 19° for the post. Lens settings match within each pair.
+### What changed
+
+* **Glass.** A mirror camera behind the window captures the existing porch and ground separately for each view and time of day. A transparent background lets the glass reflect sky colour and cloud variation from the project's [sky texture](../assets/textures/sky/sky_away.jpg). The interior comes from the main camera. Fine ripples disturb the reflection, and dust softens the edges.
+* **Light.** Less uniform ambient light reaches the room. Two broad spotlights approximate cool sky fill and warm ground bounce on the porch. Only this window uses the new glass. The light also reaches nearby surfaces.
+* **Scope.** This is a texture study. The material, mirror camera and light settings were temporary. The game does not automatically use them. The updated files are the saloon sheet, the packed texture and this README. The glass data uses a previously empty channel. The wood maps match the earlier version byte for byte.
+
+### Capture settings
+
+| Setting | Noon | Late afternoon | Overcast |
+| --- | ---: | ---: | ---: |
+| Sun energy | 3.48 | 2.88 | 0.22 |
+| Sun colour | #FFF9ED | #FFD7AA | #F3F6FC |
+| Shadow opacity | 0.986 | 0.984 | 0.38 |
+| Ambient energy | 0.182 | 0.135 | 0.32 |
+| Ambient colour | #C6D8F4 | #C7D5F0 | #E0E9F6 |
+| Sky fill energy | 4.1 | 2.3 | 6.4 |
+| Sky fill colour | #CDDFFC | #D1DFFB | #EDF5FF |
+| Bounce energy | 2.05 | 1.55 | 1.85 |
+| Bounce colour | #FFCC93 | #FFBB7F | #E6D6C2 |
+
+The sky fill sits at (11.6, 4.17, −6.9) and aims at (11.4, 2.20, −10.12) with a 65° angle and 5.6 m range. The bounce sits at (12.1, 1.28, −7.6) and aims at (11.4, 2.38, −10.12) with a 68° angle and 4.5 m range. Both use spot attenuation 1.25 and specular 0.12 with shadows off. The mirror camera uses a 2.92 m high off-axis frustum at the glass. Reflections use a separate linear capture at 0.25 exposure with a matching factor of four on playback. The mirror plane sits midway between the two sashes at Z = −10.121 m.
 
 ## Saloon map layout
 
@@ -20,9 +40,9 @@ The two series show the wall and sill first, then the post. Each distance has no
 | --- | --- | --- |
 | 0–2687 | Base colour | sRGB |
 | 2688–5375 | Tangent-space normal, positive green points up | Linear OpenGL normal |
-| 5376–8063 | Red holds ambient occlusion, green holds roughness, blue is zero | Linear data, nonmetal |
+| 5376–8063 | Red holds ambient occlusion, green holds roughness, blue holds the glass maps below | Linear data, nonmetal |
 
-Set the import size limit to at least 8192 or leave it unlimited. Use the same local coordinates for all three panels. Each rectangle has three pixels of edge padding on all sides. Sample from the centre of the fourth pixel to the centre of the fourth pixel from the end. Keep vertical wood upright and run horizontal grain across the sill and head.
+Set the import size limit to at least 8192 or leave it unlimited. Use the same local coordinates for all three wood panels. For the glass, use the separate layout below. Each rectangle has three pixels of edge padding on all sides. Sample from the centre of the fourth pixel to the centre of the fourth pixel from the end. Keep vertical wood upright and run horizontal grain across the sill and head.
 
 | Local rows | Columns | Assignment on the existing saloon |
 | --- | --- | --- |
@@ -36,6 +56,19 @@ Set the import size limit to at least 8192 or leave it unlimited. Use the same l
 | 2624–2687 | 0–831 | Window head and horizontal sash members |
 
 The [Poly Haven Rough Wood scan](https://polyhaven.com/a/rough_wood) is CC0. The bake uses the 1K diffuse, OpenGL normal, roughness, AO and displacement maps with the same grain placement. The height information shapes surface normals and wear only. Dirt thins out within the first 40 cm, paint loss increases around hand height and runoff follows the sill ends. Ambient occlusion follows cracks and joints. The directional light and porch shade are evaluated by Godot.
+
+### Glass maps
+
+Read only the **blue channel** of the bottom panel as linear data. These are the absolute file rows. Each band is 832 × 672 and holds four tiles, 416 × 336 each, arranged as the panes appear from the street. The top row is the upper sash. In each row the tile on the right corresponds to pane0_0 and the tile on the left to pane1_0. Leave a 1.5 pixel inset to prevent bleeding between panes.
+
+| File rows | Glass data |
+| --- | --- |
+| 5376–6047 | Horizontal slope |
+| 6048–6719 | Vertical slope |
+| 6720–7391 | Dust coverage and fine streaks |
+| 7392–8063 | Light reaching the pane near the frame. White is open. |
+
+For each slope, subtract 0.5 from the normalized sample and divide by 12. Blend 82% toward a five-tap horizontal average with taps spaced 1.75 pixels apart, then multiply by 0.18. Use a normal-incidence reflectance of 0.078, increasing toward grazing angles. The capture uses a 1.14 reflection gain and linear transmission multipliers of (0.385, 0.47, 0.455). Increase blur toward the dusty perimeter and multiply by the last band's light mask. The reflection changes with the camera and is not stored in the wood colour.
 
 The folder contains seven texture files and five review sheets. Material assignments were temporary for the captures. Checking out this branch leaves the game unchanged. The original [saloon study](https://github.com/Kokanee25/Western/blob/16cb7cab19faec1c713af0e55bf34ad7771b4079/surfaces-1/saloon.jpg) and [three-building post study](https://github.com/Kokanee25/Western/blob/16cb7cab19faec1c713af0e55bf34ad7771b4079/surfaces-1/posts.jpg) remain available at the earlier commit.
 
