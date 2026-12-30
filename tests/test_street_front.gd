@@ -94,17 +94,53 @@ func test_joinery_is_drawn_past_its_box_and_the_box_is_what_it_was() -> void:
 				cs = c
 		if cs:
 			check(((cs.shape as BoxShape3D).size - m.size).length() < 0.001, "%s: what a ball hits is its box" % _id(m))
-	check_eq(int(by.get("chamfered", 0)), 10, "the walk's ten posts are chamfered")
+	check_eq(int(by.get("chamfered", 0)), 0, "the walk's posts stay plain boards here (a drawn post is a caster in every lamp's pass)")
+	# A sill has an apron under it, and the casing's legs end behind that: none shows below its sill.
+	var stool := _named("front/trim_151_154/stool")
+	var sill_mi := stool.drawn_node()
+	var sill_box: AABB = sill_mi.transform * sill_mi.mesh.get_aabb()
+	var leg := _named("front/trim_151_154/jamb0")
+	var leg_foot := leg.position.y - leg.size.y * 0.5
+	var sill_foot := stool.position.y + sill_box.position.y
+	check(sill_foot < leg_foot - 0.01, "the sill's apron hangs below the casing's leg (%.3f under %.3f)" % [sill_foot, leg_foot])
+	check(stool.position.z + sill_box.position.z < leg.position.z - leg.size.z * 0.5 - 0.006, "and stands proud of it")
+	check(absf(stool.position.x - leg.position.x) + leg.size.x * 0.5 < sill_box.size.x * 0.5, "and runs past it")
 	check(int(by.get("head_cap", 0)) >= 20 and int(by.get("sill", 0)) >= 15 and int(by.get("beaded", 0)) >= 40,
 			"the outside casings: heads, sills and jambs (%s)" % by)
 	check(not _named("street/post/0").has_meta(&"draw"), "nothing is kept on a member (it can still rest as a row)")
-	# A stopped chamfer: square at the foot and the head, eight-sided between.
-	var post := _named("street/post/1").drawn_node()
-	var v: PackedVector3Array = post.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	# The casings' joinery casts no shadow of its own: its batches are the ones whose material says so.
+	var quiet := 0
+	for c in b.get_children(true):
+		var batch := c as MeshInstance3D
+		if batch != null and batch.material_override != null and batch.material_override.has_meta(&"no_shadow"):
+			quiet += 1
+			check_eq(batch.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "a batch of joinery casts none")
+	check(quiet >= 1, "the joinery is drawn in its own batches (%d)" % quiet)
+	for m: StructureMember in marks:
+		check(m.drawn_node().material_override.has_meta(&"no_shadow"), "%s: its material is the joinery's" % _id(m))
+		break
+	check(not _named("front/trim_151_154/jamb0").drawn_node().material_override == _named("street/post/1").drawn_node().material_override,
+			"a post's material is not the joinery's: it casts")
+
+
+## FrontEdges' posts (not asked for on this front): a stopped chamfer, square at the foot and the head,
+## eight-sided between.
+func test_a_post_can_be_drawn_chamfered_between_stops() -> void:
+	var marks := FrontEdges.marks(b, {"posts": {"prefix": "street/post/", "chamfer": 0.022, "foot": 1.85, "head": 0.42}})
+	var posts := 0
+	for m: StructureMember in marks:
+		if marks[m].profile == "chamfered":
+			posts += 1
+	check_eq(posts, 10, "the walk's ten posts")
+	var m := _named("street/post/1")
+	var s := m.size
+	var xf := Transform3D(Basis(Vector3.UP, Vector3.RIGHT, Vector3.UP.cross(Vector3.RIGHT)), -Vector3.UP * s.y * 0.5)
+	var mesh: Mesh = PropKit.lib_profile_mesh(marks[m], s, xf, 0.5, Vector3(s.y, s.x, s.z), 0.0, 0.0, 0.0)
+	var v: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	var foot := 0.0
 	var mid := 0.0
 	for p in v:
-		var q: Vector3 = post.transform * p
+		var q: Vector3 = xf * p
 		var r := maxf(absf(q.x), absf(q.z)) + minf(absf(q.x), absf(q.z))
 		if q.y < -2.0:
 			foot = maxf(foot, r)
@@ -132,6 +168,26 @@ func test_the_glass_mirrors_the_street_not_the_room() -> void:
 			check_eq((c as ReflectionProbe).reflection_mask & (Layers.VIS_GLASS | Layers.VIS_WALLS), 0, "%s: a room's probe leaves the panes' layers out" % c.name)
 			check((c as ReflectionProbe).reflection_mask & 1 == 1, "and keeps the room's own")
 	check_eq(mirrors, 2, "one mirror a street")
+	# What blacked the mirror out: the screen's own full-frame passes drawn into its faces. They are off the
+	# world's layer, and a mirror leaves that layer out; nor does it fade toward its box's edge, where the panes are.
+	var mirror := b.get_node("StreetMirror0") as StreetMirror
+	check_eq(mirror.cull_mask & (Layers.VIS_AIR | Layers.VIS_GLASS | Layers.VIS_BODY), 0, "a mirror takes neither the panes, the air's layer nor people")
+	# Taken from under the porch roof, where a man on the walk stands: the panes show the posts and the roof.
+	var eye := mirror.position + mirror.origin_offset
+	check(eye.z < -1.0 and eye.z > -2.3 and eye.y < float(b._lv.ground) + 2.0 + 1.0, "its eye is on the walk, inside the posts' line (%s)" % eye)
+	check(mirror.cull_mask & 1 == 1, "and takes the world")
+	for pass_script: String in ["light_finish", "depth_mosaic", "probe_mosaic"]:
+		var quad: MeshInstance3D = load("res://src/render/%s.gd" % pass_script).new()
+		check_eq(quad.layers, Layers.VIS_AIR, "%s (a full-frame pass) is on the air's layer alone" % pass_script)
+		quad.free()
+	check_eq(mirror.blend_distance, 0.0, "it doesn't fade toward its edge")
+	# Taken again by a number moved (a face a frame), never by drawing it every frame.
+	var reach := mirror.max_distance
+	mirror.take()
+	check(mirror.max_distance != reach and absf(mirror.max_distance - StreetMirror.REACH) < 0.02, "a take moves its reach a hair (%s)" % mirror.max_distance)
+	check_eq(mirror.update_mode, ReflectionProbe.UPDATE_ONCE, "and it stays a probe taken once")
+	var code: String = (load("res://src/render/street_glass.gdshader") as Shader).code
+	check(code.contains("METALLIC = clamp(give") and code.contains("uniform float face = 0.1;"), "a pane gives back more of the street than its own 8%")
 	# Each mirror's box holds its front's ground-floor panes.
 	var front := b.get_node("StreetMirror0") as ReflectionProbe
 	var held := 0
@@ -205,10 +261,28 @@ func test_the_awnings_hang_on_their_beams_alone() -> void:
 		for e: Array in it.members:
 			held.append((e[0] as StructureMember).member_id)
 		check_eq(held, [aw.beam], "%s is held by its beam and nothing else" % aw.name)
-		check(aw.get_node_or_null("Canvas") != null and aw.get_node_or_null("Frame") != null and aw.get_node_or_null("Words") != null, "canvas, iron and its words")
+		check(aw.get_node_or_null("Canvas") != null and aw.get_node_or_null("Words") != null, "canvas and its words")
+		# Its iron is in the cloth's mesh (one draw, one caster): the vertices whose colour's alpha is 0.
+		var cols: PackedColorArray = (aw.get_node("Canvas") as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+		var iron := 0
+		for c in cols:
+			if c.a < 0.5:
+				iron += 1
+		check(iron >= 8 * 36 and iron < cols.size(), "its bars, arms and knees in the cloth's mesh (%d of %d vertices)" % [iron, cols.size()])
+		check_eq(aw.get_child_count(), 2, "an awning is its cloth and its words")
+		check_eq((aw.get_node("Canvas") as MeshInstance3D).cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "up, it casts with the others")
 		var box: AABB = fit._box_of(aw)
 		check(box.position.y > b.global_position.y + float(b._lv.ground) + 2.2, "%s clears a man on the walk (%.2f over it)" % [aw.name, box.position.y - b.global_position.y - float(b._lv.ground)])
 	check_eq(seen, 3, "three bays of canvas")
+	# The three cast as one: a shadow-only mesh of their cloths and iron.
+	var shade := b.get_node_or_null("AwningShade") as MeshInstance3D
+	if not check(shade != null and shade.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, "the awnings' one shadow"):
+		return
+	var all_v: int = (shade.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var box0: AABB = (b.get_node("Awning0") as Node3D).transform * ((b.get_node("Awning0/Canvas") as MeshInstance3D).mesh.get_aabb())
+	check(shade.mesh.get_aabb().grow(0.01).encloses(box0), "it holds the first bay's cloth where that hangs")
+	check_eq((_named("street/sign").get_node("HangingSign/Board") as MeshInstance3D).cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "the sign's board casts none")
+	check_eq((_named("front/fare_slate").get_node("FareSlate/Slate") as MeshInstance3D).cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "nor the slate")
 	# A beam broken: its awning is no longer held (Fittings drops it as a light thing), the next bay's still is.
 	var aw1 := b.get_node("Awning1") as StreetAwning
 	b.break_member(b.get_member(aw1.beam))
@@ -218,6 +292,12 @@ func test_the_awnings_hang_on_their_beams_alone() -> void:
 		check(body.mass < 40.0, "as canvas and a little iron, not a crate (%.0f kg)" % body.mass)
 	var aw0: Node = b.get_node_or_null("Awning0")
 	check(aw0 != null and aw0.get_parent() == b, "the next bay's hangs on")
+	# Down, it casts its own shadow, and the two still up cast without it.
+	check_eq((aw1.get_node("Canvas") as MeshInstance3D).cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "the fallen awning casts its own")
+	var left := b.get_node_or_null("AwningShade") as MeshInstance3D
+	if check(left != null, "the others' one shadow is still there"):
+		var left_v: int = (left.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		check(left_v < all_v and left_v > all_v / 2, "without the fallen one's cloth (%d of %d vertices)" % [left_v, all_v])
 
 
 func test_the_windows_words_go_with_their_panes() -> void:

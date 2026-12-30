@@ -31,7 +31,7 @@ const CHALK := Color(0.84, 0.83, 0.78, 0.9)
 const PAPER := Color(0.36, 0.31, 0.21)
 const INK := Color(0.07, 0.06, 0.055)
 const BODY := "res://assets/fonts/IMFellEnglish-Regular.ttf"
-const GOLD_LEAF := Color(1.5, 1.05, 0.42)  # (leaf in shade mirrors the bright street: over 1, as a mirror is)
+const GOLD_LEAF := Color(2.3, 1.55, 0.45)  # (leaf in shade mirrors the bright street: over 1, as a mirror is)
 
 static var _paint: StandardMaterial3D
 static var _canvas := {}
@@ -47,6 +47,7 @@ static func dress(b: Structure, spec: Dictionary) -> Array:
 	var beams: Array = aw.get("beams", [])
 	for i in beams.size():
 		made.append(_awning(b, aw, String(beams[i]), String((aw.get("words", []) as Array)[i]) if i < (aw.get("words", []) as Array).size() else "", out, i))
+	shade(b)
 	for g: Dictionary in spec.get("glass", []):
 		made.append_array(_glass_words(b, g, out))
 	if spec.has("slate"):
@@ -58,6 +59,49 @@ static func dress(b: Structure, spec: Dictionary) -> Array:
 		if n.get_parent() == b:
 			n.set_meta(META, true)  # (what a rebuild frees: the rest go with their members)
 	return made
+
+
+## The awnings still up on `b` cast as one: a shadow-only mesh of their cloths and iron ("AwningShade"). Each a
+## caster of its own, it is drawn again in the pass of every lamp and window light that reaches the walk (three
+## awnings: a hundred draws a frame while people move there). One that comes down casts its own (StreetAwning).
+static func shade(b: Node3D) -> void:
+	var old := b.get_node_or_null(^"AwningShade")
+	if old:
+		old.name = "AwningShadeOld"
+		old.queue_free()
+	var v := PackedVector3Array()
+	var idx := PackedInt32Array()
+	for c in b.get_children():
+		var aw := c as StreetAwning
+		var cloth := (aw.get_node_or_null(^"Canvas") as MeshInstance3D) if aw != null and not aw.is_queued_for_deletion() else null
+		if cloth == null:
+			continue
+		aw.front = b
+		cloth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var a := cloth.mesh.surface_get_arrays(0)
+		var xf := aw.transform * cloth.transform
+		var base := v.size()
+		for p: Vector3 in a[Mesh.ARRAY_VERTEX]:
+			v.append(xf * p)
+		for i: int in a[Mesh.ARRAY_INDEX]:
+			idx.append(base + i)
+	if v.is_empty():
+		return
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = v
+	arrays[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var node := MeshInstance3D.new()
+	node.name = "AwningShade"
+	node.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED  # (cloth: a shadow from either side)
+	node.material_override = mat
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	node.set_meta(META, true)
+	b.add_child(node)
 
 
 ## The frame things on a front are laid in: +x to the right as the street sees it, +z out at the street.
@@ -107,6 +151,8 @@ static func _sign(b: Structure, d: Dictionary, out: Vector3) -> Node3D:
 	board.name = "Board"
 	board.mesh = _boxes(boxes)
 	board.material_override = _painted()
+	# (no shadow of its own: it hangs in the porch roof's shade, and a caster is drawn in every lamp's pass)
+	board.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.add_child(board)
 	# The letters, as FacadeArt paints a false front's (the ink alone, cut out), on both faces.
 	var lw := minf(w - fw * 2.0 - 0.16, (h - fw * 2.0 - 0.1) * float(ink.get_width()) / float(ink.get_height()))
@@ -160,7 +206,7 @@ static func _awning(b: Structure, d: Dictionary, beam_id: String, words: String,
 	var head := Vector3(0, bh * 0.5 - 0.07, bd * 0.5 + 0.014)
 	var bar := head + Vector3(0, -drop, reach)
 	var slope := head.distance_to(bar)
-	var cols := maxi(int(length / 0.14), 8) + 1
+	var cols := maxi(int(length / 0.04), 24) + 1  # (a scallop is a foot: eight points draw its curve)
 	var srows := 7
 	var vrows := 5
 	var rng := RandomNumberGenerator.new()
@@ -181,7 +227,7 @@ static func _awning(b: Structure, d: Dictionary, beam_id: String, words: String,
 			if j < srows:
 				var v := float(j) / (srows - 1)
 				var p := head.lerp(bar, v)
-				p.y -= sin(v * PI) * (0.03 + 0.022 * belly)
+				p.y -= sin(v * PI) * (0.055 + 0.05 * belly) + 0.012 * sin(v * 9.0 + x * 5.3 + phase)
 				row.append(Vector3(x, p.y, p.z))
 				ruv.append(Vector2(x + length * 0.5, v * slope))
 				rc.append(Color(0, 0, 0))
@@ -189,8 +235,8 @@ static func _awning(b: Structure, d: Dictionary, beam_id: String, words: String,
 				var t := float(j - srows + 1) / vrows
 				# The hem scalloped (a foot a scallop), the valance in soft folds, deeper toward the hem.
 				var scallop := absf(sin((x + length * 0.5) * PI / 0.305))
-				var hang := val * t * (1.0 - 0.2 * (1.0 - scallop) * t)
-				var fold := 0.012 * t * (sin(x * 7.3 + phase) + 0.5 * sin(x * 15.1 + phase * 1.7))
+				var hang := val * t * (1.0 - 0.3 * (1.0 - sqrt(scallop)) * t)
+				var fold := (0.01 + 0.03 * t) * (sin(x * 7.3 + phase) + 0.5 * sin(x * 15.1 + phase * 1.7))
 				row.append(Vector3(x, bar.y - hang, bar.z + fold))
 				ruv.append(Vector2(x + length * 0.5, slope + hang))
 				# (the band the words stand on: all but the top and the hem; the hem bound)
@@ -200,24 +246,20 @@ static func _awning(b: Structure, d: Dictionary, beam_id: String, words: String,
 		cols_c.append(rc)
 	var cloth := MeshInstance3D.new()
 	cloth.name = "Canvas"
-	cloth.mesh = _sheet(pts, uvs, cols_c)
-	cloth.material_override = _canvas_material(d)
-	node.add_child(cloth)
 	# The iron: the head and front bars, an arm at each end and the middle, a knee under each to the beam's foot.
-	var boxes := [[Vector3(length + 0.05, 0.022, 0.022), bar + Vector3(0, -0.012, 0), IRON], [Vector3(length, 0.02, 0.02), head + Vector3(0, -0.012, 0), IRON]]
+	var boxes := [[Vector3(length + 0.08, 0.03, 0.03), bar + Vector3(0, -0.016, 0), IRON], [Vector3(length, 0.026, 0.026), head + Vector3(0, -0.014, 0), IRON]]
 	var dir := (bar - head).normalized()
 	for ax in [-0.5, 0.0, 0.5]:
 		var x: float = ax * (length - 0.03)
-		boxes.append([Vector3(0.02, 0.02, slope), Vector3(x, 0, 0) + (head + bar) * 0.5 + Vector3(0, -0.05, 0), IRON, Basis(Vector3.RIGHT, dir.cross(Vector3.RIGHT), dir)])
-		var knee_a := head.lerp(bar, 0.62) + Vector3(x, -0.05, 0)
+		boxes.append([Vector3(0.028, 0.028, slope), Vector3(x, 0, 0) + (head + bar) * 0.5 + Vector3(0, -0.085, 0), IRON, Basis(Vector3.RIGHT, dir.cross(Vector3.RIGHT), dir)])
+		var knee_a := head.lerp(bar, 0.62) + Vector3(x, -0.085, 0)
 		var knee_b := Vector3(x, -bh * 0.5 + 0.025, bd * 0.5 + 0.008)
 		var kd := (knee_a - knee_b).normalized()
-		boxes.append([Vector3(0.016, 0.016, knee_a.distance_to(knee_b)), (knee_a + knee_b) * 0.5, IRON, Basis(Vector3.RIGHT, kd.cross(Vector3.RIGHT), kd)])
-	var frame := MeshInstance3D.new()
-	frame.name = "Frame"
-	frame.mesh = _boxes(boxes)
-	frame.material_override = _painted()
-	node.add_child(frame)
+		boxes.append([Vector3(0.022, 0.022, knee_a.distance_to(knee_b)), (knee_a + knee_b) * 0.5, IRON, Basis(Vector3.RIGHT, kd.cross(Vector3.RIGHT), kd)])
+	# (the iron is in the cloth's own mesh, marked by its colour's alpha: an awning is one draw, and casts as one)
+	cloth.mesh = _sheet(pts, uvs, cols_c, _boxes(boxes))
+	cloth.material_override = _canvas_material(d)
+	node.add_child(cloth)
 	if words != "":
 		var stripe: Array = d.get("stripe", [0.2, 0.36, 0.27])
 		var label := _words(words, load(TYPE), val * 0.46, length * 0.8, Color(float(stripe[0]) * 0.75, float(stripe[1]) * 0.75, float(stripe[2]) * 0.75))
@@ -249,8 +291,8 @@ static func _glass_words(b: Structure, d: Dictionary, out: Vector3) -> Array:
 		var pw := absf(face.x.dot(pane.size))
 		var label := _words(String(words[i]), load(TYPE), float(d.get("tall", 0.15)), pw * 0.8, GOLD_LEAF)
 		label.name = "GlassWords"
-		label.outline_modulate = Color(0.07, 0.05, 0.03)
-		label.outline_size = 2  # (a sign painter's dark edge round the leaf, thin)
+		# (on the panes' layer: lit by the street, not the room behind, whose indoor fill reaches to the glass)
+		label.layers = Layers.VIS_GLASS
 		label.transform = Transform3D(face, out * (absf(out.dot(pane.size)) * 0.5 + 0.004) + Vector3.UP * float(d.get("lift", 0.0)))
 		pane.add_child(label)
 		made.append(label)
@@ -289,6 +331,7 @@ static func _slate(b: Structure, d: Dictionary, out: Vector3) -> Node3D:
 	board.name = "Slate"
 	board.mesh = _boxes(boxes)
 	board.material_override = _painted()
+	board.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # (a thumb off the wall)
 	node.add_child(board)
 	var text := String(d.get("title", ""))
 	for l in d.get("lines", []):
@@ -323,7 +366,10 @@ static func _bill(b: Structure, d: Dictionary, out: Vector3) -> Node3D:
 	paper.name = "Paper"
 	# (four tacks, and the foot lifting off the wall a little)
 	var tack := Vector3(0.006, 0.006, 0.003)
-	var boxes := [[Vector3(w, h, 0.0012), Vector3(0, 0, 0.0008), PAPER, Basis(Vector3.RIGHT, 0.012)]]
+	# (three bands of it: the head sun-browned, the foot water-stained and curling off the wall)
+	var boxes := [[Vector3(w, h * 0.34, 0.0012), Vector3(0, h * 0.33, 0.0008), PAPER * 0.88],
+		[Vector3(w, h * 0.34, 0.0012), Vector3(0, 0, 0.0008), PAPER],
+		[Vector3(w, h * 0.33, 0.0012), Vector3(0, -h * 0.332, 0.004), PAPER * 0.8, Basis(Vector3.RIGHT, 0.05)]]
 	for sx: float in [-1.0, 1.0]:
 		for sy: float in [-1.0, 1.0]:
 			boxes.append([tack, Vector3(sx * (w * 0.5 - 0.014), sy * (h * 0.5 - 0.014), 0.002), IRON])
@@ -423,7 +469,8 @@ static func _boxes(list: Array) -> ArrayMesh:
 
 ## A cloth's grid as a mesh: rows from its head to its hem, each row along +x; its face (the side the
 ## rows' run and the columns' turn out to: up and out at the street) the front.
-static func _sheet(pts: Array[PackedVector3Array], uvs: Array[PackedVector2Array], colours: Array[PackedColorArray]) -> ArrayMesh:
+## `solid`: a mesh of plain triangles joined to it (an awning's iron), its colour's alpha 0 to say so.
+static func _sheet(pts: Array[PackedVector3Array], uvs: Array[PackedVector2Array], colours: Array[PackedColorArray], solid: ArrayMesh = null) -> ArrayMesh:
 	var rows := pts.size()
 	var cols := pts[0].size()
 	var v := PackedVector3Array()
@@ -444,6 +491,17 @@ static func _sheet(pts: Array[PackedVector3Array], uvs: Array[PackedVector2Array
 			var a := j * cols + i
 			var c := (j + 1) * cols + i
 			idx.append_array([a, a + 1, c, a + 1, c + 1, c])
+	if solid != null:
+		var sa := solid.surface_get_arrays(0)
+		var sv: PackedVector3Array = sa[Mesh.ARRAY_VERTEX]
+		var sn: PackedVector3Array = sa[Mesh.ARRAY_NORMAL]
+		var base := v.size()
+		for i in sv.size():
+			v.append(sv[i])
+			n.append(sn[i])
+			uv.append(Vector2.ZERO)
+			col.append(Color(0, 0, 0, 0))
+			idx.append(base + i)
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = v

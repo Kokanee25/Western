@@ -5,12 +5,13 @@ render_mode cull_disabled, diffuse_burley;
 // and comes through the cloth (BACKLIGHT: the underside glows in the stripes' colours), dust and the
 // rain's runs lie down the slope and gather at the hem, the weave shows close up. One material for
 // every awning of a front; COLOR.r marks the plain band a valance's words are painted on, COLOR.g how
-// free the cloth hangs (0 laced to its bar, 1 at the hem), COLOR.b the bound edge.
+// free the cloth hangs (0 laced to its bar, 1 at the hem), COLOR.b the bound edge, COLOR.a 0 its iron frame.
 
 uniform vec3 stripe_a : source_color = vec3(0.2, 0.36, 0.27);
 uniform vec3 stripe_b : source_color = vec3(0.84, 0.8, 0.68);
 uniform vec3 band : source_color = vec3(0.84, 0.8, 0.68);
 uniform vec3 dust : source_color = vec3(0.6, 0.52, 0.4);
+uniform vec3 iron : source_color = vec3(0.05, 0.045, 0.04);
 // A stripe's width, m (ticking and awning stripe of the 1880s ran 2 to 6 inches).
 uniform float stripe_m = 0.105;
 // How much the sun has taken out of the slope's top, and how much light the cloth lets through.
@@ -36,7 +37,8 @@ void fragment() {
 	// Far off the stripes go to their mean, never a shimmer.
 	k = mix(k, 0.5, smoothstep(0.35, 1.0, aa));
 	vec3 c = mix(stripe_a, stripe_b, k);
-	c = mix(c, band, COLOR.r);
+	// (the band the words stand on: the ground colour, the stripes still showing through it)
+	c = mix(c, mix(band, c, 0.35), COLOR.r);
 	c = mix(c, stripe_a * 0.8, COLOR.b);
 	// The sun's fade: the dye goes first (toward the grey of its own value), most at the top of the slope
 	// and in broad patches.
@@ -60,4 +62,11 @@ void fragment() {
 		NORMAL = -NORMAL;
 	}
 	BACKLIGHT = c * through;
+	if (COLOR.a < 0.5) {
+		// Its iron (the frame's bars and arms are in the cloth's mesh): black paint gone dull, a little rust.
+		ALBEDO = mix(iron, vec3(0.2, 0.1, 0.06), 0.35 * n1);
+		ROUGHNESS = 0.7;
+		SPECULAR = 0.4;
+		BACKLIGHT = vec3(0.0);
+	}
 }

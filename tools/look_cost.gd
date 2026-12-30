@@ -140,6 +140,7 @@ func _run() -> void:
 		var cpu: Array[float] = []
 		var gpu: Array[float] = []
 		var draws := 0.0
+		var each: Array[float] = []  # (a frame's draws, for the median: a probe taken again is six frames' spike, not the steady cost)
 		var prims := 0.0
 		var last := Time.get_ticks_usec()
 		for i in n:
@@ -153,19 +154,21 @@ func _run() -> void:
 			cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(rid) + RenderingServer.get_frame_setup_time_cpu())
 			gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
 			draws += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME) / n
+			each.append(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 			prims += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / n
 			last = Time.get_ticks_usec()
 		await _still(vp, name)
-		for l: Array in [wall, cpu, gpu]:
+		for l: Array in [wall, cpu, gpu, each]:
 			l.sort()
 		var r := {"frame_ms": wall[n / 2], "frame_p99_ms": wall[int(n * 0.99)], "render_cpu_ms": cpu[n / 2],
-				"render_gpu_ms": gpu[n / 2], "draw_calls": roundi(draws), "primitives_k": roundi(prims / 1000.0),
+				"render_gpu_ms": gpu[n / 2], "draw_calls": roundi(draws), "draw_calls_median": roundi(each[n / 2]), "draw_calls_max": roundi(each[n - 1]),
+				"primitives_k": roundi(prims / 1000.0),
 				"video_mb": roundi(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0),
 				"static_mb": roundi(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0), "peak_mb": _peak_mb()}
 		report.places[name] = r
-		print("RESULT %s %s frame %.2f p99 %.2f cpu %.2f gpu %.2f draws %d prims_k %d video_mb %d static_mb %d peak_mb %d" % [
+		print("RESULT %s %s frame %.2f p99 %.2f cpu %.2f gpu %.2f draws %d prims_k %d video_mb %d static_mb %d peak_mb %d draws_med %d draws_max %d" % [
 				tag, name, r.frame_ms, r.frame_p99_ms, r.render_cpu_ms, r.render_gpu_ms, r.draw_calls, r.primitives_k,
-				r.video_mb, r.static_mb, r.peak_mb])
+				r.video_mb, r.static_mb, r.peak_mb, r.draw_calls_median, r.draw_calls_max])
 	if out != "":
 		var fh := FileAccess.open(out, FileAccess.WRITE)
 		fh.store_string(JSON.stringify(report, " "))

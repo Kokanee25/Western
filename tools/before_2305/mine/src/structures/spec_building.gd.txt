@@ -3708,7 +3708,9 @@ func _library_finishes() -> void:
 			# One mesh a board's shape, its own seed, warp and nails on its node (#1246: PropKit.shared_board).
 			PropKit.shared_board(mi, length, s[order[1]], s[order[2]], float(rng % 100000) / 100000.0, warp, nails, ground, role)
 		mi.transform = Transform3D(Basis(ex, ey, ez), -ex * length * 0.5)
-		mi.material_override = _lib_material(f, gy, WearContext.inside_finish(fname))
+		# (#2305, art's: a casing's drawn joinery casts no shadow of its own, a line a finger wide for a caster in
+		# every lamp's pass; the posts keep theirs)
+		mi.material_override = _lib_material(f, gy, WearContext.inside_finish(fname), not joinery.has(m) or String(joinery[m].profile) == "chamfered")
 	# (#2305, art's) its panes as old glass seen from the street, where the spec asks (StreetGlass).
 	var glass: Dictionary = spec.materials.get("glass", {})
 	if String(glass.get("look", "")) == "street":
@@ -3745,17 +3747,19 @@ func _floor_under(m: StructureMember) -> float:
 const JOINT_CLOSE := 0.002
 
 
-func _lib_material(f: Dictionary, gy: float, inside := false) -> ShaderMaterial:
+func _lib_material(f: Dictionary, gy: float, inside := false, casts := true) -> ShaderMaterial:
 	# (A room's walls and ceilings their own copy: the wear layers 4-6 draw only on them, #1556.)
 	# (#2305, art's: a finish's own dials, `set` {dial or colour: value}, over its entry's: one building's coat
 	# worked up without moving every building that takes the entry. Its copy is its own.)
 	var own: Dictionary = f.get("set", {})
 	var key := "%s/%s/%s%s%s" % [f.entry, f.get("age", "few"), f.get("role", "wall"), "/in" if inside else "",
-			"" if own.is_empty() else "/%d" % own.hash()]
+			"" if own.is_empty() else "/%d" % own.hash()] + ("" if casts else "/noshadow")
 	if _lib_mats.has(key):
 		return _lib_mats[key]
 	var mat := ShaderMaterial.new()
 	mat.shader = load(LIB_SHADER)
+	if not casts:
+		mat.set_meta(&"no_shadow", true)  # (Structure's batch of it casts none)
 	var entry := MaterialLibrary.entry(String(f.entry))
 	if not own.is_empty():
 		entry = entry.duplicate()

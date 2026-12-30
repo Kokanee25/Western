@@ -850,7 +850,9 @@ void fragment() {
 				float low = 1.0 - smoothstep(0.3, 2.6, hp);
 				float foot_d = (1.0 - smoothstep(0.0, 0.3 + 0.35 * n2, hp)) * (0.55 + 0.45 * groove);
 				float film_d = (0.1 + 0.9 * groove) * (0.1 + 0.3 * low) * (0.6 + 0.8 * n2);
-				c = mix(c, paint_dust * mix(1.08, ghp, 0.2), pscan * clamp(max(0.62 * foot_d, film_d), 0.0, 0.8) * (1.0 - bare_wood * 0.4));
+				c = mix(c, paint_dust * mix(1.08, ghp, 0.2), pscan * clamp(max(0.86 * foot_d, film_d), 0.0, 0.9) * (1.0 - bare_wood * 0.4));
+				// The last hand's breadth over the boards or the dirt: damp, and dark with it.
+				c *= 1.0 - 0.3 * pscan * (1.0 - smoothstep(0.0, 0.07 + 0.05 * n2, hp));
 				c = mix(wl_paint_dust(c, q, hp, ag, n2, outside, ghp), c, pscan);
 			} else {
 				c = wl_paint_dust(c, q, hp, ag, n2, outside, ghp);

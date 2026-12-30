@@ -7,3 +7,20 @@ extends Node3D
 
 ## The member it hangs on.
 var beam: StringName
+
+## The front it hangs on, whose awnings cast as one (StreetFront.shade); null once it is down.
+var front: Node3D
+
+
+## Come down (Fittings puts it in a falling body): it casts its own shadow again, and the ones still up
+## cast without it.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_PARENTED or front == null or get_parent() == front or is_queued_for_deletion():
+		return
+	var cloth := get_node_or_null(^"Canvas") as MeshInstance3D
+	if cloth:
+		cloth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	var was := front
+	front = null
+	if is_instance_valid(was):
+		StreetFront.shade(was)

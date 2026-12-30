@@ -15,6 +15,9 @@ const HEAD_UP := 0.022
 const HEAD_LONGER := 0.04  # its horns: 20 mm past the casing at each end
 const SILL_OUT := 0.028
 const SILL_DOWN := 0.014
+const APRON_H := 0.075   # the apron board under a sill: the casing's legs end behind it
+const APRON_T := 0.034
+const SILL_LONGER := 0.03
 const JAMB_OUT := 0.006
 const BEAD := 0.0065
 
@@ -64,7 +67,8 @@ static func marks(b: Structure, dials: Dictionary) -> Dictionary:
 						"grow": out * HEAD_OUT + Vector3.UP * HEAD_UP, "longer": HEAD_LONGER}
 			"stool":
 				draw = {"shape": "profile", "profile": "sill", "along": run, "across": out_axis, "up": "y",
-						"grow": out * SILL_OUT + Vector3.DOWN * SILL_DOWN}
+						"grow": out * SILL_OUT + Vector3.DOWN * (SILL_DOWN + APRON_H), "longer": SILL_LONGER,
+						"args": [0.012, APRON_H, APRON_T]}
 			_:
 				if not mids.has(t[1]):
 					continue

@@ -13,19 +13,26 @@ Saloon B (`config/buildings/saloon_b.json`) is the one building that asks.
 - **`FrontEdges.marks(building, dials)`** (`materials.edges`): which members are drawn to a profile past
   their boxes, read by `SpecBuilding._library_finishes` and drawn by `PropKit.lib_profile_mesh` (`grow`: out
   of the box one way; `longer`; `stops`: a chamfer that runs between a foot and a head stop). Window and door
-  heads get `Profiles.head_cap`, sills `Profiles.sill`, jambs a bead, `posts.prefix` posts a stopped chamfer.
+  heads get `Profiles.head_cap`, sills `Profiles.sill` (with an apron under it: the casing's legs end behind
+  that), jambs a bead, `posts.prefix` posts a stopped chamfer (saloon B asks for none: its posts stay instanced
+  boards). A casing's material has the meta `no_shadow` (`SpecBuilding._lib_material(..., casts)`), and
+  `Structure`'s batch of it casts none: a merged batch is one more caster in every lamp's pass.
   It returns the marks; nothing is kept on a member (a Dictionary meta stops a member resting as a row).
   The boxes, their collision, support and breaking are untouched.
 - **`StreetGlass.dress`** (`materials.glass.look: "street"`): each pane's mesh on `Layers.VIS_GLASS` with
   `street_glass.gdshader` (thin dusty glass, rippled, more mirror at a glancing angle); the rooms' probes leave
   that layer out; `mirrors` (a box and an eye point in the building's space) each make a **`StreetMirror`**
-  (`src/render/street_mirror.gd`): a reflection probe only panes take, taken once from the road and again on
-  the hour while the camera is within 70 m. **`InteriorFillPart`** (`src/render/interior_fill_part.gd`): a
+  (`src/render/street_mirror.gd`): a reflection probe only panes take, taken from the road once the world is
+  there and again on the hour while the camera is within 70 m (`take`: a face a frame). It leaves
+  `Layers.VIS_AIR` out: the screen's own full-frame passes (`LightFinish`, the mosaics, `Outline`) are on that
+  layer because, drawn into a probe's faces, they black it out. A pane gives back `face` of the street square
+  on and `glance` along it (more than glass's own 8%: the rooms are lit to be seen into). **`InteriorFillPart`** (`src/render/interior_fill_part.gd`): a
   spec's corner cut is left out of the room's indoor fill (`RealLook.inside_building` reads both).
 - **`StreetFront.dress`** (`front.street`): `sign` (a member `street/sign` hung under a named beam, in the
   top band so it rests on what it touches: the beam gone, it has no load path; the board is drawn by its
   child `HangingSign`, letters from `SignArt.letters`); `awnings` (a **`StreetAwning`** a named beam: canvas
-  sheet and valance in `awning_canvas.gdshader`, an iron frame, painted words; touching its beam alone, so
+  sheet, valance and iron frame in one mesh (`awning_canvas.gdshader`; the iron by its colour's alpha), painted
+  words; the ones still up cast as one shadow-only mesh, `StreetFront.shade`, a fallen one its own; touching its beam alone, so
   `Fittings` drops it when that beam breaks, at its own weight (`fitting_mass`)); `glass` (gilt words on the
   panes inside a box: children of the pane, gone with it); `slate` (a member on the wall's boards, drawn by
   its child `FareSlate`). All of it is freed and made again on a rebuild (meta `street_front`).

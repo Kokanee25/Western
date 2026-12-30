@@ -188,8 +188,9 @@ float wl_paint_used(float drive, float years, float k, float hp, bool floor_face
 	float d = 0.0;
 	// A standing board's foot at the walk: its lower end's half metre, where splash and wet boots reach.
 	if (abs(axis.y) > 0.7 && face < 0.5) {
-		float lower = axis.y > 0.0 ? vm.x : blen - vm.x;
-		d = max(d, 0.8 * pow(1.0 - smoothstep(0.02, 0.5 + 0.2 * (n2 - 0.5), lower), 2.0));
+		// (its own foot, or the walk's boards where it stands behind them: `hp` is over the walk there)
+		float lower = min(axis.y > 0.0 ? vm.x : blen - vm.x, max(hp, 0.0));
+		d = max(d, 0.9 * pow(1.0 - smoothstep(0.02, 0.5 + 0.2 * (n2 - 0.5), lower), 2.0));
 		// The hand's height on a post or a jamb (anything standing and narrow), worn on its arrises most.
 		float band = smoothstep(wear_band.x - 0.25, wear_band.x, hp) * (1.0 - smoothstep(wear_band.y, wear_band.y + 0.35, hp));
 		d = max(d, 0.55 * band * (1.0 - smoothstep(0.12, 0.3, width)) * (0.5 + 0.5 * n2));
@@ -198,7 +199,10 @@ float wl_paint_used(float drive, float years, float k, float hp, bool floor_face
 	if (wnormal.y > 0.7 && width < 0.3) {
 		d = max(d, 0.95);
 	}
-	return max(drive, drive * own + paint_peel * years * k * d * own);
+	// Up under a porch roof the rain and the sun reach it least, and no hand does: the coat holds best there,
+	// and goes again where the front stands clear over the roof.
+	float high = 1.0 - 0.6 * k * smoothstep(1.3, 2.4, hp) * (1.0 - smoothstep(3.6, 4.6, hp));
+	return max(drive * high, drive * own * high + paint_peel * years * k * d * own);
 }
 
 // Paint's street dust (moved from scan_wood, #1631 M1; layer 7's outside branch): splashed up from the street,
