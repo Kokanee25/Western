@@ -238,16 +238,18 @@ func _make_place() -> void:
 	# His: the hole (a dark patch: the ground isn't dug), the earth from it at its head, the box on
 	# two boards across it.
 	open_grave = _block("OpenGrave", Vector3(2.3, 0.02, 0.95), spot([0.0, 0.0]), Color(0.05, 0.04, 0.035), false)
+	open_grave.add_child(GraveDressing.rim(Vector2(2.3, 0.95)))  # (art's, #2163: the hole's lip of thrown earth)
 	earth = _block("GraveEarth", Vector3(1.5, 0.28, 2.3), spot([-2.3, -0.1]), dirt)
-	var heap := [[Vector3(1.0, 0.5, 1.6), Vector3(-0.1, 0.0, 0.2), 14.0], [Vector3(0.6, 0.72, 0.9), Vector3(0.05, 0.0, -0.3), -22.0], [Vector3(0.5, 0.4, 0.7), Vector3(-0.3, 0.0, 0.85), 31.0]]
-	for h: Array in heap:
-		var lump := _block("EarthLump", h[0], earth.global_position + (h[1] as Vector3) - Vector3.UP * 0.14, dirt.darkened(0.12 * float(heap.find(h))), false)
-		lump.rotation.y = deg_to_rad(float(h[2]))
-		lump.reparent(earth)
-	# The gravedigger's spade stood in it.
-	var spade := _block("Spade", Vector3(0.035, 1.25, 0.035), earth.global_position + Vector3(0.45, 0.0, 0.5), old_wood, false)
-	spade.rotation.z = deg_to_rad(-9.0)
-	spade.reparent(earth)
+	# Drawn as a heap of earth with the gravedigger's spade stood in it (art's GraveDressing, #2163: the
+	# stand-in was stacked boxes); the box above is its body only.
+	(earth.get_child(0) as MeshInstance3D).visible = false
+	var heap := GraveDressing.heap(Vector3(1.7, 0.62, 2.7))
+	earth.add_child(heap)
+	heap.position = Vector3(0.0, -0.14, 0.0)
+	var spade := GraveDressing.spade()
+	earth.add_child(spade)
+	spade.position = Vector3(0.42, 0.13, 0.55)
+	spade.rotation = Vector3(deg_to_rad(7.0), deg_to_rad(64.0), deg_to_rad(-9.0))
 	for bx: float in [-0.7, 0.7]:
 		boards.append(_block("GraveBoard", Vector3(0.18, 0.04, 1.5), spot([bx, 0.0], 0.02), old_wood, false))
 	carry = _carry_for()
@@ -553,6 +555,7 @@ func _hour_come() -> bool:
 static func _hat(m: HumanBody, on: bool) -> void:
 	for piece: MeshInstance3D in m._hat_pieces():
 		piece.visible = on
+	m.bare_head(not on)  # his hair and scalp show without it (a MetaHuman's)
 
 
 func man(id: StringName) -> HumanBody:

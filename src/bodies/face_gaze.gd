@@ -4,7 +4,9 @@ extends Node
 ## look_right, look_up, look_down: tools/faces/talking_face.py) carry the first eye_range degrees,
 ## measured from where his head really points this frame, so the eyes stay on the target while the
 ## head catches up; his head (HumanBody.pose_offsets) takes the rest of a big turn. Blinks now and
-## then, and on a big jump. Its numbers are GazeTuning's (config/gaze.tres).
+## then (shut fast, open slower, now and then twice) and on a big jump; on a face near him his eyes go
+## about it (an eye, the other, the mouth). Its numbers are GazeTuning's
+## (config/gaze.tres).
 ##
 ## Add as a child of a HumanBody built from a talking model: `var g := FaceGaze.new(); g.body = man;
 ## g.target = player_camera; man.add_child(g)`. With `auto` off, call step(delta) yourself (the face
@@ -36,6 +38,12 @@ var nod := Vector3.ZERO
 ## His head tipped by what he's doing (a nod at Harlan, a laugh's head back: CivilianBrain), over
 ## his speech's own nods (`nod` is FaceSpeech's while he talks).
 var tip := Vector3.ZERO
+## Degrees his head lifts with his breath now (FaceLife, #2127 step 4), over all of those.
+var breath := 0.0
+## What he's looking at is a face (FaceLife's call): near enough, his eyes dart about it; `face_talking`
+## while that face is saying something (the mouth draws more of the darts).
+var on_face := false
+var face_talking := false
 var rng_seed := 0
 
 var _faces: Array[MeshInstance3D] = []
@@ -49,6 +57,9 @@ var _head := Vector2.ZERO         # degrees: left (+) / up (+), his head's offse
 var _last_goal := Vector2.ZERO
 var _micro := Vector2.ZERO
 var _micro_in := 0.0
+var _dart := Vector2.ZERO         # m on the face he's looking at: its left (+) / up (+) from between the eyes
+var _dart_in := 0.0
+var _again := false               # another blink follows this one
 var _blink_in := 0.0
 var _blink_t := -1.0
 var _rng := RandomNumberGenerator.new()
@@ -120,6 +131,7 @@ func step(delta: float) -> void:
 		# (A man looked at may be out of the world, not freed: ValleyFolk.give_back.)
 		var at := target.global_position if target != null and target.is_inside_tree() else target_point
 		var eye := head.global_transform * _eye_local
+		var darting := on_face and at.distance_to(eye) <= tuning.dart_near
 		# The target in his body's frame (where he faces), for how far his head should go ...
 		goal_head = _angles(body.global_transform.basis.inverse() * (at - eye))
 		var big := maxf(absf(goal_head.x), absf(goal_head.y))
@@ -130,6 +142,13 @@ func step(delta: float) -> void:
 			goal_head = Vector2.ZERO
 		# ... and in his head's frame as it is now, for his eyes (they cover what it hasn't yet).
 		goal_eye = _angles(head.global_transform.basis.inverse() * (at - eye))
+		if darting:
+			_dart_in -= delta
+			if _dart_in <= 0.0:
+				_dart_in = _rng.randf_range(tuning.dart_every.x, tuning.dart_every.y)
+				_dart = dart_spot(_rng.randf(), _rng.randf(), tuning.dart_mouth_talking if face_talking else tuning.dart_mouth, tuning)
+			# (Small angles: a spot's metres over the distance. Its left is his right.)
+			goal_eye += Vector2(-_dart.x, _dart.y) * rad_to_deg(1.0 / maxf(at.distance_to(eye), 0.3))
 		if blinks and (goal_eye - _last_goal).length() > tuning.blink_on_shift and _blink_t < 0.0 \
 				and _rng.randf() < tuning.blink_shift_chance:
 			_blink_t = 0.0
@@ -143,7 +162,7 @@ func step(delta: float) -> void:
 	# His head over his pose: HumanBody's pose axes (degrees; x tips his head up, y turns it to his
 	# left: checked in the face lab, --mode=gaze --check).
 	if active or not _head.is_zero_approx() or nod != Vector3.ZERO or tip != Vector3.ZERO:
-		body.pose_offsets[&"head"] = Vector3(_head.y, _head.x, 0.0) + nod + tip
+		body.pose_offsets[&"head"] = Vector3(_head.y + breath, _head.x, 0.0) + nod + tip
 	var blink := 0.0
 	if blinks:
 		_blink_in -= delta * blink_rate
@@ -152,10 +171,11 @@ func step(delta: float) -> void:
 		if _blink_t >= 0.0:
 			_blink_t += delta
 			var u := _blink_t / tuning.blink_time
-			blink = clampf(1.0 - absf(2.0 * u - 1.0), 0.0, 1.0)
+			blink = blink_shape(u, tuning.blink_shut, tuning.blink_held)
 			if u >= 1.0:
 				_blink_t = -1.0
-				_blink_in = _rng.randf_range(tuning.blink_every.x, tuning.blink_every.y)
+				_again = not _again and _rng.randf() < tuning.blink_double
+				_blink_in = 0.0 if _again else _rng.randf_range(tuning.blink_every.x, tuning.blink_every.y)
 		blink = maxf(blink, lids)
 	var e := _eye / tuning.eye_range
 	var w := [maxf(e.x, 0.0), maxf(-e.x, 0.0), maxf(e.y, 0.0), maxf(-e.y, 0.0), blink, blink]
@@ -187,6 +207,26 @@ static func send(on: Array, sent: PackedFloat32Array, k: int, w: float) -> void:
 	sent[k] = w
 	for o: Array in on:
 		(o[0] as MeshInstance3D).set_blend_shape_value(o[1], w)
+
+
+## A blink's lids (0 open .. 1 shut) at `u` of its length: shut over the first `shut` of it, held `held`,
+## open over the rest, eased at each end.
+static func blink_shape(u: float, shut: float, held: float) -> float:
+	if u <= 0.0 or u >= 1.0:
+		return 0.0
+	if u < shut:
+		return smoothstep(0.0, 1.0, u / maxf(shut, 0.001))
+	if u < shut + held:
+		return 1.0
+	return 1.0 - smoothstep(0.0, 1.0, (u - shut - held) / maxf(1.0 - shut - held, 0.001))
+
+
+## A spot on a face to look at (m: its left +, up +, from between its eyes), by two chances `a`, `b` (0..1):
+## the mouth for `mouth` of them, else one eye or the other.
+static func dart_spot(a: float, b: float, mouth: float, t: GazeTuning) -> Vector2:
+	if a < mouth:
+		return Vector2((b - 0.5) * t.dart_eye, -t.dart_mouth_drop)
+	return Vector2(t.dart_eye if b < 0.5 else -t.dart_eye, 0.0)
 
 
 ## Between his eyes, in the world.

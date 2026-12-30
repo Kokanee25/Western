@@ -1,0 +1,44 @@
+# film: valley
+# #2163 piece 5, hero film 3 of #2132 (the funeral at dawn): a first look in stills, in the valley, on the
+# cemetery hill (the grave at -104, -197; the pad at 10.5 m), the town's own mourners set up by the moment.
+@start --size=1280x720 --game-args=--world=valley
+wait 3
+moment funeral set_up=1 hour=5.1
+wait 8
+camera -118 12.6 -189 -100 11.4 -199 50
+wait 2
+screenshot $OUT/a1_into_the_sun_5.1.png
+camera -95 12.3 -205 -104 11.4 -197 45
+wait 2
+screenshot $OUT/a2_sun_behind_5.1.png
+camera -128 16.5 -204 -70 8 -150 55
+wait 2
+screenshot $OUT/a3_over_the_hill_to_town_5.1.png
+camera -104 11.9 -191 -104 11.5 -197 40
+wait 2
+screenshot $OUT/a4_from_the_south_5.1.png
+camera -70 9.5 -150 -104 12 -197 35
+wait 2
+screenshot $OUT/a5_up_the_lane_5.1.png
+time 5.5
+wait 8
+camera -118 12.6 -189 -100 11.4 -199 50
+wait 2
+screenshot $OUT/b1_into_the_sun_5.5.png
+camera -95 12.3 -205 -104 11.4 -197 45
+wait 2
+screenshot $OUT/b2_sun_behind_5.5.png
+camera -128 16.5 -204 -70 8 -150 55
+wait 2
+screenshot $OUT/b3_over_the_hill_to_town_5.5.png
+time 4.8
+wait 8
+camera -118 12.6 -189 -100 11.4 -199 50
+wait 2
+screenshot $OUT/c1_into_the_sun_4.8.png
+camera -128 16.5 -204 -70 8 -150 55
+wait 2
+screenshot $OUT/c3_over_the_hill_to_town_4.8.png
+@stop
+@post 2163
+@post 2163

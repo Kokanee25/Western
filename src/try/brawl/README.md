@@ -59,6 +59,39 @@ when the switch is on (the town's fist fight on the brawl's blow and its man's s
 `take_blow`), the law (the deeds are the game's own), Kett and No Justice (#2098), Joe (never the brawl's),
 a scene's men (`SceneHold`), the save.
 
+## The long run's changes (#2206, 2026-12-23: the port's own numbers, none of the lab's)
+
+Played and measured through the bridge (`lr_fight MAN STYLE`, experiments/long_run; the figures and what's
+left for hands on a controller are in `docs/playtests/long-run/brawl.md`):
+
+- **A fight ends.** A man who has stopped fighting and is let be steps off (`foe.let_be_s`), a wall at his back
+  or not (`back_s`). A man still fighting who lands `point_blows` on you unanswered, or swings at your guard
+  for `point_s`, has made his point (the line `point`) and leaves it. Before, a fight you stopped fighting
+  went on for as long as you stood there: forty blows a minute from two men.
+- **Your reach** (`punch.reach_m`) is 0.95 from your eyes, not 0.75: a man stands at his own reach (1.05
+  between your middles), and the counter after a block whiffed four times in six.
+- **A wound haymaker can be read.** A man still fighting, not mid-swing, gets his arms up for it by his nerve
+  (`reads_hay` + `reads_nerve` x nerve, once a wind; half that staggered). Before, a jab and a full haymaker
+  put every man in the room on the floor in 1.7 s.
+- **What to press** is on the screen once a fight (`TryBrawl.HINT`).
+
+## You, put on the floor (#2231, 2026-12-24: Sean's call; the port's own rule, none of the lab's)
+
+- **His blows on your head add up** (`floor` in `brawl.json`: `hit_by` -> `_head_takes`), ebbing; one on your guard is
+  none; no single blow knocks you cold (`blow_most_j`). Told as it nears (`HEAD_GOING`), down at `down_j`: four in a
+  row at the least, so one man making his point (`foe.point_blows`, three) leaves you standing. He and his friend
+  don't, nor does a fight you keep up with your guard down.
+- **Down** (`_put_down`): the fight's over for every man in it; he takes a share of your purse by his duty
+  (`TownMoney.from_harlan`: it's in his pocket); the town's news has it (`TownNews.happen`, `laid_out` or
+  `laid_out_robbed`, you as `whom`), held by those who saw; the man himself
+  holds a version of his own that names nobody, so gossip never tells him of his own deed.
+- **You come round** half an hour on (`PlayerWounds.floor_wake`), out on the walk if it was in the saloon's room with
+  the barkeep there to have you put out, else where you fell. A wound no doctor's seen still takes you to him.
+- **The next evening** the room says so: `SaloonRoom._hail_beaten` (`room.beaten`, `beaten_s` in valley_folk.json; the
+  man who did it first, once a town day), and in passing `harlan.beaten` (`TownBarks`: `laid_out`, `laid_you_out`).
+- **It calls** for this: `PlayerWounds.floor_wake`, `PlayerPurse.pay`, `TownMoney.from_harlan`, `TownNews.happen`,
+  `ValleyFolk.room`/`places`. Lines PROPOSED (`news.happen.laid_out*`, docs/scripts/town.json).
+
 ## How ChatGPT updates it
 
 1. ChatGPT works on a `chatgpt/brawl-<n>` branch and edits only this folder (docs/briefs/chatgpt-assets.md's

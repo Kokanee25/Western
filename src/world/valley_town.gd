@@ -86,6 +86,7 @@ func _ready() -> void:
 	var u := Time.get_ticks_usec()
 	_find_walks()
 	_build_walks()
+	ValleyGroundArt.main().set_walks(walks)  # (the ground worn at their feet)
 	build_ms["walks"] = (Time.get_ticks_usec() - u) / 1000.0
 	u = Time.get_ticks_usec()
 	_find_passages()

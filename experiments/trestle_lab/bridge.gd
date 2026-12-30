@@ -235,7 +235,7 @@ func _cmd_trestle_matrix(a: Array) -> Dictionary:
 			var worst := 0.0
 			if tr.last_analysis:
 				for d: Dictionary in tr.stringers:
-					worst = maxf(worst, float(tr.last_analysis.utilisation.get((d.member as StructureMember).member_id, 0.0)))
+					worst = maxf(worst, tr.last_analysis.utilisation_of((d.member as StructureMember).member_id))
 			st["engine_at"] = off
 			st["stringers_worst"] = snappedf(worst, 0.01)
 			under.append(st)

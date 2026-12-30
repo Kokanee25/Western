@@ -14,6 +14,10 @@ const MH_EXTRA_MAPS: Array[String] = ["cavity", "wrinkle_a", "wrinkle_mask_a", "
 ## by the Studio (its studio/routes/metahuman_eyes.py), the lids' shadow and the tear line. HumanBody draws
 ## them with their own shaders only; a man without the file has neither.
 const MH_EYE_OVERLAYS: Array[String] = ["eyeshade", "tearline"]
+## A dressed MetaHuman's scalp (#2127 step 5, #2133): the skin the Studio took away under his hat, laid in
+## as <model>_scalp.glb (its studio/routes/metahuman_scalp.py). It's drawn as his head is and only when he
+## goes without the hat: under one it would come through the crown at his lighter levels.
+const SCALP := "scalp"
 const PATH := "res://assets/people/%s.glb"
 ## Each generated garment's baked pixel texture.
 const TEXTURE_PATH := "res://assets/people/%s_%s.png"
@@ -99,6 +103,7 @@ static func build(anatomy: Anatomy, outfit: Dictionary, model: StringName) -> Di
 	if generated.has("cravat"):
 		shapes.erase("bandana")
 	var textures := {}
+	var under_hat: Array[String] = []
 	for k: String in generated:
 		if k == "fingers" or k.begins_with("_"):
 			continue
@@ -111,8 +116,9 @@ static func build(anatomy: Anatomy, outfit: Dictionary, model: StringName) -> Di
 		# His own hat's brim and band go with his hat: a man not wearing one wears neither.
 		if k in ["hat_brim", "hat_band"] and not shapes.has("hat") and not whole:
 			continue
-		if hatted and k in info.get("under_hat", []):
-			continue
+		if hatted and (k == SCALP or k in info.get("under_hat", [])):
+			# Under his hat: made with him, not drawn till it's off (HumanBody.bare_head).
+			under_hat.append(k)
 		if own_hat and k == "hat" and not hatted:
 			continue
 		# What a cast man goes without (config/private_cast.json `off`: his beard, his mustache).
@@ -135,7 +141,7 @@ static func build(anatomy: Anatomy, outfit: Dictionary, model: StringName) -> Di
 	if ResourceLoader.exists(ao):
 		textures["head_ao"] = load(ao)
 	var out := {"bones": data.bones, "rests": data.rests, "shapes": shapes, "model": model, "textures": textures,
-			"whole": whole}
+			"whole": whole, "under_hat": under_hat}
 	# A MetaHuman (#2108): his maps for the Studio's skin, eyes and grooms (HumanBody._mh_material),
 	# his skin's pores and his grooms' flow maps laid in beside his GLB by the Studio.
 	if is_metahuman(model):
@@ -401,10 +407,11 @@ static func _load(anatomy: Anatomy, model: StringName) -> Dictionary:
 	var meshes := []
 	var own := {"clavicle": false, "twist": false, "fingers": false}
 	var found := root.find_children("*", "MeshInstance3D", true, false)
-	var overlays: Node = null
-	if ResourceLoader.exists(PATH % (glb_of(model) + "_eyes")):
-		overlays = (load(PATH % (glb_of(model) + "_eyes")) as PackedScene).instantiate()
-		found.append_array(overlays.find_children("*", "MeshInstance3D", true, false))
+	var overlays: Array[Node] = []
+	for beside: String in ["_eyes", "_" + SCALP]:
+		if ResourceLoader.exists(PATH % (glb_of(model) + beside)):
+			overlays.append((load(PATH % (glb_of(model) + beside)) as PackedScene).instantiate())
+			found.append_array(overlays.back().find_children("*", "MeshInstance3D", true, false))
 	for mi: MeshInstance3D in found:
 		var shape := String(mi.name).to_lower().trim_prefix("body_").trim_prefix("cloth_")
 		if mi.mesh == null:
@@ -460,8 +467,10 @@ static func _load(anatomy: Anatomy, model: StringName) -> Dictionary:
 		var tris: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 		if (lod.get("cards", {}) as Dictionary).has(shape):
 			tris = thin_cards(tris, verts.size(), int(lod.cards[shape]))
-		if (lod.get("keep", {}) as Dictionary).has(shape):
-			tris = simplified(verts, normals, uvs, tris, float(lod.keep[shape]))
+		# (His scalp as his head: the simplifier leaves an open edge as it is, so the two still meet.)
+		var keep_as := "head" if shape == SCALP else shape
+		if (lod.get("keep", {}) as Dictionary).has(keep_as):
+			tris = simplified(verts, normals, uvs, tris, float(lod.keep[keep_as]))
 		var has := DeformRig.has_own(bones, weights, anatomy)
 		own.clavicle = own.clavicle or has.clavicle
 		own.twist = own.twist or has.twist
@@ -514,8 +523,8 @@ static func _load(anatomy: Anatomy, model: StringName) -> Dictionary:
 		if shape == "head":
 			_hat_fits[model] = hat_fit(verts)
 	root.free()
-	if overlays:
-		overlays.free()
+	for o in overlays:
+		o.free()
 	out["_skeleton"] = own
 	_cache[key] = out
 	return out
@@ -812,11 +821,11 @@ static func cast_dress(man: Node3D, person: StringName) -> void:
 			tints.erase("hat")
 		for key: String in meshes:
 			var shape := key.get_slice("/", 0)
-			var k := "skin" if shape == "head" else shape
+			var k := "skin" if shape in ["head", SCALP] else shape
 			var mat = (meshes[key] as MeshInstance3D).material_override
 			if tints.has(k) and mat is ShaderMaterial:
 				var t: Color = tints[k]
-				if shape == "head":
+				if shape in ["head", SCALP]:
 					t = Color(t.r, t.g, t.b, 1.0)
 				(mat as ShaderMaterial).set_shader_parameter(&"tint", t), CONNECT_ONE_SHOT)
 

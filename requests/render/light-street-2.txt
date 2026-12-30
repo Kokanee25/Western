@@ -1,0 +1,4 @@
+# #2163: Main Street from the crossroads (the valley), both ways, with the twilight as it is now set and, beside each, as it stood before: before dawn, dawn, sunset, dusk, deep dusk, the twilight's end; more frames before each is taken (the first job's skies had stripes).
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/lighting_bakeoff/plans/street.json --hours=4.4,5.1,19.3 --variants=tools/lighting_bakeoff/variants/street_before.json --out=$OUT/street_a --size=1280x720 --warm=150
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/lighting_bakeoff/plans/street.json --hours=19.6,19.9,20.2 --variants=tools/lighting_bakeoff/variants/street_before.json --out=$OUT/street_b --size=1280x720 --warm=150
+@post 2163

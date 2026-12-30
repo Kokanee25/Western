@@ -24,6 +24,21 @@
   lets it run; 7 jumps through `hour_stops` (noon, 15:30, 17:36, 21:30). The high sun's dials
   ("High sun" in the config: `exposure_day`, `ambient_sky_day`, `sky_high_*`, `fog_high_sun`) scale
   by `get_high_sun()`; at their defaults the light is as it was.
+  The night's faint sky light (#2132, the bible's rule 8): `ambient_sky_night` (the sky's share of the ambient at
+  night) and `ambient_night_cool` (the rest toward `ambient_night_colour`, a soft blue-grey); 1 and 0 as before.
+- **The calendar** (#1832; `Calendar`, `config/calendar.json`, `docs/story/CALENDAR.md` plan B): day 1 is
+  Saturday 24 June 1882; `date_of`, `weekday` (0 Sunday), `date_text` ("Saturday, the 24th of June": the
+  notebook's head, the watch, waking, loading), `fixed_day` (`days`: the Fourth day 11, Payday Night day
+  20), `is_payday`. A time is hours from day 1's midnight (`Calendar.at(day, hour)`). `sky` is the real
+  1882 sun and moon for 37.3 N 107.9 W in local mean time (W6), made by `tools/calendar_sky.py`
+  (`pip install ephem`; the game never runs it): risings, settings, quarters. **DayCycle** keeps its fixed
+  arc's shape and moves its hours (`sun_hour`: the real sunrise and sunset on the arc's own, noon in step);
+  the moon on its own arc by its real rising and setting (`moon_direction`), its phase (`moon_phase`) and
+  light (`moon_share`) the real ones; RealSky draws them; `SightLight.moon_share` makes the night's sky
+  the stars' plus that much full moon (`SightTuning.star_lux`, `full_moon_lux`). `calendar_sky` false
+  (DayCycleConfig; tools/screenshots.gd sets it): the fixed arc and the always-full moon the goldens were
+  made under. Lit windows follow the real sunset (`valley_folk.json` `book.dark_by_sun`). Saves keep
+  the day number (and write its `date`); a save from before #1832 keeps its day, dated by B.
 - `Ground` (`src/world/ground.gd`, `config/ground.tres`; brief `docs/briefs/dig-ground.md`): the street's
   ground (the scene's `Ground` node). Undug it's flat at y 0: deep box slabs (out to `reach_half`) and
   one mesh (to `drawn_half`, the old plane's 600 m), the ground less its dug tiles cut into rectangles

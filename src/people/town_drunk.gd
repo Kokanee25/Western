@@ -426,6 +426,7 @@ func _lead_step(m: HumanBody, p: Player, delta: float) -> void:
 
 func _let_go(by: Player = null) -> void:
 	led = false
+	TownLaw.walk_over(folk.folk_man(ID))
 	folk.state[ID] = &"in"
 	folk._due[ID] = true  # back to his day, walking
 	answer(&"let_go", by)
@@ -433,6 +434,7 @@ func _let_go(by: Player = null) -> void:
 
 func _in_jail(m: HumanBody, p: Player) -> void:
 	led = false
+	TownLaw.walk_over(m)
 	answer(&"jail", p)
 	did(&"jailed_him")
 	if folk.regard != null:
@@ -442,6 +444,8 @@ func _in_jail(m: HumanBody, p: Player) -> void:
 	# In at the jail's door to sleep it off till morning (`jail_until_h` the next day's hour; TownLaw's drunk tank).
 	jailed_until = folk.law.sober_until(_n("jail_until_h", 9.0))
 	folk.law.sleep_off(ID)
+	if folk.badge != null:
+		folk.badge.job.booked(ID, "drunk")  # (#2259)
 
 
 ## Hand him the glass in your hand (PlayerDrink, E with a glass by him): true if he took it.

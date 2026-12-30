@@ -1691,7 +1691,13 @@
   }
  ],
  "light": {
-  "bounce": {"rooms": false, "fill": true, "_doc": "B2 (docs/briefs/bounce-light.md, #1611): RoomLight's fill from the room's own light: each probe's ambient from its lamps' light on its surfaces (and its windows' by day), its albedo and enclosure, the fills above its floors (RoomLightTuning `fill_*`); `rooms` false: its lamps bounce as before"},
+  "fills": [
+   {"id": "front_office", "rooms": ["front_office"], "window_gain": 3.0, "gain": 5.85},
+   {"id": "surgery", "rooms": ["surgery"], "window_gain": 3.85, "gain": 5.9},
+   {"id": "sick_room", "rooms": ["sick_room"], "window_gain": 10.0, "gain": 6.3}
+  ],
+  "_doc_fills": "#2163 (RoomLight's room fill): his three well-lit rooms have a fill each from their own windows and lamps (RoomLight._room_zones), so the house's fill can stay at the level his dim rooms need (bounce.fill.window_gain 9: the dispensary, the hall and the sitting room, which the blind critic chose in all five of their views) without paling these (it chose the old light in all five of theirs: 'paler and flatter'). Each room's window_gain is set so its windows' fill is what the house's was before the dim rooms were lifted (0.144 at noon; the sick room's one window gives little, most of its soft light is the house's through its door, hence 10), and its gain so its lamps' fill by night is what it was (0.222): the nights are Sean's to call (#2250).",
+  "bounce": {"rooms": false, "fill": {"window_gain": 9.0}, "_doc_fill": "#2163 (the doctor's pass): the fill's share of the windows' light 9 (RoomLight's 3.33). By day the rooms of one small window and the hall stood near black behind bright panes (the dispensary 5 to 7% of the frame, the hall 5.5) while the front office of five openings was 26 to 30: the house's daylight reaches them through its open doors, and at 9 the dispensary is 10 to 14, the hall 9 to 19, and the window is still each room's key. The lamps' share stays RoomLight's 4: at 2.2 the hall from the back door at ten was nine tenths near black.", "_doc": "B2 (docs/briefs/bounce-light.md, #1611): RoomLight's fill from the room's own light: each probe's ambient from its lamps' light on its surfaces (and its windows' by day), its albedo and enclosure, the fills above its floors (RoomLightTuning `fill_*`); `rooms` false: its lamps bounce as before"},
   "_doc": "NEW (#824): the room's light. `fill` the indoor fill's colour (RoomLight's `room_fill`): near neutral and low, so the windows (RoomLight's soft sky through every outer door and window, `light_openings`) and the lamps give the rooms their shape, not one tint; the fill's box reaches the outer walls' inside boards (spec_building.gd _add_interior_ambient). `window_day` scales RoomLight's daylight through the windows for this building (round 1 at 1: the dispensary under its high window read dull and flat; 7 since #829, with the fill low). `day_fill` (#829) the fill's level by day (DayCycle's 0.45 else: one even level, the rooms flat): low, so the windows (aimed across each room at its floor, falling off) and the sun's patches (a light off each) give the rooms their shape by day.",
   "fill": [
    0.62,
@@ -1711,9 +1717,9 @@
     "level": "ground",
     "at": 5.17,
     "height": 1.35,
-    "energy": 1.6,
-    "reach": 7.0,
     "shadows": true,
+    "energy": 1.28,
+    "reach": 4.5,
     "lit": [
      17,
      23
@@ -1726,9 +1732,9 @@
     "level": "ground",
     "at": 3.15,
     "height": 1.5,
-    "energy": 1.3,
-    "reach": 6.0,
     "shadows": true,
+    "energy": 1.04,
+    "reach": 4.5,
     "lit": [
      17,
      22
@@ -1742,6 +1748,9 @@
     "level": "ground",
     "at": 3.0,
     "height": 1.55,
+    "energy": 0.96,
+    "reach": 4.5,
+    "flame": [0.0, 0.24, 0.2],
     "lit": [
      17,
      22
@@ -1756,12 +1765,14 @@
     "at": 3.2,
     "height": 1.65,
     "side": "+",
-    "energy": 1.0,
+    "energy": 0.8,
+    "reach": 4.5,
+    "flame": [0.0, 0.24, 0.2],
     "lit": [
      17,
      5
     ],
-    "_doc": "between the surgery's and sick room's doors, on the hall's side"
+    "_doc": "between the surgery's and sick room's doors, on the hall's side: the first of the hall's two night lamps"
    },
    {
     "room": "dispensary",
@@ -1770,6 +1781,9 @@
     "level": "ground",
     "at": 4.5,
     "height": 1.55,
+    "energy": 0.96,
+    "reach": 4.5,
+    "flame": [0.0, 0.24, 0.2],
     "lit": [
      17,
      22
@@ -1783,7 +1797,9 @@
     "level": "ground",
     "at": 10.8,
     "height": 1.4,
-    "energy": 0.9,
+    "energy": 0.72,
+    "reach": 4.5,
+    "flame": [0.0, 0.24, 0.2],
     "lit": [
      17,
      5
@@ -1796,6 +1812,9 @@
     "level": "ground",
     "at": 10.6,
     "height": 1.5,
+    "energy": 0.96,
+    "reach": 4.5,
+    "flame": [0.0, 0.24, 0.2],
     "lit": [
      17,
      23
@@ -1808,7 +1827,9 @@
     "level": "ground",
     "at": 12.0,
     "height": 1.5,
-    "energy": 0.9,
+    "energy": 0.72,
+    "reach": 4.5,
+    "flame": [0.0, 0.24, 0.2],
     "lit": [
      20,
      23
@@ -1821,10 +1842,30 @@
     "level": "ground",
     "at": 12.0,
     "height": 1.5,
+    "energy": 0.96,
+    "reach": 4.5,
+    "flame": [0.0, 0.24, 0.2],
     "lit": [
      17,
      21
     ]
+   },
+   {
+    "room": "hall",
+    "kit": "reflector_lamp",
+    "wall": "hall_w",
+    "level": "ground",
+    "at": 7.0,
+    "height": 1.65,
+    "side": "-",
+    "energy": 0.8,
+    "reach": 4.5,
+    "flame": [0.0, 0.24, 0.2],
+    "lit": [
+     17,
+     5
+    ],
+    "_doc": "#2163 (the doctor's pass): the hall's second night lamp, between the sitting room's and the kitchen's doors on the hall's side, 3.6 m from the back door. The hall is 10.7 m long and one lamp 3.2 m from its front end left the back door's end black at ten (nine tenths of the view from the back door, the bedroom's and kitchen's doors not to be found): that end had been lit through the partitions by the rooms' lamps, which now reach 4.5 m"
    }
   ]
  },

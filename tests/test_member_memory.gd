@@ -20,6 +20,34 @@ func test_the_hotel_costs_under_the_budget_a_member() -> void:
 			r.kb_per_member, fb.kb_per_member_held, fb.kb_per_member])
 
 
+## At rest (#2200): its plain members rows, a cell's shape each, the batches still drawing it.
+func test_the_hotel_at_rest_costs_less() -> void:
+	var fb: FrameBudget = load("res://config/frame_budget.tres")
+	var m0 := OS.get_static_memory_usage()
+	var b := SpecBuilding.new()
+	b.spec_path = "res://config/buildings/hotel.json"
+	b.structure_id = &"hotel_rest"
+	add_child(b)
+	await physics_frames(30)
+	if b._shadow_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(b._shadow_task)
+		b._shadow_task = -1
+	await physics_frames(30)
+	var n := b.member_count()
+	var whole := (OS.get_static_memory_usage() - m0) / 1024.0 / n
+	b.sleep = StructureSleep.new(b)
+	b.sleep.sleep_now(StructureSleep.pins_of(b))
+	await physics_frames(10)
+	var rows := b.sleep.asleep_n()
+	var resting := (OS.get_static_memory_usage() - m0) / 1024.0 / n
+	print("  the hotel: %.1f KB a member whole, %.1f at rest (%d of its %d members rows)" % [whole, resting, rows, n])
+	check(rows > n * 9 / 10, "nearly all of the hotel rests (%d of %d)" % [rows, n])
+	check(resting <= fb.kb_per_resting_member_held, "%.1f KB a member at rest, held to %.1f" % [resting, fb.kb_per_resting_member_held])
+	b.free()
+	await physics_frames(3)
+	StructureSleep.made_us = 0
+
+
 func test_the_shadow_is_the_batches_vertices() -> void:
 	var b := SpecBuilding.new()
 	b.spec_path = "res://config/buildings/doctor.json"
@@ -27,28 +55,101 @@ func test_the_shadow_is_the_batches_vertices() -> void:
 	add_child(b)
 	await physics_frames(2)
 	var sources := 0
-	var want_v := PackedVector3Array()
-	var got: Array = []
-	for key: Array in b._batch_arrays:
-		var part: Variant = b._batch_arrays[key]
-		got.append(part)
-		if part is Dictionary:
+	# The built shadow itself (#2209: the batches' arrays aren't kept beside it, only where each batch's
+	# stretch is): its vertices against each batch's own.
+	check(b._batch_arrays.is_empty(), "no batch keeps its arrays once the shadow's built (%d do)" % b._batch_arrays.size())
+	var shadow: Array = (b._shadow.mesh as ArrayMesh).surface_get_arrays(0)
+	var got_v: PackedVector3Array = shadow[Mesh.ARRAY_VERTEX]
+	var covered := 0
+	var worst := 0.0
+	var short := 0
+	for key: Array in b._shadow_ranges:
+		var span: Vector2i = b._shadow_ranges[key]
+		var want_v: PackedVector3Array
+		if b._batch_axes.has(key):
 			sources += 1
 			# As it was before #1259: the batch's own vertices, put in the structure's space.
 			var inputs: Variant = b._member_inputs(b._batch_members[key], b._batch_axes[key])
 			var old: Array = Structure._in_structure(Structure._merge_members(inputs, false), b._batch_axes[key])
-			want_v.append_array(old[Mesh.ARRAY_VERTEX])
+			want_v = old[Mesh.ARRAY_VERTEX]
 		else:
-			want_v.append_array((part as Array)[Mesh.ARRAY_VERTEX])
+			want_v = ((b._batches[key] as MeshInstance3D).mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		if span.y != want_v.size():
+			short += 1
+			continue
+		covered += span.y
+		for i in span.y:
+			worst = maxf(worst, got_v[span.x + i].distance_to(want_v[i]))
 	check(sources > 0, "the board batches' shadow comes from their members (%d)" % sources)
 	# (Boards shared by shape are drawn as instances since #1262: their shadow is their boxes', test_board_instances.)
-	var merged: Array = Structure._merge_batches(got)
-	var got_v: PackedVector3Array = merged[Mesh.ARRAY_VERTEX]
-	check_eq(got_v.size(), want_v.size(), "as many shadow vertices as the batches have")
-	var worst := 0.0
-	for i in mini(got_v.size(), want_v.size()):
-		worst = maxf(worst, got_v[i].distance_to(want_v[i]))
+	check_eq(short, 0, "every batch's stretch of the shadow is as long as the batch")
+	check_eq(covered, got_v.size(), "as many shadow vertices as the batches have")
 	check(worst < 0.0005, "every shadow vertex where its batch's is (worst %.6f m)" % worst)
-	check_eq((merged[Mesh.ARRAY_NORMAL] as PackedVector3Array).size(), got_v.size(), "a normal at every vertex")
+	check_eq((shadow[Mesh.ARRAY_NORMAL] as PackedVector3Array).size(), got_v.size(), "a normal at every vertex")
+	# A batch drawn again: its stretch of the built shadow goes, and it casts from the merge of the
+	# batches drawn again alone, which are the only ones to keep their arrays.
+	var again: Array = []
+	for key: Array in b._shadow_ranges:
+		if not b._batch_axes.has(key) and not (b._batch_members[key] as Array).is_empty():
+			again = key
+			break
+	check(not again.is_empty(), "a merged batch to draw again")
+	if not again.is_empty():
+		var n: int = (b._shadow_ranges[again] as Vector2i).y
+		var ranges_before := b._shadow_ranges.size()
+		b._build_batch(again)
+		check_eq(b._batch_arrays.size(), 1, "the batch drawn again keeps its arrays, alone")
+		b._shadow_wanted = true
+		b._shadow_start()
+		await wait_until(func() -> bool: return b._shadow_task < 0, 600)
+		check_eq(b._shadow_ranges.size(), ranges_before - 1, "its stretch of the built shadow is given up")
+		check(b._shadow_new != null and (b._shadow_new.mesh as ArrayMesh).surface_get_array_len(0) == n,
+				"and it casts from the merge of the batches drawn again (%d vertices)" % n)
 	b.queue_free()
 	await physics_frames(2)
+
+
+## Two shots into one merged batch, the second while the first's merge is out on a worker (#2209;
+## ChatGPT's review of #2221): the first board is shown the moment the batch is drawn without it,
+## the second stays in the batch that still draws it, and neither is ever drawn by nothing.
+func test_a_second_shot_while_the_first_merge_is_out_leaves_no_board_undrawn() -> void:
+	var was := World.deterministic
+	World.deterministic = false  # (the merge on a worker, as in play)
+	var b := SpecBuilding.new()
+	b.spec_path = "res://config/buildings/doctor.json"
+	b.structure_id = &"doctor_two_shots"
+	add_child(b)
+	await physics_frames(2)
+	await wait_until(func() -> bool: return b._batch_task < 0 and b._batch_dirty.is_empty(), 600)
+	# A batch merged on a worker (not boards drawn as instances), with members to spare.
+	var key: Array = []
+	for k: Array in b._batch_members:
+		var list: Array = b._batch_members[k]
+		if not b._batch_inst.has(k) and list.size() >= 4 and b._member_inputs(list, b._batch_axes.get(k)) != null:
+			key = k
+			break
+	check(not key.is_empty(), "a batch merged on a worker")
+	if key.is_empty():
+		World.deterministic = was
+		b.free()
+		return
+	var first: StructureMember = b._batch_members[key][0]
+	var second: StructureMember = b._batch_members[key][1]
+	var shown := func(m: StructureMember) -> bool:
+		return m.get_child_count() > 0 and (m.get_child(0) as MeshInstance3D).visible
+	b.unbatch(first, true)
+	b._rebuild_dirty_batches()
+	check(b._batch_task >= 0, "the first board's merge is out")
+	check(not shown.call(first), "the first board still drawn by its batch")
+	b.unbatch(second, true)  # (the batch changes again before that merge is in)
+	await wait_until(func() -> bool: return b._batch_task < 0, 600)
+	# The first merge is in: the batch draws the second board, not the first.
+	var drawn: int = ((b._batches[key] as MeshInstance3D).mesh as ArrayMesh).surface_get_array_len(0)
+	check(shown.call(first), "the first board is shown the moment its batch is drawn without it")
+	check(b._show_after.has(second) and not shown.call(second), "the second, still in the mesh, waits its turn")
+	await wait_until(func() -> bool: return b._batch_task < 0 and b._batch_dirty.is_empty() and not b._show_after.has(second), 600)
+	check(shown.call(second), "and is shown when the batch is drawn without it")
+	var now: int = ((b._batches[key] as MeshInstance3D).mesh as ArrayMesh).surface_get_array_len(0)
+	check(now < drawn, "the batch drawn without either (%d vertices, %d with the second)" % [now, drawn])
+	World.deterministic = was
+	b.free()

@@ -111,9 +111,10 @@ func test_the_panel_stands_whole() -> void:
 	for m in s.get_members():
 		weight += m.weight(s.tuning)
 	check_near(a.ground_load, weight, weight * 1e-4, "its weight reaches the ground")
-	for id: StringName in a.mode:
-		check(a.mode[id] in [&"bearing", &"bond"], "masonry checked only as masonry (%s)" % a.mode[id])
-		if not a.mode[id] in [&"bearing", &"bond"]:
+	var modes: Dictionary = a.mode
+	for id: StringName in modes:
+		check(modes[id] in [&"bearing", &"bond"], "masonry checked only as masonry (%s)" % modes[id])
+		if not modes[id] in [&"bearing", &"bond"]:
 			break
 
 

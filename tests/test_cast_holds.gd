@@ -275,20 +275,22 @@ func test_c_bodies_go_where_the_facts_say() -> void:
 func test_d_e_the_widow_walks_to_the_grave_and_nobody_pops() -> void:
 	await _valley()
 	var f := valley.folk
-	for k: String in ["nolaw.murder", "nolaw.morning", "nolaw.deputy"]:
-		StoryState.set_fact(k, "done" if k == "nolaw.murder" else true, 1, 8.0)
-	StoryState.set_fact("nolaw.sheriff", "dead", 1, 9.0)
+	# (the sheriff dead on day 2, a Sunday: the funeral Monday's, #1832)
+	StoryState.set_fact("nolaw.murder", "done", 1, 22.0)
+	for k: String in ["nolaw.morning", "nolaw.deputy"]:
+		StoryState.set_fact(k, true, 2, 8.0)
+	StoryState.set_fact("nolaw.sheriff", "dead", 2, 9.0)
 	var g: Array = f._funeral_data.grave
 	var grave := Vector3(float(g[0]), f.ground(float(g[0]), float(g[1])), float(g[1]))
 	var fd := f._funeral_data
 	var start := float((fd.hours as Array)[0])
 	var from := start - float(fd.get("gather_h", 0.0))
-	await _at(2, from - 0.1, 10)
+	await _at(3, from - 0.1, 10)
 	check(f.funeral == null, "not yet")
 	# Stood by the grave, looking down the lane they come up.
 	var stand := grave + Vector3(0.0, 0.0, 6.0)
 	_put(stand, grave + Vector3(30.0, 0.0, 60.0))
-	await _at(2, from + 0.01, 10)
+	await _at(3, from + 0.01, 10)
 	var m := f.funeral as Funeral
 	check(m != null and m.state == &"gather", "they set out before the service (%s)" % [m.result() if m else {}])
 	if m == null:
@@ -327,9 +329,9 @@ func test_d_e_the_widow_walks_to_the_grave_and_nobody_pops() -> void:
 	check(m.state == &"gather", "no service before its hour")
 	# You go down into town, your back to the hill; back up at its hour.
 	_put(f.lot_point("hotel", 4.0, -12.0), f.lot_point("hotel", 4.0, -40.0))
-	await _at(2, start - 0.05, 60)
+	await _at(3, start - 0.05, 60)
 	_put(stand, grave)
-	await _at(2, start + 0.01, 10)
+	await _at(3, start + 0.01, 10)
 	var served := await wait_until(func() -> bool: return m.state != &"gather", 60 * 60)
 	check(served, "the service begins (%s, %.2f)" % [m.state, c.time_of_day])
 	wife = m.man(&"wife")

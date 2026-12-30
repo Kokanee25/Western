@@ -378,6 +378,7 @@ def main():
 		"fill": [0.62, 0.6, 0.57],
 		"window_day": 12.0,
 		"day_fill": 0.25,
+		"lamps": {"falloff": 2.0, "reach": 0.75, "energy": 2.6, "_doc": ("saloon B's standard (#1768, #2132's look audit: the critic's 'lit flat end to end'): every lamp falls off as the inverse square, reaching 0.75 of its range, at 2.6 times its energy so the pools under them stay as bright: pools with real dark between, not the walls lit end to end")},
 	}
 
 	m = copy.deepcopy(doc["materials"])

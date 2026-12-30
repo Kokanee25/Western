@@ -1,0 +1,2 @@
+# #2132 the look audit: what lights saloon B's bar room flat by day (the critic's top gap)? The door view at 15.5, each suspect off in turn (a throwaway first variant: a lab run's first renders darker).
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/diag --views=door --size=1280x720 --variants=warm:;base:;dayfill0:day_fill=0;ssil0:look.env.ssil_intensity=0;win0:window_day=0;fog0:look.env.volumetric_fog_density=0;all0:day_fill=0,look.env.ssil_intensity=0,window_day=0

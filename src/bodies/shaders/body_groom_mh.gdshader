@@ -6,5 +6,6 @@ shader_type spatial;
 render_mode cull_disabled, depth_prepass_alpha, diffuse_burley, specular_schlick_ggx;
 #define REAL_LOOK
 #define MH_GROOM
+#define MH_GROOM_LIGHT
 
 #include "res://src/bodies/shaders/body_skin.gdshaderinc"

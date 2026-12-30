@@ -283,6 +283,8 @@ func test_a_tree_built_on_its_thread_agrees_while_building_and_after() -> void:
 	var off := _compare(lines)
 	var other := off.filter(func(d: Array) -> bool: return not d[3])
 	print("  %d members moved; building at the first line: %s; %d disagree, %d along a face" % [moved, building, off.size(), off.size() - other.size()])
+	for d in other.slice(0, 12):
+		print("    " + _describe(lines, d))
 	check_eq(other.size(), 0, "as it builds, Sight and Jolt agree (edge ties aside)")
 	for i in 120:
 		if not Sight.stats(lab).building:
@@ -295,4 +297,6 @@ func test_a_tree_built_on_its_thread_agrees_while_building_and_after() -> void:
 	off = _compare(lines)
 	other = off.filter(func(d: Array) -> bool: return not d[3])
 	print("  after: %d disagree, %d along a face" % [off.size(), off.size() - other.size()])
+	for d in other.slice(0, 12):
+		print("    " + _describe(lines, d))
 	check_eq(other.size(), 0, "with the new tree in, Sight and Jolt agree (edge ties aside)")

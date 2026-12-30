@@ -276,6 +276,29 @@ func test_a_shot_stops_the_game_and_it_deals_again() -> void:
 	check(again, "let go, it deals again once they're sat (%s; holds %s, sat %d)" % [g.state, g.holds, g.sat().size()])
 
 
+## #1832: up from his chair and round the table's far side (he'd put your kicked chair back), Earl stood
+## there for good: his post is in his own chair, a wall to the way-finding, so his way home was one
+## straight line through the table. From there he's round it and sat again.
+func test_from_across_the_table_he_gets_back_to_his_chair() -> void:
+	await _night()
+	var p := _player()
+	if p.seat.seated():
+		p.seat.stand()
+	p.global_position = Seating.spot(_chair("s")) + _chair("s").global_basis.z * -4.0  # (out of his way)
+	var earl: HumanBody = valley.folk.people[&"earl"]
+	var ch := _chair("w")
+	await wait_until(func() -> bool: return ch.seated == earl, 60 * 60)
+	check(ch.seated == earl, "Earl in the west chair to start")
+	var brain := earl.get_node(^"Brain") as CivilianBrain
+	Seating.stand_up(earl, ch)
+	earl.global_position = Seating.spot(_chair("s")) + Vector3(0.79, 0.0, -0.55)  # (between the south and east chairs)
+	brain.returning = true
+	brain.reroute()
+	var from := earl.global_position
+	var back := await wait_until(func() -> bool: return ch.seated == earl, 60 * 40)
+	check(back, "back in his chair within 40 s (from %s, at %s, returning %s, held %s)" % [from.snappedf(0.01), earl.global_position.snappedf(0.01), brain.returning, brain.held])
+
+
 func test_the_chair_kicked_out_from_under_you() -> void:
 	await _night()
 	var p := _player()
@@ -320,7 +343,11 @@ func test_his_chair_broken_he_takes_a_free_one() -> void:
 		await physics_frames(3)
 	var earl: HumanBody = valley.folk.people[&"earl"]
 	var ch := _chair("w")
-	check(ch.seated == earl, "Earl in the west chair")
+	# The south chair, kicked over in the test above, is put back by whoever at the table saw you do it
+	# (#1274): the drifter from his seat, or Earl, up from his (which it is goes with who's looking your
+	# way, and the calendar's evening turned the drifter's head, #1832). Earl's back in his own after.
+	await wait_until(func() -> bool: return ch.seated == earl, 60 * 45)
+	check(ch.seated == earl, "Earl in the west chair (at %s; %s; manners %s)" % [earl.global_position.snappedf(0.01), valley.folk.report().get("earl"), valley.folk.manners.report().get("log")])
 	ch.go_loose(Vector3.ZERO, ch.global_basis.z * -80.0)
 	# Down with it, up again, and into a free chair near where he got up (SitChore.ANOTHER): the
 	# north one at the table (the south one's broken above), or the piano corner's when he lands
@@ -414,7 +441,14 @@ func test_a_win_is_said_once_in_ten_minutes_or_not_at_all() -> void:
 				bad += 1
 	check_eq(bad, 0, "no line again within ten minutes (%d lines)" % said.size())
 	# Wide enough that the table isn't mute: most of an hour's ten-minute windows hear a win.
-	check(said.size() >= 40, "the table still talks over an hour (%d lines)" % said.size())
+	# (Asked by the windows since #2206, not by 40 lines: nobody hears the same words twice a day (#1426), so
+	# the count went by who stood out of the room's hearing. It was 47 with a payday man still out in the
+	# street after an earlier test's shot, saying his to nobody, and 38 with him back at his table.)
+	var windows := {}
+	for e: Array in said:
+		windows[int((float(e[0]) - float(said[0][0])) / gap)] = true
+	check(windows.size() >= 5, "the table talks in most of an hour's ten-minute windows (%d of 6)" % windows.size())
+	check(said.size() >= 30, "and isn't mute over the hour (%d lines)" % said.size())
 	# Sat down: a greeting. Cleaned out: a word.
 	for kind: String in ["greet", "you_broke"]:
 		var before := said.size()
@@ -427,3 +461,20 @@ func test_a_win_is_said_once_in_ten_minutes_or_not_at_all() -> void:
 
 func after_all() -> void:
 	ValleyFolk.murder_auto = _murder_was
+
+
+## "Watching won't win you anything, mister. Sit.", from the man who'd refused to deal you in (#2230).
+func test_nobody_bids_you_sit_who_wont_play_with_you() -> void:
+	await _night()
+	var g := _game()
+	await _behind("n")
+	var iv: Dictionary = g.data.get("invite", {})
+	check(await wait_until(func() -> bool: return g._watched > 0.5, 60 * 30), "stood by the table, watching")
+	g.refuses = func(ids: Array) -> Array: return ids.slice(0, 1)
+	g._invited_at = -INF
+	g._watched = float(iv.get("after_s", 6.0)) - 0.1
+	var was := g._invited_at
+	await physics_frames(60 * 2)
+	check(g._invited_at == was and g._watched == 0.0, "a man there won't play with you: nobody asks you to sit (watched %.1f)" % g._watched)
+	g.refuses = Callable()
+	check(await wait_until(func() -> bool: return g._invited_at > was, 60 * 60), "none who won't: you're asked")

@@ -1,0 +1,4 @@
+# (a third time: a pod with no Vulkan display, then a slow upload) #2132 the look audit, before: the valley's faceless scenes in the game's own grade (A dialled back), against the look bible. Main Street at dawn, noon, golden hour and under the moon; saloon B by day and at night; the barber's and the hotel by day and at night.
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/saloon_b/render_frame.gd -- --out=$OUT/saloon_b --views=street_dawn,street_noon,street_golden,street_night,door,bar_room_night,bar_night,gallery_night --size=1280x720
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/barber/render_valley.gd -- --out=$OUT/barber --views=shop,shop_stair,shop_night,shop_stair_night --size=1280x720
+@godot --path . --rendering-driver vulkan -s res://experiments/building_lab/hotel/render_valley.gd -- --out=$OUT/hotel --views=lobby,bar,lobby_night,bar_night --size=1280x720

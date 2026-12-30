@@ -743,9 +743,10 @@ func body_of(dead: String) -> HumanBody:
 			bodies[dead] = h
 			return h
 	var p := vf.roster._person(StringName(dead))
-	if p.is_empty() or vf.get_parent() == null:
+	var stranger := TownStrangers.is_one(StringName(dead)) and vf.happen != null
+	if (p.is_empty() and not stranger) or vf.get_parent() == null:
 		return null
-	man = vf.roster._make(p)
+	man = vf.happen.strangers.make_body(StringName(dead)) if stranger else vf.roster._make(p)
 	vf.get_parent().add_child(man)
 	man.physiology.spared = false
 	man.physiology._die(&"gunshot")

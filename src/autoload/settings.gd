@@ -171,10 +171,11 @@ var library_motion := true
 var room_light := true
 ## The period grade (art, #1746; docs/concept/look-bible/): under the real look, a grade file
 ## `config/looks/grade_<name>.json` laid over the game's light by LightLooks ("" none). The default is
-## A dialled back with its colour kept, "remington_soft" (Sean, 2026-12-10, #1804; A "remington" before, #1758). Not saved. For one run `-- --grade=<name>`; the look address
+## "daylight" (Sean, 2026-12-29, #2301: realism first): true daylight by day, and by night A dialled back with its colour
+## kept ("remington_soft", #1804). Not saved. For one run `-- --grade=<name>`; the look address
 ## `settings.period_grade` (the screenshots' --variants, the bridge's `set`).
 var period_grade := DEFAULT_PERIOD_GRADE
-const DEFAULT_PERIOD_GRADE := "remington_soft"
+const DEFAULT_PERIOD_GRADE := "daylight"
 ## Dust in the sunlight indoors (SunShafts, art, #1576): shafts through the windows and board gaps,
 ## motes in them. `full`, `low` (fewer motes and steps) or `off`; saved. For one run
 ## `-- --sun-dust=full|low|off`; the look address `settings.sun_dust`.

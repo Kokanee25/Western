@@ -16,6 +16,9 @@ var time_scale := 1.0
 ## The clock stands still (DayCycleConfig.hold_clock): `advance` doesn't move it. time_scale is
 ## kept, since bleeding and the body's clocks run on it.
 var held := false
+## The real 1882 sun and moon for the day's date (Calendar, #1832: DayCycleConfig.calendar_sky);
+## off (the fixed views, tools/screenshots.gd), the fixed arc it always had and a moon always full.
+var calendar_sky := true
 
 var _scale_index := 0
 ## The last change of speed or hour was the key's (T, 7): the overlay shows it then, never for a
@@ -43,7 +46,12 @@ func _ready() -> void:
 	time_of_day = fposmod(config.start_hour, 24.0)
 	time_scale = config.debug_time_scales[0] if not config.debug_time_scales.is_empty() else 1.0
 	held = config.hold_clock
+	calendar_sky = config.calendar_sky
 	apply_visuals()
+
+
+func _exit_tree() -> void:
+	SightLight.moon_share = -1.0  # (a scene without this clock doesn't see its last moon)
 
 
 func _process(delta: float) -> void:
@@ -238,7 +246,7 @@ func get_clock_text() -> String:
 ## Unit vector from the ground toward the sun. Rises in the east (+X), sets in the west (-X),
 ## and arcs toward the south (-Z, across the street, so the storefronts get the sun) by the tilt.
 func get_sun_direction(hour: float = time_of_day) -> Vector3:
-	var h := (hour / 24.0 - 0.5) * TAU
+	var h := (sun_hour(hour) / 24.0 - 0.5) * TAU
 	var v := Vector3(-sin(h), cos(h) + config.day_bias, 0.0).normalized()
 	return v.rotated(Vector3.RIGHT, -deg_to_rad(config.sun_tilt_degrees)).rotated(Vector3.UP, deg_to_rad(config.sun_azimuth_degrees))
 
@@ -249,6 +257,53 @@ func get_moon_direction(hour: float = time_of_day) -> Vector3:
 	var h := (hour / 24.0 - 0.5) * TAU
 	var v := Vector3(sin(h), -(cos(h) + config.day_bias), 0.0).normalized()
 	return v.rotated(Vector3.RIGHT, deg_to_rad(config.moon_tilt_degrees)).rotated(Vector3.UP, deg_to_rad(config.moon_azimuth_degrees))
+
+
+## Now, in hours from day 1's midnight (Calendar's time).
+func now() -> float:
+	return Calendar.at(day, time_of_day)
+
+
+## The arc's own hours from noon to its setting: where the fixed arc meets the horizon (cos h = -day_bias).
+func _half_day() -> float:
+	return rad_to_deg(acos(clampf(-config.day_bias, -1.0, 1.0))) / 15.0
+
+
+## The hour on the fixed arc that puts the sun where the real one is at `hour` today (#1832): the
+## real sunrise and sunset fall on the arc's own, noon and the night in step between them, so the
+## sky's shape is the one the look was tuned on and only its hours move with the date.
+func sun_hour(hour: float = time_of_day) -> float:
+	if not calendar_sky:
+		return hour
+	var a := Calendar.sun_arc(Calendar.at(day, hour))
+	if is_nan(a):
+		return hour
+	var half := _half_day()
+	var h := lerpf(12.0 - half, 12.0 + half, a) if a < 1.0 else lerpf(12.0 + half, 36.0 - half, a - 1.0)
+	return fposmod(h, 24.0)
+
+
+## The moon's phase now (0 new, 0.5 full): the real one by the date, else full.
+func moon_phase(hour: float = time_of_day) -> float:
+	return Calendar.moon_phase(Calendar.at(day, hour)) if calendar_sky else 0.5
+
+
+## The moon where the real one is (its real rising and setting today on the moon's own arc), else
+## the full moon's path, opposite the sun.
+func moon_direction(hour: float = time_of_day) -> Vector3:
+	if not calendar_sky:
+		return get_moon_direction(hour)
+	var a := Calendar.moon_arc(Calendar.at(day, hour))
+	if is_nan(a):
+		return get_moon_direction(hour)
+	var half := _half_day()
+	return get_moon_direction(lerpf(12.0 + half, 36.0 - half, a) if a < 1.0 else lerpf(12.0 - half, 12.0 + half, a - 1.0))
+
+
+## The moon's light on the ground as a share of a full moon's high up: its phase's brightness and its
+## height (0 under the horizon, by day too: what SightLight counts at night).
+func moon_share(hour: float = time_of_day) -> float:
+	return SkyModel.moon_brightness(moon_phase(hour)) * smoothstep(-0.01, 0.06, moon_direction(hour).y)
 
 
 func is_daytime(hour: float = time_of_day) -> bool:
@@ -272,9 +327,10 @@ func get_starlight(hour: float = time_of_day) -> float:
 
 
 func apply_visuals() -> void:
-	var t := time_of_day / 24.0
+	var t := sun_hour() / 24.0
 	var sun_dir := get_sun_direction()
-	var moon_dir := get_moon_direction()
+	var moon_dir := moon_direction()
+	SightLight.moon_share = moon_share() if calendar_sky else -1.0
 	var daylight := get_daylight()
 	var horizon: Color = config.sky_horizon.sample(t) if config.sky_horizon else Color(0.7, 0.75, 0.8)
 	var top: Color = config.sky_top.sample(t) if config.sky_top else Color(0.3, 0.5, 0.8)
@@ -295,7 +351,8 @@ func apply_visuals() -> void:
 	if moon:
 		_aim(moon, moon_dir)
 		moon.light_color = config.moon_color
-		moon.light_energy = config.moon_max_energy * smoothstep(0.0, 0.2, moon_dir.y) * (1.0 - daylight)
+		moon.light_energy = config.moon_max_energy * smoothstep(0.0, 0.2, moon_dir.y) * (1.0 - daylight) \
+				* (SkyModel.moon_brightness(moon_phase()) if calendar_sky else 1.0)
 		moon.visible = moon.light_energy > 0.001
 		if is_inside_tree():
 			MoonWindows.apply(get_tree(), config, moon.light_energy / maxf(config.moon_max_energy, 0.001))
@@ -316,8 +373,10 @@ func apply_visuals() -> void:
 		env.ambient_light_energy = lerpf(config.ambient_energy_night, config.ambient_energy_day, daylight) \
 				* lerpf(1.0, config.ambient_low_sun, golden)
 		env.ambient_light_color = (warm * config.ambient_warm_level).lerp(config.ambient_day_colour * config.ambient_warm_level * 2.0,
-				config.ambient_day_cool * high)
-		env.ambient_light_sky_contribution = lerpf(config.ambient_sky_day, config.ambient_sky_low_sun, golden)
+				config.ambient_day_cool * high).lerp(config.ambient_night_colour, config.ambient_night_cool * (1.0 - daylight))
+		# (#2132) at night the sky gives ambient_sky_night of the ambient, the rest the night's glow above.
+		env.ambient_light_sky_contribution = clampf(lerpf(config.ambient_sky_day, config.ambient_sky_low_sun, golden)
+				- (1.0 - config.ambient_sky_night) * (1.0 - daylight), 0.0, 1.0)
 		# The painting's golden hour is a dark picture with a bright road and sky: the eye's
 		# exposure comes down with the sun.
 		env.tonemap_exposure = lerpf(config.exposure_night, lerpf(config.exposure_day, config.exposure_low_sun, golden), daylight)

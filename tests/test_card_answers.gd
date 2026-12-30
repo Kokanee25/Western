@@ -264,7 +264,9 @@ func test_a_call_on_a_bet_is_answered() -> void:
 	await _sat()
 	var g := _game()
 	var p := _player()
-	var turn := await wait_until(func() -> bool: return g._you_turn, 60 * 90)
+	# (Told it's his turn, not only on it: with a man by the table mid-line the game holds the turn, and a nod, till he's
+	# done; a nod before that was CI's red on #2241.)
+	var turn := await wait_until(func() -> bool: return g._you_turn and g._you_told, 60 * 90)
 	check(turn, "your turn comes (%s)" % g.report())
 	if not turn:
 		return

@@ -1,0 +1,8 @@
+config_version=5
+
+[application]
+config/name="Salt Creek lightmap baker (#1870)"
+config/features=PackedStringArray("4.7", "Forward Plus")
+
+[editor_plugins]
+enabled=PackedStringArray("res://addons/baker/plugin.cfg")

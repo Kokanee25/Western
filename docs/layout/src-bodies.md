@@ -101,6 +101,14 @@
   `cavity_<shape>` and `wrinkle_a/_mask_a/_b/_mask_b_<shape>` maps beside his GLB
   (`PeopleBodies.MH_EXTRA_MAPS`); the wrinkles' region weights from his face's shapes
   (`HumanBody.set_wrinkles`, FaceLife each tick; `mh_wrinkle_drive`, placeholders on FaceLife's expressions).
+  **His hair** (#2127 step 5; dials `HumanBody.mh_hair`): `body_groom_mh` under `MH_GROOM_LIGHT` lights his hair,
+  beard, brows and lashes as strands: two bands (Marschner; Karis's fits), the first the lamp's colour towards the
+  root, the second the hair's own towards the tip; the ambient is the engine's. `mh_hair.light` 0 or
+  `--mh-hair-light=off`: Godot's one (`body_groom_mh_engine`). **Under his hat** (#2133): the Studio cuts the skin
+  away there, so the piece comes beside his GLB as `<model>_scalp.glb` (private; its `metahuman_scalp.py`;
+  `PeopleBodies.SCALP`), drawn with his head's maps. That and his hair (`under_hat`) are built with a hatted man,
+  hidden and left out of his merged mesh; `HumanBody.bare_head(off)` shows them when the hat goes, and whatever takes a hat
+  off or puts it back calls it (`knock_hat_off`, `Funeral._hat`).
   **His wet eyes** (#2127 step 2; dials `HumanBody.mh_eye`, `MH_EYE_DIALS` a piece): `body_eye_mh` under
   `MH_EYE_LIGHT` bends the view through his cornea (Snell; `cornea_ior`, `chamber_depth`) onto a dished iris,
   with a limbal ring and its own `light()` (a wrapped white, the iris lit through the cornea, two shines).
@@ -183,6 +191,7 @@ flinches, joints' last sets and the clip's last frames: **script that reads or c
 `_rebuild_rig`, `_pose_as`, `_lib_switch` and `begin_prepare` on a pose change do). The maths is Godot's in
 f32: `test_the_native_pose_is_the_scripts` finds every value the same (0.0 apart).
 
+A flinch's spring is stepped in thirtieths of a second at most (`HumanBody.FLINCH_STEP`, `_flinch_step`; `pose.rs` the same): once over a far man's 0.133 s tick it grew until his joints were infinite (#2208).
 **Clips of motion** (`src/bodies/motion_clip.gd`, `MotionClip`; `assets/animations/<name>.json`,
 its README): each segment's turn a sample (quaternions), the root's travel and the hips' height in
 the clip's start frame (he faces -z; his turning in the clip is in his pelvis's turn), marks

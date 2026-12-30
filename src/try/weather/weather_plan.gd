@@ -94,6 +94,14 @@ func clear() -> void:
 	_next_dust = INF
 
 
+## One event taken out (the test key's own): the rest, and what's to come, as they were.
+func remove(id: String) -> void:
+	for i in events.size():
+		if events[i].id == id:
+			events.remove_at(i)
+			return
+
+
 func event(id: String) -> Dictionary:
 	for e: Dictionary in events:
 		if e.id == id:

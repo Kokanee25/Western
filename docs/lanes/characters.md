@@ -17,25 +17,24 @@ Keep this file under ~10 KB.
   a prediction.
 - No working girl for now (#698).
 - MetaHumans (#889): `tools/metahuman_to_game.sh <build>` in the Studio lays one into the git-ignored
-  `assets/people/private/` (model `private/<build>`; never committed, #692's licence) with three lighter
-  levels cut at load (`<build>_lod1..3`), textures at most 2048 (mipmapped). Fetched by
-  `tools/characters/fetch_private.sh <build>` (a frozen GLB over 100 MB is in `.glb.part0/1`). Drawn with
-  the Studio's skin, eyes and grooms (`body_skin.gdshaderinc`'s MH path, `HumanBody._mh_material`,
-  dials `mh_skin`, `mh_eye`, `mh_groom_*`). His skin
-  lights itself (#2127 step 1: `light()` under MH_SKIN_LIGHT, LAYOUT src-bodies; `mh_skin.light=0` or
-  `--mh-skin-light=off` is Godot's own, the before); hooks for #2109's cavity and wrinkle maps. His eyes are wet
-  (step 2: `mh_eye`, `mh_eye.wet=0` or `--mh-eye-wet=off` the before): the lids' shadow and tear line are
-  `<build>_eyes.glb` beside his GLB, made by the Studio's `metahuman_eyes.py` (a new MetaHuman needs his own run;
-  without it he has the cornea and glint only); the glint is `EyeCatch`. His face gets light back from the bar, floor and
-  you, and a rim from a lamp behind (step 3: `FaceLight`, dials `fill_*`, `rim_*`; `--mh-face-light=off` the before; judged in software only, its
-  GPU round and the drawn valley still to do: `docs/screenshots/judge/2026-12-22_face_light/`). A GPU render with `@cast main` (or a
-  Studio `claude/studio-*` branch) has the cast on the pod (render_frame `talk_bar`, `talk_card`, `talk_card_3m`, `talk_noon`: him where you'd talk to him). Traps: the valley under
-  lavapipe OOMs: judge him on the GPU. A hatless man's hair-band: #2133.
+  `assets/people/private/` (model `private/<build>`; never committed, #692's licence), three lighter levels cut at
+  load, textures at most 2048. Fetched by `fetch_private.sh <build>`; drawn by `HumanBody._mh_material` (dials `mh_skin`, `mh_eye`, `mh_groom_*`).
+- **His face (#2127)**, each step with its "before" switch: 1 his skin lights itself (`--mh-skin-light=off`);
+  2 wet eyes (`--mh-eye-wet=off`; the lids' shadow and tear line are `<build>_eyes.glb`, made by the Studio's
+  `metahuman_eyes.py`, a new MetaHuman needs his own run; the glint is `EyeCatch`); 3 light back from the bar, floor
+  and you, and a rim (`FaceLight`, `fill_*`, `rim_*`; `--mh-face-light=off`; slight in the valley); 4 alive: blinks shut fast and open
+  slow, eyes about a near face, eyes to whoever talks, his breath in his head (`gaze.tres` `blink_*`, `dart_*`;
+  `face_life.tres` `talker_*`, `breath_*`; the film: `tools/characters/face_lab/life_film.txt`). **T1 has only the six
+  eye shapes** (no jaw, lips, brows or nostrils): his mouth doesn't move when he talks, and his breath can't part it,
+  till a MetaHuman comes with face shapes (#692); 5 hair lit as strands (`mh_hair`, `--mh-hair-light=off`), and his hair
+  and scalp there when his hat comes off (`HumanBody.bare_head`; the scalp is `<build>_scalp.glb`, the Studio's
+  `metahuman_scalp.py`, a new man needs his own run; its scalp in the Studio's main; no GPU check yet, no pod in 9 tries 2026-12-23: `requests/render/face-hair-r8.txt`). A GPU render with `@cast main` (or a Studio `claude/studio-*`
+  branch) has the cast on the pod (render_frame's `talk_*` views). Traps: the
+  valley under lavapipe OOMs: judge him on the GPU. Dark patches at his hairline: painted in his head's texture (#2139).
 - **The face lab** (#2140, `tools/characters/face_lab/`, README): him as the game draws him, held still, five
   framings, hat on and off, two dial sets on the same frame. Judge by the `door` key (Sean's word, #2156);
-  `face_lab.py run --small` (lavapipe, needs `mesa-vulkan-drivers`) or `gpu --name=` (one pod; a slow-upload pod fails at 20 min:
-  resend under a new name). `shape.blink_l=1` holds a face shape. `back_lamp` shows the rim, `face=0` no face light. Next: #2127's steps 4-5, #2139's faults. Traps: under lavapipe a non-finite light blobs
-  his face through the glow (`--small` turns it off); a request's line has no quotes.
+  `face_lab.py run --small` (lavapipe) or `gpu --name=` (upload too slow at 20 min: resend, new name). `shape.blink_l=1` holds a face shape. `back_lamp` shows the rim, `face=0` no face light. Next: #2139's faults. Traps: under lavapipe a non-finite light blobs
+  his face through the glow (`--small` turns it off); a request's line has no quotes; an `experiments/` script's film is refused (film in the game, by the bridge).
 - **Every man is T1** (#2092, Sean 2026-12-19; #1282): `config/private_cast.json` casts `sean_metahuman_t1` (frozen,
   on the Studio's main) as every man (`everyone`), the named cast too (a stand-in for playtesting), one head and
   hair; the women (`keep_models`) and the player kept. Eight `looks`: tints on his own shirt, vest, trousers and
@@ -49,7 +48,7 @@ Keep this file under ~10 KB.
   first; `print.html` one page) and `docs/casting/export.md` (Sean's checklist: Creator -> the Studio's private release
   `<id>-mh`; then a session's card, spec, sheet, Sean's word, `frozen/<id>_mh/` on the Studio's main). In the game:
   `private_cast.json` `people.<id>` = `{"build": "<id>_mh"}` plays him once laid in, as himself; till then T1 (a woman her
-  own model). Joe, the barkeep and Kett are named. `test_two_metahumans_side_by_side` loads two laid-in builds (skips without).
+  own model). Joe, the barkeep and Kett are named.
 
 ## Open
 - **Mocap cleanup** (#1413; docs/MOCAP.md "Cleaning takes"): `tools/mocap/clean_takes.sh assets/mocap/raw/<date>`

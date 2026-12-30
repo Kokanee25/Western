@@ -1,0 +1,1628 @@
+{
+ "_doc": "The blacksmith & farrier's plan (#2188): the input of tools/props/building_plan.py. Edit here, re-run the tool; docs/briefs/buildings/blacksmith-plan.md and blacksmith-chatgpt.md are written from it. Its places are layout A's (experiments/building_lab/blacksmith/); the set list is the same for all three layouts, only the places move once Sean picks.",
+ "id": "blacksmith",
+ "title": "The smithy (Blacksmith & Farrier, lot 15)",
+ "issue": "#2188",
+ "chatgpt_setting": "A blacksmith and farrier's shop on Main Street, Colorado, 1882: one big man, a coal forge, an earth floor, everything black with six years of smoke and handled bright where hands and iron touch it. He shoes the town's horses, sets wagon tyres, sharpens the mine's drill steel and mends what the town breaks. The tools are plain catalogue goods, bought once and kept; nothing is ornamental.",
+ "identity": {
+  "keeper": "the blacksmith (people.json `blacksmith`: Eben Stroud; the name and sheet are proposed, #1438)",
+  "trade": "horses shod, tyres set, the mine's drills drawn and tempered (sixty a day), hinges, latches and the town's mending; at work 5 to 12 and 13 to 18, Sundays the fire banked and the doors open",
+  "grade": "rough (raw board and batten, never painted; an earth floor in the shop, planks in the office and his room)",
+  "built": "1876, by the smith before him (people.json, proposed: he bought it in 1880)",
+  "now": 1882,
+  "canon": [
+   "V3: the blacksmith's is on Main Street's south side between the assay office and the wagonwright (valley-plan §3).",
+   "Lot 15's walk (config/valley.json): 'The forge floor is earth: his walk a plank step for the office, a short ramp at the big doors to lead a horse in; a lean-to roof over the shoeing floor.'"
+  ],
+  "proposed": [
+   "Everything about the man himself (people.json, Person OK pending #1438): his name, his room behind the forge wall, that he can't read, the horse nobody fetched. The plan uses them only as dressing and in quirks marked so; drop them if Sean changes him."
+  ]
+ },
+ "building": {
+  "lot": "lot 15, `blacksmith` in config/valley.json: x -96.8 to -72.0 (24.8 m of frontage), 16 m deep, facing north; the walk at 0.3 m; the assay office's yard to the west, the wagon-wide lane and the wagonwright to the east",
+  "width_m": 7.32,
+  "depth_m": 12.19,
+  "storeys": "one storey, open to the rafters over the shop",
+  "notes": [
+   "**Three layouts, Sean picks one** (experiments/building_lab/blacksmith/, its README and sheet/): this plan's places are layout A's. The set list and the package don't depend on the pick.",
+   "Why 24 ft by 40 ft: a country shop's plan sent in to The Blacksmith and Wheelwright is 24 x 44 ft with 9 ft walls [pb1]; the forge, the bellows beside it and an aisle need about 5 m across; six feet from the fire to the anvil [holmstrom] and room to turn a bar of iron need the depth; 40 ft leaves 3.8 m to the rear lane for the coal wagon.",
+   "**The mine's drills:** a smith alone sharpens about forty bits an hour [ihlseng1892] and with a striker about thirty hand drills [andre1878], so sixty a day is some two hours' work, not a day's: it is what he starts on at five.",
+   "**Not found in any source read:** a bellows' length in a catalogue, the slack tub's size, the anvil's height in inches, a rack for drill steel, the exact words of an 1880s smith's sign in Colorado. Each is marked where it's used. The books and catalogues were read from archive.org's scanned text, without the engravings: fractions there are uncertain.",
+   "**Built in code with the building, not props:** the forge and its stack, the hood, the shoeing stocks, the tyre platform, the bar-iron and drill-steel racks, the coal bin: big timber, stone and straight bars, which the builder makes as members that carry load.",
+   "**The size against real Colorado smithies:** the ones measured on the Sanborn maps are mostly 20 to 28 ft across and 30 to 45 ft deep, one storey, shingled, often with a room or ell behind [sanborn_silverton] [sanborn_leadville]. A (24 x 40 ft with his room behind) sits in the middle of them; B's 30 ft is at the wide end; C's log shop is near an army one of 1880, 22 x 16 ft [habs_bennett]. A side lean-to is drawn at Georgetown [sanborn_georgetown], narrower than ours: a shed wide enough for a horse in the stocks is our own.",
+   "**The front:** a plain board-and-batten gable with one wide door off the middle and a window beside it is Traeger's, built 1880 [traeger]; its louvred vent high in the gable is worth taking for the smoke. A false front lettered 'Blacksmithing' stands in Silverton, its date unknown [habs_silverton].",
+   "**Dark, with the light at the bench and the doors:** smiths complained of 'the lack of light' [pb1, p. 75], yet judged a heat in the shade [pb3] or 'some other handy dark corner' [pb4, p. 203]. So the windows light the bench, and the forge stands in shadow.",
+   "**Not found about the building:** a fire map's note of an earth floor, a measured 1880s town smithy in Colorado, an army standard plan, any word of the lamps a smith worked by (the lanterns are our own guess), or a source for an earth floor at the forge with planks under the horse."
+  ],
+  "sources": [
+   "valley",
+   "pb1",
+   "ph1889",
+   "holmstrom",
+   "ihlseng1892",
+   "andre1878",
+   "sanborn_silverton",
+   "sanborn_leadville",
+   "sanborn_georgetown",
+   "habs_bennett",
+   "habs_silverton",
+   "traeger",
+   "pb3",
+   "pb4"
+  ]
+ },
+ "use": {
+  "shop": {
+   "traffic": 0.9,
+   "smoking": 0.9,
+   "damp": 0.2,
+   "clean": 0.1,
+   "why": "coal smoke all day, scale and ash underfoot, water by the tub"
+  },
+  "shoeing_shed": {
+   "traffic": 0.9,
+   "smoking": 0.3,
+   "damp": 0.3,
+   "clean": 0.1,
+   "why": "horses"
+  },
+  "office": {
+   "traffic": 0.3,
+   "smoking": 0.4,
+   "damp": 0.1,
+   "clean": 0.4,
+   "why": "black hand marks at the latch and the desk's edge"
+  },
+  "his_room": {
+   "traffic": 0.2,
+   "smoking": 0.4,
+   "damp": 0.1,
+   "clean": 0.6,
+   "why": "one man, tidy as a soldier; soot comes through the boards"
+  },
+  "store": {
+   "traffic": 0.4,
+   "smoking": 0.2,
+   "damp": 0.3,
+   "clean": 0.0,
+   "why": "coal dust"
+  },
+  "yard": {
+   "traffic": 0.6,
+   "smoking": 0.1,
+   "damp": 0.4,
+   "clean": 0.1,
+   "why": "wagons in off the lane, mud where tyres are shrunk"
+  }
+ },
+ "rooms": [
+  {
+   "id": "walk",
+   "level": "walk",
+   "rect": [
+    4.05,
+    -2.44,
+    7.5,
+    0.0
+   ],
+   "use": "the plank step before the office only (the lot's walk, 0.3 m); the rest of the front is open ground and a short earth ramp to the big doors, so a horse is led straight in",
+   "props": []
+  },
+  {
+   "id": "shop",
+   "level": "ground",
+   "rect": [
+    0.1,
+    0.1,
+    7.2,
+    8.18
+   ],
+   "use": "the forge shop, an earth floor, open to the rafters: the forge against the back wall, the bellows beside it, the anvil a turn and a step from the fire, the vise bench under the east window; the pair of big doors to the street, a pair to the shoeing shed, a door to the tyre yard. **Built with the building in code, not props:** the forge itself (hearth 1.22 x 1.22 m and 0.71 high, its iron hood and rubble stack: PB I pp. 33-41), so it breaks stone by stone and holds a real fire; the drill-steel rack on the west wall; the wall pins and rows of nails.",
+   "windows": [
+    {
+     "wall": "east",
+     "at": 5.1,
+     "w": 1.2,
+     "h": 0.9,
+     "sill": 1.15
+    },
+    {
+     "wall": "west",
+     "at": 6.6,
+     "w": 1.2,
+     "h": 0.9,
+     "sill": 1.15
+    }
+   ],
+   "lamps": [
+    {
+     "kit": "iron_lantern",
+     "wall": "front",
+     "at": 3.95,
+     "height": 1.8,
+     "energy": 0.9,
+     "reach": 6.0,
+     "lit": [
+      17,
+      18
+     ],
+     "shadows": true
+    }
+   ],
+   "props": [
+    {
+     "id": "bellows",
+     "kit": "smith_bellows",
+     "job": "the forge's lungs: a great double bellows hung on its own frame, pumped by a pole overhead; it moves when he or the boy pumps",
+     "size_cm": [
+      183,
+      91,
+      150
+     ],
+     "material": "three pine planks a taper long, two hinged ribs between them, brown leather nailed round the edges with broad-headed nails, an iron nozzle; a hickory pole on a rocking bearing; a frame of rough 4 x 4s",
+     "finish": "bare wood, oiled leather",
+     "wear": "six years by a fire: the leather cracked and scorched near the nozzle, one patch of newer leather sewn over a split on the side you see, the pole's end polished by hands",
+     "qty": 1,
+     "source": [
+      "pb1",
+      "om1861",
+      "ncha_bellows"
+     ],
+     "seen_from": "0.5 to 15 m (through the big doors)",
+     "at": [
+      4.8,
+      7.66
+     ],
+     "facing": 0,
+     "class": "large",
+     "members": [
+      {
+       "id": "top_plank",
+       "grain": "x",
+       "material": "pine plank, its own member: it lifts"
+      },
+      {
+       "id": "middle_plank",
+       "grain": "x",
+       "material": "pine plank, fixed to the frame"
+      },
+      {
+       "id": "bottom_plank",
+       "grain": "x",
+       "material": "pine plank, its own member: it lifts"
+      },
+      {
+       "id": "leather",
+       "grain": "none",
+       "material": "leather, folds in ribs"
+      },
+      {
+       "id": "frame_posts",
+       "grain": "y",
+       "material": "4 x 4 pine"
+      },
+      {
+       "id": "frame_rails",
+       "grain": "x",
+       "material": "4 x 4 pine"
+      },
+      {
+       "id": "pole",
+       "grain": "x",
+       "material": "hickory pole"
+      },
+      {
+       "id": "nozzle",
+       "grain": "none",
+       "material": "iron"
+      }
+     ],
+     "note": "Bellows were sold by width: 'best 36-inch bellows' (PB I p. 74), 95-100 lb (Huntington Hopkins 1884 p. 26). Length isn't in any catalogue read: a museum's is 37.6 in wide and 80 long, so 72 in is inferred. The frame's height is inferred from the nozzle entering the forge at its hearth (28 in high). The top and bottom planks must be separate members hinged at the nozzle end, so the game can pump it.",
+     "chatgpt": "Hinge line at the nozzle end; model it half open; the top and bottom planks separate nodes with their pivots on the hinge. Find a museum's great bellows with a printed length and cite it."
+    },
+    {
+     "id": "anvil",
+     "kit": "anvil_on_block",
+     "job": "the anvil: where every blow in the building lands, a turn and a step from the fire",
+     "size_cm": [
+      63,
+      30,
+      76
+     ],
+     "material": "a wrought anvil of about 200 lb with a steel face, table and horn, on a squared timber block sunk in the earth, held by two iron straps",
+     "finish": "iron and steel; bare timber",
+     "wear": "the face bright as a coin, the edges a little chipped, the sides brown-black; hammer scale all round the block's top, the block's corners bruised",
+     "qty": 1,
+     "source": [
+      "eagle1885",
+      "pb1",
+      "holmstrom",
+      "ringling_anvil"
+     ],
+     "seen_from": "0.3 to 20 m",
+     "at": [
+      3.2,
+      5.73
+     ],
+     "facing": 0,
+     "members": [
+      {
+       "id": "anvil",
+       "grain": "none",
+       "material": "wrought iron, steel face: solid, it stops a bullet"
+      },
+      {
+       "id": "block",
+       "grain": "y",
+       "material": "squared oak or pine timber"
+      },
+      {
+       "id": "straps",
+       "grain": "none",
+       "material": "wrought iron"
+      }
+     ],
+     "note": "Eagle Anvils 1885: 200 lb, face 15 in and a fraction x 4, horn 9 (the fractions are lost in the scan's text). The block no bigger than the anvil's foot (PB I pp. 114-115, 121), so not a wide stump. Height: the face at his knuckles (Holmstrom c. 1900, late), 76 cm inferred.",
+     "chatgpt": "The block is squared timber no wider than the anvil's foot, NOT a wide tree stump. Hardy hole and pritchel hole in the heel."
+    },
+    {
+     "id": "tub",
+     "kit": "slack_tub",
+     "job": "the water he quenches in, between the fire and the anvil",
+     "size_cm": [
+      60,
+      60,
+      50
+     ],
+     "material": "half an oak barrel, three iron hoops, water",
+     "finish": "oak gone black, rusty hoops",
+     "wear": "rim charred in bites where hot iron leaned, a rust-and-scale tide line, black water",
+     "qty": 1,
+     "source": [
+      "pb1"
+     ],
+     "seen_from": "0.5 to 10 m",
+     "at": [
+      2.15,
+      7.12
+     ],
+     "members": [
+      {
+       "id": "staves",
+       "grain": "y",
+       "material": "oak staves"
+      },
+      {
+       "id": "hoops",
+       "grain": "none",
+       "material": "iron"
+      },
+      {
+       "id": "bottom",
+       "grain": "x",
+       "material": "oak"
+      }
+     ],
+     "note": "PB I p. 35: a round tub at the forge's corner; p. 65 'the old tub so common in country shops'. No size is printed: half of a standard barrel is inferred. It holds water (`holds`, as the kit's pails) and leaks where holed.",
+     "chatgpt": "Leave the inside empty to the bottom with a separate flat water surface node 8 cm under the rim."
+    },
+    {
+     "id": "tool_bench",
+     "kit": "smith_tool_bench",
+     "job": "his tongs and hammers to hand by the anvil: tongs hung on the iron rail round its top",
+     "size_cm": [
+      81,
+      48,
+      81
+     ],
+     "material": "a low pine box bench on four legs, an iron rail round the top on short stands",
+     "finish": "bare pine, black iron",
+     "wear": "black with coal smoke and handling, scale and ash in every corner; the rail worn bright where the tongs slide",
+     "qty": 1,
+     "source": [
+      "pb1"
+     ],
+     "seen_from": "0.5 to 10 m",
+     "at": [
+      2.15,
+      6.07
+     ],
+     "members": [
+      {
+       "id": "legs",
+       "grain": "y",
+       "material": "pine"
+      },
+      {
+       "id": "top",
+       "grain": "x",
+       "material": "pine boards"
+      },
+      {
+       "id": "box",
+       "grain": "x",
+       "material": "pine boards"
+      },
+      {
+       "id": "rail",
+       "grain": "none",
+       "material": "iron rod"
+      }
+     ],
+     "note": "PB I p. 78 describes a tool bench of 32 x 32 x 19 in on legs with an iron rail round it; which side is the 19 isn't clear in the scan's text: taken as 32 long, 19 deep, 32 high.",
+     "chatgpt": "Make the bench empty: the tongs and hammers are their own props."
+    },
+    {
+     "id": "tongs",
+     "kit": "smith_tongs",
+     "job": "tongs for each size of iron: eight pairs, no two jaws alike",
+     "size_cm": [
+      8,
+      51,
+      4
+     ],
+     "material": "forged iron, riveted",
+     "finish": "black iron, the reins worn brighter",
+     "wear": "reins polished by hands, jaws scaled and grey",
+     "qty": 8,
+     "source": [
+      "dc1888",
+      "pb1"
+     ],
+     "seen_from": "0.5 to 10 m",
+     "place": "hung on the tool bench's rail (6) and the forge's edge (2)",
+     "note": "18 to 24 in long (Dunham Carrigan 1888 p. 493): 20 in the middle one.",
+     "chatgpt": "One mesh with three jaw variants (flat, hollow-bit, bolt) as separate files sharing the atlas; each pair's halves can be one mesh, closed."
+    },
+    {
+     "id": "hammer",
+     "kit": "hand_hammer",
+     "job": "his hammer: his hand is in the handle's shape",
+     "size_cm": [
+      13,
+      36,
+      4
+     ],
+     "material": "a cross-peen head of about 2 1/4 lb, a hickory handle",
+     "finish": "steel, bare hickory",
+     "wear": "the face mushroomed a little, the handle dark and waisted where he holds it",
+     "qty": 3,
+     "source": [
+      "pb1"
+     ],
+     "seen_from": "0.5 to 10 m",
+     "place": "one on the anvil's block, two on the tool bench",
+     "members": [
+      {
+       "id": "head",
+       "grain": "none",
+       "material": "steel"
+      },
+      {
+       "id": "handle",
+       "grain": "z",
+       "material": "hickory"
+      }
+     ],
+     "note": "PB I pp. 137-139: a hand hammer of about 2 1/4 lb. Head and handle sizes inferred from the weight."
+    },
+    {
+     "id": "sledge",
+     "kit": "sledge_hammer",
+     "job": "the striker's sledge, with nobody to swing it: he wants a striker",
+     "size_cm": [
+      18,
+      91,
+      7
+     ],
+     "material": "a 12 lb double-faced head, a hickory handle",
+     "finish": "steel, bare hickory",
+     "wear": "faces bruised; his touchmark, a struck S, on the cheek",
+     "qty": 2,
+     "source": [
+      "pb1"
+     ],
+     "seen_from": "0.5 to 10 m",
+     "place": "leaning on the anvil's block; one on the wall by the forge",
+     "members": [
+      {
+       "id": "head",
+       "grain": "none",
+       "material": "steel"
+      },
+      {
+       "id": "handle",
+       "grain": "z",
+       "material": "hickory"
+      }
+     ],
+     "note": "PB I pp. 137-139: sledges of 8, 12 and 16 lb, the 12 for general use. The struck S is his mark (people.json, proposed).",
+     "chatgpt": "A struck S about 12 mm high in the head's cheek, as a separate decal or normal detail that can be turned off."
+    },
+    {
+     "id": "bench",
+     "kit": "workbench",
+     "job": "the vise bench under the east window",
+     "qty": 1,
+     "at": [
+      6.85,
+      5.1
+     ],
+     "facing": 270
+    },
+    {
+     "id": "vise",
+     "kit": "leg_vise",
+     "job": "the post vise at the bench's middle, its leg down to a stone: files, bends and twists",
+     "size_cm": [
+      46,
+      52,
+      104
+     ],
+     "material": "wrought iron, a leg to the floor, a screw and a sliding handle",
+     "finish": "black iron",
+     "wear": "the jaws' faces bright, the screw greased and full of filings",
+     "qty": 1,
+     "source": [
+      "coombs1882",
+      "tredway1895",
+      "ford_vise"
+     ],
+     "seen_from": "0.5 to 10 m",
+     "at": [
+      6.45,
+      5.1
+     ],
+     "facing": 270,
+     "members": [
+      {
+       "id": "vise",
+       "grain": "none",
+       "material": "wrought iron, one solid piece"
+      },
+      {
+       "id": "handle",
+       "grain": "none",
+       "material": "iron bar"
+      }
+     ],
+     "note": "A museum's is 41 in high and 20 1/2 wide (1840-65); a 100 lb vise has 6 in jaws (Tredway 1895, late; Coombs 1882 lists 35 to 200 lb). Depth inferred."
+    },
+    {
+     "id": "swage",
+     "kit": "swage_block",
+     "job": "the block he shapes iron in: grooves round its edges, holes through it",
+     "size_cm": [
+      38,
+      38,
+      10
+     ],
+     "material": "cast iron",
+     "finish": "dull black iron",
+     "wear": "rust in the holes, the used grooves bright",
+     "qty": 1,
+     "source": [
+      "coombs1882",
+      "tredway1895"
+     ],
+     "seen_from": "0.5 to 10 m",
+     "at": [
+      4.6,
+      4.7
+     ],
+     "note": "4 x 15 x 15 in, 165 lb (Tredway 1895, late); Coombs 1882 sells them to 300 lb. It often lay on the floor (PB II p. 219): so does this one, no stand."
+    },
+    {
+     "id": "cone",
+     "kit": "cone_mandrel",
+     "job": "the cone he trues rings and hoops on",
+     "size_cm": [
+      25,
+      25,
+      102
+     ],
+     "material": "cast iron, hollow, a slot down one side",
+     "finish": "dull black iron",
+     "wear": "rings of bright metal where hoops have been driven down",
+     "qty": 1,
+     "source": [
+      "tredway1895",
+      "pb2"
+     ],
+     "seen_from": "0.5 to 10 m",
+     "at": [
+      5.2,
+      3.6
+     ],
+     "members": [
+      {
+       "id": "cone",
+       "grain": "none",
+       "material": "cast iron, one piece; it topples and rolls"
+      }
+     ],
+     "note": "40 in high, 10 in base, 90 lb, 1 in top (Tredway 1895 p. 66: late; PB II p. 219 has a squat one)."
+    },
+    {
+     "id": "drill_press",
+     "kit": "post_drill",
+     "job": "the hand-cranked drill on its post: a wheel, a crank, a feed screw",
+     "size_cm": [
+      45,
+      60,
+      122
+     ],
+     "material": "cast iron on a plank back, a flywheel, gears and a crank",
+     "finish": "black paint worn to iron",
+     "wear": "the crank's handle polished, oil runs down the plank, bright curls under it",
+     "qty": 1,
+     "source": [
+      "coombs1882",
+      "boynton1885"
+     ],
+     "seen_from": "0.5 to 10 m",
+     "at": [
+      6.88,
+      3.65
+     ],
+     "facing": 270,
+     "members": [
+      {
+       "id": "plank",
+       "grain": "y",
+       "material": "2 in pine plank bolted to the wall's stud"
+      },
+      {
+       "id": "frame",
+       "grain": "none",
+       "material": "cast iron"
+      },
+      {
+       "id": "wheel",
+       "grain": "none",
+       "material": "cast iron, turns"
+      },
+      {
+       "id": "crank",
+       "grain": "none",
+       "material": "iron, turns"
+      }
+     ],
+     "note": "A drill press at $45 in Coombs 1882 p. 124; Boynton's upright (patents 1872-73) 42 to 54 in long. Width and depth inferred from a 2 x 2 ft space (PB I p. 33).",
+     "chatgpt": "The wheel and crank separate nodes with their pivots on their axles."
+    },
+    {
+     "id": "drills",
+     "kit": "drill_steel",
+     "job": "the mine's hand steels: sixty a day to draw and temper, paid for fifty",
+     "size_cm": [
+      3,
+      91,
+      3
+     ],
+     "material": "7/8 in octagon steel, a flared curved bit at one end, the other struck",
+     "finish": "dull steel, the bit straw and blue",
+     "wear": "heads mushroomed by sledges, bits either blunt and rounded (in) or bright and tempered (out)",
+     "qty": 24,
+     "source": [
+      "ihlseng1892",
+      "andre1878"
+     ],
+     "seen_from": "0.5 to 10 m",
+     "place": "in two bundles in the rack on the west wall by the shed door: blunt on the left, sharp on the right",
+     "members": [
+      {
+       "id": "steel",
+       "grain": "none",
+       "material": "tool steel; a dropped one rings and rolls"
+      }
+     ],
+     "note": "Hand sets 18, 22, 27, 36 and 40 in long (André 1878 pp. 22-23); bought in 14 ft bars and cut to 30 and 36 in (Ihlseng 1892 p. 322, Golden, Colorado). 1 in steel and under for single hand. A bit is flared and curved, wider than its shank.",
+     "chatgpt": "Two versions, blunt and sharp, and two lengths (22 and 36 in) by scaling the shank only. The tempered bit's colours run straw to blue over about an inch."
+    },
+    {
+     "id": "fire_tools",
+     "kit": "forge_fire_tools",
+     "job": "the fire's own shovel, poker and rake, on the forge's front",
+     "size_cm": [
+      12,
+      61,
+      8
+     ],
+     "material": "forged iron",
+     "finish": "black iron",
+     "wear": "the ends burnt thin",
+     "qty": 1,
+     "source": [
+      "om1861"
+     ],
+     "seen_from": "0.5 to 10 m",
+     "place": "leaning at the forge's right front corner",
+     "note": "The army's field forge carries a fire shovel, a poker and a split broom (Ordnance Manual 1861 p. 340). No sizes printed: 24 in inferred from the hearth's 48.",
+     "chatgpt": "Three loose pieces in one file, each its own node."
+    },
+    {
+     "id": "coal_heap",
+     "kit": "coal_heap",
+     "job": "smithing coal on the hearth's side and in the store: soft, black, fine",
+     "size_cm": [
+      90,
+      80,
+      35
+     ],
+     "material": "soft coal, fist to pea size",
+     "finish": "dull black with a few bright faces",
+     "wear": "dust drifting out from its foot",
+     "qty": 3,
+     "source": [
+      "strahorn1881",
+      "pb1"
+     ],
+     "seen_from": "0.5 to 10 m",
+     "place": "on the forge's right side; two in the store's bin",
+     "class": "furniture",
+     "note": "Crested Butte's coal was 'greatly prized for use in forges' (Strahorn 1881, about p. 21), and soft coal was the usual fuel (PB I p. 63). A heap's size is inferred from the bin.",
+     "members": [
+      {
+       "id": "heap",
+       "grain": "none",
+       "material": "coal, a heap that scatters; it burns"
+      }
+     ],
+     "chatgpt": "Low heap with a flat underside; a second small pan-sized heap (40 x 40 x 12) from the same atlas."
+    },
+    {
+     "id": "nails",
+     "kit": "nail_keg",
+     "job": "horseshoe nails and odd bolts",
+     "qty": 2,
+     "at": [
+      5.6,
+      4.4
+     ],
+     "source": [
+      "dc1888"
+     ]
+    },
+    {
+     "id": "lantern",
+     "kit": "iron_lantern",
+     "job": "a lantern on a nail by the big doors, for the last job of a winter day",
+     "qty": 1,
+     "place": "on the front wall between the big doors and the office, 1.8 m up"
+    },
+    {
+     "id": "rags",
+     "kit": "rags",
+     "job": "oil rags by the vise",
+     "qty": 1,
+     "place": "on the vise bench"
+    },
+    {
+     "id": "oil",
+     "kit": "oil_can",
+     "job": "for the drill and the axles",
+     "qty": 1,
+     "place": "on the vise bench"
+    },
+    {
+     "id": "pail",
+     "kit": "zinc_pail",
+     "job": "carries water to the tub",
+     "qty": 1,
+     "at": [
+      1.5,
+      7.6
+     ]
+    },
+    {
+     "id": "broom",
+     "kit": "broom",
+     "job": "never used enough",
+     "qty": 1,
+     "place": "against the back partition by his room's door"
+    },
+    {
+     "id": "mending",
+     "kit": "crate",
+     "job": "the crate of the town's things to mend (the Tuesday quirk): a hinge, a pump handle, a stove door",
+     "qty": 1,
+     "at": [
+      0.6,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shoeing_shed",
+   "level": "ground",
+   "rect": [
+    -4.1,
+    0.3,
+    0.0,
+    7.3
+   ],
+   "use": "the shoeing shed: a lean-to open to the west and the street, earth floor, where the horses stand; a kicker goes in the stocks. **Built in code:** the shed and the stocks (four posts four feet in the ground and eight above it, 2 1/2 ft apart, plates over them, a belly-band on a roller: The Practical Horseshoer pp. 85-86), because they hold a horse up; two wall rings",
+   "props": [
+    {
+     "id": "shoeing_box",
+     "kit": "shoeing_box",
+     "job": "his box, dragged from horse to horse by its bail: knife, rasp, pincers, nails",
+     "size_cm": [
+      46,
+      25,
+      25
+     ],
+     "material": "pine boards, a sloping front, an iron bail",
+     "finish": "bare pine",
+     "wear": "the bottom worn by the ground, hoof parings in it, the bail's middle bright",
+     "qty": 1,
+     "source": [
+      "ph1889"
+     ],
+     "seen_from": "0.5 to 10 m",
+     "at": [
+      -1.25,
+      2.6
+     ],
+     "members": [
+      {
+       "id": "ends",
+       "grain": "y",
+       "material": "pine"
+      },
+      {
+       "id": "sides",
+       "grain": "x",
+       "material": "pine"
+      },
+      {
+       "id": "bottom",
+       "grain": "x",
+       "material": "pine"
+      },
+      {
+       "id": "bail",
+       "grain": "none",
+       "material": "iron"
+      }
+     ],
+     "note": "The Practical Horseshoer p. 48: 18 in long, 10 wide, 10 high at the back and 6 at the front, an iron bail over it. The rasp in it 12 in (Ordnance Manual 1861 p. 340).",
+     "chatgpt": "Its tools (a 12 in rasp, a hoof knife, pincers, a shoeing hammer) as four loose nodes in the same file."
+    },
+    {
+     "id": "hoof_stand",
+     "kit": "hoof_stand",
+     "job": "the post a horse's foot rests on while he clinches",
+     "size_cm": [
+      41,
+      41,
+      43
+     ],
+     "material": "a 3 x 3 post on a round oak base, its top rounded",
+     "finish": "bare oak",
+     "wear": "the top dished and polished",
+     "qty": 1,
+     "source": [
+      "ph1889"
+     ],
+     "seen_from": "0.5 to 10 m",
+     "at": [
+      -2.9,
+      3.3
+     ],
+     "members": [
+      {
+       "id": "base",
+       "grain": "x",
+       "material": "oak, round"
+      },
+      {
+       "id": "post",
+       "grain": "y",
+       "material": "oak"
+      }
+     ],
+     "note": "The Practical Horseshoer p. 55: a 3 x 3 in post 17 in high on a 16 in round oak base."
+    },
+    {
+     "id": "shoes",
+     "kit": "horseshoe",
+     "job": "new shoes hung in rows on the wall, the old ones in a heap: the shop's sign without a word",
+     "size_cm": [
+      12,
+      15,
+      1
+     ],
+     "material": "wrought iron, eight nail holes in two creased grooves",
+     "finish": "black (new), red with rust (old)",
+     "wear": "new: scaled black from the works; old: thinned at the toe, two nails still in",
+     "qty": 40,
+     "source": [
+      "hh1884",
+      "dc1888"
+     ],
+     "seen_from": "0.5 to 10 m",
+     "place": "in rows on nails on the shed's wall by size, a dozen loose in a keg, a heap of old ones in the corner",
+     "members": [
+      {
+       "id": "shoe",
+       "grain": "none",
+       "material": "iron, loose; it rings"
+      }
+     ],
+     "note": "Bought by the keg, Nos. 1 to 8, about 5 to 8 1/2 in long and 4 1/8 to 6 3/4 wide (Huntington Hopkins 1884 p. 47; the fractions read from a scan's text): a No. 2, a fore shoe of 20 oz.",
+     "chatgpt": "Two meshes: a new fore shoe and a worn one with bent nails."
+    },
+    {
+     "id": "shoe_keg",
+     "kit": "nail_keg",
+     "job": "shoes by the hundredweight",
+     "qty": 3,
+     "at": [
+      -0.4,
+      1.2
+     ],
+     "source": [
+      "dc1888"
+     ]
+    },
+    {
+     "id": "bridle",
+     "kit": "bridle",
+     "job": "halters and a bridle for the horses waiting",
+     "qty": 2,
+     "place": "on the shed's wall pegs"
+    },
+    {
+     "id": "droppings",
+     "kit": "horse_droppings",
+     "job": "a horse was here an hour ago",
+     "qty": 2,
+     "at": [
+      -3.0,
+      5.2
+     ]
+    },
+    {
+     "id": "stool",
+     "kit": "bar_stool",
+     "job": "his low seat for nailing up",
+     "qty": 1,
+     "place": "under the shoe rows; cut down (PropKit.fit)"
+    },
+    {
+     "id": "horse",
+     "part": "Horse",
+     "job": "the horse in for shoes, tied at the wall ring (the street's hitching and horse code); and the one nobody fetched (a quirk)",
+     "qty": 1,
+     "at": [
+      -2.1,
+      4.9
+     ],
+     "facing": 0
+    }
+   ],
+   "lamps": [
+    {
+     "kit": "iron_lantern",
+     "wall": "west",
+     "at": 1.2,
+     "height": 1.9,
+     "energy": 0.7,
+     "reach": 5.0,
+     "lit": [
+      17,
+      18
+     ]
+    }
+   ]
+  },
+  {
+   "id": "office",
+   "level": "ground",
+   "rect": [
+    4.5,
+    0.1,
+    7.2,
+    3.05
+   ],
+   "use": "the plank office off the walk: where a customer sits, reads him his bills and writes in the day book",
+   "windows": [
+    {
+     "wall": "front",
+     "at": 6.45,
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.95
+    },
+    {
+     "wall": "east",
+     "at": 1.6,
+     "w": 0.75,
+     "h": 0.9,
+     "sill": 1.2
+    }
+   ],
+   "props": [
+    {
+     "id": "desk",
+     "kit": "owner_desk",
+     "job": "his desk: he keeps it for show and for the drawer that locks",
+     "qty": 1,
+     "at": [
+      6.7,
+      1.7
+     ],
+     "facing": 270
+    },
+    {
+     "id": "chair",
+     "kit": "chair",
+     "job": "where the customer sits to read him his own bills",
+     "qty": 1,
+     "at": [
+      5.7,
+      1.9
+     ],
+     "facing": 90
+    },
+    {
+     "id": "day_book",
+     "kit": "day_book",
+     "job": "the day book in other people's hands (he can't write: proposed)",
+     "qty": 1,
+     "place": "on the desk"
+    },
+    {
+     "id": "ink",
+     "kit": "ink_set",
+     "job": "for whoever does the writing",
+     "qty": 1,
+     "place": "on the desk"
+    },
+    {
+     "id": "prices",
+     "kit": "price_board",
+     "job": "what a set of shoes costs",
+     "qty": 1,
+     "at": [
+      4.6,
+      2.6
+     ],
+     "facing": 90
+    },
+    {
+     "id": "pegs",
+     "kit": "coat_pegs",
+     "job": "his coat and his clean apron",
+     "qty": 1,
+     "place": "on the office's west wall by the back door, 1.7 m up"
+    },
+    {
+     "id": "lamp",
+     "kit": "oil_lamp",
+     "job": "lit only when someone's reading to him",
+     "qty": 1,
+     "place": "on the desk"
+    },
+    {
+     "id": "shelf",
+     "kit": "shelves",
+     "job": "hinges, latches and coffin plates, made ahead",
+     "qty": 1,
+     "at": [
+      6.95,
+      2.75
+     ],
+     "facing": 270
+    }
+   ]
+  },
+  {
+   "id": "his_room",
+   "level": "ground",
+   "rect": [
+    0.1,
+    8.28,
+    4.25,
+    12.09
+   ],
+   "use": "(proposed, people.json) his room behind the forge wall: a bed with its head by the warm stack, a chest, a table; no stove, the forge's stack heats it",
+   "windows": [
+    {
+     "wall": "back",
+     "at": 2.1,
+     "w": 0.75,
+     "h": 0.9,
+     "sill": 1.2
+    },
+    {
+     "wall": "west",
+     "at": 9.93,
+     "w": 0.75,
+     "h": 0.9,
+     "sill": 1.2
+    }
+   ],
+   "lamps": [
+    {
+     "kit": "reflector_lamp",
+     "wall": "west",
+     "at": 11.0,
+     "height": 1.6,
+     "energy": 0.7,
+     "reach": 4.5,
+     "lit": [
+      18,
+      20
+     ]
+    }
+   ],
+   "props": [
+    {
+     "id": "bed",
+     "kit": "iron_cot",
+     "job": "his bed, its head by the forge's warm stack (proposed, people.json)",
+     "qty": 1,
+     "at": [
+      3.75,
+      10.25
+     ],
+     "facing": 0
+    },
+    {
+     "id": "blankets",
+     "kit": "folded_blanket",
+     "job": "two, army",
+     "qty": 2,
+     "place": "on the bed"
+    },
+    {
+     "id": "chest",
+     "kit": "travelling_trunk",
+     "job": "his chest (what's in it is people.json's, proposed)",
+     "qty": 1,
+     "at": [
+      0.6,
+      11.2
+     ],
+     "facing": 90
+    },
+    {
+     "id": "washstand",
+     "kit": "washstand",
+     "job": "where he gets the black off, mostly",
+     "qty": 1,
+     "at": [
+      3.5,
+      11.8
+     ],
+     "facing": 180
+    },
+    {
+     "id": "table",
+     "kit": "table",
+     "job": "he eats here",
+     "qty": 1,
+     "at": [
+      1.9,
+      10.9
+     ],
+     "facing": 0
+    },
+    {
+     "id": "chair_2",
+     "kit": "chair",
+     "job": "one chair",
+     "qty": 1,
+     "at": [
+      1.9,
+      11.6
+     ],
+     "facing": 180
+    },
+    {
+     "id": "cup",
+     "kit": "tin_cup",
+     "job": "coffee boiled on the forge",
+     "qty": 1,
+     "place": "on the table"
+    },
+    {
+     "id": "pot",
+     "kit": "coffeepot",
+     "job": "carried in from the forge's edge",
+     "qty": 1,
+     "place": "on the table"
+    },
+    {
+     "id": "pegs_2",
+     "kit": "hat_pegs",
+     "job": "his Sunday hat",
+     "qty": 1,
+     "place": "by the door, 1.7 m up"
+    }
+   ]
+  },
+  {
+   "id": "store",
+   "level": "ground",
+   "rect": [
+    4.35,
+    8.28,
+    7.2,
+    12.09
+   ],
+   "use": "the coal and the bar iron, in off the rear lane. **Built in code:** the coal bin's boards and the bar rack (pins in the wall's studs: PB I p. 74) with its bars, straight members",
+   "props": [
+    {
+     "id": "barrels",
+     "kit": "barrel",
+     "job": "charcoal, and old iron worth keeping",
+     "qty": 2,
+     "at": [
+      4.8,
+      8.8
+     ]
+    },
+    {
+     "id": "crates",
+     "kit": "crate",
+     "job": "borax and boxes of bolts",
+     "qty": 2,
+     "at": [
+      5.5,
+      8.65
+     ]
+    },
+    {
+     "id": "rope",
+     "kit": "rope_coil",
+     "job": "for slinging a wheel",
+     "qty": 1,
+     "place": "on a nail by the back door"
+    }
+   ]
+  },
+  {
+   "id": "yard",
+   "level": "ground",
+   "rect": [
+    7.4,
+    0.0,
+    14.7,
+    12.2
+   ],
+   "use": "the tyre yard on the lane, across it from the wagonwright: a plank platform with a rod up its middle to set a tyre on (PB IV pp. 71-73; **built in code**), the bender, the old iron, the grindstone by the gate",
+   "props": [
+    {
+     "id": "tyres",
+     "kit": "wagon_tyre",
+     "job": "iron tyres waiting for their wheels, and old ones for scrap: the shop's trade seen from the lane",
+     "size_cm": [
+      122,
+      5,
+      122
+     ],
+     "material": "a hoop of flat iron, 2 in wide and 1/2 in thick, one weld",
+     "finish": "rust brown (old), scale black (new)",
+     "wear": "the tread face bright on the old ones",
+     "qty": 5,
+     "source": [
+      "pb4",
+      "dc1888"
+     ],
+     "seen_from": "0.5 to 30 m",
+     "at": [
+      8.2,
+      10.9
+     ],
+     "members": [
+      {
+       "id": "tyre",
+       "grain": "none",
+       "material": "wrought iron hoop; it rolls and rings"
+      }
+     ],
+     "note": "A tyre is cut to its wheel with the traveler; the kit's wagon wheel sets this one's size: fit it to assets/props/kit/wagon_wheel.json, never the other way round. 48 in stands in for a hind wheel.",
+     "chatgpt": "Read the kit's wagon_wheel size and make the tyre's inside a few millimetres under the rim: it goes on hot."
+    },
+    {
+     "id": "bender",
+     "kit": "tyre_bender",
+     "job": "three rollers and a crank that curl a straight bar into a tyre",
+     "size_cm": [
+      75,
+      45,
+      107
+     ],
+     "material": "cast iron frame and rollers on a post, a long crank",
+     "finish": "black iron, a red maker's paint nearly gone",
+     "wear": "rollers bright, the crank's grip polished",
+     "qty": 1,
+     "source": [
+      "dc1888"
+     ],
+     "seen_from": "0.5 to 20 m",
+     "at": [
+      8.6,
+      8.9
+     ],
+     "members": [
+      {
+       "id": "post",
+       "grain": "y",
+       "material": "6 x 6 pine post in the ground"
+      },
+      {
+       "id": "frame",
+       "grain": "none",
+       "material": "cast iron"
+      },
+      {
+       "id": "rollers",
+       "grain": "none",
+       "material": "iron, turn"
+      },
+      {
+       "id": "crank",
+       "grain": "none",
+       "material": "iron, turns"
+      }
+     ],
+     "note": "Dunham Carrigan 1888 p. 594: three-roller benders of 102 to 369 lb. No outside sizes printed: inferred from the weight and a man's crank height.",
+     "chatgpt": "Find a period engraving of a three-roller tire bender with dimensions and cite it. Crank and rollers on their own pivots."
+    },
+    {
+     "id": "traveler",
+     "kit": "traveler",
+     "job": "the measuring wheel run round a wheel's rim, then inside its tyre",
+     "size_cm": [
+      20,
+      33,
+      3
+     ],
+     "material": "an iron disc on a forked handle, a pointer",
+     "finish": "black iron",
+     "wear": "the disc's edge bright, a chalk mark on it",
+     "qty": 1,
+     "source": [
+      "dc1888",
+      "pb4"
+     ],
+     "seen_from": "0.5 to 10 m",
+     "place": "hung on the bender's post",
+     "note": "Dunham Carrigan 1888 lists metal travelers with an index hand; the 8 in wheel is a museum's 'Green River' one, seen in a search result only. A slate pencil's mark is best (PB IV p. 71). The handle's length inferred.",
+     "chatgpt": "The disc turns on its own pivot."
+    },
+    {
+     "id": "grindstone",
+     "kit": "grindstone",
+     "job": "edges for the whole street: axes, chisels, the butcher's knives",
+     "size_cm": [
+      107,
+      61,
+      100
+     ],
+     "material": "a sandstone wheel 24 in across, in a pine frame with a crank and a treadle, a drip can",
+     "finish": "grey-buff stone, bare pine",
+     "wear": "the stone worn out of round, the frame rust-streaked under it",
+     "qty": 1,
+     "source": [
+      "foster1883",
+      "pb2"
+     ],
+     "seen_from": "0.5 to 20 m",
+     "at": [
+      8.4,
+      3.6
+     ],
+     "facing": 90,
+     "members": [
+      {
+       "id": "legs",
+       "grain": "y",
+       "material": "pine"
+      },
+      {
+       "id": "rails",
+       "grain": "x",
+       "material": "pine"
+      },
+      {
+       "id": "stone",
+       "grain": "none",
+       "material": "sandstone, turns; solid"
+      },
+      {
+       "id": "crank",
+       "grain": "none",
+       "material": "iron, turns"
+      }
+     ],
+     "note": "Foster 1883 p. 67: frames 42 in outside, 30 inside for a stone of 100-110 lb. Width and height inferred. (PB II p. 255: 30 in stones are typical in shops.)",
+     "chatgpt": "Stone and crank turn together on one pivot."
+    },
+    {
+     "id": "wheels",
+     "kit": "wagon_wheel",
+     "job": "wheels in for tyres (the street's own already lean here: config/valley_street.json)",
+     "qty": 2,
+     "place": "against the east wall, by the street's own"
+    },
+    {
+     "id": "horses_saw",
+     "kit": "saw_horse",
+     "job": "holds a wheel to be measured",
+     "qty": 2,
+     "at": [
+      10.0,
+      3.2
+     ]
+    },
+    {
+     "id": "barrel_w",
+     "kit": "water_barrel",
+     "job": "water to shrink a tyre: pour it round fast",
+     "qty": 1,
+     "at": [
+      9.3,
+      7.0
+     ]
+    }
+   ]
+  }
+ ],
+ "quirks": [
+  {
+   "name": "Tuesday",
+   "room": "shop",
+   "what": "Whatever you bring him will be ready Tuesday. A crate by the big doors holds the town's broken things, each with a chalk mark: a pump handle, a stove door, a hinge off the saloon.",
+   "who": "the smith, and everyone who's waiting (Main Street's rail-post line: 'He said Tuesday a month of Tuesdays', #2154)",
+   "meets": "look in the crate and see whose things are still there; work for him an hour and one thing goes home, mended, to where it belongs (#2036)",
+   "fixed": "a piece at a time, when someone helps; the crate never quite empties",
+   "lines": [
+    "Tuesday.",
+    "It is Tuesday."
+   ]
+  },
+  {
+   "name": "Sixty strokes",
+   "room": "shop",
+   "what": "He keeps the mine's drills by chalk strokes on the big door's inside: sixty a day. Under them, in another hand, the mine's own count: fifty.",
+   "who": "the smith; the mine's man who fetches the drills",
+   "meets": "count the strokes, count the drills in the rack, and tell him which is right: it is his",
+   "fixed": "when someone counts them in front of the mine's man",
+   "lines": [
+    "Count 'em yourself. I'll wait."
+   ]
+  },
+  {
+   "name": "The bellows' bad breath",
+   "room": "shop",
+   "what": "The bellows have a split in the leather, patched with a boot tongue. Every second stroke they wheeze like an old man, and the fire dips with it. You can hear it from the street.",
+   "who": "the smith; the boy who pumps",
+   "meets": "the wheeze says he's working before you see him; pump it yourself and the fire follows your hand; hold the patch and it stops",
+   "fixed": "when a new hide comes up on the freight; the patch is on his list for Tuesday",
+   "lines": [
+    "Don't stop. She only quits when you do."
+   ]
+  },
+  {
+   "name": "The door of brands",
+   "room": "office",
+   "what": "Every branding iron he makes is tried once, hot, on the inside of the office door. The door is a book of every outfit for forty miles.",
+   "who": "any rider with a horse; the sheriff",
+   "meets": "match a horse's brand to the door and know whose it is; the newest one is still black and smells",
+   "fixed": "never; he starts on the wall when the door's full",
+   "lines": [
+    "Newest one's by the latch. Don't lean on it."
+   ]
+  },
+  {
+   "name": "Black hands",
+   "room": "office",
+   "what": "Hand him a paper and he shows you his palms and hands it back: 'Read it out, I'll dirty it.' He does it on Sundays too, washed. (Rests on people.json's proposed fact that he can't read.)",
+   "who": "anyone with a bill, a letter, an order",
+   "meets": "read it to him straight, or don't: he acts on what you say it said",
+   "fixed": "never spoken of; he'd rather lose the money",
+   "lines": [
+    "Read it out. My hands are black."
+   ]
+  },
+  {
+   "name": "The horse nobody fetched",
+   "room": "shoeing_shed",
+   "what": "A bay, shod and paid for in the spring, never collected. It stands at the shed's end eating his hay. He won't name it, and calls it 'that'.",
+   "who": "the smith; a passing buyer; the player",
+   "meets": "he adds its keep to a bill in chalk with nobody's name on it; take it out for him now and then and he'll say what he thinks happened to its rider",
+   "fixed": "when its owner, or someone who says so, turns up",
+   "lines": [
+    "Whose? If I knew whose, he'd owe me for hay."
+   ]
+  }
+ ],
+ "lighting": {
+  "sections": [
+   {
+    "title": "The light here (the shared rig, #2132; every light has a source you can point at)",
+    "body": [
+     "**The forge is the shop's lamp.** One warm light (about 1,600 K at a working heat, the colour of the coals, not of a lamp) at the fire, 0.8 m up, under the hood: the hood keeps it off the rafters, so it falls on his front, the anvil, the tub's water and the floor between, and throws his shadow at the big doors. It is the room's **one shadowed light by day and night**. Energy follows the bellows: low at rest, up over about a second on each stroke, down over three. Reach about 7 m. When fire is in the valley (#1129) this light belongs to that fire and goes out with it.",
+     "**Day:** the big doors are the key, a cool sheet of north sky (the front faces north, so no sun comes in by them) reaching to the anvil; the pair to the shed a second; the bench's east window gives the morning sun on the vise, the west one the late sun through the forge's smoke. The far corners stay dark: soot-black boards, no fill beyond the rig's own. A bright fire deep in a dark shop is what the street sees.",
+     "**Dusk (17 to 18):** the lantern on its nail by the doors and one in the shed. He stops at 18.",
+     "**Night:** the fire banked under ash: a dull red a hand across, energy about a tenth, no flicker, seen through the gaps of the shut doors. His window on the lane lit 18 to 20 (he's in bed by eight), the reflector lamp on the west wall; then nothing but the red.",
+     "**Sundays:** the fire banked all day; the big doors open; the light is the sky's.",
+     "**Sparks and scale** at the anvil light nothing: drawn, not lights. The hot iron glows by its own material (orange to dull red as it cools), not a light either.",
+     "**Smoke:** thin haze under the rafters while he works, and out of the stack; the soot on the boards over the forge is the building's wear (the lamps' soot path), blackest over the hood.",
+     "**Count:** four lamps and the fire; one shadowed (the fire; the lantern by the doors takes the shadow only when the fire is banked), under the rig's cap of two."
+    ]
+   }
+  ]
+ },
+ "sources": {
+  "valley": {
+   "title": "config/valley.json's lot 15 and docs/briefs/valley-plan.md",
+   "date": "2026-11",
+   "what": "the lot, its walk, its order on the south side",
+   "url": "docs/briefs/valley-plan.md"
+  },
+  "pb1": {
+   "title": "M. T. Richardson (ed.), Practical Blacksmithing, vol. I",
+   "date": "1889",
+   "what": "letters from working smiths: brick forges pp. 33-48, benches and tool racks pp. 33-35, 76-78, bellows pp. 61-62, 74, 89, a country shop's plan pp. 72-74, anvil blocks pp. 114-121, hammers pp. 137-139",
+   "url": "https://archive.org/details/practicalblacks03richgoog"
+  },
+  "pb2": {
+   "title": "Practical Blacksmithing, vol. II",
+   "date": "1889-91",
+   "what": "swage block and cone p. 219, grindstones p. 255",
+   "url": "https://archive.org/details/practicalblacks00richgoog"
+  },
+  "pb4": {
+   "title": "Practical Blacksmithing, vol. IV",
+   "date": "1891",
+   "what": "tyres: heating on the forge p. 53, a tyre hearth p. 54, setting on a platform pp. 71-73, tyre hooks pp. 93-94",
+   "url": "https://archive.org/details/practicalblacks02richgoog"
+  },
+  "ph1889": {
+   "title": "M. T. Richardson (ed.), The Practical Horseshoer",
+   "date": "1889",
+   "what": "shoeing boxes pp. 48-51, foot stands pp. 55-56, slings and stocks pp. 78-86",
+   "url": "https://archive.org/details/practicalhorsesh00rich"
+  },
+  "hh1884": {
+   "title": "Huntington, Hopkins & Co., Catalogue of Hardware (San Francisco)",
+   "date": "1884",
+   "what": "bellows p. 26, horseshoes by number p. 47, bar iron, coal in sacks",
+   "url": "https://archive.org/details/HuntingtonHopkinsCatalogOfHardware1884"
+  },
+  "dc1888": {
+   "title": "Dunham, Carrigan & Co., hardware catalogue (San Francisco)",
+   "date": "1888",
+   "what": "tongs p. 493, bellows p. 586, tyre upsetters p. 593, tyre benders p. 594, travelers, horseshoes and nails",
+   "url": "https://archive.org/details/duncarri1888unse"
+  },
+  "coombs1882": {
+   "title": "Coombs & Co., iron, steel and blacksmiths' tools catalogue (Fort Wayne)",
+   "date": "1882",
+   "what": "vises p. 77, swage blocks pp. 78-79, tyre shrinkers p. 102, a drill press p. 124",
+   "url": "https://archive.org/details/coombscoironstee00coom"
+  },
+  "foster1883": {
+   "title": "Thomas Foster & Sons, wholesale hardware catalogue (Utica)",
+   "date": "1883",
+   "what": "tuyere irons p. 32, grindstone frames p. 67",
+   "url": "https://archive.org/details/ThomasFosterSonsWholesaleHardwareIllusCatalog1883"
+  },
+  "eagle1885": {
+   "title": "Patent Eagle Anvils (Mark Fisher's patent), a dealer's catalogue pages",
+   "date": "1885",
+   "what": "anvil weights and faces p. 329",
+   "url": "https://archive.org/details/PatentEagleAnvils1885"
+  },
+  "boynton1885": {
+   "title": "Boynton upright drills",
+   "date": "1885 (patents 1872-73)",
+   "what": "hand-cranked drills 42 to 54 in long, 95 to 160 lb",
+   "url": "https://archive.org/details/BoyntonUprightDrills1885"
+  },
+  "om1861": {
+   "title": "US Army, The Ordnance Manual",
+   "date": "1861",
+   "what": "the field forge's bellows, piece by piece; smith's and farrier's tools p. 340",
+   "url": "https://archive.org/details/cu31924031187887"
+  },
+  "andre1878": {
+   "title": "George G. André, Rock Blasting",
+   "date": "1878",
+   "what": "hand drills: lengths pp. 22-23, sharpening and tempering pp. 7-12",
+   "url": "https://archive.org/details/rockblastingapr00andrgoog"
+  },
+  "ihlseng1892": {
+   "title": "M. C. Ihlseng, A Manual of Mining (Golden, Colorado)",
+   "date": "1892",
+   "what": "the mine smithy p. 317, drill steel and its sharpening pp. 314-324 (ten years late)",
+   "url": "https://archive.org/details/amanualminingba00minegoog"
+  },
+  "strahorn1881": {
+   "title": "R. E. Strahorn, Gunnison and San Juan",
+   "date": "1881",
+   "what": "Crested Butte's coal 'greatly prized for use in forges', about p. 21",
+   "url": "https://archive.org/details/gunnisonsanjuanl00strarich"
+  },
+  "tredway1895": {
+   "title": "Tredway hardware catalogue",
+   "date": "1895",
+   "what": "cones p. 66, swage blocks p. 68, vises p. 71 (thirteen years late: a fallback)",
+   "url": "https://archive.org/details/TredwayHardware1895Catalogue"
+  },
+  "holmstrom": {
+   "title": "J. G. Holmstrom, Modern Blacksmithing",
+   "date": "c. 1900",
+   "what": "the floor p. 31, the anvil's height and its place from the fire pp. 33-34 (late: a fallback)",
+   "url": "https://archive.org/details/modernblacksmith03holm"
+  },
+  "ringling_anvil": {
+   "title": "Anvil, Peter Wright, The Ringling (read from a search result only)",
+   "date": "19th century",
+   "what": "99 lb: 9 1/2 in high, 21 1/4 long, 8 3/8 wide",
+   "url": "https://emuseum.ringling.org/objects/29844/anvil"
+  },
+  "ford_vise": {
+   "title": "Leg vise, The Henry Ford (read from a search result only)",
+   "date": "1840-65",
+   "what": "41 in high, 20 1/2 wide",
+   "url": "https://www.thehenryford.org/collections/explore/artifact/115260"
+  },
+  "ncha_bellows": {
+   "title": "Blacksmith's bellows, Lincoln County Historical Association (read from a search result only)",
+   "date": "undated",
+   "what": "37.6 in wide, 80 long",
+   "url": "https://hub.catalogit.app/lincoln-county-historical-association/folder/entry/fd1f02c0-3893-11ee-a818-6179d0f46a18"
+  },
+  "sanborn_silverton": {
+   "title": "Sanborn fire maps of Silverton, Colorado: October 1883 (sheet 1) and August 1886 (sheets 1-2)",
+   "date": "1883, 1886",
+   "what": "seven Green Street smithies, all one storey with shingle roofs, scaled off the maps' bar to about a foot: 20 x 34, 25 x 35 and 21 x 42 ft (this one with a 13 ft back room behind a partition) in 1883; 23 x 34 ft with a frame room attached behind in 1886",
+   "url": "https://www.loc.gov/item/sanborn01076_001/"
+  },
+  "sanborn_leadville": {
+   "title": "Sanborn fire map of Leadville, Colorado, September 1883 (sheets 2-3)",
+   "date": "1883",
+   "what": "smithies of 22 x 38, 26 x 58 (with a wagon shop) and 29 x 37 ft, scaled off the map",
+   "url": "https://www.loc.gov/item/sanborn01031_001/"
+  },
+  "sanborn_georgetown": {
+   "title": "Sanborn fire map of Georgetown, Colorado, July 1886 (sheet 1)",
+   "date": "1886",
+   "what": "615 Brownell: 21 x 66 ft with a wagon shop behind a partition, two brick squares by the side wall (read here as forges) and a side lean-to 6 1/2 x 23 ft",
+   "url": "https://www.loc.gov/item/sanborn01003_001/"
+  },
+  "habs_bennett": {
+   "title": "HABS SD-8, Fort Bennett, the blacksmith shop, built 1880: measured drawing and photographs",
+   "date": "1880 (drawn later)",
+   "what": "a log smithy 22 x 16 ft, dirt floor, double doors 6 ft wide by 6 ft 8 in with a window close beside them, a sheet-metal forge hood, horseshoes hung on the tie beam",
+   "url": "https://www.loc.gov/item/sd0001/"
+  },
+  "habs_silverton": {
+   "title": "HABS CO-53-T, blacksmith shop, Blair Street, Silverton, Colorado: photograph of 1971",
+   "date": "building's date not given",
+   "what": "a false front lettered 'Blacksmithing' on a log shop, a braced plank door",
+   "url": "https://www.loc.gov/item/co0063/"
+  },
+  "traeger": {
+   "title": "Traeger's blacksmith shop, Porterville, California: photograph of 1890",
+   "date": "built 1880",
+   "what": "a plain board-and-batten gable, a louvred vent high in it, one wide door off the middle, a plank apron before it, a tall sash window beside the door, no sign",
+   "url": "https://archive.org/details/cvicl_002974"
+  },
+  "pb3": {
+   "title": "Practical Blacksmithing, vol. III (M. T. Richardson, ed.)",
+   "date": "1890",
+   "what": "a shop 'well lighted by windows', the steel heated 'in the shade' (pp. 151-152)",
+   "url": "https://archive.org/details/practicalblacksm03richuoft"
+  }
+ }
+}

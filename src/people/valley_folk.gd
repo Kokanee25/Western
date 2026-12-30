@@ -139,6 +139,8 @@ func refuses_you(ids: Array) -> Array:
 
 ## What the town says to send you on (the direction pass, #1874; TownDirection).
 var direction: TownDirection
+## The doctor, acting sheriff, and what he makes of the deputy (#2231, TownBadge; config/badge.json).
+var badge: TownBadge
 ## The town drunk (TownDrunk, #1312) and his notes about town (DrunkNotes).
 var drunk: TownDrunk
 ## Day 1's supply run (DayOne, #1850).
@@ -213,6 +215,8 @@ var law: TownLaw
 var happen: TownHappenings
 ## The manners list (#1274, TownManners; config/manners.json): small deeds answered by who minds them.
 var manners: TownManners
+## What happened in front of people, and whether anyone spoke to it (#2233, TownMoments).
+var moments: TownMoments
 ## Men talking to each other in your hearing (#1293).
 var overheard: Overheard
 ## The saloon at night as a room (townsfolk step 10, #1157): its mood, the bits, the hush.
@@ -288,6 +292,7 @@ func _ready() -> void:
 	# What stops an exchange (#1293): a shot, your shout, one of its men saying something else.
 	Events.shot_fired.connect(_heard_shot)
 	Speech.source(&"quiet", speech_quiet)
+	Speech.source(&"shots", speech_shots)
 	Speech.source(&"knows", speech_knows)  # (#2078: what a man could know, from the town's news)
 	Events.shouted.connect(_heard_shout)
 	Events.spoke.connect(_heard_spoke)
@@ -329,6 +334,7 @@ func _ready() -> void:
 	var dd := TownDirection.load_data()
 	if not dd.is_empty():
 		direction = TownDirection.new(self, dd)
+	badge = TownBadge.new(self)
 	# Day 1's supply run (#1850): the errands, the approaches, the barber's door.
 	if FileAccess.file_exists(DayOne.DATA):
 		day_one = DayOne.new(self)
@@ -352,6 +358,10 @@ func _ready() -> void:
 	Events.hours_passed.connect(_on_hours_passed)
 	Events.hour_changed.connect(_on_hour)
 	Events.deed.connect(_on_damage)
+	moments = TownMoments.new(self)
+	if data.has("silences"):
+		moments.silences = TownSilences.new(self, data.silences)
+	moments.start()
 	_prebuild.call_deferred()
 
 
@@ -362,6 +372,8 @@ func _notification(what: int) -> void:
 			Events.deed.disconnect(manners._on_deed)  # (#1274: the signal kept it, and its folk, alive)
 		if happen != null and Events.deed.is_connected(happen._on_deed):
 			Events.deed.disconnect(happen._on_deed)  # (#993, as manners')
+		if moments != null:
+			moments.stop()
 		for man: HumanBody in _waiting.values():
 			if is_instance_valid(man) and not man.is_inside_tree():
 				man.free()
@@ -418,8 +430,16 @@ func _physics_process(delta: float) -> void:
 		var th := Prof.start()
 		happen.step(delta)  # a dispute, a theft (#993): one check when none's planned or running
 		Prof.stop(&"happenings", th)
+	if moments:
+		var tq := Prof.start()
+		moments.step(delta)
+		Prof.stop(&"moments", tq)
 	if direction:
 		direction.step(delta)
+	if badge:
+		var tw := Prof.start()
+		badge.step(delta)
+		Prof.stop(&"valley_folk", tw)
 	if stages:
 		var tb := Prof.start()
 		stages.step(delta)
@@ -633,6 +653,17 @@ func town_day() -> int:
 func day_kind(d: int) -> StringName:
 	return daybook.day_kind(d)
 
+
+## The hours a lit window shows ([from, to)): with the calendar's sky (#1832), from `dark_by_sun`[0]
+## hours before today's real sunset to [1] after tomorrow's sunrise; else the book's fixed `dark`.
+func dark_hours() -> Array:
+	var bd: Dictionary = data.get("book", {})
+	if not bd.has("dark_by_sun") or _clock == null or not bool(_clock.get(&"calendar_sky")):
+		return bd.get("dark", [18.0, 6.0])
+	var d := int(_clock.get(&"day"))
+	var m: Array = bd.dark_by_sun
+	return [Calendar.sun_times(d).y - float(m[0]), Calendar.sun_times(d + 1).x + float(m[1])]
+
 static func blocks_of(p: Dictionary, kind: StringName) -> Array:
 	return FolkDayBook.blocks_of(p, kind)
 
@@ -653,6 +684,12 @@ var _shot_ran := -INF
 
 func speech_quiet(want: Variant, _speaker: Node, _opts: Dictionary) -> bool:
 	return _ran - _shot_ran >= float(want)
+
+
+## Speech's `shots` need (#2230: "Somebody take that iron off him." of two men at their fists): one heard in town within
+## that many seconds.
+func speech_shots(want: Variant, _speaker: Node, _opts: Dictionary) -> bool:
+	return _ran - _shot_ran <= float(want)
 
 ## Speech's `knows` (#2078): what he saw, heard or was told, by the town's news. No news (a lab): he knows.
 func speech_knows(fact: Variant, speaker: Node, _opts: Dictionary) -> bool:
@@ -821,7 +858,7 @@ func shouted(p: Node) -> void:
 		law.shouted(p as Node3D)
 
 func claims_use(p: Node) -> bool:
-	return law != null and law.claims_use(p as Player)
+	return law != null and law.claims_use(p as Player) or manners != null and manners.held_up(p as Player) != null
 
 
 # --- FolkSave (folk_save.gd): its calls, as they were ----------------------------------------------
@@ -840,12 +877,12 @@ func load_laid(d: Dictionary) -> void:
 ## somewhere in it (his home, a door his day goes in at, a spot he stands or sits at); the rest aren't
 ## made. A spot in saloon B's set (a chair, the bar) is the set's hall's.
 func _keep_region() -> void:
-	if not ValleyRegion.on:
+	if not ValleyRegion.on or ValleyRegion.all_men:  # (`--region-men=all`: a film's moment takes the town's men)
 		return
 	var kept: Array = []
 	var left: PackedStringArray = []
 	for p: Dictionary in data.people:
-		if _in_region(p):
+		if _in_region(p) or ValleyRegion.men.has(String(p.id)):
 			kept.append(p)
 		else:
 			left.append(String(p.id))

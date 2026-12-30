@@ -35,6 +35,8 @@ TEXELS = 192  # a metre, as the factory's painted letters
 LETTERS = {
     "undertaker": {"lines": [["UNDERTAKER", 0.5], ["COFFINS · CASKETS · CABINET MAKING", 0.14]],
                    "gap": 0.1, "track": [0.08, 0.14]},
+    # The smithy's gable board (#2188). The trade alone: no source read gives an 1880s Colorado smith's wording.
+    "blacksmith": {"lines": [["BLACKSMITH", 0.34]], "gap": 0.1, "track": [0.1]},
 }
 PAINT = np.array([226, 222, 206], float)   # white lead, a few years on the board
 SHADE = np.array([58, 50, 42], float)

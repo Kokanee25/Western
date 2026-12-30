@@ -106,12 +106,13 @@ static func distance(map: Dictionary, at: Vector3, reach: float) -> float:
 	return best
 
 
-## The way to a point: along the town's places where he can't walk straight there.
-static func route(places: Waypoints, body: HumanBody, point: Vector3) -> Array[Vector3]:
+## The way to a point: along the town's places where he can't walk straight there. `skip`: bodies that
+## don't stand in his way (his own chair, whose seat the point is in: CivilianBrain._own_seat).
+static func route(places: Waypoints, body: HumanBody, point: Vector3, skip: Array[RID] = []) -> Array[Vector3]:
 	var t := Prof.start()
 	var out: Array[Vector3] = []
 	if places and body.is_inside_tree():
-		out = places.route_to_point(World.space(body), body.global_position, point, exclude(body))
+		out = places.route_to_point(World.space(body), body.global_position, point, exclude(body) + skip)
 	if out.is_empty():
 		out.append(point)
 	Prof.stop(&"fire_route", t)
@@ -121,10 +122,10 @@ static func route(places: Waypoints, body: HumanBody, point: Vector3) -> Array[V
 ## `route` asked a piece at a time (Waypoints.WayAsk: `step_shared()` till true, then `route_found`);
 ## null when there's nothing to ask (no places, or he isn't in the world): `route_found` gives the
 ## point. The same way as `route`.
-static func route_ask(places: Waypoints, body: HumanBody, point: Vector3) -> Waypoints.WayAsk:
+static func route_ask(places: Waypoints, body: HumanBody, point: Vector3, skip: Array[RID] = []) -> Waypoints.WayAsk:
 	if places == null or not body.is_inside_tree():
 		return null
-	return Waypoints.WayAsk.to_point(places, World.space(body), body.global_position, point, exclude(body))
+	return Waypoints.WayAsk.to_point(places, World.space(body), body.global_position, point, exclude(body) + skip)
 
 
 static func route_found(ask: Waypoints.WayAsk, point: Vector3) -> Array[Vector3]:

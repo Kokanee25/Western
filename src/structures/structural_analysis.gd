@@ -27,23 +27,78 @@ const SAME_SUPPORT := 0.03
 const ONE_BEARING := 0.2
 
 var tuning: TimberTuning
-## id -> newtons coming down through the member (its own weight and everything it carries)
-var load := {}
-## id -> demand / capacity, for checked members
-var utilisation := {}
-## id -> &"bending", &"compression", &"buckling" or &"joint": what's governing
-var mode := {}
-## id -> t along the member where it's working hardest (for where it snaps)
-var critical_t := {}
+## What it found, a member at a time: `load_of(id)` newtons coming down through the member (its own
+## weight and everything it carries), `utilisation_of` demand / capacity for a checked member,
+## `mode_of` what's governing (&"bending", &"compression", &"buckling", &"joint"; masonry's &"bearing",
+## &"bond"), `critical_t_of` t along the member where it's working hardest (for where it snaps).
+## Kept packed by the member's number (`_number_of`: its row in the support graph), 25 bytes a member
+## (#2209: as four dictionaries by id they were 83 bytes a load and 64 each of the rest, 2.1 MB of the
+## hotel's kept analysis); NaN, or mode 0, where a member has none.
+var _load := PackedFloat64Array()
+var _util := PackedFloat64Array()
+var _crit := PackedFloat64Array()
+var _mode := PackedByteArray()
+const MODES: Array[StringName] = [&"", &"bending", &"compression", &"buckling", &"joint", &"bearing", &"bond"]
+enum {_NONE, _BENDING, _COMPRESSION, _BUCKLING, _JOINT, _BEARING, _BOND}
+## The same as dictionaries by id, made for the asking (a test, a lab's table, a tool): every member's
+## at once. Whatever asks about one member in play asks `load_of` and the rest.
+var load: Dictionary:
+	get:
+		return _table(_load)
+var utilisation: Dictionary:
+	get:
+		return _table(_util)
+var critical_t: Dictionary:
+	get:
+		return _table(_crit)
+var mode: Dictionary:
+	get:
+		var out := {}
+		for n in _mode.size():
+			if _mode[n] != 0:
+				out[_id_of(n)] = MODES[_mode[n]]
+		return out
 ## Members with no load path to the ground.
 var falling: Array[StringName] = []
 ## Total load delivered to the ground (N): should equal the structure's weight.
 var ground_load := 0.0
-## What each member was handed from above last time, support id -> [contributor id, where (structure
-## space), N, ...], a contributor's together: kept between runs for the members `begin_update` doesn't
-## work out again. (One flat list, not lists in a dictionary: every member of a warmed building keeps
-## one, #2121.)
+## What each member was handed from above last time, a contributor's loads together: kept between runs
+## for the members `begin_update` doesn't work out again (`received_by(id)`). A load is packed, 24
+## bytes a load (`_LOAD`): the contributor's number (`_number_of`, int32), where in structure space
+## (three float32, as a Vector3 holds them) and N (float64), so what's read back is what was put in.
+## (#2209: as [id, where, N, ...] in an Array it was 72 bytes a load and four fifths of what a
+## building's analysis keeps: the hotel's 160,000 loads 13.7 MB of its 15.4.)
+##
+## Kept as one list a building (#2209: a list a support was an allocation each and a dictionary over
+## them, 31 MB in the planned town for 18 of loads). `_packed` holds every worked-out support's loads,
+## each support's behind how many bytes they are (int32, `_HEAD`); `_at[number]` is where a support's
+## begin, -1 for none. From the top, a member's list is packed as it's worked out: everything over it
+## has been by then, so nothing more comes. `_received` (support id -> its loads) holds the lists still
+## being handed to, and those an update has changed: `begin_update` takes what it works out again out of
+## the packed list (`_unpack`), and `_repack` puts them back once enough of the packed list is dead.
+var _packed := PackedByteArray()
+var _at := PackedInt32Array()
+## The bytes of `_packed` no support's any more.
+var _dead := 0
+## `_packed` has been added to since it was last cut to its size (`_trim`).
+var _loose := false
 var _received := {}
+const _LOAD := 24
+const _HEAD := 4
+## Packed again (on the worker) once more than one part in this many of `_packed` is dead.
+const REPACK_PART := 4
+## A contributor's number in its loads is its row in the structure's support graph as this analysis
+## began (`_rows`, row -> id: the graph's own list, not a copy), so nearly none needs a table (id -> int
+## for every member was 104 bytes each). One the graph doesn't hold (a cut's new end) gets the next
+## number past the rows, its id back from `_ids[number - _rows.size()]`; that one, and one whose record
+## has lost its row (links of its own since: looked up by its id, so it's the number it had), is in
+## `_number`.
+var _rows: Array[StringName] = []
+var _number := {}
+var _ids: Array[StringName] = []
+## From the top (`begin`): every member is worked out once, so none has last time's loads to take
+## back off its supports (`begin_update`'s members have).
+var _fresh := true
 
 
 func _init(t: TimberTuning = null) -> void:
@@ -77,8 +132,7 @@ func prepare(count: int) -> bool:
 	if _recs.size() != _sorted.size():
 		_recs.resize(_sorted.size())
 	for i in range(_prepared, to):
-		var m := _sorted[i]
-		_recs[i] = _structure.load_record(m) if is_instance_valid(m) else null
+		_recs[i] = _structure.record_of(_sorted[i])
 	_prepared = to
 	return _prepared >= _sorted.size()
 
@@ -100,6 +154,8 @@ func run_async() -> void:
 
 func _run_rest() -> void:
 	_advance(_prepared - _next)
+	if left() <= 0 and _dead * REPACK_PART > _packed.size():
+		_repack()
 
 
 ## Done with the worker (blocks till it is).
@@ -122,7 +178,9 @@ func running() -> bool:
 # done: FireSystem checks burning buildings that way, so a big one isn't one long frame).
 var _structure: Structure
 var _gone := {}
-var _sorted: Array[StructureMember] = []
+## The members to work out, top-down, by id: a record is taken from the node, or from the row of one
+## at rest as a row (Structure.record_of), so an update makes none (#2209).
+var _sorted: Array[StringName] = []
 var _next := 0
 ## The last begin_update's seeds and the members it works (for the labs).
 var last_seeds := 0
@@ -146,12 +204,21 @@ func begin(structure: Structure, extra_broken := {}) -> void:
 	var up := structure.by_stack()
 	for i in range(up.size() - 1, -1, -1):
 		if not _gone.has(up[i].member_id):
-			_sorted.append(up[i])
-	load.clear()
-	utilisation.clear()
-	mode.clear()
-	critical_t.clear()
-	_received.clear()
+			_sorted.append(up[i].member_id)
+	_received = {}
+	_packed = PackedByteArray()
+	_at = PackedInt32Array()
+	_dead = 0
+	_loose = true
+	_rows = structure.support_graph.ids if structure.support_graph != null else ([] as Array[StringName])
+	_number = {}
+	_ids = []
+	_load.clear()
+	_util.clear()
+	_crit.clear()
+	_mode.clear()
+	_room(_rows.size() - 1)
+	_fresh = true
 	ground_load = 0.0
 	_next = 0
 	_recs.clear()
@@ -177,18 +244,29 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 	if _structure != structure or _structure == null:
 		return false
 	var t_seeds := Prof.start()
+	if _fresh:
+		_in_one_place()
+	_fresh = false
+	# A member is read where it is: its node, or, at rest as a row, its row (MemberRows: `tab`, none
+	# made for the reading; #2209: a ball through a resting barber's wall made 193 members here, the
+	# hit board's supports down to the ground). What rests as a row has nothing done to it: not broken.
+	var nodes := structure.members
+	var tab: MemberRows = structure.sleep.rows if structure.sleep != null and structure.sleep.asleep_n() > 0 else null
+	var g := structure.support_graph
 	var seeds := {}
 	var newly_gone: Array[StringName] = []
 	# A run left unfinished (a slice a frame, then something gave way): its remainder is done again.
 	for i in range(_next, _sorted.size()):
-		var m := _sorted[i]
-		if is_instance_valid(m) and not _gone.has(m.member_id):
-			seeds[m.member_id] = true
+		var id := _sorted[i]
+		if not _gone.has(id) and (is_instance_valid(nodes.get(id)) or (tab != null and tab.resting(id) >= 0)):
+			seeds[id] = true
 	for id: StringName in dirty:
-		var m := structure.get_member(id)
+		var m: StructureMember = nodes.get(id)
 		if m == null:
-			return false
-		if m.broken:
+			if tab == null or tab.resting(id) < 0:
+				return false
+			seeds[id] = true
+		elif m.broken:
 			if _gone.has(id):
 				falling.erase(id)  # dropped since it was found falling
 			else:
@@ -204,25 +282,39 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 	# members themselves (the ground dug from under one) and what rested on the newly gone.
 	var queue: Array[StringName] = newly_gone.duplicate()
 	for id: StringName in seeds.keys():
-		var m := structure.get_member(id)
-		if m != null and not m.grounded and not _held(m):
-			_fall(structure, id, seeds, queue)
+		var m: StructureMember = nodes.get(id)
+		if m != null:
+			if not m.grounded and not _held(m.rests_on()):
+				_fall(id, m.touches(), seeds, queue)
+		elif tab != null:
+			var row := tab.resting(id)
+			if row >= 0 and not tab.grounded(row) and not _held(tab.rests_on(row, g)):
+				_fall(id, tab.touches(row, g), seeds, queue)
 	while not queue.is_empty():
-		var g: StringName = queue.pop_back()
-		var gm := structure.get_member(g)
-		if gm == null:
-			continue
-		for d: StringName in gm.holds_up():
+		var gone_id: StringName = queue.pop_back()
+		var gm: StructureMember = nodes.get(gone_id)
+		var held_up: Array[StringName]
+		if gm != null:
+			held_up = gm.holds_up()
+		else:
+			var grow := tab.resting(gone_id) if tab != null else -1
+			if grow < 0:
+				continue
+			held_up = tab.holds_up(grow, g)
+		for d: StringName in held_up:
 			if _gone.has(d):
 				continue
-			var dm := structure.get_member(d)
-			if dm == null:
-				continue
-			if dm.broken:
-				_gone[d] = true  # broken behind the structure's back: gone all the same
-				continue
-			if not dm.grounded and not _held(dm):
-				_fall(structure, d, seeds, queue)
+			var dm: StructureMember = nodes.get(d)
+			if dm != null:
+				if dm.broken:
+					_gone[d] = true  # broken behind the structure's back: gone all the same
+					continue
+				if not dm.grounded and not _held(dm.rests_on()):
+					_fall(d, dm.touches(), seeds, queue)
+			elif tab != null:
+				var drow := tab.resting(d)
+				if drow >= 0 and not tab.grounded(drow) and not _held(tab.rests_on(drow, g)):
+					_fall(d, tab.touches(drow, g), seeds, queue)
 	Prof.stop(&"bu_seeds", t_seeds)
 	var t_closure := Prof.start()
 	# Down through the supports: everything the seeds hand their load to.
@@ -232,13 +324,19 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 		var id: StringName = stack.pop_back()
 		if set.has(id) or _gone.has(id):
 			continue
-		var m := structure.get_member(id)
-		if m == null or m.broken:
-			continue
+		var m: StructureMember = nodes.get(id)
+		var row := -1
+		if m != null:
+			if m.broken:
+				continue
+		else:
+			row = tab.resting(id) if tab != null else -1
+			if row < 0:
+				continue
 		set[id] = true
 		if stop.has(id):
-			continue
-		for sup in m.rests_on():
+			continue  # (what it rests on is taken out of the packed list as it's handed to: `_handed`)
+		for sup in (m.rests_on() if m != null else tab.rests_on(row, g)):
 			if not _gone.has(sup) and not set.has(sup):
 				stack.append(sup)
 	Prof.stop(&"bu_closure", t_closure)
@@ -246,19 +344,45 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 	# Those gone take their numbers (and what they handed down) with them; those to do again start
 	# clean, their loads from above kept but for what the set itself hands down, worked out afresh.
 	for id: StringName in newly_gone:
-		_forget(id, structure.get_member(id))
+		var n := _number_of_id(id)
+		_forget(n, _grounded(id, nodes, tab))
+		_unpack(id, n)
 		_received.erase(id)
 	for id: StringName in falling:
-		_forget(id, structure.get_member(id))
+		var n := _number_of_id(id)
+		_forget(n, _grounded(id, nodes, tab))
+		_unpack(id, n)
 		_received.erase(id)
-	# Top-down, as the whole is (a member's supports always come lower in the stack).
-	_sorted.clear()
+	# Top-down, as the whole is (a member's supports always come lower in the stack): the set's places
+	# sorted by their members' rungs (the same comparisons in the same order as the members themselves
+	# sorted, so two on one rung come out as they always did).
+	var in_set: Array[StringName] = []
+	var rungs := PackedFloat64Array()
+	var places: Array[int] = []
 	for id: StringName in set:
-		var m := structure.get_member(id)
-		_sorted.append(m)
-		_forget(id, m)
+		var m: StructureMember = nodes.get(id)
+		var on_ground: bool
+		var link := -1
+		if m != null:
+			rungs.append(m.stack_key)
+			on_ground = m.grounded
+			if m._links is int:
+				link = m._links
+		else:
+			var row := tab.resting(id)
+			rungs.append(tab.stack_of(row))
+			on_ground = tab.grounded(row)
+			link = tab.link_of(row)
+		places.append(in_set.size())
+		in_set.append(id)
+		var number := link if link >= 0 and link < _rows.size() and _rows[link] == id else _number_of_id(id)
+		_forget(number, on_ground)
+		_unpack(id, number)
 	Prof.stop(&"bu_forget", t_forget)
-	_sorted.sort_custom(func(a: StructureMember, b: StructureMember) -> bool: return a.stack_key > b.stack_key)
+	places.sort_custom(func(a: int, b: int) -> bool: return rungs[a] > rungs[b])
+	_sorted.clear()
+	for at in places:
+		_sorted.append(in_set[at])
 	last_set = set.size()
 	last_seeds = seeds.size()
 	_next = 0
@@ -267,25 +391,32 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 	return true
 
 
-## Has `m` a support still standing?
-func _held(m: StructureMember) -> bool:
-	for s in m.rests_on():
+## Has a member that rests on `on` a support still standing?
+func _held(on: Array[StringName]) -> bool:
+	for s in on:
 		if not _gone.has(s):
 			return true
 	return false
 
 
-func _fall(structure: Structure, id: StringName, seeds: Dictionary, queue: Array[StringName]) -> void:
+# `id` falls: gone, and what it touches (`touching`) to work out again.
+func _fall(id: StringName, touching: Array[StringName], seeds: Dictionary, queue: Array[StringName]) -> void:
 	_gone[id] = true
 	falling.append(id)
 	queue.append(id)
 	seeds.erase(id)
-	var m := structure.get_member(id)
-	if m == null:
-		return
-	for n in m.touches():
+	for n in touching:
 		if not _gone.has(n):
 			seeds[n] = true
+
+
+# Is `id` on the ground (its node's word, or its row's)? False for one that's neither.
+static func _grounded(id: StringName, nodes: Dictionary, tab: MemberRows) -> bool:
+	var m: StructureMember = nodes.get(id)
+	if m != null:
+		return m.grounded
+	var row := tab.resting(id) if tab != null else -1
+	return row >= 0 and tab.grounded(row)
 
 
 ## A member's numbers out of the tables (gone, or about to be worked out again), and what it
@@ -293,13 +424,15 @@ func _fall(structure: Structure, id: StringName, seeds: Dictionary, queue: Array
 ## (What it handed down comes off its supports as it's worked out again, in `advance`: a gone
 ## member's supports are gone with it or worked out again themselves, and a support worked out
 ## again reads only the live members' loads.)
-func _forget(id: StringName, m: StructureMember) -> void:
-	if m != null and m.grounded:
-		ground_load -= float(load.get(id, 0.0))
-	load.erase(id)
-	utilisation.erase(id)
-	mode.erase(id)
-	critical_t.erase(id)
+func _forget(n: int, on_ground: bool) -> void:
+	if n < 0 or n >= _load.size():
+		return
+	if on_ground and not is_nan(_load[n]):
+		ground_load -= _load[n]
+	_load[n] = NAN
+	_util[n] = NAN
+	_crit[n] = NAN
+	_mode[n] = 0
 
 
 ## Work out the next `count` members (top-down), their records copied first. True when they're
@@ -314,54 +447,70 @@ func advance(count: int) -> bool:
 ## The next `count` members worked out from their records: no Node read.
 func _advance(count: int) -> bool:
 	var gone := _gone
+	var rows := _rows
+	var n_rows := rows.size()
+	var ids := _ids
+	var fresh := _fresh
 	var to := mini(_next + count, _recs.size())
 	for i in range(_next, to):
 		var m: LoadRecord = _recs[i]
 		if m == null:
 			continue  # freed
 		var loads: Array = []
-		var from_above: Variant = _received.get(m.member_id)
+		var from_above: Variant = _received.get(m.member_id) if fresh else _handed(m.member_id)
 		if from_above != null:
-			for k in range(0, (from_above as Array).size(), 3):
-				if not gone.has(from_above[k]):  # a gone member's last loads are still listed; they don't count
-					loads.append(from_above[k + 1])
-					loads.append(from_above[k + 2])
+			var fa: PackedByteArray = from_above
+			for k in range(0, fa.size(), _LOAD):
+				var n := fa.decode_s32(k)
+				if not gone.has(rows[n] if n < n_rows else ids[n - n_rows]):  # a gone member's last loads are still listed; they don't count
+					loads.append(Vector3(fa.decode_float(k + 4), fa.decode_float(k + 8), fa.decode_float(k + 12)))
+					loads.append(fa.decode_double(k + 16))
 		var total := m.weight + m.extra_load
 		for ep: Vector2 in m.extra_points:
 			total += ep.y
 		for li in range(1, loads.size(), 2):
 			total += float(loads[li])
-		load[m.member_id] = total
+		var number := _number_of(m, true)
+		_room(number)
+		_load[number] = total
+		if from_above != null and (fresh or (from_above as PackedByteArray).is_empty()):
+			if fresh:  # all it will be handed: packed (`_packed`)
+				_pack(number, from_above)
+			_received.erase(m.member_id)
 		var supports: Array[StringName] = []
 		for s in m.supported_by:
 			if not gone.has(s):
 				supports.append(s)
 				# Last pass's loads from this member off the support, before this pass's go on.
-				var onto: Variant = _received.get(s)
-				if onto != null:
-					_take_back(onto, m.member_id)
+				if not fresh:
+					var onto := _handed(s)
+					var less := _take_back(onto, number)
+					if less.size() != onto.size():
+						_received[s] = less
 		if m.masonry:
 			if m.grounded:
 				ground_load += total
 			elif not supports.is_empty():
-				_masonry(m, loads, supports, gone, total)
+				_masonry(m, number, loads, supports, gone, total)
 			continue
 		if m.grounded:
 			ground_load += total
 			if m.compression and m.upright:
-				_check_compression(m, total)
+				_check_compression(m, number, total)
 			continue
 		if supports.is_empty():
 			continue  # can't happen: it would be falling
 		if m.upright:
 			if m.compression:
-				_check_compression(m, total)
+				_check_compression(m, number, total)
 			var share := total / supports.size()
 			for s in supports:
 				_deliver(m, s, m.bears_at(s), share)
 		else:
-			_bend(m, loads, supports, gone)
+			_bend(m, number, loads, supports, gone)
 	_next = to
+	if left() <= 0:
+		_trim()
 	return _next >= _recs.size()
 
 
@@ -371,8 +520,9 @@ func let_go_of_done() -> void:
 		if _recs[i] == null:
 			break
 		_recs[i] = null
-		if is_instance_valid(_sorted[i]):
-			_sorted[i].forget_analysis()
+		var m: StructureMember = _structure.members.get(_sorted[i])
+		if m != null and is_instance_valid(m):
+			m.forget_analysis()
 	if left() <= 0:
 		let_go()
 
@@ -395,38 +545,239 @@ func left() -> int:
 ## `m` hands `newtons` down onto its support `s` at `at` (structure space): onto s's loads from
 ## above (by contributor, so `begin_update` can take m's back).
 func _deliver(m: LoadRecord, s: StringName, at: Vector3, newtons: float) -> void:
-	var onto: Variant = _received.get(s)
-	if onto == null:
-		_received[s] = [m.member_id, at, newtons]
-		return
-	(onto as Array).append(m.member_id)
-	(onto as Array).append(at)
-	(onto as Array).append(newtons)
+	var n := _number_of(m, true)
+	var got: Variant = _received.get(s)
+	var onto: PackedByteArray = got if got != null else PackedByteArray()
+	var k := onto.size()
+	onto.resize(k + _LOAD)
+	onto.encode_s32(k, n)
+	onto.encode_float(k + 4, at.x)
+	onto.encode_float(k + 8, at.y)
+	onto.encode_float(k + 12, at.z)
+	onto.encode_double(k + 16, newtons)
+	_received[s] = onto
 
 
-## `id`'s loads out of a support's list (they're together in it).
-static func _take_back(onto: Array, id: StringName) -> void:
-	var from := onto.find(id)
-	if from < 0:
+## What member `id` was handed from above, `_LOAD` bytes a load (empty: nothing). Main thread.
+func received_by(id: StringName) -> PackedByteArray:
+	var n := _number_of_id(id)
+	var out := _packed_at(n)
+	out.append_array(_received.get(id, PackedByteArray()))  # (both: handed more since it was packed)
+	return out
+
+
+# Number `n`'s loads in the packed list, a copy (empty: none there).
+func _packed_at(n: int) -> PackedByteArray:
+	var at := _at[n] if n >= 0 and n < _at.size() else -1
+	return _packed.slice(at + _HEAD, at + _HEAD + _packed.decode_s32(at)) if at >= 0 else PackedByteArray()
+
+
+# `list`, all that number `n` is handed, onto the end of the packed list.
+func _pack(n: int, list: PackedByteArray) -> void:
+	var at := _packed.size()
+	_at[n] = at
+	_packed.resize(at + _HEAD)
+	_packed.encode_s32(at, list.size())
+	_packed.append_array(list)
+
+
+# Member `id`'s loads (its number `n`) out of the packed list into `_received`, to be changed: an empty
+# list where it has none, so `_handed` knows it's been looked for.
+func _unpack(id: StringName, n: int) -> void:
+	var at := _at[n] if n >= 0 and n < _at.size() else -1
+	if at < 0:
+		if not _received.has(id):
+			_received[id] = PackedByteArray()
 		return
-	var to := from + 3
-	while to < onto.size() and onto[to] == id:
-		to += 3
-	for k in range(to, onto.size()):
-		onto[k - (to - from)] = onto[k]
-	onto.resize(onto.size() - (to - from))
+	var list := _packed_at(n)
+	_dead += _HEAD + list.size()
+	_at[n] = -1
+	var since: Variant = _received.get(id)  # (handed to it since it was packed)
+	if since != null:
+		list.append_array(since)
+	_received[id] = list
+
+
+# From the top is over: a support handed more after its list was packed (one on a rung with what it holds
+# up) has it all in `_received`, so an update finds each support's in one place or the other.
+func _in_one_place() -> void:
+	for id: StringName in _received.keys():
+		_unpack(id, _number_of_id(id))
+
+
+# An update's: what `id` has been handed. `begin_update` has taken out of the packed list everything it
+# works out again; anything else handed to (under a member of `stop`) is taken out here, its number by
+# its id alone (the worker reads no member).
+func _handed(id: StringName) -> PackedByteArray:
+	var got: Variant = _received.get(id)
+	if got == null:
+		var n: int = _number.get(id, -1)
+		_unpack(id, n if n >= 0 else _rows.find(id))
+		got = _received[id]
+	return got
+
+
+# The packed list written again without what's dead in it, and with the lists updates have changed.
+func _repack() -> void:
+	var old := _packed
+	_packed = PackedByteArray()
+	_dead = 0
+	for n in _at.size():
+		var at := _at[n]
+		if at >= 0:
+			_at[n] = _packed.size()
+			_packed.append_array(old.slice(at, at + _HEAD + old.decode_s32(at)))
+			continue
+		var id := _id_of(n)
+		var list: Variant = _received.get(id)
+		if list != null:
+			if not (list as PackedByteArray).is_empty():
+				_pack(n, list)
+			_received.erase(id)
+	_loose = true
+	_trim()
+
+
+# The room the packed list grew into and didn't need, and the emptied table's, let go.
+func _trim() -> void:
+	if not _loose:
+		return
+	_loose = false
+	_packed = _packed.slice(0)
+	if _received.is_empty():
+		_received = {}
+
+
+## `m`'s number in its loads (`_LOAD`): the same every time it's asked. -1 for one with none yet, when
+## `make` is off (it has handed nothing down).
+func _number_of(m: LoadRecord, make: bool) -> int:
+	var row := m.row
+	if row >= 0 and row < _rows.size() and _rows[row] == m.member_id:
+		return row
+	var n: int = _number.get(m.member_id, -1)
+	if n < 0:
+		n = _rows.find(m.member_id)
+		if n < 0:
+			if not make:
+				return -1
+			n = _rows.size() + _ids.size()
+			_ids.append(m.member_id)
+		_number[m.member_id] = n
+	return n
+
+
+## The number of a member by its id, for a read or an update on the main thread (-1: it has none): its
+## row in the graph where its node or its resting row still says so, else the one it was given.
+func _number_of_id(id: StringName) -> int:
+	var st := _structure
+	if st != null:
+		var link := -1
+		var m: StructureMember = st.members.get(id)
+		if m != null:
+			if m._links is int:
+				link = m._links
+		elif st.sleep != null and st.sleep.rows != null:
+			var row := st.sleep.rows.resting(id)
+			if row >= 0:
+				link = st.sleep.rows.link_of(row)
+		if link >= 0 and link < _rows.size() and _rows[link] == id:
+			return link
+	var n: int = _number.get(id, -1)
+	return n if n >= 0 else _rows.find(id)
+
+
+# The member of a number.
+func _id_of(n: int) -> StringName:
+	return _rows[n] if n < _rows.size() else _ids[n - _rows.size()]
+
+
+# Room in the tables for number `n` (one past the graph's rows: a cut's new end), empty.
+func _room(n: int) -> void:
+	var from := _load.size()
+	if n < from:
+		return
+	_load.resize(n + 1)
+	_util.resize(n + 1)
+	_crit.resize(n + 1)
+	_mode.resize(n + 1)
+	_at.resize(n + 1)
+	if from == 0:
+		_at.fill(-1)
+		_load.fill(NAN)
+		_util.fill(NAN)
+		_crit.fill(NAN)
+		_mode.fill(0)
+		return
+	for i in range(from, n + 1):
+		_load[i] = NAN
+		_util[i] = NAN
+		_crit[i] = NAN
+		_mode[i] = 0
+		_at[i] = -1
+
+
+func _table(of: PackedFloat64Array) -> Dictionary:
+	var out := {}
+	for n in of.size():
+		if not is_nan(of[n]):
+			out[_id_of(n)] = of[n]
+	return out
+
+
+## Newtons coming down through member `id` (0 for one with none: gone, or not worked out).
+func load_of(id: StringName) -> float:
+	var n := _number_of_id(id)
+	return _load[n] if n >= 0 and n < _load.size() and not is_nan(_load[n]) else 0.0
+
+
+## Demand over capacity for a checked member, `none` for any other.
+func utilisation_of(id: StringName, none := 0.0) -> float:
+	var n := _number_of_id(id)
+	return _util[n] if n >= 0 and n < _util.size() and not is_nan(_util[n]) else none
+
+
+## What governs a checked member (MODES), &"" for any other.
+func mode_of(id: StringName) -> StringName:
+	var n := _number_of_id(id)
+	return MODES[_mode[n]] if n >= 0 and n < _mode.size() else &""
+
+
+## Where along a checked member it's working hardest, `none` for any other.
+func critical_t_of(id: StringName, none := 0.0) -> float:
+	var n := _number_of_id(id)
+	return _crit[n] if n >= 0 and n < _crit.size() and not is_nan(_crit[n]) else none
+
+
+## A support's loads without contributor `n`'s (they're together in it): the same list if it has none.
+static func _take_back(onto: PackedByteArray, n: int) -> PackedByteArray:
+	var size := onto.size()
+	var from := 0
+	while from < size and onto.decode_s32(from) != n:
+		from += _LOAD
+	if from >= size:
+		return onto
+	var to := from + _LOAD
+	while to < size and onto.decode_s32(to) == n:
+		to += _LOAD
+	var less := onto.slice(0, from)
+	if to < size:
+		less.append_array(onto.slice(to))
+	return less
 
 
 ## Is anything overloaded? Returns the ids over capacity, worst first (two worked as hard, to a
 ## part in a billion, by their ids: the same one first whichever way the loads were summed).
 func overloaded() -> Array[StringName]:
 	var out: Array[StringName] = []
-	for id: StringName in utilisation:
-		if utilisation[id] > 1.0:
+	var over := {}
+	for n in _util.size():
+		if _util[n] > 1.0:  # (NaN, a member not checked, isn't)
+			var id := _id_of(n)
 			out.append(id)
+			over[id] = roundi(_util[n] * 1e9)
 	out.sort_custom(func(a: StringName, b: StringName) -> bool:
-		var ua := roundi(float(utilisation[a]) * 1e9)
-		var ub := roundi(float(utilisation[b]) * 1e9)
+		var ua: int = over[a]
+		var ub: int = over[b]
 		return ua > ub if ua != ub else String(a) < String(b))
 	return out
 
@@ -440,7 +791,7 @@ func overloaded() -> Array[StringName]:
 ##   (its load x how far its line falls outside the bearing): utilisation = moment / what they hold.
 ## Mode &"bearing" or &"bond". Never the timber checks (TimberTuning's `stone` bending would break
 ## stones the mortar holds). The arch rule (S3) is the masonry lab's step 3.
-func _masonry(m: LoadRecord, loads: Array, supports: Array[StringName], gone: Dictionary, total: float) -> void:
+func _masonry(m: LoadRecord, number: int, loads: Array, supports: Array[StringName], gone: Dictionary, total: float) -> void:
 	var lo := INF
 	var hi := -INF
 	var bearing := 0.0
@@ -462,8 +813,8 @@ func _masonry(m: LoadRecord, loads: Array, supports: Array[StringName], gone: Di
 	var share := bearing / maxf(2.0 * m.half, 1e-6)
 	var outside := maxf(lo - line, line - hi)
 	if share >= m.min_share and outside <= 0.0:
-		utilisation[m.member_id] = absf(line - (lo + hi) * 0.5) / maxf((hi - lo) * 0.5, 1e-6)
-		mode[m.member_id] = &"bearing"
+		_util[number] = absf(line - (lo + hi) * 0.5) / maxf((hi - lo) * 0.5, 1e-6)
+		_mode[number] = _BEARING
 		return
 	var lever := maxf(outside, 0.0)
 	if share < m.min_share:
@@ -472,15 +823,15 @@ func _masonry(m: LoadRecord, loads: Array, supports: Array[StringName], gone: Di
 	for bj: Array in m.bond:
 		if not gone.has(bj[0]):
 			holds += float(bj[1])
-	utilisation[m.member_id] = total * lever / maxf(holds, 1e-6)
-	mode[m.member_id] = &"bond"
+	_util[number] = total * lever / maxf(holds, 1e-6)
+	_mode[number] = _BOND
 
 
 ## (Its capacity, crushing or buckling, worked out with its record: LoadRecord.take.)
-func _check_compression(m: LoadRecord, force: float) -> void:
-	utilisation[m.member_id] = force / maxf(m.c_capacity, 1.0)
-	mode[m.member_id] = m.c_mode
-	critical_t[m.member_id] = m.weakest()
+func _check_compression(m: LoadRecord, number: int, force: float) -> void:
+	_util[number] = force / maxf(m.c_capacity, 1.0)
+	_mode[number] = _BUCKLING if m.c_mode == &"buckling" else _COMPRESSION
+	_crit[number] = m.weakest()
 
 
 ## A lying member: loads along it, supports under it, bending over each span.
@@ -499,39 +850,78 @@ static func geometry_of(m: StructureMember, structure: Structure) -> Dictionary:
 	var support_t := {}
 	var on := m.rests_on()
 	for k_on in on.size():
-		var s := on[k_on]
-		# Where along the member it bears on this support: a point, or both ends of a long
-		# contact (lying along a beam, a plank on a sleeper it crosses at an angle...).
-		var ts_here: Array[float] = []
 		var box := m.bearing_box(k_on)
-		if box.size.x >= 0.0:
-			var lo := INF
-			var hi := -INF
-			for k in 8:
-				var t := (box.get_endpoint(k) - origin).dot(axis)
-				lo = minf(lo, t)
-				hi = maxf(hi, t)
-			lo = clampf(lo, -half, half)
-			hi = clampf(hi, -half, half)
-			ts_here.append((lo + hi) * 0.5)
-			if hi - lo > 0.1:
-				ts_here = [lo, hi]
-		else:
-			ts_here.append(clampf((m.bearing_point(k_on) - origin).dot(axis), -half, half))
-		support_t[s] = ts_here
-	var partners: Array[StringName] = []
-	if m.kind == &"rafter":
-		for id in m.touches():
-			var o := structure.get_member(id)
-			if o != null and o.kind == &"rafter" and not o.axis().is_equal_approx(axis):
-				partners.append(id)
+		support_t[on[k_on]] = _along(box, origin, axis, half) if box.size.x >= 0.0 \
+				else _at_point(m.bearing_point(k_on), origin, axis, half)
+	var partners: Array[StringName] = _ridge_partners(m.touches(), axis, structure) if m.kind == &"rafter" else ([] as Array[StringName])
 	c = {"transform": m.transform, "size": m.size, "length": length, "half": half, "axis": axis,
 			"origin": origin, "support_t": support_t, "partners": partners}
 	m.analysis_cache = c
 	return c
 
 
-func _bend(m: LoadRecord, loads: Array, supports: Array[StringName], gone: Dictionary) -> void:
+## `geometry_of` for a member at rest as a row (MemberRows): the same note from the row's size, place
+## and links, none made and nothing kept (an update asks for the few dozen it works out again).
+static func geometry_of_row(rows: MemberRows, row: int, structure: Structure) -> Dictionary:
+	var g := structure.support_graph
+	var size := rows.size_of(row)
+	var transform := rows.transform_of(row)
+	var length: float = size[StructureMember.axis_index_of(size)]
+	var half := length * 0.5
+	var axis := rows.axis_of(row)
+	var origin := transform.origin
+	var support_t := {}
+	var on := rows.rests_on(row, g)
+	for k_on in on.size():
+		var box := rows.bearing_box(row, k_on, g)
+		support_t[on[k_on]] = _along(box, origin, axis, half) if box.size.x >= 0.0 \
+				else _at_point(rows.bearing_point(row, k_on, g), origin, axis, half)
+	var partners: Array[StringName] = _ridge_partners(rows.touches(row, g), axis, structure) if rows.kind_of(row) == &"rafter" \
+			else ([] as Array[StringName])
+	return {"transform": transform, "size": size, "length": length, "half": half, "axis": axis,
+			"origin": origin, "support_t": support_t, "partners": partners}
+
+
+# Where along a member (from its middle `origin` along `axis`, `half` its half length) it bears on a
+# support it meets over `box`: a point, or both ends of a long contact (lying along a beam, a plank on
+# a sleeper it crosses at an angle...).
+static func _along(box: AABB, origin: Vector3, axis: Vector3, half: float) -> Array[float]:
+	var lo := INF
+	var hi := -INF
+	for k in 8:
+		var t := (box.get_endpoint(k) - origin).dot(axis)
+		lo = minf(lo, t)
+		hi = maxf(hi, t)
+	lo = clampf(lo, -half, half)
+	hi = clampf(hi, -half, half)
+	if hi - lo > 0.1:
+		return [lo, hi]
+	return [(lo + hi) * 0.5]
+
+
+# The same for a bearing known only as a point.
+static func _at_point(point: Vector3, origin: Vector3, axis: Vector3, half: float) -> Array[float]:
+	return [clampf((point - origin).dot(axis), -half, half)]
+
+
+# The rafters among `touching` that a rafter lying along `axis` meets at the ridge (another way up):
+# each read where it is, its node or its row (none made: a rafter's record made everything it touched).
+static func _ridge_partners(touching: Array[StringName], axis: Vector3, structure: Structure) -> Array[StringName]:
+	var partners: Array[StringName] = []
+	var tab: MemberRows = structure.sleep.rows if structure.sleep != null and structure.sleep.asleep_n() > 0 else null
+	for id in touching:
+		var o: StructureMember = structure.members.get(id)
+		if o != null:
+			if o.kind == &"rafter" and not o.axis().is_equal_approx(axis):
+				partners.append(id)
+		elif tab != null:
+			var row := tab.resting(id)
+			if row >= 0 and tab.kind_of(row) == &"rafter" and not tab.axis_of(row).is_equal_approx(axis):
+				partners.append(id)
+	return partners
+
+
+func _bend(m: LoadRecord, number: int, loads: Array, supports: Array[StringName], gone: Dictionary) -> void:
 	var geo := m.geo
 	var length: float = geo.length
 	var half: float = geo.half
@@ -593,13 +983,15 @@ func _bend(m: LoadRecord, loads: Array, supports: Array[StringName], gone: Dicti
 	var one_support := ts.size() == 1 or ts[ts.size() - 1] - ts[0] <= ONE_BEARING
 	if one_support:
 		capacity = minf(capacity, tuning.joint_moment)
-	utilisation[m.member_id] = float(result.moment) / maxf(capacity, 0.01)
-	mode[m.member_id] = &"joint" if one_support else &"bending"
+	var u := float(result.moment) / maxf(capacity, 0.01)
+	var governs := _JOINT if one_support else _BENDING
 	var lift := float(result.uplift) / tuning.joint_uplift
-	if lift > utilisation[m.member_id]:
-		utilisation[m.member_id] = lift
-		mode[m.member_id] = &"joint"
-	critical_t[m.member_id] = m.weakest(result.at)
+	if lift > u:
+		u = lift
+		governs = _JOINT
+	_util[number] = u
+	_mode[number] = governs
+	_crit[number] = m.weakest(result.at)
 
 
 ## Supports (in order) grouped by where they bear along the member, within SAME_SUPPORT of the

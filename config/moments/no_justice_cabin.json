@@ -84,6 +84,7 @@
     "ask": {"any": ["Are you going to stop me?"]},
     "unclear": {"any": ["Is that yes?"]},
     "nod": {"any": ["Take him. Go on. See what your badge does."]},
+    "nod_no_badge": {"_doc": "#2231: the doctor's had the badge off you (TownBadge).", "any": ["Take him. Go on."]},
     "thanks": {"any": ["Bless you, Deputy. Bless you. I always did say a town wants law. I'll come quiet as a lamb."]},
     "done": {"any": ["Get the horses."]},
     "murder": {"any": ["He had his hands up."]},

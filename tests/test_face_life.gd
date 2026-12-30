@@ -226,3 +226,143 @@ func test_a_shape_is_sent_only_when_it_moves() -> void:
 	FaceGaze.send(drive[0], sent, 0, 0.0003)
 	FaceGaze.send(drive[0], sent, 0, 0.0)
 	check(mi.get_blend_shape_value(0) == 0.0, "and it comes all the way back to nothing")
+
+
+## (#2127 step 4) A man behind him says something: he's heard, not seen, and his eyes go to him.
+func test_whoever_starts_talking_draws_his_eyes() -> void:
+	var r: Array = await _alive(&"life_hears")
+	var him: HumanBody = r[0]
+	var life: FaceLife = r[1]
+	var quiet := _man(&"life_quiet", Vector3(0.5, 0, -2.5))   # in front of him, seen, silent
+	var talker := _man(&"life_talker", Vector3(-1.0, 0, 3.0))   # behind him, unseen
+	await physics_frames(2)
+	_sees((r[2] as FakeBrain).senses, quiet)
+	_steps(life, 1.0)
+	check(not life.talking(talker), "nobody's talking yet")
+	check(life.looking_at() != talker.parts[&"head"], "he isn't looking behind him")
+	Events.spoke.emit(talker, "Well now, that is a long enough thing for a man to be saying")
+	check(life.talking(talker), "he hears the line begin")
+	_steps(life, life.tuning.talker_turn.y + life.tuning.pick_every + 0.1)
+	check(life.looking_at() == talker.parts[&"head"], "his eyes go to the man talking, though he can't see him")
+	check(life.gaze.on_face and life.gaze.face_talking, "and go about a talking face")
+	_steps(life, Speech.seconds_of("Well now, that is a long enough thing for a man to be saying") + 0.5)
+	check(not life.talking(talker), "the line done, he's not talking")
+	# His mind taken from him (a man laid out, a scene's): a line near him is no trouble.
+	(r[2] as FakeBrain).free()
+	Events.spoke.emit(talker, "And another word for a man with nothing behind his eyes")
+	_steps(life, 0.5)
+	# Too far to hear: no turn.
+	var far := _man(&"life_far_talker", Vector3(0, 0, life.tuning.talker_range + 4.0))
+	await physics_frames(2)
+	Events.spoke.emit(far, "Nobody over there will be hearing a word of this from me")
+	_steps(life, 1.5)
+	check(life.looking_at() != far.parts[&"head"], "a line out of earshot doesn't turn him")
+	for n: Node in [him, quiet, talker, far]:
+		n.queue_free()
+
+
+## The film's fault (face-life-r3): the card table's talk across the room had the barkeep's head round to it
+## while you stood at his bar. A man close in front of him keeps most of his look; a voice beside him still gets it.
+func test_talk_across_the_room_doesnt_take_him_off_the_man_before_him() -> void:
+	var r: Array = await _alive(&"life_barkeep")
+	var him: HumanBody = r[0]
+	var life: FaceLife = r[1]
+	var you := _man(&"life_you", Vector3(0, 0, -2.1))
+	you.add_to_group(&"player")
+	var cards := _man(&"life_cards", Vector3(-3.5, 0, -5.5))   # 6.5 m off, seen
+	await physics_frames(2)
+	_sees((r[2] as FakeBrain).senses, you)
+	_sees((r[2] as FakeBrain).senses, cards)
+	var on_you := 0
+	var on_cards := 0
+	var n := int(24.0 / DT)
+	for i in n:
+		if i % int(4.0 / DT) == 0:
+			Events.spoke.emit(cards, "I will see that and raise you two bits more")
+		life.step(DT)
+		on_you += int(life.looking_at() == you.parts[&"head"])
+		on_cards += int(life.looking_at() == cards.parts[&"head"])
+	check(on_you > on_cards * 2, "he looks at you far more than at the table's talk (%d against %d of %d)" % [on_you, on_cards, n])
+	check(on_you > n * 0.4, "and at you a good share of the time (%d of %d)" % [on_you, n])
+	for x: Node in [him, you, cards]:
+		x.queue_free()
+
+
+func test_a_blink_shuts_faster_than_it_opens() -> void:
+	var t: GazeTuning = load("res://config/gaze.tres")
+	check_near(FaceGaze.blink_shape(0.0, t.blink_shut, t.blink_held), 0.0, 0.001, "open at its start")
+	check_near(FaceGaze.blink_shape(1.0, t.blink_shut, t.blink_held), 0.0, 0.001, "open at its end")
+	check_near(FaceGaze.blink_shape(t.blink_shut + t.blink_held * 0.5, t.blink_shut, t.blink_held), 1.0, 0.001, "shut in between")
+	check(t.blink_shut < (1.0 - t.blink_shut - t.blink_held) * 0.75, "the lids shut faster than they open")
+	var last := 0.0
+	var turns := 0
+	var rising := true
+	for i in 101:
+		var v := FaceGaze.blink_shape(i / 100.0, t.blink_shut, t.blink_held)
+		if rising and v < last - 1e-6:
+			rising = false
+			turns += 1
+		elif not rising and v > last + 1e-6:
+			turns += 1
+		last = v
+	check(turns == 1, "down once and up once")
+
+
+## On a face near him his eyes go from eye to eye to mouth; across the room they hold still (but for the flicks).
+func test_his_eyes_go_about_a_near_face() -> void:
+	var spread := []
+	for dist: float in [1.0, 6.0]:
+		var him := _man(StringName("life_darts_%d" % int(dist)))
+		await physics_frames(2)
+		var life := him.get_node(^"FaceLife") as FaceLife
+		life.auto = false
+		life.process_mode = Node.PROCESS_MODE_DISABLED
+		var g := life.gaze
+		g.blinks = false
+		g.target = null
+		g.target_point = g.eyes_at() + him.global_transform.basis * Vector3(0, 0, -dist)
+		g.on_face = true
+		var lo := Vector2.INF
+		var hi := -Vector2.INF
+		for i in 600:
+			g.step(DT)
+			if i > 30:
+				lo = lo.min(g.looking())
+				hi = hi.max(g.looking())
+		spread.append(hi - lo)
+		him.queue_free()
+	var t: GazeTuning = load("res://config/gaze.tres")
+	var eyes := 2.0 * rad_to_deg(t.dart_eye)   # one eye to the other at a metre
+	check(spread[0].x > eyes * 0.8 and spread[0].x < eyes + 4.0 * t.micro, "his eyes go from eye to eye at a metre (%.2f of %.2f deg)" % [spread[0].x, eyes])
+	check(spread[0].y > rad_to_deg(t.dart_mouth_drop) * 0.8, "and down to the mouth (%.2f deg)" % spread[0].y)
+	check(spread[1].x < 4.0 * t.micro, "across the room they hold (%.2f deg)" % spread[1].x)
+
+
+## His breath: his head lifts with his chest; breathing hard, his mouth parts.
+func test_his_breath_shows_in_his_face() -> void:
+	var r: Array = await _alive(&"life_breath")
+	var him: HumanBody = r[0]
+	var life: FaceLife = r[1]
+	check_near(him.breath_now().y, 1.0, 0.001, "at rest he breathes easy")
+	var lo := INF
+	var hi := -INF
+	var part := 0.0
+	for i in 300:
+		await physics_frames(1)
+		life.step(DT)
+		lo = minf(lo, life.gaze.breath)
+		hi = maxf(hi, life.gaze.breath)
+		part = maxf(part, _shape(him, &"jaw_open"))
+	check(hi > life.tuning.breath_head * 0.8 and lo < -life.tuning.breath_head * 0.8, "his head rises and falls with his breath (%.2f..%.2f)" % [lo, hi])
+	check(hi <= life.tuning.breath_head + 0.001, "and no further at rest")
+	check_near(part, 0.0, 0.001, "his mouth shut at rest")
+	var pt := him.physiology.tuning   # (blood lost, half way into shock: no wound, so nothing else happens)
+	him.physiology.blood_ml = pt.blood_ml * (1.0 - 0.5 * (pt.shock_at_loss * 0.5 + pt.unconscious_at_loss))
+	check(him.breath_now().y > 1.2 and him.physiology.is_conscious(), "in shock he breathes hard")
+	for i in 300:
+		await physics_frames(1)
+		life.step(DT)
+		(him.get_node(^"FaceSpeech") as FaceSpeech).step(DT)
+		part = maxf(part, _shape(him, &"jaw_open"))
+	check(part > 0.01, "and his mouth parts with it (%.3f)" % part)
+	him.queue_free()

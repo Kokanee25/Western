@@ -1,0 +1,3 @@
+# #2163: the barber's with a window's cone kept off its own wall and a shut door's light at its transom (the valley): every room of the plan at its hours, with the frame's cost; his room's lamp hung on its stud, the pale walls' lamps at half strength.
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/barber.json --cost --shadows --out=$OUT/barber --size=1280x720 --warm=30
+@post 2163

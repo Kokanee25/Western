@@ -15,6 +15,8 @@ extends RefCounted
 
 var man: HumanBody
 var brain: CivilianBrain
+## His, if he's one of the strangers (`brain` is null then): it leaves his body to the brawl while `fists`.
+var outlaw: OutlawBrain
 var player: Player
 var brawl: TryBrawl
 ## What his will is now (0..1) and what the fight's numbers made him (`mind`).
@@ -47,17 +49,33 @@ var _folk: ValleyFolk
 var _folk_was := &""
 var _rng := RandomNumberGenerator.new()
 var blows := 0
+## How long there's been no fight in him (s: backing off, or on the floor); 0 while he's in it (#2231).
+var quit_s := 0.0
+## The fight's two quiet ends (#2206, the long run: a fight you were losing, or had stopped, never ended): his
+## blows on you since your last on him, and how long since you last went at him (a punch thrown, a hold).
+var unanswered := 0
+var quiet := 0.0
+## He's seen your haymaker coming (decided once a wind) and has his arms up for it.
+var _reads_it := false
+var _backed := 0.0
+var _wind_seen := false
+## Put down hurt: the fight ended with him on the floor (the room's "down" line, the log).
+var laid_out := false
 ## Lines said this fight (a line once).
 var said := {}
 
 
-## May the brawl fight `m`? A townsman on his feet, awake, not a scene's (its cast is its own), never Joe
+## May the brawl fight `m`? A townsman on his feet, awake, not a scene's (its cast is its own), or one of the
+## strangers with no gun in his hand (#2286, TownStrangers); never Joe
 ## (#1937, "Joe is never a joke and never a prop") and not Kett here (No Justice's brawl is #2098's).
 static func may_fight(m: HumanBody) -> bool:
 	if m == null or not is_instance_valid(m) or not m.is_inside_tree() or not m.physiology.alive:
 		return false
 	if m.person_id in [&"joe", &"kett"] or m.carried or m.dragged_by != null:
 		return false
+	var o := m.get_node_or_null(^"Brain") as OutlawBrain
+	if o != null and TownStrangers.is_one(m.person_id):
+		return o.mood == OutlawBrain.Mood.CALM and (m.held_gun == null or m.gun_holstered) and not o.held and not o.fists
 	var b := m.get_node_or_null(^"Brain") as CivilianBrain
 	if b == null or b.held:
 		return false  # an outlaw, Joe, a man a scene holds: not the brawl's
@@ -71,6 +89,7 @@ func _init(m: HumanBody, p: Player, owner: TryBrawl) -> void:
 	player = p
 	brawl = owner
 	brain = m.get_node_or_null(^"Brain") as CivilianBrain
+	outlaw = m.get_node_or_null(^"Brain") as OutlawBrain
 	_rng.seed = hash(String(m.person_id)) ^ 0x2141
 	_take()
 
@@ -79,6 +98,9 @@ func _take() -> void:
 	if brain != null and not brain.held:
 		brain.held = true
 		_was_held = true
+	if outlaw != null:
+		outlaw.fists = true
+		outlaw.fists_won = false
 	_folk = player.get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk if player.is_inside_tree() else null
 	if _folk != null and _folk.state.get(man.person_id) == &"in":
 		_folk.state[man.person_id] = &"called"
@@ -98,7 +120,7 @@ func _take() -> void:
 
 ## His mind's inputs: the town's where it knows him (TownTrouble.mind_of), else his brain's dials.
 func _mind() -> Dictionary:
-	if _folk != null and _folk.happen != null and _folk.happen.trouble != null and _folk.people.has(man.person_id):
+	if _folk != null and _folk.happen != null and _folk.happen.trouble != null and (_folk.people.has(man.person_id) or outlaw != null):
 		return _folk.happen.trouble.mind_of(man.person_id, {})
 	var d: Dictionary = brain.dials if brain != null else {}
 	return {"nerve": float(d.get("nerve", 0.5)), "temper": float(d.get("temper", 1.0 - float(d.get("duty", 0.5)))),
@@ -110,6 +132,8 @@ func release() -> void:
 	if _was_held and brain != null and is_instance_valid(brain):
 		brain.held = false
 	_was_held = false
+	if outlaw != null and is_instance_valid(outlaw):
+		outlaw.fists = false
 	if _folk != null and is_instance_valid(_folk) and _folk_was == &"in" and _folk.state.get(man.person_id) == &"called":
 		_folk.state[man.person_id] = &"in"
 		_folk._due[man.person_id] = true
@@ -124,6 +148,8 @@ func fights() -> bool:
 ## A blow landed on him (`joules` on the part, `hard`: a haymaker), from `dir`.
 func took(joules: float, hard: bool, side: float) -> void:
 	blows += 1
+	unanswered = 0
+	quiet = 0.0
 	var fo := TryBrawl.cfg("foe")
 	will = clampf(will + float(fo.per_hard if hard else fo.per_blow), 0.0, 1.0)
 	TryBrawlReact.took(man, joules, side)
@@ -141,13 +167,24 @@ func took(joules: float, hard: bool, side: float) -> void:
 
 
 func step(delta: float) -> void:
+	quit_s = quit_s + delta if state in [&"backing", &"down"] else 0.0
 	if man == null or not is_instance_valid(man) or not man.physiology.alive:
 		state = &"done"
+		return
+	if outlaw != null and outlaw.mood != OutlawBrain.Mood.CALM and not man.limp:
+		state = &"done"  # (given up, run, or gone for his gun: it's no fist fight now)
+		holds_you = 0.0
 		return
 	if man.limp or man.rising:
 		state = &"down"
 		holds_you = 0.0
 		swing_t = -1.0
+		# Put down hurt (knocked cold, or too hurt to bounce up: not `rise_ok`'s unhurt fall), the fight's over
+		# for him and his own brain has him again: it gets him up when he can stand, or has him call for help
+		# (#2206: held by the brawl, the loudmouth lay awake on the saloon floor for an hour of the clock).
+		if man.limp and not man.rise_ok:
+			laid_out = true
+			state = &"done"
 		return
 	if state == &"down":
 		# Up again: it took something out of him.
@@ -167,8 +204,33 @@ func step(delta: float) -> void:
 	var held := brawl.gripping(man)
 	if not held and man.stumbling <= 0.0:
 		man.face(player.global_position + Vector3.UP * 1.5)
+	# The quiet ends (#2206). You've stopped going at him (no punch thrown his way, no hold): a man who'd had
+	# enough steps off after `let_be_s`; a man still fighting who has landed `point_blows` on you unanswered, or
+	# swung at your guard for `point_s`, has made his point and leaves it there.
+	quiet = 0.0 if held or brawl.winding() or brawl.punching() else quiet + delta
+	if state == &"square" and holds_you <= 0.0 and swing_t < 0.0:
+		if not fights() and quiet >= float(fo.get("let_be_s", 3.0)):
+			state = &"backing"
+		elif fights() and (unanswered >= int(fo.get("point_blows", 3)) or quiet >= float(fo.get("point_s", 12.0))):
+			if outlaw != null:
+				outlaw.fists_won = true
+			brawl.say_once(self, "point")
+			brawl.log.append(["made_his_point", man.person_id, unanswered])
+			state = &"done"
+			return
 	cover_s = maxf(cover_s - delta, 0.0)
-	var want_cover := cover_s > 0.0 or (state != &"backing" and not fights() and brawl.winding())
+	# A wound haymaker is there to be seen (#2206: it put every man down in one, a 1.1 s fight): a man still
+	# fighting, on his feet and not mid-swing reads it by his nerve, once a wind, and gets his arms up in its way.
+	var wind := brawl.winding()
+	if wind and not _wind_seen:
+		# (staggered by the jab before it, he's half as likely to: the jab sets it up)
+		_reads_it = fights() and swing_t < 0.0 and not held \
+				and _rng.randf() < clampf(float(fo.get("reads_hay", 0.3)) + float(fo.get("reads_nerve", 0.5)) * float(mind.get("nerve", 0.5)), 0.0, 0.95) \
+				* (float(fo.get("reads_staggered", 0.5)) if man.stumbling > 0.0 else 1.0)
+	elif not wind and not brawl.punching():
+		_reads_it = false
+	_wind_seen = wind
+	var want_cover := cover_s > 0.0 or _reads_it or (state != &"backing" and not fights() and wind)
 	var cs: Dictionary = TryBrawl.cfg("fists")
 	cover = move_toward(cover, 1.0 if want_cover else 0.0, delta / float(cs.cover_s if want_cover else cs.uncover_s))
 	if cover > 0.01:
@@ -186,7 +248,10 @@ func step(delta: float) -> void:
 	match state:
 		&"backing":
 			# Had enough: a step or two off, and then his own brain has him (his fear of you takes him off).
-			if d < 2.2 and man.stumbling <= 0.0 and not held:
+			# (`back_s` at the most, #2206: backed against the bar he never got his two metres, and stood in the
+			# fight for half a minute more)
+			_backed = _backed + delta if not held else 0.0
+			if d < 2.2 and man.stumbling <= 0.0 and not held and _backed < float(fo.get("back_s", 2.5)):
 				man.walk_to(man.global_position - to_you.normalized() * 1.0, 1.4, delta, false)
 			elif not held:
 				state = &"done"

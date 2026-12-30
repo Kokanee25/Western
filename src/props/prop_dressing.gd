@@ -11,6 +11,8 @@ extends RefCounted
 ##   `cloth_over` a cloth hung over that entry's `towel_bar` member (ClothProp.hang_over);
 ##   `light`      an OilLamp at that height in it, lit by the clock (`energy`, `reach`, `shadows` its own);
 ##   `flame`      that lamp's own flame shown at that scale (its model hidden): a candle's wick (#1794);
+##   `unlit`      the prop's meshes that lamp's own light leaves alone (a shade's white inside, #2163);
+##   `flame_size` that lamp's flame's width in metres: soft edges from what stands close to it (#2163);
 ##   `open`       a hinge opened (KitProp.open_hinge: a trunk's "lid", #1030);
 ##   `row`        {kits, count, step, skip, jitter, variants}: a row along `step` from `at`, the kits in
 ##                turn (a shelf of bottles), `skip` leaving gaps, each set down a little off by its id;
@@ -20,6 +22,9 @@ extends RefCounted
 ##                the Nth made's.
 ## Member props (KitProp) get the building's structure id and the entry's (`<building>_dress_<id>`),
 ## the same every build; at rest they join the street's PropBatch by themselves.
+
+## The render layer of what a prop's own lamp leaves unlit (an entry's `unlit`; OilLamp.cull_out).
+const OWN_LAMP_LAYER := 1 << 11
 
 
 ## The entries with every `row` laid out as single props.
@@ -122,8 +127,23 @@ static func place(parent: Node3D, entries: Array, floor_y: float, structure_id :
 			lamp.casts_shadows = bool(e.get("shadows", true))
 			# `halves` (#1786): a hung lamp's shadow in two passes split at its horizon (OilLamp.shadow_halves).
 			lamp.shadow_halves = bool(e.get("halves", false))
+			# (`light` is the OilLamp's foot: its light burns 0.22 over it. A kit's `light_height` given as it stands
+			# puts the light 0.22 over the flame, which only shows under a shade: #2163, saloon B's gaming lamps.)
 			lamp.position = Vector3(0, float(e.light), 0)
+			# `unlit` (#2163): the prop's meshes of these names take none of this lamp's own light. The white inside of
+			# a shade stands centimetres from the flame: under a point light it burns to a flat disc and the lamp
+			# reads as an electric globe (the blind critic; an OilLamp's own chimney takes none of its light for the
+			# same reason). They still cast its shadow and take every other light.
+			if e.has("unlit"):
+				for mi: Node in node.find_children("*", "MeshInstance3D", true, false):
+					if String(mi.name) in (e.unlit as Array):
+						(mi as MeshInstance3D).layers = OWN_LAMP_LAYER
+				lamp.cull_out |= OWN_LAMP_LAYER
 			node.add_child(lamp)
+			# `flame_size` (#2163, metres): the flame's own width, so what stands close to it (a shade's rim) throws a
+			# soft edge and not a ruled line round the room.
+			if e.has("flame_size") and lamp.get(&"_light") is OmniLight3D:
+				(lamp.get(&"_light") as OmniLight3D).light_size = float(e.flame_size)
 			# `flame` (#1794, the viewing room's candles): the lamp's own flame shown at that scale over its light's foot
 			# (0.17 over the lamp; its light 0.05 over that), for a prop whose wick is its own (a candle, no chimney).
 			if e.has("flame"):

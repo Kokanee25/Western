@@ -5,7 +5,8 @@ extends Node3D
 ## `block_now`): in where he is, a place in the saloon, a roof to stand under, or the nearest door; when it's
 ## done his own block's back and he walks on to it. He's walked there as to any block, only quicker. The washing
 ## comes in before it (WeatherWash); horses start at thunder when it gets to them (Horse.shy); blood on open
-## ground washes out; and what each man was in, he holds as news (TownNews.weather) and tells the next day.
+## ground washes out; and what each man was in, he holds as news (TownNews.weather) and tells the next day. A storm
+## the clock jumped over (you slept through it) is held all the same by the men whose day had them up (`passed`).
 
 const LINES := "res://src/try/weather/lines.json"
 const HURRY := 1.9
@@ -33,6 +34,10 @@ var _doing := {}
 ## Spot -> true (a roof over it); looked at once, on the physics frame.
 var _roofed := {}
 var _hurried: Array[StringName] = []
+## Each hurried man's own pace, to give back (a mission's may not be the plain walk).
+var _pace_was := {}
+## Who was out under the sky at some time in it: "<event>" -> {pid: true}.
+var _out := {}
 ## Events told of already, by who: "<event>" -> {pid: true}.
 var _held := {}
 ## Its record in the town's news: event (or "<event>.flood") -> rid.
@@ -58,6 +63,15 @@ func _ready() -> void:
 		wash.name = "Washing"
 		wash.w = w
 		add_child(wash)
+
+
+## Gone with the switch (or the world): nobody's left hurrying.
+func _exit_tree() -> void:
+	if w == null or not is_instance_valid(w) or w.valley == null or not is_instance_valid(w.valley) or folk() == null:
+		return
+	for pid: StringName in _hurried:
+		_pace_back(pid)
+	_hurried.clear()
 
 
 func folk() -> ValleyFolk:
@@ -200,20 +214,32 @@ func _hurry_step() -> void:
 				now_in.append(pid)
 	for pid: StringName in now_in:
 		if not pid in _hurried:
-			_pace(pid, HURRY)
+			_pace(pid)
 			_caught(pid)
 	for pid: StringName in _hurried:
 		if not pid in now_in:
-			_pace(pid, CivilianBrain.WALK)
+			_pace_back(pid)
 	_hurried = now_in
 
 
-func _pace(pid: StringName, v: float) -> void:
+func _brain(pid: StringName) -> CivilianBrain:
 	var man: HumanBody = folk().people.get(pid)
-	if man != null and is_instance_valid(man):
-		var br := man.get_node_or_null(^"Brain") as CivilianBrain
-		if br != null:
-			br.walk_speed = v
+	return man.get_node_or_null(^"Brain") as CivilianBrain if man != null and is_instance_valid(man) else null
+
+
+func _pace(pid: StringName) -> void:
+	var br := _brain(pid)
+	if br != null:
+		_pace_was[pid] = br.walk_speed
+		br.walk_speed = HURRY
+
+
+## His own pace again, unless something else has set it since.
+func _pace_back(pid: StringName) -> void:
+	var br := _brain(pid)
+	if br != null and is_equal_approx(br.walk_speed, HURRY):
+		br.walk_speed = float(_pace_was.get(pid, CivilianBrain.WALK))
+	_pace_was.erase(pid)
 
 
 func sheltering() -> int:
@@ -226,7 +252,7 @@ func sheltering() -> int:
 # --- What each man was in, and says of it -------------------------------------------------------------
 
 ## Every townsman awake while a storm's over the town or the dust is in it holds that; one who was out in it,
-## that he was; one out of town by a ford the creek's over, the creek.
+## that he was; one out of town while the creek's over its fords, the creek.
 func _witness_step() -> void:
 	var f := folk()
 	if f.news == null:
@@ -246,9 +272,20 @@ func _witness_step() -> void:
 func _hold(key: String, verb: StringName, over: String, who: Callable) -> void:
 	var f := folk()
 	var held: Dictionary = _held.get(key, {})
+	var was_out: Dictionary = _out.get(key, {})
 	for p: Dictionary in f.data.people:
 		var pid := StringName(p.id)
-		if held.has(pid) or p.has("act") or not p.has("day") or f.gone_for_good.has(pid) or f.state.get(pid) == &"dead":
+		if was_out.has(pid) or p.has("act") or not p.has("day") or f.gone_for_good.has(pid) or f.state.get(pid) == &"dead":
+			continue
+		# Out in it: under no roof at any look while it's on, not only at its first drop (a man who ran ten yards to
+		# the bar then wasn't "wet to the hide"; one who walked the street in it after was).
+		var man: HumanBody = f.people.get(pid)
+		var out := verb != &"flood" and man != null and is_instance_valid(man) and man.is_inside_tree() and _under_sky(man)
+		if held.has(pid):
+			if out:
+				was_out[pid] = true
+				_out[key] = was_out
+				f.news.weather_to(pid, int(_rids[key]), true)
 			continue
 		if not bool(who.call(pid, f.book.row(pid))):
 			continue
@@ -256,9 +293,51 @@ func _hold(key: String, verb: StringName, over: String, who: Callable) -> void:
 			_rids[key] = f.news.weather(verb, w.creek.near_town() if verb == &"flood" else Vector3.ZERO, over)
 		held[pid] = true
 		_held[key] = held
-		var man: HumanBody = f.people.get(pid)
-		var out := man != null and is_instance_valid(man) and man.is_inside_tree() and _open_over(man)
+		if out:
+			was_out[pid] = true
+			_out[key] = was_out
 		f.news.weather_to(pid, int(_rids[key]), out)
+
+
+## The clock went from `from` to `to` (WeatherPlan's hours) in one step: you slept or rode through it. The storm or
+## the dust that was on meanwhile is held by every man whose own day had him up and in town as it broke (out in it,
+## if his day had him at an open spot then), under the hour it was, so the next day's talk is as if you'd been
+## awake; and the rain's taken the blood off the open ground.
+func passed(from: float, to: float) -> void:
+	var f := folk()
+	var rained := false
+	for e: Dictionary in w.plan.events:
+		var a := maxf(float(e.from), from)
+		if a >= minf(float(e.to), to):
+			continue
+		rained = rained or e.kind == WeatherPlan.STORM
+		if f == null or f.news == null:
+			continue
+		var key := String(e.id)
+		var held: Dictionary = _held.get(key, {})
+		var hour := fposmod(a, 24.0)
+		for p: Dictionary in f.data.people:
+			var pid := StringName(p.id)
+			if held.has(pid) or p.has("act") or not p.has("day") or f.gone_for_good.has(pid) or f.state.get(pid) == &"dead":
+				continue
+			var b := f.daybook.own_block(p, hour)
+			if b.is_empty() or String(b.get("do", "")) in ["sleep", "away"] or String(b.get("in", "")).contains("@"):
+				continue
+			if not _rids.has(key):
+				_rids[key] = f.news.weather(&"dust" if e.kind == WeatherPlan.DUST else &"storm", Vector3.ZERO, "",
+						WeatherPlan.day_of(a), hour)
+			held[pid] = true
+			_held[key] = held
+			var out: bool = b.has("at") and f.roster.spot(b.at).has("lot") and not _roofed.get(str(b.at), false)
+			if out:
+				var was_out: Dictionary = _out.get(key, {})
+				was_out[pid] = true
+				_out[key] = was_out
+			f.news.weather_to(pid, int(_rids[key]), out)
+	if rained:
+		# (An hour of it, live, is a score of passes: dried marks give up a quarter a pass.)
+		for _pass in 14:
+			_wash_blood(1.0)
 
 
 func _awake(pid: StringName, row: Dictionary) -> bool:
@@ -271,6 +350,12 @@ func _awake(pid: StringName, row: Dictionary) -> bool:
 ## The sky's over him (SightLight's own look at it).
 func _open_over(man: HumanBody) -> bool:
 	return SightLight.open_sky(man)
+
+
+## Nothing over his head: the rain's on him (a porch's open sides give SightLight most of the sky, and he's dry).
+func _under_sky(man: HumanBody) -> bool:
+	var up := man.global_position + Vector3.UP * 1.9
+	return World.space(self).intersect_ray(PhysicsRayQueryParameters3D.create(up, up + Vector3.UP * 9.0, Layers.WORLD)).is_empty()
 
 
 ## A stroke on the town (TryWeather): held by whoever's out where he could see what it hit.
@@ -390,7 +475,7 @@ func _on_thunder(at: Vector3, m: float) -> void:
 
 
 ## Rain hard enough to run on open ground takes the blood off it: the tracks and stains go.
-func _wash_blood() -> void:
+func _wash_blood(share := WASH_SHARE) -> void:
 	var space := World.space(self)
 	for d: Node in get_tree().get_nodes_in_group(&"blood_splats"):
 		var s := d as Node3D
@@ -398,16 +483,18 @@ func _wash_blood() -> void:
 			continue
 		var up := s.global_position + Vector3.UP * 0.2
 		if space.intersect_ray(PhysicsRayQueryParameters3D.create(up, up + Vector3.UP * 9.0, Layers.WORLD)).is_empty():
-			Blood.take(self, s.global_position, 0.05, WASH_SHARE)
+			Blood.take(self, s.global_position, 0.05, share)
 
 
 # --- Saved --------------------------------------------------------------------------------------------
 
 func save_dict() -> Dictionary:
-	return {"doing": HumanBody.plain(_doing.duplicate(true)), "held": _held.duplicate(true), "rids": _rids.duplicate()}
+	return {"doing": HumanBody.plain(_doing.duplicate(true)), "held": _held.duplicate(true), "rids": _rids.duplicate(),
+			"out": _out.duplicate(true)}
 
 
 func load_dict(d: Dictionary) -> void:
 	_doing = (d.get("doing", {}) as Dictionary).duplicate(true)
 	_held = (d.get("held", {}) as Dictionary).duplicate(true)
 	_rids = (d.get("rids", {}) as Dictionary).duplicate()
+	_out = (d.get("out", {}) as Dictionary).duplicate(true)

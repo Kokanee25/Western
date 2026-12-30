@@ -114,7 +114,18 @@
   fire marks its burning members each `settle_every`), working out again only what the change
   reaches: the broken member's `touching`, everything they hand load down through
   (`supported_by`), what lost its last support (`falling`, up through `StructureMember.dependents`)
-  and its neighbours; the rest keep last time's loads (`_received`, by contributor). Full from the
+  and its neighbours; the rest keep last time's loads (by contributor: 24 bytes a load,
+  the contributor numbered by its row in the support graph, `LoadRecord.row`, #2209; ask `received_by(id)`).
+  **They're one packed list a building** (#2209: `_packed`, `_at[number]` where a support's begin): from the top
+  a member's list is packed as it's worked out, on whatever thread; an update's `begin_update` takes the lists
+  it will change out into `_received` (by id), and the worker packs them back (`_repack`, 10 ms in the hotel)
+  once a quarter of the packed list is dead. A support's loads are in one place or the other, never both, once an
+  update has begun. Never hold a second reference to `_packed` while it's added to: the next write copies it all. **What it
+  found is kept packed by that number too** (#2209: `_load`, `_util`, `_crit` 8 bytes each and `_mode` a
+  byte a member, NaN or 0 for none; as four dictionaries by id they were 83 bytes a load and 64 each of
+  the rest): ask by id, `load_of(id)`, `utilisation_of`, `mode_of`, `critical_t_of`; `load`,
+  `utilisation`, `mode` and `critical_t` are still there as dictionaries by id, **made on each read**
+  (take one once, never index it in a loop). Full from the
   top when the graph is new (`infer_supports` → `invalidate_analysis()`), a third of the members
   changed, every 30th routine check (FireSystem `FULL_CHECK_EVERY`), or `-- --full-analysis`
   (`Structure.incremental` off: the before). `overloaded()` breaks ties by id. `settle(budget_ms)`:
@@ -130,7 +141,8 @@
   clumps). `tests/test_settle_incremental.gd` holds it to the full analysis member by member.
   **The analysis on a worker** (more-cores step 8): `StructuralAnalysis.advance` reads no member,
   only its `LoadRecord` (weight, capacities, weakest point, supports, geometry: the member's own
-  methods, worked out on the main thread). A structure keeps one a member (`load_record`), taken
+  methods, worked out on the main thread). A structure keeps one a member (`load_record`; `record_of(id)`
+  for the analysis, from the row of one at rest as a row), taken
   again when it's been `mark_dirty`'d since or for an analysis from the top (`records_all_stale`).
   The settle queue (`SettleQueue`, src/structures/settle_queue.gd, group `settle_queue`; a FireSystem's child,
   run from its tick, or the valley's own, on its physics frame, #1128; `Structure.settle` hands an over-budget
@@ -305,3 +317,111 @@
   bond; never the timber checks); overloaded masonry falls whole (`Structure._gives_way`), with
   what it's still mortared to (`_clump_with`). Numbers only from `config/destruction/materials.json`
   (`MasonryMaterials`); `StructureMember.is_masonry()` is the one "is it stone?" test.
+  **Members only where they're needed** (#2200, part 1; `tests/test_town_memory.gd`, `tools/town_memory_run.gd`,
+  `tools/valley_memory.gd`; the numbers and what's left: `docs/reviews/2026-12-town-memory.md`): a valley
+  building nobody is near keeps its plain members as rows, not nodes. `MemberRows` is the table (a row a
+  member, its number its place in the build order; ~0.2 KB; a resting board's values, `board`,
+  `board_ground`, `strips_rng` and a strips member's own `strips` and `strips_across`, are columns of it,
+  what else few rows have a dictionary of the row's own, `_rare`: #2209); `StructureCell` is one static body standing
+  for up to 32 resting members of a batch piece (shape index -> row; 32 because turning one shape of a body
+  off has Jolt build the whole shape again), so it's solid where it was; the batches go on drawing it.
+  `StructureSleep` (`Structure.sleep`) moves members both ways: `sleep_some`/`sleep_now` (a cell put in
+  whole, then its members freed on a later tick), `wake_row`/`wake_id` (one, now), `wake_key` (a batch
+  piece's, before its batch is drawn again: `_dirty_batch`), `wake_some` (a slice a tick, the cells nearest
+  you first), `wake_within` (the cells a blast's breaking reach covers: `Blast.gather`), `wake_all` (now,
+  counted in `whole_wakes`; `-- --trace-wakes` prints who asked). Only `MemberRows.can_sleep` members go
+  (`why_not` names the reason); panes, door boards, a door's bar and brackets, anything hit, cut, charred or
+  moving, what something holds by the node (`pins_of`: kit props' feet and what they stand on, glass props'
+  footing, stair ramps' stringers, dynamite's board) and what was touched in the last day
+  (`touched_hold_s`) stay nodes, so damage is never lost and the save's difference reads the nodes alone.
+  Whoever wants to hear of a structure's members being hurt connects once to `Structure.member_hurt(m)`
+  (sent from `member_damaged`; kit props and what a prop holds, #2209), never to each member's `damaged`:
+  a member something is connected to can't rest (`why_not`: "listened to").
+  While some rest, `members` holds the nodes, `_order` the nodes in build order (put right when read),
+  `member_count` counts both, and a batch's list holds a row's number where its member was. **Whatever
+  needs a member gets it made:** `get_member(id)`; `Structure.member_at(collider, shape)` / `resolve(hit)`
+  at every query that reads a collider as a member (a ball, a body's contact, a footing, a floor mark, a
+  kick, a stain); `member_near` for a contact with no shape; `surface_at` and `boxes_with` read a row
+  without making it (a footstep, the sun's shafts); `Structure.look(hit)` hands a light's ray the row
+  (`rows`, `row`, `structure`), none made (#2262): RoomLight reads its wood and material there
+  (`hit_albedo`) and keeps what it saw by structure and id (`_met`); what it met as a node stays one a day, for a
+  ray's hit on a cell isn't its hit on the board to the last digit (every room's light held to main's by
+  `tools/light_sum.gd`);
+  `get_members()`, `by_stack` and a rebatch make it whole. A settle with an analysis is an update that
+  reads a member where it is, its node or its row, and makes none (`StructuralAnalysis.begin_update`; a
+  record from a row: `Structure.record_of(id)`, `LoadRecord.take_row`, `StructuralAnalysis.geometry_of_row`,
+  the row's own `rests_on`, `touches`, `holds_up`, `bearing_*`, `grounded`, `stack_of`; held to the member's
+  field for field by `tests/test_town_memory.gd`, every building's loads to main's by `tools/loads_sum.gd`):
+  only what snaps or falls is made (#2209: a ball through a resting barber's wall made 193 for the reading; `--
+  --trace-wakes` tallies who asked in `StructureSleep.wake_callers`); with none, `_wake_to_settle` asks TownMemory for the whole a slice a tick,
+  then settles. `TownMemory` (the valley's, `config/town_memory.json`; off with `-- --no-town-memory`)
+  rests a building past `release_m` once quiet for `hold_s`, makes it again inside `wake_m` (cells within
+  `near_m` of you first, in every building), within `wake_ms`/`rest_ms` of structures' budget (timed as
+  `town_memory` in its row); a building made far from the start has its first analysis in the load
+  (`Structure.warm_now`) and rests there. **No step of it is done at once in play** (#2209: the run in has
+  no tick over 1 ms): a pass's pins come a slice a tick (`pins_some` over `pin_nodes`: the structures and
+  the glass; only the resting building's own are kept, then `pins_tail`), its table's end and each cell's
+  making are calls of their own, and the cells' order by how near reads `_cell_mid` (their middles, packed);
+  the list of pin nodes is a tick's work of its own, a woken cell's body is let go on the next call once the
+  share is spent, the order's rows come 64 a look at the clock and a resting look 2. **Where a tick's share
+  went** (`tools/town_memory_run.gd -- --stages[=ms]`; `StructureSleep.lap`, `stage_us`, `TownMemory.slow_ticks`):
+  each tick over the limit by stage (`keeper.*`, `wake.*`, `make.*`, `rest.*`), with the thread's wait for a
+  core, the pages it first touched and a control (the same sum every tick, as long as the keeper's share).
+  A tick over with no stage long, on a run whose control was late too, is the machine's (a workspace's host
+  takes its processor about once every 2.5 s for over 1 ms: the review's eighth piece); hold the keeper to
+  1 ms only where the control has no tick over.
+  Guards: `kb_per_resting_member_held`, `town_peak_held_mb` (the
+  nightly). Traps: a new query that reads `hit.collider as StructureMember` must go through
+  `Structure.resolve`; a new reader of every member through `get_members()` makes the building whole.
+  **A kit prop's batch, dress and shadow meshes are shared by what they hold** (#2209; `shares_meshes()`,
+  `Structure.shared_mesh`: the arrays' MD5 and the format, held weakly): every chair draws the one mesh.
+  Never change a batch's or a shadow's mesh in place without `_own_mesh(node)` first (it copies a shared
+  one as it's stored); `shared_made`/`shared_found`/`shared_copied` count them, the run tool prints them.
+  **So are a kit member's own drawn mesh and its dress layers** (`Structure.shared_as_made`, called in
+  `KitProp.build`: the mesh as it was made, or the one already made that holds the same; a `lib:` board,
+  drawn from its member's seed, is its member's alone): never change a member's mesh in place either.
+  **A board's mesh by what it's made from** (#2209, part 2's first piece; `MeshRecipe`,
+  `src/structures/mesh_recipe.gd`): PropKit makes one mesh a board shape, the same every time, and a
+  board drawn as an instance of the unit board (`_batch_inst`) is read only by its shape. So at rest in
+  such a batch (a node's `_rest_data`, a row's objects table) it holds the shape's recipe in the mesh's
+  place: `StructureMember.drawn_recipe()` reads the shape without the mesh (`_inst_group`,
+  `_board_rows`, `world_aabb`), `drawn_mesh()` and `drawn_node()` make the mesh again (~0.3 ms a shape
+  here, counted in `MeshRecipe.made`/`made_us`; the last 64 made are held a while, for a blast's boards).
+  One recipe a shape for the whole run, the mesh held weakly by it and by PropKit: it lives while
+  something draws with it. `MemberMesh.box`'s cache holds weakly too (it kept 8,192 boxes for good), and
+  a batch keeps only what its shadow reads of its arrays (`_shadow_part`: vertices, normals, index).
+  Traps: reading `drawn_mesh()` or `drawn_node()` of a resting board makes its mesh, so read
+  `drawn_recipe()`, `drawn_material()`, `drawn_meta()` or `drawn_transform()` where they'll do (a room
+  light's look reads the material); only shared boards have a recipe (a stone's or a post's own mesh is
+  kept). `tools/town_memory_run.gd -- --stand-ins --no-run --floor` (`tools/town_floor_lib.gd`) reads
+  what the far buildings hold and strips them to what drawing and standing need: the floor.
+  **A batch's arrays aren't kept beside its shadow** (#2209, part 2's second piece): they were held
+  for the shadow's merge, which an untouched building never runs again. `_build_shadow` notes each
+  batch's stretch of the built shadow (`_shadow_ranges`) and clears `_batch_arrays`. A batch drawn
+  again keeps its own arrays; the next shadow merge is of those batches alone (`_shadow_new`, a second
+  shadow-only mesh, in a kit prop's `batch_nodes()` too) and their stretches of the built one collapse
+  in place when it's in (`_shadow_zero`, as PropBatch and RubbleRest zero theirs). Trap:
+  `_batch_arrays` is empty for a batch not drawn again since the build; read the batch's mesh.
+  A merge applied after its batch changed again (`_batch_done`): members are shown or hidden by
+  whether that mesh draws them (`_show_rebuilt(key, drawn)`), not by the batch being current.
+  **One board out of a batch, its neighbours left alone** (#2209, part 2's fourth piece): a ball into a
+  resting wall made its batch piece's members again (up to 512) to draw the piece without one board.
+  `unbatch` now only notes the member gone (`_batch_less`, `_batch_gone`); the rebuild takes it out of
+  what draws the batch in place (`_batch_take_out`) and nobody is woken. An instanced batch moves its
+  last instances into the board's place and brings the count down (`_inst_less`), the far lamps' boxes
+  the same; it needs its own copy of its instances (`_inst_live`: [the buffer, each instance's member's
+  id]), which it has from the first time it's drawn again from its list after the build, and that first
+  time reads its resting members where they're written down (`_board_rows` takes a row:
+  `MemberRows.recipe_of`, `mesh_place`, `rest_meta`). A merged batch with members at rest collapses the
+  board's stretch of vertices where it is (`_merged_less`; where each member's vertices are is read from
+  the list the first time, `_merged_note`), in the built shadow too (`_shadow_collapse`) or out of the
+  arrays the next shadow's merged from (`_shadow_less`); a merged piece that's all nodes is merged again
+  on a worker as before. `_dirty_batch` (a member added, a look that wants places) still draws the batch
+  again whole (`_batch_whole`): an instanced one from rows, a merged one with its piece made. Counted:
+  `Structure.batch_remakes`, `batch_edits`, beside `StructureSleep.single_wakes`, `piece_wakes`,
+  `whole_wakes`. Traps: the headless renderer doesn't keep a changed stretch of vertices, so the collapse
+  is read back only under a real one (`tests/test_town_memory.gd` says so and checks it there); a batch's
+  list holds a row's number where its member rests, so a new reader of a list takes an `int` or a member.
+  Not landed (branch `claude/gameplay-town-memory-furniture-wip`): far furniture letting go of its own
+  batches under its PropBatch cell; making them again costs ~2 ms a prop, which has to come off the
+  main thread first.

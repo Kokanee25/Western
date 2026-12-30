@@ -68,6 +68,11 @@ var lit := true
 var broken := false
 
 var _light: OmniLight3D
+## The eye's share of every lamp's drawn light (art's, RealLook, #2163): inside by day the eye opens to a dim
+## room (the exposure up, #1053), and a lamp lit then is no brighter for it than it is at night, so its drawn
+## light is divided back by what the eye opened. 1 at night. Drawn light only: `energy` (what SightLight
+## reads) never changes.
+static var eye := 1.0
 var _shadow_check := 0.0
 var _building: Node
 var _flame: MeshInstance3D
@@ -82,6 +87,12 @@ const FLICKER_FRAMES := 3
 static var _turns := 0
 var _turn := 0
 var _owed := 0.0
+## RoomLight takes its turns for it (`turn`), with its room's: none of its own (#2169: each lamp in the valley asked
+## every frame, its room in view or not).
+var driven := false:
+	set(value):
+		driven = value
+		set_process(lit and not driven)
 
 
 func _ready() -> void:
@@ -102,7 +113,7 @@ func should_be_lit(hour: int) -> bool:
 
 func set_lit(on: bool) -> void:
 	lit = on
-	set_process(on)
+	set_process(on and not driven)
 	_light.visible = on
 	if _chimney:
 		# Its material's lit or unlit twin (one material a kind, not an instance uniform: #1260).
@@ -138,6 +149,17 @@ func _process(delta: float) -> void:
 	Prof.stop(&"lamps", t)
 
 
+## A turn RoomLight gives it, `delta` s since its last: what it gives now.
+func turn(delta: float) -> float:
+	_process_step(delta)
+	return gives()
+
+
+## Its light's energy now (0 out or broken).
+func gives() -> float:
+	return _light.light_energy if _light.visible and not broken else 0.0
+
+
 func _process_step(delta: float) -> void:
 	if not lit:
 		return
@@ -148,7 +170,7 @@ func _process_step(delta: float) -> void:
 			_shadow_for_distance()
 	_time += delta
 	var flicker := 1.0 + sin(_time * 7.3) * 0.04 + sin(_time * 13.1 + 1.7) * 0.03
-	_light.light_energy = energy * flicker
+	_light.light_energy = energy * flicker * eye
 
 
 func _shadow_for_distance() -> void:
@@ -268,7 +290,7 @@ func _build() -> void:
 	_light = OmniLight3D.new()
 	_light.light_color = colour
 	_light.light_volumetric_fog_energy = haze
-	_light.light_energy = energy
+	_light.light_energy = energy * eye
 	_light.omni_range = light_range
 	_light.omni_attenuation = attenuation
 	_light.shadow_enabled = casts_shadows

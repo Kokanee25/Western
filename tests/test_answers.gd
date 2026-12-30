@@ -48,7 +48,7 @@ func _player() -> Player:
 ## The evening in the saloon, everyone at his spot.
 func _evening() -> void:
 	var c := valley.get_node(^"DayCycle") as DayCycle
-	c.day = 2
+	c.day = 3  # an ordinary day (a Monday: day 2 is a Sunday, #1832)
 	c.set_time(20.6)
 	await physics_frames(1)
 	valley.folk._look = 0.0
@@ -167,7 +167,8 @@ func test_the_shove_is_news_he_tells_on_and_says_to_your_face() -> void:
 		return
 	await physics_frames(2)
 	var news := valley.folk.news
-	var rough: Array = news.records.filter(func(r: Dictionary) -> bool: return r.get("rough", false))
+	# (His own: the strangers in that night are told of too, #2279.)
+	var rough: Array = news.records.filter(func(r: Dictionary) -> bool: return r.get("rough", false) and r.who == TownNews.HARLAN)
 	check_eq(rough.size(), 1, "one record of the shove")
 	if rough.is_empty():
 		return

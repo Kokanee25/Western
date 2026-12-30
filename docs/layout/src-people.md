@@ -31,7 +31,7 @@
   nothing, brain calm) every 8th (`idle_every`; his senses look as often as at every 4th, `Senses.OFTEN`); one kept
   full only by a chore that merely shows (`can_slow_unseen`: `lets_slow_unseen` in `SpotChore`, `PlayChore`; never the
   mop or the bar cloth, which the physics holds) every 2nd. Past the cap no man out of view takes a full place.
-  Counts `n_idle`, `n_unseen_hands`. Held by `perf_bench --gate` (`FrameBudget.saloon_night_gate`; nightly `saloon_b_people`).
+  Counts `n_idle`, `n_unseen_hands`. Held by `perf_bench --gate` (`FrameBudget.saloon_night_gate`; nightly `saloon_b_people`: scaled by a rays probe, `gate_scale`, and the least of two runners, `tools/gate_verdict.py`, #2228).
   A slowed man's `can_slow` is asked after his own tick and every 4th, or at once if woken, down or stumbling.
   **At rest** (sixty-people step 4, #1486; `rest_every` 30, `rest_after` 30): a man limp and lying still
   (`HumanBody.can_rest`/`rest_reason`: not held, dragged or carried; no tone, brace, throw, landing or dying
@@ -184,14 +184,20 @@
   hour, `harlan_at`, else the doctor; no deputy, nobody). He runs (RUN), follows a moving man, tells it
   at 2.2 m (`say_line`: shot only if he heard one, breathing if he was); the doctor's call: `BAG_BEAT`
   2 s, `ValleyFolk.call_out` (state `called`: his day waits), out of his door at `DOC_WALK` 1.9 m/s
-  (`CivilianBrain.walk_speed`) with the bag model in hand, `tend` beside the man `TEND_FOR` 240 s, then
-  `call_over` (back to his block). The bridge's `read fetch`: the events (shot, ran, told, left frames,
+  (`CivilianBrain.walk_speed`) with the bag model in hand, `tend` beside the man `TEND_FOR` 240 s
+  (one sat up again, `LOOK_OVER` 14 s), a word on how he is (`doctor.tend.*`), then he's got home and `call_over` (back
+  to his block). **Knocked cold and home** (#2230, `tests/test_hurt_man.gd`): a man hurt while out knows it as he comes to
+  (`CivilianBrain._hurt_unfelt`), gets up, and `came_round` has him sit where he is till the doctor's seen him (`WAIT_DOC`
+  if he's sent for, else `SIT_FOR`); `send_home` puts him home for the rest of the town's day (`home`, `_keep_home`: his
+  blocks `kept_out`). One who can't stand is moved there only once nobody sees it (`CARRY_UNSEEN`, `seen_man_at`). The bridge's `read fetch`: the events (shot, ran, told, left frames,
   the route's m) and the log.
   **The town's news** (townsfolk step 7, #1051; `TownNews`, `src/people/town_news.gd`, `tests/test_town_news.gd`,
   `tests/test_town_news_valley.gd`): `records` the truth (Events.noise gunshots and their maker within 15 s / 30 m are one;
   `deed` hit/kill and a fall or death near it set whom and what); `versions` per person id, filled only by his
   CivilianBrain (`heard`: shots, who only if he saw him fire, first = who fired the first shot he saw; `saw_down`:
   whom, dead), a body still lying found by anyone who sees it within 25 m (`_found_step`), the dead's own erased.
+  A townsman shot who stays on his feet (#2279, `_saw_hit`): he and whoever sees him within `HIT_SEEN_M` hold `hit` (kind
+  `shooting`; `has_shot`: down or hit), so the badge's `shot` charge and the regard see it; an act's man hit is only shots.
   Telling: two calm men within 3 m, 6-10 s, the biggest piece the hearer lacks, one in three a slot wrong
   (`_go_wrong`: first swapped, shots ±1, who or where dropped); two on the book in one house each clock hour;
   the runner to the doctor (`hand_over`). `overnight` at the town's day turn (`ValleyFolk._news_turn`): size 0.5+
@@ -227,7 +233,8 @@
   `jailed`/`let_go` (a man out of the world holds it himself), regard `jailed`/`jailed_him`, `let_go_shooter`/`let_go_man`
   /`let_go_him` (`TownRegard.done_to` when he's out of the world), `react.jailed`/`react.let_go`. **The drunk tank**
   (merge 3): `drunk(man)` (a townsman `drunk_after_h` into a `drink` block, not Sarge or an act's; meta `drunk` overrides);
-  G at him (`drunk_in_front`: the badge, no gun out, `faced` within `lead_m`) `lead`s him (`_led`, state `called`,
+  G at him (`drunk_in_front`: the badge, no gun out, `faced` within `lead_m`, and the man you're looking at: `looked_at`,
+  nobody on his feet nearer the middle of your view, #2230; a thief and a fighter the same) `lead`s him (`_led`, state `called`,
   `walk_behind`; G again or `lead_lost_m` off: `stop_lead`); at the door `tank`: news `TownNews.bar(&"jailed_drunk", .., whom)`,
   regard `jailed_drunk`/`jailed_drunk_him`, `tank.jail` and `react.jailed_drunk`; on `kept` (why `drunk`, `until`
   `sober_until()`), `sleep_off`; `sober_step` (step's, the lab's place_all) frees him at the hour; let go frees him early.
@@ -261,6 +268,70 @@
   nearest man and his answer (`answer_of`: temper, nerve, drink, fear/respect/liking, heat, words said, a roll against
   `mind.at`): backs off, mouths off and goes, mouths off and stays (cools), escalates (`escalate`: a hand to his gun,
   a swing, a shove at you; a dispute comes to fists). The player's side is `QuickWord` (src/player).
+  **What you overhear, you can use** (#2248; `TownReplies` `src/people/town_replies.gd`, `hp.replies`, `config/replies.json`;
+  `test_town_replies.gd`, `test_town_replies_valley.gd`): with no trouble by, T is a reply to the man you face, if you've
+  heard the line it stands on (`heard`). Four: `debt` (he goes and pays, or has it out now), `account` (the wagonwright asks
+  Garrow before the room), `eight` (the saloon woman trusts you less and keeps off), `bread` (Wiley's a known theft: G, or
+  left lie). Men walk on `errands` (state `called`), stood up out of their chairs first; `done` and `left_lie` are saved.
+  A new one: its row in the data, its `match` in `say`, its answers in town.json's scene `reply`. Traps: whoever sends a
+  man with `go_to` stands him up first (`FolkRoster._stand_up`), and goes to a sat man from behind his chair.
+  **Tomorrow remembers tonight** (#2256; `TownTomorrow` `src/people/town_tomorrow.gd`, `hp.tomorrow`, `config/tomorrow.json`;
+  `test_town_tomorrow.gd`, `test_town_tomorrow_valley.gd`): what Harlan did comes back in a later day's plan. **The man laid
+  out**: `laid` (`put_down`, from his deeds and `TryBrawl._put_down`; he puts Harlan down and it's `even`) puts a `comeback` in
+  `due` from the next evening till it's had out: he and a friend (`friends_of`; none in, one's sent for: phase `fetch`), what
+  he has to say, then `wait`: a nod makes it up, a word is answered (`tomorrow.back.word.*`), a gun cows, hands on or his own
+  mind is a fight (both of them), walking off is said. A frightened man's friend talks. Twice at most (`times`). **The debt**:
+  `debts` keeps the last thing he did about it (`debt_note`: word, gun, part, broke, stood_by); `debt_first` puts it at the
+  head of the next payday's pick, `debt_opens` gives the quarrel its true words, once. **The cell**: with the deputy near the
+  jail a townsman kept there stands in a cell (`_stand_in`, meta `kept` and `in_cell`; else he's on the book), calls once a
+  morning when he can be heard, T at the landlady gets a plate (she comes to the hotel's door), T at him gives it. `called`
+  and `fed` are kept in `TownLaw.kept`. `due` isn't saved, `laid` and `debts` are: a plan is made again from them after a
+  load. Traps: a man `in_cell` says only speech.json's `in_cell` keys; manners leave a man who's `come_over` alone; the badge
+  opens what the deputy holds (`Doors.may_unlock`), but the player's own ring is as it was.
+  **Asked** (#2206, the long run: people start things with you). **A man who won't go** (`stay`, data `happen.stay`):
+  the man at the counter and a man drunk in the room (`_stay_cast`: TownLaw's `drunk`); planned after the four and
+  outside `max_a_day`, late (`hours.stay`). The barkeep tells him he's had his last; with the badge on and Harlan in
+  the room he asks him across the bar to see the man out (`happen.stay.ask`, once; a nod or a shake given facing the
+  barkeep is the answer). Seen out by the word ("Get out.", a drunk man's answer), a shake at him, hands on him or a
+  gun, or G (the drunk tank): the barkeep's thanks, and asked, TownManners' `kindness` (a glass a later day). Left
+  to its height the barkeep sees to it (MannersAct `put_out` at the man; a `hot_temper` man goes only once shoved).
+  The man stays `in` at his drink the whole time (G can take him). News verbs `seen_out`, `put_out`. A woman
+  pestered asks the deputy herself from stage 1 (`pester.ask_m`). Whatever's asked, the keys that answer it go on the
+  screen with it (`tell_keys`, data `word.keys`, #2230). A shake counts only at one of them (`TownLaw.faced`); a man's
+  climb-down waits for his own last line (`CLIMB_DOWNS`, `_mouth`); `<line>.by.<id>` is a man's own wording of a line. Asked and it came to its end with Harlan standing
+  by: regard `stood_by_him`, the asker's alone. `hp._say`'s last argument is who a line is said to when that isn't
+  the man it's about.
+   **Payday and the town's money** (#2206; `TownMoney` `src/people/town_money.gd`, `hp.money`, data `happen.money`,
+   `happen.payday`; `tests/test_town_money.gd`, `tests/test_payday_valley.gd`). **The payday men**: nine more of
+   docs/story/people.json's people in `people`, each a row out of town or at home on an `ordinary` day and at a chair
+   of one of the bar room's tables on a `payday` (`set.tables` {id: [x, z]}: FolkRoster binds `table_<id>` and its
+   chairs `chair_<id>_n|e|s|w`; spots `tab_*`); their faces are stand-ins from the twelve models. Their talk
+   is fourteen overheard exchanges (`heard.*`, `if day: payday`). **Money**: cents a man (`pocket`, `start`), `wages`
+   at `pay_h` on a payday (`step`), `debts` [{who, to, cents}]; it moves only by `move`: a debt paid, a pocket picked
+   (`took`; back from a jailed thief), a drink paid the `house` every `drink_h`. **A payday's plan**: `max_a_day` and
+   `odds_x` of its own, and `debts` of the debts a man paid today owes are asked for (a due dispute `with` its two,
+   when `book_together`). **A debt quarrel**: the one owed opens (`happen.debt.N`), the one who owes answers
+   (`happen.debt.owes.N`); with the deputy within `ask_m` after `ask_s` the one owed asks him (`happen.debt.ask`,
+   `{sum}`); T's first offer is `pay_up` ("Pay the man.", to the debtor): backing off or mouthing and going, he pays
+   what his pocket holds (`TownTrouble._pays`: `happen.debt.pays[.sour|.part]`, `.broke`, the thanks, regard deeds
+   `got_his_money` and `made_to_pay`, news `paid_up` with `{over}` the sum); paid off, the two are `quits` and the
+   card's `owes` tie is no quarrel again. Asked and left to its height: `_stood_by`.
+  **The saloon's last hour** (#2238; `TownLastHour` `src/people/town_last_hour.gd`, `hp.last`, data `happen.last`;
+  `tests/test_last_hour.gd`). Planned with the day, on its own seed, so the evening's draws stay as they were. **Something late,
+  every night**: one of `late` (stay, dispute, cut) in `late_h`, the first the book can cast, marked `late` in `due` (outside
+  the day's count); its men not there at the hour, `_due_step` tries the others (`then`) till `until`. `due` runs on
+  `night_hour()` (25.5 is half past one). **A cut for it** (`cut`): a man who owes at most `most` and the man he owes, at the card
+  table between hands or at the bar, cut a deck, high card: the debt gone or doubled (`TownMoney.cut`), the pack and the two
+  cards drawn on the wood; broken off, it stands. By `cut.odds` one more as the table breaks up. **Closing**: the last call,
+  an answer, time, and the bar shut (`last.shut()`, BarService's `bar.shut`), then you told if you're the last; not on the
+  murder's night (TownDirection's 3.7 shuts it). Speech's `happening` takes "cut" and "closing". **Dusk**: who's on Main Street
+  from half past six to half past eight is the day blocks' own (the liveryman's pipe, the smith at his door, the store's
+  wife on her bench, the bank clerk on the hotel's steps); a changed block is checked by the same test.
+  **An appointment**
+  (#1941, #2206): within `happen.foretell.before_h` of a planned debt's asking the one owed says so, with the
+  sum and the hour (`_foretell_step`, `hour_words`; the line `happen.debt.means` needs `planned`, Speech's
+  source `speech_planned`: one of today's `due` still before the speaker). **Stepping between** two men counts
+  only once you've been off their ground since it began (`stepped_in`; a quarrel begun where you stood goes on).
   **A theft** (`pocket`: a man at a drink; `goods`: the storekeeper's walk): `took` (who saw the thief holds it; the
   owner by `notice`, never drunk; a cry; Harlan by: `law.crime`), unseen `missed` later (`happen_to`, who blank), a
   holder `tell`s Harlan within `tell_m`; known, G at the thief (`thief_in_front`) is `TownLaw.take` (arrest answered,
@@ -297,7 +368,8 @@
   `info.clarity` by distance and walls (`clarity_at`, Sight), `to`, `delivery`, `exchange`, `line`; FaceSpeech moves
   his mouth; `PlayerWounds._on_overheard` shows it on its own line, words dropping out below `full_at` (`garbled`).
   One begun (a line said) isn't held again that town day (`heard_day`, in the save; #1325), never-heard first;
-  `max_at_once` counts only those within your hearing (`_near_running`). Stopped by a shot, your
+  `max_at_once` counts only those within your hearing (`_near_running`). A line shown whole is kept (`lines`: key ->
+  who -> day, saved, off `Events.heard`, which PlayerWounds emits once it's on the screen; #2248). Stopped by a shot, your
   shout, a man of it not calm or saying something else (`ended`: why); stood at their elbow one may turn to you
   (`heard.you`). The card table's are started between hands (`CardGame.between_talk` -> `table_break`), the band's
   between tunes. The one-line `chat` goes out the same way (`murmur`). Bench: `experiments/overheard/` (run.py: what
@@ -534,6 +606,38 @@
   each act ended (done, gave up, trouble). Earl's line is said on arrival (`SAYS_ON_ARRIVAL`). The shove is
   `Player.pushed` (a push for the move, not fed into your walk), aside along the bar (`faces`).
   Tests `test_manners.gd` (lab), `test_manners_valley.gd` (the acts).
+  **Blows in the house** (#2206, the long run): Harlan's fist or boot on a man in the saloon's room (`BLOWS`: `hit_fist`,
+  `kick`, `kick_down`; never a shove) is the barkeep's row unless that man struck him first (`_fights`: who began,
+  one fight till `fight_s` quiet). `fists`: warned (the answer's own `say_s`, a beat after the brawl's shout), the
+  second time told out; `fists_more` (`out_blows` landed in a fight you started) and `fists_down` (the man down within
+  `down_s`): told out at once. Told out is the answer's `bar`: `TownManners.barred()`, that town day or its `barred_days`
+  (saved in `held`), BarService's refusal `barred`, the lines' need `barred` (a Speech source), and the act
+  `put_out`: the barkeep comes round to clear floor a pace from you (`_stand_by`: behind you as the door lies, else
+  the room's side), a word, then shoves you along the town's ways to the place `saloon` (`_door_dir`, your own body
+  out of the sweep) till you're out of the room, `out_tries` times a stay, the men in the way stepping aside for it
+  (`PlayerGiveWay.make_way`); the room's trouble doesn't stop it, fear past `out_fear` does. A fist is the room's trouble too (`room.trouble.deeds`), and `SaloonRoom.hushed(at)` keeps
+  overheard talk, the day's news to you and a new happening (`happen.quiet_s`) out of a room with a fight in it.
+  No news of it yet (`BAR_NEWS` is TownNews's, waiting on #2182).
+  **Barred for days** (#2231): a man laid out (`fists_down`) is `barred_days` town days, that day the first; `until` in
+  `held`, saved; `barred_till()` the longest of them. The lines `manners.barred.days.*` name the weekday he'll serve you
+  (`barred_slots`; the need `barred: "days"`, more than today of it; `barred_line` picks between them and tonight's). From
+  the next day (`may_shorten`): told so as he sees you in, `barred_stay_s` to be at the bar, then put out as before (a
+  story's scene in the room is let be); at the bar a round for the men there (G, none of it yours) or what you owe for damage
+  (E, `BarService.tap_kind`) takes `barred_off` days off, he lets you stand there that day, and the last of it lets you back
+  in. The screen's words at the bar are `BarService.offer()`. The barkeep's lines that offer you a drink need `barred: false`.
+  Tests `test_manners.gd`, `test_manners_valley.gd`. The ban is this house's alone; no other saloon has a barkeep yet
+  (the Railroad Saloon is off its lot: `spec_waits` in valley.json).
+  **The badge, the deputy's job, papers and the county's money** (`TownBadge`, `TownDeputy`, `TownPapers`, `TownFines`): `src-people-deputy.md`.
+  **What the house owes you** (#2230): `fists_down` (a man out cold too) goes through `_owe`: answered at once if the
+  barkeep sees it, else kept (`_owes`, this day only, not saved) and answered as soon as he's back and sees you there
+  (`_look_owed`; past `late_s` by the row's `late` answer). He doesn't run for the doctor first (`answers_first`, asked by
+  FetchHelp.claim: `owe_first_s`, or while he's putting you out). A man sat hurt (`FetchHelp.sitting`)
+  answers nothing you do. **A gun out in the house** (`_look_gun`): seen for
+  `gun_warn_s` he's told again (row `gun`), `gun_s` told out (`gun_out`); not while it has cause (`_gun_has_cause`: the
+  law's work, a quarrel within `gun_cause_m`) or while it's on the barkeep (`_covered`: he says nothing till it's off him).
+  **Held up**: a man with his hands up to your gun within `rob_m` (`held_up`; `CivilianBrain.gives_up_to`) has what
+  TownMoney says he has (`pocket_of`), and E takes it (`rob`): regard `robbed`, his word, and the house's `robbed` owed.
+  "Take whatever you want!" needs `pocket` (a Speech source).
 
 **The town's word** (#1874, `TownDirection`, `src/people/town_direction.gd`; data `config/town_direction.json`): run by
 ValleyFolk on the physics frame (quiet while an act's card is up or the sheriff's scene runs). The foreman's man
@@ -589,60 +693,21 @@ free plot, `_claim_plot`), name, born, died, with (`buried_with`: his card's poc
 (the `regard` table, else the cards); only by a man who `knows` (#1991: TownNews `knows_dead`, his version holds him
 dead, or a town day turned since he was taken); Burial's mourners likewise. FolkDayBook `dead.seen_h` 5 (about half a day before he's taken).
 
-### Speech: the one gate and the one director (#2056; `src/people/speech.gd`, `speech_watch.gd`, `config/speech.json`)
+### Where nobody spoke (#2233; `src/people/town_moments.gd`, `town_silences.gd`, `config/valley_folk.json` `silences`)
 
-**Every line anyone says goes through `Speech.say(speaker, text, opts)`**; nothing else emits `Events.spoke` or
-`Events.overheard` (`tests/test_speech.gd` reads `src/` for it). `opts`: `tier`, `key` (the line's id), `needs`
-(the line's own, from its data), `to`, `heard` (Overheard's info: it goes out as `overheard`), `born` and `keep_s`,
-`pin` (a story's line, kept on screen over barks). The wrappers pass them on: `Act.speak` (scene, pinned, key
-`moment.<act>.<beat>`, the moment's `needs.<beat>`, an optional `to`: the man the beat is at), `OutlawBrain.say` (`outlaw.<kind>`, its wordings `config/outlaw_lines.json`, an optional `to`), `CivilianBrain.say`
-(`civ.<kind>`) and `say_line(text, opts)`, `CompanionBrain` (`joe.<kind>`), `HostageBrain`, `CardGame._say`
-(`card.<kind>`), `ValleyFolk.say_soon(man, text, opts)` (said on the physics frame, `born` stamped), the folk's
-`_later` rows (`[when, man, text, to or null, chat_m, opts]`), `Overheard.flush`, `TownDirection`, `DayOne`, `Notebook`.
-- **The gate.** Under every line: the speaker in the world, alive, awake, able to speak. Over that, the line's
-  `needs`, checked when it's said: in `config/speech.json` by key (the exact key, else the longest entry ending in
-  `.` or `_` the key begins with), in a town script line's own `needs` (`TownScript.says_needs`), in a moment's
-  `needs.<beat>`. The needs: `armed`, `gun_out`, `loaded`, `wounded`, `hit_by_own`; `to` and `player` (`alive`, `awake`, `within`
-  m, `gun_out`, `empty`); `scene`, `in_scene`; `fact` (the story's: a value, or a list of values, `""` for not set); `happening` (TownHappenings answers) and `quiet` (seconds since the
-  town heard a shot, ValleyFolk answers), through `Speech.source(name, callable)`; `awake: false` (a groan),
-  `voice: false` (a grunt); `knows` (#2078: a fact or a list he must know, `{n}` the key's n-th part: `dead.<id>`,
-  `down.<id>`, `killer.<id>`, `news.<rid>`, `theft`, `theft.who`, `harlan[.<what>|.shot]`, `scene.<moment>`; told outright by
-  `Speech.tell` (an Act tells its cast `scene_knows()`: `scene.<moment>`, its data's `knows`, a death within 40 m of its
-  claimed men), else ValleyFolk's source, `TownNews.knows` (his own version; a death by #2082's `BodyStages.knows`); no
-  news, he knows; on so far: `dead.` (the mentions), `news.<rid>` (the gossip and the telling), the theft's cries and
-  tells, `harlan.killer.`, the burial's every line; SpeechWatch's `unknowing`). An unknown need is false. A line not said is in `Speech.refused` (who, key, text, why:
-  `dead`, `out`, `absent`, `no_voice`, `late`, `cast`, `busy`, `needs:<which>`) and counted in `Speech.counts`.
-- **The director.** `Speech.Tier`: SCENE > VIOLENCE > PLAYER (your word's answers, the bar, the law's verbs,
-  manners) > HAPPENING > AMBIENT. One thing at a time (`speaking(man)`, a line's length by `pace`): a line no
-  higher than the one he's saying isn't said (a scene's, a reaction's and an answer to you cut their own kind; a cry of pain or fright, the keys in `cuts`, cuts anything; a system's next line (the same
-  key family, `card.`, at the same tier) cuts its own last: its gaps are its own). A scene's man
-  (`in_scene`: a SceneHold's cast, `Speech.claim(men)` till `release`, or `scene_keeps_s` after a scene's line of
-  his) says no happening's or ambient line, but the keys in `cast_keeps` (his table's talk). A line waiting past
-  `keep_s` (by tier, from `born`) is dropped. `tiers` in the data gives a key another tier than its system's (the
-  townsfolk's reactions to your deeds are answers to you); `Speech.settle()` ends every line (a clock jump).
-- **The watch** (`SpeechWatch.new()` ... `stop()`): listens to both signals and judges each line itself: `round`
-  (not from Speech), `dead`, `out`, `absent` (these four are `faults()`: a test's or the soak's failure), `stacked`,
-  `repeat_man`, `repeat_any`, keys said `too_often()`, the catalogue's keys `never_said()`, and what Speech stopped
-  (`stopped()`). `Speech.on = false` (the soak's `--speech=off`) says everything as before #2056 and counts what
-  would have been stopped: main's lines.
-- Needs in so far (#2070, #2075): the town's happenings and reactions, the overheard exchanges, the chat replies, the
-  manners answers, the room's answers and the round's thanks (said a beat later, at a man nothing checks again); the
-  moments' beats at a man (#2080: Joe's "Look at me" to Kett, "He's gone, ma'am", Cody's word over Earl) and Kett's
-  "they're dead, ain't they" (`crew_dead`, the cabin's source: the hideout's crew now, else `nojustice.crew`; with any
-  left `line_beat` gives `not_only_alive`, so the knife never waits on a refused line). The brains' lists are data (#2089:
-  `config/outlaw_lines.json`, `civilian_lines.json` with FetchHelp's runner, `farm_lines.json`: the hostage, HouseDefence's
-  calls, the farmhouse's own and its men's idle talk); a wording there may be `{text, needs}` (read lazily from
-  `speech.json`'s `wordings`: the lists load inside Speech's own loading), and `Speech.true_wordings` leaves out the ones whose
-  needs don't hold ("He's empty!": `to: {empty}`); "Watch where you're shooting!" needs `hit_by_own` (a friend's round
-  in him, the brain's `hit_by_own_at`), a near miss says `watch_it_near`; "Put that thing away" your gun out, "Nobody's hurt" `knows_down: false`, Brody's "Quit your
-  fidgeting, old man" the old man awake. The data files' lines (#2089, 5b): Joe's `your_shot`, `down_leg`, `leg_again` and `cant_stand` need a wound, "Not at me" your gun out
-  (`player: {gun_out}`), "You are hit" a wound on you (`player: {wounded}`); the card table's
-  drifter's "You're a lucky old man, Earl." (`by.drifter.lose`, read through `wordings` too) `to: {person: earl}`, the
-  winner (`CardGame._say(..., to)`); `body.undertaker.*` you there (within 10 m: the "stay" word is said 2.6 s after the
-  first). Day one's and TownDirection's lines are said where their callers have just checked you (`within`), so none. The loose ends (#2089, batch 6): an `Act` takes its cast's voices with `claim_cast(men)` and lets them go at
-  `_finish`, `release_cast()` or when it leaves the tree (the funeral's mourners from the gather to the walk back; the
-  hideout's crew); Harlan's own words (G's shouts, the quick word) are asked of the director with
-  `PlayerWounds.own_say(text, s, "player.shout.<what>")` (tier PLAYER, `silent`: counted and his voice kept, nothing
-  emitted, shown only if said; the quick word counts as `player.word.<line>`); a talk line waiting for room on the
-  subtitles' list (`_waiting`) is dropped unshown once the director's `keep_s` for its tier (`Speech.passing_keep_s`)
-  has run out, as well as its own reading time. Tests: `tests/test_speech_ends.gd`.
+`TownMoments` (`ValleyFolk.moments`) writes down what people see happen and whether a line met it within a few seconds:
+a man struck, laid out, still down, come round, dead; a gun drawn, kept out (20 s), put up, fired; a knock; the law's
+verbs; the doctor's trail; quarrels, asks, thefts and wages (off `TownHappenings.log`, `TownMoney.log`); drinks; the card
+table; you in at the saloon's door, or by a man in the street (`passed`; `met` if he's on his way somewhere). Each: `kind`, `sub`, who did it, to whom, where, the hour, who saw it, the line
+that answered it (by its key's family, `ABOUT`: talk of other things is counted `other`). Bridge `lr_silences`
+(`table`, `all`, a kind; `off`: the town without the next part). `TownSilences` answers one still unanswered `after` s on
+(only the kinds in the data): the nearest who saw it with a line that fits (`TownBarks.pick`, `on` `silence.<kind>`, `if`.`saw`
+the moment's `tags`), one a moment, `gap_s` between any two, never over a man mid-line or in a scene
+(`scene_on`), through `Speech.say` with the need `moment` (still so: the man still out, the gun still in your hand).
+A knock at a shut door is answered through it by someone the book has in there (`DoorVoice`: a voice, no body; the
+door stays barred; the subtitle's "Someone"). `tests/test_town_silences_valley.gd`. A new kind: its rule in the data, its lines in the
+script, `still` if it can stop being so. The before and after: `docs/playtests/long-run/silences.md`.
+
+### Speech: the one gate and the one director
+
+In its own file: `src-people-speech.md` (#2056; what may be said, by whom and when).

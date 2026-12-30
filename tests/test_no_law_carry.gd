@@ -553,6 +553,16 @@ func test_earl_left_to_die_nobody_calls_the_doctor_over_the_carry_or_to_the_dead
 	var c := f.carry_act as NoLawCarry
 	check(f.fetch.answered(earl), "the carry has the room's answer to him")
 	check(not f.fetch.wants_help(earl), "so he's no man for the town to call the doctor to")
+	# Who had already gone to him or for the doctor in the seconds between the shot and the room's answer
+	# (#2208's red: the saloon girl, on CI's machine and not this one; once the carry has the answer
+	# neither can be chosen, `FetchHelp.errand_for` and `Reaction._may_help`, and a reaction keeps its last
+	# choice after it's over): theirs isn't a call over the carry.
+	var before := {}
+	for man: Node in f.people.values():
+		var cb := man.get_node_or_null(^"Brain") as CivilianBrain if is_instance_valid(man) else null
+		if cb != null and cb.reaction != null and cb.reaction.down == earl and cb.reaction.choice in [&"help", &"run"]:
+			before[cb.body.person_id] = "%s, %s" % [cb.reaction.choice, cb.reaction.describe()]
+	print("  gone to Earl or for the doctor before the room's answer: %s" % [before])
 	# He bleeds faster (the playtest's death, sooner): you stay where you are.
 	earl.physiology.bleeds[0].rate = 60.0
 	var trail_from := f.fetch.trail.size()
@@ -565,9 +575,10 @@ func test_earl_left_to_die_nobody_calls_the_doctor_over_the_carry_or_to_the_dead
 	check(calls.is_empty(), "nobody calls for the doctor, before he dies or after (%s)" % [calls])
 	for man: Node in f.people.values():
 		var cb := man.get_node_or_null(^"Brain") as CivilianBrain if is_instance_valid(man) else null
-		if cb != null and cb.reaction != null and cb.reaction.down == earl:
+		if cb != null and cb.reaction != null and cb.reaction.down == earl and not before.has(cb.body.person_id):
 			check(cb.reaction.choice != &"help" and cb.reaction.choice != &"run",
-					"%s doesn't go to help him or run (%s)" % [cb.body.person_id, cb.reaction.describe()])
+					"%s doesn't go to help him or run over the carry (%s: %s; before it: %s)" % [cb.body.person_id, cb.reaction.choice,
+					cb.reaction.describe(), before])
 	var ran := f.fetch.trail.slice(trail_from).filter(func(e: Array) -> bool: return e[1] == "runs")
 	check(ran.is_empty(), "nobody runs for him (%s)" % [ran])
 

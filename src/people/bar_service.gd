@@ -144,7 +144,7 @@ func spot_before(p: Node3D) -> Vector3:
 
 # --- An order -----------------------------------------------------------------------------------------
 
-## `p` asks for `kind`: {ok, why, cents, line} (why: gun, drunk, money, busy, held, away).
+## `p` asks for `kind`: {ok, why, cents, line} (why: gun, barred, drunk, money, busy, held, away).
 func order(p: Player, kind: StringName) -> Dictionary:
 	var out := {"ok": false, "kind": String(kind), "why": "", "cents": 0, "line": ""}
 	var man := barkeep()
@@ -158,6 +158,11 @@ func order(p: Player, kind: StringName) -> Dictionary:
 	elif p.drink != null and p.drink.gun_out():
 		out.why = "gun"
 		out.line = _say(man, "bar.gun", p)
+	elif folk.happen != null and folk.happen.last.shut():
+		out.why = "shut"  # he's called time (#2238)
+		out.line = _say(man, "bar.shut", p)
+	elif folk.manners != null and folk.manners.barred():
+		_order_barred(p, kind, man, out)  # told out of the house for fighting (TownManners `fists`, #2206)
 	elif p.drink != null and p.drink.units >= _n("cut_off", 7.0):
 		out.why = "drunk"
 		out.line = _say(man, "bar.cut_off", p)
@@ -186,7 +191,7 @@ func order(p: Player, kind: StringName) -> Dictionary:
 				folk.manners.paid()
 				out.line = _say(man, "manners.owed" if owed > 0 else "manners.price", p)
 			else:
-				out.line = _say(man, "bar.round" if kind == &"round" else "bar.serve." + String(kind), p)
+				out.line = _say(man, _round_line() if kind == &"round" else "bar.serve." + String(kind), p)
 			_start_pour(p, &"whiskey" if kind == &"round" else kind)
 			_answers_to_order(p, kind, men)
 			if kind == &"round" and folk.manners != null:
@@ -197,6 +202,70 @@ func order(p: Player, kind: StringName) -> Dictionary:
 	log.append(out)
 	_orders += 1
 	return out
+
+
+## Barred (#2231): nothing's poured for you. From the day after, he'll take a round for the men in the room (`round`,
+## none of it yours) or what you owe him for damage (`owed`), and each takes its days off (`barred_off` in manners.json).
+func _order_barred(p: Player, kind: StringName, man: HumanBody, out: Dictionary) -> void:
+	var m := folk.manners
+	var men := _room_men()
+	var cents := _off_cents(kind, men)
+	if cents <= 0:
+		out.why = "barred"
+		out.line = _say(man, m.barred_line("bar"), p, m.barred_slots())
+		m.told_barred()
+		return
+	out.cents = cents
+	if p.purse == null or not p.purse.pay(cents, StringName("bar_" + String(kind))):
+		out.why = "money"
+		out.line = _say(man, "bar.no_money", p)
+		return
+	out.ok = true
+	p.purse.say_paid(cents, "A round for the house, none for you" if kind == &"round" else "What you owe him")
+	if kind == &"owed":
+		m.settle()
+	var over := m.shorten(int((m.d.get("barred_off", {}) as Dictionary).get(String(kind), 1)))
+	out["let_back"] = over
+	out.line = _say(man, "manners.barred.lifted" if over else "manners.barred.days." + String(kind), p, m.barred_slots())
+	if kind == &"round":
+		_answers_to_order(p, kind, men, false)
+
+
+## What `kind` would cost a barred man, paid to be let back in; 0 if he'd not take it (told out today, nobody to
+## stand a round, nothing owed, or it's a drink).
+func _off_cents(kind: StringName, men: Array) -> int:
+	if not folk.manners.may_shorten():
+		return 0
+	match kind:
+		&"round":
+			return int(d.get("round_cents", 10)) * men.size()
+		&"owed":
+			return folk.manners.owed()
+	return 0
+
+
+func _is_barred() -> bool:
+	return folk != null and folk.manners != null and folk.manners.barred()
+
+
+## What a tap of E at his bar asks for: a whiskey; barred and owing for damage, to pay it. PlayerDrink's.
+func tap_kind() -> StringName:
+	return &"owed" if _is_barred() and _off_cents(&"owed", []) > 0 else &"whiskey"
+
+
+## What you can ask him for, for the screen as you come to the bar; barred, that and what he'd take to let you back.
+func offer() -> String:
+	if not _is_barred():
+		return "E: a whiskey (%s) · hold E: beer, the bottle · G: a round" % PlayerPurse.money(price(&"whiskey"))
+	var m := folk.manners
+	var bits := PackedStringArray(["Barred till %s" % m.barred_slots().day if m.barred_till() > m._day() else "He won't serve you tonight"])
+	var owes := _off_cents(&"owed", [])
+	if owes > 0:
+		bits.append("E: pay what you owe (%s)" % PlayerPurse.money(owes))
+	var round_c := _off_cents(&"round", _room_men())
+	if round_c > 0:
+		bits.append("G: a round for them (%s)" % PlayerPurse.money(round_c))
+	return " · ".join(bits)
 
 
 ## What he charges you for `kind` now (cents): its price and anything he holds against you (#1677: the
@@ -224,15 +293,20 @@ func _room_men() -> Array:
 	return out
 
 
+## What he calls the house to a round of yours by: the deputy's no stranger (#2230).
+func _round_line() -> String:
+	return "bar.round.deputy" if bool(StoryState.get_fact("nolaw.deputy", false)) else "bar.round"
+
+
 ## His transactional word (said every time it's so, in a wording by the order: TownScript straight, not the
 ## day's barks' once-a-day): the line said ("" if none).
-func _say(man: HumanBody, id: String, _p: Node3D) -> String:
+func _say(man: HumanBody, id: String, _p: Node3D, slots: Dictionary = {}) -> String:
 	if man == null:
 		return ""
 	var seed := TownScript.seed_of(String(man.person_id), "%s:%d" % [id, _orders])
 	# Another wording if those by have heard this one today (#1426); said all the same if they've heard them all.
-	var text := folk.barks.words_said(String(man.person_id), id, seed, folk.town_day(), {}, true) if folk != null and folk.barks != null \
-			else TownScript.pick([id], seed, {})
+	var text := folk.barks.words_said(String(man.person_id), id, seed, folk.town_day(), slots, true) if folk != null and folk.barks != null \
+			else TownScript.pick([id], seed, slots)
 	if text == "":
 		return ""
 	var b := man.get_node_or_null(^"Brain") as CivilianBrain
@@ -246,7 +320,7 @@ func _say(man: HumanBody, id: String, _p: Node3D) -> String:
 
 func _start_pour(p: Player, kind: StringName) -> void:
 	var dk: Dictionary = (d.get("drinks", {}) as Dictionary).get(String(kind), {})
-	var at := spot_before(p)
+	var at := _clear_spot(spot_before(p))
 	var bottle := _bottle_for(dk)
 	var glass: GlassProp = null
 	if String(dk.get("glass", "")) != "":
@@ -255,6 +329,7 @@ func _start_pour(p: Player, kind: StringName) -> void:
 			folk.add_child(glass)
 			glass.global_transform = Transform3D(Basis(Vector3.UP, p.rotation.y), at + Vector3.UP * 0.003)
 			glass.set_litres(0.0)
+			glass.set_meta(&"pouring", true)  # (his till it's poured: PlayerDrink.vessel_here)
 			_serve(glass, p)
 	_pour = {"glass": glass, "bottle": bottle, "kind": kind, "t": 0.0, "done": false, "at": at, "p": p,
 			"from": bottle.global_position if bottle != null else barkeep().global_transform * Vector3(0.3, 1.05, -0.3)}
@@ -262,6 +337,19 @@ func _start_pour(p: Player, kind: StringName) -> void:
 	if b != null:
 		b.start_bit({"what": &"pour", "for": _n("pour_s", 2.4), "at": at, "bottle": _pour.from, "look": p,
 				"mark_t": 1.2, "mark": _poured, "by": String(BARKEEP)})
+
+
+## `at`, or the nearest place along the bar from it with none of the glasses he's set down there (#2230: a beer set
+## where your empty whiskey glass stood, one inside the other, and it was the empty one you took up, twice).
+func _clear_spot(at: Vector3) -> Vector3:
+	var along := Vector3.UP.cross(_out()).normalized()
+	for k: float in [0.0, 1.0, -1.0, 2.0, -2.0]:
+		var spot := at + along * k * _n("glass_apart", 0.15)
+		if served.all(func(v: Variant) -> bool:
+			var g := _alive(v) as GlassProp
+			return g == null or g.broken or g.held or Vector2(g.global_position.x - spot.x, g.global_position.z - spot.z).length() > _n("glass_apart", 0.15) - 0.03):
+			return spot
+	return at
 
 
 ## A vessel of his set before `p`: his (collected when it's empty), yours to pick up; broken, a word.
@@ -330,6 +418,7 @@ func _poured() -> void:
 			bottle.global_transform = xf
 		_serve(bottle, p)
 	elif glass != null and not glass.broken:
+		glass.remove_meta(&"pouring")
 		var l := float(dk.get("pour_l", glass.full_litres()))
 		glass.set_litres(l)
 		if bottle != null and not bottle.broken:
@@ -408,7 +497,8 @@ func broke(g: GlassProp) -> void:
 
 # --- The answers (DESIGN §2 pillar 6) ------------------------------------------------------------------
 
-func _answers_to_order(p: Player, kind: StringName, men: Array) -> void:
+## (`yours` false: a round none of it for you, #2231: no word on the deputy's drinking.)
+func _answers_to_order(p: Player, kind: StringName, men: Array, yours := true) -> void:
 	var man := barkeep()
 	var at := spot_before(p)
 	if folk.regard != null:
@@ -438,7 +528,7 @@ func _answers_to_order(p: Player, kind: StringName, men: Array) -> void:
 					thanked += 1
 					log.append({"t": snappedf(_clock, 0.01), "what": "thanks", "by": String(m.person_id), "line": String(l[1])})
 			b.start_bit(bit)
-	if StoryState.get_fact("nolaw.deputy", false) == true:
+	if yours and StoryState.get_fact("nolaw.deputy", false) == true:
 		# The deputy drinking: a word from him (once a day), regard, and news.
 		var l := folk.room_line(BARKEEP, "bar.deputy")
 		if not l.is_empty():

@@ -547,6 +547,9 @@ func _invite(dt: float) -> void:
 			or not chairs.any(func(c: KitProp) -> bool: return c != null and is_instance_valid(c) and c.seated == null and not c.loose):
 		_watched = 0.0
 		return
+	if refuses.is_valid() and not (refuses.call(_men().map(func(m: Node3D) -> String: return id_of(m))) as Array).is_empty():
+		_watched = 0.0
+		return  # (a man here won't play with you: nobody bids you sit, #2230)
 	_watched += dt
 	if _watched >= float(iv.get("after_s", 6.0)) and _clock - _invited_at >= float(iv.get("gap_s", 240.0)):
 		_invited_at = _clock
@@ -1476,6 +1479,8 @@ func _say(who: Variant, kind: String, fill := {}, always := false, to: Node3D = 
 		fresh = pick.filter(func(l: Variant) -> bool: return _clock - float(_line_at.get(String(l), -INF)) >= gap)
 	# Nor words one who'd hear him has heard today (#1426: the town's barks' hearers, in the valley).
 	var vf := get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk if is_inside_tree() else null
+	if not always and vf != null and vf.room != null and vf.room.hushed((who as HumanBody).global_position):
+		return  # (nobody calls his hand through a fight or a drawn gun, #2286: "Raise." over a man being beaten)
 	var who_hears: Array = vf.barks.hearers(String(id)) if vf != null and vf.barks != null else []
 	if not who_hears.is_empty():
 		fresh = fresh.filter(func(l: Variant) -> bool: return not vf.barks.any_heard(who_hears, TownBarks.key_of("card." + kind, String(l)), vf.town_day()))

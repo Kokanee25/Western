@@ -178,7 +178,9 @@ FINISHES = {
     "sheet_iron": {"kind": "plate", "color": (0.10, 0.10, 0.115), "under": (0.32, 0.27, 0.22), "rust": 0.6,
                    "rough": 0.5, "metal": 0.6, "wear": 0.3, "mottle": 0.4},
     # Sand in the stove's box, ash and grit trodden into it.
-    "sand": {"kind": "coat", "color": (0.60, 0.53, 0.40), "under": (0.42, 0.38, 0.32), "rust": 0.0,
+    # (#2132, the look audit: at 0.60 the box of sand read near paper-white under every lamp, "a light with no
+    # source"; ash-grey stove sand at half; box_stove_albedo.png's sand halved in linear to match.)
+    "sand": {"kind": "coat", "color": (0.30, 0.265, 0.20), "under": (0.21, 0.19, 0.16), "rust": 0.0,
              "rough": 0.95, "metal": 0.0, "wear": 0.0, "mottle": 0.6},
     # A hanging lamp's shade: green paint (chrome green) outside, chipped to the tin; white enamel inside.
     "shade_green": {"kind": "coat", "color": (0.05, 0.13, 0.07), "under": (0.45, 0.44, 0.40), "rust": 0.3,

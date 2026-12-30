@@ -139,3 +139,53 @@ func test_the_engine_has_its_own_row() -> void:
 	check_near(FrameBudget.engine_ms(9.0, 2.0, 3.0, 0.0, 9.0), 4.0, 0.0001, "less the render CPU")
 	check_near(FrameBudget.engine_ms(9.0, 1.0, 0.0, 0.0, 3.0), 3.0, 0.0001, "no more than the frame has left")
 	check_near(FrameBudget.engine_ms(1.0, 2.0, 0.0, 0.0, 3.0), 0.0, 0.0001, "never under nothing")
+
+
+## The saloon gate's speed factor (#2228): by the rays probe against the middle runner's, never by more than
+## half; a probe that didn't run moves nothing. (By the script probe the gate followed the runner it got.)
+func test_the_gates_speed_factor_is_the_rays_probes() -> void:
+	var fb: FrameBudget = load("res://config/frame_budget.tres")
+	check(fb.rays_ref_us > 0.0, "the middle runner's rays probe is in the data")
+	check_eq(fb.gate_scale(fb.rays_ref_us), 1.0, "the middle runner reads as it is")
+	check(fb.gate_scale(fb.rays_ref_us * 0.8) > 1.0, "a faster machine's milliseconds count for more")
+	check(fb.gate_scale(fb.rays_ref_us * 1.25) < 1.0, "a slower machine's for less")
+	check_eq(fb.gate_scale(fb.rays_ref_us * 0.1), 1.6, "held to a sensible range above")
+	check_eq(fb.gate_scale(fb.rays_ref_us * 10.0), 0.6, "and below")
+	check_eq(fb.gate_scale(-1.0), 1.0, "no probe, no factor")
+	var world := World3D.new()
+	var us := FrameBudget.probe_rays_us(PhysicsServer3D.space_get_direct_state(world.space), Vector3.UP, 200, 2)
+	check(us > 0.0 and us < 1.0e6, "the probe runs and times itself (%.0f us)" % us)
+
+
+## The gate's answer over its runners (#2228, tools/gate_verdict.py): a row is over only when the least of
+## them is; a runner with no figure fails it, and so does no reading at all.
+func test_the_gate_is_the_least_of_its_runners() -> void:
+	var dir := OS.get_cache_dir().path_join("saltcreek_gate_verdict_%d" % OS.get_process_id())
+	var busy := "   gate: people 3.83 of 3.60 ms (least of 3 windows; 3.74 before this machine's speed, x1.02) OVER\n" \
+			+ "   gate: else_engine 2.69 of 2.80 ms (least of 3 windows)\n"
+	var quiet := "   gate probes: rays 7791 us (1.0 at 7950), script 1349 us\n   gate: people 3.23 of 3.60 ms (least of 3 windows)\n" \
+			+ "   gate: else_engine 1.99 of 2.80 ms (least of 3 windows)\n"
+	var slow := "   gate: people 4.40 of 3.60 ms (least of 3 windows) OVER\n   gate: else_engine 2.10 of 2.80 ms (least of 3 windows)\n"
+	var one := _verdict(dir.path_join("a"), {"saloon-gate-1": busy, "saloon-gate-2": quiet})
+	check_eq(one.code, 0, "one busy runner and one quiet: under")
+	check(one.text.contains("gate: people 3.23 of 3.60 ms (the least of 2 runners)"), "by the least of the two (%s)" % one.text)
+	var two := _verdict(dir.path_join("b"), {"saloon-gate-1": busy, "saloon-gate-2": slow})
+	check_eq(two.code, 1, "over on both: over")
+	check(two.text.contains("people 3.83 of 3.60 ms (the least of 2 runners) OVER"), "and it says which row")
+	check_eq(_verdict(dir.path_join("c"), {"saloon-gate-1": quiet, "saloon-gate-2": "   gate probes: rays 7000 us\n"}).code, 1,
+			"a runner with no figure fails it")
+	check_eq(_verdict(dir.path_join("d"), {}).code, 1, "and so does no reading at all")
+	OS.execute("rm", ["-rf", dir])
+
+
+func _verdict(dir: String, readings: Dictionary) -> Dictionary:
+	DirAccess.make_dir_recursive_absolute(dir)
+	for runner: String in readings:
+		DirAccess.make_dir_recursive_absolute(dir.path_join(runner))
+		var f := FileAccess.open(dir.path_join(runner).path_join("gate.txt"), FileAccess.WRITE)
+		f.store_string(readings[runner])
+		f.close()
+	var out: Array = []
+	var code := OS.execute("python3", [ProjectSettings.globalize_path("res://tools/gate_verdict.py"), dir], out, true)
+	return {"code": code, "text": String(out[0]) if not out.is_empty() else ""}
+

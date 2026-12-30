@@ -82,7 +82,8 @@ probe as a building's (FalseFrontBuilding's, in DayCycle's group: saloon B's fil
 
 Each run builds him afresh with its dials, and puts them back after: `mh_eye.<k>` (`mh_eye.wet=0`: his eyes
 before step 2), `face=0` (no fill or rim), `face.<k>` (its numbers, `config/face_life.tres`: `face.fill_gain`), `shape.<name>` (a face shape held: `blink_l`, `look_left`), `mh_skin.<k>`,
-`mh_groom_density|soften|edge.<shape>` (HumanBody's), `mh=0` (the Studio's materials off),
+`mh_groom_density|soften|edge.<shape>` (HumanBody's), `mh_hair.<k>` (`mh_hair.light=0`: Godot's one
+highlight, his hair before step 5), `scalp=0` (his scalp left off: the hole of #2133), `mh=0` (the Studio's materials off),
 `look.<address>` (any LookPreset address), `source.<name>` (a source's energy x: `overhead`, `bar_lamp`,
 `fill`, `bounce`, `sun`, `door`, `room` the room's fill, `catch` the catchlight), `sss.quality|scale|depth_scale`
 (Godot's screen-space subsurface pass).
@@ -93,8 +94,11 @@ before step 2), `face=0` (no fill or rim), `face.<k>` (its numbers, `config/face
   non-finite light that the glow spreads into a white blob over his face (not his skin's scattering,
   specular or pores, the eye's coat, the brows or lashes: #2140's probes); `--small` turns the glow off
   for it (`--no-glow`, recorded in `index.json`). The GPU shows none and keeps the game's glow.
+- **More than two runs in one go: compare only the first two** (#2127 step 5, lavapipe). From the third on, every
+  other run draws his hair without its own shadow from the lamps (lit pale on the lamp's side), the same dials or
+  not and whatever `--settle`. Not found why; put `again:` (the first run's dials) last to see whether it did.
 - A GPU run costs about $0.03-0.10 (config/gpu_budget.json's month cap); one pod a request.
-- What it shows of known faults: the hatless hair band (#2133), the chin holes and hard cut under the
-  brim (#2139). Light work is #2138's; this lab only shows it.
+- What it shows of known faults: the painted patches at his hairline and temples, the chin
+  holes and hard cut under the brim (#2139, all in his head's texture). Light work is #2138's; this lab only shows it.
 - `art_lab.gd` is the older portrait stage (the painted look, its own lights, no FSR2): for a MetaHuman
   under the real look, use this.

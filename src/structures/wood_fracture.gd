@@ -831,7 +831,7 @@ static func state(s: Structure) -> Dictionary:
 ## Put back what `state` saved, drawn as it was.
 static func restore(s: Structure, d: Dictionary) -> void:
 	for id: String in d:
-		var m: StructureMember = s.members.get(StringName(id))
+		var m: StructureMember = s.get_member(StringName(id))
 		if m == null or not (d[id] is Dictionary):
 			continue
 		m.set_meta(META, (d[id] as Dictionary).duplicate(true))

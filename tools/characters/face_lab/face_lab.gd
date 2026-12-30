@@ -18,7 +18,8 @@ extends SceneTree
 ##
 ## --runs: each run NAME:dial=v,dial=v (`;` between runs), the man built afresh for each, every
 ## shot saved as DIR/NAME/<hat>_<light>_<framing>.png. Dials (put back after each run):
-##   mh_eye.<k>, mh_skin.<k>             HumanBody's MetaHuman eye and skin dials
+##   mh_eye.<k>, mh_skin.<k>, mh_hair.<k>   HumanBody's MetaHuman eye, skin and hair dials
+##   scalp=0                             his scalp left off (before #2127 step 5: a hole under no hat)
 ##   mh_groom_density.<shape>, mh_groom_soften.<shape>, mh_groom_edge.<shape>   (brows, lashes, beard...)
 ##   mh=0                                a MetaHuman as before the Studio's materials (--mh=off's)
 ##   look.<address>                      any LookPreset address (real.exposure, env.ssil_intensity...)
@@ -124,6 +125,7 @@ var _index := []
 ## His face's numbers, held: a resource nothing holds is read afresh each time, a dial's change lost.
 var _tn: Resource
 var _face_light: RefCounted   # the game's FaceLight, stepped by the lab (his own mind is held still)
+var _no_scalp := false  # `scalp=0`: his scalp left off this run
 var _shapes := {}       # face shape -> weight, held on him this run (`shape.<name>`)
 
 
@@ -657,6 +659,10 @@ func _build_man(id: StringName) -> void:
 			var at := m.find_blend_shape_by_name(StringName(shape)) if m.mesh else -1
 			if at >= 0:
 				m.set_blend_shape_value(at, _shapes[shape])
+	if _no_scalp:
+		for key: String in _man.skin_meshes:
+			if key.begins_with("scalp/"):
+				(_man.skin_meshes[key] as MeshInstance3D).visible = false
 	print("face_lab: %s as %s (%s)" % [id, _man.get(&"body_model"), ", ".join((_man.get(&"skin_meshes") as Dictionary).keys())])
 
 
@@ -722,6 +728,9 @@ func _set_dials(dials: Dictionary) -> Dictionary:
 		if k == "mh":
 			before[k] = HB.mh_studio_materials
 			HB.mh_studio_materials = v > 0.0
+		elif k == "scalp":
+			before[k] = 1.0
+			_no_scalp = v <= 0.0
 		elif k.begins_with("look."):
 			var lp: Variant = load("res://src/debug/look_preset.gd")
 			before[k] = lp.get_value(self, k.substr(5))
@@ -755,7 +764,7 @@ func _set_dials(dials: Dictionary) -> Dictionary:
 			if not dict is Dictionary or not p[0].begins_with("mh_"):
 				push_error("face_lab: no dial " + k)
 				continue
-			var key: Variant = StringName(p[1]) if p[0] in ["mh_eye", "mh_skin"] else p[1]
+			var key: Variant = StringName(p[1]) if p[0] in ["mh_eye", "mh_skin", "mh_hair"] else p[1]
 			before[k] = (dict as Dictionary).get(key)
 			(dict as Dictionary)[key] = v
 	return before
@@ -765,6 +774,8 @@ func _put_back(before: Dictionary) -> void:
 	for k: String in before:
 		if k == "mh":
 			HB.mh_studio_materials = before[k]
+		elif k == "scalp":
+			_no_scalp = false
 		elif k.begins_with("shape."):
 			_shapes.erase(k.substr(6))
 		elif k == "face":
@@ -779,7 +790,7 @@ func _put_back(before: Dictionary) -> void:
 		else:
 			var p := k.split(".", true, 1)
 			var dict: Dictionary = HB.get(p[0])
-			var key: Variant = StringName(p[1]) if p[0] in ["mh_eye", "mh_skin"] else p[1]
+			var key: Variant = StringName(p[1]) if p[0] in ["mh_eye", "mh_skin", "mh_hair"] else p[1]
 			if before[k] == null:
 				dict.erase(key)
 			else:

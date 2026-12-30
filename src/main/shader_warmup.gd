@@ -31,6 +31,7 @@ const SKIP_SHADERS := {
 	"res://src/render/far_land.gdshader": "the valley's far land (RealSky): in the valley's world from its load",
 	"res://src/render/texel_grid_blocks.gdshader": "the blocks look's woods: the world's from the load when it's in force",
 	"res://src/structures/member_holes_blocks.gdshader": "the blocks look's holes: the members kind draws PixelArt.hole_material on the look in force",
+	"res://src/render/lamp_air.gdshader": "a fog shader (no box draws it): LampAir's volume is in the world from the load under the real look",
 	"res://src/try/weather/bolt.gdshader": "try weather's (#1825): made as its switch goes on (WeatherSky._ready, WeatherWash, WeatherCreek); off, none of it's there",
 	"res://src/try/weather/dust.gdshader": "try weather's: as its bolt",
 	"res://src/try/weather/flood.gdshader": "try weather's: as its bolt",
@@ -68,7 +69,8 @@ const EFFECT_SOURCES := {
 	"res://src/bodies/wound_signs.gd": "WoundSigns.swarm_particles: the flies over the dead",
 	"res://src/weapons/bucket_viewmodel.gd": "BucketViewmodel.spray_particles: a bucket's water",
 	"res://src/people/book_lights.gd": "BookLights._smoke: a lamp's smoke",
-	"res://src/render/sun_shafts.gd": "SunShafts.shaft_mesh with its shaft shader; a mote emitter as _build_motes makes it",
+	"res://src/render/sun_shafts.gd": "SunShafts.shaft_mesh with its shaft shader; a mote emitter as _build_motes makes it; a hole's motes (hole_motes_warm)",
+	"res://src/render/lamp_air.gd": "its fog volume is in the world from the load under the real look; fog by the fog pass",
 	"res://src/art/floor_dust.gd": "in the rooms from the load (CPU particles: no particle shader)",
 	"res://src/structures/false_front_building.gd": "its haze is in the world from the load; fog by the fog pass",
 	"res://src/try/weather/weather_sky.gd": "WeatherSky._ready makes its rain, grit and dust as the switch goes on; off, none of it's there",
@@ -453,6 +455,11 @@ func _effects(world: Node3D, camera: Camera3D, at: Vector3) -> void:
 	add_child(motes)
 	motes.position = _spot(59)
 	_keep(motes)
+	# A bullet hole's motes in its pencil of sun (art's, #2163: a MultiMesh with custom data, its own shader).
+	var hole_motes := SunShafts.hole_motes_warm()
+	add_child(hole_motes)
+	hole_motes.position = _spot(57)
+	_keep(hole_motes)
 	# Dynamite: the stick and its fuse burning.
 	var stick := Node3D.new()
 	add_child(stick)

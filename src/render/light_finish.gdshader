@@ -15,6 +15,9 @@ uniform float vignette_from = 0.45;
 // Grain: the noise's share of the pixel's light (render pixels, re-cut `grain_fps` a second).
 uniform float grain = 0.0;
 uniform float grain_fps = 24.0;
+// The mid tones this much darker, by the grain's own curve (#2163: what the dead grain did to the picture, a
+// minute after the game started, for as long as the looks were judged and approved: kept, as a dial of its own).
+uniform float mid_dip = 0.0;
 // Shimmer: render pixels of wobble at full strength, past `shimmer_from` metres (full at
 // `shimmer_full`), only below `shimmer_top` of the frame's height, and only on level ground seen
 // low over the horizon (#1266; never a building). Scaled by `day` (DayCycle: hot air is the noon sun's).
@@ -30,10 +33,20 @@ uniform float shimmer_band = 0.06;
 uniform float shimmer_rise = 0.4;
 uniform float day = 1.0;
 
-float hash(vec2 p) {
-	p = fract(p * vec2(443.897, 441.423));
-	p += dot(p, p.yx + 19.19);
-	return fract((p.x + p.y) * p.x);
+// The grain's noise for a pixel and a grain frame, in [0, 1): an integer hash (LightFinish.grain_noise is its
+// copy, tested). #2163: the float hash this replaces ran out of bits as TIME grew (it took the pixel plus 59 times
+// the grain's frame, times 443.9, and kept the fraction): the grain was vertical stripes 9.7 pixels apart from
+// about 15 seconds after the game started, and one flat value, a darkening of the mid tones, from a minute.
+// (The idea, integer mixing in place of a float's fract(): Jarzynski and Olano, "Hash Functions for GPU
+// Rendering", JCGT 9(3), 2020. The multipliers are 2^32 over the golden ratio and the fractions of root 3 and e.)
+float grain_noise(vec2 pixel, float frame) {
+	uint h = uint(pixel.x) * 2654435769u + uint(pixel.y) * 3144134277u + uint(frame) * 3084996963u;
+	h ^= h >> 15u;
+	h *= 2654435769u;
+	h ^= h >> 13u;
+	h *= 3144134277u;
+	h ^= h >> 16u;
+	return float(h >> 8u) / 16777216.0;
 }
 
 void vertex() {
@@ -84,13 +97,12 @@ void fragment() {
 		float r = length(q) / length(vec2(VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, 1.0) * 0.5);
 		c *= 1.0 - vignette * smoothstep(vignette_from, 1.0, r);
 	}
-	if (grain > 0.0) {
-		float frame = floor(TIME * grain_fps);
-		float n = hash(floor(FRAGCOORD.xy) + frame * vec2(17.0, 59.0)) - 0.5;
+	if (grain > 0.0 || mid_dip > 0.0) {
 		float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
 		// Film grain shows most in the mid tones: none in black, less in the brightest.
 		float mid = smoothstep(0.0, 0.25, lum) * (1.0 - 0.5 * smoothstep(0.6, 2.0, lum));
-		c *= 1.0 + n * grain * 2.0 * mid;
+		float n = grain > 0.0 ? grain_noise(floor(FRAGCOORD.xy), floor(TIME * grain_fps)) - 0.5 : 0.0;
+		c *= 1.0 + (n * grain * 2.0 - mid_dip) * mid;
 	}
 	ALBEDO = c;
 	ALPHA = 1.0;

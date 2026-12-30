@@ -9,6 +9,10 @@ extends RefCounted
 ## street. Numbers: config/sight.tres (`SightTuning`).
 
 static var tuning: SightTuning
+## The moon's light now as a share of a full moon high up (DayCycle.moon_share, set each tick by the
+## clock under the real calendar, #1832): a night's sky is the stars' plus that much of a full moon's.
+## -1: no calendar's moon (a lab, a fixed view): `night_lux` as it always was.
+static var moon_share := -1.0
 ## The air's own limit (m) on what's seen across open ground (`try weather`: a dust storm's), and a flash's light
 ## on everything under the open sky (lux, for the instant it's lit). No weather: none.
 static var air_m := INF
@@ -75,10 +79,20 @@ static func lit_point(who: Node3D) -> Vector3:
 	return who.global_position + Vector3.UP * 1.2
 
 
-## The open sky's light: `night_lux` at daylight 0, `day_lux` at 1, by ratios in between.
+## The open sky's light: the night's (`night_sky_lux`) at daylight 0, `day_lux` at 1, by ratios in between.
 static func sky_lux(daylight: float) -> float:
 	var t := tune()
-	return t.night_lux * pow(t.day_lux / t.night_lux, clampf(daylight, 0.0, 1.0))
+	var night := night_sky_lux()
+	return night * pow(t.day_lux / night, clampf(daylight, 0.0, 1.0))
+
+
+## The open sky's light at night: the stars' and the real moon's by its phase and height (#1832: a
+## full moon lets you see riders coming; the new moon's night is black), else `night_lux`.
+static func night_sky_lux() -> float:
+	var t := tune()
+	if moon_share < 0.0:
+		return t.night_lux
+	return t.star_lux + t.full_moon_lux * clampf(moon_share, 0.0, 1.0)
 
 
 ## Light as the day's 0..1 under an open sky (so daylight 0.3 in the open is 0.3); over 1 brighter

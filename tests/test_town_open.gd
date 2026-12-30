@@ -36,7 +36,7 @@ func _clock() -> DayCycle:
 
 
 func _at(h: float, frames: int) -> void:
-	_clock().day = 2
+	_clock().day = 3  # an ordinary day (a Monday: day 2 is a Sunday, #1832)
 	_clock().set_time(h)
 	_clock().time_scale = 0.0
 	await physics_frames(1)

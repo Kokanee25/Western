@@ -22,6 +22,22 @@
   events in order (burnt away, caught, a pane cracked, done with, newly hot). `fire_near` asks the
   core (`burning_near`: each burning member's box, a standing one's from when it was placed,
   rubble's from the grid's last rebuild, ≤ 2 s); `burning_now()` is the smoke fields' list.
+  **A cold fire lets go** (#2209, `_go_cold`): once nothing is hot, wet, smouldering or spilt, each
+  member's char, burn time and wet are written back to it, its slot goes, and the core and the grid
+  are dropped: a member the fire only met can rest as a row again (`MemberRows.can_sleep` refuses one
+  with a slot), and the next fire places what it meets afresh.
+  **A building at rest is read, not made whole** (#2209): `_rebuild_grid` walks a whole structure as it
+  always did; one with members at rest as rows (`Structure.sleep`) only where something hot is near
+  (`_hot_boxes`: a box a structure round its members on the fire's list, each spill, water being thrown;
+  `PLACE_AHEAD` reaches, 2.6 m): `_place_resting` makes the rows whose own boxes touch
+  (`StructureSleep.wake_in`, `MemberRows.world_box`: the box its member would give) and places those,
+  looking again every half second while there's one (`_partly`). A lamp smashed in a resting saloon made
+  262 of its 7,025 members on that tick and none of any other building; the same boards catch and char
+  as in the saloon whole (`tests/test_town_memory.gd`). `_box_of` reads a resting building's box from
+  its rows; `douse` places what the water lands on; a smoke field lists a resting building's members by
+  the row and draws a resting row from the table (`SmokeField._list_rows`, `_draw_box`: the same cells
+  solid, nobody made); `FireFX._middle` reads its bounds. A burning building's look at its loads from the
+  top (`SettleQueue.FULL_CHECK_EVERY`) asks its keeper to make it whole a slice a tick first.
   **What it costs** (more-cores step 5, `experiments/blast_freeze/results/2026-10-27_step5/`):
   the grid (2 m cells, for neighbours, spills,
   scorching) is kept up by what changed: a structure's members are only added at its end

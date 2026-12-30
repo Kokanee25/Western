@@ -1,0 +1,4 @@
+# #2163: Main Street from the crossroads (the valley), both ways: dawn, noon, six, golden hour, sunset, dusk, deep dusk and night as they stand; the day's hours again with the sun's arc in the south and more dust in the air; the evening's with the twilight (the sky's slower sun, the eye's opening, the blue hour).
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/lighting_bakeoff/plans/street.json --hours=5.1,12,18,18.5 --variants=tools/lighting_bakeoff/variants/street_sky.json --out=$OUT/street_day --size=1280x720 --warm=30
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/lighting_bakeoff/plans/street.json --hours=19.3,19.6,19.9,23 --variants=tools/lighting_bakeoff/variants/street_dusk.json --out=$OUT/street_dusk --size=1280x720 --warm=30
+@post 2163

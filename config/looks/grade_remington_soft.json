@@ -19,7 +19,8 @@
   "grade.blue_width": 55.0,
   "grade.white": 0.9,
   "grade.white_knee": 0.68,
-  "finish.grain": 0.06,
+  "finish.grain": 0.0,
+  "finish.mid_dip": 0.06,
   "finish.vignette": 0.6,
   "grade.blue_lift": 0.3,
   "grade.orange_keep": 0.9

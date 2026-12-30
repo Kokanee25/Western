@@ -135,6 +135,36 @@ func test_head_first_from_nine_metres_kills() -> void:
 
 # --- The player ----------------------------------------------------------------------------------
 
+## Wedged off the floor in a crowd (#2206: the payday saloon, a man come for his spot), his fall speed built
+## while he went nowhere: what a landing hurts by is the drop he really fell.
+func test_a_landing_hurts_by_the_drop_not_the_time_off_the_floor() -> void:
+	var g := 9.8
+	check_eq(Player.landing_speed(196.0, 0.0, g), 0.0, "twenty seconds wedged, no drop: no speed to land with")
+	check(Player.landing_speed(196.0, 0.3, g) < Falls.t().min_speed, "a hand's breadth of drop: under what hurts")
+	check(is_equal_approx(Player.landing_speed(20.0, 22.0, g), 20.0), "a real fall keeps its own speed")
+	check(is_equal_approx(Player.landing_speed(30.0, 22.0, g), sqrt(2.0 * g * 22.0)), "and never more than its height gives")
+	# In the game: held off the floor with the speed building, then set down, he takes nothing.
+	var player: Player = load("res://scenes/player.tscn").instantiate()
+	world.add_child(player)
+	var floor_body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(20.0, 1.0, 20.0)
+	shape.shape = box
+	floor_body.add_child(shape)
+	floor_body.position = Vector3(0.0, -0.5, 0.0)
+	world.add_child(floor_body)
+	player.position = Vector3(0.0, 0.05, 0.0)
+	await physics_frames(20)
+	check(player.is_on_floor(), "he stands")
+	player.position.y += 0.3
+	await physics_frames(1)
+	check(not player.is_on_floor(), "lifted a foot off the floor")
+	player.velocity.y = -60.0  # (as the speed stood after seconds wedged)
+	await physics_frames(10)
+	check(player.is_on_floor() and player.wounds.physiology.wounds == 0, "set down from a foot up at a wedged man's speed: unhurt (%d wounds)" % player.wounds.physiology.wounds)
+
+
 func test_the_player_lands_hurt_by_height() -> void:
 	var player: Player = load("res://scenes/player.tscn").instantiate()
 	world.add_child(player)

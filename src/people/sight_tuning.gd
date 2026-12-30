@@ -15,6 +15,12 @@ extends Resource
 ## ~0.1-0.3). Between and below them his reach goes with log(lux): at about 0.0004 lux it's nothing.
 @export var day_lux := 10000.0
 @export var night_lux := 0.02
+## The night sky's own light under the real moon (SightLight.night_sky_lux, #1832): the stars' alone
+## (a moonless clear night: ~0.001-0.002 lux) and a full moon's high up (~0.1-0.3), its phase's
+## brightness (Allen's law, SkyModel.moon_brightness) and its height scaling it. A half moon gives
+## about `night_lux`. PROPOSED.
+@export var star_lux := 0.002
+@export var full_moon_lux := 0.2
 
 @export_group("Sky")
 ## Open sky over him (a ray straight up, `sky_ray_m` long, meets nothing): the sky's whole light,

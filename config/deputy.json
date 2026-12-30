@@ -1,0 +1,84 @@
+{
+  "_doc": "The deputy's job (#2259; TownDeputy, src/people/town_deputy.gd; docs/briefs/free-roam-depth.md step 4). The doctor, acting sheriff, says all of it to your face (TownBadge's errand: config/badge.json's hours, distances and pace). PROPOSED: the numbers and the lines (config/town_script.json, scene `deputy`) but for the wage's two figures.",
+  "look_s": 1.0,
+  "wage": {
+    "_doc": "What the county pays you. `month_c`: 75 dollars a month, Dodge City's assistant marshal's under 'the old ordinance' (till July 1883): the Ford County Globe, 17 July 1883, in Nyle H. Miller and Joseph W. Snell, 'Some Notes on Kansas Cowtown Police Officers and Gun Fighters', Kansas Historical Quarterly vol. 26 no. 1 (Spring 1960), p. 25. `arrest_c`: two dollars an arrest: the Ford County Globe, 15 April 1879 ('When an officer makes an arrest he is allowed a fee of $2'), the same, vol. 26 no. 3 (Autumn 1960), p. 326; Caldwell's ordinance of 14 August 1879 gives its marshal the same (p. 333). Both read at archive.org (kansashistorical26kansrich). Those towns paid by the month; Salt Creek pays on its paydays (Calendar.is_payday), a day's wage being a `days`th of the month: PROPOSED, as are the rest. The first payday after `first_days` days' service; later the doctor's a day or more late and says so. One fee a man a day, at most `most_a_day`; none for a man you let go yourself within `let_go_h`.",
+    "month_c": 7500,
+    "days": 30,
+    "arrest_c": 200,
+    "most_a_day": 3,
+    "first_days": 3,
+    "let_go_h": 4.0,
+    "hours": [7.0, 21.0]
+  },
+  "round": {
+    "_doc": "The night round: asked for once between `ask_hours` (again the evening after one you didn't walk, or didn't answer for), and every night after while the badge is on. In `hours` E at each of `doors` (building id: what it's called, on the screen and in a line) tries it; `enough` of them is a round walked. `finds`: the odds of what a night has in it, planned with the evening and kept in the save (the `first` night's is given): a door standing open (`deg`; pull it to), a lamp left burning in a shut house (try its door); only at `find_at`, places with somebody living in who'd know of it in the morning. Never set up within `unseen_m` of you or in your sight.",
+    "ask_hours": [17.0, 20.5],
+    "hours": [22.0, 4.75],
+    "doors": {"general_store": "the store", "bank": "the bank", "undertaker": "the undertaker's"},
+    "enough": 2,
+    "find_at": ["general_store", "undertaker"],
+    "first": "door",
+    "finds": {"door": 0.45, "lamp": 0.3},
+    "deg": 70.0,
+    "unseen_m": 14.0,
+    "by_m": 5.0,
+    "tell_m": 45.0,
+    "bank_m": 2.4
+  },
+  "morning": {
+    "_doc": "The morning's word, between `hours`, from the day after you were sworn: the round (what he's heard of it, else he asks: a nod or a shake, `answer_s` to give it), one thing against you and one for you that he's heard of or has in the jail's book, and his word on up to `cells` of the men still held. `go_h`: when a man held for nothing goes home.",
+    "hours": [7.0, 12.0],
+    "answer_s": 10.0,
+    "cells": 2,
+    "go_h": 12.0
+  },
+  "papers": {
+    "_doc": "Papers to serve (#2272; TownPapers, src/people/town_papers.gd). `fee_c`: a dollar a paper. Caldwell, Kansas, paid its marshal 'for serving legal process, the same fee as Sheriffs in like cases' (ordinance of 14 August 1879, sec. 7: Kansas Historical Quarterly vol. 26 no. 3, Autumn 1960, p. 333), and a sheriff's in Colorado's first-class counties was, 'For serving and returning summons on each party served, one (1) dollar' (General Laws of the State of Colorado, 1877, sec. 1172, pp. 432-433; a dollar and a quarter in the second class; mileage left out). Read at archive.org (kansashistorical26kansrich, generallawsstat00clargoog). The rest PROPOSED. One paper at a time, the next no sooner than `every_days` after the last was given, handed over between `hours` when he's nothing else to say; `list` in order: `whom` it's for, `by` whom, over `sum` cents, or a `debt` TownMoney still has owing; `on` payday: only then (the shift boss is in town of a Saturday). He asks after one the next morning, then each `ask_days`. Told a yes that wasn't so, he hears of it from `by` the morning after (`told_h`). `court_days` after it's served a debt's paid as far as the man's pocket goes. `by`, within `thanks_m`, thanks you `thanks_s` on.",
+    "fee_c": 100,
+    "hours": [9.0, 21.5],
+    "every_days": 3,
+    "ask_days": 3,
+    "told_h": 6.5,
+    "court_days": 3,
+    "thanks_m": 14.0,
+    "thanks_s": 5.0,
+    "list": [
+      {"id": "hundred_eighteen", "whom": "shift_boss", "by": "wagonwright", "sum": 11800, "on": "payday"},
+      {"id": "board", "whom": "townsman", "by": "landlady", "debt": true},
+      {"id": "four_dollars", "whom": "section_hand", "by": "saloon_girl", "debt": true}
+    ]
+  },
+  "fines": {
+    "_doc": "Fines for fighting (#2272; TownFines, src/people/town_fines.gd). `fight_c`: three dollars. Caldwell, Kansas, for fighting: 'A fine of from one to ten dollars was usually assessed' (Kansas Historical Quarterly vol. 26 no. 2, Summer 1960, p. 164); a man there was 'arrested and fined $1 for fighting in the city' on 12 May 1882 (vol. 26 no. 4, Winter 1960, p. 445); Hays City's fined five for a blow in 1870 (the same, p. 428). Read at archive.org (kansashistorical26kansrich). Three, inside that range, is PROPOSED, and so is the rest: a man at fists today (TownHappenings.offence) can be told to pay on T. There a police judge set the sum and the marshal brought it in; Salt Creek has no judge, so the deputy takes it and the doctor keeps the book. `gun_c`: five dollars, for a gun fired in town (#2286). Caldwell, 1880: 'arrests were made for the unlawful discharge of firearms within the city limits. Fines ran from one to five dollars and costs' (vol. 26 no. 4, Winter 1960, pp. 453-454). He asks for it the morning after he's heard of the fighting, or of a payday.",
+    "fight_c": 300,
+    "gun_c": 500
+  },
+  "table": {
+    "_doc": "The card table's fee (#2272; TownFines). `fee_c`: five dollars a month a table. Dodge City, 1883: 'a \"fine\" of $5 a month being collected on account of each table' (Kansas Historical Quarterly vol. 28 no. 1, Spring 1962, p. 76), and its marshal was paid for being its 'collector of license fees' (the same volume, p. 374). Read at archive.org (kansashistorical28kansrich). The day is PROPOSED: the first of the month, till the `till`th, between `hours`; he asks after it each morning, at most `asks` times. Not here: the saloon's own licence, a sum a year paid in to the treasurer (General Laws of the State of Colorado, 1877, sec. 1625), no deputy's to collect.",
+    "fee_c": 500,
+    "hours": [9.0, 21.0],
+    "till": 7,
+    "asks": 3
+  },
+  "replies": {
+    "_doc": "Harlan's words on T (TownReplies), PROPOSED",
+    "paper.serve": "This is for you. It's from the county.",
+    "fine.fight": "You've been fighting. That's {sum}.",
+    "fine.gun": "You let a gun off in town. That's {sum}.",
+    "fine.table": "I've come for the county's {sum}. For the card table."
+  },
+  "keys": {
+    "asks": "Nod: you walked it. Shake your head: you didn't.",
+    "asks_paper": "Nod: he's got it. Shake your head: he hasn't.",
+    "asks_fines": "Nod: hand over what you took. Shake your head: there's nothing.",
+    "asks_again": "Nod: hand it over. Shake your head: you had nothing off him.",
+    "asks_table": "Nod: hand it over. Shake your head: you haven't got it.",
+    "table": "The card table's fee. Face the barkeep: T asks him for it.",
+    "wont": "No money off him. G: walk him to the jail for it.",
+    "paper": "A paper for {whom}. Find him and face him: T hands it over.",
+    "round": "The round, after ten: E at the doors of {doors}.",
+    "try": "E: try the door",
+    "shut": "E: pull the door to"
+  }
+}

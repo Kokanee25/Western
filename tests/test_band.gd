@@ -288,13 +288,13 @@ func test_payday_night_the_band_on_saloon_b_s_stage() -> void:
 	var sp: Vector3 = hall.to_local(folk.props.stage_piano.global_position)
 	check(sp.x > 2.4 and sp.x < 7.2 and sp.z > 10.86 and sp.z < 13.4 and absf(sp.y - 1.71) < 0.05, "the upright on the stage (%s)" % sp)
 	var clock := valley.get_node(^"DayCycle") as DayCycle
-	clock.day = 13
+	clock.day = 20  # Payday Night: Thursday 13 July (#1832)
 	clock.set_time(21.0)
 	await physics_frames(1)
 	folk._look = 0.0
 	var in_ := await wait_until(func() -> bool: return band.can_play(&"fiddle") and band.can_play(&"piano"), 60 * 20)
 	check(in_, "Payday Night: the fiddler and the pianist on the stage, ready (%s)" % [band.report()])
-	check_eq(band.night, &"payday", "the town's payday")
+	check_eq(band.night, &"payday_night", "the town's Payday Night")
 	for id: String in PARTS:
 		var at: Vector3 = hall.to_local(band.spot_of(StringName(id)))
 		check(at.x > 2.4 and at.x < 7.2 and at.z > 10.86 and at.z < 13.4 and at.y > 1.71, "%s's sound on the stage (%s)" % [id, at.snappedf(0.01)])
@@ -342,7 +342,7 @@ func test_payday_night_the_fiddler_walks_up_to_the_stage() -> void:
 	var hall: Node3D = valley.buildings.get("saloon")
 	check(folk.places.has(&"saloonb_stage") and folk.places.is_stair(&"saloonb_change_steps", &"saloonb_stage"), "saloon B's ways to the stage, up the change room's steps")
 	var clock := valley.get_node(^"DayCycle") as DayCycle
-	clock.day = 13
+	clock.day = 20  # Payday Night: Thursday 13 July (#1832)
 	clock.set_time(18.95)
 	await physics_frames(1)
 	folk._look = 0.0

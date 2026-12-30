@@ -30,6 +30,8 @@ var folk: ValleyFolk
 var doors: Doors
 ## The town's buildings built from their specs (#765: the doctor's first), by lot id.
 var buildings := {}
+## Which of the buildings' members are nodes just now (TownMemory, #2200); null with `-- --no-town-memory`.
+var town_memory: TownMemory
 ## The main line and its train (G3); `-- --no-railway`: the valley without them (the bench's before).
 static var railway_default := not "--no-railway" in OS.get_cmdline_user_args()
 ## The greybox markers (G4); `-- --no-markers`: the valley without them (the bench's before).
@@ -105,6 +107,13 @@ func _ready() -> void:
 		if farmhouse:
 			Farmhouse.add_valley_places(markers.places, markers.way_end("widow_lane"), markers.join)
 		u = _took(&"markers", u)
+		# Members only where they're needed (#2200): each building rests as it's made if it's far from
+		# where you start, so the load's peak is one building's members, not the town's.
+		if TownMemory.on and buildings_default:
+			town_memory = TownMemory.new()
+			town_memory.name = "TownMemory"
+			town_memory.start = start_transform(layout).origin
+			add_child(town_memory)
 		_make_buildings()
 		_add_yard_ways()
 		_make_church()
@@ -373,7 +382,7 @@ func _load_pending() -> void:
 		p.input_enabled = true
 		if p.wounds:
 			var clock := get_node_or_null(^"DayCycle") as DayCycle
-			p.wounds.say("Day %d, %s." % [clock.day, clock.get_clock_text()] if clock else "", 3.0)
+			p.wounds.say("%s, %s." % [Calendar.date_text(clock.day), clock.get_clock_text()] if clock else "", 3.0)
 	var t := 0.0
 	while t < 0.6:
 		await get_tree().process_frame
@@ -571,6 +580,7 @@ func _make_buildings() -> void:
 			var sw: Dictionary = (sp.lot as Dictionary).get("side_walk", {})
 			if not sw.is_empty():
 				_side_walk(String(l.id), b, sw, floor_top)
+			_remember(b)
 
 
 ## Does a spec building stand in a render's region (#1615)? By its middle and half its diagonal
@@ -624,6 +634,7 @@ func _make_church() -> void:
 	b.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(float(sp.lot.get("facing", 0.0)))), Vector3(float(at[0]), float(at[1]), float(at[2])))
 	add_child(b)
 	buildings["church"] = b
+	_remember(b)
 
 
 ## The cemetery by the church (#1142, config/cemetery.json): its fence, gate and graves.
@@ -663,6 +674,7 @@ func _make_homesteads() -> void:
 		homesteads[String(p.id)] = h
 		for id: String in h.buildings:
 			buildings["%s/%s" % [p.id, id]] = h.buildings[id]
+			_remember(h.buildings[id])
 
 
 ## Each spec building's first analysis on a worker once the load's done (`Structure.warm_analysis`):
@@ -676,7 +688,16 @@ func _warm_buildings() -> void:
 		if not is_inside_tree():
 			return
 		if is_instance_valid(b) and b is Structure:
-			await (b as Structure).warm_analysis()
+			var s := b as Structure
+			if s.sleep != null and not s.sleep.whole():
+				continue  # (resting, #2200: its first analysis when it's whole, TownMemory's)
+			await s.warm_analysis()
+
+
+## A building just made is TownMemory's to rest and wake (#2200): at once, if it's far from the start.
+func _remember(b: Node) -> void:
+	if town_memory != null and b is Structure:
+		town_memory.add(b as Structure, true)
 
 
 ## A boardwalk down a building's side street (its spec's `lot.side_walk`: saloon B's, under its

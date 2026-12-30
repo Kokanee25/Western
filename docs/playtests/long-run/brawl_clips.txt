@@ -1,0 +1,20 @@
+# The brawl's best and worst fights (#2206, docs/playtests/long-run/brawl.md), in the valley's saloon B on a
+# payday night, played by the bridge's lr_fight (the game's own buttons on a timer). ~2 min.
+# film: valley (these walks and fights were played there, headless, for brawl.md's table)
+# python3 tools/gpu_render.py film docs/playtests/long-run/brawl_clips.txt --game-args=--world=valley,--try=fps,--try=brawl,--no-murder
+lr_badge
+time 20.5
+clock on
+wait 12
+# (the house's answer to fists stood aside, as in the measured fights: the fight itself is what's filmed)
+lr_eval [folk.manners.rows.erase('fists'), folk.manners.rows.erase('fists_more'), folk.manners.rows.erase('fists_down')]
+walk saloon_room
+# 1. The best: the loudmouth, fought at your guard (cover his swing, jab into the opening). He covers up and steps off.
+walk loudmouth
+lr_fight loudmouth guard 30
+wait 5
+# 2. The worst: the rancher, jabs mashed. It wins, and he never gets a blow in.
+walk saloon_room
+walk rancher
+lr_fight rancher jab 30
+wait 5
