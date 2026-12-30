@@ -6,7 +6,43 @@ Six texture maps and six review sheets. Godot 4.7.2 rendered the existing Salt C
 
 The six sheets contain 117 views. Each row holds the camera fixed from left to right. The columns show noon, late afternoon and overcast daylight. The distance is measured from the lens to the detail in focus. For horses, 1 m frames the face, 3 m shows the near side and 10 m uses a longer lens to check the markings at a distance. The building sheets separate wall wear from ground contact. In the lower group the 1 m row shows a post foot and the 3 m and 10 m rows show the stairs. The separate post sheet shows wear at hand height.
 
-[Saloon](saloon.jpg) · [Hotel](hotel.jpg) · [Store](store.jpg) · [Posts](posts.jpg) · [Sorrel and buckskin](coats-01.jpg) · [Grey and pinto](coats-02.jpg)
+[Saloon](#saloon) · [Hotel](#hotel) · [General store](#general-store) · [Porch posts](#porch-posts) · [Sorrel and buckskin](#sorrel-and-buckskin) · [Dapple grey and pinto](#dapple-grey-and-pinto)
+
+### Saloon
+
+[![Saloon in three lighting conditions from 1, 3 and 10 metres](./saloon.jpg)](./saloon.jpg)
+
+[Open full size](./saloon.jpg) · [Back to review](#review)
+
+### Hotel
+
+[![Hotel in three lighting conditions from 1, 3 and 10 metres](./hotel.jpg)](./hotel.jpg)
+
+[Open full size](./hotel.jpg) · [Back to review](#review)
+
+### General store
+
+[![General store in three lighting conditions from 1, 3 and 10 metres](./store.jpg)](./store.jpg)
+
+[Open full size](./store.jpg) · [Back to review](#review)
+
+### Porch posts
+
+[![Porch posts in three lighting conditions from 1, 3 and 10 metres](./posts.jpg)](./posts.jpg)
+
+[Open full size](./posts.jpg) · [Back to review](#review)
+
+### Sorrel and buckskin
+
+[![Sorrel and buckskin in three lighting conditions from 1, 3 and 10 metres](./coats-01.jpg)](./coats-01.jpg)
+
+[Open full size](./coats-01.jpg) · [Back to review](#review)
+
+### Dapple grey and pinto
+
+[![Dapple grey and pinto in three lighting conditions from 1, 3 and 10 metres](./coats-02.jpg)](./coats-02.jpg)
+
+[Open full size](./coats-02.jpg) · [Back to review](#review)
 
 ## Photographic checks
 
