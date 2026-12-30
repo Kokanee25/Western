@@ -43,6 +43,9 @@ What was done about it (the same session, before round 2):
   high under the porch, dust and damp lie at the foot, and each sill has an apron the casing's legs end behind.
 - 4, the awnings only: the cloth sags and bellies, the valance is striped through its band, scalloped by the
   foot and hangs in deeper folds, the iron is heavier. The rest of 4 is the building's structure or the kit.
+- Taken back for the frame limit (the pod read +451 draws at the steps; every shadow caster is drawn again in
+  each lamp's and window light's pass): the posts' drawn chamfer (plain boards again), the casings' own
+  shadows, and the mirror's own shadows (a take was 120 ms frames).
 - 5, the notices only: paper in three browned bands, its foot lifting.
 - Not touched, and why: 3 is the valley's daylight (#2301's exposure; `bounce_day` 0.52 is what opened the
   shade, Sean's first ask); the lamp is the kit's `reflector_lamp` on six buildings; doors, steps, the
