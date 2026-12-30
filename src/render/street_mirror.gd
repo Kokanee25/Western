@@ -10,10 +10,11 @@ extends ReflectionProbe
 ## enough to see the glass; out of sight it waits, and is taken when they come back.
 
 const GROUP := &"street_mirror"
-## How near the eye must be for it to be taken again (m).
-const NEAR := 70.0
-## How far off it draws what it mirrors (m).
-const REACH := 90.0
+## How near the eye must be for it to be taken again (m): farther off a pane is a few pixels.
+const NEAR := 45.0
+## How far off it draws what it mirrors (m): the street's width and the fronts opposite, twice over. A take is six
+## frames, each longer by what a face draws (on the pod, a 40 ms frame: +17 ms at 90 m, +12 at 45, +8 at 25).
+const REACH := 45.0
 
 ## Its first takes, in frames after it stands in the tree: a probe is taken as it is made, before the sky is
 ## lit and the street across is built, and that one is black. Once the world is there, and once more when

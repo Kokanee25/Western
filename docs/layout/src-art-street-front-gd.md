@@ -23,7 +23,7 @@ Saloon B (`config/buildings/saloon_b.json`) is the one building that asks.
   `street_glass.gdshader` (thin dusty glass, rippled, more mirror at a glancing angle); the rooms' probes leave
   that layer out; `mirrors` (a box and an eye point in the building's space) each make a **`StreetMirror`**
   (`src/render/street_mirror.gd`): a reflection probe only panes take, taken from the walk under the porch
-  roof once the world is there and again on the hour while the camera is within 70 m (`take`: a face a frame;
+  roof once the world is there and again on the hour while the camera is within 45 m (`take`: a face a frame, each about 12 ms longer on the pod;
   with no shadows of its own: with them a take drew every lamp's and window light's shadow in reach again,
   120 ms frames on the pod). It leaves people and `Layers.VIS_AIR` out: the screen's own full-frame passes (`LightFinish`, the mosaics, `Outline`) are on that
   layer because, drawn into a probe's faces, they black it out. A pane gives back `face` of the street square

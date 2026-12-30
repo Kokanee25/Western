@@ -8,9 +8,12 @@ extends SceneTree
 ##   godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real [--tag=NAME]
 ##       [--places=crossroads,steps] [--shots=DIR] [--frames=240] [--ride-secs=12] [--msaa=4] [--out=file.json]
 ##       [--stills [--warm=40]] [--region=saloon,30] [--place=NAME:HOUR:ex,ey,ez:tx,ty,tz ...] [--size=960x540]
+##       [--no-people] [--takes]
 ##
 ## `--tag` names the run in its lines ("RESULT NAME place ..."), so one GPU job can run several looks in turn;
-## `--shots` keeps a still of each place. `--stills` only draws them (a look under lavapipe: `--region=` loads the
+## `--shots` keeps a still of each place. `--no-people` hides people and horses, to compare two trees like for like
+## (who stands where differs run to run: a man at the camera on the steps read as +460 draws, #2305); `--takes`
+## prints the worst frame while each street mirror is taken again. `--stills` only draws them (a look under lavapipe: `--region=` loads the
 ## valley near one place, ValleyRegion). The look flags are Settings' own (read from the command line, nothing
 ## saved). Under lavapipe the "GPU" time is the software rasteriser's CPU time; the render CPU (the engine's own
 ## work a frame) is the number the frame budget holds (config/frame_budget.tres). Untyped where it touches game
@@ -179,8 +182,6 @@ func _run() -> void:
 		report.places[name] = r
 		if takes:
 			await _takes(name, r.frame_ms)
-		if OS.get_cmdline_user_args().has("--count-reach"):  # TEMP_TAKES
-			_count_reach()  # TEMP_TAKES
 		print("RESULT %s %s frame %.2f p99 %.2f cpu %.2f gpu %.2f draws %d prims_k %d video_mb %d static_mb %d peak_mb %d draws_med %d draws_max %d" % [
 				tag, name, r.frame_ms, r.frame_p99_ms, r.render_cpu_ms, r.render_gpu_ms, r.draw_calls, r.primitives_k,
 				r.video_mb, r.static_mb, r.peak_mb, r.draw_calls_median, r.draw_calls_max])
@@ -243,13 +244,6 @@ func _takes(place: String, frame_ms: float) -> void:
 		m.call(&"take")
 		worst = maxf(worst, await _worst(10))
 	print("RESULT %s %s take: the worst frame %.1f ms (the place's %.1f), %d mirrors" % [tag, place, worst, frame_ms, mirrors.size()])
-	if OS.get_cmdline_user_args().has("--take-tries"):  # TEMP_TAKES
-		for m in mirrors:  # TEMP_TAKES
-			m.call(&"take")  # TEMP_TAKES
-		print("RESULT %s %s try both in one frame: worst %.1f ms" % [tag, place, await _worst(16)])  # TEMP_TAKES
-	if not OS.get_cmdline_user_args().has("--take-tries"):  # TEMP_TAKES
-		return  # TEMP_TAKES
-	await _take_tries(place, mirrors)  # TEMP_TAKES
 
 
 func _worst(n: int) -> float:
@@ -261,65 +255,3 @@ func _worst(n: int) -> float:
 		worst = maxf(worst, (now - last) / 1000.0)
 		last = now
 	return worst
-
-
-func _take_tries(place: String, mirrors: Array) -> void:  # TEMP_TAKES
-	var vp: SubViewport = root.find_child("GameViewport", true, false)
-	var rid := vp.get_viewport_rid()
-	var quiet := []
-	for i in 10:
-		quiet.append(await _worst3(rid, 10))
-	print("RESULT %s %s no take, ten windows of ten frames [worst ms, its cpu, its gpu]: %s" % [tag, place, quiet])
-	for reach: float in [90.0, 45.0, 25.0]:
-		for m in mirrors:
-			m.set(&"max_distance", reach)
-		await _worst(24)
-		for m in mirrors:
-			var got := []
-			for i in 6:
-				m.set(&"max_distance", reach + (0.01 if i % 2 == 0 else 0.0))
-				got.append(await _worst3(rid, 10))
-			print("RESULT %s %s reach %d, %s, six takes [worst ms, its cpu, its gpu]: %s" % [tag, place, reach, m.name, got])
-	for m in mirrors:
-		m.set(&"max_distance", 90.0)
-	await _worst(24)
-
-
-func _worst3(rid: RID, n: int) -> Array:  # TEMP_TAKES
-	var worst := [0.0, 0.0, 0.0]
-	var last := Time.get_ticks_usec()
-	for i in n:
-		await process_frame
-		var now := Time.get_ticks_usec()
-		var ms := (now - last) / 1000.0
-		if ms > worst[0]:
-			worst = [snappedf(ms, 0.1), snappedf(RenderingServer.viewport_get_measured_render_time_cpu(rid) + RenderingServer.get_frame_setup_time_cpu(), 0.1),
-					snappedf(RenderingServer.viewport_get_measured_render_time_gpu(rid), 0.1)]
-		last = now
-	return worst
-
-
-func _count_reach() -> void:  # TEMP_TAKES
-	for m in get_nodes_in_group(&"street_mirror"):
-		var eye: Vector3 = (m as Node3D).global_transform * (m.get(&"origin_offset") as Vector3)
-		var mask: int = m.get(&"cull_mask")
-		var counts := {}
-		var stack: Array[Node] = [root]
-		while not stack.is_empty():
-			var n: Node = stack.pop_back()
-			stack.append_array(n.get_children(true))
-			var g := n as GeometryInstance3D
-			if g == null or not g.is_visible_in_tree() or (g.layers & mask) == 0:
-				continue
-			var box := g.global_transform * g.get_aabb()
-			var d := (box.get_center() - eye).length() - box.size.length() * 0.5
-			var surfaces := 1
-			if g is MeshInstance3D and (g as MeshInstance3D).mesh != null:
-				surfaces = (g as MeshInstance3D).mesh.get_surface_count()
-			for reach: float in [20.0, 30.0, 40.0, 60.0, 90.0]:
-				if d <= reach:
-					counts[reach] = (counts.get(reach, Vector2i.ZERO) as Vector2i) + Vector2i(1, surfaces)
-			var far: float = g.visibility_range_end
-			if far > 0.0:
-				counts["ranged"] = int(counts.get("ranged", 0)) + 1
-		print("RESULT reach %s: %s" % [m.name, counts])

@@ -50,3 +50,37 @@ What was done about it (the same session, before round 2):
 - Not touched, and why: 3 is the valley's daylight (#2301's exposure; `bounce_day` 0.52 is what opened the
   shade, Sean's first ask); the lamp is the kit's `reflector_lamp` on six buildings; doors, steps, the
   balcony rail and the cornice are the building's own members. All are listed in the status entry.
+
+## Round 2 (2026-12-30): FAIL
+
+A fresh critic, the same brief and photographs, new stills of the same nine views (job `occ-2305i1`, its
+`*_look` stills). Scores 3 to 6 of 10: steps 4, bay 4, wall at 1 m 5, along the porch 3, across the street 3
+(14:00) and 4 (17:30), from 27 m 3, steps in low sun 5, night 6. "No view would be taken for a photograph at a
+glance. The close views survive longest; the views from the street, where a building has to stand on its form
+and its shade, fail first." Its five giveaways, worst first:
+
+1. **No depth of shade**: the wall under the porch is a tenth darker than the wall above the balcony (122
+   against 137 in red); the cornice, the casings and the posts' feet throw no shade. In the South Park City
+   house the porch wall is about a third as bright as the sunlit boards, and still not black: "no black in the
+   shade does not mean no shade".
+2. **The wall is still a painted sheet**: at 1 m no board edge, lap, batten or nail head; the same wear from
+   eaves to deck; one chip speckle on all the cream trim; casings rounded like poles.
+3. **The glass is still fog**: along the porch the pane shows the room and none of the street; a milky haze
+   thickest at each pane's edge; the leaf a flat lemon yellow, small, and hidden by posts and horses from the street.
+4. **The wall lamps**: untextured pale-blue shapes by day, round orange glow discs on the wall at half past five.
+5. **The way in**: a bare hole with a dark slab standing in it (a see-through sheet with white dots at 17:30),
+   steps of four solid blocks.
+
+Smaller: two black openings upstairs, a paper-thin cornice, outer posts that lean, three identical spotless
+awnings, flat grey notices, a pink wash at 27 m, a pure-black upper wall and a sparkle at the right corner at
+night, and the map's on-screen label in two views.
+
+What held up: the deck boards, the red paint close to, the rooms seen through the windows, the awning from
+beneath, the balcony rail and sign boards, the neutral white balance, the night view as a whole.
+
+Read against round 1: the night view and the awnings moved up; the glass and the wall did not move enough to
+change its mind (the mirror works now, but at the strength set it does not read at a glance); its first point
+is new and is the other side of Sean's first ask, the open shade (`light.bounce_day` 0.52). The lamps, the
+door, the steps, the cornice and the upper openings were not this job's and are as they were.
+
+Two rounds, two fails: by the rule no third round. PR #2306 is open **without auto-merge** and the call is Sean's.
