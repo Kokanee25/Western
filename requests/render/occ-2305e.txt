@@ -1,0 +1,13 @@
+# #2305: the New Occidental's front after the blind critic's first round, against main's own files, turn about on one pod (before, this branch, before, this branch), and the nine judged stills.
+@godot --headless -s res://tools/before_2305/swap.gd -- before
+@godot --headless --import
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --places=steps,crossroads,night --place=bay:12:14.2,1.7,-6.2:15.6,2.4,-10.05 --place=across:14:13.5,1.7,3.0:13.5,3.2,-10.05 --place=far:14:-15,1.7,6:13,3,-9 --tag=before
+@godot --headless -s res://tools/before_2305/swap.gd -- mine
+@godot --headless --import
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --places=steps,crossroads,night --place=bay:12:14.2,1.7,-6.2:15.6,2.4,-10.05 --place=across:14:13.5,1.7,3.0:13.5,3.2,-10.05 --place=far:14:-15,1.7,6:13,3,-9 --place=close:14:15.0,1.6,-9.0:15.5,1.7,-10.05 --place=across_late:17.5:13.5,1.7,3.0:13.5,3.2,-10.05 --place=across_night:21.5:13.5,1.7,3.0:13.5,3.2,-10.05 --place=steps_late:17.5:8.9,1.7,-4.2:11.2,1.1,-9.0 --place=walk:14:17.5,2.65,-8.6:9.5,2.4,-9.6 --tag=mine
+@godot --headless -s res://tools/before_2305/swap.gd -- before
+@godot --headless --import
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --places=steps,crossroads,night --place=bay:12:14.2,1.7,-6.2:15.6,2.4,-10.05 --place=across:14:13.5,1.7,3.0:13.5,3.2,-10.05 --place=far:14:-15,1.7,6:13,3,-9 --tag=before2
+@godot --headless -s res://tools/before_2305/swap.gd -- mine
+@godot --headless --import
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --places=steps,crossroads,night --place=bay:12:14.2,1.7,-6.2:15.6,2.4,-10.05 --place=across:14:13.5,1.7,3.0:13.5,3.2,-10.05 --place=far:14:-15,1.7,6:13,3,-9 --tag=mine2
