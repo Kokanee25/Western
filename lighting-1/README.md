@@ -1,23 +1,33 @@
-# Salt Creek · Painted wood and glass
+# Salt Creek · Porch light and contact shadows
 
-[![Noon at the New Occidental, before and after the material changes](./window.jpg)](./window.jpg)
+[![The same painted saloon window at noon with the previous and revised porch lighting](./porch-noon.jpg)](./porch-noon.jpg)
 
-[All nine before-and-after pairs](./materials.jpg) · [Earlier lighting comparisons](./comparison.jpg) · [Porch and weather fixes](./changes.jpg)
+[All nine lighting pairs](./bounce.jpg) · [Previous material pairs](./materials.jpg) · [Earlier daylight pairs](./comparison.jpg) · [Porch and weather fixes](./changes.jpg)
 
 ## Try it in the game
 
-Run the Valley world in Godot 4.7 with the Real look. **Press `]` to switch just the materials** while the lighting stays on. Backslash switches the whole lighting experiment off and on. Neither switch changes saved settings. The painted look and the old Town keep their own materials.
+Run the Valley world in Godot 4.7 with the Real look. **Press `[` to compare the porch lighting and contact shadows.** Use `]` to switch the wood and glass. Backslash switches the entire lighting experiment off and on. The keys affect the current session only. The painted look and old Town keep their own lighting.
 
 | Launch from the repository root | Result |
 | --- | --- |
 | `godot --path . -- --world=valley --real` | Current lighting, worn paint and glass |
+| `godot --path . -- --world=valley --real --bounce=off` | Previous porch lighting with the same painted wood and glass |
 | `godot --path . -- --world=valley --real --materials=off` | Same daylight with the previous timber and glass |
 | `godot --path . -- --world=valley --real --lighting=low` | Current paint and lighting, original game glass, no mirror camera |
 | `godot --path . -- --world=valley --real --lighting=off` | Original game lighting and materials |
 
 Stand near (12.8, 2.47, −7.1) and look toward (12.08, 2.19, −9.99). Let the texture load, then step sideways. Look for the porch shifting across the panes, the staircase behind them and the difference in sheen between the red paint and exposed wood.
 
-## What changed
+## Porch light and contact shadows
+
+* **Light from the street.** The [porch lights](./porch.gd) use the four existing pairs of diffuse spotlights. At saloon openings the upper light represents cool sky and the lower light represents light bouncing off dirt. The ground contribution falls with sun height. Under solid cloud, only diffuse fill remains. A ninth, short-range light facing out from the red siding approximates its colour on the back of the posts. These are shadowless approximations and can leak through geometry.
+* **Contact.** The [wood shader](./paint.gdshader) reads the projected sizes of the actual saloon sill, head and jambs. It attenuates diffuse light on the wall within centimetres of the trim, along board seams and at the feet of the two posts. Removing a trim member clears its contact. This part depends on the study wood being active. Pigment, normals, roughness and the glass shader are unchanged.
+* **Nearby detail.** Around the saloon the screen-space ambient occlusion radius falls from 67 to 24 cm and the screen-space indirect lighting radius from 4 to 2.8 m. Both effects put more weight on nearby surfaces. These settings affect the entire camera view. They fade back to their previous values between 13 and 23 m from the siding and as the camera adapts indoors. Screen-space lighting only uses what the camera can see.
+* **What to check.** At 1 m look immediately below the sill and along the seams. At 3 m check the light on the window frame and whether the stairs remain visible. At 10 m compare the shaded posts and the lower siding under clear and overcast skies.
+
+## Painted wood and glass
+
+[Previous noon comparison](./window.jpg) · [All nine material pairs](./materials.jpg)
 
 The [material bindings](./saloon.gd) cover one ground-floor saloon window bay. They use the [existing saloon map](../surfaces-1/README.md#saloon-map-layout) and the existing geometry. The texture import now generates mipmaps for distance filtering.
 
@@ -27,7 +37,7 @@ The [material bindings](./saloon.gd) cover one ground-floor saloon window bay. T
 
 ## Matched views
 
-The **Before** frames are the original PNG captures of the [preceding lighting pass](https://github.com/Kokanee25/Western/tree/080fc557b3b278b028ea9e926f87a883183e2cfb/lighting-1). The **After** frames use the same main scene, camera poses, runtime lighting, exposure controls, clock and cloud settings. The game simulates between shots, so horses and small details can move. Both sets were captured in Godot 4.7.2 Forward+ at 636 × 452 per frame.
+The **Before** frames are the original PNG captures of the [preceding material pass](https://github.com/Kokanee25/Western/tree/80de44bb7dab85ea9fbcdf1c4ea948e408e4b5d6/lighting-1). The **After** frames use the same main scene, camera poses, texture maps, sun, exposure controls, clock and cloud settings. The game simulates between shots, so horses and small details can move. Both sets were captured in Godot 4.7.2 Forward+ at 636 × 452 per frame.
 
 | Distance to target | Target in Valley world coordinates | Direction from target to camera, normalized before use | Vertical field of view |
 | --- | --- | --- | --- |
@@ -39,7 +49,9 @@ The clear views use 12:00 and 16:45 on the game clock at 0.16 cloud coverage. Th
 
 ## Validation
 
-All 48 checks passed in a headless run of the main scene, including the materials switch, texture bindings, full board coverage, lighting restoration, cloud changes, reflection scheduling, board damage, pane breakage and low mode. This host uses software Vulkan (llvmpipe). Gaming GPU performance remains unmeasured.
+In the 1 m noon view the light change is strongest away from the joints. Mean pixel brightness immediately below the sill fell from 40.0 to 35.1, while the same boards farther down rose from 27.2 to 37.2. The corresponding late afternoon readings were 37.2 to 28.5 and 25.1 to 29.8. Under cloud the readings were 40.7 to 21.9 and 27.1 to 22.1. These are image measurements on a 0–255 scale. The source rectangles in the original frames are (18, 206, 179, 10) and (18, 257, 179, 47) in x, y, width, height order, measured from the upper left using 0.2126 R + 0.7152 G + 0.0722 B.
+
+All 62 checks passed in a headless run of the main scene, including independent lighting and material switches, day and night fill, removed sill contact, distance falloff, texture bindings, full board coverage, lighting restoration, cloud changes, reflection scheduling, board damage, pane breakage and low mode. This host uses software Vulkan (llvmpipe). Gaming GPU performance remains unmeasured.
 
 ## Earlier lighting work
 
