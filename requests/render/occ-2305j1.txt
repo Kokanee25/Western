@@ -1,0 +1,4 @@
+# #2305: what a street mirror's take costs, by its reach: six takes each beside ten quiet windows, people hidden, at two places.
+@godot --headless -s res://tools/before_2305/swap.gd -- mine
+@godot --headless --import
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --places=crossroads --place=across:14:13.5,1.7,3.0:13.5,3.2,-10.05 --place=bay:12:14.2,1.7,-6.2:15.6,2.4,-10.05 --no-people --takes --take-tries --tag=takes
