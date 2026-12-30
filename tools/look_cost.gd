@@ -20,6 +20,10 @@ var frames := 240
 var warm := 60
 var stills := false
 var out := ""
+# --no-people: people and horses hidden, so two trees are measured like for like (who stands where differs run to run).
+var no_people := false
+# --takes: after a place is measured, each street mirror in reach is taken again and the worst frame of that printed.
+var takes := false
 # --msaa=2|4|8: the game viewport multisampled.
 var msaa := -1
 ## The valley's (#2301): name -> [hour, from (x, eye's height over the ground, z), to (the same), in the saloon's own metres].
@@ -73,6 +77,10 @@ func _initialize() -> void:
 			var wh := a.substr(7).split("x")
 			if wh.size() == 2:
 				size = Vector2i(int(wh[0]), int(wh[1]))
+		elif a == "--no-people":
+			no_people = true
+		elif a == "--takes":
+			takes = true
 		elif a.begins_with("--msaa="):
 			msaa = {0: 0, 2: 1, 4: 2, 8: 3}.get(int(a.substr(7)), 0)
 	_run.call_deferred()
@@ -122,6 +130,9 @@ func _run() -> void:
 			eye.y += ground.height_at(eye.x, eye.z)
 			to.y += ground.height_at(to.x, to.z)
 		_look_from(player, eye, to)
+		if no_people:
+			for g in get_nodes_in_group(&"people") + get_nodes_in_group(&"horses"):
+				(g as Node3D).visible = false
 		for i in warm / 2:
 			await process_frame
 		await load("res://src/render/room_light.gd").settle(self)
@@ -166,6 +177,8 @@ func _run() -> void:
 				"video_mb": roundi(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0),
 				"static_mb": roundi(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0), "peak_mb": _peak_mb()}
 		report.places[name] = r
+		if takes:
+			await _takes(name, r.frame_ms)
 		print("RESULT %s %s frame %.2f p99 %.2f cpu %.2f gpu %.2f draws %d prims_k %d video_mb %d static_mb %d peak_mb %d draws_med %d draws_max %d" % [
 				tag, name, r.frame_ms, r.frame_p99_ms, r.render_cpu_ms, r.render_gpu_ms, r.draw_calls, r.primitives_k,
 				r.video_mb, r.static_mb, r.peak_mb, r.draw_calls_median, r.draw_calls_max])
@@ -215,3 +228,57 @@ func _peak_mb() -> int:
 			if l.begins_with("VmHWM:"):
 				return int(l.get_slice(":", 1).strip_edges().get_slice(" ", 0)) / 1024
 	return 0
+
+
+
+## A street mirror taken again (#2305): the worst frame while its six faces are drawn, beside the place's own.
+func _takes(place: String, frame_ms: float) -> void:
+	var mirrors := get_nodes_in_group(&"street_mirror")
+	if mirrors.is_empty():
+		return
+	var worst := 0.0
+	for m in mirrors:
+		m.call(&"take")
+		worst = maxf(worst, await _worst(10))
+	print("RESULT %s %s take: the worst frame %.1f ms (the place's %.1f), %d mirrors" % [tag, place, worst, frame_ms, mirrors.size()])
+	if OS.get_cmdline_user_args().has("--take-tries"):  # TEMP_TAKES
+		for m in mirrors:  # TEMP_TAKES
+			m.call(&"take")  # TEMP_TAKES
+		print("RESULT %s %s try both in one frame: worst %.1f ms" % [tag, place, await _worst(16)])  # TEMP_TAKES
+	if not OS.get_cmdline_user_args().has("--take-tries"):  # TEMP_TAKES
+		return  # TEMP_TAKES
+	await _take_tries(place, mirrors)  # TEMP_TAKES
+
+
+func _worst(n: int) -> float:
+	var worst := 0.0
+	var last := Time.get_ticks_usec()
+	for i in n:
+		await process_frame
+		var now := Time.get_ticks_usec()
+		worst = maxf(worst, (now - last) / 1000.0)
+		last = now
+	return worst
+
+
+func _take_tries(place: String, mirrors: Array) -> void:  # TEMP_TAKES
+	var first: Node = mirrors[0]
+	for m in mirrors.slice(1):
+		(m as Node3D).visible = false
+	for i in 14:
+		await process_frame
+	# [name, shadows, reach, lod]
+	var tries := [["one, as it is", true, 90.0, 1.0], ["one, as it is, again", true, 90.0, 1.0], ["one, no shadows", false, 90.0, 1.0],
+			["one, shadows, reach 40", true, 40.0, 1.0], ["one, shadows, reach 22", true, 22.0, 1.0],
+			["one, no shadows, reach 40", false, 40.0, 1.0], ["one, shadows, reach 90, lod 8", true, 90.0, 8.0],
+			["one, shadows, reach 40, lod 8", true, 40.0, 8.0], ["one, as it is, a third time", true, 90.0, 1.0]]
+	for t: Array in tries:
+		first.set(&"enable_shadows", t[1])
+		first.set(&"max_distance", float(t[2]) + 0.02)
+		first.set(&"mesh_lod_threshold", t[3])
+		var w1 := await _worst(14)
+		first.set(&"max_distance", float(t[2]))
+		var w2 := await _worst(14)
+		print("RESULT %s %s try %s: worst %.1f ms, then %.1f ms" % [tag, place, t[0], w1, w2])
+	for m in mirrors:
+		(m as Node3D).visible = true
