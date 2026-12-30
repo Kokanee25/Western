@@ -1,13 +1,13 @@
 {
  "ok": false,
- "started": "2026-12-30T12:29:23+00:00",
- "month_spend_before": 33.878066130336265,
+ "started": "2026-12-30T16:04:54+00:00",
+ "month_spend_before": 33.994472924508045,
  "month_cap": 44.0,
  "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
- "run": "640",
- "run_url": "https://github.com/Kokanee25/Western/actions/runs/52746647861",
+ "run": "646",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/52783610483",
  "branch": "claude/wizardly-bohr-g5r61v",
  "request": "requests/render/crowd-thread-1783b.txt",
- "sha": "a0b91accaf1c80ca6a86249924524028a8e2257e",
- "published": "2026-12-30T12:29:29+00:00"
+ "sha": "06a9de729abae944d4f3a2fb64eab8c9e8813698",
+ "published": "2026-12-30T16:04:59+00:00"
 }
