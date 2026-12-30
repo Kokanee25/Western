@@ -1,0 +1,81 @@
+pod: 0s packages
+pod: 10s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA GeForce RTX 3090, 580.105.08, 24576 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-eglcore.so.580.105.08
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-fbc.so.1
+libnvidia-glcore.so.580.105.08
+libnvidia-glsi.so.580.105.08
+libnvidia-glvkspirv.so.580.105.08
+libnvidia-gpucomp.so.580.105.08
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.580.105.08
+libnvidia-present.so.580.105.08
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.580.105.08
+libnvidia-sandboxutils.so.1
+libnvidia-tls.so.580.105.08
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 580.105.08
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 580.105.08
+## cpu
+48
+model name	: AMD EPYC 7402P 24-Core Processor
+pod: 11s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 13s screen :42 up
+pod: 13s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 21s the request
+> @godot --headless -s res://tools/before_2305/swap.gd -- mine  (8.7 s)
+RESULT swap mine: 17 files
+> @godot --headless --import  (15.4 s)
+[  80% ] [90m[1mreimport[22m | close_man_golden.png[39m[0m
+[  85% ] [90m[1mreimport[22m | church_nave.png[39m[0m
+[  90% ] [90m[1mreimport[22m | church_front.png[39m[0m
+[  95% ] [90m[1mreimport[22m | Finalizing Asset Import...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (19 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing post-reimport operations...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] 
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --places=crossroads --place=across:14:13.5,1.7,3.0:13.5,3.2,-10.05 --place=bay:12:14.2,1.7,-6.2:15.6,2.4,-10.05 --no-people --takes --take-tries --tag=takes  (340.5 s)
+RESULT takes loaded in 179.4 s on NVIDIA GeForce RTX 3090
+RESULT takes crossroads take: the worst frame 65.8 ms (the place's 46.5), 2 mirrors
+RESULT takes crossroads try both in one frame: worst 64.7 ms
+RESULT takes crossroads no take, ten windows of ten frames [worst ms, its cpu, its gpu]: [[45.4, 6.0, 14.7], [47.1, 7.3, 14.7], [69.8, 6.9, 14.8], [46.3, 7.1, 14.8], [48.4, 7.4, 15.2], [45.5, 7.2, 15.2], [48.1, 6.4, 14.9], [46.7, 6.8, 15.0], [45.0, 6.3, 14.9], [46.4, 6.1, 14.9]]
+RESULT takes crossroads reach 90, StreetMirror0, six takes [worst ms, its cpu, its gpu]: [[63.2, 6.1, 15.7], [59.0, 7
+pod: 386s done (0)
