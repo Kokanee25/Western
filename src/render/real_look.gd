@@ -82,6 +82,9 @@ var _under_roof := false
 ## Inside a building (under a roof and in its interior's box), and how far the eye has adapted to it.
 var _indoors := false
 var _adapted := 0.0
+## That, for whoever draws the open air (RealSky's low-sun dust: the street's haze isn't in a room): 0 out of
+## doors, 1 once the eye is inside a building, easing as the eye does.
+static var indoors := 0.0
 var _checked_at := Vector3.INF
 var _sdfgi := 1.0
 ## real_dials.json's values as last applied (the outdoor AO share, `_ease_ssao`).
@@ -111,12 +114,18 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--aa="):
 			aa = "taa" if a.substr(5) == "taa" else "fsr2"
+		elif a.begins_with("--soft-shadows="):
+			soft_shadows = clampi(int(a.substr(15)), 0, 5)
 	process_priority = 100  # after DayCycle and the light looks have set this frame's light
 	# Our own sky, its light, clouds and the valley's far land (#918), while the real look is on.
 	if RealSky.enabled:
 		var sky := RealSky.new()
 		sky.name = "RealSky"
 		add_child(sky)
+	# Clear air round the lamps' flames (#2176: the fog's flash by a lamp).
+	var air := LampAir.new()
+	air.name = "LampAir"
+	add_child(air)
 	# At once when the switch moves (a preset's later values, view.* say, then go over it).
 	Settings.changed.connect(_sync)
 	_sync.call_deferred()
@@ -143,6 +152,8 @@ func set_aa(mode: String) -> void:
 
 
 func _exit_tree() -> void:
+	OilLamp.eye = 1.0
+	indoors = 0.0
 	if Settings.changed.is_connected(_sync):
 		Settings.changed.disconnect(_sync)
 
@@ -212,11 +223,35 @@ func _ease_exposure(delta: float) -> void:
 		return
 	var ease := maxf(float(dials.indoor_ease), 0.01)
 	_adapted = move_toward(_adapted, 1.0 if _indoors else 0.0, delta / ease)
+	indoors = _adapted
 	var day := _clock.get_daylight() if _clock else 0.0
 	var base := float(dials.exposure)
-	var want := lerpf(base, maxf(base, float(dials.exposure_indoor)), _adapted * clampf(day, 0.0, 1.0))
+	var want := lerpf(base, indoor_eye(base, float(dials.exposure_indoor), _clock), _adapted * clampf(day, 0.0, 1.0))
 	if not is_equal_approx(_attributes.exposure_multiplier, want):
 		_attributes.exposure_multiplier = want
+	OilLamp.eye = lamp_eye(base, want, _clock)
+
+
+## How far the eye opens indoors by day: `exposure_indoor`, less what DayCycle's tonemap is over the day's own
+## (#2163: the low sun's exposure, `exposure_low_sun` over `exposure_day`, is the street's golden hour; inside it
+## lifted a room the low sun was already pouring into). Never under the street's.
+static func indoor_eye(base: float, indoor: float, clock: DayCycle) -> float:
+	if clock == null or clock.config == null or clock.world_environment == null or clock.world_environment.environment == null:
+		return maxf(base, indoor)
+	var over := clock.config.exposure_day / maxf(clock.world_environment.environment.tonemap_exposure, 0.001)
+	return maxf(base, indoor * minf(over, 1.0))
+
+
+## A lamp's drawn light against the eye (#2163, saloon B at golden hour: its 26 lamps lit at five under the day's
+## indoor exposure washed the bar room out, median 48%, no darks): what the night's exposure is of this moment's
+## (this look's multiplier x DayCycle's tonemap exposure), never over 1. A lamp is then as bright to the eye by
+## day as it is by night (in life it is weaker: the eye is less open), and daylight is what the eye opened for.
+static func lamp_eye(base: float, now: float, clock: DayCycle) -> float:
+	if clock == null or clock.config == null:
+		return clampf(base / maxf(now, 0.001), 0.0, 1.0)
+	var env := clock.world_environment.environment if clock.world_environment else null
+	var tonemap := env.tonemap_exposure if env else clock.config.exposure_night
+	return clampf(base * clock.config.exposure_night / maxf(now * tonemap, 0.001), 0.0, 1.0)
 
 
 ## The game's 3D viewport (Main's GameViewport), or null.
@@ -232,12 +267,21 @@ func _camera() -> Camera3D:
 
 func _set_applied(on: bool) -> void:
 	_applied = on
+	if not on:
+		OilLamp.eye = 1.0
+		indoors = 0.0
 	swap_shaders(on)
 	_globals(on)
 	_view(on)
 	_environment(on)
 	RenderingServer.decals_set_filter(RenderingServer.DECAL_FILTER_LINEAR_MIPMAPS_ANISOTROPIC if on
 			else int(ProjectSettings.get_setting("rendering/textures/decals/filter", 0)) as RenderingServer.DecalFilter)
+	# The lamps' and the windows' shadows soft-edged under the real look (#2176): the project's are hard (the
+	# old look's squares), so a window's light threw its door frame's shadow razor-edged across a wall with no
+	# source in sight. A light with a size (RoomLight's day windows) spreads its edge by how far it falls. The
+	# sun's stay hard: a desert sun's are.
+	RenderingServer.positional_soft_shadow_filter_set_quality((soft_shadows if on
+			else int(ProjectSettings.get_setting("rendering/lights_and_shadows/positional_shadow/soft_shadow_filter_quality", 0))) as RenderingServer.ShadowQuality)
 	_filters(get_tree().root, on)
 	var tree := get_tree()
 	if on and not tree.node_added.is_connected(_added):
@@ -299,6 +343,9 @@ const VIEW_REAL := {
 ## kept the MetaHuman's beard strands and skin 25-60% sharper than TAA (requests/render/mh-aa-compare-2126.txt).
 const AA_TAA := {"scaling_3d_mode": Viewport.SCALING_3D_MODE_BILINEAR, "use_taa": true}
 static var aa := "fsr2"
+## The lamps' and windows' shadow filter under the real look (RenderingServer.ShadowQuality; 0 hard, the old
+## look's; `--soft-shadows=N` for a run): low, a few taps, the temporal filter smoothing them (#2176).
+static var soft_shadows: int = RenderingServer.SHADOW_QUALITY_SOFT_LOW
 
 
 func _view(on: bool) -> void:

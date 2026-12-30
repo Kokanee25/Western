@@ -1,0 +1,4 @@
+# #2163: the hotel before its lighting pass, with the windows' new rule (a day window's cone kept off its own wall): every key shot of its plan at its hours, in the valley, with the audit's measures and the frame's cost.
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/hotel.json --cost --shadows --out=$OUT/hotel --size=1280x720 --warm=30
+@post 2163
+@post 2163

@@ -1,0 +1,4 @@
+# #2163: the barber's after its pass (the valley): the window fill at 18 (Sean's 1B, the audit's view about median 15), the wall lamps' light off the wall, his room's lamp, the chairs from the waiting bench; every room of the plan at its hours.
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/barber.json --cost --shadows --out=$OUT/barber --size=1280x720 --warm=30
+@post 2163
+@post 2163

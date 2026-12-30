@@ -2,9 +2,11 @@ name: Visual checks
 
 # Every night (and by hand): the art session's checks on what the game draws (docs/briefs/
 # automated-checks.md; CLAUDE.md "Golden images"). Every fixed view in tools/screenshots.gd (the
-# valley, #1753/#1615: a building's views share one load of its region, ~25 min a load and
-# ~5 min a view, up to ~13 GB) is
-# rendered twice under xvfb and lavapipe, a runner a building and copy (eight at once, ~1-2.5 h each); then
+# valley, #1753/#1615: a building's views share one load of its region, up to ~13 GB) is
+# rendered twice under xvfb and lavapipe, a runner a building and copy (ten at once). Since #2163 the world is
+# drawn only for a view's last 48 frames, each view at its own frame of a fixed step (docs/briefs/
+# golden-gate.md): in a session's container a load is ~4 min and a view ~4-7 min, a building 9 to 41 min
+# (it was ~25 min a load and ~1-2.5 h a building here; this runner's times are in the first run after); then
 # tools/golden_check.py compares the first render with the approved goldens, and
 # tools/visual_checks.py looks for blank or black frames, Godot's missing-texture magenta, views
 # that differ between the two renders (flicker), and, from tools/scene_probe.gd's scene data, feet
@@ -61,10 +63,13 @@ jobs:
       fail-fast: false
       matrix:
         copy: [a, b]
-        # A runner a building (#1753): a building's views take ~1-2.5 h under lavapipe.
+        # A runner a building (#1753): its views share one load (9 to 41 min in a session's container, #2163).
         lot: [saloon, general_store, undertaker, church, hotel]
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    # 350, was 300 (#2163): the hotel's copy a took 4 h 53 on the 24th and was cut off at 5 h on the 25th,
+    # which skips the check for every building; a night view inside it is about an hour of shadowed lamps.
+    # (Kept through #2163's change of pace till a night's run has shown this runner's new times.)
+    timeout-minutes: 350
     name: render (${{ matrix.copy }}, ${{ matrix.lot }})
     steps:
       - uses: actions/checkout@v4
@@ -170,12 +175,16 @@ jobs:
         run: |
           mkdir -p build/visual
           set +e
-          python3 tools/golden_check.py --from=build/render_a --diffs=build/visual/diffs > build/visual/golden.txt 2>&1
+          # --whole (#2163): a view that was never rendered fails, and so does one staged late or off the fixed step.
+          python3 tools/golden_check.py --from=build/render_a --whole --diffs=build/visual/diffs > build/visual/golden.txt 2>&1
           golden=$?
           python3 tools/visual_checks.py --from=build/render_a --twin=build/render_b --probe=build/probe > build/visual/checks.txt 2>&1
           checks=$?
           set -e
           cat build/visual/golden.txt build/visual/checks.txt
+          # Each view's numbers as an annotation on the run (#2163): a session can read those through the
+          # API, where the logs and the artifacts are on a host it cannot reach.
+          echo "::notice title=Golden images::$(head -60 build/visual/golden.txt | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
           {
             echo "### Golden images (exit $golden)"
             echo '```'

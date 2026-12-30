@@ -89,6 +89,27 @@ func _make(dug: bool) -> ShaderMaterial:
 	return m
 
 
+## Main Street's boardwalks (ValleyTown's `walks`), for the ground at their feet (#2301): the grit along them and
+## the path worn to each door's flight, here and in the scatter's `walks` rule.
+const WALKS_MAX := 32
+var walks: Array[Vector4] = []
+var door_w: Array[float] = []
+
+
+func set_walks(list: Array) -> void:
+	walks.clear()
+	door_w.clear()
+	for w: Dictionary in list.slice(0, WALKS_MAX):
+		walks.append(Vector4(float(w.x0), float(w.x1), -1.0 if w.side == "north" else 1.0, float(w.door)))
+		door_w.append(float(w.door_w))
+	if material:
+		for m: ShaderMaterial in [material, tile_material]:
+			var rows := PackedVector4Array(walks)
+			rows.resize(WALKS_MAX)
+			m.set_shader_parameter(&"walks", rows)
+			m.set_shader_parameter(&"walk_count", walks.size())
+
+
 ## Toward the sun (world), for the trenches' shadows (#962; ValleyScatter keeps it the DayCycle's).
 func set_sun(dir: Vector3) -> void:
 	if material:

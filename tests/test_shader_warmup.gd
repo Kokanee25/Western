@@ -77,7 +77,7 @@ func test_the_guard_draws_what_nothing_else_did() -> void:
 		check(drawn.has(path), "%s is drawn by the warm-up" % path)
 	for path in ["res://src/fire/fire_cards.gdshader", "res://src/fire/embers.gdshader",
 			"res://src/fire/shimmer.gdshader", "res://src/render/sun_shaft.gdshader",
-			"res://src/render/dust_mote.gdshader", "res://src/fire/char_overlay.gdshader",
+			"res://src/render/dust_mote.gdshader", "res://src/render/hole_mote.gdshader", "res://src/fire/char_overlay.gdshader",
 			"res://src/structures/member_holes.gdshader"]:
 		check(not path in ShaderWarmup.guarded, "%s is drawn as play draws it, not on the guard's box" % path)
 	check(ShaderWarmup.guarded.size() < ShaderWarmup.shader_paths().size() - 8, "the guard draws only what's left")

@@ -19,7 +19,7 @@ extends RefCounted
 ## - **put_out** (the barkeep, a man told out of the house for fighting, #2206): round the bar and up to him
 ##   wherever he's gone in the room (`out_m`), a word there; still in the room `out_wait_s` on, both hands and a
 ##   shove towards the door (out of a chair first), and after him again; over once he's out of the room, or
-##   given up after `out_give_s`. The room's trouble doesn't stop it (it's the trouble's answer); real fear does.
+##   given up after `out_give_s` with him no nearer the door. The room's trouble doesn't stop it (it's the trouble's answer); real fear does.
 
 var manners: TownManners
 var kind := ""
@@ -140,7 +140,8 @@ func step(delta: float) -> bool:
 func _trouble() -> bool:
 	var room := manners.folk.room
 	if kind == "put_out":
-		return brain.fear > _n("out_fear", 0.7)
+		# (#2230: your gun on him as he comes: his hands go up, and he's his own brain's again.)
+		return brain.fear > _n("out_fear", 0.7) or actor is Player and brain.gives_up_to(actor)
 	# (The room's trouble: not his own shove's, `shoved`.)
 	if brain.fear > 0.3 or (room != null and room.since_trouble < 3.0 and not info.get("shoved", false)):
 		return true
@@ -604,12 +605,20 @@ func _door_dir() -> Vector3:
 				dir = p - from
 				break
 		_via = via
+		_left = 0.0
+		var at := from
+		for p: Vector3 in via:
+			_left += Vector2(p.x - at.x, p.z - at.z).length()
+			at = p
 	dir.y = 0.0
 	return dir.normalized() if dir.length() > 0.05 else -man.global_basis.z
 
 
 var _stood_for := Vector3.INF
 var _via: Array = []
+## Metres still to go to the door by the ways, and the least it's come to (`_put_out`).
+var _left := INF
+var _least := INF
 
 
 ## Where he stands to put the man out: a pace (`out_m`) from him, behind him as the door lies (the shove's
@@ -622,6 +631,9 @@ func _stand_by() -> Vector3:
 	var skip := FireFlight.exclude(man)
 	if actor is CollisionObject3D:
 		skip.append((actor as CollisionObject3D).get_rid())
+	var mine := man.get_node_or_null(^"Blocker") as CollisionObject3D
+	if mine != null:
+		skip.append(mine.get_rid())  # (his own standing body: beside you already, no spot by you ever looked clear, #2230)
 	var ball := SphereShape3D.new()
 	ball.radius = 0.25
 	var q := PhysicsShapeQueryParameters3D.new()
@@ -642,7 +654,14 @@ func _put_out(delta: float) -> bool:
 	if not is_instance_valid(actor) or room == null or not room.inside(actor.global_position):
 		why = "out"
 		return false  # he's gone: that's all that was asked
+	if actor is Player and TownManners.floored(actor as Player):
+		why = "floored"
+		return false  # (put on the floor by a man's fists, #2231: nobody shoves a man who's out)
 	_all += delta
+	# (Getting nowhere's what he gives up at: he'd let you be a step short of the door, a man coming in having held you up, #2286.)
+	if _left < _least - 1.0:
+		_least = _left
+		_all = 0.0
 	if _all > _n("out_give_s", 45.0):
 		why = "gave up"
 		return false
@@ -657,10 +676,14 @@ func _put_out(delta: float) -> bool:
 			if w < 0:
 				why = "gave up"
 				return false
-			if w == 1 or to.length() < _n("out_m", 0.75) + 0.25:
+			# (Near enough, but not stood between you and the door: his shove would be into himself, #2230.)
+			var near := to.length() < _n("out_m", 0.75) + 0.25 and (_door_dir().dot(-to.normalized()) <= 0.3 or _walked > 3.0)
+			if w == 1 or near:
 				phase = &"close"
 				t = 0.0
 				_say("manners.barred.go")
+				if actor is Player and (actor as Player).give_way != null:
+					(actor as Player).give_way.make_way(_door_dir(), man)  # (the room makes way: stepped aside by the shove)
 			return true
 		&"close":
 			_look_at(actor.global_position + Vector3.UP * 1.5)
@@ -697,7 +720,8 @@ func _put_out(delta: float) -> bool:
 						pl.seat.stand()
 					pl.pushed(dir * _n("out_mps", 3.5))
 				elif actor is HumanBody:
-					(actor as HumanBody).take_push(chest, dir, 80.0 * _n("out_mps", 3.5), 0.0, man)
+					var hb := actor as HumanBody  # (a man the house sees out itself: TownTrouble's `stay`; a shove's weight, PlayerShove's)
+					hb.take_push(chest, dir, float(PlayerShove.knock(24.0, 3.0, hb._body_mass(), false).momentum), 0.0, man)
 				Events.deed.emit(man, &"shove", actor, man.global_position)
 				_say("manners.barred.shove")
 			if t >= 1.2:

@@ -47,6 +47,10 @@ static var passing := false
 ## While `passing`: how long the line in the air is worth showing late (s: the opts' `keep_s`, else its tier's), for the
 ## subtitles' waiting list (PlayerWounds, #2089).
 static var passing_keep_s := 4.0
+## While `passing`: its tier, its key, who it's said to (the subtitles': how far it's heard, whose screen it's for, #2230).
+static var passing_tier := Tier.SCENE
+static var passing_key := ""
+static var passing_to: Object = null
 
 static var _data := {}
 static var _needs_cache := {}
@@ -91,6 +95,8 @@ static func settle() -> void:
 
 
 ## A fact Speech can't see for itself (`happening`, `quiet`): who knows it answers. One a name; the last wins.
+## A method, never a lambda: `_sources` is static, so the engine frees it at quit after the scripts, and a
+## lambda whose script has gone writes into freed memory as it goes (the cabin's aborted at quit, #924).
 static func source(name: StringName, f: Callable) -> void:
 	_sources[name] = f
 
@@ -165,6 +171,14 @@ static func speaking(man: Node) -> bool:
 	return v != null and now() < float(v[0])
 
 
+## Seconds of his line still to say (0: he's quiet).
+static func left_s(man: Node) -> float:
+	if man == null or not is_instance_valid(man):
+		return 0.0
+	var v: Variant = _voice.get(man.get_instance_id())
+	return maxf(float(v[0]) - now(), 0.0) if v != null else 0.0
+
+
 ## How long a line takes to say (the director's count: words, not the mouth's plan).
 static func seconds_of(text: String) -> float:
 	var d: Dictionary = data().get("pace", {})
@@ -212,6 +226,8 @@ static func tier_of(key: String, dflt: int) -> int:
 static func say(speaker: Node, text: String, opts: Dictionary = {}) -> bool:
 	if text == "" or speaker == null or not is_instance_valid(speaker):
 		return false
+	if StoryState.has_fact("badge.taken"):
+		text = unsworn(text)
 	var tier := int(opts.get("tier", Tier.AMBIENT))
 	var key := String(opts.get("key", ""))
 	var id := speaker.get_instance_id()
@@ -240,16 +256,46 @@ static func say(speaker: Node, text: String, opts: Dictionary = {}) -> bool:
 		if pinned != null:
 			pinned.set(&"pin_next_talk", true)
 	passing = true
+	passing_tier = tier as Tier
+	passing_key = key
+	var to: Variant = opts.get("to")
+	passing_to = to if is_instance_valid(to) and to is Object else null
 	passing_keep_s = float(opts.get("keep_s", (data().get("keep_s", {}) as Dictionary).get(TIER_NAMES[tier], 4.0)))
 	if opts.has("heard"):
 		Events.overheard.emit(speaker, text, opts.heard)
 	else:
 		Events.spoke.emit(speaker, text)
 	passing = false
+	passing_tier = Tier.SCENE
+	passing_key = ""
+	passing_to = null
 	passing_keep_s = 4.0
 	if pinned != null and is_instance_valid(pinned):
 		pinned.set(&"pin_next_talk", false)
 	return true
+
+
+static var _the_deputy: RegEx
+static var _deputy: RegEx
+
+
+## `text` as it's said of or to a man who's had the badge taken off him (#2231, TownBadge; the fact `badge.taken`): talked
+## of, he's "the new man" again (TownNews.name_of's word for him); spoken to, "mister". One place for every line, whoever
+## wrote it: a line that's only true with the badge on still needs `nolaw.deputy` itself.
+static func unsworn(text: String) -> String:
+	if not text.containsn("deputy"):
+		return text
+	if _deputy == null:
+		_the_deputy = RegEx.create_from_string("\\b([Tt])(he|his|hat) [Dd]eputy\\b")
+		# Spoken to: "Deputy" at the start, a sentence's start or after a comma; not "a deputy", "no deputy".
+		_deputy = RegEx.create_from_string("(^\\W*|[.!?]\\W+|, )[Dd]eputy\\b")
+	text = _the_deputy.sub(text, "$1$2 new man", true)
+	var out := ""
+	var from := 0
+	for m: RegExMatch in _deputy.search_all(text):
+		out += text.substr(from, m.get_start() - from) + m.get_string(1) + ("mister" if m.get_string(1) == ", " else "Mister")
+		from = m.get_end()
+	return out + text.substr(from)
 
 
 ## A wording's own needs, by its key and text ("outlaw.call_press\tHe's empty! Get him!"), read when first asked
@@ -323,6 +369,11 @@ static func true_wordings(speaker: Node, key: String, lines: Array, opts: Dictio
 	return out
 
 
+## Does need `k` hold of `speaker` now (for a caller choosing between two lines)?
+static func holds(k: StringName, want: Variant, speaker: Node) -> bool:
+	return _holds(String(k), want, speaker, {})
+
+
 ## Would it be said now ("" yes; else why not)? The same check `say` makes, nothing changed.
 static func why_not(speaker: Node, opts: Dictionary = {}) -> String:
 	if speaker == null or not is_instance_valid(speaker):
@@ -358,6 +409,9 @@ static func _why_not(speaker: Node, tier: int, key: String, opts: Dictionary) ->
 	# A scene's man says the scene's lines.
 	if tier <= Tier.HAPPENING and in_scene(speaker) and not _starts(key, "cast_keeps"):
 		return "cast"
+	# A man in a cell (TownTomorrow) has the cell's lines and his cries, not the bar's (#2256: "My spot's still mine.").
+	if tier <= Tier.PLAYER and speaker.has_meta(&"in_cell") and not _starts(key, "in_cell"):
+		return "in_cell"
 	# One thing at a time.
 	var v: Variant = _voice.get(speaker.get_instance_id())
 	if v != null and now() < float(v[0]):

@@ -1,0 +1,4 @@
+# #2163: saloon B's lighting plan, its key shots as they stand before the pass (the valley, the game's own lamps and windows by the clock): 29 shots at their hours, each with the audit's measures.
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/saloon_b.json --out=$OUT/saloon_b --size=1280x720 --warm=30
+@post 2163
+@post 2163

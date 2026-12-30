@@ -1,0 +1,54 @@
+{
+ "lamps06": {
+  "lamp_energy_x": {
+   "KitLamp00": 0.6,
+   "KitLamp01": 0.6,
+   "KitLamp02": 0.6,
+   "KitLamp03": 0.6,
+   "KitLamp04": 0.6,
+   "KitLamp05": 0.6,
+   "KitLamp06": 0.6,
+   "KitLamp07": 0.6,
+   "KitLamp08": 0.6
+  }
+ },
+ "lamps06_fill22": {
+  "lamp_energy_x": {
+   "KitLamp00": 0.6,
+   "KitLamp01": 0.6,
+   "KitLamp02": 0.6,
+   "KitLamp03": 0.6,
+   "KitLamp04": 0.6,
+   "KitLamp05": 0.6,
+   "KitLamp06": 0.6,
+   "KitLamp07": 0.6,
+   "KitLamp08": 0.6
+  },
+  "fill_gain": 2.2
+ },
+ "lamps08_reach45_fill22": {
+  "lamp_energy_x": {
+   "KitLamp00": 0.8,
+   "KitLamp01": 0.8,
+   "KitLamp02": 0.8,
+   "KitLamp03": 0.8,
+   "KitLamp04": 0.8,
+   "KitLamp05": 0.8,
+   "KitLamp06": 0.8,
+   "KitLamp07": 0.8,
+   "KitLamp08": 0.8
+  },
+  "lamp_reach": {
+   "KitLamp00": 4.5,
+   "KitLamp01": 4.5,
+   "KitLamp02": 4.5,
+   "KitLamp03": 4.5,
+   "KitLamp04": 4.5,
+   "KitLamp05": 4.5,
+   "KitLamp06": 4.5,
+   "KitLamp07": 4.5,
+   "KitLamp08": 4.5
+  },
+  "fill_gain": 2.2
+ }
+}

@@ -28,7 +28,7 @@ signal finished(open: bool)
 @export var pleat := 0.2
 ## Seconds to draw it fully open or shut (a stagehand hand over hand).
 @export var travel := 3.0
-@export var color := Color(0.36, 0.035, 0.05)
+@export var color := Color(0.42, 0.115, 0.105)
 @export var fringe_color := Color(0.62, 0.45, 0.16)
 @export var fringe := 0.07
 @export var seed := 902
@@ -115,6 +115,10 @@ static func _mat() -> StandardMaterial3D:
 	if _material == null:
 		var m := StandardMaterial3D.new()
 		m.vertex_color_use_as_albedo = true
+		# The colours are given as seen (#2163): taken as linear, the crimson drew three times as bright and nearly pure
+		# red, "evenly bright in the dimmest bay, as if lit from inside" (the blind critic, saloon B at noon), and a flat
+		# cream-orange under the footlights.
+		m.vertex_color_is_srgb = true
 		m.albedo_color = Color.WHITE
 		m.roughness = 0.92
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED

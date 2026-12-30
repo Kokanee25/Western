@@ -6,12 +6,11 @@ session; no history (`docs/status/`). Under 10 KB.
 ## The slice's missions (LAYOUT "src/missions", "src/moments")
 - **The Missions table** (#1329; `config/missions.json`, `Missions`): each act's facts in and out, asked at a plain
   start, each dawn and after a load (`--missions`; tests `Missions.forced`); a `chain` act's `near` place starts it again
-  as you come back (#1621: the hideout). Played whole (#1390): `test_slice_whole*.gd`.
+  as you come back (#1621: the hideout). Whole: `test_slice_whole*.gd`.
 - **No Law** steps 1-5 done (`ValleyFolk`, `PlayerSeat`, `CardGame`, `NoLawMurder`, `SheriffDies`, `Funeral`).
   Cody isn't the red shirt (Kett); the stranger shot the sheriff (#905). **The carry (#1057):** Cody's ball through
   Earl's collarbone; `PlayerCarry`, `PlayerKnock`, `NoLawCarry`. Day 2's way in (#1525): E at a door is the man's only
   under the crosshair. Open: Earl on the floor; carry.street, morning.coat unwired.
-  **The night answers you (#1284):** G warns Earl, E gets you up, a thrown glass.
 - **The calendar** (#1832; `Calendar`, LAYOUT "src/world"): day 1 Sat 24 June 1882, the real sun and moon; payday
   Saturdays, payday_night day 20, the Fourth day 11. Open: #1941's appointments.
 - **The dead** (#1744 `CoffinStock`, `CoffinCarry`; #1984/#1747 `BodyStages`, `Burial`; `config/body_stages.json`,
@@ -20,15 +19,14 @@ session; no history (`docs/status/`). Under 10 KB.
   a burial waits for its hour (tests set the clock). **From a save** (#2016, `test_funeral_from_save.gd`): men indoors walk out by
   `ways_out` (funeral.json); with you there it waits for the widow (`widow_wait_s`); her lines and the Baron's walk
   only with her there.
-- **The first night** (#810; `RoomMurmur`, `LoudmouthBit`): the room's talk at its men; 20:30 the Loudmouth's bit at
-  the piano corner; the murder waits till you sit with a hand dealt (fallback 22:00); the bar serves (#1841). Open: the
-  dancer (stretch).
-- **The scripts' lines (#1060):** callbacks gated on facts. Left: `docs/scripts/CHANGES.md` (parts 8-9 wait on #1385).
+- **The first night** (#810; `RoomMurmur`, `LoudmouthBit`): the murder waits till you sit with a hand dealt (fallback
+  22:00). Open: the dancer (stretch).
+- **The scripts' lines (#1060).** Left: `docs/scripts/CHANGES.md` (parts 8-9 wait on #1385).
 - **The direction pass** (#1874, `docs/scripts/direction.md`, Script OK #1915): every beat's line in its owner, said
   again on a stall (`Stalls`, `Act.again`); the town's word (`TownDirection`: the foreman's man at dusk, the doctor at
   sundown, the barkeep closing). Traps: an again-line is `lines.<beat>_again`; R11 (no townsman says Harlan's name).
 - **No Justice: steps 1-4 done** (#843; LAYOUT "src/missions"; bridge `moment <m> set_up=1`): camp, hideout, cabin;
-  Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`. The arrest (#1876), wounds (`WoundAid`), walk and carry.
+  Joe is `CompanionBrain`; whole: `test_no_justice_whole.gd`.
   The screen against what's so (#2010-#2113: `test_no_justice_{screen_truth,screen_says,down_truth,out_cold,joe_door,nj_fixes}.gd`).
   Way lines are live (`Act.prompt_live`, `PlayerWounds.retext`); Joe walked out (`joe_out_step`), the ride waits `joe_wait_s`.
   The jail lock on E (`jail.lock_needs_e`; tests set it false).
@@ -51,11 +49,12 @@ session; no history (`docs/status/`). Under 10 KB.
   (`Speech.settle()`).
 - **Small happenings** (#993, #2038; `TownHappenings`, `TownTrouble`, `QuickWord`; LAYOUT "src/people"): a dispute, a
   theft, pestering at the bar, a fist fight (at most two an evening); T the quick word, the man's answer from his mind.
-  Trap: they stand aside for a scene with a cast (not the card table's chairs alone, #2078), No Law's first
-  night and a sleep; G sat at cards is the table's. Lines PROPOSED. Open: no pad button; `goods` untried in the valley; #2038's part 2 after slice.
-- **The manners list** (#1274; `TownManners`): open: mud dormant in saloon B; row 10; a wreck counts only if the barkeep
-  sees it. Answers fit the deed (#1677, `test_answers_fit.gd`).
+  Trap: they stand aside for a scene with a cast, No Law's first night and a sleep.
+  Open: no pad button; `goods` untried in the valley; #2038's part 2 after slice.
 - **Cards** (#1294, #1483): no tells, no draws.
+- **The manners list** (#1274, #2230; `TownManners`): what the house owes you waits for the barkeep (`_owe`); a gun out, a
+  man held up (`rob`). Open: mud dormant in saloon B; row 10; a wreck counts only if he sees it. Trap: a man's `Blocker` isn't
+  in `FireFlight.exclude`. Answers fit the deed (#1677).
 - **The opening** (#1845, #1869; `SheriffOnRoad`): re-bake both valley bakes after any valley.json edit. Open: the
   doctor's on his round till noon.
 - **Day 1's supply run** (#1850, #1944, #1970; `DayOne`, `config/day_one.json`, lines `docs/scripts/day_one.md`): the
@@ -71,8 +70,8 @@ session; no history (`docs/status/`). Under 10 KB.
   Ctrl+T's fast clock stops at a story's start (#1985).
 - **Guns carried on the move** (#1885; `GunCarry`, `config/gun_carry.json`). **Locomotion** (#1911-#1961;
   `docs/briefs/locomotion.md`): round 4's blind A-D presets (Ctrl+6). Open: Sean picks (`round4_key.json`), film 1, a jog key.
-- **Never stuck behind a man** (#1939; `PlayerGiveWay`, `config/give_way.json`; LAYOUT "src/player"). Open: a walking
-  man isn't stopped for you; numbers PROPOSED.
+- **Never stuck behind a man** (#1939; `PlayerGiveWay`; #2212: wedged debris stepped over). Open: a walking man isn't
+  stopped for you; numbers PROPOSED.
 - **Doors** (#1883, #1995; `Doors`, `DoorLeaf`, `config/doors.json`): leaves swing, lock by hours, save; a leaf under
   45° is ajar (`Doors.ajar`). Open: keys can't be taken; saloon B's corner pair isn't a leaf.
 - **Try** (#2091, a README a folder): `fps` (`--fps-rig`), `doorkick`, `walks`, `gore`, `brawl` (#2141). Open: Sean's
@@ -80,14 +79,14 @@ session; no history (`docs/status/`). Under 10 KB.
   from a strike (#1129).
 - **Kicking doors in** (#1882-#1954; `DoorKick`, `WoodFracture`, `DressTear`). Open: recordings. Trap: `wait` counts frames.
 - **A shot board's look** (#2020, `CarvedSkin`). Open: a turned member's hole walls are its box's.
-- **Memory** (#2121; LAYOUT "src/structures"): hotel 17.0 KB a member (aim 15), the valley under 4,096 MB. Trap: read
-  `memory_warmed`, not only `memory` (`perf_bench --world=valley --scene=load`): little headroom.
+- **Memory** (#2121-#2209; `docs/reviews/2026-12-town-memory.md`): far buildings rest as rows (`TownMemory`), boards
+  by `MeshRecipe`, kit meshes shared, the analysis packed, a light reads rows; town 4,065 MB. Trap: `resolve`.
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
   Open: the blind run (#1873); no sheriff's-clue entry.
 - **A load (#2001, #2016):** nothing starts while `SaveGame.load_waits()`; a scene takes the living actor
   (`FolkRoster._take_live`); a scene's E isn't the bed's (`PlayerSleep.scene_has_e`). Saves: `tests/saves/`.
-- **Saving by sleeping** (#1154; LAYOUT "src/save"): `SaveGame`, `PlayerSleep`, `ContinueCard`. Open: Harlan's bed (#1126).
+- **Saving by sleeping** (#1154; LAYOUT "src/save"). Open: Harlan's bed (#1126).
   Trap: the valley's `apply` under 1.5 s (`test_save_game`; #2081: 0.84 s, mostly a blast's tiles and carved skins).
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
@@ -96,8 +95,11 @@ session; no history (`docs/status/`). Under 10 KB.
 - **One cast between the acts** (#1526, `test_cast_holds.gd`): open: the dead aren't in the undertaker's; a save between
   days 1 and 2 loads the folk's own sheriff.
 - **The room walker** (#1849; `docs/walks/README.md`): remake `config/walk_rooms.json` on a room change.
-- **The long run** (#2206; play log `docs/playtests/long-run/`; bridge `lr_evening`, `lr_eval`, `lr_badge`: the
-  bridge has no badge without it): what's open is the log's newest entry.
+- **Free roam** (Sean's calls #2228; log `docs/playtests/long-run/`; bridge `lr_evening`, `lr_badge`, `lr_table`): #2230's
+  items 1-5, silences (#2233), dusk and the last hour (#2238; `TownLastHour`) done, lines PROPOSED. `docs/briefs/free-roam-depth.md`:
+  steps 1-4 done (`blind-deputy.md`); `strangers-in-town.md`: built (`TownStrangers`), blind playtest #2292; next step 5 (#2275).
+  RPG plan: `docs/briefs/rpg-layer.md`.
+  Traps: nobody comes out of a door, or rides in, in your view; stand a sat man up before `go_to`.
 - `test_valley` fails past 80% of `max_bodies` (#1327); a new world static is cleared in `GameReset.clear_world`.
 - **Footfall** (#1760): `tools/footfall.sh --days=100` re-bakes the floors after rooms, furniture or routines change.
 
@@ -105,10 +107,10 @@ session; no history (`docs/status/`). Under 10 KB.
 - **The mission critic** (#1853; `tools/pod_play.py`): ~$0.10 a run. Open: step 3's run again (#1863; its crash is fixed, #1825).
 - **The valley's people tests** (#925): odds by shifted starts (#1248).
 - **The nightly** (#863): soaks, the continuity soak (#2078: no fire in the valley;
-  tooth and nose wait on #2028), smoke legs, shuffled suite, saloon B's gates (#1667, #2145); red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
+  tooth and nose wait on #2028), smoke legs, shuffled suite, saloon B's gates (#1667); red opens `nightly red`. Traps: a `.gdignore` drops its folder from the pack; a tick's `route_to_point` goes stepped
   (`step_shared`); Windows smoke unpacks with `7z` (#1815); soak "held" is `StructureMember.held_nodes()` (#924);
-  a man who can't leave tries another way, then sits 90 s (`_leave_failed`, #924); a stuck line names what blocks him.
-- **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592) needs `PR_BOT_TOKEN`, not set (#2014).
+  a man who can't leave tries another way, then sits 90 s (`_leave_failed`, #924); no lambda in a static table (aborts at quit).
+- **CI security** (#1583, LAYOUT "CI"); the PR bot (#1592) needs `PR_BOT_TOKEN` (#2014).
 
 ## Traps
 - A fall that changes with test order: Jolt's history (#1357, #1755); a test puts you in it held (#2146).

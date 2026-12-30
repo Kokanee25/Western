@@ -203,7 +203,7 @@ static func member_of_shape(s: Structure, rb: RigidBody3D, shape_index: int) -> 
 	if node == null:
 		return null
 	var id: StringName = node.get_meta(&"member", &"")
-	return s.members.get(id) if id != &"" else null
+	return s.get_member(id) if id != &"" else null
 
 
 ## Its mesh rebuilt from its box with every dent pushed in: both faces in squares of `cell`, its
@@ -339,7 +339,7 @@ static func state(s: Structure) -> Dictionary:
 ## Put back what `state` saved (the structure built as authored: its torn plates break out again).
 static func restore(s: Structure, d: Dictionary) -> void:
 	for id: String in d:
-		var m: StructureMember = s.members.get(StringName(id))
+		var m: StructureMember = s.get_member(StringName(id))
 		if m == null:
 			continue
 		var rec: Dictionary = d[id]

@@ -1,0 +1,5 @@
+# #2163/#2176: RoomLight by day after its fixes, in the valley: the undertaker's showroom (stills, the shuttered hero shot with the game's own hole shafts, frame times beside the dials as on main) and saloon B at night (stills, the pan past the chandelier where the fog flashed, frame times).
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --lot=undertaker --out=$OUT/undertaker --methods=A --steps=stills,bench,hero --variants=tools/lighting_bakeoff/variants/asmain.json --warm=30
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --lot=saloon --out=$OUT/saloon --frames=/tmp/bakeoff_saloon --methods=A --steps=stills,pan,bench --variants=tools/lighting_bakeoff/variants/asmain.json --warm=30
+@encode /tmp/bakeoff_saloon/built_A $OUT/saloon/pan_A.mp4 30
+@post 2163

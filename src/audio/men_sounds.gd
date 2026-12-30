@@ -62,7 +62,7 @@ static func surface(world: Node, at: Vector3, exclude: Array[RID] = []) -> Strin
 	var q := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.2, at + Vector3.DOWN * 0.4, Layers.STAND)
 	q.exclude = exclude
 	var under := World.space(world).intersect_ray(q)
-	return "boards" if not under.is_empty() and (under.collider is StructureMember or under.collider is KitProp) else "dirt"
+	return "boards" if not under.is_empty() and (under.collider is StructureMember or under.collider is StructureCell or under.collider is KitProp) else "dirt"
 
 
 ## Glass underfoot: a shard within SoundTuning.glass_foot_m of `foot` crunches (the player's steps

@@ -1,0 +1,77 @@
+{
+  "_doc": "Strangers in town (TownStrangers, #2279; docs/briefs/strangers-in-town.md, step 1): two or three rough men ride in one weekday evening, drink, and lean on people a step at a time: a shove, a beating, the till, their guns out (StrangersGuns, #2286). Every number is PROPOSED.",
+  "day": {
+    "_doc": "Drawn from the run's seed: at most one evening a town week, by `odds`, on one of `days` (0 Sunday .. 6 Saturday: never a Saturday, payday has its own trouble), from town day `first`; they come between `from` and `until` (h, the town's night: 24.5 is half past midnight), the moment nobody's looking at the rail.",
+    "odds": 0.85, "days": [0, 1, 2, 3, 4, 5], "first": 3, "from": 18.9, "to": 19.9, "until": 21.5, "three": 0.6
+  },
+  "men": {
+    "_doc": "A light card each (CANON P25): a name, where he's from, a line of who he is. Bodies already in the game in other clothes. `role`: the leader answers for all of them, the hothead starts it, the green one breaks first. `seen_as`: what the screen calls him, since nobody has his name. `pocket_c`: the cents he rides in with. `takes`: a leader's own way of getting more (`till`, `holdup`). PROPOSED people.",
+    "stranger_harve": {"name": "Harve Mundy", "seen_as": "The quiet stranger", "from": "Fort Scott, Kansas", "born": "1846", "who": "Drove cattle till the wages stopped, and found men paid him anyway if he stood close enough.", "role": "leader", "pocket_c": 640, "takes": "till",
+      "dials": {"temper": 0.4, "nerve": 0.8}, "model": "bold_cowboy_s3_talking", "seed": 611, "shirt": [0.42, 0.4, 0.36], "coat": [0.16, 0.15, 0.13], "hat": [0.1, 0.09, 0.08]},
+    "stranger_virgil": {"name": "Virgil Sayre", "seen_as": "The big stranger", "from": "Joplin, Missouri", "born": "1841", "who": "Was a deputy once, two counties back. He knows what one can do and what one mostly won't.", "role": "leader", "pocket_c": 1175, "takes": "holdup",
+      "dials": {"temper": 0.3, "nerve": 0.9}, "model": "heavy_factory", "seed": 612, "shirt": [0.36, 0.38, 0.42], "coat": [0.22, 0.17, 0.12], "hat": [0.2, 0.17, 0.13]},
+    "stranger_lon": {"name": "Lon Teague", "seen_as": "The loud stranger", "from": "the Nueces country, Texas", "born": "1857", "who": "Can't sit through a quiet evening. Three towns have asked him not to come back.", "role": "hothead", "pocket_c": 85,
+      "dials": {"temper": 0.85, "nerve": 0.6}, "model": "hothead_lyle_s2_talking", "seed": 613, "shirt": [0.5, 0.24, 0.18], "coat": [0, 0, 0, 0], "hat": [0.3, 0.24, 0.17]},
+    "stranger_cullen": {"name": "Cullen Rask", "seen_as": "The rough stranger", "from": "Pueblo, Colorado", "born": "1855", "who": "Broke horses, then a foreman's jaw. Drinks fast and hears insults in most things.", "role": "hothead", "pocket_c": 210,
+      "dials": {"temper": 0.8, "nerve": 0.65}, "model": "young_factory", "seed": 614, "shirt": [0.3, 0.34, 0.3], "coat": [0.28, 0.2, 0.13], "hat": [0.38, 0.32, 0.24]},
+    "stranger_newt": {"name": "Newt Amory", "seen_as": "The young stranger", "from": "a farm near Salina, Kansas", "born": "1863", "who": "Left home in April with a cousin's horse. Laughs when the others do.", "role": "green", "pocket_c": 130,
+      "dials": {"temper": 0.35, "nerve": 0.25}, "model": "young_drifter_s3_talking", "seed": 615, "shirt": [0.58, 0.55, 0.46], "coat": [0, 0, 0, 0], "hat": [0.42, 0.35, 0.25]}
+  },
+  "places": {
+    "_doc": "In saloon B's own space [x, up, z]: where they stand at the bar (the gap between its drinkers' places), the way each faces. The rail: beside its horses, [m along the saloon's lot, m out from its front].",
+    "hall": "saloon", "bar": [[3.39, 0.95, 4.88], [3.39, 0.95, 5.54], [4.25, 0.95, 5.2]], "bar_faces": [2.0, 5.2],
+    "lot": "saloon", "horses": [[0.9, -5.0], [2.6, -5.0], [-0.8, -5.0]], "stand_off_m": 1.1, "by_horse_m": 2.4
+  },
+  "visit": {
+    "_doc": "Seconds (a town hour is 112): the first drink `drink_s`, each leaning `lean_s` with a line about every `say_s`, `gap_s` between two (`short_gap_s` when the deputy's word only stirred them), the man leaned on asks the deputy from `ask_s` if he's within `ask_m`. `walk_s`: how long a man's given to get where he's going. `most_stops`: stopped this often, they go, whatever their leader thinks.",
+    "drink_s": 30, "lean_s": 42, "say_s": 6.0, "gap_s": 12, "short_gap_s": 5, "ask_s": 12, "ask_m": 12.0, "walk_s": 16, "most_stops": 3, "bottle_c": 150, "close_m": 0.85, "off_m": 2.6
+  },
+  "leans": {
+    "_doc": "In order, each worse than the last; a place with two in it is one or the other, by the leader's `takes`. `share`: of `lean_s`, how long it takes (a beating: the talk before the first blow). `by`: whose doing (the first of these still there). `to`: who's leaned on (`drinker` the nearest man drinking, `meek` the one with least nerve, `purse` with most on him, `room` anybody awake in it).",
+    "order": ["unpaid", "place", "pester", "shove", "beat", ["till", "holdup"], "guns"],
+    "unpaid": {"by": ["leader", "hothead", "green"], "to": "barkeep"},
+    "place": {"by": ["hothead", "leader", "green"], "to": "drinker"},
+    "pester": {"by": ["hothead", "leader"], "to": "woman"},
+    "shove": {"by": ["hothead", "leader"], "to": "meek"},
+    "beat": {"by": ["hothead", "leader"], "to": "drinker", "share": 0.6},
+    "till": {"by": ["leader", "hothead"], "to": "barkeep", "share": 0.7},
+    "holdup": {"by": ["leader", "hothead"], "to": "purse", "share": 0.7},
+    "guns": {"by": ["leader", "hothead"], "to": "room", "share": 0.7}
+  },
+  "rough": {
+    "_doc": "Past the shove (StrangersGuns, #2286). The beating: a blow each `swing_s` within `reach_m`. The guns out: a ball over the room's heads after `shot_s`, aimed `over_m` up in 4 m, and only where it goes `clear_m` or more to the side of everybody or over his hat; then the man of the room whose nerve and temper together (`goes_noise` either way) come to `goes_at` goes for the nearest within `goes_m`, at `goes_mps`, for `goes_s` at most; a mate put down like that, one of theirs with nerve over `backs_mate` draws on him. A shot within `town_m` of the saloon is a gun fired in town (TownFines).",
+    "swing_s": 1.4, "reach_m": 1.6, "shot_s": 5.0, "over_m": 2.6, "clear_m": 0.4,
+    "goes_at": 1.25, "goes_noise": 0.2, "goes_m": 6.0, "goes_mps": 2.6, "goes_s": 12.0, "backs_mate": 0.7, "town_m": 150.0
+  },
+  "answers": {
+    "_doc": "How the deputy's body stops one (TownTrouble._harlan_answers): stepping between them, a shake of the head at him, a gun drawn or hands on him.",
+    "between_m": 0.9, "between_out_m": 0.6, "shake_m": 6.0, "gun_m": 10.0, "nod_heat": 0.0
+  },
+  "mind": {
+    "_doc": "What they've seen of the deputy tonight, as fear (0..1) in the mind the quick word asks (TownTrouble.answer_of): each time he's stopped them, each of them he's taken, a gun he's drawn. An arrest asked again wears a man down by `again` askings.",
+    "stop": 0.12, "taken": 0.35, "gun": 0.25, "again": 2
+  },
+  "law": {
+    "_doc": "G within `out_m` of them sends them all out; within `arrest_m`, badge on and looking at one who's leaned on somebody, it takes him. Jailed, he's let go at `free_h` the next day. Given up and the deputy not within `holds_m` for `left_s`, he walks out to his horse.",
+    "out_m": 8.0, "arrest_m": 2.6, "free_h": 12.0, "holds_m": 15.0, "left_s": 30.0
+  },
+  "friends": {
+    "_doc": "One of them in the jail and the rest got away: they come back for him that night (StrangersNight, #2292), at an hour drawn from `hours` (h, the town's night), if you're within `live_m` of the jail to have it happen round you, else it's worked out (`takes_h` after). How far each man would go is his nerve, his luck that night (either way, `luck`), less `fear` of what he's seen of you (`mind`, above; and `eyes` for each townsman who's come out to look): he comes at `comes_at` (a green one needs `follows` less with another gone before him), they kick the door in past `door_at`, draw on you past `guns_at`, fire past `fires_at`. Seconds: they call to him `call_s`, a kick each `kick_s` (`kick_j` joules; a sound one is 686: the door takes five to eight of theirs, `kicks_most` and they've had enough), the ring found in `keys_s`; stood in their way they give you `stand_s` before the one who leads makes up his mind, their guns on you `guns_s`; told to wait, `wait_s`. `most_stops`: told no this often, they go. `heat` by where they've got to and `mind` over the quick word's own (valley_folk.json `happen.word.mind`): men who came ready for a gun mind one less.",
+    "hours": [22.2, 23.2], "late_h": 1.5, "takes_h": 1.0, "live_m": 140.0,
+    "luck": 0.12, "fear": 0.6, "eyes": 0.1, "comes_at": 0.3, "follows": 0.35, "door_at": 0.36, "guns_at": 0.45, "fires_at": 0.5,
+    "walk_s": 70.0, "call_s": 35.0, "kick_s": 5.0, "kick_j": 420.0, "kick_m": 45.0, "kicks_most": 14, "keys_s": 5.0, "door_opens_s": 1.8, "ask_s": 8.0, "near_m": 5.0, "left_m": 10.0,
+    "doorway_m": 1.7, "stand_s": 9.0, "guns_s": 20.0, "clear_m": 7.0, "wait_s": 75.0, "ask_m": 12.0, "most_stops": 4, "talk_m": 5.0,
+    "heat": {"come": 0.3, "call": 0.5, "door": 0.9, "in": 1.0, "out": 1.0},
+    "mind": {"threat": -0.25, "threat_nerve": 0.2},
+    "town": "Asleep within `hears_door_m` of the door going in, or `hears_shot_m` of a shot, a man wakes; of those, the `town_most` readiest (0.55 nerve and 0.45 duty, `town_noise` either way, `town_at` or more) come out and stand off to look, till `town_stays_s` after. Awake by you as the door's kicked, `told_from_m` or more from it, one tells you.",
+    "hears_door_m": 70.0, "hears_shot_m": 160.0, "town_at": 0.62, "town_noise": 0.15, "town_most": 2, "town_stays_s": 14.0, "told_from_m": 18.0,
+    "spots": {
+      "_doc": "The jail lot's own [m along it, m in from its front; under 0 out on the walk]: where they walk in `from` (the first you can't see), stand (`front`), kick, and where the town stops to look (`town`). `way` in, in the jail's own space [x, up, z]: through the front door, the cross wall's, the ring by the guard room's table (`keys`: which of them), the strapped door, the gate; `cells`: before each cell's door.",
+      "from": [[52.0, -6.0], [-46.0, -6.0], [40.0, -16.0], [-34.0, -16.0]],
+      "front": [[5.5, -2.4], [3.4, -2.8], [7.6, -2.8]], "kick": [5.5, -0.45], "town": [[-4.0, -9.0], [15.0, -9.0]],
+      "way": [[5.53, 0.61, 1.8], [7.65, 0.61, 6.7], [7.65, 0.61, 8.7], [7.4, 0.61, 10.2], [7.38, 0.61, 12.6], [7.34, 0.61, 15.1], [7.335, 0.61, 16.2]], "keys": 3,
+      "cells": [[7.335, 0.61, 16.2], [7.335, 0.61, 18.66], [7.335, 0.61, 21.1]]
+    }
+  },
+  "after": {"_doc": "`gone_s`: at their horses this long, unwatched, they're gone.", "gone_s": 3.0}
+}

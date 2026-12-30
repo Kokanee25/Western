@@ -23,6 +23,8 @@ const Marks := preload("res://src/structures/marks.gd")
 const StoneBuilder := preload("res://src/structures/stone.gd")
 const Bulkhead := preload("res://src/structures/bulkhead.gd")
 const SPEC := "res://config/buildings/saloon.json"
+## How far from the seam between the house's fill and its cellar's each is full (m; `_add_interior_ambient`).
+const FILL_EDGE := 0.005
 
 ## Its helpers (#1379): the code, by what it builds; the state stays here, where the game calls.
 var doorways := BuildingOpenings.new(self)
@@ -349,6 +351,7 @@ func _add_interior_ambient() -> void:
 	if probe == null or light.is_empty():
 		return
 	probe.size = Vector3(width, probe.size.y, depth)
+	var blend := 0.05
 	var cel: Dictionary = spec.get("cellar", {})
 	var cellar_probe: ReflectionProbe = null
 	if cel.get("dig", false) and light.has("cellar_fill"):
@@ -357,21 +360,47 @@ func _add_interior_ambient() -> void:
 		# floor to the middle of the floor's boards over it, one level day and night (its lamps and their
 		# bounces do the rest); the house's from there up. The two meet, never overlap: a point in both takes
 		# their mean, and the boards' faces would.
-		var mid := float(_lv.ground) - float(_fr.floor_board.thick) * 0.5
-		var hi := probe.position.y + probe.size.y * 0.5
-		probe.size.y = hi - mid
-		probe.position.y = (hi + mid) * 0.5
+		# (#2176, #2163, art's) A probe's fill fades in over its blend distance from each face, squared, and what
+		# it doesn't give the sky does. With both probes' faces in the middle of the 1 in boards and 5 cm of
+		# blend the floor's top took 6% of the house's fill (blue-grey floors by day, lit in a shuttered room);
+		# met 2 cm under the top with those 2 cm of blend, the fill was full only at the top's exact height: a
+		# board resting a few mm low took part of the sky (the store: grey planks, the blind critic's reason
+		# against four views). So: they meet in the middle of the boards, each full `FILL_EDGE` from its face,
+		# and each runs that far past the middle into the other (between them a point takes the two's mean and
+		# none of the sky: face to face, the boards' sides at that height took the sky alone). A board keeps
+		# the house's fill on its top and the cellar's on its underside though it sits 7 mm low or high.
+		# The house's other faces stand `FILL_EDGE` outside the wall lines (they stood 3 cm inside, the fill full
+		# at 5), so the fill is full from the lines in: a plank door hung to open outward lies shut with its
+		# planks' inside face 2 mm inside the line, and took none of the fill and all of the sky's light (the
+		# store's back door, pale blue in a dim storeroom: the critic's "glowing door"). The siding's face and
+		# that door's own, 2 cm outside the line, are still out of it.
+		var seam := float(_fr.floor_board.thick) * 0.5
+		var edge := minf(FILL_EDGE, seam * 0.5)
+		var mid := float(_lv.ground) - seam
+		var in_by := -edge
+		var hi := probe.position.y + probe.size.y * 0.5 - in_by
+		probe.size = Vector3(probe.size.x - in_by * 2.0, hi - (mid - edge), probe.size.z - in_by * 2.0)
+		probe.position.y = (hi + mid - edge) * 0.5
+		blend = edge
 		var r: Array = cel.rect
 		var lo := float(_lv.cellar)
 		var cf: Dictionary = light.cellar_fill
 		cellar_probe = ReflectionProbe.new()
 		cellar_probe.name = "CellarAmbient"
-		cellar_probe.size = Vector3(float(r[2]) - float(r[0]), mid - lo, float(r[3]) - float(r[1]))
-		cellar_probe.position = Vector3((float(r[0]) + float(r[2])) * 0.5, (mid + lo) * 0.5, (float(r[1]) + float(r[3])) * 0.5)
+		# Its box is the whole house's under the floor, not the cellar's alone (#2163): where the floor has no
+		# cellar under it (the store's back 1.25 m of shop and all its storeroom) the joists and the boards'
+		# sides were in neither box and took the sky's light, a row of pale dots down every gap of the floor.
+		# RoomLight's zone for it stays the cellar itself (`fill_box`: its lamps' light is spread on its walls).
+		var own := AABB(Vector3(float(r[0]), lo, float(r[1])), Vector3(float(r[2]) - float(r[0]), mid + edge - lo, float(r[3]) - float(r[1])))
+		var under := AABB(Vector3(probe.position.x - probe.size.x * 0.5, lo, probe.position.z - probe.size.z * 0.5), \
+				Vector3(probe.size.x, mid + edge - lo, probe.size.z)).merge(own)
+		cellar_probe.size = under.size
+		cellar_probe.position = under.get_center()
+		cellar_probe.set_meta(&"fill_box", own)
 		cellar_probe.interior = true
 		cellar_probe.box_projection = true
 		cellar_probe.intensity = probe.intensity
-		cellar_probe.blend_distance = 0.05
+		cellar_probe.blend_distance = edge
 		cellar_probe.ambient_mode = ReflectionProbe.AMBIENT_COLOR
 		var cc: Array = cf.get("colour", [1.0, 0.82, 0.62])
 		cellar_probe.ambient_color = Color(cc[0], cc[1], cc[2])
@@ -390,7 +419,7 @@ func _add_interior_ambient() -> void:
 		var hi := probe.position.y + probe.size.y * 0.5
 		probe.size.y = hi - lo
 		probe.position.y = (hi + lo) * 0.5
-	probe.blend_distance = 0.05
+	probe.blend_distance = blend
 	if haze:
 		haze.size = probe.size
 		haze.position = probe.position

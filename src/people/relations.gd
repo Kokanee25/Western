@@ -66,6 +66,9 @@ var temper := 0.5
 var friends: Array[StringName] = []
 ## Friends who aren't one of the town's men by id: the player, to his companion (CompanionBrain).
 var friend_nodes: Array[Node] = []
+## The highest rung he climbs to of himself (TownStrangers, #2279: men in to drink warn a man off, and don't draw on him
+## for a shove or a stare). Shot at, hit, or a friend kicked on the floor, it's a fight as for anyone.
+var most := Stance.FIGHT
 var entries := {}  ## Node -> {pressure, grudge, fear, stance, below (s), climb (s), last (s)}
 
 
@@ -192,6 +195,8 @@ func tick(delta: float) -> void:
 		var want := _rung_for(e.pressure)
 		if e.cowed and want < Stance.FIGHT:
 			want = Stance.WARY if want > Stance.WARY else want  # he's letting it go
+		if want > most and e.stance != Stance.FIGHT:
+			want = most
 		if want > e.stance and e.climb <= 0.0:
 			e.stance += 1
 			e.climb = CLIMB_EVERY

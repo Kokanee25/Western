@@ -385,6 +385,8 @@ func _step(delta: float) -> void:
 		var also: Array[StringName] = []
 		if vf.room and vf.room.lit():
 			also.append(StringName(String(vf.room.d.get("lights", "saloon"))))
+		if vf.badge:
+			also.append_array(vf.badge.job.lamps())  # (a lamp left burning, the round's to find: #2259)
 		vf.lights.show_book(vf.book, h, also)
 	# A save coming in (#2001): the story's back but the clock is still the fresh valley's noon and the
 	# town not yet the save's. No scene starts on it (the sheriff's ran at "12:00" with a cast the load
@@ -948,11 +950,14 @@ func _abs_hours() -> float:
 ## own way (`_morning_step`), and an act's men are the act's.
 func _dead_step(h: float) -> void:
 	var dd: Dictionary = vf.data.get("dead", {})
-	for p: Dictionary in vf.data.people:
+	for p: Dictionary in vf.data.people + (vf.happen.strangers.rough.to_bury() if vf.happen != null else []):
 		var id := StringName(p.id)
 		if id == &"earl" or p.has("act") or not p.has("day") or vf.gone_for_good.has(id) or vf.laid.has(id) or vf.state.get(id) != &"dead":
 			continue
 		var man := vf.roster.folk_man(id)
+		if man == null and TownStrangers.is_one(id):
+			to_undertaker(id)  # (a save made with him lying there, #2286: he was taken up in the night)
+			continue
 		if man == null or man.dragged_by != null:
 			continue
 		if not vf.dead_out.has(id):
@@ -1312,13 +1317,26 @@ func bark_ctx(id: StringName, man: HumanBody) -> Dictionary:
 		at.append("store")
 	var brain := man.get_node_or_null(^"Brain") as CivilianBrain if man else null
 	var o := vf.regard.opinions(id) if vf.regard else {}
-	return {"pid": String(id), "pools": pools_of(id), "band": String(vf.regard.band_of(o)) if vf.regard else "",
+	var beaten := days_beaten(id)
+	return {"pid": String(id), "laid_out": beaten[0], "laid_you_out": beaten[1], "pools": pools_of(id), "band": String(vf.regard.band_of(o)) if vf.regard else "",
 			"view": String(vf.regard.view(id)) if vf.regard else "", "opinion": o, "hour": hour(),
 			"day_kind": String(day_kind(town_day())), "spot": String(b.get("do", "")), "at": at,
 			"shaken": brain != null and brain.reaction != null and brain.reaction.shaken(),
 			# A man shot or killed near him a little while since (#1529): no idle talk (TownBarks `grim`).
 			"grim": man != null and vf.news != null and vf.news.grim_near(man.global_position),
 			"indoors": hall != "" or b.has("in") or (vf.room != null and man != null and vf.room.inside(man.global_position))}
+
+
+## Town days since Harlan was last put on the floor by fists (#2231, TryBrawl's news), as `id` holds it: [days (0
+## today, -1: he knows of none), the same if it was he who did it].
+func days_beaten(id: StringName) -> Array:
+	if vf.news != null:
+		for i in range(vf.news.records.size() - 1, -1, -1):
+			var r: Dictionary = vf.news.records[i]
+			if r.whom == TownNews.HARLAN and String(r.get("happen", "")).begins_with("laid_out") and not vf.news.version_of(id, int(r.id)).is_empty():
+				var n := town_day() - int(r.day)
+				return [n, n if r.who == id else -1]
+	return [-1, -1]
 
 
 ## A moment of his asks for a bark (Reaction's stages: `react.<x>`): said on the physics frame if a

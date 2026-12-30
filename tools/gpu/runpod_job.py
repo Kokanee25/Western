@@ -448,15 +448,16 @@ def is_live(request):
 
 def run_once_more(args):
     """run(), and when the pod gave no Vulkan surface or its link was too slow, once more on another pod
-    (#1853, #1855, #2127); after a slow link, on another card."""
+    (#1853, #1855, #2127), and on another card (after a slow link, #2127; after no Vulkan surface, #2163: three
+    jobs in one day lost both tries to RTX A4000 pods while the A4500s drew)."""
     rc = run(args)
     out_job = os.path.join(args.out, "job.json")
     if rc != 0 and os.path.exists(out_job):
         first = json.load(open(out_job))
         if first.get("no_vulkan") or first.get("slow_link"):
-            if first.get("slow_link") and first.get("gpu"):
+            if first.get("gpu"):
                 SKIP_GPUS.add(first["gpu"])
-            log("no Vulkan surface on that pod: trying one more" if first.get("no_vulkan")
+            log(f"no Vulkan surface on that pod: trying one more, not on {first.get('gpu')}" if first.get("no_vulkan")
                 else f"that pod's link was too slow: trying one more, not on {first.get('gpu')}")
             args.name = args.name + "-b"
             rc = run(args)

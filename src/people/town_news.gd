@@ -37,6 +37,12 @@ extends RefCounted
 ## A shot this long (s) and this near (m) after the record's last one is the same event.
 const SAME_S := 15.0
 const SAME_M := 30.0
+## A man shot and still on his feet (#2279: only a man who went down was news): a townsman's ball is seen by any
+## townsman within this (m) who has him in sight, and known to the man himself (a version's `hit`, a `shooting` as one
+## down is). An act's man, or one no townsman knows, isn't (`_a_townsman`): a mission's gunfight is as it was. The same
+## man shot again this long after (s), or another day, is another shooting: he's still about to be.
+const HIT_SEEN_M := 40.0
+const HIT_AGAIN_S := 600.0
 ## A heard shot is matched to a record shot within this long before (s): the sound's travel, Senses'.
 const HEARD_S := 5.0
 ## Telling: this near (m), it takes this long (s), one chance in this of a slot gone wrong.
@@ -53,7 +59,13 @@ const LOOK_EVERY := 1.0
 ## Overnight, this big and more reaches everyone; less, and only told, it fades.
 const OVERNIGHT := 0.5
 ## The size of a version by what it holds.
-const SIZES := {&"killing": 1.0, &"shooting": 0.7, &"down": 0.4, &"cheat": 0.35, &"shots": 0.3, &"hole": 0.3, &"rough": 0.2, &"cards": 0.15, &"bar": 0.15, &"night": 0.3, &"law": 0.35, &"fight": 0.2, &"happen": 0.25,
+## Small happenings the whole town has by morning (#2279): an evening with strangers in the saloon.
+const WHOLE_TOWN := [&"strangers_watched", &"strangers_ran", &"strangers_laughed", &"strangers_out", &"strangers_jailed",
+		&"strangers_beat", &"strangers_till", &"strangers_purse", &"strangers_guns", &"strangers_fight", &"strangers_back",
+		&"strangers_broke", &"strangers_took", &"strangers_let_take", &"strangers_handed", &"strangers_held", &"strangers_tried", &"strangers_jail_fight", &"strangers_let_go"]
+## A stranger who had a gun on somebody (#2286): cause for the deputy's own.
+const GUN_ON := [&"strangers_gun_on", &"strangers_till", &"strangers_purse", &"strangers_guns", &"strangers_took", &"strangers_jail_fight"]
+const SIZES := {&"killing": 1.0, &"shooting": 0.7, &"down": 0.4, &"cheat": 0.35, &"shots": 0.3, &"hole": 0.3, &"rough": 0.2, &"cards": 0.15, &"bar": 0.15, &"night": 0.3, &"law": 0.35, &"fight": 0.2, &"happen": 0.25, &"beaten": 0.5,
 		&"strike": 0.35, &"flood": 0.3, &"storm": 0.25, &"dust": 0.25}  # (the weather's, `weather`)
 ## The bar (#1292, BarService): a round Harlan stood the house, Harlan drunk, the deputy drinking on duty; a
 ## record of its own like the table's (`rough` true, never merged with shots, told after `ROUGH_TELL_S`),
@@ -99,6 +111,9 @@ const ROUGH_TELL_S := 30.0
 const HOLE_SAME_M := 3.0
 ## A hole's night not known (a found version's `day`): days are counted from 1, and a made-up night can fall before it.
 const NO_DAY := -999
+## A man hit or kicked by Harlan after the fight had gone out of him (#2231, TownNews.beaten: TryBrawl's fists, a boot at
+## a man who's down): a record of its own (`rough` true, `beaten` true), held as a shove's is, and big enough to be all
+## over town by morning; again within `SAME_S` to the same man, the same record.
 ## The player in the records.
 const HARLAN := &"harlan"
 
@@ -180,15 +195,29 @@ func _on_deed(actor: Node, kind: StringName, target: Node, at: Vector3) -> void:
 		return
 	if kind in ROUGH and actor is Player and target is HumanBody and not SceneHold.answers_for(kind, target):
 		_rough(actor as Node3D, target as HumanBody, at)
+		if kind == &"kick_down":
+			beaten(actor as Node3D, target as HumanBody, at)
 		return
 	if not kind in [&"hit", &"kill"] or not target is HumanBody:
 		return
 	var whom := id_of(target)
+	var ours := _a_townsman(whom)
 	var r := _record_of(whom)
+	if ours and not r.is_empty() and r.what != &"killing" and (int(r.day) != _day() \
+			or float(Engine.get_physics_frames() - int(r.last_frame)) / Engine.physics_ticks_per_second > HIT_AGAIN_S):
+		r = {}  # (shot some other day, and about again since)
+	var beside := {}
 	if r.is_empty():
 		r = _record_near(at, SAME_S)
+		if ours and r.is_empty() and actor is Node3D and is_instance_valid(actor):
+			r = _record_near((actor as Node3D).global_position, SAME_S)  # (hit from further off than SAME_M: that shot's record, not a second)
+		if ours and not r.is_empty() and r.whom != &"" and r.whom != whom:
+			beside = r  # (a second townsman hit in the same fight: his own record, who fired first as it was)
+			r = {}
 	if r.is_empty():
 		r = _new_record(&"shooting", at)
+		if not beside.is_empty():
+			r.first = beside.first
 	if r.whom == &"":
 		r.whom = whom
 		r.body = target
@@ -203,6 +232,44 @@ func _on_deed(actor: Node, kind: StringName, target: Node, at: Vector3) -> void:
 		r.what = &"killing"
 	elif r.what in [&"shots", &"down"]:
 		r.what = &"shooting"
+	if ours and kind == &"hit" and not SceneHold.answers_for(kind, target):
+		_saw_hit(r, target as HumanBody, actor, beside)
+
+
+## A man of the town's own, not a scene's just now: his being shot is news on his feet or off them.
+func _a_townsman(id: StringName) -> bool:
+	if id == &"" or id == HARLAN or _is_story(id):
+		return false
+	return folk == null or TownStrangers.is_one(id) or (not folk._person(id).is_empty() and folk.state.get(id) != &"act")
+
+
+## `man` took a ball: he knows it, and so does each townsman who has him in sight. Who fired it only if he saw him
+## fire (`_heard_now`) or has him in sight as it lands. `beside`: the fight's other record, what he knows of who
+## fired first in it.
+func _saw_hit(r: Dictionary, man: HumanBody, by: Node, beside: Dictionary) -> void:
+	_take_heard()  # (the shot itself, before the ball)
+	for b: CivilianBrain in brains:
+		if not is_instance_valid(b) or b.body == null or not b.body.physiology.is_conscious() or b.senses == null:
+			continue
+		if b.body != man and (b.body.global_position.distance_to(man.global_position) > HIT_SEEN_M or not b.senses.sees(man)):
+			continue
+		var pid := b.body.person_id
+		var v := _version(pid, r, &"saw")
+		v.how = &"saw"
+		v.whom = r.whom
+		v["hit"] = true
+		var was := version_of(pid, int(beside.id)) if not beside.is_empty() else {}
+		if v.first == &"" and not was.is_empty():
+			v.first = was.first
+		if v.who == &"" and by is Node3D and is_instance_valid(by) and by != b.body and b.senses.sees(by):
+			v.who = id_of(by)
+		if v.where == "":
+			v.where = _place(man.global_position)
+
+
+## A version with a man shot in it: down by it, or seen to take the ball.
+static func has_shot(v: Dictionary) -> bool:
+	return bool(v.get("down", false)) or bool(v.get("hit", false))
 
 
 ## Harlan did `verb` at the card table (#1279): a record if it's news (TABLE_NEWS), a version for each
@@ -342,7 +409,7 @@ func is_fight(actor: Node, kind: StringName, target: Node) -> bool:
 		return false
 	var a := id_of(actor)
 	var b := id_of(target)
-	if folk == null or a == &"" or b == &"" or folk._person(a).is_empty() or folk._person(b).is_empty():
+	if folk == null or a == &"" or b == &"" or not [a, b].all(func(id: StringName) -> bool: return TownStrangers.is_one(id) or not folk._person(id).is_empty()):
 		return false
 	return not SceneHold.answers_for(kind, target) and not _is_story(a) and not _is_story(b)
 
@@ -440,8 +507,12 @@ func _happen_version(pid: StringName, r: Dictionary, who: StringName) -> Diction
 
 ## Weather (`try weather`, #1825; WeatherTown): `verb` (`storm`, `dust`, `flood`, `strike`), `over` what was hit. A
 ## record of its own like a happening's; who holds it, and whether he was out in it, by `weather_to`. Its id.
-func weather(verb: StringName, at: Vector3, over := "") -> int:
+## `day` and `hour`: when it was, for one the clock jumped over (slept through); else now.
+func weather(verb: StringName, at: Vector3, over := "", day := -1, hour := -1.0) -> int:
 	var r := _new_record(&"rough", at)
+	if day >= 0:
+		r["day"] = day
+		r["hour"] = hour
 	r["rough"] = true
 	r["weather"] = verb
 	r["over"] = over
@@ -470,7 +541,7 @@ func held_shooter(id: StringName) -> bool:
 	for pid: StringName in versions:
 		for rid: int in (versions[pid] as Dictionary):
 			var v := version_of(pid, rid)
-			if v.who == id and v.down and not v.get("rough", false):
+			if v.who == id and has_shot(v) and not v.get("rough", false):
 				return true
 	return false
 
@@ -505,6 +576,42 @@ func _rough(harlan: Node3D, man: HumanBody, at: Vector3) -> void:
 		v.whom = whom
 		if v.where == "":
 			v.where = _place(at)
+
+
+## Harlan went on at `man` when there was no fight left in him (#2231): the record, a version for the man himself and
+## for each townsman who saw Harlan. Not a scene's man, nor an act's.
+func beaten(harlan: Node3D, man: HumanBody, at: Vector3) -> Dictionary:
+	var whom := id_of(man)
+	if whom == &"" or not man.physiology.alive or _is_story(whom) or SceneHold.answers_for(&"hit", man):
+		return {}
+	var now := Engine.get_physics_frames()
+	var r := {}
+	for i in range(records.size() - 1, -1, -1):
+		var x: Dictionary = records[i]
+		if x.get("beaten", false) and x.whom == whom and float(now - int(x.last_frame)) / Engine.physics_ticks_per_second < SAME_S:
+			r = x
+			break
+	if r.is_empty():
+		r = _new_record(&"rough", at)
+		r["rough"] = true
+		r["beaten"] = true
+		r.who = HARLAN
+		r.whom = whom
+	r.last_frame = now
+	for b: CivilianBrain in brains:
+		if not is_instance_valid(b) or b.body == null or not b.body.physiology.is_conscious():
+			continue
+		if b.body != man and (b.body.global_position.distance_to(at) > ROUGH_SEEN_M or b.senses == null or not b.senses.sees(harlan)):
+			continue
+		var v := _version(b.body.person_id, r, &"saw")
+		v.how = &"saw"
+		v["rough"] = true
+		v["beaten"] = true
+		v.who = HARLAN
+		v.whom = whom
+		if v.where == "":
+			v.where = _place(at)
+	return r
 
 
 ## Harlan's ball in a wall at `at` (#1495, ShotHoles): the hole's record (`n` the wall's outward normal,
@@ -837,10 +944,12 @@ static func kind_of(v: Dictionary) -> StringName:
 		return &""
 	if v.dead:
 		return &"killing"
-	if v.down and int(v.shots) > 0:
+	if v.get("hit", false) or (v.down and int(v.shots) > 0):
 		return &"shooting"
 	if v.down:
 		return &"down"
+	if v.get("beaten", false):
+		return &"beaten"
 	if v.get("cards", &"") != &"":
 		return &"cheat" if String(v.cards).begins_with("cheat") else &"cards"
 	if v.get("bar", &"") != &"":
@@ -866,6 +975,8 @@ static func size_of(v: Dictionary) -> float:
 	var k := kind_of(v)
 	if k == &"law" and v.get("grave", false):
 		return LAW_GRAVE
+	if k == &"happen" and v.happen in WHOLE_TOWN:
+		return OVERNIGHT
 	return float(SIZES.get(k, 0.0))
 
 
@@ -983,7 +1094,7 @@ func step(delta: float) -> void:
 			continue
 		var a: CivilianBrain = t.a
 		var b: CivilianBrain = t.b
-		if not _calm(a) or not _calm(b):
+		if not _may_talk(a) or not _may_talk(b):
 			talks.erase(t)  # broken off: trouble, or one of them sent off
 			continue
 		if a.body.global_position.distance_to(b.body.global_position) > TALK_M + 1.5:
@@ -1004,11 +1115,11 @@ func step(delta: float) -> void:
 	_found_step()
 	for i in brains.size():
 		var a := brains[i]
-		if not _calm(a) or _talking(a):
+		if not _may_talk(a) or _talking(a):
 			continue
 		for j in range(i + 1, brains.size()):
 			var b := brains[j]
-			if not _calm(b) or _talking(b) or a.body.global_position.distance_to(b.body.global_position) > TALK_M:
+			if not _may_talk(b) or _talking(b) or a.body.global_position.distance_to(b.body.global_position) > TALK_M:
 				continue
 			var ida := a.body.person_id
 			var idb := b.body.person_id
@@ -1076,6 +1187,11 @@ func _talking(b: CivilianBrain) -> bool:
 		if t.a == b or t.b == b:
 			return true
 	return false
+
+
+## Calm, and no stranger in his face (#2279): free to pass the news on.
+func _may_talk(b: CivilianBrain) -> bool:
+	return _calm(b) and not (folk != null and folk.happen != null and folk.happen.strangers.leaning_on(b.body.person_id))
 
 
 static func _calm(b: CivilianBrain) -> bool:
@@ -1171,19 +1287,29 @@ func view_of_harlan(pid: StringName) -> StringName:
 	var view := &""
 	for rid: int in (versions.get(pid, {}) as Dictionary):
 		var v := version_of(pid, rid)
-		if v.who != HARLAN or v.whom == &"" or not v.down:
+		if v.who != HARLAN or v.whom == &"" or not has_shot(v):
 			continue
-		var killer: bool = v.first == v.whom
-		if not killer:
-			for rid2: int in (versions.get(pid, {}) as Dictionary):
-				var w := version_of(pid, rid2)
-				if rid2 != rid and w.who == v.whom and w.down:
-					killer = true
-		if killer:
+		if had_cause(pid, rid):
 			view = &"stopped_a_killer"
 		elif view == &"":
 			view = &"shot_a_man"
 	return view
+
+
+## As `pid` has record `rid`, had whoever's down it coming: he fired first, or had shot somebody else?
+func had_cause(pid: StringName, rid: int) -> bool:
+	var v := version_of(pid, rid)
+	if v.is_empty() or v.whom == &"":
+		return false
+	if v.first == v.whom:
+		return true
+	for rid2: int in (versions.get(pid, {}) as Dictionary):
+		var w := version_of(pid, rid2)
+		if rid2 != rid and w.who == v.whom and (has_shot(w) or w.get("happen", &"") in GUN_ON):
+			return true
+		if rid2 != rid and w.get("happen", &"") in GUN_ON and TownStrangers.is_one(v.whom) and int(record(rid2).get("day", -1)) == int(record(rid).get("day", -2)):
+			return true  # (one of the lot that had their guns out that night: nobody asks which)
+	return false
 
 
 ## The town's: the most say it; "split" when it's near even.
@@ -1294,7 +1420,7 @@ func knows(pid: StringName, fact: String) -> bool:
 # --- What he says of it -----------------------------------------------------------------------------
 
 ## Proper names the town uses (the rest by what they do: "the storekeeper").
-const PROPER := {&"earl": "Earl", &"cody": "Cody", &"doctor": "Doc"}
+const PROPER := {&"earl": "Earl", &"cody": "Cody", &"doctor": "Doc", &"town_drunk": "Sarge"}
 
 
 func name_of(id: StringName) -> String:
@@ -1304,6 +1430,8 @@ func name_of(id: StringName) -> String:
 		return "the deputy" if StoryState.get_fact("nolaw.deputy", false) == true else "the new man"
 	if PROPER.has(id):
 		return String(PROPER[id])
+	if TownStrangers.is_one(id):
+		return "one of them that rode in"  # (nobody here has his name, #2279)
 	var n := String(id).replace("_", " ")
 	if folk != null and not folk._person(id).is_empty():
 		n = String(folk._person(id).get("name", n))
@@ -1398,6 +1526,9 @@ func line_of(pid: StringName, rid: int, to := &"") -> String:
 			head = [base + ".who", "news.hole.who"] if v.whom == &"" else [base + ".whom", "news.hole.whom", "news.hole.who"]
 		else:
 			head = [base + ".nobody", "news.hole.nobody"]
+	elif k == &"beaten":
+		# A man hit when he'd no fight left (#2231).
+		head = ["news.beaten.you"] if v.who == HARLAN and to == HARLAN else (["news.beaten"] if v.who != &"" else ["news.beaten.nobody"])
 	elif k == &"rough":
 		# A shove (#1272): to his face, "you"; the man it was done to says "me".
 		head = ["news.rough.you"] if v.who == HARLAN and to == HARLAN else (["news.rough"] if v.who != &"" else ["news.rough.nobody"])
@@ -1421,7 +1552,7 @@ func line_of(pid: StringName, rid: int, to := &"") -> String:
 	elif int(v.shots) > 1 and k != &"shots" and k != &"hole":
 		parts.append(_worded(pid, rid, ["news.count.told"] if v.how == &"told" else ["news.count"], slots,
 				_count(int(v.shots)) + ", " + ("I counted." if v.how != &"told" else "they say.")))
-	if v.how == &"told" and v.by != &"":
+	if v.how == &"told" and v.by != &"" and v.by != v.whom:  # (his own story, told by him: "Mr. Hollis came down to ...", no more)
 		parts.append(_worded(pid, rid, ["news.told_by"], slots, "%s told me." % _cap(name_of(v.by))))
 	return " ".join(parts)
 
@@ -1429,13 +1560,24 @@ func line_of(pid: StringName, rid: int, to := &"") -> String:
 ## One part of his line: the script's wording by his seed (of those his version's `facts` fit), else `built`.
 func _worded(pid: StringName, rid: int, ids: Array, slots: Dictionary, built: String, facts: Array = []) -> String:
 	var t := TownScript.pick(ids, TownScript.seed_of(String(pid), "%d:%s" % [rid, ids[0]]), slots, facts)
-	return t if t != "" else built
+	return _own_grammar(t if t != "" else built, version_of(pid, rid), pid)
+
+
+## Told by a man who was in it: "Me got knocked about" is "I got", and what settled the two of them settled "us".
+static func _own_grammar(t: String, v: Dictionary, pid: StringName) -> String:
+	if pid == &"" or not pid in [v.get("who", &""), v.get("whom", &"")]:
+		return t
+	if t.begins_with("Me got "):
+		t = "I got " + t.substr(7)
+	return t.replace(" settled them", " settled us").replace(" parted them", " parted us")
 
 
 ## What a version holds that a wording may need (#1529; the script's `need`): a pot's "cleaned" (it
 ## cleaned the table out), "off_<id>" each man it came off, and "off_me" if one was the teller `pid`.
 static func facts_of(v: Dictionary, pid := &"") -> Array:
 	var out := []
+	if TownBadge.worn():
+		out.append("badge")  # ("{who} wears the badge and drinks on duty": while he does, #2231)
 	if bool(v.get("cleaned", false)):
 		out.append("cleaned")
 	for id: Variant in v.get("off", []):
@@ -1514,6 +1656,26 @@ func _built_head(v: Dictionary, to: StringName, here := false) -> String:
 					return "%s let %s go, %s." % [doer, _whom(v), at]
 				&"looked_away":
 					return "%s stood there and watched %s get knocked about, %s." % [doer, _whom(v), at]
+				&"round":
+					return "%s walked the street last thing, trying the doors." % doer
+				&"door_left":
+					return "%s found the door standing open in the morning." % _cap(_whom(v))
+				&"lied":
+					return "%s told %s a thing was done, and it wasn't." % [doer, _whom(v)]
+				&"served":
+					return "%s served a paper on %s, %s." % [doer, _whom(v), at]
+				&"fined":
+					return "%s fined %s for fighting, %s." % [doer, _whom(v), at]
+				&"table_paid":
+					return "%s had the county's money off %s, %s." % [doer, _whom(v), at]
+				&"kept":
+					return "%s had money off %s for the county, and kept it." % [doer, _whom(v)]
+				&"robbed":
+					return "%s held a gun on %s, %s, and took the money." % [doer, _whom(v), at]
+				&"not_served":
+					return "%s went to the doctor about a paper, and it was never served." % _cap(_whom(v))
+				&"badge_taken":
+					return "Doc's had the badge off %s." % ("you" if v.who == HARLAN and to == HARLAN else name_of(v.who))
 			return "%s arrested %s, %s." % [doer, _whom(v), at]
 		&"fight":
 			return "%s went for %s, %s." % [_cap(name_of(v.who)), _whom(v), at]
@@ -1536,6 +1698,8 @@ func _built_head(v: Dictionary, to: StringName, here := false) -> String:
 			if v.whom != &"":
 				return "%s put that hole there, %s, shooting at %s." % [_doer(v, to), when, _whom(v)]
 			return "%s put that hole there, %s." % [_doer(v, to), when]
+		&"beaten":
+			return "%s went on hitting %s with the fight gone out of him, %s." % [_doer(v, to) if v.who != &"" else "Somebody", _whom(v), at]
 		&"rough":
 			if v.who != &"":
 				return "%s shoved %s about, %s." % [_doer(v, to), _whom(v), at]

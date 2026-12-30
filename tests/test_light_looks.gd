@@ -26,6 +26,68 @@ func test_the_grade() -> void:
 	check_eq(lut.get_width(), LightGrade.SIZE, "a %d-cube lookup" % LightGrade.SIZE)
 
 
+## The film grain is noise however long the game has run (#2163: its float hash ran out of bits as the shader's
+## TIME grew: vertical stripes 9.7 pixels apart from about 15 seconds after the game started, one flat value from a
+## minute, which darkened the mid tones by the grain's strength). LightFinish.grain_noise is the shader's hash.
+func test_the_grain_is_noise_whatever_the_clock_says() -> void:
+	var side := 160
+	var last := PackedFloat64Array()
+	for frame: int in [0, 1, 24 * 20, 24 * 60, 24 * 3600 - 1]:
+		var v := PackedFloat64Array()
+		v.resize(side * side)
+		var sum := 0.0
+		var sq := 0.0
+		var cols := PackedFloat64Array()
+		cols.resize(side)
+		var rows := PackedFloat64Array()
+		rows.resize(side)
+		var seen := {}
+		for y in side:
+			for x in side:
+				var n := LightFinish.grain_noise(x + 400, y + 300, frame)
+				v[y * side + x] = n
+				sum += n
+				sq += n * n
+				cols[x] += n / side
+				rows[y] += n / side
+				seen[n] = true
+		var count := float(side * side)
+		var mean := sum / count
+		var sd := sqrt(sq / count - mean * mean)
+		var col_sd := 0.0
+		var row_sd := 0.0
+		for i in side:
+			col_sd += pow(cols[i] - mean, 2.0) / side
+			row_sd += pow(rows[i] - mean, 2.0) / side
+		# Beside its neighbour to the right, the one below, and itself a frame before.
+		var right := 0.0
+		var below := 0.0
+		var before := 0.0
+		for y in side - 1:
+			for x in side - 1:
+				var d := v[y * side + x] - mean
+				right += d * (v[y * side + x + 1] - mean)
+				below += d * (v[(y + 1) * side + x] - mean)
+				if not last.is_empty():
+					before += d * (last[y * side + x] - 0.5)
+		var pairs := float((side - 1) * (side - 1)) * sd * sd
+		print("  frame %d: mean %.4f, spread %.4f, columns %.4f, rows %.4f, beside %.4f, below %.4f, the frame before %.4f, %d values" % [
+				frame, mean, sd, sqrt(col_sd), sqrt(row_sd), right / pairs, below / pairs, before / pairs, seen.size()])
+		check(absf(mean - 0.5) < 0.01 and absf(sd - 0.2887) < 0.01, "frame %d: even over 0..1 (mean %.3f, spread %.3f)" % [frame, mean, sd])
+		# (Even noise's column means spread 0.2887 / sqrt(160) = 0.023; stripes spread ten times that.)
+		check(sqrt(col_sd) < 0.04 and sqrt(row_sd) < 0.04, "frame %d: no stripes (columns %.3f, rows %.3f)" % [frame, sqrt(col_sd), sqrt(row_sd)])
+		check(absf(right / pairs) < 0.03 and absf(below / pairs) < 0.03 and absf(before / pairs) < 0.03,
+				"frame %d: nothing of its neighbour or of the frame before in a pixel" % frame)
+		check(seen.size() > int(count * 0.99), "frame %d: every pixel its own value (%d of %d)" % [frame, seen.size(), int(count)])
+		last = v
+	# The shader carries the same hash, and not the float one.
+	var code: String = LightFinish.SHADER.code
+	for part: String in ["2654435769u", "3144134277u", "3084996963u", "h ^= h >> 15u", "h ^= h >> 13u", "h ^= h >> 16u", "16777216.0"]:
+		check(code.contains(part), "the shader's grain_noise has `%s`" % part)
+	check(not code.contains("443.897"), "the float hash is gone from the shader")
+	check(LightFinish.DEFAULTS.has("mid_dip") and code.contains("uniform float mid_dip"), "the mid tones' dip is a dial of its own")
+
+
 func test_each_look_sets_known_addresses() -> void:
 	var groups := ["day", "sky", "ground", "env", "grade", "finish", "lamps", "building", "global"]
 	for f: String in LightLooks.FILES:
@@ -282,9 +344,13 @@ func test_the_grade_spares_a_flames_orange() -> void:
 
 
 ## Each period grade's file sets only addresses LookPreset knows, every one put back by today's,
-## and none is in force by default (Sean picks).
+## and the default is the look bible's day rule (#2301).
 func test_the_period_grade_files() -> void:
-	check_eq(Settings.DEFAULT_PERIOD_GRADE, "remington_soft", "grade A dialled back by default (Sean, #1804)")
+	check_eq(Settings.DEFAULT_PERIOD_GRADE, "daylight", "true daylight by day (Sean, #2301: realism first)")
+	var day := LookPreset.load_file(LightLooks.grade_path("daylight"))
+	var soft := LookPreset.load_file(LightLooks.grade_path("remington_soft"))
+	check_eq(day.night_values, soft.night_values, "its night is the one Sean approved (#1804), to the number")
+	check_eq(day.values, soft.values, "and so are the values both ends share")
 	var groups := ["grade", "finish", "building", "room", "lamps", "real", "day", "env"]
 	var all := LightLooks.addresses()
 	for g: String in LightLooks.GRADES:

@@ -102,8 +102,7 @@ static func make(p: KitProp) -> PropContents:
 
 func _ready() -> void:
 	set_physics_process(false)  # nothing to do till it leaks
-	for m in prop.get_members():
-		m.damaged.connect(_on_damaged.bind(m))
+	prop.member_hurt.connect(_on_damaged)  # (one for the prop, not one a member: gameplay's, #2209)
 	Events.member_broken.connect(_on_member_broken)
 
 

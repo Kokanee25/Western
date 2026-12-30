@@ -38,6 +38,13 @@ uniform float multi = 0.35;
 uniform float gain = 24.0;
 // The night sky's own faint glow (airglow and starlight between the stars), linear.
 uniform vec3 night_glow : source_color = vec3(0.0, 0.0, 0.0);
+// The blue hour (#2163; RealSky.twilight_tint is the CPU's copy): with the sky's sun under the horizon, the
+// sun's scattered light away from the afterglow goes this far toward `twilight_colour` at its own brightness
+// (and all the way as the dusk deepens).
+// Single scattering leaves the twilight sky rose, then maroon (ozone takes the green of the long paths); the
+// sky seen is a soft grey-blue, from the light scattered again in the air the Earth already shades.
+uniform float twilight_blue = 0.0;
+uniform vec3 twilight_colour = vec3(0.88, 1.0, 1.4);
 // The ground under the horizon (seen only where no land is drawn, and in the sky's light below).
 uniform vec3 ground_albedo : source_color = vec3(0.3, 0.25, 0.2);
 // The sun's disk: its angular radius (radians; the real sun is 0.0047) and brightness, and the
@@ -53,6 +60,8 @@ uniform vec3 moon_tint = vec3(1.0);
 // stars' frame (equatorial: y the celestial pole, turned by the clock; world -> stars), the size
 // of a star on screen (radians, about a pixel) and how many there are.
 uniform float star_light = 0.0;
+// The share of the stars that are out, the brightest first (RealSky.stars_out; 1: all of them).
+uniform float star_out = 1.0;
 uniform mat3 star_frame = mat3(1.0);
 uniform float star_size = 0.0012;
 uniform float star_density = 0.0025;
@@ -103,7 +112,8 @@ vec3 scatter(vec3 d, float cam_h, int n) {
 	float pm_s = phase_mie(cs, mie_g);
 	float pm_m = phase_mie(cm, mie_g);
 	vec3 od = vec3(0.0);
-	vec3 sum = vec3(0.0);
+	vec3 sum = vec3(0.0);  // the sun's
+	vec3 sum_m = vec3(0.0);  // the moon's
 	float t_prev = 0.0;
 	vec3 tv = vec3(1.0);
 	for (int k = 0; k < n; k++) {
@@ -124,8 +134,23 @@ vec3 scatter(vec3 d, float cam_h, int n) {
 		vec3 ms = (sr + vec3(sm)) * (multi / (4.0 * PI));
 		vec3 ls = light_to(r, dot(up, sky_sun)) * sun_light;
 		vec3 lm = light_to(r, dot(up, sky_moon)) * moon_light;
-		sum += tv * dt * (ls * (sr * pr_s + vec3(sm * pm_s) + ms) + lm * (sr * pr_m + vec3(sm * pm_m) + ms));
+		sum += tv * dt * ls * (sr * pr_s + vec3(sm * pm_s) + ms);
+		sum_m += tv * dt * lm * (sr * pr_m + vec3(sm * pm_m) + ms);
 	}
+	if (twilight_blue > 0.0 && sky_sun.y < 0.14) {
+		// (the dial's share from the sky's sun a degree down, all of it from 2.5 down: the dusk's last rose goes)
+		float tw = (1.0 - smoothstep(-0.0175, 0.0, sky_sun.y)) * mix(1.0, twilight_blue, smoothstep(-0.045, -0.0175, sky_sun.y));
+		// (the afterglow keeps its gold: low, on the sun's side)
+		float side = dot(normalize(d.xz + vec2(1e-6)), normalize(sky_sun.xz + vec2(1e-6)));
+		float low = 1.0 - smoothstep(0.02, 0.4, d.y);
+		float glow = smoothstep(0.2, 0.9, side) * low;
+		// (the earth's shadow rising: low and away from a sun near the horizon the sky is going to the twilight's
+		// colour already, from RealSky.TWILIGHT_FROM (0.14: 8 degrees up), the dial's share by the time the sun is
+		// on the horizon. Single scattering left it gold.)
+		float anti = smoothstep(0.2, 0.9, -side) * low * (1.0 - smoothstep(0.0, 0.14, sky_sun.y)) * twilight_blue;
+		sum = mix(sum, twilight_colour * dot(sum, vec3(0.2126, 0.7152, 0.0722)), max(tw * (1.0 - glow), anti));
+	}
+	sum += sum_m;
 	if (ground) {
 		// The ground at the ray's end, lit by what reaches it, seen through the air.
 		vec3 pg = normalize(cam + d * tmax);
@@ -233,8 +258,9 @@ vec3 stars(vec3 s) {
 			}
 			vec2 at = vec2(c) + vec2(cell_rand(c, face, 1u), cell_rand(c, face, 2u));
 			float dist = length(g - at);
-			// Magnitudes: brightness ~ u^8, so few bright ones.
-			float m = pow(cell_rand(c, face, 3u), 8.0) * 3.0 + 0.04;
+			// Magnitudes: brightness ~ u^8, so few bright ones; the top `star_out` of them are out.
+			float u = cell_rand(c, face, 3u);
+			float m = (pow(u, 8.0) * 3.0 + 0.04) * smoothstep(1.0 - 1.15 * star_out - 0.0001, 1.0 - star_out, u);
 			float t = cell_rand(c, face, 4u);
 			vec3 tint = t < 0.2 ? vec3(1.0, 0.82, 0.62) : (t < 0.55 ? vec3(0.78, 0.86, 1.0) : vec3(1.0));
 			col += tint * m * exp(-dist * dist / (2.0 * sigma * sigma));
@@ -255,7 +281,7 @@ void sky() {
 		// The night's own glow, brightest low (airglow is a layer ~90 km up: seen edge-on at the horizon).
 		vec3 col = scatter(d, cam_h, steps) + night_glow * (0.6 + 1.8 * pow(1.0 - clamp(d.y, 0.0, 1.0), 4.0));
 		if (star_light > 0.001 && milky_way > 0.0 && d.y > -0.05) {
-			col += milky(star_frame * d) * milky_way * star_light * 0.06;
+			col += milky(star_frame * d) * milky_way * star_light * 0.06 * smoothstep(0.7, 1.0, star_out);
 		}
 		COLOR = mix(col, overcast_color, overcast);
 	} else {

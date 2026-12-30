@@ -84,33 +84,40 @@ func _same_as_full(s: Structure, what: String) -> void:
 	var extra := 0
 	var off := 0
 	var worst := 0.0
-	for id: StringName in full.load:
-		if not inc.load.has(id):
+	# (The tables as dictionaries, each made once: an analysis keeps them packed, #2209.)
+	var full_load: Dictionary = full.load
+	var inc_load: Dictionary = inc.load
+	for id: StringName in full_load:
+		if not inc_load.has(id):
 			missing += 1
 			continue
-		var d: float = absf(float(inc.load[id]) - float(full.load[id])) / maxf(1.0, absf(float(full.load[id])))
+		var d: float = absf(float(inc_load[id]) - float(full_load[id])) / maxf(1.0, absf(float(full_load[id])))
 		worst = maxf(worst, d)
 		if d > 1e-6:
 			off += 1
-	for id: StringName in inc.load:
-		if not full.load.has(id):
+	for id: StringName in inc_load:
+		if not full_load.has(id):
 			extra += 1
-	check(missing == 0 and extra == 0, "%s: the same members carry loads (%d missing, %d extra of %d)" % [what, missing, extra, full.load.size()])
+	check(missing == 0 and extra == 0, "%s: the same members carry loads (%d missing, %d extra of %d)" % [what, missing, extra, full_load.size()])
 	check(off == 0, "%s: every load the same (%d differ, worst %.9f)" % [what, off, worst])
 	var u_off := 0
 	var u_worst := 0.0
 	var m_off := 0
-	for id: StringName in full.utilisation:
-		if not inc.utilisation.has(id):
+	var full_u: Dictionary = full.utilisation
+	var inc_u: Dictionary = inc.utilisation
+	var full_mode: Dictionary = full.mode
+	var inc_mode: Dictionary = inc.mode
+	for id: StringName in full_u:
+		if not inc_u.has(id):
 			u_off += 1
 			continue
-		var d: float = absf(float(inc.utilisation[id]) - float(full.utilisation[id])) / maxf(1.0, absf(float(full.utilisation[id])))
+		var d: float = absf(float(inc_u[id]) - float(full_u[id])) / maxf(1.0, absf(float(full_u[id])))
 		u_worst = maxf(u_worst, d)
 		if d > 1e-6:
 			u_off += 1
-		if inc.mode.get(id) != full.mode.get(id):
+		if inc_mode.get(id) != full_mode.get(id):
 			m_off += 1
-	check(u_off == 0 and inc.utilisation.size() == full.utilisation.size(), "%s: every utilisation the same (%d differ of %d, worst %.9f)" % [what, u_off, full.utilisation.size(), u_worst])
+	check(u_off == 0 and inc_u.size() == full_u.size(), "%s: every utilisation the same (%d differ of %d, worst %.9f)" % [what, u_off, full_u.size(), u_worst])
 	check(m_off == 0, "%s: the same governing mode (%d differ)" % [what, m_off])
 	check_near(inc.ground_load, full.ground_load, maxf(1.0, full.ground_load * 1e-6), "%s: the same load on the ground" % what)
 

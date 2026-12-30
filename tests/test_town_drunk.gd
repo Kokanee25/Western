@@ -76,8 +76,9 @@ func test_the_pool() -> void:
 		if on.begins_with("jibe") and on != "jibe.heard":
 			var fc: Dictionary = c.get("fact", {})
 			# (#1850: or his first meeting with Harlan on day 1, the sheriff brought in, before the badge.)
-			check(bool(fc.get("nolaw.deputy", false)) or (fc.has("!nolaw.deputy") and fc.has("sheriff.care")),
-					"%s: only once he wears the badge, or day 1's meeting" % l.id)
+			# (#2231: or once the doctor's taken it off him.)
+			check(bool(fc.get("nolaw.deputy", false)) or (fc.has("!nolaw.deputy") and fc.has("sheriff.care")) or fc.has("badge.taken"),
+					"%s: only once he wears the badge, or day 1's meeting, or it's been taken" % l.id)
 		if on in ["jibe", "jibe.first"] and String(l.get("gag", "")) == "britches":
 			britches += 1
 		for w: Dictionary in l.words:
@@ -107,6 +108,10 @@ func test_no_jibe_before_the_badge() -> void:
 	check(TownBarks.fitting("jibe", _ctx({"you": ["drunk", "shot_near"]})).is_empty(), "nor any other")
 	StoryState.set_fact("nolaw.deputy", true)
 	check(TownBarks.fitting("jibe.first", _ctx()) == ["drunk.brevet"], "the badge on: the brevet's first")
+	check(not TownBarks.fitting("jibe", _ctx()).has("drunk.badge_gone"), "and it isn't gone")
+	StoryState.clear("nolaw.deputy")
+	StoryState.set_fact(TownBadge.TAKEN, 5)
+	check(TownBarks.fitting("jibe", _ctx()) == ["drunk.badge_gone"], "taken off you (#2231): that, and nothing for a deputy")
 
 
 # --- The jibe fits the state ---------------------------------------------------------------------------

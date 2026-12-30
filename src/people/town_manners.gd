@@ -47,6 +47,15 @@ const BLOWS := [&"hit_fist", &"kick", &"kick_down"]
 var _in_house := false
 var _out_tries := 0
 var _out_t := -INF
+## Barred from an earlier day (#2231): when he told you so this stay (`_ran`; under 0 not yet), and the town day you
+## last paid something off it (he lets you stand in the room that day, dry).
+var _told_t := -1.0
+var _paid_day := -1
+## What the house still owes Harlan an answer for (#2230): row id -> {at, t (`_ran`), day, incident, victim}. Tried
+## each look he's in the room till the barkeep's seen to it: he was out after the doctor, or his back was turned.
+var _owes := {}
+## Harlan's gun out in the house (#2230, rows `gun`, `gun_out`): seconds the barkeep's had it in his sight.
+var _gun_s := 0.0
 ## Acts whose answer's line is said by the man once he's there (Earl standing over you), not as he sees it.
 const SAYS_ON_ARRIVAL := ["stand_over"]
 ## The last acts ended, each "who kind phase t why".
@@ -77,11 +86,19 @@ func _init(f: ValleyFolk = null, data: Dictionary = {}) -> void:
 	if f != null:
 		Events.deed.connect(_on_deed)
 	Speech.source(&"barred", _speech_barred)
+	Speech.source(&"pocket", _speech_pocket)
 
 
-## A line's `barred` need (config/speech.json): is Harlan told out of the house tonight?
+## A line's `barred` need (config/speech.json): is Harlan told out of the house now? "days": tomorrow too (#2231).
 func _speech_barred(want: Variant, _speaker: Node, _opts: Dictionary) -> bool:
+	if want is String:
+		return String(want) == "days" and barred_till() > _day()
 	return barred() == bool(want)
+
+
+## A line's `pocket` need: has he anything on him to take ("Take whatever you want!", #2230)?
+func _speech_pocket(want: Variant, speaker: Node, _opts: Dictionary) -> bool:
+	return (pocket_of(speaker as HumanBody) > 0) == bool(want)
 
 
 func _n(k: String, dflt: float) -> float:
@@ -133,10 +150,16 @@ func _ran() -> float:
 
 # --- Noticing ----------------------------------------------------------------------------------------------
 
+## A man come round from a knock and sat where he is (FetchHelp): he minds his head, and nothing else (#2230: up off
+## the boards to crowd Harlan out of his spot at the bar).
+func _hurt_sat(man: HumanBody) -> bool:
+	return folk != null and folk.fetch != null and folk.fetch.sitting.has(man.get_instance_id())
+
+
 ## Does `man` take in what `actor` did at `at`: done to him (`to_him`), or his Senses see the actor (within
 ## `see_m`). Never by magic.
 func notices(man: HumanBody, actor: Node3D, at: Vector3, to_him := false) -> bool:
-	if man == null or actor == null or man == actor:
+	if man == null or actor == null or man == actor or man.limp or man.rising or _hurt_sat(man):
 		return false
 	if to_him:
 		return true
@@ -187,6 +210,8 @@ func broke(row_id: String, actor: Node3D, at: Vector3, info: Dictionary = {}) ->
 			continue  # a scene has him
 		if folk.state.get(pid, &"in") in [&"coming", &"going"]:
 			continue  # (walking in or out: he minds it once he's here)
+		if folk.happen != null and folk.happen.tomorrow.come_over(pid):
+			continue  # (he's come over to say something bigger: #2256, shoved for his place at the bar in the middle of it)
 		var done_to := bool(info.get("to_him", false)) and (String(info.get("owner", "")) == String(pid) or (info.get("table", []) as Array).has(String(pid)))
 		if not notices(man, actor, at, done_to):
 			continue
@@ -196,7 +221,7 @@ func broke(row_id: String, actor: Node3D, at: Vector3, info: Dictionary = {}) ->
 		_answered[k] = true
 		var n := _keep(pid, ak, row_id)
 		var who := "owner" if String(info.get("owner", info.get("regular", ""))) == String(pid) else "other"
-		var a := answer_for(r, pid, actor, who, n)
+		var a := answer_for(r, pid, actor, who, n, bool(info.get("late", false)))
 		var text := ""
 		if spoke < int(r.get("speak", 1)) and String(a.get("line", "")) != "" and String(a.get("act", "")) in SAYS_ON_ARRIVAL:
 			pass  # (his act says it, there: MannersAct)
@@ -236,7 +261,8 @@ func _incident(row_id: String, ak: String) -> int:
 
 
 ## The first of row `r`'s answers that fits `pid` (who: owner | other; hot; band; n).
-func answer_for(r: Dictionary, pid: StringName, actor: Node, who: String, n: int) -> Dictionary:
+## (`late`: he comes to it only now, #2230: the answers marked `late` are for that, the rest for then.)
+func answer_for(r: Dictionary, pid: StringName, actor: Node, who: String, n: int, late := false) -> Dictionary:
 	var hot := temper(pid) >= _n("hot_at", 0.6)
 	var bd := band(pid, actor)
 	for a: Dictionary in r.get("answers", []):
@@ -247,6 +273,8 @@ func answer_for(r: Dictionary, pid: StringName, actor: Node, who: String, n: int
 		if a.has("band") and not (a.band as Array).has(String(bd)):
 			continue
 		if a.has("n") and n < int(a.n):
+			continue
+		if a.has("late") and bool(a.late) != late:
 			continue
 		return a
 	return {}
@@ -288,7 +316,9 @@ func _later_effects(r: Dictionary, a: Dictionary, pid: StringName, man: HumanBod
 		if int(a.get("owed", 0)) > 0:
 			e["owed"] = int(e.get("owed", 0)) + int(a.owed)
 		if bool(a.get("bar", false)):
-			e["barred"] = _day()  # (told out of the house: nothing poured till the town's day turns)
+			# (Told out of the house: nothing poured for `barred_days` town days, today the first, #2231.)
+			e["barred"] = _day()
+			e["until"] = maxi(int(e.get("until", -1)), _day() + maxi(1, int(a.get("barred_days", 1))) - 1)
 
 
 ## A line said `say_s` on (and a beat more for a second man), to `actor`; the text ("" if none).
@@ -300,7 +330,9 @@ func _say_later(man: HumanBody, id: String, actor: Node3D, nth: int, slots: Dict
 		text = folk.barks.words_said(String(man.person_id), id, seed, folk.town_day(), slots)
 	if text == "":
 		return ""
-	folk._later.append([_ran() + (after if after >= 0.0 else _n("say_s", 0.8)) + 1.2 * nth, man, text, null, 0.0,
+	# (Not over his own last words: "You break it, you pay for it!" lost "He's down, damn you! Get out", #2230.)
+	var wait := maxf(after if after >= 0.0 else _n("say_s", 0.8), Speech.left_s(man) + 0.2)
+	folk._later.append([_ran() + wait + 1.2 * nth, man, text, null, 0.0,
 			{"tier": Speech.Tier.PLAYER, "key": id, "to": actor}])
 	folk.heard.append([String(man.person_id), id, text])
 	return text
@@ -323,19 +355,80 @@ func start_act(kind: String, man: HumanBody, actor: Node3D, r: Dictionary, a: Di
 	var act := MannersAct.new(self, kind, man, actor, r, a, info)
 	if act.ok:
 		acts.append(act)
-		if kind == "put_out":
+		if kind == "put_out" and actor is Player:
 			_out_tries += 1
 
 
 # --- Blows in the house (#2206) ----------------------------------------------------------------------------
 
-## Is Harlan told out of the house tonight (the barkeep's `bar` answer, till the town's day turns)?
+## Is Harlan told out of the house (the barkeep's `bar` answer, for its `barred_days`)?
 func barred() -> bool:
+	return barred_till() >= _day()
+
+
+## The last town day the house won't serve him, by the longest of what he's told out for; -1 for none.
+func barred_till() -> int:
+	var last := -1
 	var mine: Dictionary = (held.get(String(BarService.BARKEEP), {}) as Dictionary).get(HARLAN, {})
 	for row_id: String in mine:
-		if int((mine[row_id] as Dictionary).get("barred", -1)) == _day():
-			return true
-	return false
+		var e: Dictionary = mine[row_id]
+		last = maxi(last, int(e.get("until", e.get("barred", -1))))  # (a save from before #2231: that day only)
+	return last
+
+
+## Told out this very day? Then there's no talking him round till tomorrow.
+func told_out_today() -> bool:
+	var mine: Dictionary = (held.get(String(BarService.BARKEEP), {}) as Dictionary).get(HARLAN, {})
+	return mine.values().any(func(e: Dictionary) -> bool: return int(e.get("barred", -1)) == _day())
+
+
+## Barred since an earlier day: he'll take a round for the house, or what's owed for damage, off it (BarService).
+func may_shorten() -> bool:
+	return barred() and not told_out_today()
+
+
+## Is he in no mood to stand Harlan a drink: barred, or bought his way back in only today (two rounds make the barkeep
+## warm, and he set one down "on the house" seconds after letting him back)?
+func no_favours() -> bool:
+	return barred() or _paid_day == _day()
+
+
+## `days` off the ban, for something paid today. True if that's the end of it.
+func shorten(days: int) -> bool:
+	_paid_day = _day()
+	var mine: Dictionary = (held.get(String(BarService.BARKEEP), {}) as Dictionary).get(HARLAN, {})
+	for row_id: String in mine:
+		var e: Dictionary = mine[row_id]
+		if int(e.get("until", -1)) >= _day():
+			e.until = int(e.until) - days
+			e["said"] = _day()  # (what he says to being paid is today's word on it: not "No trouble tonight" on top)
+	return not barred()
+
+
+## He's told you so already this stay, at the bar: not again as he sees you in.
+func told_barred() -> void:
+	if _told_t < 0.0:
+		_told_t = _ran()
+
+
+## His line to a barred man: the one that names the day he can come back while there's more than today of it, else
+## tonight's. (`back` as you come in, `bar` as you ask for a drink.)
+func barred_line(what: String) -> String:
+	return ("manners.barred.days." if barred_till() > _day() else "manners.barred.") + what
+
+
+## The slot those lines fill: the weekday he'll serve you again.
+func barred_slots() -> Dictionary:
+	return {"day": Calendar.weekday_name(barred_till() + 1)}
+
+
+## The most town days any of row `row_id`'s answers bars him for.
+func _ban_days(row_id: String) -> int:
+	var n := 0
+	for a: Dictionary in (rows.get(row_id, {}) as Dictionary).get("answers", []):
+		if bool(a.get("bar", false)):
+			n = maxi(n, int(a.get("barred_days", 1)))
+	return n
 
 
 ## The fight between Harlan and `pid` (made, or begun again after `fight_s` quiet), `first` whoever struck now.
@@ -354,6 +447,8 @@ func _blow(p: Player, man: HumanBody, at: Vector3) -> void:
 	var f := _fight(String(man.person_id), HARLAN, "fist")
 	f["struck"] = _ran()
 	f["n"] = int(f.n) + 1
+	if TownStrangers.is_one(man.person_id) and folk.happen != null and folk.happen.strangers._leaned(man.person_id):
+		f["first"] = String(man.person_id)  # (he'd been at the house's people: the house doesn't mind who stops him, #2286)
 	if String(f.first) != HARLAN:
 		return  # (he struck first: hitting back isn't the house's quarrel with you)
 	broke("fists", p, at)
@@ -376,30 +471,179 @@ func _look_struck(harlan: Player) -> void:
 			continue
 		if String(f.first) != HARLAN and String(f.kind) == "fist":
 			continue
-		var man := _man(StringName(pid))
+		# (His body, awake or not: by `_man`, the awake's, a man knocked out cold was never answered for, #2230.)
+		var man := folk.folk_man(StringName(pid))
 		if man != null and (man.limp or not man.physiology.is_conscious()):
 			f["down"] = true
-			broke("fists_down", harlan, man.global_position)
+			_owe("fists_down", man)
+
+
+## The house owes Harlan `row_id`'s answer for what he did to `man`: answered now if the barkeep can, else as soon
+## as he's back and sees him (`_look_owed`), today.
+func _owe(row_id: String, man: HumanBody) -> void:
+	if _owes.has(row_id):
+		return
+	_incidents += 1
+	_owes[row_id] = {"at": man.global_position, "t": _ran(), "day": _day(), "incident": _incidents}
+
+
+## Does `pid` owe Harlan an answer for a man he's laid out, with Harlan there to be told (#2230)? Then that's first:
+## he doesn't run for the doctor (FetchHelp.claim) till he's seen to it, or `owe_first_s` have gone.
+func answers_first(pid: StringName) -> bool:
+	if pid != BarService.BARKEEP or folk == null:
+		return false
+	if acts.any(func(x: MannersAct) -> bool: return x.kind == "put_out" and x.actor is Player):
+		return true
+	for row_id: String in _owes:
+		if _ran() - float(_owes[row_id].t) < _n("owe_first_s", 6.0):
+			return true
+	return false
+
+
+## Your gun on the barkeep this moment: he says nothing of it till it's off him.
+func _covered(harlan: Player) -> bool:
+	var b := _brain(_man(BarService.BARKEEP))
+	return b != null and b.gives_up_to(harlan)
+
+
+func _look_owed(harlan: Player) -> void:
+	if _owes.is_empty() or harlan == null or folk.room == null or not folk.room.inside(harlan.global_position) or _covered(harlan):
+		return
+	for row_id: String in _owes.keys():
+		var o: Dictionary = _owes[row_id]
+		if int(o.day) != _day() or barred_till() >= _day() + _ban_days(row_id) - 1:
+			_owes.erase(row_id)  # (another day; or told out already, for as long as this or longer)
+			continue
+		# Seen where Harlan is now, if he's moved off from it.
+		var late := _ran() - float(o.t) > _n("late_s", 20.0)
+		if not broke(row_id, harlan, harlan.global_position if late else o.at as Vector3, {"incident": int(o.incident), "late": late}).is_empty():
+			_owes.erase(row_id)
+
+
+# --- A gun out in the house (#2230) ------------------------------------------------------------------------------
+
+## Is Harlan's gun out for the law's work, or a quarrel's: a crime's window open by him, a bound man, a fight, a
+## theft or a man who won't go in hand (TownHappenings)? The house lets that be. Strangers in and only drinking
+## (#2279) are no trouble yet.
+func _gun_has_cause(harlan: Player) -> bool:
+	if folk.law != null and (folk.law._crime_near(harlan) or folk.law.bound_in_reach(harlan) != null):
+		return true
+	if folk.happen == null:
+		return false
+	if folk.happen.strangers.rough.hot():
+		return true
+	return folk.happen.running.any(func(h: Dictionary) -> bool:
+		return not (h.kind == "strangers" and h.phase == "drink") and h.get("at") is Vector3 and (h.at as Vector3).distance_to(harlan.global_position) <= _n("gun_cause_m", 10.0))
+
+
+## Each look: his gun out in the house, seen by the barkeep. `gun_warn_s` of it and he's told once more to put it up
+## (after the room's own "Put that up or get out"); `gun_s` and he's told out for the night, as for a fight.
+func _look_gun(harlan: Player) -> void:
+	var out := harlan != null and folk.room != null and folk.room.inside(harlan.global_position) \
+			and harlan.drink != null and harlan.drink.gun_out()
+	if not out:
+		_gun_s = 0.0
+		return
+	if barred() or _gun_has_cause(harlan) or _covered(harlan):
+		return
+	var man := _man(BarService.BARKEEP)
+	if man == null or not notices(man, harlan, harlan.global_position):
+		return
+	var was := _gun_s
+	_gun_s += _n("look_s", 0.5)
+	if was < _n("gun_warn_s", 4.0) and _gun_s >= _n("gun_warn_s", 4.0):
+		broke("gun", harlan, harlan.global_position)
+	elif _gun_s >= _n("gun_s", 10.0):
+		broke("gun_out", harlan, harlan.global_position)
+
+
+# --- Held up (#2230): "Take whatever you want!" ----------------------------------------------------------------------
+
+## What a townsman has on him (TownMoney): cents, 0 for one it doesn't count (a scene's man, a stranger).
+func pocket_of(man: HumanBody) -> int:
+	if man == null or folk == null or folk.happen == null or folk.happen.money == null or folk.folk_man(man.person_id) != man \
+			or folk._person(man.person_id).has("act"):
+		return 0
+	return folk.happen.money.has(man.person_id)
+
+
+## The man Harlan has at gunpoint with his hands up, in reach, with money on him; or null.
+func held_up(p: Player) -> HumanBody:
+	if p == null or p.drink == null or not p.drink.gun_out() or not p.input_enabled:
+		return null
+	for pid: StringName in folk.people:
+		var man := folk.folk_man(pid)
+		if man == null or man.limp or man.global_position.distance_to(p.global_position) > _n("rob_m", 2.0):
+			continue
+		var b := _brain(man)
+		if b != null and not b.held and b.gives_up_to(p) and pocket_of(man) > 0:
+			return man
+	return null
+
+
+## E at him: what he has is yours, and everyone who sees it keeps it. The cents taken.
+func rob(p: Player) -> int:
+	var man := held_up(p)
+	if man == null or p.purse == null:
+		return 0
+	var c := folk.happen.money.taken(man.person_id)
+	p.purse.take(c, &"robbed")
+	if p.wounds != null:
+		p.wounds.say("You take what he has: %s. You have %s." % [PlayerPurse.money(c), PlayerPurse.money(p.purse.cents)], 3.0)
+	log.append(["robbed", HARLAN, String(man.person_id), "", "", str(c)])
+	if folk.news != null:
+		# (Grave: all the town has it by morning, the doctor with them, and it's a charge against the badge.)
+		folk.news.law(&"robbed", man, p, man.global_position, {"grave": true})
+	if folk.regard != null:
+		folk.regard.saw_harlan("robbed", man.global_position, p, man)
+	_say_later(man, "manners.robbed.him", p, 0)
+	if folk.room != null and folk.room.inside(man.global_position, 0.5):
+		_owe("robbed", man)
+	return c
+
+
+## Each tick: the prompt while a man's hands are up to you, and E.
+func _rob_step(harlan: Player) -> void:
+	var man := held_up(harlan)
+	if man == null:
+		return
+	harlan.wounds.hint("E: take what he has (%s)" % PlayerPurse.money(pocket_of(man)), 0.4)
+	if Input.is_action_just_pressed(&"interact"):
+		rob(harlan)
+
+
+## Out cold on the floor himself (TryBrawl's `_put_down`, #2231)?
+static func floored(p: Player) -> bool:
+	return p != null and p.wounds != null and not p.wounds.physiology.is_conscious()
 
 
 ## Each look: told out and still in the room (or back in it), the barkeep comes round to him (`put_out`),
-## `out_tries` times a stay, `out_again_s` apart; after, he's only refused.
+## `out_tries` times a stay, `out_again_s` apart; after, he's only refused. Barred since an earlier day (#2231), he's
+## told so once he's seen, and has `barred_stay_s` to say his piece at the bar (`shorten`) before he's put out; not
+## at all the day he's paid something. A story's scene in the room is let be.
 func _look_barred(harlan: Player) -> void:
 	var inside := harlan != null and folk.room != null and folk.room.inside(harlan.global_position)
 	var came_in := inside and not _in_house
 	_in_house = inside
 	if not inside:
 		_out_tries = 0
+		_told_t = -1.0
 		return
-	if not barred() or acts.any(func(x: MannersAct) -> bool: return x.kind == "put_out"):
+	if not barred() or folk._story_on(true) or floored(harlan) or _covered(harlan) or acts.any(func(x: MannersAct) -> bool: return x.kind == "put_out"):
 		return
 	if _out_tries >= int(_n("out_tries", 2.0)) or _ran() - _out_t < _n("out_again_s", 20.0):
 		return
 	var man := _man(BarService.BARKEEP)
 	if man == null or not man.physiology.is_conscious() or man.limp or not notices(man, harlan, harlan.global_position):
 		return
+	if not told_out_today():
+		if _told_t < 0.0:
+			_told_t = _ran()
+			_say_later(man, barred_line("back"), harlan, 0, barred_slots())
+		if _paid_day == _day() or _ran() - _told_t < _n("barred_stay_s", 30.0):
+			return
 	if came_in or _out_tries > 0:
-		_say_later(man, "manners.barred.back", harlan, 0)
+		_say_later(man, barred_line("back"), harlan, 0, barred_slots())
 	start_act("put_out", man, harlan, rows.get("fists", {}), {}, {})
 
 
@@ -426,13 +670,21 @@ func owed() -> int:
 	return c
 
 
-## A drink bought at the surcharge: a dearer drink used up; anything owed paid (the `paid` regard).
+## A drink bought at the surcharge: a dearer drink used up; anything owed paid.
 func paid() -> void:
 	var mine: Dictionary = (held.get(String(BarService.BARKEEP), {}) as Dictionary).get(HARLAN, {})
 	for row_id: String in mine:
 		var e: Dictionary = mine[row_id]
 		if int(e.get("left", 0)) > 0:
 			e.left = int(e.left) - 1
+	settle()
+
+
+## What's owed for damage paid (the `paid` regard).
+func settle() -> void:
+	var mine: Dictionary = (held.get(String(BarService.BARKEEP), {}) as Dictionary).get(HARLAN, {})
+	for row_id: String in mine:
+		var e: Dictionary = mine[row_id]
 		if int(e.get("owed", 0)) > 0:
 			e.owed = 0
 			e["paid"] = true
@@ -452,16 +704,22 @@ func step(delta: float) -> void:
 			ended.append(x.describe() + " " + x.why)
 			if ended.size() > 20:
 				ended.pop_front()
+	if folk == null:
+		return
+	var harlan := folk.get_tree().get_first_node_in_group(&"player") as Player if folk.is_inside_tree() else null
+	if harlan != null and harlan.drink != null and harlan.drink.gun_out():
+		_rob_step(harlan)
 	_look -= delta
-	if _look > 0.0 or folk == null:
+	if _look > 0.0:
 		return
 	_look = _n("look_s", 0.5)
-	var harlan := folk.get_tree().get_first_node_in_group(&"player") as Player if folk.is_inside_tree() else null
 	_look_chairs()
 	_look_spots(harlan)
 	_look_tracked(harlan)
 	_look_stare()
 	_look_struck(harlan)
+	_look_owed(harlan)
+	_look_gun(harlan)
 	_look_barred(harlan)
 	look_later(harlan)
 
@@ -697,6 +955,8 @@ func look_later(harlan: Player) -> void:
 			var him: Node3D = harlan if ak == HARLAN else _man(StringName(ak))
 			if him == null or man.global_position.distance_to(him.global_position) > _n("later_m", 6.0):
 				continue
+			if ak == HARLAN and pid == String(BarService.BARKEEP) and barred():
+				continue  # (barred: "No trouble tonight" and the glass owed you wait till you're let back in, #2231)
 			for row_id: String in (held[pid][ak] as Dictionary):
 				var e := holds(StringName(pid), ak, row_id)
 				if e.is_empty() or int(e.get("said", -1)) >= today or int(e.day) >= today:
@@ -710,6 +970,9 @@ func look_later(harlan: Player) -> void:
 				if not notices(man, him, him.global_position):
 					continue
 				e.said = today
+				for other: String in held[pid][ak]:  # (two rows with the one line, a man hit and a man down: said once)
+					if String((rows.get(other, {}) as Dictionary).get("later", "")) == String(r.get("later", "")) and not bool(r.get("kind", false)):
+						held[pid][ak][other]["said"] = today
 				if bool(r.get("kind", false)):
 					e["given"] = true
 					start_act("set_drink", man, him, r, {}, {})
@@ -742,7 +1005,7 @@ func kindness(harlan: Node3D, why: String) -> void:
 # --- The save --------------------------------------------------------------------------------------------------
 
 func to_dict() -> Dictionary:
-	return {"held": held.duplicate(true)}
+	return {"held": held.duplicate(true)}  # (what's owed isn't kept: a save is a sleep, and it's another day)
 
 
 func from_dict(dd: Dictionary) -> void:
@@ -751,11 +1014,11 @@ func from_dict(dd: Dictionary) -> void:
 		for ak: String in held[pid]:
 			for row_id: String in held[pid][ak]:
 				var e: Dictionary = held[pid][ak][row_id]
-				for k: String in ["n", "day", "said", "left", "owed", "price", "barred"]:
+				for k: String in ["n", "day", "said", "left", "owed", "price", "barred", "until"]:
 					if e.has(k):
 						e[k] = int(e[k])  # (JSON gives floats back)
 
 
 func report() -> Dictionary:
 	return {"held": held.duplicate(true), "log": log.slice(-30), "acts": acts.map(func(x: MannersAct) -> String: return x.describe()),
-			"surcharge": surcharge(), "ended": ended.duplicate(), "barred": barred(), "fights": _fights.duplicate(true)}
+			"surcharge": surcharge(), "ended": ended.duplicate(), "barred": barred(), "barred_till": barred_till(), "fights": _fights.duplicate(true)}

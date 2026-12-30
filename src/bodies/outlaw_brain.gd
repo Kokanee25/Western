@@ -132,6 +132,8 @@ const LEADER_HOLD := 0.15
 
 ## Where he can go in this town (set by whoever brought him in: TownLife), and his place at the bar.
 var places: Waypoints
+## The place a man leaving town goes out by (the valley has its own: TownStrangers).
+var way_out := &"west_edge"
 var bar_spot := &""
 ## What he means to do, in order. Steps: {do: &"go", to: <place>}, {do: &"drink", seconds, face},
 ## {do: &"harass", who, seconds, rough}, {do: &"call_out", who}, {do: &"duel", who},
@@ -187,6 +189,10 @@ var mood := Mood.CALM
 ## Held by a scene (SceneHold, #1050; No Justice's camp and cabin walk Joe so): while it's calm the
 ## scene walks and turns him, not his own business; a man squaring up to him, or a fight, is still his.
 var held := false
+## In a fist fight with you: the brawl walks and turns him (TryBrawlFoe) while it's no worse than fists.
+var fists := false
+## The last of those ended his way: he'd hit you till he'd made his point, and left it there (#2292).
+var fists_won := false
 var fear := 0.0
 ## Where his fear came from (`_scare`): why -> how much, all told.
 var fear_from := {}
@@ -407,6 +413,10 @@ var _free_to := Vector3.INF
 var _trail: Array[Vector3] = []
 const TRAIL_STEP := 0.5
 const TRAIL_MAX := 80
+## Led, and not a step nearer for this long (s): he looks for another way (`_go_along`).
+const LED_STUCK_S := 2.5
+var _led_stuck := 0.0
+var _led_at := Vector3.INF
 ## A ball in him since he gave up (`_hurt_given_up`).
 var _hit_given_up := false
 ## Down on the ground with his legs gone, how soon he looks again for a gun coming at him.
@@ -1177,6 +1187,8 @@ func _physics_step(delta: float) -> void:
 	_pick_fight(delta)
 	match mood:
 		Mood.CALM:
+			if fists:
+				return
 			if held and not _held_reacts():
 				return  # the scene has him
 			if not held and _mind_fire(delta):
@@ -1278,7 +1290,7 @@ func _social(delta: float) -> void:
 			body.set_pose(&"wary")
 			if st == Relations.Stance.WARNING and _say_again <= 0.0:
 				say(&"warning")
-				_say_again = 7.0
+				_say_again = _warned_for()
 			_ease_off(delta)
 		Relations.Stance.THREAT:
 			# Covering him: gun out and on him, not firing unless it comes to it.
@@ -1312,6 +1324,18 @@ const RUNG_AFTER_FIGHT := 10.0
 var _fought_at := -99.0
 
 
+## How long till he says it again. One who'll do no more than warn (TownStrangers) says it less and less: stood by him in
+## a saloon, it was "Walk on, mister." every 7 s for four minutes (#2286's play).
+var _warnings := 0
+
+
+func _warned_for() -> float:
+	if relations.most != Relations.Stance.WARNING:
+		return 7.0
+	_warnings += 1
+	return minf(10.0 * pow(2.0, _warnings), 120.0)
+
+
 ## Stepping onto a new rung: say so.
 func _on_rung(from: Relations.Stance, to: Relations.Stance) -> void:
 	if _now - _fought_at < RUNG_AFTER_FIGHT:
@@ -1321,8 +1345,9 @@ func _on_rung(from: Relations.Stance, to: Relations.Stance) -> void:
 			Relations.Stance.WARY:
 				say(&"wary")
 			Relations.Stance.WARNING:
-				say(&"warning")
-				_say_again = 7.0
+				if relations.most != Relations.Stance.WARNING or _warnings == 0 or _say_again <= 0.0:
+					say(&"warning")
+					_say_again = _warned_for()
 			Relations.Stance.THREAT:
 				say(&"threat")
 				_say_again = 6.0
@@ -1371,6 +1396,8 @@ func _can_go_about() -> bool:
 		return true
 	# On his way out of town he keeps an eye on a man he's wary of, and keeps going.
 	var holds := Relations.Stance.WARNING if agenda[0].do == &"leave" else Relations.Stance.WARY
+	if relations.most == Relations.Stance.WARNING:
+		holds = Relations.Stance.THREAT  # (one who'll do no more than warn says it and gets on: stood beside him, you kept him in the saloon all night, #2286)
 	for who in relations.entries.keys():  # a copy (see above)
 		var e: Dictionary = relations.entries[who]
 		if is_instance_valid(who) and e.stance >= holds and not e.cowed:
@@ -1423,6 +1450,8 @@ func _go_about(delta: float) -> void:
 			_keep_post(delta)
 		&"duel":
 			done = _duel(step)
+		&"to":
+			_stand_at(step, delta)
 		_:
 			done = true
 	if done and not agenda.is_empty() and agenda[0] == step:
@@ -1459,6 +1488,10 @@ func _begin_step(step: Dictionary) -> void:
 		&"go":
 			if places and places.has(step.to):
 				_route = places.route(space, body.global_position, step.to, _exclude())
+		&"to":
+			if places:
+				var on := func(from: Vector3) -> Array[Vector3]: return places.route_to_point(space, from, step.at, _exclude())
+				_route = _side_way(space, step.at, on) if step.get("tries", 0) > 0 else on.call(body.global_position)
 		&"leave":
 			if places:
 				_route = _leave_way(space)
@@ -1491,10 +1524,17 @@ const LEAVE_SIDESTEP_M := 1.6
 ## (#924: Lyle stood 12 minutes behind something, his way out asked and walked into again every 9 s,
 ## the same two points each time; the Kid, 61 s, the same way, Dec 10 and 13).
 func _leave_way(space: PhysicsDirectSpaceState3D) -> Array[Vector3]:
+	var on := func(from: Vector3) -> Array[Vector3]: return places.route(space, from, way_out, _exclude())
+	if _leave_tries == 0 or not places.has(way_out):
+		return on.call(body.global_position)
+	return _side_way(space, places.at(way_out), on)
+
+
+## The way a man takes when the straight one's blocked: a step to the side his walk can clear, the one most toward
+## `goal`, and `on` (from a point: the way on from there); as it was if there's none.
+func _side_way(space: PhysicsDirectSpaceState3D, goal: Vector3, on: Callable) -> Array[Vector3]:
 	var from := body.global_position
-	if _leave_tries == 0 or not places.has(&"west_edge"):
-		return places.route(space, from, &"west_edge", _exclude())
-	var out := places.at(&"west_edge") - from
+	var out := goal - from
 	out.y = 0.0
 	var toward := out.normalized() if out.length() > 0.01 else Vector3.FORWARD
 	# The steps he can take (a sweep each), most toward the road out first; the town's way asked on
@@ -1508,12 +1548,12 @@ func _leave_way(space: PhysicsDirectSpaceState3D) -> Array[Vector3]:
 			steps.append([dir.dot(toward), side])
 	steps.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 	for s: Array in steps:
-		var on := places.route(space, s[1], &"west_edge", _exclude())
-		if not on.is_empty():
+		var rest: Array[Vector3] = on.call(s[1])
+		if not rest.is_empty():
 			var way: Array[Vector3] = [s[1]]
-			way.append_array(on)
+			way.append_array(rest)
 			return way
-	return places.route(space, from, &"west_edge", _exclude())
+	return on.call(from)
 
 
 ## Where a step of `move` from `from` ends if his walk's own sweep (HumanBody._slide: its ball, height and
@@ -1548,8 +1588,8 @@ func _clear_step(space: PhysicsDirectSpaceState3D, from: Vector3, move: Vector3)
 ## afresh; never stood frozen, walking into the same thing for good (#924).
 func _leave_failed() -> void:
 	var d := INF
-	if places != null and places.has(&"west_edge"):
-		var v := places.at(&"west_edge") - body.global_position
+	if places != null and places.has(way_out):
+		var v := places.at(way_out) - body.global_position
 		v.y = 0.0
 		d = v.length()
 	if d < _leave_best - 1.0:
@@ -1567,11 +1607,64 @@ func _leave_failed() -> void:
 
 ## Is he at the road out of town (the leave step's end)? Only there is he gone (#562).
 func _at_way_out() -> bool:
-	if places == null or not places.has(&"west_edge"):
+	if places == null or not places.has(way_out):
 		return false
-	var d := places.at(&"west_edge") - body.global_position
+	var d := places.at(way_out) - body.global_position
 	d.y = 0.0
 	return d.length() <= WAY_OUT_M
+
+
+## To a point (`at`) and there he stays, facing `face`, till he's given something else to do (TownStrangers: a place at
+## the bar, a man he's leaning on, his horse). Short of it by over `near` m, he looks for the way again in a while;
+## stopped on it TO_STUCK_S (s), he tries round to the side.
+const TO_STUCK_S := 1.0
+func _stand_at(step: Dictionary, delta: float) -> void:
+	if step.get("gun", false) and body.held_gun != null and body.physiology.can_hold("r"):
+		_stand_over(step, delta)
+		return
+	_ease_off(delta)
+	if not _walk_route(delta, float(step.get("speed", walk_speed))):
+		if _stuck > TO_STUCK_S:  # (someone's stood in his way: round him, not into him point after point)
+			step["tries"] = int(step.get("tries", 0)) + 1
+			_step_started = false
+		return
+	var off := (step.at as Vector3) - body.global_position
+	off.y = 0.0
+	if off.length() > float(step.get("near", 0.8)):
+		_leave_retry += delta
+		if _leave_retry > LEAVE_RETRY_S:
+			step["tries"] = int(step.get("tries", 0)) + 1
+			_step_started = false  # (`_begin_step` works the way out afresh)
+	body.set_pose(step.get("pose", &"stand"))
+	if step.has("face"):
+		body.face(step.face)
+
+
+## `gun`: there with his gun out, on the man he's robbing (`aim`) or on nobody yet, facing `face`.
+func _stand_over(step: Dictionary, delta: float) -> void:
+	if body.gun_holstered:
+		body.draw_gun()
+		Events.deed.emit(body, &"draw", step.get("aim"), body.global_position)
+	var m: Variant = step.get("aim")
+	if m is HumanBody and is_instance_valid(m) and (m as HumanBody).physiology.is_conscious():
+		body.face((m.parts[&"chest"] as Node3D).global_position if m.parts.has(&"chest") else m.global_position + Vector3.UP * 1.2)
+		body.set_pose(&"aim")
+		_step_deed -= delta
+		if _step_deed <= 0.0:
+			_step_deed = PlayerDeeds.EVERY
+			Events.deed.emit(body, &"aim_at", m, senses.eye())
+		return
+	body.set_pose(&"wary")
+	if step.has("face"):
+		body.face(step.face)
+
+
+## A shot let off at `point` for the noise of it (TownStrangers: over a room's heads), as true as his hand is.
+func fire_over(point: Vector3) -> void:
+	body.set_pose(&"aim")
+	body.face(point)
+	hand.dir = (point - (body.held_gun as RevolverModel).muzzle.global_position).normalized()
+	_fire_at(point, null)
 
 
 ## Along the way he worked out; true when he's there. Stuck on something, he tries the next point.
@@ -4305,6 +4398,17 @@ func _go_along(delta: float) -> void:
 	if _trail.size() > 1:
 		to = Vector3(_trail[0].x, me.y, _trail[0].z)
 	body.walk_to(to, walk_speed, delta)
+	# Caught on something your steps went round, or where you came by a way he can't (#2292: a card table, and he
+	# walked into it for the evening): the places' way to you, then your steps from there.
+	_led_stuck = _led_stuck + delta if Vector2(me.x - _led_at.x, me.z - _led_at.z).length() < 0.25 else 0.0
+	if _led_stuck <= 0.0:
+		_led_at = me
+	elif _led_stuck > LED_STUCK_S and places != null:
+		_led_stuck = 0.0
+		_led_at = me
+		var way: Array[Vector3] = places.route_to_point(World.space(body), me, by, _exclude(null))
+		if not way.is_empty():
+			_trail = way
 
 
 func describe() -> String:

@@ -217,7 +217,7 @@ func _nearest_plate(rb: RigidBody3D, s: Structure, at: Vector3) -> StructureMemb
 	for c in rb.get_children():
 		if not c is MeshInstance3D:
 			continue
-		var m: StructureMember = s.members.get(c.get_meta(&"member", &""))
+		var m: StructureMember = s.get_member(c.get_meta(&"member", &""))
 		if m and Dents.can_dent(m):
 			var d := (c as Node3D).global_position.distance_to(at)
 			if d < best_d:

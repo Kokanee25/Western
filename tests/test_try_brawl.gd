@@ -318,3 +318,118 @@ func test_the_towns_fist_fight_uses_the_brawls_blow_with_the_switch_on() -> void
 	check(b.get_node_or_null(^"BrawlTook") == null and not b.pose_offsets.has(&"neck"), "and it's gone after, his pose his own")
 	b.take_blow(b.parts.get(&"chest"), 30.0, b.global_position + Vector3.UP * 1.3)
 	check((b.get_node(^"Brain") as CivilianBrain).hurt_line() != &"hurt_fist", "and a later blow from nowhere isn't a fist's")
+
+
+# --- The long run's fights (#2206): the quiet ends, the reach, the haymaker read ---------------------------
+
+## A fight you don't fight ends: three of his blows unanswered and he's made his point.
+func test_a_man_beating_you_unanswered_makes_his_point_and_leaves_it() -> void:
+	Try.set_on(&"brawl", true, false)
+	await _player()
+	var man := _man("winner", Vector3(0, 0, -0.9), {"nerve": 0.9, "nosy": 0.5, "duty": 0.1, "temper": 1.0})
+	await physics_frames(30)
+	await _tap(&"fire", 4)
+	await physics_frames(20)
+	var foe: TryBrawlFoe = player.brawl.foes.get(man.get_instance_id())
+	check(foe != null and foe.fights(), "a hot man squares up to you")
+	var ended := -1
+	for i in 60 * 30:
+		await physics_frames(1)
+		if player.brawl.foes.is_empty():
+			ended = i
+			break
+	check(ended > 0, "the fight ends by itself (%s)" % [player.brawl.log.slice(-4)])
+	check_eq(_logged("hit_you").size(), int(TryBrawl.cfg("foe").point_blows), "after his three blows, no more")
+	check(not _logged("made_his_point").is_empty(), "he's made his point")
+	check(not (man.get_node(^"Brain") as CivilianBrain).held, "and his own brain has him again")
+
+
+## Behind your guard the whole time, he gives it up after `point_s`.
+func test_swinging_at_your_guard_he_gives_it_up() -> void:
+	Try.set_on(&"brawl", true, false)
+	await _player()
+	var man := _man("tired", Vector3(0, 0, -0.9), {"nerve": 0.9, "nosy": 0.5, "duty": 0.1, "temper": 1.0})
+	await physics_frames(30)
+	await _tap(&"fire", 4)
+	await physics_frames(20)
+	check(not player.brawl.foes.is_empty(), "he's in it")
+	Input.action_press(&"crouch")
+	var ended := -1
+	for i in 60 * 30:
+		await physics_frames(1)
+		if player.brawl.foes.is_empty():
+			ended = i
+			break
+	Input.action_release(&"crouch")
+	check(ended > 0 and float(ended) / 60.0 <= float(TryBrawl.cfg("foe").point_s) + 3.0, "it ends (%.1f s)" % (float(ended) / 60.0))
+	check(_logged("hit_you").is_empty() and not _logged("blocked").is_empty(), "nothing got through: %s" % [player.brawl.log.slice(-4)])
+
+
+## A man who's stopped fighting and is let be steps off, a wall behind him or not.
+func test_a_man_who_has_had_enough_and_is_let_be_steps_off() -> void:
+	Try.set_on(&"brawl", true, false)
+	await _player()
+	_box(Vector3(6, 3, 0.4), Vector3(0, 1.5, -1.5))  # a wall at his back
+	var man := _man("meek", Vector3(0, 0, -0.9), {"nerve": 0.5, "nosy": 0.5, "duty": 0.6})
+	await physics_frames(30)
+	var foe := player.brawl.engage(man)
+	foe.will = 0.4  # (stopped fighting, not yet backing)
+	foe.state = &"square"
+	var ended := -1
+	for i in 60 * 20:
+		await physics_frames(1)
+		if player.brawl.foes.is_empty():
+			ended = i
+			break
+	var fo := TryBrawl.cfg("foe")
+	check(ended > 0 and float(ended) / 60.0 <= float(fo.let_be_s) + float(fo.back_s) + 1.0, "over in %.1f s, his back to a wall" % (float(ended) / 60.0))
+	check(_logged("hit_you").is_empty() and _logged("made_his_point").is_empty(), "no blow, no point made: he'd had enough")
+
+
+## Your jab reaches a man stood at his own reach.
+func test_your_jab_reaches_a_man_at_his_own_reach() -> void:
+	Try.set_on(&"brawl", true, false)
+	await _player()
+	var man := _man("far", Vector3(0, 0, -float(TryBrawl.cfg("foe").reach_m)))
+	await physics_frames(30)
+	await _tap(&"fire", 4)
+	await physics_frames(20)
+	check(not _logged("landed").is_empty(), "it lands at %.2f m: %s" % [float(TryBrawl.cfg("foe").reach_m), player.brawl.log.slice(-3)])
+	check(player.wounds.hint_up() == TryBrawl.HINT, "and the fight's keys are on the screen")
+	check(man != null, "")
+
+
+## A wound haymaker is read by a man still fighting, by his nerve, once a wind; never by a man mid-swing.
+func test_a_fighting_man_reads_a_wound_haymaker_by_his_nerve() -> void:
+	Try.set_on(&"brawl", true, false)
+	await _player()
+	var man := _man("reader", Vector3(0, 0, -0.9), {"nerve": 0.9, "nosy": 0.5, "duty": 0.1, "temper": 1.0})
+	await physics_frames(30)
+	var foe := player.brawl.engage(man)
+	foe.will = 0.9
+	var read := 0
+	for n in 20:
+		foe.next_swing = 99.0  # (not swinging: free to see it)
+		foe.swing_t = -1.0
+		foe.quiet = 0.0
+		Input.action_press(&"fire")
+		await physics_frames(20)
+		if foe._reads_it:
+			read += 1
+		Input.action_release(&"aim")
+		# (let go without throwing it at him: the wind's what he reads)
+		player.brawl._btn[0].down = false
+		Input.action_release(&"fire")
+		await physics_frames(8)
+		if player.brawl.foes.is_empty():
+			break
+	check(read >= 9 and read <= 20, "a man of nerve 0.9 reads most of them (%d of 20)" % read)
+	if player.brawl.foes.is_empty():
+		return
+	foe.swing_t = 0.1
+	foe._wind_seen = false
+	Input.action_press(&"fire")
+	await physics_frames(16)
+	check(not foe._reads_it, "mid-swing he can't")
+	player.brawl._btn[0].down = false
+	Input.action_release(&"fire")

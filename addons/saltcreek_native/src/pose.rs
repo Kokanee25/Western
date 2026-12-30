@@ -300,7 +300,6 @@ pub fn joints(man: &mut Man, goals: &[[f32; 3]; 17], j: &Job) {
     let n = man.ch.len();
     man.rots.resize(n, [0.0; 3]);
     let blend = j.blend as f32;
-    let d = j.delta as f32;
     let leans = j.leans.len() == n;
     for i in 0..n {
         let ch = man.ch[i];
@@ -327,11 +326,17 @@ pub fn joints(man: &mut Man, goals: &[[f32; 3]; 17], j: &Job) {
             }
             Some((o, v)) => {
                 if j.delta > 0.0 && (*o != [0.0; 3] || *v != [0.0; 3]) {
-                    for k in 0..3 {
-                        v[k] += (-o[k] * 220.0 - v[k] * 18.0) * d;
-                    }
-                    for k in 0..3 {
-                        o[k] += v[k] * d;
+                    // In steps of a thirtieth of a second at most (HumanBody.FLINCH_STEP: stepped
+                    // once over a far man's 0.133 s tick the spring grew instead of dying away).
+                    let n = ((j.delta * 30.0 - 0.001).ceil() as i64).max(1);
+                    let h = (j.delta / n as f64) as f32;
+                    for _ in 0..n {
+                        for k in 0..3 {
+                            v[k] += (-o[k] * 220.0 - v[k] * 18.0) * h;
+                        }
+                        for k in 0..3 {
+                            o[k] += v[k] * h;
+                        }
                     }
                 }
                 *o

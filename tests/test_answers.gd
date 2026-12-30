@@ -167,7 +167,8 @@ func test_the_shove_is_news_he_tells_on_and_says_to_your_face() -> void:
 		return
 	await physics_frames(2)
 	var news := valley.folk.news
-	var rough: Array = news.records.filter(func(r: Dictionary) -> bool: return r.get("rough", false))
+	# (His own: the strangers in that night are told of too, #2279.)
+	var rough: Array = news.records.filter(func(r: Dictionary) -> bool: return r.get("rough", false) and r.who == TownNews.HARLAN)
 	check_eq(rough.size(), 1, "one record of the shove")
 	if rough.is_empty():
 		return

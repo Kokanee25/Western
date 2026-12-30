@@ -193,6 +193,9 @@ func step(_delta: float) -> void:
 	var p := _player()
 	_let_go_step(p, _delta)
 	for i in range(_bound.size() - 1, -1, -1):
+		if not is_instance_valid(_bound[i]):
+			_bound.remove_at(i)  # (a stranger, gone with the hours: #2279)
+			continue
 		var m := _bound[i]
 		var b := _brain(m)
 		if b == null or not (b.arrested_by is Player) or not m.physiology.is_conscious():
@@ -221,6 +224,12 @@ func sober_step() -> void:
 	for k: String in kept.keys():
 		var e: Dictionary = kept[k]
 		if e.has("until") and folk._abs_hours() >= float(e.until):
+			var his: Variant = _cells.get(k)
+			if not e.get("folk", false) and his != null and is_instance_valid(his):
+				if folk.daybook != null and folk.daybook.seen_man_at((his as HumanBody).global_position):
+					continue  # (a stranger's time's up: out and gone when you're not looking, #2279)
+				(his as HumanBody).queue_free()
+			_cells.erase(k)
 			kept.erase(k)
 			folk.kept_out.erase(StringName(String(e.whom)))
 			log.append(["sober", String(e.whom), false, [], 0, k])
@@ -242,6 +251,9 @@ func jailed(man: HumanBody, harlan: Node3D, why := "", until := -1.0) -> String:
 	var townsman := whom != &"" and not folk._person(whom).is_empty()
 	kept[k] = {"since": folk._abs_hours(), "why": why if why != "" else ("shooter" if shooter else "man"), "whom": String(whom),
 			"name": folk.news.name_of(whom) if folk.news != null and whom != &"" else "", "folk": townsman}
+	if TownStrangers.is_one(whom) and folk.happen != null:
+		kept[k].why = kept[k].why if shooter else "strangers"
+		until = folk.happen.strangers.free_at() if until < 0.0 else until
 	if until >= 0.0:
 		kept[k]["until"] = until
 	if townsman:
@@ -249,19 +261,59 @@ func jailed(man: HumanBody, harlan: Node3D, why := "", until := -1.0) -> String:
 		folk._going_to[whom] = [&"jail", &"sit"]
 		folk._gone(whom)
 	else:
+		_bound.erase(man)
 		_cells[k] = man
 		var b := _brain(man)
 		if b != null:
 			b.follow = false  # he waits in there
-		var cell := _jail_spot("jail_cell")
+		var slot := _free_slot(k)
+		kept[k]["slot"] = slot
+		var cell := cell_spot(slot)
 		if not cell.is_empty():
 			man.global_position = cell[0]
 			man.face(cell[1])
 			man.set_meta(&"kept", true)  # (G there is let go, not the arrest's come-on: PlayerWounds)
 	log[-1].append(k)
+	if folk.badge != null:
+		folk.badge.job.booked(whom, String(kept[k].why), String(kept[k].name))  # (the deputy's fee, and the doctor's reading: #2259)
 	if folk.happen != null:
 		folk.happen.on_law(&"jailed", whom)
 	return k
+
+
+## The first cell with nobody of ours in it but `k`.
+func _free_slot(k: String) -> int:
+	var taken := {}
+	for o: String in kept:
+		if o != k and _cells.has(o):
+			taken[int(kept[o].get("slot", 0))] = true
+	for i in 3:
+		if not taken.has(i):
+			return i
+	return 0
+
+
+## Where a man sits in cell `slot` (0 the first), as `_jail_spot`.
+func cell_spot(slot: int) -> Array:
+	var first := _jail_spot("jail_cell")
+	if slot <= 0 or first.is_empty():
+		return first
+	var u := folk.roster.hall_use("jail", "cell_%d_bunk" % (slot + 1))
+	return [u[0], u[1]] if u.size() > 1 else first
+
+
+## The man kept by `key` got out by his friends (#2292): off the book, with nobody's word for it. His body, or null.
+func taken_out(key: String) -> HumanBody:
+	if not kept.has(key):
+		return null
+	var man: Variant = _cells.get(key)
+	log.append(["taken_out", String(kept[key].whom), false, [], 0, key])
+	kept.erase(key)
+	_cells.erase(key)
+	if man == null or not is_instance_valid(man):
+		return null
+	(man as HumanBody).remove_meta(&"kept")
+	return man as HumanBody
 
 
 ## The kept man by `key` freed by `harlan`: his hands, the book, the news, regard and lines; he walks off.
@@ -271,6 +323,8 @@ func let_go(key: String, harlan: Node3D) -> bool:
 	var e: Dictionary = kept[key]
 	kept.erase(key)
 	var whom := StringName(String(e.whom))
+	if folk.badge != null:
+		folk.badge.job.freed(whom)
 	var man: HumanBody = _cells.get(key)
 	var in_cell := _cells.has(key)
 	_cells.erase(key)
@@ -284,6 +338,8 @@ func let_go(key: String, harlan: Node3D) -> bool:
 			e.why == "shooter")
 	log[-1].append(key)
 	if folk.happen != null:
+		if TownStrangers.is_one(whom) and man != null:
+			folk.happen.strangers.night.loose[whom] = man  # (its body's theirs again, #2292)
 		folk.happen.on_law(&"let_go", whom)
 	_free(man, harlan, in_cell)
 	return true
@@ -388,10 +444,15 @@ func _kept_by(p: Node3D) -> String:
 	var d := cell_door()
 	if Vector2(p.global_position.x - d.x, p.global_position.z - d.z).length() > _n("let_go_m", 3.0):
 		return ""
-	for k: String in kept:
-		if _cells.has(k):
-			return k  # a man in a cell before one on the book alone
-	return String(kept.keys()[0])
+	var best := ""
+	var near := INF
+	for k: String in kept:  # a man in a cell before one on the book alone; of two, the nearest
+		var m: Variant = _cells.get(k)
+		best = k if best == "" and _cells.has(k) else best
+		if m != null and is_instance_valid(m) and (m as HumanBody).global_position.distance_to(p.global_position) < near:
+			near = (m as HumanBody).global_position.distance_to(p.global_position)
+			best = k
+	return best if best != "" else String(kept.keys()[0])
 
 
 ## A bound man of Harlan's in reach, in front of him (not one in a cell), or null.
@@ -481,23 +542,54 @@ static func faced(p: Player, m: Node3D, max_m: float, deg := 25.0) -> bool:
 	return to.length() <= max_m and rad_to_deg((-p.camera.global_basis.z).angle_to(to)) <= deg
 
 
-## The drunk G would walk to the jail: the badge on, no gun out, the nearest drunk townsman faced.
+## Two men in line: a metre nearer is worth this much nearer the middle; and two this close to each other in your view
+## are both the one you're looking at (deg).
+const IN_LINE_DEG := 1.0
+const SAME_DEG := 3.0
+
+
+## How far `m` is from the middle of your view (deg, across it: his head or his boots; a little more the further off he
+## is), INF if you don't face him within `max_m`.
+static func off_view(p: Player, m: HumanBody, max_m: float) -> float:
+	if not faced(p, m, max_m, 40.0):
+		return INF
+	var fwd := -p.camera.global_basis.z
+	var to := m.global_position - p.camera.global_position
+	return rad_to_deg(absf(Vector2(fwd.x, fwd.z).angle_to(Vector2(to.x, to.z)))) + Vector2(to.x, to.z).length() * IN_LINE_DEG
+
+
+## Is `m` the man you're looking at, of `people` on their feet within `max_m`? G is his or nobody's (#2230: G at Sarge
+## took the miner beside him).
+static func looked_at(p: Player, m: HumanBody, people: Dictionary, max_m: float) -> bool:
+	var his := off_view(p, m, max_m)
+	if his == INF:
+		return false
+	for v: Variant in people.values():
+		var o := v as HumanBody if is_instance_valid(v) else null
+		if o != null and o != m and not o.limp and off_view(p, o, max_m) < his - SAME_DEG:
+			return false
+	return true
+
+
+## The drunk G would walk to the jail: the badge on, no gun out, the drunk townsman you're looking at.
 func drunk_in_front(p: Player) -> HumanBody:
 	if p == null or not StoryState.has_fact("nolaw.deputy") or (p.drink != null and p.drink.gun_out()):
 		return null
 	var best: HumanBody = null
-	var best_d := INF
+	var best_off := INF
 	for pid: StringName in folk.people:
 		var m: HumanBody = folk.people[pid]
 		if m == null or not is_instance_valid(m) or _led.has(pid) or not drunk(m) or not faced(p, m, _n("lead_m", 4.0)):
 			continue
 		if SceneHold.answers_for(&"arrest", m) or (folk.news != null and folk.news._is_story(pid)):
 			continue
-		var dd := m.global_position.distance_to(p.global_position)
-		if dd < best_d:
-			best_d = dd
+		if folk.happen != null and folk.happen.tomorrow.come_over(pid):
+			continue  # (he's come over to have it out: that first, and no hint held over what he says, #2256)
+		var off := off_view(p, m, _n("lead_m", 4.0))
+		if off < best_off:
+			best_off = off
 			best = m
-	return best
+	return best if best != null and looked_at(p, best, folk.people, _n("lead_m", 4.0)) else null
 
 
 ## Walk `m` to the jail: his day waits while he comes (as Sarge's), his word on it.
@@ -570,7 +662,10 @@ func _tank_step(delta: float, p: Player) -> void:
 		if float(_led[pid]) > 0.0:
 			continue
 		_led[pid] = 0.5
-		walk_behind(m.get_node_or_null(^"Brain") as CivilianBrain, m, p, door)
+		var b := m.get_node_or_null(^"Brain") as CivilianBrain
+		if b != null:
+			folk.roster._stand_up(b)  # (sat at a table he never got up for it: his chair kept him, #2248)
+		walk_behind(b, m, p, door)
 
 
 ## A pace behind Harlan on his way to `door`; the last of it, the door itself (TownDrunk's walk, shared).
@@ -665,6 +760,8 @@ func tank(man: HumanBody, harlan: Node3D) -> String:
 			"folk": true, "until": sober_until()}
 	sleep_off(whom)
 	log[-1].append(k)
+	if folk.badge != null:
+		folk.badge.job.booked(whom, "drunk", String(kept[k].name))
 	return k
 
 

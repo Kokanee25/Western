@@ -419,9 +419,20 @@ func held_nodes() -> int:
 ## What its mesh node draws and how it's placed, read without making the node at rest (its batch).
 func drawn_mesh() -> Mesh:
 	if _rest_data != null:
-		return _rest_data[_R_MESH]
+		var kept: Variant = _rest_data[_R_MESH]
+		return (kept as MeshRecipe).mesh() if kept is MeshRecipe else kept
 	var mi := drawn_node()
 	return mi.mesh if mi else null
+
+
+## What its mesh is made from, if it's a shared board's or shared strips' (MeshRecipe, #2209): read
+## without making the mesh a resting member in an instanced batch has let go. Null for any other mesh.
+func drawn_recipe() -> MeshRecipe:
+	if _rest_data != null:
+		var kept: Variant = _rest_data[_R_MESH]
+		return kept if kept is MeshRecipe else MeshRecipe.of(kept)
+	var mi := drawn_node()
+	return MeshRecipe.of(mi.mesh) if mi else null
 
 
 func drawn_material() -> Material:
@@ -452,7 +463,9 @@ func drawn_meta(name: StringName, default: Variant = null) -> Variant:
 ## Take its mesh and shape nodes out of the tree (the structure has it in a batch): the body keeps
 ## the shape. Only as built: child 0 its mesh, child 1 its shape. `free_nodes` (and plain nodes, as built
 ## and the member's only piece): the nodes freed, what they were kept as data (`_rest_data`).
-func rest(free_nodes := false) -> void:
+## `by_recipe` (it's drawn as instances of a unit board: Structure's `_batch_inst`): a shared board's
+## mesh isn't kept either, only what it's made from (MeshRecipe, #2209).
+func rest(free_nodes := false, by_recipe := false) -> void:
 	if resting() or get_child_count() < 2:
 		return
 	var mi := get_child(0) as MeshInstance3D
@@ -475,7 +488,9 @@ func rest(free_nodes := false) -> void:
 				metas[i * 2] = names[i]
 				metas[i * 2 + 1] = mi.get_meta(names[i])
 		var alike := [_given_name(mi), mi.visible, mi.cast_shadow, mi.layers, _given_name(cs)]
-		_rest_data = [mi.mesh, mi.material_override, mi.transform, metas, _alike.get_or_add(alike, alike), owner_id]
+		var recipe: MeshRecipe = MeshRecipe.of(mi.mesh) if by_recipe else null
+		_rest_data = [recipe if recipe != null else mi.mesh, mi.material_override, mi.transform, metas,
+				_alike.get_or_add(alike, alike), owner_id]
 		pieces = _NO_PIECES
 		mi.free()
 		cs.free()
@@ -518,15 +533,29 @@ static func _wired(n: Node) -> bool:
 	return false
 
 
+## Drawn on its own from now: its mesh node's mesh its own, not its shape's (PropKit.own_board, #1246).
+## At rest by a recipe (#2209) the shape's mesh isn't made first only to be put aside: own_board reads
+## the shape from a stand-in.
+func own_mesh() -> void:
+	if _rest_data != null:
+		_unpack(true)
+	PropKit.own_board(drawn_node())
+
+
 ## Its nodes made again from what they were (still aside: at rest), the member's piece again.
-func _unpack() -> void:
+## `to_own`: for `own_mesh` alone (a shared board's mesh may be the recipe's stand-in).
+func _unpack(to_own := false) -> void:
 	var d: Array = _rest_data
 	_rest_data = null
 	var mi := MeshInstance3D.new()
 	var alike: Array = d[_R_ALIKE]
 	if alike[0] != &"":
 		mi.name = alike[0]
-	mi.mesh = d[_R_MESH]
+	var kept: Variant = d[_R_MESH]
+	if kept is MeshRecipe:
+		mi.mesh = (kept as MeshRecipe).shape_only() if to_own else (kept as MeshRecipe).mesh()
+	else:
+		mi.mesh = kept
 	mi.material_override = d[_R_MATERIAL]
 	mi.transform = d[_R_PLACE]
 	mi.visible = alike[1]
@@ -609,6 +638,16 @@ func axis_index() -> int:
 	return a
 
 
+## `axis_index` for a size with no member (a resting row's: LoadRecord.take_row, MemberRows.axis_of).
+## The same rule, kept beside it; tests/test_town_memory.gd holds a row's record to its member's.
+static func axis_index_of(sz: Vector3) -> int:
+	var a := 0
+	for i in 3:
+		if sz[i] > sz[a]:
+			a = i
+	return a
+
+
 ## Unit vector along the member's length.
 func axis() -> Vector3:
 	return transform.basis[axis_index()].normalized()
@@ -626,18 +665,23 @@ func is_upright() -> bool:
 ## Vector2(breadth, depth) of the cross-section, depth being the side nearest vertical (what
 ## resists bending under gravity).
 func cross_section() -> Vector2:
-	var ai := axis_index()
+	return cross_section_of(transform.basis, size, char_depth)
+
+
+## `cross_section` of a member of this basis and size, charred `charred` deep (a resting row's too).
+static func cross_section_of(basis: Basis, sz: Vector3, charred: float) -> Vector2:
+	var ai := axis_index_of(sz)
 	var others: Array[int] = []
 	for i in 3:
 		if i != ai:
 			others.append(i)
-	var d0 := absf(transform.basis[others[0]].normalized().y)
-	var d1 := absf(transform.basis[others[1]].normalized().y)
+	var d0 := absf(basis[others[0]].normalized().y)
+	var d1 := absf(basis[others[1]].normalized().y)
 	var deep := others[0] if d0 >= d1 else others[1]
 	var broad := others[1] if deep == others[0] else others[0]
 	# Char has no strength: what's left is the sound wood inside it.
-	var burnt := char_depth * 2.0
-	return Vector2(maxf(size[broad] - burnt, 0.001), maxf(size[deep] - burnt, 0.001))
+	var burnt := charred * 2.0
+	return Vector2(maxf(sz[broad] - burnt, 0.001), maxf(sz[deep] - burnt, 0.001))
 
 
 ## Thinnest side of the sound wood left (m).
@@ -655,17 +699,27 @@ func volume() -> float:
 func weight(tuning: TimberTuning) -> float:
 	if consumed:
 		return 0.0
-	var c := char_depth * 2.0
-	var sound := maxf(size.x - c, 0.0) * maxf(size.y - c, 0.0) * maxf(size.z - c, 0.0) * solid_share
+	return weight_of(size, wood, char_depth, solid_share, tuning)
+
+
+## The weight (N) of a member of this size and wood, charred `charred` deep, `share` of it still there
+## (a resting row's too: nothing charred, all of it there).
+static func weight_of(sz: Vector3, of_wood: StringName, charred: float, share: float, tuning: TimberTuning) -> float:
+	var c := charred * 2.0
+	var sound := maxf(sz.x - c, 0.0) * maxf(sz.y - c, 0.0) * maxf(sz.z - c, 0.0) * share
 	# Char weighs about a fifth of the wood it was.
-	return (sound + (volume() - sound) * 0.2) * density(tuning) * 9.81
+	return (sound + (sz.x * sz.y * sz.z - sound) * 0.2) * density_of(of_wood, tuning) * 9.81
 
 
 ## kg/m³: masonry's from materials.json (MasonryMaterials), the rest TimberTuning's.
 func density(tuning: TimberTuning) -> float:
-	if wood != MasonryMaterials.OLD_STONE and MasonryMaterials.is_masonry(wood):
-		return MasonryMaterials.density(wood)
-	return float(tuning.wood(wood).density)
+	return density_of(wood, tuning)
+
+
+static func density_of(of_wood: StringName, tuning: TimberTuning) -> float:
+	if of_wood != MasonryMaterials.OLD_STONE and MasonryMaterials.is_masonry(of_wood):
+		return MasonryMaterials.density(of_wood)
+	return float(tuning.wood(of_wood).density)
 
 
 ## Stone, brick or adobe (MasonryMaterials.is_masonry): never burns, carves as stone, rings and
@@ -677,8 +731,9 @@ func is_masonry() -> bool:
 ## Where it is in the world now (it may be lying in the street as rubble).
 func world_aabb() -> AABB:
 	if _rest_data != null and is_inside_tree():
-		var mesh: Mesh = _rest_data[_R_MESH]
-		return global_transform * (_rest_data[_R_PLACE] as Transform3D) * (mesh.get_aabb() if mesh else AABB())
+		var kept: Variant = _rest_data[_R_MESH]
+		var mesh_box: AABB = (kept as MeshRecipe).aabb if kept is MeshRecipe else ((kept as Mesh).get_aabb() if kept != null else AABB())
+		return global_transform * (_rest_data[_R_PLACE] as Transform3D) * mesh_box
 	if _rest_nodes != null and is_inside_tree():
 		var kept: MeshInstance3D = _rest_nodes[0]
 		return global_transform * kept.transform * kept.get_aabb()

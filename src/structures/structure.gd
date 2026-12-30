@@ -37,7 +37,15 @@ static var members_rest := not "--no-member-rest" in OS.get_cmdline_user_args()
 ## StringName -> StructureMember
 var members := {}
 
-var _order: Array[StructureMember] = []
+## Its members that are nodes, in build order: all of them, unless some are rows (`sleep`, #2200).
+var _order: Array[StructureMember] = []:
+	get:
+		if sleep != null and sleep.order_stale:
+			sleep.fix_order()
+		return _order
+## Its members going to rows and coming back (StructureSleep; null: it never has). Whatever needs a
+## member gets it made again: `get_member`, `get_members`, `member_at`.
+var sleep: StructureSleep
 ## Below this a fallen piece has gone through the ground and is removed (Structure._physics_step).
 const LOST_BELOW := -5.0
 ## Rubble below this (world y) has gone through the ground (a viaduct over a gorge lowers it).
@@ -142,6 +150,27 @@ var _batch_arrays := {}
 ## so such boards batch only with boards facing the same way, merged in their own frame.
 var _batch_axes := {}
 var _batch_dirty := {}
+## Batch -> the ids of members that have left it since it was last drawn (`unbatch`). Only they come
+## out of what draws it, where they are, when that needs none of its other members (#2209: a ball into
+## a resting wall made its piece's members again, up to 512 of them, to draw the piece without one
+## board): an instanced batch moves its last instances into the board's place (`_inst_less`), a merged
+## one with members at rest collapses the board's stretch of vertices (`_merged_less`). Anything else
+## (`_batch_whole`: a member added, a look that wants places; a merged piece that's all nodes) is drawn
+## again from its list, as before.
+var _batch_gone := {}
+var _batch_whole := {}
+## Instanced batch drawn again since the build -> [its instances as its MultiMesh has them (20 floats
+## each), each instance's member's id]. Only these keep a copy: an untouched batch's instances are the
+## rendering server's alone.
+var _inst_live := {}
+## Merged batch with members at rest -> [each member's id in the order its mesh has them (&"" once its
+## stretch is collapsed), each one's first vertex (one more entry than members)]: read from its list the
+## first time one of them leaves (`_merged_note`).
+var _merged_at := {}
+## Counted for tests and measures: batches drawn again from every member they have, and members taken
+## out of one in place.
+static var batch_remakes := 0
+static var batch_edits := 0
 ## Batch -> [segments, role] for boards and strips shared by their shape (PropKit.shared_board,
 ## shared_strips) drawn by the library shader: drawn as instances of one board a metre each way
 ## (PropKit.unit_board; #1262), each board's place, size, seed, warp, nails and ground its instance's,
@@ -198,6 +227,16 @@ var _shadow_result: Array = []
 ## the batches (from one merged mesh the sun's shadow came out a little different on thin edges
 ## near the camera).
 var _shadow: MeshInstance3D
+## Where each batch's vertices sit in the built shadow (`_shadow`, merged of every batch at the build):
+## key -> Vector2i(first vertex, how many). A batch drawn again since has its stretch collapsed there
+## (`_shadow_zero`) and casts from `_shadow_new`, merged of those batches alone: only they keep their
+## arrays (`_batch_arrays`), not the whole building's (#2209: 1 to 2 KB a member, kept for a merge that
+## an untouched building never runs again).
+var _shadow_ranges := {}
+## Batches drawn again (or gone) since the built shadow, their stretch of it still to collapse.
+var _shadow_gone := {}
+var _shadow_going: Array = []
+var _shadow_new: MeshInstance3D
 var _by_stack: Array[StructureMember] = []  # see by_stack()
 var _show_after := {}  # members unbatched `soon`: shown when their batch is rebuilt
 var _hide_after := {}  # members batched after the build (a cut's ends): hidden when their batch has them
@@ -277,11 +316,22 @@ func _ready() -> void:
 
 
 func _first_look() -> void:
-	if not is_inside_tree() or _analysis_valid:
-		return
+	if not is_inside_tree() or _analysis_valid or (sleep != null and not sleep.whole()):
+		return  # (resting: its first analysis when it's whole, TownMemory)
 	var q := SettleQueue.find(get_tree())
 	if q:
 		q.queue_check(self)
+
+
+## Its first analysis asked for now (TownMemory, once a building that rested unanalysed is whole).
+func first_look() -> void:
+	if member_count() > SLICED_ABOVE:
+		_first_look()
+
+
+## Has it an analysis to bring up to date (`start_analysis`), or would the next be from the top?
+func analysed() -> bool:
+	return _analysis_valid and last_analysis != null
 
 
 func _notification(what: int) -> void:
@@ -333,9 +383,11 @@ func _on_ground_changed(area: Rect2) -> void:
 
 
 func rebuild() -> void:
+	if sleep != null:
+		sleep.drop()  # (its rows and cells with it: built again, it's whole)
 	_clear_batches()
 	_fire_look.clear()
-	for m in _order:
+	for m: StructureMember in members.values():
 		m.free()
 	members.clear()
 	_order.clear()
@@ -362,19 +414,192 @@ func build() -> void:
 
 
 func member_count() -> int:
+	if sleep != null and sleep.rows != null:
+		return members.size() + sleep.asleep_n()  # (nodes and rows: no need of them in order)
 	return _order.size()
 
 
+## The member of that id: made again if it's a row (#2200).
 func get_member(id: StringName) -> StructureMember:
-	return members.get(id)
+	var m: StructureMember = members.get(id)
+	if m == null and sleep != null and sleep.asleep_n() > 0:
+		return sleep.wake_id(id)
+	return m
 
 
+## Every member, in build order. One with members resting as rows is made whole for it, at once: a long
+## frame on a big building (counted: StructureSleep.whole_wakes). Ask for less where less will do:
+## `get_member`, `member_at`, `awake_members`, `members_of_kind`.
 func get_members() -> Array[StructureMember]:
+	if sleep != null and sleep.asleep_n() > 0:
+		sleep.wake_all(&"get_members")
 	return _order
 
 
+## Its members that are nodes now, in build order: all of them unless some rest as rows, which nothing
+## has happened to (what's hit, cut, charred, moving or held is always a node). Makes none.
+func awake_members() -> Array[StructureMember]:
+	return _order
+
+
+## Each member whose id holds `part`, as [id, its box in the structure's space], in build order: read
+## from the rows of those resting, none made (the sun's shafts ask for a house's siding every look).
+func boxes_with(part: String) -> Array:
+	var out: Array = []
+	if sleep == null or sleep.asleep_n() == 0:
+		for m in _order:
+			if String(m.member_id).contains(part):
+				out.append([m.member_id, m.structure_aabb()])
+		return out
+	var rows := sleep.rows
+	for row in rows.size():
+		var id := rows.ids[row]
+		if not String(id).contains(part):
+			continue
+		if rows.asleep[row] == 1:
+			out.append([id, rows.box_of(row)])
+		elif members.has(id):
+			out.append([id, (members[id] as StructureMember).structure_aabb()])
+	for m in sleep.extras:
+		if is_instance_valid(m) and String(m.member_id).contains(part):
+			out.append([m.member_id, m.structure_aabb()])
+	return out
+
+
+## Make it whole now if some of it rests as rows (a blast in reach: it breaks what the physics finds,
+## in the order it finds them).
+func wake_whole(why: StringName) -> void:
+	if sleep != null and sleep.asleep_n() > 0:
+		sleep.wake_all(why)
+
+
 func members_of_kind(kind: StringName) -> Array[StructureMember]:
+	if sleep != null and sleep.asleep_n() > 0:
+		for row in sleep.rows.asleep_of_kind(kind):
+			sleep.wake_row(row)
 	return _order.filter(func(m: StructureMember) -> bool: return m.kind == kind)
+
+
+## The member a query hit (`collider`, and its `shape`): the collider itself, or, where that's a cell
+## standing for members resting as rows (StructureCell), that shape's member made again. What isn't a
+## member comes back as it is.
+static func member_at(collider: Object, shape: int) -> Object:
+	if collider is StructureCell:
+		var c := collider as StructureCell
+		var m := c.structure.sleep.wake_row(c.row_at(shape)) if c.structure != null and c.structure.sleep != null else null
+		return m if m != null else collider
+	return collider
+
+
+## As `member_at` for what hit without saying which shape (a body's `body_entered`): the resting member
+## nearest `at` (world).
+static func member_near(collider: Object, at: Vector3) -> Object:
+	if collider is StructureCell:
+		var c := collider as StructureCell
+		if c.structure == null or c.structure.sleep == null or c.structure.sleep.rows == null:
+			return collider
+		var m := c.structure.sleep.wake_row(c.row_near(at, c.structure.sleep.rows))
+		return m if m != null else collider
+	return collider
+
+
+## A query's hit (a ray's or a shape's dictionary) with its collider the member, where it found a
+## resting one's cell: `member_at` on it, in place. Returns it.
+static func resolve(hit: Dictionary) -> Dictionary:
+	var c: Variant = hit.get("collider")
+	if c is StructureCell:
+		var m := member_at(c, int(hit.get("shape", -1)))
+		if m is StructureMember:
+			# (the hit is the member's now, its body's id too: a caller that carries on past it leaves
+			# out the one board, not the cell's every board)
+			hit["collider"] = m
+			hit["collider_id"] = m.get_instance_id()
+			hit["rid"] = (m as StructureMember).get_rid()
+			hit["shape"] = 0
+	elif c is StructureMember:
+		var s := (c as StructureMember).get_parent() as Structure
+		if s != null and s.sleep != null:
+			s.sleep.note_touched(c)  # (what a light looks at stays a node: it looks there every time)
+	return hit
+
+
+## A query's hit for something that only looks (a room's light): where it found a resting member's cell,
+## the row it rests as too, for the looker to read (#2262: no member is made): `rows` (the MemberRows),
+## `row` and `structure`; its collider is still the cell. A member that's a node is as the ray found it,
+## and stays one a while. Returns it.
+static func look(hit: Dictionary) -> Dictionary:
+	var c: Variant = hit.get("collider")
+	if c is StructureCell:
+		var cell := c as StructureCell
+		var sl := cell.structure.sleep if cell.structure != null else null
+		var row := cell.row_at(int(hit.get("shape", -1)))
+		if row < 0 or sl == null or sl.rows == null:
+			return hit
+		if sl.rows.asleep[row] == 0:
+			c = sl.wake_row(row)  # (a node already, its cell not gone yet: it's the member's)
+			if c != null:
+				hit["collider"] = c
+				hit["rid"] = (c as StructureMember).get_rid()
+		else:
+			sl.note_looked(row)
+			hit["structure"] = cell.structure
+			hit["rows"] = sl.rows
+			hit["row"] = row
+	if c is StructureMember:
+		var s := (c as StructureMember).get_parent() as Structure
+		if s != null and s.sleep != null:
+			s.sleep.note_touched(c)
+	return hit
+
+
+## The body to leave out to carry on past a `look`'s hit: the one board's, not its cell's every board
+## (it's made a node for it: the few boards a ray goes on past, a counter under a window).
+static func body_of(hit: Dictionary) -> RID:
+	if hit.has("row") and is_instance_valid(hit.structure):
+		var m := (hit.structure as Structure).sleep.wake_row(hit.row)
+		if m != null:
+			return m.get_rid()
+	return hit.rid
+
+
+## The kind and wood of what a query hit, where it's a member or a resting one's cell (no member is
+## made: a footstep's sound, a look at what's underfoot); [&"", &""] for anything else.
+static func surface_at(collider: Object, shape: int) -> Array[StringName]:
+	if collider is StructureMember:
+		return [(collider as StructureMember).kind, (collider as StructureMember).drawn_wood()]
+	if collider is StructureCell:
+		var c := collider as StructureCell
+		var row := c.row_at(shape)
+		if row >= 0 and c.structure != null and c.structure.sleep != null and c.structure.sleep.rows != null:
+			return [c.structure.sleep.rows.kind_of(row), c.structure.sleep.rows.drawn_wood_of(row)]
+	return [&"", &""]
+
+
+## Nothing of it is breaking, settling, burning or being drawn again, and its last analysis is done:
+## it may rest (TownMemory).
+func quiet() -> bool:
+	return unquiet() == &""
+
+
+## What it's still doing (`quiet`'s reason, for a measure's table); &"" when nothing.
+func unquiet() -> StringName:
+	if _settle_pending or not _breaking.is_empty():
+		return &"breaking"
+	if not _dirty.is_empty():
+		return &"changed members to settle"
+	if not _batch_dirty.is_empty() or _batch_task >= 0 or not _show_after.is_empty() or not _hide_after.is_empty():
+		return &"batches being drawn again"
+	if not _fire_look.is_empty():
+		return &"fire"
+	if _letting_go > 0:
+		return &"letting its analysis's records go"
+	if last_analysis != null and (last_analysis.busy() or last_analysis.left() > 0):
+		return &"analysis running"
+	if is_inside_tree():
+		var q := SettleQueue.find(get_tree())
+		if q != null and q.has(self):
+			return &"in the settle queue"
+	return &""
 
 
 ## Every member's box together, in its own space (nothing yet: an empty box).
@@ -386,6 +611,11 @@ func bounds() -> AABB:
 			var box := m.transform * AABB(-m.size * 0.5, m.size)
 			_bounds = box if first else _bounds.merge(box)
 			first = false
+		if sleep != null and sleep.asleep_n() > 0:
+			for row in sleep.rows.size():
+				if sleep.rows.asleep[row] == 1:
+					_bounds = sleep.rows.box_of(row) if first else _bounds.merge(sleep.rows.box_of(row))
+					first = false
 		_bounds_ok = true
 	return _bounds
 
@@ -393,7 +623,7 @@ func bounds() -> AABB:
 ## Whether any member could come within `radius` of `at` (world): its bounds that near. A scaled
 ## structure says yes (its own space isn't the world's in metres).
 func may_reach(at: Vector3, radius: float) -> bool:
-	if _order.is_empty():
+	if member_count() == 0:
 		return false
 	var b := bounds()
 	var basis := global_basis
@@ -406,7 +636,7 @@ func may_reach(at: Vector3, radius: float) -> bool:
 
 ## How far `at` (world) is from its bounds, its members as built (0 inside, or scaled).
 func bounds_distance(at: Vector3) -> float:
-	if _order.is_empty():
+	if member_count() == 0:
 		return INF
 	var b := bounds()
 	var basis := global_basis
@@ -418,9 +648,9 @@ func bounds_distance(at: Vector3) -> float:
 
 ## Its panes, kept (a blast looks at glass much further out than at timber: Blast.gather).
 func panes() -> Array[StructureMember]:
-	if _panes_of != _order.size():
-		_panes = members_of_kind(&"glass")
-		_panes_of = _order.size()
+	if _panes_of != member_count():
+		_panes = members_of_kind(&"glass")  # (a pane is never a row: none made for this)
+		_panes_of = member_count()
 	return _panes
 
 
@@ -449,11 +679,13 @@ func add_member(id_path: String, kind: StringName, wood: StringName, size: Vecto
 	m.pieces = [[mi, cs]]
 	members[id] = m
 	_order.append(m)
+	if sleep != null:
+		sleep.note_added(m)
 	if _bounds_ok:
 		_bounds = _bounds.merge(m.transform * AABB(-size * 0.5, size))
-	if _panes_of == _order.size() - 1:
+	if _panes_of == member_count() - 1:
 		# Kept up to date (a cut's ends made every blast re-filter all of them: #538).
-		_panes_of = _order.size()
+		_panes_of = member_count()
 		if kind == &"glass":
 			_panes.append(m)
 	return m
@@ -461,6 +693,7 @@ func add_member(id_path: String, kind: StringName, wood: StringName, size: Vecto
 
 ## Take a member out again before the support graph is worked out (BuildingAge: a board long gone).
 func remove_built(m: StructureMember) -> void:
+	wake_whole(&"remove_built")
 	invalidate_analysis()
 	if _batched.has(m):
 		_wood_zero(m, _batched[m])
@@ -488,6 +721,7 @@ var support_graph: SupportGraph  ## the packed graph it leaves (each member's ro
 
 
 func infer_from_geometry() -> void:
+	wake_whole(&"supports")
 	invalidate_analysis()
 	_by_stack.clear()
 	var n := _order.size()
@@ -759,6 +993,7 @@ func members_without_load_path(broken := {}) -> Array[StringName]:
 
 ## The members bottom-up (stack order, which never changes once built): sorted once, kept.
 func by_stack() -> Array[StructureMember]:
+	wake_whole(&"by_stack")
 	if _by_stack.size() != _order.size():
 		_by_stack = _order.duplicate()
 		_by_stack.sort_custom(func(a: StructureMember, b: StructureMember) -> bool: return a.stack_key < b.stack_key)
@@ -772,7 +1007,7 @@ func _batch_all() -> void:
 	if not batch_meshes:
 		for m in _order:
 			if m.resting() or m.get_child_count() > 0:
-				PropKit.own_board(m.drawn_node())  # (drawn on its own: its own mesh, #1246)
+				m.own_mesh()  # (drawn on its own: its own mesh, #1246)
 		return
 	var groups := {}
 	for m in _order:
@@ -823,7 +1058,7 @@ func _batch_all() -> void:
 	_set_inst_shadow()
 	if rest_batched and members_rest:
 		for m: StructureMember in _batched:
-			m.rest(_frees_rest_nodes())
+			m.rest(_frees_rest_nodes(), _batch_inst.has(_batched[m]))
 
 
 ## One material's members in pieces of at most BATCH_PIECE, each piece near together: sorted by
@@ -899,6 +1134,9 @@ func _any_fire(list: Array) -> bool:
 func _apply_batch(key: Array, list: Array, arrays: Array, fire: bool, inputs: Variant = null) -> void:
 	var mat: Material = key[0]
 	var old: MeshInstance3D = _batches.get(key)
+	_merged_at.erase(key)  # (a new mesh: where its members' vertices are is read again when it's wanted)
+	if _shadow_ranges.has(key):
+		_shadow_gone[key] = true
 	if list.is_empty() or arrays.is_empty():
 		if old:
 			old.queue_free()
@@ -919,9 +1157,11 @@ func _apply_batch(key: Array, list: Array, arrays: Array, fire: bool, inputs: Va
 		flags = Mesh.ARRAY_CUSTOM_R_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT
 	# What the shadow is merged from (`_merge_batches`): a board batch's members' own arrays (shared by
 	# shape) and where each sits, not a copy of its vertices (#1259: the copies were ~4 KB a member).
-	_batch_arrays[key] = arrays if frame == null or inputs == null else _shadow_source(inputs, frame)
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
+	_batch_arrays[key] = _shadow_part(arrays) if frame == null or inputs == null else _shadow_source(inputs, frame)
+	var mesh := shared_mesh(arrays, flags) if shares_meshes() else null
+	if mesh == null:
+		mesh = ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
 	if old == null:
 		old = MeshInstance3D.new()
 		old.name = "Batch"
@@ -1053,18 +1293,20 @@ static func char_material(look: Vector2) -> ShaderMaterial:
 ## left aside if it's resting (they're taken for a body of its own next: StructureMember.take_parts).
 func unbatch(m: StructureMember, soon := false, aside := false) -> void:
 	RubbleRest.touch(m)  # (its pieces lying at rest in a cell are their bodies' own again)
+	if m.resting() or m.get_child_count() > 0:
+		m.own_mesh()  # (drawn on its own from now: its own mesh, not its shape's, #1246; before its nodes go back in)
 	if not aside:
 		m.realise()
-	if m.resting() or m.get_child_count() > 0:
-		PropKit.own_board(m.drawn_node())  # (drawn on its own from now: its own mesh, not its shape's, #1246)
 	if not _batched.has(m):
 		return
 	var key: Array = _batched[m]
 	_batched.erase(m)
 	_slot.erase(m)
 	_hide_after.erase(m)
-	(_batch_members.get(key, []) as Array).erase(m)
-	_dirty_batch(key)
+	var list := _batch_members.get(key, []) as Array
+	_merged_note(key, list)  # (where each member's vertices are, before the list closes up)
+	list.erase(m)
+	_batch_less(key, m.member_id)
 	_own_fire_look(m)  # charred, it stays charred
 	var mi := m.drawn_node()
 	if not soon:
@@ -1122,7 +1364,20 @@ func _batch_new(m: StructureMember) -> void:
 		_rebuild_dirty_batches.call_deferred()
 
 
+## A batch to be drawn again from its list, whole.
 func _dirty_batch(key: Array) -> void:
+	_batch_whole[key] = true
+	if sleep != null and not _batch_inst.has(key):
+		# A merge reads its members' nodes: the piece's that rest as rows, made. (An instanced batch reads a
+		# row where it's written down: `_board_rows`.)
+		sleep.wake_key(key)
+	_batch_dirty[key] = true
+	_batch_gen[key] = int(_batch_gen.get(key, 0)) + 1
+
+
+## A member has left batch `key` (`unbatch`): drawn again without it, its other members left as they are.
+func _batch_less(key: Array, id: StringName) -> void:
+	(_batch_gone.get_or_add(key, []) as Array).append(id)
 	_batch_dirty[key] = true
 	_batch_gen[key] = int(_batch_gen.get(key, 0)) + 1
 
@@ -1150,9 +1405,19 @@ func _rebuild_dirty_batches() -> void:
 	for key: Array in _batch_dirty.keys():
 		if _batch_over(t0):
 			break
+		var gone: Array = _batch_gone.get(key, [])
+		_batch_gone.erase(key)
+		if not _batch_whole.erase(key) and not gone.is_empty() and _batch_take_out(key, gone):
+			_batch_dirty.erase(key)
+			_show_rebuilt(key)
+			continue
+		if sleep != null and not _batch_inst.has(key):
+			sleep.wake_key(key)  # (a merged piece drawn again without a member, with no way to do it in place)
+		_merged_at.erase(key)
 		var list: Array = (_batch_members.get(key, []) as Array).duplicate()
 		_batch_frame_units += list.size()
 		_batch_dirty.erase(key)
+		batch_remakes += 1
 		if _batch_inst.has(key):
 			_apply_instances(key, list)  # (no merge: its instances' data, here)
 			_show_rebuilt(key)
@@ -1389,8 +1654,12 @@ func _batch_done() -> void:
 			fire = false  # (the vertices weren't its members': drawn without places)
 			arrays[Mesh.ARRAY_CUSTOM2] = null
 		_apply_batch(j[0], j[2], arrays, fire, j[4])
-		if int(_batch_gen.get(j[0], 0)) == int(j[1]):
-			_show_rebuilt(j[0])
+		# The batch may have changed again since the job began (a second shot into the wall while the
+		# first's merge was out): the mesh just applied draws the members the job took, so a member is
+		# shown or hidden by whether it's among them, not by whether the batch is up to date. (Held
+		# till the batch was current, a board unbatched before the job was drawn by neither for as
+		# long as the next job took: #2209, ChatGPT's review of #2221.)
+		_show_rebuilt(j[0], null if int(_batch_gen.get(j[0], 0)) == int(j[1]) else j[2])
 	Prof.stop(&"batches", t)
 	_shadow_soon()
 	if not _batch_dirty.is_empty():
@@ -1403,11 +1672,14 @@ func batches_running() -> bool:
 
 
 ## Members unbatched `soon` shown now their batch is drawn without them (`key`; all with no key:
-## nothing left to rebuild).
-func _show_rebuilt(key: Variant = null) -> void:
+## nothing left to rebuild). `drawn`: the members the mesh just applied was merged from, when the
+## batch has changed again since (null: it's current).
+func _show_rebuilt(key: Variant = null, drawn: Variant = null) -> void:
 	for m: Variant in _hide_after.keys():
 		if key != null and _hide_after[m] != key:
 			continue
+		if drawn != null and not (drawn as Array).has(m):
+			continue  # (back in its batch since the job that drew this mesh began: it's not in it yet)
 		_hide_after.erase(m)
 		if is_instance_valid(m) and _batched.has(m) and (m as StructureMember).get_child_count() > 0:
 			var own := (m as StructureMember).get_child(0) as MeshInstance3D
@@ -1415,10 +1687,12 @@ func _show_rebuilt(key: Variant = null) -> void:
 				own.visible = false
 			_wood_back(m, _batched[m])
 			if rest_batched and members_rest:
-				(m as StructureMember).rest(_frees_rest_nodes())
+				(m as StructureMember).rest(_frees_rest_nodes(), _batch_inst.has(_batched[m]))
 	for m: Variant in _show_after.keys():
 		if key != null and _show_after[m] != key:
 			continue
+		if drawn != null and (drawn as Array).has(m):
+			continue  # (out of its batch since the job began: this mesh still draws it)
 		var was: Array = _show_after[m]
 		_show_after.erase(m)
 		if is_instance_valid(m):
@@ -1442,6 +1716,17 @@ static func _in_structure(arrays: Array, frame: Basis) -> Array:
 	return out
 
 
+## What the shadow's merge reads of a batch's arrays (`_merge_batches`): its vertices, normals and
+## index, the same packed arrays (nothing copied). Its tangents, colours, UVs and custom channels were
+## kept with them and never read again (#2209: two bytes of every three kept).
+static func _shadow_part(arrays: Array) -> Array:
+	var out: Array = []
+	out.resize(Mesh.ARRAY_MAX)
+	for slot: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_INDEX]:
+		out[slot] = arrays[slot]
+	return out
+
+
 ## A board batch's shadow source (#1259): each member's arrays and its place in the structure (the
 ## batch's frame and its place in that), not its vertices.
 static func _shadow_source(inputs: Array, frame: Basis) -> Dictionary:
@@ -1456,18 +1741,33 @@ static func _shadow_source(inputs: Array, frame: Basis) -> Dictionary:
 
 ## The shadow mesh now, on this thread (the build; tests).
 func _build_shadow() -> void:
-	_set_shadow(_merge_batches(_batch_arrays.values()))
+	var spans: Array = []
+	_set_shadow(_merge_batches(_batch_arrays.values(), spans))
+	# Where each batch's stretch is; the arrays themselves aren't kept (a batch drawn again brings its own).
+	_shadow_ranges.clear()
+	_shadow_gone.clear()
+	var keys := _batch_arrays.keys()
+	for i in keys.size():
+		_shadow_ranges[keys[i]] = spans[i]
+	_batch_arrays.clear()
+	_set_shadow_new(null)
 
 
 ## One set of mesh arrays of them all (vertices, normals, indices; empty for none). Pure data, no
 ## rendering calls: runs on a worker (a worker asking the rendering server for a mesh's arrays
 ## waits on the main thread, which deadlocks the moment the main thread waits on the worker).
 ## The batches sit at the structure's origin, so their vertices need no moving.
-static func _merge_batches(parts: Array) -> Array:
+## `spans` (if given) gets each part's stretch of the vertices, a Vector2i(first, how many) a part.
+static func _merge_batches(parts: Array, spans: Variant = null) -> Array:
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var indices := PackedInt32Array()
 	for part: Variant in parts:
+		if spans != null and not (spans as Array).is_empty():
+			var last: Vector2i = (spans as Array)[-1]
+			(spans as Array)[-1] = Vector2i(last.x, verts.size() - last.x)
+		if spans != null:
+			(spans as Array).append(Vector2i(verts.size(), 0))
 		if part is Dictionary:
 			_merge_shadow_source(part, verts, normals, indices)
 			continue
@@ -1485,6 +1785,9 @@ static func _merge_batches(parts: Array) -> Array:
 		else:
 			for i in v.size():
 				indices.append(base + i)
+	if spans != null and not (spans as Array).is_empty():
+		var last: Vector2i = (spans as Array)[-1]
+		(spans as Array)[-1] = Vector2i(last.x, verts.size() - last.x)
 	if verts.is_empty():
 		return []
 	var out: Array = []
@@ -1521,15 +1824,111 @@ static func _merge_shadow_source(src: Dictionary, verts: PackedVector3Array, nor
 
 
 func _set_shadow(arrays: Array) -> void:
-	_set_shadow_mesh(_shadow_mesh(arrays))
+	_set_shadow_mesh(_shadow_mesh(arrays, shares_meshes()))
+
+
+## Whether its batch and shadow meshes are asked for by what they hold (`shared_mesh`): a kit prop's are
+## (every chair's batch is the same vertices as the next chair's); a building's are its own.
+func shares_meshes() -> bool:
+	return false
+
+
+## The mesh of these arrays, one for every structure that asks for the same (#2209: the planned town's
+## 1,128 kit props held 3,714 batch, shadow and dress meshes, 321 MB of arrays, of which 96 MB were
+## distinct). By their bytes' MD5 and the format flags; held weakly, so the last prop to let go frees
+## it. Never changed in place: `_own_mesh` first.
+static var _shared_meshes := {}
+static var shared_made := 0
+static var shared_found := 0
+static var shared_us := 0  # (what the asking took, its hashing: tools/town_memory_run.gd prints it for the run in)
+static var shared_copied := 0  # (shared meshes copied to be changed in place, and what that took)
+static var shared_copy_us := 0
+
+
+static func shared_mesh(arrays: Array, flags: int) -> ArrayMesh:
+	var t0 := Time.get_ticks_usec()
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_MD5)
+	ctx.update(var_to_bytes(arrays))
+	var key := "%s|%d" % [ctx.finish().hex_encode(), flags]
+	var w: WeakRef = _shared_meshes.get(key)
+	var mesh := w.get_ref() as ArrayMesh if w != null else null
+	shared_us += Time.get_ticks_usec() - t0
+	if mesh != null:
+		shared_found += 1
+		return mesh
+	mesh = ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
+	mesh.set_meta(&"shared_flags", flags)
+	shared_made += 1
+	_sweep_shared()
+	_shared_meshes[key] = weakref(mesh)
+	return mesh
+
+
+## A mesh just made, or the one already made that holds the same (#2209: a kit member's own drawn mesh
+## and its dress layers; the valley's 757 props held 5,800 of them, 114 MB of arrays, 62 MB distinct).
+## Only a plain one-surface mesh with nothing kept on it but its arrays (a library board's, drawn from
+## its member's own seed, is its member's alone and is left out). Shared as `shared_mesh`'s are: held
+## weakly, never changed in place (`_own_mesh` first).
+static func shared_as_made(mesh: Mesh) -> Mesh:
+	var am := mesh as ArrayMesh
+	if am == null or am.get_surface_count() != 1 or am.surface_get_material(0) != null or am.get_blend_shape_count() > 0:
+		return mesh
+	if am.has_meta(&"shared_flags"):
+		return am
+	for meta in am.get_meta_list():
+		if meta != &"arrays":
+			return mesh
+	var t0 := Time.get_ticks_usec()
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_MD5)
+	ctx.update(var_to_bytes(am.get_meta(&"arrays") if am.has_meta(&"arrays") else am.surface_get_arrays(0)))
+	var format := am.surface_get_format(0)
+	var key := "made|%s|%d|%d" % [ctx.finish().hex_encode(), format, am.surface_get_primitive_type(0)]
+	var w: WeakRef = _shared_meshes.get(key)
+	var found := w.get_ref() as ArrayMesh if w != null else null
+	shared_us += Time.get_ticks_usec() - t0
+	if found != null:
+		shared_found += 1
+		return found
+	am.set_meta(&"shared_flags", format)
+	shared_made += 1
+	_sweep_shared()
+	_shared_meshes[key] = weakref(am)
+	return am
+
+
+static func _sweep_shared() -> void:
+	if _shared_meshes.size() >= 64 and _shared_meshes.size() % 64 == 0:
+		for k: String in _shared_meshes.keys():
+			if (_shared_meshes[k] as WeakRef).get_ref() == null:
+				_shared_meshes.erase(k)
+
+
+## `node`'s mesh to change in place: its own. One it shares (`shared_mesh`) is copied first, so the
+## other props that draw it are left as they are.
+static func _own_mesh(node: MeshInstance3D) -> ArrayMesh:
+	var mesh := node.mesh as ArrayMesh if node != null else null
+	if mesh == null or not mesh.has_meta(&"shared_flags") or mesh.get_surface_count() == 0:
+		return mesh
+	var t0 := Time.get_ticks_usec()
+	var own := mesh.duplicate() as ArrayMesh  # (its surfaces as they're stored: made again from its arrays, its normals came back a bit off)
+	own.remove_meta(&"shared_flags")
+	node.mesh = own
+	shared_copied += 1
+	shared_copy_us += Time.get_ticks_usec() - t0
+	return own
 
 
 ## The shadow mesh of merged arrays (null for none), on the main thread: made on a worker, the
 ## main thread used it before the rendering server had set it up (#538 tried it; the suite's
 ## barrel test caught it). ~30 ms here for the spec saloon, once a second while it changes.
-static func _shadow_mesh(arrays: Array) -> ArrayMesh:
+static func _shadow_mesh(arrays: Array, shared := false) -> ArrayMesh:
 	if arrays.is_empty():
 		return null
+	if shared:
+		return shared_mesh(arrays, 0)
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
@@ -1548,6 +1947,48 @@ func _set_shadow_mesh(mesh: ArrayMesh) -> void:
 		_shadow.layers = Layers.VIS_WALLS
 		add_child(_shadow, false, Node.INTERNAL_MODE_BACK)
 	_shadow.mesh = mesh
+
+
+## The shadow of the batches drawn again since the build (null: none).
+func _set_shadow_new(mesh: ArrayMesh) -> void:
+	if mesh == null:
+		if _shadow_new and is_instance_valid(_shadow_new):
+			_shadow_new.queue_free()
+		_shadow_new = null
+		return
+	if _shadow_new == null or not is_instance_valid(_shadow_new):
+		_shadow_new = MeshInstance3D.new()
+		_shadow_new.name = "ShadowNew"
+		_shadow_new.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		_shadow_new.layers = Layers.VIS_WALLS
+		add_child(_shadow_new, false, Node.INTERNAL_MODE_BACK)
+	_shadow_new.mesh = mesh
+
+
+## A batch's stretch of the built shadow collapsed in place (its vertices to one point: its triangles
+## are only its own, so they draw nothing; no mesh made, as PropBatch and RubbleRest do theirs).
+func _shadow_zero(key: Array) -> void:
+	var span: Variant = _shadow_ranges.get(key)
+	_shadow_ranges.erase(key)
+	if span == null:
+		return
+	_shadow_collapse((span as Vector2i).x, (span as Vector2i).y)
+	if _shadow_ranges.is_empty() and _shadow != null and is_instance_valid(_shadow):
+		_shadow.queue_free()  # (nothing of the built shadow left)
+		_shadow = null
+
+
+## `n` vertices of the built shadow from `first` collapsed in place (a batch's stretch, or one member's of it).
+func _shadow_collapse(first: int, n: int) -> void:
+	if n <= 0 or _shadow == null or not is_instance_valid(_shadow):
+		return
+	var mesh := _own_mesh(_shadow)
+	if mesh == null or mesh.get_surface_count() == 0:
+		return
+	var stride := RenderingServer.mesh_surface_get_format_vertex_stride(mesh.surface_get_format(0), mesh.surface_get_array_len(0))
+	var zeros := PackedByteArray()
+	zeros.resize(n * stride)
+	RenderingServer.mesh_surface_update_vertex_region(mesh.get_rid(), 0, first * stride, zeros)
 
 
 ## The shadow mesh again, soon: on a worker thread, one at a time, at most every
@@ -1574,6 +2015,8 @@ func _shadow_start() -> void:
 	_shadow_wanted = false
 	_shadow_last = World.now()
 	var parts := _batch_arrays.values()  # the arrays themselves are never changed, only replaced
+	_shadow_going = _shadow_gone.keys()  # (the batches this merge has anew: their old stretches go when it's in)
+	_shadow_gone.clear()
 	_shadow_task = WorkerThreadPool.add_task(func() -> void:
 		_shadow_result = _merge_batches(parts)
 		_shadow_done.call_deferred(), true, "structure shadow mesh")  # high priority: a low one can hang the quit (#392, #435)
@@ -1592,7 +2035,12 @@ func _shadow_done() -> void:
 	if not is_inside_tree():
 		Prof.stop(&"shadow_set", t)
 		return
-	_set_shadow(_shadow_result)
+	# The batches drawn again since the build cast from their own merge; their stretches of the built
+	# shadow go at the same moment.
+	for key: Array in _shadow_going:
+		_shadow_zero(key)
+	_shadow_going = []
+	_set_shadow_new(_shadow_mesh(_shadow_result, shares_meshes()))
 	Prof.stop(&"shadow_set", t)
 	_shadow_result = []
 	if _shadow_wanted:
@@ -1600,6 +2048,7 @@ func _shadow_done() -> void:
 
 
 func _clear_batches() -> void:
+	wake_whole(&"batches")
 	if _shadow_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_shadow_task)
 		_shadow_task = -1
@@ -1612,6 +2061,12 @@ func _clear_batches() -> void:
 	if _shadow and is_instance_valid(_shadow):
 		_shadow.free()
 	_shadow = null
+	if _shadow_new and is_instance_valid(_shadow_new):
+		_shadow_new.free()
+	_shadow_new = null
+	_shadow_ranges.clear()
+	_shadow_gone.clear()
+	_shadow_going = []
 	for key in _batches:
 		var mi: Node = _batches[key]
 		if is_instance_valid(mi):
@@ -1636,6 +2091,10 @@ func _clear_batches() -> void:
 	_batch_arrays.clear()
 	_batch_axes.clear()
 	_batch_dirty.clear()
+	_batch_gone.clear()
+	_batch_whole.clear()
+	_inst_live.clear()
+	_merged_at.clear()
 	_show_after.clear()
 	_hide_after.clear()
 	_fire_mats.clear()
@@ -1660,19 +2119,16 @@ func _instanced_boards() -> bool:
 ## The instanced batch a member goes in ([segments, role]), or null: a board or strips
 ## shared by shape (PropKit.shared_board, shared_strips) drawn by the library shader.
 func _inst_group(m: StructureMember) -> Variant:
-	var mesh := m.drawn_mesh()
-	if mesh == null or not _instanced_boards():
+	if not _instanced_boards():
+		return null
+	# (Read as what its mesh is made from: a resting member's shared mesh isn't kept, MeshRecipe.)
+	var recipe := m.drawn_recipe()
+	if recipe == null:
 		return null
 	var mat := m.drawn_material() as ShaderMaterial
 	if mat == null or mat.shader != WOOD_SHADER:
 		return null
-	if mesh.has_meta(&"board_shared"):
-		var k: Array = mesh.get_meta(&"board_shared")
-		return [PropKit.board_segments(k[0]), float(k[3])]
-	if mesh.has_meta(&"strips_shared"):
-		var sk: Array = mesh.get_meta(&"strips_shared")
-		return [PropKit.board_segments(sk[0]), 0.0]
-	return null
+	return [PropKit.board_segments(recipe.length()), recipe.role()]
 
 
 ## An instanced batch drawn as its members are now: each board (each strip of a strips member) an
@@ -1681,6 +2137,8 @@ func _inst_group(m: StructureMember) -> Variant:
 func _apply_instances(key: Array, list: Array) -> void:
 	var node: MultiMeshInstance3D = _batches.get(key)
 	_batch_arrays.erase(key)
+	if _shadow_ranges.has(key):
+		_shadow_gone[key] = true
 	_fire_mats.erase(key)
 	_looks.erase(key)
 	var buf := PackedFloat32Array()
@@ -1688,26 +2146,29 @@ func _apply_instances(key: Array, list: Array) -> void:
 	var n := 0
 	var bounds := [Vector3.INF, -Vector3.INF]
 	var ranges := {}  # member -> Vector2i(its first instance, how many)
-	for m: StructureMember in list:
-		var k := _board_rows(m, buf, shadow, bounds)
+	var building := _wood_collect is Dictionary
+	var ids: Array[StringName] = []  # (each instance's member: kept once it's drawn again, `_inst_live`)
+	for e: Variant in list:
+		var k := _board_rows(e, buf, shadow, bounds)
 		if k < 0:
-			m.drawn_node().visible = true
+			(e as StructureMember).drawn_node().visible = true
 		elif k > 0:
-			if _wood_collect is Dictionary:
-				ranges[m] = Vector2i(n, k)
+			if building:
+				ranges[e] = Vector2i(n, k)
+			else:
+				var id: StringName = sleep.rows.ids[e] if e is int else (e as StructureMember).member_id
+				for i in k:
+					ids.append(id)
 			n += k
 	var lo: Vector3 = bounds[0]
 	var hi: Vector3 = bounds[1]
 	if n == 0:
-		if node:
-			node.queue_free()
-		_batches.erase(key)
-		_inst_shadow.erase(key)
-		_inst_box.erase(key)
-		_wood_group_of.erase(key)
-		_wood_rows.erase(key)
-		_inst_shadow_soon()
+		_inst_none(key)
 		return
+	if building:
+		_inst_live.erase(key)
+	else:
+		_inst_live[key] = [buf, ids]
 	var ig: Array = _batch_inst[key]
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -1732,37 +2193,220 @@ func _apply_instances(key: Array, list: Array) -> void:
 	_inst_shadow_soon()
 
 
+## Nothing left of an instanced batch.
+func _inst_none(key: Array) -> void:
+	var node: Node = _batches.get(key)
+	if node:
+		node.queue_free()
+	_batches.erase(key)
+	_inst_live.erase(key)
+	_inst_shadow.erase(key)
+	_inst_box.erase(key)
+	_wood_group_of.erase(key)
+	_wood_rows.erase(key)
+	_inst_shadow_soon()
+
+
+## The members `gone` (ids) out of what draws batch `key`, in place: false if it can't be done without
+## reading the batch's other members (it's drawn again from its list then).
+func _batch_take_out(key: Array, gone: Array) -> bool:
+	return _inst_less(key, gone) if _batch_inst.has(key) else _merged_less(key, gone)
+
+
+## An instanced batch drawn without the members `gone`: for each of their instances the last one is
+## moved into its place and the count comes down by one, in the far lamps' boxes too. Needs the batch's
+## own copy of its instances (`_inst_live`: it has one once it's been drawn again from its list).
+func _inst_less(key: Array, gone: Array) -> bool:
+	var live: Variant = _inst_live.get(key)
+	var node := _batches.get(key) as MultiMeshInstance3D
+	if live == null or node == null or node.multimesh == null:
+		return false
+	var buf: PackedFloat32Array = live[0]
+	var ids: Array[StringName] = live[1]
+	var shadow: PackedFloat32Array = _inst_shadow.get(key, PackedFloat32Array())
+	live[0] = PackedFloat32Array()  # (their only holders while they're written: no copy of the whole on write)
+	_inst_shadow[key] = PackedFloat32Array()
+	var n := ids.size()
+	if shadow.size() != n * 12 or buf.size() != n * 20:
+		_inst_live.erase(key)
+		_inst_shadow[key] = shadow
+		return false
+	for id: StringName in gone:
+		var i := ids.find(id)
+		if i >= 0:
+			batch_edits += 1
+		while i >= 0:
+			n -= 1
+			if i != n:
+				for f in 20:
+					buf[i * 20 + f] = buf[n * 20 + f]
+				for f in 12:
+					shadow[i * 12 + f] = shadow[n * 12 + f]
+				ids[i] = ids[n]
+			ids.resize(n)
+			i = ids.find(id, i)
+	if n == 0:
+		_inst_none(key)
+		return true
+	buf.resize(n * 20)
+	shadow.resize(n * 12)
+	live[0] = buf
+	_inst_shadow[key] = shadow
+	node.multimesh.instance_count = n
+	node.multimesh.buffer = buf
+	_inst_shadow_soon()
+	return true
+
+
+## Where each member's vertices are in merged batch `key`'s mesh, read from its list as it stands (`list`,
+## before a member leaves it) the first time that's wanted: only for a piece with members at rest as rows
+## (one that's all nodes is merged again on a worker, as ever), whose mesh is its list's (not waiting to be
+## drawn again), each member's stretch as long as its own mesh's.
+func _merged_note(key: Array, list: Array) -> void:
+	if sleep == null or sleep.rows == null or _merged_at.has(key) or _batch_inst.has(key) or _batch_dirty.has(key) \
+			or _fire_mats.has(key) or _batch_task >= 0:
+		return
+	var resting := false
+	for e: Variant in list:
+		if e is int:
+			resting = true
+			break
+	var node := _batches.get(key) as MeshInstance3D
+	var mesh := node.mesh as ArrayMesh if node else null
+	if not resting or mesh == null or mesh.get_surface_count() == 0:
+		return
+	var ids: Array[StringName] = []
+	var firsts := PackedInt32Array()
+	var at := 0
+	var table := sleep.rows
+	for e: Variant in list:
+		var part: ArrayMesh
+		if e is int:
+			ids.append(table.ids[e])
+			part = table.mesh_of(e) as ArrayMesh
+		else:
+			ids.append((e as StructureMember).member_id)
+			part = (e as StructureMember).drawn_mesh() as ArrayMesh
+		if part == null or part.get_surface_count() == 0:
+			return
+		firsts.append(at)
+		at += part.surface_get_array_len(0)
+	firsts.append(at)
+	if at == mesh.surface_get_array_len(0):
+		_merged_at[key] = [ids, firsts]
+
+
+## A merged batch drawn without the members `gone`: each one's stretch of the mesh's vertices collapsed
+## to a point where it is (its triangles are only its own, so they draw nothing; no mesh made, no member
+## read), and its shadow's the same: in the built shadow if the batch still casts from it, else out of the
+## arrays the next shadow is merged from.
+func _merged_less(key: Array, gone: Array) -> bool:
+	var at: Variant = _merged_at.get(key)
+	var node := _batches.get(key) as MeshInstance3D
+	var mesh := node.mesh as ArrayMesh if node else null
+	if at == null or mesh == null or (_batch_members.get(key, []) as Array).is_empty():
+		return false
+	mesh = _own_mesh(node)
+	var ids: Array[StringName] = at[0]
+	var firsts: PackedInt32Array = at[1]
+	var stride := RenderingServer.mesh_surface_get_format_vertex_stride(mesh.surface_get_format(0), mesh.surface_get_array_len(0))
+	var again := _batch_arrays.has(key)  # (drawn again since the build: it casts from `_shadow_new`'s merge)
+	var built: Variant = null if again or _shadow_gone.has(key) or _shadow_going.has(key) else _shadow_ranges.get(key)
+	for id: StringName in gone:
+		var i := ids.find(id)
+		if i < 0:
+			continue  # (not in the mesh that's drawn: nothing of it to take out)
+		ids[i] = &""
+		var first := firsts[i]
+		var n := firsts[i + 1] - first
+		batch_edits += 1
+		if n <= 0:
+			continue
+		var zeros := PackedByteArray()
+		zeros.resize(n * stride)
+		RenderingServer.mesh_surface_update_vertex_region(mesh.get_rid(), 0, first * stride, zeros)
+		if built != null:
+			_shadow_collapse((built as Vector2i).x + first, n)
+		elif again:
+			_shadow_less(key, i, first, n)
+	return true
+
+
+## Member `i`'s vertices (`n` from `first`) out of what the next shadow is merged from for batch `key`
+## (`_batch_arrays`): a new entry in the old one's place, never the old one changed (a merge on a worker
+## may be reading it).
+func _shadow_less(key: Array, i: int, first: int, n: int) -> void:
+	var part: Variant = _batch_arrays[key]
+	if part is Dictionary:
+		var arrays: Array = (part.arrays as Array).duplicate()
+		if i < arrays.size():
+			var none: Array = []
+			none.resize(Mesh.ARRAY_MAX)
+			none[Mesh.ARRAY_VERTEX] = PackedVector3Array()
+			arrays[i] = none
+		_batch_arrays[key] = {"arrays": arrays, "xfs": part.xfs}
+	else:
+		var arrays: Array = (part as Array).duplicate()
+		var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for j in range(first, mini(first + n, v.size())):
+			v[j] = Vector3.ZERO
+		arrays[Mesh.ARRAY_VERTEX] = v
+		_batch_arrays[key] = arrays
+	_shadow_soon()
+
+
 ## A member's boards as instances (20 floats each into `buf`: a 3x4 transform by rows, the colour, the
 ## custom data; the far lamps' box of each into `shadow`, 12 floats) and their bounds into `box` ([lo, hi]):
 ## how many, or -1 if it isn't a shared board.
-func _board_rows(m: StructureMember, buf: PackedFloat32Array, shadow: PackedFloat32Array, box: Array) -> int:
-	# Read as data: a resting member's nodes are freed (StructureMember._rest_data), not made again here.
-	var mesh := m.drawn_mesh()
-	if mesh == null:
-		return 0
-	var xf := m.transform * m.drawn_transform()
-	var b: Vector4 = m.drawn_meta(&"board", Vector4.ZERO)
-	var look := Vector4(b.y, b.z, b.w, float(m.drawn_meta(&"board_ground", 0.0)))
+func _board_rows(e: Variant, buf: PackedFloat32Array, shadow: PackedFloat32Array, box: Array) -> int:
+	# Read as data: a resting member's nodes are freed (StructureMember._rest_data), not made again here,
+	# nor its shared mesh (MeshRecipe, #2209: its shape is all a row of instances needs). A member at rest
+	# as a row (`e` its row, as its batch's list has it) is read where it's written down, nothing made.
+	var recipe: MeshRecipe
+	var xf: Transform3D
+	var b: Vector4
+	var ground := 0.0
+	var rng := 0
+	if e is int:
+		var table := sleep.rows
+		recipe = table.recipe_of(e)
+		if recipe == null:
+			return 0
+		xf = table.transform_of(e) * table.mesh_place(e)
+		b = table.rest_meta(e, &"board", Vector4.ZERO)
+		ground = float(table.rest_meta(e, &"board_ground", 0.0))
+		if not recipe.strips.is_empty():
+			rng = table.rest_meta(e, &"strips_rng", 0)
+	else:
+		var m: StructureMember = e
+		recipe = m.drawn_recipe()
+		if recipe == null:
+			if m.drawn_mesh() == null:
+				return 0
+			push_warning("Structure: %s in an instanced batch isn't a shared board" % m.member_id)
+			return -1
+		xf = m.transform * m.drawn_transform()
+		b = m.drawn_meta(&"board", Vector4.ZERO)
+		ground = float(m.drawn_meta(&"board_ground", 0.0))
+		if not recipe.strips.is_empty():
+			rng = m.drawn_meta(&"strips_rng", 0)
+	var look := Vector4(b.y, b.z, b.w, ground)
 	var boards: Array = []  # [transform, size, seed]
-	if mesh.has_meta(&"strips_shared"):
-		var sk: Array = mesh.get_meta(&"strips_shared")
-		var widths: Array = mesh.get_meta(&"strip_widths")
+	if not recipe.strips.is_empty():
+		var sk: Array = recipe.strips
+		var widths: Array = recipe.strip_widths
 		var ys := PropKit.strip_centres(sk[1], widths)
-		var rng: int = m.drawn_meta(&"strips_rng", 0)
 		for i in widths.size():
 			boards.append([xf.translated_local(Vector3(0.0, ys[i], 0.0)), Vector3(sk[0], widths[i], sk[2]), PropKit.strip_seed(rng, i)])
-	elif mesh.has_meta(&"board_shared"):
-		var k: Array = mesh.get_meta(&"board_shared")
-		boards.append([xf, Vector3(k[0], k[1], k[2]), b.x])
 	else:
-		push_warning("Structure: %s in an instanced batch isn't a shared board" % m.member_id)
-		return -1
-	for e: Array in boards:
-		var at: Transform3D = e[0]
-		var size: Vector3 = e[1]
+		var k: Array = recipe.board
+		boards.append([xf, Vector3(k[0], k[1], k[2]), b.x])
+	for bd: Array in boards:
+		var at: Transform3D = bd[0]
+		var size: Vector3 = bd[1]
 		var bs := at.basis
 		buf.append_array([bs.x.x, bs.y.x, bs.z.x, at.origin.x, bs.x.y, bs.y.y, bs.z.y, at.origin.y,
-				bs.x.z, bs.y.z, bs.z.z, at.origin.z, look.x, look.y, look.z, look.w, size.x, size.y, size.z, e[2]])
+				bs.x.z, bs.y.z, bs.z.z, at.origin.z, look.x, look.y, look.z, look.w, size.x, size.y, size.z, bd[2]])
 		# The far lamps' shadow: a unit box (centred) scaled to the board, its middle where the board's is.
 		var c := at * Vector3(size.x * 0.5, 0.0, 0.0)
 		var sx := bs.x * size.x
@@ -2012,12 +2656,19 @@ func batch_count() -> int:
 
 # --- Standing and falling -----------------------------------------------------------------------
 
+## One of its members was damaged (after the structure's own handling, before the member's `damaged`):
+## one signal a structure with the member in hand, for whoever watches every member of it (a kit prop's
+## split, a barrel's leak). A connection a member (`m.damaged.connect(f.bind(m))`) is ~0.6 KB a member
+## and keeps each one a node for good (MemberRows.can_sleep: "listened to", #2209).
+signal member_hurt(m: StructureMember)
+
 ## One of its members was damaged (StructureMember._report_damage, before its `damaged` signal): out of
 ## its batch, and its loads checked again.
 func member_damaged(m: StructureMember) -> void:
 	unbatch(m)
 	mark_dirty(m.member_id)
 	settle_soon()
+	member_hurt.emit(m)
 
 
 ## A member whose loads or strength changed since the last analysis (broken, holed, charred, a man
@@ -2051,6 +2702,34 @@ func load_record(m: StructureMember) -> LoadRecord:
 	return r
 
 
+## A member's record by its id: its node's (`load_record`), or, where it rests as a row, taken from the
+## row with no member made (LoadRecord.take_row, #2209); null for one that's gone. Kept and taken again
+## by the same rules either way: a record taken from a row is the member's own when it's made a node.
+func record_of(id: StringName) -> LoadRecord:
+	var m: StructureMember = members.get(id)
+	if m != null:
+		return load_record(m) if is_instance_valid(m) else null
+	var row := sleep.rows.resting(id) if sleep != null and sleep.rows != null else -1
+	if row < 0:
+		return null
+	if not _records_from_rows():
+		return load_record(sleep.wake_row(row))
+	var r: LoadRecord = _records.get(id)
+	if r == null or r.taken_in != _record_round or _record_stale.has(id):
+		if r == null:
+			r = LoadRecord.new()
+			_records[id] = r
+		r.take_row(sleep.rows, row, tuning, self)
+		r.taken_in = _record_round
+		_record_stale.erase(id)
+	return r
+
+
+## Whether a resting row says all its record needs (a masonry structure's reads its wall by the member).
+func _records_from_rows() -> bool:
+	return true
+
+
 ## Every record to take again (an analysis from the top: anything changed without saying so is
 ## caught there).
 func records_all_stale() -> void:
@@ -2080,7 +2759,7 @@ func start_analysis(full := false) -> StructuralAnalysis:
 	wait_analysis()
 	analysis_epoch += 1
 	if not full and incremental and _analysis_valid and last_analysis != null \
-			and _dirty.size() * 3 < _order.size() and last_analysis.begin_update(self, _dirty, closure_stop):
+			and _dirty.size() * 3 < member_count() and last_analysis.begin_update(self, _dirty, closure_stop):
 		_dirty.clear()
 		return last_analysis
 	var t := Prof.start()
@@ -2126,6 +2805,22 @@ func warm_analysis() -> void:
 	_geometry_let_go = true
 
 
+## The first analysis now, all of it, on this call (a building made far from the start, during the
+## load: TownMemory rests it straight after, so no later tick has to make it whole to analyse it).
+## The same slices as `warm_analysis`, each waited for.
+func warm_now() -> void:
+	if not collapses or not is_inside_tree() or (_analysis_valid and last_analysis != null):
+		return
+	var a := start_analysis(true)
+	while a.left() > 0:
+		a.prepare(WARM_SLICE)
+		a.run_async()
+		a.wait()
+		a.let_go_of_done()
+		_records.clear()
+	_geometry_let_go = true
+
+
 ## A finished analysis's working copies let go when it was of most of the building (#2121: the valley's
 ## first analyses kept a record, ~5 KB, and a geometry note, ~2 KB, for every member of every
 ## building). What it found stays, and an update takes again the few dozen records it needs; the
@@ -2151,11 +2846,13 @@ func let_go_of_records() -> void:
 ## 7,600 at once were ~85 ms of one frame. Another analysis begun meanwhile: it needs the notes, so
 ## what's left of them stay.
 const LET_GO_A_TICK := 100
+var _letting_go := 0
 
 
 func _let_go_slowly(records: Array, geometry: bool) -> void:
 	var epoch := analysis_epoch
 	var i := 0
+	_letting_go += 1  # (it doesn't rest meanwhile: `quiet`)
 	while not records.is_empty() or geometry:
 		records.resize(maxi(records.size() - LET_GO_A_TICK, 0))
 		if geometry and analysis_epoch == epoch:
@@ -2165,14 +2862,17 @@ func _let_go_slowly(records: Array, geometry: bool) -> void:
 		if i >= _order.size() or analysis_epoch != epoch:
 			geometry = false
 		if not is_inside_tree():
-			return
+			break
 		await get_tree().physics_frame
+	_letting_go -= 1
 
 
 ## Settle soon, once however many times it's asked: in a world with a SettleQueue (a FireSystem's, the valley's) it works
 ## through it a slice of the building a frame (a big collapse was seconds on one frame); else at
 ## the end of this frame.
 func settle_soon() -> void:
+	if _wake_to_settle():
+		return
 	var q := SettleQueue.find(get_tree()) if is_inside_tree() else null
 	if q and q.queue_settle(self):
 		return
@@ -2192,9 +2892,11 @@ func settle(budget_ms := INF, first_sliced := false) -> Array[StringName]:
 	var changed: Array[StringName] = []
 	if not collapses or not is_inside_tree():
 		return changed
+	if budget_ms < INF and _wake_to_settle():
+		return changed
 	var budget: WorkBudget = WorkBudget.new(budget_ms, int(budget_ms * MEMBERS_A_MS)) if budget_ms < INF else null
 	var first_over := SLICED_ABOVE if not first_sliced else mini(int(budget_ms * MEMBERS_A_MS), blast_first_whole)
-	if budget_ms < INF and ((not _analysis_valid and _order.size() > first_over) \
+	if budget_ms < INF and ((not _analysis_valid and member_count() > first_over) \
 			or (_analysis_valid and last_analysis != null and last_analysis.left() > SLICE_LEFT) \
 			or _dirty.size() > SETTLE_DIRTY_NOW or _settling_sliced()):
 		# No analysis of it yet and it's big (the first is every member), one in progress a slice a
@@ -2224,6 +2926,17 @@ func settle(budget_ms := INF, first_sliced := false) -> Array[StringName]:
 	return changed
 
 
+## Some of it rests as rows and it has no analysis to bring up to date (the next is of every member):
+## whoever wakes it (TownMemory) is asked to make it whole a slice a tick and settle it then. True if
+## so (nothing done now). With an analysis, the update makes the few dozen members it reads itself.
+func _wake_to_settle() -> bool:
+	if sleep == null or sleep.asleep_n() == 0 or analysed() or sleep.manager == null or not collapses:
+		return false
+	sleep.want_whole = true
+	sleep.want_settle = true
+	return true
+
+
 ## The settle queue settling it already, a slice a frame (SettleQueue.settling).
 func _settling_sliced() -> bool:
 	var q := SettleQueue.find(get_tree())
@@ -2243,7 +2956,7 @@ func apply_round(a: StructuralAnalysis, changed: Array[StringName] = []) -> bool
 	if not over.is_empty():
 		# The worst goes first; the rest may be fine once the loads find new paths.
 		var m := get_member(over[0])
-		_snap(m, float(a.critical_t.get(m.member_id, 0.0)))
+		_snap(m, a.critical_t_of(m.member_id))
 		changed.append(m.member_id)
 		return true
 	if a.falling.is_empty():
@@ -2939,6 +3652,8 @@ func _on_rubble_hit(other: Node, rb: RigidBody3D) -> void:
 		return  # (just turned on: what it was already touching, not a landing: _report)
 	if other is RigidBody3D:
 		RubbleSleep.let_go(other, " (landed on)")  # (a piece held still that this lands on: its own again, #585)
+	if other is StructureCell:
+		other = member_near(other, rb.global_position) as Node  # (a resting building's board: made again, #2200)
 	var energy := 0.5 * rb.mass * speed * speed
 	if other.has_meta(&"human_body") and energy > 5.0:
 		# Timber coming down on someone: once per piece per person.

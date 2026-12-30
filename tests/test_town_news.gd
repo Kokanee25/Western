@@ -128,6 +128,68 @@ func test_a_shooting_each_holds_only_what_he_sensed() -> void:
 	away.body.queue_free()
 
 
+## #2279: only a man who went down was news.
+func test_a_man_shot_who_stays_on_his_feet_is_news_to_who_saw_it() -> void:
+	var gunman := _man("gunman", 11, Vector3(0.0, 0.0, -3.0), Vector3(0.0, 1.5, 0.0))
+	var hit := _man("hit", 12, Vector3.ZERO, Vector3(0.0, 1.5, -3.0))
+	var witness := _man("witness", 13, Vector3(5.0, 0.0, 6.0), Vector3(0.0, 1.5, -1.5))
+	var away := _man("away", 14, Vector3(-6.0, 0.0, 9.0), Vector3(-6.0, 1.5, 40.0))
+	var ok := await wait_until(func() -> bool: return witness.senses.sees(gunman.body) and witness.senses.sees(hit.body) \
+			and hit.senses.sees(gunman.body), 60 * 4)
+	check(ok, "the witness sees them both, and the man hit the gunman")
+	_shoot(gunman.body, hit.body)
+	await physics_frames(3)
+	check(hit.body.physiology.is_conscious() and not hit.body.limp, "he's on his feet")
+	for id: StringName in [&"witness", &"hit"]:
+		var v := news.version_of(id, 1)
+		check_eq([TownNews.kind_of(v), v.get("who", &""), v.get("whom", &""), v.get("down", true)], [&"shooting", &"gunman", &"hit", false],
+				"%s has it: a man shot, by whom, and not down (%s)" % [id, v])
+	check_eq(TownNews.kind_of(news.version_of(&"away", 1)), &"shots", "the man facing away heard a shot and no more")
+	check(news.held_shooter(&"gunman"), "the town holds a man who shot somebody")
+	check(news.line_of(&"witness", 1).contains("the hit") and news.line_of(&"witness", 1).contains("unman"), news.line_of(&"witness", 1))
+	# Another of them hit in the same fight is another man shot, who fired first as it was.
+	_shoot(gunman.body, away.body)
+	await physics_frames(3)
+	check_eq([news.records.size(), String(news.records[-1].whom), String(news.records[-1].first)], [2, "away", "gunman"], "his own record")
+	check_eq(TownNews.kind_of(news.version_of(&"away", 2)), &"shooting", "he knows he's shot")
+	# The first shot again some other day: another shooting, not that one gone on.
+	news.records[0].day = int(news.records[0].day) - 1
+	news.records[0].last_frame = int(news.records[0].last_frame) - 60 * 60
+	news.records[1].last_frame = int(news.records[1].last_frame) - 60 * 60
+	_shoot(gunman.body, hit.body)
+	await physics_frames(3)
+	check_eq([news.records.size(), String(news.records[-1].whom)], [3, "hit"], "shot again another day")
+
+
+## Played (#2279): hit from 38 m, he'd seen who fired, and the hit was a second record with nobody's name on it.
+func test_a_man_hit_from_far_off_is_that_shot_s_record() -> void:
+	var gunman := _man("gunman", 11, Vector3(0.0, 0.0, -38.0), Vector3(0.0, 1.5, 0.0))
+	var hit := _man("hit", 12, Vector3.ZERO, Vector3(0.0, 1.5, -38.0))
+	check(await wait_until(func() -> bool: return hit.senses.sees(gunman.body), 60 * 6), "he sees the gunman")
+	_shoot(gunman.body, hit.body)
+	await physics_frames(3)
+	check_eq(news.records.size(), 1, "one record (%s)" % [news.report().records])
+	check_eq([TownNews.kind_of(news.version_of(&"hit", 1)), news.version_of(&"hit", 1).get("who", &"")], [&"shooting", &"gunman"], "and he has who shot him")
+
+
+## A mission's gunfight stays as it was: a man of an act's shot on his feet is shots heard, no more.
+func test_an_act_s_man_shot_on_his_feet_is_only_shots() -> void:
+	news.story_men = [&"rider"]
+	var gunman := _man("gunman", 11, Vector3(0.0, 0.0, -3.0), Vector3(0.0, 1.5, 0.0))
+	var rider := _man("rider", 12, Vector3.ZERO, Vector3(0.0, 1.5, -3.0))
+	var witness := _man("witness", 13, Vector3(5.0, 0.0, 6.0), Vector3(0.0, 1.5, -1.5))
+	await wait_until(func() -> bool: return witness.senses.sees(gunman.body) and witness.senses.sees(rider.body), 60 * 4)
+	_shoot(gunman.body, rider.body)
+	await physics_frames(3)
+	check_eq(TownNews.kind_of(news.version_of(&"witness", 1)), &"shots", "%s" % [news.version_of(&"witness", 1)])
+	check(not news.held_shooter(&"gunman"), "nobody holds him a shooter")
+
+
+func _shoot(by: HumanBody, at: HumanBody) -> void:
+	Events.noise.emit(by.global_position + Vector3.UP * 1.5, DeedWatch.GUNSHOT, &"gunshot", by)
+	Events.deed.emit(by, &"hit", at, at.global_position + Vector3.UP)
+
+
 func test_two_calm_men_pass_it_on_and_a_third_further_off_doesnt() -> void:
 	var a := _man("teller", 21, Vector3(0.0, 0.0, 0.0), Vector3(2.0, 1.5, 0.0))
 	var b := _man("hearer", 22, Vector3(2.0, 0.0, 0.0), Vector3(0.0, 1.5, 0.0))
@@ -285,6 +347,14 @@ func test_a_news_item_from_two_tellers_is_heard_once() -> void:
 
 ## #1426: a teller tells one item, then a gap (the miner recited four items in sixteen seconds): holding
 ## three, by a man who has none, he tells one and begins no other within `TELL_GAP_S`.
+func test_a_man_in_it_tells_it_of_himself() -> void:
+	var v := {"who": &"shift_boss", "whom": &"miner"}
+	check_eq(TownNews._own_grammar("Me got knocked about right here.", v, &"miner"), "I got knocked about right here.", "I, not me")
+	check_eq(TownNews._own_grammar("The shift boss and me were at it. The deputy settled them.", v, &"miner"),
+			"The shift boss and me were at it. The deputy settled us.", "us, not them")
+	check_eq(TownNews._own_grammar("They were at it. The deputy settled them.", v, &"earl"), "They were at it. The deputy settled them.", "another man's telling as it was")
+
+
 func test_a_teller_tells_one_item_then_a_gap() -> void:
 	var a := _man("teller", 51, Vector3(0.0, 0.0, 0.0), Vector3(2.0, 1.5, 0.0))
 	var b := _man("hearer", 52, Vector3(2.0, 0.0, 0.0), Vector3(0.0, 1.5, 0.0))

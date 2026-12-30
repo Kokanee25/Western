@@ -1,0 +1,567 @@
+{
+ "facing": 180.0,
+ "id": "undertaker",
+ "light": {
+  "day_fill": 0.14,
+  "fill": [
+   0.62,
+   0.6,
+   0.57
+  ],
+  "haze": null,
+  "window_day": 9.0
+ },
+ "rooms": [
+  {
+   "floor": 1.15,
+   "id": "showroom",
+   "lamps": [
+    {
+     "at": [
+      11.9,
+      2.94,
+      4.6
+     ],
+     "energy": 1.3,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      22
+     ],
+     "name": "KitLamp00",
+     "reach": 7.0,
+     "shadows": true
+    },
+    {
+     "at": [
+      4.61,
+      2.99,
+      4.4
+     ],
+     "energy": 1.0,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      22
+     ],
+     "name": "KitLamp01",
+     "reach": 6.0,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      6.95,
+      2.49,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.67,
+     "kind": "door",
+     "sun": [],
+     "w": 1.37,
+     "wall": "front"
+    },
+    {
+     "at": [
+      5.25,
+      2.68,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.13,
+     "kind": "window",
+     "sun": [],
+     "w": 1.22,
+     "wall": "front"
+    },
+    {
+     "at": [
+      10.25,
+      2.57,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.23,
+     "kind": "window",
+     "sun": [],
+     "w": 3.1,
+     "wall": "front"
+    },
+    {
+     "at": [
+      12.19,
+      2.67,
+      3.0
+     ],
+     "faces": "W",
+     "h": 1.52,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 0.76,
+     "wall": "right"
+    }
+   ],
+   "rect": [
+    4.42,
+    0.1,
+    12.092,
+    6.15
+   ],
+   "use": "#1857: the dead shown to the street in its long window (coffins stood up, a body laid out); coffins and caskets on trestles for the bereaved to choose, from a pine box to a fine casket; his desk in its back corner; a settee for the families"
+  },
+  {
+   "floor": 1.15,
+   "id": "viewing",
+   "lamps": [
+    {
+     "at": [
+      0.29,
+      3.14,
+      4.6
+     ],
+     "energy": 0.6,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      16,
+      6
+     ],
+     "name": "KitLamp02",
+     "reach": 5.0,
+     "shadows": true
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      2.15,
+      2.68,
+      0.0
+     ],
+     "faces": "S",
+     "h": 2.13,
+     "kind": "window",
+     "sun": [],
+     "w": 1.52,
+     "wall": "front"
+    },
+    {
+     "at": [
+      0.0,
+      2.72,
+      3.0
+     ],
+     "faces": "E",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "left"
+    }
+   ],
+   "rect": [
+    0.1,
+    0.1,
+    4.32,
+    6.15
+   ],
+   "use": "#1857: the dead laid out for viewing in an open coffin on a draped bier at the room's middle, a walk all round it; a row of chairs along the front wall and two rows behind the bier; the drapes drawn, one lamp and the candles"
+  },
+  {
+   "floor": 1.15,
+   "id": "workroom",
+   "lamps": [
+    {
+     "at": [
+      0.29,
+      2.99,
+      8.8
+     ],
+     "energy": 1.4,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      21
+     ],
+     "name": "KitLamp03",
+     "reach": 8.0,
+     "shadows": true
+    },
+    {
+     "at": [
+      7.63,
+      2.99,
+      9.65
+     ],
+     "energy": 1.0,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      21
+     ],
+     "name": "KitLamp04",
+     "reach": 6.0,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      0.0,
+      2.72,
+      7.8
+     ],
+     "faces": "E",
+     "h": 1.83,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.91,
+     "wall": "left"
+    },
+    {
+     "at": [
+      0.0,
+      2.3,
+      10.36
+     ],
+     "faces": "E",
+     "h": 2.29,
+     "kind": "door",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 1.52,
+     "wall": "left"
+    }
+   ],
+   "rect": [
+    0.1,
+    6.25,
+    7.82,
+    11.85
+   ],
+   "use": "coffins built: the long bench and its vise, planks, a coffin half made on trestles, the glue pot on the stove; the side door to the yard and its ramp (coffins and the dead in and out)"
+  },
+  {
+   "floor": 1.15,
+   "id": "body_room",
+   "lamps": [
+    {
+     "at": [
+      8.11,
+      2.99,
+      10.15
+     ],
+     "energy": 0.9,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      21
+     ],
+     "name": "KitLamp05",
+     "reach": 5.0,
+     "shadows": true
+    }
+   ],
+   "level": "ground",
+   "openings": [],
+   "rect": [
+    7.92,
+    6.25,
+    10.81,
+    11.85
+   ],
+   "use": "#1857: the trap in its floor, the hoist's wall jib over it (#1897), a body lowered to the cellar and a coffin brought up; the cellar stair boxed along its alley wall"
+  },
+  {
+   "floor": 1.15,
+   "id": "stock_room",
+   "lamps": [
+    {
+     "at": [
+      8.11,
+      2.89,
+      13.45
+     ],
+     "energy": 0.6,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      17,
+      21
+     ],
+     "name": "KitLamp06",
+     "reach": 4.0,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      8.5,
+      2.16,
+      15.24
+     ],
+     "faces": "N",
+     "h": 2.03,
+     "kind": "door",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.86,
+     "wall": "back"
+    },
+    {
+     "at": [
+      12.19,
+      2.67,
+      13.6
+     ],
+     "faces": "W",
+     "h": 1.37,
+     "kind": "window",
+     "sun": [
+      [
+       13.0,
+       19.5
+      ]
+     ],
+     "w": 0.76,
+     "wall": "right"
+    }
+   ],
+   "rect": [
+    7.92,
+    11.95,
+    12.092,
+    15.14
+   ],
+   "use": "#1857: his stock: coffins made up on a rack, boards; the back door (goods in from the back lot)"
+  },
+  {
+   "floor": 1.15,
+   "id": "his_room",
+   "lamps": [
+    {
+     "at": [
+      3.1,
+      2.89,
+      12.14
+     ],
+     "energy": 0.9,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      19,
+      23
+     ],
+     "name": "KitLamp07",
+     "reach": 6.0,
+     "shadows": false
+    }
+   ],
+   "level": "ground",
+   "openings": [
+    {
+     "at": [
+      3.0,
+      2.67,
+      15.24
+     ],
+     "faces": "N",
+     "h": 1.37,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.76,
+     "wall": "back"
+    },
+    {
+     "at": [
+      0.0,
+      2.67,
+      13.6
+     ],
+     "faces": "E",
+     "h": 1.37,
+     "kind": "window",
+     "sun": [
+      [
+       5.0,
+       11.5
+      ]
+     ],
+     "w": 0.76,
+     "wall": "left"
+    }
+   ],
+   "rect": [
+    0.1,
+    11.95,
+    7.82,
+    15.14
+   ],
+   "use": "his room: his bed, a stove, a table and chair, his clothes on pegs"
+  },
+  {
+   "floor": 4.76,
+   "id": "loft",
+   "lamps": [],
+   "level": "upper",
+   "openings": [
+    {
+     "at": [
+      6.1,
+      5.64,
+      15.24
+     ],
+     "faces": "N",
+     "h": 0.76,
+     "kind": "window",
+     "sun": [
+      [
+       6.5,
+       18.5
+      ]
+     ],
+     "w": 0.61,
+     "wall": "back"
+    }
+   ],
+   "rect": [
+    0.1,
+    0.1,
+    12.092,
+    15.14
+   ],
+   "use": "coffin boards seasoning on bearers; a place to look over the yard from the back window"
+  },
+  {
+   "floor": -1.52,
+   "id": "cellar",
+   "lamps": [
+    {
+     "at": [
+      0.7,
+      0.15,
+      11.6
+     ],
+     "energy": 0.9,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      0,
+      24
+     ],
+     "name": "KitLamp08",
+     "reach": 6.0,
+     "shadows": true
+    },
+    {
+     "at": [
+      6.1,
+      0.05,
+      14.55
+     ],
+     "energy": 0.95,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      0,
+      24
+     ],
+     "name": "KitLamp09",
+     "reach": 5.5,
+     "shadows": true
+    },
+    {
+     "at": [
+      11.5,
+      0.14,
+      12.3
+     ],
+     "energy": 0.8,
+     "falloff": 1.2,
+     "hanging": false,
+     "lit": [
+      0,
+      24
+     ],
+     "name": "KitLamp10",
+     "reach": 5.5,
+     "shadows": true
+    }
+   ],
+   "level": "cellar",
+   "openings": [],
+   "rect": [
+    0.47,
+    7.845,
+    11.722,
+    14.77
+   ],
+   "use": "#1857: one room: the embalming table in its middle under the lamp, a walk all round it; the stair's foot and the trap's landing at its west end, the bulkhead's passage in its east wall; along the walls the coffin rack, the ice bin and the corpse cooler, the cooling board, the fluids and shrouds, the safety coffin"
+  }
+ ],
+ "spec": "res://config/buildings/undertaker.json",
+ "stray": {
+  "lamps": [],
+  "openings": [
+   {
+    "at": [
+     12.19,
+     2.72,
+     7.3
+    ],
+    "faces": "W",
+    "h": 1.83,
+    "kind": "window",
+    "sun": [
+     [
+      13.0,
+      19.5
+     ]
+    ],
+    "w": 0.91,
+    "wall": "right"
+   }
+  ]
+ },
+ "valley_lot": "undertaker"
+}

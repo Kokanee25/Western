@@ -119,8 +119,34 @@ func test_the_stores_rooms_have_their_own_light() -> void:
 		var rect: Rect2 = o.rect
 		check(rect.size.x > 0.3, "an opening of a size: %s" % rect)
 	var probe := b.get_node(^"InteriorAmbient") as ReflectionProbe
-	check(probe.size.x >= b.width - 0.01 and probe.size.z >= b.depth - 0.01, "the fill reaches the outer walls (%s)" % probe.size)
+	# (#2163, art's: with the cellar's own fill the box stands a blend outside the wall lines, whole from the lines
+	# in. The back door is planks hung to open outward: shut, their inside face is 2 mm inside the line, and out of
+	# the fill it took the sky's light, pale blue in a dim storeroom.)
+	var in_by := maxf(b.width - probe.size.x, b.depth - probe.size.z) * 0.5 + probe.blend_distance
+	check(in_by <= 0.0001 and probe.blend_distance <= 0.0051, "the fill is whole from the wall lines in (%s, whole %.4f m in)" % [probe.size, in_by])
 	check(b.has_meta(&"room_fill") and b.get_meta(&"room_fill") is Color, "the fill's colour is the spec's")
+	# The cellar's own fill (#2163, art's): no window and no lamp, so the house's day fill lit it flat. The two meet
+	# inside the ground floor's boards and overlap by their blends: a board that rests 5 mm low or high keeps the
+	# house's fill on its top and the cellar's underneath, and nothing between them takes the sky's light. Its box
+	# is the whole underfloor (the storeroom has no cellar: its joists and its boards' sides took the sky's, a row
+	# of pale dots down every gap); RoomLight's zone for it is the cellar alone.
+	var cellar := b.get_node_or_null(^"CellarAmbient") as ReflectionProbe
+	check(cellar != null, "the cellar has its own fill")
+	if cellar:
+		var top := float(spec.levels.ground.top)
+		var under := top - float(spec.frame.floor_board.thick)
+		var house_lo := probe.position.y - probe.size.y * 0.5
+		var cellar_hi := cellar.position.y + cellar.size.y * 0.5
+		check(top - house_lo >= probe.blend_distance + 0.005 and house_lo > under,
+				"the house's fill whole on a board 5 mm low (its box %.4f m under the floor's top, blend %.4f)" % [top - house_lo, probe.blend_distance])
+		check(cellar_hi - under >= cellar.blend_distance + 0.005 and cellar_hi < top,
+				"the cellar's whole under a board 5 mm high (its box %.4f m over the boards' underside, blend %.4f)" % [cellar_hi - under, cellar.blend_distance])
+		check(cellar_hi >= house_lo and cellar_hi - house_lo <= probe.blend_distance + cellar.blend_distance + 0.0002,
+				"the two overlap by their blends, no more (%.4f m)" % (cellar_hi - house_lo))
+		check(cellar.size.x >= probe.size.x - 0.001 and cellar.size.z >= probe.size.z - 0.001, "the cellar's fill under the whole floor (%s for %s)" % [cellar.size, probe.size])
+		var own: AABB = cellar.get_meta(&"fill_box", AABB())
+		var rect: Array = spec.cellar.rect
+		check(absf(own.size.z - (float(rect[3]) - float(rect[1]))) < 0.001 and own.size.z < cellar.size.z - 1.0, "its zone is the cellar alone (%s)" % own)
 
 
 ## #826: inside boards at the width their paint was judged at, a skirting on every boarded ground

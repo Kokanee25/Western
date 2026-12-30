@@ -28,6 +28,12 @@ extends Node
 const CFG_PATH := "res://src/try/brawl/brawl.json"
 const LINES_PATH := "res://src/try/brawl/lines.json"
 
+## The fight's key hint (the keyboard's names, as the game's other hints).
+const HINT := "Left click: jab, hold: haymaker · Right click: left hand · Both: grab · Ctrl: cover"
+
+## Your head's had most of what it'll take (#2231).
+const HEAD_GOING := "Your head's swimming. Cover up (Ctrl): another good one will put you down."
+
 static var _cfg := {}
 static var _lines := {}
 
@@ -40,6 +46,9 @@ var guard := 0.0
 var near: HumanBody
 ## Every man in a fight with you: instance id -> TryBrawlFoe.
 var foes := {}
+## Men whose fight with you ended with them done for (backed off, laid out): instance id -> the brawl's seconds then.
+var _quit := {}
+var _t := 0.0
 ## A townsman holding you (TryBrawlFoe), or null.
 var held_by: TryBrawlFoe
 ## Your hold on a man: {man, foe, t, hands: [right, left], secure, pinned, energy, way, wound}; {} none.
@@ -52,6 +61,9 @@ var _linger := 0.0
 var _scan := 0
 ## A man thrown, watched till he lands: {man, t}.
 var _flight := {}
+## His blows on your head this while (joules, ebbing: brawl.json `floor`, #2231); told it's near.
+var head_j := 0.0
+var _head_told := false
 ## What happened, for the tests and the lab: [kind, ...] in order.
 var log: Array = []
 var _rng := RandomNumberGenerator.new()
@@ -133,6 +145,11 @@ func one_hand() -> bool:
 
 
 ## Winding a haymaker (a man who won't fight covers when he sees it coming).
+## A punch of yours in the air.
+func punching() -> bool:
+	return not _punch[0].is_empty() or not _punch[1].is_empty()
+
+
 func winding() -> bool:
 	for i in 2:
 		if bool(_btn[i].down) and not bool(_btn[i].both) and float(_btn[i].t) > float(cfg("punch").tap_s):
@@ -182,6 +199,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _tick(delta: float) -> void:
+	head_j = maxf(head_j - float(cfg("floor").ebb_j_s) * delta, 0.0)
+	if head_j <= 0.0:
+		_head_told = false
 	var free := _hands_free()
 	if not free and holding():
 		_let_go(&"hands")
@@ -213,6 +233,8 @@ func _tick(delta: float) -> void:
 ## Nothing in your hands, a gun or a glass or the cards: the brawl's not for then.
 func _hands_free() -> bool:
 	var w := player.weapon
+	if not _awake():
+		return false
 	if w != null and w.selected and not w.is_put_away():
 		return false
 	if player.motion.seated or player.is_crawling:
@@ -224,6 +246,10 @@ func _hands_free() -> bool:
 	if player.shove and player.shove.move != &"" and not holding():
 		return false
 	return true
+
+
+func _awake() -> bool:
+	return player.wounds == null or player.wounds.physiology.is_conscious()
 
 
 ## The man in front of you within `near_m` and `cone_deg` you may fight, or one you're fighting.
@@ -349,6 +375,13 @@ func _strike(i: int, p: Dictionary) -> void:
 		log.append(["knuckles", i])
 
 
+## The town's word of a man hit when he'd quit.
+func _beat_on(man: HumanBody, at: Vector3) -> void:
+	var vf := get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk
+	if vf != null and vf.news != null and not vf.news.beaten(player, man, at).is_empty():
+		log.append(["beat_on", man.person_id])
+
+
 ## A fist on a man: the harm's the game's (take_blow: a bruise, a nosebleed, a concussion past 45 J that puts
 ## him down), a haymaker's weight a stagger (take_push), his head snapped back by BRW-10.
 func _land(man: HumanBody, part: Node3D, at: Vector3, flat: Vector3, m_e: float, v: float, i: int, hay: bool) -> void:
@@ -358,6 +391,8 @@ func _land(man: HumanBody, part: Node3D, at: Vector3, flat: Vector3, m_e: float,
 	var mom := float(k.momentum)
 	var foe := engage(man)
 	_fist_on(man, player)
+	if had_quit(foe):
+		_beat_on(man, at)
 	var harm := man.take_blow(part, joules, at, flat, mom)
 	if not man.limp and mom / man._body_mass() > float(pc.stagger_at) and man.stumbling <= 0.0 and holding_man() != man:
 		man.take_push(at, flat, mom, 0.0, player)
@@ -642,13 +677,28 @@ func engage(m: HumanBody) -> TryBrawlFoe:
 		_room_said.clear()
 		_room_lines(m)
 		_friend_joins(m)
+		# What to press, once a fight (#2206: nothing on the screen said, and the guard is a key nobody'd guess).
+		if player.wounds != null:
+			player.wounds.hint(HINT, 5.0)
 	return f
 
 
+## No fight left in him, and none for `after_quit_s` now: a blow on him is a beating (#2231, TownNews.beaten).
+func had_quit(f: TryBrawlFoe) -> bool:
+	var after := float(cfg("foe").get("after_quit_s", 1.0))
+	var at: float = _quit.get(f.man.get_instance_id(), INF)
+	return f.quit_s >= after or (_t - at >= after and _t - at < float(cfg("foe").get("quit_keeps_s", 30.0)))
+
+
 func _step_foes(delta: float) -> void:
+	_t += delta
 	for id: int in foes.keys():
 		var f: TryBrawlFoe = foes[id]
 		f.step(delta)
+		if f.swing_t >= 0.0 or f.holds_you > 0.0:
+			_quit.erase(id)  # he's in it again: it's a fight
+		if foes.is_empty():
+			return  # (he put you down: the fight's over for every man in it, #2231)
 		if (f.state == &"down" or f.laid_out) and not _room_said.has("down"):
 			_room_said["down"] = true
 			_room_say("down", f.man)
@@ -659,6 +709,11 @@ func _step_foes(delta: float) -> void:
 				_let_go(&"done")
 			if held_by == f:
 				held_by = null
+			if is_instance_valid(f.man):
+				if f.laid_out or f.quit_s > 0.0:
+					_quit[id] = _t
+				else:
+					_quit.erase(id)
 			f.release()
 			foes.erase(id)
 			log.append(["over", f.man.person_id if is_instance_valid(f.man) else &""])
@@ -678,15 +733,116 @@ func hit_by(foe: TryBrawlFoe, blocked: bool) -> void:
 		log.append(["blocked", foe.man.person_id])
 		return
 	player.pushed(dir * float(fo.swing_push))
+	var joules := minf(float(fo.swing_j) * foe.strength, float(cfg("floor").blow_most_j))
 	if player.wounds:
-		player.wounds.physiology.blow(&"head", float(fo.swing_j) * foe.strength, _rng)
+		player.wounds.physiology.blow(&"head", joules, _rng)
 		player.wounds.say("He hits you.", 1.5)
+	foe.unanswered += 1
 	player.add_look(Vector2(_rng.randf_range(-6.0, 6.0), _rng.randf_range(-4.0, 2.0)))
 	player.motion.thump(0.25)
 	Events.deed.emit(foe.man, &"hit_fist", player, at)
 	Events.noise.emit(at, 8.0, &"scuffle", foe.man)
 	GameAudio.play(player, &"thump", at, {"volume_db": -4.0})
 	log.append(["hit_you", foe.man.person_id])
+	_head_takes(foe, joules)
+
+
+# --- You, put down (#2231) --------------------------------------------------------------------------------
+
+## His blow on your head adds up with the others: told as it nears, down at `down_j`.
+func _head_takes(foe: TryBrawlFoe, joules: float) -> void:
+	if player.wounds == null or not player.wounds.physiology.alive:
+		return
+	var fl := cfg("floor")
+	head_j += joules
+	if head_j >= float(fl.down_j) or not _awake():
+		_put_down(foe)
+	elif head_j >= float(fl.warn_j) and not _head_told:
+		_head_told = true
+		player.wounds.say(HEAD_GOING, 3.0, false, true)  # (pinned: the room's talk pushed it off in 1.5 s)
+
+
+## `foe` puts you on the floor: the fight's over for every man in it, he's had what he wants of your purse, the
+## room's seen it (the town's news), and you come round a while on (PlayerWounds.floor_wake).
+func _put_down(foe: TryBrawlFoe) -> void:
+	var fl := cfg("floor")
+	var man := foe.man
+	var vf := player.get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk
+	say_once(foe, "point")
+	var took := _purse_taken(foe, vf)
+	var w := player.wounds
+	# (Under till PlayerWounds brings you round: it clears it.)
+	w.physiology.concussion = maxf(w.physiology.concussion, 600.0)
+	var who := vf.news.name_of(man.person_id) if vf != null and vf.news != null else "the man you fought"
+	var lines: Array = ["%s put you down." % TownNews._cap(who)]
+	if took > 0:
+		lines.append("Your purse is %s lighter." % PlayerPurse.money(took))
+	var out := _put_out_at(vf)
+	w.floor_wake = {"at": out, "where": "on the floor where you fell" if _under_roof(vf) else "where you fell",
+			"hours": float(fl.hours), "hours_words": "half an hour" if is_equal_approx(float(fl.hours), 0.5) else "a while", "lines": lines}
+	if out != Vector3.INF:
+		w.floor_wake.where = "on the walk outside, where they've put you"
+	_news_of_it(vf, man, took)
+	if vf != null and vf.happen != null:
+		vf.happen.tomorrow.even(man.person_id)  # (they're even: he's nothing to come back for, #2256)
+	head_j = 0.0
+	_head_told = false
+	log.append(["put_down", man.person_id, took, out != Vector3.INF])
+	end_all()
+
+
+## What he takes off you: a share by his duty, in whole nickels (all you have, if that's less).
+func _purse_taken(foe: TryBrawlFoe, vf: ValleyFolk) -> int:
+	if player.purse == null or player.purse.cents <= 0:
+		return 0
+	var fl := cfg("floor")
+	var duty := float((foe.brain.dials if foe.brain != null else {}).get("duty", 0.5))
+	var step := maxi(int(fl.takes_round_c), 1)
+	var c := int(ceilf(player.purse.cents * lerpf(float(fl.takes[0]), float(fl.takes[1]), clampf(duty, 0.0, 1.0)) / step)) * step
+	c = mini(c, player.purse.cents)
+	if not player.purse.pay(c, &"put_down"):
+		return 0
+	if vf != null and vf.happen != null and vf.happen.money != null:
+		vf.happen.money.from_harlan(foe.man.person_id, c, "off_harlan")
+	return c
+
+
+static func _in_house(vf: ValleyFolk, at: Vector3) -> bool:
+	return vf != null and vf.room != null and vf.room.inside(at)
+
+
+func _under_roof(vf: ValleyFolk) -> bool:
+	return _in_house(vf, player.global_position)
+
+
+## Out on the walk by the saloon's door, if you went down in its room and the barkeep's on his feet to have you put
+## there; INF: you lie where you fell.
+func _put_out_at(vf: ValleyFolk) -> Vector3:
+	if not _under_roof(vf) or vf.places == null or not vf.places.points.has(&"saloon"):
+		return Vector3.INF
+	var keep := vf.folk_man(BarService.BARKEEP)
+	if keep == null or keep.limp or not keep.physiology.is_conscious() 			or keep.global_position.distance_to(player.global_position) > float(cfg("floor").house_m):
+		return Vector3.INF
+	return vf.places.points[&"saloon"]
+
+
+## The town's news of it, held by those who saw (TownNews.happen, a happening with you the man it was done to):
+## `laid_out`, or `laid_out_robbed` where he had your purse. The man himself holds it too (else the talk tells him of
+## his own deed), but with nobody's name to it: its words are a watcher's, and he's not one to say who.
+func _news_of_it(vf: ValleyFolk, man: HumanBody, took: int) -> void:
+	if vf == null or vf.news == null:
+		return
+	var news := vf.news
+	var r := news.happen(&"laid_out_robbed" if took > 0 else &"laid_out", man, null, player.global_position,
+			"his purse", [], [man, player], player)
+	r.whom = TownNews.HARLAN
+	for pid: StringName in news.versions:
+		var v := news.version_of(pid, int(r.id))
+		if not v.is_empty():
+			v.whom = TownNews.HARLAN
+	var own := news._happen_version(man.person_id, r, &"")
+	own.whom = TownNews.HARLAN
+	news.said(man.person_id, int(r.id))  # (nor to your face: what he has to say to you is room.beaten's)
 
 
 ## Both fists while he holds you: twisting out of it, by your arms against his strength.
@@ -784,6 +940,15 @@ func _friend_joins(m: HumanBody) -> void:
 	if vf == null or vf.happen == null:
 		return
 	var fo := cfg("foe")
+	if TownStrangers.is_one(m.person_id):
+		for o: HumanBody in vf.happen.strangers.rough.mates(m, float(fo.friend_m)):
+			if TryBrawlFoe.may_fight(o):
+				var of := engage(o)
+				of.will = maxf(of.will, float(fo.fights_at) + 0.1)
+				_say(o, "friend", player)
+				log.append(["friend", o.person_id])
+				return
+		return
 	for pid: StringName in vf.people:
 		var fm := vf.folk_man(pid)
 		if fm == null or fm == m or fm.global_position.distance_to(m.global_position) > float(fo.friend_m):
@@ -839,8 +1004,9 @@ static func town_at_harlan(m: HumanBody, p: Node3D) -> bool:
 	if not p is Player or (p as Player).brawl == null:
 		return false
 	var b := (p as Player).brawl as TryBrawl
-	var brain := m.get_node_or_null(^"Brain") as CivilianBrain
-	if brain == null:
+	if not b._awake():
+		return true  # (you're down: he leaves it)
+	if m.get_node_or_null(^"Brain") as CivilianBrain == null and not TownStrangers.is_one(m.person_id):
 		return false
 	var f := b.engage(m)
 	f.will = maxf(f.will, float(cfg("foe").fights_at) + 0.05)

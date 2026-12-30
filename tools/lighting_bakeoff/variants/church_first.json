@@ -1,0 +1,3 @@
+{"w12": {"bld.window_day": 12.0, "fill_gain": 2.6},
+ "w10": {"bld.window_day": 10.0, "fill_gain": 2.6, "lamp_energy_x": {"KitLamp00": 0.75, "KitLamp01": 0.75}},
+ "w8": {"bld.window_day": 8.0, "fill_gain": 2.0, "lamp_energy_x": {"KitLamp00": 0.75, "KitLamp01": 0.75}}}

@@ -1,0 +1,4 @@
+# #2163, the street's second judged round (the valley): Main Street from the crossroads both ways before dawn, at dawn, noon, golden hour, the last of the sun, sunset, dusk, deep dusk, the twilight's end and night, each beside how it stood before the twilight.
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/lighting_bakeoff/plans/street.json --hours=4.4,5.1,12,18.5 --variants=tools/lighting_bakeoff/variants/street_before.json --out=$OUT/street_dawn --size=1280x720 --warm=60
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/lighting_bakeoff/plans/street.json --hours=19,19.3,19.6,19.9,20.2,23 --variants=tools/lighting_bakeoff/variants/street_before.json --out=$OUT/street_dusk --size=1280x720 --warm=60
+@post 2163

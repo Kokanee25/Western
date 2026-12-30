@@ -1,0 +1,6 @@
+{
+	"_doc": "#2163, the street's dusk: the sky's twilight (config/looks/real_sky.json `sky.twilight_stretch`: 1 is the true sun, the sky at its night's level a quarter of an hour after sunset), the eye's opening for the failing daylight (`sky.twilight_eye` at the horizon, `twilight_eye_dusk` from 4 degrees under it: 1 is none) and the blue hour (`twilight_blue`: 0 is the model's rose, then maroon).",
+	"dusk": {"sky.sky.twilight_stretch": 0.3, "sky.sky.twilight_eye": 2.0, "sky.sky.twilight_eye_dusk": 3.0},
+	"blue7": {"sky.sky.twilight_stretch": 0.3, "sky.sky.twilight_eye": 2.0, "sky.sky.twilight_eye_dusk": 3.0, "sky.sky.twilight_blue": 0.7},
+	"blue10": {"sky.sky.twilight_stretch": 0.3, "sky.sky.twilight_eye": 2.0, "sky.sky.twilight_eye_dusk": 3.0, "sky.sky.twilight_blue": 1.0}
+}

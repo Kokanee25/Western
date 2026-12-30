@@ -1,0 +1,5 @@
+# #1870: the lighting bake-off in the valley's saloon: RoomLight, baked lightmaps, VoxelGI; stills, a slow pan, frame times, the wall shot out.
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --lot=saloon --out=$OUT/saloon --frames=/tmp/bakeoff_saloon --warm=30
+@encode /tmp/bakeoff_saloon/built_A $OUT/saloon/pan_A.mp4 30
+@encode /tmp/bakeoff_saloon/built_B $OUT/saloon/pan_B.mp4 30
+@encode /tmp/bakeoff_saloon/built_C $OUT/saloon/pan_C.mp4 30

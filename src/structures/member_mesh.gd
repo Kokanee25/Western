@@ -3,30 +3,54 @@ class_name MemberMesh
 ## runs along each member's length on every face. With PixelArt.texels_per_meter applied in the
 ## material, texels are the same size on every board, beam and post.
 
-## Each size (to the millimetre) is made once and kept, the least lately asked for dropped past
-## CACHE_LIMIT (#863: every chip, cut and snapped piece is a size of its own, so a long game's cache
-## grew without end, the nightly soak's memory with it). A dropped mesh stays with whatever uses it;
-## the next box of its size is made again (~10 µs from its template).
+## Each size (to the millimetre) is made once and kept while anything draws with it: the cache holds
+## its meshes weakly (#2209: it held 8,192 of them for good, ~4 KB each, most of them a load's that
+## nothing drew with any more), and the last HELD made a while longer (a blast's cuts come one after
+## another, many of a size). Past CACHE_LIMIT the sizes nothing uses go, then the least lately asked
+## for (#863: every chip, cut and snapped piece is a size of its own, so a long game's cache grew
+## without end, the nightly soak's memory with it). A dropped mesh stays with whatever uses it; the
+## next box of its size is made again (~10 µs from its template).
 static var _cache := {}
 const CACHE_LIMIT := 8192
+const HELD := 256
+static var _held: Array[ArrayMesh] = []
+static var _held_at := 0
 
 
 static func box(size: Vector3) -> ArrayMesh:
 	var key := size.snappedf(0.001)
-	var mesh: ArrayMesh = _cache.get(key)
+	var ref: WeakRef = _cache.get(key)
+	var mesh: ArrayMesh = ref.get_ref() if ref else null
 	if mesh:
 		_cache.erase(key)  # (to the end: the most lately asked for)
-		_cache[key] = mesh
+		_cache[key] = ref
 		return mesh
 	mesh = _from_template(size)
 	if mesh == null:
 		mesh = _built(size)
-	_cache[key] = mesh
+	_cache.erase(key)
+	_cache[key] = weakref(mesh)
+	if _held.size() < HELD:
+		_held.append(mesh)
+	else:
+		_held[_held_at] = mesh
+		_held_at = (_held_at + 1) % HELD
 	if _cache.size() > CACHE_LIMIT:
-		for oldest: Variant in _cache:  # (the first key: the least lately asked for)
+		for k: Variant in _cache.keys():
+			if (_cache[k] as WeakRef).get_ref() == null:
+				_cache.erase(k)
+		for oldest: Variant in _cache.keys():  # (the first keys: the least lately asked for)
+			if _cache.size() <= CACHE_LIMIT * 3 / 4:
+				break
 			_cache.erase(oldest)
-			break
 	return mesh
+
+
+## Every size forgotten (a new world; a measure): a mesh stays with whatever draws with it.
+static func forget() -> void:
+	_cache.clear()
+	_held.clear()
+	_held_at = 0
 
 
 ## How many sizes it holds (the soak's census, tests).

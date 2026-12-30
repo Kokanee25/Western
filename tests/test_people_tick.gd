@@ -287,6 +287,55 @@ func test_the_native_pose_is_the_scripts() -> void:
 	print("  native pose against the script's, worst: %s" % worst_all)
 
 
+## A far man's tick is eight frames long (0.133 s). His flinch's spring stepped once over that grew by 1.6
+## a tick, and half a minute after a seated man far off was bumped his back's joints were at 1e36 degrees,
+## then infinite, and his parts NaN (#2208's red: the bank clerk, tests/test_card_play.gd). Stepped in
+## thirtieths it dies away; a tick of a frame or two is the one step it always was.
+func test_a_far_mans_flinch_dies_away() -> void:
+	var f := [Vector3.ZERO, Vector3(40, 0, -25)]
+	var most := 0.0
+	for i in 240:  # (32 s of a far man's ticks)
+		HumanBody._flinch_step(f, 8.0 / 60.0)
+		most = maxf(most, (f[0] as Vector3).length())
+	check(most < 5.0, "a far man's flinch stays a flinch (%.2f degrees at most)" % most)
+	check((f[0] as Vector3).length() < 0.001 and (f[1] as Vector3).length() < 0.001, "and dies away (%s, %s)" % f)
+	for frames: int in [1, 2]:
+		var dt := frames / 60.0
+		var g := [Vector3(1, 2, 3), Vector3(4, 5, 6)]
+		var speed: Vector3 = (g[1] as Vector3) + (-(g[0] as Vector3) * 220.0 - (g[1] as Vector3) * 18.0) * dt
+		var at: Vector3 = (g[0] as Vector3) + speed * dt
+		HumanBody._flinch_step(g, dt)
+		check(g[0] == at and g[1] == speed, "a tick of %d frame%s is one step, as ever" % [frames, "" if frames == 1 else "s"])
+	# The native steps it the same: a man on the native pose, bumped, ticked as a far man is.
+	if HumanBody.pose_core == null:
+		return
+	Settings.library_motion = true
+	HumanBody.native_pose = true
+	var man := _man("FarFlinch", Vector3(3, 0, 3), 62)
+	await physics_frames(30)
+	var chest := (man.parts[&"chest"] as Node3D).global_position
+	man._flinch_from(&"chest", chest + man.global_basis.x * 0.15, -man.global_basis.z, 0.3)
+	man.tick_every = 8
+	var worst := 0.0
+	for i in 60 * 20:
+		await physics_frames(1)
+		for sid: StringName in man.pivots:
+			if not (man.pivots[sid] as Node3D).transform.is_finite():
+				worst = INF
+		man._pose_unlive()
+		for sid: StringName in man._flinch:
+			worst = maxf(worst, ((man._flinch[sid] as Array)[0] as Vector3).length())
+		if worst == INF:
+			break
+	check(worst < 60.0, "a man bumped and ticked every eighth frame: his flinch never past %.1f degrees in 20 s" % worst)
+	man._pose_unlive()
+	var left := 0.0
+	for sid: StringName in man._flinch:
+		left = maxf(left, ((man._flinch[sid] as Array)[0] as Vector3).length())
+	check(left < 0.05, "and it's died away (%.4f degrees left)" % left)
+	man.queue_free()
+
+
 ## A native man's leans summed from the keys the lists have (`HumanBody.sparse_leans`, sixty-people step 18,
 ## #1762) against the joint-by-joint sums: the same numbers, -0 and a key that's no joint included, and the
 ## five men on their clips (one gesturing) end the same, 0.0 apart.

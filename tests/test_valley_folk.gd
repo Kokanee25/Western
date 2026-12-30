@@ -226,6 +226,10 @@ func test_saloon_b_s_ways_in_are_walkable() -> void:
 func test_the_room_at_its_fullest_fits_saloon_b() -> void:
 	_clock().day = 3  # (a Monday: day 2 is a Sunday, #1832)
 	await _empty()
+	# (An evening with no strangers in it: this run's draw has them in on day 3, and two minutes in, on a slow machine, one of
+	# them has had the miner off his place at the bar, #2286. The room's own people at their fullest is what's asked here.)
+	_folk().happen.strangers.visit = {}
+	_folk().happen.strangers.had[TownStrangers.week_of(3)] = "none"
 	await _at(20.25)
 	await physics_frames(60 * 4)
 	var f := _folk()
@@ -275,7 +279,9 @@ func test_the_room_at_its_fullest_fits_saloon_b() -> void:
 func test_they_walk_in_by_the_town_s_ways() -> void:
 	await _empty()
 	await _at(18.95)
-	check_eq(_night_in().size(), 1, "only the barkeep in before seven (%s)" % _folk().report())
+	# (The drifter's out on the porch from half past six, through the room from his supper in the back: #2238.)
+	check_eq(_night_in().filter(func(id: StringName) -> bool: return id != &"drifter"), [&"barkeep"], "only the barkeep in before seven (%s)" % _folk().report())
+	check(not _folk().room.inside(_folk().post_of(_folk()._person(&"drifter"))[0], 0.0), "the drifter's post is the porch, not the room")
 	await _at(19.02)
 	var f := _folk()
 	var miner := _man(&"miner")

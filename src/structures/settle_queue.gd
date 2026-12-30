@@ -113,6 +113,11 @@ func queue_again(s: Structure) -> void:
 		_to_settle.append(s)
 
 
+## Being looked at or waiting its turn, for a check or a settle (it doesn't rest meanwhile: Structure.quiet).
+func has(s: Structure) -> bool:
+	return s == _checking or s in _to_settle
+
+
 ## Asked to settle and not done yet: being worked out a slice a frame, or waiting its turn.
 func settling(s: Structure) -> bool:
 	return _urgent.has(s) and (s == _checking or s in _to_settle)
@@ -162,6 +167,14 @@ func check_loads() -> void:
 					if not _urgent.has(_checking):
 						_checks[_checking] = int(_checks.get(_checking, 0)) + 1
 						full = int(_checks[_checking]) % FULL_CHECK_EVERY == 0
+						var resting := _checking.sleep
+						if full and resting != null and resting.asleep_n() > 0 and resting.manager != null and _checking.analysed():
+							# From the top is every member, and some of it rests as rows (a far building
+							# alight, #2209): whoever keeps it makes it whole a slice a tick, and the look
+							# from the top is the next one after.
+							resting.want_whole = true
+							_checks[_checking] = int(_checks[_checking]) - 1
+							full = false
 					_begin_check(full)
 			if _check == null:
 				return

@@ -484,6 +484,8 @@ static func _disabled(co: CollisionObject3D) -> int:
 static func _kind_of(n: Node) -> int:
 	if n is StructureMember:
 		return KIND_GLASS if (n as StructureMember).kind == &"glass" and not (n as StructureMember).broken else KIND_MEMBER
+	if n is StructureCell:
+		return KIND_MEMBER  # (resting members as one body, #2200: boards and framing, never a pane)
 	if n is Ground or n is GroundTile:
 		return KIND_GROUND
 	if n is CharacterBody3D:

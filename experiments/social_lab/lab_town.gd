@@ -96,6 +96,7 @@ func _init(s: int, parent: Node) -> void:
 	folk.happen = TownHappenings.new(folk, folk.data.get("happen", {}))  # (#993: stepped by the tests, not the lab's days)
 	folk.overheard = Overheard.new(folk, folk.data.get("overheard", {}))
 	folk.manners = TownManners.new(folk, JSON.parse_string(FileAccess.get_file_as_string(ValleyFolk.MANNERS)))  # (#1274)
+	folk.badge = TownBadge.new(folk)  # (#2231: what the doctor's heard of him; its walk up to you is the valley's)
 	harlan = Tokens.Harlan.make()
 	root.add_child(harlan)
 	for p: Dictionary in folk.data.people:

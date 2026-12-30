@@ -1,0 +1,4 @@
+# #2163, the pencils' dust after its second blind critic (the valley's undertaker's showroom, boarded, shot at through the alley wall): stills of the room after the firing under four sets of the pencils' dials, to pick the last take by measure and by eye before its film.
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --lot=undertaker --steps=hero --methods=A --out=$OUT/hero --size=1280x720 --warm=30 --variants=tools/lighting_bakeoff/variants/hole_dust.json --hero-lamps=1.0
+@post 2163
+@post 2163

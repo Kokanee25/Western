@@ -12,6 +12,7 @@ const DEFAULTS := {
 	"vignette_from": 0.45,
 	"grain": 0.0,
 	"grain_fps": 24.0,
+	"mid_dip": 0.0,
 	"shimmer": 0.0,
 	"shimmer_from": 40.0,
 	"shimmer_full": 160.0,
@@ -33,7 +34,20 @@ static func set_dial(tree: SceneTree, name: String, value: Variant) -> bool:
 
 
 static func active() -> bool:
-	return dials.vignette > 0.0 or dials.grain > 0.0 or dials.shimmer > 0.0
+	return dials.vignette > 0.0 or dials.grain > 0.0 or dials.shimmer > 0.0 or dials.mid_dip > 0.0
+
+
+## The grain's noise for a pixel and a grain frame, in [0, 1): light_finish.gdshader's `grain_noise`, here so its
+## evenness is tested (#2163: the float hash before it turned to stripes, then to one value, as the game's clock
+## grew; tests/test_light_finish.gd).
+static func grain_noise(x: int, y: int, frame: int) -> float:
+	var h := (x * 2654435769 + y * 3144134277 + frame * 3084996963) & 0xFFFFFFFF
+	h ^= h >> 15
+	h = (h * 2654435769) & 0xFFFFFFFF
+	h ^= h >> 13
+	h = (h * 3144134277) & 0xFFFFFFFF
+	h ^= h >> 16
+	return float(h >> 8) / 16777216.0
 
 
 ## The player's camera gets one (or loses it) by the dials.

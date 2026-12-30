@@ -2750,7 +2750,8 @@
 				9.39,
 				9.14
 			],
-			"y": 5.6,
+			"y": 3.7,
+			"_doc_y": "#2163: hung at 3.7 (2.75 m over the floor, 2 m over the card tables; it was 5.6, 4.65 m up). Six small lamps at 4 m put on a table an eighth of what one wall lamp puts on its wall at a metre: the tables under the room's one chandelier stood black at night (the lighting plan's key shot `tables`). At 2 m they take eighteen times that: the tables and the men at them the brightest things in the room (#1786), and the gallery's walls take less (#1768)",
 			"radius": 0.7,
 			"lamps": 6,
 			"truss": 9.14,
@@ -2936,15 +2937,23 @@
 			{
 				"room": "card_room",
 				"kit": "reflector_lamp",
+				"flame": [
+					0.0,
+					0.24,
+					0.2
+				],
 				"wall": "office_e",
 				"level": "upper",
 				"at": 2.7,
 				"height": 1.6,
 				"lit": [
 					17,
-					23
+					4
 				],
-				"side": "+"
+				"side": "+",
+				"energy": 0.4,
+				"reach": 4.0,
+				"_doc": "#2163: `flame`: its light 0.2 m out from the reflector (0.04: 17 cm off the boards it burnt \"a blank cream disc\" on them, the critic, round 1; a tin reflector throws its light forward and shades the wall behind it), the upper hall's two the same. At a third like the house's other wall lamps (#1786; it kept a full lamp's energy when the card room moved upstairs, #1917, and lit only its own wall), and burning as late as the tables it serves"
 			},
 			{
 				"room": "gallery",
@@ -2964,21 +2973,31 @@
 			{
 				"room": "upper_hall",
 				"kit": "reflector_lamp",
-				"wall": "front",
+				"flame": [
+					0.0,
+					0.24,
+					0.2
+				],
+				"wall": "rooms_front",
 				"level": "upper",
-				"at": 1.0,
+				"at": 2.9,
 				"height": 1.7,
 				"lit": [
 					17,
 					4
 				],
-				"side": "+",
-				"energy": 0.2,
-				"reach": 4.0
+				"energy": 0.45,
+				"reach": 5.0,
+				"_doc": "#2163: the hall's two at 0.45 reaching 5 m (0.2 lit a patch of their own wall and no floor: the critic, round 1, \"the floor is not there\"). The west lamp is on the hall's own wall between the first two rooms' doors (it was given the wall \"front\", which put it in the dance hall on top of that room's lamp at 1.0: the lighting census showed two flames at one spot and the hall's west end dark)"
 			},
 			{
 				"room": "upper_hall",
 				"kit": "reflector_lamp",
+				"flame": [
+					0.0,
+					0.24,
+					0.2
+				],
 				"wall": "rooms_front",
 				"level": "upper",
 				"at": 8.3,
@@ -2987,8 +3006,8 @@
 					17,
 					4
 				],
-				"energy": 0.2,
-				"reach": 4.0
+				"energy": 0.45,
+				"reach": 5.0
 			},
 			{
 				"room": "room_6",
@@ -3534,10 +3553,11 @@
 		},
 		"curtain": {
 			"open": false,
+			"_doc_color": "#2163: as seen (sRGB), a crimson velvet gone dusty; DrawCurtain took 0.36, 0.035, 0.05 as linear, three times as bright. Not purer than this: at 0.5, 0.06, 0.07 it was \"the one screen-saturated colour in every bar-room frame\" (the critic, round 2; the bible's line 3)",
 			"color": [
-				0.36,
-				0.035,
-				0.05
+				0.42,
+				0.115,
+				0.105
 			]
 		},
 		"backdrop": {
@@ -3555,6 +3575,7 @@
 			"stage": [
 				{
 					"id": "foot_0",
+					"_doc": "#2163: the eight at 0.16 of a lamp's each, lit seven till two (0.55, then 0.38, burnt the red drop to a flat cream-orange 0.4 m off it, the largest and brightest thing in the room: the critic, round 1; and they burnt from five with the curtain shut and the sun still in the room)",
 					"kit": "footlight",
 					"at": [
 						2.87,
@@ -3563,7 +3584,11 @@
 					],
 					"facing": 180,
 					"light": 0.1,
-					"energy": 0.55,
+					"energy": 0.16,
+					"lit": [
+						19,
+						2
+					],
 					"reach": 4.0,
 					"shadows": false
 				},
@@ -3577,7 +3602,11 @@
 					],
 					"facing": 180,
 					"light": 0.1,
-					"energy": 0.55,
+					"energy": 0.16,
+					"lit": [
+						19,
+						2
+					],
 					"reach": 4.0,
 					"shadows": false
 				},
@@ -3591,7 +3620,11 @@
 					],
 					"facing": 180,
 					"light": 0.1,
-					"energy": 0.55,
+					"energy": 0.16,
+					"lit": [
+						19,
+						2
+					],
 					"reach": 4.0,
 					"shadows": false
 				},
@@ -3605,7 +3638,11 @@
 					],
 					"facing": 180,
 					"light": 0.1,
-					"energy": 0.55,
+					"energy": 0.16,
+					"lit": [
+						19,
+						2
+					],
 					"reach": 4.0,
 					"shadows": false
 				},
@@ -3619,7 +3656,11 @@
 					],
 					"facing": 180,
 					"light": 0.1,
-					"energy": 0.55,
+					"energy": 0.16,
+					"lit": [
+						19,
+						2
+					],
 					"reach": 4.0,
 					"shadows": false
 				},
@@ -3633,7 +3674,11 @@
 					],
 					"facing": 180,
 					"light": 0.1,
-					"energy": 0.55,
+					"energy": 0.16,
+					"lit": [
+						19,
+						2
+					],
 					"reach": 4.0,
 					"shadows": false
 				},
@@ -3647,7 +3692,11 @@
 					],
 					"facing": 180,
 					"light": 0.1,
-					"energy": 0.55,
+					"energy": 0.16,
+					"lit": [
+						19,
+						2
+					],
 					"reach": 4.0,
 					"shadows": false
 				},
@@ -3661,7 +3710,11 @@
 					],
 					"facing": 180,
 					"light": 0.1,
-					"energy": 0.55,
+					"energy": 0.16,
+					"lit": [
+						19,
+						2
+					],
 					"reach": 4.0,
 					"shadows": false
 				},
@@ -4212,29 +4265,43 @@
 				},
 				{
 					"id": "shaded_lamp_0",
+					"_doc_light": "#2163: the light at the flame's tip, 0.36 over the lamp's foot (`light` is the OilLamp's own foot, and its light burns 0.22 over that: at 0.33 the light stood at 0.55, over the dome's top at 0.47, so the shade threw its shadow down round the table and the lamp lit the walls to the ceiling; the critic, round 1: \"the light on the walls rather than the tables\"). Under the dome the rim cuts it 13 degrees under the level: the cloth, the floor and the lower walls, a ring on the ceiling through the dome's top. `unlit`: the dome's white inside takes none of its own lamp's light (centimetres from the flame it burnt to a flat cream disc, \"electric pendants\": the critic, round 2); `flame_size`: the flame 3 cm wide, so the rim's edge on the walls is soft, not \"a ruled line\".",
 					"kit": "hanging_lamp_shaded",
 					"at": [
-						8.38,
-						2.625,
-						17.432
+						8.6,
+						6.3,
+						3.048
 					],
 					"facing": 0,
-					"light": 0.33,
-					"shadows": false,
-					"energy": 1.2
+					"light": 0.14,
+					"unlit": [
+						"ShadeInner"
+					],
+					"flame_size": 0.03,
+					"shadows": true,
+					"halves": true,
+					"energy": 2.0,
+					"reach": 5.0,
+					"_doc": "#2163: the gaming lamps go with the games (#1917 moved the faro bank and the card table up to the card room and left the two shaded lamps over the change room, the brightest room in the house at night): hung from the truss's tie over the faro bank, and the next over the card table. Shadowed (in two passes), so the shade does its work: nothing above its rim, its light on the cloth and the men round it; at 2.0 for what the shade's white lining throws back down"
 				},
 				{
 					"id": "shaded_lamp_1",
 					"kit": "hanging_lamp_shaded",
 					"at": [
-						6.99,
-						2.625,
-						17.127
+						10.4,
+						6.3,
+						3.048
 					],
 					"facing": 0,
-					"light": 0.33,
-					"shadows": false,
-					"energy": 1.2
+					"light": 0.14,
+					"unlit": [
+						"ShadeInner"
+					],
+					"flame_size": 0.03,
+					"shadows": true,
+					"halves": true,
+					"energy": 2.0,
+					"reach": 5.0
 				},
 				{
 					"id": "piano",

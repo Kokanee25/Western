@@ -27,6 +27,10 @@ extends RefCounted
 ##   is bolder: the next days plan his again (`again_odds`).
 ## - **Pestering and a fist fight** (#2038, TownTrouble `trouble`): the same shape; and the quick word's town side
 ##   (`trouble.options`, `trouble.word`: the line for the moment, the man's answer).
+## - **The saloon's last hour** (#2238, TownLastHour `last`): something late every night, and closing.
+## - **What Harlan's overheard, used** (#2248, TownReplies `replies`): four replies that open on a line he's heard.
+## - **Tomorrow remembers tonight** (#2256, TownTomorrow `tomorrow`): the man you laid out comes back with a friend, the
+##   debt you stepped into is asked again with what you did in it, the man in the cell wants his breakfast.
 ## Everything is kept in `history`, the thieves' tally and the grudges, saved with the folk.
 
 const TIES_FILE := "res://docs/story/people.json"
@@ -53,6 +57,14 @@ var grudges := {}
 var fighters := {}
 ## Pestering, the fist fight and the quick word (#2038).
 var trouble: TownTrouble
+## The saloon's last hour (#2238): something late every night, a cut for a debt, closing.
+var last: TownLastHour
+## Harlan's replies on what he's overheard (#2248).
+var replies: TownReplies
+## What he did, remembered a later day (#2256).
+var tomorrow: TownTomorrow
+## Rough men in for an evening (#2279).
+var strangers: TownStrangers
 ## What was said and done, the tests' and the bridge's: [what, ...].
 var log: Array = []
 var rng := RandomNumberGenerator.new()
@@ -61,6 +73,7 @@ var _look := 0.0
 ## Seconds run while there's something planned or going (the retries' clock: the game's may be held).
 var _t := 0.0
 var _later: Array = []
+var _foretell_next := 0.0
 ## Harlan's deeds since the last step: [kind, target].
 var _deeds: Array = []
 ## Harlan as the last step had him (the lab passes its own: its folk isn't in the tree).
@@ -72,11 +85,21 @@ func _init(f: ValleyFolk, dials: Dictionary = {}) -> void:
 	d = dials
 	Events.deed.connect(_on_deed)
 	trouble = TownTrouble.new(self)
+	money = TownMoney.new(self, d.get("money", {}))
+	last = TownLastHour.new(self, d.get("last", {}))
+	replies = TownReplies.new(self)
+	tomorrow = TownTomorrow.new(self)
+	strangers = TownStrangers.new(self)
 	Speech.source(&"happening", speech_happening)
+	Speech.source(&"planned", speech_planned)
 
 
+## What each man has on him and who owes whom (#2206: the payday's wages, a debt paid, a pocket picked).
+var money: TownMoney
 ## When (folk._ran) a happening last ran or stood open (a theft not yet told).
 var _live_at := -INF
+## The hour `book_cast` is asking about (TownTrouble's `stay` reads how long a man's been at his drink by then).
+var book_h := 0.0
 
 
 ## Speech's `happening` need (#2056): is one on, or just over (`true`), or one of this kind running ("pester")?
@@ -85,9 +108,21 @@ func speech_happening(want: Variant, _speaker: Node, _opts: Dictionary) -> bool:
 		for h: Dictionary in running:
 			if String(h.kind) == String(want):
 				return true
-		return false
+		return (String(want) == "closing" and last.closing()) or (String(want) == "cut" and not last.now.is_empty())
 	var live := not running.is_empty() or not open.is_empty() or folk._ran - _live_at < _n("said_after_s", 30.0)
 	return live == bool(want)
+
+
+## The script's `needs.planned` (#2206): the speaker has one of today's planned happenings of this kind
+## still before him ("I'll have my four dollars off him tonight" only while he means to ask for it).
+func speech_planned(want: Variant, speaker: Node, _opts: Dictionary) -> bool:
+	var man := speaker as HumanBody
+	if man == null:
+		return false
+	for x: Dictionary in due:
+		if String(x.kind) == String(want) and (x.get("with", []) as Array).has(String(man.person_id)):
+			return true
+	return false
 
 
 func _n(k: String, dflt: float, from: Dictionary = d) -> float:
@@ -110,18 +145,24 @@ func step(delta: float, harlan: Node3D = null) -> void:
 	var day := folk.town_day()
 	if day != planned_day and (folk.hour() >= _n("plan_h", 12.0) or not open.is_empty()):
 		_new_day(day)  # (from noon: the halls and their spots are built by then, for the book's cast)
-	if running.is_empty() and due.is_empty() and open.is_empty() and _later.is_empty():
+	money.step()
+	last.step(delta)
+	replies.step(delta, harlan)
+	tomorrow.step(delta, harlan)
+	strangers.step(delta, harlan if harlan != null else _player())
+	if running.is_empty() and due.is_empty() and open.is_empty() and _later.is_empty() and not replies.going():
 		_deeds.clear()
 		return
-	if not running.is_empty() or not open.is_empty():
+	if not running.is_empty() or not open.is_empty() or replies.going():
 		_live_at = folk._ran
-	if not running.is_empty() and not _free_to_start():
+	if (not running.is_empty() or not last.now.is_empty() or replies.going()) and not _free_to_start():
 		stand_aside("scene")  # (a scene or the story took the town: what's running stops, #2038)
 	if harlan == null:
 		harlan = _player()
 	_harlan = harlan
 	_t += delta
 	_later_step()
+	_foretell_step()
 	for i in range(running.size() - 1, -1, -1):
 		var h: Dictionary = running[i]
 		if h.kind == "dispute":
@@ -130,6 +171,12 @@ func step(delta: float, harlan: Node3D = null) -> void:
 			trouble.pester_step(h, delta, harlan)
 		elif h.kind == "fight":
 			trouble.fight_step(h, delta, harlan)
+		elif h.kind == "stay":
+			trouble.stay_step(h, delta, harlan)
+		elif h.kind == "comeback":
+			tomorrow.back_step(h, delta, harlan)
+		elif h.kind == "strangers":
+			pass  # (`strangers.step`, above: they've a step of their own out of the room too)
 		else:
 			_theft_step(h, delta)
 	_deeds.clear()
@@ -152,7 +199,9 @@ func _player() -> Player:
 ## A new town day: yesterday's open thefts closed (the thief who wasn't taken got away with it), today planned.
 func _new_day(day: int) -> void:
 	for o: Dictionary in open:
-		if String(o.get("answered", "")) == "":
+		if String(o.get("answered", "")) == "" and o.has("left_out"):
+			replies.let_lie(o)  # (bread left out for him, #2248: nobody was robbed)
+		elif String(o.get("answered", "")) == "":
 			_tally(StringName(o.thief), "got_away")
 			_close(o, "got_away")
 	open.clear()
@@ -172,12 +221,14 @@ func plan(day: int) -> Array:
 		var k: String = kinds[i]
 		kinds[i] = kinds[j]
 		kinds[j] = k
+	# A payday (#2206: the town's full, the men have their wages and a drink in them): more may happen, likelier.
+	var pay: Dictionary = d.get("payday", {}) if Calendar.is_payday(day) else {}
 	for kind: String in kinds:
-		if due.size() >= int(_n("max_a_day", 2.0)):
+		if due.size() >= int(pay.get("max_a_day", _n("max_a_day", 2.0))):
 			break
-		var odds := float((d.get("odds", {}) as Dictionary).get(kind, 0.5))
+		var odds := minf(float((d.get("odds", {}) as Dictionary).get(kind, 0.5)) * float(pay.get("odds_x", 1.0)), 1.0)
 		if kind == "theft" and not bold_thieves().is_empty():
-			odds = _n("again_odds", 0.85)
+			odds = maxf(odds, _n("again_odds", 0.85))
 		if rng.randf() >= odds:
 			log.append(["plan_skip", kind, "odds"])
 			continue
@@ -193,27 +244,173 @@ func plan(day: int) -> Array:
 			continue
 		var at_h := float(fits[rng.randi() % fits.size()])
 		due.append({"kind": kind, "h": at_h + rng.randf() * 0.2, "tries": 0, "book": book_cast(kind, at_h)})
+	# The house's own (#2206: a man who won't go): planned after the four and outside their count, so a day's draws
+	# for them are as they were.
+	if rng.randf() < float((d.get("odds", {}) as Dictionary).get("stay", 0.0)):
+		var shs: Array = (d.get("hours", {}) as Dictionary).get("stay", [21.5, 23.75])
+		var sfits: Array = []
+		var sh := float(shs[0])
+		while sh <= float(shs[1]):
+			if _cast_from_book("stay", sh):
+				sfits.append(sh)
+			sh += 0.25
+		if not sfits.is_empty():
+			var s_at := float(sfits[rng.randi() % sfits.size()])
+			due.append({"kind": "stay", "h": s_at + rng.randf() * 0.2, "tries": 0, "book": book_cast("stay", s_at)})
+	# Payday's debts (#2206), outside the count too: a man paid today is asked for what he owes by the one he
+	# owes it to, at an hour the book has the two of them in reach of each other.
+	var owing: Array = money.owed.keys().filter(func(k: String) -> bool: return money.wage(StringName(k.get_slice(">", 0))) > 0)
+	owing.sort()
+	# (One he stepped into goes first, #2256, whether the man was paid today or not: the draws are made as they were.)
+	var first := "" if pay.is_empty() else tomorrow.debt_first(day, func(o: StringName, t: StringName) -> bool: return not _debt_hours(o, t).is_empty())
+	if first != "" and not owing.has(first):
+		owing.append(first)
+	var asked := 0
+	while not pay.is_empty() and not owing.is_empty() and asked < int(pay.get("debts", 1)):
+		var k: String = owing[rng.randi() % owing.size()]
+		if first != "" and asked == 0 and owing.has(first):
+			k = first
+		owing.erase(k)
+		var ow := StringName(k.get_slice(">", 0))
+		var to := StringName(k.get_slice(">", 1))
+		var dfits := _debt_hours(ow, to)
+		if dfits.is_empty():
+			log.append(["plan_skip", "debt", k])
+			continue
+		due.append({"kind": "dispute", "h": float(dfits[rng.randi() % dfits.size()]) + rng.randf() * 0.2, "tries": 0,
+				"book": "%s+%s" % [to, ow], "with": [String(to), String(ow)]})
+		asked += 1
+	last.plan(day, due)  # (#2238: and something for the saloon's last hour, outside the count)
+	tomorrow.plan(day, due)  # (#2256: and who's come about what Harlan did)
+	strangers.plan(day)
 	log.append(["plan", day, due.map(func(x: Dictionary) -> String: return "%s@%.2f" % [x.kind, x.h])])
 	return due
 
 
+## The hours the book has `ow` and `to` in reach of each other, for a debt's asking.
+func _debt_hours(ow: StringName, to: StringName) -> Array:
+	var hs: Array = (d.get("hours", {}) as Dictionary).get("dispute", [19.25, 22.5])
+	var fits: Array = []
+	var h := float(hs[0])
+	while h <= float(hs[1]):
+		if book_together(ow, to, h):
+			fits.append(h)
+		h += 0.25
+	return fits
+
+
+## An appointment the town keeps (#1941, #2206): within `foretell.before_h` of a debt's asking, the one
+## owed says to whoever's by him that he means to have it tonight, and about when (`happen.debt.means`,
+## slots `whom`, `sum`, `when`). Once a plan; not in the hearing of the man who owes; not with trouble on.
+func _foretell_step() -> void:
+	var f: Dictionary = d.get("foretell", {})
+	if f.is_empty() or not running.is_empty() or _t < _foretell_next:
+		return
+	_foretell_next = _t + _n("try_s", 5.0, f)
+	# Only while the asking itself could start (#2206: she said it into the murder's silence, Cody's gun
+	# still out; and on the murder's night nothing planned comes, so it would not have been true).
+	if not _free_to_start() or (folk.room != null and folk.room.since_trouble < _n("quiet_s", 20.0)):
+		return
+	var h := folk.hour()
+	for x: Dictionary in due:
+		var w: Array = x.get("with", [])
+		if String(x.kind) != "dispute" or w.size() < 2 or x.has("told") or h >= float(x.h) or h < float(x.h) - _n("before_h", 1.5, f):
+			continue
+		var to := StringName(w[0])
+		var ow := StringName(w[1])
+		var m := folk.folk_man(to)
+		if m == null or folk.state.get(to) != &"in" or not m.physiology.is_conscious() or money.debt(ow, to) <= 0:
+			continue
+		if folk.overheard != null and folk.overheard.busy(to):
+			continue  # (mid-talk with another: after it)
+		var you := _harlan_now()
+		if h < float(x.h) - _n("last_h", 0.4, f) and (you == null or you.global_position.distance_to(m.global_position) > _n("you_m", 8.0, f)):
+			continue  # (as the overheard talk: kept for him to be by, #2248; near the hour it's said all the same)
+		var mo := folk.folk_man(ow)
+		if mo != null and mo.global_position.distance_to(m.global_position) < _n("apart_m", 4.5, f):
+			continue  # (the man himself would hear it: the asking will do)
+		var ear := _ear(to, ow, _n("near_m", 3.5, f))
+		if ear == &"":
+			continue
+		if _say(to, "happen.debt.means", ow, {"sum": TownMoney.words(money.debt(ow, to)), "when": hour_words(float(x.h))}, false, folk.folk_man(ear)) != "":
+			x["told"] = true
+			log.append(["foretold", String(to), String(ow), float(x.h)])
+		return
+
+
+## Who'd hear `pid` say it: the nearest of the town's people within `near` m, free and calm, not `but`.
+func _ear(pid: StringName, but: StringName, near: float) -> StringName:
+	var m := folk.folk_man(pid)
+	var best := near
+	var who: StringName = &""
+	for o: StringName in folk.people.keys():
+		if o == pid or o == but:
+			continue
+		var mo := folk.folk_man(o)
+		if mo == null or folk.state.get(o) != &"in" or not mo.physiology.is_conscious():
+			continue
+		var dist := mo.global_position.distance_to(m.global_position)
+		if dist < best:
+			best = dist
+			who = o
+	return who
+
+
+## An hour as a man says it, to the half hour after: 21.3 "half past nine", 21.6 "ten", 24 "midnight".
+static func hour_words(h: float) -> String:
+	const NAMES := ["twelve", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven"]
+	var halves := int(ceil(h * 2.0 - 0.001))
+	var whole := (halves / 2) % 24
+	if halves % 2 == 1:
+		return "half past %s" % NAMES[whole % 12]
+	return "midnight" if whole == 0 else ("noon" if whole == 12 else NAMES[whole % 12])
+
+
+## Stepping between two men is a step (#2206: a quarrel that began where you already stood, at the man's
+## own table, ended in its first second, "All right, deputy. We're done."): you're `inside` their ground
+## having been off it (`outside`: clear of it by `between_out_m`) since it began. Stood there from the
+## start, you're in the way, not between them, till you step off and in again.
+static func stepped_in(h: Dictionary, inside: bool, outside: bool) -> bool:
+	if not h.has("stood_in"):
+		h["stood_in"] = inside
+	if outside:
+		h["stood_in"] = false
+	return inside and not bool(h.stood_in)
+
+
 ## The planned whose hour has come: cast from who's there now; else again in `retry_s`, till their hours end.
 func _due_step() -> void:
-	var h := folk.hour()
+	var h := night_hour()
 	for i in range(due.size() - 1, -1, -1):
 		var x: Dictionary = due[i]
 		var hs: Array = (d.get("hours", {}) as Dictionary).get(x.kind, [19.0, 23.0])
 		if h < float(x.h) or h < float(hs[0]) or (x.has("next") and _t < float(x.next)):
-			continue  # (not yet; past midnight it waits for the day to turn)
-		if h > float(hs[1]):
+			continue  # (not yet)
+		if h > float(x.get("until", hs[1])):
 			due.remove_at(i)
 			log.append(["no_cast", String(x.kind)])
 			continue
 		x.tries = int(x.tries) + 1
 		x["next"] = _t + _n("retry_s", 20.0)
 		# (Not into a room already in trouble, #2206: the pestering began a second after a fight's first blow.)
-		if _free_to_start() and not (folk.room != null and folk.room.since_trouble < _n("quiet_s", 20.0)) and start(String(x.kind)):
+		if not _free_to_start() or (folk.room != null and folk.room.since_trouble < _n("quiet_s", 20.0)):
+			continue
+		if not strangers.h.is_empty():
+			continue  # (one trouble in the room at a time: the town's own waits for theirs, #2279)
+		if start(String(x.kind), x.get("with", [])):
 			due.remove_at(i)
+			continue
+		# (The night's late one, #2238: its men not there, whichever of the others can be cast.)
+		for k: String in x.get("then", []):
+			if start(k):
+				due.remove_at(i)
+				break
+
+
+## The hour on the town's own night: past midnight it runs on (25.5 is half past one) till the day turns.
+func night_hour() -> float:
+	var h := folk.hour()
+	return h + 24.0 if h < float((folk.data.get("calendar", {}) as Dictionary).get("starts_h", 5.0)) else h
 
 
 ## The town is free roam: no scene or act holding it, and not No Law's first night with its murder still to come
@@ -245,9 +442,19 @@ func stand_aside(why: String) -> void:
 				trouble.end_pester(h, "broken", null)
 			"fight":
 				trouble.end_fight(h, "broken", null)
+			"stay":
+				trouble.end_stay(h, "broken", null)
+			"comeback":
+				tomorrow._off(h, "stood_aside")
+			"strangers":
+				pass  # (below)
 			_:
 				_theft_off(h, "broken")
 	running.clear()
+	last.stand_aside()
+	replies.stand_aside()
+	tomorrow.stand_aside()
+	strangers.stand_aside(why)
 	log.append(["stood_aside", why])
 
 
@@ -256,11 +463,17 @@ func start(kind: String, with: Array = []) -> bool:
 	if kind == "dispute":
 		var c := _cast_dispute() if with.is_empty() else _dispute_cast_of(with[0], with[1])
 		return not c.is_empty() and _start_dispute(c)
-	if kind in ["pester", "fight"]:
+	if kind in ["pester", "fight", "stay"]:
 		var c := trouble.cast(kind, with)
 		if c.is_empty():
 			return false
+		if kind == "stay":
+			return trouble.start_stay(c)
 		return trouble.start_pester(c) if kind == "pester" else trouble.start_fight(c)
+	if kind == "comeback":
+		return not with.is_empty() and tomorrow.start_back(StringName(String(with[0])))
+	if kind == "cut":
+		return last.start_cut(last.cast() if with.is_empty() else {"a": with[0], "b": with[1]})
 	var t := _cast_theft() if with.is_empty() else _theft_cast_of(with[0], with[1])
 	return not t.is_empty() and _start_theft(t)
 
@@ -269,10 +482,20 @@ func start(kind: String, with: Array = []) -> bool:
 
 ## Is townsman `pid` free to be cast (in the world, awake, his own man, not busy at `BUSY`)?
 func is_free(pid: StringName) -> bool:
+	return may_cast(pid) and not doing(pid) in BUSY
+
+
+## What his day has `pid` doing now.
+func doing(pid: StringName) -> String:
+	return String(folk.block_now(folk._person(pid), folk.hour()).get("do", ""))
+
+
+## `is_free` less what he's busy at (a cut for a debt is at the card table, or over the bar with its keeper).
+func may_cast(pid: StringName, at := [&"in"]) -> bool:
 	if pid == TownDrunk.ID or pid == &"":
 		return false
 	var p := folk._person(pid)
-	if p.is_empty() or p.has("act") or folk.state.get(pid) != &"in":
+	if p.is_empty() or p.has("act") or not folk.state.get(pid) in at:
 		return false
 	var m: HumanBody = folk.people.get(pid)
 	if m == null or not is_instance_valid(m) or not m.physiology.is_conscious() or m.has_meta(&"kept"):
@@ -282,8 +505,7 @@ func is_free(pid: StringName) -> bool:
 	if running.any(func(h: Dictionary) -> bool: return h.get("a") == pid or h.get("b") == pid or h.get("w") == pid \
 			or h.get("thief") == pid or h.get("owner") == pid or (h.get("crowd", []) as Array).has(pid)):
 		return false
-	var b := folk.block_now(p, folk.hour())
-	return not String(b.get("do", "")) in BUSY
+	return not (last.now.get("a") == pid or last.now.get("b") == pid)
 
 
 ## `a`'s tie to `b` from the cards (people.json `ties`; either way round: owes/owed, an enemy), else "".
@@ -307,6 +529,8 @@ func tie(a: StringName, b: StringName) -> String:
 ## a friction of what they're both doing (both at the bar: a spilled drink).
 func friction(a: StringName, b: StringName, doing_a: String, doing_b: String) -> String:
 	var t := tie(a, b)
+	if t in ["owes", "owed"] and money.are_quits(a, b):
+		t = ""  # (paid off, #2206: nothing owed to quarrel over)
 	if t == "" and (grudges.has("%s>%s" % [a, b]) or grudges.has("%s>%s" % [b, a])):
 		t = "enemy"  # (a grudge kept from a happening, #2038)
 	var overs: Dictionary = _dd().get("over", {})
@@ -320,6 +544,19 @@ func friction(a: StringName, b: StringName, doing_a: String, doing_b: String) ->
 	return ""
 
 
+## Does the day's book put these two in reach of each other at hour `h` (a quarrel's `near_m`), each at a spot
+## and neither at work that can't be left?
+func book_together(a: StringName, b: StringName, h: float) -> bool:
+	var pts: Array = []
+	for pid: StringName in [a, b]:
+		var p := folk._person(pid)
+		var bl := folk.block_now(p, h) if not p.is_empty() else {}
+		if not bl.has("at") or bl.has("round") or String(bl.get("do", "")) in BUSY or folk.spot(bl.at).is_empty():
+			return false
+		pts.append(folk.spot_point(folk.spot(bl.at))[0])
+	return (pts[0] as Vector3).distance_to(pts[1]) <= _n("near_m", 6.0, _dd())
+
+
 ## Can `kind`'s cast be found at hour `h` in the day's book (the blocks' spots alone, no bodies)? (`book_cast`
 ## names it.)
 func _cast_from_book(kind: String, h: float) -> bool:
@@ -328,19 +565,24 @@ func _cast_from_book(kind: String, h: float) -> bool:
 
 ## The cast the day's book has for `kind` at hour `h`: "a+b" (a dispute's two, a theft's thief and owner), or "".
 func book_cast(kind: String, h: float) -> String:
+	h = fposmod(h, 24.0)  # (the night's hours run past midnight)
 	var at := {}
 	for p: Dictionary in folk.data.get("people", []):
 		var pid := StringName(String(p.id))
 		if pid == TownDrunk.ID or p.has("act"):
 			continue
 		var b := folk.block_now(p, h)
-		if not b.has("at") or b.has("round") or String(b.get("do", "")) in BUSY:
+		if not b.has("at") or b.has("round") or (String(b.get("do", "")) in BUSY and not (kind in ["stay", "cut"] and String(b.get("do", "")) == "counter") \
+				and not (kind == "cut" and String(b.get("do", "")) == "play")):
 			continue
 		var sp := folk.spot(b.at)
 		if sp.is_empty():
 			continue
 		at[pid] = [folk.spot_point(sp)[0], String(b.get("do", "")), p]
-	if kind in ["pester", "fight"]:
+	if kind == "cut":
+		return last.book_cast(at)
+	if kind in ["pester", "fight", "stay"]:
+		book_h = h
 		return trouble.book_cast(kind, at)
 	var near := _n("near_m", 6.0, _dd()) if kind == "dispute" else _n("near_m", 12.0, _td())
 	for a: StringName in at:
@@ -404,14 +646,25 @@ func _start_dispute(c: Dictionary) -> bool:
 		var tm := ma
 		ma = mb
 		mb = tm
+	# Over a debt the man owed opens (#2206: "You still owe me." came from either man, the one who owed too).
+	if String(c.over) == "debt" and tie(a, b) == "owes":
+		var t2 := a
+		a = b
+		b = t2
+		var tm2 := ma
+		ma = mb
+		mb = tm2
 	var mid := (ma.global_position + mb.global_position) * 0.5
 	var h := {"kind": "dispute", "a": a, "b": b, "over": String(c.over), "heat": 0.0, "say_t": 0.0, "turn": 0,
-			"at": mid, "t": 0.0, "gesture": HeadGesture.new()}
+			"at": mid, "t": 0.0, "gesture": HeadGesture.new(),
+			# (the quick word's, #2206: a dispute had none of them, and T by one was an error)
+			"words": 0, "stayed": false, "escalated": "", "asked": false, "first": c.get("first", "")}
 	running.append(h)
 	for pid: StringName in [a, b]:
 		folk.state[pid] = &"called"  # his day waits (as a drunk walked in)
 	_face_off(h)
 	log.append(["dispute", String(a), String(b), String(c.over)])
+	tomorrow.debt_opens(h)  # (asked again, #2256: what Harlan did about it is in the asking)
 	_dispute_say(h)
 	return true
 
@@ -449,11 +702,24 @@ func _dispute_say(h: Dictionary) -> void:
 	var pid := StringName(h.a) if int(h.turn) % 2 == 0 else StringName(h.b)
 	var other := StringName(h.b) if pid == StringName(h.a) else StringName(h.a)
 	h.turn = int(h.turn) + 1
-	_say(pid, "happen.%s.%d" % [h.over, _stage(h)], other, {}, int(h.turn) == 1)  # (its words heard, a beat's silence)
+	# (over a debt the man who owes has his own lines: `happen.debt.owes.<stage>`)
+	var side := ".owes" if String(h.over) == "debt" and tie(pid, other) == "owes" else ""
+	if int(h.turn) == 1 and String(h.get("first", "")) != "":
+		_say(pid, String(h.first), other, h.get("slots", {}), true)  # (sent to ask by Harlan, #2248: his own words for it; or asked again, #2256)
+		return
+	_say(pid, "happen.%s%s.%d" % [h.over, side, _stage(h)], other, {}, int(h.turn) == 1)  # (its words heard, a beat's silence)
+
+
+## The lines a man climbs down with: said after what he'd just threatened, never over it (#2230: "I'll put you
+## through that bar." and "Fine. Another time." from one man in one instant). And when each man's mouth is free.
+const CLIMB_DOWNS := ["happen.settled", "happen.cowed", "happen.pester.off", "happen.stay.man.goes",
+		"tomorrow.back.made_up", "tomorrow.back.walked", "tomorrow.back.let_drop"]
+const CLIMB_BEAT_S := 0.6
+var _mouth := {}
 
 
 ## `pid` says line `id` (the script's words, none his hearers have heard today), naming `other` ({whom}).
-func _say(pid: StringName, id: String, other := &"", extra := {}, must := true) -> String:
+func _say(pid: StringName, id: String, other := &"", extra := {}, must := true, at: Node = null) -> String:
 	var m := folk.folk_man(pid)
 	if m == null:
 		return ""
@@ -461,17 +727,28 @@ func _say(pid: StringName, id: String, other := &"", extra := {}, must := true) 
 	var slots := {"whom": name, "Whom": TownNews._cap(name)}
 	slots.merge(extra, true)
 	var text := ""
+	if TownScript.has_words("%s.by.%s" % [id, pid]):
+		id = "%s.by.%s" % [id, pid]  # (a man with his own way of putting it: a Cornishman's no loudmouth, #2230)
 	if folk.barks != null:
 		text = folk.barks.words_said(String(pid), id, TownScript.seed_of(String(pid), "%s:%d" % [id, folk.town_day()]),
 				folk.town_day(), slots, must)
 	if text == "":
 		return ""
-	var o := {"tier": Speech.Tier.PLAYER if id.begins_with("happen.word.") else Speech.Tier.HAPPENING, "key": id}
+	var o := {"tier": Speech.Tier.PLAYER if id.begins_with("happen.word.") or id.begins_with("tomorrow.back.word.") or id.begins_with("reply.") else Speech.Tier.HAPPENING, "key": id}
 	# (Who it's said to: `other`, where the line is at him; the script's `needs.to` asks after him, #2070.)
-	var to: Node = folk.folk_man(other) if other != &"" else null
+	var to: Node = at if at != null else (folk.folk_man(other) if other != &"" else null)  # (`at`: said to him, the deputy, about `other`)
 	if to != null:
 		o["to"] = to
-	folk.say_soon(m, text, o)
+	if at is Player and (id.begins_with("tomorrow.") or id.begins_with("reply.")):
+		o["pin"] = true  # (said once, to his face, of what he did: not lost under the room's chat, #2256, #2272)
+	var wait := maxf(Speech.left_s(m), float(_mouth.get(pid, 0.0)) - folk._ran) \
+			if id.get_slice(".by.", 0) in CLIMB_DOWNS or id.begins_with("tomorrow.debt.") else 0.0  # (what he did last payday: said, not lost to her last word)
+	if wait > 0.0:
+		wait += CLIMB_BEAT_S
+		folk._later.append([folk._ran + wait, m, text, null, 0.0, o])
+	else:
+		folk.say_soon(m, text, o)
+	_mouth[pid] = folk._ran + maxf(wait, 0.0) + Speech.seconds_of(text)
 	folk.heard.append([String(pid), id, text])
 	log.append(["said", String(pid), id, text])
 	return text
@@ -493,21 +770,35 @@ func _dispute_step(h: Dictionary, delta: float, harlan: Node3D) -> void:
 				_end_dispute(h, "cowed", harlan)
 				return
 		var flat := Vector2(harlan.global_position.x - (h.at as Vector3).x, harlan.global_position.z - (h.at as Vector3).z)
-		if flat.length() <= _n("between_m", 1.2, _dd()):
+		if stepped_in(h, flat.length() <= _n("between_m", 1.2, _dd()), flat.length() > _n("between_m", 1.2, _dd()) + _n("between_out_m", 0.6, _dd())):
 			_end_dispute(h, "settled", harlan, "between")
 			return
 		if harlan is Player and dist <= _n("shake_m", 6.0, _dd()):
 			var p := harlan as Player
 			var g: StringName = (h.gesture as HeadGesture).feed(rad_to_deg(p.rotation.y), p.get_pitch_degrees(), delta)
-			if g == &"shake":
+			if g == &"shake" and (TownLaw.faced(p, ma, _n("shake_m", 6.0, _dd()) + 1.0, 40.0) or TownLaw.faced(p, mb, _n("shake_m", 6.0, _dd()) + 1.0, 40.0)):
 				_end_dispute(h, "settled", harlan, "shake")
 				return
 			if g == &"nod":
 				h.heat = float(h.heat) + _n("nod_heat", 0.2, _dd())  # (egged on)
 				log.append(["egged_on", String(h.a)])
+	# Over a debt the man's owed out of his own pocket, with the deputy by (#2206): the man owed asks him, once.
+	if not bool(h.asked) and float(h.t) >= _n("ask_s", 5.0, _dd()) and harlan != null and is_instance_valid(harlan):
+		var owes := money.debtor_of(StringName(h.a), StringName(h.b))
+		if owes != &"" and trouble._deputy_by(harlan, h.at as Vector3, _n("ask_m", 8.0, _dd())):
+			var owed_to := StringName(h.b) if owes == StringName(h.a) else StringName(h.a)
+			if _say(owed_to, String(h.get("ask", "happen.debt.ask")), owes, h.get("slots", {"sum": TownMoney.words(money.debt(owes, owed_to))}), true, harlan) != "":
+				h.asked = true
+				h.say_t = 0.0
+				log.append(["asked", "debt", String(owed_to)])
+				trouble.tell_keys(h, harlan)
 	var over: Dictionary = (_dd().get("over", {}) as Dictionary).get(h.over, {})
 	h.heat = float(h.heat) + delta * float(over.get("rise", 1.0)) / _n("rise_s", 60.0, _dd())
 	if float(h.heat) >= 1.0:
+		if bool(h.asked):  # (asked, and he let it run: the man owed holds it)
+			var owes := money.debtor_of(StringName(h.a), StringName(h.b))
+			trouble._stood_by(h, mb if owes == StringName(h.a) else ma)
+			tomorrow.debt_note(owes, StringName(h.b) if owes == StringName(h.a) else StringName(h.a), "stood_by")
 		_end_on_its_own(h)
 		return
 	h.say_t = float(h.say_t) + delta
@@ -565,11 +856,15 @@ func _end_dispute(h: Dictionary, how: String, harlan: Node3D, by := "") -> void:
 			_say(a, "happen.shove", b)
 			_shove(ma, mb)
 			if how == "fight":
+				offence([a, b])
 				_later.append([0.9, func() -> void: _shove(mb, ma)])
 	if verb != &"" and folk.news != null and ma != null and mb != null:
 		folk.news.happen(verb, ma, mb, at, over_say, [ma, mb], [ma, mb], harlan if how in ["settled", "cowed", "went"] else null)
 	if how in ["settled", "cowed", "went"]:
 		trouble.grudge(a, b)
+		var owes := money.debtor_of(a, b)
+		if String(h.over) == "debt" and harlan != null and owes != &"":
+			tomorrow.debt_note(owes, b if owes == a else a, "gun" if how == "cowed" else "word")
 	var e := {"day": folk.town_day(), "h": snappedf(folk.hour(), 0.01), "kind": "dispute", "end": how, "by": by,
 			"who": String(a), "whom": String(b), "over": String(h.over), "harlan": harlan != null}
 	history.append(e)
@@ -673,6 +968,7 @@ func _start_theft(c: Dictionary) -> bool:
 		var side := mo.global_position - mt.global_position
 		side.y = 0.0
 		var to := mo.global_position - (side.normalized() if side.length() > 0.05 else Vector3.FORWARD) * 0.7
+		folk.roster._stand_up(bt)  # (one sat at a table never got there, #2248: his chair kept him)
 		bt.go_to(to, mo.global_position + Vector3.UP * 1.0)
 	log.append(["theft", String(c.thief), String(c.owner), String(c.from), String(c.thing)])
 	return true
@@ -732,6 +1028,9 @@ func took(mt: HumanBody, mo: HumanBody, thing: String, harlan: Node3D) -> Dictio
 	var o_rec := {"rid": int(r.get("id", 0)), "thief": String(t), "owner": String(o), "thing": thing, "known": false,
 			"missed": noticed, "missed_at": folk._abs_hours() + (_until_sober() if drunk else _n("missed_h", 0.5, _td())),
 			"day": folk.town_day(), "answered": "", "at": at}
+	# A pocket picked is what was in it (#2206: the money's the owner's own, and goes back from a jailed thief).
+	if (((_td().get("from", {}) as Dictionary).get("pocket", {}) as Dictionary).get("things", []) as Array).has(thing):
+		o_rec["cents"] = money.move(o, t, money.has(o), "stolen")
 	open.append(o_rec)
 	# Who saw it cries out: the owner, else the nearest witness (calm, may speak).
 	var seers: Array = []
@@ -810,7 +1109,8 @@ func tell(o: Dictionary, harlan: Node3D) -> bool:
 
 ## The open theft Harlan knows of whose thief `pid` is, or {}.
 func known_theft(pid: StringName) -> Dictionary:
-	for o: Dictionary in open:
+	for i in range(open.size() - 1, -1, -1):  # (the last he learned of: what he's just been told of, #2248)
+		var o: Dictionary = open[i]
 		if StringName(o.thief) == pid and bool(o.known) and String(o.answered) == "":
 			return o
 	return {}
@@ -825,7 +1125,7 @@ func thief_in_front(p: Player) -> HumanBody:
 			continue
 		var m := folk.folk_man(StringName(o.thief))
 		if m != null and m.physiology.is_conscious() and folk.state.get(m.person_id) in [&"in", &"coming"] \
-				and TownLaw.faced(p, m, _n("lead_m", 4.0, _td())):
+				and TownLaw.faced(p, m, _n("lead_m", 4.0, _td())) and TownLaw.looked_at(p, m, folk.people, _n("lead_m", 4.0, _td())):
 			return m
 	return null
 
@@ -841,20 +1141,27 @@ func take(m: HumanBody, harlan: Node3D) -> bool:
 		return false
 	o.answered = "taken"
 	o.taken_t = _t
-	_say(m.person_id, "happen.theft.caught", StringName(o.owner), {"over": String(o.thing)})
+	_say(m.person_id, String(o.get("caught", "happen.theft.caught")), StringName(o.owner), {"over": String(o.thing)})
 	log.append(["taken", String(m.person_id)])
 	return true
 
 
+## His theft of today: the one he's taken for, else the first.
 func _open_of(pid: StringName) -> Dictionary:
+	var first := {}
 	for o: Dictionary in open:
 		if StringName(o.thief) == pid:
-			return o
-	return {}
+			if String(o.answered) == "taken":
+				return o
+			if first.is_empty():
+				first = o
+	return first
 
 
 ## TownLaw's word back (#993): a thief jailed or let go. The owner keeps it of Harlan; the thief's tally.
 func on_law(verb: StringName, pid: StringName) -> void:
+	tomorrow.on_law(verb, pid)
+	strangers.on_law(verb, pid)
 	var o := _open_of(pid)
 	var last := {}
 	for e: Dictionary in history:
@@ -866,14 +1173,25 @@ func on_law(verb: StringName, pid: StringName) -> void:
 	if verb == &"jailed":
 		_tally(pid, "jailed")
 		if folk.regard != null:
-			folk.regard.done_to(owner, "jailed_thief")
+			folk.regard.done_to(owner, "jailed_thief" if not o.has("left_out") else "jailed_his_man")
 		if not o.is_empty():
 			o.answered = "jailed"
+			money.move(pid, owner, int(o.get("cents", 0)), "given_back")
 			_close(o, "jailed")
+		# (His pockets turned out: whatever else he had of anybody's today goes back with it, #2248.)
+		for other: Dictionary in open:
+			if other == o or StringName(other.thief) != pid or String(other.answered) in ["jailed", "let_go"]:
+				continue
+			other.answered = "jailed"
+			money.move(pid, StringName(other.owner), int(other.get("cents", 0)), "given_back")
+			if folk.regard != null:
+				folk.regard.done_to(StringName(other.owner), "jailed_thief" if not other.has("left_out") else "jailed_his_man")
+			_close(other, "jailed")
 	elif verb == &"let_go":
-		_tally(pid, "let_go")
-		if folk.regard != null:
-			folk.regard.done_to(owner, "let_go_thief")
+		if not o.has("left_out"):
+			_tally(pid, "let_go")
+			if folk.regard != null:
+				folk.regard.done_to(owner, "let_go_thief")
 		_say(pid, "happen.theft.let_go", owner)
 		if not o.is_empty():
 			o.answered = "let_go"
@@ -907,7 +1225,10 @@ func bold_thieves() -> Array:
 # --- Harlan's word ----------------------------------------------------------------------------------------
 
 func _on_deed(actor: Node, kind: StringName, target: Node, _at: Vector3) -> void:
-	if actor is Player and not running.is_empty():
+	if not actor is Player:
+		return
+	tomorrow.deed(kind, target)
+	if not running.is_empty():
 		_deeds.append([kind, target])
 
 
@@ -927,6 +1248,9 @@ func shout_words(p: Node3D) -> String:
 	var pl := p as Player
 	if pl != null and pl.wounds != null and pl.wounds._at_cards():
 		return ""  # (sat at the cards, G calls a cheat: the table's, not a dispute's by it, #2038)
+	var out := strangers.shout_words(p)
+	if out != "":
+		return out
 	if not dispute_near(p).is_empty():
 		return "That's enough, the both of you. Settle it."
 	var led := _led_thief()
@@ -943,6 +1267,8 @@ func shout_words(p: Node3D) -> String:
 
 
 func shouted(p: Node3D) -> bool:
+	if strangers.shouted(p):
+		return true
 	var h := dispute_near(p)
 	if not h.is_empty():
 		_end_dispute(h, "settled", p, "word")
@@ -959,9 +1285,18 @@ func shouted(p: Node3D) -> bool:
 	var f := fighter_in_front(p as Player)
 	if f != null and folk.law != null and folk.law.take(f, p, "fight", folk.law.sober_until(_n("until_h", 9.0, _td()))):
 		fighters.erase(String(f.person_id))
+		if folk.badge != null:
+			folk.badge.job.fines.answered(f.person_id)
 		log.append(["taken", String(f.person_id), "fight"])
 		return true
 	return false
+
+
+## These have been at fists in town: the deputy may fine them for it today (#2272, TownFines).
+func offence(ids: Array, kind := "fight") -> void:
+	if folk.badge != null:
+		for pid: StringName in ids:
+			folk.badge.job.fines.offence(pid, kind)
 
 
 ## Today's fist fight's winner G would take (#2038): the badge on, no gun out, faced within `lead_m`.
@@ -971,7 +1306,7 @@ func fighter_in_front(p: Player) -> HumanBody:
 	for pid: String in fighters:
 		var m := folk.folk_man(StringName(pid))
 		if m != null and m.physiology.is_conscious() and folk.state.get(m.person_id) in [&"in", &"coming"] \
-				and TownLaw.faced(p, m, _n("lead_m", 4.0, _td())):
+				and TownLaw.faced(p, m, _n("lead_m", 4.0, _td())) and TownLaw.looked_at(p, m, folk.people, _n("lead_m", 4.0, _td())):
 			return m
 	return null
 
@@ -996,14 +1331,20 @@ func _led_thief() -> StringName:
 # --- Saved, and the bridge's ------------------------------------------------------------------------------
 
 func to_dict() -> Dictionary:
-	return {"thieves": thieves.duplicate(true), "history": history.slice(-40), "grudges": grudges.duplicate()}
+	return {"thieves": thieves.duplicate(true), "history": history.slice(-40), "grudges": grudges.duplicate(), "money": money.to_dict(),
+			"replies": replies.to_dict(), "tomorrow": tomorrow.to_dict(), "strangers": strangers.to_dict()}
 
 
 func from_dict(s: Dictionary) -> void:
 	thieves = (s.get("thieves", {}) as Dictionary).duplicate(true)
 	history = (s.get("history", []) as Array).duplicate(true)
 	grudges = (s.get("grudges", {}) as Dictionary).duplicate()
+	money.from_dict(s.get("money", {}))
+	replies.from_dict(s.get("replies", {}))
+	tomorrow.from_dict(s.get("tomorrow", {}))
+	strangers.from_dict(s.get("strangers", {}))
 	fighters.clear()
+	last.clear()
 	planned_day = -1  # (today planned again from its seed: a save is at dawn)
 	running.clear()
 	open.clear()

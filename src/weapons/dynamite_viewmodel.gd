@@ -245,7 +245,7 @@ static func plant_spot(space: PhysicsDirectSpaceState3D, eye: Vector3, look: Vec
 	var hit := space.intersect_ray(q)
 	if hit.is_empty():
 		return {}
-	var c: Object = hit.collider
+	var c: Object = Structure.resolve(hit).collider
 	if c is RigidBody3D or c is CharacterBody3D or (c is CollisionObject3D and ((c as CollisionObject3D).collision_layer & Layers.WORLD) == 0):
 		return {}
 	var n: Vector3 = (hit.normal as Vector3).normalized()

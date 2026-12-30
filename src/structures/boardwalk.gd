@@ -57,6 +57,11 @@ const SLEEPER_W := 0.1
 const SEGMENT := 4.9
 
 
+## Its boards drawn in the material library's sawn pine (#2301).
+func _before_batch() -> void:
+	WalkWood.dress(self)
+
+
 func build() -> void:
 	var sleeper_top := top - PLANK_T
 	# The run along X the planks cover: the end flights take theirs.

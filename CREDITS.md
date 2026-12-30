@@ -54,6 +54,9 @@ adds its own lines.
   Charles M. Russell (1864-1926) and Albert Bierstadt (1830-1902); survey photographs by Timothy H.
   O'Sullivan, William Henry Jackson and Carleton E. Watkins (1865-1873); an 1880s Trinidad, Colorado
   saloon photograph; a c.1880 tintype (Museum of Photographic Arts, no known copyright restrictions).
+  Six daylight photographs from the Library of Congress (#2301; no known restrictions on publication): Creede in
+  1892; Kodachromes by Andreas Feininger, John Collier, Jr. and Russell Lee for the US government (1940-1943); two by
+  Carol M. Highsmith (2015, Gates Frontiers Fund Colorado Collection within the Carol M. Highsmith Archive).
   Each file's source page and licence are in that folder's README.md and `refs.json`.
 
 ## Prop references (the prop lab)

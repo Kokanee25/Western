@@ -1,0 +1,4 @@
+# #2163: saloon B's pass, what it costs to draw (the valley): the bar room, the card room and the gallery at their hours as they stand and again with every building's windows casting shadows from any distance and the two gaming lamps unshadowed (as before the pass), each shot's render CPU, draw calls and the lights asking for a shadow.
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/saloon_b.json --rooms=bar_room,card_room,gallery --variants=tools/lighting_bakeoff/variants/saloon_b_cost.json --cost --shadows --out=$OUT/saloon_b --size=1280x720 --warm=30
+@post 2163
+@post 2163

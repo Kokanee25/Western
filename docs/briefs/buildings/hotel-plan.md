@@ -103,15 +103,15 @@ the walnut desk facing the main doors, the register, the key board behind it in 
 | chandelier | the room's chandelier: four kerosene lamps on brass arms, glass globes, prisms; lit and filled by the maids each evening | 86 x 86 x 145 | cast and spun brass: a centre stem from a ceiling hook, four arms, four brass founts with burners and chimneys, etched glass globes, cut-glass prisms on the rim; lacquered brass; clear and etched glass | the lacquer gone in patches, soot on the chimneys' tops, a prism or two missing | 1 | (13.41, 4.32): hung from the plaster rose in the lobby's middle | **new** (`chandelier_4`) | its glass a GlassProp (globes, chimneys and prisms shatter), the brass bends; a shot or blast drops it on its chain and spills burning oil (#1146: oil on carpet burns) | [cornelius1876] [amerbelgian1890] |
 | hats | the lobby's hat and coat rack: drummers' hats, a stranger's gunbelt | 107 x 46 x 213 | solid brass corrugated tubing, hooks, a French plate mirror in the middle, an umbrella pan; lacquered brass | the lacquer worn off the hooks | 1 | (9.6, 0.6) | **new** (`hall_stand`) | solid metal bends; its mirror a GlassProp | [matthews1886] |
 | settees | a settee for waiting guests (the kit's walnut settee until the parlour suite comes) | 132 x 58 x 98 (kit) | the kit's | the kit's (the building's wear layers age it) | 2 | against the parlour wall | in the kit (`settee`, in_game; hotel, undertaker) | 5 members, walnut (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
-| spittoons | for the chewers | the kit's | the kit's | the kit's (the building's wear layers age it) | 3 | by the desk and the settees | in the kit (`brass_spittoon`, in_game; placed nowhere yet) | a loose rigid prop (LooseProp): knocked about, dented, not broken | [si_spittoon] |
+| spittoons | for the chewers | the kit's | the kit's | the kit's (the building's wear layers age it) | 3 | by the desk and the settees | in the kit (`brass_spittoon`, in_game; hotel) | a loose rigid prop (LooseProp): knocked about, dented, not broken | [si_spittoon] |
 | clock | the clock the stage and the train are timed by | 50 x 18 x 103 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | on the office's partition over the key board | in the kit (`wall_clock`, kit only; hotel, saloon_b) | 16 members, walnut (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
 | portrait | the Baron's portrait over the desk (H6: his ownership shows in the building) | 100 x 5 x 70 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | over the key board | in the kit (`framed_painting`, in_game; hotel) | 5 members, sign (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
 | fern | a fern on its stand by the arch | 36 x 36 x 112 (kit) | the kit's | the kit's (the building's wear layers age it) | 2 | either side of the arch | in the kit (`flower_stand`, in_game; hotel, undertaker) | 2 members, walnut (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
-| tariff | the rates and rules every guest reads | 79 x 7 x 104 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (17.61, 5.3), facing 270: on the bar's wall by the desk | in the kit (`hotel_tariff`, in_game; placed nowhere yet) | 1 members, walnut (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [palmer1873] [rice1879] |
-| annunciator | the rooms' bell pulls: which room wants the maid | 73 x 14 x 69 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (17.2, 3.08), facing 0: on the office's partition behind the desk | in the kit (`service_annunciator`, in_game; placed nowhere yet) | 1 members, walnut (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [ostrander1882] |
-| ore_case | the Baron's advertisement: ore from the district's mines | 110 x 110 x 183 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (11.5, 6.4), facing 0: in the open floor off the doors' way to the stair | in the kit (`ore_cabinet`, in_game; placed nowhere yet) | 19 members, walnut (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [case1880] |
-| bag | a guest's luggage waiting for the boy | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | (9.5, 5.4), facing 90: by the settee | in the kit (`gladstone_bag`, in_game; placed nowhere yet) | a loose rigid prop (LooseProp): knocked about, dented, not broken | [gladstone1880] |
-| hat_case | with the bag | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | (9.5, 7.42), facing 90: by the settee | in the kit (`hat_case`, in_game; placed nowhere yet) | a loose rigid prop (LooseProp): knocked about, dented, not broken | [hatcase] |
+| tariff | the rates and rules every guest reads | 79 x 7 x 104 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (17.61, 5.3), facing 270: on the bar's wall by the desk | in the kit (`hotel_tariff`, in_game; hotel) | 1 members, walnut (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [palmer1873] [rice1879] |
+| annunciator | the rooms' bell pulls: which room wants the maid | 73 x 14 x 69 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (17.2, 3.08), facing 0: on the office's partition behind the desk | in the kit (`service_annunciator`, in_game; hotel) | 1 members, walnut (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [ostrander1882] |
+| ore_case | the Baron's advertisement: ore from the district's mines | 110 x 110 x 183 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (11.5, 6.4), facing 0: in the open floor off the doors' way to the stair | in the kit (`ore_cabinet`, in_game; hotel) | 19 members, walnut (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [case1880] |
+| bag | a guest's luggage waiting for the boy | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | (9.5, 5.4), facing 90: by the settee | in the kit (`gladstone_bag`, in_game; hotel) | a loose rigid prop (LooseProp): knocked about, dented, not broken | [gladstone1880] |
+| hat_case | with the bag | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | (9.5, 7.42), facing 90: by the settee | in the kit (`hat_case`, in_game; hotel) | a loose rigid prop (LooseProp): knocked about, dented, not broken | [hatcase] |
 | room_keys | the rooms' keys on their hooks | 5 x 1 x 18 | iron key, brass tag; stamped number | bright where thumbs rub | 10 | on the key board behind the desk | **new** (`room_key`) | solid (one rigid piece) | [hotelkey] |
 
 - *desk:* No hotel counter's size was found in a catalogue: 8 ft (amdesk1883's longest flat office table) long, the counter's 42 in height inferred from a man standing to write; the counter desk on it is amdesk1883's (hotel_register).
@@ -135,7 +135,7 @@ the landlady's desk, the ledger, the safe (guests' valuables)
 | ledger | the hotel's ledger | 26 x 36 x 5 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | on the desk | in the kit (`ledger_book`, kit only; store) | 1 members, paper (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
 | ink | pen and ink | 10 x 20 x 5 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | on the desk | in the kit (`ink_set`, kit only; store) | 1 members, glass (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
 | chair | her chair | 41 x 41 x 89 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | at the desk | in the kit (`bentwood_chair`, kit only; doctor) | 7 members, oak (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
-| iron_safe | the house's money and the guests' valuables | 67 x 67 x 96 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (15.15, 0.52), facing 0: in the front corner behind the desk | in the kit (`hotel_safe`, in_game; placed nowhere yet) | 1 members, iron (KitProp: knocked, tipped and thrown; metal doesn't crack) | [butler1886] |
+| iron_safe | the house's money and the guests' valuables | 67 x 67 x 96 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (15.15, 0.52), facing 0: in the front corner behind the desk | in the kit (`hotel_safe`, in_game; hotel) | 1 members, iron (KitProp: knocked, tipped and thrown; metal doesn't crack) | [butler1886] |
 
 ### bar
 
@@ -150,7 +150,7 @@ small and fine: the walnut bar down the lane wall, the back bar's mirror, a few 
 | glasses | glasses | the kit's | the kit's | the kit's (the building's wear layers age it) | 12 | on the back bar and the bar | in the kit (`shot_glass`, kit only; saloon_b) | as its kit file says (shatters) |  |
 | tables | a few small tables | 90 x 90 x 75 (kit) | the kit's | the kit's (the building's wear layers age it) | 3 | along the front windows | in the kit (`saloon_table_v4`, kit only; placed nowhere yet) | 12 members, framing (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
 | chairs | bentwood chairs at the tables | 41 x 41 x 89 (kit) | the kit's | the kit's (the building's wear layers age it) | 9 | round the tables | in the kit (`bentwood_chair`, kit only; doctor) | 7 members, oak (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
-| spittoons | for the bar's men | the kit's | the kit's | the kit's (the building's wear layers age it) | 3 | along the bar's foot | in the kit (`brass_spittoon`, in_game; placed nowhere yet) | a loose rigid prop (LooseProp): knocked about, dented, not broken | [si_spittoon] |
+| spittoons | for the bar's men | the kit's | the kit's | the kit's (the building's wear layers age it) | 3 | along the bar's foot | in the kit (`brass_spittoon`, in_game; hotel) | a loose rigid prop (LooseProp): knocked about, dented, not broken | [si_spittoon] |
 | lamps | two hanging lamps with shades (the brief's) | the kit's | the kit's | the kit's (the building's wear layers age it) | 2 | (21.01, 3.05) | in the kit (`hanging_lamp_shaded`, kit only; saloon_b) | as its kit file says (shatters) |  |
 
 ### parlour
@@ -163,20 +163,20 @@ the ladies' parlour: the piano, settees and chairs in velvet, the centre table, 
 | armchairs | the gentleman's chair of the suite | 70 x 70 x 105 | a walnut frame, carved crest, the seat and back upholstered in plush; oiled walnut, plush to match its sofa | the arms' fronts rubbed bald | 2 | either side of the centre table | **new** (`parlour_armchair`) | members (one per board or turned part) cracking along their grain (WoodFracture); metal fittings their own parts | [dbhpower] |
 | table | the centre table: the album, a lamp, ladies' sewing | 79 x 61 x 71 | a walnut table on a carved pedestal and four splayed feet, an oval white marble top; oiled walnut, honed marble | glass rings on the marble, the feet scuffed | 1 | (4.59, 4.31) | **new** (`centre_table_marble`) | the walnut cracks along its grain; the marble top breaks across | [cooperhall1873] [mason1881] |
 | pier | the pier glass: the gilt mirror on its marble slab between the windows (and at the stair's half landing) | 66 x 30 x 203 | French plate glass in a gilt moulded frame, on a base with a marble slab; gold gilt, white marble | the gilt rubbed on the frame's corners, the silvering foxed at the bottom edge | 1 | between the two front windows | **new** (`pier_mirror`) | GlassProp: the plate cracks and shatters; the gilt frame's wood splits | [rice1879] |
-| piano | the parlour's piano: a big old square one, freighted in second-hand | 223 x 118 x 96 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (2, 7.91), facing 180: against the back wall | in the kit (`square_piano`, in_game; placed nowhere yet) | 13 members, walnut (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [met_piano1853] |
-| stool | its stool | 37 x 37 x 54 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (2, 6.99), facing 0: at the piano | in the kit (`hotel_piano_stool`, in_game; placed nowhere yet) | 1 members, walnut (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [stool1880] |
+| piano | the parlour's piano: a big old square one, freighted in second-hand | 223 x 118 x 96 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (2, 7.91), facing 180: against the back wall | in the kit (`square_piano`, in_game; hotel) | 13 members, walnut (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [met_piano1853] |
+| stool | its stool | 37 x 37 x 54 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (2, 6.99), facing 0: at the piano | in the kit (`hotel_piano_stool`, in_game; hotel) | 1 members, walnut (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [stool1880] |
 | chandelier_p | the parlour's light until the chandelier is placed | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | (4.59, 4.31) | in the kit (`hanging_lamp`, kit only; barber, church, railroad_saloon, saloon_b, store) | as its kit file says (shatters) |  |
 | drapes | velvet drapes on brass poles over lace | 188 x 5 x 5 (kit) | the kit's | the kit's (the building's wear layers age it) | 2 | at the two front windows | in the kit (`drapes_tied_wide`, in_game; placed nowhere yet) | 1 members, walnut (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
-| fern | the parlour's palm | 36 x 36 x 106 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (8.35, 0.85), facing 0: in the corner by the window | in the kit (`parlour_palm`, in_game; placed nowhere yet) | 1 members, stone (KitProp: knocked, tipped and thrown; metal doesn't crack) | [met_stand1880] |
+| fern | the parlour's palm | 36 x 36 x 106 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (8.35, 0.85), facing 0: in the corner by the window | in the kit (`parlour_palm`, in_game; hotel) | 1 members, stone (KitProp: knocked, tipped and thrown; metal doesn't crack) | [met_stand1880] |
 | pictures | prints in gilt frames | 100 x 5 x 70 (kit) | the kit's | the kit's (the building's wear layers age it) | 2 | on the lane wall | in the kit (`framed_painting`, in_game; hotel) | 5 members, sign (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
 | album | the album on the centre table | 30 x 24 x 12 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | on the centre table | in the kit (`book_stack`, kit only; doctor) | 3 members, paper (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
-| mantel | the room's centre: shut for the summer behind its iron front | 168 x 68 x 119 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (0.1, 5.6), facing 90: on the alley wall between its windows | in the kit (`parlour_mantel`, in_game; placed nowhere yet) | 6 members, walnut (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [chaswilliams1880] |
-| mantel_clock | the time, for the ladies | 30 x 14 x 25 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (0.27, 5.6), facing 90: on the mantel's middle | in the kit (`mantel_clock`, in_game; placed nowhere yet) | 1 members, stone (KitProp: knocked, tipped and thrown; metal doesn't crack) | [ingraham1881] |
-| bronzes | the pair on the mantel | the kit's | the kit's | the kit's (the building's wear layers age it) | 2 | either end of the mantel | in the kit (`bronze_ornaments`, in_game; placed nowhere yet) | a loose rigid prop (LooseProp): knocked about, dented, not broken | [ingraham1881] |
-| fire_screen | hides the summer front | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | (0.62, 5.6), facing 90: before the mantel | in the kit (`fire_screen`, in_game; placed nowhere yet) | a loose rigid prop (LooseProp): knocked about, dented, not broken | [folding_guard] |
-| fire_irons | for the winter's fire | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | (0.42, 6.6), facing 90: at the mantel's side | in the kit (`fire_irons`, in_game; placed nowhere yet) | a loose rigid prop (LooseProp): knocked about, dented, not broken | [lassetter1879] |
-| scuttle | the coal, half full since April | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | (0.5, 4.5), facing 90: at the mantel's other side | in the kit (`coal_scuttle`, in_game; placed nowhere yet) | a loose rigid prop (LooseProp): knocked about, dented, not broken | [scuttle1880] |
-| hearth_rug | before the mantel | 107 x 160 x 1 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (1.4, 5.6), facing 0: before the mantel | in the kit (`parlour_rug`, in_game; placed nowhere yet) | 1 members, canvas (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [met_rug] |
+| mantel | the room's centre: shut for the summer behind its iron front | 168 x 68 x 119 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (0.1, 5.6), facing 90: on the alley wall between its windows | in the kit (`parlour_mantel`, in_game; hotel) | 6 members, walnut (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [chaswilliams1880] |
+| mantel_clock | the time, for the ladies | 30 x 14 x 25 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (0.27, 5.6), facing 90: on the mantel's middle | in the kit (`mantel_clock`, in_game; hotel) | 1 members, stone (KitProp: knocked, tipped and thrown; metal doesn't crack) | [ingraham1881] |
+| bronzes | the pair on the mantel | the kit's | the kit's | the kit's (the building's wear layers age it) | 2 | either end of the mantel | in the kit (`bronze_ornaments`, in_game; hotel) | a loose rigid prop (LooseProp): knocked about, dented, not broken | [ingraham1881] |
+| fire_screen | hides the summer front | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | (0.62, 5.6), facing 90: before the mantel | in the kit (`fire_screen`, in_game; hotel) | a loose rigid prop (LooseProp): knocked about, dented, not broken | [folding_guard] |
+| fire_irons | for the winter's fire | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | (0.42, 6.6), facing 90: at the mantel's side | in the kit (`fire_irons`, in_game; hotel) | a loose rigid prop (LooseProp): knocked about, dented, not broken | [lassetter1879] |
+| scuttle | the coal, half full since April | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | (0.5, 4.5), facing 90: at the mantel's other side | in the kit (`coal_scuttle`, in_game; hotel) | a loose rigid prop (LooseProp): knocked about, dented, not broken | [scuttle1880] |
+| hearth_rug | before the mantel | 107 x 160 x 1 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (1.4, 5.6), facing 0: before the mantel | in the kit (`parlour_rug`, in_game; hotel) | 1 members, canvas (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [met_rug] |
 | tea | tea for the ladies and for whoever the Baron wants charmed | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | (4.59, 4.31), facing 0: on the centre table | in the kit (`silver_tea_service`, in_game; placed nowhere yet) | a loose rigid prop (LooseProp): knocked about, dented, not broken | [meriden1883] |
 | flowers | the house's one vase of flowers | 25 x 25 x 49 | a silver-plated vase, late-June garden flowers; chased plate; petals and leaves matt, thin | plate rubbed at the foot; a petal or two dropped | 1 | on the piano | **new** (`floral_centrepiece`) | solid (one rigid piece) | [mappin1881] |
 
@@ -209,8 +209,8 @@ six tables of six on white linen, two sideboards, laid for supper ('Supper's at 
 | ice_water | ice water: the hotel's boast in July | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | (9.4, 12), facing 270: on the second sideboard | in the kit (`ice_pitcher`, in_game; placed nowhere yet) | a loose rigid prop (LooseProp): knocked about, dented, not broken | [si_icepitcher] |
 | cake | the day's cake | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | (9.4, 11.55), facing 270: on the second sideboard | in the kit (`cake_stand`, in_game; placed nowhere yet) | a loose rigid prop (LooseProp): knocked about, dented, not broken | [mappin1881] |
 | cooler | the Baron's champagne on the cellar's ice | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | (9.4, 12.4), facing 270: on the second sideboard | in the kit (`wine_cooler`, in_game; placed nowhere yet) | a loose rigid prop (LooseProp): knocked about, dented, not broken | [met_cooler] |
-| china | the good china, locked | 107 x 41 x 221 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (9.48, 13.9), facing 270: against the stair hall's wall | in the kit (`china_cabinet`, in_game; placed nowhere yet) | 16 members, walnut (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [dbhpower] [wanamaker1887] |
-| china_stock | the good china itself | the kit's | the kit's | the kit's (the building's wear layers age it) | 6 | on the china cabinet's shelves | in the kit (`porcelain_group`, in_game; placed nowhere yet) | as its kit file says (shatters) | [wanamaker1887] |
+| china | the good china, locked | 107 x 41 x 221 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (9.48, 13.9), facing 270: against the stair hall's wall | in the kit (`china_cabinet`, in_game; hotel) | 16 members, walnut (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [dbhpower] [wanamaker1887] |
+| china_stock | the good china itself | the kit's | the kit's | the kit's (the building's wear layers age it) | 6 | on the china cabinet's shelves | in the kit (`porcelain_group`, in_game; hotel) | as its kit file says (shatters) | [wanamaker1887] |
 | candelabra | candlelight for the Baron's table | 37 x 16 x 56 | silver plate; three wax tapers; bright plate gone soft; ivory wax | wax runs on the drip pans, tarnish in the scrolls | 2 | on the first sideboard's ends | **new** (`candelabrum`) | solid (one rigid piece) | [met_candelabrum] |
 
 - *tables:* Collin 1883 No. 31: the oval extension table, its bed 44 in, opened to 6 ft for six; its height isn't printed (29 in inferred).
@@ -230,8 +230,8 @@ the stair hall (#1226): the imperial stair up the middle to the half landing and
 | newels | the stair's newel lamp: a figure in bronze holding a lamp on each of the imperial stair's two newels | 40 x 40 x 110 | a cast spelter figure bronzed, holding up a brass fount and burner under a glass shade; on a round base fixed to the newel cap; bronzed spelter, lacquered brass, frosted glass | the bronzing rubbed bright on the base where hands pass going up | 2 | on the two newels at the stair's curtail steps | **new** (`newel_lamp`) | the shade a GlassProp; the figure solid metal; its oil spills when knocked down | [amerbelgian1890] |
 | landing_mirror | the pier glass: the gilt mirror on its marble slab between the windows (and at the stair's half landing) | 66 x 30 x 203 | French plate glass in a gilt moulded frame, on a base with a marble slab | the gilt rubbed on the frame's corners, the silvering foxed at the bottom edge | 1 | on the back wall over the half landing (the gilt mirror of the spec's use) | **new** (`pier_mirror`) | GlassProp: the plate cracks and shatters; the gilt frame's wood splits | [rice1879] |
 | spittoon | a spittoon at the stair's foot | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | beside the east newel | in the kit (`spittoon`, in_game; barber, railroad_saloon, saloon_b, store) | a loose rigid prop (LooseProp): knocked about, dented, not broken |  |
-| tall_clock | strikes the hours for the whole house | 52 x 29 x 221 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (9.96, 11.1), facing 90: against the dining room's wall under the stair's return | in the kit (`tall_clock`, in_game; placed nowhere yet) | 1 members, walnut (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [met_clock] |
-| runner | the grand stair's red runner (CANON H13), a step at a time so each goes with its tread | 118 x 25 x 1 (kit) | the kit's | the kit's (the building's wear layers age it) | 12 | up the centre flight | in the kit (`stair_runner_step`, in_game; placed nowhere yet) | 1 members, canvas (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [rods] |
+| tall_clock | strikes the hours for the whole house | 52 x 29 x 221 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (9.96, 11.1), facing 90: against the dining room's wall under the stair's return | in the kit (`tall_clock`, in_game; hotel) | 1 members, walnut (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [met_clock] |
+| runner | the grand stair's red runner (CANON H13), a step at a time so each goes with its tread | 118 x 25 x 1 (kit) | the kit's | the kit's (the building's wear layers age it) | 12 | up the centre flight | in the kit (`stair_runner_step`, in_game; hotel) | 1 members, canvas (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [rods] |
 | brackets | the public rooms' wall lamps, in place of the plain reflector lamps: here, the lobby, the parlour, the dining room, the hall upstairs, the gallery and the suite | the kit's | the kit's | the kit's (the building's wear layers age it) | 9 | at the spec's own lamp places (make_spec.py `lamps.kit`) | in the kit (`bracket_lamp`, in_game; hotel) | as its kit file says (shatters) | [bracketlamp] |
 
 - *newels:* No newel lamp's size was found (inferred from the founts' 9-10 in); Sean's picture of the lobby (2026-11-24) asked for the statue newel.
@@ -356,7 +356,7 @@ room 4, dressed: a brass bed, washstand, wardrobe
 | pitcher | the pitcher | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | in the bowl | in the kit (`wash_pitcher`, kit only; barber, doctor, harlan_cabin, saloon_b, store) | as its kit file says (shatters) |  |
 | pot | under the bed | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | under the bed | in the kit (`hotel_chamber_pot`, in_game; placed nowhere yet) | as its kit file says (shatters) | [met_pot] |
 | chair | a chair | 44 x 44 x 92 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | by the window | in the kit (`chair`, in_game; barber, farmhouse, harlan_cabin, hotel, saloon, saloon_b, store, undertaker) | 9 members, oak (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
-| trunk | a rich guest's trunk | 83 x 44 x 57 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (5.2, 3), facing 180: at the bed's foot | in the kit (`hotel_trunk`, in_game; placed nowhere yet) | 1 members, framing (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [trunk1875] |
+| trunk | a rich guest's trunk | 83 x 44 x 57 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (5.2, 3), facing 180: at the bed's foot | in the kit (`hotel_trunk`, in_game; hotel) | 1 members, framing (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [trunk1875] |
 | lamp | a lamp on the washstand | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | on the washstand | in the kit (`oil_lamp`, in_game; harlan_cabin, line_shack, saloon_b, store) | as its kit file says (shatters) |  |
 
 - *wardrobe:* Wanamaker 1887: 4 ft 7 in wide; its height and depth inferred (7 ft 6, 22 in).
@@ -371,7 +371,7 @@ the best suite's parlour: the French doors to the gallery, the writing table (Ro
 | sofa | the parlour's sofa: ladies sit, a drummer is turned out of it | 178 x 70 x 100 | a walnut frame, carved crest, a two-back sofa, upholstered in plush (velvet), buttoned, a fringe | the crimson plush hardly sat on | 1 | against the hall wall | **new** (`parlour_sofa`) | members: the walnut frame cracks along its grain; the upholstery is cloth | [dbhpower] |
 | armchairs | the gentleman's chair of the suite | 70 x 70 x 105 | a walnut frame, carved crest, the seat and back upholstered in plush | the arms' fronts rubbed bald | 2 | by the sofa | **new** (`parlour_armchair`) | members (one per board or turned part) cracking along their grain (WoodFracture); metal fittings their own parts | [dbhpower] |
 | table | the centre table: the album, a lamp, ladies' sewing | 79 x 61 x 71 | a walnut table on a carved pedestal and four splayed feet, an oval white marble top | glass rings on the marble, the feet scuffed | 1 | (13.41, 3.08) | **new** (`centre_table_marble`) | the walnut cracks along its grain; the marble top breaks across | [cooperhall1873] [mason1881] |
-| drapes | the Baron's window onto the gallery | 200 x 4 x 4 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (13.41, 0.1), facing 0: at the French doors | in the kit (`velvet_curtains`, in_game; placed nowhere yet) | 1 members, walnut (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [portieres] |
+| drapes | the Baron's window onto the gallery | 200 x 4 x 4 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (13.41, 0.1), facing 0: at the French doors | in the kit (`velvet_curtains`, in_game; hotel) | 1 members, walnut (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [portieres] |
 | decanter | the Baron's claret | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | (13.3, 3), facing 0: on the centre table | in the kit (`cut_decanter`, in_game; placed nowhere yet) | as its kit file says (shatters) | [met_decanter] |
 | ink | for the letters he writes (Rourke's, S7) | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | (14.85, 3), facing 270: on the writing table | in the kit (`inkstand`, in_game; placed nowhere yet) | as its kit file says (shatters) | [met_ink] |
 | pictures | pictures in gilt frames | 100 x 5 x 70 (kit) | the kit's | the kit's (the building's wear layers age it) | 2 | on the walls | in the kit (`framed_painting`, in_game; hotel) | 5 members, sign (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
@@ -388,10 +388,10 @@ the suite's bedroom: the carved walnut bedstead
 | wardrobe | the wardrobe: a guest's coats and his trunk's contents | 140 x 56 x 229 | black walnut, two doors with burl panels, a cornice, a drawer below | the doors' edges worn by hands, a key in the lock | 1 | against the parlour's wall | **new** (`wardrobe`) | members (one per board or turned part) cracking along their grain (WoodFracture); metal fittings their own parts | [wanamaker1887] |
 | basin | the suite's painted basin and ewer | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | (10, 0.36), facing 0: on the marble washstand | in the kit (`wash_set`, in_game; placed nowhere yet) | as its kit file says (shatters) | [met_wash] |
 | pot | under the bed | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | (9.2, 4.6), facing 180: under the bed | in the kit (`hotel_chamber_pot`, in_game; placed nowhere yet) | as its kit file says (shatters) | [met_pot] |
-| lamp | the bedside light (its flame the room's own source, #2132) | the kit's | the kit's | the kit's (the building's wear layers age it) | 2 | on the bedside cabinets | in the kit (`hotel_bedside_lamp`, in_game; placed nowhere yet) | as its kit file says (shatters) | [standlamp] |
+| lamp | the bedside light (its flame the room's own source, #2132) | the kit's | the kit's | the kit's (the building's wear layers age it) | 2 | on the bedside cabinets | in the kit (`hotel_bedside_lamp`, in_game; hotel) | as its kit file says (shatters) | [standlamp] |
 | linen | the only linen like it in town | 133 x 175 x 12 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (9.7, 4.93), facing 180: on the carved bed's mattress | in the kit (`bed_linen`, in_game; placed nowhere yet) | 1 members, canvas (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [cooperhall1873] |
-| bedside | one each side of the bed | 41 x 42 x 86 (kit) | the kit's | the kit's (the building's wear layers age it) | 2 | either side of the bed | in the kit (`bedside_cabinet`, in_game; placed nowhere yet) | 1 members, walnut (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [belvoir1870] [dbhpower] |
-| screen | to dress behind | 188 x 39 x 187 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (8.95, 1.25), facing 0: before the wash corner | in the kit (`hotel_screen`, in_game; placed nowhere yet) | 1 members, canvas (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [screen_vict] |
+| bedside | one each side of the bed | 41 x 42 x 86 (kit) | the kit's | the kit's (the building's wear layers age it) | 2 | either side of the bed | in the kit (`bedside_cabinet`, in_game; hotel) | 1 members, walnut (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [belvoir1870] [dbhpower] |
+| screen | to dress behind | 188 x 39 x 187 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (8.95, 1.25), facing 0: before the wash corner | in the kit (`hotel_screen`, in_game; hotel) | 1 members, canvas (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [screen_vict] |
 | brushes | his mirror and brush | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | (8.25, 2.8), facing 90: on the dresser | in the kit (`dressing_pair`, in_game; placed nowhere yet) | a loose rigid prop (LooseProp): knocked about, dented, not broken | [met_brush] |
 | scent | bay rum in a better bottle | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | (8.2, 3.35), facing 90: on the dresser | in the kit (`scent_bottle`, in_game; placed nowhere yet) | as its kit file says (shatters) | [met_scent] |
 | toilette | soap and brushes | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | (10.36, 0.36), facing 0: on the marble washstand | in the kit (`toilette_boxes`, in_game; placed nowhere yet) | as its kit file says (shatters) | [met_wash] |
@@ -518,7 +518,7 @@ the back hall: the yard door, the cellar stair down to the wine room, the staff 
 | pegs | pegs | 98 x 20 x 115 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | by the yard door | in the kit (`coat_pegs`, kit only; barber, hotel, line_shack, saloon_b, undertaker) | 8 members, weathered_pine (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
 | ice | the ice tongs | 110 x 3 x 24 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | by the cellar stair | in the kit (`ice_tools`, in_game; undertaker) | 1 members, weathered_pine (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
 | pails | pails on hooks | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | by the yard door | in the kit (`hung_pails`, kit only; store) | as its kit file says (shatters) |  |
-| polish | the boots are blacked here before breakfast | 41 x 31 x 32 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (12.45, 21.5), facing 270: by the boots at the yard door | in the kit (`polish_box`, in_game; placed nowhere yet) | 1 members, oak (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [bootbox] |
+| polish | the boots are blacked here before breakfast | 41 x 31 x 32 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (12.45, 21.5), facing 270: by the boots at the yard door | in the kit (`polish_box`, in_game; hotel) | 1 members, oak (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [bootbox] |
 
 ### store
 
@@ -597,7 +597,7 @@ the bath room: a tin tub, water carried up the back stair; the linen press
 
 | Prop | Job | Size cm | Material, finish | Wear, age | Qty | Place | Kit | Breaks | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| tub | the hot baths | 168 x 61 x 48 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (11.75, 19.28), facing 0: along the wall, clear of the door | in the kit (`copper_bath`, in_game; placed nowhere yet) | 4 members, framing (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [kochs1888] |
+| tub | the hot baths | 168 x 61 x 48 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (11.75, 19.28), facing 0: along the wall, clear of the door | in the kit (`copper_bath`, in_game; hotel) | 4 members, framing (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [kochs1888] |
 | press | the linen press | 120 x 30 x 3 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | on the wall | in the kit (`linen_shelf`, in_game; barber, undertaker) | 1 members, weathered_pine (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
 | linen | linen | 62 x 40 x 16 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | on the shelf | in the kit (`linen_pile`, in_game; barber) | 1 members, canvas (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
 | towel | towels | the kit's | the kit's | the kit's (the building's wear layers age it) | 2 | by the tub | in the kit (`hand_towel`, kit only; barber, doctor) | as its kit file says (members) |  |
@@ -701,6 +701,300 @@ room 12, over the range: warm and cheap
 | room_10 | none | reflector_lamp wu_row 7.2, h 1.6, 0.6/3 m, 20-23 h |
 | room_11 | none | reflector_lamp wu_row 3.2, h 1.6, 0.6/3 m, 20-23 h |
 | room_12 | none | reflector_lamp wu_12 2, h 1.6, 0.6/3 m, 20-23 h |
+
+### The lights the building has (`tools/props/light_census.gd`, asked of the building itself)
+
+The building's own dials (its spec's `light`): `window_day` 8.0, `day_fill` 0.32. Faces are the valley's compass; sun is when it stands in front of the opening (the game's sun: it crosses the north sky).
+
+| Room | Lamps (how many, energy, reach m, lit) | Doors and windows (faces, size m, sun) |
+| --- | --- | --- |
+| bar | 1 x 3.38, 5.25 m, 16-1 h, shadows | window S 1.22 x 2.74, no sun; window S 1.22 x 2.74, no sun; window W 1.22 x 2.3, sun 13:00-19:30 |
+| lobby | 1 x 3.64, 6 m, 16-24 h, shadows | door S 1.83 x 2.74, no sun; window S 1.22 x 2.74, no sun |
+| office | 1 x 2.08, 3 m, 17-23 h | window S 1.22 x 2.74, no sun |
+| parlour | 1 x 3.12, 5.25 m, 17-23 h | window S 1.22 x 2.74, no sun; window S 1.22 x 2.74, no sun; door S 1.07 x 2.44, no sun; window E 1.22 x 2.74, sun 5:00-11:30; window E 1.22 x 2.44, sun 5:00-11:30 |
+| dining | 1 x 3.64, 6 m, 17-21 h, shadows | door N 1.22 x 2.29, sun 6:30-18:30; window E 1.22 x 2.44, sun 5:00-11:30; window E 1.22 x 2.44, sun 5:00-11:30 |
+| grand_hall | 1 x 3.38, 6 m, 16-24 h; 1 x 1.56, 3 m, 0-24 h | window N 1.22 x 1.6, sun 6:30-18:30; door N 0.86 x 1.98, sun 6:30-18:30; window N 0.91 x 1.83, sun 6:30-18:30; window N 1.22 x 2.13, sun 6:30-18:30 |
+| stair_hall | 1 x 2.08, 3.75 m, 17-23 h | door N 0.91 x 2.13, sun 6:30-18:30 |
+| sample | 1 x 2.34, 4.5 m, 17-23 h | window W 1.22 x 2.44, sun 13:00-19:30; door W 1.07 x 2.44, sun 13:00-19:30 |
+| hall | 2 x 2.34, 5.25 m, 17-24 h | window W 0.91 x 1.83, sun 13:00-19:30; window E 0.91 x 1.83, sun 5:00-11:30 |
+| gallery | 1 x 2.34, 5.25 m, 17-24 h | **none** |
+| passage | 1 x 1.3, 3 m, 18-23 h | door N 0.86 x 2.13, sun 6:30-18:30 |
+| room_1 | **none** | window S 0.91 x 1.83, no sun; window W 0.91 x 1.83, sun 13:00-19:30 |
+| room_2 | **none** | window S 0.91 x 1.83, no sun |
+| room_3 | **none** | window S 0.91 x 1.83, no sun |
+| suite_parlour | 1 x 2.6, 6 m, 18-24 h, shadows | door S 1.22 x 2.3, no sun |
+| suite_bed | **none** | window S 0.91 x 1.83, no sun |
+| room_4 | 1 x 2.08, 3 m, 20-23 h | window S 0.91 x 1.83, no sun |
+| room_5 | **none** | window S 0.91 x 1.83, no sun; window E 0.91 x 1.83, sun 5:00-11:30 |
+| room_6 | **none** | window N 0.91 x 1.83, sun 6:30-18:30; window W 0.91 x 1.83, sun 13:00-19:30 |
+| back_stair_up | **none** | window N 0.91 x 1.83, sun 6:30-18:30 |
+| landlady_sit | 1 x 2.08, 3 m, 19-23 h | **none** |
+| landlady_bed | **none** | window E 0.91 x 1.83, sun 5:00-11:30 |
+| beer_cellar | 1 x 2.6, 4.5 m, 0-24 h, shadows | **none** |
+| stores | 1 x 2.08, 4.5 m, 0-24 h, shadows | **none** |
+| passage | 1 x 1.56, 3.75 m, 0-24 h, shadows | **none** |
+| coal | **none** | **none** |
+| ice_room | **none** | **none** |
+| wine_room | **none** | **none** |
+| back_hall | 1 x 2.08, 3.75 m, 5-22 h | window W 0.91 x 1.83, sun 13:00-19:30; door N 0.91 x 2.13, sun 6:30-18:30 |
+| store | 1 x 1.3, 2.25 m, 5-20 h | **none** |
+| cook | 1 x 1.3, 2.25 m, 20-22 h | window N 0.91 x 1.83, sun 6:30-18:30 |
+| serving | 1 x 2.08, 3 m, 5-21 h | **none** |
+| scullery | 1 x 1.3, 2.25 m, 5-21 h | window E 0.91 x 1.83, sun 5:00-11:30 |
+| kitchen | 1 x 3.12, 4.5 m, 5-21 h | window N 0.91 x 1.83, sun 6:30-18:30; window N 0.91 x 1.83, sun 6:30-18:30; door E 0.91 x 2.13, sun 5:00-11:30; window E 0.91 x 1.83, sun 5:00-11:30 |
+| room_9 | 1 x 1.56, 2.25 m, 20-23 h | window W 0.91 x 1.83, sun 13:00-19:30 |
+| bath | 1 x 1.56, 2.25 m, 19-23 h | window W 0.76 x 1.22, sun 13:00-19:30; window N 0.76 x 1.22, sun 6:30-18:30 |
+| corridor | 1 x 1.3, 3 m, 18-23 h | window N 0.76 x 1.52, sun 6:30-18:30 |
+| room_10 | 1 x 1.56, 2.25 m, 20-23 h | **none** |
+| room_11 | 1 x 1.56, 2.25 m, 20-23 h | window E 0.91 x 1.83, sun 5:00-11:30 |
+| room_12 | 1 x 1.56, 2.25 m, 20-23 h | window N 0.91 x 1.83, sun 6:30-18:30; window N 0.91 x 1.83, sun 6:30-18:30; window E 0.91 x 1.83, sun 5:00-11:30 |
+
+### The lighting plan (#2163; `docs/briefs/cinematography.md` section 4)
+
+**The building's light in a sentence:** a well-kept house, lit evenly and plainly rather than for show: tall windows and white linen by day, and at dusk a trimmed lamp in every public room, each a pool with the wall behind it left quiet; the desk is the brightest place in the lobby, the stair hall rises into its back windows, and the upper hall is a line of small pools with doors in the dark between. Every light is a lamp someone lit or a window (the look bible's motivated-lighting rule). Eleven of its forty rooms are planned here: the public rooms, the kitchen, the best and a plain bedroom, the upper hall and the beer cellar; the rest share their lamps' and windows' rules.
+
+Shots are building metres (x along the front, y up, z back); the rig renders each at each of its hours in the valley: `tools/lighting_bakeoff/bakeoff.gd -- --plan=tools/props/building_plans/hotel.json`.
+
+#### lobby
+
+**What its light says:** The first room a stranger sees: by day the street's sky through the front windows and the door's glass on the desk and the register; by night the desk is the pool, the landlady's face lit over the ledger, the corners and the ceiling left dark, the stair hall glowing through the arch behind.
+
+**Every light and its source:**
+
+- Two front windows and the main doors (south: sky only, the game's sun crosses the north sky).
+- A bracket lamp with a reflector on the parlour wall, 1.3 m from the wall clock toward the arch (KitLamp01, the strongest lamp in the house), four till midnight.
+- Borrowed: the office's lamp through its door (KitLamp02), the stair hall's lamps through the arch.
+
+**Sun and sky:** None direct: sky only.
+
+**Haze and smoke:** Cigar smoke by the stove in the evening; a little dust from the doors by day.
+
+| Key shot | From | Looks at | fov | Hours | What it must show |
+| --- | --- | --- | --- | --- | --- |
+| from_corner | 9.6, 2.35, 0.75 | 15.2, 2.3, 7.9 | 66 | 10, 20.5 | from the corner by the door: the desk, the arch to the stair hall (the golden image hotel_lobby) |
+| to_door | 16.9, 2.35, 7.9 | 11.5, 2, 1 | 66 | 10, 20.5 | from behind the desk's end to the main doors and the front windows |
+
+**Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): day: p50 12-26, dark 0.05-0.5, clipped 0-0.02; night: p50 2-14, dark 0.3-0.8, clipped 0-0.01, pool_over_median 8-400
+
+#### bar
+
+**What its light says:** Small and fine: walnut and glass that catch one lamp; the afternoon sun low through the lane window along the bar top; by night a single warm pool at the bar's street end and the bottles' glints, the back of the room dark.
+
+**Every light and its source:**
+
+- Two front windows (south: sky only) and the lane window (west: direct sun 13:00 to sundown).
+- One bracket lamp on the lobby wall (KitLamp00), four till one.
+
+**Sun and sky:** West: from 13:00, the lane window's patch on the floor and the bar's end.
+
+**Haze and smoke:** Cigar smoke in the evening.
+
+| Key shot | From | Looks at | fov | Hours | What it must show |
+| --- | --- | --- | --- | --- | --- |
+| from_back | 18.2, 2.35, 8 | 23.5, 2.1, 1 | 66 | 16, 21 | down the room to the front windows |
+| from_front | 23.8, 2.35, 0.7 | 18.5, 2, 7.5 | 66 | 16, 21 | from the street corner back along the bar |
+
+**Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): day: p50 12-26, dark 0.05-0.5, clipped 0-0.02; night: p50 2-14, dark 0.3-0.8, clipped 0-0.01, pool_over_median 8-400
+
+#### parlour
+
+**What its light says:** The ladies' parlour: the morning room, east sun across the settees and the piano; in the evening one lamp and the rest in a soft dark, the room for quiet talk.
+
+**Every light and its source:**
+
+- Two east windows (direct sun 5:00 to 11:30), two front windows and a door (south: sky only).
+- One bracket lamp on the lobby wall (KitLamp03), five till eleven.
+
+**Sun and sky:** East: direct sun until 11:30, patches across the carpet toward the lobby wall.
+
+**Haze and smoke:** None to speak of.
+
+| Key shot | From | Looks at | fov | Hours | What it must show |
+| --- | --- | --- | --- | --- | --- |
+| from_lobby_wall | 8.5, 2.35, 8 | 1, 2, 1.5 | 66 | 9, 20 | across the room to the east and front windows |
+| from_front | 0.7, 2.35, 0.8 | 8, 2, 7.5 | 66 | 9, 20 | from the front corner to the lamp and the lobby's door |
+
+**Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): day: p50 12-26, dark 0.05-0.5, clipped 0-0.02; night: p50 2-14, dark 0.3-0.8, clipped 0-0.01, pool_over_median 8-400
+
+#### dining
+
+**What its light says:** White linen is the light in this room: by day the east windows on six laid tables; at supper one lamp over the cloths, glass and plate picking it up, the sideboards at the pool's edge.
+
+**Every light and its source:**
+
+- Two east windows (direct sun 5:00 to 11:30) and the yard door (north).
+- One bracket lamp (KitLamp04), five till nine.
+
+**Sun and sky:** East: the breakfast sun across the tables until 11:30.
+
+**Haze and smoke:** Steam and a little smoke from the kitchen's door at meals.
+
+| Key shot | From | Looks at | fov | Hours | What it must show |
+| --- | --- | --- | --- | --- | --- |
+| from_hall_door | 9.1, 2.4, 14.75 | 1, 1.4, 9.3 | 66 | 8, 18.5 | across the tables to the east windows (the golden image hotel_dining) |
+| from_window | 0.7, 2.35, 9.1 | 9, 1.8, 14.5 | 66 | 8, 18.5 | back from the window corner to the hall's door |
+
+**Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): day: p50 12-26, dark 0.05-0.5, clipped 0-0.02; night: p50 2-14, dark 0.3-0.8, clipped 0-0.01, pool_over_median 8-400
+
+#### grand_hall
+
+**What its light says:** The stair hall: two storeys of back windows, and on this side of the street the sun comes in at them most of the day, so the stair climbs into light; by night a strong lamp at its foot and a small one burning all night, the upper flight rising into dark.
+
+**Every light and its source:**
+
+- Four back windows on two storeys and the yard door (north: direct sun 6:30 to 18:30 in this valley).
+- A bracket lamp at the stair's foot (KitLamp05), four till midnight; the night lamp (KitLamp06), always lit.
+
+**Sun and sky:** North: direct sun through the day, patches down the flights and on the hall floor.
+
+**Haze and smoke:** Dust in the sun's shafts; none at night.
+
+| Key shot | From | Looks at | fov | Hours | What it must show |
+| --- | --- | --- | --- | --- | --- |
+| to_stair | 13.4, 2.35, 9 | 13.4, 4.5, 15 | 66 | 12, 21 | the stair against its windows |
+| from_back | 16.5, 2.35, 14.6 | 10.5, 3, 9.2 | 66 | 12, 21 | from the back corner to the arch and the lamp at the stair's foot |
+
+**Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): day: p50 12-26, dark 0.05-0.5, clipped 0-0.02; night: p50 2-14, dark 0.3-0.8, clipped 0-0.01, pool_over_median 8-400
+
+#### kitchen
+
+**What its light says:** The working room: lit before dawn by its one big lamp and the range's door, then by the back windows; steam in the light, the range a black mass against it.
+
+**Every light and its source:**
+
+- Two back windows (north: direct sun 6:30 to 18:30), the yard door and an east window (morning sun).
+- One bracket lamp (KitLamp21), five in the morning till nine at night.
+- The range's fire door (not a light in the game today).
+
+**Sun and sky:** North and east: sun on the table and floor through the day.
+
+**Haze and smoke:** Steam from the range and the scullery's door; smoke when the range is fed.
+
+| Key shot | From | Looks at | fov | Hours | What it must show |
+| --- | --- | --- | --- | --- | --- |
+| from_pantry_door | 6.6, 2.35, 18.8 | 0.8, 1.9, 22 | 66 | 6, 12 | the range and the table against the back windows |
+| from_yard_corner | 0.6, 2.35, 22 | 6.5, 2, 18.8 | 66 | 6, 12 | back to the lamp and the serving pantry's door |
+
+**Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): day: p50 12-26, dark 0.05-0.5, clipped 0-0.02; night: p50 2-14, dark 0.3-0.8, clipped 0-0.01, pool_over_median 8-400
+
+#### hall
+
+**What its light says:** Eighty feet of corridor: a window at each end by day, the middle dim; by night two small lamps, pools on the runner with doors in the dark between and light under some of them.
+
+**Every light and its source:**
+
+- An end window each way (east: morning sun; west: afternoon sun from 13:00).
+- Two bracket lamps (KitLamp09, KitLamp10), five till midnight.
+
+**Sun and sky:** The end windows' patches on the runner: east till 11:30, west from 13:00.
+
+**Haze and smoke:** None.
+
+| Key shot | From | Looks at | fov | Hours | What it must show |
+| --- | --- | --- | --- | --- | --- |
+| west | 0.8, 6.45, 7.3 | 24, 6.3, 7.3 | 66 | 17.5, 22 | the whole hall toward the west window's evening sun |
+| east | 23.6, 6.45, 7.3 | 0.5, 6.3, 7.3 | 66 | 9, 22 | the whole hall toward the east window's morning sun |
+
+**Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): day: p50 4-22, dark 0.1-0.8, clipped 0-0.02; night: p50 2-14, dark 0.3-0.8, clipped 0-0.01, pool_over_median 8-400
+
+#### suite_parlour
+
+**What its light says:** The best room in the house: French doors onto the gallery over Main Street; by night one good lamp, the walnut and the carpet rich in it.
+
+**Every light and its source:**
+
+- The French doors (south: sky only).
+- One bracket lamp (KitLamp11), six till midnight.
+
+**Sun and sky:** None direct.
+
+**Haze and smoke:** None.
+
+| Key shot | From | Looks at | fov | Hours | What it must show |
+| --- | --- | --- | --- | --- | --- |
+| to_doors | 12, 6.45, 5.6 | 14.5, 6, 0.5 | 66 | 15, 21 | to the French doors |
+| from_doors | 14.8, 6.45, 0.6 | 12, 6, 5.6 | 66 | 15, 21 | back into the room from the doors |
+
+**Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): day: p50 12-26, dark 0.05-0.5, clipped 0-0.02; night: p50 2-14, dark 0.3-0.8, clipped 0-0.01, pool_over_median 8-400
+
+#### room_4
+
+**What its light says:** A dressed front room: a brass bed that takes the window's light by day; at night the lodger's one lamp from eight, the bed's brass in it.
+
+**Every light and its source:**
+
+- One front window (south: sky only).
+- One bracket lamp (KitLamp12), eight till eleven.
+
+**Sun and sky:** None direct.
+
+**Haze and smoke:** None.
+
+| Key shot | From | Looks at | fov | Hours | What it must show |
+| --- | --- | --- | --- | --- | --- |
+| to_window | 7.4, 6.45, 5.6 | 4.6, 6, 0.6 | 66 | 15, 21 | the bed toward the window |
+| from_window | 4.5, 6.45, 0.6 | 7.3, 5.9, 5.5 | 66 | 15, 21 | back to the door and the lamp |
+
+**Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): day: p50 12-26, dark 0.05-0.5, clipped 0-0.02; night: p50 2-14, dark 0.3-0.8, clipped 0-0.01, pool_over_median 8-400
+
+#### room_6
+
+**What its light says:** A plain back room with no lamp of its own: two windows by day, and at night whatever the lodger carries up.
+
+**Every light and its source:**
+
+- A back window (north: direct sun 6:30 to 18:30) and a lane window (west: from 13:00).
+- No lamp.
+
+**Sun and sky:** North through the day, west from 13:00: the room's one riches.
+
+**Haze and smoke:** None.
+
+| Key shot | From | Looks at | fov | Hours | What it must show |
+| --- | --- | --- | --- | --- | --- |
+| from_door | 20.55, 6.45, 9 | 23.6, 5.4, 13.5 | 66 | 16 | the bed by its two windows (the golden image hotel_room) |
+| from_window | 23.8, 6.45, 14.7 | 20.6, 5.9, 9 | 66 | 16 | back to the door |
+
+**Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): day: p50 12-26, dark 0.05-0.5, clipped 0-0.02
+
+#### beer_cellar
+
+**What its light says:** Under the bar: kegs on stillage by one lamp that never goes out, the bulkhead's edges the only daylight.
+
+**Every light and its source:**
+
+- One lamp (KitLamp28), always lit.
+
+**Sun and sky:** None.
+
+**Haze and smoke:** Damp air; no smoke.
+
+| Key shot | From | Looks at | fov | Hours | What it must show |
+| --- | --- | --- | --- | --- | --- |
+| from_bulkhead | 23.4, -0.32, 10.4 | 18.2, -1, 4 | 66 | 12 | the kegs toward the lamp |
+| from_lamp | 18.2, -0.32, 3.8 | 23.4, -1, 10.4 | 66 | 12 | from the lamp's end to the bulkhead |
+
+**Aims** (the audit's measures, cinematography.md section 5: the median in percent, the dark and clipped shares, the brightest pool over the median): day: p50 2-14, dark 0.3-0.8, clipped 0-0.01, pool_over_median 8-400
+
+#### The pass
+
+As it stood (the GPU, `light-five-2`; medians of the frame): by day a room seen from its window was a pale flat wall (the bar from its counter 33.4% at four, the dining room from its window 30.6 at eight, the parlour 39.4 at nine, the kitchen 44.1 at noon, room 4 31.2, room 6 34.6 and 41.1, the upper hall east 39.5; the aim 12 to 26), and what looks back at the windows or stands deep in the house was under it (the lobby toward its doors 9.0, the stair hall 8.9 and 6.9, the suite's parlour 10.2). By night every view was inside its median (3.4 to 8.4), with the stair hall, the parlour from its front, room 4 and the suite toward its doors over 80% within five levels of black. On the bar door's open leaf in the lobby, day and night, a round glow with no lamp.
+
+The lobby's glow (#2132's leftover): the highlight, in the varnish of the bar door's leaf, of the cellar's stores lamp (KitLamp29) two and a half metres below, shining up through the lobby's floor. A lamp that casts no shadows shines through floors and walls. Found by hiding each light that reaches the spot in turn (the cell 0.79 with it, 0.03 without). The stores' and the cellar passage's lamps cast shadows now, as the beer cellar's did, and the lamps' rule in the spec says so. Seen from the lobby at night the frame costs no more (render CPU 5.56 to 5.30 ms and 4.76 to 4.34 in software, the same draw calls).
+
+The day (`light.window_day` 8, was 14; the windows' share of the fill, `light.bounce.fill.window_gain`, 7, the default 3.33): less of the windows' own light on the paper and more of what the room throws back, so the paper keeps its colour and the light falls off across a room. In the valley, software, like for like: the bar from its counter at four 33.6 to 25.6 and back toward its windows 15.3 to 11.7; room 6 34.8 to 27.3 and 41.2 to 31.4; the lobby at ten 20.1 to 15.6 and toward its doors 8.9 to 8.0. The stair hall at noon 5.6 up the stair and 7.8 from its back (the GPU's 6.9 and 8.9): its stair is dark wood seen against its own windows. The blind critic chose the new render in all six of these views (sure in two).
+
+The lamps' light (`flame`, measured from the prop's middle, 13 cm off the wall). The 24 that cast no shadow stand 20 cm out, as in saloon B and the barber's (at the kit's 4 cm each burnt a cream disc on its own wall). The seven that cast shadows (the bar's, the lobby's, the dining room's, the suite's and the cellar's three) keep the kit's flame: at 20 cm their light stood in front of their own chimney and hung the lamp's silhouette on the wall behind (tried, and the blind critic chose the old in each: "as if it were lit from the room"); at the flame the shadow falls down the wall "as under a real lamp".
+
+The lobby's lamp hung on the parlour wall at the wall clock's own place, 5 cm apart (the critic: "the lamp sits right on the wall clock, so the clock face is the brightest thing in the room and reads as the light itself"). Tried on the bar wall by the desk, past the bar door's swing (the plan's rule: the desk is the brightest place in the lobby): its light showed in the bar behind that wall, as bright slits between the partition's boards and an evenly lit door leaf "with no lamp on that side" (the critic's second round, sure against it). It hangs on the parlour wall now, 1.3 m from the clock toward the arch (`g_parlour`, 7.7 m along), with the parlour's own lamp behind it: the clock and the settee are lit from the side, and the desk's end is the dark one until the desk has its own lamp. Software, half past eight: from the corner 6.5% with 63% dark (the GPU as it stood 8.4 and 46%), toward the doors 5.1 and 71% (6.1 and 63%): darker than it stood, inside the aim, for the lit clock face and the glow on the bar door's leaf were much of what was bright.
+
+The suite's parlour: its one lamp's light goes 6 m, was 3.75 (its `reach` 8, was 5; the building's lamps reach 0.75 of theirs, `light.lamps.reach`), for it stopped short of the gallery doors 4 m away: toward the gallery doors at nine 5.5 with 65% dark (4.0 and 90%), from the doors 7.8 and 52% (5.3 and 75%).
+
+As merged otherwise, at night (software; the GPU's as it stood in brackets): the bar at nine 4.1 from its back and 5.5 from its counter with 71% and 66% dark (4.4 and 5.2; 71% and 69%: its own lamp is as it was); the parlour at eight 6.4 and 4.9 with 69% and 82% dark (5.9 and 4.6; 76% and 86%); the stair hall at nine 4.2 and 3.4 with 86% and 81% (4.1 and 3.4; 88% and 83%); room 4 at nine 5.1 and 5.9 with 78% and 74% (4.7 and 5.4; 81% and 78%); the upper hall at ten 6.6 and 6.5 with 69% and 60% (6.5 and 6.5; 74% and 62%). **Over their aim still** (80% dark at most): the stair hall and the parlour from its front; both are one lamp in a big room, and the cool light the night rule asks of the windows doesn't show (below).
+
+The blind critic (`docs/screenshots/judge/2026-12-25_light_hotel/critic.md`), two rounds, pairs before and after in an order it wasn't told. **Round 1** (sixteen views): PASS by day, narrowly (it chose the new render in all six like-for-like day views; the stair black at noon, the window light's curved edge on a side wall and a grey halo round a street window against it); FAIL in the evening and at night (no cool light through any window, the darks crushed, the lobby's lamp on the clock, the lamp-shaped shadows of the lamps then 20 cm out). **Round 2** (ten night views, after the lamps were put right): FAIL: "the night rule is not met in any of the twenty frames". It chose the new lamps in the lobby from its corner and the suite toward its doors (sure), the old in the lobby toward its doors and **the bar from its back (sure)**, where the lobby's lamp, then on the bar wall by the desk, lit a door leaf in the bar through the wall. So the lobby's lamp is back on the parlour wall, 1.3 m from the clock toward the arch (not judged again). In four of the ten views it was shown the pass against the same with the night's window light at four times, and chose the stronger in all four (sure in two), while saying it only "carries the start" of the night rule: that trial is on Sean's sheet, not merged.
+
+Left: **no GPU round** (three requests, `light-hotel-1`, `-2` and `-3`, found no card: $0): the frames here are software's, the render cost of the building's views is the first round's (5 to 19 ms and 2,000 to 9,700 draw calls a view on the pod: #2220's ground). **The night's window light** doesn't show beside the lamps in any room (the critic's first fault in three buildings now): its strength is the look's (`room.opening_night_gain`), on Sean's sheet with frames at four times. **The window light's curved edge on a side wall** (the lobby, the stair hall): RoomLight's spot's rim, in every daylight building. **The stair at noon** reads black against its windows. **At half past six the street through the dining room's windows is still in full day** (the street's step). **Round glows on the stair at night**, most likely a lamp's highlight through the stair as the lobby's was (the stair hall's lamps cast no shadows): not traced. **Sky shows through gaps** between the joist ends at the top of the stair hall's back wall and behind the gallery's balusters (the building's, gameplay's). The rooms are part-furnished; the desk isn't in yet, and a lamp on it would be the lobby's truest light.
 
 ### The light here (#2081: the shared rig's rules applied where they can be without its code)
 

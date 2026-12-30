@@ -70,6 +70,12 @@ var _seat_point := Vector3.ZERO
 var _seat_mass := 0.0
 
 
+## A kit prop's batches and shadow are the same vertices as the next of its kind's: one mesh for all
+## of them (`Structure.shared_mesh`, #2209).
+func shares_meshes() -> bool:
+	return true
+
+
 func _ready() -> void:
 	blast_first_whole = SLICED_ABOVE  # (settled on the blast's tick: _on_exploded reads what's left)
 	if definition.is_empty() and kit_id != &"":
@@ -138,6 +144,10 @@ func build() -> void:
 		PropKit.dress_member(m, spec.get("draw", {}), own_look)
 		if own_look == "prop:picture":
 			mi.material_override = PropModels.picture(variant)
+		# (gameplay's, #2209: a drawn member's mesh is the same vertices in the next prop of its kind, and
+		# often in the next member: one mesh for all of them, `Structure.shared_as_made`.)
+		if spec.has("draw") and not own_look.begins_with("lib:"):
+			mi.mesh = shared_as_made(mi.mesh)
 		# Its dress, one layer a look (a barrel stave's four hoops are one mesh), each its own name
 		# (two "Dress" children: Godot renames the second, unreadably).
 		var looks := {}
@@ -146,13 +156,10 @@ func build() -> void:
 		for look: String in looks:
 			var layer := MeshInstance3D.new()
 			layer.name = "Dress%d" % mi.get_child_count()
-			if (looks[look] as Array).size() == 1:
-				layer.mesh = looks[look][0]  # (a modelled part's is every copy's: PropKit.draw_mesh)
-			else:
-				var st := SurfaceTool.new()
-				for mesh: Mesh in looks[look]:
-					st.append_from(mesh, 0, Transform3D.IDENTITY)
-				layer.mesh = st.commit()
+			var st := SurfaceTool.new()
+			for mesh: Mesh in looks[look]:
+				st.append_from(mesh, 0, Transform3D.IDENTITY)
+			layer.mesh = shared_as_made(st.commit())  # (gameplay's, #2209: one mesh for every member dressed alike)
 			# A "wood:" look's first strip for every layer, as dress_member gives members: one batch a look.
 			layer.material_override = PropKit.material(look, 0 if look.begins_with("wood:") else hash(m.member_id))
 			# In the member's own space: a library board's mesh is drawn in its board's frame (#805:
@@ -160,8 +167,11 @@ func build() -> void:
 			# off to one end; StructureMember.apply_voxel_mesh puts them back when it's carved).
 			layer.transform = mi.transform.affine_inverse()
 			mi.add_child(layer)
-		m.damaged.connect(_check_split.bind(m))
 		m.set_meta(&"closed", m.transform)
+	# One connection for the prop, not one a member (gameplay's, #2209: a member something listens to
+	# can never rest as a row).
+	if not member_hurt.is_connected(_check_split):
+		member_hurt.connect(_check_split)
 	_hinge_angle.clear()
 	var seat: Dictionary = definition.get("seat", {})
 	_seat_member = members.get(StringName("%s/%s" % [structure_id, seat.get("member", "")]))
@@ -417,6 +427,13 @@ func _batch_all() -> void:
 	_batch_dress()
 
 
+## The custom channels' formats in a surface's format (what `SurfaceTool.commit` passes on).
+const CUSTOM_FORMATS := (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) \
+		| (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) \
+		| (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT) \
+		| (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM3_SHIFT)
+
+
 ## Its batches stay meshes (PropBatch joins them with its neighbours' at rest), not board instances.
 func _instanced_boards() -> bool:
 	return false
@@ -447,8 +464,10 @@ func _batch_dress() -> void:
 			_dress.erase(mat)
 	for mat: Variant in groups:
 		var st := SurfaceTool.new()
+		var custom := 0  # (the layers' custom channels' formats, as `SurfaceTool.commit` takes them: the last one's)
 		for e: Array in groups[mat]:
 			st.append_from(e[0], 0, e[1])
+			custom = (e[0] as Mesh).surface_get_format(0) & CUSTOM_FORMATS
 		var batch: MeshInstance3D = _dress.get(mat)
 		if batch == null or not is_instance_valid(batch):
 			batch = MeshInstance3D.new()
@@ -456,7 +475,8 @@ func _batch_dress() -> void:
 			batch.material_override = mat
 			add_child(batch, false, Node.INTERNAL_MODE_BACK)
 			_dress[mat] = batch
-		batch.mesh = st.commit()
+		# (#2209: the next of its kind's dress is the same vertices: one mesh for all of them, `shared_mesh`.)
+		batch.mesh = shared_mesh(st.commit_to_arrays(), custom)
 
 
 ## How many draw calls its untouched members and their dress take.
@@ -473,6 +493,8 @@ func batch_nodes() -> Array[MeshInstance3D]:
 				out.append(mi)
 	if _shadow and is_instance_valid(_shadow):
 		out.append(_shadow)
+	if _shadow_new and is_instance_valid(_shadow_new):
+		out.append(_shadow_new)  # (gameplay's, #2209: the shadow of its batches drawn again since it was built)
 	return out
 
 
@@ -482,8 +504,6 @@ var _prop_batch: PropBatch
 
 
 func _join_batch() -> void:
-	if _modelled:
-		return  # (its meshes are every copy's, _share_as_made: the renderer draws them as instances, a cell's would be a copy each)
 	if _prop_batch == null or not is_instance_valid(_prop_batch):
 		_prop_batch = PropBatch.for_prop(self)
 	if _prop_batch:
@@ -513,65 +533,6 @@ func show_fire(m: StructureMember, char_amount: float, glow: float) -> void:
 func rebuild() -> void:
 	_leave_batch()
 	super.rebuild()
-	_share_as_made()
-
-
-## A prop drawn from a model (its members' draws "mesh"): its batches, dress and shadow as it's made are the same for every copy, so
-## they're one set of meshes and arrays between them (#2178: a chair of a model kept 0.6 MB of its own). Nothing changes one in
-## place: a member hit, burnt or broken has its batch made again (Structure._apply_batch), that copy's own.
-static var _as_made := {}  # kit id -> [batches' [mesh, arrays], dress meshes, the shadow's]
-var _modelled := false
-
-
-func _share_as_made() -> void:
-	var boards := 0  # (a "prop:" plate beside the model is the same on every copy; a board's grain isn't)
-	_modelled = false
-	for m in _order:
-		var spec: Dictionary = m.get_meta(&"kit", {})
-		if (spec.get("draw", {}) as Dictionary).get("shape", "") == "mesh":
-			_modelled = true
-		elif not String(spec.get("look", "")).begins_with("prop:"):
-			boards += 1
-	_modelled = _modelled and boards == 0
-	if not _modelled:
-		return
-	var mine := [[], [], _shadow.mesh if _shadow else null]
-	for key: Array in _batches:
-		mine[0].append([(_batches[key] as MeshInstance3D).mesh, _batch_arrays.get(key)])
-	for mat: Variant in _dress:
-		mine[1].append((_dress[mat] as MeshInstance3D).mesh)
-	var kept: Array = _as_made.get_or_add(kit_id, mine)
-	if is_same(kept, mine) or not _same_meshes(kept, mine):
-		return  # (the first, or one built otherwise: it keeps its own)
-	var i := 0
-	for key: Array in _batches:
-		(_batches[key] as MeshInstance3D).mesh = kept[0][i][0]
-		if _batch_arrays.has(key):
-			_batch_arrays[key] = kept[0][i][1]
-		i += 1
-	i = 0
-	for mat: Variant in _dress:
-		(_dress[mat] as MeshInstance3D).mesh = kept[1][i]
-		i += 1
-	if _shadow:
-		_shadow.mesh = kept[2]
-
-
-## Two sets of `_as_made` alike: as many meshes, each the same length and box.
-static func _same_meshes(a: Array, b: Array) -> bool:
-	if a[0].size() != b[0].size() or a[1].size() != b[1].size():
-		return false
-	var pairs := [[a[2], b[2]]]
-	for i in a[0].size():
-		pairs.append([a[0][i][0], b[0][i][0]])
-	for i in a[1].size():
-		pairs.append([a[1][i], b[1][i]])
-	return pairs.all(func(p: Array) -> bool:
-			var x := p[0] as ArrayMesh
-			var y := p[1] as ArrayMesh
-			if x == null or y == null:
-				return x == y
-			return x.surface_get_array_len(0) == y.surface_get_array_len(0) and x.get_aabb().is_equal_approx(y.get_aabb()))
 
 
 func _notification(what: int) -> void:
@@ -626,7 +587,7 @@ func _find_footing() -> void:
 		q.exclude = own
 		var under := []
 		for hit in space.intersect_shape(q, 16):
-			var c: Object = hit.collider
+			var c: Object = Structure.resolve(hit).collider  # (a resting floor's board made again, #2200)
 			if c is StructureMember:
 				under.append([c, _floor_place(c)])
 			elif c is StaticBody3D and not c.has_meta(&"oil_lamp"):
@@ -672,7 +633,7 @@ func _find_nails(space: PhysicsDirectSpaceState3D, own: Array[RID]) -> void:
 			q.collision_mask = Layers.WORLD
 			q.exclude = own
 			for hit in space.intersect_shape(q, 8):
-				var c: Object = hit.collider
+				var c: Object = Structure.resolve(hit).collider
 				if c is StructureMember:
 					into.append([c, _floor_place(c)])
 				elif c is StaticBody3D and not c.has_meta(&"oil_lamp"):

@@ -1,0 +1,6 @@
+{
+	"_doc": "#2163, the street by day, for Sean's sheet: the sun's arc in the southern sky (it stands in the north at noon in the valley: the north row's fronts never take the sun), and the film grain now that it is noise (finish.grain: 0 is the picture as played). Tried and dropped: the dust in the air (sky.sky.turbidity 5 and 12 for 1.6: no change to see in the street's frames, GPU job light-street-1).",
+	"south": {"day.sun_tilt_degrees": -35.0, "day.moon_tilt_degrees": 30.0},
+	"grain3": {"finish.grain": 0.03},
+	"grain6": {"finish.grain": 0.06}
+}

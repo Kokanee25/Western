@@ -167,9 +167,13 @@ the sky's `cloud_band`, the ground's `ground_tint`/`ground_saturation`/`churn_da
 (street colour), SSAO, `grade.*` (`LightGrade`: a 16-cube lookup on the environment's colour
 correction: split tone, oranges pulled back (`orange_pull_hi` the highlights' own pull, `orange_keep` flame's own orange left alone (#2166), `orange_chroma` where a dark
 red-brown is reached, #1801), saturation, an S of contrast; strength 0 = off and the
-environment's adjustments off as before; the period grades `config/looks/grade_*.json`, `remington_soft` A dialled back), `finish.*` (`LightFinish`: a quad the player's camera
+environment's adjustments off as before; the period grades `config/looks/grade_*.json`: `daylight` the game's, true daylight by day and `remington_soft`, A dialled back, by night, #2301), `finish.*` (`LightFinish`: a quad the player's camera
 carries, vignette, grain, heat shimmer by day on far level ground seen just under the horizon, never a
-building (#1266: `shimmer_flat`, `shimmer_band`, `shimmer_rise`); none carried at 0), the saloon's lamps
+building (#1266: `shimmer_flat`, `shimmer_band`, `shimmer_rise`); none carried at 0; the grain's noise is an
+integer hash, `grain_noise`, with its tested copy `LightFinish.grain_noise` (#2163: the float hash before it was
+stripes 9.7 pixels apart from 15 seconds after the game started and one flat value from a minute), and
+`finish.mid_dip` is that flat value's darkening of the mid tones kept as a dial, which every look carries with
+its `finish.grain` at 0: the picture as it was played and judged, till Sean picks a grain, #2250), the saloon's lamps
 by kind (`lamps.saloon_hanging|saloon_wall`) and night fill. Today's = every address they set put
 back to what LookPreset read first. Not saved; the goldens are today's until Sean picks.
 
@@ -191,7 +195,10 @@ scrolling as you walk a long frame every ~0.8 m, N's switch turns it on), every 
 exposure a `CameraAttributesPractical` multiplier (`real.exposure`: DayCycle sets the tonemap's
 own); inside a building by day (under a roof and in an `interior_ambient` probe's box, so not under a
 porch roof) the exposure eases to `real.exposure_indoor` (2.8, #1639) over `real.indoor_ease` s, scaled by
-daylight, snapping across a cut (#1053: the eye adapting; the street keeps `real.exposure`);
+daylight, snapping across a cut (#1053: the eye adapting; the street keeps `real.exposure`); a lamp's drawn
+light is divided by what the eye opened (`RealLook.lamp_eye` sets `OilLamp.eye`: the night's exposure over this
+moment's, #2163: saloon B's lamps lit at five under x2.8 washed the bar room out; RoomLight's `_zone_day` takes
+the lamps' share of the fill by it; `energy`, what SightLight reads, is untouched);
 SDFGI's energy eased to `real.sdfgi_indoor` under a roof (a ray up four times a second),
 `real.sdfgi_outdoor` in the open; StandardMaterial3Ds' and decals' nearest filtering made linear,
 what's added later too. Emitters that undo ACES (`aces.gdshaderinc`: fire, glass, backdrop) still
@@ -233,6 +240,45 @@ the pole (opposite the noon sun, `sun_tilt_degrees` up). Its uniforms are named 
 sky's (DayCycle keeps sending `sun_dir`/`moon_dir`/`star_strength` to whatever sky is in place); it
 reads no `POSITION` (a sky that does is re-lit whenever the camera moves: `eye_height` in 25 m steps).
 `sky.<uniform>` addresses reach it while it's on; `sky.coverage` is the clouds' coverage.
+**The twilight** (#2163): the sky is lit by its own sun, `RealSky.twilight_sun`: the true sun while it is up,
+and under the horizon one that sinks `sky.twilight_stretch` as fast (till the true sun is 12 degrees down; the
+true one again from 18: the night is untouched), so the afterglow, the sky's light on the
+street and the clouds' last colour come down over the real twilight's length (the true air's fall reaches the
+game's night level a quarter of an hour after sunset). `RealSky.twilight_eye` is the eye opening for the
+failing daylight: the sun's light, the sky's (the shader's `sun_light`) and what the clouds and haze take of
+them times `sky.twilight_eye` at the horizon and `sky.twilight_eye_dusk` from 4 degrees under it, 1 with the
+sun over `sky.twilight_eye_from`; never the lamps, the moon or the stars. **The blue hour**
+(`sky.twilight_blue`, the shader's `scatter` and its CPU copy `RealSky.twilight_tint` for the fog, the clouds
+and the far land): with the sky's sun under the horizon the sun's scattered light away from the afterglow goes
+toward `TWILIGHT_COLOUR` at its own brightness, the dial's share 13 minutes after sunset and all of it by half
+an hour (single scattering has no blue hour: the dusk sky drew rose, then maroon through grade A); low and away
+from the sun it starts with the sun 8 degrees up, the dial's share by the time the sun is on the horizon (the
+model leaves a gold band there, which read as a second sunrise). **The ground under it**
+(`RealSky.twilight_fill`, `sky.twilight_fill`): the ambient times the dial with the sun between the horizon and
+3 degrees under it, in from `sky.twilight_fill_from` (6 degrees up: a fifth at 4, with the eye opening from
+`twilight_eye_from` 11.5 degrees, so the road holds its level through the last sun and as it goes behind the
+hills; from 8 degrees and half at 4 the last sun's long shadows drowned in the fill) and down with the sky to nothing at 12 under (by day the look keeps the
+shade deep beside the sun; with no sun the sky-lit road drew at the black floor under a lit sky). It multiplies
+the night's set colour too, which stands for the dusk sky's cool light (the sky's own share of the ambient is a
+fifth by then: on that share alone the dial did little); the night's own fill is DayCycle's, untouched.
+**The stars** come out from `sky.stars_first` to `sky.stars_all` (the sun 6 to 13 degrees under:
+`RealSky.star_fade`), the brightest first (`RealSky.stars_out`, `sky.stars_few`; the shader's `star_out`: a
+star is out once its rank is in the share that is). **The day's shade** (#2301; `RealSky.day_fill`): with the sun up,
+`light.bounce_day` (a share of the sun's light, `bounce_tint`) is what the sunlit street throws into a porch, carried in
+the ambient's flat part (the engine never scales the sky's part by the ambient's energy: `ambient_energy` and
+`ambient_low_sun` do nothing while the sky gives all of it). **The low sun's dust** (`RealSky.low_sun_dust`; the bible's
+rules 6 and 9): with the sun from the horizon to 6 degrees up (none from 16: a day's air is clear) the scene's fog is
+`light.dust_low_sun` a metre thicker, a `light.dust_dawn` share of it before the day has raised it, and
+`light.dust_sun_scatter` of it glows toward the sun in the sun's colour (the fog's own sun scatter); the fog
+takes the sky's colour behind it (`aerial_perspective`), so it is the sun's gold into the sun and pale away. The day's haze is `light.far_haze` (the air's thickness) and `light.far_even` (how evenly it takes the horizon's colour; #2301: at 1.6 and 0 the hills' feet read as a sea). **The far land's haze is by bearing** (`FarLand.set_haze`'s `toward` and `bearing`, the
+shader's `haze_sun`, `sun_bearing`): toward the sun the land is seen through the sun's glow low on that side,
+taken evenly by every colour (the dust's forward glow: the sun's colour), the rest through the horizon's
+radiance away from the sun, and with the sun low (`RealSky.haze_even`, the shader's `haze_even`) the air takes
+that colour evenly on every bearing, not the short waves first (the mean round the compass and the day's blue
+weights made the hills away from a low sun turquoise). The sun's own light, its disk and the moon keep the true
+sun. DayCycle's `daylight` (exposure, RoomLight's
+windows, SightLight) still ends with the sun 3 degrees down. The rig's street shots:
+`tools/lighting_bakeoff/plans/street.json` (`"world": true` shots, `--shots=`), trial dials `sky.<section>.<dial>`.
 **The clouds** (`src/render/cloud_layer.gdshader`): a dome kept on the camera, drawn at the back of the
 depth range (behind everything, over the sky), a flat sheet `height` m up, two scales of a tiling noise
 and a broad one bunching them, Beer and powder along the light (Schneider 2015), lit by the sun at a
@@ -266,9 +312,43 @@ A building that has `light_openings()` (a spec building with `light`, #824) give
 door and window instead (each with its wall's frame); its meta `room_fill` is its fill colour and
 `room_window_gain` scales its daylight in them (its opening spots then have no specular). Under the
 real look RoomLight follows `Settings.room_light` (on by default).
+**By day, told by the structure** (#2176). A window's light has a size (`day_window_size` x the opening's smaller side:
+soft shadows; `RealLook.soft_shadows` turns the positional filter on, `-- --soft-shadows=0` the before) and comes back
+off the room: where each window's light lands (the floor along its aim, the far wall) a shadowless `DayBounce` spot
+faces back into the room (`_day_bounce`; near ones merged, the strongest `day_bounces_max` kept, `_day_merge`; its
+energy the windows' own x `day_bounce_gain` x the surface's lightness, no more than `day_bounce_most` of a window's,
+tinted by `day_bounce_tint`; group `room_light_day`; none at night). The sky's light through an opening falls
+with the sun (`sky_level`: all of it over ~37 degrees, `day_window_low_sun` of it on the horizon, #2163: a low
+sun's streaks and long shadows carry the room, "the rest in warm dark"; the zone's day fill by it, `_zone_day`). A
+building's windows cast their shadows only while the eye is in it or within `day_shadow_near` of its walls, and
+of those the nearest always, the next while they all fit in `day_shadows_most` windows (`_shadow_set` four times a
+second, `shadow_set`; #2163: the viewport's shadow atlas holds 64 lights, `scenes/main.tscn`, and every daylight
+building's every window asked, so the room you stood in went without). Every door and window is looked at by rays for
+its open share (`open_share`: `open_cells` squared rays from 0.3 m outside to past the studs, glass let through;
+`let_in` scales its area by it, none under `open_least`): boards over a window, a shutter or a shut door give no
+light, and a board pulled off gives it back. Each is looked at again in turn (a round every `open_recheck` seconds: what no event tells),
+a moment after a member of its building breaks, and 20 times a second while a door by it swings (`Doors.moving()`); its light eases over
+`open_ease`. A sun patch is cast from outside through the wall (`ray_past_glass`), so boards stop it too.
+A daylight window's cone is a cosine about its axis (`day_window_spread` 78, its edge 1: Lambert's law, so no cone's edge
+on the next wall), the same light whatever its cone (`DAY_LOBE` over `lobe()`). **A window can't light its own wall**
+(#2163): its spot stands a hand in front of the wall, so its cone points no more than `day_window_back` (4) degrees
+back past straight down (`day_spread`), where it used to fall on the lower sash and the boards from centimetres
+off in the cone's shape. **Its cone and its aim are two things** (`day_axis`): the cone itself leans no more than
+`day_window_axis_max` (16, which with 78 and 4 needs no narrowing), and the aim (`o.tilt`, at the floor
+`day_window_aim` of the way across) is only where its floor bounce lands; a steeply aimed window still gives
+what it gave squeezed (`day_steep`, `day_window_steep_keep`), since every building's level was set with that. A part-shut opening's spot
+stands where it is open (`open_part`, the box of the cells `open_share`'s rays got through: a shut door's light
+is its transom's, not a lamp at the middle of its leaf). Its far wall (its reach, its bounce's
+place) is the farthest of six level rays across it (`_far_wall`): what stands in the window isn't the room's wall. A zone's least fill by day is the day
+its doors and windows let in (`_zone_fills`: all shut, the night's least). A spec with a cellar fill has its two probes
+meet in the middle of the ground floor's boards, each whole `SpecBuilding.FILL_EDGE` from its face and running that far
+into the other (#2163: a board resting low, and the boards' sides between two faces, took the sky's); the cellar's
+probe covers the whole underfloor (the joists where no cellar is; its zone is the cellar alone, the probe's `fill_box`),
+and the house's box stands a blend outside the wall lines, whole from the lines in (an outward plank door's planks,
+shut, are 2 mm inside the line).
 By night (#1801) `opening_night_tilt` turns a daylight room's openings down under their heads (a cool pool by
 each window, not the day's level wash; 0 keeps the day's aim) and `opening_night_sky` lets the moonless sky's glow
-in (a share of a high full moon's); both 0 but in `grade_remington_soft.json`.
+in (a share of a high full moon's); both 0 but in `grade_remington_soft.json` and `grade_daylight.json`, whose night is the same.
 **Rooms** (#1574, `docs/briefs/bounce-light.md` B1): a spec whose `light.bounce` names it (the
 undertaker's; `levels` its cellar only) has a `Pool` of bounces a spec room (box from its rect and level, below the floor too),
 a lamp in the room it hangs in; `rays` a lamp (eight round, up, down), each hit at `drawn_albedo` (the
@@ -285,6 +365,35 @@ that leaves the room puts nothing) and `rho` (the mean albedo hit); a zone's fil
 windows' sky spots too (x `fill_window_gain`). Never under `fill_floor` / `fill_day_floor` x the building's own
 constants (`night_ambient`, `day_ambient`, `cellar_fill`). Written as the probe's metas `room_fill_night` /
 `room_fill_day` (DayCycle prefers them) and to the probe while the clock is held. `bounce_fill` 0 is the before.
+**A room's own fill** (#2163; a spec's `light.fills`: `[{id, rooms: [ids], gain, window_gain, floor, day_floor,
+day_fill, night_fill}]`; the doctor's front office, surgery and sick room): `_room_zones` makes a probe
+`RoomAmbient_<id>` inside the house's, over the rooms' rects (`room_fill_box`: to a partition's middle, the house's
+own face at an outside wall, from the house's floor, or just under an upper room's own boards' top, to just under
+the top of the boards over it), its `Zone` worked out from the windows and lamps in its box with its own dials.
+The same light still counts in the house's zone, so the house's fill is as it was wherever no room has its own.
+**Where two probes overlap Godot gives the smaller one's fill** and the larger's only over the smaller's blend
+distance from its faces (measured in 4.7.2 with two coloured probes: no mean of the two, whichever was made
+first), so a room's probe needs no hole in the house's. Each is one of the reflection atlas's 64 probes: name the
+rooms that need one. `room_fills` off is the house's one fill (the lab's before).
+**The cone's edge** (#2163; the church's critic: a side window's light started on the end wall with a curved
+edge, 1.5 m from the corner). It was the day cone's rim: the cone leaned with its aim, and past 16 degrees it was
+squeezed to 90 + `day_window_back` - tilt (63 at the church's 31) so that nothing pointed back at the window's
+own wall; the engine's profile, 1 - rim^e, meets nothing with a slope for every e (0.7 and 0.5 were refused by
+eye in the church). Now the cone is never squeezed: it leans 16 degrees at most and keeps its 78, so its rim
+lies within 12 degrees of the window's own wall, where the cosine has all but gone out, and the sky's downward
+lean is carried by the floor bounce alone, which still lands where the window is aimed. The window's light is
+what it was (`day_steep`: 0.69 of a level one's at the church's 31), so the rooms keep their levels: less of it
+on the floor at the window's foot, more on the walls. Tried on the rig (`tools/lighting_bakeoff/variants/
+cone_before.json` is the before): a wider cone hides the rim better (85 and 9: the church's end wall clean) but a
+shadowed spot's shadow map is a perspective of twice its cone, and it breaks into blocks on the store's ceiling
+at 85, faintly at 80, on the pews at 89; unshadowed windows light through partitions. The spot can't stand in or
+behind the wall instead: with shadows on, the sash bars throw a fan of hard shadows from a point, and the
+reveals a few centimetres off burn out (the falloff is the inverse square).
+**Through the twilight** (#2163): a window's light and its share of the fill are the greater of the day's
+(`daylight` x `sky_level`) and `dusk_level` (`day_window_dusk` till the sun is a degree under, down with the sky
+to nothing at 12 under), cooling to `dusk_window_colour` as the sun goes under (`dusk_cool`); the fill's night
+level takes the windows' share of it (`_zone_night`), since DayCycle's blend to the day's fill is gone with
+`daylight`. They had gone out 13 minutes after sunset under a sky that lights the street for fifty.
 **Breaks and fire** (#1629, B3): a member broken or burnt away re-casts the lamps whose rays touched it (`Lamp.touches`;
 a ray that then leaves the building, `_holds`, puts nothing in it), and its hole lowers the enclosure once probed (~0.7 s).
 Char: every refresh `_char_step` re-weighs each lamp's hits at `charred_albedo` (the mean of char.gdshaderinc's squares at
@@ -321,6 +430,38 @@ out of it; a few big ones, varied glints, blurred near the eye. Dust a building 
 `use.clean`, read from the building's wear context (`WearContext.dust`). Footsteps, walkers, crashes, shots and blasts inside stir it
 (`stir_*`, easing by `stir_half_life`). `-- --sun-dust-parts=shafts|motes|debug|debug2|debug3` for trials (debug3:
 red where the depth hides the box). Labs take `--hour=H`.
+**Bullet holes** (#2176): a ball through a member of a near building (`Events.bullet_hit`, `penetrated`) marks the
+house; `hole_wait` after, by day only, each through-hole's channel (the newest `hole_tests_max`) is tried by 3 x 3
+rays down the sun's line (`hole_line`: clear sky behind it, a run of `hole_run_min` inside), and failing that film's
+way (#2163, `hole_wall_reach` 0.35 m; 0 the true test alone: the sun's line runs through a hole only when the shot
+came within about 25 degrees of it, 5 through a lined wall, so level shots made no shafts): from the hole's mouth on
+the room's side (`hole_mouth`) the line runs on into the room and only the wall itself stands in it; each the sun gets through
+(to `holes_max`) is a box in one `HoleShafts` mesh (the shaft shader's `pencil`: the sun's image through a pinhole,
+the hole's own radius at the wall, `hole_radius_min`-`max`, wider by `SUN_HALF` a metre and dimmer as it spreads;
+`hole_gain` x the room's dust, never under `hole_dust_min`, brighter while shots stir it, and a ball through a board
+of the house stirs it too: `stir_hit`, #2163), a second box the dust's own glow round the beam (`hole_halo`,
+`hole_halo_size`: a soft skirt of its light, a box of strength 1 + the radius, wide; in the beam's own box the march
+missed the beam and drew beads), a third the dust lit
+round its mouth (`hole_aureole`, a box of negative strength), and a `HoleSpot` decal where it lands, in that
+surface's colour (`hole_spots_max`), and the landings give a little of the sun back to the room (#2163,
+`hole_bounce_*`: merged by `hole_clusters` into at most `hole_bounce_max` shadowless `HoleBounce` spots facing off
+what they land on, as RoomLight's day bounces; a wall shot to a sieve lights its room); recast as the sun moves, none at night or by the moon.
+**A pencil's air** (#2163): the beam and its glow in finer clumps than a window's (`hole_fine`, `hole_fine_scale` 22 cm and a third of it,
+drifting by `hole_fine_drift`: bright and faint by turns along its length), and its motes (`HoleMotes`, one MultiMesh a
+building, `hole_motes_per_m` a metre, `hole_motes_max`; `hole_mote.gdshader`, `SunShafts.hole_mote_data`): nothing
+simulated, an instance is its hole (the mouth, the run, the radius, the hole's seed, the mote's number) and the shader
+places it crossing a tube `hole_mote_tube` beam-widths wide, lit by the pencil's own image there (the shadow map
+would leave them dark, film's way), so it is faint in the glow and flares in the beam; one is never drawn over
+`hole_mote_most_px` pixels and fades out by `hole_mote_far` m (the first critic: discs near, beads along a far beam). Clumps and motes go by one
+clock a house (`hole_clock`, 1 + `hole_air_stir` times as fast fully stirred), sent each frame only while its holes show. A holed member casts from
+its own carved mesh (it leaves the joined shadow, #2118), so the sun's own spot is the hole's too. With the sun low the dust's gain falls (`low_sun`, `low_sun_gain` 0.5 on the
+horizon, #2163: the beams lie flat across a whole room and the eye looks through them all); the sun's patches keep theirs.
+
+**Clear air round a lamp's flame** (#2176, `LampAir`, `src/render/lamp_air.gd`, `lamp_air.gdshader`; RealLook adds
+it): one world FogVolume whose shader takes the haze away within `RoomLightTuning.lamp_air_radius` (0.12 m) of the
+nearest 32 lit lamps whose light shows in the air (looked for every 0.25 s). The fog lights a froxel at one point,
+moved every frame, and a point beside a lamp that falls off as the inverse square flashed the froxel white for a
+third of a second (the square by saloon B's chandelier in the bake-off's pan).
 
 **Material layers' wear context** (#1631 M1, `docs/briefs/material-layers.md`; `WearContext`, `src/render/wear_context.gd`;
 `tests/test_wear_context.gd`): one a spec building, made in `SpecBuilding._library_finishes` (its `wear_context`) and set on
