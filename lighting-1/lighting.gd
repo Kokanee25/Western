@@ -15,6 +15,13 @@ const CONTACT := {
 	"ssil_radius": 4.0, "ssil_intensity": 1.35, "tonemap_agx_contrast": 1.42,
 }
 
+# Short-range detail complements the local occlusion under the trim. Leave
+# the rest of the town and indoor adaptation on their usual settings.
+const NEAR := {
+	"ssao_radius": 0.24, "ssao_intensity": 3.05, "ssao_detail": 1.25,
+	"ssil_radius": 2.8, "ssil_intensity": 1.85,
+}
+
 @onready var view: SubViewport = $"../GameViewport"
 var enabled := true
 var reflections := true
@@ -30,6 +37,9 @@ var _porch: Porch
 var _glass: Glass
 var _saloon: Saloon
 var materials := true
+var bounce := true
+var _detail := {}
+var _amount := 0.0
 var _room: RoomLight
 var _shafts: SunShafts
 var _room_order: int
@@ -45,6 +55,7 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	enabled = not "--lighting=off" in args
 	materials = not "--materials=off" in args
+	bounce = not "--bounce=off" in args
 	reflections = not "--lighting=low" in args
 
 
@@ -53,6 +64,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if event.keycode == KEY_BACKSLASH:
 		set_enabled(not enabled)
+		get_viewport().set_input_as_handled()
+	elif event.keycode == KEY_BRACKETLEFT and enabled:
+		bounce = not bounce
+		if _glass:
+			_glass.invalidate()
 		get_viewport().set_input_as_handled()
 	elif event.keycode == KEY_BRACKETRIGHT and enabled:
 		materials = not materials
@@ -114,11 +130,32 @@ func _process(delta: float) -> void:
 	_refresh_history(direction, over)
 	_source.ambient_energy = _original.ambient_energy * (1.0 - 0.34 * clear - 0.09 * day)
 	var strength := day * (1.0 - 0.7 * sky.gloom) * (1.0 - 0.55 * sky.murk)
-	_porch.update(cam, delta, strength, height, over)
+	var amount := _porch.proximity(cam.global_position) if bounce else 0.0
+	_update_detail(amount)
+	_porch.update(cam, delta, strength, direction, over, bounce)
 	if _saloon and (materials or reflections or _saloon.atlas):
-		_saloon.update(cam.global_position, materials)
+		_saloon.update(cam.global_position, materials, bounce)
 	if _glass and _saloon.atlas:
 		_glass.update(cam, delta, env.sky, strength, _saloon.atlas, materials)
+
+
+func _update_detail(amount: float) -> void:
+	if is_equal_approx(amount, _amount):
+		return
+	_amount = amount
+	if amount == 0.0:
+		for key: String in _detail:
+			# RealLook can restore its own dials before this controller exits.
+			if is_equal_approx(_env.get(key), _detail[key].last):
+				_env.set(key, _detail[key].base)
+		_detail.clear()
+		return
+	for key: String in NEAR:
+		if not _detail.has(key):
+			_detail[key] = {"base": _env.get(key)}
+		var value := lerpf(_detail[key].base, NEAR[key], amount)
+		_detail[key].last = value
+		_env.set(key, value)
 
 
 # Discard a stale volume on a clock jump or abrupt cloud cut. Normal motion
@@ -169,6 +206,7 @@ func _release() -> void:
 	_source.ambient_energy = _original.ambient_energy
 	if is_instance_valid(_sun):
 		_apply(_sun, _shadows)
+	_update_detail(0.0)
 	# RealLook may already have restored some settings on a switch to painted mode.
 	for key: String in _contact:
 		if is_equal_approx(_env.get(key), CONTACT[key]):

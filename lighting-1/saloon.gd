@@ -15,15 +15,21 @@ var _house: FalseFrontBuilding
 var _loading := false
 var _failed := false
 var _painted := false
+var _contacts := false
+var _trim: Array[StructureMember] = []
+var _bounds := PackedVector4Array()
 var _wood: Array[Dictionary] = []
 var atlas: Texture2D
 
 
 func _init(house: FalseFrontBuilding) -> void:
 	_house = house
+	for name: String in ["stool", "head", "jamb0", "jamb1"]:
+		_trim.append(house.get_member(StringName(FRONT + TRIM + name)))
+	_bounds.resize(_trim.size())
 
 
-func update(eye: Vector3, paint: bool) -> void:
+func update(eye: Vector3, paint: bool, contacts: bool) -> void:
 	if _failed or not is_instance_valid(_house):
 		return
 	if not atlas:
@@ -41,12 +47,34 @@ func update(eye: Vector3, paint: bool) -> void:
 		if not atlas:
 			_failed = true
 			return
+	if paint:
+		# Reproject when trim is removed or moves, including after damage.
+		var changed := false
+		for i in _trim.size():
+			var m := _trim[i]
+			var rect := Vector4.ZERO
+			if is_instance_valid(m) and not m.broken and not m.consumed and m.get_parent() == _house:
+				var center := m.global_position
+				rect = Vector4(center.x, center.y, m.size.x * 0.5, m.size.y * 0.5)
+			if rect != _bounds[i]:
+				_bounds[i] = rect
+				changed = true
+		if changed or contacts != _contacts:
+			_contacts = contacts
+			for item in _wood:
+				_set_contact(item.mat)
 	if paint != _painted:
 		_painted = paint
 		if paint:
 			_bind_wood()
 		else:
 			_clear_wood()
+
+
+func _set_contact(mat: ShaderMaterial) -> void:
+	mat.set_shader_parameter(&"contacts", _contacts)
+	if mat.get_shader_parameter(&"siding"):
+		mat.set_shader_parameter(&"trim", _bounds)
 
 
 func _bind_wood() -> void:
@@ -94,8 +122,9 @@ func _bind(path: String, strip: Vector4, flip := false) -> void:
 	mat.set_shader_parameter(&"flip", flip)
 	mat.set_shader_parameter(&"siding", path.contains("/siding/"))
 	mat.set_shader_parameter(&"post", strip == POST)
+	_set_contact(mat)
 	var restore := _restore.bind(mesh, mat, mesh.material_override)
-	_wood.append({"member": m, "restore": restore})
+	_wood.append({"member": m, "restore": restore, "mat": mat})
 	m.damaged.connect(restore, CONNECT_ONE_SHOT)
 	mesh.material_override = mat
 

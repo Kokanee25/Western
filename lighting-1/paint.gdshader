@@ -10,6 +10,8 @@ uniform vec3 span;
 uniform bool siding;
 uniform bool post;
 uniform bool flip;
+uniform bool contacts;
+uniform vec4 trim[4]; // sill, head, both jambs in world XY, centre and half-size
 
 varying vec3 position_world;
 varying vec3 face_world;
@@ -17,6 +19,29 @@ varying vec3 face_world;
 void vertex() {
 	position_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	face_world = MODEL_NORMAL_MATRIX * NORMAL;
+}
+
+// Estimate the fraction of diffuse light blocked by the projecting trim.
+// Project onto the wall so a change of viewpoint cannot move the contact.
+float blocked(vec4 rect, float reach) {
+	if (rect.z <= 0.) return 0.;
+	vec2 d = max(abs(position_world.xy - rect.xy) - rect.zw, vec2(0.));
+	return exp2(-length(d) / reach);
+}
+
+float contact_visibility(vec3 p, vec3 n) {
+	if (siding && n.z > 0.8) {
+		float sill = blocked(trim[0], position_world.y < trim[0].y ? 0.043 : 0.017);
+		float frame = max(blocked(trim[1], 0.018), max(blocked(trim[2], 0.018), blocked(trim[3], 0.018)));
+		float gap = max(0., (0.5 - abs(p.x)) * span.x);
+		float seam = 0.26 * exp2(-gap / 0.009);
+		return (1. - max(0.61 * sill, 0.44 * frame)) * (1. - seam);
+	}
+	if (post) {
+		float foot = max(0., (p.y + 0.5) * span.y);
+		return 1. - 0.52 * exp2(-foot / 0.085);
+	}
+	return 1.;
 }
 
 void fragment() {
@@ -51,6 +76,11 @@ void fragment() {
 	ALBEDO = base * (siding ? oxide : vec3(1.03, 1.06, 1.10));
 	ROUGHNESS = clamp(finish.g * 1.12 - 0.15 + worn * 0.06 + lod * 0.026, 0.38, 0.96);
 	SPECULAR = mix(0.44, 0.26, worn);
-	AO = finish.r;
-	AO_LIGHT_AFFECT = 0.20;
+	float visibility = contacts ? contact_visibility(p, n) : 1.0;
+	AO = finish.r * visibility;
+	// Preserve the scan's 20% direct-light influence. Attenuate the broad
+	// porch fills at contacts too, as Godot treats them as direct lights.
+	AO_LIGHT_AFFECT = visibility < 1.0
+			? (1. - mix(1., finish.r, 0.20) * visibility) / max(0.0001, 1. - AO)
+			: 0.20;
 }
