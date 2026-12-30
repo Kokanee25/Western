@@ -246,6 +246,25 @@ Run `python3 tools/occidental/lab.py play foothills`. From the crossing, face ea
 
 Run `python3 tools/occidental/lab.py ground foothills` for seven native 1920 × 1080 PNGs and an offline comparison. The viewer uses the checked-in `shopfront-*.png` images on the left, captured with the same cameras, fixed sun direction and wind time. Use `python3 tools/occidental/lab.py compare foothills` to run both looks in the valley lighting test.
 
+## Main Street and Backyard
+
+Run `python3 tools/occidental/lab.py ground foothills --main-street` for two native 1920 × 1080 PNGs. The first looks east along Main Street. The second looks across it at the New Occidental. The camera moves while the sun, buildings, horses and surface settings stay fixed. This uses the existing foothills lighting and the current canvas awnings in their undamaged state. It builds the saloon, hotel and jail in the street study and warms the reflection probes for 18 frames. It leaves out townspeople and uses fixed weather.
+
+| PNG | Camera XYZ in metres | Target XYZ | Vertical field of view |
+| --- | --- | --- | --- |
+| `main_trial.png` | 3.0, 1.85, −0.6 | 28, 3.45, −2.1 | 54° |
+| `across_trial.png` | 8.4, 1.78, 1.8 | 13.6, 2.16, −9.7 | 42° |
+
+Open [the review](../../docs/screenshots/occidental/street-review.html) from a checkout with internet access. The two Godot frames are local and the viewer reads [Greengage on Main Street](https://github.com/RezAIT00/backyard/blob/1a5aa202c760431a351d35557823845b57432f15/docs/pictures/store_front.jpg) from RezAIT00’s Backyard repository. Select **Storefront** for the closest angle. The other tabs show details from the originals. The scenes have different lighting, geometry and lenses.
+
+To rebuild the portable viewer and both labelled PNGs, download the original file from the Greengage link. With Node.js and `@napi-rs/canvas` 0.1.100 available, run the following command in the repository root.
+
+```sh
+node tools/occidental/street_review.cjs /path/to/store_front.jpg ../Main-Street-Review
+```
+
+The script checks the reference file and uses the archived Salt Creek frames by default. Append the new Godot output directory to use a fresh pair. The HTML embeds the original images for offline viewing. Each plate places the full frames beside each other with a label strip above them.
+
 ## Canvas fall test
 
 [See the 1080p saloon stills](../../docs/screenshots/occidental/README.md#saloon-awnings-at-1080p) · [Watch the balcony drop](../../docs/screenshots/occidental/README.md#canvas-fall-test)

@@ -268,6 +268,10 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 					# Only the new views. Keep the original viewport resolution.
 					views = _shopfront_views(views)
 				await _warm_porch(vp, cam, views[0] if shopfront else views[3], 18)
+		if foothills and "--main-street" in OS.get_cmdline_user_args():
+			# Keep the established street camera, then look across the road
+			# at the storefront from the same eye height as the entry study.
+			views = [views[5], ["across", Vector3(8.4, 1.78, 1.8), Vector3(13.6, 2.16, -9.7), 42.0]]
 		if not await _views(vp, cam, views, extension, out, trial, 1 if shopfront else 2, shopfront):
 			return 1
 		if threshold and not patina:

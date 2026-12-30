@@ -6,13 +6,15 @@
     "Salt-Creek-Corner.mp4": "../motion/corner.mp4",
     "Salt-Creek-Corner.webm": "../motion/corner.webm",
     "Salt-Creek-Daylight.patch": "Salt-Creek-Daylight.patch.gz",
+    "Salt-Creek-Main-Street-East.png": "../street-east.png",
     "Salt-Creek-Occidental-Lab.patch": "Salt-Creek-Occidental-Lab.patch.gz",
     "Salt-Creek-Original.png": "originals/boardwalk-verge-before.png",
     "Salt-Creek-Pine-Before.png": "originals/pine-steps-before.png",
     "Salt-Creek-Pine-Deck.png": "originals/pine-verge-after.png",
     "Salt-Creek-Pine-Steps.png": "originals/pine-steps-after.png",
     "Salt-Creek-Road-Edge.png": "originals/boardwalk-verge-after.png",
-    "Salt-Creek-Steps.png": "originals/boardwalk-steps-after.png"
+    "Salt-Creek-Steps.png": "originals/boardwalk-steps-after.png",
+    "Salt-Creek-Storefront.png": "../street-across.png"
   },
   "sha256": {
     "Salt-Creek-Awning.mp4": "0897812b37b250499f594b29277d8a3c7c89dd19595867cb30ed9b1337343f54",
@@ -36,6 +38,7 @@
     "Salt-Creek-Horizon.html": "ee99603705ec2943b477f100db651fe70cff8c5b453e47dcbf5aaaa6aeedbaaf",
     "Salt-Creek-Landscape.html": "bbb6d4920d62064f6a94f4e80ce43802de761e61b3da73c064fde01e968c7792",
     "Salt-Creek-Light.html": "5a7006ac513e3c471c6b3fb27751fb1b62085b5620a0824d6e909383a7a80738",
+    "Salt-Creek-Main-Street-East.png": "1fb6217e940f8384054ebc40ec9a2f7fa591faf81b352467338d19e194482a2c",
     "Salt-Creek-Main-Street.html": "c09b1c84d9504751c04e9d1a5f6fad666229eea407a368aa76ac79bef946821e",
     "Salt-Creek-Occidental-Lab.patch": "0585e7826843b1f013a9f72e93dcf142a5c04b098d32c0938642248dba165e9b",
     "Salt-Creek-Original.png": "4e53bef82f58ce961f92d9e4a988af0936e36273fdafbffe32d95cb4cda1c59b",
@@ -50,6 +53,7 @@
     "Salt-Creek-Shopfront-1080p.zip": "a9e99f00c06cd5d803b041ab10965bd808406f0547d99177687a28ca2628c13d",
     "Salt-Creek-Shopfront.html": "00bc006bc11a7882e1b44c1b50e36d4c77928410436e49b1139d9c61b6b72d59",
     "Salt-Creek-Steps.png": "2a33f0b249b60349df4193493e3adc488163d5df4f12fb155af6037b19351a39",
+    "Salt-Creek-Storefront.png": "3dbcb9d8c8d5283431bf9be5dcdc8518ef4a21851344411fd8cd582209aa8be9",
     "Salt-Creek-Surface.html": "e769ad74bc8e3cab50bb0470d9a0526e0bb6f4905f6ffd966a212bb7df989ff3",
     "Salt-Creek-Threshold.html": "f06ded65dd408f276f8a01a37377fc66d392ebaea050d35d22cc79cdaaedb2bc",
     "Salt-Creek-Videos.zip": "ca7998600e452d4c127535aa413a6a18824c168bd8ef5cf737225d83142d8f00"

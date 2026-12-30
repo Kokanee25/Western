@@ -220,10 +220,13 @@ def main():
     parser.add_argument("--godot", default="godot")
     parser.add_argument("--quick", action="store_true", help="Only the verge at noon, no timings")
     parser.add_argument("--motion", action="store_true", help="With ground grove or ground street, save a four-second PNG sequence at 10 fps")
+    parser.add_argument("--main-street", action="store_true", help="With ground foothills, capture only the street and the saloon from across the road at 1080p")
     parser.add_argument("--damage", action="store_true", help="With ground canvas, capture wrapping, bullet holes and fire")
     parser.add_argument("--corner", action="store_true", help="In the canvas studies, drop onto the right bracket")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
+    if args.main_street and (args.action != "ground" or args.mode != "foothills"):
+        parser.error("--main-street requires ground foothills")
     if args.corner and (args.mode != "canvas" or args.action not in ("stills", "ground")):
         parser.error("--corner requires stills canvas or ground canvas")
     aim = ["--corner"] if args.corner else []
@@ -272,12 +275,14 @@ def main():
         if args.mode not in STUDIES:
             parser.error("Choose verge, porch, light, grove, street, road, landscape, frontage, threshold, patina, block, canopy, surface, relief, horizon, detail, shopfront or foothills for a fixed-camera study")
         flags = STUDIES[args.mode].copy()
+        if args.main_street:
+            flags.extend(["--occidental-canvas", "--main-street"])
         if args.motion:
             flags.append("--wind-loop")
         run(base + ["--audio-driver", "Dummy", "--fixed-fps", "60", "-s",
                     "res://tools/occidental/ground_study.gd", "--", "--real", *flags,
                     f"--out={out.as_posix()}"])
-        if args.motion or args.mode == "shopfront":
+        if args.motion or args.mode == "shopfront" or args.main_street:
             print(out)
         elif not args.dry_run:
             ground_sheet(out, args.mode)

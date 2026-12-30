@@ -1,8 +1,24 @@
 # Salt Creek · The New Occidental
 
-[Canvas damage](#canvas-damage) · [Bracket failure](#bracket-failure) · [Play the clips](#play-the-clips) · [Saloon awnings at 1080p](#saloon-awnings-at-1080p) · [Canvas fall test](#canvas-fall-test) · [Foothills and afternoon shade](#foothills-and-afternoon-shade) · [Saloon windows and the boardwalk](#saloon-windows-and-the-boardwalk) · [Siding, leaves and daylight](#siding-leaves-and-daylight) · [Cottonwoods, distant ridges and shadows](#cottonwoods-distant-ridges-and-shadows) · [Board edges, ground displacement and vegetation](#board-edges-ground-displacement-and-vegetation) · [Ground, timber and indirect light](#ground-timber-and-indirect-light) · [Canopy](#canopy) · [East block](#east-block) · [Coat, timber and dirt](#coat-timber-and-dirt) · [The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
+[Main Street and Backyard](#main-street-and-backyard) · [Canvas damage](#canvas-damage) · [Bracket failure](#bracket-failure) · [Play the clips](#play-the-clips) · [Saloon awnings at 1080p](#saloon-awnings-at-1080p) · [Canvas fall test](#canvas-fall-test) · [Foothills and afternoon shade](#foothills-and-afternoon-shade) · [Saloon windows and the boardwalk](#saloon-windows-and-the-boardwalk) · [Siding, leaves and daylight](#siding-leaves-and-daylight) · [Cottonwoods, distant ridges and shadows](#cottonwoods-distant-ridges-and-shadows) · [Board edges, ground displacement and vegetation](#board-edges-ground-displacement-and-vegetation) · [Ground, timber and indirect light](#ground-timber-and-indirect-light) · [Canopy](#canopy) · [East block](#east-block) · [Coat, timber and dirt](#coat-timber-and-dirt) · [The saloon entrance](#the-saloon-entrance) · [Storefront study](#storefront-study) · [Open country](#round-7--open-country) · [Wagon tracks](#round-6--wagon-tracks) · [Main Street](#round-5--main-street) · [Cottonwoods and wind](#round-4--cottonwoods-and-wind) · [Saloon daylight](#round-3--saloon-daylight) · [Ground](#round-1--ground) · [Wood](#round-2--wood) · [Run the lab](../../../tools/occidental/README.md)
 
-Godot 4.7.2 captured these views under fixed sunlight with software Vulkan. Each pair uses the same camera. Select a picture to see it at full size. Rounds 5 through 7 include the saloon, hotel and jail. Earlier studies isolate the saloon or its boardwalk.
+Godot 4.7.2 captured the Salt Creek views under fixed sunlight with software Vulkan. The before and after studies use matched cameras. Select a picture to see it at full size. Rounds 5 through 7 include the saloon, hotel and jail. Earlier studies isolate the saloon or its boardwalk.
+
+## Main Street and Backyard
+
+[Main Street](street-east.png) · [Across the road](street-across.png) · [Backyard source](https://github.com/RezAIT00/backyard/blob/1a5aa202c760431a351d35557823845b57432f15/docs/pictures/store_front.jpg) · [Repeat the study](../../../tools/occidental/README.md#main-street-and-backyard)
+
+| Salt Creek · Godot 4.7.2 | Backyard · Unreal Engine 5.8 |
+| --- | --- |
+| ![Looking east past the New Occidental](street-east.png) | ![Greengage on Main Street by RezAIT00](https://raw.githubusercontent.com/RezAIT00/backyard/1a5aa202c760431a351d35557823845b57432f15/docs/pictures/store_front.jpg) |
+
+**Across the road**
+
+![The New Occidental from across the street](street-across.png)
+
+Both Salt Creek captures use the existing lighting and materials. For a closer comparison of windows, ground and trees, open [street-review.html](street-review.html) from your local checkout. It loads the 1920 × 1080 reference from RezAIT00’s repository. The cameras and sunlight differ between games.
+
+The worn boards and painted awning stand out against the porch shade. Behind the glass, the notices and bottles blend into the reflections. In Greengage, the signs, displays and shelves read as separate layers. Look at the upper right of the street view for angular leaves against the sky.
 
 ## Canvas damage
 

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Main Street · Salt Creek and Backyard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#151918;color:#f4f2e9;font:16px/1.52 system-ui,sans-serif}
+main{width:min(95%,2100px);margin:clamp(20px,4vh,58px) auto}
+header,nav,footer,figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-top:2px solid #be9460;padding-top:18px}
+h1{font:normal clamp(2rem,4vw,3.5rem)/1.1 Georgia,serif;margin:0}
+small,figcaption span{font-size:.76rem;letter-spacing:.12em;color:#bfc5bc;text-transform:uppercase}
+small{display:block;font-weight:650;color:#e9b77a;margin-bottom:4px}
+button,a{font:inherit;color:inherit}
+a{text-underline-offset:.22em}
+nav{gap:4px;justify-content:flex-start}
+button{cursor:pointer;border:1px solid transparent;border-radius:4px;background:#252c29;padding:9px 14px}
+button:hover{border-color:#d7b88e}
+button[aria-pressed=true]{background:#edc089;color:#191e1b}
+:focus-visible{outline:2px solid #ffc484;outline-offset:3px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.4vw,24px);margin:1.45rem 0}
+figure{margin:0;min-width:0}
+figcaption{padding-bottom:9px;line-height:1.2}
+figcaption b{font-weight:550;font-size:clamp(1rem,1.6vw,1.4rem)}
+.view{margin:0;padding:0;background:#080909;display:block;width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;cursor:zoom-in;border:0;border-radius:0}
+img{display:block;width:100%}
+.view img{position:absolute;inset:0;transform-origin:top left}
+[hidden]{display:none!important}
+article{display:grid;grid-template-columns:minmax(180px,0.62fr) 2fr;gap:1.5rem;border-top:1px solid #435047;padding:1.15rem 0}
+h2{margin:0;font:normal clamp(1.35rem,2vw,2rem)/1.22 Georgia,serif;color:#edc089}
+p{margin:0;max-width:82ch;color:#d6dbd4;font-size:clamp(1rem,1.1vw,1.15rem)}
+footer{border-top:1px solid #353c37;padding-top:14px;color:#aeb8af;font-size:.85rem}
+dialog{background:#0b0d0c;color:inherit;border:none;max-width:100vw;max-height:100dvh;width:100vw;height:100dvh;padding:0;margin:0}
+dialog::backdrop{background:#000}
+dialog img{width:auto;max-width:none;cursor:zoom-out}
+dialog button{position:fixed;right:18px;top:16px;z-index:1}
+@media(max-width:800px){section{grid-template-columns:1fr;margin:1rem 0;gap:16px}article{grid-template-columns:1fr;gap:6px}nav button{font-size:.86rem;padding:7px 9px}figcaption span{font-size:.69rem}figcaption{padding-bottom:6px}main{width:93%}}
+</style>
+<main>
+<header><div><small>Salt Creek &nbsp; / &nbsp; Visual study</small><h1>Main Street</h1></div>
+<nav aria-label="Compare views">
+<button aria-pressed="true">Street</button><button aria-pressed="false">Storefront</button><button aria-pressed="false">Windows</button><button aria-pressed="false">Ground</button><button aria-pressed="false">Trees</button>
+</nav></header>
+<section aria-label="Side by side">
+<figure><figcaption><b>Salt Creek</b><span>Godot 4.7.2</span></figcaption>
+<button class="view" aria-label="Inspect Salt Creek at full resolution">
+<img src="street-east.png" alt="Looking east along the dirt road past the New Occidental">
+<img hidden src="street-across.png" alt="The New Occidental from across Main Street"></button></figure>
+<figure><figcaption><b>Backyard</b><span>Unreal Engine 5.8</span></figcaption>
+<button class="view" aria-label="Inspect Backyard at full resolution">
+<img src="https://raw.githubusercontent.com/RezAIT00/backyard/1a5aa202c760431a351d35557823845b57432f15/docs/pictures/store_front.jpg" alt="Greengage grocery on Main Street in Backyard"></button></figure>
+</section>
+<article aria-live="polite"><h2></h2><p></p></article>
+<footer><span>1920 × 1080 originals · Select a frame for full size. Select it again to return.</span>
+<a href="https://github.com/RezAIT00/backyard/blob/1a5aa202c760431a351d35557823845b57432f15/docs/pictures/store_front.jpg" target="_blank" rel="noopener">Backyard image by RezAIT00</a></footer>
+</main>
+<dialog aria-label="Full size original"><button autofocus>Close ×</button><img alt=""></dialog>
+<script>
+const frames=[...document.querySelectorAll('figure img')];
+const buttons=[...document.querySelectorAll('nav button')];
+const views=[
+  [0,1,[.5,.5],[.5,.5],"Street depth","Salt Creek’s hitching rail, wagons and distant ridge give the street depth. Backyard looks across the road. Choose Storefront to compare the two façades at a similar angle."],
+  [1,1,[.5,.5],[.5,.5],"Sun and shade","The balcony rail and worn steps catch the light well. Under the balcony, the doorway and red siding blend into one dark band. Try a little more light bouncing up from the boards while keeping the doorway dark."],
+  [1,2.8,[.56,.46],[.41,.35],"Depth behind glass","At Greengage, the paper signs sit in front of boxes and deeper shelves. The saloon’s reflected light softens the notices and bottles together. Test clearer lower panes and a sliver of light on the bottles behind them."],
+  [0,2.3,[.44,.78],[.48,.78],"Wear at different scales","Backyard’s road repairs and fine cracks show two scales of wear. Salt Creek has fine gravel, but the shaded road is smoother. A few broken wheel ruts and hoof scuffs near the rail could carry the detail into the shade."],
+  [0,2.75,[.85,.15],[.8,.2],"Light through leaves","The upper-right leaves in Salt Creek form dark diamonds against the sky. Backyard’s canopy breaks up into small, light-catching clusters. Start with leaf silhouettes and transmitted sunlight on the nearest branches."]
+];
+function focusImage(img,zoom,point){
+  const offset=x=>Math.max(1-zoom,Math.min(0,.5-zoom*x))*100;
+  img.style.transform='translate('+offset(point[0])+'%,'+offset(point[1])+'%) scale('+zoom+')';
+}
+function show(i){
+  const [source,zoom,left,right,title,detail]=views[i];
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+  frames[0].hidden=source!==0;
+  frames[1].hidden=source!==1;
+  focusImage(frames[source],zoom,left);
+  focusImage(frames[2],zoom,right);
+  document.querySelector('h2').textContent=title;
+  document.querySelector('article p').textContent=detail;
+}
+buttons.forEach((b,i)=>b.onclick=()=>show(i));
+const dialog=document.querySelector('dialog');
+const original=dialog.querySelector('img');
+for(const frame of document.querySelectorAll('.view')){
+  frame.onclick=()=>{
+    const img=frame.querySelector('img:not([hidden])');
+    original.src=img.src;
+    original.alt=img.alt;
+    dialog.showModal();
+    dialog.scrollTo(0,0);
+  };
+}
+dialog.onclick=()=>dialog.close();
+show(0);
+</script>
+</html>
