@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://src/main/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://src/ui/touch_controls.gd" id="3_touch"]
 [ext_resource type="Script" path="res://src/debug/debug_overlay.gd" id="4_debug"]
+[ext_resource type="Script" path="res://lighting-1/lighting.gd" id="5_lighting"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
@@ -38,3 +39,6 @@ script = ExtResource("3_touch")
 [node name="DebugOverlay" type="CanvasLayer" parent="."]
 layer = 10
 script = ExtResource("4_debug")
+
+[node name="RuntimeLighting" type="Node" parent="."]
+script = ExtResource("5_lighting")
