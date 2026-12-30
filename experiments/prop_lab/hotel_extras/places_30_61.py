@@ -133,6 +133,7 @@ PLACES = [
     ("room_10", "damaged_fastener", (6.4, UP + 1.6, 15.3), 0, "on the held woman's window: which room is hers is Sean's to say", "her room"),
     ("room_10", "unfinished_letter", (5.0, UP + 0.46, 16.8), 0, "in her room", "her room"),
     ("room_10", "prayer_book_map", (5.3, UP + 0.46, 16.9), 0, "in her room", "her room"),
+    ("room_10", "room_slate", (5.6, UP + 0.46, 17.0), 0, "in her room", "her room"),
     # the cellar
     ("wine_room", "cellar_rack", (15.0, CELLAR, 14.45), 180, "against the back wall", B),
 ]

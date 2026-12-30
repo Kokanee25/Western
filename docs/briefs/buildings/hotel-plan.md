@@ -129,6 +129,7 @@ the walnut desk facing the main doors, the register, the key board behind it in 
 | telegrams | Two wires from Denver | 27 x 25 x 1 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (15.05, 3.4), facing 90: on the desk | in the kit (`telegrams`, in_game; placed nowhere yet) | 1 members, paper (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [gpt_telegrams] |
 | rail_timetable | A folded timetable of connections | 10 x 19 x 1 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (15.05, 3.7), facing 90: on the desk, once it names stage lines: no railway reaches the town yet | in the kit (`rail_timetable`, in_game; placed nowhere yet) | 1 members, paper (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [gpt_rail_timetable] |
 | calling_case | A pearl shell card case, a visitor's card out of it | the kit's | the kit's | the kit's (the building's wear layers age it) | 1 | (14.9, 4.9), facing 70: on the desk | in the kit (`calling_case`, in_game; placed nowhere yet) | a loose rigid prop (LooseProp): knocked about, dented, not broken | [gpt_calling_case] |
+| baron_portrait | the Baron himself over the desk (H6), in place of the kit's painting | 124 x 10 x 149 | oil on canvas, a gilt frame; varnished oil, water gilding | varnish a little yellowed, the gilt rubbed at the corners | 1 | over the key board, when it's remade | **new** (`baron_portrait`) | solid (one rigid piece) | [met_portrait] |
 | room_keys | the rooms' keys on their hooks | 5 x 1 x 18 | iron key, brass tag; stamped number | bright where thumbs rub | 10 | on the key board behind the desk | **new** (`room_key`) | solid (one rigid piece) | [hotelkey] |
 
 - *desk:* No hotel counter's size was found in a catalogue: 8 ft (amdesk1883's longest flat office table) long, the counter's 42 in height inferred from a man standing to write; the counter desk on it is amdesk1883's (hotel_register).
@@ -138,6 +139,8 @@ the walnut desk facing the main doors, the register, the key board behind it in 
 - *keys:* Its size isn't in any catalogue read (inferred: fifteen 8 in pigeonholes); the plated hotel numbers are Vajen & New's.
 
 - *chandelier:* No kerosene chandelier with sizes was found: Cornelius 1876's gas four-light (57 in long, 34 in spread) gives the proportions; the founts and chimneys are American Belgian Lamp 1890's (9-10 in). Becomes a lamps.kit entry (hang) once in the kit.
+
+- *baron_portrait:* Sean, 2026-12-30 (#2191): remake it to match his face on the casting sheet (docs/casting/sheet.md). The sheet's face is still a suggestion: his own isn't picked yet.
 
 - *room_keys:* Reviewed 2026-12-22: made as 7; the hotel has rooms 1-6 and 9-12, no 7 or 8.
 
@@ -759,6 +762,7 @@ room 10, a cheap room
 | damaged_fastener | A sash catch prised off its screws, one hole empty | 7 x 2 x 5 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (6.4, 15.3), facing 0: on the held woman's window: which room is hers is Sean's to say | in the kit (`damaged_fastener`, in_game; placed nowhere yet) | 1 members, iron (KitProp: knocked, tipped and thrown; metal doesn't crack) | [gpt_damaged_fastener] |
 | unfinished_letter | A letter home, not finished, a pencil on it | 15 x 16 x 1 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (5, 16.8), facing 0: in her room | in the kit (`unfinished_letter`, in_game; placed nowhere yet) | 1 members, paper (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [gpt_unfinished_letter] |
 | prayer_book_map | A prayer book, the route she drew folded in it | 18 x 17 x 2 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (5.3, 16.9), facing 0: in her room | in the kit (`prayer_book_map`, in_game; placed nowhere yet) | 1 members, paper (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [gpt_prayer_book_map] |
+| room_slate | Her folding slate | 33 x 9 x 23 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | (5.6, 17), facing 0: in her room | in the kit (`room_slate`, in_game; placed nowhere yet) | 1 members, framing (KitProp: kicks, shots, falls; WoodFracture along each member's grain) | [gpt_room_slate] |
 
 ### room_11
 
@@ -788,7 +792,7 @@ room 12, over the range: warm and cheap
 | chair | a chair | 44 x 44 x 92 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | by the bed | in the kit (`chair`, in_game; barber, farmhouse, harlan_cabin, hotel, saloon, saloon_b, store, undertaker) | 9 members, oak (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
 | pegs | pegs | 98 x 20 x 115 (kit) | the kit's | the kit's (the building's wear layers age it) | 1 | behind the door | in the kit (`coat_pegs`, kit only; barber, hotel, line_shack, saloon_b, undertaker) | 8 members, weathered_pine (KitProp: kicks, shots, falls; WoodFracture along each member's grain) |  |
 
-**In all:** 609 things from the kit, 101 new (25 new kit files: `call_bell`, `candelabrum`, `carved_bedstead`, `centre_table_marble`, `chandelier_4`, `cottage_bedstead`, `dining_table_6`, `door_number`, `floral_centrepiece`, `hall_stand`, `hotel_desk`, `hotel_range`, `hotel_register`, `key_board`, `marble_dresser`, `marble_washstand`, `newel_lamp`, `parlour_armchair`, `parlour_sofa`, `pier_mirror`, `place_setting`, `room_key`, `sideboard`, `wardrobe`, `writing_table`).
+**In all:** 610 things from the kit, 102 new (26 new kit files: `baron_portrait`, `call_bell`, `candelabrum`, `carved_bedstead`, `centre_table_marble`, `chandelier_4`, `cottage_bedstead`, `dining_table_6`, `door_number`, `floral_centrepiece`, `hall_stand`, `hotel_desk`, `hotel_range`, `hotel_register`, `key_board`, `marble_dresser`, `marble_washstand`, `newel_lamp`, `parlour_armchair`, `parlour_sofa`, `pier_mirror`, `place_setting`, `room_key`, `sideboard`, `wardrobe`, `writing_table`).
 
 ## The light, room by room (what the plan gives the shared rig)
 
@@ -1361,3 +1365,5 @@ Each is systemic (a thing in the world with a rule, never a one-off script), pro
 - **[gpt_plain_wrap_receipt]** Receipt examples, Kaplan Collection (no date given). supply an earlier US 3 × 8 inch format. [Trade billhead ... <https://www.kaplancollection.org/subject/receipts/>
 - **[gpt_private_catalogue]** Chicago trade catalogue, 1879 (1879). provides the 11 × 17 cm format only. The business, cover, illustrations, ordering terms, dates and prices are invented. The ... <https://www.loc.gov/item/unk82082031/>
 - **[gpt_scarlet_case]** Lined case, circa 1860 (circa 1860). gives 255 × 215 × 80 mm closed with a narrow rear bay. [Victorian fitted case ... <https://www.sellingantiques.co.uk/1043332/small-antique-lined-jewellery-box-english-keepsake-case-victorian-circa-1860/>
+- **[gpt_room_slate]** Two writing slate tablets used in Dayton, Nevada (auction lot 4451) (no date given). gives 7 x 9 inches a leaf <https://holabirdamericana.liveauctiongroup.com/Two-Writing-Slate-Tablets-used-in-Dayton-Nevada_i26108448>
+- **[met_portrait]** Metropolitan Museum, Faces of a New Nation (Bulletin, summer 2003), plate 15 (18th to early 19th c.). a 1251 x 1003 mm canvas <https://resources.metmuseum.org/resources/metpublications/pdf/Faces_of_a_New_Nation_American_Portraits_of_the_18th_and_Early_19th_Centuries_The_Metropolitan_Museum_of_Art_Bulletin_v_61_no1_Summer_2003.pdf#page=26>

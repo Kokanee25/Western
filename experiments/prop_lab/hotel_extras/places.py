@@ -71,6 +71,7 @@ SOURCES = {
 }
 
 SOURCES.update({
+    "met_portrait": ("Metropolitan Museum, Faces of a New Nation (Bulletin, summer 2003), plate 15", "18th to early 19th c.", "https://resources.metmuseum.org/resources/metpublications/pdf/Faces_of_a_New_Nation_American_Portraits_of_the_18th_and_Early_19th_Centuries_The_Metropolitan_Museum_of_Art_Bulletin_v_61_no1_Summer_2003.pdf#page=26", "a 1251 x 1003 mm canvas"),
     "met_candelabrum": ("Metropolitan Museum, French candelabrum 238631", "19th c.", "https://www.metmuseum.org/art/collection/search/238631", "559 mm high"),
     "doornumber": ("Porcelain door number (dealer)", "date uncertain", "https://www.ebay.com/itm/226077331087", "3 x 2 1/4 in"),
     "hotelkey": ("Victorian hotel key and tag (dealer)", "1800s", "https://www.etsy.com/listing/4465000920/rare-vintage-1800s-victorian-era-hotel", "a 3 1/4 x 2 in tag, a 3 1/2 in key"),
@@ -79,6 +80,11 @@ SOURCES.update({
 SOURCES.update({f"gpt_{k}": tuple(v) for k, v in json.loads((HERE / "sources_30_61.json").read_text()).items()})
 # Reviewed and sent back (README.md "The verdicts"): on the plan as jobs still to make, each with what its fix asks.
 FIXES = [
+    ("lobby", {"id": "baron_portrait", "kit": "baron_portrait", "job": "the Baron himself over the desk (H6), in place of the kit's painting", "size_cm": [124, 10, 149], "material": "oil on canvas, a gilt frame", "finish": "varnished oil, water gilding",
+               "wear": "varnish a little yellowed, the gilt rubbed at the corners", "qty": 1, "place": "over the key board, when it's remade", "facing": 0, "source": ["met_portrait"], "seen_from": "1.5 to 8 m", "class": "wall-hung",
+               "members": [{"id": "frame", "grain": "none", "material": "gilt wood"}, {"id": "canvas", "grain": "none", "material": "canvas"}],
+               "note": "Sean, 2026-12-30 (#2191): remake it to match his face on the casting sheet (docs/casting/sheet.md). The sheet's face is still a suggestion: his own isn't picked yet.",
+               "chatgpt": "Your day 21 portrait's frame and size are right: keep them. Repaint the man to the casting sheet's Baron: about sixty, a white man weathered at the cheeks and soft at the hands, a long composed face, a high forehead, heavy-lidded grey or pale eyes that watch you, short grey-white combed hair, a neat short grey beard; upright, well fed, not fat. Painted as a good provincial portrait of about 1880 in oils, not a photograph."}),
     ("parlour", {"id": "flowers", "kit": "floral_centrepiece", "job": "the house's one vase of flowers", "size_cm": [25, 25, 49], "material": "a silver-plated vase, late-June garden flowers",
                  "finish": "chased plate; petals and leaves matt, thin", "wear": "plate rubbed at the foot; a petal or two dropped", "qty": 1, "place": "on the piano", "facing": 180,
                  "source": ["mappin1881"], "seen_from": "0.5 to 6 m", "class": "counter-top", "members": [{"id": "vase", "grain": "none", "material": "plated metal"}, {"id": "sprigs", "grain": "none", "material": "stems, leaves, petals"}],
@@ -205,7 +211,7 @@ for (room, at, where, now), kits in PILES.items():
         y += json.loads((GAME / f"assets/props/kit/{kit}.json").read_text())["members"][0]["size"][1]
 for room, kit, (_, at, facing), where, now in LATER:
     ROOMS.setdefault(room, []).append((kit, kit, PROPS[kit]["doc"].split(": ")[0].rstrip("."), [f"gpt_{kit}"], where, [(kit, kit, at, facing)]))
-assert len({k[1] for k in LATER}) == len(LATER) and {k[1] for k in LATER} | {"ivory_companion"} >= {k for k, v in PROPS.items() if int(str(v["day"])[:2]) >= 30}
+assert len({k[1] for k in LATER}) == len(LATER) and {k[1] for k in LATER} | {"ivory_companion"} >= {k for k, v in PROPS.items() if int(str(v["day"])[:2]) >= 30}  # (and day 20's slate)
 # What's built now (the rest wait for the valley's memory: README.md "The cost").
 LIVE = set(json.loads((pathlib.Path(__file__).parent / "live.json").read_text())) | {k[1] for k in LATER if k[4] == B}
 

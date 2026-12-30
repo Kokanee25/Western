@@ -504,6 +504,7 @@ One session a day's delivery, props lane, branch `claude/props-hotel-import-<day
 | `key_board` | lobby | 1 | on the office's partition behind the desk | 122 x 13 x 91 | furniture |
 | `chandelier_4` | lobby | 1 | (13.41, 4.32): hung from the plaster rose in the lobby's middle | 86 x 86 x 145 | furniture |
 | `hall_stand` | lobby | 1 | (9.6, 0.6) | 107 x 46 x 213 | large |
+| `baron_portrait` | lobby | 1 | over the key board, when it's remade | 124 x 10 x 149 | furniture |
 | `room_key` | lobby | 10 | on the key board behind the desk | 5 x 1 x 18 | hand-held |
 | `parlour_sofa` | parlour | 1 | against the back wall, facing the windows | 178 x 70 x 100 | furniture |
 | `parlour_armchair` | parlour | 2 | either side of the centre table | 70 x 70 x 105 | furniture |

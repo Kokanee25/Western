@@ -234,6 +234,7 @@ paper("hidden_letters", 50, "Letters tied up together: a warning from the mine o
 paper("private_accounts", 50, "The second wage book, the one that isn't shown.")
 
 # --- group b: the woman who is held -----------------------------------------------------------------------------
+whole("room_slate", 20, "Her folding slate: a house by a river, and the note that asks for Nell from the laundry (Sean's yes, #2191).", "framing", "panel", solid=0.2)
 paper("double_charge", 37, "A fare charged twice: the paid receipt on the bill for it.")
 paper("unfinished_letter", 37, "A letter home, not finished, a pencil on it.")
 paper("debt_ledger", 57, "The charges set against her wages.")

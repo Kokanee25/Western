@@ -21,7 +21,7 @@ const LATER_FLOOR := [
 	&"snow_shovel", &"linen_trolley", &"cellar_rack", &"marked_deck", &"card_shim", &"dinner_wagon", &"breakfast_tray", &"mail_pigeonholes",
 	&"found_drawer", &"boot_scraper", &"west_scraper", &"closed_umbrella", &"entrance_mat", &"backgammon", &"chess_endgame", &"folding_fan",
 	&"silk_parasol", &"field_camera", &"plate_case", &"staff_chest", &"sample_case", &"flask_book", &"private_memo", &"share_certificate",
-	&"silver_sample", &"salt_creek_gazette", &"bribery_envelope", &"hidden_letters", &"private_accounts", &"double_charge", &"unfinished_letter",
+	&"silver_sample", &"salt_creek_gazette", &"bribery_envelope", &"hidden_letters", &"private_accounts", &"double_charge", &"unfinished_letter", &"room_slate",
 	&"debt_ledger", &"intercepted_mail", &"laundry_contract", &"prayer_book_map", &"mayors_linen", &"mayors_portrait", &"sheriffs_iou",
 	&"balcony_prints", &"cipher_register", &"ransom_demand", &"sealed_packets", &"true_register", &"saloon_tab", &"telegram_rack", &"tuttle_case",
 	&"correspondence", &"secret_writing_box", &"rail_timetable", &"telegrams", &"book_safe", &"fiddler_drawer", &"newspaper_stand",

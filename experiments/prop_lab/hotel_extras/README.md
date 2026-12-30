@@ -1,9 +1,10 @@
-# ChatGPT's hotel extras, days 11 to 29, reviewed and brought in (#2178, part B)
+# ChatGPT's hotel extras, reviewed and brought in (#2178, part B)
+
+This page is days 11 to 29. Days 30 to 61 (134 more in): `days_30_61.md`.
 
 Sean's extras for the hotel (master chat, 2026-12-22), made by ChatGPT and handed over on `chatgpt/hotel-day11` to
 `chatgpt/hotel-day29` (the commits reviewed: `refs.json`): 59 props. Reviewed by the standing rule (#2030;
 `docs/briefs/chatgpt-assets.md`; the import checklist at the end of `docs/briefs/buildings/hotel-chatgpt.md`).
-Days 30 on were pushed after the import had begun (2026-12-22, 15:24 UTC): they wait for a follow-up.
 
 Nothing on those branches is merged: they hold the .blend files, LOD1s, normal maps and previews, so keep them. This brings in
 what passed: each model's shapes, its two maps at the size the game draws, and a kit file written from its named pieces.
@@ -16,7 +17,7 @@ what passed: each model's shapes, its two maps at the size the game draws, and a
     godot --headless --fixed-fps 60 -s res://experiments/prop_lab/hotel_extras/memory.gd
     xvfb-run -a godot --path . --rendering-driver vulkan -s res://experiments/prop_lab/hotel_extras/render.gd -- --out=DIR [--extra=DIR]
 
-## The verdicts: 51 in, 4 to fix, 4 held for Sean, none dropped
+## The verdicts: 52 in, 5 to fix, 2 held, none dropped (Sean, #2191: keep all 51, and the slate)
 
 Every one is within 5 mm of its README's size, stands on its origin, has its named pieces and Grain_ empties, and touches only
 its own folder; no README cites a paid or licensed file. Sizes are width x depth x height in cm; triangles are LOD0's.
@@ -81,10 +82,10 @@ its own folder; no README cites a paid or licensed file. Sizes are width x depth
 | 26 | candelabrum | **fix** | Three empty sockets: it needs its tapers. |
 | 28 | door_number | **fix** | Made as 7; the hotel's rooms are 1-6 and 9-12. |
 | 28 | room_key | **fix** | The same 7. |
-| 21 | baron_portrait | **held** | A story character's face (#2130): Sean's call, against the casting sheet. |
-| 20 | keepsake_case | **held** | Silhouettes of two people nobody has named: whose is it? |
-| 20 | room_slate | **held** | Its writing makes up a name ("Nell"). |
-| 20 | wage_book | **held** | Its writing makes up the held woman's debt ($6 a week, $18 to $19). |
+| 21 | baron_portrait | **fix** (Sean, #2191) | Remake it to match his face on the casting sheet (#2130) before it goes in. |
+| 20 | keepsake_case | **held** | Silhouettes of two people nobody has named. Held till the story has a reason for it (Sean, #2191). |
+| 20 | room_slate | **in** (Sean, #2191) | Kit `room_slate`; it waits for the held woman's room. |
+| 20 | wage_book | **held** | Its writing makes up the held woman's debt ($6 a week, $18 to $19). Held the same way. |
 
 The four fixes are on the plan with their notes (`fix`: listed, but in no day of ChatGPT's list).
 
@@ -106,31 +107,23 @@ with its iron plates.
 
 ## The cost
 
-**38 entries are built in the game now** (49 pieces with the runner's twelve steps, beside the nine wall lamps); **119 wait** for the tables, beds,
-sideboards and washstand they stand on or round (part A's). `live.json` names what's built: add an id, run `places.py` and `make_spec.py`.
+**108 entries are built in the game now** (120 pieces with the runner's twelve steps, beside the nine wall lamps): 38 of days 11 to 29, 70 of days 30 to 61. **184 wait**, nearly all
+for the tables, beds, desks and range they stand on or round (part A's). `live.json` and `places_30_61.py` name what's built; then run `places.py`, `building_plan.py hotel` and `make_spec.py`.
 
-The valley's peak, by `tools/valley_memory.gd -- --world=valley` (PR #2208's tool; headless, this container, 2026-12-23; the limit is 4,096 MB):
+Measured headless, this container, 2026-12-30, after merging main (its own mesh sharing, `Structure.shared_mesh`, and far buildings at rest, #2209, in place of ours):
 
-| What's built | Structures | Static, warmed | Peak |
-| --- | --- | --- | --- |
-| main's hotel (99f8f565) | 1,280 MB | 3,560 MB | 4,149 MB |
-| the nine lamps, copies sharing their meshes | 1,163 MB | 3,462 MB | 4,030 MB |
-| and these 38 | not split out | 3,485 MB | 4,037 MB |
-
-**The room came from sharing.** Every copy of a prop drawn from a model kept its own merged mesh, batch and shadow, and another copy in its
-neighbourhood's PropBatch. Now they're one set for all copies (`PropKit.draw_mesh`, `KitProp._share_as_made`; such props stay out of PropBatch, the renderer
-instances them), so every modelled prop in town is lighter. A copy that's hit, burnt or broken gets meshes of its own. Per copy, by `memory.gd`:
-
-| Prop | Before | Now |
+| What's built | The planned town's peak (`town_memory_run.gd --stand-ins --guard`, limit 4,100 MB) | Today's valley's (`valley_memory.gd`, limit 4,096 MB) |
 | --- | --- | --- |
-| dining chair | 763 KB | 156 KB |
-| square piano | 1,392 KB | 144 KB |
-| ore case | 1,481 KB | 235 KB |
-| china cabinet | 1,202 KB | 178 KB |
-| bedside cabinet | 913 KB | 35 KB |
-| parlour palm | 1,124 KB | 35 KB |
+| main | 4,096 MB | not measured here |
+| and the 38 | 4,155 MB, **over** | 3,806 MB |
+| and the prop lab's raw maps compressed | 4,039 MB | not measured |
+| and 70 more | 4,094 MB | not measured |
+| and the kit's parts kept packed, plain long props' maps at 512 | **4,069 MB** | **3,698 MB** |
 
-Its milliseconds with the 38 up (`perf_bench --world=valley --scene=calm`, each alone, 2026-12-23): 4.47 ms a frame of 14.0, as main without them (4.47, 4.48). "Everything else" swings round its 1.0 on both (0.96 to 1.43 here, 1.16 to 1.71 on main): not the props'.
+**Where the room came from.** 55 maps of the lab's other props were imported uncompressed (`compress/mode=2` now; the ones with fine paint or lettering in BC7); a hotel prop's
+shine map is half its paint's width; `PropKit.model_part` keeps its copies packed (28 MB for the whole kit, now 18).
+
+A 512 px prop is about 0.2 MB of maps and its meshes; copies share both.
 
 Metal in the maps is capped at 0.62 (silver 0.75, its paint taken down by a fifth): the whole house shares one reflection probe, at
 0.4 strength and taken from its middle, so a purer metal mirrors a dim blur and reads near black indoors (the probe is art's).
