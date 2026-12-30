@@ -1,13 +1,13 @@
 extends SceneTree
 ## Measuring only (#2305; removed before the PR merges): puts main's own copy ("before") or this branch's
 ## ("mine") of every file the front's work changed over the tree, so one pod can measure the two turn about.
-##   godot --headless -s res://requests/render/before_2305/swap.gd -- before|mine
+##   godot --headless -s res://tools/before_2305/swap.gd -- before|mine
 func _initialize() -> void:
 	var which := "mine"
 	for a in OS.get_cmdline_user_args():
 		if a == "before" or a == "mine":
 			which = a
-	var root := "res://requests/render/before_2305/%s" % which
+	var root := "res://tools/before_2305/%s" % which
 	var n := _copy(root, root)
 	print("RESULT swap %s: %d files" % [which, n])
 	quit(0 if n > 0 else 1)
