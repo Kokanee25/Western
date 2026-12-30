@@ -1,22 +1,13 @@
 {
  "ok": false,
- "started": "2026-12-30T11:50:45+00:00",
- "gpu": "NVIDIA RTX 4000 Ada Generation",
- "cloud": "COMMUNITY",
- "rate_per_hour": 0.2,
- "data_center": null,
- "pod_minutes": 15.08,
- "terminated": true,
- "cost_estimate": 0.0503,
+ "started": "2026-12-30T12:29:23+00:00",
  "month_spend_before": 33.878066130336265,
- "month_spend_after": 33.878066130336265,
  "month_cap": 44.0,
- "wall_s": 909,
- "error": "the pod never offered SSH",
- "run": "639",
- "run_url": "https://github.com/Kokanee25/Western/actions/runs/52740633079",
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "640",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/52746647861",
  "branch": "claude/wizardly-bohr-g5r61v",
  "request": "requests/render/crowd-thread-1783b.txt",
- "sha": "c6a58d422184fcb409ba1ea764e959d8fef97d70",
- "published": "2026-12-30T12:05:56+00:00"
+ "sha": "a0b91accaf1c80ca6a86249924524028a8e2257e",
+ "published": "2026-12-30T12:29:29+00:00"
 }
