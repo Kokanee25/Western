@@ -1,0 +1,151 @@
+pod: 0s packages
+pod: 11s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA GeForce RTX 3090, 580.126.09, 24576 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so
+libnvidia-allocator.so.1
+libnvidia-cfg.so
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-eglcore.so.580.126.09
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-fbc.so
+libnvidia-fbc.so.1
+libnvidia-glcore.so.580.126.09
+libnvidia-glsi.so.580.126.09
+libnvidia-glvkspirv.so.580.126.09
+libnvidia-gpucomp.so.580.126.09
+libnvidia-ml.so
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.580.126.09
+libnvidia-pkcs11.so.580.126.09
+libnvidia-present.so.580.126.09
+libnvidia-ptxjitcompiler.so
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.580.126.09
+libnvidia-tls.so.580.126.09
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 580.126.09
+	apiVersion         = 4211000 (1.4.312)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 580.126.09
+## cpu
+20
+model name	: 12th Gen Intel(R) Core(TM) i7-12700K
+pod: 11s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 13s screen :42 up
+pod: 13s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 16s the request
+> @godot --headless -s res://tools/before_2305/swap.gd -- before  (4.4 s)
+RESULT swap before: 12 files
+> @godot --headless --import  (7.6 s)
+[  80% ] [90m[1mreimport[22m | close_man_golden.png[39m[0m
+[  85% ] [90m[1mreimport[22m | church_nave.png[39m[0m
+[  90% ] [90m[1mreimport[22m | church_front.png[39m[0m
+[  95% ] [90m[1mreimport[22m | Finalizing Asset Import...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (19 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing post-reimport operations...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] 
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --places=steps,crossroads,night --place=bay:12:14.2,1.7,-6.2:15.6,2.4,-10.05 --place=across:14:13.5,1.7,3.0:13.5,3.2,-10.05 --place=far:14:-15,1.7,6:13,3,-9 --tag=before  (179.2 s)
+RESULT before loaded in 106.3 s on NVIDIA GeForce RTX 3090
+RESULT before steps frame 29.88 p99 43.08 cpu 4.36 gpu 16.36 draws 6047 prims_k 41636 video_mb 3036 static_mb 1806 peak_mb 5756
+RESULT before crossroads frame 21.27 p99 25.27 cpu 3.59 gpu 8.78 draws 4136 prims_k 15056 video_mb 3031 static_mb 1806 peak_mb 5756
+RESULT before night frame 26.67 p99 34.04 cpu 5.31 gpu 10.43 draws 5083 prims_k 22700 video_mb 3172 static_mb 1812 peak_mb 5857
+RESULT before bay frame 33.08 p99 40.64 cpu 5.14 gpu 19.06 draws 6717 prims_k 50925 video_mb 2915 static_mb 1793 peak_mb 5857
+RESULT before across frame 
+> @godot --headless -s res://tools/before_2305/swap.gd -- mine  (4.4 s)
+RESULT swap mine: 12 files
+> @godot --headless --import  (6.4 s)
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  11% ] [90m[1mupdate_scripts_classes[22m | MaterialLibrary[39m[0m
+[  22% ] [90m[1mupdate_scripts_classes[22m | Profiles[39m[0m
+[  33% ] [90m[1mupdate_scripts_classes[22m | Layers[39m[0m
+[  44% ] [90m[1mupdate_scripts_classes[22m | PropKit[39m[0m
+[  55% ] [90m[1mupdate_scripts_classes[22m | RealLook[39m[0m
+[  66% ] [90m[1mupdate_scripts_classes[22m | Fittings[39m[0m
+[  77% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1mloading_ed
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --places=steps,crossroads,night --place=bay:12:14.2,1.7,-6.2:15.6,2.4,-10.05 --place=across:14:13.5,1.7,3.0:13.5,3.2,-10.05 --place=far:14:-15,1.7,6:13,3,-9 --tag=mine  (126.8 s)
+RESULT mine loaded in 59.1 s on NVIDIA GeForce RTX 3090
+RESULT mine steps frame 30.39 p99 54.51 cpu 4.48 gpu 16.63 draws 6498 prims_k 42530 video_mb 3309 static_mb 1842 peak_mb 5859
+RESULT mine crossroads frame 21.10 p99 25.15 cpu 3.70 gpu 8.74 draws 4204 prims_k 15138 video_mb 3301 static_mb 1840 peak_mb 5859
+RESULT mine night frame 26.74 p99 33.60 cpu 5.41 gpu 10.39 draws 5180 prims_k 22671 video_mb 3372 static_mb 1844 peak_mb 5870
+RESULT mine bay frame 33.54 p99 41.37 cpu 5.21 gpu 19.32 draws 6876 prims_k 50854 video_mb 3122 static_mb 1825 peak_mb 5871
+RESULT mine across frame 16.63 p99 24.
+> @godot --headless -s res://tools/before_2305/swap.gd -- before  (4.4 s)
+RESULT swap before: 12 files
+> @godot --headless --import  (6.4 s)
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  11% ] [90m[1mupdate_scripts_classes[22m | MaterialLibrary[39m[0m
+[  22% ] [90m[1mupdate_scripts_classes[22m | Profiles[39m[0m
+[  33% ] [90m[1mupdate_scripts_classes[22m | Layers[39m[0m
+[  44% ] [90m[1mupdate_scripts_classes[22m | PropKit[39m[0m
+[  55% ] [90m[1mupdate_scripts_classes[22m | RealLook[39m[0m
+[  66% ] [90m[1mupdate_scripts_classes[22m | Fittings[39m[0m
+[  77% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1mloading_ed
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --places=steps,crossroads,night --place=bay:12:14.2,1.7,-6.2:15.6,2.4,-10.05 --place=across:14:13.5,1.7,3.0:13.5,3.2,-10.05 --place=far:14:-15,1.7,6:13,3,-9 --tag=before2  (120.4 s)
+RESULT before2 loaded in 53.5 s on NVIDIA GeForce RTX 3090
+RESULT before2 steps frame 29.91 p99 43.67 cpu 4.38 gpu 16.36 draws 6048 prims_k 41636 video_mb 3036 static_mb 1783 peak_mb 4943
+RESULT before2 crossroads frame 21.22 p99 24.74 cpu 3.66 gpu 8.70 draws 4134 prims_k 15056 video_mb 3032 static_mb 1781 peak_mb 4946
+RESULT before2 night frame 26.46 p99 32.80 cpu 5.30 gpu 10.34 draws 5084 prims_k 22700 video_mb 3175 static_mb 1787 peak_mb 5016
+RESULT before2 bay frame 34.53 p99 44.39 cpu 5.40 gpu 19.21 draws 6717 prims_k 50924 video_mb 3004 static_mb 1770 peak_mb 5017
+RESULT before2 across f
+> @godot --headless -s res://tools/before_2305/swap.gd -- mine  (4.4 s)
+RESULT swap mine: 12 files
+> @godot --headless --import  (6.5 s)
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  11% ] [90m[1mupdate_scripts_classes[22m | MaterialLibrary[39m[0m
+[  22% ] [90m[1mupdate_scripts_classes[22m | Profiles[39m[0m
+[  33% ] [90m[1mupdate_scripts_classes[22m | Layers[39m[0m
+[  44% ] [90m[1mupdate_scripts_classes[22m | PropKit[39m[0m
+[  55% ] [90m[1mupdate_scripts_classes[22m | RealLook[39m[0m
+[  66% ] [90m[1mupdate_scripts_classes[22m | Fittings[39m[0m
+[  77% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1mloading_ed
+> @godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=/job/out/s --places=steps,crossroads,night --place=bay:12:14.2,1.7,-6.2:15.6,2.4,-10.05 --place=across:14:13.5,1.7,3.0:13.5,3.2,-10.05 --place=far:14:-15,1.7,6:13,3,-9 --tag=mine2  (122.3 s)
+RESULT mine2 loaded in 54.0 s on NVIDIA GeForce RTX 3090
+RESULT mine2 steps frame 31.55 p99 55.49 cpu 4.99 gpu 16.48 draws 6960 prims_k 43955 video_mb 3319 static_mb 1810 peak_mb 5245
+RESULT mine2 crossroads frame 21.71 p99 24.17 cpu 3.83 gpu 8.79 draws 4292 prims_k 15200 video_mb 3307 static_mb 1808 peak_mb 5252
+RESULT mine2 night frame 27.04 p99 35.39 cpu 5.43 gpu 10.43 draws 5181 prims_k 22671 video_mb 3374 static_mb 1810 peak_mb 5321
+RESULT mine2 bay frame 34.57 p99 42.58 cpu 5.54 gpu 19.41 draws 7157 prims_k 51940 video_mb 3171 static_mb 1792 peak_mb 5322
+RESULT mine2 across frame 17.34 p
+pod: 610s done (0)
