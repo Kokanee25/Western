@@ -33,7 +33,9 @@ static func make(name: String, centre: Vector3, size: Vector3, eye: Vector3) -> 
 	p.origin_offset = eye - centre
 	p.box_projection = true
 	p.interior = false
-	p.enable_shadows = true
+	# (no shadows of its own: with them a take draws every lamp's and window light's shadow in reach again, a face
+	# a frame: 120 ms frames on the card that draws the street in 33)
+	p.enable_shadows = false
 	p.ambient_mode = ReflectionProbe.AMBIENT_DISABLED
 	p.update_mode = ReflectionProbe.UPDATE_ONCE
 	p.max_distance = REACH

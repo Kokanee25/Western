@@ -276,9 +276,9 @@ func _take_tries(place: String, mirrors: Array) -> void:  # TEMP_TAKES
 		first.set(&"enable_shadows", t[1])
 		first.set(&"max_distance", float(t[2]) + 0.02)
 		first.set(&"mesh_lod_threshold", t[3])
-		var w1 := await _worst(14)
+		var w1 := await _worst(9)
 		first.set(&"max_distance", float(t[2]))
-		var w2 := await _worst(14)
+		var w2 := await _worst(9)
 		print("RESULT %s %s try %s: worst %.1f ms, then %.1f ms" % [tag, place, t[0], w1, w2])
 	for m in mirrors:
 		(m as Node3D).visible = true

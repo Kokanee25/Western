@@ -172,6 +172,7 @@ func test_the_glass_mirrors_the_street_not_the_room() -> void:
 	# world's layer, and a mirror leaves that layer out; nor does it fade toward its box's edge, where the panes are.
 	var mirror := b.get_node("StreetMirror0") as StreetMirror
 	check_eq(mirror.cull_mask & (Layers.VIS_AIR | Layers.VIS_GLASS | Layers.VIS_BODY), 0, "a mirror takes neither the panes, the air's layer nor people")
+	check(not mirror.enable_shadows, "a mirror draws no shadows of its own (a take would draw every lamp's in reach again)")
 	# Taken from under the porch roof, where a man on the walk stands: the panes show the posts and the roof.
 	var eye := mirror.position + mirror.origin_offset
 	check(eye.z < -1.0 and eye.z > -2.3 and eye.y < float(b._lv.ground) + 2.0 + 1.0, "its eye is on the walk, inside the posts' line (%s)" % eye)
