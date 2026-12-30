@@ -57,7 +57,9 @@ as `stall_<date-time>`, 3 a run, none in the first 30 s: the shaders compiling);
 60 s the main thread is made to crash (Linux a SIGSEGV sent to it, Windows its instruction pointer
 moved to a bad write) so Godot's handler prints where it was, then the process ends 10 s later.
 **Loads stand it down**: `CrashReports.loading(on, what)` (GameReset, the train lab's line) gives a
-load 300 s; nothing counts before the first frame. `python3 tools/crash_report.py FILE` prints the
+load 300 s before it's reported and 60 more before it's ended; nothing counts before the first frame. The
+shader warm-up behind the load card is part of the load (#2168: over 60 s a frame on a slow CPU; a pod's
+"crash" with the main thread in `pthread_cond_wait` was this watchdog: `crash.txt` says "sent, not a fault"). `python3 tools/crash_report.py FILE` prints the
 build and scene, what happened and the notes, the dead or stuck thread's stack (gdb's main thread,
 Godot's handler's block, a minidump's exception and a scan of its stack as module+offset, walked by
 `minidump-stackwalk` with `--symbols=DIR` if it's installed), the last 30 s of events, the frames
