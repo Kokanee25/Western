@@ -1,0 +1,148 @@
+pod: 0s packages
+pod: 6s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4500, 550.107.02, 20470 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-eglcore.so.550.107.02
+libnvidia-encode.so.1
+libnvidia-fbc.so.1
+libnvidia-glcore.so.550.107.02
+libnvidia-glsi.so.550.107.02
+libnvidia-glvkspirv.so.550.107.02
+libnvidia-gpucomp.so.550.107.02
+libnvidia-ml.so.1
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.550.107.02
+libnvidia-pkcs11.so.550.107.02
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.550.107.02
+libnvidia-tls.so.550.107.02
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4206869 (1.3.277)
+	deviceName         = NVIDIA RTX A4500
+	driverName         = NVIDIA
+	driverInfo         = 550.107.02
+	apiVersion         = 4206869 (1.3.277)
+	deviceName         = NVIDIA RTX A4500
+	driverName         = NVIDIA
+	driverInfo         = 550.107.02
+## cpu
+16
+model name	: AMD Ryzen 7 7700 8-Core Processor
+pod: 6s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb ok
+pod: 8s screen :42 up
+pod: 8s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+pod: 12s the request
+> @godot --path . --rendering-driver vulkan --render-thread safe --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --no-render-time --world=valley --scene=rr_crowd --townsfolk=40 --seconds=8 --no-ablate --heads-ab=10,40 --ab-blocks=6 --out=/job/out/rr_off1.json  (186.1 s)
+== rr_crowd: avg 24.98 ms (40 fps), p99 29.27 ms, max 31.6 ms; render cpu 0.00 ms, draw calls 5318, objects in frame 8631
+   main thread: process 0.86 ms, physics 6.15 ms a frame (1.00 ticks, 480 frames)
+   budget (ms at 3.25 GHz): people 2.49/4.0  physics 0.40/2.0  structures 0.58/1.0  fire_effects 0.00/2.0  render_cpu 0.00/4.0  else 1.38/1.0 OVER  engine 11.38 (no limit)  total 16.24/14.0 OVER
+> @godot --path . --rendering-driver vulkan --render-thread separate --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --no-render-time --world=valley --scene=rr_crowd --townsfolk=40 --seconds=8 --no-ablate --heads-ab=10,40 --ab-blocks=6 --out=/job/out/rr_on1.json  (106.7 s)
+== rr_crowd: avg 17.30 ms (58 fps), p99 21.86 ms, max 24.0 ms; render cpu 0.00 ms, draw calls 5358, objects in frame 8667
+   main thread: process 0.94 ms, physics 6.90 ms a frame (1.00 ticks, 480 frames)
+   budget (ms at 3.25 GHz): people 2.83/4.0  physics 0.43/2.0  structures 0.65/1.0  fire_effects 0.00/2.0  render_cpu 0.00/4.0  else 1.77/1.0 OVER  engine 5.56 (no limit)  total 11.25/14.0
+{"ok": false}
+> @godot --path . --rendering-driver vulkan --render-thread separate --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --no-render-time --world=valley --scene=rr_crowd --townsfolk=40 --seconds=8 --no-ablate --heads-ab=10,40 --ab-blocks=6 --out=/job/out/rr_on2.json  (140.2 s)
+== rr_crowd: avg 25.20 ms (40 fps), p99 38.65 ms, max 41.2 ms; render cpu 0.00 ms, draw calls 5295, objects in frame 8608
+   main thread: process 1.62 ms, physics 11.38 ms a frame (1.00 ticks, 480 frames)
+   budget (ms at 3.25 GHz): people 4.34/4.0 OVER  physics 0.82/2.0  structures 0.86/1.0  fire_effects 0.00/2.0  render_cpu 0.00/4.0  else 2.95/1.0 OVER  engine 7.41 (no limit)  total 16.38/14.0 OVER
+> @godot --path . --rendering-driver vulkan --render-thread safe --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --no-render-time --world=valley --scene=rr_crowd --townsfolk=40 --seconds=8 --no-ablate --heads-ab=10,40 --ab-blocks=6 --out=/job/out/rr_off2.json  (124.7 s)
+== rr_crowd: avg 25.01 ms (40 fps), p99 29.28 ms, max 32.1 ms; render cpu 0.00 ms, draw calls 5327, objects in frame 8638
+   main thread: process 0.86 ms, physics 6.12 ms a frame (1.00 ticks, 480 frames)
+   budget (ms at 3.25 GHz): people 2.48/4.0  physics 0.37/2.0  structures 0.57/1.0  fire_effects 0.00/2.0  render_cpu 0.00/4.0  else 1.26/1.0 OVER  engine 11.58 (no limit)  total 16.26/14.0 OVER
+> @start --size=1280x720 --render-thread=off --game-args=--world=valley  (54.1 s)
+game up (pid 1149, port 8737)
+> time 14  (7.4 s)
+{"clock": "14:00", "cmd": "time 14", "ok": true, "t": 0.75}
+> camera -34 3.0 3 40 6.0 -4 66  (0.5 s)
+{"at": [-34.0, 3.0, 3.0], "camera": "free", "cmd": "camera -34 3.0 3 40 6.0 -4 66", "looking": [0.99, 0.04, -0.09], "ok": true, "t": 1.38}
+> wait 3  (32.4 s)
+{"cmd": "wait 3", "ok": true, "t": 4.42}
+> screenshot /job/out/look_off/street_day.png  (0.3 s)
+{"cmd": "screenshot /job/out/look_off/street_day.png", "ok": true, "path": "/job/out/look_off/street_day.png", "size": [1280, 720], "t": 4.5}
+> time 21.2  (0.1 s)
+{"clock": "21:12", "cmd": "time 21.2", "ok": true, "t": 4.78}
+> wait 3  (3.0 s)
+{"cmd": "wait 3", "ok": true, "t": 7.87}
+> screenshot /job/out/look_off/street_night.png  (0.2 s)
+{"cmd": "screenshot /job/out/look_off/street_night.png", "ok": true, "path": "/job/out/look_off/street_night.png", "size": [1280, 720], "t": 7.95}
+> camera player  (0.1 s)
+{"camera": "player", "cmd": "camera player", "ok": true, "t": 8.07}
+> goto saloon_room  (0.1 s)
+{"cmd": "goto saloon_room", "error": "goto X Y Z [YAW] | goto PLACE (read places)", "ok": false, "t": 8.15}
+> wait 3  (3.0 s)
+{"cmd": "wait 3", "ok": true, "t": 11.23}
+> screenshot /job/out/look_off/saloon_night.png  (0.2 s)
+{"cmd": "screenshot /job/out/look_off/saloon_night.png", "ok": true, "path": "/job/out/look_off/saloon_night.png", "size": [1280, 720], "t": 11.27}
+> turn 90  (0.0 s)
+{"cmd": "turn 90", "facing": 360.0, "ok": true, "pitch": 0.0, "t": 11.43}
+> wait 0.1  (0.1 s)
+{"cmd": "wait 0.1", "ok": true, "t": 11.6}
+> screenshot /job/out/look_off/saloon_turning.png  (0.2 s)
+{"cmd": "screenshot /job/out/look_off/saloon_turning.png", "ok": true, "path": "/job/out/look_off/saloon_turning.png", "size": [1280, 720], "t": 11.65}
+> read frame  (0.1 s)
+{"cmd": "read frame", "frame": {"clock": "21:12", "draw_calls": 2888.0, "drawn": 337, "fps": 73.0, "frame_ms": 13.7, "nodes": 86389.0, "physics_ms": 3.12, "process_ms": 0.76, "render_cpu_ms": 1.33, "ticks": 0.79}, "ok": true, "t": 11.8}
+> @stop  (2.6 s)
+{"cmd": "quit", "ok": true, "t": 11.92}
+> @start --size=1280x720 --render-thread=on --game-args=--world=valley  (54.1 s)
+game up (pid 1227, port 8737)
+> time 14  (7.3 s)
+{"clock": "14:00", "cmd": "time 14", "ok": true, "t": 0.75}
+> camera -34 3.0 3 40 6.0 -4 66  (0.6 s)
+{"at": [-34.0, 3.0, 3.0], "camera": "free", "cmd": "camera -34 3.0 3 40 6.0 -4 66", "looking": [0.99, 0.04, -0.09], "ok": true, "t": 1.38}
+> wait 3  (5.7 s)
+{"cmd": "wait 3", "ok": true, "t": 4.42}
+> screenshot /job/out/look_on/street_day.png  (0.2 s)
+{"cmd": "screenshot /job/out/look_on/street_day.png", "ok": true, "path": "/job/out/look_on/street_day.png", "size": [1280, 720], "t": 4.45}
+> time 21.2  (0.1 s)
+{"clock": "21:12", "cmd": "time 21.2", "ok": true, "t": 4.68}
+> wait 3  (3.1 s)
+{"cmd": "wait 3", "ok": true, "t": 7.75}
+> screenshot /job/out/look_on/street_night.png  (0.1 s)
+{"cmd": "screenshot /job/out/look_on/street_night.png", "ok": true, "path": "/job/out/look_on/street_night.png", "size": [1280, 720], "t": 7.78}
+> camera player  (0.0 s)
+{"camera": "player", "cmd": "camera player", "ok": true, "t": 7.88}
+> goto saloon_room  (0.1 s)
+{"cmd": "goto saloon_room", "error": "goto X Y Z [YAW] | goto PLACE (read places)", "ok": false, "t": 7.93}
+> wait 3  (3.0 s)
+{"cmd": "wait 3", "ok": true, "t": 10.97}
+> screenshot /job/out/look_on/saloon_night.png  (0.2 s)
+{"cmd": "screenshot /job/out/look_on/saloon_night.png", "ok": true, "path": "/job/out/look_on/saloon_night.png", "size": [1280, 720], "t": 11.0}
+> turn 90  (0.0 s)
+{"cmd": "turn 90", "facing": 360.0, "ok": true, "pitch": 0.0, "t": 11.15}
+> wait 0.1  (0.1 s)
+{"cmd": "wait 0.1", "ok": true, "t": 11.3}
+> screenshot /job/out/look_on/saloon_turning.png  (0.2 s)
+{"cmd": "screenshot /job/out/look_on/saloon_turning.png", "ok": true, "path": "/job/out/look_on/saloon_turning.png", "size": [1280, 720], "t": 11.33}
+> read frame  (0.1 s)
+{"cmd": "read frame", "frame": {"clock": "21:12", "draw_calls": 2887.0, "drawn": 769, "fps": 133.0, "frame_ms": 7.5, "nodes": 86391.0, "physics_ms": 1.75, "process_ms": 0.6, "render_cpu_ms": 0.0, "ticks": 0.45}, "ok": true, "t": 11.48}
+> @stop  (2.1 s)
+{"cmd": "quit", "ok": true, "t": 11.57}
+> @godot --path . --rendering-driver vulkan --render-thread safe --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --no-render-time --world=valley --scene=blast --seconds=8 --no-ablate --out=/job/out/blast_off.json  (102.4 s)
+== blast: avg 25.48 ms (39 fps), p99 30.36 ms, max 145.9 ms; render cpu 0.00 ms, draw calls 5061, objects in frame 8761
+   main thread: process 0.91 ms, physics 4.44 ms a frame (1.00 ticks, 480 frames)
+   budget (ms at 3.25 GHz): people 1.24/4.0  physics 0.22/2.0  structures 0.75/1.0  fire_effects 0.00/2.0  render_cpu 0.00/4.0  else 1.29/1.0 OVER  engine 13.06 (no limit)  total 16.56/14.0 OVER
+> @godot --path . --rendering-driver vulkan --render-thread separate --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --no-render-time --world=valley --scene=blast --seconds=8 --no-ablate --out=/job/out/blast_on.json  (97.0 s)
+== blast: avg 24.98 ms (40 fps), p99 28.64 ms, max 142.9 ms; render cpu 0.00 ms, draw calls 6243, objects in frame 10010
+   main thread: process 0.97 ms, physics 23.09 ms a frame (1.00 ticks, 480 frames)
+   budget (ms at 3.25 GHz): people 1.43/4.0  physics 0.25/2.0  structures 12.68/1.0 OVER  fire_effects 0.01/2.0  render_cpu 0.00/4.0  else 1.53/1.0 OVER  engine 0.34 (no limit)  total 16.24/14.0 OVER
+{"ok": false}
+pod: 950s done (1)
