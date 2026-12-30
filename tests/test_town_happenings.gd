@@ -329,6 +329,9 @@ func test_a_thief_let_go_is_bolder() -> void:
 	t.folk.shouted(t.harlan)
 	check(t.folk.law.taking(tb[0]), "still led")
 	hp._t += 3.5
+	check(t.folk.shout_words(t.harlan).begins_with("Walk"), "after it, he asks first (#2292)")
+	t.folk.shouted(t.harlan)
+	check(t.folk.law.taking(tb[0]), "still led, and the screen says what G does")
 	check(t.folk.shout_words(t.harlan).begins_with("Go on"), "G again lets him go: %s" % t.folk.shout_words(t.harlan))
 	t.folk.shouted(t.harlan)
 	check(not t.folk.law.taking(tb[0]) and t.folk.state[tb[0]] == &"in", "free, back to his day")

@@ -424,6 +424,7 @@ func _room_step(delta: float, harlan: Node3D) -> void:
 			_go("fight")  # (it's come to shooting and it's over: they've had enough of this town)
 		"fists":
 			if rough.beat_you(harlan):
+				visit["fought"] = true
 				h.phase = "gap"  # (you had the worst of it: they carry on)
 			else:
 				stopped(harlan, true)
@@ -923,7 +924,7 @@ func _go(why: String) -> void:
 ## The evening as the room has it, told by those in it now and all over town by the morning.
 func _tell_evening(why: String) -> void:
 	if why == "ran":
-		_news(_how(), lead(), &"", _count_words(), [], int(visit.stood) > 0 and int(visit.stops) == 0)
+		_news(_how(), lead(), &"", _count_words(), [], _how() in [&"strangers_watched", &"strangers_beaten"])
 	elif why == "out":
 		_news(&"strangers_out", lead(), &"", _count_words(), [], true)
 	elif why == "fight" and int(visit.get("shots", 0)) == 0:
@@ -937,8 +938,11 @@ func _tell_evening(why: String) -> void:
 
 
 ## An evening nobody put a stop to, by what the deputy did in it: spoke and was laughed at, was asked and stood there, or
-## wasn't by at all.
+## wasn't by at all. Blows with one of them, and lost: that's neither standing by nor a word laughed at (played blind, #2292:
+## "He never moved", of a deputy who'd been knocked cold).
 func _how() -> StringName:
+	if bool(visit.get("fought", false)):
+		return &"strangers_beaten"
 	return &"strangers_laughed" if int(visit.stops) > 0 else (&"strangers_watched" if int(visit.stood) > 0 else &"strangers_ran")
 
 

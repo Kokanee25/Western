@@ -1174,6 +1174,8 @@ func on_law(verb: StringName, pid: StringName) -> void:
 		_tally(pid, "jailed")
 		if folk.regard != null:
 			folk.regard.done_to(owner, "jailed_thief" if not o.has("left_out") else "jailed_his_man")
+		if o.has("left_out"):
+			StoryState.set_fact("town.bread_jailed", true)  # (Hiram's "I ain't looked into it" is done with, #2292)
 		if not o.is_empty():
 			o.answered = "jailed"
 			money.move(pid, owner, int(o.get("cents", 0)), "given_back")
@@ -1254,7 +1256,7 @@ func shout_words(p: Node3D) -> String:
 	if not dispute_near(p).is_empty():
 		return "That's enough, the both of you. Settle it."
 	var led := _led_thief()
-	if led != &"" and _held(led):
+	if led != &"" and (_held(led) or not _sure(led)):
 		# (a second G in the first `hold_s` isn't a let-go: playtest 2026-12-10 let a man go by pressing twice)
 		return "Walk. The jail's that way."
 	if led != &"":
@@ -1276,7 +1278,13 @@ func shouted(p: Node3D) -> bool:
 	var led := _led_thief()
 	if led != &"" and _held(led):
 		return true
+	if led != &"" and not _sure(led):
+		_unsure = {"id": led, "t": _t}
+		if p is Player and (p as Player).wounds != null:
+			(p as Player).wounds.say(LET_GO_CUE, _n("sure_s", 6.0, _td()))
+		return true
 	if led != &"":
+		_unsure = {}
 		folk.law.stop_lead(led)
 		return true
 	var m := thief_in_front(p as Player)
@@ -1317,6 +1325,16 @@ func _held(thief: StringName) -> bool:
 		if StringName(o.thief) == thief and String(o.answered) == "taken":
 			return _t - float(o.get("taken_t", -1e9)) < _n("hold_s", 3.0, _td())
 	return false
+
+
+## G by a man you're walking in asks first, on the screen, and lets him go the second time (played blind, #2292: a G meant for
+## something else let the thief off with no word of what it would do).
+const LET_GO_CUE := "G again: let him go."
+var _unsure := {}
+
+
+func _sure(led: StringName) -> bool:
+	return _unsure.get("id", &"") == led and _t - float(_unsure.t) < _n("sure_s", 6.0, _td())
 
 
 func _led_thief() -> StringName:
