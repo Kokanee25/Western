@@ -260,6 +260,8 @@ func _ready() -> void:
 			set_render_thread(a.substr(16) == "on")
 	_protect_speakers()
 	_refuse_render_thread()
+	if render_thread and DisplayServer.get_name() != "headless":
+		add_child(FontSheets.new())
 	if physics_thread and DisplayServer.get_name() != "headless":
 		add_child(SoftBodyDraw.new())
 

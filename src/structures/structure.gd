@@ -1883,7 +1883,9 @@ static func shared_as_made(mesh: Mesh) -> Mesh:
 	var t0 := Time.get_ticks_usec()
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_MD5)
-	ctx.update(var_to_bytes(am.get_meta(&"arrays") if am.has_meta(&"arrays") else am.surface_get_arrays(0)))
+	var made := am.has_meta(&"arrays")
+	var held := var_to_bytes(am.get_meta(&"arrays") if made else am.surface_get_arrays(0))
+	ctx.update(held)
 	var format := am.surface_get_format(0)
 	var key := "made|%s|%d|%d" % [ctx.finish().hex_encode(), format, am.surface_get_primitive_type(0)]
 	var w: WeakRef = _shared_meshes.get(key)
@@ -1893,6 +1895,8 @@ static func shared_as_made(mesh: Mesh) -> Mesh:
 		shared_found += 1
 		return found
 	am.set_meta(&"shared_flags", format)
+	if not made:
+		MemberMesh.pack(am, held)  # (read already: rubble joins it with no read back, #1783)
 	shared_made += 1
 	_sweep_shared()
 	_shared_meshes[key] = weakref(am)
@@ -1915,6 +1919,8 @@ static func _own_mesh(node: MeshInstance3D) -> ArrayMesh:
 	var t0 := Time.get_ticks_usec()
 	var own := mesh.duplicate() as ArrayMesh  # (its surfaces as they're stored: made again from its arrays, its normals came back a bit off)
 	own.remove_meta(&"shared_flags")
+	own.remove_meta(&"arrays")  # (what it was made of, not what it's about to be)
+	own.remove_meta(&"packed")
 	node.mesh = own
 	shared_copied += 1
 	shared_copy_us += Time.get_ticks_usec() - t0

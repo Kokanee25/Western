@@ -229,8 +229,8 @@ static func made(arrays: Array) -> ArrayMesh:
 ## flight first (RenderingDevice.buffer_get_data): with the GPU busy, a frame's worth for each
 ## piece RubbleRest joined (Sean's F12s: its join at ~40 ms a frame as the farmhouse's rubble
 ## settled; headless, where the lab runs, it costs nothing). The arrays a mesh was made from are
-## kept on it (`made`); a primitive's are made again on the CPU; any other mesh is read back once
-## and kept. They carry the channels the renderer's would: a mesh with normals and no tangents is
+## kept on it (`made`), or packed (`pack`); a primitive's are made again on the CPU; any other mesh is
+## read back once and kept. They carry the channels the renderer's would: a mesh with normals and no tangents is
 ## given the tangents the renderer gives it (`_tangents`), so a batch or cell merged from them is
 ## drawn as before.
 static func arrays_of(mesh: Mesh) -> Array:
@@ -239,6 +239,8 @@ static func arrays_of(mesh: Mesh) -> Array:
 		arrays = mesh.get_meta(&"arrays")
 		if arrays[Mesh.ARRAY_NORMAL] == null or arrays[Mesh.ARRAY_TANGENT] != null:
 			return arrays
+	elif mesh.has_meta(&"packed"):
+		arrays = _unpacked(mesh)
 	else:
 		arrays = (mesh as PrimitiveMesh).get_mesh_arrays() if mesh is PrimitiveMesh else mesh.surface_get_arrays(0)
 	if arrays[Mesh.ARRAY_NORMAL] != null and arrays[Mesh.ARRAY_TANGENT] == null:
@@ -268,7 +270,29 @@ static func _tangents(normals: PackedVector3Array) -> PackedFloat32Array:
 static func made_arrays(mesh: Mesh) -> Array:
 	if mesh.has_meta(&"arrays"):
 		return mesh.get_meta(&"arrays")
+	if mesh.has_meta(&"packed"):
+		return _unpacked(mesh)
 	return arrays_of(mesh)
+
+
+## The most a mesh's arrays may be, in bytes, to be kept packed: the big ones are most of the memory
+## (32 of the valley's 1,442 over 256 KB held 14 of the 23 MB) and seldom thrown about (one of the 79 a
+## blast by the saloon and the doctor's let loose was over 128).
+const PACK_MAX := 128 * 1024
+
+
+## A mesh's arrays (`var_to_bytes` of them) kept on it squeezed, for one that's seldom asked for them:
+## a furnishing's shared mesh (`Structure.shared_as_made`), which RubbleRest joins once it's thrown
+## about (0.07 ms to unpack one). With the renderer on its own thread a read back waits for the draw in
+## flight, and a blast's books and chairs cost 12.7 ms a tick (#1783). 6 MB in the valley (56 whole).
+static func pack(mesh: Mesh, bytes: PackedByteArray) -> void:
+	if bytes.size() <= PACK_MAX:
+		mesh.set_meta(&"packed", [bytes.size(), bytes.compress(FileAccess.COMPRESSION_ZSTD)])
+
+
+static func _unpacked(mesh: Mesh) -> Array:
+	var p: Array = mesh.get_meta(&"packed")
+	return bytes_to_var((p[1] as PackedByteArray).decompress(p[0], FileAccess.COMPRESSION_ZSTD))
 
 
 ## The arrays' triangles one by one (no index), placed by `xf`: what SurfaceTool's append_from,

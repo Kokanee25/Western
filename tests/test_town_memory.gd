@@ -1301,7 +1301,11 @@ func test_two_of_a_kind_hold_one_mesh_a_drawn_member() -> void:
 	var node := stave.drawn_node()
 	var shared := node.mesh
 	var own := Structure._own_mesh(node)
+	var kept := MemberMesh.made_arrays(shared)
+	check(shared.has_meta(&"packed") or shared.has_meta(&"arrays"), "a shared mesh keeps what it was made of: rubble joins it with no read back (#1783)")
+	check_eq(kept[Mesh.ARRAY_VERTEX], shared.surface_get_arrays(0)[Mesh.ARRAY_VERTEX], "and it's what's drawn")
 	check(not is_same(own, shared) and is_same(node.mesh, own), "a member's shared mesh is copied before it's changed in place")
+	check(not own.has_meta(&"packed") and not own.has_meta(&"arrays"), "the copy about to be changed doesn't keep it")
 	check_eq(var_to_bytes(own.surface_get_arrays(0)), var_to_bytes(shared.surface_get_arrays(0)), "the copy holds the same vertices")
 	for p in props:
 		p.free()

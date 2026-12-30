@@ -1,0 +1,36 @@
+# #1783, again after two fixes (rubble joined with no read back; Godot's letter sheets sent again): the renderer on the
+# main thread (safe) against on its own (separate). The Silver Spike with 40, 30 and 0 men, turn about, three each;
+# Main Street after two sticks, two each; a saloon's inside drawn both ways. `heads a/b` and `== blast` are the answer.
+@godot --path . --rendering-driver vulkan --render-thread safe --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --no-render-time --world=valley --scene=rr_crowd --townsfolk=40 --seconds=5 --no-ablate --heads-ab=10,40 --ab-blocks=6 --out=$OUT/rr_off0.json
+@godot --path . --rendering-driver vulkan --render-thread separate --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --no-render-time --world=valley --scene=rr_crowd --townsfolk=40 --seconds=5 --no-ablate --heads-ab=10,40 --ab-blocks=6 --out=$OUT/rr_on1.json
+@godot --path . --rendering-driver vulkan --render-thread separate --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --no-render-time --world=valley --scene=rr_crowd --townsfolk=40 --seconds=5 --no-ablate --heads-ab=10,40 --ab-blocks=6 --out=$OUT/rr_on2.json
+@godot --path . --rendering-driver vulkan --render-thread safe --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --no-render-time --world=valley --scene=rr_crowd --townsfolk=40 --seconds=5 --no-ablate --heads-ab=10,40 --ab-blocks=6 --out=$OUT/rr_off3.json
+@godot --path . --rendering-driver vulkan --render-thread safe --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --no-render-time --world=valley --scene=rr_crowd --townsfolk=40 --seconds=5 --no-ablate --heads-ab=10,40 --ab-blocks=6 --out=$OUT/rr_off4.json
+@godot --path . --rendering-driver vulkan --render-thread separate --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --no-render-time --world=valley --scene=rr_crowd --townsfolk=40 --seconds=5 --no-ablate --heads-ab=10,40 --ab-blocks=6 --out=$OUT/rr_on5.json
+@godot --path . --rendering-driver vulkan --render-thread safe --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --no-render-time --world=valley --scene=blast --seconds=8 --no-ablate --out=$OUT/blast_off0.json
+@godot --path . --rendering-driver vulkan --render-thread separate --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --no-render-time --world=valley --scene=blast --seconds=8 --no-ablate --out=$OUT/blast_on1.json
+@godot --path . --rendering-driver vulkan --render-thread separate --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --no-render-time --world=valley --scene=blast --seconds=8 --no-ablate --out=$OUT/blast_on2.json
+@godot --path . --rendering-driver vulkan --render-thread safe --fixed-fps 60 -s res://tools/perf_bench.gd -- --render --no-render-time --world=valley --scene=blast --seconds=8 --no-ablate --out=$OUT/blast_off3.json
+@start --size=1280x720 --render-thread=off --game-args=--world=valley
+time 21.2
+goto saloon_porch
+walk saloon_room
+wait 2
+screenshot $OUT/look_off/saloon_night.png
+turn 90
+wait 0.1
+screenshot $OUT/look_off/saloon_turning.png
+read frame
+@stop
+@start --size=1280x720 --render-thread=on --game-args=--world=valley
+time 21.2
+goto saloon_porch
+walk saloon_room
+wait 2
+screenshot $OUT/look_on/saloon_night.png
+turn 90
+wait 0.1
+screenshot $OUT/look_on/saloon_turning.png
+read frame
+@stop
+@post 1783
