@@ -6,19 +6,20 @@ Godot 4.7.2 captured the Salt Creek views under fixed sunlight with software Vul
 
 ## Main Street and Backyard
 
-[Main Street](street-east.png) · [Across the road](street-across.png) · [Backyard source](https://github.com/RezAIT00/backyard/blob/1a5aa202c760431a351d35557823845b57432f15/docs/pictures/store_front.jpg) · [Repeat the study](../../../tools/occidental/README.md#main-street-and-backyard)
+[New Main Street](afternoon-east.png) · [New storefront](afternoon-across.png) · [Backyard source](https://github.com/RezAIT00/backyard/blob/1a5aa202c760431a351d35557823845b57432f15/docs/pictures/store_front.jpg) · [Repeat the study](../../../tools/occidental/README.md#main-street-and-backyard)
+
+The latest study adds reflected road light under the porch, clearer window glass and cottonwood leaves that grow from fine stems. Select any frame to inspect the original 1920 × 1080 render.
+
+| Before | After |
+| --- | --- |
+| ![East before](street-east.png) | ![East after](afternoon-east.png) |
+| ![Storefront before](street-across.png) | ![Storefront after](afternoon-across.png) |
 
 | Salt Creek · Godot 4.7.2 | Backyard · Unreal Engine 5.8 |
 | --- | --- |
-| ![Looking east past the New Occidental](street-east.png) | ![Greengage on Main Street by RezAIT00](https://raw.githubusercontent.com/RezAIT00/backyard/1a5aa202c760431a351d35557823845b57432f15/docs/pictures/store_front.jpg) |
+| ![The New Occidental from across the road](afternoon-across.png) | ![Greengage by RezAIT00](https://raw.githubusercontent.com/RezAIT00/backyard/1a5aa202c760431a351d35557823845b57432f15/docs/pictures/store_front.jpg) |
 
-**Across the road**
-
-![The New Occidental from across the street](street-across.png)
-
-Both Salt Creek captures use the existing lighting and materials. For a closer comparison of windows, ground and trees, open [street-review.html](street-review.html) from your local checkout. It loads the 1920 × 1080 reference from RezAIT00’s repository. The cameras and sunlight differ between games.
-
-The worn boards and painted awning stand out against the porch shade. Behind the glass, the notices and bottles blend into the reflections. In Greengage, the signs, displays and shelves read as separate layers. Look at the upper right of the street view for angular leaves against the sky.
+Open [street-review.html](street-review.html) in a local checkout to compare windows, ground and trees. All four Salt Creek frames are local. The viewer loads Greengage from RezAIT00’s repository. The two games use different cameras and sunlight.
 
 ## Canvas damage
 

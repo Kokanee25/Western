@@ -11,6 +11,7 @@ const FRONT := {"ssao_radius": 0.92, "ssao_intensity": 4.25, "ssao_power": 1.8,
 # needed when the study jumps from one camera to the next.
 const AA_DETAIL := {"scaling_3d_mode": Viewport.SCALING_3D_MODE_BILINEAR, "use_taa": false,
 	"msaa_3d": Viewport.MSAA_4X, "screen_space_aa": Viewport.SCREEN_SPACE_AA_SMAA}
+var afternoon := "--occidental-afternoon" in OS.get_cmdline_user_args()
 var foothills := "--occidental-foothills" in OS.get_cmdline_user_args()
 var detail := "--occidental-detail" in OS.get_cmdline_user_args()
 var horizon := "--occidental-horizon" in OS.get_cmdline_user_args()
@@ -83,6 +84,8 @@ func apply(env: Environment, sun: DirectionalLight3D, weight: float) -> void:
 				daylight(env, sun, weight)
 				if foothills:
 					raking_light(env, sun, weight)
+					if afternoon:
+						road_fill(sun, weight)
 		return
 	sun.light_angular_distance = lerpf(_rays.x, 0.85, weight)
 	sun.shadow_blur = lerpf(_rays.y, 1.4, weight)
@@ -174,6 +177,36 @@ static func raking_light(env: Environment, sun: DirectionalLight3D, weight: floa
 	env.fog_light_color = env.fog_light_color.lerp(Color("c6d0db"), 0.63 * weight)
 
 
+## Wide lobes approximate daylight reflected from the strip of sunlit
+## road. No second set of highlights, shadows or light in the fog.
+static func place_fill(saloon: Node3D) -> void:
+	for x: float in [6.8, 9.9, 13.0, 16.1, 19.2]:
+		var light := SpotLight3D.new()
+		light.name = "RoadFill%d" % roundi(x)
+		light.add_to_group(&"occidental_road_fill")
+		light.light_energy = 0.0
+		light.light_specular = 0.0
+		light.light_volumetric_fog_energy = 0.0
+		light.light_indirect_energy = 0.0
+		light.light_color = Color("ffebcf")
+		light.spot_attenuation = 0.52
+		light.spot_range = 8.6
+		light.spot_angle = 54.0
+		light.spot_angle_attenuation = 1.4
+		saloon.add_child(light)
+		light.global_position = Vector3(x, 0.71, -6.54)
+		light.look_at(Vector3(x, 2.54, -10.2))
+
+
+static func road_fill(sun: DirectionalLight3D, weight: float) -> void:
+	if not sun.is_inside_tree():
+		return
+	var energy := 0.46 * weight * sun.light_energy if sun.is_visible_in_tree() else 0.0
+	for light: SpotLight3D in sun.get_tree().get_nodes_in_group(&"occidental_road_fill"):
+		if light.get_world_3d() == sun.get_world_3d():
+			light.light_energy = energy
+
+
 func restore(restore_environment := true) -> void:
 	if not _env:
 		return
@@ -181,6 +214,8 @@ func restore(restore_environment := true) -> void:
 		for key in _original:
 			_env.set(key, _original[key])
 	if is_instance_valid(_sun):
+		if afternoon:
+			road_fill(_sun, 0.0)
 		for key in _splits:
 			_sun.set(key, _splits[key])
 		_sun.light_angular_distance = _rays.x

@@ -15,6 +15,7 @@ small{display:block;font-weight:650;color:#e9b77a;margin-bottom:4px}
 button,a{font:inherit;color:inherit}
 a{text-underline-offset:.22em}
 nav{gap:4px;justify-content:flex-start}
+.pairs{margin-top:18px;gap:6px}
 button{cursor:pointer;border:1px solid transparent;border-radius:4px;background:#252c29;padding:9px 14px}
 button:hover{border-color:#d7b88e}
 button[aria-pressed=true]{background:#edc089;color:#191e1b}
@@ -35,51 +36,72 @@ dialog{background:#0b0d0c;color:inherit;border:none;max-width:100vw;max-height:1
 dialog::backdrop{background:#000}
 dialog img{width:auto;max-width:none;cursor:zoom-out}
 dialog button{position:fixed;right:18px;top:16px;z-index:1}
-@media(max-width:800px){section{grid-template-columns:1fr;margin:1rem 0;gap:16px}article{grid-template-columns:1fr;gap:6px}nav button{font-size:.86rem;padding:7px 9px}figcaption span{font-size:.69rem}figcaption{padding-bottom:6px}main{width:93%}}
+@media(max-width:800px){section{grid-template-columns:1fr;margin:1rem 0;gap:16px}article{grid-template-columns:1fr;gap:6px}nav button{font-size:.86rem;padding:7px 9px}.pairs button{font-size:.8rem;padding:9px 6px}figcaption span{font-size:.69rem}figcaption{padding-bottom:6px}main{width:93%}}
 </style>
 <main>
 <header><div><small>Salt Creek &nbsp; / &nbsp; Visual study</small><h1>Main Street</h1></div>
 <nav aria-label="Compare views">
 <button aria-pressed="true">Street</button><button aria-pressed="false">Storefront</button><button aria-pressed="false">Windows</button><button aria-pressed="false">Ground</button><button aria-pressed="false">Trees</button>
 </nav></header>
+<nav aria-label="Comparison" class="pairs">
+<button aria-pressed="true">Before / After</button><button aria-pressed="false">After / Backyard</button><button aria-pressed="false">Before / Backyard</button>
+</nav>
 <section aria-label="Side by side">
-<figure><figcaption><b>Salt Creek</b><span>Godot 4.7.2</span></figcaption>
+<figure><figcaption><b>Salt Creek · Before</b><span>Godot 4.7.2</span></figcaption>
 <button class="view" aria-label="Inspect Salt Creek at full resolution">
 <img src="street-east.png" alt="Looking east along the dirt road past the New Occidental">
 <img hidden src="street-across.png" alt="The New Occidental from across Main Street"></button></figure>
-<figure><figcaption><b>Backyard</b><span>Unreal Engine 5.8</span></figcaption>
-<button class="view" aria-label="Inspect Backyard at full resolution">
-<img src="https://raw.githubusercontent.com/RezAIT00/backyard/1a5aa202c760431a351d35557823845b57432f15/docs/pictures/store_front.jpg" alt="Greengage grocery on Main Street in Backyard"></button></figure>
+<figure><figcaption><b>Salt Creek · After</b><span>Godot 4.7.2</span></figcaption>
+<button class="view" aria-label="Inspect the new render at full resolution">
+<img src="afternoon-east.png" alt="New daylight and cottonwoods looking east along Main Street">
+<img hidden src="afternoon-across.png" alt="New reflected light at the saloon storefront">
+<img hidden src="https://raw.githubusercontent.com/RezAIT00/backyard/1a5aa202c760431a351d35557823845b57432f15/docs/pictures/store_front.jpg" alt="Greengage grocery on Main Street in Backyard"></button></figure>
 </section>
 <article aria-live="polite"><h2></h2><p></p></article>
 <footer><span>1920 × 1080 originals · Select a frame for full size. Select it again to return.</span>
 <a href="https://github.com/RezAIT00/backyard/blob/1a5aa202c760431a351d35557823845b57432f15/docs/pictures/store_front.jpg" target="_blank" rel="noopener">Backyard image by RezAIT00</a></footer>
 </main>
-<dialog aria-label="Full size original"><button autofocus>Close ×</button><img alt=""></dialog>
+<dialog aria-label="Full size original"><button autofocus>Close ×</button><img width="1920" height="1080" alt=""></dialog>
 <script>
 const frames=[...document.querySelectorAll('figure img')];
-const buttons=[...document.querySelectorAll('nav button')];
+const buttons=[...document.querySelectorAll('header nav button')];
+const pairs=[...document.querySelectorAll('.pairs button')];
+const panels=[...document.querySelectorAll('figure')];
+const names=['Salt Creek · Before','Salt Creek · After','Backyard'];
+const sources=[[0,1],[1,2],[0,2]];
+let current=0, pair=0;
 const views=[
-  [0,1,[.5,.5],[.5,.5],"Street depth","Salt Creek’s hitching rail, wagons and distant ridge give the street depth. Backyard looks across the road. Choose Storefront to compare the two façades at a similar angle."],
-  [1,1,[.5,.5],[.5,.5],"Sun and shade","The balcony rail and worn steps catch the light well. Under the balcony, the doorway and red siding blend into one dark band. Try a little more light bouncing up from the boards while keeping the doorway dark."],
-  [1,2.8,[.56,.46],[.41,.35],"Depth behind glass","At Greengage, the paper signs sit in front of boxes and deeper shelves. The saloon’s reflected light softens the notices and bottles together. Test clearer lower panes and a sliver of light on the bottles behind them."],
-  [0,2.3,[.44,.78],[.48,.78],"Wear at different scales","Backyard’s road repairs and fine cracks show two scales of wear. Salt Creek has fine gravel, but the shaded road is smoother. A few broken wheel ruts and hoof scuffs near the rail could carry the detail into the shade."],
-  [0,2.75,[.85,.15],[.8,.2],"Light through leaves","The upper-right leaves in Salt Creek form dark diamonds against the sky. Backyard’s canopy breaks up into small, light-catching clusters. Start with leaf silhouettes and transmitted sunlight on the nearest branches."]
+  [0,1,[.5,.5],[.5,.5],"Main Street","Look at the cottonwood by the horses, its shadow across the road and the saloon wall under the balcony.","Choose Storefront to view both buildings from across the road. The sun and lens differ between the scenes."],
+  [1,1,[.5,.5],[.5,.5],"The New Occidental","Follow the columns from the sunlit steps into the porch. Compare the colour of the shaded siding and the depth of the open doorway.","The awnings shade each storefront. Compare how much light still reaches the signs and the recessed entrances."],
+  [1,2.8,[.56,.46],[.41,.35],"Depth behind glass","Compare the paper bills, painted lettering, red curtains and the objects further back in the room.","Look for distinct layers of paper, glass and furnishings behind the reflections in each shop."],
+  [0,2.3,[.44,.78],[.48,.78],"Shadows on the road","The road material is unchanged. Look at the light breaking through the new leaves and the shadows between the horses.","Backyard’s patches and cracks give the road two scales of wear. Compare those with the wagon ruts and gravel in Salt Creek."],
+  [0,2.75,[.372,.272],[.8,.2],"Light through leaves","Look for the silhouette of individual leaves, fine stems and the colour of the canopy against the sky.","Compare the size of the leaf clusters, the colour of the undersides and the gaps between branches."]
 ];
 function focusImage(img,zoom,point){
   const offset=x=>Math.max(1-zoom,Math.min(0,.5-zoom*x))*100;
   img.style.transform='translate('+offset(point[0])+'%,'+offset(point[1])+'%) scale('+zoom+')';
 }
-function show(i){
-  const [source,zoom,left,right,title,detail]=views[i];
+function show(i,choice=pair){
+  current=i;
+  pair=choice;
+  const [source,zoom,left,right,title,matched,reference]=views[i];
   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-  frames[0].hidden=source!==0;
-  frames[1].hidden=source!==1;
-  focusImage(frames[source],zoom,left);
-  focusImage(frames[2],zoom,right);
+  pairs.forEach((b,j)=>b.setAttribute('aria-pressed',String(choice===j)));
+  panels.forEach((panel,j)=>{
+    const version=sources[pair][j];
+    const img=frames[version===2 ? 4 : version*2+source];
+    panel.querySelector('b').textContent=names[version];
+    panel.querySelector('span').textContent=version===2 ? 'Unreal Engine 5.8' : 'Godot 4.7.2';
+    const view=panel.querySelector('.view');
+    view.setAttribute('aria-label','Inspect '+names[version]+' at full resolution');
+    view.replaceChildren(img);
+    img.hidden=false;
+    focusImage(img,zoom,version===2 ? right : left);
+  });
   document.querySelector('h2').textContent=title;
-  document.querySelector('article p').textContent=detail;
+  document.querySelector('article p').textContent=pair===0 ? matched : reference;
 }
+pairs.forEach((b,i)=>b.onclick=()=>show(current,i));
 buttons.forEach((b,i)=>b.onclick=()=>show(i));
 const dialog=document.querySelector('dialog');
 const original=dialog.querySelector('img');
@@ -89,7 +111,8 @@ for(const frame of document.querySelectorAll('.view')){
     original.src=img.src;
     original.alt=img.alt;
     dialog.showModal();
-    dialog.scrollTo(0,0);
+    const point=views[current][img===frames[4] ? 3 : 2];
+    dialog.scrollTo(original.width*point[0]-dialog.clientWidth/2,original.height*point[1]-dialog.clientHeight/2);
   };
 }
 dialog.onclick=()=>dialog.close();

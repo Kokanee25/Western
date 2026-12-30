@@ -7,6 +7,7 @@ uniform float study_time = -1.0;
 uniform bool foothills = false;
 uniform bool grass = false;
 uniform bool summer = false;
+uniform bool cottonwood = false;
 uniform bool branch_light = false;
 uniform bool leaf_detail = false;
 uniform bool canopy = false;
@@ -37,13 +38,18 @@ void vertex() {
 			pigment *= mix(vec3(0.57, 0.67, 0.61), vec3(1.05), smoothstep(0.0, 0.51, UV.x));
 		}
 	}
-	if (canopy) {
+	if (cottonwood) {
+		// Soft sky occlusion inside the crown. Keep the low, outer
+		// leaves translucent when viewed from the road looking up.
+		float open = smoothstep(0.74, 4.9, length(VERTEX.xz) + 0.45 * (VERTEX.y - 4.1));
+		pigment *= mix(vec3(0.55, 0.70, 0.65), vec3(1.16, 1.21, 0.93), open);
+	} else if (canopy) {
 		// Lower leaves near the leader receive less sky than exposed tips.
 		float edge = smoothstep(1.0, 4.6, length(VERTEX.xz));
 		float top = smoothstep(5.5, 10.0, VERTEX.y);
 		pigment *= mix(vec3(0.32, 0.44, 0.48), vec3(0.96, 1.05, 1.04), max(edge, top));
 	}
-	if (leaf_detail) {
+	if (leaf_detail && !cottonwood) {
 		// Keep neighbouring leaves in the same pocket of light. Use the
 		// undeformed position so colour stays with the branch in wind.
 		float pocket = 0.5 + 0.5 * sin(p.x * 1.65 + p.y * 2.1) * cos(p.z * 2.65 - p.y);
@@ -60,11 +66,16 @@ void vertex() {
 }
 
 void fragment() {
-	if (!FRONT_FACING && !branch_light) {
+	if ((!FRONT_FACING && !branch_light) || (cottonwood && dot(NORMAL, VIEW) < 0.0)) {
 		NORMAL = -NORMAL;
 	}
 	ALBEDO = pigment;
 	ROUGHNESS = 0.88;
 	SPECULAR = 0.12;
 	BACKLIGHT = pigment * (grass ? 0.24 : (branch_light ? (leaf_detail ? 0.61 : 0.38) : 0.55));
+	if (cottonwood) {
+		BACKLIGHT = pigment * vec3(1.32, 1.52, 0.82);
+		ROUGHNESS = 0.69;
+		SPECULAR = 0.21;
+	}
 }

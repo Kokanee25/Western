@@ -1,5 +1,7 @@
 {
   "files": {
+    "Salt-Creek-Afternoon-East.png": "../afternoon-east.png",
+    "Salt-Creek-Afternoon-Storefront.png": "../afternoon-across.png",
     "Salt-Creek-Awning.mp4": "../canvas-drop.mp4",
     "Salt-Creek-Canvas-Damage.mp4": "../motion/damage.mp4",
     "Salt-Creek-Canvas-Damage.webm": "../motion/damage.webm",
@@ -17,6 +19,8 @@
     "Salt-Creek-Storefront.png": "../street-across.png"
   },
   "sha256": {
+    "Salt-Creek-Afternoon-East.png": "3f7a8bb8e8e1930f5a27a082726d1a16b0b426b714945549fd50af46caca1d8e",
+    "Salt-Creek-Afternoon-Storefront.png": "1f4402ca3754d9fcb5b55a13200a6f1c38a0272a980a54e01493ec51a08b9955",
     "Salt-Creek-Awning.mp4": "0897812b37b250499f594b29277d8a3c7c89dd19595867cb30ed9b1337343f54",
     "Salt-Creek-Boardwalk.html": "092f6d78ec15a768053f59b5b211bed5584a7bffc86f9a75e25346abbb76886c",
     "Salt-Creek-Canopy.html": "f18f50e8b40b095d1416a6630d88e618eb81706cb924582393c91d0567a2c6cc",

@@ -29,6 +29,7 @@ STUDIES["horizon"] = [*STUDIES["relief"], "--horizon"]
 STUDIES["detail"] = [*STUDIES["horizon"], "--detail"]
 STUDIES["shopfront"] = [*STUDIES["detail"], "--shopfront"]
 STUDIES["foothills"] = [*STUDIES["shopfront"], "--foothills"]
+STUDIES["afternoon"] = [*STUDIES["foothills"], "--occidental-afternoon"]
 MODES = {
     "control": ["--grade=remington_soft"],
     "verge": ["--grade=remington_soft", "--occidental-verge"],
@@ -53,6 +54,7 @@ MODES["detail"] = [*MODES["horizon"], "--occidental-detail", "--aa=smaa"]
 MODES["shopfront"] = [*MODES["detail"], "--occidental-shopfront"]
 MODES["foothills"] = [*MODES["shopfront"], "--occidental-foothills"]
 MODES["canvas"] = [*MODES["foothills"], "--occidental-canvas"]
+MODES["afternoon"] = [*MODES["canvas"], "--occidental-afternoon"]
 MODES["bounce"] = [*MODES["threshold"], "--occidental-bounce"]
 
 
@@ -220,13 +222,15 @@ def main():
     parser.add_argument("--godot", default="godot")
     parser.add_argument("--quick", action="store_true", help="Only the verge at noon, no timings")
     parser.add_argument("--motion", action="store_true", help="With ground grove or ground street, save a four-second PNG sequence at 10 fps")
-    parser.add_argument("--main-street", action="store_true", help="With ground foothills, capture only the street and the saloon from across the road at 1080p")
+    parser.add_argument("--main-street", action="store_true", help="With ground foothills or afternoon, capture only the street and the saloon from across the road at 1080p")
     parser.add_argument("--damage", action="store_true", help="With ground canvas, capture wrapping, bullet holes and fire")
     parser.add_argument("--corner", action="store_true", help="In the canvas studies, drop onto the right bracket")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
-    if args.main_street and (args.action != "ground" or args.mode != "foothills"):
-        parser.error("--main-street requires ground foothills")
+    if args.action == "ground" and args.mode == "afternoon":
+        args.main_street = True
+    if args.main_street and (args.action != "ground" or args.mode not in ("foothills", "afternoon")):
+        parser.error("--main-street requires ground foothills or afternoon")
     if args.corner and (args.mode != "canvas" or args.action not in ("stills", "ground")):
         parser.error("--corner requires stills canvas or ground canvas")
     aim = ["--corner"] if args.corner else []
@@ -293,7 +297,7 @@ def main():
              else ["--size=1280x720", "--cost"])
     baseline = {"light": "porch", "grove": "light", "street": "grove", "road": "street", "landscape": "road", "frontage": "landscape",
                 "threshold": "frontage", "bounce": "threshold", "patina": "threshold", "block": "patina",
-                "canopy": "block", "surface": "canopy", "relief": "surface", "horizon": "relief", "detail": "horizon", "shopfront": "detail", "foothills": "shopfront", "canvas": "foothills"}.get(args.mode, "control")
+                "canopy": "block", "surface": "canopy", "relief": "surface", "horizon": "relief", "detail": "horizon", "shopfront": "detail", "foothills": "shopfront", "canvas": "foothills", "afternoon": "canvas"}.get(args.mode, "control")
     for mode, preset in (("control", baseline), (args.mode, args.mode)):
         run(base + ["--audio-driver", "Dummy", "--fixed-fps", "60", "-s",
                     "res://tools/lighting_bakeoff/bakeoff.gd", "--", "--real",

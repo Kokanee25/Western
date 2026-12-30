@@ -7,6 +7,9 @@ const HABITS := [Vector3(3.85, 7.35, 0.0), Vector3(4.35, 6.55, 3.1),
 	Vector3(4.55, 5.65, 1.1), Vector3(3.28, 8.18, -2.4), Vector3(4.13, 6.8, -0.65)]
 const FORK := Vector3(-0.07, 2.55, 0.05)
 const LEADER := Vector3(-0.22, 3.5, 0.15)
+var afternoon := "--occidental-afternoon" in OS.get_cmdline_user_args()
+var buds := RandomNumberGenerator.new()
+var vertex := 0
 var rng := RandomNumberGenerator.new()
 var wood := SurfaceTool.new()
 var leaves := SurfaceTool.new()
@@ -31,10 +34,12 @@ static func dress(group: Node3D, builder, shapes := {}) -> void:
 		bark.mesh = shapes[kind][0]
 		blades.mesh = shapes[kind][1]
 		blades.material_override.set_shader_parameter(&"branch_light", true)
+		blades.material_override.set_shader_parameter(&"cottonwood", "--occidental-afternoon" in OS.get_cmdline_user_args())
 
 
 func build(builder, kind: int, wild := false) -> Array:
 	rng.seed = 186200 + kind * 741
+	buds.seed = 8617 + kind * 117
 	wood.begin(Mesh.PRIMITIVE_TRIANGLES)
 	leaves.begin(Mesh.PRIMITIVE_TRIANGLES)
 	builder._trunk(wood, FORK, kind)
@@ -49,6 +54,10 @@ func build(builder, kind: int, wild := false) -> Array:
 		if wild:
 			# Wind has shifted the leader and opened gaps between fans.
 			base += LEADER * sin(2.84 * i + kind) * 0.034
+		if afternoon:
+			# Uneven intervals and longer secondary forks interrupt the
+			# regular tiers without shifting the trunk or its collision.
+			base += LEADER * (0.053 * sin(1.76 * i - kind))
 		var broken := absf(angle_difference(bearing, habit.z)) < 0.50
 		var run := habit.x * rng.randf_range(0.64, 1.1) * (0.51 if high else 1.0)
 		var rise := habit.y * (rng.randf_range(0.72, 1.0) if high else rng.randf_range(0.26, 0.61))
@@ -62,6 +71,9 @@ func build(builder, kind: int, wild := false) -> Array:
 		var elbow := base.lerp(end, 0.42) + bend + Vector3.UP * (0.6 if high else 0.19)
 		var wrist := elbow.lerp(end, 0.63) - bend * 0.51 - Vector3.UP * 0.27
 		if wild:
+			if afternoon:
+				elbow += side * (0.34 * cos(3.1 * kind + i)) + Vector3.UP * (0.36 * sin(i * 1.32))
+				wrist += Vector3.UP * (0.51 * cos(i * 2.54 - kind))
 			elbow = _clear(elbow, kind)
 			wrist = _clear(wrist, kind)
 			# Lower, partly dead wood in the gaps below the main fans.
@@ -146,6 +158,9 @@ static func _clear(p: Vector3, kind: int) -> Vector3:
 ## Separate sprays leave daylight through the forks. Each leaf folds
 ## around a midrib, dark at its stem and translucent at its tip.
 func _spray(root: Vector3, tip: Vector3, reach: float, tint: Color, kind: int, wild := false) -> void:
+	if afternoon:
+		_shoots(root, tip, reach, tint, kind)
+		return
 	var size := rng.randf_range(0.32, 0.65) * reach
 	var colour := tint.lerp(Color("bbbf68").srgb_to_linear(), rng.randf_range(0.0, 0.28))
 	var count := 52
@@ -177,3 +192,47 @@ func _spray(root: Vector3, tip: Vector3, reach: float, tint: Color, kind: int, w
 				leaves.set_color(dye * (0.68 if v == a else 1.0))
 				leaves.set_uv(Vector2(0.83 if v == b else 0.36, phase))
 				leaves.add_vertex(v)
+
+
+## Each stem carries alternate leaves from its collar to its tip. Use a
+## separate random stream so changing leaf detail keeps the same limbs.
+func _shoots(root: Vector3, tip: Vector3, reach: float, tint: Color, kind: int) -> void:
+	var base := buds.randf() * TAU
+	var colour := tint.lerp(Color("abc657").srgb_to_linear(), buds.randf_range(0.09, 0.41))
+	for j in buds.randi_range(4, 7):
+		var start := root.lerp(tip, 0.23 + j * 0.123)
+		var out := Vector3.RIGHT.rotated(Vector3.UP, base + j * 2.4)
+		var end := _clear(start + (out + Vector3.UP * buds.randf_range(-0.89, 0.98))
+				* buds.randf_range(0.29, 0.74) * reach, kind)
+		Trees._limb(wood, start, end, 0.005, 0.001, 3, 1, true)
+		var count := buds.randi_range(6, 10)
+		for i in count:
+			var t := (i + 1.0) / count
+			var angle := (0.56 if i % 2 else -0.56) + buds.randf_range(-0.6, 0.6)
+			var dir := out.rotated(Vector3.UP, angle) + Vector3.UP * buds.randf_range(-1.36, 0.63)
+			var dye := colour * buds.randf_range(0.7, 1.13) * (0.64 + 0.42 * t)
+			_leaf(start.lerp(end, t), dir.normalized(), dye)
+
+
+## Fold a broad shoulder down to a narrow drip tip. The stem
+## vertex has zero wind weight, so it stays attached in a gust.
+func _leaf(stem: Vector3, axis: Vector3, dye: Color) -> void:
+	var span := buds.randf_range(0.117, 0.205)
+	var along := axis * span
+	var across := axis.cross(Vector3.UP).normalized().rotated(axis, buds.randf_range(-1.08, 1.08))
+	var normal := across.cross(axis).normalized()
+	var width := across * span * buds.randf_range(0.31, 0.43)
+	var phase := buds.randf() * TAU
+	var points := [Vector2(0.4, 0), Vector2.ZERO, Vector2(0.13, 0.74), Vector2(0.34, 1),
+			Vector2(0.64, 0.66), Vector2(1, 0), Vector2(0.62, -0.64), Vector2(0.35, -1), Vector2(0.14, -0.77)]
+	for p: Vector2 in points:
+		var fold := absf(p.y) * 0.14 + p.x * p.x * 0.17
+		leaves.set_color(dye * (0.68 + 0.4 * p.x))
+		leaves.set_normal((normal + across * p.y * 0.34 + axis * (p.x * 0.29)).normalized())
+		leaves.set_uv(Vector2(0.39 * p.x, phase))
+		leaves.add_vertex(stem + along * p.x + width * p.y - normal * span * fold)
+	for i in range(1, 9):
+		leaves.add_index(vertex)
+		leaves.add_index(vertex + i)
+		leaves.add_index(vertex + 1 + i % 8)
+	vertex += 9

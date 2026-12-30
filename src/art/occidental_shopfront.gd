@@ -8,6 +8,7 @@ const BILLS := {
 	"488": ["SERVED HOT", "SUPPER", "BEEF STEW", "Bread & Coffee", "Served till nine"],
 	"151": ["UPSTAIRS", "ROOMS", "BY THE NIGHT", "Clean linen", "Enquire at the bar"],
 }
+var afternoon := "--occidental-afternoon" in OS.get_cmdline_user_args()
 var bone := Trim._wood(Color("e3c69c"))
 var green := Trim._wood(Color("4b5547"))
 var brown := Trim._wood(Color("624736"))
@@ -19,7 +20,9 @@ func dress(saloon: Node3D, street: ValleyStreetDressing) -> void:
 	if not probe or probe.has_meta(&"shopfront"):
 		return
 	probe.set_meta(&"shopfront", true)
-	probe.intensity = 1.85
+	probe.intensity = 1.24 if afternoon else 1.85
+	if afternoon:
+		preload("res://src/art/occidental_light.gd").place_fill(saloon)
 	var materials := {}
 	for member: StructureMember in saloon.get_members():
 		var id := String(member.member_id).trim_prefix(String(saloon.structure_id) + "/")
@@ -35,6 +38,7 @@ func dress(saloon: Node3D, street: ValleyStreetDressing) -> void:
 			if not materials.has(original):
 				var glass := ShaderMaterial.new()
 				glass.shader = Glass
+				glass.set_shader_parameter(&"clean_glass", afternoon)
 				glass.set_shader_parameter(&"half_size", member.size * 0.5)
 				materials[original] = glass
 			pane.material_override = materials[original]
@@ -116,6 +120,8 @@ func _bill(board: Node3D, key: String) -> void:
 		child.free()
 	var words: Array = BILLS[key]
 	var cream := Trim._metal(Color("efdaac" if key != "488" else "e6bc86"), 0.0)
+	if afternoon:
+		cream.albedo_color = Color("fff6da" if key != "488" else "ffddac")
 	cream.roughness = 0.98
 	var ink := Trim._metal(Color("5b301f"), 0.0)
 	Trim._piece(board, Vector3(0.488, 0.65, 0.002), Vector3.ZERO, cream)

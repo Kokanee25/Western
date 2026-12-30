@@ -265,6 +265,8 @@ static func shoot(vp: SubViewport, cam: Camera3D, sun: DirectionalLight3D, out: 
 					if foothills:
 						preload("res://src/art/occidental_foothills.gd").new().plant(vp.get_node("OccidentalGrove"))
 						light.raking_light(env, sun, 1.0)
+						if light.afternoon:
+							light.road_fill(sun, 1.0)
 					# Only the new views. Keep the original viewport resolution.
 					views = _shopfront_views(views)
 				await _warm_porch(vp, cam, views[0] if shopfront else views[3], 18)

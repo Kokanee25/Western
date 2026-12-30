@@ -30,6 +30,7 @@ python3 tools/occidental/lab.py play horizon
 python3 tools/occidental/lab.py play detail
 python3 tools/occidental/lab.py play shopfront
 python3 tools/occidental/lab.py play foothills
+python3 tools/occidental/lab.py play afternoon
 python3 tools/occidental/lab.py play canvas
 python3 tools/occidental/lab.py play bounce
 python3 tools/occidental/lab.py play daylight
@@ -248,22 +249,28 @@ Run `python3 tools/occidental/lab.py ground foothills` for seven native 1920 × 
 
 ## Main Street and Backyard
 
-Run `python3 tools/occidental/lab.py ground foothills --main-street` for two native 1920 × 1080 PNGs. The first looks east along Main Street. The second looks across it at the New Occidental. The camera moves while the sun, buildings, horses and surface settings stay fixed. This uses the existing foothills lighting and the current canvas awnings in their undamaged state. It builds the saloon, hotel and jail in the street study and warms the reflection probes for 18 frames. It leaves out townspeople and uses fixed weather.
+Run `python3 tools/occidental/lab.py play afternoon` to walk the latest block. Start by the hitching rail and move towards the steps. Look across the window at a shallow angle, then face it squarely. Walk past the far end of the porch and look up through the cottonwoods.
+
+* Five broad, overlapping lights near road level approximate warm reflected daylight. They follow the local sun and fade as the camera leaves the block or enters the building. They contribute diffuse light only. The short range limits spill, though this approximation can still light objects through the wall.
+* The glass keeps its grime near the putty and sill. Less surface distortion, a weaker reflection probe and lower opacity head-on let the room show through. The bills use lighter paper.
+* Each cottonwood has fine woody shoots with alternating folded leaves. The shader keeps the leaf bases fixed, bends each tip and transmits green light from behind. The older tree meshes remain available in `canvas`.
+
+Run `python3 tools/occidental/lab.py ground afternoon` for two native 1920 × 1080 PNGs. Run `python3 tools/occidental/lab.py ground foothills --main-street` for the earlier version. The first looks east along Main Street. The second looks across it at the New Occidental. The camera moves while the sun, buildings, horses and surface settings stay fixed. This uses the existing foothills lighting and the current canvas awnings in their undamaged state. It builds the saloon, hotel and jail in the street study and warms the reflection probes for 18 frames. It leaves out townspeople and uses fixed weather.
 
 | PNG | Camera XYZ in metres | Target XYZ | Vertical field of view |
 | --- | --- | --- | --- |
 | `main_trial.png` | 3.0, 1.85, −0.6 | 28, 3.45, −2.1 | 54° |
 | `across_trial.png` | 8.4, 1.78, 1.8 | 13.6, 2.16, −9.7 | 42° |
 
-Open [the review](../../docs/screenshots/occidental/street-review.html) from a checkout with internet access. The two Godot frames are local and the viewer reads [Greengage on Main Street](https://github.com/RezAIT00/backyard/blob/1a5aa202c760431a351d35557823845b57432f15/docs/pictures/store_front.jpg) from RezAIT00’s Backyard repository. Select **Storefront** for the closest angle. The other tabs show details from the originals. The scenes have different lighting, geometry and lenses.
+Open [the review](../../docs/screenshots/occidental/street-review.html) from a checkout with internet access. The viewer compares the two local pairs and reads [Greengage on Main Street](https://github.com/RezAIT00/backyard/blob/1a5aa202c760431a351d35557823845b57432f15/docs/pictures/store_front.jpg) from RezAIT00’s Backyard repository. Select **Before / After** for the same cameras in Godot. Select **After / Backyard** and **Storefront** for the closest angle across games. The other tabs show details from the originals. The scenes have different lighting, geometry and lenses.
 
-To rebuild the portable viewer and both labelled PNGs, download the original file from the Greengage link. With Node.js and `@napi-rs/canvas` 0.1.100 available, run the following command in the repository root.
+To rebuild the portable viewer and four labelled PNGs, download the original file from the Greengage link. With Node.js and `@napi-rs/canvas` 0.1.100 available, run the following command in the repository root.
 
 ```sh
 node tools/occidental/street_review.cjs /path/to/store_front.jpg ../Main-Street-Review
 ```
 
-The script checks the reference file and uses the archived Salt Creek frames by default. Append the new Godot output directory to use a fresh pair. The HTML embeds the original images for offline viewing. Each plate places the full frames beside each other with a label strip above them.
+The script checks the reference file and uses the archived Salt Creek frames by default. Append the `ground afternoon` output directory to replace the new pair while preserving the original controls. The HTML embeds the original images for offline viewing. Each plate places the full frames beside each other with a label strip above them.
 
 ## Canvas fall test
 
