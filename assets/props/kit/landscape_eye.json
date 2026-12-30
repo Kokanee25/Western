@@ -1,0 +1,52 @@
+{
+  "_doc": "The Pass Above Town, in a frame: one of its trees is a hole with a shutter. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day55), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "landscape_eye",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "dressing",
+  "wood": "walnut",
+  "look": "pbr:landscape_eye",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "hangs": {
+    "nails": [
+      [
+        -0.15,
+        0.17,
+        0.0182
+      ],
+      [
+        0.15,
+        0.17,
+        0.0182
+      ]
+    ]
+  },
+  "anchor": "wall",
+  "members": [
+    {
+      "id": "body",
+      "kind": "post",
+      "role": "panel",
+      "size": [
+        0.472,
+        0.371,
+        0.0365
+      ],
+      "at": [
+        0.0,
+        0.0,
+        0.0182
+      ],
+      "solid": 0.35,
+      "draw": {
+        "shape": "mesh",
+        "model": "landscape_eye",
+        "part": "body"
+      }
+    }
+  ]
+}

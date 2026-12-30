@@ -1,6 +1,6 @@
 extends TestCase
 ## ChatGPT's hotel props that passed the review. Part B (#2178; experiments/prop_lab/hotel_extras/README.md, written by its
-## integrate.py from ChatGPT's hand-over): the extras of days 11 to 29. Each loads as a kit of its own drawn from its own
+## integrate.py from ChatGPT's hand-over): the extras of days 11 to 61. Each loads as a kit of its own drawn from its own
 ## meshes, its maps out of the GLB and small enough for the valley's memory; the furniture stands, the wall pieces hang, one ball
 ## breaks a board and not the piece; the clocks keep the town's time; the bath holds water; the glass shatters and the silver
 ## doesn't; a man sits in the dining chair and is dropped on it; the plan and the dressing name only what's in the kit.
@@ -15,8 +15,35 @@ const METAL := [&"brass_spittoon", &"fire_irons", &"fire_screen", &"bronze_ornam
 const GLASS := [&"silver_castor", &"wine_goblet", &"fruit_compote", &"porcelain_group", &"hotel_bedside_lamp", &"inkstand", &"cut_decanter", &"scent_bottle",
 	&"toilette_boxes", &"wash_set", &"hotel_chamber_pot"]
 const HUNG_GLASS := [&"bracket_lamp"]
+## Days 30 to 61 (Sean, #2223).
+const LATER_FLOOR := [
+	&"box_mill", &"icebox", &"meat_safe", &"mouse_trap", &"carpet_beater", &"cleaning_pail", &"laundry_hamper", &"linen_cart", &"washboard",
+	&"snow_shovel", &"linen_trolley", &"cellar_rack", &"marked_deck", &"card_shim", &"dinner_wagon", &"breakfast_tray", &"mail_pigeonholes",
+	&"found_drawer", &"boot_scraper", &"west_scraper", &"closed_umbrella", &"entrance_mat", &"backgammon", &"chess_endgame", &"folding_fan",
+	&"silk_parasol", &"field_camera", &"plate_case", &"staff_chest", &"sample_case", &"flask_book", &"private_memo", &"share_certificate",
+	&"silver_sample", &"salt_creek_gazette", &"bribery_envelope", &"hidden_letters", &"private_accounts", &"double_charge", &"unfinished_letter",
+	&"debt_ledger", &"intercepted_mail", &"laundry_contract", &"prayer_book_map", &"mayors_linen", &"mayors_portrait", &"sheriffs_iou",
+	&"balcony_prints", &"cipher_register", &"ransom_demand", &"sealed_packets", &"true_register", &"saloon_tab", &"telegram_rack", &"tuttle_case",
+	&"correspondence", &"secret_writing_box", &"rail_timetable", &"telegrams", &"book_safe", &"fiddler_drawer", &"newspaper_stand",
+	&"confiscated_rings", &"maids_journal", &"hymnal_manual", &"paris_stereographs", &"aristotles_masterpiece", &"fruits_of_philosophy", &"kama_sutra",
+	&"perfumed_garden", &"social_freedom", &"art_of_seduction", &"bachelors_companion", &"conjugal_happiness", &"marriage_chamber", &"secret_paris",
+	&"denver_directory", &"every_husband", &"madame_florence", &"matrimonial_exercises", &"salesman_confessions", &"french_leaflet",
+	&"mahogany_travel_case", &"plain_wrap_receipt", &"private_catalogue", &"scarlet_case", &"lacquer_tray", &"physicians_case"]
+const LATER_WALL := [
+	&"key_cupboard", &"bell_pull", &"damaged_fastener", &"claim_map", &"landscape_eye", &"observation_panel", &"house_rules", &"crooked_landscape",
+	&"growth_jamb", &"parlour_rules", &"notice_gentlemen"]
+const LATER_METAL := [
+	&"copper_pots", &"roasting_pan", &"kitchen_scales", &"clothes_wringer", &"flat_iron", &"mud_boots", &"corkscrew", &"loaded_dice", &"silver_tray",
+	&"postal_scale", &"sealing_wax", &"letter_opener", &"hidden_tin", &"master_keys", &"tuttle_checks", &"hatpins", &"smoking_cap", &"shaving_roll",
+	&"tuttle_watch", &"calling_case", &"portrait_miniature", &"crank_massager", &"lacquer_pipe"]
+const LATER_GLASS := [
+	&"preserving_jars", &"champagne", &"match_safe", &"breakfast_egg_cup", &"butter_dome", &"bedside_teeth", &"staff_meal", &"discretion_jar",
+	&"vigour_tonic", &"laudanum_script", &"opium_lamp"]
+const LATER_HUNG_GLASS := [
+	&"coach_lantern"]
 ## Structures, whose parts matter; every other one is a simple body or dressing (Sean, 2026-12-23: the cheapest kind that breaks for real).
-const STRUCTURES := [&"dining_chair", &"square_piano", &"ore_cabinet", &"china_cabinet", &"copper_bath"]
+const STRUCTURES := [&"dining_chair", &"square_piano", &"ore_cabinet", &"china_cabinet", &"copper_bath", &"dinner_wagon", &"field_camera"]
+const ALL := FLOOR + WALL + METAL + GLASS + HUNG_GLASS + LATER_FLOOR + LATER_WALL + LATER_METAL + LATER_GLASS + LATER_HUNG_GLASS
 
 var world: Node3D
 var ballistics: Ballistics
@@ -71,15 +98,15 @@ func _wall() -> void:
 	var wall := Structure.new()
 	wall.structure_id = &"hotel_wall"
 	world.add_child(wall)
-	for i in 9:
+	for i in 27:
 		wall.add_member("stud%d" % i, &"stud", &"framing", Vector3(0.05, 4.0, 0.1), Vector3(-8.0 + 2.0 * i, 2.0, -10.07))
 	for i in 26:
-		wall.add_member("board%d" % i, &"board", &"framing", Vector3(17.0, 0.15, 0.02), Vector3(0, 0.075 + 0.15 * i, -10.01))
+		wall.add_member("board%d" % i, &"board", &"framing", Vector3(53.0, 0.15, 0.02), Vector3(18.0, 0.075 + 0.15 * i, -10.01))
 	wall.infer_supports()
 
 
 func test_each_loads_as_its_own_kit_drawn_from_its_model() -> void:
-	for id: StringName in FLOOR + WALL + METAL + GLASS + HUNG_GLASS:
+	for id: StringName in ALL:
 		var def := PropKit.definition(id)
 		check(not def.is_empty() and def.id == String(id) and bool(def.get("in_game", false)), "%s: its own kit file, in the game" % id)
 		for ext in ["albedo", "orm"]:
@@ -111,7 +138,7 @@ func test_each_loads_as_its_own_kit_drawn_from_its_model() -> void:
 ## Each is the kind it says (docs/briefs/chatgpt-assets.md): a structure only where its parts matter; a simple body or dressing one box
 ## (the mantel's three round its opening, its iron plates beside), drawn from one mesh every copy shares.
 func test_each_is_the_cheapest_kind_that_breaks() -> void:
-	for id: StringName in FLOOR + WALL + METAL + GLASS + HUNG_GLASS:
+	for id: StringName in ALL:
 		var def := PropKit.definition(id)
 		check_eq(def.breaks_as == "structure", id in STRUCTURES, "%s: a %s" % [id, def.breaks_as])
 		if def.kind != "members" or id in STRUCTURES:
@@ -120,7 +147,7 @@ func test_each_is_the_cheapest_kind_that_breaks() -> void:
 	var a := await _place(&"bedside_cabinet")
 	var b := await _place(&"bedside_cabinet", Vector3(3, 0, 0))
 	check(a.get_members()[0].drawn_mesh() == b.get_members()[0].drawn_mesh(), "two cabinets draw one mesh")
-	check(a.batch_nodes()[0].mesh == b.batch_nodes()[0].mesh and a._shadow.mesh == b._shadow.mesh, "and one batch and shadow (KitProp._share_as_made)")
+	check(a.batch_nodes()[0].mesh == b.batch_nodes()[0].mesh and a._shadow.mesh == b._shadow.mesh, "and one batch and shadow (Structure.shared_mesh)")
 	var m := b.get_members()[0]
 	await _fire(m.global_position + Vector3(0, 0, 3), m.global_position)
 	await physics_frames(10)
@@ -131,20 +158,24 @@ func test_each_is_the_cheapest_kind_that_breaks() -> void:
 
 func test_they_stand_and_hang() -> void:
 	var x := -50.0
-	for id: StringName in FLOOR:
-		var p := await _place(id, Vector3(x, 0, 0))
+	var z := 0.0
+	for id: StringName in FLOOR + LATER_FLOOR:
+		var p := await _place(id, Vector3(x, 0, z))
 		x += 3.0
+		if x > 50.0:
+			x = -50.0
+			z += 3.5
 		await physics_frames(20)
 		var fell := p.settle()
 		print("  %s: %d members, %.1f kg, %d batches" % [id, p.member_count(), p.mass(), p.batch_count()])
 		check(fell.is_empty() and not p.loose and _broken(p).is_empty(), "%s stands (%s)" % [id, fell])
 	_wall()
 	x = -6.0
-	for id: StringName in WALL:
+	for id: StringName in WALL + LATER_WALL:
 		var p := await _place(id, Vector3(x, 1.8, -10.0))
 		x += 3.0
 		check(p.hung() and not p.loose, "%s hangs on its nails" % id)
-	for id: StringName in HUNG_GLASS:
+	for id: StringName in HUNG_GLASS + LATER_HUNG_GLASS:
 		var g := PropKit.make(id) as GlassProp
 		world.add_child(g)
 		var nail := PropKit.vec(g.definition.hangs.nails[0])
@@ -158,7 +189,8 @@ func test_one_ball_breaks_a_board_not_the_piece() -> void:
 	var x := -40.0
 	var aim := {&"ore_cabinet": "foot", &"parlour_mantel": "head", &"square_piano": "fallboard", &"dining_chair": "seat_rail_left", &"china_cabinet": "foot",
 			&"tall_clock": "body", &"bedside_cabinet": "body", &"hotel_screen": "body", &"hotel_trunk": "body", &"copper_bath": "side_0", &"polish_box": "body",
-			&"hotel_safe": "body"}
+			&"hotel_safe": "body", &"dinner_wagon": "deck_2", &"field_camera": "camera", &"icebox": "body", &"mail_pigeonholes": "body",
+			&"linen_cart": "body", &"cellar_rack": "body", &"meat_safe": "body"}
 	for id: StringName in aim:
 		var p := await _place(id, Vector3(x, 0, 6.0))
 		x += 4.0
@@ -207,10 +239,10 @@ func test_the_bath_holds_water_and_leaks_when_holed() -> void:
 
 
 func test_glass_shatters_and_silver_does_not() -> void:
-	var x := -20.0
-	for id: StringName in GLASS + METAL:
+	var x := -55.0
+	for id: StringName in GLASS + METAL + LATER_GLASS + LATER_METAL:
 		var p := PropKit.make(id) as GlassProp
-		check(p != null and (p is LooseProp) == (id in METAL), "%s: the kind it should be" % id)
+		check(p != null and (p is LooseProp) == (id in METAL + LATER_METAL), "%s: the kind it should be" % id)
 		if p == null:
 			continue
 		world.add_child(p)
@@ -220,7 +252,7 @@ func test_glass_shatters_and_silver_does_not() -> void:
 		check(not p.broken and absf(p.body.global_position.y) < 0.1, "%s lies where it's put" % id)
 		var hit := PropKit.vec(p.definition.hit.at) if p.definition.has("hit") else Vector3.UP * PropKit.vec(p.definition.size).y * 0.5
 		await _fire(p.body.global_transform * hit + Vector3(0, 0, 2.0), p.body.global_transform * hit)
-		check(p.broken == (id in GLASS), "%s: %s" % [id, "a ball shatters it" if id in GLASS else "a ball knocks it, no more"])
+		check(p.broken == (id in GLASS + LATER_GLASS), "%s: %s" % [id, "a ball shatters it" if id in GLASS + LATER_GLASS else "a ball knocks it, no more"])
 
 
 func test_a_man_in_the_dining_chair_and_dropped_on_it() -> void:
@@ -276,7 +308,7 @@ func test_the_plan_and_the_dressing_name_them() -> void:
 	for room: Dictionary in plan.rooms:
 		for p: Dictionary in room.props:
 			planned[StringName(p.get("kit", ""))] = true
-	for id: StringName in FLOOR + WALL + METAL + GLASS + HUNG_GLASS:
+	for id: StringName in ALL:
 		check(planned.has(id), "%s is in the hotel's plan" % id)
 	var dressing: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://experiments/building_lab/hotel/dressing.json"))
 	var ids := {}

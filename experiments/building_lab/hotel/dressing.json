@@ -241,6 +241,160 @@
 				"use": "the house's money and the guests' valuables"
 			},
 			{
+				"id": "true_register",
+				"kit": "true_register",
+				"at": [
+					15.02,
+					0.965,
+					0.55
+				],
+				"facing": 0,
+				"use": "The guests' names as they gave them, and as they are"
+			},
+			{
+				"id": "master_keys",
+				"kit": "master_keys",
+				"at": [
+					15.32,
+					0.965,
+					0.6
+				],
+				"facing": 20,
+				"use": "The housekeeper's ring"
+			},
+			{
+				"id": "key_cupboard",
+				"kit": "key_cupboard",
+				"at": [
+					17.61,
+					1.55,
+					2.45
+				],
+				"facing": 270,
+				"use": "The staff's key cupboard, open"
+			},
+			{
+				"id": "hidden_tin",
+				"kit": "hidden_tin",
+				"at": [
+					17.35,
+					0,
+					0.35
+				],
+				"facing": 270,
+				"use": "A japanned cash tin, locked, kept where nobody looks"
+			},
+			{
+				"id": "found_drawer",
+				"kit": "found_drawer",
+				"at": [
+					17.1,
+					0,
+					2.7
+				],
+				"facing": 180,
+				"use": "The lost and found"
+			},
+			{
+				"id": "fiddler_drawer",
+				"kit": "fiddler_drawer",
+				"at": [
+					15.0,
+					0,
+					2.7
+				],
+				"facing": 180,
+				"use": "A desk drawer turned over"
+			},
+			{
+				"id": "madame_florence",
+				"kit": "madame_florence",
+				"at": [
+					17.45,
+					0.0,
+					1.6
+				],
+				"facing": 262,
+				"use": "The Private Memoirs of Madame Florence"
+			},
+			{
+				"id": "every_husband",
+				"kit": "every_husband",
+				"at": [
+					17.45,
+					0.0332,
+					1.6
+				],
+				"facing": 269,
+				"use": "What Every Husband Ought to Know"
+			},
+			{
+				"id": "salesman_confessions",
+				"kit": "salesman_confessions",
+				"at": [
+					17.45,
+					0.0574,
+					1.6
+				],
+				"facing": 276,
+				"use": "Confessions of a Travelling Salesman"
+			},
+			{
+				"id": "matrimonial_exercises",
+				"kit": "matrimonial_exercises",
+				"at": [
+					17.45,
+					0.0866,
+					1.6
+				],
+				"facing": 266,
+				"use": "The Illustrated Handbook of Matrimonial Exercises"
+			},
+			{
+				"id": "secret_paris",
+				"kit": "secret_paris",
+				"at": [
+					17.45,
+					0.1108,
+					1.6
+				],
+				"facing": 273,
+				"use": "The Secret Amusements of Paris"
+			},
+			{
+				"id": "art_of_seduction",
+				"kit": "art_of_seduction",
+				"at": [
+					17.45,
+					0.132,
+					1.6
+				],
+				"facing": 263,
+				"use": "The Complete Art of Seduction"
+			},
+			{
+				"id": "denver_directory",
+				"kit": "denver_directory",
+				"at": [
+					17.45,
+					0.1582,
+					1.6
+				],
+				"facing": 270,
+				"use": "The Sporting Gentleman's Directory of Denver"
+			},
+			{
+				"id": "bachelors_companion",
+				"kit": "bachelors_companion",
+				"at": [
+					17.45,
+					0.1754,
+					1.6
+				],
+				"facing": 277,
+				"use": "The Bachelor's Companion After Midnight"
+			},
+			{
 				"id": "tariff",
 				"kit": "hotel_tariff",
 				"at": [
@@ -327,6 +481,171 @@
 				],
 				"facing": 0,
 				"use": "for the chewers"
+			},
+			{
+				"id": "entrance_mat",
+				"kit": "entrance_mat",
+				"at": [
+					13.41,
+					0,
+					0.55
+				],
+				"facing": 0,
+				"use": "A coir mat bound in canvas, 76 cm"
+			},
+			{
+				"id": "mail_pigeonholes",
+				"kit": "mail_pigeonholes",
+				"at": [
+					17.38,
+					0,
+					6.95
+				],
+				"facing": 270,
+				"use": "The desk's thirty pigeonholes, a number under each and the uncollected letters in them, 107 cm high. The numbers are the desk's own, not the rooms'"
+			},
+			{
+				"id": "telegram_rack",
+				"kit": "telegram_rack",
+				"at": [
+					17.42,
+					1.07,
+					6.5
+				],
+				"facing": 270,
+				"use": "The desk's rack of telegrams nobody has called for"
+			},
+			{
+				"id": "discretion_jar",
+				"kit": "discretion_jar",
+				"at": [
+					17.4,
+					1.07,
+					6.95
+				],
+				"facing": 270,
+				"use": "The discretion fund"
+			},
+			{
+				"id": "postal_scale",
+				"kit": "postal_scale",
+				"at": [
+					17.4,
+					1.07,
+					7.35
+				],
+				"facing": 270,
+				"use": "A brass letter balance on a walnut base, its weights beside it"
+			},
+			{
+				"id": "house_rules",
+				"kit": "house_rules",
+				"at": [
+					14.56,
+					1.6,
+					1.3
+				],
+				"facing": 270,
+				"use": "Rules of the house, in a frame"
+			},
+			{
+				"id": "notice_gentlemen",
+				"kit": "notice_gentlemen",
+				"at": [
+					14.56,
+					1.6,
+					2.2
+				],
+				"facing": 270,
+				"use": "A notice to gentlemen, framed"
+			},
+			{
+				"id": "tuttle_case",
+				"kit": "tuttle_case",
+				"at": [
+					17.2,
+					0,
+					8.05
+				],
+				"facing": 270,
+				"use": "Orrin Tuttle's travelling case, O.T. on the lid"
+			},
+			{
+				"id": "tuttle_checks",
+				"kit": "tuttle_checks",
+				"at": [
+					17.2,
+					0.184,
+					8.0
+				],
+				"facing": 250,
+				"use": "Two brass luggage checks on a strap, both number 417"
+			},
+			{
+				"id": "corkscrew",
+				"kit": "corkscrew",
+				"at": [
+					22.35,
+					1.095,
+					1.2
+				],
+				"facing": 250,
+				"use": "A straight-pull corkscrew, a turned crossbar on a steel worm"
+			},
+			{
+				"id": "match_safe",
+				"kit": "match_safe",
+				"at": [
+					22.0,
+					1.095,
+					2.75
+				],
+				"facing": 270,
+				"use": "A porcelain match holder, ten matches in it"
+			},
+			{
+				"id": "saloon_tab",
+				"kit": "saloon_tab",
+				"at": [
+					22.3,
+					1.095,
+					3.0
+				],
+				"facing": 270,
+				"use": "His account at the bar, open"
+			},
+			{
+				"id": "loaded_dice",
+				"kit": "loaded_dice",
+				"at": [
+					21.95,
+					1.095,
+					4.2
+				],
+				"facing": 270,
+				"use": "A pair of bone dice, each with a plug of lead you'd see if you looked"
+			},
+			{
+				"id": "marked_deck",
+				"kit": "marked_deck",
+				"at": [
+					22.0,
+					1.095,
+					4.45
+				],
+				"facing": 270,
+				"use": "A deck of cards fanned on the table, their backs marked"
+			},
+			{
+				"id": "sheriffs_iou",
+				"kit": "sheriffs_iou",
+				"at": [
+					22.35,
+					1.095,
+					5.2
+				],
+				"facing": 270,
+				"use": "The sheriff's note of hand, unpaid"
 			},
 			{
 				"id": "mantel",
@@ -450,6 +769,72 @@
 				"use": "the parlour's palm"
 			},
 			{
+				"id": "bell_pull",
+				"kit": "bell_pull",
+				"at": [
+					3.55,
+					1.6,
+					8.505
+				],
+				"facing": 180,
+				"use": "A tapestry bell pull, 180 cm, its brass clasp and grip. It rings nothing yet"
+			},
+			{
+				"id": "crooked_landscape",
+				"kit": "crooked_landscape",
+				"at": [
+					9.07,
+					1.75,
+					7.6
+				],
+				"facing": 270,
+				"use": "Evening on the Creek"
+			},
+			{
+				"id": "parlour_rules",
+				"kit": "parlour_rules",
+				"at": [
+					9.07,
+					1.6,
+					2.6
+				],
+				"facing": 270,
+				"use": "The parlour's rules, framed"
+			},
+			{
+				"id": "field_camera",
+				"kit": "field_camera",
+				"at": [
+					7.0,
+					0,
+					1.7
+				],
+				"facing": 315,
+				"use": "A travelling photographer's plate camera on its tripod, 151 cm"
+			},
+			{
+				"id": "plate_case",
+				"kit": "plate_case",
+				"at": [
+					7.95,
+					0,
+					2.2
+				],
+				"facing": 300,
+				"use": "The photographer's case of glass plates, its lid up"
+			},
+			{
+				"id": "paris_stereographs",
+				"kit": "paris_stereographs",
+				"at": [
+					0.27,
+					1.193,
+					5.33
+				],
+				"facing": 90,
+				"use": "Five stereograph cards of Paris after hours, banded"
+			},
+			{
 				"id": "china",
 				"kit": "china_cabinet",
 				"at": [
@@ -527,6 +912,61 @@
 				"use": "the good china itself"
 			},
 			{
+				"id": "dinner_wagon",
+				"kit": "dinner_wagon",
+				"at": [
+					7.9,
+					0,
+					8.95
+				],
+				"facing": 0,
+				"use": "The dining room's dinner wagon"
+			},
+			{
+				"id": "silver_tray",
+				"kit": "silver_tray",
+				"at": [
+					7.72,
+					0.901,
+					8.95
+				],
+				"facing": 0,
+				"use": "A silver salver with two loop handles, 78 cm"
+			},
+			{
+				"id": "champagne",
+				"kit": "champagne",
+				"at": [
+					7.6,
+					0.579,
+					8.95
+				],
+				"facing": 0,
+				"use": "The Baron's champagne, a Reims vintage of 1876, foil and wire on the cork"
+			},
+			{
+				"id": "butter_dome",
+				"kit": "butter_dome",
+				"at": [
+					8.32,
+					0.901,
+					8.97
+				],
+				"facing": 0,
+				"use": "A pressed glass butter dish under its dome, 20 cm"
+			},
+			{
+				"id": "breakfast_egg_cup",
+				"kit": "breakfast_egg_cup",
+				"at": [
+					8.24,
+					0.579,
+					8.95
+				],
+				"facing": 0,
+				"use": "A blue fluted egg cup"
+			},
+			{
 				"id": "tall_clock",
 				"kit": "tall_clock",
 				"at": [
@@ -569,6 +1009,17 @@
 				],
 				"facing": 0,
 				"use": "the Baron's window onto the gallery"
+			},
+			{
+				"id": "claim_map",
+				"kit": "claim_map",
+				"at": [
+					11.65,
+					5.715,
+					4.7
+				],
+				"facing": 90,
+				"use": "The surveyor's plan of the claims round Salt Creek, on rollers"
 			},
 			{
 				"id": "bedside_0",
@@ -634,6 +1085,50 @@
 				"use": "to dress behind"
 			},
 			{
+				"id": "portrait_miniature",
+				"kit": "portrait_miniature",
+				"at": [
+					10.84,
+					4.975,
+					5.72
+				],
+				"facing": 170,
+				"use": "A miniature of a lady in a blue dress"
+			},
+			{
+				"id": "mahogany_travel_case",
+				"kit": "mahogany_travel_case",
+				"at": [
+					10.8,
+					4.115,
+					4.0
+				],
+				"facing": 270,
+				"use": "A brass-bound mahogany case, locked"
+			},
+			{
+				"id": "scarlet_case",
+				"kit": "scarlet_case",
+				"at": [
+					10.9,
+					4.115,
+					3.3
+				],
+				"facing": 270,
+				"use": "A scarlet leather case lined in satin, open and empty"
+			},
+			{
+				"id": "french_leaflet",
+				"kit": "french_leaflet",
+				"at": [
+					10.8,
+					4.257,
+					4.0
+				],
+				"facing": 260,
+				"use": "A folded notice in French"
+			},
+			{
 				"id": "trunk_4",
 				"kit": "hotel_trunk",
 				"at": [
@@ -656,6 +1151,17 @@
 				"use": "the hot baths"
 			},
 			{
+				"id": "linen_cart",
+				"kit": "linen_cart",
+				"at": [
+					11.2,
+					4.115,
+					21.9
+				],
+				"facing": 0,
+				"use": "The hotel's linen cart"
+			},
+			{
 				"id": "polish",
 				"kit": "polish_box",
 				"at": [
@@ -665,11 +1171,512 @@
 				],
 				"facing": 270,
 				"use": "the boots are blacked here before breakfast"
+			},
+			{
+				"id": "mud_boots",
+				"kit": "mud_boots",
+				"at": [
+					11.8,
+					0,
+					22.0
+				],
+				"facing": 180,
+				"use": "Muddy boots and the jack that pulls them off"
+			},
+			{
+				"id": "snow_shovel",
+				"kit": "snow_shovel",
+				"at": [
+					12.6,
+					0,
+					20.5
+				],
+				"facing": 270,
+				"use": "A plank snow shovel shod with iron, 126 cm"
+			},
+			{
+				"id": "growth_jamb",
+				"kit": "growth_jamb",
+				"at": [
+					9.96,
+					0.69,
+					21.42
+				],
+				"facing": 90,
+				"use": "A door casing with M's height scored on it, year by year"
+			},
+			{
+				"id": "landscape_eye",
+				"kit": "landscape_eye",
+				"at": [
+					12.55,
+					5.715,
+					6.17
+				],
+				"facing": 0,
+				"use": "The Pass Above Town, in a frame"
+			},
+			{
+				"id": "observation_panel",
+				"kit": "observation_panel",
+				"at": [
+					14.35,
+					5.615,
+					6.17
+				],
+				"facing": 0,
+				"use": "A wall panel on hinges that gives way when it's pressed"
+			},
+			{
+				"id": "boot_scraper",
+				"kit": "boot_scraper",
+				"at": [
+					12.1,
+					0,
+					-0.45
+				],
+				"facing": 0,
+				"use": "A cast iron boot scraper in its tray, 35 cm"
+			},
+			{
+				"id": "west_scraper",
+				"kit": "west_scraper",
+				"at": [
+					23.9,
+					0,
+					-0.45
+				],
+				"facing": 0,
+				"use": "The west door's boot scraper, mud still on it"
+			},
+			{
+				"id": "coach_lantern",
+				"kit": "coach_lantern",
+				"at": [
+					12.2,
+					2.0,
+					-0.04
+				],
+				"facing": 180,
+				"use": "A brougham's carriage lamp on its bracket, eight panes, 56 cm"
+			},
+			{
+				"id": "icebox",
+				"kit": "icebox",
+				"at": [
+					2.5,
+					0,
+					18.63
+				],
+				"facing": 0,
+				"use": "The kitchen's icebox, 102 cm high"
+			},
+			{
+				"id": "preserving_jars",
+				"kit": "preserving_jars",
+				"at": [
+					2.4,
+					1.019,
+					18.6
+				],
+				"facing": 0,
+				"use": "Two jars of the hotel's own"
+			},
+			{
+				"id": "meat_safe",
+				"kit": "meat_safe",
+				"at": [
+					3.75,
+					0,
+					18.64
+				],
+				"facing": 0,
+				"use": "A pine meat safe with a pitched top, 133 cm"
+			},
+			{
+				"id": "mouse_trap",
+				"kit": "mouse_trap",
+				"at": [
+					6.75,
+					0,
+					22.2
+				],
+				"facing": 270,
+				"use": "A drop-door mouse trap"
+			},
+			{
+				"id": "laundry_hamper",
+				"kit": "laundry_hamper",
+				"at": [
+					0.6,
+					0,
+					17.6
+				],
+				"facing": 90,
+				"use": "A willow laundry hamper, 95 cm, for the week's sheets"
+			},
+			{
+				"id": "washboard",
+				"kit": "washboard",
+				"at": [
+					2.88,
+					0,
+					17.6
+				],
+				"facing": 270,
+				"use": "A zinc washboard in a pine frame, 61 cm"
+			},
+			{
+				"id": "cleaning_pail",
+				"kit": "cleaning_pail",
+				"at": [
+					2.55,
+					0,
+					17.95
+				],
+				"facing": 0,
+				"use": "A coopered scrub pail, 30 cm, two iron hoops and a bail"
+			},
+			{
+				"id": "staff_chest",
+				"kit": "staff_chest",
+				"at": [
+					9.35,
+					0,
+					19.4
+				],
+				"facing": 270,
+				"use": "A strapped pine trunk, 73 cm"
+			},
+			{
+				"id": "maids_journal",
+				"kit": "maids_journal",
+				"at": [
+					9.35,
+					0.386,
+					19.25
+				],
+				"facing": 270,
+				"use": "What the maid found, written down"
+			},
+			{
+				"id": "laundry_contract",
+				"kit": "laundry_contract",
+				"at": [
+					9.4,
+					0.386,
+					19.5
+				],
+				"facing": 260,
+				"use": "The promise of fair wages she came for"
+			},
+			{
+				"id": "linen_trolley",
+				"kit": "linen_trolley",
+				"at": [
+					19.72,
+					4.115,
+					11.6
+				],
+				"facing": 270,
+				"use": "The maids' flat trolley"
+			},
+			{
+				"id": "sample_case",
+				"kit": "sample_case",
+				"at": [
+					20.7,
+					4.115,
+					9.6
+				],
+				"facing": 90,
+				"use": "A draper's case, open, its swatches in bundles"
+			},
+			{
+				"id": "bedside_teeth",
+				"kit": "bedside_teeth",
+				"at": [
+					23.98,
+					4.875,
+					9.42
+				],
+				"facing": 270,
+				"use": "Somebody's teeth in a tumbler of water"
+			},
+			{
+				"id": "vigour_tonic",
+				"kit": "vigour_tonic",
+				"at": [
+					24.0,
+					4.875,
+					9.99
+				],
+				"facing": 270,
+				"use": "Manly Vigour, a patent tonic"
+			},
+			{
+				"id": "flask_book",
+				"kit": "flask_book",
+				"at": [
+					21.2,
+					4.715,
+					11.2
+				],
+				"facing": 90,
+				"use": "A hollow book open on the flask inside it"
+			},
+			{
+				"id": "cellar_rack",
+				"kit": "cellar_rack",
+				"at": [
+					15.0,
+					-2.67,
+					14.45
+				],
+				"facing": 180,
+				"use": "A wrought iron wine rack for seven rows, 113 cm high"
 			}
 		]
 	},
 	"waiting": {
 		"_doc": "#2178: ChatGPT's extras at their plan's places, not built: the valley has no memory to spare for them (experiments/prop_lab/hotel_extras/README.md \"The cost\"), and the things on part A's furniture (#2178) stand at its tops' heights. Written by places.py there; its render.gd draws them. Move one into `batches` by its id in live.json.",
+		"office": [
+			{
+				"id": "correspondence",
+				"kit": "correspondence",
+				"at": [
+					17.3,
+					0.76,
+					1.0
+				],
+				"facing": 270,
+				"use": "Private correspondence tied with cord"
+			},
+			{
+				"id": "sealing_wax",
+				"kit": "sealing_wax",
+				"at": [
+					17.2,
+					0.76,
+					1.2
+				],
+				"facing": 270,
+				"use": "A seal, a stick of red wax and a wafer"
+			},
+			{
+				"id": "letter_opener",
+				"kit": "letter_opener",
+				"at": [
+					17.05,
+					0.76,
+					1.4
+				],
+				"facing": 270,
+				"use": "A rosewood paper knife with a silver ferrule"
+			},
+			{
+				"id": "double_charge",
+				"kit": "double_charge",
+				"at": [
+					17.3,
+					0.76,
+					1.65
+				],
+				"facing": 270,
+				"use": "A fare charged twice"
+			},
+			{
+				"id": "debt_ledger",
+				"kit": "debt_ledger",
+				"at": [
+					17.3,
+					0.76,
+					1.85
+				],
+				"facing": 270,
+				"use": "The charges set against her wages"
+			},
+			{
+				"id": "intercepted_mail",
+				"kit": "intercepted_mail",
+				"at": [
+					17.1,
+					0.76,
+					1.75
+				],
+				"facing": 250,
+				"use": "Her letters, opened and never given her"
+			},
+			{
+				"id": "hidden_letters",
+				"kit": "hidden_letters",
+				"at": [
+					17.4,
+					0.76,
+					0.8
+				],
+				"facing": 270,
+				"use": "Letters tied up together"
+			},
+			{
+				"id": "cipher_register",
+				"kit": "cipher_register",
+				"at": [
+					17.1,
+					0.76,
+					0.8
+				],
+				"facing": 270,
+				"use": "The guests who are written down in cipher"
+			},
+			{
+				"id": "balcony_prints",
+				"kit": "balcony_prints",
+				"at": [
+					17.05,
+					0.76,
+					1.05
+				],
+				"facing": 260,
+				"use": "Three photographs taken from a balcony, tied and sealed"
+			},
+			{
+				"id": "ransom_demand",
+				"kit": "ransom_demand",
+				"at": [
+					17.0,
+					0.76,
+					1.6
+				],
+				"facing": 270,
+				"use": "A demand for two hundred dollars"
+			},
+			{
+				"id": "sealed_packets",
+				"kit": "sealed_packets",
+				"at": [
+					17.4,
+					0.76,
+					2.0
+				],
+				"facing": 270,
+				"use": "The judge's private mail, still sealed"
+			},
+			{
+				"id": "confiscated_rings",
+				"kit": "confiscated_rings",
+				"at": [
+					17.45,
+					0.76,
+					1.3
+				],
+				"facing": 270,
+				"use": "The landlady's collection"
+			},
+			{
+				"id": "laudanum_script",
+				"kit": "laudanum_script",
+				"at": [
+					17.5,
+					0.76,
+					1.1
+				],
+				"facing": 270,
+				"use": "A bottle of laudanum on its prescription"
+			},
+			{
+				"id": "plain_wrap_receipt",
+				"kit": "plain_wrap_receipt",
+				"at": [
+					17.0,
+					0.76,
+					1.9
+				],
+				"facing": 270,
+				"use": "A receipt"
+			},
+			{
+				"id": "private_catalogue",
+				"kit": "private_catalogue",
+				"at": [
+					17.2,
+					0.76,
+					2.05
+				],
+				"facing": 270,
+				"use": "Private Articles for Married Persons"
+			}
+		],
+		"lobby": [
+			{
+				"id": "closed_umbrella",
+				"kit": "closed_umbrella",
+				"at": [
+					9.75,
+					0,
+					0.6
+				],
+				"facing": 90,
+				"use": "A silk umbrella, rolled, 102 cm"
+			},
+			{
+				"id": "newspaper_stand",
+				"kit": "newspaper_stand",
+				"at": [
+					15.0,
+					1.07,
+					5.1
+				],
+				"facing": 90,
+				"use": "The lobby's papers on their hoops"
+			},
+			{
+				"id": "telegrams",
+				"kit": "telegrams",
+				"at": [
+					15.05,
+					1.07,
+					3.4
+				],
+				"facing": 90,
+				"use": "Two wires from Denver"
+			},
+			{
+				"id": "rail_timetable",
+				"kit": "rail_timetable",
+				"at": [
+					15.05,
+					1.07,
+					3.7
+				],
+				"facing": 90,
+				"use": "A folded timetable of connections"
+			},
+			{
+				"id": "calling_case",
+				"kit": "calling_case",
+				"at": [
+					14.9,
+					1.07,
+					4.9
+				],
+				"facing": 70,
+				"use": "A pearl shell card case, a visitor's card out of it"
+			}
+		],
+		"bar": [
+			{
+				"id": "card_shim",
+				"kit": "card_shim",
+				"at": [
+					19.8,
+					0,
+					1.2
+				],
+				"facing": 0,
+				"use": "A folded card that stops a table rocking"
+			}
+		],
 		"parlour": [
 			{
 				"id": "tea",
@@ -681,6 +1688,39 @@
 				],
 				"facing": 0,
 				"use": "tea for the ladies and for whoever the Baron wants charmed"
+			},
+			{
+				"id": "chess_endgame",
+				"kit": "chess_endgame",
+				"at": [
+					4.45,
+					0.71,
+					4.4
+				],
+				"facing": 10,
+				"use": "A chess board, seven pieces left on it"
+			},
+			{
+				"id": "backgammon",
+				"kit": "backgammon",
+				"at": [
+					4.7,
+					0.71,
+					4.2
+				],
+				"facing": 30,
+				"use": "A folding backgammon board, a game left on it"
+			},
+			{
+				"id": "folding_fan",
+				"kit": "folding_fan",
+				"at": [
+					4.3,
+					0.71,
+					4.1
+				],
+				"facing": 40,
+				"use": "A gilt and silk fan, open, laid down"
 			}
 		],
 		"dining": [
@@ -1917,6 +2957,226 @@
 				],
 				"facing": 270,
 				"use": "for the letters he writes (Rourke's, S7)"
+			},
+			{
+				"id": "secret_writing_box",
+				"kit": "secret_writing_box",
+				"at": [
+					14.85,
+					4.875,
+					2.5
+				],
+				"facing": 270,
+				"use": "A walnut writing box, open"
+			},
+			{
+				"id": "private_accounts",
+				"kit": "private_accounts",
+				"at": [
+					14.8,
+					4.875,
+					3.3
+				],
+				"facing": 270,
+				"use": "The second wage book, the one that isn't shown"
+			},
+			{
+				"id": "private_memo",
+				"kit": "private_memo",
+				"at": [
+					14.75,
+					4.875,
+					2.8
+				],
+				"facing": 260,
+				"use": "The office copy of a memorandum that should have gone back"
+			},
+			{
+				"id": "share_certificate",
+				"kit": "share_certificate",
+				"at": [
+					14.9,
+					4.875,
+					3.5
+				],
+				"facing": 270,
+				"use": "Fifty shares in the mine, signed and sealed"
+			},
+			{
+				"id": "silver_sample",
+				"kit": "silver_sample",
+				"at": [
+					15.0,
+					4.875,
+					3.15
+				],
+				"facing": 270,
+				"use": "The North Cut specimen, wire silver on a walnut mount, its ticket under it"
+			},
+			{
+				"id": "bribery_envelope",
+				"kit": "bribery_envelope",
+				"at": [
+					14.7,
+					4.875,
+					3.1
+				],
+				"facing": 280,
+				"use": "An envelope for the inspector, three gold pieces showing"
+			},
+			{
+				"id": "mayors_portrait",
+				"kit": "mayors_portrait",
+				"at": [
+					14.95,
+					4.875,
+					2.75
+				],
+				"facing": 270,
+				"use": "A card photograph of the mayor and his wife"
+			},
+			{
+				"id": "salt_creek_gazette",
+				"kit": "salt_creek_gazette",
+				"at": [
+					13.55,
+					4.825,
+					3.2
+				],
+				"facing": 0,
+				"use": "The Salt Creek Gazette, folded to its front page"
+			},
+			{
+				"id": "book_safe",
+				"kit": "book_safe",
+				"at": [
+					13.2,
+					4.825,
+					3.2
+				],
+				"facing": 0,
+				"use": "Sermons on Honesty, volume II"
+			},
+			{
+				"id": "lacquer_tray",
+				"kit": "lacquer_tray",
+				"at": [
+					13.4,
+					4.825,
+					2.95
+				],
+				"facing": 0,
+				"use": "A black lacquer tray, brass at the corners"
+			},
+			{
+				"id": "lacquer_pipe",
+				"kit": "lacquer_pipe",
+				"at": [
+					13.4,
+					4.836,
+					2.9
+				],
+				"facing": 0,
+				"use": "A lacquer pipe, 56 cm"
+			},
+			{
+				"id": "opium_lamp",
+				"kit": "opium_lamp",
+				"at": [
+					13.55,
+					4.836,
+					3.0
+				],
+				"facing": 0,
+				"use": "A small lamp with a jade font under a glass shade. It isn't lit"
+			},
+			{
+				"id": "marriage_chamber",
+				"kit": "marriage_chamber",
+				"at": [
+					14.95,
+					4.875,
+					2.2
+				],
+				"facing": 262,
+				"use": "The Mysteries of the Marriage Chamber"
+			},
+			{
+				"id": "perfumed_garden",
+				"kit": "perfumed_garden",
+				"at": [
+					14.95,
+					4.9132,
+					2.2
+				],
+				"facing": 269,
+				"use": "Le Jardin parfumé"
+			},
+			{
+				"id": "aristotles_masterpiece",
+				"kit": "aristotles_masterpiece",
+				"at": [
+					14.95,
+					4.9424,
+					2.2
+				],
+				"facing": 276,
+				"use": "Aristotle's Masterpiece"
+			},
+			{
+				"id": "hymnal_manual",
+				"kit": "hymnal_manual",
+				"at": [
+					14.95,
+					4.9666,
+					2.2
+				],
+				"facing": 266,
+				"use": "A marriage guide cut into a hymnal"
+			},
+			{
+				"id": "kama_sutra",
+				"kit": "kama_sutra",
+				"at": [
+					14.95,
+					4.9906,
+					2.2
+				],
+				"facing": 273,
+				"use": "The Kama Sutra of Vatsyayana, in its seven paper parts. Its cover's date made 1882 (Sean, #2223)"
+			},
+			{
+				"id": "fruits_of_philosophy",
+				"kit": "fruits_of_philosophy",
+				"at": [
+					14.95,
+					5.0074,
+					2.2
+				],
+				"facing": 263,
+				"use": "Fruits of Philosophy"
+			},
+			{
+				"id": "social_freedom",
+				"kit": "social_freedom",
+				"at": [
+					14.95,
+					5.0124,
+					2.2
+				],
+				"facing": 270,
+				"use": "A Speech on the Principles of Social Freedom"
+			},
+			{
+				"id": "conjugal_happiness",
+				"kit": "conjugal_happiness",
+				"at": [
+					14.95,
+					5.0164,
+					2.2
+				],
+				"facing": 277,
+				"use": "The Gentleman's Guide to Conjugal Happiness"
 			}
 		],
 		"suite_bed": [
@@ -1985,6 +3245,236 @@
 				],
 				"facing": 180,
 				"use": "under the bed"
+			},
+			{
+				"id": "breakfast_tray",
+				"kit": "breakfast_tray",
+				"at": [
+					9.7,
+					4.835,
+					3.9
+				],
+				"facing": 180,
+				"use": "A folding tray on short legs, for breakfast in bed"
+			},
+			{
+				"id": "smoking_cap",
+				"kit": "smoking_cap",
+				"at": [
+					8.3,
+					4.9665,
+					3.6
+				],
+				"facing": 90,
+				"use": "A velvet smoking cap with a tassel"
+			},
+			{
+				"id": "hatpins",
+				"kit": "hatpins",
+				"at": [
+					8.25,
+					4.9665,
+					2.5
+				],
+				"facing": 90,
+				"use": "Three hatpins stuck in a velvet pad"
+			},
+			{
+				"id": "silk_parasol",
+				"kit": "silk_parasol",
+				"at": [
+					11.3,
+					4.115,
+					0.4
+				],
+				"facing": 0,
+				"use": "A ruffled silk parasol, tied, 55 cm"
+			},
+			{
+				"id": "mayors_linen",
+				"kit": "mayors_linen",
+				"at": [
+					8.25,
+					4.9665,
+					3.1
+				],
+				"facing": 90,
+				"use": "A folded handkerchief with the mayor's monogram, where it shouldn't be"
+			},
+			{
+				"id": "crank_massager",
+				"kit": "crank_massager",
+				"at": [
+					8.25,
+					4.9665,
+					2.3
+				],
+				"facing": 90,
+				"use": "A hand-cranked percussion massager, 28 cm"
+			}
+		],
+		"room_4": [
+			{
+				"id": "shaving_roll",
+				"kit": "shaving_roll",
+				"at": [
+					4.6,
+					4.875,
+					0.5
+				],
+				"facing": 0,
+				"use": "His razor, brush and strop in a canvas roll, the mug beside it"
+			},
+			{
+				"id": "tuttle_watch",
+				"kit": "tuttle_watch",
+				"at": [
+					4.9,
+					4.875,
+					0.5
+				],
+				"facing": 10,
+				"use": "His silver watch, engraved, stopped"
+			},
+			{
+				"id": "physicians_case",
+				"kit": "physicians_case",
+				"at": [
+					5.6,
+					4.875,
+					0.5
+				],
+				"facing": 0,
+				"use": "A doctor's medicine case, open"
+			}
+		],
+		"back_hall": [
+			{
+				"id": "carpet_beater",
+				"kit": "carpet_beater",
+				"at": [
+					12.4,
+					0,
+					20.2
+				],
+				"facing": 0,
+				"use": "A plaited willow carpet beater, 75 cm"
+			}
+		],
+		"kitchen": [
+			{
+				"id": "box_mill",
+				"kit": "box_mill",
+				"at": [
+					3.1,
+					0.74,
+					20.4
+				],
+				"facing": 0,
+				"use": "The kitchen's box coffee mill"
+			},
+			{
+				"id": "kitchen_scales",
+				"kit": "kitchen_scales",
+				"at": [
+					3.8,
+					0.74,
+					20.4
+				],
+				"facing": 0,
+				"use": "Cast iron provision scales, two pans on a beam, 60 cm"
+			},
+			{
+				"id": "copper_pots",
+				"kit": "copper_pots",
+				"at": [
+					3.3,
+					0.86,
+					22.1
+				],
+				"facing": 180,
+				"use": "Two tinned copper saucepans, nested handles, 77 cm across the pair"
+			},
+			{
+				"id": "flat_iron",
+				"kit": "flat_iron",
+				"at": [
+					3.9,
+					0.86,
+					22.0
+				],
+				"facing": 180,
+				"use": "A one-piece flatiron, 18 cm"
+			},
+			{
+				"id": "roasting_pan",
+				"kit": "roasting_pan",
+				"at": [
+					3.5,
+					0.74,
+					20.6
+				],
+				"facing": 0,
+				"use": "A copper roasting tray with two bail handles, 62 cm"
+			},
+			{
+				"id": "staff_meal",
+				"kit": "staff_meal",
+				"at": [
+					4.2,
+					0.74,
+					20.5
+				],
+				"facing": 0,
+				"use": "Yesterday's paper, cold coffee and crusts"
+			}
+		],
+		"scullery": [
+			{
+				"id": "clothes_wringer",
+				"kit": "clothes_wringer",
+				"at": [
+					1.4,
+					0.5,
+					15.8
+				],
+				"facing": 0,
+				"use": "A hand-cranked wringer that clamps to a tub's edge, 68 cm"
+			}
+		],
+		"room_10": [
+			{
+				"id": "damaged_fastener",
+				"kit": "damaged_fastener",
+				"at": [
+					6.4,
+					5.715,
+					15.3
+				],
+				"facing": 0,
+				"use": "A sash catch prised off its screws, one hole empty"
+			},
+			{
+				"id": "unfinished_letter",
+				"kit": "unfinished_letter",
+				"at": [
+					5.0,
+					4.575,
+					16.8
+				],
+				"facing": 0,
+				"use": "A letter home, not finished, a pencil on it"
+			},
+			{
+				"id": "prayer_book_map",
+				"kit": "prayer_book_map",
+				"at": [
+					5.3,
+					4.575,
+					16.9
+				],
+				"facing": 0,
+				"use": "A prayer book, the route she drew folded in it"
 			}
 		]
 	}

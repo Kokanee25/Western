@@ -1,0 +1,28 @@
+{
+  "_doc": "The housekeeper's ring: three keys that open everything. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day49), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "master_keys",
+  "kind": "loose",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
+  "model": "glb:master_keys",
+  "looks": {
+    "body": "pbr:master_keys"
+  },
+  "size": [
+    0.1174,
+    0.0154,
+    0.1256
+  ],
+  "mass": 0.2,
+  "wall": 0.003,
+  "breaks_at": 4.0,
+  "shatters_kpa": 1000000000.0,
+  "dent": {
+    "radius": 0.03,
+    "shot": 0.004,
+    "kick": 0.006,
+    "fall": 0.003
+  }
+}

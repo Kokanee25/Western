@@ -1,0 +1,37 @@
+{
+  "_doc": "A receipt: the reverend asks for plain paper. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day61), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "plain_wrap_receipt",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "dressing",
+  "wood": "paper",
+  "look": "pbr:plain_wrap_receipt",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "body",
+      "kind": "post",
+      "role": "sheet",
+      "size": [
+        0.2032,
+        0.0052,
+        0.0762
+      ],
+      "at": [
+        0.0,
+        0.0026,
+        0.0
+      ],
+      "solid": 0.6,
+      "draw": {
+        "shape": "mesh",
+        "model": "plain_wrap_receipt",
+        "part": "body"
+      }
+    }
+  ]
+}

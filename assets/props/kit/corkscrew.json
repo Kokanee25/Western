@@ -1,0 +1,40 @@
+{
+  "_doc": "A straight-pull corkscrew, a turned crossbar on a steel worm. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day33), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "corkscrew",
+  "kind": "loose",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
+  "model": "glb:corkscrew",
+  "looks": {
+    "body": "pbr:corkscrew"
+  },
+  "size": [
+    0.085,
+    0.022,
+    0.1108
+  ],
+  "mass": 0.12,
+  "hit": {
+    "size": [
+      0.085,
+      0.022,
+      0.1108
+    ],
+    "at": [
+      0.0,
+      0.011,
+      -0.0
+    ]
+  },
+  "wall": 0.003,
+  "breaks_at": 4.0,
+  "shatters_kpa": 1000000000.0,
+  "dent": {
+    "radius": 0.03,
+    "shot": 0.004,
+    "kick": 0.006,
+    "fall": 0.003
+  }
+}

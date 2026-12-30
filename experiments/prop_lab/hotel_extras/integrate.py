@@ -41,20 +41,20 @@ KIT, MODELS = GAME / "assets/props/kit", GAME / "assets/props/models"
 
 # The commit reviewed on each day's branch (chatgpt/hotel-day<N>).
 REFS = json.loads((HERE / "refs.json").read_text())
-MADE = ("Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day%d), "
+MADE = ("Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day%s), "
         "reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.")
 LADDER = ("sill", "post", "furniture_frame", "furniture_top", "trim")
 TOUCH = 0.012  # a support's boxes meet within this (Structure.CONTACT_EPSILON)
 
 
-def repack(b: bytes, kid: str, keep=None, shift=(0, 0, 0), rename=None, fuse=None) -> bytes:
-    """The GLB with only its mesh nodes (those `keep` matches), moved by `shift`, its images beside it; those `fuse` gives one name are
+def repack(b: bytes, kid: str, keep=None, shift=(0, 0, 0), rename=None, lay=False, fuse=None) -> bytes:
+    """The GLB with only its mesh nodes (those `keep` matches), moved by `shift` (and laid on its back, its front up, by `lay`), its images beside it; those `fuse` gives one name are
     one mesh of that name."""
     j, buf = barber.read_glb(b)
     rename = rename or {}
     out, views, accs = bytearray(), [], []
 
-    def accessor(i: int, move) -> int:
+    def accessor(i: int, move, turn=False) -> int:
         a = dict(j["accessors"][i])
         v = j["bufferViews"][a["bufferView"]]
         assert "byteStride" not in v and "sparse" not in a, kid
@@ -66,6 +66,12 @@ def repack(b: bytes, kid: str, keep=None, shift=(0, 0, 0), rename=None, fuse=Non
             data = struct.pack("<%df" % len(f), *f)
             f = struct.unpack("<%df" % len(f), data)
             a["min"], a["max"] = [min(f[k::3]) for k in range(3)], [max(f[k::3]) for k in range(3)]
+        if turn:  # y to -z, z to y
+            f = np.frombuffer(data, "<f4").reshape(a["count"], -1).copy()
+            f[:, 1], f[:, 2] = f[:, 2].copy(), -f[:, 1]
+            data = f.tobytes()
+            if "min" in a:
+                a["min"], a["max"] = f[:, :3].min(0).tolist(), f[:, :3].max(0).tolist()
         out.extend(b"\0" * (-len(out) % 4))
         views.append({"buffer": 0, "byteOffset": len(out), "byteLength": len(data), **({"target": v["target"]} if "target" in v else {})})
         out.extend(data)
@@ -81,7 +87,7 @@ def repack(b: bytes, kid: str, keep=None, shift=(0, 0, 0), rename=None, fuse=Non
         by = [shift[k] + n.get("translation", (0, 0, 0))[k] for k in range(3)]  # (a door's own pivot, baked in)
         prims = []
         for p in j["meshes"][n["mesh"]]["primitives"]:
-            q = {"attributes": {k: accessor(i, by if k == "POSITION" else None) for k, i in p["attributes"].items()}, "material": 0}
+            q = {"attributes": {k: accessor(i, by if k == "POSITION" else None, lay and k in ("POSITION", "NORMAL", "TANGENT")) for k, i in p["attributes"].items()}, "material": 0}
             q["indices"] = accessor(p["indices"], None)
             prims.append(q)
         name = rename.get(n["name"], n["name"])
@@ -332,6 +338,9 @@ detect_3d/compress_to=0
 METAL = 159  # the most a map's metal is (0.62, the kit's stoves and lanterns): the house shares one dim reflection probe, so a purer metal mirrors black
 SILVER = 191  # silver's (0.75): at 0.62 its near-white paint read as plaster by day (the critic, #2178), so its paint goes down too:
 SILVER_PAINT = 0.8
+# Long but plain (a board, a basket, iron): 512 px does for them, a quarter of the memory.
+SMALL = ("snow_shovel", "washboard", "carpet_beater", "laundry_hamper", "copper_pots", "roasting_pan", "breakfast_tray", "closed_umbrella", "growth_jamb",
+         "entrance_mat", "linen_trolley", "mud_boots", "clothes_wringer", "cellar_rack", "silver_tray")
 ROSEWOOD = ("square_piano", "hotel_piano_stool")  # their red wood read as shingles on the lid and as cloth on the legs
 
 
@@ -364,12 +373,24 @@ def rosewood(albedo: Image.Image, orm: Image.Image):
     return Image.fromarray(a.clip(0, 255).round().astype(np.uint8)), Image.fromarray(o)
 
 
+def dated(albedo: Image.Image) -> Image.Image:
+    """The Kama Sutra's cover reads PART I, 1883 (its first English printing), a year late for the game: Sean's word (#2223) is 1882. Its
+    last figure's lower half turned round makes the 3 a 2."""
+    a = np.asarray(albedo).copy()
+    ink = a[768:774, 89:91].mean((0, 1))
+    a[759:778, 66:79] = a[759:778, 66:79][::-1]
+    a[766:776, 79:81] = ink
+    return Image.fromarray(a)
+
+
 def maps(albedo: bytes, orm: bytes, side: int, kid: str):
     """Its two maps no wider than `side`, as RGB PNGs, their metals and woods as this game's light needs them; its ORM half as wide as
     its paint (its shine shows less than its colour, and it's a quarter of the memory)."""
     both = []
     for png in (albedo, orm):
         im = Image.open(io.BytesIO(png)).convert("RGB")
+        if kid == "kama_sutra" and not both:
+            im = dated(im)
         both.append(im.resize((side, side), Image.LANCZOS) if im.width > side else im)
     both = silver(*both)
     if kid in ROSEWOOD:
@@ -397,14 +418,14 @@ def one(kid: str):
     """A prop's files and faults."""
     files, faults, spec = {}, [], PROPS[kid]
     day, src = spec["day"], spec["src"]
-    at = f"hotel_day{day}/{src}/{src}"
+    at = f"hotel_day{str(day).split('-')[0]}/{src}/{src}"  # ("51-scandal", a second branch of day 51)
     src_glb, how = barber.git_bytes(REFS[str(day)], f"{at}.glb"), (kid, spec.get("keep"), spec.get("shift", (0, 0, 0)),
-                 dict(spec.get("rename", {}), **({"pendulum": "PendulumBob"} if spec.get("clock") else {})))
+                 dict(spec.get("rename", {}), **({"pendulum": "PendulumBob"} if spec.get("clock") else {})), spec.get("lay", False))
     glb = repack(src_glb, *how)
     boxes = barber.mesh_boxes(barber.read_glb(glb)[0]).values()
     long = max(max(b[1][k] + b[0][k] / 2 for b in boxes) - min(b[1][k] - b[0][k] / 2 for b in boxes) for k in range(3))
     raw = [barber.git_bytes(REFS[str(day)], f"{at}_{m}.png") for m in ("albedo", "orm")]
-    for m, png in zip(("albedo", "orm"), maps(*raw, 512 if long < 0.6 else 1024, kid)):
+    for m, png in zip(("albedo", "orm"), maps(*raw, 512 if long < 0.6 or kid in SMALL else 1024, kid)):
         files[MODELS / f"{kid}_{m}.png"] = png
     d = {"_doc": f"{spec['doc']} {MADE % day}", "id": kid, "kind": spec["kind"], "in_game": True, "fixture": True,
          "factory": "experiments/prop_lab/hotel_extras/integrate.py", "breaks_as": spec["as"]}

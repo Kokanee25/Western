@@ -12,6 +12,10 @@ floor's 4.115); facing in degrees, 0 its front to +z, 90 to +x.
 import json
 import pathlib
 
+from places_30_61 import B, PILES, PLACES
+from props import PROPS
+
+HERE = pathlib.Path(__file__).resolve().parent
 GAME = pathlib.Path(__file__).resolve().parents[3]
 PLAN = GAME / "tools/props/building_plans/hotel.json"
 DRESSING = GAME / "experiments/building_lab/hotel/dressing.json"
@@ -71,6 +75,8 @@ SOURCES.update({
     "doornumber": ("Porcelain door number (dealer)", "date uncertain", "https://www.ebay.com/itm/226077331087", "3 x 2 1/4 in"),
     "hotelkey": ("Victorian hotel key and tag (dealer)", "1800s", "https://www.etsy.com/listing/4465000920/rare-vintage-1800s-victorian-era-hotel", "a 3 1/4 x 2 in tag, a 3 1/2 in key"),
 })
+# Days 30 to 61: the first source each prop's README on ChatGPT's branch cites, as it gives it.
+SOURCES.update({f"gpt_{k}": tuple(v) for k, v in json.loads((HERE / "sources_30_61.json").read_text()).items()})
 # Reviewed and sent back (README.md "The verdicts"): on the plan as jobs still to make, each with what its fix asks.
 FIXES = [
     ("parlour", {"id": "flowers", "kit": "floral_centrepiece", "job": "the house's one vase of flowers", "size_cm": [25, 25, 49], "material": "a silver-plated vase, late-June garden flowers",
@@ -191,8 +197,17 @@ SWAPPED = {("bar", "spittoons"), ("lobby", "spittoons"), ("parlour", "piano"), (
            ("suite_parlour", "ink"), ("suite_bed", "lamp"), ("suite_bed", "basin"), ("suite_bed", "pot"), ("room_4", "pot"), ("room_4", "trunk"), ("bath", "tub")}
 QTY = {("grand_hall", "runner"): 12, ("grand_hall", "brackets"): 9, ("bar", "spittoons"): 3,
        ("hall", "door_plates"): 10, ("corridor", "sewing"): 1, ("room_4", "pot"): 1}
+LATER = [(room, kit, (kit, at, facing), where, now) for room, kit, at, facing, where, now in PLACES]
+for (room, at, where, now), kits in PILES.items():
+    y = at[1]
+    for i, kit in enumerate(kits):  # each on the one under it, not squared up
+        LATER.append((room, kit, (kit, (at[0], round(y, 4), at[2]), 270 + (i * 7) % 17 - 8), where, now))
+        y += json.loads((GAME / f"assets/props/kit/{kit}.json").read_text())["members"][0]["size"][1]
+for room, kit, (_, at, facing), where, now in LATER:
+    ROOMS.setdefault(room, []).append((kit, kit, PROPS[kit]["doc"].split(": ")[0].rstrip("."), [f"gpt_{kit}"], where, [(kit, kit, at, facing)]))
+assert len({k[1] for k in LATER}) == len(LATER) and {k[1] for k in LATER} | {"ivory_companion"} >= {k for k, v in PROPS.items() if int(str(v["day"])[:2]) >= 30}
 # What's built now (the rest wait for the valley's memory: README.md "The cost").
-LIVE = set(json.loads((pathlib.Path(__file__).parent / "live.json").read_text()))
+LIVE = set(json.loads((pathlib.Path(__file__).parent / "live.json").read_text())) | {k[1] for k in LATER if k[4] == B}
 
 
 def main():

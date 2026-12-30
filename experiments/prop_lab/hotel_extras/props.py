@@ -1,5 +1,5 @@
 """The table integrate.py writes the hotel's extras from (#2178): one entry a prop ChatGPT made for the hotel on
-chatgpt/hotel-day11 to -day29 that the review passed. The verdicts, and the ones left out, are in README.md.
+chatgpt/hotel-day11 to -day61 that the review passed (and, from day 30, Sean: #2223). The verdicts, and the ones left out, are in README.md.
 
 Each prop is the cheapest kind that still breaks as it should (Sean, 2026-12-23; docs/briefs/chatgpt-assets.md, "Three kinds of prop"):
 - `members`, a structure: a thing whose parts matter. Its members as (pattern of part names, role[, extras]); every other part rides
@@ -131,3 +131,186 @@ members("copper_bath", 24, "The bath room's bath: a copper liner in a panelled p
         extra={"holds": {"from": 0.06, "to": 0.45, "radius": [0.52, 0.52]}, "contents": {"liquid": "water", "litres": 150.0}})
 loose("ice_pitcher", 25, "A silver-plated tilting ice-water pitcher on its stand, 46 cm.", 3.0)
 loose("sewing_case", 20, "A small leather sewing case, open: four bobbins, a pincushion, a thimble, buttons.", 0.35)
+
+
+# === days 30 to 61: the 58 that passed and the 77 Sean said yes to (#2223), less the one kept out (README.md) ===
+def hung(kid, day, doc, wood, wide, high, solid=None, dressing=True, src=None, **kw):
+    """A thing on a wall: one piece on two nails near its top (`wide`, `high`: how far from its middle they are)."""
+    whole(kid, day, doc, wood, "panel", src=src, solid=solid, dressing=dressing, nails=[[-wide, high, None], [wide, high, None]], **kw)
+
+
+def paper(kid, day, doc, src=None, **kw):
+    """A letter, a receipt, a page: it burns, a ball goes through it, it comes down with its desk."""
+    whole(kid, day, doc, "paper", "sheet", src=src, solid=0.6, dressing=True, **kw)
+
+
+def book(kid, day, doc, src=None):
+    whole(kid, day, doc, "paper", "sheet", src=src, solid=0.8)
+
+
+# --- the kitchen, the pantry and the scullery -------------------------------------------------------------------
+loose("copper_pots", 31, "Two tinned copper saucepans, nested handles, 77 cm across the pair.", 3.4)
+loose("roasting_pan", 31, "A copper roasting tray with two bail handles, 62 cm.", 2.6)
+whole("box_mill", 43, "The kitchen's box coffee mill: an iron hopper and crank on an oak box, a drawer for the grounds.", "oak", "base")
+loose("kitchen_scales", 48, "Cast iron provision scales, two pans on a beam, 60 cm.", 6.5)
+whole("icebox", 48, "The kitchen's icebox, 102 cm high: oak, zinc lined, ice above and the cold shelves below. Shut (its doors don't open yet).", "oak", "base", solid=0.3)
+whole("meat_safe", 48, "A pine meat safe with a pitched top, 133 cm: pierced tin in its doors, to keep the flies off.", "framing", "base", solid=0.15)
+glass("preserving_jars", 48, "Two jars of the hotel's own: plums and pickles, 23 cm.", 2.2, ["jar_.", "contents_."], looks={"jar_.": "glass:clear"}, breaks_at=2.5)
+whole("mouse_trap", 51, "A drop-door mouse trap: a pine sill, wire sides.", "framing", "base")
+
+# --- the back hall, the laundry and the maids' work -------------------------------------------------------------
+whole("carpet_beater", 30, "A plaited willow carpet beater, 75 cm.", "straw", "sheet")
+whole("cleaning_pail", 30, "A coopered scrub pail, 30 cm, two iron hoops and a bail.", "oak", "base", solid=0.2)
+whole("laundry_hamper", 30, "A willow laundry hamper, 95 cm, for the week's sheets.", "straw", "base")
+loose("clothes_wringer", 44, "A hand-cranked wringer that clamps to a tub's edge, 68 cm.", 9.0)
+loose("flat_iron", 44, "A one-piece flatiron, 18 cm: two or three stand on the range on wash day.", 2.8)
+whole("linen_cart", 44, "The hotel's linen cart: a willow basket on a wheeled ash frame, 152 cm. It doesn't roll yet.", "framing", "base", solid=0.12)
+whole("washboard", 44, "A zinc washboard in a pine frame, 61 cm.", "framing", "panel")
+whole("snow_shovel", 47, "A plank snow shovel shod with iron, 126 cm: there since the winter.", "framing", "panel")
+whole("linen_trolley", 51, "The maids' flat trolley: four planks on small iron wheels, a basket roped on, 80 cm.", "framing", "base", solid=0.3)
+loose("mud_boots", 51, "Muddy boots and the jack that pulls them off.", 2.4)
+
+# --- the cellar and the bar -------------------------------------------------------------------------------------
+whole("cellar_rack", 33, "A wrought iron wine rack for seven rows, 113 cm high.", "iron", "base", solid=0.05)
+loose("corkscrew", 33, "A straight-pull corkscrew, a turned crossbar on a steel worm.", 0.12)
+glass("champagne", 40, "The Baron's champagne, a Reims vintage of 1876, foil and wire on the cork.", 1.6, ["glass"], looks={"glass": "glass:green"}, breaks_at=3.0, contents={"liquid": "whiskey", "litres": 0.75, "colour": [0.85, 0.72, 0.38]})
+glass("match_safe", 45, "A porcelain match holder, ten matches in it.", 0.2, ["cup"], breaks_at=2.5, shards=5)
+loose("loaded_dice", 53, "A pair of bone dice, each with a plug of lead you'd see if you looked.", 0.02)
+paper("marked_deck", 53, "A deck of cards fanned on the table, their backs marked.")
+paper("card_shim", 51, "A folded card that stops a table rocking.")
+
+# --- the dining room -------------------------------------------------------------------------------------------
+members("dinner_wagon", 32, "The dining room's dinner wagon: three mahogany shelves on four turned posts and brass casters, 97 cm.", "walnut",
+        [("post_.", "leg", {"solid": 0.5}), ("deck_.", "top", {"solid": 0.35})], one={**{f"post_{i}": f"(post|foot|fork|wheel)_{i}" for i in range(4)}, "deck_0": "(shelf_0|end_0|apron_0|stop_0).*", "deck_1": "(shelf_1|end_1|apron_1|stop_1).*", "deck_2": "(shelf_2|end_2|apron_2|stop_2).*"})
+loose("silver_tray", 32, "A silver salver with two loop handles, 78 cm.", 2.3)
+glass("breakfast_egg_cup", 43, "A blue fluted egg cup.", 0.1, ["cup", "rim"], breaks_at=2.0, shards=5)
+whole("breakfast_tray", 43, "A folding tray on short legs, for breakfast in bed.", "oak", "sheet")
+glass("butter_dome", 43, "A pressed glass butter dish under its dome, 20 cm.", 1.3, ["saucer", "dome", "finial"], looks={"saucer|dome|finial": "glass:flint"}, breaks_at=2.0)
+
+# --- the office and the front desk ----------------------------------------------------------------------------
+whole("mail_pigeonholes", 42, "The desk's thirty pigeonholes, a number under each and the uncollected letters in them, 107 cm high. The numbers are the desk's own, not the rooms'.", "oak", "base", solid=0.2)
+loose("postal_scale", 34, "A brass letter balance on a walnut base, its weights beside it.", 0.9)
+loose("sealing_wax", 34, "A seal, a stick of red wax and a wafer.", 0.15)
+loose("letter_opener", 42, "A rosewood paper knife with a silver ferrule.", 0.08)
+loose("hidden_tin", 49, "A japanned cash tin, locked, kept where nobody looks.", 0.8)
+hung("key_cupboard", 49, "The staff's key cupboard, open: a row of hooks, some of them empty.", "oak", 0.12, 0.2)
+loose("master_keys", 49, "The housekeeper's ring: three keys that open everything.", 0.2)
+whole("found_drawer", 51, "The lost and found: a drawer with a glove, spectacles, a wedding band and three keys.", "oak", "base", solid=0.35)
+loose("tuttle_checks", 51, "Two brass luggage checks on a strap, both number 417.", 0.08, lay=True, shift=[0, -0.0445, 0.003])
+
+# --- the porch, the lobby and the parlour ----------------------------------------------------------------------
+whole("boot_scraper", 41, "A cast iron boot scraper in its tray, 35 cm.", "iron", "base", solid=0.15, dressing=True)
+whole("west_scraper", 51, "The west door's boot scraper, mud still on it.", "iron", "base", solid=0.4, dressing=True)
+whole("closed_umbrella", 41, "A silk umbrella, rolled, 102 cm.", "framing", "panel", solid=0.4)
+glass("coach_lantern", 41, "A brougham's carriage lamp on its bracket, eight panes, 56 cm.", 2.2, ["pane_.", "chimney"], looks={"pane_.|chimney": "glass:pane"}, breaks_at=2.0, nail=[0.0, 0.1, 0.01], **{"as": "dressing"})
+whole("entrance_mat", 41, "A coir mat bound in canvas, 76 cm.", "canvas", "sheet", dressing=True)
+hung("bell_pull", 40, "A tapestry bell pull, 180 cm, its brass clasp and grip. It rings nothing yet.", "canvas", 0.03, 0.88)
+whole("backgammon", 45, "A folding backgammon board, a game left on it.", "walnut", "sheet")
+whole("chess_endgame", 45, "A chess board, seven pieces left on it.", "walnut", "sheet", box={"body": [[0.4, 0.024, 0.4], [0, 0.012, 0]]}, solid=0.8)
+whole("folding_fan", 46, "A gilt and silk fan, open, laid down.", "canvas", "sheet", lay=True, shift=[0, -0.1275, 0.008])
+loose("hatpins", 46, "Three hatpins stuck in a velvet pad.", 0.06)
+whole("silk_parasol", 46, "A ruffled silk parasol, tied, 55 cm.", "canvas", "panel", solid=0.3)
+members("field_camera", 51, "A travelling photographer's plate camera on its tripod, 151 cm: three ash legs, a bellows, a brass lens.", "walnut",
+        [("leg_.", "leg", {"solid": 0.12}), ("camera", "top", {"solid": 0.25})], one={"leg_0": "(leg|fork|shoe|brace)_0.*", "leg_1": "(leg|fork|shoe|brace)_1.*", "leg_2": "(leg|fork|shoe|brace)_2.*", "camera": "head|swivel|bed|runner_.|track_.|post_.*|rail_.*|corner_.*|knob_.*|lensboard|plate_holder|dark_slide|slide_grip|bellows|barrel|lens|cap|rack_wheel"},
+        feet=0.08)
+whole("plate_case", 51, "The photographer's case of glass plates, its lid up.", "framing", "base", solid=0.25)
+
+# --- the guests' rooms ----------------------------------------------------------------------------------------
+whole("staff_chest", 35, "A strapped pine trunk, 73 cm: all a maid owns.", "framing", "base", solid=0.25)
+hung("damaged_fastener", 37, "A sash catch prised off its screws, one hole empty.", "iron", 0.02, 0.015)
+whole("sample_case", 38, "A draper's case, open, its swatches in bundles.", "framing", "base", solid=0.2)
+glass("bedside_teeth", 51, "Somebody's teeth in a tumbler of water.", 0.35, ["tumbler", "lip", "water"], looks={"tumbler|lip": "glass:flint", "water": "glass:aqua"}, breaks_at=2.5, shards=6)
+whole("flask_book", 51, "A hollow book open on the flask inside it.", "paper", "sheet", solid=0.5)
+loose("smoking_cap", 52, "A velvet smoking cap with a tassel.", 0.12)
+
+# --- Sean's group a: the mine fraud ----------------------------------------------------------------------------
+hung("claim_map", 36, "The surveyor's plan of the claims round Salt Creek, on rollers.", "paper", 0.3, 0.31, solid=0.3)
+paper("private_memo", 36, "The office copy of a memorandum that should have gone back.")
+paper("share_certificate", 36, "Fifty shares in the mine, signed and sealed.")
+whole("silver_sample", 36, "The North Cut specimen, wire silver on a walnut mount, its ticket under it.", "stone", "base", solid=0.6)
+paper("salt_creek_gazette", 43, "The Salt Creek Gazette, folded to its front page.")
+paper("bribery_envelope", 50, "An envelope for the inspector, three gold pieces showing.")
+paper("hidden_letters", 50, "Letters tied up together: a warning from the mine on top.")
+paper("private_accounts", 50, "The second wage book, the one that isn't shown.")
+
+# --- group b: the woman who is held -----------------------------------------------------------------------------
+paper("double_charge", 37, "A fare charged twice: the paid receipt on the bill for it.")
+paper("unfinished_letter", 37, "A letter home, not finished, a pencil on it.")
+paper("debt_ledger", 57, "The charges set against her wages.")
+paper("intercepted_mail", 57, "Her letters, opened and never given her.")
+paper("laundry_contract", 57, "The promise of fair wages she came for.")
+paper("prayer_book_map", 57, "A prayer book, the route she drew folded in it.")
+
+# --- group c: the mayor, and what's kept on people ---------------------------------------------------------------
+paper("mayors_linen", "51-scandal", "A folded handkerchief with the mayor's monogram, where it shouldn't be.")
+paper("mayors_portrait", "51-scandal", "A card photograph of the mayor and his wife.")
+paper("sheriffs_iou", 53, "The sheriff's note of hand, unpaid.")
+paper("balcony_prints", 55, "Three photographs taken from a balcony, tied and sealed.")
+paper("cipher_register", 55, "The guests who are written down in cipher.")
+hung("landscape_eye", 55, "The Pass Above Town, in a frame: one of its trees is a hole with a shutter.", "walnut", 0.15, 0.17)
+hung("observation_panel", 55, "A wall panel on hinges that gives way when it's pressed.", "walnut", 0.12, 0.19)
+paper("ransom_demand", 55, "A demand for two hundred dollars.")
+paper("sealed_packets", 55, "The judge's private mail, still sealed.")
+paper("true_register", 56, "The guests' names as they gave them, and as they are.")
+
+# --- group d: Orrin Tuttle, the guest who never came back ----------------------------------------------------------
+paper("saloon_tab", 51, "His account at the bar, open.")
+loose("shaving_roll", 51, "His razor, brush and strop in a canvas roll, the mug beside it.", 0.9)
+whole("telegram_rack", 51, "The desk's rack of telegrams nobody has called for.", "oak", "base", solid=0.35)
+whole("tuttle_case", 51, "Orrin Tuttle's travelling case, O.T. on the lid.", "leather", "base", solid=0.15)
+loose("tuttle_watch", 51, "His silver watch, engraved, stopped.", 0.15, lay=True, shift=[0, -0.0425, 0.008])
+
+# --- group e: the house and its jokes ------------------------------------------------------------------------------
+paper("correspondence", 34, "Private correspondence tied with cord.")
+whole("secret_writing_box", 40, "A walnut writing box, open: a false rail, and the drawer behind it.", "walnut", "base", solid=0.35)
+hung("house_rules", 41, "Rules of the house, in a frame.", "walnut", 0.05, 0.2)
+paper("rail_timetable", 42, "A folded timetable of connections.")
+paper("telegrams", 42, "Two wires from Denver.")
+loose("calling_case", 46, "A pearl shell card case, a visitor's card out of it.", 0.12)
+whole("book_safe", 50, "Sermons on Honesty, volume II: hollow, with money in it.", "paper", "sheet", solid=0.6)
+loose("portrait_miniature", 50, "A miniature of a lady in a blue dress.", 0.06)
+hung("crooked_landscape", 51, "Evening on the Creek: it won't hang straight.", "walnut", 0.2, 0.24)
+whole("fiddler_drawer", 51, "A desk drawer turned over: a name cut under it.", "oak", "base", solid=0.35)
+hung("growth_jamb", 51, "A door casing with M's height scored on it, year by year.", "framing", 0.03, 0.62)
+whole("newspaper_stand", 51, "The lobby's papers on their hoops.", "oak", "base", solid=0.2)
+hung("parlour_rules", 51, "The parlour's rules, framed: even if they have paid.", "walnut", 0.07, 0.12)
+glass("staff_meal", 51, "Yesterday's paper, cold coffee and crusts: a meal somebody left.", 0.5, ["saucer", "cup"], breaks_at=2.0, shards=6)
+whole("confiscated_rings", 56, "The landlady's collection: seven rings in a lined box.", "walnut", "base", solid=0.35)
+glass("discretion_jar", 56, "The discretion fund: a jar of silver dollars, labelled.", 1.2, ["glass_jar"], looks={"glass_jar": "glass:clear"}, breaks_at=2.5)
+paper("maids_journal", 56, "What the maid found, written down.")
+hung("notice_gentlemen", 56, "A notice to gentlemen, framed.", "walnut", 0.07, 0.17)
+
+# --- group f: the private books --------------------------------------------------------------------------------------
+book("hymnal_manual", 52, "A marriage guide cut into a hymnal.")
+paper("paris_stereographs", 52, "Five stereograph cards of Paris after hours, banded: street scenes.")
+glass("vigour_tonic", 52, "Manly Vigour, a patent tonic.", 0.12, ["bottle"], looks={"bottle": "glass:cobalt"}, breaks_at=2.5, shards=5)
+book("aristotles_masterpiece", 58, "Aristotle's Masterpiece.")
+book("fruits_of_philosophy", 58, "Fruits of Philosophy.")
+book("kama_sutra", 58, "The Kama Sutra of Vatsyayana, in its seven paper parts. Its cover's date made 1882 (Sean, #2223): the first English printing is 1883.")
+book("perfumed_garden", 58, "Le Jardin parfumé.")
+book("social_freedom", 58, "A Speech on the Principles of Social Freedom.")
+book("art_of_seduction", 59, "The Complete Art of Seduction.")
+book("bachelors_companion", 59, "The Bachelor's Companion After Midnight.")
+book("conjugal_happiness", 59, "The Gentleman's Guide to Conjugal Happiness.")
+book("marriage_chamber", 59, "The Mysteries of the Marriage Chamber.")
+book("secret_paris", 59, "The Secret Amusements of Paris.")
+book("denver_directory", 60, "The Sporting Gentleman's Directory of Denver.")
+book("every_husband", 60, "What Every Husband Ought to Know.")
+book("madame_florence", 60, "The Private Memoirs of Madame Florence.")
+book("matrimonial_exercises", 60, "The Illustrated Handbook of Matrimonial Exercises.")
+book("salesman_confessions", 60, "Confessions of a Travelling Salesman.")
+
+# --- group g: the private cases ------------------------------------------------------------------------------------
+loose("crank_massager", 61, "A hand-cranked percussion massager, 28 cm.", 0.9)
+paper("french_leaflet", 61, "A folded notice in French: keep the key apart from the case.")
+whole("mahogany_travel_case", 61, "A brass-bound mahogany case, locked.", "walnut", "base", solid=0.35)
+paper("plain_wrap_receipt", 61, "A receipt: the reverend asks for plain paper.")
+paper("private_catalogue", 61, "Private Articles for Married Persons: a mail-order catalogue, shut.")
+whole("scarlet_case", 61, "A scarlet leather case lined in satin, open and empty.", "leather", "base", solid=0.2)
+
+# --- group h: the opium and the doctor's case ------------------------------------------------------------------------
+loose("lacquer_pipe", 54, "A lacquer pipe, 56 cm.", 0.4)
+whole("lacquer_tray", 54, "A black lacquer tray, brass at the corners.", "framing", "sheet")
+glass("laudanum_script", 54, "A bottle of laudanum on its prescription.", 0.15, ["bottle"], looks={"bottle": "glass:amber"}, breaks_at=2.5, shards=5)
+glass("opium_lamp", 54, "A small lamp with a jade font under a glass shade. It isn't lit.", 0.4, ["shade"], looks={"shade": "glass:clear"}, breaks_at=2.0, shards=6)
+whole("physicians_case", 54, "A doctor's medicine case, open: three vials and an empty place.", "leather", "base", solid=0.25)

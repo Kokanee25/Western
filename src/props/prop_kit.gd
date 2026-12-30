@@ -1055,7 +1055,9 @@ static func model_part(model: String, part: String) -> Mesh:
 			found = true
 		scene.free()
 		if found:
-			mesh = st.commit()
+			# Kept packed (#2178): every member is drawn from a copy of its own made of this one, and the copies kept here
+			# are 28 MB for the whole kit, 18 packed. 16 bits across a part is under a tenth of a millimetre on the longest.
+			mesh = st.commit(null, Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
 	if mesh == null:
 		push_warning("PropKit: no model part %s" % key)
 	_model_parts[key] = mesh

@@ -1,0 +1,37 @@
+{
+  "_doc": "A zinc washboard in a pine frame, 61 cm. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day44), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "washboard",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
+  "wood": "framing",
+  "look": "pbr:washboard",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "body",
+      "kind": "post",
+      "role": "panel",
+      "size": [
+        0.326,
+        0.6096,
+        0.0467
+      ],
+      "at": [
+        0.0,
+        0.3048,
+        0.0004
+      ],
+      "solid": 0.37,
+      "draw": {
+        "shape": "mesh",
+        "model": "washboard",
+        "part": "body"
+      }
+    }
+  ]
+}

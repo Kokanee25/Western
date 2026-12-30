@@ -1,0 +1,52 @@
+{
+  "_doc": "Evening on the Creek: it won't hang straight. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day51), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "crooked_landscape",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "dressing",
+  "wood": "walnut",
+  "look": "pbr:crooked_landscape",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "hangs": {
+    "nails": [
+      [
+        -0.2,
+        0.24,
+        0.03
+      ],
+      [
+        0.2,
+        0.24,
+        0.03
+      ]
+    ]
+  },
+  "anchor": "wall",
+  "members": [
+    {
+      "id": "body",
+      "kind": "post",
+      "role": "panel",
+      "size": [
+        0.7241,
+        0.604,
+        0.06
+      ],
+      "at": [
+        -0.0134,
+        0.0003,
+        0.03
+      ],
+      "solid": 0.52,
+      "draw": {
+        "shape": "mesh",
+        "model": "crooked_landscape",
+        "part": "body"
+      }
+    }
+  ]
+}

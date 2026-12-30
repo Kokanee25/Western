@@ -1,0 +1,37 @@
+{
+  "_doc": "A desk drawer turned over: a name cut under it. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day51), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "fiddler_drawer",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
+  "wood": "oak",
+  "look": "pbr:fiddler_drawer",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "body",
+      "kind": "post",
+      "role": "base",
+      "size": [
+        0.36,
+        0.0784,
+        0.2705
+      ],
+      "at": [
+        0.0,
+        0.0392,
+        0.0168
+      ],
+      "solid": 0.35,
+      "draw": {
+        "shape": "mesh",
+        "model": "fiddler_drawer",
+        "part": "body"
+      }
+    }
+  ]
+}
