@@ -50,14 +50,14 @@ func update(eye: Vector3, paint: bool) -> void:
 
 
 func _bind_wood() -> void:
-	# The siding runs below the porch. Register wear to deck level, not
-	# the buried end of the board. Each board retains its own grain.
+	# The board ends below the deck are visible from the street. Cover
+	# the whole member so no texel stretches across the exposed skirt.
 	for i in 3:
-		_bind(FRONT + "siding/c%d_0" % (28 + i), Vector4(128 * i, 0, 128, 1920), 3.685)
+		_bind(FRONT + "siding/c%d_0" % (28 + i), Vector4(128 * i, 0, 128, 1920))
 	for i in 9:
 		var strip := Vector4(128 * (i % 6), 1920 if i < 6 else 2240, 128, 320)
-		_bind(FRONT + "siding/c%d_0" % (31 + i), strip, 0.6)
-		_bind(FRONT + "siding/c%d_1" % (31 + i), Vector4(384 + 128 * (i % 3), 2240, 128, 320), 0.0, i >= 3 and i < 6)
+		_bind(FRONT + "siding/c%d_0" % (31 + i), strip)
+		_bind(FRONT + "siding/c%d_1" % (31 + i), Vector4(384 + 128 * (i % 3), 2240, 128, 320), i >= 3 and i < 6)
 	_bind(FRONT + TRIM + "head", HEAD)
 	_bind(FRONT + TRIM + "stool", SILL)
 	_bind(FRONT + WINDOW + "lining_sill", SILL)
@@ -67,16 +67,16 @@ func _bind_wood() -> void:
 		_bind(FRONT + TRIM + "jamb%d" % side, jamb)
 		_bind(FRONT + WINDOW + "lining_jamb%d" % side, jamb)
 		for row: String in ["upper/", "lower/"]:
-			_bind(FRONT + WINDOW + row + "stile%d" % side, jamb, 0.0, row == "lower/")
+			_bind(FRONT + WINDOW + row + "stile%d" % side, jamb, row == "lower/")
 	for row: String in ["upper/", "lower/"]:
 		_bind(FRONT + WINDOW + row + "rail_hi", HEAD)
-		_bind(FRONT + WINDOW + row + "rail_lo", HEAD, 0.0, true)
+		_bind(FRONT + WINDOW + row + "rail_lo", HEAD, true)
 		_bind(FRONT + WINDOW + row + "bar_v1_0", JAMB)
 	_bind("valley_saloon/street/post/3", POST)
-	_bind("valley_saloon/street/post/2", POST, 0.0, true)
+	_bind("valley_saloon/street/post/2", POST, true)
 
 
-func _bind(path: String, strip: Vector4, height := 0.0, flip := false) -> void:
+func _bind(path: String, strip: Vector4, flip := false) -> void:
 	var m := _house.get_member(StringName(path))
 	if not m or m.broken or m.burning or m.consumed or m.char_depth > 0.0 or not m.holes.is_empty():
 		return
@@ -84,17 +84,12 @@ func _bind(path: String, strip: Vector4, height := 0.0, flip := false) -> void:
 	var mesh := m.drawn_node()
 	if not mesh:
 		return
-	var at := m.global_position
-	var span := m.size
-	if height > 0.0:
-		span.y = height
-		at.y = _house.global_position.y + _house.floor_top + height * 0.5
 	var mat := ShaderMaterial.new()
 	mat.shader = PAINT
 	mat.set_shader_parameter(&"pigment", atlas)
 	mat.set_shader_parameter(&"maps", atlas)
-	mat.set_shader_parameter(&"origin", at)
-	mat.set_shader_parameter(&"span", span)
+	mat.set_shader_parameter(&"origin", m.global_position)
+	mat.set_shader_parameter(&"span", m.size)
 	mat.set_shader_parameter(&"strip", strip)
 	mat.set_shader_parameter(&"flip", flip)
 	mat.set_shader_parameter(&"siding", path.contains("/siding/"))
