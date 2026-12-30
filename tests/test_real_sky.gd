@@ -167,6 +167,7 @@ func test_the_low_sun_has_dust_in_the_air() -> void:
 	check(is_equal_approx(RealSky.low_sun_dust(0.07, 19.0, 0.4), 1.0), "all of it with the sun 4 degrees up of an evening")
 	check(is_equal_approx(RealSky.low_sun_dust(0.07, 5.1, 0.4), 0.4), "the dawn's share of it at dawn: the night has laid the day's dust")
 	check(is_equal_approx(RealSky.low_sun_dust(0.5, 16.0, 0.4), 0.0), "none with the sun high")
+	check(is_equal_approx(RealSky.low_sun_dust(0.29, 17.0, 0.4), 0.0), "none at five, the sun 17 degrees up: the day's air is clear to the hills (#2301)")
 	check(is_equal_approx(RealSky.low_sun_dust(-0.12, 20.0, 0.4), 0.0), "none once the sun is 6 degrees under: nothing lights it")
 	var golden := RealSky.low_sun_dust(0.165, 18.5, 0.4)
 	check(golden > 0.5 and golden < 1.0, "most of it in the golden hour (%.2f)" % golden)
@@ -295,6 +296,19 @@ func test_real_sky_swaps_the_sky_and_lights_the_world() -> void:
 	holder.queue_free()
 	await process_frames(2)
 	Settings.real_look = was
+
+
+## The sunlit street's light in the shade by day (#2301): what the engine makes of day_fill's three numbers is the
+## sky's own share, less the fifth given up, and the thrown light whole; and with none thrown nothing is new at night.
+func test_the_day_s_fill_carries_the_thrown_light() -> void:
+	var thrown := Vector3(0.16, 0.15, 0.13)
+	var f := RealSky.day_fill(1.0, Color(0.5, 0.6, 0.7), 1.0, thrown)
+	check_near(f[0], 0.8, 0.001, "a fifth of the sky's share carries it")
+	var lin := (f[1] as Color).srgb_to_linear()
+	var flat := Vector3(lin.r, lin.g, lin.b) * float(f[2]) * (1.0 - float(f[0]))
+	check(flat.distance_to(thrown) < 0.002, "the thrown light arrives whole (%s)" % flat)
+	var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://config/looks/real_sky.json"))
+	check(float(cfg.light.get("bounce_day", 0.0)) > 0.0, "it is on in the game")
 
 
 func test_far_land_rises_to_the_ranges() -> void:

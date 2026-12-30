@@ -1,0 +1,99 @@
+{
+ "name": "true daylight (#2301)",
+ "about": "Sean 2026-12-29 (#2301): realism first, the look bible's day rules (docs/concept/look-bible/): a good photograph of the place in high-country sun. By day the split tone all but gone, the shade cool from the sky, the sun a little warm, a low black floor, a short shoulder that holds detail in white paint, little vignette. The night values are grade_remington_soft.json's, to the number (#1804: approved), and dusk crosses between the two as the sun goes down (light_game.json's night_from_sun). The day values were tried in ChatGPT's Occidental lab (chatgpt/occidental-lab).",
+ "values": {
+  "grade.strength": 1.0,
+  "grade.black_tint": [
+   1,
+   0.86,
+   0.73,
+   1
+  ],
+  "grade.blue_pull": 0.5,
+  "grade.blue_tint": [
+   0.96,
+   1.0,
+   1.08,
+   1
+  ],
+  "grade.blue_width": 55.0,
+  "grade.white": 0.9,
+  "grade.white_knee": 0.68,
+  "finish.grain": 0.0,
+  "finish.mid_dip": 0.06,
+  "finish.vignette": 0.6,
+  "grade.blue_lift": 0.3,
+  "grade.orange_keep": 0.9
+ },
+ "day_values": {
+  "grade.saturation": 1.0,
+  "grade.orange_pull": 0.21,
+  "grade.orange_pull_hi": 0.07,
+  "grade.orange_chroma": 0.25,
+  "grade.orange_hue": 32.0,
+  "grade.orange_width": 28.0,
+  "grade.shadow_tint": [
+   0.9,
+   0.97,
+   1.07,
+   1
+  ],
+  "grade.shadow_amount": 0.28,
+  "grade.highlight_tint": [
+   1.04,
+   1.0,
+   0.93,
+   1
+  ],
+  "grade.highlight_amount": 0.35,
+  "grade.contrast": 0.18,
+  "grade.black": 0.018,
+  "grade.black_tint": [
+   0.97,
+   1.0,
+   1.04,
+   1
+  ],
+  "grade.blue_pull": 0.12,
+  "grade.blue_lift": 0.04,
+  "grade.white": 0.98,
+  "grade.white_knee": 0.83,
+  "finish.mid_dip": 0.012,
+  "finish.vignette": 0.14
+ },
+ "night_values": {
+  "grade.saturation": 0.88,
+  "grade.orange_pull": 0.65,
+  "grade.shadow_tint": [
+   1,
+   0.8,
+   0.58,
+   1
+  ],
+  "grade.shadow_amount": 0.35,
+  "grade.highlight_tint": [
+   1.14,
+   1.0,
+   0.72,
+   1
+  ],
+  "grade.highlight_amount": 0.9,
+  "grade.contrast": 0.5,
+  "grade.black": 0.035,
+  "finish.vignette": 0.65,
+  "building.saloon.night_ambient": 0.12,
+  "grade.orange_pull_hi": 0.2,
+  "grade.orange_chroma": 0.1,
+  "grade.orange_hue": 18.0,
+  "grade.orange_width": 34.0,
+  "room.opening_night_gain": 1.4,
+  "room.opening_night_sky": 0.05,
+  "day.moon_window_colour": [
+   0.52,
+   0.64,
+   0.88,
+   1.0
+  ],
+  "room.opening_night_tilt": 50.0
+ }
+}

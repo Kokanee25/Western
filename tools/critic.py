@@ -45,7 +45,7 @@ a person sees. Use both to choose what's next.
   python3 tools/critic.py bible IMAGE [IMAGE...] [--before=DIR]
       the look bible's measures (#2132, docs/briefs/cinematography.md section 5), no agent: per image the
       luma's 5th and 50th percentiles, real darkness (L* < 10), clipped highlights (any channel over 0.98), the
-      darks' hue (a* and b* of the darkest fifth: umber is +a +b, grey near 0), and the pool ratio (the
+      darks' hue (a* and b* of the darkest fifth: umber, a lamp's room, is +a +b; grey, or a day street's shade, near 0), and the pool ratio (the
       brightest 2% over the median); with --before, the same-named image in DIR beside each
 
 ROUND is a judge round folder, e.g. docs/screenshots/judge/2026-10-04_r1. The critic's files

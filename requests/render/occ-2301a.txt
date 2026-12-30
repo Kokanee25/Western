@@ -1,0 +1,12 @@
+# #2301: what each of the Occidental lab's trials costs at the four places: each trial that stands alone, against plain.
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --tag=plain 
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --tag=verge --occidental-verge
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --tag=wood --occidental-verge --occidental-wood
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --tag=light --occidental-light
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --tag=grove --occidental-verge --occidental-grove
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --tag=street --occidental-verge --occidental-grove --occidental-street
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --tag=road --occidental-road
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --tag=landscape --occidental-landscape
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --tag=daylight --grade=daylight
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --tag=smaa --aa=smaa
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --tag=plain2 

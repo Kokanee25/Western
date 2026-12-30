@@ -59,6 +59,11 @@
   in the streets), `squash`, `cluster` [n, m, least], `cluster_scale`; a plant's `albedo` (the scans'
   `dry_diff`, fetched as `extra` in model_picks.json), `translucency`, `bend`, `foot_dark`. Trees: five
   shapes a kind and a `snag`; `scatter_meshes.gd -- --trees-only` / `--only=ID` re-bake part.
+  Realism pass (#2301): crowns are sprays on cards (`leaf_cards.gdshader`; the sheets drawn by
+  `tools/textures/leaf_sprays.py`); ValleyTown gives the ground its walks (`ValleyGroundArt.set_walks`: `verge_*`,
+  `path_m`), and a species' `walks {per_m, out, door}` puts it at their feet, off the doors; a `tree` entry in
+  `config/valley_street.json` plants one on Main Street; `WalkWood` (`src/art/walk_wood.gd`, `config/walk_wood.json`)
+  draws every Boardwalk's planks and steps in the library's pine before it batches (the members unchanged).
 - **The valley's railway** (G3, #716; train step 6, #542): `ValleyRailway` (`src/world/valley_railway.gd`,
   ValleyWorld's child `Railway`; `-- --no-railway` leaves it out) lays `railway.route` with the train's
   own code: `make_line` gives the route `"height": 0` (its origin is the rail top, as valley_plan.py

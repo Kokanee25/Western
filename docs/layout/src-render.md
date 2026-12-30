@@ -167,7 +167,7 @@ the sky's `cloud_band`, the ground's `ground_tint`/`ground_saturation`/`churn_da
 (street colour), SSAO, `grade.*` (`LightGrade`: a 16-cube lookup on the environment's colour
 correction: split tone, oranges pulled back (`orange_pull_hi` the highlights' own pull, `orange_keep` flame's own orange left alone (#2166), `orange_chroma` where a dark
 red-brown is reached, #1801), saturation, an S of contrast; strength 0 = off and the
-environment's adjustments off as before; the period grades `config/looks/grade_*.json`, `remington_soft` A dialled back), `finish.*` (`LightFinish`: a quad the player's camera
+environment's adjustments off as before; the period grades `config/looks/grade_*.json`: `daylight` the game's, true daylight by day and `remington_soft`, A dialled back, by night, #2301), `finish.*` (`LightFinish`: a quad the player's camera
 carries, vignette, grain, heat shimmer by day on far level ground seen just under the horizon, never a
 building (#1266: `shimmer_flat`, `shimmer_band`, `shimmer_rise`); none carried at 0; the grain's noise is an
 integer hash, `grain_noise`, with its tested copy `LightFinish.grain_noise` (#2163: the float hash before it was
@@ -263,11 +263,14 @@ the night's set colour too, which stands for the dusk sky's cool light (the sky'
 fifth by then: on that share alone the dial did little); the night's own fill is DayCycle's, untouched.
 **The stars** come out from `sky.stars_first` to `sky.stars_all` (the sun 6 to 13 degrees under:
 `RealSky.star_fade`), the brightest first (`RealSky.stars_out`, `sky.stars_few`; the shader's `star_out`: a
-star is out once its rank is in the share that is). **The low sun's dust** (`RealSky.low_sun_dust`; the bible's
-rules 6 and 9): with the sun from the horizon to 6 degrees up (none from 24) the scene's fog is
+star is out once its rank is in the share that is). **The day's shade** (#2301; `RealSky.day_fill`): with the sun up,
+`light.bounce_day` (a share of the sun's light, `bounce_tint`) is what the sunlit street throws into a porch, carried in
+the ambient's flat part (the engine never scales the sky's part by the ambient's energy: `ambient_energy` and
+`ambient_low_sun` do nothing while the sky gives all of it). **The low sun's dust** (`RealSky.low_sun_dust`; the bible's
+rules 6 and 9): with the sun from the horizon to 6 degrees up (none from 16: a day's air is clear) the scene's fog is
 `light.dust_low_sun` a metre thicker, a `light.dust_dawn` share of it before the day has raised it, and
 `light.dust_sun_scatter` of it glows toward the sun in the sun's colour (the fog's own sun scatter); the fog
-takes the sky's colour behind it (`aerial_perspective`), so it is the sun's gold into the sun and pale away. **The far land's haze is by bearing** (`FarLand.set_haze`'s `toward` and `bearing`, the
+takes the sky's colour behind it (`aerial_perspective`), so it is the sun's gold into the sun and pale away. The day's haze is `light.far_haze` (the air's thickness) and `light.far_even` (how evenly it takes the horizon's colour; #2301: at 1.6 and 0 the hills' feet read as a sea). **The far land's haze is by bearing** (`FarLand.set_haze`'s `toward` and `bearing`, the
 shader's `haze_sun`, `sun_bearing`): toward the sun the land is seen through the sun's glow low on that side,
 taken evenly by every colour (the dust's forward glow: the sun's colour), the rest through the horizon's
 radiance away from the sun, and with the sun low (`RealSky.haze_even`, the shader's `haze_even`) the air takes
@@ -345,7 +348,7 @@ and the house's box stands a blend outside the wall lines, whole from the lines 
 shut, are 2 mm inside the line).
 By night (#1801) `opening_night_tilt` turns a daylight room's openings down under their heads (a cool pool by
 each window, not the day's level wash; 0 keeps the day's aim) and `opening_night_sky` lets the moonless sky's glow
-in (a share of a high full moon's); both 0 but in `grade_remington_soft.json`.
+in (a share of a high full moon's); both 0 but in `grade_remington_soft.json` and `grade_daylight.json`, whose night is the same.
 **Rooms** (#1574, `docs/briefs/bounce-light.md` B1): a spec whose `light.bounce` names it (the
 undertaker's; `levels` its cellar only) has a `Pool` of bounces a spec room (box from its rect and level, below the floor too),
 a lamp in the room it hangs in; `rays` a lamp (eight round, up, down), each hit at `drawn_albedo` (the

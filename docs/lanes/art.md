@@ -4,16 +4,16 @@ Branch `claude/art-…`; files in CLAUDE.md "How we work". Replace your lines at
 history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 12).
 
 ## Where the look stands
-- **Realistic, graded like the period** (Sean 2026-12-08, #1746: not toward RDR2; the look bible
-  `docs/concept/look-bible/`). Period grades A Remington, B albumen, C Bierstadt (`config/looks/grade_*.json`,
-  `Settings.period_grade`, `--grade=`). **A (Remington, strong) is the game's look** (Sean 2026-12-09, #1758): brown-black
-  darks with detail, a pale aged-blue sky (`grade.blue_tint`, `blue_lift`), vignette, grain; `--grade=none` for before.
-  **A dialled back with its colour is the default** (Sean 2026-12-10, #1804: "not just a sepia filter"; `grade_remington_soft`,
-  grade=4 in saloon B's variants), with RoomLight's night openings (`opening_night_tilt`, `opening_night_sky`). The moon:
-  A + B (Sean, #1804): the moon's arc raised (`config/day_cycle.tres` moon_tilt -30, was -79.3) and the windows' share 1.4; its dust shafts at `moon_gain` 4 (#1831), no gaps' by the moon (#1838); their strength: Sean's on #1842.
-  Traps: a lab run's first variant renders darker: compare the rest.
-  Render grades in the valley: saloon B's `render_frame.gd` `grade=0..4`, the church's `render_valley.gd -- --grade=NAME`.
-  Day exposure blended by the sun (`config/looks/real_light.json`). SDFGI off (#643).
+- **Realism first** (Sean, 2026-12-29, #2301; the look bible's day rules, with targets): by day a good photograph of the place, true daylight
+  (`grade_daylight`, the default); its night is A dialled back (`remington_soft`, #1804), to the number. The other period grades
+  (`config/looks/grade_*.json`, `--grade=`) are for hero shots. **A porch's shade by day** is `light.bounce_day` (`RealSky.day_fill`: the
+  sunlit street's light; the engine never scales the sky's own ambient by `ambient_energy`). The moon: its arc raised (moon_tilt -30), the
+  windows' share 1.4; its dust shafts at `moon_gain` 4 (#1831), their strength Sean's on #1842.
+  Traps: a lab run's first variant renders darker: compare the rest. Render grades in the valley: saloon B's `render_frame.gd` `grade=0..4`,
+  the church's `render_valley.gd -- --grade=NAME`. Day exposure by the sun (`config/looks/real_light.json`). SDFGI off (#643).
+- **What came in of ChatGPT's Occidental lab** (#2301, our own code; PR #2302 waits on #2303): `WalkWood`, the trees' leaf cards, the ground at the walks' feet, five
+  street trees (a `tree` in `config/valley_street.json`). Cost and stills of any look at the valley's four places: `tools/look_cost.gd -- --world=valley`
+  (`--stills --region=saloon,16` under lavapipe: ~5 min a view).
 - **Material library** (`config/material_library.json`, `SamplePanel`, `scan_wood.gdshader`; LAYOUT
   "src/render"): passing woods R1, C1, F2; the approved paints, `floor_fir_worn` FL1 (#825), `furniture_oak` FN1 and
   `furniture_painted_pine` FN2 are the library's (each with its ages); `furniture_walnut` FN3 parked. Buildings take finishes by name.
@@ -43,7 +43,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   member under it (a partition or a log wall's leaf there needs a girder or the buck); a partition stops 0.27 m under `levels.upper.top`;
   `livery_barn.gd` is lab only.
 - **The Railroad Saloon, THE SILVER SPIKE** (#1285, #1286; `railroad_saloon/` README): built, on its lot, tested; its crowd is over the people budget (~2.5x) and the fall's worst frame over 100 ms (gameplay's). Not dressed: #1222.
-- **Harlan's homestead** (#1126, #1160, `homestead/` README): look pass 1 merged (R3, R4 unapproved). Left: golden light, thinner pines, chimney courses, yard props.
+- **Harlan's homestead** (#1126, #1160, `homestead/` README): look pass 1 merged (R3, R4 unapproved). Left: golden light, chimney courses, yard props.
 - **The line shack** (#1250, PR #1267; `line_shack/` README): in No Justice from its spec. Not built: patches, shutter, guys.
 - **The undertaker's** (#1174, `undertaker/` README): **plan B dressed and blind-reviewed** (#1857, #1864, #1897; leftovers #1904, after slice); `replan/` (walker, film, dress check). Painted letters: `tools/textures/painted_letters.py` (free). Traps: a dressing `tilt` leaves a kit prop's footing on its old bottom (`stood_up`); racks one coffin a column; door-kind members don't carry each other (load path).
 - **The barber's** (#2049, #2105, #2118, `barber/` README): on lot 13, dressed. Front 5,155 draws, 4.08-4.30 ms at Sean's,
@@ -54,7 +54,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
   slice. Traps: judge on the GPU runner; a sine hash on a lattice differs across triangles on the GPU (use `hi()`); never give
   `gpu_render.py run` the requests/render/<name>.txt itself (it empties it).
 - **The valley's ground and scatter** (#891, #962; LAYOUT "src/world/town_layout.gd"): re-bake `tools/textures/valley_ground_map.gd`
-  when valley.json changes. Left: bonsai-pad clumps, pale far ground. **Trap (#1266):** a scan's `.import` keeps `mipmaps/generate=true`.
+  when valley.json changes. **Trap (#1266):** a scan's `.import` keeps `mipmaps/generate=true`.
 - **Saloon B, the corner saloon** (#772, #886; `saloon_b/` README, `test_building_saloon_b.gd`): 6,937 members (#1644); valley
   bodies near Jolt's 32,768. Open with Sean: the roof; the cellar in the valley
   (#695). Traps: RECIPE "A two-storey building under trusses"; `reduce.py` rewrites the vram signs' `.import` files short.
@@ -70,7 +70,7 @@ history (`docs/status/`, the PR). Keep under 10 KB (a test fails the build over 
 
 - **Mixed widths** (#1707): an entry's `board_mix` (`PropKit.mixed_boards`). Trap: wider members overload floors; narrower overrun the hotel's 16k.
 - **Joints shut** (#1725): `joint_close`. Trap: a gap over 4 mm brings the moiré back (valley only).
-- **The daylight look** (#1639, `undertaker/results/2026-12-07_daylight/`, its dials in `real_dials.json`). Trap: a lab variant must put back only its own look dials (LookPreset.reset undoes RealLook's AgX and SSIL).
+- **The daylight look** (#1639, its dials in `real_dials.json`). Trap: a lab variant must put back only its own look dials (LookPreset.reset undoes RealLook's AgX and SSIL).
 - **Sun shafts and dust** (#1576, #1669; LAYOUT "src/render" "Sun shafts"). Traps: judge on the GPU runner; the tone curve bleaches a bright beam white; `--sun-dust-parts=debug3` for depth.
 - **Instance uniforms** (#1260; LAYOUT "src/render"): only the shaders in `test_instance_uniforms.gd` may declare one. GL crash: #1634.
 

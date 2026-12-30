@@ -58,6 +58,8 @@ var skipped: Array[String] = []
 var horses: Array[Horse] = []
 var rails: Array[HitchingRail] = []
 
+## How far off a street tree is drawn by its near mesh.
+const TREE_NEAR_M := 60.0
 var _front := 10.05
 var _clear := 0.55
 var _segments: Array = []  # [Vector2 a, Vector2 b] in x, z
@@ -230,6 +232,8 @@ func _entry(e: Dictionary, lot_id: String) -> void:
 		_trough(e, lot_id)
 	elif e.has("wagon"):
 		_wagon(e, lot_id)
+	elif e.has("tree"):
+		_tree(e, lot_id)
 	elif e.has("horse"):
 		var p := _xz(e, lot_id)
 		var xf := Transform3D(_basis(float(e.get("yaw", 0.0))), Vector3(p.x, surface(p.x, p.y), p.y))
@@ -406,6 +410,40 @@ func _wagon(e: Dictionary, lot_id: String) -> void:
 
 ## How far back over the tongue a team's hind ends stand from its tip (m).
 const TEAM_OVERLAP := 1.9
+
+
+## A cottonwood somebody planted (#2301): ValleyTrees' own mesh, its near one to TREE_NEAR_M, its trunk stood on
+## (a man walks into it, a ball stops in it).
+func _tree(e: Dictionary, lot_id: String) -> void:
+	var p := _xz(e, lot_id)
+	var k := float(e.get("scale", 0.7))
+	var xf := Transform3D(_basis(float(e.get("yaw", 0.0))), Vector3(p.x, surface(p.x, p.y), p.y))
+	var v := int(e.get("variant", 0))
+	var near := ValleyTrees.meshes(StringName(e.tree), true, v)
+	var r := float(near.trunk_r) * k
+	if not _check(Rect2(-r, -r, r * 2.0, r * 2.0), xf, lot_id, String(e.tree)):
+		return
+	var body := StaticBody3D.new()
+	body.name = "Tree%d" % made.size()
+	body.set_meta(&"surface", &"wood")
+	var shape := CollisionShape3D.new()
+	var trunk := CylinderShape3D.new()
+	trunk.radius = r
+	trunk.height = 3.0
+	shape.shape = trunk
+	shape.position.y = 1.4
+	body.add_child(shape)
+	add_child(body)
+	body.global_transform = xf
+	var far := ValleyTrees.meshes(StringName(e.tree), false, v)
+	for part: Array in [[near.trunk, 0.0, TREE_NEAR_M], [near.crown, 0.0, TREE_NEAR_M], [far.trunk, TREE_NEAR_M, 0.0], [far.crown, TREE_NEAR_M, 0.0]]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = part[0]
+		mi.scale = Vector3.ONE * k
+		mi.visibility_range_begin = part[1]
+		mi.visibility_range_end = part[2]
+		body.add_child(mi)
+	made.append({"what": StringName(e.tree), "at": xf.origin, "node": body})
 
 
 func _horse(xf: Transform3D) -> Horse:

@@ -76,5 +76,41 @@
   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Portrait_of_a_Cowboy_%285710940307%29.jpg/1280px-Portrait_of_a_Cowboy_%285710940307%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
   "licence": "No restrictions",
   "artist": "unknown photographer, c.1880 (Museum of Photographic Arts, Flickr Commons)"
+ },
+ "creede_main_street_1892": {
+  "page": "https://www.loc.gov/item/2006690024/",
+  "image": "https://tile.loc.gov/storage-services/service/pnp/cph/3a40000/3a47000/3a47900/3a47903r.jpg",
+  "licence": "Public domain (1892; Library of Congress)",
+  "artist": "John Owsley (print), Main Street, Creede, Colorado, June 1, 1892"
+ },
+ "creede_main_street_kodachrome_1942": {
+  "page": "https://www.loc.gov/item/2017878855/",
+  "image": "https://tile.loc.gov/storage-services/service/pnp/fsac/1a34000/1a34800/1a34857v.jpg",
+  "licence": "Public domain (US government work, FSA/OWI)",
+  "artist": "Andreas Feininger (1906-1999), for the US Office of War Information, December 1942"
+ },
+ "costilla_plaza_kodachrome_1943": {
+  "page": "https://www.loc.gov/item/2017878744/",
+  "image": "https://tile.loc.gov/storage-services/service/pnp/fsac/1a34000/1a34400/1a34497v.jpg",
+  "licence": "Public domain (US government work, FSA/OWI)",
+  "artist": "John Collier, Jr. (1913-1992), for the US Office of War Information, spring 1943"
+ },
+ "mt_sneffels_kodachrome_1940": {
+  "page": "https://www.loc.gov/item/2017877617/",
+  "image": "https://tile.loc.gov/storage-services/service/pnp/fsac/1a34000/1a34100/1a34171v.jpg",
+  "licence": "Public domain (US government work, FSA/OWI)",
+  "artist": "Russell Lee (1903-1986), for the US Farm Security Administration, October 1940"
+ },
+ "south_park_city_store_2015": {
+  "page": "https://www.loc.gov/item/2015633676/",
+  "image": "https://tile.loc.gov/image-services/iiif/service:pnp:highsm:33600:33660/full/pct:12.5/0/default.jpg",
+  "licence": "Public domain (dedicated by the photographer; Library of Congress)",
+  "artist": "Carol M. Highsmith, late-1800s commercial building, South Park City, Fairplay, Colorado, August 2015"
+ },
+ "south_park_city_house_2015": {
+  "page": "https://www.loc.gov/item/2015633677/",
+  "image": "https://tile.loc.gov/image-services/iiif/service:pnp:highsm:33600:33661/full/pct:12.5/0/default.jpg",
+  "licence": "Public domain (dedicated by the photographer; Library of Congress)",
+  "artist": "Carol M. Highsmith, late-1800s building, South Park City, Fairplay, Colorado, August 2015"
  }
 }
