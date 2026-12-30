@@ -21,8 +21,8 @@ func _init(view: SubViewport, buildings: Dictionary) -> void:
 	for i in PAIRS:
 		_assigned.append(-1)
 		_gain.append(0.0)
-		_spot(65.0, 5.4)
-		_spot(68.0, 4.4)
+		_spot(61.0, 5.9)
+		_spot(61.0, 5.1)
 
 
 func _collect(b: FalseFrontBuilding) -> void:
@@ -53,8 +53,10 @@ func _spot(angle: float, reach: float) -> void:
 	light.visible = false
 	light.spot_angle = angle
 	light.spot_range = reach
-	light.spot_attenuation = 1.25
-	light.light_specular = 0.08
+	# Sky and earth are broad sources. Keep the range cutoff but flatten
+	# the inverse-power falloff so the closest posts don't glow.
+	light.spot_attenuation = 0.2
+	light.light_specular = 0.0
 	light.light_volumetric_fog_energy = 0.0
 	_root.add_child(light)
 
@@ -95,8 +97,8 @@ func update(cam: Camera3D, delta: float, strength: float, height: float, over: f
 			_assigned[i] = id
 			if id >= 0:
 				var p := _points[id]
-				sky.global_position = p + _normals[id] * 3.1 + UP * 1.25
-				sand.global_position = p + _normals[id] * 2.55 - UP * 1.55
+				sky.global_position = p + _normals[id] * 3.55 + UP * 1.25
+				sand.global_position = p + _normals[id] * 3.25 - UP * 1.55
 				sky.look_at(p - UP * 0.65, UP)
 				sand.look_at(p - UP * 0.5, UP)
 		if id < 0:
@@ -109,8 +111,8 @@ func update(cam: Camera3D, delta: float, strength: float, height: float, over: f
 		sand.visible = sky.visible
 		sky.light_color = Color("ccdefc").lerp(Color("edf5ff"), over)
 		sand.light_color = Color("ffcf99").lerp(Color("ffb374"), low).lerp(Color("e6d6c2"), over)
-		sky.light_energy = energy * lerpf(4.1 - low * 1.9, 5.0, over)
-		sand.light_energy = energy * lerpf(2.05 - low * 0.8, 1.5, over)
+		sky.light_energy = energy * lerpf(1.07 - low * 0.49, 1.32, over)
+		sand.light_energy = energy * lerpf(0.68 - low * 0.27, 0.50, over)
 
 
 func dispose() -> void:

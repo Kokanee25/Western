@@ -86,6 +86,11 @@ func _visible(cam: Camera3D) -> bool:
 	return false
 
 
+# Don't hold a sunny reflection for 0.4 s after the sky has changed.
+func invalidate() -> void:
+	_age = 0.4
+
+
 func update(cam: Camera3D, delta: float, sky: Sky, daylight: float) -> void:
 	var eye := cam.global_position
 	if not _mirror:

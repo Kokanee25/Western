@@ -27,6 +27,14 @@ var _shadows := {}
 var _contact := {}
 var _porch: Porch
 var _glass: Glass
+var _room: RoomLight
+var _shafts: SunShafts
+var _room_order: int
+var _shaft_order: int
+var _last_dir := Vector3.ZERO
+var _last_cover := 0.0
+var _reset_fog := false
+var _fog_weight := -1.0
 
 
 func _ready() -> void:
@@ -68,22 +76,62 @@ func _process(delta: float) -> void:
 		_sun = clock.sun
 		_source = sky.cfg.light
 		_original = _source.duplicate()
+		# DayCycle writes clear light during physics. Read the weather-adjusted
+		# values in the two drawing passes, after RealSky and WeatherSky.
+		_room = RoomLight.find(get_tree())
+		_shafts = SunShafts.find(get_tree())
+		if _room:
+			_room_order = _room.process_priority
+			_room.process_priority = 103
+		if _shafts:
+			_shaft_order = _shafts.process_priority
+			_shafts.process_priority = 104
 		_shadows = _apply(_sun, SHADOWS)
 		_contact = _apply(_env, CONTACT)
 		_porch = Porch.new(view, world.buildings)
 		if reflections and world.buildings.has("saloon"):
 			_glass = Glass.new(view, world.buildings.saloon)
 
-	var height := clock.get_sun_direction().y
+	var direction := clock.get_sun_direction()
+	var height := direction.y
 	var day := smoothstep(0.0, 0.18, height)
 	var over := smoothstep(0.45, 1.0, sky.coverage)
 	var clear := day * (1.0 - over) * (1.0 - sky.murk)
 	_source.sun_energy = _original.sun_energy * (1.0 + 0.62 * clear)
+	# A solid cloud deck has diffuse skylight but no narrow direct beam.
+	_source.overcast_sun = _original.overcast_sun * (1.0 - day * smoothstep(0.78, 1.0, sky.coverage))
+	_refresh_history(direction, over)
 	_source.ambient_energy = _original.ambient_energy * (1.0 - 0.34 * clear - 0.09 * day)
 	var strength := day * (1.0 - 0.7 * sky.gloom) * (1.0 - 0.55 * sky.murk)
 	_porch.update(cam, delta, strength, height, over)
 	if _glass:
 		_glass.update(cam, delta, env.sky, strength)
+
+
+# Discard a stale volume on a clock jump or abrupt cloud cut. Normal motion
+# keeps temporal filtering. A paused render target waits for its next draw.
+func _refresh_history(direction: Vector3, over: float) -> void:
+	if _last_dir.dot(direction) < 0.996 or absf(over - _last_cover) > 0.25:
+		_reset_fog = true
+		if _glass:
+			_glass.invalidate()
+	_last_dir = direction
+	_last_cover = over
+	if view.render_target_update_mode == SubViewport.UPDATE_DISABLED:
+		return
+	if _reset_fog and _env.volumetric_fog_enabled and _env.volumetric_fog_temporal_reprojection_enabled:
+		if _fog_weight < 0.0:
+			_fog_weight = _env.volumetric_fog_temporal_reprojection_amount
+		_env.volumetric_fog_temporal_reprojection_amount = 0.0
+		_reset_fog = false
+	elif _fog_weight >= 0.0:
+		_restore_fog()
+
+
+func _restore_fog() -> void:
+	if _fog_weight >= 0.0:
+		_env.volumetric_fog_temporal_reprojection_amount = _fog_weight
+		_fog_weight = -1.0
 
 
 func _apply(target: Object, values: Dictionary) -> Dictionary:
@@ -97,6 +145,13 @@ func _apply(target: Object, values: Dictionary) -> Dictionary:
 func _release() -> void:
 	if not _porch:
 		return
+	_restore_fog()
+	_last_dir = Vector3.ZERO
+	if is_instance_valid(_room):
+		_room.process_priority = _room_order
+	if is_instance_valid(_shafts):
+		_shafts.process_priority = _shaft_order
+	_source.overcast_sun = _original.overcast_sun
 	_source.sun_energy = _original.sun_energy
 	_source.ambient_energy = _original.ambient_energy
 	if is_instance_valid(_sun):
