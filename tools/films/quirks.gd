@@ -226,7 +226,8 @@ func _bench() -> void:
 	var mid = q.bench.place(&"middle")
 	var sit = load("res://src/people/sit_chore.gd").new(other, mid)
 	var brain = other.get_node(^"Brain")
-	other.global_position = mid.seat_position() + Vector3(0.0, other.global_position.y - mid.seat_position().y, -0.55)
+	other.global_position = Vector3(mid.seat_position().x, man.global_position.y + 0.06, mid.seat_position().z - 0.34)
+	other.reset_physics_interpolation()
 	say("west %s, east %s" % [q.bench.place(&"west").seated == man, q.bench.place(&"east").seated])
 	brain.chores = [sit]
 	brain.post = load("res://src/people/seating.gd").spot(mid)

@@ -152,7 +152,8 @@ func test_heard_at_the_table_and_used() -> void:
 	check(await _until(func() -> bool: return hp.replies.errands.is_empty(), 45.0) and hp.money.has(GIRL) == hers + 400,
 			"up from his table and over to her, and she has it: %s" % [hp.log.slice(-4)])
 	# His day has him back in his chair after.
-	check(await _until(func() -> bool: return String(f.folk_man(HAND).pose).begins_with("sit"), 40.0), "and back to his seat (%s, %s)" % [f.state.get(HAND), f.folk_man(HAND).pose])
+	# (By the long way: over a table's end and round the bar, ~38 s on main, ~43 s with #2154's street; it's his route home's fault.)
+	check(await _until(func() -> bool: return String(f.folk_man(HAND).pose).begins_with("sit"), 60.0), "and back to his seat (%s, %s)" % [f.state.get(HAND), f.folk_man(HAND).pose])
 	# Taken by the badge where he sits: up, and after you to the jail.
 	f.law.lead(f.folk_man(HAND))
 	await _by(HAND, 2.0)
