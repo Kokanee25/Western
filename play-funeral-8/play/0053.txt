@@ -1,0 +1,7 @@
+key S 1.2
+turn 15 -30
+screenshot a
+turn -50
+screenshot b
+turn 35 30
+read screen

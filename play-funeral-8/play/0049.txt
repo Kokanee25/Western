@@ -1,0 +1,9 @@
+turn -10
+key W 1
+read screen
+key W 1
+read screen
+screenshot a
+turn -40
+screenshot b
+read screen

@@ -1,0 +1,12 @@
+key D 1.5
+turn 180 12
+key S 1
+screenshot a
+wait 20
+read screen
+wait 20
+read screen
+screenshot b
+wait 20
+read screen
+screenshot c

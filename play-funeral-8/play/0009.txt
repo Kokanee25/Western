@@ -1,0 +1,9 @@
+turn 50
+screenshot a
+key W 3
+screenshot b
+key J
+wait 1.5
+screenshot j
+key J
+read screen

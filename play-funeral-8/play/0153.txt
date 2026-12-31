@@ -1,0 +1,8 @@
+turn -150
+screenshot a
+hold run
+key W 4
+release run
+turn 60
+screenshot b
+read screen

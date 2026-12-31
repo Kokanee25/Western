@@ -1,0 +1,10 @@
+turn 25
+wait 20
+read screen
+screenshot a
+wait 20
+read screen
+screenshot b
+wait 20
+read screen
+screenshot c

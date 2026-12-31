@@ -1,0 +1,8 @@
+turn 90 -20
+screenshot a
+read screen
+turn 80
+screenshot b
+turn 80
+screenshot c
+read screen

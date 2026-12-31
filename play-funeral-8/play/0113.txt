@@ -1,0 +1,6 @@
+key S 0.4
+key D 0.65
+screenshot a
+key W 2
+screenshot b
+read screen

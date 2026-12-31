@@ -1,0 +1,8 @@
+press fire
+wait 8
+screenshot a
+read screen
+key Space
+wait 8
+screenshot b
+read screen

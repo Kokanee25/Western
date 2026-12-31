@@ -1,0 +1,6 @@
+turn 45 8
+screenshot a
+key W 4
+turn 0
+screenshot b
+read screen

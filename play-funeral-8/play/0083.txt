@@ -1,0 +1,19 @@
+key W 1.5
+read screen
+turn -50
+wait 0.3
+read screen
+turn 100
+wait 0.3
+read screen
+key W 1
+read screen
+turn 60
+wait 0.3
+read screen
+turn 40
+key W 1.5
+read screen
+turn 40
+wait 0.3
+read screen

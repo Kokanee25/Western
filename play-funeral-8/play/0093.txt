@@ -1,0 +1,13 @@
+turn -35
+key W 1.5
+read screen
+turn 75
+key W 1.5
+read screen
+screenshot a
+turn 20
+key W 1.5
+read screen
+screenshot b
+turn -90
+screenshot c

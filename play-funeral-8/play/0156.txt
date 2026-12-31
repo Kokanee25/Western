@@ -1,0 +1,6 @@
+turn 17
+hold run
+key W 4
+release run
+screenshot a
+read screen

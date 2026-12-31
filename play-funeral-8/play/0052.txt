@@ -1,0 +1,6 @@
+key A 0.5
+key W 1.5
+screenshot a
+key W 1.5
+screenshot b
+read screen

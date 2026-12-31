@@ -1,0 +1,10 @@
+wait 8
+read screen
+screenshot a
+key J
+wait 1
+screenshot b
+key J
+wait 5
+read screen
+screenshot c

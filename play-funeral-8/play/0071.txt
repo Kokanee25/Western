@@ -1,0 +1,6 @@
+turn 14
+key W 1.6
+screenshot a
+turn -45
+key W 1
+screenshot b

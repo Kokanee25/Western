@@ -1,0 +1,13 @@
+{
+ "state": "ended",
+ "start": "evening",
+ "turns": 173,
+ "game_starts": 1,
+ "gpu": "NVIDIA RTX A4500",
+ "rate_per_hour": 0.19,
+ "minutes": 85.9,
+ "cost_so_far": 0.272,
+ "at": "08:19:50",
+ "note": "send turns: in/NNNN.txt",
+ "why": "@end"
+}

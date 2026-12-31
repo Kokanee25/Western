@@ -1,0 +1,10 @@
+turn 170 -5
+screenshot a
+key W 2
+screenshot b
+read screen
+wait 15
+read screen
+wait 15
+screenshot c
+read screen

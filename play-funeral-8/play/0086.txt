@@ -1,0 +1,18 @@
+turn 150 -25
+wait 0.3
+read screen
+key W 1
+read screen
+key W 1
+read screen
+screenshot a
+turn 60
+wait 0.3
+read screen
+key W 1
+read screen
+screenshot b
+turn -120
+wait 0.3
+read screen
+screenshot c

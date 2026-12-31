@@ -1,0 +1,8 @@
+turn 60
+key W 0.6
+read screen
+turn -130
+wait 0.3
+read screen
+key W 0.4
+read screen

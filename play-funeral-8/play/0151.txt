@@ -1,0 +1,10 @@
+turn 45
+hold run
+key W 3
+release run
+turn -45
+screenshot a
+turn -45
+screenshot b
+turn 100
+screenshot c

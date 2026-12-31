@@ -1,0 +1,7 @@
+turn 0 -50
+screenshot a
+key S 0.6
+turn -40
+screenshot b
+turn 80
+screenshot c

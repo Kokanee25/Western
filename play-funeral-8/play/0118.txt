@@ -1,0 +1,7 @@
+key S 1
+turn 22
+wait 0.3
+key E
+wait 1.6
+screenshot a
+read screen

@@ -1,0 +1,8 @@
+turn -170
+screenshot a
+wait 7
+read screen
+screenshot b
+wait 8
+read screen
+screenshot c

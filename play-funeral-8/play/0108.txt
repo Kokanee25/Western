@@ -1,0 +1,12 @@
+key S 1.5
+turn -90
+wait 0.4
+read screen
+key E
+wait 1
+read screen
+screenshot a
+press interact 1
+wait 3
+read screen
+screenshot b

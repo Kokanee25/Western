@@ -1,0 +1,9 @@
+key W 3.5
+screenshot a
+turn 160 8
+wait 25
+read screen
+screenshot b
+wait 25
+read screen
+screenshot c

@@ -1,0 +1,6 @@
+key S 0.5
+turn 100 5
+screenshot a
+turn -170
+screenshot b
+read screen

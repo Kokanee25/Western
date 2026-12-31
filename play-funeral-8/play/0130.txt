@@ -1,0 +1,11 @@
+turn -160 -15
+screenshot a
+read screen
+turn 40
+screenshot b
+wait 3
+read screen
+key J
+wait 1.2
+screenshot c
+key J

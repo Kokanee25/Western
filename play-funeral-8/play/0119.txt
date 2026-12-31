@@ -1,0 +1,9 @@
+turn -20
+key W 0.7
+wait 0.3
+read screen
+screenshot a
+key E
+wait 1.6
+screenshot b
+read screen

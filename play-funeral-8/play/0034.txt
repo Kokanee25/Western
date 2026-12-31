@@ -1,0 +1,11 @@
+turn -45 12
+wait 1.5
+screenshot a
+wait 3
+screenshot b
+read screen
+turn 60
+screenshot c
+wait 3
+screenshot d
+read screen

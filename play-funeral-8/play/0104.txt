@@ -1,0 +1,6 @@
+wait 6
+read screen
+screenshot a
+wait 6
+read screen
+screenshot b
