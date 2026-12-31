@@ -199,6 +199,17 @@ func test_two_at_its_west_end() -> void:
 	_hear(false)
 
 
+## Whether his palm lies on `prop`: its wood within a hand's thickness under it.
+func _on_it(man: HumanBody, side: String, prop: KitProp) -> bool:
+	var at := man.palm(side)
+	for m in prop.get_members():
+		var p := m.global_transform.affine_inverse() * at
+		var over := (p.abs() - m.size * 0.5).max(Vector3.ZERO).length()
+		if over < 0.09:
+			return true
+	return false
+
+
 func test_the_undertaker_offers() -> void:
 	await _you(q.coffin.global_position + Vector3(6, 0.1, 6), q.coffin.global_position)
 	_hear(true)
@@ -207,6 +218,9 @@ func test_the_undertaker_offers() -> void:
 	var man := folk.folk_man(&"loudmouth")
 	var c := TownQuirks.chore_of(man)
 	check(c != null and c.kind == &"lean_on" and c.busy(), "a man leans on it (%s)" % (c.kind if c else &"none"))
+	if c != null and c.busy():
+		# His hands on the lid itself, not short of it: under each palm there's the coffin.
+		check(await wait_until(func() -> bool: return _on_it(man, "l", q.coffin) and _on_it(man, "r", q.coffin), 60 * 20), "both his hands on its lid (%s, %s)" % [man.palm("l"), man.palm("r")])
 	check(spoke.any(func(s: Array) -> bool: return s[0] == "undertaker" and String(s[1]) in ["Try it for size. No charge for trying.", "Pine's cheaper this week."]), "and the undertaker offers (%s)" % [spoke])
 	# You, stopped by it.
 	folk._person(&"loudmouth")["day"] = [{"from": 0.0, "in": "saloon", "do": "home"}]

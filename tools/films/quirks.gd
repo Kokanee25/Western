@@ -208,8 +208,8 @@ func _barrel() -> void:
 func _coffin() -> void:
 	var b: Vector3 = q.coffin.global_position
 	_you(b + Vector3(9.0, 0.0, 9.0))
-	_view(b + Vector3(2.3, 1.6, 0.75), b + Vector3(-1.5, 0.7, -0.35), 58.0)
-	await _shoot(8.0, b + Vector3(2.05, 1.55, 0.8))
+	_view(b + Vector3(-1.0, 1.75, 3.4), b + Vector3(-1.2, 0.6, -0.3), 54.0)
+	await _shoot(8.0, b + Vector3(-0.75, 1.65, 3.2))
 
 
 func _bench() -> void:

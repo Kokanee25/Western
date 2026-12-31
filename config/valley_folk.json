@@ -117,7 +117,7 @@
     "carpenter_walk": {"lot": "carpenter", "at": [7.8, -1.0]},
     "bakery_walk": {"lot": "bakery", "at": [6.0, -1.0]},
     "barrel_look": {"lot": "bakery", "at": [11.7, -1.05], "faces": [11.7, -8.0], "top_at": [11.7, -1.9, 0.45], "_doc": "#2154: at the bakery's fire barrel, looking in it (`top_at`: its water)"},
-    "coffin_lean": {"lot": "undertaker", "at": [8.4, -1.12], "faces": [8.4, -8.0], "top_at": [8.4, -1.75, 1.03], "_doc": "#2154: at the coffin out on its trestles, his hands on its lid (`top_at`)"},
+    "coffin_lean": {"lot": "undertaker", "at": [8.4, -1.2], "faces": [8.4, -8.0], "top_at": [8.4, -1.75, 1.03], "_doc": "#2154: at the coffin out on its trestles, his hands on its lid (`top_at`)"},
     "jail_bench_e": {"lot": "jail", "at": [3.83, -1.9], "faces": [3.83, -8.0], "seat_on": "jail_bench/east", "_doc": "#2154: Sarge's end of the bench before the jail (`seat_on`: a place on the street's own bench): he comes round its end to it"},
     "jail_bench_w": {"lot": "jail", "at": [0.97, -1.9], "faces": [0.97, -8.0], "seat_on": "jail_bench/west", "_doc": "#2154: the bench's west end, short its brace"},
     "butcher_walk": {"lot": "butcher", "at": [8.1, -1.0]},

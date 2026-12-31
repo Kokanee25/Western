@@ -914,9 +914,11 @@ func _lean_on(_delta: float) -> void:
 	var fwd := _forward()
 	var right := _right()
 	var top: Vector3 = spot.get("top", man.global_transform * Vector3(0, 1.0, -0.5))
-	var at := Vector3(man.global_position.x, top.y, man.global_position.z) + fwd * 0.44
-	_offset(&"abdomen", Vector3(-7.0, 0, 2.0))
-	_offset(&"chest", Vector3(-7.0, 0, 0))
+	# On the thing itself, just over its near edge, as far as his arms go bent over it.
+	var off := clampf((top - man.global_position).dot(fwd) - 0.08, 0.36, 0.6)
+	var at := Vector3(man.global_position.x, top.y + 0.02, man.global_position.z) + fwd * off
+	_offset(&"abdomen", Vector3(-10.0, 0, 2.0))
+	_offset(&"chest", Vector3(-10.0, 0, 0))
 	_hand_w("l", at - right * 0.24, Vector3.UP, 1.0, 0.5)
 	match doing:
 		&"rap":
