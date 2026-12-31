@@ -202,8 +202,8 @@ func _barrel() -> void:
 func _coffin() -> void:
 	var b: Vector3 = q.coffin.global_position
 	_you(b + Vector3(9.0, 0.0, 9.0))
-	_view(b + Vector3(2.6, 1.55, 2.0), b + Vector3(-1.5, 0.6, -0.4), 52.0)
-	await _shoot(8.0, b + Vector3(2.2, 1.5, 2.0))
+	_view(b + Vector3(2.3, 1.6, 0.75), b + Vector3(-1.5, 0.7, -0.35), 58.0)
+	await _shoot(8.0, b + Vector3(2.05, 1.55, 0.8))
 
 
 func _bench() -> void:
@@ -220,9 +220,12 @@ func _bench() -> void:
 	var mid = q.bench.place(&"middle")
 	var sit = load("res://src/people/sit_chore.gd").new(other, mid)
 	var brain = other.get_node(^"Brain")
-	other.global_position = mid.seat_position() + Vector3(0.0, other.global_position.y - mid.seat_position().y, -0.75)
+	other.global_position = mid.seat_position() + Vector3(0.0, other.global_position.y - mid.seat_position().y, -0.55)
 	say("west %s, east %s" % [q.bench.place(&"west").seated == man, q.bench.place(&"east").seated])
 	brain.chores = [sit]
+	brain.post = load("res://src/people/seating.gd").spot(mid)
+	brain.faces = load("res://src/people/seating.gd").faces(mid)
+	brain.returning = false
 	await _shoot(8.0)
 
 

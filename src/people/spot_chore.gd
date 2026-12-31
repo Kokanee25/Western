@@ -846,10 +846,12 @@ func _stood_up(delta: float, free: bool) -> bool:
 		stop()
 	if sit != null and sit.busy():
 		Seating.stand_up(man, sit.chair)
-	if not free or not wanted or man.limp:
+	if not wanted or man.limp:
 		_up_s = 0.0
 		return false
 	_up_s -= delta
+	if not free:
+		return false  # (a look round, a word: his brain has him, on his feet still)
 	man.set_pose(&"stand")
 	if _at_whom != null and is_instance_valid(_at_whom):
 		_face(_at_whom.global_position + Vector3.UP * 1.5)

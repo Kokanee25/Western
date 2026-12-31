@@ -157,6 +157,10 @@ func test_sarge_s_bench() -> void:
 	await wait_until(func() -> bool: return _said("Bench is taken, farmer."), 60 * 8)
 	check(_said("Bench is taken, farmer."), "stood over, he says it's taken (%s; %s)" % [spoke, q.log])
 	check(not sarge.has_meta(&"asleep") and q._sarge_place() != null, "awake, and he's not moved")
+	# (A look round at a man stood him up out of a spot's seat: his brain only knew a card table's.)
+	(sarge.get_node(^"Brain") as CivilianBrain).showing = {"what": &"look", "who": q.player(), "at": q.player().global_position, "for": 2.0, "t": 0.0, "aside": Vector3.INF}
+	await physics_frames(60)
+	check(q._sarge_place() != null and String(sarge.pose).begins_with("sit"), "and a look round doesn't stand him up (%s)" % sarge.pose)
 	# The sheriff's another matter.
 	q.player().global_position += Vector3(12, 0, 6)
 	var c := TownQuirks.chore_of(sarge)
