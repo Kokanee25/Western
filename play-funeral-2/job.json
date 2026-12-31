@@ -1,0 +1,22 @@
+{
+ "ok": false,
+ "started": "2026-12-31T01:41:52+00:00",
+ "gpu": "NVIDIA RTX A4500",
+ "cloud": "COMMUNITY",
+ "rate_per_hour": 0.19,
+ "data_center": null,
+ "pod_minutes": 15.09,
+ "terminated": true,
+ "cost_estimate": 0.0478,
+ "month_spend_before": 34.40815586818371,
+ "month_spend_after": 34.40815586818371,
+ "month_cap": 44.0,
+ "wall_s": 909,
+ "error": "the pod never offered SSH",
+ "run": "659",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/52877783861",
+ "branch": "claude/gameplay-funeral-blind",
+ "request": "requests/render/play-funeral-2.txt",
+ "sha": "f1f2ffd364cbe8ed29cc8bfca6c8ff60464bbe00",
+ "published": "2026-12-31T01:57:05+00:00"
+}
