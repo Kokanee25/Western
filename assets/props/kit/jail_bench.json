@@ -3,7 +3,7 @@
   "id": "jail_bench",
   "kind": "members",
   "fixture": true,
-  "in_game": true,
+  "factory": "tools/props/saloon_s2.py (its wall_bench, less stretcher_r, with places and joints)",
   "wood": "weathered_pine",
   "splits_below": 0.5,
   "blow_wood_share": 0.5,

@@ -2,7 +2,7 @@
   "_doc": "A fire barrel (#2154, Main Street's quirks): an oak barrel stood open on a boardwalk for the buckets, as a street kept them along its walks, and nobody's filled it: half full of real water (PropContents: `share` of what it holds, ~84 l) under a skin of dust and dead flies (`skin`). Open (`open`): its water's seen from above and a bucket's dipped from it (group water_source) till it's too low to dip; a ball under the level lets it out as any barrel's.",
   "id": "fire_barrel",
   "kind": "members",
-  "in_game": true,
+  "fixture": true,
   "wood": "oak",
   "look": "prop:staves",
   "splits_below": 0.4,

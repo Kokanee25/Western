@@ -12,6 +12,12 @@
   a RigidBody3D (debris layers, its rest shape), `put_on` puts it back. `tie_to(point)` hides the
   ridden reins and draws two sagging reins from the bit (`bits()`, from `horse.json`) to the point.
   Model space: head at -X, his right -Z, ground y = 0. In the group `horses`.
+- `src/creatures/horse_gait.gd` — `HorseGait` (#2154): his walk and trot in code (two-bone legs, each hoof planted while it's
+  down, the phase by the ground he's covered); set as `Horse.gait`, it poses him in place of the idle.
+- `src/creatures/horse_bolt.gd` — `HorseBolt.start(horse, rail, bang, data, mid_z)` (#2154, `config/quirks.json` `bolt`): a tied horse hauls
+  back on his reins; a rail that holds, and he stands down (`done`); one that gives (`HitchingRail.pull`: post and rail one body)
+  comes with him (`away`): the reins a stiff spring between his bit and the knot, he picks his way by sphere casts, shoves who he brushes,
+  stops `gone_m` on. The game's first horse that goes anywhere: nobody rides him.
 - `src/creatures/ride_there.gd` — `RideThere` (#1120, the valley's `ride`), a stand-in for riding
   (#478): `config/ride_there.json`'s places (valley.json ids), each a hitch on a town lot (`lot`,
   `along`, `out`) or back along one of its roads (`road`, `back_m`, `side_m`), a `HitchingRail` there;

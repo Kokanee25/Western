@@ -157,7 +157,7 @@
   hip-shot stand), `sit` (a SitChore on the spot's `seat`, a kit chair `_build_seats` stands there),
   `counter`, `sweep` (`tool: rug` shakes a rug), `carry` (three sacks from the spot to its `to`),
   `talk` (faces the others talking within 3.5 m, his FaceSpeech's mouth, no line heard), `drink`,
-  `work` (`tool` `anvil` or `bench`). Each a main doing and three breaks picked by seed (`KINDS`; never
+  `work` (`tool` `anvil` or `bench`), `doze` (a sit asleep), `peer` (bent over `top_at`), `lean_on` (his hands on it; #2154). Each a main doing and three breaks picked by seed (`KINDS`; never
   15 s at one: `SpotChore.plan`); its hands by `reach_to`, leans by `pose_offsets`; the broom, rug,
   sacks, glass, anvil and bench are drawn stand-ins (no bodies) for the prop lab's. It lets him go on
   trouble (the broom and sack set down), when sent off (`leave`) or when his brain's post moves (an
@@ -631,6 +631,7 @@
   **A man shot in the room** without cause, as the barkeep has it (`answer_shots`, row `shot`, #2292): told out for a week, that night or the
   next time he's seen.
   **The badge, the deputy's job, papers and the county's money** (`TownBadge`, `TownDeputy`, `TownPapers`, `TownFines`): `src-people-deputy.md`.
+  **Main Street's quirks** (`TownQuirks`, `PaydayRails`): `src-people-quirks.md`.
   **What the house owes you** (#2230): `fists_down` (a man out cold too) goes through `_owe`: answered at once if the
   barkeep sees it, else kept (`_owes`, this day only, not saved) and answered as soon as he's back and sees you there
   (`_look_owed`; past `late_s` by the row's `late` answer). He doesn't run for the doctor first (`answers_first`, asked by
