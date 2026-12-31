@@ -2,6 +2,18 @@
 
 A wagon leaves two tracks 1.55 m apart. On a hard patch one can disappear while the other digs into softer ground. Loose grit collects outside the tracks, especially toward the boardwalks. The lighter earth comes from a mix of dust and exposed stones under the existing light.
 
+## Before and after
+
+[![Morning and late afternoon on Main Street with the two ground treatments](./compare.jpg)](./compare.jpg)
+
+| Native 1920 × 1080 | Before | After |
+| --- | --- | --- |
+| East, 10 am | [Original](../street/east.png) | [New ground](./east.png) |
+| West, 10 am | [Original](../street/west.png) | [New ground](./west.png) |
+| East, 4:45 pm | [Original](../street/east-late.png) | [New ground](./east-late.png) |
+
+The [earlier street study](../street/README.md#how-the-frames-were-made) provides the originals and camera coordinates. Both runs used the same lens, viewport, weather, lighting settings and town region, including all seven detailed buildings. The railway and townsfolk were disabled. These are separate runs, so the horses and exposure can vary slightly. The PNGs come straight from Godot. The comparison sheet includes the same 896 × 312 pixel area at native scale from each morning east view.
+
 ## Compare in Godot
 
 Launch the Valley in Godot 4.7 with the Real look. These commands keep the same lighting, painted wood and glass.
@@ -22,6 +34,10 @@ The whole experiment still switches off with the backslash key. That also restor
 The game loads the baked texture directly. To regenerate it offline with NumPy, SciPy and Pillow installed, run `python3 lighting-1/earth/bake.py`. The seed, map bounds and wheel spacing are in [bake.py](./bake.py). Keep lossless import, mipmaps on and alpha border repair off. The texture occupies about 21.3 MiB with mipmaps.
 
 ## Checks
+
+The [short comparison](./morning.jpg) uses the first east frame from each run. The full gallery uses the second frame at each camera, as in the original study. The west view was taken about four game seconds earlier on the new run. The location marker and blank building lots are part of the original town.
+
+The full scene ran on software Vulkan with [this version of the ground shader](https://github.com/Kokanee25/Western/blob/4012023a6e24aeebfee36d140740a0551cdbec02/lighting-1/earth/road.gdshaderinc). During capture the shader was simplified to share one call to the existing terrain function. A separate 896 × 504 Godot test of the two shader versions produced identical PNGs. Full street frames took several minutes each on this machine.
 
 [Isolated Godot comparison](./test.jpg) · Both crops use one fixed sun and exposure to show the material without buildings casting shadows.
 
