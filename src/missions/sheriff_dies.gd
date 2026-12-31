@@ -213,8 +213,7 @@ static func lay_on(man: HumanBody, cot: KitProp) -> void:
 	var foot := cot.global_transform * Vector3(0.0, top, foot_z)
 	var head := cot.global_transform * Vector3(0.0, top, foot_z - head_up)
 	# Facing his head's way the rig lies head toward his +z: turn him to face his feet.
-	man.global_transform = Transform3D(Basis(Vector3.UP, atan2(-(foot - head).x, -(foot - head).z)), foot)
-	man.pose_now(&"on_back")
+	man.lay_posed(Transform3D(Basis(Vector3.UP, atan2(-(foot - head).x, -(foot - head).z)), foot), &"on_back")
 	_cover_legs(man, cot, top, foot_z)
 
 

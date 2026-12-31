@@ -16,7 +16,7 @@ extends Control
 ## a.m."), the newest entry, and what's to do marked as a man marks it, "N.B." in the margin and
 ## underlined twice (Sean, #1903: B and D), so it's seen at a glance, then the entry's list if it has
 ## one. The left page holds the entries before it, oldest at the top; a "next" already gone by is
-## struck through, as a man crosses off what's done. Every surface takes notebook.gdshader (leather,
+## fainter; only a list's items got are struck through, as a man crosses off what's done. Every surface takes notebook.gdshader (leather,
 ## paper, pencil grain), drawn on three child controls so each gets its own kind.
 
 const HAND := preload("res://assets/fonts/CedarvilleCursive-Regular.ttf")
@@ -356,7 +356,7 @@ func _gradient(on: Control, r: Rect2, c: Color, side: int) -> void:
 # --- His pencil --------------------------------------------------------------------------------
 
 ## The lines as they're laid on today's page and the page before: [{page, row, text, size, kind}],
-## kind "day", "time", "when", "text", "next", "gap", "done", "item", "struck".
+## kind "day", "time", "when", "text", "next", "gap", "done", "item", "past".
 var _rows: Array = []
 
 
@@ -372,13 +372,13 @@ func _draw_pencil() -> void:
 		var col := PENCIL
 		match String(row.kind):
 			"when": col = Color(PENCIL, 0.62)
-			"struck", "done": col = Color(PENCIL, 0.55)
+			"past", "done": col = Color(PENCIL, 0.55)
 		var text := String(row.text)
 		if String(row.kind) == "time":  # at the head line's far end
 			x = r.end.x - MARGIN * u - _words_w(text, float(row.size)) * u
 		var at := Vector2(x, base + jit.y * u)
 		var w := hand(_pencil, text, at, size, col, hash(text + str(row.row)))
-		if String(row.kind) in ["struck", "done"]:
+		if String(row.kind) == "done":
 			_strike(at + Vector2(-4.0 * u, -size * 0.28), w + 8.0 * u, text)
 		if String(row.kind) == "next":
 			# Underlined twice, the second stroke shorter and looser, as a hand does it.
@@ -548,8 +548,9 @@ func _words_w(s: String, size: float) -> float:
 	return HAND.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, int(size)).x
 
 
-## An entry's lines, wrapped to the page: when, what happened, what's to do (struck if it's gone
-## by: `today` false), and its list (each item struck when done).
+## An entry's lines, wrapped to the page: when, what happened, what's to do (fainter once it's gone
+## by, `today` false, and never struck: crossed out, a hinge he never got read as got, #1879), and its list (each item
+## struck when done).
 func _entry_rows(e: Dictionary, width: float, today: bool) -> Array:
 	var out: Array = []
 	var when := "%s, %s." % [Calendar.short_date(int(e.get("day", 1))), String(e.get("part", ""))]
@@ -561,7 +562,7 @@ func _entry_rows(e: Dictionary, width: float, today: bool) -> Array:
 	var nx := String(e.get("next", ""))
 	if nx != "":
 		for line in _wrap(nx, width, HAND_SIZE):
-			out.append({"text": line, "size": HAND_SIZE, "kind": "next" if today else "struck"})
+			out.append({"text": line, "size": HAND_SIZE, "kind": "next" if today else "past"})
 	if today and nx != "" and not (e.get("list", []) as Array).is_empty():
 		out.append({"text": "", "size": HAND_SIZE, "kind": "gap"})
 	for it: Variant in e.get("list", []):

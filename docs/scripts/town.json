@@ -2120,7 +2120,7 @@
      "delivery": "",
      "words": [
       {
-       "text": "{Whom} had to send {who} home himself. Past his last, he was.",
+       "text": "{Whom} had to send {who} home. Past his last, he was.",
        "status": "new"
       },
       {
@@ -2140,7 +2140,7 @@
      "delivery": "",
      "words": [
       {
-       "text": "{Whom} had to send a man home from the saloon himself.",
+       "text": "{Whom} had to send a man home from the saloon.",
        "status": "new"
       }
      ],

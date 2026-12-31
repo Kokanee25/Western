@@ -100,6 +100,13 @@ func test_five_card_draw_s_hands() -> void:
 	check(d.size() == 52 and seen.size() == 52, "a whole deck")
 
 
+func test_his_hand_named_at_a_sentence_s_start_has_its_capital() -> void:
+	var h := {"hand": "a full house, twos over eights"}
+	check_eq(CardGame.filled("Not your hand, friend. {hand}.", h), "Not your hand, friend. A full house, twos over eights.", "after a full stop")
+	check_eq(CardGame.filled("{hand}, mister.", h), "A full house, twos over eights, mister.", "first")
+	check_eq(CardGame.filled("That's {hand}. Better luck.", h), "That's a full house, twos over eights. Better luck.", "within one")
+
+
 func test_sat_at_the_table_at_night_dealt_in() -> void:
 	await _night()
 	var p := _player()

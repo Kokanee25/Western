@@ -22,6 +22,7 @@ var doctor: HumanBody
 var said: Array = []
 var carried := false
 var knocked_n := 0
+var _at_step_s := 0.0
 var earl_died := ""
 var _state_t := 0.0
 var _asked := 0
@@ -135,6 +136,8 @@ func _physics_process(delta: float) -> void:
 			_ask_step()
 		&"carry":
 			_carry_step(p)
+			if state == &"carry" and not done:
+				_heard_step(delta)
 		&"knocked":
 			if _state_t > float(data.get("answer_s", 7.0)):
 				_open_door()
@@ -172,6 +175,20 @@ func _ask_step() -> void:
 		_asked += 1  # (#1874, 3.3: his third word says where: "Doc's! Past the hotel! Go!")
 		if barkeep != null and is_instance_valid(barkeep) and barkeep.physiology.is_conscious():
 			_say(barkeep, "after.help")
+
+
+## Stood by his porch with Earl and no bang (#1879: played blind, in the dark, the player stood at the porch's edge, waist
+## high beside its steps and out of the door's reach, and gave him up): in `hear_s` the doctor, in and awake over the
+## sheriff, has heard them and calls out, as to a bang.
+func _heard_step(delta: float) -> void:
+	if _flat(ValleyFolk._body_at(earl), door_point()) > float(data.get("door_body_m", 4.5)):
+		_at_step_s = 0.0
+		return
+	_at_step_s += delta
+	var inside: Array = folk.book.inside(StringName(String(data.get("building", "doctor"))))
+	if _at_step_s >= float(data.get("hear_s", 8.0)) and inside.has(StringName(String(data.get("doctor", "doctor")))):
+		_note("the doctor's heard you at his step")
+		_answer(inside)
 
 
 ## Out with him: the barkeep's word once he's off the floor; at the door, the prompt to bang.
@@ -212,6 +229,11 @@ func _on_knocked(place: StringName, inside: Array, by: Node, _at: Vector3) -> vo
 	folk.claim_knock()  # Earl's: the town doesn't answer it as well (#1095)
 	if state not in [&"ask", &"carry", &"knocked"]:
 		return
+	_answer(inside)
+
+
+## The bang answered; or your step on his porch heard (`_heard_step`).
+func _answer(inside: Array) -> void:
 	knocked_n += 1
 	var doc_in := inside.has(StringName(String(data.get("doctor", "doctor"))))
 	_note("knocked (%d): inside %s" % [knocked_n, inside])

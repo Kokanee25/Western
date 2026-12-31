@@ -528,6 +528,37 @@ func test_the_night_earl_carried_to_the_doctors_and_there_in_the_morning() -> vo
 	check(word, "the doctor's word about him at the door (%s)" % [s.timeline])
 
 
+## #1879 (played blind, at night): stood with him at the edge of the doctor's porch, waist high beside its steps, out of
+## the door's reach, no bang ever came. The doctor's in: he hears you there, and comes.
+func test_stood_at_the_porch_s_edge_with_earl_the_doctor_hears_you() -> void:
+	await _at(22.5)
+	var f := _folk()
+	var p := _player()
+	var earl := f.folk_man(&"earl")
+	check(earl != null, "Earl's in the town")
+	if earl == null:
+		return
+	_known_wound(earl)
+	earl.go_limp()
+	StoryState.set_fact("nolaw.murder", "done", 1, 22.0)
+	var c := f.daybook.start_carry() as NoLawCarry
+	await physics_frames(5)
+	var door := c.door_point()
+	var edge := door + Vector3(-1.2, 0.0, 2.6)  # beside the steps, on the ground
+	edge.y = f.floor_under(edge.x, edge.z, door.y - 0.7)
+	ValleyFolk.move_body(earl, edge + Vector3(0.0, 0.3, 0.6))
+	await physics_frames(30)
+	await _by(earl)
+	await _tap_e()
+	check(p.carry.carrying(earl), "you have him (%s)" % p.carry.report())
+	p.global_position = edge + Vector3.UP * 0.05
+	await physics_frames(10)
+	check(p.knock.door_here().is_empty(), "the door's out of your reach there (%s from it)" % p.global_position.distance_to(door))
+	check(c.knocked_n == 0, "not at once")
+	check(await wait_until(func() -> bool: return c.knocked_n == 1, 60 * 15), "he's heard you (%s)" % [c.said])
+	check(await wait_until(func() -> bool: return c.state in [&"door", &"lay"], 60 * 20), "and comes out (%s)" % [c.said])
+
+
 ## #1248 (the blind playtest, 2026-11-25): you didn't carry Earl, he bled out on the floor, and two
 ## seconds after he died the liveryman and the barkeep called "Somebody fetch Doc!" / "He's hit! Get
 ## the doctor!", the barkeep's "Ain't nobody left to fetch" said. While the carry holds the room's

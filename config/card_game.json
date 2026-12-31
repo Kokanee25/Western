@@ -100,7 +100,7 @@
       "Another, then.", "Somebody cut.", "Let's see if these are any kinder.", "Ante up. You know the price."],
     "your_turn": ["Your bet, mister.", "Up to you, friend.", "Mister?", "You in or out?"],
     "check": ["Check.", "I'll knock.", "Check."],
-    "bet": ["A dollar.", "I'll bet.", "Bet two bits more'n it's worth.", "Bet."],
+    "bet": ["I'll open.", "I'll bet.", "Bet two bits more'n it's worth.", "Bet."],
     "call": ["I'll see that.", "Call.", "Don't mind if I do.", "See you."],
     "raise": ["And one more.", "Raise.", "Let's make it worth the lamp oil."],
     "fold": ["Ain't my night.", "I'm out.", "Fold.", "Hell with it."],

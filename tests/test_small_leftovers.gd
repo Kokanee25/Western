@@ -200,6 +200,36 @@ func test_the_sheriff_carried_in_through_the_door() -> void:
 	await _tap_e()
 	var over := await wait_until(func() -> bool: return m.done, 60 * 10)
 	check(over and m.taken_in_by == &"you", "let down inside: in, by you (%s)" % [m.timeline.slice(-4)])
+	if not over:
+		return
+	# (#1879, played blind: on day 2 he spoke his last words from under the bed, his blanket laid out on it.)
+	var man := valley.folk.folk_man(&"dying_sheriff")
+	check(man != null and man.is_inside_tree(), "the town has him")
+	if man == null:
+		return
+	var cot := m._made_cot as KitProp if m._made_cot else SheriffDies.room_cot(b, valley, JSON.parse_string(FileAccess.get_file_as_string("res://config/moments/sheriff_dies.json")))
+	await physics_frames(10)
+	check(not PlayerGiveWay.upright(man), "a man in bed isn't one to nudge out of your way")
+	p.give_way.nudge(man, Vector3.FORWARD)
+	for part in 3:
+		await physics_frames([10, 120, 120][part])
+		print("  on the cot, +%d: %s" % [part, _lying(man, cot)])
+		_check_on(man, cot, "let down inside (%d)" % part)
+		if part == 1:
+			(_clock() as DayCycle).pass_hours(12.0)
+			Events.hours_passed.emit(12.0, &"sleep")
+	# Off it some other way in the night, the scene has him back on it.
+	man.go_limp()
+	var floor_by: Vector3 = cot.global_transform * Vector3(1.2, 0.0, 0.2)
+	ValleyFolk.move_body(man, floor_by + Vector3.UP * 0.3)
+	await physics_frames(90)
+	print("  thrown off it: %s" % _lying(man, cot))
+	check(man.limp and absf((cot.global_transform.affine_inverse() * (man.parts[&"chest"] as Node3D).global_position).x) > 0.6,
+			"off his bed, limp on the floor (%s)" % _lying(man, cot))
+	SheriffDies.lay_on(man, cot)
+	await physics_frames(60)
+	check(not man.limp, "laid again, not limp")
+	_check_on(man, cot, "laid on it again")
 
 
 ## 2. Doc's hall (#1944's replay: "Doc's open door blocks his hall"): the front office's door into the
@@ -297,3 +327,15 @@ func _gets_away(at: Vector3, centre: Vector3) -> bool:
 			if Vector2(p.global_position.x - at.x, p.global_position.z - at.z).length() > 0.3:
 				return true
 	return false
+
+
+## Where he lies against the bed: his chest's and head's place in its own space.
+func _lying(man: HumanBody, cot: KitProp) -> String:
+	var inv := cot.global_transform.affine_inverse()
+	return "chest %s head %s limp %s pose %s awake %s blood lost %.2f" % [inv * (man.parts[&"chest"] as Node3D).global_position,
+			inv * (man.parts[&"head"] as Node3D).global_position, man.limp, man.pose, man.physiology.is_conscious(), man.physiology.blood_loss()]
+
+
+func _check_on(man: HumanBody, cot: KitProp, when: String) -> void:
+	var at := cot.global_transform.affine_inverse() * (man.parts[&"chest"] as Node3D).global_position
+	check(absf(at.x) < 0.45 and at.y > 0.5, "%s: he's on the bed (%s)" % [when, _lying(man, cot)])

@@ -436,12 +436,12 @@ func test_the_book_opens_with_the_watch_and_the_newest_on_top() -> void:
 	check(String(es[-1].text).contains("Brought the sheriff in"), "today's page: %s" % es[-1].text)
 	check(String(es[0].text).contains("A shot"), "the road on the page before: %s" % es[0].text)
 	# Today's page: the day, the watch's words, and the newest's next boxed (rows of kind "next");
-	# the road's next, gone by, struck on the page before.
+	# the road's next, gone by, on the page before: not struck, only what's done is (#1879).
 	var rows := book.page.lay_out()
 	var kinds := {}
 	for r: Dictionary in rows:
 		kinds["%d:%s" % [r.page, r.kind]] = true
-	for k: String in ["1:day", "1:time", "1:text", "1:next", "0:when", "0:text", "0:struck"]:
+	for k: String in ["1:day", "1:time", "1:text", "1:next", "0:when", "0:text", "0:past"]:
 		check(kinds.has(k), "a %s row: %s" % [k, kinds.keys()])
 	book.toggle()
 	check(book.page.visible, "it's put away with a motion, not gone at once")

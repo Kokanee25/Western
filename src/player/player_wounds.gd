@@ -366,7 +366,7 @@ func _on_overheard(speaker: Node, text: String, info: Dictionary) -> void:
 	var shown := Overheard.garbled(text, c, full, hash(text))
 	if shown.replace("…", "").strip_edges() == "":
 		return  # (not a word of it made out: a murmur, and nothing to read, #2230)
-	var who := String((speaker as HumanBody).person_id).capitalize() if speaker is HumanBody and c >= 0.5 else "Someone"
+	var who := _name_of(speaker) if speaker is HumanBody and c >= 0.5 else "Someone"
 	_heard.text = "%s: \"%s\"" % [who, shown]
 	_heard.modulate.a = lerpf(0.4, 0.92, clampf(c / full, 0.0, 1.0))
 	_heard_time = FaceSpeech.subtitle_seconds(text)
@@ -2098,7 +2098,11 @@ func _what_still_hurts() -> String:
 ## "Somebody"; "" for nobody, or yourself.
 const CALLED := {&"outlaw": "The outlaw", &"kid": "The Kid", &"storekeeper": "The storekeeper",
 		&"barkeep": "The barkeep", &"widow": "The widow", &"sheriff": "The sheriff", &"doctor": "The doctor", &"colter": "The Colter",
-		&"invite_man": "A well-dressed man"}
+		&"invite_man": "A well-dressed man",
+		# (#1879, played blind: "Dying Sheriff" gave his scene away, and "Store Wife", "Town Drunk" read as labels.)
+		&"dying_sheriff": "The sheriff", &"wife": "The sheriff's wife", &"store_wife": "The storekeeper's wife",
+		&"town_drunk": "The drunk", &"runner": "A townsman", &"section_hand": "The section hand",
+		&"loudmouth": "The loudmouth"}
 
 
 ## "Brody", "Brody and Lyle", "Brody, Lyle and the Kid" (a name past the first lower-cased "The").

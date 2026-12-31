@@ -71,7 +71,7 @@ bit's on; from `earliest`, sat at the table with a hand dealt you (`you_at_hand`
 and the barkeep's said there's nobody to fetch (`NoLawMurder.fetch_said`); bridge `moment no_law_carry`. ask (the
 barkeep's after.help twice; nobody else steps up; Earl dead uncarried: `left`) -> carry (PlayerCarry has him:
 `nolaw.carried_earl` yes, after.lifted, carry.earl while he can talk) -> knocked (ValleyFolk.knocked at `doctor`
-with Earl's body within `door_body_m`: carry.door_wait as a voice through the door) -> door (`answer_s` on,
+with Earl's body within `door_body_m`, or `hear_s` there and no bang, #1879: carry.door_wait as a voice through the door) -> door (`answer_s` on,
 `call_out` the doctor, to Earl; carry.door, carry.two/this_one by `sheriff.care`, carry.lay x2) -> lay (Earl dead
 and let go in the `front_room` rect, or you `leave_m` off / `lay_timeout_s` and he's out of your sight: moved to
 `laid`, `ValleyFolk.lay_out`) -> `laid`: `nolaw.earl` doctor's. Also `nolaw.earl_died` (yard, street, door,
