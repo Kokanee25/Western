@@ -1,0 +1,68 @@
+pod: 0s packages
+pod: 8s wrote the NVIDIA ICD (/lib/x86_64-linux-gnu/libGLX_nvidia.so.0)
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA RTX A4500, 570.211.01, 20470 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so
+libnvidia-allocator.so.1
+libnvidia-cfg.so
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-eglcore.so.570.211.01
+libnvidia-encode.so
+libnvidia-encode.so.1
+libnvidia-fbc.so
+libnvidia-fbc.so.1
+libnvidia-glcore.so.570.211.01
+libnvidia-glsi.so.570.211.01
+libnvidia-glvkspirv.so.570.211.01
+libnvidia-gpucomp.so.570.211.01
+libnvidia-ml.so
+libnvidia-ml.so.1
+libnvidia-ngx.so.1
+libnvidia-nvvm.so
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.570.211.01
+libnvidia-pkcs11.so.570.211.01
+libnvidia-ptxjitcompiler.so
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.570.211.01
+libnvidia-tls.so.570.211.01
+libnvidia-vksc-core.so.1
+libvdpau_nvidia.so
+libvdpau_nvidia.so.1
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4210991 (1.4.303)
+	deviceName         = NVIDIA RTX A4500
+	driverName         = NVIDIA
+	driverInfo         = 570.211.01
+	apiVersion         = 4210991 (1.4.303)
+	deviceName         = NVIDIA RTX A4500
+	driverName         = NVIDIA
+	driverInfo         = 570.211.01
+## cpu
+32
+model name	: AMD Ryzen Threadripper PRO 5955WX 16-Cores
+pod: 9s presenting to a virtual screen (vkcube under xvfb)
+present: xvfb FAILED (Could not find both graphics and present queues  )
+pod: 11s screen :42 up
+pod: 11s unpacking the game
+## godot
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+## memory
+               total        used        free      shared  buff/cache   available
+Mem:             125          17          68           0          40         107
+Swap:              0           0           0
+pod: 16s no Vulkan surface

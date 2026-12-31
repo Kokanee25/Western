@@ -1,0 +1,3 @@
+Selected GPU 0: NVIDIA RTX A4500, type: 2
+Could not find both graphics and present queues
+
