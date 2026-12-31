@@ -540,8 +540,8 @@ func _drawn(c: DrawCurtain) -> Vector2:
 
 
 ## #886 (Sean's yes on #885; the name his, 2026-11-13): THE NEW OCCIDENTAL painted on the false front's board (the factory's
-## letters, laid on a board cut to them in the dark walnut), and the walks lit: four reflector lamps
-## on the outside walls under the balcony, two a street, lit from dusk, one casting shadows.
+## letters, laid on a board cut to them in the dark walnut), and the walks lit: kerosene lamps hung
+## under the joists (#2313: one over the corner doors, two a street), lit from dusk, the door's casting shadows.
 func test_saloon_bs_sign_is_lettered_and_its_walks_lit() -> void:
 	var b = lab.building
 	var sid := String(b.structure_id) + "/"
@@ -559,20 +559,34 @@ func test_saloon_bs_sign_is_lettered_and_its_walks_lit() -> void:
 		check(q.size.x > 4.0 and q.size.x < 4.95, "big enough to read down the street, kept to 4.9 m (%.2f m)" % q.size.x)
 		check(q.size.y > 1.0, "letters tall enough to read down the street (%.2f m)" % q.size.y)
 	check(b._finish_of(sign) == "oak", "the board in the dark walnut (%s)" % b._finish_of(sign))
+	# (#2313, art's, Sean on #2311: the outside lights where a saloon of 1882 would hang them, lighting the door and
+	# the walk.) No lamp on the outside walls now: kerosene lamps hung under the joists (the dressing's `walks`).
 	var ground := float(b._lv.ground)
-	var walks := {"front": 0, "side": 0}
-	var shadows := 0
 	for lamp: OilLamp in b.lamps:
 		var p: Vector3 = b.to_local(lamp.global_position)
-		var on_front := p.z < 0.0
-		var on_side: bool = p.x > float(b.width)
-		if not (on_front or on_side):
+		check(p.z > 0.0 and p.x < float(b.width), "no wall lamp is left outside (%s)" % p)
+	var walks := {"front": 0, "side": 0, "door": 0}
+	var shadows: Array[String] = []
+	for lamp: Node in b.find_children("Light", "OilLamp", true, false):
+		var id := String(lamp.get_meta(&"dress_id", ""))
+		if not id.begins_with("walk_lamp"):
 			continue
-		walks["front" if on_front else "side"] += 1
-		check(p.y > ground + 1.8 and p.y < ground + 2.6, "a walk's lamp is hung over a man's head (%.2f over the walk)" % (p.y - ground))
-		check((on_front and p.z > -2.36) or (on_side and p.x < 18.82 and p.z < 13.33), "and under the balcony (%s)" % p)
-		check(lamp.lit_from_hour == 17 and lamp.lit_until_hour == 4, "lit from dusk to 4 (%d-%d)" % [lamp.lit_from_hour, lamp.lit_until_hour])
-		if lamp.casts_shadows:
-			shadows += 1
-	check(walks.front == 2 and walks.side == 2, "two lamps on each street's walk (%s)" % walks)
-	check(shadows == 1, "only one of them casts shadows (%d)" % shadows)
+		var oil := lamp as OilLamp
+		var p: Vector3 = b.to_local(oil.global_position)
+		var in_porch := p.z > 0.0 and p.z < 2.44 and p.x > 10.36 and p.x < 12.7 and p.z < 0.1 + (p.x - 10.36)
+		var on_front := p.z < 0.0 and p.z > -2.36
+		var on_side: bool = p.x > float(b.width) and p.x < 15.16 and p.z < 13.33
+		check(in_porch or on_front or on_side, "%s hangs under the balcony or in the corner's porch (%s)" % [id, p])
+		walks["door" if in_porch else ("front" if on_front else "side")] += 1
+		# (its light is a third of a metre over the lamp's foot)
+		check(p.y - 0.33 > ground + 2.1 and p.y < ground + 3.3, "%s: its foot is over a tall man's hat, its light under the joists (%.2f over the walk)" % [id, p.y - ground])
+		check(oil.lit_from_hour == 17 and oil.lit_until_hour == 4, "lit from dusk to 4 (%d-%d)" % [oil.lit_from_hour, oil.lit_until_hour])
+		if oil.casts_shadows:
+			shadows.append(id)
+	check(walks.door == 1 and walks.front == 2 and walks.side == 2, "a lamp over the corner doors, two on each street's walk (%s)" % walks)
+	check(shadows.size() == 1 and shadows[0] == "walk_lamp_door", "only the door's casts shadows (%s)" % [shadows])
+	# Each hooked under a joist: a second and a half on, none has let go.
+	await physics_frames(90)
+	var hung: Dictionary = b.dressed.get("walks", {})
+	for id: String in ["walk_lamp_door", "walk_lamp_steps", "walk_lamp_main", "walk_lamp_side_0", "walk_lamp_side_1"]:
+		check(hung.has(id) and not hung[id].loose, "%s hangs on its joist" % id)

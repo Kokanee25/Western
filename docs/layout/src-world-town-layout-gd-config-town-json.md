@@ -131,6 +131,12 @@
   **Saloon B** (#848, `experiments/building_lab/saloon_b/`) stands on the corner lot: its walk's `span`
   runs on west past the corner, and its spec's `lot.side_walk` is a Boardwalk down the North-South
   Street under its balcony (`ValleyWorld._side_walk`). Its cellar isn't dug in the valley yet (#695).
+  Its way in (#2313, Sean): the steps in the middle of the bay under the hanging sign (`door_x` 9.76, between the
+  balcony's posts), the hitching rail and the `saloon_walk` spot moved east with them; a kerosene lamp hung over
+  the corner doors, two under each street's balcony (the spec's `dressing.batches.walks`; no wall lamps outside);
+  the corner doors cased (`corner/casing/*`, `BuildingOpenings._corner_entrance`); a deep cornice
+  (`front.cornice_set`: the crown's `out`, `thick`, `ends`, a `bed` moulding, the `band`, and `side` for the eave;
+  `front.brackets` with a `toe`, `side_drop`, `side_reach`; left out, the plain board every other front has).
   Its look (#867): finishes by name, a wainscoted bar room, brackets under both streets' cornices, and
   `FloorDust` (`src/art/floor_dust.gd`): dust in the air under the dance floor, a fall under anyone moving
   on it (`stir(at)` for a saw or a dropped keg); the spec's `dust` names the floor. Its stage (#902, the
