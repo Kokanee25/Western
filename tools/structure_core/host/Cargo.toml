@@ -1,0 +1,18 @@
+# The study's comparison host (#2321, tools/structure_core/README.md): holds the Rust structure core
+# (Sean's, Kokanee25/SaltCreekEngine, crate `saltcreek-sim`) to what Godot did with a building of
+# today's main. Not part of the game or its plugin; nothing in CI builds it.
+[package]
+name = "structure-core-host"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+saltcreek-sim = { git = "https://github.com/Kokanee25/SaltCreekEngine", rev = "5fb49e974b91fdb1e32f0c270162f9f59e0b48c9" }
+glam = "0.30"
+serde_json = "1"
+
+[profile.release]
+debug = false
+
+[workspace]
