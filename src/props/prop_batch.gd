@@ -22,6 +22,8 @@ extends Node3D
 
 ## Patches of town (m): each cell's meshes are culled as one.
 const CELL := 20.0
+## A range's count where its cell's mesh is the lone prop's own.
+const LONE := -1
 const TEXEL_SHADERS := ["res://src/render/texel_grid.gdshader", "res://src/render/texel_grid_blocks.gdshader"]
 
 ## Vector3i -> {key -> MeshInstance3D}
@@ -142,10 +144,17 @@ func leave(prop: Node3D) -> void:
 		_ranges.erase(cell)
 		return
 	var ranges: Dictionary = _ranges.get(cell, {})
-	for key: String in ranges:
+	for key: String in ranges.keys():
 		var mi: MeshInstance3D = (_cells.get(cell, {}) as Dictionary).get(key)
 		var mesh := mi.mesh as ArrayMesh if mi else null
 		if mesh == null:
+			continue
+		if int(ranges[key][0][2]) == LONE:
+			if ranges[key][0][0] == prop:
+				mi.visible = false
+				mi.queue_free()
+				(_cells[cell] as Dictionary).erase(key)
+				ranges.erase(key)
 			continue
 		var stride := RenderingServer.mesh_surface_get_format_vertex_stride(mesh.surface_get_format(0), mesh.surface_get_array_len(0))
 		for r: Array in ranges[key]:
@@ -352,10 +361,15 @@ func _build(cell: Vector3i) -> void:
 	var ranges := {}
 	var counts := {}
 	var indexed := {}  # key -> whether every part's mesh is indexed (then its cell's is too)
+	var parts_of := {}  # key -> how many parts it joins
+	# A lone part's: nothing to join it to, so the cell draws that very mesh at its place: the same one draw and no copy of it kept
+	# (#2178: ChatGPT's props wear a material each, so nearly every one of the hotel's 135 was copied whole).
+	var lone := {}  # key -> its part
 	for prop: Variant in _props:
 		var e: Dictionary = _props[prop]
 		if e.cell == cell and is_instance_valid(prop):
 			for p: Array in e.parts:
+				parts_of[p[0]] = int(parts_of.get(p[0], 0)) + 1
 				indexed[p[0]] = bool(indexed.get(p[0], true)) and (p[1] as ArrayMesh).surface_get_array_index_len(0) > 0
 	for prop: Variant in _props:
 		var e: Dictionary = _props[prop]
@@ -363,6 +377,10 @@ func _build(cell: Vector3i) -> void:
 			continue
 		for p: Array in e.parts:
 			var key: String = p[0]
+			if int(parts_of[key]) == 1 and (p[1] as ArrayMesh).get_surface_count() == 1:
+				lone[key] = p
+				ranges[key] = [[prop, 0, LONE]]
+				continue
 			var mesh: ArrayMesh = p[1] if indexed[key] else _flat(p[1])
 			var st: SurfaceTool = tools.get(key)
 			if st == null:
@@ -374,10 +392,10 @@ func _build(cell: Vector3i) -> void:
 			counts[key] = int(counts.get(key, 0)) + n
 	var old: Dictionary = _cells.get(cell, {})
 	for key: String in old:
-		if not tools.has(key) and is_instance_valid(old[key]):
+		if not tools.has(key) and not lone.has(key) and is_instance_valid(old[key]):
 			(old[key] as Node).queue_free()
 	var now := {}
-	for key: String in tools:
+	for key: String in tools.keys() + lone.keys():
 		var mi: MeshInstance3D = old.get(key)
 		if mi == null or not is_instance_valid(mi):
 			mi = MeshInstance3D.new()
@@ -387,7 +405,8 @@ func _build(cell: Vector3i) -> void:
 			mi.cast_shadow = k[1]
 			mi.layers = k[2]
 			add_child(mi)
-		mi.mesh = (tools[key] as SurfaceTool).commit()
+		mi.mesh = lone[key][1] if lone.has(key) else (tools[key] as SurfaceTool).commit()
+		mi.transform = lone[key][2] if lone.has(key) else Transform3D.IDENTITY
 		now[key] = mi
 	if now.is_empty():
 		_cells.erase(cell)

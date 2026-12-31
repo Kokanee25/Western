@@ -5401,6 +5401,48 @@
 		"wall_boards": "int_boards",
 		"woodwork": "wood:int_oak",
 		"timber": "wood:int_timber",
+		"glass": {
+			"_doc": "#2305 (art's StreetGlass, src/render/street_glass.gdshader): its panes old cylinder glass that mirrors the street, faint face on and strong at a glancing angle; the other fronts keep the town's pane until #2304",
+			"look": "street",
+			"mirrors": [
+				{
+					"_doc": "Main Street's front (out -z): its panes' plane to the fronts opposite, taken from the walk under the porch roof at a man's eye (the panes show the posts, the street and the roof's underside)",
+					"box": [
+						6.4,
+						5.2,
+						-9.15,
+						15.0,
+						10.0,
+						21.9
+					],
+					"eye": [
+						6.4,
+						2.6,
+						-1.3
+					]
+				},
+				{
+					"_doc": "the side street's front (out +x)",
+					"box": [
+						21.95,
+						5.2,
+						9.0,
+						21.9,
+						10.0,
+						20.0
+					],
+					"eye": [
+						14.3,
+						2.6,
+						9.0
+					]
+				}
+			]
+		},
+		"edges": {
+			"_doc": "#2305 (art's FrontEdges): the outside casings drawn as joinery (a capped head, a sloped sill with an apron past the casing, a beaded jamb), casting no shadow of their own; the walk's posts stay plain boards (a drawn chamfer made them a shadow caster in every lamp's pass: FrontEdges' `posts` is there for a front that can afford it). Drawn only: each member's box is what it was",
+			"casings": true
+		},
 		"trim_outside": "dark_trim",
 		"roof": "weathered_pine",
 		"rough": "framing",
@@ -6447,6 +6489,61 @@
 					"use": "The sheriff's note of hand, unpaid"
 				},
 				{
+					"id": "rouged_coupes",
+					"kit": "rouged_coupes",
+					"at": [
+						22.2,
+						1.095,
+						1.65
+					],
+					"facing": 250,
+					"use": "Two champagne coupes, a lip print on one"
+				},
+				{
+					"id": "cigar_box",
+					"kit": "cigar_box",
+					"at": [
+						22.25,
+						1.095,
+						2.05
+					],
+					"facing": 270,
+					"use": "A cedar box of Habana cigars, one out beside it"
+				},
+				{
+					"id": "cigar_cutter",
+					"kit": "cigar_cutter",
+					"at": [
+						22.05,
+						1.095,
+						2.3
+					],
+					"facing": 290,
+					"use": "A brass pocket cigar cutter"
+				},
+				{
+					"id": "playing_cards",
+					"kit": "playing_cards",
+					"at": [
+						22.1,
+						1.095,
+						3.6
+					],
+					"facing": 270,
+					"use": "A deck and three cards dealt face up"
+				},
+				{
+					"id": "crooked_faro",
+					"kit": "crooked_faro",
+					"at": [
+						22.3,
+						1.095,
+						4.75
+					],
+					"facing": 260,
+					"use": "A nickel-silver faro box with a raised lip"
+				},
+				{
 					"id": "mantel",
 					"kit": "parlour_mantel",
 					"at": [
@@ -6632,6 +6729,17 @@
 					],
 					"facing": 90,
 					"use": "Five stereograph cards of Paris after hours, banded"
+				},
+				{
+					"id": "torn_portiere",
+					"kit": "torn_portiere",
+					"at": [
+						9.07,
+						1.66,
+						5.2
+					],
+					"facing": 270,
+					"use": "A wine-red velvet portiere on its rod, 3.3 m, torn from the hem up. The cloth doesn't move"
 				},
 				{
 					"id": "china",
@@ -6928,6 +7036,17 @@
 					"use": "A folded notice in French"
 				},
 				{
+					"id": "opera_glasses",
+					"kit": "opera_glasses",
+					"at": [
+						8.87,
+						4.975,
+						5.72
+					],
+					"facing": 190,
+					"use": "Opera glasses in ivory and brass, 11 cm"
+				},
+				{
 					"id": "trunk_4",
 					"kit": "hotel_trunk",
 					"at": [
@@ -6937,6 +7056,28 @@
 					],
 					"facing": 180,
 					"use": "a rich guest's trunk"
+				},
+				{
+					"id": "dressing_robe",
+					"kit": "dressing_robe",
+					"at": [
+						4.99,
+						4.687,
+						3.0
+					],
+					"facing": 180,
+					"use": "A green dressing robe, folded, its sash tied"
+				},
+				{
+					"id": "unpacked_shirt",
+					"kit": "unpacked_shirt",
+					"at": [
+						5.43,
+						4.687,
+						3.0
+					],
+					"facing": 184,
+					"use": "A guest's linen shirt, folded, its band open"
 				},
 				{
 					"id": "tub",
@@ -7005,6 +7146,28 @@
 					"use": "A door casing with M's height scored on it, year by year"
 				},
 				{
+					"id": "boot_jack",
+					"kit": "boot_jack",
+					"at": [
+						12.45,
+						0,
+						21.0
+					],
+					"facing": 270,
+					"use": "A cast iron boot jack, 30 cm"
+				},
+				{
+					"id": "watch_lantern",
+					"kit": "watch_lantern",
+					"at": [
+						12.5,
+						0,
+						22.25
+					],
+					"facing": 200,
+					"use": "The night watch's bull's-eye lantern, 20 cm. It doesn't light yet"
+				},
+				{
 					"id": "landscape_eye",
 					"kit": "landscape_eye",
 					"at": [
@@ -7060,6 +7223,17 @@
 					"use": "A brougham's carriage lamp on its bracket, eight panes, 56 cm"
 				},
 				{
+					"id": "hotel_sign",
+					"kit": "hotel_sign",
+					"at": [
+						13.41,
+						3.6,
+						-0.04
+					],
+					"facing": 180,
+					"use": "SALT CREEK HOTEL in gilt on green, 2 m"
+				},
+				{
 					"id": "icebox",
 					"kit": "icebox",
 					"at": [
@@ -7104,6 +7278,50 @@
 					"use": "A drop-door mouse trap"
 				},
 				{
+					"id": "butcher_block",
+					"kit": "butcher_block",
+					"at": [
+						6.3,
+						0,
+						21.4
+					],
+					"facing": 0,
+					"use": "The kitchen's chopping block, 76 cm high"
+				},
+				{
+					"id": "meat_cleaver",
+					"kit": "meat_cleaver",
+					"at": [
+						6.28,
+						0.752,
+						21.42
+					],
+					"facing": 215,
+					"use": "The cook's cleaver, 49 cm, its tang riveted through the handle"
+				},
+				{
+					"id": "hanging_mallard",
+					"kit": "hanging_mallard",
+					"at": [
+						3.12,
+						1.8,
+						18.388
+					],
+					"facing": 0,
+					"use": "A mallard drake hung by the feet for Sunday"
+				},
+				{
+					"id": "mouse_hole",
+					"kit": "mouse_hole",
+					"at": [
+						6.977,
+						0.07,
+						21.85
+					],
+					"facing": 270,
+					"use": "A gnawed mouse hole in the skirting and the tin patch over the last one"
+				},
+				{
 					"id": "laundry_hamper",
 					"kit": "laundry_hamper",
 					"at": [
@@ -7135,6 +7353,28 @@
 					],
 					"facing": 0,
 					"use": "A coopered scrub pail, 30 cm, two iron hoops and a bail"
+				},
+				{
+					"id": "laundry_soap",
+					"kit": "laundry_soap",
+					"at": [
+						2.28,
+						0,
+						18.05
+					],
+					"facing": 20,
+					"use": "Three cakes of yellow laundry soap, one still wrapped"
+				},
+				{
+					"id": "escape_savings",
+					"kit": "escape_savings",
+					"at": [
+						0.6,
+						0.04,
+						17.6
+					],
+					"facing": 70,
+					"use": "Five silver dollars sewn into a hem"
 				},
 				{
 					"id": "staff_chest",
@@ -7170,6 +7410,28 @@
 					"use": "The promise of fair wages she came for"
 				},
 				{
+					"id": "fur_boots",
+					"kit": "fur_boots",
+					"at": [
+						9.62,
+						0,
+						19.97
+					],
+					"facing": 270,
+					"use": "A pair of brown winter boots, fur at the tops, put by till November"
+				},
+				{
+					"id": "work_apron",
+					"kit": "work_apron",
+					"at": [
+						9.819,
+						1.45,
+						21.9
+					],
+					"facing": 270,
+					"use": "A ticking work apron on its peg"
+				},
+				{
 					"id": "linen_trolley",
 					"kit": "linen_trolley",
 					"at": [
@@ -7179,6 +7441,17 @@
 					],
 					"facing": 270,
 					"use": "The maids' flat trolley"
+				},
+				{
+					"id": "feather_duster",
+					"kit": "feather_duster",
+					"at": [
+						19.7,
+						4.563,
+						11.6
+					],
+					"facing": 260,
+					"use": "A turkey-feather duster, 40 cm"
 				},
 				{
 					"id": "sample_case",
@@ -7225,6 +7498,39 @@
 					"use": "A hollow book open on the flask inside it"
 				},
 				{
+					"id": "patched_quilt",
+					"kit": "patched_quilt",
+					"at": [
+						23.72,
+						4.685,
+						12.49
+					],
+					"facing": 0,
+					"use": "A patched quilt, for a staff cot"
+				},
+				{
+					"id": "drummers_catalogue",
+					"kit": "drummers_catalogue",
+					"at": [
+						21.2,
+						4.715,
+						11.46
+					],
+					"facing": 80,
+					"use": "A drummer's dry goods price list, spring 1882, his card in it"
+				},
+				{
+					"id": "railway_tickets",
+					"kit": "railway_tickets",
+					"at": [
+						21.2,
+						4.715,
+						10.95
+					],
+					"facing": 110,
+					"use": "A leather wallet and three stage-line tickets to Denver"
+				},
+				{
 					"id": "cellar_rack",
 					"kit": "cellar_rack",
 					"at": [
@@ -7234,6 +7540,39 @@
 					],
 					"facing": 180,
 					"use": "A wrought iron wine rack for seven rows, 113 cm high"
+				},
+				{
+					"id": "champagne_crate",
+					"kit": "champagne_crate",
+					"at": [
+						13.85,
+						-2.67,
+						14.45
+					],
+					"facing": 180,
+					"use": "A dozen of champagne in its crate, 60 cm, the maker's name stencilled on"
+				},
+				{
+					"id": "shipping_labels",
+					"kit": "shipping_labels",
+					"at": [
+						13.9,
+						-2.443,
+						14.42
+					],
+					"facing": 170,
+					"use": "Five tied tags"
+				},
+				{
+					"id": "repair_basket",
+					"kit": "repair_basket",
+					"at": [
+						7.45,
+						0,
+						18.5
+					],
+					"facing": 20,
+					"use": "The handyman's basket"
 				}
 			]
 		}

@@ -28,6 +28,13 @@ func test_the_hotel_costs_under_the_budget_a_member() -> void:
 func _load_props(spec_path: String) -> Node3D:
 	var once := Node3D.new()
 	add_child(once)
+	# (a floor: without one they broke up and fell, and those removed on the way down were counted as the hotel's own)
+	var floor_body := StaticBody3D.new()
+	floor_body.collision_layer = Layers.WORLD
+	var floor_shape := CollisionShape3D.new()
+	floor_shape.shape = WorldBoundaryShape3D.new()
+	floor_body.add_child(floor_shape)
+	once.add_child(floor_body)
 	var ids := {}
 	var look := [JSON.parse_string(FileAccess.get_file_as_string(spec_path))]
 	while not look.is_empty():
@@ -43,18 +50,26 @@ func _load_props(spec_path: String) -> Node3D:
 			continue
 		var p := PropKit.make(id)
 		once.add_child(p)
-		p.position = Vector3(500.0 + 5.0 * once.get_child_count(), 0.0, 0.0)
-	await physics_frames(4)
+		var n := once.get_child_count()
+		p.position = Vector3(200.0 + 5.0 * (n % 40), 0.0, 5.0 * (n / 40))
+	await physics_frames(120)  # (what hangs on a wall comes down: at rest before the measure)
 	return once
 
 
-## At rest (#2200): its plain members rows, a cell's shape each, the batches still drawing it.
+## At rest (#2200): its plain members rows, a cell's shape each, the batches still drawing it. Without its dressing (#2178: 135 props,
+## whose own nodes are none of the members the cost's shared over; the town's peak counts them).
 func test_the_hotel_at_rest_costs_less() -> void:
 	var fb: FrameBudget = load("res://config/frame_budget.tres")
-	var once := await _load_props("res://config/buildings/hotel.json")
+	var spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://config/buildings/hotel.json"))
+	spec.erase("dressing")
+	const BARE := "user://hotel_undressed.json"
+	var out := FileAccess.open(BARE, FileAccess.WRITE)
+	out.store_string(JSON.stringify(spec))
+	out.close()
+	var once := await _load_props(BARE)
 	var m0 := OS.get_static_memory_usage()
 	var b := SpecBuilding.new()
-	b.spec_path = "res://config/buildings/hotel.json"
+	b.spec_path = BARE
 	b.structure_id = &"hotel_rest"
 	add_child(b)
 	await physics_frames(30)
@@ -74,6 +89,7 @@ func test_the_hotel_at_rest_costs_less() -> void:
 	check(resting <= fb.kb_per_resting_member_held, "%.1f KB a member at rest, held to %.1f" % [resting, fb.kb_per_resting_member_held])
 	b.free()
 	once.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(BARE))
 	await physics_frames(3)
 	StructureSleep.made_us = 0
 

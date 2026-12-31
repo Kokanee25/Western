@@ -40,7 +40,7 @@ GAME = HERE.parents[2]
 KIT, MODELS = GAME / "assets/props/kit", GAME / "assets/props/models"
 
 # The commit reviewed on each day's branch (chatgpt/hotel-day<N>).
-REFS = json.loads((HERE / "refs.json").read_text())
+REFS = json.loads((HERE / "refs.json").read_text())  # ("fix:<id>": the second making, on chatgpt/hotel-fix-<id>)
 MADE = ("Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day%s), "
         "reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.")
 LADDER = ("sill", "post", "furniture_frame", "furniture_top", "trim")
@@ -109,6 +109,49 @@ def repack(b: bytes, kid: str, keep=None, shift=(0, 0, 0), rename=None, lay=Fals
     out.extend(b"\0" * (-len(out) % 4))
     g_len = 12 + 8 + len(js) + 8 + len(out)
     return (struct.pack("<III", 0x46546C67, 2, g_len) + struct.pack("<II", len(js), 0x4E4F534A) + js
+            + struct.pack("<II", len(out), 0x004E4942) + bytes(out))
+
+
+def decal(b: bytes, name: str, box: tuple) -> bytes:
+    """A mesh `name` more, of the triangles whose paint (their UVs) meets `box`, a third of a millimetre proud of theirs: what's painted
+    on a glass that's drawn by the game's own glass (a lip print), with the `cut:` look."""
+    j, buf = barber.read_glb(b)
+    got = []
+    for m in j["meshes"]:
+        for pr in m["primitives"]:
+            def arr(i, kind, n):
+                a = j["accessors"][i]
+                v = j["bufferViews"][a["bufferView"]]
+                return np.frombuffer(buf, kind, a["count"] * n, v["byteOffset"]).reshape(-1, n)
+            at = pr["attributes"]
+            pos, nor, uv = arr(at["POSITION"], "<f4", 3), arr(at["NORMAL"], "<f4", 3), arr(at["TEXCOORD_0"], "<f4", 2)
+            ix = arr(pr["indices"], {5123: "<u2", 5125: "<u4"}[j["accessors"][pr["indices"]]["componentType"]], 1).reshape(-1, 3)
+            t = uv[ix]
+            meets = (t[..., 0].min(1) < box[2]) & (t[..., 0].max(1) > box[0]) & (t[..., 1].min(1) < box[3]) & (t[..., 1].max(1) > box[1])
+            k = ix[meets].reshape(-1)
+            got.append((pos[k] + nor[k] * 0.0003, nor[k], uv[k]))
+    p, n, u = (np.concatenate(x) for x in zip(*got))
+    assert len(p), name
+    out = bytearray(buf)
+    ids = []
+    for data, kind, comp in ((p, "VEC3", 5126), (n, "VEC3", 5126), (u, "VEC2", 5126), (np.arange(len(p), dtype="<u2"), "SCALAR", 5123)):
+        out.extend(b"\0" * (-len(out) % 4))
+        raw = data.astype("<u2" if comp == 5123 else "<f4").tobytes()
+        j["bufferViews"].append({"buffer": 0, "byteOffset": len(out), "byteLength": len(raw)})
+        out.extend(raw)
+        a = {"bufferView": len(j["bufferViews"]) - 1, "componentType": comp, "count": len(p), "type": kind}
+        if data is p:
+            a.update(min=p.min(0).tolist(), max=p.max(0).tolist())
+        j["accessors"].append(a)
+        ids.append(len(j["accessors"]) - 1)
+    j["meshes"].append({"name": name, "primitives": [{"attributes": {"POSITION": ids[0], "NORMAL": ids[1], "TEXCOORD_0": ids[2]}, "indices": ids[3], "material": 0}]})
+    j["nodes"].append({"name": name, "mesh": len(j["meshes"]) - 1})
+    j["scenes"][0]["nodes"].append(len(j["nodes"]) - 1)
+    out.extend(b"\0" * (-len(out) % 4))
+    j["buffers"] = [{"byteLength": len(out)}]
+    js = json.dumps(j, separators=(",", ":")).encode()
+    js += b" " * (-len(js) % 4)
+    return (struct.pack("<III", 0x46546C67, 2, 28 + len(js) + len(out)) + struct.pack("<II", len(js), 0x4E4F534A) + js
             + struct.pack("<II", len(out), 0x004E4942) + bytes(out))
 
 
@@ -340,7 +383,7 @@ SILVER = 191  # silver's (0.75): at 0.62 its near-white paint read as plaster by
 SILVER_PAINT = 0.8
 # Long but plain (a board, a basket, iron): 512 px does for them, a quarter of the memory.
 SMALL = ("snow_shovel", "washboard", "carpet_beater", "laundry_hamper", "copper_pots", "roasting_pan", "breakfast_tray", "closed_umbrella", "growth_jamb",
-         "entrance_mat", "linen_trolley", "mud_boots", "clothes_wringer", "cellar_rack", "silver_tray")
+         "butcher_block", "champagne_crate", "work_apron", "entrance_mat", "linen_trolley", "mud_boots", "clothes_wringer", "cellar_rack", "silver_tray")
 ROSEWOOD = ("square_piano", "hotel_piano_stool")  # their red wood read as shingles on the lid and as cloth on the legs
 
 
@@ -387,6 +430,11 @@ def maps(albedo: bytes, orm: bytes, side: int, kid: str):
     """Its two maps no wider than `side`, as RGB PNGs, their metals and woods as this game's light needs them; its ORM half as wide as
     its paint (its shine shows less than its colour, and it's a quarter of the memory)."""
     both = []
+    cut = None
+    if "cut:" + kid in json.dumps(PROPS[kid]):  # what's painted on nothing, for the `cut:` look
+        cut = Image.open(io.BytesIO(albedo)).getchannel("A")
+        cut = cut.point(lambda a: 0 if a < 90 else 255) if kid == "rouged_coupes" else cut
+        cut = cut.resize((side, side), Image.LANCZOS) if cut.width > side else cut
     for png in (albedo, orm):
         im = Image.open(io.BytesIO(png)).convert("RGB")
         if kid == "kama_sutra" and not both:
@@ -396,6 +444,8 @@ def maps(albedo: bytes, orm: bytes, side: int, kid: str):
     if kid in ROSEWOOD:
         both = rosewood(*both)
     both = [both[0], both[1].resize((both[0].width // 2,) * 2, Image.BOX)]
+    if cut:
+        both[0].putalpha(cut)
     out = []
     for im in both:
         b = io.BytesIO()
@@ -411,27 +461,30 @@ def same(path: pathlib.Path, b: bytes) -> bool:
     if path.suffix != ".png":
         return path.read_bytes() == b
     x, y = Image.open(path), Image.open(io.BytesIO(b))
-    return x.size == y.size and x.convert("RGB").tobytes() == y.tobytes()
+    return x.size == y.size and x.convert(y.mode).tobytes() == y.tobytes()
 
 
 def one(kid: str):
     """A prop's files and faults."""
     files, faults, spec = {}, [], PROPS[kid]
     day, src = spec["day"], spec["src"]
-    at = f"hotel_day{str(day).split('-')[0]}/{src}/{src}"  # ("51-scandal", a second branch of day 51)
-    src_glb, how = barber.git_bytes(REFS[str(day)], f"{at}.glb"), (kid, spec.get("keep"), spec.get("shift", (0, 0, 0)),
+    fix = str(day).endswith("-fix")
+    ref = REFS[f"fix:{src}" if fix else str(day)]
+    at = f"hotel_fixes/{src}/{src}" if fix else f"hotel_day{str(day).split('-')[0]}/{src}/{src}"  # ("51-scandal", a second branch of day 51)
+    src_glb, how = barber.git_bytes(ref, f"{at}.glb"), (kid, spec.get("keep"), spec.get("shift", (0, 0, 0)),
                  dict(spec.get("rename", {}), **({"pendulum": "PendulumBob"} if spec.get("clock") else {})), spec.get("lay", False))
-    glb = repack(src_glb, *how)
+    paint = (lambda b: decal(b, *spec["decal"])) if "decal" in spec else (lambda b: b)
+    glb = paint(repack(src_glb, *how))
     boxes = barber.mesh_boxes(barber.read_glb(glb)[0]).values()
     long = max(max(b[1][k] + b[0][k] / 2 for b in boxes) - min(b[1][k] - b[0][k] / 2 for b in boxes) for k in range(3))
-    raw = [barber.git_bytes(REFS[str(day)], f"{at}_{m}.png") for m in ("albedo", "orm")]
+    raw = [barber.git_bytes(ref, f"{at}_{m}.png") for m in ("albedo", "orm")]
     for m, png in zip(("albedo", "orm"), maps(*raw, 512 if long < 0.6 or kid in SMALL else 1024, kid)):
         files[MODELS / f"{kid}_{m}.png"] = png
-    d = {"_doc": f"{spec['doc']} {MADE % day}", "id": kid, "kind": spec["kind"], "in_game": True, "fixture": True,
+    d = {"_doc": f"{spec['doc']} {(MADE % day).replace(f'hotel-day{day}', f'hotel-fix-{src}') if fix else MADE % day}", "id": kid, "kind": spec["kind"], "in_game": True, "fixture": True,
          "factory": "experiments/prop_lab/hotel_extras/integrate.py", "breaks_as": spec["as"]}
     fields, fuse = (kit_members if spec["kind"] == "members" else one_piece)(kid, spec, glb, faults)
     d.update(fields)
-    files[MODELS / f"{kid}.glb"] = repack(src_glb, *how, fuse=fuse)
+    files[MODELS / f"{kid}.glb"] = paint(repack(src_glb, *how, fuse={k: v for k, v in fuse.items() if k != spec.get("decal", [""])[0]}))
     files[KIT / f"{kid}.json"] = (json.dumps(d, indent=2) + "\n").encode()
     return files, faults
 

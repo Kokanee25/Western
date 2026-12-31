@@ -1,6 +1,6 @@
 # ChatGPT's hotel extras, reviewed and brought in (#2178, part B)
 
-This page is days 11 to 29. Days 30 to 61 (134 more in): `days_30_61.md`.
+This page is days 11 to 29. Days 30 to 61 (134 more in, and 39 of the 42 ChatGPT remade): `days_30_61.md`.
 
 Sean's extras for the hotel (master chat, 2026-12-22), made by ChatGPT and handed over on `chatgpt/hotel-day11` to
 `chatgpt/hotel-day29` (the commits reviewed: `refs.json`): 59 props. Reviewed by the standing rule (#2030;
@@ -107,7 +107,7 @@ with its iron plates.
 
 ## The cost
 
-**108 entries are built in the game now** (120 pieces with the runner's twelve steps, beside the nine wall lamps): 38 of days 11 to 29, 70 of days 30 to 61. **184 wait**, nearly all
+**135 entries are built in the game now** (beside the nine wall lamps): 38 of days 11 to 29, 70 of days 30 to 61, 27 of the fixes. **196 wait**, nearly all
 for the tables, beds, desks and range they stand on or round (part A's). `live.json` and `places_30_61.py` name what's built; then run `places.py`, `building_plan.py hotel` and `make_spec.py`.
 
 Measured headless, this container, 2026-12-30, after merging main (its own mesh sharing, `Structure.shared_mesh`, and far buildings at rest, #2209, in place of ours):
@@ -119,10 +119,14 @@ Measured headless, this container, 2026-12-30, after merging main (its own mesh 
 | and the prop lab's raw maps compressed | 4,039 MB | not measured |
 | and 70 more | 4,094 MB | not measured |
 | and the kit's parts kept packed, plain long props' maps at 512 | 4,069 MB | **3,698 MB** |
-| and main of 2026-12-31 merged in | **4,082 MB** | **3,721 MB** |
+| and main of 2026-12-31 merged in | 4,082 MB | 3,721 MB |
+| and 27 of the fixes | 4,112 MB, **over** | not measured |
+| and a lone prop drawn from its own mesh | **4,089 MB** | **3,714 MB** |
 
 **Where the room came from.** 55 maps of the lab's other props were imported uncompressed (`compress/mode=2` now; the ones with fine paint or lettering in BC7); a hotel prop's
-shine map is half its paint's width; `PropKit.model_part` keeps its copies packed (28 MB for the whole kit, now 18).
+shine map is half its paint's width; `PropKit.model_part` keeps its copies packed (28 MB for the whole kit, now 18). `PropBatch` joins the props of a patch of town that share a paint; ChatGPT's each have their own, so each was joined to
+nothing: a second copy of its mesh for the same one draw. A lone one is drawn from its own mesh now (23 MB of the town).
+
 
 A 512 px prop is about 0.2 MB of maps and its meshes; copies share both.
 

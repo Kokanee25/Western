@@ -54,7 +54,9 @@
    16,
    41
   ],
-  "triangles": 1484
+  "triangles": 1484,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 30,
@@ -73,7 +75,9 @@
    12,
    40
   ],
-  "triangles": 1440
+  "triangles": 1440,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 30,
@@ -111,7 +115,9 @@
    76,
    58
   ],
-  "triangles": 3104
+  "triangles": 3104,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 31,
@@ -168,7 +174,9 @@
    3,
    18
   ],
-  "triangles": 760
+  "triangles": 760,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 31,
@@ -206,7 +214,9 @@
    28,
    29
   ],
-  "triangles": 2698
+  "triangles": 2698,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 32,
@@ -225,7 +235,9 @@
    18,
    7
   ],
-  "triangles": 2304
+  "triangles": 2304,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 32,
@@ -244,7 +256,9 @@
    1,
    31
   ],
-  "triangles": 540
+  "triangles": 540,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 32,
@@ -320,7 +334,9 @@
    23,
    37
   ],
-  "triangles": 1660
+  "triangles": 1660,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 33,
@@ -377,7 +393,9 @@
    1,
    12
   ],
-  "triangles": 756
+  "triangles": 756,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 34,
@@ -510,7 +528,9 @@
    36,
    168
   ],
-  "triangles": 3416
+  "triangles": 3416,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 35,
@@ -567,7 +587,9 @@
    92,
    10
   ],
-  "triangles": 1308
+  "triangles": 1308,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 36,
@@ -586,7 +608,9 @@
    6,
    16
   ],
-  "triangles": 1624
+  "triangles": 1624,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 36,
@@ -719,7 +743,9 @@
    2,
    8
   ],
-  "triangles": 1130
+  "triangles": 1130,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 37,
@@ -757,7 +783,9 @@
    2,
    22
   ],
-  "triangles": 660
+  "triangles": 660,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 38,
@@ -776,7 +804,9 @@
    1,
    11
   ],
-  "triangles": 560
+  "triangles": 560,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 38,
@@ -814,7 +844,9 @@
    9,
    46
   ],
-  "triangles": 876
+  "triangles": 876,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 39,
@@ -890,7 +922,9 @@
    320,
    20
   ],
-  "triangles": 6744
+  "triangles": 6744,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 40,
@@ -1042,7 +1076,9 @@
    18,
    5
   ],
-  "triangles": 3072
+  "triangles": 3072,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 41,
@@ -1080,7 +1116,10 @@
    1,
    11
   ],
-  "triangles": 1128
+  "triangles": 1128,
+  "second": "fix",
+  "second_note": "The words are right now: keep them, and the straps. The tags still read as mustard leather with printed numbers. Make them brass: smooth sheet 1.5 mm thick with a thin bevelled edge, a dull warm sheen with darker tarnish in the corners and round the letters, no leather grain or mottling, and the letters and numbers struck into the metal (sunk 0.4 mm, dark in the bottoms), not printed on it.",
+  "second_fault": "the words are right; it still reads as mustard leather with printed numbers"
  },
  {
   "day": 42,
@@ -1308,7 +1347,9 @@
    6,
    6
   ],
-  "triangles": 840
+  "triangles": 840,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 44,
@@ -1403,7 +1444,9 @@
    1,
    5
   ],
-  "triangles": 1036
+  "triangles": 1036,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 45,
@@ -1441,7 +1484,9 @@
    2,
    12
   ],
-  "triangles": 720
+  "triangles": 720,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 46,
@@ -1517,7 +1562,9 @@
    4,
    5
   ],
-  "triangles": 1484
+  "triangles": 1484,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 46,
@@ -1555,7 +1602,9 @@
    8,
    30
   ],
-  "triangles": 712
+  "triangles": 712,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 47,
@@ -1574,7 +1623,10 @@
    16,
    111
   ],
-  "triangles": 4308
+  "triangles": 4308,
+  "second": "fix",
+  "second_note": "It is still three flat boards of brown felt. Make it one heavy hide folded in three: each fold a soft round roll 6 to 8 cm thick at the bend, the layers sagging into each other, 25 to 30 cm high in all. The outside is thick curly dark-brown wool, clumped, 3 to 5 cm deep: real tufts breaking the outline all along the folds and edges (cards or modelled locks), darker and shaggier at one end. The tan skin side shows only where one corner turns back.",
+  "second_fault": "three flat felt slabs with a ragged edge; no wool, no soft folds"
  },
  {
   "day": 47,
@@ -1612,7 +1664,9 @@
    19,
    32
   ],
-  "triangles": 1984
+  "triangles": 1984,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 47,
@@ -1650,7 +1704,9 @@
    60,
    22
   ],
-  "triangles": 2100
+  "triangles": 2100,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 48,
@@ -1745,7 +1801,9 @@
    8,
    3
   ],
-  "triangles": 2232
+  "triangles": 2232,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 49,
@@ -1821,7 +1879,9 @@
    20,
    16
   ],
-  "triangles": 2064
+  "triangles": 2064,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 50,
@@ -1992,7 +2052,9 @@
    25,
    8
   ],
-  "triangles": 2632
+  "triangles": 2632,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 51,
@@ -2163,7 +2225,9 @@
    13,
    7
   ],
-  "triangles": 1300
+  "triangles": 1300,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 51,
@@ -2277,7 +2341,9 @@
    18,
    30
   ],
-  "triangles": 2370
+  "triangles": 2370,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 51,
@@ -2296,7 +2362,9 @@
    14,
    9
   ],
-  "triangles": 2476
+  "triangles": 2476,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 51,
@@ -2353,7 +2421,10 @@
    4,
    9
   ],
-  "triangles": 1380
+  "triangles": 1380,
+  "second": "fix",
+  "second_note": "It is still a stiff ring standing up with a zigzag rim, like a paper crown. Lay it down: a loop of elastic covered in ruched silk, slumped flat into a soft figure 3 cm high at most, one side fallen over the other. The silk bunches in many small uneven gathers. The lace is a narrow soft frill, rounded scallops 6 to 8 mm, curling, no points. A small limp bow, the clasp no bigger than a thumbnail.",
+  "second_fault": "still a stiff standing ring with a zigzag rim: a paper crown"
  },
  {
   "day": 51,
@@ -2505,7 +2576,9 @@
    13,
    34
   ],
-  "triangles": 1620
+  "triangles": 1620,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 52,
@@ -2524,7 +2597,9 @@
    16,
    40
   ],
-  "triangles": 1100
+  "triangles": 1100,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 52,
@@ -2619,7 +2694,9 @@
    4,
    10
   ],
-  "triangles": 776
+  "triangles": 776,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 53,
@@ -2695,7 +2772,9 @@
    3,
    25
   ],
-  "triangles": 776
+  "triangles": 776,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 53,
@@ -2714,7 +2793,9 @@
    3,
    11
   ],
-  "triangles": 1082
+  "triangles": 1082,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 54,
@@ -2828,7 +2909,9 @@
    24,
    5
   ],
-  "triangles": 2810
+  "triangles": 2810,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 55,
@@ -3075,7 +3158,9 @@
    1,
    10
   ],
-  "triangles": 960
+  "triangles": 960,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 57,
@@ -3151,7 +3236,9 @@
    0,
    3
   ],
-  "triangles": 568
+  "triangles": 568,
+  "second": "in",
+  "second_note": ""
  },
  {
   "day": 58,

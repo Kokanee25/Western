@@ -1,0 +1,40 @@
+{
+  "_doc": "A brass pocket cigar cutter. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-fix-cigar_cutter), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "cigar_cutter",
+  "kind": "loose",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
+  "model": "glb:cigar_cutter",
+  "looks": {
+    "body": "pbr:cigar_cutter"
+  },
+  "size": [
+    0.0176,
+    0.0061,
+    0.0553
+  ],
+  "mass": 0.04,
+  "hit": {
+    "size": [
+      0.0176,
+      0.0061,
+      0.0553
+    ],
+    "at": [
+      0.0,
+      0.003,
+      0.0
+    ]
+  },
+  "wall": 0.003,
+  "breaks_at": 4.0,
+  "shatters_kpa": 1000000000.0,
+  "dent": {
+    "radius": 0.03,
+    "shot": 0.004,
+    "kick": 0.006,
+    "fall": 0.003
+  }
+}

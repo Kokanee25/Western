@@ -28,17 +28,24 @@ const LATER_FLOOR := [
 	&"confiscated_rings", &"maids_journal", &"hymnal_manual", &"paris_stereographs", &"aristotles_masterpiece", &"fruits_of_philosophy", &"kama_sutra",
 	&"perfumed_garden", &"social_freedom", &"art_of_seduction", &"bachelors_companion", &"conjugal_happiness", &"marriage_chamber", &"secret_paris",
 	&"denver_directory", &"every_husband", &"madame_florence", &"matrimonial_exercises", &"salesman_confessions", &"french_leaflet",
-	&"mahogany_travel_case", &"plain_wrap_receipt", &"private_catalogue", &"scarlet_case", &"lacquer_tray", &"physicians_case"]
+	&"mahogany_travel_case", &"plain_wrap_receipt", &"private_catalogue", &"scarlet_case", &"lacquer_tray", &"physicians_case",
+	&"repair_basket", &"butcher_block", &"folded_sheets", &"feather_duster", &"patched_quilt", &"escape_savings", &"dinner_menus", &"champagne_crate",
+	&"shipping_labels", &"cigar_box", &"playing_cards", &"brass_stereoscope", &"draped_corset", &"dressing_robe", &"drummers_catalogue",
+	&"unpacked_shirt", &"agricultural_front", &"withheld_ticket"]
 const LATER_WALL := [
 	&"key_cupboard", &"bell_pull", &"damaged_fastener", &"claim_map", &"landscape_eye", &"observation_panel", &"house_rules", &"crooked_landscape",
-	&"growth_jamb", &"parlour_rules", &"notice_gentlemen"]
+	&"growth_jamb", &"parlour_rules", &"notice_gentlemen",
+	&"hanging_mallard", &"work_apron", &"mouse_hole", &"hotel_sign", &"door_chain", &"torn_portiere"]
 const LATER_METAL := [
 	&"copper_pots", &"roasting_pan", &"kitchen_scales", &"clothes_wringer", &"flat_iron", &"mud_boots", &"corkscrew", &"loaded_dice", &"silver_tray",
 	&"postal_scale", &"sealing_wax", &"letter_opener", &"hidden_tin", &"master_keys", &"tuttle_checks", &"hatpins", &"smoking_cap", &"shaving_roll",
-	&"tuttle_watch", &"calling_case", &"portrait_miniature", &"crank_massager", &"lacquer_pipe"]
+	&"tuttle_watch", &"calling_case", &"portrait_miniature", &"crank_massager", &"lacquer_pipe",
+	&"boot_jack", &"fur_boots", &"watch_lantern", &"meat_cleaver", &"laundry_soap", &"tucked_savings", &"bread_basket", &"cigar_cutter",
+	&"crooked_faro", &"sleeve_holdout", &"under_table_revolver", &"opera_glasses", &"railway_tickets"]
 const LATER_GLASS := [
 	&"preserving_jars", &"champagne", &"match_safe", &"breakfast_egg_cup", &"butter_dome", &"bedside_teeth", &"staff_meal", &"discretion_jar",
-	&"vigour_tonic", &"laudanum_script", &"opium_lamp"]
+	&"vigour_tonic", &"laudanum_script", &"opium_lamp",
+	&"cruet_pair", &"rouged_coupes"]
 const LATER_HUNG_GLASS := [
 	&"coach_lantern"]
 ## Structures, whose parts matter; every other one is a simple body or dressing (Sean, 2026-12-23: the cheapest kind that breaks for real).
@@ -173,7 +180,7 @@ func test_they_stand_and_hang() -> void:
 	x = -6.0
 	for id: StringName in WALL + LATER_WALL:
 		var p := await _place(id, Vector3(x, 1.8, -10.0))
-		x += 3.0
+		x += 2.3
 		check(p.hung() and not p.loose, "%s hangs on its nails" % id)
 	for id: StringName in HUNG_GLASS + LATER_HUNG_GLASS:
 		var g := PropKit.make(id) as GlassProp
@@ -247,7 +254,7 @@ func test_glass_shatters_and_silver_does_not() -> void:
 			continue
 		world.add_child(p)
 		p.global_position = Vector3(x, 0.02, 3.0)
-		x += 1.5
+		x += 1.3
 		await physics_frames(40)
 		check(not p.broken and absf(p.body.global_position.y) < 0.1, "%s lies where it's put" % id)
 		var hit := PropKit.vec(p.definition.hit.at) if p.definition.has("hit") else Vector3.UP * PropKit.vec(p.definition.size).y * 0.5

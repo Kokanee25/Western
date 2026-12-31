@@ -44,6 +44,19 @@ const VIEWS := {
 	"room_6": [Vector3(22.9, UP + 1.65, 12.4), Vector3(21.9, UP + 0.4, 9.4), 78.0],
 	"linen_cart": [Vector3(10.4, UP + 1.65, 19.6), Vector3(11.3, UP + 0.3, 22.0), 66.0],
 	"wine_rack": [Vector3(13.6, -0.35, 12.2), Vector3(15.0, -1.4, 14.5), 62.0],
+	# The fixes.
+	"sign": [Vector3(13.9, G + 1.4, -4.2), Vector3(13.41, G + 2.6, 0.0), 58.0],
+	"bar_fixes": [Vector3(21.3, G + 1.7, 2.9), Vector3(22.2, G + 1.08, 2.0), 52.0],
+	"portiere": [Vector3(5.8, G + 1.6, 5.9), Vector3(9.0, G + 1.4, 5.0), 62.0],
+	"block": [Vector3(4.9, G + 1.6, 20.2), Vector3(6.7, G + 0.4, 21.7), 62.0],
+	"mallard": [Vector3(3.6, G + 1.6, 20.6), Vector3(3.1, G + 1.4, 18.4), 54.0],
+	"cook": [Vector3(7.6, G + 1.65, 21.4), Vector3(9.7, G + 0.8, 20.9), 88.0],
+	"store": [Vector3(9.2, G + 1.6, 16.8), Vector3(7.6, G + 0.2, 18.4), 60.0],
+	"trunk_4": [Vector3(5.4, UP + 1.6, 4.3), Vector3(5.2, UP + 0.5, 3.0), 54.0],
+	"cot": [Vector3(22.1, UP + 1.65, 11.2), Vector3(23.6, UP + 0.4, 12.6), 66.0],
+	"trunk_6": [Vector3(22.3, UP + 1.5, 11.2), Vector3(21.2, UP + 0.55, 11.2), 54.0],
+	"trolley": [Vector3(18.6, UP + 1.6, 10.8), Vector3(19.7, UP + 0.4, 11.6), 58.0],
+	"bedside": [Vector3(8.75, UP + 1.45, 4.7), Vector3(8.75, UP + 0.88, 5.75), 50.0],
 	"porch": [Vector3(10.6, G + 1.6, -2.1), Vector3(12.8, G + 1.0, 0.0), 66.0],
 }
 ## Part A's pieces: [id, day folder, x, y over the ground floor, z, facing].

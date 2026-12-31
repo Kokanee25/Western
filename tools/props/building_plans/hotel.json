@@ -164,6 +164,21 @@
       -0.04
      ],
      "facing": 180
+    },
+    {
+     "id": "hotel_sign",
+     "kit": "hotel_sign",
+     "job": "SALT CREEK HOTEL in gilt on green, 2 m",
+     "qty": 1,
+     "place": "over the main doors, under the gallery",
+     "source": [
+      "gpt_hotel_sign"
+     ],
+     "at": [
+      13.41,
+      -0.04
+     ],
+     "facing": 180
     }
    ]
   },
@@ -733,6 +748,21 @@
       4.9
      ],
      "facing": 70
+    },
+    {
+     "id": "sleeve_holdout",
+     "kit": "sleeve_holdout",
+     "job": "A card sharp's sleeve holdout",
+     "qty": 1,
+     "place": "confiscated, behind the desk",
+     "source": [
+      "gpt_sleeve_holdout"
+     ],
+     "at": [
+      15.05,
+      4.5
+     ],
+     "facing": 90
     },
     {
      "id": "baron_portrait",
@@ -1327,6 +1357,36 @@
       1.6
      ],
      "facing": 277
+    },
+    {
+     "id": "agricultural_front",
+     "kit": "agricultural_front",
+     "job": "Eight false spines, The Farm I to VIII",
+     "qty": 1,
+     "place": "on the bookcase, in front of the private books, when it's in",
+     "source": [
+      "gpt_agricultural_front"
+     ],
+     "at": [
+      17.2,
+      0.3
+     ],
+     "facing": 0
+    },
+    {
+     "id": "withheld_ticket",
+     "kit": "withheld_ticket",
+     "job": "A one-way stage ticket to Denver, kept from the woman who paid for it",
+     "qty": 1,
+     "place": "in the desk's cash drawer",
+     "source": [
+      "gpt_withheld_ticket"
+     ],
+     "at": [
+      17.35,
+      1.5
+     ],
+     "facing": 270
     }
    ]
   },
@@ -1539,6 +1599,96 @@
      "place": "under a table's leg",
      "source": [
       "gpt_card_shim"
+     ],
+     "at": [
+      19.8,
+      1.2
+     ],
+     "facing": 0
+    },
+    {
+     "id": "rouged_coupes",
+     "kit": "rouged_coupes",
+     "job": "Two champagne coupes, a lip print on one",
+     "qty": 1,
+     "place": "on the bar, not cleared yet",
+     "source": [
+      "gpt_rouged_coupes"
+     ],
+     "at": [
+      22.2,
+      1.65
+     ],
+     "facing": 250
+    },
+    {
+     "id": "cigar_box",
+     "kit": "cigar_box",
+     "job": "A cedar box of Habana cigars, one out beside it",
+     "qty": 1,
+     "place": "on the bar",
+     "source": [
+      "gpt_cigar_box"
+     ],
+     "at": [
+      22.25,
+      2.05
+     ],
+     "facing": 270
+    },
+    {
+     "id": "cigar_cutter",
+     "kit": "cigar_cutter",
+     "job": "A brass pocket cigar cutter",
+     "qty": 1,
+     "place": "by the cigars",
+     "source": [
+      "gpt_cigar_cutter"
+     ],
+     "at": [
+      22.05,
+      2.3
+     ],
+     "facing": 290
+    },
+    {
+     "id": "playing_cards",
+     "kit": "playing_cards",
+     "job": "A deck and three cards dealt face up",
+     "qty": 1,
+     "place": "on the bar till the tables are in",
+     "source": [
+      "gpt_playing_cards"
+     ],
+     "at": [
+      22.1,
+      3.6
+     ],
+     "facing": 270
+    },
+    {
+     "id": "crooked_faro",
+     "kit": "crooked_faro",
+     "job": "A nickel-silver faro box with a raised lip",
+     "qty": 1,
+     "place": "on the bar till the tables are in",
+     "source": [
+      "gpt_crooked_faro"
+     ],
+     "at": [
+      22.3,
+      4.75
+     ],
+     "facing": 260
+    },
+    {
+     "id": "under_table_revolver",
+     "kit": "under_table_revolver",
+     "job": "A revolver clipped under a card table by its barrel. Dressing only",
+     "qty": 1,
+     "place": "clipped under the card table",
+     "source": [
+      "gpt_under_table_revolver"
      ],
      "at": [
       19.8,
@@ -2078,6 +2228,36 @@
      "facing": 90
     },
     {
+     "id": "torn_portiere",
+     "kit": "torn_portiere",
+     "job": "A wine-red velvet portiere on its rod, 3.3 m, torn from the hem up. The cloth doesn't move",
+     "qty": 1,
+     "place": "drawn back beside the lobby door",
+     "source": [
+      "gpt_torn_portiere"
+     ],
+     "at": [
+      9.07,
+      5.2
+     ],
+     "facing": 270
+    },
+    {
+     "id": "brass_stereoscope",
+     "kit": "brass_stereoscope",
+     "job": "A hand stereoscope, a leather hood on a walnut bar, for the Paris views",
+     "qty": 1,
+     "place": "on the centre table",
+     "source": [
+      "gpt_brass_stereoscope"
+     ],
+     "at": [
+      4.95,
+      4.2
+     ],
+     "facing": 300
+    },
+    {
      "id": "flowers",
      "kit": "floral_centrepiece",
      "job": "the house's one vase of flowers",
@@ -2518,6 +2698,51 @@
       8.95
      ],
      "facing": 0
+    },
+    {
+     "id": "bread_basket",
+     "kit": "bread_basket",
+     "job": "A silver-plated bread basket of rolls, 37 cm",
+     "qty": 1,
+     "place": "on a table",
+     "source": [
+      "gpt_bread_basket"
+     ],
+     "at": [
+      4.95,
+      10.2
+     ],
+     "facing": 0
+    },
+    {
+     "id": "cruet_pair",
+     "kit": "cruet_pair",
+     "job": "Oil and vinegar in two flint-glass cruets, 18 cm",
+     "qty": 1,
+     "place": "on the first sideboard",
+     "source": [
+      "gpt_cruet_pair"
+     ],
+     "at": [
+      0.42,
+      11.2
+     ],
+     "facing": 90
+    },
+    {
+     "id": "dinner_menus",
+     "kit": "dinner_menus",
+     "job": "A stack of the hotel's dinner cards",
+     "qty": 1,
+     "place": "on the second sideboard by the door",
+     "source": [
+      "gpt_dinner_menus"
+     ],
+     "at": [
+      9.4,
+      11.15
+     ],
+     "facing": 270
     },
     {
      "id": "candelabra",
@@ -3521,6 +3746,51 @@
       0.5
      ],
      "facing": 0
+    },
+    {
+     "id": "dressing_robe",
+     "kit": "dressing_robe",
+     "job": "A green dressing robe, folded, its sash tied",
+     "qty": 1,
+     "place": "on the trunk",
+     "source": [
+      "gpt_dressing_robe"
+     ],
+     "at": [
+      4.99,
+      3.0
+     ],
+     "facing": 180
+    },
+    {
+     "id": "unpacked_shirt",
+     "kit": "unpacked_shirt",
+     "job": "A guest's linen shirt, folded, its band open",
+     "qty": 1,
+     "place": "on the trunk",
+     "source": [
+      "gpt_unpacked_shirt"
+     ],
+     "at": [
+      5.43,
+      3.0
+     ],
+     "facing": 184
+    },
+    {
+     "id": "tucked_savings",
+     "kit": "tucked_savings",
+     "job": "A maid's purse and three silver dollars",
+     "qty": 1,
+     "place": "under a fold of the bedclothes",
+     "source": [
+      "gpt_tucked_savings"
+     ],
+     "at": [
+      4.75,
+      4.6
+     ],
+     "facing": 0
     }
    ]
   },
@@ -3998,6 +4268,21 @@
       2.2
      ],
      "facing": 277
+    },
+    {
+     "id": "draped_corset",
+     "kit": "draped_corset",
+     "job": "A green coutil corset laid over a chair's back",
+     "qty": 1,
+     "place": "over a chair's back",
+     "source": [
+      "gpt_draped_corset"
+     ],
+     "at": [
+      12.6,
+      3.4
+     ],
+     "facing": 0
     }
    ]
   },
@@ -4459,6 +4744,36 @@
       2.3
      ],
      "facing": 90
+    },
+    {
+     "id": "opera_glasses",
+     "kit": "opera_glasses",
+     "job": "Opera glasses in ivory and brass, 11 cm",
+     "qty": 1,
+     "place": "on the bedside cabinet",
+     "source": [
+      "gpt_opera_glasses"
+     ],
+     "at": [
+      8.87,
+      5.72
+     ],
+     "facing": 190
+    },
+    {
+     "id": "door_chain",
+     "kit": "door_chain",
+     "job": "A brass door chain and its slotted plate, 24 cm. For the doors' own hardware",
+     "qty": 1,
+     "place": "on the suite's door, when doors take their own hardware",
+     "source": [
+      "gpt_door_chain"
+     ],
+     "at": [
+      11.4,
+      2.7
+     ],
+     "facing": 270
     }
    ]
   },
@@ -4582,6 +4897,51 @@
       11.2
      ],
      "facing": 90
+    },
+    {
+     "id": "patched_quilt",
+     "kit": "patched_quilt",
+     "job": "A patched quilt, for a staff cot",
+     "qty": 1,
+     "place": "on the iron cot",
+     "source": [
+      "gpt_patched_quilt"
+     ],
+     "at": [
+      23.72,
+      12.49
+     ],
+     "facing": 0
+    },
+    {
+     "id": "drummers_catalogue",
+     "kit": "drummers_catalogue",
+     "job": "A drummer's dry goods price list, spring 1882, his card in it",
+     "qty": 1,
+     "place": "on the trunk",
+     "source": [
+      "gpt_drummers_catalogue"
+     ],
+     "at": [
+      21.2,
+      11.46
+     ],
+     "facing": 80
+    },
+    {
+     "id": "railway_tickets",
+     "kit": "railway_tickets",
+     "job": "A leather wallet and three stage-line tickets to Denver",
+     "qty": 1,
+     "place": "on the trunk",
+     "source": [
+      "gpt_railway_tickets"
+     ],
+     "at": [
+      21.2,
+      10.95
+     ],
+     "facing": 110
     }
    ]
   },
@@ -4611,6 +4971,21 @@
       11.6
      ],
      "facing": 270
+    },
+    {
+     "id": "feather_duster",
+     "kit": "feather_duster",
+     "job": "A turkey-feather duster, 40 cm",
+     "qty": 1,
+     "place": "on the linen trolley",
+     "source": [
+      "gpt_feather_duster"
+     ],
+     "at": [
+      19.7,
+      11.6
+     ],
+     "facing": 260
     }
    ]
   },
@@ -5017,6 +5392,36 @@
       14.45
      ],
      "facing": 180
+    },
+    {
+     "id": "champagne_crate",
+     "kit": "champagne_crate",
+     "job": "A dozen of champagne in its crate, 60 cm, the maker's name stencilled on",
+     "qty": 1,
+     "place": "by the rack",
+     "source": [
+      "gpt_champagne_crate"
+     ],
+     "at": [
+      13.85,
+      14.45
+     ],
+     "facing": 180
+    },
+    {
+     "id": "shipping_labels",
+     "kit": "shipping_labels",
+     "job": "Five tied tags",
+     "qty": 1,
+     "place": "on the crate",
+     "source": [
+      "gpt_shipping_labels"
+     ],
+     "at": [
+      13.9,
+      14.42
+     ],
+     "facing": 170
     }
    ]
   },
@@ -5148,6 +5553,36 @@
       20.2
      ],
      "facing": 0
+    },
+    {
+     "id": "boot_jack",
+     "kit": "boot_jack",
+     "job": "A cast iron boot jack, 30 cm",
+     "qty": 1,
+     "place": "by the boot box",
+     "source": [
+      "gpt_boot_jack"
+     ],
+     "at": [
+      12.45,
+      21.0
+     ],
+     "facing": 270
+    },
+    {
+     "id": "watch_lantern",
+     "kit": "watch_lantern",
+     "job": "The night watch's bull's-eye lantern, 20 cm. It doesn't light yet",
+     "qty": 1,
+     "place": "on the floor by the yard door, for the night watch",
+     "source": [
+      "gpt_watch_lantern"
+     ],
+     "at": [
+      12.5,
+      22.25
+     ],
+     "facing": 200
     }
    ]
   },
@@ -5211,6 +5646,21 @@
      "job": "shelves of crocks",
      "qty": 1,
      "place": "along the wall"
+    },
+    {
+     "id": "repair_basket",
+     "kit": "repair_basket",
+     "job": "The handyman's basket",
+     "qty": 1,
+     "place": "on the floor by the kitchen's wall",
+     "source": [
+      "gpt_repair_basket"
+     ],
+     "at": [
+      7.45,
+      18.5
+     ],
+     "facing": 20
     }
    ]
   },
@@ -5305,6 +5755,36 @@
       19.5
      ],
      "facing": 260
+    },
+    {
+     "id": "fur_boots",
+     "kit": "fur_boots",
+     "job": "A pair of brown winter boots, fur at the tops, put by till November",
+     "qty": 1,
+     "place": "by the chest till winter",
+     "source": [
+      "gpt_fur_boots"
+     ],
+     "at": [
+      9.62,
+      19.97
+     ],
+     "facing": 270
+    },
+    {
+     "id": "work_apron",
+     "kit": "work_apron",
+     "job": "A ticking work apron on its peg",
+     "qty": 1,
+     "place": "on a peg by the door",
+     "source": [
+      "gpt_work_apron"
+     ],
+     "at": [
+      9.819,
+      21.9
+     ],
+     "facing": 270
     }
    ]
   },
@@ -5456,6 +5936,36 @@
       15.8
      ],
      "facing": 0
+    },
+    {
+     "id": "laundry_soap",
+     "kit": "laundry_soap",
+     "job": "Three cakes of yellow laundry soap, one still wrapped",
+     "qty": 1,
+     "place": "by the scrub pail",
+     "source": [
+      "gpt_laundry_soap"
+     ],
+     "at": [
+      2.28,
+      18.05
+     ],
+     "facing": 20
+    },
+    {
+     "id": "escape_savings",
+     "kit": "escape_savings",
+     "job": "Five silver dollars sewn into a hem",
+     "qty": 1,
+     "place": "in the bottom of the hamper, where nobody looks",
+     "source": [
+      "gpt_escape_savings"
+     ],
+     "at": [
+      0.6,
+      17.6
+     ],
+     "facing": 70
     }
    ]
   },
@@ -5701,6 +6211,66 @@
       20.5
      ],
      "facing": 0
+    },
+    {
+     "id": "butcher_block",
+     "kit": "butcher_block",
+     "job": "The kitchen's chopping block, 76 cm high",
+     "qty": 1,
+     "place": "in the open floor by the range",
+     "source": [
+      "gpt_butcher_block"
+     ],
+     "at": [
+      6.3,
+      21.4
+     ],
+     "facing": 0
+    },
+    {
+     "id": "meat_cleaver",
+     "kit": "meat_cleaver",
+     "job": "The cook's cleaver, 49 cm, its tang riveted through the handle",
+     "qty": 1,
+     "place": "on the block",
+     "source": [
+      "gpt_meat_cleaver"
+     ],
+     "at": [
+      6.28,
+      21.42
+     ],
+     "facing": 215
+    },
+    {
+     "id": "hanging_mallard",
+     "kit": "hanging_mallard",
+     "job": "A mallard drake hung by the feet for Sunday",
+     "qty": 1,
+     "place": "on the wall between the icebox and the meat safe",
+     "source": [
+      "gpt_hanging_mallard"
+     ],
+     "at": [
+      3.12,
+      18.388
+     ],
+     "facing": 0
+    },
+    {
+     "id": "mouse_hole",
+     "kit": "mouse_hole",
+     "job": "A gnawed mouse hole in the skirting and the tin patch over the last one",
+     "qty": 1,
+     "place": "in the wall's foot by the trap",
+     "source": [
+      "gpt_mouse_hole"
+     ],
+     "at": [
+      6.977,
+      21.85
+     ],
+     "facing": 270
     }
    ]
   },
@@ -5874,6 +6444,21 @@
       21.9
      ],
      "facing": 0
+    },
+    {
+     "id": "folded_sheets",
+     "kit": "folded_sheets",
+     "job": "Six linen sheets, folded",
+     "qty": 1,
+     "place": "in the linen press",
+     "source": [
+      "gpt_folded_sheets"
+     ],
+     "at": [
+      12.4,
+      19.3
+     ],
+     "facing": 270
     }
    ]
   },
@@ -8369,6 +8954,240 @@
    "date": "18th to early 19th c.",
    "url": "https://resources.metmuseum.org/resources/metpublications/pdf/Faces_of_a_New_Nation_American_Portraits_of_the_18th_and_Early_19th_Centuries_The_Metropolitan_Museum_of_Art_Bulletin_v_61_no1_Summer_2003.pdf#page=26",
    "what": "a 1251 x 1003 mm canvas"
+  },
+  "gpt_boot_jack": {
+   "title": "American cast bootjack",
+   "date": "no date given",
+   "url": "https://urbanremainschicago.com/products/uniquely-shaped-19th-century-american-antique-refinished-ornamental-cast-iron-victorian-era-portable-boot-jack-or-pull-with-fanciful-foliated-scrollwork",
+   "what": "gives 12 × 4¾ × 3¼ inches"
+  },
+  "gpt_fur_boots": {
+   "title": "Men’s boots, mid 19th century",
+   "date": "19th century",
+   "url": "https://artsandculture.google.com/asset/german-boots/4gF5s06vWsti6A",
+   "what": "gives 305 × 115 × 190 mm per boot"
+  },
+  "gpt_repair_basket": {
+   "title": "Late Victorian work basket",
+   "date": "Victorian",
+   "url": "https://www.monahanpapers.co/products/exceptional-late-19th-century-antique-victorian-hand-woven-wicker-basket",
+   "what": "gives 18 × 12 × 4½ in"
+  },
+  "gpt_watch_lantern": {
+   "title": "Rosenberg Library police lantern",
+   "date": "no date given",
+   "url": "https://rosenberg-library-museum.org/treasures/assortment-of-late-nineteenth-century-police-relics",
+   "what": "records 8 inches tall, 4 inch base, 3 inch bullseye"
+  },
+  "gpt_butcher_block": {
+   "title": "Late nineteenth-century butcher block",
+   "date": "no date given",
+   "url": "https://antiques-atlas.com/antique/19th_century_primitive_oak_butchers_block_table_a973/as129a973",
+   "what": "measures 755 mm high by 560 mm across with three chamfered legs"
+  },
+  "gpt_meat_cleaver": {
+   "title": "Cobb antique tool collection",
+   "date": "no date given",
+   "url": "https://scholarsjunction.msstate.edu/msugm-cobb-cobbtoolcoll/13/",
+   "what": "records 490 × 180 × 30 mm. Date uncertain"
+  },
+  "gpt_hanging_mallard": {
+   "title": "Cornell Lab mallard measurements",
+   "date": "no date given",
+   "url": "https://www.allaboutbirds.org/guide/Mallard/id",
+   "what": "give 500–650 mm body length. A natural-history reference replaces furniture catalogues for this bird"
+  },
+  "gpt_work_apron": {
+   "title": "Museum apron",
+   "date": "no date given",
+   "url": "https://www.metmuseum.org/art/collection/search/221336",
+   "what": "supplies 921 mm length and 1232 mm breadth before gathering"
+  },
+  "gpt_mouse_hole": {
+   "title": "National Trust 1332170",
+   "date": "no date given",
+   "url": "https://www.nationaltrustcollections.org.uk/object/1332170",
+   "what": "records a 220 × 90 × 150 mm wooden trap"
+  },
+  "gpt_folded_sheets": {
+   "title": "Homespun linen",
+   "date": "no date given",
+   "url": "https://www.augusta-auction.com/list-of-past-auctions-by-date/auction?auction_file_id=145&id=121115792&view=lot",
+   "what": "gives 69¼ × 89½ in. Folded footprint divides that by four and six"
+  },
+  "gpt_feather_duster": {
+   "title": "1875 trade price list, p. 103",
+   "date": "1875",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Van_Schaack%2C_Stevenson_%26_Reid._Prices_Current_%26_Illustrated_Catalogue_1875.pdf#page=107",
+   "what": "includes eight-inch ostrich feathers"
+  },
+  "gpt_laundry_soap": {
+   "title": "Museum laundry soap",
+   "date": "1870",
+   "url": "https://collection.powerhouse.com.au/object/263871",
+   "what": "gives 70 × 50 × 32 mm per cake. Broadly dated from 1870 to 1930"
+  },
+  "gpt_patched_quilt": {
+   "title": "19th-century quilt",
+   "date": "19th-century",
+   "url": "https://www.metmuseum.org/art/collection/search/229936",
+   "what": "records 228 × 266 cm stock. Model shows an adapted fold with the excess turned in for the narrower staff bed"
+  },
+  "gpt_tucked_savings": {
+   "title": "Late Victorian purse",
+   "date": "Victorian",
+   "url": "https://www.iapello.com/en-us/products/antique-victorian-coin-purse-made-in-the-late-19th-century",
+   "what": "gives 70 × 50 × 20 mm. [1877 trade dollar](https://americanhistory.si.edu/collections/object/nmah_1083406) gives 37.8 × 2.3 mm"
+  },
+  "gpt_escape_savings": {
+   "title": "1877 trade dollar",
+   "date": "1877",
+   "url": "https://americanhistory.si.edu/collections/object/nmah_1083406",
+   "what": "gives 37.8 × 2.3 mm. New designs on the blanks"
+  },
+  "gpt_bread_basket": {
+   "title": "American basket",
+   "date": "no date given",
+   "url": "https://www.metmuseum.org/de/art/collection/search/364",
+   "what": "gives 367 × 289 × 284 mm. Older silver in service"
+  },
+  "gpt_cruet_pair": {
+   "title": "American cruet",
+   "date": "no date given",
+   "url": "https://www.metmuseum.org/art/collection/search/2750",
+   "what": "supplies 175 mm height"
+  },
+  "gpt_dinner_menus": {
+   "title": "Boston hotel menu of 1865",
+   "date": "1865",
+   "url": "https://rabelaisbooks.cdn.bibliopolis.com/images/upload/boston25-catalog-to-print.pdf#page=11",
+   "what": "gives a 300 × 105 mm format. Card in place of silk"
+  },
+  "gpt_champagne_crate": {
+   "title": "19th-century champagne bottles",
+   "date": "19th-century",
+   "url": "https://docmalikfern.com/wp-content/uploads/2020/05/bottles-19thc-wines-french-german-gallery.pdf#page=7",
+   "what": "give 295 × 92 mm. Custom packing calculation for two tiers of six at 95 mm pitch, 312 mm clear length and 14–16 mm boards"
+  },
+  "gpt_shipping_labels": {
+   "title": "Late Victorian paper label",
+   "date": "Victorian",
+   "url": "https://www.abebooks.com/art-prints/Original-Vintage-Luggage-Label-Raffles-Hotel/32220162109/bd",
+   "what": "provides the 149 × 102 mm size only"
+  },
+  "gpt_hotel_sign": {
+   "title": "Victorian shop fascia",
+   "date": "Victorian",
+   "url": "https://www.antiques-atlas.com/antique/victorian_brass_bakers_shop_sign_a1701/as623a1701",
+   "what": "measures 2030 × 180 mm"
+  },
+  "gpt_door_chain": {
+   "title": "Detroit hardware catalogue, 1880, no. 66",
+   "date": "1880",
+   "url": "https://www.scribd.com/document/389749558/1880-Chas-A-Sterlinger-Co-Detroit-US-pdf",
+   "what": "lists a polished cast brass chain door fastening"
+  },
+  "gpt_torn_portiere": {
+   "title": "Curtain panel, circa 1880",
+   "date": "circa 1880",
+   "url": "https://commons.wikimedia.org/wiki/File%3ACurtain_panel_MET_DP331484.jpg",
+   "what": "measures 122 × 45 in before gathering"
+  },
+  "gpt_cigar_box": {
+   "title": "Museum cigar box",
+   "date": "no date given",
+   "url": "https://collections.si.edu/search/results.htm?fq=object_type%3A%22Cigar+Boxes%22&q=%22Cigars%22",
+   "what": "supplies a 233 × 124 × 60 mm case"
+  },
+  "gpt_cigar_cutter": {
+   "title": "Nineteenth-century brass cutter",
+   "date": "no date given",
+   "url": "https://collection.sciencemuseumgroup.org.uk/objects/co159156/cigar-cutter",
+   "what": "gives a 49 × 17 mm pierced body format"
+  },
+  "gpt_rouged_coupes": {
+   "title": "Victorian champagne glasses",
+   "date": "Victorian",
+   "url": "https://www.sellingantiques.co.uk/1047796/a-delightful-pair-of-victorian-cut-glass-champagne-coupes/",
+   "what": "stand 135 mm"
+  },
+  "gpt_playing_cards": {
+   "title": "Deck, 1865–70",
+   "date": "1865–70",
+   "url": "https://www.gardnermuseum.org/experience/collection/15244",
+   "what": "supplies a 92 × 64 mm format"
+  },
+  "gpt_crooked_faro": {
+   "title": "Gaffed faro box",
+   "date": "1865–70",
+   "url": "https://www.icollector.com/Early-Will-Finck-San-Francisco-Gaffed-Faro-Dealing-Box_i8637631",
+   "what": "measures 4 × 3 × 1⅝ inches. Fictional trim and telltale lip"
+  },
+  "gpt_sleeve_holdout": {
+   "title": "Gambling collection, p. 52",
+   "date": "1865–70",
+   "url": "https://potterauctions.com/pdf/catalog_070web.pdf#page=52",
+   "what": "includes an extended ten-inch holdout. Simplified theatrical sleeve interpretation. Mechanism and straps are illustrative"
+  },
+  "gpt_under_table_revolver": {
+   "title": "Museum pocket revolver",
+   "date": "no date given",
+   "url": "https://americanhistory.si.edu/collections/object/nmah_1065708",
+   "what": "gives 193 mm length and 90 mm barrel"
+  },
+  "gpt_opera_glasses": {
+   "title": "Smithsonian opera glasses, mid 19th century",
+   "date": "19th century",
+   "url": "https://collections.si.edu/search/detail/edanmdm%3Anmah_1456676?print=yes",
+   "what": "give 114 × 35 × 46 mm and 24 mm objectives"
+  },
+  "gpt_brass_stereoscope": {
+   "title": "US stereoscope",
+   "date": "no date given",
+   "url": "https://collection.sciencemuseumgroup.org.uk/objects/co152679/holmes-stereoscope-made-in-u-s-a",
+   "what": "gives length 338 and width 150 mm"
+  },
+  "gpt_draped_corset": {
+   "title": "1876 corset",
+   "date": "1876",
+   "url": "https://www.metmuseum.org/it/perspectives/questionable-standards",
+   "what": "gives centre front length of 318 mm"
+  },
+  "gpt_dressing_robe": {
+   "title": "Man’s dressing robe",
+   "date": "no date given",
+   "url": "https://collections.lacma.org/object/118571",
+   "what": "gives 46⅞ inches at centre back. Three 397 mm folds"
+  },
+  "gpt_drummers_catalogue": {
+   "title": "1880 trade catalogue",
+   "date": "1880",
+   "url": "https://www.si.edu/object/illustrated-catalogue-and-price-list-clocks-manufactured-e-ingraham-co-bristol-conn-1880%3Asiris_sil_436799",
+   "what": "gives 220 mm height. Width and dry goods text are invented"
+  },
+  "gpt_railway_tickets": {
+   "title": "Edmondson format",
+   "date": "no date given",
+   "url": "https://tringhistory.tringlocalhistorymuseum.org.uk/Railway/c13_operational.htm",
+   "what": "documents 2¼ × 1 7/32 × 1/32 in"
+  },
+  "gpt_unpacked_shirt": {
+   "title": "Man’s shirt, 1870–90",
+   "date": "1870–90",
+   "url": "https://sammlung.wienmuseum.at/en/object/693520-herrenhemd/",
+   "what": "gives 920 × 810 mm. Folded twice across the width and once across the length"
+  },
+  "gpt_agricultural_front": {
+   "title": "Printing tables",
+   "date": "no date given",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Some_notes_on_books_and_printing_-_a_guide_for_authors%2C_publishers_%26_others_%28IA_somenotesonbooks00jacoiala%29.pdf#page=72",
+   "what": "give medium octavo at 9½ × 6 inches. Applied the 241 mm height to false volumes"
+  },
+  "gpt_withheld_ticket": {
+   "title": "Edmondson format",
+   "date": "no date given",
+   "url": "https://collection.powerhouse.com.au/object/346093",
+   "what": "gives 57.5 × 30 mm. International size comparison"
   }
  }
 }

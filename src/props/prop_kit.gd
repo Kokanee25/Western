@@ -289,6 +289,8 @@ static func material(look: String, variant: int) -> Material:
 		return PropModels.model_paint(parts[1])
 	if parts.size() == 2 and parts[0] == "pbr":
 		return PropModels.pbr(parts[1])
+	if parts.size() == 2 and parts[0] == "cut":
+		return PropModels.pbr_cut(parts[1])
 	if parts[0] == "lib":
 		return lib_material(look)
 	if parts.size() == 2 and parts[0] == "glass":

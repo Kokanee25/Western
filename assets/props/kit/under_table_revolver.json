@@ -1,0 +1,40 @@
+{
+  "_doc": "A revolver clipped under a card table by its barrel. Dressing only: it can't be taken or fired yet. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-fix-under_table_revolver), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "under_table_revolver",
+  "kind": "loose",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
+  "model": "glb:under_table_revolver",
+  "looks": {
+    "body": "pbr:under_table_revolver"
+  },
+  "size": [
+    0.193,
+    0.029,
+    0.099
+  ],
+  "mass": 0.9,
+  "hit": {
+    "size": [
+      0.193,
+      0.029,
+      0.099
+    ],
+    "at": [
+      0.0,
+      0.0145,
+      0.0
+    ]
+  },
+  "wall": 0.003,
+  "breaks_at": 4.0,
+  "shatters_kpa": 1000000000.0,
+  "dent": {
+    "radius": 0.03,
+    "shot": 0.004,
+    "kick": 0.006,
+    "fall": 0.003
+  }
+}

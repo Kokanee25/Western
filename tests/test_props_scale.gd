@@ -105,6 +105,31 @@ func test_props_at_rest_are_drawn_together_and_leave_when_touched() -> void:
 	check_eq(pb.mesh_count(), 0, "nothing left to draw")
 
 
+## A prop with nothing to join draws its own mesh from the cell, not a copy; the next of its kind joins them; the first leaving
+## leaves the other whole (#2178).
+func test_a_lone_prop_draws_its_own_mesh() -> void:
+	var a: KitProp = await _place(&"crate", Vector3(0.5, 0, 0.5))
+	var pb := _batch()
+	var own := a.batch_nodes().map(func(mi: MeshInstance3D) -> Mesh: return mi.mesh)
+	var cells := func() -> Array: return pb.get_children().filter(func(n: Node) -> bool: return not n.is_queued_for_deletion())
+	check(pb.has(a) and cells.call().all(func(mi: MeshInstance3D) -> bool: return mi.mesh in own), "alone: its own meshes")
+	check(cells.call().all(func(mi: MeshInstance3D) -> bool: return mi.global_transform.is_equal_approx(a.global_transform)), "where it stands")
+	var b: KitProp = await _place(&"crate", Vector3(2.5, 0, 0.5))
+	check(cells.call().all(func(mi: MeshInstance3D) -> bool: return not mi.mesh in own and mi.transform == Transform3D.IDENTITY), "two: one mesh for both")
+	a.global_position.y += 3.0
+	await process_frames(2)
+	check(not pb.has(a) and pb.has(b) and pb.mesh_count() > 0, "the first moved, the other's still drawn")
+	var c: KitProp = await _place(&"crate", Vector3(-4.0, 0, 0.5))
+	var mine := c.batch_nodes().map(func(mi: MeshInstance3D) -> Mesh: return mi.mesh)
+	var there := pb.mesh_count()
+	var m: StructureMember = c.get_members()[0]
+	var at := m.global_transform.origin
+	m.add_hole(at + Vector3(0, 0, 0.3), at - Vector3(0, 0, 0.3), 0.006)
+	await process_frames(2)
+	check(not pb.has(c) and pb.mesh_count() < there, "a lone one shot leaves, its cell gone")
+	check(not cells.call().any(func(mi: MeshInstance3D) -> bool: return mi.mesh in mine), "and nothing drawn twice")
+
+
 func test_a_kicked_prop_leaves_and_its_rubble_draws_itself() -> void:
 	var p: KitProp = await _place(&"crate")
 	var pb := _batch()

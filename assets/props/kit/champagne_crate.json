@@ -1,0 +1,37 @@
+{
+  "_doc": "A dozen of champagne in its crate, 60 cm, the maker's name stencilled on. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-fix-champagne_crate), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "champagne_crate",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
+  "wood": "framing",
+  "look": "pbr:champagne_crate",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "body",
+      "kind": "post",
+      "role": "base",
+      "size": [
+        0.604,
+        0.226,
+        0.374
+      ],
+      "at": [
+        0.0,
+        0.113,
+        0.0
+      ],
+      "solid": 0.25,
+      "draw": {
+        "shape": "mesh",
+        "model": "champagne_crate",
+        "part": "body"
+      }
+    }
+  ]
+}

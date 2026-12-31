@@ -192,6 +192,19 @@ static func tinted_glass(name: String) -> ShaderMaterial:
 	return _materials[key]
 
 
+## A `pbr` whose paint is on nothing in places (its albedo's alpha): a duster's feathers, a lip print on a glass (#2178).
+static func pbr_cut(model: String) -> StandardMaterial3D:
+	var key := "pbr_cut_" + model
+	if not _materials.has(key):
+		var m := pbr(model).duplicate() as StandardMaterial3D
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		m.alpha_scissor_threshold = 0.35
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.resource_name = key
+		_materials[key] = m
+	return _materials[key]
+
+
 ## A lamp's glass chimney (src/props/chimney_glass.gdshader): glowing amber from the flame when its
 ## lamp is lit (its lit twin, `chimney_lit`, worn by OilLamp), faint clear glass when it isn't.
 static func chimney_glass() -> ShaderMaterial:
