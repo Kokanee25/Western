@@ -17,19 +17,22 @@ wait 14
 turn 0 60
 wait 75
 key Space
-wait 3
+wait 50
 goto horse_town
 walk general_store
-wait 50
 look general_store
 key E
 wait 12
 walk storekeeper
+look storekeeper
+wait 0.5
 key E
 wait 22
 nod
 wait 18
 walk liveryman
+look liveryman
+wait 0.5
 key E
 wait 16
 nod
