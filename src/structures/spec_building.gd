@@ -2175,9 +2175,21 @@ func _false_front() -> void:
 	var h := front_height
 	_wall_member("front/corner_left", &"trim", &"dark_trim", front, -BOARD_T, 0.14, 0.05, h, d0, d0 + TRIM_T)
 	_wall_member("front/corner_right", &"trim", &"dark_trim", front, w - 0.14, w + BOARD_T, 0.05, h, d0, d0 + TRIM_T)
-	_wall_member("front/cornice", &"trim", &"dark_trim", front, -0.15, w + 0.15, h - 0.3, h - 0.05, d0, d0 + 0.18)
-	_wall_member("front/cornice_band", &"trim", &"dark_trim", front, -0.05, w + 0.05, h - 0.55, h - 0.45, d0, d0 + 0.05)
-	_wall_member("front/cap", &"trim", &"dark_trim", front, -0.2, w + 0.2, h, h + 0.04, -STUD_D - 0.02, d0 + 0.22)
+	# `front.cornice_set` (#2313, art's, Sean on #2311: the cornice): how far the crown stands `out` and how
+	# `thick` it is, how far it runs past the corners (`ends`), a `bed` moulding under it ([high, out]) and how
+	# far under the parapet's top the frieze `band` is. Left out, the plain board every front had.
+	var cs: Dictionary = spec.get("front", {}).get("cornice_set", {})
+	var c_out := float(cs.get("out", 0.18))
+	var c_thick := float(cs.get("thick", 0.25))
+	var c_ends := float(cs.get("ends", 0.15))
+	var c_band := float(cs.get("band", 0.45))
+	var c_under := h - 0.05 - c_thick
+	_wall_member("front/cornice", &"trim", &"dark_trim", front, -c_ends, w + c_ends, c_under, h - 0.05, d0, d0 + c_out)
+	var bed: Array = cs.get("bed", [])
+	if bed.size() == 2:
+		_wall_member("front/cornice_bed", &"trim", &"dark_trim", front, -0.05, w + 0.05, c_under - float(bed[0]), c_under, d0, d0 + float(bed[1]))
+	_wall_member("front/cornice_band", &"trim", &"dark_trim", front, -0.05, w + 0.05, h - c_band - 0.1, h - c_band, d0, d0 + 0.05)
+	_wall_member("front/cap", &"trim", &"dark_trim", front, -c_ends - 0.05, w + c_ends + 0.05, h, h + 0.04, -STUD_D - 0.02, d0 + maxf(0.22, c_out + 0.04))
 	# The sign-writer's letters where they're painted (#886, saloon B's THE NEW OCCIDENTAL): the board
 	# cut to them (a margin round them a fifth of their height each side), the letters laid on its
 	# face as the jail's are on its boards (FacadeArt); else the factory's painted board, else blank.
@@ -2205,7 +2217,7 @@ func _false_front() -> void:
 		SignArt.hang(self, sign, sign_text)
 	var cn: Dictionary = spec.get("front", {}).get("brackets", {})
 	if not cn.is_empty():
-		_cornice_brackets("front", front, 0.0, w, h - 0.3, cn)
+		_cornice_brackets("front", front, 0.0, w, c_under, cn)
 		for sd: String in cn.get("sides", []):
 			_side_cornice(sd, cn)
 
@@ -2223,6 +2235,10 @@ func _cornice_brackets(id: String, wall: Dictionary, x0: float, x1: float, top: 
 		var x := x0 + 0.2 + (x1 - x0 - 0.4) * i / (n - 1)
 		_wall_member("%s/cornice_bracket/%02d" % [id, i], &"trim", &"dark_trim", wall, x - bw * 0.5, x + bw * 0.5, top - drop * 0.55, top, BOARD_T, BOARD_T + reach)
 		_wall_member("%s/cornice_bracket/%02d_foot" % [id, i], &"trim", &"dark_trim", wall, x - bw * 0.5, x + bw * 0.5, top - drop, top - drop * 0.55, BOARD_T, BOARD_T + reach * 0.5)
+		# (`toe`, #2313: a third, shallow block under the foot, so a deep bracket steps in to the wall as a sawn scroll does)
+		if cn.has("toe"):
+			var toe := float(cn.toe)
+			_wall_member("%s/cornice_bracket/%02d_toe" % [id, i], &"trim", &"dark_trim", wall, x - bw * 0.5, x + bw * 0.5, top - drop - toe, top - drop, BOARD_T, BOARD_T + reach * 0.22)
 
 
 ## The eave's cornice on a side wall (the side street's): a frieze band, a crown under the roof's
@@ -2233,13 +2249,24 @@ func _side_cornice(id: String, cn: Dictionary) -> void:
 	var wall: Dictionary = walls[id].dict
 	var top := float(cn.get("side_top", wall_height))
 	var d0 := BOARD_T
+	# (`front.cornice_set.side`, #2313: the eave's crown, as the front's: `out`, `thick`, a `bed` under it)
+	var cs: Dictionary = spec.get("front", {}).get("cornice_set", {}).get("side", {})
+	var c_out := float(cs.get("out", 0.18))
+	var c_under := top - float(cs.get("thick", 0.25))
+	var bed: Array = cs.get("bed", [])
 	var n := maxi(1, ceili(depth / 4.9))
 	for k in n:
 		var a := depth * k / n
 		var b := depth * (k + 1) / n
-		_wall_member("%s/cornice/%d" % [id, k], &"trim", &"dark_trim", wall, a, b - 0.003, top - 0.25, top, d0, d0 + 0.18)
+		_wall_member("%s/cornice/%d" % [id, k], &"trim", &"dark_trim", wall, a, b - 0.003, c_under, top, d0, d0 + c_out)
+		if bed.size() == 2:
+			_wall_member("%s/cornice_bed/%d" % [id, k], &"trim", &"dark_trim", wall, a, b - 0.003, c_under - float(bed[0]), c_under, d0, d0 + float(bed[1]))
 		_wall_member("%s/cornice_band/%d" % [id, k], &"trim", &"dark_trim", wall, a, b - 0.003, top - 0.75, top - 0.65, d0, d0 + 0.05)
-	_cornice_brackets(id, wall, 0.0, depth, top - 0.25, cn)
+	var side_cn := cn.duplicate()
+	for key: String in ["drop", "reach"]:
+		if cn.has("side_" + key):
+			side_cn[key] = cn["side_" + key]
+	_cornice_brackets(id, wall, 0.0, depth, c_under, side_cn)
 
 
 ## The height of the common rafters' underside over the wall's outer face.

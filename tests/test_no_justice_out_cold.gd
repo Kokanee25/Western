@@ -141,10 +141,23 @@ func test_the_knife_on_a_man_down_and_his_death_named() -> void:
 	check(not _said_has("Go outside"), "not 'Go outside' in the open (%s)" % [said.slice(-2)])
 	check(_said_has("Walk off a way"), "the open's line (%s)" % [said.slice(-2)])
 	var dead := await wait_until(func() -> bool: return not m.kett.physiology.alive, 60 * 130)
-	check(dead, "Joe's knife kills him (%d cuts, %s)" % [m.stabs, m.kett.physiology.describe()])
+	check(dead, "Joe's knife kills him (%d cuts, %s; %s)" % [m.stabs, m.kett.physiology.describe(), _lie(m)])
 	check(m.stabs > int((m.data.get("stab", {}) as Dictionary).get("slash_after", 3)), "cut on past the neck (%d cuts)" % m.stabs)
 	var named := await wait_until(func() -> bool: return _shown_has("Kett's dead."), 60 * 10)
 	check(named, "named (%s)" % [shown.slice(-3)])
+
+
+## Where Joe stood and how Kett lay, for the knife's failing message (art's, #2313: on CI the knife left him alive
+## with no big vessel cut, and here it kills in 25 s; which it is goes by how the limp man lies, and the message
+## didn't say).
+func _lie(m: NoJusticeCabin) -> String:
+	var bleeds: PackedStringArray = []
+	for b: Dictionary in m.kett.physiology.bleeds:
+		bleeds.append("%s %.1f" % [b.get("source", "?"), float(b.get("rate", 0.0))])
+	var chest := m.kett.parts[&"chest"] as Node3D
+	var neck := m.kett.parts[&"neck"] as Node3D
+	return "Joe %s, Kett's root %s, chest %s facing %s, neck %s; bleeds %s" % [m.joe.global_position, m.kett.global_position,
+			chest.global_position, -chest.global_basis.z, neck.global_position, ", ".join(bleeds)]
 
 
 ## 2 (9): a body on your shoulder at the end: "It's over" waits, the ride's card waits and says why; put down, it goes

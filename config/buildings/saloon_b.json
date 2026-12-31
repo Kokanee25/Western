@@ -2090,12 +2090,25 @@
 		"sign_from": 7.9,
 		"sign_width": 4.9,
 		"cornice": "dark_trim",
+		"cornice_set": {
+			"_doc": "#2313 (Sean on #2311: the cornice): the parapet's crown a 0.12 m corona 0.42 m out over a bed moulding, run 0.3 m past each corner, its brackets under it down to the frieze band (0.70 m under the parapet's top, on the sign board's top edge); the side street's eave the same, 0.32 m out. A deep crown throws the shadow a real cornice does (was a 0.25 m board 0.18 m out).",
+			"out": 0.42,
+			"thick": 0.12,
+			"ends": 0.3,
+			"bed": [0.12, 0.09],
+			"band": 0.7,
+			"side": {"out": 0.32, "thick": 0.11, "bed": [0.11, 0.08]}
+		},
 		"brackets": {
 			"_doc": "Step 2 (#867): the sheet's bracketed cornice on BOTH streets: a bracket every ~3 ft under Main Street's cornice, and the side street's eave given the same band, crown and brackets (`sides`).",
-			"spacing": 0.9,
-			"drop": 0.34,
-			"reach": 0.16,
-			"width": 0.09,
+			"_doc2": "#2313 (Sean on #2311: the cornice): sawn brackets a pine cornice of 1882 has, deep enough to read from the street: 0.45 m and a 0.08 m `toe` down to the frieze band, 0.36 m out under a crown 0.42 m out (`cornice_set`), one every 0.76 m; the side street's eave the same a size down (`side_drop`, `side_reach`). Were 0.34 down, 0.16 out, every 0.9 m.",
+			"toe": 0.08,
+			"side_drop": 0.46,
+			"side_reach": 0.27,
+			"spacing": 0.76,
+			"drop": 0.45,
+			"reach": 0.36,
+			"width": 0.11,
 			"sides": [
 				"side"
 			]
@@ -2750,7 +2763,7 @@
 		}
 	],
 	"lamps": {
-		"_doc": "#824's rules: a building names its lamps, a room each, not an even row of sconces. The bar room: two lamps standing on the bar, a wheel of six over the card tables hung in the well from a truss (it lights the tables and the gallery), a reflector lamp by the card tables' windows, one by the piano, one at the bar's back door. Only the lamps where a player stands cast shadows. Outside (#886): four reflector lamps on the walks under the balcony, two on each street's wall (`side: \"out\"`), lit from dusk; only the one by the corner casts shadows.",
+		"_doc": "#824's rules: a building names its lamps, a room each, not an even row of sconces. The bar room: two lamps standing on the bar, a wheel of six over the card tables hung in the well from a truss (it lights the tables and the gallery), a reflector lamp by the card tables' windows, one by the piano, one at the bar's back door. Only the lamps where a player stands cast shadows. Outside (#2313, Sean: hung where a saloon of 1882 would hang them, lighting the door and the walk; #886's four reflector lamps on the walls are gone): the dressing's `walks` batch.",
 		"on_bar": [
 			[
 				2.5,
@@ -3077,71 +3090,6 @@
 					23
 				],
 				"energy": 0.9
-			},
-			{
-				"room": "walks",
-				"kit": "reflector_lamp",
-				"wall": "front",
-				"side": "out",
-				"level": "ground",
-				"at": 4.25,
-				"height": 1.85,
-				"lit": [
-					17,
-					4
-				],
-				"energy": 1.4,
-				"reach": 6.5,
-				"_doc": "#886: on Main Street's walk under the balcony, between the first two windows"
-			},
-			{
-				"room": "walks",
-				"kit": "reflector_lamp",
-				"wall": "front",
-				"side": "out",
-				"level": "ground",
-				"at": 7.6,
-				"height": 1.85,
-				"lit": [
-					17,
-					4
-				],
-				"energy": 1.4,
-				"reach": 6.5,
-				"shadows": true,
-				"_doc": "#886: Main Street's walk, between the middle window and the card room's; the one outside lamp that casts shadows (the nearer the corner doors)"
-			},
-			{
-				"room": "walks",
-				"kit": "reflector_lamp",
-				"wall": "side",
-				"side": "out",
-				"level": "ground",
-				"at": 6.1,
-				"height": 1.85,
-				"lit": [
-					17,
-					4
-				],
-				"energy": 1.4,
-				"reach": 6.5,
-				"_doc": "#886: on the side street's walk, between the first two windows (the bar room's lamp inside is behind the same studs)"
-			},
-			{
-				"room": "walks",
-				"kit": "reflector_lamp",
-				"wall": "side",
-				"side": "out",
-				"level": "ground",
-				"at": 12.8,
-				"height": 1.85,
-				"lit": [
-					17,
-					4
-				],
-				"energy": 1.4,
-				"reach": 6.5,
-				"_doc": "#886: the side street's walk, by the back door, the balcony's last bay"
 			}
 		],
 		"bar_shadows": false,
@@ -5802,6 +5750,13 @@
 					],
 					"facing": 0
 				}
+			],
+			"walks": [
+				{"_doc": "#2313 (Sean on #2311: the outside lights where a real 1882 saloon would hang them, lighting the door and the walk). Kerosene hanging lamps on their chains, hooked under the joists (PropDressing; hand-kept, as `stage` is: saloon_b_dress.py leaves it): one over the corner doors in the entrance porch, under the office floor's joist (the one outside lamp that casts shadows); one over the head of the steps and one before the bar room's windows, under the balcony's joists at mid walk (x 10.60, 4.51: on a joist each); two down the side street's walk (z 6.09 by the card tables' windows, 12.18 by the back door). A foot 2.69 m over the walk (2.64 in the porch): over a tall man's hat, the flame 3 m up, so each lights a pool of the walk and the wall, the door's lights the doors, the transom and the steps' head.", "id": "walk_lamp_door", "kit": "hanging_lamp", "at": [12.0, 2.635, 0.767], "facing": 0, "light": 0.33, "lit": [17, 4], "shadows": true, "energy": 1.4, "reach": 7.0},
+				{"id": "walk_lamp_steps", "kit": "hanging_lamp", "at": [10.601, 2.685, -1.2], "facing": 0, "light": 0.33, "lit": [17, 4], "shadows": false, "energy": 1.9, "reach": 8.0},
+				{"id": "walk_lamp_main", "kit": "hanging_lamp", "at": [4.511, 2.685, -1.2], "facing": 0, "light": 0.33, "lit": [17, 4], "shadows": false, "energy": 1.4, "reach": 7.0},
+				{"id": "walk_lamp_side_0", "kit": "hanging_lamp", "at": [14.0, 2.685, 6.085], "facing": 0, "light": 0.33, "lit": [17, 4], "shadows": false, "energy": 1.4, "reach": 7.0},
+				{"id": "walk_lamp_side_1", "kit": "hanging_lamp", "at": [14.0, 2.685, 12.175], "facing": 0, "light": 0.33, "lit": [17, 4], "shadows": false, "energy": 1.4, "reach": 7.0}
 			]
 		}
 	},
