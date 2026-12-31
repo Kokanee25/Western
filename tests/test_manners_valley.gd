@@ -287,7 +287,11 @@ func test_a_fight_you_start_in_the_house_gets_you_put_out() -> void:
 	var from := _way_out(p)
 	var shoved := func() -> bool: return act.call() != null and (act.call() as MannersAct).shoves >= 2
 	check(await _until(shoved, 40.0), "he shoves you (%s, %s)" % [_m().acts.map(func(x: MannersAct) -> String: return x.describe()), _m().ended])
-	await physics_frames(60)
+	# (Up to 20 s for the metre, art's, #2313: it was the second after his second shove. The test stands you by
+	# the bar's post and a chair, and his first shoves can go into the chair: 0.4 m in two with saloon B's steps
+	# moved and the strangers a pace off where they'd stood, a metre by the third or fourth.)
+	var nearer := func() -> bool: return _way_out(p) < from - 1.0
+	await _until(nearer, 20.0)
 	var now := _way_out(p)
 	check(now < from - 1.0, "towards the door (%.1f m to walk to it, was %.1f)" % [now, from])
 	check(_said_by(BarService.BARKEEP, _words("manners.barred.go")) or _said_by(BarService.BARKEEP, _words("manners.barred.shove")), "with a word")

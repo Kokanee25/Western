@@ -132,7 +132,7 @@
   runs on west past the corner, and its spec's `lot.side_walk` is a Boardwalk down the North-South
   Street under its balcony (`ValleyWorld._side_walk`). Its cellar isn't dug in the valley yet (#695).
   Its way in (#2313, Sean): the steps in the middle of the bay under the hanging sign (`door_x` 9.76, between the
-  balcony's posts), the hitching rail and the `saloon_walk` spot moved east with them; a kerosene lamp hung over
+  balcony's posts), the hitching rail and the strangers' horses (`config/strangers.json`) moved east with them; a kerosene lamp hung over
   the corner doors, two under each street's balcony (the spec's `dressing.batches.walks`; no wall lamps outside);
   the corner doors cased (`corner/casing/*`, `BuildingOpenings._corner_entrance`); a deep cornice
   (`front.cornice_set`: the crown's `out`, `thick`, `ends`, a `bed` moulding, the `band`, and `side` for the eave;

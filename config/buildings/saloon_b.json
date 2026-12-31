@@ -3747,13 +3747,6 @@
 					"light": 0.25
 				}
 			],
-			"walks": [
-				{"_doc": "#2313 (Sean on #2311: the outside lights where a real 1882 saloon would hang them, lighting the door and the walk). Kerosene hanging lamps on their chains, hooked under the joists (PropDressing; hand-kept, as `stage` is: saloon_b_dress.py leaves it): one over the corner doors in the entrance porch, under the office floor's joist (the one outside lamp that casts shadows); one over the head of the steps and one before the bar room's windows, under the balcony's joists at mid walk (x 10.60, 4.51: on a joist each); two down the side street's walk (z 6.09 by the card tables' windows, 12.18 by the back door). A foot 2.69 m over the walk (2.64 in the porch): over a tall man's hat, the flame 3 m up, so each lights a pool of the walk and the wall, the door's lights the doors, the transom and the steps' head.", "id": "walk_lamp_door", "kit": "hanging_lamp", "at": [12.0, 2.635, 0.767], "facing": 0, "light": 0.33, "lit": [17, 4], "shadows": true, "energy": 1.4, "reach": 7.0},
-				{"id": "walk_lamp_steps", "kit": "hanging_lamp", "at": [10.601, 2.685, -1.2], "facing": 0, "light": 0.33, "lit": [17, 4], "shadows": false, "energy": 1.9, "reach": 8.0},
-				{"id": "walk_lamp_main", "kit": "hanging_lamp", "at": [4.511, 2.685, -1.2], "facing": 0, "light": 0.33, "lit": [17, 4], "shadows": false, "energy": 1.4, "reach": 7.0},
-				{"id": "walk_lamp_side_0", "kit": "hanging_lamp", "at": [14.0, 2.685, 6.085], "facing": 0, "light": 0.33, "lit": [17, 4], "shadows": false, "energy": 1.4, "reach": 7.0},
-				{"id": "walk_lamp_side_1", "kit": "hanging_lamp", "at": [14.0, 2.685, 12.175], "facing": 0, "light": 0.33, "lit": [17, 4], "shadows": false, "energy": 1.4, "reach": 7.0}
-			],
 			"S1": [
 				{
 					"id": "work_board_0",
@@ -5757,6 +5750,13 @@
 					],
 					"facing": 0
 				}
+			],
+			"walks": [
+				{"_doc": "#2313 (Sean on #2311: the outside lights where a real 1882 saloon would hang them, lighting the door and the walk). Kerosene hanging lamps on their chains, hooked under the joists (PropDressing; hand-kept, as `stage` is: saloon_b_dress.py leaves it): one over the corner doors in the entrance porch, under the office floor's joist (the one outside lamp that casts shadows); one over the head of the steps and one before the bar room's windows, under the balcony's joists at mid walk (x 10.60, 4.51: on a joist each); two down the side street's walk (z 6.09 by the card tables' windows, 12.18 by the back door). A foot 2.69 m over the walk (2.64 in the porch): over a tall man's hat, the flame 3 m up, so each lights a pool of the walk and the wall, the door's lights the doors, the transom and the steps' head.", "id": "walk_lamp_door", "kit": "hanging_lamp", "at": [12.0, 2.635, 0.767], "facing": 0, "light": 0.33, "lit": [17, 4], "shadows": true, "energy": 1.4, "reach": 7.0},
+				{"id": "walk_lamp_steps", "kit": "hanging_lamp", "at": [10.601, 2.685, -1.2], "facing": 0, "light": 0.33, "lit": [17, 4], "shadows": false, "energy": 1.9, "reach": 8.0},
+				{"id": "walk_lamp_main", "kit": "hanging_lamp", "at": [4.511, 2.685, -1.2], "facing": 0, "light": 0.33, "lit": [17, 4], "shadows": false, "energy": 1.4, "reach": 7.0},
+				{"id": "walk_lamp_side_0", "kit": "hanging_lamp", "at": [14.0, 2.685, 6.085], "facing": 0, "light": 0.33, "lit": [17, 4], "shadows": false, "energy": 1.4, "reach": 7.0},
+				{"id": "walk_lamp_side_1", "kit": "hanging_lamp", "at": [14.0, 2.685, 12.175], "facing": 0, "light": 0.33, "lit": [17, 4], "shadows": false, "energy": 1.4, "reach": 7.0}
 			]
 		}
 	},

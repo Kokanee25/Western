@@ -80,7 +80,7 @@
     "card_e": {"chair": "e"},
     "card_s": {"chair": "s", "_doc": "#1427: the miner's from the night after No Law's (the loudmouth takes Earl's `card_w`); the north chair stays free for Harlan (CardGame invite)."},
     "hotel_walk": {"lot": "hotel", "at": [4.0, -1.0], "faces": [9.0, -6.0]},
-    "saloon_walk": {"lot": "saloon", "at": [3.75, -1.0], "faces": [3.75, -8.0], "_doc": "#2313: by the post east of the steps (the flight's head is the lot's x 1.26 to 3.06 now: at 3.0 a man stood in it)"},
+    "saloon_walk": {"lot": "saloon", "at": [3.4, -1.0], "faces": [3.4, -8.0], "_doc": "#2313: 0.4 m east with the saloon's steps (door_x 8.9 to 9.76: the flight's head is the lot's x 1.26 to 3.06 now). At 3.0 he stood 0.84 m off the way from the steps' head to the door and a stranger couldn't get by to his horse in time; at 3.75 he was inside saloon_porch2's arrival metre and a man bound there stopped against him (test_strangers_valley, test_town_streets)."},
     "undertaker_walk": {"lot": "undertaker", "at": [5.0, -1.2], "faces": [5.0, -8.0], "tool": "bench"},
     "band_fiddle": {"hall": "saloon", "local": [8.55, 0.95, 12.3], "faces": [6.0, 8.0], "_doc": "#1230: the fiddler by the bar room's upright (the piano corner, #990), facing the room (#1917: on its west side, the stair hall's door past it)."},
     "piano_chair": {"chair": "piano"},

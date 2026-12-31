@@ -352,7 +352,8 @@ func test_his_chair_broken_he_takes_a_free_one() -> void:
 	# Down with it, up again, and into a free chair near where he got up (SitChore.ANOTHER): the
 	# north one at the table (the south one's broken above), or the piano corner's when he lands
 	# nearer that. Which is nearer depends on how the chair throws him, and that differed with the
-	# tests run before this one (#1015's shards): any free chair but his broken one is right.
+	# tests run before this one (#1015's shards): any free chair but his broken one is right, and
+	# his own once somebody's stood it up again.
 	var brain := earl.get_node(^"Brain") as CivilianBrain
 	var tl: Array = []
 	var on_hit := func(info: Dictionary) -> void:
@@ -369,8 +370,11 @@ func test_his_chair_broken_he_takes_a_free_one() -> void:
 		if st != last:
 			last = st
 			tl.append("%d %s fear %.2f at %s" % [k, st, brain.fear, earl.global_position.snappedf(0.01)])
+		# (His own again counts once it's stood up, art's, #2313: a man at the table who saw it carries it back
+		# (#1274), and when that's the drifter from the next seat, not the barkeep from round the bar, it's
+		# standing before Earl's on his feet. `_seat_of` never gives a chair that's still loose.)
 		var now := _seat_of(earl)
-		if now != null and now != ch:
+		if now != null:
 			sat = true
 			tl.append("sat in %s" % now.name)
 			break
@@ -379,7 +383,7 @@ func test_his_chair_broken_he_takes_a_free_one() -> void:
 	for c: RefCounted in brain.chores:
 		if c is SitChore:
 			chore_chair = "%s wanted %s" % [(c as SitChore).chair.name if (c as SitChore).chair and is_instance_valid((c as SitChore).chair) else "none", (c as SitChore).wanted]
-	check(sat, "Earl sat in a free chair within 120 s (at %s, limp %s; '%s' can_stand %s conscious %s shock %.2f down_t %.1f still_t %.1f; n.seated %s n.loose %s; chore %s; player %s; timeline %s)" % [earl.global_position, earl.limp,
+	check(sat, "Earl sat in a standing chair within 120 s (at %s, limp %s; '%s' can_stand %s conscious %s shock %.2f down_t %.1f still_t %.1f; n.seated %s n.loose %s; chore %s; player %s; timeline %s)" % [earl.global_position, earl.limp,
 			earl.physiology.describe(), earl.physiology.can_stand(), earl.physiology.is_conscious(), earl.physiology.shock(), earl._down_t, earl._still_t, _chair("n").seated, _chair("n").loose, chore_chair, p.global_position.snappedf(0.01), tl.slice(0, 60)])
 
 
