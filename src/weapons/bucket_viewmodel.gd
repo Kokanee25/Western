@@ -142,8 +142,9 @@ func water_in_reach() -> Node3D:
 		var w := t.get_node_or_null(^"Water") as Node3D
 		if w == null:
 			continue
-		# The water's surface as a box: the trough's inside, a little deep.
-		var size := Vector3(t.get(&"length"), 0.0, t.get(&"trough_width"))
+		# The water's surface as a box: the trough's inside, a little deep (an open barrel's, its width: #2154).
+		var across := 2.0 * (t as KitProp).contents.radius_at((t as KitProp).contents.level()) if t is KitProp and (t as KitProp).contents != null else 0.0
+		var size := Vector3(across, 0.0, across) if across > 0.0 else Vector3(t.get(&"length"), 0.0, t.get(&"trough_width"))
 		var local := w.to_local(eye)
 		var nearest := Vector3(clampf(local.x, -size.x * 0.5, size.x * 0.5), clampf(local.y, -0.3, 0.0), clampf(local.z, -size.z * 0.5, size.z * 0.5))
 		if w.to_global(nearest).distance_to(eye) <= REACH:
@@ -156,7 +157,7 @@ func _tick(delta: float) -> void:
 		filling -= delta
 		if filling <= 0.0:
 			filling = 0.0
-			litres = CAPACITY
+			litres = minf(litres + PropContents.fill_from(water_in_reach(), CAPACITY - litres), CAPACITY)  # (a barrel gives what it has, #2154)
 	if swinging > 0.0:
 		swinging -= delta
 		if swinging <= 0.0:

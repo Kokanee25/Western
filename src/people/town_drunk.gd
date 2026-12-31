@@ -237,6 +237,8 @@ func step(delta: float) -> void:
 			jailed_until = -1.0
 	if m == null or p == null or folk.state.get(ID) not in [&"in", &"called"]:
 		return
+	if m.has_meta(&"asleep") and not led:
+		return  # (asleep on the jail's bench, #2154: TownQuirks has what wakes him)
 	if p.wounds != null and (p.wounds.out_cold > 0.0) or p.shove != null and p.shove.slipped():
 		did(&"fell")
 	if p.drink != null and p.drink.drunk() and not did_today("drunk"):

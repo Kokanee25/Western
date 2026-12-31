@@ -313,7 +313,7 @@ func steady() -> bool:
 
 
 func may_speak() -> bool:
-	return body.physiology.is_conscious() and body.physiology.can_speak() and _hush <= 0.0
+	return body.physiology.is_conscious() and body.physiology.can_speak() and _hush <= 0.0 and not body.has_meta(&"asleep")
 
 
 ## Quiet for `seconds` from now (0: not; an act's beat: No Law's room going quiet after the shot,

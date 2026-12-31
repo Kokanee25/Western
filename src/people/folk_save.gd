@@ -40,6 +40,7 @@ func save_dict() -> Dictionary:
 			"drunk": vf.drunk.to_dict() if vf.drunk else {}, "law": vf.law.to_dict() if vf.law else {}, "happen": vf.happen.to_dict() if vf.happen else {},
 			"manners": vf.manners.to_dict() if vf.manners else {}, "notes": vf.notes.to_dict() if vf.notes else {},
 			"barks": vf.barks.to_dict() if vf.barks else {}, "badge": vf.badge.to_dict() if vf.badge else {},
+			"quirks": vf.quirks.to_dict() if vf.quirks else {},
 			# What a load needs to go on as the day would have (#1430): the folk's clock (the stamps in
 			# the rounds, the barks and the drunk are on it), the run's seed (stays, the barks' timing),
 			# where each man is in his round, how far each talk set has got, how often each man spoke.
@@ -122,6 +123,8 @@ func load_minds(d: Dictionary) -> void:
 		vf.manners.from_dict(d.get("manners", {}))  # who holds what manners against whom (#1274)
 	if vf.badge:
 		vf.badge.from_dict(d.get("badge", {}))  # what the doctor's heard of you (#2231)
+	if vf.quirks:
+		vf.quirks.from_dict(d.get("quirks", {}))  # the barrel, payday's droppings (#2154)
 	if vf.notes:
 		vf.notes.from_dict(d.get("notes", {}))
 	if vf.holes:

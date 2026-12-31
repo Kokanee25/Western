@@ -59,6 +59,10 @@ signal went_loose
 var seated: Node3D = null
 ## What it holds (its kit file's "holds" and "contents": a barrel's whiskey), or null.
 var contents: PropContents
+## A bench that seats several (its kit file's `places`: [{id, at}], #2154): each man's place on it, and the
+## weight sat in each (place -> kg on the seat). Such a bench has no `seated` man of its own.
+var places: Array[KitPlace] = []
+var _place_kg := {}
 
 var _feet := {}  # grounded StructureMember -> [[floor member or null for solid ground, its position]]
 var _footed := false
@@ -80,7 +84,9 @@ func _ready() -> void:
 	blast_first_whole = SLICED_ABOVE  # (settled on the blast's tick: _on_exploded reads what's left)
 	if definition.is_empty() and kit_id != &"":
 		definition = PropKit.definition(kit_id)
-	if definition.has("seat"):
+	if definition.has("places"):
+		_make_places()  # (its places are the seats)
+	elif definition.has("seat"):
 		add_to_group(&"kit_seats")  # (Seating asks the seats, not every structure in the valley, #2145)
 	super._ready()
 	if contents == null:
@@ -233,7 +239,8 @@ func _physics_step(delta: float) -> void:
 
 func _maybe_rest() -> void:
 	if not (rests or rest_all) or resting or loose or not _footed or seated != null or _balance_queued \
-			or not rubble.is_empty() or not _breaking.is_empty() or _rebuild_queued or _sound_cooldown > 0.0:
+			or not rubble.is_empty() or not _breaking.is_empty() or _rebuild_queued or _sound_cooldown > 0.0 \
+			or not _place_kg.is_empty():
 		return
 	resting = true
 	set_physics_process(false)
@@ -535,6 +542,16 @@ func rebuild() -> void:
 	super.rebuild()
 
 
+## Set back up as it was made (#2154: a bench gone over, once nobody's looking): its places can be sat in again.
+func stand_again() -> void:
+	wake()
+	super.stand_again()
+	_place_kg.clear()
+	for p in places:
+		p.loose = false
+		p.seated = null
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSFORM_CHANGED or what == NOTIFICATION_VISIBILITY_CHANGED:
 		_leave_batch()
@@ -762,6 +779,10 @@ func centre_of_weight() -> Vector4:
 	if seated and _seat_member and not _seat_member.broken:
 		sum += _seat_point * _seat_member.extra_load
 		w += _seat_member.extra_load
+	for p: KitPlace in _place_kg:
+		var pw := float(_place_kg[p]) * 9.81
+		sum += p.at * pw
+		w += pw
 	if contents and not contents.released:
 		sum += contents.centre() * contents.kg() * 9.81
 		w += contents.kg() * 9.81
@@ -810,7 +831,7 @@ func _balance_now() -> void:
 	var c := centre_of_weight()
 	# A seated man sways (a few centimetres: breathing, reaching, flinching at the shot): a balance
 	# closer to the edge than that doesn't hold him. Wood alone doesn't sway.
-	var sway := float(definition.get("seat", {}).get("sway", 0.0)) if seated else 0.0
+	var sway := float(definition.get("seat", {}).get("sway", 0.0)) if seated or not _place_kg.is_empty() else 0.0
 	if hull.size() < 3 or not PropKit.inside(hull, Vector2(c.x, c.z), sway):
 		go_loose()
 
@@ -851,6 +872,9 @@ func go_loose(velocity := Vector3.ZERO, impulse := Vector3.ZERO, at := Vector3.I
 	went_loose.emit()
 	_drop_fittings(made)
 	_unseat()
+	for p in places:
+		p.loose = true
+		p._unseat()
 	return made
 
 
@@ -1276,14 +1300,7 @@ func sit(man: Node3D) -> bool:
 		return false
 	wake()
 	seated = man
-	var kg := float(man.get(&"total_mass")) if man.get(&"total_mass") != null else 0.0
-	var parts: Variant = man.get(&"parts")
-	if kg <= 0.0 and parts is Dictionary:
-		for sid: StringName in parts:
-			kg += float((parts[sid] as Node).get_meta(&"mass", 0.0))
-	if kg <= 0.0:
-		kg = 80.0
-	_seat_mass = kg * float(definition.get("seat", {}).get("share", 0.75))
+	_seat_mass = kg_of(man) * float(definition.get("seat", {}).get("share", 0.75))
 	_seat_member.extra_load = _seat_mass * 9.81
 	mark_dirty(_seat_member.member_id)
 	if man.has_signal(&"fell") and not man.is_connected(&"fell", _on_seated_fell):
@@ -1291,6 +1308,93 @@ func sit(man: Node3D) -> bool:
 	settle_soon()
 	_check_balance.call_deferred()
 	return true
+
+
+## What a man weighs (kg): his own say, else his parts', else a man's.
+static func kg_of(man: Node3D) -> float:
+	var kg := float(man.get(&"total_mass")) if man.get(&"total_mass") != null else 0.0
+	var parts: Variant = man.get(&"parts")
+	if kg <= 0.0 and parts is Dictionary:
+		for sid: StringName in parts:
+			kg += float((parts[sid] as Node).get_meta(&"mass", 0.0))
+	return kg if kg > 0.0 else 80.0
+
+
+# --- A bench for several (#2154) ------------------------------------------------------------------
+
+func _make_places() -> void:
+	for p in places:
+		if is_instance_valid(p):
+			p.queue_free()
+	places.clear()
+	_place_kg.clear()
+	for d: Dictionary in definition.places:
+		var p := KitPlace.new(self, StringName(String(d.id)), PropKit.vec(d.at))
+		p.name = "Place_%s" % d.id
+		p.kit_id = kit_id
+		add_child(p)
+		p.position = Vector3(p.at.x, 0.0, 0.0)
+		places.append(p)
+
+
+func place(id: StringName) -> KitPlace:
+	for p in places:
+		if p.place_id == id:
+			return p
+	return null
+
+
+## `kg` of a man sat in place `p` (0: he's up): his share on the seat there, and whether the bench still
+## holds. False: it can't be sat on.
+func place_load(p: KitPlace, kg: float) -> bool:
+	if kg > 0.0 and (loose or _seat_member == null or _seat_member.broken):
+		return false
+	wake()
+	if kg > 0.0:
+		_place_kg[p] = kg * float(definition.get("seat", {}).get("share", 0.75))
+	else:
+		_place_kg.erase(p)
+	if _seat_member == null or not is_instance_valid(_seat_member) or loose:
+		return true
+	var on := 0.0
+	for q: KitPlace in _place_kg:
+		on += float(_place_kg[q])
+	_seat_member.extra_load = on * 9.81
+	mark_dirty(_seat_member.member_id)
+	if kg > 0.0:
+		settle_soon()
+		_look_at_joints.call_deferred()
+	return true
+
+
+## What a joint short of its brace bears (kg): the weights on the seat shared between its two ends by the
+## lever (each end's legs carry more the nearer a man sits to them), and its half of the wood.
+func joint_load(j: Dictionary) -> float:
+	var x := float(j.x)
+	var far := float(j.far_x)
+	var on := (mass() - (contents.kg() if contents else 0.0)) * 0.5
+	for p: KitPlace in _place_kg:
+		on += float(_place_kg[p]) * clampf((p.at.x - far) / (x - far), 0.0, 1.2)
+	return on
+
+
+## The kit file's `joints` ([{legs: [ids], x, far_x (the legs' own and the other end's), holds_kg}]): legs
+## with no brace to keep them square stand till more than `holds_kg` comes down on them, then fold under it;
+## with its feet gone from that end the bench's own balance does the rest (_check_balance).
+func _look_at_joints() -> void:
+	if loose or not is_inside_tree():
+		return
+	for j: Dictionary in definition.get("joints", []):
+		if joint_load(j) <= float(j.holds_kg):
+			continue
+		var gone: Array[StringName] = []
+		for id: String in j.legs:
+			var m := members.get(StringName("%s/%s" % [structure_id, id])) as StructureMember
+			if m != null and not m.broken:
+				gone.append(m.member_id)
+		if not gone.is_empty():
+			_drop(gone)
+	_check_balance()
 
 
 ## He gets up (his brain's doing): his weight comes off.

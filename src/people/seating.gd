@@ -66,6 +66,11 @@ static func sit_step(man: HumanBody, chair: KitProp, delta: float) -> bool:
 		man.set_pose(&"stand")
 		man.walk_to(at, 1.0, delta)
 		return false
+	if chair is KitPlace and flat.length() > 0.12:
+		# A bench's end place (#2154): the last of the way he slides in along it, no jump over its back.
+		man.global_position -= flat.normalized() * minf(1.1 * delta, flat.length())
+		man.face(faces(chair))
+		return false
 	man.global_position = Vector3(at.x, man.global_position.y, at.z)
 	man.face(faces(chair))
 	man.set_pose(&"sit_back")

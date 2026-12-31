@@ -143,6 +143,8 @@ var direction: TownDirection
 var badge: TownBadge
 ## The town drunk (TownDrunk, #1312) and his notes about town (DrunkNotes).
 var drunk: TownDrunk
+## Main Street's quirks (TownQuirks, #2154): the fire barrel, the rail post, the bench, the coffin, payday's rails.
+var quirks: TownQuirks
 ## Day 1's supply run (DayOne, #1850).
 var day_one: DayOne
 var notes: DrunkNotes
@@ -335,6 +337,7 @@ func _ready() -> void:
 	if not dd.is_empty():
 		direction = TownDirection.new(self, dd)
 	badge = TownBadge.new(self)
+	quirks = TownQuirks.new(self)
 	# Day 1's supply run (#1850): the errands, the approaches, the barber's door.
 	if FileAccess.file_exists(DayOne.DATA):
 		day_one = DayOne.new(self)
@@ -374,6 +377,8 @@ func _notification(what: int) -> void:
 			Events.deed.disconnect(happen._on_deed)  # (#993, as manners')
 		if moments != null:
 			moments.stop()
+		if quirks != null:
+			quirks.stop()
 		for man: HumanBody in _waiting.values():
 			if is_instance_valid(man) and not man.is_inside_tree():
 				man.free()
@@ -440,6 +445,10 @@ func _physics_process(delta: float) -> void:
 		var tw := Prof.start()
 		badge.step(delta)
 		Prof.stop(&"valley_folk", tw)
+	if quirks:
+		var tk := Prof.start()
+		quirks.step(delta)
+		Prof.stop(&"valley_folk", tk)
 	if stages:
 		var tb := Prof.start()
 		stages.step(delta)

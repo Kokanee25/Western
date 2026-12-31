@@ -457,7 +457,14 @@ func _finish(i: int) -> void:
 		&"fill":
 			var b := holding[i]
 			if b >= 0:
+				# (A trough's always enough; an open barrel gives what's in it, #2154. Dry: the line's done here,
+				# and each man looks for other water.)
+				var got := PropContents.fill_from(water, LITRES)
+				if got < LITRES * 0.1:
+					disband()
+					return
 				buckets[b].full = true
+				buckets[b].litres = got
 				_show_water(b, true)
 				Events.noise.emit(brain.body.global_position, 6.0, &"fill", brain.body)
 		&"throw":
@@ -465,7 +472,7 @@ func _finish(i: int) -> void:
 			if b >= 0:
 				var near := fire.fire_near(brain.body.global_position, THROW_REACH)
 				if near.count > 0:
-					fire.douse(near.at, 0.6, LITRES)
+					fire.douse(near.at, 0.6, float(buckets[b].get("litres", LITRES)))
 				thrown += 1
 				buckets[b].full = false
 				_show_water(b, false)

@@ -8,7 +8,7 @@ extends TestCase
 var _murder_was := ValleyFolk.murder_auto
 
 
-const KINDS := [&"stand", &"lean", &"sit", &"counter", &"sweep", &"carry", &"talk", &"drink", &"work"]
+const KINDS := [&"stand", &"lean", &"sit", &"counter", &"sweep", &"carry", &"talk", &"drink", &"work", &"doze", &"peer", &"lean_on"]
 
 var world: Node3D
 
@@ -101,6 +101,15 @@ func test_each_kind_on_a_body() -> void:
 	var other := _man("h", 508, Vector3(15.1, 0, 0), Vector3(14.0, 1.5, 0.0), &"talk")
 	cs[&"drink"] = _man("i", 509, Vector3(20.0, 0, 0), Vector3(20.0, 1.4, -6.0), &"drink", {"top": Vector3(20.0, 1.05, -0.5)})
 	cs[&"work"] = _man("j", 510, Vector3(24.0, 0, 0), Vector3(24.0, 1.5, -6.0), &"work", {"tool": "anvil"})
+	# (#2154: asleep on a chair, bent over a barrel's water, his weight on a lid.)
+	var bed := PropKit.make(&"chair")
+	world.add_child(bed)
+	bed.global_transform = Transform3D(Basis(Vector3.UP, PI), Vector3(-16.0, 0.0, 0.0))
+	var doze := _man("k", 511, Seating.spot(bed), Seating.faces(bed), &"doze")
+	doze.sit = SitChore.new(doze.man, bed)
+	cs[&"doze"] = doze
+	cs[&"peer"] = _man("l", 512, Vector3(-20.0, 0, 0), Vector3(-20.0, 1.5, -6.0), &"peer", {"into": Vector3(-20.0, 0.45, -0.8)})
+	cs[&"lean_on"] = _man("m", 513, Vector3(-24.0, 0, 0), Vector3(-24.0, 1.5, -6.0), &"lean_on", {"top": Vector3(-24.0, 1.03, -0.6)})
 	var reached := {}
 	var spoke := false
 	for i in 60 * 40:
@@ -116,7 +125,7 @@ func test_each_kind_on_a_body() -> void:
 		check(c.busy(), "%s: it has him (%s)" % [k, c.doing])
 		check(c.changes >= 2, "%s: his doing changed in 40 s (%d, longest %.1f)" % [k, c.changes, c.longest])
 		check(c.longest < 20.0, "%s: nothing held 20 s (%.1f)" % [k, c.longest])
-	for k in [&"counter", &"sweep", &"carry", &"drink", &"work", &"lean"]:
+	for k in [&"counter", &"sweep", &"carry", &"drink", &"work", &"lean", &"lean_on"]:
 		check(reached.has(k), "%s: his hands at it" % k)
 	check(sit.sit.busy() and chair.seated == sit.man, "sit: sat in the chair")
 	check(cs[&"lean"]._wall != Vector3.INF, "lean: found the wall behind him")
@@ -129,6 +138,18 @@ func test_each_kind_on_a_body() -> void:
 	var to := other.man.global_position - a.global_position
 	check((-a.global_basis.z).dot(to.normalized()) > 0.8, "talk: they face each other")
 	check(other.busy(), "talk: the other talking too")
+	# Asleep, he's quiet and his chin's down; woken, his head's up; for the sheriff he's on his feet, then back.
+	check(doze.asleep() and bed.seated == doze.man, "doze: asleep in the chair")
+	check(not (doze.man.get_node(^"Brain") as CivilianBrain).may_speak(), "doze: he says nothing")
+	doze.rouse(other.man, 2.0)
+	await physics_frames(30)
+	check(not doze.asleep() and bed.seated == doze.man, "doze: woken, and he's not got up")
+	await physics_frames(60 * 3)
+	check(doze.asleep(), "doze: and off again")
+	doze.up_for(other.man, 2.0)
+	await physics_frames(60)
+	check(bed.seated == null and not doze.asleep(), "doze: up for a man he gets up for")
+	check(await wait_until(func() -> bool: return doze.asleep() and bed.seated == doze.man, 60 * 15), "doze: and down again once he's gone")
 
 
 ## #1230 (#1213's gate: men stood there talking to nobody): two talking, then one goes in (out of the
