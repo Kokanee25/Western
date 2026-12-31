@@ -210,6 +210,24 @@ def catalog_order():
     return [i for _, _, i in sorted(good)] + rest
 
 
+def create_or_wait(pubkey, run_name, create_=None, sleep=time.sleep, now=time.time):
+    """create(), and when no card's free, again every CARD_EVERY_S until CARD_WAIT_MIN are up (a request's tries
+    share it). The build in hand took 15 minutes to make and waiting costs nothing: no pod is running (#1879)."""
+    global _wait_until
+    create_ = create_ or create
+    if _wait_until is None:
+        _wait_until = now() + CARD_WAIT_MIN * 60
+    told = False
+    while True:
+        pod = create_(pubkey, run_name)
+        if pod or now() + CARD_EVERY_S > _wait_until:
+            return pod
+        if not told:
+            log(f"no card free: trying again every {CARD_EVERY_S} s for up to {CARD_WAIT_MIN} min")
+            told = True
+        sleep(CARD_EVERY_S)
+
+
 def create(pubkey, run_name):
     for gpu, cloud in catalog_order():
         if gpu in SKIP_GPUS:
@@ -237,6 +255,10 @@ def create(pubkey, run_name):
 POD_UP_MIN = 6
 ## Pods tried for one request before it fails (the build it carries takes 17 minutes to make again).
 POD_TRIES = 3
+## How long a request waits for a card to come free, all its tries together (minutes), and between looks (s).
+CARD_WAIT_MIN = 20
+CARD_EVERY_S = 45
+_wait_until = None
 
 
 def wait_ssh(pod_id, minutes=POD_UP_MIN):
@@ -342,7 +364,7 @@ def run(args):
     key = os.path.join(tmp, "id")
     subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", key, "-C", "render-job"], check=True)
     pub = open(key + ".pub").read().strip()
-    pod = create(pub, args.name)
+    pod = create_or_wait(pub, args.name)
     if not pod:
         job["error"] = "no GPU pod could be made (no capacity in the list, or the API refused): see the log"
         json.dump(job, open(os.path.join(args.out, "job.json"), "w"), indent=1)
@@ -473,6 +495,8 @@ def run_once_more(args, run_=None):
     out_job = os.path.join(args.out, "job.json")
     base = args.name
     tries = []
+    global _wait_until
+    _wait_until = None
     for n in range(POD_TRIES):
         if n:
             args.name = f"{base}-{chr(ord('a') + n)}"
@@ -516,6 +540,15 @@ def self_test():
             assert (got, len(ran)) == want and len(set(ran)) == len(ran), (seq, got, ran)
     SKIP_GPUS.clear()
     SKIP_GPUS.update(skipped)
+    # No card free: looked for again till one is, or the wait's up (#1879).
+    global _wait_until
+    for free_at, want in ((3, "pod"), (10 ** 6, None)):
+        clock, looks = [0.0], []
+        _wait_until = None
+        got = create_or_wait("", "t", lambda *_a: looks.append(1) or ("pod" if len(looks) == free_at else None),
+                             lambda s: clock.__setitem__(0, clock[0] + s), lambda: clock[0])
+        assert got == want and clock[0] <= CARD_WAIT_MIN * 60 and (want or len(looks) > 10), (free_at, got, len(looks))
+    _wait_until = None
     assert refusal(29.71, 0, b, 60) is not None          # 29.71 + 0.30 > 30
     assert refusal(29.2, 2, b, 60) is not None           # two running: 29.2 + 3 x 0.30 = 30.1
     assert refusal(28.0, 2, b, 60) is None
