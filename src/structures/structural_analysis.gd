@@ -44,24 +44,27 @@ enum {_NONE, _BENDING, _COMPRESSION, _BUCKLING, _JOINT, _BEARING, _BOND}
 ## at once. Whatever asks about one member in play asks `load_of` and the rest.
 var load: Dictionary:
 	get:
-		return _table(_load)
+		return _table(_core.table(0) if _core != null else _load)
 var utilisation: Dictionary:
 	get:
-		return _table(_util)
+		return _table(_core.table(1) if _core != null else _util)
 var critical_t: Dictionary:
 	get:
-		return _table(_crit)
+		return _table(_core.table(2) if _core != null else _crit)
 var mode: Dictionary:
 	get:
 		var out := {}
-		for n in _mode.size():
-			if _mode[n] != 0:
-				out[_id_of(n)] = MODES[_mode[n]]
+		var modes: PackedByteArray = _core.modes() if _core != null else _mode
+		for n in modes.size():
+			if modes[n] != 0:
+				out[_id_of(n)] = MODES[modes[n]]
 		return out
 ## Members with no load path to the ground.
 var falling: Array[StringName] = []
 ## Total load delivered to the ground (N): should equal the structure's weight.
-var ground_load := 0.0
+var ground_load := 0.0:
+	get:
+		return _core.ground() if _core != null else ground_load
 ## What each member was handed from above last time, a contributor's loads together: kept between runs
 ## for the members `begin_update` doesn't work out again (`received_by(id)`). A load is packed, 24
 ## bytes a load (`_LOAD`): the contributor's number (`_number_of`, int32), where in structure space
@@ -100,6 +103,29 @@ var _ids: Array[StringName] = []
 ## back off its supports (`begin_update`'s members have).
 var _fresh := true
 
+## The sums in the native plugin (#2324): `LoadCore` (addons/saltcreek_native/src/loads.rs), the load
+## solver of Sean's Rust structure core held to this script operation for operation, so every number
+## is the script's to the bit (tools/loads_sum.gd, tests/test_native_loads.gd). What's broken, what
+## falls, which members a change reaches and their order stay here (`begin`, `begin_update`); the core
+## keeps the tables and the loads handed down, and works the members out, on one of the plugin's
+## workers where the script's ran on Godot's. A masonry structure's analysis stays the script's. Off
+## (`-- --analysis=script`, or a build without the plugin): this script does it all, as before.
+static var native := ClassDB.class_exists(&"LoadCore") and not "--analysis=script" in OS.get_cmdline_user_args()
+## This analysis's LoadCore, or null: the sums are the script's.
+var _core: Object
+## The core is working on one of the plugin's workers, up to `_run_to` of `_sorted`.
+var _core_run := false
+var _run_to := 0
+## How far `let_go_of_done` has let the members' geometry notes go (the core's).
+var _notes_gone := 0
+## A record's flags as the core reads them (loads.rs, F_*).
+const F_GROUNDED := 1
+const F_UPRIGHT := 2
+const F_COMPRESSION := 4
+const F_BUCKLING := 8
+const F_BENDING := 16
+const F_WEAK := 32
+
 
 func _init(t: TimberTuning = null) -> void:
 	tuning = t if t != null else load_tuning()
@@ -129,12 +155,157 @@ var _task := -1
 func prepare(count: int) -> bool:
 	_structure.wait_analysis()  # (another analysis of it on a worker reads the records)
 	var to := mini(_prepared + count, _sorted.size())
+	if _core != null:
+		for i in range(_prepared, to):
+			_hand(i, _sorted[i])
+		_prepared = to
+		return _prepared >= _sorted.size()
 	if _recs.size() != _sorted.size():
 		_recs.resize(_sorted.size())
 	for i in range(_prepared, to):
 		_recs[i] = _structure.record_of(_sorted[i])
 	_prepared = to
 	return _prepared >= _sorted.size()
+
+
+# The `i`th member of the run handed to the core. A member whose links are the graph's own (nearly
+# every one) hands over only what changes it (LoadRecord.take_state, the member's own sums, or its
+# row's): the core reads its supports and where it bears on them from the graph (`take_row`). One with
+# links of its own (a cut's ends, a hinged lid) hands over its whole record (`_hand_record`). The core
+# keeps what it's handed, and the structure knows which still stand (Structure.record_held, the rule
+# its script records are kept by), so a round hands over only what changed.
+func _hand(i: int, id: StringName) -> void:
+	var st := _structure
+	if st.record_held(id) and _core.keep(i, _number_of_id(id)):
+		return  # (unchanged since the core was last handed it)
+	var m: StructureMember = st.members.get(id)
+	var r := _state
+	var link := -1
+	var axis := Vector3.ZERO
+	var length := 0.0
+	var partners := _NO_PARTNERS
+	if m != null:
+		if not is_instance_valid(m):
+			return  # freed: nothing's worked out for it
+		if m._links is int:
+			link = m._links
+		if not native_rows or link < 0 or link >= _rows.size() or _rows[link] != id:
+			_hand_record(i, st.record_of(id))
+			return
+		r.take_state(m, tuning, false)
+		if not r.upright:
+			axis = m.axis()
+			length = m.length()
+			if m.kind == &"rafter":
+				partners = _standing(_ridge_partners(m.touches(), axis, st))
+	else:
+		var rows: MemberRows = st.sleep.rows if st.sleep != null else null
+		var row := rows.resting(id) if rows != null else -1
+		if row < 0:
+			return  # gone
+		link = rows.link_of(row)
+		if not native_rows or link < 0 or link >= _rows.size() or _rows[link] != id:
+			_hand_record(i, st.record_of(id))
+			return
+		r.take_row_state(rows, row, tuning, false)
+		if not r.upright:
+			axis = rows.axis_of(row)
+			var size := rows.size_of(row)
+			length = size[StructureMember.axis_index_of(size)]
+			if rows.kind_of(row) == &"rafter":
+				partners = _standing(_ridge_partners(rows.touches(row, st.support_graph), axis, st))
+	st.record_read(id)
+	_core.take_row(i, link, _flags_of(r), r.weight, r.extra_load, r.c_capacity, r.b_capacity, r.weak_t, length, r.origin, axis,
+			r.extra_points, partners)
+
+
+## Members whose links are the graph's own are read from it by the core (`_hand`); off, every member
+## hands over its whole LoadRecord (a test holds the two to each other, record for record).
+static var native_rows := true
+# What `_hand` reads a member's state into, each in turn.
+var _state := LoadRecord.new()
+const _NO_PARTNERS: PackedInt32Array = []
+
+
+# A record's flags for the core.
+static func _flags_of(r: LoadRecord) -> int:
+	var flags := 0
+	if r.grounded:
+		flags |= F_GROUNDED
+	if r.upright:
+		flags |= F_UPRIGHT
+	if r.compression:
+		flags |= F_COMPRESSION
+		if r.c_mode == &"buckling":
+			flags |= F_BUCKLING
+	if r.bending:
+		flags |= F_BENDING
+	if r.weak_given:
+		flags |= F_WEAK
+	return flags
+
+
+# The numbers of those of `ids` still standing.
+func _standing(ids: Array[StringName]) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for id in ids:
+		if not _gone.has(id):
+			out.append(_number_for(id))
+	return out
+
+
+# The `i`th member of the run handed to the core from its LoadRecord: its supports, where it bears on
+# each and where that is along it, and its partners, by their numbers. A support that's gone isn't
+# handed (gone for good while this analysis lasts).
+func _hand_record(i: int, r: LoadRecord) -> void:
+	if r == null:
+		return  # freed: nothing's worked out for it
+	assert(not r.masonry)
+	var number := _number_of(r, true)
+	var geo := r.geo
+	var lying := not geo.is_empty()
+	var sup := PackedInt32Array()
+	var sup_at := PackedVector3Array()
+	var taps := PackedFloat64Array()
+	for k in r.supported_by.size():
+		var s := r.supported_by[k]
+		if _gone.has(s):
+			continue
+		sup.append(_number_for(s))
+		sup_at.append(r.support_at[k])
+		var t0 := NAN
+		var t1 := NAN
+		if lying:
+			var ts: Array = geo.support_t[s]
+			t0 = ts[0]
+			if ts.size() > 1:
+				t1 = ts[1]
+		taps.append(t0)
+		taps.append(t1)
+	_core.take(i, number, _flags_of(r), PackedFloat64Array([r.weight, r.extra_load, r.c_capacity, r.b_capacity, r.weak_t,
+			geo.length if lying else 0.0, geo.half if lying else 0.0]), r.origin, geo.axis if lying else Vector3.ZERO,
+			r.extra_points, sup, sup_at, taps, _standing(geo.partners) if lying else _NO_PARTNERS)
+
+
+# The number of a standing member the core is told of as another's support or partner: its own, or
+# the next one free (a cut's new end that hasn't been worked out yet).
+func _number_for(id: StringName) -> int:
+	var n := _number_of_id(id)
+	if n < 0:
+		n = _rows.size() + _ids.size()
+		_ids.append(id)
+		_number[id] = n
+	return n
+
+
+# `id` is gone (broken, or fallen): the core is told its number, if it has one (one with none has
+# handed nothing down, and is never handed as a support).
+func _went(id: StringName) -> void:
+	_gone[id] = true
+	if _core != null:
+		var n := _number_of_id(id)
+		if n >= 0:
+			_core.set_gone(n)
 
 
 ## How many members' records are still to copy.
@@ -147,7 +318,12 @@ func unprepared() -> int:
 ## after `wait()`; the structure waits for it before anything else touches this analysis or its
 ## records (Structure.wait_analysis).
 func run_async() -> void:
-	assert(_prepared > _next and _task < 0)
+	assert(_prepared > _next and _task < 0 and not _core_run)
+	if _core != null:
+		_run_to = _prepared
+		_core_run = true
+		_core.start(_prepared - _next)
+		return
 	# High priority (issue #392: a low-priority task queued at quit can hang the game).
 	_task = WorkerThreadPool.add_task(_run_rest, true, "structural analysis")
 
@@ -160,17 +336,23 @@ func _run_rest() -> void:
 
 ## Done with the worker (blocks till it is).
 func wait() -> void:
+	if _core_run:
+		_core.wait()
+		_core_run = false
+		_next = _run_to
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
 
 
 func busy() -> bool:
-	return _task >= 0
+	return _task >= 0 or _core_run
 
 
 ## On a worker and not finished (busy() stays true till it's waited for).
 func running() -> bool:
+	if _core_run:
+		return _core.running()
 	return _task >= 0 and not WorkerThreadPool.is_task_completed(_task)
 
 
@@ -199,6 +381,8 @@ func begin(structure: Structure, extra_broken := {}) -> void:
 	_gone = broken.duplicate()
 	for id in falling:
 		_gone[id] = true
+	wait()
+	_core = ClassDB.instantiate(&"LoadCore") if native and not structure is MasonryStructure else null
 	# Top-down: the structure's stack order (sorted once) the other way round.
 	_sorted.clear()
 	var up := structure.by_stack()
@@ -217,12 +401,24 @@ func begin(structure: Structure, extra_broken := {}) -> void:
 	_util.clear()
 	_crit.clear()
 	_mode.clear()
-	_room(_rows.size() - 1)
 	_fresh = true
 	ground_load = 0.0
 	_next = 0
 	_recs.clear()
 	_prepared = 0
+	_notes_gone = 0
+	if _core != null:
+		var g := structure.support_graph
+		_core.begin(_rows.size())
+		if g != null:
+			_core.set_graph(g.rest, g.rest_at, g.boxes)
+		for id: StringName in _gone:
+			var n := _number_of_id(id)
+			if n >= 0:
+				_core.set_gone(n)
+		_core.start_run(_sorted.size(), tuning.joint_moment, tuning.joint_uplift)
+	else:
+		_room(_rows.size() - 1)
 	structure.records_all_stale()  # from the top: every member's record taken again
 
 
@@ -247,6 +443,8 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 	if _fresh:
 		_in_one_place()
 	_fresh = false
+	if _core != null:
+		_core.updating()
 	# A member is read where it is: its node, or, at rest as a row, its row (MemberRows: `tab`, none
 	# made for the reading; #2209: a ball through a resting barber's wall made 193 members here, the
 	# hit board's supports down to the ground). What rests as a row has nothing done to it: not broken.
@@ -270,7 +468,7 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 			if _gone.has(id):
 				falling.erase(id)  # dropped since it was found falling
 			else:
-				_gone[id] = true
+				_went(id)
 				newly_gone.append(id)
 			seeds.erase(id)
 			for n in m.touches():
@@ -307,7 +505,7 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 			var dm: StructureMember = nodes.get(d)
 			if dm != null:
 				if dm.broken:
-					_gone[d] = true  # broken behind the structure's back: gone all the same
+					_went(d)  # broken behind the structure's back: gone all the same
 					continue
 				if not dm.grounded and not _held(dm.rests_on()):
 					_fall(d, dm.touches(), seeds, queue)
@@ -388,6 +586,9 @@ func begin_update(structure: Structure, dirty: Dictionary, stop := {}) -> bool:
 	_next = 0
 	_recs.clear()
 	_prepared = 0
+	_notes_gone = 0
+	if _core != null:
+		_core.start_run(_sorted.size(), tuning.joint_moment, tuning.joint_uplift)
 	return true
 
 
@@ -401,7 +602,7 @@ func _held(on: Array[StringName]) -> bool:
 
 # `id` falls: gone, and what it touches (`touching`) to work out again.
 func _fall(id: StringName, touching: Array[StringName], seeds: Dictionary, queue: Array[StringName]) -> void:
-	_gone[id] = true
+	_went(id)
 	falling.append(id)
 	queue.append(id)
 	seeds.erase(id)
@@ -425,6 +626,9 @@ static func _grounded(id: StringName, nodes: Dictionary, tab: MemberRows) -> boo
 ## member's supports are gone with it or worked out again themselves, and a support worked out
 ## again reads only the live members' loads.)
 func _forget(n: int, on_ground: bool) -> void:
+	if _core != null:
+		_core.forget(n, on_ground)
+		return
 	if n < 0 or n >= _load.size():
 		return
 	if on_ground and not is_nan(_load[n]):
@@ -446,6 +650,10 @@ func advance(count: int) -> bool:
 
 ## The next `count` members worked out from their records: no Node read.
 func _advance(count: int) -> bool:
+	if _core != null:
+		_core.advance(count)
+		_next = mini(_next + count, _sorted.size())
+		return _next >= _sorted.size()
 	var gone := _gone
 	var rows := _rows
 	var n_rows := rows.size()
@@ -516,6 +724,16 @@ func _advance(count: int) -> bool:
 
 ## The records already worked from, and their members' geometry notes, let go (a warming's slice).
 func let_go_of_done() -> void:
+	if _core != null:
+		for i in range(_notes_gone, _next):
+			var m: StructureMember = _structure.members.get(_sorted[i])
+			if m != null and is_instance_valid(m):
+				m.forget_analysis()
+		_notes_gone = _next
+		_core.let_go_done()
+		if left() <= 0:
+			let_go()
+		return
 	for i in range(_next - 1, -1, -1):
 		if _recs[i] == null:
 			break
@@ -530,7 +748,9 @@ func let_go_of_done() -> void:
 ## Done: its working copies let go (the members' records, the order it went in); what it found stays,
 ## which is all `begin_update` reads.
 func let_go() -> void:
-	assert(_task < 0 and left() <= 0)
+	assert(_task < 0 and not _core_run and left() <= 0)
+	if _core != null:
+		_core.let_go()
 	_recs.clear()
 	_sorted.clear()
 	_prepared = 0
@@ -561,6 +781,8 @@ func _deliver(m: LoadRecord, s: StringName, at: Vector3, newtons: float) -> void
 ## What member `id` was handed from above, `_LOAD` bytes a load (empty: nothing). Main thread.
 func received_by(id: StringName) -> PackedByteArray:
 	var n := _number_of_id(id)
+	if _core != null:
+		return _core.list(n)
 	var out := _packed_at(n)
 	out.append_array(_received.get(id, PackedByteArray()))  # (both: handed more since it was packed)
 	return out
@@ -584,6 +806,8 @@ func _pack(n: int, list: PackedByteArray) -> void:
 # Member `id`'s loads (its number `n`) out of the packed list into `_received`, to be changed: an empty
 # list where it has none, so `_handed` knows it's been looked for.
 func _unpack(id: StringName, n: int) -> void:
+	if _core != null:
+		return  # (the core keeps the lists: a gone member's are let go as it's told)
 	var at := _at[n] if n >= 0 and n < _at.size() else -1
 	if at < 0:
 		if not _received.has(id):
@@ -727,24 +951,35 @@ func _table(of: PackedFloat64Array) -> Dictionary:
 ## Newtons coming down through member `id` (0 for one with none: gone, or not worked out).
 func load_of(id: StringName) -> float:
 	var n := _number_of_id(id)
+	if _core != null:
+		var v: float = _core.load_at(n) if n >= 0 else NAN
+		return v if not is_nan(v) else 0.0
 	return _load[n] if n >= 0 and n < _load.size() and not is_nan(_load[n]) else 0.0
 
 
 ## Demand over capacity for a checked member, `none` for any other.
 func utilisation_of(id: StringName, none := 0.0) -> float:
 	var n := _number_of_id(id)
+	if _core != null:
+		var v: float = _core.util_at(n) if n >= 0 else NAN
+		return v if not is_nan(v) else none
 	return _util[n] if n >= 0 and n < _util.size() and not is_nan(_util[n]) else none
 
 
 ## What governs a checked member (MODES), &"" for any other.
 func mode_of(id: StringName) -> StringName:
 	var n := _number_of_id(id)
+	if _core != null:
+		return MODES[_core.mode_at(n)] if n >= 0 else &""
 	return MODES[_mode[n]] if n >= 0 and n < _mode.size() else &""
 
 
 ## Where along a checked member it's working hardest, `none` for any other.
 func critical_t_of(id: StringName, none := 0.0) -> float:
 	var n := _number_of_id(id)
+	if _core != null:
+		var v: float = _core.crit_at(n) if n >= 0 else NAN
+		return v if not is_nan(v) else none
 	return _crit[n] if n >= 0 and n < _crit.size() and not is_nan(_crit[n]) else none
 
 
@@ -770,11 +1005,17 @@ static func _take_back(onto: PackedByteArray, n: int) -> PackedByteArray:
 func overloaded() -> Array[StringName]:
 	var out: Array[StringName] = []
 	var over := {}
-	for n in _util.size():
-		if _util[n] > 1.0:  # (NaN, a member not checked, isn't)
+	if _core != null:
+		for n: int in _core.over():
 			var id := _id_of(n)
 			out.append(id)
-			over[id] = roundi(_util[n] * 1e9)
+			over[id] = roundi(_core.util_at(n) * 1e9)
+	else:
+		for n in _util.size():
+			if _util[n] > 1.0:  # (NaN, a member not checked, isn't)
+				var id := _id_of(n)
+				out.append(id)
+				over[id] = roundi(_util[n] * 1e9)
 	out.sort_custom(func(a: StringName, b: StringName) -> bool:
 		var ua: int = over[a]
 		var ub: int = over[b]
