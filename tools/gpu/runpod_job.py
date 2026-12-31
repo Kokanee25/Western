@@ -233,7 +233,13 @@ def create(pubkey, run_name):
     return None
 
 
-def wait_ssh(pod_id, minutes=15):
+## The longest a pod may take to come up (minutes): they take seconds to two minutes (#1879: one never did, in 15).
+POD_UP_MIN = 6
+## Pods tried for one request before it fails (the build it carries takes 17 minutes to make again).
+POD_TRIES = 3
+
+
+def wait_ssh(pod_id, minutes=POD_UP_MIN):
     deadline = time.time() + minutes * 60
     last = None
     while time.time() < deadline:
@@ -351,6 +357,7 @@ def run(args):
         p, host, port = wait_ssh(pod_id)
         if not host:
             job["error"] = "the pod never offered SSH"
+            job["no_ssh"] = True
             raise RuntimeError(job["error"])
         if p:
             job["data_center"] = p.get("dataCenterId") or job.get("data_center")
@@ -446,24 +453,44 @@ def is_live(request):
     return False
 
 
-def run_once_more(args):
-    """run(), and when the pod gave no Vulkan surface or its link was too slow, once more on another pod
-    (#1853, #1855, #2127), and on another card (after a slow link, #2127; after no Vulkan surface, #2163: three
-    jobs in one day lost both tries to RTX A4000 pods while the A4500s drew)."""
-    rc = run(args)
+def pod_fault(job):
+    """Why a failed job was its pod's fault, not the request's ("" if it wasn't): worth another pod."""
+    if job.get("no_vulkan"):
+        return "no Vulkan surface on that pod"
+    if job.get("slow_link"):
+        return "that pod's link was too slow"
+    if job.get("no_ssh"):
+        return "that pod never came up"
+    return ""
+
+
+def run_once_more(args, run_=None):
+    """run(), and when the pod gave no Vulkan surface, its link was too slow or it never came up (#1879), again on
+    another pod, POD_TRIES in all (#1853, #1855, #2127), and on another card (after a slow link, #2127; after no
+    Vulkan surface, #2163: three jobs in one day lost both tries to RTX A4000 pods while the A4500s drew). Never
+    once a pod wasn't seen gone (rc 5): one at a time."""
+    run_ = run_ or run
     out_job = os.path.join(args.out, "job.json")
-    if rc != 0 and os.path.exists(out_job):
-        first = json.load(open(out_job))
-        if first.get("no_vulkan") or first.get("slow_link"):
-            if first.get("gpu"):
-                SKIP_GPUS.add(first["gpu"])
-            log(f"no Vulkan surface on that pod: trying one more, not on {first.get('gpu')}" if first.get("no_vulkan")
-                else f"that pod's link was too slow: trying one more, not on {first.get('gpu')}")
-            args.name = args.name + "-b"
-            rc = run(args)
-            j = json.load(open(out_job))
-            j["first_try"] = {k: first.get(k) for k in ("gpu", "cloud", "pod_minutes", "cost_estimate", "error")}
+    base = args.name
+    tries = []
+    for n in range(POD_TRIES):
+        if n:
+            args.name = f"{base}-{chr(ord('a') + n)}"
+        rc = run_(args)
+        if not os.path.exists(out_job):
+            return rc
+        j = json.load(open(out_job))
+        if tries:
+            j["first_try"] = tries[0]
+            j["tries"] = tries
             json.dump(j, open(out_job, "w"), indent=1)
+        why = pod_fault(j)
+        if rc in (0, 5) or not why or n == POD_TRIES - 1:
+            return rc
+        tries.append({k: j.get(k) for k in ("gpu", "cloud", "pod_minutes", "cost_estimate", "error")})
+        if j.get("gpu"):
+            SKIP_GPUS.add(j["gpu"])
+        log(f"{why}: trying another, not on {j.get('gpu')}")
     return rc
 
 
@@ -473,6 +500,22 @@ def self_test():
     assert refusal(10.0, 0, b, 60) is None
     assert upload_minutes(3300 * 1048576, 14.0) < 5 and upload_minutes(3300 * 1048576, 2.0) > UPLOAD_MAX_MIN
     assert upload_minutes(3300 * 1048576, 0.0) == float("inf")
+    # Another pod after a pod's own fault, POD_TRIES at most; not after the request's, nor with a pod still there.
+    skipped = set(SKIP_GPUS)
+    for seq, want in (([(1, "no_ssh"), (1, "slow_link"), (0, "")], (0, 3)), ([(1, "no_ssh")] * 5, (1, POD_TRIES)),
+                      ([(1, ""), (0, "")], (1, 1)), ([(5, "no_ssh"), (0, "")], (5, 1))):
+        with tempfile.TemporaryDirectory() as d:
+            ran = []
+
+            def fake(a, seq=seq, ran=ran):
+                code, fault = seq[len(ran)]
+                ran.append(a.name)
+                json.dump({"gpu": "G%d" % len(ran), fault or "x": True}, open(os.path.join(a.out, "job.json"), "w"))
+                return code
+            got = run_once_more(argparse.Namespace(out=d, name="t"), fake)
+            assert (got, len(ran)) == want and len(set(ran)) == len(ran), (seq, got, ran)
+    SKIP_GPUS.clear()
+    SKIP_GPUS.update(skipped)
     assert refusal(29.71, 0, b, 60) is not None          # 29.71 + 0.30 > 30
     assert refusal(29.2, 2, b, 60) is not None           # two running: 29.2 + 3 x 0.30 = 30.1
     assert refusal(28.0, 2, b, 60) is None
