@@ -425,3 +425,11 @@
   Not landed (branch `claude/gameplay-town-memory-furniture-wip`): far furniture letting go of its own
   batches under its PropBatch cell; making them again costs ~2 ms a prop, which has to come off the
   main thread first.
+- **The Rust core beside Godot** (#2321, a study; `tools/structure_core/`, its README; the findings:
+  `docs/reviews/2026-12-rust-structure-core.md`): `run.sh [specs]` builds a small Rust host (`host/`, the
+  core as a git dependency of `Kokanee25/SaltCreekEngine` at a fixed commit; it builds under
+  `build/structure_core_host`), captures each building from Godot (`capture.gd` loads `capture_lib.gd`:
+  the export the core reads, then the loads, six balls, a corner released, a far corner, a forced break
+  and the only support broken, each on a fresh build) and prints the table (`table.py`). Nothing in the
+  game reads it. Traps: one godot at a time; a capture waits for the settle queue to be idle before
+  `warm_now()`, else the loads it exports are zero.
