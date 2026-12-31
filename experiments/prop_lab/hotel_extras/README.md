@@ -118,7 +118,8 @@ Measured headless, this container, 2026-12-30, after merging main (its own mesh 
 | and the 38 | 4,155 MB, **over** | 3,806 MB |
 | and the prop lab's raw maps compressed | 4,039 MB | not measured |
 | and 70 more | 4,094 MB | not measured |
-| and the kit's parts kept packed, plain long props' maps at 512 | **4,069 MB** | **3,698 MB** |
+| and the kit's parts kept packed, plain long props' maps at 512 | 4,069 MB | **3,698 MB** |
+| and main of 2026-12-31 merged in | **4,082 MB** | not measured again |
 
 **Where the room came from.** 55 maps of the lab's other props were imported uncompressed (`compress/mode=2` now; the ones with fine paint or lettering in BC7); a hotel prop's
 shine map is half its paint's width; `PropKit.model_part` keeps its copies packed (28 MB for the whole kit, now 18).
