@@ -1,0 +1,23 @@
+{
+ "ok": false,
+ "started": "2026-12-31T03:36:41+00:00",
+ "gpu": "NVIDIA GeForce RTX 3090",
+ "cloud": "COMMUNITY",
+ "rate_per_hour": 0.22,
+ "data_center": null,
+ "ready_s": 6,
+ "pod_minutes": 0.42,
+ "terminated": true,
+ "cost_estimate": 0.0016,
+ "month_spend_before": 34.47342689839297,
+ "month_spend_after": 34.47342689839297,
+ "month_cap": 44.0,
+ "wall_s": 30,
+ "error": "the pod's link is too slow (1.90 MB/s: the bundle would take 30 minutes, over 20): let go",
+ "run": "664",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/52889809975",
+ "branch": "claude/gameplay-funeral-blind",
+ "request": "requests/render/play-funeral-6.txt",
+ "sha": "a6af376be7df975a1f83f095e0b6ad556bdf7371",
+ "published": "2026-12-31T03:37:14+00:00"
+}
