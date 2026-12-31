@@ -11,7 +11,7 @@ B = "built"
 PLACES = [
     # the porch and the front
     ("walk", "boot_scraper", (12.1, 0, -0.45), 0, "by the main doors", B),
-    ("walk", "west_scraper", (23.9, 0, -0.45), 0, "at the porch's west end", B),
+    ("walk", "west_scraper", (23.1, 0, -0.45), 0, "at the porch's west end", B),
     ("walk", "coach_lantern", (12.2, 2.0, -0.04), 180, "beside the main doors, unlit: off the hotel's own brougham", B),
     # the lobby and the office
     ("lobby", "entrance_mat", (13.41, 0, 0.55), 0, "inside the main doors", B),
