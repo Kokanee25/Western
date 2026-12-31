@@ -1,6 +1,6 @@
-# Evening: day 1 played on from the doctor's door (door.txt's way there) to half past six: the end card put
-# down, the sheriff's and the doctor's words said, the foreman's man's invitation taken in the street, the
-# month's goods got at Hollis's and the hinge at Hiram's; then the clock put on to 18:30, you on Main Street.
+# Evening: day 1 played on from the doctor's door (door.txt's way there) to half past six: the doctor takes the
+# sheriff in, the end card put down, the foreman's man's invitation in the street, the month's goods at Hollis's
+# door (knocked for), the hinge at Hiram's; then the clock put on to 18:30, you on Main Street. About 5 min to play.
 goto sheriffs_horse
 walk sheriff
 wait 6
@@ -14,9 +14,29 @@ press crouch_toggle
 walk sheriffs_horse
 key E
 wait 14
-moment_result
-wait 60
-read screen 30
+turn 0 60
+wait 75
 key Space
-wait 20
-read screen 30
+wait 3
+goto horse_town
+walk general_store
+wait 50
+look general_store
+key E
+wait 12
+walk storekeeper
+key E
+wait 22
+nod
+wait 18
+walk liveryman
+key E
+wait 16
+nod
+wait 24
+goto horse_town
+time 18.5
+wait 3
+story
+read screen 12
+moment_result

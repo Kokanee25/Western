@@ -345,6 +345,38 @@ func test_sat_in_a_chair_z_lets_the_day_go_to_evening() -> void:
 	check(not p.sleep.sleeping and absf(c.time_of_day - PlayerSleep.EVENING_H) < 0.05, "not past the evening (%s)" % p.sleep.refused)
 
 
+## A talk after a knock (#1879): the 45 s he answers his door for don't end it, a talk you walked off from goes on
+## where it stopped (the hinge was lost for good), and one whose man is freed never stops the rest of the day's.
+func test_a_talk_outlasts_the_knock_goes_on_where_it_stopped_and_never_sticks() -> void:
+	var day := await _valley(14.0)
+	var folk := valley.folk
+	var p := _player()
+	var at := _street_by(&"general_store", 6.0)
+	var man := await _man_out(&"storekeeper", at)
+	check(man != null, "Hollis out")
+	folk.roster.call_out(&"storekeeper")
+	folk.answering[&"storekeeper"] = {"shop": &"general_store", "by": p, "t": 44.9, "said": true, "said_t": 0.0, "again": true}
+	_put(at + Vector3(0, 0, 1.8), at)
+	check(day.start_talk("store", p), "the talk begins")
+	await physics_frames(60)
+	check_eq(String(folk.state.get(&"storekeeper")), "called", "his knock's time up, he's still yours")
+	check(StoryState.has_fact("run.goods"), "the goods")
+	_put(at + Vector3(0, 0, 14.0), at)
+	check(await wait_until(func() -> bool: return day.cur.is_empty(), 60 * 3), "walked off: it ends")
+	check(day.talk_on("store"), "still to be had")
+	var k := int(day._left.get("store", 0))
+	check(k > 0, "from where it stopped (%d)" % k)
+	man = await _man_out(&"storekeeper", at)
+	_put(at + Vector3(0, 0, 1.8), at)
+	check(day.start_talk("store", p) and int(day.cur.i) == k, "on from there (%s)" % [day.cur.get("i")])
+	var stand_in := HumanBody.new()
+	day.cur.man = stand_in
+	stand_in.free()
+	await physics_frames(3)
+	check(day.cur.is_empty(), "a freed man's talk is let go")
+	check(day.talk_on("store"), "and can be had again")
+
+
 ## Z never sits Harlan through the story (#1879): on the burying's morning it stops with time to walk up, and
 ## says so; the day after, at Doc's hour; on the morning the sheriff's sinking, when Doc's runner sets out.
 func test_z_stops_in_time_for_the_burying_and_for_doc() -> void:
