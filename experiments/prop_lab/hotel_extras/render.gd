@@ -6,6 +6,7 @@ extends SceneTree
 ##
 ##   xvfb-run -a godot --path . --rendering-driver vulkan -s res://experiments/prop_lab/hotel_extras/render.gd -- \
 ##       --out=DIR --region=hotel,15 [--views=a,b] [--day|--night] [--size=1280x720] [--extra=DIR]
+## `--built`: only what the hotel's spec builds, none of the waiting list (all of it wants over 9 GB: run it with nothing else going).
 ## (~20 min to build under lavapipe, then ~1.5 min a view; 15 m of town is all an indoor view needs.)
 
 const UP := 4.865
@@ -66,6 +67,7 @@ var out_dir := "build/hotel_extras"
 var only: PackedStringArray = []
 var hours := [11.0, 20.0]  # (the dining room's lamp goes out at nine)
 var size := Vector2i(1280, 720)
+var built_only := false
 var extra_dir := ""
 
 
@@ -79,6 +81,8 @@ func _initialize() -> void:
 			hours = [11.0]
 		elif a == "--night":
 			hours = [20.0]
+		elif a == "--built":
+			built_only = true
 		elif a.begins_with("--extra="):
 			extra_dir = a.substr(8)
 		elif a.begins_with("--size="):
@@ -134,7 +138,7 @@ func _run() -> void:
 	if extra_dir != "":
 		for e: Array in EXTRA:
 			_plain(room, e, float(hotel.get(&"floor_top")))
-	var waiting: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://experiments/building_lab/hotel/dressing.json")).get("waiting", {})
+	var waiting: Dictionary = {} if built_only else JSON.parse_string(FileAccess.get_file_as_string("res://experiments/building_lab/hotel/dressing.json")).get("waiting", {})
 	for k: String in waiting:
 		if waiting[k] is Array:
 			placed.merge(load("res://src/props/prop_dressing.gd").place(room, waiting[k], float(hotel.get(&"floor_top")), "extras"))
