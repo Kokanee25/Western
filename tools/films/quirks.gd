@@ -109,7 +109,13 @@ func _run() -> void:
 	clock.set_physics_process(false)
 	await _ticks(5)
 	folk._look = 0.0
+	await _ticks(60 * 3)
+	# (Drawn, the game's own start sets the clock back to its morning after the first frames.)
+	clock.day = int(c.day)
+	clock.set_time(float(c.hour))
+	folk._look = 0.0
 	await _ticks(60 * 6)
+	say("day %d, %.2f h" % [clock.day, clock.get("hour") if clock.get("hour") != null else -1.0])
 	for n in main.find_children("*", "CanvasLayer", true, false):
 		n.visible = false
 	for n in valley.find_children("*", "Label3D", true, false) + valley.find_children("Posts", "MultiMeshInstance3D", true, false):
@@ -233,7 +239,7 @@ func _rail() -> void:
 	var r: Vector3 = q.rail.to_global(Vector3(2.7, 0.0, 0.0))
 	_you(r + Vector3(-9.0, 0.0, 9.0))
 	_view(r + Vector3(-5.6, 1.7, 5.6), r + Vector3(0.0, 1.0, 0.0), 54.0)
-	var bang := func() -> void: events.shot_fired.emit(r + Vector3(-7.0, 1.2, 4.0), Vector3.UP, player)
+	var bang := func() -> void: events.shot_fired.emit(r + Vector3(7.0, 1.2, 5.0), Vector3.UP, player)
 	var chase := func() -> void: follow = q.bolted
 	await _shoot(9.0, null, null, {1.0: bang, 2.6: chase})
 	follow = null

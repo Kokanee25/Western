@@ -212,9 +212,17 @@ func _steer(delta: float) -> void:
 	var go := _n("trot_ms", 3.4) * clampf((_clear_ahead() - 1.2) / 2.5, 0.0, 1.0) * lerpf(1.0, 0.25, clampf(off_way / 1.5, 0.0, 1.0))
 	speed = move_toward(speed, go, (3.0 if go > speed else 6.0) * delta)
 	gone_m += maxf(speed, 0.0) * delta
+	# What he drags caught on something (the next horse, a wagon) and him leaning on it: he tries the other way.
+	_held_s = _held_s + delta if speed < 0.5 and tension > 0.0 else maxf(_held_s - 2.0 * delta, 0.0)
+	if _held_s > _n("caught_s", 1.2):
+		_held_s = 0.0
+		way = -way
+		_look = 0.0
 
 
 var _want := 0.0
+## How long he's leant on a rail that doesn't come (s).
+var _held_s := 0.0
 var _room := 7.0
 
 

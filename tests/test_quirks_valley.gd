@@ -256,6 +256,21 @@ func test_a_shot_by_the_rail() -> void:
 	_hear(false)
 
 
+## Shot at from the west he goes east, past the next two horses, and the rail he drags catches on them: he doesn't stand
+## leaning on it, he tries the other way.
+func test_a_rail_caught_on_the_next_horse() -> void:
+	await _day(5, 15.0, {&"rancher": ["saloon_walk", "stand"]})
+	q.player().global_position = q.rail.to_global(Vector3(-9.0, 0.1, 9.0))
+	Events.shot_fired.emit(q.rail.to_global(Vector3(-4.3, 1.2, 4.0)), Vector3.UP, q.player())
+	await wait_until(func() -> bool: return q.bolted != null, 60 * 4)
+	if not check(q.bolted != null, "a shot from the west has the post up too"):
+		return
+	var h := q.bolted
+	var was := h.global_position
+	await wait_until(func() -> bool: return q.bolt == null, 60 * 45)
+	check(h.global_position.distance_to(was) > 20.0, "and he's away with it (%.0f m)" % h.global_position.distance_to(was))
+
+
 func test_payday_s_short_rails() -> void:
 	var s := q.street()
 	var before := s.horses.size()

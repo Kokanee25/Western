@@ -13,7 +13,7 @@
   ridden reins and draws two sagging reins from the bit (`bits()`, from `horse.json`) to the point.
   Model space: head at -X, his right -Z, ground y = 0. In the group `horses`.
 - `src/creatures/horse_gait.gd` — `HorseGait` (#2154): his walk and trot in code (two-bone legs, each hoof planted while it's
-  down, the phase by the ground he's covered); set as `Horse.gait`, it poses him in place of the idle.
+  down, the phase by the ground he's covered; each leg turned about HIP or SHOULDER, not the rig's own heads, which are off the horse); set as `Horse.gait`, it poses him in place of the idle.
 - `src/creatures/horse_bolt.gd` — `HorseBolt.start(horse, rail, bang, data, mid_z)` (#2154, `config/quirks.json` `bolt`): a tied horse hauls
   back on his reins; a rail that holds, and he stands down (`done`); one that gives (`HitchingRail.pull`: post and rail one body)
   comes with him (`away`): the reins a stiff spring between his bit and the knot, he picks his way by sphere casts, shoves who he brushes,
@@ -33,6 +33,7 @@
   beside you; `last.with`). `arrived(to)` at the black: an act whose way it was starts there (the hideout); `beats_on_way` asks the group `timed_beats` (`ValleyFolk.beats_due`:
   the murder, the sheriff's day, the funeral; "on" = it happens by its own clock after you arrive,
   its `say` on arrival; "no" refuses). Places `horse_<id>` for `goto`; the bridge's `ride [PLACE]`.
+- `tools/blender/horse_weights.py` (#2154): run on the glb after it, the tail off his hind legs and his legs' seams welded.
 - `tools/blender/horse.py --shape=GLB` (the game's horse since 2026-10-24): Rodin's model from the
   Character Studio (`inputs/horse/shape.glb` on its `claude/studio-horse`, from pictures Sean approved),
   turned, scaled and measured by `horse_rodin.py` (legs by level cuts, poll, muzzle, withers, the tail
