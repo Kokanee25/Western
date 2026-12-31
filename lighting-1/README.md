@@ -1,4 +1,6 @@
-# Salt Creek · Saloon paint and glass
+# Salt Creek · Main Street and saloon lighting
+
+[Main Street dirt and wagon tracks](./earth/README.md)
 
 [![Saloon window at noon with previous and revised finishes](./finish-noon.jpg)](./finish-noon.jpg)
 
@@ -12,7 +14,8 @@ Use `]` alone to switch the study materials off and on. Use `[` for the porch li
 
 | Launch from the repository root | Result |
 | --- | --- |
-| `godot --path . -- --world=valley --real` | Current lighting, worn paint and glass |
+| `godot --path . -- --world=valley --real` | Current lighting, worn paint, glass and Main Street ground |
+| `godot --path . -- --world=valley --real --ground=previous` | Previous ground under the same lighting |
 | `godot --path . -- --world=valley --real --finish=previous` | Last pass with the same porch lighting |
 | `godot --path . -- --world=valley --real --bounce=off` | Previous porch lighting with the same painted wood and glass |
 | `godot --path . -- --world=valley --real --materials=off` | Same daylight with the previous timber and glass |

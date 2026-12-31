@@ -1,6 +1,7 @@
 extends Node
 ## Valley lighting experiment. Run alongside RealLook, before RealSky computes
 ## the actual sun, sky and far-land radiance from the current atmosphere.
+const Road = preload("res://lighting-1/earth/road.gd")
 const Porch = preload("res://lighting-1/porch.gd")
 const Saloon = preload("res://lighting-1/saloon.gd")
 const Glass = preload("res://lighting-1/glass.gd")
@@ -33,6 +34,7 @@ var _source: Dictionary
 var _original := {}
 var _shadows := {}
 var _contact := {}
+var _road: Road
 var _porch: Porch
 var _glass: Glass
 var _saloon: Saloon
@@ -120,6 +122,9 @@ func _process(delta: float) -> void:
 			_shafts.process_priority = 104
 		_shadows = _apply(_sun, SHADOWS)
 		_contact = _apply(_env, CONTACT)
+		if not "--ground=previous" in OS.get_cmdline_user_args():
+			_road = Road.new()
+			_road.apply()
 		_porch = Porch.new(view, world.buildings)
 		if world.buildings.has("saloon"):
 			_saloon = Saloon.new(world.buildings.saloon)
@@ -218,6 +223,9 @@ func _release() -> void:
 	for key: String in _contact:
 		if is_equal_approx(_env.get(key), CONTACT[key]):
 			_env.set(key, _contact[key])
+	if _road:
+		_road.dispose()
+		_road = null
 	_porch.dispose()
 	_porch = null
 	if _glass:
