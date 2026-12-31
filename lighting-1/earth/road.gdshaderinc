@@ -16,25 +16,23 @@ float street_fade(vec2 p) {
 float road_profile(vec2 xz, float across, float cls, float half_w,
 		out float lane_mid, out float travel, out float crown) {
 	vec2 p = vec2(xz.x, across);
-	float fade = street_fade(p);
-	if (cls < 0.5 || cls > 1.5 || fade <= 0.0) {
-		return valley_profile(xz, across, cls, half_w, lane_mid, travel, crown);
+	float fade = cls > .5 && cls < 1.5 ? street_fade(p) : 0.0;
+	float base = 0.0;
+	lane_mid = 0.0;
+	travel = 0.0;
+	crown = 0.0;
+	if (fade < 1.0) {
+		base = valley_profile(xz, across, cls, half_w, lane_mid, travel, crown);
+		if (fade <= 0.0) {
+			return base;
+		}
 	}
 	vec2 profile = textureLod(street_wear, street_uv(p), 0.0).rg;
 	float h = profile.r - 192.0 / 255.0;
-	travel = profile.g;
-	lane_mid = travel * (1.0 - smoothstep(0.035, 0.14, -h));
-	crown = 0.0;
-	if (fade < 1.0) {
-		float middle;
-		float packed;
-		float ridge;
-		float base = valley_profile(xz, across, cls, half_w, middle, packed, ridge);
-		h = mix(base, h, fade);
-		travel = mix(packed, travel, fade);
-		lane_mid = mix(middle, lane_mid, fade);
-	}
-	return h;
+	float centre = profile.g * (1.0 - smoothstep(0.035, 0.14, -h));
+	travel = mix(travel, profile.g, fade);
+	lane_mid = mix(lane_mid, centre, fade);
+	return mix(base, h, fade);
 }
 
 void street_soil(inout Layer ground, vec2 p, float road, float travel, float rut_h,
