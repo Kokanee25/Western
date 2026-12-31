@@ -252,9 +252,11 @@ def create(pubkey, run_name):
 
 
 ## The longest a pod may take to come up (minutes): they take seconds to two minutes (#1879: one never did, in 15).
-POD_UP_MIN = 6
-## Pods tried for one request before it fails (the build it carries takes 17 minutes to make again).
-POD_TRIES = 3
+POD_UP_MIN = 3
+## Pods tried for one request before it fails, none begun later than TRY_FOR_MIN after the first: a bad pod is let go
+## in a minute or three for a cent, and the build it carries takes 15 to 25 to make again (#1879: 3 bad in a row).
+POD_TRIES = 10
+TRY_FOR_MIN = 35
 ## How long a request waits for a card to come free, all its tries together (minutes), and between looks (s).
 CARD_WAIT_MIN = 20
 CARD_EVERY_S = 45
@@ -392,6 +394,12 @@ def run(args):
             time.sleep(5)
         t = time.time()
         pod_.ssh("mkdir -p /job", check=True)
+        # (#1879: no driver's graphics library mounted: known now, in a second, not after a 5-minute upload.)
+        if pod_.ssh("ldconfig 2>/dev/null; ldconfig -p | grep -q libGLX_nvidia.so.0 || "
+                    "ls /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 >/dev/null 2>&1 || exit 7", timeout=60) == 7:
+            job["no_vulkan"] = True
+            job["error"] = "the pod's driver has no graphics libraries: let go"
+            raise RuntimeError(job["error"])
         if args.bundle and os.path.getsize(args.bundle) > 0:   # none: a probe (the GPU and Vulkan only)
             # (#1927: a pod's link stalled and the 3.3 GB bundle crawled for 115 minutes until the run's limit
             # cancelled it and the two films queued behind it; it normally takes ~4. A slow pod is let go.)
@@ -497,6 +505,7 @@ def run_once_more(args, run_=None):
     tries = []
     global _wait_until
     _wait_until = None
+    t0 = time.time()
     for n in range(POD_TRIES):
         if n:
             args.name = f"{base}-{chr(ord('a') + n)}"
@@ -509,11 +518,14 @@ def run_once_more(args, run_=None):
             j["tries"] = tries
             json.dump(j, open(out_job, "w"), indent=1)
         why = pod_fault(j)
-        if rc in (0, 5) or not why or n == POD_TRIES - 1:
+        if rc in (0, 5) or not why or n == POD_TRIES - 1 or time.time() - t0 > TRY_FOR_MIN * 60:
             return rc
         tries.append({k: j.get(k) for k in ("gpu", "cloud", "pod_minutes", "cost_estimate", "error")})
         if j.get("gpu"):
             SKIP_GPUS.add(j["gpu"])
+            if all(g in SKIP_GPUS for g in (BUDGET or {}).get("gpus", [])):
+                SKIP_GPUS.clear()   # every card's had its turn: another machine with one of them may be sound
+                SKIP_GPUS.add(j["gpu"])
         log(f"{why}: trying another, not on {j.get('gpu')}")
     return rc
 
@@ -526,7 +538,7 @@ def self_test():
     assert upload_minutes(3300 * 1048576, 0.0) == float("inf")
     # Another pod after a pod's own fault, POD_TRIES at most; not after the request's, nor with a pod still there.
     skipped = set(SKIP_GPUS)
-    for seq, want in (([(1, "no_ssh"), (1, "slow_link"), (0, "")], (0, 3)), ([(1, "no_ssh")] * 5, (1, POD_TRIES)),
+    for seq, want in (([(1, "no_ssh"), (1, "slow_link"), (0, "")], (0, 3)), ([(1, "no_ssh")] * (POD_TRIES + 2), (1, POD_TRIES)),
                       ([(1, ""), (0, "")], (1, 1)), ([(5, "no_ssh"), (0, "")], (5, 1))):
         with tempfile.TemporaryDirectory() as d:
             ran = []
