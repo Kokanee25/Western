@@ -37,6 +37,7 @@ var _porch: Porch
 var _glass: Glass
 var _saloon: Saloon
 var materials := true
+var refined := true
 var bounce := true
 var _detail := {}
 var _amount := 0.0
@@ -55,6 +56,7 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	enabled = not "--lighting=off" in args
 	materials = not "--materials=off" in args
+	refined = not "--finish=previous" in args
 	bounce = not "--bounce=off" in args
 	reflections = not "--lighting=low" in args
 
@@ -71,7 +73,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_glass.invalidate()
 		get_viewport().set_input_as_handled()
 	elif event.keycode == KEY_BRACKETRIGHT and enabled:
-		materials = not materials
+		if event.shift_pressed:
+			refined = not refined
+			if _glass:
+				_glass.invalidate()
+		else:
+			materials = not materials
 		get_viewport().set_input_as_handled()
 
 
@@ -134,9 +141,9 @@ func _process(delta: float) -> void:
 	_update_detail(amount)
 	_porch.update(cam, delta, strength, direction, over, bounce)
 	if _saloon and (materials or reflections or _saloon.atlas):
-		_saloon.update(cam.global_position, materials, bounce)
+		_saloon.update(cam.global_position, materials, bounce, refined)
 	if _glass and _saloon.atlas:
-		_glass.update(cam, delta, env.sky, strength, _saloon.atlas, materials)
+		_glass.update(cam, delta, env.sky, strength, _saloon.atlas, materials, refined)
 
 
 func _update_detail(amount: float) -> void:

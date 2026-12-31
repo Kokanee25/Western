@@ -17,6 +17,7 @@ var _shown := false
 var _last := Vector3.INF
 var _age := 0.0
 var _response := false
+var _refined := true
 
 
 func _init(view: SubViewport, house: Structure) -> void:
@@ -91,16 +92,19 @@ func invalidate() -> void:
 	_age = 0.4
 
 
-func update(cam: Camera3D, delta: float, sky: Sky, daylight: float, atlas: Texture2D, response: bool) -> void:
+func update(cam: Camera3D, delta: float, sky: Sky, daylight: float, atlas: Texture2D, response: bool, refined: bool) -> void:
 	var eye := cam.global_position
 	if not _mirror:
 		if not is_instance_valid(_house) or daylight < 0.01:
 			return
 		_prepare(atlas)
-	if response != _response:
+	if response != _response or refined != _refined:
+		_refined = refined
 		_response = response
 		for pane in _panes:
 			pane.mat.shader = PANE if response else MATERIAL
+			if response:
+				pane.mat.set_shader_parameter(&"refined", refined)
 		invalidate()
 	var distance := eye.distance_to(_center)
 	var d := eye.z - _center.z

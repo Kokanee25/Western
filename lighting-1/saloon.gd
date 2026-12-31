@@ -16,6 +16,7 @@ var _loading := false
 var _failed := false
 var _painted := false
 var _contacts := false
+var _refined := true
 var _trim: Array[StructureMember] = []
 var _bounds := PackedVector4Array()
 var _wood: Array[Dictionary] = []
@@ -29,7 +30,7 @@ func _init(house: FalseFrontBuilding) -> void:
 	_bounds.resize(_trim.size())
 
 
-func update(eye: Vector3, paint: bool, contacts: bool) -> void:
+func update(eye: Vector3, paint: bool, contacts: bool, refined: bool) -> void:
 	if _failed or not is_instance_valid(_house):
 		return
 	if not atlas:
@@ -47,6 +48,10 @@ func update(eye: Vector3, paint: bool, contacts: bool) -> void:
 		if not atlas:
 			_failed = true
 			return
+	if refined != _refined:
+		_refined = refined
+		for item in _wood:
+			item.mat.set_shader_parameter(&"refined", refined)
 	if paint:
 		# Reproject when trim is removed or moves, including after damage.
 		var changed := false
@@ -122,6 +127,11 @@ func _bind(path: String, strip: Vector4, flip := false) -> void:
 	mat.set_shader_parameter(&"flip", flip)
 	mat.set_shader_parameter(&"siding", path.contains("/siding/"))
 	mat.set_shader_parameter(&"post", strip == POST)
+	# Stable across launches, even after restoring damaged neighbours.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = path.hash()
+	mat.set_shader_parameter(&"variation", Vector2(rng.randf(), rng.randf()))
+	mat.set_shader_parameter(&"refined", _refined)
 	_set_contact(mat)
 	var restore := _restore.bind(mesh, mat, mesh.material_override)
 	_wood.append({"member": m, "restore": restore, "mat": mat})
