@@ -520,6 +520,33 @@ func _look_owed(harlan: Player) -> void:
 			_owes.erase(row_id)
 
 
+## A man Harlan shot in the room for no reason the barkeep knows of (#2292, played blind: two shot dead, and he walked back
+## in to "That's three, Jory"): told out for it the first time he's seen with no gun on the barkeep, that night or a later
+## one, by what the barkeep has of it (TownNews). Not a stranger, nor a story's man.
+func _look_shot(harlan: Player) -> void:
+	if harlan == null or folk.room == null or not folk.room.inside(harlan.global_position) or _covered(harlan):
+		return
+	answer_shots(harlan)
+
+
+func answer_shots(harlan: Node3D) -> void:
+	if folk.news == null:
+		return
+	for rid: int in (folk.news.versions.get(BarService.BARKEEP, {}) as Dictionary):
+		var v := folk.news.version_of(BarService.BARKEEP, rid)
+		if v.who != HARLAN or not TownNews.has_shot(v) or v.whom == &"" or v.whom == BarService.BARKEEP or TownStrangers.is_one(v.whom):
+			continue
+		var r := folk.news.record(rid)
+		if r.is_empty() or r.story or not r.at is Vector3 or (folk.room != null and not folk.room.inside(r.at)) or folk.news.had_cause(BarService.BARKEEP, rid):
+			continue
+		var e: Dictionary = (((held.get(String(BarService.BARKEEP), {}) as Dictionary).get(HARLAN, {})) as Dictionary).get("shot", {})
+		if int(e.get("rid", 0)) >= rid or acts.any(func(x: MannersAct) -> bool: return x.kind == "put_out"):
+			continue
+		if not broke("shot", harlan, harlan.global_position, {"incident": 100000 + rid}).is_empty():
+			(((held[String(BarService.BARKEEP)] as Dictionary)[HARLAN] as Dictionary)["shot"] as Dictionary)["rid"] = folk.news.records.size()
+			return
+
+
 # --- A gun out in the house (#2230) ------------------------------------------------------------------------------
 
 ## Is Harlan's gun out for the law's work, or a quarrel's: a crime's window open by him, a bound man, a fight, a
@@ -719,6 +746,7 @@ func step(delta: float) -> void:
 	_look_stare()
 	_look_struck(harlan)
 	_look_owed(harlan)
+	_look_shot(harlan)
 	_look_gun(harlan)
 	_look_barred(harlan)
 	look_later(harlan)
@@ -1014,7 +1042,7 @@ func from_dict(dd: Dictionary) -> void:
 		for ak: String in held[pid]:
 			for row_id: String in held[pid][ak]:
 				var e: Dictionary = held[pid][ak][row_id]
-				for k: String in ["n", "day", "said", "left", "owed", "price", "barred", "until"]:
+				for k: String in ["n", "day", "said", "left", "owed", "price", "barred", "until", "rid"]:
 					if e.has(k):
 						e[k] = int(e[k])  # (JSON gives floats back)
 

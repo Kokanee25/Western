@@ -148,7 +148,7 @@ func build() -> void:
 	walls.clear()
 	# What the last build made that isn't a member (Structure.rebuild frees only those).
 	for c in get_children():
-		if c == _furnish or String(c.name).begins_with("Ramp_") or c.name in [&"InteriorAmbient", &"RoomHaze", &"CellarHaze", &"CellarAmbient", &"CellarSeal", &"PastStains"]:
+		if c == _furnish or String(c.name).begins_with("Ramp_") or c is InteriorFillPart or c.has_meta(&"street_front") or c.name in [&"InteriorAmbient", &"RoomHaze", &"CellarHaze", &"CellarAmbient", &"CellarSeal", &"PastStains"]:
 			c.free()
 	_furnish = Node3D.new()
 	_furnish.name = "Furnishings"
@@ -451,6 +451,59 @@ func _add_interior_ambient() -> void:
 		var c: Array = light.fill
 		set_meta(&"room_fill", Color(c[0], c[1], c[2]))
 		probe.ambient_color = Color(c[0], c[1], c[2])
+	_corner_outside(probe)
+
+
+## A corner entrance's porch is outdoors (#2305, art's). A building whose `corner` cuts its ground floor's corner off
+## had the house's fill box over that triangle too, so by day the porch before its doors took the rooms' dim fill
+## in place of the sky's and the street's light and drew black (L* 2 beside a sunlit walk: the saloon's steps). One
+## box can't leave a triangle out, so the house's fill is four: the house's own probe from the corner's depth back,
+## and three parts that follow it (InteriorFillPart): the front strip beside the corner, the room's triangle behind
+## the diagonal wall (a box turned to it, its face on the wall's line) and the corner over the porch from the upper
+## floor's boards up. Each runs past its neighbours' blend (a point in two takes their mean, the same fill; in none,
+## the sky), and RoomLight's zone stays the whole house (`fill_box`).
+func _corner_outside(probe: ReflectionProbe) -> void:
+	var cn: Dictionary = spec.get("corner", {})
+	if not (cn.has("from") and cn.has("to")):
+		return
+	var from := Vector2(float(cn.from[0]), float(cn.from[1]))
+	var to := Vector2(float(cn.to[0]), float(cn.to[1]))
+	var lo := probe.position - probe.size * 0.5
+	var hi := probe.position + probe.size * 0.5
+	var e := probe.blend_distance
+	var over := 2.0 * e + 0.01
+	if not probe.has_meta(&"fill_box"):
+		probe.set_meta(&"fill_box", AABB(lo, probe.size))
+	# The corner's square: from the diagonal's ends out to the house's two faces it cuts.
+	var x_hi := to.x > from.x
+	var z_lo := to.y > from.y
+	var sq_x := Vector2(from.x, hi.x) if x_hi else Vector2(lo.x, from.x)
+	var sq_z := Vector2(lo.z, to.y) if z_lo else Vector2(to.y, hi.z)
+	# The house's own: behind the corner's depth.
+	var hz := Vector2(to.y, hi.z) if z_lo else Vector2(lo.z, to.y)
+	probe.size = Vector3(probe.size.x, probe.size.y, hz.y - hz.x)
+	probe.position.z = (hz.x + hz.y) * 0.5
+	# The front strip beside the corner, the house's height.
+	var fx := Vector2(lo.x, from.x) if x_hi else Vector2(from.x, hi.x)
+	var fz := Vector2(sq_z.x, sq_z.y + over) if z_lo else Vector2(sq_z.x - over, sq_z.y)
+	add_child(InteriorFillPart.make(probe, "InteriorAmbientFront", Vector3((fx.x + fx.y) * 0.5, probe.position.y, (fz.x + fz.y) * 0.5),
+			Vector3(fx.y - fx.x, probe.size.y, fz.y - fz.x), e))
+	# Over the porch: the corner's square from the middle of the upper floor's boards up.
+	var up := float(_lv.upper) - float(_fr.floor_board.thick) * 0.5 - e
+	var ux := Vector2(sq_x.x - over, sq_x.y) if x_hi else Vector2(sq_x.x, sq_x.y + over)
+	if hi.y > up:
+		add_child(InteriorFillPart.make(probe, "InteriorAmbientCornerOver", Vector3((ux.x + ux.y) * 0.5, (up + hi.y) * 0.5, (fz.x + fz.y) * 0.5),
+				Vector3(ux.y - ux.x, hi.y - up, fz.y - fz.x), e))
+	# The room's triangle behind the diagonal wall: a box along the wall, from its line in to the square's inner corner.
+	var inner := Vector2(from.x, to.y)
+	var mid := (from + to) * 0.5
+	var into := (inner - mid).normalized()
+	var deep := (inner - mid).length() + over
+	var along := to - from
+	var c := mid + into * (deep * 0.5 - e)
+	var top := minf(up + 2.0 * e, hi.y)
+	add_child(InteriorFillPart.make(probe, "InteriorAmbientCornerIn", Vector3(c.x, (lo.y + top) * 0.5, c.y),
+			Vector3(along.length() + 2.0 * over, top - lo.y, deep), e, atan2(-along.y, along.x)))
 
 
 ## The floor over a cellar made light-tight (#1502): the noon sun through the windows came down the 4 mm
@@ -3594,6 +3647,9 @@ func _library_finishes() -> void:
 	if not (spec.materials.get("finishes", {}) as Dictionary).size():
 		return
 	var gy := global_position.y if is_inside_tree() else 0.0
+	# (#2305, art's) its outside casings and posts drawn as joinery, where the spec asks (FrontEdges).
+	var edges: Dictionary = spec.materials.get("edges", {})
+	var joinery := FrontEdges.marks(self, edges) if not edges.is_empty() else {}
 	for m: StructureMember in get_members():
 		var fname := _finish_of(m)
 		if fname == "":
@@ -3640,10 +3696,10 @@ func _library_finishes() -> void:
 			ey = -ey
 			ez = -ez
 		var ground := gy + (_floor_under(m) if INSIDE_FINISHES.has(fname) or fname.begins_with("inside_") or role in [3.0, 9.0] else 0.0)
-		if m.has_meta(&"draw"):
-			# Run to a profile (a railing's handrail, #873): the library's wood along the same shape,
-			# trued as joinery is (a third of a board's warp).
-			mi.mesh = PropKit.lib_profile_mesh(m.get_meta(&"draw"), m.size, Transform3D(Basis(ex, ey, ez), -ex * length * 0.5),
+		if m.has_meta(&"draw") or joinery.has(m):
+			# Run to a profile (a railing's handrail, #873; the outside's joinery, #2305): the library's wood
+			# along the same shape, trued as joinery is (a third of a board's warp).
+			mi.mesh = PropKit.lib_profile_mesh(joinery[m] if joinery.has(m) else m.get_meta(&"draw"), m.size, Transform3D(Basis(ex, ey, ez), -ex * length * 0.5),
 					float(rng % 100000) / 100000.0, Vector3(length, s[order[1]], s[order[2]]), warp * 0.3, ground, role)
 		elif strip > 0.0:
 			# One mesh a shape here too, its own seeds, warp and nails on its node (#1259: PropKit.shared_strips).
@@ -3652,7 +3708,17 @@ func _library_finishes() -> void:
 			# One mesh a board's shape, its own seed, warp and nails on its node (#1246: PropKit.shared_board).
 			PropKit.shared_board(mi, length, s[order[1]], s[order[2]], float(rng % 100000) / 100000.0, warp, nails, ground, role)
 		mi.transform = Transform3D(Basis(ex, ey, ez), -ex * length * 0.5)
-		mi.material_override = _lib_material(f, gy, WearContext.inside_finish(fname))
+		# (#2305, art's: a casing's drawn joinery casts no shadow of its own, a line a finger wide for a caster in
+		# every lamp's pass; the posts keep theirs)
+		mi.material_override = _lib_material(f, gy, WearContext.inside_finish(fname), not joinery.has(m) or String(joinery[m].profile) == "chamfered")
+	# (#2305, art's) its panes as old glass seen from the street, where the spec asks (StreetGlass).
+	var glass: Dictionary = spec.materials.get("glass", {})
+	if String(glass.get("look", "")) == "street":
+		StreetGlass.dress(self, glass)
+	# (#2305, art's) and what it hangs out on the street: a sign, awnings, words on its glass, a slate (StreetFront).
+	var street: Dictionary = (spec.get("front", {}) as Dictionary).get("street", {})
+	if not street.is_empty():
+		StreetFront.dress(self, street)
 
 
 ## A building's use and knocks where its spec has no `materials.wear` (#901).
@@ -3681,14 +3747,27 @@ func _floor_under(m: StructureMember) -> float:
 const JOINT_CLOSE := 0.002
 
 
-func _lib_material(f: Dictionary, gy: float, inside := false) -> ShaderMaterial:
+func _lib_material(f: Dictionary, gy: float, inside := false, casts := true) -> ShaderMaterial:
 	# (A room's walls and ceilings their own copy: the wear layers 4-6 draw only on them, #1556.)
-	var key := "%s/%s/%s%s" % [f.entry, f.get("age", "few"), f.get("role", "wall"), "/in" if inside else ""]
+	# (#2305, art's: a finish's own dials, `set` {dial or colour: value}, over its entry's: one building's coat
+	# worked up without moving every building that takes the entry. Its copy is its own.)
+	var own: Dictionary = f.get("set", {})
+	var key := "%s/%s/%s%s%s" % [f.entry, f.get("age", "few"), f.get("role", "wall"), "/in" if inside else "",
+			"" if own.is_empty() else "/%d" % own.hash()] + ("" if casts else "/noshadow")
 	if _lib_mats.has(key):
 		return _lib_mats[key]
 	var mat := ShaderMaterial.new()
 	mat.shader = load(LIB_SHADER)
-	MaterialLibrary.apply(mat, MaterialLibrary.entry(String(f.entry)), float(LIB_AGES.get(String(f.get("age", "few")), 0.5)), StringName(f.get("role", "wall")))
+	if not casts:
+		mat.set_meta(&"no_shadow", true)  # (Structure's batch of it casts none)
+	var entry := MaterialLibrary.entry(String(f.entry))
+	if not own.is_empty():
+		entry = entry.duplicate()
+		for k: String in own:
+			if not k.begins_with("_"):
+				entry[k] = own[k]
+	MaterialLibrary.apply(mat, entry, float(LIB_AGES.get(String(f.get("age", "few")), 0.5)), StringName(f.get("role", "wall")))
+	mat.set_shader_parameter(&"paint_walk", float(_lv.get("ground", 0.0)))
 	# Its walls' height (shelter under the eaves: the shader's `wall_top` over the ground).
 	mat.set_shader_parameter(&"wall_top", wall_height)
 	# How hard the place is used and knocked about (#901): the spec's `materials.wear`, else a middling

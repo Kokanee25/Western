@@ -873,16 +873,36 @@ static func lib_profile_mesh(draw: Dictionary, size: Vector3, frame: Transform3D
 		for k in ["x", "y", "z"]:
 			if k != along.trim_prefix("-") and k != up.trim_prefix("-"):
 				across = k
+	# Drawn past its box (#2305: a sill's nose, a head's cap; what a ball hits is the box still): `grow`
+	# one way along each axis of the member (signed), `longer` at both ends of its run.
+	var grow: Vector3 = draw.get("grow", Vector3.ZERO)
+	size += grow.abs() + _axis(along).abs() * float(draw.get("longer", 0.0))
 	var ext := func(name: String) -> float:
 		var ax := _axis(name).abs()
 		return size.x * ax.x + size.y * ax.y + size.z * ax.z
 	var args: Array = [ext.call(across), ext.call(up)]
+	var plain_args := args.duplicate()
 	args.append_array(draw.get("args", []))
 	var runs: Array = Profiles.by_name(String(draw.profile), args)
 	var run_len: float = ext.call(along)
 	var to_board := frame.affine_inverse()
 	var sec := Basis(_axis(along), _axis(across), _axis(up))
-	var at := func(x: float, q: Vector2) -> Vector3: return to_board * (sec * Vector3(x, q.x, q.y))
+	var off := grow * 0.5
+	var at := func(x: float, q: Vector2) -> Vector3: return to_board * (sec * Vector3(x, q.x, q.y) + off)
+	# The profile stopped short of its ends (#2305: a post's chamfers stop above its foot and under its
+	# beam): `stops` {foot, head, ease, args}: the plain shape (the profile at `args`, the same points)
+	# for `foot` from its start and `head` from its end, eased into the profile over `ease`.
+	var stops: Dictionary = draw.get("stops", {})
+	var plain: Array = runs
+	var cuts: Array = [[-run_len * 0.5, 1.0], [run_len * 0.5, 1.0]]
+	if not stops.is_empty():
+		plain_args.append_array(stops.get("args", []))
+		plain = Profiles.by_name(String(draw.profile), plain_args)
+		var ease := float(stops.get("ease", 0.05))
+		var a := -run_len * 0.5 + float(stops.get("foot", 0.0))
+		var b := run_len * 0.5 - float(stops.get("head", 0.0))
+		if b - a > ease * 2.0 + 0.01:
+			cuts = [[-run_len * 0.5, 0.0], [a, 0.0], [a + ease, 1.0], [b - ease, 1.0], [b, 0.0], [run_len * 0.5, 0.0]]
 	var perim := 0.0
 	for run in runs:
 		var r: PackedVector2Array = run
@@ -906,30 +926,37 @@ static func lib_profile_mesh(draw: Dictionary, size: Vector3, frame: Transform3D
 	var s := 0.0
 	var x0 := -run_len * 0.5
 	var x1 := run_len * 0.5
-	for run in runs:
-		var r: PackedVector2Array = run
+	var nc := cuts.size()
+	for ri in runs.size():
+		var r: PackedVector2Array = runs[ri]
+		var rp: PackedVector2Array = plain[ri]
 		# Each point's normal: the mean of its two segments' within the run (smooth), its own at the ends.
 		var seg_n := []
+		var seg_p := []
 		for i in r.size() - 1:
 			var d := r[i + 1] - r[i]
 			seg_n.append(Vector2(d.y, -d.x).normalized())
+			var dp := rp[i + 1] - rp[i]
+			seg_p.append(Vector2(dp.y, -dp.x).normalized() if dp.length() > 1e-5 else seg_n[i])
 		var base := v.size()
 		for i in r.size():
 			if i > 0:
 				s += r[i - 1].distance_to(r[i])
-			var a: Vector2 = seg_n[maxi(i - 1, 0)]
-			var b: Vector2 = seg_n[mini(i, seg_n.size() - 1)]
-			var q := (a + b).normalized()
-			var nn := (to_board.basis * (sec * Vector3(0.0, q.x, q.y))).normalized()
+			var q: Vector2 = (seg_n[maxi(i - 1, 0)] + seg_n[mini(i, seg_n.size() - 1)]).normalized()
+			var qp: Vector2 = (seg_p[maxi(i - 1, 0)] + seg_p[mini(i, seg_p.size() - 1)]).normalized()
 			var yy := s - perim * 0.5
-			for x in [x0, x1]:
-				var p: Vector3 = at.call(x, r[i])
+			for c: Array in cuts:
+				var k := float(c[1])
+				var qq := qp.lerp(q, k).normalized()
+				var nn := (to_board.basis * (sec * Vector3(0.0, qq.x, qq.y))).normalized()
+				var p: Vector3 = at.call(float(c[0]), rp[i].lerp(r[i], k))
 				add.call(p, nn, 0.0, Vector2(p.x, yy), yy / maxf(perim * 0.5, 1e-4))
 		for i in r.size() - 1:
-			var a0 := base + i * 2
-			idx.append_array([a0, a0 + 1, a0 + 3, a0, a0 + 3, a0 + 2])
+			for j in nc - 1:
+				var a0 := base + i * nc + j
+				idx.append_array([a0, a0 + 1, a0 + nc + 1, a0, a0 + nc + 1, a0 + nc])
 	# The ends: the outline's polygon at each, in end grain.
-	var ring := Profiles.outline(runs)
+	var ring := Profiles.outline(plain)
 	var tri := Geometry2D.triangulate_polygon(ring)
 	for e in [[x0, -1.0], [x1, 1.0]]:
 		var nn := (to_board.basis * (sec * Vector3(float(e[1]), 0.0, 0.0))).normalized()
@@ -962,7 +989,8 @@ static func lib_profile_mesh(draw: Dictionary, size: Vector3, frame: Transform3D
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, fmt)
 	var hw := dims.y * 0.5
-	mesh.custom_aabb = AABB(Vector3(-0.02, -hw - 0.02, -dims.z * 0.5 - 0.02), Vector3(length + 0.04, dims.y + 0.04, dims.z + 0.04))
+	var pad := 0.02 + grow.length() + float(draw.get("longer", 0.0))
+	mesh.custom_aabb = AABB(Vector3(-pad, -hw - pad, -dims.z * 0.5 - pad), Vector3(length + pad * 2.0, dims.y + pad * 2.0, dims.z + pad * 2.0))
 	mesh.set_meta(&"arrays", arrays)
 	mesh.set_meta(&"board_frame", true)
 	return mesh

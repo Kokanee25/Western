@@ -1166,6 +1166,8 @@ func _apply_batch(key: Array, list: Array, arrays: Array, fire: bool, inputs: Va
 		old = MeshInstance3D.new()
 		old.name = "Batch"
 		old.material_override = mat
+		if mat.has_meta(&"no_shadow"):  # (#2305, art's: a front's drawn joinery, SpecBuilding._lib_material)
+			old.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(old, false, Node.INTERNAL_MODE_BACK)
 		_batches[key] = old
 	old.mesh = mesh

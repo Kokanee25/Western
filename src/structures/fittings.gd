@@ -294,6 +294,8 @@ func drop(item: Dictionary) -> void:
 	rb.collision_layer = Layers.WORLD if big else Layers.DEBRIS
 	rb.collision_mask = (Layers.WORLD | Layers.PEOPLE | Layers.BODY_PARTS) if big else Layers.DEBRIS_MASK
 	rb.mass = clampf(box.size.x * box.size.y * box.size.z * 250.0, 0.3, 150.0)
+	if node.has_meta(&"fitting_mass"):
+		rb.mass = float(node.get_meta(&"fitting_mass"))  # (#2305, art's: a canvas awning's box is mostly air)
 	rb.contact_monitor = true
 	rb.max_contacts_reported = 2
 	rb.continuous_cd = true

@@ -264,6 +264,12 @@ func go_to(point: Vector3, facing := Vector3.INF) -> void:
 		reaction.drop()  # sent: off he goes (an act's, his day's), shaken if it had got that far
 
 
+## Shoved on by the same man, he speaks up again this long after he last did.
+const SHOVED_AGAIN_S := 20.0
+var _shoved_by := 0
+var _shoved_at := -1000000
+
+
 func say(kind: StringName) -> void:
 	var key := "civ." + String(kind)
 	var lines: Array = Speech.true_wordings(body, key, LINES.get(kind, [])).map(func(w: Array) -> String: return w[0])
@@ -437,8 +443,14 @@ func _on_deed(actor: Node, kind: StringName, target: Node, _at: Vector3) -> void
 			_troubled(actor)
 			if actor is Node3D:
 				show_look((actor as Node3D).global_position, actor as Node3D, ROUGH_LOOK_S)  # round to see who
-			_since_said = SAY_GAP  # (#1272: it was done to him: he speaks up, whatever he'd just said)
-			say(&"shoved")
+			# (Put out of the saloon a shove at a time, he said "Please, I don't want any trouble" fifteen times in a minute:
+			# played blind, #2292. He's said it to that man; it's said again when it's a while since.)
+			var at := Engine.get_physics_frames()
+			if _shoved_by != actor.get_instance_id() or at - _shoved_at > int(SHOVED_AGAIN_S * Engine.physics_ticks_per_second):
+				_since_said = SAY_GAP  # (#1272: it was done to him: he speaks up, whatever he'd just said)
+				say(&"shoved")
+				_shoved_by = actor.get_instance_id()
+				_shoved_at = at
 			_say_again = 4.0
 		&"aim_at":
 			fear += 0.05

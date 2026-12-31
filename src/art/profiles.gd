@@ -135,6 +135,46 @@ static func beaded(w: float, t: float, r: float) -> Array:
 			PackedVector2Array([Vector2(-hw, ht), Vector2(-hw, -ht)])]
 
 
+## A window's or door's head outside (#2305): the flat casing board (the back `face` of its depth)
+## with a cap on top standing out past it, a cove under the cap, a small face, the top sloped back to
+## shed water. x out from the wall (the back at -x), y up.
+static func head_cap(w: float, t: float, cap := 0.032) -> Array:
+	var hw := w * 0.5
+	var ht := t * 0.5
+	var xf := -hw + w * 0.42
+	var yc := ht - cap
+	var yd := ht - cap * 0.45
+	var cove := PackedVector2Array()
+	for i in ARC_STEPS + 1:
+		var a := PI * 0.5 * float(i) / ARC_STEPS
+		cove.append(Vector2(hw - (hw - xf) * cos(a), yc + (yd - yc) * sin(a)))
+	var e := Vector2(hw, ht - w * 0.1)
+	return [PackedVector2Array([Vector2(-hw, -ht), Vector2(xf, -ht)]), PackedVector2Array([Vector2(xf, -ht), Vector2(xf, yc)]), cove,
+			PackedVector2Array([Vector2(hw, yd), e]), PackedVector2Array([e, Vector2(-hw, ht)]),
+			PackedVector2Array([Vector2(-hw, ht), Vector2(-hw, -ht)])]
+
+
+## A window's sill outside (#2305): its top sloped out and down (a wash), its nose eased `r`, its
+## underside flat. x out from the wall (the back at -x), y up. With `apron_h`: an apron board `apron_t`
+## thick under it against the wall, that much of the height (the casing's legs stop behind it).
+static func sill(w: float, t: float, r := 0.012, apron_h := 0.0, apron_t := 0.0) -> Array:
+	var hw := w * 0.5
+	var ht := t * 0.5
+	var yb := -ht + apron_h
+	var yf := ht - w * 0.13
+	r = minf(r, (yf - yb) * 0.45)
+	var nose := PackedVector2Array()
+	for i in ARC_STEPS + 1:
+		var a := PI * 0.5 * float(i) / ARC_STEPS
+		nose.append(Vector2(hw - r + cos(a) * r, yf - r + sin(a) * r))
+	var under: Array = [PackedVector2Array([Vector2(-hw, yb), Vector2(hw, yb)])]
+	if apron_h > 0.0 and apron_t > 0.0:
+		under = [PackedVector2Array([Vector2(-hw, -ht), Vector2(-hw + apron_t, -ht)]), PackedVector2Array([Vector2(-hw + apron_t, -ht), Vector2(-hw + apron_t, yb)]),
+				PackedVector2Array([Vector2(-hw + apron_t, yb), Vector2(hw, yb)])]
+	return under + [PackedVector2Array([Vector2(hw, yb), nose[0]]), nose,
+			PackedVector2Array([nose[nose.size() - 1], Vector2(-hw, ht)]), PackedVector2Array([Vector2(-hw, ht), Vector2(-hw, -ht)])]
+
+
 ## A profile's whole outline (each run's points once), counter-clockwise.
 static func outline(runs: Array) -> PackedVector2Array:
 	var out := PackedVector2Array()
@@ -331,5 +371,9 @@ static func by_name(name: String, a: Array) -> Array:
 			return ogee(a[0], a[1])
 		"beaded":
 			return beaded(a[0], a[1], a[2] if a.size() > 2 else 0.006)
+		"head_cap":
+			return head_cap(a[0], a[1], a[2] if a.size() > 2 else 0.032)
+		"sill":
+			return sill(a[0], a[1], a[2] if a.size() > 2 else 0.012, a[3] if a.size() > 3 else 0.0, a[4] if a.size() > 4 else 0.0)
 	push_warning("Profiles: no profile %s" % name)
 	return rect(a[0], a[1])

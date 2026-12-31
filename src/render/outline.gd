@@ -28,6 +28,7 @@ func _ready() -> void:
 	m.set_shader_parameter(&"use_normals", RenderingServer.get_current_rendering_method() == "forward_plus")
 	material_override = m
 	extra_cull_margin = 16384.0
+	layers = Layers.VIS_AIR  # (off the world's layer: a street mirror's probe leaves the screen's own passes out, #2305)
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Drawn after everything else that's see-through too, so lines sit on top of smoke and glass.
 	sorting_offset = -1000.0
