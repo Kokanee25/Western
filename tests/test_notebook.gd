@@ -402,6 +402,16 @@ func test_a_cue_stays_till_it_can_be_read_and_the_next_waits() -> void:
 	check_eq(book.cue_text(), "Notebook: the second.", "book.cue_text(), 'Notebook: the second.'")
 
 
+## A night slept: a cue from before it isn't left up over the morning, with last night's hour (#1879).
+func test_a_cue_from_before_a_sleep_is_gone_by_the_morning() -> void:
+	book.cue("Notebook: go to bed.")
+	check(book.cue_text() != "", "up")
+	Events.hours_passed.emit(8.0, &"sleep")
+	check_eq(book.cue_text(), "", "gone")
+	book.cue("Notebook: the morning's.")
+	check_eq(book.cue_text(), "Notebook: the morning's.", "the next one's shown")
+
+
 func test_the_open_book_holds_the_banner_under_it() -> void:
 	book.cue("Notebook: a line to read.")
 	book.toggle()
@@ -436,12 +446,12 @@ func test_the_book_opens_with_the_watch_and_the_newest_on_top() -> void:
 	check(String(es[-1].text).contains("Brought the sheriff in"), "today's page: %s" % es[-1].text)
 	check(String(es[0].text).contains("A shot"), "the road on the page before: %s" % es[0].text)
 	# Today's page: the day, the watch's words, and the newest's next boxed (rows of kind "next");
-	# the road's next, gone by, struck on the page before.
+	# the road's next, gone by, on the page before: not struck, only what's done is (#1879).
 	var rows := book.page.lay_out()
 	var kinds := {}
 	for r: Dictionary in rows:
 		kinds["%d:%s" % [r.page, r.kind]] = true
-	for k: String in ["1:day", "1:time", "1:text", "1:next", "0:when", "0:text", "0:struck"]:
+	for k: String in ["1:day", "1:time", "1:text", "1:next", "0:when", "0:text", "0:past"]:
 		check(kinds.has(k), "a %s row: %s" % [k, kinds.keys()])
 	book.toggle()
 	check(book.page.visible, "it's put away with a motion, not gone at once")

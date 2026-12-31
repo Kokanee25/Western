@@ -244,3 +244,51 @@ func test_the_grave_remembers() -> void:
 	for k: String in ["baron_pardon", "baron_you_care", "baron_spring", "foreman", "you_came_shake", "you_came_left"]:
 		check(lines.has(k) and not (lines[k].any as Array).is_empty(), "%s has its line" % k)
 	m.free()
+
+
+## #1879 (round 2's critic, stood at the graveyard from a quarter past seven, looking down to town): the grave's dug
+## before he's there; nothing by it appears before him; the coffin's carried up to it, and the service isn't late.
+func test_waiting_at_the_grave_from_the_morning() -> void:
+	await _valley()
+	var f := valley.folk
+	_sheriff_dead()
+	StoryState.set_fact("nolaw.sheriff_body", "undertaker", 2, 9.5)
+	_put(f.lot_point("hotel", 4.0, -12.0), f.lot_point("hotel", 4.0, -40.0))
+	await _at(3, 7.0, 70)
+	check_eq(f.grave_dug.size(), 2, "the grave's dug before the mourners set out")
+	if f.grave_dug.size() != 2:
+		return
+	var hole: Node3D = f.grave_dug[0]
+	var g := _grave()
+	_put(g + Vector3(3.0, 0.0, 8.0), g + Vector3(3.0, 0.0, 60.0))
+	var calls := []
+	var heard := func(t: String) -> void: calls.append(t)
+	_player().wounds.shown.connect(heard)
+	await _at(3, 7.6, 70)
+	check(not calls.any(func(t: String) -> bool: return t.contains("runs down the street")), "no boy in the street to a man on the hill (%s)" % [calls])
+	_clock().held = false  # (the clock runs, as in play)
+	await _at(3, 7.95)
+	await wait_until(func() -> bool: return f.funeral != null, 60 * 20)
+	var m := f.funeral as Funeral
+	check(m != null and m.open_grave == hole, "the funeral has the grave that was dug (%s; %s, %s; clock %.2f)" % [m, m.open_grave if m else null, hole, _clock().time_of_day])
+	if m == null:
+		return
+	# The coffin: every time it moves by more than a stride it's out of your sight, far off.
+	var last := Vector3.INF
+	var jumps: Array[String] = []
+	var began := -1.0
+	for i in 60 * 420:
+		await physics_frames(1)
+		var c := m.coffin
+		if c != null and is_instance_valid(c) and c.visible:
+			var at := c.global_position
+			if last != Vector3.INF and at.distance_to(last) > 1.6 and Funeral._flat(at, g) < 45.0:
+				jumps.append("%s to %s at %.2f" % [last, at, _clock().time_of_day])
+			last = at
+		if m.state == &"service":
+			began = _clock().time_of_day
+			break
+	_player().wounds.shown.disconnect(heard)
+	check(m.carry != null and m.carry.borne, "carried up")
+	check(jumps.is_empty(), "never there out of the air (%s)" % ", ".join(jumps))
+	check(began >= 9.99 and began < 10.5, "the service soon after ten (%.2f; %s)" % [began, m.timeline.slice(-6)])

@@ -86,8 +86,29 @@ func _physics_process(delta: float) -> void:
 	if aimed != null and player.wounds and not _other_e():
 		var todo := "" if not aimed.is_shut() or _job() == null else _job().hint_at(aimed.place)
 		player.wounds.hint(todo if todo != "" else "E: %s the door" % ("open" if ds.ajar(aimed) else "shut"), 1.2)
+	elif aimed != null and player.wounds and player.input_enabled and shoulders(aimed):
+		player.wounds.hint(SHOULDER, 0.6)
 	if pressed and aimed != null and not _other_e():
 		use(aimed)
+
+
+## With a man over your shoulder E lets him down, so a shut door that would open to your hand opens as you walk
+## into it (#1879: Doc called him in with Earl, the door swung to, and nothing said how to open it but "E: put him
+## down"). Not one that's locked to you, or that E would bang on (PlayerKnock).
+const SHOULDER := "Walk into the door: it opens"
+const SHOULDER_M := 0.95
+
+
+func shoulders(d: DoorLeaf) -> bool:
+	var ds := doors()
+	return ds != null and d != null and player.carry != null and player.carry.carrying() and not d.broken() and ds.ajar(d) \
+			and not d.refuses(d.side_of(player.global_position), ds.may_unlock(d, player)) \
+			and (player.knock == null or player.knock.door_here().is_empty())
+
+
+## Walking on, by the keys: held against a door you've stopped, and your speed says nothing.
+func _walking_on() -> bool:
+	return player.input_enabled and Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back").length() > 0.3
 
 
 ## E on `d`: open it or shut it, or say why not (and bang on it).
@@ -152,6 +173,15 @@ func _pushes(ds: Doors, delta: float) -> void:
 		return
 	var v := player.velocity
 	v.y = 0.0
+	var laden := player.carry != null and player.carry.carrying() and _walking_on()
+	if laden and aimed != null and shoulders(aimed):
+		# (By how near you are, not by touching it: with him on your shoulder it's his boots that may reach it first.)
+		var off := aimed.middle() - player.global_position
+		if Vector2(off.x, off.z).length() < SHOULDER_M:
+			ds.open(aimed, player)
+			last = &"open"
+			_push_t = 0.15
+			return
 	if v.length() < 0.3:
 		return
 	for i in player.get_slide_collision_count():

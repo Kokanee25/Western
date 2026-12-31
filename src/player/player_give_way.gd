@@ -466,7 +466,8 @@ const BLOCKER_R := 0.28
 static func upright(man: HumanBody) -> bool:
 	if not is_instance_valid(man) or man.limp or man.rising or man.prone or man.stumbling > 0.0:
 		return false
-	if String(man.pose).begins_with("sit") or man.get_meta(&"no_give_way", false):
+	# (Nor laid on a bed, #1879: you bumped the sheriff's cot, he was nudged like a man in a doorway, and off it he went.)
+	if String(man.pose).begins_with("sit") or man.pose == &"on_back" or man.get_meta(&"no_give_way", false):
 		return false
 	# (A man out or off his legs is already limp or prone: his body's flags, not physiology's sums each tick.)
 	return man.physiology != null and man.physiology.alive

@@ -160,6 +160,11 @@ is so ("you take him in", "the doctor's seeing to him", "he's in the back"), go 
 where it would be, open the doors, look in the rooms. Report what you found there, and plainly if it
 wasn't there or you couldn't reach it.
 
+**A run through several days** (#1879: when your prompt says to play on to a later event, such as the
+funeral): play straight on, one way through, no replays of choices; the minutes are your prompt's, not 30. Time
+passes only as the game itself lets a player pass it: find out how from the screen. The test keys (Ctrl + a letter)
+are refused. If the game leaves you with hours to fill and no way to fill them, that's a finding: say how long.
+
 **After every beat** (a line said to you, a choice, a card, arriving somewhere, a change of scene), write
 down in your notes, before your next turn: **"What do I do now?"** and your honest answer from what the
 screen told you. If you don't know, write that, and how long you stayed not knowing.

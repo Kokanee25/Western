@@ -74,6 +74,27 @@ func _n(k: String, dflt: float) -> float:
 	return float(d.get(k, dflt))
 
 
+## A talk broken off (you walked away, he's gone): the beat it stopped at, by its id (#1879: Hiram's was marked done at
+## his first line, so walking off lost the hinge for good). E at him goes on from there.
+var _left := {}
+
+
+## The talk `id` can be had: on offer, or broken off with beats still to say.
+func talk_on(id: String) -> bool:
+	var a: Dictionary = (d.get("talk", {}) as Dictionary).get(id, {})
+	if offered(a):
+		return true
+	if a.is_empty() or not _left.has(id):
+		return false
+	return ValleyFolk.story_holds(a.get("needs", {})) \
+			and (not a.has("hours") or folk == null or FolkDayBook.in_hours(folk.hour(), a.hours))
+
+
+func _cut() -> void:
+	if String(cur.get("kind", "")) == "talk" and int(cur.i) < ((cur.a as Dictionary).get("beats", []) as Array).size():
+		_left[String(cur.id)] = int(cur.i)
+
+
 ## Does a beat-list's data hold now (its needs, its once not set, its hours)?
 func offered(a: Dictionary) -> bool:
 	if a.is_empty() or not ValleyFolk.story_holds(a.get("needs", {})):
@@ -96,24 +117,32 @@ func _physics_process(delta: float) -> void:
 		_go_step(p, delta)
 	if not cur.is_empty():
 		_run(p, delta)
-		return
+		if not coming():
+			return
 	_look_t -= delta
 	var pressed := p.input_enabled and Input.is_action_just_pressed(&"interact")
 	if _look_t > 0.0 and not pressed:
 		return
 	_look_t = LOOK_EVERY
 	_counter_step(p)
-	_approach_look(p)
+	if cur.is_empty():
+		_approach_look(p)
 	_offer_step(p)
 	if pressed and offer != "" and offer_man != null and claims_use(p):
 		start_talk(offer, p)
 
 
+## A man on his way up to you and nothing said yet: E at another man is that man's (#1879: for the minute the
+## foreman's man took, E at Hollis or Hiram did nothing, or opened the horse's list).
+func coming() -> bool:
+	return String(cur.get("kind", "")) == "approach" and String(cur.get("phase", "")) == "come"
+
+
 func claims_use(p: Player) -> bool:
 	if p == null or p != _player():
 		return false
-	if not cur.is_empty():
-		return String(cur.kind) != "approach" or String(cur.phase) != "come"
+	if not cur.is_empty() and not coming():
+		return true
 	if offer != "" and offer_man != null and is_instance_valid(offer_man) and _faced(p, offer_man):
 		return true
 	# At one of our doors on offer, E is the knock, not the hand on its leaf (#2049: the barber's has a real door now).
@@ -124,7 +153,7 @@ func claims_use(p: Player) -> bool:
 
 ## PlayerKnock's: a talk on offer before you (E is it, not the door behind him).
 func talk_offered(p: Player) -> bool:
-	return cur.is_empty() and offer != "" and offer_man != null and is_instance_valid(offer_man) and _faced(p, offer_man)
+	return (cur.is_empty() or coming()) and offer != "" and offer_man != null and is_instance_valid(offer_man) and _faced(p, offer_man)
 
 
 # --- Approaches (the foreman's man, the editor) ----------------------------------------------------------
@@ -267,11 +296,11 @@ func _leave(ri: int) -> void:
 
 
 func _go_step(p: Player, delta: float) -> void:
-	var man: HumanBody = leaving.man
-	var a: Dictionary = leaving.a
-	if man == null or not is_instance_valid(man):
+	if not is_instance_valid(leaving.man):
 		leaving = {}
 		return
+	var man: HumanBody = leaving.man
+	var a: Dictionary = leaving.a
 	var r: Array = leaving.route
 	var ri := int(leaving.ri)
 	var gone := t - float(leaving.get("go_t", t)) > 40.0
@@ -308,7 +337,7 @@ func _offer_step(p: Player) -> void:
 			if id.begins_with("_"):
 				continue
 			var a: Dictionary = d.talk[id]
-			if not offered(a):
+			if not talk_on(id):
 				continue
 			var who := StringName(String(a.who))
 			var man := folk.folk_man(who)
@@ -344,17 +373,24 @@ func start_talk(id: String, p: Player) -> bool:
 	var a: Dictionary = (d.get("talk", {}) as Dictionary).get(id, {})
 	var who := StringName(String(a.get("who", "")))
 	var man := folk.folk_man(who)
-	if man == null or not cur.is_empty():
+	if man == null or not (cur.is_empty() or coming()):
 		return false
+	if coming():
+		_give_up(p, "you're talking to another")  # (he comes again after)
 	if folk.state.get(who) != &"called":
 		folk.roster.call_out(who)  # off his day (or his way in): he stops for you
+	# The knock he came to is this talk's now (#1879: 45 s after a knock at the store his answer ran out and he
+	# went in, and was freed, with the goods half told; every later talk of day 1 stopped with him).
+	folk.answering.erase(who)
+	folk.coming_to_door.erase(who)
 	var b := man.get_node_or_null(^"Brain") as CivilianBrain
 	if b:
 		b.go_to(man.global_position, p.global_position + Vector3.UP * 1.5)
 	if _counter == who:
 		_counter = &""
-	cur = {"kind": "talk", "id": id, "a": a, "man": man, "i": 0, "wait": 0.0, "phase": "talk", "began": t}
-	_note("talk", id, "begin")
+	cur = {"kind": "talk", "id": id, "a": a, "man": man, "i": int(_left.get(id, 0)), "wait": 0.0, "phase": "talk", "began": t}
+	_note("talk", id, "on from %d" % int(cur.i) if _left.has(id) else "begin")
+	_left.erase(id)
 	offer = ""
 	return true
 
@@ -368,12 +404,12 @@ func _counter_step(p: Player) -> void:
 	var who := StringName(String(a.who))
 	var place := &"general_store"
 	if _counter != &"":
-		if folk.state.get(who) != &"called" or not folk.past_door(place, p.global_position) or not offered(a):
+		if folk.state.get(who) != &"called" or not folk.past_door(place, p.global_position) or not talk_on("store"):
 			if folk.state.get(who) == &"called" and cur.is_empty():
 				folk.call_over(who)
 			_counter = &""
 		return
-	if not offered(a) or not folk.shop_open(place) or not folk.past_door(place, p.global_position):
+	if not talk_on("store") or not folk.shop_open(place) or not folk.past_door(place, p.global_position):
 		return
 	if not folk.book.inside(place).has(who) or folk.answering.has(who):
 		return
@@ -442,8 +478,15 @@ func knock(place: StringName, _by: Node, _at: Vector3) -> Array:
 # --- The beats -------------------------------------------------------------------------------------------
 
 func _run(p: Player, delta: float) -> void:
+	# (A freed body equals null and can't be read into a typed var: it stopped here every frame, #1879.)
+	if typeof(cur.get("man")) == TYPE_OBJECT and not is_instance_valid(cur.get("man")):
+		_cut()
+		_note(String(cur.kind), String(cur.id), "man freed")
+		cur = {}
+		return
 	var man: HumanBody = cur.get("man")
-	if man != null and (not is_instance_valid(man) or not man.physiology.is_conscious()):
+	if man != null and not man.physiology.is_conscious():
+		_cut()
 		cur.man = null
 		_note(String(cur.kind), String(cur.id), "man gone")
 		cur = {}
@@ -601,6 +644,8 @@ func _end(p: Player) -> void:
 	var a: Dictionary = cur.a
 	var said_all := int(cur.i) >= (a.get("beats", []) as Array).size()
 	_note(kind, String(cur.id), "done" if said_all else "cut")
+	if not said_all:
+		_cut()
 	match kind:
 		"approach":
 			_set_facts({String(a.get("once", "")): true} if a.has("once") and not StoryState.has_fact(String(a.once)) else {})

@@ -31,6 +31,11 @@ static func label(c: int, letters := false) -> String:
 	return RANKS[rank(c)] + (SUIT_LETTERS[suit(c)] if letters else SUITS[suit(c)])
 
 
+## "9 of hearts": on screen (the font has no pips).
+static func spoken(c: int) -> String:
+	return "%s of %s" % [RANKS[rank(c)], ["spades", "hearts", "diamonds", "clubs"][suit(c)]]
+
+
 ## A new deck, shuffled by `rng`.
 static func deck(rng: RandomNumberGenerator) -> Array[int]:
 	var d: Array[int] = []

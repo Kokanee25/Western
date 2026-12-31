@@ -102,7 +102,25 @@ func _physics_process(delta: float) -> void:
 		game.lift(_lift > 0.4)
 		if player.input_enabled:
 			_keys()
+		if _lift > 0.9 and player.wounds:
+			player.wounds.hint(in_words(), 0.3)
 	_pose()
+
+
+## What you're holding, in words, while you look at it (#1879's critic: "only the front card shows", and the table's
+## talk over the rest): left to right as they're fanned, your thumb's card in brackets at the draw, one you're
+## throwing in round ones.
+func in_words() -> String:
+	var cards := game.your_cards()
+	var out: Array[String] = []
+	for i in cards.size():
+		var one := Poker.spoken(cards[i])
+		if game.you_marks.has(i):
+			one = "(%s)" % one
+		if game.you_drawing and i == pick:
+			one = "[%s]" % one
+		out.append(one)
+	return "%s: %s" % [" · ".join(out), Poker.name(cards)]
 
 
 func _keys() -> void:

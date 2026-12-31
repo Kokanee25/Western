@@ -64,6 +64,7 @@
     "funeral": {"_doc": "#1874 (direction.md 4.6, Script OK on #1915): the funeral's hour and place, said by the doctor after `acting`", "any": ["We bury him tomorrow. Ten o'clock, up the hill past the church. Be there."]},
     "sleep": {"_doc": "#1874, 4.7", "any": ["And get some sleep. You look worse than he did."]},
     "widow_again": {"_doc": "#1874, 4.6's again: the widow, as you go from the room (within widow_m of her, out past hear_m from the cot), once", "any": ["Tomorrow at ten. He'd want you there."]},
+    "widow_today": {"_doc": "PROPOSED (#1879): `widow_again` said on the funeral's own morning", "any": ["Ten o'clock. He'd want you there."]},
     "in_here_again": {"_doc": "#1874, 4.3: not by the cot `again_s.in_here` after he's led off", "any": ["In here. He hasn't long."]},
     "hold_again": {"_doc": "#1874, 4.4: no hand on him `again_s.hold` into the hold", "any": ["Hold him, I said!"]}
   },

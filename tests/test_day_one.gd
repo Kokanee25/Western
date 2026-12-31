@@ -345,6 +345,87 @@ func test_sat_in_a_chair_z_lets_the_day_go_to_evening() -> void:
 	check(not p.sleep.sleeping and absf(c.time_of_day - PlayerSleep.EVENING_H) < 0.05, "not past the evening (%s)" % p.sleep.refused)
 
 
+## The foreman's man still on his way up to you (#1879), E at Hiram is Hiram's talk; the man's put off, not lost.
+func test_e_at_hiram_while_the_foreman_s_man_is_coming() -> void:
+	var day := await _valley(13.5)
+	var man := await _man_out(&"liveryman", valley.folk.places.at(&"livery"))
+	_put(man.global_position + Vector3(1.6, 0, 0), man.global_position + Vector3.UP * 0.4)
+	check(await wait_until(func() -> bool: return day.start_approach("invite", _player()) or not day.cur.is_empty(), 60 * 5), "he sets out")
+	day.cur.man.global_position += (day.cur.man.global_position - man.global_position).normalized() * 12.0  # (a way to come yet)
+	await physics_frames(20)
+	check(day.coming(), "on his way (%s)" % [day.report()])
+	check_eq(day.offer, "livery", "Hiram's on offer all the same")
+	check(day.talk_offered(_player()), "before the horse's list")
+	await _tap(&"interact")
+	check_eq(String(day.cur.get("id", "")), "livery", "E is his talk (%s)" % [day.report()])
+	check(day.offered(day.d.approach.invite), "the invitation's still to come")
+
+
+## A talk after a knock (#1879): the 45 s he answers his door for don't end it, a talk you walked off from goes on
+## where it stopped (the hinge was lost for good), and one whose man is freed never stops the rest of the day's.
+func test_a_talk_outlasts_the_knock_goes_on_where_it_stopped_and_never_sticks() -> void:
+	var day := await _valley(14.0)
+	var folk := valley.folk
+	var p := _player()
+	var at := _street_by(&"general_store", 6.0)
+	var man := await _man_out(&"storekeeper", at)
+	check(man != null, "Hollis out")
+	folk.roster.call_out(&"storekeeper")
+	folk.answering[&"storekeeper"] = {"shop": &"general_store", "by": p, "t": 44.9, "said": true, "said_t": 0.0, "again": true}
+	_put(at + Vector3(0, 0, 1.8), at)
+	check(day.start_talk("store", p), "the talk begins")
+	await physics_frames(60)
+	check_eq(String(folk.state.get(&"storekeeper")), "called", "his knock's time up, he's still yours")
+	check(StoryState.has_fact("run.goods"), "the goods")
+	_put(at + Vector3(0, 0, 14.0), at)
+	check(await wait_until(func() -> bool: return day.cur.is_empty(), 60 * 3), "walked off: it ends")
+	check(day.talk_on("store"), "still to be had")
+	var k := int(day._left.get("store", 0))
+	check(k > 0, "from where it stopped (%d)" % k)
+	man = await _man_out(&"storekeeper", at)
+	_put(at + Vector3(0, 0, 1.8), at)
+	check(day.start_talk("store", p) and int(day.cur.i) == k, "on from there (%s)" % [day.cur.get("i")])
+	var stand_in := HumanBody.new()
+	day.cur.man = stand_in
+	stand_in.free()
+	await physics_frames(3)
+	check(day.cur.is_empty(), "a freed man's talk is let go")
+	check(day.talk_on("store"), "and can be had again")
+
+
+## Z never sits Harlan through the story (#1879): on the burying's morning it stops with time to walk up, and
+## says so; the day after, at Doc's hour; on the morning the sheriff's sinking, when Doc's runner sets out.
+func test_z_stops_in_time_for_the_burying_and_for_doc() -> void:
+	await _valley(15.0)
+	var p := _player()
+	var c := valley.get_node(^"DayCycle") as DayCycle
+	var book := valley.folk.daybook
+	StoryState.set_fact("nolaw.murder", "done", 1, 22.0)
+	ValleyFolk.murder_auto = true
+	check_near(float(book.wait_stop(2, 6.0, 13.5).get("ahead", -1.0)), 1.5, 0.01, "day 2: till Doc sends for him")
+	StoryState.set_fact("nolaw.sheriff", "dead", 2, 9.0)
+	check(book.wait_stop(2, 12.0, 7.5).is_empty(), "the day he died: till evening")
+	ValleyFolk.murder_auto = false
+	var chair := Seating.free_chair_near(get_tree(), valley.folk.roster.spot_point(valley.folk.roster.spot("store_bench"))[0] + Vector3.UP * 0.47, 4.0)
+	c.pass_hours(48.0 + 6.0 - c.time_of_day)
+	check_eq(c.day, 3, "day 3")
+	check(p.seat.sit(chair), "sat")
+	shown.clear()
+	ValleyFolk.murder_auto = true
+	check(await wait_until(func() -> bool: return shown.any(func(x: String) -> bool: return x.begins_with("Z:")), 60 * 10), "Z's said")
+	check(shown.any(func(x: String) -> bool: return x.contains("burying")), "till the burying, not evening (%s)" % [shown])
+	await _tap(&"pass_time")
+	check(await wait_until(func() -> bool: return not p.sleep.sleeping and c.time_of_day > 9.0, 60 * 10), "passed (%s)" % c.get_clock_text())
+	check(c.day == 3 and c.time_of_day < 9.4, "time to walk up for ten (%s)" % c.get_clock_text())
+	ValleyFolk.murder_auto = false
+	StoryState.set_fact("nolaw.funeral", "attended", 3, 10.5)
+	StoryState.set_fact("nolaw.doc_word", "yes", 3, 10.5)
+	ValleyFolk.murder_auto = true
+	check(book.wait_stop(3, 12.0, 7.5).is_empty(), "after it, that day's his own")
+	check_near(float(book.wait_stop(4, 6.0, 13.5).get("ahead", -1.0)), 4.5, 0.01, "day 4: till Doc's man")
+	ValleyFolk.murder_auto = false
+
+
 func test_the_town_talks_with_the_sheriff_on_the_cot() -> void:
 	await _valley(13.0)
 	var folk := valley.folk

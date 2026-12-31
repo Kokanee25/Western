@@ -1,0 +1,39 @@
+# Evening: day 1 played on from the doctor's door (door.txt's way there) to half past six: the doctor takes the
+# sheriff in, the end card put down, the foreman's man's invitation in the street, the month's goods at Hollis's
+# door (knocked for; the hinge still to get: Hiram's on his rounds); then the clock put on to 18:30, you on Main
+# Street. About 5 min to play. Never a `goto` while the foreman's man is with you: he's left behind.
+goto sheriffs_horse
+walk sheriff
+wait 6
+look sheriff
+nod
+wait 3
+tend sheriff 9
+release
+wait 2
+press crouch_toggle
+walk sheriffs_horse
+key E
+wait 14
+turn 0 60
+wait 75
+key Space
+wait 95
+goto horse_town
+walk general_store
+look general_store
+key E
+wait 12
+walk storekeeper
+look storekeeper
+wait 0.5
+key E
+wait 22
+nod
+wait 18
+goto horse_town
+time 18.5
+wait 3
+story
+read screen 12
+moment_result

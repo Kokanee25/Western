@@ -838,6 +838,31 @@ func beats_due(day: int, h: float, hours: float) -> Array:
 	return out
 
 
+## The next thing in the `hours` after `h` a man sat letting the time pass gets up for (PlayerSleep's Z, #1879:
+## sat down on the funeral's morning, Z ran to half past seven and the sheriff was buried without him):
+## {ahead, till}, {} if there's none. `till` names it when Harlan knows it's coming ("" when it comes for him: Doc's runner).
+func wait_stop(day: int, h: float, hours: float) -> Dictionary:
+	var best := {}
+	var md: Dictionary = vf.data.get("morning", {})
+	for b: Dictionary in beats_due(day, h, hours):
+		var ahead := fposmod(float(b.hour) - h, 24.0)
+		var till := ""
+		if String(b.what) == "nolaw.funeral":
+			ahead = maxf(ahead - float(md.get("funeral_walk_h", 0.75)), 0.0)
+			till = "it's time to go up for the burying"
+		elif String(b.what) != "nolaw.sheriff_dies":
+			continue
+		if best.is_empty() or ahead < float(best.ahead):
+			best = {"ahead": ahead, "till": till}
+	# Doc's man to hear out (No Justice's camp), from the day after the burying.
+	var camp := Missions.act(&"no_justice_camp")
+	if ValleyFolk.murder_auto and not camp.is_empty() and Missions.ready(camp, day):
+		var from := float((camp.get("hours", [10.5, 18.0]) as Array)[0])
+		if from >= h and from - h <= hours and (best.is_empty() or from - h < float(best.ahead)):
+			best = {"ahead": from - h, "till": "the middle of the morning"}
+	return best
+
+
 ## Does the clock's `hour` come in the `hours` after `h` (round midnight too)?
 static func _within(h: float, hours: float, hour: float) -> bool:
 	var ahead := fposmod(hour - h, 24.0)
@@ -858,6 +883,7 @@ func _funeral_step(h: float) -> void:
 	var hours: Array = fd.get("hours", [10.0, 11.5])
 	if day == due and h < float(hours[1]):
 		_funeral_cue(h)
+		_dig_step(fd)
 	if vf.funeral != null and is_instance_valid(vf.funeral):
 		return
 	# The mourners set out `gather_h` before the service (#1526: they walk up, they don't pop in at 10:00).
@@ -874,14 +900,34 @@ func _funeral_step(h: float) -> void:
 		start_funeral({"over": true})
 
 
+## His grave's dug on the day before the mourners come (#1879: the hole, the earth and the spade were suddenly there at
+## 08:15 in front of a man stood waiting inside the fence): once you're not by it and can't see it. The funeral takes
+## it as it begins; you there since midnight, it digs its own then.
+func _dig_step(fd: Dictionary) -> void:
+	if not vf.grave_dug.is_empty() or (vf.funeral != null and is_instance_valid(vf.funeral)):
+		return
+	var g: Array = fd.get("grave", [-104.0, -197.0])
+	var at := Vector3(float(g[0]), vf.ground(float(g[0]), float(g[1])), float(g[1]))
+	if _by_grave(fd) or vf._you_see(at, float(fd.get("seen_m", 90.0))):
+		return
+	vf.grave_dug = Funeral.dig(vf.get_parent() as Node3D, vf, at)
+
+
+## You're up at the graveyard (within `stay_m` of his grave).
+func _by_grave(fd: Dictionary) -> bool:
+	var p := vf.get_tree().get_first_node_in_group(&"player") as Player if vf.is_inside_tree() else null
+	var g: Array = fd.get("grave", [-104.0, -197.0])
+	return p != null and Vector2(p.global_position.x - float(g[0]), p.global_position.z - float(g[1])).length() < float(fd.get("stay_m", 40.0))
+
+
 ## The funeral's hour told on its day (#1630; Cues `funeral`: the playtest missed its window, nobody
 ## said): from `from_h`, once, a runner's call in town or the word come out to you away from it.
 func _funeral_cue(h: float) -> void:
 	if Cues.told("funeral") or h < float(Cues.data("funeral").get("from_h", 7.5)):
 		return
 	var p := vf.get_tree().get_first_node_in_group(&"player") as Player if vf.is_inside_tree() else null
-	if p == null:
-		return
+	if p == null or _by_grave(vf._funeral_data):
+		return  # (up there already, #1879: "A boy runs down the street calling it" to a man alone on the hill)
 	var town := Vector2(p.global_position.x, p.global_position.z).length() < float(Cues.data("funeral").get("town_m", 220.0))
 	Cues.tell(p, "funeral", "in_town" if town else "away", vf._clock)
 

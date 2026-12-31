@@ -176,6 +176,7 @@ func test_a_hand_played_from_your_chair() -> void:
 	check(g.lifted, "lifted off the table")
 	var held := p.camera.get_node_or_null(^"CardHold") as Node3D
 	check(held != null and held.visible, "in your hand, before you")
+	check(p.wounds.hint_up().contains(Poker.spoken(g.your_cards()[0])) and p.wounds.hint_up().ends_with(Poker.name(g.your_cards())), "and told you in words (%s)" % p.wounds.hint_up())
 	check(g._card_mm.multimesh.instance_count < 5 * g.seats.size() + 12, "not on the table while you hold them")
 	p.cards.force_lift = false
 	# Your bet: raise by two (the limit's within reach); else, if the raises are spent, call.

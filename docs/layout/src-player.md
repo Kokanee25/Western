@@ -91,7 +91,8 @@
   the right hand (a HeldHand under the camera's `CardHold`, the held layer; the table's copy hidden: `CardGame.lift`).
   Keys on your bet: jump call/check, crouch's toggle fold, fire raise by your amount, forward/back the amount; at
   your draw left/right a card, jump mark it (it rides up, shaded), fire draw. `claims_fire` keeps a drink's sip off
-  fire then. `force_lift` (bridge `cards lift`).
+  fire then. `force_lift` (bridge `cards lift`). Lifted, the hint's slot has the hand in words (`in_words`, #1879:
+  your thumb's card in [ ], one you're throwing in ( )).
 - `PlayerPurse` (`player_purse.gd`, #1292; `config/drink.json` `purse`, `chip_cents`): `player.purse.cents`, `pay`,
   `take`, `money(c)` ("15 cents", "$3.40"), `say_paid`; saved (SaveGame player `purse`). CardGame buys your stake
   with it on sitting (`_buy_in`, `stack.you` chips) and cashes it back on getting up (`_cash_out`). Bridge `purse [CENTS]`.
@@ -145,7 +146,7 @@
   into a man, `steer()` turns your walk round him at `squeeze_pace` (a brush: his look, `cloth_*`, a bump); no
   headway for `nudge_after_s`, `nudge()` (take_push, a stagger; not V's shove, no `shove` deed) and his grumble
   (TownBarks `give_way.nudge`/`give_way.rude`); the `rude_after`-th in `rude_window_s` is a `rude` deed and the
-  regard's `manners_jostle`. Meta on a man: `hostile`, `drunk`, `busy`, `no_give_way`; a man held by a `SceneHold` claimed with `cast_give_way: false` stands (#1752). Tests `test_give_way.gd`
+  regard's `manners_jostle`. Meta on a man: `hostile`, `drunk`, `busy`, `no_give_way` (nor is a man `on_back`); a man held by a `SceneHold` claimed with `cast_give_way: false` stands (#1752). Tests `test_give_way.gd`
   (Doc in his doorway, a packed saloon B door to bar). #1987 (`test_no_justice_arrest_walk.gd`): the squeeze goes
   round a man away from where he's stepping (his spot, or how he's moved since asked: Joe's own brain steps him) and
   where the way goes on (`_goes_on`), the other side once if pinned on the world (`_on_the_world`); pressed to a wall
@@ -188,7 +189,8 @@ with its folk and the story running (`active`; tests `Notebook.forced`). Tests `
   first step), and none found and still held it looks again every `gap_again_s`, `gap_wide_m` to each side.
 - **Letting the time pass** (#1850; `PlayerSleep.pass_time`, `pass_time_from_seat`): sat in a chair by day, Z
   (`pass_time`, no pad button yet) fades to dark and puts the clock to 19:30 (`EVENING_H`), refused at
-  evening (never over the card table or the murder's hour) and as a sleep is (danger, a scene); no save. The
+  evening (never over the card table or the murder's hour) and as a sleep is (danger, a scene); no save. It stops
+  short for the story's next thing (`wait_now`, `FolkDayBook.wait_stop`, #1879: the burying, Doc's runner, his man). The
   barber's bath is the same pass, an hour, with lines shown over the dark (`during`, `last_line`).
 - The screen's lines (#1953, `PlayerWounds._show`): at most three; a pinned line (Act.prompt's story prompts, up their
   `FaceSpeech.read_seconds` at least; a given-up man's words) is pushed off only by another pinned one, never by talk.

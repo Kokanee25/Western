@@ -37,6 +37,8 @@ const WAKE_HOUR := 6.0
 ## Asleep less than this (h), you sleep through to the dawn after (you can't lie down at 05:40 to
 ## save and be up at 06:00: a sleep is a night).
 const LEAST_HOURS := 1.0
+## Up less than this (h) from a night's sleep, E at the bed is a second press, not a second night (`too_soon`).
+const UP_H := 1.0
 ## A bed within this of you (m, flat), and its height within BED_DY of your feet's.
 const REACH_M := 1.9
 const BED_DY := 1.3
@@ -52,8 +54,7 @@ const DARK_FRAMES := 12
 var _t := 0.0
 var _shot_at := -INF
 var _near: Node3D
-var _told_ago := INF
-const TOLD_GAP := 8.0
+const OFFER := "E: sleep till morning (saves the game)"
 ## Z sat (#1850): by day the time goes to this hour (the evening: the card game's on from 19:30, the
 ## notebook's `tonight`); from WAIT_FROM_H. Evening or night, an hour.
 const EVENING_H := 19.5
@@ -181,20 +182,38 @@ func _physics_process(delta: float) -> void:
 	var pressed := player.input_enabled and Input.is_action_just_pressed(&"interact")
 	# Looked for a few times a second (and on E), not every tick.
 	_look_t -= delta
-	_told_ago += delta
 	if _look_t > 0.0 and not pressed:
 		return
 	_look_t = LOOK_EVERY
 	var here := bed_here()
-	if here != _near:
-		_near = here
-		# Offered only when you could (#1531: the cabin's bed said so all through the standoff; E there
-		# still says why not).
-		if here != null and player.wounds and player.input_enabled and _told_ago > TOLD_GAP and why_not() == "":
-			_told_ago = 0.0
-			player.wounds.say("E: sleep till morning (saves the game)", 2.0)
+	_near = here
+	# Offered only when you could (#1531: the cabin's bed said so all through the standoff; E there still says why
+	# not), and up for as long as E would do it (#1879, as the doors' #1985: told once for 2 s, the words were gone
+	# or still up after a step had taken you off the bed, and in the dark E did nothing, twice).
+	if here != null and not pressed and player.wounds and player.input_enabled and why_not() == "" and too_soon() == "" and not scene_has_e():
+		player.wounds.hint(OFFER, LOOK_EVERY + 0.15)
 	if here != null and pressed and not scene_has_e():
+		refused = too_soon()
+		if refused != "" and why_not() == "":
+			player.wounds.say(refused, 2.5)
+			return
 		sleep(here)
+
+
+## Why E at a bed wouldn't be a night ("" if it would, #1879): another press as you get up at six, or the
+## burying's morning, and the sleep would run to the dawn after with the day gone unseen. (`sleep()` itself
+## still goes: the tools and tests sleep days through.)
+func too_soon() -> String:
+	var clock := player.get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
+	if clock == null:
+		return ""
+	var h := clock.time_of_day
+	if last.get("day", -1) == clock.day and not last.get("woken", false) and h - float(last.get("hour", h)) < UP_H:
+		return "You're only just up."
+	var folk := player.get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk
+	if folk != null and String(folk.daybook.wait_stop(clock.day, h, hours_to_dawn(h)).get("till", "")).contains("burying"):
+		return "Not this morning: they're burying the sheriff."
+	return ""
 
 
 ## A scene's E here (#2016: the sheriff's hold by Doc's spare cot; E said "Not now: there's something
@@ -218,7 +237,7 @@ func _wait_step() -> void:
 		return
 	var clock := player.get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
 	if clock and clock.day != _sat_told_day and hours_to_pass(clock.time_of_day) > 0.0 and why_not_wait() == "":
-		if player.wounds.hint("Z: let the time pass till evening", 3.0):
+		if player.wounds.hint("Z: let the time pass till %s" % wait_now(clock).till, 3.0):
 			_sat_told_day = clock.day
 
 
@@ -373,6 +392,17 @@ static func hours_to_pass(hour: float) -> float:
 	return 0.0
 
 
+## What Z would let pass now: {hours, till}: till evening, or the story's next thing if it comes first
+## (FolkDayBook.wait_stop, #1879: the burying, Doc's man).
+func wait_now(clock: DayCycle) -> Dictionary:
+	var h := hours_to_pass(clock.time_of_day if clock else 12.0)
+	var folk := player.get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk
+	var stop := folk.daybook.wait_stop(clock.day, clock.time_of_day, h) if folk != null and clock != null else {}
+	if stop.is_empty():
+		return {"hours": h, "till": "evening"}
+	return {"hours": minf(h, float(stop.ahead)), "till": String(stop.till) if String(stop.till) != "" else "evening"}
+
+
 ## Why the time can't be let pass now ("" if it can): sat, and nothing going on (as a sleep's).
 func why_not_wait() -> String:
 	if player == null or player.seat == null or not player.seat.seated():
@@ -382,6 +412,8 @@ func why_not_wait() -> String:
 	var clock := player.get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
 	if clock and hours_to_pass(clock.time_of_day) <= 0.0:
 		return "It's evening already."
+	if clock and float(wait_now(clock).hours) <= 0.05:
+		return "Not now: there's somewhere to be."
 	if player.wounds and player.wounds.physiology.total_bleed_rate() > 0.01:
 		return "You're bleeding."
 	if _t - _shot_at < SHOT_S:
@@ -402,7 +434,7 @@ func pass_time_from_seat() -> bool:
 			player.wounds.say(refused, 2.0)
 		return false
 	var clock := player.get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
-	var h := hours_to_pass(clock.time_of_day if clock else 12.0)
+	var h := float(wait_now(clock).hours)
 	var ok: bool = await pass_time(h, &"wait")
 	if ok and player.wounds and clock:
 		player.wounds.say("You let the time go by. %s." % clock.get_clock_text(), 3.0)

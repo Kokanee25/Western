@@ -63,6 +63,7 @@ var _gather_t := 0.0
 ## A mourner walking out of the building he's in to the street (#2016: the widow at Doc's bedside on
 ## Day 3's Continue; the town's ways don't reach inside its rooms): id -> the points left (world).
 var _out_of: Dictionary = {}
+var _lane := PackedVector3Array()
 ## The Baron's offer not made (the widow not at the grave): her refusal isn't said either.
 var _no_offer := false
 var _waited_widow := false
@@ -199,6 +200,12 @@ func _way_out() -> Vector3:
 # --- The place: plain blocks (stand-ins) -----------------------------------------------------------
 
 func _block(n: String, size: Vector3, at: Vector3, colour: Color, solid := true) -> Node3D:
+	var body := _block_on(street, n, size, at, colour, solid)
+	_made.append(body)
+	return body
+
+
+static func _block_on(on: Node3D, n: String, size: Vector3, at: Vector3, colour: Color, solid := true) -> Node3D:
 	var body: Node3D = StaticBody3D.new() if solid else Node3D.new()
 	body.name = n
 	var mesh := MeshInstance3D.new()
@@ -216,10 +223,33 @@ func _block(n: String, size: Vector3, at: Vector3, colour: Color, solid := true)
 		bs.size = size
 		shape.shape = bs
 		body.add_child(shape)
-	street.add_child(body)
+	on.add_child(body)
 	body.global_position = at + Vector3.UP * size.y * 0.5
-	_made.append(body)
 	return body
+
+
+## The sheriff's grave is the one dug ahead (Burial's own aren't).
+func _digs_ahead() -> bool:
+	return true
+
+
+## The hole and the earth from it at its head, at `g`: [the hole, the earth].
+static func dig(on: Node3D, f: ValleyFolk, g: Vector3) -> Array:
+	var hole := _block_on(on, "OpenGrave", Vector3(2.3, 0.02, 0.95), g, Color(0.05, 0.04, 0.035), false)
+	hole.add_child(GraveDressing.rim(Vector2(2.3, 0.95)))  # (art's, #2163: the hole's lip of thrown earth)
+	var at := Vector3(g.x - 2.3, f.ground(g.x - 2.3, g.z - 0.1), g.z - 0.1)
+	var heaped := _block_on(on, "GraveEarth", Vector3(1.5, 0.28, 2.3), at, Color(0.33, 0.25, 0.18))
+	# Drawn as a heap of earth with the gravedigger's spade stood in it (art's GraveDressing, #2163: the
+	# stand-in was stacked boxes); the box above is its body only.
+	(heaped.get_child(0) as MeshInstance3D).visible = false
+	var heap := GraveDressing.heap(Vector3(1.7, 0.62, 2.7))
+	heaped.add_child(heap)
+	heap.position = Vector3(0.0, -0.14, 0.0)
+	var spade := GraveDressing.spade()
+	heaped.add_child(spade)
+	spade.position = Vector3(0.42, 0.13, 0.55)
+	spade.rotation = Vector3(deg_to_rad(7.0), deg_to_rad(64.0), deg_to_rad(-9.0))
+	return [hole, heaped]
 
 
 func _make_place() -> void:
@@ -237,19 +267,17 @@ func _make_place() -> void:
 		i += 1
 	# His: the hole (a dark patch: the ground isn't dug), the earth from it at its head, the box on
 	# two boards across it.
-	open_grave = _block("OpenGrave", Vector3(2.3, 0.02, 0.95), spot([0.0, 0.0]), Color(0.05, 0.04, 0.035), false)
-	open_grave.add_child(GraveDressing.rim(Vector2(2.3, 0.95)))  # (art's, #2163: the hole's lip of thrown earth)
-	earth = _block("GraveEarth", Vector3(1.5, 0.28, 2.3), spot([-2.3, -0.1]), dirt)
-	# Drawn as a heap of earth with the gravedigger's spade stood in it (art's GraveDressing, #2163: the
-	# stand-in was stacked boxes); the box above is its body only.
-	(earth.get_child(0) as MeshInstance3D).visible = false
-	var heap := GraveDressing.heap(Vector3(1.7, 0.62, 2.7))
-	earth.add_child(heap)
-	heap.position = Vector3(0.0, -0.14, 0.0)
-	var spade := GraveDressing.spade()
-	earth.add_child(spade)
-	spade.position = Vector3(0.42, 0.13, 0.55)
-	spade.rotation = Vector3(deg_to_rad(7.0), deg_to_rad(64.0), deg_to_rad(-9.0))
+	# (Dug before anyone's up, #1879: FolkDayBook has it there from the morning's start, `dig`.)
+	var dug: Array = folk.grave_dug if _digs_ahead() else []
+	if dug.size() == 2 and is_instance_valid(dug[0]) and is_instance_valid(dug[1]):
+		_made.append_array(dug)
+	else:
+		dug = dig(street, folk, grave)
+		_made.append_array(dug)
+	if _digs_ahead():
+		folk.grave_dug = []
+	open_grave = dug[0]
+	earth = dug[1]
 	for bx: float in [-0.7, 0.7]:
 		boards.append(_block("GraveBoard", Vector3(0.18, 0.04, 1.5), spot([bx, 0.0], 0.02), old_wood, false))
 	carry = _carry_for()
@@ -396,6 +424,8 @@ func _carry_for() -> CoffinCarry:
 	var b: Array = data.get("bearers", ["undertaker", "townsman"])
 	c.door = _door_of(StringName(b[0]), grave)
 	c.near = spot(data.get("carry_to", [2.0, 1.0]), 0.05)
+	for xz: Array in (data.get("lane", {}) as Dictionary).get("line", []):
+		c.way.append(Vector3(float(xz[0]), folk.ground(float(xz[0]), float(xz[1])), float(xz[1])))
 	c.rest = Transform3D(Basis.IDENTITY, spot([0.0, 0.0], 0.06))
 	return c
 
@@ -413,6 +443,8 @@ func _carry_step(delta: float) -> void:
 	carry.help = man(StringName(b[1]))
 	if _clock_n == null or not is_instance_valid(_clock_n):
 		_clock_n = clock()  # (once: Act.clock looks it up through the tree)
+	var p := player()
+	carry.you = p.global_position if p else Vector3.INF
 	carry.step(street, delta, _clock_n.day if _clock_n else 1, _clock_n.time_of_day if _clock_n else -1.0, not _spot_seen(grave))
 	if carry.coffin != null:
 		coffin = carry.coffin
@@ -463,13 +495,39 @@ func _arrive_step() -> void:
 		var at := spot(_spot_xz(id), 0.05)
 		if _flat(m.global_position, at) < float(data.get("placed_m", 25.0)):
 			continue
-		if folk._you_see(m.global_position, 120.0) or _spot_seen(at):
+		if folk._you_see(m.global_position, 120.0):
+			continue
+		if _spot_seen(at):
+			_on_up(id, m)
 			continue
 		m.global_position = at
 		_out_of.erase(id)
 		var br := m.get_node_or_null(^"Brain") as CivilianBrain
 		if br:
 			br.go_to(at, grave + Vector3.UP * 0.3)
+
+
+## You stood at the grave, a man on his way out of your sight and well off: he's on up the lane, as far as you still
+## wouldn't see him, and walks the rest before you (#1879: the widow and the preacher came up from the far end of town
+## while the town stood waiting, most of an hour past ten). Looked for once a second, one man a tick.
+func _on_up(id: StringName, m: HumanBody) -> void:
+	var p := player()
+	if p == null or _out_of.has(id) or (Engine.get_physics_frames() + men.keys().find(id) * 5) % 30 != 0:
+		return
+	if _lane.is_empty():
+		for xz: Array in (data.get("lane", {}) as Dictionary).get("line", []):
+			_lane.append(Vector3(float(xz[0]), folk.ground(float(xz[0]), float(xz[1])), float(xz[1])))
+	# (At the lane's own points, where the town's ways take him up from: put between two he'd walk back to one first.)
+	var on := CoffinCarry.further_on(folk, _lane, m.global_position, p.global_position, 1000.0)
+	var br := _brain(id)
+	if on.is_empty() or br == null:
+		return
+	# In a string up the lane: not till the last one there has walked on a few steps, never one in another.
+	for o: Variant in men.values():
+		if is_instance_valid(o) and o != m and _flat((o as HumanBody).global_position, on[0]) < 2.0:
+			return
+	m.global_position = on[0]
+	br.go_to(spot(_spot_xz(id), 0.05), grave + Vector3.UP * 0.3)
 
 
 ## A man walking out of a building (`_out_of`): point by point to its street door, then up to his spot.
@@ -645,8 +703,9 @@ func _physics_process(delta: float) -> void:
 					_waited_widow = true
 					_note("waiting for the widow")
 			# (Nor without him: the coffin on its boards; waited for as long as the rest, then it's there.)
+			# (#1879: on their shoulders and on the way, as long as she is: it isn't there out of the air.)
 			if carry and not carry.done():
-				if waited <= float(data.get("gather_s", 150.0)) * _pace():
+				if waited <= (float(data.get("widow_wait_s", 360.0)) if near and carry.borne else float(data.get("gather_s", 150.0)) * _pace()):
 					ready = false
 				elif ready and (near or waited > float(data.get("gather_s", 150.0)) * _pace()):
 					carry.put_down(street, _day(), _hour())

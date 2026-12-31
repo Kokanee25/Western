@@ -150,6 +150,34 @@ func test_sleep_saves_wakes_at_dawn_and_loads_the_same() -> void:
 	check(get_tree().root.find_child("LoadCover", true, false) == null, "the black's lifted")
 
 
+## #1879: pressed again as you got up at six, E slept the whole next day away; the burying's morning too.
+func test_a_second_e_at_dawn_isnt_a_second_night() -> void:
+	await _valley()
+	var p := _player()
+	p.sleep.slot = SLOT
+	var clock := valley.get_node(^"DayCycle") as DayCycle
+	clock.day = 1
+	clock.set_time(21.0)
+	await physics_frames(20)
+	check(_by_a_bed(p) != null, "by a bed")
+	await physics_frames(3)
+	check(await p.sleep.sleep(), "a night's sleep (%s)" % p.sleep.refused)
+	check_eq(p.sleep.too_soon(), "You're only just up.", "at six, just up")
+	Input.action_press(&"interact")
+	await physics_frames(2)
+	Input.action_release(&"interact")
+	await physics_frames(5)
+	check(not p.sleep.sleeping and clock.day == 2, "E again: still day 2 (day %d)" % clock.day)
+	clock.pass_hours(2.0)
+	check_eq(p.sleep.too_soon(), "", "later you may")
+	StoryState.set_fact("nolaw.murder", "done", 1, 22.0)
+	StoryState.set_fact("nolaw.sheriff", "dead", 1, 23.0)
+	var was := ValleyFolk.murder_auto
+	ValleyFolk.murder_auto = true
+	check(p.sleep.too_soon().contains("burying"), "not on the burying's morning (%s)" % p.sleep.too_soon())
+	ValleyFolk.murder_auto = was
+
+
 func test_no_sleep_in_a_fight_or_bleeding() -> void:
 	await _valley()
 	var p := _player()
@@ -339,3 +367,48 @@ func test_every_bed_offers_the_sleep() -> void:
 		if p.sleep.bed_here() != bed:
 			bad.append("%s (%s; chair %s)" % [bed.name, p.sleep.bed_here(), p.seat.chair_here()])
 	check(bad.is_empty(), "every bed offers the sleep (not: %s)" % ", ".join(bad))
+
+
+## The offer's up as long as E would do it, and gone with it (#1879: told once for 2 s, then a step took the critic off
+## the bed in the dark with the words still up, and E did nothing, twice).
+func test_the_offer_stays_while_e_would_sleep() -> void:
+	await _valley()
+	var p := _player()
+	var bed := _by_a_bed(p)
+	if not check(bed != null, "a bed"):
+		return
+	await physics_frames(30)
+	check_eq(p.wounds.hint_up(), PlayerSleep.OFFER, "offered")
+	await physics_frames(60 * 10)
+	check_eq(p.wounds.hint_up(), PlayerSleep.OFFER, "and still, ten seconds on")
+	p.global_position += p.global_basis.z * 4.0
+	p.rotation.y += PI
+	await wait_until(func() -> bool: return p.sleep.bed_here() == null and p.wounds.hint_up() != PlayerSleep.OFFER, 60 * 4)
+	check(p.wounds.hint_up() != PlayerSleep.OFFER, "off it, gone")
+
+
+## Up off every wall bench you're on the bench's own side of the wall, on its floor (#1879: the New Occidental's
+## landing: "behind it" was outside the east wall, a storey up).
+func test_up_off_a_wall_bench_you_re_not_through_the_wall() -> void:
+	await _valley()
+	var p := _player()
+	var n := 0
+	var bad: Array[String] = []
+	for s: Node in get_tree().get_nodes_in_group(&"kit_seats"):
+		var c := s as KitProp
+		if c == null or not String(c.kit_id).contains("bench") or c.seated != null or c.loose:
+			continue
+		await physics_frames(1)
+		if not p.seat.sit(c):
+			continue
+		n += 1
+		await physics_frames(3)
+		var at := p.global_position
+		p.seat.stand()
+		await physics_frames(40)
+		var q := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.4, p.global_position + Vector3.UP * 1.4, Layers.WORLD)
+		q.exclude = [p.get_rid()]
+		if absf(p.global_position.y - at.y) > 0.6 or not World.space(p).intersect_ray(q).is_empty():
+			bad.append("%s: sat %s, up %s" % [c.get_path(), at, p.global_position])
+	check(n >= 3, "benches sat on (%d)" % n)
+	check(bad.is_empty(), "stood up through a wall: %s" % "; ".join(bad))

@@ -59,7 +59,7 @@
     "refuse_days": 3
   },
   "hand": {"_doc": "#1294: your cards in your hand (PlayerCards), in the camera's space (m): `down` out of sight, `up` held to read (lifted over `lift_s`, tipped back `tilt_deg`), fanned `fan_deg` a card, the hand `hand_at` from the fan's foot; lifted by aim or by looking down past `look_down_deg`.",
-    "down": [0.08, -0.4, -0.3], "up": [0.03, -0.11, -0.27], "lift_s": 0.35, "tilt_deg": -22.0, "fan_deg": 15.0,
+    "down": [0.08, -0.4, -0.3], "up": [0.03, -0.06, -0.27], "lift_s": 0.35, "tilt_deg": -22.0, "fan_deg": 15.0,
     "hand_at": [0.004, -0.045, -0.045], "look_down_deg": 42.0},
   "say_chance": 0.55,
   "say_gap_s": 2.5,
@@ -100,7 +100,7 @@
       "Another, then.", "Somebody cut.", "Let's see if these are any kinder.", "Ante up. You know the price."],
     "your_turn": ["Your bet, mister.", "Up to you, friend.", "Mister?", "You in or out?"],
     "check": ["Check.", "I'll knock.", "Check."],
-    "bet": ["A dollar.", "I'll bet.", "Bet two bits more'n it's worth.", "Bet."],
+    "bet": ["I'll open.", "I'll bet.", "Bet two bits more'n it's worth.", "Bet."],
     "call": ["I'll see that.", "Call.", "Don't mind if I do.", "See you."],
     "raise": ["And one more.", "Raise.", "Let's make it worth the lamp oil."],
     "fold": ["Ain't my night.", "I'm out.", "Fold.", "Hell with it."],

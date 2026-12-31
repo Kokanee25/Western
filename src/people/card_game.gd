@@ -82,6 +82,8 @@ var speed := 1.0
 ## &"stopped".
 var state := &"idle"
 var stop_reason := &""
+## What the table last put on your screen (`_prompt`).
+var _prompted := ""
 ## Whoever's keeping it stopped (an act): reason -> true.
 var holds := {}
 var hands := 0
@@ -375,6 +377,7 @@ func interrupt(reason: StringName, hold_it := false) -> void:
 	_let_seats_go()
 	_calm = 0.0
 	_you_turn = false
+	_unsay_turn()
 	_reach.clear()
 	interrupted.emit(reason)
 
@@ -1455,6 +1458,20 @@ func _lines(who: Node3D, kind: String) -> Array:
 	return out.map(func(w: Variant) -> String: return String(w.text) if w is Dictionary else String(w))  # (a wording may be {text, needs}, #2089)
 
 
+## `text` with its {slots} filled, a sentence begun by one in a capital (#1879: "Not your hand, friend. a full house, ...").
+static func filled(text: String, fill: Dictionary) -> String:
+	for k: String in fill:
+		var slot := "{%s}" % k
+		var at := text.find(slot)
+		while at >= 0:
+			var v := String(fill[k])
+			if v != "" and (at == 0 or text.substr(0, at).strip_edges().right(1) in [".", "!", "?"]):
+				v = v[0].to_upper() + v.substr(1)
+			text = text.substr(0, at) + v + text.substr(at + slot.length())
+			at = text.find(slot, at + v.length())
+	return text
+
+
 ## A line of `kind` from him (sometimes: say_chance, a man at most every say_gap_s; `always`).
 func _say(who: Variant, kind: String, fill := {}, always := false, to: Node3D = null) -> void:
 	if who == null or not is_instance_valid(who) or not who is HumanBody:
@@ -1491,8 +1508,7 @@ func _say(who: Variant, kind: String, fill := {}, always := false, to: Node3D = 
 	var own_needs := Speech.wording_needs("card." + kind, text)
 	if not who_hears.is_empty():
 		vf.barks.hear(who_hears, TownBarks.key_of("card." + kind, text), vf.town_day())
-	for k: String in fill:
-		text = text.replace("{%s}" % k, String(fill[k]))
+	text = filled(text, fill)
 	_said[id] = _clock
 	# Timed on its own (inside `card_game`): its listeners are the faces', the subtitles', the news's.
 	var t0 := Prof.start()
@@ -1513,6 +1529,15 @@ func _prompt(text: String, seconds: float) -> void:
 	var p := get_tree().get_first_node_in_group(&"player") as Player if is_inside_tree() else null
 	if p and p.wounds and p.seat and p.seat.seated() and chairs.has(p.seat.chair):
 		p.wounds.say(text, seconds)
+		_prompted = text
+
+
+## The table's last word to you down with the hand it was for (#1879: "Your draw: ..." up 12 s over Cody's shouting).
+func _unsay_turn() -> void:
+	var p := get_tree().get_first_node_in_group(&"player") as Player if is_inside_tree() and _prompted != "" else null
+	if p and p.wounds:
+		p.wounds.unsay(_prompted)
+	_prompted = ""
 
 
 func _reach_for(id: String, side: String, at: Vector3, seconds: float) -> void:

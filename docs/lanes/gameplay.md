@@ -85,7 +85,7 @@ session; no history (`docs/status/`). Under 10 KB.
   no memory in it, nothing drops. Next: #2324 (after #2209).
 - **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
-  Open: the blind run (#1873); no sheriff's-clue entry.
+  Open: the blind runs' leftovers (#2315); no sheriff's-clue entry.
 - **A load (#2001, #2016):** nothing starts while `SaveGame.load_waits()`; a scene takes the living actor
   (`FolkRoster._take_live`); a scene's E isn't the bed's (`PlayerSleep.scene_has_e`). Saves: `tests/saves/`.
 - **Saving by sleeping** (#1154; LAYOUT "src/save"). Open: Harlan's bed (#1126).

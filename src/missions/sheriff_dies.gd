@@ -213,8 +213,7 @@ static func lay_on(man: HumanBody, cot: KitProp) -> void:
 	var foot := cot.global_transform * Vector3(0.0, top, foot_z)
 	var head := cot.global_transform * Vector3(0.0, top, foot_z - head_up)
 	# Facing his head's way the rig lies head toward his +z: turn him to face his feet.
-	man.global_transform = Transform3D(Basis(Vector3.UP, atan2(-(foot - head).x, -(foot - head).z)), foot)
-	man.pose_now(&"on_back")
+	man.lay_posed(Transform3D(Basis(Vector3.UP, atan2(-(foot - head).x, -(foot - head).z)), foot), &"on_back")
 	_cover_legs(man, cot, top, foot_z)
 
 
@@ -871,8 +870,13 @@ func _after_step(delta: float) -> void:
 			and _flat(p.global_position, wife.global_position) < float(data.get("widow_m", 12.0)):
 		_widow_said = true
 		agains.due("widow", true, t, 0.0)
-		_say(wife, line("widow_again"))
-	var seen_m := float(data.get("after_seen_m", 25.0))
+		# (#1879: you slept in Doc's spare bed and she said "Tomorrow" on the morning itself.)
+		_say(wife, line("widow_today" if _night_over() else "widow_again"))
+	# A night slept or let go by: they've gone their ways in it, and his body with them, whether or not you lay in the
+	# next bed (#1879: at six the next morning the three of them were as you'd left them).
+	var seen_m := float(data.get("after_seen_m", 25.0)) if not _night_over() else -1.0
+	if _night_over():
+		_after_t = INF
 	if not _doctor_gone and _gone_unseen(doctor, &"doctor", seen_m):
 		_doctor_gone = true
 		doctor = null
@@ -893,6 +897,12 @@ func _after_step(delta: float) -> void:
 			wife = null
 	if body_gone and _wife_gone and _doctor_gone and hold != null and hold.on:
 		hold.release()
+
+
+## Another day than the one he died on.
+func _night_over() -> bool:
+	var c := clock()
+	return c != null and c.day > int((StoryState.when.get("nolaw.sheriff", [c.day, 0.0]) as Array)[0])
 
 
 ## An act's man out of the world back to the folk (a day man to his day), once you can't see him.

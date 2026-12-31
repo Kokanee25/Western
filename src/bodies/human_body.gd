@@ -7735,6 +7735,20 @@ func pose_now(p: StringName) -> void:
 	wake()
 
 
+## Laid down in pose `p` at `xf`, whatever he was doing (#1879: the sheriff, limp on the floor by his cot, spoke his
+## last words from under it: posing a limp man does nothing): off the ragdoll, the rise or the stumble first.
+func lay_posed(xf: Transform3D, p: StringName) -> void:
+	if limp:
+		_rebuild_rig()
+	elif rising:
+		_rig.transform = Transform3D.IDENTITY
+	rising = false
+	prone = false
+	stumbling = 0.0
+	global_transform = xf
+	pose_now(p)
+
+
 ## His ragdoll laid out straight (#1872): every part where the standing rig has it at rest (legs straight,
 ## arms by his sides), under `rig` (his feet at its origin, his head along its +Y, his front its -Z), at
 ## rest. A man let down off a shoulder: laid as he hung, folded double at the hips with his trunk down

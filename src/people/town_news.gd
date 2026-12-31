@@ -1531,7 +1531,7 @@ func line_of(pid: StringName, rid: int, to := &"") -> String:
 			slots.Whom = "I"
 		elif v.whom == pid:
 			slots.whom = "me"  # (#2038: the woman pestered telling it)
-			slots.Whom = "Me"
+			slots.Whom = "I"  # (a sentence's subject, as #1529's; #1879: "Me had to send the rancher home himself")
 		if v.get("harlan", false) and to == HARLAN:
 			head = [base + ".you", base]
 		elif v.who != &"":

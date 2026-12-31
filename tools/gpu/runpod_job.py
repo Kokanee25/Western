@@ -210,6 +210,24 @@ def catalog_order():
     return [i for _, _, i in sorted(good)] + rest
 
 
+def create_or_wait(pubkey, run_name, create_=None, sleep=time.sleep, now=time.time):
+    """create(), and when no card's free, again every CARD_EVERY_S until CARD_WAIT_MIN are up (a request's tries
+    share it). The build in hand took 15 minutes to make and waiting costs nothing: no pod is running (#1879)."""
+    global _wait_until
+    create_ = create_ or create
+    if _wait_until is None:
+        _wait_until = now() + CARD_WAIT_MIN * 60
+    told = False
+    while True:
+        pod = create_(pubkey, run_name)
+        if pod or now() + CARD_EVERY_S > _wait_until:
+            return pod
+        if not told:
+            log(f"no card free: trying again every {CARD_EVERY_S} s for up to {CARD_WAIT_MIN} min")
+            told = True
+        sleep(CARD_EVERY_S)
+
+
 def create(pubkey, run_name):
     for gpu, cloud in catalog_order():
         if gpu in SKIP_GPUS:
@@ -233,7 +251,19 @@ def create(pubkey, run_name):
     return None
 
 
-def wait_ssh(pod_id, minutes=15):
+## The longest a pod may take to come up (minutes): they take seconds to two minutes (#1879: one never did, in 15).
+POD_UP_MIN = 3
+## Pods tried for one request before it fails, none begun later than TRY_FOR_MIN after the first: a bad pod is let go
+## in a minute or three for a cent, and the build it carries takes 15 to 25 to make again (#1879: 3 bad in a row).
+POD_TRIES = 10
+TRY_FOR_MIN = 35
+## How long a request waits for a card to come free, all its tries together (minutes), and between looks (s).
+CARD_WAIT_MIN = 20
+CARD_EVERY_S = 45
+_wait_until = None
+
+
+def wait_ssh(pod_id, minutes=POD_UP_MIN):
     deadline = time.time() + minutes * 60
     last = None
     while time.time() < deadline:
@@ -336,7 +366,7 @@ def run(args):
     key = os.path.join(tmp, "id")
     subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", key, "-C", "render-job"], check=True)
     pub = open(key + ".pub").read().strip()
-    pod = create(pub, args.name)
+    pod = create_or_wait(pub, args.name)
     if not pod:
         job["error"] = "no GPU pod could be made (no capacity in the list, or the API refused): see the log"
         json.dump(job, open(os.path.join(args.out, "job.json"), "w"), indent=1)
@@ -351,6 +381,7 @@ def run(args):
         p, host, port = wait_ssh(pod_id)
         if not host:
             job["error"] = "the pod never offered SSH"
+            job["no_ssh"] = True
             raise RuntimeError(job["error"])
         if p:
             job["data_center"] = p.get("dataCenterId") or job.get("data_center")
@@ -363,6 +394,12 @@ def run(args):
             time.sleep(5)
         t = time.time()
         pod_.ssh("mkdir -p /job", check=True)
+        # (#1879: no driver's graphics library mounted: known now, in a second, not after a 5-minute upload.)
+        if pod_.ssh("ldconfig 2>/dev/null; ldconfig -p | grep -q libGLX_nvidia.so.0 || "
+                    "ls /usr/lib/x86_64-linux-gnu/libGLX_nvidia.so.0 >/dev/null 2>&1 || exit 7", timeout=60) == 7:
+            job["no_vulkan"] = True
+            job["error"] = "the pod's driver has no graphics libraries: let go"
+            raise RuntimeError(job["error"])
         if args.bundle and os.path.getsize(args.bundle) > 0:   # none: a probe (the GPU and Vulkan only)
             # (#1927: a pod's link stalled and the 3.3 GB bundle crawled for 115 minutes until the run's limit
             # cancelled it and the two films queued behind it; it normally takes ~4. A slow pod is let go.)
@@ -446,24 +483,50 @@ def is_live(request):
     return False
 
 
-def run_once_more(args):
-    """run(), and when the pod gave no Vulkan surface or its link was too slow, once more on another pod
-    (#1853, #1855, #2127), and on another card (after a slow link, #2127; after no Vulkan surface, #2163: three
-    jobs in one day lost both tries to RTX A4000 pods while the A4500s drew)."""
-    rc = run(args)
+def pod_fault(job):
+    """Why a failed job was its pod's fault, not the request's ("" if it wasn't): worth another pod."""
+    if job.get("no_vulkan"):
+        return "no Vulkan surface on that pod"
+    if job.get("slow_link"):
+        return "that pod's link was too slow"
+    if job.get("no_ssh"):
+        return "that pod never came up"
+    return ""
+
+
+def run_once_more(args, run_=None):
+    """run(), and when the pod gave no Vulkan surface, its link was too slow or it never came up (#1879), again on
+    another pod, POD_TRIES in all (#1853, #1855, #2127), and on another card (after a slow link, #2127; after no
+    Vulkan surface, #2163: three jobs in one day lost both tries to RTX A4000 pods while the A4500s drew). Never
+    once a pod wasn't seen gone (rc 5): one at a time."""
+    run_ = run_ or run
     out_job = os.path.join(args.out, "job.json")
-    if rc != 0 and os.path.exists(out_job):
-        first = json.load(open(out_job))
-        if first.get("no_vulkan") or first.get("slow_link"):
-            if first.get("gpu"):
-                SKIP_GPUS.add(first["gpu"])
-            log(f"no Vulkan surface on that pod: trying one more, not on {first.get('gpu')}" if first.get("no_vulkan")
-                else f"that pod's link was too slow: trying one more, not on {first.get('gpu')}")
-            args.name = args.name + "-b"
-            rc = run(args)
-            j = json.load(open(out_job))
-            j["first_try"] = {k: first.get(k) for k in ("gpu", "cloud", "pod_minutes", "cost_estimate", "error")}
+    base = args.name
+    tries = []
+    global _wait_until
+    _wait_until = None
+    t0 = time.time()
+    for n in range(POD_TRIES):
+        if n:
+            args.name = f"{base}-{chr(ord('a') + n)}"
+        rc = run_(args)
+        if not os.path.exists(out_job):
+            return rc
+        j = json.load(open(out_job))
+        if tries:
+            j["first_try"] = tries[0]
+            j["tries"] = tries
             json.dump(j, open(out_job, "w"), indent=1)
+        why = pod_fault(j)
+        if rc in (0, 5) or not why or n == POD_TRIES - 1 or time.time() - t0 > TRY_FOR_MIN * 60:
+            return rc
+        tries.append({k: j.get(k) for k in ("gpu", "cloud", "pod_minutes", "cost_estimate", "error")})
+        if j.get("gpu"):
+            SKIP_GPUS.add(j["gpu"])
+            if all(g in SKIP_GPUS for g in (BUDGET or {}).get("gpus", [])):
+                SKIP_GPUS.clear()   # every card's had its turn: another machine with one of them may be sound
+                SKIP_GPUS.add(j["gpu"])
+        log(f"{why}: trying another, not on {j.get('gpu')}")
     return rc
 
 
@@ -473,6 +536,31 @@ def self_test():
     assert refusal(10.0, 0, b, 60) is None
     assert upload_minutes(3300 * 1048576, 14.0) < 5 and upload_minutes(3300 * 1048576, 2.0) > UPLOAD_MAX_MIN
     assert upload_minutes(3300 * 1048576, 0.0) == float("inf")
+    # Another pod after a pod's own fault, POD_TRIES at most; not after the request's, nor with a pod still there.
+    skipped = set(SKIP_GPUS)
+    for seq, want in (([(1, "no_ssh"), (1, "slow_link"), (0, "")], (0, 3)), ([(1, "no_ssh")] * (POD_TRIES + 2), (1, POD_TRIES)),
+                      ([(1, ""), (0, "")], (1, 1)), ([(5, "no_ssh"), (0, "")], (5, 1))):
+        with tempfile.TemporaryDirectory() as d:
+            ran = []
+
+            def fake(a, seq=seq, ran=ran):
+                code, fault = seq[len(ran)]
+                ran.append(a.name)
+                json.dump({"gpu": "G%d" % len(ran), fault or "x": True}, open(os.path.join(a.out, "job.json"), "w"))
+                return code
+            got = run_once_more(argparse.Namespace(out=d, name="t"), fake)
+            assert (got, len(ran)) == want and len(set(ran)) == len(ran), (seq, got, ran)
+    SKIP_GPUS.clear()
+    SKIP_GPUS.update(skipped)
+    # No card free: looked for again till one is, or the wait's up (#1879).
+    global _wait_until
+    for free_at, want in ((3, "pod"), (10 ** 6, None)):
+        clock, looks = [0.0], []
+        _wait_until = None
+        got = create_or_wait("", "t", lambda *_a: looks.append(1) or ("pod" if len(looks) == free_at else None),
+                             lambda s: clock.__setitem__(0, clock[0] + s), lambda: clock[0])
+        assert got == want and clock[0] <= CARD_WAIT_MIN * 60 and (want or len(looks) > 10), (free_at, got, len(looks))
+    _wait_until = None
     assert refusal(29.71, 0, b, 60) is not None          # 29.71 + 0.30 > 30
     assert refusal(29.2, 2, b, 60) is not None           # two running: 29.2 + 3 x 0.30 = 30.1
     assert refusal(28.0, 2, b, 60) is None
