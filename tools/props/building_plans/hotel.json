@@ -4755,8 +4755,8 @@
       "gpt_opera_glasses"
      ],
      "at": [
-      8.87,
-      5.72
+      8.83,
+      5.67
      ],
      "facing": 190
     },
@@ -5776,15 +5776,15 @@
      "kit": "work_apron",
      "job": "A ticking work apron on its peg",
      "qty": 1,
-     "place": "on a peg by the door",
+     "place": "on a peg on the kitchen's wall",
      "source": [
       "gpt_work_apron"
      ],
      "at": [
-      9.819,
-      21.9
+      7.117,
+      21.4
      ],
-     "facing": 270
+     "facing": 90
     }
    ]
   },
@@ -6222,8 +6222,8 @@
       "gpt_butcher_block"
      ],
      "at": [
-      6.3,
-      21.4
+      6.35,
+      20.95
      ],
      "facing": 0
     },
@@ -6237,8 +6237,8 @@
       "gpt_meat_cleaver"
      ],
      "at": [
-      6.28,
-      21.42
+      6.33,
+      20.97
      ],
      "facing": 215
     },
@@ -6247,12 +6247,12 @@
      "kit": "hanging_mallard",
      "job": "A mallard drake hung by the feet for Sunday",
      "qty": 1,
-     "place": "on the wall between the icebox and the meat safe",
+     "place": "on the wall over the icebox",
      "source": [
       "gpt_hanging_mallard"
      ],
      "at": [
-      3.12,
+      2.62,
       18.388
      ],
      "facing": 0

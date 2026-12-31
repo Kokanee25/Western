@@ -7039,9 +7039,9 @@
 					"id": "opera_glasses",
 					"kit": "opera_glasses",
 					"at": [
-						8.87,
+						8.83,
 						4.975,
-						5.72
+						5.67
 					],
 					"facing": 190,
 					"use": "Opera glasses in ivory and brass, 11 cm"
@@ -7062,7 +7062,7 @@
 					"kit": "dressing_robe",
 					"at": [
 						4.99,
-						4.687,
+						4.655,
 						3.0
 					],
 					"facing": 180,
@@ -7073,7 +7073,7 @@
 					"kit": "unpacked_shirt",
 					"at": [
 						5.43,
-						4.687,
+						4.655,
 						3.0
 					],
 					"facing": 184,
@@ -7281,9 +7281,9 @@
 					"id": "butcher_block",
 					"kit": "butcher_block",
 					"at": [
-						6.3,
+						6.35,
 						0,
-						21.4
+						20.95
 					],
 					"facing": 0,
 					"use": "The kitchen's chopping block, 76 cm high"
@@ -7292,9 +7292,9 @@
 					"id": "meat_cleaver",
 					"kit": "meat_cleaver",
 					"at": [
-						6.28,
+						6.33,
 						0.752,
-						21.42
+						20.97
 					],
 					"facing": 215,
 					"use": "The cook's cleaver, 49 cm, its tang riveted through the handle"
@@ -7303,8 +7303,8 @@
 					"id": "hanging_mallard",
 					"kit": "hanging_mallard",
 					"at": [
-						3.12,
-						1.8,
+						2.62,
+						1.95,
 						18.388
 					],
 					"facing": 0,
@@ -7424,11 +7424,11 @@
 					"id": "work_apron",
 					"kit": "work_apron",
 					"at": [
-						9.819,
+						7.117,
 						1.45,
-						21.9
+						21.4
 					],
-					"facing": 270,
+					"facing": 90,
 					"use": "A ticking work apron on its peg"
 				},
 				{
