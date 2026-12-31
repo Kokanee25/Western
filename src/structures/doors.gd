@@ -495,8 +495,10 @@ func pushed(d: DoorLeaf, by: Node3D, vel: Vector3) -> void:
 	if way > 0.0 and to > d.target:
 		swing(d, to, by)
 	elif way < 0.0 and to < d.target and not d.is_shut():
-		if d.opened_by == by and d.target > d.deg + 1.0 and World.now() - d.opened_at < 2.0:
-			return  # (#2016: still coming open in his hand: he stepped into it, not shut it)
+		if d.opened_by == by:
+			# (#2016: still coming open in his hand, he stepped into it, not shut it; #1879: nor once it's open: a room's
+			# door opening in, he brushed its face on his way out and swung it back across the doorway. E shuts it.)
+			return
 		swing(d, maxf(to, 0.0), by)
 
 

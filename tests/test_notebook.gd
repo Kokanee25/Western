@@ -402,6 +402,16 @@ func test_a_cue_stays_till_it_can_be_read_and_the_next_waits() -> void:
 	check_eq(book.cue_text(), "Notebook: the second.", "book.cue_text(), 'Notebook: the second.'")
 
 
+## A night slept: a cue from before it isn't left up over the morning, with last night's hour (#1879).
+func test_a_cue_from_before_a_sleep_is_gone_by_the_morning() -> void:
+	book.cue("Notebook: go to bed.")
+	check(book.cue_text() != "", "up")
+	Events.hours_passed.emit(8.0, &"sleep")
+	check_eq(book.cue_text(), "", "gone")
+	book.cue("Notebook: the morning's.")
+	check_eq(book.cue_text(), "Notebook: the morning's.", "the next one's shown")
+
+
 func test_the_open_book_holds_the_banner_under_it() -> void:
 	book.cue("Notebook: a line to read.")
 	book.toggle()

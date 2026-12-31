@@ -358,6 +358,12 @@ func _go_at(man: Node3D) -> void:
 	last = &"grab"
 
 
+## The step out of a chair: looked along at this height over the seat's floor (over most chairs' backs), and a floor
+## no further than this under it.
+const STEP_EYE_M := 1.3
+const STEP_DOWN_M := 0.6
+
+
 ## Where to stand clear of the chair: behind it, else to either side, else where you are.
 func _clear_spot(c: KitProp) -> Vector3:
 	var at := Seating.spot(c)
@@ -367,9 +373,25 @@ func _clear_spot(c: KitProp) -> Vector3:
 	var side := out.cross(Vector3.UP)
 	for off: Vector3 in [-out * 0.6, side * 0.6, -side * 0.6, -out * 0.9]:
 		var p := at + off
-		if _room_at(p):
+		if _room_at(p) and _step_to(c, at, p):
 			return p
 	return at
+
+
+## Can you step from the seat at `at` to `p`: nothing between (looked over the chair's back) and a floor under it.
+## (#1879: the bench on the New Occidental's landing has the east wall at its back; "behind it" was the open air
+## the other side, and E stood you out there to fall a storey.)
+func _step_to(c: KitProp, at: Vector3, p: Vector3) -> bool:
+	var space := World.space(player)
+	var up := Vector3.UP * STEP_EYE_M
+	var q := PhysicsRayQueryParameters3D.create(at + up, p + up, Layers.WORLD)
+	q.exclude = [player.get_rid()]
+	var hit := space.intersect_ray(q)
+	if not hit.is_empty() and hit.collider != c and not c.is_ancestor_of(hit.collider):
+		return false
+	q.from = p + Vector3.UP * 0.5
+	q.to = p - Vector3.UP * STEP_DOWN_M
+	return not space.intersect_ray(q).is_empty()
 
 
 func _room_at(at: Vector3) -> bool:

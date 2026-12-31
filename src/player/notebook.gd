@@ -151,6 +151,17 @@ static func holds(e: Dictionary, day: int, hour: float) -> bool:
 func _ready() -> void:
 	_data = data()
 	_build()
+	Events.hours_passed.connect(_on_hours_passed)
+
+
+## Time gone by in the dark (a sleep, Z sat): a cue still up is from before it, its hour too (#1879: "Sunday, twenty
+## to eleven" over Monday's dawn). Gone; the page keeps it.
+func _on_hours_passed(_hours: float, why: StringName) -> void:
+	if why == &"rode":
+		return
+	_queue.clear()
+	_cue_left = 0.0
+	_next_cue()
 
 
 func _clock() -> DayCycle:

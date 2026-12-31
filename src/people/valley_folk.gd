@@ -190,6 +190,8 @@ var sheriff_scene: Moment
 ## The funeral, once started (Funeral), and its data.
 var funeral: Moment
 var _funeral_data := {}
+## The sheriff's grave, dug on the morning before anyone's there to see (FolkDayBook._dig_step): [hole, earth].
+var grave_dug: Array = []
 ## What the day folk have said (`talk`): [id, line id, text], and when each last spoke.
 var heard: Array = []
 ## Running for help (townsfolk step 6, FetchHelp): who runs for the doctor or the law, the doctor's

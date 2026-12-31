@@ -320,6 +320,8 @@ func _lay_step(p: Player) -> void:
 			p.carry.door_open_for = StringName(String(data.get("building", "doctor")))  # (E in the doorway lays him down, #1845)
 	var at := ValleyFolk._body_at(earl)
 	var held := p.carry != null and p.carry.carrying(earl)
+	if held and Engine.get_physics_frames() % 15 == 0:
+		_hold_door()
 	if not held and in_front_room(at) and not earl.physiology.alive:
 		_laid("you")
 		return
@@ -329,6 +331,15 @@ func _lay_step(p: Player) -> void:
 		if (gone or _state_t > float(data.get("lay_timeout_s", 90.0))) and unseen:
 			ValleyFolk.move_body(earl, laid_spot())
 			_laid("doctor")
+
+
+## His street door stood open while you've Earl to bring in through it (#1879: it swung to behind the doctor, in
+## your face, and E was for letting Earl down).
+func _hold_door() -> void:
+	var ds := Doors.find(get_tree())
+	var d := ds.door_of(StringName(String(data.get("building", "doctor"))), door_point()) if ds != null else null
+	if d != null and not d.broken() and ds.ajar(d, true):
+		ds.open(d, doctor if is_instance_valid(doctor) else null)
 
 
 func _send_doctor_in() -> void:

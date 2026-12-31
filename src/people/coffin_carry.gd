@@ -8,7 +8,7 @@ extends RefCounted
 ## is simply there (`skip`), as the funeral's mourners are (#1526).
 ##
 ## States: `fetch` (both walk to the shop's front door), `carry` (the coffin's out, on the way),
-## `down` (set on the grave's boards: the bearers are the funeral's mourners again).
+## `set` (coming down off their shoulders), `down` (set on the grave's boards: the bearers are the funeral's mourners again).
 
 var folk: ValleyFolk
 var shop: Node3D
@@ -25,6 +25,12 @@ var state := &"fetch"
 var t := 0.0
 var _sent := false
 var _waits := false
+## The way up to the grave, point by point (Church Lane), and where you are (the funeral keeps it).
+var way := PackedVector3Array()
+var you := Vector3.INF
+var _hop_t := 0.0
+var _set_t := 0.0
+var _from := Transform3D.IDENTITY
 ## Taken up by both bearers at the door (#1994), not set down at the grave by nobody (a bearer never came).
 var borne := false
 
@@ -86,7 +92,7 @@ func step(street: Node3D, delta: float, day: int, hour: float, grave_unseen: boo
 		# grave once nobody would see it go (held where it is till then).
 		if t > 20.0 and (coffin == null or not _seen(coffin.global_position)) and grave_unseen:
 			put_down(street, day, hour)
-		elif state == &"carry" and coffin != null:
+		elif state in [&"carry", &"set"] and coffin != null:
 			# (Dropped where they were: on the ground under it, not hung in the air.)
 			var at := coffin.global_position
 			coffin.global_position.y = folk.ground(at.x, at.z)
@@ -123,6 +129,10 @@ func step(street: Node3D, delta: float, day: int, hour: float, grave_unseen: boo
 			if not _seen(lead.global_position) and not _seen(help.global_position) and not _seen(coffin.global_position) and grave_unseen:
 				put_down(street, day, hour)
 				return false
+			_hop_t -= delta
+			if _hop_t <= 0.0:
+				_hop_t = 1.0
+				_hop()
 			var apart := _cfg("apart_m", 2.1)
 			var to_lead := lead.global_position - help.global_position
 			to_lead.y = 0.0
@@ -137,9 +147,78 @@ func step(street: Node3D, delta: float, day: int, hour: float, grave_unseen: boo
 				lb.held = wait
 			_lay_on_shoulders()
 			if Funeral._flat(lead.global_position, near) < 0.9:
+				state = &"set"
+				_set_t = 0.0
+				_from = coffin.global_transform
+		&"set":
+			# Down off their shoulders onto the boards, not there the one tick and here the next (#1879).
+			_set_t += delta
+			var k := smoothstep(0.0, 1.0, _set_t / _cfg("set_s", 2.0))
+			coffin.global_transform = _from.interpolate_with(rest, k)
+			if _set_t >= _cfg("set_s", 2.0):
 				put_down(street, day, hour)
 				return false
 	return true
+
+
+## You by the grave and them out of your sight (#1879: the walk up from the shop took longer than the town would
+## stand waiting, so the service held for a minute and a half and then the coffin was simply there): they're on up
+## the way, as far as you still wouldn't see them, no nearer you than `hop_m`; the rest of it they walk before you.
+func _hop() -> void:
+	if way.size() < 2 or you == Vector3.INF:
+		return
+	if _seen(lead.global_position) or _seen(help.global_position) or _seen(coffin.global_position):
+		return
+	var on := further_on(folk, way, lead.global_position, you)
+	if on.is_empty():
+		return
+	lead.global_position = on[0]
+	var hat: Vector3 = on[0] + on[1] * _cfg("apart_m", 2.1)
+	hat.y = folk.ground(hat.x, hat.z) + 0.05
+	help.global_position = hat
+	_lay_on_shoulders()
+	_brain(lead).go_to(near)
+
+
+## The point furthest on up `along` from `from` that you (at `eye`) don't see and aren't within `hop_m` of, and the way
+## back from it: [at, back], or [] if he's as far on as that already. `step_m`: how finely it's looked along (more than
+## a leg of it: its own points only).
+static func further_on(f: ValleyFolk, along: PackedVector3Array, from: Vector3, eye: Vector3, step_m := 3.0) -> Array:
+	var clear := _cfg("hop_m", 55.0)
+	var best_left := _left(along, from) - 5.0
+	var out := []
+	for i in along.size() - 1:
+		var a := along[i]
+		var b := along[i + 1]
+		var n := maxi(ceili(a.distance_to(b) / step_m), 1)
+		for k in n:
+			var at := a.lerp(b, float(k) / float(n))
+			var left := _left(along, at)
+			if left > best_left or Funeral._flat(at, eye) < clear:
+				continue
+			at.y = f.ground(at.x, at.z) + 0.05
+			if f._you_see(at, 120.0):
+				continue
+			best_left = left
+			out = [at, (a - b).normalized()]
+	return out
+
+
+## How far `at` is from the end of `along`, along it (its nearest point on it, and the way on from there).
+static func _left(along: PackedVector3Array, at: Vector3) -> float:
+	var best := INF
+	var best_d := INF
+	var on := 0.0
+	for i in range(along.size() - 2, -1, -1):
+		var a := Vector2(along[i].x, along[i].z)
+		var b := Vector2(along[i + 1].x, along[i + 1].z)
+		var q := Geometry2D.get_closest_point_to_segment(Vector2(at.x, at.z), a, b)
+		var d := q.distance_to(Vector2(at.x, at.z))
+		if d < best_d:
+			best_d = d
+			best = on + q.distance_to(b) + d
+		on += a.distance_to(b)
+	return best
 
 
 ## On their shoulders between them, feet first (its +x toward the leader).

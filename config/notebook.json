@@ -87,7 +87,7 @@
      "next": "Doc says the funeral's tomorrow, ten o'clock, at the graveyard up the hill past the church. Nothing more to do till then. (Sat in a chair, Z lets the time pass. Sleep in a bed and it's morning.)"},
     {"id": "funeral_today", "needs": {"nolaw.funeral_due": "today", "!nolaw.funeral": true}, "hours": [5.0, 11.5],
      "text": "They bury the sheriff today.",
-     "next": "Ten o'clock, at the graveyard up the hill past the church.",
+     "next": "Ten o'clock, at the graveyard up the hill past the church. (Till then: sat in a chair, Z lets the time pass.)",
      "where": {"place": "cemetery", "far_m": 110.0, "point": "Funeral's up at the graveyard. Past the church, on the hill."}},
     {"id": "baron_offer", "needs": {"nolaw.offer_heard": true},
      "text": "At the grave the Baron offered for the widow's place. The only sweet water for miles.",

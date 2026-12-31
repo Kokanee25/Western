@@ -41,6 +41,11 @@ func begin() -> void:
 	_go(&"gather")
 
 
+## (The grave dug before the town's up is the sheriff's, #1879.)
+func _digs_ahead() -> bool:
+	return false
+
+
 ## Past its hours (the clock jumped on): he's in the ground, nobody there to see it.
 func _buried_unseen() -> void:
 	if carry:

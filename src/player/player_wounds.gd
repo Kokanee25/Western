@@ -1223,7 +1223,9 @@ func _tell_gun() -> void:
 			tried = true
 	# The ones you're doing yourself (your hands on a wound; sat at a table, said only when you try
 	# the gun): nothing to tell.
-	if why == "your hands are pressing on a wound" or (why == w.busy_why and not tried):
+	# (Dealt in at the table, fire and aim are the cards', #1879: "You can't hold the gun" for each draw.)
+	var carding := player.cards != null and player.cards.game != null
+	if why == "your hands are pressing on a wound" or (why == w.busy_why and (not tried or carding)):
 		_gun_why = ""
 		return
 	if why != _gun_why or (tried and now - _gun_told > 2.0):

@@ -298,7 +298,8 @@ func _physics_process(delta: float) -> void:
 	if player.wounds == null or e_claimed() or not player.input_enabled:
 		return
 	if carrying():
-		if player.knock == null or player.knock.door_here().is_empty():
+		if (player.knock == null or player.knock.door_here().is_empty()) \
+				and not (player.doors != null and is_instance_valid(player.doors.aimed) and player.doors.shoulders(player.doors.aimed)):
 			player.wounds.hint("E: put him down", 0.6)
 	elif _near != null and hint_for(_near):
 		player.wounds.hint("E: take him up", 0.6)

@@ -976,6 +976,8 @@ func look_later(harlan: Player) -> void:
 		var man := _man(StringName(pid))
 		if man == null:
 			continue
+		if folk.state.get(StringName(pid)) == &"act":
+			continue  # (a scene's man, #1879: the rancher's grudge over a place at the bar, said at the sheriff's grave)
 		var b := _brain(man)
 		if b == null or b.held or not b.may_speak() or b.mood != CivilianBrain.Mood.CALM:
 			continue

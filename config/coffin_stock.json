@@ -12,5 +12,8 @@
 	"_carry_doc": "The funeral's morning (Funeral, config/moments/funeral.json `bearers`): its bearers fetch it from the shop's front door and carry it on their shoulders (`shoulder_m` from their feet to its bottom, `apart_m` between them, feet first) up to the grave's boards.",
 	"shoulder_m": 1.38,
 	"apart_m": 2.1,
+	"_hop_m": "#1879: you by the grave, the bearers out of your sight are on up the lane, no nearer you than this",
+	"hop_m": 55.0,
+	"set_s": 2.0,
 	"pace": 1.0
 }

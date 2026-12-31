@@ -294,6 +294,14 @@ func drop_calls(man: HumanBody) -> void:
 func _call_step(c: Dictionary, delta: float) -> void:
 	c.t += delta
 	var down: HumanBody = c.down if is_instance_valid(c.down) else null
+	if down != null and not c.get("door", false) and answered(down):
+		# (a scene's taken him since the runner went, #1879: "How many fingers?" over the doctor's words for Earl)
+		var on_it: HumanBody = c.man if is_instance_valid(c.man) else null
+		if on_it != null and folk.state.get(on_it.person_id) == &"act":
+			drop_calls(on_it)  # (the doctor's the scene's too)
+		else:
+			_end_call(c)
+		return
 	match c.stage:
 		&"door":
 			if down == null:

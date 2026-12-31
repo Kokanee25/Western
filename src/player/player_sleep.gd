@@ -54,8 +54,7 @@ const DARK_FRAMES := 12
 var _t := 0.0
 var _shot_at := -INF
 var _near: Node3D
-var _told_ago := INF
-const TOLD_GAP := 8.0
+const OFFER := "E: sleep till morning (saves the game)"
 ## Z sat (#1850): by day the time goes to this hour (the evening: the card game's on from 19:30, the
 ## notebook's `tonight`); from WAIT_FROM_H. Evening or night, an hour.
 const EVENING_H := 19.5
@@ -183,18 +182,16 @@ func _physics_process(delta: float) -> void:
 	var pressed := player.input_enabled and Input.is_action_just_pressed(&"interact")
 	# Looked for a few times a second (and on E), not every tick.
 	_look_t -= delta
-	_told_ago += delta
 	if _look_t > 0.0 and not pressed:
 		return
 	_look_t = LOOK_EVERY
 	var here := bed_here()
-	if here != _near:
-		_near = here
-		# Offered only when you could (#1531: the cabin's bed said so all through the standoff; E there
-		# still says why not).
-		if here != null and player.wounds and player.input_enabled and _told_ago > TOLD_GAP and why_not() == "" and too_soon() == "":
-			_told_ago = 0.0
-			player.wounds.say("E: sleep till morning (saves the game)", 2.0)
+	_near = here
+	# Offered only when you could (#1531: the cabin's bed said so all through the standoff; E there still says why
+	# not), and up for as long as E would do it (#1879, as the doors' #1985: told once for 2 s, the words were gone
+	# or still up after a step had taken you off the bed, and in the dark E did nothing, twice).
+	if here != null and not pressed and player.wounds and player.input_enabled and why_not() == "" and too_soon() == "" and not scene_has_e():
+		player.wounds.hint(OFFER, LOOK_EVERY + 0.15)
 	if here != null and pressed and not scene_has_e():
 		refused = too_soon()
 		if refused != "" and why_not() == "":

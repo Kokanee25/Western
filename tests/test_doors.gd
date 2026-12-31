@@ -206,3 +206,51 @@ func test_the_save_keeps_a_door() -> void:
 	doors.load_dict(round)
 	check(d.deg > 85.0, "the street door's open again (%.0f)" % d.deg)
 	check(room.is_shut() and room.lock == &"locked", "the room's door shut and locked (%.0f, %s)" % [room.deg, room.lock])
+
+
+## #1879 (round 2's critic, a minute and a half getting out of a bedroom): a room's door opening in, E'd open by you;
+## brushing its face on your way out doesn't swing it back across the doorway. Nobody's: it swings as it did.
+func test_the_door_you_opened_isn_t_pushed_shut_by_your_walk() -> void:
+	var d := _front()
+	var p := await _player_at(d)
+	check(doors.open(d, p), "you open it")
+	await wait_until(func() -> bool: return d.deg > 85.0, 180)
+	await physics_frames(60 * 3)
+	var w := b.global_transform.basis
+	var r := deg_to_rad(d.deg)
+	var shutting := -(w * (-d.shut_dir * sin(r) + d.open_dir * cos(r))).normalized()
+	doors.pushed(d, p, shutting * 1.4)
+	await physics_frames(60)
+	check(d.deg > 85.0, "still open (%.0f)" % d.deg)
+	d.opened_by = null
+	doors.pushed(d, p, shutting * 1.4)
+	await physics_frames(60)
+	check(d.deg < 60.0, "one you didn't open swings with you (%.0f)" % d.deg)
+
+
+## #1879 (the same: Doc's door shut on him with Earl over his shoulder, and only "E: put him down"): laden, a shut
+## door says it opens to your walk, and it does; a locked one doesn't.
+func test_with_a_man_on_your_shoulder_you_walk_a_door_open() -> void:
+	var d := _front()
+	var p := await _player_at(d)
+	var man := HumanBody.new()
+	world.add_child(man)
+	man.global_position = p.global_position - (d.middle() - p.global_position).normalized() * 1.0
+	await physics_frames(5)
+	man.go_limp()
+	await physics_frames(5)
+	p.carry.him = man
+	man.dragged_by = p
+	await physics_frames(20)
+	check(p.carry.carrying(), "you have him")
+	check_eq(p.doors.aimed, d, "at the door")
+	check_eq(p.wounds.hint_up(), PlayerDoors.SHOULDER, "it says how")
+	doors.lock(d)
+	d.key = &"doctor"
+	check(not p.doors.shoulders(d), "not a locked one")
+	d.lock = &"latch"
+	Input.action_press(&"move_forward")
+	await wait_until(func() -> bool: return d.deg > 45.0, 60 * 4)
+	Input.action_release(&"move_forward")
+	check(d.deg > 45.0, "your shoulder opens it (%.0f; you %.2f m off it)" % [d.deg, Vector2(p.global_position.x - d.middle().x, p.global_position.z - d.middle().z).length()])
+	check(p.carry.carrying(), "and you've still got him")

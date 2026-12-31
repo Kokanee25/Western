@@ -91,7 +91,8 @@
   the right hand (a HeldHand under the camera's `CardHold`, the held layer; the table's copy hidden: `CardGame.lift`).
   Keys on your bet: jump call/check, crouch's toggle fold, fire raise by your amount, forward/back the amount; at
   your draw left/right a card, jump mark it (it rides up, shaded), fire draw. `claims_fire` keeps a drink's sip off
-  fire then. `force_lift` (bridge `cards lift`).
+  fire then. `force_lift` (bridge `cards lift`). Lifted, the hint's slot has the hand in words (`in_words`, #1879:
+  your thumb's card in [ ], one you're throwing in ( )).
 - `PlayerPurse` (`player_purse.gd`, #1292; `config/drink.json` `purse`, `chip_cents`): `player.purse.cents`, `pay`,
   `take`, `money(c)` ("15 cents", "$3.40"), `say_paid`; saved (SaveGame player `purse`). CardGame buys your stake
   with it on sitting (`_buy_in`, `stack.you` chips) and cashes it back on getting up (`_cash_out`). Bridge `purse [CENTS]`.

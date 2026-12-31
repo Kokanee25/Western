@@ -143,6 +143,9 @@
   set on the boards and lowered; the service waits for it (`gather_s` at most). The PineBox block only off the valley.
   #1994: a day man indoors on his book (freed as he went in, so not `_waiting` to borrow) is `seize`d at his door:
   the undertaker in his shop at 14:00 bears his own burials' box.
+  #1879: the hole and its earth are dug from midnight of its day, once you're not by it (`Funeral.dig`, `FolkDayBook._dig_step`,
+  `ValleyFolk.grave_dug`; Burial digs its own as it begins); you stood at the grave, a mourner out of your sight is on up the
+  lane at its next point (`_on_up`), and the coffin on its way is waited for as long as the widow. `test_waiting_at_the_grave_from_the_morning`.
 - **No Justice's doctor's and camp** (#859, step 2 of #843's plan; `src/missions/no_justice_camp.gd`,
   `NoJusticeCamp`, an `Act`; data `config/moments/no_justice_camp.json`, lines from `docs/scripts/no_justice.json`;
   `tests/test_no_justice_camp.gd`): Joe (`CompanionBrain.make_joe`, `held`: the scene walks him while it's quiet),

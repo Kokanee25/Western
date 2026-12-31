@@ -435,7 +435,6 @@ func test_no_sleep_offered_in_the_standoff() -> void:
 	p.global_position = p.clear_spot_near(bed.global_position + off.normalized() * 1.0 - Vector3.UP * 0.5, 1.5)
 	var to := bed.global_position - p.global_position
 	p.rotation.y = atan2(-to.x, -to.z)
-	p.sleep._told_ago = INF
 	await physics_frames(30)
 	p.wounds.shown.disconnect(on_shown)
 	check(p.sleep.bed_here() == bed, "at the bed (%s)" % p.sleep.bed_here())

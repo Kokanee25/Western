@@ -19,6 +19,7 @@
   placed, then the save (after the night: you wake at dawn by the bed), fade in. `why_not` refuses
   bleeding, a carry or seat, a hostile man within `DANGER_M`, a shot within `SHOT_S`, a Moment not done. E (not
   `sleep()` itself) is refused too within `UP_H` of a night's sleep and on the burying's morning (`too_soon`, #1879).
+  The offer (`OFFER`) is up for as long as E would do it.
   `last`, `last_capture`, `slot`.
 - `src/save/continue_card.gd` — **`ContinueCard`**: the plain valley start with a save offers it (Enter:
   Continue, Space: new game; `offered(args, slot, headless)`; not on `--mission=`/`--moment=`, the
