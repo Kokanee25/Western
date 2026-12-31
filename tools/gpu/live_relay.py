@@ -47,6 +47,8 @@ TURN_TAIL = ["read screen 30", "pause on"]
 # How long the shader warm-up behind the load card may take after the start's commands (#2168: minutes on a
 # slow pod's CPU; a turn sent before it's done meets a black screen or a game too busy to answer).
 WARMUP_MIN = 15.0
+# The longest the game may take to its first answer, its process still there (minutes, #1879).
+UP_MIN = 18.0
 # Where the game leaves its crash and freeze notes (user://blackbox, docs/layout/bug-reports.md).
 POD_BLACKBOX = '"$HOME/.local/share/godot/app_userdata/Salt Creek/blackbox"'
 
@@ -210,11 +212,7 @@ class Relay:
                           timeout=900)
         if not self.tunnel_ok():
             self.open_tunnel()
-        for _ in range(60):
-            if self.bridge.up():
-                break
-            time.sleep(2)
-        else:
+        if not self.wait_up():
             return False, [{"ok": False, "error": f"the game didn't answer after starting (bridge.py start: {rc})"}]
         self.status["game_starts"] += 1
         replies, alive = self.bridge.send(start_lines(start) + ["pause on"], timeout=1200)
@@ -222,6 +220,30 @@ class Relay:
             alive, last = self.wait_warm()
             replies.append(last)
         return alive, replies
+
+    def wait_up(self, sleep=time.sleep, now=time.time):
+        """Wait for the game's first answer: it's still behind the load card compiling its shaders, minutes on a pod
+        with an old processor (#1879: a Xeon E5-2650 v3 wasn't done in 8). False once the game's gone, or at UP_MIN."""
+        t0 = looked = now()
+        while now() - t0 < UP_MIN * 60:
+            if self.bridge.up():
+                return True
+            if now() - looked > 30:
+                looked = now()
+                if self.game_gone():
+                    return False
+                if not self.tunnel_ok():
+                    self.open_tunnel()
+            sleep(2)
+        return False
+
+    def game_gone(self):
+        """The game's process has ended on the pod (a link that won't answer isn't that: ssh's own failure is 255)."""
+        try:
+            return self.pod.ssh(f"case \"$(awk '/^State/{{print $2}}' /proc/$(cat {POD_GAME}/build/bridge/pid)/status)\""
+                                f" in ''|Z*) exit 1;; esac", timeout=60) == 1
+        except subprocess.TimeoutExpired:
+            return False
 
     def wait_warm(self):
         """Wait for the load card's shader warm-up to end: (ok, the last answer)."""
@@ -391,6 +413,13 @@ def self_test():
     assert dirs == ["@end"], dirs
     for s in ("opening", "found", "packed", "carried", "door", "evening"):
         assert start_lines(s), s
+    # A slow load is waited for; a game that's gone isn't, nor one past UP_MIN (#1879).
+    for up_at, gone_at, want in ((700, 1e9, True), (1e9, 100, False), (1e9, 1e9, False)):
+        w, clock = Relay.__new__(Relay), [0.0]
+        w.bridge = type("Bridge", (), {"up": lambda _s, at=up_at: clock[0] >= at})()
+        w.game_gone, w.tunnel_ok = (lambda at=gone_at: clock[0] >= at), (lambda: True)
+        got = w.wait_up(lambda s: clock.__setitem__(0, clock[0] + s), lambda: clock[0])
+        assert got == want and clock[0] <= UP_MIN * 60 + 2 and (gone_at > 1e8 or clock[0] < 200), (up_at, gone_at, got)
     # A game that dies at its start still has its log copied off the pod.
     r = Relay.__new__(Relay)
     r.cfg, r.out, r.tunnel, said, ran = cfg, tempfile.mkdtemp(), None, {}, []
