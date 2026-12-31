@@ -150,6 +150,34 @@ func test_sleep_saves_wakes_at_dawn_and_loads_the_same() -> void:
 	check(get_tree().root.find_child("LoadCover", true, false) == null, "the black's lifted")
 
 
+## #1879: pressed again as you got up at six, E slept the whole next day away; the burying's morning too.
+func test_a_second_e_at_dawn_isnt_a_second_night() -> void:
+	await _valley()
+	var p := _player()
+	p.sleep.slot = SLOT
+	var clock := valley.get_node(^"DayCycle") as DayCycle
+	clock.day = 1
+	clock.set_time(21.0)
+	await physics_frames(20)
+	check(_by_a_bed(p) != null, "by a bed")
+	await physics_frames(3)
+	check(await p.sleep.sleep(), "a night's sleep (%s)" % p.sleep.refused)
+	check_eq(p.sleep.too_soon(), "You're only just up.", "at six, just up")
+	Input.action_press(&"interact")
+	await physics_frames(2)
+	Input.action_release(&"interact")
+	await physics_frames(5)
+	check(not p.sleep.sleeping and clock.day == 2, "E again: still day 2 (day %d)" % clock.day)
+	clock.pass_hours(2.0)
+	check_eq(p.sleep.too_soon(), "", "later you may")
+	StoryState.set_fact("nolaw.murder", "done", 1, 22.0)
+	StoryState.set_fact("nolaw.sheriff", "dead", 1, 23.0)
+	var was := ValleyFolk.murder_auto
+	ValleyFolk.murder_auto = true
+	check(p.sleep.too_soon().contains("burying"), "not on the burying's morning (%s)" % p.sleep.too_soon())
+	ValleyFolk.murder_auto = was
+
+
 func test_no_sleep_in_a_fight_or_bleeding() -> void:
 	await _valley()
 	var p := _player()

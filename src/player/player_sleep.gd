@@ -37,6 +37,8 @@ const WAKE_HOUR := 6.0
 ## Asleep less than this (h), you sleep through to the dawn after (you can't lie down at 05:40 to
 ## save and be up at 06:00: a sleep is a night).
 const LEAST_HOURS := 1.0
+## Up less than this (h) from a night's sleep, E at the bed is a second press, not a second night (`too_soon`).
+const UP_H := 1.0
 ## A bed within this of you (m, flat), and its height within BED_DY of your feet's.
 const REACH_M := 1.9
 const BED_DY := 1.3
@@ -190,11 +192,31 @@ func _physics_process(delta: float) -> void:
 		_near = here
 		# Offered only when you could (#1531: the cabin's bed said so all through the standoff; E there
 		# still says why not).
-		if here != null and player.wounds and player.input_enabled and _told_ago > TOLD_GAP and why_not() == "":
+		if here != null and player.wounds and player.input_enabled and _told_ago > TOLD_GAP and why_not() == "" and too_soon() == "":
 			_told_ago = 0.0
 			player.wounds.say("E: sleep till morning (saves the game)", 2.0)
 	if here != null and pressed and not scene_has_e():
+		refused = too_soon()
+		if refused != "" and why_not() == "":
+			player.wounds.say(refused, 2.5)
+			return
 		sleep(here)
+
+
+## Why E at a bed wouldn't be a night ("" if it would, #1879): another press as you get up at six, or the
+## burying's morning, and the sleep would run to the dawn after with the day gone unseen. (`sleep()` itself
+## still goes: the tools and tests sleep days through.)
+func too_soon() -> String:
+	var clock := player.get_tree().get_first_node_in_group(&"day_cycle") as DayCycle
+	if clock == null:
+		return ""
+	var h := clock.time_of_day
+	if last.get("day", -1) == clock.day and not last.get("woken", false) and h - float(last.get("hour", h)) < UP_H:
+		return "You're only just up."
+	var folk := player.get_tree().get_first_node_in_group(&"valley_folk") as ValleyFolk
+	if folk != null and String(folk.daybook.wait_stop(clock.day, h, hours_to_dawn(h)).get("till", "")).contains("burying"):
+		return "Not this morning: they're burying the sheriff."
+	return ""
 
 
 ## A scene's E here (#2016: the sheriff's hold by Doc's spare cot; E said "Not now: there's something
