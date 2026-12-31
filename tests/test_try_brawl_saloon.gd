@@ -114,7 +114,11 @@ func test_run_into_the_gallery_rail_it_gives_and_he_goes_over_to_the_bar_room() 
 	# the gallery west of it, running him back at it.
 	var b: Node3D = lab.building
 	var upper := float(b._lv.upper)
-	var man := await _face_off(Vector3(5.6, upper, 8.5), Vector3(1, 0, 0), "over_rail")
+	# (z 7.0, art's, #2313: it was 8.5, under the edge of the bar room's chandelier since that was hung at 3.7 m
+	# (#2163; its wheel's z 8.44 to 9.84). He clipped the wheel and its lamps and came down on the open stair's
+	# rail, and the fall counted or didn't by which frame the wheel let its lamps go: with saloon B's outside
+	# lamps changed his middle never passed Falls' min_speed, 4.5 m down and no fall. Clear of both here.)
+	var man := await _face_off(Vector3(5.6, upper, 7.0), Vector3(1, 0, 0), "over_rail")
 	check(player.brawl.near == man, "he's the man in front of you")
 	await _grab_and_run(60 * 3)
 	print("  log: %s" % [player.brawl.log])

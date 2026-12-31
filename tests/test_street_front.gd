@@ -294,6 +294,85 @@ func test_the_porch_has_its_own_shade() -> void:
 	shade.take(null)
 
 
+## The way in (#2313, Sean on #2311): the valley's flight of steps stands in the middle of a bay of the
+## balcony's posts, not at one (the lot's `door_x`; the building's x 0 is the valley's x 20.4, its x running west).
+func test_the_steps_stand_between_two_posts() -> void:
+	var walk: Dictionary = ValleyLayout.main().lot("saloon").walk
+	var door := float(walk.door_x)
+	var half := float(walk.get("door_w", ValleyTown.FLIGHT_W)) * 0.5
+	var posts: Array[float] = []
+	for m: StructureMember in b.get_members():
+		if m.size.y > 3.0 and m.size.x < 0.25 and m.size.z < 0.25 and m.position.z < -2.0:
+			posts.append(20.4 - m.position.x)
+	posts.sort()
+	check(posts.size() >= 5, "the balcony's posts along Main Street (%d)" % posts.size())
+	var west := -INF
+	var east := INF
+	for x: float in posts:
+		if x < door:
+			west = maxf(west, x)
+		else:
+			east = minf(east, x)
+	check(door - half - west > 0.45 and east - door - half > 0.45,
+			"the flight (x %.2f to %.2f) stands clear of the posts each side of it (%.2f and %.2f)" % [door - half, door + half, west, east])
+	check(absf(door - (west + east) * 0.5) < 0.1, "in the middle of its bay (%.2f, the bay's %.2f)" % [door, (west + east) * 0.5])
+
+
+## The cornice (#2313): a thin crown standing well out over a bed moulding, run past the corners and capped,
+## sawn brackets under it down to the frieze band on the sign board's top; the side street's eave the same.
+func test_the_cornice_is_deep_and_its_brackets_reach_the_band() -> void:
+	var crown := _named("front/cornice")
+	var bed := _named("front/cornice_bed")
+	var band := _named("front/cornice_band")
+	var cap := _named("front/cap")
+	var sign := _named("front/sign")
+	check(crown != null and bed != null and band != null and cap != null and sign != null, "the crown, its bed, the band, the cap and the sign board")
+	if crown == null or bed == null or band == null or cap == null or sign == null:
+		return
+	check(crown.size.z > 0.38 and crown.size.y < 0.15, "a thin crown standing out (%.2f m out, %.2f thick)" % [crown.size.z, crown.size.y])
+	check(crown.size.x > float(b.width) + 0.5, "run past both corners (%.2f m on a %.2f m front)" % [crown.size.x, float(b.width)])
+	check(cap.position.z - cap.size.z * 0.5 < crown.position.z - crown.size.z * 0.5 and cap.size.x > crown.size.x, "the cap covers it")
+	check(absf(bed.position.y + bed.size.y * 0.5 - (crown.position.y - crown.size.y * 0.5)) < 0.002 and bed.size.z < crown.size.z * 0.5, "its bed moulding under it")
+	check(absf(band.position.y - band.size.y * 0.5 - (sign.position.y + sign.size.y * 0.5)) < 0.01, "the band sits on the sign board's top")
+	var under := crown.position.y - crown.size.y * 0.5
+	var n := 0
+	for m: StructureMember in b.get_members():
+		var id := _id(m)
+		if not id.begins_with("front/cornice_bracket/"):
+			continue
+		if id.ends_with("_toe"):
+			check(absf(m.position.y - m.size.y * 0.5 - (band.position.y + band.size.y * 0.5)) < 0.01, "%s stands on the band" % id)
+		elif not id.ends_with("_foot"):
+			n += 1
+			check(absf(m.position.y + m.size.y * 0.5 - under) < 0.002, "%s is under the crown" % id)
+			check(m.size.z > 0.3 and m.size.z < crown.size.z, "%s reaches out under it (%.2f of %.2f)" % [id, m.size.z, crown.size.z])
+	check(n == roundi((float(b.width) - 0.4) / 0.76) + 1 and n >= 15, "a bracket every 0.76 m (%d on a %.2f m front)" % [n, float(b.width)])
+	var side := _named("side/cornice/0")
+	check(side != null and minf(side.size.x, side.size.z) > 0.28 and side.size.y < 0.15, "the side street's eave has its crown too")
+	check(_named("side/cornice_bed/0") != null and _named("side/cornice_bracket/00_toe") != null, "its bed and its brackets' toes")
+
+
+## The corner doors' casing (#2313): a lining on the reveal each side and under the header, a board each side
+## and a head with its cap over them, in the trim's finish; the way through as wide as the leaves.
+func test_the_corner_doors_are_cased() -> void:
+	var bar := _named("corner/transom_bar")
+	check(bar != null, "the corner's transom bar")
+	var parts := {}
+	for id: String in ["lining0", "lining1", "lining_head", "jamb0", "jamb1", "head", "cap"]:
+		var m := _named("corner/casing/" + id)
+		check(m != null and (bar == null or m.wood == bar.wood), "corner/casing/%s, in the trim's finish" % id)
+		parts[id] = m
+	if parts.values().has(null):
+		return
+	var clear: float = (parts.lining1.position - parts.lining0.position).length() - parts.lining0.size.x
+	check(clear >= 1.78, "the way through is as wide as the leaves (%.3f m)" % clear)
+	for id: String in ["jamb0", "jamb1"]:
+		var j: StructureMember = parts[id]
+		check(absf(j.position.y + j.size.y * 0.5 - (parts.head.position.y - parts.head.size.y * 0.5)) < 0.002, "%s runs up to the head" % id)
+		check(j.size.z < 0.04, "%s is a board on the siding (%.3f thick)" % [id, j.size.z])
+	check(parts.cap.size.x > parts.head.size.x and parts.cap.size.z > parts.head.size.z, "the cap stands over the head and past it")
+
+
 func test_the_sign_and_the_slate_are_members_and_hang_on_what_holds_them() -> void:
 	var sign := _named("street/sign")
 	var beam := _named("street/beam/3")
