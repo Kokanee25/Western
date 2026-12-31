@@ -117,24 +117,32 @@ func _physics_process(delta: float) -> void:
 		_go_step(p, delta)
 	if not cur.is_empty():
 		_run(p, delta)
-		return
+		if not coming():
+			return
 	_look_t -= delta
 	var pressed := p.input_enabled and Input.is_action_just_pressed(&"interact")
 	if _look_t > 0.0 and not pressed:
 		return
 	_look_t = LOOK_EVERY
 	_counter_step(p)
-	_approach_look(p)
+	if cur.is_empty():
+		_approach_look(p)
 	_offer_step(p)
 	if pressed and offer != "" and offer_man != null and claims_use(p):
 		start_talk(offer, p)
 
 
+## A man on his way up to you and nothing said yet: E at another man is that man's (#1879: for the minute the
+## foreman's man took, E at Hollis or Hiram did nothing, or opened the horse's list).
+func coming() -> bool:
+	return String(cur.get("kind", "")) == "approach" and String(cur.get("phase", "")) == "come"
+
+
 func claims_use(p: Player) -> bool:
 	if p == null or p != _player():
 		return false
-	if not cur.is_empty():
-		return String(cur.kind) != "approach" or String(cur.phase) != "come"
+	if not cur.is_empty() and not coming():
+		return true
 	if offer != "" and offer_man != null and is_instance_valid(offer_man) and _faced(p, offer_man):
 		return true
 	# At one of our doors on offer, E is the knock, not the hand on its leaf (#2049: the barber's has a real door now).
@@ -145,7 +153,7 @@ func claims_use(p: Player) -> bool:
 
 ## PlayerKnock's: a talk on offer before you (E is it, not the door behind him).
 func talk_offered(p: Player) -> bool:
-	return cur.is_empty() and offer != "" and offer_man != null and is_instance_valid(offer_man) and _faced(p, offer_man)
+	return (cur.is_empty() or coming()) and offer != "" and offer_man != null and is_instance_valid(offer_man) and _faced(p, offer_man)
 
 
 # --- Approaches (the foreman's man, the editor) ----------------------------------------------------------
@@ -365,8 +373,10 @@ func start_talk(id: String, p: Player) -> bool:
 	var a: Dictionary = (d.get("talk", {}) as Dictionary).get(id, {})
 	var who := StringName(String(a.get("who", "")))
 	var man := folk.folk_man(who)
-	if man == null or not cur.is_empty():
+	if man == null or not (cur.is_empty() or coming()):
 		return false
+	if coming():
+		_give_up(p, "you're talking to another")  # (he comes again after)
 	if folk.state.get(who) != &"called":
 		folk.roster.call_out(who)  # off his day (or his way in): he stops for you
 	# The knock he came to is this talk's now (#1879: 45 s after a knock at the store his answer ran out and he

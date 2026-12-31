@@ -17,7 +17,7 @@ wait 14
 turn 0 60
 wait 75
 key Space
-wait 50
+wait 75
 goto horse_town
 walk general_store
 look general_store

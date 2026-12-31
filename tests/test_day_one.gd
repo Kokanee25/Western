@@ -345,6 +345,22 @@ func test_sat_in_a_chair_z_lets_the_day_go_to_evening() -> void:
 	check(not p.sleep.sleeping and absf(c.time_of_day - PlayerSleep.EVENING_H) < 0.05, "not past the evening (%s)" % p.sleep.refused)
 
 
+## The foreman's man still on his way up to you (#1879), E at Hiram is Hiram's talk; the man's put off, not lost.
+func test_e_at_hiram_while_the_foreman_s_man_is_coming() -> void:
+	var day := await _valley(13.5)
+	var man := await _man_out(&"liveryman", valley.folk.places.at(&"livery"))
+	_put(man.global_position + Vector3(1.6, 0, 0), man.global_position + Vector3.UP * 0.4)
+	check(await wait_until(func() -> bool: return day.start_approach("invite", _player()) or not day.cur.is_empty(), 60 * 5), "he sets out")
+	day.cur.man.global_position += (day.cur.man.global_position - man.global_position).normalized() * 12.0  # (a way to come yet)
+	await physics_frames(20)
+	check(day.coming(), "on his way (%s)" % [day.report()])
+	check_eq(day.offer, "livery", "Hiram's on offer all the same")
+	check(day.talk_offered(_player()), "before the horse's list")
+	await _tap(&"interact")
+	check_eq(String(day.cur.get("id", "")), "livery", "E is his talk (%s)" % [day.report()])
+	check(day.offered(day.d.approach.invite), "the invitation's still to come")
+
+
 ## A talk after a knock (#1879): the 45 s he answers his door for don't end it, a talk you walked off from goes on
 ## where it stopped (the hinge was lost for good), and one whose man is freed never stops the rest of the day's.
 func test_a_talk_outlasts_the_knock_goes_on_where_it_stopped_and_never_sticks() -> void:
