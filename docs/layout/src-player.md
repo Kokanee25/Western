@@ -188,7 +188,8 @@ with its folk and the story running (`active`; tests `Notebook.forced`). Tests `
   first step), and none found and still held it looks again every `gap_again_s`, `gap_wide_m` to each side.
 - **Letting the time pass** (#1850; `PlayerSleep.pass_time`, `pass_time_from_seat`): sat in a chair by day, Z
   (`pass_time`, no pad button yet) fades to dark and puts the clock to 19:30 (`EVENING_H`), refused at
-  evening (never over the card table or the murder's hour) and as a sleep is (danger, a scene); no save. The
+  evening (never over the card table or the murder's hour) and as a sleep is (danger, a scene); no save. It stops
+  short for the story's next thing (`wait_now`, `FolkDayBook.wait_stop`, #1879: the burying, Doc's runner, his man). The
   barber's bath is the same pass, an hour, with lines shown over the dark (`during`, `last_line`).
 - The screen's lines (#1953, `PlayerWounds._show`): at most three; a pinned line (Act.prompt's story prompts, up their
   `FaceSpeech.read_seconds` at least; a given-up man's words) is pushed off only by another pinned one, never by talk.

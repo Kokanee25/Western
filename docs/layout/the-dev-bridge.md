@@ -55,11 +55,11 @@ its places joined to the town's); `play.gd` (added by `main.gd` when the folder'
 play it: Y the next setup in the new saloon, X again, Z the next variant, runs to
 `user://gunfight_runs/` (`PLAYTEST.md`).
 
-**Live on the GPU pod** (#1853, the mission critic): `python3 tools/pod_play.py start NAME [--start=opening|found|packed|door] [--max=40]`
+**Live on the GPU pod** (#1853, the mission critic): `python3 tools/pod_play.py start NAME [--start=opening|found|packed|door|evening] [--max=40]`
 pushes `requests/render/play-NAME.txt` (`@live`); render.yml builds the game, takes a pod and runs it there with the
 bridge on the pod's 127.0.0.1:8737, reached only through the runner's SSH tunnel (the job's own key). Turns go
 over a branch `claude/play-NAME` (`tools/gpu/play_channel.py`: the session writes `in/NNNN.txt`, the runner
 `out/`): `pod_play.py turn NAME [--blind] "CMD"...` runs them with the game going, then a screenshot and `read
 screen`, then `pause on` till the next turn. `@restart START` starts it again from `tools/play_starts/START.txt`
 (driven, not a save: saves don't hold an act half played); `end NAME`, or idle/max minutes, ends it and terminates
-the pod; the record goes to `gpu-renders/play-NAME/`. The relay: `tools/gpu/live_relay.py`.
+the pod; the record goes to `gpu-renders/play-NAME/`. For the valley's story add `--game-args=--world=valley,--missions`. The relay: `tools/gpu/live_relay.py`.

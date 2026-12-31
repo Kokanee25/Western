@@ -48,7 +48,8 @@
   frame numbers. `python3 tools/gpu_render.py shots|golden|film|bench|run|probe ...` on a `claude/` branch writes
   `requests/render/<name>.txt` (`tools/lab_film.py`'s format: `$OUT`, `@shots`, `@golden`, `@godot`, `@start`...,
   `@post N`), pushes it and waits; the runner builds and packs the game, `runpod_job.py` makes a Runpod pod for the
-  job alone (first with capacity of RTX 2000 Ada, Sean's Shadow card, A4000, ..., ~$0.25/h), copies the game over
+  job alone (first with capacity of RTX 2000 Ada, Sean's Shadow card, A4000, ..., ~$0.25/h; none free, it waits
+  `CARD_WAIT_MIN`, and a pod with no graphics driver is swapped before the game's sent, #1879), copies the game over
   SSH with a key made for the job (the pod holds no secrets), runs `pod_job.sh` (NVIDIA Vulkan on Xvfb), copies
   back, terminates the pod and checks it's gone; results published to `<name>/` on the orphan branch `gpu-renders`
   (JPEGs 960 wide, films, `replies.jsonl` with each command's seconds, logs, `job.json` with minutes and cost),
