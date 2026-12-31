@@ -23,4 +23,6 @@ The game loads the baked texture directly. To regenerate it offline with NumPy, 
 
 ## Checks
 
-Two apply and release cycles in Godot 4.7.2 preserved all 62 existing shader parameters on each material and restored both shader references. The lab uses Forward+ on desktop. Hardware frame time and wet-weather appearance have not been measured in this pass.
+[Isolated Godot comparison](./test.jpg) · Both crops use one fixed sun and exposure to show the material without buildings casting shadows.
+
+A clean Godot import preserved every channel of the source map and produced 13 mip levels below the original. Two apply and release cycles in Godot 4.7.2 preserved all 62 existing shader parameters on each material and restored both shader references. The lab uses Forward+ on desktop. Hardware frame time and wet-weather appearance have not been measured in this pass.
