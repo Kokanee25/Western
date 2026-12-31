@@ -1,0 +1,37 @@
+{
+  "_doc": "An envelope for the inspector, three gold pieces showing. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day50), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "bribery_envelope",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "dressing",
+  "wood": "paper",
+  "look": "pbr:bribery_envelope",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "body",
+      "kind": "post",
+      "role": "sheet",
+      "size": [
+        0.149,
+        0.012,
+        0.1294
+      ],
+      "at": [
+        0.0,
+        0.006,
+        -0.0
+      ],
+      "solid": 0.6,
+      "draw": {
+        "shape": "mesh",
+        "model": "bribery_envelope",
+        "part": "body"
+      }
+    }
+  ]
+}

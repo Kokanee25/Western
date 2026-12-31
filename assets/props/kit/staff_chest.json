@@ -1,0 +1,37 @@
+{
+  "_doc": "A strapped pine trunk, 73 cm: all a maid owns. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day35), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "staff_chest",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
+  "wood": "framing",
+  "look": "pbr:staff_chest",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "body",
+      "kind": "post",
+      "role": "base",
+      "size": [
+        0.7292,
+        0.3856,
+        0.4462
+      ],
+      "at": [
+        0.0,
+        0.1928,
+        0.0081
+      ],
+      "solid": 0.25,
+      "draw": {
+        "shape": "mesh",
+        "model": "staff_chest",
+        "part": "body"
+      }
+    }
+  ]
+}

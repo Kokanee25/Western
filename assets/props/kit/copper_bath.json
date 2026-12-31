@@ -1,0 +1,108 @@
+{
+  "_doc": "The bath room's bath: a copper liner in a panelled pine case stained dark, 1.68 m, with its waste and stopper. It holds water (as the kit's bath_tub). Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day24), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "copper_bath",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "structure",
+  "wood": "framing",
+  "look": "pbr:copper_bath",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "holds": {
+    "from": 0.06,
+    "to": 0.45,
+    "radius": [
+      0.52,
+      0.52
+    ]
+  },
+  "contents": {
+    "liquid": "water",
+    "litres": 150.0
+  },
+  "members": [
+    {
+      "id": "side_0",
+      "kind": "post",
+      "role": "panel",
+      "size": [
+        1.676,
+        0.4766,
+        0.062
+      ],
+      "at": [
+        0.0,
+        0.2383,
+        0.274
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "side_0"
+      }
+    },
+    {
+      "id": "side_2",
+      "kind": "post",
+      "role": "panel",
+      "size": [
+        1.676,
+        0.4766,
+        0.062
+      ],
+      "at": [
+        0.0,
+        0.2383,
+        -0.274
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "side_2"
+      }
+    },
+    {
+      "id": "end_1",
+      "kind": "post",
+      "role": "panel",
+      "size": [
+        0.056,
+        0.4766,
+        0.516
+      ],
+      "at": [
+        0.81,
+        0.2383,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "end_1"
+      }
+    },
+    {
+      "id": "end_3",
+      "kind": "post",
+      "role": "panel",
+      "size": [
+        0.056,
+        0.4766,
+        0.516
+      ],
+      "at": [
+        -0.81,
+        0.2383,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "copper_bath",
+        "part": "end_3"
+      }
+    }
+  ]
+}

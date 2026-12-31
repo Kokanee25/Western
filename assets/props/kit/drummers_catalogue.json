@@ -1,0 +1,36 @@
+{
+  "_doc": "A drummer's dry goods price list, spring 1882, his card in it. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-fix-drummers_catalogue), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "drummers_catalogue",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
+  "wood": "paper",
+  "look": "pbr:drummers_catalogue",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "body",
+      "kind": "post",
+      "role": "sheet",
+      "size": [
+        0.2121,
+        0.015,
+        0.22
+      ],
+      "at": [
+        0.0,
+        0.0075,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "drummers_catalogue",
+        "part": "body"
+      }
+    }
+  ]
+}

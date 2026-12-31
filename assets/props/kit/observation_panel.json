@@ -1,0 +1,51 @@
+{
+  "_doc": "A wall panel on hinges that gives way when it's pressed. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day55), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "observation_panel",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "dressing",
+  "wood": "walnut",
+  "look": "pbr:observation_panel",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "hangs": {
+    "nails": [
+      [
+        -0.12,
+        0.19,
+        0.0237
+      ],
+      [
+        0.12,
+        0.19,
+        0.0237
+      ]
+    ]
+  },
+  "anchor": "wall",
+  "members": [
+    {
+      "id": "body",
+      "kind": "post",
+      "role": "panel",
+      "size": [
+        0.378,
+        0.408,
+        0.0475
+      ],
+      "at": [
+        0.0,
+        0.0,
+        0.0237
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "observation_panel",
+        "part": "body"
+      }
+    }
+  ]
+}

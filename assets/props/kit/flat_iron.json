@@ -1,0 +1,40 @@
+{
+  "_doc": "A one-piece flatiron, 18 cm: two or three stand on the range on wash day. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day44), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "flat_iron",
+  "kind": "loose",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
+  "model": "glb:flat_iron",
+  "looks": {
+    "body": "pbr:flat_iron"
+  },
+  "size": [
+    0.1,
+    0.1596,
+    0.178
+  ],
+  "mass": 2.8,
+  "hit": {
+    "size": [
+      0.1,
+      0.1596,
+      0.178
+    ],
+    "at": [
+      0.0,
+      0.0798,
+      0.0
+    ]
+  },
+  "wall": 0.003,
+  "breaks_at": 4.0,
+  "shatters_kpa": 1000000000.0,
+  "dent": {
+    "radius": 0.03,
+    "shot": 0.004,
+    "kick": 0.006,
+    "fall": 0.003
+  }
+}

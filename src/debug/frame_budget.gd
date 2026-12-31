@@ -62,6 +62,7 @@ extends Resource
 ## furniture's resting nodes freed). 17.0 -> 14.7 (#2209: a board in a batch of instances holds what its
 ## mesh is made from, not the mesh; the box meshes' cache holds weakly). 14.7 -> 14.5 (#2209's second
 ## piece: no batch keeps its arrays once the shadow is built).
+## The test makes one of each of its props first (#2178): their models and maps, loaded once for the town, aren't its members'.
 @export var kb_per_member_held := 15.0
 ## A member at rest as a row (#2200: StructureSleep), a dressed building's every member counted, in KB of
 ## Godot's static memory (its row, its cell's shape, and what its building keeps for it: its mesh, its

@@ -1,0 +1,52 @@
+{
+  "_doc": "A notice to gentlemen, framed. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day56), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "notice_gentlemen",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "dressing",
+  "wood": "walnut",
+  "look": "pbr:notice_gentlemen",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "hangs": {
+    "nails": [
+      [
+        -0.07,
+        0.17,
+        0.0104
+      ],
+      [
+        0.07,
+        0.17,
+        0.0104
+      ]
+    ]
+  },
+  "anchor": "wall",
+  "members": [
+    {
+      "id": "body",
+      "kind": "post",
+      "role": "panel",
+      "size": [
+        0.234,
+        0.3804,
+        0.0208
+      ],
+      "at": [
+        0.0,
+        -0.0,
+        0.0104
+      ],
+      "solid": 0.52,
+      "draw": {
+        "shape": "mesh",
+        "model": "notice_gentlemen",
+        "part": "body"
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "_doc": "The Sporting Gentleman's Directory of Denver. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day60), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "denver_directory",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
+  "wood": "paper",
+  "look": "pbr:denver_directory",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "body",
+      "kind": "post",
+      "role": "sheet",
+      "size": [
+        0.1046,
+        0.0172,
+        0.1788
+      ],
+      "at": [
+        -0.0,
+        0.0086,
+        0.0
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "denver_directory",
+        "part": "body"
+      }
+    }
+  ]
+}

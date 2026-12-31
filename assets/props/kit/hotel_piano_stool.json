@@ -1,0 +1,48 @@
+{
+  "_doc": "The piano's stool: a turned column on three carved legs, a round seat in oxblood plush, on a screw. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day21), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "hotel_piano_stool",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
+  "wood": "walnut",
+  "look": "pbr:hotel_piano_stool",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "seat": {
+    "share": 0.8,
+    "hold": 0.05,
+    "sway": 0.03,
+    "member": "body",
+    "at": [
+      0,
+      0.54,
+      0
+    ]
+  },
+  "members": [
+    {
+      "id": "body",
+      "kind": "post",
+      "role": "seat",
+      "size": [
+        0.3722,
+        0.541,
+        0.3729
+      ],
+      "at": [
+        0.0258,
+        0.2705,
+        0.0
+      ],
+      "solid": 0.16,
+      "draw": {
+        "shape": "mesh",
+        "model": "hotel_piano_stool",
+        "part": "body"
+      }
+    }
+  ]
+}

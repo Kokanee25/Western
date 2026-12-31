@@ -1,0 +1,40 @@
+{
+  "_doc": "A silver salver with two loop handles, 78 cm. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day32), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "silver_tray",
+  "kind": "loose",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
+  "model": "glb:silver_tray",
+  "looks": {
+    "body": "pbr:silver_tray"
+  },
+  "size": [
+    0.7855,
+    0.06,
+    0.5055
+  ],
+  "mass": 2.3,
+  "hit": {
+    "size": [
+      0.7855,
+      0.06,
+      0.5055
+    ],
+    "at": [
+      0.0,
+      0.03,
+      0.0
+    ]
+  },
+  "wall": 0.003,
+  "breaks_at": 4.0,
+  "shatters_kpa": 1000000000.0,
+  "dent": {
+    "radius": 0.03,
+    "shot": 0.004,
+    "kick": 0.006,
+    "fall": 0.003
+  }
+}

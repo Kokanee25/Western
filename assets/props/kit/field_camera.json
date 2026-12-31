@@ -1,0 +1,100 @@
+{
+  "_doc": "A travelling photographer's plate camera on its tripod, 151 cm: three ash legs, a bellows, a brass lens. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day51), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "field_camera",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "structure",
+  "wood": "walnut",
+  "look": "pbr:field_camera",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "leg_0",
+      "kind": "post",
+      "role": "leg",
+      "size": [
+        0.092,
+        1.208,
+        0.3987
+      ],
+      "at": [
+        -0.006,
+        0.604,
+        -0.2567
+      ],
+      "solid": 0.12,
+      "draw": {
+        "shape": "mesh",
+        "model": "field_camera",
+        "part": "leg_0"
+      }
+    },
+    {
+      "id": "leg_1",
+      "kind": "post",
+      "role": "leg",
+      "size": [
+        0.3618,
+        1.208,
+        0.2368
+      ],
+      "at": [
+        0.2174,
+        0.604,
+        0.1187
+      ],
+      "solid": 0.12,
+      "draw": {
+        "shape": "mesh",
+        "model": "field_camera",
+        "part": "leg_1"
+      }
+    },
+    {
+      "id": "leg_2",
+      "kind": "post",
+      "role": "leg",
+      "size": [
+        0.3618,
+        1.208,
+        0.2367
+      ],
+      "at": [
+        -0.2174,
+        0.604,
+        0.1187
+      ],
+      "solid": 0.12,
+      "draw": {
+        "shape": "mesh",
+        "model": "field_camera",
+        "part": "leg_2"
+      }
+    },
+    {
+      "id": "camera",
+      "kind": "furniture_frame",
+      "role": "top",
+      "size": [
+        0.28,
+        0.3335,
+        0.357
+      ],
+      "at": [
+        0.0,
+        1.3478,
+        0.0285
+      ],
+      "solid": 0.25,
+      "draw": {
+        "shape": "mesh",
+        "model": "field_camera",
+        "part": "camera"
+      }
+    }
+  ]
+}

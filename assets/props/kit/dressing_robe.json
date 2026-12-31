@@ -1,0 +1,37 @@
+{
+  "_doc": "A green dressing robe, folded, its sash tied. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-fix-dressing_robe), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "dressing_robe",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
+  "wood": "canvas",
+  "look": "pbr:dressing_robe",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "body",
+      "kind": "post",
+      "role": "sheet",
+      "size": [
+        0.4363,
+        0.1662,
+        0.4047
+      ],
+      "at": [
+        0.0,
+        0.0831,
+        0.0
+      ],
+      "solid": 0.5,
+      "draw": {
+        "shape": "mesh",
+        "model": "dressing_robe",
+        "part": "body"
+      }
+    }
+  ]
+}

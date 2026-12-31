@@ -1,0 +1,37 @@
+{
+  "_doc": "A pine meat safe with a pitched top, 133 cm: pierced tin in its doors, to keep the flies off. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day48), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "meat_safe",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
+  "wood": "framing",
+  "look": "pbr:meat_safe",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "body",
+      "kind": "post",
+      "role": "base",
+      "size": [
+        0.7311,
+        1.3285,
+        0.51
+      ],
+      "at": [
+        0.0,
+        0.6643,
+        0.0
+      ],
+      "solid": 0.15,
+      "draw": {
+        "shape": "mesh",
+        "model": "meat_safe",
+        "part": "body"
+      }
+    }
+  ]
+}

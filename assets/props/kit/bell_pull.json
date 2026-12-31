@@ -1,0 +1,52 @@
+{
+  "_doc": "A tapestry bell pull, 180 cm, its brass clasp and grip. It rings nothing yet. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day40), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "bell_pull",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "dressing",
+  "wood": "canvas",
+  "look": "pbr:bell_pull",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "hangs": {
+    "nails": [
+      [
+        -0.03,
+        0.88,
+        0.0367
+      ],
+      [
+        0.03,
+        0.88,
+        0.0367
+      ]
+    ]
+  },
+  "anchor": "wall",
+  "members": [
+    {
+      "id": "body",
+      "kind": "post",
+      "role": "panel",
+      "size": [
+        0.11,
+        1.8027,
+        0.0735
+      ],
+      "at": [
+        0.0,
+        -0.0,
+        0.0367
+      ],
+      "solid": 0.05,
+      "draw": {
+        "shape": "mesh",
+        "model": "bell_pull",
+        "part": "body"
+      }
+    }
+  ]
+}

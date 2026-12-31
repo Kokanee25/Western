@@ -568,7 +568,7 @@ spec["use_points"] = [
     P("register", "stand", "anyone", 15.6, FLOOR, 5.0, 15.6, 3.6, _doc="a guest at the desk"),
     P("lobby_settee", "sit", "anyone", 10.0, FLOOR, 2.0, 12.5, 4.0),
     P("office_desk", "work", "landlady", 16.6, FLOOR, 1.4, 16.6, 0.4),
-    P("parlour_piano", "sit", "anyone", 2.0, FLOOR, 7.6, 2.0, 8.4),
+    P("parlour_piano", "sit", "anyone", 2.0, FLOOR, 6.95, 2.0, 8.4, prop="stool"),  # (on its stool: the square piano is 1.2 m deep, #2178)
     P("parlour_window", "watch", "anyone", 5.94, FLOOR, 0.7, 5.94, -8.0),
     P("dining_1", "eat", "anyone", 4.0, FLOOR, 11.0, 4.0, 12.0),
     P("dining_2", "eat", "anyone", 11.0, FLOOR, 13.0, 11.0, 12.0),
@@ -619,44 +619,52 @@ spec["use_points"] = [
     P("room_12", "sleep", "anyone", 4.2, UP, 21.0, 4.2, 22.4),
 ]
 K = lambda room, wall, level, at, h, **k: dict({"room": room, "kit": "reflector_lamp", "wall": wall, "level": level, "at": r3(at), "height": h, "lit": [17, 23]}, **k)
+# The public rooms' better lamp (#2178, ChatGPT's bracket_lamp): the same lights at the same places, its flame over its own fount.
+BRACKET = {"kit": "bracket_lamp", "flame": [0.0, 0.224, 0.118]}
+# A lamp that casts no shadow lights from 20 cm off its wall, or the wall behind it burns (#2163); a shadowed one from its flame.
+OUT = {"flame": [0.0, 0.24, 0.2]}
+BRACKET_OUT = {"kit": "bracket_lamp", "flame": [0.0, 0.224, 0.2]}
 spec["lamps"] = {
-    "_doc": "#824's rules: a lamp each room, kit lamps on the walls, lit by the clock (the chandeliers, the newel lamp and the brackets are the prop lab's: the brief's 7.1 layer 3). Kerosene only (the brief's section 2). The shadow rule (#2081; the barber plan's lighting audit, rule 5): one shadowed lamp a room a player works in, at most two in view, the rest unshadowed: the bar, the lobby, the dining room, the suite's parlour and the beer cellar (9 to 5; the stair hall's, the upper hall's, the gallery's and the kitchen's off). The cellar's lit day and night.",
+    "_doc": "#824's rules: a lamp each room, kit lamps on the walls, lit by the clock (the chandeliers, the newel lamp and the brackets are the prop lab's: the brief's 7.1 layer 3). Kerosene only (the brief's section 2). The shadow rule (#2081; the barber plan's lighting audit, rule 5): one shadowed lamp a room a player works in, at most two in view, the rest unshadowed: the bar, the lobby, the dining room, the suite's parlour and the beer cellar (9 to 5; the stair hall's, the upper hall's, the gallery's and the kitchen's off). The cellar's lit day and night. Every cellar lamp casts shadows (#2163): unshadowed, the stores' lamp shone up through the lobby's floor and showed as a round hot spot on the bar's door, day and night (its mirror highlight on the varnish); a lamp without shadows shines through floors and walls. The flames of the lamps that cast no shadow stand 20 cm out (`flame`, #2163, as in saloon B and the barber's): at the kit's 4 cm each burned a cream disc on its own wall. A lamp that casts shadows keeps the kit's flame: 20 cm out its light stood in front of its own chimney and hung the lamp's silhouette on the wall behind it (the blind critic: \"as if it were lit from the room\"); at the flame its shadow falls down the wall, as under a real lamp.",
     "kit": [
         K("bar", "g_bar", "ground", 2.0, 1.7, side="+", energy=1.3, reach=7.0, shadows=True, lit=[16, 1]),
-        K("lobby", "g_parlour", "ground", 6.4, 1.7, side="+", energy=1.4, reach=8.0, shadows=True, lit=[16, 24]),
-        K("office", "g_office_e", "ground", 1.5, 1.6, side="+", energy=0.8, reach=4.0),
-        K("parlour", "g_parlour", "ground", 6.4, 1.6, side="-", energy=1.2, reach=7.0),
-        K("dining", "g_back_e", "ground", 6.0, 1.7, side="+", energy=1.4, reach=8.0, shadows=True, lit=[17, 21]),
-        K("grand_hall", "g_hall_e", "ground", 0.6, 2.2, side="+", energy=1.3, reach=8.0, shadows=False, lit=[16, 24]),
-        K("grand_hall", "g_stair", "ground", 4.6, 1.8, side="-", energy=0.6, reach=4.0, lit=[0, 24]),
-        K("stair_hall", "g_stair", "ground", 2.0, 1.7, side="+", energy=0.8, reach=5.0),
-        K("sample", "g_sample", "ground", 4.0, 1.7, side="+", energy=0.9, reach=6.0),
-        K("hall", "u_front", "upper", 8.0, 1.7, side="+", energy=0.9, reach=7.0, shadows=False, lit=[17, 24]),
-        K("hall", "u_front", "upper", 18.0, 1.7, side="+", energy=0.9, reach=7.0, lit=[17, 24]),
-        K("suite_parlour", "u_front", "upper", 14.6, 1.6, side="-", energy=1.0, reach=5.0, shadows=True, lit=[18, 24]),
-        K("room_4", "u_front", "upper", 4.6, 1.6, side="-", energy=0.8, reach=4.0, lit=[20, 23]),
-        K("landlady_sit", "u_back_e", "upper", 7.6, 1.6, side="+", energy=0.8, reach=4.0, lit=[19, 23]),
-        K("gallery", "u_b1707", "upper", 0.4, 1.8, side="-", energy=0.9, reach=7.0, shadows=False, lit=[17, 24]),
-        K("passage", "u_b975", "upper", 3.5, 1.7, side="-", energy=0.5, reach=4.0, lit=[18, 23]),
-        K("back_hall", "w_hall", "ground", 3.4, 1.8, side="+", energy=0.8, reach=5.0, lit=[5, 22]),
-        K("store", "w_hall", "ground", 2.6, 1.7, side="-", energy=0.5, reach=3.0, lit=[5, 20]),
-        K("cook", "w_hall", "ground", 6.4, 1.7, side="-", energy=0.5, reach=3.0, lit=[20, 22]),
-        K("serving", "w_serv", "ground", 0.6, 1.8, side="-", energy=0.8, reach=4.0, lit=[5, 21]),
-        K("scullery", "w_scul", "ground", 0.6, 1.8, side="-", energy=0.5, reach=3.0, lit=[5, 21]),
-        K("kitchen", "w_kit", "ground", 3.0, 1.9, side="+", energy=1.2, reach=6.0, shadows=False, lit=[5, 21]),
-        K("room_9", "wu_hall", "upper", 0.8, 1.6, side="+", energy=0.6, reach=3.0, lit=[20, 23]),
-        K("bath", "wu_hall", "upper", 6.6, 1.6, side="+", energy=0.6, reach=3.0, lit=[19, 23]),
-        K("corridor", "wu_hall", "upper", 3.6, 1.7, side="-", energy=0.5, reach=4.0, lit=[18, 23]),
-        K("room_10", "wu_row", "upper", 7.2, 1.6, side="-", energy=0.6, reach=3.0, lit=[20, 23]),
-        K("room_11", "wu_row", "upper", 3.2, 1.6, side="-", energy=0.6, reach=3.0, lit=[20, 23]),
-        K("room_12", "wu_12", "upper", 2.0, 1.6, side="+", energy=0.6, reach=3.0, lit=[20, 23]),
-        K("beer_cellar", "c_beer", "cellar", 3.0, 1.5, side="+", energy=1.0, reach=6.0, shadows=True, lit=[0, 24]),
-        K("stores", "c_beer", "cellar", 3.0, 1.5, side="-", energy=0.8, reach=6.0, lit=[0, 24]),
-        K("passage", "c_back", "cellar", 6.0, 1.5, side="-", energy=0.6, reach=5.0, lit=[0, 24]),
+        K("lobby", "g_parlour", "ground", 7.7, 1.7, side="+", energy=1.4, reach=8.0, shadows=True, lit=[16, 24], **BRACKET, _doc="#2163: 1.3 m along the parlour wall from the wall clock, toward the arch (it hung at the clock's own place, 5 cm apart: the clock's face was the brightest thing in the room and read as the light, the blind critic). Tried on the bar wall by the desk: its light came through that wall into the bar (slits between the boards and a lit door leaf: the critic, round 2), so it stays on this wall, where the parlour's own lamp hangs behind it."),
+        K("office", "g_office_e", "ground", 1.5, 1.6, side="+", energy=0.8, reach=4.0, **OUT),
+        K("parlour", "g_parlour", "ground", 6.4, 1.6, side="-", energy=1.2, reach=7.0, **BRACKET_OUT),
+        K("dining", "g_back_e", "ground", 6.0, 1.7, side="+", energy=1.4, reach=8.0, shadows=True, lit=[17, 21], **BRACKET),
+        K("grand_hall", "g_hall_e", "ground", 0.6, 2.2, side="+", energy=1.3, reach=8.0, shadows=False, lit=[16, 24], **BRACKET_OUT),
+        K("grand_hall", "g_stair", "ground", 4.6, 1.8, side="-", energy=0.6, reach=4.0, lit=[0, 24], **BRACKET_OUT),
+        K("stair_hall", "g_stair", "ground", 2.0, 1.7, side="+", energy=0.8, reach=5.0, **OUT),
+        K("sample", "g_sample", "ground", 4.0, 1.7, side="+", energy=0.9, reach=6.0, **OUT),
+        K("hall", "u_front", "upper", 8.0, 1.7, side="+", energy=0.9, reach=7.0, shadows=False, lit=[17, 24], **BRACKET_OUT),
+        K("hall", "u_front", "upper", 18.0, 1.7, side="+", energy=0.9, reach=7.0, lit=[17, 24], **BRACKET_OUT),
+        K("suite_parlour", "u_front", "upper", 14.6, 1.6, side="-", energy=1.0, reach=8.0, shadows=True, lit=[18, 24], **BRACKET, _doc="#2163: `reach` 8, was 5: its light goes 6 m, was 3.75 (the building's lamps reach 0.75 of this, `light.lamps.reach`), and stopped short of the gallery doors 4 m away (88% of that view within five levels of black)."),
+        K("room_4", "u_front", "upper", 4.6, 1.6, side="-", energy=0.8, reach=4.0, lit=[20, 23], **OUT),
+        K("landlady_sit", "u_back_e", "upper", 7.6, 1.6, side="+", energy=0.8, reach=4.0, lit=[19, 23], **OUT),
+        K("gallery", "u_b1707", "upper", 0.4, 1.8, side="-", energy=0.9, reach=7.0, shadows=False, lit=[17, 24], **BRACKET_OUT),
+        K("passage", "u_b975", "upper", 3.5, 1.7, side="-", energy=0.5, reach=4.0, lit=[18, 23], **OUT),
+        K("back_hall", "w_hall", "ground", 3.4, 1.8, side="+", energy=0.8, reach=5.0, lit=[5, 22], **OUT),
+        K("store", "w_hall", "ground", 2.6, 1.7, side="-", energy=0.5, reach=3.0, lit=[5, 20], **OUT),
+        K("cook", "w_hall", "ground", 6.4, 1.7, side="-", energy=0.5, reach=3.0, lit=[20, 22], **OUT),
+        K("serving", "w_serv", "ground", 0.6, 1.8, side="-", energy=0.8, reach=4.0, lit=[5, 21], **OUT),
+        K("scullery", "w_scul", "ground", 0.6, 1.8, side="-", energy=0.5, reach=3.0, lit=[5, 21], **OUT),
+        K("kitchen", "w_kit", "ground", 3.0, 1.9, side="+", energy=1.2, reach=6.0, shadows=False, lit=[5, 21], **OUT),
+        K("room_9", "wu_hall", "upper", 0.8, 1.6, side="+", energy=0.6, reach=3.0, lit=[20, 23], **OUT),
+        K("bath", "wu_hall", "upper", 6.6, 1.6, side="+", energy=0.6, reach=3.0, lit=[19, 23], **OUT),
+        K("corridor", "wu_hall", "upper", 3.6, 1.7, side="-", energy=0.5, reach=4.0, lit=[18, 23], **OUT),
+        K("room_10", "wu_row", "upper", 7.2, 1.6, side="-", energy=0.6, reach=3.0, lit=[20, 23], **OUT),
+        K("room_11", "wu_row", "upper", 3.2, 1.6, side="-", energy=0.6, reach=3.0, lit=[20, 23], **OUT),
+        K("room_12", "wu_12", "upper", 2.0, 1.6, side="+", energy=0.6, reach=3.0, lit=[20, 23], **OUT),
+        K("beer_cellar", "c_beer", "cellar", 2.87, 1.5, side="+", energy=1.0, reach=6.0, shadows=True, lit=[0, 24], inset=-0.02, _doc="#2163: on a stud, at its face (`inset` -0.02): the cellar's partitions are bare studs, and at 3.0 its nail found nothing between them; the lamp fell to the floor when the building was made"),
+        K("stores", "c_beer", "cellar", 2.87, 1.5, side="-", energy=0.8, reach=6.0, lit=[0, 24], shadows=True, inset=-0.02, _doc="#2163: on a stud, at its face (`inset` -0.02): the cellar's partitions are bare studs, and at 3.0 its nail found nothing between them; the lamp fell to the floor when the building was made"),
+        K("passage", "c_back", "cellar", 6.11, 1.5, side="-", energy=0.6, reach=5.0, lit=[0, 24], shadows=True, inset=-0.02, _doc="#2163: on a stud, at its face (`inset` -0.02): the cellar's partitions are bare studs, and at 6.0 its nail found nothing between them; the lamp fell to the floor when the building was made"),
     ],
 }
 spec["light"] = copy.deepcopy(SB["light"])
 spec["light"]["_doc"] = "saloon B's dials for a big two-storey frame (#867): the windows light the front rooms, the fill lifts the far walls"
+spec["light"]["window_day"] = 8.0
+spec["light"]["_doc_window_day"] = "#2163 (the hotel's pass): 8, was 14, and its windows' share of the fill 7 (`bounce.fill.window_gain`, the default 3.33). A room seen from its window was a pale flat wall (medians 34 to 41 of 100 at four in the afternoon, the plan's aim 12 to 26): the windows' own light on the paper was most of it. Less of that and more of what the room throws back keeps the paper's colour and the fall-off across the room: the same views 26 to 31, and the view back at the windows 11.7 (was 15.3)."
+spec["light"]["bounce"] = {'rooms': False, 'fill': {'window_gain': 7.0}}
 spec["light"]["lamps"] = {"falloff": 2.0, "reach": 0.75, "energy": 2.6, "_doc": "saloon B's standard (#1768, #2132's look audit: the critic's 'lit flat end to end'): every lamp falls off as the inverse square, reaching 0.75 of its range, at 2.6 times its energy so the pools under them stay as bright: pools with real dark between, not the walls lit end to end"}
 spec["fixtures"] = [
     {"_doc": "The small fine bar (Sean: 'a nice small bar'): two 3 m kit sections down the lane wall, the back bar's two sections with their mirrors against it (the brief's walnut bar and back bar are the prop lab's: J. M. Brunswick & Balke on the back bar's crest)", "kit": "bar", "at": [r3(W - 2.25), 2.0], "facing": 270, "repeat": {"count": 2, "step": [0, 3.0]}},
@@ -692,6 +700,7 @@ spec["use"] = {"years": 1, "clean": 0.85, "_doc": "How dusty its rooms are (#157
 
 # The dressing (#2081): the plan's kit props, written by hand in dressing.json.
 spec["dressing"] = json.loads((ROOT / "experiments/building_lab/hotel/dressing.json").read_text())
+spec["dressing"].pop("waiting", None)  # (#2178: what the valley has no memory for stays in dressing.json, read by its render and its test)
 
 out = ROOT / "config/buildings/hotel.json"
 out.write_text(json.dumps(spec, indent="\t") + "\n")

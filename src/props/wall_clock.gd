@@ -80,6 +80,8 @@ func _pivot(node_name: String, at: Vector3, model: String, parts: Array, mat: Ma
 	p.position = at
 	add_child(p)
 	for part: String in parts:
+		if not (spec.get("parts", parts) as Array).has(part):
+			continue  # (a clock without that hand or pendulum: `parts` names what its model has)
 		var mesh := PropKit.model_part(model, part)
 		if mesh == null:
 			continue

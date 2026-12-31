@@ -1,0 +1,37 @@
+{
+  "_doc": "The promise of fair wages she came for. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day57), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "laundry_contract",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "dressing",
+  "wood": "paper",
+  "look": "pbr:laundry_contract",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "body",
+      "kind": "post",
+      "role": "sheet",
+      "size": [
+        0.108,
+        0.0059,
+        0.152
+      ],
+      "at": [
+        0.0,
+        0.0029,
+        0.0
+      ],
+      "solid": 0.6,
+      "draw": {
+        "shape": "mesh",
+        "model": "laundry_contract",
+        "part": "body"
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "_doc": "The suite's bedside cabinet, 41 cm square, a drawer over a cupboard, a marble top. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day18), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "bedside_cabinet",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
+  "wood": "walnut",
+  "look": "pbr:bedside_cabinet",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "body",
+      "kind": "post",
+      "role": "base",
+      "size": [
+        0.41,
+        0.86,
+        0.417
+      ],
+      "at": [
+        0.0,
+        0.43,
+        0.0035
+      ],
+      "solid": 0.28,
+      "draw": {
+        "shape": "mesh",
+        "model": "bedside_cabinet",
+        "part": "body"
+      }
+    }
+  ]
+}

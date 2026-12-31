@@ -13,19 +13,63 @@ func test_the_hotel_costs_under_the_budget_a_member() -> void:
 	var fb: FrameBudget = load("res://config/frame_budget.tres")
 	# What the first building loads once (scripts, materials, textures) isn't a member's: a small one first.
 	await Lib.measure(self, "res://config/buildings/doctor.json")
+	var once := await _load_props("res://config/buildings/hotel.json")
 	var r: Dictionary = await Lib.measure(self, "res://config/buildings/hotel.json")
+	once.free()
 	Lib.print_report(r)
 	check(int(r.members) > 12000, "the hotel is built (%d members)" % r.members)
 	check(float(r.kb_per_member) <= fb.kb_per_member_held, "%.1f KB a member, held to %.1f (the aim %.1f)" % [
 			r.kb_per_member, fb.kb_per_member_held, fb.kb_per_member])
 
 
-## At rest (#2200): its plain members rows, a cell's shape each, the batches still drawing it.
+## One of each kit prop a building's furnished with, made and kept till the measure's done: its model, maps and shared meshes
+## (`Structure.shared_mesh`), there once for the whole town, aren't its members' (#2178: the hotel has over 80 kinds of ChatGPT's). The
+## town's own peak counts them (tools/town_memory_run.gd --guard, tools/valley_memory.gd).
+func _load_props(spec_path: String) -> Node3D:
+	var once := Node3D.new()
+	add_child(once)
+	# (a floor: without one they broke up and fell, and those removed on the way down were counted as the hotel's own)
+	var floor_body := StaticBody3D.new()
+	floor_body.collision_layer = Layers.WORLD
+	var floor_shape := CollisionShape3D.new()
+	floor_shape.shape = WorldBoundaryShape3D.new()
+	floor_body.add_child(floor_shape)
+	once.add_child(floor_body)
+	var ids := {}
+	var look := [JSON.parse_string(FileAccess.get_file_as_string(spec_path))]
+	while not look.is_empty():
+		var v: Variant = look.pop_back()
+		if v is Dictionary:
+			if v.get("kit") is String:
+				ids[StringName(v.kit)] = true
+			look.append_array((v as Dictionary).values())
+		elif v is Array:
+			look.append_array(v)
+	for id: StringName in ids:
+		if PropKit.definition(id).is_empty():
+			continue
+		var p := PropKit.make(id)
+		once.add_child(p)
+		var n := once.get_child_count()
+		p.position = Vector3(200.0 + 5.0 * (n % 40), 0.0, 5.0 * (n / 40))
+	await physics_frames(120)  # (what hangs on a wall comes down: at rest before the measure)
+	return once
+
+
+## At rest (#2200): its plain members rows, a cell's shape each, the batches still drawing it. Without its dressing (#2178: 135 props,
+## whose own nodes are none of the members the cost's shared over; the town's peak counts them).
 func test_the_hotel_at_rest_costs_less() -> void:
 	var fb: FrameBudget = load("res://config/frame_budget.tres")
+	var spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://config/buildings/hotel.json"))
+	spec.erase("dressing")
+	const BARE := "user://hotel_undressed.json"
+	var out := FileAccess.open(BARE, FileAccess.WRITE)
+	out.store_string(JSON.stringify(spec))
+	out.close()
+	var once := await _load_props(BARE)
 	var m0 := OS.get_static_memory_usage()
 	var b := SpecBuilding.new()
-	b.spec_path = "res://config/buildings/hotel.json"
+	b.spec_path = BARE
 	b.structure_id = &"hotel_rest"
 	add_child(b)
 	await physics_frames(30)
@@ -44,6 +88,8 @@ func test_the_hotel_at_rest_costs_less() -> void:
 	check(rows > n * 9 / 10, "nearly all of the hotel rests (%d of %d)" % [rows, n])
 	check(resting <= fb.kb_per_resting_member_held, "%.1f KB a member at rest, held to %.1f" % [resting, fb.kb_per_resting_member_held])
 	b.free()
+	once.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(BARE))
 	await physics_frames(3)
 	StructureSleep.made_us = 0
 

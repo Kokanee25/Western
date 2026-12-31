@@ -1,0 +1,163 @@
+{
+  "_doc": "The dining room's dinner wagon: three mahogany shelves on four turned posts and brass casters, 97 cm. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day32), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "dinner_wagon",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "structure",
+  "wood": "walnut",
+  "look": "pbr:dinner_wagon",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "post_0",
+      "kind": "post",
+      "role": "leg",
+      "size": [
+        0.084,
+        0.97,
+        0.0799
+      ],
+      "at": [
+        -0.515,
+        0.485,
+        0.241
+      ],
+      "solid": 0.5,
+      "draw": {
+        "shape": "mesh",
+        "model": "dinner_wagon",
+        "part": "post_0"
+      }
+    },
+    {
+      "id": "post_1",
+      "kind": "post",
+      "role": "leg",
+      "size": [
+        0.084,
+        0.97,
+        0.0799
+      ],
+      "at": [
+        0.515,
+        0.485,
+        0.241
+      ],
+      "solid": 0.5,
+      "draw": {
+        "shape": "mesh",
+        "model": "dinner_wagon",
+        "part": "post_1"
+      }
+    },
+    {
+      "id": "post_2",
+      "kind": "post",
+      "role": "leg",
+      "size": [
+        0.084,
+        0.97,
+        0.0799
+      ],
+      "at": [
+        -0.515,
+        0.485,
+        -0.241
+      ],
+      "solid": 0.5,
+      "draw": {
+        "shape": "mesh",
+        "model": "dinner_wagon",
+        "part": "post_2"
+      }
+    },
+    {
+      "id": "post_3",
+      "kind": "post",
+      "role": "leg",
+      "size": [
+        0.084,
+        0.97,
+        0.0799
+      ],
+      "at": [
+        0.515,
+        0.485,
+        -0.241
+      ],
+      "solid": 0.5,
+      "draw": {
+        "shape": "mesh",
+        "model": "dinner_wagon",
+        "part": "post_3"
+      }
+    },
+    {
+      "id": "deck_0",
+      "kind": "furniture_frame",
+      "role": "top",
+      "size": [
+        1.14,
+        0.1085,
+        0.5798
+      ],
+      "at": [
+        0.0,
+        0.1688,
+        0.0
+      ],
+      "solid": 0.35,
+      "draw": {
+        "shape": "mesh",
+        "model": "dinner_wagon",
+        "part": "deck_0"
+      }
+    },
+    {
+      "id": "deck_1",
+      "kind": "furniture_frame",
+      "role": "top",
+      "size": [
+        1.14,
+        0.1085,
+        0.5798
+      ],
+      "at": [
+        0.0,
+        0.5248,
+        0.0
+      ],
+      "solid": 0.35,
+      "draw": {
+        "shape": "mesh",
+        "model": "dinner_wagon",
+        "part": "deck_1"
+      }
+    },
+    {
+      "id": "deck_2",
+      "kind": "furniture_frame",
+      "role": "top",
+      "size": [
+        1.14,
+        0.1085,
+        0.5798
+      ],
+      "at": [
+        0.0,
+        0.8808,
+        0.0
+      ],
+      "solid": 0.35,
+      "draw": {
+        "shape": "mesh",
+        "model": "dinner_wagon",
+        "part": "deck_2"
+      }
+    }
+  ]
+}

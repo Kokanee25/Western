@@ -1,0 +1,40 @@
+{
+  "_doc": "A hand-cranked wringer that clamps to a tub's edge, 68 cm. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day44), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "clothes_wringer",
+  "kind": "loose",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "simple body",
+  "model": "glb:clothes_wringer",
+  "looks": {
+    "body": "pbr:clothes_wringer"
+  },
+  "size": [
+    0.684,
+    0.3846,
+    0.1676
+  ],
+  "mass": 9.0,
+  "hit": {
+    "size": [
+      0.684,
+      0.3846,
+      0.1676
+    ],
+    "at": [
+      0.0,
+      0.1923,
+      0.0
+    ]
+  },
+  "wall": 0.003,
+  "breaks_at": 4.0,
+  "shatters_kpa": 1000000000.0,
+  "dent": {
+    "radius": 0.03,
+    "shot": 0.004,
+    "kick": 0.006,
+    "fall": 0.003
+  }
+}

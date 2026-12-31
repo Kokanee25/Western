@@ -1,0 +1,423 @@
+{
+  "_doc": "The lobby's eight-sided glass case of ore from the district's mines, three samples on stands with written cards: the Baron's advertisement to guests with money. Made by ChatGPT, 2026-12 (original work, no third-party assets; its README and sources on branch chatgpt/hotel-day22), reviewed and brought in by #2178; written by experiments/prop_lab/hotel_extras/integrate.py.",
+  "id": "ore_cabinet",
+  "kind": "members",
+  "in_game": true,
+  "fixture": true,
+  "factory": "experiments/prop_lab/hotel_extras/integrate.py",
+  "breaks_as": "structure",
+  "wood": "walnut",
+  "look": "pbr:ore_cabinet",
+  "drawn_bounds": true,
+  "splits_below": 0.4,
+  "blow_wood_share": 0.5,
+  "members": [
+    {
+      "id": "floor",
+      "kind": "furniture_frame",
+      "role": "panel",
+      "size": [
+        1.1,
+        0.042,
+        1.1
+      ],
+      "at": [
+        0.0,
+        0.645,
+        0.0
+      ],
+      "solid": 0.3,
+      "draw": {
+        "shape": "mesh",
+        "model": "ore_cabinet",
+        "part": "floor"
+      }
+    },
+    {
+      "id": "post_0",
+      "kind": "furniture_frame",
+      "role": "post",
+      "size": [
+        0.046,
+        1.53,
+        0.046
+      ],
+      "at": [
+        0.198,
+        0.856,
+        0.478
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "ore_cabinet",
+        "part": "post_0"
+      }
+    },
+    {
+      "id": "window_0",
+      "kind": "glass",
+      "role": "glass",
+      "size": [
+        0.357,
+        0.962,
+        0.007
+      ],
+      "at": [
+        0.0,
+        1.143,
+        0.477
+      ],
+      "wood": "glass",
+      "look": "glass:pane",
+      "draw": {
+        "shape": "mesh",
+        "model": "ore_cabinet",
+        "part": "window_0"
+      }
+    },
+    {
+      "id": "post_1",
+      "kind": "furniture_frame",
+      "role": "post",
+      "size": [
+        0.0608,
+        1.53,
+        0.0608
+      ],
+      "at": [
+        0.478,
+        0.856,
+        0.198
+      ],
+      "solid": 0.57,
+      "draw": {
+        "shape": "mesh",
+        "model": "ore_cabinet",
+        "part": "post_1"
+      }
+    },
+    {
+      "id": "window_1",
+      "kind": "glass",
+      "role": "glass",
+      "size": [
+        0.256,
+        0.962,
+        0.256
+      ],
+      "at": [
+        0.3373,
+        1.143,
+        0.3373
+      ],
+      "wood": "glass",
+      "solid": 0.05,
+      "look": "glass:pane",
+      "draw": {
+        "shape": "mesh",
+        "model": "ore_cabinet",
+        "part": "window_1"
+      }
+    },
+    {
+      "id": "post_2",
+      "kind": "furniture_frame",
+      "role": "post",
+      "size": [
+        0.046,
+        1.53,
+        0.046
+      ],
+      "at": [
+        0.478,
+        0.856,
+        -0.198
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "ore_cabinet",
+        "part": "post_2"
+      }
+    },
+    {
+      "id": "window_2",
+      "kind": "glass",
+      "role": "glass",
+      "size": [
+        0.007,
+        0.962,
+        0.357
+      ],
+      "at": [
+        0.477,
+        1.143,
+        0.0
+      ],
+      "wood": "glass",
+      "look": "glass:pane",
+      "draw": {
+        "shape": "mesh",
+        "model": "ore_cabinet",
+        "part": "window_2"
+      }
+    },
+    {
+      "id": "post_3",
+      "kind": "furniture_frame",
+      "role": "post",
+      "size": [
+        0.0608,
+        1.53,
+        0.0608
+      ],
+      "at": [
+        0.198,
+        0.856,
+        -0.478
+      ],
+      "solid": 0.57,
+      "draw": {
+        "shape": "mesh",
+        "model": "ore_cabinet",
+        "part": "post_3"
+      }
+    },
+    {
+      "id": "window_3",
+      "kind": "glass",
+      "role": "glass",
+      "size": [
+        0.256,
+        0.962,
+        0.256
+      ],
+      "at": [
+        0.3373,
+        1.143,
+        -0.3373
+      ],
+      "wood": "glass",
+      "solid": 0.05,
+      "look": "glass:pane",
+      "draw": {
+        "shape": "mesh",
+        "model": "ore_cabinet",
+        "part": "window_3"
+      }
+    },
+    {
+      "id": "post_4",
+      "kind": "furniture_frame",
+      "role": "post",
+      "size": [
+        0.046,
+        1.53,
+        0.046
+      ],
+      "at": [
+        -0.198,
+        0.856,
+        -0.478
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "ore_cabinet",
+        "part": "post_4"
+      }
+    },
+    {
+      "id": "window_4",
+      "kind": "glass",
+      "role": "glass",
+      "size": [
+        0.357,
+        0.962,
+        0.007
+      ],
+      "at": [
+        0.0,
+        1.143,
+        -0.477
+      ],
+      "wood": "glass",
+      "look": "glass:pane",
+      "draw": {
+        "shape": "mesh",
+        "model": "ore_cabinet",
+        "part": "window_4"
+      }
+    },
+    {
+      "id": "post_5",
+      "kind": "furniture_frame",
+      "role": "post",
+      "size": [
+        0.0608,
+        1.53,
+        0.0608
+      ],
+      "at": [
+        -0.478,
+        0.856,
+        -0.198
+      ],
+      "solid": 0.57,
+      "draw": {
+        "shape": "mesh",
+        "model": "ore_cabinet",
+        "part": "post_5"
+      }
+    },
+    {
+      "id": "window_5",
+      "kind": "glass",
+      "role": "glass",
+      "size": [
+        0.256,
+        0.962,
+        0.256
+      ],
+      "at": [
+        -0.3373,
+        1.143,
+        -0.3373
+      ],
+      "wood": "glass",
+      "solid": 0.05,
+      "look": "glass:pane",
+      "draw": {
+        "shape": "mesh",
+        "model": "ore_cabinet",
+        "part": "window_5"
+      }
+    },
+    {
+      "id": "post_6",
+      "kind": "furniture_frame",
+      "role": "post",
+      "size": [
+        0.046,
+        1.53,
+        0.046
+      ],
+      "at": [
+        -0.478,
+        0.856,
+        0.198
+      ],
+      "draw": {
+        "shape": "mesh",
+        "model": "ore_cabinet",
+        "part": "post_6"
+      }
+    },
+    {
+      "id": "window_6",
+      "kind": "glass",
+      "role": "glass",
+      "size": [
+        0.007,
+        0.962,
+        0.357
+      ],
+      "at": [
+        -0.477,
+        1.143,
+        0.0
+      ],
+      "wood": "glass",
+      "look": "glass:pane",
+      "draw": {
+        "shape": "mesh",
+        "model": "ore_cabinet",
+        "part": "window_6"
+      }
+    },
+    {
+      "id": "post_7",
+      "kind": "furniture_frame",
+      "role": "post",
+      "size": [
+        0.0608,
+        1.53,
+        0.0608
+      ],
+      "at": [
+        -0.198,
+        0.856,
+        0.478
+      ],
+      "solid": 0.57,
+      "draw": {
+        "shape": "mesh",
+        "model": "ore_cabinet",
+        "part": "post_7"
+      }
+    },
+    {
+      "id": "window_7",
+      "kind": "glass",
+      "role": "glass",
+      "size": [
+        0.256,
+        0.962,
+        0.256
+      ],
+      "at": [
+        -0.3373,
+        1.143,
+        0.3373
+      ],
+      "wood": "glass",
+      "solid": 0.05,
+      "look": "glass:pane",
+      "draw": {
+        "shape": "mesh",
+        "model": "ore_cabinet",
+        "part": "window_7"
+      }
+    },
+    {
+      "id": "foot",
+      "kind": "post",
+      "role": "base",
+      "size": [
+        1.078,
+        0.63,
+        1.078
+      ],
+      "at": [
+        0.0,
+        0.315,
+        0.0
+      ],
+      "solid": 0.25,
+      "draw": {
+        "shape": "mesh",
+        "model": "ore_cabinet",
+        "part": "foot"
+      }
+    },
+    {
+      "id": "crown_top",
+      "kind": "furniture_top",
+      "role": "top",
+      "size": [
+        1.1,
+        0.212,
+        1.1
+      ],
+      "at": [
+        0.0,
+        1.724,
+        0.0
+      ],
+      "solid": 0.3,
+      "draw": {
+        "shape": "mesh",
+        "model": "ore_cabinet",
+        "part": "crown_top"
+      }
+    }
+  ]
+}
