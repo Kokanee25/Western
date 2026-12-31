@@ -144,6 +144,19 @@
   methods, worked out on the main thread). A structure keeps one a member (`load_record`; `record_of(id)`
   for the analysis, from the row of one at rest as a row), taken
   again when it's been `mark_dirty`'d since or for an analysis from the top (`records_all_stale`).
+  **The sums in the native plugin** (#2324): where the plugin is, a `Structure`'s analysis hands each member to
+  a `LoadCore` (`_hand`: a member or row whose links are the graph's own goes as its row and its state,
+  `LoadCore.take_row`, the core reading its supports, their places and the taps from the packed `SupportGraph`
+  it was given; a cut's ends and anything with links of its own as its whole `LoadRecord`, `_hand_record`), and
+  the core does `_advance`'s work: the same sums in the same order, so every load, utilisation, weakest point
+  and mode is the script's to the bit (`tools/loads_sum.gd` on every building; `tests/test_native_loads.gd`
+  holds the two to each other on the store and through saloon B's collapses). The core keeps a member's
+  record between rounds (`Structure.record_held`/`record_read`, the rule `record_of` keeps), runs a round on
+  the plugin's own pool (`start`/`wait`; gdext objects can't be called from Godot's workers) and lands it on
+  the tick the script's would. `begin`/`begin_update` (what's gone, what falls, what to work out again),
+  masonry's analysis, the trestle's and kit props' rules, the settle queue, `_snap` and `_drop` are GDScript's
+  still. `StructuralAnalysis.native` (off with `-- --analysis=script`, or with no plugin) switches back to the
+  script's sums; `tools/loads_time.gd` times the two from the top.
   The settle queue (`SettleQueue`, src/structures/settle_queue.gd, group `settle_queue`; a FireSystem's child,
   run from its tick, or the valley's own, on its physics frame, #1128; `Structure.settle` hands an over-budget
   settle to `SettleQueue.find`, none = whole on its frame): `start_analysis` (main), the records copied a slice a frame (`prepare`,

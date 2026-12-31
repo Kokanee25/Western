@@ -12,6 +12,8 @@ var store: FalseFrontBuilding
 ## the same to the centimetre every run, where it was 97%+ alone (as #604's and train-sound-2's
 ## CI flake). The rules tested are the same; only the history is gone.
 var _space: SubViewport
+# Which analysis the run is on (a test of the script's own lists turns the core off for itself).
+var _was_native := StructuralAnalysis.native
 
 
 func before_each() -> void:
@@ -38,6 +40,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	StructuralAnalysis.native = _was_native
 	_space.queue_free()
 	await physics_frames(1)
 
@@ -321,8 +324,11 @@ func _handed_down(a: StructuralAnalysis) -> Dictionary:
 
 
 ## The loads handed down are one packed list a building (#2209), a support's packed as it's worked out;
-## what an update changes comes out of it, and goes back when it's packed again, to the byte.
+## what an update changes comes out of it, and goes back when it's packed again, to the byte. (The
+## script's own lists: the core's are held to the same in tests/test_native_loads.gd, #2324.)
 func test_the_loads_handed_down_are_one_packed_list() -> void:
+	_was_native = StructuralAnalysis.native
+	StructuralAnalysis.native = false
 	var a := store.start_analysis(true)
 	a.advance(a.left() / 2)
 	check(not a._received.is_empty(), "half way, the lists still being handed to are on their own")

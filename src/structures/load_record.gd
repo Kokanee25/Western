@@ -49,13 +49,29 @@ var bond: Array = []
 
 ## Copied (again) from `m` as it stands now.
 func take(m: StructureMember, tuning: TimberTuning, structure: Structure) -> void:
+	take_state(m, tuning)
+	supported_by = m.rests_on().duplicate()
+	support_at = m.bearing_points()
+	masonry = false
+	if structure is MasonryStructure:
+		(structure as MasonryStructure).masonry_record(m, self)
+	if masonry:
+		geo = {}
+		return
+	geo = StructuralAnalysis.geometry_of(m, structure).duplicate() if not upright else {}
+
+
+## What changes a member, and nothing of what it rests on: its weight (char and carved wood taken
+## off), what stands on it, whether it's on the ground, how it's checked and what it holds, and its
+## weak point. All of `take` but the supports and the geometry: the native analysis (LoadCore, #2324)
+## reads those from the support graph itself and is handed these (StructuralAnalysis._hand), with
+## `own_copy` off (the loads standing on it read where they are, not copied).
+func take_state(m: StructureMember, tuning: TimberTuning, own_copy := true) -> void:
 	member_id = m.member_id
 	row = m._links if m._links is int else -1
 	weight = m.weight(tuning)
 	extra_load = m.extra_load
-	extra_points = m.extra_points.duplicate()
-	supported_by = m.rests_on().duplicate()
-	support_at = m.bearing_points()
+	extra_points = m.extra_points.duplicate() if own_copy else m.extra_points
 	grounded = m.grounded
 	upright = m.is_upright()
 	origin = m.transform.origin
@@ -68,13 +84,6 @@ func take(m: StructureMember, tuning: TimberTuning, structure: Structure) -> voi
 	weak_t = m.weakest_t(0.0) if weak_given else 0.0
 	if compression or bending:
 		_strengths(m.kind, m.wood, m.cross_section(), m.section_left(tuning), m.length(), tuning)
-	masonry = false
-	if structure is MasonryStructure:
-		(structure as MasonryStructure).masonry_record(m, self)
-	if masonry:
-		geo = {}
-		return
-	geo = StructuralAnalysis.geometry_of(m, structure).duplicate() if not upright else {}
 
 
 ## Copied (again) from the row a member rests as (MemberRows; `structure` its structure): none made
@@ -85,6 +94,15 @@ func take(m: StructureMember, tuning: TimberTuning, structure: Structure) -> voi
 ## for field. Not a masonry structure's (its record reads the wall by the member: Structure.record_of).
 func take_row(rows: MemberRows, r: int, tuning: TimberTuning, structure: Structure) -> void:
 	var g := structure.support_graph
+	take_row_state(rows, r, tuning)
+	supported_by = rows.rests_on(r, g).duplicate()
+	support_at = rows.bearing_points(r, g)
+	masonry = false
+	geo = StructuralAnalysis.geometry_of_row(rows, r, structure).duplicate() if not upright else {}
+
+
+## `take_state` for a member at rest as a row: the same numbers by the same sums.
+func take_row_state(rows: MemberRows, r: int, tuning: TimberTuning, own_copy := true) -> void:
 	var size := rows.size_of(r)
 	var t := rows.transform_of(r)
 	var kind := rows.kind_of(r)
@@ -93,9 +111,7 @@ func take_row(rows: MemberRows, r: int, tuning: TimberTuning, structure: Structu
 	row = rows.link_of(r)
 	weight = StructureMember.weight_of(size, wood, 0.0, 1.0, tuning)
 	extra_load = rows.extra_load_of(r)
-	extra_points = rows.extra_points_of(r).duplicate()
-	supported_by = rows.rests_on(r, g).duplicate()
-	support_at = rows.bearing_points(r, g)
+	extra_points = rows.extra_points_of(r).duplicate() if own_copy else rows.extra_points_of(r)
 	grounded = rows.grounded(r)
 	var ai := StructureMember.axis_index_of(size)
 	upright = absf(t.basis[ai].normalized().y) > 0.7
@@ -106,8 +122,6 @@ func take_row(rows: MemberRows, r: int, tuning: TimberTuning, structure: Structu
 	weak_t = 0.0
 	if compression or bending:
 		_strengths(kind, wood, StructureMember.cross_section_of(t.basis, size, 0.0), 1.0, size[ai], tuning)
-	masonry = false
-	geo = StructuralAnalysis.geometry_of_row(rows, r, structure).duplicate() if not upright else {}
 
 
 # What it holds in compression and in bending: from its kind, wood, sound cross-section (`dims`), the

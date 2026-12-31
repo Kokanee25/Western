@@ -973,19 +973,44 @@ func has_load_path(id: StringName, broken := {}) -> bool:
 ## settles it.
 func members_without_load_path(broken := {}) -> Array[StringName]:
 	var sorted := by_stack()
-	var held := {}
 	var falling: Array[StringName] = []
+	# Who's held, by its row in the support graph (nearly every member's links are the graph's own: its
+	# supports read as rows, no list of names made; #2324: the names were 28 ms of saloon B's 43 of
+	# setting-up), and by name for one with links of its own (a cut's ends, a hinged lid).
+	var g := support_graph
+	var held_row := PackedByteArray()
+	if g != null:
+		held_row.resize(g.ids.size())
+	var held_own := {}
+	var none_own := true
+	var none_broken := broken.is_empty()
 	for m: StructureMember in sorted:
-		if broken.has(m.member_id):
+		if not none_broken and broken.has(m.member_id):
 			continue
 		var ok := m.grounded
+		var links: Variant = m._links
+		if links is int:
+			var row: int = links
+			if not ok:
+				for k in range(g.rest_at[row], g.rest_at[row + 1]):
+					var j := g.rest[k]
+					if held_row[j] == 1 or (not none_own and held_own.has(g.ids[j])):
+						ok = true
+						break
+			if ok:
+				held_row[row] = 1
+			else:
+				falling.append(m.member_id)
+			continue
 		if not ok:
 			for s in m.rests_on():
-				if held.has(s):
+				var sm: StructureMember = members.get(s)
+				if held_own.has(s) or (sm != null and sm._links is int and held_row[sm._links] == 1):
 					ok = true
 					break
 		if ok:
-			held[m.member_id] = true
+			held_own[m.member_id] = true
+			none_own = false
 		else:
 			falling.append(m.member_id)
 	return falling
@@ -2727,6 +2752,25 @@ func record_of(id: StringName) -> LoadRecord:
 	return r
 
 
+## The members whose record the native analysis holds (LoadCore; StructuralAnalysis._hand reads a
+## member straight off its node or its row and hands it over), id -> the record round it was handed
+## in. Kept and let go by `_records`' own rules: handed again when it's been marked dirty since, or
+## for an analysis from the top.
+var _records_core := {}
+
+
+## Whether the native analysis's record of `id` still stands (`_records`' rule).
+func record_held(id: StringName) -> bool:
+	return _records_core.get(id, -1) == _record_round and not _record_stale.has(id)
+
+
+## Member `id` has just been handed to the native analysis as it stands.
+func record_read(id: StringName) -> void:
+	_records_core[id] = _record_round
+	_record_stale.erase(id)
+	_records.erase(id)  # (a script record of it from before isn't it any more)
+
+
 ## Whether a resting row says all its record needs (a masonry structure's reads its wall by the member).
 func _records_from_rows() -> bool:
 	return true
@@ -2750,6 +2794,7 @@ func invalidate_analysis() -> void:
 	_analysis_valid = false
 	_dirty.clear()
 	_records.clear()
+	_records_core.clear()
 	_record_stale.clear()
 
 
@@ -2804,6 +2849,7 @@ func warm_analysis() -> void:
 		a.wait()
 		a.let_go_of_done()
 		_records.clear()
+		_records_core.clear()
 	_geometry_let_go = true
 
 
@@ -2820,6 +2866,7 @@ func warm_now() -> void:
 		a.wait()
 		a.let_go_of_done()
 		_records.clear()
+		_records_core.clear()
 	_geometry_let_go = true
 
 
@@ -2833,11 +2880,13 @@ var _geometry_let_go := false
 
 
 func let_go_of_records() -> void:
-	if last_analysis == null or last_analysis.busy() or last_analysis.left() > 0 or _records.size() <= RECORDS_KEPT:
+	if last_analysis == null or last_analysis.busy() or last_analysis.left() > 0 \
+			or _records.size() + _records_core.size() <= RECORDS_KEPT:
 		return
 	last_analysis.let_go()
 	var old := _records.values()
 	_records = {}
+	_records_core = {}
 	_record_stale.clear()
 	var geometry := not _geometry_let_go
 	_geometry_let_go = true

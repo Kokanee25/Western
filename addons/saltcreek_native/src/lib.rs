@@ -16,6 +16,7 @@
 //! The skeleton's rig (sixty-people step 5b, #1496): `RigCore` (rig.rs).
 //! A man's pose (sixty-people step 15, #1714): `PoseCore` (pose.rs).
 //! A man's look (sixty-people step 16, #1717): `LookCore` (look.rs).
+//! The structure's load solver (#2324): `LoadCore` (loads.rs).
 
 use godot::classes::Node;
 use godot::prelude::*;
@@ -30,6 +31,7 @@ pub mod cloth;
 pub mod cloth_core;
 pub mod crash_guard;
 pub mod fire;
+pub mod loads;
 pub mod look;
 pub mod member;
 pub mod mesh;
