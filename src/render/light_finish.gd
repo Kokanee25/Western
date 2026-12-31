@@ -77,6 +77,7 @@ func _init() -> void:
 	mat.shader = SHADER
 	material_override = mat
 	extra_cull_margin = 16384.0
+	layers = Layers.VIS_AIR  # (off the world's layer: a street mirror's probe leaves the screen's own passes out, #2305)
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sorting_offset = -1000.0
 

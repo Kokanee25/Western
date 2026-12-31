@@ -167,6 +167,44 @@ float wl_paint_drive(float years, float outside, float sunk, float pag, float hp
 	return drive;
 }
 
+// Whether a face is a room's (#2305, scan_wood's `paint_scan_rooms`), by the building's plan (the traffic map's
+// frame: the house's footprint): more than a wall's thickness in from the plan's edge, or in the wall and facing in.
+float wl_indoors(vec3 world, vec3 wn) {
+	vec3 d = world - traffic_origin;
+	vec2 size = vec2(1.0 / max(length(traffic_u), 1e-4), 1.0 / max(length(traffic_v), 1e-4));
+	vec2 tq = vec2(dot(d, traffic_u), dot(d, traffic_v));
+	vec2 din = min(tq, 1.0 - tq) * size;
+	float deep = min(din.x, din.y);
+	vec2 np = vec2(dot(wn, traffic_u) * size.x, dot(wn, traffic_v) * size.y);
+	float facing = din.x < din.y ? np.x * sign(0.5 - tq.x) : np.y * sign(0.5 - tq.y);
+	return deep > 0.3 ? 1.0 : (deep > -0.05 && facing > 0.3 ? 1.0 : 0.0);
+}
+
+// Paint's peel on a front in use (#2305, scan_wood's `paint_scan`): added to wl_paint_drive's, each board a
+// little more or less than the next. `k` the dial times outside.
+float wl_paint_used(float drive, float years, float k, float hp, bool floor_face, float face, float seed, vec3 axis,
+		vec3 wnormal, vec2 vm, float blen, float width, float n2) {
+	float own = 0.75 + 0.5 * fract(sin(seed * 913.7 + 2.1) * 43758.5453);
+	float d = 0.0;
+	// A standing board's foot at the walk: its lower end's half metre, where splash and wet boots reach.
+	if (abs(axis.y) > 0.7 && face < 0.5) {
+		// (its own foot, or the walk's boards where it stands behind them: `hp` is over the walk there)
+		float lower = min(axis.y > 0.0 ? vm.x : blen - vm.x, max(hp, 0.0));
+		d = max(d, 0.9 * pow(1.0 - smoothstep(0.02, 0.5 + 0.2 * (n2 - 0.5), lower), 2.0));
+		// The hand's height on a post or a jamb (anything standing and narrow), worn on its arrises most.
+		float band = smoothstep(wear_band.x - 0.25, wear_band.x, hp) * (1.0 - smoothstep(wear_band.y, wear_band.y + 0.35, hp));
+		d = max(d, 0.55 * band * (1.0 - smoothstep(0.12, 0.3, width)) * (0.5 + 0.5 * n2));
+	}
+	// The top of anything narrow that faces up (a sill, a rail's cap): water sits, hands and elbows rest.
+	if (wnormal.y > 0.7 && width < 0.3) {
+		d = max(d, 0.95);
+	}
+	// Up under a porch roof the rain and the sun reach it least, and no hand does: the coat holds best there,
+	// and goes again where the front stands clear over the roof.
+	float high = 1.0 - 0.6 * k * smoothstep(1.3, 2.4, hp) * (1.0 - smoothstep(3.6, 4.6, hp));
+	return max(drive * high, drive * own * high + paint_peel * years * k * d * own);
+}
+
 // Paint's street dust (moved from scan_wood, #1631 M1; layer 7's outside branch): splashed up from the street,
 // speckled at the foot, a film higher.
 vec3 wl_paint_dust(vec3 c, vec2 q, float hp, float ag, float n2, float outside, float ghp) {

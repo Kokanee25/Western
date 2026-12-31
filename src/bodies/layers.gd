@@ -55,6 +55,9 @@ const VIS_AIR := 32
 ## Render: a person's eyes (a MetaHuman's eye meshes, on this as well as the body's layers, #2127): a
 ## catchlight light's cull mask is this alone, so it gives the eye its glint and never lights his skin.
 const VIS_EYES := 64
+## Render: a street window's panes (#2305, art's StreetGlass), on this alone: a building's indoor probes leave it
+## out of their reflections, so a pane mirrors the sky and not the room; cameras and lights see it as any other.
+const VIS_GLASS := 128
 
 
 ## A mesh in your hands: on VIS_HELD alone, off the world's layer that world decals paint (#669).
