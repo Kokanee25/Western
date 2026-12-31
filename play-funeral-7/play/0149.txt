@@ -1,0 +1,13 @@
+hold run
+hold move_forward
+key Space
+wait 0.9
+key Space
+wait 0.9
+key Space
+wait 1
+release move_forward
+release run
+wait 0.2
+screenshot a
+read screen

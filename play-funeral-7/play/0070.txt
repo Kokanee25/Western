@@ -1,0 +1,11 @@
+key S 1
+screenshot a
+read screen
+turn 0 -30
+screenshot b
+turn 0 30
+hold run
+key W 2
+release run
+screenshot c
+read screen

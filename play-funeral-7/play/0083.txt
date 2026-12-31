@@ -1,0 +1,7 @@
+turn 183
+hold run
+key W 9
+release run
+wait 0.3
+screenshot a
+read screen

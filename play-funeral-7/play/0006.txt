@@ -1,0 +1,11 @@
+turn 3
+hold run
+key W 3
+release run
+key W 1
+screenshot a
+read screen
+press interact
+wait 1.5
+screenshot b
+read screen

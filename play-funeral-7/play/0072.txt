@@ -1,0 +1,4 @@
+key S 1
+wait 0.3
+screenshot a
+read screen

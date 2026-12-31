@@ -1,0 +1,8 @@
+key S 1.2
+turn 45
+key W 2.0
+read screen
+screenshot a
+press interact
+wait 1
+read screen

@@ -1,0 +1,11 @@
+read screen
+nod
+wait 1
+turn 175 -10
+wait 0.3
+screenshot a
+wait 5
+read screen
+wait 6
+read screen
+screenshot b

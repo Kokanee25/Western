@@ -1,0 +1,48 @@
+## nvidia-smi
+name, driver_version, memory.total [MiB]
+NVIDIA GeForce RTX 3090, 575.57.08, 24576 MiB
+## driver libraries
+libEGL_nvidia.so.0
+libGLESv1_CM_nvidia.so.1
+libGLESv2_nvidia.so.2
+libGLX_nvidia.so.0
+libnvidia-allocator.so.1
+libnvidia-cfg.so.1
+libnvidia-egl-gbm.so.1
+libnvidia-egl-wayland.so.1
+libnvidia-eglcore.so.575.57.08
+libnvidia-encode.so.1
+libnvidia-fbc.so.1
+libnvidia-glcore.so.575.57.08
+libnvidia-glsi.so.575.57.08
+libnvidia-glvkspirv.so.575.57.08
+libnvidia-gpucomp.so.575.57.08
+libnvidia-ml.so.1
+libnvidia-nvvm.so.4
+libnvidia-opencl.so.1
+libnvidia-opticalflow.so
+libnvidia-opticalflow.so.1
+libnvidia-pkcs11-openssl3.so.575.57.08
+libnvidia-ptxjitcompiler.so.1
+libnvidia-rtcore.so.575.57.08
+libnvidia-tls.so.575.57.08
+libvulkan.so.1
+## vulkaninfo
+	apiVersion         = 4210991 (1.4.303)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 575.57.08
+	apiVersion         = 4210991 (1.4.303)
+	deviceName         = NVIDIA GeForce RTX 3090
+	driverName         = NVIDIA
+	driverInfo         = 575.57.08
+## cpu
+48
+model name	: AMD EPYC 7402P 24-Core Processor
+present: xvfb ok
+4.7.2.stable.official.ed1daf0bf
+/job/game/.godot
+/job/game/addons/saltcreek_native/bin/libsaltcreek_native.so
+               total        used        free      shared  buff/cache   available
+Mem:             251          81          88           0          81         167
+Swap:              0           0           0

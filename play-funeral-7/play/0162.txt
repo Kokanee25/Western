@@ -1,0 +1,6 @@
+press interact
+wait 6
+read screen
+screenshot a
+wait 5
+read screen

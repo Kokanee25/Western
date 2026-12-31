@@ -1,0 +1,6 @@
+key Z
+wait 6
+read screen
+screenshot a
+wait 4
+read screen

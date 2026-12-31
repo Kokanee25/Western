@@ -1,0 +1,7 @@
+turn 5
+key W 2
+read screen
+press interact
+wait 1.5
+screenshot b
+read screen

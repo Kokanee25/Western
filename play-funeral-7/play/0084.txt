@@ -1,0 +1,3 @@
+turn -128
+wait 0.3
+screenshot a

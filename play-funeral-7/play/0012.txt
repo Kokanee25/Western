@@ -1,0 +1,4 @@
+turn 26
+key W 5
+screenshot a
+read screen

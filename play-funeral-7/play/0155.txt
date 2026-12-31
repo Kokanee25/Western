@@ -1,0 +1,11 @@
+turn 7
+hold move_forward
+key Space 0.2
+wait 0.8
+key Space 0.2
+wait 0.8
+release move_forward
+screenshot a
+key A 0.35
+key W 2
+screenshot b

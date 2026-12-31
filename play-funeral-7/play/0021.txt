@@ -1,0 +1,8 @@
+wait 2
+read screen
+key W 3
+screenshot a
+read screen
+wait 2
+screenshot b
+read screen

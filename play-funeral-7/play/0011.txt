@@ -1,0 +1,6 @@
+release run
+turn 180
+screenshot a
+key Tab 1
+screenshot b
+read screen

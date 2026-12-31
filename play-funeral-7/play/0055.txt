@@ -1,0 +1,11 @@
+key W 3.0
+wait 1
+screenshot a
+read screen
+turn 30
+wait 1
+read screen
+turn 90
+screenshot b
+wait 1
+read screen

@@ -1,0 +1,11 @@
+wait 3
+screenshot a
+read screen
+wait 4
+screenshot b
+read screen
+wait 5
+screenshot c
+read screen
+wait 5
+read screen

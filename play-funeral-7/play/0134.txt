@@ -1,0 +1,8 @@
+key D 1.0
+turn 3
+key W 4.5
+wait 0.3
+read screen
+screenshot a
+wait 2
+read screen

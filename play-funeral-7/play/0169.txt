@@ -1,0 +1,6 @@
+turn 3.5
+hold run
+key W 11
+release run
+read screen
+screenshot a

@@ -1,0 +1,9 @@
+turn 22
+hold run
+key W 2
+turn -15
+key W 4
+release run
+turn -40
+read screen
+screenshot a

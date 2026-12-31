@@ -1,0 +1,8 @@
+turn -6 -14
+key W 0.6
+wait 0.3
+read screen
+press interact
+wait 1.5
+screenshot b
+read screen

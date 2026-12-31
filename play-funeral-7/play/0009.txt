@@ -1,0 +1,10 @@
+release run
+key Tab 2
+wait 0.3
+screenshot a
+hold run
+key W 15
+screenshot b
+read screen
+key W 12
+read screen

@@ -1,0 +1,5 @@
+key D 2.5
+turn 180
+wait 0.3
+screenshot a
+read screen

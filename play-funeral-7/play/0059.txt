@@ -1,0 +1,6 @@
+wait 6
+read screen
+wait 6
+read screen
+wait 5
+read screen

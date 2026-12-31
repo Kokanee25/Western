@@ -1,0 +1,10 @@
+key D 2
+turn 5
+hold run
+key W 5
+release run
+screenshot a
+turn 60
+wait 0.3
+screenshot b
+read screen

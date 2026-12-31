@@ -1,0 +1,13 @@
+{
+ "state": "ended",
+ "start": "opening",
+ "turns": 183,
+ "game_starts": 1,
+ "gpu": "NVIDIA GeForce RTX 3090",
+ "rate_per_hour": 0.22,
+ "minutes": 83.4,
+ "cost_so_far": 0.306,
+ "at": "05:31:03",
+ "note": "send turns: in/NNNN.txt",
+ "why": "@end"
+}

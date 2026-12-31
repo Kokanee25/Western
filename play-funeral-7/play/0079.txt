@@ -1,0 +1,13 @@
+turn 8
+key W 5
+wait 1
+read screen
+screenshot a
+turn -80
+wait 0.3
+screenshot b
+key J
+wait 1
+screenshot nb
+key J
+read screen

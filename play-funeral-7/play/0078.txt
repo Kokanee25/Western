@@ -1,0 +1,12 @@
+key W 5
+wait 0.3
+read screen
+screenshot a
+key W 4
+turn 60
+screenshot b
+read screen
+turn 120
+screenshot c
+key Tab 1
+screenshot d

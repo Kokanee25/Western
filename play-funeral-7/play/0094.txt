@@ -1,0 +1,4 @@
+key A 1.0
+wait 0.3
+read screen
+screenshot a

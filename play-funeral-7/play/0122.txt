@@ -1,0 +1,11 @@
+wait 3
+read screen
+press interact
+wait 1.5
+turn -60 -10
+screenshot a
+turn 120
+screenshot b
+read screen
+wait 4
+read screen

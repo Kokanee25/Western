@@ -1,0 +1,10 @@
+press interact
+wait 1.2
+turn -50
+key W 0.4
+turn 39
+wait 0.3
+read screen
+press interact
+wait 1.3
+screenshot a

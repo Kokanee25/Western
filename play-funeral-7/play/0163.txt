@@ -1,0 +1,9 @@
+key S 0.4
+key W 0.6
+wait 0.2
+read screen
+press interact
+wait 6
+read screen
+wait 4
+read screen

@@ -1,0 +1,11 @@
+key S 3.5
+turn -103 5
+wait 0.2
+screenshot a
+hold run
+key W 2.5
+read screen
+key W 2
+read screen
+release run
+screenshot b

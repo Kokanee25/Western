@@ -1,0 +1,6 @@
+turn -6
+key W 14
+screenshot b
+read screen
+key W 5
+read screen

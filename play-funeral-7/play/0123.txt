@@ -1,0 +1,8 @@
+wait 5
+read screen
+key J
+wait 1
+screenshot nb
+key J
+wait 4
+read screen

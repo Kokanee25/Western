@@ -1,0 +1,11 @@
+hold move_forward
+key Space
+wait 1.5
+release move_forward
+wait 0.3
+read screen
+screenshot a
+press interact
+wait 4
+read screen
+screenshot b

@@ -1,0 +1,8 @@
+turn 178
+key W 1.5
+turn -12
+screenshot a
+hold run
+key W 20
+screenshot b
+read screen

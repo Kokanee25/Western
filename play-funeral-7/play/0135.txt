@@ -1,0 +1,10 @@
+key W 1.5
+wait 0.3
+read screen
+screenshot a
+press interact
+wait 3
+read screen
+screenshot b
+wait 3
+read screen

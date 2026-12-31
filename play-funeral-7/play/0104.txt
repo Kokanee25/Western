@@ -1,0 +1,7 @@
+turn 25
+wait 0.4
+read screen
+press interact
+wait 1.4
+screenshot a
+read screen

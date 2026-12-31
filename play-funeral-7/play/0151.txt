@@ -1,0 +1,7 @@
+turn 17
+key W 4
+wait 0.2
+screenshot a
+key W 2
+screenshot b
+read screen

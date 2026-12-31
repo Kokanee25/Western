@@ -1,0 +1,12 @@
+turn 0 35
+wait 7
+read screen
+key Space
+wait 8
+read screen
+key Space
+wait 10
+screenshot b
+read screen
+wait 10
+read screen

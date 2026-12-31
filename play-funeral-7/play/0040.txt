@@ -1,0 +1,6 @@
+turn -90 -10
+wait 0.3
+screenshot a
+turn 170
+wait 0.3
+screenshot b

@@ -1,0 +1,10 @@
+turn -25
+hold move_forward
+key Space 0.2
+wait 1.2
+key Space 0.2
+wait 1.5
+release move_forward
+turn 12
+screenshot a
+read screen

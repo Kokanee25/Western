@@ -1,0 +1,9 @@
+turn 38
+screenshot 0
+key D 0.4
+hold run
+key W 2
+release run
+wait 0.2
+screenshot a
+read screen

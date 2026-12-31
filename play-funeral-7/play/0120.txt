@@ -1,0 +1,10 @@
+key Space
+wait 7
+read screen
+wait 7
+read screen
+wait 7
+read screen
+screenshot a
+wait 7
+read screen

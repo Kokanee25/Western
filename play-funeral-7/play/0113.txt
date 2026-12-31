@@ -1,0 +1,8 @@
+key S 0.5
+wait 0.3
+read screen
+screenshot a
+press interact
+wait 2
+screenshot b
+read screen

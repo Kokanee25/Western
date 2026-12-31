@@ -1,0 +1,12 @@
+turn 4 18
+key W 0.5
+wait 0.5
+screenshot a
+read screen
+hold interact
+wait 7
+screenshot b
+release interact
+read screen
+wait 3
+read screen

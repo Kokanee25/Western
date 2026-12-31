@@ -1,0 +1,7 @@
+turn 6
+key D 0.5
+key W 4.2
+turn 5
+wait 1
+screenshot a
+read screen

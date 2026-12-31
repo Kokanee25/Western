@@ -1,0 +1,9 @@
+turn 180 0
+wait 0.5
+screenshot a
+nod
+wait 4
+screenshot b
+read screen
+wait 5
+read screen
