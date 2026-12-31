@@ -1,6 +1,6 @@
 # Gameplay lane: current state
 
-Branch `claude/gameplay-…`. Everything that isn't art, characters or props. Replace your lines at the end of a
+Branch `claude/gameplay-…`. Replace your lines at the end of a
 session; no history (`docs/status/`). Under 10 KB.
 
 ## The slice's missions (LAYOUT "src/missions", "src/moments")
@@ -11,7 +11,7 @@ session; no history (`docs/status/`). Under 10 KB.
   Cody isn't the red shirt (Kett); the stranger shot the sheriff (#905). **The carry (#1057):** Cody's ball through
   Earl's collarbone; `PlayerCarry`, `PlayerKnock`, `NoLawCarry`. Day 2's way in (#1525): E at a door is the man's only
   under the crosshair. Open: Earl on the floor; carry.street, morning.coat unwired.
-- **The calendar** (#1832; `Calendar`, LAYOUT "src/world"): day 1 Sat 24 June 1882, the real sun and moon; payday
+- **The calendar** (#1832; `Calendar`): day 1 Sat 24 June 1882, the real sun and moon; payday
   Saturdays, payday_night day 20, the Fourth day 11. Open: #1941's appointments.
 - **The dead** (#1744 `CoffinStock`, `CoffinCarry`; #1984/#1747 `BodyStages`, `Burial`; `config/body_stages.json`,
   `config/moments/burial.json`): every body the undertaker takes is kept and staged (trap, ice, shroud, coffin, the
@@ -47,7 +47,7 @@ session; no history (`docs/status/`). Under 10 KB.
   `room.sheriff_dead`, the sheriff's funeral. Traps: a new speaking path calls `Speech.say`
   with a tier and a key; refused lines are in `Speech.refused`; two lines from one man in a few frames lose the second
   (`Speech.settle()`).
-- **Small happenings** (#993, #2038; `TownHappenings`, `TownTrouble`, `QuickWord`; LAYOUT "src/people"): a dispute, a
+- **Small happenings** (#993, #2038; `TownHappenings`, `TownTrouble`, `QuickWord`): a dispute, a
   theft, pestering at the bar, a fist fight (at most two an evening); T the quick word, the man's answer from his mind.
   Trap: they stand aside for a scene with a cast, No Law's first night and a sleep.
   Open: no pad button; `goods` untried in the valley; #2038's part 2 after slice.
@@ -64,7 +64,7 @@ session; no history (`docs/status/`). Under 10 KB.
   **Saloon B at night** (#2160): people ~3.1-4.6 of 4.0, "else" ~2 of 1.0 (light cut, #2169); `perf_bench --gate`.
 
 ## Systems the slice leans on
-- **Controls** (#1868; `Controls`; LAYOUT "src/player"): E only interacts, F kicks, V shoves,
+- **Controls** (#1868; `Controls`): E only interacts, F kicks, V shoves,
   held Tab looks toward an unseen loud sound (`PlayerNoiseLook`); test keys Ctrl + a letter, only in a debug build or
   with Esc's "Test keys" box (#1873, `Controls.debug_keys`). A line's floor: `PlayerWounds.floor_s`. Open: pad layout.
   Ctrl+T's fast clock stops at a story's start (#1985).
@@ -81,7 +81,9 @@ session; no history (`docs/status/`). Under 10 KB.
 - **A shot board's look** (#2020, `CarvedSkin`). Open: a turned member's hole walls are its box's.
 - **Memory** (#2121-#2209; `docs/reviews/2026-12-town-memory.md`): far buildings rest as rows (`TownMemory`), boards
   by `MeshRecipe`, kit meshes shared, the analysis packed, a light reads rows; town 4,065 MB. Trap: `resolve`.
-- **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`; LAYOUT "src/player"): entries
+  **The Rust core** (#2321; `docs/reviews/2026-12-rust-structure-core.md`): its load sums are ours, 65-100x as fast;
+  no memory in it, nothing drops. Next: #2324 (after #2209).
+- **Harlan's notebook** (#1847, #1886; `Notebook`, `NotebookPage`, `config/notebook.json`): entries
   written when facts hold, cued till read; J brings up the 1881-diary book (#1903: N.B., pencilled time); lines PROPOSED.
   Open: the blind runs' leftovers (#2315); no sheriff's-clue entry.
 - **A load (#2001, #2016):** nothing starts while `SaveGame.load_waits()`; a scene takes the living actor
@@ -91,7 +93,7 @@ session; no history (`docs/status/`). Under 10 KB.
 - **The valley** (#467, `config/valley.json`, `tools/valley/`; LAYOUT "src/world/town_layout.gd"): a plain start is
   the valley (`Settings.world_for`, #1098); script runs and the bridge keep the town.
   No Law's night is in saloon B's bar room (#1230).
-- **Scenes that hold their cast** (#1050, `SceneHold`; LAYOUT "src/people"): not the hideout or the funeral.
+- **Scenes that hold their cast** (#1050, `SceneHold`): not the hideout or the funeral.
 - **One cast between the acts** (#1526, `test_cast_holds.gd`): open: the dead aren't in the undertaker's; a save between
   days 1 and 2 loads the folk's own sheriff.
 - **The room walker** (#1849; `docs/walks/README.md`): remake `config/walk_rooms.json` on a room change.
@@ -117,13 +119,13 @@ session; no history (`docs/status/`). Under 10 KB.
   A man down: log `take_blow` (#1364).
 - A red only CI shows: `tools/run_shard.py --replay-shard=K --run=<id>` (#1412; `--help` runs all).
 - E is `interact`, never `shove` (V, #1868), in tests and scripts (`key E`, #1970). E's reach: carry 1.4 m, knock 1.8 m; indoors `floor_under`, not `ground` (#1726).
-- A `-s` script can't build a structure (autoloads): probe by a test or the bridge; it `load()`s GameQuit.
+- A `-s` script can't name the game's classes (it hangs): it `load()`s a lib (GameQuit too), or a test, or the bridge.
 - Never measure two games at once. `--deterministic` keeps workers' merges off: threaded crashes need runs without.
 - After merging main: `godot --headless --import` (a new class_name breaks every script); a `.gd` copy under `build/`
   takes its `class_name`: keep backups outside.
 - Valley tests at night: `-- --no-murder`; a rifle drawn on Main Street sets the gang off (use the rope range).
   Day 1 is a payday Saturday, day 2 a Sunday: a test's ordinary day is day 3 (#1832).
 - `bridge.py start` is the old town unless `--game-args=--world=valley` or a `--mission=`; clock held (`clock on`).
-  Drawn valley here: `--region=` and 12 GB swap, the first frame ~5 min (bridge.py holds off the freeze watchdog, #1825).
+  Drawn valley here: `--region=` and 12 GB swap, the first frame ~5 min (#1825).
   Else the GPU pod, `tools/pod_play.py` (#1853).
 - **The Colt in first person** (#1455, `docs/briefs/fp-view.md`; #1570).
