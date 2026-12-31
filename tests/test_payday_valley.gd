@@ -143,5 +143,11 @@ func test_the_piano_player_walks_in_across_the_floor_to_his_stool() -> void:
 		return
 	check(top < stool.global_position.y + 0.6, "never off the bar room's floor on his way (highest %.2f, the floor %.2f)" % [top, stool.global_position.y])
 	check_eq(folk.state.get(&"pianist"), &"in", "he gets there")
+	# (#2313, art's: he's counted in a metre from his stool, FolkDayBook, and walks the rest. Which frame that
+	# falls on moved with saloon B's steps: he was 0.92 m off when it did. A few seconds to walk it.)
+	for i in 60 * 4:
+		if man.global_position.distance_to(Seating.spot(stool as KitProp)) < 0.6:
+			break
+		await physics_frames(1)
 	check(man.global_position.distance_to(Seating.spot(stool as KitProp)) < 0.6, "at his stool, not over it (%s, the stool %s)" % [man.global_position, Seating.spot(stool as KitProp)])
 

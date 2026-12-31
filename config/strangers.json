@@ -18,9 +18,9 @@
       "dials": {"temper": 0.35, "nerve": 0.25}, "model": "young_drifter_s3_talking", "seed": 615, "shirt": [0.58, 0.55, 0.46], "coat": [0, 0, 0, 0], "hat": [0.42, 0.35, 0.25]}
   },
   "places": {
-    "_doc": "In saloon B's own space [x, up, z]: where they stand at the bar (the gap between its drinkers' places), the way each faces. The rail: beside its horses, [m along the saloon's lot, m out from its front].",
+    "_doc": "In saloon B's own space [x, up, z]: where they stand at the bar (the gap between its drinkers' places), the way each faces. The rail: beside its horses, [m along the saloon's lot, m out from its front] (#2313: 0.86 m east with the saloon's steps, door_x 8.9 to 9.76, so they stand to the flight as they did; left where they were, the second stood nose to the foot of the moved flight and a man could not get down it).",
     "hall": "saloon", "bar": [[3.39, 0.95, 4.88], [3.39, 0.95, 5.54], [4.25, 0.95, 5.2]], "bar_faces": [2.0, 5.2],
-    "lot": "saloon", "horses": [[0.9, -5.0], [2.6, -5.0], [-0.8, -5.0]], "stand_off_m": 1.1, "by_horse_m": 2.4
+    "lot": "saloon", "horses": [[1.76, -5.0], [3.46, -5.0], [0.06, -5.0]], "stand_off_m": 1.1, "by_horse_m": 2.4
   },
   "visit": {
     "_doc": "Seconds (a town hour is 112): the first drink `drink_s`, each leaning `lean_s` with a line about every `say_s`, `gap_s` between two (`short_gap_s` when the deputy's word only stirred them), the man leaned on asks the deputy from `ask_s` if he's within `ask_m`. `walk_s`: how long a man's given to get where he's going. `most_stops`: stopped this often, they go, whatever their leader thinks.",

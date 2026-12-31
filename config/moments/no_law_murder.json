@@ -20,8 +20,8 @@
   "cody": {
     "_doc": "Comes in from the street by `in` (places of ValleyFolk's), shouting the accusation as he's taken in at its first; the stranger's warning `warn_after_s` after the shout (once he's within `stop_m` of the table, when the game stops). Out by `out` (#1230: from saloon B's corner door along its walk under the balcony and down its east steps, by the town's own points on the flight: the front steps' line from the door went through a balcony post) and on `off` [x, z] m from its last down Main Street and on that way, taken out of the world once `gone_m` from you and out of your sight (follow him and he walks on). `after_s` after the stranger's sat (or gave up on a chair).",
     "id": "cody", "after_s": 3.0,
-    "in": ["saloon", "saloonb_corner_in", "saloonb_corner_inside", "saloonb_cards"],
-    "out": ["saloonb_cards", "saloonb_corner_inside", "saloonb_corner_in", "saloon", "saloon_e_top", "saloon_e_top>saloon_e_foot~1", "saloon_e_top>saloon_e_foot~2", "saloon_e_top>saloon_e_foot~3", "saloon_e_top>saloon_e_foot~4", "saloon_e_foot", "main@27.4"],
+    "in": ["saloon", "saloonb_corner_porch", "saloonb_corner_in", "saloonb_corner_inside", "saloonb_cards"],
+    "out": ["saloonb_cards", "saloonb_corner_inside", "saloonb_corner_in", "saloonb_corner_porch", "saloon", "saloon_e_top", "saloon_e_top>saloon_e_foot~1", "saloon_e_top>saloon_e_foot~2", "saloon_e_top>saloon_e_foot~3", "saloon_e_top>saloon_e_foot~4", "saloon_e_foot", "main@27.4"],
     "off": [45.0, 0.0],
     "gone_m": 30.0,
     "stop_m": 6.0,
@@ -37,7 +37,7 @@
   },
   "stranger": {
     "_doc": "Sits in the free chair you're not in (the first of `chairs` free), a minute's quiet before Cody; stands and leaves `leave_s` after Cody's out of the yard.",
-    "id": "stranger", "in": ["saloon", "saloonb_corner_in", "saloonb_corner_inside", "saloonb_cards"], "chairs": ["s", "n"], "walk_speed": 1.2,
+    "id": "stranger", "in": ["saloon", "saloonb_corner_porch", "saloonb_corner_in", "saloonb_corner_inside", "saloonb_cards"], "chairs": ["s", "n"], "walk_speed": 1.2,
     "sit_timeout_s": 20.0, "leave_s": 4.0,
     "_drink": "#1284: `drink_s` after his `table_drink` line a whiskey's set on the felt before you (`drink_in` of the way from the table's middle to your chair; BarService.give_glass, yours: E takes it up, fire drinks it, E held throws it). A stand-in for the barkeep bringing it (the night holds him).",
     "drink_s": 3.0, "drink_in": 0.6,

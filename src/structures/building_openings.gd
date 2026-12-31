@@ -199,6 +199,20 @@ func _corner_entrance() -> void:
 			_diag(c, "corner/in/board/%02d" % n, &"board", &"framing", x, x1 - 0.004, float(part[2]), float(part[3]) - 0.02, -FalseFrontBuilding.STUD_D - 0.02, -FalseFrontBuilding.STUD_D)
 			x = x1
 			n += 1
+	# The doorway cased (#2313, art's, Sean on #2311: the door): a lining on the frame's reveal each side and
+	# under the header, a casing board each side on the siding's face, a head board over them and its drip cap,
+	# in the trim's finish, as a joiner hangs a pair of doors. Each inside the opening's own 20 mm, so the way
+	# through is as wide as the leaves.
+	var case_t := 0.028
+	var face := FalseFrontBuilding.BOARD_T
+	for side in 2:
+		var j0 := d0 if side == 0 else d1 - 0.02
+		_diag(c, "corner/casing/lining%d" % side, &"trim", trim, j0, j0 + 0.02, foot, head - 0.02, -FalseFrontBuilding.STUD_D, face + case_t)
+		var c0 := d0 - 0.115 if side == 0 else d1
+		_diag(c, "corner/casing/jamb%d" % side, &"trim", trim, c0, c0 + 0.115, foot, head, face, face + case_t)
+	_diag(c, "corner/casing/lining_head", &"trim", trim, d0, d1, head - 0.02, head, -FalseFrontBuilding.STUD_D, face + case_t)
+	_diag(c, "corner/casing/head", &"trim", trim, d0 - 0.14, d1 + 0.14, head, head + 0.15, face, face + case_t + 0.006)
+	_diag(c, "corner/casing/cap", &"trim", trim, d0 - 0.17, d1 + 0.17, head + 0.15, head + 0.185, face, face + 0.07)
 	# The transom: its bar and its light.
 	if tr > 0.0:
 		_diag(c, "corner/transom_bar", &"trim", trim, d0, d1, foot + dh, foot + dh + 0.05, -FalseFrontBuilding.STUD_D, FalseFrontBuilding.BOARD_T)

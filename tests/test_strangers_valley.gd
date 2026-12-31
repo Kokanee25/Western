@@ -60,6 +60,17 @@ func _away() -> void:
 	player.global_position = player.clear_spot_near(valley.folk.places.at(&"jail_e_foot") + Vector3(60, 1, 0))
 
 
+## A man in the room they'd lean on as a drinker (TownStrangers._victim's test).
+func _a_drinker() -> bool:
+	var vf := valley.folk
+	for pid: StringName in vf.people:
+		var m := vf.folk_man(pid)
+		if m != null and _st()._in_room(m.global_position) and not vf.happen.trouble.is_woman(pid) and not m.limp \
+				and vf.happen.doing(pid) in ["drink", "lean", "stand", "talk"] and vf.happen.is_free(pid):
+			return true
+	return false
+
+
 ## By the bar, out of everyone's way.
 func _by_the_bar() -> void:
 	player.global_position = valley.folk.roster.hall_point("saloon", [6.5, 0.95, 5.6]) + Vector3.UP * 0.05
@@ -148,6 +159,10 @@ func test_an_evening_each_way() -> void:
 	check(await _gone(), "off they go")
 
 	# Between them: not by standing still.
+	# (Once a man's back at the bar for them to lean on, art's, #2313: the first evening ran to guns and the room's
+	# men are walking back from down the street. With saloon B's steps moved the strangers' own walk is a few
+	# metres shorter, and these two came while the miner was still 40 m off: nobody to pick on.)
+	await _till(_a_drinker, 120.0)
 	check(await _come(["stranger_virgil", "stranger_cullen"]), "others come")
 	_by_the_bar()
 	check(await _leaning(), "they start on the barkeep")

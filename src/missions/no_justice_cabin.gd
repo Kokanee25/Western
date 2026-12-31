@@ -1171,6 +1171,15 @@ func _cut(sd: Dictionary) -> void:
 	kett.set_meta(&"wounded_by", joe)
 	if slash:
 		var across := dir.cross(Vector3.UP).normalized()
+		# A man down has his throat cut where it lies (art's, #2313; Sean's A on #2322). The cut was laid from where
+		# Joe stands by Kett's root, metres from where a limp man lies, across the line from there to his neck: by how
+		# he lay it ran down the length of his neck or across the back of it, opened no vessel, and Joe said "Get the
+		# horses." over a living man (#2057's fault again; one fall in eight on main). In his neck's own frame: in at
+		# the front (the anatomy's -z), side to side.
+		if kett.limp:
+			dir = part.global_basis.z.normalized()
+			skin = part.global_position - dir * (r + 0.01)
+			across = part.global_basis.x.normalized()
 		kett.take_knife(part, skin - across * float(sd.get("slash_m", 0.09)) * 0.5, dir, false, 0.03, across, float(sd.get("slash_m", 0.09)))
 	else:
 		kett.take_knife(part, skin, dir, true, float(sd.get("depth", 0.13)))

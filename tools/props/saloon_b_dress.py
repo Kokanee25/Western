@@ -302,6 +302,7 @@ def main():
         u.update(USE.get(u["id"], {}))
     dressing = spec.get("dressing", {})
     batches = dressing.get("batches", {})
+    # (`stage` and `walks`, the lamps hung outside over the door and the walks, #2313, are kept by hand: left as they are)
     batches.update({"S1": s1(), "S2": s2(), "S3": s3(), "S5": s5()})
     spec["dressing"] = {
         "_doc": "#902: the stage's footlights and the dressing room's table, chair and lamp (`stage`). "
