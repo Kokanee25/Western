@@ -35,7 +35,7 @@ func test_saloon_b_is_built_and_destructible() -> void:
 	for k: StringName in r.allowed:
 		check(Checks.EXCEPTIONS.has(k), "%s is a listed exception" % k)
 	check(int(r.members) > 4000, "the building is members (%d)" % r.members)
-	check(int(r.cloths) == 2, "the stage's curtain and drop are its only cloths (%d)" % r.cloths)
+	check(int(r.cloths) == 5, "the stage's curtain and drop and the street's three awnings (#2305) are its only cloths (%d)" % r.cloths)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://build"))
 	var n := Checks.export_members(b, ProjectSettings.globalize_path("res://build/saloon_b_members.json"))
 	print("  exported %d members to build/saloon_b_members.json" % n)

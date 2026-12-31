@@ -76,6 +76,14 @@ The daylight photographs (day views are judged against these):
 | `south_park_city_store_2015.jpg` | [LoC](https://www.loc.gov/item/2015633676/), Carol M. Highsmith, 8 August 2015 | An 1880s front at 3,000 m in August: tree shade on the wall, dark glass with curtains in it, loose stones and weeds along a boardwalk, a plank ramp. |
 | `south_park_city_house_2015.jpg` | [LoC](https://www.loc.gov/item/2015633677/), Carol M. Highsmith, August 2015 | Painted clapboard in full sun beside porch shade you can see into; fine shadow lines under each board. |
 
+**How real (Sean, 2026-12-30, #2305):** "This is how I want Salt Creek to look": the shop front of the Backyard
+walk ([its picture](https://github.com/RezAIT00/backyard/blob/1a5aa202c760431a351d35557823845b57432f15/docs/pictures/store_front.jpg),
+made in Unreal Engine 5.8). A day view may be judged against it beside the photographs above, for how real it
+is, never for its place or period: open shade with no black in it, fine detail on every surface, a front with
+depth (recesses, sills, frames, signs standing off the wall), rooms seen through the glass, things in use, a
+neutral white light. The look only: that repository shows no licence, so its picture is linked here and never
+copied, and none of its files or code is used.
+
 The paintings and survey prints (dusk, night, hero shots; and what the period saw):
 
 | File | Source | Teaches |

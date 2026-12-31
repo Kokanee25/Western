@@ -7,10 +7,13 @@ extends SceneTree
 ##
 ##   godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real [--tag=NAME]
 ##       [--places=crossroads,steps] [--shots=DIR] [--frames=240] [--ride-secs=12] [--msaa=4] [--out=file.json]
-##       [--stills [--warm=40]] [--region=saloon,30]
+##       [--stills [--warm=40]] [--region=saloon,30] [--place=NAME:HOUR:ex,ey,ez:tx,ty,tz ...] [--size=960x540]
+##       [--no-people] [--takes]
 ##
 ## `--tag` names the run in its lines ("RESULT NAME place ..."), so one GPU job can run several looks in turn;
-## `--shots` keeps a still of each place. `--stills` only draws them (a look under lavapipe: `--region=` loads the
+## `--shots` keeps a still of each place. `--no-people` hides people and horses, to compare two trees like for like
+## (who stands where differs run to run: a man at the camera on the steps read as +460 draws, #2305); `--takes`
+## prints the worst frame while each street mirror is taken again. `--stills` only draws them (a look under lavapipe: `--region=` loads the
 ## valley near one place, ValleyRegion). The look flags are Settings' own (read from the command line, nothing
 ## saved). Under lavapipe the "GPU" time is the software rasteriser's CPU time; the render CPU (the engine's own
 ## work a frame) is the number the frame budget holds (config/frame_budget.tres). Untyped where it touches game
@@ -20,6 +23,10 @@ var frames := 240
 var warm := 60
 var stills := false
 var out := ""
+# --no-people: people and horses hidden, so two trees are measured like for like (who stands where differs run to run).
+var no_people := false
+# --takes: after a place is measured, each street mirror in reach is taken again and the worst frame of that printed.
+var takes := false
 # --msaa=2|4|8: the game viewport multisampled.
 var msaa := -1
 ## The valley's (#2301): name -> [hour, from (x, eye's height over the ground, z), to (the same), in the saloon's own metres].
@@ -34,6 +41,8 @@ const PLACES := {
 ## A lope, m/s: what the ride's frame has to stream.
 const RIDE_SPEED := 8.0
 var places := PLACES.keys()
+var extra := {}
+var size := Vector2i(1280, 720)
 var tag := "plain"
 var shots_dir := ""
 var ride_secs := 12.0
@@ -42,7 +51,16 @@ var ride_secs := 12.0
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--places="):
-			places = Array(a.substr(9).split(","))
+			places = Array(a.substr(9).split(",", false))  # (`--places=` alone: only the --place= views)
+		elif a.begins_with("--place="):
+			# (#2305) a view of one's own, added to the list: --place=NAME:HOUR:ex,ey,ez:tx,ty,tz (the valley's
+			# metres, each height over the ground there), after any --places=.
+			var f := a.substr(8).split(":")
+			if f.size() == 4:
+				var e := f[2].split_floats(",")
+				var t := f[3].split_floats(",")
+				extra[f[0]] = [float(f[1]), Vector3(e[0], e[1], e[2]), Vector3(t[0], t[1], t[2]), false]
+				places.append(f[0])
 		elif a.begins_with("--tag="):
 			tag = a.substr(6)
 		elif a.begins_with("--shots="):
@@ -57,6 +75,15 @@ func _initialize() -> void:
 			warm = int(a.substr(7))
 		elif a.begins_with("--out="):
 			out = a.substr(6)
+		elif a.begins_with("--size="):
+			# (#2305) the stills' size, for a quicker working round under lavapipe (the costs are measured at 1280x720)
+			var wh := a.substr(7).split("x")
+			if wh.size() == 2:
+				size = Vector2i(int(wh[0]), int(wh[1]))
+		elif a == "--no-people":
+			no_people = true
+		elif a == "--takes":
+			takes = true
 		elif a.begins_with("--msaa="):
 			msaa = {0: 0, 2: 1, 4: 2, 8: 3}.get(int(a.substr(7)), 0)
 	_run.call_deferred()
@@ -65,7 +92,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var settings = root.get_node(^"Settings")
 	settings.autosave = false
-	settings.internal_resolution = Vector2i(1280, 720)
+	settings.internal_resolution = size
 	var t0 := Time.get_ticks_msec()
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
@@ -92,7 +119,10 @@ func _run() -> void:
 			"gpu": RenderingServer.get_video_adapter_name(), "load_ms": Time.get_ticks_msec() - t0, "places": {}}
 	print("RESULT %s loaded in %.1f s on %s" % [tag, report.load_ms / 1000.0, report.gpu])
 	for name: String in places:
-		var p: Array = PLACES[name]
+		var p: Array = extra.get(name, PLACES.get(name, []))
+		if p.is_empty():
+			push_error("look_cost: no place %s" % name)
+			continue
 		clock.set_time(p[0])
 		var eye: Vector3 = p[1]
 		var to: Vector3 = p[2]
@@ -103,6 +133,9 @@ func _run() -> void:
 			eye.y += ground.height_at(eye.x, eye.z)
 			to.y += ground.height_at(to.x, to.z)
 		_look_from(player, eye, to)
+		if no_people:
+			for g in get_nodes_in_group(&"people") + get_nodes_in_group(&"horses"):
+				(g as Node3D).visible = false
 		for i in warm / 2:
 			await process_frame
 		await load("res://src/render/room_light.gd").settle(self)
@@ -121,6 +154,7 @@ func _run() -> void:
 		var cpu: Array[float] = []
 		var gpu: Array[float] = []
 		var draws := 0.0
+		var each: Array[float] = []  # (a frame's draws, for the median: a probe taken again is six frames' spike, not the steady cost)
 		var prims := 0.0
 		var last := Time.get_ticks_usec()
 		for i in n:
@@ -134,19 +168,23 @@ func _run() -> void:
 			cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(rid) + RenderingServer.get_frame_setup_time_cpu())
 			gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
 			draws += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME) / n
+			each.append(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 			prims += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / n
 			last = Time.get_ticks_usec()
 		await _still(vp, name)
-		for l: Array in [wall, cpu, gpu]:
+		for l: Array in [wall, cpu, gpu, each]:
 			l.sort()
 		var r := {"frame_ms": wall[n / 2], "frame_p99_ms": wall[int(n * 0.99)], "render_cpu_ms": cpu[n / 2],
-				"render_gpu_ms": gpu[n / 2], "draw_calls": roundi(draws), "primitives_k": roundi(prims / 1000.0),
+				"render_gpu_ms": gpu[n / 2], "draw_calls": roundi(draws), "draw_calls_median": roundi(each[n / 2]), "draw_calls_max": roundi(each[n - 1]),
+				"primitives_k": roundi(prims / 1000.0),
 				"video_mb": roundi(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0),
 				"static_mb": roundi(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0), "peak_mb": _peak_mb()}
 		report.places[name] = r
-		print("RESULT %s %s frame %.2f p99 %.2f cpu %.2f gpu %.2f draws %d prims_k %d video_mb %d static_mb %d peak_mb %d" % [
+		if takes:
+			await _takes(name, r.frame_ms)
+		print("RESULT %s %s frame %.2f p99 %.2f cpu %.2f gpu %.2f draws %d prims_k %d video_mb %d static_mb %d peak_mb %d draws_med %d draws_max %d" % [
 				tag, name, r.frame_ms, r.frame_p99_ms, r.render_cpu_ms, r.render_gpu_ms, r.draw_calls, r.primitives_k,
-				r.video_mb, r.static_mb, r.peak_mb])
+				r.video_mb, r.static_mb, r.peak_mb, r.draw_calls_median, r.draw_calls_max])
 	if out != "":
 		var fh := FileAccess.open(out, FileAccess.WRITE)
 		fh.store_string(JSON.stringify(report, " "))
@@ -193,3 +231,27 @@ func _peak_mb() -> int:
 			if l.begins_with("VmHWM:"):
 				return int(l.get_slice(":", 1).strip_edges().get_slice(" ", 0)) / 1024
 	return 0
+
+
+
+## A street mirror taken again (#2305): the worst frame while its six faces are drawn, beside the place's own.
+func _takes(place: String, frame_ms: float) -> void:
+	var mirrors := get_nodes_in_group(&"street_mirror")
+	if mirrors.is_empty():
+		return
+	var worst := 0.0
+	for m in mirrors:
+		m.call(&"take")
+		worst = maxf(worst, await _worst(10))
+	print("RESULT %s %s take: the worst frame %.1f ms (the place's %.1f), %d mirrors" % [tag, place, worst, frame_ms, mirrors.size()])
+
+
+func _worst(n: int) -> float:
+	var worst := 0.0
+	var last := Time.get_ticks_usec()
+	for i in n:
+		await process_frame
+		var now := Time.get_ticks_usec()
+		worst = maxf(worst, (now - last) / 1000.0)
+		last = now
+	return worst

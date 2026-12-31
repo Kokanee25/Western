@@ -206,13 +206,15 @@ func _physics_process(delta: float) -> void:
 ## Whether a point is inside a building: in an interior's box (FalseFrontBuilding's InteriorAmbient
 ## probe, the walls' inner faces and up to the ridge). A porch roof over the walk isn't one.
 static func inside_building(tree: SceneTree, at: Vector3) -> bool:
-	for probe: Node in tree.get_nodes_in_group(&"interior_ambient"):
-		var p := probe as ReflectionProbe
-		if p == null or not p.is_inside_tree():
-			continue
-		var d := (p.global_transform.affine_inverse() * at).abs() - p.size * 0.5
-		if d.x <= 0.0 and d.y <= 0.0 and d.z <= 0.0:
-			return true
+	# (#2305: and the parts of a house's fill, InteriorFillPart: a corner entrance's porch is in none of them)
+	for group: StringName in [&"interior_ambient", InteriorFillPart.GROUP]:
+		for probe: Node in tree.get_nodes_in_group(group):
+			var p := probe as ReflectionProbe
+			if p == null or not p.is_inside_tree():
+				continue
+			var d := (p.global_transform.affine_inverse() * at).abs() - p.size * 0.5
+			if d.x <= 0.0 and d.y <= 0.0 and d.z <= 0.0:
+				return true
 	return false
 
 
@@ -461,7 +463,7 @@ func _retake_probes() -> void:
 	if s == _room_state:
 		return
 	_room_state = s
-	for p in get_tree().get_nodes_in_group(&"interior_ambient"):
+	for p in get_tree().get_nodes_in_group(&"interior_ambient") + get_tree().get_nodes_in_group(InteriorFillPart.GROUP):
 		if p is ReflectionProbe:
 			_retake(p as ReflectionProbe)
 

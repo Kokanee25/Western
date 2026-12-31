@@ -1,0 +1,16 @@
+# #2305: what a street mirror's take costs (tries), and the steps like for like: people and horses hidden, main's own files against this branch's, turn about.
+@godot --headless -s res://tools/before_2305/swap.gd -- mine
+@godot --headless --import
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --places=steps,night --takes --take-tries --tag=tries
+@godot --headless -s res://tools/before_2305/swap.gd -- before
+@godot --headless --import
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --places=steps,crossroads,night --place=bay:12:14.2,1.7,-6.2:15.6,2.4,-10.05 --no-people --tag=before
+@godot --headless -s res://tools/before_2305/swap.gd -- mine
+@godot --headless --import
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --places=steps,crossroads,night --place=bay:12:14.2,1.7,-6.2:15.6,2.4,-10.05 --no-people --tag=mine
+@godot --headless -s res://tools/before_2305/swap.gd -- before
+@godot --headless --import
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --places=steps,crossroads,night --place=bay:12:14.2,1.7,-6.2:15.6,2.4,-10.05 --no-people --tag=before2
+@godot --headless -s res://tools/before_2305/swap.gd -- mine
+@godot --headless --import
+@godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/look_cost.gd -- --world=valley --real --shots=$OUT/s --places=steps,crossroads,night --place=bay:12:14.2,1.7,-6.2:15.6,2.4,-10.05 --no-people --tag=mine2
