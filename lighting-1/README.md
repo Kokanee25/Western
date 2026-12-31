@@ -2,7 +2,7 @@
 
 [![Saloon window at noon with previous and revised finishes](./finish-noon.jpg)](./finish-noon.jpg)
 
-[All nine matched pairs](./finish.jpg) · [Glass from the side](./angle.jpg) · [Photograph comparison](./storefronts.jpg) · [Previous lighting pass](./bounce.jpg)
+[Main Street at 1080p](./street/README.md) · [All nine matched pairs](./finish.jpg) · [Glass from the side](./angle.jpg) · [Photograph comparison](./storefronts.jpg) · [Previous lighting pass](./bounce.jpg)
 
 ## Try it in the game
 
