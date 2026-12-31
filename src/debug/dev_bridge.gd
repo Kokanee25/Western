@@ -1269,6 +1269,14 @@ func _cmd_sleep(a: Array) -> Dictionary:
 		var to := best.global_position - at
 		player.rotation.y = atan2(-to.x, -to.z)
 		await _physics_frames(3)
+		# (No room by it, and he's been put past the wall, over the yard: down he goes now and not as he wakes, and it's
+		# no fall of his. Played blind, #2292: "You land hard: foot broken", three mornings.)
+		for i in 60:
+			if player.is_on_floor():
+				break
+			player.velocity.y = maxf(player.velocity.y, -2.0)
+			player._air_top = player.global_position.y
+			await _physics_frames(1)
 	var slept: bool = await player.sleep.sleep()
 	var out := player.sleep.report()
 	out["slept"] = slept

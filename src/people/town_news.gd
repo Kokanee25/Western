@@ -60,7 +60,7 @@ const LOOK_EVERY := 1.0
 const OVERNIGHT := 0.5
 ## The size of a version by what it holds.
 ## Small happenings the whole town has by morning (#2279): an evening with strangers in the saloon.
-const WHOLE_TOWN := [&"strangers_watched", &"strangers_ran", &"strangers_laughed", &"strangers_out", &"strangers_jailed",
+const WHOLE_TOWN := [&"strangers_beaten", &"strangers_watched", &"strangers_ran", &"strangers_laughed", &"strangers_out", &"strangers_jailed",
 		&"strangers_beat", &"strangers_till", &"strangers_purse", &"strangers_guns", &"strangers_fight", &"strangers_back",
 		&"strangers_broke", &"strangers_took", &"strangers_let_take", &"strangers_handed", &"strangers_held", &"strangers_tried", &"strangers_jail_fight", &"strangers_let_go"]
 ## A stranger who had a gun on somebody (#2286): cause for the deputy's own.
@@ -988,7 +988,7 @@ func _told(teller: StringName, hearer: StringName, rid: int, how := &"told") -> 
 	if tv.is_empty() or teller == hearer:
 		return false
 	var hv := version_of(hearer, rid)
-	if not hv.is_empty() and (hv.how != &"told" or size_of(hv) >= size_of(tv)):
+	if _has_it(hv, tv):
 		return false  # he has it as well already (or saw it himself)
 	var v := tv.duplicate()
 	v.how = how
@@ -1002,6 +1002,34 @@ func _told(teller: StringName, hearer: StringName, rid: int, how := &"told") -> 
 	mine[rid] = v
 	_note("told", hearer, rid)
 	return true
+
+
+## Does the version `hv` leave nothing to be told by `tv`? What a man saw is his; what he was told, a bigger telling
+## betters. Shots he only heard, with nobody's name to them, are no knowledge of who or whom (the blind playtest, #2292:
+## the doctor heard the shots from his bed, and so no one ever told him who the deputy had killed).
+static func _has_it(hv: Dictionary, tv: Dictionary) -> bool:
+	if hv.is_empty():
+		return false
+	if only_heard(hv):
+		return only_heard(tv) or size_of(hv) >= size_of(tv)
+	return hv.how != &"told" or size_of(hv) >= size_of(tv)
+
+
+## Shots in the night and no more: he saw nobody fire and nobody fall.
+static func only_heard(v: Dictionary) -> bool:
+	return v.get("how", &"") == &"heard" and v.get("who", &"") == &"" and v.get("whom", &"") == &"" and not v.has("hole")
+
+
+## A thing a man doesn't bring up himself: his own thieving, his own night in the jail, and Sarge what Sarge said (played
+## blind, #2292: "Sarge had a go at the deputy again", from Sarge; "I took a watch off Jory", to the deputy).
+static func own_shame(pid: StringName, v: Dictionary) -> bool:
+	var sarge := pid == TownDrunk.ID
+	match StringName(v.get("bar", &"")):
+		&"jibe", &"jailed_sarge":
+			return sarge
+		&"jailed_drunk":
+			return v.whom == pid
+	return v.get("happen", &"") in [&"theft", &"pester", &"pester_stopped"] and v.who == pid
 
 
 ## One slot dropped, or swapped for a likely wrong one.
@@ -1074,7 +1102,7 @@ func _piece(a: StringName, b: StringName) -> int:
 			continue
 		var av := version_of(a, rid)
 		var bv := version_of(b, rid)
-		if not bv.is_empty() and (bv.how != &"told" or size_of(bv) >= size_of(av)):
+		if _has_it(bv, av) or own_shame(a, av):
 			continue
 		if size_of(av) > best_s:
 			best_s = size_of(av)
@@ -1257,7 +1285,7 @@ func overnight() -> void:
 			var saw := holders.filter(func(p: StringName) -> bool: return version_of(p, rid).how == &"saw")
 			var from: Array = saw if not saw.is_empty() else holders
 			for pid: StringName in everyone:
-				if version_of(pid, rid).is_empty():
+				if version_of(pid, rid).is_empty() or only_heard(version_of(pid, rid)):
 					_told(StringName(from[_rng.randi() % from.size()]), pid, rid)
 			if not r.story and not r.get("rough", false) and best_s > biggest_s and int(r.day) >= _day() - 1:
 				biggest_s = best_s
@@ -1560,7 +1588,15 @@ func line_of(pid: StringName, rid: int, to := &"") -> String:
 ## One part of his line: the script's wording by his seed (of those his version's `facts` fit), else `built`.
 func _worded(pid: StringName, rid: int, ids: Array, slots: Dictionary, built: String, facts: Array = []) -> String:
 	var t := TownScript.pick(ids, TownScript.seed_of(String(pid), "%d:%s" % [rid, ids[0]]), slots, facts)
-	return _own_grammar(t if t != "" else built, version_of(pid, rid), pid)
+	return _once_by_the_jail(_own_grammar(t if t != "" else built, version_of(pid, rid), pid))
+
+
+## "He walked me into the jail, by the jail." (played blind, #2292): the jail's said once.
+static func _once_by_the_jail(t: String) -> String:
+	var i := t.find("by the jail")
+	if i <= 0 or not t.substr(0, i).contains("the jail"):
+		return t
+	return t.replace(", by the jail, I heard", ", I heard").replace(", by the jail,", "").replace(", by the jail", "").replace(" by the jail", "")
 
 
 ## Told by a man who was in it: "Me got knocked about" is "I got", and what settled the two of them settled "us".
@@ -1750,7 +1786,7 @@ func to_say(pid: StringName) -> int:
 	var best_s := 0.0
 	for rid: int in (versions.get(pid, {}) as Dictionary):
 		var r := record(rid)
-		if r.is_empty() or r.story or _said.has("%s:%d" % [pid, rid]) or _too_soon(rid):
+		if r.is_empty() or r.story or _said.has("%s:%d" % [pid, rid]) or _too_soon(rid) or own_shame(pid, version_of(pid, rid)):
 			continue
 		var s := size_of(version_of(pid, rid))
 		if s > best_s:

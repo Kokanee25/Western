@@ -142,3 +142,32 @@ func test_watchdog_reports_a_stall_and_stands_down_for_a_load() -> void:
 	g.set_stacks(true)
 	g.configure(5.0, 60.0, 300.0)
 	check(not g.installed(), "stood down")
+
+
+## The load isn't over while the shader warm-up runs (#2168): its frames compile hundreds of pipelines, over
+## 60 s each on a slow CPU, and the guard ended a game that was only loading. Cut off with its world (a
+## reset), it lets its load go too.
+func test_the_shader_warm_up_is_part_of_the_load() -> void:
+	if not ClassDB.class_exists(&"CrashGuard"):
+		check(false, "the native plugin has CrashGuard")
+		return
+	var g: Object = ClassDB.instantiate(&"CrashGuard")
+	g.set_stacks(false)
+	g.configure(0.5, 0.0, 30.0)
+	g.install(ProjectSettings.globalize_path(DIR), "test")
+	var was: Variant = CrashReports.guard
+	CrashReports.guard = g
+	CrashReports.begin_load("the first frames")
+	var w := ShaderWarmup.new()
+	add_child(w)
+	CrashReports.end_load()  # the third frame drawn, the warm-up still going
+	check(g.is_loading(), "still a load while the warm-up runs")
+	g.beat()
+	OS.delay_msec(1200)  # one of its frames, past what a frame in play gets
+	check(not FileAccess.file_exists(DIR.path_join("freeze.txt")), "a long frame of it is no freeze")
+	w.free()
+	check(not g.is_loading(), "the load ends with it")
+	CrashReports.guard = was
+	g.uninstall()
+	g.set_stacks(true)
+	g.configure(5.0, 60.0, 300.0)

@@ -69,7 +69,7 @@ func charge_of(rid: int, v: Dictionary) -> String:
 		&"killing", &"shooting":
 			if not _townsman(v.whom) or vf.news.had_cause(FetchHelp.DOCTOR, rid):
 				return ""
-			return "killed" if v.dead else "shot"
+			return "killed" if v.dead or _died(StringName(v.whom)) else "shot"
 		&"beaten":
 			return "beaten" if _townsman(v.whom) else ""
 		&"law":
@@ -92,6 +92,11 @@ func _townsman(id: StringName) -> bool:
 	return TownStrangers.is_one(id) or (not p.is_empty() and not p.has("act"))  # (a stranger's a man like any other, #2279)
 
 
+## Is he dead since (of a ball he was only shot with, as the doctor was told it)? The doctor had the seeing to him.
+func _died(id: StringName) -> bool:
+	return vf.gone_for_good.has(id) or vf.state.get(id) == &"dead"
+
+
 ## Done since the badge was pinned on him.
 func _since_sworn(r: Dictionary) -> bool:
 	var w: Array = StoryState.when.get(DEPUTY, [1, -1.0])
@@ -103,6 +108,9 @@ func listen() -> void:
 	for rid: int in (vf.news.versions.get(FetchHelp.DOCTOR, {}) as Dictionary):
 		var k := str(rid)
 		if heard.has(k):
+			if heard[k] == "shot" and _died(StringName(vf.news.version_of(FetchHelp.DOCTOR, rid).get("whom", &""))):
+				heard[k] = "killed"  # (he's died of it)
+				_note("heard", "killed")
 			continue
 		_ask_the_man(rid)
 		var c := charge_of(rid, vf.news.version_of(FetchHelp.DOCTOR, rid))
@@ -111,9 +119,17 @@ func listen() -> void:
 			_note("heard", c)
 
 
-## A hold-up he's heard of with nobody's name on it: he asks the man it was done to, who knows.
+## A hold-up he's heard of with nobody's name on it: he asks the man it was done to, who knows. A man shot, and nobody
+## says by whom: he asks one who saw.
 func _ask_the_man(rid: int) -> void:
 	var v := vf.news.version_of(FetchHelp.DOCTOR, rid)
+	if TownNews.has_shot(v) and v.who == &"" and v.whom != &"":
+		for pid: StringName in vf.news.versions:
+			var saw := vf.news.version_of(pid, rid)
+			if not saw.is_empty() and saw.how == &"saw" and saw.whom == v.whom and saw.who != &"":
+				v.who = saw.who
+				v.wrong = ""
+				return
 	if v.get("law", &"") != &"robbed" or v.who != &"" or not vf.folk_man(StringName(v.whom)) is HumanBody:
 		return
 	var his := vf.news.version_of(StringName(v.whom), rid)
@@ -131,8 +147,9 @@ func due() -> Dictionary:
 		if heard.values().count(c) < int((d.charges[c] as Dictionary).get("times", 1)):
 			continue
 		for k: String in heard:
-			if heard[k] == c and int(k) > after:
-				return {"kind": "take" if StoryState.has_fact(WORD) else "word", "charge": c, "rid": int(k)}
+			var now := bool((d.charges[c] as Dictionary).get("at_once", false))  # (a man who's died since the word for shooting him, too)
+			if heard[k] == c and (int(k) > after or now):
+				return {"kind": "take" if StoryState.has_fact(WORD) or now else "word", "charge": c, "rid": int(k)}
 	return {}
 
 
@@ -268,7 +285,7 @@ func _run(delta: float) -> void:
 	if l[0] == "badge.word":
 		StoryState.set_fact(WORD, vf.news.records.size(), vf.town_day(), vf.hour())
 		_note("word", String(cur.charge))
-	elif l[0] == "badge.take":
+	elif l[0] in ["badge.take", "badge.take.now"]:
 		_take(man, p)
 	elif l.size() > 2:
 		job.said(l)
@@ -288,9 +305,11 @@ func _piece() -> Array:
 	return job.lines()
 
 
+const ASK_KEYS_S := 1.0
 ## He's asked, and waits on a nod or a shake of the head given facing him; nothing given is its own answer.
 func _ask_step(p: Player, man: HumanBody, delta: float) -> void:
-	if cur.wait > 0.0 and cur.wait <= delta and p.wounds != null:
+	# (A second into the question, not at its end: played blind, #2292, he'd turned away before it said how to answer.)
+	if cur.asked_s < ASK_KEYS_S and cur.asked_s + delta >= ASK_KEYS_S and p.wounds != null:
 		p.wounds.say(_ask_keys(), Cues.read_s(_ask_keys()), false, true)
 	cur.asked_s += delta
 	var g: StringName = (cur.gesture as HeadGesture).feed(rad_to_deg(p.rotation.y), p.get_pitch_degrees(), delta)
@@ -314,6 +333,9 @@ func _take(man: HumanBody, p: Player) -> void:
 	StoryState.clear(DEPUTY)
 	StoryState.set_fact(TAKEN, vf.town_day(), vf.town_day(), vf.hour())
 	_note("taken", String(cur.charge))
+	for k: String in heard.keys():
+		if bool((d.charges.get(heard[k], {}) as Dictionary).get("at_once", false)):
+			heard.erase(k)  # (he's had the badge for it)
 	var r := vf.news.law(&"badge_taken", man, p, man.global_position, {"whom": man.person_id, "grave": true})
 	vf.news.said(man.person_id, int(r.id))  # (he's no need to tell you)
 	if p.wounds != null:
@@ -329,8 +351,11 @@ func _words(kind: String, charge: String, rid: int) -> Array:
 	# ("Now it's the miner", when it was the miner last time too: "The miner, again.")
 	var same := whom != &"" and heard.keys().any(func(k: String) -> bool:
 			return int(k) != rid and int(k) <= int(StoryState.get_fact(WORD, 0)) and vf.news.record(int(k)).get("whom", &"") == whom)
-	var ids := ["badge.heard." + charge, "badge.word"] if kind == "word" \
-			else ["badge.again.same" if same else "badge.again." + charge, "badge.take", "badge.taken"]
+	var ids := ["badge.heard." + charge, "badge.word"]
+	if kind == "take":
+		# (No word before it, `at_once`: what he's heard, and the badge.)
+		ids = ["badge.again.same" if same else "badge.again." + charge, "badge.take", "badge.taken"] if StoryState.has_fact(WORD) \
+				else ["badge.heard." + charge, "badge.take.now", "badge.taken"]
 	return ids.map(func(id: String) -> Array: return [id, TownScript.pick([id], TownScript.seed_of("doctor", "%s:%d" % [id, rid]), slots)]) \
 			.filter(func(l: Array) -> bool: return l[1] != "")
 

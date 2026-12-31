@@ -44,6 +44,11 @@ SHOT_NAME = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
 # Commands the relay itself adds round each turn.
 TURN_HEAD = ["pause off"]
 TURN_TAIL = ["read screen 30", "pause on"]
+# How long the shader warm-up behind the load card may take after the start's commands (#2168: minutes on a
+# slow pod's CPU; a turn sent before it's done meets a black screen or a game too busy to answer).
+WARMUP_MIN = 15.0
+# Where the game leaves its crash and freeze notes (user://blackbox, docs/layout/bug-reports.md).
+POD_BLACKBOX = '"$HOME/.local/share/godot/app_userdata/Salt Creek/blackbox"'
 
 
 def parse_request(lines):
@@ -106,6 +111,11 @@ def plan_turn(n, lines):
     last = f"{POD_SHOTS}/{n:04d}/last.png"
     body = TURN_HEAD + cmds + [f"screenshot {last}"] + TURN_TAIL
     return body, shots + [("last", last)], directives
+
+
+def warmed(reply):
+    """Is the shader warm-up done, by `st_warmup`'s reply (ShaderWarmup.last: empty till it is)?"""
+    return bool(reply.get("ok")) and bool((reply.get("warmup") or {}).get("frames"))
 
 
 class Bridge:
@@ -208,7 +218,22 @@ class Relay:
             return False, [{"ok": False, "error": f"the game didn't answer after starting (bridge.py start: {rc})"}]
         self.status["game_starts"] += 1
         replies, alive = self.bridge.send(start_lines(start) + ["pause on"], timeout=1200)
+        if alive:
+            alive, last = self.wait_warm()
+            replies.append(last)
         return alive, replies
+
+    def wait_warm(self):
+        """Wait for the load card's shader warm-up to end: (ok, the last answer)."""
+        t0 = time.time()
+        while True:
+            rep, alive = self.bridge.send(["st_warmup"], timeout=600)
+            if not alive or warmed(rep[-1]):
+                return alive, rep[-1]
+            if time.time() - t0 > WARMUP_MIN * 60:
+                return False, {"ok": False, "cmd": "st_warmup",
+                               "error": f"the shader warm-up wasn't done in {WARMUP_MIN:.0f} min"}
+            time.sleep(3)
 
     def fetch_shots(self, n, shots):
         """The turn's screenshots from the pod, as JPEGs 960 wide: {name: bytes}."""
@@ -323,7 +348,9 @@ class Relay:
 
     def close(self):
         try:
-            self.pod.ssh(f"cd {POD_GAME} && python3 tools/bridge.py stop >/dev/null 2>&1; "
+            # The guard's notes first: a clean stop clears them (#2168: a freeze it ended read as a crash).
+            self.pod.ssh(f"cd {POD_GAME} && cp -f {POD_BLACKBOX}/*.txt /job/out/ 2>/dev/null; "
+                         f"python3 tools/bridge.py stop >/dev/null 2>&1; "
                          f"cp -f build/bridge/godot*.log /job/out/ 2>/dev/null; true", timeout=120)
         except Exception:  # noqa: BLE001
             pass
@@ -387,6 +414,19 @@ def self_test():
         b.commit({"out/0001.jsonl": "{}\n", "out/0001/last.jpg": b"\xff\xd8"}, "answer 1")   # on a stale tip
         a.commit({"in/0002.txt": "nod\n"}, "turn 2")
         assert a.fetch() and turns_in(a.files("in")) == [1, 2] and a.read("out/0001/last.jpg", binary=True) == b"\xff\xd8"
+    # The start waits for the shader warm-up, and says so if the game goes meanwhile (#2168).
+    no, yes = {"ok": True, "warmup": {}}, {"ok": True, "warmup": {"frames": 24}}
+    lost = {"ok": False, "error": "lost the game"}
+    r = Relay.__new__(Relay)
+    r.bridge = Bridge()
+    sleep, time.sleep = time.sleep, lambda _s: None
+    try:
+        for given, want in (([(no, True), (yes, True)], (True, yes)), ([(no, True), (lost, False)], (False, lost))):
+            left = list(given)
+            r.bridge.send = lambda _l, timeout=0: (lambda rep, alive: ([rep], alive))(*left.pop(0))
+            assert r.wait_warm() == want, (given, want)
+    finally:
+        time.sleep = sleep
     print("live_relay self-test ok")
     return 0
 

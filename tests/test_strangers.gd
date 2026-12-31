@@ -367,6 +367,9 @@ func test_a_fight_he_stood_and_watched_says_so() -> void:
 	check(said.call(0, 0, false) == ["strangers_fight"], "away from it, nobody says he watched")
 	check(said.call(4, 0, true) == ["strangers_fight"], "in the fight himself, nobody says he never moved")
 	check(said.call(4, 1, false) == ["strangers_fight"], "he'd told them once: not that he never moved")
+	st.visit = st._fresh({"day": 4, "h": 19.0, "men": ["stranger_harve", "stranger_lon"]})
+	st.visit.merge({"stood": 4, "fought": true}, true)
+	check(st._how() == &"strangers_beaten", "at fists with them and beaten: not that he never moved (#2292)")
 	check(TownDeputy.AGAINST.find("strangers_watched") < TownDeputy.AGAINST.find("strangers_till"), "and it's the first the doctor has to say")
 
 

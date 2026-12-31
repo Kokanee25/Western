@@ -295,3 +295,44 @@ func test_petty_stays_petty() -> void:
 		var o := {"trust": 0.0, "fear": 0.0, "liking": 0.0, "respect": 0.0}
 		TownRegard._add(o, (t.folk.regard.dials.deeds as Dictionary).get(k, {}))
 		check(t.folk.regard.band_of(o) != &"cold", "%s alone doesn't turn a man cold" % id)
+
+
+## #2292, played blind: two men shot dead at the bar, and the barkeep poured the man who did it a drink the next night.
+func test_a_man_shot_in_the_house_is_the_house_shut_to_him() -> void:
+	var area := _saloon(4, 21.0)
+	var m: TownManners = t.folk.manners
+	var news: TownNews = t.folk.news
+	var r := news._new_record(&"killing", t.harlan.position)
+	r.merge({"who": TownNews.HARLAN, "whom": &"miner"}, true)
+	var v := news._version(BarService.BARKEEP, r, &"saw")
+	v.merge({"who": TownNews.HARLAN, "whom": &"miner", "first": &"miner", "down": true, "dead": true, "shots": 1}, true)
+	m.answer_shots(t.harlan)
+	check(not m.barred(), "the miner drew first: no quarrel of the house's")
+	v.first = TownNews.HARLAN
+	_harlan_away([&"barkeep"])
+	m.answer_shots(t.harlan)
+	check(not m.barred(), "nobody there to be told")
+	t.set_clock(5, 21.0)
+	t.place_all()
+	_harlan_to(area)
+	m.answer_shots(t.harlan)
+	check(m.barred(), "back in the next night: told out")
+	check(m.barred_till() == 5 + 6, "for a week (%d)" % m.barred_till())
+	var was: int = m.held[String(BarService.BARKEEP)]["harlan"]["shot"].n
+	m.answer_shots(t.harlan)
+	check(int(m.held[String(BarService.BARKEEP)]["harlan"]["shot"].n) == was, "once for the one shooting")
+
+
+## #2292, played blind: ten seconds after a man had hold of her, "You'd not buy a lady a drink, Jory?"
+func test_no_easy_talk_between_two_who_ve_had_hands_on_each_other() -> void:
+	_saloon(4, 21.0)
+	var o := Overheard.new(t.folk)
+	check(not o._at_odds(["saloon_girl", "miner"]), "nothing between them")
+	var r: Dictionary = (t.folk.news as TownNews)._new_record(&"rough", t.harlan.position)
+	r.merge({"happen": &"pester", "who": &"miner", "whom": &"saloon_girl"}, true)
+	check(o._at_odds(["saloon_girl", "miner"]), "he's been at her")
+	check(not o._at_odds(["saloon_girl", "earl"]), "Earl hasn't")
+	t.set_clock(5, 21.0)
+	check(o._at_odds(["saloon_girl", "miner"]), "nor the next day")
+	t.set_clock(6, 21.0)
+	check(not o._at_odds(["saloon_girl", "miner"]), "then it's let lie")

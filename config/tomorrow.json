@@ -33,7 +33,8 @@
 			{"at": [8.75, 0.6, 18.6], "look": [7.3, 0.6, 18.6]},
 			{"at": [8.75, 0.6, 21.1], "look": [7.3, 0.6, 21.1]}
 		],
-		"keys": "He wants his breakfast. The hotel does a plate, and the county pays."
+		"keys": "He wants his breakfast. The hotel does a plate, and the county pays.",
+		"keys_many": "They want their breakfast. The hotel does a plate, and the county pays."
 	},
 	"replies": {
 		"cell.ask": {"text": "I've a man in the cell wants his breakfast. The county's paying.", "many": "I've men in the cells want their breakfast. The county's paying."},

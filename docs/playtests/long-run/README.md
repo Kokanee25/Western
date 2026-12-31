@@ -40,3 +40,4 @@ thing looks like is said only where a drawn run or a clip was made, and each ent
 | Strangers in town | Sun 25 to Fri 30 June, three times | Two rough men in the saloon on the Wednesday (#2279): never near it, stopped early, and stood there watching; the town and the doctor say so on Thursday | `strangers.md` |
 | Strangers in town, step 2 | Sun 25 to Fri 30 June, three times | The beating, the till and guns out (#2286): never near it, stopped early, and stood there till Rufe was shot; the money to the cent | `strangers.md` |
 | Strangers in town, step 3 | Wed 28 and Thu 29 June, eight nights | One of them in the jail, and his friend back for him (#2292): stood in the door, asleep in the hotel, let go before dark, handed over, watched; the doctor's word on each | `strangers.md` |
+| Strangers in town, played blind | Mon 26 to Fri 30 June, three weeks | `blind-strangers.md`: two rounds, "partly" both (#2292): a killing that cost nothing; the same talk every night |

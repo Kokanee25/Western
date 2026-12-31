@@ -277,6 +277,10 @@ func test_wileys_bread_taken_for_it() -> void:
 	hp.on_law(&"jailed", WILEY)
 	check(float(t.folk.regard.opinions(HIRAM).trust) < his, "Hiram, who left it out for him, holds it against the deputy")
 	check(hp.history[-1].end == "jailed" and hp.history[-1].kind == "theft", "remembered")
+	var c: Dictionary = TownScript.exchanges()["heard.wiley_eating"]["if"]
+	check(not TownBarks.holds(c, {"hour": 20.0}), "and nobody says bread's going missing and he ain't looked into it")
+	StoryState.set_fact("town.bread_jailed", false)
+	check(TownBarks.holds(c, {"hour": 20.0}), "(it's that that stops it)")
 
 
 ## He'd two dollars of somebody's the same night (played): taken for the bread you'd just told him of, and jailed, it all

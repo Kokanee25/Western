@@ -18036,7 +18036,10 @@
       "hour": [
        19.0,
        22.0
-      ]
+      ],
+      "fact": {
+       "town.bread_jailed": false
+      }
      },
      "condition": "",
      "delivery": "low",
@@ -27101,6 +27104,50 @@
      "takes": []
     },
     {
+     "id": "manners.shot",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2292; TownManners): Harlan shot a man in his room who'd given him no cause, and he's seen Harlan since with no gun on him.",
+     "when": "any",
+     "condition": "",
+     "delivery": "Low and hard.",
+     "tag": "low",
+     "words": [
+      {
+       "text": "You shot a man in my house. You'll never lean on this bar again if I've a say. Get out.",
+       "status": "new"
+      },
+      {
+       "text": "I'll be scrubbing that floor a week. Out. Get out of my place.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-29 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "manners.shot.later",
+     "speaker": "barkeep",
+     "trigger": "PROPOSED (#2292; TownManners): the ban over, to the man who shot one of his customers.",
+     "when": "any",
+     "condition": "",
+     "delivery": "No smile, no glass yet.",
+     "needs": {
+      "barred": false
+     },
+     "words": [
+      {
+       "text": "I'll take your money. That's all I'll take from you.",
+       "status": "new"
+      },
+      {
+       "text": "Folks move down the bar when you come in. You'll have noticed.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-29 (#2292)",
+     "takes": []
+    },
+    {
      "id": "manners.robbed",
      "speaker": "barkeep",
      "trigger": "PROPOSED (#2230; TownManners): you took a man's money off him at gunpoint in his room, and he's seen you since with no gun on him.",
@@ -27711,6 +27758,33 @@
       }
      ],
      "added": "2026-12-24 (#2231)",
+     "takes": []
+    },
+    {
+     "id": "badge.take.now",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2292; TownBadge): a man shot dead for no reason anybody's given him: the badge off him, with no word first",
+     "when": "any",
+     "condition": "",
+     "delivery": "Hand out, palm up. Quiet.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      }
+     },
+     "words": [
+      {
+       "text": "There's no warning for that. Give me the badge.",
+       "status": "new"
+      },
+      {
+       "text": "I pinned that on you. Take it off.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-29 (#2292)",
      "takes": []
     },
     {
@@ -29422,7 +29496,7 @@
      "delivery": "",
      "words": [
       {
-       "text": "{Who} was pestering {whom} {at}. Nobody said a thing.",
+       "text": "{Who} was pestering {whom} {at}, with a room full of men looking on.",
        "status": "new"
       },
       {
@@ -31872,6 +31946,66 @@
       }
      ],
      "added": "2026-12-27 (#2279)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_beaten",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; TownStrangers): the evening, the deputy at fists with one of them and beaten",
+     "when": "happen strangers_beaten",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Over} did as they pleased in the saloon {when}. The deputy came to blows with them and had the worst of it.",
+       "status": "new"
+      },
+      {
+       "text": "The deputy tried those {over} with his fists in the saloon {when}. He lost.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-29 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_beaten.nobody",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; TownStrangers): as news.happen.strangers_beaten, the man who led them forgotten",
+     "when": "happen strangers_beaten",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "{Over} did as they pleased in the saloon {when}. The deputy came to blows with them and had the worst of it.",
+       "status": "new"
+      },
+      {
+       "text": "The deputy tried those {over} with his fists in the saloon {when}. He lost.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-29 (#2292)",
+     "takes": []
+    },
+    {
+     "id": "news.happen.strangers_beaten.you",
+     "speaker": "townsman",
+     "trigger": "PROPOSED (#2292; TownStrangers): to Harlan's face",
+     "when": "happen strangers_beaten",
+     "condition": "",
+     "delivery": "",
+     "words": [
+      {
+       "text": "You had the worst of it with {over} {when}. You did try them. I'll say that for you.",
+       "status": "new"
+      },
+      {
+       "text": "You tried {over} with your fists {when}. How's the head?",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-29 (#2292)",
      "takes": []
     },
     {
@@ -38427,6 +38561,32 @@
       }
      ],
      "added": "2026-12-27 (#2272)",
+     "takes": []
+    },
+    {
+     "id": "deputy.heard.strangers_beaten",
+     "speaker": "doctor",
+     "trigger": "PROPOSED (#2292; TownStrangers): he's heard you fought them and lost",
+     "when": "any",
+     "condition": "",
+     "delivery": "Dry, and not unkind.",
+     "needs": {
+      "player": {
+       "alive": true,
+       "awake": true,
+       "within": 8
+      },
+      "fact": {
+       "nolaw.deputy": true
+      }
+     },
+     "words": [
+      {
+       "text": "You came to blows with {over} and lost, I hear. I'd sooner sew up a man who tried. Next time, take one of them in while he's still sober enough to walk.",
+       "status": "new"
+      }
+     ],
+     "added": "2026-12-29 (#2292)",
      "takes": []
     },
     {

@@ -346,3 +346,12 @@ func test_an_older_save_has_nothing_waiting() -> void:
 	s.erase("tomorrow")
 	hp.from_dict(s)
 	check(hp.tomorrow.laid.is_empty() and hp.tomorrow.debts.is_empty(), "loads, and nothing's owed")
+
+
+## Three men in the cells, and the screen said "He wants his breakfast" (played blind, #2292).
+func test_more_than_one_in_the_cells_want_theirs() -> void:
+	var tm: TownTomorrow = _town().tomorrow
+	t.folk.law.kept["rancher"] = {"since": 0.0, "why": "drunk", "whom": "rancher", "folk": true}
+	check(tm.cell_keys().begins_with("He wants"), "one: %s" % tm.cell_keys())
+	t.folk.law.kept["miner"] = {"since": 0.0, "why": "drunk", "whom": "miner", "folk": true}
+	check(tm.cell_keys().begins_with("They want"), "two: %s" % tm.cell_keys())
