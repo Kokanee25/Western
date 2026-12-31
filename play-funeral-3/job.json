@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "started": "2026-12-31T02:14:03+00:00",
+ "month_spend_before": 34.42372700386204,
+ "month_cap": 44.0,
+ "error": "no GPU pod could be made (no capacity in the list, or the API refused): see the log",
+ "run": "660",
+ "run_url": "https://github.com/Kokanee25/Western/actions/runs/52882725917",
+ "branch": "claude/gameplay-funeral-blind",
+ "request": "requests/render/play-funeral-3.txt",
+ "sha": "7499aa80541228c3059a75504ced6cc3898d4103",
+ "published": "2026-12-31T02:14:09+00:00"
+}
