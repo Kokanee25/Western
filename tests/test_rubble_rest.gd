@@ -278,3 +278,27 @@ func test_a_piece_joins_without_reading_its_mesh_back() -> void:
 	var shard := BoxMesh.new()
 	shard.size = Vector3(0.05, 0.08, 0.004)
 	check_eq((MemberMesh.arrays_of(shard)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(), (shard.get_mesh_arrays()[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(), "a primitive's made again, not read back")
+
+
+## A plain box's arrays are made to its size from one read (#1783): the same as the renderer's own.
+func test_a_boxs_arrays_are_the_renderers() -> void:
+	for size: Vector3 in [Vector3.ONE, Vector3(0.05, 2.4, 0.15), Vector3(3.0, 0.02, 0.4)]:
+		var box := BoxMesh.new()
+		box.size = size
+		var theirs := box.surface_get_arrays(0)
+		var ours := MemberMesh.arrays_of(box)
+		var same := true
+		for slot in Mesh.ARRAY_MAX:
+			if theirs[slot] is PackedVector3Array:
+				var a: PackedVector3Array = theirs[slot]
+				var b: PackedVector3Array = ours[slot]
+				same = same and a.size() == b.size()
+				for i in mini(a.size(), b.size()):
+					same = same and a[i].is_equal_approx(b[i])
+			else:
+				same = same and var_to_bytes(theirs[slot]) == var_to_bytes(ours[slot])
+		check(same, "a box %s: the renderer's arrays" % size)
+	var fine := BoxMesh.new()
+	fine.subdivide_width = 3
+	check_eq((MemberMesh.arrays_of(fine)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(),
+			(fine.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(), "one cut finer is read as it is")

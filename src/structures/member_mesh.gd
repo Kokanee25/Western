@@ -114,7 +114,7 @@ static func _from_template(size: Vector3) -> ArrayMesh:
 static func _built(size: Vector3) -> ArrayMesh:
 	var src := BoxMesh.new()
 	src.size = size
-	var arrays := src.get_mesh_arrays()
+	var arrays := _box_arrays(src)
 	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var uvs := PackedVector2Array()
@@ -229,8 +229,8 @@ static func made(arrays: Array) -> ArrayMesh:
 ## flight first (RenderingDevice.buffer_get_data): with the GPU busy, a frame's worth for each
 ## piece RubbleRest joined (Sean's F12s: its join at ~40 ms a frame as the farmhouse's rubble
 ## settled; headless, where the lab runs, it costs nothing). The arrays a mesh was made from are
-## kept on it (`made`), or packed (`pack`); a primitive's are made again on the CPU; any other mesh is
-## read back once and kept. They carry the channels the renderer's would: a mesh with normals and no tangents is
+## kept on it (`made`), or packed (`pack`); a plain box's are made here (`_box_arrays`); any other mesh,
+## Godot's other primitives too, is read back once and kept. They carry the channels the renderer's would: a mesh with normals and no tangents is
 ## given the tangents the renderer gives it (`_tangents`), so a batch or cell merged from them is
 ## drawn as before.
 static func arrays_of(mesh: Mesh) -> Array:
@@ -242,12 +242,33 @@ static func arrays_of(mesh: Mesh) -> Array:
 	elif mesh.has_meta(&"packed"):
 		arrays = _unpacked(mesh)
 	else:
-		arrays = (mesh as PrimitiveMesh).get_mesh_arrays() if mesh is PrimitiveMesh else mesh.surface_get_arrays(0)
+		var box := mesh as BoxMesh
+		arrays = _box_arrays(box) if box else mesh.surface_get_arrays(0)
 	if arrays[Mesh.ARRAY_NORMAL] != null and arrays[Mesh.ARRAY_TANGENT] == null:
 		arrays = arrays.duplicate()
 		arrays[Mesh.ARRAY_TANGENT] = _tangents(arrays[Mesh.ARRAY_NORMAL])
 	mesh.set_meta(&"arrays", arrays)
 	return arrays
+
+
+static var _unit_box: Array = []
+
+
+## A box's arrays: a metre cube's, read once (by the first box built, as the town loads), to its size.
+## (`PrimitiveMesh.get_mesh_arrays` reads the renderer's as `surface_get_arrays` does: with the renderer
+## on its own thread each waited for the draw in flight, 12.7 ms a tick as a blast's plain boxes settled,
+## #1783.) One cut finer is read back.
+static func _box_arrays(box: BoxMesh) -> Array:
+	if box.subdivide_width != 0 or box.subdivide_height != 0 or box.subdivide_depth != 0 or box.add_uv2 or box.flip_faces:
+		return box.surface_get_arrays(0)
+	if _unit_box.is_empty():
+		_unit_box = BoxMesh.new().surface_get_arrays(0)
+	var out := _unit_box.duplicate()
+	var v: PackedVector3Array = (_unit_box[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
+	for i in v.size():
+		v[i] *= box.size
+	out[Mesh.ARRAY_VERTEX] = v
+	return out
 
 
 ## The tangent the renderer stores for a normal given none (its rule, Godot 4.7's
