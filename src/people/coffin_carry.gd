@@ -29,6 +29,7 @@ var _waits := false
 var way := PackedVector3Array()
 var you := Vector3.INF
 var _hop_t := 0.0
+var _hopped := INF  # how far from the way's end the last hop left them
 var _set_t := 0.0
 var _from := Transform3D.IDENTITY
 ## Taken up by both bearers at the door (#1994), not set down at the grave by nobody (a bearer never came).
@@ -169,9 +170,12 @@ func _hop() -> void:
 		return
 	if _seen(lead.global_position) or _seen(help.global_position) or _seen(coffin.global_position):
 		return
-	var on := further_on(folk, way, lead.global_position, you)
-	if on.is_empty():
+	# (At the way's own points: put between two, he walks back to the last one first, #1879. And only ever further on:
+	# a man hopped, walked back and hopped to the same place again stood there all morning.)
+	var on := further_on(folk, way, lead.global_position, you, 1000.0)
+	if on.is_empty() or _left(way, on[0]) > _hopped - 5.0:
 		return
+	_hopped = _left(way, on[0])
 	lead.global_position = on[0]
 	var hat: Vector3 = on[0] + on[1] * _cfg("apart_m", 2.1)
 	hat.y = folk.ground(hat.x, hat.z) + 0.05
