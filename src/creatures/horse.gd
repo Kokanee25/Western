@@ -297,7 +297,12 @@ func _shy_pose(delta: float) -> void:
 
 ## His barrel moved by `by` (the horse's space) from where it is.
 func shift_body(by: Vector3) -> void:
-	var b := skeleton.find_bone("body")
+	move_bone("body", by)
+
+
+## A bone moved over by `by` (the horse's space), what hangs from it with it.
+func move_bone(bone: String, by: Vector3) -> void:
+	var b := skeleton.find_bone(bone)
 	skeleton.set_bone_pose_position(b, skeleton.get_bone_pose_position(b)
 			+ skeleton.get_bone_global_pose(skeleton.get_bone_parent(b)).basis.inverse() * (_sk_xf.basis.inverse() * by))
 

@@ -146,10 +146,36 @@ func test_each_kind_on_a_body() -> void:
 	check(not doze.asleep() and bed.seated == doze.man, "doze: woken, and he's not got up")
 	await physics_frames(60 * 3)
 	check(doze.asleep(), "doze: and off again")
+	# No table before him, his hands lie on his thighs (they hung in the air at a table's height).
+	for side: String in ["l", "r"]:
+		var hip: Vector3 = (doze.man.pivots[StringName("thigh_" + side)] as Node3D).global_position
+		var knee: Vector3 = (doze.man.pivots[StringName("shin_" + side)] as Node3D).global_position
+		var off := doze.man.palm(side).distance_to(Geometry3D.get_closest_point_to_segment(doze.man.palm(side), hip, knee))
+		check(off < 0.16, "doze: his %s hand on his thigh (%.2f m off the bone)" % [side, off])
 	doze.up_for(other.man, 2.0)
 	await physics_frames(60)
 	check(bed.seated == null and not doze.asleep(), "doze: up for a man he gets up for")
 	check(await wait_until(func() -> bool: return doze.asleep() and bed.seated == doze.man, 60 * 15), "doze: and down again once he's gone")
+
+
+## At a table his hands stay on it: only a seat with nothing before it has them in his lap (#2154).
+func test_at_a_table_his_hands_are_its() -> void:
+	var chair := PropKit.make(&"chair")
+	world.add_child(chair)
+	chair.global_transform = Transform3D(Basis(Vector3.UP, PI), Vector3(-8.0, 0.0, 0.0))
+	var top := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.9, 0.04, 0.6)
+	cs.shape = box
+	top.add_child(cs)
+	top.collision_layer = Layers.WORLD
+	top.position = chair.seat_position() + Vector3(0, 0.28, -0.65)
+	world.add_child(top)
+	var c := _man("t", 520, Seating.spot(chair), Seating.faces(chair), &"sit")
+	c.sit = SitChore.new(c.man, chair)
+	check(await wait_until(func() -> bool: return c._laps >= 0, 60 * 8), "he sits")
+	check(c._laps == 0 and c.man._reach.is_empty(), "his hands are the table's")
 
 
 ## #1230 (#1213's gate: men stood there talking to nobody): two talking, then one goes in (out of the

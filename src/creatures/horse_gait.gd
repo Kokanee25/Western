@@ -7,23 +7,30 @@ extends RefCounted
 ##   as fast as he goes forward, then it's picked up and carried on to its next place. Diagonal pairs go together
 ##   (a trot; backing up is the same two beats).
 ## - **The leg follows the hoof:** two bones each (shoulder to knee, knee to fetlock; hip to hock, hock to
-##   fetlock), the angle at the joint by the cosine rule, the knee folding forward and the hock back.
+##   fetlock), the angle at the joint by the cosine rule, the knee folding forward and the hock back. Each turns
+##   about where the joint is in the horse (HIP, SHOULDER): the rig's own heads for them are out behind his rump and
+##   before his chest, and turned there his thigh swung out behind him. At full reach the leg opens (OPENS).
 ## - A stride's length and beat for his speed: Hoyt & Taylor 1981 and the usual figures for a 15-hand horse (a
 ##   3.5 m/s trot takes ~1.4 strides a second).
 
 const LEGS := [
-	# [pivot, joint, fetlock, hoof side's phase, the joint folds (-1 forward: a knee; 1 back: a hock), shoulder blade]
-	["upperarm.L", "cannon.L", "pastern.L", 0.0, -1.0, "scapula.L"],
-	["upperarm.R", "cannon.R", "pastern.R", 0.5, -1.0, "scapula.R"],
-	["thigh.L", "hcannon.L", "hpastern.L", 0.5, 1.0, ""],
-	["thigh.R", "hcannon.R", "hpastern.R", 0.0, 1.0, ""],
+	# [upper bone, joint, fetlock, hoof side's phase, the joint folds (-1 forward: a knee; 1 back: a hock)]
+	["upperarm.L", "cannon.L", "pastern.L", 0.0, -1.0],
+	["upperarm.R", "cannon.R", "pastern.R", 0.5, -1.0],
+	["thigh.L", "hcannon.L", "hpastern.L", 0.5, 1.0],
+	["thigh.R", "hcannon.R", "hpastern.R", 0.0, 1.0],
 ]
+## Where his legs swing from, on the horse as drawn (x back, y up, m): his hip, and the middle of his shoulder blade.
+const HIP := Vector2(0.62, 1.3)
+const SHOULDER := Vector2(-0.68, 1.28)
+## How much longer a leg gets at full reach (m): the stifle and the elbow open.
+const OPENS := 0.1
 ## The share of a stride each hoof's down.
 const DUTY := 0.42
 ## How high a hoof's carried at the top of its swing (m) at a trot.
 const LIFT := 0.16
-## The hind hooves' middle place behind where they stand at rest (m): he reaches back under way.
-const HIND_BACK := 0.1
+## The hind hooves' middle place ahead of where they stand at rest (m): under his hip, not behind it.
+const HIND_UNDER := 0.08
 
 ## Where he is in his stride (0..1), and his speed along himself (m/s, backing less than nothing).
 var phase := 0.0
@@ -72,31 +79,37 @@ func pose(h: Horse) -> void:
 		var off := hoof(fposmod(phase + float(l[3]), 1.0))
 		var want: Vector3 = _rest[l[2]] + Vector3(-off.x, off.y, 0.0)
 		if l[4] > 0.0:
-			want.x += HIND_BACK * go
-		if l[5] != "":
-			# The shoulder blade goes with the leg: half of its swing.
-			h.turn_bone(l[5], Vector3.BACK, off.x * -0.3)
-		var a := h.bone_at(l[0])
-		var k := h.bone_at(l[1])
-		var f := h.bone_at(l[2])
-		var l1 := Vector2(k.x - a.x, k.y - a.y).length()
-		var l2 := Vector2(f.x - k.x, f.y - k.y).length()
-		var to := Vector2(want.x - a.x, want.y - a.y)
+			want.x -= HIND_UNDER * go
+		var from := (HIP if l[4] > 0.0 else SHOULDER) + Vector2(0.0, bob)
+		var head := _flat(h.bone_at(l[0]))
+		var k := _flat(h.bone_at(l[1]))
+		var f := _flat(h.bone_at(l[2]))
+		var l1 := from.distance_to(k)
+		var l2 := k.distance_to(f)
+		var to := _flat(want) - from
+		var opened := to.normalized() * clampf(to.length() - (l1 + l2 - 0.002), 0.0, OPENS)
+		var a := from + opened
+		to -= opened
 		var d := clampf(to.length(), absf(l1 - l2) + 0.02, l1 + l2 - 0.002)
 		var at_pivot := acos(clampf((l1 * l1 + d * d - l2 * l2) / (2.0 * l1 * d), -1.0, 1.0))
-		var line := to.angle()
 		# (Down the leg from its pivot: turned toward -X is clockwise seen from +Z.)
-		var upper := line + at_pivot * float(l[4])
-		var knee := Vector2(a.x, a.y) + Vector2.from_angle(upper) * l1
-		var lower := (Vector2(a.x, a.y) + to.normalized() * d - knee).angle()
-		var t1 := wrapf(upper - Vector2(k.x - a.x, k.y - a.y).angle(), -PI, PI)
-		var t2 := wrapf(lower - Vector2(f.x - k.x, f.y - k.y).angle(), -PI, PI) - t1
+		var upper := to.angle() + at_pivot * float(l[4])
+		var joint := a + Vector2.from_angle(upper) * l1
+		var lower := (a + to.normalized() * d - joint).angle()
+		var t1 := wrapf(upper - (k - from).angle(), -PI, PI)
+		var t2 := wrapf(lower - (f - k).angle(), -PI, PI) - t1
 		h.turn_bone(l[0], Vector3.BACK, t1)
+		var moved := a + (head - from).rotated(t1) - head  # (turned about `from`, not its own head)
+		h.move_bone(l[0], Vector3(moved.x, moved.y, 0.0))
 		h.turn_bone(l[1], Vector3.BACK, t2)
 		# The hoof flat while it's down; its toe hangs as it's carried.
-		h.turn_bone(l[2], Vector3.BACK, -(t1 + t2 + (off.x * -0.3 if l[5] != "" else 0.0)) + off.y / LIFT * 0.7)
+		h.turn_bone(l[2], Vector3.BACK, -(t1 + t2) + off.y / LIFT * 0.7)
 	# Head up, and round the way he's going; the tail out behind.
 	for b: String in ["neck1", "neck2", "neck3"]:
 		h.turn_bone(b, Vector3.BACK, -0.07 * go)
 		h.turn_bone(b, Vector3.UP, clampf(turning * 0.12, -0.2, 0.2))
 	h.turn_bone("tail1", Vector3.BACK, 0.45 * go)
+
+
+static func _flat(p: Vector3) -> Vector2:
+	return Vector2(p.x, p.y)

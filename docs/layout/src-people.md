@@ -157,7 +157,7 @@
   hip-shot stand), `sit` (a SitChore on the spot's `seat`, a kit chair `_build_seats` stands there),
   `counter`, `sweep` (`tool: rug` shakes a rug), `carry` (three sacks from the spot to its `to`),
   `talk` (faces the others talking within 3.5 m, his FaceSpeech's mouth, no line heard), `drink`,
-  `work` (`tool` `anvil` or `bench`), `doze` (a sit asleep), `peer` (bent over `top_at`), `lean_on` (his hands on it; #2154). Each a main doing and three breaks picked by seed (`KINDS`; never
+  `work` (`tool` `anvil` or `bench`), `doze` (a sit asleep), `peer` (bent over `top_at`), `lean_on` (his hands on it; #2154). Sat with no table before the seat, his hands are on his thighs (`_lap`), not at a table's height. Each a main doing and three breaks picked by seed (`KINDS`; never
   15 s at one: `SpotChore.plan`); its hands by `reach_to`, leans by `pose_offsets`; the broom, rug,
   sacks, glass, anvil and bench are drawn stand-ins (no bodies) for the prop lab's. It lets him go on
   trouble (the broom and sack set down), when sent off (`leave`) or when his brain's post moves (an

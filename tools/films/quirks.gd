@@ -3,7 +3,7 @@ extends SceneTree
 ## doing them, the men stood where their day has them by the clock. A film's tool, not the game's.
 ##
 ##   xvfb-run -a godot --path . --rendering-driver vulkan --fixed-fps 60 -s res://tools/films/quirks.gd -- \
-##       --clip=barrel|rail|bench|coffin|payday --region=bakery,18 --out=DIR [--size=960x540] [--fps=15] [--stills]
+##       --clip=barrel|rail|bench|coffin|payday --region=bakery,18 --out=DIR [--size=960x540] [--fps=15] [--stills] [--skip=N]
 ##
 ## A session's own box holds a region (docs/layout/the-render-tools.md): bakery,18; saloon,26; jail,18; undertaker,18;
 ## general_store,20. Frames go to DIR/<clip>/00000.png at --fps of the game's time, nothing drawn between them, for
@@ -24,6 +24,10 @@ var out_dir := "build/quirks"
 var size := Vector2i(960, 540)
 var fps := 15
 var stills := false
+## The first N shots played but not drawn (a later one to draw again): --skip=N.
+var skip := 0
+var shots := 0
+var warmed := false
 
 var vp: SubViewport
 var valley: Node3D
@@ -51,6 +55,7 @@ func _initialize() -> void:
 			"--size": size = Vector2i(int(v.get_slice("x", 0)), int(v.get_slice("x", 1)))
 			"--fps": fps = int(v)
 			"--stills": stills = true
+			"--skip": skip = int(v)
 	_run.call_deferred()
 
 
@@ -145,7 +150,12 @@ func _you(p: Vector3) -> void:
 func _shoot(secs: float, to_from: Variant = null, to_at: Variant = null, hooks := {}) -> void:
 	var n := int(secs * fps)
 	var step := 60 / fps
-	if frame == 0:
+	shots += 1
+	var drawn := shots > skip
+	if not drawn:
+		pass
+	elif not warmed:
+		warmed = true
 		# The first frames compile their shaders and fill the light's history.
 		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		for i in 6:
@@ -168,7 +178,7 @@ func _shoot(secs: float, to_from: Variant = null, to_at: Variant = null, hooks :
 		var k := smoothstep(0.0, 1.0, float(i) / maxf(n - 1.0, 1.0))
 		cam.global_position = from if to_from == null else from.lerp(to_from, k)
 		cam.look_at(at if to_at == null else at.lerp(to_at, k), Vector3.UP)
-		if not stills or i % fps == 0:
+		if drawn and (not stills or i % fps == 0):
 			vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 			await process_frame
 			await RenderingServer.frame_post_draw
@@ -185,15 +195,15 @@ func _barrel() -> void:
 	_you(b + Vector3(9.0, 0.0, 9.0))
 	_view(b + Vector3(-2.8, 1.6, 4.2), b + Vector3(-2.6, 0.95, -0.6), 48.0)
 	await _shoot(7.0, b + Vector3(-1.9, 1.6, 3.9), b + Vector3(-1.7, 0.95, -0.6))
-	_view(b + Vector3(0.75, 1.75, 0.75), b + Vector3(0.0, 0.4, 0.0), 44.0)
-	await _shoot(3.0, b + Vector3(0.45, 1.5, 0.45))
+	_view(b + Vector3(-0.25, 2.0, 0.75), b + Vector3(0.0, 0.45, 0.0), 44.0)
+	await _shoot(3.0, b + Vector3(-0.15, 1.75, 0.5))
 
 
 func _coffin() -> void:
 	var b: Vector3 = q.coffin.global_position
 	_you(b + Vector3(9.0, 0.0, 9.0))
-	_view(b + Vector3(2.2, 1.0, 3.6), b + Vector3(-1.4, 0.25, -0.4), 50.0)
-	await _shoot(8.0, b + Vector3(1.4, 0.9, 3.4))
+	_view(b + Vector3(2.6, 1.55, 2.0), b + Vector3(-1.5, 0.6, -0.4), 52.0)
+	await _shoot(8.0, b + Vector3(2.2, 1.5, 2.0))
 
 
 func _bench() -> void:
@@ -201,16 +211,16 @@ func _bench() -> void:
 	var seat: Vector3 = q.bench.place(&"east").seat_position()
 	var man = folk.folk_man(&"drifter")
 	# First Sarge by himself: the other two along the walk.
-	_you(seat + Vector3(0.3, -0.4, 1.25))
-	_view(b + Vector3(-0.4, 1.25, 3.3), seat + Vector3(-0.3, 0.45, 0.0), 44.0)
+	_you(seat + Vector3(-0.3, -0.4, -1.25))
+	_view(b + Vector3(-0.9, 1.25, -3.3), seat + Vector3(-0.3, 0.45, 0.0), 44.0)
 	await _shoot(5.0)
-	_you(b + Vector3(10.0, 0.0, 8.0))
-	_view(b + Vector3(-2.2, 1.35, 3.6), b + Vector3(0.0, 0.6, 0.0), 46.0)
+	_you(b + Vector3(-10.0, 0.0, -8.0))
+	_view(b + Vector3(2.0, 1.35, -3.8), b + Vector3(0.0, 0.6, 0.0), 46.0)
 	var other = folk.folk_man(&"loudmouth")
 	var mid = q.bench.place(&"middle")
 	var sit = load("res://src/people/sit_chore.gd").new(other, mid)
 	var brain = other.get_node(^"Brain")
-	other.global_position = mid.seat_position() + Vector3(0.0, other.global_position.y - mid.seat_position().y, 0.75)
+	other.global_position = mid.seat_position() + Vector3(0.0, other.global_position.y - mid.seat_position().y, -0.75)
 	say("west %s, east %s" % [q.bench.place(&"west").seated == man, q.bench.place(&"east").seated])
 	brain.chores = [sit]
 	await _shoot(8.0)
@@ -236,8 +246,14 @@ func _rail() -> void:
 func _payday() -> void:
 	var pd: RefCounted = q.payday
 	var h: Node3D = pd.dock_horse()
+	for i in 60 * 40:  # (drawn, the street's still being laid while the clock runs)
+		if h != null:
+			break
+		await physics_frame
+		h = pd.dock_horse()
 	if h == null:
-		say("no horse at the dock")
+		for e: Dictionary in pd.rule().late:
+			say("no horse at the dock: on %s, into %.2f, %s stands %s" % [pd.on_now(), pd._into(), e, pd.stand_for(q.street(), e)])
 		return
 	# An hour on, what he leaves.
 	clock.set_time(18.25)

@@ -256,6 +256,8 @@ func stop() -> void:
 	if not _on:
 		return
 	_on = false
+	_laps = -1
+	_lap_k = 0.0
 	_asleep(false)
 	_drop()
 	for k: StringName in _keys:
@@ -275,6 +277,15 @@ func leave() -> void:
 		if is_instance_valid(s):
 			s.queue_free()
 	_sacks.clear()
+
+
+## His hands sat: how far along his thigh, how far over its bone (m), and how far before the seat a table's top is (m).
+const LAP_AT := 0.6
+const LAP_UP := 0.085
+const TABLE_AT := 0.6
+## 1: no table before him; -1: not looked since he sat.
+var _laps := -1
+var _lap_k := 0.0
 
 
 # --- The loop ------------------------------------------------------------------------------------
@@ -407,7 +418,36 @@ func _lean(_delta: float) -> void:
 			_offset(&"head", Vector3(0, 6.0 * sin(_t * 0.2), 0))
 
 
-func _sit(_delta: float) -> void:
+## Sat with no table before him, his hands on his thighs (#2154): the pose sat has them on a table's top,
+## and on a bench they hung in the air. (A break's own reach, after it, wins.)
+func _lap(delta: float) -> void:
+	if _laps < 0:
+		_laps = 0 if _table_before() else 1
+	if _laps == 0:
+		return
+	_lap_k = minf(_lap_k + 2.0 * delta, 1.0)
+	for side: String in ["l", "r"]:
+		var hip := man.pivots.get(StringName("thigh_" + side)) as Node3D
+		var knee := man.pivots.get(StringName("shin_" + side)) as Node3D
+		if hip != null and knee != null:
+			_hand_w(side, hip.global_position.lerp(knee.global_position, LAP_AT) + Vector3.UP * LAP_UP, Vector3.UP, _lap_k)
+
+
+## Something with a top at his hands' height before his seat (one ray, as he sits down).
+func _table_before() -> bool:
+	if sit == null or not is_instance_valid(sit.chair) or not man.is_inside_tree() or not Engine.is_in_physics_frame():
+		return false
+	var at := sit.chair.seat_position()
+	var out := sit.chair.global_basis.z
+	out.y = 0.0
+	var over := at + out.normalized() * TABLE_AT
+	var ray := PhysicsRayQueryParameters3D.create(over + Vector3.UP * 0.6, over + Vector3.UP * 0.12, Layers.WORLD)
+	return not World.space(man).intersect_ray(ray).is_empty()
+
+
+func _sit(delta: float) -> void:
+	if doing != &"elbows":
+		_lap(delta)
 	match doing:
 		&"elbows":
 			man.set_pose(&"sit_lean")
@@ -768,10 +808,6 @@ func _shake_rug() -> void:
 	_tool.visible = true
 
 
-# --- Hands --------------------------------------------------------------------------------------
-
-## A hand to a point local to him (x right, y up, -z ahead), its palm toward -`n` (his), `k` of the
-## way, eased in over `ease_in` s of the doing (0: at once).
 # --- Asleep on a bench, over a barrel, on a lid (#2154) ----------------------------------------------
 
 var _awake_s := 0.0
@@ -821,7 +857,8 @@ func _stood_up(delta: float, free: bool) -> bool:
 	return true
 
 
-func _doze(_delta: float) -> void:
+func _doze(delta: float) -> void:
+	_lap(delta)
 	if _awake_s > 0.0:
 		_offset(&"chest", Vector3(-2.0, 0, 0))
 		if _at_whom != null and is_instance_valid(_at_whom):
@@ -895,6 +932,10 @@ func _lean_on(_delta: float) -> void:
 			_hand_w("r", at + right * 0.24, Vector3.UP, 1.0)
 
 
+# --- Hands --------------------------------------------------------------------------------------
+
+## A hand to a point local to him (x right, y up, -z ahead), its palm toward -`n` (his), `k` of the
+## way, eased in over `ease_in` s of the doing (0: at once).
 func _hand(side: String, at: Vector3, n: Vector3, k := 1.0, ease_in := 0.0) -> void:
 	_hand_w(side, man.global_transform * at, man.global_basis * n, k, ease_in)
 
